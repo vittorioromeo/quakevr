@@ -167,9 +167,18 @@ public:
         return now.crouchPose;
     }
 
+    // (beltgear) How the walk's trunk motion (the hips' turn and stride, the sway) has turned `part` now: a shift given
+    // on the body as it stands now (the crouched one: body::crouchShift) turned by it rides the drawn belt. Flat-screen
+    // play's own body while crouched; otherwise none (identity).
+    [[nodiscard]] const glm::mat3& walkTurn(Part part) const
+    {
+        return walk[part == Part::Pelvis ? 0 : 1];
+    }
+
 private:
-    Torso now;
-    Torso ref;
+    Torso     now;
+    Torso     ref;
+    glm::mat3 walk[2]{glm::mat3{1.f}, glm::mat3{1.f}};
 };
 
 // Whether `model` is the skinned body with the expected skeleton.

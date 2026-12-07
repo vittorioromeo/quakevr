@@ -504,7 +504,8 @@ struct NeckBend
 };
 NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body posed (any seat's)
 
-void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true)
+// `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
+void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, bool walkMotion = true)
 {
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
@@ -867,8 +868,9 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     {
         // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
         const float unslid    = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
-        const float walkShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) * leanKeep *
-                                (1.f - ads.w);
+        const float walkShare = walkMotion ? (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
+                                                 leanKeep * (1.f - ads.w)
+                                           : 0.f;
         gaitTrunk(b, top, walkShare, flatBody);
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
@@ -2567,6 +2569,11 @@ struct Posed
     glm::mat3                         thighStill[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     float climb{0.f}; // (ropes8b) the climbing pose's weight as posed (climbHang): Follower::thigh's gear on the hips
     int   frame{-1};  // (mantleelbow) host_framecount when posed (shoulderLastPosed: kept by hide())
+    // (beltgear) The state it was posed from, besides its head (Skeleton::head): which state the Follower may carry
+    // the gear on this pose's trunk for (a flat-screen body's own).
+    float     bodyYaw{0.f};
+    glm::vec3 headAngles{0.f};
+    bool      flat{false}; // posed as flat-screen play's own body (localFlat)
 };
 
 Posed    posed;
@@ -2939,6 +2946,34 @@ namespace
 
 Follower::Follower(const hands::State& s) : now(torso(drawnLean(s))), ref(torso(standing(s), false))
 {
+    // (beltgear, his decision 2026-12-07: in flat-screen play the pouch and the chest holsters stay on the belt and follow
+    // its motions) Once your flat-screen body is posed from this state, the trunk as drawn: pose() eases the walk's trunk
+    // motion, the lean and the pitch for the next frame after posing (updateGait, updateLean, updateBodyPitch), so solving
+    // it again here was a frame ahead of the drawn belt (0.2 units at a walk, against the stride and the sway). Moved by
+    // the drawn body's ride on the view (flatplay::bodyRide: posed under the head with it), as skeletonUnder carries it.
+    // Before this frame's pose (another state), the solve: what the pose will draw. VR: the solve, as before.
+    if (posingOther() || !localFlat())
+    {
+        return;
+    }
+    if (posed.ent && posed.flat && s.bodyYaw == posed.bodyYaw && s.headAngles == posed.headAngles)
+    {
+        const glm::vec3 move = drawnLean(s).head - posedSkeleton.head;
+        if (glm::length(move + flatplay::bodyRide(s)) <= 0.01f)
+        {
+            now.pelvis = {posedSkeleton.pelvisFrame.pos + move, posedSkeleton.pelvisFrame.rot};
+            now.chest  = {posedSkeleton.chestFrame.pos + move, posedSkeleton.chestFrame.rot};
+        }
+    }
+    // Crouched, the gear's crouched shift (given in the body's facing) turned with the walk's trunk motion (walkTurn):
+    // a crouched walk swung the trunk under it, the pouch 1.5 units across the drawn belt.
+    if (now.crouchPose > 0.f)
+    {
+        Body b;
+        solveTorso(drawnLean(s), b, 0.f, true, false);
+        walk[0] = now.pelvis.rot * glm::transpose(b.bones[Pelvis].rot);
+        walk[1] = now.chest.rot * glm::transpose(b.bones[Chest].rot);
+    }
 }
 
 glm::vec3 Follower::operator()(Part part, const glm::vec3& standingPoint) const
@@ -3323,8 +3358,11 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
                                          : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 
-    posed.ent   = ent;
-    posed.frame = host_framecount;
+    posed.ent        = ent;
+    posed.frame      = host_framecount;
+    posed.bodyYaw    = s.bodyYaw;
+    posed.headAngles = s.headAngles;
+    posed.flat       = !posingOther() && !doll && localFlat();
     if (!posingOther())
     {
         playersteps::frame(posedSkeleton); // the player's steps on the feet just posed
