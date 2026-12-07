@@ -6543,6 +6543,7 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: Lift Trace (Crate)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Crate)
 |2|Debug - Grass|Grass: Walk-Away Trace|Advanced Settings > Debug > Grass > Grass: Walk-Away Trace
 |2|Debug - Grass|Grass: Slide Test|Advanced Settings > Debug > Grass > Grass: Slide Test
+|2|Debug - Grass|Grass: Watch a Player's Slide|Advanced Settings > Debug > Grass > Grass: Watch a Player's Slide
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
 |2|Debug - Grass|Grass Test|Advanced Settings > Debug > Grass > Grass Test
 |2|Debug - Grass|Reset This Page|Advanced Settings > Debug > Grass > Reset This Page
