@@ -647,6 +647,10 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     {
         gait.terrainDrop -= gait.terrainDrop * (1.f - za::exp(-8.f * dt));
     }
+    // (terrainik4) Store terrainShare so solveTorso, restShoulders, and VR_FlatViewDrop compute the exact same
+    // clamped drop using the current frame's footFloorZ (immediately absorbing discrete stair snaps on frame 0).
+    gait.terrainShare  = (1.f - bodyPitch.lying) * za::max(0.f, 1.f - 5.f * bodyPitch.sliding) * (1.f - water.swim) *
+                         (1.f - climbing.weight);
     const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
     // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; never keep gait
     // running into a genuine jump launch.

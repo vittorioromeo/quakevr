@@ -2203,7 +2203,6 @@ QVR_CVAR(vr_player_plates_morph_time, "0.6", CVAR_ARCHIVE) // a plate gained com
 QVR_CVAR(vr_pp_test, "0", CVAR_NONE)                  // the player's plates' test (QC/vr_playerplates_test.qc): 1 counts, hits, morphs, damage, helmet; 2 and 3 a save and a level change kept; 5-7 full, half and torso only, for the eyes
 QVR_CVAR(vr_body_pauldrons, "1", CVAR_ARCHIVE)        // pauldrons on the body's shoulders, after the Quake ranger's (make_pauldron.py)
 QVR_CVAR(vr_body_motion, "1", CVAR_ARCHIVE)           // bodylean: the body leans into its movement and curves and its hips move with the stride (vr_avatar_motion.cpp; every body you see; the view never moves); 0 off
-QVR_CVAR(vr_body_ik_fp_special, "1", CVAR_ARCHIVE)    // terrainik2: 1 enables first-person-specific IK adjustments (eye-anchored 1P viewmodel shoulders on slopes/stairs and 1P crouched eye-clearance guard); 0 runs the unified IK path across 1P, 3P, flycam, and VR
 QVR_CVAR(vr_body_shoulders, "1", CVAR_ARCHIVE)        // the vest's fabric over each shoulder joining the arm to the torso (vr_shoulderjoin.cpp; every body you see); 0 off
 QVR_CVAR(vr_body_pauldron_style, "1", CVAR_ARCHIVE)   // 0 the ranger's brown leather, 1 the colour of the armour worn (leather without), 2 steel
 QVR_CVAR(vr_body_pauldron_size, "1", CVAR_ARCHIVE)    // their size (scaled with the build too)
