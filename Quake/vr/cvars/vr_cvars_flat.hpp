@@ -261,5 +261,10 @@ extern cvar_t vr_flat_xhair_reload_alpha;
 extern cvar_t vr_flat_wall_shot;
 extern cvar_t vr_flat_viewmodel_z_smooth;
 extern cvar_t vr_flat_bob_ik_sync;
+extern cvar_t vr_flat_bob_side;
+extern cvar_t vr_flat_bob_up;
+extern cvar_t vr_flat_bob_gun_fwd;
+extern cvar_t vr_flat_bob_roll;
+extern cvar_t vr_flat_bob_2h_side;
 
 } // namespace qvr
