@@ -36,6 +36,7 @@
 #include "console.h"
 #include "render.h"
 #include "client.h"
+#include "view.h"
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
@@ -985,12 +986,21 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     Bone& h = b.bones[Head];
     h       = Bone{};
     h.pos   = headAt;
-    // (terrainik4) Clamp visual Head bone pitch to natural human neck range (-55..+50 deg) when upright so looking
-    // straight down never folds the helmet 90 deg into the chest/shoulders.
-    if (lying < 0.5f && detail::water.swim < 0.5f && (s.headAngles.x > 50.f || s.headAngles.x < -55.f))
+    // (terrainik4/5) Clamp visual Head bone pitch to natural human neck range (-55..+50 deg) when upright, and apply
+    // coherent strafe/curve head roll matching the camera roll when vr_body_head_strafe_roll > 0.
+    float headRoll = s.headAngles.z;
+    if (vr_body_head_strafe_roll.value != 0.f && !posingOther() && localFlat() && lying < 0.5f &&
+        detail::water.swim < 0.5f && cl.viewentity > 0 && cl.viewentity < cl.num_entities)
+    {
+        headRoll += V_CalcRoll(cl_entities[cl.viewentity].angles, cl.velocity) *
+                    za::clamp(vr_body_head_strafe_roll.value, 0.f, 2.f);
+    }
+    const float headPitch = (lying < 0.5f && detail::water.swim < 0.5f) ? za::clamp(s.headAngles.x, -55.f, 50.f)
+                                                                        : s.headAngles.x;
+    if (headPitch != s.headAngles.x || headRoll != s.headAngles.z)
     {
         glm::vec3 vhf, vhr, vhu;
-        hands::angleVectors({za::clamp(s.headAngles.x, -55.f, 50.f), s.headAngles.y, s.headAngles.z}, vhf, vhr, vhu);
+        hands::angleVectors({headPitch, s.headAngles.y, headRoll}, vhf, vhr, vhu);
         h.rot = basis(vhu, vhf);
     }
     else
@@ -2826,6 +2836,17 @@ float terrainDropZ()
     }
     const float leg = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() * units::bodyScale();
     return za::clamp(rawDrop, -0.55f * leg, 0.28f * leg);
+}
+
+bool gaitBob(float& phaseRad, float& amount)
+{
+    if (vr_body_gait.value == 0.f || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
+    {
+        return false;
+    }
+    phaseRad = detail::gait.phase;
+    amount   = detail::gait.amount;
+    return true;
 }
 
 hands::State standing(const hands::State& s)

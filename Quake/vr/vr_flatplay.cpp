@@ -4527,16 +4527,29 @@ void stepFeel()
         feel().sway = feel().swayRate = glm::vec3{0.f};
     }
 
-    // The walk's bob: its size eased with the speed on the ground, its cycle with the speed.
-    const float speed = glm::length(glm::vec2{vel.x, vel.y});
-    // (Sliding: no walk, no bob, vr_flat_slide_bob of it: slideBobScale.)
-    const float ampTarget = cl.onground && !noclip_anglehack ? za::clamp(speed / runSpeed, 0.f, 1.3f) * slideBobScale() : 0.f;
-    feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);
-    if (feel().amp > 1e-3f)
+    // (terrainik5) Sync flatscreen weapon walk bob to the avatar IK gait cycle when vr_flat_bob_ik_sync is enabled
+    // so weapon sway/dip moves in lockstep with actual footsteps (still scaled by vr_flat_bob / vr_flat_bob_fwd).
+    const float speed     = glm::length(glm::vec2{vel.x, vel.y});
+    float       gaitPhase = 0.f, gaitAmt = 0.f;
+    if (vr_flat_bob_ik_sync.value != 0.f && !noclip_anglehack && avatar::gaitBob(gaitPhase, gaitAmt))
     {
-        feel().phase = za::remainder(feel().phase +
-                                         dt * 2.f * glm::pi<float>() * bobRate * za::clamp(speed / runSpeed, 0.35f, 1.3f),
-                                     4.f * glm::pi<float>());
+        const float ampTarget = za::clamp(speed / runSpeed, 0.f, 1.3f) * gaitAmt * slideBobScale();
+        feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);
+        feel().phase = gaitPhase;
+    }
+    else
+    {
+        // (Sliding: no walk, no bob, vr_flat_slide_bob of it: slideBobScale.)
+        const float ampTarget = cl.onground && !noclip_anglehack
+                                    ? za::clamp(speed / runSpeed, 0.f, 1.3f) * slideBobScale()
+                                    : 0.f;
+        feel().amp += (ampTarget - feel().amp) * ease(bobEase, dt);
+        if (feel().amp > 1e-3f)
+        {
+            feel().phase = za::remainder(feel().phase + dt * 2.f * glm::pi<float>() * bobRate *
+                                                            za::clamp(speed / runSpeed, 0.35f, 1.3f),
+                                         4.f * glm::pi<float>());
+        }
     }
     feel().breath = za::remainder(feel().breath + dt * breathRate, 4.f * glm::pi<float>());
 }
@@ -7117,11 +7130,15 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
         }
         else if (feel().vmSlopeAt != feel().lastTime)
         {
-            // (terrainik4) Velocity-feedforward smoothing: advances with constant slope velocity (cl.velocity[2]) so
-            // walking up/down a ramp has zero steady-state lag while discrete stair snaps and micro-bumps are smoothed.
+            // (terrainik5) Smooth only sudden single-frame vertical bumps (> 1.5 u); continuous smooth slopes pass
+            // through with zero lag and zero noisy cl.velocity[2] injection.
+            const float dz = view.z - feel().vmSlopePrevZ;
+            if (za::fabs(dz) <= 1.5f)
+            {
+                feel().vmSlopeZ += dz;
+            }
             const float tau = smoothT / 2.37f;
             const float k   = 1.f - za::exp(-feel().dt / za::max(1e-4f, tau));
-            feel().vmSlopeZ += cl.velocity[2] * feel().dt;
             feel().vmSlopeZ += (view.z - feel().vmSlopeZ) * k;
             feel().vmSlopePrevZ = view.z;
             feel().vmSlopeAt    = feel().lastTime;
@@ -8220,6 +8237,11 @@ extern "C" float VR_FlatBobScale()
         return 1.f;
     }
     return qvr::flatplay::slideBobScale() * (chase_active.value ? 1.f : qvr::flatplay::lookDownBobScale());
+}
+
+extern "C" int VR_FlatStairSmoothActive(void)
+{
+    return qvr::flatplay::active() ? 1 : 0;
 }
 
 extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)

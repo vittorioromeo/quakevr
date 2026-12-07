@@ -330,6 +330,8 @@ extern "C"
     int VR_RagtoolHolds(void); // Host_ServerFrame: nonzero while the ragdoll tool is paused (vr_ragtool.cpp; its single steps run)
     int VR_RagtoolView(float* origin,
                        float* angles); // V_CalcRefdef: the ragdoll tool's orbit camera set over the view (nonzero: set)
+    int VR_FlatStairSmoothActive(
+        void); // V_CalcRefdef: nonzero while flatscreen play handles bidirectional stair smoothing via VR_FlatViewDrop
     void VR_FlatViewDrop(
         float* vieworg,
         const float* viewangles); // V_CalcRefdef: a flatscreen player holding his crouch sees from lower (vr_flatplay.cpp),

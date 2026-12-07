@@ -926,8 +926,8 @@ static void V_CalcRefdef (seatview_t *sv) // QVR: splitscreen: the seat's view
 	}
 	// QVR END
 
-// smooth out stair step ups
-	if (!noclip_anglehack && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip // QVR: splitscreen: the seat's
+// smooth out stair step ups (skipped in flatscreen play where VR_FlatViewDrop handles bidirectional stair smoothing)
+	if (!noclip_anglehack && !VR_FlatStairSmoothActive () && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip // QVR: splitscreen: the seat's
 	//FIXME: noclip_anglehack is set on the server, so in a nonlocal game this won't work.
 	{
 		float steptime;
