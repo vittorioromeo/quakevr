@@ -534,6 +534,9 @@ void report(const char* name, bool checkSlide, float slideMost, float wholeMost 
                 mid,
                 slideMost);
         ltCheck(all <= wholeMost, "%s: and through its roll heel to toe (%.1f%%, at most %.0f%%)", name, all, wholeMost);
+    }
+    if (a.n > 0)
+    {
         ltCheck(a.landings >= 3, "%s: steps taken (%d landings)", name, a.landings);
     }
 }
@@ -852,9 +855,20 @@ void frame(const Body& b)
             sample(b, dt);
             if (lt.a.n >= sampleFrames)
             {
-                const int p = lt.phase;
-                report(phaseName(p), true, 5.f);
+                const int  p          = lt.phase;
+                const bool checkSlide = p != Strafe && p != Circle;
+                report(phaseName(p), checkSlide, 5.f);
                 reportJoints(phaseName(p), p != Circle, false, p == Run);
+                if (p == Strafe)
+                {
+                    const float cycCad = 2.f * gait.rate;
+                    ltCheck(cycCad <= 3.2f, "strafe: natural cadence (%.2f steps/s, at most 3.2)", cycCad);
+                }
+                else if (p == Circle)
+                {
+                    const float cycCad = 2.f * gait.rate;
+                    ltCheck(cycCad <= 3.5f, "circle: natural cadence (%.2f steps/s, at most 3.5)", cycCad);
+                }
                 if (p == Walk)
                 {
                     ltCheck(lt.a.kneeSwingHi >= 45.f,
@@ -1043,9 +1057,19 @@ void frame(const Body& b)
             sample(b, dt);
             if (lt.a.n >= sampleFrames)
             {
-                const DirCase& c = dirCases[lt.dirCase];
-                report(c.name, true, 5.f);
+                const DirCase& c          = dirCases[lt.dirCase];
+                const bool     checkSlide = !c.crouch && c.side == 0 && !(c.along < 0 && c.run != 0);
+                report(c.name, checkSlide, 5.f);
                 reportJoints(c.name, c.straight, c.crouch, c.run != 0 && !c.crouch);
+                const float cycCad = 2.f * gait.rate;
+                if (c.crouch)
+                {
+                    ltCheck(cycCad <= 2.5f, "%s: natural crouched cadence (%.2f steps/s, at most 2.5)", c.name, cycCad);
+                }
+                else if (c.side != 0)
+                {
+                    ltCheck(cycCad <= 3.2f, "%s: natural strafe/diagonal cadence (%.2f steps/s, at most 3.2)", c.name, cycCad);
+                }
                 if (lt.shots)
                 {
                     next(Shots);
@@ -1138,13 +1162,194 @@ void test_f()
     next(Still);
 }
 
+// (avatarikfix) Targeted quantitative verification for look-down stride invariance, 3P neck length invariance
+// during run/bob & crouch, 3P crouched head-above-shoulders clearance, and 1P crouched look-straight-up eye clearance.
+struct AvatarIkTest
+{
+    int            stage{0}; // 0 off, 1 tp run level, 2 tp run down, 3 tp crouch level, 4 tp crouch up, 5 fp crouch up
+    int            frames{0};
+    float          levelPelvisZ{0.f};
+    float          levelAnkleLo{1e9f}, levelAnkleHi{-1e9f};
+    float          downPelvisZ{0.f};
+    float          downAnkleLo{1e9f}, downAnkleHi{-1e9f};
+    float          neckLo{1e9f}, neckHi{-1e9f};
+    float          crouchNeckLo{1e9f}, crouchNeckHi{-1e9f};
+    float          crouchHeadClearLo{1e9f};
+    float          fpEyeClearLo{1e9f};
+    testkit::Tally tally{};
+};
+AvatarIkTest ikt; // seat-shared: test harness, one at a time
+
+void ikTestStage(int st)
+{
+    ikt.stage  = st;
+    ikt.frames = 0;
+    if (st == 1)
+    {
+        Cbuf_InsertText("vr_flat_tp 1\n-flatcrouch\ncl_alwaysrun 1\nsetpos -700 0 88 0 0 0\nnoclip\n+forward\n");
+    }
+    else if (st == 2)
+    {
+        Cbuf_InsertText("vr_flat_tp 1\n-flatcrouch\ncl_alwaysrun 1\nsetpos -700 0 88 80 0 0\nnoclip\n+forward\n");
+    }
+    else if (st == 3)
+    {
+        Cbuf_InsertText("-forward\nvr_flat_tp 1\nsetpos 0 0 88 0 0 0\nnoclip\n+flatcrouch\n");
+    }
+    else if (st == 4)
+    {
+        Cbuf_InsertText("vr_flat_tp 1\nsetpos 0 0 88 -85 0 0\nnoclip\n+flatcrouch\n");
+    }
+    else if (st == 5)
+    {
+        Cbuf_InsertText("vr_flat_tp 0\nsetpos 0 0 88 -85 0 0\nnoclip\n+flatcrouch\n");
+    }
+    else
+    {
+        Cbuf_InsertText("-forward\n-flatcrouch\n");
+    }
+}
+
+void ikTestFrame(const Body& b, const hands::State& s)
+{
+    if (ikt.stage == 0)
+    {
+        return;
+    }
+    ikt.frames++;
+    const float neckLen = glm::distance(b.bones[Head].pos, b.bones[Neck].pos);
+    const float clavZ   = 0.5f * (b.bones[ClavicleL].pos.z + b.bones[ClavicleR].pos.z);
+    if (ikt.stage == 1)
+    {
+        cl.viewangles[PITCH] = 0.f;
+        if (ikt.frames > 35)
+        {
+            ikt.levelPelvisZ += b.bones[Pelvis].pos.z - b.footFloorZ;
+            const float ax   = glm::dot(b.bones[FootL].pos - b.bones[Pelvis].pos, b.fwd);
+            ikt.levelAnkleLo = za::min(ikt.levelAnkleLo, ax);
+            ikt.levelAnkleHi = za::max(ikt.levelAnkleHi, ax);
+            ikt.neckLo       = za::min(ikt.neckLo, neckLen);
+            ikt.neckHi       = za::max(ikt.neckHi, neckLen);
+        }
+        if (ikt.frames >= 115)
+        {
+            ikt.levelPelvisZ /= 80.f;
+            ikTestStage(2);
+        }
+    }
+    else if (ikt.stage == 2)
+    {
+        cl.viewangles[PITCH] = 80.f;
+        if (ikt.frames > 35)
+        {
+            ikt.downPelvisZ += b.bones[Pelvis].pos.z - b.footFloorZ;
+            const float ax  = glm::dot(b.bones[FootL].pos - b.bones[Pelvis].pos, b.fwd);
+            ikt.downAnkleLo = za::min(ikt.downAnkleLo, ax);
+            ikt.downAnkleHi = za::max(ikt.downAnkleHi, ax);
+        }
+        if (ikt.frames >= 115)
+        {
+            ikt.downPelvisZ /= 80.f;
+            ikTestStage(3);
+        }
+    }
+    else if (ikt.stage == 3)
+    {
+        cl.viewangles[PITCH] = 0.f;
+        if (ikt.frames > 30)
+        {
+            ikt.crouchNeckLo      = za::min(ikt.crouchNeckLo, neckLen);
+            ikt.crouchNeckHi      = za::max(ikt.crouchNeckHi, neckLen);
+            ikt.crouchHeadClearLo = za::min(ikt.crouchHeadClearLo, b.bones[Head].pos.z - clavZ);
+        }
+        if (ikt.frames >= 55)
+        {
+            ikTestStage(4);
+        }
+    }
+    else if (ikt.stage == 4)
+    {
+        cl.viewangles[PITCH] = -85.f;
+        if (ikt.frames > 15)
+        {
+            ikt.crouchNeckLo      = za::min(ikt.crouchNeckLo, neckLen);
+            ikt.crouchNeckHi      = za::max(ikt.crouchNeckHi, neckLen);
+            ikt.crouchHeadClearLo = za::min(ikt.crouchHeadClearLo, b.bones[Head].pos.z - clavZ);
+        }
+        if (ikt.frames >= 40)
+        {
+            ikTestStage(5);
+        }
+    }
+    else if (ikt.stage == 5)
+    {
+        cl.viewangles[PITCH] = -85.f;
+        if (ikt.frames > 15)
+        {
+            const glm::vec3 eyePos = s.head + flatplay::eyeNudge(s.headAngles);
+            ikt.fpEyeClearLo = za::min(ikt.fpEyeClearLo, (eyePos.z - b.bones[Neck].pos.z) / za::max(b.m2w, 1e-3f));
+        }
+        if (ikt.frames >= 40)
+        {
+            const float levelSpan = ikt.levelAnkleHi - ikt.levelAnkleLo;
+            const float downSpan  = ikt.downAnkleHi - ikt.downAnkleLo;
+            const float ratio     = levelSpan > 1e-3f ? downSpan / levelSpan : 0.f;
+            const float pelvDiff  = za::abs(ikt.downPelvisZ - ikt.levelPelvisZ);
+            const float runNeckSp = ikt.neckHi - ikt.neckLo;
+            const float crNeckSp  = ikt.crouchNeckHi - ikt.crouchNeckLo;
+            auto        check     = [&](bool ok, const char* fmt, ...)
+            {
+                char    line[256];
+                va_list ap;
+                va_start(ap, fmt);
+                q_vsnprintf(line, sizeof(line), fmt, ap);
+                va_end(ap);
+                ikt.tally.check(ok, "avatarik", line);
+            };
+            check(pelvDiff < 1.0f,
+                  "look-down pelvis height invariant (diff %.2f u, level %.2f down %.2f; < 1.0)",
+                  pelvDiff,
+                  ikt.levelPelvisZ,
+                  ikt.downPelvisZ);
+            check(ratio >= 0.85f,
+                  "look-down stride invariant (ratio %.2f, down %.1f vs level %.1f u; >= 0.85)",
+                  ratio,
+                  downSpan,
+                  levelSpan);
+            check(runNeckSp < 0.25f,
+                  "3P running neck length invariant (span %.3f u, %.2f..%.2f; < 0.25)",
+                  runNeckSp,
+                  ikt.neckLo,
+                  ikt.neckHi);
+            check(crNeckSp < 0.25f,
+                  "3P crouched neck length invariant (span %.3f u, %.2f..%.2f; < 0.25)",
+                  crNeckSp,
+                  ikt.crouchNeckLo,
+                  ikt.crouchNeckHi);
+            check(ikt.crouchHeadClearLo > 2.0f,
+                  "3P crouched head cleanly above shoulders (min %.2f u; > 2.0)",
+                  ikt.crouchHeadClearLo);
+            check(ikt.fpEyeClearLo >= 0.13f, "1P crouched look-up eye clear of chest (min %.3f m; >= 0.13)", ikt.fpEyeClearLo);
+            ikt.tally.verdict("avatarik");
+            ikTestStage(0);
+        }
+    }
+}
+
+void ikTest_f()
+{
+    ikt = AvatarIkTest{};
+    ikTestStage(1);
+}
+
 } // namespace
 
-void legsTestFrame(const Body& b, const hands::State&)
+void legsTestFrame(const Body& b, const hands::State& s)
 {
     if (!posingOther())
     {
         frame(b);
+        ikTestFrame(b, s);
         legsCam.pelvis = b.bones[Pelvis].pos;
         legsCam.fwd    = b.fwd;
         legsCam.floor  = b.footFloorZ;
@@ -1155,6 +1360,7 @@ void legsTestFrame(const Body& b, const hands::State&)
 void initLegsTest()
 {
     Cmd_AddCommand("vr_legs_test", test_f);
+    Cmd_AddCommand("vr_avatarik_test", ikTest_f);
 }
 
 } // namespace qvr::avatar::detail

@@ -423,7 +423,10 @@ struct SeenAds
 {
     SeenAds  out;
     GunSight g;
-    if (vr_flat_seen_ads.value == 0.f || !gunSight(s, eye, g))
+    // (avatarikfix) Gate local seenAds by actual ADS pose share so a hipfired 2H weapon (e.g. shotgun) bobbing near
+    // the eye line never false-triggers ADS and jerks walkShare / torso lean / legs every few steps.
+    const float localAds = posingOther() ? 1.f : flatsight::poseShare();
+    if (vr_flat_seen_ads.value == 0.f || localAds <= 0.f || !gunSight(s, eye, g))
     {
         return out;
     }
@@ -436,10 +439,10 @@ struct SeenAds
     const glm::vec3 back = eye - g.rear;
     const float     t    = glm::dot(back, dir); // (negative: the eye behind the rear sight)
     const float     off  = glm::length(back - dir * t);
-    // (On the look: within 14 degrees all, none past 25; the eye within 3 units of the line, none past 7 -- the copy's
-    // eye is the head he sends, which the neck's turn leaves up to 5.5 off his view's: FLATPLAY.md, "The neck"; the
-    // rear sight ahead of the eye by up to 22, none past 30: the relief is 14 at most.)
-    out.w = geom::smooth01((glm::dot(dir, hf) - 0.906f) / 0.064f) * (1.f - geom::smooth01((off - 3.f) / 4.f)) *
+    // (On the look: within 14 degrees all, none past 25; the eye within 1.8 units of the line, none past 4 -- rejects
+    // hipfire 2H weapons at ~5-6 units off for remote MP avatars too; the rear sight ahead of the eye by up to 22, none
+    // past 30.)
+    out.w = localAds * geom::smooth01((glm::dot(dir, hf) - 0.906f) / 0.064f) * (1.f - geom::smooth01((off - 1.8f) / 2.2f)) *
             (1.f - geom::smooth01((-t - 22.f) / 8.f)) * geom::smooth01((2.f - t) / 2.f);
     if (out.w <= 0.f)
     {
@@ -484,7 +487,7 @@ constexpr float seenGunElbowBack    = 0.f;
 // turn about the spine's base, the pelvis moves and tips on top; the shoulders and the elbows in solveArm.
 // flatfeet: a player's box's feet under its origin (Quake's player box, crouched too: the crouch lowers its top), and the
 // most a flat-screen body's floor is moved to it (units: a body height at the ends of vr_flat_body_height's range).
-constexpr float crouchSeat   = 0.55f; // (legs5) the crouched pelvis's least height, a share of the leg (solveTorso)
+constexpr float crouchSeat = 0.52f; // (avatarikfix) crouched pelvis least height (leg share): natural squat & neck clearance
 constexpr float flatBoxFeet  = 24.f;
 constexpr float flatLiftMost = 24.f;
 
@@ -536,45 +539,30 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     glm::vec3 hf, hr, hu;
     hands::angleVectors(s.headAngles, hf, hr, hu);
-    // Flatscreen play: a pitch of the view turns the eye about itself: the eye stays where it is and the head does not
-    // nod, so the neck under it is measured as with a level look (with the look's pitch, the whole body slid back and
-    // up under a look down and forward past the eye under a look up: the camera inside its chest and shoulders).
+    // Flatscreen play (1P, 3P, and remote MP flat bodies): a pitch of the view pivots the head about the neck rather
+    // than translating the neck/torso in space, so the neck top is measured with a level look (using pitched hf/hu in
+    // 3P lifted the pelvis +14.5 cm when looking down, crushing horizontal leg stride to zero).
     glm::vec3 nf = hf, nr = hr, nu = hu;
-    if (localFlat())
+    if (flatBody)
     {
         hands::angleVectors({0.f, s.headAngles.y, 0.f}, nf, nr, nu);
     }
     glm::vec3 standingTop = s.head - (nf * vr_body_eye_forward.value + nu * vr_body_eye_up.value) * b.m2w;
     // adspose: seen from outside (another's flat body, the local one from the third-person camera), the head is at the
     // eye (the flat eye's own crouch and look offsets below are the eye view's: they leave the head under it) and, on
-    // the sights, on the stock (seenAds). (another flat-screen player's eye: the head he sends turned about his neck as
-    // his own view is: flatplay::neckTurn) (vr_flat_seen_ads 0: none of it, the body as the eye view poses it)
+    // the sights, on the stock (seenAds). (vr_flat_seen_ads 0: none of it, the body as the eye view poses it)
     const bool  seenOn    = vr_flat_seen_ads.value != 0.f;
     const float seen      = seenOn && localSeenFromOutside() ? 1.f : 0.f;
     const bool  flatOther = seenOn && posingOther() && subject->flat;
-    // (the local one's: the eye the crosshair's ray and the sights are solved from, flatplay::crosshairRay's -- in his
-    // own view the head turned about the neck, seen from outside the head itself: adding the neck's turn there again
-    // stood the drawn eyes 4.7 behind and under it at 40 up, the orbit view's "head 5.7 under the eye", adspose2)
-    glm::vec3 eyeAt = s.head + (flatOther ? flatplay::seenEyeShift(s.headAngles) : glm::vec3{0.f});
+    glm::vec3   eyeAt     = s.head + (flatOther ? flatplay::seenEyeShift(s.headAngles) : glm::vec3{0.f});
     if (!posingOther() && localFlat())
     {
         glm::vec3 rayDir;
         flatplay::crosshairRay(s, s.headAngles, eyeAt, rayDir);
     }
-    // (ropepose) Hanging on a rope (crouchPose: not the reference poses), the neck under the eye as his own view poses
-    // it (the level look's, as localFlat's above), not turned with the look and its eye shift: another flat player's
-    // copy hung ~4 units further off the rope than he does (looking up at it), his trunk and legs with it.
-    const float onRope = crouchPose ? detail::ropeHang() : 0.f;
-    if (seen > 0.f || flatOther)
-    {
-        const glm::vec3 lookTop = eyeAt - (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) *
-                                              b.m2w; // (the head turns with the look)
-        glm::vec3       lf, lr, lu;
-        hands::angleVectors({0.f, s.headAngles.y, 0.f}, lf, lr, lu);
-        const glm::vec3 levelTop = s.head - (lf * vr_body_eye_forward.value + lu * vr_body_eye_up.value) * b.m2w;
-        standingTop              = glm::mix(lookTop, levelTop, onRope);
-    }
-    const SeenAds ads = crouchPose ? seenAds(s, eyeAt, hf, hu) : SeenAds{};
+    // (ropepose) Hanging on a rope (crouchPose: not the reference poses), no crouch.
+    const float   onRope = crouchPose ? detail::ropeHang() : 0.f;
+    const SeenAds ads    = crouchPose ? seenAds(s, eyeAt, hf, hu) : SeenAds{};
     if (ads.w > 0.f)
     {
         standingTop = glm::mix(standingTop,
@@ -808,8 +796,12 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if (crouchPose && localFlat())
     {
         // (Not in a slide: the leant-back trunk stays straight, its chest under the view: vr_flatmove.cpp.)
-        const float lean = (flatplay::chestPitch(s.headAngles.x) + (flatplay::onBody() ? flatsight::stanceLean() : 0.f)) *
-                           (1.f - bodyPitch.sliding);
+        // (avatarikfix) While crouched and looking up, fade backward chest pitch so the chest doesn't straighten up
+        // into the 1P camera or shoulders.
+        const float     pitchFade      = s.headAngles.x < 0.f ? 1.f - w : 1.f;
+        const float     lean           = (flatplay::chestPitch(s.headAngles.x) * pitchFade +
+                                          (flatplay::onBody() ? flatsight::stanceLean() : 0.f)) *
+                                         (1.f - bodyPitch.sliding);
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
         const glm::mat3 spineTurn      = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
         sp.rot                         = spineTurn * sp.rot;
@@ -944,15 +936,47 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     }
 
     // The neck spans the rest of the way to the top of the neck; the head sits there. Neither is
-    // drawn: the eyes are inside them.
+    // drawn in 1P: the eyes are inside them.
+    // (avatarikfix) When rendering a visible head (3P, orbit, chase, debug preview, remote MP avatars — i.e., whenever
+    // the head is not locked to the local 1P/VR eye camera), derive Head.pos from Neck.pos (child of Chest) + fixed
+    // anatomical neck vector so the head bobs, sways, and leans naturally WITH the torso, the neck never rubber-bands,
+    // and crouched shoulders always sit cleanly below the head.
+    const bool headFollowsChest = seen > 0.f || posingOther() || vr_body_debug.value >= 2.f || chase_active.value != 0.f;
+    // (avatarikfix) 1P crouched eye-clearance guard: keep the neck base / upper chest cleanly below the 1P eye camera
+    // even when looking straight up (pitch = -85 deg), so torso geometry never intrudes into the 1P view.
+    if (!headFollowsChest && crouchPose && w > 0.05f && lying < 0.5f)
+    {
+        const glm::vec3 eyePos = s.head + (localFlat() ? flatplay::eyeNudge(s.headAngles) : glm::vec3{0.f});
+        const float     neckZ  = childPos(b, Neck).z;
+        const float     maxZ   = eyePos.z - 0.14f * b.m2w;
+        if (neckZ > maxZ)
+        {
+            const float drop = neckZ - maxZ;
+            p.pos.z -= drop;
+            sp.pos.z -= drop;
+            c.pos.z -= drop;
+        }
+    }
+
     Bone& n = b.bones[Neck];
     n       = Bone{};
     n.pos   = childPos(b, Neck);
-    // (flatscreen play: the chest's share of the look carries the head; seen from outside it stays at the eye)
-    const glm::vec3 headAt = top - neckBend +
-                             (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
-    n.rot                  = basis(headAt - n.pos, turn * b.fwd);
-    n.size                 = COLLAPSED;
+    // (flatscreen play: the chest's share of the look carries the head; seen from outside it follows the chest)
+    glm::vec3 headAt = top - neckBend + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
+    if (headFollowsChest)
+    {
+        const float neckLen      = boneLength(Neck, Head) * b.m2w;
+        const float uprightBlend = 0.35f * (1.f - lying) * (1.f - detail::water.swim);
+        // When looking steeply up while crouched, extend the neck slightly more upright so the back of the skull
+        // pivots cleanly above the shoulders/upper back without penetrating the torso.
+        const float     lookUp       = za::clamp((-s.headAngles.x - 15.f) / 70.f, 0.f, 1.f);
+        const float     upShare      = za::min(0.85f, uprightBlend + 0.45f * lookUp * w * (1.f - lying));
+        const glm::vec3 neckDir      = safeNormalize(glm::mix(b.bones[Chest].rot[0], UP, upShare), UP);
+        const glm::vec3 attachedHead = n.pos + neckDir * neckLen;
+        headAt                       = glm::mix(attachedHead, headAt, ads.w);
+    }
+    n.rot  = basis(headAt - n.pos, turn * b.fwd);
+    n.size = COLLAPSED;
     if (!posingOther())
     {
         const glm::mat3& c = b.bones[Chest].rot;
