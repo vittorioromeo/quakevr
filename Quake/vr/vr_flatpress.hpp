@@ -22,7 +22,10 @@
 // vr_flatpress_strafe_test (vrstart's campaign row) is its test.
 //
 // Single player and the host of a game (the server's buttons are read); seat 1's (the keyboard and mouse). Never in a
-// headset. vr_flatpress_report (Debug > Reports) prints it; vr_flatpress_test is its test (e1m1).
+// headset. A joining client's reach is found on the server's VM instead (serverFrame) and sent to him alone
+// (QVR_SVC_FLATPRESS): his client poses its hand towards the button he is told of, and his hand's own touch presses it
+// as any networked hand does (flatpressmp). vr_flatpress_report (Debug > Reports) prints it; vr_flatpress_test is its
+// test (e1m1).
 #pragma once
 
 #include "vr_hands.hpp"
@@ -51,6 +54,23 @@ void apply(hands::State& s, const glm::vec3& aim);
 // Whether the body of player edict `playerNum` touching button edict `buttonNum` must not press it: a hand reaches for
 // it (vr_flat_press_hand_only). The server's touch (vr_physics.cpp).
 [[nodiscard]] bool claims(int playerNum, int buttonNum);
+
+// (flatpressmp) The server's tick (VR_ServerFrameEnd, vr_server.cpp): every flatscreen player's button reach found on
+// the server's VM -- a joining client's, the host's own found in apply below -- sent to that player alone
+// (QVR_SVC_FLATPRESS). His client poses its hand towards it; the posed hand's own touch presses the button as any
+// networked hand does (vr_physics.cpp handTouches).
+void serverFrame();
+// The server's reach of client `slot` forgotten (VR_ClientReset, vr_server.cpp: a new connection).
+void serverReset(int slot);
+
+// QVR_SVC_FLATPRESS, read whole (vr_client.cpp): the button the server has this player's hand reaching for.
+void parseReach();
+
+// The button this player's hand reaches for now (0: none) and the hand doing it (0 off, 1 main, -1 none): the reach's
+// truth, sent in the move (vr_client.cpp buildMove). The server takes it for the body's touch claims on the button
+// (claims) and keeps it as its detection's (serverFrame's).
+[[nodiscard]] int reachedButton();
+[[nodiscard]] int reachedHand();
 
 // The server's touch (vr_physics.cpp): whether button edict `buttonNum` is watched (reached for, or the test's), and
 // that a touch by hand `hand` (2: the body's) fired it.
