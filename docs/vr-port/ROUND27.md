@@ -118,3 +118,47 @@ Brief E5 (kit review/perf_1207/qeyeprof.md): the Quest driver costs ~6-7 us a dr
   off + gl_FrontFacing discard: costs LRZ); the 2D gadget pics in an atlas (16 draws left on PC, 10 textures).
 - Tests: run_baseline targeted 10/10 pass (twice, off and on); mp_cosmetics 31/1 (`B seated` 2.50, the same with
   vr_draw_merge 0: not this branch's). Headset restored (APK 4c7d22cd, data, 461 saves md5-equal, lock released).
+
+## aditemthink: the pickups' idle think skipped, exactly (branch agent/aditemthink, 2026-12-07)
+
+svtickopt S5. forcegrabbable_item_think (items.cpp) ran every tick for every force-grabbable pickup (ad_sepulcher: 315,
+of them 295 AD boxes made rigid bodies). Audit of what it does and calls (forcegrabbable_item_reposition,
+VR_Carry_FloatGraceFrame, forcegrabbable_think_impl, VR_EnemyGun_DepletedSkipped, VR_Run_RefusesEnt, propthink in
+vr_propthink.cpp):
+
+| branch | does | triggered by | skipped while idle? |
+|---|---|---|---|
+| carry_player set | next think only | a hand carrying it | not gated (already trivial) |
+| reposition (vr_forcegrabbable_return > 0: deathmatch 4 s, single player 0) | displaced > 1 unit across or before .nextthink2: return timer started; timer due or SOLID_NOT: back to .oldorigin + sound | displacement, a timer | only when off, or not displaced and past .nextthink2 (exact) |
+| pickup: float stops | a floating one put back by the return: MOVETYPE_NONE, velocity/spin 0, angles = mangle, vr_rigid 0 | the return moving it this think | never fires without the return acting (above) |
+| pickup: vr_rigid = 1 | knocked loose (movetype not NONE, not rigid) | VR_Carry_Loose, other code | vr_rigid 0 thinks |
+| pickup: the float's spin | yaw = anglemod(100*time) + VR_Carry_FloatGraceFrame (clears a hand's grace past reach) | every tick (visible from anywhere) | **risky if skipped**: vr_rigid 0 always thinks |
+| pickup: weapon sparkle | particle2 each 0.25 s | timer .vr_pickup_sparkle | due: thinks |
+| propthink: far angle | fmod of an angle past 65536 | bad angles | thinks |
+| propthink: in water | ammocounter 1,2,1,2..., bob (velocity z 45), FL_INWATER, solid, spin 0, VR_FindRadius_MayMove | waterlevel >= 1 and liquid | any waterlevel >= 1: thinks |
+| propthink: out of water > 0.15 s | FL_INWATER, ammocounter, waterlevel cleared | .lastwatertime | already clear bit for bit: idle; else thinks (one tick) |
+| propthink: just out of water | ammocounter counts down | .lastwatertime | ammocounter > 0: thinks |
+| propthink: dust | **random() from the server's stream every think**, a puff 1 in 5 | vr_weapondrop_particles (1) and FL_ONGROUND/FL_INWATER | **risky if skipped** (the AI's random numbers shift): such ones always think |
+| propthink: settling | throwstabilize push / angle into range | a throw (throwhit, not rigid) | unless settled (stabilize's own early return): thinks |
+
+Verdict: skipping by hand distance (the proposal) would have been risky (the float spin and the dust's random() run
+for items nowhere near a hand). Done instead: an exact idle test, each branch's condition checked false
+(`forcegrabbable_item_idle` in items.cpp, `qvr::propthink::idle` in vr_propthink.cpp), and then only `.nextthink` set
+as the full think ends. Nothing else is written; the hands don't matter. In ad_sepulcher 93% of the thinks are idle
+(the AD rigid boxes at rest: no FL_ONGROUND, no float); in ad_crucial 2% and id's e1m4 under 1% (floating pickups spin,
+lying weapons draw the dust's random()), so the gain is AD boxes' only.
+
+- Settings: `sv_perf_off 262144`: always the full think (A/B). `vr_itemthink_verify 1`: the idle ones are made in full
+  anyway and their fields' hash, the server stream's draw count (new `qvr::srvrandom::serverDraws`) and the datagram
+  sizes compared; a difference prints `vr_itemthink_verify: STOP ...` and stops the skipping. `vr_itemthink_stats`.
+  Debug > Profiling rows beside the tick profiler.
+- Proof: verify silent: ad_sepulcher 117,705 idle thinks verified (600 frames); a build with verify forced on and
+  Host_Error on a difference ran flatitems 14/0, flatfg2h 11/0, fgbusy 19/0 (+handslot 20/0), tutorial_start 8/0,
+  pickup_mag 3/0, flatthrow 50/4 and ad_world (ad_crucial bags: walk over, grab, carry, holster, restore): no
+  Host_Error. State hash after 432 ticks, sv_random_seed 7, on = off: ad_sepulcher 65daff03f84b4713, ad_crucial
+  df8eef962e2de96f.
+- PC tick (ad_sepulcher, one run, off/on interleaved x4, 144 ticks each, vr_svtickprof, no-LTO): the think's
+  inclusive 0.0544 -> 0.0254 ms/tick (medians; propthink calls 240 -> 35 a tick); own total 1.259 -> 1.221 ms/tick.
+- Not done: no water scene (the toolgun's AD vial didn't spawn in e1m4); every waterlevel >= 1 thinks in full, the
+  out-of-water clearing is checked bit for bit. flatthrow's 4 rock failures, ad_world's `menu paths: 0 found` and
+  agrunt_71 (FLAKY) are not this change's: the forced-verify build makes the full think every time.

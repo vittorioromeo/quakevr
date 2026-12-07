@@ -1137,6 +1137,15 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_findradius_stats: QuakeC's findradius since the last time: calls a frame, how many went through "
                   "the area grid, its time a frame and a call, and with Check findradius on, the searches compared "
                   "with the walk and how many differed (0 expected)."),
+        command("Item Think Verify: On", "vr_itemthink_verify 1")
+            .help("vr_itemthink_verify 1: the pickups' thinks skipped as idle (a box at rest, nothing due) are made in "
+                  "full anyway and checked to change nothing: a difference prints STOP in the console and stops the "
+                  "skipping (sv_perf_off 262144: never skipped)."),
+        command("Item Think Verify: Off", "vr_itemthink_verify 0")
+            .help("vr_itemthink_verify 0: the idle pickups' thinks skipped again (a STOP lifted)."),
+        command("Item Think Stats", "vr_itemthink_stats")
+            .help("vr_itemthink_stats: the pickups' thinks since the last time: skipped as idle, made, verified, and "
+                  "how many differed (0 expected)."),
         command("Server Tick Profile: Start", "vr_svtickprof start")
             .help("vr_svtickprof start: from now, where the server tick's time goes: each engine part, trace, link, "
                   "builtin and game function, its calls, own and inclusive time a tick."),
