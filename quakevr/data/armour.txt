@@ -299,16 +299,21 @@ kind "player"
 {
     cuirass
     {
+        offset "0 0 -0.66"
+        start "0.48"
         end "0"
+        taper_start "1.02"
+        taper_end "0.95"
+        scale_x "1.06"
+        scale_z "0.875"
     }
     helmet
     {
-        scale "1"
-        standoff "-0.5"
-    }
-    pauldron
-    {
-        rows "3"
+        offset "0.98 0 0.85"
+        rotate "9.7 0 0"
+        scale "1.005"
+        standoff "-0.15"
+        scale_z "0.5"
     }
     bracer
     {
@@ -318,8 +323,81 @@ kind "player"
     }
     thigh
     {
-        start "-0.5"
-        taper_start "1.15"
+        taper_start "0.95"
+    }
+}
+
+kind "ad_death_guard"
+{
+    cuirass
+    {
+        offset "-0.10178 0 -0.654674"
+        rows "6"
+        taper_start "1.114"
+        taper_end "1.049"
+        scale_z "0.717"
+    }
+    helmet
+    {
+        offset "0 -0 1.01392"
+        scale "0.821"
+    }
+    pauldron
+    {
+        offset "0 0 0"
+        rotate "0 0 9.8"
+    }
+    pauldron_l
+    {
+        offset "2.08073 0.943574 1.95645"
+        scale "1.087"
+        scale_x "1.033"
+        scale_y "0.978"
+        scale_z "1.212"
+    }
+    pauldron_r
+    {
+        offset "1.29958 -0.528875 0.436355"
+        rotate "0 0 -44"
+    }
+    thigh
+    {
+        scale_z "1"
+    }
+}
+
+kind "ad_crossbow_knight"
+{
+    cuirass
+    {
+        offset "0 0 0"
+        taper_start "0.658"
+        taper_end "0.962"
+        scale_z "0.723"
+    }
+    helmet
+    {
+        scale "0.94"
+    }
+    bracer_l
+    {
+        offset "0.402842 -1.65626 -0.619227"
+        rotate "-3.48313 8.14943 6.25414"
+        scale "0.848"
+        taper_start "0.978"
+        taper_end "0.908"
+    }
+    bracer_r
+    {
+        offset "1.15782 -1.64476 -2.66063"
+        rotate "0 1.88516 0"
+        scale "0.72"
+        standoff "-0.7"
+        taper_start "1.196"
+        taper_end "0.87"
+        scale_x "1.19"
+        scale_y "0.793"
+        scale_z "0.821"
     }
 }
 
