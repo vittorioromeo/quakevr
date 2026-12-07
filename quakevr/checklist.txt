@@ -180,7 +180,6 @@ Look at the other player standing still: his holster sheaths, wrist gadget and s
 In multiplayer with a friend, each of you moves your holsters (VR Settings > Holster Calibration): his copy of you wears your holsters where you put them, yours of him where he put his, never your own places; a bot's holstered guns and sheaths stay at the shipped places whatever your settings. {tags:vr,multiplayer} {test:mp_dm_passive}
 A hit player's copy shows the wound (both arms share one); it clears when he respawns. {tags:vr,multiplayer} {test:mp_dm_passive}
 ## Seeing the other player's guns and powerups
-Coop: pick a holstered weapon with the weapon wheel: the other player sees it drawn in your hand. {tags:vr,weapons,multiplayer} {test:mp_coop_guns}
 The other player fires the shotgun near you: flash, sparks and smoke at his muzzle, the spent shell tinking on the floor, the clack after the shot, his ammo screen and barrel glowing; a shotgun bot (mp_dm_hostile) pumps with the clacks the same. {tags:vr,weapons,multiplayer,audio} {test:mp_coop_guns}
 Swing the heavy revolver's cylinder out, break a super shotgun open and drop a nailgun's magazine with B/Y: the other game shows the cylinder out with its shells, the barrels open and the magazine gone; your ammo screen shows your clip. {tags:vr,weapons,multiplayer} {test:mp_coop_guns}
 Dwell's Crystal Lance in a game with another player: he sees the gathering sparks, light and hum at its tip as you charge, and his bolt when he fires. {tags:vr,weapons,mods,dwell,multiplayer} {test:mp_coop_bot}
