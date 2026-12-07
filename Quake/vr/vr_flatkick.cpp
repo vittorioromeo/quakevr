@@ -1968,8 +1968,10 @@ void hitChecks(HitTest& t)
                 if (hitLaunch(t.series) && t.frames % 18 == 0)
                 {
                     // (Its path a quarter second at a time: the throw against its own run or leap after it.)
-                    Con_Printf("flat_kick_hit_test: launch: %s at %.2f s: %.0f units, %.0f u/s level, %s\n",
-                               hitLaunchNames[t.series - 10],
+                    // (mpgame2: by its kind's name, series - 10 mod 4: past the first four it read past the table, a crash.)
+                    Con_Printf("flat_kick_hit_test: launch: %s%s at %.2f s: %.0f units, %.0f u/s level, %s\n",
+                               hitLaunchNames[(t.series - 10) % 4],
+                               hitLaunchKinds[(t.series - 10) / 4],
                                t.frames / 72.f,
                                d,
                                glm::length(level2(geom::vec(e->v.velocity))),
