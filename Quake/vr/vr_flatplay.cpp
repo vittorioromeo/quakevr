@@ -697,11 +697,11 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     return share + (1.f - share) * flatsight::poseShare();
 }
 
-// (terrainik3) In unified IK mode (vr_body_ik_fp_special 0), lower the flatscreen 1P camera by the avatar's terrain
-// torso drop so the 1P camera stays at the player's actual Head/eye position on slopes, stairs, and landings.
+// (terrainik4) Unified flatscreen 1P camera drop: matches the avatar's frame-locked terrain torso drop so the 1P
+// camera, crosshair, viewmodel, and avatar head/eyes always stay locked together on slopes, stairs, and landings.
 [[nodiscard]] float terrainCameraDrop()
 {
-    return vr_body_ik_fp_special.value == 0.f ? avatar::terrainDropZ() : 0.f;
+    return avatar::terrainDropZ();
 }
 
 // Whether the drawn view is his own eyes: not a chase view, and not standing further from his own head than keepNear --
@@ -7117,8 +7117,11 @@ void drawnOffset(const hands::State& s, int h, glm::vec3& pos, glm::vec3& angles
         }
         else if (feel().vmSlopeAt != feel().lastTime)
         {
+            // (terrainik4) Velocity-feedforward smoothing: advances with constant slope velocity (cl.velocity[2]) so
+            // walking up/down a ramp has zero steady-state lag while discrete stair snaps and micro-bumps are smoothed.
             const float tau = smoothT / 2.37f;
             const float k   = 1.f - za::exp(-feel().dt / za::max(1e-4f, tau));
+            feel().vmSlopeZ += cl.velocity[2] * feel().dt;
             feel().vmSlopeZ += (view.z - feel().vmSlopeZ) * k;
             feel().vmSlopePrevZ = view.z;
             feel().vmSlopeAt    = feel().lastTime;
