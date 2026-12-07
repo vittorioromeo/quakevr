@@ -616,5 +616,6 @@ state: mpgame's case (a corpse struck again turned by Killed, the caller keeping
   relied on `vr_corpse`/`deadflag`, which a Quake monster's corpse need not have).
 - Found, not changed: the ragdoll room cull (VR_Knockdown_MakeRoom) T_Kills a knocked-down living monster and removes its
   body: an infected one turns, then its dog is removed with it at once.
-- Tests: `vr_agrunt_test 283` (test_numbers.txt), mpgame's `vr_systems_test 100`, deathgun's `vr_agrunt_test 271`.
+- Tests: `vr_agrunt_test 283` 289/0 (alone and batched; before the deathgun fix 248/41), mpgame's `vr_systems_test
+  100` 27/0 (base and `-game ad`), deathgun's `vr_agrunt_test 271` 19/0, 280 4/0, 281 1/0.
   Open: if he sees it again, `developer 1` and the console's "infect:" / "deathgun:" lines around the kill.
