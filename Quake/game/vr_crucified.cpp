@@ -5,7 +5,7 @@
 // wall, made an ordinary zombie (as walkmonster_start_go makes one) and dropped by zombie_fall, the zombie's own fall
 // (a ragdoll knockdown where ragdolls are on, else its fall-down animation), from which it gets up and comes for you.
 // A hit of its whole health gibs it on the wall, as a zombie's. AD's and Copper's crucified zombies are their own code
-// (ad_zombie_cruc_*, cu_m_zombie), unchanged. ROUND26.md, "Crucified zombies fall off their walls". Written on
+// (ad_zombie_cruc_*, cu_m_zombie), unchanged. archive/ROUND26.md, "Crucified zombies fall off their walls". Written on
 // game_ent.h (GAME_CPP_IDIOMS.md): C++ only, no table lines, nothing saved but the zombie's own fields.
 #include "game_rt.h"
 #include "decls/vr.h"

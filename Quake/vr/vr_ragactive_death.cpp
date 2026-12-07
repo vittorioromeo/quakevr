@@ -1,11 +1,11 @@
-// vr_ragactive_death.cpp -- procedural active deaths (deathproc; ROUND26.md, "deathproc"): his baked death animation
+// vr_ragactive_death.cpp -- procedural active deaths (deathproc; archive/ROUND26.md, "deathproc"): his baked death animation
 // played only by vr_ragdoll_active_baked's chance; else the frame he went limp in held and the reel his own, from the
 // killing blow (combat.cpp VR_Ragdoll_NoteDeathBlow: its kind, damage and way): pushed the way it drove him (his chest
 // more than his pelvis: he topples), stumbling steps after it (a light blow's several, a heavy one's none), a hand or
 // two on the wound, his knees giving, then down. Over every active death: the airborne flail falling from a height or
 // blown up, a few weakening twitches once he lies still; burnt to death a frantic flailing and patting, then rolling on
 // the floor; poisoned, doubling over clutching his throat and stomach, convulsing. What it shares with vr_ragactive.cpp
-// is vr_ragactive_internal.hpp. deaths2 (ROUND26.md, "deaths2"): the steps (a blow's, a burning or poisoned one's) are
+// is vr_ragactive_internal.hpp. deaths2 (archive/ROUND26.md, "deaths2"): the steps (a blow's, a burning or poisoned one's) are
 // a shove's stagger's balance steps (beginDyingStagger: no support holding him up as his feet leave the floor), his
 // arms flailing; he gives way after them (staggerDies) and his legs give; a beheaded or popped one twitches once down.
 

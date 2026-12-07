@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# menu_layout_test.sh [agent] -- vr_menu_layout_test (vr_menuui.cpp; ROUND26.md, "menulayout") in the headset (the mock)
+# menu_layout_test.sh [agent] -- vr_menu_layout_test (vr_menuui.cpp; archive/ROUND26.md, "menulayout") in the headset (the mock)
 # and on a flat screen (-flatscreenmode): the sidebar at the panel's left edge with OBS and Recording after Relighting,
 # the zoom buttons over the version box, the bindings in their box in the bottom left corner (flat), the logo at the
 # right edge, nothing overlapping; the main menu, then Options. Each run ends on the test's verdict line (-QuitOn).

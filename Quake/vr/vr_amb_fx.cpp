@@ -1,4 +1,4 @@
-// vr_amb_fx.cpp -- ambient embers, steam and drips (vr_amb_fx.hpp; docs/vr-port/ROUND26.md, "ambfx").
+// vr_amb_fx.cpp -- ambient embers, steam and drips (vr_amb_fx.hpp; docs/vr-port/archive/ROUND26.md, "ambfx").
 
 #include "vr_amb_fx.hpp"
 #include "vr_ambient.hpp"

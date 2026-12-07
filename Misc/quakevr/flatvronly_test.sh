@@ -1,5 +1,5 @@
 #!/bin/bash
-# flatvronly_test.sh <agent> -- the maps' VR-only setting buttons in flatscreen play (his ask 2026-11-25; ROUND26.md
+# flatvronly_test.sh <agent> -- the maps' VR-only setting buttons in flatscreen play (his ask 2026-11-25; archive/ROUND26.md
 # "flatmisc1125"). Every setting button of vrstart, vrtutorial and vrtesthall runs `vr_setup_option <key>` (vr_setup.cpp);
 # a headset-only one (Option::vrOnly: turning, sticks, teleport, grip, gadget, flashlight side, position, world scale, HUD)
 # changes nothing in flatscreen play and its screen reads "VR only", greyed. In vrtesthall: Turning (VR only) and Default

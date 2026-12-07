@@ -444,7 +444,7 @@ void bench_f()
 }
 
 // vr_drawnlerp_watch <classname | 0 [label]>: a monster's drawn body, frame by frame (the test: vr_agarmor_test 21;
-// ROUND26.md, "doglerp"). Each drawn frame, the renderer's lerp of the newest edict of that classname (R_AliasTransform:
+// archive/ROUND26.md, "doglerp"). Each drawn frame, the renderer's lerp of the newest edict of that classname (R_AliasTransform:
 // its poses, blend, origin, angles: VR_DrawnLerpSample) is laid on its model (relerp), against two others: the lerp the
 // beasts' armour is placed from (clientLerp, read before the draw: they must be the same) and the hit model's own
 // (drawnOf: what shots meet). Measured: how far the drawn vertices moved since the last frame (a frame drawn still while

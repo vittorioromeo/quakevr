@@ -426,7 +426,7 @@ float VR_Forcegrab_IsEligible (Ent e)
 // sysitems2 (sysaudit A Props 10): whether `player` may take `e` by a VR hand's touch (VR_GRAB_HAND: VR_Carry_Handtouch),
 // the flat grab (VR_GRAB_FLAT: VR_FlatGrab_IsEligible, after its own let-go window) or the force grab (VR_GRAB_FORCE:
 // VR_Forcegrab_IsEligible; `player` unused). One table of rules (C++ only, no table line); where the three ways differ,
-// the row says so (ROUND26.md, "sysitems2"). A VR hand's own .handtouch decides the rest for it: a stuck thing gripped as
+// the row says so (archive/ROUND26.md, "sysitems2"). A VR hand's own .handtouch decides the rest for it: a stuck thing gripped as
 // stuck (VR_Embed_Grip), a force grab's catch taking a thing in flight, a refused one nudged.
 float VR_Grab_CanTake (Ent player, Ent e, float how)
 {

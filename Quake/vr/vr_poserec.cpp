@@ -59,7 +59,7 @@ constexpr Pose poses[] = {
     {"side_left", "On your left side", "Lie on your left side."},
     {"side_right", "On your right side", "Lie on your right side."},
     {"bent_over", "Bent over", "Stand and bend forward,\nhands at your knees."},
-    // liedown2: `vr_poserec back`, lying on the back and a sit-up (ROUND26.md, "liedown2").
+    // liedown2: `vr_poserec back`, lying on the back and a sit-up (archive/ROUND26.md, "liedown2").
     {"back_hands_chest", "Back, hands on chest", "Lie on your back, face up,\nhands resting on your chest."},
     {"situp_look", "Sit-up: head up", "On your back, lift your head\nand shoulders, chin to chest,\nlooking at your belt."},
     {"situp_half", "Sit-up: halfway", "Curl up halfway as in a sit-up,\nhands reaching to your knees."},
@@ -149,7 +149,7 @@ void header()
     char         stamp[32];
     const time_t t = time(nullptr);
     strftime(stamp, sizeof(stamp), "%Y-%m-%d %H:%M:%S", localtime(&t));
-    d = va("# Quake VR pose data (vr_poserec, %s): docs/vr-port/ROUND26.md, \"floorcal\"\n", stamp);
+    d = va("# Quake VR pose data (vr_poserec, %s): docs/vr-port/archive/ROUND26.md, \"floorcal\"\n", stamp);
     d += "# Tracking space: metres, x right, y up (0: the runtime's floor), -z ahead; turns as quaternions w x y z.\n";
     d += "# 'pose <n> <key> <name>' starts a pose; 'skipped <key>' a pose skipped; each sample:\n";
     d += "# s <seconds into the pose> head(valid x y z qw qx qy qz) off(...) main(...) <head height over the game's floor, "

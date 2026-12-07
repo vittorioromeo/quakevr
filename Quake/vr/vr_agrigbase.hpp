@@ -1,5 +1,5 @@
 // vr_agrigbase.hpp -- the armed humanoids' base pose derived from their rigs (rigauto3; vr_agpose_rigbase 1, off by
-// default; docs/vr-port/ROUND26.md "rigauto3").
+// default; docs/vr-port/archive/ROUND26.md "rigauto3").
 //
 // The procedural base pose (Quake/game/vr_armedgrunt_pose.cpp, its native mirror vr_builtins_agpose.inc) places each
 // weapon from a kind's row constants (Quake/game/vr_armedmon.cpp VR_AM_Row): its shoulders, its arm's length, its rest

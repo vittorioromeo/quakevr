@@ -1,6 +1,6 @@
 // vr_momentum_test.cpp -- vr_systems_test 94 (momentummelee: his ask 2026-12-05, a VR player holding a melee weapon
 // still, carried fast by a rocket jump, a rope's swing or a fall, strikes as a swing of that speed; archive notes in
-// docs/vr-port/ROUND26.md, "momentummelee"). VR, any open floor (vrtesthall), god, notarget:
+// docs/vr-port/archive/ROUND26.md, "momentummelee"). VR, any open floor (vrtesthall), god, notarget:
 //   The mock hand takes a sword and holds it still, aimed at a grunt ahead (the embed test's VR_EH_Blow up to its aim).
 //   Then each case gives you (or the grunt) a velocity and asks the blow's decision on the blade's outer edge where it
 //   meets him (VR_Melee_DecideOn: the real layout, the hand's own speed ~0) and the decap/dismember slash

@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatdebuglines_test.sh <agent> -- Show Melee Arcs and Show Aim Cones in flatscreen play (his report 2026-11-25: "I cannot
-# see any debug visualizations when fighting armed humanoids"; ROUND26.md "flatmisc1125"). The view queues their lines in
+# see any debug visualizations when fighting armed humanoids"; archive/ROUND26.md "flatmisc1125"). The view queues their lines in
 # flatscreen play as in a headset's; the flat view's overlay (vr_ragtool.cpp VR_RagtoolOverlay) now draws them.
 #   a. the scene agrunt_melee_arcs (a sword and an axe grunt at you, god), flat, both options on: after 450 frames (their walk
 #      in and a few swings) the overlay drew the lines on most frames and an armed humanoid's swing on some.

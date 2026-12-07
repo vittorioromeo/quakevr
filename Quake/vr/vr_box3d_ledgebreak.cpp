@@ -10,7 +10,7 @@
 #include "server.h"
 #include "console.h"
 #include "world.h"
-// vr_box3d_ledgebreak.cpp -- ledgebreak (his ask, 2026-12-04; ROUND26.md "ledgebreak"): a hand holding a ledge's lip
+// vr_box3d_ledgebreak.cpp -- ledgebreak (his ask, 2026-12-04; archive/ROUND26.md "ledgebreak"): a hand holding a ledge's lip
 // (the active ragdolls' Ledge grip: a living hanger's, vr_ragdoll_active_pullup, or a dying one's) knocked off by a
 // hit. Shots and blows reach it through box3d::push (VR_ShotPush's hitscan and projectiles, the melee's ragdoll push:
 // ragactive::struck by where they land); explosions weaken the body (blastRagdoll: every hold lets go); here a player's

@@ -801,7 +801,7 @@ Mixer::Times Mixer::takeTimes()
 // convolution (reverbConvolved); the convolution never waits, and parallelFor hands out its tasks in order (the
 // convolution's, task 0, is taken first), so the wait always ends. Run on one thread, one after the other, it is the
 // same. `own`: an attached voice's share (Features::reverbOwn: the player's own sounds, a step from his ears, heard
-// over the room's wash as they are: ROUND26.md, "muffled").
+// over the room's wash as they are: archive/ROUND26.md, "muffled").
 void Mixer::reverbConvolve(int blocks, const int* list, int active, const IPLReflectionEffectParams& params, float own)
 {
     reverbStarted               = timing ? Sys_DoubleTime() : 0.0;

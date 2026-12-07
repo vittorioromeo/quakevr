@@ -3,7 +3,7 @@
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
 /*
-QVR (consolemod, ROUND26.md): the drop-down console in the menus' look (vr_menupaint.hpp's colours, the same font):
+QVR (consolemod, archive/ROUND26.md): the drop-down console in the menus' look (vr_menupaint.hpp's colours, the same font):
 the log over a warm dark panel, a gap, the prompt on its own row, and a status bar at the bottom with buttons (Clear,
 Time, A- A+ the font size, Ln- Ln+ the line spacing, Reset) and the accent line along the bottom edge, which the mouse
 drags to make the console taller or shorter. A scroll bar right of the log; timestamps right-aligned (con_timestamps);

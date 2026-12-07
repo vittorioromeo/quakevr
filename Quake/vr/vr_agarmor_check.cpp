@@ -729,7 +729,7 @@ constexpr int lookFewest    = 8; // a piece's skin measured if it has this many 
     }
     // The elbows' and knees' leather in the same pose: since the leather bridge (archive/ROUND24.md, "Leather bridge at
     // elbows and knees") it is no longer in the shell's triangles but made per frame; the skin between a limb's plates
-    // and its joint is under it, as it was under the old load-time sleeves (ROUND26.md, "alwaysfail2").
+    // and its joint is under it, as it was under the old load-time sleeves (archive/ROUND26.md, "alwaysfail2").
     float bones[rig2::maxBones * 12]{};
     for (int b = 0; b < rig2::maxBones; b++)
     {
@@ -1023,7 +1023,7 @@ QVR_DEBUG_CMD void lookCheck_f()
     constexpr float coverRest = 0.85f, coverBent = 0.8f; // a covered piece's skin under plates: rays out from its vertices
     // (a humanoid's: its low-poly pieces measured on 8-20 vertices, one of them 5-12%; the fewer, bigger plates
     // (archive/ROUND24.md, 2026-11-08) and his armour.txt tuning: grunt thigh 75% at rest, enforcer upper arm 75% bent,
-    // knight forearm 81% at rest; ROUND26.md "alwaysfail2")
+    // knight forearm 81% at rest; archive/ROUND26.md "alwaysfail2")
     constexpr float coverRestAuthored = 0.7f, coverBentAuthored = 0.7f;
     // (a death knight's: his armour.txt tuning (5c475b022): thigh taper_start 1.5 widens its hip row (8.89 over, taper 0.46);
     // his cuirass start 2.5 / end 4 / standoff -0.4 bares his clavicles under his shoulder shells (cuirass 68% at rest, 78% untuned))

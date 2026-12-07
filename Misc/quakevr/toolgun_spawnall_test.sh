@@ -1,5 +1,5 @@
 #!/bin/bash
-# toolgun_spawnall_test.sh <agent> -- the toolgun's spawn list made honest (ROUND26.md, "tgspawn"): every entry the panel
+# toolgun_spawnall_test.sh <agent> -- the toolgun's spawn list made honest (archive/ROUND26.md, "tgspawn"): every entry the panel
 # shows as available is made by the spawn tool's path, alone, and checked (vr_toolgun_spawn_test every: "spawnsweep: ok"
 # or "spawnsweep: FAIL ..."), in three games: id1's e1m1, Scourge of Armagon's hip1m1, Dissolution of Eternity's r1m1
 # (AD's data mounted beside them, as the kit's runs have it). Before e1m1's sweep, AD's four Fire entries (the short and

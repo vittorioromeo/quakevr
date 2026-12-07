@@ -1,5 +1,5 @@
 #!/bin/bash
-# ledgebreak_test.sh <agent> [cases] -- hands knocked off a ledge (ROUND26.md "ledgebreak"; vr_ragdoll_active_ledge_hit):
+# ledgebreak_test.sh <agent> [cases] -- hands knocked off a ledge (archive/ROUND26.md "ledgebreak"; vr_ragdoll_active_ledge_hit):
 # a monster at vrtesthall's platform west lip goes over it and hangs, then vr_ledgebreak_test's sequence hits it
 # (Quake/vr/vr_box3d_ledgebreak.cpp; the hits as the game's reach a ragdoll: box3d::push as VR_ShotPush's pellet and nail
 # and the melee's ragdoll push, the player's feet moved onto the hand, box3d::blast):

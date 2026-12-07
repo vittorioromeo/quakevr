@@ -1,5 +1,5 @@
 # make_vrcrush_map.py -- writes quakevr/maps/vrcrush.map, the test hall for ragdolls crushed by doors (vr_ragdoll_crush;
-# Quake/vr/vr_box3d_crush.cpp, QC vr_crush.qc and vr_crush_test.qc; ROUND26.md, "doorcrush"), and with --compile builds
+# Quake/vr/vr_box3d_crush.cpp, QC vr_crush.qc and vr_crush_test.qc; archive/ROUND26.md, "doorcrush"), and with --compile builds
 # it (qbsp, vis, light) and copies the .bsp/.lit beside it. quakevr_dev.wad textures only.
 #
 #   python Misc/quakevr/make_vrcrush_map.py [--compile] [--tools DIR] [--work DIR]

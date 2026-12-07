@@ -381,7 +381,7 @@ def height(x, y):
 # ---------------------------------------------------------------------------------------------------------------------
 # The terrain: points (a jittered lattice, denser where it matters, and the features' outlines), a Delaunay
 # triangulation, a prism under each triangle.
-# Cheaper collision (ROUND26.md "vrstartsimp", from "vrstartgeo"'s measurements): the island's open ground more than
+# Cheaper collision (archive/ROUND26.md "vrstartsimp", from "vrstartgeo"'s measurements): the island's open ground more than
 # ISLAND_COARSE_INLAND units in from the coast on a 128-unit lattice (0: every island point on the 64-unit one, as
 # before 2026-11-26), and CLIFF_RING_POINTS points in each of the cliff face's rings (260 before). The features'
 # outlines (zones, paths, the ravine) keep their own points either way. Together about -20 % of the terrain's prisms

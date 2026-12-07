@@ -80,7 +80,7 @@ using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
 
-// dazzleup (his words 2026-12-01, item 18: the dazzle pose raised the arm far over the head crouching, recovering; ROUND26.md
+// dazzleup (his words 2026-12-01, item 18: the dazzle pose raised the arm far over the head crouching, recovering; archive/ROUND26.md
 // "dazzleup"): each kind lit and shielding (step 7) is shown in its pose classes, step 11, one a phase: a crouch (its
 // frame whose head is lowest between 0.4 and 0.8 of standing), its run, lying (its lowest head, under 0.4), knocked down
 // getting up (vr_knockdown 2), its stand again. Each: its shield's share as the gate says (VR_AG_DazzleUpright), its drawn

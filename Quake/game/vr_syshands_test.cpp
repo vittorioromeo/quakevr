@@ -1,5 +1,5 @@
 // vr_syshands_test.cpp -- vr_systems_test 71 (syshands, the systems audit's 1.2 hands items: archive notes in
-// docs/vr-port/ROUND26.md, "syshands"). Synchronous, any map with a player: every weapon id's (and every AD melee
+// docs/vr-port/archive/ROUND26.md, "syshands"). Synchronous, any map with a player: every weapon id's (and every AD melee
 // kind's) answers to "how many hands" (the grunts' one-handed / big / dual gun / pairable, flat play's melee-ness, a
 // stuck blade's two-hand join, the headset's Two-Handed: Not Allowed) as one table, compared with the table the lists
 // gave before weapons.txt's `hands` and `melee` keys replaced them; then the key read live (the shotgun made Two
@@ -23,9 +23,9 @@ using game::Ent;
 using game::Str;
 namespace bi = game::bi;
 
-constexpr int widCount = 32;     // VR_WROW_OK: 0..31
-constexpr int widSword = 13;     // WID_SWORD (the AD melee kinds by its flags)
-constexpr int adKindMost = 13;   // (the AD melee kinds: VR_ADMELEE_* 1..11, the dagger 12, the spear 13)
+constexpr int widCount = 32; // VR_WROW_OK: 0..31
+constexpr int widSword = 13; // WID_SWORD (the AD melee kinds by its flags)
+constexpr int adKindMost = 13; // (the AD melee kinds: VR_ADMELEE_* 1..11, the dagger 12, the spear 13)
 
 void check (bool ok, const char* what)
 {

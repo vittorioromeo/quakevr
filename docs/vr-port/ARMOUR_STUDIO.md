@@ -114,7 +114,7 @@ each tier, then the build switched 2 -> 1 -> 3 -> 2, then the kind another (noth
 | Fold Depth | `fold_depth` | how far they stand on the inside of a bend, in units (flat on its outside; else `vr_agarmor_fold_depth`, 0.3) |
 | Hero Plates | `hero` | `"0"`: the part's hero plates off, every plate its own (1 or unset: the cuirass's breastplate, the pauldrons' top row as two plates, the bracers' elbow cop, the shins' knee cop, each one plate over several columns; `vr_agarmor_hero 0` turns them off everywhere) |
 
-### A sleeve's ends (ROUND26.md, "ogresleeves")
+### A sleeve's ends (archive/ROUND26.md, "ogresleeves")
 
 When a leather junction does not connect where you expect, these move its two ends and shape it. They are the sleeve parts'
 alone (a humanoid's elbow and knee sleeves, a beast's leather junctions), every one off by default (the leather exactly as

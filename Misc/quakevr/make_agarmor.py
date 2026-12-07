@@ -62,7 +62,7 @@ OLIVES = list(range(49, 60))  # (the palette's olive row, its darks: with the sa
 MAROONS = list(range(150, 158))  # (the pink row's dark end: with the pure reds and the red-browns a deep brick, held back)
 TIER_COLOURS = {1: list(range(176, 192)) + OLIVES + GREYS + BROWNS, 2: list(range(16, 32)) + list(range(201, 208)) + GREYS, 3: list(range(64, 80)) + list(range(96, 104)) + MAROONS[-3:] + GREYS + BROWNS}
 
-# The paint, full colour (armourstyle, ROUND26.md: his "after": muted, darker, dirty, still three types at a glance). A dull
+# The paint, full colour (armourstyle, archive/ROUND26.md: his "after": muted, darker, dirty, still three types at a glance). A dull
 # painted metal: a military olive drab (the sage and olive rows' texels side by side), a mustard ochre (the tan row's top and
 # the yellow row's darks), a deep brick red (the pure reds' darks and the red-browns), and still three hues told apart in the
 # dark (vr_agarmor_look_check's hue distance). sRGB, 0..255. Each tier stays near its own rows of Quake's palette.
@@ -98,7 +98,7 @@ TRIM_TINT = {1: 0.1, 2: 0.3, 3: 0.15}  # ... and this much towards TRIM_BROWN
 TRIM_BROWN = (92, 64, 26)
 TRIM_SHARE = 0.85         # the trim's strength over the paint (0: none)
 TRIM_REACH = 1.15         # the trim's width, of BEVEL (past the bevel onto the face)
-# An elite's plates (ROUND26.md, "elite2"; his ask 2026-11-28: a gold trim, the tier's colour still clearly read): skins 9..17, the
+# An elite's plates (archive/ROUND26.md, "elite2"; his ask 2026-11-28: a gold trim, the tier's colour still clearly read): skins 9..17, the
 # same nine with the trim a bright gold instead of the darker paint (the faces untouched: the tier's colour), its texels quantised
 # with the gold rows too (Quake's tan-gold and yellow rows' lighter half). vr_agarmor.cpp relink draws them on an elite (vr_elite_trim).
 ELITE_TRIM = (250, 200, 84)
@@ -568,7 +568,7 @@ def paint(lay, armor, level, elite=False):
     base = np.asarray(PAINT[armor], dtype=float)
     img = base[None, None] * lay.tone
     # The paint's own mottling and fine grain.
-    # (armourstyle, ROUND26.md: his "after": muted paint under heavy grime, chipped and rusted at the edges, blood and dirt
+    # (armourstyle, archive/ROUND26.md: his "after": muted paint under heavy grime, chipped and rusted at the edges, blood and dirt
     # specks, baked occlusion, soft bevels, rivets as small dark and light dots: the bare grunt's skin's value and grit)
     img = img * (0.86 + 0.26 * lay.mottle)[..., None] * (0.92 + 0.16 * lay.grain)[..., None]
     # The trim: the paint darker and browner, shaded as the plate is (an elite's: gold).

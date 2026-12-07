@@ -1,6 +1,6 @@
 // vr_humscheme_test.cpp -- nailgrey's test (vr_agrunt_test 276), hand-written C++: every armed humanoid's recolour goes
 // by its weapon's ammo class (his 2026-12-04: "shotgun -> regular, nails -> grey, cells -> blue, rockets -> red, poison ->
-// green, flame -> orange"; vr_humrepl.cpp VR_HUM_Category, quakevr/humlook.txt, ROUND26.md "nailgrey").
+// green, flame -> orange"; vr_humrepl.cpp VR_HUM_Category, quakevr/humlook.txt, archive/ROUND26.md "nailgrey").
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS). Ends on `agtest: test 276 over`.
 //   the categories: VR_HUM_Category of every ranged weapon id (AD's and the mission packs' too, no spawn needed)
 //   phases 0-3: a row of grunts, enforcers, knights, death knights, one per weapon (the shotguns, the nailguns, the nail

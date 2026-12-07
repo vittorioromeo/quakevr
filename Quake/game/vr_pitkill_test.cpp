@@ -1,5 +1,5 @@
 // vr_pitkill_test.cpp -- vr_systems_test 98 (fixes1206: an enemy shoved into a deadly pit; archive notes in
-// docs/vr-port/ROUND26.md, "fixes1206"). vrtutorial (lesson 13's pits: trigger_hurt, dmg 1000), god, notarget. Prints
+// docs/vr-port/archive/ROUND26.md, "fixes1206"). vrtutorial (lesson 13's pits: trigger_hurt, dmg 1000), god, notarget. Prints
 // its verdict line "pitkill: N passed, M failed" (the run's -QuitOn) and gives up after giveUp seconds of game time
 // (a FAIL "timed out").
 //   1. A grunt knocked down (an active ragdoll, VR_Knockdown_Start) over the middle of the first deadly trigger_hurt's

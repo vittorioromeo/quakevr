@@ -1,5 +1,5 @@
 #!/bin/bash
-# ao_seat_test.sh <agent> [desk] -- aoseat (docs/vr-port/ROUND26.md "aoseat"; Quake/vr/vr_ao_seat_test.cpp): each
+# ao_seat_test.sh <agent> [desk] -- aoseat (docs/vr-port/archive/ROUND26.md "aoseat"; Quake/vr/vr_ao_seat_test.cpp): each
 # splitscreen seat's ambient occlusion occluders are chosen round its own view, in a local coop game on e1m1 at skill 2,
 # headless, in fast mode. Default: flatscreen, seat 2 joined by a mock pad, then seat 1 alone on seat 2's spot (the same
 # view in single player). `desk`: the mock headset's seat 1 and seat 2 as the desk seat (vr_coop_flatseat 1).

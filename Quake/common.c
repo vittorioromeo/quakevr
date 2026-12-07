@@ -1049,7 +1049,7 @@ void *SZ_GetSpace (sizebuf_t *buf, int length)
 	if (buf->cursize + length > buf->maxsize)
 	{
 		// QVR: (mpoverflow) the sizes said, so a report tells which buffer it was (a client's reliable stream is 64000 B,
-		// the client's own commands 4096 B: docs/vr-port/ROUND26.md, "mpoverflow")
+		// the client's own commands 4096 B: docs/vr-port/archive/ROUND26.md, "mpoverflow")
 		if (!buf->allowoverflow)
 			Host_Error ("SZ_GetSpace: overflow without allowoverflow set (%d bytes held, %d more, a buffer of %d)",
 				buf->cursize, length, buf->maxsize); // ericw -- made Host_Error to be less annoying // QVR: the sizes in the message

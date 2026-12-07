@@ -1,4 +1,4 @@
-// vr_bayothrow_test.cpp -- vr_systems_test 93 (bayothrow, ROUND26.md "bayothrow"): a loose bayonet thrown from the hand
+// vr_bayothrow_test.cpp -- vr_systems_test 93 (bayothrow, archive/ROUND26.md "bayothrow"): a loose bayonet thrown from the hand
 // sticks as the dagger thrown the same way does (his VR note 2026-12-04 17:11: "throwing it doesn't. It doesn't stick
 // neither into enemies nor into walls or props. It should behave consistently like a dagger").
 // Not the synthetic point-first launch of tests 43 and 91 (VR_Carry_Throw from 64 units off): the blade is in his main

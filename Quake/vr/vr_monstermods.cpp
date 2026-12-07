@@ -579,7 +579,7 @@ static void aliasPosesLoaded(const char* name, void* aliashdr, const stvert_t* s
 // by his waist, not his shoulders: they hold the crossbow, so his body stood 17 degrees turned under square shoulders,
 // his feet with it. His stand (frames 0-8: the rig's rest) is made neutral as well: his head turned forward (AD's looks
 // 22.5 degrees along the crossbow: his other living frames' look ahead already) and his arms kept as his shoulders had
-// them (each arm turned back about its clavicle's pivot), by his rig's weights. ROUND26.md, "xbowneutral".)
+// them (each arm turned back about its clavicle's pivot), by his rig's weights. archive/ROUND26.md, "xbowneutral".)
 namespace
 {
 struct ArmedSeg

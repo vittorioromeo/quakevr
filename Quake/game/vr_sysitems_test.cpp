@@ -1,5 +1,5 @@
 // vr_sysitems_test.cpp -- vr_systems_test 77 (sysitems, the systems audit's 1.2 items and pickups items: notes in
-// docs/vr-port/ROUND26.md, "sysitems"). Synchronous, any map with a player (e1m1 start):
+// docs/vr-port/archive/ROUND26.md, "sysitems"). Synchronous, any map with a player (e1m1 start):
 // - loot is party-aware (A Items 1): the killer decides (a missile's owner too); with no player killer any connected
 //   player does (a second "player" stands in for a coop partner);
 // - one powerup table (A Items 3): every powerup's effect and deathmatch wait, the lavasuit apart from the envirosuit;

@@ -100,7 +100,7 @@ struct Targets
     // their goals (1 none). Eased per entity (stretchEase): a change of class never pops.
     float stretch{1.f};
     // The gun hand's weapon frame kept past its wrist's comfort (the aim before the wrist's most; vr_agrunt_dazzle_aim_wrist):
-    // the dazzle shield up, its gun aimed at its target (ROUND26.md "dazzle6"). False: as before.
+    // the dazzle shield up, its gun aimed at its target (archive/ROUND26.md "dazzle6"). False: as before.
     bool aimHold{false};
 };
 
