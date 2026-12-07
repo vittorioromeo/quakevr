@@ -2445,7 +2445,8 @@ template <typename DirAt>
 // head's vertices a gap off them: the ring takes every vertex of the bands above and below it (a face vertex only above
 // the guards), so any place between two rings is clear too. Rigid on the head bone. Texture: the walls mirrored left
 // and right (u from the front's middle round the side to the back's, v down the rows: make_agarmor.py's HELM_U and
-// HELM_V), the cap a disc, the open edges the lining.
+// HELM_V), the cap a disc, the open edges the lining. The humanoids' (grunt, enforcer, knights); the player's is
+// helmetFitted's, below.
 struct Ring
 {
     float F{0.f}, B{0.f}, W{0.f}; // front, back, half width
