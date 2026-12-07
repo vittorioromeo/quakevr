@@ -20,6 +20,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
 #include "vr_progs.hpp"
+#include "vr_ad.hpp" // AD support (ad::sitsInTheMap)
 
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -398,7 +399,7 @@ extern "C" void VR_UnstickMonster(edict_t* ent)
     w.next = qcvm->time + monsterCheckEvery;
     vec3_t org;
     VectorCopy(ent->v.origin, org);
-    if (boxFreeAt(ent, org, MOVE_NOMONSTERS))
+    if (boxFreeAt(ent, org, MOVE_NOMONSTERS) || ad::sitsInTheMap(ent)) // AD support: the fishing ogre sits there
     {
         w.since = -1.0;
         return;

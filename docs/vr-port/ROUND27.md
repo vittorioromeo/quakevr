@@ -296,3 +296,25 @@ qvr-kit review/soundpass2/index.html (made by scratch/sp2_review.py in the workt
   each): 0 load errors, a bogus name reported. SOUNDS_OURS.md and CREDITS.md rows updated.
 - **Open:** picked by measurement, not by ear: his picks on the page (alt button, lighter magazine, -1/-2) are each a one-line
   change (CUTS take, BLEND_BODY, DEEPER_SEMITONES).
+## fishogre: AD's fishing ogre sits on its ledge again, not in the air in front of it (branch agent/fishogre, 2026-12-07)
+
+- **The report:** the fishing ogre in AD floated in the air off its rock, by the water (ad_swampy has three; ad_akalakha
+  one; ad_sepulcher two trigger-spawned, plus ghosts).
+- **The cause: ours, not AD's, and not the hitbox changes.** AD places it half in the map on purpose:
+  `ad_ogre_fishsetup` moves the (MOVETYPE_STEP, SOLID_SLIDEBOX) body 36 units forward and 24 down from where it dropped,
+  so the sitting model's seat lands on the edge of its ledge; its box is then in the rock and it never moves (Quake's
+  physics leaves a still, on-ground step monster where it is). Unstick Monsters (`vr_unstick_monsters 1`, 2026-10-09,
+  cb8a342885) saw a live walking body inside the map, still for a second, and moved it to the nearest free spot: ad_swampy's
+  first ogre from 272 36 480 to 272 51.7 494.6 (out over the water, in the air: the report), its third from -1128 -765 472
+  to -1128 -743 184 (pushed off its dock, fallen to the bottom). With `vr_unstick_monsters 0` they sat where AD's code puts
+  them (edict dumps: origin = pos1 + forward 36, down 24), so the rest of the path (AD's droptofloor and walkmove(0,0)
+  lift, the hulls) matches AD's.
+- **The fix:** `qvr::ad::sitsInTheMap` (vr_ad.cpp: the model is `progs/mon_ogrefish.mdl`, i.e. still in its sitting
+  pose) and VR_UnstickMonster skips such a body (// AD support). Once woken, AD gives it mon_ogre.mdl and puts it back at
+  its drop spot, and unstick watches it again like any monster.
+- **Proof:** ad_swampy, fullbright eyeshots of ogre 1 (side, front) and ogre 3 (side, front), before | after:
+  `scratch/fishogre_before_after.png` (not committed). After: origins 272 36 480 and -1128 -765 472, equal to unstick off.
+- **Tests:** `vr_stuck_sink` on e1m1: a sunk grunt still freed (monsters freed 1); ad_monsters_test.sh 236 (the fishing
+  ogre: spawn, limbs, corpse lines as usual; the script has no verdict line); run_baseline targeted (judo 16/0).
+- Files: Quake/vr/vr_ad.hpp/.cpp, Quake/vr/vr_unstick.cpp.
+- (Seen: ad_swampy's unstick moved monsters 20 times in 5 s, mostly spiders, 16 searches failing: not looked into.)

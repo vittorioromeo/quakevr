@@ -13,6 +13,11 @@ namespace qvr::ad
 // AD's small player pellets use MOVETYPE_FLY and still need model/corpse impacts.
 [[nodiscard]] bool precisePellet(const edict_s* ent);
 
+// A monster AD puts half inside the map on purpose, to stay there: the fishing ogre in its sitting pose (its model
+// mon_ogrefish.mdl; ad_ogre_fishsetup moves it 36 forward and 24 down from where it dropped, onto the edge of its ledge,
+// its box in the rock under it). vr_unstick_monsters leaves it there (else it moved it off the ledge into the air).
+[[nodiscard]] bool sitsInTheMap(const edict_s* ent);
+
 // Spawn menus: AD data mounted, model present, content scope; rulesOnly marks weapon upgrade scope.
 [[nodiscard]] bool spawnAvailable(const char* model, bool rulesOnly = false);
 
