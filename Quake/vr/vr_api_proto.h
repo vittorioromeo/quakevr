@@ -66,6 +66,10 @@ extern "C"
                             int impulse); // sv_user.c: a move's NetQuake part run (SV_ReadClientMove's, read)
     void VR_WriteMoveAck(struct sizebuf_s* msg,
                          struct client_s*  client); // SV_SendClientDatagram: QVR_SVC_MOVEACK (vr_netmove.cpp)
+    void VR_WriteFlatPress(
+        struct sizebuf_s* msg,
+        struct client_s*  client); // SV_SendClientDatagram: QVR_SVC_FLATPRESS, the button this
+                                   // flatscreen player's hand reaches for, to his own client alone (vr_flatpress.cpp)
     void VR_PredictBeginRead(
         struct client_s* client); // SV_RunClients, before his message: the last frame's queued moves dropped (vr_predict.cpp, B8)
     int VR_PredictThink(

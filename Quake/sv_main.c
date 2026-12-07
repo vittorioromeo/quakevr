@@ -1400,9 +1400,12 @@ qboolean SV_SendClientDatagram (client_t *client)
 
 	MSG_WriteByte (&msg, svc_time);
 	MSG_WriteFloat (&msg, qcvm->time);
+	// QVR BEGIN: the VR writers of this client's datagram -- its precaches, the other voices, the move's ack, the flatpress reach
 	VR_WriteRecentPrecaches (&msg); // QVR: a late precache before what uses it (vr/vr_server.cpp)
 	VR_WriteVoiceTo (&msg, client); // QVR: the other players' voices, under his voice budget (vr/vr_voicerelay.cpp, B10v)
 	VR_WriteMoveAck (&msg, client); // QVR: a remote client's newest move read: its next deltas' base (vr/vr_netmove.cpp)
+	VR_WriteFlatPress (&msg, client); // QVR: the button his hand reaches for, to his own client alone (vr/vr_flatpress.cpp)
+	// QVR END
 
 // add the client specific data to the datagram
 	snap = VR_SnapBegin (client); // QVR: a remote client's: its player state and entities as a snapshot (vr/vr_netsnap.cpp)

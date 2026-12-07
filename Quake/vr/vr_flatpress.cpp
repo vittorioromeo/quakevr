@@ -12,6 +12,7 @@
 #include "vr_hand.hpp"
 
 #include "vr_api_host.h"
+#include "vr_api_core.h" // (flatpressmp) PRFL_QUAKEVR: the server's protocol flag (serverFrame, VR_WriteFlatPress)
 #include "common.h"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
@@ -25,6 +26,7 @@
 #include <glm/gtc/quaternion.hpp>
 #include "cvar.h"
 #include "cmd.h"
+#include "host.h"
 #include "progs.h"
 #include "server.h"
 #include "world.h"
@@ -40,13 +42,17 @@
 #include "vr_held.hpp"
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
+#include "vr_move.hpp"
 #include "vr_progs.hpp"
+#include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_twohand.hpp"
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -548,6 +554,32 @@ void report_f()
     Con_Printf("flatpress: %s: %d hand buttons (%d pressable now), %d shot buttons\n", sv.name, hand, ready, shot);
 }
 
+// (flatpressmp) Per client slot: the button the server's detection has this flatscreen player's hand reaching for (its
+// edict, 0 none) and how long it has been out of sight (the grace's clock, flathand3's as apply's for the host).
+// serverFrame reads and writes it, VR_WriteFlatPress sends it to him alone (every frame he plays flatscreen, 0 none
+// too, so a reach's end reaches him), serverReset clears it (a new connection).
+struct ServerReach
+{
+    bool      flat{false}; // (his move carries the flatscreen bit: told the button every frame)
+    int       sent{0};
+    float     lostFor{0.f};
+    glm::vec3 lo{0.f}, hi{0.f}; // the button's box, sent to him with the edict (VR_WriteFlatPress): a func_button is
+                                // a brush, never replicated to the client, so the message carries it
+};
+za::Vector<ServerReach> reachStates; // seat-shared: the server's (one per client slot: serverFrame fills it,
+                                     // VR_WriteFlatPress sends it; a client never writes it)
+
+// (flatpressmp) Forgotten with the server's world (a new server, a changelevel): the buttons' edict numbers are the
+// old map's (on the new one a slot is another edict), as gemrev 8's for the client's state above.
+void flatpressServerWorldReset()
+{
+    reachStates.clear();
+}
+mem::Reset flatpressServerWorldReset_{"flatpress-server",
+                                      mem::ResetEvent::ServerWorld,
+                                      mem::ResetPhase::State,
+                                      &flatpressServerWorldReset}; // seat-shared: a registration, not state
+
 } // namespace
 
 namespace qvr::flatpress
@@ -631,6 +663,24 @@ void apply(hands::State& s, const glm::vec3& aim)
             rs.lostFor = 0.f;
         }
     }
+    else if (vr_flat_press.value != 0.f && !sv.active && cls.signon == SIGNONS && !flatswim::swimming() && rs.remoteEnt > 0)
+    {
+        // flatpressmp: a joining client's button is the server's detection (QVR_SVC_FLATPRESS, parseReach). A
+        // func_button is a brush: the server never replicates it to the client (only edicts with a modelindex go
+        // over), so there is no entity state here to read a box off -- the message carries the button's box
+        // (rs.remoteLo/Hi), and the hand is posed towards it as towards any button. The grace is the server's (it
+        // keeps sending the button, and 0 for the reach's end, while it lasts); here the hand only eases in.
+        ent                = rs.remoteEnt;
+        rs.seen            = rs.remoteEnt;
+        const glm::vec3 lo = rs.remoteLo;
+        const glm::vec3 hi = rs.remoteHi;
+        glm::vec3       point, normal;
+        nearestFace(lo, hi, eye, point, normal);
+        seenNow = Seen{.lo    = lo,
+                       .hi    = hi,
+                       .dist  = glm::distance(eye, point),
+                       .angle = degreesBetween(dir, (lo + hi) * 0.5f - eye)};
+    }
 
     // The hand: kept while the reach is on, else the one free now.
     const flathand::Rules rules{.offHand = vr_flat_press_off.value != 0.f, .twoHand = vr_flat_press_2h.value != 0.f};
@@ -707,6 +757,119 @@ void apply(hands::State& s, const glm::vec3& aim)
     }
 }
 
+void serverReset(int slot)
+{
+    if (slot >= 0 && slot < static_cast<int>(reachStates.size()))
+    {
+        reachStates[slot] = {};
+    }
+}
+
+void parseReach()
+{
+    // (flatpressmp) QVR_SVC_FLATPRESS, read whole (vr_client.cpp): the button the server's detection has this player's
+    // hand reaching for (0: none) and its box, written for him alone. A func_button is a brush: the server never
+    // replicates it to the client, so the message carries the box. His apply reads it from here (rs.remoteEnt,
+    // rs.remoteLo/Hi) and poses the hand towards it as towards any button.
+    MSG_ReadShort(); // (the player's edict: his own, the message written for him alone)
+    rs.remoteEnt = MSG_ReadShort();
+    // (the box, one float apiece in the order VR_WriteFlatPress wrote them, lo then hi: a constructor of three
+    //  MSG_ReadFloat() calls would leave their order to the compiler)
+    rs.remoteLo.x = MSG_ReadFloat();
+    rs.remoteLo.y = MSG_ReadFloat();
+    rs.remoteLo.z = MSG_ReadFloat();
+    rs.remoteHi.x = MSG_ReadFloat();
+    rs.remoteHi.y = MSG_ReadFloat();
+    rs.remoteHi.z = MSG_ReadFloat();
+}
+
+int reachedButton()
+{
+    return rs.want && rs.hand >= 0 && vr_flat_press_hand_only.value != 0.f ? rs.ent : 0;
+}
+
+int reachedHand()
+{
+    return rs.want && rs.hand >= 0 && vr_flat_press_hand_only.value != 0.f ? rs.hand : -1;
+}
+
+void serverFrame()
+{
+    // (flatpressmp) Multiplayer only, and only where someone joins: the host's own reach is found in apply (its client
+    // is this machine, the buttons read off its server VM); a joining client has no server VM to read the buttons on,
+    // so the server finds his reach here and sends it to him alone (QVR_SVC_FLATPRESS, VR_WriteFlatPress). Unreliable,
+    // every frame: a lost one is found again next frame, and a reach's end (0) reaches him too.
+    if (!sv.active || svs.maxclients <= 1 || !(sv.protocolflags & PRFL_QUAKEVR))
+    {
+        return;
+    }
+    if (static_cast<int>(reachStates.size()) < svs.maxclients)
+    {
+        reachStates.resize(svs.maxclients);
+    }
+    const progs::ServerVm vm;
+    const float           dt       = za::clamp(host_frametime, 0.0, 0.1);
+    const int             hostSlot = progs::hostSlot();
+    for (int i = 0; i < svs.maxclients; i++)
+    {
+        const client_t&     c  = svs.clients[i];
+        ServerReach&        sr = reachStates[i];
+        const VrMove* const m  = i == hostSlot || !c.active || !c.spawned || !c.edict || server::isBot(i)
+                                     ? nullptr
+                                     : server::clientMove(c.edict);
+        if (!m || (m->vrBits0 & protocol::moveFlatplayBit) == 0)
+        {
+            sr = {}; // (the host's own slot, a bot's, or one not in flatscreen play: nothing of his to tell)
+            continue;
+        }
+        sr.flat = true;
+        // His eye and his view's direction: the origin the server walks him by and its view offset, the angles his move
+        // sent (v_angle, as the avatar draws him). (The host's own detection reads the crosshair ray off the drawn
+        // hands: a joining client's hands are not here to read, so the view's direction stands in for it.)
+        const glm::vec3 eye = geom::vec(c.edict->v.origin) + geom::vec(c.edict->v.view_ofs);
+        glm::vec3       fwd, right, up;
+        hands::angleVectors(geom::vec(c.edict->v.v_angle), fwd, right, up);
+        Seen      seenNow;
+        const int found = lookedAt(eye, fwd, sr.sent, c.edict, seenNow);
+        if (found > 0)
+        {
+            sr.sent    = found;
+            sr.lo      = seenNow.lo;
+            sr.hi      = seenNow.hi;
+            sr.lostFor = 0.f;
+            continue;
+        }
+        // flathand3's grace, as apply's for the host: the button he had, no longer looked at, stays his while it is
+        // still pressable and within the keep limits; pressed, hidden or out of reach, it lets go at once.
+        if (sr.sent > 0 && sr.sent < qcvm->num_edicts)
+        {
+            edict_t* const  e  = EDICT_NUM(sr.sent);
+            const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax);
+            const glm::vec3 m0 = (lo + hi) * 0.5f;
+            glm::vec3       point, normal;
+            nearestFace(lo, hi, eye, point, normal);
+            const int lostWhy = (glm::distance(eye, point) > vr_flat_press_dist.value + vr_flat_press_keep_dist.value ? 1 : 0) |
+                                (degreesBetween(fwd, m0 - eye) > vr_flat_press_cone.value + vr_flat_press_keep_cone.value
+                                     ? 2
+                                     : 0) |
+                                (e->free || !progs::buttonPressable(e) ? 4 : 0) | (!seen(e, eye, m0, c.edict) ? 8 : 0);
+            sr.lostFor += dt;
+            if (sr.lostFor <= za::clamp(vr_flat_press_grace.value, 0.f, 2.f) && (lostWhy & 4) == 0)
+            {
+                sr.lo = lo; // (kept: the same button again next frame, its box current as it moves in)
+                sr.hi = hi;
+                continue;
+            }
+        }
+        // (flatpressmp) The reach's end: he keeps the flatscreen bit (he is still in flatscreen play), so the 0 is sent
+        // to him too -- his hand eases back off it (a lost message is found again next frame, as the button's is).
+        sr.sent    = 0;
+        sr.lostFor = 0.f;
+        sr.lo      = {};
+        sr.hi      = {};
+    }
+}
+
 float palmError()
 {
     const hands::State& hs = hands::current();
@@ -727,7 +890,21 @@ float openShare(int h)
 
 bool watched(int buttonNum)
 {
-    return buttonNum > 0 && (buttonNum == rs.ent || detail::testWatches(buttonNum));
+    if (buttonNum > 0 && (buttonNum == rs.ent || detail::testWatches(buttonNum)))
+    {
+        return true;
+    }
+    // (flatpressmp) A joining client's button (the server's detection, reachStates): watched too, so a touch of his
+    // hand on it is counted and told of as the host's is (his reach is found on the server's VM, vr_flatpress.cpp
+    // serverFrame; this machine's rs holds only this seat's).
+    for (const ServerReach& sr : reachStates)
+    {
+        if (sr.flat && sr.sent == buttonNum)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 void fired(int buttonNum, int hand)
@@ -764,8 +941,55 @@ namespace qvr::flatpress
 
 bool claims(int playerNum, int buttonNum)
 {
-    return vr_flat_press_hand_only.value != 0.f && buttonNum > 0 && buttonNum == rs.ent && playerNum == rs.player &&
-           rs.hand >= 0 && rs.want && flatplay::active() && !vrActive();
+    if (vr_flat_press_hand_only.value == 0.f || buttonNum <= 0)
+    {
+        return false;
+    }
+    // (flatpressmp) This machine's player (the host, a splitscreen seat): the local reach (rs) -- his hands are here,
+    // and rs is this seat's (flatpress runs for seat 0 only).
+    if (playerNum == rs.player && buttonNum == rs.ent && rs.hand >= 0 && rs.want && flatplay::active() && !vrActive())
+    {
+        return true;
+    }
+    // (flatpressmp) A joining client: the reach his own move sent (his client's truth, vr_client.cpp's buildMove:
+    // pressButton/pressHand); the server holds no reach of his in rs. The loopback players send no move: they are
+    // above (or seat 1's, which flatpress does not run for).
+    const VrMove* const m = playerNum > 0 && playerNum < qcvm->num_edicts ? server::clientMove(EDICT_NUM(playerNum)) : nullptr;
+    return m && m->pressButton == buttonNum && m->pressHand >= 0;
 }
 
 } // namespace qvr::flatpress
+
+extern "C" void VR_WriteFlatPress(sizebuf_t* msg, client_t* client)
+{
+    // (flatpressmp) QVR_SVC_FLATPRESS, the button this player's hand reaches for, to his own client alone (sv_main.c's
+    // SV_SendClientDatagram): unreliable, every frame he plays flatscreen (a lost one is found again next frame, and a
+    // reach's end -- 0 -- reaches him too). The host's own (loopback: his client is this machine, apply finds his
+    // reach) and anyone the server tells nothing of: nothing sent.
+    if (!sv.active || !(sv.protocolflags & PRFL_QUAKEVR) || !client)
+    {
+        return;
+    }
+    const int slot = static_cast<int>(client - svs.clients);
+    if (slot < 0 || slot >= static_cast<int>(reachStates.size()) || !reachStates[slot].flat)
+    {
+        return;
+    }
+    const ServerReach& sr = reachStates[slot];
+    if (msg->cursize + 30 > msg->maxsize)
+    {
+        return; // (no room this frame: the next one tells again)
+    }
+    MSG_WriteByte(msg, protocol::svc_quakevr);
+    MSG_WriteByte(msg, protocol::QVR_SVC_FLATPRESS);
+    MSG_WriteShort(msg, slot + 1); // (the player's edict, as QVR_SVC_AVATAR's)
+    MSG_WriteShort(msg, sr.sent);
+    // (flatpressmp) The button's box with it: a func_button is a brush, never replicated to the client, so the message
+    // carries the box his hand is posed towards (parseReach reads them back; 0 button: they are 0, unused).
+    MSG_WriteFloat(msg, sr.lo.x);
+    MSG_WriteFloat(msg, sr.lo.y);
+    MSG_WriteFloat(msg, sr.lo.z);
+    MSG_WriteFloat(msg, sr.hi.x);
+    MSG_WriteFloat(msg, sr.hi.y);
+    MSG_WriteFloat(msg, sr.hi.z);
+}

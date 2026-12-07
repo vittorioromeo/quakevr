@@ -199,8 +199,13 @@ enum SvcQuakeVr : int
                                 // colour)]: every player's colour, in every game (deathmatch too: QVR_SVC_PLAYERPOS2
                                 // is co-op's), when one changes and to a joining client (vr_playercolour.cpp, clothhue;
                                 // a demo without it: the clothes as before), reliable
-    QVR_SVC_RIGSEQ = 37, //[short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
-                         // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
+    QVR_SVC_RIGSEQ = 37,    //[short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
+                            // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
+    QVR_SVC_FLATPRESS = 68, // [short player entity][short button edict, 0 none][lo/hi, 6 floats: the button's box]:
+                            // the button the server's flatpress detection has this player's hand reaching for (a
+                            // joining client's, its own alone: its client poses its hand towards it, vr_flatpress.cpp;
+                            // a func_button is a brush, never replicated, so the box goes with it), every server frame
+                            // while he plays flatscreen, unreliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

@@ -543,6 +543,10 @@ void writeVrMove(sizebuf_t* buf, const VrMove& move)
     // remote moves carry it (vr_netmove.cpp): the local game's players (the host, splitscreen's seats) sent none, so no
     // other player drew their pouches
     writeDrawnGear(buf, move.gear, move.origin, move.body.valid ? move.body.yaw : 0.f, move.drawn);
+    // (flatpressmp) The button his hand reaches for now (edict, 0 none) and the hand doing it (0 off, 1 main, -1
+    // none): the server takes it as the reach's truth (VR_FlatPressClaims, its detection's keep).
+    MSG_WriteShort(buf, move.pressButton);
+    MSG_WriteShort(buf, move.pressHand);
 }
 
 za::Optional<VrMove> readVrMove()
@@ -621,6 +625,9 @@ za::Optional<VrMove> readVrMove()
     move.holsters = readDrawnHolsters(in.finite ? move.origin : glm::vec3{0.f}, true);
     move.lamp     = readDrawnLamp(in.finite ? move.origin : glm::vec3{0.f});
     move.gear = readDrawnGear(in.finite ? move.origin : glm::vec3{0.f}, move.body.valid ? move.body.yaw : 0.f, move.drawn); // (splitview)
+    // (flatpressmp) The button his hand reaches for (0 none) and the hand doing it (0 off, 1 main, -1 none).
+    move.pressButton = MSG_ReadShort();
+    move.pressHand   = MSG_ReadShort();
 
     if (!in.finite)
     {

@@ -26,6 +26,7 @@
 #include "vr_foegrab.hpp"
 #include "vr_legsweep.hpp"
 #include "vr_flatlegsweep.hpp"
+#include "vr_flatpress.hpp"
 #include "vr_cvars.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_ledges.hpp"
@@ -2035,6 +2036,7 @@ extern "C" void VR_ClientReset(client_t* client)
     netsnap::serverReset(clientNum);     // (and his snapshots: the next whole until he acknowledges one, B7b)
     mpavatar::serverReset(clientNum);    // (his avatar calibration gone; the clients told)
     voicechat::serverReset(clientNum);   // (his voice frames and budget, B10v)
+    flatpress::serverReset(clientNum);   // (flatpressmp: his button reach gone; a new connection's start again)
     clientprefs::serverReset(clientNum); // (and his preferences: the server's until the next player's come)
     toolgun::clientDropped(clientNum);   // (what his physgun held let go of: sysaudit2)
     if (clientNum >= 0 && clientNum < static_cast<int>(talkGuards.size()))
@@ -3263,6 +3265,9 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     }
 
     writeAvatars(); // the other players' heads and hands to each client that sees them
+
+    qvr::flatpress::serverFrame(); // (flatpressmp) every flatscreen joining client's button reach found on the server's
+                                   // VM, sent to him alone (QVR_SVC_FLATPRESS); the host's own is found in apply
 
     // Late precaches (setmodel on an unprecached model, precache_* after load).
     broadcastNewPrecaches(sv.model_precache, broadcastModelCount, QVR_SVC_PRECACHE_MODEL);

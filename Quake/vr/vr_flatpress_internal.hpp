@@ -60,6 +60,12 @@ struct Reach
     int         presses{0};      // buttons pressed while reached for
     int         pressHand{-3};   // the touch that fired the last of them (0 off, 1 main, 2 the body's)
     const char* why0{"none"};    // why the last reach's hand was the one
+    // flatpressmp: a joining client's button, from the server's detection (QVR_SVC_FLATPRESS, parseReach): the edict
+    // his hand reaches for (0: none) and its box. A func_button is a brush: the server never replicates it to the
+    // client (SV_WriteEntitiesToClient sends edicts with a modelindex only), so the message carries the box, and apply
+    // poses the hand towards it as towards any button.
+    int       remoteEnt{0};
+    glm::vec3 remoteLo{0.f}, remoteHi{0.f};
 };
 extern Reach rs; // seat-shared: flat play's button reach is seat 1's (the keyboard and mouse)
 
