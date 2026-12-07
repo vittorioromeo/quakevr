@@ -50,6 +50,10 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
 - **`vrtutorial_playtest.py` room 8**: the mock's main hand never grips the bench's shotgun (stops ~25 units short), so nothing loads; the `weapons` gate and later fail.
 - **Tooling:** Tracy GPU zones lost after toggling GPU detail mid-run; some hidden-mock eye/window captures come back black; 15 test commands still registered in `vr_main.cpp`; `vr_physsound.cpp` keeps its own copy of the box test `R_SurfaceHoldsPoint` replaced for the light.
 - **vrtrailer: the test's swing, not the game** (archive/ROUND25.md "testenv"): fails since 11-10; still open: a swing path whose blade crosses the neck sideways (8 of 9: killed, "a stab (0.82)" at 0.63 along the blade).
+- **Gore crowd state hash not fully deterministic** (ROUND26 "svtickopt2"): the svtickopt gore crowd (vrfiringrange,
+  32 spawned + 4 blasts, seeds 7, fixed frames) gave `vr_bench_statehash` 6a2e25c0ba3111d3 in 7 of 8 runs (3-4 games at
+  once) and e46cf62d95c00d74 once; hip1m1 steady (7 of 7). A suspect: a pool job committed when done (the held guns'
+  pieces, joinHeldGuns) or another load-dependent order; A/B hash checks in gib scenes need two runs.
 - **r2m1 (Rogue)**: a counted monster that is no monster edict is inherited from stock Quake (total_monsters 93, 92 FL_MONSTER edicts, 95 monster_* edicts); `vr_run_enemies_check` failing r2m1 needs an exemption, not a spawn-code fix.
 - **Known failing, flakehunt's leftovers** (archive/ROUND25.md "flakehunt"): hotblade `holster` (the holstered axe found lying: the test's holster move); `blade_parts`/`superaxe` (the hammer's length 5.9 -> 7.0 and glowing verts 295 -> 172 of 795 with no model change: wants his look before the numbers move); nav_lift_down (the knight boards, loses "on the lift", gives the ride up; also with vr_hull_holes 0: ROUND25 "noisefix").
 
