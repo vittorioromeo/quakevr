@@ -75,6 +75,7 @@ struct InfectDog
 	int kills; // kills that rose a dog
 	int noDog; // kills that rose none
 	int frame; // the kill's frames so far
+	bool retried; // this case's armed humanoid spawned again (it never stood armed)
 	int thrown0; // thrown weapons before the kill
 	int noGun; // kills whose armed humanoid's gun never fell (gone with it)
 	const char* was; // its classname before the kill
@@ -265,14 +266,22 @@ void VR_AGID_Frame ()
 		{
 			if (G->time > idg.t0 + 5.0f)
 			{
-				Check ("infectdog: its armed humanoid never stood armed", false);
+				// (once more from a fresh spawn: a batch's earlier case may leave it disarmed; twice is a failure)
+				if (idg.retried)
+					Check ("infectdog: its armed humanoid never stood armed", false);
+				Con_Printf ("infectdog: case %d: its armed humanoid never stood armed%s\n",
+				            idg.cs,
+				            idg.retried ? "" : ": spawned again");
 				qc::VR_AGT_Remove (g_);
 				G->vr_agt_grunt = G->world;
-				idg.cs++;
+				if (idg.retried)
+					idg.cs++;
+				idg.retried = !idg.retried;
 				G->vr_agt_step = 0.0f;
 			}
 			return; // (its arms posed and sent first)
 		}
+		idg.retried = false;
 		idg.was = g_.str (&qfields::classname).c_str ();
 		idg.t0 = G->time;
 		idg.frame = 0;
