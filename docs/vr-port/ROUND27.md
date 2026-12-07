@@ -491,3 +491,28 @@ His OK (2026-12-07): remote players' slides crush grass as yours does (grassslid
   matches for vr_grassslide_test.cpp; nothing they use changed).
 - Open: a headset B (mp_slide_vr's vr_slide) not run on grass (same bit, same splat). His slide crush is drawn at his
   entity's place, not his body copy's placed spot (B7's lerp: the same place within a frame or two).
+
+## mpgame: an infected AD monster turns as it dies; the front kick follows the look up; the Lance on a coop bot (branch agent/mpgame, 2026-12-07)
+
+- **Infection (his item 7):** AD's death (`ad_Killed`) never turned its infected monsters (only Quake VR's `Killed` did), so an
+  infected AD crossbow knight (AD's own, `vr_agrunt_repl_crossbow 0`; the armed-knight replacement always turned) died whole and
+  a later blow on its corpse turned it there (`VR_Corpse_Damage` -> `Killed`): a dog with the corpse's death (ragdoll,
+  `vr_corpse 2`, `deadflag`) and AD's identity (damage routed to AD as the knight). Now `VR_AD_InfectedTurn` (vr_ad_monsters.cpp,
+  called from `ad_Killed`) drops its weapons, forgets AD's identity (`ad_classtype`, `ad_th_die/pain`, `vr_ad_mon`) and turns it
+  as it dies; `Killed` turns only a living monster (`vr_corpse 0`, `deadflag 0`), never a corpse. Other rises checked: the MG3
+  hell knight's corpse rise is a living entity (not a ragdoll), the arena's infected spawns go through `Killed`.
+- **Front kick height (item 8):** looking up the kick's foot line now follows the camera (`vr_flat_kick_tilt_up_share` 1, new;
+  `vr_flat_kick_tilt_up` 8 -> 60) up to `vr_flat_kick_aim_max` (new, 50 units over his feet: a grunt's head); looking down as
+  before (share 0.4, cap 20). Server side (`torsoAim` from `v_viewangle`), so flat and VR, every client, the same. **Client 2's
+  high kick:** a client of another server had no aim (no server VM) and drew the kick at `vr_flat_kick_height` (0.8 of the leg
+  over the hip, well above the torso); it now draws it by the same rule from its own box and camera (`ownAim`; with a target in
+  front the server aims at the target's torso, the client at its own: a few units apart).
+- **Lance on a bot (item 6): not reproduced.** Flat, coop 1, teamplay 0: the Lance's thrust hurts a bot held in front (100 -> 42),
+  through `VR_PoleMelee` -> `T_Damage_VRMelee` as every melee weapon. Two paths push without damage and fit his note: teamplay
+  1 with the same `steam` (`T_DamageDeal` pushes before `TeamHealthDam` refuses), or the PvP parry (coop and deathmatch: a
+  bot's held weapon is a guard, `VR_Parry`), which a straight thrust at the torso meets most. Not changed: needs his teamplay
+  setting or a VR repro.
+- Tests: `vr_systems_test 99` lancebot (`-listen 4`, `coop 1`, `impulse 100`, `vr_ad_test 207`, flat) 1/0; `100` infectdog
+  (plain kill, knocked down then killed, melee kill) base 27/0, `-game ad` 27/0 (before the fix, AD's own knight: 10/17);
+  `101` kickaim 5/0 (base and AD). flat_kick_test 17/0; flat_kick_tilt_test 11/1 ("with the tilt the kick looking down hits
+  the downed grunt": its looking-down path is unchanged by this branch, same numbers; not chased).

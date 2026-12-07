@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_mg3.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_items.h"
@@ -1545,6 +1546,29 @@ void VR_AD_DropChainsaw (Ent self)
 }
 
 // vr_ad_monsters.qc:659
+// mpgame (his MP notes 2026-12-07: "Killing an AD Crossbow Knight infected with a dog: the dog appeared as a ragdoll,
+// could not be damaged, yet navigated and attacked"): AD's death (ad_Killed) never turned its infected monsters, so the
+// knight died whole, and a later blow on its corpse turned it there (combat.cpp Killed from VR_Corpse_Damage): a dog
+// with the corpse's death and AD's identity (its damage AD's: the knight's). Now `self`, an infected monster of AD's,
+// turns as it dies, as Quake VR's do: its weapons dropped, AD's identity forgotten (the risen monster is Quake VR's,
+// hurt and killed by T_Damage), MG3_Infected_Turn. False: not infected (its own death goes on).
+float VR_AD_InfectedTurn (Ent self, Ent attacker)
+{
+	QCPP_VM ();
+	if (self->vr_mg3_infected == 0.0f || !((int)self->flags & (int)G->FL_MONSTER_) || self->vr_corpse != 0.0f)
+		return 0.0f;
+	qc::VR_ADMelee_Drop (self); // (its own weapons: as its death drops them, VR_AD_Dying)
+	qc::VR_AD_DropChainsaw (self);
+	if (self->vr_ad_mon != 0.0f)
+		qc::VR_ADGun_Drop (self);
+	self.set (&qfields::ad_classtype, 0.0f);
+	self.set (&qfields::ad_th_die, game::Fn {});
+	self.set (&qfields::ad_th_pain, game::Fn {});
+	self.set (&qfields::vr_ad_mon, 0.0f);
+	qc::MG3_Infected_Turn (attacker);
+	return G->TRUE_;
+}
+
 void VR_AD_Dying (Ent attacker)
 {
 	QCPP_VM ();

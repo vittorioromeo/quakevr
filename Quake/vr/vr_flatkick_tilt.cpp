@@ -271,13 +271,14 @@ void checkCaps()
         wrap.pitch);
     check(za::abs(d80.pitch - za::min(share * 80.f, down)) < capSlack && d80.yaw == 0.f,
           "the camera 80 deg down tilts the kick down by the share, capped");
-    check(za::abs(u80.pitch + za::min(share * 80.f, up)) < capSlack,
-          "the camera 80 deg up tilts the kick up by the share, capped");
+    const float upShare = vr_flat_kick_tilt_up_share.value; // (mpgame: looking up, its own share)
+    check(za::abs(u80.pitch + za::min(upShare * 80.f, up)) < capSlack,
+          "the camera 80 deg up tilts the kick up by the up share, capped");
     check(za::abs(l60.yaw - za::min(share * 60.f, side)) < capSlack &&
               za::abs(r60.yaw + za::min(share * 60.f, side)) < capSlack && l60.pitch == 0.f,
           "the camera 60 deg to either side turns the kick by the share, capped");
     check(za::abs(d10.pitch - za::min(share * 10.f, down)) < capSlack, "a small look down tilts the kick by the share");
-    check(za::abs(wrap.pitch + za::min(share * 10.f, up)) < capSlack, "a pitch of 350 reads as 10 up");
+    check(za::abs(wrap.pitch + za::min(upShare * 10.f, up)) < capSlack, "a pitch of 350 reads as 10 up");
 }
 
 void finish()

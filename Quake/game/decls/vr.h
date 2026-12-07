@@ -3079,6 +3079,8 @@ void VR_WpnStateTest_Start (); // (vr_wpnstate_test.cpp: vr_systems_test 41)
 void VR_WpnStateTest_Frame ();
 void VR_BladeDropTest_Start (); // (vr_bladedrop_test.cpp: vr_systems_test 42)
 void VR_BladeDropTest_Frame ();
+void VR_MpGameTest_Start (float); // (vr_mpgame_test.cpp: vr_systems_test 99-101)
+void VR_MpGameTest_Frame ();
 void VR_WpnAnyTest_Start (); // (vr_wpnany_test.cpp: vr_systems_test 43)
 void VR_WpnAnyTest_Frame ();
 void VR_HoldPointTest_Start (); // (vr_holdpoint_test.cpp: vr_systems_test 45)
