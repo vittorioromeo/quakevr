@@ -477,7 +477,8 @@ His OK (2026-12-07): remote players' slides crush grass as yours does (grassslid
   both rows of crush in tenths. `old`: vr_grass_slide_width 0 meanwhile (his feet alone), his value put back.
   vr_grass_slide_test's first line now also prints the lane's start (feet).
 - **mp_test.py mp_slide_grass**: e1m3, A (VR mock) at vr_grass_slide_test's lane start (619 -1206, feet z -151, west),
-  flat B 48 u on; B runs west and slides; A watches it old, then now. Numbers (two runs): as the slide ended 6-7 of
+  flat B 48 u on; B runs west and slides; A watches it old, then now (slide stamina off on the server and B: the first
+  slide's left the second 0.5 s). Numbers (three runs): as the slide ended 6-7 of
   18-19 points crushed old -> 11-13 now; a second later bent 2 old (the last points, where his feet stopped) -> 6-7 now.
   A's crush rows (now): 33344444555667789999 at the end, 11111111122222223389 a second later; old 001111222233445688999
   and 000000000000000001499.
