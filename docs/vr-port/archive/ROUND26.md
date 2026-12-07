@@ -30278,6 +30278,23 @@ The S0 audit (vr_server_thread_check) and vr_server_thread 2 are removed from ne
 `parked/svthread1` (b18563f499). The audit's results stay in the kit's review/perf_1207/audit1a.md "S0". Next step instead:
 make the server tick itself cheaper (svtickopt).
 
+## svtickopt: the server tick profiled by part; a lying blade's fire test made cheap (branch agent/svtickopt, 2026-12-07)
+
+- **`vr_svtickprof start | print [rows] [caller rows] | stop | reset`** (vr_svtickprof.cpp; Debug > Profiling and
+  Memory, "Server Tick Profile: Start / Print / Stop"): where Host_ServerFrame's time goes, by part: the engine phases
+  (run clients, the SV_Physics loop, each movetype's own time, VR_PhysicsEntityBegin/End, Monster Health, footsteps,
+  VR_PhysicsFrameEnd, VR_ServerFrameEnd, send), SV_Move, SV_LinkEdict, SV_TouchLinks, every game entry function
+  (VR_QCCpp_Run) and builtin (qcpp_builtin, game_bicore.h's core builtins) by name: calls, own time (nested parts taken
+  off: the own times add up to the tick), inclusive time, and the costliest parts' callers. `SvProfNamedScope("name")`
+  times any other piece while hunting a cost. Off: a load and a branch per site; on the Quest too.
+- **VR_WallTorch_FireAt** (vr_walltorch.cpp): the fire spots read straight from vr_fire_spot / vr_fire_spot_large, and
+  a spot over 50 units away passed over before its segment test (each reaches at most 44): the same answer. A blade
+  lying in AD's crypts (VR_HotBlade_Lying, every tick) tested ~200 flames at each of its metal points through the
+  arrays' generated getters: 48 us a blade. PC ad_sepulcher tick 1.248 -> 1.129 ms (median of 3 interleaved windows);
+  state hashes equal with and without it in ad_sepulcher, fight48, the gore crowd and hip1m1. `sv_perf_off 65536`:
+  the walk, as before (A/B).
+- Tables, the other hot spots and the proposals (rigid bodies' buried test each tick, the hit model's long traces,
+  limbpiece, agpose): qvr-kit review/perf_1207/svtickopt.md. Not reached: the Quest A/B.
 ## avatarikfix: 9 gait/IK/head/crouch fixes across 1P, 3P, and VR (branch agent/avatarikfix, 2026-12-07)
 
 - Stairs, slopes & uneven terrain (Issues 1 & 9): smoothed `Gait::smoothFloorZ` when grounded (`updateGait`), world-space `floorWorldZ` landing trace so discrete stair-tread snaps never double-count into swinging foot targets, slope hip-sink (`0.06 * gait.slope`) & stair swing clearance (`0.35 * stepRise`) for naturally bent knees, moderate slope reach penalty (`0.9` vs `1.5`).
@@ -30287,6 +30304,31 @@ make the server tick itself cheaper (svtickopt).
 - 3P head/neck attachment, crouch clearance & 1P/3P look-up (Issues 6, 7 & 8): when rendering a visible head (`headFollowsChest`: 3P, orbit, chase, debug preview, remote MP), `Head.pos` is derived from `Neck.pos` + fixed anatomical `neckLen` along `neckDir` (with upright cervical extension when looking steeply up crouched) so the head rides bob/sway/lean with zero neck rubber-banding and always clears crouched shoulders (`crouchSeat = 0.52`). In 1P crouched, faded upward `chestPitch`, faded `crouchNeck` forward offset on look-up, and added a 1P eye-clearance guard (`neckZ <= eyePos.z - 0.14 * m2w`) so looking straight up (`-85 deg`) never puts the 1P camera inside the torso.
 - Tests: `vr_legs_test` 58/58 PASS, `vr_legs_test dirs` 154/154 PASS, `vr_legs_test stops` 15/15 PASS, `vr_legs_test slopes` 13/14 (stairs 0.0% mid-stance PASS; ramp 38.5% mid-stance pre-existing steep-ramp top-ledge stop, all joints/cadence/whole-stance PASS), `vr_bodylean_test` (with 2H shotgun in 3P) 16/16 PASS, `vr_flatfeel_test` 6/6 PASS, `vr_avatarik_test` 6/6 PASS. Visual montages: `scratch/avatarikfix_crouch_head.png`, `scratch/avatarikfix_stairs_2h.png`.
 
+## svtickopt2: a still rigid body's buried test kept; the Quest A/B (branch agent/svtickopt, 2026-12-07)
+
+- **keepInWorld** (vr_rigid.cpp): a rigid body's buried() answer is kept with everything it is worked out from (the
+  shape's key, now `shapeKeyOf`, shared with the drawn-box cache; origin, angles and frame bit for bit; the world model:
+  SV_PointContents reads the world's hull only) and not asked again while none of it changes. AD's ~500 lying items
+  and weapons (rigid, not FL_ONGROUND, so the old "resting where last free" skip never fired) asked it every tick: two
+  point contents, the axes, the drawn centre. `vr_prop_query_verify 1` asks anyway and stops on a different answer;
+  `sv_perf_off 131072`: always asked, as before. PC ad_sepulcher tick 1.129 -> 0.980 ms (toss own 0.214 -> 0.094;
+  medians of 3 interleaved windows). State hashes equal off / on / verified in ad_sepulcher, fight48, gore crowd and
+  hip1m1 (one gore run of seven differed once, then matched twice: below).
+- **Quest 3** (release APK of f238c1c246, tests in; 3 launches, the fixes off/on interleaved in 6 windows a scene,
+  order rotated; `sv_perf_off 196608` = both of this branch's fixes off): ad_sepulcher tick **4.04 -> 3.45 ms**
+  (PlayerPostThink 0.86 -> 0.55: the wall torch fix; toss 0.61 -> 0.37: the buried memo; medians of 9 windows), the
+  frame's CPU busy 13.8 -> 12.6 ms and its period 15.6 -> 14.1 ms: with the fixes off 4 of 9 AD windows fell to ~27 ms
+  frames (half rate, more catch-up ticks: 247 vs 219 a window), with them 0 of 9. Gore crowd and fight48: equal (3.75 /
+  3.75, 3.37 / 3.47 ms; nothing of theirs changed). His headset put back (APK 4c7d22cd, data, 461 saves equal).
+- Not done, as proposals (qvr-kit review/perf_1207/svtickopt.md): S3's "limbpiece 15x a think" is already one call
+  (limbpiece 30 finds the worn pack's four, 31..33 read them back); its cost is packWhere for ~45 wearers a tick, which
+  reads the client's drawn pose (drawnpose::bone), so a cache needs that pose's serial: not provably the same. S2 (a
+  trace cache) has no exact key short of every entity's link and pose.
+- Gore crowd / hip1m1 state hashes, run to run: hip1m1 steady (698010773f7d0a06 x7); the gore crowd gave 6a2e25c0ba3111d3
+  in 7 of 8 runs (3 or 4 games at once) and e46cf62d95c00d74 once: not fully deterministic (BACKLOG).
+- Tests: run_baseline's `--targeted` "20 cases" were 20 tasks: flash_grab's 10 parts and xr_runtime's 7 count as
+  tasks, so 5 cases; and it runs only the scripts and numbered tests in its own tables, silently dropping the other 22
+  scripts tests_for.py names (kit runner: a count and a coverage gap). Those run by hand: equal to next.
 ## watergunfx: disable overheated weapon smoke underwater; add underwater bubble trails for hitscan and projectile weapons (branch agent/watergunfx, 2026-12-07)
 
 - **Overheated/muzzle smoke suppressed underwater**:

@@ -1,5 +1,5 @@
 // vr_grasscut.hpp -- cutting the grass with a blade (grasscut; his words 2026-12-05: "Cutting the moss is really cool ...
-// Could we do something similar for grass ...?"; docs/vr-port/ROUND26.md, "grasscut").
+// Could we do something similar for grass ...?"; docs/vr-port/archive/ROUND26.md, "grasscut").
 //
 // - A held blade (vr_grasshands.cpp bladeSweep: the test the hanging moss's cut shares) swept faster than
 //   vr_grass_cut_speed through the grass cuts the blades it crosses: each 8-unit cell of the burn map (vr_grassburn.hpp)

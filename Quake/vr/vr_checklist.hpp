@@ -62,8 +62,8 @@ void              toggle(int item); // press(item, Passed): a tick, or an untick
 // The item's text as in the file, its tag left out ("" : no such item).
 [[nodiscard]] const char* text(int item);
 
-// Tags (ROUND26.md, "cltags"): an item's "{tags:a,b}" before its {test:} (not part of its text, its key or what is
-// drawn); the tags are the file's "# Tags: a b c" line's, in that order (the menu's chips), then any other an item
+// Tags (archive/ROUND26.md, "cltags"): an item's "{tags:a,b}" before its {test:} (not part of its text, its key or what
+// is drawn); the tags are the file's "# Tags: a b c" line's, in that order (the menu's chips), then any other an item
 // names. Each tag's open and total items (every item, the filter aside).
 [[nodiscard]] const char* tags(int item); // as written ("" none)
 [[nodiscard]] int         tagCount();
@@ -76,9 +76,9 @@ void              toggle(int item); // press(item, Passed): a tick, or an untick
 [[nodiscard]] bool tagPicked(int tag);
 void               setTagPicked(int tag, bool on); // (saved at once; -1: every tag, off: the filter cleared)
 [[nodiscard]] bool tagsPicked();                   // any tag picked
-// The menu's Session row (ROUND26.md, "cltidy3"): the list's "# Session: Flat-screen" / "# Session: VR" lines split it
-// in two; session 0 lists every item, 1 the Flat-screen session's, 2 the VR session's (with the tag filter: both
-// apply). Kept in quakevr/checklist_sections.txt (a "session flat|vr" line), as the folds.
+// The menu's Session row (archive/ROUND26.md, "cltidy3"): the list's "# Session: Flat-screen" / "# Session: VR" lines
+// split it in two; session 0 lists every item, 1 the Flat-screen session's, 2 the VR session's (with the tag filter:
+// both apply). Kept in quakevr/checklist_sections.txt (a "session flat|vr" line), as the folds.
 inline constexpr int      sessionKinds = 3;
 [[nodiscard]] int         session();
 void                      setSession(int s);   // (saved at once)

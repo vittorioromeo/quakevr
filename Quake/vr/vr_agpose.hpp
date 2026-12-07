@@ -19,9 +19,9 @@ namespace qvr::agpose
 
 // The armed kinds (QC vr_armedmon.qc VR_AM_*: its table's rows, VR_AM_COUNT; aggrip and agholds the same).
 // 0 the grunt, 1 the enforcer, 2 the knight (vr_agknight), 3 the death knight (vr_agdknight), 4 AD's knights
-// (2026-11-27, agent/adposekind; ROUND26.md, "adposekind"): the death guard's and the crossbow knight's (QC rows 4 and
+// (2026-11-27, agent/adposekind; archive/ROUND26.md, "adposekind"): the death guard's and the crossbow knight's (QC rows 4 and
 // 5, VR_AM_PoseKind; the engine's armedRigs poseKind) one set of keys and grips, seeded from the knight's
-// (shippedFrom). 5 AD's crossbow knight (2026-11-29, agent/retarget2; ROUND26.md, "retarget2"): his own pose keys and
+// (shippedFrom). 5 AD's crossbow knight (2026-11-29, agent/retarget2; archive/ROUND26.md, "retarget2"): his own pose keys and
 // IK stretch (no retarget made one key bend both knights' elbows alike: his words, "make the rigs not share the same
 // poses"). Since unsharead (2026-12-03) nothing is shared: kind 4 "AD Death Guard", kind 5 "AD Crossbow Knight", each
 // its own shipped rows (5's copied from 4's), grips and IK stretch, both following the knight's where they have none. A
@@ -52,7 +52,7 @@ enum Class : int
     Sprayer     = VR_AGK_SPRAYER,     // a sprayer (the flamethrower, the poison sprayer)
     LaserCannon = VR_AGK_LASERCANNON, // the laser cannon (its own)
     Widowmaker  = VR_AGK_WIDOWMAKER,  // the Widowmaker (its own)
-    // A pole weapon (2026-11-25, agent/agspearpose; ROUND26.md, "agspearpose"): the spear (any slot with Other Hand
+    // A pole weapon (2026-11-25, agent/agspearpose; archive/ROUND26.md, "agspearpose"): the spear (any slot with Other Hand
     // Anywhere 3: QC VR_AGP_Pole), both hands on its shaft, its head at the target, thrust. Its keys lie on QC's pole pose
     // (VR_AGP_Melee: VR_AGP_POLE_READY ...); none ship, so it starts as spearfix posed it. Its strike the Thrust (Overhead's number).
     Pole       = VR_AGK_POLE,
@@ -88,7 +88,7 @@ enum Pose : int
     Run    = VR_AGK_RUN,    // on top of the stance, running (mid-stride)
     Pickup = VR_AGK_PICKUP, // taking a weapon up from the floor (its lowest frame)
     Cast   = VR_AGK_CAST,   // the death knight's fireball volley: his off hand out, its palm at you (a stance key)
-    // The flashlight dazzle's shield (2026-11-30, dazzlerig; ROUND26.md "dazzlerig"; was the Dazzle Studio's dazzle.txt):
+    // The flashlight dazzle's shield (2026-11-30, dazzlerig; archive/ROUND26.md "dazzlerig"; was the Dazzle Studio's dazzle.txt):
     // a stance key (phase 0: the hold, laid on by the shield's share as it rises and falls) per kind and dazzle class
     // (dazzleClass: the classes held alike share one key). Its parts are changes laid on the procedural shield (QC
     // VR_AGP_Shield, through the engine's dazzletweak), its body's space: RPos the gun hand moved away, RTurn the gun
@@ -112,11 +112,11 @@ enum Pose : int
     // player up close (QC vr_enemyshove.qc, VR_AGP_SHOVE): its phases the wind-up, the push (the contact: the push
     // lands as it ends) and the recovery.
     Shove = VR_AGK_SHOVE,
-    // A bayonet's thrust (2026-11-29, thrusttune; ROUND26.md "thrusttune"): a single gun's (its categories') strike up
-    // close with a bayonet on it (QC VR_AGP_THRUST). Its phases the draw back (the wind-up's end), the extension (the
-    // drive's end) and the follow-through (the hold's end), timed as the shove's (actProgress, defaultPlace). Its keys'
-    // right-hand places are along the way to its target (x towards it: QC VR_AGP_ThrustPose aims them), the rest as any
-    // key's.
+    // A bayonet's thrust (2026-11-29, thrusttune; archive/ROUND26.md "thrusttune"): a single gun's (its categories')
+    // strike up close with a bayonet on it (QC VR_AGP_THRUST). Its phases the draw back (the wind-up's end), the
+    // extension (the drive's end) and the follow-through (the hold's end), timed as the shove's (actProgress,
+    // defaultPlace). Its keys' right-hand places are along the way to its target (x towards it: QC VR_AGP_ThrustPose
+    // aims them), the rest as any key's.
     Bayonet  = VR_AGK_BAYONET,
     NumPoses = VR_AGK_NUM_POSES
 };

@@ -1,7 +1,7 @@
-// vr_splitshadow_test.cpp -- splitshadow (ROUND26.md "splitshadow"): the map lights' shadows of two splitscreen seats
-// standing in different rooms (the perf audit's 4.P1a: the seats share the map-light shadow slots and their static
-// atlas; only the first seat's pass had the frame's time step, so a light only the second seat wanted faded out in the
-// first's pass, was freed, and was taken and its world depth drawn again in the second's, never fading in).
+// vr_splitshadow_test.cpp -- splitshadow (archive/ROUND26.md "splitshadow"): the map lights' shadows of two splitscreen
+// seats standing in different rooms (the perf audit's 4.P1a: the seats share the map-light shadow slots and their
+// static atlas; only the first seat's pass had the frame's time step, so a light only the second seat wanted faded out
+// in the first's pass, was freed, and was taken and its world depth drawn again in the second's, never fading in).
 //
 // vr_split_shadow_test (Misc/quakevr/split_shadow_test.sh): run right before `map e1m1` in a local coop game
 // (maxplayers 2, -flatscreenmode): the test waits for the game. Seat 2 joins by a mock pad; both seats are made unseen

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """checklist_fold_check.py <agent> -- the Checklist's folding sections (archive/ROUND23.md, "Checklist: folding sections"),
-and its tag filter (ROUND26.md, "cltags": runs 3 and 4), headless, in runs of the agent's build:
+and its tag filter (archive/ROUND26.md, "cltags": runs 3 and 4), headless, in runs of the agent's build:
   run 1: every section's total matches quakevr/checklist.txt and its open count the items' marks (CLSEC, CLITEM);
          section A folded: the Checklist page (vr_menu_dump) still shows its header and fold row, none of its items;
          Reload List keeps it folded; ticking A's first item moves A's open count by one (then unticked again);
@@ -200,7 +200,7 @@ check(not secs6.get(A, (0, 0, True))[2], "section A back to its default: unfolde
 secs7, _ = listing(ph.get("bopen", []))
 check(secs7.get(B, (0, 0, True))[0] == len(b_open) and not secs7[B][2], f"section {B} open again: unfolded ({secs7.get(B)})")
 
-# Run 3: the tag filter (ROUND26.md, "cltags"). Each tag's total as in the file (CLTAG); with two tags picked, each
+# Run 3: the tag filter (archive/ROUND26.md, "cltags"). Each tag's total as in the file (CLTAG); with two tags picked, each
 # section's total is its items with either (CLSEC), the page lists only those (an item with neither: its text not on the
 # page), and a section with none is left out; a restart keeps the filter; "tags none" clears it.
 counts = {}

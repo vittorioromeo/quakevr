@@ -1,5 +1,5 @@
 """legs_strip.py <out.png> <label>=<log> [<label>=<log> ...]: frame strips of the legs from vr_legs_test strip's
-`legstrip` lines (legs, ROUND26.md "legs"): for each log, walking and running, the legs seen from the side (along the
+`legstrip` lines (legs, archive/ROUND26.md "legs"): for each log, walking and running, the legs seen from the side (along the
 way, up) and from above (along the way, across), every second frame of the first second drawn over each other at its
 place in the world, the left leg blue and the right red, older frames fainter. A planted foot that holds shows as one
 dark footprint; one that skates smears along the floor."""

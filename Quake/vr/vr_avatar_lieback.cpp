@@ -1,13 +1,13 @@
 // vr_avatar_lieback.cpp -- vr_prone_back_test (lieback, his note vrtesthall_2026-12-02_17-27-29: "If I'm laying down
 // and I raise my head up a little bit and my torso up a little bit so that I can see my legs and my pouch, the system
 // thinks I am crouching ... I also found it difficult to reach my holsters in that position ... they should stay near
-// my hips"; ROUND26.md, "lieback"; vr_hull.cpp proneBackRiseEye). A headset game (the mock, any open floor: e1m1's
-// start): the mock's head standing, then crouched looking down (a real crouch: the crouched box, not lying), then down
-// on the floor face up (lying, on the back), then the head and shoulders raised to look at the legs (twice: a little,
-// looking along the body; more, looking down at the pouch) -- each held: still lying all along, and the hips' holsters
-// and the ammo pouch near the hips (on the floor, along the body towards the feet from the head, by the drawn pelvis),
-// not under the head; then standing up (up, not lying nor crouched); then lying on the belly and rising onto all fours
-// (the usual rise: the back's height is the back's alone). Prints "prone_back_test: N passed, M failed".
+// my hips"; archive/ROUND26.md, "lieback"; vr_hull.cpp proneBackRiseEye). A headset game (the mock, any open floor:
+// e1m1's start): the mock's head standing, then crouched looking down (a real crouch: the crouched box, not lying),
+// then down on the floor face up (lying, on the back), then the head and shoulders raised to look at the legs (twice: a
+// little, looking along the body; more, looking down at the pouch) -- each held: still lying all along, and the hips'
+// holsters and the ammo pouch near the hips (on the floor, along the body towards the feet from the head, by the drawn
+// pelvis), not under the head; then standing up (up, not lying nor crouched); then lying on the belly and rising onto
+// all fours (the usual rise: the back's height is the back's alone). Prints "prone_back_test: N passed, M failed".
 
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"

@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatmelee6_test.sh <agent> -- flat-screen V with both hands empty: the two-handed overhead blow (vr_flat_overhand_both;
-# flatmelee6, his words 2026-11-26; ROUND26.md "flatmelee6"). One headless flat run on vrtesthall, fast mode, the probe on
+# flatmelee6, his words 2026-11-26; archive/ROUND26.md "flatmelee6"). One headless flat run on vrtesthall, fast mode, the probe on
 # (vr_flat_melee_probe 1: a "flatmelee:" line per hand as its blow ends) and the damage numbers (vr_debug_damage_numbers 1),
 # a fresh grunt 16 ahead for each blow:
 #   1. both hands empty, V: both fists' blow (the engine's "overhand blow, both fists"), both hands raised over the eye

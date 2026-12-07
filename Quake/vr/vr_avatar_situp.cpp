@@ -1,6 +1,6 @@
 // vr_avatar_situp.cpp -- vr_prone_situp_test (liedown2, his VR note 2026-12-04 17:28: "when I'm laying down on the
 // ground, belly up, then I can see my torso is a little bit tilted towards the ceiling and my legs are also up ... And if
-// I bend over like I'm doing a sit-up in real life, it doesn't really match my torso position in the game"; ROUND26.md,
+// I bend over like I'm doing a sit-up in real life, it doesn't really match my torso position in the game"; archive/ROUND26.md,
 // "liedown2"). A headset game (the mock, any open floor: e1m1's start), his own poses from his Pose Data Recorder take
 // (quakevr/poserec/2026-12-04_00-34-24.txt: standing, belly up, belly up with the torso raised; the median sample of each
 // held pose, the hands relative to the head) and a mock sit-up made from the drawn body's own lengths (the hips held on

@@ -2,7 +2,7 @@
 # quothpose_test.sh <agent> -- an armed enforcer's arms on the Centurion's plasma rifle: spawned on vrragtriggers (the
 # reference, its pose pinned) and made from Quoth's kellbase1 eliminators at the map's spawn (their guns once measured
 # before sv.active at the models' own size, three times too long: the left elbow flung out; vr_weapons.cpp
-# modelTransform, ROUND26.md "quothpose"). Scenes agrunt_enf_centurion, quoth_kellbase_enforcer (frozen: their arms
+# modelTransform, archive/ROUND26.md "quothpose"). Scenes agrunt_enf_centurion, quoth_kellbase_enforcer (frozen: their arms
 # settled in the counted frames). Needs Quoth 2.2 in the test base. Prints the cases and a verdict, exits 1 on a failure.
 AGENT=${1:-quest}
 QT_NAME=quothpose

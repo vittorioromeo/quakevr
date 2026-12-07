@@ -114,14 +114,14 @@ struct Slot
         -1}; // a part with its own armour.txt part (beastarmour.txt's last word: the scrag's tail, the ogre's shins); -1 its slot's
     // Its bit of the worn mask (QC .vr_ar_mask: its pool, its hits, its break): its slot's, or a part with its own armour.txt
     // part a bit of its own past the ten slots (assignBits: the ogre's shins by side, the scrag's back half, each of his tail's
-    // four segments: "scragtail"), worn with its slot (QC VR_AgArmor_Give) and broken alone (ROUND26.md, "armourhits").
+    // four segments: "scragtail"), worn with its slot (QC VR_AgArmor_Give) and broken alone (archive/ROUND26.md, "armourhits").
     int       bit{-1};
     char      bone[16]{};
     char      model[MAX_QPATH]{};
     glm::vec3 centre{0.f};
     // Its anchors only from its bone's vertices this far along the bone (rest pose: 0 its pivot, 1 its end;
     // beastarmour.txt's `anchors` line after the piece): the ogre's bracers ride the forearm's elbow end, not the
-    // wrist's flesh that follows the hand (ROUND26.md, "ogreplates").
+    // wrist's flesh that follows the hand (archive/ROUND26.md, "ogreplates").
     float anchorLo{-1e9f}, anchorHi{1e9f};
     // Resolved on first use (the monster's model and rig loaded): its bone, the bone's vertices fitted (.mdl order) and their
     // rest places; the piece model's triangles (its own space: as made, and with armour.txt's shape tweaks) and box.
@@ -256,9 +256,9 @@ int studioAloneSel = -1; // (... worn alone: its subject draws that part's piece
     return part == p || part == ps;
 }
 
-// Each piece's and part's worn-mask bit: its slot's; a part with its own armour.txt part (tweakPart) the next bit past the
-// ten slots, each piece of it its own (the scrag's tail1-4 four bits, each segment breaking alone: ROUND26.md,
-// "scragtail"); none left: its slot's.
+// Each piece's and part's worn-mask bit: its slot's; a part with its own armour.txt part (tweakPart) the next bit past
+// the ten slots, each piece of it its own (the scrag's tail1-4 four bits, each segment breaking alone:
+// archive/ROUND26.md, "scragtail"); none left: its slot's.
 void assignBits(BeastarmourKind& k)
 {
     int next = agarmor::NumPieces;
@@ -682,9 +682,10 @@ void fillRim(const glm::vec3& from, const glm::vec3& dir, const glm::vec3& e1, c
     }
 }
 
-// armour.txt's sleeve on a junction's ends (ROUND26.md, "ogresleeves"), the rest pose: each end's ring sized round its middle
-// (start_radius: the child's, end_radius: the joined piece's), the joined end's turned round the line between them (twist),
-// each moved (start_offset, end_offset: the model's axes; the leather's end rides its piece). Nothing set: nothing touched.
+// armour.txt's sleeve on a junction's ends (archive/ROUND26.md, "ogresleeves"), the rest pose: each end's ring sized
+// round its middle (start_radius: the child's, end_radius: the joined piece's), the joined end's turned round the line
+// between them (twist), each moved (start_offset, end_offset: the model's axes; the leather's end rides its piece).
+// Nothing set: nothing touched.
 void sleeveEnds(const Override& o, const glm::vec3& dir, glm::vec3* rimA, glm::vec3& midA, glm::vec3* rimB, glm::vec3& midB)
 {
     using namespace armourdata;
@@ -748,7 +749,7 @@ void buildJunctions(BeastarmourKind& k)
         const glm::vec3 e1 = glm::normalize(ref - dir * glm::dot(ref, dir)), e2 = glm::cross(dir, e1);
         glm::vec3       rimA[junctionCols], rimB[junctionCols];
         bool            inA[junctionCols], inB[junctionCols], col[junctionCols];
-        // (armour.txt's sleeve (ROUND26.md, "ogresleeves"): each end on its piece's edge facing the other, or its far edge)
+        // (armour.txt's sleeve (archive/ROUND26.md, "ogresleeves"): each end on its piece's edge facing the other, or its far edge)
         const Override& o  = s.jt;
         const auto      on = [&o](int f) { return has(o, f) && o.v[f] > 0.5f; };
         rimOf(s, a, dir, e1, e2, !on(armourdata::StartEdge), rimA, inA);
@@ -1065,7 +1066,7 @@ BeastarmourKind* ready(edict_t* ent)
 // Where piece `s` of `ent` is now: its bone's vertices as drawn, the rigid motion (and the body's scale) from their rest
 // places, armour.txt's move and turn laid on in the rest pose; not drawn (no model to pose), its rest place where the
 // entity stands. `lerp`: the body as the client draws it this frame (hitmodel::clientLerp), for the drawn pieces: they keep
-// to the drawn body (the one source of its pose; ROUND26.md, "doglerp"); none: the hit model's (shots, the server).
+// to the drawn body (the one source of its pose; archive/ROUND26.md, "doglerp"); none: the hit model's (shots, the server).
 // Piece `s` at its rest place on a body standing at `origin` turned `angles`, at size `k` (no pose to fit it to).
 void restPlaced(const Slot& s, const glm::vec3& origin, const float* angles, float k, Placed& out)
 {
@@ -1122,7 +1123,7 @@ bool place(edict_t* ent, const Slot& s, Placed& out, const hitmodel::DrawnLerp* 
     return true;
 }
 
-// A remote client's beast (multiplayer: no server edict to read; ROUND26.md, "beastmp"): the body as this client draws
+// A remote client's beast (multiplayer: no server edict to read; archive/ROUND26.md, "beastmp"): the body as this client draws
 // it, from its own data alone. Animated: its drawn lerp (clientLerp), the shader's points for it
 // (animsmooth::drawnPoints, as a listen host's armour) through the renderer's drawn matrix; a ragdoll: the pose the
 // server sent (QVR_SVC_RAGPOSE), its mesh skinned as drawn (ragdoll::skinnedVertices: each vertex on its own body, as
@@ -1900,13 +1901,13 @@ void plateWhere(edict_t* ent, int code, int what, float* out)
 
 namespace
 {
-// vr_drawnhits_check (ROUND26.md "drawnhits"): each frame a watched beast is drawn, a shot at each drawn piece's middle
-// (from outside, along the line from the body's middle through it) where the drawn picture shows that piece first on
-// the line (the drawn pieces crossed in turn: another in front is "hidden", not counted), as the server takes it: the
-// hit model's segment (the body it meets) and shotPiece (the piece it struck). Struck that piece, another, none, or
-// missed the body. A shot whose skin crossing comes before the drawn piece (shotPiece's rule with the drawn pieces: the
-// body shown over it) is not counted ("by the skin"). And how far the server's piece is from the drawn one (place
-// without the client's lerp: pieceAt's, the debris' start).
+// vr_drawnhits_check (archive/ROUND26.md "drawnhits"): each frame a watched beast is drawn, a shot at each drawn
+// piece's middle (from outside, along the line from the body's middle through it) where the drawn picture shows that
+// piece first on the line (the drawn pieces crossed in turn: another in front is "hidden", not counted), as the server
+// takes it: the hit model's segment (the body it meets) and shotPiece (the piece it struck). Struck that piece,
+// another, none, or missed the body. A shot whose skin crossing comes before the drawn piece (shotPiece's rule with the
+// drawn pieces: the body shown over it) is not counted ("by the skin"). And how far the server's piece is from the
+// drawn one (place without the client's lerp: pieceAt's, the debris' start).
 struct HitCheck
 {
     int    num{0};
@@ -1919,7 +1920,7 @@ struct HitCheck
 HitCheck        hitCheck;             // seat-shared: vr_drawnhits_check's probe (a test)
 constexpr float hitCheckReach = 64.f; // units: the shot from this far out, to as far in
 // The share struck to pass: the drawn shape 98.5-100% a case, its roll 97.3% (the client's clock a fraction of a frame
-// behind the server's; a lerp begun out of turn); the stored frames 85-96% (ROUND26.md "drawnhits")
+// behind the server's; a lerp begun out of turn); the stored frames 85-96% (archive/ROUND26.md "drawnhits")
 constexpr float hitCheckLeast = 0.965f;
 
 void hitSample(edict_t* ent, const BeastarmourKind& k, const Slot& s, const Placed& drawn, int pieces, const hitmodel::DrawnLerp* lerp)
@@ -2136,8 +2137,8 @@ void relinkEntity(entity_t* e, int num, int type, int pieces, int wear)
         return;
     }
     // A listen server's view: the server's body as drawn, the same entity number. A remote client (no server here, or
-    // not this entity): the client's own body as drawn (ClientBody; ROUND26.md, "beastmp"), the pieces and the type the
-    // server's word (QVR_SVC_ARMOR), the kinds, rig and armour.txt this client's.
+    // not this entity): the client's own body as drawn (ClientBody; archive/ROUND26.md, "beastmp"), the pieces and the
+    // type the server's word (QVR_SVC_ARMOR), the kinds, rig and armour.txt this client's.
     if (sv.active && num < sv.qcvm.num_edicts)
     {
         const progs::ServerVm vm;
@@ -2161,7 +2162,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, edict_t* e
     BeastArmourSeat& bs     = armourSeat();
     const bool       studio = studioEnt > 0 && num == studioEnt;
     // The body as it is drawn this frame (its frame lerp and step lerp, the renderer's), not the hit model's own lerp
-    // of the server's frames: the pieces move with the drawn body, in slow motion too (ROUND26.md, "doglerp").
+    // of the server's frames: the pieces move with the drawn body, in slow motion too (archive/ROUND26.md, "doglerp").
     hitmodel::DrawnLerp        drawnLerp;
     const hitmodel::DrawnLerp* lerp    = local && hitmodel::clientLerp(e, drawnLerp) ? &drawnLerp : nullptr;
     const bool                 compare = local && drawnLog.comparing;
@@ -2846,7 +2847,7 @@ void lookCheck_f()
     tally.verdict("beastlook");
 }
 
-// --- vr_beastfit_test (ROUND26.md, "beastfit"): how the pieces fit their beasts, measured as the offline
+// --- vr_beastfit_test (archive/ROUND26.md, "beastfit"): how the pieces fit their beasts, measured as the offline
 // scratch/bf_eval.py does: rays out along the skin's normals meeting the armour (each piece placed as drawn: its
 // anchors' rigid fit, armour.txt's tweaks), every played frame of the .mdl. Thresholds from the rottweiler (his
 // reference) and the beastfit numbers.
@@ -3007,7 +3008,7 @@ void test_f()
     }
     testkit::Tally tally;
     // Judged on the generated fit alone (armour.txt's tweaks off: the thresholds judge make_beastarmour.py, never his
-    // choices; ROUND26.md "armourlook"); then one line of the same numbers with his tweaks on, for information.
+    // choices; archive/ROUND26.md "armourlook"); then one line of the same numbers with his tweaks on, for information.
     bool       judge = true;
     Info       info;
     const auto check = [&](bool ok, const char* what, float value, float limit)

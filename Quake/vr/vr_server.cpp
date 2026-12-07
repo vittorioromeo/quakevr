@@ -2668,7 +2668,7 @@ constexpr int weaponFlagSsgOpen = 32;
 // and caught up in a frame or two as its think came: a 9.7-unit snap on landing; Quake's drawing snapped each frame.)
 // Its frames still lerp over its think's time (U_LERPFINISH as Quake sends it: until 2026-11-27 the frame's time went
 // in that byte, and its frames' lerp, sharing it, ended a frame after each new frame: the leap and the shoved roll
-// drawn in steps, plainest in slow motion; ROUND26.md, "doglerp"). False always with vr_monster_lerp_continue 0
+// drawn in steps, plainest in slow motion; archive/ROUND26.md, "doglerp"). False always with vr_monster_lerp_continue 0
 // (Quake's rule). The hit model's own steps follow the same rule (vr_hitmodel.cpp serverFrame).
 extern "C" int VR_StepMovesEveryFrame(edict_t* ent)
 {

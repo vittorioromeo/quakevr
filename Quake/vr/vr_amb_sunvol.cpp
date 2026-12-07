@@ -1,4 +1,4 @@
-// The sky's light shafts as a baked sun volume (shafts3): see vr_amb_sunvol.hpp and docs/vr-port/ROUND26.md "shafts3".
+// The sky's light shafts as a baked sun volume (shafts3): see vr_amb_sunvol.hpp and docs/vr-port/archive/ROUND26.md "shafts3".
 
 #include "vr_amb_sunvol.hpp"
 

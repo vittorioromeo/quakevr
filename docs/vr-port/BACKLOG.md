@@ -1,7 +1,7 @@
 # Backlog: agreed work for the next rounds
 
 Work the author approved or asked about, not yet done, one or two lines each, with the doc that holds the detail.
-Remove an item when it ships (git history keeps it); keep new ones as short. Last cleanup 2026-11-28 (ROUND26.md "blclean2").
+Remove an item when it ships (git history keeps it); keep new ones as short. Last cleanup 2026-11-28 (archive/ROUND26.md "blclean2").
 Staying here by his decision (2026-11-05): pickup thinks, heart gib and berserk pack, TAA/DLSS.
 Checked, by design (2026-11-19, tester "Joyeuse"'s two hand-off reports, closed): the old hand "keeps aiming"
 after a hand-to-hand swap is the designed two-handed hand-off (vr_2h_handoff 1: the gun hangs from its foregrip until
@@ -10,7 +10,7 @@ mock toss keeps the hand's speed; a slow toss may hit the open palm after the 0.
 
 ## 1. Open bugs and failing tests
 
-Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections for older ones):
+Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md sections for older ones):
 - **toolgun_panel_test fails on next** (seen by pcperf 2026-11-28 on origin/next 55c516c65 alone): "X/A + stick press: not back to Brush" (the cycle stays on Remove). (The flat weaponwheel_test failure is fixed: flatmenu3 ran it 21/0.)
 - **Lance pull-out flake**: `flatlance_test` section 5 lost the Lance once in 10 flat runs (2026-11-26: the hand empty after a shaft hit on a touching ogre, cause unknown). Lean aim is not wired for Copper, rogue eel/lavaman or AD's own checkattack. ROUND26 "lancepull"; archive/ROUND25.md "lance4", "flatembed".
 - **VR embed test 24 and test 33 case 46 still fail** (archive/ROUND25.md "embedregress"): 24's mock axe swing is aimed by the old pitch 0 (the axe ships 15.5); 33 case 46: a dead grunt held by the handle doesn't come to the hand (the ragdoll handle-hold motor).
@@ -50,6 +50,10 @@ Open on 2026-11-28 (notes in ROUND26.md; the named archive/ROUND25.md sections f
 - **`vrtutorial_playtest.py` room 8**: the mock's main hand never grips the bench's shotgun (stops ~25 units short), so nothing loads; the `weapons` gate and later fail.
 - **Tooling:** Tracy GPU zones lost after toggling GPU detail mid-run; some hidden-mock eye/window captures come back black; 15 test commands still registered in `vr_main.cpp`; `vr_physsound.cpp` keeps its own copy of the box test `R_SurfaceHoldsPoint` replaced for the light.
 - **vrtrailer: the test's swing, not the game** (archive/ROUND25.md "testenv"): fails since 11-10; still open: a swing path whose blade crosses the neck sideways (8 of 9: killed, "a stab (0.82)" at 0.63 along the blade).
+- **Gore crowd state hash not fully deterministic** (ROUND26 "svtickopt2"): the svtickopt gore crowd (vrfiringrange,
+  32 spawned + 4 blasts, seeds 7, fixed frames) gave `vr_bench_statehash` 6a2e25c0ba3111d3 in 7 of 8 runs (3-4 games at
+  once) and e46cf62d95c00d74 once; hip1m1 steady (7 of 7). A suspect: a pool job committed when done (the held guns'
+  pieces, joinHeldGuns) or another load-dependent order; A/B hash checks in gib scenes need two runs.
 - **r2m1 (Rogue)**: a counted monster that is no monster edict is inherited from stock Quake (total_monsters 93, 92 FL_MONSTER edicts, 95 monster_* edicts); `vr_run_enemies_check` failing r2m1 needs an exemption, not a spawn-code fix.
 - **Known failing, flakehunt's leftovers** (archive/ROUND25.md "flakehunt"): hotblade `holster` (the holstered axe found lying: the test's holster move); `blade_parts`/`superaxe` (the hammer's length 5.9 -> 7.0 and glowing verts 295 -> 172 of 795 with no model change: wants his look before the numbers move); nav_lift_down (the knight boards, loses "on the lift", gives the ride up; also with vr_hull_holes 0: ROUND25 "noisefix").
 
@@ -278,7 +282,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 ## 11. Performance and parked
 
 - **Open from 2026-11-28 (blcheck):**
-  - **Mixed ammo loads in launchers** (his words 2026-11-28, fb1127n item 18; researched by ammomags, ROUND26.md "ammomags"):
+  - **Mixed ammo loads in launchers** (his words 2026-11-28, fb1127n item 18; researched by ammomags, archive/ROUND26.md "ammomags"):
     blocked for now (his decision): with immersive reloading a launcher's tube takes the other kind only once empty
     (vr_reload.qc `VR_Reload_GunTakesAid`). What mixed rockets/grenades in one tube would need (about 1-2 days, not small):
     - **Bookkeeping:** today a gun has one clip count (`.wi_clip` on its weapon record) and one kind (its
@@ -299,7 +303,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
   - **`vr_menu_pad_test` hangs on agent/split** (seen by the splitscreen work): fix before agent/split merges, if not fixed by then.
   - **Scenes `agrunt_dual_guns` and `armour_beasts` are unused by the checklist now** (still named by a test or doc): keep, rename or retire them; check the checklist and the tests that name them first.
 
-- **Armoured beasts' draw cost** (ROUND26.md "pcperf", 2026-11-28): 16 armoured beasts cost +0.77 ms CPU and +0.34 ms
+- **Armoured beasts' draw cost** (archive/ROUND26.md "pcperf", 2026-11-28): 16 armoured beasts cost +0.77 ms CPU and +0.34 ms
   GPU over 11-27 after the relink fix: each armour piece is its own alias entity (1960 alias draws a frame in
   `armour_beasts16`, +546 since the split plates, tail segments and shins), with shadows; broken plates' debris flying
   (`box3d before step` 0.17 ms). Next: batch a beast's pieces into one draw (one entity, the pieces as bones, as the
@@ -358,4 +362,4 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 - **Old QuakeC notes** (archive/TECHDEBT_2026-10-09.md 10): Rogue's teamplay variants don't work in VR (item handling
   commented out). (`readytime`, one for every client, is each player's `.vr_readytime` since 2026-11-19.)
 
-- Weapon attachments (attach1, 2026-11-26): the system and the bayonet are in; the next kinds (scopes, under-barrel grenade launcher / flamethrower, nailgun igniter, LG lenses and more) and the open points: docs/vr-port/ATTACHMENTS.md, "The system" and "Ideas"; ROUND26.md "attach1".
+- Weapon attachments (attach1, 2026-11-26): the system and the bayonet are in; the next kinds (scopes, under-barrel grenade launcher / flamethrower, nailgun igniter, LG lenses and more) and the open points: docs/vr-port/ATTACHMENTS.md, "The system" and "Ideas"; archive/ROUND26.md "attach1".

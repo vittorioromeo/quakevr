@@ -5311,7 +5311,7 @@ def beast_compare(inst):
 
 
 def beastmp(s, listen=True):
-    """(beastmp, ROUND26.md) A remote client draws the beasts' armour as the host does: the server's QC (vr_agarmor_test 25)
+    """(beastmp, archive/ROUND26.md) A remote client draws the beasts' armour as the host does: the server's QC (vr_agarmor_test 25)
     puts an ogre and a scrag in full yellow armour before A; B (a remote client: no server of his own, his own drawing of
     their bodies: "client-body") draws every piece the server says they wear (mask and count), their leather junctions;
     26 breaks the ogre's left shin and the scrag's third tail segment (parts breaking alone) and wears the ogre's breastplate

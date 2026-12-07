@@ -2297,7 +2297,7 @@ extern "C" void VR_PortalMonsterCross(edict_t* ent)
     // The trigger touched over the whole step, where it began as well as where it ended: e3m2's trigger stands 20
     // units in front of its gate's plane, so the box overlaps it with the torso past the plane over 3 units only, and an
     // ogre's 22-unit run step went over both: it stood in the gate uncarried, drawn in part at the exit, its body
-    // unhittable below (ogreinvis, docs/vr-port/ROUND26.md).
+    // unhittable below (ogreinvis, docs/vr-port/archive/ROUND26.md).
     const glm::vec3 wasOrigin = vec(ent->v.origin) + (was - torso);
     for (const Side& sd : sides)
     {

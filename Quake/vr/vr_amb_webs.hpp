@@ -1,6 +1,6 @@
 // vr_amb_webs.hpp -- cobwebs (ambwebs; his request 2026-12-05: "Cobwebs: in concave corners (wall-wall-ceiling), door frames
 // and between close beams on dark/old textures ... translucent strands ... faint, catching the flashlight. They tear when
-// you, a monster or a projectile passes through ... burn with fire"; docs/vr-port/ROUND26.md, "ambwebs").
+// you, a monster or a projectile passes through ... burn with fire"; docs/vr-port/archive/ROUND26.md, "ambwebs").
 //
 // - Placed once a map (prewarm, or the first draw), deterministic per map: the world's face corners are gathered with the
 //   faces meeting at each; a corner where a ceiling and two walls meet (concave: short traces from just inside it hit all

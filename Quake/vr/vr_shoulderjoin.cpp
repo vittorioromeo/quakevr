@@ -1,4 +1,4 @@
-// vr_shoulderjoin.cpp -- the player body's shoulder joins (vr_shoulderjoin.hpp; ROUND26.md, "shoulderjoin").
+// vr_shoulderjoin.cpp -- the player body's shoulder joins (vr_shoulderjoin.hpp; archive/ROUND26.md, "shoulderjoin").
 //
 // Each side a tube of rings: its first inside the torso by the shoulder (carried by the chest), its last but one round
 // the upper arm vr_body_shoulderjoin_reach down it (carried by the upper arm), its last a hem tucked into the arm's skin.

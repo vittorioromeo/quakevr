@@ -2488,7 +2488,7 @@ ModelTransform modelTransform(const qmodel_t* model)
     // the client has connected (cl.protocolflags then still the last map's, or none): its thrown weapons' hulls were
     // made at the models' own size, three times the drawn guns', and kept. The map's spawn functions run earlier still,
     // before sv.active, with the server's QC running (qcvm its): an AD or Quoth soldier made an armed humanoid there
-    // measured its gun at that size and kept it, its arms on a gun three times too long (quothpose, ROUND26.md).
+    // measured its gun at that size and kept it, its arms on a gun three times too long (quothpose, archive/ROUND26.md).
     const bool serverQc = sv.active || (sv.state == ss_loading && qcvm == &sv.qcvm);
     const bool quakevr  = (cl.protocolflags & PRFL_QUAKEVR) || (serverQc && (sv.protocolflags & PRFL_QUAKEVR));
     if (!model || model->type != mod_alias || !quakevr)

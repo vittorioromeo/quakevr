@@ -1,5 +1,5 @@
 #!/bin/bash
-# darkflash_test.sh <agent> [tag] (ROUND26.md, "questrender"): the flashlight lights the faces without baked light in
+# darkflash_test.sh <agent> [tag] (archive/ROUND26.md, "questrender"): the flashlight lights the faces without baked light in
 # the Standalone preset. vrtutorial's dark course (lesson 9), the Standalone preset's dynamic lights in the lightmap
 # (vr_gl_world_dlmap; on the PC through vr_gl_pc_forms' unlit world form), a head torch on, looking down the first
 # corridor: the light the build added on the block's face ~310 units ahead and on the far wall ~680 ahead (both faces no

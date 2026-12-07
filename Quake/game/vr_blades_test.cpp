@@ -1,4 +1,4 @@
-// vr_blades_test.cpp -- vr_systems_test 91 (blades, ROUND26.md "blades"; his VR notes 2026-12-04): every bladed weapon the
+// vr_blades_test.cpp -- vr_systems_test 91 (blades, archive/ROUND26.md "blades"; his VR notes 2026-12-04): every bladed weapon the
 // same in every form, one blade model. Any open floor ahead (vrtesthall); VR (the mock hand's stab).
 //   throw   a loose bayonet thrown point first at a training dummy's chest from 48 and 96 units, and at a grunt's from 96:
 //           it sticks in him ("I tried throwing it on the training dummy. It just bounces off")

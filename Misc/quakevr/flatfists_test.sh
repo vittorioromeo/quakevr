@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatfists_test.sh <agent> -- flat-screen play with both hands empty: the left button's jabs, each hand in turn, and the
-# right button's crossed-arms guard (flatfists, his words 2026-11-27; ROUND26.md "flatfists"); V with one weapon held, in
+# right button's crossed-arms guard (flatfists, his words 2026-11-27; archive/ROUND26.md "flatfists"); V with one weapon held, in
 # either hand, is that weapon's quick melee by its own hand (his item 9). Headless flat runs on vrtesthall, fast mode:
 #   1. both fists (impulse 150 / 170): three presses of the left button jab main, off, main; held 100 frames, more jabs,
 #      still alternating; two presses at a grunt 16 ahead land a melee blow each; the right button held 20 frames: the

@@ -1,5 +1,5 @@
 // vr_audiotest_own.cpp -- vr_snd_test own: the player's own gun through the spatial mix, against its sound (see
-// vr_audiotest.cpp; ROUND26.md, "muffled").
+// vr_audiotest.cpp; archive/ROUND26.md, "muffled").
 //
 // The shotgun's report (weapons/guncock.wav, read from the game's files and loaded as S_LoadSound loads it: the
 // band-limited copy the voices read) rendered as a voice from where a held gun's muzzle is (aimed ahead, at the hip,

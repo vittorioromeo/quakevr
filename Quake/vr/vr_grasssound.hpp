@@ -1,5 +1,5 @@
 // vr_grasssound.hpp -- the grass's sounds (grasssound; his words 2026-12-05: "subtle sounds when crushing grass and moving
-// through it"; docs/vr-port/ROUND26.md, "grasssound"): a quiet rustle for whatever moves through grass (your feet and
+// through it"; docs/vr-port/archive/ROUND26.md, "grasssound"): a quiet rustle for whatever moves through grass (your feet and
 // body walking or running, your hands brushing through the blades, monsters, other players, props, gibs and bodies
 // dragged or sliding), and a soft crush for whatever comes down on it (a body, a crate, a gib, you landing) or you lying
 // down on it. Synthesised (quakevr/sound/vr/grass/, Misc/quakevr/make_grass_sounds.py).

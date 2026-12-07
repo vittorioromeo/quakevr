@@ -46,6 +46,7 @@
 #include "vr_bench.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_findradius.hpp"
+#include "vr_svtickprof.h"
 #include "vr_hitmodel.hpp"
 #include "vr_box3d.hpp"
 #include "vr_hull.hpp"
@@ -2656,6 +2657,7 @@ extern "C" void VR_Init()
     spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
     edictindex::registerCommands();
     findradius::registerCommands(); // vr_findradius_stats (vr_findradius.cpp)
+    VR_SvProfRegister();            // vr_svtickprof (vr_svtickprof.cpp)
     weapons::registerCvars();
     props::registerCvars();
     monsterdata::registerCvars(); // the monsters' per-class values, quakevr/data/monsters.txt; vr_monster_dump
@@ -3479,7 +3481,7 @@ extern "C" int VR_SwapIntervalOverride(int* interval)
     return 1;
 }
 
-// vr_fpscap_test (fpscap, vrfps; ROUND26.md): the Frame Rate Limit (host_maxfps) and V-Sync (vid_vsync) are the flat
+// vr_fpscap_test (fpscap, vrfps; archive/ROUND26.md): the Frame Rate Limit (host_maxfps) and V-Sync (vid_vsync) are the flat
 // screen's only. With a headset up, for each headset rate 72/90/120 (vr_fixed_frames_rate, vr_mock_refresh),
 // host_maxfps 30/60/0 and vid_vsync 0/1: the frame loop is uncapped (Host_GetFrameInterval 0, asked with vr_mock_fast
 // 0: the runtime paces), the window's swap 0, the server on its fixed 72 Hz tick (host_netinterval 1/72), and over a

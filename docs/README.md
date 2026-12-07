@@ -6,7 +6,7 @@ Quake VR is, the short installation and the default controls. New documents go i
 **Kinds of document.** *Guides* describe the game as it is now and are kept current. *Topic notes* explain one
 system: how it works and why. *Research and plans* were written before or while something was built: their
 "Status" line says how much of it exists. *Reports* are dated snapshots (measurements, reviews, feedback batches):
-true on their date, not updated afterwards. The *round log* ([ROUND26.md](vr-port/ROUND26.md); the older rounds are in the [archive](vr-port/archive/README.md)) records the current feedback round as it
+true on their date, not updated afterwards. The *round log* ([ROUND27.md](vr-port/ROUND27.md); the older rounds are in the [archive](vr-port/archive/README.md)) records the current feedback round as it
 happens; the durable parts belong in a guide or topic note.
 
 ## For players and the game's systems from the outside
@@ -141,7 +141,7 @@ happens; the durable parts belong in a guide or topic note.
 
 ## Round log
 
-[vr-port/ROUND26.md](vr-port/ROUND26.md): round 26, the current round, a running log of every change, newest at the end.
+[vr-port/ROUND27.md](vr-port/ROUND27.md): round 27, the current round, a running log of every change, newest at the end.
 Search it for a cvar's or a feature's name to find why it is the way it is. Rounds 21 to 25 and the finished or
 superseded documents are in the archive.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_foley_sounds.py -- cuts recorded foley that replaced synthesised sounds he found too artificial (docs/vr-port/ROUND26.md,
+# make_foley_sounds.py -- cuts recorded foley that replaced synthesised sounds he found too artificial (docs/vr-port/archive/ROUND26.md,
 # "soundpass", 2026-12-06) into quakevr/sound/vr/:
 #   shell_tink1..3.wav    a spent shotgun shell landing (vr_shells.cpp tink: one per bounce, so each is ONE impact, no bounces)
 #   reload_mag_in.wav     a magazine seated in its gun (vr_attach.cpp, vr_flatreload.cpp; make_nailpistol_sounds.py times

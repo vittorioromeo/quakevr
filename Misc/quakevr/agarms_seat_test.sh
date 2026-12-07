@@ -1,6 +1,6 @@
 #!/bin/bash
 # agarms_seat_test.sh <agent> [shots folder] -- splitscreen poses the armed humanoids' arms once a frame for both seats
-# (Quake/vr/vr_hitreact.cpp vr_agarms_seat_test, ROUND26.md "armedarms"). Headless, fast mode, flat (-flatscreenmode),
+# (Quake/vr/vr_hitreact.cpp vr_agarms_seat_test, archive/ROUND26.md "armedarms"). Headless, fast mode, flat (-flatscreenmode),
 # coop vrtesthall with maxplayers 4, scene bench_armed16 (16 armed humanoids); the test joins seat 2 itself. One run:
 # every pose shared, both seats' weapons placed alike; it prints "agarms_seat_test: N passed, M failed" and the drawn
 # arms' hash. (The seat-share setting, and its run posing each seat's own, retired in retire1205.)

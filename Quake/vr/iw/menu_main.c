@@ -1093,7 +1093,7 @@ void M_Main_Mousemove (float cx, float cy)
 
 /*
 ================
-vr_menu_main_test -- QVR (mainmenusect; Debug > Tests; ROUND26.md, "mainmenusect")
+vr_menu_main_test -- QVR (mainmenusect; Debug > Tests; archive/ROUND26.md, "mainmenusect")
 
 The main menu's sections: the mockup's order (headers and rows), all open by default; a header's Enter (the keyboard),
 A (a gamepad) and click (the mouse: M_Main_Mousemove onto it) fold and open its section, remembered in an archived

@@ -1,6 +1,6 @@
 #!/bin/bash
 # flatmelee4_test.sh <agent> -- flat-screen V's blade thrust windup, the empty-handed overhand, the flipped grips' stab
-# (flatmelee4, his words 2026-11-25; ROUND26.md "flatmelee4"). One headless flat run on vrtesthall, fast mode, the probe on
+# (flatmelee4, his words 2026-11-25; archive/ROUND26.md "flatmelee4"). One headless flat run on vrtesthall, fast mode, the probe on
 # (vr_flat_melee_probe 1: a "flatmelee:" line and a "flatwindup:" line, back / up / out at the windup's top and the thrust's
 # line at the strike's end, as each blow ends):
 #   1. V with empty hands: the overhand blow (the engine's "overhand blow"), the fist over the eye, a blow on a grunt 16

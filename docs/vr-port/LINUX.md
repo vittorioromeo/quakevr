@@ -182,7 +182,7 @@ directory the action leaves (`flatpak_app/files`, the Flatpak's `/app`) and keep
 - **Tests**: `quakevr_sh_test [launcher] [work dir]` (the Quake search on fake homes, every
   layout; a stub engine for the command line; prints `quakevr_sh_test: N passed, M failed`). The tarball was made from a
   local offline `flatpak-builder` build in WSL, unpacked in a clean folder and run with a fake Steam library (2026-11-27,
-  ROUND26.md "linuxtar").
+  archive/ROUND26.md "linuxtar").
 
 ## SteamVR (GitHub #82, 2026-11-17)
 

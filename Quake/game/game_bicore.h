@@ -37,6 +37,7 @@ inline Vectors makevectors (const glm::vec3& angles)
 }
 inline void setorigin (Ent e, const glm::vec3& o)
 {
+	const SvProfScope prof (SVP_BI_SETORIGIN); // (vr_svtickprof)
 	PFC_setorigin (e.ofs (), &o.x);
 }
 inline void setsize (Ent e, const glm::vec3& mn, const glm::vec3& mx)
@@ -55,6 +56,7 @@ inline glm::vec3 vectoangles (const glm::vec3& v)
 }
 inline void traceline (const glm::vec3& v1, const glm::vec3& v2, float nomonsters, Ent e)
 {
+	const SvProfScope prof (SVP_BI_TRACELINE); // (vr_svtickprof)
 	PFC_traceline (&v1.x, &v2.x, nomonsters, e.ofs ());
 }
 inline Ent checkclient ()
@@ -63,22 +65,27 @@ inline Ent checkclient ()
 }
 inline Ent findradius (const glm::vec3& org, float rad)
 {
+	const SvProfScope prof (SVP_BI_FINDRADIUS); // (vr_svtickprof)
 	return Ent (PFC_findradius (&org.x, rad));
 }
 inline Ent spawn ()
 {
+	const SvProfScope prof (SVP_BI_SPAWN); // (vr_svtickprof)
 	return Ent (PFC_spawn ());
 }
 inline void remove (Ent e)
 {
+	const SvProfScope prof (SVP_BI_REMOVE); // (vr_svtickprof)
 	PFC_remove (e.ofs ());
 }
 inline Ent find (Ent start, int field, Str match)
 {
+	const SvProfScope prof (SVP_BI_FIND); // (vr_svtickprof)
 	return Ent (PFC_find (start.ofs (), field, match.id ()));
 }
 inline float pointcontents (const glm::vec3& p)
 {
+	const SvProfScope prof (SVP_BI_POINTCONTENTS); // (vr_svtickprof)
 	return PFC_pointcontents (&p.x);
 }
 inline Ent nextent (Ent start)
@@ -88,14 +95,17 @@ inline Ent nextent (Ent start)
 // (qcidiom9) the movement builtins: self moves, as the builtin read it
 inline float walkmove (float yaw, float dist)
 {
+	const SvProfScope prof (SVP_BI_WALKMOVE); // (vr_svtickprof)
 	return PFC_walkmove (yaw, dist);
 }
 inline float droptofloor ()
 {
+	const SvProfScope prof (SVP_BI_DROPTOFLOOR); // (vr_svtickprof)
 	return PFC_droptofloor ();
 }
 inline float checkbottom (Ent e)
 {
+	const SvProfScope prof (SVP_BI_CHECKBOTTOM); // (vr_svtickprof)
 	return PFC_checkbottom (e.ofs ());
 }
 inline void ChangeYaw ()
@@ -106,12 +116,14 @@ inline void ChangeYaw ()
 // writes it only then); the wrapper writes it back, unchanged
 inline float movetogoal (float dist)
 {
+	const SvProfScope prof (SVP_BI_MOVETOGOAL); // (vr_svtickprof)
 	PFC_movetogoal (dist);
 	return qcvm->globals[OFS_RETURN];
 }
 // (qcidiom11) setmodel, cvar_set, ftos/vtos (a tempstring), and the VR builtins tracebox, makeforward, isragdoll
 inline void setmodel (Ent e, Str m)
 {
+	const SvProfScope prof (SVP_BI_SETMODEL); // (vr_svtickprof)
 	PFC_setmodel (e.ofs (), m.id ());
 }
 inline void cvar_set (Str var, Str val)
@@ -128,6 +140,7 @@ inline Str vtos (const glm::vec3& v)
 }
 inline void tracebox (const glm::vec3& v1, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& v2, float nomonsters, Ent e)
 {
+	const SvProfScope prof (SVP_BI_TRACEBOX); // (vr_svtickprof)
 	PFC_tracebox (&v1.x, &mins.x, &maxs.x, &v2.x, nomonsters, e.ofs ());
 }
 inline void makeforward (const glm::vec3& angles)

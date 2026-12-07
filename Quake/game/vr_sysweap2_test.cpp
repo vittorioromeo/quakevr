@@ -1,4 +1,4 @@
-// vr_sysweap2_test.cpp -- vr_systems_test 76 (sysweap2, ROUND26.md "sysweap2"): one loader for guns nobody holds (systems
+// vr_sysweap2_test.cpp -- vr_systems_test 76 (sysweap2, archive/ROUND26.md "sysweap2"): one loader for guns nobody holds (systems
 // audit B top 6 / Thrown 11): each verb on a gun lying ahead of the player, through the in-hand code with that gun on his
 // other hand for the call (vr_reload.cpp FreeGunOnHand). Synchronous: every check in one server frame, the guns removed
 // and the player's fields put back after. Any map's start (e1m1: the hands empty).

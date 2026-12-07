@@ -161,9 +161,9 @@ pair by VR's own `VR_Reload_Take`; to the port's mouth and in, where VR's own ca
 reach) loads it; again until full. The gun's hand tilts the gun to present its port. Since reloadsys (2026-11-28) all of
 this is the gun's keyframes (`vr_reloadsys.hpp`, `quakevr/data/reloads.txt`, the Reload Studio `vr_reloadstudio`; the
 shotgun and the super shotgun: broken open by impulse 107, closed by 108), the hand at the port solved backwards from the
-item's place there; ROUND26.md "reloadsys". The magazine guns too (reloadmags: the nailguns, the thunderbolt, the nail
+item's place there; archive/ROUND26.md "reloadsys". The magazine guns too (reloadmags: the nailguns, the thunderbolt, the nail
 pistol): the magazine let out by impulse 109 (its rounds back in the reserve), a fresh one from the pouch carried up its
-well's line to where a seated one sits (`hands::State::magSeat`) and seated by VR's own well test; ROUND26.md "reloadmags".
+well's line to where a seated one sits (`hands::State::magSeat`) and seated by VR's own well test; archive/ROUND26.md "reloadmags".
 A shot, a shove
 or bash, the weapon changing, the free hand taking something else cancel it; a round in the hand goes back in the reserve
 (`VR_FlatReload_ProcPutBack`). Failsafes: the client cancels (impulse 106) when a round at the port isn't seated within
@@ -1605,7 +1605,7 @@ the drawn foot `vr_flat_kick_aim_up` over it, near the middle of the view), the 
 impact; then the leg holds, comes back and down. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
 shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
 time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
-(vr_flatkick.cpp; ROUND26.md, "Flat-screen front kick on MMB").
+(vr_flatkick.cpp; archive/ROUND26.md, "Flat-screen front kick on MMB").
 
 ### Kick tuning
 
@@ -1669,4 +1669,4 @@ headset leg sweep's knockdown (`foegrab::sweepDown`: its feet along the sweep, i
 and the feet's slide its numbers times `_topple`, `_feet`); a monster group's Knockdown Chance and a short stamina
 lower the chance (the server's seeded stream). Every one met takes `_damage` (2). Every time, curve, place and number:
 Tunables > Flatscreen > Leg Sweep. `vr_flat_legsweep_test [shots]`, `vr_flat_legsweep_report`, `vr_flat_legsweep_now`
-(vr_flatlegsweep.cpp; ROUND26.md, "sweepkick").
+(vr_flatlegsweep.cpp; archive/ROUND26.md, "sweepkick").

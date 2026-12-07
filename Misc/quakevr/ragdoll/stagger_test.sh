@@ -26,9 +26,9 @@
 #           when hurt): the throw trace's summary and when it landed; PASS: it landed
 #   regrip  the armed grunt's, enforcer's and crossbow knight's scenes (stagger_grunt, _enforcer, _xbow) shoved steady and
 #           beaten: PASS: steady, its off hand lets go as it staggers and lands back on the grip once steady (within 6
-#           units; the enforcer 4); beaten, it lets go and stays off (staggerbal, offhandreach: ROUND26.md)
+#           units; the enforcer 4); beaten, it lets go and stays off (staggerbal, offhandreach: archive/ROUND26.md)
 #   spread  each monster and the armed scenes shoved steady and beaten: PASS: its feet at most its limit (2 units
-#           over) apart from its first step on (gaitspread; stancefix: ROUND26.md), recovered or fell as asked
+#           over) apart from its first step on (gaitspread; stancefix: archive/ROUND26.md), recovered or fell as asked
 #   cost    6 grunts shoved at once (--exclusive): the drive's ms a frame and the physics step's, stagger 1 and 0
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -157,7 +157,7 @@ for c in $CASES; do
     regrip)
         # A two-handed gun's off hand (staggerbal; vr_ragdoll_active_stagger_regrip): the armed grunt's and enforcer's
         # scenes, shoved steady (one hand, Chance 0.01) and beaten (two hands, 100): the gait's "grip" line.
-        # Steady, its hand must land on the grip by the time it recovers (offhandreach, ROUND26.md): within 6 units for
+        # Steady, its hand must land on the grip by the time it recovers (offhandreach, archive/ROUND26.md): within 6 units for
         # the grunt and the crossbow knight; the enforcer within 4 (13 before enfrig widened its shoulder cones: it lands
         # ~2 units off now; it was 19-20 units).
         for who in stagger_grunt stagger_enforcer stagger_xbow; do

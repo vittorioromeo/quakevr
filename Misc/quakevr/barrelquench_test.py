@@ -1,4 +1,4 @@
-"""barrelquench_test.py -- quench2 (Quake/vr/vr_gunfx.cpp muzzleWet / quenchAt; ROUND26.md, "quench2"): a glowing
+"""barrelquench_test.py -- quench2 (Quake/vr/vr_gunfx.cpp muzzleWet / quenchAt; archive/ROUND26.md, "quench2"): a glowing
 barrel dipped in water is quenched as a hot blade is (a hiss, steam, a buzz once, scaled by its heat) and falls to cold
 in 0.25 s; shots with the muzzle under water add no heat; back on dry land it heats as before; Barrel Heat off: none of it.
 

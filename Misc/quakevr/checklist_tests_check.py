@@ -11,7 +11,7 @@ Also the format: no "(agent/", "Test:" / "Test scene:" outside the tag, no scrat
 "[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...] and [0. ...]
 optional, then 1, 2, 3 with no gap or duplicate). Sessions (cltidy3): every numbered section under a "# Session:
 Flat-screen" or "# Session: VR" line; the Flat-screen session's lines start "Flat-screen:" or "Flat-screen or VR:", the VR
-session's never "Flat-screen:". Tags (ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
+session's never "Flat-screen:". Tags (archive/ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
 them; every item line has a "{tags:a,b}" just before its {test:} with at least one of them and none other.
 `checklist_tests_check.py --lines <file>` vets only the item lines of a cl_lines file (for cl_insert.py).
 Prints "checklist_tests_check: N passed, M failed" and exits 1 on a failure."""

@@ -1,4 +1,4 @@
-// vr_agshotmeasure.hpp -- a measurement (agshotmeasure, 2026-12-04; ROUND26.md): the armed humanoids' shots against
+// vr_agshotmeasure.hpp -- a measurement (agshotmeasure, 2026-12-04; archive/ROUND26.md): the armed humanoids' shots against
 // their guns' drawn lines (vr_agrunt_shot_drawn, QC VR_AG_DrawnMuzzle). Recorded between vr_agshot_start and
 // vr_agshot_stop, each shot as fired and as the other setting would fire it; vr_agshot_dump <file> writes a row a shot,
 // vr_agshot_report prints the totals. Reads the game, never changes it.

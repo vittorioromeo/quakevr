@@ -1,6 +1,6 @@
 #!/bin/bash
 # visorboot_test.sh <agent> -- the flatscreen visor HUD's boot sequence (vr_flat_visor_boot_seq; Quake/vr/vr_visor.cpp
-# startBoot, traceBoot; docs/vr-port/ROUND26.md, "visorboot"), headless, in fast mode (the visor's clock is the frames':
+# startBoot, traceBoot; docs/vr-port/archive/ROUND26.md, "visorboot"), headless, in fast mode (the visor's clock is the frames':
 # 1/72 s each, so the phases' frame counts are exact). Each boot is traced (vr_flat_visor_fx trace 1: a "visorboot: boot"
 # verdict line as it ends) and vr_flat_visor_report read through the first one:
 #   start      map e1m1 (the first start): dark (no panel drawn), fading in (drawn, glitching), sweeping, booted;

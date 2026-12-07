@@ -1,4 +1,4 @@
-"""ledge_load.py <log>... : a ledge grab's load against its cap, per climb_test run (ROUND26.md "ledgegrab").
+"""ledge_load.py <log>... : a ledge grab's load against its cap, per climb_test run (archive/ROUND26.md "ledgegrab").
 
 The log: climb_test.sh with CLIMB_LOG=<log>, XFILTER="^ragenv " and EXTRA="vr_ragdoll_active_trace 1" (each run under an
 "== run <class> seed <n>" header; a batched suite's collect pass leaves empty headers, skipped). Per run, each ledge hold

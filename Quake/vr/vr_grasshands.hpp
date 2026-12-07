@@ -1,6 +1,6 @@
 // vr_grasshands.hpp -- your hands, and what they hold, bend the grass (grasshands; his words 2026-12-05: "In VR it
 // should be possible to disturb the blades of grass with your hands ... or anything you're holding in your hands";
-// docs/vr-port/ROUND26.md, "grasshands").
+// docs/vr-port/archive/ROUND26.md, "grasshands").
 //
 // - Each hand (VR or flat screen: the hands as drawn) is a bender in the bend map (vr_grassbend.hpp) as props are: a push
 //   round it (vr_grass_hand_radius) away from it and along its move, weaker toward the blades' tips, nothing over them;

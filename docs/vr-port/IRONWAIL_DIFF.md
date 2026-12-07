@@ -166,7 +166,7 @@ after; `models` 0.028 / 0.026 ms.
 
 ## iwextract (2026-11-28): blocks moved to Quake/vr/iw
 
-Pure moves (ROUND26.md, "iwextract"): each file's preprocessed text identical before and after (clang-cl `/E`, line
+Pure moves (archive/ROUND26.md, "iwextract"): each file's preprocessed text identical before and after (clang-cl `/E`, line
 markers dropped), the physics hash identical. Lines added vs `v0.8.2` before and after; the blocks moved:
 
 | File | Added before | Added after | Moved to `Quake/vr/iw/` |

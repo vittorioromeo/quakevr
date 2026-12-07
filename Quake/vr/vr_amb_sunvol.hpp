@@ -6,7 +6,7 @@
 // where the sky is wide open (a courtyard), kept in a small R8 3D texture; each eye draws one full-screen ray march of
 // it, clipped to the opaque scene's distances: the same lit air from every direction and in both eyes. Drawn by
 // vr_amb_shafts.cpp (its translucent pass); the only sky shafts since shaftsold (the old prisms removed). The dust
-// motes sit in its lit air (moteBricks, bindTexture: vr_amb_motes.cpp). docs/vr-port/ROUND26.md "shafts3", "shaftsold".
+// motes sit in its lit air (moteBricks, bindTexture: vr_amb_motes.cpp). docs/vr-port/archive/ROUND26.md "shafts3", "shaftsold".
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
