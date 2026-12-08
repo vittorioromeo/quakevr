@@ -6003,10 +6003,45 @@ void drawFlash(const za::Vector<Item>& list, int i, int y)
 // this kind of row carries no icon (status text, an icon picker's row, a wide or group row).
 [[nodiscard]] bool noteIconSpot(const Item& item, int y, float& xc, float& yc)
 {
-    if (item.hidden || iconRowOn(item) || item.kind == Item::Info || item.wide || item.look == Item::Lead ||
-        item.look == Item::Sub || item.look == Item::Note)
+    if (item.hidden || iconRowOn(item) || item.kind == Item::Info || item.wide || item.look == Item::Note)
     {
         return false;
+    }
+    if (item.look == Item::Lead || item.look == Item::Sub)
+    {
+        // A group row (drawGroupRow's geometry, mirrored): the dot just right of the title -- or, when a tag hugs the
+        // title (always, for a Sub's), just right of the tag. False when there's no room before the canvas' right edge.
+        const int dim = letterSize(item);
+        const int indent = groupLeft +
+                           (item.look == Item::Lead ? 0 : static_cast<int>(CLAMP(0.f, vr_menu_group_indent.value, 40.f)));
+        const int   minorDim   = static_cast<int>(za::round(8.f * CLAMP(0.5f, vr_menu_minor_scale.value, 1.f)));
+        const char* tag        = item.tagArg ? item.tagArg(item.arg) : "";
+        const int   tagLen     = static_cast<int>(ZA_STRLEN(tag));
+        const char* tagLeft    = item.look == Item::Lead && item.tagLeftArg ? item.tagLeftArg(item.arg) : "";
+        const char* text       = item.infoArg ? item.infoArg(item.arg) : item.label;
+        const int   tagLeftLen = static_cast<int>(ZA_STRLEN(tagLeft));
+        const int textX = item.look == Item::Sub ? indent + 10 : indent + (tagLeftLen > 0 ? minorDim * tagLeftLen + 6 : 0);
+        const int textEnd = textX + dim * static_cast<int>(ZA_STRLEN(text));
+        int       spot    = textEnd + 7;
+        if (item.look == Item::Lead && tagLen > 0)
+        {
+            const int tagX = q_max(318 - minorDim * tagLen, textEnd + 6); // (its tag, right-aligned, never over the title)
+            if (spot + 5 > tagX)
+            {
+                return false; // (the title reaches the tag: no room for the dot)
+            }
+        }
+        else if (item.look == Item::Sub && tagLen > 0)
+        {
+            spot = textEnd + dim + minorDim * tagLen + 7; // (a Sub's tag hugs the title: the dot goes past it)
+        }
+        if (spot > 312)
+        {
+            return false; // (no room before the canvas' right edge)
+        }
+        xc = static_cast<float>(spot);
+        yc = static_cast<float>(y) + static_cast<float>(dim) * 0.5f;
+        return true;
     }
     if (item.kind == Item::Header)
     {
