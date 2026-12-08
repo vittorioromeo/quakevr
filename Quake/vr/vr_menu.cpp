@@ -145,6 +145,7 @@
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_voicenotes.hpp"
 #include "vr_deskaudio.hpp"
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -6040,6 +6041,24 @@ void paintNoteIcon(float xc, float yc)
     p.disc(xc, yc, 3.2f, qvr::menupaint::colors::recording); // the record dot
 }
 
+// Whether the mouse is on row `i`'s note icon (developer level only; the icon's spot as drawn, the list unlagged --
+// the same geometry iconAtRow hit-tests with).
+[[nodiscard]] bool noteIconAt(const za::Vector<Item>& list, int i, float cx, float cy)
+{
+    const int first = ui().scrolls[ui().page];
+    if (i < first || i >= static_cast<int>(list.size()) || !qvr::menu::developerLevel())
+    {
+        return false;
+    }
+    float xc, yc;
+    if (!noteIconSpot(list[i], layout().listTop + rowTop(list, first, i), xc, yc))
+    {
+        return false;
+    }
+    const float dx = cx - xc, dy = cy - yc;
+    return dx * dx + dy * dy <= 49.f; // (7 px: the dot's size, plus a margin forgiving of a laser's aim)
+}
+
 // Row `item` at y, `open` its fold (0..1: a folding section's rows fade; a header's arrow turns), drawn as its look
 // has it (Item::Look): a footer's fainter (vr_menu_minor_alpha).
 void drawItem(const Item& item, int y, float open, bool selected)
@@ -9221,6 +9240,16 @@ extern "C" void VR_Menu_Draw()
 
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
+    // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
+    // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own).
+    if (qvr::voicenotes::recordingNow())
+    {
+        if (repeat == 0 && (key == K_ENTER || key == K_KP_ENTER || key == K_MOUSE1 || key == K_ABUTTON))
+        {
+            qvr::voicenotes::stopMenuNote();
+        }
+        return;
+    }
     if (ui().page == pageIndex(pageSearch))
     {
         searchKey(key);
@@ -9279,6 +9308,18 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     if (filterKey(key))
     {
         return; // (the filter panel's: vr_menu_filter.inc)
+    }
+
+    // Developer level: a click on a row's note icon records a voice note tagged with this screen and entry
+    // (vr_voicenotes), instead of the row's own action. It wins over the header fold and the row's click.
+    if (key == K_MOUSE1)
+    {
+        const int i = rowAt(m_mousey);
+        if (i >= 0 && noteIconAt(list, i, m_mousex, m_mousey))
+        {
+            qvr::voicenotes::startMenuNote();
+            return;
+        }
     }
 
     // A section's header while sections fold: Enter, a click or the trigger folds or unfolds it; left folds, right

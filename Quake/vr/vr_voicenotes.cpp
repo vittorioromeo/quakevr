@@ -1012,6 +1012,33 @@ bool offhandButton(bool pressed)
     return false;
 }
 
+// A menu note (the note icon on each row at developer level, vr_menu.cpp): the menu's Enter, click or trigger stops it
+// (VR_Menu_Key), not the off hand's release. With Voice Notes off it says so and records nothing.
+void startMenuNote()
+{
+    if (vr_notes.value == 0.f)
+    {
+        if (!recording)
+        {
+            Con_Printf("Voice notes are off: Debug > Voice Notes (vr_notes 1)\n");
+            flashText  = "Voice notes are off (Debug > Voice Notes)";
+            flashUntil = realtime + flashSeconds;
+        }
+        return;
+    }
+    voicenotesStart(false);
+}
+
+void stopMenuNote()
+{
+    stop();
+}
+
+[[nodiscard]] bool recordingNow()
+{
+    return recording;
+}
+
 void wantMicLevel()
 {
     if (vr_test_mic_level.value >= 0.f)

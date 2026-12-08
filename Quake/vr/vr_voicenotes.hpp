@@ -57,4 +57,11 @@ void shutdown();
 // Waits for the files still being saved on the pool (notes' sounds, screenshots) and reports them (VR_Shutdown).
 void finishWrites();
 
+// A menu note: the note icon on each row at developer level (vr_menu.cpp) records one, tagged with that screen and
+// entry. startMenuNote() starts like +vr_note, but the menu's Enter, click or trigger stops it (VR_Menu_Key), not the
+// off hand's release; with Voice Notes off (vr_notes 0) it says so and records nothing. recordingNow(): a note is up.
+void               startMenuNote();
+void               stopMenuNote();
+[[nodiscard]] bool recordingNow();
+
 } // namespace qvr::voicenotes
