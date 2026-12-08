@@ -54,7 +54,6 @@ for name, (keys, rel) in throws:
     # The flicks' keyed point is the one whose velocity the throw takes (not the legacy pose's raw point, the grip
     # some centimetres off it): 7 cm ahead of the wrist, as vr_throw_wrist_dist says of a real hand. The overhand
     # throws as throw_plays.py makes them (the legacy pose).
-    L.append(f"{t0 - 0.45:.3f} cmd vr_controller_legacy_pose {0 if name.startswith(('flick', 'up_', 'nudge', 'lob')) else 1}")
     L.append(f"{t0 - 0.4:.3f} cmd +grabmain")
     L.append(f"{t0 - 0.4:.3f} grip main 1")
     for kk in keys:

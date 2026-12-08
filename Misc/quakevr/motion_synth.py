@@ -475,7 +475,7 @@ def write_mock(take, path, lead=0.3):
 
 def settings_from_cfg(path):
     """The hand settings of a config (an ironwail.cfg): what the takes are written for (configure)."""
-    keys = ("vr_gunangle", "vr_gunyaw", "vr_offhandpitch", "vr_offhandyaw", "vr_controller_legacy_pose")
+    keys = ("vr_gunangle", "vr_gunyaw", "vr_offhandpitch", "vr_offhandyaw")
     out = {}
     for line in open(path, encoding="utf-8", errors="replace"):
         k, _, v = line.strip().partition(" ")

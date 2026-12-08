@@ -14592,8 +14592,7 @@ QVR_TOGGLE(vr_particle_threads,
 QVR_TOGGLE(vr_particle_halfres_force,
            "Half-Res Particles Always",
            "vr_particle_halfres_force: the particles drawn at half resolution in every frame with some in view "
-           "(when Half-Res Heavy Particles or Half-Res Retro Particles allow it), not only in dense effects: to "
-           "compare with Freeze Particles.")
+           "(when Half-Res Heavy Particles or Half-Res Retro Particles allow it), not only in dense effects.")
 QVR_CYCLE(vr_particle_halfres_upsample,
           "Half-Res Blend",
           "vr_particle_halfres_upsample: half-resolution particles are blended into the view by depth: each "

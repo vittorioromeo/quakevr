@@ -15,7 +15,7 @@ NAME = os.environ.get("QVR_AGENT", "elbowik")
 OUT = os.getcwd().replace("\\", "/")
 
 AUTHOR = ('vr_body_arm_length 1;vr_body_arm_stretch 1.2;vr_body_elbow_back 0.35;vr_body_elbow_hand 0.5;'
-          'vr_body_elbow_lift 8;vr_body_elbow_out 0.35;vr_body_elbow_spread 1;vr_body_forearm_twist 0.5;'
+          'vr_body_elbow_lift 8;vr_body_elbow_out 0.35;vr_body_forearm_twist 0.5;'
           'vr_body_shoulder_reach 0.08;vr_body_wrist_limits 1;vr_bodycal_forearm 22.7;vr_bodycal_shoulder_rise 13.5;'
           'vr_bodycal_shoulder_swing 0;vr_bodycal_shoulders_back -0.023;vr_bodycal_shoulders_out -0.057;'
           'vr_bodycal_shoulders_up -0.004;vr_bodycal_upper_arm 29.4;vr_gunangle 70;vr_gunyaw 0;vr_handcal_off_mirror 1;'

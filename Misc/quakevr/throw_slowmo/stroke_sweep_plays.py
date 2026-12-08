@@ -24,7 +24,6 @@ t0 = 1.0
 for name, (keys, rel) in throws:
     L.append(f"{t0 - 0.5:.3f} main {keys[0][1]:.6f} {keys[0][2]:.6f} {keys[0][3]:.6f} {keys[0][4] + GUN:.4f} 0 0")
     L.append(f"{t0 - 0.45:.3f} cmd echo THROW {name}")
-    L.append(f"{t0 - 0.45:.3f} cmd vr_controller_legacy_pose 0")
     L.append(f"{t0 - 0.4:.3f} cmd +grabmain")
     L.append(f"{t0 - 0.4:.3f} grip main 1")
     for kk in keys:

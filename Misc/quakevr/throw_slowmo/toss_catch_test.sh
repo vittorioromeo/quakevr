@@ -11,7 +11,7 @@ one() { # <tag> <slow> <cvars>
     local T WAIT
     T=$(python "$D/toss_catch_plays.py" "${P}_$1.play" "$ROOT/Misc/quakevr" "$2" "$CM" $DELAYS)
     WAIT=$(python -c "print(int(($T + 1) * 90 * 1.5))")
-    bash C:/OHWorkspace/qvr-kit/run.sh "$NAME" -Script "map vrfiringrange;wait60;god;notarget;developer 1;vr_fixed_frames 1;vr_weapon_grip_mode 0;vr_controller_legacy_pose 0;vr_debug_throw 1;vr_mock_grip_velocity 1;vr_bullettime_duration 600;$X;$3;vr_mock_play ${P}_$1.play;wait$WAIT;toggleconsole;quit" -Timeout 400 -Filter "^TRIAL|^CHECK|taken into the main|^throw main" > "${P}_$1.log" 2>&1
+    bash C:/OHWorkspace/qvr-kit/run.sh "$NAME" -Script "map vrfiringrange;wait60;god;notarget;developer 1;vr_fixed_frames 1;vr_weapon_grip_mode 0;vr_debug_throw 1;vr_mock_grip_velocity 1;vr_bullettime_duration 600;$X;$3;vr_mock_play ${P}_$1.play;wait$WAIT;toggleconsole;quit" -Timeout 400 -Filter "^TRIAL|^CHECK|taken into the main|^throw main" > "${P}_$1.log" 2>&1
     echo "== $1"
     python "$D/toss_catch_table.py" "${P}_$1.log"
 }

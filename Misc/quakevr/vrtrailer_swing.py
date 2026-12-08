@@ -26,7 +26,7 @@ import motion_synth as ms
 CVARS = os.path.join(HERE, "..", "..", "Quake", "vr", "vr_cvars.inc")
 HAND_KEYS = ("vr_gunangle", "vr_gunyaw", "vr_offhandpitch", "vr_offhandyaw", "vr_handcal_x", "vr_handcal_y",
              "vr_handcal_z", "vr_handcal_roll", "vr_handcal_off_mirror", "vr_handcal_off_x", "vr_handcal_off_y",
-             "vr_handcal_off_z", "vr_handcal_off_roll", "vr_controller_legacy_pose", "vr_world_scale")
+             "vr_handcal_off_z", "vr_handcal_off_roll", "vr_world_scale")
 
 
 def shipped_settings():
