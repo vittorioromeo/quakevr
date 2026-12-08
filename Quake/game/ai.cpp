@@ -1460,8 +1460,10 @@ void ai_walk (float dist)
 		if (E (G->self)->stl_state != G->TRUE_)
 		{
 			// self.th_stand();
-			QCALLD (E (G->self)->th_stand);
-			// return;
+			// QVR: don't call th_stand directly: ai_stand -> VR_Shaft_Stand -> th_walk -> ai_walk
+			// recursed endlessly (stack overflow) when VR_Shaft_Leave can't move (dist <= 0).
+			game::self ().set (&qfields::think, E (G->self)->th_stand);
+			game::self ().set (&qfields::nextthink, G->time + 0.1f);
 			return;
 		}
 		// if(VR_Stealth_Walk(dist)) // QVR: Alert: walking to what it noticed, or back to its post (vr_stealth.qc)
