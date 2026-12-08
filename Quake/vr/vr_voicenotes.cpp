@@ -86,7 +86,8 @@ bool                byButton  = false;
 double              startTime = 0.0;
 za::Vector<za::I16> samples;
 za::String          baseName;        // notes/<map>_<date>_<time>, without the extension
-za::String          menuNoteContext; // seat-shared: the one note's "screen > entry" (menu notes only)
+za::String          menuNoteContext; // seat-shared: the one menu note's "menu:" context lines (menu notes only)
+za::String          menuNoteTitle;   // seat-shared: the one menu note's "page > entry", for the menu's status line
 
 // A note's screenshot is taken on the frame after it begins (Cbuf "screenshot"): until then no indicator is drawn (the
 // flat screen's REC would be in the picture), and the "recording" line waits too (a notify line on the flat screen).
@@ -328,9 +329,9 @@ void saveContext(const za::String& base, const za::String& when)
                gfxpresets::stateName(),
                vrActive() ? "on" : "off");
     notectx::describe(text);
-    if (!menuNoteContext.empty()) // (a menu note: the screen and entry its record icon named)
+    if (!menuNoteContext.empty()) // (a menu note: its "menu:" lines -- page, section, item, cvar, kind)
     {
-        text += va("menu: %s\n", menuNoteContext.cStr());
+        text += menuNoteContext; // (the menu ends every line with its newline)
         menuNoteContext.clear(); // (consumed: one note's)
     }
 
@@ -1019,9 +1020,10 @@ bool offhandButton(bool pressed)
 }
 
 // A menu note (the note icon on each row at developer level, vr_menu.cpp): the menu's Enter, click or trigger stops it
-// (VR_Menu_Key), not the off hand's release. context is the note's "screen > entry". With Voice Notes off it says so
-// and records nothing.
-void startMenuNote(const char* context)
+// (VR_Menu_Key), not the off hand's release. title is the note's one-line "page > entry" (the menu's status line under
+// the list shows it); lines are its "menu:" context lines for the .txt, one "key: value" each. With Voice Notes off it
+// says so and records nothing.
+void startMenuNote(const char* title, const char* lines)
 {
     if (vr_notes.value == 0.f)
     {
@@ -1034,14 +1036,20 @@ void startMenuNote(const char* context)
         return;
     }
     menuNoteContext.clear();
-    if (context)
+    menuNoteTitle.clear();
+    if (lines)
     {
-        menuNoteContext = za::String(context);
+        menuNoteContext = za::String(lines);
+    }
+    if (title)
+    {
+        menuNoteTitle = za::String(title);
     }
     voicenotesStart(false);
     if (!recording) // (a start that did not take, no microphone: leave no context for a later note)
     {
         menuNoteContext.clear();
+        menuNoteTitle.clear();
     }
 }
 
@@ -1053,6 +1061,13 @@ void stopMenuNote()
 [[nodiscard]] bool recordingNow()
 {
     return recording;
+}
+
+// A menu note's one-line "page > entry" while one records (null: no menu note), for the menu's status line under the
+// list.
+[[nodiscard]] const char* menuNoteTarget()
+{
+    return recording && !menuNoteTitle.empty() ? menuNoteTitle.cStr() : nullptr;
 }
 
 void wantMicLevel()

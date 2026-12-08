@@ -58,11 +58,13 @@ void shutdown();
 void finishWrites();
 
 // A menu note: the note icon on each row at developer level (vr_menu.cpp) records one, tagged with that screen and
-// entry. startMenuNote(context) starts like +vr_note -- context is the note's "screen > entry" -- but the menu's
-// Enter, click or trigger stops it (VR_Menu_Key), not the off hand's release; with Voice Notes off (vr_notes 0) it
-// says so and records nothing. recordingNow(): a note is up.
-void               startMenuNote(const char* context);
-void               stopMenuNote();
-[[nodiscard]] bool recordingNow();
+// entry. startMenuNote(title, lines) starts like +vr_note -- title is the note's one-line "page > entry" (the menu's
+// status line shows it), lines its "menu:" context lines for the .txt -- but the menu's Enter, click or trigger stops
+// it (VR_Menu_Key), not the off hand's release; with Voice Notes off (vr_notes 0) it says so and records nothing.
+// recordingNow(): a note is up; menuNoteTarget(): a menu note's title while one records (null: no menu note).
+void                      startMenuNote(const char* title, const char* lines);
+void                      stopMenuNote();
+[[nodiscard]] bool        recordingNow();
+[[nodiscard]] const char* menuNoteTarget();
 
 } // namespace qvr::voicenotes

@@ -9214,7 +9214,13 @@ extern "C" void VR_Menu_Draw()
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
 
-    if (cursor < n && rowSelected)
+    if (const char* target = qvr::voicenotes::menuNoteTarget())
+    {
+        // A menu note recording: the status line in the help box's place -- what is being recorded, the ways to stop
+        // it, and the recorder's own save at 3:00 (the menu is inert meanwhile, VR_Menu_Key).
+        drawHelp(va("Recording note: %s. Enter, a click or the trigger stops it; a note saves on its own at 3:00.", target));
+    }
+    else if (cursor < n && rowSelected)
     {
         if (list[cursor].helpArg == checklistHelp)
         {
@@ -9310,15 +9316,42 @@ extern "C" void VR_Menu_Key(int key, int repeat)
         return; // (the filter panel's: vr_menu_filter.inc)
     }
 
-    // Developer level: a click on a row's note icon records a voice note tagged with this screen and entry
-    // (vr_voicenotes), instead of the row's own action. It wins over the header fold and the row's click.
-    if (key == K_MOUSE1)
+    // Developer level: a click or the trigger on a row's note icon records a voice note tagged with this screen and
+    // entry (vr_voicenotes), instead of the row's own action. It wins over the header fold and the row's click.
+    if (key == K_MOUSE1 || key == K_ABUTTON)
     {
         const int i = rowAt(m_mousey);
         if (i >= 0 && noteIconAt(list, i, m_mousex, m_mousey))
         {
-            const za::String ctx = va("%s > %s", pages[ui().page].title, list[i].label ? list[i].label : "?");
-            qvr::voicenotes::startMenuNote(ctx.cStr());
+            // The note's title (the status line under the list) and its "menu:" context lines: the page, the section's
+            // header when the row sits under one, the row itself, its cvar when it has one, and the row's kind.
+            const za::String title = va("%s > %s", pages[ui().page].title, list[i].label ? list[i].label : "?");
+            za::String       lines;
+            lines += va("menu: %s\n", pages[ui().page].title);
+            for (int j = i - 1; j >= 0; j--)
+            {
+                if (list[j].kind == Item::Header)
+                {
+                    lines += va("menu section: %s\n", list[j].label ? list[j].label : "?");
+                    break;
+                }
+            }
+            lines += va("menu item: %s\n", list[i].label ? list[i].label : "?");
+            if (list[i].cvar)
+            {
+                lines += va("menu cvar: %s\n", list[i].cvar->name);
+            }
+            const char* kind = "row";
+            if (list[i].kind == Item::Header)
+            {
+                kind = "section";
+            }
+            else if (list[i].kind == Item::Action && list[i].page >= 0)
+            {
+                kind = "page";
+            }
+            lines += va("menu kind: %s\n", kind);
+            qvr::voicenotes::startMenuNote(title.cStr(), lines.cStr());
             return;
         }
     }
