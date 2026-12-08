@@ -8990,6 +8990,7 @@ namespace
 #include "vr_menu_instances.inc"
 #include "vr_menu_colour_test.inc"    // (vr_menu_colour_test)
 #include "vr_menu_colourpop_test.inc" // (vr_menu_colourpop_test)
+#include "vr_menu_note_test.inc"      // (vr_menu_note_test)
 namespace
 {
 void savePositions();

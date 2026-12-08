@@ -301,6 +301,7 @@ void listFilterTest_f(); // vr_menu_listfilter_test: the list menus' filter pane
 void listFilter_f();    // menu_listfilter <autosaves|levels> [text]: a list menu's filter text (tests)
 void colourTest_f();    // vr_menu_colour_test: the colour picker rows (vr_menu_colour.inc)
 void colourPopTest_f(); // vr_menu_colourpop_test: the colour pop-up (vr_menu_colourpop.inc)
+void menuNoteTest_f();  // vr_menu_note_test: a row's note icon at developer level, and the menu note it records
 void ironwailTest_f();  // vr_menu_ironwail_test: Ironwail's options as our rows (changed mark, Reset This Page, Search)
 void filter_f();        // vr_menu_filter [text]: the page shown filtered (none: cleared), FILTER| line
 void searchFilterTest_f(); // vr_menu_search_filter_test: Search's filter row (Both, Cvars, Tunables)

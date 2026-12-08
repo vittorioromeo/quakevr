@@ -1070,6 +1070,24 @@ void stopMenuNote()
     return recording && !menuNoteTitle.empty() ? menuNoteTitle.cStr() : nullptr;
 }
 
+// The last note's base name, and how many of its files are still being written on the pool (vr_menu_note_test).
+[[nodiscard]] const char* lastNoteBase()
+{
+    return baseName.cStr();
+}
+
+[[nodiscard]] int noteFilesPending()
+{
+    return static_cast<int>(pendingFiles.size());
+}
+
+// The seconds the note recording now has gathered (vr_menu_note_test holds its start until this passes the shortest
+// note, whatever the frame rate): the samples' count over the rate, 0 when nothing records.
+[[nodiscard]] double noteRecordedSeconds()
+{
+    return recording ? static_cast<double>(samples.size()) / rate : 0.0;
+}
+
 void wantMicLevel()
 {
     if (vr_test_mic_level.value >= 0.f)

@@ -11,6 +11,12 @@ screenshot is taken (the screenshot is the plain view), then "Voice note saved" 
 `.txt` begins with `mode: VR` or `mode: flat-screen`; `transcribe_notes.py` puts it in each NOTES.md heading. Test:
 `vr_note_test [menu]` (Debug > Check Voice Note Key; a 440 Hz tone for the microphone, `vr_test_note_tone`).
 
+At the developer menu detail (`vr_menu_level 2`) each menu row, section header and button grows a small record dot just
+right of its label; a click on it (or the VR trigger) records a note tagged with where it came from: the `.txt` gets
+`menu:` (the screen), `menu item:` (the entry) and, when they apply, `menu section:`, `menu cvar:` and `menu kind:` lines
+(below). Enter, a click or the trigger stops it, and the menu is inert while it records. `vr_menu_note_test` (Debug >
+Check Menu Note) tests it.
+
 | File | |
 |---|---|
 | `<map>_<date>_<time>.wav` | the note (16-bit mono) |
@@ -47,6 +53,7 @@ rings, the settings changed), `vr_motion.cpp` (the instant replay's rings: "The 
 | `nearby` | each monster within 5 m, nearest first: class #entity, distance, health, think function (its animation state: `army_run3`), frame, enemy, an armed grunt's weapon (or fists, disarmed) and reserve, knocked down, dying or a corpse, held, headless, its ragdoll's state |
 | `setting` | each archived setting changed this session (from the third frame on; not a take's playback's own): `name first -> now (n changes, the last s before the note)`, `back as it was` when it is |
 | `replay`, `console`, `frame times` | the sidecars' names; the replay's frames and seconds; the frames' median, worst and hitch count |
+| `menu`, `menu section`, `menu item`, `menu cvar`, `menu kind` | a note recorded from a menu row's record dot: the screen (`menu: <page title>`), the section header above the row, the entry's label, the row's cvar (when it has one) and the row's kind (`row`, `section` or `page`) |
 
 ## The instant replay (`<note>_replay.csv`)
 
@@ -85,3 +92,4 @@ the screenshot it takes. Off (`vr_notes 0` or `vr_note_replay 0`): nothing is ke
 | `vr_note_replay_seconds 30` | its length (also the console's and the frame times'; at most 600) |
 | `vr_note_context` | a note's context and sidecars saved now without a sound (tests; Debug > Save Note Context) |
 | `vr_note_replay_stats` | `NOTESTATS|` the rings' cost, rows and memory (Debug > Note Replay Cost) |
+| `vr_menu_note_test` | a menu row's record dot at the developer level, and the note a click on it records (Debug > Check Menu Note) |

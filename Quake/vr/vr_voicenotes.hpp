@@ -67,4 +67,13 @@ void                      stopMenuNote();
 [[nodiscard]] bool        recordingNow();
 [[nodiscard]] const char* menuNoteTarget();
 
+// The last note's base name (notes/<map>_<date>_<time>, no extension; empty before the first note), and how many of a
+// note's files are still being written on the pool -- vr_menu_note_test waits on the latter.
+[[nodiscard]] const char* lastNoteBase();
+[[nodiscard]] int         noteFilesPending();
+
+// The seconds the note recording now has gathered (0: none) -- vr_menu_note_test holds the menu note's start until it
+// passes the shortest note, whatever the frame rate.
+[[nodiscard]] double noteRecordedSeconds();
+
 } // namespace qvr::voicenotes

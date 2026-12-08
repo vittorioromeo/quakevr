@@ -619,3 +619,22 @@ state: mpgame's case (a corpse struck again turned by Killed, the caller keeping
 - Tests: `vr_agrunt_test 283` 289/0 (alone and batched; before the deathgun fix 248/41), mpgame's `vr_systems_test
   100` 27/0 (base and `-game ad`), deathgun's `vr_agrunt_test 271` 19/0, 280 4/0, 281 1/0.
   Open: if he sees it again, `developer 1` and the console's "infect:" / "deathgun:" lines around the kill.
+
+## A menu row's record icon: a voice note tagged with its screen and entry (branch agent/menunotes, 2026-12-08)
+
+- At the developer menu detail (`vr_menu_level 2`; Menu Detail at the bottom of every page) each menu row, section header
+  and button grows a small record dot just right of its label (`noteIconSpot`, `paintNoteIcon`, `noteIconAt` in
+  `vr_menu.cpp`), the group rows (Lead, Sub) included. At the standard level there is no icon and a click is the row's own
+  action.
+- A click (or the VR trigger, `K_ABUTTON`) on the icon records a voice note instead
+  (`qvr::voicenotes::startMenuNote`): the note's `.txt` is tagged with `menu:` (the page's title), `menu section:` (the
+  header above the row, when it sits under one), `menu item:` (the row's label), `menu cvar:` (the row's cvar, when it has
+  one) and `menu kind:` (`row`, `section` or `page`). While it records the menu is inert (`VR_Menu_Key` returns on every
+  key) and a status line under the list names the target ("Recording note: <page> > <entry>"). Enter, a click or the
+  trigger stops it (`stopMenuNote`); a note saves on its own at 3:00. Voice Notes off (`vr_notes 0`) records nothing.
+- Esc-to-cancel was dropped: the menu's own Escape would fight it.
+- Test: `vr_menu_note_test` (Debug > Check Menu Note; `vr_menu_note_test.inc`) 6/0: it opens the menu at the developer
+  level, finds a row's icon, checks it hit-tests at developer and is inert at standard, clicks it, holds until the note has
+  gathered a second (an adaptive hold, whatever the frame rate), presses Enter, and checks the note's `.txt` carries the
+  screen and entry and its `.wav` is a note of real length. `vr_note_test` 9/0 after (the menu-note path shares the
+  recorder).
