@@ -602,11 +602,17 @@ monster_dog's spawn under vr_agr_hold, room check, th_run). The engine draws an 
 solid and dead (deadMonster) or knocked down (knockedDown), so the dog he saw was a turned body left in a death or corpse
 state: mpgame's case (a corpse struck again turned by Killed, the caller keeping it a corpse).
 - **Not reproduced** on current next: `vr_agrunt_test 283` (new, vr_infectdog_test.cpp): a grunt and an enforcer, armed
-  (shotgun), infected with a dog by the toolgun's row, killed 12 ways x 3 rounds (the first right after the map's load):
+  (shotgun), infected with a dog by the toolgun's row, killed 13 ways x 3 rounds (the first right after the map's load):
   shot, last shots forced, pellets, knocked down then shot, melee, beheaded, explosion, gibbed, staggered, shot getting up,
-  your own shotgun blast (FireBulletsImpl) and your round at the head; deathgun on, as played. Each dog watched every
-  frame for 2.5 s: 72/72 rose alive, solid, taking damage, never a ragdoll, never down or dead; hurt by 5, killed by 200.
-  Fixed frames and `-RealTime` (60 kills) alike.
+  your own shotgun blast (FireBulletsImpl), your round at the head and (agent/ghostdog2) knocked down then a direct rocket -- his report's own kill; deathgun on, as played. Each dog watched every
+  frame for 2.5 s: 78/78 rose alive, solid, taking damage, never a ragdoll, never down or dead; hurt by 5, killed by 200.
+- **agent/ghostdog2 (his exact repro): still no ghost, and one test fix.** The report's kill -- knocked to the ground
+  (an active ragdoll), a direct rocket gibs it -- is the test's kind 12; all 6 instances rose a right dog. The added kind
+  shifted the test's random stream and exposed a latent failure (case 67, pellets) that was not the ghost: the dead
+  grunt's dropped shotgun squeezed off its desperate last shots ("no friend hold -- it hits other monsters too") and
+  killed the risen dog while it lay weak (17 hp) from the blast's remainder -- a real corpse (think dog_die2), not a
+  ragdoll chasing. Last shots are now forced only in kind 1 (whose 25-hp dog absorbs them); elsewhere the watch measures
+  the dog, not the deathgun.
 - **Fixed, found by the test: the gun vanished** (40 of 72 turns): the turn's MG3_Infected_DropWeapon -> VR_AG_Dying
   began deathgun's hold (an ordinary death keeps its gun on the dying hand), but the body rose a dog; the weapon's think
   saw a living holder, said "not holding" and removed the gun with nothing dropped. VR_AG_DeathGunFrame now lets go at once
@@ -616,7 +622,7 @@ state: mpgame's case (a corpse struck again turned by Killed, the caller keeping
   relied on `vr_corpse`/`deadflag`, which a Quake monster's corpse need not have).
 - Found, not changed: the ragdoll room cull (VR_Knockdown_MakeRoom) T_Kills a knocked-down living monster and removes its
   body: an infected one turns, then its dog is removed with it at once.
-- Tests: `vr_agrunt_test 283` 289/0 (alone and batched; before the deathgun fix 248/41), mpgame's `vr_systems_test
+- Tests: `vr_agrunt_test 283` 313/0 (13 kinds; alone and batched; before the deathgun fix 248/41), mpgame's `vr_systems_test
   100` 27/0 (base and `-game ad`), deathgun's `vr_agrunt_test 271` 19/0, 280 4/0, 281 1/0.
   Open: if he sees it again, `developer 1` and the console's "infect:" / "deathgun:" lines around the kill.
 

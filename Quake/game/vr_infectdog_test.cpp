@@ -17,6 +17,7 @@
 //   9 knocked down, shot as it gets up (vr_knockdown 2)
 //   10 your shotgun's blast at its chest (FireBulletsImpl: hit places, multi-damage, gore), a blast a frame
 //   11 your round at its head
+//   12 knocked down, a direct rocket (its hit, then its splash ignoring the struck one)
 // Each kill hits once a frame till it turns. Each frame for kWatch s after it the dog is watched: solid (a slide box),
 // taking damage, alive, not knocked down, not a corpse, never a ragdoll; its armed humanoid's gun fell (a thrown
 // weapon more); then a blow of 5 hurts the dog and one of 200 kills it. Counters over all kills.
@@ -45,7 +46,7 @@ using game::Ent;
 using game::Str;
 
 constexpr int kMsgs = 8;
-constexpr int kKinds = 12;
+constexpr int kKinds = 13;
 constexpr int kBodies = 2; // vr_agrunt_test_kind 0 (a grunt), 1 (an enforcer)
 constexpr int kRounds = 3;
 constexpr int kCases = kKinds * kBodies * kRounds;
@@ -64,7 +65,8 @@ constexpr const char* kKindNames[kKinds] =
      "staggered, shot",
      "getting up, shot",
      "your shotgun",
-     "your round at its head"};
+     "your round at its head",
+     "knocked down, direct rocket"};
 
 struct InfectDog
 {
@@ -154,7 +156,7 @@ void KillFrame (QG_VIEW* G, const Ent g, const Ent p, int kind, float t0, int fr
 	{
 		E (g)->armorvalue = 0.0f; // (no armour taking its share)
 		E (g)->armortype = 0.0f;
-		if (kind == 3 || kind == 9)
+		if (kind == 3 || kind == 9 || kind == 12)
 			qc::VR_Knockdown_Start (g);
 		if (kind == 5)
 			E (g)->vr_headless = 1.0f;
@@ -167,7 +169,7 @@ void KillFrame (QG_VIEW* G, const Ent g, const Ent p, int kind, float t0, int fr
 		if (kind != 7)
 			return;
 	}
-	if (kind == 3 && G->time < t0 + 1.0f)
+	if ((kind == 3 || kind == 12) && G->time < t0 + 1.0f)
 		return; // (lying a second)
 	if (kind == 9 && E (g)->vr_knockdown != 2.0f && G->time < t0 + 8.0f)
 		return; // (till it gets up)
@@ -203,6 +205,15 @@ void KillFrame (QG_VIEW* G, const Ent g, const Ent p, int kind, float t0, int fr
 	}
 	else if (kind == 7)
 		qc::T_Damage (g, p, p, 300.0f);
+	else if (kind == 12)
+	{
+		// A direct rocket: its hit, then its splash ignoring the one it struck (as T_MissileTouch does).
+		const Ent b = bi::spawn ();
+		bi::setorigin (b, E (g)->origin);
+		qc::T_Damage (g, b, p, 110.0f); // (the rocket's hit)
+		qc::T_RadiusDamage (b, p, 120.0f, g); // (its splash, the struck one ignored)
+		bi::remove (b);
+	}
 	else
 		qc::T_Damage (g, p, p, 12.0f);
 }
@@ -250,7 +261,7 @@ void VR_AGID_Frame ()
 			idg.cs = 0;
 			return;
 		}
-		SetCvar (kCvars[1], kind == 1 ? 1.0f : idg.keep[1]);
+		SetCvar (kCvars[1], kind == 1 ? 1.0f : 0.0f); // (last shots only in kind 1; elsewhere the deathgun's wild ones can kill the dog that just rose)
 		SetCvar (kCvars[2], (float)body);
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (4.0f, 160.0f); // (a shotgun)
 		qc::VR_Infect_Toolgun (g_, qc::VR_Infect_ByName (Str::engine ("dog")));
