@@ -13,6 +13,7 @@
 Flat-screen: join a hosted coop game from a second window and walk that player up to a wall button (vrtesthall's START CALIBRATION): his hand eases toward the button and presses it as yours does, and the host's window shows the same reach on him {tags:flatscreen,multiplayer} {test:mp_coop_bot}
 Flat-screen or VR: kill an armed grunt infected with a dog (toolgun, Armed Humanoid page, Infected With: dog): the dog comes out alive, solid and killable, never a ragdoll, and the grunt's gun falls to the floor instead of vanishing {tags:vr,flatscreen,enemies} {test:vr_agrunt_test 283}
 Flat-screen or VR: set Menu Detail to Developer: a small note icon appears beside each menu row, section and page; click it (trigger or mouse) to record a voice note for that item, then press Enter or click again to save it {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: shove an armed grunt to the ground, then kill it with a direct rocket: the dog that comes out of the corpse is alive, solid and killable -- never an untouchable ragdoll that chases and bites {tags:vr,flatscreen,enemies} {test:vr_agrunt_test 283}
 
 # Session: Flat-screen
 Quest: in a fight with monsters spawning mid-fight (fight48), no 4-8 ms hitch when they spawn; Debug > Threads > Sound Mix Stats shows no precache joins {tags:quest,vr,enemies} {test:fight48}
