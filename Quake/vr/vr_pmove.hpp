@@ -6,8 +6,7 @@
 // SV_WalkMove (steps, wall friction, the unstick) with the move's own duration in place of host_frametime, plus the
 // room-scale walk (vr_physics.cpp VR_ClientRoomscaleMove) and the slope's gravity (vr_slope_walk). What only the server
 // knows (touches, props stood on and shoved, the edicts) are a Body's hooks. Single player and a listen host's own
-// client walk through it too (vr_pmove_own, default 1 since B11c; frame-identical to sv_phys.c's path in the traced
-// walk, swim and lift); vr_pmove_own 0 is the fallback to sv_phys.c's path.
+// client walk through it too (B11c; frame-identical to sv_phys.c's path in the traced walk, swim and lift).
 
 #pragma once
 
@@ -377,7 +376,7 @@ struct MoveNotes
 void playerMove(Body& b, const Input& in, const Rules& r, MoveNotes* notes = nullptr);
 
 // The wall jump's step alone (vr_walljump.hpp; playerMove runs it after the jump): for the walk sv_phys.c runs (a
-// flatscreen player, vr_pmove_own 0), once a frame after SV_ClientThink's air move. `onground`: at the frame's start.
+// flatscreen player), once a frame after SV_ClientThink's air move. `onground`: at the frame's start.
 void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes* notes = nullptr);
 
 // SV_CheckWater's level (0-3) and type at the body's origin, as each move finds them (b.waterLevel, b.waterType: before

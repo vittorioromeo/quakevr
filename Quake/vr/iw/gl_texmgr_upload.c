@@ -1,26 +1,20 @@
-// QVR: how TexMgr_Upload32 hands a 2D texture's levels to the GL (vr_tex_upload; ROUND26 "texupload").
+// QVR: how TexMgr_Upload32 hands a 2D texture's levels to the GL (ROUND26 "texupload").
 // Wholly Quake VR's, a block of gl_texmgr.c, which includes this file before GL_TexImage (it uses its statics:
 // active_gltextures, GL_DeleteTexture, GL_Bind). Not compiled on its own (Quake/vr/iw/README.md).
 //
-// 0: glTexImage2D a level (Ironwail's way: each call may make the driver resize the texture's storage).
-// 1: one glTexStorage2D (the whole chain at once, immutable), then glTexSubImage2D a level.
-// 2: as 1, the levels copied into a pixel buffer object as they are made, all sent from it at the texture's end.
-// The same texels and the same sampling either way (vr_tex_upload_check reads every level back). An immutable texture
-// can't be specified again: one met again (a reused name) gets a new name first; every reload path (gamma, colours,
-// vid_restart, gl_compress_textures) already deletes the old name and makes a new one.
+// An uncompressed 2D texture: one glTexStorage2D (the whole chain at once, immutable), then glTexSubImage2D a level.
+// A compressed format, a cube or array texture and a lightmap: glTexImage2D a level (Ironwail's way: each call may make
+// the driver resize the texture's storage). The same texels and the same sampling either way (vr_tex_upload_check reads
+// every level back). An immutable texture can't be specified again: one met again (a reused name) gets a new name first;
+// every reload path (gamma, colours, vid_restart, gl_compress_textures) already deletes the old name and makes a new one.
 
 #define TEXUPLOAD_MAXLEVELS 32
 
 typedef struct
 {
-	int		mode;		// this texture's: 0 glTexImage2D, 1 storage + glTexSubImage2D, 2 storage + the buffer
-	GLuint	pbo;		// mode 2's pixel buffer (kept between textures; orphaned at each)
-	byte	*mapped;	// ... mapped while a texture's levels are copied in
-	size_t	size, used;
-	int		count;		// ... the levels copied in
-	struct { int level, w, h; size_t offset; } levels[TEXUPLOAD_MAXLEVELS];
+	int		mode;		// this texture's: 0 glTexImage2D, 1 storage + glTexSubImage2D
 	double	gl;			// seconds in the GL's calls for this texture (vr_startup_times)
-	int		storage, buffered, plain; // the session's textures each way (vr_tex_upload_check)
+	int		storage, plain; // the session's textures each way (vr_tex_upload_check)
 	int		renamed;	// ... of them met immutable already: given a new name (vr_tex_upload_check)
 } texupload_t;
 
@@ -48,7 +42,7 @@ static GLenum TexMgr_StorageFormat (GLint internalformat)
 /*
 ================
 TexMgr_UploadBegin -- QVR: TexMgr_Upload32's texture (bound, its size final) about to be uploaded: its storage made
-at once (vr_tex_upload 1, 2), the buffer mapped (2)
+at once
 ================
 */
 static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
@@ -59,14 +53,12 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 	GLint immutable = 0;
 	double t = Sys_DoubleTime ();
 
-	u->mode = glt->target == GL_TEXTURE_2D && sized ? CLAMP (0, VR_TexUploadMode (), 2) : 0;
+	u->mode = glt->target == GL_TEXTURE_2D && sized ? 1 : 0;
 	u->gl = 0.0;
-	u->count = 0;
-	u->used = 0;
-	// A name met again (TEXPREF_OVERWRITE's reuse: the scrap, a changed CRC) made immutable earlier: a new one, in every
-	// way (vr_tex_upload 0's glTexImage2D on it failed: the scrap kept its old texels after a switch from 1 to 0;
-	// ROUND26 "tqcheck"). Callers make its bindless handle after. Asked only once a texture was made immutable.
-	if (glt->target == GL_TEXTURE_2D && (u->storage || u->buffered))
+	// A name met again (TEXPREF_OVERWRITE's reuse: the scrap, a changed CRC) already made immutable: a new one (re-
+	// specifying an immutable texture fails; ROUND26 "tqcheck"). Callers make its bindless handle after. Asked only once
+	// a texture was made immutable.
+	if (glt->target == GL_TEXTURE_2D && u->storage)
 	{
 		glGetTexParameteriv (GL_TEXTURE_2D, GL_TEXTURE_IMMUTABLE_FORMAT, &immutable);
 		if (immutable)
@@ -91,33 +83,7 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 			levels++;
 		}
 	GL_TexStorage2DFunc (GL_TEXTURE_2D, levels, sized, glt->width, glt->height);
-	if (u->mode == 2)
-	{
-		size_t total = 0;
-		w = glt->width;
-		h = glt->height;
-		for (;;)
-		{
-			total += (size_t) w * h * 4;
-			if ((w == 1 && h == 1) || !(glt->flags & TEXPREF_MIPMAP))
-				break;
-			w = q_max (w >> 1, 1);
-			h = q_max (h >> 1, 1);
-		}
-		if (!u->pbo)
-			GL_GenBuffersFunc (1, &u->pbo);
-		GL_BindBufferFunc (GL_PIXEL_UNPACK_BUFFER, u->pbo);
-		GL_BufferDataFunc (GL_PIXEL_UNPACK_BUFFER, (GLsizeiptr) total, NULL, GL_STREAM_DRAW); // (orphaned: the last texture's copy may still be in flight)
-		u->mapped = (byte *) GL_MapBufferRangeFunc (GL_PIXEL_UNPACK_BUFFER, 0, (GLsizeiptr) total, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_BUFFER_BIT);
-		GL_BindBufferFunc (GL_PIXEL_UNPACK_BUFFER, 0); // (a mapped buffer stays mapped unbound: other uploads read client memory)
-		u->size = total;
-		if (!u->mapped)
-			u->mode = 1; // (no mapping: straight from memory)
-	}
-	if (u->mode == 2)
-		u->buffered++;
-	else
-		u->storage++;
+	u->storage++;
 	u->gl += Sys_DoubleTime () - t;
 }
 
@@ -130,45 +96,20 @@ false: the old way (glTexImage2D)
 static qboolean TexMgr_UploadLevel (GLint level, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *pixels)
 {
 	texupload_t *u = &texmgr_upload;
-	size_t bytes = (size_t) width * height * 4;
 	if (!u->mode)
 		return false;
-	if (u->mode == 1 || type != GL_UNSIGNED_BYTE || u->count == TEXUPLOAD_MAXLEVELS || u->used + bytes > u->size)
-	{
-		glTexSubImage2D (GL_TEXTURE_2D, level, 0, 0, width, height, format, type, pixels);
-		return true;
-	}
-	memcpy (u->mapped + u->used, pixels, bytes);
-	u->levels[u->count].level = level;
-	u->levels[u->count].w = width;
-	u->levels[u->count].h = height;
-	u->levels[u->count].offset = u->used;
-	u->count++;
-	u->used += bytes;
+	glTexSubImage2D (GL_TEXTURE_2D, level, 0, 0, width, height, format, type, pixels);
 	return true;
 }
 
 /*
 ================
-TexMgr_UploadEnd -- QVR: TexMgr_Upload32's texture done: the buffer's levels sent (vr_tex_upload 2); the GL's time
-counted (vr_startup_times)
+TexMgr_UploadEnd -- QVR: TexMgr_Upload32's texture done: the GL's time counted (vr_startup_times)
 ================
 */
 static void TexMgr_UploadEnd (void)
 {
 	texupload_t *u = &texmgr_upload;
-	if (u->mode == 2)
-	{
-		double t = Sys_DoubleTime ();
-		int i;
-		GL_BindBufferFunc (GL_PIXEL_UNPACK_BUFFER, u->pbo);
-		GL_UnmapBufferFunc (GL_PIXEL_UNPACK_BUFFER);
-		u->mapped = NULL;
-		for (i = 0; i < u->count; i++)
-			glTexSubImage2D (GL_TEXTURE_2D, u->levels[i].level, 0, 0, u->levels[i].w, u->levels[i].h, GL_RGBA, GL_UNSIGNED_BYTE, (const GLvoid *) u->levels[i].offset);
-		GL_BindBufferFunc (GL_PIXEL_UNPACK_BUFFER, 0);
-		u->gl += Sys_DoubleTime () - t;
-	}
 	u->mode = 0;
 	VR_TimeAdd ("textures' uploads (the GL's calls)", u->gl);
 }
@@ -181,7 +122,7 @@ TexMgr_UploadCheck_f -- QVR: vr_tex_upload_check [list]: every 2D texture's leve
 The levels sampling can reach: a texture without TEXPREF_MIPMAP is drawn with a filter without mips (its own or its
 bindless sampler's: TexMgr_SetFilterModes), its base level only. The levels a driver reports past it are counted
 ("unsampled") but not hashed: the Quest's Adreno reports a whole chain of sizes for some mutable textures given only
-their level 0 (vr_tex_upload 0: 1708 more levels in e1m1, never specified, never sampled; ROUND26 "tqcheck").
+their level 0 (1708 more levels in e1m1, never specified, never sampled; ROUND26 "tqcheck").
 ================
 */
 extern qboolean scrap_dirty; // (gl_draw.c: the 2D pics' atlas, uploaded at its next draw when changed)
@@ -269,7 +210,7 @@ void TexMgr_UploadCheck_f (void)
 		immutables += immutable != 0;
 	}
 	Hunk_FreeToLowMark (mark);
-	Con_Printf ("vr_tex_upload_check (vr_tex_upload %d): %d textures, %d levels, texels %016llx, sampling %016llx; "
-		"%d immutable; %d unsampled levels not read; uploaded %d plain, %d storage, %d buffered (%d renamed)\n", VR_TexUploadMode (),
-		textures, levels, sum, statesum, immutables, unsampled, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.buffered, texmgr_upload.renamed);
+	Con_Printf ("vr_tex_upload_check: %d textures, %d levels, texels %016llx, sampling %016llx; "
+		"%d immutable; %d unsampled levels not read; uploaded %d plain, %d storage (%d renamed)\n",
+		textures, levels, sum, statesum, immutables, unsampled, texmgr_upload.plain, texmgr_upload.storage, texmgr_upload.renamed);
 }

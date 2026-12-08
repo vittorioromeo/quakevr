@@ -424,8 +424,8 @@ struct Placement
 
 za::Vector<Placement> placements;
 
-// The last plan, kept for its key (PlanKey: the map, the settings, the entities) for the session (vr_place_keep): a
-// restart of the map plans the same pieces. Another game directory drops it.
+// The last plan, kept for its key (PlanKey: the map, the settings, the entities) for the session: a restart of the
+// map plans the same pieces. Another game directory drops it.
 struct KeptPlan
 {
     bool                  valid = false;
@@ -638,7 +638,7 @@ void obstaclesOf(za::Vector<Obstacle>& out, float extra)
         {
             return; // a bubble rising (AD's misc_bubble: a noclip trigger), a spark: passing, nothing to keep off
                     // (and where it was at the plan's moment differed from load to load: the plans and their keys,
-                    // vr_place_keep, with it)
+                    // with it)
         }
         else if (e->v.modelindex > 0.f || static_cast<int>(e->v.solid) != SOLID_NOT)
         {
@@ -1198,7 +1198,7 @@ int plan()
     const float chance = za::max(vr_debris_chance.value, 0.f) * worldspawnValue("_vr_debris");
     const bool  rocks = vr_debris_rocks.value != 0.f, bricks = vr_debris_bricks.value != 0.f;
 
-    // The same map, settings and entities as the last plan: its pieces again (vr_place_keep).
+    // The same map, settings and entities as the last plan: its pieces again.
     gatherObstacles(pl.obstacles);
     PlanKey key = planKey(pl.obstacles);
     for (const ModelInfo& m : models)
@@ -1215,7 +1215,7 @@ int plan()
                    static_cast<unsigned>(key.parts[2]),
                    static_cast<unsigned>(key.h));
     }
-    if (vr_place_keep.value != 0.f && kept.valid && kept.key == key.h)
+    if (kept.valid && kept.key == key.h)
     {
         placements = kept.placements;
         planMs     = (Sys_DoubleTime() - t0) * 1000.0;

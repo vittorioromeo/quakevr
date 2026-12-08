@@ -740,7 +740,7 @@ private:
     // vr_xr_eye_scale: smaller than recommended (each side; within 64 and the largest), at the start only.
     bool     createEyeSwapchains();
     unsigned eyeSwapchainsMade{0}; // eyeImagesSerial: counts createEyeSwapchains' calls
-    // vr_xr_eye_array (questopt6e): both eyes in swapchains[0], two-layer images (swapchains[1] none); the image
+    // questopt6e: both eyes in swapchains[0], two-layer images (swapchains[1] none); the image
     // acquired once a frame (arrayHeld, arrayImage) and released with the right eye's (or at endFrame).
     bool                      arrayEyes{false};
     bool                      arrayHeld{false};

@@ -8,8 +8,7 @@
 // "their skins"). vr/iw/gl_texmgr_mipjobs.c makes each level out of place by bands of its rows, the bands on the job
 // pool (this file), with the same arithmetic as the in-place reference (TexMgr_MipMapH, then TexMgr_MipMapW, and the
 // odd sizes' TexMgr_MipMapOdd: the same functions per row), so the same bytes whatever the threads; the uploads stay on
-// the main thread, in the same order. vr_tex_mips_jobs 2 also makes each level the old way and compares
-// (vr_tex_mips_info counts; a difference is a warning).
+// the main thread, in the same order.
 
 #include "q_defs.h"
 #include "common.h"
@@ -32,75 +31,28 @@ namespace
 // The chain's buffers (TexMgr_Upload32: the main thread): VR_TexMipsBuffer's.
 struct TexMipsScratch
 {
-    za::Vector<za::U8> odd;   // the odd levels (the even ones go back into the texture's own buffer)
-    za::Vector<za::U8> rows;  // each band's row: its levels' rows halved down first, then across
-    za::Vector<za::U8> check; // vr_tex_mips_jobs 2: the reference chain, made in place
+    za::Vector<za::U8> odd;  // the odd levels (the even ones go back into the texture's own buffer)
+    za::Vector<za::U8> rows; // each band's row: its levels' rows halved down first, then across
     auto               members()
     {
-        return mem::list(odd, rows, check);
+        return mem::list(odd, rows);
     }
 };
 mem::Scratch<TexMipsScratch> texMipsScratch{"texture mips"}; // seat-shared: the texture manager's (one GL context)
 
 jobs::Site bandsSite{"texture mip bands"}; // seat-shared: the bands' job site (vr_jobs_sites)
 
-// This session's counts (the main thread): vr_tex_mips_info.
-struct TexMipsCounts
-{
-    long long textures{0}, levels{0}, bands{0}; // made the new way
-    long long same{0}, differed{0};             // vr_tex_mips_jobs 2: levels compared
-    bool      hashing{false};                   // `vr_tex_mips_info hash`: every uploaded mip level hashed (either way)
-    long long hashed{0};                        // ... levels
-    za::U64   hashSum{0};                       // ... their hashes' sum (order-free)
-};
-TexMipsCounts texMipsCounts; // seat-shared: the session's texture uploads
-
-void info_f()
-{
-    TexMipsCounts& c = texMipsCounts;
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "hash"))
-    {
-        c.hashing = true;
-        c.hashed  = 0;
-        c.hashSum = 0;
-        Con_Printf("vr_tex_mips_info: every mip level uploaded from now on hashed\n");
-        return;
-    }
-    Con_Printf(
-        "vr_tex_mips_info (vr_tex_mips_jobs %d): %lld textures' mips made by bands (%lld levels, %lld bands); "
-        "checked %lld same %lld differed\n",
-        static_cast<int>(vr_tex_mips_jobs.value),
-        c.textures,
-        c.levels,
-        c.bands,
-        c.same,
-        c.differed);
-    if (c.hashing)
-    {
-        Con_Printf("vr_tex_mips_info: %lld mip levels hashed, sum %016llx\n",
-                   c.hashed,
-                   static_cast<unsigned long long>(c.hashSum));
-    }
-}
-
 } // namespace
 } // namespace qvr
 
 extern "C" int VR_TexMipsMode(void)
 {
-    return static_cast<int>(qvr::vr_tex_mips_jobs.value);
-}
-
-extern "C" int VR_TexUploadMode(void)
-{
-    return static_cast<int>(qvr::vr_tex_upload.value);
+    return qvr::vr_tex_mips_jobs.value != 0.f ? 1 : 0;
 }
 
 extern "C" unsigned char* VR_TexMipsBuffer(int which, size_t bytes)
 {
-    za::Vector<za::U8>& v = which == 0   ? qvr::texMipsScratch.odd
-                            : which == 1 ? qvr::texMipsScratch.rows
-                                         : qvr::texMipsScratch.check;
+    za::Vector<za::U8>& v = which == 0 ? qvr::texMipsScratch.odd : qvr::texMipsScratch.rows;
     if (v.size() < bytes) // (grown only: its contents are overwritten before they are read)
     {
         v.resize(bytes);
@@ -110,8 +62,6 @@ extern "C" unsigned char* VR_TexMipsBuffer(int which, size_t bytes)
 
 extern "C" void VR_TexMipsBands(int bands, void (*band)(void* ctx, int band), void* ctx)
 {
-    qvr::texMipsCounts.levels++;
-    qvr::texMipsCounts.bands += bands;
     if (bands <= 1)
     {
         band(ctx, 0);
@@ -127,51 +77,4 @@ extern "C" void VR_TexMipsBands(int bands, void (*band)(void* ctx, int band), vo
             band(ctx, static_cast<int>(b));
         }
     });
-}
-
-extern "C" void VR_TexMipsNoteMade(void)
-{
-    qvr::texMipsCounts.textures++;
-}
-
-extern "C" void VR_TexMipsNoteChecked(const char* name, int level, int same)
-{
-    qvr::TexMipsCounts& c = qvr::texMipsCounts;
-    (same ? c.same : c.differed)++;
-    if (!same)
-    {
-        Con_Warning("texture mips check: %s level %d differs from the reference (%lld of %lld so far)\n",
-                    name ? name : "",
-                    level,
-                    c.differed,
-                    c.same + c.differed);
-    }
-}
-
-extern "C" void VR_TexMipsHashLevel(int level, int width, int height, const unsigned char* texels)
-{
-    qvr::TexMipsCounts& c = qvr::texMipsCounts;
-    if (!c.hashing)
-    {
-        return;
-    }
-    za::U64     h       = 14695981039346656037ull; // FNV-1a 64 over the level's size, then its bytes
-    const int   head[3] = {level, width, height};
-    const auto* p       = reinterpret_cast<const unsigned char*>(head);
-    for (size_t i = 0; i < sizeof(head); ++i)
-    {
-        h = (h ^ p[i]) * 1099511628211ull;
-    }
-    const size_t bytes = static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
-    for (size_t i = 0; i < bytes; ++i)
-    {
-        h = (h ^ texels[i]) * 1099511628211ull;
-    }
-    c.hashed++;
-    c.hashSum += h;
-}
-
-extern "C" void VR_TexMipsInfo_f(void)
-{
-    qvr::info_f();
 }

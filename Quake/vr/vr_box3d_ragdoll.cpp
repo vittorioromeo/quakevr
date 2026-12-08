@@ -446,7 +446,7 @@ struct GunPrepWork
     bool                      fromDisk{false};
 };
 
-// A held gun cut on the pool while the game goes on (prepareHeldGuns, vr_load_jobs 1), one job a gun: `work` is the
+// A held gun cut on the pool while the game goes on (prepareHeldGuns), one job a gun: `work` is the
 // job's alone from the post until `done` is waited for; the main thread then adds it to gunShapes (commitGunPrep).
 struct GunPrepJob
 {
@@ -508,7 +508,7 @@ void commitGunPrep(za::Vector<GunPrepWork>& work, int most, const char* list, do
         entry.report = w.report;
         gunShapes.entries.pushBack(entry);
         read += w.fromDisk ? 1 : 0;
-        if (developer.value) // (its pieces' points as one number: vr_load_jobs 0 and 1 give the same)
+        if (developer.value) // (its pieces' points as one number)
         {
             za::U64 hash = 0xcbf29ce484222325ull;
             for (const convex::Piece& piece : w.pieces)
@@ -534,7 +534,7 @@ void commitGunPrep(za::Vector<GunPrepWork>& work, int most, const char* list, do
 }
 } // namespace
 
-// The held guns cut on the pool (prepareHeldGuns, vr_load_jobs 1) added to gunShapes: those done, and `model`'s (or
+// The held guns cut on the pool (prepareHeldGuns) added to gunShapes: those done, and `model`'s (or
 // every one: `all`) waited for (each world step: none waited for; a gun's pieces asked for, gunPieces: its own; the
 // world's end: all).
 void joinHeldGuns(const qmodel_t* model, bool all)
@@ -654,10 +654,10 @@ void prepareHeldGuns()
     }
     convex::Settings settings;
     settings.maxPieces = most;
-    // vr_load_jobs 1: each gun cut on the pool while the first frames go on (vrfiringrange's first load waited ~0.5 s
-    // here), added at a later world step once done, or when a hand asks for that gun (joinHeldGuns: it waits for that
-    // one alone): the same pieces. The Check mode (vr_gun_pieces_cache 2) and vr_load_jobs 0 cut them here, as before.
-    if (vr_load_jobs.value != 0.f && vr_gun_pieces_cache.value < 2.f && jobs::pool())
+    // Each gun cut on the pool while the first frames go on (vrfiringrange's first load waited ~0.5 s here), added at a
+    // later world step once done, or when a hand asks for that gun (joinHeldGuns: it waits for that one alone): the
+    // same pieces. The Check mode (vr_gun_pieces_cache 2) cuts them here, as before.
+    if (vr_gun_pieces_cache.value < 2.f && jobs::pool())
     {
         for (GunPrepWork& w : work)
         {
@@ -1708,7 +1708,7 @@ void driveShove(RagdollBodies& r, float dt)
         }
         weight *= world->gravity / world->m2u;
         const float back = levelPushBack(r, d.dir, dt);
-        if (vr_knockdown_wall_stop.value != 0.f && weight > 0.f && back > weight)
+        if (weight > 0.f && back > weight)
         {
             d.on = false;
             if (vr_knockdown_debug.value || vr_debug_ragdoll.value)

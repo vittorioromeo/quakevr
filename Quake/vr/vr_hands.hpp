@@ -70,7 +70,7 @@ struct State
     glm::vec3 unresolvedRot[2]{}; // (and its turn: Ghost Hands draw it there)
     glm::vec3 aimRot[2]{};
     // After the posing test: each controller's grip pose (the runtime's: where its handle is; controllerPos/Rot are the
-    // pose moved off it by vr_controller_legacy_pose): the Show Controller preview is drawn there.
+    // pose moved off it by the legacy controller pose): the Show Controller preview is drawn there.
     glm::vec3 gripPos[2]{};
     glm::vec3 gripRot[2]{};
     // The world turn the held weapon's Hand and Weapon Together offset gave the hand (rot = wholeTurn * the rot it had):

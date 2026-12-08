@@ -506,7 +506,7 @@ void simulate(float dt)
 
 void run()
 {
-    if (vr_particle_freeze.value != 0.f || cl.time == lastRun)
+    if (cl.time == lastRun)
     {
         return;
     }
@@ -1053,8 +1053,7 @@ ShoreNear shoreNear;
 
 void shoreFoam()
 {
-    if (vr_particle_freeze.value != 0.f || vr_water_foam.value <= 0.f || !vr_particles.value || !cl.worldmodel ||
-        cl.time == shoreNear.last)
+    if (vr_water_foam.value <= 0.f || !vr_particles.value || !cl.worldmodel || cl.time == shoreNear.last)
     {
         return;
     }

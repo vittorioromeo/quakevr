@@ -892,14 +892,6 @@ extern "C" unsigned VR_FlatUpscaleSource(int allocw, int alloch)
     return upscale::flatSource.fbo;
 }
 
-// ... or (splitshadow: the perf audit's P-B; vr_flat_upscale_direct) when nothing warps the view (no water warp, blood,
-// blend or flat TAA: R_WarpScaleView's test), the scene's own image handed to the upscaler, with no copy into
-// flatSource (the warp's copy was exact: nearest taps at the texels' centres).
-extern "C" int VR_FlatUpscaleDirect(void)
-{
-    return vr_flat_upscale_direct.value != 0.f;
-}
-
 // ... and resampled into (x, y, w, h) of `target` (the composite or the window), the HUD and menus drawn over it after:
 // from `srctex` (of `srcfbo`), or the warp's copy (flatSource) when 0.
 extern "C" void VR_FlatUpscaleResolve(

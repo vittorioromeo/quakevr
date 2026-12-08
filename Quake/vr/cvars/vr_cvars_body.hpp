@@ -105,7 +105,6 @@ extern cvar_t vr_body_shoulder_reach;
 extern cvar_t vr_body_forearm_twist;
 extern cvar_t vr_body_wrist_limits;
 extern cvar_t vr_body_elbow_lift;
-extern cvar_t vr_body_elbow_spread;
 extern cvar_t vr_body_elbow_out;
 extern cvar_t vr_body_elbow_back;
 extern cvar_t vr_body_elbow_hand;

@@ -544,7 +544,7 @@ void R_MarkSurfaces (void);
 // QVR BEGIN: the world's cull and lit splits for the VR lights and the ES profile
 const byte *R_ViewVis (void); // QVR: the PVS R_MarkSurfaces chose for the view (VR_WorldLightsCheck)
 void R_MarkSurfacesLate (void); // QVR: the world's cull under the ES profile, after R_PushDlights (C4v: the split by surface)
-void R_PreMergeBModelCalls (void); // QVR: the arrays' merges of the scene dispatched before its clear (qfov3, vr_gl_one_pass)
+void R_PreMergeBModelCalls (void); // QVR: the arrays' merges of the scene dispatched before its clear (qfov3)
 void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split's lit commands (C4w, r_world.c)
 // QVR END
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs);
@@ -584,7 +584,7 @@ void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
 void R_DrawAliasModels (entity_t **ents, int count);
 entity_t **R_AliasSortByProgram (entity_t **ents, int count); // QVR (questopt5-8)
 void R_AliasSortDone (entity_t **list); // QVR
-int R_AliasDrawsFirst (entity_t *e); // QVR: drawn before the world in the opaque pass (vr_alias_player_first, vr_alias_near_first; 2 before the 1s)
+int R_AliasDrawsFirst (entity_t *e); // QVR: drawn before the world in the opaque pass (VR_AliasPlayerFirst, vr_alias_near_first; 2 before the 1s)
 void R_DrawSpriteModels (entity_t **ents, int count);
 void R_DrawBrushModels_ShowTris (entity_t **ents, int count);
 void R_DrawAliasModels_ShowTris (entity_t **ents, int count);
@@ -772,7 +772,6 @@ void R_BModelCallTextures (texture_t *t, gltexture_t *out[4]); // QVR: a world c
 void R_PrewarmDecalPrograms (qboolean pdo); // QVR: those made in the map's load (vr/vr_decals.cpp prepare)
 void R_PrewarmTranslucentDecalPrograms (void); // QVR: the translucent brush models' (vr/vr_decals.cpp prepareTranslucent)
 void R_WorldFragments_f (void); // QVR: vr_world_fragments (r_world.c)
-void R_WorldLitReuseStats_f (void); // QVR: vr_gl_world_lit_stats (r_world.c, questperf)
 void R_ModelFragments_f (void); // QVR: vr_model_fragments (gl_rmain.c)
 extern qboolean gl_multiview_draw; // QVR: the multiview pass draws: GL_UseProgram takes the twins (single-pass stereo)
 void R_RenderStereoSingle (void); // QVR: gl_rmain.c: single-pass stereo's multiview pass (vr/vr_stereo_single.cpp)

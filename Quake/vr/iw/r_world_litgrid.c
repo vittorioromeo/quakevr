@@ -21,11 +21,7 @@ static struct { // QVR: R_WorldLitTextures' last inputs (questperf: the second e
 	vec4_t		spheres[QVR_WORLD_LIT_SPHERES];
 	byte		*vis;			// the view's PVS, a bit a leaf
 	size_t		viscap;
-	byte		*check;			// vr_gl_world_lit_reuse 2: the grid walk's answer, compared with every leaf's
-	int			checkcap;
-	int			hits, misses, checked, bad;
-	double		spheres_n, visleaves, touched, surftests; // the walks' sums (vr_gl_world_lit_stats)
-} r_litreuse; // seat-shared: the renderer's lit-world reuse stats
+} r_litreuse; // seat-shared: the renderer's lit-world reuse
 static int r_world_littexcap; // seat-shared: the renderer's lit texture's size
 #define LITGRID_DIM		32	// QVR: the lit walk's grid: cells an axis at most
 #define LITGRID_SPAN	64	// a leaf whose box covers more cells: tested by every walk (big)
@@ -49,7 +45,7 @@ static float (*r_litleafbox)[6];	// each leaf's (leafs[i + 1]) box round its sur
 static int r_litleafcount, r_litleafcap;
 static int *r_litsurftex;			// each world surface's lit command (its texture's index; -1: not split)
 static int r_litsurfcap;
-static qboolean r_world_litskip;	// this view's: the empty lit commands skipped (vr_gl_world_lit_skip)
+static qboolean r_world_litskip;	// this view's: the empty lit commands skipped (C4w)
 
 /*
 ===============
@@ -270,7 +266,6 @@ static void R_WorldLitLeaf (int i, const byte *vis, const vec4_t *spheres, int c
 	int j, l, k;
 	if (!(vis[i >> 3] & (1 << (i & 7))) || box[0] > box[3])
 		return;
-	r_litreuse.visleaves++;
 	for (l = 0; l < count; l++)
 	{
 		const float *s = spheres[l];
@@ -285,7 +280,6 @@ static void R_WorldLitLeaf (int i, const byte *vis, const vec4_t *spheres, int c
 	}
 	if (l == count)
 		return;
-	r_litreuse.touched++;
 	leaf = &cl.worldmodel->leafs[i + 1];
 	for (j = 0; j < leaf->nummarksurfaces; j++)
 	{
@@ -293,7 +287,6 @@ static void R_WorldLitLeaf (int i, const byte *vis, const vec4_t *spheres, int c
 		const int tex = r_litsurftex[leaf->firstmarksurface[j]];
 		if (tex < 0 || r_world_littex[tex])
 			continue;
-		r_litreuse.surftests++;
 		for (l = 0; l < count; l++)
 		{
 			const float *s = spheres[l];
@@ -374,7 +367,7 @@ box a sphere touches (the cull's own test, the radius a unit wider) in a leaf of
 also drops back faces and what is out of the frustum. Their texture index as the cull's (R_AddBModelPassCalls' j).
 questperf (vr_gl_world_lit_reuse): 1 the last answer given again while the PVS and the spheres are the same (the
 second eye; lights that stay put), else the grid's walk (R_WorldLitGridWalk); 0 every leaf walked for each view, as
-C4w; 2 the grid's walk and every leaf's both, compared (vr_gl_world_lit_stats: "differed" stays 0).
+C4w.
 ===============
 */
 static qboolean R_WorldLitTextures (const byte *vis, const vec4_t *spheres, int count)
@@ -385,38 +378,15 @@ static qboolean R_WorldLitTextures (const byte *vis, const vec4_t *spheres, int 
 	if (!r_world_littex || !r_litsurftex || r_litleafcount != cl.worldmodel->numleafs || !vis)
 		return false;
 	count = q_min (q_max (count, 0), QVR_WORLD_LIT_SPHERES);
-	if (mode == 1 && r_litreuse.valid && count == r_litreuse.count && r_litreuse.textures == gl_bmodel_litcmd_count &&
+	if (mode && r_litreuse.valid && count == r_litreuse.count && r_litreuse.textures == gl_bmodel_litcmd_count &&
 		!memcmp (spheres, r_litreuse.spheres, sizeof (spheres[0]) * count) && !memcmp (vis, r_litreuse.vis, vissize))
-	{
-		r_litreuse.hits++;
 		return true;
-	}
-	r_litreuse.misses++;
-	r_litreuse.spheres_n += count;
 	memset (r_world_littex, 0, gl_bmodel_litcmd_count);
 	if (mode && r_litgrid.valid)
 		R_WorldLitGridWalk (vis, spheres, count);
 	else
 		for (i = 0; i < r_litleafcount; i++)
 			R_WorldLitLeaf (i, vis, spheres, count);
-	if (mode == 2 && r_litgrid.valid)
-	{
-		if (r_litreuse.checkcap < gl_bmodel_litcmd_count)
-		{
-			free (r_litreuse.check);
-			r_litreuse.checkcap = gl_bmodel_litcmd_count;
-			r_litreuse.check = (byte *) malloc (r_litreuse.checkcap);
-			if (!r_litreuse.check)
-				Sys_Error ("R_WorldLitTextures: out of memory (%d textures)", r_litreuse.checkcap);
-		}
-		memcpy (r_litreuse.check, r_world_littex, gl_bmodel_litcmd_count);
-		memset (r_world_littex, 0, gl_bmodel_litcmd_count);
-		for (i = 0; i < r_litleafcount; i++)
-			R_WorldLitLeaf (i, vis, spheres, count);
-		r_litreuse.checked++;
-		if (memcmp (r_litreuse.check, r_world_littex, gl_bmodel_litcmd_count))
-			r_litreuse.bad++;
-	}
 	if (vissize > r_litreuse.viscap)
 	{
 		free (r_litreuse.vis);
@@ -433,30 +403,4 @@ static qboolean R_WorldLitTextures (const byte *vis, const vec4_t *spheres, int 
 	return true;
 }
 
-/*
-===============
-R_WorldLitReuseStats_f -- QVR
-
-vr_gl_world_lit_stats: how often R_WorldLitTextures reused its last answer (vr_gl_world_lit_reuse), and with 2 how
-often working it out again gave another one (always 0: the reuse is exact). "reset" zeroes the counts.
-===============
-*/
-void R_WorldLitReuseStats_f (void)
-{
-	if (Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "reset"))
-	{
-		r_litreuse.hits = r_litreuse.misses = r_litreuse.checked = r_litreuse.bad = 0;
-		r_litreuse.spheres_n = r_litreuse.visleaves = r_litreuse.touched = r_litreuse.surftests = 0.0;
-		return;
-	}
-	Con_Printf ("vr_gl_world_lit_stats: %d reused, %d worked out, %d checked, %d differed (vr_gl_world_lit_reuse %d; "
-		"grid %dx%dx%d, %d big leaves)\n", r_litreuse.hits, r_litreuse.misses, r_litreuse.checked, r_litreuse.bad,
-		VR_WorldLitReuse (), r_litgrid.dims[0], r_litgrid.dims[1], r_litgrid.dims[2], r_litgrid.bigcount);
-	if (r_litreuse.misses)
-	{
-		const double n = r_litreuse.misses;
-		Con_Printf ("  a walk: %.1f spheres, %.0f of %d leaves visible, %.0f touched, %.0f surfaces tested\n",
-			r_litreuse.spheres_n / n, r_litreuse.visleaves / n, r_litleafcount, r_litreuse.touched / n, r_litreuse.surftests / n);
-	}
-}
 

@@ -46,7 +46,7 @@ void R_AliasSortDone (entity_t **list)
 =================
 R_AliasDrawsFirst -- QVR
 
-e is drawn before the world in the opaque pass (gl_rmain.c R_DrawEntitiesOnList, vr_alias_player_first): your own
+e is drawn before the world in the opaque pass (gl_rmain.c R_DrawEntitiesOnList): your own
 models (VR_AliasPlayerFirst), opaque and drawn opaque throughout. Any order of opaque, depth-tested draws gives the same
 picture; a skin with blended texels (TEXPREF_ALPHAPIXELS: R_FlushAliasInstances' transparent_state) would blend over the
 world not drawn yet, so such models (and the holey ones, to be safe) stay after it. Discarded pixels (a morph, the

@@ -88,12 +88,12 @@ struct Written
 {
     za::Vector<Block> blocks;    // the blocks with light added, as uploaded
     za::Vector<int>   surfStamp; // per surface: the frame it was last lit (index: the surface's)
-    // C5c (vr_gl_world_dlmap_batch): the texture's texels as the frame leaves them (the map's own and the light added),
+    // C5c: the texture's texels as the frame leaves them (the map's own and the light added),
     // the frame's writes gathered here and sent in one upload per band of bandRows rows, not one per surface: a tiler's
     // driver copies or waits for a texture a frame in flight still reads at every upload.
     za::Vector<unsigned> atlas;
     // questdefaults: what the last build was made from (its lights, the unturned brush entities it lit, the settings):
-    // a frame with the same is not built again (vr_gl_world_dlmap_reuse), the texture already holds its light.
+    // a frame with the same is not built again, the texture already holds its light.
     za::Vector<Light> builtLights;
     za::Vector<float> builtInputs;
     auto              members()
@@ -157,7 +157,7 @@ ReachStats reachStats; // seat-shared: the renderer's lit-world cache's stats
            lightmap_data && !r_fullbright_cheatsafe;
 }
 
-// The batched uploads' bands (vr_gl_world_dlmap_batch): each band's dirty rectangle this frame (x1 <= x0: clean).
+// The batched uploads' bands: each band's dirty rectangle this frame (x1 <= x0: clean).
 constexpr int bandRows = 16;
 constexpr int maxBands = 256; // 4096 rows
 struct Band
@@ -312,7 +312,7 @@ void upload(int x, int y, int w, int h, const unsigned* texels)
     sendRect(x, y, w, h, texels);
 }
 
-// A frame's uploads begin: batched (vr_gl_world_dlmap_batch, the atlas fits the bands) into the atlas, its copy of the
+// A frame's uploads begin: batched (the atlas fits the bands) into the atlas, its copy of the
 // texture's texels made when it is not the texture's (a new map, or after unbatched frames).
 void beginUploads()
 {
@@ -321,7 +321,7 @@ void beginUploads()
     uploadTimes.lastMs                                             = 0.0;
     uploadTimes.lastFlushMs                                        = 0.0;
     const za::SizeT size = static_cast<za::SizeT>(lightmap_width) * static_cast<za::SizeT>(lightmap_height);
-    batching             = vr_gl_world_dlmap_batch.value != 0.f && lightmap_height <= bandRows * maxBands;
+    batching             = lightmap_height <= bandRows * maxBands;
     if (!batching)
     {
         atlasValid = false;
@@ -928,9 +928,9 @@ bool frame()
     // (builtInputs is never empty after a build; the map change's cache clear empties it.)
     const za::Vector<Light>& lights = dlightmapScratch.lights;
     const za::Vector<float>& inputs = dlightmapScratch.inputs;
-    const bool valid = vr_gl_world_dlmap_reuse.value != 0.f && builtValid && !written.builtInputs.empty() &&
-                       madeFor == lightmap_texture && dlTexture && dlWidth == lightmap_width && dlHeight == lightmap_height;
-    int changedLight = -1; // (the first light not as built: vr_gl_world_dlmap_info)
+    const bool valid        = builtValid && !written.builtInputs.empty() && madeFor == lightmap_texture && dlTexture &&
+                              dlWidth == lightmap_width && dlHeight == lightmap_height;
+    int        changedLight = -1; // (the first light not as built: vr_gl_world_dlmap_info)
     if (valid && lights.size() == written.builtLights.size())
     {
         for (za::SizeT i = 0; i < lights.size() && changedLight < 0; i++)
@@ -1008,21 +1008,19 @@ void info_f()
                static_cast<int>(written.blocks.size()),
                lastMs,
                glprogs.world_unlit[0][0] ? "" : " (no unlit world form: the ES profile only)");
-    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (vr_gl_world_dlmap_batch %g, coalesce %g)\n",
+    Con_Printf("vr_gl_world_dlmap: %d uploads, %d texels, %d of them written (coalesce %g)\n",
                uploadsLast,
                uploadedTexels,
                writtenTexels,
-               vr_gl_world_dlmap_batch.value,
                vr_gl_world_dlmap_coalesce.value);
     Con_Printf("vr_gl_world_dlmap: %d written texels the texture held already (not sent)\n", unchangedTexels);
     {
-        // (questdefaults) since the last info: frames built and frames reused (the same lights: vr_gl_world_dlmap_reuse)
+        // (questdefaults) since the last info: frames built and frames reused (the same lights)
         ReuseStats&  r = reuseStats;
         const double n = static_cast<double>(r.built + r.reused + r.held);
         Con_Printf(
-            "vr_gl_world_dlmap reuse %g rate %g: %lld built, %lld reused, %lld held; builds %.4f ms each (max %.4f), "
+            "vr_gl_world_dlmap reuse rate %g: %lld built, %lld reused, %lld held; builds %.4f ms each (max %.4f), "
             "%.4f ms a frame\n",
-            vr_gl_world_dlmap_reuse.value,
             vr_gl_world_dlmap_rate.value,
             r.built,
             r.reused,
@@ -1085,7 +1083,7 @@ void info_f()
 }
 
 // vr_gl_world_dlmap_probe x y z [min] | end (questrender; Misc/quakevr/darkflash_test.sh): the light the last build
-// added at a point on the world's faces, read from the texture's copy (vr_gl_world_dlmap_batch 1), and whether the face
+// added at a point on the world's faces, read from the texture's copy, and whether the face
 // has baked light of its own; with `min`, a check that it is at least that (in Quake's full light: 1); `end`: the
 // verdict line "dlmap_probe: N passed, M failed".
 testkit::Tally probeTally; // seat-shared: a test's tally
@@ -1163,7 +1161,7 @@ void probe_f()
                light.x,
                light.y,
                light.z,
-               copy ? "" : " (no copy of the texture: vr_gl_world_dlmap_batch 0, or not active)");
+               copy ? "" : " (no copy of the texture: not active)");
     if (checking)
     {
         probeTally.check(copy && za::max(light.x, za::max(light.y, light.z)) >= least,
@@ -1173,7 +1171,7 @@ void probe_f()
 }
 
 // vr_gl_world_dlmap_verify (dlcoalesce, Debug > Profiling and Memory): the light texture read back and compared texel
-// by texel with the atlas copy the uploads send from (the batched uploads: vr_gl_world_dlmap_batch 1). Whatever way the
+// by texel with the atlas copy the uploads send from (the batched uploads). Whatever way the
 // uploads were cut (bands, merged blocks, coalesced), the texture must equal the copy.
 void verify_f()
 {
@@ -1182,7 +1180,7 @@ void verify_f()
     {
         Con_Printf(
             "vr_gl_world_dlmap_verify: nothing to compare (no light texture, or no atlas copy: "
-            "vr_gl_world_dlmap_batch 0 or not active)\n");
+            "not active)\n");
         return;
     }
     za::Vector<unsigned>& read = dlightmapScratch.texels;

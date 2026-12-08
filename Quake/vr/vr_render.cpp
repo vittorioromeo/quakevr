@@ -311,23 +311,12 @@ extern "C" int VR_AliasTwoSided(const entity_t* e)
 extern "C" int VR_AliasCullPosedOn(const entity_t* e, int depth)
 {
     // (your body's light is kept as it is drawn in an eye, for the bare hands: drawn there whatever its box)
-    const int mode = CLAMP(0, static_cast<int>(vr_alias_cull_posed.value), 2);
-    return mode && (!e || depth || !view::keepsBareLight(e)) ? mode : 0;
-}
-
-extern "C" int VR_WorldLitSkip()
-{
-    return vr_gl_world_lit_skip.value != 0.f ? 1 : 0;
+    return vr_alias_cull_posed.value != 0.f && (!e || depth || !view::keepsBareLight(e)) ? 1 : 0;
 }
 
 extern "C" int VR_WorldLitReuse()
 {
-    return CLAMP(0, static_cast<int>(vr_gl_world_lit_reuse.value), 2);
-}
-
-extern "C" int VR_AliasBatchPosed()
-{
-    return vr_alias_batch_posed.value != 0.f ? 1 : 0;
+    return vr_gl_world_lit_reuse.value != 0.f ? 1 : 0;
 }
 
 extern "C" int VR_DrawMerge()
@@ -349,10 +338,10 @@ extern "C" int VR_AliasDepthPrepass(const entity_t* e)
     {
         return vr_alias_prepass_body.value != 0.f ? 1 : 0;
     }
-    // Your hands and what they hold (vr_alias_prepass_own): the glove's shell over the hand and the fingers over the
-    // palm shaded the hands' pixels about twice, a gun's own parts about 1.4 times (vr_model_fragments). Not while a
-    // morph shows a gun only in part (its shader discards the rest, which a depth-only pass would not).
-    if (vr_alias_prepass_own.value == 0.f || (group != VR_DRAW_HANDS && group != VR_DRAW_HELD))
+    // Your hands and what they hold: the glove's shell over the hand and the fingers over the palm shaded the hands'
+    // pixels about twice, a gun's own parts about 1.4 times (vr_model_fragments). Not while a morph shows a gun only
+    // in part (its shader discards the rest, which a depth-only pass would not).
+    if (group != VR_DRAW_HANDS && group != VR_DRAW_HELD)
     {
         return 0;
     }
@@ -420,11 +409,10 @@ extern "C" int VR_DebugArmourBatch(const entity_t* e)
     return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
-// questperf2: the models' instance data kept across frames (vr_alias_frame_cache: 1 on, 2 the check).
+// questperf2: the models' instance data kept across frames (vr_alias_frame_cache).
 extern "C" int VR_AliasFrameCacheMode(void)
 {
-    const int v = static_cast<int>(vr_alias_frame_cache.value);
-    return v == 1 || v == 2 ? v : 0;
+    return vr_alias_frame_cache.value != 0.f ? 1 : 0;
 }
 
 
@@ -443,7 +431,7 @@ extern "C" int VR_WorldPrepass(void)
 // qfov3: the brush models drawn without the gather's compute (r_world.c R_BModelCallsOnePass), under OpenGL ES only.
 extern "C" int VR_GLOnePass(void)
 {
-    return VR_GLESForm(VR_GLES_FORM_GLSL) ? za::clamp(static_cast<int>(vr_gl_one_pass.value), 0, 2) : 0;
+    return VR_GLESForm(VR_GLES_FORM_GLSL) ? 1 : 0;
 }
 
 // Debug > Profiling > Hide Models (vr_debug_hide_models, questperf): an alias model whose name holds any of the
@@ -684,7 +672,7 @@ extern "C" int VR_AliasPlayerFirst(const entity_t* e)
     // Your own models stand nearest the eye: drawn (opaque) before the world, the world's depth pre-pass and shading
     // skip the pixels they cover (at 4x sample shading the world's shader is the frame's largest cost). Not the
     // mirror's image, gear lying about or the rest: they stand among the world's surfaces like any model.
-    if (vr_alias_player_first.value != 0.f && rigModel(e))
+    if (rigModel(e))
     {
         return 1;
     }

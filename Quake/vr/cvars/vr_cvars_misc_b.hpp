@@ -63,7 +63,6 @@ extern cvar_t vr_beam_arcs_width;
 extern cvar_t vr_bloom_white;
 extern cvar_t vr_bloom_color;
 extern cvar_t vr_bloom_adapt;
-extern cvar_t vr_bot_lie_arms;
 extern cvar_t vr_beastarmour_leather;
 extern cvar_t vr_burnmark_test;
 extern cvar_t vr_bash;

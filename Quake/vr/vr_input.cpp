@@ -636,7 +636,7 @@ float           autorunBlend       = 0.f;
 
 [[nodiscard]] bool autorunOn(bool running)
 {
-    return vr_move_autorun.value != 0.f && vr_move_legacy.value == 0.f && !running && cl_alwaysrun.value == 0.f;
+    return vr_move_autorun.value != 0.f && !running && cl_alwaysrun.value == 0.f;
 }
 
 // The least speed a push past the deadzone asks, on the ground (vr_move_min_speed): Quake's ground friction (under
@@ -3062,9 +3062,7 @@ void routeSticksTo(const InputState& in, const HandInput& off, const HandInput& 
         stickKey(stickKeys[3], 0.f, false);
         // (vr_stick_curve_test drives the moving stick while it runs.)
         const glm::vec2 moving = aims ? glm::vec2{0.f} : stickTest.active ? stickTest.stick : off.stick;
-        moveAxes = vr_move_legacy.value != 0.f
-                       ? glm::vec2{deadzone(moving.x), deadzone(moving.y)}
-                       : moveHold(moveStick(moving), CLAMP(0.f, static_cast<float>(host_frametime), 0.1f));
+        moveAxes               = moveHold(moveStick(moving), CLAMP(0.f, static_cast<float>(host_frametime), 0.1f));
         stickDebug(off.stick);
         if (active && !aims && !slides)
         {
@@ -3372,13 +3370,10 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
 
     // The push's direction (length 1) at the curve's speed (moveSpeed); swimming up or down as fast relatively.
     // The arm-swing sprint (vr_armrun): its top speed, between the walk and the run, in place of the running or walking one.
-    const bool  legacy   = vr_move_legacy.value != 0.f;
     const bool  armSwing = armrun::on();
     const float armTop   = armSwing ? armrun::topSpeed(moveTopSpeed(false), moveTopSpeed(true)) : 0.f;
-    const float speed = armSwing
-                            ? (legacy ? m * armTop : moveRamp(armTop, moveCurve(m, vr_move_curve.value), moveMinSpeed()))
-                        : legacy ? m * cl_forwardspeed.value * (running ? cl_movespeedkey.value : 1.f)
-                                 : moveSpeed(m, running, autorunBlend, vr_move_curve.value, moveMinSpeed());
+    const float speed    = armSwing ? moveRamp(armTop, moveCurve(m, vr_move_curve.value), moveMinSpeed())
+                                    : moveSpeed(m, running, autorunBlend, vr_move_curve.value, moveMinSpeed());
     armrun::noteSpeed(speed);
     const float         speedScale = cl_forwardspeed.value > 0.f ? speed / (m * cl_forwardspeed.value) : 0.f;
     const glm::vec2     dir        = moveAxes / m;
@@ -3440,7 +3435,7 @@ extern "C" void VR_AdjustMove(float* forwardmove, float* sidemove, float* upmove
         fwd  = glm::dot(move, vfwd);
         side = glm::dot(move, vright);
         // (A rolled hand's compensation never past the push: the top speed stays the top.)
-        if (const float l = za::sqrt(fwd * fwd + side * side); l > 1.f && !legacy)
+        if (const float l = za::sqrt(fwd * fwd + side * side); l > 1.f)
         {
             fwd /= l;
             side /= l;

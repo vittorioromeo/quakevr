@@ -48,7 +48,7 @@ enum class Material : int
 [[nodiscard]] za::U64 hashString(const char* s, za::U64 h = 1469598103934665603ull);
 
 // What a map-start plan (the rocks', the crates') is made from, hashed: equal keys make the same plan, so a restart of
-// the map (a death in AD: their 200-250 ms) takes the last one again (vr_place_keep). planKey: the map (its name, the
+// the map (a death in AD: their 200-250 ms) takes the last one again. planKey: the map (its name, the
 // game directory, the world's geometry, textures and light), the settings (every vr_crate*, vr_debris* and vr_place_*
 // cvar, vr_world_scale, the player count), the entities' boxes as the plan finds them (obstacles), the edicts' count;
 // each planner adds its models' sizes and skins (add).

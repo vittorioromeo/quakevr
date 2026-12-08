@@ -675,7 +675,7 @@ def scenarios():
         setup=LOADS, warm=30, body=loads_body([("cold", "map ad_azad"), ("warm", "map ad_azad")]), loads=2, frames=0)
     add("load_ad_restarts", ["loading"], "AD's maps restarted (a death): ad_sepulcher and ad_tfuma, each cold then twice",
         None, "`map ad_sepulcher`, `restart` twice, `map ad_tfuma`, `restart` twice, native AD: the restarts keep the "
-        "crates' and rocks' layouts (vr_place_keep), the hulls (vr_hull_keep).", header=AD, setup=LOADS, warm=30,
+        "crates' and rocks' layouts, the hulls (vr_hull_keep).", header=AD, setup=LOADS, warm=30,
         body=loads_body([("sep_cold", "map ad_sepulcher"), ("sep_restart1", "restart"), ("sep_restart2", "restart"),
                          ("tfuma_cold", "map ad_tfuma"), ("tfuma_restart1", "restart"), ("tfuma_restart2", "restart")]),
         loads=6, frames=0)

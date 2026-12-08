@@ -4,6 +4,8 @@ The overnight profiling run's open questions: optimizations with a trade-off (a 
 change) and leads not done, each with what was measured. The uncontroversial fixes are committed (BENCHMARKS.md,
 "Profiling run (2026-10-08)"). Earlier list: the removed PROFILING_2026-10.md, "Decision list".
 
+> **Convention (CVAR_TUNABLE_AUDIT_2026-12.md, section 3.7):** a round that settles an A/B knob either retires that knob in the same pass, or marks it "kept for A/B, reason: ..." - a settled knob is not left behind with a legacy branch still compiled.
+
 Setup: i9-13900K, RTX 4090, the author's settings of 2026-10-06 (`his_cfg_20261006_1237.cfg`, through
 `bench.sh --settings`), mock eyes 2048 square, paced at 90 Hz, exclusive; CPU = `cpu_busy_ms` (the frame's work less
 the runtime's waits), GPU = `gpu_3d_ms` (both eyes and the mirror). Medians of 3 unless said.

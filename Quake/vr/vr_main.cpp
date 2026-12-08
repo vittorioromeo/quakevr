@@ -2648,8 +2648,7 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_program_cache_test", VR_ProgCacheTest_f);   // tests: damaged packs rebuilt (vr_diskcache.cpp)
     Cmd_AddCommand("vr_model_cache_clear", VR_ModelCacheClear_f);  // the packed products removed (vr_diskpack.cpp)
     Cmd_AddCommand("vr_disk_pack_test", VR_DiskPackTest_f);        // tests: the packs' layer (vr_diskpack.cpp)
-    Cmd_AddCommand("vr_tex_mips_info", VR_TexMipsInfo_f); // textures' mips made by bands, checked (vr_texmips.cpp)
-    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f); // the 2D textures read back and hashed (vr_tex_upload)
+    Cmd_AddCommand("vr_tex_upload_check", TexMgr_UploadCheck_f);   // the 2D textures read back and hashed
     warmup::registerCommands();
     hitreact::registerCommands();
     headaim::registerCommands();

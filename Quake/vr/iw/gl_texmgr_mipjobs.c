@@ -83,24 +83,18 @@ TexMgr_UploadMipsBands -- QVR: TexMgr_Upload32's mip levels 1 on of a 2D texture
 each made from the last by TexMgr_MipNext, out of place (the odd levels in a scratch buffer, the even ones back in
 `data`, whose level 0 is not needed again) and uploaded as it is made, in the in-place loop's order; an alpha-tested
 texture's with its coverage kept (`coveragemip`). Returns the seconds spent making the levels (vr_startup_times).
-`check` (vr_tex_mips_jobs 2): the in-place loop's levels made beside them from a copy and compared (vr_tex_mips_info).
 (Tried, 2026-12-07: the next level made on a job while the main thread uploads this one: no faster during a map load,
 whose job threads are busy with its own work: ROUND26 "skinmips".)
 ================
 */
-static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, byte *coveragemip, float coverage, qboolean check)
+static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format, byte *coveragemip, float coverage)
 {
 	int		miplevel, mipwidth = glt->width, mipheight = glt->height;
-	byte	*bufs[2], *level = data, *ref = NULL;
+	byte	*bufs[2], *level = data;
 	double	made = 0.0, t;
 
 	bufs[0] = data;
 	bufs[1] = VR_TexMipsBuffer (0, (size_t) q_max (mipwidth >> 1, 1) * q_max (mipheight >> 1, 1) * 4);
-	if (check)
-	{
-		ref = VR_TexMipsBuffer (2, (size_t) mipwidth * mipheight * 4);
-		memcpy (ref, data, (size_t) mipwidth * mipheight * 4);
-	}
 	for (miplevel = 1; mipwidth > 1 || mipheight > 1; miplevel++)
 	{
 		const int	w2 = mipwidth > 1 ? mipwidth >> 1 : mipwidth;
@@ -109,14 +103,6 @@ static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format
 		t = Sys_DoubleTime ();
 		level = TexMgr_MipNext (level, mipwidth, mipheight, bufs[miplevel & 1]);
 		made += Sys_DoubleTime () - t;
-		if (ref) // the reference: TexMgr_Upload32's in-place loop
-		{
-			if (mipheight > 1)
-				TexMgr_MipMapH ((unsigned *) ref, mipwidth, mipheight, 1);
-			if (mipwidth > 1)
-				TexMgr_MipMapW ((unsigned *) ref, mipwidth, h2, 1);
-			VR_TexMipsNoteChecked (glt->name, miplevel, !memcmp (ref, level, (size_t) w2 * h2 * 4));
-		}
 		mipwidth = w2;
 		mipheight = h2;
 		if (coveragemip)
@@ -126,8 +112,6 @@ static double TexMgr_UploadMipsBands (gltexture_t *glt, byte *data, GLint format
 		}
 		else
 			GL_TexImage (glt, miplevel, format, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, level);
-		VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, coveragemip ? coveragemip : level); // `vr_tex_mips_info hash`
 	}
-	VR_TexMipsNoteMade ();
 	return made;
 }

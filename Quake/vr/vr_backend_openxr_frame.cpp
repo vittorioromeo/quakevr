@@ -131,7 +131,7 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
             fetchHiddenArea(eye);
         }
     }
-    // (vr_xr_eye_array: both eyes are swapchains[0]'s layers; its foveation set once, as both "eyes")
+    // (both eyes are swapchains[0]'s layers; its foveation set once, as both "eyes")
     const XrSwapchain eyeHandles[2] = {swapchains[0].handle, arrayEyes ? swapchains[0].handle : swapchains[1].handle};
     quest.apply(session, eyeHandles); // (Android: the refresh rate, CPU/GPU levels, foveation when changed)
     if (VR_Android() &&
@@ -290,14 +290,11 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     {
         const int side         = handSide(h);
         tracking.hands[h]      = locate(handSpaces[side], time);
+        tracking.hands[h]      = toLegacyPose(tracking.hands[h], side);
         tracking.gripInHand[h] = GripInRaw{};
-        if (vr_controller_legacy_pose.value)
+        if (tracking.hands[h].valid && controller[side] != Controller::Other)
         {
-            tracking.hands[h] = toLegacyPose(tracking.hands[h], side);
-            if (tracking.hands[h].valid && controller[side] != Controller::Other)
-            {
-                tracking.gripInHand[h] = legacyGripInRaw(controller[side] == Controller::Touch, side);
-            }
+            tracking.gripInHand[h] = legacyGripInRaw(controller[side] == Controller::Touch, side);
         }
     }
     // The tracked body, as the hands (vr_bodytrack_xr.cpp: its tracker made at the first focus, restarted when asked).
@@ -379,9 +376,9 @@ const char* OpenXrBackend::systemName() const
 
 bool OpenXrBackend::arrayEyesWanted()
 {
-    // (vr_xr_eye_array: the Quest's eyes as one swapchain of two-layer images while single-pass stereo is on, so its
+    // (the Quest's eyes as one swapchain of two-layer images while single-pass stereo is on, so its
     // multiview pass draws straight into them, foveated; questopt6e)
-    return VR_Android() && vr_stereo_single.value != 0.f && vr_xr_eye_array.value != 0.f;
+    return VR_Android() && vr_stereo_single.value != 0.f;
 }
 
 unsigned OpenXrBackend::acquireEyeImage(int eye)
@@ -417,7 +414,7 @@ void OpenXrBackend::endFrame(bool rendered)
         return;
     }
     frameBegun = false;
-    if (arrayHeld) // (vr_xr_eye_array: the right eye not drawn: its image given back with what the left drew)
+    if (arrayHeld) // (the right eye not drawn: its image given back with what the left drew)
     {
         releaseImage(swapchains[0]);
         arrayHeld = false;
@@ -459,7 +456,8 @@ void OpenXrBackend::endFrame(bool rendered)
             projViews[eye].pose = views[eye].pose;
             projViews[eye].fov  = views[eye].fov;
             projViews[eye].subImage.swapchain       = swapchains[arrayEyes ? 0 : eye].handle;
-            projViews[eye].subImage.imageArrayIndex = arrayEyes ? static_cast<za::U32>(eye) : 0u; // (vr_xr_eye_array)
+            projViews[eye].subImage.imageArrayIndex = arrayEyes ? static_cast<za::U32>(eye)
+                                                                : 0u; // (the eyes' layers of one image)
             // (vr_eye_subimage: the eye drawn into the image's lower left part, the compositor scales it; the [?] of
             // GL's origin for imageRect on the Quest's runtime: C4 checks it)
             const XrExtent2Di rect = eyeRects[eye];
@@ -1299,7 +1297,7 @@ bool OpenXrBackend::createEyeSwapchains()
     {
         destroyBoth();
         arrayHeld = false;
-        // vr_xr_eye_array (questopt6e): one swapchain of two-layer images for both eyes (swapchains[1] none)
+        // questopt6e: one swapchain of two-layer images for both eyes (swapchains[1] none)
         arrayEyes = arrayEyesWanted();
         if (arrayEyes)
         {
@@ -1346,13 +1344,12 @@ bool OpenXrBackend::createEyeSwapchains()
     Con_Printf("OpenXR: %dx%d per eye\n", w, h);
     xrruntime::logLine(
         va("OpenXR: eye images %dx%d (%.1f Mpx; vr_xr_eye_scale %g), rendered at vr_render_scale %g, "
-           "vr_xr_late_acquire %g, vr_xr_unfocused %g\n",
+           "vr_xr_unfocused %g\n",
            w,
            h,
            w * h * 1e-6,
            scale,
            vr_render_scale.value,
-           vr_xr_late_acquire.value,
            vr_xr_unfocused.value));
     return true;
 }

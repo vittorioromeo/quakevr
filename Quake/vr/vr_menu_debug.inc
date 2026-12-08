@@ -229,7 +229,6 @@ za::Vector<Item> pageDebugViews()
             .help("vr_agrunt_melee_speed: armed humanoids' melee swings and punches slowed (their whole timing: keys, "
                   "blow, parry window), for parry practice. 1: normal."),
         row(opt::vr_debug_hitzones_xray),
-        row(opt::vr_bot_lie_arms),
         command("Lay Bots Down", "vr_hitpose_test lie")
             .help("vr_hitpose_test lie: every bot lies down (a lying box, its eyes Flat Prone Eye over its feet) and "
                   "stays so, to look at a lying body's arms and Show Hit Zones' zones on them. Stand Bots Up: back up."),
@@ -959,7 +958,6 @@ za::Vector<Item> pageDebugProfiling()
                   "Close the menu after choosing it (TEMPORAL.md 9b.5)."),
         row(opt::vr_perf_record),
         row(opt::vr_alias_prepass_world),
-        row(opt::vr_alias_batch_posed),
         command("Game Code Info", "vr_qc_cpp_info")
             .help("vr_qc_cpp_info: the game code (Quake/game, the C++ converted from QuakeC: docs/vr-port/QC_TO_CPP.md) "
                   "is built into the engine and runs every server call; prints its flavour (tests or release), the "
@@ -980,13 +978,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_gl_passes 1: the next frame's framebuffer binds in the console, in order, each with the draws made "
                   "into it (and the profiler's scope at the bind with vr_profile on), the calls a tiler may end its render "
                   "pass at (compute, blits, buffer and texture updates) with their GL group, and its alias batches."),
-        command("Brush Models Gathered Between Draws (Quest)", "vr_gl_one_pass 0")
-            .help("vr_gl_one_pass 0 (OpenGL ES only, an A/B): the brush models' draws gathered and the arrays merged by "
-                  "compute between the eye's draws, as before qfov3 (each dispatch ends the Quest's render pass: reloads, "
-                  "no foveation past it). 1 (One Render Pass an Eye) the default."),
-        command("One Render Pass an Eye (Quest)", "vr_gl_one_pass 1")
-            .help("vr_gl_one_pass 1: the brush models drawn from the cull's commands, the arrays' merges dispatched before "
-                  "the eye's clear (the default); 2 the same, never merged (twice the draws)."),
         command("LRZ Probe: After the Clear", "vr_debug_lrz_probe 1")
             .help("vr_debug_lrz_probe n: at point n of each eye's scene (1 after the clear, 2 after the lenses' hidden "
                   "area, 3 after the opaque world and models, 4 after the sky, 5 at the end) a near magenta quad, then a "
@@ -1000,9 +991,6 @@ za::Vector<Item> pageDebugProfiling()
                   "models, or after opaque model batch vr_debug_alias_probe_at (vr_debug_alias_first and _count draw only "
                   "some batches; vr_debug_alias_lrz changes their state: questperf2)."),
         command("LRZ Probe: Off", "vr_debug_lrz_probe 0").help("vr_debug_lrz_probe 0: no probe quads."),
-        command("Still Models' Set-up Check", "vr_alias_frame_cache 2")
-            .help("vr_alias_frame_cache 2: each model's instance data made anew and compared with the frame before's "
-                  "(vr_alias_frame_cache_stats); 1 kept while nothing it is made from changed; 0 off (the default)."),
         command("Hide Gibs, Heads and Limbs", "vr_debug_hide_models \"gib,h_,#limb\"")
             .help("vr_debug_hide_models <parts>: alias models whose name holds any of the comma-separated parts are not "
                   "drawn in the eyes (gib, h_ and #limb: the gore). A cost found by leaving things out (the Quest's GPU "
@@ -1036,18 +1024,15 @@ za::Vector<Item> pageDebugProfiling()
                   "on the Quest (QUEST_OPTIMISATIONS.md 6zb). The look is the question; vr_rig_lights_world 1 (the default) undoes it."),
         command("Rig Lights on the Walls", "vr_rig_lights_world 1")
             .help("vr_rig_lights_world 1 (the default): the rig's small lights light the walls too."),
-        row(opt::vr_gl_world_lit_skip),
         row(opt::vr_gl_world_lit_reuse),
         row(opt::vr_gl_quake_dlights),
         row(opt::vr_gl_world_dlmap),
-        row(opt::vr_gl_world_dlmap_batch),
         row(opt::vr_gl_world_dlmap_coalesce),
         row(opt::vr_permdecal_table_ring),
         command("Verify Dynamic Lightmap Uploads", "vr_gl_world_dlmap_verify")
             .help("vr_gl_world_dlmap_verify: the dynamic light texture read back and compared with the copy its uploads "
                   "are sent from: 'same', or how many texels differ (an upload left out or misplaced)."),
         row(opt::vr_gl_world_dlmap_reach),
-        row(opt::vr_gl_world_dlmap_reuse),
         row(opt::vr_gl_world_dlmap_rate),
         command("Print Dynamic Lightmap Info (Quest)", "vr_gl_world_dlmap_info")
             .help("vr_gl_world_dlmap_info: whether the dynamic lights are in the lightmap this frame, how many lights and "
@@ -1066,7 +1051,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("A line a second in quakevr/qvr_openxr.txt while VR runs: frames rendered or shown again, display periods "
                   "missed, each OpenXR call's time (xrWaitFrame, xrEndFrame, the images' acquire and release) and the "
                   "session's state (VISIBLE: the runtime's menu has the controllers)."),
-        row(opt::vr_xr_late_acquire),
         row(opt::vr_debug_runtime_menu),
         row(opt::vr_debug_window_unfocused),
         row(opt::vr_debug_mirror_vsync),
@@ -1221,15 +1205,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_box3d_gib_bullets),
         row(opt::vr_box3d_gib_sleep),
         row(opt::vr_box3d_gibs_awake_max),
-        row(opt::vr_place_keep),
-        command("Model Set-up Stats", "vr_alias_eye_cache_stats")
-            .help("vr_alias_eye_cache_stats: since the last time, the second eyes' models found set up by the first eye (in "
-                  "full, the transform only, not at all) and, while Checked, the parts that came out different (none "
-                  "expected); and the first eye's models whose transform came from the shadow pass (Shadow Caster "
-                  "Set-up Shared)."),
         row(opt::vr_alias_cull_posed),
-        row(opt::vr_alias_player_first),
-        row(opt::vr_alias_prepass_own),
         row(opt::vr_alias_prepass_body),
         row(opt::vr_debug_head_pose),
         row(opt::vr_debug_head_pitch),
@@ -1244,12 +1220,8 @@ za::Vector<Item> pageDebugProfiling()
         command("Lazy OIT Clear Stats", "vr_oit_stats")
             .help("vr_oit_stats: since the last time, the views with a translucent pass, how many drew something "
                   "translucent (water, slime, lava, a translucent model or particles) and how many skipped the clear."),
-        command("Model Cull Stats", "vr_alias_cull_stats")
-            .help("vr_alias_cull_stats: since the last time, the models drawn and culled a frame in the eyes and the "
-                  "shadow faces, by model, how many of them posed, and any drawn twice in one view, in the console."),
         row(opt::vr_shadow_setup_share),
         row(opt::vr_shadow_caster_cache),
-        row(opt::vr_shadow_once),
         command("Check Kept Light Casters", "vr_shadow_layered_check 20 casters")
             .help("vr_shadow_layered_check 20 casters: this frame's shadow maps drawn with each dynamic light's exact world "
                   "casters, then with the wider set kept for a moving light, 20 times each, timed, then read back and "
@@ -1270,13 +1242,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Model Light Grid Test", "vr_model_light_grid_test")
             .help("vr_model_light_grid_test: on this map, whether effects read what a model reads, and what each of the Light "
                   "Grid tuning constants and lit liquids does; a verdict in the console."),
-        command("Light Caster Stats", "vr_shadow_caster_stats")
-            .help("vr_shadow_caster_stats: since the last time, the dynamic lights' world caster sets kept and collected, "
-                  "in the console."),
         row(opt::vr_stereo_single),
-        row(opt::vr_eye_direct),
-        row(opt::vr_xr_eye_array),
-        row(opt::vr_xr_eye_array_depth_fov),
         row(opt::vr_xr_foveation_bits_log),
         command("Single-Pass Stereo Info", "vr_stereo_single_info")
             .help("vr_stereo_single_info: whether the driver can, the frames drawn in a single pass since the last time "
@@ -1330,16 +1296,11 @@ za::Vector<Item> pageDebugProfiling()
         command("Decoded Image Cache Info", "vr_image_cache_info")
             .help("vr_image_cache_info: the images kept, their size, and since the start how many were found there and how many "
                   "decoded (console). vr_image_cache_clear empties it."),
-        row(opt::vr_load_jobs),
         row(opt::vr_texture_prefetch),
         command("Textures Decoded Ahead Info", "vr_image_prefetch_info")
             .help("vr_image_prefetch_info: the images the last loads read ahead, how many the loads took (and decoded "
                   "themselves: no worker had come to them), how many they didn't ask for (console)."),
         row(opt::vr_tex_mips_jobs),
-        command("Texture Mips Info", "vr_tex_mips_info")
-            .help("vr_tex_mips_info: the textures whose mip levels were made by bands since the start (levels, bands), and "
-                  "with Compare how many levels matched the old way and how many differed (none expected; console)."),
-        row(opt::vr_tex_upload),
         command("Texture Upload Check", "vr_tex_upload_check")
             .help("vr_tex_upload_check: every 2D texture's levels read back from the driver and hashed, with their count "
                   "(console): load the same map with each upload way, the sums must match."),
@@ -1359,7 +1320,6 @@ za::Vector<Item> pageDebugProfiling()
         command("Particle Fill Waste Report", "vr_particle_waste_report")
             .help("vr_particle_waste_report: since the last report, the particles' shaded fragments and the share that "
                   "were invisible or faint, by texture, for all of them and for the big ones (console)."),
-        row(opt::vr_particle_freeze),
         row(opt::vr_particle_threads),
         row(opt::vr_particle_halfres_force),
         row(opt::vr_particle_halfres_upsample),
@@ -2434,11 +2394,6 @@ za::Vector<Item> pageDebugReports()
             .help("vr_net_permove_skip: hosting, these of a remote player's moves run once a frame in QuakeC instead (1: the "
                   "hands' climb out of the water; 2: the grapple's rope; 3: both), as before they were predicted: his "
                   "prediction then corrects them. A test aid; 0 for play."),
-        toggle("Movement: Own Walk Through Moves", vr_pmove_own)
-            .help("vr_pmove_own: your own walk (single player, or hosting) runs through the same move code a remote "
-                  "player's moves and his prediction run, one move a frame. Off: Quake's server physics and QuakeC's "
-                  "jump and water code, the old path, kept as the fallback. On by default: one movement module for "
-                  "single player, hosting and multiplayer (MP_PLAN B11b)."),
         toggle("Movement: Bots Walk Through Moves", vr_pmove_bots)
             .help("vr_pmove_bots: bots (FrikBot) walk through the same move code as players, their stick as a move each "
                   "frame: the same speed, steps, slopes, jumps, swimming and close-quarters slowing. Off: FrikBot's own "

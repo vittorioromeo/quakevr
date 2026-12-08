@@ -268,7 +268,7 @@ extern "C"
     float VR_EntityScale(
         const struct entity_s* e); // ENTSCALE_DECODE(e->scale) times a prop's Size (Held Object Offsets): its bounds as drawn
     int VR_AliasZeroBlend(const struct entity_s* e, const void* aliashdr, int totalverts); // instance padding
-    int VR_AliasFrameCacheMode(void); // vr_alias_frame_cache: 0 off, 1 kept across frames, 2 checked (r_alias.c R_AliasFrameInstance)
+    int VR_AliasFrameCacheMode(void); // vr_alias_frame_cache: 0 off, 1 kept across frames (r_alias.c R_AliasFrameInstance)
     unsigned VR_PlayerColourKey(
         void); // clothhue: what the bodies' clothes are dyed from, hashed (vr_playercolour.cpp): in the cache's key
     // Temporal anti-aliasing (vr_temporal.cpp, docs/vr-port/TEMPORAL.md)
@@ -400,7 +400,6 @@ extern "C"
     qboolean R_AliasTransformAhead(entity_t* st, const entity_t* id, lerpdata_t* lerpdata, float entity_matrix[16]);
     qboolean R_AliasTransformAheadOn(void);
     void     VR_AliasRowsHash(const void* rows, int bytes, int count, int extra);
-    int      VR_AnimSmoothRowsEqual(int channel, int first, int kept, int count);
     int      VR_AnimSmoothPinned(
         const struct entity_s* e,
         const void*            aliashdr,
@@ -508,25 +507,23 @@ extern "C"
     int VR_FlatModelFovUncull(
         const struct entity_s* e); // r_alias.c: e is, and the scale draws it inwards: its true place outside the view says nothing
     int VR_AliasCullPosedOn(const struct entity_s* e,
-                            int depth); // r_alias.c: cull e (IK-posed) by its bones' box: 0 no, 1 yes, 2 yes and checked
+                            int depth); // r_alias.c: cull e (IK-posed) by its bones' box: 0 no, 1 yes
                                         // (vr_alias_cull_posed; never your body in the eyes while the bare hands take its light)
     int VR_AliasSolidGhost(
         const struct entity_s* e); // r_alias.c: e is a Ghost Hands hand: its depth drawn first, then only its nearest surface blended
-    int VR_AliasBatchPosed(void); // r_alias.c: the world's posed models batched, their bones one buffer (vr_alias_batch_posed)
     int VR_DrawMerge(void); // gl_draw.c, vr_text3d.cpp: vr_draw_merge's bits (drawcalls: 1 the 3D screens' parts, 2 the 2D quads)
     int VR_AliasDepthPrepass(const struct entity_s* e); // r_alias.c: e drawn into the eye's depth before it is shaded
                                                         // (your body and its mirror image, the world's models)
     int VR_WorldLitReuse(
         void); // r_world.c: R_WorldLitTextures' answer reused while its inputs are the same (vr_gl_world_lit_reuse, questperf)
-    int VR_WorldLitSkip(void); // r_world.c: the split by surface draws only the lit commands a reaching light can fill (vr_gl_world_lit_skip, C4w)
     int VR_WorldPrepass(void); // r_world.c: the opaque world and brush models' depth drawn before their shading (vr_world_prepass)
-    int VR_GLOnePass(void); // r_world.c: OpenGL ES's brush models drawn without the gather's compute (vr_gl_one_pass, qfov3)
+    int VR_GLOnePass(void); // r_world.c: OpenGL ES's brush models drawn without the gather's compute (qfov3)
     int VR_AliasDebugHidden(
         const struct entity_s* e); // r_alias.c: e is left out of the eyes' views (vr_debug_hide_models, Debug > Profiling)
-    int VR_AliasOpaqueForm(const struct entity_s* e); // r_alias.c: e's opaque draw may use glprogs.alias_opaque
-                                                      // (vr_gl_alias_opaque on, e not morphing)
-    int VR_AliasPlayerFirst(const struct entity_s* e); // gl_rmain.c: e (opaque) is your own (hands, body, held, holstered,
-                                                       // worn), drawn before the world (vr_alias_player_first)
+    int VR_AliasOpaqueForm(const struct entity_s* e);  // r_alias.c: e's opaque draw may use glprogs.alias_opaque
+                                                       // (vr_gl_alias_opaque on, e not morphing)
+    int VR_AliasPlayerFirst(const struct entity_s* e); // gl_rmain.c: e (opaque) is your own (hands, body, held,
+                                                       // holstered, worn), drawn before the world
     void VR_AliasWound(const struct entity_s* e,
                        float                  out[4],
                        float side[4]); // instance: its wound mask (vr_wounds.cpp): layer + 1 (0 none; negative: -(layer
@@ -616,23 +613,12 @@ extern "C"
                               int                  count,
                               float                coverage); // a mip level with that coverage kept (vr_alpha_coverage)
     // A texture's CPU mip levels made by row bands on the job pool (vr_texmips.cpp; vr/iw/gl_texmgr_mipjobs.c).
-    int VR_TexMipsMode(void); // vr_tex_mips_jobs: 0 in place on the main thread (the reference), 1 by bands, 2 both, compared
-    unsigned char* VR_TexMipsBuffer(
-        int    which,
-        size_t bytes); // the chain's buffers (0 odd levels, 1 band rows, 2 the check's), at least `bytes`
-    void VR_TexMipsBands(int bands,
-                         void (*band)(void* ctx, int band),
-                         void* ctx); // band(ctx, 0..bands-1) on the pool; returns when all ran
-    void VR_TexMipsNoteMade(void);   // a texture's chain made by bands (vr_tex_mips_info)
-    void VR_TexMipsNoteChecked(const char* name,
-                               int         level,
-                               int         same); // vr_tex_mips_jobs 2: a level compared (a warning if not the same)
-    void VR_TexMipsHashLevel(int                  level,
-                             int                  width,
-                             int                  height,
-                             const unsigned char* texels); // `vr_tex_mips_info hash`: an uploaded level hashed
-    void VR_TexMipsInfo_f(void);                           // vr_tex_mips_info
-    int  VR_TexUploadMode(void); // vr_tex_upload: 0 glTexImage2D a level, 1 immutable storage, 2 storage + pixel buffer
+    int            VR_TexMipsMode(void); // vr_tex_mips_jobs: 0 in place on the main thread, 1 by bands
+    unsigned char* VR_TexMipsBuffer(int    which,
+                                    size_t bytes); // the chain's buffers (0 odd levels, 1 band rows), at least `bytes`
+    void           VR_TexMipsBands(int bands,
+                                   void (*band)(void* ctx, int band),
+                                   void* ctx); // band(ctx, 0..bands-1) on the pool; returns when all ran
     void TexMgr_UploadCheck_f(void); // vr_tex_upload_check (vr/iw/gl_texmgr_upload.c): the 2D textures read back, hashed
     void                 VR_SetHeightMask(const unsigned char* mask,
                                           int                  width,
@@ -648,9 +634,8 @@ extern "C"
     unsigned char* VR_SkinRelief(
         struct gltexture_s* glt,
         unsigned char*      data); // TexMgr_LoadImage32: the map made from the skin's RGBA (hunk; glt's size set)
-    // A map load's work on the job threads (vr_load_jobs; vr_normalmaps.cpp "VR_SkinNormalsPost"): a skin's normal map
-    // made on a job, uploaded at the join (TexMgr_CommitNormalMap, gl_texmgr.c). Main thread, all of them.
-    int  VR_LoadJobsOn(void);   // vr_load_jobs: 0 every step on the main thread (the reference: the same results)
+    // A map load's work on the job threads (vr_normalmaps.cpp "VR_SkinNormalsPost"): a skin's normal map made on a job,
+    // uploaded at the join (TexMgr_CommitNormalMap, gl_texmgr.c). Main thread, all of them.
     void VR_LoadJobsJoin(void); // every job's result committed (SCR_UpdateScreen before drawing; reloads, dumps)
     int VR_SkinNormalsPost(struct gltexture_s* glt, const unsigned char* data, int kind, int worldwidth); // 1: posted (glt not uploaded)
     void VR_SkinNormalsSetBase(struct gltexture_s* glt, struct gltexture_s* base); // ... its skin, set at the commit
@@ -862,8 +847,7 @@ extern "C"
                          int w,
                          int h); // R_WarpScaleView: 1 when the window's view is resampled by vr_flat_upscale (Bilinear, FSR, NIS)
     unsigned VR_FlatUpscaleSource(int allocw, int alloch); // ... the framebuffer the warp draws it into at its own size
-    int VR_FlatUpscaleDirect(void); // ... 1: handed the scene's own image when nothing warps it (vr_flat_upscale_direct)
-    void VR_FlatUpscaleResolve(
+    void     VR_FlatUpscaleResolve(
         unsigned srctex,
         unsigned srcfbo,
         int      srcw,

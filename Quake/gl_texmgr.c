@@ -730,7 +730,7 @@ gltexture_t *TexMgr_NewTexture (void)
 //ericw -- workaround for preventing TexMgr_FreeTexture during TexMgr_ReloadImages
 static qboolean in_reload_images;
 
-// QVR BEGIN: a skin's normal map made on a job (vr_load_jobs; vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
+// QVR BEGIN: a skin's normal map made on a job (vr/vr_normalmaps.cpp "VR_SkinNormalsPost"): TexMgr_LoadNormalMap
 // lets TexMgr_LoadImage32 post it (texmgr_normalasync), which then returns without uploading (texmgr_normalposted);
 // TexMgr_CommitNormalMap uploads it at the join (main thread, all of it)
 static qboolean texmgr_normalasync, texmgr_normalposted;
@@ -1416,7 +1416,7 @@ static byte *TexMgr_PadImageH (byte *in, int width, int height, byte padbyte)
 	return data;
 }
 
-#include "vr/iw/gl_texmgr_upload.c" // QVR: a 2D texture's levels: one immutable storage, a pixel buffer (vr_tex_upload)
+#include "vr/iw/gl_texmgr_upload.c" // QVR: a 2D texture's levels: one immutable storage made at once
 /*
 ================
 GL_TexImage -- calls glTexImage2D/3D based on texture type
@@ -1442,7 +1442,7 @@ static void GL_TexImage (gltexture_t *glt, GLint level, GLint internalformat, GL
 		break;
 
 	case GL_TEXTURE_2D:
-		// QVR BEGIN: into the storage made at once (vr_tex_upload); the GL's time counted (vr_startup_times)
+		// QVR BEGIN: into the storage made at once; the GL's time counted (vr_startup_times)
 		{
 			double t = Sys_DoubleTime ();
 			if (!TexMgr_UploadLevel (level, width, height, format, type, pixels))
@@ -1606,7 +1606,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	// QVR END
 	glt->compression = internalformat.ratio;
 	GL_Bind (GL_TEXTURE0, glt);
-	TexMgr_UploadBegin (glt, internalformat.id); // QVR: its storage at once (vr_tex_upload)
+	TexMgr_UploadBegin (glt, internalformat.id); // QVR: its storage at once
 	GL_TexImage (glt, 0, internalformat.id, glt->width, glt->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
 
 	// upload mipmaps
@@ -1632,7 +1632,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			VR_TRACY_SCOPE ("texture mips made and uploaded"); // QVR: Tracy builds only (self time: the CPU's mips)
 			double tmips = Sys_DoubleTime (), tmade = 0.0; // QVR: load timing (vr_startup_times: the mips' share)
 			if (VR_TexMipsMode () && glt->depth == 1) // QVR: made by row bands on the job pool, the same bytes (vr_tex_mips_jobs)
-				tmade = TexMgr_UploadMipsBands (glt, (byte *) data, internalformat.id, coveragemip, coverage, VR_TexMipsMode () == 2);
+				tmade = TexMgr_UploadMipsBands (glt, (byte *) data, internalformat.id, coveragemip, coverage);
 			else
 			// QVR END
 			for (miplevel=1; mipwidth > 1 || mipheight > 1; miplevel++)
@@ -1654,12 +1654,10 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 				{
 					VR_AlphaCoverageMip ((const byte *) data, coveragemip, mipwidth * mipheight, coverage);
 					GL_TexImage (glt, miplevel, internalformat.id, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, coveragemip);
-					VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, coveragemip); // QVR: `vr_tex_mips_info hash`
 				}
 				else
 				{
 					GL_TexImage (glt, miplevel, internalformat.id, mipwidth, mipheight, GL_RGBA, GL_UNSIGNED_BYTE, data);
-					VR_TexMipsHashLevel (miplevel, mipwidth, mipheight, (const byte *) data); // QVR: `vr_tex_mips_info hash`
 				}
 				// QVR END
 			}
@@ -1671,7 +1669,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 			// QVR END
 		}
 	}
-	TexMgr_UploadEnd (); // QVR: the buffered levels sent (vr_tex_upload 2)
+	TexMgr_UploadEnd (); // QVR: the GL's time counted (vr_startup_times)
 
 	// set filter modes
 	TexMgr_SetFilterModes (glt);

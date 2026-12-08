@@ -2,7 +2,7 @@
 // Moved as it was out of r_alias.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-// QVR: a batch of posed models (R_AliasPosedJoin: the world's, vr_alias_batch_posed): each instance's entity, and the
+// QVR: a batch of posed models (R_AliasPosedJoin: the world's): each instance's entity, and the
 // batch's bones, each instance's after the last's (its poses offset to them: R_FlushAliasInstances)
 static const entity_t *aliasinstents[MAX_ALIAS_INSTANCES];
 // QVR (C5f, QUEST_OPTIMISATIONS.md 6zq): your body under vr_gl_alias_body 2 (R_AliasLightFinishBody): its dynamic lights added flat
@@ -33,11 +33,11 @@ static struct {
 // (its gun offsets follow the camera's axes).
 #define ALIASDEPTH_CACHE_SIZE	4096	// a power of two
 #define ALIASDEPTH_CACHE_PROBES	16
-// vr_shadow_setup_share (R_AliasDepthShare) 1 or 2 also keeps each caster's whole instance (its pose, matrix, zero
+// vr_shadow_setup_share (R_AliasDepthShare) 1 also keeps each caster's whole instance (its pose, matrix, zero
 // blend, depth-only data, motion slots: the same for every light) and its swing rows (r_lerpmodels 3), copied into the
 // other lights' batches; and the first eye's scene takes the pass's lerp and matrices for the same entities instead of
-// setting them up again (R_AliasTransformShared: R_AliasTransform is the same for a light and an eye; 2 sets them up
-// anyway and compares). 0: only the lerp and the matrix, as before.
+// setting them up again (R_AliasTransformShared: R_AliasTransform is the same for a light and an eye). 0: only the
+// lerp and the matrix, as before.
 typedef struct {
 	const entity_t	*ent;
 	const qmodel_t	*model;
@@ -60,12 +60,10 @@ static aliasdepthentry_t	aliasdepthcache[ALIASDEPTH_CACHE_SIZE];
 static int					aliasdepthgen; // the pass's (0: none)
 static int					aliasdepthgens; // the last pass's
 static int					aliasdepthhits, aliasdepthmisses; // the last passes' (R_AliasDepthCacheStats)
-static int					aliasdepthshare; // vr_shadow_setup_share: 0 off, 1 on, 2 the first eye's checked
+static int					aliasdepthshare; // vr_shadow_setup_share: 0 off, 1 on
 static int					aliasdepthkeep; // this pass keeps the casters' swing rows (none of the eyes' kept ones to clear)
 static int					aliasdepthlast; // the frame's last pass's gen, for the first eye (R_AliasTransformShared); 0 none
 static int					aliaseyemode; // (the eyes' cache's, below)
-enum { ADS_TAKEN, ADS_CHECKED, ADS_BAD, ADS_NUMSTATS };
-static int					aliasdepthsharestats[ADS_NUMSTATS];
 
 /*
 =================
@@ -99,15 +97,7 @@ void R_AliasDepthCacheEnd (void)
 
 void R_AliasDepthShare (int mode)
 {
-	aliasdepthshare = mode < 0 ? 0 : mode > 2 ? 2 : mode;
-}
-
-void R_AliasDepthShareStats (int *taken, int *checked, int *bad)
-{
-	*taken = aliasdepthsharestats[ADS_TAKEN];
-	*checked = aliasdepthsharestats[ADS_CHECKED];
-	*bad = aliasdepthsharestats[ADS_BAD];
-	memset (aliasdepthsharestats, 0, sizeof (aliasdepthsharestats));
+	aliasdepthshare = mode != 0;
 }
 
 void R_AliasDepthCacheStats (int *hits, int *misses)
@@ -159,7 +149,7 @@ static aliasdepthentry_t *R_AliasDepthSlot (const entity_t *e, qboolean *hit)
 // first eye draws the hands before the body, the second after; r_perf_off 134217728: every view entity's, as before).
 // Never: cl.viewent (its gun offsets
 // follow the eye's axes), the views through teleporters, the shadow maps, r_showtris/r_showbboxes, the spectator's view,
-// the drawn moves' log. Mode 2 (the check): the second eye sets everything up anew and compares (vr_alias_eye_cache_stats).
+// the drawn moves' log.
 #define ALIASEYE_CACHE_SIZE		2048	// a power of two
 #define ALIASEYE_CACHE_PROBES	16
 typedef struct {
@@ -188,14 +178,7 @@ typedef struct {
 static aliaseyeentry_t	aliaseyecache[ALIASEYE_CACHE_SIZE];
 static int				aliaseyegen;	// the frame's (0: none)
 static int				aliaseyegens;	// the last frame's
-// aliaseyemode (declared above, with the shadow casters' cache): 0 off, 1 the first eye (kept), 2 the second (reused), 3
-// the second (checked)
-
-// vr_alias_eye_cache_stats: what the second eyes found since the last call; the check's mismatches by part
-enum { AEYE_HIT, AEYE_TRANSFORM_ONLY, AEYE_MISS, AEYE_CHECKED, AEYE_BAD_LERP, AEYE_BAD_MATRIX, AEYE_BAD_LIGHT,
-	AEYE_BAD_COUNTS, AEYE_BAD_VR, AEYE_BAD_SMOOTH,
-	AEYE_FINISH_KEPT, AEYE_FINISH_REDO, AEYE_INST_VIEW, AEYE_INST_LATE, AEYE_BAD_FINISH, AEYE_NUMSTATS }; // eyerepeat: the second eye's light finishes taken and made again, its instance data made again (a view entity's; one culled in the first eye), the check's finishes that differ
-static int				aliaseyestats[AEYE_NUMSTATS];
+// aliaseyemode (declared above, with the shadow casters' cache): 0 off, 1 the first eye (kept), 2 the second (reused)
 
 void R_AliasEyeCacheBegin (int mode)
 {
@@ -217,14 +200,6 @@ void R_AliasEyeCacheEnd (void)
 	aliaseyemode = 0;
 	aliaseyegen = 0;
 	aliasdepthlast = 0; // QVR: (the frame's shadow casters' set-ups: R_AliasTransformShared)
-}
-
-void R_AliasEyeCacheStats (int *out, int count)
-{
-	int i;
-	for (i = 0; i < count && i < AEYE_NUMSTATS; i++)
-		out[i] = aliaseyestats[i];
-	memset (aliaseyestats, 0, sizeof (aliaseyestats));
 }
 
 // e's entry this frame (*found: the first eye's), the slot to keep it in (the first eye), or NULL (not kept)
@@ -255,8 +230,6 @@ static aliaseyeentry_t *R_AliasEyeSlot (entity_t *e, qboolean *found)
 			return s;
 		}
 	}
-	if (aliaseyemode != 1)
-		aliaseyestats[AEYE_MISS]++;
 	return NULL;
 }
 
@@ -265,8 +238,7 @@ static aliaseyeentry_t *R_AliasEyeSlot (entity_t *e, qboolean *found)
 // before when nothing it is made from changed: the same model, frame, skin, alpha, effects and colormap, the same
 // transform (bit for bit), the same light styles and dynamic lights, and it was set up in the frame before. Made anew:
 // your own models (view entities: hands, body, gear follow you), cl.viewent, the views through teleporters, the shadow
-// maps' casters, anything glowing (the force grab's and the weapons' glows pulse) or with a morph. Mode 2 (the check):
-// made anew and compared (vr_alias_frame_cache_stats).
+// maps' casters, anything glowing (the force grab's and the weapons' glows pulse) or with a morph.
 #define ALIASFRAME_CACHE_SIZE	2048	// a power of two
 #define ALIASFRAME_CACHE_PROBES	16
 typedef struct {
@@ -285,17 +257,6 @@ typedef struct {
 static aliasframeentry_t	aliasframecache[ALIASFRAME_CACHE_SIZE]; // seat-shared: keyed by entity pointer (each seat's client has its own entities) and host frame
 static unsigned			aliasframelightkey;		// the light styles' and dynamic lights' hash this frame // seat-shared: the frame's light hash
 static int				aliasframelightframe = -1;	// the host frame it was taken in // seat-shared: the frame's light hash
-enum { AFRAME_HIT, AFRAME_MADE, AFRAME_CHECKED, AFRAME_BAD, AFRAME_NUMSTATS };
-static int				aliasframestats[AFRAME_NUMSTATS]; // seat-shared: the cache's stats
-
-void R_AliasFrameCacheStats (int *out, int count)
-{
-	int i;
-	for (i = 0; i < count && i < AFRAME_NUMSTATS; i++)
-		out[i] = aliasframestats[i];
-	memset (aliasframestats, 0, sizeof (aliasframestats));
-}
-
 static unsigned R_AliasFrameLightKey (void)
 {
 	if (aliasframelightframe != host_framecount)
@@ -343,32 +304,13 @@ static qboolean R_AliasFrameInstance (entity_t *e, const float model_matrix[16],
 		return false;
 	if (s->ent == e && s->seen >= host_framecount - 1 && s->model == e->model && s->frame == e->frame
 		&& s->skinnum == e->skinnum && s->alpha == e->alpha && s->effects == e->effects && s->colormap == e->colormap
-		&& (s->lightkey == key || mode == 2) && !memcmp (s->matrix, model_matrix, sizeof (s->matrix)))
+		&& s->lightkey == key && !memcmp (s->matrix, model_matrix, sizeof (s->matrix)))
 	{
 		s->seen = host_framecount;
-		if (mode == 1)
-		{
-			*out = s->vr;
-			aliasframestats[AFRAME_HIT]++;
-			return true;
-		}
-		VR_AliasInstance (e, model_matrix, hdr, 1, out); // the check
-		aliasframestats[AFRAME_CHECKED]++;
-		if (memcmp (out, &s->vr, sizeof (*out)))
-		{
-			const float *f = (const float *) out, *k = (const float *) &s->vr;
-			int n;
-			for (n = 0; n < (int) (sizeof (*out) / sizeof (float)) && !memcmp (f + n, k + n, sizeof (float)); n++)
-				;
-			if (aliasframestats[AFRAME_BAD]++ < 8)
-				Con_Printf ("vr_alias_frame_cache check: %s's instance data differs from float %d (%g, kept %g)\n",
-					e->model->name, n, f[n], k[n]);
-		}
-		s->vr = *out;
+		*out = s->vr;
 		return true;
 	}
 	VR_AliasInstance (e, model_matrix, hdr, 1, out);
-	aliasframestats[AFRAME_MADE]++;
 	if (out->glow[0] != 0.f || out->ambient[2][3] != 0.f) // glowing or morphing (VR_AliasMorph): made each frame
 	{
 		s->ent = NULL;
@@ -389,12 +331,6 @@ static qboolean R_AliasFrameInstance (entity_t *e, const float model_matrix[16],
 	return true;
 }
 
-// The check (mode 3): a part set up anew against the first eye's
-static void R_AliasEyeCompare (const void *a, const void *b, size_t size, int stat)
-{
-	if (memcmp (a, b, size))
-		aliaseyestats[stat]++;
-}
 
 /*
 =================

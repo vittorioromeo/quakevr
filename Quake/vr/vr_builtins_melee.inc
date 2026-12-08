@@ -848,7 +848,7 @@ void PF_botflatpose()
     // (its standing eye height, the default player's as its body is drawn: units::botEyeUnits)
     in.eyeHeight = za::max(1.f, units::botEyeUnits() / units::metresToUnits());
     // (botliearms) lying: its hands off its lying body, under the head every client draws it with (vr_server.cpp botHead)
-    in.lying = vr_bot_lie_arms.value != 0.f ? botLyingShare(e) : 0.f;
+    in.lying = botLyingShare(e);
     in.drawnEye = in.eye + glm::vec3{0.f, 0.f, units::botEyeRaise(static_cast<float>(DEFAULT_VIEWHEIGHT) - e->v.mins[2])};
     flatplay::BotPoseOut out;
     flatplay::poseBot(in, out);

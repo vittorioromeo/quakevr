@@ -2324,17 +2324,6 @@ extern "C" int VR_AnimSmoothReplay(int channel, int kept, int count, int newbatc
     return static_cast<int>(at);
 }
 
-extern "C" int VR_AnimSmoothRowsEqual(int channel, int first, int kept, int count)
-{
-    const za::Vector<glm::vec4>& swing = swingsOf(channel);
-    if (count <= 0)
-    {
-        return 1;
-    }
-    return ZA_MEMCMP(swing.data() + first, batches.kept.data() + kept, sizeof(glm::vec4) * static_cast<za::SizeT>(count)) ==
-           0;
-}
-
 extern "C" int VR_AnimSmooth(
     const entity_t* e,
     const void*     aliashdr,

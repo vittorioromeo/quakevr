@@ -1268,8 +1268,7 @@ struct WorldCasters
     float               reach = -1.f; // collected for: the world's surfaces within `reach` of `center` (-1: none yet)
     za::Vector<za::U32> indices;
 };
-za::Array<WorldCasters, MAX_DLIGHTS> worldCasters;   // by cl_dlights slot
-int worldCastersKept = 0, worldCastersCollected = 0; // since the last vr_shadow_caster_stats
+za::Array<WorldCasters, MAX_DLIGHTS> worldCasters; // by cl_dlights slot
 int casterCacheOverride = -1; // vr_shadow_layered_check casters: the mode it draws with (-1: vr_shadow_caster_cache's)
 
 // The world's casters of dynamic light `slot` (its sphere: center, reach) into `indices`.
@@ -1287,11 +1286,10 @@ void collectWorldCached(int slot, const glm::vec3& center, float reach)
         glm::distance(center, wc.center) + reach <= wc.reach)
     {
         indices = wc.indices;
-        worldCastersKept++;
         return;
     }
-    // Collected before: a light that moves, grows or comes and goes here. (vr_shadow_caster_cache 2: the wider set
-    // collected every frame, a check that it draws the same shadows as the exact one.)
+    // Collected before: a light that moves, grows or comes and goes here. (vr_shadow_layered_check's "casters": the
+    // wider set collected every frame, compared with the exact one's.)
     const bool changed = wc.reach >= 0.f || mode >= 2.f;
     wc.world           = cl.worldmodel;
     wc.generation      = worldGeneration();
@@ -1299,7 +1297,6 @@ void collectWorldCached(int slot, const glm::vec3& center, float reach)
     wc.reach           = reach + (changed ? worldCasterMargin : 0.f);
     collectWorld(cl.worldmodel->nodes, wc.center, wc.reach);
     wc.indices = indices;
-    worldCastersCollected++;
 }
 
 // Spot lights (lighting::dlightSpot): valid while the slot holds the same light (its key and
@@ -1409,9 +1406,7 @@ mem::Scratch<ShadowScratch> shadowScratch{"shadow lights"};
 // teleporter, its camera's (`eye`: the shadow pass is the camera's, shadowonce), not the gate view's leaf.
 [[nodiscard]] const byte* viewPVS(const glm::vec3& eye)
 {
-    mleaf_t* leaf = portals::viewing() && vr_shadow_once.value != 0.f
-                        ? Mod_PointInLeaf(const_cast<float*>(&eye.x), cl.worldmodel)
-                        : r_viewleaf;
+    mleaf_t* leaf = portals::viewing() ? Mod_PointInLeaf(const_cast<float*>(&eye.x), cl.worldmodel) : r_viewleaf;
     if (!leaf || leaf->contents == CONTENTS_SOLID)
     {
         return nullptr;
@@ -2057,7 +2052,6 @@ int  renderedFrame = -1;
 int renderedSeat = 0;
 // seat-shared: the last pass's faces were culled to its view (no view through a gate seen to come)
 bool renderedCulled = false;
-bool renderedPortal = false; // (vr_shadow_once 0) the last pass was a view through a gate's
 // seat-shared: the passes so far, every seat's (lighting::shadowPasses)
 int shadowPassCount = 0;
 // seat-shared: indexed by seat, each seat's last pass's game time (splitshadow: its own passes' time step; a later seat
@@ -2102,70 +2096,6 @@ void layeredCheck_f()
         Con_Printf("vr_shadow_layered_check: no layered shadows here (%s), compared with themselves\n",
                    gl_viewport_layer_able ? "no program yet" : "no GL_ARB_shader_viewport_layer_array or AMD/NV one");
     }
-}
-
-// vr_alias_eye_cache_stats: the second eyes' models since the last call (r_alias.c R_AliasEyeSlot): set up by the first
-// eye in full, the transform only (culled there), not at all; while vr_alias_eye_cache 2, the parts set up again that
-// differ from the first eye's (none expected).
-void eyeCacheStats_f()
-{
-    int s[15] = {};
-    R_AliasEyeCacheStats(s, 15);
-    Con_Printf("vr_alias_eye_cache_stats (vr_alias_eye_cache %g): second eye %d found, %d transform only, %d not found\n",
-               static_cast<double>(vr_alias_eye_cache.value),
-               s[0],
-               s[1],
-               s[2]);
-    Con_Printf("  checked %d: differ lerp %d, matrix %d, light %d, counts %d, instance %d, smooth rows %d\n",
-               s[3],
-               s[4],
-               s[5],
-               s[6],
-               s[7],
-               s[8],
-               s[9]);
-    // eyerepeat: what the second eye still makes (its light finished: a view entity's, Quake's flat dynamic lights;
-    // its instance data: a view entity's, one culled in the first eye), and the check's finished lights that differ
-    Con_Printf(
-        "  second eye: light finish kept %d, made %d; instance data made %d (your hands; view entities), %d (culled in the first); "
-        "checked: finish differs %d\n",
-        s[10],
-        s[11],
-        s[12],
-        s[13],
-        s[14]);
-    int taken = 0, checked = 0, bad = 0;
-    R_AliasDepthShareStats(&taken, &checked, &bad);
-    Con_Printf("  first eye (vr_shadow_setup_share %g): %d transforms from the shadow pass, %d checked, %d differ\n",
-               static_cast<double>(vr_shadow_setup_share.value),
-               taken,
-               checked,
-               bad);
-}
-
-// vr_alias_frame_cache_stats (questperf2): the models' instance data since the last call (r_alias.c
-// R_AliasFrameInstance): kept from the frame before, made anew; while vr_alias_frame_cache 2, checked and differing.
-void frameCacheStats_f()
-{
-    int s[4] = {};
-    R_AliasFrameCacheStats(s, 4);
-    Con_Printf("vr_alias_frame_cache_stats (vr_alias_frame_cache %g): %d kept, %d made, %d checked, %d differ\n",
-               static_cast<double>(vr_alias_frame_cache.value),
-               s[0],
-               s[1],
-               s[2],
-               s[3]);
-}
-
-// vr_shadow_caster_stats: since the last call, the dynamic lights' world caster sets kept and collected
-// (vr_shadow_caster_cache, collectWorldCached).
-void casterStats_f()
-{
-    Con_Printf("vr_shadow_caster_stats (vr_shadow_caster_cache %g): dynamic lights' world casters %d kept, %d collected\n",
-               static_cast<double>(vr_shadow_caster_cache.value),
-               worldCastersKept,
-               worldCastersCollected);
-    worldCastersKept = worldCastersCollected = 0;
 }
 
 // An atlas' depth, read back.
@@ -2403,20 +2333,15 @@ extern "C" void VR_RenderShadowMaps(void)
     // camera, and the views through teleporters (drawn before their camera's own: the pass is the camera's even then,
     // its lights round portals::cameraOrigin, every face drawn). Each seat has its own client's lights and casters.
     // A pass culled to its view (none through a gate came first) is made again, unculled, should one come after.
-    // (vr_shadow_once 0, a check: as before, each view through a gate made its own pass round its camera, culled to its
-    // frustum, and the camera after them another)
-    const bool once    = vr_shadow_once.value != 0.f;
     const bool portal  = portals::viewing();
     const int  seatNow = seat::current().index;
-    if (renderedFrame == host_framecount && renderedSeat == seatNow &&
-        (once ? !(portal && renderedCulled) : !portal && !renderedPortal))
+    if (renderedFrame == host_framecount && renderedSeat == seatNow && !(portal && renderedCulled))
     {
         return;
     }
     renderedFrame  = host_framecount;
     renderedSeat   = seatNow;
-    renderedPortal = portal;
-    cullToView     = !once || (!portal && portals::viewCount(0) == 0);
+    cullToView     = !portal && portals::viewCount(0) == 0;
     renderedCulled = cullToView;
     ++shadowPassCount;
     QVR_GPU_PROFILE("shadow maps");
@@ -2424,8 +2349,7 @@ extern "C" void VR_RenderShadowMaps(void)
     const float  dt       = static_cast<float>(za::clamp(vr_gametime - lastTime[seatNow], 0.0, 0.1));
     lastTime[seatNow]     = vr_gametime;
 
-    const glm::vec3 eye = once ? portals::cameraOrigin()
-                               : glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    const glm::vec3 eye = portals::cameraOrigin();
     selectPortalLights(eye);
     // (r_drawworld's cheat-safe test as R_SetupView makes it, after this pass: its flag here was the last view's, false
     // before a session's first view of a world: that frame had no shadows and freed the atlases, the next made them
@@ -3777,11 +3701,7 @@ void lighting::init()
     Cmd_AddCommand("vr_light_test", lightTest_f);
     Cmd_AddCommand("vr_light_probe", lightProbe_f);
     Cmd_AddCommand("vr_shadow_layered_check", layeredCheck_f);
-    Cmd_AddCommand("vr_alias_eye_cache_stats", eyeCacheStats_f);
-    Cmd_AddCommand("vr_alias_frame_cache_stats", frameCacheStats_f);
-    Cmd_AddCommand("vr_alias_cull_stats", R_AliasCullStats);
     Cmd_AddCommand("vr_oit_stats", R_OITStats);
-    Cmd_AddCommand("vr_shadow_caster_stats", casterStats_f);
     Cvar_SetCallback(&vr_alpha_coverage, onAlphaCoverage);
     ao::init();
     aliasprep::init();

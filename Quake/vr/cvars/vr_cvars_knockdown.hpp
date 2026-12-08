@@ -35,7 +35,6 @@ extern cvar_t vr_knockdown_shove_topple_angle;
 extern cvar_t vr_knockdown_shove_topple_time;
 extern cvar_t vr_knockdown_shove_feet_lag;
 extern cvar_t vr_knockdown_shove_max_spin;
-extern cvar_t vr_knockdown_wall_stop;
 extern cvar_t vr_knockdown_shove_ledge_topple;
 extern cvar_t vr_knockdown_shove_ledge_push;
 extern cvar_t vr_knockdown_shove_ledge_over;

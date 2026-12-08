@@ -23,7 +23,7 @@ enum class Frame : int
 
 // Once per frame, after the backend's tracking (and a take's playback, which replays the runtime's own numbers):
 // turns the hands' angular velocity into the tracking space and, for a pose moved off the grip
-// (vr_controller_legacy_pose), redoes its linear velocity's lever term with it (the backend's toLegacyPose used the
+// (the legacy controller pose), redoes its linear velocity's lever term with it (the backend's toLegacyPose used the
 // runtime's). `runtime`: the runtime's name (a take's "source" while it plays): it seeds vr_angvel_frame -1.
 void fix(TrackingState& t, const char* runtime);
 

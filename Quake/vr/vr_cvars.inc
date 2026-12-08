@@ -272,8 +272,8 @@ QVR_CVAR(vr_mock_armpump_amp, "0.2", CVAR_NONE)
 QVR_CVAR(vr_mock_armpump_sync, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_armpump_tilt, "0", CVAR_NONE)
 QVR_CVAR(vr_mock_armpump_one, "0", CVAR_NONE)
-// Mock backend: 1 reports the grip's (the palm's) velocity too, as the OpenXR backend does for a Touch controller with
-// vr_controller_legacy_pose (throws then go with the palm, as in the headset); 0 (the default): the raw pose's only.
+// Mock backend: 1 reports the grip's (the palm's) velocity too, as the OpenXR backend does for a Touch controller
+// (throws then go with the palm, as in the headset); 0 (the default): the raw pose's only.
 QVR_CVAR(vr_mock_grip_velocity, "0", CVAR_NONE)
 // Mock backend: 1 reports the hands' angular velocity in the controller's own frame (vr_angvel_local_pitch), and the
 // legacy pose's velocity made with it, as VirtualDesktopXR 1.0.10 with the OpenXR backend's toLegacyPose does; its
@@ -385,7 +385,6 @@ QVR_CVAR(vr_bot_swing_windup, "0.3", CVAR_NONE)    // seconds a bot's melee swin
 QVR_CVAR(vr_bot_navmesh, "0", CVAR_ARCHIVE)       // 1: bots walk the navmesh (the follower, NAVMESH.md 23) to a player they saw within vr_bot_navmesh_range, to a goal their waypoints have no route to, or when the waypoint route is much longer; FrikBot's waypoints otherwise and always in water (QC frikbot/bot_nav.qc); 0: FrikBot's waypoints only (as before)
 QVR_CVAR(vr_bot_dual_wield, "1", CVAR_NONE)       // bots hold a second weapon that pairs with their main one (the players' and armed humanoids' rule, QC VR_AG_Pairs) in their off hand and fire both (MP bots phase 1); 0: their off hand only punches and grabs (MP B11 part 4)
 QVR_CVAR(vr_pmove_bots, "1", CVAR_NONE)            // bots (FrikBot) walk through vr_pmove.cpp's moves as players do, their stick (QC .movevect) as a move each frame (MP_PLAN B11 part 3, part 3: one movement code); 0, the fallback: FrikBot's own copy of Quake's physics in QuakeC (bot_phys.qc)
-QVR_CVAR(vr_pmove_own, "1", CVAR_NONE)             // this game's own player (single player, a listen host's) walks through vr_pmove.cpp's moves as a remote client's do, one move a frame (MP_PLAN B11b: one movement module; on by default, his call 2026-11-16); 0, the fallback: sv_phys.c's SV_WalkMove and QuakeC's PlayerPreThink, as before
 QVR_CVAR(vr_pmove_trace, "0", CVAR_NONE)           // debug, tests: 1 each server frame prints the players' walk state after their physics ("pmtrace: ..."), to compare two runs frame by frame (B11b)
 QVR_CVAR(vr_mp_avatar_draw, "1", CVAR_NONE)        // the other players' hands and held weapons drawn where their clients drew them (vr_mpavatar.cpp; multiplayer); 0: not drawn
 QVR_CVAR(vr_mp_holsters_on_body, "1", CVAR_NONE)  // the other players' holstered guns and sheaths placed on their bodies as drawn here, where yours sit on yours (vr_mpavatar.cpp solveBotGear, as a bot's); 0: as their clients drew them (fbmisc1123)
@@ -518,7 +517,6 @@ QVR_CVAR(vr_spectator_fov, "130", CVAR_ARCHIVE)        // spectator camera: hori
 QVR_CVAR(vr_spectator_scale, "1", CVAR_ARCHIVE)    // spectator camera: its resolution, times the window's (0.25 .. 2)
 QVR_CVAR(vr_spectator_rate, "60", CVAR_ARCHIVE)        // spectator camera: drawn every frame (1), every 2nd or 3rd (2, 3), or at most this many times a second (more than 3); the window shows the last between
 QVR_CVAR(vr_spectator_skip_hidden, "1", CVAR_ARCHIVE)  // spectator camera: 1 not drawn while the desktop window is minimized or hidden (nothing to see; drawn again the frame it shows; the menus' preview keeps it drawn while a menu shows it); 0 always drawn
-QVR_CVAR(vr_mirror_skip_hidden, "1", 0)                 // desktop mirror: 1 not drawn (nor its copy of the UI) while the window is minimized or hidden (the headset's images unchanged); 0 always drawn (audit_pc's A/B)
 QVR_CVAR(vr_spectator_bullettime_fx, "1", CVAR_ARCHIVE) // 1: bullet time's colour, tint and darkened edges in the spectator camera; 0: its normal look (headset unchanged)
 QVR_CVAR(vr_spectator_preview, "1", CVAR_ARCHIVE)      // spectator camera: a small preview of its image in the headset's menus while it is on (bottom left, above its switch; vr_menuui.cpp)
 QVR_CVAR(vr_spectator_aa, "1", CVAR_ARCHIVE)           // spectator camera: 1 the window's MSAA (vid_fsaa), as the eyes; 0 none
@@ -829,47 +827,28 @@ QVR_CVAR(vr_xr_foveation_probe, "0", CVAR_NONE)
 QVR_CVAR(vr_xr_panel, "", CVAR_ARCHIVE)
 // The status box warns that the eyes are rendered too large (and says what lowers them) over this many times the
 // panel's pixels (vr_xr_panel; 0 never) or, the panel unknown, over vr_xr_res_warn_mpx million pixels an eye (0 never).
-// 1: each eye's image acquired from the runtime only once its scene is drawn (before the post-processing writes it):
-// the runtime's wait for the image (SteamVR's OpenGL path: its copy out of it) overlaps the scene's drawing; 0 before
-// the scene (the old order, for comparison).
-QVR_CVAR(vr_xr_late_acquire, "1", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Second Eye's Model Set-up: 1 each animated model's eye-independent set-up (its lerp, transform,
 // light at its origin, instance data; r_alias.c R_AliasEyeSlot) made in the first eye's scene and reused by the
-// second's; 0 made again for each eye; 2 made again and compared with the first eye's (vr_alias_eye_cache_stats)
+// second's; 0 made again for each eye.
 QVR_CVAR(vr_alias_eye_cache, "1", CVAR_NONE)
-// Debug > Profiling > Still Models' Set-up Check (questperf2): 1 a model's instance data (VR_AliasInstance)
-// kept from the frame before while nothing it is made from changed (r_alias.c R_AliasFrameInstance: the same model,
-// frame, skin, transform, light styles and dynamic lights; not your own models, glows or morphs); 0 made every frame;
-// 2 made again and compared (vr_alias_frame_cache_stats).
+// (questperf2) 1 a model's instance data (VR_AliasInstance) kept from the frame before while nothing it is made from
+// changed (r_alias.c R_AliasFrameInstance: the same model, frame, skin, transform, light styles and dynamic lights;
+// not your own models, glows or morphs); 0 made every frame.
 QVR_CVAR(vr_alias_frame_cache, "0", CVAR_NONE)
-// Debug > Profiling and Memory > Keep Crates' and Rocks' Layouts: 1 the last plan of the crates and of the rocks and
-// bricks kept for the session and taken again while its key is the same (vr_debris.hpp PlanKey: the map's name, files
-// and geometry, every vr_crate*, vr_debris*, vr_place_* setting, the entities' boxes at the plan): a restart of the map
-// (a death) skips the planning (200-250 ms in AD's big maps); 0 planned at every load, as before. The same layout either way.
-QVR_CVAR(vr_place_keep, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Shadow Caster Set-up Shared: 1 each animated shadow caster's whole instance (pose, matrix,
 // zero blend, swing rows) made once for the frame's shadow lights and copied into the others' batches, its depth draws
 // with no textures bound (no fragment shader reads them), and the first eye's scene taking the shadow pass's lerp and
 // matrices for the same models (r_alias.c R_AliasTransformShared); 0 as before (only the lerp and the matrix shared by the
-// lights); 2 also the first eye's worked out again and compared (vr_alias_eye_cache_stats). The same images either way.
+// lights). The same images either way.
 QVR_CVAR(vr_shadow_setup_share, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Cull Posed Models: 1 the IK-posed models (your body, its mirror image, the jointed hands,
 // the ragdolls) culled out of each eye's view and each shadow face by their bones' box (r_alias.c R_AliasPosedBox); 0 drawn
-// into every view and face, as before; 2 as 1, each one culled skinned again on the CPU and checked to be wholly outside
-// (vr_alias_cull_stats prints the culls by model and any wrongly culled).
+// into every view and face, as before.
 QVR_CVAR(vr_alias_cull_posed, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Your Models First: 1 your own opaque models (hands, body, held, holstered, worn) drawn
-// before the world in each view, so that the world's depth pre-pass and costly shading skip the pixels they cover (the
-// same picture: opaque, depth-tested draws in either order; skins with blended texels and holey models stay after the
-// world: r_alias.c R_AliasDrawsFirst); 0 after the world's, as before (the A/B).
-QVR_CVAR(vr_alias_player_first, "1", CVAR_NONE)
 // Graphics > Models "Near Models First" (questspikes4): the world's opaque models within this many units of the eye
 // (their bounds) drawn before the world too, armour shells before their wearers (vr_render.cpp VR_AliasPlayerFirst);
 // the same picture. 0: after the world, as before. Standalone sets it (the Quest's up-close GPU).
 QVR_CVAR(vr_alias_near_first, "0", CVAR_ARCHIVE)
-// Debug > Profiling and Memory > Own Models Pre-pass: 1 your hands and what they hold drawn into the depth first (as your
-// body and the world's models are), then shaded once a pixel (not while a gun morphs); 0 shaded as drawn (the A/B).
-QVR_CVAR(vr_alias_prepass_own, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Body Pre-pass: (C5c, QUEST_OPTIMISATIONS.md 6zn) 1 your body (and its mirror image) drawn into
 // the depth first, then shaded once a pixel, as before; 0 shaded as drawn: its skinning run once a view, not twice (the
 // Quest preset's choice when it measures faster: a tiler's own hidden surface removal does the pre-pass's work).
@@ -884,20 +863,8 @@ QVR_CVAR(vr_debug_head_height, "1.65", CVAR_NONE) // questspikes4: the posed hea
 QVR_CVAR(vr_debug_hands_front, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Keep Light Casters: 1 each dynamic light's world shadow casters kept between frames
 // while it stays inside the sphere they were collected for (a moving light's collected 24 units wider; vr_lighting.cpp
-// collectWorldCached; vr_shadow_caster_stats); 0 collected again for each light each frame; 2 (a check) the wider set
-// collected for every light every frame. The same images either way.
+// collectWorldCached); 0 collected again for each light each frame. The same images either way.
 QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Upscale the Scene Directly: 1 the window's view, when nothing warps it (no water warp,
-// blood, colour blend or flat TAA), handed to vr_flat_upscale's FSR/NIS/bilinear as drawn (gl_rmain.c R_WarpScaleView,
-// VR_FlatUpscaleDirect; the perf audit's P-B, ROUND26 "splitshadow"); 0 (a check) copied by the warp pass first, as
-// before. The same images either way.
-QVR_CVAR(vr_flat_upscale_direct, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Shadow Maps Once a Seat: 1 the shadow maps drawn once a frame for each splitscreen seat,
-// at its first view, and sampled by all its views (both eyes, the spectator camera, the views through teleporters: the
-// camera's lights, every face drawn when a teleporter is looked through; vr_lighting.cpp VR_RenderShadowMaps,
-// ROUND26 "shadowonce"); 0 (a check) drawn again for each view through a teleporter, round its own camera, and for the
-// camera after them, as before.
-QVR_CVAR(vr_shadow_once, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Single-Pass Stereo: 1 the opaque world, brush models and the alias models other than
 // the view entities drawn once for both eyes (GL_OVR_multiview2, vr_stereo_single.cpp, docs/vr-port/STEREO.md), the
 // rest per eye from a copy of its layer; 0 every pass per eye. Off by itself with MSAA or without the extension.
@@ -908,22 +875,6 @@ QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
 // questopt6d did (else both cleared at once in the multiview framebuffer); +8 (a debug A/B): the pass's frustum culls
 // nothing (both eyes' PVS still)
 QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
-// Debug > Profiling and Memory > Eyes Straight Into Images (questopt6d): 0 the eyes never drawn straight into the headset's
-// images (vr_stereo.cpp: through the post-process, as single-pass stereo and bloom take them): the A/B of what drawing
-// straight in saves against the same path two-pass; 1 (default) whenever it can (the Quest with its foveation on)
-QVR_CVAR(vr_eye_direct, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Single-Pass Into One Swapchain (questopt6e): 1 (default) on the Quest with
-// vr_stereo_single, both eyes are one swapchain of two-layer images (vr_backend_openxr_frame.cpp; new swapchains when it
-// or vr_stereo_single changes), so the multiview pass draws straight into them with the runtime's foveation and no
-// post-process (vr_stereo.cpp, vr_stereo_single.cpp); 0 an image an eye: single-pass through the post-process (questopt6d)
-QVR_CVAR(vr_xr_eye_array, "1", CVAR_NONE)
-// Debug > Profiling and Memory > Single-Pass Depth Foveated (singlepass): the two-layer image's depth texture made
-// foveated (GL_QCOM_texture_foveated) while the runtime foveates the images: the Adreno foveates a render pass only when
-// every texture attached is (vr_stereo.cpp directDepthFoveation). 0 (default) plain (questopt6e's: the image unfoveated),
-// 1 the bits and the image's and depth's focal points matched, 2 the bits alone. An experiment: the Quest 3's driver
-// refuses every foveated depth texture (GL_FRAMEBUFFER_INCOMPLETE_FOVEATION_QCOM, as C4o found for our own targets), so
-// a refused mode falls back plain after one frame, said on the console (perf_1207/singlepass.md)
-QVR_CVAR(vr_xr_eye_array_depth_fov, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Foveation Bits Log (fovcheck, perf_1207/singlepass.md s8): 1 reads each eye image's
 // GL_QCOM_texture_foveated bits every time it is about to be drawn (vr_stereo.cpp probeFoveation): a console line when an
 // image's bits change, and once a second every image's frames drawn and how many unfoveated (bits 0). 0 (default) off
@@ -937,19 +888,9 @@ QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)
 // Debug > Profiling > World Models Pre-pass: 1 the world's models (monsters, items) drawn into the depth first, then
 // shaded once a pixel (as before); 0 shaded as drawn: a draw a batch less (the A/B; from agent/quest).
 QVR_CVAR(vr_alias_prepass_world, "1", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 0, kept across starts
-// Debug > Profiling > Batch Posed Models: 1 the world's posed models of one model and skin (armed grunts on the
-// authored rig, their armour, ragdolls) drawn as one batch, their bones in one buffer (PC ThinLTO: ragdolls_32_active
-// -0.11 ms GPU, combat_48 even; ROUND25); 0 a batch each, as before.
-QVR_CVAR(vr_alias_batch_posed, "1", CVAR_NONE)
 // The opaque world and brush models' depth pre-pass (r_world.c): 1 drawn first, so their shading runs once a pixel;
 // 0 shaded as drawn (an A/B switch: the Quest 3 gib fight measured no gain, questperf).
 QVR_CVAR(vr_world_prepass, "1", CVAR_NONE)
-// qfov3: under OpenGL ES (the Quest), 1 the brush models drawn from the cull's own commands, without the gather's and
-// the arrays' merge's compute between the draws, so that an eye is one render pass on the tiler (no reloads; the
-// runtime's foveation reaches the whole scene; the arrays' merges dispatched before the eye's clear from the last
-// frame's plans); 2 the same, the arrays' calls never merged (an A/B switch: twice the draws); 0 gathered and merged
-// between the draws as before. No effect on the PC.
-QVR_CVAR(vr_gl_one_pass, "1", CVAR_NONE)
 // qlrz, a probe: 0 GL_SAMPLE_SHADING never enabled (Ironwail enables it throughout; its rate is vid_fsaamode's).
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
 // Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the
@@ -1136,9 +1077,6 @@ QVR_CVAR(vr_move_doubletap_window, "0.3", CVAR_ARCHIVE) // seconds: the first pu
 // The least speed (units a second) a push just past the deadzone asks on the ground (vr_input.cpp moveMinSpeed): -1
 // a little over what Quake's ground friction lets you hold (44: asked less, you stand), 0 none (from 0).
 QVR_CVAR(vr_move_min_speed, "-1", CVAR_ARCHIVE)
-// 1: the moving stick as before the response above (2026-10-25): each axis past vr_deadzone, straight, cl_forwardspeed
-// (times cl_movespeedkey running) unclamped. Replays of takes recorded before it set it (vr_motion_play.cpp applySettings).
-QVR_CVAR(vr_move_legacy, "0", CVAR_NONE)
 QVR_CVAR(vr_debug_stick, "0", CVAR_NONE) // Debug: twice a second, the moving stick's push, the speed asked and moved (vr_input.cpp stickDebug)
 // Ways to the menu besides the controller's menu button, which some controllers and runtimes never pass to the game
 // (Pico controllers under SteamVR: player report, archive/ROUND22.md "Menu on any controller"). Each is a press of the menu
@@ -1151,9 +1089,8 @@ QVR_CVAR(vr_menu_button, "1", CVAR_ARCHIVE)
 // wands, WMR, simple). Read when the VR session starts.
 QVR_CVAR(vr_xr_vendor_profiles, "1", CVAR_ARCHIVE)
 // Controller rotation offsets, the released values: tuned for OpenVR's raw controller pose, which
-// the OpenXR backend reproduces from the grip pose with vr_controller_legacy_pose 1 (Touch, Quest
-// and Index controllers), so that they and the weapon offsets line up as in the old engine.
-QVR_CVAR(vr_controller_legacy_pose, "1", CVAR_ARCHIVE)
+// the OpenXR backend reproduces from the grip pose (Touch, Quest and Index controllers), so that
+// they and the weapon offsets line up as in the old engine.
 QVR_CVAR(vr_gunangle, "70", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_gunmodelscale, "0.7", CVAR_ARCHIVE)
 QVR_CVAR(vr_gunmodely, "1.3", CVAR_ARCHIVE)
@@ -1618,7 +1555,6 @@ QVR_CVAR(vr_heap_thread_tidy, "1000", CVAR_ARCHIVE)  // ms: a job worker tidies 
 QVR_CVAR(vr_heap_purge_delay, "0", CVAR_ARCHIVE)  // ms mimalloc (the heap, vr_crtheap.c) keeps freed memory before giving it back to the system: 0 at once (the smallest working set), 1000 mimalloc's own default (loads ~15% quicker, 0.3-1 GB more held after them), -1 never. MIMALLOC_PURGE_DELAY sets the start-up value
 QVR_CVAR(vr_memstats_log, "0", CVAR_NONE)      // seconds between rows of quakevr/profile/memstats_<date>.csv (and one after each map load; 0: off) (60 before vr_cfg_version 202)
 QVR_CVAR(vr_memstats_glscan, "1", CVAR_NONE)       // the memory log's GL object count at each map load (vr_main.cpp countGlForLog): 1 the names glGen* hands out (no object, by the GL spec) not asked about (the same count, 5 ms), 0 every name asked up to 4096 past the last object (13 ms), 2 both, compared (printed)
-QVR_CVAR(vr_load_jobs, "1", CVAR_NONE)            // a map load's work on the job threads, joined where first needed (loadjobs 2026-11-07: the skins' normal maps made or read from the cache, uploaded before the first frame drawn; the held guns' convex pieces cut behind the first frames, vr_box3d_ragdoll.cpp prepareHeldGuns); 0: every step on the main thread as before, for comparing (the same textures: imagehash)
 QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker threads ahead of Mod_LoadTextures' uploads, which take them in order (vr_imgprefetch.cpp; the same pixels; vr_image_prefetch_info); 0: decoded on the main thread at each upload, as before
 // 1 on the Quest (e1m1's first load, ROUND26 "questcheck": the CPU's levels 120 -> 32-46 ms, mips made and uploaded
 // 229-232 -> 147-159 ms), 0 on a PC (the levels' 0.6 ms saved cost 1.3 ms more in their uploads, ROUND26 "skinmips").
@@ -1627,12 +1563,8 @@ QVR_CVAR(vr_texture_prefetch, "1", CVAR_ARCHIVE)   // a map load decodes its tex
 #else
 #define QVR_TEX_MIPS_JOBS_DEFAULT "0"
 #endif
-QVR_CVAR(vr_tex_mips_jobs, QVR_TEX_MIPS_JOBS_DEFAULT, CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes); 0: in place on the main thread, as before (the reference); 2: both, each level compared (vr_tex_mips_info)
+QVR_CVAR(vr_tex_mips_jobs, QVR_TEX_MIPS_JOBS_DEFAULT, CVAR_NONE)      // 1: a texture's CPU mip levels (the skins') made by bands of rows on the job threads, the uploads in order on the main thread (vr_texmips.cpp; the same bytes); 0: in place on the main thread, as before
 #undef QVR_TEX_MIPS_JOBS_DEFAULT
-// vr_tex_upload: 1 on a PC (texupload: e1m1 Quest preset, PC LTO, medians of 5: their skins 157 -> 134 ms, md5 skins
-// 41 -> 22); 1 on the Quest too (tqcheck: its A/B, e1m1 n=3 medians, the GL's calls 348 -> 319 ms, textures processed and
-// uploaded 509 -> 481; 2 slower in the hub; the same texels read back, 0/1).
-QVR_CVAR(vr_tex_upload, "1", CVAR_NONE) // how a 2D texture's levels reach the GL (vr/iw/gl_texmgr_upload.c; ROUND26 "texupload"; the same texels and sampling, vr_tex_upload_check): 0 glTexImage2D a level, as before; 1 one glTexStorage2D (its levels at once, immutable) then glTexSubImage2D a level; 2 as 1, the levels copied into a pixel buffer object first, sent at the texture's end; uncompressed textures only (a compressed one as 0)
 QVR_CVAR(vr_keep_item_boxes, "1", CVAR_NONE) // every map keeps the item boxes' brush models (maps/b_*.bsp, the toolgun's: QC VR_Toolgun_Precache) and their textures from the last, while each file their load looked for is found the same (vr_modelkeep.cpp; vr_model_keep_info); 0: loaded again with each map (~70 ms a load)
 QVR_CVAR(vr_campaign_keep_models, "1", CVAR_ARCHIVE) // a campaign switch (id1 to a mission pack and back) keeps the alias models whose files are the same in its game folders (vr_modelkeep.cpp: each file its load looked for found the same again; vr_model_keep_info); 0: every model loaded again
 QVR_CVAR(vr_gadget_fps, "0", CVAR_ARCHIVE)         // QVR round 21: an FPS counter floating just under the wrist gadget: 1 basic (frames a second, the CPU's and the GPU's milliseconds a frame: the memory log's busy_ms and gpu_eyes_ms, over half a second), 2 detailed (now, a quarter second's average, the last 5 s's least and most, frames that missed a refresh, 3 s graphs against the budget)
@@ -2478,7 +2410,6 @@ QVR_CVAR(vr_body_shoulder_reach, "0.08", CVAR_ARCHIVE) // metres the shoulders m
 QVR_CVAR(vr_body_forearm_twist, "0.5", CVAR_ARCHIVE)  // share of the wrist's roll the middle of the forearm follows (none at the elbow, all at the wrist)
 QVR_CVAR(vr_body_wrist_limits, "1", CVAR_ARCHIVE)   // the elbow swings round to keep the wrist within a real one's bend and roll, times this (0: never)
 QVR_CVAR(vr_body_elbow_lift, "8", CVAR_ARCHIVE)    // that swing keeps the elbow out of the torso, from crossing the chest and from rising over the shoulder across it, times this (0: free)
-QVR_CVAR(vr_body_elbow_spread, "1", CVAR_ARCHIVE)  // a folded arm (hand at the face or chest) with the palm down turns its elbow out to the side, this much (0: as before, 1: fully)
 QVR_CVAR(vr_body_elbow_out, "0.35", CVAR_ARCHIVE)     // elbow direction: down, plus this much outwards,
 QVR_CVAR(vr_body_elbow_back, "0.35", CVAR_ARCHIVE)    // this much backwards,
 QVR_CVAR(vr_body_elbow_hand, "0.5", CVAR_ARCHIVE)     // and this much away from the back of the hand
@@ -2588,14 +2519,10 @@ QVR_CVAR(vr_explosion_debris_mp_max, "24", CVAR_ARCHIVE) // most at once in mult
 QVR_CVAR(vr_explosion_debris_trail, "1", CVAR_ARCHIVE) // trail density, 0 off
 QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunks, cap 16 of the shared dlights
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
-// Debug > Profiling and Memory > Skip Empty Lit Commands (Quest): (C4w, QUEST_OPTIMISATIONS.md 6zc) 1 the world split by surface
-// (vr_gl_world_unlit 2) draws only the lit commands of textures with a surface a reaching light's sphere touches in the
-// view's PVS (r_world.c R_WorldLitTextures: a CPU walk of the leaves); 0 every texture's lit command, as C4v (the A/B).
-QVR_CVAR(vr_gl_world_lit_skip, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else
 // worked out from a grid of the leaves round each light (the same answer: the hub 0.87 -> 0.08 ms CPU on the PC);
-// 0 every leaf walked for each view, as C4w (the A/B); 2 the grid's and every leaf's both, compared (vr_gl_world_lit_stats).
+// 0 every leaf walked for each view, as C4w (the A/B).
 QVR_CVAR(vr_gl_world_lit_reuse, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest): (C5b, QUEST_OPTIMISATIONS.md 6zm) 1: under the ES
 // profile the dynamic lights are added into the lightmap's texels on the CPU once a frame (Quake's own way, the
@@ -2607,10 +2534,6 @@ QVR_CVAR(vr_gl_world_dlmap, "0", CVAR_ARCHIVE) // saved (C5j): the Quest preset 
 // vr_gl_world_dlmap 1) and your body's added to its light on the CPU (as vr_gl_alias_body 2), each light as the
 // per-pixel loop gives it; 0 (default): as those two say (qvr::dlightmap::quakeLights). No effect on the PC's shaders.
 QVR_CVAR(vr_gl_quake_dlights, "0", CVAR_ARCHIVE)
-// Debug > Profiling and Memory > Batch Lightmap Uploads (Quest): (C5c) with vr_gl_world_dlmap, 1 the frame's lit and
-// restored texel blocks gathered into a copy of the lightmap and uploaded once per band of 16 rows; 0 one upload per
-// surface, as C5b (the A/B). The same picture.
-QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
 // Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest): (dlcoalesce) with the batched uploads, the frame's
 // rectangles joined further, any two of them (not only neighbours) while the joined one adds at most this many texels
 // nobody wrote (what one glTexSubImage2D call would cost in texels); the texels sent are the atlas copy's, so the
@@ -2618,7 +2541,6 @@ QVR_CVAR(vr_gl_world_dlmap_batch, "1", CVAR_NONE)
 // with the texels, not only the calls (1024/4096/16384 vs 0: hub, ad_sepulcher, fight48 no faster, frame CPU no
 // lighter; ROUND26 "dlcoalesce"), and on the PC every call is cheap already. Kept for an A/B on a release build.
 QVR_CVAR(vr_gl_world_dlmap_coalesce, "0", CVAR_NONE)
-QVR_CVAR(vr_gl_world_dlmap_reuse, "1", CVAR_NONE) // (questdefaults) a frame whose lights and lit doors are the same as the last build's is not built again (the texture holds them: exact); 0 built every frame, as before
 // questdefaults (his call 2026-12-07: "flickering at 36hz is acceptable"): with Dynamic Lights in the Lightmap, built
 // at most this many times a second (the steps of vr_torch_flicker_rate's clock), the light held between while the same
 // number of lights shine (one lit or gone: built at once). 0: every frame. 36 on the Quest standalone (the hub's torches
@@ -2642,7 +2564,6 @@ QVR_CVAR(vr_particle_halfres, "1", CVAR_ARCHIVE)      // with many large particl
 QVR_CVAR(vr_particle_halfres_pixels, "0", CVAR_NONE)  // tests: only those this many pixels or more from middle to edge at half resolution, the others over them at full (0: all of them, in their order)
 QVR_CVAR(vr_particle_halfres_upsample, "1", CVAR_ARCHIVE) // particles at half resolution are always blended in by the scene's depth (each pixel takes the half-size texels at its own distance: no gaps or halos round edges in front of smoke; filtered only with an MSAA scene); 2: the pixels that took texels by distance shown in green (Debug)
 QVR_CVAR(vr_particle_halfres_force, "0", CVAR_NONE) // tests: particles at half resolution (when allowed: vr_particle_halfres, vr_particle_retro_halfres) in every frame with some in view, however few (0: from a view and a half of them)
-QVR_CVAR(vr_particle_freeze, "0", CVAR_NONE) // debug: freeze particle simulation for same-state render comparisons
 QVR_CVAR(vr_particle_threads, "1", CVAR_NONE) // the particles' motion and records split between the game's threads from 12288 particles (vr_particles.cpp splitNow; the same results); 0: the main thread alone
 QVR_CVAR(vr_particle_trim, "0", CVAR_ARCHIVE) // opt-in conservative transparent-margin geometry; 0: full quads
 QVR_CVAR(vr_particle_near_fade, "0", CVAR_ARCHIVE) // cm from the eye at which particles start fading out (to nothing at vr_particle_near_cull; 0: no fade)
@@ -3784,7 +3705,6 @@ QVR_CVAR(vr_grapple_test_stuck, "0", CVAR_NONE)       // what hangs on the rope 
 QVR_CVAR(vr_debug_rope, "0", CVAR_NONE)                // each grappling hook rope's drawn chain (points white, pieces green), the corners it wraps round (red) and its taut path (yellow) (vr_rope.cpp)
 QVR_CVAR(vr_debug_hitzones, "0", CVAR_NONE)          // 1 animated positional damage surfaces, 2 legacy decapitation reference zones, 3 both; precise hits off: standing box/ray references
 QVR_CVAR(vr_debug_hitzones_xray, "0", CVAR_NONE)     // see animated region surfaces through models and walls
-QVR_CVAR(vr_bot_lie_arms, "1", CVAR_NONE)            // a lying bot's hands from its lying body (botliearms, vr_builtins_melee.inc botflatpose); 0: a standing bot's, the old pose (for comparison)
 QVR_CVAR(vr_debug_disarm, "0", CVAR_NONE)            // each armed humanoid's (alive or an active ragdoll) held weapon and hand volumes as the disarm, grab, strike, parry and shot-disarm tests use them, your fists and blow lines, the weapon a grip would take now and the one in a tug, and the last disarm-relevant hit (QC vr_disarmviz.qc, vr_disarmviz.cpp); 2: also prints each hit and each hover change (disarmviz:)
 QVR_CVAR(vr_debug_physics_shapes, "0", CVAR_NONE)     // Box3D's bodies drawn as wireframes (props awake green, asleep blue, held yellow, doors purple, monsters orange, players cyan, hanging pickups grey; contact points), and the hands' grab probes (as vr_debug_carry)
 QVR_CVAR(vr_debug_hand_bones, "0", CVAR_NONE)         // the jointed hands' joints and bones, the grasp's contact spheres (green touching, yellow near, red sunk in) and the palm's fit (where it was, where the grasp put it)
@@ -3921,7 +3841,6 @@ QVR_CVAR(vr_knockdown_shove_topple_angle, "90", CVAR_ARCHIVE | QVR_RULE) // degr
 QVR_CVAR(vr_knockdown_shove_topple_time, "0.6", CVAR_ARCHIVE | QVR_RULE) // s it takes to turn that far (slow to start, fastest past halfway, landing)
 QVR_CVAR(vr_knockdown_shove_feet_lag, "0.3", CVAR_ARCHIVE | QVR_RULE) // share of the travel its feet lag behind as it turns (its top as far ahead); 0: all of it goes alike
 QVR_CVAR(vr_knockdown_shove_max_spin, "300", CVAR_ARCHIVE | QVR_RULE) // deg/s: it never turns faster than this while the shove drives it (no cartwheels)
-QVR_CVAR(vr_knockdown_wall_stop, "1", CVAR_NONE) // a shove's drive (its carry and topple, an active stagger's carry) ends where a wall stops the body (pushing back more than its weight): it slumps down the wall, not held up against it (wallglue); 0 the old way, for A/B
 QVR_CVAR(vr_legsweep, "1", CVAR_ARCHIVE | QVR_RULE)                // a staff-like thing in a hand (a long gun, a crowbar, a sword's hilt, a plank) swept level and fast through a humanoid's lower legs knocks it down, its feet sliding along the sweep, its body toppling over the other way (vr_legsweep.cpp)
 QVR_CVAR(vr_legsweep_debug, "0", CVAR_NONE)            // each leg contact's measure and verdict printed (legsweep:), and a sweep's fall traced for a second (legsweep trace:, legsweep fell:); 2: also each hand's thing every frame (its ends)
 QVR_CVAR(vr_knockdown_shove_ledge_topple, "100", CVAR_ARCHIVE | QVR_RULE) // deg/s (times the shove's strength): shoved over a ledge, pushed whole (it goes over) and turned over its feet as it falls this fast, up to vr_knockdown_shove_topple_angle (never faster than vr_knockdown_shove_max_spin); 0: it goes over upright

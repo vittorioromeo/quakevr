@@ -414,7 +414,6 @@ namespace
          "vr_throw_release",
          "vr_throw_grab_press",
          "vr_wofs_",
-         "vr_controller_legacy_pose",
          "vr_weapon_cycle_mode",
          "vr_hull_",
          "vr_dummy_gore",
@@ -616,12 +615,6 @@ void applySettings(const Take& take, bool melee)
     if (!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_dummy_anchored"; }))
     {
         list.emplaceBack("vr_dummy_anchored", "0");
-    }
-    // A take from before the stick's response curve (vr_move_curve; archive/ROUND22.md "Thumbstick locomotion response"): the
-    // stick as then (vr_move_legacy: each axis's deadzone, straight, running uncapped), so its run-ups run as recorded.
-    if (!za::anyOf(list.begin(), list.end(), [](const auto& kv) { return kv.first == "vr_move_curve"; }))
-    {
-        list.emplaceBack("vr_move_legacy", "1");
     }
     // A take from before the training dummy's enemies and health (vr_dummy_type, vr_dummy_health): a grunt, of a
     // grunt's health, as then.

@@ -656,7 +656,7 @@ int *gl_bmodel_cmdcap = NULL;
 int gl_bmodel_numcmds = 0;
 // QVR: the bound path's copy of the indirect commands as made (qfov3: the brush models' never change; the world's and
 // the lit ones are the cull's, and only their firstIndex holds here), gl_bmodel_cmds_count of them: r_world.c's draws
-// without the gather (vr_gl_one_pass) take a multi-instance call's command from it
+// without the gather take a multi-instance call's command from it
 bmodel_draw_indirect_t *gl_bmodel_cmds = NULL;
 int gl_bmodel_cmds_count = 0;
 int gl_bmodel_buildserial = 0; // QVR: counts the commands' builds and deletes (r_world.c's kept merge plans: another map's)

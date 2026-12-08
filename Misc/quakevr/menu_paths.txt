@@ -2069,7 +2069,6 @@ vr_body_tweak_shoulder_swing|2|Body - Arms and Pauldrons|Shoulder Swing|Advanced
 vr_body_forearm_twist|2|Body - Arms and Pauldrons|Forearm Twist|Advanced Settings > Body > Arms and Pauldrons > Forearm Twist
 vr_body_wrist_limits|2|Body - Arms and Pauldrons|Wrist Limits|Advanced Settings > Body > Arms and Pauldrons > Wrist Limits
 vr_body_elbow_lift|2|Body - Arms and Pauldrons|Elbow Stays Clear|Advanced Settings > Body > Arms and Pauldrons > Elbow Stays Clear
-vr_body_elbow_spread|2|Body - Arms and Pauldrons|Elbows Spread|Advanced Settings > Body > Arms and Pauldrons > Elbows Spread
 vr_body_elbow_out|2|Body - Arms and Pauldrons|Elbow Out|Advanced Settings > Body > Arms and Pauldrons > Elbow Out
 vr_body_elbow_back|2|Body - Arms and Pauldrons|Elbow Back|Advanced Settings > Body > Arms and Pauldrons > Elbow Back
 vr_body_elbow_hand|2|Body - Arms and Pauldrons|Elbow From Hand|Advanced Settings > Body > Arms and Pauldrons > Elbow From Hand
@@ -5908,9 +5907,6 @@ vr_agrunt_dazzle_fade|2|Tunables|Fade Time|Advanced Settings > Debug > Tunables 
 vr_agrunt_dazzle_threshold|2|Tunables|Hand Up From|Advanced Settings > Debug > Tunables > Hand Up From
 vr_agrunt_dazzle_spread|2|Tunables|Aim Spread|Advanced Settings > Debug > Tunables > Aim Spread
 vr_agrunt_dazzle_pose|2|Tunables|Hand Pose|Advanced Settings > Debug > Tunables > Hand Pose
-vr_agrunt_dazzle_hand_fwd|2|Tunables|Hand Forward|Advanced Settings > Debug > Tunables > Hand Forward
-vr_agrunt_dazzle_hand_left|2|Tunables|Hand Left|Advanced Settings > Debug > Tunables > Hand Left
-vr_agrunt_dazzle_hand_up|2|Tunables|Hand Up|Advanced Settings > Debug > Tunables > Hand Up
 vr_pad_cursor|2|Tunables|Menu Stick Cursor|Advanced Settings > Debug > Tunables > Menu Stick Cursor
 vr_pad_cursor_speed|2|Tunables|Menu Cursor Speed|Advanced Settings > Debug > Tunables > Menu Cursor Speed
 vr_pad_cursor_accel|2|Tunables|Menu Cursor Acceleration|Advanced Settings > Debug > Tunables > Menu Cursor Acceleration
@@ -6400,7 +6396,6 @@ vr_knockdown_ledge_show|2|Debug - Views|Show Ledge Shove Zones|Advanced Settings
 vr_dirparry_debug|2|Debug - Views|Show Directional Parry|Advanced Settings > Debug > Views > Show Directional Parry
 vr_agrunt_melee_speed|2|Debug - Views|Enemy Melee Speed|Advanced Settings > Debug > Views > Enemy Melee Speed
 vr_debug_hitzones_xray|2|Debug - Views|Hit Zones Through Walls|Advanced Settings > Debug > Views > Hit Zones Through Walls
-vr_bot_lie_arms|2|Debug - Views|Lying Bots' Arms|Advanced Settings > Debug > Views > Lying Bots' Arms
 |2|Debug - Views|Lay Bots Down|Advanced Settings > Debug > Views > Lay Bots Down
 |2|Debug - Views|Stand Bots Up|Advanced Settings > Debug > Views > Stand Bots Up
 vr_agarmor_debug|2|Debug - Views|Show Armour Plates|Advanced Settings > Debug > Views > Show Armour Plates
@@ -6609,7 +6604,6 @@ vr_debug_lean|2|Debug - Logging|Lean Trace|Advanced Settings > Debug > Logging >
 |2|Debug - Profiling and Memory|Frame Rates in the Console (600 frames)|Advanced Settings > Debug > Profiling and Memory > Frame Rates in the Console (600 frames)
 vr_perf_record|2|Debug - Profiling and Memory|Perf Recorder|Advanced Settings > Debug > Profiling and Memory > Perf Recorder
 vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Advanced Settings > Debug > Profiling and Memory > World Models Pre-pass
-vr_alias_batch_posed|2|Debug - Profiling and Memory|Batch Posed Models|Advanced Settings > Debug > Profiling and Memory > Batch Posed Models
 |2|Debug - Profiling and Memory|Game Code Info|Advanced Settings > Debug > Profiling and Memory > Game Code Info
 |2|Debug - Profiling and Memory|Add 3 Big Test Lights|Advanced Settings > Debug > Profiling and Memory > Add 3 Big Test Lights
 |2|Debug - Profiling and Memory|Remove the Test Lights|Advanced Settings > Debug > Profiling and Memory > Remove the Test Lights
@@ -6638,16 +6632,13 @@ vr_profile_slow_ms|2|Debug - Profiling and Memory|Slow Frames Kept|Advanced Sett
 |2|Debug - Profiling and Memory|Foveate Scene Colours and Depth|Advanced Settings > Debug > Profiling and Memory > Foveate Scene Colours and Depth
 |2|Debug - Profiling and Memory|Rig Lights Off the Walls (Quest)|Advanced Settings > Debug > Profiling and Memory > Rig Lights Off the Walls (Quest)
 |2|Debug - Profiling and Memory|Rig Lights on the Walls|Advanced Settings > Debug > Profiling and Memory > Rig Lights on the Walls
-vr_gl_world_lit_skip|2|Debug - Profiling and Memory|Skip Empty Lit Commands (Quest)|Advanced Settings > Debug > Profiling and Memory > Skip Empty Lit Commands (Quest)
 vr_gl_world_lit_reuse|2|Debug - Profiling and Memory|Fast Lit Textures' Walk (Quest)|Advanced Settings > Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest)
 vr_gl_quake_dlights|2|Debug - Profiling and Memory|Quake-Style Dynamic Lights (Quest)|Advanced Settings > Debug > Profiling and Memory > Quake-Style Dynamic Lights (Quest)
 vr_gl_world_dlmap|2|Debug - Profiling and Memory|Dynamic Lights in the Lightmap (Quest)|Advanced Settings > Debug > Profiling and Memory > Dynamic Lights in the Lightmap (Quest)
-vr_gl_world_dlmap_batch|2|Debug - Profiling and Memory|Batch Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Batch Lightmap Uploads (Quest)
 vr_gl_world_dlmap_coalesce|2|Debug - Profiling and Memory|Coalesce Lightmap Uploads (Quest)|Advanced Settings > Debug > Profiling and Memory > Coalesce Lightmap Uploads (Quest)
 vr_permdecal_table_ring|2|Debug - Profiling and Memory|Decal Table Buffer Ring (Quest)|Advanced Settings > Debug > Profiling and Memory > Decal Table Buffer Ring (Quest)
 |2|Debug - Profiling and Memory|Verify Dynamic Lightmap Uploads|Advanced Settings > Debug > Profiling and Memory > Verify Dynamic Lightmap Uploads
 vr_gl_world_dlmap_reach|2|Debug - Profiling and Memory|Lightmap Lights Only Where They Reach (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Only Where They Reach (Quest)
-vr_gl_world_dlmap_reuse|2|Debug - Profiling and Memory|Lightmap Lights Kept While Unchanged (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Kept While Unchanged (Quest)
 vr_gl_world_dlmap_rate|2|Debug - Profiling and Memory|Lightmap Lights Rate (Quest)|Advanced Settings > Debug > Profiling and Memory > Lightmap Lights Rate (Quest)
 |2|Debug - Profiling and Memory|Print Dynamic Lightmap Info (Quest)|Advanced Settings > Debug > Profiling and Memory > Print Dynamic Lightmap Info (Quest)
 |2|Debug - Profiling and Memory|Capture Frame (RenderDoc)|Advanced Settings > Debug > Profiling and Memory > Capture Frame (RenderDoc)
@@ -6656,7 +6647,6 @@ vr_renderdoc_frames|2|Debug - Profiling and Memory|Capture Frames|Advanced Setti
 vr_renderdoc_hide_menu|2|Debug - Profiling and Memory|Hide Menu While Capturing|Advanced Settings > Debug > Profiling and Memory > Hide Menu While Capturing
 |2|Debug - Profiling and Memory|RenderDoc Status|Advanced Settings > Debug > Profiling and Memory > RenderDoc Status
 vr_xr_log_timing|2|Debug - Profiling and Memory|OpenXR Timing Log|Advanced Settings > Debug > Profiling and Memory > OpenXR Timing Log
-vr_xr_late_acquire|2|Debug - Profiling and Memory|Late Image Acquire|Advanced Settings > Debug > Profiling and Memory > Late Image Acquire
 vr_debug_runtime_menu|2|Debug - Profiling and Memory|Act as if the Runtime's Menu Were Open|Advanced Settings > Debug > Profiling and Memory > Act as if the Runtime's Menu Were Open
 vr_debug_window_unfocused|2|Debug - Profiling and Memory|Act as if the Window Lost Focus|Advanced Settings > Debug > Profiling and Memory > Act as if the Window Lost Focus
 vr_debug_mirror_vsync|2|Debug - Profiling and Memory|Act as if the Driver Forced V-Sync|Advanced Settings > Debug > Profiling and Memory > Act as if the Driver Forced V-Sync
@@ -6714,11 +6704,8 @@ vr_box3d_new_props_ms|2|Debug - Profiling and Memory|New Physics Bodies Budget|A
 vr_box3d_gib_bullets|2|Debug - Profiling and Memory|Fast Gibs Hit Other Props|Advanced Settings > Debug > Profiling and Memory > Fast Gibs Hit Other Props
 vr_box3d_gib_sleep|2|Debug - Profiling and Memory|Gibs Come to Rest Under|Advanced Settings > Debug > Profiling and Memory > Gibs Come to Rest Under
 vr_box3d_gibs_awake_max|2|Debug - Profiling and Memory|Gibs Awake Cap|Advanced Settings > Debug > Profiling and Memory > Gibs Awake Cap
-vr_place_keep|2|Debug - Profiling and Memory|Keep Crates' and Rocks' Layouts|Advanced Settings > Debug > Profiling and Memory > Keep Crates' and Rocks' Layouts
 |2|Debug - Profiling and Memory|Model Set-up Stats|Advanced Settings > Debug > Profiling and Memory > Model Set-up Stats
 vr_alias_cull_posed|2|Debug - Profiling and Memory|Cull Posed Models|Advanced Settings > Debug > Profiling and Memory > Cull Posed Models
-vr_alias_player_first|2|Debug - Profiling and Memory|Your Models First|Advanced Settings > Debug > Profiling and Memory > Your Models First
-vr_alias_prepass_own|2|Debug - Profiling and Memory|Own Models Pre-pass|Advanced Settings > Debug > Profiling and Memory > Own Models Pre-pass
 vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Settings > Debug > Profiling and Memory > Body Pre-pass
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
 vr_debug_head_pitch|2|Debug - Profiling and Memory|Head Pitch|Advanced Settings > Debug > Profiling and Memory > Head Pitch
@@ -6731,7 +6718,6 @@ vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests
 |2|Debug - Profiling and Memory|Model Cull Stats|Advanced Settings > Debug > Profiling and Memory > Model Cull Stats
 vr_shadow_setup_share|2|Debug - Profiling and Memory|Shadow Caster Set-up Shared|Advanced Settings > Debug > Profiling and Memory > Shadow Caster Set-up Shared
 vr_shadow_caster_cache|2|Debug - Profiling and Memory|Keep Light Casters|Advanced Settings > Debug > Profiling and Memory > Keep Light Casters
-vr_shadow_once|2|Debug - Profiling and Memory|Shadow Maps Once a Seat|Advanced Settings > Debug > Profiling and Memory > Shadow Maps Once a Seat
 |2|Debug - Profiling and Memory|Check Kept Light Casters|Advanced Settings > Debug > Profiling and Memory > Check Kept Light Casters
 vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanced Settings > Debug > Profiling and Memory > Show Light Probes
 |2|Debug - Profiling and Memory|Model Light Grid Info|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Info
@@ -6740,9 +6726,6 @@ vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanc
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
 |2|Debug - Profiling and Memory|Light Caster Stats|Advanced Settings > Debug > Profiling and Memory > Light Caster Stats
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
-vr_eye_direct|2|Debug - Profiling and Memory|Eyes Straight Into Images|Advanced Settings > Debug > Profiling and Memory > Eyes Straight Into Images
-vr_xr_eye_array|2|Debug - Profiling and Memory|Single-Pass Into One Swapchain|Advanced Settings > Debug > Profiling and Memory > Single-Pass Into One Swapchain
-vr_xr_eye_array_depth_fov|2|Debug - Profiling and Memory|Single-Pass Depth Foveated|Advanced Settings > Debug > Profiling and Memory > Single-Pass Depth Foveated
 vr_xr_foveation_bits_log|2|Debug - Profiling and Memory|Foveation Bits Log|Advanced Settings > Debug > Profiling and Memory > Foveation Bits Log
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
 |2|Debug - Profiling and Memory|Multiview Shader Check|Advanced Settings > Debug > Profiling and Memory > Multiview Shader Check
@@ -6763,12 +6746,10 @@ vr_keep_item_boxes|2|Debug - Profiling and Memory|Maps Keep the Item Boxes|Advan
 vr_campaign_keep_models|2|Debug - Profiling and Memory|Campaign Switch Keeps Models|Advanced Settings > Debug > Profiling and Memory > Campaign Switch Keeps Models
 |2|Debug - Profiling and Memory|Kept Models Info|Advanced Settings > Debug > Profiling and Memory > Kept Models Info
 |2|Debug - Profiling and Memory|Decoded Image Cache Info|Advanced Settings > Debug > Profiling and Memory > Decoded Image Cache Info
-vr_load_jobs|2|Debug - Profiling and Memory|Load Work on Job Threads|Advanced Settings > Debug > Profiling and Memory > Load Work on Job Threads
 vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advanced Settings > Debug > Profiling and Memory > Decode Textures Ahead
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
 |2|Debug - Profiling and Memory|Texture Mips Info|Advanced Settings > Debug > Profiling and Memory > Texture Mips Info
-vr_tex_upload|2|Debug - Profiling and Memory|Texture Upload Way|Advanced Settings > Debug > Profiling and Memory > Texture Upload Way
 |2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
 vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
 vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
@@ -6777,7 +6758,6 @@ vr_particle_saturate_opacity|2|Debug - Profiling and Memory|Opaque At|Advanced S
 vr_debug_particle_waste|2|Debug - Profiling and Memory|Count Wasted Particle Fill|Advanced Settings > Debug > Profiling and Memory > Count Wasted Particle Fill
 |2|Debug - Profiling and Memory|Blood by Emitter|Advanced Settings > Debug > Profiling and Memory > Blood by Emitter
 |2|Debug - Profiling and Memory|Particle Fill Waste Report|Advanced Settings > Debug > Profiling and Memory > Particle Fill Waste Report
-vr_particle_freeze|2|Debug - Profiling and Memory|Freeze Particles|Advanced Settings > Debug > Profiling and Memory > Freeze Particles
 vr_particle_threads|2|Debug - Profiling and Memory|Particles on Threads|Advanced Settings > Debug > Profiling and Memory > Particles on Threads
 vr_particle_halfres_force|2|Debug - Profiling and Memory|Half-Res Particles Always|Advanced Settings > Debug > Profiling and Memory > Half-Res Particles Always
 vr_particle_halfres_upsample|2|Debug - Profiling and Memory|Half-Res Blend|Advanced Settings > Debug > Profiling and Memory > Half-Res Blend
@@ -7146,7 +7126,6 @@ vr_net_predict|2|Debug - Reports|Network: Predict Own Walk|Advanced Settings > D
 vr_net_lagcomp|2|Debug - Reports|Network: Lag Compensation|Advanced Settings > Debug > Reports > Network: Lag Compensation
 vr_net_permove|2|Debug - Reports|Network: Moves Run One by One|Advanced Settings > Debug > Reports > Network: Moves Run One by One
 vr_net_permove_skip|2|Debug - Reports|Network: Moves Left to QuakeC|Advanced Settings > Debug > Reports > Network: Moves Left to QuakeC
-vr_pmove_own|2|Debug - Reports|Movement: Own Walk Through Moves|Advanced Settings > Debug > Reports > Movement: Own Walk Through Moves
 vr_pmove_bots|2|Debug - Reports|Movement: Bots Walk Through Moves|Advanced Settings > Debug > Reports > Movement: Bots Walk Through Moves
 vr_pmove_trace|2|Debug - Reports|Movement: Trace Walk Each Frame|Advanced Settings > Debug > Reports > Movement: Trace Walk Each Frame
 |2|Debug - Reports|Network: Prediction Report|Advanced Settings > Debug > Reports > Network: Prediction Report

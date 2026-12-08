@@ -6223,7 +6223,7 @@ void drivePin(DriveWork& w, State& s, const Parts& p, const Context& c)
             // anchor went on through the wall, its pin pressing it against it at its most (body weights; the friction
             // of that held it up). Once the level pushes back against its way more than its weight, the anchor stops
             // where its pelvis has got to.
-            if (led.stopShare < 0.f && c.levelPush && led.travel > 1e-3f && vr_knockdown_wall_stop.value != 0.f)
+            if (led.stopShare < 0.f && c.levelPush && led.travel > 1e-3f)
             {
                 float back = 0.f;
                 for (int b = 0; b < p.count; b++)

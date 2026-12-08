@@ -238,8 +238,8 @@ struct SharedTop
 };
 SharedTop sharedTop;
 
-// The last plan, kept for its key (debris::PlanKey: the map, the settings, the entities) for the session
-// (vr_place_keep): a restart of the map plans the same crates. Another game directory drops it.
+// The last plan, kept for its key (debris::PlanKey: the map, the settings, the entities) for the session: a restart
+// of the map plans the same crates. Another game directory drops it.
 struct KeptPlan
 {
     bool                  valid = false;
@@ -835,7 +835,7 @@ int plan()
         }
     }
 
-    // The same map, settings and entities as the last plan: its crates and crowbars again (vr_place_keep).
+    // The same map, settings and entities as the last plan: its crates and crowbars again.
     debris::PlanKey key = debris::planKey(pl.obstacles);
     for (int m = 0; m < numModels; m++)
     {
@@ -849,7 +849,7 @@ int plan()
                    static_cast<unsigned>(key.parts[2]),
                    static_cast<unsigned>(key.h));
     }
-    if (vr_place_keep.value != 0.f && kept.valid && kept.key == key.h)
+    if (kept.valid && kept.key == key.h)
     {
         placements = kept.placements;
         crowbars   = kept.crowbars;

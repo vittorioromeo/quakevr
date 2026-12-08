@@ -1997,12 +1997,12 @@ void solveArm(Body& b, int side, const HandPose& handPose)
 
     // A folded arm (the hand at the face or the chest) with the palm to the floor spreads the elbow out to the side,
     // level with the forearm, as a person's does (wings), instead of standing the forearm up in front of the chest with
-    // the wrist bent back 70-80 degrees (within its reach, so nothing else moved it): the pole turns out, by
-    // vr_body_elbow_spread. Palm up (facing the face) or on its side (a guard), the pole is as before: the elbow tucked
+    // the wrist bent back 70-80 degrees (within its reach, so nothing else moved it): the pole turns out. Palm up
+    // (facing the face) or on its side (a guard), the pole is as before: the elbow tucked
     // in, under the hand. Folded: the wrist within 0.65 of the arm's length of the shoulder, fading out by 0.8 (the
     // hand out in front or at the side swings as before). Palm down: from 0.3 (a little past on its side) to 0.7 (45
     // degrees from flat).
-    if (const float spread = za::max(0.f, vr_body_elbow_spread.value); spread > 0.f && glm::length(handPose.forward) > 0.5f)
+    if (glm::length(handPose.forward) > 0.5f)
     {
         const float     folded = CLAMP(0.f, (0.8f - glm::distance(wrist, u.pos) / (a + l)) / 0.15f, 1.f);
         const glm::vec3 palm = side == 0 ? glm::cross(handPose.forward, handUp) : glm::cross(handUp, handPose.forward);
@@ -2014,7 +2014,7 @@ void solveArm(Body& b, int side, const HandPose& handPose)
         const float rise     = glm::dot(wrist - u.pos, cUp) / (a + l);
         const float byFace   = CLAMP(0.f, (rise + 0.15f) / 0.15f, 1.f);
         const float pointsUp = CLAMP(0.f, (glm::dot(safeNormalize(handPose.forward), cUp) - 0.25f) / 0.25f, 1.f);
-        spreadBy             = za::min(1.f, folded * palmDown * spread) * (1.f - tuck * za::max(byFace, pointsUp));
+        spreadBy             = za::min(1.f, folded * palmDown) * (1.f - tuck * za::max(byFace, pointsUp));
         pole                 = glm::mix(pole, wings, spreadBy);
     }
     // Flatscreen play: the free hand on a gun's fore-end, looking up, takes its elbow down under the gun and out at its

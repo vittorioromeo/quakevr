@@ -175,7 +175,7 @@ void R_MarkSurfacesLate (void)
 	r_world_litsplit = VR_WorldLitSpheres (r_markframe.litspheres, &bmodels);
 	r_world_litbmodels = bmodels != 0;
 	r_markframe.litinfo[0] = (GLuint) q_max (r_world_litsplit, 0);
-	r_world_litskip = r_world_litsplit >= 0 && VR_WorldLitSkip () && R_WorldLitTextures (r_lightsvis, r_markframe.litspheres, r_world_litsplit); // QVR: C4w
+	r_world_litskip = r_world_litsplit >= 0 && R_WorldLitTextures (r_lightsvis, r_markframe.litspheres, r_world_litsplit); // QVR: C4w
 	r_markframe.litinfo[1] = (GLuint) gl_bmodel_litcmd_first;
 	r_markframe.litinfo[2] = (GLuint) gl_bmodel_litcmd_count;
 	VR_ProfileBegin ("mark surfaces"); // QVR: profile
@@ -427,7 +427,7 @@ static union {
 	} bound;
 } bmodel_calls;
 static bmodel_gpu_call_remap_t		bmodel_call_remap[MAX_BMODEL_DRAWS];
-// QVR BEGIN: qfov3, a flush's draws without the gather (vr_gl_one_pass, R_BModelCallsOnePass): each call's indirect command,
+// QVR BEGIN: qfov3, a flush's draws without the gather (R_BModelCallsOnePass): each call's indirect command,
 // in the cull's buffer (one instance) or in the commands made here for its instances (bmodel_onepass_cmds, uploaded)
 static bmodel_draw_indirect_t		bmodel_onepass_cmds[MAX_BMODEL_DRAWS];
 static GLuint						bmodel_call_cmdbuf[MAX_BMODEL_DRAWS];
@@ -593,7 +593,7 @@ static void R_FlushBModelCalls (void)
 		dstcmdofs = 0;
 		if (twin) // (planned; merged by the dispatch before the clear when the plan is the last frame's, else alone)
 		{
-			R_MergeBModelCallsArrays (depthonly, VR_GLOnePass () >= 2, false);
+			R_MergeBModelCallsArrays (depthonly, false);
 			R_UsePreMergedBModelCalls ();
 		}
 	}
@@ -604,7 +604,7 @@ static void R_FlushBModelCalls (void)
 
 	GL_BeginGroup ("cs: gather indirect draws"); // QVR: (vr_gl_markers)
 	if (twin) // QVR: (its own bindings; the gather's are made after)
-		merging = R_MergeBModelCallsArrays (depthonly, false, true);
+		merging = R_MergeBModelCallsArrays (depthonly, true);
 	GL_UseProgram (glprogs.gather_indirect);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, cmdbuf, dstcmdofs, sizeof (bmodel_draw_indirect_t) * num_bmodel_calls);

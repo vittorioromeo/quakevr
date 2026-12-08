@@ -22,7 +22,6 @@ extern cvar_t vr_loading_notice;
 extern cvar_t vr_loading_hold;
 extern cvar_t vr_lightstyle_comfort;
 extern cvar_t vr_lg_water;
-extern cvar_t vr_load_jobs;
 extern cvar_t vr_lean_radius;
 extern cvar_t vr_lean_recenter;
 extern cvar_t vr_lean_detect;

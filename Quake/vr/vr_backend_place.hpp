@@ -33,7 +33,7 @@ constexpr float runtimePanelDistance = 1.4f;
     return p;
 }
 
-// vr_controller_legacy_pose: the controller pose the released offsets were tuned for (OpenVR's raw pose, at the
+// The legacy controller pose: the controller pose the released offsets were tuned for (OpenVR's raw pose, at the
 // controller's front) is the runtime's grip pose moved and turned: raw = grip * (T(offset) R)^-1, so the grip is
 // T(offset) R in the raw pose's frame (metres). Touch (Quest) and Index controllers; `side` 0 left, 1 right.
 // (GripInRaw: vr_backend.hpp)

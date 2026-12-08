@@ -1160,7 +1160,7 @@ R_Alias_CanAddToBatch
 =================
 R_AliasPosedJoin -- QVR
 
-Whether posed e joins the batch of posed ibuf.ent (vr_alias_batch_posed: the world's, as an armed grunt on the authored
+Whether posed e joins the batch of posed ibuf.ent (the world's, as an armed grunt on the authored
 rig, its armour, a ragdoll): the same model and skin (checked by the caller), both posed with as many bones, the same
 surfaces and skin mask; its bones go after the others' in the batch's bone buffer (R_FlushAliasInstances). Your own
 models (the hands, the body, its armour plates) keep a batch each, as before.
@@ -1170,7 +1170,7 @@ static qboolean R_AliasPosedJoin (const entity_t *e)
 {
 	aliashdr_t *hdr;
 	int n;
-	if (!VR_AliasBatchPosed () || aliasxray || VR_IsViewEntity (ibuf.ent) || VR_IsViewEntity (e))
+	if (aliasxray || VR_IsViewEntity (ibuf.ent) || VR_IsViewEntity (e))
 		return false;
 	n = aliasdepth ? VR_AliasShadowBonePoses (e, NULL) : VR_AliasBonePoses (e, NULL);
 	if (!n || n != (aliasdepth ? VR_AliasShadowBonePoses (ibuf.ent, NULL) : VR_AliasBonePoses (ibuf.ent, NULL)))
@@ -1424,9 +1424,8 @@ static void R_AliasTransform (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *le
 R_AliasTransformShared -- QVR
 
 R_AliasTransform in the first eye's scene (vr_shadow_setup_share): the lerp and matrices this frame's shadow pass set up
-for the same entity (its model and frame unchanged) instead of working them out again; 2 works them out and compares
-(vr_alias_eye_cache_stats prints how many were taken, checked and differed). Never cl.viewent (as the casters' cache),
-nor while the drawn moves are logged (their order kept).
+for the same entity (its model and frame unchanged) instead of working them out again. Never cl.viewent (as the casters'
+cache), nor while the drawn moves are logged (their order kept).
 =================
 */
 static const aliasdepthentry_t *R_AliasDepthFind (const entity_t *e)
@@ -1451,25 +1450,17 @@ static const aliasdepthentry_t *R_AliasDepthFind (const entity_t *e)
 static void R_AliasTransformShared (entity_t *e, aliashdr_t *paliashdr, lerpdata_t *lerpdata, float model_matrix[16], float bounds_matrix[16])
 {
 	const aliasdepthentry_t *s = R_AliasDepthFind (e);
-	if (s && aliasdepthshare == 1)
+	if (s)
 	{
 		*lerpdata = s->lerpdata;
 		memcpy (model_matrix, s->model_matrix, sizeof (s->model_matrix));
 		memcpy (bounds_matrix, s->bounds_matrix, sizeof (s->bounds_matrix));
-		aliasdepthsharestats[ADS_TAKEN]++;
 		return;
 	}
 	R_AliasTransform (e, paliashdr, lerpdata, model_matrix, bounds_matrix);
-	if (s)
-	{
-		aliasdepthsharestats[ADS_CHECKED]++;
-		if ((memcmp (lerpdata, &s->lerpdata, sizeof (*lerpdata)) || memcmp (model_matrix, s->model_matrix, sizeof (s->model_matrix)) ||
-			memcmp (bounds_matrix, s->bounds_matrix, sizeof (s->bounds_matrix))) && aliasdepthsharestats[ADS_BAD]++ < 8)
-			Con_Printf ("vr_shadow_setup_share check: %s's set-up differs from the shadow pass's\n", e->model->name);
-	}
 }
 
-#include "vr/iw/r_alias_posedbox.c" // QVR: questopt5-10: the IK-posed models' boxes and cull (R_AliasPosedBox), the cull's counts (R_AliasCullStats) (moved out as it was)
+#include "vr/iw/r_alias_posedbox.c" // QVR: questopt5-10: the IK-posed models' boxes and cull (R_AliasPosedBox) (moved out as it was)
 // QVR END
 
 static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
@@ -1485,7 +1476,7 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 	aliasdepthentry_t	*cached; // QVR: set up already in this pass over the shadow maps' lights (R_AliasDepthSlot)
 	qboolean	cachehit;
 	aliaseyeentry_t	*eye; // QVR: its set-up in the first eye's scene (R_AliasEyeSlot)
-	qboolean	eyefound, eyekeep, eyeuse, eyecheck;
+	qboolean	eyefound, eyekeep, eyeuse;
 	int			smoothbefore;
 	qboolean	posed; // QVR: IK-posed (VR_AliasBonePoses)
 	unsigned char	facemask; // QVR: layered: the faces it is drawn into
@@ -1499,7 +1490,6 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 	eye = mode == ALIAS_STANDARD && !aliasfaces ? R_AliasEyeSlot (e, &eyefound) : NULL;
 	eyekeep = eye && !eyefound && aliaseyemode == 1;
 	eyeuse = eye && eyefound && aliaseyemode == 2;
-	eyecheck = eye && eyefound && aliaseyemode == 3;
 	if (eyeuse)
 	{
 		cached = NULL;
@@ -1507,7 +1497,6 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 		lerpdata = eye->lerpdata;
 		memcpy (model_matrix, eye->model_matrix, sizeof (model_matrix));
 		memcpy (bounds_matrix, eye->bounds_matrix, sizeof (bounds_matrix));
-		aliaseyestats[eye->lit ? AEYE_HIT : AEYE_TRANSFORM_ONLY]++;
 		goto transformed;
 	}
 
@@ -1536,13 +1525,6 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 		memcpy (eye->bounds_matrix, bounds_matrix, sizeof (bounds_matrix));
 		eye->gen = aliaseyegen;
 	}
-	else if (eyecheck)
-	{
-		aliaseyestats[AEYE_CHECKED]++;
-		R_AliasEyeCompare (&lerpdata, &eye->lerpdata, sizeof (lerpdata), AEYE_BAD_LERP);
-		R_AliasEyeCompare (model_matrix, eye->model_matrix, sizeof (model_matrix), AEYE_BAD_MATRIX);
-		R_AliasEyeCompare (bounds_matrix, eye->bounds_matrix, sizeof (bounds_matrix), AEYE_BAD_MATRIX);
-	}
 transformed:
 	portal_split = mode != ALIAS_DEPTH && VR_PortalAlias (e, bounds_matrix, model_matrix, mapped_matrix, source_clip, destination_clip);
 	if (mode == ALIAS_DEPTH)
@@ -1556,16 +1538,14 @@ cull:
 		cached->boxbones = NULL; // (a new entry: no box yet)
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
-		int tested = aliasfaces ? R_AliasFaceCount (facemask) : 1, culled = 0, cullmode = 0;
-		qboolean wrong = false;
+		int tested = aliasfaces ? R_AliasFaceCount (facemask) : 1, culled = 0;
 		vec3_t pmins, pmaxs;
 		if (portal_split)
 			;
 		else if (!posed)
 			R_ALIAS_SUB ("cull test", culled = !aliasfaces && !VR_FlatModelFovUncull (e) && R_CullModelForEntity (e)); // (layered: the caller culled it by face)
-		else if ((cullmode = VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH)) && R_AliasPosedBoxTimed (e, paliashdr, model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
+		else if (VR_AliasCullPosedOn (e, mode == ALIAS_DEPTH) && R_AliasPosedBoxTimed (e, paliashdr, model_matrix, pmins, pmaxs, cached, cachehit, eye, eyekeep ? 1 : eyeuse ? 2 : 0))
 		{
-			unsigned char before = facemask;
 			if (aliasfaces)
 			{
 				facemask = R_AliasFacesOf (facemask, pmins, pmaxs);
@@ -1573,10 +1553,7 @@ cull:
 			}
 			else
 				culled = !VR_FlatModelFovUncull (e) && R_CullBox (pmins, pmaxs);
-			if (cullmode == 2 && culled)
-				wrong = R_AliasPosedWrong (e, paliashdr, model_matrix, (unsigned char) (before & ~facemask));
 		}
-		R_ALIAS_SUB ("cull count", R_AliasCullCount (e, paliashdr, mode == ALIAS_DEPTH, tested, culled, posed, wrong));
 		if (culled == tested)
 		{
 			if (vr_profile_render)
@@ -1623,29 +1600,23 @@ cull:
 	else if (eyeuse && eye->lit && eye->finok && R_AliasFinishShared (e)) // QVR (eyerepeat): finished as the first eye did
 	{
 		VectorCopy (eye->finished, lightcolor);
-		aliaseyestats[AEYE_FINISH_KEPT]++;
 	}
 	else if (eyeuse && eye->lit) // QVR: the light at its origin as the first eye found it, the rest this eye's
 	{
 		VectorCopy (eye->light, lightcolor);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e)); // QVR: (vr_tracy_render_detail)
-		aliaseyestats[AEYE_FINISH_REDO]++;
 	}
 	else
 	{
 		R_ALIAS_STEP ("alias light point", R_AliasLightPoint (e));
 		if (eyekeep)
 			VectorCopy (lightcolor, eye->light);
-		else if (eyecheck && eye->lit)
-			R_AliasEyeCompare (lightcolor, eye->light, sizeof (vec3_t), AEYE_BAD_LIGHT);
 		R_ALIAS_STEP ("alias light finish", R_AliasLightFinishBody (e));
 		if (eyekeep) // (eyerepeat: kept for the second eye where it is the same there)
 		{
 			eye->finok = R_AliasFinishShared (e);
 			VectorCopy (lightcolor, eye->finished);
 		}
-		else if (eyecheck && eye->lit && eye->finok && R_AliasFinishShared (e))
-			R_AliasEyeCompare (lightcolor, eye->finished, sizeof (vec3_t), AEYE_BAD_FINISH);
 	}
 	// QVR END
 
@@ -1772,8 +1743,6 @@ cull:
 			cached->boxbones = NULL; // (a posed one's: kept at the cull)
 		cached->gen = aliasdepthgen;
 	}
-	if (aliaseyemode == 2 && mode == ALIAS_STANDARD) // QVR (eyerepeat): the second eye's instance data made again: why (vr_alias_eye_cache_stats)
-		aliaseyestats[eye && eye->lit ? AEYE_INST_VIEW : AEYE_INST_LATE]++;
 	if (mode != ALIAS_STANDARD || !R_AliasFrameInstance (e, model_matrix, paliashdr, &instance->vr)) // QVR: kept from the frame before (vr_alias_frame_cache)
 		R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
 	if (mode == ALIAS_XRAY) // QVR: an outline through walls: its own glow (vr/vr_arenaxray.cpp)
@@ -1792,42 +1761,17 @@ cull:
 			cached->instok = 1;
 		}
 	}
-	if (eyekeep || (eyecheck && eye->lit && eye->vrok)) // QVR: kept for the second eye, or compared with what was
+	if (eyekeep) // QVR: kept for the second eye
 	{
 		int rows = VR_AnimSmoothRows (0) - smoothbefore;
-		if (eyekeep)
-		{
-			eye->smoothfirst = VR_AnimSmoothKeep (0, smoothbefore, rows);
-			eye->smoothrows = rows;
-			eye->smoothat = smoothbefore;
-			eye->totalverts = totalverts;
-			eye->zeroblend = instance->padding;
-			eye->vr = instance->vr;
-			eye->lit = eye->smoothfirst >= 0;
-			eye->vrok = VR_AliasEyeShareable (e); // (eyerepeat: was every model but the view entities)
-		}
-		else
-		{
-			vraliasinstance_t fresh = instance->vr, kept = eye->vr;
-			fresh.smooth[2] = fresh.smooth[2] > 0 ? fresh.smooth[2] - smoothbefore : fresh.smooth[2] < 0 ? fresh.smooth[2] + smoothbefore : 0;
-			fresh.smooth[3] = fresh.smooth[3] >= 2 ? fresh.smooth[3] - smoothbefore : fresh.smooth[3];
-			kept.smooth[2] = kept.smooth[2] > 0 ? kept.smooth[2] - eye->smoothat : kept.smooth[2] < 0 ? kept.smooth[2] + eye->smoothat : 0;
-			kept.smooth[3] = kept.smooth[3] >= 2 ? kept.smooth[3] - eye->smoothat : kept.smooth[3];
-			if (memcmp (&fresh, &kept, sizeof (fresh)))
-			{
-				const float *f = (const float *) &fresh, *k = (const float *) &kept;
-				int n;
-				for (n = 0; n < (int) (sizeof (fresh) / sizeof (float)) && !memcmp (f + n, k + n, sizeof (float)); n++)
-					;
-				if (aliaseyestats[AEYE_BAD_VR]++ < 8) // (the instance data's floats: vr_api_render.h vraliasinstance_t)
-					Con_Printf ("vr_alias_eye_cache check: %s's instance data differs from float %d (%g, first eye %g)\n",
-						e->model->name, n, f[n], k[n]);
-			}
-			if (totalverts != eye->totalverts || instance->padding != eye->zeroblend)
-				aliaseyestats[AEYE_BAD_COUNTS]++;
-			if (rows != eye->smoothrows || !VR_AnimSmoothRowsEqual (0, smoothbefore, eye->smoothfirst, rows))
-				aliaseyestats[AEYE_BAD_SMOOTH]++;
-		}
+		eye->smoothfirst = VR_AnimSmoothKeep (0, smoothbefore, rows);
+		eye->smoothrows = rows;
+		eye->smoothat = smoothbefore;
+		eye->totalverts = totalverts;
+		eye->zeroblend = instance->padding;
+		eye->vr = instance->vr;
+		eye->lit = eye->smoothfirst >= 0;
+		eye->vrok = VR_AliasEyeShareable (e); // (eyerepeat: was every model but the view entities)
 	}
 instanced:
 	R_ALIAS_STEP ("alias motion", VR_TemporalAliasMotion (e, totalverts, mode == ALIAS_STANDARD, instance->motion)); // QVR: its previous frame's positions

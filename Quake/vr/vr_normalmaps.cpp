@@ -1035,7 +1035,7 @@ extern "C" void VR_NormalMapMipSize(int worldwidth, int* mipwidth, int* mipheigh
 /*
 ================
 VR_SkinNormalsPost, VR_SkinNormalsJoin, VR_SkinNormalsForget -- a skin's normal map made from its colours (or read
-from the disk cache) on a job while the load goes on (vr_load_jobs 1; loadjobs, 2026-11-07). Until then the main
+from the disk cache) on a job while the load goes on (loadjobs, 2026-11-07). Until then the main
 thread made each skin's in turn, splitting each one's passes on the pool and waiting for them (0.5-0.7 s of a map's
 first load waiting, plus 0.13-0.26 s of cache reads on a later one).
 
@@ -1050,7 +1050,7 @@ normal map (TexMgr_NormalMap gives the flat one until then: whatever draws meanw
 - The job touches nothing else: no hunk, cvar, console, GL, file cache or model table (TexMgr_SkinNormalsKeyOf,
   qvr::diskcache::readRgbaAt, the maker and TexMgr_SkinToNormals read only their arguments; the pool's parallelFor
   nests). The cache's counts and its write, the prints and the upload are the main thread's, at the join, in the
-  order the skins were posted: the same texels, the same textures, as vr_load_jobs 0's.
+  order the skins were posted: the same texels, the same textures.
 - Joins (main thread): each post commits the oldest ones already done (no wait); SCR_UpdateScreen before anything is
 drawn, TexMgr_ReloadImages(Named), imagedump and imagehash (VR_LoadJobsJoin); a texture freed (VR_SkinNormalsForget: its
 entries waited for and dropped); the game's shutdown (VR_SkinNormalsDrop).
@@ -1141,17 +1141,12 @@ static void TexMgr_SkinNormalsRun(SkinNormalJob& j)
     j.ms = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-extern "C" int VR_LoadJobsOn(void)
-{
-    return qvr::vr_load_jobs.value != 0.f;
-}
-
 static void TexMgr_SkinNormalsCommit(PendingSkinNormal& p);
 
 extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, int worldwidth)
 {
     // (a skin's, or a world texture's made from its shading; not an external pack's, whose green VR_MakeNormalMap turns)
-    if (NORMALMAP_TYPE(kind) != NORMALMAP_SHADING || (kind & NORMALMAP_EXT) || !VR_LoadJobsOn() || !glt || !data)
+    if (NORMALMAP_TYPE(kind) != NORMALMAP_SHADING || (kind & NORMALMAP_EXT) || !glt || !data)
         return 0;
     // the oldest ones done already, while they are: committed now, in the order posted (no waiting; their texels not
     // held until the first frame: a map's first load posts 550 of them)
@@ -1472,8 +1467,7 @@ extern "C" void VR_LoadNormalMap(
                              NORMALMAP_SHADING | (flags & (NORMALMAP_HEIGHTS | NORMALMAP_SKIN)),
                              worldwidth);
     if (flags & NORMALMAP_SKIN)
-        VR_TimeAdd((flags & NORMALMAP_RELIEF) ? "    weapons' relief maps (vr_skinrelief)"
-                                              : "    made ones posted (or made: vr_load_jobs 0)",
+        VR_TimeAdd((flags & NORMALMAP_RELIEF) ? "    weapons' relief maps (vr_skinrelief)" : "    made ones posted",
                    Sys_DoubleTime() - t0);
 }
 

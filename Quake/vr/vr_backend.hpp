@@ -36,7 +36,7 @@ struct Pose
     glm::vec3 angularVelocity{};
     bool      velocityValid{false};
 
-    // Of the hand's grip (the palm) when the pose was moved off it (vr_controller_legacy_pose):
+    // Of the hand's grip (the palm) when the pose was moved off it (the legacy controller pose):
     // what a held object moves with. A wrist flick swings the controller's tip much faster.
     glm::vec3 gripVelocity{};
     bool      gripVelocityValid{false};
@@ -69,7 +69,7 @@ struct InputState
     HandInput hands[HAND_COUNT];
 };
 
-// vr_controller_legacy_pose's grip in the raw pose (legacyGripInRaw, vr_backend_place.hpp: what it is).
+// The controller's grip in the raw pose (legacyGripInRaw, vr_backend_place.hpp: what it is).
 struct GripInRaw
 {
     glm::vec3 offset{};
@@ -79,9 +79,9 @@ struct GripInRaw
 struct TrackingState
 {
     Pose head;
-    Pose hands[HAND_COUNT]; // grip poses (or, vr_controller_legacy_pose, the raw ones), [0] off hand, [1] main hand
+    Pose hands[HAND_COUNT]; // grip poses (the backend's legacy controller pose), [0] off hand, [1] main hand
     // The runtime's grip pose (the controller's handle; OpenXR's grip/pose) in the frame of hands[]: the identity
-    // unless vr_controller_legacy_pose moved hands[] off it (GripInRaw). The Show Controller preview is drawn there.
+    // unless the legacy controller pose moved hands[] off it (GripInRaw). The Show Controller preview is drawn there.
     GripInRaw  gripInHand[HAND_COUNT];
     InputState input;
     double     time{-1.0};    // seconds on the runtime's clock that the poses are for (< 0: unknown)
@@ -248,7 +248,7 @@ public:
     {
         return false;
     }
-    // 2 while the eyes share one swapchain of two-layer images (vr_xr_eye_array, the Quest with vr_stereo_single: the
+    // 2 while the eyes share one swapchain of two-layer images (the Quest with vr_stereo_single: the
     // multiview pass drawn straight into it, questopt6e): acquireEyeImage gives both eyes the same GL_TEXTURE_2D_ARRAY,
     // eye N its layer N, acquired once a frame and released with the right eye's. 1: an image an eye (GL_TEXTURE_2D).
     [[nodiscard]] virtual int eyeImageLayers() const

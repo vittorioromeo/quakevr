@@ -1178,7 +1178,7 @@ inline GunPiecesDisk gunPiecesDisk;
                             za::Vector<convex::Piece>&   pieces,
                             convex::Report&              report,
                             const char*                  name);
-// prepareHeldGuns' cuts on the pool (vr_load_jobs 1) added to gunShapes: those done, and `model`'s or (`all`) every
+// prepareHeldGuns' cuts on the pool added to gunShapes: those done, and `model`'s or (`all`) every
 // one waited for (vr_box3d_ragdoll.cpp; each world step, a gun's pieces asked for, the world's end).
 void joinHeldGuns(const qmodel_t* model, bool all);
 

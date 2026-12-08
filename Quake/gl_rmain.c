@@ -1355,7 +1355,7 @@ void R_DrawEntitiesOnList (qboolean alphapass) //johnfitz -- added parameter
 		aliasents = r_stereo_alias;
 		aliascount = n;
 	}
-	else if (!alphapass) // QVR: your own opaque models drawn before the world (vr_alias_player_first, R_AliasDrawsFirst)
+	else if (!alphapass) // QVR: your own opaque models drawn before the world (R_AliasDrawsFirst)
 	{
 		int i, n = 0, covers = 0;
 		for (i = 0; i < aliascount; i++)
@@ -2433,7 +2433,7 @@ void R_WarpScaleView (void)
 	upscale = VR_FlatUpscaling (srcw, srch, r_refdef.vrect.width, r_refdef.vrect.height);
 	// splitshadow (the perf audit's P-B): nothing to warp (r_refdef.scale alone): the scene's own image upscaled, no copy
 	if (upscale && !water_warp && !VR_BloodActive () && !(V_SeatView ()->blend[3] && gl_polyblend.value && !softemu)
-		&& !VR_FlatTaaActive () && VR_FlatUpscaleDirect ())
+		&& !VR_FlatTaaActive ())
 	{
 		VR_FlatUpscaleResolve (msaa ? framebufs.resolved_scene.color_tex : framebufs.scene.color_tex,
 			msaa ? framebufs.resolved_scene.fbo : framebufs.scene.fbo, srcw, srch, targetw, targeth, fbodest, srcx, srcy,

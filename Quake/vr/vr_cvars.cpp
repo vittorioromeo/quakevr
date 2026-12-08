@@ -1249,9 +1249,9 @@ void buildKindRows()
            // and one's arms (Body > Arms, the player's to tweak: the author's decision, 2026-09-28; pauldrons ship)
            || var == &vr_body_arm_length || var == &vr_body_arm_stretch || var == &vr_body_shoulder_reach ||
            var == &vr_body_forearm_twist || var == &vr_body_wrist_limits || var == &vr_body_elbow_lift ||
-           var == &vr_body_elbow_spread || var == &vr_body_elbow_out || var == &vr_body_elbow_back ||
-           var == &vr_body_elbow_hand || var == &vr_body_elbow_tuck || var == &vr_body_elbow_tuck_back ||
-           var == &vr_body_elbow_tuck_near || var == &vr_body_elbow_tuck_far;
+           var == &vr_body_elbow_out || var == &vr_body_elbow_back || var == &vr_body_elbow_hand ||
+           var == &vr_body_elbow_tuck || var == &vr_body_elbow_tuck_back || var == &vr_body_elbow_tuck_near ||
+           var == &vr_body_elbow_tuck_far;
 }
 
 // "vr_savedefaults": writes the archived Quake VR settings that differ from the compiled-in
@@ -1391,6 +1391,38 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-09 (cleanup4): Family F of CVAR_TUNABLE_AUDIT_2026-12.md -- the settled older stragglers, their
+    // default kept (the compiled 'as before' / comparison branches removed)
+    "vr_mirror_skip_hidden",
+    "vr_particle_freeze",
+    "vr_knockdown_wall_stop",
+    "vr_bot_lie_arms",
+    "vr_body_elbow_spread",
+    "vr_move_legacy",
+    "vr_controller_legacy_pose",
+    "vr_pmove_own",
+    "vr_load_jobs",
+    "vr_tex_upload",
+    // 2026-12-08 (cleanup4): Family E of CVAR_TUNABLE_AUDIT_2026-12.md -- the failed foveated-depth experiment
+    // (the Quest 3's driver refuses every foveated depth texture), plain depth kept
+    "vr_xr_eye_array_depth_fov",
+    // 2026-12-08 (cleanup4): Family C of CVAR_TUNABLE_AUDIT_2026-12.md -- the settled Quest lighting A/Bs,
+    // their default kept (C4w's lit skip, C5c's batched uploads, questdefaults' dlmap reuse)
+    "vr_gl_world_lit_skip",
+    "vr_gl_world_dlmap_batch",
+    "vr_gl_world_dlmap_reuse",
+    // 2026-12-08 (cleanup4): Family A of CVAR_TUNABLE_AUDIT_2026-12.md -- the settled render-order / pre-pass A/Bs,
+    // their default kept (the rounds: questopt6d/e, qfov3, C5, shadowonce, splitshadow, questspikes4, ROUND25/26)
+    "vr_xr_late_acquire",
+    "vr_alias_player_first",
+    "vr_alias_prepass_own",
+    "vr_alias_batch_posed",
+    "vr_place_keep",
+    "vr_shadow_once",
+    "vr_flat_upscale_direct",
+    "vr_eye_direct",
+    "vr_xr_eye_array",
+    "vr_gl_one_pass",
     // 2026-12-08 (cleanup3): the grass grout mask is command-driven (vr_grass_grout_mask); its show switch went with it
     "vr_grass_mask_show",
     // 2026-12-06 (visorglare): the flat visor's glass has no glare (the panels' sheen and glint gone)

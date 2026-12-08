@@ -15,7 +15,6 @@ extern cvar_t vr_particle_halfres;
 extern cvar_t vr_particle_halfres_pixels;
 extern cvar_t vr_particle_halfres_upsample;
 extern cvar_t vr_particle_halfres_force;
-extern cvar_t vr_particle_freeze;
 extern cvar_t vr_particle_threads;
 extern cvar_t vr_particle_trim;
 extern cvar_t vr_particle_near_fade;

@@ -36,8 +36,8 @@ static void R_DispatchBModelMerge (const bmodel_merge_item_t *items, int numitem
 	GL_DispatchComputeFunc (numitems, 1, 1);
 }
 
-// QVR: nomerge: grouped, none merged; dispatch: the merge dispatched now (else only planned: qfov3, R_UsePreMergedBModelCalls)
-static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean nomerge, qboolean dispatch)
+// QVR: dispatch: the merge dispatched now (else only planned: qfov3, R_UsePreMergedBModelCalls)
+static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean dispatch)
 {
 	int			i, g, k, numgroups = 0, numitems = 0;
 	GLuint		capacity = 0;
@@ -86,7 +86,7 @@ static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean nomerge, 
 			numgroups++;
 		}
 		bmodel_group_of[i] = g;
-		if (!nomerge && bmodel_calls.bound.numinst[i] == 1 && cmd >= 0 && cmd < bmodel_cmd_count && gl_bmodel_cmdcap[cmd] > 0 &&
+		if (bmodel_calls.bound.numinst[i] == 1 && cmd >= 0 && cmd < bmodel_cmd_count && gl_bmodel_cmdcap[cmd] > 0 &&
 			bmodel_cmd_stamp[cmd] != bmodel_flush_stamp)
 		{
 			bmodel_cmd_stamp[cmd] = bmodel_flush_stamp;
@@ -144,7 +144,7 @@ static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean nomerge, 
 =============
 R_PreMergeBModelCalls -- QVR
 
-qfov3: the arrays' merges without a compute between an eye's draws (vr_gl_one_pass). Each flush's plan (its merge items)
+qfov3: the arrays' merges without a compute between an eye's draws. Each flush's plan (its merge items)
 is kept per scene of the frame (the eyes, in their order) and flush; at the next frame's same scene, before its clear
 (R_RenderScene), every kept plan is dispatched into buffers of its own with this frame's cull. A flush whose plan is the
 one dispatched for it draws its groups from them; any other (a new plan: a texture's set, a split changed) draws its calls
@@ -319,7 +319,7 @@ static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthon
 =============
 R_BModelCallsOnePass -- QVR
 
-qfov3 (vr_gl_one_pass, the bound path under OpenGL ES): the flush's calls drawn without the gather, so that no compute
+qfov3 (the bound path under OpenGL ES): the flush's calls drawn without the gather, so that no compute
 runs between an eye's draws (on a tiler each dispatch ends the render pass: the passes after it reload the colours and
 depths, and the runtime's foveation scales only a pass that starts cleared). On ES the gather only copies a command
 (its instances' count; baseInstance must be 0): a call of one instance is drawn from the cull's command itself, a call of

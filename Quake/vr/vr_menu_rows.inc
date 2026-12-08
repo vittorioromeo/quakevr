@@ -629,15 +629,6 @@ QVR_SLIDER(vr_body_elbow_lift,
            noExt,
            "How much that swing keeps the elbow out of the torso and from crossing the chest by the neck (a hand "
            "near the face or the chest), times this (0: free, as before).")
-QVR_SLIDER(vr_body_elbow_spread,
-           "Elbows Spread",
-           0.f,
-           1.f,
-           0.05f,
-           "%.2f",
-           noExt,
-           "With the hand at the face or the chest and the palm down, how far the elbow turns out to the side "
-           "(wings). Palm up or on its side, it stays tucked in (0: as before).")
 QVR_SLIDER(vr_body_elbow_out, "Elbow Out", 0.f, 1.f, 0.05f, "%.2f", noExt, "Where the elbow points: down, plus this much outwards.")
 QVR_SLIDER(vr_body_elbow_back, "Elbow Back", 0.f, 1.f, 0.05f, "%.2f", noExt, "Where the elbow points: down, plus this much backwards.")
 QVR_SLIDER(vr_body_elbow_hand, "Elbow From Hand", 0.f, 1.f, 0.05f, "%.2f", noExt, "How much the elbow points away from the back of the hand.")
@@ -11838,9 +11829,6 @@ QVR_CYCLE(vr_xr_exit_quits,
           "quits, your settings saved; or it keeps running flat on the desktop (Restart VR brings the headset back).",
           {1.f, "Quit the Game"},
           {0.f, "Play Flat"})
-QVR_TOGGLE(vr_xr_late_acquire,
-           "Late Image Acquire",
-           "Each eye's headset image is taken from the runtime only once its scene is drawn, so the runtime's wait for it (SteamVR copying the last one out) overlaps the drawing. Off: before the scene, the old way, to compare.")
 QVR_TOGGLE(vr_xr_vendor_profiles,
            "Vendor Controller Profiles",
            "Pico, HTC Vive Cosmos and Focus 3, HP Reverb G2, Samsung Odyssey and Steam Frame controllers get their own buttons, "
@@ -11850,10 +11838,6 @@ QVR_TOGGLE(vr_alias_prepass_world,
            "World Models Pre-pass",
            "vr_alias_prepass_world: the world's models (monsters, items) drawn into the depth first, then shaded once a "
            "pixel (On, as before), or shaded as drawn (Off: one draw a batch less). The same images either way.")
-QVR_TOGGLE(vr_alias_batch_posed,
-           "Batch Posed Models",
-           "vr_alias_batch_posed: the world's posed models of one model and skin (armed grunts, their armour, ragdolls) "
-           "drawn as one batch, their bones in one buffer (On), or a batch each (Off, as before). The same images.")
 QVR_TOGGLE(vr_perf_record,
            "Perf Recorder",
            "Every frame's CPU, GPU and OpenXR times and its events (shader compiles, uploads, loads, saves) to a CSV while on: profile/perf/ (on the Quest the app's files/perf/). Misc/quakevr/perf_report.py ranks the hitches.")
@@ -13600,10 +13584,6 @@ QVR_CYCLE(vr_debug_disarm,
           {0.f, "Off"},
           {1.f, "On"},
           {2.f, "And Print Hits"})
-QVR_TOGGLE(vr_bot_lie_arms,
-           "Lying Bots' Arms",
-           "A bot lying down holds its hands from its lying body (its gun aimed lying, as a flat-screen player's), and its "
-           "hit zones follow. Off: its hands where a standing bot's would be, the arms reaching up (the old pose, to compare).")
 QVR_TOGGLE(vr_debug_hitzones_xray,
            "Hit Zones Through Walls",
            "Draws the animated positional regions through walls and the back of the model. Off: only visible surfaces.")
@@ -14369,14 +14349,11 @@ QVR_TOGGLE(vr_shadow_layered,
            "vr_shadow_layered: each shadow caster drawn once per light into all the faces it reaches (the GPU picks "
            "the face), instead of once per face: fewer draw calls, the same shadows. Off: a face at a time (also when "
            "the GPU lacks GL_ARB_shader_viewport_layer_array).")
-QVR_CYCLE(vr_alias_eye_cache,
-          "Second Eye's Model Set-up",
-          "vr_alias_eye_cache: each animated model's set-up that is the same for both eyes (its pose, place, light "
-          "at its origin, instance data) made in the first eye and reused by the second (First Eye's), made again "
-          "(Made Again), or made again and compared with the first eye's (Checked: see Model Set-up Stats).",
-          {0.f, "Made Again"},
-          {1.f, "First Eye's"},
-          {2.f, "Checked"})
+QVR_TOGGLE(vr_alias_eye_cache,
+           "Second Eye's Model Set-up",
+           "vr_alias_eye_cache: each animated model's set-up that is the same for both eyes (its pose, place, light "
+           "at its origin, instance data) made in the first eye and reused by the second (On), or made again in each "
+           "eye (Off).")
 QVR_CYCLE(vr_wounds_budget,
           "Wound Painting Budget",
           "vr_wounds_budget: the wounds painted at most this long a frame, the rest of a burst (an explosion's, a "
@@ -14425,31 +14402,11 @@ QVR_CYCLE(vr_box3d_gibs_awake_max,
           {24.f, "24"},
           {32.f, "32"},
           {48.f, "48"})
-QVR_TOGGLE(vr_place_keep,
-           "Keep Crates' and Rocks' Layouts",
-           "vr_place_keep: the crates', rocks' and bricks' last layout kept and taken again when the map, its "
-           "entities and their settings are the same (on: a restart after a death loads faster, 200-250 ms in "
-           "Arcane Dimensions' big maps), or planned again at every load (off, as before). The same layout either way; "
-           "another seed or setting plans anew.")
-QVR_CYCLE(vr_alias_cull_posed,
-          "Cull Posed Models",
-          "vr_alias_cull_posed: your body, its mirror image, the jointed hands and the ragdolls left out of each "
-          "eye's view and each shadow map face their bones' box does not reach (On), or drawn into all of them "
-          "(Off, as before), or On with each one culled skinned again on the CPU and checked to lie wholly outside "
-          "(Checked: see Model Cull Stats). The same images either way.",
-          {0.f, "Off"},
-          {1.f, "On"},
-          {2.f, "Checked"})
-QVR_TOGGLE(vr_alias_player_first,
-           "Your Models First",
-           "vr_alias_player_first: your own hands, body and what you hold or wear drawn before the world in each view, "
-           "so that the world's shading skips the pixels they cover (On), or after it (Off, as before). The same "
-           "images either way; see Model Fragment Counts.")
-QVR_TOGGLE(vr_alias_prepass_own,
-           "Own Models Pre-pass",
-           "vr_alias_prepass_own: your hands and what they hold drawn into the depth first, then shaded once a "
-           "pixel (On; not while a gun morphs), or shaded as drawn (Off, as before): the glove over the hand, the "
-           "fingers over the palm and a gun's own parts shaded once. The same images either way.")
+QVR_TOGGLE(vr_alias_cull_posed,
+           "Cull Posed Models",
+           "vr_alias_cull_posed: your body, its mirror image, the jointed hands and the ragdolls left out of each "
+           "eye's view and each shadow map face their bones' box does not reach (On), or drawn into all of them "
+           "(Off, as before). The same images either way.")
 QVR_TOGGLE(vr_alias_prepass_body,
            "Body Pre-pass",
            "vr_alias_prepass_body: your body drawn into the depth first, then shaded once a pixel (On, as before), or "
@@ -14491,17 +14448,13 @@ QVR_TOGGLE(vr_debug_hands_front,
            "Hands in Front (Unworn Tests)",
            "vr_debug_hands_front: with Pose the Head, both hands held in front of the posed head at the waist, as a worn "
            "view's forearms (the controllers' own poses ignored).")
-QVR_TOGGLE(vr_gl_world_lit_skip,
-           "Skip Empty Lit Commands (Quest)",
-           "vr_gl_world_lit_skip: with the world split by surface (Unlit World Shader By Surface, the Quest), only the "
-           "textures with a surface a reaching light touches get their lit draw (On), or every texture (Off, as before). "
-           "The same picture, fewer draws.")
 QVR_TOGGLE(vr_gl_world_lit_reuse,
            "Fast Lit Textures' Walk (Quest)",
-           "vr_gl_world_lit_reuse: with Skip Empty Lit Commands, the walk that finds the textures a reaching light touches "
+           "vr_gl_world_lit_reuse: with the world split by surface (Unlit World Shader By Surface, the Quest), the walk "
+           "that finds the textures a reaching light touches "
            "looks only at the leaves round each light (a grid made at the map's load) and its answer is given again while "
            "the view's leaves and the lights stay the same (the second eye: On), or walks every leaf for each view (Off, the "
-           "A/B). The same picture, less CPU. vr_gl_world_lit_stats counts the walks (2: both walks, compared).")
+           "A/B). The same picture, less CPU.")
 QVR_TOGGLE(vr_gl_quake_dlights,
            "Quake-Style Dynamic Lights (Quest)",
            "vr_gl_quake_dlights: under the ES profile (the Quest), the dynamic lights as Quake added them, once a frame: on "
@@ -14517,10 +14470,6 @@ QVR_TOGGLE(vr_permdecal_table_ring,
            "vr_permdecal_table_ring: the permanent decals' page table written to a ring of 3 buffers, a frame's changes "
            "as one range into the buffer the GPU no longer reads (On, the default), or changed in place in the one it "
            "is reading (Off, as before: the Quest's driver waited on it in big fights). The same picture.")
-QVR_TOGGLE(vr_gl_world_dlmap_batch,
-           "Batch Lightmap Uploads (Quest)",
-           "vr_gl_world_dlmap_batch: with Dynamic Lights in the Lightmap, the frame's changed lightmap texels sent in "
-           "one upload per band of 16 rows (On), or one upload per surface (Off, as before). The same picture.")
 QVR_SLIDER(vr_gl_world_dlmap_coalesce,
            "Coalesce Lightmap Uploads (Quest)",
            0.f,
@@ -14528,15 +14477,10 @@ QVR_SLIDER(vr_gl_world_dlmap_coalesce,
            1024.f,
            "%.0f texels",
            ext(0.f, 65536.f),
-           "vr_gl_world_dlmap_coalesce: with Batch Lightmap Uploads, the frame's upload rectangles joined into fewer, "
+           "vr_gl_world_dlmap_coalesce: with the batched lightmap uploads, the frame's upload rectangles joined into fewer, "
            "larger ones while a join adds at most this many unchanged texels (fewer driver calls). 0: Off (the default: "
            "no faster on the Quest). "
            "The same picture.")
-QVR_TOGGLE(vr_gl_world_dlmap_reuse,
-           "Lightmap Lights Kept While Unchanged (Quest)",
-           "vr_gl_world_dlmap_reuse: with Dynamic Lights in the Lightmap, a frame whose lights are the same as the last "
-           "one's keeps its light without working it out again (On; the same picture), or works it out every frame (Off, "
-           "as before).")
 QVR_SLIDER(vr_gl_world_dlmap_rate,
            "Lightmap Lights Rate (Quest)",
            0.f,
@@ -14550,54 +14494,22 @@ QVR_TOGGLE(vr_gl_world_dlmap_reach,
            "Lightmap Lights Only Where They Reach (Quest)",
            "vr_gl_world_dlmap_reach: with Dynamic Lights in the Lightmap, a surface's light summed only from the lights that "
            "reach its texels (On; the same picture), not every light whose sphere crosses its plane somewhere (Off, as before).")
-QVR_CYCLE(vr_shadow_setup_share,
-          "Shadow Caster Set-up Shared",
-          "vr_shadow_setup_share: each animated shadow caster set up once for all the frame's shadow lights (its "
-          "whole instance copied into each light's draw, drawn without textures) and the first eye taking the "
-          "shadow pass's pose and transform for the same models (On); only the pose and transform shared by the "
-          "lights (Off); or On with the first eye's worked out again and compared (Checked: see Model Set-up "
-          "Stats). The same images either way.",
-          {0.f, "Off"},
-          {1.f, "On"},
-          {2.f, "Checked"})
+QVR_TOGGLE(vr_shadow_setup_share,
+           "Shadow Caster Set-up Shared",
+           "vr_shadow_setup_share: each animated shadow caster set up once for all the frame's shadow lights (its "
+           "whole instance copied into each light's draw, drawn without textures) and the first eye taking the "
+           "shadow pass's pose and transform for the same models (On); only the pose and transform shared by the "
+           "lights (Off). The same images either way.")
 QVR_TOGGLE(vr_shadow_caster_cache,
            "Keep Light Casters",
            "vr_shadow_caster_cache: each dynamic light's world shadow casters kept between frames while it stays "
            "where they were collected for (a moving light's collected a little wider); off: collected again every "
            "frame. The same images either way.")
-QVR_TOGGLE(vr_flat_upscale_direct,
-           "Upscale the Scene Directly",
-           "vr_flat_upscale_direct: the flat window's view handed to its upscaler (FSR, NIS, bilinear) as drawn when "
-           "nothing warps it (no water warp, blood, colour blend or flat TAA); off (a check): copied by the warp "
-           "pass first, as before. The same images either way.")
-QVR_TOGGLE(vr_shadow_once,
-           "Shadow Maps Once a Seat",
-           "vr_shadow_once: the shadow maps drawn once a frame for each splitscreen seat and shared by all its views "
-           "(both eyes, the spectator camera, the views through teleporters); off (a check): drawn again for each "
-           "view through a teleporter and for its camera after them, as before.")
 QVR_TOGGLE(vr_stereo_single,
            "Single-Pass Stereo (Experimental)",
            "vr_stereo_single: the opaque world, brush models and the models away from the eyes drawn once for both "
            "eyes (GL_OVR_multiview2) instead of once per eye; the rest is still drawn per eye. Less CPU per frame, "
            "the same images (docs/vr-port/STEREO.md). Off with MSAA, or when the driver lacks multiview.")
-QVR_TOGGLE(vr_eye_direct,
-           "Eyes Straight Into Images",
-           "vr_eye_direct: on the Quest with its foveation, each eye's scene drawn straight into the headset's image (no "
-           "post-process pass, the runtime's foveation on the scene). Off: through the post-process as on the PC (the A/B "
-           "against single-pass stereo through the post-process).")
-QVR_TOGGLE(vr_xr_eye_array,
-           "Single-Pass Into One Swapchain",
-           "vr_xr_eye_array: on the Quest with Single-Pass Stereo, both eyes are one headset image of two layers, so the "
-           "single pass is drawn straight into it with the runtime's foveation and no post-process pass. Off: an image an "
-           "eye, single-pass through the post-process. Changing it (or Single-Pass Stereo) makes new eye images.")
-QVR_CYCLE(vr_xr_eye_array_depth_fov,
-          "Single-Pass Depth Foveated",
-          "vr_xr_eye_array_depth_fov: on the Quest, single-pass stereo's depth made foveated like the headset's image, so "
-          "the runtime's foveation reaches the single pass. An experiment: the Quest 3's driver refuses it (one frame, "
-          "then plain, said on the console).",
-          {0.f, "Off"},
-          {1.f, "Focused"},
-          {2.f, "Bits Only"})
 QVR_TOGGLE(vr_xr_foveation_bits_log,
            "Foveation Bits Log",
            "vr_xr_foveation_bits_log: on the Quest, each headset image's foveation read every time it is about to be drawn: "
@@ -14634,38 +14546,17 @@ QVR_TOGGLE(vr_campaign_keep_models,
            "On: a switch of campaign (id1 to a mission pack and back) keeps the models whose files are the same in "
            "its folders (each file their load looked for is found the same again), instead of loading every one "
            "again (vr_campaign_keep_models).")
-QVR_TOGGLE(vr_load_jobs,
-           "Load Work on Job Threads",
-           "On: a map load makes the skins' normal maps (or reads them from the cache) on the job threads while it goes on, "
-           "uploaded before its first frame, and cuts the held guns' convex pieces behind the first frames (a hand waits for "
-           "its own gun's): the same textures and pieces, the first load of a map 0.5-1 s faster. Off: each on "
-           "the main thread in turn, as before (vr_load_jobs; for comparing).")
 QVR_TOGGLE(vr_texture_prefetch,
            "Decode Textures Ahead",
            "On: a map load decodes its textures' replacement images (their glows, the external pack's maps) on worker "
            "threads while it uploads them in order: the same pixels, QRP's E1M1 about 0.15 s faster the first time. "
            "Off: each decoded on the main thread as it is uploaded (vr_texture_prefetch).")
-QVR_CYCLE(vr_tex_mips_jobs,
-          "Texture Mips on Job Threads",
-          "On: a texture's smaller copies (its mip levels: the skins', made as they load) are made by bands of rows on the "
-          "job threads, then uploaded in order: the same bytes (on by default on the Quest: ~80 ms off a map's load; "
-          "off on a PC: no faster there, their uploads slow down as much). Off: "
-          "made in place on the main thread, as before. Compare: both, each level checked (Texture Mips Info counts any "
-          "difference) (vr_tex_mips_jobs).",
-          {0.f, "Off"},
-          {1.f, "On"},
-          {2.f, "Compare"})
-QVR_CYCLE(vr_tex_upload,
-          "Texture Upload Way",
-          "How a texture's levels reach the graphics driver as it loads: Each Level (the old way: one call a level, the "
-          "driver may resize the texture each time); Storage (the whole chain made at once, then each level filled in; "
-          "a PC's E1M1 loads its skins about 20 ms faster); "
-          "Storage + Buffer (as Storage, the levels copied into one buffer and sent together). The same pixels and "
-          "filtering either way (Texture Upload Check); the next map load shows the difference. Storage by default "
-          "(the Quest's loads about 30 ms faster; vr_tex_upload 1).",
-          {0.f, "Each Level"},
-          {1.f, "Storage"},
-          {2.f, "Storage + Buffer"})
+QVR_TOGGLE(vr_tex_mips_jobs,
+           "Texture Mips on Job Threads",
+           "On: a texture's smaller copies (its mip levels: the skins', made as they load) are made by bands of rows on the "
+           "job threads, then uploaded in order: the same bytes (on by default on the Quest: ~80 ms off a map's load; "
+           "off on a PC: no faster there, their uploads slow down as much). Off: made in place on the main thread, "
+           "as before (vr_tex_mips_jobs).")
 QVR_SLIDER(vr_particle_saturate_cover,
            "Skip From Coverage",
            0.f,
@@ -14694,10 +14585,6 @@ QVR_TOGGLE(vr_debug_particle_waste,
            "Count Wasted Particle Fill",
            "vr_debug_particle_waste: the particles' shader counts the fragments it shades and those that show "
            "nothing or next to nothing (slower while on). Print with Particle Fill Waste Report.")
-QVR_TOGGLE(vr_particle_freeze,
-           "Freeze Particles",
-           "vr_particle_freeze: the particles stop where they are (still drawn), to compare settings on the same "
-           "frame.")
 QVR_TOGGLE(vr_particle_threads,
            "Particles on Threads",
            "vr_particle_threads: with 12288 particles or more, their motion and drawn records are worked out on the game's "

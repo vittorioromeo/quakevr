@@ -35,7 +35,6 @@ extern cvar_t vr_crosshair_depth;
 extern cvar_t vr_crosshair_size;
 extern cvar_t vr_crosshair_alpha;
 extern cvar_t vr_crosshair_hue;
-extern cvar_t vr_controller_legacy_pose;
 extern cvar_t vr_crosshairy;
 extern cvar_t vr_center_panel_scale;
 extern cvar_t vr_center_panel;

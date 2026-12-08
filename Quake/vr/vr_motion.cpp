@@ -1034,12 +1034,11 @@ za::String takeHeaderOf(const TakeInfo& info, const Row* first, int pre, int rec
     line("vr_height_calibration", vr_height_calibration.string);
     line("vr_floor_offset", vr_floor_offset.string);
     line("hand angles",
-         va("vr_gunangle %s vr_gunyaw %s vr_offhandpitch %s vr_offhandyaw %s vr_controller_legacy_pose %s",
+         va("vr_gunangle %s vr_gunyaw %s vr_offhandpitch %s vr_offhandyaw %s",
             vr_gunangle.string,
             vr_gunyaw.string,
             vr_offhandpitch.string,
-            vr_offhandyaw.string,
-            vr_controller_legacy_pose.string));
+            vr_offhandyaw.string));
     line("hand calibration",
          va("vr_handcal_x %s vr_handcal_y %s vr_handcal_z %s vr_handcal_roll %s vr_handcal_off_mirror %s "
             "vr_handcal_off_x %s vr_handcal_off_y %s vr_handcal_off_z %s vr_handcal_off_roll %s",

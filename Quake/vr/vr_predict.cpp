@@ -228,10 +228,10 @@ void grappleStore(edict_t* hook, const pmove::Grapple& g)
 {
     return vr_net_permove.value != 0.f && slot >= 0 && slot < MAX_SCOREBOARD && netmove::serverSends(slot);
 }
-// This game's own player walked through the moves (vr_pmove_own, B11b): one move a frame, his clc_move's.
+// This game's own player walked through the moves (B11b): one move a frame, his clc_move's.
 [[nodiscard]] bool ownMoves(int slot)
 {
-    return vr_pmove_own.value != 0.f && slot >= 0 && slot == clientprefs::ownSlot();
+    return slot >= 0 && slot == clientprefs::ownSlot();
 }
 // A bot walked through the moves (vr_pmove_bots, B11 part 3 part 3): FrikBot's, its slot's entity a player with no
 // client; one move a frame, its stick's (botThink).
@@ -239,7 +239,7 @@ void grappleStore(edict_t* hook, const pmove::Grapple& g)
 {
     return vr_pmove_bots.value != 0.f && slot >= 0 && slot < svs.maxclients && !svs.clients[slot].active;
 }
-// A client whose walk runs move by move: a remote one, this game's own (vr_pmove_own), or a bot (vr_pmove_bots).
+// A client whose walk runs move by move: a remote one, this game's own, or a bot (vr_pmove_bots).
 [[nodiscard]] bool movesOneByOne(int slot)
 {
     return remoteMoves(slot) || ownMoves(slot) || botMoves(slot);
@@ -2059,7 +2059,7 @@ extern "C" void VR_WallJumpWish(edict_t* ent, float* wishvel)
     }
 }
 
-// The walk sv_phys.c runs (a flatscreen player: hull::isFlat; vr_pmove_own 0; not his moves one by one): the wall
+// The walk sv_phys.c runs (a flatscreen player: hull::isFlat; not his moves one by one): the wall
 // jump's step once a frame, after SV_AirMove (walljump2: his moves were the only ones that ran it, so a flatscreen
 // player never wall jumped). His jump key the frame's (.button2, his clc_move's: +jump), the stick and the steer
 // SV_AirMove's, the memory his slot's.
