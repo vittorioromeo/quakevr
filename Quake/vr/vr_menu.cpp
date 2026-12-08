@@ -5996,6 +5996,50 @@ void drawFlash(const za::Vector<Item>& list, int i, int y)
     menuui::paintFlash(8.f, 312.f, static_cast<float>(y) + half, half + 2.f, a);
 }
 
+// The note icon (developer level): a small record dot beside a row. Clicking it records a voice note tagged with the
+// menu screen and the entry it belonged to (the note's context, vr_voicenotes.cpp). Where the dot sits for `item`,
+// drawn at its row top `y` in menu coordinates -- just right of the row's label, in the gap before its value. False:
+// this kind of row carries no icon (status text, an icon picker's row, a wide or group row).
+[[nodiscard]] bool noteIconSpot(const Item& item, int y, float& xc, float& yc)
+{
+    if (item.hidden || iconRowOn(item) || item.kind == Item::Info || item.wide || item.look == Item::Lead ||
+        item.look == Item::Sub || item.look == Item::Note)
+    {
+        return false;
+    }
+    if (item.kind == Item::Header)
+    {
+        // A section's centred title: the dot just right of its text.
+        const HeaderFit head = headerFit(item, qvr::menu::isWorldInstance(drawnInstance));
+        const float     cx   = qvr::menu::isWorldInstance(drawnInstance) ? worldCentreX : 160.f;
+        xc                   = cx + static_cast<float>(head.dim * head.len) * 0.5f + 7.f;
+        yc                   = static_cast<float>(y + fullHeight(item) - head.dim) + head.dim * 0.5f;
+        return true;
+    }
+    if (item.look == Item::Button)
+    {
+        // A large centred button: the dot just right of the button.
+        const int   dim = letterSize(item);
+        const int   len = item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0;
+        const float w   = za::fmax(static_cast<float>(dim * (len + 6)), 120.f);
+        xc              = 160.f + w * 0.5f + 7.f;
+        yc              = static_cast<float>(y) + static_cast<float>(fullHeight(item)) * 0.5f;
+        return true;
+    }
+    // A normal setting row: just right of its right-aligned label, the row's middle.
+    xc = static_cast<float>(midPos) - 20.f;
+    yc = static_cast<float>(y) + static_cast<float>(fullHeight(item)) * 0.5f;
+    return true;
+}
+
+// The note icon itself: the record dot (the colours' red), a hair of light round it so it reads on any row's fill.
+void paintNoteIcon(float xc, float yc)
+{
+    const qvr::menupaint::Painter p;
+    p.disc(xc, yc, 4.3f, glm::vec4{1.f, 1.f, 1.f, 0.28f});   // a soft light rim
+    p.disc(xc, yc, 3.2f, qvr::menupaint::colors::recording); // the record dot
+}
+
 // Row `item` at y, `open` its fold (0..1: a folding section's rows fade; a header's arrow turns), drawn as its look
 // has it (Item::Look): a footer's fainter (vr_menu_minor_alpha).
 void drawItem(const Item& item, int y, float open, bool selected)
@@ -6018,6 +6062,17 @@ void drawItem(const Item& item, int y, float open, bool selected)
         GL_PushCanvasColor(1.f, 1.f, 1.f, fade);
     }
     drawItemLooked(item, y, open, selected);
+    if (qvr::menu::developerLevel())
+    {
+        // The note icon (developer level), after the row so it sits on top, taking the row's fade.
+        float xc, yc;
+        if (noteIconSpot(item, y, xc, yc))
+        {
+            GL_PushCanvasColor(1.f, 1.f, 1.f, fade); // the row's fade, not a widget's tint
+            paintNoteIcon(xc, yc);
+            GL_PopCanvasColor();
+        }
+    }
     if (fade < 1.f)
     {
         GL_PopCanvasColor();
