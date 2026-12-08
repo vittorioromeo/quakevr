@@ -34,6 +34,8 @@ VOCABULARY = ("Quake VR playtest notes. Quake, Ironwail, cvar, hitbox, headshot,
 # Every line is kept (a key not listed goes under "Other"): which of it matters is the reader's call.
 GROUPS = [
     ("Where", ("mode", "time", "map", "game time", "position", "view", "health", "skill")),
+    # ("menu " the "menu section:" ... "menu kind:" lines of a menu note too: every one of them under Menu)
+    ("Menu", ("menu", "menu ")),
     ("Checklist", ("checklist", "last test")),
     ("Hands", ("main ", "off ")),
     ("Nearby", ("nearby",)),

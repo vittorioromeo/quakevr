@@ -85,7 +85,9 @@ bool                recording = false;
 bool                byButton  = false;
 double              startTime = 0.0;
 za::Vector<za::I16> samples;
-za::String          baseName; // notes/<map>_<date>_<time>, without the extension
+za::String          baseName;        // notes/<map>_<date>_<time>, without the extension
+za::String          menuNoteContext; // seat-shared: the one menu note's "menu:" context lines (menu notes only)
+za::String          menuNoteTitle;   // seat-shared: the one menu note's "page > entry", for the menu's status line
 
 // A note's screenshot is taken on the frame after it begins (Cbuf "screenshot"): until then no indicator is drawn (the
 // flat screen's REC would be in the picture), and the "recording" line waits too (a notify line on the flat screen).
@@ -327,6 +329,11 @@ void saveContext(const za::String& base, const za::String& when)
                gfxpresets::stateName(),
                vrActive() ? "on" : "off");
     notectx::describe(text);
+    if (!menuNoteContext.empty()) // (a menu note: its "menu:" lines -- page, section, item, cvar, kind)
+    {
+        text += menuNoteContext; // (the menu ends every line with its newline)
+        menuNoteContext.clear(); // (consumed: one note's)
+    }
 
     const za::String name = fileOf(base);
     za::String       summary;
@@ -1010,6 +1017,75 @@ bool offhandButton(bool pressed)
         return true;
     }
     return false;
+}
+
+// A menu note (the note icon on each row at developer level, vr_menu.cpp): the menu's Enter, click or trigger stops it
+// (VR_Menu_Key), not the off hand's release. title is the note's one-line "page > entry" (the menu's status line under
+// the list shows it); lines are its "menu:" context lines for the .txt, one "key: value" each. With Voice Notes off it
+// says so and records nothing.
+void startMenuNote(const char* title, const char* lines)
+{
+    if (vr_notes.value == 0.f)
+    {
+        if (!recording)
+        {
+            Con_Printf("Voice notes are off: Debug > Voice Notes (vr_notes 1)\n");
+            flashText  = "Voice notes are off (Debug > Voice Notes)";
+            flashUntil = realtime + flashSeconds;
+        }
+        return;
+    }
+    menuNoteContext.clear();
+    menuNoteTitle.clear();
+    if (lines)
+    {
+        menuNoteContext = za::String(lines);
+    }
+    if (title)
+    {
+        menuNoteTitle = za::String(title);
+    }
+    voicenotesStart(false);
+    if (!recording) // (a start that did not take, no microphone: leave no context for a later note)
+    {
+        menuNoteContext.clear();
+        menuNoteTitle.clear();
+    }
+}
+
+void stopMenuNote()
+{
+    stop();
+}
+
+[[nodiscard]] bool recordingNow()
+{
+    return recording;
+}
+
+// A menu note's one-line "page > entry" while one records (null: no menu note), for the menu's status line under the
+// list.
+[[nodiscard]] const char* menuNoteTarget()
+{
+    return recording && !menuNoteTitle.empty() ? menuNoteTitle.cStr() : nullptr;
+}
+
+// The last note's base name, and how many of its files are still being written on the pool (vr_menu_note_test).
+[[nodiscard]] const char* lastNoteBase()
+{
+    return baseName.cStr();
+}
+
+[[nodiscard]] int noteFilesPending()
+{
+    return static_cast<int>(pendingFiles.size());
+}
+
+// The seconds the note recording now has gathered (vr_menu_note_test holds its start until this passes the shortest
+// note, whatever the frame rate): the samples' count over the rate, 0 when nothing records.
+[[nodiscard]] double noteRecordedSeconds()
+{
+    return recording ? static_cast<double>(samples.size()) / rate : 0.0;
 }
 
 void wantMicLevel()

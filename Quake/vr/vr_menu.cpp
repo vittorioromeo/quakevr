@@ -145,6 +145,7 @@
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_weaponvalues.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_voicenotes.hpp"
 #include "vr_deskaudio.hpp"
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -5996,6 +5997,103 @@ void drawFlash(const za::Vector<Item>& list, int i, int y)
     menuui::paintFlash(8.f, 312.f, static_cast<float>(y) + half, half + 2.f, a);
 }
 
+// The note icon (developer level): a small record dot beside a row. Clicking it records a voice note tagged with the
+// menu screen and the entry it belonged to (the note's context, vr_voicenotes.cpp). Where the dot sits for `item`,
+// drawn at its row top `y` in menu coordinates -- just right of the row's label, in the gap before its value. False:
+// this kind of row carries no icon (status text, an icon picker's row, a wide or group row).
+[[nodiscard]] bool noteIconSpot(const Item& item, int y, float& xc, float& yc)
+{
+    if (item.hidden || iconRowOn(item) || item.kind == Item::Info || item.wide || item.look == Item::Note)
+    {
+        return false;
+    }
+    if (item.look == Item::Lead || item.look == Item::Sub)
+    {
+        // A group row (drawGroupRow's geometry, mirrored): the dot just right of the title -- or, when a tag hugs the
+        // title (always, for a Sub's), just right of the tag. False when there's no room before the canvas' right edge.
+        const int dim = letterSize(item);
+        const int indent = groupLeft +
+                           (item.look == Item::Lead ? 0 : static_cast<int>(CLAMP(0.f, vr_menu_group_indent.value, 40.f)));
+        const int   minorDim   = static_cast<int>(za::round(8.f * CLAMP(0.5f, vr_menu_minor_scale.value, 1.f)));
+        const char* tag        = item.tagArg ? item.tagArg(item.arg) : "";
+        const int   tagLen     = static_cast<int>(ZA_STRLEN(tag));
+        const char* tagLeft    = item.look == Item::Lead && item.tagLeftArg ? item.tagLeftArg(item.arg) : "";
+        const char* text       = item.infoArg ? item.infoArg(item.arg) : item.label;
+        const int   tagLeftLen = static_cast<int>(ZA_STRLEN(tagLeft));
+        const int textX = item.look == Item::Sub ? indent + 10 : indent + (tagLeftLen > 0 ? minorDim * tagLeftLen + 6 : 0);
+        const int textEnd = textX + dim * static_cast<int>(ZA_STRLEN(text));
+        int       spot    = textEnd + 7;
+        if (item.look == Item::Lead && tagLen > 0)
+        {
+            const int tagX = q_max(318 - minorDim * tagLen, textEnd + 6); // (its tag, right-aligned, never over the title)
+            if (spot + 5 > tagX)
+            {
+                return false; // (the title reaches the tag: no room for the dot)
+            }
+        }
+        else if (item.look == Item::Sub && tagLen > 0)
+        {
+            spot = textEnd + dim + minorDim * tagLen + 7; // (a Sub's tag hugs the title: the dot goes past it)
+        }
+        if (spot > 312)
+        {
+            return false; // (no room before the canvas' right edge)
+        }
+        xc = static_cast<float>(spot);
+        yc = static_cast<float>(y) + static_cast<float>(dim) * 0.5f;
+        return true;
+    }
+    if (item.kind == Item::Header)
+    {
+        // A section's centred title: the dot just right of its text.
+        const HeaderFit head = headerFit(item, qvr::menu::isWorldInstance(drawnInstance));
+        const float     cx   = qvr::menu::isWorldInstance(drawnInstance) ? worldCentreX : 160.f;
+        xc                   = cx + static_cast<float>(head.dim * head.len) * 0.5f + 7.f;
+        yc                   = static_cast<float>(y + fullHeight(item) - head.dim) + head.dim * 0.5f;
+        return true;
+    }
+    if (item.look == Item::Button)
+    {
+        // A large centred button: the dot just right of the button.
+        const int   dim = letterSize(item);
+        const int   len = item.label ? static_cast<int>(ZA_STRLEN(item.label)) : 0;
+        const float w   = za::fmax(static_cast<float>(dim * (len + 6)), 120.f);
+        xc              = 160.f + w * 0.5f + 7.f;
+        yc              = static_cast<float>(y) + static_cast<float>(fullHeight(item)) * 0.5f;
+        return true;
+    }
+    // A normal setting row: just right of its right-aligned label, the row's middle.
+    xc = static_cast<float>(midPos) - 20.f;
+    yc = static_cast<float>(y) + static_cast<float>(fullHeight(item)) * 0.5f;
+    return true;
+}
+
+// The note icon itself: the record dot (the colours' red), a hair of light round it so it reads on any row's fill.
+void paintNoteIcon(float xc, float yc)
+{
+    const qvr::menupaint::Painter p;
+    p.disc(xc, yc, 4.3f, glm::vec4{1.f, 1.f, 1.f, 0.28f});   // a soft light rim
+    p.disc(xc, yc, 3.2f, qvr::menupaint::colors::recording); // the record dot
+}
+
+// Whether the mouse is on row `i`'s note icon (developer level only; the icon's spot as drawn, the list unlagged --
+// the same geometry iconAtRow hit-tests with).
+[[nodiscard]] bool noteIconAt(const za::Vector<Item>& list, int i, float cx, float cy)
+{
+    const int first = ui().scrolls[ui().page];
+    if (i < first || i >= static_cast<int>(list.size()) || !qvr::menu::developerLevel())
+    {
+        return false;
+    }
+    float xc, yc;
+    if (!noteIconSpot(list[i], layout().listTop + rowTop(list, first, i), xc, yc))
+    {
+        return false;
+    }
+    const float dx = cx - xc, dy = cy - yc;
+    return dx * dx + dy * dy <= 49.f; // (7 px: the dot's size, plus a margin forgiving of a laser's aim)
+}
+
 // Row `item` at y, `open` its fold (0..1: a folding section's rows fade; a header's arrow turns), drawn as its look
 // has it (Item::Look): a footer's fainter (vr_menu_minor_alpha).
 void drawItem(const Item& item, int y, float open, bool selected)
@@ -6018,6 +6116,17 @@ void drawItem(const Item& item, int y, float open, bool selected)
         GL_PushCanvasColor(1.f, 1.f, 1.f, fade);
     }
     drawItemLooked(item, y, open, selected);
+    if (qvr::menu::developerLevel())
+    {
+        // The note icon (developer level), after the row so it sits on top, taking the row's fade.
+        float xc, yc;
+        if (noteIconSpot(item, y, xc, yc))
+        {
+            GL_PushCanvasColor(1.f, 1.f, 1.f, fade); // the row's fade, not a widget's tint
+            paintNoteIcon(xc, yc);
+            GL_PopCanvasColor();
+        }
+    }
     if (fade < 1.f)
     {
         GL_PopCanvasColor();
@@ -8881,6 +8990,7 @@ namespace
 #include "vr_menu_instances.inc"
 #include "vr_menu_colour_test.inc"    // (vr_menu_colour_test)
 #include "vr_menu_colourpop_test.inc" // (vr_menu_colourpop_test)
+#include "vr_menu_note_test.inc"      // (vr_menu_note_test)
 namespace
 {
 void savePositions();
@@ -9140,7 +9250,13 @@ extern "C" void VR_Menu_Draw()
         M_DrawTextBox(ui().scrollbarX - 4, l.listTop + y - 4, 0, height - 1);
     }
 
-    if (cursor < n && rowSelected)
+    if (const char* target = qvr::voicenotes::menuNoteTarget())
+    {
+        // A menu note recording: the status line in the help box's place -- what is being recorded, the ways to stop
+        // it, and the recorder's own save at 3:00 (the menu is inert meanwhile, VR_Menu_Key).
+        drawHelp(va("Recording note: %s. Enter, a click or the trigger stops it; a note saves on its own at 3:00.", target));
+    }
+    else if (cursor < n && rowSelected)
     {
         if (list[cursor].helpArg == checklistHelp)
         {
@@ -9166,6 +9282,16 @@ extern "C" void VR_Menu_Draw()
 
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
+    // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
+    // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own).
+    if (qvr::voicenotes::recordingNow())
+    {
+        if (repeat == 0 && (key == K_ENTER || key == K_KP_ENTER || key == K_MOUSE1 || key == K_ABUTTON))
+        {
+            qvr::voicenotes::stopMenuNote();
+        }
+        return;
+    }
     if (ui().page == pageIndex(pageSearch))
     {
         searchKey(key);
@@ -9224,6 +9350,46 @@ extern "C" void VR_Menu_Key(int key, int repeat)
     if (filterKey(key))
     {
         return; // (the filter panel's: vr_menu_filter.inc)
+    }
+
+    // Developer level: a click or the trigger on a row's note icon records a voice note tagged with this screen and
+    // entry (vr_voicenotes), instead of the row's own action. It wins over the header fold and the row's click.
+    if (key == K_MOUSE1 || key == K_ABUTTON)
+    {
+        const int i = rowAt(m_mousey);
+        if (i >= 0 && noteIconAt(list, i, m_mousex, m_mousey))
+        {
+            // The note's title (the status line under the list) and its "menu:" context lines: the page, the section's
+            // header when the row sits under one, the row itself, its cvar when it has one, and the row's kind.
+            const za::String title = va("%s > %s", pages[ui().page].title, list[i].label ? list[i].label : "?");
+            za::String       lines;
+            lines += va("menu: %s\n", pages[ui().page].title);
+            for (int j = i - 1; j >= 0; j--)
+            {
+                if (list[j].kind == Item::Header)
+                {
+                    lines += va("menu section: %s\n", list[j].label ? list[j].label : "?");
+                    break;
+                }
+            }
+            lines += va("menu item: %s\n", list[i].label ? list[i].label : "?");
+            if (list[i].cvar)
+            {
+                lines += va("menu cvar: %s\n", list[i].cvar->name);
+            }
+            const char* kind = "row";
+            if (list[i].kind == Item::Header)
+            {
+                kind = "section";
+            }
+            else if (list[i].kind == Item::Action && list[i].page >= 0)
+            {
+                kind = "page";
+            }
+            lines += va("menu kind: %s\n", kind);
+            qvr::voicenotes::startMenuNote(title.cStr(), lines.cStr());
+            return;
+        }
     }
 
     // A section's header while sections fold: Enter, a click or the trigger folds or unfolds it; left folds, right

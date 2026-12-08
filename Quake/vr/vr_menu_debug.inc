@@ -2532,6 +2532,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_note_test (in a map): a voice note recorded by holding M on a test tone (no microphone): the note's "
                   "files, its mode line (VR or flat-screen), its screenshot without the REC line, nothing fired or moved "
                   "(console). \"vr_note_test menu\" does it with the menu open. Your settings are put back after."),
+        command("Check Menu Note", "vr_menu_note_test")
+            .help("vr_menu_note_test (in a map): a menu row's record icon at the developer level (vr_menu_level 2), and "
+                  "the voice note a click on it records -- the note's .txt tagged with the screen and the entry, its .wav "
+                  "a real note (console). Your settings are put back after."),
         command("Note Replay Cost", "vr_note_replay_stats")
             .help("vr_note_replay_stats: the instant replay's cost a frame, its rows and memory, the console and frame "
                   "rings (Voice Notes on: vr_note_replay, vr_note_replay_seconds)."),
