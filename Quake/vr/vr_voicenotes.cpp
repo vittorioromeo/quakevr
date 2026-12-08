@@ -85,7 +85,8 @@ bool                recording = false;
 bool                byButton  = false;
 double              startTime = 0.0;
 za::Vector<za::I16> samples;
-za::String          baseName; // notes/<map>_<date>_<time>, without the extension
+za::String          baseName;        // notes/<map>_<date>_<time>, without the extension
+za::String          menuNoteContext; // seat-shared: the one note's "screen > entry" (menu notes only)
 
 // A note's screenshot is taken on the frame after it begins (Cbuf "screenshot"): until then no indicator is drawn (the
 // flat screen's REC would be in the picture), and the "recording" line waits too (a notify line on the flat screen).
@@ -327,6 +328,11 @@ void saveContext(const za::String& base, const za::String& when)
                gfxpresets::stateName(),
                vrActive() ? "on" : "off");
     notectx::describe(text);
+    if (!menuNoteContext.empty()) // (a menu note: the screen and entry its record icon named)
+    {
+        text += va("menu: %s\n", menuNoteContext.cStr());
+        menuNoteContext.clear(); // (consumed: one note's)
+    }
 
     const za::String name = fileOf(base);
     za::String       summary;
@@ -1013,8 +1019,9 @@ bool offhandButton(bool pressed)
 }
 
 // A menu note (the note icon on each row at developer level, vr_menu.cpp): the menu's Enter, click or trigger stops it
-// (VR_Menu_Key), not the off hand's release. With Voice Notes off it says so and records nothing.
-void startMenuNote()
+// (VR_Menu_Key), not the off hand's release. context is the note's "screen > entry". With Voice Notes off it says so
+// and records nothing.
+void startMenuNote(const char* context)
 {
     if (vr_notes.value == 0.f)
     {
@@ -1026,7 +1033,16 @@ void startMenuNote()
         }
         return;
     }
+    menuNoteContext.clear();
+    if (context)
+    {
+        menuNoteContext = za::String(context);
+    }
     voicenotesStart(false);
+    if (!recording) // (a start that did not take, no microphone: leave no context for a later note)
+    {
+        menuNoteContext.clear();
+    }
 }
 
 void stopMenuNote()

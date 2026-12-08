@@ -58,9 +58,10 @@ void shutdown();
 void finishWrites();
 
 // A menu note: the note icon on each row at developer level (vr_menu.cpp) records one, tagged with that screen and
-// entry. startMenuNote() starts like +vr_note, but the menu's Enter, click or trigger stops it (VR_Menu_Key), not the
-// off hand's release; with Voice Notes off (vr_notes 0) it says so and records nothing. recordingNow(): a note is up.
-void               startMenuNote();
+// entry. startMenuNote(context) starts like +vr_note -- context is the note's "screen > entry" -- but the menu's
+// Enter, click or trigger stops it (VR_Menu_Key), not the off hand's release; with Voice Notes off (vr_notes 0) it
+// says so and records nothing. recordingNow(): a note is up.
+void               startMenuNote(const char* context);
 void               stopMenuNote();
 [[nodiscard]] bool recordingNow();
 

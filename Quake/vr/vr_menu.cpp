@@ -9317,7 +9317,8 @@ extern "C" void VR_Menu_Key(int key, int repeat)
         const int i = rowAt(m_mousey);
         if (i >= 0 && noteIconAt(list, i, m_mousex, m_mousey))
         {
-            qvr::voicenotes::startMenuNote();
+            const za::String ctx = va("%s > %s", pages[ui().page].title, list[i].label ? list[i].label : "?");
+            qvr::voicenotes::startMenuNote(ctx.cStr());
             return;
         }
     }
