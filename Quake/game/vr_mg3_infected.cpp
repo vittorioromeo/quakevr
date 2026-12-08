@@ -1291,6 +1291,14 @@ void MG3_Infected_Turn (Ent attacker)
 		row = (qc::ArrayGet_VR_INFECT_ROWS ((row * 6.0f) + 5.0f), F (OFS_RETURN));
 	}
 	// }
+	// infectdog ghost guard: a second blast can kill the body inside the rise window (after
+	// VR_Infect_Become, before the arming below). Its death already ran there (dog_die ->
+	// ThrowHead: a head gib -- intangible, invincible, classname/th_run/FL_MONSTER left intact).
+	// Arming th_run now would run the dog AI on that gib -- the ghost dog. Leave it inert.
+	if (E (G->self)->health <= 0.0f)
+	{
+		return;
+	}
 	// if(!room)
 	if (!QI (room))
 	{
