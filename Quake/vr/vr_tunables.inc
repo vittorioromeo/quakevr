@@ -1614,7 +1614,6 @@ QVR_TUNABLE(vr_kdtrig_thrown_push, "2") // ... its push over and back (two hands
 QVR_TUNABLE(vr_kdtrig_thrown_speed, "160") // ... units/s a body of the monster's own weight topples it at (its momentum over the monster's weight at this: 1); a quarter of it the least that counts
 QVR_TUNABLE(vr_kdtrig_thrown_least, "0.05") // ... a weaker strike (that momentum share) does nothing; from it to 1 the topple's chance grows to its full (else a stagger back)
 QVR_TUNABLE(vr_kdtrig_thrown_window, "1.5") // ... s after a hand lets go it counts as thrown (held and swung: while a hand swings)
-QVR_TUNABLE(vr_ragknock, "1") // Ragdoll knocks (vr_box3d_step.cpp ragKnockStrike, QC VR_KdTrig_Bump; ROUND26.md, "ragknock"): 1 a body strikes by the parts that meet the monster, their momentum into it, in tiers (nothing, a stagger, down) against its weight and stance; 0 the old rule (the whole body's momentum, however it met it)
 QVR_TUNABLE(vr_ragknock_min_speed, "60") // ... units/s: the meeting parts slower into it (relative to it) only brush it
 QVR_TUNABLE(vr_ragknock_body, "0.6") // ... the share of the rest of the body's mass behind its pelvis or chest meeting it
 QVR_TUNABLE(vr_ragknock_limb, "0.15") // ... and behind limbs alone meeting it (an arm, a leg: loose joints carry little)
@@ -2390,7 +2389,6 @@ QVR_TUNABLE(vr_flat_swap_2h_pass_time, "0.1") // then the seconds the weapon tak
 QVR_TUNABLE(vr_flat_swap_2h_attach_time, "0.1") // then the seconds the hands take to their places: the weapon to its hold, the other hand onto its grip
 QVR_TUNABLE(vr_flat_swap_look, "1") // 1: a long gun's free hand drawn on its hotspot (the shotguns, the nailguns, AD's guns: no real grip ahead of the trigger hand) lets go and takes it again at the pace the rocket launcher's real grip does (flatsight's gripEase) through the hand swap; 0: it stayed on through the release and came back at the slow look pace after (before 2026-11-12)
 QVR_TUNABLE(vr_flat_swap_2h_all, "1") // 1: every weapon held alone with the other hand empty (on its grip or beside it) takes the release, pass and attach; 0: only a gun whose two-hand grip the free hand holds (before 2026-11-11: the rocket launcher's kind)
-QVR_TUNABLE(vr_flat_swap_things, "1") // 1: what a hand carries (a prop, a gib, a torch, a ragdoll's limb) changes hands with the rest; 0: a carried thing swaps nothing, as before
 // Flatscreen > Leg Sweep (vr_flatlegsweep.cpp; sweepkick, his words 2026-12-01: "Kicking while crouched should perform a
 // new move, a leg sweep kick ... Like the front kick, make every aspect of this feature fully customizable"). Crouched,
 // the kick key sweeps: the leg out in front near the floor (out), swept level across (sweep), held, brought back (back);
@@ -2799,7 +2797,6 @@ QVR_TUNABLE(vr_flat_fist_guard_push, "1") // the parry's push back on you, times
 
 // Flatscreen > Guard Bash and Blade Grip (his notes 2026-11-23: the fire button in the guard bashes, as the headset's bash;
 // a sword's free hand takes its blade near the tip in the guard; vr_flatplay.cpp startBash, bashPose, bladePin; QC VR_FlatBash)
-QVR_TUNABLE(vr_flat_bash, "1") // flatscreen: the fire button pressed in the parry's guard with a melee weapon bashes with it (the headset's bash: knockback, stagger, its damage); 0: it swings out of the guard, as before
 QVR_TUNABLE(vr_flat_bash_wind_time, "0.15") // the bash: seconds the guard is drawn back first
 QVR_TUNABLE(vr_flat_bash_push_time, "0.07") // seconds the push out takes (0.02..0.5)
 QVR_TUNABLE(vr_flat_bash_hold_time, "0.06") // seconds held out; the bash lands at its end (the smoothed hand all the way out)
@@ -3255,7 +3252,6 @@ QVR_TUNABLE(vr_embed_move_sword_force, "400") // N a sword barely in moves a bod
 QVR_TUNABLE(vr_embed_move_sword_force_deep, "1500") // ... in as far as it goes
 QVR_TUNABLE(vr_embed_move_give, "0.4") // 1/s: how readily a staggering body's stance gives way (its mass over this: N for each m/s it is moved at)
 QVR_TUNABLE(vr_embed_move_hertz, "24") // Hz: the stiffness of the hand's spring on the body (a limb grab's 8)
-QVR_TUNABLE(vr_embed_move_handle, "1") // 1: the hand's spring holds a blade in a ragdoll by its handle, rigid in the limb: the handle stays in the real hand, the body turns with the wrist by the blade's lever; 0: as before 2026-11-12 (Moving: Held At)
 QVR_TUNABLE(vr_embed_move_handle_hertz, "120") // Hz: held by the handle, how stiffly the handle keeps to the hand and the body to the hand's turn, before the hold's force (Blade Hold Strength's; its most torque: that force at the blade's length)
 QVR_TUNABLE(vr_embed_move_match, "0.2") // s: a blade in a ragdoll held with the hand off its handle: how long the handle takes to come to the hand (0: at once)
 QVR_TUNABLE(vr_embed_move_turn, "1") // share of the hand's turn since it took hold that the wound's place (from the hand) turns with: 1 the blade's whole length swings with the wrist, a body on it lifted overhead with the sword pointing up goes up with it; 0 as before 2026-11-10 (kept level: it stayed out in front)
@@ -3467,9 +3463,6 @@ QVR_TUNABLE(vr_agrunt_dazzle_fade, "1.5") // ... seconds a full dazzle takes to 
 QVR_TUNABLE(vr_agrunt_dazzle_threshold, "0.35") // ... the dazzle its hand starts coming up at (fully up at full dazzle)
 QVR_TUNABLE(vr_agrunt_dazzle_spread, "2.2") // ... its shots' aim error and spread times 1 + this at full dazzle (a two-handed gun held in one hand behind the hand also loses the two-hand spread reduction)
 QVR_TUNABLE(vr_agrunt_dazzle_pose, "1") // ... the shielding hand's share at full (0: no pose, the worse aim only)
-QVR_TUNABLE(vr_agrunt_dazzle_hand_fwd, "11") // ... where the shielding hand goes in the grunt's body (fitted to each kind's): units forward,
-QVR_TUNABLE(vr_agrunt_dazzle_hand_left, "0.5") // ... to its left,
-QVR_TUNABLE(vr_agrunt_dazzle_hand_up, "21.5") // ... and up from its origin
 
 // Flatscreen > Gamepad (padflat 2026-11-28; FLATPLAY.md "A gamepad"). The menus' cursor on the left stick (vr_menuui.cpp
 // menupad: the d-pad keeps stepping the rows, A clicks while it shows; the mouse or a key hides it), and the right stick

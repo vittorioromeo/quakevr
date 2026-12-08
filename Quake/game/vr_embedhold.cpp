@@ -2043,16 +2043,13 @@ float VR_Embed_Spring (Ent e, Ent p, Ent h, float xIn, float xAxial)
 		// return FALSE;
 		return 0.0f;
 	}
+	// (vr_embed_move_handle retired 2026-12-08: the handle hold is always on)
 	// if(cvar_hget(cvarh_vr_embed_move_handle))
-	t0 = qbi::cvar_hget (G->cvarh_vr_embed_move_handle) != 0.0f;
-	if (QI (t0))
-	{
-		// ragdolltug(h, p, hand, 14, '0 0 0');
-		qc::ragdolltug (h, p, hand, 14.0f, glm::vec3 (0.0f, 0.0f, 0.0f), F (OFS_PARM5), F (OFS_PARM6));
-		// e.vr_hold_byhandle = ragdolltug(h, p, hand, 17, e.origin) > 0;
-		t0 = qc::ragdolltug (h, p, hand, 17.0f, E (e)->origin, F (OFS_PARM5), F (OFS_PARM6)) > 0.0f;
-		e.set (&qfields::vr_hold_byhandle, t0);
-	}
+	// ragdolltug(h, p, hand, 14, '0 0 0');
+	qc::ragdolltug (h, p, hand, 14.0f, glm::vec3 (0.0f, 0.0f, 0.0f), F (OFS_PARM5), F (OFS_PARM6));
+	// e.vr_hold_byhandle = ragdolltug(h, p, hand, 17, e.origin) > 0;
+	t0 = qc::ragdolltug (h, p, hand, 17.0f, E (e)->origin, F (OFS_PARM5), F (OFS_PARM6)) > 0.0f;
+	e.set (&qfields::vr_hold_byhandle, t0);
 	// if(e.vr_hold_byhandle)
 	if (E (e)->vr_hold_byhandle != 0.0f)
 	{
@@ -2076,10 +2073,8 @@ float VR_Embed_PropSpring (Ent e, Ent p, Ent h, float xAxial, float xDt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_PropSpring);
-	float hand, ternary, ternary_77506, byH, ternary_77511, forceH, pullH, ternary_77517, by, ternary_77528, force,
-	    pull, ternary_77531, t1;
-	int t2;
-	glm::vec3 at, shift, target, going, ternary_77524;
+	float hand, ternary, ternary_77506, byH, ternary_77511, forceH, pullH, ternary_77517, t1;
+	glm::vec3 at, shift;
 	// float hand = (e.vr_hold_handle ? e.vr_hold_handle : e.vr_hold_hands) == 2 ? cVR_MainHand : cVR_OffHand;
 	if (E (e)->vr_hold_handle != 0.0f)
 	{
@@ -2115,144 +2110,62 @@ float VR_Embed_PropSpring (Ent e, Ent p, Ent h, float xAxial, float xDt)
 	forceH = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_prop_force)) * byH;
 	// e.vr_hold_byhandle = FALSE;
 	e.set (&qfields::vr_hold_byhandle, 0.0f);
+	// (vr_embed_move_handle retired 2026-12-08: the handle hold is always on)
 	// if(cvar_hget(cvarh_vr_embed_move_handle))
-	t1 = qbi::cvar_hget (G->cvarh_vr_embed_move_handle) != 0.0f;
-	if (QI (t1))
-	{
-		// if(!e.vr_hold_propon)
-		if (!QI (E (e)->vr_hold_propon))
-		{
-			// e.vr_hold_propon = TRUE;
-			e.set (&qfields::vr_hold_propon, G->TRUE_);
-			// e.vr_hold_axial = 0;
-			e.set (&qfields::vr_hold_axial, 0.0f);
-			// e.vr_hold_slide0 = e.vr_stick_slide;
-			e.set (&qfields::vr_hold_slide0, E (e)->vr_stick_slide);
-			// e.vr_hold_gap0 = (e.origin - at) * e.vr_stick_dir;
-			e.set (&qfields::vr_hold_gap0, qdot (E (e)->origin - at, E (e)->vr_stick_dir));
-			// e.vr_hold_off = '0 0 0';
-			e.set (&qfields::vr_hold_off, glm::vec3 (0.0f, 0.0f, 0.0f));
-			// e.vr_hold_offslack = 0;
-			e.set (&qfields::vr_hold_offslack, 0.0f);
-		}
-		// e.vr_hold_axial = e.vr_hold_axial + xAxial;
-		e.set (&qfields::vr_hold_axial, E (e)->vr_hold_axial + xAxial);
-		// vector shift = e.vr_stick_dir * (e.vr_hold_gap0 - (e.vr_hold_axial - (e.vr_stick_slide - e.vr_hold_slide0)));
-		shift = E (e)->vr_stick_dir *
-		        (E (e)->vr_hold_gap0 - (E (e)->vr_hold_axial - (E (e)->vr_stick_slide - E (e)->vr_hold_slide0)));
-		// e.vr_hold_proptgt = at + shift;
-		e.set (&qfields::vr_hold_proptgt, at + shift);
-		// float pullH = embedprophold(h, p, hand, e.origin, e.vr_stick_at, shift, forceH, max(0, cvar_hget(cvarh_vr_embed_prop_lift)) * byH);
-		t1 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_prop_lift)) * byH;
-		pullH = bi::embedprophold (h, p, hand, E (e)->origin, E (e)->vr_stick_at, shift, forceH, t1);
-		// e.vr_hold_proppull = max(0, pullH);
-		e.set (&qfields::vr_hold_proppull, qbi::max_ (0.0f, pullH));
-		// e.vr_hold_strain = (pullH >= 0 && forceH > 0) ? pullH / forceH : 0;
-		if ((pullH >= 0.0f) && (forceH > 0.0f))
-		{
-			ternary_77517 = pullH / forceH;
-		}
-		else
-		{
-			ternary_77517 = 0.0f;
-		}
-		e.set (&qfields::vr_hold_strain, ternary_77517);
-		// e.vr_hold_byhandle = pullH >= 0;
-		e.set (&qfields::vr_hold_byhandle, pullH >= 0.0f);
-		// if(cvar_hget(cvarh_vr_debug_axestick) >= 3)
-		t1 = qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 3.0f;
-		if (QI (t1))
-		{
-			// dprint(sprintf("embedprop: %s holds %s by its handle, %.0f N of %.0f, the handle %.1f units off its place\n", e.netname, h.classname, pullH, forceH, vlen(e.vr_h
-			bi::dprint (bi::sprintf (qstr::embedprop_s_holds_s_by_its,
-			                         E (e)->netname.bits (),
-			                         E (h)->classname.bits (),
-			                         pullH,
-			                         forceH,
-			                         qbi::vlen (E (e)->vr_hold_proptgt - E (e)->origin)));
-		}
-		// return pullH >= 0;
-		return pullH >= 0.0f;
-	}
 	// if(!e.vr_hold_propon)
 	if (!QI (E (e)->vr_hold_propon))
 	{
 		// e.vr_hold_propon = TRUE;
 		e.set (&qfields::vr_hold_propon, G->TRUE_);
-		// e.vr_hold_propoff = e.vr_stick_at - at;
-		e.set (&qfields::vr_hold_propoff, E (e)->vr_stick_at - at);
 		// e.vr_hold_axial = 0;
 		e.set (&qfields::vr_hold_axial, 0.0f);
-		// e.vr_hold_proptgt = e.vr_stick_at;
-		e.set (&qfields::vr_hold_proptgt, E (e)->vr_stick_at);
+		// e.vr_hold_slide0 = e.vr_stick_slide;
+		e.set (&qfields::vr_hold_slide0, E (e)->vr_stick_slide);
+		// e.vr_hold_gap0 = (e.origin - at) * e.vr_stick_dir;
+		e.set (&qfields::vr_hold_gap0, qdot (E (e)->origin - at, E (e)->vr_stick_dir));
+		// e.vr_hold_off = '0 0 0';
+		e.set (&qfields::vr_hold_off, glm::vec3 (0.0f, 0.0f, 0.0f));
+		// e.vr_hold_offslack = 0;
+		e.set (&qfields::vr_hold_offslack, 0.0f);
 	}
 	// e.vr_hold_axial = e.vr_hold_axial + xAxial;
 	e.set (&qfields::vr_hold_axial, E (e)->vr_hold_axial + xAxial);
-	// vector target = at + e.vr_hold_propoff - e.vr_stick_dir * e.vr_hold_axial;
-	target = (at + E (e)->vr_hold_propoff) - (E (e)->vr_stick_dir * E (e)->vr_hold_axial);
-	// vector going = xDt > 0.0005 ? (target - e.vr_hold_proptgt) * (1 / xDt) : '0 0 0';
-	if (xDt > 0.000500000024f)
+	// vector shift = e.vr_stick_dir * (e.vr_hold_gap0 - (e.vr_hold_axial - (e.vr_stick_slide - e.vr_hold_slide0)));
+	shift = E (e)->vr_stick_dir *
+	        (E (e)->vr_hold_gap0 - (E (e)->vr_hold_axial - (E (e)->vr_stick_slide - E (e)->vr_hold_slide0)));
+	// e.vr_hold_proptgt = at + shift;
+	e.set (&qfields::vr_hold_proptgt, at + shift);
+	// float pullH = embedprophold(h, p, hand, e.origin, e.vr_stick_at, shift, forceH, max(0, cvar_hget(cvarh_vr_embed_prop_lift)) * byH);
+	t1 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_prop_lift)) * byH;
+	pullH = bi::embedprophold (h, p, hand, E (e)->origin, E (e)->vr_stick_at, shift, forceH, t1);
+	// e.vr_hold_proppull = max(0, pullH);
+	e.set (&qfields::vr_hold_proppull, qbi::max_ (0.0f, pullH));
+	// e.vr_hold_strain = (pullH >= 0 && forceH > 0) ? pullH / forceH : 0;
+	if ((pullH >= 0.0f) && (forceH > 0.0f))
 	{
-		ternary_77524 = (target - E (e)->vr_hold_proptgt) * (1.0f / xDt);
+		ternary_77517 = pullH / forceH;
 	}
 	else
 	{
-		ternary_77524 = glm::vec3 (0.0f, 0.0f, 0.0f);
+		ternary_77517 = 0.0f;
 	}
-	going = ternary_77524;
-	// if(vlen(going) > VR_EMBED_JUMP * VRMetersToUnits())
-	t1 = qbi::vlen (going);
-	F (OFS_RETURN) = qc::VRMetersToUnits ();
-	if (t1 > (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F (OFS_RETURN)))
-	{
-		// going = '0 0 0'; // (a jump of the hand: no throw)
-		going = glm::vec3 (0.0f, 0.0f, 0.0f);
-	}
-	// e.vr_hold_proptgt = target;
-	e.set (&qfields::vr_hold_proptgt, target);
-	// float by = (e.vr_hold_hands == 3 ? max(1, cvar_hget(cvarh_vr_embed_move_twohand)) : 1) * max(0, cvar_hget(cvarh_vr_embed_hold_strength));
-	if (E (e)->vr_hold_hands == 3.0f)
-	{
-		t1 = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_embed_move_twohand));
-		ternary_77528 = t1;
-	}
-	else
-	{
-		ternary_77528 = 1.0f;
-	}
-	by = ternary_77528 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_hold_strength));
-	// float force = max(0, cvar_hget(cvarh_vr_embed_prop_force)) * by;
-	force = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_prop_force)) * by;
-	// float pull = embedproppull(h, e.vr_stick_at, target, going, force, cvar_hget(cvarh_vr_embed_prop_hertz), max(0, cvar_hget(cvarh_vr_embed_prop_lift)) * by);
-	t1 = qbi::cvar_hget (G->cvarh_vr_embed_prop_hertz);
-	t2 = QI (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_prop_lift)) * by);
-	pull = bi::embedproppull (h, E (e)->vr_stick_at, target, going, force, t1, QF (t2));
-	// e.vr_hold_proppull = max(0, pull);
-	e.set (&qfields::vr_hold_proppull, qbi::max_ (0.0f, pull));
-	// e.vr_hold_strain = (pull >= 0 && force > 0) ? pull / force : 0;
-	if ((pull >= 0.0f) && (force > 0.0f))
-	{
-		ternary_77531 = pull / force;
-	}
-	else
-	{
-		ternary_77531 = 0.0f;
-	}
-	e.set (&qfields::vr_hold_strain, ternary_77531);
+	e.set (&qfields::vr_hold_strain, ternary_77517);
+	// e.vr_hold_byhandle = pullH >= 0;
+	e.set (&qfields::vr_hold_byhandle, pullH >= 0.0f);
 	// if(cvar_hget(cvarh_vr_debug_axestick) >= 3)
 	t1 = qbi::cvar_hget (G->cvarh_vr_debug_axestick) >= 3.0f;
 	if (QI (t1))
 	{
-		// dprint(sprintf("embedprop: %s pulls %s %.0f N of %.0f, the wound %.1f units off its place\n", e.netname, h.classname, pull, force, vlen(target - e.vr_stick_at))
-		bi::dprint (bi::sprintf (qstr::embedprop_s_pulls_s_0f_n,
+		// dprint(sprintf("embedprop: %s holds %s by its handle, %.0f N of %.0f, the handle %.1f units off its place\n", e.netname, h.classname, pullH, forceH, vlen(e.vr_h
+		bi::dprint (bi::sprintf (qstr::embedprop_s_holds_s_by_its,
 		                         E (e)->netname.bits (),
 		                         E (h)->classname.bits (),
-		                         pull,
-		                         force,
-		                         qbi::vlen (target - E (e)->vr_stick_at)));
+		                         pullH,
+		                         forceH,
+		                         qbi::vlen (E (e)->vr_hold_proptgt - E (e)->origin)));
 	}
-	// return pull >= 0;
-	return pull >= 0.0f;
+	// return pullH >= 0;
+	return pullH >= 0.0f;
 }
 
 // vr_embedhold.qc:853

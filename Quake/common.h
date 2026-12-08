@@ -207,11 +207,8 @@ static inline void ClearBit (uint32_t *arr, uint32_t i)
 {
 	arr[i/32u] &= ~(1u<<(i%32u));
 }
+// QVR: was ToggleBit (dead upstream inline, no callers; cleanup3 2026-12-08)
 
-static inline void ToggleBit (uint32_t *arr, uint32_t i)
-{
-	arr[i/32u] ^= 1u<<(i%32u);
-}
 
 //============================================================================
 
@@ -343,10 +340,8 @@ const char *COM_SkipPath (const char *pathname);
 const char *COM_SkipSpace (const char *str);
 void COM_StripExtension (const char *in, char *out, size_t outsize);
 void COM_FileBase (const char *in, char *out, size_t outsize);
+// QVR: was #if 0 COM_DefaultExtension decl ("can be dangerous"; cleanup3 2026-12-08)
 void COM_AddExtension (char *path, const char *extension, size_t len);
-#if 0 /* COM_DefaultExtension can be dangerous */
-void COM_DefaultExtension (char *path, const char *extension, size_t len);
-#endif
 const char *COM_FileGetExtension (const char *in); /* doesn't return NULL */
 void COM_ExtractExtension (const char *in, char *out, size_t outsize);
 char *COM_TempSuffix (unsigned seq);

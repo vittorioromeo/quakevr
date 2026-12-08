@@ -20,11 +20,7 @@
 #ifndef Q_CTYPE_H
 #define Q_CTYPE_H
 
-static inline int q_isascii(int c)
-{
-	return ((c & ~0x7f) == 0);
-}
-
+// QVR: was q_isascii (dead upstream inline; cleanup3 2026-12-08)
 static inline int q_islower(int c)
 {
 	return (c >= 'a' && c <= 'z');
@@ -45,17 +41,7 @@ static inline int q_isdigit(int c)
 	return (c >= '0' && c <= '9');
 }
 
-static inline int q_isxdigit(int c)
-{
-	return (q_isdigit(c) || (c >= 'a' && c <= 'f') ||
-				(c >= 'A' && c <= 'F'));
-}
-
-static inline int q_isalnum(int c)
-{
-	return (q_isalpha(c) || q_isdigit(c));
-}
-
+// QVR: was q_isxdigit + q_isalnum (dead upstream inlines; cleanup3 2026-12-08)
 static inline int q_isblank(int c)
 {
 	return (c == ' ' || c == '\t');
@@ -71,21 +57,7 @@ static inline int q_isspace(int c)
 	return 0;
 }
 
-static inline int q_isgraph(int c)
-{
-	return (c > 0x20 && c <= 0x7e);
-}
-
-static inline int q_isprint(int c)
-{
-	return (c >= 0x20 && c <= 0x7e);
-}
-
-static inline int q_toascii(int c)
-{
-	return (c & 0x7f);
-}
-
+// QVR: was q_isgraph + q_isprint + q_toascii (dead upstream inlines; cleanup3 2026-12-08)
 static inline int q_tolower(int c)
 {
 	return ((q_isupper(c)) ? (c | ('a' - 'A')) : c);

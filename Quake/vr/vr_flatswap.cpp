@@ -503,25 +503,23 @@ bool press()
     const int co = carryIn(HAND_OFF);
     const int cm = carryIn(HAND_MAIN);
     // What a hand carries changes hands too (his words 2026-11-11: "The swap hands key should also seamlessly work when
-    // a prop is being held, or any combination of props/weapons"; QC VR_FlatSwapHands, vr_flat_swap_things), drawn the
-    // way two weapons are: the hands meet, swap and go back. One thing held in both hands (a big prop, two limbs of one
-    // body) has nothing to change: the game swaps nothing, and nothing is drawn.
-    const bool things  = vr_flat_swap_things.value != 0.f;
-    const bool nothing = wo == WID_FIST && wm == WID_FIST && (!things || (co == 0 && cm == 0));
-    const bool carrying = things ? co != 0 && co == cm
-                                 : co != 0 || cm != 0 || held::heldEntity(HAND_OFF) != 0 || held::heldEntity(HAND_MAIN) != 0;
-    const bool grenade = flatgrenade::busy(HAND_OFF) || flatgrenade::busy(HAND_MAIN);
+    // a prop is being held, or any combination of props/weapons"; QC VR_FlatSwapHands), drawn the way two weapons are:
+    // the hands meet, swap and go back. One thing held in both hands (a big prop, two limbs of one body) has nothing to
+    // change: the game swaps nothing, and nothing is drawn. (vr_flat_swap_things retired 2026-12-08: carried things
+    // always change hands.)
+    const bool nothing  = wo == WID_FIST && wm == WID_FIST && co == 0 && cm == 0;
+    const bool carrying = co != 0 && co == cm;
+    const bool grenade  = flatgrenade::busy(HAND_OFF) || flatgrenade::busy(HAND_MAIN);
     if (nothing || carrying || grenade || flatreload::busy(HAND_OFF) || flatreload::busy(HAND_MAIN))
     {
         Cvar_SetValueQuick(&vr_flat_swap_seen, 0.f);
         if (vr_flat_swap_debug.value)
         {
             Con_Printf("flatswap: not drawn (%s): the swap at once\n",
-                       nothing              ? "both hands empty"
-                       : carrying && things ? "one thing in both hands"
-                       : carrying           ? "a hand carries a thing"
-                       : grenade            ? "the quick grenade"
-                                            : "a reload under way");
+                       nothing    ? "both hands empty"
+                       : carrying ? "one thing in both hands"
+                       : grenade  ? "the quick grenade"
+                                  : "a reload under way");
         }
         return false;
     }

@@ -4225,7 +4225,6 @@ vr_kdtrig_thrown_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Pus
 vr_kdtrig_thrown_speed|2|Tunables|Speed|Advanced Settings > Debug > Tunables > Speed
 vr_kdtrig_thrown_least|2|Tunables|Least Strike|Advanced Settings > Debug > Tunables > Least Strike
 vr_kdtrig_thrown_window|2|Tunables|Thrown For|Advanced Settings > Debug > Tunables > Thrown For
-vr_ragknock|2|Tunables|Ragdoll Knocks|Advanced Settings > Debug > Tunables > Ragdoll Knocks
 vr_ragknock_min_speed|2|Tunables|Least Speed|Advanced Settings > Debug > Tunables > Least Speed
 vr_ragknock_body|2|Tunables|Trunk's Weight|Advanced Settings > Debug > Tunables > Trunk's Weight
 vr_ragknock_limb|2|Tunables|Limb's Weight|Advanced Settings > Debug > Tunables > Limb's Weight
@@ -4920,7 +4919,6 @@ vr_flat_swap_2h_pass_time|2|Tunables|Swap 2H: Pass Time|Advanced Settings > Debu
 vr_flat_swap_2h_attach_time|2|Tunables|Swap 2H: Attach Time|Advanced Settings > Debug > Tunables > Swap 2H: Attach Time
 vr_flat_swap_look|2|Tunables|Swap 2H: Long Guns As Rocket L.|Advanced Settings > Debug > Tunables > Swap 2H: Long Guns As Rocket L.
 vr_flat_swap_2h_all|2|Tunables|Swap 2H: Every Two-Hand Hold|Advanced Settings > Debug > Tunables > Swap 2H: Every Two-Hand Hold
-vr_flat_swap_things|2|Tunables|Swap: Carried Things Too|Advanced Settings > Debug > Tunables > Swap: Carried Things Too
 vr_flat_legsweep_enable|2|Tunables|Leg Sweep: On (Crouched Kick)|Advanced Settings > Debug > Tunables > Leg Sweep: On (Crouched Kick)
 vr_flat_legsweep_out_time|2|Tunables|Leg Sweep: Out Time|Advanced Settings > Debug > Tunables > Leg Sweep: Out Time
 vr_flat_legsweep_sweep_time|2|Tunables|Leg Sweep: Sweep Time|Advanced Settings > Debug > Tunables > Leg Sweep: Sweep Time
@@ -5297,7 +5295,6 @@ vr_flat_fist_guard_out_time|2|Tunables|Fist Guard Out Time|Advanced Settings > D
 vr_flat_fist_guard_cone|2|Tunables|Fist Guard Parries From The Front|Advanced Settings > Debug > Tunables > Fist Guard Parries From The Front
 vr_flat_fist_guard_reduction|2|Tunables|Fist Guard Damage Taken Off|Advanced Settings > Debug > Tunables > Fist Guard Damage Taken Off
 vr_flat_fist_guard_push|2|Tunables|Fist Guard Push On You x|Advanced Settings > Debug > Tunables > Fist Guard Push On You x
-vr_flat_bash|2|Tunables|Fire In The Guard Bashes|Advanced Settings > Debug > Tunables > Fire In The Guard Bashes
 vr_flat_bash_wind_time|2|Tunables|Bash Windup Time|Advanced Settings > Debug > Tunables > Bash Windup Time
 vr_flat_bash_push_time|2|Tunables|Bash Push Time|Advanced Settings > Debug > Tunables > Bash Push Time
 vr_flat_bash_hold_time|2|Tunables|Bash Hold Time|Advanced Settings > Debug > Tunables > Bash Hold Time
@@ -5707,7 +5704,6 @@ vr_embed_move_sword_force|2|Tunables|Moving: Sword's Force|Advanced Settings > D
 vr_embed_move_sword_force_deep|2|Tunables|Moving: Sword's Force, Deep|Advanced Settings > Debug > Tunables > Moving: Sword's Force, Deep
 vr_embed_move_give|2|Tunables|Moving: Stance Gives Way|Advanced Settings > Debug > Tunables > Moving: Stance Gives Way
 vr_embed_move_hertz|2|Tunables|Moving: Stiffness|Advanced Settings > Debug > Tunables > Moving: Stiffness
-vr_embed_move_handle|2|Tunables|Moving: Held by the Handle|Advanced Settings > Debug > Tunables > Moving: Held by the Handle
 vr_embed_move_handle_hertz|2|Tunables|Moving: Handle's Stiffness|Advanced Settings > Debug > Tunables > Moving: Handle's Stiffness
 vr_embed_move_match|2|Tunables|Moving: Handle Comes to the Hand|Advanced Settings > Debug > Tunables > Moving: Handle Comes to the Hand
 vr_embed_move_turn|2|Tunables|Moving: Turns With the Wrist|Advanced Settings > Debug > Tunables > Moving: Turns With the Wrist

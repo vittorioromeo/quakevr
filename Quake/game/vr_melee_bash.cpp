@@ -3987,12 +3987,8 @@ void VR_FlatBash (float xHand)
 	int b, ternary_77510;
 	glm::vec3 fwd, v3;
 	// if(!VR_FlatPlay(self) || !cvar_hget(cvarh_vr_flat_bash) || !cvar_hget(cvarh_vr_bash) || !self.ishuman || self.health <= 0)
+	// (vr_flat_bash retired 2026-12-08: the guard's bash is always on; its clause went with it)
 	t0 = !qc::VR_FlatPlay (G->self);
-	if (!QI (t0))
-	{
-		t1 = !qbi::cvar_hget (G->cvarh_vr_flat_bash);
-	}
-	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		t1 = !qbi::cvar_hget (G->cvarh_vr_bash);

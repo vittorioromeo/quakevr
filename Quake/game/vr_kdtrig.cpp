@@ -2775,10 +2775,11 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		return 0.0f;
 	}
 	// float rk = i == VR_KDT_THROWN && cvar_hget(cvarh_vr_ragknock);
+	// (vr_ragknock retired 2026-12-08: ragdoll knocks always on)
 	t0 = i == G->AID_PLASMA_;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ragknock);
+		F (OFS_RETURN) = 1.0f;
 	}
 	rk = t0 && F (OFS_RETURN);
 	// float weakest = max(0, cvar_hget(cvarh_vr_kdtrig_thrown_least));
@@ -3072,16 +3073,9 @@ void VR_KdTrig_BodyHit (Ent m, Ent body, float xMass, glm::vec3 xVel)
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_kdtrig_thrown_speed);
 	strike = t0 / (G->vr_kdt_tweight * qbi::max_ (1.0f, F (OFS_RETURN)));
 	// float stance = (cvar_hget(cvarh_vr_ragknock) ? VR_RagKnock_Stance(m) : 1) * VR_Attr_Mult(m, VR_ATTR_ST_STEADY); // (an elite's: vr_elite_steady)
-	t0 = qbi::cvar_hget (G->cvarh_vr_ragknock) != 0.0f;
-	if (QI (t0))
-	{
-		t0 = qc::VR_RagKnock_Stance (m);
-		ternary = t0;
-	}
-	else
-	{
-		ternary = 1.0f;
-	}
+	// (vr_ragknock retired 2026-12-08: the stance always counts)
+	t0 = qc::VR_RagKnock_Stance (m);
+	ternary = t0;
 	stance = ternary * qc::VR_Attr_Mult (m, G->IID_EMPATHY_SHIELDS_);
 	// strike = strike / stance;
 	strike = strike / stance;

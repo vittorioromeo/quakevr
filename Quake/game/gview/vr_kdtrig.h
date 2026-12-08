@@ -143,8 +143,7 @@ struct qgv_vr_kdtrig
 	float cvarh_vr_knockdown; // 2890
 	int _2891[193];
 	float cvarh_vr_parry_ragdoll; // 3084
-	int _3085[133];
-	float cvarh_vr_ragknock; // 3218
+	int _3085[134];
 	float cvarh_vr_ragknock_air; // 3219
 	float cvarh_vr_ragknock_down; // 3220
 	float cvarh_vr_ragknock_low; // 3221

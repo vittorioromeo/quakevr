@@ -890,21 +890,6 @@ static void PF_traceline (void)
 }
 // QVR END
 
-/*
-=================
-PF_checkpos
-
-Returns true if the given entity can move to the given position from it's
-current position by walking or rolling.
-FIXME: make work...
-scalar checkpos (entity, vector)
-=================
-*/
-#if 0
-static void PF_checkpos (void)
-{
-}
-#endif
 
 //============================================================================
 

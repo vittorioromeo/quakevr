@@ -89,7 +89,6 @@ const char *M_NetLevelDesc (int i);
 void M_Menu_MapsPick (const char *current, void (*done) (const char *name));
 qboolean M_Maps_Picking (void);
 const char *M_MapTitle (const char *name);
-qboolean M_MapExists (const char *name);
 const char *M_GameOptions_MapName (void); // Multiplayer > New Game's map (Begin Game's)
 extern int gameoptions_cursor; // its row (vr_split_menu_test)
 void M_Menu_GameOptions_f (void); // and it opened

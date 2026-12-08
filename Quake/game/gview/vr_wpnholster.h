@@ -66,9 +66,7 @@ struct qgv_vr_wpnholster
 	float cvarh_vr_debug_axestick; // 2141
 	int _2142[1];
 	float cvarh_vr_debug_carry; // 2143
-	int _2144[458];
-	float cvarh_vr_flat_swap_things; // 2602
-	int _2603[182];
+	int _2144[641];
 	float cvarh_vr_holster_haptic_time; // 2785
 	float cvarh_vr_holster_haptics; // 2786
 	float cvarh_vr_holster_mode; // 2787

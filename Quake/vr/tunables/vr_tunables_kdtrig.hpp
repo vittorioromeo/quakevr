@@ -64,7 +64,7 @@ inline constexpr Tunable vr_kdtrig_wounded_min{"vr_kdtrig_wounded_min", "5", tun
 inline constexpr Tunable vr_kdtrig_wounded_push{"vr_kdtrig_wounded_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_kdtrig_wounded_health{"vr_kdtrig_wounded_health", "0.3", tunableValue("0.3")};
 #else
-extern Tunable tunables[3489]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3482]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_kdtrig_cooldown = tunables[1325];
 inline constexpr Tunable& vr_kdtrig_blast = tunables[1326];
 inline constexpr Tunable& vr_kdtrig_blast_min = tunables[1327];
@@ -115,10 +115,10 @@ inline constexpr Tunable& vr_kdtrig_thrown_push = tunables[1371];
 inline constexpr Tunable& vr_kdtrig_thrown_speed = tunables[1372];
 inline constexpr Tunable& vr_kdtrig_thrown_least = tunables[1373];
 inline constexpr Tunable& vr_kdtrig_thrown_window = tunables[1374];
-inline constexpr Tunable& vr_kdtrig_wounded = tunables[1387];
-inline constexpr Tunable& vr_kdtrig_wounded_min = tunables[1388];
-inline constexpr Tunable& vr_kdtrig_wounded_push = tunables[1389];
-inline constexpr Tunable& vr_kdtrig_wounded_health = tunables[1390];
+inline constexpr Tunable& vr_kdtrig_wounded = tunables[1386];
+inline constexpr Tunable& vr_kdtrig_wounded_min = tunables[1387];
+inline constexpr Tunable& vr_kdtrig_wounded_push = tunables[1388];
+inline constexpr Tunable& vr_kdtrig_wounded_health = tunables[1389];
 #endif
 
 } // namespace qvr

@@ -1607,7 +1607,7 @@ struct qglobals
 	float cvarh_vr_clash_speed; // 2064
 	float cvarh_vr_clash_test; // 2065
 	float cvarh_vr_clash_volume; // 2066
-	float cvarh_vr_climb; // 2067
+	int _2067[1];
 	float cvarh_vr_climb_blast_letgo; // 2068
 	float cvarh_vr_climb_ladders; // 2069
 	float cvarh_vr_climb_stamina; // 2070
@@ -1911,7 +1911,7 @@ struct qglobals
 	float cvarh_vr_embed_light_hold; // 2368
 	float cvarh_vr_embed_move_axe_force; // 2369
 	float cvarh_vr_embed_move_axe_lift; // 2370
-	float cvarh_vr_embed_move_handle; // 2371
+	int _2371[1];
 	float cvarh_vr_embed_move_sword_force; // 2372
 	float cvarh_vr_embed_move_sword_force_deep; // 2373
 	float cvarh_vr_embed_move_sword_lift; // 2374
@@ -2066,7 +2066,7 @@ struct qglobals
 	float cvarh_vr_flat_attach_return_time; // 2523
 	float cvarh_vr_flat_attach_slide_time; // 2524
 	float cvarh_vr_flat_autoreload; // 2525
-	float cvarh_vr_flat_bash; // 2526
+	int _2526[1];
 	float cvarh_vr_flat_dual_reload; // 2527
 	float cvarh_vr_flat_dual_reload_down; // 2528
 	float cvarh_vr_flat_dual_reload_pause; // 2529
@@ -2142,7 +2142,7 @@ struct qglobals
 	float cvarh_vr_flat_ssg_break_delay; // 2599
 	float cvarh_vr_flat_ssg_eject_delay; // 2600
 	float cvarh_vr_flat_swap_seen; // 2601
-	float cvarh_vr_flat_swap_things; // 2602
+	int _2602[1];
 	float cvarh_vr_flat_swap_vis_faults; // 2603
 	float cvarh_vr_flat_throw_charge_time; // 2604
 	float cvarh_vr_flat_throw_drop_speed; // 2605
@@ -2758,7 +2758,7 @@ struct qglobals
 	float cvarh_vr_ragimpact_stomp_speed; // 3215
 	float cvarh_vr_ragimpact_time; // 3216
 	float cvarh_vr_ragimpact_wear; // 3217
-	float cvarh_vr_ragknock; // 3218
+	int _3218[1];
 	float cvarh_vr_ragknock_air; // 3219
 	float cvarh_vr_ragknock_down; // 3220
 	float cvarh_vr_ragknock_low; // 3221

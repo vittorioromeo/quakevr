@@ -71,7 +71,7 @@ inline constexpr Tunable vr_throw_grab_press{"vr_throw_grab_press", "0.7", tunab
 inline constexpr Tunable vr_throw_2h_window{"vr_throw_2h_window", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_throw_2h_damage{"vr_throw_2h_damage", "1.25", tunableValue("1.25")};
 #else
-extern Tunable tunables[3489]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3482]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_throw_peak_span = tunables[11];
 inline constexpr Tunable& vr_throw_ang_threshold = tunables[12];
 inline constexpr Tunable& vr_throw_ang_factor = tunables[13];
@@ -132,7 +132,7 @@ inline constexpr Tunable& vr_throw_point_rev_blade = tunables[513];
 inline constexpr Tunable& vr_throw_self_grace = tunables[519];
 inline constexpr Tunable& vr_throw_grab_press = tunables[520];
 inline constexpr Tunable& vr_throw_2h_window = tunables[521];
-inline constexpr Tunable& vr_throw_2h_damage = tunables[1433];
+inline constexpr Tunable& vr_throw_2h_damage = tunables[1432];
 #endif
 
 } // namespace qvr

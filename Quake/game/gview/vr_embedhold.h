@@ -93,7 +93,7 @@ struct qgv_vr_embedhold
 	float cvarh_vr_embed_light_hold; // 2368
 	float cvarh_vr_embed_move_axe_force; // 2369
 	float cvarh_vr_embed_move_axe_lift; // 2370
-	float cvarh_vr_embed_move_handle; // 2371
+	int _2371[1];
 	float cvarh_vr_embed_move_sword_force; // 2372
 	float cvarh_vr_embed_move_sword_force_deep; // 2373
 	float cvarh_vr_embed_move_sword_lift; // 2374
@@ -101,7 +101,7 @@ struct qgv_vr_embedhold
 	float cvarh_vr_embed_move_twohand; // 2376
 	int _2377[27];
 	float cvarh_vr_embed_prop_force; // 2404
-	float cvarh_vr_embed_prop_hertz; // 2405
+	int _2405[1];
 	float cvarh_vr_embed_prop_lift; // 2406
 	float cvarh_vr_embed_prop_stick; // 2407
 	float cvarh_vr_embed_props; // 2408

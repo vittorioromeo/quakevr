@@ -3660,10 +3660,11 @@ void startBash(int h, const char* from)
     }
 }
 
-// Whether the fire button of hand `h` bashes now: in the guard (asked for) with a melee weapon (vr_flat_bash).
+// Whether the fire button of hand `h` bashes now: in the guard (asked for) with a melee weapon. (vr_flat_bash retired
+// 2026-12-08: the guard's bash is always on.)
 [[nodiscard]] bool bashAsked(int h)
 {
-    return vr_flat_bash.value != 0.f && fs().parryWant[h] && meleeIn(h);
+    return fs().parryWant[h] && meleeIn(h);
 }
 
 // The bash's push of the guard, over it (vr_flat_bash_reach out at the push's end, drawn vr_flat_bash_wind_back back in
@@ -7684,10 +7685,7 @@ void status_f()
                        fs().parryReachedAt[h] >= fs().parryAskedAt[h] && fs().parryAskedAt[h] > -1e8 ? "" : ", not reached yet");
             // The guard's bash (vr_flat_bash_*) and its blade grip (vr_flat_parry_blade): the free hand off the blade's
             // hotspot as posed and as drawn (units), and whether vr_twohand holds the weapon by its blade.
-            Con_Printf("  guard bash: vr_flat_bash %g, %d bashes%s\n",
-                       vr_flat_bash.value,
-                       fs().bashes,
-                       fs().shoveBash && shoving(h) ? ", one running" : "");
+            Con_Printf("  guard bash: %d bashes%s\n", fs().bashes, fs().shoveBash && shoving(h) ? ", one running" : "");
             float      at    = 0.f;
             bool       shaft = false;
             const bool sword = twohand::swordBlade(heldIn(h), at, &shaft);

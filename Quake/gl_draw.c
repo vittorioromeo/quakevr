@@ -897,16 +897,8 @@ void Draw_CharacterQuadEx (float x, float y, float dimx, float dimy, char num)
 	Draw_SetVertex (verts++, x+dimx, y+dimy, fcol + fsize, frow + fsize);
 	Draw_SetVertex (verts++, x,      y+dimy, fcol,         frow + fsize);
 }
+// QVR: was Draw_CharacterQuad (dead upstream function, no callers; cleanup3 2026-12-08)
 
-/*
-================
-Draw_CharacterQuad
-================
-*/
-void Draw_CharacterQuad (int x, int y, char num)
-{
-	Draw_CharacterQuadEx (x, y, 8, 8, num);
-}
 
 /*
 ================

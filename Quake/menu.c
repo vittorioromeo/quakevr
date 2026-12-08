@@ -642,16 +642,8 @@ typedef struct
 	qboolean		(*isactive_fn) (int index);
 	listsearch_t	search;
 } menulist_t;
+// QVR: was M_List_CheckIntegrity (dead upstream debug function, no callers; cleanup3 2026-12-08)
 
-void M_List_CheckIntegrity (const menulist_t *list)
-{
-	SDL_assert (list->numitems >= 0);
-	SDL_assert (list->cursor >= 0);
-	SDL_assert (list->cursor < list->numitems);
-	SDL_assert (list->scroll >= 0);
-	SDL_assert (list->scroll < list->numitems);
-	SDL_assert (list->viewsize > 0);
-}
 
 void M_List_ClearSearch (menulist_t *list)
 {
@@ -1885,10 +1877,6 @@ static const filelist_item_t *M_MapItem (const char *name)
 	return NULL;
 }
 
-qboolean M_MapExists (const char *name)
-{
-	return M_MapItem (name) != NULL;
-}
 
 const char *M_MapTitle (const char *name)
 {

@@ -80,9 +80,7 @@ struct qgv_vr_melee_bash
 	float cvarh_vr_deflect; // 2213
 	int _2214[39];
 	float cvarh_vr_dmg_fist; // 2253
-	int _2254[272];
-	float cvarh_vr_flat_bash; // 2526
-	int _2527[61];
+	int _2254[334];
 	float cvarh_vr_flat_shove; // 2588
 	float cvarh_vr_flat_shove_damage; // 2589
 	float cvarh_vr_flat_shove_push; // 2590

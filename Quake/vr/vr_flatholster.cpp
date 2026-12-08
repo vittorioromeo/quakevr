@@ -546,14 +546,13 @@ void layOut()
 }
 
 // SWAP (and a drag from hand to hand) does something: a weapon or a carried thing in either hand (his words 2026-11-28:
-// held grenades and small props, "the 'swap hands' button should work"; QC VR_FlatSwapHands passes carried things with
-// vr_flat_swap_things 1, else weapons only), not one thing held in both hands.
+// held grenades and small props, "the 'swap hands' button should work"; QC VR_FlatSwapHands), not one thing held in
+// both hands. (vr_flat_swap_things retired 2026-12-08: carried things always change hands.)
 [[nodiscard]] bool swapOk(const Contents& c)
 {
-    const bool things  = vr_flat_swap_things.value != 0.f;
     const bool carries = c.carry[0] != 0 || c.carry[1] != 0;
-    const bool any     = c.hand[0] != WID_FIST || c.hand[1] != WID_FIST || (things && carries);
-    return any && (things ? !(c.carry[0] != 0 && c.carry[0] == c.carry[1]) : !carries);
+    const bool any     = c.hand[0] != WID_FIST || c.hand[1] != WID_FIST || carries;
+    return any && !(c.carry[0] != 0 && c.carry[0] == c.carry[1]);
 }
 
 // What a hand's panel shows for the thing it carries (flatmenu4, his words 2026-11-28: "If I hold a small prop in my
@@ -2162,8 +2161,8 @@ void testStep()
                         carrying.carry[1] = 1;
                         result(!dropValid(5, handSlot(1), carrying) && dropValid(5, handSlot(0), carrying),
                                "drag: a hand carrying a prop greyed under a holster's gun");
-                        // (flatfix5) The carried prop itself picked up: the other hand lit, every holster greyed; one thing in
-                        // both hands not picked up (swapOk's; with vr_flat_swap_things 0, SWAP weapons only, neither).
+                        // (flatfix5) The carried prop itself picked up: the other hand lit, every holster greyed; one
+                        // thing in both hands not picked up (swapOk's).
                         bool propHolster = false;
                         for (int i = 0; i < holsterCount; i++)
                         {
@@ -2171,9 +2170,8 @@ void testStep()
                         }
                         Contents both = carrying;
                         both.carry[0] = 1;
-                        result(vr_flat_swap_things.value != 0.f && draggable(handSlot(1), carrying) &&
-                                   dropValid(handSlot(1), handSlot(0), carrying) && !propHolster &&
-                                   !draggable(handSlot(1), both),
+                        result(draggable(handSlot(1), carrying) && dropValid(handSlot(1), handSlot(0), carrying) &&
+                                   !propHolster && !draggable(handSlot(1), both),
                                "drag: a carried prop picked up, the other hand lit, the holsters greyed (not one thing in both hands)");
                         sub(18);
                     }

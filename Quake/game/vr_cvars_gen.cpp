@@ -977,7 +977,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52030, 78333, &QG_VIEW::cvarh_vr_embed_light_hold}, // vr_embed_light_hold
     {52031, 78336, &QG_VIEW::cvarh_vr_embed_move_axe_force}, // vr_embed_move_axe_force
     {52032, 78339, &QG_VIEW::cvarh_vr_embed_move_axe_lift}, // vr_embed_move_axe_lift
-    {52033, 78342, &QG_VIEW::cvarh_vr_embed_move_handle}, // vr_embed_move_handle
     {52034, 78345, &QG_VIEW::cvarh_vr_embed_move_sword_force}, // vr_embed_move_sword_force
     {52035, 78348, &QG_VIEW::cvarh_vr_embed_move_sword_force_deep}, // vr_embed_move_sword_force_deep
     {52036, 78351, &QG_VIEW::cvarh_vr_embed_move_sword_lift}, // vr_embed_move_sword_lift
@@ -1132,7 +1131,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52185, 78798, &QG_VIEW::cvarh_vr_flat_attach_return_time}, // vr_flat_attach_return_time
     {52186, 78801, &QG_VIEW::cvarh_vr_flat_attach_slide_time}, // vr_flat_attach_slide_time
     {52187, 78804, &QG_VIEW::cvarh_vr_flat_autoreload}, // vr_flat_autoreload
-    {52188, 78807, &QG_VIEW::cvarh_vr_flat_bash}, // vr_flat_bash
     {52189, 78810, &QG_VIEW::cvarh_vr_flat_dual_reload}, // vr_flat_dual_reload
     {52190, 78813, &QG_VIEW::cvarh_vr_flat_dual_reload_down}, // vr_flat_dual_reload_down
     {52191, 78816, &QG_VIEW::cvarh_vr_flat_dual_reload_pause}, // vr_flat_dual_reload_pause
@@ -1208,7 +1206,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52261, 79026, &QG_VIEW::cvarh_vr_flat_ssg_break_delay}, // vr_flat_ssg_break_delay
     {52262, 79029, &QG_VIEW::cvarh_vr_flat_ssg_eject_delay}, // vr_flat_ssg_eject_delay
     {52263, 79032, &QG_VIEW::cvarh_vr_flat_swap_seen}, // vr_flat_swap_seen
-    {52264, 79035, &QG_VIEW::cvarh_vr_flat_swap_things}, // vr_flat_swap_things
     {52265, 79038, &QG_VIEW::cvarh_vr_flat_swap_vis_faults}, // vr_flat_swap_vis_faults
     {52266, 79041, &QG_VIEW::cvarh_vr_flat_throw_charge_time}, // vr_flat_throw_charge_time
     {52267, 79044, &QG_VIEW::cvarh_vr_flat_throw_drop_speed}, // vr_flat_throw_drop_speed
@@ -1824,7 +1821,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52877, 80874, &QG_VIEW::cvarh_vr_ragimpact_stomp_speed}, // vr_ragimpact_stomp_speed
     {52878, 80877, &QG_VIEW::cvarh_vr_ragimpact_time}, // vr_ragimpact_time
     {52879, 80880, &QG_VIEW::cvarh_vr_ragimpact_wear}, // vr_ragimpact_wear
-    {52880, 80883, &QG_VIEW::cvarh_vr_ragknock}, // vr_ragknock
     {52881, 80886, &QG_VIEW::cvarh_vr_ragknock_air}, // vr_ragknock_air
     {52882, 80889, &QG_VIEW::cvarh_vr_ragknock_down}, // vr_ragknock_down
     {52883, 80892, &QG_VIEW::cvarh_vr_ragknock_low}, // vr_ragknock_low

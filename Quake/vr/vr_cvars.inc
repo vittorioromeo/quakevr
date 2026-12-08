@@ -3140,7 +3140,6 @@ QVR_CVAR(vr_grass_mark_band, "0.3", CVAR_NONE)               // Debug > Grass: t
 QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > Texture Marks: a Grass mark's band floor (turf only on texels between this and the band)
 QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
 QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
-QVR_CVAR(vr_grass_mask_show, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's grout mask shown in the world (dots on its line texels round where you aim)
 // Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable ... highly efficient and performant like
 // we did for the grass"): Options > Display and Graphics > Ambient, each 0 Off, 1 Low, 2 Medium, 3 High. Low on the Quest.
 #ifdef __ANDROID__

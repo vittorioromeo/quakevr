@@ -3401,14 +3401,6 @@ void VR_FlatSwapHands (Ent ent)
 	tm = qc::VR_Carry_Held (ent, G->TRUE_).ofs ();
 	// entity to = VR_Carry_Held(ent, cVR_OffHand);
 	to = qc::VR_Carry_Held (ent, G->cVR_OffHand).ofs ();
-	// if(!cvar_hget(cvarh_vr_flat_swap_things) && (tm != world || to != world))
-	if (!qbi::cvar_hget (G->cvarh_vr_flat_swap_things) && ((tm != G->world.ofs ()) || (to != G->world.ofs ())))
-	{
-		// dprint("flat swap: a hand carries something: nothing swapped\n");
-		bi::dprint (qstr::flat_swap_a_hand_carries_something);
-		// return;
-		return;
-	}
 	// if(tm != world && tm == to)
 	t1 = tm == to;
 	if ((tm != G->world.ofs ()) && t1)

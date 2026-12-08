@@ -83,32 +83,8 @@ cvar_t	sv_freezenonclients = {"sv_freezenonclients","0",CVAR_NONE};
 #define	MOVE_EPSILON	0.01
 
 void SV_Physics_Toss (edict_t *ent);
+// QVR: was SV_CheckAllEnts (dead upstream debug function + banner, 25 lines; cleanup3 2026-12-08)
 
-/*
-================
-SV_CheckAllEnts
-================
-*/
-void SV_CheckAllEnts (void)
-{
-	int			e;
-	edict_t		*check;
-
-// see if any solid entities are inside the final position
-	check = NEXT_EDICT(qcvm->edicts);
-	for (e=1 ; e<qcvm->num_edicts ; e++, check = NEXT_EDICT(check))
-	{
-		if (check->free)
-			continue;
-		if (check->v.movetype == MOVETYPE_PUSH
-		|| check->v.movetype == MOVETYPE_NONE
-		|| check->v.movetype == MOVETYPE_NOCLIP)
-			continue;
-
-		if (SV_TestEntityPosition (check))
-			Con_Printf ("entity in invalid position\n");
-	}
-}
 
 /*
 ================
@@ -1510,7 +1486,6 @@ void SV_Physics (void)
 	SV_ZONE ("SV StartFrame", PR_ExecuteProgram (pr_global_struct->StartFrame));
 	// QVR END
 
-//SV_CheckAllEnts ();
 
 //
 // treat each object in turn

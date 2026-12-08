@@ -247,10 +247,7 @@ extern "C" {
 typedef unsigned long mz_ulong;
 
 #define MZ_CRC32_INIT (0)
-#if 0
-/* mz_crc32() returns the initial CRC-32 value to use when called with ptr==NULL. */
-MINIZ_EXPORT mz_ulong mz_crc32(mz_ulong crc, const unsigned char *ptr, size_t buf_len);
-#endif
+// QVR: was #if 0 mz_crc32 export decl (cleanup3 2026-12-08)
 
 /* Method */
 #define MZ_DEFLATED 8
@@ -337,12 +334,8 @@ typedef int mz_bool;
 #ifdef __cplusplus
 extern "C" {
 #endif
+// QVR: was #if 0 miniz_def_alloc/free/realloc extern decls (cleanup3 2026-12-08)
 
-#if 0
-extern MINIZ_EXPORT void *miniz_def_alloc_func(void *opaque, size_t items, size_t size);
-extern MINIZ_EXPORT void miniz_def_free_func(void *opaque, void *address);
-extern MINIZ_EXPORT void *miniz_def_realloc_func(void *opaque, void *address, size_t items, size_t size);
-#endif
 
 #define MZ_UINT16_MAX (0xFFFFU)
 #define MZ_UINT32_MAX (0xFFFFFFFFU)

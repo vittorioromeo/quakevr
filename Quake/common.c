@@ -812,10 +812,7 @@ void MSG_WriteCoord24 (sizebuf_t *sb, float f)
 }
 
 //johnfitz -- 32-bit float coords
-void MSG_WriteCoord32f (sizebuf_t *sb, float f)
-{
-	MSG_WriteFloat (sb, f);
-}
+// QVR: was MSG_WriteCoord32f (dead upstream helper, no callers; cleanup3 2026-12-08)
 
 void MSG_WriteCoord (sizebuf_t *sb, float f, unsigned int flags)
 {
@@ -983,10 +980,7 @@ float MSG_ReadCoord24 (void)
 }
 
 //johnfitz -- 32-bit float coords
-float MSG_ReadCoord32f (void)
-{
-	return MSG_ReadFloat();
-}
+// QVR: was MSG_ReadCoord32f (dead upstream helper, no callers; cleanup3 2026-12-08)
 
 float MSG_ReadCoord (unsigned int flags)
 {
@@ -1261,24 +1255,7 @@ if path doesn't have a .EXT, append extension
 (extension should include the leading ".")
 ==================
 */
-#if 0 /* can be dangerous */
-void COM_DefaultExtension (char *path, const char *extension, size_t len)
-{
-	char	*src;
-
-	if (!*path) return;
-	src = path + strlen(path) - 1;
-
-	while (*src != '/' && *src != '\\' && src != path)
-	{
-		if (*src == '.')
-			return; // it has an extension
-		src--;
-	}
-
-	q_strlcat(path, extension, len);
-}
-#endif
+// QVR: was #if 0 /* can be dangerous */ COM_DefaultExtension body (18 lines; cleanup3 2026-12-08)
 
 /*
 ==================

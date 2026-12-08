@@ -1123,12 +1123,8 @@ static void Con_MessageMode2_f (void)
 	key_dest = key_message;
 }
 
+// QVR: was Con_RecalcOffset (dead upstream function, no callers; cleanup3 2026-12-08)
 
-void Con_RecalcOffset (conofs_t *ofs, int oldnumlines)
-{
-	ofs->col = q_min (ofs->col, con_linewidth);
-	ofs->line += con_totallines - 1 - oldnumlines;
-}
 
 
 /*

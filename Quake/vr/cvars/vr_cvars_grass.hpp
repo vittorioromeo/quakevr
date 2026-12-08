@@ -28,6 +28,5 @@ extern cvar_t vr_grass_mark_band;
 extern cvar_t vr_grass_mark_low;
 extern cvar_t vr_grass_mark_density;
 extern cvar_t vr_grass_mark_height;
-extern cvar_t vr_grass_mask_show;
 
 } // namespace qvr

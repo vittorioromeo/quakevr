@@ -1868,38 +1868,8 @@ void Sbar_Draw (void)
 }
 
 //=============================================================================
+// QVR: was Sbar_IntermissionNumber (dead upstream function + banner, 31 lines; cleanup3 2026-12-08)
 
-/*
-==================
-Sbar_IntermissionNumber
-
-==================
-*/
-void Sbar_IntermissionNumber (int x, int y, int num, int digits, int color)
-{
-	char	str[12];
-	char	*ptr;
-	int	l, frame;
-
-	l = Sbar_itoa (num, str);
-	ptr = str;
-	if (l > digits)
-		ptr += (l-digits);
-	if (l < digits)
-		x += (digits-l)*24;
-
-	while (*ptr)
-	{
-		if (*ptr == '-')
-			frame = STAT_MINUS;
-		else
-			frame = *ptr -'0';
-
-		Draw_Pic (x,y,sb_nums[color][frame]); //johnfitz -- stretched menus
-		x += 24;
-		ptr++;
-	}
-}
 
 /*
 ==================
@@ -2005,24 +1975,8 @@ void Sbar_DeathmatchOverlay (void)
 
 		if (k == cl.viewentity - 1)
 			Draw_Character ( x - 8, y, 12); //johnfitz -- stretched overlays
+// QVR: was #if 0 dead block (17 lines; cleanup3 2026-12-08)
 
-#if 0
-{
-	int				total;
-	int				n, minutes, tens, units;
-
-	// draw time
-		total = cl.completed_time - s->entertime;
-		minutes = (int)total/60;
-		n = total - minutes*60;
-		tens = n/10;
-		units = n%10;
-
-		sprintf (num, "%3i:%i%i", minutes, tens, units);
-
-		M_Print ( x+48 , y, num); //johnfitz -- was Draw_String, changed for stretched overlays
-}
-#endif
 
 	// draw name
 		M_Print (x+64, y, s->name); //johnfitz -- was Draw_String, changed for stretched overlays

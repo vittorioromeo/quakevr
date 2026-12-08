@@ -386,8 +386,8 @@ void Fog_DisableGFog (void)
 //==============================================================================
 
 cvar_t r_vfog = {"r_vfog", "1", CVAR_NONE};
+// QVR: was void Fog_DrawVFog (void){} (empty upstream stub; cleanup3 2026-12-08)
 
-void Fog_DrawVFog (void){}
 void Fog_MarkModels (void){}
 
 //==============================================================================

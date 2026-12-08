@@ -1741,7 +1741,7 @@ void callBodyHits(float dt)
                 continue;
             }
             glm::vec3 strike = vel;
-            if (!mounted && vr_ragknock.value != 0.f)
+            if (!mounted)
             {
                 int m = 0;
                 while (m < r.meetCount && r.meets[static_cast<za::SizeT>(m)].mon != n)
