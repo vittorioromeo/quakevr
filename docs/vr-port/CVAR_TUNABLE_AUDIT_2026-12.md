@@ -1,8 +1,89 @@
-# CVAR & Tunable Audit — 2026-12-08
+# CVAR & Tunable Audit — 2026-12-08 (revised 2026-12-09)
 
 **Tree:** docroll @ `agent/ghostdog3` (`0c049b592d`) · static analysis only, nothing removed, nothing tested
 **Updates:** `CVAR_AUDIT.md` (2026-10-06, entries through 2026-11-11) — its candidates A–F are re-checked in §4
 **Data & method:** Appendix B (`scratch/` scripts, `scratch/audit_out/` CSVs)
+
+## Status — revised 2026-12-09: executed, merged into `next`
+
+Three commits on `agent/cleanup4`, pushed to `next` (pull in the quakevr-iw checkout):
+`3df1264585` (cleanup3, the codebase audit's waves), `1fcdd5d596` (cleanup4 — this report's
+Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
+`canonical --tighten`, the §4.3 inventory patch). The body below is the audit as it stood on
+2026-12-08; this section is what happened to it.
+
+**Executed:**
+
+- **§2 Tier 1 — all five artifacts removed:** `vr_grass_mask_show` (cvar), `cvarh_vr_climb`
+  (handle: member + registration dropped, gview regenerated), the three `vr_agrunt_dazzle_hand_*`
+  tunables (definitions + rows; dev count 3489 → 3486).
+- **§3.1 Family A — retired** (all but the two the table itself flags): `vr_xr_late_acquire`,
+  `vr_alias_player_first`, `vr_alias_prepass_own`, `vr_alias_batch_posed`, `vr_place_keep`,
+  `vr_shadow_once`, `vr_flat_upscale_direct`, `vr_eye_direct`, `vr_xr_eye_array`, `vr_gl_one_pass`
+  — legacy sides compiled out, defaults kept. **Kept:** `vr_world_prepass`, `vr_alias_frame_cache`.
+- **§3.2 Family B — the comparison modes retired:** the mode-2 compare paths and the stats commands
+  (`vr_alias_eye_cache_stats`, `vr_alias_frame_cache_stats`, `vr_alias_cull_stats`,
+  `vr_shadow_caster_stats`, `vr_gl_world_lit_stats`, `vr_tex_mips_info`) are gone; the 0/1 knobs stay.
+- **§3.3 Family C — the three retire candidates retired** (`vr_gl_world_lit_skip`,
+  `vr_gl_world_dlmap_batch`, `vr_gl_world_dlmap_reuse`); the table's keeps untouched
+  (`vr_gl_world_dlmap_coalesce` — the kept-for-A/B example, `vr_gl_world_dlmap`,
+  `vr_gl_quake_dlights`, `vr_rig_lights_world`).
+- **§3.5 Family E — only `vr_xr_eye_array_depth_fov` retired** (per instruction). Kept:
+  `vr_stereo_single_passes`, `vr_xr_foveation_bits_log`, the four `vr_debug_head_*`,
+  `vr_gl_sample_shading`.
+- **§3.6 Family F — all ten retired:** `vr_mirror_skip_hidden`, `vr_particle_freeze`,
+  `vr_knockdown_wall_stop`, `vr_bot_lie_arms`, `vr_body_elbow_spread`, `vr_move_legacy`,
+  `vr_controller_legacy_pose`, `vr_pmove_own` (verified dead first: no `.value` reads remained),
+  `vr_load_jobs`, `vr_tex_upload` (the `vr_tex_upload_check` command stays). Menu rows, debug rows,
+  six `menu_paths.txt` lines, the personal-settings archive-list reference and ~19 comment
+  stragglers swept; `q_glapi.h` regenerated (the PBO-only constants dropped, 457 → 455).
+- **§3.7 — the convention line added** to `PERF_DECISIONS.md`: a round that settles an A/B knob
+  either retires it in the same pass, or marks it "kept for A/B, reason: ...".
+- **§4.3 — `cvar_inventory.py` patched** (option 1): the handle join now runs over
+  `Quake/game/**/*.cpp` — `qbi::cvar_hget(G->cvarh_x)` lines; declaration, registration and
+  make-table lines are mechanism and are skipped; the `.qc/.qh` scan stays for a revived QC.
+  "read via handle (game C++)": **1119 cvars** (was always 0); `--dead` now lists none.
+- **Tooling stragglers swept** (`670b638e22`): `vrtrailer_swing.py` (it sys.exits on a HAND_KEY
+  missing from `vr_cvars.inc` — the retirement had broken it), `motion_synth.py`, `armsweep.py`,
+  `stereo_single_es_test.sh`, `throw_slowmo/{flick_plays,stroke_sweep_plays,toss_catch_test}`,
+  the Half-Res Particles help text; `canonical --tighten` run (79 stale allowlist lines lowered or
+  dropped; allowlist-only, zero code changes).
+
+**Behavior changes to know about:**
+
+- `vr_move_legacy`'s replay shim is gone: takes recorded before 2026-10-25 play with the new
+  response curve.
+- `vr_controller_legacy_pose` left take recording and `placingSetting`; old takes' values drop via
+  `retiredCvars`, and the throw_slowmo play generators no longer emit the line.
+- `stereo_single_es_test.sh` no longer freezes particles for its shots (the knob went with the
+  family); the test itself is untouched.
+
+**Deferred — the remaining unaddressed points:**
+
+- **§3.4 Family D — the eight "(before)" knobs stay** (`vr_agrunt_think_lod`, `vr_think_spread`,
+  `vr_agposesend`, `vr_agarms_jobs`, `vr_agarms_jobs_order`, `vr_agarms_elbow_rate`,
+  `vr_agrunt_upper`, `vr_agarms_fast`; the two experiments `vr_agarms_warm`/`vr_agarms_retarget`
+  stay per instruction). They span 36 files across engine **and** game code, carry `cvarh_*`
+  handles (game_globals.h / game_defs.cpp / vr_cvars_gen.cpp / gview), and
+  `vr_armedgrunt_lod_test.cpp` reads one — retiring blind, with the gates not compiling, risks a
+  broken build for zero verified gain. The audit's own recommendation was to wait for the rig
+  (adrigs2) to settle. **Recommended: a focused follow-up pass with builds between steps.**
+- **The bot tuning trio** (`vr_bot_aim_error`, `vr_bot_reaction`, `vr_bot_swing_windup`):
+  test-driven game-side knobs (`vr_bots_test.cpp` sets them) — conflicts with "do not remove the
+  tests".
+- **`vr_bot_navmesh`**: default-0 shipped opt-in; ROUND25:7631 "I still need to try".
+- **`vr_normalmap_cache` mode 2**: entangled with the shared disk cache (the same/differed counters
+  serve hull/mdl too, a second compare path, a skinrelief consumer) — the 0/1 knob stays.
+- **The pmtrace B11b trio** (`Misc/quakevr/mp/pmtrace_all.sh`, `pmtrace_sp.sh`, `pmtrace_cmp.py`):
+  the test's whole premise is the `vr_pmove_own` 0-vs-1 A/B, now retired — the scripts still name
+  it and were not removed ("do not remove the tests"). Your call: retire the trio, or keep it as
+  the record of the old A/B.
+- **`vrtrailer_swing*.mock` header comments** still list `vr_controller_legacy_pose` — fixture
+  comments, harmless, left.
+
+Voice chat and the tests: kept, per instruction. The gates (`qvr_checks all`, `iw_diff --check
+--strict`) are source-level — they do not compile the engine; the build verification is your step
+(`release-check` preset on `next`).
 
 ## TL;DR
 

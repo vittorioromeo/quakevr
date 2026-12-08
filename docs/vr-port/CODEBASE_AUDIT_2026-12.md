@@ -1,4 +1,4 @@
-# Codebase audit & cleanup — 2026-12-08
+# Codebase audit & cleanup — 2026-12-08 (revised 2026-12-09)
 
 Branch: `agent/cleanup3` (from `agent/ghostdog3` @ `0c049b592d`).
 Companion report: `docs/vr-port/CVAR_TUNABLE_AUDIT_2026-12.md` (the cvar/tunable audit this cleanup executes against).
@@ -6,6 +6,46 @@ Companion report: `docs/vr-port/CVAR_TUNABLE_AUDIT_2026-12.md` (the cvar/tunable
 **Status: UNBUILT.** No compile, no baseline tests were run (per instruction). Every
 change passed the project's static gates (`qvr_checks all` → exit 0, see §7). Run the
 `release-check` preset before merging.
+
+## Status — revised 2026-12-09: merged into `next`, still UNBUILT
+
+`agent/cleanup3` (`3df1264585`), `1fcdd5d596` (the cvar audit's execution: Tier 1 + Families
+A, B, C, E, F) and `670b638e22` (tooling stragglers, `canonical --tighten`, the inventory handle
+join) are pushed to `next` — pull in the quakevr-iw checkout. The gates are source-level only
+(`qvr_checks all` EXIT=0, `iw_diff --check --strict` 4281/4281); **nothing has been compiled** —
+run the `release-check` preset before trusting a build.
+
+Against this report's sections:
+
+- **§2 Wave 1 — merged**, with the two §2a traps excluded as instructed: their live `#else`
+  bodies (miniz's crc table, `SV_MoveBounds`) are restored and marked; only the dead wrappers went.
+- **§3 Wave 2 — merged**, both VM-slot hazards handled as described (the `vr_melee_bash` write
+  promotion; the `vr_kdtrig` `F(OFS_RETURN)` → `1.0f` substitution).
+- **§4 — `canonical --tighten` executed** (79 stale allowlist lines lowered or dropped;
+  allowlist-only, zero code changes). **Family B's compare-mode scaffolding is retired** in
+  `1fcdd5d596` (the §4 table's first row — the cvar audit's §3.2, settled by instruction).
+- **Voice chat and tests: kept**, per instruction.
+- §4's other rows stand: `vr_qc_scan_share` (waits for the VM work), `vr_nav_trail` (the
+  stealth/teleport tests set it to 0), the menu look numbers ("when he wants"), `QVR_DEVCVAR`
+  ("not now"), the should-be-static pass (~6,362 candidates — compiler-enforced hygiene at scale,
+  not a cleanup-round item), the QC-compat layer (now that the conversion is complete, the
+  `vr_qcexec` remnants and `review_regressions.qc` are the biggest remaining lever — your call),
+  pr75 / asset parking (F:\QVR-Parked, not deleted).
+- **§6 leftovers unchanged** (the four `initstrings` QSTR rows, the unused
+  `qstr::flat_swap_a_hand_carries_something`, the `vr_hand.hpp` include, the stale QC-interpreter
+  comments in `game_rt.h`/`vr_qccpp.cpp`, miniz's nibble variant).
+
+**New since this report** (`1fcdd5d596` + `670b638e22`): the cvar-audit execution it was written
+against — full list, keeps and deferrals in `CVAR_TUNABLE_AUDIT_2026-12.md`'s status section.
+Notable here: `vr_move_legacy` (§4's "BACKLOG 7 takes") is retired — takes recorded before
+2026-10-25 play with the new response curve; and `vrtrailer_swing.py` was broken by the
+retirement (it sys.exits on a missing HAND_KEY) and is fixed.
+
+**§9's decisions waiting on you, updated:** Family D's focused retirement pass (the eight
+"(before)" knobs — with builds); should-be-static; the QC-compat layer removal; the menu look
+numbers; `QVR_DEVCVAR`; the pmtrace B11b trio (`vr_pmove_own`'s retired A/B — the test's premise
+is gone, the scripts kept per "do not remove the tests"); and the `release-check` build of
+`next` (two cleanup rounds now sit on it, unbuilt).
 
 ---
 
