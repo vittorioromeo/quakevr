@@ -11,6 +11,7 @@
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -18,6 +19,7 @@
 #include "server.h"
 #include "console.h"
 #include "world.h"
+#include "strl_fn.h"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_brushes.hpp"
@@ -66,9 +68,9 @@ struct Aim
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The carve shapes. A shape is a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius; the
-// chunks whose bounds it reaches go. At M1's chunk sizes the tests are on the chunks' axis-aligned bounds, so a hole
-// is chunk-granular; the smooth-sphere tessellation (cutting the chunks at the shape) is the later refinement.
+// The carve shapes. A shape is a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius. The
+// `reaches` test below is only the coarse filter -- which chunks the shape could touch; the hole itself is cut by the
+// CSG tessellation below (the chunks are cut at the shape's faceted surface, not removed as whole cubes).
 
 enum class ShapeKind
 {
@@ -196,23 +198,282 @@ struct Carve
     return s;
 }
 
-// Remove the chunks the shape reaches (collected first: forEach must not be edited under). Returns how many went.
-int carve(const Carve& s)
+// ---------------------------------------------------------------------------------------------------------------------
+// The smooth cut (CSG tessellation). The shape is approximated by a convex polyhedron -- its facet planes, each an
+// outward unit normal and its distance (dot(x, n) <= d inside). A chunk the shape reaches is not removed whole: it is
+// cut at the shape, "chunk \ shape", and that is decomposed into convex brushes (the brush system's only primitive --
+// a brush is its planes, up to maxFaces). The decomposition is sequential and disjoint: walking the shape's facets,
+// the part of what remains outside a facet is entirely outside the shape (a piece), and the part inside the facet goes
+// on; what is left inside every facet is the hole. So a hole is the shape's own faceted surface, not cube steps.
+
+struct FacetPlane
 {
-    za::Vector<int> doomed;
+    glm::dvec3 n{0.0, 0.0, 1.0}; // outward unit normal
+    double     d{0.0};           // dot(x, n) <= d inside the shape
+};
+
+// The outward unit normals of an icosphere of `freq` subdivisions (20*freq^2 faces), about the origin: the
+// icosahedron's faces split into a grid, each sub-triangle projected to the unit sphere. `freq` clamped 1..4.
+void icosphereNormals(int freq, za::Vector<glm::dvec3>& out)
+{
+    if (freq < 1)
+    {
+        freq = 1;
+    }
+    if (freq > 4)
+    {
+        freq = 4;
+    }
+    const double g = 1.61803398874989484820; // the golden ratio
+    glm::dvec3   v[12] = {
+        {-1.0, g, 0.0}, {1.0, g, 0.0}, {-1.0, -g, 0.0}, {1.0, -g, 0.0},
+        {0.0, -1.0, g}, {0.0, 1.0, g}, {0.0, -1.0, -g}, {0.0, 1.0, -g},
+        {g, 0.0, -1.0}, {g, 0.0, 1.0}, {-g, 0.0, -1.0}, {-g, 0.0, 1.0},
+    };
+    for (glm::dvec3& p : v)
+    {
+        p = glm::normalize(p);
+    }
+    static const int tri[20][3] = {
+        {0, 11, 5}, {0, 5, 1}, {0, 1, 7}, {0, 7, 10}, {0, 10, 11},
+        {1, 5, 9},  {5, 11, 4}, {11, 10, 2}, {10, 7, 6}, {7, 1, 8},
+        {3, 9, 4},  {3, 4, 2},  {3, 2, 6},  {3, 6, 8},  {3, 8, 9},
+        {4, 9, 5},  {2, 4, 11}, {6, 2, 10}, {8, 6, 7},  {9, 8, 1},
+    };
+    // One sub-triangle's outward normal: its corners projected to the unit sphere, the normal flipped to point away
+    // from the origin (so the icosahedron's winding never matters).
+    const auto emit = [&out](const glm::dvec3& p0, const glm::dvec3& p1, const glm::dvec3& p2) {
+        const glm::dvec3 q0 = glm::normalize(p0), q1 = glm::normalize(p1), q2 = glm::normalize(p2);
+        glm::dvec3       n  = glm::normalize(glm::cross(q1 - q0, q2 - q0));
+        const glm::dvec3 mid = (q0 + q1 + q2) * (1.0 / 3.0);
+        if (glm::dot(n, mid) < 0.0)
+        {
+            n = -n;
+        }
+        out.pushBack(n);
+    };
+    for (int i = 0; i < 20; ++i)
+    {
+        const glm::dvec3 a = v[tri[i][0]], b = v[tri[i][1]], c = v[tri[i][2]];
+        // P(i,j) = a + (b-a)*i/freq + (c-a)*j/freq, i+j <= freq: the face's grid, split into freq^2 triangles.
+        const auto P = [&a, &b, &c, freq](int pi, int pj) {
+            return a + (b - a) * (double(pi) / freq) + (c - a) * (double(pj) / freq);
+        };
+        for (int pi = 0; pi < freq; ++pi)
+        {
+            for (int pj = 0; pj + pi < freq; ++pj)
+            {
+                emit(P(pi, pj), P(pi + 1, pj), P(pi, pj + 1)); // the forward triangle
+                if (pj + pi < freq - 1)
+                {
+                    emit(P(pi + 1, pj), P(pi + 1, pj + 1), P(pi, pj + 1)); // the backward one
+                }
+            }
+        }
+    }
+}
+
+// The shape's facet planes. `detail` is the icosphere frequency for the sphere and capsule (20*detail^2 faces) and
+// drives the cylinder's side count (detail*6, 6..40).
+za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
+{
+    za::Vector<FacetPlane> out;
+    if (s.kind == ShapeKind::Cylinder)
+    {
+        const glm::dvec3 axis = s.b - s.a;
+        const double     len  = glm::length(axis);
+        if (len < 1e-9)
+        {
+            return out; // degenerate: no axis
+        }
+        const glm::dvec3 dir = axis / len;
+        glm::dvec3       ref = glm::abs(dir.z) < 0.9 ? glm::dvec3{0.0, 0.0, 1.0} : glm::dvec3{1.0, 0.0, 0.0};
+        const glm::dvec3 u   = glm::normalize(glm::cross(dir, ref));
+        const glm::dvec3 w   = glm::cross(dir, u);
+        int              sides = detail * 6;
+        if (sides < 6)
+        {
+            sides = 6;
+        }
+        if (sides > 40)
+        {
+            sides = 40;
+        }
+        const double kPi = 3.14159265358979323846;
+        for (int i = 0; i < sides; ++i)
+        {
+            const double     ang = 2.0 * kPi * i / sides;
+            FacetPlane       f;
+            f.n                  = glm::normalize(u * glm::cos(ang) + w * glm::sin(ang));
+            f.d                  = glm::dot(f.n, s.a) + s.radius; // a side, `radius` off the axis
+            out.pushBack(f);
+        }
+        FacetPlane endB; // the flat ends, perpendicular to the axis
+        endB.n           = dir;
+        endB.d           = glm::dot(dir, s.b);
+        out.pushBack(endB);
+        FacetPlane endA;
+        endA.n           = -dir;
+        endA.d           = glm::dot(-dir, s.a);
+        out.pushBack(endA);
+        return out;
+    }
+
+    // Sphere and capsule: an icosphere's face normals, each made the plane tangent to the shape along it.
+    za::Vector<glm::dvec3> normals;
+    icosphereNormals(detail, normals);
+    for (const glm::dvec3& n : normals)
+    {
+        FacetPlane f;
+        f.n = n;
+        if (s.kind == ShapeKind::Sphere)
+        {
+            f.d = glm::dot(n, s.a) + s.radius;
+        }
+        else // Capsule: tangent to whichever end is farthest along n, plus the radius (the convex hull of two balls).
+        {
+            const double da = glm::dot(n, s.a), db = glm::dot(n, s.b);
+            f.d = (da > db ? da : db) + s.radius;
+        }
+        out.pushBack(f);
+    }
+    return out;
+}
+
+// Whether a brush encloses some volume (the brush system's own test: four faces with area, no side under a unit).
+[[nodiscard]] bool hasVolume(const brushes::Brush& b)
+{
+    glm::dvec3 lo{}, hi{};
+    return brushes::bounds(b, lo, hi);
+}
+
+// The convex brush b cut by the plane (n, d), keeping the part where dot(x, n) <= d: b's faces that still meet that
+// side (their planes unchanged -- a cut only trims a face, never turns it), plus the cut face (n, d) when the plane
+// actually passed through. An empty brush when b lay wholly on the discarded side. `tex` is the cut face's texture.
+brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex)
+{
+    brushes::Brush out;
+    bool           anyInside = false; // a kept face meets the inside side
+    bool           anyCut    = false; // a face straddles the plane: it passed through
+    brushes::forEachPolygon(b, [&](int face, const glm::dvec3* pts, int cnt) {
+        bool faceIn = false, faceOut = false;
+        for (int i = 0; i < cnt; ++i)
+        {
+            const double s = glm::dot(pts[i], n) - d;
+            if (s <= 1e-6)
+            {
+                faceIn = true;
+            }
+            else
+            {
+                faceOut = true;
+            }
+        }
+        if (!faceIn)
+        {
+            return; // this face lies wholly on the discarded side: it goes
+        }
+        anyInside = true;
+        out.faces.pushBack(b.faces[face]); // the face's plane, texture and alignment are unchanged by the cut
+        if (faceOut)
+        {
+            anyCut = true;
+        }
+    });
+    if (!anyInside || !anyCut)
+    {
+        return out; // empty, or the plane only touched: no cut face
+    }
+    brushes::Face cf;
+    cf.normal    = n; // outward from the kept part, toward the discarded side
+    cf.dist      = d;
+    q_strlcpy(cf.texture, tex && tex[0] ? tex : "base", sizeof(cf.texture));
+    brushes::defaultAlignment(cf);
+    out.faces.pushBack(cf);
+    return out;
+}
+
+// The naive cut, the fallback when the sequential one would overflow a brush's planes: each facet's outside taken from
+// the whole chunk (one clip each, so at most one more plane than the chunk had). The pieces overlap -- their union is
+// still chunk \ shape, and the overlap is coplanar with the same texture, so it draws as the chunk would -- but every
+// piece stays within maxFaces.
+za::Vector<brushes::Brush> decomposeNaive(
+    const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
+{
+    za::Vector<brushes::Brush> pieces;
+    for (const FacetPlane& f : facets)
+    {
+        brushes::Brush piece = clipKeepInside(chunk, -f.n, -f.d, tex); // keep dot(x, n) >= d
+        if (hasVolume(piece) && piece.faces.size() <= brushes::maxFaces)
+        {
+            pieces.pushBack(piece);
+        }
+    }
+    return pieces;
+}
+
+// "chunk \ shape" as convex brushes: the sequential, disjoint walk over the shape's facets described above. A chunk the
+// shape contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces. If any piece
+// would carry more than maxFaces planes, the naive cut takes the chunk instead.
+za::Vector<brushes::Brush> decomposeChunk(
+    const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
+{
+    za::Vector<brushes::Brush> pieces;
+    brushes::Brush             region = chunk;
+    for (const FacetPlane& f : facets)
+    {
+        brushes::Brush outside = clipKeepInside(region, -f.n, -f.d, tex); // the part past this facet: outside the shape
+        if (hasVolume(outside))
+        {
+            if (outside.faces.size() > brushes::maxFaces)
+            {
+                return decomposeNaive(chunk, facets, tex);
+            }
+            pieces.pushBack(outside);
+        }
+        region = clipKeepInside(region, f.n, f.d, tex); // the part inside this facet goes on
+        if (!hasVolume(region))
+        {
+            break;
+        }
+    }
+    return pieces;
+}
+
+// Cut the shape out of the chunks it reaches: each is replaced by the convex pieces of "chunk \ shape" (or removed,
+// when the shape contains it whole). Returns how many chunks went; `piecesOut` counts the brushes made in their place.
+int carve(const Carve& s, int detail, int& piecesOut)
+{
+    const za::Vector<FacetPlane> facets = shapeFacets(s, detail);
+    // The chunks to work on, collected first: forEach must not be edited under.
+    za::Vector<int> targets;
     brushes::forEach([&](const brushes::Brush& b) {
         glm::dvec3 lo{}, hi{};
         if (brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
         {
-            doomed.pushBack(b.id);
+            targets.pushBack(b.id);
         }
     });
-    int removed = 0;
-    for (const int id : doomed)
+
+    int     removed = 0;
+    piecesOut       = 0;
+    for (const int id : targets)
     {
-        if (brushes::remove(id))
+        const brushes::Brush* chunk = brushes::find(id);
+        if (!chunk)
         {
-            ++removed;
+            continue;
+        }
+        const char* tex = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
+        const za::Vector<brushes::Brush> pieces = decomposeChunk(*chunk, facets, tex);
+        brushes::remove(id); // the chunk goes either way: contained (no pieces) or cut (the pieces take its place)
+        ++removed;
+        for (const brushes::Brush& p : pieces)
+        {
+            if (brushes::create(p) != 0)
+            {
+                ++piecesOut;
+            }
         }
     }
     return removed;
@@ -257,18 +518,31 @@ void carve_f(ShapeKind kind)
     {
         length = 1.0;
     }
+    // The cut's fidelity: the icosphere frequency for the sphere and capsule (20*detail^2 facets), the cylinder's
+    // sides run from it. More is smoother and costs brushes (vr_brush_max); the cut falls back to the naive one where
+    // a piece would not fit a brush's planes.
+    int detail = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 2;
+    if (detail < 1)
+    {
+        detail = 1;
+    }
+    if (detail > 4)
+    {
+        detail = 4;
+    }
 
     const Carve s = carveFromView(player, kind, radius, length);
-    const int   removed = carve(s);
+    int         pieces = 0;
+    const int   removed = carve(s, detail, pieces);
     if (kind == ShapeKind::Sphere)
     {
-        Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- removed %d chunks\n", shapeName(kind), radius,
-                   s.a.x, s.a.y, s.a.z, removed);
+        Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- %d chunks cut into %d brushes\n", shapeName(kind),
+                   radius, s.a.x, s.a.y, s.a.z, removed, pieces);
     }
     else
     {
-        Con_Printf("deform: carved %s r=%g len=%g along the view -- removed %d chunks\n", shapeName(kind), radius,
-                   length, removed);
+        Con_Printf("deform: carved %s r=%g len=%g along the view -- %d chunks cut into %d brushes\n", shapeName(kind),
+                   radius, length, removed, pieces);
     }
 }
 

@@ -32,8 +32,9 @@ Two paths were considered:
 
 - **Path 1 -- fine chunk walls (chosen).** Destructible geometry is made of fine `func_qvr_brush` chunks; "carving"
   removes the chunks a shape reaches. Collision, drawing and light all follow the brush's existence automatically,
-  because the brush *is* the geometry. Holes are chunk-granular (stair-stepped edges), smoothed later by finer
-  chunks and/or re-tessellating chunks at the boundary.
+  because the brush *is* the geometry. Holes would be chunk-granular (stair-stepped edges) if chunks were merely
+  removed; the smoothing this path promised -- re-tessellating chunks at the boundary -- has landed (M5): reached
+  chunks are *cut* at the shape's surface, not removed (§4).
 - **Path 2 -- rendering CSG on the static BSP (later ambition).** Carve *any existing* static wall by cutting its
   faces and managing the visibility/lighting consequences by hand. This is the "true sphere CSG" of the original
   brief; it is a large, separate project and stays an ambition.
@@ -89,43 +90,68 @@ Two paths were considered:
   works), or take on run-time visibility (a project). It also wants a test map with two chunk-walled rooms, which
   the free-standing `vr_test_chunkwall` in open space is not. Shooting and walking through a hole already work (M1);
   it is *seeing* into the next room that M4 is about.
-- **M5: shapes -- the commands are in (2026-12-09); smooth tessellation is the remaining, bigger piece.** The carve
-  is now a shape abstraction (`Carve`: a spine + radius, `ShapeKind`), and three commands share it:
-  `vr_test_carve_sphere [radius]`, `vr_test_carve_capsule [radius] [length]`, `vr_test_carve_cylinder [radius]
-  [length]` -- the capsule/cylinder lie along the view, centred where the crosshair meets geometry. A long capsule
-  *is* the beam/sweep (carving a tunnel), and repeated carves already work (each is just more removal). What is *not*
-  done is the smooth-sphere tessellation: cutting the chunks at the shape's boundary so the hole is a smooth sphere
-  rather than chunk-granular. That is real CSG (a chunk minus a sphere is non-convex, so it must be decomposed into
-  convex pieces, and the sphere approximated by a polyhedron) -- its own project, not a tweak. Until then the hole
-  stays chunk-granular; finer chunks (`vr_test_chunkwall ... <chunk>`) make it finer.
+- **M5: shapes and the smooth cut -- done (2026-12-09).** The carve is a shape abstraction (`Carve`: a spine +
+  radius, `ShapeKind`) and three commands share it: `vr_test_carve_sphere [radius] [length] [detail]`,
+  `vr_test_carve_capsule [radius] [length] [detail]`, `vr_test_carve_cylinder [radius] [length] [detail]` -- the
+  capsule/cylinder lie along the view, centred where the crosshair meets geometry (the sphere ignores `length`). A
+  long capsule *is* the beam/sweep (carving a tunnel), and repeated carves work. The hole is no longer
+  chunk-granular: each chunk the shape reaches is **cut at the shape's faceted surface** and replaced by the convex
+  brushes of "chunk \ shape" (CSG tessellation, §4), so the hole is the shape's own surface -- a faceted
+  sphere/capsule/cylinder -- not a cluster of removed cubes. `detail` is the icosphere frequency (default 2, 80
+  facets): more is smoother and costs brushes (`vr_brush_max`), and where a piece would not fit a brush's 16 planes
+  the cut falls back to the naive per-facet one for that chunk.
 
 Path 2 (carving arbitrary existing static walls) remains the later ambition beyond M5.
 
-## 3. M1 implementation (`Quake/vr/vr_deform.cpp/.hpp`)
+## 3. Implementation (`Quake/vr/vr_deform.cpp/.hpp`)
 
 - **`vr_test_chunkwall [distance=160] [width=192] [height=128] [thickness=24] [chunk=32] [texture=current]`** --
   a wall of fine chunks raised ahead of the player, facing them, standing on the floor where there is one (a down
   trace, as `vr_brush_here` does). The grid is built axis-aligned in a local frame, then turned by a proper
   rotation (det +1: local X -> side, local Y -> forward, local Z -> up) and translated to the spot. Defaults:
   6x4 = 24 chunks of 32.
-- **`vr_test_carve_sphere [radius=48]` / `vr_test_carve_capsule [radius=48] [length=128]` / `vr_test_carve_cylinder
-  [radius=48] [length=128]`** -- all three trace along the view (`worldtrace::serverLine`, so it meets chunk brush
-  models as well as the world) to where the crosshair meets geometry, and carve there: a sphere centred on the hit,
-  a capsule/cylinder lying along the view and centred on it. Every chunk the shape reaches is removed (collected
-  first, then removed: `forEach` must not be edited under). With nothing hit, it carves out in front (eye + forward
-  * 512).
+- **`vr_test_carve_sphere [radius=48] [length] [detail=2]` / `vr_test_carve_capsule [radius=48] [length=128]
+  [detail=2]` / `vr_test_carve_cylinder [radius=48] [length=128] [detail=2]`** -- all three trace along the view
+  (`worldtrace::serverLine`, so it meets chunk brush models as well as the world) to where the crosshair meets
+  geometry, and carve there: a sphere centred on the hit, a capsule/cylinder lying along the view and centred on it
+  (the sphere ignores `length`). With nothing hit, it carves out in front (eye + forward * 512).
 - All need a local game (`sv.active && sv.worldmodel`), take the server VM current (`progs::ServerVm`), and aim from
   the player edict (`player->v.angles`, eye = origin + view_ofs).
-- The chunk tests are on the chunks' axis-aligned bounds: the sphere is exact (closest point of the box to the
-  centre), the capsule/cylinder test the spine segment against the bounds grown by the radius (conservative at the
-  corners, fine at chunk sizes) and clip the cylinder to the segment's length so its ends are flat. A turned chunk
-  goes a touch wide at its corners; the smooth-sphere tessellation that would cut the chunks at the shape is M5's
-  remaining piece.
+- Every chunk the shape *might* reach (the coarse `reaches` filter on the chunks' axis-aligned bounds: the sphere is
+  exact, the capsule/cylinder the spine segment against the bounds grown by the radius, conservative at the corners)
+  is **cut**, not removed: it is replaced by the convex pieces of "chunk \ shape" (§4), or removed when the shape
+  contains it whole. The chunks are collected first, then cut (`forEach` must not be edited under).
 
-### Known M1 limitations (accepted for now)
+## 4. The smooth cut -- CSG tessellation (`Quake/vr/vr_deform.cpp`)
 
-- Chunk-granular (stair-stepped) hole edges.
+The hole is the shape's own surface, not cube steps. The pieces:
+
+- **The shape as a convex polyhedron.** Each carve shape is approximated by facet planes -- an outward unit normal and
+  its distance, `dot(x, n) <= d` inside. A sphere and a capsule take an icosphere's face normals (frequency `detail`,
+  20*detail^2 faces), each made the plane tangent to the shape along it (a capsule: tangent to whichever end is
+  farthest along the normal, plus the radius -- the convex hull of two balls). A cylinder takes `detail*6` flat sides
+  about its axis plus its two flat ends.
+- **Cutting a brush by a plane** (`clipKeepInside`): the brush system's primitive is a brush's planes, so a cut keeps
+  the faces that still meet the kept side (their planes are unchanged -- a cut only trims a face, never turns it) and
+  adds the cut face. That is the whole CSG tool.
+- **The decomposition is sequential and disjoint** (`decomposeChunk`): walking the shape's facets, the part of what
+  remains *outside* a facet is entirely outside the shape -- a piece -- and the part *inside* the facet goes on to
+  the next facet; what is left inside every facet is the hole (dropped). The pieces are convex, do not overlap, and
+  their union is exactly "chunk \ shape", so collision, drawing and light follow as for any brush. A chunk the shape
+  contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces.
+- **The 16-plane bound.** A sequential piece carries the chunk's planes plus one per facet walked, so a very fine
+  shape on a large chunk could pass `maxFaces` (16). Where one would, that chunk falls back to the naive cut
+  (`decomposeNaive`: each facet's outside taken from the whole chunk, one clip each, so at most one more plane than
+  the chunk had) -- the pieces overlap there, but the overlap is coplanar and carries the same texture, so it draws
+  as the chunk would, and every piece stays within the bound. `vr_brush_max` (default 256) bounds how many brushes a
+  map holds at once; `create` reports refusals.
+
+### Known limitations (accepted for now)
+
+- The hole is faceted, not perfectly smooth: its surface is the shape's polyhedron (20*detail^2 facets by default).
+  More `detail` is smoother and costs brushes.
 - The room behind the hole may be vis-culled: seeing through the hole may show void until M4.
 - Aim uses `player->v.angles`; in VR the headset view may differ -- if the carve misaligns with the crosshair,
   switch to `r_refdef.viewangles`.
-- The brush-reserve slot count bounds how many chunks a map can hold at once; `create` reports refusals.
+- The brush-reserve slot count (`vr_brush_max`) bounds how many brushes a map holds at once -- a fine cut on a fine
+  wall can spend it; `create` reports refusals.
