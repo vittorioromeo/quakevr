@@ -75846,7 +75846,6 @@ static const QCppInitS initstrings[] = {
 	{51726, "vr_clash_speed"},
 	{51727, "vr_clash_test"},
 	{51728, "vr_clash_volume"},
-	{51729, "vr_climb"},
 	{51730, "vr_climb_blast_letgo"},
 	{51731, "vr_climb_ladders"},
 	{51732, "vr_climb_stamina"},

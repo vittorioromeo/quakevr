@@ -19,7 +19,7 @@ for c in flush back; do
     flush) y=695.5;;
     back) y=686;;
   esac
-  log=$(bash $KIT/run.sh $AGENT -Script "vr_climb 1;map e1m1;wait30;god;notarget;vr_climb_debug 1;setpos 433 $y 24 0 90 0;noclip;wait40;vr_mock_play $D/flush_pull.txt;wait330;viewpos;echo FLUSH_DONE;toggleconsole;quit" \
+  log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait30;god;notarget;vr_climb_debug 1;setpos 433 $y 24 0 90 0;noclip;wait40;vr_mock_play $D/flush_pull.txt;wait330;viewpos;echo FLUSH_DONE;toggleconsole;quit" \
     -QuitOn FLUSH_DONE -Timeout 200 -Filter "climb:|Player pos|ENGINE" 2>&1 | grep "climb:\|Player pos\|ENGINE" | grep -v "grunt\|hold search\|eases onto" | tr -d '\r')
   echo "== $c"
   echo "$log"

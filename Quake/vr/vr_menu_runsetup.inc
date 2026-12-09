@@ -27,7 +27,7 @@ struct RunSetupState
 };
 RunSetupState runSetup;
 
-// The icon pickers' pictures (vr_menu_icons.inc; vr_menu_icons 0: plain rows), one a choice in the registry's order:
+// The icon pickers' pictures (vr_menu_icons.inc), one a choice in the registry's order:
 // the guns and melee weapons the toolgun's thumbnails of their models, Nothing a bare hand, Difficulty's emblems,
 // Enemy Count's grunts. In the screen's order (a row's Mutator::order: the melee weapon's Nothing last).
 constexpr MenuIcon runSetupSkillIcons[] =

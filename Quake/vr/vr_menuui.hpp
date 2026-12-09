@@ -102,8 +102,8 @@ void printRecordingButton();
 [[nodiscard]] bool pointerOn(bool hover);
 // Opens Ironwail's menu `state` (m_main, m_singleplayer, m_options...) as its own way in does; m_none closes the menu.
 void openMenu(int state);
-// A menu is open in the VR menu style's layout: in the headset with vr_menu_vr_style on, or on a flat screen (VR off)
-// (a panel in the window, the desktop mouse as the laser: flatPanel(); always, since flatclassic).
+// A menu is open in the VR menu style's layout: in the headset, or on a flat screen (VR off) (a panel in the window,
+// the desktop mouse as the laser: flatPanel(); always, since flatclassic).
 [[nodiscard]] bool active();
 // The first of those: the headset's (the laser, the hands, the panel in the world).
 [[nodiscard]] bool inHeadset();
@@ -121,8 +121,8 @@ void zoom_f();
 // (a character is 8) is vr_menu_scale units, as in the old engine, whatever the canvas's size.
 [[nodiscard]] float panelHeight();
 
-// That height whether or not a menu is open (0 without vr_menu_vr_style): what the canvas is sized for in the headset
-// (vr_panel.cpp, vr_menu_resolution), so that opening a menu does not make it again.
+// That height whether or not a menu is open: what the canvas is sized for in the headset (vr_panel.cpp,
+// vr_menu_resolution), so that opening a menu does not make it again.
 [[nodiscard]] float styledPanelHeight();
 
 // The menus' height in menu pixels: Quake's 200, or with the style active, 200 times
@@ -189,8 +189,8 @@ void paintFlash(float x0, float x1, float yc, float half, float alpha);
 // menu button held.
 void backToGame(int hand);
 
-// Whether the corner's buttons are over the menu: with the VR menu style in the headset, and on a flat screen (VR off)
-// with vr_menu_flat_shortcuts (the desktop mouse clicks them).
+// Whether the corner's buttons are over the menu: whenever a menu is open, in the headset and on a flat screen (VR
+// off) (the desktop mouse clicks them there).
 [[nodiscard]] bool toolbarShown();
 
 // The corner's buttons under "Back to game" ("Advanced Settings", "Levels", "Checklist"; vr_menuui.cpp): the column's

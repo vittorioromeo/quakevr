@@ -1034,7 +1034,7 @@ namespace
 // vr_runsetup_screen_test's icon pickers (vr_menu_icons.inc): Difficulty, the Starting gun and melee weapon and Enemy
 // Count are icon rows, each choice picked by a click on its picture (the mouse's hit test) and stepped through by the
 // keys; a click on the label picks nothing; Difficulty's four cards spaced as the weapon pickers'; a start hall has no
-// Difficulty; vr_menu_icons 0 draws them as plain rows. Every pick set back.
+// Difficulty. Every pick set back.
 void runSetupIconTest(testkit::Tally& t)
 {
     constexpr const char* name  = "runsetup_screen";

@@ -199,7 +199,7 @@ struct Item
     // A Lead row's small dim tag before its title (Arcane Dimensions' "experimental"): tagLeftArg(arg); empty: none.
     const char* (*tagLeftArg)(int){nullptr};
 
-    // In a folded section (vr_menu_fold; set on the built page by applyFolds, vr_menu.cpp): no height, not reached by
+    // In a folded section (vr_menu_folded; set on the built page by applyFolds, vr_menu.cpp): no height, not reached by
     // the cursor's steps; selected anyway (a path, Search, menu_vr), its section unfolds.
     bool folded{false};
     // Left out by the page's filter panel (its text matches nothing of it, or the other mode's rows hidden:
@@ -210,10 +210,10 @@ struct Item
     // suggestions; applyFilter): the row kept shown and marked "N matches" (menufilter2). 0: none.
     int filterMatches{0};
 
-    // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice (`icons`,
-    // as many as `choices`), side by side under the label, each choice's name under its picture; the picked one lit,
-    // the rest greyed (vr_menu_icon_dim); a click on one picks it, left and right step. Still a cycle underneath (its
-    // cvar, its choices by name: menu paths, menu_vr, the tests). vr_menu_icons 0: drawn as a plain cycle.
+    // An icon picker (iconPicker(): a cycle; vr_menu_icons.inc; archive/ROUND25.md, "iconpick"): one picture a choice
+    // (`icons`, as many as `choices`), side by side under the label, each choice's name under its picture; the picked
+    // one lit, the rest greyed (vr_menu_icon_dim); a click on one picks it, left and right step. Still a cycle
+    // underneath (its cvar, its choices by name: menu paths, menu_vr, the tests).
     const MenuIcon* icons{nullptr};
 
     // The modifiers below chain (row(...).advanced().help(...)): each on a temporary moves the row on (its choices

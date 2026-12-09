@@ -1230,7 +1230,7 @@ void animFixture(const char* kind, const char* modelName)
     }
     if (!rig->authored)
     {
-        Con_Printf("rig2anim fixture: FAIL: %s is not on the authored rig (vr_rig2 1)\n", modelName);
+        Con_Printf("rig2anim fixture: FAIL: %s is not on the authored rig\n", modelName);
         return;
     }
     struct FixKey

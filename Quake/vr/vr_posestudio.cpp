@@ -1408,7 +1408,7 @@ void poseDrag(Grab& g, const Note& n, const Rigid& c, const Rigid& partNow)
                                             "inside its body (the proxies)",
                                             "up past its shoulder / in across its chest",
                                             "still swinging there (vr_agarms_elbow_rate)",
-                                            "its shoulder's cone and twist (vr_agarms_limits)"};
+                                            "its shoulder's cone and twist"};
             return za::String{
                 va("elbow %.0f deg off: %s", static_cast<double>(P.poleOff[side]), whys[za::clamp(P.poleWhy[side], 0, 5)])};
         }

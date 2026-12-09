@@ -5493,8 +5493,8 @@ extern "C" void VR_MenuDrawStatus()
 }
 
 // The corner's buttons (over every menu, not while a key is being bound): their labels where they fit
-// left of the menu (toolbarLayout), else only their icons. In the headset with the VR menu style, and on a flat screen
-// (vr_menu_flat_shortcuts), where the desktop mouse lights them up.
+// left of the menu (toolbarLayout), else only their icons. In the headset and on a flat screen (VR off), where the
+// desktop mouse lights them up.
 extern "C" void VR_MenuDrawOverlay()
 {
     warmSaveDefaults(); // (Save Default armed: the pages its second press walks)
@@ -5964,7 +5964,7 @@ extern "C" int VR_MenuReopen()
 {
     const Remembered r = remembered;
     remembered         = {};
-    if (!vr_menu_remember.value || r.state == m_none) // (flat screen too: vr_menu_flat_shortcuts' Back to game)
+    if (!vr_menu_remember.value || r.state == m_none) // (the flat screen's Back to game too)
     {
         return 0;
     }
