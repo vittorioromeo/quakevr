@@ -1,14 +1,17 @@
 # Overnight report — 2026-12-09
 
-Branch `agent/cleanup4`, on `c43ff9e2df` (= `next` at writing). This round commits tooling and docs only (no engine
-source), gated: `iw_diff --check --strict` 0 unmarked hunks, `qvr_checks all` EXIT=0; no compile re-verification was
-needed (nothing compiled changed).
+Branch `agent/cleanup4`, on `c43ff9e2df` (= `next` at writing), committed as `e06df96d50`; §2's sweep results were
+appended in a follow-up once the sweep chain finished. Both commits are tooling and docs only (no engine source),
+gated: `iw_diff --check --strict` 0 unmarked hunks, `qvr_checks all` EXIT=0; no compile re-verification was needed
+(nothing compiled changed).
 
 ## 0. TL;DR
 
 1. **Compile verification: passed** — `next` compiles clean in release, with and without tests (§1).
-2. **Retired-cvar sweep**: straggler scan + canonical tighten done — the allowlist needed no change; `cvar_inventory
-   --dead` was still running at writing (§2).
+2. **Retired-cvar sweep — done**: the corrected token-exact sweep (291 retired names) found **no live-code straggler**
+   — its 658 hits are module-name collisions, retirement notes, allowlists and migration tooling. The one true find is
+   a dead data line, `game_defs.cpp:75849`'s `{51729, "vr_climb"}`, held for their call (§2, §8). `canonical
+   --tighten`: 0 lines changed; `cvar_inventory --dead`: nothing dead.
 3. **Build speed**: a fresh full-tree baseline is measured (34.9-35.9 s wall, 895 CPU-s); the `_CL_` trace-flag
    mechanism turned out broken under ninja with VS2026's clang-cl — both profiling tools fixed and verified
    end-to-end; the header-hygiene assessment says the easy wins are spent after includes-N + unityall, with the
@@ -23,17 +26,71 @@ needed (nothing compiled changed).
 gated source-level only — cleanup3 `3df1264585`, cleanup4 `1fcdd5d596`, cleanup4b `c43ff9e2df` — in one pass. The
 tree compiles clean; the gates remain source-level, as before.
 
-## 2. Retired-cvar straggler sweep — two of three legs done
+## 2. Retired-cvar straggler sweep — done: no live stragglers, one dead-data line for their call
 
-The chain: `scratch/sweep_retired.py` (every `retiredCvars[]` name scanned across Quake/Misc/Windows) →
-`qvr_checks.exe canonical --tighten` → `cvar_inventory.py --dead`.
+The chain: a straggler scan → `qvr_checks.exe canonical --tighten` → `cvar_inventory.py --dead`. All three finished.
 
-- At writing, legs 1-2 are done (no `qvr_checks.exe` in the process list; all three commands buffer stdout when
-  redirected, so their output flushes when the whole chain finishes).
-- `Misc/quakevr/canonical_allowlist.txt` is **unchanged** in `git status` — `--tighten` found nothing to tighten: the
-  allowlist already covers exactly what remains.
-- Leg 3 (`cvar_inventory --dead`, a ~334 MB python process) was still running at writing; its results get appended in
-  a follow-up commit or reported in the morning.
+**The first sweep's output was garbage and was redone.** `scratch/sweep_retired.py` matched bare substrings (`vr_climb`
+inside `vr_climbope_*`), parsed 322 "names" including comment words ("on" from "the pre-pass on"), read binaries as
+text (.obj/.dll byte luck) and printed each hit three times: 57,752 hits, 5.9 MB, near-total noise. Its useful output
+was legs 2-3 (below).
+
+**The corrected sweep (`scratch/sweep2.py`)** parses only `retiredCvars[]` string literals → **291 names** (plus
+`r_scale`, the legacy Ironwail cvar, flagged as a non-`vr_` name but legitimate); walks Quake/Misc/Windows (not docs —
+they document retired names by design — not scratch/build); skips binaries by extension, by a NUL in the first 8 KB and
+over 20 MB; matches **whole tokens** (a hit is a maximal `[A-Za-z0-9_]` run equal to a retired name — word-boundary
+semantics); skips `vr_cvars.cpp` itself (the list). Its first version's 291-alternation regex was pathological (CPython
+probes every alternative at every position on the multi-MB files) — killed after ~15 min; rewritten as one token pass
+plus a set lookup (seconds). `scratch/sweep2_lines.py` dumps each hit's line text for triage: **658 hits in 248 files**
+(`scratch/sweep2_out.txt`, `scratch/sweep2_lines_out.txt`).
+
+**Result: no live-code straggler.** No code reads, registers or branches on any of the 291 retired cvars. The 658 hits
+decompose as:
+
+- **~600 of them module-name collisions and by-design references.** The token split means `vr_climb.cpp` matches as
+  `vr_climb` + `cpp`, so every comment or `#include` naming a module whose base name matches a retired cvar hits:
+  vr_climb, vr_agarms, vr_rig2 / vr_rig2_game, vr_permdecals, vr_autopump, vr_dirparry(.qc), vr_menu_icons(.inc),
+  vr_struggle and vr_agarmor_bridge all kept their modules and features while the toggle cvars went always-on. Plus
+  the codebase's retirement-note convention ("its switch vr_hull_method retired 2026-10-16", "was cvar_t r_scale =
+  ..."), feature-label comments on live knobs ("vr_agarms: ..." on `vr_agarms_second` et al.), the baked-value pattern
+  (vr_agarms.cpp's constexprs carry the retired sub-cvars' names as comments), allowlists and baselines keyed by file
+  path (canonical_allowlist 2, seat_state_allowlist 38, clang_tidy_baseline 10), retirement/migration tooling
+  (upgrade11's checker + fixture generator, flatscale_test's r_scale→render-scale migration, flatkeybind_test's
+  old-config "no Unknown command" check, vr_climbrope_touchtest.inc:229's `!Cvar_FindVar("vr_rope_cut")` retirement
+  assertion, vr_mgroups.cpp:896's retirement notice, vr_msgtokens.cpp:145's vr_flat_key_drop→vr_flat_key_throw compat
+  remap — "existing baked maps keep working"), build artefacts (`Windows/.../gameunity`), vendored box3d's port notes
+  and the test registries (test_numbers.txt, seat_local_reviewed.txt).
+- **1 dead-data straggler — the only true find (their call, §8):** `Quake/game/game_defs.cpp:75849`,
+  `{51729, "vr_climb"},` in `initstrings[]`. The evidence it is a miss from the 2026-12-01 retirement: the only one of
+  the 291 names anywhere in the 3 MB file; no code references offset 51729 or the literal "vr_climb" (tree-wide greps:
+  this line plus the retiredCvars[] record at vr_cvars.cpp:1742); no qglobals member comment at 517xx in
+  game_globals.h; the QC handle field `cvarh_vr_climb` is gone while its neighbours' (`cvarh_vr_climb_ladders` et al.,
+  game_defs.cpp:1979-1982) remain — the handles were removed at the retirement, this string line was not. Its
+  neighbours initialise live cvars' name strings. Recommendation: drop the line — entries carry explicit offsets (no
+  renumbering), the string table is rebuilt in table order at each load (QC_TO_CPP.md §12) and nothing reads the slot.
+  Held because it is vmimage infrastructure and the raw-offset space is not documented for removals; one line, gates +
+  relcheck on their go.
+- **Stale kit scripts (findings — not touched, per "do not remove the tests"):** `Misc/quakevr/climb/
+  flush_mantle_test.sh:22` still issues `vr_climb 1` — a harmless no-op now (the retired record answers; climbing
+  always-on is the old `1`), the test stays valid. `Misc/quakevr/mp/pmtrace_all.sh:4` (with `pmtrace_sp.sh`,
+  `pmtrace_cmp.py`) A/Bs `vr_pmove_own` 0-vs-1 — retired, so the comparison is vacuous now (both runs behave alike);
+  the family is obsolete history — this is the audit's pmtrace-trio item (:88-91), park or keep is theirs.
+- **Stale comments (optional, their call):** comments describing retired gating as if live: "vr_menu_icons 0 draws them
+  as plain rows" (vr_menu_instances.inc:1037, vr_menu_internal.hpp:216, vr_menu_runsetup.inc:30), "with
+  vr_menu_vr_style on / 0 without" (vr_menuui.hpp:105,124), vr_menu_flat_shortcuts (vr_menuui.cpp:5497,5967),
+  vr_menu_fold (vr_menu_internal.hpp:202); two strings carry retired names as labels (vr_posestudio.cpp:1411
+  "(vr_agarms_limits)", vr_rig2_game.cpp:1233 "(vr_rig2 1)"). Distinct from the label convention ("Menu Look ...
+  (vr_menu_big_hl)") which reads fine.
+
+**Leg 2 — `canonical --tighten`:** "0 allowlist line(s) lowered or dropped"; `Misc/quakevr/canonical_allowlist.txt`
+**unchanged** in `git status` — the allowlist already covers exactly what remains.
+
+**Leg 3 — `cvar_inventory --dead`:** printed nothing, exit 0 — no dead cvars reported, consistent with the audit's five
+dead artefacts having been removed in the cleanup rounds.
+
+**`Misc/quakevr/menu_paths.txt` confirmed clean**: word-boundary greps for the suspicious names (vr_menu_big_hl /
+vr_menu_fold / vr_menu_recolor) find zero — the first sweep's hits there were substring noise; the real matches are the
+retiredCvars[] entries at vr_cvars.cpp:1745-1752.
 
 ## 3. PERF_DECISIONS marks — resolved, no edit needed
 
@@ -243,11 +300,17 @@ changed → no compile re-verification needed.
 - `build/cba/2026-12-09_031504/`, `scratch/inc_prof/overnight01*` — the failed runs' logs (kept as the `_CL_`
   evidence).
 - `build/prof/`, `build/cba/obj-release/` — build folders (gitignored, reused by later runs).
+- `scratch/sweep_retired.py`, `scratch/sweep2.py`, `scratch/sweep2_lines.py`, `scratch/sweep2_out.txt`,
+  `scratch/sweep2_lines_out.txt`, `scratch/sweep_real_hits.txt` — the sweep tooling and its raw output (kept as the
+  §2 evidence; gitignored — copy into the kit if a re-run is wanted).
 
 ## 8. Pending / for their call
 
-- Sweep leg 3 (`cvar_inventory --dead`): results appended when the chain finishes.
+- Their call, from the sweep (§2): dropping `game_defs.cpp:75849`'s dead `{51729, "vr_climb"}` line (one line, gates +
+  relcheck on go); the stale kit-script lines (`climb/flush_mantle_test.sh:22`'s `vr_climb 1` no-op — trim or leave;
+  the `mp/pmtrace*` family is the pmtrace-trio item below); the stale-comment cluster (the `vr_menu_icons 0` /
+  `vr_menu_vr_style` / `vr_menu_flat_shortcuts` / `vr_menu_fold` comments and the two label strings).
 - Their call: the windows.h wrappers (§4.4.2), gline-tables for the engine (§4.4.1), NOGDI/NOUSER (§4.4.3), the
   vr_menu split (§4.4.4), Family D's go and timing (§5.1), the pmtrace trio (audit :88-91), normalmap mode 2 (§5.3).
-- Should a future sweep run write `Misc/quakevr/canonical_allowlist.txt`, it joins the next commit (unchanged at
-  writing).
+- Should a future sweep run write `Misc/quakevr/canonical_allowlist.txt`, it joins the next commit (`--tighten`
+  changed nothing; unchanged).
