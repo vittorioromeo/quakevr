@@ -28,7 +28,7 @@ void add(const glm::vec3& center, float radius);
 
 // The live spheres. count() is atomic -- safe from any thread (each sphere is fully written before count's
 // release-store sees it); the array never moves, so sphere(i)'s copy is sound while i < count(). forEach calls fn
-// on each live sphere (collision's point queries, to come).
+// on each live sphere (collision's point queries, world.c).
 [[nodiscard]] int    count();
 [[nodiscard]] Sphere sphere(int i);
 

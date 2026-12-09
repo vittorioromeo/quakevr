@@ -179,6 +179,13 @@ extern "C"
                        const float*    boxmaxs,
                        const float*    end,
                        trace_t* trace); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
+    // The blast-carved spheres (vr_worldholes.cpp): the world's traces pass through them -- SV_Move resumes a trace
+    // that stopped on BSP geometry inside a sphere, SV_PointContents reads empty within one. Read-only, from any
+    // thread (the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp).
+    int   VR_WorldHolesAt(const float* p);                     // 1 if p sits inside a live sphere, else 0
+    float VR_WorldHolesExit(const float* p, const float* dir); // the distance along the unit `dir` from `p` to the
+                                                               // far side of the spheres holding `p` (their union's
+                                                               // exit); -1: `p` sits in none
     int VR_HullEntBox(
         struct edict_s* passedict,
         const float*    mins,

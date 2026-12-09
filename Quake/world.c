@@ -717,6 +717,13 @@ int SV_PointContents (vec3_t p)
 {
 	int		cont;
 
+	// QVR BEGIN: a blast-carved sphere's inside is empty space -- the renderer discards the world's fragments there
+	// (vr/vr_worldholes.cpp), so the hole is passable to the body as well as to the eye. (Water or lava a sphere
+	// swallowed reads empty too: the surface there is not carved, a later polish.)
+	if (VR_WorldHolesAt (p))
+		return CONTENTS_EMPTY;
+	// QVR END
+
 	cont = SV_HullPointContents (&sv.worldmodel->hulls[0], 0, p);
 	if (cont <= CONTENTS_CURRENT_0 && cont >= CONTENTS_CURRENT_DOWN)
 		cont = CONTENTS_WATER;
@@ -1244,6 +1251,72 @@ SV_Move
 */
 static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned);
 
+/*
+==================
+SV_MoveHoles
+
+QVR: the blast-carved spheres' pass-through (vr/vr_worldholes.cpp). A trace that stopped on BSP geometry (the world
+or a bmodel -- the renderer discards their fragments inside a sphere) with its end point inside a live sphere: the
+wall there is gone, so the move resumes from past the sphere's exit and the two traces merge (the fraction rescaled
+over the whole move). Entity hits (a monster, a player, a prop -- never carved) are not resumed past: a shot still
+stops at them. Capped: chained holes resume in turn. A resume that starts (or ends) solid -- the hole is narrower
+than the box, or does not reach through -- falls back to the original trace: the move is blocked there, as it was.
+Read-only of the registry (the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp).
+==================
+*/
+static trace_t SV_MoveHoles (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, trace_t trace)
+{
+	vec3_t	dir;
+	float	len;
+	int		iter;
+
+	VectorSubtract (end, start, dir);
+	len = VectorNormalize (dir);
+	if (len <= 0.f)
+		return trace; // a point move: nowhere to resume from
+
+	for (iter = 0; iter < 4; ++iter)
+	{
+		vec3_t		resume;
+		float		exit, from;
+		trace_t		r;
+
+		if (trace.fraction >= 1.f || trace.startsolid || trace.allsolid || !trace.ent ||
+			trace.ent->v.solid != SOLID_BSP)
+			return trace; // nothing hit, or the hit is not on carved geometry
+
+		if (!VR_WorldHolesAt (trace.endpos))
+			return trace; // the hit's end point sits in no sphere: the wall there stands
+
+		exit = VR_WorldHolesExit (trace.endpos, dir);
+		if (exit < 0.f)
+			return trace; // (the registry changed under us: leave the trace as it is)
+
+		from = trace.fraction * len + exit + 0.03125f; // the resume's distance along the move, past the sphere
+		if (from >= len)
+		{	// the sphere reaches past the move's end: the whole rest of it is carved out
+			trace_t	pass;
+			memset (&pass, 0, sizeof (pass));
+			pass.fraction = 1.f;
+			VectorCopy (end, pass.endpos);
+			return pass;
+		}
+
+		VectorMA (start, from, dir, resume);
+		r = SV_MoveRun (resume, mins, maxs, end, type, passedict, NULL, NULL);
+		if (r.startsolid || r.allsolid)
+			return trace; // the box does not fit the hole, or it does not reach through: blocked, as before
+
+		if (r.fraction >= 1.f)
+			return r; // the move goes through: nothing was met past the hole
+
+		trace = r;
+		trace.fraction = (from + r.fraction * (len - from)) / len; // rescaled over the whole move
+		// (endpos, plane and ent are the resume's: the hit past the hole; the loop tries the next sphere)
+	}
+	return trace;
+}
+
 // QVR BEGIN: counted for the profiler; with vr_profile_detail 2, each timed ("trace"); the teleporters' moves
 trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict)
 {
@@ -1257,6 +1330,7 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 		if (vr_profile_fine)
 			VR_ProfileBegin ("trace");
 		trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
+		trace = SV_MoveHoles (start, mins, maxs, end, type, passedict, trace); // QVR: the blast-carved spheres' pass-through
 		if (vr_profile_fine)
 			VR_ProfileEnd ();
 	}

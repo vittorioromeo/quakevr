@@ -1,13 +1,14 @@
 // vr_worldholes.cpp -- the blast-carved spheres in the world's existing geometry (vr_worldholes.hpp): the registry
 // (bounded, emptied by a map change), the recording (from the chunks' carve, vr_deform.cpp's carveSphereAt), the
 // renderer's buffer (VR_WorldHolesBind: the solid world's shader discards the fragments inside them) and the debug
-// draw (vr_worldholes_debug: the wireframes, over the scene). Collision's pass-through (to come) reads the registry --
-// see the header.
+// draw (vr_worldholes_debug: the wireframes, over the scene). Collision's pass-through (VR_WorldHolesAt and
+// VR_WorldHolesExit, read by world.c's SV_Move and SV_PointContents) reads the registry -- see the header.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/trigonometric.hpp>
 #include <atomic>
+#include <cmath>
 #include "server.h"
 #include "world.h"
 #include "vr_api_render.h"
@@ -196,6 +197,63 @@ extern "C" int VR_WorldHolesCount(void)
 {
     clearIfNewMap();
     return count();
+}
+
+// Collision's bridge (vr_api_phys.h): the world's traces (SV_Move's pass-through, SV_PointContents; world.c) consult
+// the registry read-only -- the spheres change only on the main thread (add, the renderer's sync), the array never
+// moves (count's acquire-store sees each sphere fully written), and a map change's stale spheres read as none until
+// the renderer's next sync stamps the generation. Safe from the game's thread pool (the hull's traces run there too,
+// vr/vr_ledges.cpp); no clearIfNewMap here (that mutates, main thread only).
+extern "C" int VR_WorldHolesAt(const float* p)
+{
+    if (g_generation != worldGeneration())
+    {
+        return 0;
+    }
+    bool inside = false;
+    forEach([&inside, p](const Sphere& s)
+    {
+        if (inside)
+        {
+            return;
+        }
+        const float dx = p[0] - s.center.x;
+        const float dy = p[1] - s.center.y;
+        const float dz = p[2] - s.center.z;
+        inside         = dx * dx + dy * dy + dz * dz < s.radius * s.radius;
+    });
+    return inside ? 1 : 0;
+}
+
+// ... the distance along `dir` (a unit vector) from `p` to the far side of the spheres' union that holds `p`: the
+// farthest ray-sphere exit of every sphere containing `p`. -1: `p` sits in none (the caller leaves its trace as it
+// is). `p` strictly inside a sphere makes the exit positive.
+extern "C" float VR_WorldHolesExit(const float* p, const float* dir)
+{
+    if (g_generation != worldGeneration())
+    {
+        return -1.f;
+    }
+    float best = -1.f;
+    forEach([&best, p, dir](const Sphere& s)
+    {
+        const float dx = p[0] - s.center.x;
+        const float dy = p[1] - s.center.y;
+        const float dz = p[2] - s.center.z;
+        const float dd = dx * dx + dy * dy + dz * dz;
+        const float r2 = s.radius * s.radius;
+        if (dd >= r2)
+        {
+            return; // not in this one
+        }
+        const float b = dx * dir[0] + dy * dir[1] + dz * dir[2];
+        const float t = -b + std::sqrt(b * b - dd + r2);
+        if (t > best)
+        {
+            best = t;
+        }
+    });
+    return best;
 }
 
 } // namespace qvr::worldholes
