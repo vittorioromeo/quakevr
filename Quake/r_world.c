@@ -1123,7 +1123,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, buf, (GLintptr)ofs, sizeof(bmodel_instances[0]) * totalinst);
 	VR_GLProbeUpload ("world instances", buf, (size_t)ofs, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst); // QVR: vr_gl_probe
 	VR_TracyEnd (); // QVR
-	VR_WorldHolesBind (); // QVR: the blast-carved spheres (vr/vr_worldholes.cpp): their buffer on binding 7, uploaded when they change; the solid world's shader discards the fragments inside them
+	VR_WorldHolesBind (); // QVR: the blast-carved spheres (vr/vr_worldholes.cpp): their buffer on binding 11, uploaded when they change; the solid world's shader discards the fragments inside them
 
 	// QVR: the opaque world and brush models' depth first (the same draws, depth only), so that their costly shading
 	// (parallax, bumps, the lights' shadows) runs once a pixel, for the nearest surface only, not for the ones drawn

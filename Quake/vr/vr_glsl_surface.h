@@ -190,16 +190,18 @@
     "#endif\n"
 
 // The blast-carved spheres (the hybrid's overlay half, vr/vr_worldholes.cpp): a blast records a sphere in the world's
-// existing geometry, and the solid world's fragments inside one are discarded -- the hole. The buffer (binding 7, free
-// for the world: the alias shaders' FaceBuffer is LAYERED-only): the count, then three pad uints so the vec4s start
-// 16-aligned (std430), then the spheres' centre and radius (xyz, w). Bound per world draw (VR_WorldHolesBind,
-// r_world.c); the count is 0 when no blast has gone off, and the loop runs no time.
-#define QVR_WORLD_HOLES_BUFFER                                             \
-    "layout(std430, binding=7) restrict readonly buffer WorldHoleBuffer\n" \
-    "{\n"                                                                  \
-    "	uint hole_count;\n"                                                  \
-    "	uint hole_pad0, hole_pad1, hole_pad2;\n"                             \
-    "	vec4 holes[];\n"                                                     \
+// existing geometry, and the solid world's fragments inside one are discarded -- the hole. The buffer (binding 11 --
+// the alias shaders' PoseFracBuffer is the slot's other reader, bound for the models' draws after the world's, the
+// same sharing as the recolour masks' 4 and the decals'; the world's path never binds 11, while 7 is the gather's
+// remap, the array items and the casters' FaceBuffer): the count, then three pad uints so the vec4s start 16-aligned
+// (std430), then the spheres' centre and radius (xyz, w). Bound per world draw (VR_WorldHolesBind, r_world.c); the
+// count is 0 when no blast has gone off, and the loop runs no time.
+#define QVR_WORLD_HOLES_BUFFER                                              \
+    "layout(std430, binding=11) restrict readonly buffer WorldHoleBuffer\n" \
+    "{\n"                                                                   \
+    "	uint hole_count;\n"                                                   \
+    "	uint hole_pad0, hole_pad1, hole_pad2;\n"                              \
+    "	vec4 holes[];\n"                                                      \
     "};\n"
 
 // The discard itself: a fragment whose world position (in_pos, the world vertex shader's) is inside any sphere. The

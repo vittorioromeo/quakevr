@@ -33,9 +33,11 @@ Sphere           g_spheres[kStorage];
 int              g_generation = -1; // (-1: never synced; the first add or debugDraw stamps it)
 
 // The renderer's buffer (VR_WorldHolesBind): the spheres as the world's shaders read them (QVR_WORLD_HOLES_BUFFER,
-// vr_glsl_surface.h), uploaded when the registry has changed. Binding 7 is free for the world (the alias shaders'
-// FaceBuffer is LAYERED-only; 5 and 6 are the bound path's array commands, rebound per flush, r_world_arrays.c).
-constexpr unsigned kHoleBinding = 7;
+// vr_glsl_surface.h), uploaded when the registry has changed. Binding 11: the alias shaders' PoseFracBuffer is the
+// slot's other reader, bound for the models' draws after the world's (the same sharing as the recolour masks' 4 and
+// the decals'); the world's path never binds it -- 7 is the gather's remap (r_world.c), the array items and the
+// casters' FaceBuffer.
+constexpr unsigned kHoleBinding = 11;
 
 unsigned           g_version  = 1; // the registry's change count (main thread: add, clearIfNewMap)
 unsigned           g_uploaded = 0; // the version g_holeBuffer holds (0: never uploaded)
