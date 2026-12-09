@@ -2516,6 +2516,16 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // rocket's, a monster's -- carves a sphere out of the world's destructible chunks at its point of impact. The
 // sphere's radius; 0 (or less): the carve is off entirely.
 QVR_CVAR(vr_deform_explosion_radius, "36", CVAR_ARCHIVE)
+// World holes (vr_worldholes.cpp; docs/vr-port/DEFORMATION-RESEARCH.md's hybrid): the blast also records a sphere
+// in the world's existing geometry -- the renderer discards the world's fragments inside a sphere and collision
+// lets them pass -- so explosions crater the maps built before the destructible chunks. 1: blasts record their
+// spheres; 0: they don't (the chunks' carve above still runs).
+QVR_CVAR(vr_worldholes, "1", CVAR_ARCHIVE)
+// The most spheres recorded at once (the registry's storage holds 256); a blast past the cap is not recorded (the
+// chunks' carve still runs).
+QVR_CVAR(vr_worldholes_max, "128", CVAR_ARCHIVE)
+// The recorded spheres' wireframes (three great circles each), over the scene.
+QVR_CVAR(vr_worldholes_debug, "0", CVAR_NONE)
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else

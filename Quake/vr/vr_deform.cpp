@@ -25,7 +25,9 @@
 #include "vr_brushes.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
+#include "vr_worldholes.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deform.hpp"
 
 namespace qvr::deform
@@ -663,7 +665,8 @@ void registerCommands()
 
 // The explosions' carve (vr_deform.hpp): a sphere at the blast's point of impact, its radius
 // vr_deform_explosion_radius (0 or less: the carve is off entirely). The same cut the commands make -- silent (a
-// blast is no console command to report from), at detail 2 (the commands' default fidelity).
+// blast is no console command to report from), at detail 2 (the commands' default fidelity). The blast's sphere is
+// also recorded in the world-holes registry (vr_worldholes.hpp), for the existing maps' overlay.
 void carveSphereAt(const glm::vec3& origin)
 {
     const double radius = static_cast<double>(vr_deform_explosion_radius.value);
@@ -674,6 +677,14 @@ void carveSphereAt(const glm::vec3& origin)
     if (!sv.active || !sv.worldmodel)
     {
         return; // no local game
+    }
+    // The hybrid's overlay half (vr_worldholes.hpp): the blast also records its sphere in the world's existing
+    // geometry -- the renderer's discard and collision's pass-through (to come) read that registry -- so explosions
+    // crater the maps built before the destructible chunks. Recorded whether or not the carve below finds anything
+    // (an existing map has no chunks to cut).
+    if (vr_worldholes.value != 0.f)
+    {
+        worldholes::add(origin, static_cast<float>(radius));
     }
     const progs::ServerVm vm; // the server VM made current for the carve, as a console command's is
     Carve                 s;
