@@ -2047,3 +2047,26 @@ module (Quake/vr/*.cpp, ~540 files), Ironwail's C files (Quake/*.c) and Zancle c
   what unity saves; breakpoints and stepping work by the original file and line. `-DQVR_UNITY=OFF` if a debugging
   session prefers one file a TU.
 - Correctness: the 5 seeded state-hash scenes (game_idiom_hash.sh) give the same hashes with unity on and off.
+
+## The fresh compile-time baseline, the _CL_ trap, and what is left (2026-12-09, agent/cleanup4)
+
+The first full-tree ClangBuildAnalyzer data after unity and the source switch (preset release, clean, -ftime-trace
+granularity 500, PCH on, no ccache, a shared machine; two runs agreeing -- a scratch script 34.9 s, the fixed
+cba_report.ps1 35.9 s): wall 34.9-35.9 s, compile CPU 895 s (frontend 218 / backend 664), 649 TUs. By part:
+engine-c 468.4 (202 TU), game 313.1 (110), engine-vr 72.3 (86), opus 13.2 (137), doom 9.4 (83), the rest ~19 -- the
+libraries total ~41 CPU-s, off the critical path (the opus-split deprioritisation holds; library unity is not worth
+it). The backend is now 3x the frontend: what is left is /O2 codegen, not parsing. Top headers: ucrt/stdio.h 10.2 s
+x384, um/windows.h 10.2 x34, q_windows.h 7.7 x22, game_rt.h 6.4 x111, ucrt/stdlib.h 5.9 x354, q_stdinc.h 4.4 x70,
+ucrt/string.h 4.3 x403, vr_menu_internal.hpp 3.7 x8, intrin.h 3.7 x12, glm vec3.hpp 3.2 x119. The 2026-11-22 table
+above is superseded: windows.h is behind vr_platform.h (34 direct, all genuine Win32), and the tunables area split
+landed (59 headers, 264 users, 2 umbrella includers -- the "next" list's item 1, merged after that note). Full
+numbers: scratch/inc_prof/reports/2026-12-09_032327_overnight02/report.md; the summary and the prep reports (Family
+D's two-stage plan, the QC-compat inventory, the normalmap mode-2 scoping): docs/vr-port/OVERNIGHT_REPORT_2026-12-09.md.
+
+**_CL_ is broken under ninja with VS2026's clang-cl** (reproduced from PowerShell and from bash): a build that
+exports `_CL_="/clang:-ftime-trace ..."` has clang-cl read the variable and take its tokens for input files ("no
+such file or directory: '/clang:-ftime-trace'"), while a direct clang-cl call with the same environment applies them
+(the trace JSONs appear). cba_report.ps1 and profile_build.sh now pass the flags inline through
+-DCMAKE_CXX_FLAGS/-DCMAKE_C_FLAGS (the defines repeated are CMake's MSVC-like defaults, the cache's values) instead;
+cba_report.ps1's PS 5.1 trap too (Stop + `*>` made cmake's deprecation warning fatal mid-configure) is fixed, and
+the script verified end-to-end (exit 0, 35.9 s). The root cause inside clang-cl's env parsing is unknown.

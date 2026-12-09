@@ -7,7 +7,10 @@
 # ClangBuildAnalyzer: $env:QVR_CBA, else C:\OHWorkspace\tools\ClangBuildAnalyzer\build\Release\ClangBuildAnalyzer.exe.
 # Parsing is in Misc/quakevr/includes/ (cpu_sum.py, top_headers.py, cba_report.py), shared with profile_build.sh.
 param([switch]$NoPch, [string]$Preset = "release", [string]$OutDir = "", [switch]$Open)
-$ErrorActionPreference = "Stop"
+# PS 5.1 wraps a native command's stderr lines in ErrorRecords; with Stop, the first warning cmake prints (a CMake
+# Deprecation Warning, say) kills the script mid-configure. Every call's exit code is checked below, and the throws
+# are explicit, so Continue keeps the failure behaviour without the stderr trap.
+$ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 $inc = Join-Path $PSScriptRoot "includes"
 $cba = if ($env:QVR_CBA) { $env:QVR_CBA } else { "C:\OHWorkspace\tools\ClangBuildAnalyzer\build\Release\ClangBuildAnalyzer.exe" }
@@ -18,11 +21,15 @@ $base = if ($OutDir) { $OutDir } else { Join-Path $root "build\cba" }
 $run = Join-Path $base (Get-Date -Format "yyyy-MM-dd_HHmmss")
 New-Item -ItemType Directory -Force "$run" | Out-Null
 $extra = @(); if ($NoPch) { $extra += "-DQVR_PCH=OFF" }
+# The trace flags go on the command line, not through _CL_: with this LLVM under ninja, clang-cl reads _CL_ and takes
+# its tokens for input files ("no such file or directory: '/clang:-ftime-trace'"), while a direct clang-cl call applies
+# them fine; inline /clang: flags work everywhere. The defines repeat CMake's MSVC-like defaults (the cache's values).
+$extra += "-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /W3 /GR /EHsc /clang:-ftime-trace /clang:-ftime-trace-granularity=500"
+$extra += "-DCMAKE_C_FLAGS=/DWIN32 /D_WINDOWS /W3 /clang:-ftime-trace /clang:-ftime-trace-granularity=500"
 $obj = Join-Path $base ("obj-$Preset" + $(if ($NoPch) { "-nopch" } else { "" }))
 Push-Location $root
 try { & $cmake --preset $Preset -B $obj @extra *> (Join-Path $run "configure.log") } finally { Pop-Location }
 if ($LASTEXITCODE -ne 0) { throw "configure failed, see $run\configure.log" }
-$env:_CL_ = "/clang:-ftime-trace /clang:-ftime-trace-granularity=500"
 $env:QVR_STABLE_DATE = "1"
 $since = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 $sw = [Diagnostics.Stopwatch]::StartNew()

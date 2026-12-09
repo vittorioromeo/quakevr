@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 # profile_build.sh <tree> <label> [cmake -D options...] -- a timed full rebuild of the tree (CMake + Ninja, the preset
 # release's settings in a folder of its own: <tree>/build/prof; all threads, no kit CPU pool, no compile cache), every
-# clang-cl call with -ftime-trace (through _CL_), so that cpu_sum.py can add the compile CPU-s and ClangBuildAnalyzer can
+# clang-cl call with -ftime-trace (inline through CMAKE_CXX_FLAGS/CMAKE_C_FLAGS: the _CL_ env route is broken with
+# VS2026's clang-cl under ninja -- it reads _CL_ and takes its tokens for input files, "no such file or directory:
+# '/clang:-ftime-trace'"; a direct clang-cl call applies them fine, and inline /clang: flags work everywhere), so that
+# cpu_sum.py can add the compile CPU-s and ClangBuildAnalyzer can
 # rank the headers. Extra arguments are configure options (e.g. -DQVR_PCH=OFF: no precompiled headers, as under ccache;
 # QVR_PRESET=release-lto picks another preset). Numbers from before 2026-12-01 are another build system's (BUILD_SPEED.md): not comparable.
 #   Output: <tree>/scratch/inc_prof/<label>.log, <label>_cpu.csv (machine load), <label>_cba.txt (the analysis),
@@ -20,8 +23,10 @@ PRESET="${QVR_PRESET:-release}"
 OBJ="$T/build/prof"
 CMAKE="$(python "$T/Misc/quakevr/qvr_paths.py" cmake)" || exit 1
 CBA="${QVR_CBA:-C:/OHWorkspace/tools/ClangBuildAnalyzer/build/Release/ClangBuildAnalyzer.exe}"
-(cd "$T" && "$CMAKE" --preset "$PRESET" -B "$OBJ" "$@") > "$OUT/${LABEL}_configure.log" 2>&1 || { echo "configure failed: $OUT/${LABEL}_configure.log"; exit 1; }
-export _CL_="/clang:-ftime-trace /clang:-ftime-trace-granularity=500" QVR_STABLE_DATE=1
+TRACE="/clang:-ftime-trace /clang:-ftime-trace-granularity=500"
+# the defines repeat CMake's MSVC-like defaults for the two flag lists (the cache's values), so the trace flags are the only addition
+(cd "$T" && "$CMAKE" --preset "$PRESET" -B "$OBJ" "-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /W3 /GR /EHsc $TRACE" "-DCMAKE_C_FLAGS=/DWIN32 /D_WINDOWS /W3 $TRACE" "$@") > "$OUT/${LABEL}_configure.log" 2>&1 || { echo "configure failed: $OUT/${LABEL}_configure.log"; exit 1; }
+export QVR_STABLE_DATE=1
 typeperf "\\Processor(_Total)\\% Processor Time" -si 2 -sc 1800 -y -o "$(cygpath -w "$OUT/${LABEL}_cpu.csv")" > /dev/null 2>&1 &
 TP=$!
 T0=$(date +%s.%N)
