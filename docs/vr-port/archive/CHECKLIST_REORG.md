@@ -1,3 +1,43 @@
+# Checklist tidy: the ship's lines and the stranded ones (cltidy11, 2026-12-09)
+
+His ask (2026-12-09): "Can you tidy up checklist.txt and ensure that it is properly organized? Every item should be
+concise, simple to understand, properly tagged, not redundant, under the appropriate category, and properly tagged."
+142 item lines, 14 unsorted: 4 under "[New: not yet sorted]" from the last ship, and 10 stranded between the
+"# Session: Flat-screen" marker and section 1 (VR and Quest lines sitting in the Flat-screen session, where the menu
+never files them under the right session). Down to 139: the two infectdog ship lines merged into one (a new scene),
+the two dead-hand gun-grip lines merged into one, and the Quest gib-fight line dropped as a duplicate of the gore
+line. His ticks and voice notes read from his checkout (read only). Every touched line's fate:
+scratch/cltidy11_table.txt (the other 128 item lines kept in place, untouched); validator 395 passed, 0 failed.
+
+**Summary to pass on:** the list is sorted again and every line is where it belongs. The 4 ship lines and the 10
+stranded lines are in their proper sections and sessions: the flat-screen co-op wall-button line under "Seeing the
+other player in co-op" (section 7); the menu Developer-notes line under a new "Developer notes" sub-heading (section
+2); the infected-dog line under section 5's "Deaths", merged from the two ship lines onto a new scene; the two
+dead-hand gun-grip lines merged into one under section 10's "Guns on the floor", beside the knockdown-gun and the
+5 cm-grip lines; the PC single-pass stereo line under a new "Stereo" sub-heading (section 8); and the four Quest lines
+(the fight48 spawn hitch, the first hub load, the 90 Hz preset, the E1M1 texture load) into section 15. The "[New: not
+yet sorted]" heading is kept, empty, for the next ship. The Quest gib-fight duplicate is dropped.
+
+## Sections (before; after)
+
+[New] 4 -> 0 (kept, empty). The 10 stranded lines were VR and Quest lines in the Flat-screen session; they move to the
+VR session's sections 8, 10 and 15. Sections that gained lines: 2 (+1, new "Developer notes"), 5 (+1, "Deaths"), 7
+(+1), 8 (+1, new "Stereo"), 10 (+3, "Guns on the floor" filled from empty), 15 (+4). No sub-heading was removed.
+
+## Merged, new scene, dropped
+
+- Merged: the two infectdog ship lines (toolgun infection; shove then a direct rocket) into one "Flat-screen or VR:"
+  line under section 5 "Deaths", now pointing at the new scene instead of the old "vr_agrunt_test 283" console
+  placeholder. The two dead-hand gun-grip lines (the gun in the dead hand; the gun lying on the body) into one "VR:"
+  line under section 10 "Guns on the floor".
+- New scene: agrunt_infectdog (vrtesthall: god, notarget, the toolgun, two "Armed Grunt: Shotgun" spawns) for the
+  merged infectdog line. Parser-validated (checklist_tests_check.py, 0 failed); not run in game — no baseline tests
+  this pass, so it deserves a vr_scenario validate/runall or an in-game press of its Test button on your side.
+- Dropped: 1 — the Quest "big fights with lots of blood no longer hitch (permanent decals)" line, a subset of the
+  existing gore line ("gib a group ... the burst of gore, blood and sounds no longer hitches", same quest_gibfight
+  scene).
+- Retired: 0 (no ticked lines this pass; the ticks file is in his checkout, read only).
+
 # Checklist tidy before a flat-screen and a VR session (cltidy10, 2026-12-06)
 
 His ask (2026-12-06): "Please tidy up checklist, I will do both a flatscreen and VR test session". 186 item lines (24

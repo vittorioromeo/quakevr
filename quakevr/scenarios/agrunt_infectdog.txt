@@ -1,0 +1,11 @@
+# agrunt_infectdog: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". infectdog (vr_agrunt_test 283,
+# added 2026-12-07): armed humanoids infected with a dog (the toolgun's Armed Humanoid page, Infected With: dog), killed
+# many ways: the dog that rises is alive, solid and killable, never a ragdoll, and the grunt's gun falls, not vanishes.
+title Infected dogs: the dog a killed armed grunt carried rises alive and solid
+map vrtesthall
+god
+notarget
+give "Toolgun" main
+spawn "Armed Grunt: Shotgun" 160 -70
+spawn "Armed Grunt: Shotgun" 160 70
+hint Infect each grunt with the toolgun (Armed Humanoid page > Infected With: dog), then kill them (shots, a rocket, a shove and a fall): the dog that rises is alive, solid and killable, never a ragdoll, and the grunt's gun falls to the floor.
