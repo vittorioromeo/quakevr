@@ -53,25 +53,23 @@ Two paths were considered:
   per carve). Two honest limits: the static world's own lightmap is not touched (a chunk is not part of it -- that
   is path 2's problem), and the bake's ambient fill reads the world lightmap as-is, so it does not know the cavity
   exists. Neither affects M1's free-standing chunk wall.
-- **M3: navmesh -- designed, not implemented; it needs its own tested pass (2026-12-09).** Recast builds the mesh at
-  the map's load from `vr_hull`'s convex brushes (the world's and the BSP brush models'), per monster size class,
-  cached to disk. The chunk wall is a `func_qvr_brush` spawned *after* the load, so it is not in that mesh at all:
-  monsters collide with it (the chunks are SOLID_BSP) but the mesh neither routes around it nor knows a hole in it.
-  The dynamic tile-rebuild system (`vr_nav_props`) is the machinery to reuse -- an `Obstacle` is exactly a convex XY
-  outline plus a height span, which a chunk fits, and `markObstacles` cuts it out of a tile's floor -- but it is
-  hardwired to Box3D props: `startObstacleBatch` collects obstacles only from `navState.props` (`PropTrack`s), and
-  there is no second source. So M3 is a real integration, with two decisions that want a pass of their own:
-  - **Where to hook.** In `vr_brushes.cpp`'s create/remove (every runtime brush becomes an obstacle -- general and
-    correct, but it touches the central brush path and changes behaviour for all brushes), or in `vr_deform.cpp`
-    (only the chunk wall -- narrow, but misses chunks raised by other means). The former is the right shape; the
-    latter is the smaller change.
-  - **Granularity.** Per chunk (accurate: a carve removes that chunk's obstacle and the tile rebuilds open) means a
-    default wall registers ~24 overlapping obstacles; the rebuild batches them per tile, so the cost is a few tile
-    rebuilds per carve, which is the intended behaviour but wants measuring.
-  The work is a brush-obstacle source (a keyed `Obstacle` list + add/remove that mark tiles dirty) threaded through
-  `startObstacleBatch`, plus the hook above. It is contained (~a couple of hundred lines across `vr_nav` and the
-  hook) but lives in the monster-AI path and cannot be checked here without a game, so it is designed rather than
-  guessed at. `docs/vr-port/NAVMESH.md` §14 is the props-as-obstacles write-up it extends.
+- **M3: navmesh -- implemented (2026-12-09).** Runtime brushes are navmesh obstacles now: every `func_qvr_brush` (a
+  chunk, a carve's pieces, a toolgun brush, a ladder) has its convex footprint cut out of the navmesh tiles it reaches,
+  so monsters route around it, and a carve's hole opens the mesh (the gone chunk's obstacle goes with it, the tile
+  rebuilds walkable) while a chunk put back closes it. It reuses the props-as-obstacles machinery (NAVMESH.md §14): a
+  brush's `Obstacle` is the convex hull of its faces' points (at most 16 corners) plus its height span, marked out of
+  the tile floor before the erosion by `markObstacles`, as a blocking prop's is.
+  - **A second obstacle source.** Beside the props', a keyed list (`NavState.brushObs`, by brush id) fed by
+    `brushes::create` / `change` / `remove` (`nav::addBrushObstacle` / `removeBrushObstacle`) -- every runtime brush, so
+    the cut is general, not the deform's alone. Each add or remove flags the tiles its mark reaches; the class's next
+    batch (the props' batching: on the pool, no more often than `vr_nav_prop_batch`) rebuilds them, or gives a tile back
+    as it was when no obstacle reaches it. Brushes already here at a load (a saved game's, a brush file's) are seeded in
+    `afterLoad` and as each class's mesh comes up; the mesh never holds a brush itself (its model is not the world's).
+  - **Per-brush granularity.** The default 24-chunk wall registers 24 overlapping obstacles; a carve's pieces take the
+    place of the chunks they cut. The rebuild batches per tile, so a carve is a few tile rebuilds. `vr_nav_debug` draws
+    each brush's footprint (green, against the props' purple).
+  Built clean; it lives in the monster-AI path and needs a game to run, so it awaits a test (the props' machinery it
+  reuses is measured and tested; the integration around it is new).
 - **M4: vis / room connection -- the hardest, and it depends on the map (2026-12-09).** A hole through a wall should
   connect the two rooms: you should see (and shoot and navigate) into the next one. What decides that is the
   visibility machinery, and it splits on how the rooms are separated:

@@ -389,6 +389,14 @@ struct PropTrack
     Obstacle  mark;
 };
 
+// A runtime brush as an obstacle (M3; DEFORMATION.md): keyed by the brush's id, its mark while the brush lives. Unlike
+// a prop's, it is made and gone with the brush (brushes::create / change / remove), not looked for at rest.
+struct BrushObstacle
+{
+    int      id = 0;
+    Obstacle mark;
+};
+
 // The obstacles' counts (vr_nav_info, builtin navobstacles).
 struct ObstacleStats
 {
@@ -406,20 +414,21 @@ struct Crowd
 
 struct NavState
 {
-    Geometry              geo;
-    za::Vector<NavClass>  classes;
-    za::Vector<int>       movers; // brush entities left out of the mesh: doors, lifts, trains (edict numbers)
-    za::Vector<Agent>     agents;
-    double                moversAt = 0.0;
-    bool                  ready    = false; // a map's geometry gathered
-    int                   steers = 0, paths = 0, fallbacks = 0;
-    int                   drops = 0, rides = 0, linkFails = 0; // links taken to their end, given up
-    int                   teles = 0, telesBegun = 0;           // teleporters gone through, teleporter links begun
-    int                   teleBackoffs = 0;                    // backed off a teleporter's opening (teleStuckSeconds)
-    za::Vector<Crowd>     crowd;                               // the live walkers, as of crowdAt
-    double                crowdAt = -1.0;
-    za::Vector<PropTrack> props; // by edict number (refreshProps)
-    ObstacleStats         obs;
+    Geometry                  geo;
+    za::Vector<NavClass>      classes;
+    za::Vector<int>           movers; // brush entities left out of the mesh: doors, lifts, trains (edict numbers)
+    za::Vector<Agent>         agents;
+    double                    moversAt = 0.0;
+    bool                      ready    = false; // a map's geometry gathered
+    int                       steers = 0, paths = 0, fallbacks = 0;
+    int                       drops = 0, rides = 0, linkFails = 0; // links taken to their end, given up
+    int                       teles = 0, telesBegun = 0;           // teleporters gone through, teleporter links begun
+    int                       teleBackoffs = 0; // backed off a teleporter's opening (teleStuckSeconds)
+    za::Vector<Crowd>         crowd;            // the live walkers, as of crowdAt
+    double                    crowdAt = -1.0;
+    za::Vector<PropTrack>     props;    // by edict number (refreshProps)
+    za::Vector<BrushObstacle> brushObs; // runtime brushes as obstacles (M3), by brush id (addBrushObstacle)
+    ObstacleStats             obs;
 };
 
 NavState navState;
@@ -2015,6 +2024,7 @@ void resetAll()
     navState.movers.clear();
     navState.agents.clear();
     navState.props.clear();
+    navState.brushObs.clear();
     navState.obs   = ObstacleStats{};
     navState.ready = false;
 }
@@ -2534,6 +2544,40 @@ bool obstacleOf(const box3d::ClimbShape& shape, const box3d::ClimbBody& body, Ob
     return narrow >= vr_nav_prop_size.value;
 }
 
+// A runtime brush's obstacle (M3; DEFORMATION.md): its convex footprint -- the hull of its faces' points (at most
+// maxObstacleVerts corners, a rounder one thinned) -- and its height's span. False if it has no usable outline. Unlike
+// a prop's, no size or mass filters: a brush is the map's own geometry, marked as it stands (markObstacles' height band
+// leaves one too low to block unmarked, as a step is stepped over).
+bool obstacleOfBrush(const brushes::Brush& b, Obstacle& o)
+{
+    za::Vector<glm::vec2> pts;
+    o.zlo = 1e30f;
+    o.zhi = -1e30f;
+    brushes::forEachPolygon(b,
+                            [&pts, &o](int /*face*/, const glm::dvec3* points, int count)
+    {
+        for (int i = 0; i < count; ++i)
+        {
+            pts.pushBack({static_cast<float>(points[i].x), static_cast<float>(points[i].y)});
+            o.zlo = za::min(o.zlo, static_cast<float>(points[i].z));
+            o.zhi = za::max(o.zhi, static_cast<float>(points[i].z));
+        }
+    });
+    o.count = outlineOf(pts, o.xy);
+    if (o.count < 3)
+    {
+        return false;
+    }
+    o.lo = o.hi = {o.xy[0], o.xy[1]};
+    for (int i = 1; i < o.count; ++i)
+    {
+        const glm::vec2 p{o.xy[i * 2], o.xy[i * 2 + 1]};
+        o.lo = glm::min(o.lo, p);
+        o.hi = glm::max(o.hi, p);
+    }
+    return true;
+}
+
 // The class's tiles an obstacle's outline reaches (with the tiles' border: the clearance round it reaches into them).
 template <typename F>
 void obstacleTiles(const NavClass& c, const Obstacle& o, F&& fn)
@@ -2868,6 +2912,18 @@ void startObstacleBatch(NavClass& c, int ci, double now)
                 });
             }
         }
+        for (const BrushObstacle& bo : navState.brushObs)
+        {
+            obstacleTiles(c,
+                          bo.mark,
+                          [&](int k)
+            {
+                if (static_cast<za::SizeT>(k) == ti)
+                {
+                    t.obstacles.pushBack(bo.mark);
+                }
+            });
+        }
         if (t.obstacles.empty())
         {
             if (!c.original[ti].empty())
@@ -2936,6 +2992,10 @@ void pollObstacles(double now)
                 {
                     obstacleTiles(c, p.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
                 }
+            }
+            for (const BrushObstacle& bo : navState.brushObs)
+            {
+                obstacleTiles(c, bo.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
             }
         }
         if (c.obsPending)
@@ -3759,6 +3819,52 @@ void init()
     Cmd_AddCommand("vr_nav_rebuild", rebuild_f);
 }
 
+// A runtime brush as a navmesh obstacle (M3; DEFORMATION.md; vr_nav.hpp): made when the brush is made or changed, gone
+// when it is removed. Its mark's tiles are flagged -- the class's next batch rebuilds them, or gives them back as they
+// were when no obstacle reaches them -- so a carve's hole opens the mesh and a chunk put back closes it. The mesh never
+// holds the brush itself (its model is not the world's): the obstacle's cut is the whole of it.
+void addBrushObstacle(const brushes::Brush& b)
+{
+    if (b.id <= 0)
+    {
+        return;
+    }
+    Obstacle o;
+    if (!obstacleOfBrush(b, o))
+    {
+        return; // (no usable footprint)
+    }
+    for (za::SizeT i = 0; i < navState.brushObs.size(); ++i) // (a change: the mark it replaces' tiles dirty too)
+    {
+        if (navState.brushObs[i].id == b.id)
+        {
+            dirtyFor(navState.brushObs[i].mark);
+            navState.brushObs.erase(navState.brushObs.data() + i);
+            break;
+        }
+    }
+    BrushObstacle bo;
+    bo.id   = b.id;
+    bo.mark = o;
+    navState.brushObs.pushBack(bo);
+    dirtyFor(o);
+    ++navState.obs.marks;
+}
+
+void removeBrushObstacle(int id)
+{
+    for (za::SizeT i = 0; i < navState.brushObs.size(); ++i)
+    {
+        if (navState.brushObs[i].id == id)
+        {
+            dirtyFor(navState.brushObs[i].mark);
+            navState.brushObs.erase(navState.brushObs.data() + i);
+            ++navState.obs.unmarks;
+            break;
+        }
+    }
+}
+
 void disarmTests(); // (below, with the tests)
 
 void finishLoads()
@@ -3783,6 +3889,10 @@ void afterLoad()
     {
         return;
     }
+    // (M3) The runtime brushes already here -- a saved game's, a brush file's -- are not in the mesh (their models are
+    // not the world's submodels): give each its obstacle now, so the tiles it reaches are cut once the classes build.
+    // Ones made in play come through brushes::create's own call to addBrushObstacle.
+    brushes::forEach([&](const brushes::Brush& b) { addBrushObstacle(b); });
     const progs::ServerVm vm; // (vr_nav_rebuild runs from the console)
     navshaft::afterLoad();    // (the lifts' shafts: carved into the mesh, and kept clear with vr_nav 0 too)
     const auto t0 = za::Clock::nowNanoseconds();
@@ -6155,6 +6265,27 @@ void debugDraw(const glm::vec3& view)
             lines::sceneLine(a, b, 2.f, purple, purple);
             lines::sceneLine(a + up, b + up, 1.5f, purple, purple);
             lines::sceneLine(a, a + up, 1.f, purple, purple);
+        }
+    }
+    // The runtime brushes' obstacles (M3), drawn as the props' are: the footprints cut out of the mesh (green, to tell
+    // them from the props' purple).
+    const glm::vec4 brushGreen{0.35f, 0.95f, 0.45f, 1.f};
+    for (const BrushObstacle& bo : navState.brushObs)
+    {
+        const Obstacle& o = bo.mark;
+        const glm::vec3 mid{(o.lo.x + o.hi.x) * 0.5f, (o.lo.y + o.hi.y) * 0.5f, (o.zlo + o.zhi) * 0.5f};
+        if (glm::length(mid - view) > range)
+        {
+            continue;
+        }
+        for (int k = 0; k < o.count; ++k)
+        {
+            const int       j = (k + 1) % o.count;
+            const glm::vec3 a{o.xy[k * 2], o.xy[k * 2 + 1], o.zlo + 2.f}, b{o.xy[j * 2], o.xy[j * 2 + 1], o.zlo + 2.f};
+            const glm::vec3 up{0.f, 0.f, o.zhi - o.zlo};
+            lines::sceneLine(a, b, 2.f, brushGreen, brushGreen);
+            lines::sceneLine(a + up, b + up, 1.5f, brushGreen, brushGreen);
+            lines::sceneLine(a, a + up, 1.f, brushGreen, brushGreen);
         }
     }
     for (int t = 0; t < c->mesh->getMaxTiles(); ++t)

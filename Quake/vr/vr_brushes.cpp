@@ -48,6 +48,7 @@
 #include "vr_ledges.hpp"
 #include "vr_mem.hpp"
 #include "vr_modelcollide.hpp"
+#include "vr_nav.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -1335,6 +1336,7 @@ int create(const Brush& b, int wantId)
         return 0;
     }
     recordUndo(UndoStep::Kind::Made, id, nullptr);
+    nav::addBrushObstacle(e.brush); // (M3: the brush's footprint out of the navmesh's tiles, DEFORMATION.md)
     return id;
 }
 
@@ -1390,6 +1392,7 @@ bool change(int id, const Brush& b)
     e->brush     = b;
     e->brush.id  = id;
     e->brush.rev = rev + 1;
+    nav::addBrushObstacle(e->brush); // (M3: the footprint follows the change; the old mark's tiles dirty with it)
     rebuild(*e, false, painted);
     if (painted && !aligned)
     {
@@ -1410,6 +1413,7 @@ bool remove(int id)
         return false;
     }
     const int num = e->edict;
+    nav::removeBrushObstacle(id); // (M3: the brush's footprint back into the navmesh's tiles)
     recordUndo(UndoStep::Kind::Removed, id, &e->brush);
     e->edict = 0; // (its entity's free below finds no brush: edictFreed)
     rebuild(*e, true);

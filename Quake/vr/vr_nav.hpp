@@ -11,6 +11,11 @@
 #include "q_defs.h"
 #include "progs.h"
 
+namespace qvr::brushes
+{
+struct Brush; // (vr_brushes.hpp): a runtime brush, passed by reference to addBrushObstacle below
+} // namespace qvr::brushes
+
 namespace qvr::nav
 {
 
@@ -82,6 +87,14 @@ void countFrame();
 // blocking, 2 rebuild batches done, 3 tiles rebuilt or given back since the map's load; 4 the batches' pool time in
 // all (ms), 5 the worst batch's, 6 the worst batch's put-in on the main thread.
 [[nodiscard]] float obstacles(int what);
+
+// A runtime brush (a destructible chunk, a toolgun brush, a ladder: func_qvr_brush) as a navmesh obstacle (M3;
+// DEFORMATION.md): its convex footprint is cut out of the tiles it reaches, as a blocking prop's is (NAVMESH.md 14),
+// and those tiles rebuild in the props' batches. Made when the brush is made or changed (brushes::create / change),
+// gone when it is removed (brushes::remove); the mesh itself never holds one (its model is not the world's). A no-op
+// for a brush with no usable footprint, and until a class's mesh is up (the marks are seeded when it is).
+void addBrushObstacle(const brushes::Brush& b);
+void removeBrushObstacle(int id);
 
 // The view's debug draws (vr_nav_debug): the navmesh round `view`, and with 2 the monsters' paths.
 void debugDraw(const glm::vec3& view);
