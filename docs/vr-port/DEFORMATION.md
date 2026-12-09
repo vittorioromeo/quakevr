@@ -52,18 +52,52 @@ Two paths were considered:
   per carve). Two honest limits: the static world's own lightmap is not touched (a chunk is not part of it -- that
   is path 2's problem), and the bake's ambient fill reads the world lightmap as-is, so it does not know the cavity
   exists. Neither affects M1's free-standing chunk wall.
-- **M3: navmesh rebuild -- bigger than it first looked (2026-12-09).** Recast builds the mesh at the map's load from
-  `vr_hull`'s convex brushes (the world's and the BSP brush models'), per monster size class, cached to disk. The
-  chunk wall is a `func_qvr_brush` spawned *after* the load, so it is not in that mesh at all: monsters collide with
-  it but the mesh neither routes around it nor knows a hole in it. There is a dynamic tile-rebuild system
-  (`vr_nav_props`: props as obstacles, their tiles rebuilt in batches on the pool), and that is the hook to extend --
-  but M3 means making the mesh account for the chunk geometry *and* reopen it where a carve goes, which is a
-  substantial task on its own, not a rebuild triggered per carve. Needs its own pass.
-- **M4: vis / room connection.** A hole through a wall should connect the two rooms: visibility (PVS marking) and
-  the room/portal machinery have to see through it, so you can shoot *and navigate* into the next room.
-- **M5: arbitrary shapes, repeated carves, continuous carving.** Cylinders, capsules, sweeps; many carves; carving
-  as a beam rather than a discrete command. The smooth-sphere tessellation refinement of chunk holes lives here
-  (finer chunks, and/or re-tessellating the remaining chunks' faces along the sphere boundary).
+- **M3: navmesh -- designed, not implemented; it needs its own tested pass (2026-12-09).** Recast builds the mesh at
+  the map's load from `vr_hull`'s convex brushes (the world's and the BSP brush models'), per monster size class,
+  cached to disk. The chunk wall is a `func_qvr_brush` spawned *after* the load, so it is not in that mesh at all:
+  monsters collide with it (the chunks are SOLID_BSP) but the mesh neither routes around it nor knows a hole in it.
+  The dynamic tile-rebuild system (`vr_nav_props`) is the machinery to reuse -- an `Obstacle` is exactly a convex XY
+  outline plus a height span, which a chunk fits, and `markObstacles` cuts it out of a tile's floor -- but it is
+  hardwired to Box3D props: `startObstacleBatch` collects obstacles only from `navState.props` (`PropTrack`s), and
+  there is no second source. So M3 is a real integration, with two decisions that want a pass of their own:
+  - **Where to hook.** In `vr_brushes.cpp`'s create/remove (every runtime brush becomes an obstacle -- general and
+    correct, but it touches the central brush path and changes behaviour for all brushes), or in `vr_deform.cpp`
+    (only the chunk wall -- narrow, but misses chunks raised by other means). The former is the right shape; the
+    latter is the smaller change.
+  - **Granularity.** Per chunk (accurate: a carve removes that chunk's obstacle and the tile rebuilds open) means a
+    default wall registers ~24 overlapping obstacles; the rebuild batches them per tile, so the cost is a few tile
+    rebuilds per carve, which is the intended behaviour but wants measuring.
+  The work is a brush-obstacle source (a keyed `Obstacle` list + add/remove that mark tiles dirty) threaded through
+  `startObstacleBatch`, plus the hook above. It is contained (~a couple of hundred lines across `vr_nav` and the
+  hook) but lives in the monster-AI path and cannot be checked here without a game, so it is designed rather than
+  guessed at. `docs/vr-port/NAVMESH.md` §14 is the props-as-obstacles write-up it extends.
+- **M4: vis / room connection -- the hardest, and it depends on the map (2026-12-09).** A hole through a wall should
+  connect the two rooms: you should see (and shoot and navigate) into the next one. What decides that is the
+  visibility machinery, and it splits on how the rooms are separated:
+  - **The chunk wall is the only separator** (it fills a gap or doorway the world leaves open). The world's PVS --
+    computed at compile time from the world's own geometry -- already sees the two rooms as connected, because the
+    world has no wall between them; the chunk wall is just an obstacle standing in the gap. Carve it and the next
+    room is revealed, because its surfaces are already in the player's PVS. Little or no engine work; it is a map
+    authoring the gap.
+  - **The world has its own wall** and the chunk wall stands in front of it. Then the next room is *not* in the
+    front room's PVS (the world's wall separates them), so its surfaces are culled and the hole shows void. Seeing
+    through would need the visibility to change at run-time -- a portal through the hole, or a run-time PVS
+    extension that marks the next room's leaves visible once a hole connects them. That is the deep end: the world
+    surfaces are marked whole by the GPU compute cull (`glprogs.cull_mark`) from the leaf PVS, with no per-subregion
+    control, so a run-time change means new marking, not just a flag.
+  So M4 is less one feature than a question the map answers: author the chunk wall as the separator (and it mostly
+  works), or take on run-time visibility (a project). It also wants a test map with two chunk-walled rooms, which
+  the free-standing `vr_test_chunkwall` in open space is not. Shooting and walking through a hole already work (M1);
+  it is *seeing* into the next room that M4 is about.
+- **M5: shapes -- the commands are in (2026-12-09); smooth tessellation is the remaining, bigger piece.** The carve
+  is now a shape abstraction (`Carve`: a spine + radius, `ShapeKind`), and three commands share it:
+  `vr_test_carve_sphere [radius]`, `vr_test_carve_capsule [radius] [length]`, `vr_test_carve_cylinder [radius]
+  [length]` -- the capsule/cylinder lie along the view, centred where the crosshair meets geometry. A long capsule
+  *is* the beam/sweep (carving a tunnel), and repeated carves already work (each is just more removal). What is *not*
+  done is the smooth-sphere tessellation: cutting the chunks at the shape's boundary so the hole is a smooth sphere
+  rather than chunk-granular. That is real CSG (a chunk minus a sphere is non-convex, so it must be decomposed into
+  convex pieces, and the sphere approximated by a polyhedron) -- its own project, not a tweak. Until then the hole
+  stays chunk-granular; finer chunks (`vr_test_chunkwall ... <chunk>`) make it finer.
 
 Path 2 (carving arbitrary existing static walls) remains the later ambition beyond M5.
 
@@ -74,14 +108,19 @@ Path 2 (carving arbitrary existing static walls) remains the later ambition beyo
   trace, as `vr_brush_here` does). The grid is built axis-aligned in a local frame, then turned by a proper
   rotation (det +1: local X -> side, local Y -> forward, local Z -> up) and translated to the spot. Defaults:
   6x4 = 24 chunks of 32.
-- **`vr_test_carve_sphere [radius=48]`** -- traces along the view (`worldtrace::serverLine`, so it meets chunk brush
-  models as well as the world) to where the crosshair meets geometry, and carves the sphere there. Every chunk whose
-  bounds the sphere reaches is removed (collected first, then removed: `forEach` must not be edited under). With
-  nothing hit, it carves out in front (eye + forward * 512).
-- Both commands need a local game (`sv.active && sv.worldmodel`), take the server VM current (`progs::ServerVm`),
-  and aim from the player edict (`player->v.angles`, eye = origin + view_ofs).
-- The chunk test is on the chunks' axis-aligned bounds (closest point of the box to the sphere centre), so a turned
-  chunk goes a touch wide at its corners -- fine at M1's chunk sizes; the exact sphere test is M5's.
+- **`vr_test_carve_sphere [radius=48]` / `vr_test_carve_capsule [radius=48] [length=128]` / `vr_test_carve_cylinder
+  [radius=48] [length=128]`** -- all three trace along the view (`worldtrace::serverLine`, so it meets chunk brush
+  models as well as the world) to where the crosshair meets geometry, and carve there: a sphere centred on the hit,
+  a capsule/cylinder lying along the view and centred on it. Every chunk the shape reaches is removed (collected
+  first, then removed: `forEach` must not be edited under). With nothing hit, it carves out in front (eye + forward
+  * 512).
+- All need a local game (`sv.active && sv.worldmodel`), take the server VM current (`progs::ServerVm`), and aim from
+  the player edict (`player->v.angles`, eye = origin + view_ofs).
+- The chunk tests are on the chunks' axis-aligned bounds: the sphere is exact (closest point of the box to the
+  centre), the capsule/cylinder test the spine segment against the bounds grown by the radius (conservative at the
+  corners, fine at chunk sizes) and clip the cylinder to the segment's length so its ends are flat. A turned chunk
+  goes a touch wide at its corners; the smooth-sphere tessellation that would cut the chunks at the shape is M5's
+  remaining piece.
 
 ### Known M1 limitations (accepted for now)
 

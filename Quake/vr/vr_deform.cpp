@@ -1,9 +1,10 @@
 // vr_deform.cpp -- the Red Faction-like world-deformation experiment (path 1; vr_deform.hpp). Destructible
-// geometry is fine `func_qvr_brush` chunks (vr_brushes.hpp): vr_test_chunkwall raises a wall out of them, and
-// vr_test_carve_sphere subtracts a sphere from the chunks near the crosshair. Removing a chunk drops its entity,
-// and with it its collision, its reserved-slot draw and its baked light (vr_brushes.hpp: an id is reused after its
-// brush goes), so the hole is real -- walkable and shootable -- and visible. M1 is carve + collision + a visible
-// hole; relighting the cavity, the navmesh rebuild and vis (connecting rooms) come later.
+// geometry is fine `func_qvr_brush` chunks (vr_brushes.hpp): vr_test_chunkwall raises a wall out of them, and the
+// vr_test_carve_* commands subtract a shape (sphere, capsule, cylinder) from the chunks near the crosshair.
+// Removing a chunk drops its entity, and with it its collision, its reserved-slot draw and its baked light
+// (vr_brushes.hpp: an id is reused after its brush goes), so the hole is real -- walkable and shootable -- and
+// visible, and the neighbours relight through it (M2 falls out of the brush-light machinery). The navmesh (M3) and
+// vis (M4) come later. docs/vr-port/DEFORMATION.md.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -64,6 +65,26 @@ struct Aim
     return a;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The carve shapes. A shape is a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius; the
+// chunks whose bounds it reaches go. At M1's chunk sizes the tests are on the chunks' axis-aligned bounds, so a hole
+// is chunk-granular; the smooth-sphere tessellation (cutting the chunks at the shape) is the later refinement.
+
+enum class ShapeKind
+{
+    Sphere,
+    Capsule, // a segment swept by a radius: round ends
+    Cylinder // the same segment, flat ends
+};
+
+struct Carve
+{
+    ShapeKind  kind = ShapeKind::Sphere;
+    glm::dvec3 a{0.0};    // spine start (sphere: the centre)
+    glm::dvec3 b{0.0};    // spine end (sphere: equal to a)
+    double     radius{0.0};
+};
+
 // Does the sphere (c, r) reach the axis-aligned box lo..hi? (the closest point of the box to c, within r)
 [[nodiscard]] bool sphereBox(const glm::dvec3& c, double r, const glm::dvec3& lo, const glm::dvec3& hi)
 {
@@ -74,9 +95,201 @@ struct Aim
     return dx * dx + dy * dy + dz * dz <= r * r;
 }
 
+// Does the segment a..b meet the box lo..hi? (the slab method; t stays within 0..1)
+[[nodiscard]] bool segmentBox(const glm::dvec3& a, const glm::dvec3& b, const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    const glm::dvec3 d = b - a;
+    double           tmin = 0.0, tmax = 1.0;
+    for (int i = 0; i < 3; ++i)
+    {
+        const double ai = a[i], di = d[i];
+        if (glm::abs(di) < 1e-12)
+        {
+            if (ai < lo[i] || ai > hi[i])
+            {
+                return false;
+            }
+            continue;
+        }
+        double t1 = (lo[i] - ai) / di, t2 = (hi[i] - ai) / di;
+        if (t1 > t2)
+        {
+            const double tmp = t1;
+            t1               = t2;
+            t2               = tmp;
+        }
+        tmin = glm::max(tmin, t1);
+        tmax = glm::min(tmax, t2);
+        if (tmin > tmax)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Does the shape reach the chunk's bounds? The sphere is exact; the capsule/cylinder test the spine segment against
+// the bounds grown by the radius (conservative at the corners, fine at chunk sizes), and the cylinder also clips the
+// chunk to the segment's length so its ends are flat rather than rounded.
+[[nodiscard]] bool reaches(const Carve& s, const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    if (s.kind == ShapeKind::Sphere)
+    {
+        return sphereBox(s.a, s.radius, lo, hi);
+    }
+    const glm::dvec3 grow{s.radius};
+    if (!segmentBox(s.a, s.b, lo - grow, hi + grow))
+    {
+        return false;
+    }
+    if (s.kind == ShapeKind::Cylinder)
+    {
+        const glm::dvec3 axis = s.b - s.a;
+        const double     len  = glm::length(axis);
+        if (len > 1e-9)
+        {
+            const glm::dvec3 dir    = axis / len;
+            const glm::dvec3 centre = (lo + hi) * 0.5;
+            const double     t      = glm::dot(centre - s.a, dir);
+            const double     ext    = glm::abs(hi.x - lo.x) * glm::abs(dir.x) +
+                   glm::abs(hi.y - lo.y) * glm::abs(dir.y) + glm::abs(hi.z - lo.z) * glm::abs(dir.z);
+            if (t - ext > len || t + ext < 0.0)
+            {
+                return false; // (past a flat end)
+            }
+        }
+    }
+    return true;
+}
+
+// The shape the crosshair meets: traced to where it hits geometry (serverLine is SV_Move, so it meets the chunk
+// brush models as well as the world), or 512 out in front when nothing is hit. A capsule/cylinder lies along the
+// view, centred there; a sphere is that point.
+[[nodiscard]] Carve carveFromView(edict_t* player, ShapeKind kind, double radius, double length)
+{
+    const Aim   a = aim(player);
+    const glm::vec3 start{float(a.eye.x), float(a.eye.y), float(a.eye.z)};
+    const glm::vec3 dir{float(a.fwd.x), float(a.fwd.y), float(a.fwd.z)};
+    const trace_t   tr = worldtrace::serverLine(start, start + dir * 8192.0f, player);
+    glm::dvec3      centre;
+    if (tr.fraction < 1.f)
+    {
+        centre = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+    }
+    else
+    {
+        centre = a.eye + a.fwd * 512.0;
+    }
+
+    Carve s;
+    s.kind   = kind;
+    s.radius = radius;
+    if (kind == ShapeKind::Sphere)
+    {
+        s.a = s.b = centre;
+    }
+    else
+    {
+        s.a = centre - a.fwd * (length * 0.5);
+        s.b = centre + a.fwd * (length * 0.5);
+    }
+    return s;
+}
+
+// Remove the chunks the shape reaches (collected first: forEach must not be edited under). Returns how many went.
+int carve(const Carve& s)
+{
+    za::Vector<int> doomed;
+    brushes::forEach([&](const brushes::Brush& b) {
+        glm::dvec3 lo{}, hi{};
+        if (brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
+        {
+            doomed.pushBack(b.id);
+        }
+    });
+    int removed = 0;
+    for (const int id : doomed)
+    {
+        if (brushes::remove(id))
+        {
+            ++removed;
+        }
+    }
+    return removed;
+}
+
+[[nodiscard]] const char* shapeName(ShapeKind kind)
+{
+    switch (kind)
+    {
+        case ShapeKind::Sphere:
+            return "sphere";
+        case ShapeKind::Capsule:
+            return "capsule";
+        case ShapeKind::Cylinder:
+            return "cylinder";
+    }
+    return "shape";
+}
+
+// The shared body of the vr_test_carve_* commands: read the radius (and length), carve the shape, report.
+void carve_f(ShapeKind kind)
+{
+    if (!serverReady())
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              player = progs::playerEdict();
+    if (!player)
+    {
+        Con_Printf("deform: no player\n");
+        return;
+    }
+
+    double radius = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 48.0;
+    if (radius < 1.0)
+    {
+        radius = 1.0;
+    }
+    double length = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 128.0;
+    if (length < 1.0)
+    {
+        length = 1.0;
+    }
+
+    const Carve s = carveFromView(player, kind, radius, length);
+    const int   removed = carve(s);
+    if (kind == ShapeKind::Sphere)
+    {
+        Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- removed %d chunks\n", shapeName(kind), radius,
+                   s.a.x, s.a.y, s.a.z, removed);
+    }
+    else
+    {
+        Con_Printf("deform: carved %s r=%g len=%g along the view -- removed %d chunks\n", shapeName(kind), radius,
+                   length, removed);
+    }
+}
+
+void carveSphere_f()
+{
+    carve_f(ShapeKind::Sphere);
+}
+
+void carveCapsule_f()
+{
+    carve_f(ShapeKind::Capsule);
+}
+
+void carveCylinder_f()
+{
+    carve_f(ShapeKind::Cylinder);
+}
+
 // vr_test_chunkwall [distance] [width] [height] [thickness] [chunk] [texture]: a wall of fine chunks raised ahead
 // of the player, facing them, standing on the floor where there is one. The chunks are ordinary runtime brushes, so
-// the wall is solid, lit and drawn like the map's own geometry -- and vr_test_carve_sphere takes it apart.
+// the wall is solid, lit and drawn like the map's own geometry -- and the carve commands take it apart.
 void chunkWall_f()
 {
     if (!serverReady())
@@ -84,7 +297,7 @@ void chunkWall_f()
         return;
     }
     const progs::ServerVm vm;
-    edict_t* player = progs::playerEdict();
+    edict_t*              player = progs::playerEdict();
     if (!player)
     {
         Con_Printf("deform: no player\n");
@@ -102,13 +315,13 @@ void chunkWall_f()
     }
     const char* tex = Cmd_Argc() > 6 ? Cmd_Argv(6) : brushes::currentTexture();
 
-    const Aim a = aim(player);
-    glm::dvec3 centre = a.eye + a.fwd * distance;
+    const Aim   a = aim(player);
+    glm::dvec3  centre = a.eye + a.fwd * distance;
 
     // Stand it on the floor (as vr_brush_here does): trace down from the centre.
     {
         const glm::vec3 start{float(centre.x), float(centre.y), float(centre.z)};
-        const trace_t tr = worldtrace::serverLine(start, start - glm::vec3{0.f, 0.f, 1024.f}, player);
+        const trace_t   tr = worldtrace::serverLine(start, start - glm::vec3{0.f, 0.f, 1024.f}, player);
         if (tr.fraction < 1.f && tr.plane.normal[2] > 0.999f)
         {
             centre.z = tr.plane.dist + height * 0.5;
@@ -124,14 +337,14 @@ void chunkWall_f()
 
     const int nx = int(width / chunk);
     const int ny = int(height / chunk);
-    int made = 0;
+    int       made = 0;
     for (int i = 0; i < nx; ++i)
     {
         for (int j = 0; j < ny; ++j)
         {
             const glm::dvec3 lc{(i + 0.5) * chunk - width * 0.5, 0.0, (j + 0.5) * chunk - height * 0.5};
             const glm::dvec3 half{chunk * 0.5, thick * 0.5, chunk * 0.5};
-            brushes::Brush b = brushes::box(lc - half, lc + half, tex);
+            brushes::Brush   b = brushes::box(lc - half, lc + half, tex);
             brushes::rotate(b, R, glm::dvec3{0.0}, true);
             brushes::translate(b, centre);
             if (brushes::create(b) != 0)
@@ -144,71 +357,14 @@ void chunkWall_f()
                distance);
 }
 
-// vr_test_carve_sphere [radius]: subtract a sphere from the runtime-brush chunks the crosshair meets. The chunks it
-// reaches go, and so do their collision, their draw and their light: a hole you can walk and shoot through.
-void carveSphere_f()
-{
-    if (!serverReady())
-    {
-        return;
-    }
-    const progs::ServerVm vm;
-    edict_t* player = progs::playerEdict();
-    if (!player)
-    {
-        Con_Printf("deform: no player\n");
-        return;
-    }
-
-    double radius = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 48.0;
-    if (radius < 1.0)
-    {
-        radius = 1.0;
-    }
-
-    const Aim a = aim(player);
-    // Trace along the view to where the crosshair meets geometry, and carve the sphere there. serverLine is SV_Move,
-    // so it meets the chunk brushes (brush models) as well as the world.
-    const glm::vec3 start{float(a.eye.x), float(a.eye.y), float(a.eye.z)};
-    const glm::vec3 dir{float(a.fwd.x), float(a.fwd.y), float(a.fwd.z)};
-    const trace_t tr = worldtrace::serverLine(start, start + dir * 8192.0f, player);
-    glm::dvec3 centre;
-    if (tr.fraction < 1.f)
-    {
-        centre = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
-    }
-    else
-    {
-        centre = a.eye + a.fwd * 512.0; // nothing hit: carve out in front
-    }
-
-    // Every chunk the sphere reaches goes. Collected first: forEach must not have its brushes removed under it.
-    za::Vector<int> doomed;
-    brushes::forEach([&](const brushes::Brush& b) {
-        glm::dvec3 lo{}, hi{};
-        if (brushes::bounds(b, lo, hi) && sphereBox(centre, radius, lo, hi))
-        {
-            doomed.pushBack(b.id);
-        }
-    });
-    int removed = 0;
-    for (const int id : doomed)
-    {
-        if (brushes::remove(id))
-        {
-            ++removed;
-        }
-    }
-    Con_Printf("deform: carved sphere r=%g at (%.0f %.0f %.0f) -- removed %d of %d chunks\n", radius, centre.x,
-               centre.y, centre.z, removed, int(doomed.size()));
-}
-
 } // namespace
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_test_chunkwall", chunkWall_f);
     Cmd_AddCommand("vr_test_carve_sphere", carveSphere_f);
+    Cmd_AddCommand("vr_test_carve_capsule", carveCapsule_f);
+    Cmd_AddCommand("vr_test_carve_cylinder", carveCylinder_f);
 }
 
 } // namespace qvr::deform
