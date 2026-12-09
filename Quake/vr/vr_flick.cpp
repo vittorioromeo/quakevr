@@ -162,7 +162,11 @@ void updatePry(const hands::State& s, int hand, float dt)
     const int  other = 1 - hand;
     const bool ssg   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
                        (vr_reload_ssg_pry.value != 0.f || vr_reload_ssg_close_pry.value != 0.f);
-    if (!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)))
+    // A cup hold never pries (2026-12-09 user bug, "teacup"): the hand cupping the pistol grip sits close to
+    // the holding hand, so letting go swings the angle between the hands past the pry threshold and breaks it
+    // open as though the foregrip had been pulled. The pry wants a front hand on a foregrip; a cup (grip2HCup,
+    // a two-handed pistol grip held wherever the hands point) is let go of, not pried.
+    if (!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)) || s.grip2HCup[hand])
     {
         p.armed = false;
         return;

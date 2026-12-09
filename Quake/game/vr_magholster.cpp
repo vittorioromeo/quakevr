@@ -422,6 +422,15 @@ float VR_MagHolster_Resting (Ent e)
 		// return TRUE;
 		return G->TRUE_;
 	}
+	// 2026-12-09 user bug (chained weapons fail to retract from water): a dropped weapon floats — Box3D
+	// keeps thrown weapons 60% under at rest — so in deep water it never gets FL_ONGROUND and the trace
+	// below passes through the water (not solid to it). Slow here means it has settled to its float: the
+	// flight is finished, so it counts as resting and the holster calls it home. (waterlevel > 0 is afloat:
+	// SV_CheckWaterTransition sets it to 1 in any liquid, and out of the water it is not above that.)
+	if (E (e)->waterlevel > 0.0f)
+	{
+		return G->TRUE_;
+	}
 	// traceline(e.origin, e.origin - '0 0 1' * (0.25 * VRMetersToUnits()), TRUE, e); // (nomonsters)
 	v0 = E (e)->origin;
 	t0 = 0.25f * qc::VRMetersToUnits ();
