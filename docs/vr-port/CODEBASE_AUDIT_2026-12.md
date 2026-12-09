@@ -47,6 +47,8 @@ numbers; `QVR_DEVCVAR`; the pmtrace B11b trio (`vr_pmove_own`'s retired A/B — 
 is gone, the scripts kept per "do not remove the tests"); and the `release-check` build of
 `next` (two cleanup rounds now sit on it, unbuilt).
 
+The remaining list on its own, for isolated reading: **`CLEANUP_FOLLOWUP_2026-12.md`**.
+
 ---
 
 ## 1. Before / after

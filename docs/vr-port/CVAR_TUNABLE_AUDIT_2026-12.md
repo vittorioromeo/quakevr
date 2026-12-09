@@ -81,6 +81,8 @@ Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
 - **`vrtrailer_swing*.mock` header comments** still list `vr_controller_legacy_pose` — fixture
   comments, harmless, left.
 
+The remaining list on its own, for isolated reading: **`CLEANUP_FOLLOWUP_2026-12.md`**.
+
 Voice chat and the tests: kept, per instruction. The gates (`qvr_checks all`, `iw_diff --check
 --strict`) are source-level — they do not compile the engine; the build verification is your step
 (`release-check` preset on `next`).
