@@ -1,4 +1,4 @@
-# settings: vr_gunangle 70;vr_gunyaw 0;vr_offhandpitch 40.25;vr_offhandyaw -4;vr_handcal_x -4;vr_handcal_y 0.58;vr_handcal_z -2.5;vr_handcal_roll 0;vr_handcal_off_mirror 1;vr_handcal_off_x -0.88;vr_handcal_off_y -1.15;vr_handcal_off_z 3.20;vr_handcal_off_roll 0;vr_controller_legacy_pose 1;vr_world_scale 1.2;vr_height_calibration 1.646
+# settings: vr_gunangle 70;vr_gunyaw 0;vr_offhandpitch 40.25;vr_offhandyaw -4;vr_handcal_x -4;vr_handcal_y 0.58;vr_handcal_z -2.5;vr_handcal_roll 0;vr_handcal_off_mirror 1;vr_handcal_off_x -0.88;vr_handcal_off_y -1.15;vr_handcal_off_z 3.20;vr_handcal_off_roll 0;vr_world_scale 1.2;vr_height_calibration 1.646
 0.3000 head 0 1.6460 0
 0.3000 main 0.5500 1.3460 -0.0500 4.437 -67.070 -89.725
 0.3000 off 0.7585 1.3570 -0.1159 4.437 -67.070 -89.725

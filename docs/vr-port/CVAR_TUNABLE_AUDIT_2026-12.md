@@ -6,11 +6,14 @@
 
 ## Status — revised 2026-12-09: executed, merged into `next`
 
-Three commits on `agent/cleanup4`, pushed to `next` (pull in the quakevr-iw checkout):
+Commits on `agent/cleanup4`, pushed to `next` (pull in the quakevr-iw checkout):
 `3df1264585` (cleanup3, the codebase audit's waves), `1fcdd5d596` (cleanup4 — this report's
 Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
-`canonical --tighten`, the §4.3 inventory patch). The body below is the audit as it stood on
-2026-12-08; this section is what happened to it.
+`canonical --tighten`, the §4.3 inventory patch), `2267735704` + `8f81078a0a` (the report
+revisions and `CLEANUP_FOLLOWUP_2026-12.md`), and the §2/§7 round of 2026-12-09 (the two
+Family A keeps settled and retired, stereo's bit +4 out and +8 marked, the trivial leftovers —
+the follow-up doc's resolved §2/§7). The body below is the audit as it stood on 2026-12-08;
+this section is what happened to it.
 
 **Executed:**
 
@@ -20,7 +23,9 @@ Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
 - **§3.1 Family A — retired** (all but the two the table itself flags): `vr_xr_late_acquire`,
   `vr_alias_player_first`, `vr_alias_prepass_own`, `vr_alias_batch_posed`, `vr_place_keep`,
   `vr_shadow_once`, `vr_flat_upscale_direct`, `vr_eye_direct`, `vr_xr_eye_array`, `vr_gl_one_pass`
-  — legacy sides compiled out, defaults kept. **Kept:** `vr_world_prepass`, `vr_alias_frame_cache`.
+  — legacy sides compiled out, defaults kept. **Kept then:** `vr_world_prepass`,
+  `vr_alias_frame_cache` — both settled 2026-12-09 (the pre-pass on, instances made every frame)
+  and retired in the §2/§7 round; the follow-up doc's §2.
 - **§3.2 Family B — the comparison modes retired:** the mode-2 compare paths and the stats commands
   (`vr_alias_eye_cache_stats`, `vr_alias_frame_cache_stats`, `vr_alias_cull_stats`,
   `vr_shadow_caster_stats`, `vr_gl_world_lit_stats`, `vr_tex_mips_info`) are gone; the 0/1 knobs stay.
@@ -30,7 +35,9 @@ Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
   `vr_gl_quake_dlights`, `vr_rig_lights_world`).
 - **§3.5 Family E — only `vr_xr_eye_array_depth_fov` retired** (per instruction). Kept:
   `vr_stereo_single_passes`, `vr_xr_foveation_bits_log`, the four `vr_debug_head_*`,
-  `vr_gl_sample_shading`.
+  `vr_gl_sample_shading`. (2026-12-09: `vr_stereo_single_passes`' bit +4 retired with its A/B
+  concluded, +8 kept marked for the open left-eye silhouettes; `vr_xr_foveation_bits_log` kept
+  marked — the follow-up doc's §2.)
 - **§3.6 Family F — all ten retired:** `vr_mirror_skip_hidden`, `vr_particle_freeze`,
   `vr_knockdown_wall_stop`, `vr_bot_lie_arms`, `vr_body_elbow_spread`, `vr_move_legacy`,
   `vr_controller_legacy_pose`, `vr_pmove_own` (verified dead first: no `.value` reads remained),
@@ -57,6 +64,10 @@ Tier 1 + Families A, B, C, E, F), `670b638e22` (follow-ups: tooling stragglers,
   `retiredCvars`, and the throw_slowmo play generators no longer emit the line.
 - `stereo_single_es_test.sh` no longer freezes particles for its shots (the knob went with the
   family); the test itself is untouched.
+- The §2/§7 round (2026-12-09): configs that set `vr_alias_frame_cache 1` or `vr_world_prepass 0`
+  drop via `retiredCvars` (instances made every frame, the world pre-pass on — the sides the
+  measurements settled on); `VR_PlayerColourKey` and its dedicated test block went with the frame
+  cache.
 
 **Deferred — the remaining unaddressed points:**
 

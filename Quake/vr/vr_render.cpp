@@ -409,23 +409,10 @@ extern "C" int VR_DebugArmourBatch(const entity_t* e)
     return ((kind ? mask & 8 : mask & 16) ? 4 : 0) | (kind && (mask & 64) ? 64 : 0) | (kind && (mask & 128) ? 128 : 0);
 }
 
-// questperf2: the models' instance data kept across frames (vr_alias_frame_cache).
-extern "C" int VR_AliasFrameCacheMode(void)
-{
-    return vr_alias_frame_cache.value != 0.f ? 1 : 0;
-}
-
-
 // qlrz: GL_SAMPLE_SHADING on as Ironwail has it, unless vr_gl_sample_shading is 0.
 extern "C" int VR_GLSampleShading(void)
 {
     return vr_gl_sample_shading.value != 0.f ? 1 : 0;
-}
-
-// questperf: the world's depth pre-pass (r_world.c R_DrawBrushModels_Real) on unless vr_world_prepass is 0.
-extern "C" int VR_WorldPrepass(void)
-{
-    return vr_world_prepass.value != 0.f ? 1 : 0;
 }
 
 // qfov3: the brush models drawn without the gather's compute (r_world.c R_BModelCallsOnePass), under OpenGL ES only.

@@ -1743,8 +1743,7 @@ cull:
 			cached->boxbones = NULL; // (a posed one's: kept at the cull)
 		cached->gen = aliasdepthgen;
 	}
-	if (mode != ALIAS_STANDARD || !R_AliasFrameInstance (e, model_matrix, paliashdr, &instance->vr)) // QVR: kept from the frame before (vr_alias_frame_cache)
-		R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
+	R_ALIAS_STEP ("alias vr instance", VR_AliasInstance (e, model_matrix, paliashdr, mode == ALIAS_DEPTH ? 2 : mode == ALIAS_STANDARD, &instance->vr)); // QVR
 	if (mode == ALIAS_XRAY) // QVR: an outline through walls: its own glow (vr/vr_arenaxray.cpp)
 		instance->vr.glow[0] = VR_ArenaXrayGlow (e);
 	smoothbefore = ibuf.count == 1 ? 0 : VR_AnimSmoothRows (0); // (a batch's first instance starts its rows)

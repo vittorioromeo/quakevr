@@ -5,9 +5,10 @@ The remaining list only, out of the two 2026-12 audits (`CVAR_TUNABLE_AUDIT_2026
 settled keeps are there, not here). Self-contained: each item says what it is, why it stands,
 and what it needs.
 
-**State:** `next` @ `2267735704` — cleanup3 `3df1264585`, cleanup4 `1fcdd5d596`, tooling
-follow-ups `670b638e22`, report revisions `2267735704`. Gates green at source level
-(`qvr_checks all` EXIT=0, `iw_diff --check --strict` 4281/4281). **Nothing has been compiled.**
+**State:** cleanup3 `3df1264585`, cleanup4 `1fcdd5d596`, tooling follow-ups `670b638e22`,
+report revisions `2267735704`; §2's confirmations and §7's leftovers applied on top (this
+revision, 2026-12-09). Gates green at source level (`qvr_checks all` EXIT=0,
+`iw_diff --check --strict` 4281/4281). **Nothing has been compiled.**
 
 ---
 
@@ -19,11 +20,18 @@ The `release-check` preset on `next`, then a Quest 3 smoke pass. What the two ro
 - cleanup4: render order / pre-pass paths (alias, world, shadow, eye, one-pass), the texture
   manager (load jobs, upload, mips), particles, movement, controller pose, ragdoll/box3d,
   normalmaps, stereo.
+- the §2/§7 round (2026-12-09): the world's depth pre-pass always on (r_world.c), alias
+  instances always made per frame (r_alias.c, r_alias_caches.c), single-pass stereo's
+  begin-scene clear unconditional (vr_stereo_single.cpp), the colour-key hash and its test
+  block gone (vr_playercolour.cpp), one unused qstr constant (vr_wpnholster.cpp), comments
+  and fixtures elsewhere.
 
 Behavior changes to watch for: takes recorded before 2026-10-25 play with the new response
 curve (`vr_move_legacy`'s replay shim is gone); old takes' `vr_controller_legacy_pose` values
 drop via `retiredCvars`; `stereo_single_es_test.sh` no longer freezes particles for its shots
-(the knob went with Family F; the test itself is untouched).
+(the knob went with Family F; the test itself is untouched); configs that set
+`vr_alias_frame_cache 1` or `vr_world_prepass 0` drop the same way (instances made every
+frame, the world pre-pass on — the sides the measurements settled on).
 
 ## 1. Family D — the armed-humanoid "(before)" knobs (the main deferred pass)
 
@@ -77,15 +85,26 @@ gates; (b) game: drop the handles (member/registration/make/gview), regenerate, 
 The `think_lod` test decides its own fate: keep the knob for the test, or update the test to
 the settled side (your call, item 4's rule).
 
-## 2. Your pending confirmations (small)
+## 2. Your pending confirmations (small) — RESOLVED 2026-12-09, applied
 
-- `vr_world_prepass` (Family A keep): "the Quest 3 gib fight measured no gain, questperf" —
-  the measurement was contested; which side even wins is your call before it retires.
-- `vr_alias_frame_cache` (Family A keep, default 0): confirm which preset enables it before
-  retiring anything here.
-- Family E remainder (kept per your "for now"): `vr_stereo_single_passes`' bits +4 and +8
-  ("could go" per the audit; the base bits stay), and `vr_xr_foveation_bits_log` (test tier —
-  keep or drop).
+All four settled and applied (the §2/§7 round); the detail is in the commit and the
+`retiredCvars[]` entry:
+
+- `vr_world_prepass`: retired with the pre-pass **on** — the Quest 3 gib fight measured no gain
+  without it (questperf); the "shaded as drawn" side was the contested measurement.
+- `vr_alias_frame_cache`: retired with instances **made every frame** (its default) — questperf2
+  measured 10,524 of 15,556 live instances differing frame to frame, so the light and wound
+  parts would be made per frame anyway, where the cache's cost is. `VR_PlayerColourKey` — the
+  clothhue hash that existed only to invalidate the cache's key — and its dedicated test block
+  in `vr_playercolour_test.inc` went with the feature; the rest of the colour tests stand.
+- `vr_stereo_single_passes` bits: **+4 retired** (questopt6d's per-layer clears, its A/B
+  concluded in questopt6e) — the per-layer clear loop and `stereo::drawHiddenAreaOf`, whose only
+  caller the loop was, removed with it; **+8 kept for the A/B**, reason marked in the cvar's
+  comment: the pass's frustum culling is a suspect in the unresolved left-eye silhouettes. The
+  base bits 1/2 stay.
+- `vr_xr_foveation_bits_log`: **kept**, marked in its comment (the Quest 3's runtime foveation
+  verifier; foveation stays an active area on this hardware, the depth-fov experiment having
+  failed on its driver).
 
 ## 3. Waiting on other work or your next move
 
@@ -130,21 +149,24 @@ the settled side (your call, item 4's rule).
   (`scratch/audit_out/dead_code_ext.txt`, `dead_code_triage2.txt`). Compiler-enforced hygiene
   at scale: high volume, low risk, not a cleanup-round item.
 
-## 7. Trivial leftovers (comment/fixture level, anytime)
+## 7. Trivial leftovers — ADDRESSED 2026-12-09 (same round)
 
-- Stale QC-interpreter comments referencing the nonexistent `vr_qcexec.c`: `game_rt.h:3,33`,
-  `Quake/vr/vr_qccpp.cpp:308` (the cvar itself is already in `retiredCvars[]`).
-- `game_defs.cpp` `initstrings`: the 4 QSTR rows for the cleanup3-retired tunables
-  (`vr_embed_move_handle`, `vr_flat_bash`, `vr_flat_swap_things`, `vr_ragknock`) — an
-  explicit-id table; removing rows risks id churn for zero gain.
-- `vr_wpnholster.cpp`: `qstr::flat_swap_a_hand_carries_something` unused (its only reader went
-  with the deleted mode-0 block).
-- `vr_flatswap.cpp`: includes `vr_hand.hpp`; `held::` is no longer referenced (verify before
-  dropping).
-- `vrtrailer_swing{,_fast,_slow}.mock`: header comments still list `vr_controller_legacy_pose`
-  (fixture comments, harmless).
-- miniz.c's dead 20-line nibble-table variant — kept on purpose (the vendored file stays
-  pristine); listed for completeness only.
+- Stale QC-interpreter comments: **fixed** — `game_rt.h:3` and `game_rt.h:33` /
+  `vr_qccpp.cpp:308` pointed at the nonexistent `vr_qcexec.c` / `vr_qcexec_loop.inc`; they name
+  the real runtime now (`pr_exec.c` / `pr_exec_run.c`: the home of `QCCpp_EnterFn`/`LeaveFn`/
+  `BuiltinFn` and of `VR_QCCpp_Run`'s caller `PR_ExecuteProgramRun`).
+- `game_defs.cpp` `initstrings`' 4 rows for the cleanup3-retired tunables: **kept** — verified
+  the table is explicit `{id, "string"}` pairs and nothing references those four ids, but it
+  feeds the engine's prog build and a gap in it cannot be verified at source level; zero gain,
+  real risk.
+- `vr_wpnholster.cpp`: the unused `qstr::flat_swap_a_hand_carries_something` constant
+  **removed** (its table row in `game_defs.cpp` stays, per the row above).
+- `vr_flatswap.cpp`'s `#include "vr_hand.hpp"`: **kept** — verified before dropping, as the item
+  said: the file uses `HAND_OFF`/`HAND_MAIN` (that header's enum) in 40+ places. The `held::`
+  note conflated it with `vr_held.hpp` (a separate include, still used).
+- `vrtrailer_swing{,_fast,_slow}.mock`: the `vr_controller_legacy_pose 1;` settings entries
+  **removed** (the cvar went in cleanup4; the engine dropped them anyway).
+- miniz.c's nibble-table variant: untouched, as listed (the vendored file stays pristine).
 
 ---
 

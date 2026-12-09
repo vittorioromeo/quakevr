@@ -1,7 +1,7 @@
 // game_rt.h -- the runtime of the game code (Quake/game: the C++ that FTEQCC's -cppout wrote from our QuakeC, committed
 // as source at the switch, 2026-11-29; was Quake/vr/qccpp/qccpp_rt.h; docs/vr-port/QC_TO_CPP.md). Each macro is one
-// interpreter statement exactly as pr_exec.c / vr_qcexec_loop.inc run
-// it: the same float steps in the same order (no FMA contraction: the generated files build with -ffp-contract=off),
+// interpreter statement exactly as pr_exec.c / pr_exec_run.c run it: the same float steps in the same order (no FMA
+// contraction: the generated files build with -ffp-contract=off),
 // the same memory (the VM's globals and edict fields), the same checks, errors and edict-index hooks. Since qcconv2
 // (QC_TO_CPP.md section 8) a typed function's value is returned in C++ (OFS_RETURN only where a reader needs it: the
 // table's thunks, the engine), calls carry no statement numbers, entries and exits are inline, builtins are called
@@ -30,7 +30,7 @@ extern "C"
 	void VR_EdictIndex_Stored (int ofs);
 	void VR_EdictIndex_Thinks (edict_t* ed); // QCPP_STATE's .nextthink (SV_Physics's awake edicts)
 
-	// vr_qcexec.c (in pr_exec.c): the interpreter's own entry, exit and builtin call
+	// pr_exec_run.c: the game code's own entry, exit and builtin call
 	void QCCpp_EnterFn (qcvm_t* vm, int fnum);
 	void QCCpp_LeaveFn (qcvm_t* vm);
 	void QCCpp_BuiltinFn (dfunction_t* f);

@@ -305,7 +305,7 @@ byte* buildProgs(int* size)
 extern "C"
 {
 
-    // QCExec_Run's hook (vr_qcexec.c): true when the game code ran the outermost call fnum (the server's VM on the
+    // PR_ExecuteProgramRun's hook (pr_exec_run.c): true when the game code ran the outermost call fnum (the server's VM on the
     // built-in image). The loop iteration count (the runaway check) starts again for it, as the interpreter's statement
     // count did for each outermost or nested run. Tracy: a zone named by the function (the engine's entry into the
     // game: a think, touch, use, spawn function, client hook), from the per-function locations VR_TracyQCProgs built.

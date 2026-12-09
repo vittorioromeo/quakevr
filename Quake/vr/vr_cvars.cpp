@@ -1391,6 +1391,11 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-09 (cleanup4, the two Family A keeps settled): the world's depth pre-pass retired with the pre-pass on
+    // (the Quest 3 gib fight measured no gain without it, questperf), the models' frame cache retired with it off
+    // (kept as made would need its light and wound parts made per frame anyway, questperf2)
+    "vr_world_prepass",
+    "vr_alias_frame_cache",
     // 2026-12-09 (cleanup4): Family F of CVAR_TUNABLE_AUDIT_2026-12.md -- the settled older stragglers, their
     // default kept (the compiled 'as before' / comparison branches removed)
     "vr_mirror_skip_hidden",

@@ -325,40 +325,6 @@ void maskTest_f()
               rows[1][3] == vr_clothes_sat_floor.value,
           "clothhue2: the rows ask for the hue shift (hue 0, saturation 1 times vr_clothes_saturation, lightness 0.5, "
           "the floor)");
-#ifndef QVR_RELEASE
-    // gemrev2 2.5: the frame cache's key (VR_PlayerColourKey) moves with each of the rest playerRows dyes from, and
-    // comes back with it (a still body's clothes made again: vr_alias_frame_cache)
-    for (const char* name :
-         {"vr_clothes_saturation", "vr_clothes_lightness", "vr_clothes_sat_floor", "vr_humstudio_overlay"})
-    {
-        const int      id  = tunableIndex(name); // (a tuning constant; else a cvar: vr_humstudio_overlay)
-        cvar_t*        cv  = id < 0 ? Cvar_FindVar(name) : nullptr;
-        const cvar_t*  now = id >= 0 ? tunableFind(name) : cv;
-        const unsigned key = VR_PlayerColourKey();
-        char           was[32];
-        q_strlcpy(was, now ? now->string : "0", sizeof(was));
-        const char* other = atof(was) == 0.f ? "0.25" : "0";
-        if (id >= 0)
-        {
-            tunableSet(id, other);
-        }
-        else if (cv)
-        {
-            Cvar_SetQuick(cv, other);
-        }
-        const unsigned moved = VR_PlayerColourKey();
-        if (id >= 0)
-        {
-            tunableSet(id, was);
-        }
-        else if (cv)
-        {
-            Cvar_SetQuick(cv, was);
-        }
-        check((id >= 0 || cv) && moved != key && VR_PlayerColourKey() == key,
-              va("the players' colour key follows %s (frame cache)", name));
-    }
-#endif
     e.model = Mod_ForName("progs/v_shot.mdl", false);
     check(e.model && !humlook::playerRows(&e, rgb, hslRed, rows), "a weapon model (v_shot.mdl): no player mask");
     // clothhue2: the hue shift (humlook::humHue, the shader's HumHue) on the clothes' own colours (Quake's rows 1 and

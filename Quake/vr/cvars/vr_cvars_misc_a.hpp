@@ -12,7 +12,6 @@ extern cvar_t vr_angvel_frame;
 extern cvar_t vr_axestick;
 extern cvar_t vr_android_window;
 extern cvar_t vr_alias_eye_cache;
-extern cvar_t vr_alias_frame_cache;
 extern cvar_t vr_alias_cull_posed;
 extern cvar_t vr_alias_near_first;
 extern cvar_t vr_alias_prepass_body;

@@ -633,33 +633,3 @@ extern "C" int VR_PlayerTeamRow(void)
     }
     return cl.scores[slot].colors & 15;
 }
-
-// clothhue: a hash of everything the bodies' clothes are dyed from (every player's colour, flags and team, the team
-// game, this seat's own colour): the models' instance data kept across frames (vr_alias_frame_cache) is made again
-// when it changes (a still body's clothes would keep the colour they had: a team switch, a colour sent).
-extern "C" unsigned VR_PlayerColourKey(void)
-{
-    unsigned   h   = 2166136261u;
-    const auto mix = [&h](const int v) { h = (h ^ static_cast<unsigned>(v)) * 16777619u; };
-    const int  n   = !cl.scores ? 0 : cl.maxclients < MAX_SCOREBOARD ? cl.maxclients : MAX_SCOREBOARD;
-    for (int i = 0; i < n; i++)
-    {
-        mix(cl.qvr_playerhue[i]);
-        mix(cl.qvr_playersat[i]);
-        mix(cl.qvr_playerlight[i]);
-        mix(cl.qvr_playerflags[i]);
-        mix(cl.scores[i].colors);
-    }
-    mix(cl.qvr_teammode);
-    const qvr::playercolour::Colour own = qvr::playercolour::ownDrawn();
-    mix(static_cast<int>(own.hue * 100.f));
-    mix(static_cast<int>(own.saturation * 1000.f));
-    mix(static_cast<int>(own.lightness * 1000.f));
-    mix(qvr::vr_player_clothes_colour.value != 0.f ? 1 : 0);
-    // (gemrev2 2.5: the rest humlook::playerRows dyes them with: the clothes' tunables, the studio's Show the Masks)
-    mix(static_cast<int>(qvr::vr_clothes_saturation.value * 10000.f));
-    mix(static_cast<int>(qvr::vr_clothes_lightness.value * 10000.f));
-    mix(static_cast<int>(qvr::vr_clothes_sat_floor.value * 10000.f));
-    mix(qvr::humlook::studioOverlay() ? 1 : 0);
-    return h;
-}

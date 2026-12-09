@@ -831,10 +831,6 @@ QVR_CVAR(vr_xr_panel, "", CVAR_ARCHIVE)
 // light at its origin, instance data; r_alias.c R_AliasEyeSlot) made in the first eye's scene and reused by the
 // second's; 0 made again for each eye.
 QVR_CVAR(vr_alias_eye_cache, "1", CVAR_NONE)
-// (questperf2) 1 a model's instance data (VR_AliasInstance) kept from the frame before while nothing it is made from
-// changed (r_alias.c R_AliasFrameInstance: the same model, frame, skin, transform, light styles and dynamic lights;
-// not your own models, glows or morphs); 0 made every frame.
-QVR_CVAR(vr_alias_frame_cache, "0", CVAR_NONE)
 // Debug > Profiling and Memory > Shadow Caster Set-up Shared: 1 each animated shadow caster's whole instance (pose, matrix,
 // zero blend, swing rows) made once for the frame's shadow lights and copied into the others' batches, its depth draws
 // with no textures bound (no fragment shader reads them), and the first eye's scene taking the shadow pass's lerp and
@@ -870,14 +866,15 @@ QVR_CVAR(vr_shadow_caster_cache, "1", CVAR_NONE)
 // rest per eye from a copy of its layer; 0 every pass per eye. Off by itself with MSAA or without the extension.
 QVR_CVAR(vr_stereo_single, "0", CVAR_ARCHIVE)
 // Debug > Profiling and Memory > Single-Pass Stereo's Passes: what the multiview pass draws (the rest per eye), bits:
-// 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +4 (questopt6e's A/B; not
-// into the two-layer image): each layer cleared through its texture view with its hidden area before the pass, as
-// questopt6d did (else both cleared at once in the multiview framebuffer); +8 (a debug A/B): the pass's frustum culls
-// nothing (both eyes' PVS still)
+// 1 the opaque world and brush models, 2 the alias models (not the view entities); 3 both. +8 (kept for the A/B,
+// reason: the pass's frustum culling is a suspect in the unresolved left-eye silhouettes; both eyes' PVS still).
+// (bit 4, questopt6d's per-layer clears, retired 2026-12-09 with its A/B concluded)
 QVR_CVAR(vr_stereo_single_passes, "3", CVAR_NONE)
 // Debug > Profiling and Memory > Foveation Bits Log (fovcheck, perf_1207/singlepass.md s8): 1 reads each eye image's
 // GL_QCOM_texture_foveated bits every time it is about to be drawn (vr_stereo.cpp probeFoveation): a console line when an
-// image's bits change, and once a second every image's frames drawn and how many unfoveated (bits 0). 0 (default) off
+// image's bits change, and once a second every image's frames drawn and how many unfoveated (bits 0). 0 (default) off.
+// (kept 2026-12-09: the Quest 3's runtime foveation verifier -- foveation stays an active area on this hardware, the
+// depth-fov experiment having failed on its driver)
 QVR_CVAR(vr_xr_foveation_bits_log, "0", CVAR_NONE)
 QVR_CVAR(vr_stereo_single_ran, "0", CVAR_ROM) // (read-only: 1 when the last frame's eyes were single-pass; tests wait on it: stereo_single_es_test.sh)
 // 1: a line a second in qvr_openxr.txt while VR runs: the frames (rendered, the last one shown again, without layers),
@@ -888,9 +885,6 @@ QVR_CVAR(vr_xr_log_timing, "0", CVAR_NONE) // (1 before vr_cfg_version 202)
 // Debug > Profiling > World Models Pre-pass: 1 the world's models (monsters, items) drawn into the depth first, then
 // shaded once a pixel (as before); 0 shaded as drawn: a draw a batch less (the A/B; from agent/quest).
 QVR_CVAR(vr_alias_prepass_world, "1", CVAR_ARCHIVE) // saved (C5j): the Quest preset sets 0, kept across starts
-// The opaque world and brush models' depth pre-pass (r_world.c): 1 drawn first, so their shading runs once a pixel;
-// 0 shaded as drawn (an A/B switch: the Quest 3 gib fight measured no gain, questperf).
-QVR_CVAR(vr_world_prepass, "1", CVAR_NONE)
 // qlrz, a probe: 0 GL_SAMPLE_SHADING never enabled (Ironwail enables it throughout; its rate is vid_fsaamode's).
 QVR_CVAR(vr_gl_sample_shading, "1", CVAR_NONE)
 // Debug > Profiling > LRZ Probe (qlrz): is the tiler's early depth rejection (Adreno's LRZ) alive at a point of the

@@ -788,26 +788,13 @@ extern "C" unsigned VR_StereoSingleEyeClusters(unsigned usual)
 extern "C" unsigned VR_StereoSingleBeginScene()
 {
     stereosingle::StereoSingleState& s = stereosingle::stereoSingleState;
-    // questopt6e: both layers cleared at once in the multiview framebuffer (a clear there clears every view): no pass of
-    // each layer's before it (a tiler's stores and loads), as Meta's samples clear. The lenses' hidden areas are not drawn
-    // (one mesh an eye; the pass draws a little more at the lens's edges, which the runtime's foveation reduces).
-    // vr_stereo_single_passes 4 (not into the two-layer image): questopt6d's order, each layer cleared through its texture
-    // view with its hidden area drawn, then the pass: the A/B of the Adreno's left-eye silhouettes against the sky.
-    const GLuint multi       = s.directMulti ? s.directMulti : s.fboMulti;
-    const bool   layerClears = !s.directMulti && (static_cast<int>(vr_stereo_single_passes.value) & 4);
-    for (int eye = 0; eye < 2 && layerClears; eye++)
-    {
-        GL_BindFramebufferFunc(GL_FRAMEBUFFER, s.fboEye[eye]);
-        glViewport(0, 0, s.drawnWidth, s.drawnHeight);
-        R_Clear();
-        stereo::drawHiddenAreaOf(eye);
-    }
+    // questopt6e: both layers cleared at once in the multiview framebuffer (a clear there clears every view): no pass
+    // of each layer's before it (a tiler's stores and loads), as Meta's samples clear. The lenses' hidden areas are not
+    // drawn (one mesh an eye; the pass draws a little more at the lens's edges, which the runtime's foveation reduces).
+    const GLuint multi = s.directMulti ? s.directMulti : s.fboMulti;
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, multi);
     glViewport(0, 0, s.drawnWidth, s.drawnHeight);
-    if (!layerClears)
-    {
-        R_Clear();
-    }
+    R_Clear();
 
     stereosingle::ViewsBlock block{};
     for (int eye = 0; eye < 2; eye++)

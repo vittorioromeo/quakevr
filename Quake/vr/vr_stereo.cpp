@@ -1677,14 +1677,6 @@ void setCurrentEye(int eye)
     currentEye = eye;
 }
 
-void drawHiddenAreaOf(int eye)
-{
-    const int saved = currentEye;
-    currentEye      = eye;
-    drawHiddenArea();
-    currentEye = saved;
-}
-
 // Debug > Profiling > LRZ Probe (vr_debug_lrz_probe; qlrz): opaque quads over the middle quarter of the eye, drawn as
 // the hidden area is (the vertex colour, no discard, depth tested and written, every colour channel): 0 near (half the
 // depth range), 1 behind it, 2 far behind the scene. Made once per depth convention.
