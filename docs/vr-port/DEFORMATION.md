@@ -43,11 +43,22 @@ Two paths were considered:
 - **M1 (done, this document): carve + collision + a visible hole.** `vr_test_chunkwall` raises a test wall out of
   fine chunks; `vr_test_carve_sphere <radius>` traces the crosshair and removes the chunks the sphere reaches. The
   hole is real -- walkable, shootable, visible.
-- **M2: relight the cavity.** The removed chunks' light goes with them; what remains should be lit as if the hole
-  were there. In-game patch bake for the affected brushes (`vr_brushlight.cpp` formulas); not the whole-map
-  `vr_relight.cpp` light process, which is too heavy per carve.
-- **M3: navmesh rebuild.** Recast builds from `vr_hull`'s convex brushes; after a carve, the affected region's
-  navmesh should be rebuilt (or the chunk brushes fed to Recast directly) so monsters path through the hole.
+- **M2: relight the cavity -- already covered, no new code (2026-12-09).** The removed chunks' light goes with them,
+  and what remains is relit as if the hole were there, by the machinery that already exists: `brushes::remove` calls
+  `rebuild`, which marks every brush within `vr_brush_bake_reach` (default 512) as `rebake`; the per-frame pass
+  re-queues those, and `brushlight`'s occlusion test (`brushes::blocks`) skips the gone chunks, so the exposed faces
+  bake lit through the hole. `vr_brush_bake` defaults to 1, so a carve relights its neighbours over the next second
+  (`vr_brush_bake_ms`, a few ms a frame). The whole-map `vr_relight.cpp` light process is *not* involved (too heavy
+  per carve). Two honest limits: the static world's own lightmap is not touched (a chunk is not part of it -- that
+  is path 2's problem), and the bake's ambient fill reads the world lightmap as-is, so it does not know the cavity
+  exists. Neither affects M1's free-standing chunk wall.
+- **M3: navmesh rebuild -- bigger than it first looked (2026-12-09).** Recast builds the mesh at the map's load from
+  `vr_hull`'s convex brushes (the world's and the BSP brush models'), per monster size class, cached to disk. The
+  chunk wall is a `func_qvr_brush` spawned *after* the load, so it is not in that mesh at all: monsters collide with
+  it but the mesh neither routes around it nor knows a hole in it. There is a dynamic tile-rebuild system
+  (`vr_nav_props`: props as obstacles, their tiles rebuilt in batches on the pool), and that is the hook to extend --
+  but M3 means making the mesh account for the chunk geometry *and* reopen it where a carve goes, which is a
+  substantial task on its own, not a rebuild triggered per carve. Needs its own pass.
 - **M4: vis / room connection.** A hole through a wall should connect the two rooms: visibility (PVS marking) and
   the room/portal machinery have to see through it, so you can shoot *and navigate* into the next room.
 - **M5: arbitrary shapes, repeated carves, continuous carving.** Cylinders, capsules, sweeps; many carves; carving
