@@ -25,6 +25,7 @@
 #include "vr_brushes.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_deform.hpp"
 
 namespace qvr::deform
@@ -53,7 +54,8 @@ struct Aim
 [[nodiscard]] Aim aim(edict_t* player)
 {
     Aim a;
-    a.eye = glm::dvec3{player->v.origin[0] + player->v.view_ofs[0], player->v.origin[1] + player->v.view_ofs[1],
+    a.eye = glm::dvec3{player->v.origin[0] + player->v.view_ofs[0],
+                       player->v.origin[1] + player->v.view_ofs[1],
                        player->v.origin[2] + player->v.view_ofs[2]};
     vec3_t f{}, r{}, u{};
     AngleVectors(player->v.angles, f, r, u);
@@ -62,7 +64,7 @@ struct Aim
     {
         a.fwd = glm::dvec3{1.0, 0.0, 0.0};
     }
-    a.fwd = glm::normalize(a.fwd);
+    a.fwd  = glm::normalize(a.fwd);
     a.side = glm::normalize(glm::cross(a.fwd, glm::dvec3{0.0, 0.0, 1.0}));
     return a;
 }
@@ -82,8 +84,8 @@ enum class ShapeKind
 struct Carve
 {
     ShapeKind  kind = ShapeKind::Sphere;
-    glm::dvec3 a{0.0};    // spine start (sphere: the centre)
-    glm::dvec3 b{0.0};    // spine end (sphere: equal to a)
+    glm::dvec3 a{0.0}; // spine start (sphere: the centre)
+    glm::dvec3 b{0.0}; // spine end (sphere: equal to a)
     double     radius{0.0};
 };
 
@@ -100,7 +102,7 @@ struct Carve
 // Does the segment a..b meet the box lo..hi? (the slab method; t stays within 0..1)
 [[nodiscard]] bool segmentBox(const glm::dvec3& a, const glm::dvec3& b, const glm::dvec3& lo, const glm::dvec3& hi)
 {
-    const glm::dvec3 d = b - a;
+    const glm::dvec3 d    = b - a;
     double           tmin = 0.0, tmax = 1.0;
     for (int i = 0; i < 3; ++i)
     {
@@ -153,8 +155,8 @@ struct Carve
             const glm::dvec3 dir    = axis / len;
             const glm::dvec3 centre = (lo + hi) * 0.5;
             const double     t      = glm::dot(centre - s.a, dir);
-            const double     ext    = glm::abs(hi.x - lo.x) * glm::abs(dir.x) +
-                   glm::abs(hi.y - lo.y) * glm::abs(dir.y) + glm::abs(hi.z - lo.z) * glm::abs(dir.z);
+            const double     ext = glm::abs(hi.x - lo.x) * glm::abs(dir.x) + glm::abs(hi.y - lo.y) * glm::abs(dir.y) +
+                                   glm::abs(hi.z - lo.z) * glm::abs(dir.z);
             if (t - ext > len || t + ext < 0.0)
             {
                 return false; // (past a flat end)
@@ -169,7 +171,7 @@ struct Carve
 // view, centred there; a sphere is that point.
 [[nodiscard]] Carve carveFromView(edict_t* player, ShapeKind kind, double radius, double length)
 {
-    const Aim   a = aim(player);
+    const Aim       a = aim(player);
     const glm::vec3 start{float(a.eye.x), float(a.eye.y), float(a.eye.z)};
     const glm::vec3 dir{float(a.fwd.x), float(a.fwd.y), float(a.fwd.z)};
     const trace_t   tr = worldtrace::serverLine(start, start + dir * 8192.0f, player);
@@ -224,27 +226,36 @@ void icosphereNormals(int freq, za::Vector<glm::dvec3>& out)
     {
         freq = 4;
     }
-    const double g = 1.61803398874989484820; // the golden ratio
+    const double g     = 1.61803398874989484820; // the golden ratio
     glm::dvec3   v[12] = {
-        {-1.0, g, 0.0}, {1.0, g, 0.0}, {-1.0, -g, 0.0}, {1.0, -g, 0.0},
-        {0.0, -1.0, g}, {0.0, 1.0, g}, {0.0, -1.0, -g}, {0.0, 1.0, -g},
-        {g, 0.0, -1.0}, {g, 0.0, 1.0}, {-g, 0.0, -1.0}, {-g, 0.0, 1.0},
+        {-1.0, g, 0.0},
+        {1.0, g, 0.0},
+        {-1.0, -g, 0.0},
+        {1.0, -g, 0.0},
+        {0.0, -1.0, g},
+        {0.0, 1.0, g},
+        {0.0, -1.0, -g},
+        {0.0, 1.0, -g},
+        {g, 0.0, -1.0},
+        {g, 0.0, 1.0},
+        {-g, 0.0, -1.0},
+        {-g, 0.0, 1.0},
     };
     for (glm::dvec3& p : v)
     {
         p = glm::normalize(p);
     }
     static const int tri[20][3] = {
-        {0, 11, 5}, {0, 5, 1}, {0, 1, 7}, {0, 7, 10}, {0, 10, 11},
-        {1, 5, 9},  {5, 11, 4}, {11, 10, 2}, {10, 7, 6}, {7, 1, 8},
-        {3, 9, 4},  {3, 4, 2},  {3, 2, 6},  {3, 6, 8},  {3, 8, 9},
-        {4, 9, 5},  {2, 4, 11}, {6, 2, 10}, {8, 6, 7},  {9, 8, 1},
+        {0, 11, 5},  {0, 5, 1},  {0, 1, 7},  {0, 7, 10}, {0, 10, 11}, {1, 5, 9}, {5, 11, 4},
+        {11, 10, 2}, {10, 7, 6}, {7, 1, 8},  {3, 9, 4},  {3, 4, 2},   {3, 2, 6}, {3, 6, 8},
+        {3, 8, 9},   {4, 9, 5},  {2, 4, 11}, {6, 2, 10}, {8, 6, 7},   {9, 8, 1},
     };
     // One sub-triangle's outward normal: its corners projected to the unit sphere, the normal flipped to point away
     // from the origin (so the icosahedron's winding never matters).
-    const auto emit = [&out](const glm::dvec3& p0, const glm::dvec3& p1, const glm::dvec3& p2) {
+    const auto emit = [&out](const glm::dvec3& p0, const glm::dvec3& p1, const glm::dvec3& p2)
+    {
         const glm::dvec3 q0 = glm::normalize(p0), q1 = glm::normalize(p1), q2 = glm::normalize(p2);
-        glm::dvec3       n  = glm::normalize(glm::cross(q1 - q0, q2 - q0));
+        glm::dvec3       n   = glm::normalize(glm::cross(q1 - q0, q2 - q0));
         const glm::dvec3 mid = (q0 + q1 + q2) * (1.0 / 3.0);
         if (glm::dot(n, mid) < 0.0)
         {
@@ -256,9 +267,8 @@ void icosphereNormals(int freq, za::Vector<glm::dvec3>& out)
     {
         const glm::dvec3 a = v[tri[i][0]], b = v[tri[i][1]], c = v[tri[i][2]];
         // P(i,j) = a + (b-a)*i/freq + (c-a)*j/freq, i+j <= freq: the face's grid, split into freq^2 triangles.
-        const auto P = [&a, &b, &c, freq](int pi, int pj) {
-            return a + (b - a) * (double(pi) / freq) + (c - a) * (double(pj) / freq);
-        };
+        const auto P = [&a, &b, &c, freq](int pi, int pj)
+        { return a + (b - a) * (double(pi) / freq) + (c - a) * (double(pj) / freq); };
         for (int pi = 0; pi < freq; ++pi)
         {
             for (int pj = 0; pj + pi < freq; ++pj)
@@ -286,10 +296,10 @@ za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
         {
             return out; // degenerate: no axis
         }
-        const glm::dvec3 dir = axis / len;
-        glm::dvec3       ref = glm::abs(dir.z) < 0.9 ? glm::dvec3{0.0, 0.0, 1.0} : glm::dvec3{1.0, 0.0, 0.0};
-        const glm::dvec3 u   = glm::normalize(glm::cross(dir, ref));
-        const glm::dvec3 w   = glm::cross(dir, u);
+        const glm::dvec3 dir   = axis / len;
+        glm::dvec3       ref   = glm::abs(dir.z) < 0.9 ? glm::dvec3{0.0, 0.0, 1.0} : glm::dvec3{1.0, 0.0, 0.0};
+        const glm::dvec3 u     = glm::normalize(glm::cross(dir, ref));
+        const glm::dvec3 w     = glm::cross(dir, u);
         int              sides = detail * 6;
         if (sides < 6)
         {
@@ -302,19 +312,19 @@ za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
         const double kPi = 3.14159265358979323846;
         for (int i = 0; i < sides; ++i)
         {
-            const double     ang = 2.0 * kPi * i / sides;
-            FacetPlane       f;
-            f.n                  = glm::normalize(u * glm::cos(ang) + w * glm::sin(ang));
-            f.d                  = glm::dot(f.n, s.a) + s.radius; // a side, `radius` off the axis
+            const double ang = 2.0 * kPi * i / sides;
+            FacetPlane   f;
+            f.n = glm::normalize(u * glm::cos(ang) + w * glm::sin(ang));
+            f.d = glm::dot(f.n, s.a) + s.radius; // a side, `radius` off the axis
             out.pushBack(f);
         }
         FacetPlane endB; // the flat ends, perpendicular to the axis
-        endB.n           = dir;
-        endB.d           = glm::dot(dir, s.b);
+        endB.n = dir;
+        endB.d = glm::dot(dir, s.b);
         out.pushBack(endB);
         FacetPlane endA;
-        endA.n           = -dir;
-        endA.d           = glm::dot(-dir, s.a);
+        endA.n = -dir;
+        endA.d = glm::dot(-dir, s.a);
         out.pushBack(endA);
         return out;
     }
@@ -355,7 +365,9 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
     brushes::Brush out;
     bool           anyInside = false; // a kept face meets the inside side
     bool           anyCut    = false; // a face straddles the plane: it passed through
-    brushes::forEachPolygon(b, [&](int face, const glm::dvec3* pts, int cnt) {
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
         bool faceIn = false, faceOut = false;
         for (int i = 0; i < cnt; ++i)
         {
@@ -385,8 +397,8 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
         return out; // empty, or the plane only touched: no cut face
     }
     brushes::Face cf;
-    cf.normal    = n; // outward from the kept part, toward the discarded side
-    cf.dist      = d;
+    cf.normal = n; // outward from the kept part, toward the discarded side
+    cf.dist   = d;
     q_strlcpy(cf.texture, tex && tex[0] ? tex : "base", sizeof(cf.texture));
     brushes::defaultAlignment(cf);
     out.faces.pushBack(cf);
@@ -397,8 +409,7 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
 // the whole chunk (one clip each, so at most one more plane than the chunk had). The pieces overlap -- their union is
 // still chunk \ shape, and the overlap is coplanar with the same texture, so it draws as the chunk would -- but every
 // piece stays within maxFaces.
-za::Vector<brushes::Brush> decomposeNaive(
-    const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
+za::Vector<brushes::Brush> decomposeNaive(const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
 {
     za::Vector<brushes::Brush> pieces;
     for (const FacetPlane& f : facets)
@@ -415,8 +426,7 @@ za::Vector<brushes::Brush> decomposeNaive(
 // "chunk \ shape" as convex brushes: the sequential, disjoint walk over the shape's facets described above. A chunk the
 // shape contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces. If any piece
 // would carry more than maxFaces planes, the naive cut takes the chunk instead.
-za::Vector<brushes::Brush> decomposeChunk(
-    const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
+za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
 {
     za::Vector<brushes::Brush> pieces;
     brushes::Brush             region = chunk;
@@ -447,7 +457,8 @@ int carve(const Carve& s, int detail, int& piecesOut)
     const za::Vector<FacetPlane> facets = shapeFacets(s, detail);
     // The chunks to work on, collected first: forEach must not be edited under.
     za::Vector<int> targets;
-    brushes::forEach([&](const brushes::Brush& b) {
+    brushes::forEach([&](const brushes::Brush& b)
+    {
         glm::dvec3 lo{}, hi{};
         if (brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
         {
@@ -455,8 +466,8 @@ int carve(const Carve& s, int detail, int& piecesOut)
         }
     });
 
-    int     removed = 0;
-    piecesOut       = 0;
+    int removed = 0;
+    piecesOut   = 0;
     for (const int id : targets)
     {
         const brushes::Brush* chunk = brushes::find(id);
@@ -531,18 +542,28 @@ void carve_f(ShapeKind kind)
         detail = 4;
     }
 
-    const Carve s = carveFromView(player, kind, radius, length);
-    int         pieces = 0;
+    const Carve s       = carveFromView(player, kind, radius, length);
+    int         pieces  = 0;
     const int   removed = carve(s, detail, pieces);
     if (kind == ShapeKind::Sphere)
     {
-        Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- %d chunks cut into %d brushes\n", shapeName(kind),
-                   radius, s.a.x, s.a.y, s.a.z, removed, pieces);
+        Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- %d chunks cut into %d brushes\n",
+                   shapeName(kind),
+                   radius,
+                   s.a.x,
+                   s.a.y,
+                   s.a.z,
+                   removed,
+                   pieces);
     }
     else
     {
-        Con_Printf("deform: carved %s r=%g len=%g along the view -- %d chunks cut into %d brushes\n", shapeName(kind),
-                   radius, length, removed, pieces);
+        Con_Printf("deform: carved %s r=%g len=%g along the view -- %d chunks cut into %d brushes\n",
+                   shapeName(kind),
+                   radius,
+                   length,
+                   removed,
+                   pieces);
     }
 }
 
@@ -579,18 +600,18 @@ void chunkWall_f()
     }
 
     double distance = Cmd_Argc() > 1 ? Q_atof(Cmd_Argv(1)) : 160.0;
-    double width = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 192.0;
-    double height = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 128.0;
-    double thick = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 24.0;
-    double chunk = Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 32.0;
+    double width    = Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 192.0;
+    double height   = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 128.0;
+    double thick    = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 24.0;
+    double chunk    = Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 32.0;
     if (chunk < 4.0)
     {
         chunk = 4.0;
     }
     const char* tex = Cmd_Argc() > 6 ? Cmd_Argv(6) : brushes::currentTexture();
 
-    const Aim   a = aim(player);
-    glm::dvec3  centre = a.eye + a.fwd * distance;
+    const Aim  a      = aim(player);
+    glm::dvec3 centre = a.eye + a.fwd * distance;
 
     // Stand it on the floor (as vr_brush_here does): trace down from the centre.
     {
@@ -609,8 +630,8 @@ void chunkWall_f()
     R[1] = a.fwd;
     R[2] = glm::dvec3{0.0, 0.0, 1.0};
 
-    const int nx = int(width / chunk);
-    const int ny = int(height / chunk);
+    const int nx   = int(width / chunk);
+    const int ny   = int(height / chunk);
     int       made = 0;
     for (int i = 0; i < nx; ++i)
     {
@@ -627,8 +648,7 @@ void chunkWall_f()
             }
         }
     }
-    Con_Printf("deform: chunk wall -- %d chunks (%dx%d of %g, %g thick) %g ahead\n", made, nx, ny, chunk, thick,
-               distance);
+    Con_Printf("deform: chunk wall -- %d chunks (%dx%d of %g, %g thick) %g ahead\n", made, nx, ny, chunk, thick, distance);
 }
 
 } // namespace
@@ -639,6 +659,30 @@ void registerCommands()
     Cmd_AddCommand("vr_test_carve_sphere", carveSphere_f);
     Cmd_AddCommand("vr_test_carve_capsule", carveCapsule_f);
     Cmd_AddCommand("vr_test_carve_cylinder", carveCylinder_f);
+}
+
+// The explosions' carve (vr_deform.hpp): a sphere at the blast's point of impact, its radius
+// vr_deform_explosion_radius (0 or less: the carve is off entirely). The same cut the commands make -- silent (a
+// blast is no console command to report from), at detail 2 (the commands' default fidelity).
+void carveSphereAt(const glm::vec3& origin)
+{
+    const double radius = static_cast<double>(vr_deform_explosion_radius.value);
+    if (radius <= 0.0)
+    {
+        return;
+    }
+    if (!sv.active || !sv.worldmodel)
+    {
+        return; // no local game
+    }
+    const progs::ServerVm vm; // the server VM made current for the carve, as a console command's is
+    Carve                 s;
+    s.kind   = ShapeKind::Sphere;
+    s.radius = radius;
+    const glm::dvec3 c{static_cast<double>(origin.x), static_cast<double>(origin.y), static_cast<double>(origin.z)};
+    s.a = s.b  = c;
+    int pieces = 0;
+    carve(s, 2, pieces);
 }
 
 } // namespace qvr::deform

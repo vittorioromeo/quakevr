@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_deform.hpp" // (the explosions' world carve: qvr::deform::carveSphereAt)
 #include "decls/combat.h"
 #include "decls/base.h"
 #include "decls/dwell.h"
@@ -8102,6 +8103,9 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	bi::physicsblast (E (inflictor)->origin, damage);
 	// VR_Stealth_Blast(inflictor.origin, damage); // QVR: heard far, by its size (vr_stealth.qc)
 	qc::VR_Stealth_Blast (E (inflictor)->origin, damage);
+	// QVR: the blast carves the world (vr_deform.cpp): a sphere at the point of impact, its radius
+	// vr_deform_explosion_radius (0: off). The destructible chunks near it are cut at the sphere (DEFORMATION.md).
+	qvr::deform::carveSphereAt (E (inflictor)->origin);
 	// IsExplosionDamage = 1;
 	G->IsExplosionDamage = 1.0f;
 	// vr_limb_blast_at = inflictor.origin; // VR: the limbs near it may pop (vr_limbs.qc, vr_limbs_blast_chance)

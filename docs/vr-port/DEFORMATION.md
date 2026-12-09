@@ -121,6 +121,11 @@ Path 2 (carving arbitrary existing static walls) remains the later ambition beyo
   exact, the capsule/cylinder the spine segment against the bounds grown by the radius, conservative at the corners)
   is **cut**, not removed: it is replaced by the convex pieces of "chunk \ shape" (§4), or removed when the shape
   contains it whole. The chunks are collected first, then cut (`forEach` must not be edited under).
+- **Explosions carve too** (2026-12-09): every blast routed through the game's `T_RadiusDamage` -- a grenade's, a
+  rocket's, a monster's death -- cuts a sphere out of the chunks at its point of impact (`qvr::deform::carveSphereAt`,
+  called from `Quake/game/combat.cpp`), the same cut as the commands (§4) at detail 2 and silent (a blast is no console
+  command to report from). The radius is `vr_deform_explosion_radius` (default 36; 0 or less turns the carve off
+  entirely).
 
 ## 4. The smooth cut -- CSG tessellation (`Quake/vr/vr_deform.cpp`)
 
