@@ -1,7 +1,8 @@
 // vr_worldholes.cpp -- the blast-carved spheres in the world's existing geometry (vr_worldholes.hpp): the registry
-// (bounded, emptied by a map change), the recording (from the chunks' carve, vr_deform.cpp's carveSphereAt) and the
-// debug draw (vr_worldholes_debug: the wireframes, over the scene). The renderer's discard and collision's
-// pass-through (to come) read the registry -- see the header.
+// (bounded, emptied by a map change), the recording (from the chunks' carve, vr_deform.cpp's carveSphereAt), the
+// renderer's buffer (VR_WorldHolesBind: the solid world's shader discards the fragments inside them) and the debug
+// draw (vr_worldholes_debug: the wireframes, over the scene). Collision's pass-through (to come) reads the registry --
+// see the header.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -9,6 +10,8 @@
 #include <atomic>
 #include "server.h"
 #include "world.h"
+#include "vr_api_render.h"
+#include "vr_gfx.hpp"
 #include "vr_main.hpp"
 #include "vr_lines.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -29,8 +32,25 @@ std::atomic<int> g_count{0};
 Sphere           g_spheres[kStorage];
 int              g_generation = -1; // (-1: never synced; the first add or debugDraw stamps it)
 
-// Empties the registry when the map has changed since the last call. Main thread only (add, debugDraw): the
-// generation is the engine's, stamped at the map's load.
+// The renderer's buffer (VR_WorldHolesBind): the spheres as the world's shaders read them (QVR_WORLD_HOLES_BUFFER,
+// vr_glsl_surface.h), uploaded when the registry has changed. Binding 7 is free for the world (the alias shaders'
+// FaceBuffer is LAYERED-only; 5 and 6 are the bound path's array commands, rebound per flush, r_world_arrays.c).
+constexpr unsigned kHoleBinding = 7;
+
+unsigned           g_version  = 1; // the registry's change count (main thread: add, clearIfNewMap)
+unsigned           g_uploaded = 0; // the version g_holeBuffer holds (0: never uploaded)
+gfx::StorageBuffer g_holeBuffer;
+
+// The upload's staging: the count (then three pads, the vec4s' alignment), then the spheres' centre and radius
+// (xyz, w; the Sphere's own layout).
+struct Upload
+{
+    unsigned header[4];
+    float    data[4 * kStorage];
+};
+
+// Empties the registry when the map has changed since the last call. Main thread only (add, debugDraw, the
+// renderer's VR_WorldHolesBind and VR_WorldHolesCount): the generation is the engine's, stamped at the map's load.
 void clearIfNewMap()
 {
     const int gen = worldGeneration();
@@ -38,7 +58,24 @@ void clearIfNewMap()
     {
         g_count.store(0, std::memory_order_release);
         g_generation = gen;
+        ++g_version; // the renderer's bind uploads the emptied registry again
     }
+}
+
+void uploadSpheres()
+{
+    Upload    u{};
+    const int n = g_count.load(std::memory_order_acquire);
+    u.header[0] = static_cast<unsigned>(n);
+    for (int i = 0; i < n; ++i)
+    {
+        const Sphere& s   = g_spheres[i];
+        u.data[4 * i + 0] = s.center.x;
+        u.data[4 * i + 1] = s.center.y;
+        u.data[4 * i + 2] = s.center.z;
+        u.data[4 * i + 3] = s.radius;
+    }
+    gfx::upload(g_holeBuffer, &u, sizeof(u.header) + static_cast<za::SizeT>(n) * 4 * sizeof(u.data[0]));
 }
 
 } // namespace
@@ -66,6 +103,7 @@ void add(const glm::vec3& center, float radius)
     }
     g_spheres[n] = Sphere{center, radius};
     g_count.store(n + 1, std::memory_order_release);
+    ++g_version; // the renderer's bind uploads again (VR_WorldHolesBind)
 }
 
 int count()
@@ -134,6 +172,28 @@ void debugDraw()
             }
         }
     }
+}
+
+// The renderer's bridge (vr_api_render.h): R_DrawBrushModels_Real binds the spheres' buffer (kHoleBinding) before
+// the world's draws; the solid world's shader discards the fragments inside them (QVR_WORLD_HOLES_DISCARD). Main
+// thread (the renderer's): the sync keeps the registry the new map's, and the buffer uploads when it has changed.
+extern "C" void VR_WorldHolesBind(void)
+{
+    clearIfNewMap();
+    if (g_version != g_uploaded)
+    {
+        g_uploaded = g_version;
+        uploadSpheres();
+    }
+    gfx::bindStorage(kHoleBinding, g_holeBuffer);
+}
+
+// ... how many are recorded (r_world.c: the pre-pass's program, while any are). Main thread (the renderer's); the
+// sync keeps the count the new map's.
+extern "C" int VR_WorldHolesCount(void)
+{
+    clearIfNewMap();
+    return count();
 }
 
 } // namespace qvr::worldholes

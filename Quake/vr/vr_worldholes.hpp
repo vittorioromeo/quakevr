@@ -22,12 +22,13 @@ struct Sphere
 
 // Records one blast's sphere (server side, from carveSphereAt). vr_worldholes 0: nothing recorded. At the cap
 // (vr_worldholes_max; the storage holds 256): the newest is dropped -- the chunks' carve still runs. A map change
-// (a new worldGeneration) empties the registry; the main-thread paths (add, debugDraw) do the clearing.
+// (a new worldGeneration) empties the registry; the main-thread paths (add, debugDraw, the renderer's
+// VR_WorldHolesBind and VR_WorldHolesCount) do the clearing.
 void add(const glm::vec3& center, float radius);
 
 // The live spheres. count() is atomic -- safe from any thread (each sphere is fully written before count's
 // release-store sees it); the array never moves, so sphere(i)'s copy is sound while i < count(). forEach calls fn
-// on each live sphere (the renderer's per-frame uniform upload and collision's point queries, to come).
+// on each live sphere (collision's point queries, to come).
 [[nodiscard]] int    count();
 [[nodiscard]] Sphere sphere(int i);
 

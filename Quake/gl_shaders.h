@@ -834,6 +834,7 @@ QVR_WORLD_VS_DECALREACH // QVR: questopt5-15, w 0 on the world's faces no live m
 static const char world_depth_fragment_shader[] =
 FRAMEDATA_BUFFER
 WORLD_CALLDATA_BUFFER
+QVR_WORLD_HOLES_BUFFER // QVR: the blast-carved spheres (vr/vr_worldholes.cpp): the discard in QVR_WORLD_DEPTH_FS_MAIN
 PARALLAX_FUNCTIONS
 QVR_PARALLAX_DEPTH_OUT // PDO 1
 "\n"
@@ -842,6 +843,25 @@ QVR_PARALLAX_DEPTH_OUT // PDO 1
 "layout(location=12) flat in float in_pdepth;\n"
 "\n"
 QVR_WORLD_DEPTH_FS_MAIN;
+// QVR END
+
+// QVR BEGIN: the opaque world's depth pre-pass while the blast-carved spheres are recorded (glprogs.world_depth_holes,
+// r_world.c; vr/vr_worldholes.cpp): the vertex-only glprogs.world_depth kept for when none are (its depthonly form is
+// the bound path's fast one, r_world_arrays.c) -- the pre-pass must discard the holes' fragments too, else their depth
+// keeps what is behind them occluded. No gl_FragDepth of its own (the vertex shader's depths, as the vertex-only pass
+// gave: the invariant depth matching holds); the one output is written and masked off (the pre-pass draws with the
+// colour mask off, r_world.c).
+static const char world_depth_holes_fragment_shader[] =
+QVR_WORLD_HOLES_BUFFER
+"\n"
+"layout(location=2) in vec3 in_pos;\n"
+"layout(location=0) out vec4 qvr_holes_depth;\n"
+"\n"
+"void main()\n"
+"{\n"
+QVR_WORLD_HOLES_DISCARD
+"	qvr_holes_depth = vec4(0.0);\n"
+"}\n";
 // QVR END
 
 static const char world_fragment_shader[] =
@@ -889,6 +909,12 @@ SHADOW_FUNCTIONS // QVR
 AO_FUNCTIONS // QVR
 WORLD_CALLDATA_BUFFER
 WORLD_INSTANCEDATA_BUFFER
+// QVR BEGIN: the blast-carved spheres (vr/vr_worldholes.cpp): the solid world's holes -- a fragment inside one is
+// discarded (QVR_WORLD_HOLES_DISCARD, below in main); the solid forms only (the water's and the fences': later)
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n"
+QVR_WORLD_HOLES_BUFFER
+"#endif\n"
+// QVR END
 NOISE_FUNCTIONS
 LIQUID_FUNCTIONS // QVR
 "\n"
@@ -974,6 +1000,12 @@ QVR_WORLD_FS_LITE // QVR: the ES lite world's features compiled out of main (VR_
 "	facing = dot(facing, EyePos - in_pos) < 0. ? -facing : facing;\n"
 "	QVR_MP vec3 specular_light = vec3(0.); // QVR: dynamic lights' sheen, added over the texture\n"
 "	QVR_MP vec3 specular_map = vec3(1.); // QVR: an external pack's specular map's colour here (QVR_WORLD_FS_LIGHT)\n"
+// QVR END
+// QVR BEGIN: the blast-carved spheres (vr/vr_worldholes.cpp): a solid fragment inside one is discarded -- the hole.
+// After the derivatives above (their convention), before any texture read below
+"#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n"
+QVR_WORLD_HOLES_DISCARD
+"#endif\n"
 // QVR END
 "#if BINDLESS\n"
 "	sampler2D NormalTex = sampler2D(in_nmsampler.xy); // QVR\n"

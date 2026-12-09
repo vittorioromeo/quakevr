@@ -677,6 +677,7 @@ typedef struct glprogs_s {
 	GLuint		skystencil;
 	GLuint		world_depth;		// QVR: the opaque world's depth pre-pass (r_world.c)
 	GLuint		world_depth_pdo;	// QVR: ... bounding its parallax hits' depth (vr_parallax_depth_write)
+	GLuint		world_depth_holes;	// QVR: the opaque world's depth pre-pass while the blast-carved spheres are recorded (vr/vr_worldholes.cpp): the holes' fragments discarded too, else their depth keeps what is behind them occluded
 	GLuint		skylayers[2];		// [dither]
 	GLuint		skycubemap[2][2];	// [anim][dither]
 	GLuint		skyboxside[2];		// [dither]

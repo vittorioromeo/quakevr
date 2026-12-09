@@ -189,6 +189,30 @@
     "	#define QVR_PDO 0\n"                                                               \
     "#endif\n"
 
+// The blast-carved spheres (the hybrid's overlay half, vr/vr_worldholes.cpp): a blast records a sphere in the world's
+// existing geometry, and the solid world's fragments inside one are discarded -- the hole. The buffer (binding 7, free
+// for the world: the alias shaders' FaceBuffer is LAYERED-only): the count, then three pad uints so the vec4s start
+// 16-aligned (std430), then the spheres' centre and radius (xyz, w). Bound per world draw (VR_WorldHolesBind,
+// r_world.c); the count is 0 when no blast has gone off, and the loop runs no time.
+#define QVR_WORLD_HOLES_BUFFER                                             \
+    "layout(std430, binding=7) restrict readonly buffer WorldHoleBuffer\n" \
+    "{\n"                                                                  \
+    "	uint hole_count;\n"                                                  \
+    "	uint hole_pad0, hole_pad1, hole_pad2;\n"                             \
+    "	vec4 holes[];\n"                                                     \
+    "};\n"
+
+// The discard itself: a fragment whose world position (in_pos, the world vertex shader's) is inside any sphere. The
+// shaders take their derivatives before any discard (world_fragment_shader's dpdx/dpdy's comment); this is the
+// discard's place: after them, before any texture read.
+#define QVR_WORLD_HOLES_DISCARD                                      \
+    "	for (uint i = 0; i < hole_count; ++i)\n"                       \
+    "	{\n"                                                           \
+    "		vec3 hole_delta = in_pos - holes[i].xyz;\n"                   \
+    "		if (dot(hole_delta, hole_delta) < holes[i].w * holes[i].w)\n" \
+    "			discard;\n"                                                  \
+    "	}\n"
+
 // the opaque world's depth pre-pass with pixel depth offset (glprogs.world_depth_pdo, r_world.c): the shading pass
 // then passes only where its depth is as far as the pre-pass's or nearer, so the pre-pass writes how far the
 // parallax mapping's hits can be at most (ParallaxReach, a little more; the shading pass's hit is never further), not
@@ -196,7 +220,7 @@
 // shade again under nearer surfaces there (a few units), and the shading pass writes the hits' real depth.
 #define QVR_WORLD_DEPTH_FS_MAIN                                                                                                    \
     "void main()\n"                                                                                                                \
-    "{\n"                                                                                                                          \
+    "{\n" QVR_WORLD_HOLES_DISCARD                                                                                                  \
     "	gl_FragDepth = gl_FragCoord.z;\n"                                                                                            \
     "	if (in_pdepth > 0. && Parallax2.w > 0.)\n"                                                                                   \
     "	{\n"                                                                                                                         \
