@@ -627,3 +627,36 @@ awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on s
 pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
 `geomodoff` (vr_geomod 0: one shape).
 - The probe also counts brush entities at their spawn place (func_wall, doors, platforms: `worldtrace::world`), so a light sitting on one keeps its cone; e1m5 still drops all 5. Per-light check (96 units off each dropped light, anchor 0, one frame each) on e1m2 (6), e1m6 (5), ad_sepulcher (17): no real lamp cone seen (a few are aimed at rune plaques from mid-air; many AD views framed no cone or lay in lava).
+
+## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
+
+His words: "automated tests for multiplayer? E.g. two players entering a networked game, shooting something, and
+verifying that the shot is correctly registered by both clients ... paying particular care to having fast start-up
+times".
+
+- **Where start-up went** (each scenario now prints `mp_time: <test> joined J play P quit Q total T`, the suite a table
+  at its end; `summary.json` "timeline"): half the default suite (827 s of 1683) was players joining, ~5.5-7 s a
+  scenario. Per client: NetQuake's `NET_Slist_f` LAN scan before every `connect` to an address (1.5 s), the clients
+  started only after the server's map was up (~1 s of their own start-up in series), a dedicated server's "start" map
+  first (0.3-0.5 s), the map's load ~1.2-1.7 s (mostly the progs' 323 precached models: a bespoke small map,
+  vrtesthall measured, saves only 0.24 s, so none was made).
+- **Changed:** `net_main.c` NET_Connect skips the LAN scan for a numeric address (`a.b.c.d[:port]`; a player's
+  `connect 192.168.x.y` joins 1.5 s sooner too); `host.c`: a dedicated server honours `-nostartmap`; `mp_test.py
+  join()` starts A and B while the server loads; connects by 127.0.0.1. `QVR_MP_SLOWSTART=1` (or a comma list of
+  `join,connect,startmap`) restores the old start for A/B. mp_lockstep_dm (connect) and mp_geomod (connect, join)
+  start as before (`SLOW_START_TESTS`): their play depends on the level's clock at the start (failed fast, passed
+  slow).
+- **Numbers** (default suite, before/after, a busy machine both times): joined median 6.8 -> 4.8 s, faster in 76 of
+  92; joined sum 827 -> 655 s; total median 12.0 -> 10.8 s, suite 1683 -> 1613 s (+35 s of the two new scenarios).
+  mp_coop alone: joined 5.4 -> 2.7-3.2 s, total 8.5 -> 5.8-6.2 s.
+- **New:** `mp_shoot` (~15 s) and `mp_shoot_lag` (B 150 ms each way, ~20 s): flat A and B on a dedicated e1m1
+  (`nomonsters 1`, `vr_debug_shots 1`): B kills a grunt both clients draw (server damage lines and death, both kill
+  counts, `kills=` in vr_mp_status; gibs on every hit via `vr_smallgibs_full_damage 1`, drawn and heard by both; the
+  death sound heard by both); A breaks a large crate (server "crate: breaks", both hear it, draw the planks); A hurts B
+  (B's own health = the server's, pain heard by both) and kills him (death heard by both). 32 checks each.
+- **`mp_test.py smoke`**: mp_netsafe, mp_coop, mp_shoot, mp_shoot_lag in ~45-55 s.
+- **Found:** under jitter a client drops a reordered unreliable datagram whole (`net_dgrm.c`: only the server takes
+  stale moves), and its one-shot sounds with it: at 20 ms jitter B missed the crate break and pain sounds. So
+  mp_shoot_lag runs without jitter; the drop is a real gap (BACKLOG candidate).
+- **Test:** smoke 3x passed (after the last fixes; one run before them lost a coop walk to a 537 ms hitch). Suite
+  failures as on next, plus timing-sensitive ones fixed or kept slow (above).

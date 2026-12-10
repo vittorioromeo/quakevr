@@ -39,6 +39,25 @@ def fields(line):
 # Each finished scenario's client links through a proxy: (test, Proxy.window over the whole run) (mp_test.py suite's
 # byte table, MP_PLAN B7).
 LINKS = []
+# (mpfast) Each finished scenario's "mp_time:" line (mp_test.py suite's time table).
+TIMES = []
+# (mpfast) QVR_MP_SLOWSTART=1: the scenarios start as before mpfast, to compare (A/B): the clients started once the
+# server is up (mp_test.py join: part "join"), a connect by name (localhost: the LAN scan first: "connect"), a dedicated
+# server's "start" map ("startmap"); a comma list of parts: only those.
+SLOW_PARTS = set(os.environ.get("QVR_MP_SLOWSTART", "").split(","))
+
+
+# (mpfast) Scenarios whose play depends on the level's clock at their start (not on a condition), started as before:
+# mp_lockstep_dm (its two runs' step 720 apart, 3 runs of 3 fast; 4 of 4 passed with the connect by name), mp_geomod
+# (B off his spot at the hole, 4 of 4 fast and 2 of 3 with only the connect slow; passed started as before). Until they
+# wait on what they need.
+SLOW_START_TESTS = {"mp_lockstep_dm": ("connect",), "mp_geomod": ("connect", "join")}
+
+
+def slowstart(part, test=None):
+    """(mpfast) True: this part of the start-up as before mpfast, for `test` (SLOW_START_TESTS) or every one
+    (QVR_MP_SLOWSTART)."""
+    return "1" in SLOW_PARTS or part in SLOW_PARTS or part in SLOW_START_TESTS.get(test, ())
 
 # The kinds of B12's byte table (vr_net_bytes's fields): the snapshot's entries (the player state, entities, avatars, the
 # walk's state, the armed humanoids' poses, its header) and what goes outside it.
@@ -243,6 +262,7 @@ class Instance:
         self.log = os.path.join(session.out, name + ".log")
         self.inbox = os.path.join(session.out, name + ".inbox")
         self.proc = None
+        self.joined = False  # (mpfast: its first join stamped in the session's timeline)
         self.lines = []
         self.pos = 0
         self.part = ""
@@ -254,7 +274,8 @@ class Instance:
             # (testspeed: no start-up map, the vrstart hub a VR game loads before anything: 6 s per game before its
             # connect or map command could run; a listen host's "disconnect;" in join() is then a no-op;
             # QVR_MP_STARTMAP=1: the hub as before, to compare)
-            ] + ([] if os.environ.get("QVR_MP_STARTMAP") == "1" else ["-nostartmap"]) + [
+            # (mpfast: a dedicated server's too: no "start" map before the test's own; QVR_MP_SLOWSTART: as before)
+            ] + ([] if os.environ.get("QVR_MP_STARTMAP") == "1" or (slowstart("startmap") and self.dedicated) else ["-nostartmap"]) + [
             ] + ([] if self.bind_any else ["-ip", "127.0.0.1"]) + [
             "-port", str(self.port)] + ([] if self.sound else ["-nosound"]) + (
             [] if self.autoexec else ["-noautoexec"])
@@ -306,6 +327,7 @@ class Instance:
         self.s.note("%s: started (pid %d, port %d%s)" % (
             self.name, self.proc.pid, self.port,
             ", dedicated" if self.dedicated else ", flat" if self.flat else ", VR mock"))
+        self.s.stamp("%s started" % self.name)
         return self
 
     def cmd(self, text):
@@ -354,6 +376,9 @@ class Instance:
             self.read()
             hit = self.find(pattern, after)
             if hit:
+                if not self.joined and "mp_event:" in hit[1] and " joined " in hit[1]:
+                    self.joined = True
+                    self.s.stamp("%s joined" % self.name)
                 return hit
             if self.proc and self.proc.poll() is not None:
                 # (mpopen: its last lines in the failure -- a bind refused, an error at start -- not only its exit)
@@ -436,6 +461,11 @@ class Session:
         self.next_port = port + 1
         self.time_scale = time_scale
         self.instances = []
+        # (mpfast) the scenario's timeline: seconds since this session began at each game's start, each game's first
+        # join (its first "mp_event: ... joined" a wait matched), the scenario's end and the games' quits
+        # (summary.json "timeline"; the line "mp_time: ...")
+        self.t0 = time.monotonic()
+        self.timeline = []
         self.proxies = []
         self.checks = []
         self.metrics = {}
@@ -505,7 +535,8 @@ class Session:
         return self.next_port
 
     def connect_cmd(self, inst):
-        return "connect 127.0.0.1:%d" % inst.target
+        # (mpfast: QVR_MP_SLOWSTART=1, the start-up as before, to compare: by name, NetQuake's 1.5 s LAN scan first)
+        return "connect %s:%d" % ("localhost" if slowstart("connect", self.test) else "127.0.0.1", inst.target)
 
     def check(self, name, ok, detail=""):
         self.checks.append((name, bool(ok), detail))
@@ -542,7 +573,22 @@ class Session:
         self.check("every game kept to loopback (vr_mp_room/vr_mp_rendezvous, no NET SAFETY refusals)", not problems,
                    "; ".join(problems))
 
+    def stamp(self, label):
+        """(mpfast) `label` at this moment in the scenario's timeline (seconds since the session began)."""
+        self.timeline.append((label, round(time.monotonic() - self.t0, 2)))
+
+    def time_line(self):
+        """(mpfast) "mp_time: <test> joined <s> play <s> quit <s> total <s>": the last of the games' first joins (the
+        players in; "-": none joined), the scenario's play after it, the checks and quits at the end."""
+        at = dict(self.timeline)
+        joins = [t for label, t in self.timeline if label.endswith(" joined")]
+        joined = max(joins) if joins else None
+        end, total = at.get("scenario done", 0.0), at.get("games quit", 0.0)
+        return "mp_time: %s joined %s play %.1f quit %.1f total %.1f" % (
+            self.test, "%.1f" % joined if joined is not None else "-", end - (joined or 0.0), total - end, total)
+
     def finish(self, failure=None):
+        self.stamp("scenario done")
         if failure:
             self.check("scenario", False, str(failure))
         self.check_net_safety()
@@ -585,6 +631,10 @@ class Session:
         if alive or held:
             self.note("left over after the scenario: games %s, ports %s held" % (alive or "-", held or "-"))
             print("  note: %s: left over: games %s, ports %s held" % (self.test, alive or "-", held or "-"), flush=True)
+        self.stamp("games quit")
+        self.metric("timeline", self.timeline)
+        TIMES.append(self.time_line())
+        print(TIMES[-1], flush=True)
         passed = sum(1 for c in self.checks if c[1])
         failed = len(self.checks) - passed
         summary = {"test": self.test, "passed": passed, "failed": failed,
