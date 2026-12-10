@@ -23,8 +23,12 @@
 #pragma once
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Vector.hpp"
+
+#include <glm/vec3.hpp>
 
 struct qmodel_s;
+struct texture_s;
 
 namespace qvr::geomodwater
 {
@@ -45,6 +49,20 @@ void settleNext();
 void reupload();
 // Whether `m` is a flood surface's model (the runtime brushes' own passes leave it out as theirs).
 [[nodiscard]] bool isFloodModel(const struct qmodel_s* m);
+
+// (geomodwater2) The settled floods' surface polygons for the liquids' wave mesh (vr_water.cpp syncFloods): one way
+// up each (the mesh adds the other), at the liquid's level, with its texture and its rise; meshGeneration changes each
+// time they do (a working out applied, a rise settled, a reset), meshEpoch each time the rises are numbered anew.
+struct MeshFace
+{
+    za::Vector<glm::vec3> poly;
+    const ::texture_s*    tex      = nullptr;
+    int                   contents = 0;
+    int                   rise     = 0;
+};
+void                  meshFaces(za::Vector<MeshFace>& out);
+[[nodiscard]] za::U32 meshGeneration();
+[[nodiscard]] za::U32 meshEpoch();
 
 struct Stats
 {
