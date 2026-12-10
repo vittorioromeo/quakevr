@@ -30,6 +30,7 @@ extern cvar_t vr_flat_dlss_mode;
 extern cvar_t vr_flat_dlss_jitter_sign;
 extern cvar_t vr_flat_dlss_fg;
 extern cvar_t vr_flat_model_fov;
+extern cvar_t vr_flat_wall_memo;
 extern cvar_t vr_flat_crouch_trace;
 extern cvar_t vr_flat_pitch_up;
 extern cvar_t vr_flat_pitch_down;

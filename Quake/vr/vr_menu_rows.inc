@@ -16204,6 +16204,15 @@ QVR_CYCLE(vr_flat_reload_pose,
 QVR_TOGGLE(vr_flatplay_debug,
            "Flatscreen Play Print",
            "Prints each E and V press, and where the flatscreen hands are, to the console.")
+QVR_CYCLE(vr_flat_wall_memo,
+          "Flatscreen: Wall Search Memo",
+          "vr_flat_wall_memo: the flatscreen gun's searches against a wall (the way back, the tilt, the slide: ~1,300 lines "
+          "traced a pose) made once a frame and kept for the frame's other poses made from the same view and hands (On); "
+          "made for every pose, three a frame (Off: the A/B); or both, compared (Check: a difference printed as "
+          "\"flatmemo: differ\"; Wall Search Memo Report counts them).",
+          {0.f, "Off"},
+          {1.f, "On"},
+          {2.f, "Check"})
 QVR_TOGGLE(
     vr_flat_kick_debug,
     "Show Front Kick Spot",
