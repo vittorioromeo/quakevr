@@ -756,3 +756,46 @@ and pain sounds.
   33/0, 50 ms 33/0; smoke, mp_version, mp_bandwidth, mp_jitter, mp_fuzz, mp_coop_lag, changelevel_signon pass.
 - **Open:** a QC MSG_BROADCAST message that sets state (not an event) is applied late too when its datagram came late
   (as one in order on a slower link would be); a newer one read before it is then overridden. None known in the progs.
+
+## geomodquest2: the rubble's model uploads off the Quest's frame; the long frames explained (branch agent/geomodquest2, 2026-12-10)
+
+Follow-up to geomodquest (above). Measured with the hitch log (`vr_profile 1; vr_profile_hitch 1.5`, its scopes in
+logcat) and `vr_frame_log` around each blast, plus the whole logcat beside it.
+- **Rubble: the alias pool's write unsynchronized** (`gl_mesh.c`, `vr/iw/gl_mesh_pools.c`). The first rubble of a
+  texture loads its alias model, whose mesh went into the 64 MB alias pool with `glBufferSubData`, a copy of the whole
+  pool on Adreno while frames in flight use it (3-360 ms). It now goes through `GL_WriteBufferRange` (`gl_rmisc.c`,
+  the runtime brushes' write moved there from `r_brush_runtime.c`: one helper for both; mapped unsynchronized on
+  Android, `glBufferSubData` on the PC). A freed pool block rests 4 host frames before it is taken again (`meshresting`,
+  as a brush slot does); when nothing fits and blocks rest, or the map's models are all freed, the GPU is waited for
+  (`glFinish`) and they are all given back (`r_alias_pool_info` prints the resting count). The `rubble` step: 0.5-360
+  -> 0.6-2.4 ms. Making the models ahead was not needed (and would cost a skin and normal map per texture a map).
+- **Skin normal maps posted in play not waited for:** SCR_UpdateScreen joined every skin normal-map job before drawing
+  (`VR_LoadJobsJoin`); a rubble model's skin waited behind the job pool's whole queue. Now `VR_LoadJobsJoinFrame`:
+  a load's posts are all waited for as before (the map's first frame has its normal maps); with only in-play posts
+  left (`SCR_InPlay`: a rubble's, a cut limb's), those done are committed and the rest drawn flat a frame or a few.
+  It turned out not to be what the long frames were (below), but the wait was real.
+- **Multi-second frames: the OS, not the game.** The unworn headset went to sleep 5.4 s after the run script's last
+  wake key (`VrPowerManagerService: HEADSET_UNMOUNTED to WAITING_FOR_SLEEP_MSG`, `Going to sleep`): the app paused in
+  SDL's poll (the hitch log's `input` 4.7-5.2 s) until the next key, sent every 10 s. With a key every 3 s
+  (`scratch/gq2_runB.sh`): none in 32 cases. One launch lost its session to the runtime (`session STOPPING`, `IDLE`)
+  before its three rockets: the same unworn-headset cause.
+- **Open: 95-357 ms GPU-bound frames** after three rockets (every run), sometimes a rocket or grenade on vrstart:
+  the CPU waits for the GPU (`xrBeginFrame` 70-85 ms, then the frame fence in `GL_AcquireFrameResources`, now the
+  profile scope `frame fence wait`, 90-324 ms; the compositor's `FenceChecker: wait timed out after 100 msec`). Not the
+  rubble (`vr_geomod_rubble 0`: same), not dynamic lights (`r_dynamic 0`: same); the carve's CPU steps are 5 ms at
+  most there. The GPU-side cause is not pinned: next suspect the runtime brushes' lightmap `glTexSubImage2D` into the
+  in-use lightmap atlas (a GPU-side copy on Adreno?), tested with those uploads skipped; a RenderDoc/Perfetto GPU
+  capture would say.
+- **Quest 3** (release APK, unworn, real time, wake key every 3 s; geomodquest -> now, worst carve frame ms, median
+  (max) of 3 -> 5-6 runs): vrstart rocket 9.8 (12.2) -> 2.3 (9.1), grenade 3.3 (11.1) -> 5.6 (6.8), three rockets
+  250 (362) -> 5.3 (6.2); e1m1 rocket 4.8 (50.1) -> 1.1 (1.2), grenade 1.9 (2.9) -> 0.9 (1.4), three rockets 7.2
+  (8.0) -> 2.0 (2.1). Every case under 13.9 ms in every run. Frame CPU worst (the whole frame less the runtime's
+  waits) median: vrstart 24/17/349, e1m1 13/10/147 (the GPU-bound frames above). geomodkinds' materials changed the
+  craters since geomodquest (e1m1 rocket 28 -> 9 brushes, vrstart three rockets 152 -> 113): new hashes, stable
+  across runs (vrstart 50f74efa.., 3613ff8e..; e1m1 4e01bb74.., 16e561a1..).
+- **PC:** the writes unchanged (`glBufferSubData`); geomodperf_test's median worst carve frames e1m1 grenade 0.41 ms,
+  three rockets 0.68 (budget 5; geomodquest's 0.66, 0.84).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 26/0, geomod_test 14/0, geomodphys_test 21/0,
+  geomodvoid_test 9/0, permdecal_test PASS, run_baseline targeted (animsmooth, reload_magcollide, selfchecks,
+  vrtrailer, reload_gunshape, teleporter_edges) pass; `scratch/gq2_pool_smoke.sh` (pools off and on, a map change, a
+  grenade's rubble: no blocks lost, resting given back).

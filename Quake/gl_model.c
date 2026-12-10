@@ -3756,7 +3756,9 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	}
 	{
 		VR_TRACY_SCOPE("alias skins");
+		VR_ProfileBegin ("alias skins"); // QVR (geomodquest2): a model loaded in play (a rubble's) in the hitch log
 		VR_TIMED ("  their skins (textures, normal maps)", pskintype = (daliasskintype_t *) Mod_LoadAllSkins (pheader->numskins, pskintype)); // QVR: load timing
+		VR_ProfileEnd ();
 	}
 	// QVR END
 
@@ -3792,7 +3794,9 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	// QVR BEGIN: the skins' normal maps, in a Tracy zone
 	{
 		VR_TRACY_SCOPE("alias skin normal maps");
+		VR_ProfileBegin ("alias skin normal maps"); // QVR (geomodquest2)
 		VR_LoadSkinNormalMaps (loadmodel, pheader, pinstverts, pintriangles); // QVR: the skins' normal maps, their islands from these
+		VR_ProfileEnd ();
 	}
 	// QVR END
 
@@ -3843,7 +3847,9 @@ static void Mod_LoadAliasModel (qmodel_t *mod, void *buffer)
 	// QVR BEGIN: a Tracy zone; load timing
 	{
 		VR_TRACY_SCOPE("alias draw lists");
+		VR_ProfileBegin ("alias draw lists"); // QVR (geomodquest2): its mesh made and uploaded
 		VR_TIMED ("  their draw lists", GL_MakeAliasModelDisplayLists (mod, pheader)); // QVR: load timing
+		VR_ProfileEnd ();
 	}
 	// QVR END
 

@@ -720,6 +720,35 @@ GLuint GL_CreateBuffer (GLenum target, GLenum usage, const char *name, size_t si
 	return buffer;
 }
 
+// QVR BEGIN (geomodquest2): the unsynchronized range write, shared by the runtime brushes and the alias mesh pools
+/*
+====================
+GL_WriteBufferRange -- QVR (geomodquest, geomodquest2)
+
+A range of the buffer bound to target written, one no draw in flight reads (the caller's promise: a runtime brush's
+free slot, an alias mesh pool's rested block). A glBufferSubData into a buffer the frames in flight draw from is a
+copy of the whole buffer on the Quest's Adreno (the world's vertices: 15-25 ms a brush; QUEST_OPTIMISATIONS.md, "the
+frame buffers' uploads"); mapped unsynchronized it is not. The PC's drivers take the glBufferSubData without a copy:
+unchanged there.
+====================
+*/
+void GL_WriteBufferRange (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)
+{
+#ifdef __ANDROID__
+	void *p = GL_MapBufferRangeFunc (target, offset, size, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
+#else
+	void *p = NULL;
+#endif
+	if (!p)
+	{
+		GL_BufferSubDataFunc (target, offset, size, data);
+		return;
+	}
+	memcpy (p, data, size);
+	GL_UnmapBufferFunc (target);
+}
+// QVR END
+
 /*
 ====================
 GL_BindBuffer
@@ -1080,7 +1109,12 @@ void GL_AcquireFrameResources (void)
 	if (frame->fence)
 	{
 		GLuint64 timeout = 1ull * 1000 * 1000 * 1000; // 1 second
-		GLenum result = GL_ClientWaitSyncFunc (frame->fence, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
+		// QVR BEGIN (geomodquest2): the CPU waiting for the GPU's frame before last, in a profile scope (the hitch log names it)
+		GLenum result;
+		VR_ProfileBegin ("frame fence wait");
+		result = GL_ClientWaitSyncFunc (frame->fence, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
+		VR_ProfileEnd ();
+		// QVR END
 		if (result == GL_TIMEOUT_EXPIRED)
 			glFinish ();
 		else if (result == GL_WAIT_FAILED)
