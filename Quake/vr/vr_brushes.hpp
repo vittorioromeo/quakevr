@@ -39,6 +39,7 @@ namespace qvr::brushes
 
 constexpr const char* className   = "func_qvr_brush";
 constexpr const char* modelPrefix = "*qvrbrush/"; // + the id
+constexpr const char* groupPrefix = "*qvrgroup/"; // + the group's index + 1 (geomodcap2: a cell's world pieces)
 constexpr int         maxFaces    = 16;           // a brush's planes (its lightmap strip has a texel each)
 
 // One plane of a convex brush: its outward normal and distance (dot(p, normal) <= dist inside), world space; the
@@ -177,10 +178,12 @@ bool change(int id, const Brush& b);
 // Removed with its entity.
 bool                       remove(int id);
 [[nodiscard]] const Brush* find(int id);
-[[nodiscard]] int          ofEntity(int num);              // the brush entity `num` is (0: none)
-[[nodiscard]] int          ofModel(const char* modelName); // the brush whose model is named so (0: none; no search)
-[[nodiscard]] int          entityOf(int id);               // its entity (0: none)
-[[nodiscard]] int          count();
+[[nodiscard]] int          ofEntity(int num); // the brush entity `num` is (0: none)
+// ... a group's entity's (geomodcap2: a cell's world pieces): its piece nearest `at` (world space: a trace's end)
+[[nodiscard]] int ofEntityAt(int num, const glm::vec3& at);
+[[nodiscard]] int ofModel(const char* modelName); // the brush whose model is named so (0: none; no search)
+[[nodiscard]] int entityOf(int id);               // its entity (0: none)
+[[nodiscard]] int count();
 // How many the map has room for at once (geomodcap): the budget's slots (vr_brush_budget_mb; the reserve grows to them
 // as brushes come) and the models' lists' room (an id a model).
 [[nodiscard]] int capacity();
@@ -274,6 +277,10 @@ bool bakeShape(const Brush& b, BakeShape& out);
 
 [[nodiscard]] bool    isRuntime(const qmodel_t* model);
 [[nodiscard]] za::U32 revision(const qmodel_t* model); // changes each time its model is made again (0: not one)
+// geomodcap2: a group's model (`*qvrgroup/<n>`: the world pieces of a cell of the world as one model and one entity):
+// each shown piece's hull 0 planes (outward, world space: the model's), a convex part each (Box3D's mover pieces).
+// False: not a group's model.
+bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
 
 // vr_hull's narrower box (vr_hull_width) against a brush entity: Quake 2's box against convex planes (the brush's and
 // its axial bevels), in its model's space from `start` to `end`; Quake's trace (the 1/32 back-off). False: not a

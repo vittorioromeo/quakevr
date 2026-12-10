@@ -683,7 +683,26 @@ namespace
 {
     za::Vector<b3HullData*> hulls;
     const hull_t&           hull = model->hulls[0];
-    if (hull.clipnodes && hull.planes)
+    // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
+    // pieces chained: its solid leaves would be many more)
+    const bool group = brushes::forEachPart(model,
+                                            [&](const za::Vector<glm::dvec4>& planes)
+    {
+        za::Vector<HalfSpace> path;
+        for (const glm::dvec4& p : planes)
+        {
+            path.pushBack({glm::dvec3{p}, p.w});
+        }
+        const za::Vector<b3Vec3> points = corners(path, world->m2u);
+        if (points.size() >= 4)
+        {
+            if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+            {
+                hulls.pushBack(h);
+            }
+        }
+    });
+    if (!group && hull.clipnodes && hull.planes)
     {
         za::Vector<HalfSpace> path;
         for (int i = 0; i < 3; i++) // the model's bounds close the leaves open to the outside
