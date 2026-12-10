@@ -14,7 +14,7 @@ inline constexpr Tunable vr_box3d_player_push{"vr_box3d_player_push", "1", tunab
 inline constexpr Tunable vr_box3d_hand_push_speed{"vr_box3d_hand_push_speed", "3", tunableValue("3")};
 inline constexpr Tunable vr_box3d_player_push_speed{"vr_box3d_player_push_speed", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_bodytrack_fade{"vr_bodytrack_fade", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_brush_max{"vr_brush_max", "2560", tunableValue("2560")};
+inline constexpr Tunable vr_brush_max{"vr_brush_max", "256", tunableValue("256")};
 inline constexpr Tunable vr_brush_bake_ms{"vr_brush_bake_ms", "3", tunableValue("3")};
 inline constexpr Tunable vr_brush_luxel{"vr_brush_luxel", "16", tunableValue("16")};
 inline constexpr Tunable vr_brush_bake_fill{"vr_brush_bake_fill", "1", tunableValue("1")};
