@@ -1,0 +1,36 @@
+#!/bin/bash
+# geomodwater_test.sh <agent> [--shots] -- the carved world's floods (geomodwater; vr_geomod_water.cpp, DEFORMATION.md
+# "Path 3", floods), headless, one engine run of the self-test's phases (vr_geomodwater_test, vr_geomodwater_test.cpp):
+#   e1m1  blast water, settle: a wall under the water's surface blasted (a real crater); once the flood has risen, the
+#         crater's carved points under the surface are water, those over it air, its surface's polygons made;
+#         swim, swimcheck: the player in the crater under the surface swims (waterlevel 2+, watertype water);
+#         a save and its load: loadcheck: the same flood (its hash), settled, a point under the surface still water;
+#         dry, drycheck: a wall with no liquid near blasted: the floods as they were;
+#         blast slime 2, settle, swim, swimcheck, hurt, hurtcheck: a slime pool's wall (two blasts: room for him),
+#         flooded with slime, he swims in it and (god mode off) it hurts him.
+# The multiplayer half (a remote client's flood the host's): mp_test.py geomodwater.
+# --shots: e1m2's pool wall before, rising and settled, flatscreen (scratch/geomodwater_shots.png).
+# Prints PASS/FAIL per check; exits 1 on a failure.
+AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+source "$(dirname "$0")/qvrtest.sh"
+T=vr_geomodwater_test
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T swim;$T swimcheck;\
+save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T dry;$T drycheck;\
+$T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
+map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
+	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
+echo "$log" | grep -a "^geomodwater: \|FAIL"
+for p in blast settle swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do
+	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
+done
+# (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)
+bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$log")
+check $([ "$bad" = "0" ] && echo 1 || echo 0) "every phase's verdict 0 failed ($bad not)"
+if [ "$2" = "--shots" ]; then
+	bash $KIT/run.sh $AGENT -ExtraArgs -flatscreenmode -Script "vr_geomod 1;map e1m2;wait15;god;notarget;r_fullbright 1;fov 110;\
+$T blast water 0;$T view -60 64;wait20;screenshot;$T blast water 1;$T view -60 64;wait14;screenshot;wait90;$T settle;screenshot;\
+toggleconsole;quit" -Out geomodwater_shots.png -Clean -Filter "^geomodwater_settle" -QuitOn "geomodwater_settle: \d+ passed" \
+		-Timeout 200 2>&1 | tr -d '\r' | grep -a "composed\|FAIL"
+fi
+verdict
+exit $fail

@@ -700,6 +700,23 @@ the closest valid spot in the direction of the player ... take into account the 
   unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
   doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
 
+## Blasting into water floods the crater (2026-12-10, branch agent/geomodwater)
+
+- **Asked:** "When a carve breaks into water, the crater space connected to it below the water's surface fills with
+  water ... with a short rise and splash particles + flowing sound". Done: water, slime and lava; DEFORMATION.md "Path
+  3 floods" has the design.
+- **Code:** `vr_geomod_water.cpp/.hpp` (the floods: grid flood fill, contents, surface models, rise and effects);
+  hooks in `VR_GeomodPointContents` (vr_geomod.cpp), `VR_LiquidContents` and `VR_WaterView` (vr_water.cpp: a flooded
+  crater's view is liquid and keeps its warp), `geomod::restoreAfterLoad` (settled after a load), the server frame end,
+  the view's scene, `VR_IsRuntimeBrushModel`/`VR_RuntimeBrushesUpload` (vr_brushes.cpp). New:
+  `brushes::takeRenderSlot/freeRenderSlot/slotEpoch`, `geomod::promotedList`, `physics::flowSound`,
+  `brushes::detail::clipWinding` declared. Debug: `vr_geomod_water [boxes]` (stats and hash; each box's liquid test).
+- **Test:** `bash Misc/quakevr/geomodwater_test.sh <agent> [--shots]` (vr_geomodwater_test.cpp): e1m1 pool wall
+  blasted: under the surface 1528/1528 carved points water, over it 826 air; the player swims in it; save and load:
+  the same flood (hash), settled; a dry wall far from liquid: no change; an e1m1 slime wall (two blasts): slime, he
+  swims, it hurts. `python Misc/quakevr/mp/mp_test.py geomodwater`: remote B's flood (from his replica) has the host's
+  hash and draws its surface. --shots: e1m2's pool wall before, rising, settled (flatscreen, fullbright).
+
 ## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
 
 His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
@@ -963,3 +980,14 @@ Left: rest fails: the bodies leave Box3D's first step at ~25 u/s instead of the 
 (x 238 of 208..256) rather than flying off; the throw velocity is lost between makeBody and Box3D taking the prop
 (VR_RigidToss/keepInWorld or box3d::toss's adoption are the suspects). Not done: an mp_test geomoddoors case, Debug
 menu rows for `vr_geomoddoors list/blow`, screenshots.
+## Floods off the main thread, held at a lip (2026-12-10, branch agent/geomodwater, second pass)
+
+- **Cost:** the flood fill now runs on the job pool from lists the main thread takes (boxes, promoted brushes'
+  planes via the new `hull::worldSolidPlanes`, world pieces' planes as pointers into caches; their bounds and buckets
+  made on the pool) and is applied a frame or more later; a loaded game's is applied at once. Main thread
+  0.04-0.08 ms a carve (was 3-9 ms); pool 7-25 ms. Hashes unchanged (e1m1 water ee2f3436, with slime 4a5d1649).
+- **Lip rule:** a flood whose carved space meets the map's own air under the surface holds at the lowest opening's
+  bottom and spills there (splashes + sloshes ~3.8 s); nothing past it fills. `vr_geomod_water` prints `spills`,
+  `job=` ms. Test: `geomodwater_test.sh` adds `blast water lip` + `lipcheck` on e1m1 (a tunnel through the pool's
+  wall into the room behind: lip at -440 under the -295 surface, nothing over it wet, the room's air stays air,
+  main thread <= 0.5 ms): 11/0.

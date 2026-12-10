@@ -21,6 +21,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"

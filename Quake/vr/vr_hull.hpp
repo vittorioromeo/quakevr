@@ -202,6 +202,9 @@ bool              worldSolid(int                                                
                              za::FunctionRef<void(const glm::dvec3& n, double d, const glm::dvec3* pts, int count)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
+// ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
+// floods' lists, vr_geomod_water.cpp); false: no such one.
+bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes);
 // The world solid brush whose leaf holds p (-1: that leaf is not solid, or lost its brush as a sliver), and the leaf's
 // contents.
 [[nodiscard]] int worldSolidAt(const glm::dvec3& p, int& contents);
