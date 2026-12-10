@@ -230,6 +230,8 @@ class Instance:
         # (the sync audit, 2026-11-21: sound on, through SDL's dummy driver -- nothing reaches a speaker -- so vr_mp_near
         # lists the sounds this game started; set before start())
         self.sound = False
+        # (mpunreach) started without "-ip 127.0.0.1": the engine binds its own way (mp_anyaddr; set before start())
+        self.bind_any = False
         # (netsafefix: -noautoexec: the base's id1/autoexec.cfg is the last run.sh run's script, rewritten by each; one
         # written while a suite ran (a worker's tunables_test, 2026-12-02) quit mp_netsafe's games before their
         # refusals. The harness drives its games through -cmdinbox and the command line, so none reads it; mp_dedicated's
@@ -253,7 +255,8 @@ class Instance:
             # connect or map command could run; a listen host's "disconnect;" in join() is then a no-op;
             # QVR_MP_STARTMAP=1: the hub as before, to compare)
             ] + ([] if os.environ.get("QVR_MP_STARTMAP") == "1" else ["-nostartmap"]) + [
-            "-ip", "127.0.0.1", "-port", str(self.port)] + ([] if self.sound else ["-nosound"]) + (
+            ] + ([] if self.bind_any else ["-ip", "127.0.0.1"]) + [
+            "-port", str(self.port)] + ([] if self.sound else ["-nosound"]) + (
             [] if self.autoexec else ["-noautoexec"])
         if self.dedicated:
             a += ["-dedicated", str(self.dedicated)]
