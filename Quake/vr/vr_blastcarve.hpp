@@ -71,6 +71,8 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 void serverFrame();
 // Every queued crater carved now (the self-test).
 void flush();
+// Craters queued, not done yet (the perf test waits on none).
+[[nodiscard]] int pending();
 
 struct Stats
 {

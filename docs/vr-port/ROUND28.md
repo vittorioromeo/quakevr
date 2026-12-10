@@ -151,6 +151,21 @@ His report: hosting printed `WINS_Write, sendto: Network is unreachable` (x3) an
   never joins) 6/0; mp_netsafe, coop, dedicated, browser, nat, backoff, lookup, roomnonce all pass. The harness's games
   kept `-ip 127.0.0.1` (Instance.bind_any for the new test), which is why no test saw it.
 
+## geomodperf: explosions carve without the hitch (branch agent/geomodperf, 2026-12-10)
+
+His words: "a visible hitch every time a hole gets created via explosives ... very noticeable on maps like vrstart".
+Details and the before/after table: DEFORMATION.md, "Perf notes: the explosion hitch".
+- **Causes:** `splitByLooks` walked every surface of the map for each face of each piece (240-930 ms a crater on
+  vrstart). The map's brush classification ran on the map's first blast (770 ms on vrstart).
+- **Fixes:** the usable surfaces are packed once a map and the lookups use the promote box's near list. The pieces are
+  the same: rocket and triple hashes match before and after. The classification is made on the job pool as the map
+  starts (parallel, fixed chunks) and adopted when first needed. Worst frame's carve work: vrstart rocket 247 -> 10 ms,
+  three rockets 508 (+770) -> 15 ms; e1m1 rocket 8 -> 6 ms.
+- **Tool:** `vr_geomod_perf` (Debug > World and Physics > Carved World: Cost a Frame), the profiler's "carved world"
+  system, `vr_geomodx_test perf/perfcheck`, and `Misc/quakevr/geomodperf_test.sh` (budget 100 ms, a regression guard: a busy machine stalls a frame 20-60 ms).
+- **Not done:** the 2 ms goal. Left: the bake slice, 3 ms a frame (`worldLight` is not thread-safe), rubble spawn
+  4-9 ms, uploads 2-5 ms, a big promote 4-12 ms, cut 1-4 ms, merge 1-3 ms.
+
 ## geomodD: multiplayer clients replay the carves (2026-12-10, branch agent/geomodD)
 
 - His words: "telling the multiplayer clients when and where a hole was created, so that they can replicate it".

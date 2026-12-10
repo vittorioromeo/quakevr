@@ -22,6 +22,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_brushes.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
@@ -368,6 +369,7 @@ bool step(Pending& job)
     const double            t0 = Sys_DoubleTime();
     if (job.step == 0)
     {
+        QVR_CARVE_PERF(Promote);
         if (!deform::carveWorld(job.p.shape, 1, st, true, false))
         {
             ++state.stats.refused; // (said on the console)
@@ -382,6 +384,7 @@ bool step(Pending& job)
     }
     if (job.step == 1)
     {
+        QVR_CARVE_PERF(Merge);
         state.stats.merged += mergeAround(job.p);
         state.stats.mergeMs = (Sys_DoubleTime() - t0) * 1000.0;
         state.stats.worstMs = za::max(state.stats.worstMs, state.stats.mergeMs);
@@ -391,14 +394,18 @@ bool step(Pending& job)
     if (job.step == 3)
     {
         // The cut's pieces merged where they make one (slivers of two leaves on one facet), a frame after the cut.
+        QVR_CARVE_PERF(Merge);
         state.stats.merged += mergeAround(job.p);
         state.stats.mergeMs = za::max(state.stats.mergeMs, (Sys_DoubleTime() - t0) * 1000.0);
         state.stats.worstMs = za::max(state.stats.worstMs, (Sys_DoubleTime() - t0) * 1000.0);
         return true;
     }
     char tex[16];
-    pickTexture(job.p, tex);
-    (void)deform::carveWorld(job.p.shape, 1, st, false, true, &job.p.facets);
+    {
+        QVR_CARVE_PERF(Cut);
+        pickTexture(job.p, tex);
+        (void)deform::carveWorld(job.p.shape, 1, st, false, true, &job.p.facets);
+    }
     state.stats.cutMs   = (Sys_DoubleTime() - t0) * 1000.0;
     state.stats.worstMs = za::max(state.stats.worstMs, state.stats.cutMs);
     if (st.made < 0)
@@ -421,6 +428,7 @@ bool step(Pending& job)
         const int count = static_cast<int>(
             za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
         const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+        QVR_CARVE_PERF(Rubble);
         rubble::spawn(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), count, job.p.seed);
     }
     if (tex[0])
@@ -541,6 +549,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return Outcome::Off;
     }
+    QVR_CARVE_PERF(Blast);
     const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
     const bool      on = vr_geomod_explosions.value != 0.f;
@@ -597,6 +606,10 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
 
 void serverFrame()
 {
+    if (vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
+    {
+        geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
+    }
     if (state.queue.empty())
     {
         return;
@@ -618,6 +631,11 @@ void flush()
     {
         serverFrame();
     }
+}
+
+int pending()
+{
+    return static_cast<int>(state.queue.size());
 }
 
 const Stats& stats()

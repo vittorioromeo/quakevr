@@ -6,6 +6,8 @@
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <stdio.h>
+#include <string.h>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -17,11 +19,15 @@
 #include "gl_model.h"
 #include "strl_fn.h"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_phys.h"
 #include "vr_brushes.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
+#include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -53,8 +59,11 @@ za::Vector<glm::dvec3> pendingBoxes;           // seat-shared: a saved game's lo
 bool                   pendingRestore = false; // seat-shared: a saved game's load (one server)
 za::String             saveText;               // seat-shared: the save being written (one server)
 
+void dropClassify(); // (below)
+
 void reset()
 {
+    dropClassify(); // (the pool's classification of the world going: joined first)
     state.boxes.clear();
     state.kind.clear();
     state.promoted.clear();
@@ -91,145 +100,9 @@ mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientState, mem:
     return alo.x < bhi.x && alo.y < bhi.y && alo.z < bhi.z && ahi.x > blo.x && ahi.y > blo.y && ahi.z > blo.z;
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// The classification: which world brushes are bedrock. The map's outside is solid in hull 0 (qbsp filled the void).
-// Seeds: the sky's brushes and those reaching the map's bounds (the void's own) that touch no open space. From them the
-// void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a room stops it).
-// Bedrock: the flooded brushes (not the sky's): every wall a room faces stays breakable, and a carve through one ends
-// on the bedrock behind it. Neighbours and open space are found by sampling just outside each face (its middle, and
-// points toward its corners and edges).
-
-void classify()
+[[nodiscard]] bool serverReady()
 {
-    const double t0 = Sys_DoubleTime();
-    const int    n  = hull::worldSolidCount();
-    state.kind.clear();
-    state.kind.resize(static_cast<za::SizeT>(n), breakable);
-    glm::dvec3 blo{}, bhi{};
-    hull::worldSolidBox(blo, bhi);
-    za::Vector<za::U8> open(static_cast<za::SizeT>(n), 0), seed(static_cast<za::SizeT>(n), 0);
-    za::Vector<int>    nbStart, nbList;
-    nbStart.reserve(static_cast<za::SizeT>(n) + 1);
-    for (int i = 0; i < n; ++i)
-    {
-        nbStart.pushBack(static_cast<int>(nbList.size()));
-        const za::SizeT mine     = nbList.size();
-        int             contents = 0;
-        glm::dvec3      lo{}, hi{};
-        const auto      sample = [&](const glm::dvec3& p)
-        {
-            if (p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
-            {
-                seed[static_cast<za::SizeT>(i)] = 1;
-                return;
-            }
-            int       c = 0;
-            const int j = hull::worldSolidAt(p, c);
-            if (!solidOrSky(c))
-            {
-                open[static_cast<za::SizeT>(i)] = 1;
-                return;
-            }
-            if (j < 0 || j == i)
-            {
-                return;
-            }
-            for (za::SizeT k = mine; k < nbList.size(); ++k)
-            {
-                if (nbList[k] == j)
-                {
-                    return;
-                }
-            }
-            nbList.pushBack(j);
-        };
-        (void)hull::worldSolid(i,
-                               contents,
-                               lo,
-                               hi,
-                               [&](const glm::dvec3& nrm, double, const glm::dvec3* pts, int cnt)
-        {
-            glm::dvec3 c{0.0};
-            for (int k = 0; k < cnt; ++k)
-            {
-                c += pts[k];
-            }
-            c /= static_cast<double>(cnt);
-            const glm::dvec3 out = nrm * 0.25;
-            sample(c + out);
-            for (int k = 0; k < cnt; ++k)
-            {
-                const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
-                sample(c + (pts[k] - c) * 0.9 + out);
-                sample(c + (pts[k] - c) * 0.5 + out);
-                sample(c + (mid - c) * 0.9 + out);
-            }
-        });
-        if (contents == CONTENTS_SKY)
-        {
-            state.kind[static_cast<za::SizeT>(i)] = skyKind;
-            seed[static_cast<za::SizeT>(i)]       = 1;
-        }
-        if (lo.x <= blo.x + 1.0 || lo.y <= blo.y + 1.0 || lo.z <= blo.z + 1.0 || hi.x >= bhi.x - 1.0 ||
-            hi.y >= bhi.y - 1.0 || hi.z >= bhi.z - 1.0)
-        {
-            seed[static_cast<za::SizeT>(i)] = 1;
-        }
-        if (open[static_cast<za::SizeT>(i)] && contents != CONTENTS_SKY)
-        {
-            seed[static_cast<za::SizeT>(i)] = 0; // (a wall a room faces is never the void's, whatever it reaches)
-        }
-    }
-    nbStart.pushBack(static_cast<int>(nbList.size()));
-
-    // The flood: from the seeds through the brushes that touch no open space.
-    za::Vector<za::U8> flooded(static_cast<za::SizeT>(n), 0);
-    za::Vector<int>    queue;
-    for (int i = 0; i < n; ++i)
-    {
-        if (seed[static_cast<za::SizeT>(i)])
-        {
-            flooded[static_cast<za::SizeT>(i)] = 1;
-            queue.pushBack(i);
-        }
-    }
-    for (za::SizeT q = 0; q < queue.size(); ++q)
-    {
-        const int x = queue[q];
-        for (int k = nbStart[static_cast<za::SizeT>(x)]; k < nbStart[static_cast<za::SizeT>(x) + 1]; ++k)
-        {
-            const int y = nbList[static_cast<za::SizeT>(k)];
-            if (!flooded[static_cast<za::SizeT>(y)] && !open[static_cast<za::SizeT>(y)])
-            {
-                flooded[static_cast<za::SizeT>(y)] = 1;
-                queue.pushBack(y);
-            }
-        }
-    }
-    state.bedrockCount = state.skyCount = 0;
-    for (int i = 0; i < n; ++i)
-    {
-        za::U8& k = state.kind[static_cast<za::SizeT>(i)];
-        if (k == skyKind)
-        {
-            ++state.skyCount;
-            continue;
-        }
-        if (flooded[static_cast<za::SizeT>(i)])
-        {
-            k = bedrock;
-            ++state.bedrockCount;
-        }
-    }
-    state.classifyMs = (Sys_DoubleTime() - t0) * 1000.0;
-}
-
-void ensureClassified()
-{
-    if (state.kind.size() != static_cast<za::SizeT>(hull::worldSolidCount()) || state.kind.empty())
-    {
-        classify();
-    }
+    return world() != nullptr; // (a server's map, or a remote client's replica: vr_geomod_net.cpp)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -262,12 +135,317 @@ void ensureClassified()
     return !(s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && s.texinfo && texOf(s) && brushes::usableTexture(texOf(s));
 }
 
+// The world's usable surfaces, packed (geomodperf: the promote's lookups walked the model's surfaces, the usable test's
+// texture names each time -- splitByLooks all of them for each face of each piece, 0.1-0.9 s a crater on vrstart):
+// made once a map, in the model's order.
+struct Surf
+{
+    glm::dvec3        normal{0.0}; // facing out of the solid (SURF_PLANEBACK turned)
+    double            dist{0.0};
+    glm::dvec3        mins{0.0}, maxs{0.0};
+    const msurface_t* s{nullptr};
+};
+struct SurfTable
+{
+    const qmodel_t*  world{nullptr};
+    za::Vector<Surf> usable;
+    auto             members()
+    {
+        return qvr::mem::list(world, usable);
+    }
+};
+mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shared: the server's world (one world)
+
+// The world's usable surfaces, in its order (from any thread: reads the model alone).
+[[nodiscard]] za::Vector<Surf> surfacesOf(const qmodel_t* m)
+{
+    za::Vector<Surf> out;
+    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    {
+        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
+        if (!surfaceUsable(s))
+        {
+            continue;
+        }
+        Surf u;
+        u.normal = surfNormal(s, u.dist);
+        u.mins   = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
+        u.maxs   = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
+        u.s      = &s;
+        out.pushBack(u);
+    }
+    return out;
+}
+
+void ensureClassified(); // (below: prepare's job makes the surfaces too)
+
+[[nodiscard]] const za::Vector<Surf>& usableSurfaces()
+{
+    if (surfTable.world != world())
+    {
+        ensureClassified();
+    }
+    SurfTable& t = surfTable;
+    if (t.world != world())
+    {
+        t.world  = world();
+        t.usable = surfacesOf(world());
+    }
+    return t.usable;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The classification: which world brushes are bedrock. The map's outside is solid in hull 0 (qbsp filled the void).
+// Seeds: the sky's brushes and those reaching the map's bounds (the void's own) that touch no open space. From them the
+// void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a room stops it).
+// Bedrock: the flooded brushes (not the sky's): every wall a room faces stays breakable, and a carve through one ends
+// on the bedrock behind it. Neighbours and open space are found by sampling just outside each face (its middle, and
+// points toward its corners and edges).
+//
+// geomodperf: 0.8 s on vrstart, once a map -- the map's first blast's hitch. Now made on the pool as the map starts
+// (prepare: the server's first frames) with the brushes' samples split between the workers, its result taken on the
+// main thread (adopt) when it is first needed (waited for then if not done). The same kinds as made in one go.
+
+// A classification's result (made on the pool: its own, the state's once adopted).
+struct Kinds
+{
+    const qmodel_t*    world{nullptr};
+    za::Vector<za::U8> kind;
+    int                bedrockCount = 0, skyCount = 0;
+    double             ms = 0.0;
+    za::Vector<Surf>   surfaces; // the usable surfaces (prepare's job makes them too)
+};
+
+jobs::Site          classifySite{"geomod classify"}; // seat-shared: a parallelFor site (vr_jobs_sites)
+constexpr za::SizeT classifyChunk = 32; // brushes a chunk (fixed: the neighbours' order never depends on threads)
+
+// The world's brushes classified: reads the server's world brushes (vr_hull's, built: prepare's call on the main thread
+// first) and nothing else, from any thread.
+[[nodiscard]] Kinds classifyWorld()
+{
+    const double t0 = Sys_DoubleTime();
+    Kinds        r;
+    r.world     = world();
+    const int n = hull::worldSolidCount();
+    r.kind.resize(static_cast<za::SizeT>(n), breakable);
+    glm::dvec3 blo{}, bhi{};
+    hull::worldSolidBox(blo, bhi);
+    za::Vector<za::U8> open(static_cast<za::SizeT>(n), 0), seed(static_cast<za::SizeT>(n), 0);
+    // Each chunk's brushes' neighbours (in its brushes' order) and how many each: joined in the chunks' order below.
+    struct Chunk
+    {
+        za::Vector<int> list, count;
+    };
+    const za::SizeT   chunks = (static_cast<za::SizeT>(n) + classifyChunk - 1) / classifyChunk;
+    za::Vector<Chunk> parts(chunks);
+    jobs::parallelFor(classifySite,
+                      chunks,
+                      1,
+                      [&](za::SizeT c0, za::SizeT c1)
+    {
+        for (za::SizeT c = c0; c < c1; ++c)
+        {
+            Chunk&    out  = parts[c];
+            const int last = za::min(n, static_cast<int>((c + 1) * classifyChunk));
+            for (int i = static_cast<int>(c * classifyChunk); i < last; ++i)
+            {
+                const za::SizeT mine     = out.list.size();
+                int             contents = 0;
+                glm::dvec3      lo{}, hi{};
+                const auto      sample = [&](const glm::dvec3& p)
+                {
+                    if (p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
+                    {
+                        seed[static_cast<za::SizeT>(i)] = 1;
+                        return;
+                    }
+                    int       cc = 0;
+                    const int j  = hull::worldSolidAt(p, cc);
+                    if (!solidOrSky(cc))
+                    {
+                        open[static_cast<za::SizeT>(i)] = 1;
+                        return;
+                    }
+                    if (j < 0 || j == i)
+                    {
+                        return;
+                    }
+                    for (za::SizeT k = mine; k < out.list.size(); ++k)
+                    {
+                        if (out.list[k] == j)
+                        {
+                            return;
+                        }
+                    }
+                    out.list.pushBack(j);
+                };
+                (void)hull::worldSolid(i,
+                                       contents,
+                                       lo,
+                                       hi,
+                                       [&](const glm::dvec3& nrm, double, const glm::dvec3* pts, int cnt)
+                {
+                    glm::dvec3 ctr{0.0};
+                    for (int k = 0; k < cnt; ++k)
+                    {
+                        ctr += pts[k];
+                    }
+                    ctr /= static_cast<double>(cnt);
+                    const glm::dvec3 off = nrm * 0.25;
+                    sample(ctr + off);
+                    for (int k = 0; k < cnt; ++k)
+                    {
+                        const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
+                        sample(ctr + (pts[k] - ctr) * 0.9 + off);
+                        sample(ctr + (pts[k] - ctr) * 0.5 + off);
+                        sample(ctr + (mid - ctr) * 0.9 + off);
+                    }
+                });
+                out.count.pushBack(static_cast<int>(out.list.size() - mine));
+                if (contents == CONTENTS_SKY)
+                {
+                    r.kind[static_cast<za::SizeT>(i)] = skyKind;
+                    seed[static_cast<za::SizeT>(i)]   = 1;
+                }
+                if (lo.x <= blo.x + 1.0 || lo.y <= blo.y + 1.0 || lo.z <= blo.z + 1.0 || hi.x >= bhi.x - 1.0 ||
+                    hi.y >= bhi.y - 1.0 || hi.z >= bhi.z - 1.0)
+                {
+                    seed[static_cast<za::SizeT>(i)] = 1;
+                }
+                if (open[static_cast<za::SizeT>(i)] && contents != CONTENTS_SKY)
+                {
+                    seed[static_cast<za::SizeT>(i)] = 0; // (a wall a room faces is never the void's, whatever it reaches)
+                }
+            }
+        }
+    });
+    za::Vector<int> nbStart, nbList;
+    nbStart.reserve(static_cast<za::SizeT>(n) + 1);
+    for (const Chunk& c : parts)
+    {
+        za::SizeT k = 0;
+        for (const int cnt : c.count)
+        {
+            nbStart.pushBack(static_cast<int>(nbList.size()));
+            for (int j = 0; j < cnt; ++j)
+            {
+                nbList.pushBack(c.list[k++]);
+            }
+        }
+    }
+    nbStart.pushBack(static_cast<int>(nbList.size()));
+
+    // The flood: from the seeds through the brushes that touch no open space.
+    za::Vector<za::U8> flooded(static_cast<za::SizeT>(n), 0);
+    za::Vector<int>    queue;
+    for (int i = 0; i < n; ++i)
+    {
+        if (seed[static_cast<za::SizeT>(i)])
+        {
+            flooded[static_cast<za::SizeT>(i)] = 1;
+            queue.pushBack(i);
+        }
+    }
+    for (za::SizeT q = 0; q < queue.size(); ++q)
+    {
+        const int x = queue[q];
+        for (int k = nbStart[static_cast<za::SizeT>(x)]; k < nbStart[static_cast<za::SizeT>(x) + 1]; ++k)
+        {
+            const int y = nbList[static_cast<za::SizeT>(k)];
+            if (!flooded[static_cast<za::SizeT>(y)] && !open[static_cast<za::SizeT>(y)])
+            {
+                flooded[static_cast<za::SizeT>(y)] = 1;
+                queue.pushBack(y);
+            }
+        }
+    }
+    for (int i = 0; i < n; ++i)
+    {
+        za::U8& k = r.kind[static_cast<za::SizeT>(i)];
+        if (k == skyKind)
+        {
+            ++r.skyCount;
+            continue;
+        }
+        if (flooded[static_cast<za::SizeT>(i)])
+        {
+            k = bedrock;
+            ++r.bedrockCount;
+        }
+    }
+    r.ms = (Sys_DoubleTime() - t0) * 1000.0;
+    return r;
+}
+
+// The classification on its way (prepare), for its world.
+struct Preparing
+{
+    jobs::Future<Kinds> job;
+};
+Preparing preparing; // seat-shared: the server's world (one world)
+
+void adopt(Kinds&& k)
+{
+    if (k.world != world() || k.kind.size() != static_cast<za::SizeT>(hull::worldSolidCount()))
+    {
+        return; // (another world's: made again below)
+    }
+    state.kind         = ZA_MOVE(k.kind);
+    state.bedrockCount = k.bedrockCount;
+    state.skyCount     = k.skyCount;
+    state.classifyMs   = k.ms;
+    if (!k.surfaces.empty())
+    {
+        SurfTable& t = surfTable;
+        t.world      = k.world;
+        t.usable     = ZA_MOVE(k.surfaces);
+    }
+}
+
+void ensureClassified()
+{
+    if (preparing.job.valid())
+    {
+        QVR_CARVE_PERF(Classify); // (the wait, if it is not done: the map's first blast came early)
+        adopt(preparing.job.get());
+    }
+    if (state.kind.size() != static_cast<za::SizeT>(hull::worldSolidCount()) || state.kind.empty())
+    {
+        QVR_CARVE_PERF(Classify);
+        adopt(classifyWorld());
+    }
+}
+
+// The classification (and the usable surfaces) made on the pool, if not yet made nor on its way.
+void startClassify()
+{
+    if (preparing.job.valid() || !state.kind.empty() || !serverReady() || hull::worldSolidCount() <= 0)
+    {
+        return; // (worldSolidCount: the world's brushes built here, on the main thread, before the job reads them)
+    }
+    preparing.job = jobs::async([]
+    {
+        Kinds k    = classifyWorld();
+        k.surfaces = surfacesOf(k.world);
+        return k;
+    });
+}
+
+// The job joined, its result dropped (the server's world reset: another map's comes).
+void dropClassify()
+{
+    if (preparing.job.valid())
+    {
+        (void)preparing.job.get();
+    }
+}
+
 // A promote's usable world surfaces near its box (geomodX: surfaceOn walked all of the map's for each face, ~1 ms a
 // world brush met -- a rocket crater's promote took 7-40 ms); not set outside a promote: all of them.
 struct NearSurfaces
 {
-    za::Vector<int> list; // model surface numbers (from firstmodelsurface)
-    bool            set{false};
+    za::Vector<Surf> list; // in the model's order
+    bool             set{false};
 };
 NearSurfaces nearSurfaces; // seat-shared: the server's promote (one world)
 
@@ -278,18 +456,12 @@ struct NearScope
     NearScope(const glm::dvec3& lo, const glm::dvec3& hi)
     {
         nearSurfaces.list.clear();
-        const qmodel_t* m = world();
-        for (int i = 0; i < m->nummodelsurfaces; ++i)
+        for (const Surf& u : usableSurfaces())
         {
-            const msurface_t& s   = m->surfaces[m->firstmodelsurface + i];
-            bool              met = true;
-            for (int a = 0; a < 3 && met; ++a)
+            if (u.mins.x <= hi.x + 16.0 && u.maxs.x >= lo.x - 16.0 && u.mins.y <= hi.y + 16.0 &&
+                u.maxs.y >= lo.y - 16.0 && u.mins.z <= hi.z + 16.0 && u.maxs.z >= lo.z - 16.0)
             {
-                met = static_cast<double>(s.mins[a]) <= hi[a] + 16.0 && static_cast<double>(s.maxs[a]) >= lo[a] - 16.0;
-            }
-            if (met && surfaceUsable(s))
-            {
-                nearSurfaces.list.pushBack(i);
+                nearSurfaces.list.pushBack(u);
             }
         }
         nearSurfaces.set = true;
@@ -302,31 +474,26 @@ struct NearScope
     NearScope& operator=(const NearScope&) = delete;
 };
 
+// The surfaces a lookup walks: the promote's near ones, else all usable ones.
+[[nodiscard]] const za::Vector<Surf>& lookupSurfaces()
+{
+    return nearSurfaces.set ? nearSurfaces.list : usableSurfaces();
+}
+
 [[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi)
 {
-    const qmodel_t*   m    = world();
     const msurface_t* best = nullptr;
     double            most = 0.0;
-    const int         all  = nearSurfaces.set ? static_cast<int>(nearSurfaces.list.size()) : m->nummodelsurfaces;
-    for (int j = 0; j < all; ++j)
+    for (const Surf& u : lookupSurfaces())
     {
-        const int         i = nearSurfaces.set ? nearSurfaces.list[static_cast<za::SizeT>(j)] : j;
-        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
-        if (!nearSurfaces.set && !surfaceUsable(s))
-        {
-            continue;
-        }
-        double           sd = 0.0;
-        const glm::dvec3 sn = surfNormal(s, sd);
-        if (glm::dot(sn, n) < 0.999 || za::abs(sd - d) > 0.1)
+        if (glm::dot(u.normal, n) < 0.999 || za::abs(u.dist - d) > 0.1)
         {
             continue;
         }
         double overlap = 1.0;
         for (int a = 0; a < 3; ++a)
         {
-            const double o = za::min(fhi[a], static_cast<double>(s.maxs[a]) + 0.5) -
-                             za::max(flo[a], static_cast<double>(s.mins[a]) - 0.5);
+            const double o = za::min(fhi[a], u.maxs[a] + 0.5) - za::max(flo[a], u.mins[a] - 0.5);
             if (o <= 0.0)
             {
                 overlap = 0.0;
@@ -337,7 +504,7 @@ struct NearScope
         if (overlap > most)
         {
             most = overlap;
-            best = &s;
+            best = u.s;
         }
     }
     return best;
@@ -345,26 +512,15 @@ struct NearScope
 
 [[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p)
 {
-    const qmodel_t*   m    = world();
     const msurface_t* best = nullptr;
     double            near = 1e30;
-    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    for (const Surf& u : usableSurfaces())
     {
-        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
-        if (!surfaceUsable(s))
-        {
-            continue;
-        }
-        glm::dvec3 q;
-        for (int a = 0; a < 3; ++a)
-        {
-            q[a] = za::clamp(p[a], static_cast<double>(s.mins[a]), static_cast<double>(s.maxs[a]));
-        }
-        const double d = glm::length(q - p);
+        const double d = glm::length(glm::clamp(p, u.mins, u.maxs) - p);
         if (d < near)
         {
             near = d;
-            best = &s;
+            best = u.s;
         }
     }
     return best;
@@ -489,21 +645,20 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
             flo = glm::min(flo, pts[k]);
             fhi = glm::max(fhi, pts[k]);
         }
-        const msurface_t* first = nullptr;
-        for (int i = 0; i < m->nummodelsurfaces && !split; ++i)
+        const msurface_t*       first = nullptr;
+        const za::Vector<Surf>& near  = lookupSurfaces(); // (a piece within the promote's box: its near ones)
+        for (za::SizeT i = 0; i < near.size() && !split; ++i)
         {
-            const msurface_t& s  = m->surfaces[m->firstmodelsurface + i];
-            double            sd = 0.0;
-            if (!surfaceUsable(s) || glm::dot(surfNormal(s, sd), f.normal) < 0.999 || za::abs(sd - f.dist) > 0.1)
+            const Surf& u = near[i];
+            if (glm::dot(u.normal, f.normal) < 0.999 || za::abs(u.dist - f.dist) > 0.1)
             {
                 continue;
             }
-            bool apart = false;
+            const msurface_t& s     = *u.s;
+            bool              apart = false;
             for (int a = 0; a < 3; ++a)
             {
-                apart = apart ||
-                        za::min(fhi[a], static_cast<double>(s.maxs[a])) - za::max(flo[a], static_cast<double>(s.mins[a])) <
-                            -0.5;
+                apart = apart || za::min(fhi[a], u.maxs[a]) - za::max(flo[a], u.mins[a]) < -0.5;
             }
             if (apart)
             {
@@ -660,12 +815,12 @@ void addPromoted(int i)
     state.promoted.pushBack(i);
 }
 
-[[nodiscard]] bool serverReady()
-{
-    return world() != nullptr; // (a server's map, or a remote client's replica: vr_geomod_net.cpp)
-}
-
 } // namespace
+
+void prepare()
+{
+    startClassify();
+}
 
 bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
 {
