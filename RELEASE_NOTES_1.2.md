@@ -1,6 +1,6 @@
 <!-- DRAFT: written 2026-12-03 for editing. Built from PATCH_NOTES_1.2.md, the beta 1-9 notes (docs/vr-port/RELEASE_NOTES_1.2.md; brought up to beta 9 on 2026-12-05), the commits since beta 8 and BACKLOG.md. [CHECK] marks what I could not confirm as shipped, default-on or player-visible. Delete this comment (and the [CHECK] tags) before publishing. -->
 
-**Quake VR: UNLEASHED 1.2.0**: the update that makes Quake VR a shared game and puts it on the headset itself. **Multiplayer is back**, rebuilt for VR; **splitscreen** brings up to four players to one PC; Quake VR runs **standalone on a Meta Quest** (experimental); the flat-screen game is finished; beasts wear armour, elites hunt harder, and armed humanoids keep shooting from the floor. Dwell and Quoth join Arcane Dimensions as playable campaigns. Everything from the nine 1.2 betas is in, plus a lot since beta 9. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0**: the update that makes Quake VR a shared game and puts it on the headset itself. **Multiplayer is back**, rebuilt for VR; **splitscreen** brings up to four players to one PC; Quake VR runs **standalone on a Meta Quest**; the flat-screen game is finished; beasts wear armour, elites hunt harder, and armed humanoids keep shooting from the floor. Dwell and Quoth join Arcane Dimensions as playable campaigns. Everything from the nine 1.2 betas is in, plus a lot since beta 9. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
 **The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
 
@@ -15,7 +15,7 @@
 
 - **Splitscreen: up to four players on one PC** (flat screen). Plug in controllers, open Multiplayer > Splitscreen, press A on each pad: every player gets a tile with his own hands, gun, menu, bindings and HUD, in co-op or deathmatch. Two flat seats run about five times faster than in beta 7. A headset player can share a PC with a desk seat.
 - **Multiplayer, rebuilt for VR**: co-op and deathmatch for up to 16 players, 6-letter room codes (no port forwarding on most routers), proximity voice chat, a server browser, bots with hands, and everything you do alone working together (throwing, grabbing, disarming, ropes, the toolgun).
-- **Quake VR on the Meta Quest itself (standalone, experimental)**: install it from Setup on your PC; it starts with a Standalone graphics preset aimed at a steady 72 frames a second, with foveation, music and mods.
+- **Quake VR on the Meta Quest itself (standalone)**: install it from Setup on your PC; it starts with a Standalone graphics preset aimed at a steady 72 frames a second, with foveation, music and mods.
 - **Armoured beasts**: rottweilers, ogres, scrags and fiends wear plates (breastplates, helmets, pauldrons, shin plates, a scrag's tail segments) that break piece by piece, in multiplayer too.
 - **Elites**: faster, sharper, tougher, gold-marked enemies, from the toolgun, the Survival Arena, the All Elites mutator, or a rule on Hard and Nightmare.
 - **Dazzle and fire from the floor**: shine your flashlight in an armed humanoid's face and it throws a forearm across its eyes and shoots worse. Knocked flat, downed gunmen fire every gun, roll and swivel to aim, and reload lying down.
@@ -113,7 +113,7 @@
 ## Known issues
 
 - **Multiplayer is a beta**: little real internet play yet; no relay for routers that room codes can't get through (forward UDP 26000 or use a virtual LAN); custom maps that aren't Map Library packages aren't sent to joiners.
-- **The Quest version is experimental**: big close-up fights with many gibs and the largest maps can dip below 72 frames a second; tested on the Quest 3 only; the first start after installing or updating spends about 30 s on the loading panel.
+- **The Quest version has known limits**: big close-up fights with many gibs and the largest maps can dip below 72 frames a second; tested on the Quest 3 only; the first start after installing or updating spends about 30 s on the loading panel.
 - **Dwell, Quoth and Arcane Dimensions** are experimental: expect bugs and balance changes.
 - **Splitscreen is flat screen only.**
 - **AD knights**: their elbows limit how close a pistol or two-handed weapon comes to the chest [CHECK].

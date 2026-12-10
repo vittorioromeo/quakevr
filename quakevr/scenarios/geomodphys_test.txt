@@ -1,0 +1,9 @@
+# geomodphys_test: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". docs1210: e1m3 (grass and moss) with the destructible world on and a rocket and grenade launcher, for the crater physics, light and grass lines.
+title Destructible world on, e1m3: craters, props falling in, light and grass
+map e1m3
+cvar vr_geomod 1
+god
+give "Rocket Launcher" main
+give "Grenade Launcher" off
+spawn "Wooden Crate" 70 -30
+hint Blast a floor crater, drop a prop over it, shine the flashlight in, and blast the grassy floor and mossy ceiling.

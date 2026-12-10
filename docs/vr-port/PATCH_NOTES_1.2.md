@@ -2,7 +2,7 @@
 
 **1.2 — draft.** Version 1.2, compared with 1.1.0 (whose notes, archive/PATCH_NOTES_1.1.md, are final). Drafted 2026-11-28 from
 `git log v1.1.0..origin/next`, archive/PATCH_NOTES_1.1.1.md (the running notes of the betas, which this file replaces at the
-release), RELEASE_NOTES_1.2.md (the betas), the ROUND docs up to ROUND26 and quakevr/checklist.txt; splitscreen
+release), RELEASE_NOTES_1.2.md (the betas), the ROUND docs up to ROUND28 (brought up to date 2026-12-10) and quakevr/checklist.txt; splitscreen
 from agent/split's SPLITSCREEN.md (it merges into next soon). Defaults are the shipped ones on `next`; personal
 settings never count. Lines I could not confirm as player-visible or default-on are listed in archive/DEVLOG_1_2.md, "Verify".
 
@@ -22,7 +22,7 @@ old default move to the new one and values you changed stay yours.
   every player gets his own tile, hands, gun, menu, bindings and HUD; co-op or deathmatch, flat screen only.
 - **Multiplayer, rebuilt for VR.** Co-op and deathmatch for up to 16 players, 6-letter room codes (no port forwarding on
   most routers), proximity voice chat, a server browser, and everything you do alone working together.
-- **Quake VR on the Meta Quest itself (standalone, experimental).** Install it from Setup on your PC; it starts with a
+- **Quake VR on the Meta Quest itself (standalone).** Install it from Setup on your PC; it starts with a
   Standalone graphics preset made for a steady 72 frames a second, with foveation, music and mods.
 - **Armoured beasts.** Rottweilers, ogres, scrags and fiends wear plates (breastplates, helmets, pauldrons, shin plates,
   a scrag's tail segments) that break piece by piece, on their drawn bodies, in multiplayer too.
@@ -122,6 +122,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Player Effects colour**: saturation and lightness besides the hue (Multiplayer > Setup), one colour everywhere,
   synced to the other seats and online players (network version 56).
 - Other players' hands show on the gun in yours and on your holsters.
+- Hosting on a PC with virtual adapters (WSL, Hyper-V, VMware) now works: no more "Network is unreachable" and no room code
+  missing.
+- Voice chat, the force grab, your own slide and muzzle wisps are in step for every player.
 
 ## VR
 
@@ -164,6 +167,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   sits beside the bindings reminder, with quick buttons.
 - The arm-swing sprint counts any alternating swing; lying on your back stays lying and a sit-up rises from the hips.
 - Frame Rate Limit and V-Sync are neither shown nor applied in VR: the frame rate follows the headset's refresh rate.
+- **The armoured helmet fits your head** instead of reading as a circlet.
+- **Legs on stairs, slopes and when strafing.** Smoother feet on stairs and slopes, a calmer stride strafing, backing up
+  and crouch-walking, and no crushed stride looking down in third person.
 
 ## Flat-screen play
 
@@ -214,6 +220,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - The flamethrower zooms on right-click.
 - **Retired**: Eyes At Body Height (the camera is always at the body's eye height) and the classic flat menus (VR Menu
   Layout on a Flat Screen is always on).
+- **Third-person camera stays out.** Standing flush against a wall or on a ladder, turning no longer snaps the camera
+  forward to the wall and back.
+- **Holsters follow the body.** In flat-screen play the hip holsters ride your thighs as you crouch, and the pouch and chest
+  holsters stay on the drawn belt and chest.
+- The mouse icons in the bindings reminder panel have a transparent background.
 
 ## Weapons and reloads
 
@@ -288,6 +299,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   more disarming themselves with their own shots; Quake's grunt and enforcer look at you as they fire. The enforcer's
   backpack and fuel tank are worn for real; the flamethrower, poison sprayer, rocket and grenade launchers, AD's plasma
   guns and Defender's shotgun are models of their own. AD's knights throw AD's heads.
+- AD's fishing ogre sits on its ledge again, and AD's ceiling spiders stay on their ceilings.
+- An armed humanoid infected with a dog turns into a living dog when it dies (AD's crossbow knight too), and drops its gun as
+  it turns; a knocked-down enemy's gun stays out of its own body.
 
 ## Movement and physics
 
@@ -308,6 +322,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Jumping off a rope, ladders out of water, mantling after a wall jump, a two-handed weapon's helping hand onto the
   hold and back (**Climbing Needs A Free Hand**, on); the VR Tarzan swing keeps its momentum.
 - **Wall jumps** puff dust and sound; off an enemy it reacts, off a crate it is pushed.
+- **Slides crush the grass**, yours and other players' in multiplayer, leaving a body-wide trail that stays down.
 
 ## Gore, effects and sound
 
@@ -324,6 +339,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   widening past the hole, dust motes in the lit air and your torch's beam (off on the Quest).
 - **Cut and burn**: blades cut grass (clippings fall), moss and cobwebs; any weapon or shot tears a web; fire burns
   grass, moss and webs and the burn stays; kept in saved games. Climbing ropes, chains and poles cast shadows.
+- **Underwater guns.** No overheated or muzzle smoke under water; shots leave a trail of bubbles instead.
+- **Sound touch-ups.** A recorded push-button for the flashlight, a new clamp attach and magazine insert, deeper footsteps.
 
 ## Performance
 
@@ -348,8 +365,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   **SpaceWarp** (Options > Scaling, off by default, Quest) lets the runtime halve the rate and fill in frames.
 - Shadow maps drawn once a frame for each player instead of once per view; splitscreen poses each armed humanoid
   once for every seat; dynamic light uploads packed tight.
+- Fewer draw calls for the same picture, a ring of buffers for the permanent decals (the Quest's hitches in big fights are
+  gone), the Quest uploads textures the faster way, a splitscreen seat's map-light shadows are its own, and the server's
+  tick is cheaper.
 
-## Quest standalone (experimental)
+## Quest standalone
 
 - **Quake VR runs on the Meta Quest itself**, installed by Setup (Install on: Meta Quest, adb fetched for you), started
   from Library > Unknown Sources; made and tested on the Quest 3 (the 3S and 2 are untested). Setup copies your Quake
@@ -366,6 +386,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   release key (a Quest cannot update from a differently signed build: beta 1 and 2 players uninstall once, saves backed up).
 - The Quest cannot relight maps: Setup copies the maps your PC relit.
 - The room's reverb at half the mix's rate: about 1 ms a frame less in big open maps.
+- The "Quest 3 (90 Hz)" graphics preset now really asks the headset for 90 Hz.
 
 ## Graphics
 
@@ -406,6 +427,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Colours**: one row each, with a swatch and "H 40, S 0.25, L 0.45"; Enter, A or a click opens an HSL colour picker.
 - Options: Grass one Off / Low / Medium / High row, an Ambient group, Visor Panel Size greyed unless the visor HUD is on,
   one Player Markers choice, desktop rows to Advanced Settings. Texts naming a control show its button's icon.
+- At the developer menu detail (Menu Detail at the foot of a page) every row grows a record dot: a voice note tagged with its
+  page and entry.
 
 ## Mod and tool support
 
@@ -440,11 +463,19 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   present fails; monsters are never left half through a see-through teleporter; a 1.1 config prints no "Unknown
   command" lines and a 1.1 Arcane Dimensions save wakes its waiting monsters.
 
+## Experimental
+
+- **Destructible world (off by default).** Rockets and grenades can blow rough craters in the map's own walls and floors,
+  with rubble; props, ragdolls and corpses fall into craters, the flashlight lights them, the grass and moss over a floor
+  crater go with it, multiplayer clients see and walk the same craters, and a save keeps them. Turn it on in Advanced
+  Settings > World > Destructible World (`vr_geomod 1`); off, the walls stay whole as in 1.1. Expect rough edges.
+- Dwell, Quoth and Arcane Dimensions are experimental too (see Mod and tool support).
+
 ## Known issues
 
 - Multiplayer is a beta: little real internet play yet; no relay for routers that room codes can't get through (forward
   UDP 26000 or use a virtual LAN); custom maps that aren't Map Library packages aren't sent to joiners.
-- The Quest version is experimental: big close-up fights with many gibs and the largest maps can dip below 72 frames a
-  second; tested on the Quest 3 only; the first start after installing or updating spends about 30 s on the loading panel.
-- Dwell and Quoth are experimental; the installer and game are not code-signed (SmartScreen may warn).
+- The Quest version has known limits: big close-up fights with many gibs and the largest maps can dip below 72 frames a
+  second; tested on the Quest 3 only (the 3S and 2 are untested); the first start after installing or updating spends about 30 s on the loading panel.
+- Dwell, Quoth and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
 - Splitscreen is flat screen only.
