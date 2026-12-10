@@ -128,6 +128,13 @@ static uint8_t* b3GetMeshFlagsWrite( b3MeshData* mesh )
 	return (uint8_t*)( (intptr_t)mesh + mesh->flagsOffset );
 }
 
+// QVR (local change, README.md): a context triangle (b3MeshDef::contextTriangleCount): never collided with or cast
+// against.
+static inline bool b3IsContextTriangle( const b3MeshData* mesh, int triangleIndex )
+{
+	return mesh->flagsOffset != 0 && ( ( (const uint8_t*)mesh + mesh->flagsOffset )[triangleIndex] & b3_contextTriangle ) != 0;
+}
+
 static int8_t* b3GetMeshEdgeAnglesWrite( b3MeshData* mesh )
 {
 	if ( mesh->edgeAngleOffset == 0 )
@@ -1045,6 +1052,7 @@ static bool b3SortMeshTriangles( b3MeshData* mesh )
 {
 	b3MeshTriangle* triangles = b3GetMeshTrianglesWrite( mesh );
 	uint8_t* materialIndices = b3GetMeshMaterialIndicesWrite( mesh );
+	uint8_t* flags = b3GetMeshFlagsWrite( mesh ); // QVR: the context triangles' (b3_contextTriangle)
 
 	// Sort triangles in depth-first-order
 	int offset = 0;
@@ -1053,6 +1061,9 @@ static bool b3SortMeshTriangles( b3MeshData* mesh )
 
 	b3Array( uint8_t ) tempMaterialIndices;
 	b3Array_CreateN( tempMaterialIndices, mesh->triangleCount );
+
+	b3Array( uint8_t ) tempFlags; // QVR
+	b3Array_CreateN( tempFlags, mesh->triangleCount );
 
 	int count = 0;
 	b3MeshNode* stack[B3_MESH_STACK_SIZE];
@@ -1082,6 +1093,7 @@ static bool b3SortMeshTriangles( b3MeshData* mesh )
 				int index = triangleOffset + triangle;
 				b3Array_Push( tempTriangles, triangles[index] );
 				b3Array_Push( tempMaterialIndices, materialIndices[index] );
+				b3Array_Push( tempFlags, flags[index] ); // QVR
 			}
 
 			node->triangleOffset = offset;
@@ -1096,9 +1108,11 @@ static bool b3SortMeshTriangles( b3MeshData* mesh )
 	// Copy sorted triangle array back to tree
 	memcpy( triangles, tempTriangles.data, mesh->triangleCount * sizeof( b3MeshTriangle ) );
 	memcpy( materialIndices, tempMaterialIndices.data, mesh->triangleCount * sizeof( uint8_t ) );
+	memcpy( flags, tempFlags.data, mesh->triangleCount * sizeof( uint8_t ) ); // QVR
 
 	b3Array_Destroy( tempTriangles );
 	b3Array_Destroy( tempMaterialIndices );
+	b3Array_Destroy( tempFlags ); // QVR
 
 	return true;
 }
@@ -2661,7 +2675,12 @@ b3MeshData* b3CreateMesh( const b3MeshDef* def, int* degenerateTriangleIndices, 
 			materialCount = b3MaxInt( materialCount, def->materialIndices[index] + 1 );
 		}
 
-		meshBounds = b3AABB_Union( meshBounds, box );
+		// QVR (local change, README.md): the bounds (the shape's AABB) of the triangles that collide only, not the
+		// context ones (b3MeshDef::contextTriangleCount): no broad-phase pair with a body near only those.
+		if ( index < def->triangleCount - def->contextTriangleCount )
+		{
+			meshBounds = b3AABB_Union( meshBounds, box );
+		}
 	}
 
 	// Update triangle count due to degenerates being skipped
@@ -2751,7 +2770,8 @@ b3MeshData* b3CreateMesh( const b3MeshDef* def, int* degenerateTriangleIndices, 
 		triangles[index].index1 = indices.data[i1];
 		triangles[index].index2 = indices.data[i2];
 		triangles[index].index3 = indices.data[i3];
-		flags[index] = 0;
+		// QVR: a context triangle marked (b3MeshDef::contextTriangleCount; identifyEdges only ORs its edge bits in)
+		flags[index] = primitive.triangleIndex >= def->triangleCount - def->contextTriangleCount ? b3_contextTriangle : 0;
 
 		// Copy material indices if they exist. Otherwise the material indices are all zeroes.
 		if ( def->materialIndices != NULL )
@@ -2853,6 +2873,10 @@ bool b3OverlapMesh( const b3Mesh* shape, b3Transform shapeTransform, const b3Sha
 				for ( int index = 0; index < triangleCount; ++index )
 				{
 					int triangleIndex = triangleOffset + index;
+					if ( b3IsContextTriangle( shape->data, triangleIndex ) ) // QVR: context only
+					{
+						continue;
+					}
 					b3MeshTriangle triangle = triangles[triangleIndex];
 
 					b3Vec3 vertex1 = vertices[triangle.index1];
@@ -2963,6 +2987,10 @@ b3CastOutput b3RayCastMesh( const b3Mesh* mesh, const b3RayCastInput* input )
 				for ( int index = 0; index < triangleCount; ++index )
 				{
 					int triangleIndex = triangleOffset + index;
+					if ( b3IsContextTriangle( data, triangleIndex ) ) // QVR: context only
+					{
+						continue;
+					}
 					b3MeshTriangle triangle = triangles[triangleIndex];
 
 					// Collide ray with triangle in scaled space
@@ -3099,6 +3127,10 @@ b3CastOutput b3ShapeCastMesh( const b3Mesh* mesh, const b3ShapeCastInput* input 
 				for ( int index = 0; index < triangleCount; ++index )
 				{
 					int triangleIndex = triangleOffset + index;
+					if ( b3IsContextTriangle( data, triangleIndex ) ) // QVR: context only
+					{
+						continue;
+					}
 					b3MeshTriangle triangle = triangles[triangleIndex];
 
 					// Collide shape with triangle in scaled space
@@ -3262,6 +3294,10 @@ int b3CollideMoverAndMesh( b3PlaneResult* planes, int capacity, const b3Mesh* sh
 				for ( int index = 0; index < triangleCount; ++index )
 				{
 					int triangleIndex = triangleOffset + index;
+					if ( b3IsContextTriangle( shape->data, triangleIndex ) ) // QVR: context only
+					{
+						continue;
+					}
 					b3MeshTriangle triangle = triangles[triangleIndex];
 
 					b3Vec3 vertex1 = vertices[triangle.index1];
@@ -3381,6 +3417,10 @@ void b3QueryMesh( const b3Mesh* mesh, b3AABB bounds, b3MeshQueryFcn* fcn, void* 
 			for ( int index = 0; index < triangleCount; ++index )
 			{
 				int triangleIndex = triangleOffset + index;
+				if ( b3IsContextTriangle( data, triangleIndex ) ) // QVR: context only
+				{
+					continue;
+				}
 				b3MeshTriangle triangle = triangles[triangleIndex];
 
 				b3Vec3 vertex1 = vertices[triangle.index1];
