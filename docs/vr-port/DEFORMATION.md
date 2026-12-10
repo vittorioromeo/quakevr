@@ -680,15 +680,31 @@ helpers then. Round notes: ROUND28 "worldcells".
   SURF_DRAWTURB faces in runtime brush slots (`brushes::takeRenderSlot`), drawn by the brush models' liquid pass
   (refraction, waves, fresnel as the map's). The rise moves the model down and up (its entity origin).
 - **Rules:** never drains: a later carve only adds (the space it opens connected under the surface floods too, a
-  dry crater later joined to a flooded one included). Carved space next to open air under the surface (a wall blasted
-  through into a lower room) fills all the same, with no water face toward the air. Two liquids at different heights
+  dry crater later joined to a flooded one included). A lip: a flood's carved space meeting the map's own air (not
+  liquid) under the surface (a wall blasted through into a lower room) holds the flood at the lowest such opening's
+  bottom (an 8-unit cell's floor; its top for air above): it spills there (falling splashes every 0.2 s and a slosh
+  every 0.4 s for ~3.8 s) and nothing past it fills; the cells under the lip joined to a breach under it fill (a
+  single clamp, not a full priority flood). Two liquids at different heights
   reaching one crater: the first breach found (scan order) claims a cell. A flood is capped at 40000 cells. Worked out
   once a crater's steps are all done (`blastcarve::pending`), not while a promote is staged; nothing near a liquid:
   only the box's BSP walk.
-- **Cost (PC, one flood):** e1m1's pool wall (2611 cells, 4 polygons) 8-9 ms on the main thread, once per carve near
-  a liquid; slime and e1m2 craters 3-4 ms; a carve with no liquid in its box nothing measurable. Contents tests: a
+- **Cost (PC, one flood):** worked out on the job pool (`jobs::async`) from lists the main thread takes (the boxes,
+  the promoted brushes' planes, the world pieces' planes: pointers into caches kept unchanged while a job runs) and
+  applied a frame or more later (a loaded game's at once); the same lists give the same floods on the host and every
+  replica. Main thread 0.04-0.08 ms (gather + apply; was 8-9 ms); the pool 7-25 ms (e1m1 pool wall 2611 cells ~7 ms,
+  the lip case ~18-25 ms); a carve with no liquid in its box: the boxes' BSP walk only. Contents tests: a
   bounds check without a flood near.
-- **Test:** `geomodwater_test.sh` (10/0) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
-- **Open:** the build is on the main thread (a Quest hitch of maybe 20-30 ms on a carve into water: unmeasured);
-  the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
+- **Test:** `geomodwater_test.sh` (11/0, the lip case included) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
+- **Open:** the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
   surface takes runtime brush slots (one per ~40 polygons), from the same room as the toolgun's brushes.
+### Phase 2 (done, 2026-12-10)
+
+The service is built as designed. Items 1-3 are in, plus geomod's per-carve scans (`pickTexture`, `mergeGather`,
+`cutGather`, `textureAt`), the brush bake's `beginFace` (a static index of the world's surfaces) and an incremental
+`hull::makeCarved` (the parts kept; only the new boxes subtracted when the box list grows).
+
+The per-blast worst frame was none of these. It was the carve openings (`vr_geomod_vis.cpp` `makeOpenings`, made
+again at each new carve by the server's entity send), which decompressed and copied every open leaf's PVS each time.
+Now each leaf's row is decompressed once a world and each box's union is kept.
+
+Numbers, the Box3D chunk finding, the tests: ROUND28 "worldcells".

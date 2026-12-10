@@ -30,6 +30,7 @@ struct Grid
     glm::vec3   origin{0.f};
     float       size{128.f};
     int         n[3]{1, 1, 1};
+    za::U32     made{0}; // grids made so far (an index made on another, at the same address, is stale)
 };
 [[nodiscard]] const Grid& grid();
 [[nodiscard]] za::U32     cellCount();
@@ -42,6 +43,7 @@ void                  cellBounds(za::U32 cell, glm::vec3& lo, glm::vec3& hi);
 struct Index
 {
     const void*           world{nullptr}; // the grid's world it was made on
+    za::U32               made{0};        // ... and that grid's Grid::made
     za::Vector<za::U32>   first;          // per cell, its first item in `items`; one more at the end
     za::Vector<za::U32>   items;
     za::Vector<glm::vec3> lo, hi; // per item
@@ -49,7 +51,7 @@ struct Index
 };
 // Made from the items' bounds (any thread, the grid made first on the main thread: ensureGrid).
 void build(Index& out, const za::Vector<glm::vec3>& lo, const za::Vector<glm::vec3>& hi);
-// Each item whose bounds meet lo..hi, once (in no particular order); `margin` grows lo..hi.
+// Each item whose bounds meet lo..hi, once (in no particular order).
 void forEachIn(const Index& idx, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(za::U32)> f);
 // The same, as a sorted list (the items' own order: results that depend on the order stay the same).
 void listIn(const Index& idx, const glm::vec3& lo, const glm::vec3& hi, za::Vector<za::U32>& out);
@@ -124,7 +126,10 @@ void changedAll();
 // Counts every change (the subscribers' cheap "anything?" test).
 [[nodiscard]] za::U32 serial();
 
-// vr_cells_info, vr_cells_dump, vr_cells_test.
+// The subscribers (newest first; vr_cells_dump, the test).
+[[nodiscard]] Subscriber* subscribersHead();
+
+// vr_cells_dump, vr_cells_test (vr_worldcells_test.cpp).
 void registerCommands();
 
 } // namespace qvr::cells

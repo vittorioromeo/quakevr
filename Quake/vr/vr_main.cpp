@@ -280,6 +280,7 @@
 #include "vr_amb_fx.hpp"
 #include "vr_amb_flies.hpp"
 #include "vr_pushfloat_test.hpp"
+#include "vr_magholster_test.hpp"
 #include "vr_handreach_test.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_amb_shafts.hpp"
@@ -303,6 +304,7 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
@@ -2701,6 +2703,7 @@ extern "C" void VR_Init()
     brushes::registerCommands();
     deform::registerCommands();      // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
     geomod::registerCommands();      // (the carved world: vr_geomod_test, vr_geomod_dump)
+    cells::registerCommands();       // (the world's cells: vr_cells_dump, vr_cells_test)
     geomodnet::registerCommands();   // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     geomodx::registerCommands();     // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();  // (the carved world's physics, light, grass: vr_geomodphys_test)
@@ -2813,13 +2816,14 @@ extern "C" void VR_Init()
     particles::init();
     decals::init();
     grass::init();
-    ambfx::init();     // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
-    ambwebs::init();   // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
-    ambflies::init();  // vr_amb_flies_test (vr_amb_flies.cpp)
-    pushfloat::init(); // vr_push_float_test (vr_pushfloat_test.cpp)
-    handreach::init(); // vr_hand_reach_test (vr_handreach_test.cpp)
-    ambshafts::init(); // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
-    dynres::init();    // vr_dynres_rules (the per-map rules: questdefaults)
+    ambfx::init();          // vr_amb_info, vr_amb_goto, vr_amb_fx_test (vr_amb_fx.cpp)
+    ambwebs::init();        // vr_amb_webs_test, _info, _goto, _tear, _burn (vr_amb_webs.cpp)
+    ambflies::init();       // vr_amb_flies_test (vr_amb_flies.cpp)
+    pushfloat::init();      // vr_push_float_test (vr_pushfloat_test.cpp)
+    magholstertest::init(); // vr_magholster_test, vr_magholster_test_spots (vr_magholster_test.cpp)
+    handreach::init();      // vr_hand_reach_test (vr_handreach_test.cpp)
+    ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
+    dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
@@ -3799,21 +3803,22 @@ extern "C" void VR_HostFrameEnd()
     qvr::blender::frame();           // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
     qvr::armourstudio::frame(); // armour.txt read again when it changed (vr_armour_watch); the Armour Studio's sliders and subject
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
-    qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
-    qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
-    qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
-    qvr::modelkeep::testFrame();    // vr_model_slot_test's steps (vr_modelkeep.cpp)
-    qvr::grass::testFrame();        // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
-    qvr::ambfx::testFrame();        // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
-    qvr::ambwebs::testFrame();      // vr_amb_webs_test's steps (vr_amb_webs.cpp)
-    qvr::ambflies::testFrame();     // vr_amb_flies_test's steps (vr_amb_flies.cpp)
-    qvr::pushfloat::testFrame();    // vr_push_float_test's steps (vr_pushfloat_test.cpp)
-    qvr::handreach::testFrame();    // vr_hand_reach_test's steps (vr_handreach_test.cpp)
-    qvr::ambmoss::testFrame();      // vr_moss_test's steps (vr_amb_moss.cpp)
-    qvr::savefx::testFrame();       // vr_savefx_test's steps (vr_savefx.cpp)
-    qvr::mapinstall::poll();        // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
-    qvr::configsave::poll();        // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
-    qvr::proposedefaults::frame();  // vr_propose_defaults's review file, once the menu pages are built (a few frames)
+    qvr::humlook::testFrame();        // vr_humlook_fadetest's steps (vr_humlook.cpp)
+    qvr::splitupscale::testFrame();   // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
+    qvr::ambshafts::testFrame();      // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
+    qvr::modelkeep::testFrame();      // vr_model_slot_test's steps (vr_modelkeep.cpp)
+    qvr::grass::testFrame();          // vr_grass_test and vr_grass_scan: their steps (vr_grass.cpp)
+    qvr::ambfx::testFrame();          // vr_amb_fx_test: its steps (vr_amb_fx.cpp)
+    qvr::ambwebs::testFrame();        // vr_amb_webs_test's steps (vr_amb_webs.cpp)
+    qvr::ambflies::testFrame();       // vr_amb_flies_test's steps (vr_amb_flies.cpp)
+    qvr::pushfloat::testFrame();      // vr_push_float_test's steps (vr_pushfloat_test.cpp)
+    qvr::magholstertest::testFrame(); // vr_magholster_test's steps (vr_magholster_test.cpp)
+    qvr::handreach::testFrame();      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
+    qvr::ambmoss::testFrame();        // vr_moss_test's steps (vr_amb_moss.cpp)
+    qvr::savefx::testFrame();         // vr_savefx_test's steps (vr_savefx.cpp)
+    qvr::mapinstall::poll();          // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
+    qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
+    qvr::proposedefaults::frame(); // vr_propose_defaults's review file, once the menu pages are built (a few frames)
     qvr::mpdownload::poll();  // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
     qvr::relight::poll();     // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
     qvr::ropeshadow::frame(); // vr_rope_shadow_test, _bench: their steps (vr_ropeshadow.cpp)

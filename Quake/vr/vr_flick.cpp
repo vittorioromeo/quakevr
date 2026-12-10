@@ -141,6 +141,7 @@ struct Pry
     double upAt{-1.0};
     double sentAt{-1.0};    // cl.time the last toggle was sent (the bit held a moment; then a pause)
     double liftSince{-1.0}; // cl.time the barrels were first lifted far and fast enough (vr_reload_ssg_lift_hold)
+    bool   cupGrab{false};  // the other hand's grab (its grip held since) has held the gun as a cup: it never pries
 };
 Pry    pries[2];
 double prevTime = -1.0; // cl.time of the detection before this one
@@ -162,11 +163,22 @@ void updatePry(const hands::State& s, int hand, float dt)
     const int  other = 1 - hand;
     const bool ssg   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
                        (vr_reload_ssg_pry.value != 0.f || vr_reload_ssg_close_pry.value != 0.f);
-    // A cup hold never pries (2026-12-09 user bug, "teacup"): the hand cupping the pistol grip sits close to
-    // the holding hand, so letting go swings the angle between the hands past the pry threshold and breaks it
-    // open as though the foregrip had been pulled. The pry wants a front hand on a foregrip; a cup (grip2HCup,
-    // a two-handed pistol grip held wherever the hands point) is let go of, not pried.
-    if (!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)) || s.grip2HCup[hand])
+    // A cup hold never pries (GitHub #87, "teacup"; ssgcup_test.sh): the other hand cupping the pistol grip (the
+    // super shotgun's cup hotspot) sits by the holding hand, so any move of it swings the angle between the hands
+    // past the pry threshold, and the gun broke open as though the foregrip had been pushed down. The pry wants the
+    // front hand on a foregrip. A grab of the other hand that held the gun as a cup at any moment never pries, to the
+    // grip's release: not while cupped, not as it lets go of the gun or moves away with its grip held, not after it
+    // slides on to the foregrip. (grip2H*[hand] are the gun in `hand`'s, held by the other hand: grip2HCup[hand] is
+    // its hold's. Valid only while that hand holds a two-handed weapon.)
+    if (!client::grabbing(other))
+    {
+        p.cupGrab = false;
+    }
+    else if (twohand::helping(other) && s.grip2HValid[hand] && s.grip2HCup[hand])
+    {
+        p.cupGrab = true;
+    }
+    if (!ssg || !client::grabbing(other) || (!p.armed && !twohand::helping(other)) || p.cupGrab)
     {
         p.armed = false;
         return;

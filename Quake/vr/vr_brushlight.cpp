@@ -35,6 +35,7 @@
 #include "vr_mem.hpp"    // (... stopped at the resets)
 #include "vr_hull.hpp"   // (the carved world: its traces and contents where a carve promoted the world)
 #include "vr_geomod.hpp" // (... and its bedrock, baked darker)
+#include "vr_worldcells.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 
@@ -100,6 +101,30 @@ MapLights mapLights;
 [[nodiscard]] const qmodel_t* currentWorld()
 {
     return sv.active ? sv.worldmodel : cl.worldmodel; // (a remote client: its own map, the carved world's replica)
+}
+
+// worldcells: the world's surfaces in the cells (vr_worldcells.hpp; item i: the model's surface firstmodelsurface + i),
+// made on the main thread before the bakes start (run), read by them (beginFace: a face's coplanar world surfaces near
+// it, not every surface of the map for every face). seat-shared: the bake's (one world).
+cells::Index worldSurfaceCells;
+void         ensureWorldSurfaceCells()
+{
+    const qmodel_t* w = currentWorld();
+    cells::ensureGrid();
+    if (!w || worldSurfaceCells.valid())
+    {
+        return;
+    }
+    za::Vector<glm::vec3> lo, hi;
+    lo.reserve(static_cast<za::SizeT>(w->nummodelsurfaces));
+    hi.reserve(static_cast<za::SizeT>(w->nummodelsurfaces));
+    for (int i = 0; i < w->nummodelsurfaces; i++)
+    {
+        const msurface_t& s = w->surfaces[w->firstmodelsurface + i];
+        lo.pushBack(glm::vec3{s.mins[0], s.mins[1], s.mins[2]} - 1.f);
+        hi.pushBack(glm::vec3{s.maxs[0], s.maxs[1], s.maxs[2]} + 1.f);
+    }
+    cells::build(worldSurfaceCells, lo, hi);
 }
 
 [[nodiscard]] glm::dvec3 parseVec(const char* s)
@@ -610,7 +635,8 @@ struct Job
     glm::dvec3             lux0{1.0, 0.0, 0.0}, lux1{0.0, 1.0, 0.0}; // the lux frame's first two axes
     double shade{1.0};        // the brush's light times this (a carved world's bedrock: vr_brush_bedrock_shade)
     bool   worldPiece{false}; // a carved world's piece: its light the world's where a face lies on its
-    za::Vector<const msurface_t*> worldOn; // ... the world's surfaces in the face's plane (beginFace)
+    za::Vector<const msurface_t*> worldOn;      // ... the world's surfaces in the face's plane (beginFace)
+    za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
     int                           luxels{0}, traces{0};
 };
@@ -747,8 +773,27 @@ void beginFace(Job& j)
     j.worldOn.clear();
     if (const qmodel_t* w = currentWorld(); w && j.worldPiece)
     {
-        for (int i = 0; i < w->nummodelsurfaces; i++)
+        // (worldcells: the surfaces in the cells round the face's luxels -- its polygon grown by two luxels and the
+        // lookup's unit -- in the model's order, when the index is this world's; else every surface as before)
+        const double step = map.step / za::max(za::min(glm::length(glm::dvec3{f.s}), glm::length(glm::dvec3{f.t})), 1e-3);
+        glm::dvec3 plo{1e30}, phi{-1e30};
+        for (const glm::dvec3& p : f.poly)
         {
+            plo = glm::min(plo, p);
+            phi = glm::max(phi, p);
+        }
+        const bool near = worldSurfaceCells.valid() && worldSurfaceCells.world == w && !f.poly.empty();
+        if (near)
+        {
+            cells::listIn(worldSurfaceCells,
+                          glm::vec3{plo - (2.0 * step + 2.0)},
+                          glm::vec3{phi + (2.0 * step + 2.0)},
+                          j.nearSurfaces);
+        }
+        const int count = near ? static_cast<int>(j.nearSurfaces.size()) : w->nummodelsurfaces;
+        for (int k = 0; k < count; k++)
+        {
+            const int         i = near ? static_cast<int>(j.nearSurfaces[static_cast<za::SizeT>(k)]) : k;
             const msurface_t& s = w->surfaces[w->firstmodelsurface + i];
             if ((s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !s.samples || !s.texinfo)
             {
@@ -1255,6 +1300,7 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     // What the slices read that is made on first use or kept by the client: made and taken here.
     (void)lights();
     bakes.styles = styleLevels();
+    ensureWorldSurfaceCells();
     // The first few jobs, each on a worker for up to `ms` (without a pool, here one after the other: the old slice).
     const za::SizeT n     = za::min(bakes.queue.size(),
                                     static_cast<za::SizeT>(za::max(static_cast<int>(vr_brush_bake_workers.value), 1)));

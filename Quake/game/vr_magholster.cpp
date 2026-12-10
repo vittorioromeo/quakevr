@@ -10,6 +10,7 @@
 #include "gview/vr_magholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_misc_m.hpp"
 
 namespace
 {
@@ -289,7 +290,10 @@ glm::vec3 VR_MagHolster_Home (Ent p, float s)
 	// vector at = holsterpos(p, s);
 	at = bi::holsterpos (p, s);
 	// if(at == '0 0 0')
-	if (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
+	// (Or not on his body: just after a save is loaded the drawn holsters the client sent are not his yet, and the
+	// point was the world's origin, 19 m off on e1m1: the distance return fired at once, a weapon lying by him flew
+	// off towards it. GitHub #87. A holster is never 2 m from his origin.)
+	if (qveq (at, glm::vec3 (0.0f, 0.0f, 0.0f)) || qbi::vlen (at - E (p)->origin) > 2.0f * qc::VRMetersToUnits ())
 	{
 		// at = VR_Grapple_HolsterPos(p, VR_MagHolster_Hotspot(s));
 		at = qc::VR_Grapple_HolsterPos (p, qc::VR_MagHolster_Hotspot (s));
@@ -408,6 +412,31 @@ float VR_MagHolster_Resting (Ent e)
 		// return TRUE;
 		return G->TRUE_;
 	}
+	// In a liquid (GitHub #87, 2026-12-09/10: chained weapons never came back from water). A dropped weapon floats
+	// (Box3D: about 60% under), bobbing, its origin often just over the surface (SV_CheckWaterTransition: waterlevel
+	// -1 then), never asleep (no FL_ONGROUND), and the ground trace below passes through the liquid: it never counted
+	// as resting. In one (its origin in it, or the liquid within 0.25 m under it) it rests once it has stayed within
+	// vr_magholster_float_still of where it last moved for vr_magholster_float_still_time: a settled float's bob never
+	// moves it that far, a weapon still sinking or drifting does (and going in it does: never on its entry). Not the
+	// speed: a bob's can pass the floor's 0.3 m/s. On the bottom of shallow water the same (it lies still). Lava and
+	// slime alike.
+	{
+		const float m2u = qc::VRMetersToUnits ();
+		const float under = bi::pointcontents (E (e)->origin - glm::vec3 (0.0f, 0.0f, 0.25f * m2u));
+		const bool liquid = E (e)->waterlevel > 0.0f || (under <= G->CONTENT_WATER_ && under >= G->CONTENT_LAVA_);
+		if (liquid)
+		{
+			if (!E (e)->vr_mag_still_t ||
+			    qbi::vlen (E (e)->origin - E (e)->vr_mag_still) > qvr::vr_magholster_float_still.value * m2u)
+			{
+				e.set (&qfields::vr_mag_still, E (e)->origin);
+				e.set (&qfields::vr_mag_still_t, G->time);
+				return 0.0f;
+			}
+			return G->time - E (e)->vr_mag_still_t >= qvr::vr_magholster_float_still_time.value ? G->TRUE_ : 0.0f;
+		}
+		e.set (&qfields::vr_mag_still_t, 0.0f);
+	}
 	// if(vlen(e.velocity) > 0.3 * VRMetersToUnits())
 	t0 = qbi::vlen (E (e)->velocity);
 	t1 = 0.300000012f * qc::VRMetersToUnits ();
@@ -420,15 +449,6 @@ float VR_MagHolster_Resting (Ent e)
 	if ((float)((int)E (e)->flags & (int)G->FL_ONGROUND_) != 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
-	}
-	// 2026-12-09 user bug (chained weapons fail to retract from water): a dropped weapon floats — Box3D
-	// keeps thrown weapons 60% under at rest — so in deep water it never gets FL_ONGROUND and the trace
-	// below passes through the water (not solid to it). Slow here means it has settled to its float: the
-	// flight is finished, so it counts as resting and the holster calls it home. (waterlevel > 0 is afloat:
-	// SV_CheckWaterTransition sets it to 1 in any liquid, and out of the water it is not above that.)
-	if (E (e)->waterlevel > 0.0f)
-	{
 		return G->TRUE_;
 	}
 	// traceline(e.origin, e.origin - '0 0 1' * (0.25 * VRMetersToUnits()), TRUE, e); // (nomonsters)
