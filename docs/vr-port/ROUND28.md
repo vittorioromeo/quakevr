@@ -1513,3 +1513,26 @@ scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
   GL's image presented, 0 differ: 18/0.
 - **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
   `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
+
+## mpquestjoin: a Quest joins a PC host again (no reverse DNS lookup after the accept) (branch agent/mpquestjoin, 2026-12-10)
+
+- **Bug** (xplatmath's headset runs): `connect <pc ip>` from a Quest stalled 30 s, then "Server not responding"; a
+  Quest host with the PC joining worked. Evidence (menuvis `scratch/xplat_m4_*`): the Quest printed `trying...`, no
+  `still trying...`, then `Connection accepted` 30 s later (`slow (30065.7 ms): connect`). So the CCREP_ACCEPT came
+  within the first 2.5 s try, and the 30 s went between it and that print. The only call there was
+  `dfunc.GetNameFromAddr`, which is `gethostbyaddr` on the host's LAN address. The Quest's resolver doesn't answer a
+  LAN PTR query and times out. Windows answers at once, so PC-PC and Quest-host joins never showed it. Meanwhile the
+  host dropped the silent client after `QVR_UNHEARD_TIMEOUT`'s 15 s (`Client unconnected removed` in its log). The
+  Quest's first datagrams then went to a slot that no longer existed: "Server not responding for 90 s".
+- Not the firewall, the bind or the reply address: the host got the request, and its reply reached the Quest and
+  passed the address check. A numeric connect (mpfast's LAN-scan skip) worked. His own exes (`quakevr-iw\build\win-release`,
+  `dist`) have inbound Allow rules on Private, and the LAN NIC (`Ethernet 3`) is Private: nothing for him to add.
+- **Fix** (`net_dgrm.c` `_Datagram_Connect`): the client's socket address is now `AddrToString` (numbers, as the
+  server's side already was), with no reverse lookup. `sock->address` is only shown (`status`, logs).
+- **Headset test:** release APK of this fix + agent/xplatmath, the same source as the PC host (menuvis's exe). That
+  is the only worktree exe with a firewall Allow rule; a new worktree exe would get Windows' firewall prompt. Steps:
+  a PC listen host on vrstart, port 26777; the Quest connects by IP in 119 ms (was 30 s + drop), says so, and follows
+  the host's `changelevel e1m1`; the host carves (geomod_carve 18/0, det1, a relight blast); 30 s of play. Result:
+  the Quest's replica hash equals the host's (00fb56f5, 121 pieces), 10/10 records replayed, 0 mismatches (no
+  fallback), 18 rubble. Script: `scratch/mpqj_quest.sh` (fs6base). Headset restored (APK md5-equal, data and cache
+  back, saves md5-equal).
