@@ -93,10 +93,17 @@ struct CutWork
     za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
     char                                   fallback[16]; // (a chunk without faces: the current texture)
     za::U32                                serial{0};    // brushes::editSerial() at the gather
+    brushes::Swap                          swap;         // the chunks removed, the pieces made (cutSwap's)
+    bool                                   swapSet{false};
 };
 void cutGather(const Carve& s, CutWork& w);
 void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w);
 int  cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
+// geomodquest: cutApply in two parts, the pieces prepared between them (brushes::swapBegin, swapPrepare): cutSwap sets
+// the swap (false: refused, the pieces would not fit: said), cutCommit makes it (gathered, solved and set again first
+// if a brush changed since; piecesOut -1: refused then) and returns the chunks cut.
+bool cutSwap(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w);
+int  cutCommit(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
 
 // The last vr_test_carve_world's shape and the point it was aimed at (the crosshair's: crosshair::target); false: none
 // this session (the self-test's aim phase).

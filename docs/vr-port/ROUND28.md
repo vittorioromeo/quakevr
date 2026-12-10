@@ -397,12 +397,123 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
   geomodflag_test 5/0, mp_test.py geomod 24/0.
 
+## smallfix1210 (tree fs6base, branch agent/smallfix1210)
+
+- **Cobwebs and carves:** a web (vr_amb_webs.cpp) whose anchor (a corner's ends, a beam's four) has no solid within 4
+  units in any of the six axis ways, inside a carved box (carvedecor::supportGone, as moss and grass), is left out
+  (`Web::carved`, in burntOut: not drawn, not cut, not burnt, not pressed). Worked out in build and whenever the boxes or
+  brushes change (carvedecor::Watch); not saved (recomputed). Test: geomodphys_test.sh phases `webs`/`webscheck` (e1m3,
+  `vr_amb_webs 3`): the web nearest the player carved round (sphere 48): gone; the webs 200..400 away as before.
+- **vr_flat_wall_memo retired** (and `vr_flat_wall_memo_report`, its Debug and Flatscreen rows): the kept-per-frame wall
+  searches are always on (flatsight1's `wallSearchMemo`); the compare mode, its counters, wallKeyDiff and the key names
+  are gone. The equality proof is dropped (it needed both paths); crouchfps_test keeps the timing check and the
+  still/turning stretch.
+- **Tutorial room 7's grunt:** `weapon=0` is the armed-grunt replacement's roll (VR_AGR_Replace: its own rifle, or by
+  chance a shotgun, nailgun...), so the tip "Take its rifle" could lie. The spawner now has `vr_spawn_arm 15` (the grunt's
+  own rifle, as room 13's axe is 2): a fixed weapon, never rolled. `vr_spawn_arm` documented on `func_vr_spawner` in
+  MAPPING.md; a placed `monster_vr_grunt` takes `weapon` as before. vrtutorial.bsp rebuilt (final preset).
+## geomodcltrace: a client's own aiming traces go through the carved holes (branch agent/geomodcltrace, 2026-12-10)
+
+His words on "A remote client's own aiming traces (teleport, crosshair) still hit the uncarved map": "Why? Would it be
+hard to fix?" -> fix it.
+- **Cause:** the client's own traces (vr_trace.cpp: `worldtrace::move` on a remote client -- the teleport's box, the
+  crosshair's point, the hands' sweeps --, `world`/`worldOnly`/`line` -- hands, decals, cameras --, `playerBoxFits`,
+  `clientContents`) traced `cl.worldmodel`'s compiled hulls. Only SV_Move (world_clipqvr.c) and the remote client's
+  prediction (vr_predict.cpp, `geomodnet::clientTrace`) met the carved world. The host's own `world()` lines had the
+  same gap (its teleport and crosshair go through SV_Move, so only hands, decals and cameras showed it).
+- **Fix:** `geomodnet::worldTrace` (vr_geomod_net.cpp) is clientTrace's body for either side: where a box or line
+  reaches a carve's box, VR_GeomodClipWorld (the map less the promoted brushes, as SV_Move) and the world pieces
+  (brushes::forEach: the server's on the host, the replica's on a remote client); `boxCount() == 0`: one call and a
+  test. vr_trace.cpp's `carvedWorld`/`mapLine` put it before the compiled hull in `clientMove` (the exact box, as the
+  server's carve meets it), `world`, `worldOnly` and `playerBoxFits` (hull 1's box); `clientContents` (now in the .cpp)
+  reads VR_GeomodPointContents first. Two raw `SV_RecursiveHullCheck(cl.worldmodel...)` sites that aim or see on a
+  remote client now use `worldtrace::worldOnly`: the toolgun's remote aim (toolsync) and the coop markers' line of sight.
+  `vr_geomod_net predict 0` (the red run's switch) now turns off the replica's traces too.
+- **Left as they were** (cosmetic, compiled hull): ambient flies/webs, grass burn, the 3D audio's occlusion line, tips
+  and world UI visibility, chase.c's TraceLine.
+- **Test:** `vr_geomod_net aim x y z yaw` prints this client's aim 256 units along the yaw (the compiled map's line, the
+  teleport's box and the crosshair's point by worldtrace::move, a hand's line). mp_test.py geomod (`geomod_aim`, after
+  the walk): B aims from the hole's spot at its middle's height: red (predict 0) the teleport stops at the wall (34, its
+  box 6 short of 40); carved: teleport, crosshair and hand all 256 (past the 176-unit wall); 64 units beside the hole
+  (the pieces) all stop at the wall (40; the teleport 34). mp_geomod 30/0 (one earlier run lost "B walked through the
+  hole" to a Rottweiler killing B mid-walk: B has no god/notarget there), mp_toolsync 22/0, geomod_test 14/0,
+  geomodx_test 11/0, geomodphys_test 12/0, geomodvoid_test 9/0, geomodsave_test 37/0, permdecal_test PASS, targeted
+  (reload_gunshape 24/0, reload_magcollide 11/0, selfchecks 8/0, teleporter_edges PASS).
+
+## geomodnav: monsters path through blasted holes and craters; the navmesh rebuilt locally (branch agent/geomodnav, 2026-12-10)
+
+His words: "The navmesh doesn't open through craters. This should be done as well ... Ideally it should update the
+navmesh 'locally', without requiring a full rebuild that could be very expensive on large maps."
+- **What:** after a carve, each size class rebuilds only the tiles the carve's box reaches (with the clearance's
+  border), from the carved world: the map's triangles and fills less each world brush a box took a part of, plus
+  those brushes' pieces outside the boxes (`hull::navCarved`, the collision's own carve) and the shown world pieces
+  inside them. Holes, tunnels and crater floors within the slope become mesh; a carved tile stays built from the carved
+  world in every later batch (props too). The rebuilds ride the props' batches on the pool (`vr_nav_prop_batch`,
+  fixed landing frames); the main thread takes one snapshot of the carved world per change and swaps the tiles in.
+  World pieces are no longer skipped silently: made, changed or removed they flag their tiles (`notePiece`). Details:
+  NAVMESH.md 26.
+- **Cost** (no-LTO, low-impact runs on a busy machine; grunt class): e1m1 6 tiles for the test's hole, 9.7 ms a tile on
+  the pool; e1m1/vrstart sphere 64 and cylinder 48: 2/4 tiles, 13-18 ms a tile, 18-26 ms a batch. Main thread: snapshot
+  0.03-0.10 ms, put-in 0.05-0.10 ms, in separate frames (under the 0.5 ms aim).
+- **Debug/test aids:** `vr_nav_info`'s `nav: carve:` line (Debug > Navmesh > Print Navmesh Info), `navobstacles(7..14)`,
+  `vr_nav_settle` (a script's wait for `nav: settled`), `vr_geomod_test nav*` phases.
+- **Tests:** `geomodnav_test.sh` 6/6 (new): before the carve the grunt's path goes round (507 units), after it through
+  the hole (257); 6 tiles flagged, 6 rebuilt, none other; a ramp trough carved into the floor: the path's end goes from
+  the floor above to 48 under it. geomod_test 14/0, geomodflag_test 5/0, geomodx_test 11/0, mp_test.py geomod 24/0,
+  arena 43 (props as obstacles) 13/0; targeted run_baseline: arena 1-15, selfchecks, teleporter_edges, agrunt 281/283
+  all pass.
+- **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
+  drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).
+
+## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
+
+His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
+- **The Quest's real cost was the GL writes, not the light:** each brush's slot went in with three `glBufferSubData`s
+  into the world's whole vertex, index and command buffers, which Adreno copies whole while frames in flight use them
+  (QUEST_OPTIMISATIONS.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
+  (`r_brush_runtime.c` R_RuntimeBrushWrite; the PC keeps glBufferSubData); a freed slot is taken again only 4 frames
+  later. The lightmap's `glTexSubImage2D` is ~1 ms (new perf step `lightmap`).
+- **Light laid out on the pool, uploads budgeted:** a hidden or staged brush's light goes to the job pool and is taken
+  a frame later (new step `light`, 0.3-0.75 ms); their slots are written within `vr_brush_upload_ms` (tunable, 1 ms;
+  one at least). A shown brush (commands, a replica, a load) still gets its light and slot in the frame it changes.
+  A crater's pieces are shown only once every slot is written (`brushes::ready`; at most 72 frames, then `settle`).
+- **The cut and both merges as swaps** (`brushes::Swap`): their new brushes are built over the frames (the crater's
+  `vr_geomod_blast_ms`), their light laid out and their slots written into free slots (a slot is no longer the id's),
+  then the old brushes removed and the new ones made in one frame (no build, no light, no upload). The ids are worked
+  out as remove-all-then-create-each's and checked against the lowest free id at the commit; anything else (a brush
+  edited meanwhile, no slot free, a replica, a save's flush) takes the plain path. Same ids and hashes: PC rocket and
+  triple hashes as before on both maps, Quest hashes = geomodsave's (vrstart 50f74efa.., bda0f8ef..; e1m1 872f7b94..,
+  11364a01..); mp_test.py geomod checksums equal.
+- **Box3D's carved mesh never waited for** (`vr_box3d_carve.cpp`): it was waited for 3 frames after the carve: vrstart's
+  140k triangles, 70 ms on the PC's main thread (the worst frame of every vrstart case). Now taken when made.
+- **Quest 3** (release APK, unworn, real time, 3 launches a map, medians; geomodsave -> now): worst carve frame ms
+  vrstart rocket 26.9 -> 9.8, grenade 16.4 -> 3.3, three rockets 19.2 -> 10.1/250/362 (rubble); e1m1 rocket 11.2 ->
+  4.8, grenade 9.1 -> 1.9, three rockets 13.0 -> 7.2. A crater's carve work in all, vrstart rocket 560 -> 24 ms, three
+  rockets 1489 -> 83 ms. Upload's worst 1.1 ms, lightmap 1.0, light 0.75, the cut's commit 2.4.
+- **Not met: frames over 13.9 ms remain**, all from the **rubble** now (`rubble::spawn`, the worst step of 13 of 18
+  runs): the first rubble of a texture builds its alias model, whose pool upload (gl_mesh.c, questopt5-12) is the same
+  `glBufferSubData` Adreno copies whole: 3-12 ms, 250-360 ms on vrstart's three rockets. Proposed: the same
+  unsynchronized write there (Android), or the model made ahead (at the blast). Also frames of 147-5000 ms with no
+  carve step behind them (2 of 18 runs; seen before this change too: geomodsave's pass of this test showed 5.3-6 s):
+  not explained (the unworn headset?).
+- **Latency:** the hole comes later: PC 4 -> 10 server frames, Quest e1m1 rocket 16-19 frames (each swap waits a frame
+  or two for its slots); three rockets' last 72.
+- **PC** (headless, 3 runs, median worst carve frame): vrstart rocket 1.1 -> 0.88, grenade 1.4 -> 0.75, three rockets
+  2.2 -> 1.53; e1m1 0.65 -> 0.46, 1.0 -> 0.66, 1.2 -> 0.84; frame CPU worst on vrstart 44-75 -> 5-18 ms (Box3D).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 11/0, geomod_test 14/0, geomodflag_test 5/0,
+  geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
+  never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
+  run failed "vr_decals 0 shows marks", passed on the rerun).
+
 ## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
 
 His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
 maps)? It did: geomodphys re-clipped and rebuilt the whole level mesh on the pool for every carve, and on big maps the
 pool job ran past `waitFrames` (3), so the main thread waited for it: vrstart 84-90 ms, ad_tears 255 ms then 710 ms
 (the second carve), all of it a hitch.
+(Measured before geomodquest, merged after: the shape is now never waited for, so the whole mesh's carve is no
+longer a main-thread stall, but the bodies meet the old shape for that long: 56-710 ms of props resting on a
+floor that is gone.)
 
 Now the level's Box3D collision is in chunks (`vr_box3d_carve.cpp` chunksOf): every triangle of the cached world mesh
 goes to the cube of `vr_box3d_level_chunk` units (default 1024; 0: one shape, the whole mesh, as before) that its middle

@@ -15,8 +15,8 @@
 // every client past the PVS (a piece behind a wall or inside the compiled world's solid is in no PVS: the crater's back
 // went missing). The map keeps its PVS, opened through the boxes (vr_geomod_vis.cpp): a view in a crater sees what
 // its open leaves see, a room sees the room behind a hole. Saved games keep the boxes (their `// qvrgeo` lines; the
-// pieces are runtime brushes, which saves keep already). A map change empties it. Stage C (the navmesh opened through
-// a crater, explosions, debris): DEFORMATION.md.
+// pieces are runtime brushes, which saves keep already). A map change empties it. The navmesh opens through a carve
+// (vr_nav.cpp: the tiles a box reaches rebuilt from the carved world, NAVMESH.md 26). Explosions, debris: DEFORMATION.md.
 
 #pragma once
 

@@ -15,6 +15,8 @@
 //                 middle left out, those 100 units out all shown, some left out in all.
 //   moss       -- a ceiling's moss strand near the player, the ceiling round its root carved (a sphere); mosscheck:
 //                 the strands at the root left out, those 200 units away as they were.
+//   webs       -- (e1m3, vr_amb_webs 3) a web near the player, the world round it carved (a sphere); webscheck: it is
+//                 left out (its anchor's surface gone), the webs 200..400 away as they were.
 //   viewgrass  -- the player looking down at the grass's crater (screenshots).
 //   seam       -- (e1m1, geomodbox3d) a flat floor near the start, the level's chunks set so that a seam crosses it
 //                 (vr_box3d_level_chunk); seamwhole: the level one shape (0); seamgo: a pickup slid across it;
@@ -36,6 +38,7 @@
 #include "console.h"
 #include "world.h"
 #include "vr_amb_moss.hpp"
+#include "vr_amb_webs.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
@@ -60,6 +63,8 @@ struct State
     glm::dvec3 wallFace{0.0}, wallDir{1.0, 0.0, 0.0}; // the hole's middle on the near face, into the wall
     double     wallThick = 0.0;
     glm::dvec3 grassAt{0.0};                     // the grass crater's blast point
+    glm::dvec3 webAt{0.0};                       // the web whose surface went
+    int        webFarAll = 0, webFarShown = 0;   // the webs 200..400 away before
     glm::dvec3 mossRoot{0.0};                    // the strand whose ceiling went
     int        mossFarAll = 0, mossFarShown = 0; // the strands 200..400 away before
     int        prop         = 0;                 // the dropped or thrown pickup's edict
@@ -677,6 +682,54 @@ QVR_DEBUG_CMD void test_f()
                    ambmoss::carvedStrandsDropped());
         t.check(nearAll > 0 && nearShown == 0, name, "the strands at the root gone");
         t.check(farAll == st.mossFarAll && farShown == st.mossFarShown, name, "the strands 200 units away as they were");
+    }
+    else if (!strcmp(phase, "webs"))
+    {
+        int        all = 0, shown = 0;
+        glm::vec3  at{0.f};
+        bool       found = false;
+        const auto o     = glm::vec3{originOf(player)};
+        // (a web with solid over its middle, no sky near: the nearest such within 1500)
+        for (float r = 200.f; r <= 1500.f && !found; r += 100.f)
+        {
+            ambwebs::websNear(o, r, all, shown, &at);
+            found = all > 0 && !geomod::skyIn(glm::dvec3{at} - 64.0, glm::dvec3{at} + 64.0);
+        }
+        if (t.check(found, name, "a web near the player"))
+        {
+            st.webAt = glm::dvec3{at};
+            ambwebs::websNear(at, 400.f, st.webFarAll, st.webFarShown);
+            int nearAll = 0, nearShown = 0;
+            ambwebs::websNear(at, 200.f, nearAll, nearShown);
+            st.webFarAll -= nearAll;
+            st.webFarShown -= nearShown;
+            deform::Carve s;
+            s.kind   = deform::ShapeKind::Sphere;
+            s.radius = 48.0;
+            s.a = s.b = st.webAt;
+            deform::WorldCarveStats cs;
+            t.check(deform::carveWorld(s, 2, cs), name, "the surfaces round the web carved");
+            Con_Printf("geomodphys: web at (%.0f %.0f %.0f)\n", st.webAt.x, st.webAt.y, st.webAt.z);
+        }
+    }
+    else if (!strcmp(phase, "webscheck"))
+    {
+        int nearAll = 0, nearShown = 0, farAll = 0, farShown = 0, midAll = 0, midShown = 0;
+        ambwebs::websNear(glm::vec3{st.webAt}, 4.f, nearAll, nearShown);
+        ambwebs::websNear(glm::vec3{st.webAt}, 400.f, farAll, farShown);
+        ambwebs::websNear(glm::vec3{st.webAt}, 200.f, midAll, midShown);
+        farAll -= midAll;
+        farShown -= midShown;
+        Con_Printf("geomodphys: webs -- at the carve %d of %d shown, 200..400 away %d of %d (before %d of %d), %u left out\n",
+                   nearShown,
+                   nearAll,
+                   farShown,
+                   farAll,
+                   st.webFarShown,
+                   st.webFarAll,
+                   ambwebs::carvedWebsLeftOut());
+        t.check(nearAll > 0 && nearShown == 0, name, "the web at the carve gone");
+        t.check(farAll == st.webFarAll && farShown == st.webFarShown, name, "the webs 200 units away as they were");
     }
     else
     {

@@ -1598,7 +1598,8 @@ def build_room7():
     wall_lamp(out, "+x", r["x1"] + 64, 672, LOW + 100, 120, "1 0.5 0.4")
     # a lamp over where the enemy comes from (the author, 2026-11-23: the alcove was too dark to see it in)
     ceiling_lamp(out, r["x1"] + 32, 672, LOW + 128, w=32, d=64, value=260)
-    ent("func_vr_spawner", r["x1"] + 32, 672, LOW + 32, weapon=0, angle=180, spawnflags=3, targetname="r7_spawn",
+    ent("func_vr_spawner", r["x1"] + 32, 672, LOW + 32, weapon=0, vr_spawn_arm=15,
+        angle=180, spawnflags=3, targetname="r7_spawn",
         target="r7_dead", message="Finish this one first.")
     trigger("r7_start", (5152, 800, LOW), (5280, 928, LOW + 96), target="r7_spawn", delay=2)
     button("ANOTHER" + N + "ENEMY", None, 5408, r["y1"], LOW + 52, 90, target="r7_spawn", size=20)
