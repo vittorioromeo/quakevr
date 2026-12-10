@@ -201,7 +201,9 @@ numbers: DEFORMATION.md, "Perf notes, pass 2".
   work in all drops 4-5x (vrstart three rockets 296 -> 57 ms). The bake ends about twice as soon (the pieces show the
   flat light until then, never black).
 - **Test:** `Misc/quakevr/geomodperf_test.sh` runs each case 3 times and checks the median worst frame (budget 25 ms;
-  the per-frame regression guard stays 100 ms). `vr_geomodx_test perfcheck` prints each step's worst too.
+  the per-frame regression guard stays 100 ms). `vr_geomodx_test perfcheck` prints each step's worst too. The test's
+  walls (`spots`) were kept across map loads: a second round on vrstart fired its three rockets at e1m1's walls and one
+  missed (the old build too); they are now found again on another map. mp_test.py geomod 24/0 (hashes host = B).
 - **Setting:** `vr_brush_bake_workers` (tunable, 2).
 - **Not done:** the 2 ms goal on vrstart's three rockets (the third promote's 87 brushes made on the main thread, its
   pool share), and the cut and merges (1-4 ms) stay on the main thread: DEFORMATION.md names the next split.

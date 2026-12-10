@@ -60,6 +60,7 @@ struct Spot
 
 // The test's own (kept across a map's load: det2 and the later phases read find's).
 za::Vector<Spot>   spots;                               // seat-shared: the self-test's (the server's walls)
+char               spotsMap[64]{};                      // seat-shared: ... the map they are on (another's: found again)
 unsigned long long detHash      = 0;                    // seat-shared: the self-test's
 int                detCount     = 0;                    // seat-shared: the self-test's
 int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
@@ -80,6 +81,7 @@ glm::dvec3         nadeAt{0.0};                         // seat-shared: the self
 void findSpots(edict_t* player)
 {
     spots.clear();
+    q_strlcpy(spotsMap, sv.name, sizeof(spotsMap));
     za::Vector<glm::dvec3> from;
     from.pushBack(glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]});
     for (int i = 1; i < qcvm->num_edicts; ++i)
@@ -419,7 +421,9 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && spots.size() < 34)
+    // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") &&
+        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
