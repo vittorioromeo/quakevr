@@ -36,33 +36,33 @@ inline constexpr Tunable vr_eye_subimage{"vr_eye_subimage", "1", tunableValue("1
 inline constexpr Tunable vr_eye_rect_place{"vr_eye_rect_place", "0", tunableValue("0")};
 inline constexpr Tunable vr_eye_targets_split{"vr_eye_targets_split", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3511]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3519]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_extmaps_green = tunables[39];
-inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[259];
-inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[935];
-inline constexpr Tunable& vr_enemy_melee_arc_angle = tunables[1134];
-inline constexpr Tunable& vr_enemy_melee_arc_wide = tunables[1135];
-inline constexpr Tunable& vr_enemy_melee_arc_size = tunables[1136];
-inline constexpr Tunable& vr_enemy_melee_reach_size = tunables[1137];
-inline constexpr Tunable& vr_enemy_melee_turn = tunables[1138];
-inline constexpr Tunable& vr_enemy_melee_kind_shove = tunables[1139];
-inline constexpr Tunable& vr_enemy_aim_angle = tunables[1140];
-inline constexpr Tunable& vr_enemy_aim_fire = tunables[1141];
-inline constexpr Tunable& vr_enemy_aim_delay = tunables[1142];
-inline constexpr Tunable& vr_enemy_shove_parry_reduction = tunables[1169];
-inline constexpr Tunable& vr_enemy_shove_enforcer_damage = tunables[1170];
-inline constexpr Tunable& vr_enemy_shove_enforcer_distance = tunables[1171];
-inline constexpr Tunable& vr_enemy_shove_vore_damage = tunables[1172];
-inline constexpr Tunable& vr_enemy_shove_vore_distance = tunables[1173];
-inline constexpr Tunable& vr_enemy_weapon_drop_max = tunables[1187];
-inline constexpr Tunable& vr_enfrifle_speed = tunables[1191];
-inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1192];
-inline constexpr Tunable& vr_enfrifle_ammo = tunables[1194];
-inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1195];
-inline constexpr Tunable& vr_enfrifle_damage = tunables[1521];
-inline constexpr Tunable& vr_eye_subimage = tunables[3009];
-inline constexpr Tunable& vr_eye_rect_place = tunables[3010];
-inline constexpr Tunable& vr_eye_targets_split = tunables[3012];
+inline constexpr Tunable& vr_enemy_drops_chance_mult = tunables[267];
+inline constexpr Tunable& vr_enemy_melee_ag_reach = tunables[943];
+inline constexpr Tunable& vr_enemy_melee_arc_angle = tunables[1142];
+inline constexpr Tunable& vr_enemy_melee_arc_wide = tunables[1143];
+inline constexpr Tunable& vr_enemy_melee_arc_size = tunables[1144];
+inline constexpr Tunable& vr_enemy_melee_reach_size = tunables[1145];
+inline constexpr Tunable& vr_enemy_melee_turn = tunables[1146];
+inline constexpr Tunable& vr_enemy_melee_kind_shove = tunables[1147];
+inline constexpr Tunable& vr_enemy_aim_angle = tunables[1148];
+inline constexpr Tunable& vr_enemy_aim_fire = tunables[1149];
+inline constexpr Tunable& vr_enemy_aim_delay = tunables[1150];
+inline constexpr Tunable& vr_enemy_shove_parry_reduction = tunables[1177];
+inline constexpr Tunable& vr_enemy_shove_enforcer_damage = tunables[1178];
+inline constexpr Tunable& vr_enemy_shove_enforcer_distance = tunables[1179];
+inline constexpr Tunable& vr_enemy_shove_vore_damage = tunables[1180];
+inline constexpr Tunable& vr_enemy_shove_vore_distance = tunables[1181];
+inline constexpr Tunable& vr_enemy_weapon_drop_max = tunables[1195];
+inline constexpr Tunable& vr_enfrifle_speed = tunables[1199];
+inline constexpr Tunable& vr_enforcer_laser_speed = tunables[1200];
+inline constexpr Tunable& vr_enfrifle_ammo = tunables[1202];
+inline constexpr Tunable& vr_enemygun_spent_volume = tunables[1203];
+inline constexpr Tunable& vr_enfrifle_damage = tunables[1529];
+inline constexpr Tunable& vr_eye_subimage = tunables[3017];
+inline constexpr Tunable& vr_eye_rect_place = tunables[3018];
+inline constexpr Tunable& vr_eye_targets_split = tunables[3020];
 #endif
 
 } // namespace qvr

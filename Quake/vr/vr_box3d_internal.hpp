@@ -225,6 +225,7 @@ struct Slot // what one edict is in the world (by its number)
     bool  soft{false};  // isSoft
     bool  brush{false}; // angles as a brush model's
     bool  doorBody{false}; // props: a door blown off its hinges (geomoddoors::isBody): its Quake box follows its turn
+    int   doorLeaf{0};     // ... the door leaf it is of (geomoddoors::leafOf: a break's leaves don't meet at first)
     bool  spins{false};    // a fixture drawn spinning (an EF_ROTATE model: the map's pickups): its shape turns with it
     const qmodel_t* mag{nullptr}; // props: a gun's seated magazine its body was made with (seatedMagazine; nullptr none)
     int   attach{0};              // props: the gun's attachment its body was made with (fittedAttachment; 0 none)

@@ -51,6 +51,7 @@
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "tunables/vr_tunables_throw.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -128,6 +129,20 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     else
     {
         def.density *= props::massScale(model); // its estimate's Mass x (Held Object Weights)
+    }
+    // geomoddoors2: a broken door's piece, as heavy as its door's material; a small one (cosmetic debris) meets the
+    // level and the movers alone, nothing else meets it.
+    if (!held && geomoddoors::isBit(ent))
+    {
+        def.density                        = geomoddoors::bitDensity(ent);
+        def.baseMaterial.restitution       = 0.1f;
+        def.baseMaterial.rollingResistance = 0.1f;
+        def.enableCustomFiltering          = true; // (shouldCollide: not another leaf's pieces of its break, at first)
+        if (geomoddoors::bitCosmetic(ent))
+        {
+            def.filter.categoryBits = catChunk;
+            def.filter.maskBits     = catWorld | catMover;
+        }
     }
     // A gun's extra pieces, solid with it, the gun weighing as before: its seated magazine, its attachment (a bayonet:
     // it strikes and sticks by its point, vr_axestick.cpp, and lies on it).
@@ -638,7 +653,8 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.frame       = static_cast<int>(ent->v.frame);
     s.scale       = scaleFields(ent);
     s.brush       = model && model->type == mod_brush;
-    s.doorBody    = kind == Kind::Prop && s.brush && geomoddoors::isBody(ent);
+    s.doorBody    = kind == Kind::Prop && geomoddoors::isBody(ent); // (a whole door's brush body, or a piece's)
+    s.doorLeaf    = s.doorBody ? geomoddoors::leafOf(ent) : 0;
     s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
     s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
     s.open        = (kind == Kind::Prop || kind == Kind::Held) && model && isGun(ent) ? held::propOpen(ent) : 0.f;
@@ -1500,7 +1516,7 @@ void writeProp(edict_t* ent, Slot& s)
     s.velocity = velocity;
     s.spin     = spin;
     s.asleep   = asleep;
-    if (s.doorBody)
+    if (s.doorBody && s.brush)
     {
         // A door's body turns about its middle, far from its model's origin (the map's): its box from its body as it
         // lies now, so the clients get it where it is seen (the PVS) and findradius finds it there.

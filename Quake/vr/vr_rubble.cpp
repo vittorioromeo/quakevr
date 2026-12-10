@@ -27,6 +27,7 @@
 #include "vr_alloccount.h"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
