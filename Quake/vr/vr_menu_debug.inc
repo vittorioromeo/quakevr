@@ -374,7 +374,8 @@ za::Vector<Item> pageDebugViews()
         row(opt::vr_nav_debug_class),
         command("Print Navmesh Info", "vr_nav_info")
             .help("vr_nav_info: the map's navmesh input (brushes, clip brushes, triangles) and each monster size class's "
-                  "mesh: tiles, polygons, size, built or read from disk and how long it took; the paths found."),
+                  "mesh: tiles, polygons, size, built or read from disk and how long it took; the paths found; the tiles "
+                  "rebuilt round props and through the carved world's holes and craters, and their cost."),
         command("Print Navmesh Hash", "vr_nav_hash")
             .help("vr_nav_hash: one hash of the navmesh (its tiles, as doors, lifts and props left them) and one of the "
                   "monsters' paths, bit for bit: two runs of the same play print the same (determinism tests)."),
