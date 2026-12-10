@@ -76,6 +76,8 @@ struct Case
     double           bakedAt{-1.0};
     int              bakedFrame{-1};
     bool             verbose{false}; // (check faces: the faces off their bake printed)
+    glm::dvec3       wallCam{0.0};   // (viewwall's place)
+    bool             wallCamSet{false};
 };
 Case kase; // seat-shared: the self-test's (kept across the save's load)
 
@@ -228,7 +230,8 @@ void find(testkit::Tally& t)
     t.check(kase.found, "worldrelight_find", "a thin wall between a light and a surface");
 }
 
-void view()
+// `wall`: (geomodrelight2's frame strip) back in the dark room, as far as 140 units, looking at the wall's spot.
+void view(bool wall)
 {
     edict_t* player = progs::localPlayer();
     if (!player)
@@ -236,21 +239,45 @@ void view()
         return;
     }
     // (in the dark room just past the wall, looking at the surface the hole's light falls on)
-    const glm::dvec3 d   = glm::normalize(kase.at - kase.light);
-    const glm::dvec3 cam = kase.wall + d * (kase.thick + 12.0);
+    const glm::dvec3 d      = glm::normalize(kase.at - kase.light);
+    glm::dvec3       cam    = kase.wall + d * (kase.thick + 12.0);
+    glm::dvec3       target = kase.at;
+    if (wall)
+    {
+        // (found once, before the blast: its debris in the way after)
+        if (!kase.wallCamSet)
+        {
+            const glm::dvec3 far = kase.wall - kase.wallNormal * (kase.thick + 140.0);
+            const trace_t    tr  = line(cam, far);
+            kase.wallCam         = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} +
+                                   kase.wallNormal * 16.0 * (tr.fraction < 1.f ? 1.0 : 0.0);
+            kase.wallCamSet      = true;
+        }
+        cam    = kase.wallCam;
+        target = kase.wall;
+    }
     for (int i = 0; i < 3; i++)
     {
         player->v.origin[i]   = static_cast<float>(cam[i]);
         player->v.velocity[i] = 0.f;
     }
     player->v.origin[2] -= 22.f;
-    const glm::dvec3 to = kase.at - cam;
+    const glm::dvec3 to = target - cam;
     player->v.angles[0] = player->v.v_angle[0] = static_cast<float>(
         -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y}))));
     player->v.angles[1] = player->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(to.y, to.x)));
     player->v.angles[2] = player->v.v_angle[2] = 0.f;
     player->v.fixangle                         = 1.f;
     SV_LinkEdict(player, false);
+    if (wall)
+    {
+        Con_Printf("worldrelight: viewwall: setpos %.0f %.0f %.0f %.1f %.1f 0\n",
+                   player->v.origin[0],
+                   player->v.origin[1],
+                   player->v.origin[2],
+                   player->v.angles[0],
+                   player->v.angles[1]);
+    }
 }
 
 // A blast at the wall from the light's side, as T_RadiusDamage's (an inflictor 4 out, flying in).
@@ -326,9 +353,9 @@ QVR_DEBUG_CMD void test_f()
     {
         t.check(false, va("worldrelight_%s", phase), "find found a wall");
     }
-    else if (!strcmp(phase, "view"))
+    else if (!strcmp(phase, "view") || !strcmp(phase, "viewwall"))
     {
-        view();
+        view(!strcmp(phase, "viewwall"));
         return;
     }
     else if (!strcmp(phase, "blast"))
