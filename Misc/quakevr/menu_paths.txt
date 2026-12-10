@@ -433,6 +433,11 @@ vr_enemy_drops|1|World|Enemy Weapon Drops|Advanced Settings > World > Enemy Weap
 vr_ammobox_drops|1|World|Ammo Box Weapon Drops|Advanced Settings > World > Ammo Box Weapon Drops
 vr_explosion_rumble|1|World|Explosion Rumble|Advanced Settings > World > Explosion Rumble
 vr_heartbeat|1|World|Low Health Heartbeat|Advanced Settings > World > Low Health Heartbeat
+vr_geomod_explosions|1|World|Explosions Carve Walls|Advanced Settings > World > Explosions Carve Walls
+vr_geomod_explosion_scale|1|World|Crater Size|Advanced Settings > World > Crater Size
+vr_geomod_roughness|1|World|Crater Roughness|Advanced Settings > World > Crater Roughness
+vr_geomod_rubble|1|World|Crater Rubble|Advanced Settings > World > Crater Rubble
+vr_geomod_rubble_amount|1|World|Rubble Amount|Advanced Settings > World > Rubble Amount
 |1|World|Reset This Page|Advanced Settings > World > Reset This Page
 @page|1|Gore||Advanced Settings > Gore
 vr_gore_preset|1|Gore|Gore Preset|Advanced Settings > Gore > Gore Preset
@@ -3001,11 +3006,18 @@ vr_finger_base_x|2|Tunables|Finger Base X|Advanced Settings > Debug > Tunables >
 vr_finger_base_y|2|Tunables|Finger Base Y|Advanced Settings > Debug > Tunables > Finger Base Y
 vr_finger_base_z|2|Tunables|Finger Base Z|Advanced Settings > Debug > Tunables > Finger Base Z
 vr_maps_fetch|2|Tunables|Maps Fetch|Advanced Settings > Debug > Tunables > Maps Fetch
+vr_geomod_blast_radius_min|2|Tunables|Crater Radius Min|Advanced Settings > Debug > Tunables > Crater Radius Min
+vr_geomod_blast_radius_max|2|Tunables|Crater Radius Max|Advanced Settings > Debug > Tunables > Crater Radius Max
+vr_geomod_blast_reserve|2|Tunables|Crater Brush Reserve|Advanced Settings > Debug > Tunables > Crater Brush Reserve
+vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
+vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
 vr_brush_max|2|Tunables|Brush Max|Advanced Settings > Debug > Tunables > Brush Max
 vr_brush_bake_ms|2|Tunables|Brush Bake Ms|Advanced Settings > Debug > Tunables > Brush Bake Ms
+vr_brush_bake_workers|2|Tunables|Brush Bake Workers|Advanced Settings > Debug > Tunables > Brush Bake Workers
 vr_brush_luxel|2|Tunables|Brush Luxel|Advanced Settings > Debug > Tunables > Brush Luxel
 vr_brush_bake_fill|2|Tunables|Brush Bake Fill|Advanced Settings > Debug > Tunables > Brush Bake Fill
 vr_brush_bake_reach|2|Tunables|Brush Bake Reach|Advanced Settings > Debug > Tunables > Brush Bake Reach
+vr_brush_bedrock_shade|2|Tunables|Brush Bedrock Shade|Advanced Settings > Debug > Tunables > Brush Bedrock Shade
 vr_death_view_turn_speed|2|Tunables|Immersive: Turn Speed|Advanced Settings > Debug > Tunables > Immersive: Turn Speed
 vr_death_view_smooth|2|Tunables|Immersive: Smoothing|Advanced Settings > Debug > Tunables > Immersive: Smoothing
 vr_death_view_fade|2|Tunables|Immersive: Fade|Advanced Settings > Debug > Tunables > Immersive: Fade
@@ -4130,6 +4142,7 @@ vr_knockdown_stir_joints|2|Tunables|Stirring Joints|Advanced Settings > Debug > 
 vr_knockdown_stir_head|2|Tunables|Stirring: Head|Advanced Settings > Debug > Tunables > Stirring: Head
 vr_knockdown_stir_arms|2|Tunables|Stirring: Arms|Advanced Settings > Debug > Tunables > Stirring: Arms
 vr_knockdown_stir_legs|2|Tunables|Stirring: Legs|Advanced Settings > Debug > Tunables > Stirring: Legs
+vr_knockdown_gun_self_weight|2|Tunables|Gun: Weight on Own Body|Advanced Settings > Debug > Tunables > Gun: Weight on Own Body
 vr_knockdown_stir_force|2|Tunables|Stirring Force|Advanced Settings > Debug > Tunables > Stirring Force
 vr_quad_melee_damage|2|Tunables|Quad: Extra Melee Damage|Advanced Settings > Debug > Tunables > Quad: Extra Melee Damage
 vr_quad_melee_range|2|Tunables|Quad: Extra Melee Reach|Advanced Settings > Debug > Tunables > Quad: Extra Melee Reach
@@ -4827,6 +4840,8 @@ vr_flat_kick_aim_own|2|Tunables|Front Kick: Aim: Own Height|Advanced Settings > 
 vr_flat_kick_tilt_share|2|Tunables|Front Kick: Aim: Camera Share|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Share
 vr_flat_kick_tilt_down|2|Tunables|Front Kick: Aim: Camera Down Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Down Cap
 vr_flat_kick_tilt_up|2|Tunables|Front Kick: Aim: Camera Up Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Up Cap
+vr_flat_kick_tilt_up_share|2|Tunables|Front Kick: Aim: Camera Up Share|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Up Share
+vr_flat_kick_aim_max|2|Tunables|Front Kick: Aim: Highest|Advanced Settings > Debug > Tunables > Front Kick: Aim: Highest
 vr_flat_kick_tilt_yaw|2|Tunables|Front Kick: Aim: Camera Side Cap|Advanced Settings > Debug > Tunables > Front Kick: Aim: Camera Side Cap
 vr_flat_kick_ragdoll_speed|2|Tunables|Front Kick: Ragdoll Speed|Advanced Settings > Debug > Tunables > Front Kick: Ragdoll Speed
 vr_flat_kick_foot_radius|2|Tunables|Front Kick: Foot Radius|Advanced Settings > Debug > Tunables > Front Kick: Foot Radius
@@ -6610,13 +6625,10 @@ vr_alias_prepass_world|2|Debug - Profiling and Memory|World Models Pre-pass|Adva
 |2|Debug - Profiling and Memory|List the Dynamic Lights|Advanced Settings > Debug > Profiling and Memory > List the Dynamic Lights
 |2|Debug - Profiling and Memory|List the Frame's Views|Advanced Settings > Debug > Profiling and Memory > List the Frame's Views
 |2|Debug - Profiling and Memory|List the Frame's Render Passes|Advanced Settings > Debug > Profiling and Memory > List the Frame's Render Passes
-|2|Debug - Profiling and Memory|Brush Models Gathered Between Draws (Quest)|Advanced Settings > Debug > Profiling and Memory > Brush Models Gathered Between Draws (Quest)
-|2|Debug - Profiling and Memory|One Render Pass an Eye (Quest)|Advanced Settings > Debug > Profiling and Memory > One Render Pass an Eye (Quest)
 |2|Debug - Profiling and Memory|LRZ Probe: After the Clear|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After the Clear
 |2|Debug - Profiling and Memory|LRZ Probe: Behind the Scene|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Behind the Scene
 |2|Debug - Profiling and Memory|LRZ Probe: After Your Own Models|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: After Your Own Models
 |2|Debug - Profiling and Memory|LRZ Probe: Off|Advanced Settings > Debug > Profiling and Memory > LRZ Probe: Off
-|2|Debug - Profiling and Memory|Still Models' Set-up Check|Advanced Settings > Debug > Profiling and Memory > Still Models' Set-up Check
 |2|Debug - Profiling and Memory|Hide Gibs, Heads and Limbs|Advanced Settings > Debug > Profiling and Memory > Hide Gibs, Heads and Limbs
 |2|Debug - Profiling and Memory|Show Every Model|Advanced Settings > Debug > Profiling and Memory > Show Every Model
 vr_profile_overlay|2|Debug - Profiling and Memory|Profiler Panel|Advanced Settings > Debug > Profiling and Memory > Profiler Panel
@@ -6704,7 +6716,6 @@ vr_box3d_new_props_ms|2|Debug - Profiling and Memory|New Physics Bodies Budget|A
 vr_box3d_gib_bullets|2|Debug - Profiling and Memory|Fast Gibs Hit Other Props|Advanced Settings > Debug > Profiling and Memory > Fast Gibs Hit Other Props
 vr_box3d_gib_sleep|2|Debug - Profiling and Memory|Gibs Come to Rest Under|Advanced Settings > Debug > Profiling and Memory > Gibs Come to Rest Under
 vr_box3d_gibs_awake_max|2|Debug - Profiling and Memory|Gibs Awake Cap|Advanced Settings > Debug > Profiling and Memory > Gibs Awake Cap
-|2|Debug - Profiling and Memory|Model Set-up Stats|Advanced Settings > Debug > Profiling and Memory > Model Set-up Stats
 vr_alias_cull_posed|2|Debug - Profiling and Memory|Cull Posed Models|Advanced Settings > Debug > Profiling and Memory > Cull Posed Models
 vr_alias_prepass_body|2|Debug - Profiling and Memory|Body Pre-pass|Advanced Settings > Debug > Profiling and Memory > Body Pre-pass
 vr_debug_head_pose|2|Debug - Profiling and Memory|Pose the Head (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Pose the Head (Unworn Tests)
@@ -6715,7 +6726,6 @@ vr_debug_armour|2|Debug - Profiling and Memory|Armour's Cost (Mask)|Advanced Set
 |2|Debug - Profiling and Memory|Monsters' Share of the Eyes|Advanced Settings > Debug > Profiling and Memory > Monsters' Share of the Eyes
 vr_debug_hands_front|2|Debug - Profiling and Memory|Hands in Front (Unworn Tests)|Advanced Settings > Debug > Profiling and Memory > Hands in Front (Unworn Tests)
 |2|Debug - Profiling and Memory|Lazy OIT Clear Stats|Advanced Settings > Debug > Profiling and Memory > Lazy OIT Clear Stats
-|2|Debug - Profiling and Memory|Model Cull Stats|Advanced Settings > Debug > Profiling and Memory > Model Cull Stats
 vr_shadow_setup_share|2|Debug - Profiling and Memory|Shadow Caster Set-up Shared|Advanced Settings > Debug > Profiling and Memory > Shadow Caster Set-up Shared
 vr_shadow_caster_cache|2|Debug - Profiling and Memory|Keep Light Casters|Advanced Settings > Debug > Profiling and Memory > Keep Light Casters
 |2|Debug - Profiling and Memory|Check Kept Light Casters|Advanced Settings > Debug > Profiling and Memory > Check Kept Light Casters
@@ -6724,7 +6734,6 @@ vr_model_light_grid_show|2|Debug - Profiling and Memory|Show Light Probes|Advanc
 |2|Debug - Profiling and Memory|Posed Box And Light Direction Info|Advanced Settings > Debug > Profiling and Memory > Posed Box And Light Direction Info
 |2|Debug - Profiling and Memory|Model Mesh Pools Info|Advanced Settings > Debug > Profiling and Memory > Model Mesh Pools Info
 |2|Debug - Profiling and Memory|Model Light Grid Test|Advanced Settings > Debug > Profiling and Memory > Model Light Grid Test
-|2|Debug - Profiling and Memory|Light Caster Stats|Advanced Settings > Debug > Profiling and Memory > Light Caster Stats
 vr_stereo_single|2|Debug - Profiling and Memory|Single-Pass Stereo (Experimental)|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo (Experimental)
 vr_xr_foveation_bits_log|2|Debug - Profiling and Memory|Foveation Bits Log|Advanced Settings > Debug > Profiling and Memory > Foveation Bits Log
 |2|Debug - Profiling and Memory|Single-Pass Stereo Info|Advanced Settings > Debug > Profiling and Memory > Single-Pass Stereo Info
@@ -6749,7 +6758,6 @@ vr_campaign_keep_models|2|Debug - Profiling and Memory|Campaign Switch Keeps Mod
 vr_texture_prefetch|2|Debug - Profiling and Memory|Decode Textures Ahead|Advanced Settings > Debug > Profiling and Memory > Decode Textures Ahead
 |2|Debug - Profiling and Memory|Textures Decoded Ahead Info|Advanced Settings > Debug > Profiling and Memory > Textures Decoded Ahead Info
 vr_tex_mips_jobs|2|Debug - Profiling and Memory|Texture Mips on Job Threads|Advanced Settings > Debug > Profiling and Memory > Texture Mips on Job Threads
-|2|Debug - Profiling and Memory|Texture Mips Info|Advanced Settings > Debug > Profiling and Memory > Texture Mips Info
 |2|Debug - Profiling and Memory|Texture Upload Check|Advanced Settings > Debug > Profiling and Memory > Texture Upload Check
 vr_particle_saturate|2|Debug - Profiling and Memory|Skip Hidden Particles|Advanced Settings > Debug > Profiling and Memory > Skip Hidden Particles
 vr_particle_saturate_cover|2|Debug - Profiling and Memory|Skip From Coverage|Advanced Settings > Debug > Profiling and Memory > Skip From Coverage
@@ -6990,6 +6998,11 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Slow Motion Clocks|Advanced Settings > Debug > Reports > Slow Motion Clocks
 |2|Debug - Reports|Body Calibration|Advanced Settings > Debug > Reports > Body Calibration
 |2|Debug - Reports|Wrists and Grips|Advanced Settings > Debug > Reports > Wrists and Grips
+|2|Debug - Reports|Carve the World Ahead|Advanced Settings > Debug > Reports > Carve the World Ahead
+|2|Debug - Reports|Carved World Report|Advanced Settings > Debug > Reports > Carved World Report
+|2|Debug - Reports|Carved World: Cost a Frame|Advanced Settings > Debug > Reports > Carved World: Cost a Frame
+|2|Debug - Reports|Carved World in Multiplayer|Advanced Settings > Debug > Reports > Carved World in Multiplayer
+|2|Debug - Reports|Mismatch the Next Carve Replay|Advanced Settings > Debug > Reports > Mismatch the Next Carve Replay
 |2|Debug - Reports|Physics Props|Advanced Settings > Debug > Reports > Physics Props
 |2|Debug - Reports|Active Ragdolls|Advanced Settings > Debug > Reports > Active Ragdolls
 |2|Debug - Reports|Ragdoll Goals: Measures|Advanced Settings > Debug > Reports > Ragdoll Goals: Measures
@@ -7105,6 +7118,7 @@ vr_mp_test_noaction|2|Debug - Reports|Network: Body Actions Unsent|Advanced Sett
 |2|Debug - Reports|Network: Held Weapons|Advanced Settings > Debug > Reports > Network: Held Weapons
 vr_mp_watch|2|Debug - Reports|Network: Watch Players|Advanced Settings > Debug > Reports > Network: Watch Players
 |2|Debug - Reports|Network: Player Avatars|Advanced Settings > Debug > Reports > Network: Player Avatars
+|2|Debug - Reports|Network: Player State Sync|Advanced Settings > Debug > Reports > Network: Player State Sync
 |2|Debug - Reports|Network: Player Preferences|Advanced Settings > Debug > Reports > Network: Player Preferences
 vr_net_hud|2|Debug - Reports|Network: Net HUD|Advanced Settings > Debug > Reports > Network: Net HUD
 |2|Debug - Reports|Network: Server Browser|Advanced Settings > Debug > Reports > Network: Server Browser
@@ -7154,6 +7168,7 @@ vr_test_mic_level|2|Debug - Reports|Fake Microphone Level|Advanced Settings > De
 |2|Debug - Reports|Check Blowing on Smoke|Advanced Settings > Debug > Reports > Check Blowing on Smoke
 |2|Debug - Reports|Save Note Context|Advanced Settings > Debug > Reports > Save Note Context
 |2|Debug - Reports|Check Voice Note Key|Advanced Settings > Debug > Reports > Check Voice Note Key
+|2|Debug - Reports|Check Menu Note|Advanced Settings > Debug > Reports > Check Menu Note
 |2|Debug - Reports|Note Replay Cost|Advanced Settings > Debug > Reports > Note Replay Cost
 |2|Debug - Reports|Detail Textures|Advanced Settings > Debug > Reports > Detail Textures
 |2|Debug - Reports|External Maps|Advanced Settings > Debug > Reports > External Maps

@@ -42,6 +42,7 @@
 #include "vr_brushbake.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_jobs.hpp" // (geomodperf2: the light laid out on the pool)
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_decals.hpp"
@@ -248,6 +249,7 @@ void forgetModel(qmodel_t* mod, int id, const glm::vec3& oldLo, const glm::vec3&
 // triangles, the marks on it all stay as they are).
 void rebuild(Entry& e, bool empty, bool texturesOnly = false)
 {
+    brushlight::sync(); // (the bake on the pool reads the brushes' models: stopped first)
     glm::vec3 oldLo{1.f}, oldHi{0.f};
     if (e.built && !e.built->surfaces.empty())
     {
@@ -446,38 +448,78 @@ void litFaces(const Entry& e, za::Vector<brushlight::Face>& out)
 
 // Its light laid out (its faces' lightmaps in its rectangle) and lit flat (the light where each face is), its bake
 // queued (vr_brush_bake).
-void layLight(Entry& e)
+// The map relit with it in it (vr_brush_bake_map): light.exe's light, its shape and textures the same; false: none.
+bool layFromWorld(Entry& e)
 {
-    // The map relit with it in it (vr_brush_bake_map): light.exe's light, its shape and textures the same.
-    if (vr_brush_bake.value != 0.f &&
-        brushbake::fromWorld(e.brush, static_cast<int>(e.built->surfaces.size()), e.maps, e.texels))
+    if (vr_brush_bake.value == 0.f ||
+        !brushbake::fromWorld(e.brush, static_cast<int>(e.built->surfaces.size()), e.maps, e.texels))
     {
-        e.lightReady = true;
-        e.baked      = true;
-        e.fullBake   = true;
-        e.rebake     = false;
-        e.lightSerial++;
-        return;
+        return false;
     }
-    e.fullBake = false;
+    e.lightReady = true;
+    e.baked      = true;
+    e.fullBake   = true;
+    e.rebake     = false;
+    e.lightSerial++;
+    return true;
+}
+
+// A brush's light laid out and lit flat, computed only (reads its model, the world and its lights: any thread, the
+// job pool's in frame(); geomodperf2: 2-5 ms a crater's frame on the main thread before).
+struct LaidLight
+{
     za::Vector<brushlight::Face> faces;
-    litFaces(e, faces);
-    brushlight::layout(faces, e.maps);
+    za::Vector<brushlight::Map>  maps;
+    brushlight::Texels           texels;
+};
+
+void layOut(const Entry& e, LaidLight& out)
+{
+    litFaces(e, out.faces);
+    brushlight::layout(out.faces, out.maps);
     za::Vector<glm::vec3> colours;
-    for (const brushlight::Face& f : faces)
+    for (const brushlight::Face& f : out.faces)
     {
         colours.pushBack(brushlight::flatLight(f));
     }
-    brushlight::fill(e.maps, colours, e.texels);
+    brushlight::fill(out.maps, colours, out.texels);
+}
+
+// ... taken by its brush, its bake queued (main thread).
+void applyLight(Entry& e, LaidLight&& laid)
+{
+    e.fullBake   = false;
+    e.maps       = ZA_MOVE(laid.maps);
+    e.texels     = ZA_MOVE(laid.texels);
     e.lightReady = true;
     e.baked      = false;
     e.rebake     = false;
     e.lightSerial++;
     if (vr_brush_bake.value != 0.f)
     {
-        brushlight::queue(e.brush.id, e.lightSerial, faces, e.maps);
+        brushlight::queue(e.brush.id, e.lightSerial, laid.faces, e.maps);
     }
 }
+
+void layLight(Entry& e)
+{
+    if (layFromWorld(e))
+    {
+        return;
+    }
+    LaidLight laid;
+    layOut(e, laid);
+    applyLight(e, ZA_MOVE(laid));
+}
+
+// Whether upload() would lay out e's light (it has faces and no light that fits them).
+[[nodiscard]] bool needsLight(const Entry& e)
+{
+    return e.model && e.built && !e.built->surfaces.empty() &&
+           (!e.lightReady || e.maps.size() != e.built->surfaces.size());
+}
+
+jobs::Site laySite{"brush light laid out"}; // seat-shared: a parallelFor site (vr_jobs_sites)
 
 // Slot `slot` written for entry `e` (null: emptied).
 void upload(int slot, Entry* e)
@@ -1378,6 +1420,7 @@ int create(const Brush& b, int wantId)
         Con_Printf("brush: not made: the map has room for %d brushes (vr_brush_max at its load)\n", cap);
         return 0;
     }
+    brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
     if (id > static_cast<int>(registry.entries.size()))
     {
         registry.entries.resize(static_cast<za::SizeT>(id));
@@ -2214,6 +2257,7 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
 
 void reset()
 {
+    brushlight::sync(); // (the bake on the pool reads the registry)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
     {
@@ -2301,8 +2345,37 @@ void frame()
     }
     const bool all     = registry.uploadAll;
     registry.uploadAll = false;
+    brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
     {
         QVR_CARVE_PERF(Upload);
+        // The light of the brushes made or changed laid out on the job pool (a crater's dozens), then taken in order.
+        za::Vector<Entry*> lay;
+        for (auto& ep : registry.entries)
+        {
+            if (ep && (ep->dirty || all) && needsLight(*ep) && !layFromWorld(*ep))
+            {
+                lay.pushBack(ep.get());
+            }
+        }
+        if (!lay.empty())
+        {
+            brushlight::prepare();
+            za::Vector<LaidLight> laid(lay.size());
+            jobs::parallelFor(laySite,
+                              lay.size(),
+                              1,
+                              [&](za::SizeT begin, za::SizeT end)
+            {
+                for (za::SizeT k = begin; k < end; ++k)
+                {
+                    layOut(*lay[k], laid[k]);
+                }
+            });
+            for (za::SizeT k = 0; k < lay.size(); ++k)
+            {
+                applyLight(*lay[k], ZA_MOVE(laid[k]));
+            }
+        }
         for (za::SizeT i = 0; i < registry.entries.size(); i++)
         {
             Entry* e = registry.entries[i].get();
