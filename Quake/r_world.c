@@ -272,7 +272,10 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 
 	// choose vis data
 	// QVR: was r_viewleaf, vis = ...: the leaf given, the PVS returned (R_ChooseVis)
-	if (r_novis.value || viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
+	// QVR: the blast-carved spheres (vr/vr_worldholes.cpp): while any are recorded, the precomputed PVS is dropped --
+	// a crater can expose ground the map's visibility never anticipated (Q3's "disable PVS when destroyed" stopgap;
+	// principled runtime culling around the holes is the further M4).
+	if (r_novis.value || VR_WorldHolesCount () > 0 || viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
 		return Mod_NoVisPVS (cl.worldmodel);
 	else if (nearwaterportal)
 	// QVR BEGIN: through a teleporter, round the destination, not the camera behind it
