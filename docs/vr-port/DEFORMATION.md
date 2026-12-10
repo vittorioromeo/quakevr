@@ -559,6 +559,36 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   trace in vr_trace.cpp (teleport aim, crosshair on a remote client) still meets the compiled world. A late joiner
   throws no rubble for the craters cut before he joined (Msg Live ends his history). Path 1's chunk walls and the toolgun's brushes are still not replicated (BRUSH_TOOL.md).
 
+## Protected progression: a reinforced core round doors and lifts (2026-12-10, branch agent/geomodprotect)
+
+His words: "geometry within distance of those elements ... has a destructible surface layer, but an indestructible
+unique-looking reinforced concrete or steel texture underneath ... strip a bit of geometry without making a hole";
+lifts and plats stay unbreakable, "reinforce the shaft". `vr_geomod.hpp` "Protected progression".
+
+- **Zones** (`vr_geomod_protect.cpp`, from the world model's entity lump, so a server and a remote client find the
+  same): `func_door` with a key (spawnflags 8/16, AD's `customkey`) and its slide; `func_door_secret` grown by its
+  size; `func_plat` and its way down (its shaft); `func_train` at every path corner (its whole way); `func_button`;
+  `func_episodegate`, `func_bossgate`. Each box grown by `vr_geomod_protect_radius` (80). Plain doors and triggers
+  are not on the list (no gate to get round). Movers are brush models: never carved (only world pieces and runtime
+  brushes are cut: `deform::cutGather`).
+- **The split** (`vr_geomod.cpp` piecesOf -> splitCores): a breakable world brush meeting a zone has its faces toward
+  open space found (sampled just outside, as the classification samples); its core is the brush inside the zone and
+  deeper than `vr_geomod_protect_depth` (12) under those faces. Its promoted parts are cut into the core
+  (`coreGroup`, never cut: `isUncarvable`) and the rest (`decomposeChunk`). A brush with no open face is all core; one
+  along a thick wall's surface (its core empty, solid behind it) has none (the brush behind is core); a thin wall (open
+  space again within twice the depth straight in) keeps a core at a halved depth, down to all core.
+- **The look** (`vr_geomod_rock.cpp`, made at load like the bedrock's rock, with its normal map; `coreName`; his
+  ask "a reinforced concrete-like texture with visible rebar", chosen over riveted steel plates): `qvrconcretecore`, grey poured concrete (mottle, aggregate, pores, form-tie holes with rust stains) over a mesh of
+  rusty ribbed rebar every 16 units, each bar round-shaded (lit edge, dark far side, its shadow in its groove), tie wire
+  at the crossings, rust run under the bars, one bar broken with its stub bent and one broken; material stone
+  (`*concrete*`). A core face that is the map's own surface (most of it open just outside) keeps the world's look.
+  Lit as every piece (no bedrock shade). The texture is the only cost (128x128, 8-bit).
+- **Saved, sent**: the core pieces are runtime brushes with their group and texture: a save keeps them; a remote
+  client replays the promote with the same zones (the three settings are server rules: the host's values).
+- **Settings** (World > Destructible World): Protect Progression (`vr_geomod_protect` 1), Protection Radius,
+  Surface Layer Depth. A change applies to walls not promoted yet.
+- **Test**: `Misc/quakevr/geomodprotect_test.sh` (vr_geomodprotect_test on/off/look on e1m1, e1m2).
+
 ## World cells: one spatial index for the map (worldcells, phase 1 design, 2026-12-10)
 
 His words: "all of the work including physics hull, lighting, ledges, grass/moss/cobwebs, etc could benefit from a
@@ -666,6 +696,42 @@ Phase 2 (after his OK): the service, then 1-3, measured A/B (load, per carve, pe
 exactly the touched cells; each subscriber rebuilds only those). ARCHITECTURE.md lists the service among its canonical
 helpers then. Round notes: ROUND28 "worldcells".
 
+## Path 3 floods: a crater that breaks into a liquid fills (2026-12-10, branch agent/geomodwater)
+
+- **What:** when a carve opens the world next to a liquid (water, slime, lava: the map's liquid leaves), the carved
+  space connected to it below that liquid's surface fills with it. Swimming, waterlevel, slime and lava damage, the
+  underwater tint, fog and warp all follow; its surface is drawn at the liquid's height with the liquid's own texture
+  and alignment. A new flood rises from its lowest cell to the surface over 0.8 s, the server splashing at the breach
+  (a big splash, then small ones with the water's sloshes, vr_water_sounds) while it rises. `vr_geomod_water.cpp/.hpp`.
+- **How:** worked out from the carved world alone, so the server, a remote client's replica and a loaded game all
+  have the same flood with nothing sent or saved. On an 8-unit grid: the carved cells (solid as compiled, open in the
+  hull's carve, in no world piece) of a box a liquid leaf meets (its BSP walked over the box) that touch the liquid
+  below its surface are the breach; a flood fill goes on through carved cells whose middle is under the surface. The
+  surface height is the liquid's compiled contents probed up from the breach. A point is liquid where its cell is
+  flooded (or, solid as compiled, a flooded cell's neighbour: the crater's rim) and it is under the (rising) surface:
+  `VR_GeomodPointContents` (the server's and the replica's contents and prediction) and `VR_LiquidContents` (a view in
+  a crater: its leaf solid as compiled). The surface: at each flooded height, the promoted world brushes' sections
+  less the world pieces' (the crater's exact outline), kept over flooded cells, both ways up, as brush models with
+  SURF_DRAWTURB faces in runtime brush slots (`brushes::takeRenderSlot`), drawn by the brush models' liquid pass
+  (refraction, waves, fresnel as the map's). The rise moves the model down and up (its entity origin).
+- **Rules:** never drains: a later carve only adds (the space it opens connected under the surface floods too, a
+  dry crater later joined to a flooded one included). A lip: a flood's carved space meeting the map's own air (not
+  liquid) under the surface (a wall blasted through into a lower room) holds the flood at the lowest such opening's
+  bottom (an 8-unit cell's floor; its top for air above): it spills there (falling splashes every 0.2 s and a slosh
+  every 0.4 s for ~3.8 s) and nothing past it fills; the cells under the lip joined to a breach under it fill (a
+  single clamp, not a full priority flood). Two liquids at different heights
+  reaching one crater: the first breach found (scan order) claims a cell. A flood is capped at 40000 cells. Worked out
+  once a crater's steps are all done (`blastcarve::pending`), not while a promote is staged; nothing near a liquid:
+  only the box's BSP walk.
+- **Cost (PC, one flood):** worked out on the job pool (`jobs::async`) from lists the main thread takes (the boxes,
+  the promoted brushes' planes, the world pieces' planes: pointers into caches kept unchanged while a job runs) and
+  applied a frame or more later (a loaded game's at once); the same lists give the same floods on the host and every
+  replica. Main thread 0.04-0.08 ms (gather + apply; was 8-9 ms); the pool 7-25 ms (e1m1 pool wall 2611 cells ~7 ms,
+  the lip case ~18-25 ms); a carve with no liquid in its box: the boxes' BSP walk only. Contents tests: a
+  bounds check without a flood near.
+- **Test:** `geomodwater_test.sh` (11/0, the lip case included) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
+- **Open:** the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
+  surface takes runtime brush slots (one per ~40 polygons), from the same room as the toolgun's brushes.
 ### Phase 2 (done, 2026-12-10)
 
 The service is built as designed. Items 1-3 are in, plus geomod's per-carve scans (`pickTexture`, `mergeGather`,

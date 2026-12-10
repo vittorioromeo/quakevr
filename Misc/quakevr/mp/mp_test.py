@@ -6990,6 +6990,39 @@ def mpsync(s):
             "wisps (hand bits) B's own %d, A's of him %d" % (got[1].get(eb, (0,) * 6)[5], got[0].get(eb, (0,) * 6)[5]))
 
 
+def geomodwater_stats(inst):
+    """`vr_geomod_water` on `inst` -> its fields (side, floods, cells, polys, models, rising, builds, ms, hash)."""
+    since = inst.mark()
+    inst.cmd("vr_geomod_water")
+    _, line = inst.wait(r"geomodwater: side=", 20, since, "%s's floods" % inst.name)
+    return fields(line)
+
+
+def geomodwater(s):
+    """geomodwater (2026-12-10, 'When a carve breaks into water, the crater space connected to it below the water's
+    surface fills with water'): a listen host A blasts a wall under e1m1's water (vr_geomodwater_test blast, settle:
+    the crater under the surface is water); remote B, who replays the carve (vr_geomod_net.cpp), works out the same
+    flood from his own copy of the carved world: the same flooded cells (their hash), its surface drawn (its models)."""
+    srv, a, b, ea, eb = join(s, listen=True)
+    a.cmd("god; notarget; vr_geomod 1")
+    for phase in ("blast water", "settle"):
+        ok, line = geomod_verdict(s, a, "vr_geomodwater_test %s" % phase, "geomodwater_%s" % phase.split()[0])
+        s.check("the host's %s (a wall under e1m1's water blasted, its crater flooded)" % phase, ok, line)
+    want, got = {}, {}
+    for _ in range(40):  # (a definite end: 40 reads)
+        want, got = geomodwater_stats(a), geomodwater_stats(b)
+        if got.get("hash") == want.get("hash") and got.get("rising") == "0":
+            break
+        time.sleep(0.25)
+    s.note("host %s; B %s" % (want, got))
+    s.check("the host's flood is made (cells, its surface's polygons)",
+            int(want.get("cells", 0)) > 0 and int(want.get("polys", 0)) > 0, "%s" % want)
+    s.check("B's flood is the host's (the same cells: their hash), worked out from his replica",
+            got.get("side") == "replica" and got.get("hash") == want.get("hash") and got.get("cells") == want.get("cells"),
+            "host %s, B %s" % (want, got))
+    s.check("B draws its surface (his own models)", int(got.get("models", 0)) > 0, "%s" % got)
+
+
 GEOMOD_WALK_CORR_MOST = 4.0  # mp_geomod: B's prediction corrections walking through the hole at most, units
 
 
@@ -7081,7 +7114,7 @@ def geomod(s):
     edit's pieces as they are) and ends the same; a late joiner C replays the whole history; B walks through the hole
     with his prediction never snapping (its corrections small); screenshots of the crater, host and B."""
     srv, a, b, ea, eb = join(s, listen=True, lag=PREDICT_LAG)  # (his prediction replays a round trip of moves)
-    a.cmd("god; notarget; vr_geomod 1")  # (the host's switch: the clients' own stay off, geomodflag)
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")  # (the host's switch: the clients' own stay off; protection off, a rule: the big blast needs a hole, geomodprotect)
     ok, line = geomod_verdict(s, a, "vr_geomodx_test find", "geomodx_find")
     s.check("the host finds e1m1's walls to blast", ok, line)
     for phase in ("find", "carve"):
@@ -13098,6 +13131,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             mpsync(s)
         elif test == "mp_geomod":
             geomod(s)
+        elif test == "mp_geomodwater":
+            geomodwater(s)
         elif test == "mp_botrevolver":
             botrevolver(s)
         elif test == "mp_deathlook":
@@ -13225,6 +13260,7 @@ SUITE = [
     ("mp_shoot_lag", (SHOOT_LAG, SHOOT_JITTER, 0.0)),
     ("mp_mpsync", ()),
     ("mp_geomod", ()),
+    ("mp_geomodwater", ()),
     ("mp_variantowned", ()),
     ("mp_botrevolver", ()),
     ("mp_debugviz", ()),
@@ -13266,7 +13302,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod"])
+    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomodwater"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -13341,7 +13377,7 @@ def main_run(args):
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomodwater"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

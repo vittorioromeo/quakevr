@@ -1751,18 +1751,32 @@ QVR_DEBUG_CMD void dump_f()
             ++n[k];
         }
     }
-    int world = 0, locked = 0;
+    int world = 0, locked = 0, cores = 0;
     brushes::forEach([&](const brushes::Brush& b)
     {
         world += b.group == worldGroup ? 1 : 0;
         locked += b.group == bedrockGroup ? 1 : 0;
+        cores += b.group == coreGroup ? 1 : 0;
     });
-    Con_Printf("geomod dump: breakable=%d unbreakable=%d sky=%d; pieces breakable=%d unbreakable=%d\n",
+    Con_Printf("geomod dump: breakable=%d unbreakable=%d sky=%d; pieces breakable=%d unbreakable=%d core=%d\n",
                n[0],
                n[1],
                n[2],
                world,
-               locked);
+               locked,
+               cores);
+    for (const ProtectZone& z : protectedZones())
+    {
+        Con_Printf("geomod dump: protected %s *%d = (%.0f %.0f %.0f) .. (%.0f %.0f %.0f)\n",
+                   protectKindName(z.kind),
+                   z.model,
+                   z.lo.x,
+                   z.lo.y,
+                   z.lo.z,
+                   z.hi.x,
+                   z.hi.y,
+                   z.hi.z);
+    }
 }
 
 } // namespace

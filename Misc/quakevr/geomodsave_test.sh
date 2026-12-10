@@ -21,7 +21,7 @@ FRESH="map e1m1;wait15;god;notarget"
 SL="save qvr_geomodsave;load qvr_geomodsave;wait15"
 # (vr_blastmat 0: every wall 1x, the craters' size and frames as this test's cases were made for -- e1m1's tech walls are
 # metal, 0.5x: geomodkinds)
-S="vr_geomod 1;vr_blastmat 0;$FRESH;$T find;$T savego 1;$T savegold 1;$SL;$T savegoldload 1;$FRESH;$T savego 3;$T savegold 3;$SL;$T savegoldload 3"
+S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;$FRESH;$T find;$T savego 1;$T savegold 1;$SL;$T savegoldload 1;$FRESH;$T savego 3;$T savegold 3;$SL;$T savegoldload 3"
 ids=(); whats=()
 mid() { # mid <n> <k> <what> [tag]: queued, k frames, saved and loaded
 	local w="" id="$1_$2${4:+_$4}"; [ "$2" -gt 0 ] && w="wait$2;"

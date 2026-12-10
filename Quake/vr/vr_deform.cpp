@@ -484,8 +484,8 @@ namespace
 
 // Cut the shape out of the chunks it reaches: each is replaced by the convex pieces of "chunk \ shape" (or removed,
 // when the shape contains it whole). Returns how many chunks went; `piecesOut` counts the brushes made in their place.
-// The carved world's bedrock pieces (geomod::bedrockGroup: the void the map's walls enclose) are left whole; the pieces
-// keep their chunk's group (a world piece's stays one). All of it or nothing: 0 when the pieces would not fit.
+// The carved world's bedrock and reinforced core (geomod::isUncarvable: the void, geomodprotect's core) are left
+// whole; the pieces keep their chunk's group (a world piece's stays one). All of it or nothing: 0 when the pieces would not fit.
 // `facets`: the polyhedron cut (shapeFacets', or an explosion's rough one: vr_blastcarve.cpp), within `s`'s reach.
 int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
 {
@@ -519,7 +519,7 @@ void cutGather(const Carve& s, CutWork& w)
     {
         const brushes::Brush* b = brushes::find(id);
         glm::dvec3            lo{}, hi{};
-        if (b && b->group != geomod::bedrockGroup && brushes::bounds(*b, lo, hi) && reaches(s, lo, hi))
+        if (b && !geomod::isUncarvable(b->group) && brushes::bounds(*b, lo, hi) && reaches(s, lo, hi))
         {
             w.chunks.pushBack(*b);
         }

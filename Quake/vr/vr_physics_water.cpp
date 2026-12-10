@@ -718,6 +718,11 @@ void waterSplash(const glm::vec3& at, const glm::vec3& dir, float strength, Spla
     }
 }
 
+void flowSound(const glm::vec3& at, float volume)
+{
+    soundAt(at, variant(WaterSound::Slosh), volume, 1.f, 0.85f + 0.1f * static_cast<float>(waterSoundState & 7u) / 7.f);
+}
+
 } // namespace qvr::physics
 
 // ----------------------------------------------------------------------------

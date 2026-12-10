@@ -54,6 +54,7 @@
 #include "vr_modelcollide.hpp"
 #include "vr_nav.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -273,6 +274,8 @@ void freeSlot(int slot)
     }
 }
 
+za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot free again)
+
 [[nodiscard]] int idFromName(const char* name)
 {
     const za::SizeT n = ZA_STRLEN(modelPrefix);
@@ -294,6 +297,21 @@ int capacity()
         return R_RuntimeBrushSlotsFor(za::clamp(static_cast<int>(vr_brush_max.value), 0, 4096));
     }
     return R_RuntimeBrushReserve()->slots;
+}
+
+int takeRenderSlot()
+{
+    return takeSlot();
+}
+
+void freeRenderSlot(int slot)
+{
+    freeSlot(slot);
+}
+
+za::U32 slotEpoch()
+{
+    return slotsEmptied;
 }
 
 namespace
@@ -2971,6 +2989,7 @@ void reset()
     registry.stagedKeys.clear();
     registry.slotUsed.clear();
     registry.slotFreedAt.clear();
+    ++slotsEmptied; // (the floods' slots too: vr_geomod_water.cpp)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
     {
@@ -3186,7 +3205,7 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
 
 extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
 {
-    return qvr::brushes::isRuntime(mod);
+    return qvr::brushes::isRuntime(mod) || qvr::geomodwater::isFloodModel(mod); // (a flood's surface: vr_geomod_water.cpp)
 }
 
 extern "C" int VR_RuntimeBrushSlots(void)
@@ -3209,6 +3228,7 @@ extern "C" void VR_RuntimeBrushesUpload(void)
     }
     qvr::brushes::registry.uploadAll    = true;
     qvr::brushes::registry.reserveWorld = cl.worldmodel;
+    qvr::geomodwater::reupload(); // (the floods' surfaces' slots: vr_geomod_water.cpp)
 }
 
 extern "C" const char* VR_SaveBrushLines(void)

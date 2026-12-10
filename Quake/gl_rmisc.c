@@ -720,32 +720,36 @@ GLuint GL_CreateBuffer (GLenum target, GLenum usage, const char *name, size_t si
 	return buffer;
 }
 
-// QVR BEGIN (geomodquest2): the unsynchronized range write, shared by the runtime brushes and the alias mesh pools
+// QVR BEGIN (geomodquest2, geomodquest3): the range write, shared by the runtime brushes and the alias mesh pools
 /*
 ====================
-GL_WriteBufferRange -- QVR (geomodquest, geomodquest2)
+GL_WriteBufferRange -- QVR (geomodquest, geomodquest2, geomodquest3)
 
 A range of the buffer bound to target written, one no draw in flight reads (the caller's promise: a runtime brush's
 free slot, an alias mesh pool's rested block). A glBufferSubData into a buffer the frames in flight draw from is a
 copy of the whole buffer on the Quest's Adreno (the world's vertices: 15-25 ms a brush; QUEST_OPTIMISATIONS.md, "the
-frame buffers' uploads"); mapped unsynchronized it is not. The PC's drivers take the glBufferSubData without a copy:
-unchanged there.
+frame buffers' uploads"). Mapped unsynchronized it is not, but the Quest's GPU then stalled: after a carve's writes
+the frames' fences went unsignalled for 100-350 ms (the compositor's "FenceChecker: wait timed out", ROUND28
+geomodquest3). So on Android the range goes into a staging buffer (orphaned each time, glBufferData: fresh storage,
+no wait) and a GPU-side glCopyBufferSubData puts it in place, in the command stream's order. The PC's drivers take the
+glBufferSubData without a copy: unchanged there.
 ====================
 */
+#ifdef __ANDROID__
+static GLuint write_staging; // seat-shared: the one GL context's staging buffer (made on the first write)
+#endif
+
 void GL_WriteBufferRange (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)
 {
 #ifdef __ANDROID__
-	void *p = GL_MapBufferRangeFunc (target, offset, size, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
+	if (!write_staging)
+		GL_GenBuffersFunc (1, &write_staging);
+	GL_BindBufferFunc (GL_COPY_READ_BUFFER, write_staging);
+	GL_BufferDataFunc (GL_COPY_READ_BUFFER, size, data, GL_STREAM_DRAW);
+	GL_CopyBufferSubDataFunc (GL_COPY_READ_BUFFER, target, 0, offset, size);
 #else
-	void *p = NULL;
+	GL_BufferSubDataFunc (target, offset, size, data);
 #endif
-	if (!p)
-	{
-		GL_BufferSubDataFunc (target, offset, size, data);
-		return;
-	}
-	memcpy (p, data, size);
-	GL_UnmapBufferFunc (target);
 }
 // QVR END
 

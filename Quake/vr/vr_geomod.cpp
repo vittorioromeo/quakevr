@@ -34,6 +34,7 @@
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomod_water.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 
 namespace qvr::geomod
@@ -53,6 +54,12 @@ struct State
     int                    bedrockCount = 0, skyCount = 0;
     double                 classifyMs = 0.0;
     unsigned               version    = 1; // the renderer's upload (vr_geomod_draw.cpp)
+    // geomodprotect: the zones the carves keep to (protectedZones: made on the main thread, read by promote's pool),
+    // for the world and the settings they were made with; the surface layer's depth.
+    za::Vector<ProtectZone> zones;
+    const qmodel_t*         zonesWorld  = nullptr;
+    double                  zonesRadius = -1.0;
+    double                  coreDepth   = 0.0;
 };
 State state; // seat-shared: the server's world carved (one world)
 
@@ -74,6 +81,9 @@ void reset()
     state.promoted.clear();
     state.bedrockCount = state.skyCount = 0;
     state.classifyMs                    = 0.0;
+    state.zones.clear();
+    state.zonesWorld  = nullptr;
+    state.zonesRadius = -1.0;
     ++state.version;
     hull::setCarved(state.promoted, state.boxes); // (the collision's carve emptied too)
     cells::clear(cells::boxIndex());
@@ -945,8 +955,256 @@ void addPromoted(int i)
     state.promoted.pushBack(i);
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// geomodprotect (vr_geomod.hpp, "Protected progression"): a breakable brush's part in a zone split into its surface
+// layer (breakable) and its reinforced core (coreGroup).
+
+// World brush i's faces toward open space (sampled just outside each as classifyWorld samples: its middle and points
+// toward its corners and edges) as planes, and whether the wall is thin (open space again within twice `depth` straight
+// in from one's middle). Pure data.
+void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& thin)
+{
+    out.clear();
+    thin = false;
+    glm::dvec3 blo{}, bhi{};
+    hull::worldSolidBox(blo, bhi);
+    int        contents = 0;
+    glm::dvec3 lo{}, hi{};
+    (void)hull::worldSolid(i,
+                           contents,
+                           lo,
+                           hi,
+                           [&](const glm::dvec3& nrm, double d, const glm::dvec3* pts, int cnt)
+    {
+        glm::dvec3 ctr{0.0};
+        for (int k = 0; k < cnt; ++k)
+        {
+            ctr += pts[k];
+        }
+        ctr /= static_cast<double>(cnt);
+        const glm::dvec3 off    = nrm * 0.25;
+        bool             open   = false;
+        const auto       sample = [&](const glm::dvec3& p)
+        {
+            if (open || p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
+            {
+                return;
+            }
+            int cc = 0;
+            (void)hull::worldSolidAt(p, cc);
+            open = !solidOrSky(cc);
+        };
+        sample(ctr + off);
+        for (int k = 0; k < cnt; ++k)
+        {
+            const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
+            sample(ctr + (pts[k] - ctr) * 0.9 + off);
+            sample(ctr + (pts[k] - ctr) * 0.5 + off);
+            sample(ctr + (mid - ctr) * 0.9 + off);
+        }
+        if (!open)
+        {
+            return;
+        }
+        deform::FacetPlane f;
+        f.n = nrm;
+        f.d = d;
+        out.pushBack(f);
+        // Thin: from its middle straight in, open space again within twice the depth (the wall's other side, whatever
+        // leaves the wall is split into).
+        for (double s = 1.0; !thin && s <= 2.0 * depth + 1.0; s += 1.0)
+        {
+            const glm::dvec3 p  = ctr - nrm * s;
+            int              cc = 0;
+            (void)hull::worldSolidAt(p, cc);
+            thin = !solidOrSky(cc);
+        }
+    });
+}
+
+// A convex brush with volume (not a sliver).
+[[nodiscard]] bool solidPiece(const brushes::Brush& b)
+{
+    glm::dvec3 lo{}, hi{};
+    return b.faces.size() >= 4 && brushes::bounds(b, lo, hi) && hi.x - lo.x >= 0.25 && hi.y - lo.y >= 0.25 &&
+           hi.z - lo.z >= 0.25;
+}
+
+// The depth the whole brush's open faces are pushed in by for its core: `depth`; a thin wall's (open space behind it
+// within twice the depth) halved until a core is left, 0 when none is (the whole brush is core); -1: no core (a brush
+// along the surface of a thick wall: all of it within the depth of it, the core behind it).
+[[nodiscard]] double coreDepthOf(const brushes::Brush&                 whole,
+                                 const za::Vector<deform::FacetPlane>& open,
+                                 bool                                  thin,
+                                 double                                depth,
+                                 const char*                           tex)
+{
+    for (double dep = depth; dep >= 1.0; dep *= 0.5)
+    {
+        brushes::Brush b = whole;
+        for (const deform::FacetPlane& f : open)
+        {
+            b = deform::clipKeepInside(b, f.n, f.d - dep, tex);
+            if (b.faces.empty())
+            {
+                break;
+            }
+        }
+        if (solidPiece(b))
+        {
+            return dep;
+        }
+        if (!thin)
+        {
+            return -1.0;
+        }
+    }
+    return 0.0;
+}
+
+// The parts of world brush i (`whole`, its pieces so far `parts`) split where the zones reach: each part's core
+// (inside a zone and deeper than the depth under the brush's open faces) apart from the rest; `core[k]` says which.
+void splitCores(int                             i,
+                const brushes::Brush&           whole,
+                const char*                     tex,
+                za::Vector<brushes::Brush>&     parts,
+                za::Vector<za::U8>&             core,
+                za::Vector<deform::FacetPlane>& open)
+{
+    core.clear();
+    core.resize(parts.size(), 0);
+    open.clear();
+    glm::dvec3 wlo{}, whi{};
+    if (state.zones.empty() || !brushes::bounds(whole, wlo, whi))
+    {
+        return;
+    }
+    bool near = false;
+    for (const ProtectZone& z : state.zones)
+    {
+        near = near || overlaps(wlo, whi, z.lo, z.hi);
+    }
+    if (!near)
+    {
+        return;
+    }
+    bool thin = false;
+    openFaces(i, state.coreDepth, open, thin);
+    const double dep = coreDepthOf(whole, open, thin, state.coreDepth, tex);
+    if (dep < 0.0)
+    {
+        return;
+    }
+    za::Vector<brushes::Brush> next;
+    za::Vector<za::U8>         nextCore;
+    for (const ProtectZone& z : state.zones)
+    {
+        if (!overlaps(wlo, whi, z.lo, z.hi))
+        {
+            continue;
+        }
+        za::Vector<deform::FacetPlane> facets = boxFacets(z.lo, z.hi);
+        for (const deform::FacetPlane& f : open)
+        {
+            deform::FacetPlane in = f;
+            in.d -= dep;
+            facets.pushBack(in);
+        }
+        next.clear();
+        nextCore.clear();
+        for (za::SizeT k = 0; k < parts.size(); ++k)
+        {
+            glm::dvec3 plo{}, phi{};
+            if (core[k] || !brushes::bounds(parts[k], plo, phi) || !overlaps(plo, phi, z.lo, z.hi))
+            {
+                next.pushBack(parts[k]);
+                nextCore.pushBack(core[k]);
+                continue;
+            }
+            brushes::Brush c = parts[k];
+            for (const deform::FacetPlane& f : facets)
+            {
+                c = deform::clipKeepInside(c, f.n, f.d, tex);
+                if (c.faces.empty())
+                {
+                    break;
+                }
+            }
+            if (!solidPiece(c))
+            {
+                next.pushBack(parts[k]);
+                nextCore.pushBack(0);
+                continue;
+            }
+            for (brushes::Brush& rest : deform::decomposeChunk(parts[k], facets, tex))
+            {
+                next.pushBack(ZA_MOVE(rest));
+                nextCore.pushBack(0);
+            }
+            next.pushBack(ZA_MOVE(c));
+            nextCore.pushBack(1);
+        }
+        parts = next;
+        core  = nextCore;
+    }
+}
+
+// A core piece's look: every face the core's (world-aligned), but one that is the map's surface as it was -- on the
+// brush's own open face (a wall too thin for a layer), or with open space just outside it (a face only partly open,
+// which the brush's samples missed: sampled again over the piece's own, smaller face).
+void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
+{
+    za::Vector<za::U8> surface(piece.faces.size(), 0);
+    for (za::SizeT k = 0; k < piece.faces.size(); ++k)
+    {
+        const brushes::Face& f = piece.faces[k];
+        for (const deform::FacetPlane& o : open)
+        {
+            surface[k] = surface[k] || (glm::dot(o.n, f.normal) > 0.9999 && za::abs(o.d - f.dist) < 0.01);
+        }
+    }
+    brushes::forEachPolygon(piece,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        za::U8& s = surface[static_cast<za::SizeT>(face)];
+        if (s || cnt < 3)
+        {
+            return;
+        }
+        glm::dvec3 ctr{0.0};
+        for (int k = 0; k < cnt; ++k)
+        {
+            ctr += pts[k];
+        }
+        ctr /= static_cast<double>(cnt);
+        const glm::dvec3 off   = piece.faces[static_cast<za::SizeT>(face)].normal * 0.25;
+        int              opens = 0;
+        const auto       at    = [&](const glm::dvec3& p)
+        {
+            int c = 0;
+            (void)hull::worldSolidAt(p + off, c);
+            opens += solidOrSky(c) ? 0 : 1;
+        };
+        at(ctr);
+        for (int k = 0; k < cnt; ++k)
+        {
+            at(ctr + (pts[k] - ctr) * 0.5);
+        }
+        s = 2 * opens > cnt + 1 ? 1 : 0; // (most of it open: a face touching the open along an edge is not)
+    });
+    for (za::SizeT k = 0; k < piece.faces.size(); ++k)
+    {
+        if (!surface[k])
+        {
+            q_strlcpy(piece.faces[k].texture, coreName, sizeof(piece.faces[k].texture));
+            brushes::defaultAlignment(piece.faces[k]);
+        }
+    }
+}
+
 // World brush i's pieces inside lo..hi (clipped to the box and the map's, split by the world's looks, less the earlier
-// boxes, fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
+// boxes, split at the protected zones' cores, fitted to a brush's planes) into `out`; how many of them are bedrock.
+// Pure data: any thread (promote's pool).
 int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
 {
     brushes::Brush b;
@@ -957,6 +1215,7 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     {
         return 0;
     }
+    const brushes::Brush whole = b; // (geomodprotect: its open faces, its core's depth)
     // Clipped to the box and the map's box (outside it: outsidePieces' bedrock), the cut faces inside the solid the
     // brush's main texture.
     glm::dvec3 clo = lo, chi = hi, mlo{}, mhi{};
@@ -995,10 +1254,18 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
             parts.pushBack(ZA_MOVE(piece));
         }
     }
-    const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
-    const char* rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
-    for (const brushes::Brush& part : parts)
+    const bool                     rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
+    const char*                    rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
+    za::Vector<za::U8>             cores;
+    za::Vector<deform::FacetPlane> open;
+    if (!rock)
     {
+        splitCores(i, whole, tex, parts, cores, open);
+    }
+    for (za::SizeT p = 0; p < parts.size(); ++p)
+    {
+        const brushes::Brush&      part   = parts[p];
+        const bool                 isCore = p < cores.size() && cores[p];
         za::Vector<brushes::Brush> fitted;
         fitFaces(part, tex, fitted, 0);
         for (brushes::Brush& piece : fitted)
@@ -1023,7 +1290,11 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
                     brushes::defaultAlignment(f);
                 }
             }
-            piece.group = rock ? bedrockGroup : worldGroup;
+            if (isCore)
+            {
+                coreLook(piece, open);
+            }
+            piece.group = rock ? bedrockGroup : isCore ? coreGroup : worldGroup;
             rocks += rock ? 1 : 0;
             out.pushBack(piece);
         }
@@ -1085,11 +1356,13 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     }
     const double t0 = Sys_DoubleTime();
     ensureClassified();
-    Staged& g = staged;
-    g         = Staged{};
-    g.on      = true;
-    g.lo      = lo;
-    g.hi      = hi;
+    (void)protectedZones(); // (geomodprotect: the zones made here, before the job; the pool reads them and the depth)
+    state.coreDepth = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
+    Staged& g       = staged;
+    g               = Staged{};
+    g.on            = true;
+    g.lo            = lo;
+    g.hi            = hi;
     brushesIn(lo, hi, g.met);
     nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
     g.rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
@@ -1231,10 +1504,14 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     st.promoted = static_cast<int>(g.met.size());
     st.pieces   = static_cast<int>(g.ids.size());
     st.bedrock  = g.bedrock;
-    st.ms       = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
-    st.frames   = g.frames + 1;
-    ok          = true;
-    g           = Staged{};
+    for (const brushes::Brush& piece : g.made)
+    {
+        st.core += piece.group == coreGroup ? 1 : 0;
+    }
+    st.ms     = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
+    st.frames = g.frames + 1;
+    ok        = true;
+    g         = Staged{};
     return true;
 }
 
@@ -1258,6 +1535,73 @@ void cancelStaged(bool removePieces)
         }
     }
     g = Staged{}; // (the posted carve is dropped by the next setCarved)
+}
+
+void protectProbe(const glm::dvec3& p)
+{
+    int       contents = 0;
+    const int i        = hull::worldSolidAt(p, contents);
+    if (i < 0 || !serverReady())
+    {
+        Con_Printf("geomod probe: (%.0f %.0f %.0f): no world brush\n", p.x, p.y, p.z);
+        return;
+    }
+    ensureClassified();
+    (void)protectedZones();
+    brushes::Brush whole;
+    char           tex[16]{};
+    (void)worldBrush(i, whole, contents, tex);
+    za::Vector<deform::FacetPlane> open;
+    bool                           thin  = false;
+    const double                   depth = za::max(0.0, static_cast<double>(vr_geomod_protect_depth.value));
+    openFaces(i, depth, open, thin);
+    const double dep = coreDepthOf(whole, open, thin, depth, tex);
+    glm::dvec3   lo{}, hi{};
+    (void)brushes::bounds(whole, lo, hi);
+    int zones = 0;
+    for (const ProtectZone& z : state.zones)
+    {
+        zones += overlaps(lo, hi, z.lo, z.hi) ? 1 : 0;
+    }
+    Con_Printf(
+        "geomod probe: (%.0f %.0f %.0f): brush %d kind %d (%.0f %.0f %.0f)..(%.0f %.0f %.0f), %d faces, %d open%s, "
+        "core depth %.1f, %d zones\n",
+        p.x,
+        p.y,
+        p.z,
+        i,
+        kindOf(i),
+        lo.x,
+        lo.y,
+        lo.z,
+        hi.x,
+        hi.y,
+        hi.z,
+        static_cast<int>(whole.faces.size()),
+        static_cast<int>(open.size()),
+        thin ? " (thin)" : "",
+        dep,
+        zones);
+}
+
+const za::Vector<ProtectZone>& protectedZones()
+{
+    const qmodel_t* w      = world();
+    const double    radius = vr_geomod_protect.value != 0.f
+                                 ? za::max(0.0, static_cast<double>(vr_geomod_protect_radius.value))
+                                 : -2.0; // (off: none)
+    if (w != state.zonesWorld || radius != state.zonesRadius)
+    {
+        cancelStaged(); // (the pool reads them)
+        state.zones.clear();
+        state.zonesWorld  = w;
+        state.zonesRadius = radius;
+        if (radius >= 0.0)
+        {
+            protectZones(w, radius, state.zones);
+        }
+    }
+    return state.zones;
 }
 
 bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
@@ -1288,6 +1632,11 @@ void box(int i, glm::vec3& lo, glm::vec3& hi)
 const za::Vector<glm::dvec3>& boxList()
 {
     return state.boxes;
+}
+
+const za::Vector<int>& promotedList()
+{
+    return state.promoted;
 }
 
 void setBoxes(const za::Vector<glm::dvec3>& boxes)
@@ -1479,7 +1828,8 @@ void restoreAfterLoad()
     const za::Vector<glm::dvec3> boxes = pendingBoxes;
     pendingBoxes.clear();
     setBoxes(boxes);
-    geomodnet::noteLoaded(); // (the remote clients get its pieces as they are: no carve of theirs made them)
+    geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
+    geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
 }
 
 } // namespace qvr::geomod
@@ -1545,6 +1895,10 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
     if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
     {
         c = CONTENTS_WATER;
+    }
+    if (c == CONTENTS_EMPTY)
+    {
+        c = geomodwater::contents(p, c); // (a crater flooded from a liquid it broke into: vr_geomod_water.cpp)
     }
     *contents = c;
     return 1;
