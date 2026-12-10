@@ -1237,3 +1237,41 @@ the Quest (the PC: under 6 ms).
   6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
 - **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
   longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).
+
+## geomodcap: the brush reserve grows on demand, a memory budget; the carved boxes no longer capped at 64 (branch agent/geomodcap, 2026-12-10)
+
+- **Why he hit the cap:** `vr_brush_max` 2560 was clamped to 1024 slots (`QVR_BRUSH_MAX_SLOTS`), and the carved world
+  held 64 promoted boxes at most (`geomod::maxBoxes`: the world's shaders looped over every box per fragment). On e1m1
+  with jittered rocket blasts round the walls (`vr_geomodx_test capfill <n> [from]`), the boxes ran out first: 64 boxes,
+  ~1300 pieces after ~65 craters, every later blast `full`.
+- **The reserve (r_brush.c, r_brush_runtime.c, vr_brushes.cpp):** a map's load makes `vr_brush_slots_start` (256)
+  slots, or what a saved game's brushes took; `takeSlot` with none free grows it (doubled, `grow()`:
+  `R_RuntimeBrushRebuild` builds the lightmaps and brush buffers again as `R_NewMap` does, then writes every brush back
+  into its slot in the same call: no frame without them). The lightmap's row of blocks is set at the map's load wide
+  enough for the most slots (`VR_RuntimeBrushSlotsMax`), so the map's blocks and the slots there before keep their
+  texels' place (the relit world's fades keep their rectangles); the old lightmap textures are freed. Growths on a PC:
+  15-65 ms each (256->512->1024->2048->4096: 4 a heavy session, 146 ms in all).
+- **The cap (`capacity()`):** `vr_brush_budget_mb` (tunable, 0: 256 MB on a PC, 96 on the Quest) over a slot's bytes
+  (`R_RuntimeBrushSlotBytes`: 40384 with a .lux, ~24 KB without), and the ids the models' lists have room for: an id is
+  still its own model, so the precache list, the known models (4096 each) and the server info's message (every model's
+  and sound's name in one 64000-byte reliable message: a saved game's load, a joining client) bound it. On e1m1 that is
+  ~2080 brushes (the names); a load with 1976 brushes works.
+- **The boxes (vr_geomod_draw.cpp, vr_glsl_surface.h):** `maxBoxes` 4096; the boxes' buffer adds a hashed grid (256-unit
+  cells, 4096 buckets, each listing the boxes meeting a cell hashed to it) and a world fragment tests only its cell's
+  bucket. Cheaper than before even at 64 boxes.
+- **Numbers (e1m1, PC, headless, `scratch/geomodcap_measure.sh`):** memory at load 9.9 MB of slots (256) + 15 MB
+  lightmap, was 1024 slots (39 MB) reserved at every load. Blasts 30 / 100 / 300: brushes 438 / 1326 / 1976 (was 435 /
+  1288 / 1288: full at 64 boxes), edicts 726 / 1619 / 2270, slots 512 / 2048 / 2048 (19.7 / 78.9 / 78.9 MB, lightmap 30 /
+  75 / 75 MB), frame CPU median 4.2 / 7.0 / 9.2 ms (1.98 with none; ~3.7 us a brush a frame), save and load at 1976
+  brushes: 1973 back, 9.1 ms.
+- **Not done (the brief's step 2, the next task):** the pieces of a crater merged into one model and one edict. Every
+  piece still costs an edict, a model name and a precache slot, and ~3.7 us a frame (server, network, client entity):
+  that, not the slots, is now the limit (the names: ~2000 on e1m1) and the frame cost. Design: keep `Brush` (ids,
+  journal, saves, hashes as now) and realize a crater's group as one model `*qvrgroup/<n>`: surfaces concatenated into a
+  variable range of the (growable) buffers, each face's lightmap packed in the atlas, hulls 0-2 as the member brushes'
+  plane chains linked outside-to-next (a union BSP), clipBox over its members; ofEntity/entityOf/modelOf, decals, ledges,
+  Box3D and nav told per group revision; a cut rebuilds its group. Then the cap is the budget alone.
+- **Tests:** geomod 14/0, geomodx 26/0, geomodsave 37/0, geomodvoid 9/0, geomodphys 21/0, geomodflag 5/0, geomodents
+  7/0 (+ghost, carve, untouched), geomoddoors 7/0 (+frame, loaded, keyreal), geomodledge 5/0 (+3), geomodnav 6/0,
+  geomodprotect 4/0 (+3), geomodwater 11/0, worldrelight 8/0, tunables 39+20+3/0, mp_geomod (below). Each test's map
+  starts at 256 slots, so most of them grow the reserve at least once.

@@ -193,30 +193,41 @@
 // own faces give way to the runtime brushes promoted from them. The buffer (binding 11 -- the alias shaders'
 // PoseFracBuffer is the slot's other reader, bound for the models' draws after the world's, the same sharing as the
 // recolour masks' 4 and the decals'; the world's path never binds 11, while 7 is the gather's remap, the array items
-// and the casters' FaceBuffer): the boxes' count, then three pad uints so the vec4s start 16-aligned (std430), then
-// each box's lo and hi (two vec4s). Bound per world draw (VR_GeomodBoxesBind, r_world.c); the count is 0 while nothing
-// is carved (vr_geomod 0's case), and the loop runs no time. (geomodflag: the blast-carved spheres that came first in
-// it, Path 2, are removed; the branch parked/worldholes keeps them.)
+// and the casters' FaceBuffer): the boxes' count, the grid's buckets (a power of two), its cells' inverse size (a
+// float's bits) and where its lists start (a vec4's index) -- so the vec4s start 16-aligned (std430) -- then each box's
+// lo and hi (two vec4s), then a vec4 a bucket (x: its list's first entry, y: how many), then the lists (box indices,
+// four a vec4). geomodcap: a fragment tests only the boxes its grid cell's bucket lists (a hash of the cell: a bucket
+// may list another cell's boxes too, tested all the same), not every box. Bound per world draw (VR_GeomodBoxesBind,
+// r_world.c); the count is 0 while nothing is carved (vr_geomod 0's case), and nothing runs. (geomodflag: the
+// blast-carved spheres that came first in it, Path 2, are removed; the branch parked/worldholes keeps them.)
 #define QVR_WORLD_HOLES_BUFFER                                              \
     "layout(std430, binding=11) restrict readonly buffer WorldHoleBuffer\n" \
     "{\n"                                                                   \
     "	uint hole_boxes;\n"                                                   \
-    "	uint hole_pad0, hole_pad1, hole_pad2;\n"                              \
+    "	uint hole_buckets, hole_cell, hole_list;\n"                           \
     "	vec4 holes[];\n"                                                      \
     "};\n"
 
 // The discard itself: one of the world's own faces (QVR_CF_WORLD_STATIC: not a brush model's, so not the promoted
-// brushes') whose world position (in_pos, the world vertex shader's) is inside a carved box. The shaders take their
-// derivatives before any discard (world_fragment_shader's dpdx/dpdy's comment); this is the discard's place: after
-// them, before any texture read.
-#define QVR_WORLD_HOLES_DISCARD                               \
-    "	if ((in_flags & QVR_CF_WORLD_STATIC) != 0u)\n"          \
-    "		for (uint i = 0u; i < hole_boxes; ++i)\n"              \
-    "		{\n"                                                   \
-    "			if (all(greaterThan(in_pos, holes[2u * i].xyz)) &&\n" \
-    "				all(lessThan(in_pos, holes[2u * i + 1u].xyz)))\n"    \
-    "				discard;\n"                                          \
-    "		}\n"
+// brushes') whose world position (in_pos, the world vertex shader's) is inside a carved box (one its cell's bucket
+// lists: vr_geomod_draw.cpp makes the same hash). The shaders take their derivatives before any discard
+// (world_fragment_shader's dpdx/dpdy's comment); this is the discard's place: after them, before any texture read.
+#define QVR_WORLD_HOLES_DISCARD                                                                                  \
+    "	if ((in_flags & QVR_CF_WORLD_STATIC) != 0u && hole_boxes > 0u)\n"                                          \
+    "	{\n"                                                                                                       \
+    "		ivec3 hole_c = ivec3(floor(in_pos * uintBitsToFloat(hole_cell)));\n"                                      \
+    "		uint hole_h = (uint(hole_c.x) * 73856093u ^ uint(hole_c.y) * 19349663u ^ uint(hole_c.z) * 83492791u) &\n" \
+    "			(hole_buckets - 1u);\n"                                                                                  \
+    "		vec4 hole_b = holes[2u * hole_boxes + hole_h];\n"                                                         \
+    "		uint hole_first = uint(hole_b.x), hole_end = uint(hole_b.x) + uint(hole_b.y);\n"                          \
+    "		for (uint k = hole_first; k < hole_end; ++k)\n"                                                           \
+    "		{\n"                                                                                                      \
+    "			uint i = uint(holes[hole_list + (k >> 2u)][k & 3u]);\n"                                                  \
+    "			if (all(greaterThan(in_pos, holes[2u * i].xyz)) &&\n"                                                    \
+    "				all(lessThan(in_pos, holes[2u * i + 1u].xyz)))\n"                                                       \
+    "				discard;\n"                                                                                             \
+    "		}\n"                                                                                                      \
+    "	}\n"
 
 // the opaque world's depth pre-pass with pixel depth offset (glprogs.world_depth_pdo, r_world.c): the shading pass
 // then passes only where its depth is as far as the pre-pass's or nearer, so the pre-pass writes how far the

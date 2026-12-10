@@ -916,17 +916,25 @@ extern "C"
 #define QVR_BRUSH_SLOT_CMDS    8    // ... draw commands (one a texture)
 #define QVR_BRUSH_SLOT_LMW     64   // ... lightmap rectangle's width (texels)
 #define QVR_BRUSH_SLOT_LMH     32   // ... and height
-#define QVR_BRUSH_MAX_SLOTS    1024 // the most a map's load reserves (vr_brush_max)
+#define QVR_BRUSH_MAX_SLOTS    8192 // the most the reserve grows to (geomodcap: vr_brush_budget_mb under it)
     typedef struct qvr_brush_reserve_s
     {
-        int        slots;             // 0: none (no map, or vr_brush_max 0)
+        int        slots;             // 0: none (no map, or vr_brush_budget_mb too small for one)
         int        firstvert;         // gl_bmodel_vbo's vertex of slot 0
         int        firstindex;        // gl_bmodel_ibo's index of slot 0
         int        firstcmd;          // gl_bmodel_indirect_buffer's command of slot 0
         const int* lmxy;              // lightmap_texture's texel of each slot's rectangle (x, y: 2 a slot)
         int        lmwidth, lmheight; // the lightmap texture's size (for texel coordinates)
     } qvr_brush_reserve_t;
-    int VR_RuntimeBrushSlots(void);     // GL_BuildLightmaps: how many slots to reserve (vr_brush_max)
+    // geomodcap: the reserve starts small at a map's load and grows (doubled) as brushes come, up to the budget's
+    // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
+    // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as
+    // wide as the most slots need, set at the map's load).
+    int  VR_RuntimeBrushSlots(void); // GL_BuildLightmaps: how many slots to reserve now (vr_brush_slots_start, grown)
+    int  VR_RuntimeBrushSlotsMax(void); // ... the most the reserve may grow to this map (vr_brush_budget_mb)
+    void R_RuntimeBrushRebuild(void); // the reserve made again with VR_RuntimeBrushSlots's count (the brushes re-sent)
+    int  R_RuntimeBrushSlotBytes(void); // a slot's bytes (buffers, lightmap and their copies; the map's lux)
+    double R_LightmapBytes(void);       // the lightmap's (texture and copy, the lux's too)
     void VR_RuntimeBrushesUpload(void); // R_NewMap, after the brush buffers: the brushes there are into their slots again
     int VR_IsRuntimeBrushModel(const struct qmodel_s* mod); // the load-time brush buffers leave it out (its slot has it)
     const qvr_brush_reserve_t* R_RuntimeBrushReserve(void);

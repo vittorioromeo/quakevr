@@ -71,8 +71,9 @@ inline constexpr int        entitySubMask   = 0x1fff;
     return group == bedrockGroup || group == coreGroup || (isEntityPiece(group) && (group & entityCoreBit) != 0);
 }
 
-// The most promoted boxes a map holds (a carve past them is refused).
-inline constexpr int maxBoxes = 64;
+// The most promoted boxes a map holds (a carve past them is refused). geomodcap: was 64 (the world's shaders tested
+// every box a fragment); the shaders test only the boxes of a fragment's grid cell now (vr_geomod_draw.cpp).
+inline constexpr int maxBoxes = 4096;
 
 struct PromoteStats
 {
