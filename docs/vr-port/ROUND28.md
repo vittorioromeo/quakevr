@@ -965,21 +965,31 @@ make it fall out. Code: `Quake/vr/vr_geomoddoors.{hpp,cpp}` (the header has the 
   model's convex brushes (`moverHulls`, density `vr_geomod_door_density`), thrown by `vr_geomod_door_throw` and
   `_spin`; the door entity is left inert (not solid, not drawn, no think/touch/use), its trigger field quieted, so the
   doorway is open to players and nav (movers block nav only while SOLID_BSP). Box3D keeps the body's Quake box round its
-  turned shape (`Slot::doorBody`). A body is born in its frame: Box3D's pre-solve lets go its level contacts inside its
-  doorway for half a second, other than the floor holding it (`vr_box3d_contacts.cpp doorBornInside`).
+  turned shape (`Slot::doorBody`).
+- Its way out: a body is born in its frame (its edges in the jambs' grooves, under the lintel; a double door's leaves
+  interlocked). The throw was lost there: the leaves jammed each other, then the jambs' edges and the lintel just past
+  the doorway stopped them dead in Box3D's second step (a contact dump: 50 000+ impulses at x 257). Now the leaves of
+  one door never meet (`shouldCollide`, same `madeAt`), and for `geomoddoors::wayOutTime` (0.5 s) Box3D's pre-solve
+  lets go of the level's contacts that don't hold it up inside its way out (`geomoddoors::wayOut`: its doorway box, 4
+  units round, stretched along its thin axis as far as its face is at most a quarter blocked, up to 1.5x its thickness,
+  64; `vr_box3d_contacts.cpp doorBornInside`). The floor still holds it; walls past that are met as ever.
+  `vr_geomoddoors list` prints how blocked each side is.
 - Saves and MP: the inert door and the body are ordinary entities: saves keep them, clients get the body as an entity
   drawn with the door's model (no journal entry needed). `vr_geomod_doors_cl <model>` on a client lists what draws it.
 - Settings: `vr_geomod_doors` (cvar, Destructible World > "Doors Can Be Blown Off", needs vr_geomod); tunables
   `vr_geomod_door_damage`, `_frame`, `_throw`, `_spin`, `_density`, `_size_max`.
 
 Tests: geomoddoors_test.sh: before 9/0, key 3/0, blast 11/0 (both pieces off, bodies rigid, thrown away, target fired
-once, doorway passable both ways, a second blast fires nothing), rest 6/2, frame 7/0 (the top alone 29% gone: stays;
-the sides too: falls), loaded 7/0 (save/map/load: still off, bodies Box3D's), keyreal (e1m2 key door) 3/0.
+once, doorway passable both ways, a second blast fires nothing), rest 8/0 (the leaves clear of the doorway, inside the
+map, asleep, Box3D's), frame 7/0 (the top alone 29% gone: stays; the sides too: falls), loaded 7/0 (save/map/load: still
+off, bodies Box3D's), keyreal (e1m2 key door) 3/0. `mp_test.py geomoddoors` 12/0: remote B and late joiner C draw *1 by
+its body (not the door's entity) where the host's client does; B walks through the doorway.
 
-Left: rest fails: the bodies leave Box3D's first step at ~25 u/s instead of the throw's ~400 and lie down in the doorway
-(x 238 of 208..256) rather than flying off; the throw velocity is lost between makeBody and Box3D taking the prop
-(VR_RigidToss/keepInWorld or box3d::toss's adoption are the suspects). Not done: an mp_test geomoddoors case, Debug
-menu rows for `vr_geomoddoors list/blow`, screenshots.
+Screenshots (a real rocket, `vr_geomoddoors_test rocket` / `rocketcheck`, `geomodx::fireMissile` now shared):
+`run.sh <agent> -Clean -Out geomoddoors_shots.png -Script "vr_geomod 1;map e1m1;wait15;god;notarget;setpos 60 576 24 0
+0 0;wait30;screenshot;vr_geomoddoors_test rocket;wait9;screenshot;wait9;screenshot;wait300;screenshot;
+vr_geomoddoors_test rocketcheck;wait5;toggleconsole;quit"`: shut, hit, the leaves flying, landed past the doorway.
+
 ## Floods off the main thread, held at a lip (2026-12-10, branch agent/geomodwater, second pass)
 
 - **Cost:** the flood fill now runs on the job pool from lists the main thread takes (boxes, promoted brushes'
