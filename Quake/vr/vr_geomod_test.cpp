@@ -12,13 +12,17 @@
 //              pieces are textured as the wall.
 //   overlap -- a second carve beside the first, overlapping it: the regions compose (the second promotes only its
 //              new part), both holes walkable, the wall beside them solid.
-//   outside -- a carve on the floor before the wall (the map's outside under it): it stays (unbreakable): solid,
-//              the floor where it was, no brush cut.
+//   outside -- an outer wall carved into the bedrock behind it: the wall cut, the bedrock whole, no ray to the void;
 //   place   -- the player put before the hole (the script then holds +forward); walked -- he is past the wall.
 //   check   -- after a save's load: the boxes back, the hole still walkable, the wall beside it still solid.
+//   aim     -- vr_test_carve_world (sphere, cylinder) centres on crosshair::target within a unit, the body turned away;
+//   shown   -- every world piece is on the client (sent past the PVS);
+//   survey <first> <count> -- e1m1's walls (from its items) carved twice, overlapping: every ray from a crater stops
+//              on something drawn; view <i> / promote <i>: the player before wall i, its carve promoted only.
 // vr_geomod_dump: the boxes, the classification's counts, the world pieces.
 
 #include "q_types.h"
+#include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -27,6 +31,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
+#include "client.h"
 #include "console.h"
 #include "world.h"
 #include "strl_fn.h"
@@ -37,6 +42,8 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_crosshair.hpp"
+#include "vr_brushlight.hpp"
 
 namespace qvr::geomod
 {
@@ -53,13 +60,14 @@ constexpr double standLift  = 0.25; // the walk's box a quarter unit over the fl
 // The wall the test found (the test's own: kept across a load, as the check phase reads it after one).
 struct Wall
 {
-    bool       found = false;
-    glm::dvec3 face{0.0};           // on the wall's near face, at the hole's height
-    glm::dvec3 dir{1.0, 0.0, 0.0};  // into the wall (horizontal, unit)
-    glm::dvec3 side{0.0, 1.0, 0.0}; // along it
-    double     thick = 0.0, floorZ = 0.0;
-    glm::dvec3 before{0.0}, behind{0.0}; // a player's origin 40 before the wall, 40 behind it
-    int        boxes = 0;                // the carves' boxes so far (check: as many after the load)
+    bool          found = false;
+    glm::dvec3    face{0.0};           // on the wall's near face, at the hole's height
+    glm::dvec3    dir{1.0, 0.0, 0.0};  // into the wall (horizontal, unit)
+    glm::dvec3    side{0.0, 1.0, 0.0}; // along it
+    double        thick = 0.0, floorZ = 0.0;
+    deform::Carve bedrock;                  // the outside phase's carve (into an outer wall, ending on bedrock)
+    glm::dvec3    before{0.0}, behind{0.0}; // a player's origin 40 before the wall, 40 behind it
+    int           boxes = 0;                // the carves' boxes so far (check: as many after the load)
 };
 Wall wall;        // seat-shared: the self-test's wall (one server)
 int  rejected[8]; // seat-shared: the search's rejections by step (find's report)
@@ -448,6 +456,256 @@ void wallStands(testkit::Tally& t, const char* name, double sideOffset, edict_t*
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The crater's backing (geomodB: "carving holes ... makes the rest of the map visible through those gaps"): what a ray
+// from inside a crater meets must be drawn. A runtime brush (a world piece) or a brush model is; the world only where
+// one of its own faces lies there (no face: the inside of the solid, seen through to the far rooms), and not inside a
+// carved box (the world shader discards its faces there), the sky's excepted.
+
+// The world draws a face at p on the plane (n, d) (n toward the viewer).
+[[nodiscard]] bool worldFaceDrawn(const glm::dvec3& p, const glm::dvec3& n, double d)
+{
+    const qmodel_t* m = sv.worldmodel;
+    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    {
+        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
+        glm::dvec3        sn{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+        double            sd = s.plane->dist;
+        if (s.flags & SURF_PLANEBACK)
+        {
+            sn = -sn;
+            sd = -sd;
+        }
+        if (glm::dot(sn, n) < 0.99 || za::abs(sd - d) > 1.0 || !brushlight::surfaceHolds(m, &s, p, 1.0))
+        {
+            continue;
+        }
+        if (s.flags & SURF_DRAWSKY)
+        {
+            return true;
+        }
+        bool discarded = false;
+        for (int b = 0; b < boxCount() && !discarded; ++b)
+        {
+            glm::vec3 lo{}, hi{};
+            box(b, lo, hi);
+            discarded = p.x > lo.x + 0.125 && p.y > lo.y + 0.125 && p.z > lo.z + 0.125 && p.x < hi.x - 0.125 &&
+                        p.y < hi.y - 0.125 && p.z < hi.z - 0.125;
+        }
+        if (!discarded)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+struct Backing
+{
+    int        points = 0, rays = 0, gaps = 0;
+    glm::dvec3 first{0.0}; // the first gap's point
+};
+
+// Rays from the crater's open points (its spine's, at fifths) in 128 directions: each must stop on something drawn.
+[[nodiscard]] Backing backing(const deform::Carve& s, edict_t* pass)
+{
+    Backing b;
+    for (int i = 0; i <= 4; ++i)
+    {
+        const glm::dvec3 p = s.a + (s.b - s.a) * (double(i) / 4.0);
+        if (contentsAt(p) != CONTENTS_EMPTY)
+        {
+            continue;
+        }
+        ++b.points;
+        for (int k = 0; k < 128; ++k)
+        {
+            // (a golden spiral over the sphere)
+            const double     z = 1.0 - (k + 0.5) / 64.0, r = glm::sqrt(za::max(0.0, 1.0 - z * z)), a = k * 2.39996323;
+            const glm::dvec3 dir{r * glm::cos(a), r * glm::sin(a), z};
+            const trace_t    t = line(p, p + dir * 4096.0, pass);
+            if (t.startsolid || t.allsolid)
+            {
+                continue;
+            }
+            ++b.rays;
+            const glm::dvec3 at{t.endpos[0], t.endpos[1], t.endpos[2]};
+            const glm::dvec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
+            const bool       drawn = t.fraction < 1.f && (t.ent != qcvm->edicts || worldFaceDrawn(at, n, t.plane.dist));
+            if (!drawn && b.gaps++ == 0)
+            {
+                b.first = at;
+            }
+        }
+    }
+    return b;
+}
+
+// The survey: walls seen from the spawn and the map's items (8 ways level, 48..512 off, 160 apart), each carved as
+// vr_test_carve_world carves (a cylinder of 44 along the way, from 8 before the face, 64 long) and a second carve 40
+// to its side overlapping it; every crater backed. survey <first> <count>; view <i>: the player 112 before wall i,
+// facing it (the screenshots).
+struct Spot
+{
+    glm::dvec3 hit{0.0}, dir{1.0, 0.0, 0.0};
+};
+za::Vector<Spot> spots; // seat-shared: the survey's walls (one server)
+
+void findSpots(edict_t* player)
+{
+    spots.clear();
+    za::Vector<glm::dvec3> starts;
+    (void)player; // (the map's own spots only: the same walls wherever the player was put)
+    for (int i = 1; i < qcvm->num_edicts; ++i)
+    {
+        edict_t*    e     = EDICT_NUM(i);
+        const char* klass = e->free ? "" : PR_GetString(e->v.classname);
+        if (strncmp(klass, "item_", 5) == 0 || strncmp(klass, "weapon_", 7) == 0 || strncmp(klass, "info_player", 11) == 0)
+        {
+            starts.pushBack(glm::dvec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]});
+        }
+    }
+    for (const glm::dvec3& o : starts)
+    {
+        const glm::dvec3 eye = o + glm::dvec3{0.0, 0.0, 32.0};
+        if (contentsAt(eye) != CONTENTS_EMPTY)
+        {
+            continue;
+        }
+        for (int y = 0; y < 8; ++y)
+        {
+            const double     a = y * 0.25 * 3.14159265358979;
+            const glm::dvec3 d{glm::cos(a), glm::sin(a), 0.0};
+            const trace_t    t = line(eye, eye + d * 512.0, player);
+            const glm::dvec3 hit{t.endpos[0], t.endpos[1], t.endpos[2]};
+            const glm::dvec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
+            if (t.fraction >= 1.f || t.startsolid || t.ent != qcvm->edicts || za::abs(n.z) > 0.2 ||
+                glm::dot(n, -d) < 0.7 || glm::length(hit - eye) < 48.0)
+            {
+                continue;
+            }
+            bool near = false;
+            for (const Spot& s : spots)
+            {
+                near = near || glm::length(s.hit - hit) < 160.0;
+            }
+            if (!near)
+            {
+                spots.pushBack(Spot{hit, d});
+            }
+        }
+    }
+}
+
+[[nodiscard]] deform::Carve spotCarve(const Spot& s, double side)
+{
+    const glm::dvec3 across = glm::normalize(glm::cross(s.dir, glm::dvec3{0.0, 0.0, 1.0})) * side;
+    deform::Carve    c;
+    c.kind   = deform::ShapeKind::Cylinder;
+    c.radius = 44.0;
+    c.a      = s.hit + across - s.dir * 8.0;
+    c.b      = s.hit + across + s.dir * 56.0;
+    return c;
+}
+
+void survey(testkit::Tally& t, const char* name, edict_t* player, int first, int count)
+{
+    if (spots.empty() || boxCount() == 0) // (a fresh map: else the walls found before, pieces now)
+    {
+        findSpots(player);
+    }
+    Con_Printf("geomod: survey -- %d walls\n", static_cast<int>(spots.size()));
+    for (int i = first; i < first + count && i < static_cast<int>(spots.size()); ++i)
+    {
+        const Spot&             s = spots[static_cast<za::SizeT>(i)];
+        deform::WorldCarveStats st, st2;
+        const deform::Carve     c1 = spotCarve(s, 0.0), c2 = spotCarve(s, 40.0);
+        const int               kind = kindAt(s.hit + s.dir * 2.0);
+        const bool              ok1  = deform::carveWorld(c1, 2, st);
+        const Backing           b1   = backing(c1, player);
+        const bool              ok2  = deform::carveWorld(c2, 2, st2);
+        const Backing           b2   = backing(c2, player);
+        const Backing           b1b  = backing(c1, player);
+        Con_Printf(
+            "geomod: survey #%d at (%.0f %.0f %.0f) way (%.2f %.2f) kind %d: carve %d (%d met, %d bedrock, %d cut "
+            "into %d) %d gaps of %d rays; overlap %d (%d cut) %d+%d gaps of %d+%d\n",
+            i,
+            s.hit.x,
+            s.hit.y,
+            s.hit.z,
+            s.dir.x,
+            s.dir.y,
+            kind,
+            ok1,
+            st.promoted,
+            st.bedrock,
+            st.cut,
+            st.made,
+            b1.gaps,
+            b1.rays,
+            ok2,
+            st2.cut,
+            b2.gaps,
+            b1b.gaps,
+            b2.rays,
+            b1b.rays);
+        for (const Backing* b : {&b1, &b2, &b1b})
+        {
+            if (b->gaps)
+            {
+                Con_Printf("geomod: survey #%d: a gap at (%.1f %.1f %.1f)\n", i, b->first.x, b->first.y, b->first.z);
+            }
+        }
+        char what[96];
+        q_snprintf(what, sizeof(what), "survey #%d: every crater ray stops on something drawn", i);
+        t.check(b1.gaps + b2.gaps + b1b.gaps == 0, name, what);
+    }
+}
+
+void view(testkit::Tally& t, const char* name, edict_t* player, int i)
+{
+    if (spots.empty() || boxCount() == 0)
+    {
+        findSpots(player);
+    }
+    if (!t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "the wall is one of the survey's"))
+    {
+        return;
+    }
+    const Spot&      s    = spots[static_cast<za::SizeT>(i)];
+    bool             ok   = false;
+    const glm::dvec3 at   = s.hit - s.dir * 112.0;
+    const double     F    = floorUnder(at, player, ok);
+    player->v.origin[0]   = float(at.x);
+    player->v.origin[1]   = float(at.y);
+    player->v.origin[2]   = float((ok ? F : at.z - 46.0) + 25.0);
+    player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
+    player->v.angles[0] = player->v.angles[2] = player->v.v_angle[0] = player->v.v_angle[2] = 0.f;
+    player->v.angles[1] = player->v.v_angle[1] = float(glm::degrees(glm::atan(s.dir.y, s.dir.x)));
+    player->v.fixangle                         = 1.f;
+    SV_LinkEdict(player, false);
+    Con_Printf("geomod: view %d from (%.0f %.0f %.0f)\n", i, at.x, at.y, player->v.origin[2]);
+}
+
+// The world pieces the client has (a few frames after a carve): each in the last message from the server, so drawn
+// wherever the player stands (a piece behind a wall, or wholly inside the compiled world's solid, is out of every PVS:
+// unsent, the crater's back was missing and the far rooms showed through it).
+void shown(testkit::Tally& t, const char* name)
+{
+    int all = 0, on = 0;
+    for (int e = 1; e < qcvm->num_edicts; ++e)
+    {
+        const int id = brushes::ofEntity(e);
+        if (const brushes::Brush* b = id ? brushes::find(id) : nullptr; b && isWorldPiece(b->group))
+        {
+            ++all;
+            on += e < cl.num_entities && cl_entities[e].model && cl_entities[e].msgtime == cl.mtime[0] ? 1 : 0;
+        }
+    }
+    Con_Printf("geomod: %d of %d world pieces on the client\n", on, all);
+    t.check(all > 0 && on == all, name, "every world piece is on the client (drawn from anywhere)");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || !sv.worldmodel)
@@ -467,6 +725,88 @@ QVR_DEBUG_CMD void test_f()
     testkit::Tally t;
     q_snprintf(name, sizeof(name), "geomod_%s", phase);
 
+    if (!strcmp(phase, "aim"))
+    {
+        // vr_test_carve_world centres on what the crosshair is on (crosshair::target: the hand's crosshair in a
+        // headset, the middle of the screen flat), whatever way the player's body faces (it aimed along it before).
+        glm::vec3  from{}, dir{}, at{};
+        const bool aimed = crosshair::target(from, dir, at);
+        t.check(aimed, name, "the crosshair has a target");
+        const float yaw = player->v.angles[1];
+        player->v.angles[1] += 90.f; // (the body turned away: the old aim)
+        const char* shapes[2] = {"vr_test_carve_world sphere 16", "vr_test_carve_world cylinder 16 48"};
+        for (int k = 0; k < 2 && aimed; ++k)
+        {
+            (void)crosshair::target(from, dir, at); // (again: the sphere's crater moved it)
+            Cmd_ExecuteString(shapes[k], src_command);
+            deform::Carve s;
+            glm::dvec3    centre{0.0};
+            const bool    carved = deform::lastWorldCarve(s, centre);
+            // (the crosshair's point to the shape's spine)
+            const glm::dvec3 p{at}, ab = s.b - s.a;
+            const double u = glm::dot(ab, ab) > 0.0 ? za::clamp(glm::dot(p - s.a, ab) / glm::dot(ab, ab), 0.0, 1.0) : 0.0;
+            const double spine = glm::length(s.a + ab * u - p);
+            Con_Printf(
+                "geomod: aim -- crosshair from (%.1f %.1f %.1f) at (%.1f %.1f %.1f); %s centred (%.1f %.1f %.1f): %.2f "
+                "apart, the spine %.2f off\n",
+                from.x,
+                from.y,
+                from.z,
+                at.x,
+                at.y,
+                at.z,
+                k ? "cylinder" : "sphere",
+                centre.x,
+                centre.y,
+                centre.z,
+                glm::length(centre - p),
+                spine);
+            t.check(carved && glm::length(centre - p) < 1.0,
+                    name,
+                    "the carve centres on the crosshair's target (within 1 unit)");
+            t.check(carved && spine < 1.0, name, "the shape's spine goes through it");
+        }
+        player->v.angles[1] = yaw;
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "promote"))
+    {
+        // promote <i>: survey wall i's carve promoted only (not cut): its pieces in the world's place (screenshots: an
+        // uncut promoted brush looks as the world did).
+        const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+        if (spots.empty() || boxCount() == 0)
+        {
+            findSpots(player);
+        }
+        deform::WorldCarveStats st;
+        const bool ok = i >= 0 && i < static_cast<int>(spots.size()) &&
+                        deform::carveWorld(spotCarve(spots[static_cast<za::SizeT>(i)], 0.0), 2, st, true, false);
+        Con_Printf("geomod: promote %d -- %d met, %d pieces\n", i, st.promoted, st.pieces);
+        t.check(ok && st.pieces > 0, name, "promoted");
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "shown"))
+    {
+        shown(t, name);
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "survey") || !strcmp(phase, "view"))
+    {
+        const int a = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+        if (phase[0] == 's')
+        {
+            survey(t, name, player, a, Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 64);
+        }
+        else
+        {
+            view(t, name, player, a);
+        }
+        t.verdict(name);
+        return;
+    }
     if (!strcmp(phase, "find") || (!wall.found && !strcmp(phase, "carve")))
     {
         if (!t.check(findWall(player), name, "a wall between two open spaces found"))
@@ -519,7 +859,7 @@ QVR_DEBUG_CMD void test_f()
             "%.1f ms\n",
             st.promoted,
             st.pieces,
-            st.locked,
+            st.bedrock,
             st.promoteMs,
             st.cut,
             st.made,
@@ -561,7 +901,7 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("geomod: overlap -- %d world brushes met, %d pieces made (%d unbreakable)\n",
                    st.promoted,
                    st.pieces,
-                   st.locked);
+                   st.bedrock);
         t.check(promoted && boxCount() == wall.boxes + 1 && st.pieces > 0, name, "the second carve promoted its own part");
         int again = 0;
         brushes::forEach([&](const brushes::Brush& b)
@@ -588,16 +928,29 @@ QVR_DEBUG_CMD void test_f()
         holeOpen(t, name, glm::dvec3{0.0}, player);
         holeOpen(t, name, shift, player);
         wallStands(t, name, -72.0, player);
+        // (his screenshot: two overlapping carves, the far rooms through the gaps) every ray from either crater stops
+        // on something drawn
+        const Backing b1 = backing(holeAt(wall.face), player), b2 = backing(holeAt(wall.face + shift), player);
+        Con_Printf("geomod: overlap -- %d+%d rays from the craters, %d+%d stopped on nothing drawn\n",
+                   b1.rays,
+                   b2.rays,
+                   b1.gaps,
+                   b2.gaps);
+        t.check(b1.rays > 0 && b2.rays > 0 && b1.gaps + b2.gaps == 0,
+                name,
+                "no gap: every ray from both craters stops on something drawn");
     }
     else if (!strcmp(phase, "outside"))
     {
-        // An outside wall: an unbreakable world brush's upright face with open space before it (a point 32 out of the
-        // face's middle empty), the nearest to the found wall.
+        // An outer wall: a breakable world brush's upright face with open space before it (32 out of its middle) and
+        // bedrock behind it within 96, the nearest to the found wall. Carved as vr_test_carve_world does, the tunnel
+        // long enough to reach the bedrock: the wall is cut, the bedrock is not (the crater ends on it), and every ray
+        // from the crater stops on something drawn (never the void, never the far rooms).
         glm::dvec3 hit{0.0}, inward{0.0};
-        double     best = 1e30;
+        double     best = 1e30, deep = 0.0;
         for (int i = 0; i < hull::worldSolidCount(); ++i)
         {
-            if (kindOf(i) != 1)
+            if (kindOf(i) != 0)
             {
                 continue;
             }
@@ -620,38 +973,63 @@ QVR_DEBUG_CMD void test_f()
                 }
                 m /= double(count);
                 const double dist = glm::length(m - wall.face);
-                if (dist < best && contentsAt(m + n * 32.0) == CONTENTS_EMPTY &&
-                    contentsAt(m - n * 4.0) == CONTENTS_SOLID && kindAt(m - n * 4.0) == 1)
+                if (dist >= best || contentsAt(m + n * 32.0) != CONTENTS_EMPTY ||
+                    contentsAt(m + n * 32.0 - glm::dvec3{0.0, 0.0, 40.0}) != CONTENTS_EMPTY)
                 {
-                    best   = dist;
-                    hit    = m;
-                    inward = -n;
+                    return;
+                }
+                for (double d = 2.0; d <= 96.0; d += 2.0)
+                {
+                    if (contentsAt(m - n * d) != CONTENTS_SOLID)
+                    {
+                        return; // (open space behind it first: a wall between rooms)
+                    }
+                    if (kindAt(m - n * d) == 1)
+                    {
+                        best   = dist;
+                        hit    = m;
+                        inward = -n;
+                        deep   = d;
+                        return;
+                    }
                 }
             });
         }
-        t.check(best < 1e29, name, "an outside wall facing open space found");
+        t.check(best < 1e29, name, "an outer wall with bedrock behind it found");
         if (best < 1e29)
         {
-            Con_Printf("geomod: outside wall at (%.0f %.0f %.0f), %.0f from the wall\n", hit.x, hit.y, hit.z, best);
+            Con_Printf("geomod: outside wall at (%.0f %.0f %.0f), %.0f from the wall, bedrock %.0f in\n",
+                       hit.x,
+                       hit.y,
+                       hit.z,
+                       best,
+                       deep);
             deform::Carve s;
-            s.kind   = deform::ShapeKind::Sphere;
+            s.kind   = deform::ShapeKind::Cylinder;
             s.radius = 24.0;
-            s.a = s.b = hit;
+            s.a      = hit - inward * 8.0;
+            s.b      = hit + inward * (deep + 24.0);
             deform::WorldCarveStats st;
             const bool              carved = deform::carveWorld(s, 2, st);
-            Con_Printf("geomod: outside -- %d world brushes met, %d pieces (%d unbreakable); %d cut\n",
+            Con_Printf("geomod: outside -- %d world brushes met, %d pieces (%d bedrock); %d cut into %d\n",
                        st.promoted,
                        st.pieces,
-                       st.locked,
-                       st.cut);
-            wall.boxes = boxCount();
-            t.check(carved && st.locked > 0, name, "the carve promoted the outside wall as unbreakable");
-            const glm::dvec3 in = hit + inward * 4.0;
-            t.check(contentsAt(in) == CONTENTS_SOLID, name, "the wall is still solid where the sphere was");
-            const trace_t s1 = line(hit - inward * 32.0, hit + inward * 8.0, player);
-            t.check(s1.fraction < 1.f && glm::length(glm::dvec3{s1.endpos[0], s1.endpos[1], s1.endpos[2]} - hit) < 1.0,
+                       st.bedrock,
+                       st.cut,
+                       st.made);
+            wall.boxes   = boxCount();
+            wall.bedrock = s;
+            t.check(carved && st.bedrock > 0 && st.cut > 0, name, "the outer wall cut, the bedrock behind it promoted");
+            t.check(contentsAt(hit + inward * 2.0) == CONTENTS_EMPTY, name, "the outer wall is open where the tunnel was cut");
+            t.check(contentsAt(hit + inward * (deep + 12.0)) == CONTENTS_SOLID,
                     name,
-                    "a shot at it still stops on its face");
+                    "the tunnel ends on the bedrock (solid within the shape)");
+            const trace_t s1 = line(hit - inward * 32.0, hit + inward * (deep + 24.0), player);
+            const double  at = glm::dot(glm::dvec3{s1.endpos[0], s1.endpos[1], s1.endpos[2]} - hit, inward);
+            t.check(s1.fraction < 1.f && za::abs(at - deep) < 2.5, name, "a shot down the tunnel stops on the bedrock's face");
+            const Backing k = backing(s, player);
+            Con_Printf("geomod: outside -- %d rays from %d points, %d stopped on nothing drawn\n", k.rays, k.points, k.gaps);
+            t.check(k.rays > 0 && k.gaps == 0, name, "no ray from the crater reaches the void or the far rooms");
         }
     }
     else if (!strcmp(phase, "place") || !strcmp(phase, "placeback"))
@@ -751,6 +1129,36 @@ QVR_DEBUG_CMD void test_f()
                        n[k] ? sum[k] / n[k] : 0.0,
                        n[k] ? lo[k] : 0.0);
         }
+        // The bedrock's faces the outside phase's crater shows: lit by the same bake, darker (vr_brush_bedrock_shade).
+        double rock  = 0.0;
+        int    rocks = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (b.group != bedrockGroup)
+            {
+                return;
+            }
+            brushes::forEachPolygon(b,
+                                    [&](int face, const glm::dvec3* pts, int count)
+            {
+                glm::dvec3 c{0.0};
+                for (int i = 0; i < count; ++i)
+                {
+                    c += pts[i] / static_cast<double>(count);
+                }
+                double mean  = 0.0;
+                bool   baked = false;
+                if (contentsAt(c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0) == CONTENTS_EMPTY &&
+                    brushes::faceLight(b.id, face, mean, baked) && baked)
+                {
+                    rock += mean;
+                    ++rocks;
+                }
+            });
+        });
+        Con_Printf("geomod: light bedrock: %d faces, mean %.1f\n", rocks, rocks ? rock / rocks : 0.0);
+        t.check(rocks > 0 && rock / rocks > 1.0, name, "the bedrock the outer wall's crater shows is lit");
+        t.check(rocks > 0 && n[2] > 0 && rock / rocks < sum[2] / n[2], name, "... and darker than the crater's sides");
         t.check(unbaked == 0, name, "every piece baked");
         t.check(n[0] > 0 && sum[0] / za::max(1, n[0]) >= 16.0, name, "the wall's near face lit");
         t.check(n[1] > 0 && sum[1] / za::max(1, n[1]) >= 16.0, name, "the wall's far face lit");
@@ -825,7 +1233,7 @@ QVR_DEBUG_CMD void dump_f()
     brushes::forEach([&](const brushes::Brush& b)
     {
         world += b.group == worldGroup ? 1 : 0;
-        locked += b.group == lockedGroup ? 1 : 0;
+        locked += b.group == bedrockGroup ? 1 : 0;
     });
     Con_Printf("geomod dump: breakable=%d unbreakable=%d sky=%d; pieces breakable=%d unbreakable=%d\n",
                n[0],

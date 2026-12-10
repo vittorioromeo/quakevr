@@ -238,13 +238,45 @@ the World Ahead; `vr_geomod_dump` for the report). Self-test `vr_geomod_test <ph
 pieces in 9 ms, 9 cut into 52 in 2 ms; the overlapping second carve: 12 met, 8 new pieces, 26 cut into 61 (2 ms); an
 outside wall: 2 promoted unbreakable, 0 cut. A 16-unit wall: 7 promoted (5 ms), 3 cut into 20 (0.6 ms).
 
+**geomodB (2026-12-10, branch agent/geomodB): aim, bedrock, gaps, the uncut look.** His feedback: the carve did not
+go where the crosshair was; walls round e1m1's spawn changed texture but would not open; carving between geometry
+showed the rest of the map through gaps; the void should be bedrock.
+- **Aim.** `vr_test_carve_world` (and the other `vr_test_carve_*`) centre on `crosshair::target` (vr_crosshair.cpp): a
+  headset's main hand's crosshair ray (else the off hand's, else the head's gaze) to the world it meets; flat screen,
+  `flatplay::crosshairRay` / `flatsight::crosshairHit` (the middle of the screen). A cylinder lies along that ray (pitch
+  included) from 8 before the point. The drawn crosshair uses the same ray (`handRay`).
+- **Bedrock replaces "outer walls unbreakable".** Seeds touch no open space; bedrock = the flooded brushes (the void's
+  leaves) only, not their neighbours: every wall a room faces is breakable. Inside a box bedrock is promoted
+  (`bedrockGroup`) and drawn but never cut; its faces take the nearest wall's texture and are baked darker
+  (`vr_brush_bedrock_shade` 0.4, chosen over a wad rock texture: every map has its walls' textures, not every map a
+  rock). A carve into an outer wall ends on that surface. Sky brushes are still never promoted. A wall's inside that
+  the void reaches is bedrock too (a thick wall split into leaves can stop a tunnel half way).
+- **The gaps' cause:** the world pieces are runtime brush entities, and SV_WriteEntitiesToClient sends an entity only
+  when a leaf it touches is in the player's PVS. A piece behind the wall (its leaves the next room's) or wholly inside
+  the compiled world's solid (no leaf at all) was never sent, so the crater's back was missing while the world's faces
+  there were discarded: the far rooms showed through (e1m1 survey wall 7: 70 of 157 pieces on the client). Now
+  `VR_GeomodSendPastPVS` sends every world piece (the model name gives the brush: `brushes::ofModel`, no search).
+  Also: `carve` is all-or-none on `vr_brush_max` (a chunk was removed before its pieces were made: none made, a hole).
+- **The uncut look.** A promoted piece's face that lies on a world surface takes the compiled lightmap there
+  (vr_brushlight.cpp `worldLuxel`, bilinear on the world's 16-unit grid, per style) instead of the bake; a piece face
+  over world surfaces of different looks (a leaf spanning two map brushes' textures) is split along their edge
+  (`splitByLooks`) and each part textured again. e1m1 spawn pillar, promoted only: mean pixel difference 2.5/255 (it
+  was a visibly different colour); a band at a texture seam still differs a little.
+- **Tests** (geomod_test.sh): `overlap` and `outside` cast 128 rays from each crater's open spine points; each must stop
+  on a piece, a brush model or a world face outside every box (`backing`: no face = the inside of the solid, the far
+  rooms); `outside` carves an outer wall into its bedrock; `light` checks the bedrock lit and darker; `shown` checks
+  every world piece on the client; `aim` checks the carve centre within a unit of the crosshair's target with the body
+  turned away. `vr_geomod_test survey <first> <count>` carves 57 e1m1 walls (and an overlapping second carve each) with
+  the same ray check; `view <i>` / `promote <i>` for screenshots.
+
 **Known gaps (stage A):**
 - The PVS: the HM3 stopgap (no precomputed PVS while any box exists) stays on. Stage B: merge the leaves' visibility.
 - The navmesh: world pieces are skipped as obstacles, but the mesh is not opened through a crater. Stage B.
 - Explosions do not carve yet; no debris. Stage C.
 - The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read
   the compiled trees (a crater's edge can feel different for a frame on a remote client).
-- Remote multiplayer clients do not get the discard boxes (the world shows through the pieces there).
+- Remote multiplayer clients do not get the discard boxes (the world shows through the pieces there); every world
+  piece is sent to them each frame (1400-byte datagrams fill: far entities dropped first by sv_netsort).
 - Lighting: the pieces are baked as runtime brushes (vr_brushlight.cpp). The bake's occlusion and contents read the
   carved world (else every crater luxel sat in the compiled world's solid: black), and a face inside a crater gets
   its fill from the world's light at the openings it sees (`carvedFill`, half at 256 units). e1m1: near face 55,

@@ -28,6 +28,7 @@
 #include "vr_progs.hpp"
 #include "vr_worldholes.hpp"
 #include "vr_geomod.hpp"
+#include "vr_crosshair.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deform.hpp"
@@ -156,23 +157,27 @@ struct Aim
     return true;
 }
 
-// The shape the crosshair meets: traced to where it hits geometry (serverLine is SV_Move, so it meets the chunk
-// brush models as well as the world), or 512 out in front when nothing is hit. A capsule/cylinder lies along the
-// view, centred there; a sphere is that point.
+// The shape the crosshair meets: what the drawn crosshair is on (crosshair::target: a headset's hand's crosshair or
+// gaze, flat screen's middle of the screen), along its ray. With no pose to aim from (no client here): the player's
+// view along its yaw, traced to where it hits geometry (serverLine is SV_Move, so it meets the chunk brush models as
+// well as the world), or 512 out in front. A capsule/cylinder lies along the ray, centred there; a sphere is that point.
 [[nodiscard]] Carve carveFromView(edict_t* player, ShapeKind kind, double radius, double length)
 {
-    const Aim       a = aim(player);
-    const glm::vec3 start{float(a.eye.x), float(a.eye.y), float(a.eye.z)};
-    const glm::vec3 dir{float(a.fwd.x), float(a.fwd.y), float(a.fwd.z)};
-    const trace_t   tr = worldtrace::serverLine(start, start + dir * 8192.0f, player);
-    glm::dvec3      centre;
-    if (tr.fraction < 1.f)
+    glm::dvec3 centre{0.0}, way{1.0, 0.0, 0.0};
+    glm::vec3  from{}, dir{}, at{};
+    if (crosshair::target(from, dir, at) && glm::length(dir) > 1e-6f)
     {
-        centre = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+        centre = glm::dvec3{at};
+        way    = glm::normalize(glm::dvec3{dir});
     }
     else
     {
-        centre = a.eye + a.fwd * 512.0;
+        const Aim       a = aim(player);
+        const glm::vec3 start{float(a.eye.x), float(a.eye.y), float(a.eye.z)};
+        const glm::vec3 fwd{float(a.fwd.x), float(a.fwd.y), float(a.fwd.z)};
+        const trace_t   tr = worldtrace::serverLine(start, start + fwd * 8192.0f, player);
+        centre = tr.fraction < 1.f ? glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} : a.eye + a.fwd * 512.0;
+        way    = a.fwd;
     }
 
     Carve s;
@@ -184,11 +189,20 @@ struct Aim
     }
     else
     {
-        s.a = centre - a.fwd * (length * 0.5);
-        s.b = centre + a.fwd * (length * 0.5);
+        s.a = centre - way * (length * 0.5);
+        s.b = centre + way * (length * 0.5);
     }
     return s;
 }
+
+// The last vr_test_carve_world's shape and the point it aimed at (lastWorldCarve).
+struct LastCarve
+{
+    bool       valid = false;
+    Carve      shape;
+    glm::dvec3 aim{0.0};
+};
+LastCarve lastCarve; // seat-shared: the console's last world carve (one server)
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The smooth cut (CSG tessellation). The shape is approximated by a convex polyhedron -- its facet planes, each an
@@ -458,8 +472,8 @@ namespace
 
 // Cut the shape out of the chunks it reaches: each is replaced by the convex pieces of "chunk \ shape" (or removed,
 // when the shape contains it whole). Returns how many chunks went; `piecesOut` counts the brushes made in their place.
-// The carved world's unbreakable pieces (geomod::lockedGroup: the map's outside) are left whole; the pieces keep their
-// chunk's group (a world piece's stays one).
+// The carved world's bedrock pieces (geomod::bedrockGroup: the void the map's walls enclose) are left whole; the pieces
+// keep their chunk's group (a world piece's stays one). All of it or nothing: 0 when the pieces would not fit.
 int carve(const Carve& s, int detail, int& piecesOut)
 {
     const za::Vector<FacetPlane> facets = shapeFacets(s, detail);
@@ -468,14 +482,16 @@ int carve(const Carve& s, int detail, int& piecesOut)
     brushes::forEach([&](const brushes::Brush& b)
     {
         glm::dvec3 lo{}, hi{};
-        if (b.group != geomod::lockedGroup && brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
+        if (b.group != geomod::bedrockGroup && brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
         {
             targets.pushBack(b.id);
         }
     });
 
-    int removed = 0;
-    piecesOut   = 0;
+    // Every cut made first, then all of them or none: a chunk removed whose pieces found no room (vr_brush_max) left a
+    // hole into what is behind it (geomodB: the world's solid, the far rooms seen through it).
+    za::Vector<int>            cutIds;
+    za::Vector<brushes::Brush> made;
     for (const int id : targets)
     {
         const brushes::Brush* chunk = brushes::find(id);
@@ -483,21 +499,31 @@ int carve(const Carve& s, int detail, int& piecesOut)
         {
             continue;
         }
-        const char*                tex    = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
-        za::Vector<brushes::Brush> pieces = decomposeChunk(*chunk, facets, tex);
-        const int                  group  = chunk->group;
-        brushes::remove(id); // the chunk goes either way: contained (no pieces) or cut (the pieces take its place)
-        ++removed;
-        for (brushes::Brush& p : pieces)
+        const char* tex = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
+        for (brushes::Brush& p : decomposeChunk(*chunk, facets, tex))
         {
-            p.group = group;
-            if (brushes::create(p) != 0)
-            {
-                ++piecesOut;
-            }
+            p.group = chunk->group;
+            made.pushBack(p);
         }
+        cutIds.pushBack(id);
     }
-    return removed;
+    piecesOut = 0;
+    if (brushes::count() - static_cast<int>(cutIds.size()) + static_cast<int>(made.size()) > brushes::capacity())
+    {
+        Con_Printf("deform: not cut: its %d pieces do not fit (vr_brush_max %d)\n",
+                   static_cast<int>(made.size()),
+                   brushes::capacity());
+        return 0;
+    }
+    for (const int id : cutIds)
+    {
+        brushes::remove(id); // the chunk goes either way: contained (no pieces) or cut (the pieces take its place)
+    }
+    for (const brushes::Brush& p : made)
+    {
+        piecesOut += brushes::create(p) != 0 ? 1 : 0;
+    }
+    return static_cast<int>(cutIds.size());
 }
 
 [[nodiscard]] const char* shapeName(ShapeKind kind)
@@ -662,8 +688,9 @@ void chunkWall_f()
 }
 
 // vr_test_carve_world [shape=cylinder] [radius=44] [length=64] [detail=2]: the map's own wall carved where the
-// crosshair meets it (Path 3, vr_geomod.hpp). A capsule or cylinder lies along the view from 8 units before the wall
-// into it, `length` long (a tunnel through a wall up to length - 8 thick); a sphere is centred on the hit.
+// crosshair meets it (Path 3, vr_geomod.hpp; carveFromView). A capsule or cylinder lies along the crosshair's ray from
+// 8 units before the wall into it, `length` long (a tunnel through a wall up to length - 8 thick); a sphere is centred
+// on the hit.
 void carveWorld_f()
 {
     if (!serverReady())
@@ -677,34 +704,39 @@ void carveWorld_f()
         Con_Printf("deform: no player\n");
         return;
     }
-    const char*     name   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "cylinder";
-    const ShapeKind kind   = q_strcasecmp(name, "sphere") == 0    ? ShapeKind::Sphere
-                             : q_strcasecmp(name, "capsule") == 0 ? ShapeKind::Capsule
-                                                                  : ShapeKind::Cylinder;
-    const double    radius = za::max(Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 44.0, 4.0);
-    const double    length = za::max(Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.0, 8.0);
-    const int       detail = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 2, 1, 4);
-    Carve           s      = carveFromView(player, kind, radius, length);
+    const char*      name   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "cylinder";
+    const ShapeKind  kind   = q_strcasecmp(name, "sphere") == 0    ? ShapeKind::Sphere
+                              : q_strcasecmp(name, "capsule") == 0 ? ShapeKind::Capsule
+                                                                   : ShapeKind::Cylinder;
+    const double     radius = za::max(Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 44.0, 4.0);
+    const double     length = za::max(Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.0, 8.0);
+    const int        detail = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 2, 1, 4);
+    Carve            s      = carveFromView(player, kind, radius, length);
+    const glm::dvec3 centre = (s.a + s.b) * 0.5;
     if (kind != ShapeKind::Sphere)
     {
-        const glm::dvec3 into = aim(player).fwd * (length * 0.5 - 8.0);
+        const glm::dvec3 into = glm::normalize(s.b - s.a) * (length * 0.5 - 8.0);
         s.a += into;
         s.b += into;
     }
+    lastCarve = LastCarve{true, s, centre};
     WorldCarveStats st;
     if (!carveWorld(s, detail, st))
     {
         return;
     }
     Con_Printf(
-        "deform: carved the world (%s r=%g len=%g) -- %d world brushes promoted into %d (%d unbreakable) in "
-        "%.1f ms; %d brushes cut into %d in %.1f ms\n",
+        "deform: carved the world (%s r=%g len=%g) at (%.1f %.1f %.1f) -- %d world brushes promoted into %d (%d "
+        "bedrock) in %.1f ms; %d brushes cut into %d in %.1f ms\n",
         shapeName(kind),
         radius,
         length,
+        centre.x,
+        centre.y,
+        centre.z,
         st.promoted,
         st.pieces,
-        st.locked,
+        st.bedrock,
         st.promoteMs,
         st.cut,
         st.made,
@@ -712,6 +744,13 @@ void carveWorld_f()
 }
 
 } // namespace
+
+bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt)
+{
+    s       = lastCarve.shape;
+    aimedAt = lastCarve.aim;
+    return lastCarve.valid;
+}
 
 bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep)
 {
@@ -738,7 +777,7 @@ bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteSte
         }
         st.promoted  = ps.promoted;
         st.pieces    = ps.pieces;
-        st.locked    = ps.locked;
+        st.bedrock   = ps.bedrock;
         st.promoteMs = ps.ms;
     }
     if (cutStep)

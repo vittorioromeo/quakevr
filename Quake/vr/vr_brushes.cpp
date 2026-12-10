@@ -214,9 +214,11 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     return atoi(name + n);
 }
 
+} // namespace
+
 // How many brushes the map may have at once: its slots (made at its load: vr_brush_max then; before the client has made
 // them for this map, as a saved game's brushes are made again, what it will make).
-[[nodiscard]] int capacity()
+int capacity()
 {
     if (cls.state == ca_dedicated || !sv.worldmodel || registry.reserveWorld != sv.worldmodel)
     {
@@ -224,6 +226,9 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     }
     return R_RuntimeBrushReserve()->slots;
 }
+
+namespace
+{
 
 // What else keeps things of a model learns that it changed: the ledges (climbing), the held weapons' triangles, the
 // decals on its old faces (only those: the world's beside it stay).
@@ -1452,6 +1457,12 @@ int ofEntity(int num)
         }
     }
     return 0;
+}
+
+int ofModel(const char* modelName)
+{
+    const int id = modelName ? idFromName(modelName) : 0;
+    return entryOf(id) ? id : 0;
 }
 
 int entityOf(int id)
