@@ -19,6 +19,7 @@ Flat-screen or VR: {tags:vr,flatscreen,weapons} {test:geomodledge} blasted ledge
 VR: {tags:vr,weapons} {test:e1m1} Chain a weapon to a holster (stick click at the holster), drop it into the water: it floats, then after about 2-3 s flies home; one still drifting fast is not called back until it slows
 VR: {tags:vr,weapons} {test:e1m1} Chain a weapon, drop it on the floor, quicksave and quickload: it lies where it was and comes home by time (about 3 s), not flying off first
 VR: {tags:vr,weapons} {test:e1m1} Super shotgun: cup the pistol grip with the off hand (teacup), then move the off hand away in any direction: it stays shut; pushing down on the foregrip still breaks it open
+Flat-screen or VR: {tags:weapons} {test:geomodwater_test.sh} With vr_geomod 1, blasting a pool's wall under the water floods the crater: the water rises into it with a splash and sloshing, you can swim in it, and above the surface it stays dry (slime and lava too).
 
 # Session: Flat-screen
 
