@@ -2,7 +2,7 @@
 // Misc/quakevr/geomodprotect_test.sh). vr_geomodprotect_test on|off on a map you host, vr_geomod 1, ending on
 // "geomodprotect_<phase>: N passed, M failed":
 //   on  -- (vr_geomod_protect 1) the map's zones listed; for the first key door, secret door, lift and train it has:
-//          the nearest wall round it (world-only traces from its middle, 8 ways across and down), blasted three times
+//          the nearest wall round it (world-only traces from its middle, 8 ways across), blasted three times
 //          deeper and deeper (spheres r 24, detail 1, at 6, 20 and 40 units in); then a trace into it from its old
 //          surface stops past the surface (the layer stripped) and no deeper than vr_geomod_protect_depth (the core),
 //          on the core's texture -- never a hole.
@@ -85,13 +85,13 @@ namespace
 
 // The wall nearest a zone's element (its middle: the zone's less the radius) with a core behind it (breakable, solid
 // all round a point a few units past the depth: not a corner the trace would run along), its point and normal; false:
-// none within the zone. Traces 8 ways across and down, each also moved aside up to 48 units.
+// none within the zone. Traces 8 ways across (a lift's: its shaft's walls), each also moved aside up to 48 units.
 bool wallOf(const geomod::ProtectZone& z, double depth, glm::dvec3& at, glm::dvec3& normal)
 {
     const glm::dvec3 mid  = (z.lo + z.hi) * 0.5;
     const double     r    = za::min(z.hi.x - z.lo.x, z.hi.y - z.lo.y) * 0.5;
     double           best = 1e30;
-    for (int k = 0; k < 9; ++k)
+    for (int k = 0; k < 8; ++k)
     {
         const double     yaw  = glm::radians(45.0 * k);
         const glm::dvec3 dir  = k < 8 ? glm::dvec3{glm::cos(yaw), glm::sin(yaw), 0.0} : glm::dvec3{0.0, 0.0, -1.0};
@@ -115,6 +115,20 @@ bool wallOf(const geomod::ProtectZone& z, double depth, glm::dvec3& at, glm::dve
                 tr.fraction * r <= 2.0 || d >= best)
             {
                 continue; // (bedrock, the sky: never carved anyway; a corner; a nearer one found)
+            }
+            // In the open: 48 units clear in front of it, the brush models too (not a door's pocket, behind the door).
+            float            s0[3] = {0.f, 0.f, 0.f}, s1[3] = {0.f, 0.f, 0.f};
+            float            zero[3] = {0.f, 0.f, 0.f};
+            const glm::dvec3 a0 = p + n * 1.0, a1 = p + n * 48.0;
+            for (int c = 0; c < 3; ++c)
+            {
+                s0[c] = static_cast<float>(a0[c]);
+                s1[c] = static_cast<float>(a1[c]);
+            }
+            const trace_t clear = SV_Move(s0, zero, zero, s1, MOVE_NOMONSTERS, progs::localPlayer());
+            if (clear.startsolid || clear.fraction < 1.f)
+            {
+                continue;
             }
             best   = d;
             at     = p;
@@ -144,17 +158,14 @@ double depthAt(const glm::dvec3& at, const glm::dvec3& n, char (&tex)[16])
 constexpr geomod::ProtectKind tested[] =
     {geomod::ProtectKind::KeyDoor, geomod::ProtectKind::SecretDoor, geomod::ProtectKind::Lift, geomod::ProtectKind::Train};
 
-[[nodiscard]] const geomod::ProtectZone* firstOf(geomod::ProtectKind k)
+// The walls the last on/off phase blasted, by kind (look's).
+constexpr int kinds = static_cast<int>(geomod::ProtectKind::Count);
+struct Blasted
 {
-    for (const geomod::ProtectZone& z : geomod::protectedZones())
-    {
-        if (z.kind == k)
-        {
-            return &z;
-        }
-    }
-    return nullptr;
-}
+    glm::dvec3 at{0.0}, n{0.0};
+    bool       valid{false};
+};
+Blasted blasted[kinds]; // seat-shared: the server's test walls, not a player's
 
 QVR_DEBUG_CMD void test_f()
 {
@@ -173,25 +184,28 @@ QVR_DEBUG_CMD void test_f()
     const bool            on = !strcmp(phase, "on");
     if (!strcmp(phase, "look"))
     {
-        const int                  k = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
-        glm::dvec3                 at{}, n{};
-        const geomod::ProtectZone* z = firstOf(static_cast<geomod::ProtectKind>(k));
-        if (z && wallOf(*z, vr_geomod_protect_depth.value, at, n))
+        const int  k     = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 0;
+        const bool found = k >= 0 && k < kinds && blasted[k].valid;
+        if (found)
         {
+            // (as far out from it as there is room, up to 96)
+            const glm::dvec3 at = blasted[k].at, n = blasted[k].n;
+            const trace_t    tr   = worldLine(at + n * 2.0, at + n * 98.0);
+            const double     room = za::max(24.0, tr.fraction * 96.0 - 12.0);
+            const double     side = Cmd_Argc() > 3 ? atof(Cmd_Argv(3)) : 0.0; // (along the wall: look <kind> <side>)
+            const glm::dvec3 eye  = at + n * room + glm::dvec3{-n.y, n.x, 0.0} * side;
+            const glm::dvec3 view = at - eye;
             edict_t*         pl   = progs::localPlayer();
-            const glm::dvec3 flat = glm::length(glm::dvec3{n.x, n.y, 0.0}) > 0.1
-                                        ? glm::normalize(glm::dvec3{n.x, n.y, 0.0})
-                                        : glm::dvec3{1.0, 0.0, 0.0};
-            const glm::dvec3 eye  = at + flat * 72.0;
             pl->v.origin[0]       = static_cast<float>(eye.x);
             pl->v.origin[1]       = static_cast<float>(eye.y);
-            pl->v.origin[2]       = static_cast<float>(at.z - 22.0 + (n.z > 0.7 ? 48.0 : 0.0));
-            pl->v.angles[1] = pl->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(-flat.y, -flat.x)));
-            pl->v.angles[0] = pl->v.v_angle[0] = n.z > 0.7 ? 60.f : 0.f;
+            pl->v.origin[2]       = static_cast<float>(eye.z - 22.0);
+            pl->v.velocity[0] = pl->v.velocity[1] = pl->v.velocity[2] = 0.f;
+            pl->v.angles[1] = pl->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(view.y, view.x)));
+            pl->v.angles[0] = pl->v.v_angle[0] = 0.f;
             pl->v.fixangle                     = 1.f;
             SV_LinkEdict(pl, false);
         }
-        t.check(z != nullptr, name, "the kind's wall found");
+        t.check(found, name, "the kind's blasted wall (an on or off phase first)");
         t.verdict(name);
         return;
     }
@@ -239,6 +253,7 @@ QVR_DEBUG_CMD void test_f()
             continue;
         }
         ++walls;
+        blasted[static_cast<int>(k)] = Blasted{at, n, true};
         char before[16];
         (void)depthAt(at, n, before);
         if (on)

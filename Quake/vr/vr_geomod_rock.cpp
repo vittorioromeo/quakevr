@@ -163,7 +163,7 @@ void steelColour(int x, int y, double rgb[3])
     const double  u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
     const double  streak = rockFbm(wrap01(u * 0.125 + 0.37 * id), v, 16, 128, 404u) - 0.5;
     const double  grime  = rockFbm(u, v, 4, 32, 505u);
-    double        lum    = 0.56 + (rockRand(id, 0, 61u) - 0.5) * 0.10 + 0.10 * streak;
+    double        lum    = 0.64 + (rockRand(id, 0, 61u) - 0.5) * 0.10 + 0.10 * streak;
     // The bevel: lighter on the plate's top and left edges, darker on its bottom and right.
     if (e < 3.0)
     {
@@ -197,9 +197,9 @@ void steelColour(int x, int y, double rgb[3])
     lum = za::clamp(lum, 0.05, 0.9);
     // Rust: in the seams and round the rivets, where the grime is.
     const double rust = za::clamp((grime - 0.55) / 0.2, 0.0, 1.0) * (e < 5.0 || rivet > 0.0 ? 0.8 : 0.25);
-    rgb[0]            = lum * (150.0 + 40.0 * rust);
-    rgb[1]            = lum * (160.0 - 30.0 * rust);
-    rgb[2]            = lum * (176.0 - 80.0 * rust);
+    rgb[0]            = lum * (138.0 + 40.0 * rust);
+    rgb[1]            = lum * (158.0 - 30.0 * rust);
+    rgb[2]            = lum * (184.0 - 80.0 * rust);
 }
 
 // The palette's nearest colour among its rows `rows` (no fullbright: every row below 14).

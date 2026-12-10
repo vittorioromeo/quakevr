@@ -1115,21 +1115,55 @@ void splitCores(int                             i,
     }
 }
 
-// A core piece's look: every face the core's (world-aligned), but one on the brush's own open face (a wall too thin for
-// a layer: its surface as it was).
+// A core piece's look: every face the core's (world-aligned), but one that is the map's surface as it was -- on the
+// brush's own open face (a wall too thin for a layer), or with open space just outside it (a face only partly open,
+// which the brush's samples missed: sampled again over the piece's own, smaller face).
 void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
 {
-    for (brushes::Face& f : piece.faces)
+    za::Vector<za::U8> surface(piece.faces.size(), 0);
+    for (za::SizeT k = 0; k < piece.faces.size(); ++k)
     {
-        bool surface = false;
+        const brushes::Face& f = piece.faces[k];
         for (const deform::FacetPlane& o : open)
         {
-            surface = surface || (glm::dot(o.n, f.normal) > 0.9999 && za::abs(o.d - f.dist) < 0.01);
+            surface[k] = surface[k] || (glm::dot(o.n, f.normal) > 0.9999 && za::abs(o.d - f.dist) < 0.01);
         }
-        if (!surface)
+    }
+    brushes::forEachPolygon(piece,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        za::U8& s = surface[static_cast<za::SizeT>(face)];
+        if (s || cnt < 3)
         {
-            q_strlcpy(f.texture, coreName, sizeof(f.texture));
-            brushes::defaultAlignment(f);
+            return;
+        }
+        glm::dvec3 ctr{0.0};
+        for (int k = 0; k < cnt; ++k)
+        {
+            ctr += pts[k];
+        }
+        ctr /= static_cast<double>(cnt);
+        const glm::dvec3 off   = piece.faces[static_cast<za::SizeT>(face)].normal * 0.25;
+        int              opens = 0;
+        const auto       at    = [&](const glm::dvec3& p)
+        {
+            int c = 0;
+            (void)hull::worldSolidAt(p + off, c);
+            opens += solidOrSky(c) ? 0 : 1;
+        };
+        at(ctr);
+        for (int k = 0; k < cnt; ++k)
+        {
+            at(ctr + (pts[k] - ctr) * 0.5);
+        }
+        s = 2 * opens > cnt + 1 ? 1 : 0; // (most of it open: a face touching the open along an edge is not)
+    });
+    for (za::SizeT k = 0; k < piece.faces.size(); ++k)
+    {
+        if (!surface[k])
+        {
+            q_strlcpy(piece.faces[k].texture, coreName, sizeof(piece.faces[k].texture));
+            brushes::defaultAlignment(piece.faces[k]);
         }
     }
 }
