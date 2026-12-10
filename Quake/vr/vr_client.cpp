@@ -514,9 +514,12 @@ void setVrBits(VrMove& move, const hands::State& hs)
 void setButtons(VrMove& move)
 {
     // Flatscreen play routes the mouse's buttons by what the hands hold (flatplay::routeFire: one weapon, the right
-    // button is the ironsight's and fires nothing).
+    // button is the ironsight's and fires nothing; a shot held while a procedural reload's end turns the gun:
+    // flatprocreload::sendFire).
     const bool rmb = seatButtons().offhandAttack || seatButtons().offhandAttackImpulse;
-    if ((flatplay::active() ? flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF] : rmb) &&
+    if ((flatplay::active()
+             ? flatprocreload::sendFire(HAND_OFF, flatplay::routeFire(seatButtons().moveLmb, rmb).fire[HAND_OFF])
+             : rmb) &&
         !revspin::holdsFire(HAND_OFF)) // (the revolver's spin has the trigger: vr_revspin.cpp)
     {
         move.buttons |= QVR_BUTTON_OFFHANDATTACK;
@@ -1338,8 +1341,11 @@ extern "C" int VR_MoveMainFire(int lmb)
     {
         return seatButtons().moveLmb ? 1 : 0;
     }
-    return flatplay::routeFire(seatButtons().moveLmb, seatButtons().offhandAttack || seatButtons().offhandAttackImpulse)
-                   .fire[HAND_MAIN]
+    // (A shot held while a procedural reload's end turns the gun: flatprocreload::sendFire.)
+    return flatprocreload::sendFire(HAND_MAIN,
+                                    flatplay::routeFire(seatButtons().moveLmb,
+                                                        seatButtons().offhandAttack || seatButtons().offhandAttackImpulse)
+                                        .fire[HAND_MAIN])
                ? 1
                : 0;
 }

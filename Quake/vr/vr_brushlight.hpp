@@ -27,6 +27,7 @@
 #include <glm/vec4.hpp>
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_api_render.h"
@@ -74,10 +75,6 @@ void layout(const za::Vector<Face>& faces, za::Vector<Map>& out);
 void prepare();
 // The maps (their sizes and styles as they are) placed in the rectangle on shelves, the tallest first; false: no room.
 bool pack(za::Vector<Map>& maps);
-// The light the map has where a face is, one colour (lightmap units): the world's light under a point 4 units off its
-// middle (as a model there is lit), every lightstyle at its average (a box made in a flickering room is neither left as
-// bright nor as dark as the frame it was made in), shaded by its way (vr_brush_shade). The client's world (main thread).
-[[nodiscard]] glm::vec3 flatLight(const Face& f);
 // The averages the lightstyles have (d_lightstylevalue's units: 'm' 264), taken on the main thread (cl_lightstyle is
 // the client's): what the bake and a layout on the pool read.
 struct StyleLevels
@@ -85,10 +82,27 @@ struct StyleLevels
     int level[64]{}; // (MAX_LIGHTSTYLES)
 };
 [[nodiscard]] StyleLevels styleLevels();
-// flatLight from the styles and vr_brush_shade taken before (any thread: geomodquest's layouts on the job pool).
+// The light the map has where a face is, one colour (lightmap units): the world's light under a point 4 units off its
+// middle (as a model there is lit), every lightstyle at its average (`styles`, taken before: a box made in a flickering
+// room is neither left as bright nor as dark as the frame it was made in), shaded by its way (`shadeShare`:
+// vr_brush_shade). Reads only the world (any thread): seed's light where no lightmap describes a face.
 [[nodiscard]] glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare);
-// Every face's map one colour (its first style's; the others dark), its light straight on.
-void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Texels& out);
+// geomodrelight2: the light a brush shows until its bake comes, each luxel from the map's lightmap round it (so a
+// crater's pieces start as their surroundings look, and the bake's fade-in is small): where the face lies on a world
+// surface (a carved world's uncut part), that surface's light there (the bake's own value); where the face is inside
+// the compiled world's solid (the crater's cut faces), the light of the surfaces round that solid where the six axes
+// leave it, nearer and in front weighing more; elsewhere flatLight. Styles as the maps have them; the bake's `shade`
+// (groupShade) where the bake applies it. Reads only the world (any thread: the layouts on the job pool).
+void seed(const za::Vector<Face>& faces,
+          const za::Vector<Map>&  maps,
+          const StyleLevels&      styles,
+          double                  shadeShare,
+          double                  shade,
+          Texels&                 out);
+// The bake's factor for a brush of `group` (a carved world's bedrock: vr_brush_bedrock_shade; else 1).
+[[nodiscard]] double groupShade(int group);
+// Texels `from` faded towards `to` by a/256, byte by byte, into `out` (n each): the relight's and the bake's fades.
+void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned a, unsigned* out);
 
 // The bakes (the main thread; the listen server's world and the client's light).
 // Brush `id` baked (again): its faces and maps as they are now, `serial` handed back with the result (a stale one is

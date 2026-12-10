@@ -23,8 +23,8 @@ inline constexpr Tunable vr_brush_luxel{"vr_brush_luxel", "16", tunableValue("16
 inline constexpr Tunable vr_brush_bake_fill{"vr_brush_bake_fill", "1", tunableValue("1")};
 inline constexpr Tunable vr_brush_bake_reach{"vr_brush_bake_reach", "512", tunableValue("512")};
 inline constexpr Tunable vr_brush_bake_world_faces{"vr_brush_bake_world_faces", "4", tunableValue("4")};
-inline constexpr Tunable vr_brush_bake_world_jobs{"vr_brush_bake_world_jobs", "4", tunableValue("4")};
-inline constexpr Tunable vr_brush_bake_world_fade{"vr_brush_bake_world_fade", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_brush_bake_world_jobs{"vr_brush_bake_world_jobs", "16", tunableValue("16")};
+inline constexpr Tunable vr_brush_bake_world_fade{"vr_brush_bake_world_fade", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_brush_bake_world_steps{"vr_brush_bake_world_steps", "8", tunableValue("8")};
 inline constexpr Tunable vr_brush_bake_world_uploads{"vr_brush_bake_world_uploads", "48", tunableValue("48")};
 inline constexpr Tunable vr_brush_bedrock_shade{"vr_brush_bedrock_shade", "0.6", tunableValue("0.6")};
@@ -50,7 +50,7 @@ inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tu
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3512]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3519]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -88,9 +88,9 @@ inline constexpr Tunable& vr_button_throw_speed = tunables[503];
 inline constexpr Tunable& vr_bash_deflect_radius = tunables[1030];
 inline constexpr Tunable& vr_bash_damage = tunables[1327];
 inline constexpr Tunable& vr_bash_push = tunables[1328];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[2944];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2945];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2946];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[2948];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[2949];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[2950];
 #endif
 
 } // namespace qvr

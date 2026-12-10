@@ -37,6 +37,7 @@
 #include "vr_trace.hpp"
 #include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
+#include "vr_geom.hpp"
 #include "vr_worldcells.hpp"
 
 namespace qvr::blastcarve
@@ -133,9 +134,11 @@ mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::Res
 // A turn from three seeded angles (Euler, any: it only scatters the facets' directions).
 [[nodiscard]] glm::dmat3 randomTurn(za::U32& s)
 {
-    const double     a = draw(s, 0.0, 6.2831853), b = draw(s, 0.0, 6.2831853), c = draw(s, 0.0, 6.2831853);
-    const double     ca = glm::cos(a), sa = glm::sin(a), cb = glm::cos(b), sb = glm::sin(b), cc = glm::cos(c),
-                     sc = glm::sin(c);
+    const double a = draw(s, 0.0, 6.2831853), b = draw(s, 0.0, 6.2831853), c = draw(s, 0.0, 6.2831853);
+    double       ca = 0.0, sa = 0.0, cb = 0.0, sb = 0.0, cc = 0.0, sc = 0.0; // (portable: the same crater everywhere)
+    geom::portableSinCos(a, sa, ca);
+    geom::portableSinCos(b, sb, cb);
+    geom::portableSinCos(c, sc, cc);
     const glm::dmat3 rz{ca, sa, 0.0, -sa, ca, 0.0, 0.0, 0.0, 1.0};
     const glm::dmat3 ry{cb, 0.0, -sb, 0.0, 1.0, 0.0, sb, 0.0, cb};
     const glm::dmat3 rx{1.0, 0.0, 0.0, 0.0, cc, sc, 0.0, -sc, cc};
@@ -720,9 +723,11 @@ Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double
     const double     gold = 2.39996322972865332; // the golden angle
     for (int i = 0; i < n; ++i)
     {
-        const double     z = 1.0 - 2.0 * (i + 0.5) / n;
-        const double     r = glm::sqrt(za::max(0.0, 1.0 - z * z));
-        const glm::dvec3 d = turn * glm::dvec3{r * glm::cos(gold * i), r * glm::sin(gold * i), z};
+        const double z  = 1.0 - 2.0 * (i + 0.5) / n;
+        const double r  = glm::sqrt(za::max(0.0, 1.0 - z * z));
+        double       sg = 0.0, cg = 0.0;
+        geom::portableSinCos(gold * i, sg, cg);
+        const glm::dvec3 d = turn * glm::dvec3{r * cg, r * sg, z};
         // The plane tangent to the ellipsoid (the sphere squashed along the normal): its support along d.
         const double k  = glm::dot(d, p.normal);
         const double sp = glm::sqrt(za::max(1e-9, 1.0 + (squash * squash - 1.0) * k * k));

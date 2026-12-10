@@ -1320,3 +1320,255 @@ but should naturally fall down when one of the points is destroyed."
   rider now through `rehangRider`), vr_chain_ride_test 8/0, mp_ropes 10/0.
 - **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
   turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
+
+## xplatmath: the carved world the same to the bit on the PC and the Quest, and through a save (branch agent/xplatmath, 2026-12-10)
+
+His words: "all math to be consistent across platforms, within reason". Details and the MP audit: DEFORMATION.md,
+"Cross-platform math".
+- **Cause:** not FMA or fast-math (both builds already have neither): the C library's `sin`/`cos` (UCRT vs bionic, an
+  ulp apart on ~12% of the carve's angles). Carve shapes, crater facets, protected zones and the test's wall finder now
+  use `geom::portableSinCos` (vr_geom.hpp). Everything else in the carve (CSG, promote, merges, cores, floods, static
+  entities) was already bit-equal.
+- **Save round trip** (coordinator, found by geomodwaterfix): carved pieces were saved as decimal points and boxes as
+  `%.3f`, so a load moved their last bits (some planes by 0.01). Now `// qvrexact` lines (each face's bits, guarded by
+  its text line's hash) and the boxes' bits in `// qvrgeo`; old saves load as before. Live vs loaded hash: equal on the
+  PC and on the Quest (was different).
+- **Quest (release APK, worn-headset proximity):** the same script (`xplat_hash_check.py`: cylinder cut, scripted
+  blast, relight blast, flood, door blown off, protected walls stripped, e1m6 func_wall) gives equal boxes, flood
+  hash, e1m6 pieces and 347 of 357 e1m1 pieces to the bit; the 10 others were one crater whose blast spot the test
+  took from the player's tracked position (the Quest moved him; two Quest runs differed from each other too): the
+  wall finder now starts from info_player_start (not re-run on the Quest). **Quest host, PC client: 24 records
+  replayed, 0 mismatches, hash 6a976ae7 = the host's.** A Quest client of a PC host could not join (its connect
+  stalls 30 s and then "Server not responding": the network join, not the carve; three tries); not looked into.
+- **Tools:** `vr_geomod_net xplat [label]`, `vr_geomod_net dump <file>`; a replay that differs says where (piece,
+  face, field, both values). `Misc/quakevr/xplat_hash_check.py script [--quest] [--host] | pc <tree> | compare`.
+- **Perf:** no change by construction (a few dozen sin/cos a blast, now polynomial; save text a line longer a face);
+  geomodperf_test 18/6 as before (the 6: vrstart's refused grenade, ROUND28 reviewfix).
+- **Tests (PC, after merging origin/next):** geomodx_test 26/0, geomodsave_test 37/0, geomoddoors_test 7/0,
+  geomodwater_test 11/0, worldrelight_test 8/0, geomodvoid_test 9/0, geomodprotect_test 4/0, vr_brush_selftest,
+  mp_geomodwater 10/0, mp_geomodents 7/0; mp_geomod 29/1 twice ("B's prediction never snaps in the hole", max 4.2 / 5.0
+  units over 4: the flaky walk noted under geomodphys above; 30/0 before the merge); xplat_hash_check PC vs PC, fixed
+  vs real time, equal; the PC's world hash unchanged by the wall finder's new start.
+
+
+## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
+
+His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the
+muzzle of the gun still hasn't settled ... ensure that cancellation works immediately with the fire button, but that the
+weapon doesn't actually fire until it's in the right position/orientation."
+
+- **Why it went wrong:** the move sends the gun hand's pose with the reload keys' tilt in it (`playKey` adds the key's
+  `gun_rot`/`gun_ofs`; `handMove` sends `shotRot` from that hand), and the game cancelled the reload by the fire button
+  and fired on it in the same frame: up to ~98 degrees off on the shotgun's take key (66 degrees off the crosshair).
+- **Now (vr_flatprocreload.cpp `sendFire`, called on both fire bits in vr_client.cpp `VR_MoveMainFire` / `setButtons`,
+  flat play only):** a press that cancels a trip (a round in, or a fresh press: the game's own rule) cancels it at once
+  (`cancelByShot`: impulse 110, the game's `VR_FlatReload_ProcCancelAll("fired")`, so its log still says "fired"; the end's
+  keys start returning) and the fire bit is held back while the keys' turn of the gun off its own pose is over
+  `vr_flat_prl_shot_deg` (2) or its move over `vr_flat_prl_shot_units` (1), measured on the pose the move sends
+  (`gunOff`: `ps().gunNow`). A press while the end of a finished reload plays is held the same way. The end plays
+  `vr_flat_prl_shot_rush` (2x) faster while a shot waits; the shot goes the first frame the gun is back (shotgun: 0.10-0.11
+  s), once even if the button was let go (a tap), and with the button still down the button passes as is until let go.
+  After `vr_flat_prl_shot_wait` (0.25 s) the gun is drawn in its own pose at once (`Trip::gunHome`: apply takes the keys'
+  gun offsets back out; the free hand's keys play on) and the shot goes along its own aim. A trigger held on from before on
+  an empty clip (the auto reload's) is passed as ever.
+- **Game (weapons.cpp):** impulse 110 joins 106-109 (flat play only): the client's cancel by a shot.
+- **Tunables (Debug > Tunables > Flatscreen > Procedural Reload):** Shot Waits: Gun Turn / Gun Move / Longest / End Speed.
+  `vr_flatprocreload_report` adds "held shots N forced N; last waited ... the shot X deg off the crosshair (Y as pressed);
+  main clip N"; `vr_flat_proc_reload_debug 1` prints each held shot and its release.
+- **VR:** unaffected: a headset's reload is the player's own hands (no keys tilt the gun); the procedural reload runs only
+  in flat play (`frame(false)` clears its state in a headset) and `sendFire` is called only on flat play's routing.
+- **Tests:** `flatprocreload_test.sh <agent> shot` (also in base/all; `flatprocreload_check.py shot_checks`): the shotgun
+  2 left, R, a tap 4 / 12 / 24 / 40 frames in, during a full reload's end, held 30 frames, and the wait at 0.03 s with no
+  rush: each cancelled "fired" (done for the end), one shot held and let go, within the wait (+3 frames), 0.0-0.2 degrees
+  off the crosshair as it went (17-67 degrees as pressed), fired once (clip one down): 35/0. Regression: flatprocreload base 102/0 (its
+  "fire" and "magfire_ng" cancels still log "fired"), muzzle 24/0 (rvfire), flatinterrupt 53/0, dualreload 62/0,
+  reloadcrash 9/0, flatinput 19/0, the VR reload suite 116/0, agrunt targeted 14 cases (53, 55, 59, 276 failed once
+  under load, pass alone). Not this change: flatreload `switch` 2 failures (its "took weapon" lines missing: the timed
+  reload; gemrev_rope_next's log of 12-10 lacks them too) and flatreloadpath `rl` "straight to the grip (held)" 2.56 >
+  2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
+- **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
+  (the keys' start is replayed from the key before); rare, not handled.
+## geomodwater2: a flood is the pool's own liquid -- same look, no gaps, no foam at the blasted wall (branch agent/geomodwater2, 2026-12-10)
+
+His flat-screen test (scratch/his_water_1210.webp, a slime pool's edge blasted on a tiled floor): parts of the crater
+not filled, the flood a different look from the pool, the pool's foam still along the wall that went.
+
+- **Look** (vr_water.cpp, "The floods' builds"): the settled floods' surface polygons (geomodwater::meshFaces) are faces
+  of the liquids' wave mesh, in the group of their kind, side and height -- the breached pool's group. Their texture
+  and lightmap attributes come from a template (the nearest level face of their texture, of their group first), so the
+  texture's coordinates continue the pool's exactly; the lightmap's are held to that face's block (lit water). They swell,
+  ripple, foam and refract with the pool, drawn by the same R_DrawLiquidMesh call; a rise's brush model is left out once
+  the mesh in use holds it (meshHoldsFloodRise). While a flood rises (0.8 s), or with the mesh off (swells, ripples,
+  foam and haze all off), the models draw as before; their texture coordinates were the texinfo's over the texture's
+  size with its offset, Quake's liquids' are dot/128 without it (r_brush.c): fixed, the same scale and alignment now.
+- **Foam** (rims, pins, shore segments): worked out with the flood faces in the group, so the pool's rim along the
+  carved wall is gone (no foam there) and the crater's walls get rims, pins and foam particles' shore. The mesh is made
+  again on the job pool when the settled surfaces change (meshGeneration: a working out applied, a rise settled, a
+  reset); the finished one is put in place at the next scene's making (syncFloods from geomodwater::addToScene, before
+  any view picks its faces); Ironwail's vertices are kept from the map's first build (meshSrc), freeMesh waits for a
+  build under way. The flood faces' PVS leaves are the non-solid leaves round them (they lie in compiled solid).
+- **Gaps** (vr_geomod_water.cpp makeSurfaces): a section fragment was kept only if its middle was over a flooded cell
+  (or a neighbour); slivers along a slanted crater wall, fragments whose middle is over rock were dropped. Now kept: a
+  fragment over any flooded cell (its outline clipped to the cell's square, at the surface's cell layer or the one
+  below), and any fragment sharing an edge with a kept one (one sheet); fragments up to 64 sides, area 0.05 up.
+- **Tests:** geomodwater_test.sh 12/0 (new: `blast slime edge` -- his case, the floor at a slime pool's edge hit from
+  above; `meshcheck` after the water's settle, after its load and after the edge's: the mesh holds the flood, texture
+  coordinates its template's texinfo's (0 off), 0 stale shore segments, shore on the flood faces, the models left out,
+  a surface over the crater's liquid open to the air, no carved point under the surface dry); mp geomodwater 10/0.
+  `vr_geomodwater_test edgeview <out> <up> <side>` frames the edge crater. Before/after (e1m1, flat):
+  scratch/gmw2_before_after.png (the hands hide part of it; the numbers are the proof).
+- **The coverage check is strict** (0 bare). Its one "gap" (e1m1's protected water wall, 1072-1076 848) was its
+  samples lying exactly on two world pieces' shared face (y = 848, a zero-width seam: the hull's point contents call
+  the plane itself open, the pieces round it are rock); such a sample (rock 0.1 either side) counts as rock. meshcheck
+  samples under the flood's own level (its faces'; the test's estimate is to the unit only: -295 for a -296 flood).
+- **Cost** (meshcheck's "mesh cost" line; runs beside his game, so high): the whole mesh made again on the pool, its
+  pins' table too; main thread only its buffers and the swap. e1m1 314 faces 1.7-3.6 ms pool / 0.2-0.3 ms main;
+  e1m4 248 faces 3.6 / 0.7; e2m3 228 faces 1.8 / 0.8; ad_tears (8048 water leaves, the biggest) 2768 faces 28 ms
+  pool / 2.1 ms main (was 7.9 with the pins on the main thread). Once per flood settling: no partial rebuild.
+- **Open:** floods at a level other than the pool's (a lip) form their own group (own rims), as they should. Not
+  tried on his tiled-floor map (not found; e1m1's slime used).
+
+## geomodrelight2: a blast's relight 5x sooner, crater pieces start lit from the lightmap round them (branch agent/geomodrelight2, 2026-12-10)
+
+His words (flat-screen): hole relighting "takes a bit too long and it's quite visible"; make it faster and make "the
+carved geometry already start at a lighting level that matches its surrounding".
+
+- **Where the time went (world relight).** Not the work (17-30 ms of pool time a blast): `brushlight::run` began with
+  `brushlight::sync`, which stops the world relight too, and it ran right after `worldrelight::frame` posted the
+  relight's jobs. Every job was stopped before a worker took it and ran inline in the stop for its 8 "minimum" luxels:
+  on e1m1 the last surface's light came ~300 frames (0.69 s) after the blast, then 0.4 s of fade. `run()` now stops only
+  the bake's slices (`syncBakes`; the relight is stopped first only when the surfaces' index is adopted), and
+  `brushes::frame` starts the relight after its rebake queueing (whose `queue` -> `cancel` stops everything). The relight
+  jobs now run beside the bake's until the next frame's sync. `vr_brush_bake_world_info` prints the worker shares begun
+  on the pool and those run at the next stop (0 now).
+- **Crater pieces' bakes.** Each bake worker took one brush a frame; a blast's ~57 pieces (0.2-1 ms each) took ~20
+  frames. Workers now take the next queued brush when one ends (`bakeWork`, a shared counter as the relight's `work`),
+  within `vr_brush_bake_ms`: all baked 5-8 frames after the blast.
+- **Seed (`brushlight::seed`).** A piece's light until its bake is no longer one flat colour a face (`flatLight`: the
+  lightmap under a point 4 units off its middle, for a cut face inside the old solid a random floor's). Each luxel,
+  from the compiled lightmap round it (render-BSP walk `firstLitSurface`, any direction; reads only the world: safe in the
+  pool layouts): on a world surface (a carved world's uncut part) that surface's light there (the bake's own `worldOn`
+  value); inside the compiled solid (the cut faces) the surfaces where the six axes leave that solid, nearer and in front
+  weighing more, each turned to the face (its light less the map lights' direct share it shows, plus that share as the
+  face would have it: `share`, no traces); elsewhere `flatLight` as before. No switch (strictly better: the per-face
+  flat fill and its A/B tunable are gone; the flat numbers below were measured before).
+- **Fade.** A bake that comes while its brush is shown fades in from what it showed (`Entry::fadeFrom`, `bakeFades`:
+  `R_RuntimeBrushLightmap` with the blend, the lux at the first step; a full slot write ends it), with the world
+  relight's `vr_brush_bake_world_fade` (now 0.2 s), steps and upload cap. One blend helper for both
+  (`brushlight::blendTexels`); `brushlight::groupShade` for the bedrock shade (the bake's and the seed's).
+- **Tunables:** `vr_brush_bake_world_fade` 0.4 -> 0.2, `vr_brush_bake_world_jobs` 4 -> 16 (more surfaces in flight a
+  frame; menu max 32).
+- **Numbers** (e1m1 lamp wall, one blast; real time uncapped / fixed headless): world relight last change 3 frames after
+  (was ~300), shown whole 0.24-0.25 s (was 1.09 s real time, 4.57 s = 329 fixed frames); main thread worst 0.11 ms (was
+  0.43-0.49). Pieces: first light against their bake (visible faces, bake > 0) off by 46% a face and 8% in all (flat
+  seed: 67% and 47%); shown at most 5-8 frames (0.06-0.07 s) before their bake fades in. The per-face rest is mostly
+  real change: faces in the hole get the lamp's direct light, and surfaces behind the wall the relight's new light, that
+  no lightmap had.
+- **Seen:** `scratch/geomodrelight2_strip.png` (old | new at +1, +3, +6, +12, +24, +60 frames, 72 fps real time): old
+  shows the hole's cut faces and the corridor wall black at +3 and +6; new has them lit from +3.
+- **Test:** `worldrelight_test.sh` check also notes each crater piece's visible faces the first frame shown and checks
+  them against their bake (within 50% a face, 25% in all; `check faces` prints those off more); `viewwall` places the
+  strip's camera. 8/0.
+
+Left: the seed can't see the carved world (the pool layouts can't read the hull while a carve may change it), so a cut
+face's direct light through the new hole only comes with the bake (a few frames, faded). On Quest not timed.
+
+## flathdr: HDR output for the flat screen (branch agent/flathdr, 2026-12-10)
+
+His go (2026-12-10): HDR output for the flat screen. `vr_flathdr.cpp` (header: the frame's chain), the D3D12 bridge's
+scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
+
+- **When:** `vr_flat_hdr` 1 (Auto, the default) turns it on while Windows HDR is on for the window's screen (DXGI
+  `IDXGIOutput6::GetDesc1`: ColorSpace ST.2084, MaxLuminance, MaxFullFrameLuminance; asked again each second only if
+  the window moved to another monitor or the factory went stale: `IsCurrent`, a Windows HDR switch), the window shown,
+  flat-screen play with Tone Mapping (`vr_flat_tonemap`, the float scene), the bridge able (an NVIDIA card with the
+  interop extensions; it never failed this session) and no DLSS frame generation (its images are RGBA8). 0 Off. Off or
+  not wanted: nothing of this runs (one check a frame), the present is today's (GL's swap, or the bridge's SDR one under
+  Reflex).
+- **The chain while on:** the flat look keeps the scene past 1 (no SDR knee; the grade's curves act on the 0..1 part,
+  what is past 1 kept: `Tone.x` 2), and an emissive boost (`vr_flat_hdr_emissive` 0.5, tunable: the scene's brightest,
+  from 0.7 to 1.5 in Quake's gamma-encoded values, brightened by up to half) -> the HUD, visor, menus, console drawn
+  over it as always -> `GL_PostProcess` (gamma, contrast) into the window's RGBA16F target (`VR_PostProcessTarget` ->
+  `flathdr::postTarget`) -> the ImGui tools there too -> `VR_FlatHdrResolve`: the SDR picture into GL's back buffer
+  (the eyes' QvrTonemap with its knee at 0.98, so the HUD keeps its white; screenshots, `vr_screenshot_frames`, GL's
+  own present if the bridge can't) -> at the present (`reflexPresent` starts the bridge for HDR too, `setHdr`) the
+  bridge's R16G16B16A16_FLOAT image drawn by `flathdr::drawForPresent` instead of the back buffer's blit, copied into
+  the scRGB flip swapchain (`DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709`). A loading-panel frame (back buffer only) is
+  blitted into the target first: SDR at paper white.
+- **The mapping:** Quake's gamma-encoded colour decoded (`pow`, `vr_flat_hdr_gamma` 2.2, tunable) to linear, in units of
+  paper white (`vr_flat_hdr_paperwhite`, 200 nits; scRGB 1.0 = 80 nits, so 1.0 -> 2.5), unchanged up to the shoulder's
+  start (paper white, or 0.6 of the peak on a screen whose peak is under 1.67x paper white), then an exponential
+  shoulder (slope 1 there, C1) up to the peak (`vr_flat_hdr_peak`, 0: the screen's MaxLuminance, 1000 if it reports
+  none), on the brightest channel (hue kept) and turning whiter towards the peak (`vr_flat_hdr_whiten` 0.5, tunable).
+  The UI's 1.0 is paper white exactly. His screen here reports Windows HDR on, peak 540 nits.
+- **Settings:** Options > Display and Graphics > Desktop Screen: HDR Output (Auto/Off; dimmed with the reason when the
+  bridge can't run or Tone Mapping is off), HDR Paper White (80-400 nits), HDR Peak Brightness (Auto, 400-4000 nits).
+  Debug > Tools: Flat HDR: Pretend an HDR Screen (`vr_flat_hdr_force`: 1 through D3D12 on any screen, 2 the GL chain
+  alone on any card), Flat HDR Info (`vr_flathdr_info`), Flat HDR Test.
+- **Tests:** `flathdr_test.sh` (`vr_flathdr_test [off|switch|0]`): the mapping on the GPU against the CPU (worst
+  1.5e-4 relative), 1.0 -> 2.5 (paper white 200), 0.5 -> 0.544 (gamma 2.2), 100 -> 12.5 (the 1000-nit peak), an orange
+  kept orange under it; Auto on the hidden test window: off, no target, no bridge: 12/0; force 2: RGBA16F target, 311
+  pixels past 1 in e1m1's start view, the back buffer its SDR picture with 0 pixels off: 14/0; force 1 + switch: the
+  presented scRGB image against GL's target mapped on the CPU, 0 pixels differ, then off: the swapchain back to SDR,
+  GL's image presented, 0 differ: 18/0.
+- **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
+  `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
+
+## geomodcap2: a cell's world pieces are one model and one entity; the reserve grows ahead (branch agent/geomodcap2, 2026-12-10)
+
+- **Groups (vr_brushes.cpp `Group`, vr_brushes_model.cpp `merge`):** a carve's world pieces (`geomod::worldGroup`,
+  `bedrockGroup`, `coreGroup`: `groupable`) no longer take an entity and a precached model name each. Each is built in
+  world space (`build(..., worldSpace)`, origin 0) into its own `qmodel_t` (`Entry::own`, named `*qvrbrush/<id>` but
+  never precached; spare ones reused, never freed while a map lasts), and the pieces whose bounds' centre is in the
+  same 512-unit cell (`groupCell`) are drawn and collided through one model `*qvrgroup/<n>` (precached once) and one
+  `func_qvr_brush` entity at the origin (SOLID_BSP, MOVETYPE_PUSH). Entity pieces, tool brushes and ladders keep their
+  own entity and name as before.
+- **The group's model:** `merge` puts its shown pieces' planes, vertices, edges, surfaces and textures one after
+  another; each hull (0, 1, 2) is a tree of axial splits at the median of the pieces' bounds (grown by the hull's
+  box), down to 4 pieces a leaf, whose pieces' chains are linked (a piece's outside leads into the next one's chain:
+  the leaf's solid is their union). No render nodes. Made again (`remakeGroup`, a new revision) when a piece comes,
+  goes, changes or shows (`syncGroups`, at once, or at a `GroupBatch`'s end: a save's load). Hidden pieces stay out
+  until `show`.
+- **Its draw commands:** r_brush.c reserves a second command region after the slots' (`firstgroupcmd`, twice the
+  slots' room); a group's commands are its pieces' slot commands (kept in `Entry::cmds` at upload) copied by texture
+  type into a run there (`R_RuntimeGroupCommands`, CPU copy and GPU buffer), taken anew at each change, the old run
+  rested 4 frames (`freeRun`/`takeRun`, as the slots). A piece shows in its group once its slot is written.
+- **What finds a piece through its entity:** `ofEntity(group)` gives its first piece (a carve's "is it a brush"
+  checks), `ofEntityAt(num, point)` the piece nearest a trace's end (geomodx dig's bedrock check), `entityOf(piece)`
+  its group's entity, `ofModel("*qvrgroup/n")` its first piece (the net's and the PVS's world-piece checks);
+  `clipBox` (vr_hull) walks the group's pieces, `forEachPart` gives Box3D one convex part a piece (its hull's solid
+  leaves would be many more), `facesIn`/`traceLine` (decals) go through the group's client entity. A remote client's
+  replica still draws each piece's own model (vr_geomod_net.cpp: unchanged).
+- **Names and room:** `capacity()` is the budget's slots alone; a named brush (not a world piece) checks the
+  models' lists' room as it is precached (`registry.brushNames` against `modelRoom`). On e1m1 300 jittered blasts
+  now all carve: 4020 pieces (was 1976 of a 2077-name cap).
+- **Saves:** unchanged lines (`// qvrb`); at a load, a save's group entities are let go and the groups made again from
+  the pieces (`restoreAfterLoad`); an older save's per-piece entities of world pieces are let go as their pieces are
+  made (`placePiece`). `VR_RuntimeBrushModel` gives a group's name (a save's precache) an empty model until the group
+  places it, and a world piece's old name an empty one.
+- **The reserve grows ahead:** at a frame's start, once three quarters of its slots are taken (`frame`), so a carve's
+  frame no longer also pays the rebuild. The rebuild itself (lightmaps and buffers made again, ~40-150 ms at 2-6k
+  slots) is unchanged: appending pages without it needs a second lightmap texture the world shader reads for the
+  runtime brushes (not done).
+- **Numbers (e1m1, PC headless, `scratch/gc2_measure.sh`: `vr_geomodx_test capfill`/`capstat`, busy machine):**
+
+  | point | pieces | edicts | boxes | slots (MB) | frame CPU median |
+  |---|---|---|---|---|---|
+  | load | 21 | 304 | 0 | 256 (10.0) | 3.3 ms |
+  | 30 blasts | 435 | 324 | 22 | 1024 (40.1) | carving still (see below) |
+  | 100 blasts | 1325 | 344 | 64 | 2048 (80.1) | carving still |
+  | 300 blasts | 4020 | 358 | 181 | 6543 (256.0) | 9.9 ms |
+  | 300, saved and loaded | 4009 | 347 | 181 | 6543 (256.0) | 7.1 ms |
+
+  Before (geomodcap, same blasts): 1976 pieces at 300 blasts (the name cap), 2270 edicts, 9.2 ms; origin/next's
+  profile at 1932 pieces: 16.9 ms (QuakeC 2.9, server send 1.2, box3d 0.9 with 2051 bodies). With groups at 4020
+  pieces: server 2.2 ms, box3d bodies 183, `vr_profile_report` frame 10.7 ms.
+- **Open:** while carving (30 blasts queued) the frame's "render other" is ~10 ms a frame (max 83): not the groups'
+  code (theirs is in the host frame), to profile (geomodperf4's carve spikes). 11 of 4020 pieces are gone after a
+  load though all 4020 are made again (`brush: 4020 brushes of the saved game made again`): something after the load
+  removes them (the same as geomodcap's 3 of 1976): not found yet. The toolgun picks a group's first piece when aimed
+  at a carved wall (`brushOf`: no point there yet).
+- **Tests:** geomod 14/0, geomodflag 5/0, geomodperf 24/0, geomodnav 6/0, geomodphys 21/0, geomodledge 5/0,
+  geomoddoors 7/0, geomodents 7/0, geomodprotect 4/0, geomodsave 37/0, geomodvoid 9/0 (after `ofEntityAt`),
+  geomodwater 11/0, geomodx 26/0, geomodropes 2/0, worldrelight 8/0, permdecal PASS, ladder 4x5/0 and toolgun
+  permanent 73/0.

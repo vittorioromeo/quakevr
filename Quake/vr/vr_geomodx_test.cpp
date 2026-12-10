@@ -52,6 +52,7 @@
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
@@ -108,7 +109,16 @@ void findSpots(edict_t* player)
     spots.clear();
     q_strlcpy(spotsMap, sv.name, sizeof(spotsMap));
     za::Vector<glm::dvec3> from;
-    from.pushBack(glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]});
+    // (first where the player starts, not where he stands: a worn headset's tracking moves him, and the walls must be
+    // the same on every run and machine: xplat_hash_check.py)
+    const edict_t* start = nullptr;
+    for (int i = 1; i < qcvm->num_edicts && !start; ++i)
+    {
+        const edict_t* e = EDICT_NUM(i);
+        start            = !e->free && !strcmp(PR_GetString(e->v.classname), "info_player_start") ? e : nullptr;
+    }
+    const edict_t* first = start ? start : player;
+    from.pushBack(glm::dvec3{first->v.origin[0], first->v.origin[1], first->v.origin[2]});
     for (int i = 1; i < qcvm->num_edicts; ++i)
     {
         edict_t* e = EDICT_NUM(i);
@@ -131,12 +141,14 @@ void findSpots(edict_t* player)
         {
             continue;
         }
-        const glm::dvec3 start{o.x, o.y, F + 48.0};
+        const glm::dvec3 from0{o.x, o.y, F + 48.0};
         for (int a = 0; a < 8; ++a)
         {
-            const double     yaw = a * 0.78539816339;
-            const glm::dvec3 dir{glm::cos(yaw), glm::sin(yaw), 0.0};
-            const trace_t    t = line(start, start + dir * 400.0, player);
+            const double yaw = a * 0.78539816339;
+            double       sy = 0.0, cy = 0.0;
+            geom::portableSinCos(yaw, sy, cy); // (the same walls on every machine)
+            const glm::dvec3 dir{cy, sy, 0.0};
+            const trace_t    t = line(from0, from0 + dir * 400.0, player);
             if (t.fraction >= 1.f || t.startsolid || t.ent != qcvm->edicts || glm::abs(t.plane.normal[2]) > 0.05f ||
                 t.fraction * 400.f < 48.f)
             {

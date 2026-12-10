@@ -42,6 +42,7 @@
 #include "strl_fn.h"
 #include "Zancle/Container/Vector.hpp"
 #include "sys.h"
+#include "host.h" // (developer)
 #include "gl_model.h"
 #include "render.h"
 #include "Zancle/Base/Memcpy.hpp"

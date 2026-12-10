@@ -1729,6 +1729,7 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	GL_AcquireFrameResources ();
 	GLPalette_UpdateLookupTable ();
 	TexMgr_ApplySettings ();
+	VR_FlatHdrFrame (); // QVR: flat-screen HDR output's choice for this frame and its float target (vr/vr_flathdr.cpp)
 
 	GL_BindFramebufferFunc (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0);
 }
@@ -1763,6 +1764,7 @@ void GL_EndRendering (void)
 	if (!scr_skipupdate)
 		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
 		VR_ImGuiRender (); // QVR: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)
+	VR_FlatHdrResolve (); // QVR: flat-screen HDR output: the float target's SDR picture into the back buffer (vr/vr_flathdr.cpp)
 	if (!scr_skipupdate)
 		VR_FrameDrawn (); // QVR: vr_screenshot_frames
 

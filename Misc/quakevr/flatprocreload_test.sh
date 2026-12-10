@@ -15,7 +15,7 @@
 # matrix: the matrix alone (matrix-<gun>: one gun's); all (the default): both. Each run ends on its own verdict line (-QuitOn);
 # reloadmuzzle: the launchers loaded at the muzzle (grenade, proximity, rocket) and the heavy revolver's cylinder (swung out
 # by the reload's flick, its spent shells out, taped pairs into its empty chambers, home by the end's flick): muzzle: their
-# runs alone (also in all); matrix-gl/-px/-rl/-rv: theirs in the matrix.
+# runs alone (also in all); matrix-gl/-px/-rl/-rv: theirs in the matrix. reloadcancel: shot: the shot_* runs alone (also in base, all).
 # flatprocreload_check.py checks the logs and prints "flatprocreload: N passed, M failed".
 AGENT=${1:?agent}
 MODE=${2:-all}
@@ -71,6 +71,23 @@ run rllock "^fprl_test: rllock locked" "$BASE; $RL; vr_flat_prl_lock 4; wait40; 
 fi
 
 case "$MODE" in matrix*|muzzle) ;; *)
+# reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+# doesn't actually fire until it's in the right position/orientation"): the shotgun 6 fired (2 left), R, a tap of fire at
+# several phases (the first key's tilt, at the pouch, the carry, the insert; and as the end of a full reload plays): the
+# reload cancelled at once, the shot held while the gun is turned, then fired once along the crosshair within
+# vr_flat_prl_shot_wait; held down (it goes with the button still down); the wait at its shortest with no rush (the gun
+# put back at once, the shot along its own aim).
+FIRE6="+attack; wait200; -attack; wait30"
+TAP="+attack; wait2; -attack; wait60; vr_flatprocreload_report"
+for PH in 4 12 24 40; do
+    run "shot_$PH" "^fprl_test: shot_$PH done" "$BASE; $SG; $FIRE6; $R; wait$PH; $TAP; echo fprl_test: shot_$PH done"
+done
+run shot_end "^fprl_test: shot_end done" "$BASE; $SG; +attack; wait50; -attack; wait30; $R; wait35; $TAP; echo fprl_test: shot_end done"
+run shot_hold "^fprl_test: shot_hold done" "$BASE; $SG; $FIRE6; $R; wait24; +attack; wait30; -attack; wait60; vr_flatprocreload_report; echo fprl_test: shot_hold done"
+run shot_forced "^fprl_test: shot_forced done" "$BASE; vr_flat_prl_shot_rush 1; vr_flat_prl_shot_wait 0.03; $SG; $FIRE6; $R; wait24; $TAP; echo fprl_test: shot_forced done"
+;; esac
+
+case "$MODE" in matrix*|muzzle|shot) ;; *)
 # R with the clip empty: trips of 2 to full, the server's "done (full)" ends it; the gun traced each frame (continuity).
 run trips "^flat proc reload: main hand done" "$BASE; vr_flat_proc_reload_debug 2; $SG; $EMPTY; vr_flatprocreload_report; $R"
 # The same at 144 frames a second: the path's continuity doesn't hang on the frame rate.
@@ -119,7 +136,7 @@ run magfire_ng "^flatprocreload: the off hand back in its pose" "$BASE; $NG; $PA
 
 GUNS="sg ssg ng sng lg np gl px rl rv"
 case "$MODE" in matrix-*) GUNS=${MODE#matrix-} ;; esac
-if [ "$MODE" != "base" ] && [ "$MODE" != "muzzle" ]; then
+if [ "$MODE" != "base" ] && [ "$MODE" != "muzzle" ] && [ "$MODE" != "shot" ]; then
 # reloadsys's matrix: every gun, standing, running in a circle, jumping, crouch-strafing, sliding, at 60 and 144 fps
 # (matrix-<gun>: one gun's, each under 13 minutes; sg ssg ng sng lg np gl px rl rv). The magazine guns partly fired: the eject
 # key lets the magazine out (its rounds back in the reserve) first.
