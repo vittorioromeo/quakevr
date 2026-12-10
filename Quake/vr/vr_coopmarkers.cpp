@@ -43,6 +43,7 @@
 #include "vr_protocol.hpp"
 #include "vr_testkit.hpp"
 #include "vr_text3d.hpp"
+#include "vr_trace.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_units.hpp"
 
@@ -171,15 +172,10 @@ const glm::vec3 slotColours[8]{{1.f, 0.45f, 0.4f},
     return glm::mix(c / most, glm::vec3{1.f}, 0.15f);
 }
 
-// The world's line of sight (hull 0) from a to b.
+// The world's line of sight (hull 0; a carve's holes open: geomodcltrace) from a to b.
 [[nodiscard]] bool lineClear(const glm::vec3& a, const glm::vec3& b)
 {
-    trace_t trace;
-    ZA_MEMSET(&trace, 0, sizeof trace);
-    trace.fraction = 1.f;
-    vec3_t from{a.x, a.y, a.z};
-    vec3_t to{b.x, b.y, b.z};
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+    const trace_t trace = worldtrace::worldOnly(a, b);
     return trace.fraction >= 1.f && !trace.allsolid;
 }
 

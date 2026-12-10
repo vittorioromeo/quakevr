@@ -4,7 +4,9 @@
 // client has no collision world of its own, so traces go through the local server (as the
 // old engine did) while hosting, which covers single player; a remote client (multiplayer,
 // another machine's server) traces its own copy of the map instead (move: the world, the
-// moving brush models it has).
+// moving brush models it has). Where a line or box reaches a carve (vr_geomod.hpp), the client's own traces here (move,
+// world, worldOnly, playerBoxFits, clientContents) meet the carved world as SV_Move does: the server's on the host, a
+// remote client's replica (vr_geomod_net.cpp worldTrace; geomodcltrace).
 
 #pragma once
 
@@ -119,15 +121,8 @@ struct ShotStop
     return VR_LiquidContents(world, v, c);
 }
 
-[[nodiscard]] inline int clientContents(const glm::vec3& p)
-{
-    if (!cl.worldmodel)
-    {
-        return CONTENTS_EMPTY;
-    }
-    vec3_t v{p.x, p.y, p.z};
-    return Mod_PointInLeaf(v, cl.worldmodel)->contents;
-}
+// (Inside a carve's box, the carved world's: VR_GeomodPointContents, the server's own or a remote client's replica.)
+[[nodiscard]] int clientContents(const glm::vec3& p);
 
 // `p` in the client's map's solid or its sky's volume (clientContents).
 [[nodiscard]] inline bool clientSolid(const glm::vec3& p)
