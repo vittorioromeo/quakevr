@@ -553,3 +553,31 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Open:** a remote splitscreen client's second seat is not a replica (it gets the pieces as entities). The client
   trace in vr_trace.cpp (teleport aim, crosshair on a remote client) still meets the compiled world. A late joiner
   throws no rubble for the craters cut before he joined (Msg Live ends his history). Path 1's chunk walls and the toolgun's brushes are still not replicated (BRUSH_TOOL.md).
+
+## Protected progression: a reinforced core round doors and lifts (2026-12-10, branch agent/geomodprotect)
+
+His words: "geometry within distance of those elements ... has a destructible surface layer, but an indestructible
+unique-looking reinforced concrete or steel texture underneath ... strip a bit of geometry without making a hole";
+lifts and plats stay unbreakable, "reinforce the shaft". `vr_geomod.hpp` "Protected progression".
+
+- **Zones** (`vr_geomod_protect.cpp`, from the world model's entity lump, so a server and a remote client find the
+  same): `func_door` with a key (spawnflags 8/16, AD's `customkey`) and its slide; `func_door_secret` grown by its
+  size; `func_plat` and its way down (its shaft); `func_train` at every path corner (its whole way); `func_button`;
+  `func_episodegate`, `func_bossgate`. Each box grown by `vr_geomod_protect_radius` (80). Plain doors and triggers
+  are not on the list (no gate to get round). Movers are brush models: never carved (only world pieces and runtime
+  brushes are cut: `deform::cutGather`).
+- **The split** (`vr_geomod.cpp` piecesOf -> splitCores): a breakable world brush meeting a zone has its faces toward
+  open space found (sampled just outside, as the classification samples); its core is the brush inside the zone and
+  deeper than `vr_geomod_protect_depth` (12) under those faces. Its promoted parts are cut into the core
+  (`coreGroup`, never cut: `isUncarvable`) and the rest (`decomposeChunk`). A brush with no open face is all core; one
+  along a thick wall's surface (its core empty, solid behind it) has none (the brush behind is core); a thin wall (open
+  space again within twice the depth straight in) keeps a core at a halved depth, down to all core.
+- **The look** (`vr_geomod_rock.cpp`): `qvrsteelcore`, made at load like the bedrock's rock: riveted blue-grey steel
+  plates (two staggered rows of 64-unit plates, bevelled seams, rivet rings, brushed streaks, rust in the seams), with
+  its normal map. A core face that is the map's own surface (most of it open just outside) keeps the world's look.
+  Lit as every piece (no bedrock shade). Material: metal (`*steel*`).
+- **Saved, sent**: the core pieces are runtime brushes with their group and texture: a save keeps them; a remote
+  client replays the promote with the same zones (the three settings are server rules: the host's values).
+- **Settings** (World > Destructible World): Protect Progression (`vr_geomod_protect` 1), Protection Radius,
+  Surface Layer Depth. A change applies to walls not promoted yet.
+- **Test**: `Misc/quakevr/geomodprotect_test.sh` (vr_geomodprotect_test on/off/look on e1m1, e1m2).

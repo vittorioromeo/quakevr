@@ -2536,9 +2536,9 @@ QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0: every wall carves as anywhere else.
-QVR_CVAR(vr_geomod_protect, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_geomod_protect_radius, "80", CVAR_ARCHIVE) // units round each element's box (a metre is ~40)
-QVR_CVAR(vr_geomod_protect_depth, "12", CVAR_ARCHIVE)  // the surface layer a blast can strip there, in units
+QVR_CVAR(vr_geomod_protect, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves with the host's zones)
+QVR_CVAR(vr_geomod_protect_radius, "80", CVAR_ARCHIVE | QVR_RULE) // units round each element's box (a metre is ~40)
+QVR_CVAR(vr_geomod_protect_depth, "12", CVAR_ARCHIVE | QVR_RULE)  // the surface layer a blast can strip there, in units
 // geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
 // radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
 // kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).
