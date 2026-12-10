@@ -7303,84 +7303,114 @@ def geomoddoors_match(host, seen, door, tol=2.0):
     return "%d pieces too far: %s" % (len(far), far[:4]) if far else ""
 
 
-def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20):
-    """Host A's and `inst`'s pieces of the double door (*1, *2) read until they match (a definite end: `reads` reads)
+def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20, leaves=("*1", "*2")):
+    """Host A's and `inst`'s pieces of the double door (`leaves`) read until they match (a definite end: `reads` reads)
     -> (host, seen, why)."""
     host, seen, why = [], [], "not read"
     for _ in range(reads):
-        host = geomoddoors_seen(s, a, "*1") + geomoddoors_seen(s, a, "*2")
-        seen = geomoddoors_seen(s, inst, "*1") + geomoddoors_seen(s, inst, "*2")
+        host = sum((geomoddoors_seen(s, a, m) for m in leaves), [])
+        seen = sum((geomoddoors_seen(s, inst, m) for m in leaves), [])
         why = geomoddoors_match(host, seen, door, tol)
         if not why:
             break
     return host, seen, why
 
 
-def geomoddoors(s):
-    """geomoddoors (2026-12-10, 'blow doors off their hinges'; geomoddoors2: in pieces): a listen host A blows e1m1's
-    first double door off (vr_geomoddoors_test's phases: before, blast); its leaf *1 breaks in 6-8 pieces, each an
-    entity drawing its own model (made from its name on every client). Remote B draws the same pieces where the host's
-    own client draws them once at rest, never the door's entity, and walks into the doorway. A second break (the rebreak
-    phase: a piece in 3-4, one of those in debris) shows on B too, and the debris fading goes on B too. A late joiner C
-    draws the pieces left where the host does. Pieces are ordinary entities: no journal record."""
-    srv, a, b, ea, eb = join(s, listen=True)
+def geomoddoors_door(s, level, leaves, b_at, first, break_phase, walk=None):
+    """A listen host A blows `level`'s double door (`leaves`) off with vr_geomoddoors_test's phases (`first`: before
+    it, run on the host; `break_phase`); remote B, put at `b_at` in its view, draws the same pieces as the host's own
+    client once at rest, never the door's entity. `walk(srv, b, eb)`: B's walk through its doorway after. A second break
+    (rebreak: a piece in 3-4, one of those in debris) and the debris' fade show on B too; a late joiner C draws the
+    pieces left where the host does. Pieces are ordinary entities: no journal record."""
+    srv, a, b, ea, eb = join(s, listen=True, level=level)
     a.cmd("god; notarget; vr_geomod 1")
-    put_at(srv, b, eb, (120.0, 576.0, 24.0), 0.0)  # (before the door: in his view)
-    before = geomoddoors_seen(s, b)
-    s.check("B draws the shut door *1 (one entity)", len(before) == 1 and before[0][1] == "*1", "%s" % before)
+    put_at(srv, b, eb, b_at, 0.0)
+    before = []
+    for _ in range(20):  # (a definite end: 20 reads; B's view after the move: its next messages)
+        before = geomoddoors_seen(s, b, leaves[0])
+        if len(before) == 1:
+            break
+    s.check("B draws the shut door %s (one entity)" % leaves[0], len(before) == 1 and before[0][1] == leaves[0],
+            "%s" % before)
     door = before[0][0] if before else -1
+    for cmd, verdict, what in first:
+        ok, line = geomod_verdict(s, a, cmd, verdict)
+        s.check(what, ok, line)
     since = a.mark()
-    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test before", "geomoddoors_before")
-    s.check("the host's doors as e1m1 has them", ok, line)
+    a.cmd("vr_geomoddoors warm %s" % leaves[0])
+    a.wait(r"geomoddoors: pieces' models ready", 60, since, "the pieces' models made ahead")
     since = a.mark()
-    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test blast", "geomoddoors_blast")
-    s.check("the host blows the first double door off its hinges", ok, line)
+    ok, line = geomod_verdict(s, a, break_phase[0], break_phase[1])
+    s.check("the host blows the double door %s off its hinges" % "/".join(leaves), ok, line)
     a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest")
-    host, seen_b, why = geomoddoors_same(s, a, b, door)
-    # (the blast phase's second blast may break a piece again: the first break's pieces, whole or broken)
-    first = {re.search(r"#(\d+)_[0-9a-f]+_(\d+)o(\d+)", nm).groups() for _, nm, _ in host
-             if geomoddoors_depth(nm) >= 1}
-    count = {sub: {int(n) for d, _, n in first if d == sub} for sub, _, _ in first}
-    whole = {sub: len([1 for d, _, _ in first if d == sub]) for sub in count}
-    s.note("*1: the door was entity %d; host %d pieces, B %d" % (door, len(host), len(seen_b)))
-    s.check("the host draws each leaf (*1, *2) in 6-8 pieces (or theirs)", sorted(count) == ["1", "2"]
+    host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
+    # (the break phase's second blast may break a piece again: the first break's pieces, whole or broken)
+    first_ = {re.search(r"#(\d+)_[0-9a-f]+_(\d+)o(\d+)", nm).groups() for _, nm, _ in host
+              if geomoddoors_depth(nm) >= 1}
+    count = {sub: {int(n) for d, _, n in first_ if d == sub} for sub, _, _ in first_}
+    whole = {sub: len([1 for d, _, _ in first_ if d == sub]) for sub in count}
+    subs = sorted(m[1:] for m in leaves)
+    s.note("%s: the door was entity %d; host %d pieces, B %d" % (leaves[0], door, len(host), len(seen_b)))
+    s.check("the host draws each leaf (%s) in 6-8 pieces (or theirs)" % ", ".join(leaves), sorted(count) == subs
             and all(len(n) == 1 and 6 <= min(n) <= 8 and whole[sub] == min(n) for sub, n in count.items())
             and all(geomoddoors_depth(nm) >= 1 for _, nm, _ in host), "%s" % host)
-    s.check("B draws the same pieces of *1 and *2 where the host's lie (none by the door's entity)", not why, why)
-    # B walks east into the doorway (x 208 .. 256, y 512 .. 640) from before it: the shut door stopped him at x 192;
-    # its pieces lie in and past the doorway (solid: they may stop him there).
-    put_at(srv, b, eb, (150.0, 576.0, 24.0), 0.0)
-    b.cmd("vr_mock_stick off 0 1")
-    got = None
-    for _ in range(60):  # (a definite end: about 60 reports)
-        got = org_of(status(srv), "mp_client", "slot", eb - 1)
-        if got and got[0] > 212.0:
-            break
-    b.cmd("vr_mock_stick off 0 0")
-    s.check("B walks into the doorway the door stood in", got is not None and got[0] > 212.0, "B at %s" % got)
-    put_at(srv, b, eb, (120.0, 576.0, 24.0), 0.0)
-    b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
+    s.check("B draws the same pieces where the host's lie (none by the door's entity)", not why, why)
+    if walk:
+        walk(srv, b, eb)
+        put_at(srv, b, eb, b_at, 0.0)
+        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
     # The second break: a piece in 3-4, one of those in debris (the last level's: not solid, fading).
     since = a.mark()
     ok, line = geomod_verdict(s, a, "vr_geomoddoors_test rebreak", "geomoddoors_rebreak")
     s.check("the host breaks a piece again, and one of its pieces into debris", ok, line)
-    host, seen_b, why = geomoddoors_same(s, a, b, door, tol=1e9)  # (moving: the same pieces, anywhere)
+    host, seen_b, why = geomoddoors_same(s, a, b, door, tol=1e9, leaves=leaves)  # (moving: the same pieces, anywhere)
     levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
     s.check("B draws the second break's and the debris' pieces too", not why and 2 in levels and 3 in levels,
             "%s; B's levels %s" % (why, levels))
     a.wait(r"geomoddoors: debris gone", 60, since, "the debris faded")
     a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest again")
-    host, seen_b, why = geomoddoors_same(s, a, b, door)
+    host, seen_b, why = geomoddoors_same(s, a, b, door, leaves=leaves)
     levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
     s.check("the debris gone on B too, the second break's pieces where the host's lie", not why and 3 not in levels
             and 2 in levels, "%s; B's levels %s" % (why, levels))
     c = s.client("C").start()
     c.cmd(s.connect_cmd(c))
-    c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
-    host, seen_c, why = geomoddoors_same(s, a, c, door)
+    c.wait(r"mp_event: .*joined map=%s" % level, 120, what="C joined %s" % level)
+    host, seen_c, why = geomoddoors_same(s, a, c, door, leaves=leaves)
     s.note("late joiner C: host %d pieces, C %d" % (len(host), len(seen_c)))
     s.check("late joiner C draws the same pieces where the host's lie (the door off)", not why, why)
     b.screenshot("geomoddoors_client")
+
+
+def geomoddoors(s):
+    """geomoddoors (2026-12-10, 'blow doors off their hinges'; geomoddoors2: in pieces): e1m1's first double door
+    (*1, *2; geomoddoors_door). B walks into its doorway after: the shut door stopped him at x 192."""
+
+    def walk(srv, b, eb):
+        # B walks east into the doorway (x 208 .. 256, y 512 .. 640) from before it; its pieces lie in and past the
+        # doorway (solid: they may stop him there).
+        put_at(srv, b, eb, (150.0, 576.0, 24.0), 0.0)
+        b.cmd("vr_mock_stick off 0 1")
+        got = None
+        for _ in range(60):  # (a definite end: about 60 reports)
+            got = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if got and got[0] > 212.0:
+                break
+        b.cmd("vr_mock_stick off 0 0")
+        s.check("B walks into the doorway the door stood in", got is not None and got[0] > 212.0, "B at %s" % got)
+
+    geomoddoors_door(s, "e1m1", ("*1", "*2"), (120.0, 576.0, 24.0),
+                     [("vr_geomoddoors_test before", "geomoddoors_before", "the host's doors as e1m1 has them")],
+                     ("vr_geomoddoors_test blast", "geomoddoors_blast"), walk)
+
+
+def geomoddoors_ad(s):
+    """geomoddoors_ad (geomoddoors3, 2026-12-10: Arcane Dimensions' doors break as Quake's): the games started with
+    -game ad -game quakevr (AD's maps on Quake VR's native game); ad_sepulcher's double door *4/*5 (AD's func_door)
+    blown by vr_geomoddoors_test adbreak, B before it on its west side (geomoddoors_door)."""
+    s.games = ["-game", "ad", "-game", "quakevr"]
+    geomoddoors_door(s, "ad_sepulcher", ("*4", "*5"), (-2150.0, 2208.0, -40.0), [],
+                     ("vr_geomoddoors_test adbreak *4", "geomoddoors_adbreak"))
 
 
 def forcegrab(s):
@@ -13294,6 +13324,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomod(s)
         elif test == "mp_geomoddoors":
             geomoddoors(s)
+        elif test == "mp_geomoddoors_ad":
+            geomoddoors_ad(s)
         elif test == "mp_geomodwater":
             geomodwater(s)
         elif test == "mp_geomodents":
@@ -13428,6 +13460,7 @@ SUITE = [
     ("mp_mpsync", ()),
     ("mp_geomod", ()),
     ("mp_geomoddoors", ()),
+    ("mp_geomoddoors_ad", ()),
     ("mp_geomodwater", ()),
     ("mp_geomodents", ()),
     ("mp_ropeanchor", ()),
@@ -13472,7 +13505,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomodwater", "geomodents", "ropeanchor"])
+    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "ropeanchor"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -13547,7 +13580,7 @@ def main_run(args):
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomodwater", "geomodents", "ropeanchor"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "ropeanchor"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)
