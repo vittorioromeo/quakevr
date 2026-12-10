@@ -79,6 +79,7 @@
 #include "progdefs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
+#include "vr_engine_render.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -152,9 +153,16 @@ struct Registry
     int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
     char texture[16]{};     // the texture new brushes get
     bool loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
-    const qmodel_t*    reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
-    za::Vector<za::U8> slotUsed;              // geomodquest: the slots taken (by index)
-    za::Vector<int>    slotFreedAt;           // ... the host frame each was let go in (taken again frames later)
+    const qmodel_t* reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
+    // geomodcap: the slots the reserve's next build makes (0: a map's load's own), its growths this map and their
+    // time; the models' room for brush ids (worked out once a host frame)
+    int                wantSlots{0};
+    int                grown{0};
+    double             grownMs{0.0};
+    int                roomFrame{-1};
+    int                room{0};
+    za::Vector<za::U8> slotUsed;    // geomodquest: the slots taken (by index)
+    za::Vector<int>    slotFreedAt; // ... the host frame each was let go in (taken again frames later)
     // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
     // revision is its own count's: editSerial unchanged until it is made).
     za::Vector<za::UniquePtr<Entry>> staged;
@@ -229,18 +237,57 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     return registry.entries[static_cast<za::SizeT>(id - 1)].get();
 }
 
-// geomodquest: a free slot taken, -1: none (the map's room: vr_brush_max at its load). The lowest let go at least
-// slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
-// r_brush_runtime.c), else the lowest.
+// geomodcap: the budget a PC's or a Quest's brushes get (vr_brush_budget_mb 0), megabytes; the ids kept back from the
+// models' lists (the precache's, the known models') for the models a map precaches later.
+#ifdef __ANDROID__
+constexpr double budgetMbDefault = 96.0;
+#else
+constexpr double budgetMbDefault = 256.0;
+#endif
+constexpr int roomMargin = 128;
+
+// geomodcap: the most slots the reserve may grow to this map (the budget over a slot's bytes; the lightmap's room).
+[[nodiscard]] int maxSlots()
+{
+    const double mb = vr_brush_budget_mb.value > 0.f ? static_cast<double>(vr_brush_budget_mb.value) : budgetMbDefault;
+    const double bytes = mb * 1048576.0 / static_cast<double>(za::max(R_RuntimeBrushSlotBytes(), 1));
+    return R_RuntimeBrushSlotsFor(static_cast<int>(za::min(bytes, static_cast<double>(QVR_BRUSH_MAX_SLOTS))));
+}
+
+[[nodiscard]] bool drawing();                         // (below)
+void               writeSlots(bool all, bool settle); // (below)
+// Whether the reserve drawn from here is this map's (made at its load: R_NewMap), so it can grow.
+[[nodiscard]] bool reserveHere();
+// geomodcap: the reserve grown (doubled, up to maxSlots); false: it can't. Below.
+bool grow();
+
+// geomodquest: a free slot taken, -1: none (geomodcap: the reserve grown first when it has none). The lowest let go at
+// least slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
+// r_brush_runtime.c), else the lowest. Before the reserve is made for this map (a saved game's brushes made before the
+// client's load) or with none drawn here, any up to maxSlots (the map's load makes as many as were taken).
 constexpr int slotRest = 4;
 
 [[nodiscard]] int takeSlot()
 {
-    const int cap = za::max(capacity(), 0);
+    const bool here = reserveHere();
+    const int  cap  = here ? R_RuntimeBrushReserve()->slots : maxSlots();
     if (static_cast<int>(registry.slotUsed.size()) < cap)
     {
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
         registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
+    }
+    int taken = -1;
+    for (int i = 0; i < cap && i < static_cast<int>(registry.slotUsed.size()); i++)
+    {
+        taken = registry.slotUsed[static_cast<za::SizeT>(i)] ? taken : i;
+        if (taken >= 0)
+        {
+            break;
+        }
+    }
+    if (taken < 0 && here && grow())
+    {
+        return takeSlot(); // (the new slots, free)
     }
     int resting = -1;
     for (int i = 0; i < cap; i++)
@@ -286,17 +333,93 @@ za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot fr
     return atoi(name + n);
 }
 
+// geomodcap: the brush ids the models' lists have room for (each id its own model, `*qvrbrush/<id>`: a precache slot
+// and a known model): theirs less the other models' and roomMargin; and as many as the server info's message has room
+// for (a saved game's, a joining client's: every model's and sound's name in one reliable message, MAX_MSGLEN; a
+// brush's name about nameBytes), less the other names and serverInfoMargin. Worked out once a host frame.
+constexpr int nameBytes        = 16;
+constexpr int serverInfoMargin = 16384;
+
+[[nodiscard]] int modelRoom()
+{
+    if (registry.roomFrame == host_framecount)
+    {
+        return registry.room;
+    }
+    int other = 0, names = 0; // (the precache list's models that aren't brushes': the server's, else the client's)
+    for (int i = 1; i < MAX_MODELS; i++)
+    {
+        const char* name = sv.active ? sv.model_precache[i] : (cl.model_precache[i] ? cl.model_precache[i]->name : nullptr);
+        if (!name)
+        {
+            break;
+        }
+        const bool brush = idFromName(name) > 0;
+        other += brush ? 0 : 1;
+        names += brush ? 0 : static_cast<int>(ZA_STRLEN(name)) + 1;
+    }
+    for (int i = 1; sv.active && i < MAX_SOUNDS && sv.sound_precache[i]; i++)
+    {
+        names += static_cast<int>(ZA_STRLEN(sv.sound_precache[i])) + 1;
+    }
+    const int message = (MAX_MSGLEN - serverInfoMargin - names) / nameBytes;
+    int       known   = 0; // (the known models that aren't brushes')
+    for (int i = 0; i < Mod_KnownCount(); i++)
+    {
+        const qmodel_t* m = Mod_KnownModel(i);
+        known += m && m->name[0] && idFromName(m->name) <= 0 ? 1 : 0;
+    }
+    registry.room = za::max(za::min(za::min(MAX_MODELS - 1 - other, Mod_KnownMax() - known) - roomMargin, message), 0);
+    registry.roomFrame = host_framecount;
+    return registry.room;
+}
+
+[[nodiscard]] bool reserveHere()
+{
+    return drawing() && registry.reserveWorld == cl.worldmodel && (!sv.active || sv.worldmodel == cl.worldmodel);
+}
+
+bool grow()
+{
+    const int had  = R_RuntimeBrushReserve()->slots;
+    const int want = R_RuntimeBrushSlotsFor(za::min(za::max(had * 2, 64), maxSlots()));
+    if (!reserveHere() || want <= had)
+    {
+        return false;
+    }
+    const double t0 = Sys_DoubleTime();
+    brushlight::sync(); // (the bake on the pool reads the slots)
+    registry.wantSlots = want;
+    R_RuntimeBrushRebuild();
+    // Every brush written into its slot again now (not drawn until then: no frame without them).
+    registry.uploadAll = false;
+    writeSlots(true, false);
+    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    registry.grown++;
+    registry.grownMs += ms;
+    Con_DPrintf("brushes: room for %d made (%d before, %d brushes), %.1f ms\n", R_RuntimeBrushReserve()->slots, had, count(), ms);
+    return R_RuntimeBrushReserve()->slots > had;
+}
+
 } // namespace
 
-// How many brushes the map may have at once: its slots (made at its load: vr_brush_max then; before the client has made
-// them for this map, as a saved game's brushes are made again, what it will make).
+// How many brushes the map may have at once (geomodcap): as many as the budget's slots (the reserve grows to them) and
+// the models' lists have room for.
 int capacity()
 {
-    if (cls.state == ca_dedicated || !sv.worldmodel || registry.reserveWorld != sv.worldmodel)
-    {
-        return R_RuntimeBrushSlotsFor(za::clamp(static_cast<int>(vr_brush_max.value), 0, 4096));
-    }
-    return R_RuntimeBrushReserve()->slots;
+    return za::min(maxSlots(), modelRoom());
+}
+
+void reserveStats(ReserveStats& out)
+{
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    out.slots                    = reserveHere() ? r->slots : 0;
+    out.maxSlots                 = maxSlots();
+    out.modelRoom                = modelRoom();
+    out.slotBytes                = R_RuntimeBrushSlotBytes();
+    out.lightmapBytes            = R_LightmapBytes();
+    out.grown                    = registry.grown;
+    out.grownMs                  = registry.grownMs;
 }
 
 int takeRenderSlot()
@@ -1332,10 +1455,17 @@ void duplicate_f()
 
 void list_f()
 {
-    Con_Printf("brushes: %d of %d (vr_brush_max %d at the map's load)\n",
+    ReserveStats rs;
+    reserveStats(rs);
+    Con_Printf("brushes: %d of %d (slots %d of %d at most, %.1f MB; models' room %d; grown %d times, %.0f ms)\n",
                count(),
                capacity(),
-               static_cast<int>(vr_brush_max.value));
+               rs.slots,
+               rs.maxSlots,
+               static_cast<double>(rs.slots) * rs.slotBytes / 1048576.0,
+               rs.modelRoom,
+               rs.grown,
+               rs.grownMs);
     forEach([](const Brush& b)
     {
         glm::dvec3   lo, hi;
@@ -1875,7 +2005,7 @@ int create(const Brush& b, int wantId, bool hidden)
     }
     if (!id)
     {
-        Con_Printf("brush: not made: the map has room for %d brushes (vr_brush_max at its load)\n", cap);
+        Con_Printf("brush: not made: the map has room for %d brushes (vr_brush_budget_mb, the models' lists)\n", cap);
         return 0;
     }
     brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
@@ -2990,6 +3120,10 @@ void reset()
     registry.stagedKeys.clear();
     registry.slotUsed.clear();
     registry.slotFreedAt.clear();
+    registry.wantSlots = 0; // (geomodcap: the next map's load starts small again)
+    registry.grown     = 0;
+    registry.grownMs   = 0.0;
+    registry.roomFrame = -1;
     ++slotsEmptied; // (the floods' slots too: vr_geomod_water.cpp)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
@@ -3211,7 +3345,25 @@ extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
 
 extern "C" int VR_RuntimeBrushSlots(void)
 {
-    return za::clamp(static_cast<int>(qvr::vr_brush_max.value), 0, 4096);
+    // geomodcap: what grow() asked for, else (a map's load) vr_brush_slots_start, or as many as its brushes took before
+    // it (a saved game's, made before the client's load), at most the budget's.
+    using namespace qvr::brushes;
+    if (registry.wantSlots > 0)
+    {
+        return registry.wantSlots;
+    }
+    int need = 0;
+    for (za::SizeT i = 0; i < registry.slotUsed.size(); i++)
+    {
+        need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
+    }
+    const int start = za::max(static_cast<int>(qvr::vr_brush_slots_start.value), (need + 63) / 64 * 64);
+    return za::min(start, maxSlots());
+}
+
+extern "C" int VR_RuntimeBrushSlotsMax(void)
+{
+    return qvr::brushes::maxSlots();
 }
 
 extern "C" void VR_RuntimeBrushesUpload(void)

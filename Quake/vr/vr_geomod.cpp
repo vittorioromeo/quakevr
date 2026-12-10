@@ -1393,7 +1393,21 @@ void splitCores(int                             i,
                 nextCore.pushBack(0);
                 continue;
             }
-            for (brushes::Brush& rest : deform::decomposeChunk(parts[k], facets, tex))
+            // (geomodwaterfix) A split the cut's numbers broke (a piece that lost a face, unbounded: vrstart's big
+            // floor brushes by its buttons) would refuse the whole carve: the part kept whole instead, all of it core.
+            za::Vector<brushes::Brush> rests  = deform::decomposeChunk(parts[k], facets, tex);
+            bool                       broken = brushes::invalid(c) != nullptr;
+            for (const brushes::Brush& rest : rests)
+            {
+                broken = broken || brushes::invalid(rest) != nullptr;
+            }
+            if (broken)
+            {
+                next.pushBack(parts[k]);
+                nextCore.pushBack(1);
+                continue;
+            }
+            for (brushes::Brush& rest : rests)
             {
                 next.pushBack(ZA_MOVE(rest));
                 nextCore.pushBack(0);
@@ -1706,13 +1720,13 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     }
     const double          t0 = Sys_DoubleTime();
     const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)
-    // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_max at its load).
+    // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_budget_mb).
     while (g.next < g.made.size())
     {
         const int id = brushes::create(g.made[g.next], 0, true);
         if (id == 0)
         {
-            Con_Printf("geomod: not carved: the world's %d pieces there did not fit (vr_brush_max)\n",
+            Con_Printf("geomod: not carved: the world's %d pieces there did not fit (vr_brush_budget_mb)\n",
                        static_cast<int>(g.made.size()));
             cancelStaged(true);
             return true;

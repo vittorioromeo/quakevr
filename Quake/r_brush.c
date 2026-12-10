@@ -75,6 +75,9 @@ static unsigned	*lux_data;		// QVR
 static qvr_brush_reserve_t	brush_reserve;	// QVR: the runtime brushes' slots (vr/vr_brushes.cpp), made at each map's load
 static short	*brush_reserve_lmblock;	// QVR: ... each slot's lightmap rectangle: its block, x and y in it (3 a slot)
 static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (2 a slot: brush_reserve.lmxy)
+static int		brush_reserve_xblocks;	// QVR (geomodcap): the lightmap's blocks a row (set at a map's load: the most slots') // seat-shared: the one lightmap's
+static int		brush_reserve_room;		// QVR (geomodcap): ... the most slots its height allows (0: not set yet) // seat-shared: the one lightmap's
+static qboolean	brush_reserve_growing;	// QVR (geomodcap): GL_BuildLightmaps from R_RuntimeBrushRebuild (the row kept) // seat-shared: the one lightmap's
 // QVR END
 
 
@@ -511,6 +514,20 @@ void GL_BuildLightmaps (void)
 
 	// allocate lightmap blocks
 	GL_PackLitSurfaces ();
+	// QVR BEGIN (geomodcap): at a map's load, the texture's row of blocks as wide as the map's blocks and the most slots'
+	// need (kept as the reserve grows: the blocks there before stay where they were), and the most slots its height
+	// then allows
+	if (!brush_reserve_growing)
+	{
+		const int perblock = (LMBLOCK_WIDTH / QVR_BRUSH_SLOT_LMW) * (LMBLOCK_HEIGHT / QVR_BRUSH_SLOT_LMH);
+		int most;
+		brush_reserve_room = 0;
+		most = R_RuntimeBrushSlotsFor (VR_RuntimeBrushSlotsMax ());
+		brush_reserve_xblocks = (int) ceil (sqrt (lightmap_count + 1 + (most + perblock - 1) / perblock));
+		brush_reserve_xblocks = q_max (1, q_min (brush_reserve_xblocks, gl_max_texture_size / LMBLOCK_WIDTH));
+		brush_reserve_room = q_max (0, (brush_reserve_xblocks * (gl_max_texture_size / LMBLOCK_HEIGHT) - lightmap_count - 1) * perblock);
+	}
+	// QVR END
 	// QVR BEGIN: the runtime brushes' lightmap rectangles (vr/vr_brushes.cpp), one a slot, after the map's own
 	memset (&brush_reserve, 0, sizeof (brush_reserve));
 	VR_HeapFree (brush_reserve_lmblock);
@@ -532,6 +549,7 @@ void GL_BuildLightmaps (void)
 
 	// determine combined texture size and allocate memory for it
 	xblocks = (int) ceil (sqrt (lightmap_count));
+	xblocks = q_max (xblocks, brush_reserve_xblocks); // QVR (geomodcap): the row set at the map's load
 	yblocks = (lightmap_count + xblocks - 1) / xblocks;
 	lightmap_width = xblocks * LMBLOCK_WIDTH;
 	lightmap_height = yblocks * LMBLOCK_HEIGHT;

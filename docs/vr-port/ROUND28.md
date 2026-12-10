@@ -1210,3 +1210,113 @@ the Quest (the PC: under 6 ms).
   "every blast carved" checks fail on it; not looked into here.
 - **Tests (PC):** geomodnav_test 6/0, geomodx_test 26/0, geomodledge_test 5/0, worldrelight_test 8/0, selfchecks 0
   FAIL; geomodperf_test 18/6 (the refused grenade above; every carve-cost budget passes).
+
+## geomodwaterfix: floods tight at a protected wall's seams, its saved game's flood the same; protected floors carve (branch agent/geomodwaterfix, 2026-12-10)
+
+- **What broke (geomodprotect, 78acb1cb11):** `geomodwater_test` 8/3 and `geomodperf_test` 18/6 on next; both pass
+  with `vr_geomod_protect 0`. e1m1's pool wall is in a secret door's zone, vrstart's perf grenade spot in two buttons'.
+- **Floods (vr_geomod_water.cpp):** a cell's middle exactly on the face two world pieces share (the core and its
+  surface layer meet on a 45-degree face through the cells' middles) was in neither piece: open, flooded (a column of
+  water inside the wall: 2580 cells where 2172 are the crater's), or not, as the planes' last bits fell: the saved
+  game's pieces (read back from their text) flooded 12 more cells (`loadcheck` failed). Now within 0.01 of a face a
+  point is on it: on two pieces' faces closed, on one's alone open (as before), whatever the last bits
+  (`seamSlack`, `inPiece`). The lip phase's flood now really fills under its lip (1488 cells held at -384; before it
+  found a lip at -440 through such a seam gap, under the tunnel, and filled nothing).
+- **Protected splits (vr_geomod.cpp splitCores):** on vrstart's big floor brushes the split by a zone gave a piece
+  that lost faces (unbounded: "outside the world's bounds"), and its 105 pieces were refused whole ("did not fit
+  (vr_brush_max)", nothing carved). A split whose core or any rest is not a valid brush now keeps that part whole, all
+  core (protection first); the grenade there carves its surface layer.
+- **Ghosts:** a func_illusionary's pieces no longer wall a flood (`gatherPieces` skips `isGhostPiece`).
+- **Navmesh:** a carved static func_wall's brushes are replaced by their pieces in the rebuilt tiles as the world's are
+  (`hull::navCarved` takes the mesh's static entities, `Geometry::entitySubs`, at the origin; `nav::obstacles(15)`
+  counts them; the tiles were already flagged by the carve's boxes).
+- **Tests:** `geomodwater_test.sh` keeps protection on for its pool phases (the flood meets the core's seams) and runs
+  the lip phase with `vr_geomod_protect 0` (a tunnel a zone never lets open): 11/0. `geomodents_test.sh` adds
+  `vr_geomodents_test nav 55` after the carve and vr_nav_settle: 7/0. geomodperf 24/0 (protection on, as shipped;
+  vrstart grenade 0.57 ms median worst; the perf grenade now prints its spot, floor thickness and zones), geomodnav
+  6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
+- **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
+  longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).
+
+## geomodcap: the brush reserve grows on demand, a memory budget; the carved boxes no longer capped at 64 (branch agent/geomodcap, 2026-12-10)
+
+- **Why he hit the cap:** `vr_brush_max` 2560 was clamped to 1024 slots (`QVR_BRUSH_MAX_SLOTS`), and the carved world
+  held 64 promoted boxes at most (`geomod::maxBoxes`: the world's shaders looped over every box per fragment). On e1m1
+  with jittered rocket blasts round the walls (`vr_geomodx_test capfill <n> [from]`), the boxes ran out first: 64 boxes,
+  ~1300 pieces after ~65 craters, every later blast `full`.
+- **The reserve (r_brush.c, r_brush_runtime.c, vr_brushes.cpp):** a map's load makes `vr_brush_slots_start` (256)
+  slots, or what a saved game's brushes took; `takeSlot` with none free grows it (doubled, `grow()`:
+  `R_RuntimeBrushRebuild` builds the lightmaps and brush buffers again as `R_NewMap` does, then writes every brush back
+  into its slot in the same call: no frame without them). The lightmap's row of blocks is set at the map's load wide
+  enough for the most slots (`VR_RuntimeBrushSlotsMax`), so the map's blocks and the slots there before keep their
+  texels' place (the relit world's fades keep their rectangles); the old lightmap textures are freed. Growths on a PC:
+  15-65 ms each (256->512->1024->2048->4096: 4 a heavy session, 146 ms in all).
+- **The cap (`capacity()`):** `vr_brush_budget_mb` (tunable, 0: 256 MB on a PC, 96 on the Quest) over a slot's bytes
+  (`R_RuntimeBrushSlotBytes`: 40384 with a .lux, ~24 KB without), and the ids the models' lists have room for: an id is
+  still its own model, so the precache list, the known models (4096 each) and the server info's message (every model's
+  and sound's name in one 64000-byte reliable message: a saved game's load, a joining client) bound it. On e1m1 that is
+  ~2080 brushes (the names); a load with 1976 brushes works.
+- **The boxes (vr_geomod_draw.cpp, vr_glsl_surface.h):** `maxBoxes` 4096; the boxes' buffer adds a hashed grid (256-unit
+  cells, 4096 buckets, each listing the boxes meeting a cell hashed to it) and a world fragment tests only its cell's
+  bucket. Cheaper than before even at 64 boxes.
+- **Numbers (e1m1, PC, headless, `scratch/geomodcap_measure.sh`):** memory at load 9.9 MB of slots (256) + 15 MB
+  lightmap, was 1024 slots (39 MB) reserved at every load. Blasts 30 / 100 / 300: brushes 438 / 1326 / 1976 (was 435 /
+  1288 / 1288: full at 64 boxes), edicts 726 / 1619 / 2270, slots 512 / 2048 / 2048 (19.7 / 78.9 / 78.9 MB, lightmap 30 /
+  75 / 75 MB), frame CPU median 4.2 / 7.0 / 9.2 ms (1.98 with none; ~3.7 us a brush a frame), save and load at 1976
+  brushes: 1973 back, 9.1 ms.
+- **Not done (the brief's step 2, the next task):** the pieces of a crater merged into one model and one edict. Every
+  piece still costs an edict, a model name and a precache slot, and ~3.7 us a frame (server, network, client entity):
+  that, not the slots, is now the limit (the names: ~2000 on e1m1) and the frame cost. Design: keep `Brush` (ids,
+  journal, saves, hashes as now) and realize a crater's group as one model `*qvrgroup/<n>`: surfaces concatenated into a
+  variable range of the (growable) buffers, each face's lightmap packed in the atlas, hulls 0-2 as the member brushes'
+  plane chains linked outside-to-next (a union BSP), clipBox over its members; ofEntity/entityOf/modelOf, decals, ledges,
+  Box3D and nav told per group revision; a cut rebuilds its group. Then the cap is the budget alone.
+- **Tests:** geomod 14/0, geomodx 26/0, geomodsave 37/0, geomodvoid 9/0, geomodphys 21/0, geomodflag 5/0, geomodents
+  7/0 (+ghost, carve, untouched), geomoddoors 7/0 (+frame, loaded, keyreal), geomodledge 5/0 (+3), geomodnav 6/0,
+  geomodprotect 4/0 (+3), geomodwater 11/0, worldrelight 8/0, tunables 39+20+3/0, mp_test geomod 30/0 (one run 29/1:
+  the known "B's prediction never snaps in the hole", 10.7 units; passed on the rerun). Each test's map starts at 256
+  slots, so the carving tests grow the reserve. Not run: the Quest part (memory and frame cost on the headset).
+
+## geomodropes: blasted rope anchors drop the rope (branch agent/geomodropes, 2026-12-10)
+
+His words: "Ropes/chains that lose their all their attachment points due to destruction should fall down and become
+free unclimbable ropes. Two-point ropes/chains that only lose one of their attachment points should still be climbable,
+but should naturally fall down when one of the points is destroyed."
+
+- **Anchors (vr_climbrope_anchor.inc, included by vr_climbrope.cpp after the cut code):** a rope's anchors are its top
+  (its entity's origin) and, strung between two points, its pinned bottom. With `vr_geomod` on, each new rope's
+  anchors are surveyed once (`surveyAnchors`, `Rope::anchorHeld`): held when solid (SV_Move's point test: the carved
+  world, its pieces, a brush entity) is at the anchor or thickness/2 + 8 units from it along an axis. A rope hung in the
+  air (the toolgun's with no ceiling over it) is held by nothing and never let go. A `cells::Subscriber` ("ropes",
+  boxes and brushes, 16-unit margin) gives the cells a carve changed; the held anchors they reach are looked at again
+  and those with no solid left let go (`letGo`), all on the server:
+  - its bottom: unpinned, the rope hangs from its top and swings down; its rider rides the swing (`rehangRider`, the
+    monkey-rider code of ropecut made a helper: his holds kept, his swing restarted from the bob's speed);
+  - its top with its bottom held: the rope is turned round (`turnRound`: points, pieces, cut faces) and hangs from its
+    old bottom, its entity's origin moved there; a climber's holds turned round with it (`climb::ropeSplit` onto the
+    same rope, reversed);
+  - every anchor gone: loose, as a cut-off part (falls, lies on the floor, never climbed; a VR hand holding it carries
+    it: `cutReleased`). A straight hanging rope falling straight landed as a standing column (148 units tall in the
+    test): it is nudged sideways in a zigzag (30 units/s a point) as it is let loose, so it folds over as it lands.
+  - A rope that lost an anchor is `cut` (climbable only where it hangs, upright: `cutClimbable`), so a rope lying on the
+    floor from the anchor it has left is not climbed along the floor. The rip sound (`physsound::ropeCut`) at the
+    anchor.
+- **Zero cost off:** `anchorFrame` returns at once with `vr_geomod 0`; with it on and nothing carved, a cells `take`
+  that finds nothing (and a survey per new rope).
+- **MP:** server-authoritative; the clients get the points as ever. A turned rope's next message would have been drawn
+  folding through its middle (lerped from the old order): `parse` turns its last points round when the new first point
+  is the old last and the new last the old first.
+- **Saves:** the rope's entity keeps it (`cutFields`: hung from its origin, `rope_end`/target cleared, length; loose:
+  `rope_pinned -1` and its shape, `saveShapes`). A loaded chain that had lost an anchor is `cut` again too (`make`:
+  `rope_cut` read for chains, their faces still a rope's alone).
+- **Tests:** `geomodropes_test.sh` (vr_rope_anchor_test on vrmantle, vr_geomod 1; Debug > Tests "Test Blasted Rope
+  Anchors"): A strung west wall -> south wall, its top's wall carved: hangs from the south wall (turned), climbable;
+  B strung south wall -> block 2's face: bottom carved -> hangs from its top, climbable, then top carved -> loose,
+  not climbable, on the floor; C hung from the ceiling, top carved -> loose, on the floor; D untouched, held; saved and
+  loaded: each as it was, none let go again: 32/0. `ride` (flat): a slanted rope ceiling -> floor walked into and
+  climbed, its floor anchor carved: he still holds it and swings from x 574 to 728 (its top at 700): 6/0.
+  `mp_test.py ropeanchor` (listen host on vrmantle, `nosave`): B has the host's four ropes within two units, two loose:
+  8/0. Unchanged: vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_wall_test vrropesdemo_cutahead 5/0 (the monkey
+  rider now through `rehangRider`), vr_chain_ride_test 8/0, mp_ropes 10/0.
+- **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
+  turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).

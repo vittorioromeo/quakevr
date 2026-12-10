@@ -189,7 +189,19 @@ bool                       remove(int id);
 [[nodiscard]] int          ofModel(const char* modelName); // the brush whose model is named so (0: none; no search)
 [[nodiscard]] int          entityOf(int id);               // its entity (0: none)
 [[nodiscard]] int          count();
-[[nodiscard]] int          capacity(); // how many the map has room for at once (vr_brush_max at its load)
+// How many the map has room for at once (geomodcap): the budget's slots (vr_brush_budget_mb; the reserve grows to them
+// as brushes come) and the models' lists' room (an id a model).
+[[nodiscard]] int capacity();
+// geomodcap: the reserve drawn from here now (0: none drawn here), the most it may grow to, the ids the models' lists
+// have room for, a slot's bytes, the lightmap's bytes, and the growths this map with their time (ms).
+struct ReserveStats
+{
+    int    slots{0}, maxSlots{0}, modelRoom{0}, slotBytes{0};
+    double lightmapBytes{0.0};
+    int    grown{0};
+    double grownMs{0.0};
+};
+void reserveStats(ReserveStats& out);
 // The light of brush `id`'s face `face` (its index in Brush::faces): the first style's mean over its luxels (0..255,
 // a lightmap byte), and whether that is the bake's (else the flat light); false if it has no light laid yet.
 bool faceLight(int id, int face, double& mean, bool& baked);

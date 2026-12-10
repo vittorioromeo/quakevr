@@ -2330,7 +2330,10 @@ void dropCarvedParts()
     carvedParts = CarvedParts{};
 }
 
-bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes)
+bool navCarved(const za::Vector<NavSub>&  subs,
+               za::Vector<unsigned char>& removed,
+               za::Vector<glm::vec4>&     planes,
+               za::Vector<NavBrush>&      brushes)
 {
     removed.clear();
     const Brushes* b = sv.active ? serverBrushes() : nullptr;
@@ -2338,14 +2341,19 @@ bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes
     {
         return false;
     }
-    removed.resize(carved.worldCount, 0); // (navSolids(0)'s: the world's own; geomodents' entities' brushes not here)
-    for (za::SizeT i = 0; i < carved.worldCount; ++i)
+    // Carve index i's (world brush or a static entity's) as the mesh's brush `at`: removed, its pieces outside the
+    // boxes in its place.
+    const auto take = [&](za::SizeT i, za::SizeT at)
     {
         if (carved.pieceFirst[i] < 0)
         {
-            continue;
+            return;
         }
-        removed[i] = 1;
+        if (removed.size() <= at)
+        {
+            removed.resize(at + 1, 0);
+        }
+        removed[at] = 1;
         for (int k = 0; k < carved.pieceCount[i]; ++k)
         {
             const Brush& br = carved.pieces.brushes[static_cast<za::SizeT>(carved.pieceFirst[i] + k)];
@@ -2355,6 +2363,24 @@ bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes
                 const Plane& p = carved.pieces.planes[br.first + j];
                 planes.emplaceBack(p.normal, p.dist);
             }
+        }
+    };
+    removed.resize(carved.worldCount, 0); // (navSolids(0)'s: the world's own first)
+    for (za::SizeT i = 0; i < carved.worldCount; ++i)
+    {
+        take(i, i);
+    }
+    // geomodwaterfix: a carved static entity's brushes (geomodents) as the world's.
+    for (const NavSub& s : subs)
+    {
+        int first = 0, count = 0;
+        if (s.first < 0 || !subSolids(s.sub, first, count))
+        {
+            continue;
+        }
+        for (int k = 0; k < count; ++k)
+        {
+            take(static_cast<za::SizeT>(first + k), static_cast<za::SizeT>(s.first + k));
         }
     }
     return true;
