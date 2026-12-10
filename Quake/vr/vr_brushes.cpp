@@ -151,6 +151,7 @@ struct Registry
     bool loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
     const qmodel_t*    reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
     za::Vector<za::U8> slotUsed;              // geomodquest: the slots taken (by index)
+    za::Vector<int>    slotFreedAt;           // ... the host frame each was let go in (taken again frames later)
     // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
     // revision is its own count's: editSerial unchanged until it is made).
     za::Vector<za::UniquePtr<Entry>> staged;
@@ -225,30 +226,48 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     return registry.entries[static_cast<za::SizeT>(id - 1)].get();
 }
 
-// geomodquest: a free slot taken (the lowest), -1: none (the map's room: vr_brush_max at its load).
+// geomodquest: a free slot taken, -1: none (the map's room: vr_brush_max at its load). The lowest let go at least
+// slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
+// r_brush_runtime.c), else the lowest.
+constexpr int slotRest = 4;
+
 [[nodiscard]] int takeSlot()
 {
     const int cap = za::max(capacity(), 0);
     if (static_cast<int>(registry.slotUsed.size()) < cap)
     {
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
+        registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
     }
+    int resting = -1;
     for (int i = 0; i < cap; i++)
     {
-        if (!registry.slotUsed[static_cast<za::SizeT>(i)])
+        const za::SizeT k = static_cast<za::SizeT>(i);
+        if (registry.slotUsed[k])
         {
-            registry.slotUsed[static_cast<za::SizeT>(i)] = 1;
-            return i;
+            continue;
         }
+        if (host_framecount - registry.slotFreedAt[k] < slotRest)
+        {
+            resting = resting < 0 ? i : resting;
+            continue;
+        }
+        registry.slotUsed[k] = 1;
+        return i;
     }
-    return -1;
+    if (resting >= 0)
+    {
+        registry.slotUsed[static_cast<za::SizeT>(resting)] = 1;
+    }
+    return resting;
 }
 
 void freeSlot(int slot)
 {
     if (slot >= 0 && slot < static_cast<int>(registry.slotUsed.size()))
     {
-        registry.slotUsed[static_cast<za::SizeT>(slot)] = 0;
+        registry.slotUsed[static_cast<za::SizeT>(slot)]    = 0;
+        registry.slotFreedAt[static_cast<za::SizeT>(slot)] = host_framecount;
     }
 }
 
@@ -1024,7 +1043,10 @@ void upload(int slot, Entry* e)
                          static_cast<int>(indexes.size()),
                          cmds.data(),
                          static_cast<int>(cmds.size()));
-    R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+    {
+        QVR_CARVE_PERF(Lightmap);
+        R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+    }
     if (developer.value)
     {
         Con_Printf("brush %d: slot %d, %d corners, %d indices, %d textures, luxels %.0f apart, %s\n",
@@ -2900,6 +2922,7 @@ void reset()
     registry.staged.clear();
     registry.stagedKeys.clear();
     registry.slotUsed.clear();
+    registry.slotFreedAt.clear();
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
     {

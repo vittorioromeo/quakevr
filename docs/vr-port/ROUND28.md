@@ -396,3 +396,43 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
   After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
   geomodflag_test 5/0, mp_test.py geomod 24/0.
+
+## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
+
+His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
+- **The Quest's real cost was the GL writes, not the light:** each brush's slot went in with three `glBufferSubData`s
+  into the world's whole vertex, index and command buffers, which Adreno copies whole while frames in flight use them
+  (QUEST_OPTIMISATIONS.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
+  (`r_brush_runtime.c` R_RuntimeBrushWrite; the PC keeps glBufferSubData); a freed slot is taken again only 4 frames
+  later. The lightmap's `glTexSubImage2D` is ~1 ms (new perf step `lightmap`).
+- **Light laid out on the pool, uploads budgeted:** a hidden or staged brush's light goes to the job pool and is taken
+  a frame later (new step `light`, 0.3-0.75 ms); their slots are written within `vr_brush_upload_ms` (tunable, 1 ms;
+  one at least). A shown brush (commands, a replica, a load) still gets its light and slot in the frame it changes.
+  A crater's pieces are shown only once every slot is written (`brushes::ready`; at most 72 frames, then `settle`).
+- **The cut and both merges as swaps** (`brushes::Swap`): their new brushes are built over the frames (the crater's
+  `vr_geomod_blast_ms`), their light laid out and their slots written into free slots (a slot is no longer the id's),
+  then the old brushes removed and the new ones made in one frame (no build, no light, no upload). The ids are worked
+  out as remove-all-then-create-each's and checked against the lowest free id at the commit; anything else (a brush
+  edited meanwhile, no slot free, a replica, a save's flush) takes the plain path. Same ids and hashes: PC rocket and
+  triple hashes as before on both maps, Quest hashes = geomodsave's (vrstart 50f74efa.., bda0f8ef..; e1m1 872f7b94..,
+  11364a01..); mp_test.py geomod checksums equal.
+- **Box3D's carved mesh never waited for** (`vr_box3d_carve.cpp`): it was waited for 3 frames after the carve: vrstart's
+  140k triangles, 70 ms on the PC's main thread (the worst frame of every vrstart case). Now taken when made.
+- **Quest 3** (release APK, unworn, real time, 3 launches a map, medians; geomodsave -> now): worst carve frame ms
+  vrstart rocket 26.9 -> 9.8, grenade 16.4 -> 3.3, three rockets 19.2 -> 10.1/250/362 (rubble); e1m1 rocket 11.2 ->
+  4.8, grenade 9.1 -> 1.9, three rockets 13.0 -> 7.2. A crater's carve work in all, vrstart rocket 560 -> 24 ms, three
+  rockets 1489 -> 83 ms. Upload's worst 1.1 ms, lightmap 1.0, light 0.75, the cut's commit 2.4.
+- **Not met: frames over 13.9 ms remain**, all from the **rubble** now (`rubble::spawn`, the worst step of 13 of 18
+  runs): the first rubble of a texture builds its alias model, whose pool upload (gl_mesh.c, questopt5-12) is the same
+  `glBufferSubData` Adreno copies whole: 3-12 ms, 250-360 ms on vrstart's three rockets. Proposed: the same
+  unsynchronized write there (Android), or the model made ahead (at the blast). Also frames of 147-5000 ms with no
+  carve step behind them (2 of 18 runs; seen before this change too: geomodsave's pass of this test showed 5.3-6 s):
+  not explained (the unworn headset?).
+- **Latency:** the hole comes later: PC 4 -> 10 server frames, Quest e1m1 rocket 16-19 frames (each swap waits a frame
+  or two for its slots); three rockets' last 72.
+- **PC** (headless, 3 runs, median worst carve frame): vrstart rocket 1.1 -> 0.88, grenade 1.4 -> 0.75, three rockets
+  2.2 -> 1.53; e1m1 0.65 -> 0.46, 1.0 -> 0.66, 1.2 -> 0.84; frame CPU worst on vrstart 44-75 -> 5-18 ms (Box3D).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 11/0, geomod_test 14/0, geomodflag_test 5/0,
+  geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
+  never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
+  run failed "vr_decals 0 shows marks", passed on the rerun).

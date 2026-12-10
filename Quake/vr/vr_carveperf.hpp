@@ -18,6 +18,7 @@ enum class Step : za::U8
     Create,   // brushes made, changed or removed: their models built, their entities placed (vr_brushes.cpp)
     Upload,   // brushes' slots written: vertices, indices, commands, lightmap texels (vr_brushes.cpp upload)
     Light,    // brushes' light laid out (on the job pool: the main thread's part, its wait when one is; geomodquest)
+    Lightmap, // brushes' lightmap texels written into the lightmap texture (vr_brushes.cpp upload; geomodquest)
     Bake,     // the brush light's bake, its slice a frame (vr_brushlight.cpp run)
     Rubble,   // the crater's rubble thrown (vr_rubble.cpp spawn)
     Blast,    // a blast's surface found, its crater planned (vr_blastcarve.cpp blast, in T_RadiusDamage)
