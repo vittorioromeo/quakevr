@@ -393,6 +393,12 @@ bool perfCheck(testkit::Tally& t)
                perf.cpuBefore,
                brushes::count(),
                brushHash());
+    // (geomodperf3: the frames from a blast to its hole, the crater's steps spread over them)
+    Con_Printf("geomodx: perf %s -- hole after %d server frames at most (the last %d), %d redone on the main thread\n",
+               label,
+               st.holeFrames,
+               st.lastHoleFrames,
+               st.redone);
     t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
     return true;

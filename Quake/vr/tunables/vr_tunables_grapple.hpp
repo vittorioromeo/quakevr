@@ -40,37 +40,37 @@ inline constexpr Tunable vr_grapple_tow_speed{"vr_grapple_tow_speed", "320", tun
 inline constexpr Tunable vr_grapple_small_speed{"vr_grapple_small_speed", "400", tunableValue("400")};
 inline constexpr Tunable vr_grapple_medium_speed{"vr_grapple_medium_speed", "160", tunableValue("160")};
 #else
-extern Tunable tunables[3490]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_grapple_rope_spacing = tunables[1612];
-inline constexpr Tunable& vr_grapple_rope_iterations = tunables[1613];
-inline constexpr Tunable& vr_grapple_rope_radius = tunables[1614];
-inline constexpr Tunable& vr_grapple_rope_tail = tunables[1615];
-inline constexpr Tunable& vr_grapple_rope_depth = tunables[1616];
-inline constexpr Tunable& vr_grapple_loose_slack = tunables[1617];
-inline constexpr Tunable& vr_grapple_unreel_slack = tunables[1618];
-inline constexpr Tunable& vr_grapple_reel_home = tunables[1619];
-inline constexpr Tunable& vr_grapple_load_drag = tunables[1620];
-inline constexpr Tunable& vr_grapple_hang_drag = tunables[1621];
-inline constexpr Tunable& vr_grapple_load_max_speed = tunables[1622];
-inline constexpr Tunable& vr_grapple_move_share = tunables[1623];
-inline constexpr Tunable& vr_grapple_front_button_x = tunables[1624];
-inline constexpr Tunable& vr_grapple_front_button_y = tunables[1625];
-inline constexpr Tunable& vr_grapple_front_button_z = tunables[1626];
-inline constexpr Tunable& vr_grapple_hook_scale = tunables[1627];
-inline constexpr Tunable& vr_grapple_prop_light = tunables[1628];
-inline constexpr Tunable& vr_grapple_prop_anchor = tunables[1629];
-inline constexpr Tunable& vr_grapple_small_mass = tunables[1630];
-inline constexpr Tunable& vr_grapple_huge_mass = tunables[1631];
-inline constexpr Tunable& vr_grapple_tow_light = tunables[1632];
-inline constexpr Tunable& vr_grapple_max_length = tunables[1633];
-inline constexpr Tunable& vr_grapple_quick_speed = tunables[1634];
-inline constexpr Tunable& vr_grapple_reel_speed = tunables[1635];
-inline constexpr Tunable& vr_grapple_min_length = tunables[1636];
-inline constexpr Tunable& vr_grapple_unreel_speed = tunables[1637];
-inline constexpr Tunable& vr_grapple_prop_speed = tunables[1638];
-inline constexpr Tunable& vr_grapple_tow_speed = tunables[1639];
-inline constexpr Tunable& vr_grapple_small_speed = tunables[1640];
-inline constexpr Tunable& vr_grapple_medium_speed = tunables[1641];
+extern Tunable tunables[3491]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_grapple_rope_spacing = tunables[1613];
+inline constexpr Tunable& vr_grapple_rope_iterations = tunables[1614];
+inline constexpr Tunable& vr_grapple_rope_radius = tunables[1615];
+inline constexpr Tunable& vr_grapple_rope_tail = tunables[1616];
+inline constexpr Tunable& vr_grapple_rope_depth = tunables[1617];
+inline constexpr Tunable& vr_grapple_loose_slack = tunables[1618];
+inline constexpr Tunable& vr_grapple_unreel_slack = tunables[1619];
+inline constexpr Tunable& vr_grapple_reel_home = tunables[1620];
+inline constexpr Tunable& vr_grapple_load_drag = tunables[1621];
+inline constexpr Tunable& vr_grapple_hang_drag = tunables[1622];
+inline constexpr Tunable& vr_grapple_load_max_speed = tunables[1623];
+inline constexpr Tunable& vr_grapple_move_share = tunables[1624];
+inline constexpr Tunable& vr_grapple_front_button_x = tunables[1625];
+inline constexpr Tunable& vr_grapple_front_button_y = tunables[1626];
+inline constexpr Tunable& vr_grapple_front_button_z = tunables[1627];
+inline constexpr Tunable& vr_grapple_hook_scale = tunables[1628];
+inline constexpr Tunable& vr_grapple_prop_light = tunables[1629];
+inline constexpr Tunable& vr_grapple_prop_anchor = tunables[1630];
+inline constexpr Tunable& vr_grapple_small_mass = tunables[1631];
+inline constexpr Tunable& vr_grapple_huge_mass = tunables[1632];
+inline constexpr Tunable& vr_grapple_tow_light = tunables[1633];
+inline constexpr Tunable& vr_grapple_max_length = tunables[1634];
+inline constexpr Tunable& vr_grapple_quick_speed = tunables[1635];
+inline constexpr Tunable& vr_grapple_reel_speed = tunables[1636];
+inline constexpr Tunable& vr_grapple_min_length = tunables[1637];
+inline constexpr Tunable& vr_grapple_unreel_speed = tunables[1638];
+inline constexpr Tunable& vr_grapple_prop_speed = tunables[1639];
+inline constexpr Tunable& vr_grapple_tow_speed = tunables[1640];
+inline constexpr Tunable& vr_grapple_small_speed = tunables[1641];
+inline constexpr Tunable& vr_grapple_medium_speed = tunables[1642];
 #endif
 
 } // namespace qvr

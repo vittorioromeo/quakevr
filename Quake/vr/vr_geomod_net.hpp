@@ -33,8 +33,10 @@ public:
     Recorder(const Recorder&)            = delete;
     Recorder& operator=(const Recorder&) = delete;
     void      promote(const glm::dvec3& lo, const glm::dvec3& hi);
-    void      cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets);
-    void      merge(const glm::dvec3& lo, const glm::dvec3& hi);
+    // ... its brushes made before, over frames (geomodperf3: geomod::advance), in `made`.
+    void promote(const glm::dvec3& lo, const glm::dvec3& hi, const brushes::Journal& made);
+    void cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets);
+    void merge(const glm::dvec3& lo, const glm::dvec3& hi);
 
 private:
     brushes::Journal j;

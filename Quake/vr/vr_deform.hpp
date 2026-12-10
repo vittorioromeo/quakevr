@@ -87,6 +87,23 @@ bool carveWorld(const Carve&                  s,
                 bool                          cutStep     = true,
                 const za::Vector<FacetPlane>* facets      = nullptr);
 
+// geomodperf3: the world carve's two steps in parts, for an explosion's crater over frames (vr_blastcarve.cpp).
+// promoteBox: the region carveWorld promotes (geomod::stage's). The cut: cutGather (main thread: the runtime brushes
+// the shape reaches, copied), cutSolve (any thread: their pieces, on the job pool), cutApply (main thread: the chunks
+// removed and the pieces made, all or none, recorded for the remote clients; gathered and solved again there if a brush
+// changed since the gather). carveWorld's cut is the three at once: the same pieces, the same ids.
+void promoteBox(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
+struct CutWork
+{
+    za::Vector<brushes::Brush>             chunks;       // the brushes the shape reaches (copies)
+    za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
+    char                                   fallback[16]; // (a chunk without faces: the current texture)
+    za::U32                                serial{0};    // brushes::editSerial() at the gather
+};
+void cutGather(const Carve& s, CutWork& w);
+void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w);
+int  cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
+
 // The last vr_test_carve_world's shape and the point it was aimed at (the crosshair's: crosshair::target); false: none
 // this session (the self-test's aim phase).
 bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt);

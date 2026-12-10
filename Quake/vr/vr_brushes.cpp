@@ -99,6 +99,10 @@ struct Entry
     za::UniquePtr<Built> retired; // the one before (a pointer into it kept a frame somewhere is still good)
     za::U32              revision{0};
     bool                 dirty{false}; // its slot to write (upload)
+    // geomodperf3: made but not shown yet (create's `hidden`: a crater's pieces, made over a few frames): its entity
+    // has no model and is not linked (not sent, not drawn, not collided) until show(); a save leaves it out.
+    bool hidden{false};
+    int  modelIndex{0}; // its model's precache index (the server's; show() sets the entity's model from it)
     // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the flat light,
     // then the bake's), laid out at its upload after each change of its faces (lightReady false); the serial its bake
     // carries (a result for an older layout dropped); rebake: a brush near it changed (its shadows).
@@ -388,7 +392,8 @@ bool placeEntity(Entry& e)
         e.model = mod;
         apply(mod, e.built.get(), e.brush.id);
     }
-    edict_t* ed = e.edict > 0 ? EDICT_NUM(e.edict) : nullptr;
+    e.modelIndex = index;
+    edict_t* ed  = e.edict > 0 ? EDICT_NUM(e.edict) : nullptr;
     if (!ed || ed->free)
     {
         ed               = ED_Alloc();
@@ -399,8 +404,9 @@ bool placeEntity(Entry& e)
         ed->v.takedamage = 0.f;  // (DAMAGE_NO)
         VR_EdictIndex_Touch(ed); // (the edict index: a classname set in C)
     }
-    ed->v.model      = PR_SetEngineString(sv.model_precache[index]);
-    ed->v.modelindex = static_cast<float>(index);
+    // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both)
+    ed->v.model      = e.hidden ? 0 : PR_SetEngineString(sv.model_precache[index]);
+    ed->v.modelindex = e.hidden ? 0.f : static_cast<float>(index);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
     for (int i = 0; i < 3; i++)
     {
@@ -412,7 +418,10 @@ bool placeEntity(Entry& e)
         ed->v.angles[i]   = 0.f;
         ed->v.velocity[i] = 0.f;
     }
-    SV_LinkEdict(ed, false);
+    if (!e.hidden)
+    {
+        SV_LinkEdict(ed, false);
+    }
     return true;
 }
 
@@ -1383,7 +1392,7 @@ bool modelOf(int id, qmodel_t*& model, glm::vec3& origin)
     return true;
 }
 
-int create(const Brush& b, int wantId)
+int create(const Brush& b, int wantId, bool hidden)
 {
     QVR_CARVE_PERF(Create);
     const int adopt = adoptEdict;
@@ -1431,6 +1440,7 @@ int create(const Brush& b, int wantId)
     e.brush.id                                       = id;
     e.brush.rev                                      = b.rev > 0 ? b.rev : 1;
     e.edict                                          = adopt;
+    e.hidden                                         = hidden && sv.active; // (a replica's: shown as made)
     rebuild(e, false);
     if (!placeEntity(e))
     {
@@ -1541,6 +1551,43 @@ bool remove(int id)
         }
     }
     return true;
+}
+
+za::U32 editSerial()
+{
+    return registry.revisions;
+}
+
+void show(int id)
+{
+    Entry* e = entryOf(id);
+    if (!e || !e->hidden)
+    {
+        return;
+    }
+    e->hidden = false;
+    if (!sv.active || e->edict <= 0 || e->modelIndex <= 0 || !sv.model_precache[e->modelIndex])
+    {
+        (void)placeEntity(*e);
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              ed = EDICT_NUM(e->edict);
+    if (ed->free)
+    {
+        (void)placeEntity(*e);
+        return;
+    }
+    ed->v.model      = PR_SetEngineString(sv.model_precache[e->modelIndex]);
+    ed->v.modelindex = static_cast<float>(e->modelIndex);
+    VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
+    SV_LinkEdict(ed, false);
+}
+
+bool hidden(int id)
+{
+    const Entry* e = entryOf(id);
+    return e && e->hidden;
 }
 
 const Brush* find(int id)
@@ -1767,11 +1814,14 @@ void allToText(za::String& out)
     out.clear();
     out += va("// qvrbrushes 1 map %s bsp %08x\n", sv.name, mapHash());
     za::String one;
-    forEach([&](const Brush& b)
+    for (const auto& e : registry.entries)
     {
-        toText(b, one);
-        out += one;
-    });
+        if (e && !e->hidden) // (a crater's pieces not shown yet: its box is not saved either)
+        {
+            toText(e->brush, one);
+            out += one;
+        }
+    }
 }
 
 int fromAllText(za::StringView text, bool replace, za::String& warning)

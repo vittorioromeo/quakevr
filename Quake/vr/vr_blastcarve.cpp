@@ -17,6 +17,7 @@
 #include "strl_fn.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -26,6 +27,8 @@
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_hull.hpp"
+#include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
@@ -44,25 +47,59 @@ constexpr double standOff   = 0.2;       // its centre this share of the radius 
 constexpr double damageToR  = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
 constexpr double reachShare = 0.8;       // a surface this share of the radius away is near enough to crater
 
+// A merge in parts (geomodperf3): gathered on the main thread, solved on the pool, applied on the main thread.
+struct MergeItem
+{
+    brushes::Brush b;
+    glm::dvec3     lo{0.0}, hi{0.0};
+    bool           alive{true}, changed{false};
+};
+struct MergeWork
+{
+    glm::dvec3            lo{0.0}, hi{0.0};
+    za::Vector<MergeItem> near;
+    za::Vector<int>       gone;
+    int                   fewer{0};
+    za::U32               serial{0}; // brushes::editSerial() at the gather
+};
+
+// A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
+// brushes made a budget a frame, hidden until all are, then shown at once: vr_geomod.hpp advance).
+enum class Step : int
+{
+    Stage,   // the promote's pieces started on the pool (geomod::stage)
+    Promote, // its brushes made, then shown with the box (geomod::advance); the merge gathered and started
+    Merge,   // the merge applied; the cut gathered and started
+    Cut,     // the cut applied: the hole
+    Rubble,  // the rubble thrown; the merge of the cut gathered and started
+    Settle   // that merge applied: done
+};
+
 struct Pending
 {
-    Plan p;
-    int  step{0};             // next: 0 promote, 1 merge, 2 cut, 4 the rubble (then 3), 3 merge the cut
-    char rubbleTexture[16]{}; // (the cut's: the rubble's look)
+    Plan               p;
+    Step               step{Step::Stage};
+    char               rubbleTexture[16]{}; // (the cut's: the rubble's look)
+    int                queuedAt{0};         // the server frame it was queued in (State::frame)
+    MergeWork          merge;
+    deform::CutWork    cut;
+    jobs::Future<void> job; // the pool's part of the step under way (it holds pointers into this: never moved)
 };
 
 struct State
 {
-    za::Vector<Pending> queue;
-    Stats               stats;
-    Plan                last;
-    bool                hasLast{false};
+    za::Vector<za::UniquePtr<Pending>> queue;
+    Stats                              stats;
+    Plan                               last;
+    bool                               hasLast{false};
+    int                                frame{0};     // server frames counted (serverFrame)
+    bool                               flush{false}; // (flush: the pool's parts waited for)
 };
 State state; // seat-shared: the listen server's craters (one server, no seat's)
 
 void reset()
 {
-    state.queue.clear();
+    state.queue.clear(); // (their pool jobs joined: a Future waits)
     state.hasLast = false;
 }
 mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
@@ -281,34 +318,39 @@ void pickTexture(const Plan& p, char (&out)[16])
 
 } // namespace
 
-int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
+namespace
 {
-    geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
-    struct Item
-    {
-        brushes::Brush b;
-        glm::dvec3     lo{0.0}, hi{0.0};
-        bool           alive{true}, changed{false};
-    };
-    za::Vector<Item> near;
+
+void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
+{
+    w.lo = lo;
+    w.hi = hi;
+    w.near.clear();
+    w.gone.clear();
+    w.fewer  = 0;
+    w.serial = brushes::editSerial();
     brushes::forEach([&](const brushes::Brush& b)
     {
-        Item it;
+        MergeItem it;
         if (geomod::isWorldPiece(b.group) && brushes::bounds(b, it.lo, it.hi) && it.lo.x <= hi.x && it.hi.x >= lo.x &&
             it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
         {
             it.b = b;
-            near.pushBack(it);
+            w.near.pushBack(it);
         }
     });
-    const auto touch = [](const Item& a, const Item& b)
+}
+
+// Pure data (the pool's): the gathered pieces merged where they can be, in memory.
+void mergeSolve(MergeWork& w)
+{
+    za::Vector<MergeItem>& near  = w.near;
+    const auto             touch = [](const MergeItem& a, const MergeItem& b)
     {
         constexpr double e = 0.05;
         return a.lo.x <= b.hi.x + e && b.lo.x <= a.hi.x + e && a.lo.y <= b.hi.y + e && b.lo.y <= a.hi.y + e &&
                a.lo.z <= b.hi.z + e && b.lo.z <= a.hi.z + e;
     };
-    za::Vector<int> gone;
-    int             fewer = 0;
     for (za::SizeT i = 0; i < near.size(); ++i)
     {
         for (za::SizeT j = i + 1; j < near.size() && near[i].alive; ++j)
@@ -319,11 +361,11 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
             {
                 continue;
             }
-            for (Item* it : {&near[i], &near[j]})
+            for (MergeItem* it : {&near[i], &near[j]})
             {
                 if (it->b.id)
                 {
-                    gone.pushBack(it->b.id);
+                    w.gone.pushBack(it->b.id);
                     it->b.id = 0;
                 }
             }
@@ -331,15 +373,27 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
             near[i].b.faces = c.faces;
             near[i].changed = true;
             (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
-            ++fewer;
+            ++w.fewer;
             j = i; // (the grown one tried against the others again)
         }
     }
-    for (const int id : gone)
+}
+
+// The merge made (gathered and solved again here if a brush changed since the gather); how many brushes fewer.
+int mergeApply(MergeWork& w)
+{
+    if (w.serial != brushes::editSerial())
+    {
+        ++state.stats.redone;
+        mergeGather(w.lo, w.hi, w);
+        mergeSolve(w);
+    }
+    geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
+    for (const int id : w.gone)
     {
         (void)brushes::remove(id);
     }
-    for (Item& it : near)
+    for (MergeItem& it : w.near)
     {
         if (it.alive && it.changed)
         {
@@ -347,111 +401,215 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
             (void)brushes::create(it.b);
         }
     }
-    rec.merge(lo, hi);
+    rec.merge(w.lo, w.hi);
+    const int fewer = w.fewer;
+    w.near.clear();
+    w.gone.clear();
     return fewer;
+}
+
+} // namespace
+
+int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    MergeWork w;
+    mergeGather(lo, hi, w);
+    mergeSolve(w);
+    return mergeApply(w);
 }
 
 namespace
 {
 
-// The world pieces within the crater's reach merged where they can be (mergeIn: in memory, then made, so the map never
-// holds more); how many brushes fewer.
-int mergeAround(const Plan& p)
+// Whether the step's pool work is done (flush: waited for).
+[[nodiscard]] bool poolDone(Pending& job)
 {
+    if (!job.job.valid())
+    {
+        return true;
+    }
+    if (!state.flush && !job.job.ready())
+    {
+        return false;
+    }
+    job.job.wait();
+    job.job = jobs::Future<void>{};
+    return true;
+}
+
+// The world pieces within the crater's reach to merge where they can be (in memory on the pool, then made, so the map
+// never holds more): gathered here, solved on the pool.
+void startMerge(Pending& job)
+{
+    QVR_CARVE_PERF(Merge);
     glm::dvec3 lo{}, hi{};
-    deform::shapeBounds(p.shape, lo, hi);
-    return mergeIn(lo - 16.0, hi + 16.0);
+    deform::shapeBounds(job.p.shape, lo, hi);
+    mergeGather(lo - 16.0, hi + 16.0, job.merge);
+    MergeWork* w = &job.merge;
+    job.job      = jobs::async([w] { mergeSolve(*w); });
+}
+
+void startCut(Pending& job)
+{
+    QVR_CARVE_PERF(Cut);
+    pickTexture(job.p, job.rubbleTexture); // (before the cut: the faces it reaches)
+    deform::cutGather(job.p.shape, job.cut);
+    deform::CutWork*                      w      = &job.cut;
+    const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
+    job.job                                      = jobs::async([w, facets] { deform::cutSolve(*facets, *w); });
+}
+
+void noteMs(double& stat, double ms)
+{
+    stat                = za::max(stat, ms);
+    state.stats.worstMs = za::max(state.stats.worstMs, ms);
 }
 
 // One step of the queue's first crater; true when it is done (carved, or refused).
 bool step(Pending& job)
 {
-    deform::WorldCarveStats st;
-    const double            t0 = Sys_DoubleTime();
-    if (job.step == 0)
+    const double t0   = Sys_DoubleTime();
+    const auto   took = [t0] { return (Sys_DoubleTime() - t0) * 1000.0; };
+    switch (job.step)
     {
-        QVR_CARVE_PERF(Promote);
-        if (!deform::carveWorld(job.p.shape, 1, st, true, false))
+        case Step::Stage:
         {
-            ++state.stats.refused; // (said on the console)
+            QVR_CARVE_PERF(Promote);
+            glm::dvec3 lo{}, hi{};
+            deform::promoteBox(job.p.shape, lo, hi);
+            if (!hull::carvedWorldModel() || !geomod::stage(lo, hi))
+            {
+                ++state.stats.refused; // (said on the console)
+                return true;
+            }
+            state.stats.promoteMs = took();
+            noteMs(state.stats.promoteMs, took());
+            job.step = Step::Promote;
+            return false;
+        }
+        case Step::Promote:
+        {
+            geomod::PromoteStats ps;
+            bool                 ok = false;
+            {
+                QVR_CARVE_PERF(Promote);
+                const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
+                if (!geomod::advance(budget, ps, ok))
+                {
+                    noteMs(state.stats.promoteMs, took());
+                    return false;
+                }
+            }
+            noteMs(state.stats.promoteMs, took());
+            if (!ok)
+            {
+                ++state.stats.refused; // (said on the console)
+                return true;
+            }
+            state.stats.pieces = ps.pieces;
+            state.stats.promoted += ps.pieces;
+            startMerge(job);
+            job.step = Step::Merge;
+            return false;
+        }
+        case Step::Merge:
+        {
+            if (!poolDone(job))
+            {
+                return false;
+            }
+            {
+                QVR_CARVE_PERF(Merge);
+                state.stats.merged += mergeApply(job.merge);
+            }
+            state.stats.mergeMs = 0.0;
+            noteMs(state.stats.mergeMs, took());
+            startCut(job);
+            job.step = Step::Cut;
+            return false;
+        }
+        case Step::Cut:
+        {
+            if (!poolDone(job))
+            {
+                return false;
+            }
+            int made = 0, cut = 0;
+            {
+                QVR_CARVE_PERF(Cut);
+                const progs::ServerVm vm;
+                const za::U32         serial = job.cut.serial;
+                cut                          = deform::cutApply(job.p.shape, job.p.facets, job.cut, made);
+                state.stats.redone += serial != job.cut.serial ? 1 : 0;
+            }
+            state.stats.cutMs = took();
+            noteMs(state.stats.cutMs, took());
+            if (made < 0)
+            {
+                ++state.stats.refused; // the pieces did not fit (said on the console): nothing cut
+                return true;
+            }
+            if (cut == 0)
+            {
+                return true; // nothing breakable reached (bedrock only)
+            }
+            ++state.stats.carved;
+            state.stats.pieces += made - cut;
+            state.stats.cut += cut;
+            state.stats.made += made;
+            state.stats.lastHoleFrames = state.frame - job.queuedAt;
+            state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
+            state.last                 = job.p;
+            state.hasLast              = true;
+            if (job.rubbleTexture[0])
+            {
+                // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
+                const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+                geomodnet::noteRubble(job.rubbleTexture,
+                                      glm::vec3{open},
+                                      glm::vec3{job.p.normal},
+                                      static_cast<float>(job.p.radius),
+                                      job.p.seed);
+            }
+            // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
+            job.step = Step::Rubble;
+            return false;
+        }
+        case Step::Rubble:
+        {
+            if (vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected && !cls.demoplayback)
+            {
+                const int count = static_cast<int>(
+                    za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
+                const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+                QVR_CARVE_PERF(Rubble);
+                rubble::spawn(job.rubbleTexture,
+                              glm::vec3{open},
+                              glm::vec3{job.p.normal},
+                              static_cast<float>(job.p.radius),
+                              count,
+                              job.p.seed);
+            }
+            // The cut's pieces merged where they make one (slivers of two leaves on one facet).
+            startMerge(job);
+            job.step = Step::Settle;
+            return false;
+        }
+        case Step::Settle:
+        {
+            if (!poolDone(job))
+            {
+                return false;
+            }
+            {
+                QVR_CARVE_PERF(Merge);
+                state.stats.merged += mergeApply(job.merge);
+            }
+            noteMs(state.stats.mergeMs, took());
             return true;
         }
-        state.stats.promoteMs = (Sys_DoubleTime() - t0) * 1000.0;
-        state.stats.worstMs   = za::max(state.stats.worstMs, state.stats.promoteMs);
-        state.stats.pieces    = st.pieces;
-        state.stats.promoted += st.pieces;
-        job.step = 1;
-        return false;
     }
-    if (job.step == 1)
-    {
-        QVR_CARVE_PERF(Merge);
-        state.stats.merged += mergeAround(job.p);
-        state.stats.mergeMs = (Sys_DoubleTime() - t0) * 1000.0;
-        state.stats.worstMs = za::max(state.stats.worstMs, state.stats.mergeMs);
-        job.step            = 2;
-        return false;
-    }
-    if (job.step == 4)
-    {
-        job.step = 3;
-        if (vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected && !cls.demoplayback)
-        {
-            const int count = static_cast<int>(
-                za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
-            const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
-            QVR_CARVE_PERF(Rubble);
-            rubble::spawn(job.rubbleTexture,
-                          glm::vec3{open},
-                          glm::vec3{job.p.normal},
-                          static_cast<float>(job.p.radius),
-                          count,
-                          job.p.seed);
-            return false; // (the merge the next frame)
-        }
-    }
-    if (job.step == 3)
-    {
-        // The cut's pieces merged where they make one (slivers of two leaves on one facet), a frame after the cut.
-        QVR_CARVE_PERF(Merge);
-        state.stats.merged += mergeAround(job.p);
-        state.stats.mergeMs = za::max(state.stats.mergeMs, (Sys_DoubleTime() - t0) * 1000.0);
-        state.stats.worstMs = za::max(state.stats.worstMs, (Sys_DoubleTime() - t0) * 1000.0);
-        return true;
-    }
-    char tex[16];
-    {
-        QVR_CARVE_PERF(Cut);
-        pickTexture(job.p, tex);
-        (void)deform::carveWorld(job.p.shape, 1, st, false, true, &job.p.facets);
-    }
-    state.stats.cutMs   = (Sys_DoubleTime() - t0) * 1000.0;
-    state.stats.worstMs = za::max(state.stats.worstMs, state.stats.cutMs);
-    if (st.made < 0)
-    {
-        ++state.stats.refused; // the pieces did not fit (said on the console): nothing cut
-        return true;
-    }
-    if (st.cut == 0)
-    {
-        return true; // nothing breakable reached (bedrock only)
-    }
-    ++state.stats.carved;
-    state.stats.pieces += st.made - st.cut;
-    state.stats.cut += st.cut;
-    state.stats.made += st.made;
-    state.last    = job.p;
-    state.hasLast = true;
-    if (tex[0])
-    {
-        // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
-        const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
-        geomodnet::noteRubble(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), job.p.seed);
-    }
-    // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
-    q_strlcpy(job.rubbleTexture, tex, sizeof(job.rubbleTexture));
-    job.step = 4;
-    return false;
+    return true;
 }
 
 } // namespace
@@ -611,9 +769,10 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return done(Outcome::Full);
     }
-    Pending job;
-    job.p = static_cast<Plan&&>(p);
-    state.queue.pushBack(job);
+    za::UniquePtr<Pending> job = za::makeUnique<Pending>();
+    job->p                     = static_cast<Plan&&>(p);
+    job->queuedAt              = state.frame;
+    state.queue.pushBack(ZA_MOVE(job));
     return done(Outcome::Queued);
 }
 
@@ -630,9 +789,11 @@ void serverFrame()
     if (!sv.active || !sv.worldmodel)
     {
         state.queue.clear();
+        geomod::cancelStaged();
         return;
     }
-    if (step(state.queue[0]))
+    ++state.frame;
+    if (step(*state.queue[0]))
     {
         state.queue.erase(state.queue.begin());
     }
@@ -640,10 +801,12 @@ void serverFrame()
 
 void flush()
 {
+    state.flush = true;
     while (!state.queue.empty() && sv.active)
     {
         serverFrame();
     }
+    state.flush = false;
 }
 
 int pending()

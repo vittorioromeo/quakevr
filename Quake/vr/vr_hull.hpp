@@ -209,6 +209,9 @@ void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi);
 // The carve: `brushes` (world solid brushes) taken away inside `boxes` (lo, hi pairs) -- each met as its pieces outside
 // them from now on, by the traces and contents below. Replaces the last call's; empty lists: nothing carved.
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// The next carve's pieces made on the job pool (geomodperf3: a crater's promote, over its frames): setCarved with the
+// same lists takes them (with others, or none posted, it makes its own there as before).
+void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
 // Whether the box lo..hi meets a carved box (cheap: SV_Move asks it for every world trace).
 [[nodiscard]] bool carvedReach(const glm::vec3& lo, const glm::vec3& hi);
 // The world's trace with the carve (Quake 2's box sweep against its brushes, Quake's trace results; a zero-length move

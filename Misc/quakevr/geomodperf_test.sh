@@ -1,14 +1,14 @@
 #!/bin/bash
-# geomodperf_test.sh <agent> -- the carved world's explosions' cost a frame (geomodperf, geomodperf2; vr_carveperf.hpp,
+# geomodperf_test.sh <agent> -- the carved world's explosions' cost a frame (geomodperf 1-3; vr_carveperf.hpp,
 # DEFORMATION.md "Perf notes"), headless, on vrstart (the worst map: big brushes, many surfaces) and e1m1, each case on
 # the map loaded fresh, REPS times: a real rocket at a wall, a real grenade on a floor, three rockets at three walls at
 # once (vr_geomodx_test perf <kind>). perfcheck waits (a frame at a time) until every blast's crater is carved, merged,
 # uploaded and baked, then prints the frames' carve work (vr_carveperf: the worst frame's steps, each step's worst, the
-# frame's own CPU, the pieces' hash) and checks every blast carved and no frame's carve work over FRAME ms (default 100:
-# a busy machine stalls a frame now and then). This script then checks the median over the REPS runs of each case's
-# worst frame against BUDGET ms (default 25: geomodperf2's worst case, vrstart's three rockets, is 5-17 ms on a
-# PC, its promote; e1m1's 1-3 ms, vrstart's rocket and grenade 2-4 ms; the 2 ms goal is printed beside it, not checked).
-AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; BUDGET=${BUDGET:-25}; FRAME=${FRAME:-100}; REPS=${REPS:-3}
+# frame's own CPU, the pieces' hash, the frames from a blast to its hole) and checks every blast carved and no frame's
+# carve work over FRAME ms (default 100: a busy machine stalls a frame now and then). This script then checks the median
+# over the REPS runs of each case's worst frame against BUDGET ms (default 5: geomodperf3's medians are 0.6-2.4 ms on a
+# PC, vrstart's three rockets the most; geomodperf2's were 1-13 ms; the 2 ms goal is printed beside it, not checked).
+AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; BUDGET=${BUDGET:-5}; FRAME=${FRAME:-100}; REPS=${REPS:-3}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
 script=""
@@ -21,7 +21,7 @@ for rep in $(seq 1 $REPS); do
 done
 log=$(bash $KIT/run.sh $AGENT -Script "${script}toggleconsole;quit" \
 	-Filter "^geomodx" -QuitOn "geomodx_perf_e1m1_triple_$REPS: \d+ passed" -Timeout 900 2>&1 | tr -d '\r')
-echo "$log" | grep -a "^geomodx: perf .*\(worst\|hash\)\|FAIL"
+echo "$log" | grep -a "^geomodx: perf .*\(worst\|hash\|hole\)\|FAIL"
 for map in vrstart e1m1; do
 	for kind in rocket grenade triple; do
 		for rep in $(seq 1 $REPS); do
