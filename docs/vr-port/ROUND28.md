@@ -799,3 +799,53 @@ logcat) and `vr_frame_log` around each blast, plus the whole logcat beside it.
   geomodvoid_test 9/0, permdecal_test PASS, run_baseline targeted (animsmooth, reload_magcollide, selfchecks,
   vrtrailer, reload_gunshape, teleporter_edges) pass; `scratch/gq2_pool_smoke.sh` (pools off and on, a map change, a
   grenade's rubble: no blocks lost, resting given back).
+
+## issue87: chained weapons come home from water, lava and slime; no teacup pry on the super shotgun (branch agent/issue87, 2026-12-10)
+
+GitHub #87 (a user's report): (1) a weapon chained to a magnetic holster did not come back when dropped in water, and
+sometimes on land ("might have something to do with loading saves"); (2) the super shotgun broke open when teacupped
+(the other hand cupping the pistol grip) and the other hand moved away. A review of the first fix (46200789e2) and the
+proper fixes.
+
+- **Water, why it never came back.** The holster's landed gate (VR_MagHolster_Watch) waits for VR_MagHolster_Resting.
+  A dropped gun is a Box3D body that floats (about 60% under), bobbing, its origin usually just over the surface. So
+  SV_CheckWaterTransition sets waterlevel -1 (it reads the origin's contents: `waterlevel = cont` out of a liquid), the
+  body never sleeps (no FL_ONGROUND) and the 0.25 m ground trace passes through the water. The 2026-12-09 test
+  `waterlevel > 0` (after the speed check, so not "at once on entry") therefore missed floating guns: with it, deep
+  water, shallow water (0.48 m: the shotgun floats there too), slime and a swimming player's drop all still never came
+  back (vr_magholster_test 13/8 on that build; the guns lay at 0.01 m/s, waterlevel -1, 2 units over the surface).
+- **Water, the fix** (game/vr_magholster.cpp VR_MagHolster_Resting, before the speed check): in a liquid (its origin in
+  one, or the liquid within 0.25 m under it; water, slime, lava) it rests once it has stayed within
+  `vr_magholster_float_still` (tunable, 0.15 m) of where it last moved for `vr_magholster_float_still_time` (0.5 s): a
+  settled float's bob stays well inside (measured: under 1 mm a half second), a gun going in, sinking or drifting
+  moves past it and restarts the window. Not the speed: a bob's can pass the floor's 0.3 m/s. Then the usual
+  vr_magholster_land_time (1 s) before a return may fire. The anchor is two new saved fields, `.vr_mag_still` and
+  `.vr_mag_still_t` (game_fields.h, game_table.cpp). Lava: the gun lies on its surface; it already came home (as land),
+  and does now either way.
+- **After a load (land).** Just after a save is loaded the holster point the client sent is not on the player yet
+  (holsterpos gave a point at the world's origin, 18.8 m away on e1m1): the distance return fired at once and the gun
+  flew off towards it before turning home. VR_MagHolster_Home now falls back to the body's holster point when the
+  point is over 2 m from the player. No other save/load cause found: the bindings, the guns' ids (wi_uid, found by
+  search), vr_mag_since/rest/fly and Box3D's bodies all come back; a save in the air, at rest, afloat, in the flight
+  home and a level change all bring it home (below). Not reproduced: on a prop, a slope, stuck in geometry (left as
+  the likeliest remaining land causes: a body that never sleeps on another awake body is treated by the 0.3 m/s +
+  0.25 m trace rule, which a prop under it, not solid to the nomonsters trace, can defeat).
+- **Teacup** (vr/vr_flick.cpp updatePry). The 2026-12-09 check (`|| s.grip2HCup[hand]`) is on the right hand:
+  grip2H*[hand] describe the gun in `hand` as the other hand holds it, and updatePry's `hand` is the gun's hand. It
+  held in every mock path. Made robust as he asked: a grab of the other hand that held the gun as a cup at any moment
+  (helping, grip2HValid and grip2HCup) is latched (`Pry::cupGrab`) and never pries until its grip is released: not
+  while cupped, not on the release frame or moving away with the grip held, not after it slides or comes back onto the
+  foregrip. Arming already required a two-handed hold, so a real foregrip hold arms and pries as before. Cost: cupping
+  then moving onto the foregrip without letting go of the grip button pries only after a fresh grab.
+- **Tests.** `vr_magholster_test` (engine, vr/vr_magholster_test.cpp; Debug > Tests: "Test Chained Weapons Coming
+  Home"): the right hip's shotgun bound by the off hand's stick click, drawn, let go of; cases land, save+load in the
+  air / at rest / 0.1 s into the flight, level change, deep water (e1m1), drifting at 2 m/s across it, a save afloat,
+  swimming, shallow water (e2m6), lava (e3m4), slime (e1m1); pools found in the map's leaves. Checks: home in time,
+  called by the holster, still at its launch (< 0.25 m in the last 0.5 s), in the liquid at least the land time, near
+  the player by the time return (not a stray distance one): 52/0 (13/8 before). `Misc/quakevr/reload/ssgcup_test.sh`:
+  the SSG in the off hand, the main hand cupping it (heldspot 1) and leaving down fast, slowly, up, back, forward,
+  left, right, down then up, letting go halfway, sliding onto the foregrip, away and back onto the foregrip (pry and
+  lift at 40 deg, the mock's reach): never opens; the foregrip pry opens it: 5/0 (with neither fix: 3 cup paths
+  opened it).
+- **Note:** a console `waitN` is not a command (run.ps1 expands it into N `wait` lines); an engine test that drives the
+  mock queues its own steps (vr_magholster_test.cpp `script`).

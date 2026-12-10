@@ -1942,6 +1942,12 @@ za::Vector<Item> pageDebugTests()
             .help("vr_push_float_test (map e1m4): the start's two panel triggers touched, the train under the armour "
                   "goes down; the armour, floating at Item Float Height over it, comes down with it as in Quake and "
                   "floats as high over it. Ends on a `vr_push_float_test: N passed, M failed` line."),
+        command("Test Chained Weapons Coming Home (water, lava, saves)", "vr_magholster_test")
+            .help("vr_magholster_test (maps e1m1, e2m6, e3m4): the right hip's weapon bound to its magnetic holster and "
+                  "let go of on the floor, into deep and shallow water, lava and slime, drifting across deep water, from "
+                  "a swimming player's hand, through saves (in the air, at rest, afloat, in its flight home) and a level "
+                  "change: each time it comes home, never while still moving. Ends on a `vr_magholster_test: N passed, "
+                  "M failed` line."),
         command("Test a Hand Reaching onto a Ledge (e1m1, VR)", "vr_hand_reach_test")
             .help("vr_hand_reach_test (VR, map e1m1): before the secret alcove's ledge (the nails), the main hand put over "
                   "the ledge at chest height must get there (it was pushed back out); put into the ledge, the back wall "
