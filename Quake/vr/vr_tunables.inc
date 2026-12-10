@@ -3920,3 +3920,5 @@ QVR_TUNABLE(vr_body_gait_hip_turn, "25") // degrees the legs turn at most toward
 QVR_TUNABLE(vr_body_gait_heel, "15") // degrees the toes are up as the heel strikes walking (running a third of it: a midfoot landing)
 QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push off
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
+QVR_TUNABLE(vr_magholster_float_still, "0.15") // issue87: metres a bound weapon in a liquid may bob or drift and still count as lying still (its float settled: VR_MagHolster_Resting); the bob of a floating gun stays well under it
+QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must stay within that of where it last moved before it counts as resting (then vr_magholster_land_time more before a return)
