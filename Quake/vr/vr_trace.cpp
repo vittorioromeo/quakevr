@@ -20,6 +20,8 @@
 #include "vr_profile.h"
 #include "vr_hull.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod_net.hpp"
+#include "vr_api_phys.h"
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -58,6 +60,28 @@ trace_t hullTrace(hull_t* hull, const glm::vec3& origin, const glm::vec3& start,
 trace_t hullTrace(qmodel_t* model, const glm::vec3& origin, const glm::vec3& start, const glm::vec3& end, int hullIndex = 0)
 {
     return hullTrace(&model->hulls[hullIndex], origin, start, end);
+}
+
+// The carved world (geomodcltrace; vr_geomod.hpp: the server's own on the host, a remote client's replica) for a box
+// (`mins`..`maxs`; zero: a point) from `start` to `end` into `tr`, as SV_Move meets it: the map less the promoted
+// brushes in the carve's boxes, and the pieces. False (tr untouched: the client's map as compiled is right) when it
+// reaches no carve; one test without one.
+bool carvedWorld(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, trace_t& tr)
+{
+    const float s[3]{start.x, start.y, start.z}, e[3]{end.x, end.y, end.z};
+    const float lo[3]{mins.x, mins.y, mins.z}, hi[3]{maxs.x, maxs.y, maxs.z};
+    return geomodnet::worldTrace(s, lo, hi, e, tr);
+}
+
+// The client's map's hull 0 for a line, through the carved world where it reaches a carve.
+trace_t mapLine(const glm::vec3& start, const glm::vec3& end)
+{
+    trace_t tr;
+    if (!carvedWorld(start, glm::vec3{0.f}, glm::vec3{0.f}, end, tr))
+    {
+        tr = hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end);
+    }
+    return tr;
 }
 
 // The client's entities that may be lifts, doors and platforms (a brush model not the world's, in the last message):
@@ -128,7 +152,11 @@ hull_t* sizedHull(qmodel_t* model, const glm::vec3& origin, const glm::vec3& min
 trace_t clientMove(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, int type, int pass)
 {
     glm::vec3 offset{0.f};
-    trace_t   tr = hullTrace(sizedHull(cl.worldmodel, glm::vec3{0.f}, mins, maxs, offset), offset, start, end);
+    trace_t   tr;
+    if (!carvedWorld(start, mins, maxs, end, tr)) // (a carve's hole open to the teleport and the crosshair: SV_Move's)
+    {
+        tr = hullTrace(sizedHull(cl.worldmodel, glm::vec3{0.f}, mins, maxs, offset), offset, start, end);
+    }
     if (tr.allsolid)
     {
         return tr;
@@ -218,7 +246,7 @@ trace_t world(const glm::vec3& start, const glm::vec3& end, bool brushEntities, 
     {
         return tr;
     }
-    tr = hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end);
+    tr = mapLine(start, end);
     if (!brushEntities || tr.startsolid)
     {
         return tr;
@@ -238,7 +266,7 @@ trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)
         tr.endpos[2] = end.z;
         return tr;
     }
-    return hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end);
+    return mapLine(start, end);
 }
 
 trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles, int skipA, int skipB, int* hitEntity)
@@ -300,12 +328,32 @@ bool playerBoxFits(const glm::vec3& start, const glm::vec3& end)
     {
         return false;
     }
+    // (a carve: its world with hull 1's box, as the server's moves meet it there)
+    if (trace_t carved;
+        carvedWorld(start, geom::vec(cl.worldmodel->hulls[1].clip_mins), geom::vec(cl.worldmodel->hulls[1].clip_maxs), end, carved))
+    {
+        return !carved.startsolid && !carved.allsolid && carved.fraction >= 1.f;
+    }
     if (const int narrow = hull::playerBoxFits(cl.worldmodel, start, end); narrow >= 0)
     {
         return narrow != 0; // the player's narrower box (vr_hull_width)
     }
     const trace_t tr = hullTrace(cl.worldmodel, glm::vec3{0.f}, start, end, 1);
     return !tr.startsolid && !tr.allsolid && tr.fraction >= 1.f;
+}
+
+int clientContents(const glm::vec3& p)
+{
+    if (!cl.worldmodel)
+    {
+        return CONTENTS_EMPTY;
+    }
+    vec3_t v{p.x, p.y, p.z};
+    if (int carved = 0; VR_GeomodPointContents(v, &carved))
+    {
+        return carved;
+    }
+    return Mod_PointInLeaf(v, cl.worldmodel)->contents;
 }
 
 float line(const glm::vec3& start, const glm::vec3& end)
