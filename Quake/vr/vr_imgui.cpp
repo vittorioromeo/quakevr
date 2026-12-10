@@ -1,6 +1,7 @@
 // vr_imgui.cpp -- Dear ImGui in the game: see vr_imgui.hpp.
 
 #include "vr_imgui.hpp"
+#include "vr_flathdr.hpp"
 #include "keys_seat.h"
 #include "cvars/vr_cvars_misc_i.hpp"
 #include "q_defs.h"
@@ -430,7 +431,8 @@ extern "C" void VR_ImGuiRender(void)
     glGetBooleanv(GL_COLOR_WRITEMASK, colorMask);
     // (ES: no GL_FRAMEBUFFER_SRGB switch without EXT_sRGB_write_control; nothing turns it on there.)
     const GLboolean srgb = VR_GLESCompat() ? GL_FALSE : glIsEnabled(GL_FRAMEBUFFER_SRGB);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, im.panelFb);
+    // (in the window: its float target while HDR output is on, drawn at paper white; flathdr)
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, im.panelFb ? im.panelFb : flathdr::windowTarget());
     if (srgb)
     {
         glDisable(GL_FRAMEBUFFER_SRGB);

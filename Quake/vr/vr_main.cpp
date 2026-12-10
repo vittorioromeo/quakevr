@@ -232,6 +232,7 @@
 #include "vr_flashlight.hpp"
 #include "vr_flatfeet.hpp"
 #include "vr_flatlook.hpp"
+#include "vr_flathdr.hpp"
 #include "vr_visor.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
@@ -2949,6 +2950,7 @@ extern "C" void VR_Init()
     gameplaypresets::init(); // vr_gameplay_preset, vr_classic_quake, vr_gameplay_preset_test (vr_gameplaypresets.cpp)
     runsetup::init();        // vr_run, vr_runsetup_test (vr_runsetup.cpp; the Run Setup screen: vr_menu_runsetup.inc)
     flatlook::init();        // vr_flatlook_info (vr_flatlook.cpp)
+    flathdr::init();         // vr_flathdr_info, vr_flathdr_test (vr_flathdr.cpp)
     upscale::init();         // vr_flat_render_scale's callback (vr_upscale.cpp)
     visor::init();           // vr_flat_visor_report, vr_flat_visor_fx (vr_visor.cpp)
     stereosingle::init();    // vr_stereo_single_info

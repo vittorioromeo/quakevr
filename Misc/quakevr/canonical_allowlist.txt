@@ -155,6 +155,7 @@ gl-program-no-twin Quake/vr/vr_water.cpp 1  # the scene's distances for the liqu
 gl-program-no-twin Quake/vr/vr_bloom.cpp 4  # bloom: post on each eye's image (stage 5)
 gl-program-no-twin Quake/vr/vr_tonemap.cpp 3  # vr_gl_probe 2 to 5's one-colour draw: a debug probe of one eye's scene, never multiview; the in-tile grade (qfov: an eye drawn straight into its image, never single-pass)
 gl-program-no-twin Quake/vr/vr_flatlook.cpp 1  # flatscreen play's look: the window's view only, never an eye (no multiview twin needed)
+gl-program-no-twin Quake/vr/vr_flathdr.cpp 2  # flat-screen HDR output: the window's float target into its SDR picture and the scRGB present, never an eye (no multiview twin needed)
 gl-program-no-twin Quake/vr/vr_visor.cpp 2  # flatscreen play's visor HUD: its layer brought down onto the window's view and its frosted glass's blur, the window's view only, never an eye (no multiview twin needed)
 gl-program-no-twin Quake/vr/vr_temporal.cpp 1  # TAA: compute resolve and mask, apply over each eye's image (its program() wrapper's calls are not counted)
 gl-program-no-twin Quake/vr/vr_dlss.cpp 1  # flat DLSS: a compute copy of the window's depth into DLSS's shared texture (flat only, no eyes)

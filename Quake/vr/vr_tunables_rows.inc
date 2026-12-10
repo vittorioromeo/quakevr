@@ -3871,3 +3871,7 @@ QVR_TUNABLE_SLIDER(vr_flat_body_quake_bob, "Body Rides Walk Bob", 0.f, 1.f, 0.05
 QVR_TUNABLE_GROUP("Weapons > Magnetic Holsters")
 QVR_TUNABLE_SLIDER(vr_magholster_float_still, "Afloat: Still Within", 0.02f, 0.5f, 0.01f, "%.2f m", 0.f, 2.f, "A chained weapon in water, lava or slime counts as lying still (and may be called home) once it stays this close to where it last moved (its float's bob stays well within it) (vr_magholster_float_still).")
 QVR_TUNABLE_SLIDER(vr_magholster_float_still_time, "Afloat: Still For", 0.1f, 2.f, 0.05f, "%.2f s", 0.f, 10.f, "... for this long; then Landing Time more before a return (vr_magholster_float_still_time).")
+QVR_TUNABLE_GROUP("Graphics > HDR Output")
+QVR_TUNABLE_SLIDER(vr_flat_hdr_emissive, "Emissive Boost", 0.f, 2.f, 0.05f, "%.2f", 0.f, 4.f, "With HDR output, the scene's brightest (lamps, flashes, explosions) brightened by up to this share past paper white; 0 none (vr_flat_hdr_emissive).")
+QVR_TUNABLE_SLIDER(vr_flat_hdr_gamma, "Decode Gamma", 1.8f, 2.6f, 0.05f, "%.2f", 1.f, 3.f, "With HDR output, the gamma that turns Quake's colours into light: 2.2 the SDR screen's; higher darkens the shadows (vr_flat_hdr_gamma).")
+QVR_TUNABLE_SLIDER(vr_flat_hdr_whiten, "Highlight Whitening", 0.f, 1.f, 0.05f, "%.2f", 0.f, 1.f, "With HDR output, how much whiter the brightest colours turn as they near the screen's peak (0: an orange flash stays orange to the top) (vr_flat_hdr_whiten).")

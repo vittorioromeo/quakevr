@@ -870,6 +870,8 @@ extern "C"
     int VR_FlatBulletTimeLook(
         void); // flatscreen play, bullet time's look on the window: the post-process pass is needed (vr_tonemap.cpp)
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
+    void VR_FlatHdrFrame(void); // GL_BeginRendering: flat-screen HDR output's choice for the frame, its float target (vr_flathdr.cpp)
+    void VR_FlatHdrResolve(void); // GL_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
     void VR_FlatLookApply(
         void); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the window's view, before the HUD (vr_flatlook.cpp)
     void VR_VisorSeatPanels(
