@@ -1321,6 +1321,73 @@ but should naturally fall down when one of the points is destroyed."
 - **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
   turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
 
+## xplatmath: the carved world the same to the bit on the PC and the Quest, and through a save (branch agent/xplatmath, 2026-12-10)
+
+His words: "all math to be consistent across platforms, within reason". Details and the MP audit: DEFORMATION.md,
+"Cross-platform math".
+- **Cause:** not FMA or fast-math (both builds already have neither): the C library's `sin`/`cos` (UCRT vs bionic, an
+  ulp apart on ~12% of the carve's angles). Carve shapes, crater facets, protected zones and the test's wall finder now
+  use `geom::portableSinCos` (vr_geom.hpp). Everything else in the carve (CSG, promote, merges, cores, floods, static
+  entities) was already bit-equal.
+- **Save round trip** (coordinator, found by geomodwaterfix): carved pieces were saved as decimal points and boxes as
+  `%.3f`, so a load moved their last bits (some planes by 0.01). Now `// qvrexact` lines (each face's bits, guarded by
+  its text line's hash) and the boxes' bits in `// qvrgeo`; old saves load as before. Live vs loaded hash: equal on the
+  PC and on the Quest (was different).
+- **Quest (release APK, worn-headset proximity):** the same script (`xplat_hash_check.py`: cylinder cut, scripted
+  blast, relight blast, flood, door blown off, protected walls stripped, e1m6 func_wall) gives equal boxes, flood
+  hash, e1m6 pieces and 347 of 357 e1m1 pieces to the bit; the 10 others were one crater whose blast spot the test
+  took from the player's tracked position (the Quest moved him; two Quest runs differed from each other too): the
+  wall finder now starts from info_player_start (not re-run on the Quest). **Quest host, PC client: 24 records
+  replayed, 0 mismatches, hash 6a976ae7 = the host's.** A Quest client of a PC host could not join (its connect
+  stalls 30 s and then "Server not responding": the network join, not the carve; three tries); not looked into.
+- **Tools:** `vr_geomod_net xplat [label]`, `vr_geomod_net dump <file>`; a replay that differs says where (piece,
+  face, field, both values). `Misc/quakevr/xplat_hash_check.py script [--quest] [--host] | pc <tree> | compare`.
+- **Perf:** no change by construction (a few dozen sin/cos a blast, now polynomial; save text a line longer a face);
+  geomodperf_test 18/6 as before (the 6: vrstart's refused grenade, ROUND28 reviewfix).
+- **Tests (PC, after merging origin/next):** geomodx_test 26/0, geomodsave_test 37/0, geomoddoors_test 7/0,
+  geomodwater_test 11/0, worldrelight_test 8/0, geomodvoid_test 9/0, geomodprotect_test 4/0, vr_brush_selftest,
+  mp_geomodwater 10/0, mp_geomodents 7/0; mp_geomod 29/1 twice ("B's prediction never snaps in the hole", max 4.2 / 5.0
+  units over 4: the flaky walk noted under geomodphys above; 30/0 before the merge); xplat_hash_check PC vs PC, fixed
+  vs real time, equal; the PC's world hash unchanged by the wall finder's new start.
+
+
+## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
+
+His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the
+muzzle of the gun still hasn't settled ... ensure that cancellation works immediately with the fire button, but that the
+weapon doesn't actually fire until it's in the right position/orientation."
+
+- **Why it went wrong:** the move sends the gun hand's pose with the reload keys' tilt in it (`playKey` adds the key's
+  `gun_rot`/`gun_ofs`; `handMove` sends `shotRot` from that hand), and the game cancelled the reload by the fire button
+  and fired on it in the same frame: up to ~98 degrees off on the shotgun's take key (66 degrees off the crosshair).
+- **Now (vr_flatprocreload.cpp `sendFire`, called on both fire bits in vr_client.cpp `VR_MoveMainFire` / `setButtons`,
+  flat play only):** a press that cancels a trip (a round in, or a fresh press: the game's own rule) cancels it at once
+  (`cancelByShot`: impulse 110, the game's `VR_FlatReload_ProcCancelAll("fired")`, so its log still says "fired"; the end's
+  keys start returning) and the fire bit is held back while the keys' turn of the gun off its own pose is over
+  `vr_flat_prl_shot_deg` (2) or its move over `vr_flat_prl_shot_units` (1), measured on the pose the move sends
+  (`gunOff`: `ps().gunNow`). A press while the end of a finished reload plays is held the same way. The end plays
+  `vr_flat_prl_shot_rush` (2x) faster while a shot waits; the shot goes the first frame the gun is back (shotgun: 0.10-0.11
+  s), once even if the button was let go (a tap), and with the button still down the button passes as is until let go.
+  After `vr_flat_prl_shot_wait` (0.25 s) the gun is drawn in its own pose at once (`Trip::gunHome`: apply takes the keys'
+  gun offsets back out; the free hand's keys play on) and the shot goes along its own aim. A trigger held on from before on
+  an empty clip (the auto reload's) is passed as ever.
+- **Game (weapons.cpp):** impulse 110 joins 106-109 (flat play only): the client's cancel by a shot.
+- **Tunables (Debug > Tunables > Flatscreen > Procedural Reload):** Shot Waits: Gun Turn / Gun Move / Longest / End Speed.
+  `vr_flatprocreload_report` adds "held shots N forced N; last waited ... the shot X deg off the crosshair (Y as pressed);
+  main clip N"; `vr_flat_proc_reload_debug 1` prints each held shot and its release.
+- **VR:** unaffected: a headset's reload is the player's own hands (no keys tilt the gun); the procedural reload runs only
+  in flat play (`frame(false)` clears its state in a headset) and `sendFire` is called only on flat play's routing.
+- **Tests:** `flatprocreload_test.sh <agent> shot` (also in base/all; `flatprocreload_check.py shot_checks`): the shotgun
+  2 left, R, a tap 4 / 12 / 24 / 40 frames in, during a full reload's end, held 30 frames, and the wait at 0.03 s with no
+  rush: each cancelled "fired" (done for the end), one shot held and let go, within the wait (+3 frames), 0.0-0.2 degrees
+  off the crosshair as it went (17-67 degrees as pressed), fired once (clip one down): 35/0. Regression: flatprocreload base 102/0 (its
+  "fire" and "magfire_ng" cancels still log "fired"), muzzle 24/0 (rvfire), flatinterrupt 53/0, dualreload 62/0,
+  reloadcrash 9/0, flatinput 19/0, the VR reload suite 116/0, agrunt targeted 14 cases (53, 55, 59, 276 failed once
+  under load, pass alone). Not this change: flatreload `switch` 2 failures (its "took weapon" lines missing: the timed
+  reload; gemrev_rope_next's log of 12-10 lacks them too) and flatreloadpath `rl` "straight to the grip (held)" 2.56 >
+  2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
+- **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
+  (the keys' start is replayed from the key before); rare, not handled.
 ## geomodwater2: a flood is the pool's own liquid -- same look, no gaps, no foam at the blasted wall (branch agent/geomodwater2, 2026-12-10)
 
 His flat-screen test (scratch/his_water_1210.webp, a slime pool's edge blasted on a tiled floor): parts of the crater
@@ -1405,3 +1472,44 @@ carved geometry already start at a lighting level that matches its surrounding".
 
 Left: the seed can't see the carved world (the pool layouts can't read the hull while a carve may change it), so a cut
 face's direct light through the new hole only comes with the bake (a few frames, faded). On Quest not timed.
+
+## flathdr: HDR output for the flat screen (branch agent/flathdr, 2026-12-10)
+
+His go (2026-12-10): HDR output for the flat screen. `vr_flathdr.cpp` (header: the frame's chain), the D3D12 bridge's
+scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
+
+- **When:** `vr_flat_hdr` 1 (Auto, the default) turns it on while Windows HDR is on for the window's screen (DXGI
+  `IDXGIOutput6::GetDesc1`: ColorSpace ST.2084, MaxLuminance, MaxFullFrameLuminance; asked again each second only if
+  the window moved to another monitor or the factory went stale: `IsCurrent`, a Windows HDR switch), the window shown,
+  flat-screen play with Tone Mapping (`vr_flat_tonemap`, the float scene), the bridge able (an NVIDIA card with the
+  interop extensions; it never failed this session) and no DLSS frame generation (its images are RGBA8). 0 Off. Off or
+  not wanted: nothing of this runs (one check a frame), the present is today's (GL's swap, or the bridge's SDR one under
+  Reflex).
+- **The chain while on:** the flat look keeps the scene past 1 (no SDR knee; the grade's curves act on the 0..1 part,
+  what is past 1 kept: `Tone.x` 2), and an emissive boost (`vr_flat_hdr_emissive` 0.5, tunable: the scene's brightest,
+  from 0.7 to 1.5 in Quake's gamma-encoded values, brightened by up to half) -> the HUD, visor, menus, console drawn
+  over it as always -> `GL_PostProcess` (gamma, contrast) into the window's RGBA16F target (`VR_PostProcessTarget` ->
+  `flathdr::postTarget`) -> the ImGui tools there too -> `VR_FlatHdrResolve`: the SDR picture into GL's back buffer
+  (the eyes' QvrTonemap with its knee at 0.98, so the HUD keeps its white; screenshots, `vr_screenshot_frames`, GL's
+  own present if the bridge can't) -> at the present (`reflexPresent` starts the bridge for HDR too, `setHdr`) the
+  bridge's R16G16B16A16_FLOAT image drawn by `flathdr::drawForPresent` instead of the back buffer's blit, copied into
+  the scRGB flip swapchain (`DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709`). A loading-panel frame (back buffer only) is
+  blitted into the target first: SDR at paper white.
+- **The mapping:** Quake's gamma-encoded colour decoded (`pow`, `vr_flat_hdr_gamma` 2.2, tunable) to linear, in units of
+  paper white (`vr_flat_hdr_paperwhite`, 200 nits; scRGB 1.0 = 80 nits, so 1.0 -> 2.5), unchanged up to the shoulder's
+  start (paper white, or 0.6 of the peak on a screen whose peak is under 1.67x paper white), then an exponential
+  shoulder (slope 1 there, C1) up to the peak (`vr_flat_hdr_peak`, 0: the screen's MaxLuminance, 1000 if it reports
+  none), on the brightest channel (hue kept) and turning whiter towards the peak (`vr_flat_hdr_whiten` 0.5, tunable).
+  The UI's 1.0 is paper white exactly. His screen here reports Windows HDR on, peak 540 nits.
+- **Settings:** Options > Display and Graphics > Desktop Screen: HDR Output (Auto/Off; dimmed with the reason when the
+  bridge can't run or Tone Mapping is off), HDR Paper White (80-400 nits), HDR Peak Brightness (Auto, 400-4000 nits).
+  Debug > Tools: Flat HDR: Pretend an HDR Screen (`vr_flat_hdr_force`: 1 through D3D12 on any screen, 2 the GL chain
+  alone on any card), Flat HDR Info (`vr_flathdr_info`), Flat HDR Test.
+- **Tests:** `flathdr_test.sh` (`vr_flathdr_test [off|switch|0]`): the mapping on the GPU against the CPU (worst
+  1.5e-4 relative), 1.0 -> 2.5 (paper white 200), 0.5 -> 0.544 (gamma 2.2), 100 -> 12.5 (the 1000-nit peak), an orange
+  kept orange under it; Auto on the hidden test window: off, no target, no bridge: 12/0; force 2: RGBA16F target, 311
+  pixels past 1 in e1m1's start view, the back buffer its SDR picture with 0 pixels off: 14/0; force 1 + switch: the
+  presented scRGB image against GL's target mapped on the CPU, 0 pixels differ, then off: the swapchain back to SDR,
+  GL's image presented, 0 differ: 18/0.
+- **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
+  `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.

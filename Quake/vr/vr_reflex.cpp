@@ -3,6 +3,7 @@
 #include "vr_reflex.hpp"
 #include "vr_d3dbridge.hpp"
 #include "vr_dlssfg.hpp"
+#include "vr_flathdr.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -472,10 +473,12 @@ namespace
 {
 [[nodiscard]] int reflexPresent(int interval)
 {
+    d3dbridge::setHdr(flathdr::wantsBridge()); // (flathdr: scRGB while HDR output is on; the swapchain follows)
     if (!d3dbridge::running())
     {
         (void)d3dbridge::letGo(); // (splitfix: failed with the window held: GL's present below shows it again)
-        if (!reflex::wanted() || reflex::reason() || !d3dbridge::start())
+        const bool reflexWanted = reflex::wanted() && !reflex::reason();
+        if ((!reflexWanted && !flathdr::wantsBridge()) || !d3dbridge::start())
         {
             return 0;
         }

@@ -29,6 +29,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geom.hpp"
 
 namespace qvr::geomod
 {
@@ -137,8 +138,9 @@ void readLump(const char* data, za::Vector<LumpEnt>& out)
     {
         return {0.0, 0.0, -1.0};
     }
-    const double y = glm::radians(e.angle);
-    return {za::abs(glm::cos(y)) < 1e-6 ? 0.0 : glm::cos(y), za::abs(glm::sin(y)) < 1e-6 ? 0.0 : glm::sin(y), 0.0};
+    double s = 0.0, c = 0.0; // (portable: a server's and a remote client's zones the same numbers)
+    geom::portableSinCos(glm::radians(e.angle), s, c);
+    return {za::abs(c) < 1e-6 ? 0.0 : c, za::abs(s) < 1e-6 ? 0.0 : s, 0.0};
 }
 
 // The box lo..hi and the same box moved along `dir` as far as its size that way less `lip`.

@@ -3068,6 +3068,19 @@ za::Vector<Item> pageDebugTools()
             .help("vr_arena_director_reload: quakevr/data/arena_director.txt read again (the next run plays it)."),
         command("Arena Banner", "vr_panelboard_dump")
             .help("vr_panelboard_dump: the Survival Arena banners' image and what it holds, to screenshots/panel_board.png (no image: no banners here, or Arena Banners off)."),
+        cycle("Flat HDR: Pretend an HDR Screen",
+              "vr_flat_hdr_force",
+              {{0.f, "Off"}, {1.f, "Through D3D12"}, {2.f, "GL Chain Only"}})
+            .help("vr_flat_hdr_force (flathdr): HDR output as if Windows HDR were on for this screen (peak: HDR Peak "
+                  "Brightness, else 1000 nits). Through D3D12: the scRGB swapchain too (an SDR screen clips it); GL Chain "
+                  "Only: the float target and its SDR picture, GL's own present (any card)."),
+        command("Flat HDR Info", "vr_flathdr_info")
+            .help("vr_flathdr_info: the window's screen (Windows HDR on or not, its peak), whether HDR output is on, paper "
+                  "white and peak in use, the bridge's present format."),
+        command("Flat HDR Test", "vr_flat_hdr_force 1; vr_flathdr_test")
+            .help("vr_flathdr_test (flathdr; in a map, flat-screen play): the mapping (paper white at 1.0, the peak "
+                  "clamp, the UI's level), the float chain, the SDR picture and the presented scRGB image checked. Verdict "
+                  "to the console; set Pretend an HDR Screen back to Off after."),
         command("Eye Images (with the UI)", "vr_eyeshot 3")
             .help("vr_eyeshot 3: both eyes as the headset shows them (the HUD panel, the menu), to eyeshots/<map>_<n>_L.png and _R.png."),
         command("Texture Checksums", "imagehash")

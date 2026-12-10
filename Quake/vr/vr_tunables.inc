@@ -2142,6 +2142,13 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+// reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+// doesn't actually fire until it's in the right position/orientation"): a shot that cancels a procedural reload, or is
+// fired while its end plays, is held back while the reload still tilts the gun (vr_flatprocreload.cpp sendFire).
+QVR_TUNABLE(vr_flat_prl_shot_deg, "2") // the shot goes once the reload's turn of the gun off its own pose is within this many degrees
+QVR_TUNABLE(vr_flat_prl_shot_units, "1") // and its move off its own place within this many units
+QVR_TUNABLE(vr_flat_prl_shot_wait, "0.25") // the longest a shot waits (s): then the gun is put back in its own pose at once and the shot goes along its own aim
+QVR_TUNABLE(vr_flat_prl_shot_rush, "2") // how many times faster the reload's end plays while a shot waits for it
 QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_pause, "0.1") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
@@ -3937,3 +3944,6 @@ QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push o
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
 QVR_TUNABLE(vr_magholster_float_still, "0.15") // issue87: metres a bound weapon in a liquid may bob or drift and still count as lying still (its float settled: VR_MagHolster_Resting); the bob of a floating gun stays well under it
 QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must stay within that of where it last moved before it counts as resting (then vr_magholster_land_time more before a return)
+QVR_TUNABLE(vr_flat_hdr_emissive, "0.5") // flathdr: HDR output's emissive boost: the brightest of the scene (lamps, fullbrights past the knee, flashes, explosions) brightened by up to this share (0: none; the HUD and menus never)
+QVR_TUNABLE(vr_flat_hdr_gamma, "2.2") // flathdr: HDR output's decoding of Quake's gamma-encoded colours into linear light (the SDR screen's own gamma)
+QVR_TUNABLE(vr_flat_hdr_whiten, "0.5") // flathdr: HDR output's shoulder turns the brightest whiter as they near the screen's peak, up to this share of the way to white (0: hue kept to the peak; the SDR curve's is 0.8 at its white point)

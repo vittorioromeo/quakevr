@@ -21,7 +21,10 @@
 #include "gl_model.h"
 #include "strl_fn.h"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 #include "vr_api_content.h"
@@ -2178,7 +2181,14 @@ const char* saveLines(const char* prefix)
     {
         const glm::dvec3& lo = state.boxes[k];
         const glm::dvec3& hi = state.boxes[k + 1];
-        saveText += va("// qvrgeo %.3f %.3f %.3f %.3f %.3f %.3f\n", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+        saveText += va("// qvrgeo %.3f %.3f %.3f %.3f %.3f %.3f", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+        for (const double d : {lo.x, lo.y, lo.z, hi.x, hi.y, hi.z}) // (and their bits: the box back exactly, xplatmath)
+        {
+            za::U64 u = 0;
+            ZA_MEMCPY(&u, &d, sizeof(u));
+            saveText += va(" %llx", static_cast<unsigned long long>(u));
+        }
+        saveText += "\n";
     }
     return saveText.cStr();
 }
@@ -2189,8 +2199,32 @@ void readSaveLines(const char* text)
     pendingRestore = true;
     for (const char* p = text ? strstr(text, "// qvrgeo ") : nullptr; p; p = strstr(p + 1, "// qvrgeo "))
     {
-        double v[6]{};
-        if (sscanf(p, "// qvrgeo %lf %lf %lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6)
+        double             v[6]{};
+        unsigned long long u[6]{};
+        const int          got = sscanf(p,
+                                        "// qvrgeo %lf %lf %lf %lf %lf %lf %llx %llx %llx %llx %llx %llx",
+                                        &v[0],
+                                        &v[1],
+                                        &v[2],
+                                        &v[3],
+                                        &v[4],
+                                        &v[5],
+                                        &u[0],
+                                        &u[1],
+                                        &u[2],
+                                        &u[3],
+                                        &u[4],
+                                        &u[5]);
+        for (int i = 0; got == 12 && i < 6; i++) // (the exact box: its bits; an older save's line has only the decimals)
+        {
+            double exact = 0.0;
+            ZA_MEMCPY(&exact, &u[i], sizeof(exact));
+            if (za::fabs(exact - v[i]) <= 0.001)
+            {
+                v[i] = exact;
+            }
+        }
+        if (got >= 6)
         {
             pendingBoxes.pushBack(glm::dvec3{v[0], v[1], v[2]});
             pendingBoxes.pushBack(glm::dvec3{v[3], v[4], v[5]});

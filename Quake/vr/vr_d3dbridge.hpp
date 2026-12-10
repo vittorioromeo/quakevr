@@ -75,6 +75,14 @@ void               failForTest();    // vr_split_hotplug_test: the bridge failed
 // The window's size the bridge presents at (resized at the next present when the window changed).
 void windowSize(int& w, int& h);
 
+// flathdr (vr_flathdr.cpp): the swapchain and the window's image in scRGB (R16G16B16A16_FLOAT, linear Rec.709) or SDR
+// (R8G8B8A8_UNORM), as wanted; set before start() or between presents (the next present makes its buffers again). In
+// scRGB a present doesn't blit GL's back buffer: flathdr::drawForPresent writes the image. hdr(): presenting scRGB now.
+void               setHdr(bool on);
+[[nodiscard]] bool hdr();
+// The game window's native handle (an HWND; nullptr off Windows).
+[[nodiscard]] void* nativeWindow();
+
 // The presents' timings (the present thread's; the tests and the Debug readout): since the last reset, frames presented
 // by kind, and the mean and spread of the gaps between presents (ms).
 struct PresentStats
