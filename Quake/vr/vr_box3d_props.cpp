@@ -697,6 +697,12 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         {
             def.sleepThreshold = smallPropSleepThreshold; // a small gib: asleep sooner (they come by the dozen)
         }
+        if (s.doorBody)
+        {
+            // A door off its hinges: a heavy slab leaning on a jamb crept for over a minute (a real-time MP run,
+            // mp_test geomoddoors) at a speed no one sees: asleep as a small gib is.
+            def.sleepThreshold = smallPropSleepThreshold;
+        }
         if (vr_box3d_gib_sleep.value > 0.f &&
             isGibProp(ent, model)) // questspikes3: gore and debris sooner still (Standalone)
         {

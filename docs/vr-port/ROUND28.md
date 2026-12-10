@@ -973,7 +973,8 @@ make it fall out. Code: `Quake/vr/vr_geomoddoors.{hpp,cpp}` (the header has the 
   lets go of the level's contacts that don't hold it up inside its way out (`geomoddoors::wayOut`: its doorway box, 4
   units round, stretched along its thin axis as far as its face is at most a quarter blocked, up to 1.5x its thickness,
   64; `vr_box3d_contacts.cpp doorBornInside`). The floor still holds it; walls past that are met as ever.
-  `vr_geomoddoors list` prints how blocked each side is.
+  `vr_geomoddoors list` prints how blocked each side is. A body sleeps as a small gib does (0.15 m/s, not Box3D's
+  0.05): a leaf leaning on a jamb crept for over a minute in one real-time MP run of four.
 - Saves and MP: the inert door and the body are ordinary entities: saves keep them, clients get the body as an entity
   drawn with the door's model (no journal entry needed). `vr_geomod_doors_cl <model>` on a client lists what draws it.
 - Settings: `vr_geomod_doors` (cvar, Destructible World > "Doors Can Be Blown Off", needs vr_geomod); tunables
