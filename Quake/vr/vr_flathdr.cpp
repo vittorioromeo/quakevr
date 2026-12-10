@@ -930,6 +930,21 @@ void drawTarget(unsigned fbo, int w, int h, bool flip)
     st.presentDraws++;
 }
 
+void drawSdr(unsigned fbo)
+{
+    if (!ensurePrograms() || !st.target.fbo)
+    {
+        return;
+    }
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    glViewport(0, 0, st.target.width, st.target.height);
+    GL_UseProgram(st.sdrProgram);
+    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.target.tex);
+    GL_Uniform4fFunc(0, sdrKnee, tonemap::white, 0.f, 0.f);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
+}
+
 void drawForPresent(unsigned fbo, int w, int h)
 {
     if (!ensurePrograms())
@@ -1000,13 +1015,7 @@ extern "C" void VR_FlatHdrResolve(void)
         return;
     }
     st.resolveTime.begin();
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    glViewport(0, 0, st.target.width, st.target.height);
-    GL_UseProgram(st.sdrProgram);
-    GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.target.tex);
-    GL_Uniform4fFunc(0, flathdr::sdrKnee, tonemap::white, 0.f, 0.f);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    flathdr::drawSdr(0);
     st.resolveTime.end();
     st.fresh = true;
     st.resolves++;

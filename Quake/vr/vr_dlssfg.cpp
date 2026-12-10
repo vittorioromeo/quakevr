@@ -368,6 +368,13 @@ void windowInto(GLuint dst, int w, int h, bool flip)
         flathdr::drawTarget(fg.drawFbo, w, h, flip);
         return;
     }
+    if (flathdr::on() && !flip) // (vr_flat_hdr_force 2: the window's image is the float target's SDR picture, which
+    {                           // GL's back buffer gets only at the frame's end: the HUD-less copy's from the target)
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fg.drawFbo);
+        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
+        flathdr::drawSdr(fg.drawFbo);
+        return;
+    }
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
     blitInto(dst, w, h, flip);
 }

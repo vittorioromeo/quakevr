@@ -1557,8 +1557,12 @@ seem wrong, especially near lights, everything seems overly white and bright"; a
 - **Tests:** flathdr_test.sh 5/0 (the match added: his vrstart view, e1m1's start); dlssfg_test.sh 5/0 (an HDR run
   added: images and swapchain scRGB, 120 frames generated, HUD 15022 px, 0 smeared; every run with frames checks the
   HUD-less copy is this frame's: HUD under half the window); reflex 3/0; d3dfail 10/0.
-- **Open:** FG with `vr_flat_hdr_force 2` (the GL-only debug chain) still copies GL's back buffer for its HUD-less
-  image (stale there). The decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
+- **`vr_flat_hdr_force 2` (the GL-only debug chain) with FG:** the window's image reaches GL's back buffer only at
+  the frame's end (the resolve), so the HUD-less copy is the float target's SDR picture (`flathdr::drawSdr`, the
+  resolve's own draw); dlssfg_test.sh's 6th run.
+- **Tests run by hand:** run_baseline's `--targeted` runs only the cases it knows (animsmooth, and teleporter_edges in
+  8 parts: its "9 cases"); the other scripts tests_for.py names were run one by one.
+- **Open:** the decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
   little darker than the same game in SDR on his HDR desktop (`vr_flat_hdr_gamma` tunable). Paper white could follow
   Windows' SDR content brightness (DisplayConfig's SDR white level) as an Auto setting.
 

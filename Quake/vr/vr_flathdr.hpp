@@ -31,6 +31,9 @@ void drawForPresent(unsigned fbo, int w, int h);
 // The frame's float target as it is now mapped to scRGB into `fbo` (w x h; `flip`: rows top-down): DLSS frame
 // generation's images (vr_dlssfg.cpp: the HUD-less copy, the finished frame) while HDR output is on.
 void drawTarget(unsigned fbo, int w, int h, bool flip);
+// The float target's SDR picture (resolve()'s: GL's rows) into `fbo`: GL's back buffer at the frame's end; frame
+// generation's HUD-less copy under vr_flat_hdr_force 2 (HDR output on, the present SDR).
+void drawSdr(unsigned fbo);
 // The mapping (the present's shader's, on the CPU): one pixel of the float target (Quake's gamma-encoded colour) to scRGB.
 void scRgb(const float in[3], float out[3]);
 // The float target's framebuffer and size, for the bridge's check (vr_d3dbridge_check): 0 when there is none.

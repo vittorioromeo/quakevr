@@ -11,8 +11,9 @@
 #     evenly spaced (the two gaps within 35% of each other), and the frame rates (fgperf): presented >= (multiplier -
 #     0.2) x real, real >= 80% of the FPS limit (the cap is the real frames'; it used to fall to ~10-25 fps).
 #  5. 3 with HDR output on (vr_flat_hdr_force 1: the scRGB swapchain; ROUND28 "flathdr2"): the images scRGB, the same
-#     checks (and in every run with frames: the HUD-less copy is this frame's view, the HUD a part of the window).
-# 3-5 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+#     checks (and in every run with frames: the HUD-less copy is this frame's view, the HUD a part of the window);
+#  6. 3 with vr_flat_hdr_force 2 (the GL-only HDR chain, an SDR present): the HUD-less copy from its float target.
+# 3-6 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -31,5 +32,6 @@ one "vr_flat_upscale 1; map e1m1; vr_dlssfg_test 30"
 one "vr_flat_upscale 4; map e1m1; +left; vr_dlssfg_test 120"
 one "vr_flat_upscale 4; host_maxfps 120; map e1m1; +left; vr_dlssfg_test 240" -RealTime
 one "vr_flat_upscale 4; vr_flat_hdr_force 1; map e1m1; +left; vr_dlssfg_test 120"
-echo "dlssfg_test.sh: $((5 - fails)) passed, $fails failed"
+one "vr_flat_upscale 4; vr_flat_hdr_force 2; map e1m1; +left; vr_dlssfg_test 120"
+echo "dlssfg_test.sh: $((6 - fails)) passed, $fails failed"
 [ $fails -eq 0 ]
