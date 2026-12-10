@@ -576,6 +576,19 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
     steps); brushes::create first waits for the light bake and the world's relight on the pool (brushlight::sync ->
     worldrelight::sync), the likely cause (not yet proven by a profile; geomodrelight's);
     the pieces as entities (geomodcap2: one per crater).
+- **Pass 5c (2026-12-11, after geomodcap2's groups):** the waits timed. A carveperf step `wait` (vr_carveperf.hpp)
+  times the main thread waiting for the pool's light work to stop (the bake's slices, the world relight's, the
+  surfaces' index); the soak prints each step's worst frame besides the worst carve frame. With the groups the worst
+  carve frame is 7.7 ms on e1m1 (promote/create: the brushes' own work, wait 0.09) and 21-25 ms on vrstart
+  (cut/create), and the 39-123 ms `create` frames are gone. The waits left (vrstart, 100 rockets, fixed frames): the
+  relight's 121 over 1 ms (304 ms in all, max 12.7, 8 over 5) and the bake's 158 (201 ms, max 2.2). Why: the frame's
+  stop let the relight's first slice do its minimum 8 luxels (run on the main thread when no worker had started it),
+  any stop waited for a whole luxel's traces, and the bake looked at its stop every 8 luxels. Now a stop other than
+  the frame's own (worldrelight.cpp stopSlices: stopNow) skips the minimum and leaves a luxel between its lights
+  (carveDelta's `abort`: the luxel's sums kept aside and added at its end, so a luxel left is done again whole), and
+  the bake looks at its stop at every luxel: relight waits 42 over 1 ms (102 ms in all, max 8.7), the bake's 3 (5.8
+  ms). The rest is a worker on its luxel's traces or not yet scheduled on the busy machine; a carve that never waits
+  needs the bake and the relight to read a copy of the carved world (they trace the runtime brushes), not done.
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 

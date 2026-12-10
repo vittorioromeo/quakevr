@@ -127,12 +127,14 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 // while nothing it reads changes (as the bake: sync); prepare() first. Resumable by luxels: from luxel `row`
 // (row-major; 0: `out` made anew), `stop` asked before each; true once every luxel is done (`out` empty: a surface with
 // no light of its own).
-bool carveDelta(const void*                   surf,
-                const za::Vector<glm::dvec3>& boxes,
-                za::Vector<float>&            out,
-                int&                          row,
-                int&                          traces,
-                za::FunctionRef<bool()>       stop);
+bool carveDelta(
+    const void*                   surf,
+    const za::Vector<glm::dvec3>& boxes,
+    za::Vector<float>&            out,
+    int&                          row,
+    int&                          traces,
+    za::FunctionRef<bool()>       stop,
+    za::FunctionRef<bool()> abort); // (geomodperf4: asked between a luxel's lights: true, the luxel left undone at once)
 void cancel(int id);
 void clear(); // (a new world)
 // The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
