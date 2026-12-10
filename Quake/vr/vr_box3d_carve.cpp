@@ -415,8 +415,17 @@ void buildLevel()
     {
         World::LevelPart& p = world->level.emplaceBack();
         p.base              = m;
-        p.lo = glm::dvec3{m->bounds.lowerBound.x, m->bounds.lowerBound.y, m->bounds.lowerBound.z} * double{world->m2u};
-        p.hi = glm::dvec3{m->bounds.upperBound.x, m->bounds.upperBound.y, m->bounds.upperBound.z} * double{world->m2u};
+        // (all its corners, the context's too: m->bounds are the colliding triangles' only, and a carve meeting only
+        // its context changes its edges' angles)
+        const b3Vec3* v = b3GetMeshVertices(m);
+        glm::dvec3    lo{1e30}, hi{-1e30};
+        for (int i = 0; i < m->vertexCount; i++)
+        {
+            lo = glm::min(lo, glm::dvec3{v[i].x, v[i].y, v[i].z});
+            hi = glm::max(hi, glm::dvec3{v[i].x, v[i].y, v[i].z});
+        }
+        p.lo = lo * double{world->m2u};
+        p.hi = hi * double{world->m2u};
     };
     if (chunks && !chunks->empty())
     {

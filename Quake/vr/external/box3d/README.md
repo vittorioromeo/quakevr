@@ -63,7 +63,8 @@ CMake files are left out. The changes:
 - Context triangles (`include/box3d/types.h` b3MeshDef `contextTriangleCount`, b3MeshEdgeFlags `b3_contextTriangle`,
   `src/mesh.c`): a mesh's last `contextTriangleCount` triangles are marked in its triangle flags (sorted with the
   triangles, b3SortMeshTriangles) and skipped by b3QueryMesh (so by mesh contacts and time of impact),
-  b3RayCastMesh, b3ShapeCastMesh, b3OverlapMesh and b3CollideMoverAndMesh; identifyEdges still sees them, so the
+  b3RayCastMesh, b3ShapeCastMesh, b3OverlapMesh and b3CollideMoverAndMesh, and left out of the mesh's `bounds` (the
+  shape's AABB: no broad-phase pair near them only); identifyEdges still sees them, so the
   other triangles' edges and corners get the angles their neighbours give them. Quake VR's level is in chunks
   (`vr_box3d_carve.cpp` chunksOf), each chunk's mesh with the triangles round it as context, so its seams have the
   whole mesh's edge angles (no ghost bumps there) and a carve makes again only the chunks it meets

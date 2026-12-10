@@ -2675,7 +2675,12 @@ b3MeshData* b3CreateMesh( const b3MeshDef* def, int* degenerateTriangleIndices, 
 			materialCount = b3MaxInt( materialCount, def->materialIndices[index] + 1 );
 		}
 
-		meshBounds = b3AABB_Union( meshBounds, box );
+		// QVR (local change, README.md): the bounds (the shape's AABB) of the triangles that collide only, not the
+		// context ones (b3MeshDef::contextTriangleCount): no broad-phase pair with a body near only those.
+		if ( index < def->triangleCount - def->contextTriangleCount )
+		{
+			meshBounds = b3AABB_Union( meshBounds, box );
+		}
 	}
 
 	// Update triangle count due to degenerates being skipped

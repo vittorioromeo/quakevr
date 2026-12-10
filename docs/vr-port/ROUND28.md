@@ -396,3 +396,62 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
   After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
   geomodflag_test 5/0, mp_test.py geomod 24/0.
+
+## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
+
+His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
+maps)? It did: geomodphys re-clipped and rebuilt the whole level mesh on the pool for every carve, and on big maps the
+pool job ran past `waitFrames` (3), so the main thread waited for it: vrstart 84-90 ms, ad_tears 255 ms then 710 ms
+(the second carve), all of it a hitch.
+
+Now the level's Box3D collision is in chunks (`vr_box3d_carve.cpp` chunksOf): every triangle of the cached world mesh
+goes to the cube of `vr_box3d_level_chunk` units (default 1024; 0: one shape, the whole mesh, as before) that its middle
+is in; each chunk is its own mesh shape on the level's one static body (`World::level`, `levelBody`; `isLevelShape`
+replaces the old `worldShape` compares in the pre-solve and the diagnostics). A carve compares, per chunk, the boxes
+meeting its corners' bounds with those it was made with, and rebuilds only the chunks whose list changed (from the
+chunk's base mesh less its own boxes: removal works too, a restored save, a new map). A chunk carved away entirely has
+no shape. The chunks are made with the world mesh in the map-load pool job (beforeLoad) and cached with it
+(MeshCache::chunks, freed with the entry).
+
+Seams: a chunk's mesh is its triangles plus, as context, every other triangle sharing a corner with one of them. A Box3D
+local change (README "Context triangles": b3MeshDef `contextTriangleCount`, triangle flag `b3_contextTriangle`) keeps
+context triangles out of every query, cast, contact and the shape's bounds, but identifyEdges sees them, so the edges and
+corners at a seam get the angles the whole mesh gives them (no ghost bumps). The carve clips the context as well (a
+chunk whose context meets a box is rebuilt too).
+
+Same collisions (geomodphys_test's new seam phases, e1m1, a pickup slid at 220 u/s across a seam placed under it):
+with no seam on its path the slide rests bit-identically with chunks of 1024, 2048, 4096 and the whole mesh (480.2
+549.2). Across a seam it rests 3.1 units further (483.2 against 480.2) with no lift or tip: while it straddles the seam
+it has a manifold from each chunk (up to 4 points each) where the whole mesh gave it one (Box3D clusters a contact's
+points per shape). Not exact, and it cannot be with separate shapes; the test allows 4 units, and checks no bump.
+
+Numbers (LTO, --exclusive, fixed frames):
+
+| | vrstart (140k triangles) | ad_tears (381k) |
+|---|---|---|
+| chunks (1024) | 149, 166k triangles with context | 278 |
+| chunks made at load (pool, after the 78 / 247 ms mesh) | 11.2 ms | 19.6 ms |
+| world build, main thread, cold / warm, chunked | 6.6 / 0.6 ms | 18.8 / 11.7 ms |
+| world build, whole | 0.3 / 2.0-2.8 ms | 16.9 / 5.8 ms |
+| a 96-unit sphere carve, chunked: chunks remade, pool ms | 2 chunks, 4.2-4.7 ms | 13 chunks, 9.6 ms (slowest 1.5) |
+| the same, whole: pool ms (main thread waiting after 3 frames) | 56-90 ms | 255 ms, 710 ms |
+| swap latency, chunked / whole | 16-33 ms, 0 frames waited / 86-132 ms, 3 waited | 10-26 ms / 255-710 ms |
+| shape swap on the main thread | 0.01 ms / 0.65 ms | 0.2-0.3 ms / 1.2 ms |
+
+Steady state (pilebench on vrstart, interleaved, 5 reps, step medians): chunked is a little slower, 0.01-0.04 ms a step
+(mixed 400 settle 0.233 whole, 0.247 c1024, 0.240 c2048; rocks 300 settle 0.114, 0.131, 0.138; 10 awake bodies 0.111
+against 0.125). A body near a seam, or under a big triangle whose chunk's bounds reach over it, pairs with several chunk
+shapes, each its own mesh contact (a BVH query and a cluster each step). Leaving the context out of the shape's bounds
+helped little. Possible follow-up: split triangles at the cell walls so the chunks' bounds don't overlap. The default
+stays 1024: tens of microseconds a step against a 0.1-0.7 s stall at every carve on a big map.
+
+Memory: the chunks are the level's triangles again plus ~18% context (vrstart: about the size of the 7.3 MB mesh again),
+kept beside the whole mesh (its cache key, Whole mode).
+
+Settings: `vr_box3d_level_chunk` (a cvar like its vr_box3d_mesh_* siblings, for A/B; Debug > Profiling and Memory >
+Physics Level Chunks: Whole, 512, 1024, 2048); the world is made again when it changes. `vr_debug_box3d 1` prints each
+carve's chunks remade, triangles, pool ms, latency and swap ms, and each mesh's chunks and their making's ms.
+
+Tests: geomodphys_test 18/0 (seam, seamgo, seamcheck chunked and whole; floorwait / wallwait: the carve remade 1 and 4
+of e1m1's 19 chunks), geomodsave 37/0, geomodx 11/0, geomodvoid 9/0, ragdoll_test runs (chunked and whole: ragdolls rest
+asleep; its output differs between runs by the random death choice, not comparable line by line).
