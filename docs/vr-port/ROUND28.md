@@ -1281,3 +1281,41 @@ but should naturally fall down when one of the points is destroyed."
   rider now through `rehangRider`), vr_chain_ride_test 8/0, mp_ropes 10/0.
 - **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
   turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
+
+## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
+
+His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the
+muzzle of the gun still hasn't settled ... ensure that cancellation works immediately with the fire button, but that the
+weapon doesn't actually fire until it's in the right position/orientation."
+
+- **Why it went wrong:** the move sends the gun hand's pose with the reload keys' tilt in it (`playKey` adds the key's
+  `gun_rot`/`gun_ofs`; `handMove` sends `shotRot` from that hand), and the game cancelled the reload by the fire button
+  and fired on it in the same frame: up to ~98 degrees off on the shotgun's take key (66 degrees off the crosshair).
+- **Now (vr_flatprocreload.cpp `sendFire`, called on both fire bits in vr_client.cpp `VR_MoveMainFire` / `setButtons`,
+  flat play only):** a press that cancels a trip (a round in, or a fresh press: the game's own rule) cancels it at once
+  (`cancelByShot`: impulse 110, the game's `VR_FlatReload_ProcCancelAll("fired")`, so its log still says "fired"; the end's
+  keys start returning) and the fire bit is held back while the keys' turn of the gun off its own pose is over
+  `vr_flat_prl_shot_deg` (2) or its move over `vr_flat_prl_shot_units` (1), measured on the pose the move sends
+  (`gunOff`: `ps().gunNow`). A press while the end of a finished reload plays is held the same way. The end plays
+  `vr_flat_prl_shot_rush` (2x) faster while a shot waits; the shot goes the first frame the gun is back (shotgun: 0.10-0.11
+  s), once even if the button was let go (a tap), and with the button still down the button passes as is until let go.
+  After `vr_flat_prl_shot_wait` (0.25 s) the gun is drawn in its own pose at once (`Trip::gunHome`: apply takes the keys'
+  gun offsets back out; the free hand's keys play on) and the shot goes along its own aim. A trigger held on from before on
+  an empty clip (the auto reload's) is passed as ever.
+- **Game (weapons.cpp):** impulse 110 joins 106-109 (flat play only): the client's cancel by a shot.
+- **Tunables (Debug > Tunables > Flatscreen > Procedural Reload):** Shot Waits: Gun Turn / Gun Move / Longest / End Speed.
+  `vr_flatprocreload_report` adds "held shots N forced N; last waited ... the shot X deg off the crosshair (Y as pressed);
+  main clip N"; `vr_flat_proc_reload_debug 1` prints each held shot and its release.
+- **VR:** unaffected: a headset's reload is the player's own hands (no keys tilt the gun); the procedural reload runs only
+  in flat play (`frame(false)` clears its state in a headset) and `sendFire` is called only on flat play's routing.
+- **Tests:** `flatprocreload_test.sh <agent> shot` (also in base/all; `flatprocreload_check.py shot_checks`): the shotgun
+  2 left, R, a tap 4 / 12 / 24 / 40 frames in, during a full reload's end, held 30 frames, and the wait at 0.03 s with no
+  rush: each cancelled "fired" (done for the end), one shot held and let go, within the wait (+3 frames), 0.0-0.2 degrees
+  off the crosshair as it went (17-67 degrees as pressed), fired once (clip one down): 35/0. Regression: flatprocreload base 102/0 (its
+  "fire" and "magfire_ng" cancels still log "fired"), muzzle 24/0 (rvfire), flatinterrupt 53/0, dualreload 62/0,
+  reloadcrash 9/0, flatinput 19/0, the VR reload suite 116/0, agrunt targeted 14 cases (53, 55, 59, 276 failed once
+  under load, pass alone). Not this change: flatreload `switch` 2 failures (its "took weapon" lines missing: the timed
+  reload; gemrev_rope_next's log of 12-10 lacks them too) and flatreloadpath `rl` "straight to the grip (held)" 2.56 >
+  2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
+- **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
+  (the keys' start is replayed from the key before); rare, not handled.
