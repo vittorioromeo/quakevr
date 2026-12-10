@@ -380,9 +380,14 @@ bool shouldCollide(b3ShapeId a, b3ShapeId b, void*)
         return false; // (a small gib made inside this body: noteBornInside)
     }
     if (na < static_cast<int>(world->slots.size()) && nb < static_cast<int>(world->slots.size()) &&
-        world->slots[na].doorBody && world->slots[nb].doorBody && world->slots[na].madeAt == world->slots[nb].madeAt)
+        world->slots[na].doorBody && world->slots[nb].doorBody && world->slots[na].madeAt == world->slots[nb].madeAt &&
+        world->slots[na].doorLeaf != world->slots[nb].doorLeaf &&
+        qcvm->time - world->slots[na].madeAt < geomoddoors::wayOutTime)
     {
-        return false; // (the leaves of one door blown off together: made interlocked, they'd jam in their doorway)
+        // (the leaves of one door blown off together: made interlocked, they'd jam in their doorway; their pair is kept
+        // while they overlap, so they meet once apart. geomoddoors2: a leaf's own pieces always meet -- cut from it,
+        // they touch and never pass through each other -- and so do the leaves past their way out.)
+        return false;
     }
     if (!world->ragdollsInside.empty() && ragdollsInside(na, nb))
     {

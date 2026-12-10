@@ -49,6 +49,7 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
