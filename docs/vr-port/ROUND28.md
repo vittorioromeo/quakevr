@@ -1281,3 +1281,44 @@ but should naturally fall down when one of the points is destroyed."
   rider now through `rehangRider`), vr_chain_ride_test 8/0, mp_ropes 10/0.
 - **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
   turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
+
+## flathdr: HDR output for the flat screen (branch agent/flathdr, 2026-12-10)
+
+His go (2026-12-10): HDR output for the flat screen. `vr_flathdr.cpp` (header: the frame's chain), the D3D12 bridge's
+scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
+
+- **When:** `vr_flat_hdr` 1 (Auto, the default) turns it on while Windows HDR is on for the window's screen (DXGI
+  `IDXGIOutput6::GetDesc1`: ColorSpace ST.2084, MaxLuminance, MaxFullFrameLuminance; asked again each second only if
+  the window moved to another monitor or the factory went stale: `IsCurrent`, a Windows HDR switch), the window shown,
+  flat-screen play with Tone Mapping (`vr_flat_tonemap`, the float scene), the bridge able (an NVIDIA card with the
+  interop extensions; it never failed this session) and no DLSS frame generation (its images are RGBA8). 0 Off. Off or
+  not wanted: nothing of this runs (one check a frame), the present is today's (GL's swap, or the bridge's SDR one under
+  Reflex).
+- **The chain while on:** the flat look keeps the scene past 1 (no SDR knee; the grade's curves act on the 0..1 part,
+  what is past 1 kept: `Tone.x` 2), and an emissive boost (`vr_flat_hdr_emissive` 0.5, tunable: the scene's brightest,
+  from 0.7 to 1.5 in Quake's gamma-encoded values, brightened by up to half) -> the HUD, visor, menus, console drawn
+  over it as always -> `GL_PostProcess` (gamma, contrast) into the window's RGBA16F target (`VR_PostProcessTarget` ->
+  `flathdr::postTarget`) -> the ImGui tools there too -> `VR_FlatHdrResolve`: the SDR picture into GL's back buffer
+  (the eyes' QvrTonemap with its knee at 0.98, so the HUD keeps its white; screenshots, `vr_screenshot_frames`, GL's
+  own present if the bridge can't) -> at the present (`reflexPresent` starts the bridge for HDR too, `setHdr`) the
+  bridge's R16G16B16A16_FLOAT image drawn by `flathdr::drawForPresent` instead of the back buffer's blit, copied into
+  the scRGB flip swapchain (`DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709`). A loading-panel frame (back buffer only) is
+  blitted into the target first: SDR at paper white.
+- **The mapping:** Quake's gamma-encoded colour decoded (`pow`, `vr_flat_hdr_gamma` 2.2, tunable) to linear, in units of
+  paper white (`vr_flat_hdr_paperwhite`, 200 nits; scRGB 1.0 = 80 nits, so 1.0 -> 2.5), unchanged up to the shoulder's
+  start (paper white, or 0.6 of the peak on a screen whose peak is under 1.67x paper white), then an exponential
+  shoulder (slope 1 there, C1) up to the peak (`vr_flat_hdr_peak`, 0: the screen's MaxLuminance, 1000 if it reports
+  none), on the brightest channel (hue kept) and turning whiter towards the peak (`vr_flat_hdr_whiten` 0.5, tunable).
+  The UI's 1.0 is paper white exactly. His screen here reports Windows HDR on, peak 540 nits.
+- **Settings:** Options > Display and Graphics > Desktop Screen: HDR Output (Auto/Off; dimmed with the reason when the
+  bridge can't run or Tone Mapping is off), HDR Paper White (80-400 nits), HDR Peak Brightness (Auto, 400-4000 nits).
+  Debug > Tools: Flat HDR: Pretend an HDR Screen (`vr_flat_hdr_force`: 1 through D3D12 on any screen, 2 the GL chain
+  alone on any card), Flat HDR Info (`vr_flathdr_info`), Flat HDR Test.
+- **Tests:** `flathdr_test.sh` (`vr_flathdr_test [off|switch|0]`): the mapping on the GPU against the CPU (worst
+  1.5e-4 relative), 1.0 -> 2.5 (paper white 200), 0.5 -> 0.544 (gamma 2.2), 100 -> 12.5 (the 1000-nit peak), an orange
+  kept orange under it; Auto on the hidden test window: off, no target, no bridge: 12/0; force 2: RGBA16F target, 311
+  pixels past 1 in e1m1's start view, the back buffer its SDR picture with 0 pixels off: 14/0; force 1 + switch: the
+  presented scRGB image against GL's target mapped on the CPU, 0 pixels differ, then off: the swapchain back to SDR,
+  GL's image presented, 0 differ: 18/0.
+- **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
+  `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.

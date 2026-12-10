@@ -5,7 +5,6 @@
 #include "vr_dlssfg.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_glutil.hpp"
-#include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tonemap.h"
 #include "vr_tonemap.hpp" // its knee and white point: the SDR picture's curve
@@ -111,8 +110,63 @@ struct Test
     testkit::Tally tally;
 };
 
+// A pass's GPU time (vr_flathdr_info: the cost while on; the profiler's frame closes before the window's last passes):
+// timestamp pairs in a ring of three, each read once its result is there, summed.
+struct GpuTimer
+{
+    static constexpr int slots = 3;
+    GLuint               queries[slots * 2]{};
+    bool                 issued[slots]{};
+    int                  next  = 0;
+    double               sumMs = 0.0;
+    long long            count = 0;
+
+    void begin()
+    {
+        if (!GL_GenQueriesFunc || !GL_QueryCounterFunc || !GL_GetQueryObjectui64vFunc || !GL_GetQueryObjectivFunc)
+        {
+            return;
+        }
+        if (!queries[0])
+        {
+            GL_GenQueriesFunc(slots * 2, queries);
+        }
+        if (issued[next]) // (three frames old: read it if it's there, else drop it)
+        {
+            GLint ready = 0;
+            GL_GetQueryObjectivFunc(queries[next * 2 + 1], GL_QUERY_RESULT_AVAILABLE, &ready);
+            if (ready)
+            {
+                GLuint64 b = 0;
+                GLuint64 e = 0;
+                GL_GetQueryObjectui64vFunc(queries[next * 2], GL_QUERY_RESULT, &b);
+                GL_GetQueryObjectui64vFunc(queries[next * 2 + 1], GL_QUERY_RESULT, &e);
+                sumMs += static_cast<double>(e - b) * 1e-6;
+                count++;
+            }
+        }
+        GL_QueryCounterFunc(queries[next * 2], GL_TIMESTAMP);
+    }
+    void end()
+    {
+        if (!queries[0])
+        {
+            return;
+        }
+        GL_QueryCounterFunc(queries[next * 2 + 1], GL_TIMESTAMP);
+        issued[next] = true;
+        next         = (next + 1) % slots;
+    }
+    [[nodiscard]] double meanMs() const
+    {
+        return count ? sumMs / static_cast<double>(count) : 0.0;
+    }
+};
+
 struct State
 {
+    GpuTimer          resolveTime;
+    GpuTimer          presentTime;
     Display           display;
     double            nextQuery = 0.0;
     bool              frameOn   = false; // this frame's choice
@@ -585,6 +639,11 @@ QVR_DEBUG_CMD void info_f()
         st.presentDraws,
         unavailableReason() ? "; " : "",
         unavailableReason() ? unavailableReason() : "");
+    Con_Printf("vr_flathdr_info: GPU per frame: SDR resolve %.3f ms, scRGB present pass %.3f ms (means of %lld, %lld)\n",
+               st.resolveTime.meanMs(),
+               st.presentTime.meanMs(),
+               st.resolveTime.count,
+               st.presentTime.count);
 }
 
 } // namespace
@@ -687,8 +746,9 @@ void drawForPresent(unsigned fbo, int w, int h)
         GL_BlitFramebufferFunc(0, 0, w, h, 0, 0, w, h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     }
     st.fresh = false;
-    QVR_GPU_PROFILE("flat hdr present");
+    st.presentTime.begin();
     drawPresentPass(st.target.tex, fbo, w, h, true);
+    st.presentTime.end();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     st.presentDraws++;
 }
@@ -736,7 +796,7 @@ extern "C" void VR_FlatHdrResolve(void)
     {
         return;
     }
-    QVR_GPU_PROFILE("flat hdr resolve");
+    st.resolveTime.begin();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     glViewport(0, 0, st.target.width, st.target.height);
     GL_UseProgram(st.sdrProgram);
@@ -744,6 +804,7 @@ extern "C" void VR_FlatHdrResolve(void)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.target.tex);
     GL_Uniform4fFunc(0, flathdr::sdrKnee, tonemap::white, 0.f, 0.f);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+    st.resolveTime.end();
     st.fresh = true;
     st.resolves++;
     flathdr::Test& ts = st.test;
