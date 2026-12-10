@@ -1059,9 +1059,10 @@ struct CarvedChunk
 {
     za::Vector<GrassInstance> all;
 };
-ankerl::unordered_dense::map<ChunkKey, CarvedChunk, ChunkKeyHash> carvedChunks;      // seat-shared: the geometry's
-carvedecor::Watch                                                 carveWatch;        // seat-shared: as carvedChunks
-za::U64                                                           carvedDropped = 0; // seat-shared: blades left out
+ankerl::unordered_dense::map<ChunkKey, CarvedChunk, ChunkKeyHash> carvedChunks; // seat-shared: the geometry's
+cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f};  // seat-shared: as carvedChunks
+cells::Taken      carveTaken;                                                   // seat-shared: carveRefresh's scratch
+za::U64           carvedDropped = 0;                                            // seat-shared: blades left out
 
 void releaseGpuBuffers()
 {
@@ -2030,15 +2031,17 @@ void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
 // geomodphys: the boxes or the brushes changed (carvedecor::changed): each kept chunk a box meets checked again, from
 // its blades kept here (its buffer made again when their count changed), or grown again once (a chunk no box met
 // when it grew: the same blades, all kept here now).
+// worldcells: only the chunks the changed cells reach (vr_worldcells.hpp; was every chunk under any box).
 void carveRefresh(const qmodel_t* model)
 {
-    if (!carvedecor::changed(carveWatch))
+    if (!cells::take(carveCells, carveTaken))
     {
         return;
     }
     QVR_PROFILE("grass carved");
     za::Vector<ChunkKey>       regrow;
-    za::Vector<GrassInstance>& kept = growScratch.packed;
+    za::Vector<GrassInstance>& kept    = growScratch.packed;
+    int                        rebuilt = 0;
     for (GrassChunk& c : state.chunks)
     {
         const ChunkKey key{c.cx, c.cy};
@@ -2047,6 +2050,12 @@ void carveRefresh(const qmodel_t* model)
             carvedChunks.erase(key);
             continue;
         }
+        const ChunkRect r = rectOf(key);
+        if (!carveTaken.meets(glm::vec3{r.x0 - 8.f, r.y0 - 8.f, -1e9f}, glm::vec3{r.x1 + 8.f, r.y1 + 8.f, 1e9f}))
+        {
+            continue; // (no change near it: its blades as they were)
+        }
+        ++rebuilt;
         const auto it = carvedChunks.find(key);
         if (it == carvedChunks.end())
         {
@@ -2094,6 +2103,7 @@ void carveRefresh(const qmodel_t* model)
             makeChunk(model, key);
         }
     }
+    cells::noteRebuilt(carveCells, rebuilt);
 }
 
 // Grass streamed round the view (grassstream): the chunks within Grass Distance (and a margin) grown, nearest first,
