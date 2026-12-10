@@ -1189,7 +1189,29 @@ bool replay(vec3_t out, vec3_t before)
                            seatPredict().cp.origin[2],
                            seatPredict().cp.states);
             }
-            seatPredict().cp.velMiss += ZA_MEMCMP(mine.vel, seatPredict().cp.velocity, sizeof(vec3_t)) == 0 ? 0 : 1;
+            const bool velSame = ZA_MEMCMP(mine.vel, seatPredict().cp.velocity, sizeof(vec3_t)) == 0;
+            seatPredict().cp.velMiss += velSame ? 0 : 1;
+            if (!velSame && vr_mp_watch.value != 0.f)
+            {
+                Con_Printf(
+                    "mp_predict_vel_miss: seq=%u org_same=%d mine=%.6f %.6f %.6f sv=%.6f %.6f %.6f at=%.3f %.3f %.3f "
+                    "bits=%d normal=%.4f %.4f %.4f\n",
+                    seatPredict().cp.seq,
+                    same ? 1 : 0,
+                    mine.vel[0],
+                    mine.vel[1],
+                    mine.vel[2],
+                    seatPredict().cp.velocity[0],
+                    seatPredict().cp.velocity[1],
+                    seatPredict().cp.velocity[2],
+                    seatPredict().cp.origin[0],
+                    seatPredict().cp.origin[1],
+                    seatPredict().cp.origin[2],
+                    seatPredict().cp.bits,
+                    seatPredict().cp.groundNormal[0],
+                    seatPredict().cp.groundNormal[1],
+                    seatPredict().cp.groundNormal[2]);
+            }
             seatPredict().cp.hashSv = hashOf(seatPredict().cp.hashSv, seatPredict().cp.origin);
             seatPredict().cp.hashCl = hashOf(seatPredict().cp.hashCl, mine.org);
         }

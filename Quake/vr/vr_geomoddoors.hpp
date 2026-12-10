@@ -26,6 +26,21 @@
 // not solid to Quake's movement (players, monsters and shots pass; the players' bodies push it). The navmesh's movers
 // are SOLID_BSP only: the doorway opens to the monsters at once.
 //
+// geomoddoors2 (his flat test 2026-12-10: "the doors break in 6-8 evenly fractured pieces with real collision and
+// weight ... further broken down 1-2 times ... small enough, cosmetic debris without collision and fade away"): each
+// leaf now breaks as it comes off into vr_geomod_door_bits_min.._max pieces (Voronoi cells of its own solid, seeded by
+// the map and the leaf: vr_geomoddoors_frac.hpp), each a `vr_door_bit` entity drawing its own alias model (made from
+// its name everywhere: MP, saves). A piece is SOLID_BBOX (vr_rigid 2, as an explosive box: Box3D keeps Quake's box
+// round it as it turns): players and monsters are stopped by it (a player steps onto a low one), rockets burst on it,
+// nails and shots hit it; it weighs its volume times its material's density. A blast past vr_geomod_door_bit_damage
+// (times its size over 24) breaks it again in vr_geomod_door_rebreak_min.._max (3 a blast at most, none while 128
+// pieces stand), up to vr_geomod_door_levels breaks in all; the last break's pieces, and any under
+// vr_geomod_door_bit_small, are debris: not solid, meeting only the level, fading after vr_geomod_door_bit_fade. The
+// models are made ahead one a frame (a door's first break's once the map runs, a piece's next break's once it is
+// made), so a break costs its entities alone. The door's movement's sound is stopped as it comes off (svc_stopsound).
+// Leaves of one door don't meet for wayOutTime only; a leaf's own pieces always do (they were seen passing through
+// each other). A game without late precaches (AD's progs) still gets whole bodies.
+//
 // Saves keep it as entities (the inert pieces, the bodies); multiplayer clients get the bodies as any entity (nothing
 // of the carved world's journal is needed). Blast damage short of the threshold is not saved (a file-scope sum, reset
 // at a map's load).
@@ -90,10 +105,20 @@ void serverFrame();
 // The self-test's: the bodies made from now on watched, "geomoddoors: bodies at rest (N)" said once all lie still.
 void watch(bool on);
 
-// Whether `ent` is a door's body (a blown-off piece's prop): Box3D makes it of its brushes' convex pieces.
+// Whether `ent` is a door's body: a broken door's piece (isBit), or a whole one (AD's progs: no late precaches; a game
+// saved before the pieces): Box3D makes that of its brushes' convex pieces.
 [[nodiscard]] bool isBody(const edict_t* ent);
 // Its density (vr_geomod_door_density).
 [[nodiscard]] float bodyDensity();
+// geomoddoors2: a broken door's piece ("vr_door_bit", vr_geomoddoors_frac.hpp's model); a small one (cosmetic: not
+// solid, it meets the level alone in Box3D, fades); its density (bodyDensity times its door's material's: wood 1x,
+// unknown 1.5x, metal and dirt 3x, stone 4.4x); the door leaf it is of (its submodel; a whole body: its model index).
+// Box3D's rule: the bodies of one break from different leaves don't meet for wayOutTime (a double door's leaves are
+// made interlocked); a leaf's own pieces always do (they are cut from it: they touch, they don't overlap).
+[[nodiscard]] bool  isBit(const edict_t* ent);
+[[nodiscard]] bool  bitCosmetic(const edict_t* ent);
+[[nodiscard]] float bitDensity(const edict_t* ent);
+[[nodiscard]] int   leafOf(const edict_t* ent);
 // A door's body just made (its first wayOutTime seconds): its way out of its doorway, the box round where it stood
 // stretched along its thin axis as far as the world lets it go (4 units the other way; 8 over its top, 4 round its
 // sides). Box3D lets go of the level's contacts in it that don't hold it up (its door's grooves, the lintel, the jambs'
@@ -110,6 +135,16 @@ struct Stats
     int       lastBody{0};        // ... its first body
     float     lastFrameGone{0.f}; // the last frame check's share (the last group checked)
     glm::vec3 lastThrow{0.f};     // the last body's velocity as made
+    int       bits{0};            // pieces made (geomoddoors2) ...
+    int       cosmetic{0};        // ... of which small (not solid, fading)
+    int       lastPieces{0};      // the last leaf broken: its pieces
+    int       rebroken{0};        // pieces broken again
+    int       lastRebreak{0};     // ... the last one's pieces
+    int       faded{0};           // small pieces faded and gone
+    int       silenced{0};        // door pieces whose sounds were stopped as they came off
+    glm::vec3 lastBlast{0.f};     // the last blast's origin (blast)
+    float     lastBreakMs{0.f};   // the last frame's breaks (their pieces made, their models built), main thread
+    float     worstBreakMs{0.f};  // ... the most since the map's load
 };
 [[nodiscard]] const Stats& stats();
 

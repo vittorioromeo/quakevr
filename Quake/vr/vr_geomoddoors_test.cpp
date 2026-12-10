@@ -5,18 +5,28 @@
 //              ...) are too small; a player's box can't pass the first double door. A trigger_counter (count 5) is made
 //              its master's target: what it fires is counted.
 //   key     -- the door *17 given a key (vr_itemId) for a moment: a blast of 500 at it leaves it standing; taken away.
-//   blast   -- a rocket's blast (120) 8 units before the first double door: both pieces off at the frame's end (inert:
-//              not solid, not drawn, used no more), two bodies (Box3D props) of their models thrown away from the blast,
-//              the counter used once (5 -> 4); the doorway passes a player's box both ways; a second blast there does
-//              nothing more (the counter still 4). The bodies watched (geomoddoors: bodies at rest).
-//   rest    -- the bodies at rest away from the doorway, inside the map.
+//   blast   -- a rocket's blast (120) 8 units before the first double door: both leaves off at the frame's end (inert:
+//              not solid, not drawn, used no more, their sounds stopped), each broken into 6 to 8 pieces (geomoddoors2:
+//              solid Box3D props of their own models) thrown away from the blast, the counter used once (5 -> 4); the
+//              doorway no longer shut by the door; a second blast there does nothing more to the door (the counter
+//              still 4). The pieces watched (geomoddoors: bodies at rest).
+//   rest    -- the pieces at rest (on the ground, Box3D's), inside the map.
+//   block   -- a resting solid piece stops a player's box and a missile's trace (Quake's collision: SOLID_BBOX).
+//   rocketbit / rocketbitcheck -- a real rocket fired at it bursts on it (the blast within 64 units of it, the rocket
+//              gone), not past it.
+//   rebreak -- a blast at a piece breaks it again (3 or 4 pieces, solid), a blast at one of those again: the last
+//              break's pieces are debris (not solid, vr_rigid 1).
+//   fade    -- (once "debris gone") the debris faded and removed.
+//   sound / soundoff / soundcheck -- the door *5 opened (its movement's sound playing), blown off while it moves: its
+//              sound stops (svc_stopsound) and stays stopped.
 //   frame   -- the door *38's frame carved: its top first (under vr_geomod_door_frame: it stays), then its sides (over:
-//              it falls out at the frame check, one body, its counter of fell 1).
-//   loaded  -- after save and load: the first double door and *38 still off (no solid entity draws their models), their
-//              bodies there and Box3D's props again.
+//              it falls out at the frame check, in pieces, its counter of fell 1).
+//   loaded  -- after save and load: the first double door and *38 still off (no solid entity draws their models), as
+//              many pieces as before the save, each Box3D's prop again.
 //   keyreal -- (any map) the first door needing a key there: the blow command and a blast of 500 leave it standing.
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -29,14 +39,17 @@
 #include "console.h"
 #include "world.h"
 #include "gl_model.h"
+#include "q_sound.h"
 #include "Zancle/Container/Vector.hpp"
-#include "tunables/vr_tunables_misc_g.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
 #include "vr_deform.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
+#include "vr_geomoddoors_frac.hpp"
 #include "vr_geomodx_test.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -49,6 +62,20 @@ namespace
 {
 
 constexpr const char* counterName = "gmdoors_counter";
+
+// What the phases hand on to the later ones.
+struct Carry
+{
+    int       bit{0};       // block: the resting solid piece
+    glm::vec3 bitAt{0.f};   // ... where it lies
+    int       rocket{0};    // rocketbit: the rocket
+    int       debris{0};    // rebreak: the debris made
+    int       soundDoor{0}; // sound: the door *5's master
+    int       pieces[maxPieces]{};
+    int       pieceCount{0};
+    int       savedBits{-1}; // frame: the pieces before the save
+};
+Carry carry; // seat-shared: the self-test's, between its phases
 
 // The group whose master draws `model` ("*1"); null if none stands.
 [[nodiscard]] const Group* groupOf(const za::Vector<Group>& gs, const char* model)
@@ -63,30 +90,51 @@ constexpr const char* counterName = "gmdoors_counter";
     return nullptr;
 }
 
-// The entities drawing brush model `model` ("*1"): standing doors (SOLID_BSP) and bodies.
-void drawers(const char* model, int& doors, int& bodies, edict_t** body)
+// The standing doors (SOLID_BSP) drawing brush model `model` ("*1").
+[[nodiscard]] int doorsDrawing(const char* model)
 {
-    doors = bodies = 0;
+    int doors = 0;
     progs::forEachEdict(1,
                         [&](edict_t* e)
     {
-        if (!e->v.modelindex || strcmp(PR_GetString(e->v.model), model) != 0)
-        {
-            return;
-        }
-        if (static_cast<int>(e->v.solid) == SOLID_BSP)
+        if (e->v.modelindex && !strcmp(PR_GetString(e->v.model), model) && static_cast<int>(e->v.solid) == SOLID_BSP)
         {
             doors++;
         }
-        if (isBody(e))
-        {
-            bodies++;
-            if (body)
-            {
-                *body = e;
-            }
-        }
     });
+    return doors;
+}
+
+// The pieces of door *sub (0: any) after `depth` breaks (-1: any).
+struct Bits
+{
+    int                  count{0}, solid{0}, cosmetic{0};
+    za::Vector<edict_t*> all;
+};
+[[nodiscard]] Bits bitsOf(int sub, int depth = -1)
+{
+    Bits b;
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        frac::Recipe r;
+        if (e->free || !isBit(e) || !frac::parse(PR_GetString(e->v.model), r) || (sub && r.sub != sub) ||
+            (depth >= 0 && r.depth != depth))
+        {
+            return;
+        }
+        b.count++;
+        b.solid += static_cast<int>(e->v.solid) == SOLID_BBOX ? 1 : 0;
+        b.cosmetic += bitCosmetic(e) ? 1 : 0;
+        b.all.pushBack(e);
+    });
+    return b;
+}
+
+[[nodiscard]] int depthOf(const edict_t* e)
+{
+    frac::Recipe r;
+    return frac::parse(PR_GetString(e->v.model), r) ? r.depth : -1;
 }
 
 [[nodiscard]] float counterCount()
@@ -104,11 +152,12 @@ void drawers(const char* model, int& doors, int& bodies, edict_t** body)
     return out;
 }
 
-// Whether Quake's player box passes from `a` to `b` (the world and the solid entities, the player passed).
-[[nodiscard]] bool boxPasses(const glm::vec3& a, const glm::vec3& b, edict_t* pl)
+// Whether Quake's player box passes from `a` to `b`: `type` MOVE_NORMAL (the world and the solid entities, the player
+// passed) or MOVE_NOMONSTERS (the world and the doors: the pieces aside).
+[[nodiscard]] bool boxPasses(const glm::vec3& a, const glm::vec3& b, edict_t* pl, int type = MOVE_NORMAL)
 {
     vec3_t        s{a.x, a.y, a.z}, e{b.x, b.y, b.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
-    const trace_t tr = SV_Move(s, mins, maxs, e, MOVE_NORMAL, pl);
+    const trace_t tr = SV_Move(s, mins, maxs, e, type, pl);
     return !tr.startsolid && !tr.allsolid && tr.fraction >= 1.f;
 }
 
@@ -146,18 +195,239 @@ void blastAt(const glm::vec3& at, float damage, edict_t* pl)
     return SV_PointContents(pa) == CONTENTS_EMPTY ? a : b;
 }
 
-// The model names of the pieces of group `g`.
-[[nodiscard]] const char* pieceModel(const Group& g, int i)
-{
-    return PR_GetString(EDICT_NUM(g.pieces[i])->v.model);
-}
-
 [[nodiscard]] bool carve(const deform::Carve& s, const char* what)
 {
     deform::WorldCarveStats st;
     const bool              ok = deform::carveWorld(s, 2, st) && st.made > 0;
     Con_Printf("geomoddoors: carved %s: %d promoted, %d cut, %d made\n", what, st.promoted, st.cut, st.made);
     return ok;
+}
+
+[[nodiscard]] glm::vec3 middleOf(const edict_t* e)
+{
+    return (geom::vec(e->v.absmin) + geom::vec(e->v.absmax)) * 0.5f;
+}
+
+// A horizontal way to `e` along which a missile's trace from `reach` units out starts clear and meets it first; false:
+// none of the four.
+[[nodiscard]] bool clearSide(edict_t* e, edict_t* pl, float reach, glm::vec3& from)
+{
+    const glm::vec3 c = middleOf(e);
+    for (const glm::vec3 d :
+         {glm::vec3{1.f, 0.f, 0.f}, glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}, glm::vec3{0.f, -1.f, 0.f}})
+    {
+        const glm::vec3 p = c + d * reach;
+        vec3_t          s{p.x, p.y, p.z}, to{c.x, c.y, c.z};
+        const trace_t   tr = SV_Move(s, vec3_origin, vec3_origin, to, MOVE_MISSILE, pl);
+        if (!tr.startsolid && tr.ent == e)
+        {
+            from = p;
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether the client plays a sound on entity `num`.
+[[nodiscard]] bool playing(int num)
+{
+    for (int i = 0; i < total_channels && i < MAX_CHANNELS; i++)
+    {
+        if (snd_channels[i].sfx && snd_channels[i].entnum == num)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] edict_t* solidOf(int depth)
+{
+    for (edict_t* e : bitsOf(0, depth).all)
+    {
+        if (static_cast<int>(e->v.solid) == SOLID_BBOX)
+        {
+            return e;
+        }
+    }
+    return nullptr;
+}
+
+void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl)
+{
+    const glm::vec3 at   = blastSpot(g);
+    const char*     m0   = PR_GetString(EDICT_NUM(g.pieces[0])->v.model);
+    const char*     m1   = PR_GetString(EDICT_NUM(g.pieces[1])->v.model);
+    const int       made = stats().bodies, silenced = stats().silenced;
+    blastAt(at, 120.f, pl);
+    t.check(doorsDrawing(m0) == 0 && doorsDrawing(m1) == 0, name, "both leaves off: no door draws them");
+    const Bits b0 = bitsOf(atoi(m0 + 1)), b1 = bitsOf(atoi(m1 + 1));
+    Con_Printf("geomoddoors: %s in %d pieces (%d solid), %s in %d (%d solid)\n", m0, b0.count, b0.solid, m1, b1.count, b1.solid);
+    t.check(b0.count >= 6 && b0.count <= 8 && b1.count >= 6 && b1.count <= 8, name, "each leaf broken into 6 to 8 pieces");
+    Con_Printf("geomoddoors: the break took %.2f ms (main thread: its pieces made, their models built)\n",
+               static_cast<double>(stats().lastBreakMs));
+    t.check(stats().blown == 1 && stats().bodies == made + b0.count + b1.count, name, "one group blown, its pieces");
+    for (int i = 0; i < g.count; i++)
+    {
+        const edict_t* e = EDICT_NUM(g.pieces[i]);
+        t.check(static_cast<int>(e->v.solid) == SOLID_NOT && e->v.modelindex == 0.f &&
+                    static_cast<int>(e->v.movetype) == MOVETYPE_NONE,
+                name,
+                "a leaf left inert (not solid, not drawn, still)");
+    }
+    t.check(stats().silenced >= silenced + 2, name, "the leaves' sounds stopped as they came off");
+    bool solidProps = b0.solid == b0.count && b1.solid == b1.count;
+    for (edict_t* e : b0.all)
+    {
+        solidProps = solidProps && static_cast<int>(e->v.movetype) == MOVETYPE_BOUNCE &&
+                     progs::fieldFloat(e, progs::fields().vr_rigid) == 2.f;
+    }
+    t.check(solidProps, name, "the pieces are solid rigid bodies (SOLID_BBOX, vr_rigid 2: Box3D's)");
+    const glm::vec3 c    = (g.lo + g.hi) * 0.5f;
+    const float     away = (c[g.thin] - at[g.thin]) * stats().lastThrow[g.thin];
+    t.check(away > 0.f && glm::length(stats().lastThrow) > 100.f, name, "thrown away from the blast");
+    t.check(stats().fired == 1 && counterCount() == 4.f, name, "its target fired once (the counter 5 -> 4)");
+    glm::vec3 p, q;
+    doorway(g, p, q);
+    t.check(boxPasses(p, q, pl, MOVE_NOMONSTERS) && boxPasses(q, p, pl, MOVE_NOMONSTERS),
+            name,
+            "the door no longer shuts its doorway");
+    blastAt(at, 120.f, pl);
+    t.check(stats().fired == 1 && stats().blown == 1 && counterCount() == 4.f, name, "a second blast there fires nothing more");
+}
+
+void blockPhase(testkit::Tally& t, const char* name, edict_t* pl)
+{
+    edict_t*  e = nullptr;
+    glm::vec3 from{0.f};
+    for (edict_t* s : bitsOf(0).all)
+    {
+        if (!e && static_cast<int>(s->v.solid) == SOLID_BBOX && clearSide(s, pl, 64.f, from))
+        {
+            e = s;
+        }
+    }
+    t.check(e != nullptr, name, "a solid piece a missile's trace meets first");
+    if (!e)
+    {
+        return;
+    }
+    const glm::vec3 c = middleOf(e);
+    Con_Printf("geomoddoors: piece %d (%s) at %.0f %.0f %.0f, box %.0f %.0f %.0f\n",
+               NUM_FOR_EDICT(e),
+               PR_GetString(e->v.model),
+               c.x,
+               c.y,
+               c.z,
+               e->v.size[0],
+               e->v.size[1],
+               e->v.size[2]);
+    // A player's box walking into it at its own height, from as near as it starts clear.
+    const glm::vec3 way   = glm::normalize(glm::vec3{from.x - c.x, from.y - c.y, 0.f});
+    const float     half  = 0.5f * za::max(e->v.size[0], e->v.size[1]);
+    bool            tried = false, blocked = false;
+    for (int k = 0; k < 12 && !tried; k++)
+    {
+        const float reach = 20.f + 16.f * static_cast<float>(k % 4);
+        glm::vec3   p     = c + way * (reach + half);
+        p.z               = c.z + 8.f * static_cast<float>(k / 4); // (its middle, then higher: clear of the floor)
+        glm::vec3 q       = c - way * half;
+        q.z               = p.z;
+        vec3_t        ps{p.x, p.y, p.z}, qs{q.x, q.y, q.z}, mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
+        const trace_t w = SV_Move(ps, mins, maxs, qs, MOVE_NORMAL, pl);
+        if (!w.startsolid)
+        {
+            tried   = true;
+            blocked = w.fraction < 1.f && w.ent && isBit(w.ent);
+            Con_Printf("geomoddoors: a player's box from %.0f %.0f %.0f stopped at %.2f by %s\n",
+                       p.x,
+                       p.y,
+                       p.z,
+                       w.fraction,
+                       w.ent ? PR_GetString(w.ent->v.classname) : "nothing");
+        }
+    }
+    t.check(tried && blocked, name, "a player's box walking into it stops at it (or at a piece beside it)");
+    carry.bit   = NUM_FOR_EDICT(e);
+    carry.bitAt = c;
+}
+
+void rebreakPhase(testkit::Tally& t, const char* name, edict_t* pl)
+{
+    edict_t* one = solidOf(1);
+    t.check(one != nullptr, name, "a first break's piece");
+    if (one)
+    {
+        const int rebroken = stats().rebroken, num = NUM_FOR_EDICT(one);
+        blastAt(middleOf(one), 150.f, pl);
+        Con_Printf("geomoddoors: rebreak: %d broken, the last in %d\n", stats().rebroken - rebroken, stats().lastRebreak);
+        t.check(stats().rebroken > rebroken && stats().lastRebreak >= 3 && stats().lastRebreak <= 4,
+                name,
+                "a blast at it breaks it again (3 or 4 pieces)");
+        const edict_t* gone = EDICT_NUM(num);
+        t.check(gone->free || !isBit(gone) || depthOf(gone) != 1, name, "the piece itself gone");
+        const Bits two = bitsOf(0, 2);
+        t.check(two.count >= 3 && two.solid == two.count, name, "its pieces solid (a second break's)");
+    }
+    edict_t* second = solidOf(2);
+    t.check(second != nullptr, name, "a second break's piece");
+    if (second)
+    {
+        blastAt(middleOf(second), 150.f, pl);
+        const Bits three = bitsOf(0, 3);
+        Con_Printf("geomoddoors: the last break: %d pieces, %d debris\n", three.count, three.cosmetic);
+        bool loose = three.count >= 3 && three.cosmetic == three.count;
+        for (edict_t* e : three.all)
+        {
+            loose = loose && static_cast<int>(e->v.solid) == SOLID_NOT &&
+                    progs::fieldFloat(e, progs::fields().vr_rigid) == 1.f;
+        }
+        t.check(loose, name, "the last break's pieces are debris (not solid, vr_rigid 1)");
+        carry.debris = three.count;
+    }
+}
+
+void framePhase(testkit::Tally& t, const char* name, const Group* f)
+{
+    t.check(f && f->stay == Stay::No, name, "the door *38 can come off");
+    if (!f)
+    {
+        return;
+    }
+    const Group g     = *f;
+    const float x     = (g.lo.x + g.hi.x) * 0.5f;
+    int         n     = 0;
+    const float gone0 = frameGone(g, &n);
+    Con_Printf("geomoddoors: *38's frame: %d points, %.0f%% gone\n", n, gone0 * 100.f);
+    t.check(n >= 8 && gone0 == 0.f, name, "its frame whole");
+    deform::Carve top;
+    top.kind   = deform::ShapeKind::Cylinder;
+    top.a      = glm::dvec3{x, g.lo.y - 16.f, g.hi.z + 8.f};
+    top.b      = glm::dvec3{x, g.hi.y + 16.f, g.hi.z + 8.f};
+    top.radius = 18.0;
+    t.check(carve(top, "its top"), name, "its top carved");
+    serverFrame();
+    const float gone1 = frameGone(g, &n);
+    Con_Printf("geomoddoors: *38's frame after its top: %.0f%% gone\n", gone1 * 100.f);
+    t.check(gone1 > 0.f && gone1 < static_cast<float>(vr_geomod_door_frame.value) && doorsDrawing("*38") == 1 &&
+                stats().fell == 0,
+            name,
+            "the top alone: under the share, it stays");
+    for (const float y : {g.lo.y - 10.f, g.hi.y + 10.f})
+    {
+        deform::Carve side;
+        side.kind   = deform::ShapeKind::Cylinder;
+        side.a      = glm::dvec3{x, y, g.lo.z + 2.f};
+        side.b      = glm::dvec3{x, y, g.hi.z + 4.f};
+        side.radius = 18.0;
+        t.check(carve(side, "a side"), name, "a side carved");
+    }
+    serverFrame();
+    Con_Printf("geomoddoors: *38's frame after its sides: %.0f%% gone\n", stats().lastFrameGone * 100.f);
+    const int pieces = bitsOf(38).count;
+    t.check(stats().fell == 1 && doorsDrawing("*38") == 0 && pieces >= 6 && pieces <= 8,
+            name,
+            "its sides too: it falls out (in pieces)");
 }
 
 QVR_DEBUG_CMD void test_f()
@@ -170,7 +440,8 @@ QVR_DEBUG_CMD void test_f()
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
-            "vr_geomoddoors_test before|key|blast|rest|frame|loaded|rocket|rocketcheck|keyreal: a game you host on e1m1, vr_geomod 1\n");
+            "vr_geomoddoors_test before|key|blast|rest|block|rocketbit|rocketbitcheck|rebreak|fade|sound|soundoff|"
+            "soundcheck|frame|loaded|rocket|rocketcheck|keyreal: a game you host on e1m1, vr_geomod 1\n");
         t.check(false, name, "not hosting e1m1");
         t.verdict(name);
         return;
@@ -227,8 +498,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(g && g->stay == Stay::No, name, "the door *17 can come off");
         if (g)
         {
-            const int ofs    = progs::fields().vr_itemId;
-            const int master = g->master;
+            const int ofs = progs::fields().vr_itemId;
             for (int i = 0; i < g->count; i++)
             {
                 progs::fieldFloat(EDICT_NUM(g->pieces[i]), ofs) = 1.f;
@@ -239,14 +509,13 @@ QVR_DEBUG_CMD void test_f()
             t.check(k && k->stay == Stay::Key, name, "given a key it needs it");
             const int blown = stats().blown;
             blastAt(blastSpot(*g), 500.f, pl);
-            int doors = 0, bodies = 0;
-            drawers("*17", doors, bodies, nullptr);
-            t.check(stats().blown == blown && doors == 1 && bodies == 0, name, "a blast of 500 leaves the key door standing");
+            t.check(stats().blown == blown && doorsDrawing("*17") == 1 && bitsOf(17).count == 0,
+                    name,
+                    "a blast of 500 leaves the key door standing");
             for (int i = 0; i < g->count; i++)
             {
                 progs::fieldFloat(EDICT_NUM(g->pieces[i]), ofs) = 0.f;
             }
-            (void)master;
         }
     }
     else if (!strcmp(phase, "blast"))
@@ -254,137 +523,141 @@ QVR_DEBUG_CMD void test_f()
         t.check(a != nullptr, name, "the first double door stands");
         if (a)
         {
-            const Group     g    = *a;
-            const glm::vec3 at   = blastSpot(g);
-            const char*     m0   = pieceModel(g, 0);
-            const char*     m1   = pieceModel(g, 1);
-            const int       made = stats().bodies;
-            blastAt(at, 120.f, pl);
-            int      doors = 0, bodies = 0;
-            edict_t* b0 = nullptr;
-            edict_t* b1 = nullptr;
-            drawers(m0, doors, bodies, &b0);
-            t.check(doors == 0 && bodies == 1, name, "the first piece off: no door draws it, a body does");
-            drawers(m1, doors, bodies, &b1);
-            t.check(doors == 0 && bodies == 1, name, "the second piece off");
-            t.check(stats().blown == 1 && stats().bodies == made + 2, name, "one group blown, two bodies");
-            for (int i = 0; i < g.count; i++)
-            {
-                const edict_t* e = EDICT_NUM(g.pieces[i]);
-                t.check(static_cast<int>(e->v.solid) == SOLID_NOT && e->v.modelindex == 0.f &&
-                            static_cast<int>(e->v.movetype) == MOVETYPE_NONE,
-                        name,
-                        "a piece left inert (not solid, not drawn, still)");
-            }
-            t.check(b0 && b1 && static_cast<int>(b0->v.movetype) == MOVETYPE_BOUNCE &&
-                        progs::fieldFloat(b0, progs::fields().vr_rigid) != 0.f,
-                    name,
-                    "the bodies are rigid bodies (Box3D's at the frame's end)");
-            const glm::vec3 c    = (g.lo + g.hi) * 0.5f;
-            const float     away = (c[g.thin] - at[g.thin]) * stats().lastThrow[g.thin];
-            Con_Printf("geomoddoors: thrown at %.0f %.0f %.0f from %.0f %.0f %.0f\n",
-                       stats().lastThrow.x,
-                       stats().lastThrow.y,
-                       stats().lastThrow.z,
-                       at.x,
-                       at.y,
-                       at.z);
-            t.check(away > 0.f && glm::length(stats().lastThrow) > 100.f, name, "thrown away from the blast");
-            t.check(stats().fired == 1 && counterCount() == 4.f, name, "its target fired once (the counter 5 -> 4)");
-            glm::vec3 p, q;
-            doorway(g, p, q);
-            t.check(boxPasses(p, q, pl) && boxPasses(q, p, pl), name, "a player's box passes the doorway both ways");
-            blastAt(at, 120.f, pl);
-            t.check(stats().fired == 1 && stats().blown == 1 && counterCount() == 4.f,
-                    name,
-                    "a second blast there fires nothing more");
+            blastPhase(t, name, *a, pl);
         }
     }
     else if (!strcmp(phase, "rest"))
     {
-        int      doors = 0, bodies = 0;
-        edict_t* b = nullptr;
-        for (const char* m : {"*1", "*2"})
+        const Bits b      = bitsOf(0);
+        int        ground = 0, inMap = 0, props = 0;
+        for (edict_t* e : b.all)
         {
-            drawers(m, doors, bodies, &b);
-            if (!b)
-            {
-                t.check(false, name, "a body");
-                continue;
-            }
-            const glm::vec3 lo = geom::vec(b->v.absmin), hi = geom::vec(b->v.absmax);
-            const glm::vec3 mid = (lo + hi) * 0.5f;
-            Con_Printf("geomoddoors: %s's body at rest round %.0f %.0f %.0f (box %.0f %.0f %.0f .. %.0f %.0f %.0f)\n",
-                       m,
-                       mid.x,
-                       mid.y,
-                       mid.z,
-                       lo.x,
-                       lo.y,
-                       lo.z,
-                       hi.x,
-                       hi.y,
-                       hi.z);
-            // the double door stood at 208..256 512..640 0..128
-            const bool off = mid.x < 200.f || mid.x > 264.f || hi.z - lo.z < 100.f;
-            t.check(off, name, "a body at rest off the doorway (or lying down)");
-            t.check(mid.z > -64.f && mid.z < 160.f, name, "a body at rest inside the map, near the floor");
-            t.check((static_cast<int>(b->v.flags) & FL_ONGROUND) != 0, name, "a body asleep");
-            t.check(box3d::isBox3DProp(NUM_FOR_EDICT(b)), name, "a body Box3D's prop");
+            const glm::vec3 mid = middleOf(e);
+            ground += (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0 ? 1 : 0;
+            inMap += mid.z > -64.f && mid.z < 160.f ? 1 : 0;
+            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) ? 1 : 0;
         }
+        Con_Printf("geomoddoors: %d pieces: %d at rest, %d near the floor, %d Box3D's\n", b.count, ground, inMap, props);
+        t.check(b.count >= 12, name, "the pieces there");
+        t.check(ground == b.count, name, "every piece at rest");
+        t.check(inMap == b.count, name, "every piece inside the map, near the floor");
+        t.check(props == b.count, name, "every piece Box3D's prop");
+    }
+    else if (!strcmp(phase, "block"))
+    {
+        blockPhase(t, name, pl);
+    }
+    else if (!strcmp(phase, "rocketbit"))
+    {
+        edict_t*  e = carry.bit ? EDICT_NUM(carry.bit) : nullptr;
+        glm::vec3 from{0.f};
+        t.check(e && !e->free && isBit(e) && clearSide(e, pl, 96.f, from), name, "the piece from the last phase");
+        edict_t* r = e ? geomodx::fireMissile(pl, "W_FireRocket") : nullptr;
+        t.check(r != nullptr, name, "a rocket fired");
+        if (e && r)
+        {
+            const glm::vec3 c = middleOf(e);
+            geom::store(from, r->v.origin);
+            geom::store(glm::normalize(c - from) * 1000.f, r->v.velocity);
+            SV_LinkEdict(r, false);
+            carry.rocket = NUM_FOR_EDICT(r);
+            carry.bitAt  = c;
+        }
+    }
+    else if (!strcmp(phase, "rocketbitcheck"))
+    {
+        const edict_t* r = carry.rocket ? EDICT_NUM(carry.rocket) : nullptr;
+        float          d = 1e9f;
+        for (edict_t* e : bitsOf(0).all)
+        {
+            const glm::vec3 at = glm::clamp(stats().lastBlast, geom::vec(e->v.absmin), geom::vec(e->v.absmax));
+            d                  = za::min(d, glm::distance(at, stats().lastBlast));
+        }
+        Con_Printf("geomoddoors: the rocket burst %.0f units from the piece it was fired at, %.0f from a piece's box\n",
+                   glm::distance(stats().lastBlast, carry.bitAt),
+                   d);
+        t.check(r && (r->free || static_cast<int>(r->v.movetype) == MOVETYPE_NONE ||
+                      static_cast<int>(r->v.solid) == SOLID_NOT),
+                name,
+                "the rocket burst");
+        t.check(d < 16.f, name, "it burst on a piece (it did not pass through)");
+    }
+    else if (!strcmp(phase, "rebreak"))
+    {
+        rebreakPhase(t, name, pl);
+    }
+    else if (!strcmp(phase, "fade"))
+    {
+        const Bits three = bitsOf(0, 3);
+        Con_Printf("geomoddoors: %d faded, %d of the last break left\n", stats().faded, three.count);
+        t.check(stats().faded >= carry.debris && carry.debris > 0 && three.count == 0, name, "the debris faded and gone");
+    }
+    else if (!strcmp(phase, "sound"))
+    {
+        const Group* g = groupOf(gs, "*5");
+        t.check(g && g->stay == Stay::No, name, "the door *5 stands");
+        if (g)
+        {
+            edict_t*  m    = EDICT_NUM(g->master);
+            const int self = pr_global_struct->self, other = pr_global_struct->other;
+            pr_global_struct->time  = qcvm->time;
+            pr_global_struct->self  = EDICT_TO_PROG(m);
+            pr_global_struct->other = EDICT_TO_PROG(pl);
+            (void)progs::setGlobalEnt("activator", pl);
+            PR_ExecuteProgram(m->v.use);
+            pr_global_struct->self  = self;
+            pr_global_struct->other = other;
+            carry.soundDoor         = g->master;
+            carry.pieceCount        = g->count;
+            for (int i = 0; i < g->count; i++)
+            {
+                carry.pieces[i] = g->pieces[i];
+            }
+            t.check(glm::length(geom::vec(m->v.velocity)) > 0.f, name, "it opens (moves)");
+        }
+    }
+    else if (!strcmp(phase, "soundoff"))
+    {
+        const bool heard = carry.soundDoor && playing(carry.soundDoor);
+        Con_Printf("geomoddoors: the door %d %s (sound %s)\n",
+                   carry.soundDoor,
+                   heard ? "plays its sound" : "is silent",
+                   shm ? "on" : "off");
+        t.check(!shm || heard, name, "the moving door plays its sound");
+        const int silenced = stats().silenced;
+        t.check(carry.soundDoor && detach(carry.soundDoor, geom::vec(pl->v.origin), 1.f, Why::Command, pl),
+                name,
+                "blown off while it moves");
+        t.check(stats().silenced == silenced + carry.pieceCount, name, "its sounds stopped");
+    }
+    else if (!strcmp(phase, "soundcheck"))
+    {
+        bool quiet = carry.pieceCount > 0;
+        for (int i = 0; i < carry.pieceCount; i++)
+        {
+            quiet = quiet && !playing(carry.pieces[i]);
+        }
+        t.check(quiet, name, "its sound stays stopped");
     }
     else if (!strcmp(phase, "frame"))
     {
-        const Group* f = groupOf(gs, "*38");
-        t.check(f && f->stay == Stay::No, name, "the door *38 can come off");
-        if (f)
-        {
-            const Group g     = *f;
-            const float x     = (g.lo.x + g.hi.x) * 0.5f;
-            int         n     = 0;
-            const float gone0 = frameGone(g, &n);
-            Con_Printf("geomoddoors: *38's frame: %d points, %.0f%% gone\n", n, gone0 * 100.f);
-            t.check(n >= 8 && gone0 == 0.f, name, "its frame whole");
-            deform::Carve top;
-            top.kind   = deform::ShapeKind::Cylinder;
-            top.a      = glm::dvec3{x, g.lo.y - 16.f, g.hi.z + 8.f};
-            top.b      = glm::dvec3{x, g.hi.y + 16.f, g.hi.z + 8.f};
-            top.radius = 18.0;
-            t.check(carve(top, "its top"), name, "its top carved");
-            serverFrame();
-            const float gone1 = frameGone(g, &n);
-            Con_Printf("geomoddoors: *38's frame after its top: %.0f%% gone\n", gone1 * 100.f);
-            int doors = 0, bodies = 0;
-            drawers("*38", doors, bodies, nullptr);
-            t.check(gone1 > 0.f && gone1 < static_cast<float>(vr_geomod_door_frame.value) && doors == 1 && stats().fell == 0,
-                    name,
-                    "the top alone: under the share, it stays");
-            for (const float y : {g.lo.y - 10.f, g.hi.y + 10.f})
-            {
-                deform::Carve side;
-                side.kind   = deform::ShapeKind::Cylinder;
-                side.a      = glm::dvec3{x, y, g.lo.z + 2.f};
-                side.b      = glm::dvec3{x, y, g.hi.z + 4.f};
-                side.radius = 18.0;
-                t.check(carve(side, "a side"), name, "a side carved");
-            }
-            serverFrame();
-            Con_Printf("geomoddoors: *38's frame after its sides: %.0f%% gone\n", stats().lastFrameGone * 100.f);
-            drawers("*38", doors, bodies, nullptr);
-            t.check(stats().fell == 1 && doors == 0 && bodies == 1, name, "its sides too: it falls out (one body)");
-        }
+        framePhase(t, name, groupOf(gs, "*38"));
+        carry.savedBits = bitsOf(0).count;
     }
     else if (!strcmp(phase, "loaded"))
     {
-        for (const char* m : {"*1", "*2", "*38"})
+        t.check(doorsDrawing("*1") == 0 && doorsDrawing("*2") == 0 && doorsDrawing("*38") == 0,
+                name,
+                "still off their hinges after the load");
+        const Bits b     = bitsOf(0);
+        int        props = 0;
+        for (edict_t* e : b.all)
         {
-            int      doors = 0, bodies = 0;
-            edict_t* b = nullptr;
-            drawers(m, doors, bodies, &b);
-            Con_Printf("geomoddoors: %s after the load: %d standing, %d bodies\n", m, doors, bodies);
-            t.check(doors == 0 && bodies == 1, name, "still off its hinges after the load, its body there");
-            t.check(b && box3d::isBox3DProp(NUM_FOR_EDICT(b)), name, "its body Box3D's again");
+            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) ? 1 : 0;
         }
+        Con_Printf("geomoddoors: after the load %d pieces (%d before the save), %d Box3D's\n", b.count, carry.savedBits, props);
+        t.check(b.count > 0 && b.count == carry.savedBits, name, "the pieces there as saved");
+        t.check(props == b.count, name, "each Box3D's again");
         t.check(!groupOf(gs, "*1") && !groupOf(gs, "*38"), name, "no group of them stands");
     }
     else if (!strcmp(phase, "rocket"))
@@ -408,7 +681,7 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "rocketcheck"))
     {
         t.check(!groupOf(gs, "*1"), name, "the rocket blew the first double door off its hinges");
-        t.check(geomoddoors::stats().blown >= 1 && geomoddoors::stats().bodies >= 2, name, "two bodies thrown");
+        t.check(stats().blown >= 1 && stats().bodies >= 12, name, "its leaves broken in pieces");
     }
     else if (!strcmp(phase, "keyreal"))
     {
@@ -431,7 +704,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else
     {
-        Con_Printf("vr_geomoddoors_test before|key|blast|rest|frame|loaded|keyreal\n");
+        Con_Printf("vr_geomoddoors_test: no such phase\n");
         t.check(false, name, "no such phase");
     }
     t.verdict(name);

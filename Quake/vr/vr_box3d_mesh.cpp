@@ -642,51 +642,15 @@ void settleMesh()
 
 namespace
 {
-// The solid leaves of a brush model's hull 0 (the drawn brushes' space, split by the BSP), each a convex region.
-void solidLeaves(const hull_t& hull, int num, za::Vector<HalfSpace>& path, float m2u, za::Vector<b3HullData*>& out, int depth)
-{
-    if (num < 0)
-    {
-        if (num == CONTENTS_SOLID)
-        {
-            const za::Vector<b3Vec3> points = corners(path, m2u);
-            if (points.size() >= 4)
-            {
-                if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
-                {
-                    out.pushBack(h);
-                }
-            }
-        }
-        return;
-    }
-    if (depth > 100 || num > hull.lastclipnode)
-    {
-        return;
-    }
-    const mclipnode_t& node  = hull.clipnodes[num];
-    const mplane_t&    plane = hull.planes[node.planenum];
-    const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
-    path.pushBack({-n, -static_cast<double>(plane.dist)}); // in front: dot(n, p) >= dist
-    solidLeaves(hull, node.children[0], path, m2u, out, depth + 1);
-    path.back() = {n, static_cast<double>(plane.dist)}; // behind
-    solidLeaves(hull, node.children[1], path, m2u, out, depth + 1);
-    path.popBack();
-}
-} // namespace
-
-namespace
-{
 // A brush model's convex pieces (its hull 0's solid leaves, else its bounds): reads only the model and the world's
 // scale, so the pool can make several models' at once (prebuildMoverHulls), the same pieces as on the main thread.
 [[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model)
 {
     za::Vector<b3HullData*> hulls;
-    const hull_t&           hull = model->hulls[0];
     // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
     // pieces chained: its solid leaves would be many more)
-    const bool group = brushes::forEachPart(model,
-                                            [&](const za::Vector<glm::dvec4>& planes)
+    const bool                        group = brushes::forEachPart(model,
+                                                                   [&](const za::Vector<glm::dvec4>& planes)
     {
         za::Vector<HalfSpace> path;
         for (const glm::dvec4& p : planes)
@@ -702,17 +666,21 @@ namespace
             }
         }
     });
-    if (!group && hull.clipnodes && hull.planes)
+    za::Vector<za::Vector<HalfSpace>> leaves;
+    if (!group)
     {
-        za::Vector<HalfSpace> path;
-        for (int i = 0; i < 3; i++) // the model's bounds close the leaves open to the outside
+        hullleaves::solidLeaves(model, leaves);
+    }
+    for (const za::Vector<HalfSpace>& leaf : leaves)
+    {
+        const za::Vector<b3Vec3> points = corners(leaf, world->m2u);
+        if (points.size() >= 4)
         {
-            glm::dvec3 n{0.0};
-            n[i] = 1.0;
-            path.pushBack({n, static_cast<double>(model->maxs[i]) + 1.0});
-            path.pushBack({-n, -static_cast<double>(model->mins[i]) + 1.0});
+            if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+            {
+                hulls.pushBack(h);
+            }
         }
-        solidLeaves(hull, hull.firstclipnode, path, world->m2u, hulls, 0);
     }
     if (hulls.empty()) // nothing solid found: its bounds
     {
