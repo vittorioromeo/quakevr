@@ -521,7 +521,7 @@ static void R_InitBModelInstance (bmodel_gpu_instance_t *inst, entity_t *ent)
 	inst->padding[1] = VR_ParallaxDepth (ent, mat, NULL, 1); // QVR: its parallax depth in units (vr_parallax)
 	inst->padding[2] = ent == &cl_entities[0] ? 0.f : VR_BrushAOSelf (ent); // QVR: its own dynamic occlusion group (vr/vr_ao.cpp)
 	VR_RetroInstance (ent, inst->retro); // QVR: retro textures (vr/vr_retro.cpp)
-	inst->retro[3] = ent == &cl_entities[0] ? 2.f : VR_IsRuntimeBrushModel (ent->model) ? 1.f : 0.f; // QVR: the world and the boxes made in the game (vr/vr_brushes.cpp): their decals (vr/vr_decals.cpp, QVR_WORLD_FS_DECALS: over 0.5); the world's 2 marks its own faces (QVR_CF_WORLD_STATIC: the carved world's discard, vr/vr_geomod.cpp)
+	inst->retro[3] = ent == &cl_entities[0] || VR_GeomodCarvedBModel (ent) ? 2.f : VR_IsRuntimeBrushModel (ent->model) ? 1.f : 0.f; // QVR: (a static brush entity carved as the world: 2 too, vr/vr_geomod.hpp "Static brush entities") the world and the boxes made in the game (vr/vr_brushes.cpp): their decals (vr/vr_decals.cpp, QVR_WORLD_FS_DECALS: over 0.5); the world's 2 marks its own faces (QVR_CF_WORLD_STATIC: the carved world's discard, vr/vr_geomod.cpp)
 	if (ent == &cl_entities[0]) // QVR: a held prop's blood (vr/vr_wounds.cpp)
 	{
 		memset (inst->wound, 0, sizeof (inst->wound));

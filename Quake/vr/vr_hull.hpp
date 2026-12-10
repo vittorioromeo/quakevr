@@ -200,6 +200,20 @@ bool              worldSolid(int                                                
                              glm::dvec3&                                                                            lo,
                              glm::dvec3&                                                                            hi,
                              za::FunctionRef<void(const glm::dvec3& n, double d, const glm::dvec3* pts, int count)> f);
+// geomodents: the map's submodels' solid brushes follow the world's in the same index (worldSolid and the calls below
+// take them; worldSolidCount counts the world's alone): how many in all, and submodel `sub`'s (*sub, 1..) first and
+// count (false: none, or not in the index).
+[[nodiscard]] int worldSolidTotal();
+bool              subSolids(int sub, int& first, int& count);
+// A static brush entity's trace with the carve (geomodents: its model *sub at the origin, unturned): its brushes, each
+// carved one met as its pieces outside the boxes (setCarved's lists may hold its brushes). False without a server map
+// or such a sub.
+bool carvedSubTrace(int              sub,
+                    const glm::vec3& start,
+                    const glm::vec3& mins,
+                    const glm::vec3& maxs,
+                    const glm::vec3& end,
+                    trace_t&         trace);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
 // ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the

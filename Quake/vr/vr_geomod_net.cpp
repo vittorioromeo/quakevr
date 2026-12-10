@@ -1286,7 +1286,7 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
     {
         qmodel_t* m = nullptr;
         glm::vec3 o{0.f};
-        if (!geomod::isWorldPiece(b.group) || !brushes::modelOf(b.id, m, o))
+        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group) || !brushes::modelOf(b.id, m, o))
         {
             return;
         }

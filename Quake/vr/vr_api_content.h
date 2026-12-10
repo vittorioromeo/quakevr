@@ -55,6 +55,9 @@ extern "C"
     // SV_FatPVS, PF_newcheckclient: a view's PVS (`bytes`) at `org` opened through the carved world's boxes, in place
     // (vr_geomod_vis.cpp: in a crater, what its open leaves see; a room, the room behind a hole).
     void VR_GeomodFatPVS(const float* org, unsigned char* fat, int bytes, const struct qmodel_s* world);
+    // PF_makestatic: a static entity made (vr_geomod.cpp: a static brush entity's model kept, its pieces drawn and
+    // never solid: vr_geomod.hpp "Static brush entities").
+    void VR_GeomodNoteStatic(const edict_t* ent);
     // SV_WriteEntitiesToClient: the entities sent to `clent` this frame of those in its sight, their bytes, the
     // datagram's room (vr_net_stats, vr_server.cpp).
     void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int bytes, int maxsize);

@@ -1836,6 +1836,7 @@ static void PF_makestatic (void)
 	}
 
 	SV_ReserveSignonSpace (34);
+	VR_GeomodNoteStatic (ent); // QVR: a static brush entity the carved world takes (vr/vr_geomod.hpp, "Static brush entities")
 
 	if (bits)
 	{

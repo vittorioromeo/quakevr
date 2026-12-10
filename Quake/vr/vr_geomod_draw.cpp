@@ -7,6 +7,8 @@
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include "vr_api_render.h"
+#include "gl_model.h"
+#include "render.h"
 #include "vr_gfx.hpp"
 #include "vr_geomod.hpp"
 
@@ -71,4 +73,13 @@ extern "C" void VR_GeomodBoxesBind(void)
 extern "C" int VR_GeomodBoxesCount(void)
 {
     return qvr::geomod::boxCount();
+}
+
+// ... a static brush entity drawn as the world's own faces are inside them (geomodents; vr_geomod.hpp).
+extern "C" int VR_GeomodCarvedBModel(const entity_t* e)
+{
+    return qvr::geomod::boxCount() > 0 && e && e->model &&
+                   qvr::geomod::carvedModelDrawn(e->model, e->origin, e->angles, e->frame, e->alpha)
+               ? 1
+               : 0;
 }

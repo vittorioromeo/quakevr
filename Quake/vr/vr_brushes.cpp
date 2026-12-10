@@ -529,7 +529,8 @@ bool placeEntity(Entry& e)
     // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both. Not solid either: a
     // force_retouch (a teleport, a player's spawn) links every entity, and a clip met a SOLID_BSP with no model: a
     // Host_Error, geomodsave)
-    if (e.hidden)
+    // (a ghost: a func_illusionary's carved piece, drawn and never solid: vr_geomod.hpp "Static brush entities")
+    if (e.hidden || geomod::isGhostPiece(e.brush.group))
     {
         ed->v.solid = SOLID_NOT;
     }
@@ -2035,7 +2036,7 @@ void show(int id)
         (void)placeEntity(*e);
         return;
     }
-    ed->v.solid      = SOLID_BSP;
+    ed->v.solid      = geomod::isGhostPiece(e->brush.group) ? SOLID_NOT : SOLID_BSP;
     ed->v.model      = PR_SetEngineString(sv.model_precache[e->modelIndex]);
     ed->v.modelindex = static_cast<float>(e->modelIndex);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
