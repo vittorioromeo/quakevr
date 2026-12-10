@@ -1350,7 +1350,13 @@ not filled, the flood a different look from the pool, the pool's foam still alon
   a surface over the crater's liquid open to the air, no carved point under the surface dry); mp geomodwater 10/0.
   `vr_geomodwater_test edgeview <out> <up> <side>` frames the edge crater. Before/after (e1m1, flat):
   scratch/gmw2_before_after.png (the hands hide part of it; the numbers are the proof).
-- **Open:** in the protected water wall's crater (e1m1, 1072 848) one sample point in ~900 is liquid 1.5 under the
-  level but dry at the level and has no section there (the check allows 1 in 100). Floods at a level other than the
-  pool's (a lip) form their own group (own rims), as they should. Not tried on his tiled-floor map (not found; e1m1's
-  slime used).
+- **The coverage check is strict** (0 bare). Its one "gap" (e1m1's protected water wall, 1072-1076 848) was its
+  samples lying exactly on two world pieces' shared face (y = 848, a zero-width seam: the hull's point contents call
+  the plane itself open, the pieces round it are rock); such a sample (rock 0.1 either side) counts as rock. meshcheck
+  samples under the flood's own level (its faces'; the test's estimate is to the unit only: -295 for a -296 flood).
+- **Cost** (meshcheck's "mesh cost" line; runs beside his game, so high): the whole mesh made again on the pool, its
+  pins' table too; main thread only its buffers and the swap. e1m1 314 faces 1.7-3.6 ms pool / 0.2-0.3 ms main;
+  e1m4 248 faces 3.6 / 0.7; e2m3 228 faces 1.8 / 0.8; ad_tears (8048 water leaves, the biggest) 2768 faces 28 ms
+  pool / 2.1 ms main (was 7.9 with the pins on the main thread). Once per flood settling: no partial rebuild.
+- **Open:** floods at a level other than the pool's (a lip) form their own group (own rims), as they should. Not
+  tried on his tiled-floor map (not found; e1m1's slime used).
