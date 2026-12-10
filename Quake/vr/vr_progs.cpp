@@ -5,6 +5,7 @@
 #include "vr_ad.hpp"
 #include "vr_rules.hpp"
 #include "vr_hitmodel.hpp"
+#include "vr_brushlight.hpp" // (geomodperf2: its bake, a world reader on the pool)
 #include "vr_lagcomp.hpp"
 #include "vr_hull.hpp"
 #include "vr_nav.hpp"
@@ -767,6 +768,7 @@ void resetServerWorld()
 // trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds.
 void joinWorldReaders()
 {
+    qvr::brushlight::sync(); // (the brush light's bake on the pool: stopped)
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();

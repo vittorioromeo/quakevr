@@ -32,6 +32,7 @@
 #include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
+#include "vr_brushlight.hpp" // (geomodperf2: its bake stopped before the carved world changes)
 #include "vr_profile.h"
 #include "vr_hull_internal.hpp"
 #include "vr_geom.hpp"
@@ -1302,8 +1303,12 @@ bool boxInSolid(const Brushes&    b,
                 za::SizeT         base,
                 const Carved*     over)
 {
-    ++b.stamp;
-    return boxInTree(b, hull, head, p, ext, clips && head == 0 && base == 0 && !b.leafClipStart.empty(), base, over);
+    const bool withClips = clips && head == 0 && base == 0 && !b.leafClipStart.empty();
+    if (withClips)
+    {
+        ++b.stamp; // (read only with the clip brushes: a test without writes nothing, any thread)
+    }
+    return boxInTree(b, hull, head, p, ext, withClips, base, over);
 }
 } // namespace detail
 namespace
@@ -1710,7 +1715,10 @@ Result boxTrace(const Brushes&   b,
         else
         {
             s.clips = clips && head == 0 && base == 0 && !b.leafClipStart.empty();
-            ++b.stamp;
+            if (s.clips)
+            {
+                ++b.stamp; // (only a sweep with the clip brushes reads it: one without writes nothing, any thread)
+            }
             sweepNode(s, head, 0.0, 1.0, s.start, s.end);
         }
     }
@@ -2025,6 +2033,7 @@ void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
 
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
 {
+    brushlight::sync(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
     const Brushes* b = serverBrushes();
     if (!b)
     {

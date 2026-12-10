@@ -31,5 +31,8 @@ void clear();   // every chunk gone now (Debug > Cheats' cleanups)
 
 // Mod_LoadModel (VR_DerivedModelFile): "progs/vr_rubble.mdl#<texture>"'s file, or null (another name, no such texture).
 [[nodiscard]] byte* derivedFile(const char* name, unsigned int* path_id);
+// Whether `name` is a rubble model's: made in memory, no file of it or of its skin anywhere (vr_modelload.cpp skips the
+// external skins' and authored normal maps' lookups for it: 3 ms of a crater's first rubble of a texture, geomodperf2).
+[[nodiscard]] bool isModel(const char* name);
 
 } // namespace qvr::rubble

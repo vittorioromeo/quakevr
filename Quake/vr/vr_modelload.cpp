@@ -22,6 +22,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
+#include "vr_rubble.hpp" // (geomodperf2: its models, made in memory)
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
@@ -419,9 +420,10 @@ extern "C" void VR_LoadSkinNormalMaps(qmodel_t* loadmodel, void* hdr, const stve
     {
         char shared[MAX_QPATH];
         q_snprintf(shared, sizeof(shared), "%s_0", loadmodel->name); // skin 0's (every skin has the same coordinates)
+        const bool files = skinnormalmaps[i].name[0] != '\0'; // (none: made in memory, no authored one to look for)
         VR_LoadNormalMap(skinnormalmaps[i].glt,
-                         skinnormalmaps[i].name,
-                         ZA_STRCMP(shared, skinnormalmaps[i].name) ? shared : NULL,
+                         files ? skinnormalmaps[i].name : NULL,
+                         files && ZA_STRCMP(shared, skinnormalmaps[i].name) ? shared : NULL,
                          skinnormalmaps[i].data,
                          skinnormalmaps[i].format,
                          w,
@@ -550,6 +552,11 @@ extern "C" void VR_ExternalSkin(
     gltexture_t *ext, *extfb = NULL;
     char         fbname[MAX_QPATH];
 
+    if (qvr::rubble::isModel(loadmodel->name)) // (geomodperf2: made in memory: no file to look for, 3 ms a crater's)
+    {
+        Mod_SkinNormalMapLater(*skin, texels, SRC_INDEXED, false, "");
+        return;
+    }
     if (j < 0) // progs/ogre.mdl_0 (a derived model's are its source's: VR_ModelSkinName)
         q_snprintf(name, sizeof(name), "%s_%i", VR_ModelSkinName(loadmodel->name), i);
     else // a group's frame: progs/ogre.mdl_0_1

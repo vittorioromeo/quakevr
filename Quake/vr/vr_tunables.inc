@@ -227,7 +227,8 @@ QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the olde
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
-QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most
+QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
+QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)

@@ -1164,6 +1164,7 @@ void ask()
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
     MSG_WriteString(&cls.message, "vr_geomod_replica");
+    geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
 }
 
 void addToScene()

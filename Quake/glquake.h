@@ -646,6 +646,7 @@ GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m); // QVR (questopt5-12): its p
 
 int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache);
 int R_LightPointColor (vec3_t p, float ofs, lightcache_t *cache, vec3_t color); // QVR (jobpool): into `color`, thread-safe
+int R_LightPointStyles (vec3_t p, float ofs, lightcache_t *cache, vec3_t color, const int *stylevalues); // QVR (geomodperf2): ... the styles' levels given
 qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p); // QVR: light sampled only on a face that holds the point (gl_rlight.c)
 
 #define WORLDSHADER_SOLID		0

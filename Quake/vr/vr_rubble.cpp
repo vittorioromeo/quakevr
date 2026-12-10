@@ -548,6 +548,11 @@ int thrownCount()
     return state.thrown;
 }
 
+bool isModel(const char* name)
+{
+    return name && ZA_STRNCMP(name, prefix, ZA_STRLEN(prefix)) == 0;
+}
+
 byte* derivedFile(const char* name, unsigned int* path_id)
 {
     const za::SizeT n = ZA_STRLEN(prefix);

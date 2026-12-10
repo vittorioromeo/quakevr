@@ -15,6 +15,11 @@
 // The light directions (deluxemaps) are the lights' (weighted by what each gives), in the world shader's frame. A
 // brush's bake is dropped if it changed meanwhile (its light serial), and made again when a brush near it changes (its
 // shadows). The bake's light values are light.exe's halved (its rangescale: a lightmap byte of 128 is full light).
+//
+// geomodperf2: the bake runs on the job pool (up to vr_brush_bake_workers brushes at once, vr_brush_bake_ms each a
+// frame), started by run() and stopped (sync) before anything it reads changes: the runtime brushes (vr_brushes.cpp's
+// create, change, remove, reset), the carved world (vr_hull.cpp setCarved), the world itself (the resets). It reads the
+// world's light with the light styles' averages taken on the main thread (R_LightPointStyles), never the globals.
 
 #pragma once
 
@@ -60,6 +65,8 @@ struct Texels
 // The faces' maps laid out in the rectangle: their luxels vr_brush_luxel texture units apart (doubled until they all
 // fit), each face's styles those of the map's lights that may reach it (0 first, up to four).
 void layout(const za::Vector<Face>& faces, za::Vector<Map>& out);
+// The map's lights read now (main thread): layout and flatLight may then run on the job pool (vr_brushes.cpp frame).
+void prepare();
 // The maps (their sizes and styles as they are) placed in the rectangle on shelves, the tallest first; false: no room.
 bool pack(za::Vector<Map>& maps);
 // The light the map has where a face is, one colour (lightmap units): the world's light under a point 4 units off its
@@ -79,8 +86,12 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 [[nodiscard]] bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, double tol);
 void               cancel(int id);
 void               clear(); // (a new world)
-// The queued work for up to `ms` milliseconds; each bake done handed to `done`.
-void              run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
+// The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
+// pool for up to `ms` milliseconds (each of up to vr_brush_bake_workers brushes; without a pool: here, as before).
+void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
+// The pool's bake stopped and waited for (at once: it stops within a few luxels); its work kept for the next run().
+// Called before anything the bake reads changes (main thread).
+void              sync();
 [[nodiscard]] int pending();
 // The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
 // few; `styled`: every one of a lightstyle.

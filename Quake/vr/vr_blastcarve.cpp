@@ -47,7 +47,8 @@ constexpr double reachShare = 0.8;       // a surface this share of the radius a
 struct Pending
 {
     Plan p;
-    int  step{0}; // next: 0 promote, 1 merge, 2 cut (and rubble), 3 merge the cut
+    int  step{0};             // next: 0 promote, 1 merge, 2 cut, 4 the rubble (then 3), 3 merge the cut
+    char rubbleTexture[16]{}; // (the cut's: the rubble's look)
 };
 
 struct State
@@ -391,6 +392,24 @@ bool step(Pending& job)
         job.step            = 2;
         return false;
     }
+    if (job.step == 4)
+    {
+        job.step = 3;
+        if (vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected && !cls.demoplayback)
+        {
+            const int count = static_cast<int>(
+                za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
+            const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+            QVR_CARVE_PERF(Rubble);
+            rubble::spawn(job.rubbleTexture,
+                          glm::vec3{open},
+                          glm::vec3{job.p.normal},
+                          static_cast<float>(job.p.radius),
+                          count,
+                          job.p.seed);
+            return false; // (the merge the next frame)
+        }
+    }
     if (job.step == 3)
     {
         // The cut's pieces merged where they make one (slivers of two leaves on one facet), a frame after the cut.
@@ -423,21 +442,15 @@ bool step(Pending& job)
     state.stats.made += st.made;
     state.last    = job.p;
     state.hasLast = true;
-    if (vr_geomod_rubble.value != 0.f && tex[0] && cls.state == ca_connected && !cls.demoplayback)
-    {
-        const int count = static_cast<int>(
-            za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
-        const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
-        QVR_CARVE_PERF(Rubble);
-        rubble::spawn(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), count, job.p.seed);
-    }
     if (tex[0])
     {
         // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
         const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
         geomodnet::noteRubble(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), job.p.seed);
     }
-    job.step = 3;
+    // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
+    q_strlcpy(job.rubbleTexture, tex, sizeof(job.rubbleTexture));
+    job.step = 4;
     return false;
 }
 

@@ -60,6 +60,7 @@ struct Spot
 
 // The test's own (kept across a map's load: det2 and the later phases read find's).
 za::Vector<Spot>   spots;                               // seat-shared: the self-test's (the server's walls)
+char               spotsMap[64]{};                      // seat-shared: ... the map they are on (another's: found again)
 unsigned long long detHash      = 0;                    // seat-shared: the self-test's
 int                detCount     = 0;                    // seat-shared: the self-test's
 int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
@@ -80,6 +81,7 @@ glm::dvec3         nadeAt{0.0};                         // seat-shared: the self
 void findSpots(edict_t* player)
 {
     spots.clear();
+    q_strlcpy(spotsMap, sv.name, sizeof(spotsMap));
     za::Vector<glm::dvec3> from;
     from.pushBack(glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]});
     for (int i = 1; i < qcvm->num_edicts; ++i)
@@ -339,15 +341,53 @@ bool perfCheck(testkit::Tally& t)
                st.outcomes[static_cast<int>(blastcarve::Outcome::NoSurface)],
                st.outcomes[static_cast<int>(blastcarve::Outcome::Full)],
                perf.tries);
-    Con_Printf("geomodx: perf %s -- %d frames, %.2f ms in all; worst %.2f ms:", label, frames, carveSum, ms);
-    for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
+    // (each line printed whole: the console wraps a long one, and the test's filter keeps only "geomodx" lines)
+    char      steps[256] = "";
+    za::SizeT at         = 0;
+    for (int i = 0; i < static_cast<int>(carveperf::Step::Count) && at < sizeof(steps); ++i)
     {
         if (worst.ms[i] > 0.0)
         {
-            Con_Printf(" %s %.2f", carveperf::stepName(static_cast<carveperf::Step>(i)), worst.ms[i]);
+            at += static_cast<za::SizeT>(
+                q_snprintf(steps + at,
+                           sizeof(steps) - at,
+                           " %s %.2f",
+                           carveperf::stepName(static_cast<carveperf::Step>(i)),
+                           worst.ms[i]));
         }
     }
-    Con_Printf("\ngeomodx: perf %s -- frame CPU worst %.2f ms (before %.2f); %d brushes, hash %016llx\n",
+    Con_Printf("geomodx: perf %s -- %d frames, %.2f ms in all; worst %.2f ms:\n", label, frames, carveSum, ms);
+    Con_Printf("geomodx: perf %s -- worst frame's steps:%s\n", label, steps);
+    // Each step's worst frame over the run (the steps' own hitches, whichever frame they fell in).
+    double stepWorst[static_cast<int>(carveperf::Step::Count)]{};
+    for (int back = 0; carveperf::frame(back, f) && f.serial >= perf.since; ++back)
+    {
+        for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
+        {
+            stepWorst[i] = glm::max(stepWorst[i], f.ms[i]);
+        }
+    }
+    // (two lines: one would pass the console's width)
+    for (int half = 0; half < 2; ++half)
+    {
+        steps[0]       = '\0';
+        at             = 0;
+        const int last = half ? static_cast<int>(carveperf::Step::Count) : 4;
+        for (int i = half ? 4 : 0; i < last && at < sizeof(steps); ++i)
+        {
+            if (stepWorst[i] > 0.0)
+            {
+                at += static_cast<za::SizeT>(
+                    q_snprintf(steps + at,
+                               sizeof(steps) - at,
+                               " %s %.2f",
+                               carveperf::stepName(static_cast<carveperf::Step>(i)),
+                               stepWorst[i]));
+            }
+        }
+        Con_Printf("geomodx: perf %s -- each step's worst (%d/2):%s\n", label, half + 1, steps);
+    }
+    Con_Printf("geomodx: perf %s -- frame CPU worst %.2f ms (before %.2f); %d brushes, hash %016llx\n",
                label,
                cpuWorst,
                perf.cpuBefore,
@@ -381,7 +421,9 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && spots.size() < 34)
+    // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") &&
+        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }

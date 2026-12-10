@@ -815,6 +815,95 @@ void addPromoted(int i)
     state.promoted.pushBack(i);
 }
 
+// World brush i's pieces inside lo..hi (clipped to the box, split by the world's looks, less the earlier boxes,
+// fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
+int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
+{
+    brushes::Brush b;
+    int            contents = 0;
+    char           tex[16]{};
+    int            rocks = 0;
+    if (!worldBrush(i, b, contents, tex))
+    {
+        return 0;
+    }
+    // Clipped to the box (the cut faces inside the solid: the brush's main texture).
+    for (const deform::FacetPlane& f : boxFacets(lo, hi))
+    {
+        b = deform::clipKeepInside(b, f.n, f.d, tex);
+        if (b.faces.empty())
+        {
+            break;
+        }
+    }
+    glm::dvec3 plo{}, phi{};
+    if (b.faces.size() < 4 || !brushes::bounds(b, plo, phi))
+    {
+        return 0; // (it only touched the box, or a sliver)
+    }
+    // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
+    // regions compose).
+    za::Vector<brushes::Brush> parts, next;
+    splitByLooks(b, tex, parts, 0);
+    for (brushes::Brush& part : parts)
+    {
+        textureFaces(part);
+    }
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        {
+            continue;
+        }
+        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
+        next.clear();
+        for (const brushes::Brush& part : parts)
+        {
+            for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
+            {
+                next.pushBack(piece);
+            }
+        }
+        parts = next;
+    }
+    const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
+    const char* rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
+    for (const brushes::Brush& part : parts)
+    {
+        za::Vector<brushes::Brush> fitted;
+        fitFaces(part, tex, fitted, 0);
+        for (brushes::Brush& piece : fitted)
+        {
+            // The main texture's face first: the carve's cut faces take faces[0]'s (vr_deform.cpp carve).
+            for (za::SizeT k = 1; k < piece.faces.size(); ++k)
+            {
+                if (q_strcasecmp(piece.faces[k].texture, tex) == 0 && q_strcasecmp(piece.faces[0].texture, tex) != 0)
+                {
+                    const brushes::Face tmp = piece.faces[0];
+                    piece.faces[0]          = piece.faces[k];
+                    piece.faces[k]          = tmp;
+                    break;
+                }
+            }
+            if (rockLook)
+            {
+                // The bedrock's look, laid as the world lays a texture (no stretch on the box's cut faces).
+                for (brushes::Face& f : piece.faces)
+                {
+                    q_strlcpy(f.texture, rockLook, sizeof(f.texture));
+                    brushes::defaultAlignment(f);
+                }
+            }
+            piece.group = rock ? bedrockGroup : worldGroup;
+            rocks += rock ? 1 : 0;
+            out.pushBack(piece);
+        }
+    }
+    return rocks;
+}
+
+jobs::Site promoteSite{"geomod promote"}; // seat-shared: a parallelFor site (vr_jobs_sites)
+
 } // namespace
 
 void prepare()
@@ -842,88 +931,30 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
     za::Vector<brushes::Brush> made;
     brushesIn(lo, hi, met);
     const NearScope near(lo, hi); // (the surfaces the pieces' faces are looked up on)
-    st.sky = 0;
-    for (const int i : met)
+    st.sky                    = 0;
+    st.promoted               = static_cast<int>(met.size());
+    const char* const rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
+    (void)brushes::currentTexture();
+    // geomodperf2: each world brush's pieces made on the job pool (pure data: the world's brushes and surfaces, the
+    // boxes; each brush's own list), then taken in the brushes' order: the same pieces whatever ran where.
+    za::Vector<za::Vector<brushes::Brush>> each(met.size());
+    za::Vector<int>                        rocks(met.size(), 0);
+    jobs::parallelFor(promoteSite,
+                      met.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
     {
-        brushes::Brush b;
-        int            contents = 0;
-        char           tex[16]{};
-        ++st.promoted;
-        if (!worldBrush(i, b, contents, tex))
+        for (za::SizeT k = begin; k < end; ++k)
         {
-            continue;
+            rocks[k] = piecesOf(met[k], lo, hi, rockTex, each[k]);
         }
-        // Clipped to the box (the cut faces inside the solid: the brush's main texture).
-        for (const deform::FacetPlane& f : boxFacets(lo, hi))
+    });
+    for (za::SizeT k = 0; k < met.size(); ++k)
+    {
+        st.bedrock += rocks[k];
+        for (brushes::Brush& piece : each[k])
         {
-            b = deform::clipKeepInside(b, f.n, f.d, tex);
-            if (b.faces.empty())
-            {
-                break;
-            }
-        }
-        glm::dvec3 plo{}, phi{};
-        if (b.faces.size() < 4 || !brushes::bounds(b, plo, phi))
-        {
-            continue; // (it only touched the box, or a sliver)
-        }
-        // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
-        // regions compose).
-        za::Vector<brushes::Brush> parts, next;
-        splitByLooks(b, tex, parts, 0);
-        for (brushes::Brush& part : parts)
-        {
-            textureFaces(part);
-        }
-        for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
-        {
-            if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
-            {
-                continue;
-            }
-            const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
-            next.clear();
-            for (const brushes::Brush& part : parts)
-            {
-                for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
-                {
-                    next.pushBack(piece);
-                }
-            }
-            parts = next;
-        }
-        const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
-        const char* rockLook = rock ? bedrockTexture() : nullptr; // (geomodC: every bedrock face one dark rock)
-        for (const brushes::Brush& part : parts)
-        {
-            za::Vector<brushes::Brush> fitted;
-            fitFaces(part, tex, fitted, 0);
-            for (brushes::Brush& piece : fitted)
-            {
-                // The main texture's face first: the carve's cut faces take faces[0]'s (vr_deform.cpp carve).
-                for (za::SizeT k = 1; k < piece.faces.size(); ++k)
-                {
-                    if (q_strcasecmp(piece.faces[k].texture, tex) == 0 && q_strcasecmp(piece.faces[0].texture, tex) != 0)
-                    {
-                        const brushes::Face tmp = piece.faces[0];
-                        piece.faces[0]          = piece.faces[k];
-                        piece.faces[k]          = tmp;
-                        break;
-                    }
-                }
-                if (rockLook)
-                {
-                    // The bedrock's look, laid as the world lays a texture (no stretch on the box's cut faces).
-                    for (brushes::Face& f : piece.faces)
-                    {
-                        q_strlcpy(f.texture, rockLook, sizeof(f.texture));
-                        brushes::defaultAlignment(f);
-                    }
-                }
-                piece.group = rock ? bedrockGroup : worldGroup;
-                st.bedrock += rock ? 1 : 0;
-                made.pushBack(piece);
-            }
+            made.pushBack(ZA_MOVE(piece));
         }
     }
     // Made all or none (the map's room for brushes: vr_brush_max at its load).

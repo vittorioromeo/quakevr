@@ -31,6 +31,8 @@
 #include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
+#include "vr_jobs.hpp"   // (the bake on the pool)
+#include "vr_mem.hpp"    // (... stopped at the resets)
 #include "vr_hull.hpp"   // (the carved world: its traces and contents where a carve promoted the world)
 #include "vr_geomod.hpp" // (... and its bedrock, baked darker)
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -41,6 +43,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -533,47 +536,40 @@ void candidates(const Face& f, const MapLights& m, za::Vector<int>& out, za::U8 
     }
 }
 
-// The averages the lightstyles have (d_lightstylevalue's units: 'm' 264), and back.
-struct StyleAverages
+// The averages the lightstyles have (d_lightstylevalue's units: 'm' 264), taken on the main thread (cl_lightstyle is
+// the client's): what the bake on the pool reads.
+struct StyleLevels
 {
-    int saved[MAX_LIGHTSTYLES]{};
+    int level[MAX_LIGHTSTYLES]{};
 };
-StyleAverages styleAverages;
 
-[[nodiscard]] double styleAverage(int style)
+[[nodiscard]] StyleLevels styleLevels()
 {
-    if (style < 0 || style >= MAX_LIGHTSTYLES || !cl_lightstyle[style].length)
+    StyleLevels out;
+    for (int j = 0; j < MAX_LIGHTSTYLES; j++)
     {
-        return 256.0;
+        out.level[j] = cl_lightstyle[j].length ? (cl_lightstyle[j].average - 'a') * 22 : 256;
     }
-    return static_cast<double>((cl_lightstyle[style].average - 'a') * 22);
+    return out;
 }
 
 // The world's light at `p` (R_LightPoint: the lightmap under it), every style at its average; lightmap units as a
-// style at 'm' draws them.
-[[nodiscard]] glm::dvec3 worldLight(const glm::dvec3& p)
+// style at 'm' draws them. Reads only the world (any thread).
+[[nodiscard]] glm::dvec3 worldLight(const glm::dvec3& p, const StyleLevels& styles)
 {
     if (!cl.worldmodel)
     {
         return glm::dvec3{0.0};
     }
-    for (int j = 0; j < MAX_LIGHTSTYLES; j++)
-    {
-        styleAverages.saved[j] = d_lightstylevalue[j];
-        d_lightstylevalue[j]   = static_cast<int>(styleAverage(j));
-    }
     vec3_t       q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+    vec3_t       colour{0.f, 0.f, 0.f};
     lightcache_t cache{};
-    const int    level = R_LightPoint(q, 0.f, &cache);
-    for (int j = 0; j < MAX_LIGHTSTYLES; j++)
-    {
-        d_lightstylevalue[j] = styleAverages.saved[j];
-    }
-    if (level <= 0 && lightcolor[0] <= 0.f && lightcolor[1] <= 0.f && lightcolor[2] <= 0.f)
+    const int    level = R_LightPointStyles(q, 0.f, &cache, colour, styles.level);
+    if (level <= 0 && colour[0] <= 0.f && colour[1] <= 0.f && colour[2] <= 0.f)
     {
         return glm::dvec3{-1.0}; // (over nothing lit: the void, the sky)
     }
-    return glm::dvec3{lightcolor[0], lightcolor[1], lightcolor[2]} * (256.0 / normalStyle);
+    return glm::dvec3{colour[0], colour[1], colour[2]} * (256.0 / normalStyle);
 }
 
 [[nodiscard]] unsigned brushlightPack(const glm::dvec3& c)
@@ -602,8 +598,9 @@ struct Job
     za::Vector<Face> faces;
     za::Vector<Map>  maps;
     Texels           out;
-    int              face{-1}; // the face being baked (-1: none begun)
-    int              luxel{0}; // its next luxel
+    int              face{-1};        // the face being baked (-1: none begun)
+    int              luxel{0};        // its next luxel
+    bool             finished{false}; // every face baked (handed over at the next run)
     // The face being baked:
     za::Vector<int>        lights;       // its lights (MapLights indices)
     glm::dmat3             toWorld{1.0}; // (s, t, plane distance) -> the point
@@ -624,8 +621,27 @@ struct Bakes
     int                            done{0};
     double                         ms{0.0};
     int                            luxels{0}, traces{0};
+    // geomodperf2: the slices on the job pool (run .. sync), each a queued job's; what they read that the main thread
+    // keeps (the styles' levels: written only while none runs).
+    za::Vector<jobs::Future<void>> running;
+    za::Atomic<int>                stop{0}; // 1: the slices return at their next check (sync)
+    StyleLevels                    styles;
 };
-Bakes bakes;
+Bakes bakes; // seat-shared: the one world's bakes (the listen server's or the replica's)
+
+void syncReset()
+{
+    sync();
+}
+// The bake stopped before a world goes (it reads the server's and the client's): first in each event.
+mem::Reset serverWorldStop{"brush light bake",
+                           mem::ResetEvent::ServerWorld,
+                           mem::ResetPhase::World,
+                           &syncReset}; // seat-shared: a registration
+mem::Reset clientStateStop{"brush light bake",
+                           mem::ResetEvent::ClientState,
+                           mem::ResetPhase::World,
+                           &syncReset}; // seat-shared: a registration
 
 // The fill of a face inside a crater (its point open in the carved world, solid in the compiled one: no lightmap of
 // the map's describes it): the world's light where the crater opens, seen from `p` along the six axes (the first open
@@ -650,7 +666,7 @@ Bakes bakes;
             }
             if (clearLine(p, o, brush))
             {
-                const glm::dvec3 l = worldLight(o);
+                const glm::dvec3 l = worldLight(o, bakes.styles);
                 if (l.x >= 0.0)
                 {
                     sum += l * (256.0 / (256.0 + s));
@@ -679,7 +695,7 @@ Bakes bakes;
             return carvedFill(p, brush) * static_cast<double>(vr_brush_bake_fill.value);
         }
     }
-    const glm::dvec3 have = worldLight(p);
+    const glm::dvec3 have = worldLight(p, bakes.styles);
     if (have.x < 0.0)
     {
         return glm::dvec3{0.0};
@@ -708,7 +724,8 @@ Bakes bakes;
         const double v = share(l, at, n, way);
         if (v * rangeScale >= 0.5 && clearLine(at, l.origin, worldOnly))
         {
-            sum += l.colour * (v * styleAverage(l.style) / normalStyle);
+            const double level = l.style >= 0 && l.style < MAX_LIGHTSTYLES ? bakes.styles.level[l.style] : 256.0;
+            sum += l.colour * (v * level / normalStyle);
         }
     }
     glm::dvec3 sun;
@@ -952,6 +969,11 @@ void bakeLuxel(Job& j)
 
 } // namespace
 
+void prepare()
+{
+    (void)lights();
+}
+
 void layout(const za::Vector<Face>& faces, za::Vector<Map>& out)
 {
     const MapLights& m = lights();
@@ -1033,7 +1055,7 @@ bool pack(za::Vector<Map>& maps)
 
 glm::vec3 flatLight(const Face& f)
 {
-    glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0);
+    glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styleLevels());
     if (c.x < 0.0)
     {
         c = glm::dvec3{24.0};
@@ -1124,6 +1146,7 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 
 void cancel(int id)
 {
+    sync(); // (it may be baking)
     for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
         if (bakes.queue[i]->id == id)
@@ -1136,67 +1159,105 @@ void cancel(int id)
 
 void clear()
 {
+    sync();
     bakes.queue.clear();
     mapLights = MapLights{};
 }
 
+namespace
+{
+
+// Job `j` baked until `until` (Sys_DoubleTime) or a stop (sync), a few luxels between checks; any thread. Reads the
+// world, the carved world, the runtime brushes and bakes.styles, none of which changes while it runs.
+void bakeSlice(Job& j, double until)
+{
+    const double t0 = Sys_DoubleTime();
+    for (int n = 0;; n++)
+    {
+        if (j.face < 0 || j.luxel >= j.maps[static_cast<za::SizeT>(j.face)].w * j.maps[static_cast<za::SizeT>(j.face)].h)
+        {
+            j.face++;
+            if (j.face >= static_cast<int>(j.faces.size()))
+            {
+                j.finished = true;
+                break;
+            }
+            beginFace(j);
+            if (bakes.stop.loadRelaxed() != 0)
+            {
+                break;
+            }
+            continue;
+        }
+        bakeLuxel(j);
+        if ((n & 7) == 7 && (bakes.stop.loadRelaxed() != 0 || Sys_DoubleTime() >= until))
+        {
+            break;
+        }
+    }
+    j.ms += (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+} // namespace
+
+void sync()
+{
+    if (bakes.running.empty())
+    {
+        return;
+    }
+    bakes.stop.storeRelaxed(1);
+    for (jobs::Future<void>& f : bakes.running)
+    {
+        f.get(); // (one not started yet runs here, sees the stop and returns)
+    }
+    bakes.running.clear();
+    bakes.stop.storeRelaxed(0);
+}
+
 void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done)
 {
+    sync();
+    // The bakes finished since the last run handed over, in the queue's order.
+    for (za::SizeT i = 0; i < bakes.queue.size();)
+    {
+        if (!bakes.queue[i]->finished)
+        {
+            i++;
+            continue;
+        }
+        const za::UniquePtr<Job> job = ZA_MOVE(bakes.queue[i]);
+        bakes.queue.erase(bakes.queue.begin() + i);
+        bakes.done++;
+        bakes.ms += job->ms;
+        bakes.luxels += job->luxels;
+        bakes.traces += job->traces;
+        if (developer.value || vr_brush_bake_report.value)
+        {
+            Con_Printf("brush light: %d baked, %d faces, %d luxels, %d traces in %.1f ms\n",
+                       job->id,
+                       static_cast<int>(job->faces.size()),
+                       job->luxels,
+                       job->traces,
+                       job->ms);
+        }
+        done(job->id, job->serial, job->out);
+    }
     if (bakes.queue.empty() || !currentWorld() || !cl.worldmodel)
     {
         return;
     }
-    const double t0 = Sys_DoubleTime(), until = t0 + ms * 0.001;
-    while (!bakes.queue.empty())
+    // What the slices read that is made on first use or kept by the client: made and taken here.
+    (void)lights();
+    bakes.styles = styleLevels();
+    // The first few jobs, each on a worker for up to `ms` (without a pool, here one after the other: the old slice).
+    const za::SizeT n     = za::min(bakes.queue.size(),
+                                    static_cast<za::SizeT>(za::max(static_cast<int>(vr_brush_bake_workers.value), 1)));
+    const double    until = Sys_DoubleTime() + ms * 0.001;
+    for (za::SizeT k = 0; k < n; k++)
     {
-        Job&         j        = *bakes.queue[0];
-        const double jt0      = Sys_DoubleTime();
-        bool         finished = false;
-        for (int n = 0;; n++)
-        {
-            if (j.face < 0 ||
-                j.luxel >= j.maps[static_cast<za::SizeT>(j.face)].w * j.maps[static_cast<za::SizeT>(j.face)].h)
-            {
-                j.face++;
-                if (j.face >= static_cast<int>(j.faces.size()))
-                {
-                    finished = true;
-                    break;
-                }
-                beginFace(j);
-                continue;
-            }
-            bakeLuxel(j);
-            if ((n & 7) == 7 && Sys_DoubleTime() >= until)
-            {
-                break;
-            }
-        }
-        j.ms += (Sys_DoubleTime() - jt0) * 1000.0;
-        if (!finished)
-        {
-            return;
-        }
-        bakes.done++;
-        bakes.ms += j.ms;
-        bakes.luxels += j.luxels;
-        bakes.traces += j.traces;
-        if (developer.value || vr_brush_bake_report.value)
-        {
-            Con_Printf("brush light: %d baked, %d faces, %d luxels, %d traces in %.1f ms\n",
-                       j.id,
-                       static_cast<int>(j.faces.size()),
-                       j.luxels,
-                       j.traces,
-                       j.ms);
-        }
-        const za::UniquePtr<Job> job = ZA_MOVE(bakes.queue[0]);
-        bakes.queue.erase(bakes.queue.begin());
-        done(job->id, job->serial, job->out);
-        if (Sys_DoubleTime() >= until)
-        {
-            return;
-        }
+        Job* const j = bakes.queue[k].get();
+        bakes.running.pushBack(jobs::async([j, until] { bakeSlice(*j, until); }));
     }
 }
 
