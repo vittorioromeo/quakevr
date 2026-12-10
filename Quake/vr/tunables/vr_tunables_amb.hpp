@@ -114,6 +114,7 @@ inline constexpr Tunable vr_amb_shafts_open_radius{"vr_amb_shafts_open_radius", 
 inline constexpr Tunable vr_amb_shafts_open_fade{"vr_amb_shafts_open_fade", "0.04", tunableValue("0.04")};
 inline constexpr Tunable vr_amb_shafts_steps{"vr_amb_shafts_steps", "32", tunableValue("32")};
 inline constexpr Tunable vr_amb_shafts_clip{"vr_amb_shafts_clip", "1", tunableValue("1")};
+inline constexpr Tunable vr_amb_shafts_spot_anchor{"vr_amb_shafts_spot_anchor", "24", tunableValue("24")};
 inline constexpr Tunable vr_amb_motes_density{"vr_amb_motes_density", "1", tunableValue("1")};
 inline constexpr Tunable vr_amb_motes_size{"vr_amb_motes_size", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_amb_motes_pixels{"vr_amb_motes_pixels", "3", tunableValue("3")};
@@ -126,7 +127,7 @@ inline constexpr Tunable vr_amb_motes_ash_share{"vr_amb_motes_ash_share", "0.45"
 inline constexpr Tunable vr_amb_motes_ash_life{"vr_amb_motes_ash_life", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_motes_distance{"vr_amb_motes_distance", "700", tunableValue("700")};
 #else
-extern Tunable tunables[3492]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3493]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_amb_ember_lava = tunables[3313];
 inline constexpr Tunable& vr_amb_ember_flames = tunables[3314];
 inline constexpr Tunable& vr_amb_ember_bodies = tunables[3315];
@@ -232,17 +233,18 @@ inline constexpr Tunable& vr_amb_shafts_open_radius = tunables[3414];
 inline constexpr Tunable& vr_amb_shafts_open_fade = tunables[3415];
 inline constexpr Tunable& vr_amb_shafts_steps = tunables[3416];
 inline constexpr Tunable& vr_amb_shafts_clip = tunables[3417];
-inline constexpr Tunable& vr_amb_motes_density = tunables[3418];
-inline constexpr Tunable& vr_amb_motes_size = tunables[3419];
-inline constexpr Tunable& vr_amb_motes_pixels = tunables[3420];
-inline constexpr Tunable& vr_amb_motes_bright = tunables[3421];
-inline constexpr Tunable& vr_amb_motes_speed = tunables[3422];
-inline constexpr Tunable& vr_amb_motes_twinkle = tunables[3423];
-inline constexpr Tunable& vr_amb_motes_flashlight = tunables[3424];
-inline constexpr Tunable& vr_amb_motes_ash = tunables[3425];
-inline constexpr Tunable& vr_amb_motes_ash_share = tunables[3426];
-inline constexpr Tunable& vr_amb_motes_ash_life = tunables[3427];
-inline constexpr Tunable& vr_amb_motes_distance = tunables[3428];
+inline constexpr Tunable& vr_amb_shafts_spot_anchor = tunables[3418];
+inline constexpr Tunable& vr_amb_motes_density = tunables[3419];
+inline constexpr Tunable& vr_amb_motes_size = tunables[3420];
+inline constexpr Tunable& vr_amb_motes_pixels = tunables[3421];
+inline constexpr Tunable& vr_amb_motes_bright = tunables[3422];
+inline constexpr Tunable& vr_amb_motes_speed = tunables[3423];
+inline constexpr Tunable& vr_amb_motes_twinkle = tunables[3424];
+inline constexpr Tunable& vr_amb_motes_flashlight = tunables[3425];
+inline constexpr Tunable& vr_amb_motes_ash = tunables[3426];
+inline constexpr Tunable& vr_amb_motes_ash_share = tunables[3427];
+inline constexpr Tunable& vr_amb_motes_ash_life = tunables[3428];
+inline constexpr Tunable& vr_amb_motes_distance = tunables[3429];
 #endif
 
 } // namespace qvr
