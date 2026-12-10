@@ -57,6 +57,7 @@
 #include "vr_ledges.hpp"
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
+#include "vr_hull.hpp"
 #include "cvars/vr_cvars_climb.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_jobs.hpp"
@@ -1287,9 +1288,15 @@ const Map* of(const qmodel_t* model)
     auto it = cache.maps.find(model->name);
     if (it == cache.maps.end())
     {
-        it = cache.maps.emplace(model->name, build(model)).first;
+        it                  = cache.maps.emplace(model->name, build(model)).first;
+        it->second->ofWorld = model == worldModel();
     }
     return it->second.get();
+}
+
+bool carvedAway(const Map& m, const glm::vec3& lip)
+{
+    return hull::carvedReach(lip, lip) && m.ofWorld;
 }
 
 const Map* world()
@@ -1344,13 +1351,34 @@ void debugDraw()
             const Edge&     e = m.edges[static_cast<za::SizeT>(i)];
             const glm::vec3 a = e.a + offset, b = e.point(e.len) + offset;
             const glm::vec3 base = mover ? moverColour : lipColour;
-            lines::glow(a, b, 0.8f, glm::vec4{base, 1.f}, glm::vec4{base, 1.f});
+            // (geomodledge: a world ledge reaching a carved box is drawn in 8-unit pieces, those carved away left out)
+            const bool carved = m.ofWorld && hull::carvedReach(e.mins, e.maxs);
+            if (!carved)
+            {
+                lines::glow(a, b, 0.8f, glm::vec4{base, 1.f}, glm::vec4{base, 1.f});
+            }
             // Every 8 units: the way out (a tick, yellow where the drop starts further out than 2 units: a trim, a rung
             // below), and the top's depth in (grey; a short stub for a top deeper than maxDepth).
             // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): exact: k/16 start and step, no drift
             for (float t = 0.f; t <= e.len + 1e-3f; t += 8.f)
             {
-                const float     at   = za::min(t, e.len);
+                const float at = za::min(t, e.len);
+                if (carved)
+                {
+                    const float next = za::min(t + 8.f, e.len);
+                    if (carvedAway(m, e.point(at)))
+                    {
+                        continue;
+                    }
+                    if (next > at && !carvedAway(m, e.point(next)))
+                    {
+                        lines::glow(e.point(at) + offset,
+                                    e.point(next) + offset,
+                                    0.8f,
+                                    glm::vec4{base, 1.f},
+                                    glm::vec4{base, 1.f});
+                    }
+                }
                 const Sample&   s    = m.sampleAt(e, at);
                 const glm::vec3 p    = e.point(at) + offset;
                 const glm::vec3 tick = s.dropOut > 2.f ? trimColour : base;

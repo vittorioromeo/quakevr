@@ -519,6 +519,7 @@ void CL_ForgetModels (void); // QVR: COM_SwitchGameInternal, the models reset: t
 //
 void CL_StopPlayback (void);
 int CL_GetMessage (void);
+extern qboolean cl_stalemessage; // QVR: (mpjitter) CL_GetMessage's message came overtaken: its events only (CL_ParseServerMessage)
 void CL_ClearSignons (void);
 void CL_AdvanceTime (void);
 void CL_FinishDemoFrame (void);

@@ -1593,6 +1593,38 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
     }
 }
 
+// (mpjitter) QVR_SVC_EVENTS: a remote client's datagram with a broadcast to send (this frame's or held) starts with the
+// span its one-shot events will take, so a client reads them from a datagram overtaken on the way (its state, older than
+// what came, not). Empty when his sight culled them all. 6 bytes; none for the loopback client (nothing overtakes).
+extern "C" int VR_EventSpanBegin(sizebuf_t* msg, client_t* client)
+{
+    constexpr int bytes = 6;
+    const int     slot  = static_cast<int>(client - svs.clients);
+    if (!vrProtocol() || SV_IsLocalClient(client) || msg->cursize != 0 || msg->maxsize < bytes ||
+        (sv.datagram.cursize == 0 && VR_HeldBroadcastBytes(slot) == 0))
+    {
+        return -1;
+    }
+    MSG_WriteByte(msg, svc_quakevr);
+    MSG_WriteByte(msg, QVR_SVC_EVENTS);
+    MSG_WriteShort(msg, 0); // (VR_EventSpanEnd's)
+    MSG_WriteShort(msg, 0);
+    return 0;
+}
+
+extern "C" void VR_EventSpanEnd(sizebuf_t* msg, int at, int from, int to)
+{
+    if (at < 0)
+    {
+        return;
+    }
+    byte* const d = msg->data + at + 2; // (MSG_WriteShort's order: low byte first)
+    d[0]          = static_cast<byte>(from & 0xff);
+    d[1]          = static_cast<byte>((from >> 8) & 0xff);
+    d[2]          = static_cast<byte>(to & 0xff);
+    d[3]          = static_cast<byte>((to >> 8) & 0xff);
+}
+
 // SV_SendClientMessages, before sv.reliable_datagram is copied to the clients (vr_debug_net 2).
 // ----------------------------------------------------------------------------
 // vr_net_stats: what each client's datagrams carry of the entities (the debris' cost in multiplayer: archive/MP_DESIGN.md).

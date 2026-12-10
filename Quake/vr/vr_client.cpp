@@ -1686,11 +1686,56 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_GEOMOD:
             geomodnet::parse();
             break; // the carved world's edits, made again here (vr_geomod_net.cpp)
+        case QVR_SVC_EVENTS:
+            (void)MSG_ReadShort();
+            (void)MSG_ReadShort();
+            break; // (mpjitter) a datagram read in order: all of it (VR_StaleEventSpan's)
         default:
             Host_Error("svc_quakevr: unknown command %d", subcmd);
     }
     CL_SeatFxEnd(&fxmark);
 
+    return 1;
+}
+
+// (mpjitter) A datagram overtaken on the way (cl_stalemessage): its QVR_SVC_EVENTS span, the one-shot events in it, if
+// its time is behind the newest read by this much at most (a datagram of the map before a level change: none).
+inline constexpr double staleEventsMaxAge = 1.0;
+namespace
+{
+// seat-shared: a test's count (vr_mp_status's stale_events: the overtaken datagrams whose events were read)
+int staleEventSpans = 0;
+} // namespace
+
+extern "C" int VR_StaleEventSpansRead(void)
+{
+    return staleEventSpans;
+}
+
+extern "C" int VR_StaleEventSpan(int* end)
+{
+    const byte* const d = net_message.data;
+    if (!vrProtocol() || net_message.cursize < 11 || d[0] != svc_quakevr || d[1] != QVR_SVC_EVENTS)
+    {
+        return 0;
+    }
+    MSG_BeginReading();
+    msg_readcount  = 2;
+    const int from = MSG_ReadShort();
+    const int to   = MSG_ReadShort();
+    if (MSG_ReadByte() != svc_time)
+    {
+        return 0;
+    }
+    const double t = MSG_ReadFloat();
+    if (msg_badread || !(t <= cl.mtime[0] && t >= cl.mtime[0] - staleEventsMaxAge) || from < msg_readcount ||
+        to <= from || to > net_message.cursize)
+    {
+        return 0;
+    }
+    msg_readcount = from;
+    *end          = to;
+    staleEventSpans++;
     return 1;
 }
 

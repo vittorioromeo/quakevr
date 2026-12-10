@@ -79,7 +79,8 @@ public:
     // How it was made: faces looked at, lip pieces found on them, lines they joined into, the ledges, the time.
     int                     faces{0}, pieces{0}, lines{0};
     double                  ms{0.0};
-    za::U32                 serial{0}; // which map of the cache it is (each one made a new number: alive)
+    za::U32                 serial{0};      // which map of the cache it is (each one made a new number: alive)
+    bool                    ofWorld{false}; // the world model's own (carvedAway)
     [[nodiscard]] za::SizeT bytes() const;
 
     void finish(); // the grid, once the edges are in
@@ -128,6 +129,13 @@ void forget(const qmodel_t* model);
 [[nodiscard]] int forgets();
 // Whether `m`, made as `serial` (Map::serial), is still one of the maps (a Map* of an older forgets()).
 [[nodiscard]] bool alive(const Map* m, za::U32 serial);
+
+// (geomodledge) Whether map `m`'s ledge with its lip at `lip` (the model's space) is gone with the carved world
+// (vr_geomod.hpp): `m` the world's own map and the lip in a promoted box. Inside one the world is its promoted pieces
+// (runtime brushes, each with a ledge map of its own: a crater's new edges, what the carve left of the old ones), so
+// the world's map's ledges there are no holds; every ledge query of the world's map leaves them out. Cheap (false at
+// once with no box: vr_geomod 0, nothing carved).
+[[nodiscard]] bool carvedAway(const Map& m, const glm::vec3& lip);
 
 // Server: the map has loaded (VR_OnSpawnServerAfterLoad).
 void afterLoad();
