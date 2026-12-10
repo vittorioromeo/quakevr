@@ -207,3 +207,17 @@ numbers: DEFORMATION.md, "Perf notes, pass 2".
 - **Setting:** `vr_brush_bake_workers` (tunable, 2).
 - **Not done:** the 2 ms goal on vrstart's three rockets (the third promote's 87 brushes made on the main thread, its
   pool share), and the cut and merges (1-4 ms) stay on the main thread: DEFORMATION.md names the next split.
+
+## geomodperf3: a crater's work spread over frames, its pieces shown at once (branch agent/geomodperf3, 2026-12-10)
+
+His words: "Making holes and destroying geometry should feel seamless and without any hitches". Details: DEFORMATION.md,
+"Perf notes, pass 3".
+- **What changed:** a crater's promote runs on the job pool as one job (its pieces and the collision's next carve), its
+  brushes are made hidden at most `vr_geomod_blast_ms` (tunable, 1 ms) a frame, then shown together with the box in one
+  frame (no z-fighting with the world faces they replace). The cut's CSG and both merges are gathered on the main
+  thread, solved on the pool, applied in one frame in the old order (same ids). Blasts stay queued one at a time.
+- **Worst frame's carve ms, median of 3 (before -> after):** vrstart rocket 5.5 -> 1.1, grenade 1.9 -> 1.4, three rockets
+  13.4 -> 2.2; e1m1 rocket 1.0 -> 0.7, grenade 1.9 -> 1.0, three rockets 2.3 -> 1.2. The hole comes 4 server frames after
+  the blast (was 3); the third of three rockets' 13-16 (was 13).
+- **Test:** `geomodperf_test.sh` budget 25 -> 5 ms, prints the frames to the hole (`perfcheck`'s "hole after"); 24/0.
+  geomodx_test 11/0, geomod_test 14/0, worldholes_test 6/0, tunables_test pass, mp_test.py geomod 24/0 (host = B).

@@ -424,6 +424,39 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   promote: the next step is the same split (per-brush CSG and the merge's pair tests on the pool), or a crater's steps
   computed on the pool a frame ahead and applied on the main thread; and the brushes' creation spread over frames.
 
+### Perf notes, pass 3: a crater over frames, its brushes shown at once (geomodperf3, 2026-12-10)
+
+- **The steps** (`vr_blastcarve.cpp` `Step`; one crater at a time, one step a frame, each blast queued behind the
+  last): Stage (`geomod::stage`: the met world brushes listed, the near surfaces scoped, the pieces posted to the pool
+  as one `jobs::async` that runs the pass-2 `parallelFor`, and the collision's next carve posted too:
+  `hull::postCarved`), Promote (`geomod::advance`: nothing while the pool works; then the pieces made as brushes,
+  hidden, until `vr_geomod_blast_ms` (1) ms a frame; in the frame the last is made all are shown, the box is pushed
+  (the renderer's discard, the PVS openings), `setCarved` takes the posted pieces (0 ms instead of 1) and the record
+  is written; then the merge gathered and posted), Merge (applied; the cut gathered and posted), Cut (applied: the
+  hole), Rubble (thrown; the cut's merge posted), Settle (applied). `flush` waits for the pool instead of polling.
+- **Hidden** (`brushes::create`'s `hidden`, `brushes::show`): the piece's model is built and precached, its entity
+  made with no model and not linked: not sent (SV_WriteEntitiesToClient skips an entity without a model), not drawn,
+  not collided; a save leaves it out (its box is not saved either). Without it the pieces z-fought the world's faces
+  for the frames before the box came. A replica (no server) makes its pieces shown: its replay is one call.
+- **The cut and merges in parts:** `deform::cutGather` / `cutSolve` / `cutApply` and `mergeGather` / `mergeSolve` /
+  `mergeApply`: the reached brushes copied on the main thread, the CSG and the merge tests on the pool, the removes and
+  creates in one frame in the old order (the same ids). A gather is stamped with `brushes::editSerial()`; a brush
+  made, changed or removed since then has the apply gather and solve again on the main thread (`Stats::redone`; 0 in
+  the tests). `carve`, `mergeIn` and `promote` are the parts at once: the replica's replay and the commands.
+- **Deterministic:** the same pieces in the same order with the same ids (the hidden ones take the next free ids as
+  before: nothing else makes brushes meanwhile in the tests); the rocket and three-rocket hashes match pass 2's;
+  `mp_test.py geomod` 24/0, host = B. The grenade case's hash varies from run to run on the old build too (where the
+  grenade settles).
+- **Result** (headless, fixed frames, 3 runs each, median of the worst frame's carve ms, pass 2 -> pass 3, run one
+  after the other, not interleaved): vrstart rocket 5.50 -> 1.14, grenade 1.91 -> 1.38, three rockets 13.44 (11.9-17.2)
+  -> 2.16 (2.09-2.21); e1m1 rocket 1.04 -> 0.65, grenade 1.92 -> 1.01, three rockets 2.28 -> 1.21. The main thread's
+  carve work in all, vrstart three rockets: 55-70 -> 18-19 ms. The worst frame is now the cut's apply (its brushes
+  made and removed, 1.5-1.7 ms) or the light laid out for them the frame after (1.3-1.8 ms).
+- **Latency:** a blast's hole comes 4 server frames after it (3 before: one more for the pool); the third of three
+  rockets' 13-16 (13 before), each crater now 6 frames (5).
+- **Left:** the cut's creates are not budgeted (a hidden swap would change the ids: the removed chunks' ids are the
+  ones the old order reuses), and the light layout of a frame's new brushes runs in the next.
+
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
 `Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes
