@@ -1304,6 +1304,83 @@ bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi)
     return false;
 }
 
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
+{
+    out[0] = '\0';
+    if (!serverReady())
+    {
+        return false;
+    }
+    // A runtime brush's face first (a promoted piece, a chunk): on its plane, facing the same way, `at` within it.
+    bool found = false;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (found)
+        {
+            return;
+        }
+        const brushes::Face* on = nullptr;
+        for (const brushes::Face& f : b.faces)
+        {
+            const double s = glm::dot(f.normal, at) - f.dist;
+            if (s > 1.0)
+            {
+                return; // (outside the brush)
+            }
+            if (s > -1.0 && glm::dot(f.normal, normal) > 0.99)
+            {
+                on = &f;
+            }
+        }
+        if (on && on->texture[0])
+        {
+            q_strlcpy(out, on->texture, sizeof(out));
+            found = true;
+        }
+    });
+    if (found)
+    {
+        return true;
+    }
+    // The world's own surface there: on its plane, facing the same way, `at` within its polygon (an L of two looks on
+    // one plane: their bounds overlap); else the first whose bounds hold it.
+    const qmodel_t* m        = world();
+    const Surf*     fallback = nullptr;
+    for (const Surf& s : usableSurfaces())
+    {
+        if (glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
+            at.x < s.mins.x - 1.0 || at.y < s.mins.y - 1.0 || at.z < s.mins.z - 1.0 || at.x > s.maxs.x + 1.0 ||
+            at.y > s.maxs.y + 1.0 || at.z > s.maxs.z + 1.0)
+        {
+            continue;
+        }
+        fallback      = fallback ? fallback : &s;
+        int       pos = 0, neg = 0;
+        const int n = s.s->numedges;
+        for (int k = 0; k < n; ++k)
+        {
+            const int        i0 = m->surfedges[s.s->firstedge + k], i1 = m->surfedges[s.s->firstedge + (k + 1) % n];
+            const float*     va = m->vertexes[i0 >= 0 ? m->edges[i0].v[0] : m->edges[-i0].v[1]].position;
+            const float*     vb = m->vertexes[i1 >= 0 ? m->edges[i1].v[0] : m->edges[-i1].v[1]].position;
+            const glm::dvec3 a{va[0], va[1], va[2]}, b{vb[0], vb[1], vb[2]};
+            const double     side = glm::dot(glm::cross(b - a, at - a), s.normal);
+            pos += side > 0.5 ? 1 : 0;
+            neg += side < -0.5 ? 1 : 0;
+        }
+        if (pos == 0 || neg == 0)
+        {
+            q_strlcpy(out, texOf(*s.s)->name, sizeof(out));
+            return true;
+        }
+    }
+    if (fallback)
+    {
+        q_strlcpy(out, texOf(*fallback->s)->name, sizeof(out));
+        return true;
+    }
+    return false;
+}
+
 int kindOf(int worldBrush)
 {
     if (!serverReady() || worldBrush < 0)

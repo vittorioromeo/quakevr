@@ -115,6 +115,8 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 // The world: monsters, knights' swords, weapon drops and what you feel (the Gameplay page before the menus were
 // reorganized; its damage and knockback are on Damage and Knockback, its voice notes on Debug).
 [[nodiscard]] za::Vector<Item> pageEnemyWeapons();
+[[nodiscard]] za::Vector<Item> pageGeomodKinds();     // (geomodkinds: vr_menu_gameplay.inc)
+[[nodiscard]] za::Vector<Item> pageGeomodMaterials(); // (geomodkinds: vr_menu_gameplay.inc)
 [[nodiscard]] za::Vector<Item> pageEnemyShoves();
 [[nodiscard]] za::Vector<Item> pageArmedGrunts();
 [[nodiscard]] za::Vector<Item> pageArmedRepl();
@@ -518,6 +520,8 @@ inline constexpr Page pages[] = {
     {"Ambient - Moss", pageDebugMoss, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_moss.cpp)
     {"Ambient - Embers, Steam and Drips", pageDebugAmbientFx, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_fx.cpp: ambfx's tools)
     {"Ambient - Cobwebs and Flies", pageDebugWebs, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_webs.cpp, vr_amb_flies.cpp)
+    {"Explosion Strength", pageGeomodKinds, pageGameplay}, // (vr_menu_gameplay.inc; geomodkinds: vr_blastkinds.hpp)
+    {"Materials", pageGeomodMaterials, pageGameplay}, // (vr_menu_gameplay.inc; geomodkinds: vr_blastkinds.cpp)
     // clang-format on
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},

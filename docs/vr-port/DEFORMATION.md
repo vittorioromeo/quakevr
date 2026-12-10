@@ -349,6 +349,10 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   neither is anything within 8 units of a sky brush (`geomod::skyIn`).
 - **Size:** r = damage / 3 x `vr_geomod_explosion_scale`. Under the `vr_geomod_blast_radius_min` tunable (16) it carves
   nothing; it is clamped to `_max` (72). A rocket (120) gives 40, a grenade 40, `big` at scale 2 gives 72 (walkable).
+  geomodkinds (vr_blastkinds.hpp): times the blast's kind's strength (`vr_blastkind_<kind>`, from the inflictor's
+  classname and owner; AD's `ad_T_RadiusDamage` carves too) and the wall's material's multiplier (`vr_blastmat_<m>`,
+  from the hit face's texture name: `geomod::textureAt`, `materialPatterns`). The surface search uses the kind's
+  radius; the material then sizes the crater (metal 0.5x can drop a small blast under the minimum: nothing).
 - **Rough edge:** the shape is a convex polytope, not a sphere. Its facets are a Fibonacci sphere (12 + r/4, max 24;
   a rocket's has 16), turned by a seeded rotation. It is squashed 0.8 along the surface normal, with each facet's
   distance jittered (-0.22..+0.12 r, and one in five pushed in by 0.2 r more), all scaled by `vr_geomod_roughness`.

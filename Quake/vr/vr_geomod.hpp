@@ -92,6 +92,10 @@ void                                        setBoxes(const za::Vector<glm::dvec3
 // Whether one of the sky's brushes meets lo..hi (an explosion carves no wall with sky in it: vr_blastcarve.cpp).
 [[nodiscard]] bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi);
 
+// The texture of the surface at `at` facing `normal` (out of the solid): a runtime brush's face there (a promoted
+// piece, a chunk), else the world's own surface; false (out empty): none (geomodkinds: the wall's material).
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16]);
+
 // A world brush's kind (the classification: 0 breakable, 1 bedrock, 2 the sky's; -1 none), by its index.
 [[nodiscard]] int kindOf(int worldBrush);
 
