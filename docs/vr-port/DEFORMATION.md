@@ -99,7 +99,46 @@ Two paths were considered:
   facets): more is smoother and costs brushes (`vr_brush_max`), and where a piece would not fit a brush's 16 planes
   the cut falls back to the naive per-facet one for that chunk.
 
-Path 2 (carving arbitrary existing static walls) remains the later ambition beyond M5.
+Path 2 (carving arbitrary existing static walls) is now implemented as **world holes**: a server-side sphere registry
+drives render discard, collision pass-through, and a visibility fallback, while the static BSP remains unchanged.
+
+## World holes (Path 2) -- milestones and proof (2026-12-10)
+
+The runtime-hole work adds a second deformation system alongside the chunk-wall path. It is deliberately **spherical
+and passable**: a recorded hole makes its wall surface transparent to rendering and to physical traces, without
+modelling a crater interior or rim. That choice removes the static-BSP surgery problem, at the cost of a visual edge
+that is still a circle projected onto the original wall.
+
+- **HM0 -- registry and debug draw: done.** `vr/vr_worldholes.cpp` owns the runtime spheres, the server API,
+  `vr_worldholes`, `vr_worldholes_max`, and the debug visualization. The registry is the source of truth for the
+  renderer and collision.
+- **HM2 -- renderer discard: done.** The world depth and solid fragment paths discard fragments inside a recorded
+  sphere. This makes the wall opening visible and lets geometry beyond it draw, while leaving the original BSP faces
+  in place. Water and alpha-tested fence surfaces are explicitly later work; the current discard is solid-world only.
+- **HM1 -- collision pass-through: done.** `SV_MoveHoles` is applied to world traces. Spheres are selected from the
+  moving box footprint, not merely the box origin, and the walk is restricted to world hits. The engine's stuck
+  contract is the solid flags rather than the trace fraction: an embedded box can retain the default fraction `1`
+  while `startsolid`/`allsolid` remain set. The release path clears that stuck state only when the box footprint is
+  actually intersected by a hole.
+- **HM3 -- runtime visibility stopgap: done.** While any hole is recorded, `R_ChooseVis` uses the cached all-visible
+  PVS instead of the map's precomputed leaf PVS. This is the Q3-style fallback: a crater can expose ground the map's
+  baked visibility never anticipated. It is intentionally blunt and therefore has a sustained Quest performance cost
+  after the first blast; principled hole-aware or leaf-aware culling remains the later M4 improvement.
+- **HM4 -- visual and system polish: not started.** Candidate work includes a crater rim/interior or soot treatment,
+  irregular edges, water/fence discard, rubble/debris, tunables, and reconciling carved visuals with entities or doors
+  that were not carved. A solid-looking crater bowl would conflict with the chosen passable-hole behaviour unless its
+  geometry is deliberately made non-solid around the opening.
+
+Proof is in two layers:
+
+- `vr_worldholes_test` runs an in-engine collision/registry self-test. It uses a live local game and player edict,
+  finds a wall around the player, exercises the footprint-selected sphere behavior, determinism, lateral movement,
+  small-dish blocking, buried-box release, and bullet traces. Current result: **24 passed, 0 failed**.
+- `Misc/quakevr/worldholes_test.sh` drives the headless harness through registry limits and the in-engine test.
+  Current result: shell **6 passed, 0 failed**.
+
+`tests_for.py` correctly associates `worldholes_test.sh` with `Quake/vr/vr_worldholes.cpp`; no manual mapping is
+needed. The HM1 proof and the HM3 stopgap are committed on `agent/cleanup4` (`444d0697b5`, `4a25f77dce`).
 
 ## 3. Implementation (`Quake/vr/vr_deform.cpp/.hpp`)
 
@@ -153,7 +192,9 @@ The hole is the shape's own surface, not cube steps. The pieces:
 
 - The hole is faceted, not perfectly smooth: its surface is the shape's polyhedron (20*detail^2 facets by default).
   More `detail` is smoother and costs brushes.
-- The room behind the hole may be vis-culled: seeing through the hole may show void until M4.
+- For chunk walls, the room behind the hole may still be vis-culled if the surrounding static world separates the
+  rooms. World holes use HM3's all-visible PVS fallback while any crater exists; that fixes the void case but remains
+  a performance stopgap rather than the final runtime-culling design.
 - Aim uses `player->v.angles`; in VR the headset view may differ -- if the carve misaligns with the crosshair,
   switch to `r_refdef.viewangles`.
 - The brush-reserve slot count (`vr_brush_max`) bounds how many brushes a map holds at once -- a fine cut on a fine
