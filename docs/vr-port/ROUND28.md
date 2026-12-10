@@ -222,6 +222,38 @@ His words: "Making holes and destroying geometry should feel seamless and withou
 - **Test:** `geomodperf_test.sh` budget 25 -> 5 ms, prints the frames to the hole (`perfcheck`'s "hole after"); 24/0.
   geomodx_test 11/0, geomod_test 14/0, worldholes_test 6/0, tunables_test pass, mp_test.py geomod 24/0 (host = B).
 
+## geomodphys: physics, dynamic light, grass and moss follow the carved world (branch agent/geomodphys, 2026-12-10)
+
+His notes: props and ragdolls ignored the new holes, so did the flashlight; grass and moss floated where the floor went.
+
+- **Physics** (`vr_box3d_carve.cpp`): Box3D's level is one triangle mesh of the map's faces made at load; the carve's
+  runtime pieces were already movers, but the mesh kept the faces the carve took. When `geomod::version()` changes the
+  mesh is made again on the job pool from the cached one: each triangle meeting a box is clipped to its parts outside
+  every box (Sutherland-Hodgman, slab by slab; the cut corners welded), the rest kept. The next frame (at most 3 later,
+  then waited for) the shape is destroyed and made again on the same static body, which wakes what touched it. No boxes
+  left: the cached mesh again. Gibs, rubble and QC bodies already used SV_Move (carved). `box3d::levelLine` /
+  `levelCarveVersion` for the test.
+- **Dynamic lights' shadows** (`vr_lighting.cpp`): the shadow tiles drew every world face near the light, so the faces a
+  carve discards still cast shadow: a crater's floor sat in the old floor's shadow and a hole stayed dark behind. A
+  light whose sphere reaches a carved box (or a legacy blast sphere) now draws the world's casters with
+  `depthHolesProgram` / `depthHolesLayeredProgram` (the depth shaders plus a fragment shader with
+  `QVR_WORLD_HOLES_DISCARD`, the drawn pass's discard), brushes and models as before; elsewhere the plain depth pass.
+  The map lights' cached world depth (static atlas) is drawn again for lights reaching a box when the boxes change.
+  The light itself on the pieces was already per pixel (PC); the Quest's lightmap dlights (`vr_gl_world_dlmap`) still
+  skip runtime brushes (open).
+- **Grass and moss** (`vr_carvedecor.cpp`): a blade or strand whose root is in a carved box and whose solid 2 units
+  into its face is gone (`VR_GeomodPointContents`: the world less the boxes, plus the pieces) is left out. Grass: a
+  kept chunk a box meets holds all its blades on the CPU and its buffer only those still standing, checked again when
+  the boxes or the brushes change (`carvedecor::changed`: the cut comes frames after the box); a chunk grown before
+  the carve is grown again once. Moss: its chunks already keep their strands; one gone gets share 0 (not drawn, not a
+  kept cut). Crater floors grow nothing (pieces are not world faces). Webs are not done (open).
+- **Test:** `Misc/quakevr/geomodphys_test.sh` (`vr_geomodphys_test`; `--shots` for screenshots): e1m1 floor crater
+  (lines down the crater pass Box3D's level, lines just outside the box meet it, a pickup dropped over it rests 42
+  under the old floor), the head torch's tiles drawn with the discard (10 tiles, 3 map lights redrawn), a hole through
+  a 48-unit wall (a line through passes, one beside stops, a thrown pickup goes through); e1m3 grass crater (no blade
+  within 20 shown, 32 of 44 within 40 left out, all 455 at 100..200 shown), a moss ceiling carved (6 strands at the
+  root gone, the 289 at 200..400 as they were). 12/0.
+
 ## crouchfps: no frame drop crouched at a wall (branch agent/crouchfps, 2026-12-10)
 
 His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e3m1 Termination Central).
@@ -245,3 +277,28 @@ His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e
   6/0, geomod_test 14/0.
 - **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
   the pose's wall searches once a frame would take two thirds of that.
+
+## geomodsave: a save during a crater keeps it; the carve timed on the Quest (branch agent/geomodsave, 2026-12-10)
+
+His go: "Yes, queue both". Details: DEFORMATION.md, "Perf notes, pass 3" (Hidden, Saves, On the Quest 3).
+- **Saves:** a save (`save`, quicksave, the autosaves: all Host_SavegameRun) first carves every crater under way or
+  queued, whole (`VR_GeomodBeforeSave` -> `blastcarve::flush`: the same steps in the same order, the same pieces and
+  ids). Before, a half-built crater's hidden pieces and the queue were not saved: the crater was lost, or its world left
+  promoted with no hole. A changelevel drops them with the old map (nothing to keep).
+- **Crash fixed:** a crater's hidden pieces (geomodperf3) were SOLID_BSP with no model; a force_retouch (a player's
+  spawn_tdeath, a teleport) links every entity and the next clip was a Host_Error "SOLID_BSP with a non bsp model".
+  Seen on the Quest (rockets fired while a map loaded behind the "Loading..." notice); now SOLID_NOT until shown.
+- **Quest 3** (release APK, 3 launches a map, medians, worst frame's carve ms / worst frame CPU ms; 5-7 ms before):
+  vrstart rocket 26.9 / 38.5, grenade 16.4 / 33.1, three rockets 19.2 / 38.3; e1m1 rocket 11.2 / 19.1, grenade 9.1 /
+  19.1, three rockets 13.0 / 28.5. Over the 72 Hz budget in a frame or two each time: the `upload` step (the new
+  brushes' light layout waited for, then their uploads: 7-28 ms), then the cut's apply (1.6-5 ms). No tunable fixes it
+  (no Quest defaults changed); proposed: the light layout a frame later off the main thread, the uploads budgeted, the
+  cut's creates hidden and budgeted.
+- **Test:** `geomodsave_test.sh` 37/0 (a blast saved 0..6 frames in and twice with a promote over frames, three queued
+  saved mid-way: the live pieces' hash after the save = the crater carved over its frames, the loaded = that one saved
+  and loaded; hidden pieces not solid; the Quest's crash scene on the PC with `vr_loading_notice 2`).
+  A save's round trip moves bakeHash (a face kept as three points): the loads compare with a load, not the live hash.
+  geomodx_test 11/0, geomod_test 14/0, geomodperf_test 24/0, mp_test.py geomod 24/0; targeted baseline: agrunt 283
+  flaky (passes alone); arena 6 fails on origin/next 7738764 too ("the map grows no faster than a wave clear's drops":
+  floor 130 -> 148 and 133 -> 160 there, 133 -> 186 here; passed at 96bd184 this morning: the craters' pieces are
+  edicts?). On the Quest e1m1's three rockets counted 4 blasts (perfcheck's "every blast carved" 3 != 4).
