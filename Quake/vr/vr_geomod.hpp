@@ -26,6 +26,7 @@
 
 struct texture_s; // (gl_model.h)
 struct qmodel_s;  // (gl_model.h)
+struct edict_s;   // (progs.h)
 
 namespace qvr::geomod
 {
@@ -33,17 +34,41 @@ namespace qvr::geomod
 // The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, bedrock (the void: left whole by
 // every carve, drawn darker), and the reinforced core (geomodprotect, "Protected progression" below: left whole, lit as
 // the rest).
-inline constexpr int         worldGroup   = 0x47454f00;
-inline constexpr int         bedrockGroup = 0x47454f01;
-inline constexpr int         coreGroup    = 0x47454f02;
+inline constexpr int worldGroup   = 0x47454f00;
+inline constexpr int bedrockGroup = 0x47454f01;
+inline constexpr int coreGroup    = 0x47454f02;
+// geomodents ("Static brush entities" below): a static brush entity's pieces, its submodel's number in the group (they
+// are its: removed with it, merged only with each other), with its reinforced core's and func_illusionary's marks (a
+// ghost piece is drawn and cut, never solid: its entity is SOLID_NOT).
+inline constexpr int        entityGroupBase = 0x47460000;
+inline constexpr int        entityCoreBit   = 0x2000;
+inline constexpr int        entityGhostBit  = 0x4000;
+inline constexpr int        entitySubMask   = 0x1fff;
+[[nodiscard]] constexpr int entityGroup(int sub, bool core, bool ghost)
+{
+    return entityGroupBase | (sub & entitySubMask) | (core ? entityCoreBit : 0) | (ghost ? entityGhostBit : 0);
+}
+[[nodiscard]] constexpr bool isEntityPiece(int group)
+{
+    return (group & ~0xffff) == entityGroupBase;
+}
+[[nodiscard]] constexpr int entityPieceSub(int group)
+{
+    return isEntityPiece(group) ? group & entitySubMask : 0;
+}
+// Drawn, never solid (a func_illusionary's piece: the contents, the navmesh and the collision leave it out).
+[[nodiscard]] constexpr bool isGhostPiece(int group)
+{
+    return isEntityPiece(group) && (group & entityGhostBit) != 0;
+}
 [[nodiscard]] constexpr bool isWorldPiece(int group)
 {
-    return group == worldGroup || group == bedrockGroup || group == coreGroup;
+    return group == worldGroup || group == bedrockGroup || group == coreGroup || isEntityPiece(group);
 }
 // A piece no carve cuts (vr_deform.cpp's cut leaves it whole).
 [[nodiscard]] constexpr bool isUncarvable(int group)
 {
-    return group == bedrockGroup || group == coreGroup;
+    return group == bedrockGroup || group == coreGroup || (isEntityPiece(group) && (group & entityCoreBit) != 0);
 }
 
 // The most promoted boxes a map holds (a carve past them is refused).
@@ -164,6 +189,40 @@ void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone
 // The self-test's probe: the world brush holding `p`, its kind, its faces toward open space, whether thin, the depth
 // its core is pushed in by (-1: none) and the zones it meets, on the console.
 void protectProbe(const glm::dvec3& p);
+
+// Static brush entities (geomodents, his go 2026-12-10: "Would be nice if this was possible"): a brush entity that
+// never moves and is never toggled carves as the world does. The list (staticEntities, from the entity lump: the same
+// on a server and a remote client): func_wall and func_illusionary (id1, the mission packs and Arcane Dimensions; AD's
+// func_detail_* and func_group are merged into the world by its compiler: world brushes already) with no targetname
+// (a targetname lets the game use it: id1's func_wall frame switch, AD's entity states, killtarget), no see-through
+// "alpha", no "origin". Not on it: doors, plats, trains, buttons, func_episodegate/func_bossgate (the gates: QC removes
+// them), func_breakable (AD's own break), func_togglewall, func_skill. At a carve the entity must still be there as
+// it spawned (the server: its edict at the origin, unturned, frame 0, solid or not as its class; a remote client: seen
+// so), or have been made static (makestatic: id1's func_illusionary, AD's static walls: drawn, never solid).
+// Their brushes (their submodel's solid leaves, hull::subSolids) promote and cut as the world's: the same box, the
+// same looks (their own surfaces'), protection zones and cores; never bedrock. The pieces are the entity's
+// (entityGroup): QC removing it removes them (serverFrame). Inside a box the entity's own model gives way as the
+// world's does: its faces discarded (the renderer: carvedModelDrawn), its collision its brushes less the boxes
+// (VR_GeomodClipEntity). A func_illusionary's pieces are ghosts: drawn and cut, never solid.
+struct StaticEntity
+{
+    int  model{0};     // its submodel (*N)
+    bool ghost{false}; // func_illusionary
+};
+// The list of `world` (null: none; main thread: the lump's parse).
+void staticEntities(const ::qmodel_s* world, za::Vector<StaticEntity>& out);
+// Whether entity `num` (a server edict) is a static brush entity carves take now (an explosion's surface on it is
+// carved: vr_blastcarve.cpp).
+[[nodiscard]] bool carvableEntity(int num);
+// Whether a drawn brush entity (the client's: its model, origin, angles, frame, alpha) is a static brush entity whose
+// faces give way inside the boxes (r_world.c, through VR_GeomodCarvedBModel). Main thread.
+[[nodiscard]] bool carvedModelDrawn(const ::qmodel_s* model, const float* origin, const float* angles, int frame, int alpha);
+// Submodel `sub`'s pieces now: solid and ghost (the self-test).
+void entityPieces(int sub, int& pieces, int& ghosts);
+// Each server frame (vr_blastcarve.cpp's): a static brush entity QC removed takes its pieces with it.
+void serverFrame();
+// PF_makestatic (through VR_GeomodNoteStatic): a static entity made of `ent` (its model kept: a static brush entity's).
+void noteStatic(const ::edict_s* ent);
 
 // The visibility through the carve (vr_geomod_vis.cpp; the hooks: SV_FatPVS, PF_newcheckclient, R_ChooseVis and
 // SV_WriteEntitiesToClient through vr_api_content.h / vr_api_render.h). Its openings (the boxes that meet), their open

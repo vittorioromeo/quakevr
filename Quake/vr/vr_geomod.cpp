@@ -7,8 +7,10 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "common.h"
+#include "client.h"
 #include "mathlib.h"
 #include "cmd.h"
 #include "sys.h"
@@ -22,6 +24,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
+#include "vr_api_content.h"
 #include "vr_api_phys.h"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
@@ -60,8 +63,33 @@ struct State
     const qmodel_t*         zonesWorld  = nullptr;
     double                  zonesRadius = -1.0;
     double                  coreDepth   = 0.0;
+    // geomodents: the static brush entities (refreshEntities: made on the main thread, read by promote's pool). The
+    // lump's list for its world; by submodel what carves take now (0 none, entSolid, entGhost) and its server edict
+    // (0: none, a static entity's); [world brush - worldCount]: its submodel. The submodels whose pieces a live edict
+    // owns (serverFrame's check).
+    za::Vector<StaticEntity> lumpStatics;
+    const qmodel_t*          lumpWorld = nullptr;
+    za::Vector<za::U8>       entKind;
+    za::Vector<int>          entEdict;
+    za::Vector<za::U16>      brushSub;
+    int                      worldCount = 0;
+    za::Vector<int>          owned;
 };
 State state; // seat-shared: the server's world carved (one world)
+
+constexpr za::U8 entSolid = 1, entGhost = 2; // (State::entKind)
+
+// geomodents: the submodels made static on this server's map (PF_makestatic: id1's func_illusionary; their edicts are
+// freed, the client draws them), emptied with the server's world (not by reset(): a saved game's load keeps them).
+za::Vector<int> staticSubs; // seat-shared: the server's map (one server)
+void            dropStatics()
+{
+    staticSubs.clear();
+}
+mem::Reset staticsReset{"geomod statics",
+                        mem::ResetEvent::ServerWorld,
+                        mem::ResetPhase::State,
+                        &dropStatics}; // seat-shared: the server's world reset
 
 // A saved game's boxes, read before its load and set again after it (not the world's: the load's reset comes between).
 za::Vector<glm::dvec3> pendingBoxes;           // seat-shared: a saved game's load (one server)
@@ -84,6 +112,13 @@ void reset()
     state.zones.clear();
     state.zonesWorld  = nullptr;
     state.zonesRadius = -1.0;
+    state.lumpStatics.clear();
+    state.lumpWorld = nullptr;
+    state.entKind.clear();
+    state.entEdict.clear();
+    state.brushSub.clear();
+    state.worldCount = 0;
+    state.owned.clear();
     ++state.version;
     hull::setCarved(state.promoted, state.boxes); // (the collision's carve emptied too)
     cells::clear(cells::boxIndex());
@@ -121,6 +156,187 @@ mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientState, mem:
 [[nodiscard]] bool serverReady()
 {
     return world() != nullptr; // (a server's map, or a remote client's replica: vr_geomod_net.cpp)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// geomodents: the static brush entities (vr_geomod.hpp, "Static brush entities").
+
+// The submodel a model named "*N" is (0: none).
+[[nodiscard]] int subOfName(const char* name)
+{
+    return name && name[0] == '*' ? atoi(name + 1) : 0;
+}
+
+// As it spawned: at the origin, unturned, its first frame, not see-through.
+[[nodiscard]] bool atRest(const float* origin, const float* angles, int frame, int alpha)
+{
+    return origin[0] == 0.f && origin[1] == 0.f && origin[2] == 0.f && angles[0] == 0.f && angles[1] == 0.f &&
+           angles[2] == 0.f && frame == 0 && alpha == ENTALPHA_DEFAULT;
+}
+
+void ensureLumpStatics()
+{
+    if (state.lumpWorld != world())
+    {
+        state.lumpWorld = world();
+        staticEntities(world(), state.lumpStatics);
+    }
+}
+
+// The lump's static brush entities checked against the game now (main thread: before a promote's job, at setBoxes):
+// State::entKind, entEdict, brushSub. A server's: each one's edict as it spawned (solid as a func_wall, not as a
+// func_illusionary), or made static; a remote client's: an entity seen so, or a static entity of it.
+void refreshEntities()
+{
+    const qmodel_t* w    = world();
+    const int       subs = w ? za::max(w->numsubmodels, 0) : 0;
+    state.entKind.clear();
+    state.entKind.resize(static_cast<za::SizeT>(subs), 0);
+    state.entEdict.clear();
+    state.entEdict.resize(static_cast<za::SizeT>(subs), 0);
+    state.worldCount = hull::worldSolidCount();
+    state.brushSub.clear();
+    state.brushSub.resize(static_cast<za::SizeT>(za::max(0, hull::worldSolidTotal() - state.worldCount)), 0);
+    if (!w)
+    {
+        return;
+    }
+    ensureLumpStatics();
+    if (state.lumpStatics.empty())
+    {
+        return;
+    }
+    za::Vector<za::U8> seen(static_cast<za::SizeT>(subs), 0); // (entSolid, entGhost: as the game has it)
+    const auto see = [&](const char* name, const float* origin, const float* angles, int frame, int alpha, za::U8 k)
+    {
+        const int sub = subOfName(name);
+        if (sub > 0 && sub < subs && seen[static_cast<za::SizeT>(sub)] == 0)
+        {
+            seen[static_cast<za::SizeT>(sub)] = atRest(origin, angles, frame, alpha) ? k : za::U8{3}; // (3: moved)
+        }
+    };
+    if (sv.active)
+    {
+        const progs::ServerVm vm;
+        for (int e = 1; e < qcvm->num_edicts; ++e)
+        {
+            const edict_t* ed  = EDICT_NUM(e);
+            const int      idx = static_cast<int>(ed->v.modelindex);
+            if (ed->free || idx <= 0 || idx >= MAX_MODELS || !sv.models[idx])
+            {
+                continue;
+            }
+            const int sub = subOfName(sv.models[idx]->name);
+            if (sub > 0 && sub < subs && state.entEdict[static_cast<za::SizeT>(sub)] == 0)
+            {
+                state.entEdict[static_cast<za::SizeT>(sub)] = e;
+            }
+            const int solid = static_cast<int>(ed->v.solid);
+            see(sv.models[idx]->name,
+                ed->v.origin,
+                ed->v.angles,
+                static_cast<int>(ed->v.frame),
+                ed->alpha,
+                solid == SOLID_BSP   ? entSolid
+                : solid == SOLID_NOT ? entGhost
+                                     : za::U8{3});
+        }
+        for (const int sub : staticSubs)
+        {
+            if (sub > 0 && sub < subs && seen[static_cast<za::SizeT>(sub)] == 0)
+            {
+                seen[static_cast<za::SizeT>(sub)] = entGhost;
+            }
+        }
+    }
+    else
+    {
+        for (int e = 1; e < cl.num_entities; ++e)
+        {
+            const entity_t& ent = cl_entities[e];
+            if (ent.model)
+            {
+                see(ent.model->name, ent.origin, ent.angles, ent.frame, ent.alpha, entSolid);
+            }
+        }
+        for (int s = 0; s < cl.num_statics; ++s)
+        {
+            const entity_t& ent = cl_static_entities[s];
+            if (ent.model)
+            {
+                see(ent.model->name, ent.origin, ent.angles, ent.frame, ent.alpha, entGhost);
+            }
+        }
+    }
+    for (const StaticEntity& se : state.lumpStatics)
+    {
+        za::U8 k = se.model < subs ? seen[static_cast<za::SizeT>(se.model)] : za::U8{0};
+        if (k == entSolid && se.ghost)
+        {
+            k = entGhost; // (a func_illusionary: never solid, whatever a remote client guessed)
+        }
+        int first = 0, count = 0;
+        if ((k != entSolid && k != entGhost) || !hull::subSolids(se.model, first, count))
+        {
+            continue;
+        }
+        state.entKind[static_cast<za::SizeT>(se.model)] = k;
+        for (int i = first; i < first + count; ++i)
+        {
+            const za::SizeT at = static_cast<za::SizeT>(i - state.worldCount);
+            if (at < state.brushSub.size())
+            {
+                state.brushSub[at] = static_cast<za::U16>(se.model);
+            }
+        }
+    }
+}
+
+// World brush i's model (0: the world's own; else the static brush entity's submodel, refreshEntities').
+[[nodiscard]] int modelOfBrush(int i)
+{
+    const za::SizeT at = static_cast<za::SizeT>(i - state.worldCount);
+    return i >= state.worldCount && at < state.brushSub.size() ? state.brushSub[at] : 0;
+}
+
+// Submodel `sub`'s pieces are ghosts (a func_illusionary's).
+[[nodiscard]] bool entityGhost(int sub)
+{
+    return sub > 0 && static_cast<za::SizeT>(sub) < state.entKind.size() &&
+           state.entKind[static_cast<za::SizeT>(sub)] == entGhost;
+}
+
+// World brush i is met by the collision's carve (hull::setCarved): the world's, a solid entity's (a ghost's never).
+[[nodiscard]] bool collides(int i)
+{
+    return !entityGhost(modelOfBrush(i));
+}
+
+// The submodels whose pieces a live edict owns (serverFrame), from the pieces there are (a load, a promote).
+void noteOwners()
+{
+    state.owned.clear();
+    if (!sv.active)
+    {
+        return;
+    }
+    brushes::forEach([](const brushes::Brush& b)
+    {
+        const int sub = entityPieceSub(b.group);
+        if (sub <= 0 || static_cast<za::SizeT>(sub) >= state.entEdict.size() ||
+            state.entEdict[static_cast<za::SizeT>(sub)] <= 0)
+        {
+            return;
+        }
+        for (const int o : state.owned)
+        {
+            if (o == sub)
+            {
+                return;
+            }
+        }
+        state.owned.pushBack(sub);
+    });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -162,6 +378,7 @@ struct Surf
     double            dist{0.0};
     glm::dvec3        mins{0.0}, maxs{0.0};
     const msurface_t* s{nullptr};
+    int               model{0}; // its model: 0 the world's own, else submodel *model's (geomodents)
 };
 struct SurfTable
 {
@@ -174,23 +391,37 @@ struct SurfTable
 };
 mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shared: the server's world (one world)
 
-// The world's usable surfaces, in its order (from any thread: reads the model alone).
+// The world's usable surfaces, in its order, then each submodel's (geomodents: a static brush entity's pieces take its
+// own; every lookup keeps to one model's) (from any thread: reads the model alone).
 [[nodiscard]] za::Vector<Surf> surfacesOf(const qmodel_t* m)
 {
     za::Vector<Surf> out;
-    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    const auto       add = [&](int first, int count, int model)
     {
-        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
-        if (!surfaceUsable(s))
+        for (int i = 0; i < count; ++i)
         {
-            continue;
+            if (first + i < 0 || first + i >= m->numsurfaces)
+            {
+                break;
+            }
+            const msurface_t& s = m->surfaces[first + i];
+            if (!surfaceUsable(s))
+            {
+                continue;
+            }
+            Surf u;
+            u.normal = surfNormal(s, u.dist);
+            u.mins   = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
+            u.maxs   = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
+            u.s      = &s;
+            u.model  = model;
+            out.pushBack(u);
         }
-        Surf u;
-        u.normal = surfNormal(s, u.dist);
-        u.mins   = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
-        u.maxs   = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
-        u.s      = &s;
-        out.pushBack(u);
+    };
+    add(m->firstmodelsurface, m->nummodelsurfaces, 0);
+    for (int k = 1; k < m->numsubmodels && m->submodels; ++k)
+    {
+        add(m->submodels[k].firstface, m->submodels[k].numfaces, k);
     }
     return out;
 }
@@ -495,13 +726,14 @@ void nearUnscope()
     return nearSurfaces.set ? nearSurfaces.list : usableSurfaces();
 }
 
-[[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi)
+// (model: the surfaces of that model alone, Surf::model)
+[[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi, int model)
 {
     const msurface_t* best = nullptr;
     double            most = 0.0;
     for (const Surf& u : lookupSurfaces())
     {
-        if (glm::dot(u.normal, n) < 0.999 || za::abs(u.dist - d) > 0.1)
+        if (u.model != model || glm::dot(u.normal, n) < 0.999 || za::abs(u.dist - d) > 0.1)
         {
             continue;
         }
@@ -525,12 +757,16 @@ void nearUnscope()
     return best;
 }
 
-[[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p)
+[[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p, int model)
 {
     const msurface_t* best = nullptr;
     double            near = 1e30;
     for (const Surf& u : usableSurfaces())
     {
+        if (u.model != model)
+        {
+            continue;
+        }
         const double d = glm::length(glm::clamp(p, u.mins, u.maxs) - p);
         if (d < near)
         {
@@ -560,7 +796,8 @@ void alignTo(brushes::Face& f, const msurface_t& s)
 // False: it has no faces.
 bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
 {
-    out = brushes::Brush{};
+    out                      = brushes::Brush{};
+    const int          model = modelOfBrush(i);
     za::Vector<za::U8> matched;
     double             mainArea = -1.0;
     tex[0]                      = '\0';
@@ -584,7 +821,7 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
                 area += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
             }
         }
-        const msurface_t* s = surfaceOn(n, d, flo, fhi);
+        const msurface_t* s = surfaceOn(n, d, flo, fhi, model);
         if (s)
         {
             alignTo(f, *s);
@@ -603,7 +840,7 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
     }
     if (!tex[0])
     {
-        const msurface_t* s = nearestSurface((lo + hi) * 0.5);
+        const msurface_t* s = nearestSurface((lo + hi) * 0.5, model);
         q_strlcpy(tex, s ? texOf(*s)->name : brushes::currentTexture(), sizeof(tex));
     }
     for (za::SizeT k = 0; k < out.faces.size(); ++k)
@@ -641,7 +878,7 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
 // brushes' faces in one leaf, a pillar's two textures) is cut along an edge of theirs that crosses it, again until
 // none does (geomodB: "their texture changes" -- the whole face took one surface's). Each part's faces then textured
 // again (textureFaces). Depth 6 at most; a part left with two looks keeps its largest's.
-void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
+void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth, int model)
 {
     const qmodel_t* m     = world();
     bool            split = false;
@@ -665,7 +902,7 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
         for (za::SizeT i = 0; i < near.size() && !split; ++i)
         {
             const Surf& u = near[i];
-            if (glm::dot(u.normal, f.normal) < 0.999 || za::abs(u.dist - f.dist) > 0.1)
+            if (u.model != model || glm::dot(u.normal, f.normal) < 0.999 || za::abs(u.dist - f.dist) > 0.1)
             {
                 continue;
             }
@@ -727,13 +964,13 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
         out.pushBack(b);
         return;
     }
-    splitByLooks(sides[0], tex, out, depth + 1);
-    splitByLooks(sides[1], tex, out, depth + 1);
+    splitByLooks(sides[0], tex, out, depth + 1, model);
+    splitByLooks(sides[1], tex, out, depth + 1, model);
 }
 
 // A part's faces textured again from the world's surfaces on their planes (worldBrush's rule, by the part's own face
 // polygons: after splitByLooks each lies over one look). Faces over none keep what they had.
-void textureFaces(brushes::Brush& b)
+void textureFaces(brushes::Brush& b, int model)
 {
     za::Vector<brushes::Face> faces = b.faces;
     brushes::forEachPolygon(b,
@@ -746,7 +983,7 @@ void textureFaces(brushes::Brush& b)
             fhi = glm::max(fhi, pts[k]);
         }
         brushes::Face& f = faces[static_cast<za::SizeT>(face)];
-        if (const msurface_t* s = surfaceOn(f.normal, f.dist, flo, fhi))
+        if (const msurface_t* s = surfaceOn(f.normal, f.dist, flo, fhi, model))
         {
             alignTo(f, *s);
         }
@@ -907,6 +1144,19 @@ void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
             out.pushBack(i);
         }
     }
+    // geomodents: the static brush entities' brushes after them (refreshEntities' list; the sky's left out too)
+    for (za::SizeT at = 0; at < state.brushSub.size(); ++at)
+    {
+        const int  i        = state.worldCount + static_cast<int>(at);
+        int        contents = 0;
+        glm::dvec3 blo{}, bhi{};
+        if (state.brushSub[at] != 0 && hull::worldSolidBounds(i, blo, bhi) && overlaps(blo, bhi, lo, hi) &&
+            hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
+            contents == CONTENTS_SOLID)
+        {
+            out.pushBack(i);
+        }
+    }
 }
 
 // worldcells: the boxes in the cells' index (vr_worldcells.hpp: by box number + 1). A box added at the end: its cells
@@ -945,6 +1195,10 @@ void syncHull()
 
 void addPromoted(int i)
 {
+    if (!collides(i))
+    {
+        return; // (a ghost's brush: its entity is never solid, nothing to carve out of its collision)
+    }
     for (const int p : state.promoted)
     {
         if (p == i)
@@ -1211,6 +1465,7 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     int            contents = 0;
     char           tex[16]{};
     int            rocks = 0;
+    const int      model = modelOfBrush(i); // (geomodents: 0 the world's, else a static brush entity's)
     if (!worldBrush(i, b, contents, tex))
     {
         return 0;
@@ -1244,17 +1499,18 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
     // regions compose).
     za::Vector<brushes::Brush> looks, parts, less;
-    splitByLooks(b, tex, looks, 0);
+    splitByLooks(b, tex, looks, 0, model);
     for (brushes::Brush& look : looks)
     {
-        textureFaces(look);
+        textureFaces(look, model);
         lessEarlierBoxes(look, tex, less);
         for (brushes::Brush& piece : less)
         {
             parts.pushBack(ZA_MOVE(piece));
         }
     }
-    const bool                     rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
+    // (an entity's brush is never bedrock: it stands in a room, the void's flood never reaches it)
+    const bool                     rock     = model == 0 && state.kind[static_cast<za::SizeT>(i)] == bedrock;
     const char*                    rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
     za::Vector<za::U8>             cores;
     za::Vector<deform::FacetPlane> open;
@@ -1294,7 +1550,10 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
             {
                 coreLook(piece, open);
             }
-            piece.group = rock ? bedrockGroup : isCore ? coreGroup : worldGroup;
+            piece.group = model != 0 ? entityGroup(model, isCore, entityGhost(model))
+                          : rock     ? bedrockGroup
+                          : isCore   ? coreGroup
+                                     : worldGroup;
             rocks += rock ? 1 : 0;
             out.pushBack(piece);
         }
@@ -1363,6 +1622,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     g.on            = true;
     g.lo            = lo;
     g.hi            = hi;
+    refreshEntities(); // (geomodents: the static brush entities there now; the pool reads the list)
     brushesIn(lo, hi, g.met);
     nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
     g.rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
@@ -1373,7 +1633,7 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     za::Vector<int> promoted = state.promoted;
     for (const int i : g.met)
     {
-        bool has = false;
+        bool has = !collides(i); // (addPromoted's rule: a ghost's brush is not in the collision's carve)
         for (const int q : promoted)
         {
             has = has || q == i;
@@ -1496,6 +1756,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
         addPromoted(i);
     }
     syncHull();
+    noteOwners(); // (geomodents: the entities whose pieces these are)
     {
         geomodnet::Recorder rec; // (the remote clients make it again: vr_geomod_net.cpp)
         rec.promote(g.lo, g.hi, g.log);
@@ -1506,7 +1767,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     st.bedrock  = g.bedrock;
     for (const brushes::Brush& piece : g.made)
     {
-        st.core += piece.group == coreGroup ? 1 : 0;
+        st.core += isUncarvable(piece.group) && piece.group != bedrockGroup ? 1 : 0;
     }
     st.ms     = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
     st.frames = g.frames + 1;
@@ -1647,6 +1908,7 @@ void setBoxes(const za::Vector<glm::dvec3>& boxes)
         return;
     }
     ensureClassified();
+    refreshEntities(); // (geomodents: the static brush entities' brushes the boxes met)
     state.boxes = boxes;
     state.promoted.clear();
     for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
@@ -1738,7 +2000,9 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
     const Surf*     fallback = nullptr;
     for (const Surf& s : usableSurfaces())
     {
-        if (glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
+        const bool other = s.model != 0 && (static_cast<za::SizeT>(s.model) >= state.entKind.size() ||
+                                            state.entKind[static_cast<za::SizeT>(s.model)] == 0);
+        if (other || glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
             at.x < s.mins.x - 1.0 || at.y < s.mins.y - 1.0 || at.z < s.mins.z - 1.0 || at.x > s.maxs.x + 1.0 ||
             at.y > s.maxs.y + 1.0 || at.z > s.maxs.z + 1.0)
         {
@@ -1769,6 +2033,113 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
         return true;
     }
     return false;
+}
+
+bool carvableEntity(int num)
+{
+    if (!sv.active || num <= 0 || !serverReady())
+    {
+        return false;
+    }
+    refreshEntities();
+    for (za::SizeT sub = 1; sub < state.entEdict.size(); ++sub)
+    {
+        if (state.entEdict[sub] == num)
+        {
+            return state.entKind[sub] != 0;
+        }
+    }
+    return false;
+}
+
+bool carvedModelDrawn(const ::qmodel_s* model, const float* origin, const float* angles, int frame, int alpha)
+{
+    const qmodel_t* w   = world();
+    const int       sub = model && w && model != w ? subOfName(model->name) : 0;
+    if (sub <= 0 || !atRest(origin, angles, frame, alpha))
+    {
+        return false;
+    }
+    ensureLumpStatics(); // (the lump's list alone: an entity drawn so is one as it spawned)
+    for (const StaticEntity& se : state.lumpStatics)
+    {
+        if (se.model == sub)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void entityPieces(int sub, int& pieces, int& ghosts)
+{
+    pieces = ghosts = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (entityPieceSub(b.group) == sub && sub > 0)
+        {
+            ++(isGhostPiece(b.group) ? ghosts : pieces);
+        }
+    });
+}
+
+void serverFrame()
+{
+    if (state.owned.empty() || !sv.active)
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    for (za::SizeT k = 0; k < state.owned.size();)
+    {
+        const int sub = state.owned[k];
+        const int num = static_cast<za::SizeT>(sub) < state.entEdict.size() ? state.entEdict[static_cast<za::SizeT>(sub)] : 0;
+        const edict_t* ed   = num > 0 && num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+        const int      idx  = ed && !ed->free ? static_cast<int>(ed->v.modelindex) : 0;
+        const bool     kept = idx > 0 && idx < MAX_MODELS && sv.models[idx] && subOfName(sv.models[idx]->name) == sub;
+        if (kept)
+        {
+            ++k;
+            continue;
+        }
+        // QC removed it (or took its model): its pieces go with it, recorded for the remote clients as a merge's edit
+        // over their bounds (their replay finds nothing to merge: the server's pieces taken as they are).
+        za::Vector<int> ids;
+        glm::dvec3      lo{1e30}, hi{-1e30};
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            glm::dvec3 blo{}, bhi{};
+            if (entityPieceSub(b.group) == sub && brushes::bounds(b, blo, bhi))
+            {
+                ids.pushBack(b.id);
+                lo = glm::min(lo, blo);
+                hi = glm::max(hi, bhi);
+            }
+        });
+        if (!ids.empty())
+        {
+            geomodnet::Recorder rec;
+            for (const int id : ids)
+            {
+                (void)brushes::remove(id);
+            }
+            rec.merge(lo, hi);
+            ++state.version;
+            Con_DPrintf("geomod: entity %d (*%d) removed: its %d pieces with it\n", num, sub, static_cast<int>(ids.size()));
+        }
+        state.owned[k] = state.owned.back();
+        state.owned.popBack();
+    }
+}
+
+void noteStatic(const ::edict_s* ent)
+{
+    const int idx = ent ? static_cast<int>(ent->v.modelindex) : 0;
+    const int sub = idx > 0 && idx < MAX_MODELS && sv.models[idx] ? subOfName(sv.models[idx]->name) : 0;
+    if (sub > 0 && atRest(ent->v.origin, ent->v.angles, static_cast<int>(ent->v.frame), ent->alpha))
+    {
+        staticSubs.pushBack(sub);
+    }
 }
 
 int kindOf(int worldBrush)
@@ -1828,6 +2199,7 @@ void restoreAfterLoad()
     const za::Vector<glm::dvec3> boxes = pendingBoxes;
     pendingBoxes.clear();
     setBoxes(boxes);
+    noteOwners();              // (geomodents: the saved pieces' entities)
     geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
     geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
 }
@@ -1854,6 +2226,44 @@ extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const f
     return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
 }
 
+// geomodents: a static brush entity's own clip (world.c's SV_ClipMoveToEntityQVR): a move reaching a carved box meets
+// its brushes less the boxes (its pieces there are runtime brushes of their own). 0: as compiled.
+extern "C" int VR_GeomodClipEntity(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0 || static_cast<int>(ent->v.solid) != SOLID_BSP)
+    {
+        return 0;
+    }
+    const int idx = static_cast<int>(ent->v.modelindex);
+    if (idx <= 0 || idx >= MAX_MODELS || !sv.models[idx] || sv.models[idx]->name[0] != '*')
+    {
+        return 0;
+    }
+    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
+    const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
+    if (!hull::carvedReach(glm::min(s, e) + mn - 1.f, glm::max(s, e) + mx + 1.f) ||
+        !geomod::carvedModelDrawn(sv.models[idx], ent->v.origin, ent->v.angles, static_cast<int>(ent->v.frame), ent->alpha))
+    {
+        return 0;
+    }
+    if (!hull::carvedSubTrace(atoi(sv.models[idx]->name + 1), s, mn, mx, e, *trace))
+    {
+        return 0;
+    }
+    if (trace->fraction < 1.f || trace->startsolid)
+    {
+        trace->ent = ent;
+    }
+    return 1;
+}
+
+// PF_makestatic: a static brush entity made static (its edict freed, the client draws it).
+extern "C" void VR_GeomodNoteStatic(const edict_t* ent)
+{
+    qvr::geomod::noteStatic(ent);
+}
+
 extern "C" int VR_GeomodPointContents(const float* p, int* contents)
 {
     using namespace qvr;
@@ -1877,7 +2287,7 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
                          [&](int id)
         {
             const brushes::Brush* bp = c == CONTENTS_SOLID ? nullptr : brushes::find(id);
-            if (!bp || !geomod::isWorldPiece(bp->group))
+            if (!bp || !geomod::isWorldPiece(bp->group) || geomod::isGhostPiece(bp->group))
             {
                 return;
             }

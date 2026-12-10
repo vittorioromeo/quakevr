@@ -29,6 +29,13 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 			return trace;
 		}
 	}
+	// A static brush entity carved as the world (vr/vr_geomod.hpp, "Static brush entities"): its brushes less the boxes
+	if (ent != qcvm->edicts && !clip->portalplane && ent->v.solid == SOLID_BSP)
+	{
+		memset (&trace, 0, sizeof(trace_t));
+		if (VR_GeomodClipEntity (ent, start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace))
+			return trace;
+	}
 	if (clip->bspbox && ent->v.solid == SOLID_BSP)
 	{
 		memset (&trace, 0, sizeof(trace_t));

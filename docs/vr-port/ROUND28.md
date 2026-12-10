@@ -1122,3 +1122,48 @@ underneath ... strip a bit of geometry without making a hole", toggleable and tu
 - **Open:** zones are boxes: a player can still blast through a wall farther than the radius from the door (by design,
   the radius is a setting). The three settings are server rules (QVR_RULE): a remote client replays with the host's.
   The craters' rim faces in dark corridors are dark (as before).
+
+## geomodents: static brush entities carve as the world (branch agent/geomodents, 2026-12-10)
+
+His go: "carve static brush entities ... Would be nice if this was possible". `vr_geomod.hpp` "Static brush entities".
+
+- **Which** (`geomod::staticEntities`, read off the entity lump in `vr_geomod_protect.cpp`'s parser, so a server and a
+  remote client find the same): `func_wall` and `func_illusionary` (id1, the mission packs, AD) with no `targetname`, no
+  see-through `alpha`, no `origin`. A targetname lets the game use it (id1's func_wall frame switch, AD's entity states,
+  killtarget): left alone. AD's `func_detail*` and `func_group` are merged into the world by the compiler (already world
+  brushes). Not on the list: doors, plats, trains, buttons, the episode and boss gates, `func_breakable` (AD's own
+  break), `func_togglewall`, `func_skill`. At each carve (`refreshEntities`) the entity must still stand as it spawned:
+  its edict at the origin, unturned, frame 0, not see-through, SOLID_BSP (a func_wall) or SOLID_NOT (AD's
+  func_illusionary); or made static (`PF_makestatic` -> `VR_GeomodNoteStatic`: id1's func_illusionary, AD's static
+  walls): drawn, never solid. DM-only walls a skill filter removed have no edict and are not carved. Scan of the maps:
+  id1 has single-player static func_walls on e1m6, e1m8, e2m1-3, e2m5, e3m1, e3m4, e4m1-2, e4m5, e4m8 and
+  func_illusionary on e2m1, e3m5-6, e4m3, e4m6, e4m8 (e1m1's two are deathmatch-only); AD has many (ad_ac, ad_azad,
+  ad_tfuma, ad_sepulcher ...).
+- **The brushes** (`vr_hull.cpp`): the carve's index (`Carved`) now runs over the map's submodels' solid-leaf brushes
+  after the world's (the build lays them in one run): `worldSolidCount` stays the world's, `worldSolidTotal`,
+  `subSolids(sub)` give the rest; `setCarved`, `makeCarved`, the cells' kept parts take any of them. `navCarved` stays
+  the world's own.
+- **Promote and cut** (`vr_geomod.cpp`): `brushesIn` lists the static entities' brushes meeting the box after the
+  world's; `piecesOf` makes their pieces as the world's (clipped to the box, less earlier boxes, split by looks, cores
+  in protection zones, fitted), with the entity's own surfaces' textures and alignment (`Surf::model`: the packed
+  surface table now holds every submodel's surfaces, every lookup keeps to one model; the world's lookups find exactly
+  what they did). Never bedrock. Group `entityGroup(sub, core, ghost)` (0x4746xxxx): world pieces for everything that
+  asks `isWorldPiece` (sent past the PVS, replicated, saved, merged only within the group, cut unless core).
+- **The entity's own model inside a box:** drawn with `retro.w` 2 (`VR_GeomodCarvedBModel`, r_world.c): its faces
+  are discarded in the boxes as the world's are. Its clip (`VR_GeomodClipEntity`, world_clipqvr.c) is its brushes
+  less the boxes (`hull::carvedSubTrace`: its tree swept with the carve's pieces in place of the promoted brushes).
+- **Ghosts:** a func_illusionary's pieces (`isGhostPiece`) are SOLID_NOT (vr_brushes.cpp), not in the collision's
+  carve, the contents, the navmesh's carve or a remote client's trace.
+- **Removed with it:** `geomod::serverFrame` (from `blastcarve::serverFrame`) checks the edicts owning pieces; QC
+  removing one (or taking its model) removes its pieces, recorded as a merge edit for remote clients.
+- **Explosions:** a rocket hitting such a wall carves it (`carvableEntity` in vr_blastcarve.cpp's surface search and
+  hit test; the material from its own texture: `textureAt` reads the static entities' surfaces too).
+- **Tests:** `Misc/quakevr/geomodents_test.sh` (`vr_geomodents_test`): e1m6 func_wall *55 carve (own pieces, own
+  textures, the probe through the hole, past the box it blocks as before, drawn as the world) 7/0, save/load (after)
+  3/0, remove 2/0; e2m1 func_illusionary *4 ghost 2/0; ad_ac func_wall *33 carve 6/0, *53 (targetname) untouched 4/0.
+  `mp_test.py mp_geomodents`: a listen host on e1m6 carves *55, remote B's replica has the same pieces (hash).
+- **Open:** the entity's shadow (the shadow casters' pass) still has its whole model; a ghost piece still walls a
+  crater's flood (vr_geomod_water.cpp reads world pieces as solid); the navmesh keeps the wall whole (its carve is
+  the world's); a remote client that never saw the entity guesses it absent (its replay then mismatches and takes the
+  server's pieces as they are: the existing fallback); a saved game from before this branch whose boxes cover such a
+  wall: its faces are discarded there but no pieces were made (they never were).

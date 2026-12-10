@@ -220,7 +220,7 @@ void pickTexture(const Plan& p, char (&out)[16])
         hit           = at;
         normal        = glm::vec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
         const int num = NUM_FOR_EDICT(tr.ent);
-        brushModel    = num != 0 && brushes::ofEntity(num) == 0;
+        brushModel    = num != 0 && brushes::ofEntity(num) == 0 && !geomod::carvableEntity(num); // (geomodents)
     }
     return best < 1e29f;
 }
@@ -831,9 +831,11 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     {
         return done(Outcome::Small);
     }
-    // A rocket that hit a door, a lift, a button: it is theirs (brush models are never carved).
+    // A rocket that hit a door, a lift, a button: it is theirs (brush models are never carved; a static one is:
+    // geomodents, vr_geomod.hpp "Static brush entities").
     if (ignore && ignore != qcvm->edicts && static_cast<int>(ignore->v.solid) == SOLID_BSP &&
-        brushes::ofEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))) == 0)
+        brushes::ofEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))) == 0 &&
+        !geomod::carvableEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))))
     {
         return done(Outcome::BrushModel);
     }
@@ -885,6 +887,7 @@ void serverFrame()
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
+    geomod::serverFrame(); // (geomodents: a carved static brush entity QC removed takes its pieces)
     if (state.queue.empty())
     {
         return;

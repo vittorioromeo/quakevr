@@ -1763,7 +1763,8 @@ Result boxTrace(const Brushes&   b,
 struct Carved
 {
     const mclipnode_t*    clipnodes = nullptr; // the brushes' world (its hull 0): the state is another's if they differ
-    za::U32               firstBrush = 0, numBrushes = 0; // the world's own brushes in Brushes::brushes (sub 0's)
+    za::U32               firstBrush = 0, numBrushes = 0; // the carve's brushes in Brushes::brushes: sub 0's, then the
+    za::U32               worldCount = 0;                 // map's submodels' (geomodents); the world's own: the first
     za::Vector<int>       contents;                       // [world brush]: its leaf's contents (solid or sky)
     Brushes               pieces;     // the carved brushes' pieces: their planes and brushes (emitBrush's)
     za::Vector<int>       pieceFirst; // [world brush]: its first piece in pieces.brushes; -1: not carved
@@ -1771,7 +1772,7 @@ struct Carved
     za::Vector<glm::vec3> boxes;      // lo, hi pairs
     auto                  members()
     {
-        return qvr::mem::list(clipnodes, firstBrush, numBrushes, contents, pieces, pieceFirst, pieceCount, boxes);
+        return qvr::mem::list(clipnodes, firstBrush, numBrushes, worldCount, contents, pieces, pieceFirst, pieceCount, boxes);
     }
 };
 } // namespace detail
@@ -1795,21 +1796,37 @@ const Brushes* serverBrushes()
         return nullptr;
     }
     const SubModel& world = b->subs[0];
-    if (carved.clipnodes != b->clipnodes || carved.numBrushes != world.numBrushes ||
-        carved.pieceFirst.size() != world.numBrushes ||
-        carved.contents.size() != world.numBrushes) // (released at a map change)
+    // geomodents: the map's own submodels' brushes follow the world's (the build's order, each sub's after the last):
+    // the carve's index covers them all, the world's first (worldSolidCount); if they are not in one run, the world's
+    // alone.
+    za::U32 total = world.numBrushes;
+    {
+        za::U32         end  = world.firstBrush + world.numBrushes;
+        const za::SizeT subs = za::min(b->worldSubs, b->subs.size());
+        for (za::SizeT k = 1; k < subs && b->subs[k].firstBrush == end; ++k)
+        {
+            end += b->subs[k].numBrushes;
+            if (k + 1 == subs)
+            {
+                total = end - world.firstBrush;
+            }
+        }
+    }
+    if (carved.clipnodes != b->clipnodes || carved.numBrushes != total || carved.worldCount != world.numBrushes ||
+        carved.pieceFirst.size() != total || carved.contents.size() != total) // (released at a map change)
     {
         const SubModel& w = world;
         carved.clipnodes  = b->clipnodes;
         carved.firstBrush = w.firstBrush;
-        carved.numBrushes = w.numBrushes;
+        carved.numBrushes = total;
+        carved.worldCount = w.numBrushes;
         carved.contents.clear();
-        carved.contents.resize(w.numBrushes, 0);
+        carved.contents.resize(total, 0);
         const za::SizeT keys = za::min(static_cast<za::SizeT>(b->numnodes) * 2, b->leafBrush.size());
         for (za::SizeT k = 0; k < keys; ++k)
         {
             const int br = b->leafBrush[k] - static_cast<int>(w.firstBrush);
-            if (br >= 0 && br < static_cast<int>(w.numBrushes))
+            if (br >= 0 && br < static_cast<int>(total))
             {
                 carved.contents[static_cast<za::SizeT>(br)] = b->clipnodes[k >> 1].children[k & 1];
             }
@@ -1817,9 +1834,9 @@ const Brushes* serverBrushes()
         carved.pieces.planes.clear();
         carved.pieces.brushes.clear();
         carved.pieceFirst.clear();
-        carved.pieceFirst.resize(w.numBrushes, -1);
+        carved.pieceFirst.resize(total, -1);
         carved.pieceCount.clear();
-        carved.pieceCount.resize(w.numBrushes, 0);
+        carved.pieceCount.resize(total, 0);
         carved.boxes.clear();
     }
     return b;
@@ -1962,7 +1979,45 @@ qmodel_t* carvedWorldModel()
 
 int worldSolidCount()
 {
+    return serverBrushes() ? static_cast<int>(carved.worldCount) : 0;
+}
+
+int worldSolidTotal()
+{
     return serverBrushes() ? static_cast<int>(carved.numBrushes) : 0;
+}
+
+bool subSolids(int sub, int& first, int& count)
+{
+    first = count    = 0;
+    const Brushes* b = serverBrushes();
+    if (!b || sub <= 0 || static_cast<za::SizeT>(sub) >= za::min(b->worldSubs, b->subs.size()))
+    {
+        return false;
+    }
+    const SubModel& s = b->subs[static_cast<za::SizeT>(sub)];
+    first             = static_cast<int>(s.firstBrush) - static_cast<int>(carved.firstBrush);
+    count             = static_cast<int>(s.numBrushes);
+    if (first < static_cast<int>(carved.worldCount) || first + count > static_cast<int>(carved.numBrushes))
+    {
+        first = count = 0;
+        return false; // (the submodels' brushes not in the carve's run)
+    }
+    return true;
+}
+
+bool carvedSubTrace(int sub, const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, trace_t& trace)
+{
+    int            first = 0, count = 0;
+    const Brushes* b = serverBrushes();
+    if (!b || !subSolids(sub, first, count))
+    {
+        return false;
+    }
+    const SubModel& s = b->subs[static_cast<za::SizeT>(sub)];
+    trace = boxTrace(*b, carvedWorldModel()->hulls[0], s.head, start, mins, maxs, end, s.base, nullptr, nullptr, &carved, false)
+                .trace;
+    return true;
 }
 
 bool worldSolid(int                                                                                    i,
@@ -2283,8 +2338,8 @@ bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes
     {
         return false;
     }
-    removed.resize(carved.numBrushes, 0);
-    for (za::SizeT i = 0; i < carved.pieceFirst.size(); ++i)
+    removed.resize(carved.worldCount, 0); // (navSolids(0)'s: the world's own; geomodents' entities' brushes not here)
+    for (za::SizeT i = 0; i < carved.worldCount; ++i)
     {
         if (carved.pieceFirst[i] < 0)
         {
