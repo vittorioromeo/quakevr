@@ -6540,10 +6540,10 @@ def hitflinch(s):
 # mp_shoot (mpfast, 2026-12-10): real shots on a dedicated coop server, each hit registered by the server and seen at
 # both clients. Both players flat-screen (their shots go where they look: setpos's pitch and yaw).
 SHOOT_GAP = 64.0          # A this far west of B, both facing north (out of each other's line of fire)
-SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108: tall enough for a level shot) this far ahead of B
+SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108: tall enough for a level shot) this far ahead of A
 # (level shots only: a setpos pitch reaches a remote client's own aim a round trip late, and under B's lag his
 # shots still went level)
-SHOOT_GRUNT_DIST = 160.0  # B's grunt (vr_test_spawn 0) this far ahead of him
+SHOOT_GRUNT_DIST = 128.0  # B's grunt (vr_test_spawn 0) this far ahead of him
 SHOOT_FACE_DIST = 128.0   # B this far north of A, facing him, for A's shots at him
 SHOOT_NEAR = 400.0        # the clients' vr_mp_near radius round the shooter: everything ahead of him
 SHOOT_LAG = 150.0         # mp_shoot_lag: B's added delay each way, ms ...
@@ -6552,7 +6552,8 @@ SHOOT_JITTER = 0.0        # ... steady (no jitter, no loss: a sound is an unreli
 SHOOT_WID_SHOTGUN = 4     # weapon ids (vr_weapon_ids.h)
 SHOOT_MOST = 10           # shots at most for each step (a safety net: each step ends on its server line)
 SHOOT_REFIRE = 0.45       # game seconds after a shot before the next trigger pull (the shotgun's 0.5 less the pull's 0.1, and some)
-GIB_MODELS = ("gib",)  # (gib1-3.mdl, gib_brain1-3.mdl: a head pop's)
+SHOOT_ASKS = 20           # vr_mp_near reports at most for a thing drawn or heard at a client (each a frame or more)
+GIB_MODELS = ("gib",)  # (gib1-3.mdl; a head pop's gib_brain1-3.mdl)
 GIB_SOUNDS = ("vr/headshot", "vr/squish")
 
 
@@ -6608,9 +6609,15 @@ def shoot_until(srv, shooter, pattern, done, what, before=None):
 
 
 def seen_by_both(s, a, b, ent, label, kind, names, seconds):
-    """A check each for A and B: each client drew or heard (`kind`) any of `names` round player `ent` lately."""
+    """A check each for A and B: each client drew or heard (`kind`) any of `names` round player `ent` lately (asked
+    until it has, SHOOT_ASKS reports at most: under B's lag a snapshot's new entities reached his view after the first
+    report)."""
     for c in (a, b):
-        got = has(heard_and_seen(c, ent, seconds), kind, names)
+        got = []
+        for _ in range(SHOOT_ASKS):
+            got = has(heard_and_seen(c, ent, seconds), kind, names)
+            if got:
+                break
         s.check("%s: %s's client %s it (%s)" % (label, c.name, "heard" if kind == "sound" else "drew", "/".join(names)),
                 bool(got), ", ".join(got) or "none of them")
 
@@ -6618,9 +6625,9 @@ def seen_by_both(s, a, b, ent, label, kind, names, seconds):
 def shoot(s, lag=0.0, jitter=0.0):
     """(mpfast, his 2026-12-10 ask: "two players entering a networked game, shooting something, and verifying that the
     shot is correctly registered by both clients") A dedicated coop server on e1m1, A and B flat-screen (B through the
-    proxy: `lag`, `jitter` each way). B breaks a large crate with his shotgun (the server's "crate breaks", both clients
-    hear it and draw its planks); B kills a grunt (the server's damage lines, its death; both clients' kill counts up, both
-    hear its death; his shots at its head burst it: both draw the gibs, hear them); A shoots B (the server's damage, B's own
+    proxy: `lag`, `jitter` each way). B kills a grunt both draw (the server's damage lines, its death; both clients'
+    kill counts up, both hear its death; the gibs his hits burst from it drawn and heard by both); A breaks a large crate
+    with his shotgun (the server's "crate breaks", both clients hear it and draw its planks); A shoots B (the server's damage, B's own
     health stat the server's, A hears B's pain), then kills him (B's client dead, both hear it)."""
     s.client_sound = True  # (vr_mp_near's sounds: each client's own, through SDL's dummy driver)
     # (nomonsters: e1m1's own monsters left out: its dog ran in among the shots)
@@ -6642,23 +6649,20 @@ def shoot(s, lag=0.0, jitter=0.0):
     put_at(srv, b, eb, OPEN_SPOT, 90)  # (first: off the coop start by at_a, where he may stand)
     put_at(srv, a, ea, at_a, 90)
 
-    # (1) a breakable: B's shotgun on a large crate ahead of him
-    srv.cmd("vr_test_spawn 108; vr_test_spawn_dist %g" % SHOOT_CRATE_DIST)
-    b.cmd("impulse 241")
-    sync_wait(srv, 0.3)
-    broke = shoot_until(srv, b, r"crate: breaks at .*\(by \S+\)", lambda l: True, "the crate breaking")
-    s.check("crate: B's shots break it on the server", broke is not None and "(by player)" in broke, broke or "never broke")
-    sync_wait(srv, wait_s)
-    seen_by_both(s, a, b, eb, "crate", "sound", ("vr/crate_break",), ago)
-    seen_by_both(s, a, b, eb, "crate", "model", ("vr_plank",), ago)
-
-    # (2) a monster: B's shotgun kills a grunt
-    b.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))  # (a full one again: the crate took most of his rounds)
+    # (1) a monster: B's shotgun kills a grunt, on a clear floor (first: a crate's planks lying where it is made kept
+    # it out, 1 run of 6); both clients draw it before he fires
     kills_a, kills_b = client_stat(a, "kills"), client_stat(b, "kills")
-    put_at(srv, b, eb, OPEN_SPOT, 90)
     srv.cmd("vr_test_spawn 0; vr_test_spawn_dist %g" % SHOOT_GRUNT_DIST)
     b.cmd("impulse 241")
-    sync_wait(srv, 0.3)
+    for c in (a, b):
+        drawn = None
+        for _ in range(60):
+            drawn = has(heard_and_seen(c, eb, 1.0), "model", ("soldier.mdl",))
+            if drawn:
+                break
+        s.check("grunt: %s's client draws it ahead of B" % c.name, bool(drawn), ", ".join(drawn or []) or "no soldier.mdl")
+    # (every hit bursts gibs: the server's vr_smallgibs chance 1 from any damage, not by a hit's damage and a roll)
+    srv.cmd("vr_smallgibs_min_damage 0; vr_smallgibs_full_damage 1")
     hp = r"damage: monster_army ([-\d.]+) by \S+ .*health ([-\d.]+)"
     gib_from = srv.mark()
     first = shoot_until(srv, b, hp, lambda l: True, "B's first hit on the grunt")
@@ -6666,13 +6670,13 @@ def shoot(s, lag=0.0, jitter=0.0):
     dead = first if first and float(re.search(hp, first).group(2)) <= 0 else \
         shoot_until(srv, b, hp, lambda l: float(re.search(hp, l).group(2)) <= 0, "the grunt dead")
     s.check("grunt: B's shots kill it on the server", dead is not None, dead or "still alive")
-    # (3) the gibs: his killing shot at its head popped it (VR gore's head pop: a burst of gibs, its brains); looked
-    # for first (they fade: under B's lag, after the kill counts' reports, B's were gone)
+    # (2) the gibs his hits burst from it: looked for first (they fade: under B's lag, after the kill counts' reports,
+    # B's were gone)
     sync_wait(srv, wait_s)
     srv.mark()  # (its log read up to now)
-    burst = srv.find(r"smallgib: a gib burst", gib_from)
-    s.check("gib: B's killing shot bursts its head on the server (smallgib: a gib burst)", burst is not None,
-            burst[1].strip() if burst else "no burst")
+    burst = srv.find(r"smallgib: monster_army hit for .*, [1-9]\d*\s*$", gib_from)  # (the log: CRLF)
+    s.check("gib: B's hits burst gibs from it on the server (smallgib: ... hit for)", burst is not None,
+            burst[1].strip() if burst else "no gibs made")
     seen_by_both(s, a, b, eb, "gib", "model", GIB_MODELS, ago)
     seen_by_both(s, a, b, eb, "gib", "sound", GIB_SOUNDS, ago)
     seen_by_both(s, a, b, eb, "grunt", "sound", ("soldier/death",), ago)
@@ -6680,6 +6684,16 @@ def shoot(s, lag=0.0, jitter=0.0):
     got_b = client_stat_until(b, "kills", lambda v: v > kills_b)
     s.check("grunt: both clients count the kill (A %d -> %d, B %d -> %d)" % (kills_a, got_a, kills_b, got_b),
             got_a == kills_a + 1 and got_b == kills_b + 1)
+
+    # (3) a breakable: A's shotgun on a large crate ahead of him (out of the way of the grunt's corpse ahead of B)
+    srv.cmd("vr_test_spawn 108; vr_test_spawn_dist %g" % SHOOT_CRATE_DIST)
+    a.cmd("impulse 241")
+    sync_wait(srv, 0.3)
+    broke = shoot_until(srv, a, r"crate: breaks at .*\(by \S+\)", lambda l: True, "the crate breaking")
+    s.check("crate: A's shots break it on the server", broke is not None and "(by player)" in broke, broke or "never broke")
+    sync_wait(srv, wait_s)
+    seen_by_both(s, a, b, ea, "crate", "sound", ("vr/crate_break",), ago)
+    seen_by_both(s, a, b, ea, "crate", "model", ("vr_plank",), ago)
 
     # (4) a player: A's shotgun on B, then until he dies
     a.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))  # (a full one)
