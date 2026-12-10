@@ -29,7 +29,39 @@ struct Status
     bool      valid{false};
     glm::vec3 impact{0.f};
     int       sent{0};
+    bool      snapped{false}; // (valid) the spot aimed at snapped to the nearest one he can stand on (teleport2)
 };
 [[nodiscard]] Status status();
+
+// teleport2: the aim from `start` towards `end` (the player's origin, the hand's aim at vr_teleport_range), as update
+// aims: the player's box swept along it (triggers are not solid to it); Valid where it came down on a floor, Snapped to
+// the nearest spot he can stand on (vr_teleport_snap across, vr_teleport_snap_drop down, towards `start` first; swept
+// there from the aimed spot), None (red) otherwise. `hit`: the player's origin where the box stopped; `spot`: where he
+// lands (`hit` when Valid); `struck`: the aim met something within range. Hosting: the server's world, his own box
+// (narrowed, crouched as he is); a remote client: his map, Quake's 32 box (worldtrace::move).
+enum class Landing
+{
+    None,
+    Valid,
+    Snapped,
+};
+struct Aim
+{
+    Landing   landing{Landing::None};
+    glm::vec3 hit{0.f};
+    glm::vec3 spot{0.f};
+    bool      struck{false};
+};
+[[nodiscard]] Aim resolve(const glm::vec3& start, const glm::vec3& end);
+// The player's box, as the server checks a teleport's spot (his edict's mins and maxs hosting; Quake's otherwise).
+void playerBox(glm::vec3& lo, glm::vec3& hi);
+// vr_teleport_snap_test: `target` sent with the next move as if a teleport were released onto it.
+void sendForTest(const glm::vec3& target);
+// ... and `aim` drawn (the line from the off hand, the ghost) for `frames` moves as if aimed (its screenshots).
+void showForTest(const Aim& aim, int frames);
+
+// vr_teleport_snaptest.cpp: vr_teleport_snap_test's command registered, and its step each move (update).
+void snapTestInit();
+void snapTestTick();
 
 } // namespace qvr::teleport

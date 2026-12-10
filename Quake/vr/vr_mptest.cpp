@@ -558,10 +558,12 @@ void legTraceFrame()
 
 void mptestStatus_f()
 {
-    // (intermission, health: this client's view, cl.intermission and its health stat: the coop exit and death, B4b)
+    // (intermission, health: this client's view, cl.intermission and its health stat: the coop exit and death, B4b;
+    // kills: its count of monsters killed, svc_killedmonster's: mpfast's mp_shoot; stale_events: the datagrams
+    // overtaken on the way whose one-shot events it read, mpjitter)
     Con_Printf(
         "mp_status: t=%lld dedicated=%d server=%d clients=%d connected=%d map=%s self=%d intermission=%d health=%d "
-        "menu=%d\n",
+        "menu=%d kills=%d stale_events=%d\n",
         wallMs(),
         isDedicated ? 1 : 0,
         sv.active ? 1 : 0,
@@ -571,7 +573,9 @@ void mptestStatus_f()
         signedOn() ? cl.viewentity : 0,
         signedOn() ? cl.intermission : 0,
         signedOn() ? cl.stats[STAT_HEALTH] : 0,
-        key_dest == key_menu ? 1 : 0);
+        key_dest == key_menu ? 1 : 0,
+        signedOn() ? cl.stats[STAT_MONSTERS] : 0,
+        VR_StaleEventSpansRead());
     // (a remote server's snapshots read, undecodable ones, records; the interpolation buffer: on, its delay, the frames
     // its time passed the newest message; B7b)
     const qvr::netsnap::ClientCounts cs = qvr::netsnap::clientCounts();

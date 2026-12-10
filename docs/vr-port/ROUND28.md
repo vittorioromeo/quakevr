@@ -537,3 +537,222 @@ His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes,
   geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
   never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
   run failed "vr_decals 0 shows marks", passed on the rerun).
+
+## e1m5beams: no light cones hanging in mid-air (branch agent/e1m5beams, 2026-12-10)
+
+- The ambient light shafts (`vr_amb_shafts`, Quake/vr/vr_amb_shafts.cpp) draw a cone for every map `light` with a target
+  or mangle, its apex at the light's origin. E1M5's nail traps have 5 such lights placed in mid-air, so cones hung from
+  nothing. `buildSpot` now makes the cone only when solid world lies within `vr_amb_shafts_spot_anchor` (tunable, 24
+  units; 0 = every spot light, as before) of the light along the six axes; probed once at map load.
+- Kept/dropped (anchor 24): e1m1 0/0, e1m2 0/6, e1m3 0/3, e1m4 0/3, e1m5 0/5, e1m6 18/5, e1m7 0/0, ad_sepulcher 220/16.
+  (At 32 one of e1m5's five, at (-828 948 188), survived: its nearest solid is 29-32 units off.) Dropped lights are
+  logged with `developer 1`. `vr_amb_shafts_info` prints the dropped count; `vr_amb_shafts_test e1m5` checks 0 kept, 5 dropped.
+- `vr_amb_shafts_test` has one failure on e1m5 and e1m6 ("over a tenth of the motes' cubes hold no shaft light"; e1m6
+  also "the shafts reached no pixel") that is the same with the anchor at 0, so not from this change.
+
+## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
+
+His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
+maps)? It did: geomodphys re-clipped and rebuilt the whole level mesh on the pool for every carve, and on big maps the
+pool job ran past `waitFrames` (3), so the main thread waited for it: vrstart 84-90 ms, ad_tears 255 ms then 710 ms
+(the second carve), all of it a hitch.
+(Measured before geomodquest, merged after: the shape is now never waited for, so the whole mesh's carve is no
+longer a main-thread stall, but the bodies meet the old shape for that long: 56-710 ms of props resting on a
+floor that is gone.)
+
+Now the level's Box3D collision is in chunks (`vr_box3d_carve.cpp` chunksOf): every triangle of the cached world mesh
+goes to the cube of `vr_box3d_level_chunk` units (default 1024; 0: one shape, the whole mesh, as before) that its middle
+is in; each chunk is its own mesh shape on the level's one static body (`World::level`, `levelBody`; `isLevelShape`
+replaces the old `worldShape` compares in the pre-solve and the diagnostics). A carve compares, per chunk, the boxes
+meeting its corners' bounds with those it was made with, and rebuilds only the chunks whose list changed (from the
+chunk's base mesh less its own boxes: removal works too, a restored save, a new map). A chunk carved away entirely has
+no shape. The chunks are made with the world mesh in the map-load pool job (beforeLoad) and cached with it
+(MeshCache::chunks, freed with the entry).
+
+Seams: a chunk's mesh is its triangles plus, as context, every other triangle sharing a corner with one of them. A Box3D
+local change (README "Context triangles": b3MeshDef `contextTriangleCount`, triangle flag `b3_contextTriangle`) keeps
+context triangles out of every query, cast, contact and the shape's bounds, but identifyEdges sees them, so the edges and
+corners at a seam get the angles the whole mesh gives them (no ghost bumps). The carve clips the context as well (a
+chunk whose context meets a box is rebuilt too).
+
+Same collisions (geomodphys_test's new seam phases, e1m1, a pickup slid at 220 u/s across a seam placed under it):
+with no seam on its path the slide rests bit-identically with chunks of 1024, 2048, 4096 and the whole mesh (480.2
+549.2). Across a seam it rests 3.1 units further (483.2 against 480.2) with no lift or tip: while it straddles the seam
+it has a manifold from each chunk (up to 4 points each) where the whole mesh gave it one (Box3D clusters a contact's
+points per shape). Not exact, and it cannot be with separate shapes; the test allows 4 units, and checks no bump.
+
+Numbers (LTO, --exclusive, fixed frames):
+
+| | vrstart (140k triangles) | ad_tears (381k) |
+|---|---|---|
+| chunks (1024) | 149, 166k triangles with context | 278 |
+| chunks made at load (pool, after the 78 / 247 ms mesh) | 11.2 ms | 19.6 ms |
+| world build, main thread, cold / warm, chunked | 6.6 / 0.6 ms | 18.8 / 11.7 ms |
+| world build, whole | 0.3 / 2.0-2.8 ms | 16.9 / 5.8 ms |
+| a 96-unit sphere carve, chunked: chunks remade, pool ms | 2 chunks, 4.2-4.7 ms | 13 chunks, 9.6 ms (slowest 1.5) |
+| the same, whole: pool ms (main thread waiting after 3 frames) | 56-90 ms | 255 ms, 710 ms |
+| swap latency, chunked / whole | 16-33 ms, 0 frames waited / 86-132 ms, 3 waited | 10-26 ms / 255-710 ms |
+| shape swap on the main thread | 0.01 ms / 0.65 ms | 0.2-0.3 ms / 1.2 ms |
+
+Steady state (pilebench on vrstart, interleaved, 5 reps, step medians): chunked is a little slower, 0.01-0.04 ms a step
+(mixed 400 settle 0.233 whole, 0.247 c1024, 0.240 c2048; rocks 300 settle 0.114, 0.131, 0.138; 10 awake bodies 0.111
+against 0.125). A body near a seam, or under a big triangle whose chunk's bounds reach over it, pairs with several chunk
+shapes, each its own mesh contact (a BVH query and a cluster each step). Leaving the context out of the shape's bounds
+helped little. Possible follow-up: split triangles at the cell walls so the chunks' bounds don't overlap. The default
+stays 1024: tens of microseconds a step against a 0.1-0.7 s stall at every carve on a big map.
+
+Memory: the chunks are the level's triangles again plus ~18% context (vrstart: about the size of the 7.3 MB mesh again),
+kept beside the whole mesh (its cache key, Whole mode).
+
+Settings: `vr_box3d_level_chunk` (a debug cvar for A/B, no menu row: 0 is the whole mesh). With `vr_geomod 0`
+(destruction off, the default) the level is always the whole mesh, one shape, exactly as before chunks (no chunks
+made at load; the pre-solve compares the one shape's id): no step cost and no change for players who don't carve.
+Switching vr_geomod mid-map makes the Box3D world again at the next frame's physics (`levelCell()` changes:
+vr_box3d_step.cpp's check). `vr_debug_box3d 1` prints each carve's chunks remade, triangles, pool ms, latency and swap
+ms, and each mesh's chunks and their making's ms.
+
+Tests: geomodphys_test 18/0 (seam, seamgo, seamcheck chunked and whole; floorwait / wallwait: the carve remade 1 and 4
+of e1m1's 19 chunks), geomodsave 37/0, geomodx 11/0, geomodvoid 9/0, ragdoll_test runs (chunked and whole: ragdolls rest
+asleep; its output differs between runs by the random death choice, not comparable line by line).
+
+Update (same day, coordinator's review): the triangles are now split at the cells' walls before they go to chunks
+(chunksOf: each crossing triangle clipped by the walls it crosses, clipSide, its pieces fanned; a cut point comes from
+its edge's two ends alone, so neighbours cut a shared edge at the same point, joined by exact position). The chunks'
+own triangles stay in their cells, so their shapes' bounds no longer overlap (a big triangle had made its chunk reach
+over its neighbours). vrstart: 187k triangles with context (was 166k), chunks made in 17.5 ms on the pool, a carve 2
+chunks in 3.9-4.2 ms. The seam slide now rests 0.1 units from the whole mesh's (480.2 549.1 against 480.2 549.2; was
+3.1 units). Step A/B again (vrstart, both vr_geomod 1, interleaved, 6 reps, step medians, whole / c1024): mixed 400
+fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0.119 / 0.121 (was 0.114 / 0.131). By
+awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
+pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
+`geomodoff` (vr_geomod 0: one shape).
+- The probe also counts brush entities at their spawn place (func_wall, doors, platforms: `worldtrace::world`), so a light sitting on one keeps its cone; e1m5 still drops all 5. Per-light check (96 units off each dropped light, anchor 0, one frame each) on e1m2 (6), e1m6 (5), ad_sepulcher (17): no real lamp cone seen (a few are aimed at rune plaques from mid-air; many AD views framed no cone or lay in lava).
+
+## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
+
+His words: "automated tests for multiplayer? E.g. two players entering a networked game, shooting something, and
+verifying that the shot is correctly registered by both clients ... paying particular care to having fast start-up
+times".
+
+- **Where start-up went** (each scenario now prints `mp_time: <test> joined J play P quit Q total T`, the suite a table
+  at its end; `summary.json` "timeline"): half the default suite (827 s of 1683) was players joining, ~5.5-7 s a
+  scenario. Per client: NetQuake's `NET_Slist_f` LAN scan before every `connect` to an address (1.5 s), the clients
+  started only after the server's map was up (~1 s of their own start-up in series), a dedicated server's "start" map
+  first (0.3-0.5 s), the map's load ~1.2-1.7 s (mostly the progs' 323 precached models: a bespoke small map,
+  vrtesthall measured, saves only 0.24 s, so none was made).
+- **Changed:** `net_main.c` NET_Connect skips the LAN scan for a numeric address (`a.b.c.d[:port]`; a player's
+  `connect 192.168.x.y` joins 1.5 s sooner too); `host.c`: a dedicated server honours `-nostartmap`; `mp_test.py
+  join()` starts A and B while the server loads; connects by 127.0.0.1. `QVR_MP_SLOWSTART=1` (or a comma list of
+  `join,connect,startmap`) restores the old start for A/B. mp_lockstep_dm (connect) and mp_geomod (connect, join)
+  start as before (`SLOW_START_TESTS`): their play depends on the level's clock at the start (failed fast, passed
+  slow).
+- **Numbers** (default suite, before/after, a busy machine both times): joined median 6.8 -> 4.8 s, faster in 76 of
+  92; joined sum 827 -> 655 s; total median 12.0 -> 10.8 s, suite 1683 -> 1613 s (+35 s of the two new scenarios).
+  mp_coop alone: joined 5.4 -> 2.7-3.2 s, total 8.5 -> 5.8-6.2 s.
+- **New:** `mp_shoot` (~15 s) and `mp_shoot_lag` (B 150 ms each way, ~20 s): flat A and B on a dedicated e1m1
+  (`nomonsters 1`, `vr_debug_shots 1`): B kills a grunt both clients draw (server damage lines and death, both kill
+  counts, `kills=` in vr_mp_status; gibs on every hit via `vr_smallgibs_full_damage 1`, drawn and heard by both; the
+  death sound heard by both); A breaks a large crate (server "crate: breaks", both hear it, draw the planks); A hurts B
+  (B's own health = the server's, pain heard by both) and kills him (death heard by both). 32 checks each.
+- **`mp_test.py smoke`**: mp_netsafe, mp_coop, mp_shoot, mp_shoot_lag in ~45-55 s.
+- **Found:** under jitter a client drops a reordered unreliable datagram whole (`net_dgrm.c`: only the server takes
+  stale moves), and its one-shot sounds with it: at 20 ms jitter B missed the crate break and pain sounds. So
+  mp_shoot_lag runs without jitter; the drop is a real gap (BACKLOG candidate).
+- **Test:** smoke 3x passed (after the last fixes; one run before them lost a coop walk to a 537 ms hitch). Suite
+  failures as on next, plus timing-sensitive ones fixed or kept slow (above).
+
+## teleport2: a ghost at the target, snapping to the nearest spot, aiming through teleporters (branch agent/teleport2, 2026-12-10)
+
+Issues #33, #30 and his words 2026-12-10 ("a ghost version of the player model ... go through teleporters ... snap to
+the closest valid spot in the direction of the player ... take into account the size of the player").
+
+- **Aim (vr_teleport.cpp `resolve`):** the box swept from the player along the hand's aim is now his own box: 32 wide
+  with him as the pass entity, so hosting it is his narrowed vr_hull_width box at his height (crouched too), Quake's 32
+  box on a remote client. Before, a 12-wide request got Quake's hull 1 placed by its corner (26 units one side, 6 the
+  other), and the spot was never checked for room: a blue aim the server then refused ("no room"). Where the box stops
+  he fits by construction. Triggers are not solid to SV_Move, so the aim passes through trigger volumes (a
+  trigger_teleport's, the tutorial's gates) and lands beyond.
+- **Snap:** a hit on a wall, steep slope or ceiling searches rings (12 units apart, 8 ways) round the aimed spot. The
+  candidates come from its height and from as high as the box rises over it (up to the snap distance). Each is a box
+  sweep from the aimed spot (never through a wall or a grate), then a drop onto a floor (normal z >= 0.75). The cost is
+  the distance across (1.5x away from the player) plus a quarter of the distance up or down, and the cheapest wins.
+  Tunables `vr_teleport_snap` 56 (across; 0 off) and `vr_teleport_snap_drop` 96. A wall at chest height lands at its
+  foot, a stair's riser on the step before it, and a ledge's lip aimed at from below on its top. The ceiling stays red.
+- **Grates:** a gap narrower than his box stops the aimed box, and a snap is swept from the aimed spot, so nothing
+  beyond a grate the box can't pass is ever a target (vrbrushholes' bar gate and pillars, 24-unit gaps).
+- **Landing in a teleporter (decision: allowed, it fires):** VR_ClientTeleport links him, then
+  `VR_PortalTeleportArrive` (vr_portals_gates.cpp). Past a see-through gate's plane over its opening, the gate carries
+  him as walking in does (`enteredSide`, shared with VR_PortalClientCross, without its moving-in test). If he is only
+  in its trigger (the start map's skill gates: opening 32 up, the wall at the plane), `portalHandles` answers 0 for him
+  that tick, so Quake's teleport_touch takes him at the post-think's link. With vr_teleporters 0, Quake's teleport
+  fires as before.
+- **Ghost:** `drawGhost` takes the flat TAB menu's mesh (avatar::posedMesh with its head: his body as posed now) and
+  moves it to the spot, facing as he does (a teleport keeps his yaw). The triangles go through vr_lines (depth-tested,
+  translucent). Faces turned away from the eyes are left out, and a rim term makes the outline stronger. A ring is drawn
+  on the floor. The tint is his teleport hue when valid, amber when snapped, red when it can't land. Where no body is
+  posed, a cylinder his size fades upwards (#33's suggestion). The old dot is gone.
+- **Test:** `vr_teleport_snap_test [shots]` (Debug > Tests > Teleport: Snap, Ghost and Gates; vr_teleport_snaptest.cpp).
+  On vrbrushholes it runs 14 aims (32 checks), then the wall's and the lip's snapped spots are sent and he arrives. On
+  any map it also aims through a trigger volume (lands beyond) and into an alcove teleporter (lands in it; sent, he is
+  teleported on). Results: vrbrushholes 32/0, start 5/0, vrteleporters 5/0, vrtutorial 2/0 (through
+  trigger_vr_health_gate).
+- **Open:** no map here has a free-standing trigger_teleport, so the "beyond a teleporter, he arrives" trip is coded but
+  unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
+  doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
+
+## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
+
+His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
+(vr_ledges.cpp) is built once from the BSP; a carve promotes the world in a box to runtime brushes and the traces then
+meet those, but the world's map still listed every lip in the box, and nothing under a hold or behind a ladder volume
+was re-checked (the room-over-hold check passes in empty air).
+
+- Ledges: `ledges::carvedAway(map, lip)`: the world's own map (`Map::ofWorld`) with the lip in a promoted box
+  (`hull::carvedReach`). Every query of the world's map leaves those out: the hold search (vr_climb.cpp gather), the
+  swim-out ledge (vr_avatar_pitch.cpp), the active ragdolls' ledge grab (vr_ragactive.cpp), Show Ledges (drawn in 8-unit
+  pieces where it reaches a box). Inside a box the promoted pieces are runtime brushes with ledge maps of their own, so
+  what the carve left (a lip beside the crater) and what it made (a flat top with a drop) are holds as any brush model's,
+  their drop and room re-checked against the carved world (check()). No box: one empty-vector test, nothing else.
+- Ladders (AD's trigger_ladder and any `.vr_climb_ladder` volume, the volume's own rungs): `ladderBacked` -- the map's
+  compiled hull 0 (the carve not seen) across the volume's thin side, both ways, within its thickness + 20; each side
+  that had a wall must still meet solid in the carved world within 8 units further. Picked over clipping the volume by
+  the boxes: a box is wider than its crater, and a ladder whose wall survived inside one stays climbable. A
+  free-standing volume (no wall either way) is never disabled. Real solid rungs needed nothing (traces).
+- Held: `worldHoldStands` (letGoIfForced): a world hold near a box lets go when nothing solid is left under it (a
+  ladder volume's: its wall), as a hold on a brush model that went. Server side; the remote replay's hold search uses the
+  same world-map filter (it sees the world alone, so a crater's new edges are the server's to give).
+- Not changed: AD's own jump-to-climb ladder (vr_climb_ladders 0, `ad_trigger_ladder_fire`) still climbs a volume whose
+  wall was blasted.
+- Test: `geomodledge_test.sh` (vrmantle; `vr_geomodledge_test before|carve|after`, `climb::tryHold`): lip carved -> no
+  hold (exact and lenient), beside it the world's and a promoted piece's lip still taken; a step cut into block 2 ->
+  its new lip at 48 taken and mantled onto (pmove::findMantle); a ladder volume on block 5 -> no hold at the hole, held
+  below; and hanging from the lip when it is carved -> the hands let go. Scene `geomodledge` (vrmantle, a rocket
+  launcher, vr_geomod 1).
+## mpjitter: a late datagram's sounds and effects still play (branch agent/mpjitter, 2026-12-10)
+
+Found by mpfast: on a jittery link a client dropped an unreliable datagram that came after a newer one (net_dgrm.c's
+sequence check), and the one-shot sounds and temporary entities in it with it: at 20 ms jitter B missed the crate break
+and pain sounds.
+
+- **Now:** a remote client's datagram that carries any of the server's broadcast (sounds, temporary entities,
+  particles, QC's MSG_BROADCAST writes, the QVR one-shots in it) starts with `QVR_SVC_EVENTS` (70): `[short first
+  byte][short end]` of that broadcast in the datagram, before its `svc_time` (`VR_EventSpanBegin`/`VR_EventSpanEnd`,
+  vr_server.cpp; 6 bytes, none when the frame broadcast nothing, none to the loopback client). The client asks its
+  socket for overtaken datagrams (`NET_AcceptStale (cls.netcon, 2)`, cl_main.c): net_dgrm.c hands each one up once
+  (`qvrUnreliableSeen`, a 64-bit mask of the datagrams behind the next one expected: a duplicate is dropped, one more
+  than 64 behind too), marked `net_stalemessage`; `CL_GetMessage` marks it `cl_stalemessage` and keeps it out of a demo.
+  `CL_ParseServerMessage` reads only its span (`VR_StaleEventSpan`, vr_client.cpp): its time must be behind the newest
+  `cl.mtime[0]` by at most 1 s (a datagram from before a level change: none), the client signed on; the entities,
+  player state, snapshot and poses in it are skipped (older than what came). A datagram without the span (another
+  server) is ignored, as before. The server's own reading of a client's overtaken moves (mode 1, B20) is unchanged.
+- **Why this way:** the span costs 6 bytes on a datagram with events and nothing else; a reliable or repeated path for
+  one-shots would cost bytes on every event and delay (reliable) or need ids and de-duplication (redundant). A late
+  event plays as late as the network brought it: the same as one in order on a slower link.
+- **Compatibility:** `QVR_NET_VERSION` 60. Older Quake VR clients are refused by the server as for any version change
+  (they would stop on the unknown sub-command); a vanilla-protocol server sends no span and its clients read nothing
+  from overtaken datagrams (NetQuake's behaviour).
+- **Tests:** mp_shoot_lag now runs with 20 ms jitter (`SHOOT_JITTER`; `mp_test.py --jitter 50 shoot_lag` for another),
+  and checks B read overtaken datagrams' events (`vr_mp_status`'s `stale_events`: 145 at 20 ms, 261 at 50 ms). 20 ms
+  33/0, 50 ms 33/0; smoke, mp_version, mp_bandwidth, mp_jitter, mp_fuzz, mp_coop_lag, changelevel_signon pass.
+- **Open:** a QC MSG_BROADCAST message that sets state (not an event) is applied late too when its datagram came late
+  (as one in order on a slower link would be); a newer one read before it is then overridden. None known in the progs.

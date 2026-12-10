@@ -584,8 +584,10 @@ void gather(const Seeker&          s,
         for (const int i : nearby)
         {
             st.points++;
-            const Place p = placeOf(m, m.edges[static_cast<za::SizeT>(i)], hand - offset, toBody);
-            if (p.dist <= radius + 1e-3f)
+            const ledges::Edge& e = m.edges[static_cast<za::SizeT>(i)];
+            const Place         p = placeOf(m, e, hand - offset, toBody);
+            // (geomodledge: the world's ledge where a carve promoted the world is none: its pieces' maps have what is left)
+            if (p.dist <= radius + 1e-3f && !ledges::carvedAway(m, e.point(p.t)))
             {
                 out.pushBack(Candidate{&m, i, ent, offset, p});
             }
@@ -1085,6 +1087,54 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
     return best;
 }
 
+// (geomodledge) Whether ladder volume `vol` still has the wall it stands against at `at` (a hold in it): a carve that took
+// the wall away there leaves no ladder to climb (his note 2026-12-10, "destroying brush-based ladders ... doesn't seem to
+// have the ledge removed"). Its wall: the map's compiled world as the mapper made it (hull 0, the carve not seen) across
+// the volume's thinner side, both ways from `at`, within the volume's thickness and ladderInWall + 8; each side that met
+// one must still meet solid there in the carved world (the pieces too), up to 8 units further (a scorch, not a hole).
+// No wall either way (a free-standing ladder) or no carved box in reach (vr_geomod 0, nothing carved there: no trace):
+// backed. The trigger volume itself is not the world's and is never carved: its wall is what a carve takes.
+constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compiled wall the carved world may meet it
+
+[[nodiscard]] bool ladderBacked(edict_t* player, const edict_t* vol, const glm::vec3& at)
+{
+    const int   thin  = vol->v.maxs[0] - vol->v.mins[0] <= vol->v.maxs[1] - vol->v.mins[1] ? 0 : 1;
+    const float reach = vol->v.maxs[thin] - vol->v.mins[thin] + ladderInWall + ladderWallSlack;
+    glm::vec3   lo = at, hi = at;
+    lo[thin] -= reach + ladderWallSlack;
+    hi[thin] += reach + ladderWallSlack;
+    if (!sv.worldmodel || !hull::carvedReach(lo, hi))
+    {
+        return true;
+    }
+    hull_t* const h       = &sv.worldmodel->hulls[0];
+    bool          hadWall = false;
+    for (const float side : {-1.f, 1.f})
+    {
+        glm::vec3 dir{0.f};
+        dir[thin]           = side;
+        const glm::vec3 end = at + dir * reach;
+        trace_t         tr{};
+        tr.fraction = 1.f;
+        tr.allsolid = true;
+        vec3_t s{at.x, at.y, at.z}, e{end.x, end.y, end.z};
+        VectorCopy(e, tr.endpos);
+        SV_RecursiveHullCheck(h, h->firstclipnode, 0.f, 1.f, s, e, &tr);
+        if (!tr.startsolid && tr.fraction >= 1.f)
+        {
+            continue; // (no wall this way)
+        }
+        hadWall            = true;
+        const float   wall = tr.startsolid ? 0.f : tr.fraction * reach;
+        const trace_t now  = traceLine(at, at + dir * (wall + ladderWallSlack), player);
+        if (now.startsolid || now.fraction < 1.f)
+        {
+            return true;
+        }
+    }
+    return !hadWall;
+}
+
 [[nodiscard]] za::Optional<Ledge> ladderHold(edict_t* player, const glm::vec3& hand, const glm::vec3& eye, float lowest, float slack = 0.f)
 {
     const int ofs = progs::fields().vr_climb_ladder;
@@ -1170,6 +1220,10 @@ void surfBounds(const qmodel_t* m, const msurface_t& surf, float (&fmin)[3], flo
                 }
                 l.ladderFace          = za::min(holdInset, 0.5f * depth);
                 l.ladderMid[1 - thin] = 0.5f * (drawn->lo[1 - thin] + drawn->hi[1 - thin]);
+            }
+            if (!ladderBacked(player, e, l.hold))
+            {
+                continue; // (geomodledge: its wall carved away here)
             }
             return za::Optional<Ledge>{l};
         }
@@ -2528,6 +2582,40 @@ void pullProps(edict_t* ent, const Climber& c)
     return knockedOff;
 }
 
+// (geomodledge) Whether grip `g`'s hold on the world (no brush model, prop or rope) still stands after a carve: with no
+// carved box near it (vr_geomod 0, nothing carved there), always (no trace); else something solid under the hold (its
+// top, in the carved world: the pieces too), or, a ladder volume's own rung, the volume's wall still there
+// (ladderBacked). A hand on a ledge a blast took lets go, as off a brush model that went.
+[[nodiscard]] bool worldHoldStands(edict_t* ent, const Grip& g)
+{
+    const glm::vec3 hold = g.hold;
+    if (!hull::carvedReach(hold - glm::vec3{64.f}, hold + glm::vec3{64.f}))
+    {
+        return true;
+    }
+    if (g.ledge.volume)
+    {
+        const int ofs = progs::fields().vr_climb_ladder;
+        for (int i = 1; ofs >= 0 && i < qcvm->num_edicts; ++i)
+        {
+            edict_t* e  = EDICT_NUM(i);
+            bool inside = !e->free && progs::fieldFloat(e, ofs) > 0.f && static_cast<int>(e->v.solid) == SOLID_TRIGGER;
+            for (int axis = 0; axis < 3 && inside; ++axis)
+            {
+                inside = hold[axis] >= e->v.absmin[axis] - 1.f && hold[axis] <= e->v.absmax[axis] + 1.f;
+            }
+            if (inside && !ladderBacked(ent, e, hold))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+    const float   top = hold.z - ledges::holdLift;
+    const trace_t t   = traceLine(glm::vec3{hold.x, hold.y, top + 2.f}, glm::vec3{hold.x, hold.y, top - 2.f}, ent);
+    return t.startsolid || t.fraction < 1.f;
+}
+
 // Let go of everything when moved by something else, disabled, the hold gone or knocked off.
 void letGoIfForced(edict_t* ent, Climber& c, bool enabled, bool knockedOff)
 {
@@ -2549,6 +2637,14 @@ void letGoIfForced(edict_t* ent, Climber& c, bool enabled, bool knockedOff)
             if (debug())
             {
                 Con_Printf("climb: the hold's brush model is gone, letting go\n");
+            }
+            forced = true;
+        }
+        if (g.active && g.entNum == 0 && !g.prop && !g.rope && !worldHoldStands(ent, g))
+        {
+            if (debug())
+            {
+                Con_Printf("climb: the hold was carved away, letting go\n");
             }
             forced = true;
         }
@@ -5963,6 +6059,35 @@ extern "C" void VR_ClimbCarried(edict_t* pusher, const float* move)
             c.lastOrigin = vec(EDICT_NUM(i + 1)->v.origin);
         }
     }
+}
+
+bool qvr::climb::tryHold(edict_t* ent, const glm::vec3& hand, bool lenient, TryHold& out)
+{
+    out                                = TryHold{};
+    const Climber*            climber  = climberOf(ent);
+    const bool                hanging  = climber && climber->hanging();
+    bool                      wasLoose = false;
+    const glm::vec3           head     = vec(ent->v.origin) + vec(ent->v.view_ofs);
+    const za::Optional<Ledge> l        = findHold(seekerOf(ent),
+                                                  hand,
+                                                  glm::vec3{0.f},
+                                                  head,
+                                                  lenient ? leniencyUnits(midAir(ent, hanging)) : 0.f,
+                                                  propLowest(ent, hanging),
+                                                  wasLoose);
+    if (!l)
+    {
+        return false;
+    }
+    out.hold   = l->hold;
+    out.top    = l->top;
+    out.entNum = l->ent ? NUM_FOR_EDICT(l->ent) : 0;
+    out.volume = l->volume;
+    Grip g;
+    (void)holdLedge(g, *l);
+    glm::vec3 mid{0.f}, to{0.f};
+    out.mantle = findMantle(ent, g, mid, to);
+    return true;
 }
 
 namespace

@@ -78,7 +78,7 @@ struct qsocket_s	*NET_Connect (const char *host);
 // called by client to connect to a host.  Returns -1 if not able to
 
 double NET_QSocketGetTime (const struct qsocket_s *sock);
-void NET_AcceptStale (struct qsocket_s *sock, int on); // QVR: (B20) its overtaken unreliable datagrams read all the same (net_stalemessage)
+void NET_AcceptStale (struct qsocket_s *sock, int on); // QVR: (B20) its overtaken unreliable datagrams read all the same (net_stalemessage): 1 every one, 2 each once (mpjitter)
 const char *NET_QSocketGetAddressString (const struct qsocket_s *sock);
 // QVR BEGIN: splitscreen and Quake VR's connect requests: a socket's seat, name and key
 int NET_QSocketLocalSeat (const struct qsocket_s *sock); // QVR: splitscreen: the seat a loopback server side is (0: the host's own; 1-3; -1: not the loopback's)

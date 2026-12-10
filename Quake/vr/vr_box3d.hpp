@@ -94,6 +94,10 @@ int hullPlanes(int num, glm::vec4* planes, int maxPlanes, int* hullEnds, int max
 // version (geomod::version) the shape was last made for.
 [[nodiscard]] bool     levelLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit);
 [[nodiscard]] unsigned levelCarveVersion();
+// geomodbox3d: the level's shapes (its chunks, vr_box3d_level_chunk) and how many the last carve made again.
+void levelParts(int& parts, int& remade);
+// The level's part (chunk) a line from `a` to `b` first meets; -1: none.
+[[nodiscard]] int levelPartAt(const glm::vec3& a, const glm::vec3& b);
 
 // The prop `ent`'s motion slowed where it is now (its body's, so that a push after it this frame adds to it; QC's
 // .velocity written would override both at the next step): its velocity relative to `relativeTo` kept by `keep` (0 ..

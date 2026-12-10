@@ -210,6 +210,10 @@ enum SvcQuakeVr : int
                          // that asked ("vr_geomod_replica"), or their pieces as they are (vr_geomod_net.cpp: 1 an edit,
                          // its ids and checksum; 2 begin, 3 pieces, 4 end; 5 the history all
                          // sent), each in order, reliable
+    QVR_SVC_EVENTS = 70, // [short first byte][short end]: where this datagram's one-shot events (the server's broadcast:
+                         // sounds, temporary entities, particles) are; first in a remote client's datagram that has any,
+                         // before its svc_time. A datagram overtaken on the way is read for that span alone (its state is
+                         // older than what came: net_dgrm.c, CL_ParseServerMessage; mpjitter), unreliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

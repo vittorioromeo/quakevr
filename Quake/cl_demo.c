@@ -45,6 +45,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 static void CL_FinishTimeDemo (void);
 
+// QVR: (mpjitter) the message CL_GetMessage just read came overtaken (NET_AcceptStale 2)
+qboolean cl_stalemessage; // seat-shared: set by each read and used by its parse (as net_message itself)
+
 /*
 ==============================================================================
 
@@ -512,6 +515,7 @@ int CL_GetMessage (void)
 {
 	int	r;
 
+	cl_stalemessage = false; // QVR: (mpjitter)
 	if (cls.demoplayback)
 		return CL_GetDemoMessage ();
 
@@ -528,6 +532,15 @@ int CL_GetMessage (void)
 		else
 			break;
 	}
+
+	// QVR BEGIN: (mpjitter) an overtaken datagram: its events only (CL_ParseServerMessage), kept out of a demo (played
+	// back, its stale state would be read as new)
+	if (r == 2 && net_stalemessage)
+	{
+		cl_stalemessage = true;
+		return r;
+	}
+	// QVR END
 
 	if (cls.demorecording)
 		CL_WriteDemoMessage ();

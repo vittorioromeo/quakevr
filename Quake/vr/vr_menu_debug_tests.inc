@@ -387,6 +387,11 @@ za::Vector<Item> pageDebugTests()
                   "the turning stick's forward aims (no turn, no walk) and lands still; pulled back cancels; left and "
                   "right still turn; nothing from the air; then Bound Button and Off as before, and the sticks swapped. "
                   "Your Teleport settings are put back. Results on the console."),
+        command("Teleport: Snap, Ghost and Gates", "vr_teleport_snap_test shots")
+            .help("vr_teleport_snap_test shots (map vrbrushholes, or any map with teleporters: start): the teleport's "
+                  "aim resolved as the hand aims. Walls, stairs and ledges snap to the nearest spot you fit (amber), "
+                  "never through the bar gate or the pillars; a teleporter is aimed through (landing beyond it) or "
+                  "into (it fires). Each landing's ghost shown and screenshotted; moves you. Results on the console."),
         header("Doom"),
         command("Doom: Info", "vr_doom_info")
             .help("vr_doom_info: Doom's state (level, health, ammo, place), its focus, the screen's distance and angle "

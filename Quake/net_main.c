@@ -126,7 +126,7 @@ static sizebuf_t	net_message_own;
 void NET_AcceptStale (qsocket_t *sock, int on)
 {
 	if (sock)
-		sock->qvrAcceptStale = on != 0;
+		sock->qvrAcceptStale = on < 0 ? 0 : on > 2 ? 2 : on;
 }
 
 void NET_RestoreMessage (void)
@@ -216,7 +216,8 @@ qsocket_t *NET_NewQSocket (void)
 	sock->qvrName[0] = 0; // QVR
 	sock->qvrKey[0] = 0; // QVR: (B25)
 	sock->qvrUnreliableRead = sock->qvrUnreliableSkipped = sock->qvrResent = 0; // QVR: (B13) the net HUD's
-	sock->qvrAcceptStale = false; sock->qvrStaleRead = 0; // QVR: (B20) SV_ReadClientMessage opts in for a remote client
+	sock->qvrAcceptStale = 0; sock->qvrStaleRead = 0; // QVR: (B20) SV_ReadClientMessage opts in for a remote client
+	sock->qvrUnreliableSeen = 0; // QVR: (mpjitter)
 	sock->qvrBytesIn = sock->qvrBytesOut = 0;
 	sock->qvrUnreliableTime = net_time; // QVR: (review 2026-11-18, finding 2)
 	sock->qvrSeeded = false;
@@ -565,6 +566,34 @@ NET_Connect
 int hostCacheCount = 0;
 hostcache_t hostcache[HOSTCACHESIZE];
 
+// QVR BEGIN: (mpfast) a host given as a numeric IPv4 address (a.b.c.d, a port after it or none): no server name to
+// look up in a LAN scan's list. NetQuake scanned the LAN (NET_Slist_f, 1.5 s) before every connect but "local", in
+// case the host was a LAN server's name: 1.5 s on every join by address (the server browser's, a typed one, the tests').
+static qboolean NET_HostIsNumericAddress (const char *host)
+{
+	int dots = 0, digits = 0;
+
+	for (; *host && *host != ':'; host++)
+	{
+		if (*host == '.')
+		{
+			if (!digits)
+				return false;
+			dots++;
+			digits = 0;
+		}
+		else if (*host >= '0' && *host <= '9')
+		{
+			if (++digits > 3)
+				return false;
+		}
+		else
+			return false;
+	}
+	return dots == 3 && digits > 0;
+}
+// QVR END
+
 qsocket_t *NET_Connect (const char *host)
 {
 	qsocket_t		*ret;
@@ -596,6 +625,8 @@ qsocket_t *NET_Connect (const char *host)
 			if (n < hostCacheCount)
 				goto JustDoIt;
 		}
+		if (NET_HostIsNumericAddress (host)) // QVR: (mpfast) no LAN scan for an address (above)
+			goto JustDoIt;
 	}
 
 	slistSilent = host ? true : false;

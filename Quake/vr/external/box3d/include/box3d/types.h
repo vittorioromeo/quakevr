@@ -2390,6 +2390,11 @@ typedef struct b3MeshDef
 
 	/// Input indices have clockWise winding order.
 	bool clockWiseWinding;
+
+	/// QVR (local change, README.md): the last this many of the triangles are context only: they give their
+	/// neighbours' edges and vertices their angles (identifyEdges) but are never collided with, cast against or
+	/// queried (b3_contextTriangle). A level's mesh in chunks keeps its seams' edges as the whole mesh has them.
+	int contextTriangleCount;
 } b3MeshDef;
 
 /// 64-bit mesh version. Useful for validating serialized data.
@@ -2405,6 +2410,9 @@ typedef enum b3MeshEdgeFlags
 	b3_inverseConcaveEdge1 = 0x10,
 	b3_inverseConcaveEdge2 = 0x20,
 	b3_inverseConcaveEdge3 = 0x40,
+
+	/// QVR (local change, README.md): a context triangle (b3MeshDef::contextTriangleCount).
+	b3_contextTriangle = 0x80,
 
 	b3_allConcaveEdges = b3_concaveEdge1 | b3_concaveEdge2 | b3_concaveEdge3,
 
