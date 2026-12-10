@@ -1,6 +1,7 @@
 // vr_amb_webs.cpp -- cobwebs in dark corners, door frames and between close beams (ambwebs): vr_amb_webs.hpp says how.
 
 #include "vr_amb_webs.hpp"
+#include "vr_carvedecor.hpp"
 #include "vr_portals.hpp"
 #include "vr_amb_flies.hpp"
 
@@ -130,8 +131,9 @@ struct Web
     glm::vec3 tearAt{0.f};
     float     tearR{0.f};
     glm::vec3 tearDir{0.f};
-    float     burnT{-1.f}; // cl.time it caught fire (< 0 never)
-    bool      gone{false}; // (burnt by a torch from the start: never shown)
+    float     burnT{-1.f};   // cl.time it caught fire (< 0 never)
+    bool      gone{false};   // (burnt by a torch from the start: never shown)
+    bool      carved{false}; // geomodphys: an anchor's surface carved away (carveWebs; not kept: worked out again)
     glm::vec3 burnAt{0.f};
     za::U64   key{0}; // its corner and kind (the same web after a rebuild: its damage kept)
     Cut       cuts[MAX_CUTS]{};
@@ -854,6 +856,51 @@ void restoreDamage()
     }
 }
 
+// geomodphys (vr_carvedecor.hpp): a web whose anchor's surface a carve took hung in the air; one with any anchor (a
+// corner's ends, a beam's four) not on solid in any of the six ways, 4 units in, is left out (burntOut): not kept,
+// worked out again when the boxes or the brushes change. seat-shared: the webs'.
+carvedecor::Watch carveWatch;     // seat-shared: the webs'
+za::U32           carvedWebs = 0; // seat-shared: those left out now
+
+[[nodiscard]] bool anchorsGone(const Web& w)
+{
+    const int corners = w.kind == Kind::Beam ? 4 : 3;
+    for (int i = 0; i < corners; ++i)
+    {
+        bool gone = true;
+        for (int a = 0; a < 6 && gone; ++a)
+        {
+            glm::vec3 into{0.f};
+            into[a / 2] = (a & 1) ? -1.f : 1.f;
+            gone        = carvedecor::supportGone(w.p[i], into, 4.f);
+        }
+        if (gone)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void carveWebs()
+{
+    carvedWebs = 0;
+    for (Web& w : st.webs)
+    {
+        const glm::vec3 r{w.radius + 8.f};
+        w.carved = carvedecor::boxesMeet(w.centre - r, w.centre + r) && anchorsGone(w);
+        carvedWebs += w.carved ? 1u : 0u;
+    }
+}
+
+void carveRefresh()
+{
+    if (carvedecor::changed(carveWatch))
+    {
+        carveWebs();
+    }
+}
+
 void build(const qmodel_t* m)
 {
     const double t0 = Sys_DoubleTime();
@@ -1017,6 +1064,7 @@ void build(const qmodel_t* m)
         ++st.stats.placed[static_cast<int>(c.web.kind)];
     }
     restoreDamage();
+    carveWebs();
 
     // The placement's hash (the same map and settings: the same webs on every client)
     za::U64 h = 1469598103934665603ull;
@@ -1449,7 +1497,8 @@ void burn(Web& w, const glm::vec3& from)
 
 [[nodiscard]] bool burntOut(const Web& w)
 {
-    return w.gone || (w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW);
+    return w.gone || w.carved ||
+           (w.burnT >= 0.f && static_cast<float>(cl.time) - w.burnT > w.radius * 2.f / BURN_FRONT + BURN_GLOW);
 }
 
 // A slow passer (you, a hand, a walking monster) pressing on web w at its nearest point q: the web gives (stretches
@@ -1510,7 +1559,7 @@ void sweep(const Mover& mv, const bool gentle = false)
     }
     for (Web& w : st.webs)
     {
-        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS)
+        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS || w.carved)
         {
             continue;
         }
@@ -1952,7 +2001,7 @@ void tearsAndBurns(const glm::vec3& view)
             const float     reach = s.moving ? s.size + 4.f : r * s.grow;
             for (Web& w : st.webs)
             {
-                if (w.burnT < 0.f && glm::length(w.centre - p) < reach + w.radius * 0.5f)
+                if (w.burnT < 0.f && !w.carved && glm::length(w.centre - p) < reach + w.radius * 0.5f)
                 {
                     burn(w, p);
                     if (cl.time - st.builtTime < 3.0)
@@ -2270,6 +2319,7 @@ void frame()
     {
         build(cl.worldmodel);
     }
+    carveRefresh();
     const glm::vec3 view = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     tearsAndBurns(view);
     piecesStep();
@@ -3163,7 +3213,7 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     int             n   = 0;
     for (Web& w : st.webs)
     {
-        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS)
+        if (w.burnT >= 0.f || w.cutCount >= MAX_CUTS || w.carved)
         {
             continue;
         }
@@ -3500,6 +3550,30 @@ bool loadFx(savefx::Reader& r, const float shift)
     // (webs already built on this map: theirs given back now; else the build does)
     restoreDamage();
     return true;
+}
+
+za::U32 carvedWebsLeftOut()
+{
+    return carvedWebs;
+}
+
+void websNear(const glm::vec3& p, const float r, int& all, int& shown, glm::vec3* first)
+{
+    all   = 0;
+    shown = 0;
+    for (const Web& w : st.webs)
+    {
+        if (glm::distance(w.centre, p) > r)
+        {
+            continue;
+        }
+        if (first && all == 0)
+        {
+            *first = w.centre;
+        }
+        all++;
+        shown += w.carved ? 0 : 1;
+    }
 }
 
 za::U64 damageHash()

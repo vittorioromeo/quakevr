@@ -396,3 +396,19 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
   After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
   geomodflag_test 5/0, mp_test.py geomod 24/0.
+
+## smallfix1210 (tree fs6base, branch agent/smallfix1210)
+
+- **Cobwebs and carves:** a web (vr_amb_webs.cpp) whose anchor (a corner's ends, a beam's four) has no solid within 4
+  units in any of the six axis ways, inside a carved box (carvedecor::supportGone, as moss and grass), is left out
+  (`Web::carved`, in burntOut: not drawn, not cut, not burnt, not pressed). Worked out in build and whenever the boxes or
+  brushes change (carvedecor::Watch); not saved (recomputed). Test: geomodphys_test.sh phases `webs`/`webscheck` (e1m3,
+  `vr_amb_webs 3`): the web nearest the player carved round (sphere 48): gone; the webs 200..400 away as before.
+- **vr_flat_wall_memo retired** (and `vr_flat_wall_memo_report`, its Debug and Flatscreen rows): the kept-per-frame wall
+  searches are always on (flatsight1's `wallSearchMemo`); the compare mode, its counters, wallKeyDiff and the key names
+  are gone. The equality proof is dropped (it needed both paths); crouchfps_test keeps the timing check and the
+  still/turning stretch.
+- **Tutorial room 7's grunt:** `weapon=0` is the armed-grunt replacement's roll (VR_AGR_Replace: its own rifle, or by
+  chance a shotgun, nailgun...), so the tip "Take its rifle" could lie. The spawner now has `vr_spawn_arm 15` (the grunt's
+  own rifle, as room 13's axe is 2): a fixed weapon, never rolled. `vr_spawn_arm` documented on `func_vr_spawner` in
+  MAPPING.md; a placed `monster_vr_grunt` takes `weapon` as before. vrtutorial.bsp rebuilt (final preset).
