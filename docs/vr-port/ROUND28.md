@@ -465,6 +465,189 @@ navmesh 'locally', without requiring a full rebuild that could be very expensive
 - **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
   drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).
 
+## geomodkinds: every explosion carves, by kind and by the wall's material (branch agent/geomodkinds, 2026-12-10)
+
+His words: any explosion should carve, each kind's strength tweakable, and a multiplier by the wall's material read off
+its texture (metal 0.5x, wood 1x, dirt 1.5x), all in a dedicated menu. All under `vr_geomod` (default 0).
+
+- **Kinds** (`vr_blastkinds.hpp/.cpp`): `blastcarve::kindOf` reads the inflictor's classname and whether a player owns
+  it (`kindsByClass`): rocket (`missile`, `multirocket`, `dw_missile`), grenade (`grenade`, `multigrenade`,
+  `minigrenade`, `proximity_grenade`), plasma (rogue's `plasma`), enemy rocket (a monster's `missile`), ogre grenade (a
+  monster's grenade, `ogre_grenade`, MG3's `ogre_missile`), vore ball (`shal_missile`), barrel (`explo_box`,
+  `vr_fueltank`), AD rocket/grenade/plasma (`proj_*`), AD other, other. Each a saved cvar `vr_blastkind_<kind>` (1;
+  the ogre's and vore's 40-damage blasts 1.5, so they carve at all: 40/3 = 13 is under the 16-unit minimum).
+- **Radius** = damage / 3 x Crater Size x kind strength x material (`blastcarve::radiusFor`), clamped 16..72. The
+  surface search reaches with the kind's radius; then the hit face's texture (`geomod::textureAt`: a runtime brush's
+  face there, else the world surface whose polygon holds the point) gives the material. Stats keep the last blast's
+  kind, texture, material, radius and point (`vr_geomodx_dump`, the tests).
+- **Materials:** `materialPatterns` (globs, first match wins: wood, dirt, rock, brick, stone, metal; `+0`/`-0`
+  animation prefixes skipped; unknown 1x). Saved cvars `vr_blastmat_metal` 0.5, `_stone` 0.8, `_brick` 0.9, `_rock`
+  0.7, `_wood` 1, `_dirt` 1.5; `vr_blastmat` 0 = every wall 1x. e1m1 reads 27 of 38 test walls metal (`tech*`,
+  `twall*`, `comp*`, `slip*`), 3 wood (`crate0_side`), the rest unknown (`uwall*`, `ecop*`, lights). Bedrock and the
+  sky stay uncarvable (unchanged: the cut never takes bedrock, skyIn refuses).
+- **AD:** `ad_T_RadiusDamage` (ad_ai_combat.cpp, `// AD support`) now carves too, at its blast centre (a brush
+  model's middle), unknown inflictors as AD other.
+- **Menu:** World > Destructible World > Explosion Strength (12 sliders: Yours / Enemies and the World / Arcane
+  Dimensions) and Materials (Materials Matter, 6 sliders); the links and rows greyed while vr_geomod is 0, the material
+  sliders while Materials Matter is off. `vr_menu_row <cvar>...` (new, vr_menu_paths.inc): each row's page and greying,
+  for tests. menu_paths.txt regenerated.
+- **Tests:** geomodx_test.sh grows `classify` (13 inflictors, 12 textures), `kinds` (11 kinds, each 40 x its strength,
+  carved; strength 0 carves nothing; a vore's ball through the real T_RadiusDamage carves 20), `material` (a metal
+  wall 20 vs a 1.5x wall 60, depth 14.5 vs 35.8), the menu rows (greyed/live, sliders set the cvars), and an AD run
+  (ad_crucial: `ad_T_RadiusDamage` carves as an AD rocket). The size-bound older checks run with `vr_blastmat 0`
+  (geomodx's first part and `big`, geomodsave_test): their craters were sized for 1x walls.
+- **Open:** the pattern table is code (easy to extend, no data file); e1m1's `uwall*` and `ecop*` read unknown (1x).
+  With metal 0.5x an ogre grenade or vore ball on a metal wall carves nothing (10 units): raise its kind or metal.
+## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
+
+His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
+- **The Quest's real cost was the GL writes, not the light:** each brush's slot went in with three `glBufferSubData`s
+  into the world's whole vertex, index and command buffers, which Adreno copies whole while frames in flight use them
+  (QUEST_OPTIMISATIONS.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
+  (`r_brush_runtime.c` R_RuntimeBrushWrite; the PC keeps glBufferSubData); a freed slot is taken again only 4 frames
+  later. The lightmap's `glTexSubImage2D` is ~1 ms (new perf step `lightmap`).
+- **Light laid out on the pool, uploads budgeted:** a hidden or staged brush's light goes to the job pool and is taken
+  a frame later (new step `light`, 0.3-0.75 ms); their slots are written within `vr_brush_upload_ms` (tunable, 1 ms;
+  one at least). A shown brush (commands, a replica, a load) still gets its light and slot in the frame it changes.
+  A crater's pieces are shown only once every slot is written (`brushes::ready`; at most 72 frames, then `settle`).
+- **The cut and both merges as swaps** (`brushes::Swap`): their new brushes are built over the frames (the crater's
+  `vr_geomod_blast_ms`), their light laid out and their slots written into free slots (a slot is no longer the id's),
+  then the old brushes removed and the new ones made in one frame (no build, no light, no upload). The ids are worked
+  out as remove-all-then-create-each's and checked against the lowest free id at the commit; anything else (a brush
+  edited meanwhile, no slot free, a replica, a save's flush) takes the plain path. Same ids and hashes: PC rocket and
+  triple hashes as before on both maps, Quest hashes = geomodsave's (vrstart 50f74efa.., bda0f8ef..; e1m1 872f7b94..,
+  11364a01..); mp_test.py geomod checksums equal.
+- **Box3D's carved mesh never waited for** (`vr_box3d_carve.cpp`): it was waited for 3 frames after the carve: vrstart's
+  140k triangles, 70 ms on the PC's main thread (the worst frame of every vrstart case). Now taken when made.
+- **Quest 3** (release APK, unworn, real time, 3 launches a map, medians; geomodsave -> now): worst carve frame ms
+  vrstart rocket 26.9 -> 9.8, grenade 16.4 -> 3.3, three rockets 19.2 -> 10.1/250/362 (rubble); e1m1 rocket 11.2 ->
+  4.8, grenade 9.1 -> 1.9, three rockets 13.0 -> 7.2. A crater's carve work in all, vrstart rocket 560 -> 24 ms, three
+  rockets 1489 -> 83 ms. Upload's worst 1.1 ms, lightmap 1.0, light 0.75, the cut's commit 2.4.
+- **Not met: frames over 13.9 ms remain**, all from the **rubble** now (`rubble::spawn`, the worst step of 13 of 18
+  runs): the first rubble of a texture builds its alias model, whose pool upload (gl_mesh.c, questopt5-12) is the same
+  `glBufferSubData` Adreno copies whole: 3-12 ms, 250-360 ms on vrstart's three rockets. Proposed: the same
+  unsynchronized write there (Android), or the model made ahead (at the blast). Also frames of 147-5000 ms with no
+  carve step behind them (2 of 18 runs; seen before this change too: geomodsave's pass of this test showed 5.3-6 s):
+  not explained (the unworn headset?).
+- **Latency:** the hole comes later: PC 4 -> 10 server frames, Quest e1m1 rocket 16-19 frames (each swap waits a frame
+  or two for its slots); three rockets' last 72.
+- **PC** (headless, 3 runs, median worst carve frame): vrstart rocket 1.1 -> 0.88, grenade 1.4 -> 0.75, three rockets
+  2.2 -> 1.53; e1m1 0.65 -> 0.46, 1.0 -> 0.66, 1.2 -> 0.84; frame CPU worst on vrstart 44-75 -> 5-18 ms (Box3D).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 11/0, geomod_test 14/0, geomodflag_test 5/0,
+  geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
+  never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
+  run failed "vr_decals 0 shows marks", passed on the rerun).
+
+## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
+
+His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
+maps)? It did: geomodphys re-clipped and rebuilt the whole level mesh on the pool for every carve, and on big maps the
+pool job ran past `waitFrames` (3), so the main thread waited for it: vrstart 84-90 ms, ad_tears 255 ms then 710 ms
+(the second carve), all of it a hitch.
+(Measured before geomodquest, merged after: the shape is now never waited for, so the whole mesh's carve is no
+longer a main-thread stall, but the bodies meet the old shape for that long: 56-710 ms of props resting on a
+floor that is gone.)
+
+Now the level's Box3D collision is in chunks (`vr_box3d_carve.cpp` chunksOf): every triangle of the cached world mesh
+goes to the cube of `vr_box3d_level_chunk` units (default 1024; 0: one shape, the whole mesh, as before) that its middle
+is in; each chunk is its own mesh shape on the level's one static body (`World::level`, `levelBody`; `isLevelShape`
+replaces the old `worldShape` compares in the pre-solve and the diagnostics). A carve compares, per chunk, the boxes
+meeting its corners' bounds with those it was made with, and rebuilds only the chunks whose list changed (from the
+chunk's base mesh less its own boxes: removal works too, a restored save, a new map). A chunk carved away entirely has
+no shape. The chunks are made with the world mesh in the map-load pool job (beforeLoad) and cached with it
+(MeshCache::chunks, freed with the entry).
+
+Seams: a chunk's mesh is its triangles plus, as context, every other triangle sharing a corner with one of them. A Box3D
+local change (README "Context triangles": b3MeshDef `contextTriangleCount`, triangle flag `b3_contextTriangle`) keeps
+context triangles out of every query, cast, contact and the shape's bounds, but identifyEdges sees them, so the edges and
+corners at a seam get the angles the whole mesh gives them (no ghost bumps). The carve clips the context as well (a
+chunk whose context meets a box is rebuilt too).
+
+Same collisions (geomodphys_test's new seam phases, e1m1, a pickup slid at 220 u/s across a seam placed under it):
+with no seam on its path the slide rests bit-identically with chunks of 1024, 2048, 4096 and the whole mesh (480.2
+549.2). Across a seam it rests 3.1 units further (483.2 against 480.2) with no lift or tip: while it straddles the seam
+it has a manifold from each chunk (up to 4 points each) where the whole mesh gave it one (Box3D clusters a contact's
+points per shape). Not exact, and it cannot be with separate shapes; the test allows 4 units, and checks no bump.
+
+Numbers (LTO, --exclusive, fixed frames):
+
+| | vrstart (140k triangles) | ad_tears (381k) |
+|---|---|---|
+| chunks (1024) | 149, 166k triangles with context | 278 |
+| chunks made at load (pool, after the 78 / 247 ms mesh) | 11.2 ms | 19.6 ms |
+| world build, main thread, cold / warm, chunked | 6.6 / 0.6 ms | 18.8 / 11.7 ms |
+| world build, whole | 0.3 / 2.0-2.8 ms | 16.9 / 5.8 ms |
+| a 96-unit sphere carve, chunked: chunks remade, pool ms | 2 chunks, 4.2-4.7 ms | 13 chunks, 9.6 ms (slowest 1.5) |
+| the same, whole: pool ms (main thread waiting after 3 frames) | 56-90 ms | 255 ms, 710 ms |
+| swap latency, chunked / whole | 16-33 ms, 0 frames waited / 86-132 ms, 3 waited | 10-26 ms / 255-710 ms |
+| shape swap on the main thread | 0.01 ms / 0.65 ms | 0.2-0.3 ms / 1.2 ms |
+
+Steady state (pilebench on vrstart, interleaved, 5 reps, step medians): chunked is a little slower, 0.01-0.04 ms a step
+(mixed 400 settle 0.233 whole, 0.247 c1024, 0.240 c2048; rocks 300 settle 0.114, 0.131, 0.138; 10 awake bodies 0.111
+against 0.125). A body near a seam, or under a big triangle whose chunk's bounds reach over it, pairs with several chunk
+shapes, each its own mesh contact (a BVH query and a cluster each step). Leaving the context out of the shape's bounds
+helped little. Possible follow-up: split triangles at the cell walls so the chunks' bounds don't overlap. The default
+stays 1024: tens of microseconds a step against a 0.1-0.7 s stall at every carve on a big map.
+
+Memory: the chunks are the level's triangles again plus ~18% context (vrstart: about the size of the 7.3 MB mesh again),
+kept beside the whole mesh (its cache key, Whole mode).
+
+Settings: `vr_box3d_level_chunk` (a debug cvar for A/B, no menu row: 0 is the whole mesh). With `vr_geomod 0`
+(destruction off, the default) the level is always the whole mesh, one shape, exactly as before chunks (no chunks
+made at load; the pre-solve compares the one shape's id): no step cost and no change for players who don't carve.
+Switching vr_geomod mid-map makes the Box3D world again at the next frame's physics (`levelCell()` changes:
+vr_box3d_step.cpp's check). `vr_debug_box3d 1` prints each carve's chunks remade, triangles, pool ms, latency and swap
+ms, and each mesh's chunks and their making's ms.
+
+Tests: geomodphys_test 18/0 (seam, seamgo, seamcheck chunked and whole; floorwait / wallwait: the carve remade 1 and 4
+of e1m1's 19 chunks), geomodsave 37/0, geomodx 11/0, geomodvoid 9/0, ragdoll_test runs (chunked and whole: ragdolls rest
+asleep; its output differs between runs by the random death choice, not comparable line by line).
+
+Update (same day, coordinator's review): the triangles are now split at the cells' walls before they go to chunks
+(chunksOf: each crossing triangle clipped by the walls it crosses, clipSide, its pieces fanned; a cut point comes from
+its edge's two ends alone, so neighbours cut a shared edge at the same point, joined by exact position). The chunks'
+own triangles stay in their cells, so their shapes' bounds no longer overlap (a big triangle had made its chunk reach
+over its neighbours). vrstart: 187k triangles with context (was 166k), chunks made in 17.5 ms on the pool, a carve 2
+chunks in 3.9-4.2 ms. The seam slide now rests 0.1 units from the whole mesh's (480.2 549.1 against 480.2 549.2; was
+3.1 units). Step A/B again (vrstart, both vr_geomod 1, interleaved, 6 reps, step medians, whole / c1024): mixed 400
+fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0.119 / 0.121 (was 0.114 / 0.131). By
+awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
+pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
+`geomodoff` (vr_geomod 0: one shape).
+
+## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
+
+His words: "automated tests for multiplayer? E.g. two players entering a networked game, shooting something, and
+verifying that the shot is correctly registered by both clients ... paying particular care to having fast start-up
+times".
+
+- **Where start-up went** (each scenario now prints `mp_time: <test> joined J play P quit Q total T`, the suite a table
+  at its end; `summary.json` "timeline"): half the default suite (827 s of 1683) was players joining, ~5.5-7 s a
+  scenario. Per client: NetQuake's `NET_Slist_f` LAN scan before every `connect` to an address (1.5 s), the clients
+  started only after the server's map was up (~1 s of their own start-up in series), a dedicated server's "start" map
+  first (0.3-0.5 s), the map's load ~1.2-1.7 s (mostly the progs' 323 precached models: a bespoke small map,
+  vrtesthall measured, saves only 0.24 s, so none was made).
+- **Changed:** `net_main.c` NET_Connect skips the LAN scan for a numeric address (`a.b.c.d[:port]`; a player's
+  `connect 192.168.x.y` joins 1.5 s sooner too); `host.c`: a dedicated server honours `-nostartmap`; `mp_test.py
+  join()` starts A and B while the server loads; connects by 127.0.0.1. `QVR_MP_SLOWSTART=1` (or a comma list of
+  `join,connect,startmap`) restores the old start for A/B. mp_lockstep_dm (connect) and mp_geomod (connect, join)
+  start as before (`SLOW_START_TESTS`): their play depends on the level's clock at the start (failed fast, passed
+  slow).
+- **Numbers** (default suite, before/after, a busy machine both times): joined median 6.8 -> 4.8 s, faster in 76 of
+  92; joined sum 827 -> 655 s; total median 12.0 -> 10.8 s, suite 1683 -> 1613 s (+35 s of the two new scenarios).
+  mp_coop alone: joined 5.4 -> 2.7-3.2 s, total 8.5 -> 5.8-6.2 s.
+- **New:** `mp_shoot` (~15 s) and `mp_shoot_lag` (B 150 ms each way, ~20 s): flat A and B on a dedicated e1m1
+  (`nomonsters 1`, `vr_debug_shots 1`): B kills a grunt both clients draw (server damage lines and death, both kill
+  counts, `kills=` in vr_mp_status; gibs on every hit via `vr_smallgibs_full_damage 1`, drawn and heard by both; the
+  death sound heard by both); A breaks a large crate (server "crate: breaks", both hear it, draw the planks); A hurts B
+  (B's own health = the server's, pain heard by both) and kills him (death heard by both). 32 checks each.
+- **`mp_test.py smoke`**: mp_netsafe, mp_coop, mp_shoot, mp_shoot_lag in ~45-55 s.
+- **Found:** under jitter a client drops a reordered unreliable datagram whole (`net_dgrm.c`: only the server takes
+  stale moves), and its one-shot sounds with it: at 20 ms jitter B missed the crate break and pain sounds. So
+  mp_shoot_lag runs without jitter; the drop is a real gap (BACKLOG candidate).
+- **Test:** smoke 3x passed (after the last fixes; one run before them lost a coop walk to a 537 ms hitch). Suite
+  failures as on next, plus timing-sensitive ones fixed or kept slow (above).
+
 ## teleport2: a ghost at the target, snapping to the nearest spot, aiming through teleporters (branch agent/teleport2, 2026-12-10)
 
 Issues #33, #30 and his words 2026-12-10 ("a ghost version of the player model ... go through teleporters ... snap to

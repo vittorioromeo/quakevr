@@ -1254,6 +1254,7 @@ void init()
     Cmd_AddCommand("vr_calroom", calroom_f);
     Cmd_AddCommand("vr_menu_path_check", menu::pathCheck_f);
     Cmd_AddCommand("vr_menu_dump", menu::dump_f);
+    Cmd_AddCommand("vr_menu_row", menu::row_f); // (geomodkinds: a row's page and greying, for the tests)
     Cmd_AddCommand("vr_menu_dump_paths", menu::dumpPaths_f);
     Cmd_AddCommand("vr_menu_dump_settings", menu::dumpSettings_f);
 #ifndef QVR_RELEASE

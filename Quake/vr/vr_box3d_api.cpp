@@ -95,8 +95,15 @@ void beforeLoad()
     p.key.surfaces   = map->numsurfaces;
     p.key.m2u        = m2u;
     p.map            = map;
-    MeshStats* stats = &p.key.stats; // (only the job writes it until settleMesh)
-    p.job            = jobs::async([map, m2u, stats] { return worldMesh(map, m2u, *stats); });
+    MeshCache*  key  = &p.key; // (only the job writes its stats and chunks until settleMesh)
+    const float cell = levelCell();
+    p.job            = jobs::async([map, m2u, key, cell]
+    {
+        b3MeshData* made = worldMesh(map, m2u, key->stats);
+        key->mesh        = made;       // (levelChunks' input; settleMesh sets it again)
+        (void)levelChunks(*key, cell); // (geomodbox3d: its chunks too, on the pool)
+        return made;
+    });
 }
 
 void finishLoads()

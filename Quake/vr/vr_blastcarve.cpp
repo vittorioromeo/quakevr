@@ -62,6 +62,8 @@ struct MergeWork
     za::Vector<int>       gone;
     int                   fewer{0};
     za::U32               serial{0}; // brushes::editSerial() at the gather
+    brushes::Swap         swap;      // its removes and creates (mergeLists'), prepared over frames (geomodquest)
+    bool                  swapSet{false};
 };
 
 // A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
@@ -380,8 +382,9 @@ void mergeSolve(MergeWork& w)
     }
 }
 
-// The merge made (gathered and solved again here if a brush changed since the gather); how many brushes fewer.
-int mergeApply(MergeWork& w)
+// The merge's removes and creates set in its swap (gathered and solved again first if a brush changed since the
+// gather): the merged ones removed, then each grown one made.
+void mergeSwap(MergeWork& w)
 {
     if (w.serial != brushes::editSerial())
     {
@@ -389,24 +392,63 @@ int mergeApply(MergeWork& w)
         mergeGather(w.lo, w.hi, w);
         mergeSolve(w);
     }
-    geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
-    for (const int id : w.gone)
-    {
-        (void)brushes::remove(id);
-    }
+    brushes::swapDrop(w.swap);
+    w.swap.remove = w.gone;
+    w.swap.made.clear();
     for (MergeItem& it : w.near)
     {
         if (it.alive && it.changed)
         {
             it.b.id = 0;
-            (void)brushes::create(it.b);
+            w.swap.made.pushBack(it.b);
         }
     }
+    w.swapSet = true;
+}
+
+// The merge made (its swap: set again first if a brush changed since); how many brushes fewer.
+int mergeCommit(MergeWork& w)
+{
+    if (!w.swapSet || w.serial != brushes::editSerial())
+    {
+        mergeSwap(w);
+    }
+    geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
+    (void)brushes::swapCommit(w.swap);
     rec.merge(w.lo, w.hi);
     const int fewer = w.fewer;
     w.near.clear();
     w.gone.clear();
+    w.swap.remove.clear();
+    w.swap.made.clear();
+    w.swapSet = false;
     return fewer;
+}
+
+int mergeApply(MergeWork& w)
+{
+    mergeSwap(w);
+    return mergeCommit(w);
+}
+
+// geomodquest: the swap's brushes prepared over the frames (a budget a frame: vr_geomod_blast_ms; a save's flush: now);
+// false: again next frame.
+template <typename Set>
+bool swapReady(brushes::Swap& swap, bool& set, Set&& setUp)
+{
+    if (!set)
+    {
+        if (!setUp())
+        {
+            return true; // (refused: the commit says so)
+        }
+        if (!state.flush)
+        {
+            brushes::swapBegin(swap);
+        }
+    }
+    const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
+    return brushes::swapPrepare(swap, budget);
 }
 
 } // namespace
@@ -521,9 +563,13 @@ bool step(Pending& job)
             }
             {
                 QVR_CARVE_PERF(Merge);
-                state.stats.merged += mergeApply(job.merge);
+                if (!swapReady(job.merge.swap, job.merge.swapSet, [&] { return mergeSwap(job.merge), true; }))
+                {
+                    noteMs(state.stats.mergeMs, took());
+                    return false;
+                }
+                state.stats.merged += mergeCommit(job.merge);
             }
-            state.stats.mergeMs = 0.0;
             noteMs(state.stats.mergeMs, took());
             startCut(job);
             job.step = Step::Cut;
@@ -539,11 +585,30 @@ bool step(Pending& job)
             {
                 QVR_CARVE_PERF(Cut);
                 const progs::ServerVm vm;
-                const za::U32         serial = job.cut.serial;
-                cut                          = deform::cutApply(job.p.shape, job.p.facets, job.cut, made);
+                const za::U32         serial  = job.cut.serial;
+                bool                  refused = false;
+                // (geomodquest: its pieces prepared over the frames, then the chunks removed and the pieces made at once)
+                if (!swapReady(job.cut.swap,
+                               job.cut.swapSet,
+                               [&]
+                {
+                    refused = !deform::cutSwap(job.p.shape, job.p.facets, job.cut);
+                    return !refused;
+                }))
+                {
+                    noteMs(state.stats.cutMs, took());
+                    return false;
+                }
+                if (refused)
+                {
+                    made = -1;
+                }
+                else
+                {
+                    cut = deform::cutCommit(job.p.shape, job.p.facets, job.cut, made);
+                }
                 state.stats.redone += serial != job.cut.serial ? 1 : 0;
             }
-            state.stats.cutMs = took();
             noteMs(state.stats.cutMs, took());
             if (made < 0)
             {
@@ -604,7 +669,12 @@ bool step(Pending& job)
             }
             {
                 QVR_CARVE_PERF(Merge);
-                state.stats.merged += mergeApply(job.merge);
+                if (!swapReady(job.merge.swap, job.merge.swapSet, [&] { return mergeSwap(job.merge), true; }))
+                {
+                    noteMs(state.stats.mergeMs, took());
+                    return false;
+                }
+                state.stats.merged += mergeCommit(job.merge);
             }
             noteMs(state.stats.mergeMs, took());
             return true;
@@ -681,9 +751,10 @@ Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double
     return p;
 }
 
-double radiusFor(float damage)
+double radiusFor(float damage, Kind kind, Material material)
 {
-    const double r = static_cast<double>(damage) * damageToR * static_cast<double>(vr_geomod_explosion_scale.value);
+    const double r = static_cast<double>(damage) * damageToR * static_cast<double>(vr_geomod_explosion_scale.value) *
+                     static_cast<double>(kindStrength(kind)) * static_cast<double>(materialScale(material));
     if (r < static_cast<double>(vr_geomod_blast_radius_min.value) || r <= 0.0)
     {
         return 0.0;
@@ -715,7 +786,7 @@ const char* outcomeName(Outcome o)
     return "?";
 }
 
-Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
+Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Source& from)
 {
     if (!inflictor)
     {
@@ -727,7 +798,9 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
         return Outcome::Off; // (the destructible world off, vr_geomod 0: as 1.1)
     }
     QVR_CARVE_PERF(Blast);
-    const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
+    const glm::vec3 origin = from.hasOrigin
+                                 ? from.origin
+                                 : glm::vec3{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
     const bool      on   = vr_geomod_explosions.value != 0.f;
     const auto      done = [](Outcome o)
@@ -739,12 +812,13 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return done(Outcome::Off);
     }
-    const double radius = radiusFor(damage);
-    if (radius <= 0.0)
+    const progs::ServerVm vm;
+    const Kind            kind = from.kind != Kind::Count ? from.kind : kindOf(inflictor, from.ad); // (geomodkinds)
+    const double          reachRadius = radiusFor(damage, kind); // (the kind's: the wall's material is not known yet)
+    if (reachRadius <= 0.0)
     {
         return done(Outcome::Small);
     }
-    const progs::ServerVm vm;
     // A rocket that hit a door, a lift, a button: it is theirs (brush models are never carved).
     if (ignore && ignore != qcvm->edicts && static_cast<int>(ignore->v.solid) == SOLID_BSP &&
         brushes::ofEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))) == 0)
@@ -753,13 +827,25 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     }
     glm::vec3 hit{}, normal{};
     bool      brushModel = false;
-    if (!findSurface(origin, velocity, static_cast<float>(radius * reachShare), inflictor, hit, normal, brushModel))
+    if (!findSurface(origin, velocity, static_cast<float>(reachRadius * reachShare), inflictor, hit, normal, brushModel))
     {
         return done(Outcome::NoSurface);
     }
     if (brushModel)
     {
         return done(Outcome::BrushModel);
+    }
+    // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
+    Stats& st = state.stats;
+    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
+    st.lastKind         = kind;
+    st.lastHit          = hit;
+    st.lastMaterial     = materialOf(st.lastTexture);
+    const double radius = radiusFor(damage, kind, st.lastMaterial);
+    st.lastRadius       = radius;
+    if (radius <= 0.0)
+    {
+        return done(Outcome::Small);
     }
     Plan       p = plan(glm::dvec3{hit}, glm::dvec3{normal}, radius, static_cast<double>(vr_geomod_roughness.value));
     glm::dvec3 lo{}, hi{};

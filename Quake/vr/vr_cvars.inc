@@ -356,6 +356,7 @@ QVR_CVAR(vr_box3d_player_hold, "1", CVAR_ARCHIVE | QVR_RULE) // ... but a player
 QVR_CVAR(vr_box3d_gun_pieces, "12", CVAR_NONE)      // the guns' bodies (held, and lying as props) in at most this many convex pieces that follow the drawn gun (vr_convex.cpp: the shotgun's shell port, the wells, the gaps between parts left open); 0 or 1: one hull round each
 QVR_CVAR(vr_gun_pieces_cache, "1", CVAR_NONE)     // the guns' convex pieces kept on disk (cache/gunpieces, vr_box3d.cpp gunPieces: 10-85 ms a gun, the first time one is dropped, picked up or holstered in a session; the same pieces read back); 0 cut every session; 2 read, then cut anyway and compared (vr_gun_pieces_cache_stats)
 QVR_CVAR(vr_box3d_mesh_keep_maps, "2", CVAR_NONE)  // the world meshes of this many maps played before kept beside this map's (vr_box3d.cpp MeshCache: a return to the hub not made again, 47-50 ms; each kept by all it was made of, compared whole); 0: only this map's
+QVR_CVAR(vr_box3d_level_chunk, "1024", CVAR_NONE) // geomodbox3d: the level's Box3D shape in chunks of this many units a side (vr_box3d_carve.cpp chunksOf: a carve makes again only the chunks its boxes meet); 0: one shape, the whole level, made again whole at each carve (a debug A/B aid; vr_geomod 0, no carving: always whole). The world is made again when it changes
 QVR_CVAR(vr_debug_box3d, "0", CVAR_NONE)             // 1: bodies made, woken and put to sleep; 2: every awake body every frame
 // Physics sounds (vr_physsound.cpp; archive/ROUND21.md, "Physics sounds"): props knocking and scraping, a climbing hand's grab.
 QVR_CVAR(vr_physsound, "2", CVAR_ARCHIVE | QVR_OWN)             // all of them: their volume (0 off; up to 2: over 1 the client multiplies them, vr_audio.cpp)
@@ -2532,6 +2533,31 @@ QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
 // How much rubble: the chunks a crater throws (about a third of its radius) times this.
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
+// geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
+// radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
+// kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).
+QVR_CVAR(vr_blastkind_rocket, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_grenade, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_ogre_grenade, "1.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_barrel, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_plasma, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_other, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_other, "1", CVAR_ARCHIVE)
+// geomodkinds (World > Destructible World > Materials): the wall's material, read off its texture's name
+// (vr_blastkinds.cpp materialPatterns), times the crater's radius: metal walls give less, dirt more. A texture no
+// pattern names: 1x. 0 (vr_blastmat): every wall alike.
+QVR_CVAR(vr_blastmat, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_metal, "0.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_stone, "0.8", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_brick, "0.9", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_rock, "0.7", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_wood, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_dirt, "1.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else

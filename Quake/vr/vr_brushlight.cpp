@@ -536,14 +536,11 @@ void candidates(const Face& f, const MapLights& m, za::Vector<int>& out, za::U8 
     }
 }
 
-// The averages the lightstyles have (d_lightstylevalue's units: 'm' 264), taken on the main thread (cl_lightstyle is
-// the client's): what the bake on the pool reads.
-struct StyleLevels
-{
-    int level[MAX_LIGHTSTYLES]{};
-};
+static_assert(sizeof(StyleLevels::level) / sizeof(int) == MAX_LIGHTSTYLES);
 
-[[nodiscard]] StyleLevels styleLevels()
+} // namespace
+
+StyleLevels styleLevels()
 {
     StyleLevels out;
     for (int j = 0; j < MAX_LIGHTSTYLES; j++)
@@ -552,6 +549,9 @@ struct StyleLevels
     }
     return out;
 }
+
+namespace
+{
 
 // The world's light at `p` (R_LightPoint: the lightmap under it), every style at its average; lightmap units as a
 // style at 'm' draws them. Reads only the world (any thread).
@@ -1055,14 +1055,19 @@ bool pack(za::Vector<Map>& maps)
 
 glm::vec3 flatLight(const Face& f)
 {
-    glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styleLevels());
+    return flatLight(f, styleLevels(), static_cast<double>(vr_brush_shade.value));
+}
+
+glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
+{
+    glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styles);
     if (c.x < 0.0)
     {
         c = glm::dvec3{24.0};
     }
     const double n     = f.normal.z;
     const double shade = n >= 0.0 ? 0.8 + 0.2 * n : 0.8 + 0.25 * n;
-    c *= 1.0 + (shade - 1.0) * za::clamp(static_cast<double>(vr_brush_shade.value), 0.0, 1.0);
+    c *= 1.0 + (shade - 1.0) * za::clamp(shadeShare, 0.0, 1.0);
     return glm::vec3{c};
 }
 

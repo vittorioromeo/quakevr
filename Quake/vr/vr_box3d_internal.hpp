@@ -639,14 +639,35 @@ struct World
     float                   gravity{0.f}; // sv_gravity at the last update
     float                   friction{-1.f}, restitution{-1.f};
     b3MeshData*             mesh{nullptr}; // (meshCache's)
-    b3ShapeId               worldShape{b3_nullShapeId};
-    // geomodphys: the world's mesh less the carved world's boxes (vr_box3d_carve.cpp; null: none carved, `mesh` is
-    // the shape's), the boxes' version it was made for (geomod::version), and the next one made on the pool.
-    b3MeshData*               carvedMesh{nullptr};
-    unsigned                  carveVersion{0};
-    jobs::Future<b3MeshData*> carveJob;
-    unsigned                  carveJobVersion{0};
-    int                       carveFrames{0}; // the frames the job has run
+    // geomodbox3d: the level's shapes, all on one static body (userOf(0)): its mesh in chunks (levelChunks, the
+    // chunks' size vr_box3d_level_chunk; 0: one part, the whole mesh). Each part's shape is its chunk's mesh, or that
+    // less the carved boxes meeting it (`carved`, vr_box3d_carve.cpp), or none (all of its triangles carved away).
+    struct LevelPart
+    {
+        b3ShapeId              shape{b3_nullShapeId};
+        const b3MeshData*      base{nullptr};    // (meshCache's)
+        b3MeshData*            carved{nullptr};  // (this world's)
+        glm::dvec3             lo{0.0}, hi{0.0}; // its triangles' bounds, context too (units)
+        za::Vector<glm::dvec3> boxes;            // the carved boxes it was made less (lo, hi pairs in units)
+    };
+    b3BodyId              levelBody{b3_nullBodyId};
+    za::Vector<LevelPart> level;
+    float                 levelCell{0.f}; // the chunks' size it was made with (units; 0: whole)
+    // geomodphys: the parts the carved world's boxes changed, made again on the pool (each its mesh less the boxes
+    // meeting it; null with boxes: nothing left), the boxes' version they were made for (geomod::version).
+    struct Remake
+    {
+        za::SizeT              part{0};
+        za::Vector<glm::dvec3> boxes;
+        b3MeshData*            mesh{nullptr};
+        double                 ms{0.0}; // its making's time on the pool
+    };
+    unsigned                         carveVersion{0};
+    jobs::Future<za::Vector<Remake>> carveJob;
+    unsigned                         carveJobVersion{0};
+    int                              carveFrames{0};  // the frames the job has run
+    int                              carveRemade{0};  // the parts the last take made again (geomodbox3d's test)
+    double                           carveStart{0.0}; // when the job was started (Sys_DoubleTime: the swap's latency)
     b3BodyId anchor{b3_nullBodyId}; // a static body without shapes at the origin: body A of the motion lock joints
     za::Vector<za::Pair<int, int>> impacts; // the step's touches (kept: no allocation a frame)
     za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
@@ -1124,6 +1145,10 @@ struct MeshCache
     za::U64             inputsKey{0}; // MeshInputs' hash
     za::Vector<za::U32> inputs;       // MeshInputs' words
     za::U32             serial{0};    // (MeshInputs' check: this entry's inputs found the same as the map's)
+    // geomodbox3d: `mesh` in chunks of `chunkCell` units (levelChunks; none at 0), made with it on the pool
+    za::Vector<b3MeshData*> chunks;
+    float                   chunkCell{-1.f};
+    double                  chunkMs{0.0}; // their making's time
 };
 inline za::Vector<MeshCache> meshCache; // the latest used last
 
@@ -1167,6 +1192,24 @@ void                      settleMesh();
 void                      carveFrame();
 void                      carveRelease();
 [[nodiscard]] b3MeshData* carvedMeshOf(const b3MeshData* base, const za::Vector<glm::dvec3>& boxes, float m2u);
+
+// geomodbox3d (vr_box3d_carve.cpp): the level's mesh in chunks, so that a carve makes again only the chunks its boxes
+// meet. Each triangle goes to the cube of `cell` units its middle is in; a chunk's mesh is its triangles and, as
+// context (b3MeshDef::contextTriangleCount, a Box3D local change: never collided with or cast against), every other
+// triangle sharing a corner with one of them, so that Box3D gives its edges and corners the angles the whole mesh
+// gives them (identifyEdges: no ghost bumps at the seams). levelCell: vr_box3d_level_chunk (0: one shape, the whole
+// mesh). levelChunks: the cache entry's chunks made for the cell size if they were not (on the pool at the map's
+// load, beforeLoad; here otherwise). freeChunks: theirs let go.
+[[nodiscard]] za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u);
+[[nodiscard]] float                   levelCell();
+const za::Vector<b3MeshData*>&        levelChunks(MeshCache& c, float cell);
+void                                  freeChunks(MeshCache& c);
+// buildLevel: the world's parts (before its Box3D world is made: their count is its static shapes'); makeLevelShapes:
+// their body and shapes. makeLevelShape: one part's shape on the level's body. isLevelShape: one of them.
+void                    buildLevel();
+void                    makeLevelShapes();
+[[nodiscard]] b3ShapeId makeLevelShape(const b3MeshData* mesh);
+[[nodiscard]] bool      isLevelShape(b3ShapeId shape);
 
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).

@@ -22,19 +22,19 @@ inline constexpr Tunable vr_nailpistol_mag_eject_speed{"vr_nailpistol_mag_eject_
 inline constexpr Tunable vr_nailpistol_mag_eject_hand{"vr_nailpistol_mag_eject_hand", "0.6", tunableValue("0.6")};
 inline constexpr Tunable vr_nailpistol_slide_delay{"vr_nailpistol_slide_delay", "0.175", tunableValue("0.175")};
 #else
-extern Tunable tunables[3493]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3494]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_note_replay = tunables[49];
 inline constexpr Tunable& vr_note_replay_seconds = tunables[50];
 inline constexpr Tunable& vr_nailpistol_volume = tunables[76];
 inline constexpr Tunable& vr_nailpistol_smoke = tunables[77];
-inline constexpr Tunable& vr_nailpistol_mag = tunables[1453];
-inline constexpr Tunable& vr_nailpistol_slide_cycle = tunables[1454];
-inline constexpr Tunable& vr_nailpistol_mag_travel = tunables[1455];
-inline constexpr Tunable& vr_nailpistol_mag_seat_time = tunables[1456];
-inline constexpr Tunable& vr_nailpistol_mag_eject_time = tunables[1457];
-inline constexpr Tunable& vr_nailpistol_mag_eject_speed = tunables[1458];
-inline constexpr Tunable& vr_nailpistol_mag_eject_hand = tunables[1459];
-inline constexpr Tunable& vr_nailpistol_slide_delay = tunables[1462];
+inline constexpr Tunable& vr_nailpistol_mag = tunables[1454];
+inline constexpr Tunable& vr_nailpistol_slide_cycle = tunables[1455];
+inline constexpr Tunable& vr_nailpistol_mag_travel = tunables[1456];
+inline constexpr Tunable& vr_nailpistol_mag_seat_time = tunables[1457];
+inline constexpr Tunable& vr_nailpistol_mag_eject_time = tunables[1458];
+inline constexpr Tunable& vr_nailpistol_mag_eject_speed = tunables[1459];
+inline constexpr Tunable& vr_nailpistol_mag_eject_hand = tunables[1460];
+inline constexpr Tunable& vr_nailpistol_slide_delay = tunables[1463];
 #endif
 
 } // namespace qvr

@@ -37,5 +37,6 @@ extern cvar_t vr_box3d_player_unstick;
 extern cvar_t vr_box3d_player_hold;
 extern cvar_t vr_box3d_gun_pieces;
 extern cvar_t vr_box3d_mesh_keep_maps;
+extern cvar_t vr_box3d_level_chunk;
 
 } // namespace qvr

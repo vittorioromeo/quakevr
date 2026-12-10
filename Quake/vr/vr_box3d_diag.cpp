@@ -237,15 +237,15 @@ void listContacts(int num)
             continue;
         }
         const za::U64 cat  = b3Shape_GetFilter(other).categoryBits;
-        const char*   what = B3_ID_EQUALS(other, world->worldShape) ? "the level"
-                             : (cat & catReach)                     ? "a hand's reach body"
-                             : (cat & catHand)                      ? "a fist"
-                             : (cat & catHeld)                      ? "a held thing"
-                             : (cat & catActor)                     ? "a monster"
-                             : (cat & catPlayer)                    ? "a player's capsule"
-                             : (cat & catCorpse)                    ? "a corpse"
-                             : (cat & catProp)                      ? "a prop"
-                                                                    : "something else";
+        const char*   what = isLevelShape(other) ? "the level"
+                             : (cat & catReach)  ? "a hand's reach body"
+                             : (cat & catHand)   ? "a fist"
+                             : (cat & catHeld)   ? "a held thing"
+                             : (cat & catActor)  ? "a monster"
+                             : (cat & catPlayer) ? "a player's capsule"
+                             : (cat & catCorpse) ? "a corpse"
+                             : (cat & catProp)   ? "a prop"
+                                                 : "something else";
         const int     n    = numOf(other);
         Con_Printf("    touching %s: %d %s, %d points, impulse %.3f\n",
                    what,
