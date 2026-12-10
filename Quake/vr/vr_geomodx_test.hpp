@@ -2,7 +2,12 @@
 // Misc/quakevr/geomodx_test.sh): vr_geomodx_test <phase>, vr_geomodx_dump.
 #pragma once
 
+struct edict_s;
+
 namespace qvr::geomodx
 {
 void registerCommands();
+// A missile the player's main hand fires (`fn`: W_FireRocket, W_FireGrenade), as its trigger would; null: none
+// made (the self-tests' real rockets: geomodx's, geomoddoors').
+[[nodiscard]] edict_s* fireMissile(edict_s* player, const char* fn);
 } // namespace qvr::geomodx

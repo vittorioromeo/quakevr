@@ -2533,6 +2533,10 @@ QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
 // How much rubble: the chunks a crater throws (about a third of its radius) times this.
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
+// geomoddoors (vr_geomoddoors.cpp), under vr_geomod: an unlocked door (no key, not a secret door) hit hard enough by a
+// blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
+// 0: doors are never blown off.
+QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0: every wall carves as anywhere else.

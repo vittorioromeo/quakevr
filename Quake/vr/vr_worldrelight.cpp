@@ -577,6 +577,8 @@ void frame()
     state.stats.relit       = static_cast<int>(state.relit.size());
     state.stats.mainMsLast  = (Sys_DoubleTime() - t0) * 1000.0;
     state.stats.mainMsWorst = za::max(state.stats.mainMsWorst, state.stats.mainMsLast);
+    state.stats.frames++;
+    state.stats.overBudget += state.stats.mainMsLast > 0.5 ? 1 : 0;
 }
 
 const Stats& stats()

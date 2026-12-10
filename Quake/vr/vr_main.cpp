@@ -274,6 +274,7 @@
 #include "vr_rubble.hpp"
 #include "vr_geomodx_test.hpp"
 #include "vr_geomodledge_test.hpp"
+#include "vr_geomoddoors_test.hpp"
 #include "vr_geomodprotect_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
@@ -308,6 +309,7 @@
 #include "vr_worldcells.hpp"
 #include "vr_worldrelight.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
@@ -2703,16 +2705,18 @@ extern "C" void VR_Init()
     worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
-    deform::registerCommands();       // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
-    geomod::registerCommands();       // (the carved world: vr_geomod_test, vr_geomod_dump)
-    cells::registerCommands();        // (the world's cells: vr_cells_dump, vr_cells_test)
-    worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
-    geomodnet::registerCommands();    // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
-    geomodx::registerCommands();      // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
-    geomodphys::registerCommands();   // (the carved world's physics, light, grass: vr_geomodphys_test)
-    geomodwater::registerCommands();  // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
-    geomodledge::registerCommands();  // (blasted ledges and ladders: vr_geomodledge_test)
-    carveperf::registerCommands();    // (the carved world's cost a frame: vr_geomod_perf)
+    deform::registerCommands();          // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
+    geomod::registerCommands();          // (the carved world: vr_geomod_test, vr_geomod_dump)
+    cells::registerCommands();           // (the world's cells: vr_cells_dump, vr_cells_test)
+    worldrelight::registerCommands();    // (the world's light round the craters: vr_brush_bake_world_info, its test)
+    geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
+    geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
+    geomodwater::registerCommands();     // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
+    geomodledge::registerCommands();     // (blasted ledges and ladders: vr_geomodledge_test)
+    geomoddoors::registerCommands();     // (doors blown off their hinges: vr_geomoddoors, vr_geomod_doors_cl)
+    geomoddoors::registerTestCommands(); // (... their self-test: vr_geomoddoors_test)
+    carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
     geomodprotect::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)

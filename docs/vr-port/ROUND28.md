@@ -986,6 +986,55 @@ outwards, "smoothly but quickly transitioned onto the old one".
 
 Left: a rim's darkening is not shown by a test (e1m1's case found is a light through a hole). The `.lux` directions
 and the minimum light (`_minlight`) are not adjusted by the delta. On Quest it is to be timed.
+## geomoddoors: unlocked doors blown off their hinges, or falling out once their frame is carved (branch agent/geomoddoors, 2026-12-10)
+
+His words: blow doors off their hinges for unlocked doors, and detect the frame round a door destroyed up to a point to
+make it fall out. Code: `Quake/vr/vr_geomoddoors.{hpp,cpp}` (the header has the whole design), test
+`vr_geomoddoors_test.cpp` + `Misc/quakevr/geomoddoors_test.sh <agent>`.
+
+- Which doors: SOLID_BSP brush doors (`door` = id1 func_door/func_door_secret, AD `func_door`) grouped by their master
+  (`owner`). A group stays when any piece has a key (`items`, `vr_itemId`, `ad_moditems`; key doors are geomodprotect's),
+  is a secret door (its use is `fd_secret_use`), is small (under 32 on its two big sides: trap spikes, lifts), is no
+  upright panel, or is bigger than `vr_geomod_door_size_max`. Upright panel = thin slab (thinnest side <= 64 and 0.4 of
+  its face) in a doorway as compiled: the world solid over most of its top (a lintel), or a panel 32 thick at most with
+  the world beside most of its sides. e1m1: the first double door, *5, *17, *38 can come off; the rising pillar, the
+  slime bridge, the lift, the spikes and the secret doors stay. `vr_geomoddoors list` prints every group and why.
+- Blown off: every T_RadiusDamage blast (`blastcarve::blast`) gives each piece Quake's radius damage at its nearest
+  point, if it sees it; summed past `vr_geomod_door_damage` (50) times sqrt(face area / 64x64), clamped 0.5..2, the
+  whole group comes off (decision: both leaves of a double door, one doorway). Damage below it is not saved.
+- Falls out: after a carve near a group (blastcarve idle, the carved boxes changed), the share of its frame points
+  (4 and 12 units beside its sides and over its top, solid as compiled) carved away; past `vr_geomod_door_frame` (0.5,
+  at least 4 points) it falls out (a slow push off its face, a little spin).
+- Off its hinges: if the door is shut, its use runs once (its targets and linked doors fire as if opened: `fired`); each
+  piece becomes a `vr_door_body` entity (its brush model, MOVETYPE_BOUNCE, vr_rigid) Box3D makes a prop of from the
+  model's convex brushes (`moverHulls`, density `vr_geomod_door_density`), thrown by `vr_geomod_door_throw` and
+  `_spin`; the door entity is left inert (not solid, not drawn, no think/touch/use), its trigger field quieted, so the
+  doorway is open to players and nav (movers block nav only while SOLID_BSP). Box3D keeps the body's Quake box round its
+  turned shape (`Slot::doorBody`).
+- Its way out: a body is born in its frame (its edges in the jambs' grooves, under the lintel; a double door's leaves
+  interlocked). The throw was lost there: the leaves jammed each other, then the jambs' edges and the lintel just past
+  the doorway stopped them dead in Box3D's second step (a contact dump: 50 000+ impulses at x 257). Now the leaves of
+  one door never meet (`shouldCollide`, same `madeAt`), and for `geomoddoors::wayOutTime` (0.5 s) Box3D's pre-solve
+  lets go of the level's contacts that don't hold it up inside its way out (`geomoddoors::wayOut`: its doorway box, 4
+  units round, stretched along its thin axis as far as its face is at most a quarter blocked, up to 1.5x its thickness,
+  64; `vr_box3d_contacts.cpp doorBornInside`). The floor still holds it; walls past that are met as ever.
+  `vr_geomoddoors list` prints how blocked each side is. A body sleeps as a small gib does (0.15 m/s, not Box3D's
+  0.05): a leaf leaning on a jamb crept for over a minute in one real-time MP run of four.
+- Saves and MP: the inert door and the body are ordinary entities: saves keep them, clients get the body as an entity
+  drawn with the door's model (no journal entry needed). `vr_geomod_doors_cl <model>` on a client lists what draws it.
+- Settings: `vr_geomod_doors` (cvar, Destructible World > "Doors Can Be Blown Off", needs vr_geomod); tunables
+  `vr_geomod_door_damage`, `_frame`, `_throw`, `_spin`, `_density`, `_size_max`.
+
+Tests: geomoddoors_test.sh: before 9/0, key 3/0, blast 11/0 (both pieces off, bodies rigid, thrown away, target fired
+once, doorway passable both ways, a second blast fires nothing), rest 8/0 (the leaves clear of the doorway, inside the
+map, asleep, Box3D's), frame 7/0 (the top alone 29% gone: stays; the sides too: falls), loaded 7/0 (save/map/load: still
+off, bodies Box3D's), keyreal (e1m2 key door) 3/0. `mp_test.py geomoddoors` 12/0: remote B and late joiner C draw *1 by
+its body (not the door's entity) where the host's client does; B walks through the doorway.
+
+Screenshots (a real rocket, `vr_geomoddoors_test rocket` / `rocketcheck`, `geomodx::fireMissile` now shared):
+`run.sh <agent> -Clean -Out geomoddoors_shots.png -Script "vr_geomod 1;map e1m1;wait15;god;notarget;setpos 60 576 24 0
+0 0;wait30;screenshot;vr_geomoddoors_test rocket;wait9;screenshot;wait9;screenshot;wait300;screenshot;
+vr_geomoddoors_test rocketcheck;wait5;toggleconsole;quit"`: shut, hit, the leaves flying, landed past the doorway.
 
 ## Floods off the main thread, held at a lip (2026-12-10, branch agent/geomodwater, second pass)
 

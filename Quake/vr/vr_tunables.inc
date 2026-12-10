@@ -227,6 +227,12 @@ QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many br
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
+QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
+QVR_TUNABLE(vr_geomod_door_throw, "320") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
+QVR_TUNABLE(vr_geomod_door_spin, "3") // ... and turns it over at this many radians a second
+QVR_TUNABLE(vr_geomod_door_density, "500") // ... its body's density (kg/m^3): a wooden or thin metal door
+QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
