@@ -157,6 +157,7 @@ struct Geometry
     // (x, y lo; x, y hi).
     za::Vector<glm::vec4>       planes;
     za::Vector<hull::NavBrush>  solids;
+    za::Vector<hull::NavSub>    entitySubs; // the still brush entities at the map's origin: their submodel, first solid
     za::Vector<glm::vec4>       boxes;
     za::Vector<Ride>            rides;  // the lifts' and trains' rides (gatherRides)
     za::Vector<Gate>            gates;  // the teleporters (gatherGates)
@@ -444,6 +445,7 @@ struct CarveStats
     int    boxes = 0, touched = 0, rebuilt = 0, batches = 0, notes = 0; // (notes: world pieces made, changed, removed)
     double noteMs = 0.0;                                                // ... their bounds and flags (main thread)
     double tileMs = 0.0, worstTileMs = 0.0, worstSnapMs = 0.0, worstApplyMs = 0.0;
+    int    entityRemoved = 0; // (geomodwaterfix) static brush entities' brushes the latest snapshot's carve replaced
 };
 
 // A walker as the crowd's separation sees it (crowdNow: once a frame).
@@ -571,6 +573,11 @@ void gatherSolids(BrushSet& set, za::Vector<int>& movers, Geometry& g)
         for (za::SizeT i = firstPlane; i < set.planes.size(); ++i)
         {
             set.planes[i].w += glm::dot(glm::vec3{set.planes[i]}, o);
+        }
+        if (o == glm::vec3{0.f})
+        {
+            // (geomodwaterfix: a static one geomodents carves stands at the origin: its carve replaces its brushes)
+            g.entitySubs.pushBack(hull::NavSub{atoi(model + 1), static_cast<int>(first)});
         }
         g.entityBrushes += static_cast<int>(set.brushes.size() - first);
     });
@@ -2860,7 +2867,15 @@ void takeCarveSnap()
     s.removed.clear();
     s.set.planes.clear();
     s.set.brushes.clear();
-    (void)hull::navCarved(s.removed, s.set.planes, s.set.brushes);
+    (void)hull::navCarved(navState.geo.entitySubs, s.removed, s.set.planes, s.set.brushes);
+    navState.carve.entityRemoved = 0;
+    if (!navState.geo.entitySubs.empty()) // (in the mesh's order: the first's brushes the first entity's)
+    {
+        for (za::SizeT i = static_cast<za::SizeT>(navState.geo.entitySubs[0].first); i < s.removed.size(); ++i)
+        {
+            navState.carve.entityRemoved += s.removed[i] ? 1 : 0;
+        }
+    }
     brushes::forEach([](const brushes::Brush& b)
     {
         // (a ghost: a func_illusionary's piece, never solid)
@@ -3737,6 +3752,7 @@ float obstacleInfo(int what)
            : what == 12 ? static_cast<float>(cs.worstTileMs)
            : what == 13 ? static_cast<float>(cs.worstSnapMs)
            : what == 14 ? static_cast<float>(cs.worstApplyMs)
+           : what == 15 ? static_cast<float>(cs.entityRemoved)
                         : 0.f;
 }
 

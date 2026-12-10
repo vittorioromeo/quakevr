@@ -131,7 +131,16 @@ struct Pieces
     za::Vector<Piece>                                      own;
     ankerl::unordered_dense::map<za::U64, za::Vector<int>> grid;
     za::Vector<int>                                        big; // (too big to bucket: met everywhere)
+    // How near a volume's face a point is on it: the world pieces' seamSlack (inPiece), else none (a box, a promoted
+    // brush: as they are).
+    double slack = 0.0;
 };
+
+// (geomodwaterfix) A cell's middle exactly on a seam between two world pieces (a protected wall's core and its
+// surface layer meet on a 45-degree face through the cells' middles) was in neither -- open, flooded -- or in one,
+// as the planes' last bits fell (a saved game's pieces, read back from their text, flooded another way). Within this
+// of a face a point is on it: on two pieces' faces closed, on one's alone open, either way whatever the last bits.
+constexpr double seamSlack = 0.01;
 
 constexpr double bucket = 64.0;
 
@@ -340,8 +349,9 @@ void bucketAll(Pieces& out)
     {
         const Piece&     p     = *out.all[i];
         const int        index = static_cast<int>(i);
-        const glm::ivec3 a = glm::ivec3{glm::floor(p.lo / bucket)}, z = glm::ivec3{glm::floor(p.hi / bucket)};
-        const glm::ivec3 n = z - a + 1;
+        const glm::ivec3 a     = glm::ivec3{glm::floor((p.lo - out.slack) / bucket)};
+        const glm::ivec3 z     = glm::ivec3{glm::floor((p.hi + out.slack) / bucket)};
+        const glm::ivec3 n     = z - a + 1;
         if (static_cast<double>(n.x) * n.y * n.z > 4096.0)
         {
             out.big.pushBack(index);
@@ -363,9 +373,11 @@ void bucketAll(Pieces& out)
 void gatherPieces(Pieces& out)
 {
     ankerl::unordered_dense::map<int, PieceBounds> keep;
+    out.slack = seamSlack;
     brushes::forEach([&](const brushes::Brush& b)
     {
-        if (!geomod::isWorldPiece(b.group))
+        // (a ghost: a func_illusionary's piece, never solid -- a flood goes through it, as everything else does)
+        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group))
         {
             return;
         }
@@ -391,42 +403,48 @@ void gatherPieces(Pieces& out)
     state.pieceBounds = ZA_MOVE(keep);
 }
 
-[[nodiscard]] bool inOne(const Pieces& pieces, const za::Vector<int>& list, const glm::dvec3& p)
+// Whether p is inside one of `list` (deeper than the slack); `touching` counts those it is in or on (within it).
+[[nodiscard]] bool inOne(const Pieces& pieces, const za::Vector<int>& list, const glm::dvec3& p, int& touching)
 {
+    const double s = pieces.slack;
     for (const int i : list)
     {
         const Piece& pc = *pieces.all[static_cast<za::SizeT>(i)];
-        if (p.x < pc.lo.x || p.y < pc.lo.y || p.z < pc.lo.z || p.x > pc.hi.x || p.y > pc.hi.y || p.z > pc.hi.z)
+        if (p.x < pc.lo.x - s || p.y < pc.lo.y - s || p.z < pc.lo.z - s || p.x > pc.hi.x + s || p.y > pc.hi.y + s ||
+            p.z > pc.hi.z + s)
         {
             continue;
         }
-        bool inside = true;
+        double most = -1e30; // (the farthest out of its planes p is)
         for (const glm::dvec4& pl : pc.planes)
         {
-            if (glm::dot(p, glm::dvec3{pl}) - pl.w >= 0.0)
+            most = za::max(most, glm::dot(p, glm::dvec3{pl}) - pl.w);
+            if (most >= s)
             {
-                inside = false;
                 break;
             }
         }
-        if (inside)
+        if (most < -s)
         {
             return true;
         }
+        touching += most < s ? 1 : 0;
     }
     return false;
 }
 
-// Whether p is in one of them (a box: in its bounds).
+// Whether p is in one of them (a box: in its bounds). With a slack (the world pieces): inside one, or on the faces of
+// two (their seam: closed), not on one's face alone (its face toward the open: open, as without the slack).
 [[nodiscard]] bool inPiece(const Pieces& pieces, const glm::dvec3& p)
 {
-    if (!pieces.big.empty() && inOne(pieces, pieces.big, p))
+    int touching = 0;
+    if (!pieces.big.empty() && inOne(pieces, pieces.big, p, touching))
     {
         return true;
     }
     const glm::ivec3 b  = glm::ivec3{glm::floor(p / bucket)};
     const auto       it = pieces.grid.find(keyOf(b.x, b.y, b.z));
-    return it != pieces.grid.end() && inOne(pieces, it->second, p);
+    return (it != pieces.grid.end() && inOne(pieces, it->second, p, touching)) || (pieces.slack > 0.0 && touching >= 2);
 }
 
 // Carved space: solid as the map was compiled, opened by the carve (the hull's carve: in a box, of a promoted brush,

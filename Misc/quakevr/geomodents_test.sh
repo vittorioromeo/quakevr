@@ -10,11 +10,11 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodents_test
-F="^geomodents|timed out|Host_Error|SV_Error|ENGINE ERROR"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;vr_geomod_protect 0;map e1m6;wait15;god;$T carve 55;save geomodents_t;load geomodents_t;wait15;$T after 55;$T remove 55;map e2m1;wait15;god;$T ghost 4;toggleconsole;quit" \
+F="^geomodents|vr_waitprint|timed out|Host_Error|SV_Error|ENGINE ERROR"
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;vr_geomod_protect 0;map e1m6;wait15;god;$T carve 55;vr_nav_settle;vr_waitprint 2000 nav: settled;$T nav 55;save geomodents_t;load geomodents_t;wait15;$T after 55;$T remove 55;map e2m1;wait15;god;$T ghost 4;toggleconsole;quit" \
 	-Filter "$F" -QuitOn "geomodents_ghost: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodents\|timed out\|Error"
-for p in carve after remove ghost; do
+for p in carve nav after remove ghost; do
 	expect_verdict "$log" "geomodents_$p" "id1: vr_geomodents_test $p"
 done
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \

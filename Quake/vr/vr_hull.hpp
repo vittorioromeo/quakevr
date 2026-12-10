@@ -240,8 +240,17 @@ void                  dropCarvedParts();
 // The carve for the navmesh (vr_nav.cpp, geomodnav: the tiles a carve reaches built again from the carved world):
 // `removed` [world brush, as navSolids(0, ...)'s first ones]: 1 for each the boxes took a part of; their pieces outside
 // the boxes appended as brushes (planes as navSolids'). The pieces inside the boxes are the world's runtime brushes
-// (vr_geomod.hpp). False, `removed` empty: nothing carved, or no server map. Main thread.
-bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes);
+// (vr_geomod.hpp). `subs` (geomodwaterfix): the static brush entities' submodels the mesh holds at its origin, each
+// with its brushes' first index in it (as navSolids(sub, ...) gave them): their carved brushes too, as the world's.
+// False, `removed` empty: nothing carved, or no server map. Main thread.
+struct NavSub
+{
+    int sub, first;
+};
+bool navCarved(const za::Vector<NavSub>&  subs,
+               za::Vector<unsigned char>& removed,
+               za::Vector<glm::vec4>&     planes,
+               za::Vector<NavBrush>&      brushes);
 // Whether the box lo..hi meets a carved box (cheap: SV_Move asks it for every world trace).
 [[nodiscard]] bool carvedReach(const glm::vec3& lo, const glm::vec3& hi);
 // The world's trace with the carve (Quake 2's box sweep against its brushes, Quake's trace results; a zero-length move

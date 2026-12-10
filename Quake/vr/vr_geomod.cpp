@@ -1390,7 +1390,21 @@ void splitCores(int                             i,
                 nextCore.pushBack(0);
                 continue;
             }
-            for (brushes::Brush& rest : deform::decomposeChunk(parts[k], facets, tex))
+            // (geomodwaterfix) A split the cut's numbers broke (a piece that lost a face, unbounded: vrstart's big
+            // floor brushes by its buttons) would refuse the whole carve: the part kept whole instead, all of it core.
+            za::Vector<brushes::Brush> rests  = deform::decomposeChunk(parts[k], facets, tex);
+            bool                       broken = brushes::invalid(c) != nullptr;
+            for (const brushes::Brush& rest : rests)
+            {
+                broken = broken || brushes::invalid(rest) != nullptr;
+            }
+            if (broken)
+            {
+                next.pushBack(parts[k]);
+                nextCore.pushBack(1);
+                continue;
+            }
+            for (brushes::Brush& rest : rests)
             {
                 next.pushBack(ZA_MOVE(rest));
                 nextCore.pushBack(0);
