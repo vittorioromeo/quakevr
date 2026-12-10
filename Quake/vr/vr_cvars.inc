@@ -2539,7 +2539,6 @@ QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_protect, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves with the host's zones)
 QVR_CVAR(vr_geomod_protect_radius, "80", CVAR_ARCHIVE | QVR_RULE) // units round each element's box (a metre is ~40)
 QVR_CVAR(vr_geomod_protect_depth, "12", CVAR_ARCHIVE | QVR_RULE)  // the surface layer a blast can strip there, in units
-QVR_CVAR(vr_geomod_protect_look, "0", CVAR_ARCHIVE | QVR_RULE)  // the core's look: 0 reinforced concrete with rebar, 1 steel plates
 // geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
 // radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
 // kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).

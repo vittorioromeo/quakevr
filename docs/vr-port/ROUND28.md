@@ -961,10 +961,10 @@ underneath ... strip a bit of geometry without making a hole", toggleable and tu
 
 - **What he sees:** with Destructible World on, a rocket at a wall near a key door, a secret door, a lift's shaft, a
   train's path, a button or an episode/boss gate blows away about 12 units of the wall; under it grey reinforced
-  concrete with a mesh of rusty rebar exposed every 16 units (`qvrconcretecore`, made at load; Core Look
-  `vr_geomod_protect_look` 1 gives riveted steel plates, `qvrsteelcore`, instead), which no blast cuts. Elsewhere walls carve as before. Gameplay > Destructible World: Protect
+  concrete with a mesh of rusty rebar exposed every 16 units (`qvrconcretecore`, made at load; his pick over
+  riveted steel plates), which no blast cuts. Elsewhere walls carve as before. Gameplay > Destructible World: Protect
   Progression (`vr_geomod_protect`, on), Protection Radius (`vr_geomod_protect_radius`, 80), Surface Layer Depth
-  (`vr_geomod_protect_depth`, 12), Core Look (`vr_geomod_protect_look`, 0 concrete); greyed while off.
+  (`vr_geomod_protect_depth`, 12); greyed while off.
 - **The list** (`vr_geomod_protect.cpp`, from the entity lump: the same zones on a server and its remote clients):
   `func_door` with a key (spawnflags 8/16, AD `customkey`) with its slide, `func_door_secret` grown by its size,
   `func_plat` with its way down, `func_train` over all its path corners, `func_button`, `func_episodegate`,

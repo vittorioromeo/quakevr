@@ -301,7 +301,7 @@ QVR_DEBUG_CMD void test_f()
             q_snprintf(what, sizeof(what), "%s: the surface layer stripped (%.1f > 1)", geomod::protectKindName(k), d);
             t.check(d > 1.0, name, what);
             q_snprintf(what, sizeof(what), "%s: the core's look under it", geomod::protectKindName(k));
-            t.check(geomod::isCoreTexture(tex), name, what);
+            t.check(!q_strcasecmp(tex, geomod::coreName), name, what);
         }
         else
         {

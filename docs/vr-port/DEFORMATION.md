@@ -572,13 +572,11 @@ lifts and plats stay unbreakable, "reinforce the shaft". `vr_geomod.hpp` "Protec
   (`coreGroup`, never cut: `isUncarvable`) and the rest (`decomposeChunk`). A brush with no open face is all core; one
   along a thick wall's surface (its core empty, solid behind it) has none (the brush behind is core); a thin wall (open
   space again within twice the depth straight in) keeps a core at a halved depth, down to all core.
-- **The look** (`vr_geomod_rock.cpp`, made at load like the bedrock's rock, with its normal map; `coreTexture`):
-  `vr_geomod_protect_look` 0 (default, his ask "a reinforced concrete-like texture with visible rebar"):
-  `qvrconcretecore`, grey poured concrete (mottle, aggregate, pores, form-tie holes with rust stains) over a mesh of
+- **The look** (`vr_geomod_rock.cpp`, made at load like the bedrock's rock, with its normal map; `coreName`; his
+  ask "a reinforced concrete-like texture with visible rebar", chosen over riveted steel plates): `qvrconcretecore`, grey poured concrete (mottle, aggregate, pores, form-tie holes with rust stains) over a mesh of
   rusty ribbed rebar every 16 units, each bar round-shaded (lit edge, dark far side, its shadow in its groove), tie wire
   at the crossings, rust run under the bars, one bar broken with its stub bent and one broken; material stone
-  (`*concrete*`). 1: `qvrsteelcore`, riveted blue-grey steel plates; material metal (`*steel*`). The cycle row Core
-  Look; a server rule. A core face that is the map's own surface (most of it open just outside) keeps the world's look.
+  (`*concrete*`). A core face that is the map's own surface (most of it open just outside) keeps the world's look.
   Lit as every piece (no bedrock shade). The texture is the only cost (128x128, 8-bit).
 - **Saved, sent**: the core pieces are runtime brushes with their group and texture: a save keeps them; a remote
   client replays the promote with the same zones (the three settings are server rules: the host's values).

@@ -918,11 +918,6 @@ QVR_SLIDER_BYNAME(vr_geomod_protect_depth,
                   ext(0.f, 128.f),
                   "How deep a blast can strip a protected wall before it meets the reinforced core. A wall thinner than twice "
                   "this keeps a thinner core.")
-QVR_CYCLE_BYNAME(vr_geomod_protect_look,
-                 "Core Look",
-                 "What a protected wall shows once its surface layer is stripped. Takes effect for walls not blasted yet.",
-                 {0.f, "Concrete and Rebar"},
-                 {1.f, "Steel Plates"})
 // vr_menu_gameplay.inc: pageGeomodKinds (geomodkinds; vr_blastkinds.hpp): each kind of explosion's crater size
 QVR_SLIDER_BYNAME(vr_blastkind_rocket, "Your Rockets", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Your rockets' craters, times this. 0: they carve nothing.")
 QVR_SLIDER_BYNAME(vr_blastkind_grenade,
