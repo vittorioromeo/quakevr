@@ -1806,7 +1806,6 @@ the causes and tools.
   and the world's relight (brushlight::sync, geomodrelight's); the per-piece entity costs (geomodcap2).
 - **Tests:** ao_seat_test's 2 failures are origin/next's too (the same 41/2 with its exe).
 
-<<<<<<< HEAD
 ## flathdr3: DLSS Frame Generation under HDR output without the waves (branch agent/flathdr3, 2026-12-11)
 
 His report: HDR colours right, but with frame generation "massive warping/ghosting" (vrstart's stairs and grass in
@@ -1834,7 +1833,7 @@ wavy bands).
   `vr_dlssfg_shot` also writes the previous real frame (dlssfg_prev.png) and prints the shot's warp error.
 - **Not checked here:** 3x/4x multi-frame (this card does 2x at most). The measure covers every generated frame, so
   a 50-series card would run it too.
-=======
+
 ## geomoddoors3 (agent/geomoddoors3): Arcane Dimensions' doors in pieces too
 
 geomoddoors2's "AD keeps whole bodies" was wrong for our setup. AD runs only on Quake VR's native game (`-game ad -game
@@ -1854,4 +1853,3 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   mp_harness) is geomoddoors' MP case on ad_sepulcher (geomoddoors_door: one scenario for both maps). Test fixes the
   new piles showed: rest counts a piece lying still on another; rebreak counts the pieces broken (the hardest hit
   first: it, or ones beside it); rocketbit picks another piece when block's is walled in by the pile.
->>>>>>> origin/next
