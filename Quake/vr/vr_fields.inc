@@ -462,3 +462,8 @@ QVR_FIELD(rope_end)
 QVR_FIELD(vr_climbable) // (sysprefs2, A Loco 9) the climbing capability set at spawn: 1 rope, 2 pole, 3 a pole another entity's model draws (vr_climbrope.cpp climbable)
 QVR_FIELD(rope_shape) // (ropefray) a loose cut rope's points as saved ("x y z" each: VR_ClimbRopeBeforeSave)
 QVR_FIELD(rope_cut)// (ropefray) a cut rope's ends: x its first point's cut face, y its last's (cutCode), z 1 cut
+QVR_FIELD(vr_itemId) // (geomoddoors) a door's key (0: none) and its touch fields (vr_geomoddoors.cpp; its rest place: pos1, above)
+QVR_FIELD(trigger_field)
+QVR_FIELD(ad_trigger_field) // AD support
+QVR_FIELD(ad_moditems)      // AD support: a door's custom keys
+QVR_FIELD(count) // (geomoddoors: the self-test's counter)

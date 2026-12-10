@@ -32,6 +32,7 @@
         row(opt::vr_geomod_roughness).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
         open("Explosion Strength", pageIndex(pageGeomodKinds))
             .help("How big a crater each kind of explosion blows: your rockets and grenades, the plasma gun, enemy "
                   "rockets, ogre grenades, vore balls, barrels, Arcane Dimensions' blasts.")

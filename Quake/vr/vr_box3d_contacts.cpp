@@ -445,6 +445,42 @@ namespace
     const float most = vr_box3d_hand_hold_mass.value;
     return most <= 0.f || n.z < 0.5f || b3Body_GetMass(prop) <= most;
 }
+// geomoddoors: a door's body just blown off its hinges is born in its frame, snug in the grooves of the walls round
+// it, under its lintel; for its first half second the level's contacts inside the box it was born in (a unit round)
+// that don't hold it up are let go, so it leaves the doorway instead of wedging in it (the floor still holds it; the
+// walls beyond the doorway are met as ever). `door` the door's shape; `levelFirst`: the level's shape is the contact's
+// first (its normal points from it to the door).
+[[nodiscard]] bool doorBornInside(b3ShapeId door, bool levelFirst, b3Pos point, b3Vec3 normal)
+{
+    constexpr float grace = 0.5f; // s
+    const int       num   = numOf(door);
+    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()))
+    {
+        return false;
+    }
+    const Slot& s = world->slots[num];
+    if (!s.doorBody || static_cast<float>(sv.qcvm.time) - s.madeAt > grace)
+    {
+        return false;
+    }
+    const glm::vec3 push = levelFirst ? glmv(normal) : -glmv(normal);
+    const glm::vec3 at   = world->toU(point);
+    const bool      go   = push.z < 0.7f && glm::all(glm::greaterThanEqual(at, s.bornLo - 1.f)) &&
+                           glm::all(glm::lessThanEqual(at, s.bornHi + 1.f));
+    if (vr_debug_box3d.value >= 4.f)
+    {
+        Con_Printf("box3d: door body %d meets the level at %.1f %.1f %.1f pushed %.2f %.2f %.2f%s\n",
+                   num,
+                   at.x,
+                   at.y,
+                   at.z,
+                   push.x,
+                   push.y,
+                   push.z,
+                   go ? ": let go" : "");
+    }
+    return go;
+}
 } // namespace
 
 // Box3D's pre-solve, for the fists' contacts and the reach bodies' (their shapes ask for it), each step: none with what
@@ -457,6 +493,10 @@ bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separa
     // The level's mesh asks too, point by point (a local change to Box3D's mesh contacts: a prop passing through a
     // teleporter must not meet the wall behind it): only the portal copies' clip planes concern it.
     const bool level = isLevelShape(a) || isLevelShape(b);
+    if (level && doorBornInside(isLevelShape(a) ? b : a, isLevelShape(a), point, normal))
+    {
+        return false;
+    }
     if (level && world->portalCopies.empty())
     {
         return true;

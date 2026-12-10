@@ -69,6 +69,7 @@ extern cvar_t vr_geomod_explosion_scale;
 extern cvar_t vr_geomod_roughness;
 extern cvar_t vr_geomod_rubble;
 extern cvar_t vr_geomod_rubble_amount;
+extern cvar_t vr_geomod_doors;
 extern cvar_t vr_gl_world_lit_reuse;
 extern cvar_t vr_gl_world_dlmap;
 extern cvar_t vr_gl_quake_dlights;

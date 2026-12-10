@@ -2533,6 +2533,10 @@ QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
 // How much rubble: the chunks a crater throws (about a third of its radius) times this.
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
+// geomoddoors (vr_geomoddoors.cpp), under vr_geomod: an unlocked door (no key, not a secret door) hit hard enough by a
+// blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
+// 0: doors are never blown off.
+QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 // geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
 // radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
 // kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).

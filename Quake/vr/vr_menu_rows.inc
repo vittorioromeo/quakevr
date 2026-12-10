@@ -895,6 +895,10 @@ QVR_TOGGLE_BYNAME(vr_geomod_rubble,
                   "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
                   "puff of dust.")
 QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
+QVR_TOGGLE_BYNAME(vr_geomod_doors,
+                  "Doors Can Be Blown Off",
+                  "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
+                  "carve away falls out. Doors that need a key, and secret doors, stay. What the door opens still opens.")
 // vr_menu_gameplay.inc: pageGeomodKinds (geomodkinds; vr_blastkinds.hpp): each kind of explosion's crater size
 QVR_SLIDER_BYNAME(vr_blastkind_rocket, "Your Rockets", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Your rockets' craters, times this. 0: they carve nothing.")
 QVR_SLIDER_BYNAME(vr_blastkind_grenade,

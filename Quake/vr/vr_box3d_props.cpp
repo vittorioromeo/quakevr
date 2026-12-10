@@ -23,6 +23,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_brushes.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
 #include "vr_physsound.hpp"
@@ -69,6 +70,23 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
     if (!held && isChunk(model))
     {
         addChunkShape(ent, num, body);
+        return;
+    }
+    // geomoddoors: a door blown off its hinges, its brushes' convex pieces (its mover body's: moverHulls), as heavy as
+    // vr_geomod_door_density.
+    if (!held && model->type == mod_brush && geomoddoors::isBody(ent))
+    {
+        b3ShapeDef door                     = shapeDef(num, catProp, propMask);
+        door.density                        = geomoddoors::bodyDensity();
+        door.baseMaterial.restitution       = 0.1f;
+        door.baseMaterial.rollingResistance = 0.1f;
+        door.enableContactEvents            = true;
+        door.enableHitEvents                = true;
+        door.enablePreSolveEvents           = true; // (born in its frame: preSolve doorBornInside)
+        for (b3HullData* hull : moverHulls(model))
+        {
+            b3CreateHullShape(body, &door, hull);
+        }
         return;
     }
     b3ShapeDef def = shapeDef(num, held ? catHeld : catProp, held ? catProp | catCorpse : propMask);
@@ -619,6 +637,9 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.frame       = static_cast<int>(ent->v.frame);
     s.scale       = scaleFields(ent);
     s.brush       = model && model->type == mod_brush;
+    s.doorBody    = kind == Kind::Prop && s.brush && geomoddoors::isBody(ent);
+    s.bornLo      = vec(ent->v.origin) + vec(ent->v.mins);
+    s.bornHi      = vec(ent->v.origin) + vec(ent->v.maxs);
     s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
     s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
     s.open        = (kind == Kind::Prop || kind == Kind::Held) && model && isGun(ent) ? held::propOpen(ent) : 0.f;
@@ -1474,6 +1495,15 @@ void writeProp(edict_t* ent, Slot& s)
     s.velocity = velocity;
     s.spin     = spin;
     s.asleep   = asleep;
+    if (s.doorBody)
+    {
+        // A door's body turns about its middle, far from its model's origin (the map's): its box from its body as it
+        // lies now, so the clients get it where it is seen (the PVS) and findradius finds it there.
+        const b3AABB box = b3Body_ComputeAABB(s.body);
+        store(world->toU(box.lowerBound) - origin, ent->v.mins);
+        store(world->toU(box.upperBound) - origin, ent->v.maxs);
+        VectorSubtract(ent->v.maxs, ent->v.mins, ent->v.size);
+    }
     SV_LinkEdict(ent, !s.chunk); // (its triggers; an explosion's chunk has none to touch, nor splashes: silent, as before)
     if (!ent->free && origin != was && !s.chunk)
     {
