@@ -1669,3 +1669,33 @@ geomoddoors2, second pass (the coordinator's follow-up):
   made SOLID_BBOX once it lands. In about half the runs all of *1's pieces froze mid-flight (velocity 0, not on the
   ground; cause not found), so AD keeps whole bodies. The attempt is parked with its adblast/adrest test phases:
   scratch/gd2_ad_pieces.patch, and git stash "AD pieces attempt".
+
+## geomodcap2 (second pass): the A/B against origin/next, shadow casters, replicas' groups, the cut ladder (branch agent/geomodcap2, 2026-12-10)
+
+Follows "geomodcap2: a cell's world pieces are one model and one entity" above.
+
+- **What cost GPU time:** a group sits at the origin with a whole 512-unit cell's bounds. The map lights' shadow maps
+  measured an entity's reach as a sphere around its origin out to its bounds' far corner, so every group met every
+  light and went whole into each one's shadow map (GPU "shadow maps" 0.03 -> 1.0 ms while 30 blasts carve e1m1, the
+  CPU's "render other" being the fence wait on it). `collectBrushes` (vr_lighting.cpp) now tests an unturned brush
+  entity by its box and each face by its own (`boxNear`): 0.14 ms. The AO pass took a group as one occluder box over
+  its cell: a world piece is no AO occluder (vr_ao.cpp, geomodperf4's lines).
+- **Commands and remakes:** a group's draw commands are written once a frame, after the slots' (`syncGroups(true)`
+  from writeSlots); the model keeps its last commands and their textures while it is made again (`bindGroupDraw`). A
+  hidden piece's coming and going leaves its group's model as it is. A swap's commit and a crater's show remake the
+  groups they touch once (`brushes::GroupBatch`, public).
+- **Remote players:** a client's replica makes the same groups from the journal (no entity: `placeGroupModel`) and
+  draws their models (`forEachGroupModel`); its pieces in a group are not drawn one by one (`inGroup`). Its traces
+  still walk the pieces.
+- **Toolgun:** picks the piece of a group nearest its aim's hit (`ofEntityAt`, vr_toolgun_brush.cpp `brushOf`).
+- **The pieces "lost" through a save** (4020 -> 4009) were a ladder's: a blast had cut its rails and rungs into 32
+  pieces, and on a load a ladder whose brush count is not the one it is made of (21) was made whole again. With the
+  carved world on, a saved ladder's pieces are kept (vr_ladders.cpp `keep`): 4424 -> 4424 now.
+- **A/B** (ACCA, origin/next 656c951fd3 vs the branch, both with geomodperf4's soak phases; scratch/gc2_ab.sh):
+  30 queued blasts on e1m1, frame CPU mean 9.72/6.03 vs 7.05/7.37 ms, median 9.29/3.94 vs 5.25/5.19, "render other"
+  0.42/0.28 vs 0.31/0.47, GPU 1.46/1.15 vs 1.42/1.48. The 200-rocket soak: p99 over the clean frames +20.2/+25.5 vs
+  +24.7/+26.4 ms with 68 vs 111 craters carved (origin/next refuses more as full), worst carve frame 32/47 vs 9/32 ms,
+  steady after 8.7/8.3 ms (1390 pieces) vs 4.2/4.5 ms (2273-2489 pieces). The PC was noisy (one A clean frame 5.5 ms).
+- Open: a group is drawn whole into the eyes (0.2-0.3 ms GPU more than per-piece culling while carving); the
+  reserve's growth hitch is still there (growth pages deferred). ao_seat_test failed 2 of 43 (seat copies' floor; not
+  this branch's lines, unchecked against origin/next).
