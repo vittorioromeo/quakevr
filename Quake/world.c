@@ -1255,16 +1255,17 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 ==================
 SV_MoveHoles
 
-QVR: the blast-carved walls' pass-through (vr/vr_worldholes.cpp). A trace that stopped on BSP geometry -- the
-renderer discards their fragments inside a sphere, but the collision hull still stands there -- walks the crater
-with the spheres' analytic reach (Q3's box test: the crater under the box's footprint, capped by the wall's probed
-thickness), never re-tracing the un-carved hull. Passable: the move resumes a fresh trace from strictly behind the
-wall, where the hull is genuinely open, and the two merge (the fraction rescaled over the whole move); the hole
-swallowing the move's whole rest completes it. Blocked: the trace is set in place at the crater's contact. A box
-already inside a sphere (startsolid -- a stepwise pass-through leaves it mid-hole each tick) is in the crater: the
-move is let through. Entity hits (a monster, a player, a prop -- never carved) are not passed. Capped: chained holes
-resume in turn. Main thread only (SV_Move): the walk builds its carve record from the trace's exact hit and probes
-the wall's thickness, so nothing is cached.
+QVR: the blast-carved walls' pass-through (vr/vr_worldholes.cpp). A trace that stopped on the static world -- the
+renderer discards the carved spheres' fragments, but the collision hull still stands there -- walks the crater with
+the spheres' analytic reach (Q3's box test: the crater under the box's footprint, capped by the wall's probed
+thickness), never re-tracing the un-carved hull. Doors, props and bodies are not carved (the walk's thickness probe
+reads the world hull only), so only a world hit (edict 0) walks. Passable: the move resumes a fresh trace from
+strictly behind the wall, where the hull is genuinely open, and the two merge (the fraction rescaled over the whole
+move); the hole swallowing the move's whole rest completes it. Blocked: the trace is set in place at the crater's
+contact. A buried box (startsolid) sitting in a crater's region -- inside a sphere, or near one by its own reach --
+is let through (the hull is never carved, so a box sliding out of a crater reads buried even at its mouth); only one
+buried far from every sphere is genuinely stuck. Capped: chained holes resume in turn. Main thread only (SV_Move):
+the walk builds its carve record from the trace's exact hit and probes the wall's thickness, so nothing is cached.
 ==================
 */
 static trace_t SV_MoveHoles (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, trace_t trace)
@@ -1283,22 +1284,30 @@ static trace_t SV_MoveHoles (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end,
 		trace_t	r;
 
 		if (trace.startsolid || trace.allsolid)
-		{	// the box is buried: inside a carved sphere it sits in the crater -- a stepwise pass-through
-			// leaves it there each tick -- so let the move through; anywhere else it is genuinely stuck
+		{	// the box is buried. The hull is never carved, so a box sliding out of a crater reads buried even at
+			// its mouth -- its centre just outside the sphere, its body still in the lip hull -- and a stepwise
+			// pass-through leaves it there each tick, frozen: so near a sphere (within its own reach beyond the
+			// centre) the move is let through, and so is one wholly inside a sphere. Only a box buried far from
+			// every sphere is genuinely stuck, and its trace is left as it is.
 			trace_t	pass;
+			float	he[3], reach;
 			for (i = 0; i < 3; ++i)
+			{
 				mid[i] = (mins[i] + maxs[i]) * 0.5f;
+				he[i]  = (maxs[i] - mins[i]) * 0.5f;
+			}
 			VectorAdd (start, mid, centre);
-			if (!VR_WorldHolesAt (centre))
-				return trace; // buried outside a sphere: genuinely embedded, leave the trace as it is
+			reach = VectorNormalize (he); // the box's half-diagonal: how far its body reaches beyond its centre
+			if (!VR_WorldHolesAt (centre) && !VR_WorldHolesNear (centre, reach))
+				return trace; // buried far from every sphere: genuinely embedded, leave the trace as it is
 			memset (&pass, 0, sizeof (pass));
 			pass.fraction = 1.f;
 			VectorCopy (end, pass.endpos);
 			return pass;
 		}
 
-		if (trace.fraction >= 1.f || !trace.ent || trace.ent->v.solid != SOLID_BSP)
-			return trace; // nothing hit, or the hit is not on carved geometry
+		if (trace.fraction >= 1.f || trace.ent != EDICT_NUM (0))
+			return trace; // nothing hit, or not the static world: doors, props and bodies are never carved
 
 		res = VR_WorldHolesWalk (start, mins, maxs, end, trace.fraction, trace.endpos,
 			trace.plane.normal, trace.plane.dist, exitNormal, &resumeDist, &stopDist);

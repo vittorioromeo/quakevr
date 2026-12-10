@@ -227,6 +227,34 @@ extern "C" int VR_WorldHolesAt(const float* p)
     return inside ? 1 : 0;
 }
 
+// ... how close to one (vr_api_phys.h): the same read-only registry walk, with the sphere's reach widened by the
+// margin. Main thread (SV_MoveHoles); the generation guard keeps a map change's stale spheres reading as none.
+extern "C" int VR_WorldHolesNear(const float* p, float margin)
+{
+    if (g_generation != worldGeneration())
+    {
+        return 0;
+    }
+    if (margin < 0.f)
+    {
+        margin = 0.f;
+    }
+    bool found = false;
+    forEach([&found, p, margin](const Sphere& s)
+    {
+        if (found)
+        {
+            return;
+        }
+        const float dx = p[0] - s.center.x;
+        const float dy = p[1] - s.center.y;
+        const float dz = p[2] - s.center.z;
+        const float rr = s.radius + margin;
+        found          = dx * dx + dy * dy + dz * dz <= rr * rr;
+    });
+    return found ? 1 : 0;
+}
+
 // ---- the Q3-style wall carve (the HM1 collision fix) ----
 //
 // The hull tree is never carved (HM2 only discards rendered fragments), so a re-trace through a region the carve
@@ -294,8 +322,15 @@ float probeThickness(const vec3_t origin, const vec3_t normal)
     return thickness < 0.f ? kProbeMax : thickness;
 }
 
-// Builds the record from the trace's hit. False: the hit point sits in no sphere, or no wall stands behind it.
-bool buildCarveRecord(CarveRecord& rec, const float* hitPoint, const float* hitNormalRaw, const float hitDist, const float* dir)
+// Builds the record from the trace's hit. False: no sphere reaches the box where it meets the wall, or no wall stands
+// behind it. `mid`/`he` are the box's centre offset and half-extents (the swept box's origin is `hitPoint`).
+bool buildCarveRecord(CarveRecord& rec,
+                      const float* hitPoint,
+                      const float* hitNormalRaw,
+                      const float  hitDist,
+                      const float* dir,
+                      const float* mid,
+                      const float* he)
 {
     vec3_t normal = {hitNormalRaw[0], hitNormalRaw[1], hitNormalRaw[2]};
     if (normal[0] * dir[0] + normal[1] * dir[1] + normal[2] * dir[2] > 0.f)
@@ -353,13 +388,24 @@ bool buildCarveRecord(CarveRecord& rec, const float* hitPoint, const float* hitN
     const int n   = count();
     for (int i = 0; i < n && rec.n < kMaxWalkSpheres; ++i)
     {
-        const Sphere& s  = sphere(i);
-        const float   dx = hitPoint[0] - s.center.x;
-        const float   dy = hitPoint[1] - s.center.y;
-        const float   dz = hitPoint[2] - s.center.z;
-        if (dx * dx + dy * dy + dz * dz >= s.radius * s.radius)
+        const Sphere& s = sphere(i);
+        // The box where it meets the wall: its centre at hitPoint + mid, half-extents he. A sphere is consulted when
+        // it reaches that box -- not only when it holds the hit point (the swept box's origin): a wide box stopped
+        // short of the wall keeps its origin outside a surface-centred sphere even with the crater plainly under it,
+        // and the old origin-only test read such a wall as solid. The footprint test (carvedAt) decides coverage
+        // exactly; this only keeps spheres that cannot reach the box out of the record.
+        const float dx = s.center.x - hitPoint[0] - mid[0];
+        const float dy = s.center.y - hitPoint[1] - mid[1];
+        const float dz = s.center.z - hitPoint[2] - mid[2];
+        const float ax = std::fabs(dx) - he[0];
+        const float ay = std::fabs(dy) - he[1];
+        const float az = std::fabs(dz) - he[2];
+        const float ox = ax > 0.f ? ax : 0.f;
+        const float oy = ay > 0.f ? ay : 0.f;
+        const float oz = az > 0.f ? az : 0.f;
+        if (ox * ox + oy * oy + oz * oz > s.radius * s.radius)
         {
-            continue; // the sphere does not hold the hit point: it does not carve this wall
+            continue; // the sphere does not reach the box where it meets the wall
         }
         const vec3_t d = {s.center.x - origin[0], s.center.y - origin[1], s.center.z - origin[2]};
         rec.a[rec.n]   = d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2];
@@ -404,15 +450,17 @@ extern "C" int VR_WorldHolesWalk(
     dir[1] /= len;
     dir[2] /= len;
 
-    CarveRecord rec{};
-    if (!buildCarveRecord(rec, hitPoint, hitNormal, hitDist, dir))
-    {
-        return -1; // the hit is in no sphere, or no wall stands behind it
-    }
-
-    // The box's half-extents and centre, and their projections on the plane's basis (Q3's conservative bounding).
+    // The box's centre offset and half-extents (hitPoint is the swept origin; hitPoint + mid the box's centre there).
     const vec3_t mid = {(maxs[0] + mins[0]) * 0.5f, (maxs[1] + mins[1]) * 0.5f, (maxs[2] + mins[2]) * 0.5f};
     const vec3_t he  = {(maxs[0] - mins[0]) * 0.5f, (maxs[1] - mins[1]) * 0.5f, (maxs[2] - mins[2]) * 0.5f};
+
+    CarveRecord rec{};
+    if (!buildCarveRecord(rec, hitPoint, hitNormal, hitDist, dir, mid, he))
+    {
+        return -1; // no sphere reaches the box at the hit, or no wall stands behind it
+    }
+
+    // Their projections on the plane's basis (Q3's conservative bounding).
     const float en = std::fabs(he[0] * rec.normal[0]) + std::fabs(he[1] * rec.normal[1]) + std::fabs(he[2] * rec.normal[2]);
     const float ea = std::fabs(he[0] * rec.axis[0]) + std::fabs(he[1] * rec.axis[1]) + std::fabs(he[2] * rec.axis[2]);
     const float eb = std::fabs(he[0] * rec.up[0]) + std::fabs(he[1] * rec.up[1]) + std::fabs(he[2] * rec.up[2]);

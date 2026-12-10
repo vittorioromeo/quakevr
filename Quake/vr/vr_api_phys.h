@@ -186,6 +186,11 @@ extern "C"
     // from strictly behind the wall, where the hull is genuinely open. Main thread (SV_Move); the walk builds its
     // record from the trace's exact hit and probes the wall's thickness, so it is not cached.
     int VR_WorldHolesAt(const float* p); // 1 if p sits inside a live sphere, else 0
+    // 1 if p is within (radius + margin) of a live sphere's centre -- the crater's region, generously. SV_MoveHoles
+    // uses it for a buried box (startsolid): the hull is never carved, so a box sliding out of a crater reads buried
+    // even at its mouth (its centre just outside the sphere, its body still in the lip hull); near one, by its own
+    // half-diagonal, it is let through rather than frozen there. Only a box far from every sphere is stuck for good.
+    int VR_WorldHolesNear(const float* p, float margin);
     // The Q3-style wall carve (the HM1 collision fix). A trace stopped on BSP geometry: walk the box from the hit
     // through the crater the sphere(s) carve there. Returns 1 -- passable, *resumeDist is the distance along the move
     // to resume a fresh trace from (strictly behind the wall; >= the move's length: the move completes through the
