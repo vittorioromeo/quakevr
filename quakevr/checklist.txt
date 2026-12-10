@@ -16,6 +16,9 @@ Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > 
 Flat-screen or VR: {tags:vr,flatscreen,enemies} {test:e1m1} Carve a hole and stand inside it: the doors, lifts, ladders, monsters and items you can see from the crater stay drawn; through a hole between two rooms you see the other room (and its monsters see you), while rooms seen through no hole are still culled.
 Flat-screen or VR: {tags:weapons} {test:geomodx} rockets and grenades blow rough craters in the walls with rubble; toggle and tune in the menu (VR Settings > World > Destructible Walls)
 Flat-screen or VR: {tags:multiplayer} {test:mp_geomod} multiplayer clients see and walk through the same craters as the host (carved holes and explosion craters, with their rubble), late joiners too
+Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} Blow a crater in a floor with a grenade or rocket, then drop or throw a prop (a box, a pickup) over it: it falls into the crater instead of resting on the old floor; one thrown at a hole blasted through a wall flies through it. Ragdolls and corpses fall in too.
+Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} Shine the flashlight into a crater and through a blasted hole: the crater's sides and bottom are lit and the light goes on through the hole into the next room, while the wall left round the hole still blocks it.
+Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} On e1m3, blast the grassy floor and a mossy ceiling: the grass and moss over the crater go with the floor (no blades or strands floating in the air), the grass round it stays.
 
 # Session: Flat-screen
 
