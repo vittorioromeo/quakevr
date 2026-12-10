@@ -304,6 +304,7 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
@@ -2701,6 +2702,7 @@ extern "C" void VR_Init()
     brushes::registerCommands();
     deform::registerCommands();      // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
     geomod::registerCommands();      // (the carved world: vr_geomod_test, vr_geomod_dump)
+    cells::registerCommands();       // (the world's cells: vr_cells_dump, vr_cells_test)
     geomodnet::registerCommands();   // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     geomodx::registerCommands();     // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();  // (the carved world's physics, light, grass: vr_geomodphys_test)

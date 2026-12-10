@@ -178,6 +178,15 @@ void steptime_f()
             p.refit * k,
             p.bullets * k,
             p.sleepIslands * k);
+        // (worldcells: the level's chunks against the whole mesh -- more contacts with the same bodies is the seams'
+        // cost, the same contacts and more pair time the broadphase's)
+        const b3Counters c = b3World_GetCounters(world->id);
+        Con_Printf("vr_physics_steptime counters: shapes %d contacts %d (awake %d) static tree height %d tree height %d\n",
+                   c.shapeCount,
+                   c.contactCount,
+                   c.awakeContactCount,
+                   c.staticTreeHeight,
+                   c.treeHeight);
     }
     world->stepProfile = b3Profile{};
     world->stepSamples.clear();

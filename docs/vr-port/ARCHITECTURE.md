@@ -121,6 +121,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 | normalise, wrap angles, yaw, smoothstep, ease, segment/triangle distance (g) | `geom::safeNormalize`, `wrap180`, `yawDelta`, `yawOf`, `smooth01`, `smoothstep`, `approachExp`, `closestOnSegment`, `segmentDistance`, `closestOnTriangle`, `quakeFromTracking` | vr_geom.hpp |
 | angles <-> axes, forward vectors | `held::axesFromAngles` / `anglesFromAxes`; `hands::angleVectors`, `anglesFromVectors` | vr_held.hpp, vr_hands.hpp |
 | world traces, contents, liquids | `worldtrace::serverLine`, `move`, `contents`, `clientContents`, `isLiquid` | vr_trace.hpp |
+| what is near a place in the map; the carved world's changes | `cells::forEachIn` / `listIn` on `cells::brushIndex()` (runtime brushes), `boxIndex()` (carved boxes) or a static `cells::Index`; a `cells::Subscriber` to rebuild only the changed cells (no per-module change watch) | vr_worldcells.hpp, DEFORMATION.md "World cells" |
 | the server's VM for a scope (g) | `progs::ServerVm vm;` | vr_progs.hpp |
 | the player's edict (g) | `progs::localPlayer()` / `progs::playerEdict()` | vr_progs.hpp |
 | edicts by number, loops, nearest | `progs::edictAt`, `forEachEdict`, `nearestBy` | vr_progs.hpp |

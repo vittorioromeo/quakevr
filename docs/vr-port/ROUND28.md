@@ -849,3 +849,77 @@ proper fixes.
   opened it).
 - **Note:** a console `waitN` is not a command (run.ps1 expands it into N `wait` lines); an engine test that drives the
   mock queues its own steps (vr_magholster_test.cpp `script`).
+
+## worldcells: one spatial index for the carved world; the 7-crater worst frame found and cut (branch agent/worldcells, 2026-12-10)
+
+`qvr::cells` (`Quake/vr/vr_worldcells.cpp/.hpp`; design: DEFORMATION.md "World cells"). It is a grid over the map's
+bounds plus 64 units: 128-unit cells, with the size doubling while there are more than 2^18 cells, and border cells
+open-ended. It holds:
+- **Dynamic indexes:** the runtime brushes (`brushIndex`) and the carved boxes (`boxIndex`). `forEachIn` visits an item
+  once, in the first cell its range shares with the query's; `listIn` returns sorted ids, so callers keep their old
+  order.
+- **Static CSR indexes** (`cells::Index`): any item list, made once a world. An index made on an earlier grid is stale
+  (`Grid::made`).
+- **Change events:** a box carved or a brush made, changed or removed names its cells. Each `cells::Subscriber`
+  (grass, moss, webs, map light shadows) keeps its own changed cells. It takes them at its rebuild and redoes only the
+  chunks, webs or lights that meet them. The old `carvedecor::Watch` is gone.
+
+Moved onto the cells:
+- **Per frame:** `VR_GeomodPointContents`, `carvedecor` `boxesMeet`, `brushes::blocks`, `rebakeNear` and `textureAt`.
+- **Per carve:** blastcarve's `pickTexture` and `mergeGather`, and deform's `cutGather`. These used to call
+  `brushes::bounds` (full polygons) on every runtime brush, twice a crater, and now do so only for the candidates.
+- **The brush bake:** `beginFace` only checks the world surfaces near the face (a static index of the world's
+  surfaces), not every surface of the map for every face. The result is the same by construction: a luxel's point lies
+  inside its polygon, 1 unit off it.
+
+**hull::makeCarved is incremental.** It keeps each carved brush's parts and the box list they were made for. When the
+new list starts with the old one, it subtracts only the new boxes. The pieces are identical to a full recompute: the
+cells test hashes them both ways.
+
+**The ~16 ms worst frame with 7 craters on vrstart.** A per-scope hitch log at 1.0 budgets, with new `send entities`
+and `carve openings` scopes, found it. Each blast changes `geomod::version()`. The next `SV_WriteEntitiesToClient`
+then calls `VR_GeomodSendPastPVS`, which runs `openingsFor`, and that rebuilt every opening from nothing. For every
+leaf of every opening (743 leaves by the 7th crater) it decompressed the leaf's PVS (3879 bytes on vrstart), copied
+it, and ORed it byte by byte into the union. That cost 2-6 ms a blast, growing with the craters (`carve openings`
+max 4.8-5.9 ms).
+
+Now each leaf's row is decompressed once a world (the rows are capped at 32 MB). Each box's union is kept while the
+box is unchanged, so a new carve makes its own box's union alone. An opening's union is its boxes' unions, and its
+leaves point at the shared rows. With `developer 1` a make prints its counts: 7 openings, 743 leaves, 125 new rows,
+openings 0.05 ms plus boxes 0.58 ms (before: 1.8-3.4 ms for the rows alone).
+
+**Interleaved A/B,** carve on against off on the same build (vrstart, 4 blasts, then a triple rocket profiled for 400
+frames; 3 reps; medians):
+
+| | frame mean | frame max | send max |
+|---|---|---|---|
+| carve on | 4.89 ms | 9.75 ms | 1.78 ms |
+| carve off | 3.56 ms | 16.06 ms | 0.26 ms |
+
+The worst frame is now within the run's noise of the no-carve one; before the fix it was 16-24 ms against 4-6. The
+other hitch rows were spread across alias models, shadow alias draw and HUD, with or without the carve. The remaining
+`send` max is about 1.5 ms (leaf rows for the new box). Grass carved 2.68 -> 0.67 ms max; map light shadow GPU max
+4.26 -> 0.45 ms (phase 2's first part).
+
+**Box3D chunk step cost** (`scratch/wc_box3d.sh`: vrstart, vr_geomod 1, 300 rocks, chunks of 1024 against the whole
+mesh, 3 reps interleaved). `vr_physics_steptime` now also prints Box3D's counters. The contact counts are the same
+(1029-1033 either way), so the seams add no contacts. Falling: `pairs` (broadphase) 0.014 -> 0.021 ms, because the
+static tree holds 148 chunk shapes (height 10) instead of one. `collide` is the same; `solve` is within noise
+(0.175-0.225 either way). Settled: equal (0.074-0.088 against 0.075-0.083). So the extra cost is the broadphase over
+the chunk shapes, about 7 us a step. It is not seam contacts, and it is not worth a change.
+
+Tests: `Misc/quakevr/worldcells_test.sh` (`vr_cells_test` index, carve, took, hull: 4/0):
+- **index:** both indexes against a brute-force walk, 400 queries.
+- **carve:** the box-only subscriber holds exactly the box's cells, and none holds a cell past the box plus its margin.
+- **took:** each module that ran took the carve's cells.
+- **hull:** parts kept, and the same hash as remade from nothing.
+
+`vr_cells_dump` (Debug menu, "World Cells Report") prints the grid, the indexes, each subscriber's state and the hull
+reuse.
+
+The geomod family with vr_geomod 1 all passes: geomod 14, geomodsave 37, geomodperf 24, geomodphys 21, geomodvoid 9,
+geomodnav 6, geomodledge 5, geomodx 26, geomodflag 5, mp geomod 30. So do permdecal, propshadow 5, dlmap_probe 2,
+selfchecks 109, magcollide 11, prone 32, lowceil 16, crawl 18, mp_netsafe 14 and mp_slide_grass 9.
+
+Left: ledges (`ledges::carvedAway`) stay on their own scan because it was not a measured cost. Load-time walks (grass,
+moss, webs, amb_fx) are not moved: they are tens of ms on ad_tears at most.
