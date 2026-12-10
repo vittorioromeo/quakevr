@@ -22,8 +22,6 @@ namespace
 {
 // (units) a triangle this near a box meets it; the clipped parts thinner than this are dropped
 constexpr double touch = 1e-3;
-// (frames) the most the shape waits for the pool's mesh before waiting for it on this thread
-constexpr int waitFrames = 3;
 
 struct Poly
 {
@@ -247,8 +245,10 @@ void carveFrame()
     const unsigned version = qvr::geomod::version();
     if (world->carveJob.valid())
     {
-        // (taken when made, or after a few frames on this thread: never a frame's long wait while the pool is busy)
-        if (world->carveJob.ready() || ++world->carveFrames >= waitFrames)
+        // (taken once made, never waited for here: geomodquest -- vrstart's 140k triangles took 70 ms on a PC, waited
+        // for after 3 frames: a 70 ms frame, ~4x that on a Quest. The bodies meet the old shape a few frames longer)
+        ++world->carveFrames;
+        if (world->carveJob.ready())
         {
             take(world->carveJob.get());
         }

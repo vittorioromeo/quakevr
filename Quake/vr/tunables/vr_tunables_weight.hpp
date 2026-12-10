@@ -33,30 +33,30 @@ inline constexpr Tunable vr_weight_lenient{"vr_weight_lenient", "0.515", tunable
 inline constexpr Tunable vr_weight_lenient_from{"vr_weight_lenient_from", "5", tunableValue("5")};
 inline constexpr Tunable vr_weight_lenient_min{"vr_weight_lenient_min", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[3491]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_weight_spring_stiffness = tunables[536];
-inline constexpr Tunable& vr_weight_spring_damping = tunables[537];
-inline constexpr Tunable& vr_weight_spring_strength = tunables[538];
-inline constexpr Tunable& vr_weight_spring_sag = tunables[539];
-inline constexpr Tunable& vr_weight_spring_inertia = tunables[540];
-inline constexpr Tunable& vr_weight_spring_2h = tunables[541];
-inline constexpr Tunable& vr_weight_spring_roll = tunables[542];
-inline constexpr Tunable& vr_weight_spring_snap = tunables[543];
-inline constexpr Tunable& vr_weight_stamina_from = tunables[544];
-inline constexpr Tunable& vr_weight_stamina_max = tunables[545];
-inline constexpr Tunable& vr_weight_stamina_curve = tunables[546];
-inline constexpr Tunable& vr_weight_stamina_add = tunables[547];
-inline constexpr Tunable& vr_weight_stamina_empty = tunables[548];
-inline constexpr Tunable& vr_weight_drop_2h = tunables[766];
-inline constexpr Tunable& vr_weight_drop_window = tunables[767];
-inline constexpr Tunable& vr_weight_damage_exp = tunables[782];
-inline constexpr Tunable& vr_weight_damage_heavy = tunables[783];
-inline constexpr Tunable& vr_weight_damage_light = tunables[784];
-inline constexpr Tunable& vr_weight_damage_min = tunables[785];
-inline constexpr Tunable& vr_weight_damage_max = tunables[786];
-inline constexpr Tunable& vr_weight_lenient = tunables[787];
-inline constexpr Tunable& vr_weight_lenient_from = tunables[788];
-inline constexpr Tunable& vr_weight_lenient_min = tunables[789];
+extern Tunable tunables[3492]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_weight_spring_stiffness = tunables[537];
+inline constexpr Tunable& vr_weight_spring_damping = tunables[538];
+inline constexpr Tunable& vr_weight_spring_strength = tunables[539];
+inline constexpr Tunable& vr_weight_spring_sag = tunables[540];
+inline constexpr Tunable& vr_weight_spring_inertia = tunables[541];
+inline constexpr Tunable& vr_weight_spring_2h = tunables[542];
+inline constexpr Tunable& vr_weight_spring_roll = tunables[543];
+inline constexpr Tunable& vr_weight_spring_snap = tunables[544];
+inline constexpr Tunable& vr_weight_stamina_from = tunables[545];
+inline constexpr Tunable& vr_weight_stamina_max = tunables[546];
+inline constexpr Tunable& vr_weight_stamina_curve = tunables[547];
+inline constexpr Tunable& vr_weight_stamina_add = tunables[548];
+inline constexpr Tunable& vr_weight_stamina_empty = tunables[549];
+inline constexpr Tunable& vr_weight_drop_2h = tunables[767];
+inline constexpr Tunable& vr_weight_drop_window = tunables[768];
+inline constexpr Tunable& vr_weight_damage_exp = tunables[783];
+inline constexpr Tunable& vr_weight_damage_heavy = tunables[784];
+inline constexpr Tunable& vr_weight_damage_light = tunables[785];
+inline constexpr Tunable& vr_weight_damage_min = tunables[786];
+inline constexpr Tunable& vr_weight_damage_max = tunables[787];
+inline constexpr Tunable& vr_weight_lenient = tunables[788];
+inline constexpr Tunable& vr_weight_lenient_from = tunables[789];
+inline constexpr Tunable& vr_weight_lenient_min = tunables[790];
 #endif
 
 } // namespace qvr

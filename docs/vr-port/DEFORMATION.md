@@ -495,6 +495,27 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   is 0.2-2.8 ms. The fix proposed: the light layout posted and applied a frame later (as the cut's CSG), the uploads
   a budget a frame (the pieces already wait hidden), the cut's creates hidden and budgeted (above).
 
+### Perf notes, pass 4: the Quest's uploads (geomodquest, 2026-12-10)
+
+- **Slots apart from ids** (`vr_brushes.cpp` Entry::slot, takeSlot/freeSlot): a brush's place in the brush buffers is
+  any free slot (a freed one taken again 4 host frames later: its writes are unsynchronized). Its model's draw commands
+  point at it once written (`bindSlot`; `uploaded` = the revision its slot holds; `brushes::ready`).
+- **Writes** (`r_brush_runtime.c` R_RuntimeBrushWrite): on Android a slot's vertices, indices and commands are written
+  through an unsynchronized `glMapBufferRange` (a `glBufferSubData` into the world's buffers in use was a whole copy on
+  Adreno: 15-25 ms a brush on the Quest 3); the PC keeps `glBufferSubData`.
+- **Light** (`writeSlots`): a shown brush's light is laid out at once (the pool, waited for) and its slot written in
+  the frame it changes, never drawn from nothing; a hidden or staged one's on the pool (`postLayouts`/`takeLayouts`:
+  its faces copied, the styles' levels and vr_brush_shade taken at the post, results dropped for a brush gone or
+  changed), its slot within `vr_brush_upload_ms` a frame. The job is waited for before a world goes (mem::Reset).
+- **Swaps** (`brushes::Swap`: swapBegin, swapPrepare, swapCommit, swapDrop): the cut (`deform::cutSwap`/`cutCommit`)
+  and both merges (`mergeSwap`/`mergeCommit`) prepare their new brushes as staged entries (registry.staged: model
+  built, light, slot written; no model, no entity, their own revision count so editSerial is unchanged), then remove
+  and make in one frame (`install`: the entry moved in, its entity placed, its bake queued). Ids: remove-all-then-
+  create-each's, checked against the lowest free id at the commit; otherwise the plain create.
+- **Box3D** (`vr_box3d_carve.cpp`): the carved mesh is taken once the pool made it, never waited for (vrstart: 70 ms).
+- **Quest 3:** worst carve frame 3-10 ms (was 9-27); what is left over budget is the rubble's first model of a texture
+  (gl_mesh.c's pool upload, the same whole copy: 3-360 ms). ROUND28 "geomodquest" has the table.
+
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
 `Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes
