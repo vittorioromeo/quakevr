@@ -69,7 +69,15 @@ void cancelStaged(bool removePieces = false);
 // started on the pool if not made yet, so the map's first blast does not wait for it (0.8 s on vrstart).
 void prepare();
 
-// The promoted boxes (the renderer's discard: vr_worldholes.cpp's buffer), and a count that changes with them.
+// The destructible world's switch (vr_geomod, experimental, off by default; geomodflag): off, nothing carves anew (an
+// explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients -- the
+// game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
+// driven by the boxes alone, so with none they cost nothing; a saved game's boxes are restored either way.
+[[nodiscard]] bool enabled();
+// Whether the map's classification is made or on its way (prepare; the self-test's "nothing at map start" check).
+[[nodiscard]] bool classified();
+
+// The promoted boxes (the renderer's discard: vr_geomod_draw.cpp's buffer), and a count that changes with them.
 [[nodiscard]] int      boxCount();
 void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] unsigned version();

@@ -19,7 +19,7 @@ source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
 FRESH="map e1m1;wait15;god;notarget"
 SL="save qvr_geomodsave;load qvr_geomodsave;wait15"
-S="$FRESH;$T find;$T savego 1;$T savegold 1;$SL;$T savegoldload 1;$FRESH;$T savego 3;$T savegold 3;$SL;$T savegoldload 3"
+S="vr_geomod 1;$FRESH;$T find;$T savego 1;$T savegold 1;$SL;$T savegoldload 1;$FRESH;$T savego 3;$T savegold 3;$SL;$T savegoldload 3"
 ids=(); whats=()
 mid() { # mid <n> <k> <what> [tag]: queued, k frames, saved and loaded
 	local w="" id="$1_$2${4:+_$4}"; [ "$2" -gt 0 ] && w="wait$2;"

@@ -58,8 +58,8 @@ enum class Outcome : int
 [[nodiscard]] const char* outcomeName(Outcome o);
 
 // T_RadiusDamage's blast: at its `inflictor` (its origin, the way it flew: its velocity), `damage`; `ignore` the
-// entity it hit (a rocket's `other`; the world, or null). Also the world-holes record (deform::carveSphereAt; off,
-// that alone: nothing is carved). The server's VM current.
+// entity it hit (a rocket's `other`; the world, or null). Off (vr_geomod 0, or vr_geomod_explosions 0): nothing is
+// carved. The server's VM current.
 Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore);
 
 // The world pieces meeting lo..hi merged where two make one convex brush with the same looks (the originals removed,

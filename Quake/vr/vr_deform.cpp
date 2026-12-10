@@ -27,13 +27,10 @@
 #include "vr_jobs.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
-#include "vr_worldholes.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
-#include "cvars/vr_cvars_misc_d.hpp"
-#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deform.hpp"
 
 namespace qvr::deform
@@ -49,6 +46,17 @@ namespace
         return false;
     }
     return true;
+}
+
+// ... and the destructible world on (vr_geomod; the carve commands refuse while it is off, saying how to turn it on).
+[[nodiscard]] bool carveReady()
+{
+    if (!geomod::enabled())
+    {
+        Con_Printf("deform: the destructible world is off (vr_geomod 0: Advanced Settings > World > Destructible World)\n");
+        return false;
+    }
+    return serverReady();
 }
 
 // Where the player looks: the eye, and the horizontal forward (the wall and the carve face that way).
@@ -597,7 +605,7 @@ namespace
 // The shared body of the vr_test_carve_* commands: read the radius (and length), carve the shape, report.
 void carve_f(ShapeKind kind)
 {
-    if (!serverReady())
+    if (!carveReady())
     {
         return;
     }
@@ -748,7 +756,7 @@ void chunkWall_f()
 // on the hit.
 void carveWorld_f()
 {
-    if (!serverReady())
+    if (!carveReady())
     {
         return;
     }
@@ -859,43 +867,6 @@ void registerCommands()
     Cmd_AddCommand("vr_test_carve_capsule", carveCapsule_f);
     Cmd_AddCommand("vr_test_carve_cylinder", carveCylinder_f);
     Cmd_AddCommand("vr_test_carve_world", carveWorld_f);
-}
-
-// The explosions' carve (vr_deform.hpp): a sphere at the blast's point of impact, its radius
-// vr_deform_explosion_radius (0 or less: the carve is off entirely). The same cut the commands make -- silent (a
-// blast is no console command to report from), at detail 2 (the commands' default fidelity). The blast's sphere is
-// also recorded in the world-holes registry (vr_worldholes.hpp), for the existing maps' overlay.
-void carveSphereAt(const glm::vec3& origin, bool carveChunks)
-{
-    const double radius = static_cast<double>(vr_deform_explosion_radius.value);
-    if (radius <= 0.0)
-    {
-        return;
-    }
-    if (!sv.active || !sv.worldmodel)
-    {
-        return; // no local game
-    }
-    // The hybrid's overlay half (vr_worldholes.hpp): the blast also records its sphere in the world's existing
-    // geometry -- the renderer's discard and collision's pass-through (to come) read that registry -- so explosions
-    // crater the maps built before the destructible chunks. Recorded whether or not the carve below finds anything
-    // (an existing map has no chunks to cut).
-    if (vr_worldholes.value != 0.f)
-    {
-        worldholes::add(origin, static_cast<float>(radius));
-    }
-    if (!carveChunks)
-    {
-        return; // (the carved world's explosion cuts the chunks with the world: vr_blastcarve.cpp)
-    }
-    const progs::ServerVm vm; // the server VM made current for the carve, as a console command's is
-    Carve                 s;
-    s.kind   = ShapeKind::Sphere;
-    s.radius = radius;
-    const glm::dvec3 c{static_cast<double>(origin.x), static_cast<double>(origin.y), static_cast<double>(origin.z)};
-    s.a = s.b  = c;
-    int pieces = 0;
-    carve(s, 2, pieces);
 }
 
 } // namespace qvr::deform
