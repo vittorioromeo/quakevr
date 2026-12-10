@@ -1762,9 +1762,12 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     }
     // Shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come, the
     // collision's carve, the PVS's openings).
-    for (const int id : g.ids)
     {
-        brushes::show(id);
+        const brushes::GroupBatch batch; // (geomodcap2: their groups made again once)
+        for (const int id : g.ids)
+        {
+            brushes::show(id);
+        }
     }
     state.boxes.pushBack(g.lo);
     state.boxes.pushBack(g.hi);

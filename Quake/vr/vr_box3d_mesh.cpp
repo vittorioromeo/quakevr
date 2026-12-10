@@ -646,9 +646,31 @@ namespace
 // scale, so the pool can make several models' at once (prebuildMoverHulls), the same pieces as on the main thread.
 [[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model)
 {
-    za::Vector<b3HullData*>           hulls;
+    za::Vector<b3HullData*> hulls;
+    // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
+    // pieces chained: its solid leaves would be many more)
+    const bool                        group = brushes::forEachPart(model,
+                                                                   [&](const za::Vector<glm::dvec4>& planes)
+    {
+        za::Vector<HalfSpace> path;
+        for (const glm::dvec4& p : planes)
+        {
+            path.pushBack({glm::dvec3{p}, p.w});
+        }
+        const za::Vector<b3Vec3> points = corners(path, world->m2u);
+        if (points.size() >= 4)
+        {
+            if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+            {
+                hulls.pushBack(h);
+            }
+        }
+    });
     za::Vector<za::Vector<HalfSpace>> leaves;
-    hullleaves::solidLeaves(model, leaves);
+    if (!group)
+    {
+        hullleaves::solidLeaves(model, leaves);
+    }
     for (const za::Vector<HalfSpace>& leaf : leaves)
     {
         const za::Vector<b3Vec3> points = corners(leaf, world->m2u);

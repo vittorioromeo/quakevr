@@ -778,7 +778,9 @@ void digCase(edict_t* player, testkit::Tally& t, const char* name, const char* d
         ++blasts;
     }
     const brushes::Brush* hit = last.ent && last.ent != qcvm->edicts
-                                    ? brushes::find(brushes::ofEntity(NUM_FOR_EDICT(last.ent)))
+                                    ? brushes::find(
+                                          brushes::ofEntityAt(NUM_FOR_EDICT(last.ent),
+                                                              glm::vec3{last.endpos[0], last.endpos[1], last.endpos[2]}))
                                     : nullptr;
     rock                      = hit && hit->group == geomod::bedrockGroup && !hit->faces.empty() &&
                                 !q_strcasecmp(hit->faces[0].texture, geomod::bedrockTexture());
