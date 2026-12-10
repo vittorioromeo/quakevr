@@ -106,7 +106,7 @@ struct Entry
     // has no model and is not linked (not sent, not drawn, not collided) until show(); a save leaves it out.
     bool hidden{false};
     int  modelIndex{0}; // its model's precache index (the server's; show() sets the entity's model from it)
-    // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the flat light,
+    // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the seed,
     // then the bake's), laid out at its upload after each change of its faces (lightReady false); the serial its bake
     // carries (a result for an older layout dropped); rebake: a brush near it changed (its shadows).
     za::Vector<brushlight::Map> maps;
@@ -116,6 +116,11 @@ struct Entry
     bool    fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
     bool    rebake{false};
     za::U32 lightSerial{0};
+    // geomodrelight2: a bake come while it was shown fades in from what it showed (fadeFrom: its slot's light texels
+    // then; empty: no fade) over vr_brush_bake_world_fade, in vr_brush_bake_world_steps lightmap writes (bakeFades).
+    za::Vector<unsigned> fadeFrom;
+    double               fadeStart{0.0};
+    int                  fadeStep{-1};
     // geomodquest: its slot in the brush buffers (any free one, not its id's: a swap's brushes are written beside the
     // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
     // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
@@ -161,6 +166,7 @@ struct Registry
     za::Vector<za::U32>              stagedKeys; // (staged's)
     za::U32                          nextStagedKey{0};
     za::U32                          stagedRevisions{0x80000000u};
+    za::Vector<int>                  fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
 };
 Registry registry;
 
@@ -193,9 +199,10 @@ mem::Cache<TextureCache> textureCache{"brush textures", mem::MapChange | mem::Ga
 struct BakeScratch
 {
     za::Vector<brushlight::Face> faces;
+    za::Vector<unsigned>         blend; // a fade's step (bakeFades)
     auto                         members()
     {
-        return mem::list(faces);
+        return mem::list(faces, blend);
     }
 };
 mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
@@ -616,12 +623,12 @@ void layOut(const Entry& e, LaidLight& out)
 {
     litFaces(e, out.faces);
     brushlight::layout(out.faces, out.maps);
-    za::Vector<glm::vec3> colours;
-    for (const brushlight::Face& f : out.faces)
-    {
-        colours.pushBack(brushlight::flatLight(f));
-    }
-    brushlight::fill(out.maps, colours, out.texels);
+    brushlight::seed(out.faces,
+                     out.maps,
+                     brushlight::styleLevels(),
+                     static_cast<double>(vr_brush_shade.value),
+                     brushlight::groupShade(e.brush.group),
+                     out.texels);
 }
 
 // ... taken by its brush, its bake queued (main thread).
@@ -670,6 +677,7 @@ struct LayItem
     int       id{0};
     za::U32   key{0};
     za::U32   revision{0};
+    double    shade{1.0}; // (brushlight::groupShade of its brush's group)
     LaidLight laid;
 };
 struct LayJob
@@ -744,6 +752,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
         it.id          = lay[k]->brush.id;
         it.key         = ++layJob.nextKey == 0 ? ++layJob.nextKey : layJob.nextKey;
         it.revision    = lay[k]->revision;
+        it.shade       = brushlight::groupShade(lay[k]->brush.group);
         lay[k]->layKey = it.key;
         litFaces(*lay[k], it.laid.faces);
     }
@@ -758,12 +767,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
             {
                 LaidLight& out = layJob.items[k].laid;
                 brushlight::layout(out.faces, out.maps);
-                za::Vector<glm::vec3> colours;
-                for (const brushlight::Face& f : out.faces)
-                {
-                    colours.pushBack(brushlight::flatLight(f, layJob.styles, layJob.shade));
-                }
-                brushlight::fill(out.maps, colours, out.texels);
+                brushlight::seed(out.faces, out.maps, layJob.styles, layJob.shade, layJob.items[k].shade, out.texels);
             }
         });
     });
@@ -1102,6 +1106,7 @@ void upload(int slot, Entry* e)
     {
         QVR_CARVE_PERF(Lightmap);
         R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+        e->fadeFrom.clear(); // (its light as it is now: a fade under way ends here)
     }
     if (developer.value)
     {
@@ -3035,6 +3040,65 @@ void edictFreed(int num)
     remove(id);
 }
 
+namespace
+{
+
+// geomodrelight2: the brushes whose bake came while they were shown, their slot's light written at the fade's next
+// step (from what they showed to the bake), at most vr_brush_bake_world_uploads rectangles a frame; the light
+// directions written at the first.
+void bakeFades()
+{
+    if (registry.fading.empty())
+    {
+        return;
+    }
+    QVR_CARVE_PERF(Lightmap);
+    const double fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
+    const int    steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
+    int          cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
+    za::SizeT    keep  = 0;
+    for (za::SizeT i = 0; i < registry.fading.size(); i++)
+    {
+        const int id = registry.fading[i];
+        Entry*    e  = entryOf(id);
+        if (!e || e->fadeFrom.empty() || e->fadeFrom.size() != e->texels.light.size())
+        {
+            if (e)
+            {
+                e->fadeFrom.clear();
+            }
+            continue;
+        }
+        registry.fading[keep++] = id;
+        const double t          = fade > 0.0 ? za::clamp((realtime - e->fadeStart) / fade, 0.0, 1.0) : 1.0;
+        const int    step       = static_cast<int>(t * steps);
+        if (step == e->fadeStep || cap <= 0)
+        {
+            continue;
+        }
+        cap--;
+        e->fadeStep = step;
+        if (step >= steps)
+        {
+            R_RuntimeBrushLightmap(e->slot, e->texels.light.data(), e->texels.lux.data());
+            e->fadeFrom.clear();
+            keep--;
+            continue;
+        }
+        za::Vector<unsigned>& blend = bakeScratch.blend;
+        blend.resize(e->texels.light.size());
+        brushlight::blendTexels(e->fadeFrom.data(),
+                                e->texels.light.data(),
+                                blend.size(),
+                                static_cast<unsigned>(step * 256 / steps),
+                                blend.data());
+        R_RuntimeBrushLightmap(e->slot, blend.data(), step == 0 ? e->texels.lux.data() : nullptr);
+    }
+    registry.fading.resize(keep);
+}
+
+} // namespace
+
 void frame()
 {
     if (registry.sweep && sv.active && sv.state == ss_active)
@@ -3082,11 +3146,14 @@ void frame()
     registry.uploadAll = false;
     brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
     writeSlots(all, false);
-    worldrelight::frame(); // (geomodrelight: the world's own light round the craters, the bake stopped)
+    bakeFades();
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
+    // (geomodrelight: the world's own light round the craters, the bake stopped; geomodrelight2: started after the
+    // queueing, whose cancels stop every slice, so its slices run beside the bake's until the next frame's sync)
     if (vr_brush_bake.value == 0.f ||
         (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)
     {
+        worldrelight::frame();
         return;
     }
     QVR_CARVE_PERF(Bake);
@@ -3104,18 +3171,44 @@ void frame()
             brushlight::queue(e->brush.id, e->lightSerial, bakeScratch.faces, e->maps);
         }
     }
+    worldrelight::frame();
     brushlight::run(za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1),
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
         if (e && e->lightSerial == serial && e->lightReady)
         {
+            // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
+            // slot written with it)
+            const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&
+                              e->uploaded == e->revision && e->slot >= 0 && e->texels.light.size() == texels.light.size();
+            if (fade)
+            {
+                if (e->fadeFrom.empty())
+                {
+                    registry.fading.pushBack(id);
+                    e->fadeFrom = ZA_MOVE(e->texels.light);
+                }
+                else if (e->fadeStep >= 0 && e->fadeFrom.size() == e->texels.light.size())
+                {
+                    // (one under way: from the step it shows)
+                    const int steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
+                    brushlight::blendTexels(e->fadeFrom.data(),
+                                            e->texels.light.data(),
+                                            e->fadeFrom.size(),
+                                            static_cast<unsigned>(za::min(e->fadeStep, steps) * 256 / steps),
+                                            e->fadeFrom.data());
+                }
+                e->fadeStart = realtime;
+                e->fadeStep  = -1;
+            }
             e->texels = texels;
             e->baked  = true;
-            e->dirty  = true;
+            e->dirty  = e->dirty || !fade;
         }
     });
 }
+
 
 void registerCommands()
 {
