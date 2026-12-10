@@ -1806,6 +1806,34 @@ the causes and tools.
   and the world's relight (brushlight::sync, geomodrelight's); the per-piece entity costs (geomodcap2).
 - **Tests:** ao_seat_test's 2 failures are origin/next's too (the same 41/2 with its exe).
 
+## flathdr3: DLSS Frame Generation under HDR output without the waves (branch agent/flathdr3, 2026-12-11)
+
+His report: HDR colours right, but with frame generation "massive warping/ghosting" (vrstart's stairs and grass in
+wavy bands).
+
+- **HDR only.** At his settings (vrstart, walking forward, DLSS auto, `vr_flat_dlss_fg 3`, which this 4090 runs as 2x,
+  paper white 290), on the real clock and in fixed frames alike, the HDR generated frame had the waves and the SDR one
+  didn't. The flathdr2 HUD-less copy is the same view in both (HUD share 9-10% in each), and depth, motion and the
+  camera are DLSS's own in both, so the copy wasn't the cause.
+- **Cause:** NGX's frame generation (SDK 310.9.16) misjudges motion where the scRGB colour goes much past 1. Sweeping
+  paper white and peak at the same view: max 1 (80 nits) and max 2 matched SDR; max 3.6 (290/290) was worse; his 290
+  with a 1000-nit peak (12.5) was worst. Bright stairs and grass are where it went wrong. `DLSSG.ColorBuffersHDR` 0 or 1
+  made no difference.
+- **Fix (vr_dlssfg.cpp `inputGain`, flathdr `drawTarget(..., gain)`, `brightest()`):** under HDR output, frame
+  generation's backbuffer and HUD-less copy are the scRGB image scaled so the brightest value is 1. hudCs scales the
+  generated frame (and the HUD pixels it takes from the backbuffer) back up by the inverse. The presented real frame is
+  not scaled. The scale is linear, so the interpolation itself is unchanged.
+- **The measure (vr_dlssfg_test, fixed-frame runs):** each generated frame against its two real neighbours, over the
+  scene's pixels in 6 bands of rows: the worst band's sum of |G - R1| + |G - R0| over the sum of |R1 - R0| (about 1
+  when every pixel lies between its two neighbours, more when the frame is warped). Averaged over the second half's
+  generated frames, it must be at most 2. Without the scale (a temporary build): vrstart walking under HDR 3.92 (worst
+  frame 12.4), e1m1 turning under HDR 2.02: both fail. With it: vrstart HDR 1.49, SDR 1.44; e1m1 turning SDR 1.70,
+  HDR 1.76, force 2 1.70. dlssfg_test.sh has two new runs, 7 (SDR) and 8 (HDR at 290 nits with a 1000-nit peak), both
+  on vrstart. The HUD smear check now compares against the presented real frame (the backbuffer is scaled under HDR).
+  `vr_dlssfg_shot` also writes the previous real frame (dlssfg_prev.png) and prints the shot's warp error.
+- **Not checked here:** 3x/4x multi-frame (this card does 2x at most). The measure covers every generated frame, so
+  a 50-series card would run it too.
+
 ## geomoddoors3 (agent/geomoddoors3): Arcane Dimensions' doors in pieces too
 
 geomoddoors2's "AD keeps whole bodies" was wrong for our setup. AD runs only on Quake VR's native game (`-game ad -game
@@ -1825,6 +1853,30 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   mp_harness) is geomoddoors' MP case on ad_sepulcher (geomoddoors_door: one scenario for both maps). Test fixes the
   new piles showed: rest counts a piece lying still on another; rebreak counts the pieces broken (the hardest hit
   first: it, or ones beside it); rocketbit picks another piece when block's is walled in by the pile.
+
+## geomodfix: a rocket's crater was a black void (branch agent/geomodfix, 2026-12-11)
+
+- **What he saw:** with vr_geomod 1, a rocket cut a box out of the world and drew nothing in its place: a black void
+  with no rough walls, no texture and no light. Only the rubble was drawn. Flat and VR, e1m1 and vrtutorial.
+- **Bisect** (rocket repro in a real window and in the hidden one; both showed it): good 656c951fd3, bad d346f6f49d
+  (the geomodcap2 merge). Inside it the first bad commit is 24080eed53 (a cell's world pieces as one group model and
+  entity). geomodperf4 and flathdr2 were not involved.
+- **Cause:** `brushes::stage` (vr_brushes.cpp), the path a blast's swap takes (pieces staged and shown over a few
+  frames), built a piece's model about its own origin (`build(..., worldSpace = false)`). `rebuild` builds a groupable
+  piece in world space. A group is one entity at the world's origin, and its draw commands are its pieces' slot
+  commands, so a staged piece's vertices were drawn around the map's origin. `merge` also ignores a part's origin, so
+  the group's hull was offset the same way. `vr_test_carve_world` (the headless tests' carve) goes through `rebuild`,
+  so those tests drew and collided correctly and missed it.
+- **Fix:** `stage` builds with `groupable(brush)`, as `rebuild` does. One line.
+- **Debug:** `vr_brush_groups` lists the groups (members, drawn parts, command run, model, the client's entity) and
+  counts the grouped pieces not built in world space (must be 0).
+- **Test:** `geomodrender_test.sh` (tests_for maps vr_brushes.cpp and the geomod scripts to it). New phases:
+  `vr_geomodx_test blastat <i>` fires one real rocket at wall i's middle; `settle` waits frame by frame until the blast
+  has carved and 60 quiet frames have passed. The test shoots the wall before and after the blast from the same place,
+  lit and fullbright, flat and on the mock headset. geomodrender_check.py then judges the frame's middle box: not
+  black beyond the wall's own dark (+0.2), lit (at least 0.4 of the wall's mean), fullbright faces drawn (under 0.1
+  dark), and textured. In the engine: every grouped piece is in world space. Against the old stage (fix reverted)
+  it fails 7 of 14 checks: flat fullbright dark 0.23, VR 0.78; with the fix 0.02 and 0.02.
 
 ### geomodperf4, pass 3: a carve's waits on the pool (after geomodcap2)
 

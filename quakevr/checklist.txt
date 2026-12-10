@@ -32,6 +32,7 @@ Flat-screen: {tags:flatscreen} {test:e1m1} HDR Output Off (or Windows HDR off) g
 Flat-screen: With Windows HDR on, start Quake VR and look at the Continue button in the start map with the flashlight on: the colours are the SDR picture's (lit wood stays brown-orange, your hands stay skin-coloured, grass stays green), only the brightest lights and lit spots reach past paper white; nothing turns pink or white. {tags:flatscreen} {test:flathdr_test}
 Flat-screen: With Windows HDR on, turn on DLSS Frame Generation (Upscaling: DLSS): HDR output stays on (no longer dimmed "Off while DLSS Frame Generation runs"), the frame counter shows the generated frames, and the picture keeps its HDR highlights. {tags:flatscreen} {test:dlssfg_test}
 Flat-screen: With DLSS Frame Generation on, turn while looking at the visor's panels and the crosshair: they stay sharp and steady on the generated frames, and the scene between them moves smoothly (the generated frames are no longer near copies of the real ones). {tags:flatscreen} {test:dlssfg_test}
+Flat-screen: {tags:flatscreen,installer} {test:vrstart} With HDR output and DLSS Frame Generation on, walk up to vrstart's lit stairs and grass: the stairs no longer bend into waves and the grass no longer smears; it looks the same as frame generation in SDR.
 
 # Session: Flat-screen
 

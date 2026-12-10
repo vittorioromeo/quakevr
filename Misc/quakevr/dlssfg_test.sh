@@ -12,8 +12,12 @@
 #     0.2) x real, real >= 80% of the FPS limit (the cap is the real frames'; it used to fall to ~10-25 fps).
 #  5. 3 with HDR output on (vr_flat_hdr_force 1: the scRGB swapchain; ROUND28 "flathdr2"): the images scRGB, the same
 #     checks (and in every run with frames: the HUD-less copy is this frame's view, the HUD a part of the window);
-#  6. 3 with vr_flat_hdr_force 2 (the GL-only HDR chain, an SDR present): the HUD-less copy from its float target.
-# 3-6 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+#  6. 3 with vr_flat_hdr_force 2 (the GL-only HDR chain, an SDR present): the HUD-less copy from its float target;
+#  7. walking up to vrstart's lit stairs and grass (fixed frames), and 8. the same under HDR output at his paper white
+#     with a 1000-nit peak (flathdr3: the stairs warped into waves): each generated frame between its two real
+#     neighbours (in every fixed-frame run: the warp error, the worst band of rows' |G - R1| + |G - R0| over |R1 - R0|,
+#     at most 2 on average; good frames 1-1.6, the HDR waves were 2.7-5).
+# 3-8 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
@@ -33,5 +37,7 @@ one "vr_flat_upscale 4; map e1m1; +left; vr_dlssfg_test 120"
 one "vr_flat_upscale 4; host_maxfps 120; map e1m1; +left; vr_dlssfg_test 240" -RealTime
 one "vr_flat_upscale 4; vr_flat_hdr_force 1; map e1m1; +left; vr_dlssfg_test 120"
 one "vr_flat_upscale 4; vr_flat_hdr_force 2; map e1m1; +left; vr_dlssfg_test 120"
-echo "dlssfg_test.sh: $((6 - fails)) passed, $fails failed"
+one "vr_flat_upscale 4; map vrstart; +forward; vr_dlssfg_test 240"
+one "vr_flat_upscale 4; vr_flat_hdr_force 1; vr_flat_hdr_paperwhite 290; vr_flat_hdr_peak 1000; map vrstart; +forward; vr_dlssfg_test 240"
+echo "dlssfg_test.sh: $((8 - fails)) passed, $fails failed"
 [ $fails -eq 0 ]
