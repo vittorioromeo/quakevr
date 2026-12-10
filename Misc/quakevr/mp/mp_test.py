@@ -235,7 +235,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from mp_harness import GAMES, LINKS, TIMES, Instance, Session, StepFailed, fields, format_kinds, kind_rates  # noqa: E402
-from mp_harness import busy_ports, default_base, default_base_port, free_base_port  # noqa: E402
+from mp_harness import busy_ports, default_base, default_base_port, free_base_port, slowstart  # noqa: E402
 from mp_nat import Nat  # noqa: E402
 from mp_load import Load  # noqa: E402
 import subprocess  # noqa: E402
@@ -283,16 +283,22 @@ def join(s, listen=False, flat="", lag=0.0, jitter=0.0, loss=0.0, level="e1m1", 
     else:
         srv = s.server(dedicated=True)
     srv.start()
-    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario)
-    if not listen:
-        a = s.client("A", flat="A" in flat).start()
-    # (B always through a proxy: with no lag it only counts B's traffic)
-    b = s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start()
+    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario;
+    # QVR_MP_SLOWSTART=1: once it is up, as before)
+    def clients():
+        # (B always through a proxy: with no lag it only counts B's traffic)
+        return (None if listen else s.client("A", flat="A" in flat).start(),
+                s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start())
+    if not slowstart("join", s.test):
+        a_, b = clients()
     # (a listen host: maxplayers and listen before the map, its start-up map (vrstart, a server of 1) shut down first;
     # a dedicated server has its -dedicated 4 slots)
     srv.cmd("%s%scoop 1; deathmatch 0; skill 1; map %s; vr_mp_status" % (
         "disconnect; maxplayers 4; listen 1; " if listen else "", srv_first + "; " if srv_first else "", level))
     srv.wait(r"mp_server: map=%s" % level, 120, what="the server on %s" % level)
+    if slowstart("join", s.test):
+        a_, b = clients()
+    a = a_ or a
     if not listen and not a_second:
         a.cmd(s.connect_cmd(a))
     if first:

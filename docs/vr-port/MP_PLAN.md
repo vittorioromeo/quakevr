@@ -257,6 +257,31 @@ The engine's aids (`Quake/vr/vr_mptest.cpp`):
 - **Under load** (B25): the games run at normal priority (idle while the author plays; `QVR_MP_PRIORITY=below`);
   `--load N` (`mp_load.py`) keeps N busy CPU workers at normal priority for the run, as other builds and tests do
   (`--load 16`: the reference; `--load-duty` each one's share of the time); `suite --only a,b`, `--suite-repeat N`.
+- **Start-up time** (mpfast, 2026-12-10): each scenario prints `mp_time: <test> joined J play P quit Q total T`
+  (seconds from its session's start: the last game's first join, then the play after it, then the checks and quits;
+  `summary.json` "timeline" has every game's start and join); the suite prints the table at its end. Half the suite's
+  time was two players joining (5.5 s a scenario; 827 s of 1683), of which: NetQuake's LAN scan before every `connect`
+  to an address (`NET_Slist_f`, 1.5 s: skipped for a numeric address, `net_main.c`), the clients started only once the
+  server had loaded its map (`join()` now starts them together: their start-up, ~1 s, overlaps the server's), and a
+  dedicated server's "start" map before the test's own (`-nostartmap` on a dedicated server: none, 0.3-0.5 s). A
+  client's start-up after that: video and the shaders' program cache ~0.65 s (the cache is per base folder: the first
+  run after a build compiles the changed shaders, ~11 s once), the map's load ~1.2-1.7 s (most of it the progs'
+  precached models: 323 alias models for e1m1, 1 s; vrtesthall's only 0.24 s faster, so a bespoke small map would save
+  little and every scenario's places are e1m1's). Joined now ~2.7-3 s (B through a 150 ms proxy: ~4.5 s).
+  `QVR_MP_SLOWSTART=1` (or a comma list of `join,connect,startmap`) starts the scenarios as before, to compare.
+  `SLOW_START_TESTS` (mp_harness.py: mp_lockstep_dm's connect, mp_geomod's connect and join) start as before: their
+  play depends on the level's clock at their start (they failed fast, passed slow); make them wait on their
+  conditions, then drop them.
+- **`mp_test.py smoke`** (mpfast): the ship-time subset, ~45-55 s: `mp_netsafe`, `mp_coop`, `mp_shoot`, `mp_shoot_lag`
+  (`SMOKE`; `--only` adds to it). `mp_shoot`: real shots on a dedicated coop server (A and B flat-screen, e1m1 with
+  `nomonsters 1`, the server's `vr_debug_shots 1` for its "damage:"/"shot:" lines): B kills a grunt both clients draw
+  (the server's damage and death, both clients' kill counts, `vr_mp_status`'s `kills=`; the gibs his hits burst, with
+  `vr_smallgibs_full_damage 1` on every hit, drawn and heard by both; its death heard by both), A breaks a large crate
+  (the server's "crate: breaks", both hear it and draw its planks), A hurts B (B's own health the server's, his pain
+  heard by both) and kills him (B's client dead, his death heard by both). `mp_shoot_lag`: B 150 ms behind each way.
+  Jitter is left out on purpose: a client skips a reordered (stale) unreliable datagram whole (`net_dgrm.c`; only the
+  server reads a client's stale moves), and the one-shot sounds in it with it: 20 ms of jitter lost B's crate break
+  and pain sounds.
 
 Running it (in a worker's checkout `--base` defaults to its own kit base, `bases/<checkout>/qbase`, whose
 `id1/autoexec.cfg` the kit's runs leave with their script: emptied automatically; elsewhere pass `--base` and

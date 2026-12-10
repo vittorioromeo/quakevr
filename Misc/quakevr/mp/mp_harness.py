@@ -41,6 +41,23 @@ def fields(line):
 LINKS = []
 # (mpfast) Each finished scenario's "mp_time:" line (mp_test.py suite's time table).
 TIMES = []
+# (mpfast) QVR_MP_SLOWSTART=1: the scenarios start as before mpfast, to compare (A/B): the clients started once the
+# server is up (mp_test.py join: part "join"), a connect by name (localhost: the LAN scan first: "connect"), a dedicated
+# server's "start" map ("startmap"); a comma list of parts: only those.
+SLOW_PARTS = set(os.environ.get("QVR_MP_SLOWSTART", "").split(","))
+
+
+# (mpfast) Scenarios whose play depends on the level's clock at their start (not on a condition), started as before:
+# mp_lockstep_dm (its two runs' step 720 apart, 3 runs of 3 fast; 4 of 4 passed with the connect by name), mp_geomod
+# (B off his spot at the hole, 4 of 4 fast and 2 of 3 with only the connect slow; passed started as before). Until they
+# wait on what they need.
+SLOW_START_TESTS = {"mp_lockstep_dm": ("connect",), "mp_geomod": ("connect", "join")}
+
+
+def slowstart(part, test=None):
+    """(mpfast) True: this part of the start-up as before mpfast, for `test` (SLOW_START_TESTS) or every one
+    (QVR_MP_SLOWSTART)."""
+    return "1" in SLOW_PARTS or part in SLOW_PARTS or part in SLOW_START_TESTS.get(test, ())
 
 # The kinds of B12's byte table (vr_net_bytes's fields): the snapshot's entries (the player state, entities, avatars, the
 # walk's state, the armed humanoids' poses, its header) and what goes outside it.
@@ -257,7 +274,8 @@ class Instance:
             # (testspeed: no start-up map, the vrstart hub a VR game loads before anything: 6 s per game before its
             # connect or map command could run; a listen host's "disconnect;" in join() is then a no-op;
             # QVR_MP_STARTMAP=1: the hub as before, to compare)
-            ] + ([] if os.environ.get("QVR_MP_STARTMAP") == "1" else ["-nostartmap"]) + [
+            # (mpfast: a dedicated server's too: no "start" map before the test's own; QVR_MP_SLOWSTART: as before)
+            ] + ([] if os.environ.get("QVR_MP_STARTMAP") == "1" or (slowstart("startmap") and self.dedicated) else ["-nostartmap"]) + [
             ] + ([] if self.bind_any else ["-ip", "127.0.0.1"]) + [
             "-port", str(self.port)] + ([] if self.sound else ["-nosound"]) + (
             [] if self.autoexec else ["-noautoexec"])
@@ -517,7 +535,8 @@ class Session:
         return self.next_port
 
     def connect_cmd(self, inst):
-        return "connect 127.0.0.1:%d" % inst.target
+        # (mpfast: QVR_MP_SLOWSTART=1, the start-up as before, to compare: by name, NetQuake's 1.5 s LAN scan first)
+        return "connect %s:%d" % ("localhost" if slowstart("connect", self.test) else "127.0.0.1", inst.target)
 
     def check(self, name, ok, detail=""):
         self.checks.append((name, bool(ok), detail))
