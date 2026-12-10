@@ -199,3 +199,52 @@ The hole is the shape's own surface, not cube steps. The pieces:
   switch to `r_refdef.viewangles`.
 - The brush-reserve slot count (`vr_brush_max`) bounds how many brushes a map holds at once -- a fine cut on a fine
   wall can spend it; `create` reports refusals.
+
+## Path 3: the carved world -- stage A (2026-12-10, branch agent/geomodA)
+
+His words: "Red Faction-style destruction of EXISTING map geometry ... in a proper way, backed by tests". World holes
+(Path 2) are switched off (`vr_worldholes` 0: explosions record no spheres; SV_MoveHoles, the contents check and the
+HM3 PVS drop are inert at 0 spheres; the code and worldholes_test.sh stay, the test forcing it on).
+
+**How a carve works** (`Quake/vr/vr_geomod.cpp`, `vr_deform.cpp`'s `carveWorld`, `vr_hull.cpp`'s carved section):
+
+1. **Region.** The shape's bounds plus 8, sides snapped to 8k+4 (the maps' brushes sit on 8 and 16: no sliver under a
+   unit between a region side and a face).
+2. **Promote.** Every world solid-leaf brush (vr_hull's hull 0 rebuild, `hull::worldSolid`) meeting the region is
+   clipped to it and made a runtime brush (`func_qvr_brush`), each face with the texture and Valve alignment of the
+   world surface it lies on (same plane, largest overlap; texinfo vecs -> uAxis/scale/offset). Parts already inside an
+   earlier region are subtracted first (`decomposeChunk`): overlapping regions compose, nothing is promoted twice.
+   Pieces over 16 faces are split. All pieces are made or none (rolled back).
+3. **Cut.** Path 1's CSG cuts the shape out of the breakable pieces (`carve`, unchanged): the crater has real faces.
+4. **Hide the world inside the region.**
+   - Rendering: the holes SSBO (binding 11) carries the boxes after the spheres; the world shader discards the world
+     model's OWN fragments inside a box (`QVR_CF_WORLD_STATIC`, set from `retro.w == 2` on `cl_entities[0]`; brush
+     models and runtime brushes are never discarded). Sky surfaces are not discarded (sky brushes are not promoted).
+   - Collision: a world trace whose box reaches a promoted box runs the Q2 brush sweep over the world's brushes with
+     each promoted brush replaced by its remainder outside all boxes (`hull::setCarved`, `carvedTrace`): SV_Move
+     (`SV_ClipMoveToEntityQVR`, the narrowed `bspbox` too), zero-length moves (SV_TestEntityPosition, SV_CheckStuck),
+     worldtrace::serverLine (through SV_Move), and `SV_PointContents` (`carvedContents`, then world pieces holding the
+     point are solid).
+5. **The map's outside is unbreakable.** Classification at map load: seeds are sky brushes and brushes reaching the
+   world box (bounds +-64) or with face samples outside it; the flood goes through neighbours that touch no open space
+   (face samples 0.25 out: centroid, toward each vertex and edge middle); unbreakable = flooded plus their neighbours.
+   Unbreakable brushes in a region are promoted whole (group `lockedGroup`) and never cut, so the void is never shown.
+6. **Saves** keep the pieces (runtime brushes) and the boxes (`// qvrgeo` lines); the load re-derives the hull override.
+
+Command: `vr_test_carve_world [shape=cylinder] [radius=44] [length=64] [detail=2]` (Debug > World and Physics > Carve
+the World Ahead; `vr_geomod_dump` for the report). Self-test `vr_geomod_test <phase>`, `Misc/quakevr/geomod_test.sh`.
+
+**Measured (e1m1, geomod_test.sh):** a 48-radius cylinder through a 176-unit wall: 15 world brushes promoted into 15
+pieces in 9 ms, 9 cut into 52 in 2 ms; the overlapping second carve: 12 met, 8 new pieces, 26 cut into 61 (2 ms); an
+outside wall: 2 promoted unbreakable, 0 cut. A 16-unit wall: 7 promoted (5 ms), 3 cut into 20 (0.6 ms).
+
+**Known gaps (stage A):**
+- The PVS: the HM3 stopgap (no precomputed PVS while any box exists) stays on. Stage B: merge the leaves' visibility.
+- The navmesh: world pieces are skipped as obstacles, but the mesh is not opened through a crater. Stage B.
+- Explosions do not carve yet; no debris. Stage C.
+- The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read
+  the compiled trees (a crater's edge can feel different for a frame on a remote client).
+- Remote multiplayer clients do not get the discard boxes (the world shows through the pieces there).
+- Lighting: the pieces are lit as runtime brushes, the world beside them by its lightmap (a visible seam).
+- `vr_brush_max` (256) bounds the pieces a map holds; big or detailed carves spend it fast.
+- A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.

@@ -654,21 +654,25 @@ QVR_DEBUG_CMD void test_f()
                     "a shot at it still stops on its face");
         }
     }
-    else if (!strcmp(phase, "place"))
+    else if (!strcmp(phase, "place") || !strcmp(phase, "placeback"))
     {
-        player->v.origin[0]   = float(wall.before.x);
-        player->v.origin[1]   = float(wall.before.y);
-        player->v.origin[2]   = float(wall.before.z + 1.0);
+        // Before the hole facing it; placeback: behind it, 96 back, facing it from the other side (the screenshots).
+        const bool       back = phase[5] == 'b';
+        const glm::dvec3 at   = back ? wall.behind + wall.dir * 56.0 : wall.before;
+        const glm::dvec3 face = back ? -wall.dir : wall.dir;
+        player->v.origin[0]   = float(at.x);
+        player->v.origin[1]   = float(at.y);
+        player->v.origin[2]   = float(at.z + 1.0);
         player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
         player->v.angles[0] = player->v.angles[2] = 0.f;
-        player->v.angles[1]                       = float(glm::degrees(glm::atan(wall.dir.y, wall.dir.x)));
+        player->v.angles[1]                       = float(glm::degrees(glm::atan(face.y, face.x)));
         player->v.v_angle[0] = player->v.v_angle[2] = 0.f;
         player->v.v_angle[1]                        = player->v.angles[1];
         player->v.fixangle                          = 1.f;
         SV_LinkEdict(player, false);
-        t.check(!move(wall.before, wall.before, player->v.mins, player->v.maxs, MOVE_NORMAL, player).startsolid,
+        t.check(!move(at, at, player->v.mins, player->v.maxs, MOVE_NORMAL, player).startsolid,
                 name,
-                "the player stands before the hole");
+                back ? "the player stands behind the hole" : "the player stands before the hole");
     }
     else if (!strcmp(phase, "probe"))
     {
