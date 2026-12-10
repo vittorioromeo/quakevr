@@ -35,32 +35,32 @@ inline constexpr Tunable vr_burn_sound_max{"vr_burn_sound_max", "4", tunableValu
 inline constexpr Tunable vr_burn_self_haptic{"vr_burn_self_haptic", "1", tunableValue("1")};
 inline constexpr Tunable vr_burn_drop_time{"vr_burn_drop_time", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3483]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_burn_damage = tunables[1061];
-inline constexpr Tunable& vr_burn_time = tunables[1062];
-inline constexpr Tunable& vr_burn_flames = tunables[1063];
-inline constexpr Tunable& vr_burn_flames_max = tunables[1064];
-inline constexpr Tunable& vr_burn_spread = tunables[1065];
-inline constexpr Tunable& vr_burn_flame_size = tunables[1066];
-inline constexpr Tunable& vr_burn_flame_small = tunables[1067];
-inline constexpr Tunable& vr_burn_flame_tilt = tunables[1068];
-inline constexpr Tunable& vr_burn_corpse_time = tunables[1069];
-inline constexpr Tunable& vr_burn_corpse_damage = tunables[1070];
-inline constexpr Tunable& vr_burn_lava_player = tunables[1071];
-inline constexpr Tunable& vr_burn_crate_time = tunables[1072];
-inline constexpr Tunable& vr_burn_crate_spread = tunables[1073];
-inline constexpr Tunable& vr_burn_crate_gap = tunables[1074];
-inline constexpr Tunable& vr_burn_crate_flames = tunables[1075];
-inline constexpr Tunable& vr_burn_crate_flame_size = tunables[1076];
-inline constexpr Tunable& vr_burn_piece_time = tunables[1077];
-inline constexpr Tunable& vr_burn_piece_gap = tunables[1078];
-inline constexpr Tunable& vr_burn_piece_flames = tunables[1079];
-inline constexpr Tunable& vr_burn_piece_flame_size = tunables[1080];
-inline constexpr Tunable& vr_burn_nail_reach = tunables[1081];
-inline constexpr Tunable& vr_burn_sound = tunables[1082];
-inline constexpr Tunable& vr_burn_sound_max = tunables[1083];
-inline constexpr Tunable& vr_burn_self_haptic = tunables[1084];
-inline constexpr Tunable& vr_burn_drop_time = tunables[1085];
+extern Tunable tunables[3484]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_burn_damage = tunables[1062];
+inline constexpr Tunable& vr_burn_time = tunables[1063];
+inline constexpr Tunable& vr_burn_flames = tunables[1064];
+inline constexpr Tunable& vr_burn_flames_max = tunables[1065];
+inline constexpr Tunable& vr_burn_spread = tunables[1066];
+inline constexpr Tunable& vr_burn_flame_size = tunables[1067];
+inline constexpr Tunable& vr_burn_flame_small = tunables[1068];
+inline constexpr Tunable& vr_burn_flame_tilt = tunables[1069];
+inline constexpr Tunable& vr_burn_corpse_time = tunables[1070];
+inline constexpr Tunable& vr_burn_corpse_damage = tunables[1071];
+inline constexpr Tunable& vr_burn_lava_player = tunables[1072];
+inline constexpr Tunable& vr_burn_crate_time = tunables[1073];
+inline constexpr Tunable& vr_burn_crate_spread = tunables[1074];
+inline constexpr Tunable& vr_burn_crate_gap = tunables[1075];
+inline constexpr Tunable& vr_burn_crate_flames = tunables[1076];
+inline constexpr Tunable& vr_burn_crate_flame_size = tunables[1077];
+inline constexpr Tunable& vr_burn_piece_time = tunables[1078];
+inline constexpr Tunable& vr_burn_piece_gap = tunables[1079];
+inline constexpr Tunable& vr_burn_piece_flames = tunables[1080];
+inline constexpr Tunable& vr_burn_piece_flame_size = tunables[1081];
+inline constexpr Tunable& vr_burn_nail_reach = tunables[1082];
+inline constexpr Tunable& vr_burn_sound = tunables[1083];
+inline constexpr Tunable& vr_burn_sound_max = tunables[1084];
+inline constexpr Tunable& vr_burn_self_haptic = tunables[1085];
+inline constexpr Tunable& vr_burn_drop_time = tunables[1086];
 #endif
 
 } // namespace qvr

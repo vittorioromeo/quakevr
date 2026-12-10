@@ -11,7 +11,12 @@
 #            its face, no ray from the crater reaches the void or the far rooms;
 #   light    once baked (300 frames), the pieces that show are lit: the wall's near and far faces, the crater's sides
 #            none black; the bedrock lit and darker than the crater's sides;
+#            and every bedrock face is the bedrock texture (the built-in dark rock), world-aligned;
+#   vis      the PVS through the carve (vr_geomod_vis.cpp): from the crater (its leaf solid) both rooms, not the whole
+#            map; room A sees room B through the hole, a far leaf stays culled; the door/lift room A sees is sent from
+#            the crater; a leafless entity in the crater is sent; the cost a view;
 #   shown    every world piece is on the client (sent past the PVS: drawn wherever the player stands);
+#   placecrater, visclient: the player's eye in the crater: the door on the client and in the view's PVS (drawn);
 #   place, +forward, walked: the player really walks through the hole (SV_Physics), and SV_CheckStuck never fires
 #            (developer 1: no "Unstuck." / "player is stuck." line);
 #   save, map, load, check: a saved game keeps the boxes and the hole;
@@ -21,12 +26,12 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomod_test
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait15;god;notarget;developer 1;$T find;$T carve;$T overlap;$T outside;wait300;$T light;\
-$T shown;$T place;wait5;+forward;wait150;-forward;wait5;$T walked;save geomod_t;wait5;map e1m1;wait15;load geomod_t;wait30;\
+log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait15;god;notarget;developer 1;$T find;$T carve;$T overlap;$T outside;$T vis;wait300;$T light;\
+$T shown;$T placecrater;wait10;$T visclient;$T place;wait5;+forward;wait150;-forward;wait5;$T walked;save geomod_t;wait5;map e1m1;wait15;load geomod_t;wait30;\
 $T check;developer 0;vr_mock_hand main 0.25 1.1 -0.3 85 20 0;wait10;$T aim;toggleconsole;quit" \
 	-Filter "^geomod|Unstuck|player is stuck" -QuitOn "geomod_aim: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
-echo "$log" | grep -a "^geomod: wall at\|^geomod: carve --\|^geomod: overlap --\|^geomod: outside\|^geomod: light\|^geomod: aim --\|^geomod: [0-9]* of\|^geomod: the player is at\|FAIL"
-for p in find carve overlap outside light shown place walked check aim; do
+echo "$log" | grep -a "^geomod: wall at\|^geomod: carve --\|^geomod: overlap --\|^geomod: outside\|^geomod: light\|^geomod: aim --\|^geomod: [0-9]* of\|^geomod: the player is at\|^geomod: vis\|FAIL"
+for p in find carve overlap outside vis light shown placecrater visclient place walked check aim; do
 	expect_verdict "$log" "geomod_$p" "vr_geomod_test $p"
 done
 stuck=$(echo "$log" | grep -ac "Unstuck\|player is stuck")
