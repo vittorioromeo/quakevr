@@ -11,8 +11,9 @@
 //     nearest point (damage - half the distance, seen from the blast); summed past vr_geomod_door_damage times the
 //     square root of its face's area over 64x64 (0.5x .. 2x: a rocket at e1m1's first door, 128x128, blows it off),
 //     the whole group comes off, each piece thrown from the blast (vr_geomod_door_throw, _spin). Its body is born in
-//     its frame (a door's edges run into the walls): for its first second the level's deep contacts that don't hold
-//     it up are let go (vr_box3d_contacts.cpp doorBornInside), so it leaves the doorway instead of wedging there.
+//     its frame (a door's edges run into the walls, the lintel, the jambs' edges): for wayOutTime the level's contacts
+//     on its way out (wayOut) that don't hold it up are let go (vr_box3d_contacts.cpp doorBornInside), and a double
+//     door's leaves (made interlocked) never meet, so it flies out of the doorway instead of jamming there.
 //   - Falls out: after each carve (the carved boxes' version, the craters cut), a group a carved box reaches measures
 //     its frame: the world solid (as compiled) 4 and 12 units beside its sides and over its top, every 8 units; once
 //     vr_geomod_door_frame of it is no longer solid in the carved world, the group falls out (a small push away from
@@ -93,6 +94,12 @@ void watch(bool on);
 [[nodiscard]] bool isBody(const edict_t* ent);
 // Its density (vr_geomod_door_density).
 [[nodiscard]] float bodyDensity();
+// A door's body just made (its first wayOutTime seconds): its way out of its doorway, the box round where it stood
+// stretched along its thin axis as far as the world lets it go (4 units the other way; 8 over its top, 4 round its
+// sides). Box3D lets go of the level's contacts in it that don't hold it up (its door's grooves, the lintel, the jambs'
+// edges it slides along), so it leaves the doorway instead of jamming there. False for any other entity.
+constexpr float    wayOutTime = 0.5f; // s
+[[nodiscard]] bool wayOut(int num, glm::vec3& lo, glm::vec3& hi);
 
 struct Stats
 {

@@ -82,7 +82,8 @@ void addPropShapes(edict_t* ent, int num, qmodel_t* model, const glm::vec3& lo, 
         door.baseMaterial.rollingResistance = 0.1f;
         door.enableContactEvents            = true;
         door.enableHitEvents                = true;
-        door.enablePreSolveEvents           = true; // (born in its frame: preSolve doorBornInside)
+        door.enablePreSolveEvents           = true; // (its way out of its frame: preSolve doorBornInside)
+        door.enableCustomFiltering          = true; // (shouldCollide: not its door's other leaves)
         for (b3HullData* hull : moverHulls(model))
         {
             b3CreateHullShape(body, &door, hull);
@@ -638,8 +639,6 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
     s.scale       = scaleFields(ent);
     s.brush       = model && model->type == mod_brush;
     s.doorBody    = kind == Kind::Prop && s.brush && geomoddoors::isBody(ent);
-    s.bornLo      = vec(ent->v.origin) + vec(ent->v.mins);
-    s.bornHi      = vec(ent->v.origin) + vec(ent->v.maxs);
     s.mag         = kind == Kind::Prop ? seatedMagazine(ent, model) : nullptr;
     s.attach      = kind == Kind::Prop ? fittedAttachment(ent, model) : 0;
     s.open        = (kind == Kind::Prop || kind == Kind::Held) && model && isGun(ent) ? held::propOpen(ent) : 0.f;

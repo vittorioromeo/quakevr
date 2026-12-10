@@ -74,6 +74,13 @@ struct Pending
     int       activator{0};
 };
 
+struct WayOut
+{
+    int       body{0};
+    float     made{0.f}; // the server's time
+    glm::vec3 lo{0.f}, hi{0.f};
+};
+
 struct State
 {
     const qmodel_t*     world{nullptr}; // the map these are for
@@ -87,6 +94,7 @@ struct State
     Funcs               funcs;
     bool                watching{false}; // watch(): the bodies made since, said once all are at rest
     za::Vector<int>     watched;
+    za::Vector<WayOut>  ways; // the bodies made in the last wayOutTime: their ways out (wayOut)
 };
 State state; // seat-shared: the server's doors
 
@@ -114,6 +122,7 @@ void syncMap()
         state.version = ~0u;
         state.carved  = -1;
         state.stats   = Stats{};
+        state.ways.clear();
     }
     state.time = qcvm->time;
 }
@@ -331,6 +340,27 @@ void doorway(const Group& g, float& top, float& sides)
     top   = n[1] ? static_cast<float>(solid[1]) / static_cast<float>(n[1]) : 0.f;
 }
 
+// The share of `g`'s face, moved `d` units off it towards `side` (+1: past hi, -1: past lo, along its thin axis), in
+// the world solid (as it is now: carved): a door stop, a narrower passage, a wall it would be thrown into.
+[[nodiscard]] float blocked(const Group& g, float side, float d)
+{
+    const int t = g.thin, w = 1 - t;
+    int       n = 0, solid = 0;
+    for (float a = g.lo[w] + 2.f; a <= g.hi[w] - 2.f + 0.01f; a += frameStep)
+    {
+        for (float z = g.lo.z + 2.f; z <= g.hi.z - 2.f + 0.01f; z += frameStep)
+        {
+            glm::vec3 p{0.f};
+            p[t] = side > 0.f ? g.hi[t] + d : g.lo[t] - d;
+            p[w] = a;
+            p.z  = z;
+            n++;
+            solid += worldtrace::contents(p) == CONTENTS_SOLID ? 1 : 0;
+        }
+    }
+    return n ? static_cast<float>(solid) / static_cast<float>(n) : 1.f;
+}
+
 void frameCheck()
 {
     if (geomod::boxCount() == 0 || vr_geomod_door_frame.value <= 0.f || blastcarve::pending() > 0)
@@ -539,6 +569,19 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
     const glm::vec3 n = axis(g.thin);
     const glm::vec3 up{0.f, 0.f, 1.f};
     int             made = 0;
+    // How far each way it may go clear of its doorway: up to its thickness and a half (past the jambs' edges), as long
+    // as at most a quarter of its face is in the world there.
+    const auto clearRun = [&](float side)
+    {
+        const float most = za::min((g.hi[g.thin] - g.lo[g.thin]) * 1.5f, 64.f);
+        float       run  = 0.f;
+        for (float d = frameStep; d <= most + 0.01f && blocked(g, side, d) <= 0.25f; d += frameStep)
+        {
+            run = d;
+        }
+        return run;
+    };
+    const float runs[2] = {clearRun(-1.f), clearRun(1.f)};
     for (int i = 0; i < g.count; i++)
     {
         edict_t* e = EDICT_NUM(g.pieces[i]);
@@ -548,6 +591,7 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
         }
         const glm::vec3 c    = geom::vec(e->v.origin) + (geom::vec(e->v.mins) + geom::vec(e->v.maxs)) * 0.5f;
         const float     side = c[g.thin] >= from[g.thin] ? 1.f : -1.f;
+        const float     run  = runs[side > 0.f ? 1 : 0];
         glm::vec3       away = c - from;
         away.z               = 0.f;
         away                 = glm::length(away) > 1e-3f ? glm::normalize(away) : n * side;
@@ -569,6 +613,13 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
         const glm::vec3 tip  = glm::length(flat) > 1e-3f ? glm::normalize(glm::cross(up, glm::normalize(flat)))
                                                          : axis(1 - g.thin);
         edict_t*        b    = makeBody(e, dir * speed, tip * turn);
+        WayOut          way{NUM_FOR_EDICT(b),
+                            static_cast<float>(qcvm->time),
+                            restOf(e) + geom::vec(e->v.mins) - 4.f,
+                            restOf(e) + geom::vec(e->v.maxs) + 4.f};
+        way.hi.z += 4.f;
+        (side > 0.f ? way.hi[g.thin] : way.lo[g.thin]) += side * run;
+        state.ways.pushBack(way);
         leaveInert(e, f.subNull);
         state.stats.bodies++;
         state.stats.lastThrow = dir * speed;
@@ -668,6 +719,15 @@ void serverFrame()
         edict_t* by = p.activator > 0 && p.activator < qcvm->num_edicts ? EDICT_NUM(p.activator) : nullptr;
         (void)detach(p.master, p.from, p.strength, p.why, by && !by->free ? by : nullptr);
     }
+    za::SizeT kept = 0;
+    for (za::SizeT i = 0; i < state.ways.size(); i++)
+    {
+        if (static_cast<float>(qcvm->time) - state.ways[i].made <= wayOutTime)
+        {
+            state.ways[kept++] = state.ways[i];
+        }
+    }
+    state.ways.resize(kept);
     if (!state.watched.empty())
     {
         bool resting = true;
@@ -693,6 +753,20 @@ void watch(bool on)
 bool isBody(const edict_t* ent)
 {
     return ent && !strcmp(PR_GetString(ent->v.classname), bodyClass);
+}
+
+bool wayOut(int num, glm::vec3& lo, glm::vec3& hi)
+{
+    for (const WayOut& w : state.ways)
+    {
+        if (w.body == num && static_cast<float>(qcvm->time) - w.made <= wayOutTime)
+        {
+            lo = w.lo;
+            hi = w.hi;
+            return true;
+        }
+    }
+    return false;
 }
 
 float bodyDensity()
@@ -755,7 +829,7 @@ QVR_DEBUG_CMD void doors_f()
         const float gone    = frameGone(g, &samples);
         Con_Printf(
             "geomoddoors: door %d (%d pieces, %s, target \"%s\" name \"%s\") %.0f %.0f %.0f .. %.0f %.0f %.0f thin %c: "
-            "%s; frame %d points, %.0f%% gone\n",
+            "%s; frame %d points, %.0f%% gone; blocked past lo %.0f%%, past hi %.0f%% (8 off)\n",
             g.master,
             g.count,
             PR_GetString(EDICT_NUM(g.master)->v.model),
@@ -770,7 +844,9 @@ QVR_DEBUG_CMD void doors_f()
             g.thin == 0 ? 'x' : 'y',
             stayName(g.stay),
             samples,
-            gone * 100.f);
+            gone * 100.f,
+            blocked(g, -1.f, 8.f) * 100.f,
+            blocked(g, 1.f, 8.f) * 100.f);
     }
     const Stats& s = state.stats;
     Con_Printf("geomoddoors: %d groups standing; off: %d blown, %d fell, %d fired, %d bodies\n",
