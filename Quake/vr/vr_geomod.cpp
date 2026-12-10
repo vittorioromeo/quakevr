@@ -776,6 +776,104 @@ void fitFaces(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brus
     return f;
 }
 
+// geomodvoid: the map's box (the world model's bounds: every brush of the map inside it, every room). Nothing outside
+// it is ever carved: the world's pieces are promoted within it alone, and a region's part outside it is made bedrock
+// (outsidePieces), whatever world brush is there or none (the recovered brushes stop 64 units out: past them a carve
+// emptied the void's own leaf, and a tunnel through a breakable leaf reaching the map's edge opened onto nothing).
+// False: no world.
+bool mapBox(glm::dvec3& lo, glm::dvec3& hi)
+{
+    const qmodel_t* m = world();
+    if (!m || m->numsubmodels <= 0 || !m->submodels)
+    {
+        return false;
+    }
+    const dmodel_t& w = m->submodels[0];
+    lo                = glm::dvec3{w.mins[0], w.mins[1], w.mins[2]};
+    hi                = glm::dvec3{w.maxs[0], w.maxs[1], w.maxs[2]};
+    return true;
+}
+
+// Brush `b` less the earlier boxes (what they promoted is there already: the regions compose) into `out`.
+void lessEarlierBoxes(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out)
+{
+    glm::dvec3 plo{}, phi{};
+    out.clear();
+    out.pushBack(b);
+    if (!brushes::bounds(b, plo, phi))
+    {
+        return;
+    }
+    za::Vector<brushes::Brush> next;
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        {
+            continue;
+        }
+        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
+        next.clear();
+        for (const brushes::Brush& part : out)
+        {
+            for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
+            {
+                next.pushBack(piece);
+            }
+        }
+        out = next;
+    }
+}
+
+// The bedrock lo..hi holds outside the map's box (each face `rockTex`, world-aligned; less the earlier boxes) into
+// `out`: the region less the map's box as slabs, one each side it passes. How many.
+int outsidePieces(const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
+{
+    glm::dvec3 mlo{}, mhi{};
+    if (!mapBox(mlo, mhi))
+    {
+        return 0;
+    }
+    const za::SizeT            before = out.size();
+    glm::dvec3                 rlo = lo, rhi = hi; // (what is left to cut slabs from)
+    za::Vector<brushes::Brush> parts;
+    const auto                 slab = [&](const glm::dvec3& slo, const glm::dvec3& shi)
+    {
+        if (shi.x - slo.x < 0.5 || shi.y - slo.y < 0.5 || shi.z - slo.z < 0.5)
+        {
+            return;
+        }
+        lessEarlierBoxes(brushes::box(slo, shi, rockTex), rockTex, parts);
+        for (brushes::Brush& piece : parts)
+        {
+            for (brushes::Face& f : piece.faces)
+            {
+                q_strlcpy(f.texture, rockTex, sizeof(f.texture));
+                brushes::defaultAlignment(f);
+            }
+            piece.group = bedrockGroup;
+            out.pushBack(ZA_MOVE(piece));
+        }
+    };
+    for (int a = 0; a < 3; ++a)
+    {
+        if (rlo[a] < mlo[a])
+        {
+            glm::dvec3 shi = rhi;
+            shi[a]         = za::min(mlo[a], rhi[a]);
+            slab(rlo, shi);
+            rlo[a] = za::min(mlo[a], rhi[a]);
+        }
+        if (rhi[a] > mhi[a])
+        {
+            glm::dvec3 slo = rlo;
+            slo[a]         = za::max(mhi[a], rlo[a]);
+            slab(slo, rhi);
+            rhi[a] = za::max(mhi[a], rlo[a]);
+        }
+    }
+    return static_cast<int>(out.size() - before);
+}
+
 // The world brushes meeting a box (the sky's left out): promoted there.
 void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
 {
@@ -813,8 +911,8 @@ void addPromoted(int i)
     state.promoted.pushBack(i);
 }
 
-// World brush i's pieces inside lo..hi (clipped to the box, split by the world's looks, less the earlier boxes,
-// fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
+// World brush i's pieces inside lo..hi (clipped to the box and the map's, split by the world's looks, less the earlier
+// boxes, fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
 int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
 {
     brushes::Brush b;
@@ -825,8 +923,19 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     {
         return 0;
     }
-    // Clipped to the box (the cut faces inside the solid: the brush's main texture).
-    for (const deform::FacetPlane& f : boxFacets(lo, hi))
+    // Clipped to the box and the map's box (outside it: outsidePieces' bedrock), the cut faces inside the solid the
+    // brush's main texture.
+    glm::dvec3 clo = lo, chi = hi, mlo{}, mhi{};
+    if (mapBox(mlo, mhi))
+    {
+        clo = glm::max(clo, mlo);
+        chi = glm::min(chi, mhi);
+    }
+    if (clo.x >= chi.x || clo.y >= chi.y || clo.z >= chi.z)
+    {
+        return 0;
+    }
+    for (const deform::FacetPlane& f : boxFacets(clo, chi))
     {
         b = deform::clipKeepInside(b, f.n, f.d, tex);
         if (b.faces.empty())
@@ -841,28 +950,16 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     }
     // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
     // regions compose).
-    za::Vector<brushes::Brush> parts, next;
-    splitByLooks(b, tex, parts, 0);
-    for (brushes::Brush& part : parts)
+    za::Vector<brushes::Brush> looks, parts, less;
+    splitByLooks(b, tex, looks, 0);
+    for (brushes::Brush& look : looks)
     {
-        textureFaces(part);
-    }
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
-    {
-        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        textureFaces(look);
+        lessEarlierBoxes(look, tex, less);
+        for (brushes::Brush& piece : less)
         {
-            continue;
+            parts.pushBack(ZA_MOVE(piece));
         }
-        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
-        next.clear();
-        for (const brushes::Brush& part : parts)
-        {
-            for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
-            {
-                next.pushBack(piece);
-            }
-        }
-        parts = next;
     }
     const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
     const char* rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
@@ -1024,6 +1121,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             }
         }
         g.each.clear();
+        g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
     }
     const double          t0 = Sys_DoubleTime();
     const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)

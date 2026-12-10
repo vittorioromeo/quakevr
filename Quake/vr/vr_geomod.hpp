@@ -9,7 +9,9 @@
 // SV_PointContents). Bedrock: the void's own leaves (hull 0's solid outside the rooms, flood-filled from those reaching
 // the map's bounds through solid that touches no open space) are promoted and drawn but never cut, so a carve into an
 // outer wall ends in a bedrock surface (a dark rock texture, drawn darker still: the bake's vr_brush_bedrock_shade),
-// never the void; every wall a room faces is breakable. The sky's brushes are never promoted. The pieces are sent to
+// never the void; every wall a room faces is breakable. Past the map's box (the world model's bounds) nothing is
+// carved (geomodvoid): a region's part outside it is all bedrock, made where no world brush is, so a tunnel dug toward
+// the map's edge ends on bedrock there. The sky's brushes are never promoted. The pieces are sent to
 // every client past the PVS (a piece behind a wall or inside the compiled world's solid is in no PVS: the crater's back
 // went missing). The map keeps its PVS, opened through the boxes (vr_geomod_vis.cpp): a view in a crater sees what
 // its open leaves see, a room sees the room behind a hole. Saved games keep the boxes (their `// qvrgeo` lines; the
