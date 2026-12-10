@@ -83,7 +83,7 @@ inline constexpr Tunable vr_clothes_saturation{"vr_clothes_saturation", "0.4", t
 inline constexpr Tunable vr_clothes_lightness{"vr_clothes_lightness", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_clothes_sat_floor{"vr_clothes_sat_floor", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3511]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3515]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crates_exclude = tunables[58];
 inline constexpr Tunable& vr_carry_two_hands_detach = tunables[96];
@@ -150,13 +150,13 @@ inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1680];
 inline constexpr Tunable& vr_climb_rung_max = tunables[1681];
 inline constexpr Tunable& vr_climb_rung_round = tunables[1682];
 inline constexpr Tunable& vr_climb_rung_tilt = tunables[1683];
-inline constexpr Tunable& vr_coop_markers_size = tunables[3170];
-inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3171];
-inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3172];
-inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3173];
-inline constexpr Tunable& vr_clothes_saturation = tunables[3476];
-inline constexpr Tunable& vr_clothes_lightness = tunables[3477];
-inline constexpr Tunable& vr_clothes_sat_floor = tunables[3478];
+inline constexpr Tunable& vr_coop_markers_size = tunables[3174];
+inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3175];
+inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3176];
+inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3177];
+inline constexpr Tunable& vr_clothes_saturation = tunables[3480];
+inline constexpr Tunable& vr_clothes_lightness = tunables[3481];
+inline constexpr Tunable& vr_clothes_sat_floor = tunables[3482];
 #endif
 
 } // namespace qvr
