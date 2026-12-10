@@ -20,12 +20,14 @@
 #include "console.h"
 #include "world.h"
 #include "strl_fn.h"
+#include "sys.h"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_brushes.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
 #include "vr_worldholes.hpp"
+#include "vr_geomod.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deform.hpp"
@@ -74,22 +76,8 @@ struct Aim
 // ---------------------------------------------------------------------------------------------------------------------
 // The carve shapes. A shape is a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius. The
 // `reaches` test below is only the coarse filter -- which chunks the shape could touch; the hole itself is cut by the
-// CSG tessellation below (the chunks are cut at the shape's faceted surface, not removed as whole cubes).
-
-enum class ShapeKind
-{
-    Sphere,
-    Capsule, // a segment swept by a radius: round ends
-    Cylinder // the same segment, flat ends
-};
-
-struct Carve
-{
-    ShapeKind  kind = ShapeKind::Sphere;
-    glm::dvec3 a{0.0}; // spine start (sphere: the centre)
-    glm::dvec3 b{0.0}; // spine end (sphere: equal to a)
-    double     radius{0.0};
-};
+// CSG tessellation below (the chunks are cut at the shape's faceted surface, not removed as whole cubes). (ShapeKind
+// and Carve: vr_deform.hpp.)
 
 // Does the sphere (c, r) reach the axis-aligned box lo..hi? (the closest point of the box to c, within r)
 [[nodiscard]] bool sphereBox(const glm::dvec3& c, double r, const glm::dvec3& lo, const glm::dvec3& hi)
@@ -209,12 +197,7 @@ struct Carve
 // a brush is its planes, up to maxFaces). The decomposition is sequential and disjoint: walking the shape's facets,
 // the part of what remains outside a facet is entirely outside the shape (a piece), and the part inside the facet goes
 // on; what is left inside every facet is the hole. So a hole is the shape's own faceted surface, not cube steps.
-
-struct FacetPlane
-{
-    glm::dvec3 n{0.0, 0.0, 1.0}; // outward unit normal
-    double     d{0.0};           // dot(x, n) <= d inside the shape
-};
+// (FacetPlane: vr_deform.hpp.)
 
 // The outward unit normals of an icosphere of `freq` subdivisions (20*freq^2 faces), about the origin: the
 // icosahedron's faces split into a grid, each sub-triangle projected to the unit sphere. `freq` clamped 1..4.
@@ -285,6 +268,8 @@ void icosphereNormals(int freq, za::Vector<glm::dvec3>& out)
     }
 }
 
+} // namespace
+
 // The shape's facet planes. `detail` is the icosphere frequency for the sphere and capsule (20*detail^2 faces) and
 // drives the cylinder's side count (detail*6, 6..40).
 za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
@@ -352,12 +337,23 @@ za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
     return out;
 }
 
+void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi)
+{
+    lo = glm::min(s.a, s.b) - s.radius;
+    hi = glm::max(s.a, s.b) + s.radius;
+}
+
+namespace
+{
+
 // Whether a brush encloses some volume (the brush system's own test: four faces with area, no side under a unit).
 [[nodiscard]] bool hasVolume(const brushes::Brush& b)
 {
     glm::dvec3 lo{}, hi{};
     return brushes::bounds(b, lo, hi);
 }
+
+} // namespace
 
 // The convex brush b cut by the plane (n, d), keeping the part where dot(x, n) <= d: b's faces that still meet that
 // side (their planes unchanged -- a cut only trims a face, never turns it), plus the cut face (n, d) when the plane
@@ -407,6 +403,9 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
     return out;
 }
 
+namespace
+{
+
 // The naive cut, the fallback when the sequential one would overflow a brush's planes: each facet's outside taken from
 // the whole chunk (one clip each, so at most one more plane than the chunk had). The pieces overlap -- their union is
 // still chunk \ shape, and the overlap is coplanar with the same texture, so it draws as the chunk would -- but every
@@ -424,6 +423,8 @@ za::Vector<brushes::Brush> decomposeNaive(const brushes::Brush& chunk, const za:
     }
     return pieces;
 }
+
+} // namespace
 
 // "chunk \ shape" as convex brushes: the sequential, disjoint walk over the shape's facets described above. A chunk the
 // shape contains whole yields no pieces (it is removed); one it misses whole is re-formed by its pieces. If any piece
@@ -452,8 +453,13 @@ za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush& chunk, const za:
     return pieces;
 }
 
+namespace
+{
+
 // Cut the shape out of the chunks it reaches: each is replaced by the convex pieces of "chunk \ shape" (or removed,
 // when the shape contains it whole). Returns how many chunks went; `piecesOut` counts the brushes made in their place.
+// The carved world's unbreakable pieces (geomod::lockedGroup: the map's outside) are left whole; the pieces keep their
+// chunk's group (a world piece's stays one).
 int carve(const Carve& s, int detail, int& piecesOut)
 {
     const za::Vector<FacetPlane> facets = shapeFacets(s, detail);
@@ -462,7 +468,7 @@ int carve(const Carve& s, int detail, int& piecesOut)
     brushes::forEach([&](const brushes::Brush& b)
     {
         glm::dvec3 lo{}, hi{};
-        if (brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
+        if (b.group != geomod::lockedGroup && brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
         {
             targets.pushBack(b.id);
         }
@@ -477,12 +483,14 @@ int carve(const Carve& s, int detail, int& piecesOut)
         {
             continue;
         }
-        const char* tex = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
-        const za::Vector<brushes::Brush> pieces = decomposeChunk(*chunk, facets, tex);
+        const char*                tex    = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
+        za::Vector<brushes::Brush> pieces = decomposeChunk(*chunk, facets, tex);
+        const int                  group  = chunk->group;
         brushes::remove(id); // the chunk goes either way: contained (no pieces) or cut (the pieces take its place)
         ++removed;
-        for (const brushes::Brush& p : pieces)
+        for (brushes::Brush& p : pieces)
         {
+            p.group = group;
             if (brushes::create(p) != 0)
             {
                 ++piecesOut;
@@ -653,7 +661,95 @@ void chunkWall_f()
     Con_Printf("deform: chunk wall -- %d chunks (%dx%d of %g, %g thick) %g ahead\n", made, nx, ny, chunk, thick, distance);
 }
 
+// vr_test_carve_world [shape=cylinder] [radius=44] [length=64] [detail=2]: the map's own wall carved where the
+// crosshair meets it (Path 3, vr_geomod.hpp). A capsule or cylinder lies along the view from 8 units before the wall
+// into it, `length` long (a tunnel through a wall up to length - 8 thick); a sphere is centred on the hit.
+void carveWorld_f()
+{
+    if (!serverReady())
+    {
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              player = progs::playerEdict();
+    if (!player)
+    {
+        Con_Printf("deform: no player\n");
+        return;
+    }
+    const char*     name   = Cmd_Argc() > 1 ? Cmd_Argv(1) : "cylinder";
+    const ShapeKind kind   = q_strcasecmp(name, "sphere") == 0    ? ShapeKind::Sphere
+                             : q_strcasecmp(name, "capsule") == 0 ? ShapeKind::Capsule
+                                                                  : ShapeKind::Cylinder;
+    const double    radius = za::max(Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 44.0, 4.0);
+    const double    length = za::max(Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 64.0, 8.0);
+    const int       detail = za::clamp(Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 2, 1, 4);
+    Carve           s      = carveFromView(player, kind, radius, length);
+    if (kind != ShapeKind::Sphere)
+    {
+        const glm::dvec3 into = aim(player).fwd * (length * 0.5 - 8.0);
+        s.a += into;
+        s.b += into;
+    }
+    WorldCarveStats st;
+    if (!carveWorld(s, detail, st))
+    {
+        return;
+    }
+    Con_Printf(
+        "deform: carved the world (%s r=%g len=%g) -- %d world brushes promoted into %d (%d unbreakable) in "
+        "%.1f ms; %d brushes cut into %d in %.1f ms\n",
+        shapeName(kind),
+        radius,
+        length,
+        st.promoted,
+        st.pieces,
+        st.locked,
+        st.promoteMs,
+        st.cut,
+        st.made,
+        st.cutMs);
+}
+
 } // namespace
+
+bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep)
+{
+    st = WorldCarveStats{};
+    if (!sv.active || !sv.worldmodel)
+    {
+        return false;
+    }
+    if (promoteStep)
+    {
+        // The region: the shape's bounds and a margin, its sides on 8k+4 (the maps' brushes on 8 and 16: no sliver of
+        // a brush is left under a unit between a side and a face).
+        glm::dvec3 lo{}, hi{};
+        shapeBounds(s, lo, hi);
+        for (int i = 0; i < 3; ++i)
+        {
+            lo[i] = glm::floor((lo[i] - 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
+            hi[i] = glm::ceil((hi[i] + 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
+        }
+        geomod::PromoteStats ps;
+        if (!geomod::promote(lo, hi, ps))
+        {
+            return false;
+        }
+        st.promoted  = ps.promoted;
+        st.pieces    = ps.pieces;
+        st.locked    = ps.locked;
+        st.promoteMs = ps.ms;
+    }
+    if (cutStep)
+    {
+        const double          t0 = Sys_DoubleTime();
+        const progs::ServerVm vm;
+        st.cut   = carve(s, detail, st.made);
+        st.cutMs = (Sys_DoubleTime() - t0) * 1000.0;
+    }
+    return true;
+}
 
 void registerCommands()
 {
@@ -661,6 +757,7 @@ void registerCommands()
     Cmd_AddCommand("vr_test_carve_sphere", carveSphere_f);
     Cmd_AddCommand("vr_test_carve_capsule", carveCapsule_f);
     Cmd_AddCommand("vr_test_carve_cylinder", carveCylinder_f);
+    Cmd_AddCommand("vr_test_carve_world", carveWorld_f);
 }
 
 // The explosions' carve (vr_deform.hpp): a sphere at the blast's point of impact, its radius

@@ -25,6 +25,7 @@
 #include "world.h"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 namespace qvr::hull
 {
@@ -179,5 +180,42 @@ struct LocalHold
 
 // VR_ClientPreMove: vr_hull_walktest's random walk drives the first player (a test aid; nothing when not running).
 void walkTestFrame(edict_t* ent);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The world carved (Path 3: vr_geomod.cpp; docs/vr-port/DEFORMATION.md, "Path 3"). The server map's own solid leaves
+// (the world model's, not its submodels') as the brushes this file rebuilt; a carve promotes those in a box to runtime
+// brushes, and the world's traces and contents that reach a promoted box then meet each promoted brush less the boxes.
+// Main thread; all of them nothing (0, false, -1) without a server map.
+
+// How many world solid brushes there are; one of them: its leaf's contents (CONTENTS_SOLID or CONTENTS_SKY), its bounds,
+// and its faces with area (the bevels left out), each f(outward normal, distance, its winding's points, their count).
+[[nodiscard]] int worldSolidCount();
+bool              worldSolid(int                                                                                    i,
+                             int&                                                                                   contents,
+                             glm::dvec3&                                                                            lo,
+                             glm::dvec3&                                                                            hi,
+                             za::FunctionRef<void(const glm::dvec3& n, double d, const glm::dvec3* pts, int count)> f);
+// The world solid brush whose leaf holds p (-1: that leaf is not solid, or lost its brush as a sliver), and the leaf's
+// contents.
+[[nodiscard]] int worldSolidAt(const glm::dvec3& p, int& contents);
+// The box the brushes were cut to (the world's bounds and a 64-unit margin): a brush reaching it is the map's outside.
+void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi);
+// The carve: `brushes` (world solid brushes) taken away inside `boxes` (lo, hi pairs) -- each met as its pieces outside
+// them from now on, by the traces and contents below. Replaces the last call's; empty lists: nothing carved.
+void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// Whether the box lo..hi meets a carved box (cheap: SV_Move asks it for every world trace).
+[[nodiscard]] bool carvedReach(const glm::vec3& lo, const glm::vec3& hi);
+// The world's trace with the carve (Quake 2's box sweep against its brushes, Quake's trace results; a zero-length move
+// is the box's overlap test): mins..maxs from start to end; `clips`: the recovered clip brushes too (a body's box, not
+// a point's line). False without a server map.
+bool carvedTrace(const glm::vec3& start,
+                 const glm::vec3& mins,
+                 const glm::vec3& maxs,
+                 const glm::vec3& end,
+                 bool             clips,
+                 trace_t&         trace);
+// The world's contents at p with the carve: false if p is in no carved box (hull 0's leaf then, as compiled); else
+// the leaf's, a carved brush's leaf solid only within its pieces.
+bool carvedContents(const glm::vec3& p, int& contents);
 
 } // namespace qvr::hull

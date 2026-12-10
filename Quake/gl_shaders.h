@@ -537,6 +537,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	CF_USE_POLYGON_OFFSET = 1u,\n"\
 "	CF_USE_FULLBRIGHT = 2u,\n"\
 "	CF_NOLIGHTMAP = 4u,\n"\
+"	QVR_CF_WORLD_STATIC = 0x40000000u, // QVR: set by the world vertex shader on the world's own faces, not its brush models' (the carved world's discard: vr/vr_geomod.cpp)\n"\
 "	CF_SPECMAP = 64u // QVR: a specular map (vr/vr_extmaps.cpp; 8 to 32: the liquid's kind)\n"\
 ";\n"\
 "\n"\
@@ -767,10 +768,12 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	out_grimepages = in_grime.zw; // QVR\n"
 "	out_depth = gl_Position.w;\n"
 "	out_coord = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * vec2(LIGHT_TILES_X, LIGHT_TILES_Y);\n"
+// QVR BEGIN: w-multiplied coordinates (ES); the world's own faces flagged (the carved world's discard)
 "#ifdef QVR_NOPERSP_W // QVR\n"
 "	out_coord *= gl_Position.w;\n"
 "#endif\n"
-"	out_flags = call.flags;\n"
+"	out_flags = call.flags | (instance.retro.w > 1.5 ? QVR_CF_WORLD_STATIC : 0u);\n" // QVR: the world's own faces (R_InitBModelInstance's retro.w 2): the carved world's discard (QVR_WORLD_HOLES_DISCARD)
+// QVR END
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_WATER) "\n"
 "	out_alpha = instance.alpha < 0.0 ? call.wateralpha : instance.alpha;\n"
 "#else\n"
@@ -854,6 +857,8 @@ QVR_WORLD_DEPTH_FS_MAIN;
 static const char world_depth_holes_fragment_shader[] =
 QVR_WORLD_HOLES_BUFFER
 "\n"
+"const uint QVR_CF_WORLD_STATIC = 0x40000000u; // (WORLD_CALLDATA_BUFFER's: the carved world's boxes, vr/vr_geomod.cpp)\n"
+"layout(location=0) flat in uint in_flags;\n"
 "layout(location=2) in vec3 in_pos;\n"
 "layout(location=0) out vec4 qvr_holes_depth;\n"
 "\n"

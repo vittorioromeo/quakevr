@@ -1,0 +1,846 @@
+// vr_geomod_test.cpp -- the carved world's self-test and dump (vr_geomod.hpp; Misc/quakevr/geomod_test.sh).
+//
+// vr_geomod_test <phase>, on a stock map (e1m1), each phase ending on "geomod_<phase>: N passed, M failed":
+//   find    -- a real world wall between two open spaces: from the player and the map's items, along the player's
+//              yaw (the way +forward walks him), a flat breakable wall 4..64 thick with the same floor on both sides
+//              and room for a player before and behind it. Remembered for the later phases (and across a load).
+//   carve   -- before: a player box from before the wall to behind it is stopped; then a cylinder (radius 44, its
+//              flat bottom on the floor) carved through it (deform::carveWorld) and: the box goes through start to end,
+//              step by step never starting in solid (SV_TestEntityPosition's test) with the player's narrowed box and
+//              Quake's; a box beside the hole is still stopped; the crater's contents are empty, the wall's beside it
+//              solid; a shot passes the hole and not the wall beside it; no runtime brush is left in the crater; the
+//              pieces are textured as the wall.
+//   overlap -- a second carve beside the first, overlapping it: the regions compose (the second promotes only its
+//              new part), both holes walkable, the wall beside them solid.
+//   outside -- a carve on the floor before the wall (the map's outside under it): it stays (unbreakable): solid,
+//              the floor where it was, no brush cut.
+//   place   -- the player put before the hole (the script then holds +forward); walked -- he is past the wall.
+//   check   -- after a save's load: the boxes back, the hole still walkable, the wall beside it still solid.
+// vr_geomod_dump: the boxes, the classification's counts, the world pieces.
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "strl_fn.h"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_brushes.hpp"
+#include "vr_deform.hpp"
+#include "vr_hull.hpp"
+#include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_geomod.hpp"
+
+namespace qvr::geomod
+{
+namespace
+{
+
+// The hole: a 12-sided cylinder of radius 48 round a spine 32 over the floor -- a box standing on the floor (32 wide,
+// 56 tall) fits inside it with 11 units to spare; its bottom dips 16 under the floor (a round hole flush with the floor
+// cannot hold a box), cut where the floor is breakable.
+constexpr double holeRadius = 48.0;
+constexpr double holeLift   = 32.0;
+constexpr double standLift  = 0.25; // the walk's box a quarter unit over the floor
+
+// The wall the test found (the test's own: kept across a load, as the check phase reads it after one).
+struct Wall
+{
+    bool       found = false;
+    glm::dvec3 face{0.0};           // on the wall's near face, at the hole's height
+    glm::dvec3 dir{1.0, 0.0, 0.0};  // into the wall (horizontal, unit)
+    glm::dvec3 side{0.0, 1.0, 0.0}; // along it
+    double     thick = 0.0, floorZ = 0.0;
+    glm::dvec3 before{0.0}, behind{0.0}; // a player's origin 40 before the wall, 40 behind it
+    int        boxes = 0;                // the carves' boxes so far (check: as many after the load)
+};
+Wall wall;        // seat-shared: the self-test's wall (one server)
+int  rejected[8]; // seat-shared: the search's rejections by step (find's report)
+
+[[nodiscard]] trace_t move(const glm::dvec3& a, const glm::dvec3& b, const float* mins, const float* maxs, int type, edict_t* pass)
+{
+    vec3_t s{float(a.x), float(a.y), float(a.z)}, e{float(b.x), float(b.y), float(b.z)};
+    vec3_t mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
+    return SV_Move(s, mn, mx, e, type, pass);
+}
+
+[[nodiscard]] trace_t line(const glm::dvec3& a, const glm::dvec3& b, edict_t* pass)
+{
+    const float zero[3]{0.f, 0.f, 0.f};
+    return move(a, b, zero, zero, MOVE_NOMONSTERS, pass);
+}
+
+[[nodiscard]] int contentsAt(const glm::dvec3& p)
+{
+    vec3_t v{float(p.x), float(p.y), float(p.z)};
+    return SV_PointContents(v);
+}
+
+[[nodiscard]] double floorUnder(const glm::dvec3& p, edict_t* pass, bool& ok)
+{
+    const trace_t t = line(p, p - glm::dvec3{0.0, 0.0, 256.0}, pass);
+    ok              = t.fraction < 1.f && t.plane.normal[2] > 0.99f;
+    if (!ok && developer.value)
+    {
+        Con_Printf("geomod: no floor under (%.0f %.0f %.0f): fraction %.3f normal z %.2f startsolid %d ent %d\n",
+                   p.x,
+                   p.y,
+                   p.z,
+                   t.fraction,
+                   t.plane.normal[2],
+                   t.startsolid,
+                   t.ent ? NUM_FOR_EDICT(t.ent) : -1);
+    }
+    return t.endpos[2];
+}
+
+[[nodiscard]] int kindAt(const glm::dvec3& p)
+{
+    int c = 0;
+    return kindOf(hull::worldSolidAt(p, c));
+}
+
+// A wall from `start` along `dir`, if it is one the test can use.
+bool wallFrom(const glm::dvec3& start, const glm::dvec3& dir, edict_t* player, const float* mins, const float* maxs)
+{
+    bool         ok = false;
+    const double F  = floorUnder(start + glm::dvec3{0.0, 0.0, 8.0}, player, ok);
+    if (!ok)
+    {
+        ++rejected[0];
+        return false;
+    }
+    const glm::dvec3 eye{start.x, start.y, F + holeLift};
+    const trace_t    t = line(eye, eye + dir * 600.0, player);
+    if (t.fraction >= 1.f || t.startsolid || t.ent != qcvm->edicts)
+    {
+        ++rejected[1];
+        return false;
+    }
+    const glm::dvec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
+    const glm::dvec3 H{t.endpos[0], t.endpos[1], t.endpos[2]};
+    if (glm::dot(n, -dir) < 0.99 || glm::length(H - eye) < 64.0)
+    {
+        ++rejected[2];
+        return false;
+    }
+    double thick = 0.0;
+    for (double d = 0.5; d <= 256.0; d += 0.5)
+    {
+        if (contentsAt(H + dir * d) != CONTENTS_SOLID)
+        {
+            thick = d;
+            break;
+        }
+    }
+    if (thick < 4.0)
+    {
+        ++rejected[3];
+        return false;
+    }
+    const glm::dvec3 side = glm::normalize(glm::cross(dir, glm::dvec3{0.0, 0.0, 1.0}));
+    // Flat: the near face where the hole and the box beside it go, and solid through to the far face there.
+    for (const double o : {-72.0, -40.0, 0.0, 40.0, 72.0})
+    {
+        for (const double z : {F + 8.0, F + holeLift, F + holeLift + holeRadius + 4.0})
+        {
+            const glm::dvec3 p{H.x + side.x * o, H.y + side.y * o, z};
+            const trace_t    s = line(p - dir * 16.0, p + dir * 16.0, player);
+            if (s.fraction >= 1.f || za::abs(glm::dot(glm::dvec3{s.endpos[0], s.endpos[1], s.endpos[2]} - p, dir)) > 0.5)
+            {
+                ++rejected[4];
+                return false;
+            }
+            if (contentsAt(p + dir * (thick * 0.5)) != CONTENTS_SOLID || kindAt(p + dir * (thick * 0.5)) != 0)
+            {
+                ++rejected[5];
+                return false;
+            }
+        }
+    }
+    // The far face flat where the two holes' walks go (the overlap phase's second hole 30 to the side): the same
+    // thickness there.
+    for (const double o : {-16.0, 0.0, 16.0, 14.0, 30.0, 46.0})
+    {
+        for (const double z : {F + holeLift, F + holeLift + 24.0})
+        {
+            const glm::dvec3 p{H.x + side.x * o, H.y + side.y * o, z};
+            if (contentsAt(p + dir * (thick - 1.0)) != CONTENTS_SOLID ||
+                contentsAt(p + dir * (thick + 1.0)) == CONTENTS_SOLID)
+            {
+                ++rejected[4];
+                return false;
+            }
+        }
+    }
+    glm::dvec3   before{H.x - dir.x * 40.0, H.y - dir.y * 40.0, F + 24.0 + standLift};
+    glm::dvec3   behind{H.x + dir.x * (thick + 40.0), H.y + dir.y * (thick + 40.0), F + 24.0 + standLift};
+    const double F2 = floorUnder(behind, player, ok);
+    if (!ok || za::abs(F2 - F) > 16.0)
+    {
+        ++rejected[6];
+        return false;
+    }
+    // (a step up or down to the floor behind: both ends at the higher floor, the box floating over the lower one)
+    before.z = behind.z = za::max(F, F2) + 24.0 + standLift;
+    for (const glm::dvec3& p : {before, behind})
+    {
+        if (move(p, p, mins, maxs, MOVE_NORMAL, player).startsolid)
+        {
+            ++rejected[7];
+            return false;
+        }
+    }
+    // Floor all the way up to either face (no pit or ledge before the wall), at the floors found.
+    for (double d = 0.0; d <= 40.0; d += 8.0)
+    {
+        bool         okA = false, okB = false;
+        const double FA = floorUnder(glm::dvec3{H.x, H.y, F + 8.0} - dir * (40.0 - d), player, okA);
+        const double FB = floorUnder(glm::dvec3{H.x, H.y, F2 + 8.0} + dir * (thick + 40.0 - d), player, okB);
+        if (!okA || !okB || za::abs(FA - F) > 0.1 || za::abs(FB - F2) > 0.1)
+        {
+            ++rejected[6];
+            return false;
+        }
+    }
+    // The way up to either face clear (a crate or a monster there is not the wall's to answer for).
+    const glm::dvec3 nearStop = glm::dvec3{H.x, H.y, before.z} - dir * 17.0;
+    const glm::dvec3 farStop  = glm::dvec3{H.x, H.y, behind.z} + dir * (thick + 17.0);
+    if (move(before, nearStop, mins, maxs, MOVE_NORMAL, player).fraction < 1.f ||
+        move(behind, farStop, mins, maxs, MOVE_NORMAL, player).fraction < 1.f)
+    {
+        ++rejected[7];
+        return false;
+    }
+    wall.found  = true;
+    wall.face   = glm::dvec3{H.x, H.y, F + holeLift};
+    wall.dir    = dir;
+    wall.side   = side;
+    wall.thick  = thick;
+    wall.floorZ = F;
+    wall.before = before;
+    wall.behind = behind;
+    return true;
+}
+
+bool findWall(edict_t* player)
+{
+    wall = Wall{};
+    for (int& r : rejected)
+    {
+        r = 0;
+    }
+    vec3_t f{}, r{}, up{};
+    vec3_t yaw{0.f, player->v.angles[1], 0.f};
+    AngleVectors(yaw, f, r, up);
+    const glm::dvec3       dirs[5] = {glm::normalize(glm::dvec3{f[0], f[1], 0.0}),
+                                      glm::dvec3{1.0, 0.0, 0.0},
+                                      glm::dvec3{0.0, 1.0, 0.0},
+                                      glm::dvec3{-1.0, 0.0, 0.0},
+                                      glm::dvec3{0.0, -1.0, 0.0}};
+    za::Vector<glm::dvec3> starts;
+    starts.pushBack(glm::dvec3{player->v.origin[0], player->v.origin[1], player->v.origin[2]});
+    for (int i = 1; i < qcvm->num_edicts; ++i)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e->free)
+        {
+            continue;
+        }
+        const char* klass  = PR_GetString(e->v.classname);
+        const bool  placed = e->v.origin[0] != 0.f || e->v.origin[1] != 0.f || e->v.origin[2] != 0.f;
+        if (placed && (strncmp(klass, "item_", 5) == 0 || strncmp(klass, "weapon_", 7) == 0 ||
+                       strncmp(klass, "info_", 5) == 0 || strncmp(klass, "monster_", 8) == 0))
+        {
+            // (its spot and a grid round it, 64 apart out to 256: walls seen square from all over its room; a spot in
+            // the solid finds no floor and is skipped)
+            const glm::dvec3 o{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+            for (double dx = -512.0; dx <= 512.0; dx += 64.0)
+            {
+                for (double dy = -512.0; dy <= 512.0; dy += 64.0)
+                {
+                    starts.pushBack(o + glm::dvec3{dx, dy, 0.0});
+                }
+            }
+        }
+    }
+    Wall best;
+    for (const glm::dvec3& dir : dirs)
+    {
+        for (const glm::dvec3& s : starts)
+        {
+            // (the thinnest wall found: a hole, not a tunnel)
+            if (wallFrom(s, dir, player, player->v.mins, player->v.maxs) && (!best.found || wall.thick < best.thick))
+            {
+                best = wall;
+            }
+            wall = Wall{};
+        }
+    }
+    if (best.found)
+    {
+        wall = best;
+        return true;
+    }
+    Con_Printf(
+        "geomod: no wall: %d starts; rejected: no floor %d, no hit %d, slanted %d, thick %d, not flat %d, "
+        "unbreakable %d, floors differ %d, no room %d\n",
+        static_cast<int>(starts.size()),
+        rejected[0],
+        rejected[1],
+        rejected[2],
+        rejected[3],
+        rejected[4],
+        rejected[5],
+        rejected[6],
+        rejected[7]);
+    return false;
+}
+
+[[nodiscard]] deform::Carve holeAt(const glm::dvec3& centre)
+{
+    deform::Carve s;
+    s.kind   = deform::ShapeKind::Cylinder;
+    s.radius = holeRadius;
+    s.a      = centre - wall.dir * 16.0;
+    s.b      = centre + wall.dir * (wall.thick + 16.0);
+    return s;
+}
+
+// The box goes from `a` to `b` whole, and in steps of 2 units never starting in solid nor stopping.
+bool walks(const glm::dvec3& a, const glm::dvec3& b, const float* mins, const float* maxs, edict_t* pass, const char* what)
+{
+    const trace_t whole = move(a, b, mins, maxs, MOVE_NORMAL, pass);
+    bool          ok    = whole.fraction >= 1.f && !whole.startsolid && !whole.allsolid;
+    const double  len   = glm::length(b - a);
+    for (double d = 0.0; ok && d < len; d += 2.0)
+    {
+        const glm::dvec3 p = a + (b - a) * (d / len);
+        const glm::dvec3 q = a + (b - a) * (za::min(d + 2.0, len) / len);
+        ok                 = !move(p, p, mins, maxs, MOVE_NORMAL, pass).startsolid;
+        const trace_t s    = move(p, q, mins, maxs, MOVE_NORMAL, pass);
+        ok                 = ok && s.fraction >= 1.f && !s.startsolid;
+        if (!ok)
+        {
+            Con_Printf("geomod: %s stopped at %.1f of %.1f\n", what, d, len);
+        }
+    }
+    if (!ok && whole.fraction < 1.f)
+    {
+        Con_Printf(
+            "geomod: %s: the whole move stops at %.2f (startsolid %d) at (%.1f %.1f %.1f) normal (%.2f %.2f %.2f) "
+            "ent %d; from (%.1f %.1f %.1f) to (%.1f %.1f %.1f)\n",
+            what,
+            whole.fraction,
+            whole.startsolid,
+            whole.endpos[0],
+            whole.endpos[1],
+            whole.endpos[2],
+            whole.plane.normal[0],
+            whole.plane.normal[1],
+            whole.plane.normal[2],
+            whole.ent ? NUM_FOR_EDICT(whole.ent) : -1,
+            a.x,
+            a.y,
+            a.z,
+            b.x,
+            b.y,
+            b.z);
+        if (whole.ent && whole.ent != qcvm->edicts)
+        {
+            const edict_t* e = whole.ent;
+            Con_Printf("geomod: ... it is a %s, (%.1f %.1f %.1f) .. (%.1f %.1f %.1f)\n",
+                       PR_GetString(e->v.classname),
+                       e->v.absmin[0],
+                       e->v.absmin[1],
+                       e->v.absmin[2],
+                       e->v.absmax[0],
+                       e->v.absmax[1],
+                       e->v.absmax[2]);
+        }
+    }
+    return ok;
+}
+
+bool blocked(const glm::dvec3& offset, edict_t* player)
+{
+    return move(wall.before + offset, wall.behind + offset, player->v.mins, player->v.maxs, MOVE_NORMAL, player).fraction <
+           1.f;
+}
+
+[[nodiscard]] bool anyPieceHolds(const glm::dvec3& p)
+{
+    bool held = false;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        bool in = true;
+        for (const brushes::Face& f : b.faces)
+        {
+            in = in && glm::dot(p, f.normal) - f.dist < -0.01;
+        }
+        held = held || in;
+    });
+    return held;
+}
+
+void printWall()
+{
+    Con_Printf("geomod: wall at (%.0f %.0f %.0f) dir (%.2f %.2f) thick %.1f floor %.1f\n",
+               wall.face.x,
+               wall.face.y,
+               wall.face.z,
+               wall.dir.x,
+               wall.dir.y,
+               wall.thick,
+               wall.floorZ);
+}
+
+// The hole at `centre` (offset along the wall) is open: walkable both ways with both boxes, its middle empty, a shot
+// passes; no brush in the crater.
+void holeOpen(testkit::Tally& t, const char* name, const glm::dvec3& offset, edict_t* player)
+{
+    const float q1mins[3]{-16.f, -16.f, -24.f}, q1maxs[3]{16.f, 16.f, 32.f};
+    t.check(walks(wall.before + offset, wall.behind + offset, player->v.mins, player->v.maxs, player, "the player's box"),
+            name,
+            "the player's box walks through the hole start to end, never starting in solid");
+    t.check(walks(wall.behind + offset, wall.before + offset, player->v.mins, player->v.maxs, player, "the way back"),
+            name,
+            "... and back");
+    t.check(walks(wall.before + offset, wall.behind + offset, q1mins, q1maxs, nullptr, "Quake's box"),
+            name,
+            "Quake's 32 box (no narrowing) walks through it too");
+    const glm::dvec3 mid = wall.face + offset + wall.dir * (wall.thick * 0.5);
+    t.check(contentsAt(mid) == CONTENTS_EMPTY, name, "the crater's middle is empty (SV_PointContents)");
+    const trace_t shot = line(wall.before + offset + glm::dvec3{0.0, 0.0, 20.0},
+                              wall.behind + offset + glm::dvec3{0.0, 0.0, 20.0},
+                              player);
+    t.check(shot.fraction >= 1.f, name, "a shot passes through the hole");
+    bool clear = true;
+    for (const double d : {0.1, 0.5, 0.9})
+    {
+        for (const glm::dvec3& o : {glm::dvec3{0.0}, wall.side * 30.0, wall.side * -30.0, glm::dvec3{0.0, 0.0, 30.0}})
+        {
+            clear = clear && !anyPieceHolds(wall.face + offset + wall.dir * (wall.thick * d) + o);
+        }
+    }
+    t.check(clear, name, "no runtime brush is left in the crater");
+}
+
+// The wall beside the holes still stands: a box and a shot stopped, solid inside it.
+void wallStands(testkit::Tally& t, const char* name, double sideOffset, edict_t* player)
+{
+    const glm::dvec3 o = wall.side * sideOffset;
+    t.check(blocked(o, player), name, "a box beside the hole is still stopped by the wall");
+    const trace_t shot = line(wall.before + o + glm::dvec3{0.0, 0.0, 20.0}, wall.behind + o + glm::dvec3{0.0, 0.0, 20.0}, player);
+    t.check(shot.fraction < 1.f, name, "a shot beside the hole hits the wall");
+    const double inside = sideOffset > 0.0 ? sideOffset - 8.0 : sideOffset + 8.0; // (52 or 60: in the box or past it)
+    for (const double s : {inside, sideOffset})
+    {
+        const glm::dvec3 p = wall.face + wall.side * s + wall.dir * (wall.thick * 0.5);
+        t.check(contentsAt(p) == CONTENTS_SOLID, name, "the wall beside the crater is solid (SV_PointContents)");
+    }
+}
+
+QVR_DEBUG_CMD void test_f()
+{
+    if (!sv.active || !sv.worldmodel)
+    {
+        Con_Printf("geomod: no local game\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t*              player = progs::playerEdict();
+    if (!player)
+    {
+        Con_Printf("geomod: no player\n");
+        return;
+    }
+    const char*    phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "carve";
+    char           name[64];
+    testkit::Tally t;
+    q_snprintf(name, sizeof(name), "geomod_%s", phase);
+
+    if (!strcmp(phase, "find") || (!wall.found && !strcmp(phase, "carve")))
+    {
+        if (!t.check(findWall(player), name, "a wall between two open spaces found"))
+        {
+            t.verdict(name);
+            return;
+        }
+        printWall();
+        // The way cleared: solid entities in the corridor through the wall (a physics crate settling into it) are
+        // removed, so the walks answer for the world alone.
+        const glm::dvec3 clo     = glm::min(wall.before, wall.behind) - glm::dvec3{80.0, 80.0, 48.0};
+        const glm::dvec3 chi     = glm::max(wall.before, wall.behind) + glm::dvec3{80.0, 80.0, 96.0};
+        int              cleared = 0;
+        for (int i = 1; i < qcvm->num_edicts; ++i)
+        {
+            edict_t* e = EDICT_NUM(i);
+            if (e->free || e == player || int(e->v.solid) == SOLID_NOT || int(e->v.solid) == SOLID_TRIGGER ||
+                brushes::ofEntity(NUM_FOR_EDICT(e)) != 0)
+            {
+                continue;
+            }
+            if (e->v.absmin[0] < chi.x && e->v.absmin[1] < chi.y && e->v.absmin[2] < chi.z && e->v.absmax[0] > clo.x &&
+                e->v.absmax[1] > clo.y && e->v.absmax[2] > clo.z)
+            {
+                ED_Free(e);
+                ++cleared;
+            }
+        }
+        Con_Printf("geomod: %d entities cleared from the way\n", cleared);
+        if (!strcmp(phase, "find"))
+        {
+            t.verdict(name);
+            return;
+        }
+    }
+    if (!wall.found)
+    {
+        t.check(false, name, "no wall (run vr_geomod_test find first)");
+        t.verdict(name);
+        return;
+    }
+
+    if (!strcmp(phase, "carve"))
+    {
+        t.check(blocked(glm::dvec3{0.0}, player), name, "before: the wall stops a player's box");
+        deform::WorldCarveStats st;
+        const bool              carved = deform::carveWorld(holeAt(wall.face), 2, st);
+        Con_Printf(
+            "geomod: carve -- %d world brushes promoted into %d (%d unbreakable) in %.1f ms; %d cut into %d in "
+            "%.1f ms\n",
+            st.promoted,
+            st.pieces,
+            st.locked,
+            st.promoteMs,
+            st.cut,
+            st.made,
+            st.cutMs);
+        t.check(carved && st.promoted > 0 && st.pieces > 0, name, "the wall's brushes promoted");
+        t.check(st.cut > 0 && st.made > 0, name, "the promoted pieces cut");
+        wall.boxes = boxCount();
+        holeOpen(t, name, glm::dvec3{0.0}, player);
+        wallStands(t, name, 72.0, player);
+        wallStands(t, name, -72.0, player);
+        // The crater's faces: the wall's texture (no "base" fallback on any world piece).
+        int bare = 0, pieces = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (!isWorldPiece(b.group))
+            {
+                return;
+            }
+            ++pieces;
+            for (const brushes::Face& f : b.faces)
+            {
+                bare += q_strcasecmp(f.texture, "base") == 0 ? 1 : 0;
+            }
+        });
+        Con_Printf("geomod: %d world pieces now, %d brushes in all\n", pieces, brushes::count());
+        t.check(pieces > 0 && bare == 0, name, "every world piece's face has a map texture");
+    }
+    else if (!strcmp(phase, "overlap"))
+    {
+        const glm::dvec3 shift = wall.side * 30.0;
+        // The promotion alone first: its new pieces must all lie outside the first carve's box (composed: what was
+        // promoted already is not promoted again).
+        glm::vec3 lo1{}, hi1{};
+        box(0, lo1, hi1);
+        za::Vector<int> before;
+        brushes::forEach([&](const brushes::Brush& b) { before.pushBack(b.id); });
+        deform::WorldCarveStats st;
+        const bool              promoted = deform::carveWorld(holeAt(wall.face + shift), 2, st, true, false);
+        Con_Printf("geomod: overlap -- %d world brushes met, %d pieces made (%d unbreakable)\n",
+                   st.promoted,
+                   st.pieces,
+                   st.locked);
+        t.check(promoted && boxCount() == wall.boxes + 1 && st.pieces > 0, name, "the second carve promoted its own part");
+        int again = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            for (const int id : before)
+            {
+                if (id == b.id)
+                {
+                    return;
+                }
+            }
+            glm::dvec3 lo{}, hi{};
+            if (brushes::bounds(b, lo, hi) && lo.x < hi1.x - 0.5 && lo.y < hi1.y - 0.5 && lo.z < hi1.z - 0.5 &&
+                hi.x > lo1.x + 0.5 && hi.y > lo1.y + 0.5 && hi.z > lo1.z + 0.5)
+            {
+                ++again;
+            }
+        });
+        t.check(again == 0, name, "the regions compose: nothing in the first box promoted again");
+        const bool cut = deform::carveWorld(holeAt(wall.face + shift), 2, st, false, true);
+        Con_Printf("geomod: overlap -- %d cut into %d in %.1f ms\n", st.cut, st.made, st.cutMs);
+        t.check(cut && st.cut > 0, name, "the second hole cut");
+        wall.boxes = boxCount();
+        holeOpen(t, name, glm::dvec3{0.0}, player);
+        holeOpen(t, name, shift, player);
+        wallStands(t, name, -72.0, player);
+    }
+    else if (!strcmp(phase, "outside"))
+    {
+        // An outside wall: an unbreakable world brush's upright face with open space before it (a point 32 out of the
+        // face's middle empty), the nearest to the found wall.
+        glm::dvec3 hit{0.0}, inward{0.0};
+        double     best = 1e30;
+        for (int i = 0; i < hull::worldSolidCount(); ++i)
+        {
+            if (kindOf(i) != 1)
+            {
+                continue;
+            }
+            int        c = 0;
+            glm::dvec3 lo{}, hi{};
+            (void)hull::worldSolid(i,
+                                   c,
+                                   lo,
+                                   hi,
+                                   [&](const glm::dvec3& n, double, const glm::dvec3* pts, int count)
+            {
+                if (za::abs(n.z) > 0.01 || count < 3)
+                {
+                    return;
+                }
+                glm::dvec3 m{0.0};
+                for (int k = 0; k < count; ++k)
+                {
+                    m += pts[k];
+                }
+                m /= double(count);
+                const double dist = glm::length(m - wall.face);
+                if (dist < best && contentsAt(m + n * 32.0) == CONTENTS_EMPTY &&
+                    contentsAt(m - n * 4.0) == CONTENTS_SOLID && kindAt(m - n * 4.0) == 1)
+                {
+                    best   = dist;
+                    hit    = m;
+                    inward = -n;
+                }
+            });
+        }
+        t.check(best < 1e29, name, "an outside wall facing open space found");
+        if (best < 1e29)
+        {
+            Con_Printf("geomod: outside wall at (%.0f %.0f %.0f), %.0f from the wall\n", hit.x, hit.y, hit.z, best);
+            deform::Carve s;
+            s.kind   = deform::ShapeKind::Sphere;
+            s.radius = 24.0;
+            s.a = s.b = hit;
+            deform::WorldCarveStats st;
+            const bool              carved = deform::carveWorld(s, 2, st);
+            Con_Printf("geomod: outside -- %d world brushes met, %d pieces (%d unbreakable); %d cut\n",
+                       st.promoted,
+                       st.pieces,
+                       st.locked,
+                       st.cut);
+            wall.boxes = boxCount();
+            t.check(carved && st.locked > 0, name, "the carve promoted the outside wall as unbreakable");
+            const glm::dvec3 in = hit + inward * 4.0;
+            t.check(contentsAt(in) == CONTENTS_SOLID, name, "the wall is still solid where the sphere was");
+            const trace_t s1 = line(hit - inward * 32.0, hit + inward * 8.0, player);
+            t.check(s1.fraction < 1.f && glm::length(glm::dvec3{s1.endpos[0], s1.endpos[1], s1.endpos[2]} - hit) < 1.0,
+                    name,
+                    "a shot at it still stops on its face");
+        }
+    }
+    else if (!strcmp(phase, "place") || !strcmp(phase, "placeback"))
+    {
+        // Before the hole facing it; placeback: behind it, 96 back, facing it from the other side (the screenshots).
+        const bool       back = phase[5] == 'b';
+        const glm::dvec3 at   = back ? wall.behind + wall.dir * 56.0 : wall.before;
+        const glm::dvec3 face = back ? -wall.dir : wall.dir;
+        player->v.origin[0]   = float(at.x);
+        player->v.origin[1]   = float(at.y);
+        player->v.origin[2]   = float(at.z + 1.0);
+        player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
+        player->v.angles[0] = player->v.angles[2] = 0.f;
+        player->v.angles[1]                       = float(glm::degrees(glm::atan(face.y, face.x)));
+        player->v.v_angle[0] = player->v.v_angle[2] = 0.f;
+        player->v.v_angle[1]                        = player->v.angles[1];
+        player->v.fixangle                          = 1.f;
+        SV_LinkEdict(player, false);
+        t.check(!move(at, at, player->v.mins, player->v.maxs, MOVE_NORMAL, player).startsolid,
+                name,
+                back ? "the player stands behind the hole" : "the player stands before the hole");
+    }
+    else if (!strcmp(phase, "light"))
+    {
+        // The pieces' light once baked (run it a few hundred frames after the carve): the wall's two faces and the
+        // crater's inner faces lit, none black (the bake's occlusion and contents read the carved world, not the
+        // compiled one the crater is inside of).
+        const double nearDist = glm::dot(wall.face, -wall.dir), farDist = glm::dot(wall.face, wall.dir) + wall.thick;
+        double       sum[3]{}, lo[3]{1e9, 1e9, 1e9};
+        int          n[3]{}, unbaked = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (b.group != worldGroup)
+            {
+                return;
+            }
+            // (the faces that show: open space 2 off the middle of their polygon -- not a face between two pieces, nor
+            // one against the hidden world past the box)
+            za::Vector<int> shows;
+            brushes::forEachPolygon(b,
+                                    [&](int face, const glm::dvec3* pts, int count)
+            {
+                glm::dvec3 c{0.0};
+                for (int i = 0; i < count; ++i)
+                {
+                    c += pts[i] / static_cast<double>(count);
+                }
+                const glm::dvec3 o = c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0;
+                if (contentsAt(o) == CONTENTS_EMPTY)
+                {
+                    shows.pushBack(face);
+                }
+            });
+            for (za::SizeT k = 0; k < b.faces.size(); ++k)
+            {
+                bool seen = false;
+                for (const int s : shows)
+                {
+                    seen = seen || s == static_cast<int>(k);
+                }
+                if (!seen)
+                {
+                    continue;
+                }
+                const brushes::Face& f    = b.faces[k];
+                int                  kind = -1; // 0 the near face, 1 the far face, 2 the crater's
+                if (glm::dot(f.normal, -wall.dir) > 0.99 && za::abs(f.dist - nearDist) < 0.5)
+                {
+                    kind = 0;
+                }
+                else if (glm::dot(f.normal, wall.dir) > 0.99 && za::abs(f.dist - farDist) < 1.0)
+                {
+                    kind = 1;
+                }
+                else if (za::abs(glm::dot(f.normal, wall.dir)) < 0.01 && za::abs(f.normal.z) < 0.99)
+                {
+                    kind = 2; // (a side of the 12-gon: across the wall's way, not the floor or top)
+                }
+                double mean  = 0.0;
+                bool   baked = false;
+                if (kind < 0 || !brushes::faceLight(b.id, static_cast<int>(k), mean, baked))
+                {
+                    continue;
+                }
+                unbaked += baked ? 0 : 1;
+                sum[kind] += mean;
+                lo[kind] = za::min(lo[kind], mean);
+                ++n[kind];
+            }
+        });
+        const char* names[3] = {"near face", "far face", "crater sides"};
+        for (int k = 0; k < 3; ++k)
+        {
+            Con_Printf("geomod: light %s: %d faces, mean %.1f, darkest %.1f\n",
+                       names[k],
+                       n[k],
+                       n[k] ? sum[k] / n[k] : 0.0,
+                       n[k] ? lo[k] : 0.0);
+        }
+        t.check(unbaked == 0, name, "every piece baked");
+        t.check(n[0] > 0 && sum[0] / za::max(1, n[0]) >= 16.0, name, "the wall's near face lit");
+        t.check(n[1] > 0 && sum[1] / za::max(1, n[1]) >= 16.0, name, "the wall's far face lit");
+        t.check(n[2] > 0 && sum[2] / za::max(1, n[2]) >= 8.0 && lo[2] >= 2.0, name, "the crater's sides lit, none black");
+    }
+    else if (!strcmp(phase, "probe"))
+    {
+        // (diagnostics: what holds a player up before the hole and in it)
+        for (const double s : {-24.0, 0.0, 8.0, 24.0})
+        {
+            const glm::dvec3 p = glm::dvec3{wall.face.x, wall.face.y, wall.before.z} + wall.dir * s;
+            const trace_t    a = line(p, p - glm::dvec3{0.0, 0.0, 256.0}, player);
+            const trace_t b = move(p, p - glm::dvec3{0.0, 0.0, 256.0}, player->v.mins, player->v.maxs, MOVE_NORMAL, player);
+            Con_Printf(
+                "geomod: probe %+.0f: point down to %.1f (ent %d), box down to %.1f (ent %d, startsolid %d); "
+                "contents 1 under the floor %d\n",
+                s,
+                a.endpos[2],
+                a.ent ? NUM_FOR_EDICT(a.ent) : -1,
+                b.endpos[2],
+                b.ent ? NUM_FOR_EDICT(b.ent) : -1,
+                b.startsolid,
+                contentsAt(glm::dvec3{p.x, p.y, wall.floorZ - 1.0}));
+        }
+        return;
+    }
+    else if (!strcmp(phase, "walked"))
+    {
+        const glm::dvec3 o{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
+        const double     along = glm::dot(o - wall.face, wall.dir);
+        Con_Printf("geomod: the player is at (%.1f %.1f %.1f): %.1f past the wall's face (thick %.1f)\n",
+                   o.x,
+                   o.y,
+                   o.z,
+                   along,
+                   wall.thick);
+        t.check(along > wall.thick + 16.0, name, "the player walked through the hole (+forward) to the far side");
+    }
+    else if (!strcmp(phase, "check"))
+    {
+        t.check(boxCount() == wall.boxes && wall.boxes > 0, name, "the load kept the carved boxes");
+        holeOpen(t, name, glm::dvec3{0.0}, player);
+        wallStands(t, name, -72.0, player);
+    }
+    else
+    {
+        Con_Printf("geomod: phases: find, carve, overlap, outside, place, walked, check\n");
+        return;
+    }
+    t.verdict(name);
+}
+
+QVR_DEBUG_CMD void dump_f()
+{
+    Con_Printf("geomod dump: boxes=%d world brushes=%d\n", boxCount(), hull::worldSolidCount());
+    for (int i = 0; i < boxCount(); ++i)
+    {
+        glm::vec3 lo{}, hi{};
+        box(i, lo, hi);
+        Con_Printf("geomod dump: box %d = (%.0f %.0f %.0f) .. (%.0f %.0f %.0f)\n", i, lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+    }
+    int n[3]{};
+    for (int i = 0; i < hull::worldSolidCount(); ++i)
+    {
+        const int k = kindOf(i);
+        if (k >= 0 && k < 3)
+        {
+            ++n[k];
+        }
+    }
+    int world = 0, locked = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        world += b.group == worldGroup ? 1 : 0;
+        locked += b.group == lockedGroup ? 1 : 0;
+    });
+    Con_Printf("geomod dump: breakable=%d unbreakable=%d sky=%d; pieces breakable=%d unbreakable=%d\n",
+               n[0],
+               n[1],
+               n[2],
+               world,
+               locked);
+}
+
+} // namespace
+
+void registerCommands()
+{
+    Cmd_AddCommand("vr_geomod_test", test_f);
+    Cmd_AddCommand("vr_geomod_dump", dump_f);
+}
+
+} // namespace qvr::geomod

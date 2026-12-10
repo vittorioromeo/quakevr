@@ -272,7 +272,8 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 
 	// choose vis data
 	// QVR: was r_viewleaf, vis = ...: the leaf given, the PVS returned (R_ChooseVis)
-	// QVR BEGIN: the blast-carved spheres (vr/vr_worldholes.cpp): while any are recorded, the precomputed PVS is dropped --
+	// QVR BEGIN: the blast-carved spheres (vr/vr_worldholes.cpp) and the carved world's boxes (vr/vr_geomod.cpp): while
+	// any are recorded, the precomputed PVS is dropped --
 	// a crater can expose ground the map's visibility never anticipated (Q3's "disable PVS when destroyed" stopgap;
 	// principled runtime culling around the holes is the further M4).
 	if (r_novis.value || VR_WorldHolesCount () > 0 || viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
@@ -517,7 +518,7 @@ static void R_InitBModelInstance (bmodel_gpu_instance_t *inst, entity_t *ent)
 	inst->padding[1] = VR_ParallaxDepth (ent, mat, NULL, 1); // QVR: its parallax depth in units (vr_parallax)
 	inst->padding[2] = ent == &cl_entities[0] ? 0.f : VR_BrushAOSelf (ent); // QVR: its own dynamic occlusion group (vr/vr_ao.cpp)
 	VR_RetroInstance (ent, inst->retro); // QVR: retro textures (vr/vr_retro.cpp)
-	inst->retro[3] = ent == &cl_entities[0] || VR_IsRuntimeBrushModel (ent->model) ? 1.f : 0.f; // QVR: the world and the boxes made in the game (vr/vr_brushes.cpp): their decals (vr/vr_decals.cpp, QVR_WORLD_FS_DECALS)
+	inst->retro[3] = ent == &cl_entities[0] ? 2.f : VR_IsRuntimeBrushModel (ent->model) ? 1.f : 0.f; // QVR: the world and the boxes made in the game (vr/vr_brushes.cpp): their decals (vr/vr_decals.cpp, QVR_WORLD_FS_DECALS: over 0.5); the world's 2 marks its own faces (QVR_CF_WORLD_STATIC: the carved world's discard, vr/vr_geomod.cpp)
 	if (ent == &cl_entities[0]) // QVR: a held prop's blood (vr/vr_wounds.cpp)
 	{
 		memset (inst->wound, 0, sizeof (inst->wound));

@@ -880,6 +880,7 @@ struct Sweep
     const Plane*   boxPlanes  = nullptr; // a solid entity's six planes
     const BoxTurn* turn       = nullptr; // the box is turned (portal body portion only); ext: its bound's half size
     Plane          hitFace{};            // hitPlane when it is a turned box's own face (clipToTurnedFaces)
+    const Carved*  over = nullptr;       // the world carved (carvedTrace): its carved brushes met as their pieces
 };
 
 // Minimum projection of the box portion on this side of a portal. Its vertices are retained box corners and
@@ -1107,6 +1108,8 @@ void clipToBrush(Sweep& s, const Brush& br)
 }
 
 void sweepChild(Sweep& s, int num, int side, double p1f, double p2f, const glm::dvec3& p1, const glm::dvec3& p2);
+// A carved brush met as its pieces (the world carved: carvedTrace); false if `brush` is not carved.
+QVR_NOINLINE bool clipCarved(Sweep& s, int brush);
 
 void sweepNode(Sweep& s, int num, double p1f, double p2f, const glm::dvec3& p1, const glm::dvec3& p2)
 {
@@ -1196,7 +1199,7 @@ void sweepChild(Sweep& s, int num, int side, double p1f, double p2f, const glm::
     }
     const za::SizeT key   = static_cast<za::SizeT>(num) * 2 + side;
     const int       brush = s.b->leafBrush[s.base + key];
-    if (brush >= 0)
+    if (brush >= 0 && !(s.over && clipCarved(s, brush)))
     {
         clipToBrush(s, s.b->brushes[brush]);
     }
@@ -1226,7 +1229,17 @@ namespace
 {
 
 // Whether the box at p overlaps a brush of the tree (touching is not: Quake's "d >= 0 is in front").
-bool boxInTree(const Brushes& b, const hull_t& hull, int num, const glm::dvec3& p, const glm::dvec3& ext, bool clips, za::SizeT base)
+// A carved brush's pieces against the box at p: 1 one overlaps it, 0 none does, -1 the brush is not carved.
+int boxInCarved(const Carved& c, int brush, const glm::dvec3& p, const glm::dvec3& ext);
+
+bool boxInTree(const Brushes&    b,
+               const hull_t&     hull,
+               int               num,
+               const glm::dvec3& p,
+               const glm::dvec3& ext,
+               bool              clips,
+               za::SizeT         base,
+               const Carved*     over = nullptr)
 {
     const mclipnode_t& node  = hull.clipnodes[num];
     const mplane_t&    plane = hull.planes[node.planenum];
@@ -1242,7 +1255,7 @@ bool boxInTree(const Brushes& b, const hull_t& hull, int num, const glm::dvec3& 
         const int child = node.children[side];
         if (child >= 0)
         {
-            if (boxInTree(b, hull, child, p, ext, clips, base))
+            if (boxInTree(b, hull, child, p, ext, clips, base, over))
             {
                 return true;
             }
@@ -1250,9 +1263,13 @@ bool boxInTree(const Brushes& b, const hull_t& hull, int num, const glm::dvec3& 
         else
         {
             const za::SizeT key = static_cast<za::SizeT>(num) * 2 + side;
-            if (const int brush = b.leafBrush[base + key]; brush >= 0 && boxInBrush(b, b.brushes[brush], p, ext))
+            if (const int brush = b.leafBrush[base + key]; brush >= 0)
             {
-                return true;
+                const int carvedIn = over ? boxInCarved(*over, brush, p, ext) : -1;
+                if (carvedIn > 0 || (carvedIn < 0 && boxInBrush(b, b.brushes[brush], p, ext)))
+                {
+                    return true;
+                }
             }
             for (int i = clips ? b.leafClipStart[key] : 0, e = clips ? b.leafClipStart[key + 1] : 0; i < e; ++i)
             {
@@ -1275,10 +1292,17 @@ bool boxInTree(const Brushes& b, const hull_t& hull, int num, const glm::dvec3& 
 } // namespace
 namespace detail
 {
-bool boxInSolid(const Brushes& b, const hull_t& hull, int head, const glm::dvec3& p, const glm::dvec3& ext, bool clips, za::SizeT base)
+bool boxInSolid(const Brushes&    b,
+                const hull_t&     hull,
+                int               head,
+                const glm::dvec3& p,
+                const glm::dvec3& ext,
+                bool              clips,
+                za::SizeT         base,
+                const Carved*     over)
 {
     ++b.stamp;
-    return boxInTree(b, hull, head, p, ext, clips && head == 0 && base == 0 && !b.leafClipStart.empty(), base);
+    return boxInTree(b, hull, head, p, ext, clips && head == 0 && base == 0 && !b.leafClipStart.empty(), base, over);
 }
 } // namespace detail
 namespace
@@ -1652,7 +1676,9 @@ Result boxTrace(const Brushes&   b,
                 const glm::vec3& end,
                 za::SizeT        base,
                 const float*     halfspace,
-                const BoxTurn*   turn)
+                const BoxTurn*   turn,
+                const Carved*    over,
+                bool             clips)
 {
     Result   r{};
     trace_t& tr = r.trace;
@@ -1672,16 +1698,17 @@ Result boxTrace(const Brushes&   b,
     s.base      = base;
     s.halfspace = halfspace;
     s.turn      = turn;
+    s.over      = over;
     if (head >= 0)
     {
         if (start == end && !halfspace)
         {
-            s.startsolid = boxInSolid(b, hull0, head, s.start, s.ext, true, base);
+            s.startsolid = boxInSolid(b, hull0, head, s.start, s.ext, clips, base, over);
             s.getout     = !s.startsolid;
         }
         else
         {
-            s.clips = head == 0 && base == 0 && !b.leafClipStart.empty();
+            s.clips = clips && head == 0 && base == 0 && !b.leafClipStart.empty();
             ++b.stamp;
             sweepNode(s, head, 0.0, 1.0, s.start, s.end);
         }
@@ -1689,8 +1716,9 @@ Result boxTrace(const Brushes&   b,
     r.brushTests = s.brushTests;
     // Quake's allsolid: the whole move in solid; its trace then keeps fraction 1 and the end (SV_RecursiveHullCheck).
     const bool endsolid = s.startsolid && s.getout &&
-                          (halfspace ? boxTrace(b, hull0, head, end, mins, maxs, end, base, halfspace, turn).trace.startsolid
-                                     : boxInSolid(b, hull0, head, s.end, s.ext, true, base));
+                          (halfspace ? boxTrace(b, hull0, head, end, mins, maxs, end, base, halfspace, turn, over, clips)
+                                           .trace.startsolid
+                                     : boxInSolid(b, hull0, head, s.end, s.ext, clips, base, over));
     const bool allsolid = s.startsolid && (!s.getout || endsolid);
     tr.startsolid       = s.startsolid;
     tr.allsolid         = allsolid;
@@ -1716,7 +1744,380 @@ Result boxTrace(const Brushes&   b,
     }
     return r;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The world carved (Path 3: vr_geomod.cpp; docs/vr-port/DEFORMATION.md, "Path 3"). The world's own solid leaves'
+// brushes (sub 0's) are what a carve promotes to runtime brushes; inside the promoted boxes the world is then each
+// promoted brush less the boxes: its pieces, made as the build makes a leaf's (emitBrush: Quake 2's bevels), met in
+// the brush's place by the sweep (carvedTrace, its zero-length test included) and by the contents (carvedContents).
+// Everything else keeps meeting the world as it was compiled.
+struct Carved
+{
+    const mclipnode_t*    clipnodes = nullptr; // the brushes' world (its hull 0): the state is another's if they differ
+    za::U32               firstBrush = 0, numBrushes = 0; // the world's own brushes in Brushes::brushes (sub 0's)
+    za::Vector<int>       contents;                       // [world brush]: its leaf's contents (solid or sky)
+    Brushes               pieces;     // the carved brushes' pieces: their planes and brushes (emitBrush's)
+    za::Vector<int>       pieceFirst; // [world brush]: its first piece in pieces.brushes; -1: not carved
+    za::Vector<int>       pieceCount; // ... and how many (0: wholly inside the boxes)
+    za::Vector<glm::vec3> boxes;      // lo, hi pairs
+    auto                  members()
+    {
+        return qvr::mem::list(clipnodes, firstBrush, numBrushes, contents, pieces, pieceFirst, pieceCount, boxes);
+    }
+};
 } // namespace detail
+namespace
+{
+
+mem::Cache<Carved> carved{"hull carved", mem::MapChange}; // seat-shared: the server's world carved (one world)
+
+// The server's map as brushes (null without one), the carve's state made for them when they are another world's.
+const Brushes* serverBrushes()
+{
+    if (!sv.active || !sv.worldmodel)
+    {
+        return nullptr;
+    }
+    const Brushes* b = worldBrushes(sv.worldmodel);
+    if (!b || b->subs.empty())
+    {
+        return nullptr;
+    }
+    const SubModel& world = b->subs[0];
+    if (carved.clipnodes != b->clipnodes || carved.numBrushes != world.numBrushes ||
+        carved.pieceFirst.size() != world.numBrushes ||
+        carved.contents.size() != world.numBrushes) // (released at a map change)
+    {
+        const SubModel& w = world;
+        carved.clipnodes  = b->clipnodes;
+        carved.firstBrush = w.firstBrush;
+        carved.numBrushes = w.numBrushes;
+        carved.contents.clear();
+        carved.contents.resize(w.numBrushes, 0);
+        const za::SizeT keys = za::min(static_cast<za::SizeT>(b->numnodes) * 2, b->leafBrush.size());
+        for (za::SizeT k = 0; k < keys; ++k)
+        {
+            const int br = b->leafBrush[k] - static_cast<int>(w.firstBrush);
+            if (br >= 0 && br < static_cast<int>(w.numBrushes))
+            {
+                carved.contents[static_cast<za::SizeT>(br)] = b->clipnodes[k >> 1].children[k & 1];
+            }
+        }
+        carved.pieces.planes.clear();
+        carved.pieces.brushes.clear();
+        carved.pieceFirst.clear();
+        carved.pieceFirst.resize(w.numBrushes, -1);
+        carved.pieceCount.clear();
+        carved.pieceCount.resize(w.numBrushes, 0);
+        carved.boxes.clear();
+    }
+    return b;
+}
+
+// A brush's faces with area (its bevels left out), each with its winding.
+void brushFaces(const Brushes& b, const Brush& br, Poly& p)
+{
+    p.clear();
+    for (za::U32 i = 0; i < br.count; ++i)
+    {
+        const Plane& q = b.planes[br.first + i];
+        p.pushBack(Face{glm::dvec3{q.normal}, static_cast<double>(q.dist), {}});
+    }
+    closeFaces(p);
+    za::SizeT kept = 0;
+    for (za::SizeT i = 0; i < p.size(); ++i)
+    {
+        const Winding& w = p[i].w;
+        glm::dvec3     area{0.0};
+        for (za::SizeT k = 2; k < w.size(); ++k)
+        {
+            area += glm::cross(w[k - 1] - w[0], w[k] - w[0]);
+        }
+        if (w.size() >= 3 && glm::length(area) > 0.02)
+        {
+            if (kept != i)
+            {
+                p[kept] = ZA_MOVE(p[i]);
+            }
+            ++kept;
+        }
+    }
+    p.resize(kept);
+}
+
+// p less the box lo..hi, as convex pieces into out: each of the box's faces in turn takes the part in front of it (out
+// of the box: a piece), the part behind going on; what is left is inside the box, gone.
+void subtractBox(Poly&& p, const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<Poly>& out)
+{
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        for (int s = 0; s < 2; ++s)
+        {
+            glm::dvec3 n{0.0};
+            n[axis]        = s ? 1.0 : -1.0;
+            const double d = s ? hi[axis] : -lo[axis];
+            Poly         front, back;
+            splitPoly(ZA_MOVE(p), n, d, front, back);
+            if (!front.empty())
+            {
+                out.pushBack(ZA_MOVE(front));
+            }
+            if (back.empty())
+            {
+                return;
+            }
+            p = ZA_MOVE(back);
+        }
+    }
+}
+
+[[nodiscard]] bool carvedIndex(const Carved& c, int brush, za::SizeT& i)
+{
+    const int k = brush - static_cast<int>(c.firstBrush);
+    if (k < 0 || k >= static_cast<int>(c.pieceFirst.size()) || c.pieceFirst[static_cast<za::SizeT>(k)] < 0)
+    {
+        return false;
+    }
+    i = static_cast<za::SizeT>(k);
+    return true;
+}
+
+bool clipCarved(Sweep& s, int brush)
+{
+    za::SizeT i = 0;
+    if (!carvedIndex(*s.over, brush, i))
+    {
+        return false;
+    }
+    const Carved&  c     = *s.over;
+    const Brushes* saved = s.b;
+    s.b                  = &c.pieces; // (clipToBrush reads its planes from the sweep's brushes)
+    for (int k = c.pieceFirst[i], e = c.pieceFirst[i] + c.pieceCount[i]; k < e; ++k)
+    {
+        clipToBrush(s, c.pieces.brushes[static_cast<za::SizeT>(k)]);
+    }
+    s.b = saved;
+    return true;
+}
+
+int boxInCarved(const Carved& c, int brush, const glm::dvec3& p, const glm::dvec3& ext)
+{
+    za::SizeT i = 0;
+    if (!carvedIndex(c, brush, i))
+    {
+        return -1;
+    }
+    for (int k = c.pieceFirst[i], e = c.pieceFirst[i] + c.pieceCount[i]; k < e; ++k)
+    {
+        if (boxInBrush(c.pieces, c.pieces.brushes[static_cast<za::SizeT>(k)], p, ext))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// The world's leaf at p: its key in leafBrush (-1: none) and its contents.
+int leafAt(const Brushes& b, const glm::dvec3& p, int& contents)
+{
+    const mplane_t* planes = sv.worldmodel->hulls[0].planes;
+    int             num    = b.subs[0].head;
+    int             key    = -1;
+    while (num >= 0)
+    {
+        const mclipnode_t& node  = b.clipnodes[num];
+        const mplane_t&    plane = planes[node.planenum];
+        const double d = plane.type < 3
+                             ? p[plane.type] - plane.dist
+                             : glm::dot(p, glm::dvec3{plane.normal[0], plane.normal[1], plane.normal[2]}) - plane.dist;
+        const int    side = d < 0.0 ? 1 : 0;
+        key               = num * 2 + side;
+        num               = node.children[side];
+    }
+    contents = num;
+    return key;
+}
+
+} // namespace
+
+int worldSolidCount()
+{
+    return serverBrushes() ? static_cast<int>(carved.numBrushes) : 0;
+}
+
+bool worldSolid(int                                                                                    i,
+                int&                                                                                   contents,
+                glm::dvec3&                                                                            lo,
+                glm::dvec3&                                                                            hi,
+                za::FunctionRef<void(const glm::dvec3& n, double d, const glm::dvec3* pts, int count)> f)
+{
+    const Brushes* b = serverBrushes();
+    if (!b || i < 0 || i >= static_cast<int>(carved.numBrushes))
+    {
+        return false;
+    }
+    const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+    contents        = carved.contents[static_cast<za::SizeT>(i)];
+    lo              = glm::dvec3{br.mins};
+    hi              = glm::dvec3{br.maxs};
+    Poly p;
+    brushFaces(*b, br, p);
+    for (const Face& face : p)
+    {
+        f(face.normal, face.dist, face.w.data(), static_cast<int>(face.w.size()));
+    }
+    return true;
+}
+
+int worldSolidAt(const glm::dvec3& p, int& contents)
+{
+    const Brushes* b = serverBrushes();
+    contents         = CONTENTS_EMPTY;
+    if (!b)
+    {
+        return -1;
+    }
+    const int key = leafAt(*b, p, contents);
+    if (key < 0)
+    {
+        return -1;
+    }
+    const int br = b->leafBrush[static_cast<za::SizeT>(key)] - static_cast<int>(carved.firstBrush);
+    return br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
+}
+
+void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
+{
+    lo = hi = glm::dvec3{0.0};
+    if (sv.worldmodel && sv.worldmodel->numsubmodels > 0)
+    {
+        const dmodel_t& w = sv.worldmodel->submodels[0];
+        lo                = glm::dvec3{w.mins[0], w.mins[1], w.mins[2]} - 64.0; // (addSubModel's and build's margin)
+        hi                = glm::dvec3{w.maxs[0], w.maxs[1], w.maxs[2]} + 64.0;
+    }
+}
+
+void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
+{
+    const Brushes* b = serverBrushes();
+    if (!b)
+    {
+        return;
+    }
+    carved.pieces.planes.clear();
+    carved.pieces.brushes.clear();
+    for (za::SizeT i = 0; i < carved.pieceFirst.size(); ++i)
+    {
+        carved.pieceFirst[i] = -1;
+        carved.pieceCount[i] = 0;
+    }
+    carved.boxes.clear();
+    for (const glm::dvec3& v : boxes)
+    {
+        carved.boxes.pushBack(glm::vec3{v});
+    }
+    Poly             p;
+    za::Vector<Poly> parts, next;
+    for (const int i : brushes)
+    {
+        if (i < 0 || i >= static_cast<int>(carved.numBrushes) || carved.pieceFirst[static_cast<za::SizeT>(i)] >= 0)
+        {
+            continue;
+        }
+        const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+        brushFaces(*b, br, p);
+        parts.clear();
+        parts.pushBack(p);
+        for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+        {
+            const glm::dvec3& lo = boxes[k];
+            const glm::dvec3& hi = boxes[k + 1];
+            if (lo.x >= br.maxs.x || lo.y >= br.maxs.y || lo.z >= br.maxs.z || hi.x <= br.mins.x || hi.y <= br.mins.y ||
+                hi.z <= br.mins.z)
+            {
+                continue;
+            }
+            next.clear();
+            for (Poly& part : parts)
+            {
+                subtractBox(ZA_MOVE(part), lo, hi, next);
+            }
+            parts.clear();
+            for (Poly& part : next)
+            {
+                parts.pushBack(ZA_MOVE(part));
+            }
+        }
+        carved.pieceFirst[static_cast<za::SizeT>(i)] = static_cast<int>(carved.pieces.brushes.size());
+        for (const Poly& part : parts)
+        {
+            (void)emitBrush(carved.pieces, part);
+        }
+        carved.pieceCount[static_cast<za::SizeT>(i)] = static_cast<int>(carved.pieces.brushes.size()) -
+                                                       carved.pieceFirst[static_cast<za::SizeT>(i)];
+    }
+}
+
+bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (carved.boxes.empty() || !sv.worldmodel || carved.clipnodes != sv.worldmodel->hulls[0].clipnodes)
+    {
+        return false;
+    }
+    for (za::SizeT k = 0; k + 1 < carved.boxes.size(); k += 2)
+    {
+        const glm::vec3& blo = carved.boxes[k];
+        const glm::vec3& bhi = carved.boxes[k + 1];
+        if (lo.x <= bhi.x && lo.y <= bhi.y && lo.z <= bhi.z && hi.x >= blo.x && hi.y >= blo.y && hi.z >= blo.z)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool carvedTrace(const glm::vec3& start, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& end, bool clips, trace_t& trace)
+{
+    const Brushes* b = serverBrushes();
+    if (!b)
+    {
+        return false;
+    }
+    trace = boxTrace(*b, sv.worldmodel->hulls[0], b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips)
+                .trace;
+    return true;
+}
+
+bool carvedContents(const glm::vec3& p, int& contents)
+{
+    if (!carvedReach(p, p))
+    {
+        return false;
+    }
+    const Brushes* b = serverBrushes();
+    if (!b)
+    {
+        return false;
+    }
+    const glm::dvec3 q{p};
+    const int        key = leafAt(*b, q, contents);
+    za::SizeT        i   = 0;
+    if (key < 0 || !carvedIndex(carved, b->leafBrush[static_cast<za::SizeT>(key)], i))
+    {
+        return true; // (the leaf as compiled: not a carved brush's)
+    }
+    contents = CONTENTS_EMPTY;
+    for (int k = carved.pieceFirst[i], e = carved.pieceFirst[i] + carved.pieceCount[i]; k < e; ++k)
+    {
+        if (boxInBrush(carved.pieces, carved.pieces.brushes[static_cast<za::SizeT>(k)], q, glm::dvec3{0.0}))
+        {
+            contents = CONTENTS_SOLID;
+            break;
+        }
+    }
+    return true;
+}
+
 namespace
 {
 

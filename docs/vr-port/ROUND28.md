@@ -52,3 +52,35 @@ Tests: vr_menu_note_test 19/0, shaft_stand 8/0, shaft_crush (knight) 8/0, vr_not
 infectdog 283, arena, judo, selfchecks): all pass.
 
 - **Source checks fixed (srcchecks):** vr_worldholes.cpp uses Zancle (za::Atomic, fabs, sqrt, fmin, fmax), marks its registry and buffer globals seat-shared, takes the server VM with progs::ServerVm and has a hullMove helper over constexpr hull bounds; vr_deform.cpp's icosahedron table is static constexpr. No allowlist widened, no behaviour change (worldholes_test 6/0).
+
+## geomodA: the carved world, Path 3 stage A -- Red Faction-like carving of the map's own walls (branch agent/geomodA, 2026-12-10)
+
+His words: "Red Faction-style destruction of EXISTING map geometry ... in a proper way, backed by tests". The design and
+its gaps: DEFORMATION.md, "Path 3"; stages B/C: BACKLOG.md section 10.
+
+- **World holes off.** `vr_worldholes` defaults to 0: explosions record no spheres; with none recorded SV_MoveHoles,
+  the contents check and the HM3 PVS drop do nothing. The code stays; worldholes_test.sh forces it on and passes.
+- **Promote, cut, hide.** `vr_test_carve_world [shape=cylinder] [radius=44] [length=64] [detail=2]` (Debug > World and
+  Physics > Carve the World Ahead; vr_geomod_dump for the report). The world solid-leaf brushes meeting the shape's box
+  (bounds + 8, sides on 8k+4) are clipped to it and made runtime brushes with each world face's texture and alignment
+  (vr_geomod.cpp), then Path 1's CSG cuts the shape out of them. Inside the boxes the world's own faces are discarded by
+  the world shader (the holes SSBO carries the boxes; `QVR_CF_WORLD_STATIC` marks the world model's own draws) and the
+  world's traces/contents meet the world's brushes less the promoted ones (vr_hull.cpp `setCarved`/`carvedTrace`/
+  `carvedContents`, hooked in SV_ClipMoveToEntityQVR -- the narrowed hull too -- and SV_PointContents). Overlapping
+  carves compose (nothing promoted twice); brushes touching the map's outside are promoted whole as unbreakable and
+  never cut; saves keep the boxes (`// qvrgeo` lines) and the pieces.
+- **Tests:** `Misc/quakevr/geomod_test.sh` (e1m1; `vr_geomod_test` phases): finds a real wall between two floors, carves
+  through it, the player's narrowed box and Quake's 32 box sweep through start to end in 2-unit steps both ways (never
+  startsolid), a box beside the hole is blocked, crater empty / wall solid by point contents, a shot passes; a second
+  overlapping carve composes; an outside wall stays whole; the player walks through with +forward (SV_Physics) with
+  no SV_CheckStuck line; save, map, load keep the hole. 8/0 (find 1, carve 18, overlap 19, outside 4, place 1,
+  walked 1, check 11, no CheckStuck).
+- **Cost (e1m1):** 176-unit wall, radius 48: 15 brushes promoted into 15 pieces in 9 ms, 9 cut into 52 in 2 ms;
+  overlapping carve 12 met, 8 new, 26 cut into 61 in 2 ms; a 16-unit wall 7 promoted (5 ms), 3 cut into 20 (0.6 ms).
+- **Rendering check:** screenshots from both sides: the hole shows the room beyond, no void. The crater's faces were
+  black: the brush-light bake's occlusion (`worldFirst`) and luxel contents read the compiled world, where the whole
+  crater is solid (every luxel skipped or shadowed). Now both read the carved world (vr_hull carvedTrace /
+  carvedContents), and a crater face's fill is the world's light at the openings it sees (`carvedFill`). Visible
+  faces' baked means: near 55, far 48, crater sides 18 (darkest 10); `vr_geomod_test light` checks it (9/0 now).
+- `vr_brush_selftest` (samples 7-12, 24-27: 10 failed) fails the same on next 9de647c023: not this branch's.
+- Source checks: vr_worldholes.cpp/vr_deform.cpp/r_world.c debt fixed on this branch too (merged with reviewfix's).

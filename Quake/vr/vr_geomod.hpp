@@ -1,0 +1,63 @@
+// vr_geomod.hpp -- the carved world, Path 3 stage A (docs/vr-port/DEFORMATION.md, "Path 3"): Red Faction-like carving
+// of a map's OWN geometry. A carve at a shape first promotes the world around it: every world solid-leaf brush
+// (vr_hull.hpp's worldSolid: hull 0's solid leaves as convex brushes) meeting a box round the shape is clipped to the
+// box and made as runtime brushes (vr_brushes.hpp: func_qvr_brush, each face the texture and alignment of the world
+// face it came from); then the shape is cut out of the runtime brushes as Path 1's chunks are (vr_deform.cpp's CSG), so
+// the crater has real inner faces. Inside a promoted box the world gives way to them: the renderer discards the world's
+// own faces there (the world-holes buffer's boxes: QVR_WORLD_HOLES_DISCARD), and the world's traces and contents that
+// reach a box meet the world's brushes less the promoted ones (hull::setCarved; world.c's SV_Move and
+// SV_PointContents). Brushes touching the map's outside (the void's leaves, flood-filled from those reaching the map's
+// bounds, and their neighbours; the sky's) are unbreakable: promoted whole but never cut, so the void is never shown.
+// Saved games keep the boxes (their `// qvrgeo` lines; the pieces are runtime brushes, which saves keep already). A map
+// change empties it. Stage B/C (PVS merge, the navmesh opened through a crater, explosions, debris): DEFORMATION.md.
+
+#pragma once
+
+#include <glm/vec3.hpp>
+
+namespace qvr::geomod
+{
+
+// The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, and unbreakable (the map's outside:
+// left whole by every carve).
+inline constexpr int         worldGroup  = 0x47454f00;
+inline constexpr int         lockedGroup = 0x47454f01;
+[[nodiscard]] constexpr bool isWorldPiece(int group)
+{
+    return group == worldGroup || group == lockedGroup;
+}
+
+// The most promoted boxes a map holds (a carve past them is refused).
+inline constexpr int maxBoxes = 64;
+
+struct PromoteStats
+{
+    int    promoted = 0; // world brushes met (each made as pieces, or already promoted there)
+    int    pieces   = 0; // runtime brushes made
+    int    locked   = 0; // ... of which unbreakable
+    int    sky      = 0; // world brushes left as they are (the sky's)
+    double ms       = 0.0;
+};
+
+// The world in lo..hi promoted (the part not promoted before: overlapping boxes compose). False, with nothing changed:
+// no local game, the box limit, or the map has no room for the brushes (said on the console).
+bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
+
+// The promoted boxes (the renderer's discard: vr_worldholes.cpp's buffer), and a count that changes with them.
+[[nodiscard]] int      boxCount();
+void                   box(int i, glm::vec3& lo, glm::vec3& hi);
+[[nodiscard]] unsigned version();
+
+// A world brush's kind (the classification: 0 breakable, 1 unbreakable, 2 the sky's; -1 none), by its index.
+[[nodiscard]] int kindOf(int worldBrush);
+
+// Saved games: `prefix` (the brushes' lines) and the boxes' lines after it, valid until the next call; the boxes read
+// before a load (readSaveLines) and set again after it (restoreAfterLoad, after the brushes').
+[[nodiscard]] const char* saveLines(const char* prefix);
+void                      readSaveLines(const char* text);
+void                      restoreAfterLoad();
+
+// vr_geomod_test (the self-test), vr_geomod_dump.
+void registerCommands();
+
+} // namespace qvr::geomod

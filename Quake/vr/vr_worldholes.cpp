@@ -20,6 +20,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_testkit.hpp"
 #include "vr_worldholes.hpp"
+#include "vr_geomod.hpp" // (the carved world's boxes: the buffer carries them after the spheres)
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Fmax.hpp"
@@ -56,9 +57,10 @@ gfx::StorageBuffer g_holeBuffer; // seat-shared: the one world buffer
 // (xyz, w; the Sphere's own layout).
 struct Upload
 {
-    unsigned header[4];
-    float    data[4 * kStorage];
+    unsigned header[4];                                 // the spheres' count, the carved boxes' count, two pads
+    float    data[4 * kStorage + 8 * geomod::maxBoxes]; // the spheres, then the boxes (lo, hi: a vec4 each)
 };
+unsigned g_boxesUploaded = 0; // seat-shared: the carved world's version g_holeBuffer holds (geomod::version; one GL context)
 
 // Empties the registry when the map has changed since the last call. Main thread only (add, debugDraw, the
 // renderer's VR_WorldHolesBind and VR_WorldHolesCount): the generation is the engine's, stamped at the map's load.
@@ -86,7 +88,23 @@ void uploadSpheres()
         u.data[4 * i + 2] = s.center.z;
         u.data[4 * i + 3] = s.radius;
     }
-    gfx::upload(g_holeBuffer, &u, sizeof(u.header) + static_cast<za::SizeT>(n) * 4 * sizeof(u.data[0]));
+    // The carved world's boxes (Path 3, vr_geomod.cpp): the world's own faces in them give way to the promoted brushes.
+    // Shrunk by an eighth of a unit: the world's face overlaps the brush's own along the box's edge (no crack).
+    const int boxes = geomod::boxCount();
+    u.header[1]     = static_cast<unsigned>(boxes);
+    for (int i = 0; i < boxes; ++i)
+    {
+        glm::vec3 lo{}, hi{};
+        geomod::box(i, lo, hi);
+        float* d = &u.data[4 * n + 8 * i];
+        d[0]     = lo.x + 0.125f;
+        d[1]     = lo.y + 0.125f;
+        d[2]     = lo.z + 0.125f;
+        d[4]     = hi.x - 0.125f;
+        d[5]     = hi.y - 0.125f;
+        d[6]     = hi.z - 0.125f;
+    }
+    gfx::upload(g_holeBuffer, &u, sizeof(u.header) + static_cast<za::SizeT>(4 * n + 8 * boxes) * sizeof(u.data[0]));
 }
 
 } // namespace
@@ -200,9 +218,10 @@ void debugDraw()
 extern "C" void VR_WorldHolesBind(void)
 {
     clearIfNewMap();
-    if (g_version != g_uploaded)
+    if (g_version != g_uploaded || geomod::version() != g_boxesUploaded)
     {
-        g_uploaded = g_version;
+        g_uploaded      = g_version;
+        g_boxesUploaded = geomod::version();
         uploadSpheres();
     }
     gfx::bindStorage(kHoleBinding, g_holeBuffer);
@@ -213,7 +232,7 @@ extern "C" void VR_WorldHolesBind(void)
 extern "C" int VR_WorldHolesCount(void)
 {
     clearIfNewMap();
-    return count();
+    return count() + geomod::boxCount(); // (and the carved world's boxes: the same discard, the same PVS stopgap)
 }
 
 // Collision's bridge (vr_api_phys.h): the world's traces (SV_Move's pass-through, SV_PointContents; world.c) consult

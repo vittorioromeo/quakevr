@@ -2026,6 +2026,13 @@ za::Vector<Item> pageDebugReports()
         command("Body Calibration", "vr_bodycal_print").help("vr_bodycal_print: the body calibration's state and result."),
         command("Wrists and Grips", "vr_bodycal_debug").help("vr_bodycal_debug: one line a hand, next frame: the wrist and the grip."),
         header("World and Physics"),
+        command("Carve the World Ahead", "vr_test_carve_world cylinder 44 64")
+            .help("vr_test_carve_world [shape] [radius] [length] [detail]: the map's own wall ahead carved (Path 3 stage A, "
+                  "DEFORMATION.md): its brushes round the hole made runtime brushes with the wall's textures, then the "
+                  "shape cut out of them; walk through. The map's outside walls stay whole."),
+        command("Carved World Report", "vr_geomod_dump")
+            .help("vr_geomod_dump: the carved boxes, the world brushes by kind (breakable, unbreakable, sky) and the "
+                  "promoted pieces."),
         command("Physics Props", "vr_physics_list")
             .help("vr_physics_list: the props in the physics (more with Physics Bodies logged)."),
         command("Active Ragdolls", "vr_ragdoll_active_list")

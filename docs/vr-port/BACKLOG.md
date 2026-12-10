@@ -227,6 +227,11 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 
 ## 10. Big features (each needs its own decision)
 
+- **Carved world, stages B and C** (2026-12-10; DEFORMATION.md "Path 3"; stage A built, branch agent/geomodA):
+  B: merge the PVS round a carve (drop the HM3 all-visible stopgap), open the navmesh through a crater (remove
+  the promoted world brushes from the mesh), send the discard boxes to remote clients, read the carved world in
+  client prediction/playerBoxFits/lowceil; C: explosions carve (`T_RadiusDamage`), debris from the removed
+  volume, lighting of the pieces matched to the lightmap.
 - **Dynamic spawns: pick ideas** (2026-11-09): go through DYNAMIC_SPAWNS.md with him (its idea list and "Systems ideas
   from the 2026-11-09 audit"); the prerequisites are built.
 - **Multiplayer: what is left** (co-op, joins, voice chat, NAT punch shipped: ROUND25/26, MULTIPLAYER.md): our VR systems synchronised, from

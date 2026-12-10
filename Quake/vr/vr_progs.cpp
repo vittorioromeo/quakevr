@@ -9,6 +9,7 @@
 #include "vr_hull.hpp"
 #include "vr_nav.hpp"
 #include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
 #include "vr_permdecals.hpp"
 #include "vr_progs.hpp"
 #include "vr_edictindex.hpp"
@@ -1127,6 +1128,7 @@ extern "C" int VR_ReadSaveInfo(const char* text, const char* relname)
     char         build[128] = "?";
     sscanf(line, "// qvr_save %d progs %x build %127[^\r\n]", &format, &crc, build);
     qvr::brushes::readSaveLines(text);    // (made again after the load: restoreAfterLoad)
+    qvr::geomod::readSaveLines(text);     // (the carved world's boxes: set again after the brushes are back)
     qvr::permdecals::readSaveLines(text); // (the permanent decals: baked again once its map has loaded)
     qvr::drips::readSaveLines(text);      // (what is wet: given back as the load's map shows it, VR_OnLoadGame)
     qvr::permanent::readSaveLines(text);  // (which edicts are the map's permanent entities: VR_OnLoadGame)
@@ -1590,6 +1592,7 @@ extern "C" void VR_OnLoadGame()
 
     rebindLoadedModels();
     qvr::brushes::restoreAfterLoad(); // (the saved game's brushes on their entities, their models by the names just bound)
+    qvr::geomod::restoreAfterLoad(); // (the carved world: its boxes again, the world's collision without the promoted brushes)
 
     qvr::walltorch::restoreAfterLoad(); // the map's wall torches the save lacks (made with vr_walltorch 0, now on)
     qvr::permanent::restoreAfterLoad(); // the map's permanent entities added since the save (vr_permanent.cpp)

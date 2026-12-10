@@ -1,0 +1,734 @@
+// vr_geomod.cpp -- the carved world, Path 3 stage A (vr_geomod.hpp; docs/vr-port/DEFORMATION.md, "Path 3"): the
+// promotion of the world's own brushes around a carve to runtime brushes, the classification that keeps the map's
+// outside unbreakable, the boxes the renderer and collision read, the saves' lines, and the self-test.
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "sys.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "world.h"
+#include "gl_model.h"
+#include "strl_fn.h"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
+#include "vr_api_phys.h"
+#include "vr_brushes.hpp"
+#include "vr_deform.hpp"
+#include "vr_hull.hpp"
+#include "vr_mem.hpp"
+#include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_geomod.hpp"
+
+namespace qvr::geomod
+{
+namespace
+{
+
+// The world's brushes' kinds (classify).
+constexpr za::U8 breakable = 0, unbreakable = 1, skyKind = 2;
+
+// This map's carve (the server's world: emptied with it).
+struct State
+{
+    za::Vector<glm::dvec3> boxes;    // lo, hi pairs
+    za::Vector<za::U8>     kind;     // [world brush]: breakable, unbreakable, skyKind; empty: not classified yet
+    za::Vector<int>        promoted; // the world brushes promoted (by any box)
+    int                    lockedCount = 0, skyCount = 0;
+    double                 classifyMs = 0.0;
+    unsigned               version    = 1; // the renderer's upload (vr_worldholes.cpp)
+};
+State state; // seat-shared: the server's world carved (one world)
+
+// A saved game's boxes, read before its load and set again after it (not the world's: the load's reset comes between).
+za::Vector<glm::dvec3> pendingBoxes;           // seat-shared: a saved game's load (one server)
+bool                   pendingRestore = false; // seat-shared: a saved game's load (one server)
+za::String             saveText;               // seat-shared: the save being written (one server)
+
+void reset()
+{
+    state.boxes.clear();
+    state.kind.clear();
+    state.promoted.clear();
+    state.lockedCount = state.skyCount = 0;
+    state.classifyMs                   = 0.0;
+    ++state.version;
+}
+mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: the server's world reset
+
+[[nodiscard]] bool solidOrSky(int contents)
+{
+    return contents == CONTENTS_SOLID || contents == CONTENTS_SKY;
+}
+
+[[nodiscard]] bool overlaps(const glm::dvec3& alo, const glm::dvec3& ahi, const glm::dvec3& blo, const glm::dvec3& bhi)
+{
+    return alo.x < bhi.x && alo.y < bhi.y && alo.z < bhi.z && ahi.x > blo.x && ahi.y > blo.y && ahi.z > blo.z;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The classification: which world brushes may break. The map's outside is solid in hull 0 (qbsp filled the void), so
+// carving into it would open the void. Seeds: the sky's brushes and those reaching the map's bounds (the void's own).
+// From them the void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a
+// room stops it). Unbreakable: the flooded brushes and their neighbours (the walls facing the void). Neighbours and
+// open space are found by sampling just outside each face (its middle, and points toward its corners and edges).
+
+void classify()
+{
+    const double t0 = Sys_DoubleTime();
+    const int    n  = hull::worldSolidCount();
+    state.kind.clear();
+    state.kind.resize(static_cast<za::SizeT>(n), breakable);
+    glm::dvec3 blo{}, bhi{};
+    hull::worldSolidBox(blo, bhi);
+    za::Vector<za::U8> open(static_cast<za::SizeT>(n), 0), seed(static_cast<za::SizeT>(n), 0);
+    za::Vector<int>    nbStart, nbList;
+    nbStart.reserve(static_cast<za::SizeT>(n) + 1);
+    for (int i = 0; i < n; ++i)
+    {
+        nbStart.pushBack(static_cast<int>(nbList.size()));
+        const za::SizeT mine     = nbList.size();
+        int             contents = 0;
+        glm::dvec3      lo{}, hi{};
+        const auto      sample = [&](const glm::dvec3& p)
+        {
+            if (p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
+            {
+                seed[static_cast<za::SizeT>(i)] = 1;
+                return;
+            }
+            int       c = 0;
+            const int j = hull::worldSolidAt(p, c);
+            if (!solidOrSky(c))
+            {
+                open[static_cast<za::SizeT>(i)] = 1;
+                return;
+            }
+            if (j < 0 || j == i)
+            {
+                return;
+            }
+            for (za::SizeT k = mine; k < nbList.size(); ++k)
+            {
+                if (nbList[k] == j)
+                {
+                    return;
+                }
+            }
+            nbList.pushBack(j);
+        };
+        (void)hull::worldSolid(i,
+                               contents,
+                               lo,
+                               hi,
+                               [&](const glm::dvec3& nrm, double, const glm::dvec3* pts, int cnt)
+        {
+            glm::dvec3 c{0.0};
+            for (int k = 0; k < cnt; ++k)
+            {
+                c += pts[k];
+            }
+            c /= static_cast<double>(cnt);
+            const glm::dvec3 out = nrm * 0.25;
+            sample(c + out);
+            for (int k = 0; k < cnt; ++k)
+            {
+                const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
+                sample(c + (pts[k] - c) * 0.9 + out);
+                sample(c + (pts[k] - c) * 0.5 + out);
+                sample(c + (mid - c) * 0.9 + out);
+            }
+        });
+        if (contents == CONTENTS_SKY)
+        {
+            state.kind[static_cast<za::SizeT>(i)] = skyKind;
+            seed[static_cast<za::SizeT>(i)]       = 1;
+        }
+        if (lo.x <= blo.x + 1.0 || lo.y <= blo.y + 1.0 || lo.z <= blo.z + 1.0 || hi.x >= bhi.x - 1.0 ||
+            hi.y >= bhi.y - 1.0 || hi.z >= bhi.z - 1.0)
+        {
+            seed[static_cast<za::SizeT>(i)] = 1;
+        }
+    }
+    nbStart.pushBack(static_cast<int>(nbList.size()));
+
+    // The flood: from the seeds through the brushes that touch no open space.
+    za::Vector<za::U8> flooded(static_cast<za::SizeT>(n), 0);
+    za::Vector<int>    queue;
+    for (int i = 0; i < n; ++i)
+    {
+        if (seed[static_cast<za::SizeT>(i)])
+        {
+            flooded[static_cast<za::SizeT>(i)] = 1;
+            queue.pushBack(i);
+        }
+    }
+    for (za::SizeT q = 0; q < queue.size(); ++q)
+    {
+        const int x = queue[q];
+        for (int k = nbStart[static_cast<za::SizeT>(x)]; k < nbStart[static_cast<za::SizeT>(x) + 1]; ++k)
+        {
+            const int y = nbList[static_cast<za::SizeT>(k)];
+            if (!flooded[static_cast<za::SizeT>(y)] && !open[static_cast<za::SizeT>(y)])
+            {
+                flooded[static_cast<za::SizeT>(y)] = 1;
+                queue.pushBack(y);
+            }
+        }
+    }
+    state.lockedCount = state.skyCount = 0;
+    for (int i = 0; i < n; ++i)
+    {
+        za::U8& k = state.kind[static_cast<za::SizeT>(i)];
+        if (k == skyKind)
+        {
+            ++state.skyCount;
+            continue;
+        }
+        bool locked = flooded[static_cast<za::SizeT>(i)] != 0;
+        for (int e = nbStart[static_cast<za::SizeT>(i)]; !locked && e < nbStart[static_cast<za::SizeT>(i) + 1]; ++e)
+        {
+            locked = flooded[static_cast<za::SizeT>(nbList[static_cast<za::SizeT>(e)])] != 0;
+        }
+        if (locked)
+        {
+            k = unbreakable;
+            ++state.lockedCount;
+        }
+    }
+    state.classifyMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+void ensureClassified()
+{
+    if (state.kind.size() != static_cast<za::SizeT>(hull::worldSolidCount()) || state.kind.empty())
+    {
+        classify();
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The promoted pieces' faces: each face the texture and alignment of the world face on its plane (the surface on that
+// plane whose bounds overlap the face's most); faces with none (inside the solid: the leaf's splits, the box's cuts)
+// take the brush's main texture (its largest matched face's, else the nearest surface's) aligned to the world.
+
+// A world surface's texture (null: none).
+[[nodiscard]] texture_t* texOf(const msurface_t& s)
+{
+    const int t = s.texinfo->texnum;
+    return t >= 0 && t < sv.worldmodel->numtextures ? sv.worldmodel->textures[t] : nullptr;
+}
+
+[[nodiscard]] glm::dvec3 surfNormal(const msurface_t& s, double& dist)
+{
+    glm::dvec3 n{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]};
+    dist = s.plane->dist;
+    if (s.flags & SURF_PLANEBACK)
+    {
+        n    = -n;
+        dist = -dist;
+    }
+    return n;
+}
+
+[[nodiscard]] bool surfaceUsable(const msurface_t& s)
+{
+    return !(s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && s.texinfo && texOf(s) && brushes::usableTexture(texOf(s));
+}
+
+[[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi)
+{
+    const qmodel_t*   m    = sv.worldmodel;
+    const msurface_t* best = nullptr;
+    double            most = 0.0;
+    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    {
+        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
+        if (!surfaceUsable(s))
+        {
+            continue;
+        }
+        double           sd = 0.0;
+        const glm::dvec3 sn = surfNormal(s, sd);
+        if (glm::dot(sn, n) < 0.999 || za::abs(sd - d) > 0.1)
+        {
+            continue;
+        }
+        double overlap = 1.0;
+        for (int a = 0; a < 3; ++a)
+        {
+            const double o = za::min(fhi[a], static_cast<double>(s.maxs[a]) + 0.5) -
+                             za::max(flo[a], static_cast<double>(s.mins[a]) - 0.5);
+            if (o <= 0.0)
+            {
+                overlap = 0.0;
+                break;
+            }
+            overlap *= za::max(o, 1.0);
+        }
+        if (overlap > most)
+        {
+            most = overlap;
+            best = &s;
+        }
+    }
+    return best;
+}
+
+[[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p)
+{
+    const qmodel_t*   m    = sv.worldmodel;
+    const msurface_t* best = nullptr;
+    double            near = 1e30;
+    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    {
+        const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
+        if (!surfaceUsable(s))
+        {
+            continue;
+        }
+        glm::dvec3 q;
+        for (int a = 0; a < 3; ++a)
+        {
+            q[a] = za::clamp(p[a], static_cast<double>(s.mins[a]), static_cast<double>(s.maxs[a]));
+        }
+        const double d = glm::length(q - p);
+        if (d < near)
+        {
+            near = d;
+            best = &s;
+        }
+    }
+    return best;
+}
+
+void alignTo(brushes::Face& f, const msurface_t& s)
+{
+    q_strlcpy(f.texture, texOf(s)->name, sizeof(f.texture));
+    for (int k = 0; k < 2; ++k)
+    {
+        const float*     v = s.texinfo->vecs[k];
+        const glm::dvec3 axis{v[0], v[1], v[2]};
+        const double     len             = za::max(glm::length(axis), 1e-9);
+        (k == 0 ? f.uAxis : f.vAxis)     = axis / len;
+        (k == 0 ? f.scaleU : f.scaleV)   = 1.0 / len;
+        (k == 0 ? f.uOffset : f.vOffset) = v[3];
+    }
+    f.rotation = 0.0;
+}
+
+// A world brush as a runtime brush (its faces with area, textured as the world's); `tex` set to its main texture.
+// False: it has no faces.
+bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
+{
+    out = brushes::Brush{};
+    za::Vector<za::U8> matched;
+    double             mainArea = -1.0;
+    tex[0]                      = '\0';
+    glm::dvec3 lo{}, hi{};
+    if (!hull::worldSolid(i,
+                          contents,
+                          lo,
+                          hi,
+                          [&](const glm::dvec3& n, double d, const glm::dvec3* pts, int cnt)
+    {
+        brushes::Face f;
+        f.normal = n;
+        f.dist   = d;
+        glm::dvec3 flo{1e30}, fhi{-1e30}, area{0.0};
+        for (int k = 0; k < cnt; ++k)
+        {
+            flo = glm::min(flo, pts[k]);
+            fhi = glm::max(fhi, pts[k]);
+            if (k >= 2)
+            {
+                area += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
+            }
+        }
+        const msurface_t* s = surfaceOn(n, d, flo, fhi);
+        if (s)
+        {
+            alignTo(f, *s);
+            if (glm::length(area) > mainArea)
+            {
+                mainArea = glm::length(area);
+                q_strlcpy(tex, f.texture, sizeof(tex));
+            }
+        }
+        matched.pushBack(s ? 1 : 0);
+        out.faces.pushBack(f);
+    }) ||
+        out.faces.empty())
+    {
+        return false;
+    }
+    if (!tex[0])
+    {
+        const msurface_t* s = nearestSurface((lo + hi) * 0.5);
+        q_strlcpy(tex, s ? texOf(*s)->name : brushes::currentTexture(), sizeof(tex));
+    }
+    for (za::SizeT k = 0; k < out.faces.size(); ++k)
+    {
+        if (!matched[k])
+        {
+            q_strlcpy(out.faces[k].texture, tex, sizeof(out.faces[k].texture));
+            brushes::defaultAlignment(out.faces[k]);
+        }
+    }
+    return true;
+}
+
+// A piece within a brush's planes (maxFaces): halved along its longest side until it is.
+void fitFaces(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
+{
+    if (static_cast<int>(b.faces.size()) <= brushes::maxFaces)
+    {
+        out.pushBack(b);
+        return;
+    }
+    glm::dvec3 lo{}, hi{};
+    if (depth > 6 || !brushes::bounds(b, lo, hi))
+    {
+        return; // (dropped: a sliver)
+    }
+    const glm::dvec3 size = hi - lo;
+    const int        axis = size.x >= size.y && size.x >= size.z ? 0 : (size.y >= size.z ? 1 : 2);
+    glm::dvec3       n{0.0};
+    n[axis]        = 1.0;
+    const double d = (lo[axis] + hi[axis]) * 0.5;
+    fitFaces(deform::clipKeepInside(b, n, d, tex), tex, out, depth + 1);
+    fitFaces(deform::clipKeepInside(b, -n, -d, tex), tex, out, depth + 1);
+}
+
+[[nodiscard]] za::Vector<deform::FacetPlane> boxFacets(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    za::Vector<deform::FacetPlane> f;
+    for (int axis = 0; axis < 3; ++axis)
+    {
+        for (int s = 0; s < 2; ++s)
+        {
+            deform::FacetPlane p;
+            p.n       = glm::dvec3{0.0};
+            p.n[axis] = s ? 1.0 : -1.0;
+            p.d       = s ? hi[axis] : -lo[axis];
+            f.pushBack(p);
+        }
+    }
+    return f;
+}
+
+// The world brushes meeting a box (the sky's left out): promoted there.
+void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
+{
+    const int n = hull::worldSolidCount();
+    for (int i = 0; i < n; ++i)
+    {
+        if (state.kind[static_cast<za::SizeT>(i)] == skyKind)
+        {
+            continue;
+        }
+        int        contents = 0;
+        glm::dvec3 blo{}, bhi{};
+        if (hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
+            overlaps(blo, bhi, lo, hi))
+        {
+            out.pushBack(i);
+        }
+    }
+}
+
+// The collision's view of the carve: every promoted brush less every box.
+void syncHull()
+{
+    hull::setCarved(state.promoted, state.boxes);
+    ++state.version;
+}
+
+void addPromoted(int i)
+{
+    for (const int p : state.promoted)
+    {
+        if (p == i)
+        {
+            return;
+        }
+    }
+    state.promoted.pushBack(i);
+}
+
+[[nodiscard]] bool serverReady()
+{
+    return sv.active && sv.worldmodel;
+}
+
+} // namespace
+
+bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
+{
+    st = PromoteStats{};
+    if (!serverReady())
+    {
+        return false;
+    }
+    if (static_cast<int>(state.boxes.size() / 2) >= maxBoxes)
+    {
+        Con_Printf("geomod: not carved: the map holds %d carved boxes at most\n", maxBoxes);
+        return false;
+    }
+    const double t0 = Sys_DoubleTime();
+    ensureClassified();
+    const progs::ServerVm      vm; // (the brushes' entities spawn in the server's VM)
+    za::Vector<int>            met;
+    za::Vector<brushes::Brush> made;
+    brushesIn(lo, hi, met);
+    st.sky = 0;
+    for (const int i : met)
+    {
+        brushes::Brush b;
+        int            contents = 0;
+        char           tex[16]{};
+        ++st.promoted;
+        if (!worldBrush(i, b, contents, tex))
+        {
+            continue;
+        }
+        // Clipped to the box (the cut faces inside the solid: the brush's main texture).
+        for (const deform::FacetPlane& f : boxFacets(lo, hi))
+        {
+            b = deform::clipKeepInside(b, f.n, f.d, tex);
+            if (b.faces.empty())
+            {
+                break;
+            }
+        }
+        glm::dvec3 plo{}, phi{};
+        if (b.faces.size() < 4 || !brushes::bounds(b, plo, phi))
+        {
+            continue; // (it only touched the box, or a sliver)
+        }
+        // Less what earlier boxes promoted already (the regions compose).
+        za::Vector<brushes::Brush> parts, next;
+        parts.pushBack(b);
+        for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+        {
+            if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+            {
+                continue;
+            }
+            const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
+            next.clear();
+            for (const brushes::Brush& part : parts)
+            {
+                for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
+                {
+                    next.pushBack(piece);
+                }
+            }
+            parts = next;
+        }
+        const bool locked = state.kind[static_cast<za::SizeT>(i)] == unbreakable;
+        for (const brushes::Brush& part : parts)
+        {
+            za::Vector<brushes::Brush> fitted;
+            fitFaces(part, tex, fitted, 0);
+            for (brushes::Brush& piece : fitted)
+            {
+                // The main texture's face first: the carve's cut faces take faces[0]'s (vr_deform.cpp carve).
+                for (za::SizeT k = 1; k < piece.faces.size(); ++k)
+                {
+                    if (q_strcasecmp(piece.faces[k].texture, tex) == 0 && q_strcasecmp(piece.faces[0].texture, tex) != 0)
+                    {
+                        const brushes::Face tmp = piece.faces[0];
+                        piece.faces[0]          = piece.faces[k];
+                        piece.faces[k]          = tmp;
+                        break;
+                    }
+                }
+                piece.group = locked ? lockedGroup : worldGroup;
+                st.locked += locked ? 1 : 0;
+                made.pushBack(piece);
+            }
+        }
+    }
+    // Made all or none (the map's room for brushes: vr_brush_max at its load).
+    za::Vector<int> ids;
+    for (const brushes::Brush& piece : made)
+    {
+        const int id = brushes::create(piece);
+        if (id == 0)
+        {
+            for (const int undo : ids)
+            {
+                (void)brushes::remove(undo);
+            }
+            Con_Printf("geomod: not carved: the world's %d pieces there did not fit (vr_brush_max)\n",
+                       static_cast<int>(made.size()));
+            return false;
+        }
+        ids.pushBack(id);
+    }
+    st.pieces = static_cast<int>(ids.size());
+    state.boxes.pushBack(lo);
+    state.boxes.pushBack(hi);
+    for (const int i : met)
+    {
+        addPromoted(i);
+    }
+    syncHull();
+    st.ms = (Sys_DoubleTime() - t0) * 1000.0;
+    return true;
+}
+
+int boxCount()
+{
+    return static_cast<int>(state.boxes.size() / 2);
+}
+
+void box(int i, glm::vec3& lo, glm::vec3& hi)
+{
+    lo = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2]};
+    hi = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2 + 1]};
+}
+
+unsigned version()
+{
+    return state.version;
+}
+
+int kindOf(int worldBrush)
+{
+    if (!serverReady() || worldBrush < 0)
+    {
+        return -1;
+    }
+    ensureClassified();
+    return worldBrush < static_cast<int>(state.kind.size()) ? state.kind[static_cast<za::SizeT>(worldBrush)] : -1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Saved games: a line a box (`// qvrgeo lo.x lo.y lo.z hi.x hi.y hi.z`); the promoted brushes are found again from the
+// boxes (every world brush meeting one, the sky's left out: promote's rule), the pieces come back as runtime brushes.
+
+const char* saveLines(const char* prefix)
+{
+    saveText.clear();
+    saveText += prefix ? prefix : "";
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        const glm::dvec3& lo = state.boxes[k];
+        const glm::dvec3& hi = state.boxes[k + 1];
+        saveText += va("// qvrgeo %.3f %.3f %.3f %.3f %.3f %.3f\n", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+    }
+    return saveText.cStr();
+}
+
+void readSaveLines(const char* text)
+{
+    pendingBoxes.clear();
+    pendingRestore = true;
+    for (const char* p = text ? strstr(text, "// qvrgeo ") : nullptr; p; p = strstr(p + 1, "// qvrgeo "))
+    {
+        double v[6]{};
+        if (sscanf(p, "// qvrgeo %lf %lf %lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]) == 6)
+        {
+            pendingBoxes.pushBack(glm::dvec3{v[0], v[1], v[2]});
+            pendingBoxes.pushBack(glm::dvec3{v[3], v[4], v[5]});
+        }
+    }
+}
+
+void restoreAfterLoad()
+{
+    if (!pendingRestore)
+    {
+        return;
+    }
+    pendingRestore = false;
+    reset();
+    if (pendingBoxes.empty() || !serverReady())
+    {
+        return;
+    }
+    ensureClassified();
+    state.boxes = pendingBoxes;
+    pendingBoxes.clear();
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        za::Vector<int> met;
+        brushesIn(state.boxes[k], state.boxes[k + 1], met);
+        for (const int i : met)
+        {
+            addPromoted(i);
+        }
+    }
+    syncHull();
+}
+
+} // namespace qvr::geomod
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Collision's bridge (vr_api_phys.h): world.c's world clip and SV_PointContents. Main thread.
+
+extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0)
+    {
+        return 0;
+    }
+    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
+    const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
+    if (!hull::carvedReach(glm::min(s, e) + mn - 1.f, glm::max(s, e) + mx + 1.f))
+    {
+        return 0;
+    }
+    const bool clips = mx.x > mn.x || mx.y > mn.y || mx.z > mn.z; // (a body's box meets the clip brushes; a point not)
+    return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
+}
+
+extern "C" int VR_GeomodPointContents(const float* p, int* contents)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0)
+    {
+        return 0;
+    }
+    const glm::vec3 q{p[0], p[1], p[2]};
+    int             c = 0;
+    if (!hull::carvedContents(q, c))
+    {
+        return 0;
+    }
+    if (c != CONTENTS_SOLID)
+    {
+        const glm::dvec3 d{q};
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (c == CONTENTS_SOLID || !geomod::isWorldPiece(b.group))
+            {
+                return;
+            }
+            for (const brushes::Face& f : b.faces)
+            {
+                if (glm::dot(d, f.normal) - f.dist >= 0.0)
+                {
+                    return;
+                }
+            }
+            c = CONTENTS_SOLID;
+        });
+    }
+    if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
+    {
+        c = CONTENTS_WATER;
+    }
+    *contents = c;
+    return 1;
+}

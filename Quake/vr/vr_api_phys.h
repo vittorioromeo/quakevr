@@ -185,6 +185,13 @@ extern "C"
     // analytic reach -- never by re-tracing the un-carved hull, which still stands there -- and the move resumes only
     // from strictly behind the wall, where the hull is genuinely open. Main thread (SV_Move); the walk builds its
     // record from the trace's exact hit and probes the wall's thickness, so it is not cached.
+    // The carved world (Path 3, vr_geomod.cpp): a world trace whose box reaches a promoted box meets the world's
+    // brushes less the promoted ones (the promoted runtime brushes meet it as entities): nonzero if it traced
+    // (SV_Move's world clip, its zero-length moves too); 0: the compiled hull, as ever. Main thread.
+    int VR_GeomodClipWorld(const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace);
+    // SV_PointContents inside a promoted box: nonzero with *contents set (solid within a promoted piece or what is left
+    // of the world's own brushes there, else the leaf's own contents; empty in the crater). Main thread.
+    int VR_GeomodPointContents(const float* p, int* contents);
     int VR_WorldHolesAt(const float* p); // 1 if p sits inside a live sphere, else 0
     // 1 if p is within (radius + margin) of a live sphere's centre -- the crater's region, generously. SV_MoveHoles
     // uses it for a buried box (startsolid): the hull is never carved, so a box sliding out of a crater reads buried

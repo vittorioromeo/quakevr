@@ -2519,8 +2519,9 @@ QVR_CVAR(vr_deform_explosion_radius, "36", CVAR_ARCHIVE)
 // World holes (vr_worldholes.cpp; docs/vr-port/DEFORMATION-RESEARCH.md's hybrid): the blast also records a sphere
 // in the world's existing geometry -- the renderer discards the world's fragments inside a sphere and collision
 // lets them pass -- so explosions crater the maps built before the destructible chunks. 1: blasts record their
-// spheres; 0: they don't (the chunks' carve above still runs).
-QVR_CVAR(vr_worldholes, "1", CVAR_ARCHIVE)
+// spheres; 0 (default since geomodA, 2026-12-10: the passable 2D cutouts are superseded by the carved world, Path 3,
+// vr_geomod.cpp; the code stays until that is proven): they don't (the chunks' carve above still runs).
+QVR_CVAR(vr_worldholes, "0", CVAR_ARCHIVE)
 // The most spheres recorded at once (the registry's storage holds 256); a blast past the cap is not recorded (the
 // chunks' carve still runs).
 QVR_CVAR(vr_worldholes_max, "128", CVAR_ARCHIVE)
