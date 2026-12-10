@@ -277,3 +277,28 @@ His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e
   6/0, geomod_test 14/0.
 - **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
   the pose's wall searches once a frame would take two thirds of that.
+
+## geomodsave: a save during a crater keeps it; the carve timed on the Quest (branch agent/geomodsave, 2026-12-10)
+
+His go: "Yes, queue both". Details: DEFORMATION.md, "Perf notes, pass 3" (Hidden, Saves, On the Quest 3).
+- **Saves:** a save (`save`, quicksave, the autosaves: all Host_SavegameRun) first carves every crater under way or
+  queued, whole (`VR_GeomodBeforeSave` -> `blastcarve::flush`: the same steps in the same order, the same pieces and
+  ids). Before, a half-built crater's hidden pieces and the queue were not saved: the crater was lost, or its world left
+  promoted with no hole. A changelevel drops them with the old map (nothing to keep).
+- **Crash fixed:** a crater's hidden pieces (geomodperf3) were SOLID_BSP with no model; a force_retouch (a player's
+  spawn_tdeath, a teleport) links every entity and the next clip was a Host_Error "SOLID_BSP with a non bsp model".
+  Seen on the Quest (rockets fired while a map loaded behind the "Loading..." notice); now SOLID_NOT until shown.
+- **Quest 3** (release APK, 3 launches a map, medians, worst frame's carve ms / worst frame CPU ms; 5-7 ms before):
+  vrstart rocket 26.9 / 38.5, grenade 16.4 / 33.1, three rockets 19.2 / 38.3; e1m1 rocket 11.2 / 19.1, grenade 9.1 /
+  19.1, three rockets 13.0 / 28.5. Over the 72 Hz budget in a frame or two each time: the `upload` step (the new
+  brushes' light layout waited for, then their uploads: 7-28 ms), then the cut's apply (1.6-5 ms). No tunable fixes it
+  (no Quest defaults changed); proposed: the light layout a frame later off the main thread, the uploads budgeted, the
+  cut's creates hidden and budgeted.
+- **Test:** `geomodsave_test.sh` 37/0 (a blast saved 0..6 frames in and twice with a promote over frames, three queued
+  saved mid-way: the live pieces' hash after the save = the crater carved over its frames, the loaded = that one saved
+  and loaded; hidden pieces not solid; the Quest's crash scene on the PC with `vr_loading_notice 2`).
+  A save's round trip moves bakeHash (a face kept as three points): the loads compare with a load, not the live hash.
+  geomodx_test 11/0, geomod_test 14/0, geomodperf_test 24/0, mp_test.py geomod 24/0; targeted baseline: agrunt 283
+  flaky (passes alone); arena 6 fails on origin/next 7738764 too ("the map grows no faster than a wave clear's drops":
+  floor 130 -> 148 and 133 -> 160 there, 133 -> 186 here; passed at 96bd184 this morning: the craters' pieces are
+  edicts?). On the Quest e1m1's three rockets counted 4 blasts (perfcheck's "every blast carved" 3 != 4).
