@@ -289,6 +289,18 @@ bool bakeShape(const Brush& b, BakeShape& out);
 // each shown piece's hull 0 planes (outward, world space: the model's), a convex part each (Box3D's mover pieces).
 // False: not a group's model.
 bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f);
+// ... the groups' models with something to draw (a remote client's replica draws them: vr_geomod_net.cpp), and
+// whether a brush is drawn through one (not by its own model).
+void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f);
+// ... changes in a batch make the groups again once, at its end (a crater's pieces shown in one frame, a save's load).
+struct GroupBatch
+{
+    GroupBatch();
+    ~GroupBatch();
+    GroupBatch(const GroupBatch&)            = delete;
+    GroupBatch& operator=(const GroupBatch&) = delete;
+};
+[[nodiscard]] bool inGroup(int id);
 
 // vr_hull's narrower box (vr_hull_width) against a brush entity: Quake 2's box against convex planes (the brush's and
 // its axial bevels), in its model's space from `start` to `end`; Quake's trace (the 1/32 back-off). False: not a

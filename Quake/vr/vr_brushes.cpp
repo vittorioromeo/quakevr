@@ -148,19 +148,22 @@ constexpr float groupCell = 512.f;
 
 struct Group
 {
-    glm::ivec3           cell{0};
-    za::Vector<int>      members; // brush ids
-    za::Vector<int>      parts;   // ... the ones in its model (shown, solid or drawn), in its order
-    qmodel_t*            model{nullptr};
-    int                  modelIndex{0};
-    int                  edict{0};
-    za::UniquePtr<Built> built, retired;
-    za::Vector<int>      used; // its model's texture of each of its commands
-    za::U32              revision{0};
-    bool                 hullDirty{false};
-    bool                 cmdDirty{false};
-    int                  cmdFirst{-1}; // its run of the groups' commands (-1: none)
-    int                  cmdCount{0};
+    glm::ivec3             cell{0};
+    za::Vector<int>        members; // brush ids
+    za::Vector<int>        parts;   // ... the ones in its model (shown, solid or drawn), in its order
+    qmodel_t*              model{nullptr};
+    int                    modelIndex{0};
+    int                    edict{0};
+    za::UniquePtr<Built>   built, retired;
+    za::Vector<int>        used;                        // its model's texture of each of its commands
+    za::Vector<texture_t*> cmdTextures;                 // ... each command's texture
+    za::Vector<texture_t*> textures;                    // its model's: its faces' (merge's), then cmdTextures
+    int                    texofs[TEXTYPE_COUNT + 1]{}; // its commands' by texture type
+    za::U32                revision{0};
+    bool                   hullDirty{false};
+    bool                   cmdDirty{false};
+    int                    cmdFirst{-1}; // its run of the groups' commands (-1: none)
+    int                    cmdCount{0};
 };
 
 // A run of the groups' commands let go (taken again slotRest frames later: the frames in flight may draw from it).
@@ -747,7 +750,7 @@ void leaveGroup(Entry& e)
                 break;
             }
         }
-        markGroup(e.group, true);
+        markGroup(e.group, !e.hidden); // (a hidden piece was in no model: only its commands' list)
     }
     e.group = -1;
 }
@@ -757,19 +760,14 @@ void leaveGroup(Entry& e)
     return glm::ivec3{glm::floor((b.origin + (b.mins + b.maxs) * 0.5f) / groupCell)};
 }
 
-// The piece into its cell's group (made if it has none); on a remote client none (its replica draws each piece:
-// vr_geomod_net.cpp).
+// The piece into its cell's group (made if it has none); a remote client's replica makes them as the host does (no
+// entity: vr_geomod_net.cpp draws their models).
 void joinGroup(Entry& e)
 {
-    if (!sv.active)
-    {
-        leaveGroup(e);
-        return;
-    }
     const glm::ivec3 cell = e.built && !e.built->surfaces.empty() ? cellOf(*e.built) : glm::ivec3{0};
     if (Group* g = groupAt(e.group); g && g->cell == cell)
     {
-        markGroup(e.group, true);
+        markGroup(e.group, !e.hidden);
         return;
     }
     leaveGroup(e);
@@ -798,7 +796,7 @@ void joinGroup(Entry& e)
     }
     registry.groups[static_cast<za::SizeT>(k)]->members.pushBack(e.brush.id);
     e.group = k;
-    markGroup(k, true);
+    markGroup(k, !e.hidden || !registry.groups[static_cast<za::SizeT>(k)]->model); // (a new group: its model made)
 }
 
 // The groups' commands (the reserve's: twice the slots' room, a group's run taken anew at each change).
@@ -860,7 +858,47 @@ void freeRun(Group& g)
     return groupCmdRoom() - at >= n ? at : -1;
 }
 
-// The group's draw commands written: its parts' slots' commands (those written: uploaded), by texture type.
+// The group's model's textures: its faces' (merge's, their texinfo's texnum) and after them each command's (`used`
+// points there: the commands keep theirs while the model is made again, until they are written again).
+void bindGroupTextures(Group& g);
+
+// The group's commands drawn by its model (its run, its textures): after the commands are written, and after the model
+// is made again (apply drew it from nothing: its last commands drawn until they are written again).
+void bindGroupDraw(Group& g)
+{
+    if (!g.model)
+    {
+        return;
+    }
+    bindGroupTextures(g);
+    g.model->firstcmd = R_RuntimeBrushReserve()->firstgroupcmd + za::max(g.cmdFirst, 0);
+    for (int i = 0; i <= TEXTYPE_COUNT; i++)
+    {
+        g.model->texofs[i] = g.cmdFirst >= 0 ? g.texofs[i] : 0;
+    }
+}
+
+void bindGroupTextures(Group& g)
+{
+    g.textures.clear();
+    g.used.clear();
+    const int faces = g.built ? static_cast<int>(g.built->textures.size()) : 0;
+    for (int i = 0; i < faces; i++)
+    {
+        g.textures.pushBack(g.built->textures[static_cast<za::SizeT>(i)]);
+    }
+    for (za::SizeT j = 0; j < g.cmdTextures.size(); j++)
+    {
+        g.textures.pushBack(g.cmdTextures[j]);
+        g.used.pushBack(faces + static_cast<int>(j));
+    }
+    g.model->textures     = g.textures.data();
+    g.model->numtextures  = static_cast<int>(g.textures.size());
+    g.model->usedtextures = g.used.data();
+}
+
+// The group's draw commands written: its parts' slots' commands (those written: uploaded), by texture type, in a new
+// run (the old one let go once this one is taken: a group is never drawn from nothing).
 void writeGroupCommands(Group& g)
 {
     g.cmdDirty = false;
@@ -869,14 +907,14 @@ void writeGroupCommands(Group& g)
         return;
     }
     za::Vector<bmodel_draw_indirect_t> cmds;
+    za::Vector<texture_t*>             textures;
     int                                texofs[TEXTYPE_COUNT + 1]{};
-    g.used.clear();
     for (int ty = 0; ty < TEXTYPE_COUNT; ty++)
     {
         texofs[ty] = static_cast<int>(cmds.size());
-        for (za::SizeT k = 0; k < g.parts.size() && k < g.built->partTextures.size(); k++)
+        for (const int id : g.parts)
         {
-            const Entry* e = entryOf(g.parts[k]);
+            const Entry* e = entryOf(id);
             if (!e || !e->built || e->slot < 0 || e->uploaded != e->revision || e->built->surfaces.empty())
             {
                 continue;
@@ -887,34 +925,32 @@ void writeGroupCommands(Group& g)
                 if (e->cmds[static_cast<za::SizeT>(j)].count > 0)
                 {
                     cmds.pushBack(e->cmds[static_cast<za::SizeT>(j)]);
-                    g.used.pushBack(g.built->partTextures[k] + b.used[static_cast<za::SizeT>(j)]);
+                    textures.pushBack(b.textures[static_cast<za::SizeT>(b.used[static_cast<za::SizeT>(j)])]);
                 }
             }
         }
     }
     texofs[TEXTYPE_COUNT] = static_cast<int>(cmds.size());
+    const int n           = static_cast<int>(cmds.size());
+    const int first       = n > 0 ? takeRun(n) : -1;
+    if (n > 0 && first < 0)
+    {
+        g.cmdDirty = true; // (no run free now: the next frame's, the old ones rested; the old commands drawn till then)
+        return;
+    }
     freeRun(g);
-    const int n = static_cast<int>(cmds.size());
     if (n > 0)
     {
-        const int first = takeRun(n);
-        if (first >= 0)
-        {
-            R_RuntimeGroupCommands(first, cmds.data(), n);
-            g.cmdFirst = first;
-            g.cmdCount = n;
-        }
-        else
-        {
-            g.cmdDirty = true; // (no run free now: the next frame's, the old ones rested)
-        }
+        R_RuntimeGroupCommands(first, cmds.data(), n);
+        g.cmdFirst = first;
+        g.cmdCount = n;
     }
-    g.model->firstcmd     = R_RuntimeBrushReserve()->firstgroupcmd + za::max(g.cmdFirst, 0);
-    g.model->usedtextures = g.used.data();
+    g.cmdTextures = ZA_MOVE(textures);
     for (int i = 0; i <= TEXTYPE_COUNT; i++)
     {
-        g.model->texofs[i] = g.cmdFirst >= 0 ? texofs[i] : 0;
+        g.texofs[i] = g.cmdFirst >= 0 ? texofs[i] : 0;
     }
+    bindGroupDraw(g);
 }
 
 // The group's entity (made if it has none: SOLID_BSP at the origin) and model (`*qvrgroup/<k + 1>`, precached once).
@@ -948,8 +984,8 @@ void placeGroupEntity(Group& g, int k)
         g.modelIndex = index;
     }
     apply(g.model, g.built.get(), 0x7000 + k);
-    g.model->usedtextures = g.used.data();
-    edict_t* ed           = g.edict > 0 ? EDICT_NUM(g.edict) : nullptr;
+    bindGroupDraw(g);
+    edict_t* ed = g.edict > 0 ? EDICT_NUM(g.edict) : nullptr;
     if (!ed || ed->free)
     {
         ed               = ED_Alloc();
@@ -981,6 +1017,24 @@ void placeGroupEntity(Group& g, int k)
     {
         SV_UnlinkEdict(ed);
     }
+}
+
+// A remote client's group: its model alone (`*qvrgroup/<k + 1>`, a known model: no server, no entity; the replica
+// draws it).
+void placeGroupModel(Group& g, int k)
+{
+    if (!g.model)
+    {
+        char name[MAX_QPATH];
+        q_snprintf(name, sizeof(name), "%s%d", groupPrefix, k + 1);
+        g.model = Mod_ForName(name, false);
+        if (!g.model)
+        {
+            return;
+        }
+    }
+    apply(g.model, g.built.get(), 0x7000 + k);
+    bindGroupDraw(g);
 }
 
 // Group `k`'s model made again from its shown members (none left: the group, its entity and its run let go).
@@ -1030,6 +1084,10 @@ void remakeGroup(int k)
     {
         placeGroupEntity(g, k);
     }
+    else
+    {
+        placeGroupModel(g, k);
+    }
     if (g.model)
     {
         ledges::forget(g.model);
@@ -1038,8 +1096,9 @@ void remakeGroup(int k)
     g.cmdDirty = true;
 }
 
-// The groups changed made again now (in a batch: at its end), and their commands written (drawn here).
-void syncGroups()
+// The groups changed made again now (in a batch: at its end); `commands`: their draw commands written too (once a
+// frame, after the slots: writeSlots; till then a group draws its last ones, its removed pieces' slots resting).
+void syncGroups(bool commands = false)
 {
     if (registry.batch > 0)
     {
@@ -1052,7 +1111,7 @@ void syncGroups()
             remakeGroup(static_cast<int>(k));
         }
     }
-    if (!drawing() || !reserveHere())
+    if (!commands || !drawing() || !reserveHere())
     {
         return;
     }
@@ -1065,23 +1124,6 @@ void syncGroups()
     }
 }
 
-// Many changes, the groups made again once at the end.
-struct GroupBatch
-{
-    GroupBatch()
-    {
-        registry.batch++;
-    }
-    ~GroupBatch()
-    {
-        if (--registry.batch == 0)
-        {
-            syncGroups();
-        }
-    }
-    GroupBatch(const GroupBatch&)            = delete;
-    GroupBatch& operator=(const GroupBatch&) = delete;
-};
 
 // A world piece placed: its own model, its group (made again now, or at the batch's end); an entity it had before (a
 // change made it one) let go.
@@ -1544,7 +1586,7 @@ void writeSlots(bool all, bool settle)
         e.dirty = false;
         upload(e.slot, &e);
     });
-    syncGroups(); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
+    syncGroups(true); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
 }
 
 // A brush made ready to be made (a swap's, its id `id` then): its model built, a slot taken (its light and slot
@@ -2917,7 +2959,8 @@ bool swapPrepare(Swap& s, double budgetMs)
 
 int swapCommit(Swap& s)
 {
-    const bool fresh = s.serial == editSerial() && !s.ids.empty();
+    const GroupBatch batch; // (geomodcap2: the groups its removes and makes touch made again once, at its end)
+    const bool       fresh = s.serial == editSerial() && !s.ids.empty();
     for (const int id : s.remove)
     {
         (void)remove(id);
@@ -3641,6 +3684,36 @@ bool clipBox(const qmodel_t*  model,
     return clipConvex(e->built->clipPlanes, start, mins, maxs, end, trace);
 }
 
+GroupBatch::GroupBatch()
+{
+    registry.batch++;
+}
+
+GroupBatch::~GroupBatch()
+{
+    if (--registry.batch == 0)
+    {
+        syncGroups();
+    }
+}
+
+void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f)
+{
+    for (const auto& g : registry.groups)
+    {
+        if (g && g->model && g->built && !g->built->surfaces.empty() && g->cmdFirst >= 0)
+        {
+            f(g->model);
+        }
+    }
+}
+
+bool inGroup(int id)
+{
+    const Entry* e = entryOf(id);
+    return e && groupAt(e->group);
+}
+
 bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<glm::dvec4>& planes)> f)
 {
     const Group* g = groupOf(model);
@@ -4144,7 +4217,7 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
         apply(mod, g && g->model == mod ? g->built.get() : nullptr, 0);
         if (g && g->model == mod)
         {
-            g->cmdDirty = true;
+            bindGroupDraw(*g);
         }
         return 1;
     }
