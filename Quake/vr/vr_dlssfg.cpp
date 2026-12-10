@@ -42,6 +42,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 
 #include <string.h>
 #include <stdlib.h>
@@ -71,13 +72,15 @@ constexpr const char* kSplit =
 // A generated frame made presentable: turned the right way up, and the real frame's HUD over it (its pixels where the
 // backbuffer differs from the HUD-less copy: the 2D pass drew there). Frame generation interpolates the whole image, so
 // a moving scene under the status bar, crosshair and messages would smear them; they are the real frame's instead.
-// The image's format is the binding's (no qualifier: written only): RGBA8, or RGBA16F under HDR output (flathdr: scRGB).
+// The image's format is the binding's (no qualifier: written only): RGBA8, or RGBA16F under HDR output (flathdr:
+// scRGB). Gain: the inputs' scale undone (HDR output: inputGain()'s inverse; else 1).
 constexpr const char* hudCs = R"(#version 430
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(binding = 0) uniform sampler2D Generated;
 layout(binding = 1) uniform sampler2D Backbuffer;
 layout(binding = 2) uniform sampler2D Hudless;
 layout(binding = 0) uniform writeonly image2D Upright;
+layout(location = 0) uniform float Gain;
 void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
@@ -86,9 +89,18 @@ void main()
         return;
     vec4 real = texelFetch(Backbuffer, p, 0);
     vec4 c = any(notEqual(real.rgb, texelFetch(Hudless, p, 0).rgb)) ? real : texelFetch(Generated, p, 0);
-    imageStore(Upright, ivec2(p.x, size.y - 1 - p.y), vec4(c.rgb, 1.0));
+    imageStore(Upright, ivec2(p.x, size.y - 1 - p.y), vec4(c.rgb * Gain, 1.0));
 }
 )";
+
+// Frame generation's colour inputs under HDR output (flathdr2's scRGB) are scaled so the brightest value is 1, and its
+// frames back up by the inverse (hudCs's Gain). Its motion estimate breaks on scRGB much past 1 (flathdr3: values
+// past ~2, 160 nits, smeared bright stairs and grass into waves, worse the higher the peak; DLSSG.ColorBuffersHDR on
+// or off made no difference): at 1 the generated frames match SDR's. The scale is linear, so the blend is unchanged.
+[[nodiscard]] float inputGain(bool hdr)
+{
+    return hdr ? 1.f / za::max(1.f, flathdr::brightest()) : 1.f;
+}
 
 struct Set
 {
@@ -111,6 +123,9 @@ struct DlssfgTest
     int      hudPixels       = 0;   // the backbuffer's pixels that differ from the HUD-less copy (the HUD)
     int      smeared         = 0;   // ... of them, the generated frame's that differ from the real frame
     int      movedPixels     = 0;   // the scene's pixels the generated frame changed (it isn't a copy)
+    int      warpFrames      = 0;   // the generated frames measured against their real neighbours (warpError)
+    double   warpSum         = 0.0; // ... their errors' sum
+    double   warpWorst       = 0.0;
     double   clockStart      = 0.0; // the second half's start: its frame rates (real clock only)
     unsigned presentsAtClock = 0;
 };
@@ -358,14 +373,14 @@ void blitInto(GLuint dst, int w, int h, bool flip)
 }
 
 // The window's image into a texture as the present shows it: HDR output's float target mapped to scRGB (fg.hdr), else
-// GL's back buffer; `flip` as blitInto's
-void windowInto(GLuint dst, int w, int h, bool flip)
+// GL's back buffer; `flip` as blitInto's; `input`: frame generation's (HDR: scaled by inputGain), else the presented
+void windowInto(GLuint dst, int w, int h, bool flip, bool input)
 {
     if (fg.hdr)
     {
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fg.drawFbo);
         GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
-        flathdr::drawTarget(fg.drawFbo, w, h, flip);
+        flathdr::drawTarget(fg.drawFbo, w, h, flip, input ? inputGain(true) : 1.f);
         return;
     }
     if (flathdr::on() && !flip) // (vr_flat_hdr_force 2: the window's image is the float target's SDR picture, which
@@ -399,16 +414,65 @@ void readPixels(GLuint tex, za::Vector<unsigned char>& out)
     return za::abs(a[0] - b[0]) + za::abs(a[1] - b[1]) + za::abs(a[2] - b[2]);
 }
 
-// The test's HUD check (vr_dlssfg_test) and the review shots (vr_dlssfg_shot): the backbuffer, the HUD-less copy and
-// the first generated frame read back (GL's rows, all three).
-void inspect(const Set& s)
+// The generated frame against its real neighbours, the scene's pixels (the HUD left out), in 6 bands of rows: the sum
+// of |G - R1| + |G - R0| over the sum of |R1 - R0|, the worst band's. A frame between the two reads 1 to ~1.6 (each
+// pixel between theirs, or the picture moved part way); one warped by wrong depth, motion or camera far over it (its
+// pixels in neither: flathdr3's HDR stairs 2.7 to 5). -1: too little moved.
+[[nodiscard]] double warpError(const za::Vector<unsigned char>& prev,
+                               const za::Vector<unsigned char>& cur,
+                               const za::Vector<unsigned char>& hud,
+                               const za::Vector<unsigned char>& gen)
 {
-    za::Vector<unsigned char> bb, hud, gen;
+    constexpr int bands      = 6;
+    double        off[bands] = {}, gap[bands] = {};
+    const size_t  rowBytes = static_cast<size_t>(fg.w) * 4;
+    for (size_t i = 0; i < cur.size(); i += 4)
+    {
+        if (pixelDiff(&cur[i], &hud[i]) <= 48)
+        {
+            const size_t b = (i / rowBytes) * bands / static_cast<size_t>(fg.h);
+            off[b] += pixelDiff(&gen[i], &cur[i]) + pixelDiff(&gen[i], &prev[i]);
+            gap[b] += pixelDiff(&cur[i], &prev[i]);
+        }
+    }
+    double worst = -1.0;
+    for (int b = 0; b < bands; b++)
+    {
+        if (gap[b] > 2.0 * static_cast<double>(cur.size() / 4 / bands))
+        {
+            worst = q_max(worst, off[b] / gap[b]);
+        }
+    }
+    return worst;
+}
+
+// The test's HUD check (vr_dlssfg_test) and the review shots (vr_dlssfg_shot): the backbuffer, the HUD-less copy and
+// the first generated frame read back (GL's rows, all three); `prev`: the last real frame's set, `count` frames
+// generated (the warp measure: each of them)
+void inspect(const Set& s, const Set& prev, int count)
+{
+    za::Vector<unsigned char> bb, hud, gen, before;
     readPixels(s.backbuffer.gl, bb);
     readPixels(fg.hudless.gl, hud);
-    za::Vector<unsigned char> shown;
-    readPixels(s.generated[0].gl, gen);
+    za::Vector<unsigned char> shown, presented;
     readPixels(s.upright[0].gl, shown); // (the right way up: row y is GL's h - 1 - y)
+    readPixels(s.real.gl, presented);   // (the real frame as presented: upright, HDR output unscaled)
+    readPixels(prev.backbuffer.gl, before);
+    for (int i = count - 1; i >= 0; i--) // (the first last: `gen` the HUD check's and the shot's)
+    {
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count <= maxCount <= kMaxGenerated
+        readPixels(s.generated[i].gl, gen);
+        if (fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f)
+        {
+            const double err = warpError(before, bb, hud, gen);
+            if (err >= 0.0)
+            {
+                fg.test.warpFrames++;
+                fg.test.warpSum += err;
+                fg.test.warpWorst = q_max(fg.test.warpWorst, err);
+            }
+        }
+    }
     if (fg.test.hudWanted)
     {
         fg.test.hudWanted = false;
@@ -421,7 +485,7 @@ void inspect(const Set& s)
             if (pixelDiff(&bb[i], &hud[i]) > 48)
             {
                 hudPixels++;
-                smeared += pixelDiff(&shown[up * 4], &bb[i]) > 48 ? 1 : 0;
+                smeared += pixelDiff(&shown[up * 4], &presented[up * 4]) > 48 ? 1 : 0;
             }
             else
             {
@@ -438,9 +502,13 @@ void inspect(const Set& s)
         const bool ok = Image_WritePNG("dlssfg_real.png", bb.data(), fg.w, fg.h, 32, true) &&
                         Image_WritePNG("dlssfg_hudless.png", hud.data(), fg.w, fg.h, 32, true) &&
                         Image_WritePNG("dlssfg_generated.png", gen.data(), fg.w, fg.h, 32, true) &&
-                        Image_WritePNG("dlssfg_shown.png", shown.data(), fg.w, fg.h, 32, false);
-        Con_Printf("dlssfg_shot: %s dlssfg_real.png, dlssfg_hudless.png, dlssfg_generated.png (raw), dlssfg_shown.png\n",
-                   ok ? "wrote" : "couldn't write");
+                        Image_WritePNG("dlssfg_shown.png", shown.data(), fg.w, fg.h, 32, false) &&
+                        Image_WritePNG("dlssfg_prev.png", before.data(), fg.w, fg.h, 32, true);
+        Con_Printf(
+            "dlssfg_shot: %s dlssfg_real.png, dlssfg_hudless.png, dlssfg_generated.png (raw), dlssfg_shown.png, "
+            "dlssfg_prev.png; warp error %.3f\n",
+            ok ? "wrote" : "couldn't write",
+            warpError(before, bb, hud, gen));
     }
 }
 
@@ -538,8 +606,8 @@ bool present(int interval)
     }
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
-    windowInto(s.backbuffer.gl, w, h, false);
-    windowInto(s.real.gl, w, h, true);
+    windowInto(s.backbuffer.gl, w, h, false, true);
+    windowInto(s.real.gl, w, h, true, false);
     d3dbridge::unlockForD3D();
 
     // D3D's: the generated frame(s)
@@ -588,6 +656,7 @@ bool present(int interval)
     }
     void* images[kMaxGenerated + 1] = {};
     GL_UseProgram(fg.hudProgram);
+    GL_Uniform1fFunc(0, 1.f / inputGain(fg.hdr));
     const GLenum imageFormat = fg.hdr ? GL_RGBA16F : GL_RGBA8;
     GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, s.backbuffer.gl);
     GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, fg.hudless.gl);
@@ -602,10 +671,11 @@ bool present(int interval)
     GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, imageFormat);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_UseProgram(0);
-    images[count] = s.real.d3d;
-    if ((fg.test.hudWanted && !e.reset) || fg.shotWanted)
+    images[count]      = s.real.d3d;
+    const bool measure = fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f;
+    if ((!e.reset && (fg.test.hudWanted || measure)) || fg.shotWanted) // (the warp measure: fixed frames only)
     {
-        inspect(s);
+        inspect(s, fg.sets[(fg.cur + kSets - 1) % kSets], count);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (scissor)
@@ -710,8 +780,17 @@ void finishTest()
                    fg.test.hudPixels,
                    fg.test.smeared,
                    fg.test.movedPixels);
+        Con_Printf("dlssfg: warp error %.3f mean, %.3f worst over %d generated frames\n",
+                   fg.test.warpFrames > 0 ? fg.test.warpSum / fg.test.warpFrames : -1.0,
+                   fg.test.warpWorst,
+                   fg.test.warpFrames);
         Con_Printf("dlssfg: %s\n", reflex::statusLine());
         t.check(wanted(), "dlssfg_test", "not on");
+        // (flathdr3: the generated frames between their real neighbours, no band of rows warped; fixed frames only)
+        const double warp = fg.test.warpFrames > 0 ? fg.test.warpSum / fg.test.warpFrames : -1.0;
+        t.check(vr_fixed_frames.value == 0.f || (fg.test.warpFrames >= fg.test.total / 4 && warp <= 2.0),
+                "dlssfg_test",
+                "the generated frames warped (warp error over 2) or not measured");
         t.check(frames + 2 >= static_cast<unsigned>(fg.test.total) && fg.paused == fg.test.pausedAtStart,
                 "dlssfg_test",
                 "frames of play not generated");
@@ -921,7 +1000,7 @@ extern "C" void VR_FrameGenView(void)
     {
         GL_PostProcess();
     }
-    dlssfg::windowInto(dlssfg::fg.hudless.gl, w, h, false);
+    dlssfg::windowInto(dlssfg::fg.hudless.gl, w, h, false, true);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFbo));
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFbo));
     if (scissor)
