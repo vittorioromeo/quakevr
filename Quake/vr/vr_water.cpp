@@ -961,10 +961,10 @@ za::Vector<PinSlot> gridPins;
 za::SizeT           gridPinCount = 0;
 float               gridPinCell  = 0.f;
 
-void recordPins(const za::Vector<MeshVert>& verts, float cell)
+// The table made from `verts` into `pins` (any thread: a flood's build makes its own on the pool), its count returned.
+za::SizeT makePins(const za::Vector<MeshVert>& verts, float cell, za::Vector<PinSlot>& pins)
 {
-    gridPinCell           = cell;
-    gridPinCount          = 0;
+    za::SizeT  count      = 0;
     const auto onCrossing = [cell](const MeshVert& v)
     {
         const float gx = v.pos[0] / cell, gy = v.pos[1] / cell;
@@ -976,8 +976,8 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
     {
         size *= 2;
     }
-    gridPins.clear();
-    gridPins.resize(size, PinSlot{});
+    pins.clear();
+    pins.resize(size, PinSlot{});
     const za::SizeT mask = size - 1;
     for (const MeshVert& v : verts)
     {
@@ -987,13 +987,20 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
         }
         const za::U64 key = gridKey(za::llround(v.pos[0] / cell), za::llround(v.pos[1] / cell), v.pos[2]);
         za::SizeT     i   = gridSlot(key, mask);
-        while (gridPins[i].pin != 0.f && gridPins[i].key != key)
+        while (pins[i].pin != 0.f && pins[i].key != key)
         {
             i = (i + 1) & mask;
         }
-        gridPinCount += gridPins[i].pin == 0.f;
-        gridPins[i] = {key, v.pin}; // the last one at a crossing and height, as before
+        count += pins[i].pin == 0.f;
+        pins[i] = {key, v.pin}; // the last one at a crossing and height, as before
     }
+    return count;
+}
+
+void recordPins(const za::Vector<MeshVert>& verts, float cell)
+{
+    gridPinCell  = cell;
+    gridPinCount = makePins(verts, cell, gridPins);
 }
 
 // The pin at a crossing and height (its grid key), or 0: none.
@@ -1912,9 +1919,11 @@ void buildMesh(qmodel_t* m, float cell)
 
 struct FloodBuild
 {
-    MeshBuild          b;
-    Mesh               out;
-    jobs::Future<void> done;
+    MeshBuild           b;
+    Mesh                out;
+    jobs::Future<void>  done;
+    za::Vector<PinSlot> pins; // (its pins' table, made on the pool too)
+    za::SizeT           pinCount = 0;
 };
 za::UniquePtr<FloodBuild> floodBuild; // seat-shared: the world's floods' mesh being made on the pool (null: none)
 
@@ -1962,7 +1971,9 @@ void putFloodBuild(FloodBuild& fb)
     mesh.floodStats  = o.floodStats;
     mesh.framecount  = -1; // (this frame's views pick their faces again)
     mesh.generation++;
-    recordPins(fb.b.verts, fb.b.cell);
+    gridPins               = ZA_MOVE(fb.pins); // (made on the pool)
+    gridPinCount           = fb.pinCount;
+    gridPinCell            = fb.b.cell;
     mesh.floodStats.swapMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
@@ -1995,7 +2006,13 @@ void syncFloods()
     raw->b.cell     = mesh.cell;
     raw->out.cell   = mesh.cell;
     takeFloods(raw->b, raw->out);
-    raw->done = jobs::async([raw] { (void)makeMesh(raw->b); });
+    raw->done = jobs::async([raw]
+    {
+        if (makeMesh(raw->b))
+        {
+            raw->pinCount = makePins(raw->b.verts, raw->b.cell, raw->pins);
+        }
+    });
 }
 
 bool meshHoldsFloodRise(int rise)

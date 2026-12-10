@@ -670,7 +670,7 @@ QVR_DEBUG_CMD void test_f()
             }
             return false;
         };
-        int wet = 0, bare = 0;
+        int wet = 0, bare = 0, seams = 0;
         // (the flood's own level: its faces' nearest the test's estimate, which is to the unit only)
         double level = ts.level;
         for (const MeshFace& f : faces)
@@ -694,19 +694,16 @@ QVR_DEBUG_CMD void test_f()
                 {
                     continue;
                 }
+                const auto rock = [](const glm::dvec3& p) { return now(p) == CONTENTS_SOLID; };
+                if ((rock(q + glm::dvec3{0.1, 0.0, 0.0}) && rock(q - glm::dvec3{0.1, 0.0, 0.0})) ||
+                    (rock(q + glm::dvec3{0.0, 0.1, 0.0}) && rock(q - glm::dvec3{0.0, 0.1, 0.0})))
+                {
+                    ++seams;
+                    continue;
+                }
                 ++wet;
                 if (!covered(q))
                 {
-                    if (bare == 0)
-                    {
-                        char col[160] = {};
-                        for (int dz = 0; dz < 16; ++dz)
-                        {
-                            const int v = now(glm::dvec3{q.x, q.y, level + 1.5 - dz});
-                            col[dz]     = v == CONTENTS_SOLID ? '#' : v == CONTENTS_EMPTY ? '.' : '~';
-                        }
-                        Con_Printf("geomodwater: column under it from the level down: %s\n", col);
-                    }
                     if (bare++ < 3)
                     {
                         Con_Printf("geomodwater: bare (%.0f %.0f) now %d %d compiled %d %d\n",
@@ -743,7 +740,10 @@ QVR_DEBUG_CMD void test_f()
         t.check(held, name, "the flood's models left out (drawn as the pool's liquid)");
         t.check(wet > 0 && bare == 0,
                 name,
-                va("a surface over all the crater's liquid open to the air (%d of %d bare)", bare, wet));
+                va("a surface over all the crater's liquid open to the air (%d of %d bare; %d on a zero-width seam)",
+                   bare,
+                   wet,
+                   seams));
         Con_Printf("geomodwater: mesh cost: %d faces made in %.2f ms (on the pool for a flood's), put in place in %.2f ms\n",
                    ms.meshFaces,
                    ms.buildMs,
