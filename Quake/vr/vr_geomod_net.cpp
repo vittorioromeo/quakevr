@@ -21,10 +21,12 @@
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/String/String.hpp"
 #include "host.h"
 #include "vr_api.h"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -34,7 +36,10 @@
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
+#include "vr_files.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_water.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
@@ -42,6 +47,7 @@
 #include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_worldrelight.hpp"
 #include "vr_geomod_net.hpp"
 
 namespace qvr::geomodnet
@@ -178,6 +184,228 @@ struct Hash
         }
     });
     return h.h;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// xplatmath: where two machines' pieces part. A replay that was not the server's says where its pieces first differ
+// from the server's (when those come: the field, both values and their bits); vr_geomod_net dump writes every brush's
+// numbers as their bits, for two machines' files to be compared (Misc/quakevr/xplat_hash_check.py).
+
+constexpr int         faceFieldCount = 15;
+constexpr const char* faceFieldNames[faceFieldCount] =
+    {"normal.x",
+     "normal.y",
+     "normal.z",
+     "dist",
+     "uAxis.x",
+     "uAxis.y",
+     "uAxis.z",
+     "vAxis.x",
+     "vAxis.y",
+     "vAxis.z",
+     "uOffset",
+     "vOffset",
+     "rotation",
+     "scaleU",
+     "scaleV"};
+
+void faceFields(const brushes::Face& f, double (&v)[faceFieldCount])
+{
+    const double all[faceFieldCount] =
+        {f.normal.x,
+         f.normal.y,
+         f.normal.z,
+         f.dist,
+         f.uAxis.x,
+         f.uAxis.y,
+         f.uAxis.z,
+         f.vAxis.x,
+         f.vAxis.y,
+         f.vAxis.z,
+         f.uOffset,
+         f.vOffset,
+         f.rotation,
+         f.scaleU,
+         f.scaleV};
+    ZA_MEMCPY(v, all, sizeof(all));
+}
+
+[[nodiscard]] za::U64 bitsOf(double d)
+{
+    za::U64 u = 0;
+    ZA_MEMCPY(&u, &d, sizeof(u));
+    return u;
+}
+
+void sayDifference(za::U32 seq, const za::Vector<brushes::Brush>& here, const za::Vector<brushes::Brush>& server)
+{
+    int       piecesDiffer = 0, numbers = 0;
+    double    most       = 0.0;
+    char      first[320] = "";
+    const int n          = static_cast<int>(za::min(here.size(), server.size()));
+    for (int i = 0; i < n; ++i)
+    {
+        const brushes::Brush& a       = here[static_cast<za::SizeT>(i)];
+        const brushes::Brush& b       = server[static_cast<za::SizeT>(i)];
+        bool                  differs = a.id != b.id || a.group != b.group || a.faces.size() != b.faces.size();
+        if (differs && !first[0])
+        {
+            q_snprintf(first,
+                       sizeof(first),
+                       "piece %d: id %d (the server's %d), group %d (%d), %d faces (%d)",
+                       i,
+                       a.id,
+                       b.id,
+                       a.group,
+                       b.group,
+                       static_cast<int>(a.faces.size()),
+                       static_cast<int>(b.faces.size()));
+        }
+        const int nf = static_cast<int>(za::min(a.faces.size(), b.faces.size()));
+        for (int k = 0; k < nf; ++k)
+        {
+            const brushes::Face& fa = a.faces[static_cast<za::SizeT>(k)];
+            const brushes::Face& fb = b.faces[static_cast<za::SizeT>(k)];
+            if (strncmp(fa.texture, fb.texture, sizeof(fa.texture)) != 0)
+            {
+                differs = true;
+                if (!first[0])
+                {
+                    q_snprintf(first, sizeof(first), "piece %d face %d: texture %.16s (%.16s)", i, k, fa.texture, fb.texture);
+                }
+            }
+            double va[faceFieldCount], vb[faceFieldCount];
+            faceFields(fa, va);
+            faceFields(fb, vb);
+            for (int m = 0; m < faceFieldCount; ++m)
+            {
+                if (bitsOf(va[m]) == bitsOf(vb[m]))
+                {
+                    continue;
+                }
+                differs = true;
+                ++numbers;
+                most = za::max(most, za::abs(va[m] - vb[m]));
+                if (!first[0])
+                {
+                    q_snprintf(first,
+                               sizeof(first),
+                               "piece %d face %d %s: %.17g (%016llx), the server's %.17g (%016llx)",
+                               i,
+                               k,
+                               faceFieldNames[m],
+                               va[m],
+                               static_cast<unsigned long long>(bitsOf(va[m])),
+                               vb[m],
+                               static_cast<unsigned long long>(bitsOf(vb[m])));
+                }
+            }
+        }
+        piecesDiffer += differs ? 1 : 0;
+    }
+    Con_Printf(
+        "geomodnet: record %u here against the server's: %d of %d pieces differ (%d made here), %d numbers, the "
+        "most by %.3g; first: %s\n",
+        seq,
+        piecesDiffer,
+        static_cast<int>(server.size()),
+        static_cast<int>(here.size()),
+        numbers,
+        most,
+        first[0] ? first : "none");
+}
+
+// vr_geomod_net dump <file>: every brush (its id, group, faces: texture and numbers as their bits) and the carved
+// boxes into <game folder>/<file>.
+void dumpTo(const char* name)
+{
+    za::String text;
+    text += va("// vr_geomod_net dump: %s, boxes %d\n", sv.active ? "server" : "client", geomod::boxCount());
+    for (const glm::dvec3& p : geomod::boxList())
+    {
+        text += va("box %016llx %016llx %016llx\n",
+                   static_cast<unsigned long long>(bitsOf(p.x)),
+                   static_cast<unsigned long long>(bitsOf(p.y)),
+                   static_cast<unsigned long long>(bitsOf(p.z)));
+    }
+    int count = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        ++count;
+        text += va("brush %d group %d faces %d\n", b.id, b.group, static_cast<int>(b.faces.size()));
+        for (const brushes::Face& f : b.faces)
+        {
+            double v[faceFieldCount];
+            faceFields(f, v);
+            text += va(" %.16s", f.texture);
+            for (const double d : v)
+            {
+                text += va(" %016llx", static_cast<unsigned long long>(bitsOf(d)));
+            }
+            text += "\n";
+        }
+    });
+    const za::String path{va("%s/%s", com_gamedir, name)};
+    const bool       ok = files::writeText(path.cStr(), text);
+    Con_Printf("geomodnet_dump: %d brushes into %s%s\n", count, path.cStr(), ok ? "" : ": NOT written");
+}
+
+// vr_geomod_net xplat: the carved world's hashes that two machines' runs of the same script compare
+// (xplat_hash_check.py): the world pieces, every brush, the boxes, the floods, the relit light, the doors' last body.
+int xplatWaits = 0; // seat-shared: the frames vr_geomod_net xplat waited for the relight and the floods (one console)
+
+void sayXplat()
+{
+    // (said once the relight is idle and no flood rises: what they end on, not how far they got; 60 s at most)
+    if ((!worldrelight::idle() || geomodwater::stats().rising > 0) && xplatWaits < 72 * 60)
+    {
+        ++xplatWaits;
+        Cbuf_InsertText("wait\nvr_geomod_net xplat\n");
+        return;
+    }
+    xplatWaits           = 0;
+    int           pieces = 0;
+    const za::U32 world  = worldHash(pieces);
+    Hash          all;
+    int           count = 0;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        all.brush(b);
+        ++count;
+    });
+    Hash boxes;
+    for (const glm::dvec3& p : geomod::boxList())
+    {
+        boxes.vec(p);
+    }
+    const geomodwater::Stats  ws = geomodwater::stats();
+    const geomoddoors::Stats& ds = geomoddoors::stats();
+    Hash                      door;
+    if (sv.active && ds.lastBody > 0 && ds.lastBody < sv.qcvm.num_edicts)
+    {
+        PR_SwitchQCVM(&sv.qcvm);
+        const edict_t* e = EDICT_NUM(ds.lastBody);
+        door.bytes(e->v.origin, sizeof(e->v.origin));
+        door.bytes(e->v.angles, sizeof(e->v.angles));
+        PR_SwitchQCVM(nullptr);
+    }
+    Con_Printf(
+        "geomodnet_xplat: pieces=%d world=%08x brushes=%d all=%08x boxes=%d boxhash=%08x\ngeomodnet_xplat: floods=%d cells=%d "
+        "water=%08x\ngeomodnet_xplat: relit=%d relight=%016llx relight_idle=%d doors=%d door_body=%08x\n",
+        pieces,
+        world,
+        count,
+        all.h,
+        geomod::boxCount(),
+        boxes.h,
+        ws.floods,
+        ws.cells,
+        ws.hash,
+        worldrelight::stats().relit,
+        static_cast<unsigned long long>(worldrelight::hash()),
+        worldrelight::idle() ? 1 : 0,
+        ds.blown + ds.fell,
+        door.h);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -528,18 +756,20 @@ void commit(Op&& op)
 
 struct Replica
 {
-    za::U32              expect{0}; // the next record's number
-    bool                 waiting{false};
-    za::U32              waitSeq{0}; // the record whose pieces it asked for
-    za::Vector<Op>       held;       // records come while it waits (made after the answer)
-    Op                   incoming;   // pieces as they are, coming (Begin .. End)
-    bool                 receiving{false};
-    za::U32              receivingTotal{0};
-    int                  replayed{0}, mismatches{0}, answers{0}, loaded{0};
-    bool                 forceMismatch{false};
-    bool                 live{false}; // the history all had (a late joiner throws no rubble for the old craters)
-    za::U64              bytes{0};
-    za::Vector<entity_t> ents; // [brush id - 1]: its piece drawn
+    za::U32                    expect{0}; // the next record's number
+    bool                       waiting{false};
+    za::U32                    waitSeq{0}; // the record whose pieces it asked for
+    za::Vector<Op>             held;       // records come while it waits (made after the answer)
+    Op                         incoming;   // pieces as they are, coming (Begin .. End)
+    bool                       receiving{false};
+    za::U32                    receivingTotal{0};
+    int                        replayed{0}, mismatches{0}, answers{0}, loaded{0};
+    bool                       forceMismatch{false};
+    bool                       live{false}; // the history all had (a late joiner throws no rubble for the old craters)
+    za::U64                    bytes{0};
+    za::Vector<entity_t>       ents;       // [brush id - 1]: its piece drawn
+    za::Vector<brushes::Brush> mismatched; // the last replay not the server's: its pieces (compared with the server's)
+    za::U32                    mismatchedSeq{0};
 };
 Replica replica;            // seat-shared: the remote client's connection (seat 0's: one per connection)
 bool    predictOff = false; // seat-shared: vr_geomod_net predict 0 (the test's red run: the compiled world predicted)
@@ -630,6 +860,11 @@ void applyAsIs(const Op& op)
                static_cast<int>(removed.size()),
                sum,
                sum == op.sum ? "the server's" : "NOT the server's");
+    if (op.reply && replica.mismatchedSeq == op.seq && !replica.mismatched.empty())
+    {
+        sayDifference(op.seq, replica.mismatched, j.made); // (xplatmath: where this machine's replay parted)
+        replica.mismatched.clear();
+    }
 }
 
 // An edit made again here; its checksum not the server's: undone and its pieces asked for (the records after it wait).
@@ -692,6 +927,8 @@ void replay(const Op& op)
         op.sum,
         static_cast<int>(j.made.size()),
         static_cast<int>(op.ids.size()));
+    replica.mismatched    = j.made;
+    replica.mismatchedSeq = op.seq;
     undo(j, before);
     replica.waiting = true;
     replica.waitSeq = op.seq;
@@ -849,6 +1086,16 @@ QVR_DEBUG_CMD void net_f()
     {
         replica.forceMismatch = true;
         Con_Printf("geomodnet: the next replay's checksum made wrong\n");
+        return;
+    }
+    if (!q_strcasecmp(what, "dump"))
+    {
+        dumpTo(Cmd_Argc() > 2 ? Cmd_Argv(2) : "geomod_dump.txt");
+        return;
+    }
+    if (!q_strcasecmp(what, "xplat"))
+    {
+        sayXplat();
         return;
     }
     if (!q_strcasecmp(what, "hash"))
