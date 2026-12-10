@@ -45,8 +45,12 @@ def steps(host=False):
 
     add("vr_geomod 1")
     add("vr_geomod_protect 1")
+    # (no permanent entities: a machine's own toolgun ladders on e1m1 would take brush ids before the carve's)
+    add("vr_toolgun_permanent_dir xplat_none")
     if host:
+        add("disconnect")  # (the start-up map, a server of 1, shut down first: else maxplayers stays 1)
         add("maxplayers 4")
+        add("listen 1")
     add("map e1m1", 30)
     if host:
         add("echo XPLAT HOST UP", 72 * 25)  # (the client's launch and connect: he replays the history if later)
@@ -86,6 +90,7 @@ def steps(host=False):
     add("vr_geomod_net xplat e1m6")
     add("vr_geomod_net dump xplat_e1m6.txt")
     add("vr_geomod_protect 1")
+    add("vr_toolgun_permanent_dir permanent")
     add("echo XPLAT DONE")
     return s
 
@@ -147,11 +152,17 @@ def compare_dumps(a, b):
     if ba != bb:
         return False, "boxes differ (%d / %d)" % (len(ba), len(bb))
     differ, numbers, first, most = 0, 0, "", 0.0
-    for i in range(min(len(pa), len(pb))):
-        (ia, ga, fa), (ib, gb, fb) = pa[i], pb[i]
-        d = ia != ib or ga != gb or len(fa) != len(fb)
+    byid = {b[0]: b for b in pb}
+    only = sorted(set(b[0] for b in pa) ^ set(byid))
+    if only:
+        first = "brush ids on one side only: %s" % only[:8]
+    for ia, ga, fa in pa:  # (matched by id)
+        if ia not in byid:
+            continue
+        ib, gb, fb = byid[ia]
+        d = ga != gb or len(fa) != len(fb)
         if d and not first:
-            first = "brush %d: id %d/%d group %d/%d faces %d/%d" % (i, ia, ib, ga, gb, len(fa), len(fb))
+            first = "brush id %d: group %d/%d faces %d/%d" % (ia, ga, gb, len(fa), len(fb))
         for k in range(min(len(fa), len(fb))):
             (ta, na), (tb, nb) = fa[k], fb[k]
             if ta != tb:
