@@ -335,7 +335,10 @@ QVR_DEBUG_CMD void test_f()
             t.check(!h, name, va("a line down the crater passes the old floor (met at z %.1f)", h ? hit.z : 0.f));
             // (just outside the crater's box on each side where the map's floor goes on at its height: Box3D's too)
             glm::vec3 lo{0.f}, hi{0.f};
-            geomod::box(geomod::boxCount() - 1, lo, hi);
+            if (geomod::boxCount() > 0) // (a blast that carved nothing: no box)
+            {
+                geomod::box(geomod::boxCount() - 1, lo, hi);
+            }
             int              sides = 0, met = 0;
             const glm::dvec3 outs[4] = {{hi.x + 6.0, st.floorAt.y, st.floorAt.z},
                                         {lo.x - 6.0, st.floorAt.y, st.floorAt.z},

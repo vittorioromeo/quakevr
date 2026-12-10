@@ -60,6 +60,14 @@ CMake files are left out. The changes:
   (default 1, on: upstream's handling; off, the active-ragdoll test's crawling ogre kept 76 J after its drive). The
   climbs' drop with it on (17 of 24 against 21 before the update) was the climb's own "not hanging" judgement, not the
   contacts: fixed in `vr_ragactive_hold.cpp`, 21 of 24 on (archive/ROUND25.md, "box3dup" and "box3dup2").
+- Context triangles (`include/box3d/types.h` b3MeshDef `contextTriangleCount`, b3MeshEdgeFlags `b3_contextTriangle`,
+  `src/mesh.c`): a mesh's last `contextTriangleCount` triangles are marked in its triangle flags (sorted with the
+  triangles, b3SortMeshTriangles) and skipped by b3QueryMesh (so by mesh contacts and time of impact),
+  b3RayCastMesh, b3ShapeCastMesh, b3OverlapMesh and b3CollideMoverAndMesh; identifyEdges still sees them, so the
+  other triangles' edges and corners get the angles their neighbours give them. Quake VR's level is in chunks
+  (`vr_box3d_carve.cpp` chunksOf), each chunk's mesh with the triangles round it as context, so its seams have the
+  whole mesh's edge angles (no ghost bumps there) and a carve makes again only the chunks it meets
+  (docs/vr-port/ROUND28.md, "geomodbox3d").
 
 Quake VR uses it in `Quake/vr/vr_box3d.cpp` (see `docs/vr-port/archive/ROUND21.md`, "Box3D
 physics"). Build settings (`Quake/vr/vr.cmake`):
