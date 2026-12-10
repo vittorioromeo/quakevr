@@ -48,6 +48,7 @@
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_worldrelight.hpp"
+#include "vr_geom.hpp"
 #include "vr_geomod_net.hpp"
 
 namespace qvr::geomodnet
@@ -191,7 +192,7 @@ struct Hash
 // from the server's (when those come: the field, both values and their bits); vr_geomod_net dump writes every brush's
 // numbers as their bits, for two machines' files to be compared (Misc/quakevr/xplat_hash_check.py).
 
-constexpr int         faceFieldCount = 15;
+constexpr int         faceFieldCount = brushes::faceNumberCount;
 constexpr const char* faceFieldNames[faceFieldCount] =
     {"normal.x",
      "normal.y",
@@ -208,27 +209,6 @@ constexpr const char* faceFieldNames[faceFieldCount] =
      "rotation",
      "scaleU",
      "scaleV"};
-
-void faceFields(const brushes::Face& f, double (&v)[faceFieldCount])
-{
-    const double all[faceFieldCount] =
-        {f.normal.x,
-         f.normal.y,
-         f.normal.z,
-         f.dist,
-         f.uAxis.x,
-         f.uAxis.y,
-         f.uAxis.z,
-         f.vAxis.x,
-         f.vAxis.y,
-         f.vAxis.z,
-         f.uOffset,
-         f.vOffset,
-         f.rotation,
-         f.scaleU,
-         f.scaleV};
-    ZA_MEMCPY(v, all, sizeof(all));
-}
 
 [[nodiscard]] za::U64 bitsOf(double d)
 {
@@ -275,8 +255,8 @@ void sayDifference(za::U32 seq, const za::Vector<brushes::Brush>& here, const za
                 }
             }
             double va[faceFieldCount], vb[faceFieldCount];
-            faceFields(fa, va);
-            faceFields(fb, vb);
+            brushes::faceNumbers(fa, va);
+            brushes::faceNumbers(fb, vb);
             for (int m = 0; m < faceFieldCount; ++m)
             {
                 if (bitsOf(va[m]) == bitsOf(vb[m]))
@@ -336,7 +316,7 @@ void dumpTo(const char* name)
         for (const brushes::Face& f : b.faces)
         {
             double v[faceFieldCount];
-            faceFields(f, v);
+            brushes::faceNumbers(f, v);
             text += va(" %.16s", f.texture);
             for (const double d : v)
             {
@@ -354,16 +334,57 @@ void dumpTo(const char* name)
 // (xplat_hash_check.py): the world pieces, every brush, the boxes, the floods, the relit light, the doors' last body.
 int xplatWaits = 0; // seat-shared: the frames vr_geomod_net xplat waited for the relight and the floods (one console)
 
-void sayXplat()
+// The C library's sine and cosine against geom::portableSinCos over the carve's angles (a cylinder's sides, a crater's
+// golden-angle facets, 512 more): each's hash, and how many of the library's differ from the portable ones. Two
+// machines' libm hashes differing is why the shapes use the portable ones (xplatmath).
+void trigHashes(za::U32& libm, za::U32& portable, int& differ)
+{
+    Hash      lh, ph;
+    int       n     = 0;
+    const int count = 6 + 7 + 6 * 41 + 24 + 512;
+    differ          = 0;
+    for (int k = 0; k < count && n < count; ++k, ++n)
+    {
+        double a = 0.0;
+        if (k < 24)
+        {
+            a = 2.39996322972865332 * k; // (blastcarve's golden angle)
+        }
+        else if (k < 24 + 512)
+        {
+            a = (k - 24) * 0.1234567;
+        }
+        else
+        {
+            const int j = k - 24 - 512, sides = 6 + j / 41, i = j % 41;
+            a = i < sides ? 2.0 * 3.14159265358979323846 * i / sides : 0.0; // (deform's cylinder sides)
+        }
+        const double ls = za::sin(a), lc = za::cos(a);
+        double       ps = 0.0, pc = 0.0;
+        geom::portableSinCos(a, ps, pc);
+        lh.num(ls);
+        lh.num(lc);
+        ph.num(ps);
+        ph.num(pc);
+        differ += (bitsOf(ls) != bitsOf(ps)) + (bitsOf(lc) != bitsOf(pc));
+    }
+    libm     = lh.h;
+    portable = ph.h;
+}
+
+void sayXplat(const char* label)
 {
     // (said once the relight is idle and no flood rises: what they end on, not how far they got; 60 s at most)
     if ((!worldrelight::idle() || geomodwater::stats().rising > 0) && xplatWaits < 72 * 60)
     {
         ++xplatWaits;
-        Cbuf_InsertText("wait\nvr_geomod_net xplat\n");
+        Cbuf_InsertText(va("wait\nvr_geomod_net xplat %s\n", label));
         return;
     }
-    xplatWaits           = 0;
+    xplatWaits   = 0;
+    za::U32 libm = 0, portable = 0;
+    int     trigDiffer = 0;
+    trigHashes(libm, portable, trigDiffer);
     int           pieces = 0;
     const za::U32 world  = worldHash(pieces);
     Hash          all;
@@ -390,8 +411,10 @@ void sayXplat()
         PR_SwitchQCVM(nullptr);
     }
     Con_Printf(
-        "geomodnet_xplat: pieces=%d world=%08x brushes=%d all=%08x boxes=%d boxhash=%08x\ngeomodnet_xplat: floods=%d cells=%d "
-        "water=%08x\ngeomodnet_xplat: relit=%d relight=%016llx relight_idle=%d doors=%d door_body=%08x\n",
+        "geomodnet_xplat: label=%s pieces=%d world=%08x brushes=%d all=%08x boxes=%d boxhash=%08x\ngeomodnet_xplat: floods=%d cells=%d "
+        "water=%08x\ngeomodnet_xplat: relit=%d relight=%016llx relight_idle=%d doors=%d door_body=%08x\n"
+        "geomodnet_xplat: libm=%08x portable=%08x libm_vs_portable=%d\n",
+        label,
         pieces,
         world,
         count,
@@ -405,7 +428,10 @@ void sayXplat()
         static_cast<unsigned long long>(worldrelight::hash()),
         worldrelight::idle() ? 1 : 0,
         ds.blown + ds.fell,
-        door.h);
+        door.h,
+        libm,
+        portable,
+        trigDiffer);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1095,7 +1121,7 @@ QVR_DEBUG_CMD void net_f()
     }
     if (!q_strcasecmp(what, "xplat"))
     {
-        sayXplat();
+        sayXplat(Cmd_Argc() > 2 ? Cmd_Argv(2) : "-");
         return;
     }
     if (!q_strcasecmp(what, "hash"))

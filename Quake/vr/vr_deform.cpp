@@ -32,6 +32,7 @@
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_deform.hpp"
+#include "vr_geom.hpp"
 #include "vr_worldcells.hpp"
 
 namespace qvr::deform
@@ -327,7 +328,9 @@ za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
         {
             const double ang = 2.0 * kPi * i / sides;
             FacetPlane   f;
-            f.n = glm::normalize(u * glm::cos(ang) + w * glm::sin(ang));
+            double       sa = 0.0, ca = 0.0;
+            geom::portableSinCos(ang, sa, ca); // (the same planes on every machine: xplatmath)
+            f.n = glm::normalize(u * ca + w * sa);
             f.d = glm::dot(f.n, s.a) + s.radius; // a side, `radius` off the axis
             out.pushBack(f);
         }

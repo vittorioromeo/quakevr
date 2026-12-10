@@ -7,6 +7,9 @@ platform math"): the same carve script run on each (a PC build, the Quest's APK)
       xplat` (the hashes: world pieces, every brush, boxes, floods, relit light, the doors' last body) and `vr_geomod_net
       dump xplat_<map>.txt` (every brush's numbers as their bits). --quest: a cfg for `+exec` (the release build has no
       waitN: each wait on its own line), ending on "XPLAT DONE"; otherwise one line for run.sh -Script.
+  python Misc/quakevr/xplat_hash_check.py script --host
+      e1m1's part as a listen host (maxplayers 4, for run.sh -RealTime -ExtraArgs "-port N"): a remote client joins
+      (the Quest: `connect <pc>:N`), replays every record and says `vr_geomod_net hash` / `stats` (0 mismatches).
   python Misc/quakevr/xplat_hash_check.py pc <tree> [--tag T]
       runs the script on <tree>'s build (the kit's run.sh), keeps its log and dumps in <tree>/scratch/xplat_<T>_*.
   python Misc/quakevr/xplat_hash_check.py compare <logA> <logB> [--dumps A_e1m1.txt,B_e1m1.txt ...]
@@ -26,12 +29,15 @@ FIELDS = ["normal.x", "normal.y", "normal.z", "dist", "uAxis.x", "uAxis.y", "uAx
 # The xplat line's fields that must be equal on both machines. relight: the world's relit light (cosmetic: compared,
 # reported, not failed on -- a lightmap's last bit is no gameplay); door_body: Box3D's body where it lay at the end
 # (real-time on the Quest, fixed frames on the PC: reported only).
+# A save's load against the live world before it (in each log): the carved world's own.
+ROUNDTRIP = ["pieces", "world", "brushes", "all", "boxes", "boxhash"]
 MUST = ["pieces", "world", "brushes", "all", "boxes", "boxhash", "floods", "cells", "water", "doors"]
-REPORT = ["relit", "relight", "door_body"]
+REPORT = ["relit", "relight", "door_body", "libm", "libm_vs_portable", "portable"]
 
 
-def steps():
-    """The script: (command, waits after it) pairs."""
+def steps(host=False):
+    """The script: (command, waits after it) pairs. host: e1m1's only, as a listen host (maxplayers 4) that a remote
+    client (the Quest) joins: his replay of every record (the history first if he joins late) against the host's."""
     s = []
 
     def add(cmd, waits=0):
@@ -39,7 +45,11 @@ def steps():
 
     add("vr_geomod 1")
     add("vr_geomod_protect 1")
+    if host:
+        add("maxplayers 4")
     add("map e1m1", 30)
+    if host:
+        add("echo XPLAT HOST UP", 72 * 25)  # (the client's launch and connect: he replays the history if later)
     add("god")
     add("notarget", 5)
     add("vr_geomoddoors_test before")  # (first: the doors as the map made them)
@@ -54,28 +64,40 @@ def steps():
     add("vr_geomodwater_test blast water", 5)
     add("vr_geomodwater_test settle")  # (waits until the flood has risen)
     add("vr_geomodprotect_test on", 30)  # (the protected walls stripped: their cores)
-    add("vr_geomod_net xplat")
+    add("vr_geomod_net xplat e1m1")
     add("vr_geomod_net dump xplat_e1m1.txt")
+    if host:
+        add("vr_geomod_net hash")
+        add("echo XPLAT HOST CARVED", 72 * 60)  # (the client's last records and his reports)
+        add("vr_geomod_net hash")
+        add("vr_geomod_net stats")
+        add("echo XPLAT HOST DONE")
+        return s
+    # A save and its load: the carved world back to the bit (the pieces' planes, the boxes: exact lines in the save).
+    add("save xplat_roundtrip", 5)
+    add("load xplat_roundtrip", 60)
+    add("vr_geomod_net xplat e1m1_loaded")
+    add("vr_geomod_net dump xplat_e1m1_loaded.txt")
     add("vr_geomod_protect 0")
     add("map e1m6", 30)
     add("god")
     add("notarget", 5)
     add("vr_geomodents_test carve 55", 30)  # a static func_wall carved
-    add("vr_geomod_net xplat")
+    add("vr_geomod_net xplat e1m6")
     add("vr_geomod_net dump xplat_e1m6.txt")
     add("vr_geomod_protect 1")
     add("echo XPLAT DONE")
     return s
 
 
-def script(quest):
+def script(quest, host=False):
     if quest:
         out = []
-        for cmd, waits in steps():
+        for cmd, waits in steps(host):
             out.append(cmd)
             out += ["wait"] * waits
         return "\n".join(out) + "\n"
-    return ";".join(cmd + (";wait%d" % waits if waits else "") for cmd, waits in steps())
+    return ";".join(cmd + (";wait%d" % waits if waits else "") for cmd, waits in steps(host))
 
 
 def xplat_lines(log):
@@ -86,7 +108,7 @@ def xplat_lines(log):
             m = re.search(r"geomodnet_xplat: (.*)", line)
             if m:
                 kv = dict(p.split("=", 1) for p in m.group(1).split() if "=" in p)
-                if "pieces" in kv or not got:  # (a map's first line; the next one adds to it)
+                if "label" in kv or not got:  # (a map's first line; the next ones add to it)
                     got.append({})
                 got[-1].update(kv)
     return got
@@ -164,6 +186,15 @@ def compare(args):
         for k in REPORT:
             print("  (reported) map %d %s: %s / %s%s" % (i + 1, k, fa.get(k), fb.get(k),
                                                        "" if fa.get(k) == fb.get(k) else "  DIFFERENT"))
+    for name, log in (("A", args.a), ("B", args.b)):
+        by = {x.get("label"): x for x in xplat_lines(log)}
+        live, loaded = by.get("e1m1", {}), by.get("e1m1_loaded", {})
+        if loaded:
+            bad = [k for k in ROUNDTRIP if live.get(k) != loaded.get(k)]
+            check(not bad, "%s: e1m1 after a save's load as before it" % name,
+                  " ".join("%s=%s/%s" % (k, live.get(k), loaded.get(k)) for k in ROUNDTRIP))
+            print("  (reported) %s's load: water %s/%s, relight %s/%s" % (name, live.get("water"), loaded.get("water"),
+                                                                       live.get("relight"), loaded.get("relight")))
     for pair in args.dumps or []:
         a, b = pair.split(",")
         ok, line = compare_dumps(a, b)
@@ -200,6 +231,7 @@ def main():
     sub = ap.add_subparsers(dest="what", required=True)
     s = sub.add_parser("script")
     s.add_argument("--quest", action="store_true")
+    s.add_argument("--host", action="store_true", help="e1m1 as a listen host a remote client joins (run.sh -RealTime)")
     s.add_argument("--out")
     p = sub.add_parser("pc")
     p.add_argument("tree")
@@ -211,7 +243,7 @@ def main():
     c.add_argument("--dumps", nargs="*")
     args = ap.parse_args()
     if args.what == "script":
-        text = script(args.quest)
+        text = script(args.quest, args.host)
         if args.out:
             with open(args.out, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
