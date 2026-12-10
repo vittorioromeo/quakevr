@@ -1,0 +1,60 @@
+// vr_geomod_water.hpp -- the carved world's floods (geomodwater; docs/vr-port/DEFORMATION.md, "Path 3", floods): a
+// crater (vr_geomod.cpp, vr_blastcarve.cpp) that breaks into a liquid (water, slime, lava: the map's liquid leaves)
+// fills with it, the part connected to it below that liquid's surface. The flood is worked out from the carved world
+// alone, so a server, a remote client's replica (vr_geomod_net.cpp) and a saved game's load all have the same one with
+// nothing sent or saved: the carved space (inside the promoted boxes, solid as the map was compiled, in no world piece)
+// on a grid of 8-unit cells, flooded from each cell that meets a liquid, through the carved cells whose middle is below
+// that liquid's surface (the height its compiled contents reach over the breach). A point is the liquid's where its
+// cell is flooded (or, solid as compiled, a flooded cell's neighbour) and it is below the surface: the server's
+// contents (swimming, waterlevel, slime and lava's damage), the clients' prediction and their view (the underwater fog,
+// tint and warp). Its surface is drawn at the liquid's height with the liquid's own texture and alignment: the
+// promoted world brushes' sections at that height less the world pieces' (the crater's exact outline), both ways up,
+// as brush models in runtime brush slots (vr_brushes.cpp), drawn by the brush models' liquid pass. A new flood rises
+// from its lowest cell to the surface over riseSeconds (its contents with it), the server splashing at the breach with
+// the water's sloshing sounds while it rises; a saved game's comes back settled. A flood never drains: a later carve
+// only adds to it (the space it opens connected below the surface fills too). Carved space next to open air below the
+// surface (a wall blasted through into a lower room) fills all the same, with no face toward the air. Without a liquid
+// in a promoted box nothing is done (a box's liquid test, the map's BSP walked over it).
+
+#pragma once
+
+#include "Zancle/Base/IntTypes.hpp"
+
+struct qmodel_s;
+
+namespace qvr::geomodwater
+{
+
+// Server frame end (vr_server.cpp): the floods worked out again after the carved world changed; the rising floods'
+// splashes and sounds (sent to every client).
+void serverFrame();
+// A view's scene (vr_view.cpp): a remote client's floods worked out again; the surfaces' models made and added.
+void addToScene();
+
+// The liquid a flood has at p (`c`: the carved world's contents there -- CONTENTS_EMPTY in a crater, or the compiled
+// leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.
+[[nodiscard]] int contents(const float* p, int c);
+
+// A saved game's carved world back (vr_geomod.cpp restoreAfterLoad): the next floods worked out are settled (no rise).
+void settleNext();
+// The brush buffers made again (VR_RuntimeBrushesUpload): the surfaces' slots written again.
+void reupload();
+// Whether `m` is a flood surface's model (the runtime brushes' own passes leave it out as theirs).
+[[nodiscard]] bool isFloodModel(const struct qmodel_s* m);
+
+struct Stats
+{
+    int     floods = 0;   // the liquids flooding (a surface height and kind each)
+    int     cells  = 0;   // flooded cells
+    int     polys  = 0;   // surface polygons (one way up)
+    int     models = 0;   // surface models (their slots)
+    int     rising = 0;   // floods still rising
+    int     builds = 0;   // times worked out (a carve that changed the world)
+    double  ms     = 0.0; // the last working out's cost (the main thread's)
+    za::U32 hash   = 0;   // the flooded cells, their liquid and height (the same on every machine)
+};
+[[nodiscard]] Stats stats();
+
+void registerCommands(); // vr_geomod_water (the stats and hash), vr_geomodwater_test (vr_geomodwater_test.cpp)
+
+} // namespace qvr::geomodwater

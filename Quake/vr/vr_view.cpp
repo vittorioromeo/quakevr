@@ -65,6 +65,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_fireparticles.hpp"
 #include "vr_flamewobble.hpp"
@@ -8011,8 +8012,9 @@ extern "C" void VR_SetupViewEntities()
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         flail::frame(s);       // AD support: the death sergeant's flail's head and chain (vr_flail.cpp)
         explosiondebris::frame();
-        rubble::frame();         // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
-        geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
+        rubble::frame();           // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+        geomodnet::addToScene();   // a remote client's own carved world's pieces (vr_geomod_net.cpp)
+        geomodwater::addToScene(); // the floods' surfaces (vr_geomod_water.cpp)
         fireparticles::frame();
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed

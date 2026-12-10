@@ -31,6 +31,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
 #include "vr_mapcheck.hpp"
@@ -3221,6 +3222,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
                    qvr::explosiondebris::serverFrame()); // the explosions' chunks: new ones launched, the ended gone, the fades
     QVR_TRACY_CALL("sv end: blast craters",
                    qvr::blastcarve::serverFrame()); // the explosions' craters: the world promoted, then cut (a step a frame)
+    QVR_TRACY_CALL("sv end: carve floods",
+                   qvr::geomodwater::serverFrame()); // a crater that broke into a liquid flooded, rising, splashing
     QVR_TRACY_CALL("sv end: carve records",
                    qvr::geomodnet::serverFrame()); // the carved world's edits to the remote clients that replay them
     QVR_TRACY_CALL("sv end: limb models",

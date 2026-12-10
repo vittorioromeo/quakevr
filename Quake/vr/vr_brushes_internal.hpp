@@ -56,8 +56,9 @@ inline constexpr double worldExtent = 32768.0;
 inline constexpr float  distEpsilon = 0.03125f; // Quake's back-off from a plane hit (DIST_EPSILON)
 
 // vr_brushes_model.cpp.
-[[nodiscard]] Winding    baseWinding(const glm::dvec3& n, double d);
-bool                     polygons(const Brush& b, za::Vector<Winding>& out);
+[[nodiscard]] Winding baseWinding(const glm::dvec3& n, double d);
+void                  clipWinding(Winding& w, const glm::dvec3& n, double d); // the part behind (dot(p, n) <= d) kept
+bool                  polygons(const Brush& b, za::Vector<Winding>& out);
 [[nodiscard]] texture_t* worldTexture(const char* name);
 void                     bevels(const za::Vector<Winding>& polys,
                                 const glm::dvec3&          origin,
