@@ -53,6 +53,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_nav.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_brushlight.hpp"
 
@@ -983,6 +984,182 @@ void visClient(testkit::Tally& t, const char* name)
             "... and both rooms' (their faces drawn)");
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The navmesh through the carve (geomodnav; vr_nav.cpp, NAVMESH.md 26). Each phase after vr_nav_settle's "nav: settled"
+// (the classes' meshes up, no tile waiting for its rebuild); a grunt's size class (the map's walker) paths, by
+// nav::followPath, from where a player stands before the wall:
+//   navbefore -- to behind the wall: the path (if any) does not cross the wall at the hole;
+//   navcarve  -- the hole carved (holeAt: carve's), the carve's counts noted;
+//   navafter  -- the path is whole and crosses the wall through the hole, not much longer than the way straight; the
+//                carve's tiles: some flagged, as many rebuilt as flagged and no other tile rebuilt since navcarve;
+//   navfloor  -- a ramp's trough carved into the floor behind the start, sloping down away from the wall (a cylinder of
+//                48, its spine down 56 over 160): before it, a path to its bottom's place ends on the floor above;
+//   navdown   -- now the path ends down in the trough (under the floor), whole.
+
+struct NavWay
+{
+    int       n       = -1;
+    bool      partial = false, through = false;
+    double    length = 0.0;
+    glm::vec3 end{0.f};
+};
+
+struct NavCase
+{
+    glm::dvec3 rampA{0.0}, rampB{0.0}, bottom{0.0}; // the trough's spine (navfloor) and a point on its floor
+    float      touched0 = 0.f, rebuilt0 = 0.f, tiles0 = 0.f;
+};
+NavCase navCase; // seat-shared: the self-test's case (one server)
+
+[[nodiscard]] edict_t* navWalker()
+{
+    edict_t* found = nullptr;
+    progs::forEachEdict(1,
+                        [&found](edict_t* e)
+    {
+        if (!found && e->v.health > 0.f && e->v.classname && !strcmp(PR_GetString(e->v.classname), "monster_army"))
+        {
+            found = e;
+        }
+    });
+    return found;
+}
+
+// The walker's class's path from a to b (feet), its straight corners: whole or not, its length, whether a leg crosses
+// the wall's middle within the hole's radius of the hole.
+[[nodiscard]] NavWay navWay(const edict_t* walker, const glm::dvec3& a, const glm::dvec3& b)
+{
+    NavWay          w;
+    nav::PathCorner pts[32];
+    w.n = nav::followPath(walker, glm::vec3{a}, glm::vec3{b}, pts, 32, w.partial);
+    if (w.n <= 0)
+    {
+        return w;
+    }
+    w.end                = pts[w.n - 1].at;
+    const glm::dvec3 mid = wall.face + wall.dir * (wall.thick * 0.5);
+    for (int i = 0; i + 1 < w.n; ++i)
+    {
+        const glm::dvec3 p{pts[i].at}, q{pts[i + 1].at};
+        w.length += glm::length(q - p);
+        const double sp = glm::dot(p - mid, wall.dir), sq = glm::dot(q - mid, wall.dir);
+        if (sp * sq <= 0.0 && sp != sq)
+        {
+            const glm::dvec3 x = p + (q - p) * (sp / (sp - sq));
+            w.through          = w.through || za::abs(glm::dot(x - wall.face, wall.side)) < holeRadius;
+        }
+    }
+    return w;
+}
+
+void printWay(const char* what, const NavWay& w)
+{
+    Con_Printf("geomod: nav %s -- %d corners, %s, %.0f long, %s the hole, ends at (%.0f %.0f %.0f)\n",
+               what,
+               w.n,
+               w.partial ? "partial" : "whole",
+               w.length,
+               w.through ? "through" : "not through",
+               w.end.x,
+               w.end.y,
+               w.end.z);
+}
+
+void navPhase(testkit::Tally& t, const char* name, const char* phase)
+{
+    const edict_t* walker = navWalker();
+    if (!t.check(walker != nullptr, name, "a grunt on the map (its size class paths)"))
+    {
+        return;
+    }
+    const glm::dvec3 feet{0.0, 0.0, 24.0};
+    const glm::dvec3 a = wall.before - feet, b = wall.behind - feet;
+    const double     straight = glm::length(b - a);
+    if (!strcmp(phase, "navbefore"))
+    {
+        const NavWay w = navWay(walker, a, b);
+        printWay("before", w);
+        t.check(w.n >= 0, name, "the grunt's class has its navmesh");
+        t.check(!w.through, name, "before the carve no path goes through the wall");
+    }
+    else if (!strcmp(phase, "navcarve"))
+    {
+        navCase.touched0 = nav::obstacles(8);
+        navCase.rebuilt0 = nav::obstacles(9);
+        navCase.tiles0   = nav::obstacles(3);
+        deform::WorldCarveStats st;
+        t.check(deform::carveWorld(holeAt(wall.face), 2, st) && st.made > 0, name, "the hole carved");
+    }
+    else if (!strcmp(phase, "navafter"))
+    {
+        const NavWay w = navWay(walker, a, b);
+        printWay("after", w);
+        const float touched = nav::obstacles(8) - navCase.touched0, rebuilt = nav::obstacles(9) - navCase.rebuilt0,
+                    tiles = nav::obstacles(3) - navCase.tiles0;
+        Con_Printf(
+            "geomod: nav tiles -- %.0f flagged by the carve, %.0f rebuilt for it, %.0f in all\n"
+            "geomod: nav cost -- pool %.2f ms a tile (worst %.2f); main: snapshot %.2f ms, put in %.2f ms (worst)\n",
+            static_cast<double>(touched),
+            static_cast<double>(rebuilt),
+            static_cast<double>(tiles),
+            static_cast<double>(nav::obstacles(11)),
+            static_cast<double>(nav::obstacles(12)),
+            static_cast<double>(nav::obstacles(13)),
+            static_cast<double>(nav::obstacles(14)));
+        t.check(w.n > 0 && !w.partial, name, "after the carve the path is whole");
+        t.check(w.through, name, "... and goes through the hole");
+        t.check(w.length < straight * 1.3 + 64.0, name, "... not much longer than the way straight");
+        t.check(touched > 0.f, name, "the carve flagged tiles");
+        t.check(rebuilt == touched, name, "as many tiles rebuilt for it as it flagged");
+        t.check(tiles == rebuilt, name, "no other tile rebuilt (no whole rebuild)");
+    }
+    else if (!strcmp(phase, "navfloor"))
+    {
+        constexpr double radius = 48.0;
+        const glm::dvec3 up{0.0, 0.0, 1.0};
+        const glm::dvec3 start = glm::dvec3{wall.before.x, wall.before.y, wall.floorZ} - wall.dir * 40.0;
+        navCase.rampA          = start + up * (radius - 8.0);
+        navCase.rampB          = navCase.rampA - wall.dir * 160.0 - up * 56.0;
+        const glm::dvec3 s     = navCase.rampA + (navCase.rampB - navCase.rampA) * 0.75;
+        navCase.bottom         = s - up * (radius - 1.0);
+        const NavWay w         = navWay(walker, a, navCase.bottom);
+        printWay("floor before", w);
+        t.check(w.n > 0 && w.end.z > wall.floorZ - 4.0, name, "before: the path to the trough's place ends on the floor");
+        deform::Carve c;
+        c.kind   = deform::ShapeKind::Cylinder;
+        c.radius = radius;
+        c.a      = navCase.rampA;
+        c.b      = navCase.rampB;
+        deform::WorldCarveStats st;
+        t.check(deform::carveWorld(c, 2, st) && st.made > 0, name, "the trough carved");
+        Con_Printf(
+            "geomod: nav floor -- trough from (%.0f %.0f %.0f) to (%.0f %.0f %.0f), floor %.0f, its bottom's "
+            "point (%.0f %.0f %.0f) kind %d\n",
+            navCase.rampA.x,
+            navCase.rampA.y,
+            navCase.rampA.z,
+            navCase.rampB.x,
+            navCase.rampB.y,
+            navCase.rampB.z,
+            wall.floorZ,
+            navCase.bottom.x,
+            navCase.bottom.y,
+            navCase.bottom.z,
+            kindAt(navCase.bottom - up * 4.0));
+    }
+    else if (!strcmp(phase, "navdown"))
+    {
+        const NavWay w = navWay(walker, a, navCase.bottom);
+        printWay("floor after", w);
+        t.check(w.n > 0 && !w.partial, name, "the path into the trough is whole");
+        t.check(w.n > 0 && w.end.z < wall.floorZ - 24.0, name, "... and ends down in it (under the floor)");
+    }
+    else
+    {
+        t.check(false, name, "a nav phase (navbefore, navcarve, navafter, navfloor, navdown)");
+    }
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || !sv.worldmodel)
@@ -1122,6 +1299,12 @@ QVR_DEBUG_CMD void test_f()
     if (!wall.found)
     {
         t.check(false, name, "no wall (run vr_geomod_test find first)");
+        t.verdict(name);
+        return;
+    }
+    if (!strncmp(phase, "nav", 3))
+    {
+        navPhase(t, name, phase);
         t.verdict(name);
         return;
     }

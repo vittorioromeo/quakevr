@@ -2162,6 +2162,36 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     carved.pieceCount     = ZA_MOVE(made->count);
 }
 
+bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes)
+{
+    removed.clear();
+    const Brushes* b = sv.active ? serverBrushes() : nullptr;
+    if (!b || carved.boxes.empty() || carved.pieceFirst.size() != carved.numBrushes)
+    {
+        return false;
+    }
+    removed.resize(carved.numBrushes, 0);
+    for (za::SizeT i = 0; i < carved.pieceFirst.size(); ++i)
+    {
+        if (carved.pieceFirst[i] < 0)
+        {
+            continue;
+        }
+        removed[i] = 1;
+        for (int k = 0; k < carved.pieceCount[i]; ++k)
+        {
+            const Brush& br = carved.pieces.brushes[static_cast<za::SizeT>(carved.pieceFirst[i] + k)];
+            brushes.pushBack(NavBrush{static_cast<int>(planes.size()), static_cast<int>(br.count), false});
+            for (za::U32 j = 0; j < br.count; ++j)
+            {
+                const Plane& p = carved.pieces.planes[br.first + j];
+                planes.emplaceBack(p.normal, p.dist);
+            }
+        }
+    }
+    return true;
+}
+
 bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
 {
     const qmodel_t* world = carvedWorldModel();

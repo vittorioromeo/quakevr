@@ -439,3 +439,28 @@ hard to fix?" -> fix it.
   hole" to a Rottweiler killing B mid-walk: B has no god/notarget there), mp_toolsync 22/0, geomod_test 14/0,
   geomodx_test 11/0, geomodphys_test 12/0, geomodvoid_test 9/0, geomodsave_test 37/0, permdecal_test PASS, targeted
   (reload_gunshape 24/0, reload_magcollide 11/0, selfchecks 8/0, teleporter_edges PASS).
+
+## geomodnav: monsters path through blasted holes and craters; the navmesh rebuilt locally (branch agent/geomodnav, 2026-12-10)
+
+His words: "The navmesh doesn't open through craters. This should be done as well ... Ideally it should update the
+navmesh 'locally', without requiring a full rebuild that could be very expensive on large maps."
+- **What:** after a carve, each size class rebuilds only the tiles the carve's box reaches (with the clearance's
+  border), from the carved world: the map's triangles and fills less each world brush a box took a part of, plus
+  those brushes' pieces outside the boxes (`hull::navCarved`, the collision's own carve) and the shown world pieces
+  inside them. Holes, tunnels and crater floors within the slope become mesh; a carved tile stays built from the carved
+  world in every later batch (props too). The rebuilds ride the props' batches on the pool (`vr_nav_prop_batch`,
+  fixed landing frames); the main thread takes one snapshot of the carved world per change and swaps the tiles in.
+  World pieces are no longer skipped silently: made, changed or removed they flag their tiles (`notePiece`). Details:
+  NAVMESH.md 26.
+- **Cost** (no-LTO, low-impact runs on a busy machine; grunt class): e1m1 6 tiles for the test's hole, 9.7 ms a tile on
+  the pool; e1m1/vrstart sphere 64 and cylinder 48: 2/4 tiles, 13-18 ms a tile, 18-26 ms a batch. Main thread: snapshot
+  0.03-0.10 ms, put-in 0.05-0.10 ms, in separate frames (under the 0.5 ms aim).
+- **Debug/test aids:** `vr_nav_info`'s `nav: carve:` line (Debug > Navmesh > Print Navmesh Info), `navobstacles(7..14)`,
+  `vr_nav_settle` (a script's wait for `nav: settled`), `vr_geomod_test nav*` phases.
+- **Tests:** `geomodnav_test.sh` 6/6 (new): before the carve the grunt's path goes round (507 units), after it through
+  the hole (257); 6 tiles flagged, 6 rebuilt, none other; a ramp trough carved into the floor: the path's end goes from
+  the floor above to 48 under it. geomod_test 14/0, geomodflag_test 5/0, geomodx_test 11/0, mp_test.py geomod 24/0,
+  arena 43 (props as obstacles) 13/0; targeted run_baseline: arena 1-15, selfchecks, teleporter_edges, agrunt 281/283
+  all pass.
+- **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
+  drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).

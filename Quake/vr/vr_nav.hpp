@@ -85,14 +85,19 @@ void countFrame();
 // Builtin navobstacles(what): props as obstacles (vr_nav_props), looked at now: 0 what is left to do (props coming to
 // rest that may block, tiles waiting for their rebuild, rebuilds on the pool: 0 when the mesh is current), 1 props
 // blocking, 2 rebuild batches done, 3 tiles rebuilt or given back since the map's load; 4 the batches' pool time in
-// all (ms), 5 the worst batch's, 6 the worst batch's put-in on the main thread.
+// all (ms), 5 the worst batch's, 6 the worst batch's put-in on the main thread. The carve (geomodnav: the tiles a
+// carve reaches built again from the carved world): 7 its boxes met, 8 tiles flagged by it, 9 tiles rebuilt for it,
+// 10 batches with any, 11 the pool's mean ms a tile, 12 the worst tile's, 13 the worst snapshot's (main thread), 14 the
+// worst put-in of such a batch (main thread).
 [[nodiscard]] float obstacles(int what);
 
 // A runtime brush (a destructible chunk, a toolgun brush, a ladder: func_qvr_brush) as a navmesh obstacle (M3;
 // DEFORMATION.md): its convex footprint is cut out of the tiles it reaches, as a blocking prop's is (NAVMESH.md 14),
 // and those tiles rebuild in the props' batches. Made when the brush is made or changed (brushes::create / change),
 // gone when it is removed (brushes::remove); the mesh itself never holds one (its model is not the world's). A no-op
-// for a brush with no usable footprint, and until a class's mesh is up (the marks are seeded when it is).
+// for a brush with no usable footprint, and until a class's mesh is up (the marks are seeded when it is). A carved
+// world's piece (vr_geomod.hpp) is no obstacle: the tiles it reaches are flagged and rebuilt from the carved world, its
+// pieces as real geometry (geomodnav, NAVMESH.md 26).
 void addBrushObstacle(const brushes::Brush& b);
 void removeBrushObstacle(int id);
 
