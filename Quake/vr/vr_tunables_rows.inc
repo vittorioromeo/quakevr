@@ -247,7 +247,7 @@ QVR_TUNABLE_SLIDER(vr_brush_luxel, "Brush Luxel", 0.0f, 32.0f, 2.0f, "%.0f", 0.0
 QVR_TUNABLE_SLIDER(vr_brush_bake_fill, "Brush Bake Fill", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this")
 QVR_TUNABLE_SLIDER(vr_brush_bake_reach, "Brush Bake Reach", 0.0f, 1024.0f, 100.0f, "%.0f", 0.0f, 5120.0f, "... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_faces, "World Relight Faces", 1.0f, 16.0f, 1.0f, "%.0f", 1.0f, 64.0f, "geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)")
-QVR_TUNABLE_SLIDER(vr_brush_bake_world_jobs, "World Relight Jobs", 1.0f, 16.0f, 1.0f, "%.0f", 1.0f, 64.0f, "... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms")
+QVR_TUNABLE_SLIDER(vr_brush_bake_world_jobs, "World Relight Jobs", 1.0f, 32.0f, 1.0f, "%.0f", 1.0f, 64.0f, "... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_fade, "World Relight Fade", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... a relit surface's new light faded in over this many seconds (0: at once)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_steps, "World Relight Steps", 1.0f, 32.0f, 1.0f, "%.0f", 1.0f, 128.0f, "... in this many steps (each an upload of its lightmap rectangle)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_uploads, "World Relight Uploads", 1.0f, 256.0f, 8.0f, "%.0f", 1.0f, 4096.0f, "... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)")

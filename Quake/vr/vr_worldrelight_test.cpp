@@ -8,6 +8,8 @@
 //   check     -- (again each frame until the relight is idle) the surface brighter than compiled; the lightmap texture
 //                faded in (a value between the old and the new seen on the way, the new at the end); the main thread's
 //                worst frame of the relight <= 0.5 ms; the time from the blast to the last surface shown.
+//                geomodrelight2: the crater's pieces' faces one can see, their light the first frame each is shown (the
+//                seed) against their bake: within 50% a face and 25% in all (`check faces`: those off by more printed).
 //   again     -- every cell changed (as a load's or a replica's boxes): the same light made again (the same hash).
 //   loaded    -- after a save and its load: the same light again (the hash), the time it took.
 //   off       -- vr_brush_bake_world 0: every surface back to its compiled light; 1 again: relit again.
@@ -31,7 +33,10 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
 #include "vr_progs.hpp"
@@ -56,8 +61,78 @@ struct Case
     double     since{0.0};
     int        sinceFrame{0};
     double     thick{0.0};
+    // geomodrelight2: each crater piece's faces' light the first frame it is shown (its seed, or its bake already),
+    // compared with its bake at the end; when the last bake came.
+    struct Seen
+    {
+        int        id{0}, face{0};
+        double     first{0.0};
+        bool       baked{false};
+        glm::dvec3 at{0.0};                       // (its middle)
+        double     firstAt{0.0}, bakedAt{-1.0};   // realtime: first seen, its bake seen
+        int        firstFrame{0}, bakedFrame{-1}; // ... their host frames
+    };
+    za::Vector<Seen> seen;
+    double           bakedAt{-1.0};
+    int              bakedFrame{-1};
+    bool             verbose{false}; // (check faces: the faces off their bake printed)
+    glm::dvec3       wallCam{0.0};   // (viewwall's place)
+    bool             wallCamSet{false};
 };
 Case kase; // seat-shared: the self-test's (kept across the save's load)
+
+// The crater's pieces shown this frame for the first time (near the wall): their faces' light now (check's settle).
+void notePieces()
+{
+    for (Case::Seen& s : kase.seen)
+    {
+        double mean  = 0.0;
+        bool   baked = false;
+        if (s.bakedFrame < 0 && !s.baked && brushes::faceLight(s.id, s.face, mean, baked) && baked)
+        {
+            s.bakedAt    = realtime;
+            s.bakedFrame = host_framecount;
+        }
+    }
+    brushes::forEach([](const brushes::Brush& b)
+    {
+        if (brushes::hidden(b.id))
+        {
+            return;
+        }
+        for (const Case::Seen& s : kase.seen)
+        {
+            if (s.id == b.id)
+            {
+                return;
+            }
+        }
+        glm::dvec3 lo, hi;
+        if (!brushes::bounds(b, lo, hi) || glm::length(glm::clamp(kase.wall, lo, hi) - kase.wall) > 160.0)
+        {
+            return;
+        }
+        // (the faces one can see: open in front of their middle -- a face against another piece or the world is baked
+        // dark and never shown)
+        brushes::forEachPolygon(b,
+                                [&](int f, const glm::dvec3* points, int count)
+        {
+            glm::dvec3 c{0.0};
+            for (int i = 0; i < count; i++)
+            {
+                c += points[i] / static_cast<double>(count);
+            }
+            const glm::dvec3 p     = c + b.faces[static_cast<za::SizeT>(f)].normal * 2.0;
+            double           mean  = 0.0;
+            bool             baked = false;
+            if (count >= 3 && !worldtrace::serverLine(glm::vec3{p}, glm::vec3{p + 0.25}).startsolid &&
+                brushes::faceLight(b.id, f, mean, baked))
+            {
+                kase.seen.pushBack(Case::Seen{b.id, f, mean, baked, c, realtime, -1.0, host_framecount, -1});
+            }
+        });
+    });
+}
 
 [[nodiscard]] float sum(const glm::vec3& v)
 {
@@ -155,7 +230,8 @@ void find(testkit::Tally& t)
     t.check(kase.found, "worldrelight_find", "a thin wall between a light and a surface");
 }
 
-void view()
+// `wall`: (geomodrelight2's frame strip) back in the dark room, as far as 140 units, looking at the wall's spot.
+void view(bool wall)
 {
     edict_t* player = progs::localPlayer();
     if (!player)
@@ -163,21 +239,45 @@ void view()
         return;
     }
     // (in the dark room just past the wall, looking at the surface the hole's light falls on)
-    const glm::dvec3 d   = glm::normalize(kase.at - kase.light);
-    const glm::dvec3 cam = kase.wall + d * (kase.thick + 12.0);
+    const glm::dvec3 d      = glm::normalize(kase.at - kase.light);
+    glm::dvec3       cam    = kase.wall + d * (kase.thick + 12.0);
+    glm::dvec3       target = kase.at;
+    if (wall)
+    {
+        // (found once, before the blast: its debris in the way after)
+        if (!kase.wallCamSet)
+        {
+            const glm::dvec3 far = kase.wall - kase.wallNormal * (kase.thick + 140.0);
+            const trace_t    tr  = line(cam, far);
+            kase.wallCam         = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} +
+                                   kase.wallNormal * 16.0 * (tr.fraction < 1.f ? 1.0 : 0.0);
+            kase.wallCamSet      = true;
+        }
+        cam    = kase.wallCam;
+        target = kase.wall;
+    }
     for (int i = 0; i < 3; i++)
     {
         player->v.origin[i]   = static_cast<float>(cam[i]);
         player->v.velocity[i] = 0.f;
     }
     player->v.origin[2] -= 22.f;
-    const glm::dvec3 to = kase.at - cam;
+    const glm::dvec3 to = target - cam;
     player->v.angles[0] = player->v.v_angle[0] = static_cast<float>(
         -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y}))));
     player->v.angles[1] = player->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(to.y, to.x)));
     player->v.angles[2] = player->v.v_angle[2] = 0.f;
     player->v.fixangle                         = 1.f;
     SV_LinkEdict(player, false);
+    if (wall)
+    {
+        Con_Printf("worldrelight: viewwall: setpos %.0f %.0f %.0f %.1f %.1f 0\n",
+                   player->v.origin[0],
+                   player->v.origin[1],
+                   player->v.origin[2],
+                   player->v.angles[0],
+                   player->v.angles[1]);
+    }
 }
 
 // A blast at the wall from the light's side, as T_RadiusDamage's (an inflictor 4 out, flying in).
@@ -216,7 +316,17 @@ void verdict(const char* phase, const testkit::Tally& t)
             kase.between = true;
         }
     }
-    const bool settled = idle() && stats().requests > 0 && blastcarve::pending() == 0;
+    const bool check = !strcmp(phase, "check");
+    if (check)
+    {
+        notePieces();
+        if (kase.bakedAt < 0.0 && !kase.seen.empty() && brushlight::pending() == 0)
+        {
+            kase.bakedAt    = realtime;
+            kase.bakedFrame = host_framecount;
+        }
+    }
+    const bool settled = idle() && stats().requests > 0 && blastcarve::pending() == 0 && (!check || kase.bakedAt >= 0.0);
     if (!settled && ++kase.tries < 2000)
     {
         Cbuf_InsertText(va("wait\nvr_worldrelight_test %s\n", phase));
@@ -243,9 +353,9 @@ QVR_DEBUG_CMD void test_f()
     {
         t.check(false, va("worldrelight_%s", phase), "find found a wall");
     }
-    else if (!strcmp(phase, "view"))
+    else if (!strcmp(phase, "view") || !strcmp(phase, "viewwall"))
     {
-        view();
+        view(!strcmp(phase, "viewwall"));
         return;
     }
     else if (!strcmp(phase, "blast"))
@@ -255,6 +365,9 @@ QVR_DEBUG_CMD void test_f()
         kase.since      = realtime;
         kase.sinceFrame = host_framecount;
         kase.tries      = 0;
+        kase.seen.clear();
+        kase.bakedAt    = -1.0;
+        kase.bakedFrame = -1;
         for (int k = 0; k < 4 && !open(); k++)
         {
             blastWall(damage);
@@ -263,6 +376,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "check") || !strcmp(phase, "again2") || !strcmp(phase, "loaded"))
     {
+        kase.verbose = kase.verbose || (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "faces"));
         if (!settle(phase))
         {
             return;
@@ -295,6 +409,12 @@ QVR_DEBUG_CMD void test_f()
                    s.doneFrame >= 0 ? s.doneFrame - kase.sinceFrame : -1,
                    s.mainMsWorst,
                    kase.tries);
+        Con_Printf("worldrelight: %s -- requested %.2f s (%d frames), last change computed %.2f s (%d frames) after\n",
+                   phase,
+                   s.firstAt >= 0.0 ? s.firstAt - kase.since : -1.0,
+                   s.firstFrame >= 0 ? s.firstFrame - kase.sinceFrame : -1,
+                   s.lastChangeAt >= 0.0 ? s.lastChangeAt - kase.since : -1.0,
+                   s.lastChangeFrame >= 0 ? s.lastChangeFrame - kase.sinceFrame : -1);
         Con_Printf("worldrelight: %s -- worst parts: wait %.3f, gather %.3f, hand-over %.3f, fades %.3f, starts %.3f ms\n",
                    phase,
                    s.partMsWorst[0],
@@ -310,6 +430,73 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.overBudget <= za::max(2, s.frames / 100), name, "the main thread's relight <= 0.5 ms a frame");
         if (!strcmp(phase, "check"))
         {
+            // geomodrelight2: the crater's pieces' first light (their seed) against their bake: the mean error over
+            // the faces shown before their bake, relative to their light.
+            double  off = 0.0, total = 0.0, seedFor = 0.0, firsts = 0.0;
+            int     faces = 0, early = 0, buried = 0, seedFrames = 0;
+            za::U32 pieces = 0;
+            int     last   = 0;
+            for (const Case::Seen& s : kase.seen)
+            {
+                double     mean  = 0.0;
+                bool       baked = false;
+                const bool have  = brushes::faceLight(s.id, s.face, mean, baked);
+                pieces += s.id != last ? 1u : 0u;
+                last = s.id;
+                if (!have || !baked)
+                {
+                    continue;
+                }
+                if (s.baked)
+                {
+                    early++;
+                    continue;
+                }
+                if (mean < 1.0)
+                {
+                    buried++; // (baked black: its luxels in the carved world's solid, against another piece)
+                    continue;
+                }
+                off += za::abs(s.first - mean);
+                firsts += s.first;
+                total += mean;
+                faces++;
+                if (s.bakedFrame >= 0)
+                {
+                    seedFrames = za::max(seedFrames, s.bakedFrame - s.firstFrame);
+                    seedFor    = za::max(seedFor, s.bakedAt - s.firstAt);
+                }
+                if (kase.verbose && za::abs(s.first - mean) > 0.25 * mean + 4.0)
+                {
+                    Con_Printf("worldrelight: piece %d face %d at %.0f %.0f %.0f: first %.0f, bake %.0f\n",
+                               s.id,
+                               s.face,
+                               s.at.x,
+                               s.at.y,
+                               s.at.z,
+                               s.first,
+                               mean);
+                }
+            }
+            const double error = total > 0.0 ? off / total : 1.0;
+            const double whole = total > 0.0 ? za::abs(firsts / total - 1.0) : 1.0; // (the crater as a whole)
+            Con_Printf("worldrelight: check -- pieces %u: %d faces shown before their bake, %d after, %d buried\n",
+                       pieces,
+                       faces,
+                       early,
+                       buried);
+            Con_Printf("worldrelight: check -- first light off the bake by %.0f%% a face, %.0f%% in all; shown %.2f s (%d frames) at most\n",
+                       error * 100.0,
+                       whole * 100.0,
+                       seedFor,
+                       seedFrames);
+            Con_Printf("worldrelight: check -- the pieces' bakes done %.2f s (%d frames) after the blast\n",
+                       kase.bakedAt >= 0.0 ? kase.bakedAt - kase.since : -1.0,
+                       kase.bakedFrame >= 0 ? kase.bakedFrame - kase.sinceFrame : -1);
+            t.check(faces + early > 0, name, "the crater's pieces seen");
+            t.check(faces == 0 || (error <= 0.5 && whole <= 0.25),
+                    name,
+                    "the pieces' first light within 50% of their bake a face, 25% in all");
             t.check(kase.between, name, "faded in (a value between the old and the new shown)");
             kase.hash = hash();
             kase.last = now;

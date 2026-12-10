@@ -1358,3 +1358,87 @@ weapon doesn't actually fire until it's in the right position/orientation."
   2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
 - **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
   (the keys' start is replayed from the key before); rare, not handled.
+## geomodwater2: a flood is the pool's own liquid -- same look, no gaps, no foam at the blasted wall (branch agent/geomodwater2, 2026-12-10)
+
+His flat-screen test (scratch/his_water_1210.webp, a slime pool's edge blasted on a tiled floor): parts of the crater
+not filled, the flood a different look from the pool, the pool's foam still along the wall that went.
+
+- **Look** (vr_water.cpp, "The floods' builds"): the settled floods' surface polygons (geomodwater::meshFaces) are faces
+  of the liquids' wave mesh, in the group of their kind, side and height -- the breached pool's group. Their texture
+  and lightmap attributes come from a template (the nearest level face of their texture, of their group first), so the
+  texture's coordinates continue the pool's exactly; the lightmap's are held to that face's block (lit water). They swell,
+  ripple, foam and refract with the pool, drawn by the same R_DrawLiquidMesh call; a rise's brush model is left out once
+  the mesh in use holds it (meshHoldsFloodRise). While a flood rises (0.8 s), or with the mesh off (swells, ripples,
+  foam and haze all off), the models draw as before; their texture coordinates were the texinfo's over the texture's
+  size with its offset, Quake's liquids' are dot/128 without it (r_brush.c): fixed, the same scale and alignment now.
+- **Foam** (rims, pins, shore segments): worked out with the flood faces in the group, so the pool's rim along the
+  carved wall is gone (no foam there) and the crater's walls get rims, pins and foam particles' shore. The mesh is made
+  again on the job pool when the settled surfaces change (meshGeneration: a working out applied, a rise settled, a
+  reset); the finished one is put in place at the next scene's making (syncFloods from geomodwater::addToScene, before
+  any view picks its faces); Ironwail's vertices are kept from the map's first build (meshSrc), freeMesh waits for a
+  build under way. The flood faces' PVS leaves are the non-solid leaves round them (they lie in compiled solid).
+- **Gaps** (vr_geomod_water.cpp makeSurfaces): a section fragment was kept only if its middle was over a flooded cell
+  (or a neighbour); slivers along a slanted crater wall, fragments whose middle is over rock were dropped. Now kept: a
+  fragment over any flooded cell (its outline clipped to the cell's square, at the surface's cell layer or the one
+  below), and any fragment sharing an edge with a kept one (one sheet); fragments up to 64 sides, area 0.05 up.
+- **Tests:** geomodwater_test.sh 12/0 (new: `blast slime edge` -- his case, the floor at a slime pool's edge hit from
+  above; `meshcheck` after the water's settle, after its load and after the edge's: the mesh holds the flood, texture
+  coordinates its template's texinfo's (0 off), 0 stale shore segments, shore on the flood faces, the models left out,
+  a surface over the crater's liquid open to the air, no carved point under the surface dry); mp geomodwater 10/0.
+  `vr_geomodwater_test edgeview <out> <up> <side>` frames the edge crater. Before/after (e1m1, flat):
+  scratch/gmw2_before_after.png (the hands hide part of it; the numbers are the proof).
+- **The coverage check is strict** (0 bare). Its one "gap" (e1m1's protected water wall, 1072-1076 848) was its
+  samples lying exactly on two world pieces' shared face (y = 848, a zero-width seam: the hull's point contents call
+  the plane itself open, the pieces round it are rock); such a sample (rock 0.1 either side) counts as rock. meshcheck
+  samples under the flood's own level (its faces'; the test's estimate is to the unit only: -295 for a -296 flood).
+- **Cost** (meshcheck's "mesh cost" line; runs beside his game, so high): the whole mesh made again on the pool, its
+  pins' table too; main thread only its buffers and the swap. e1m1 314 faces 1.7-3.6 ms pool / 0.2-0.3 ms main;
+  e1m4 248 faces 3.6 / 0.7; e2m3 228 faces 1.8 / 0.8; ad_tears (8048 water leaves, the biggest) 2768 faces 28 ms
+  pool / 2.1 ms main (was 7.9 with the pins on the main thread). Once per flood settling: no partial rebuild.
+- **Open:** floods at a level other than the pool's (a lip) form their own group (own rims), as they should. Not
+  tried on his tiled-floor map (not found; e1m1's slime used).
+
+## geomodrelight2: a blast's relight 5x sooner, crater pieces start lit from the lightmap round them (branch agent/geomodrelight2, 2026-12-10)
+
+His words (flat-screen): hole relighting "takes a bit too long and it's quite visible"; make it faster and make "the
+carved geometry already start at a lighting level that matches its surrounding".
+
+- **Where the time went (world relight).** Not the work (17-30 ms of pool time a blast): `brushlight::run` began with
+  `brushlight::sync`, which stops the world relight too, and it ran right after `worldrelight::frame` posted the
+  relight's jobs. Every job was stopped before a worker took it and ran inline in the stop for its 8 "minimum" luxels:
+  on e1m1 the last surface's light came ~300 frames (0.69 s) after the blast, then 0.4 s of fade. `run()` now stops only
+  the bake's slices (`syncBakes`; the relight is stopped first only when the surfaces' index is adopted), and
+  `brushes::frame` starts the relight after its rebake queueing (whose `queue` -> `cancel` stops everything). The relight
+  jobs now run beside the bake's until the next frame's sync. `vr_brush_bake_world_info` prints the worker shares begun
+  on the pool and those run at the next stop (0 now).
+- **Crater pieces' bakes.** Each bake worker took one brush a frame; a blast's ~57 pieces (0.2-1 ms each) took ~20
+  frames. Workers now take the next queued brush when one ends (`bakeWork`, a shared counter as the relight's `work`),
+  within `vr_brush_bake_ms`: all baked 5-8 frames after the blast.
+- **Seed (`brushlight::seed`).** A piece's light until its bake is no longer one flat colour a face (`flatLight`: the
+  lightmap under a point 4 units off its middle, for a cut face inside the old solid a random floor's). Each luxel,
+  from the compiled lightmap round it (render-BSP walk `firstLitSurface`, any direction; reads only the world: safe in the
+  pool layouts): on a world surface (a carved world's uncut part) that surface's light there (the bake's own `worldOn`
+  value); inside the compiled solid (the cut faces) the surfaces where the six axes leave that solid, nearer and in front
+  weighing more, each turned to the face (its light less the map lights' direct share it shows, plus that share as the
+  face would have it: `share`, no traces); elsewhere `flatLight` as before. No switch (strictly better: the per-face
+  flat fill and its A/B tunable are gone; the flat numbers below were measured before).
+- **Fade.** A bake that comes while its brush is shown fades in from what it showed (`Entry::fadeFrom`, `bakeFades`:
+  `R_RuntimeBrushLightmap` with the blend, the lux at the first step; a full slot write ends it), with the world
+  relight's `vr_brush_bake_world_fade` (now 0.2 s), steps and upload cap. One blend helper for both
+  (`brushlight::blendTexels`); `brushlight::groupShade` for the bedrock shade (the bake's and the seed's).
+- **Tunables:** `vr_brush_bake_world_fade` 0.4 -> 0.2, `vr_brush_bake_world_jobs` 4 -> 16 (more surfaces in flight a
+  frame; menu max 32).
+- **Numbers** (e1m1 lamp wall, one blast; real time uncapped / fixed headless): world relight last change 3 frames after
+  (was ~300), shown whole 0.24-0.25 s (was 1.09 s real time, 4.57 s = 329 fixed frames); main thread worst 0.11 ms (was
+  0.43-0.49). Pieces: first light against their bake (visible faces, bake > 0) off by 46% a face and 8% in all (flat
+  seed: 67% and 47%); shown at most 5-8 frames (0.06-0.07 s) before their bake fades in. The per-face rest is mostly
+  real change: faces in the hole get the lamp's direct light, and surfaces behind the wall the relight's new light, that
+  no lightmap had.
+- **Seen:** `scratch/geomodrelight2_strip.png` (old | new at +1, +3, +6, +12, +24, +60 frames, 72 fps real time): old
+  shows the hole's cut faces and the corridor wall black at +3 and +6; new has them lit from +3.
+- **Test:** `worldrelight_test.sh` check also notes each crater piece's visible faces the first frame shown and checks
+  them against their bake (within 50% a face, 25% in all; `check faces` prints those off more); `viewwall` places the
+  strip's camera. 8/0.
+
+Left: the seed can't see the carved world (the pool layouts can't read the hull while a carve may change it), so a cut
+face's direct light through the new hole only comes with the bake (a few frames, faded). On Quest not timed.
