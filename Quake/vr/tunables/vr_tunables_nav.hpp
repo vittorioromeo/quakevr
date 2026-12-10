@@ -74,7 +74,7 @@ inline constexpr Tunable vr_nav_job_frames_carve_tile{"vr_nav_job_frames_carve_t
 inline constexpr Tunable vr_nav_build_frames{"vr_nav_build_frames", "18", tunableValue("18")};
 inline constexpr Tunable vr_nav_build_frames_tris{"vr_nav_build_frames_tris", "10000", tunableValue("10000")};
 #else
-extern Tunable tunables[3516]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3519]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_nav_cell = tunables[2936];
 inline constexpr Tunable& vr_nav_cell_height = tunables[2937];
 inline constexpr Tunable& vr_nav_tile = tunables[2938];
