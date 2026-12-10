@@ -1877,3 +1877,20 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   black beyond the wall's own dark (+0.2), lit (at least 0.4 of the wall's mean), fullbright faces drawn (under 0.1
   dark), and textured. In the engine: every grouped piece is in world space. Against the old stage (fix reverted)
   it fails 7 of 14 checks: flat fullbright dark 0.23, VR 0.78; with the fix 0.02 and 0.02.
+
+### geomodperf4, pass 3: a carve's waits on the pool (after geomodcap2)
+
+| (100 rockets, fixed frames) | before | after |
+|---|---|---|
+| vrstart: relight waits over 1 ms (all, max, over 5 ms) | 121 (304 ms, 12.7, 8) | 42 (102 ms, 8.7, 4) |
+| vrstart: bake waits over 1 ms (all, max) | 158 (201 ms, 2.2) | 3 (5.8 ms, 2.8) |
+| worst carve frame, e1m1 / vrstart | 7.7 / 21-25 ms (was 39-123 before geomodcap2) | the same: the carve's own work |
+
+- **Changed:** a carveperf step `wait` (the main thread waiting for the pool's light work) and the soak's "each step's
+  worst frame". A stop other than the frame's own (vr_worldrelight.cpp stopSlices: stopNow) no longer runs the
+  relight's minimum 8 luxels and leaves a luxel between its lights (brushlight::carveDelta `abort`: the luxel's sums
+  added at its end); the bake looks at its stop at every luxel (was every 8).
+- **Left:** a carve still waits for a worker in a luxel's traces (up to ~9 ms on a busy machine): never waiting needs the
+  bake and relight to trace a copy of the carved world. The worst carve frames are now the carve's own work (cut,
+  promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
+  void he saw reproduces at d346f6f49d (geomodfix's).

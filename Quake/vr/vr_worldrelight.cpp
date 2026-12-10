@@ -45,6 +45,8 @@ namespace
 {
 
 constexpr int minimumLuxels = 8; // the luxels a frame's first slice does at least (work)
+constexpr int stopFrame     = 1; // state.stop: the frame's (stopSlices)
+constexpr int stopNow       = 2; // ... any other: at once
 
 // A surface whose light the carve changed (or is going back to its compiled light).
 struct Relit
@@ -259,13 +261,15 @@ void slice(Batch& b, double until, int minimum)
     // (a sync's stop at once, a luxel's traces at most; the time every 8 luxels)
     const auto stop = [&]
     {
-        return luxels++ >= minimum && (state.stop.loadRelaxed() != 0 || ((luxels & 7) == 0 && Sys_DoubleTime() >= until));
+        const int how = state.stop.loadRelaxed();
+        return how == stopNow || (luxels++ >= minimum && (how != 0 || ((luxels & 7) == 0 && Sys_DoubleTime() >= until)));
     };
+    const auto abort = [] { return state.stop.loadRelaxed() == stopNow; };
     while (b.next < static_cast<int>(b.faces.size()))
     {
         const za::SizeT   k = static_cast<za::SizeT>(b.next);
         const msurface_t* s = surfaceOf(b.faces[k]);
-        if (b.off || !s || brushlight::carveDelta(s, state.boxes, b.deltas[k], b.row, b.traces, stop))
+        if (b.off || !s || brushlight::carveDelta(s, state.boxes, b.deltas[k], b.row, b.traces, stop, abort))
         {
             b.next++;
             b.row = 0;
@@ -291,7 +295,8 @@ void work(double ms, bool first)
     {
         const int  i       = state.nextBatch.fetchAddRelaxed(1);
         const bool minimum = first && n == 0;
-        if (i >= static_cast<int>(state.batches.size()) || (!minimum && state.stop.loadRelaxed() != 0))
+        const int  how     = state.stop.loadRelaxed();
+        if (i >= static_cast<int>(state.batches.size()) || how == stopNow || (!minimum && how != 0))
         {
             return;
         }
@@ -433,19 +438,33 @@ void fades()
 
 } // namespace
 
-void sync()
+namespace
+{
+
+// The slices stopped and waited for: `how` stopFrame (the frame's own: the first slice's minimum luxels still done, so
+// the relight moves on when no worker was free) or stopNow (anything else, a carve's: no minimum, a luxel left between
+// its lights -- geomodperf4: a carve waited up to 12.7 ms on vrstart for the minimum run on the main thread).
+void stopSlices(int how)
 {
     if (state.running.empty())
     {
         return;
     }
-    state.stop.storeRelaxed(1);
+    const carveperf::Scope waiting{carveperf::Step::Wait};
+    state.stop.storeRelaxed(how);
     for (jobs::Future<void>& f : state.running)
     {
         f.get();
     }
     state.running.clear();
     state.stop.storeRelaxed(0);
+}
+
+} // namespace
+
+void sync()
+{
+    stopSlices(stopNow);
 }
 
 void frame()
@@ -458,7 +477,7 @@ void frame()
         state.stats.partMsWorst[k] = za::max(state.stats.partMsWorst[k], (t - mark) * 1000.0);
         mark                       = t;
     };
-    sync();
+    stopSlices(stopFrame);
     part(0);
     const qmodel_t* w = currentWorld();
     if (w != state.world)
