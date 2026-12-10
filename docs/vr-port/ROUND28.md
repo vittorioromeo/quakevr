@@ -614,3 +614,32 @@ fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0
 awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
 pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
 `geomodoff` (vr_geomod 0: one shape).
+
+## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
+
+His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
+(vr_ledges.cpp) is built once from the BSP; a carve promotes the world in a box to runtime brushes and the traces then
+meet those, but the world's map still listed every lip in the box, and nothing under a hold or behind a ladder volume
+was re-checked (the room-over-hold check passes in empty air).
+
+- Ledges: `ledges::carvedAway(map, lip)`: the world's own map (`Map::ofWorld`) with the lip in a promoted box
+  (`hull::carvedReach`). Every query of the world's map leaves those out: the hold search (vr_climb.cpp gather), the
+  swim-out ledge (vr_avatar_pitch.cpp), the active ragdolls' ledge grab (vr_ragactive.cpp), Show Ledges (drawn in 8-unit
+  pieces where it reaches a box). Inside a box the promoted pieces are runtime brushes with ledge maps of their own, so
+  what the carve left (a lip beside the crater) and what it made (a flat top with a drop) are holds as any brush model's,
+  their drop and room re-checked against the carved world (check()). No box: one empty-vector test, nothing else.
+- Ladders (AD's trigger_ladder and any `.vr_climb_ladder` volume, the volume's own rungs): `ladderBacked` -- the map's
+  compiled hull 0 (the carve not seen) across the volume's thin side, both ways, within its thickness + 20; each side
+  that had a wall must still meet solid in the carved world within 8 units further. Picked over clipping the volume by
+  the boxes: a box is wider than its crater, and a ladder whose wall survived inside one stays climbable. A
+  free-standing volume (no wall either way) is never disabled. Real solid rungs needed nothing (traces).
+- Held: `worldHoldStands` (letGoIfForced): a world hold near a box lets go when nothing solid is left under it (a
+  ladder volume's: its wall), as a hold on a brush model that went. Server side; the remote replay's hold search uses the
+  same world-map filter (it sees the world alone, so a crater's new edges are the server's to give).
+- Not changed: AD's own jump-to-climb ladder (vr_climb_ladders 0, `ad_trigger_ladder_fire`) still climbs a volume whose
+  wall was blasted.
+- Test: `geomodledge_test.sh` (vrmantle; `vr_geomodledge_test before|carve|after`, `climb::tryHold`): lip carved -> no
+  hold (exact and lenient), beside it the world's and a promoted piece's lip still taken; a step cut into block 2 ->
+  its new lip at 48 taken and mantled onto (pmove::findMantle); a ladder volume on block 5 -> no hold at the hole, held
+  below; and hanging from the lip when it is carved -> the hands let go. Scene `geomodledge` (vrmantle, a rocket
+  launcher, vr_geomod 1).
