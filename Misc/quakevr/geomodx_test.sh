@@ -57,5 +57,6 @@ adlog=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nom
 	-Filter "^geomodx|^menu paths|menu_paths.txt|MENU PATHS|Host_Error|SV_Error" -QuitOn "^menu paths: " -Timeout 300 2>&1 | tr -d '\r')
 echo "$adlog" | grep -a "^geomodx: \|FAIL\|^menu paths\|menu_paths.txt\|MENU PATHS\|Host_Error\|SV_Error"
 expect_verdict "$adlog" "geomodx_ad" "vr_geomodx_test ad (AD's radius damage carves)"
-check $(grep -q 'menu paths: [0-9]* found, 0 missing' <<<"$adlog" && echo 1 || echo 0) "menu: vrcalibration.map, 0 missing"verdict
+check $(grep -q 'menu paths: [0-9]* found, 0 missing' <<<"$adlog" && echo 1 || echo 0) "menu: vrcalibration.map, 0 missing"
+verdict
 exit $fail

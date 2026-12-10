@@ -6914,8 +6914,6 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
 vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
-vr_flat_wall_memo|2|Debug - Reports|Flatscreen: Wall Search Memo|Advanced Settings > Debug > Reports > Flatscreen: Wall Search Memo
-|2|Debug - Reports|Wall Search Memo Report|Advanced Settings > Debug > Reports > Wall Search Memo Report
 vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > Debug > Reports > Show Front Kick Spot
 |2|Debug - Reports|Front Kick Aim Heights|Advanced Settings > Debug > Reports > Front Kick Aim Heights
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report
