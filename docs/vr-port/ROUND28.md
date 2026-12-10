@@ -1001,3 +1001,78 @@ vr_geomoddoors_test rocketcheck;wait5;toggleconsole;quit"`: shut, hit, the leave
   `job=` ms. Test: `geomodwater_test.sh` adds `blast water lip` + `lipcheck` on e1m1 (a tunnel through the pool's
   wall into the room behind: lip at -440 under the -295 surface, nothing over it wet, the room's air stays air,
   main thread <= 0.5 ms): 11/0.
+
+## geomodquest3: the Quest's GPU stalls after a carve were the mapped buffer writes (branch agent/geomodquest3, 2026-12-10)
+
+Follow-up to geomodquest2's open item (95-357 ms GPU-bound frames after three rockets). Quest 3, release APK, unworn,
+real time, wake key every 3 s (`scratch/gq3_run.sh`, `gq3_ab.sh` interleaved variants, `gq3_fences.py`, `gq3_table.py`;
+logcat now with `VrApi`, `FenceChecker`, `CompositorVR`, `VrPowerManagerService`).
+- **Evidence.** A render-stage trace (`ovrgpuprofiler -e`, `-t 4 -s 1,7,8,28,29`; `scratch/gq3_trparse.py`) puts the
+  app's own GPU work at 10.6-12 ms a frame (two 1680x1760 eye surfaces, 4.1-5.0 ms each), 27 ms at most, carve or not:
+  the long frames are not GPU work but the GPU not finishing: each comes with the compositor's `FenceChecker: wait
+  timed out after 100 msec` and `TimeWarp::RetireFrame wait sync timed out`. Counting those per launch, with a
+  temporary `vr_geomod_gpudiag` switch (parked: `scratch/gq3_diag.patch`): no runtime lightmap uploads, no box
+  discard: still there; no runtime brush writes (`R_RuntimeBrushUpload` skipped) with `vr_geomod_rubble 0` (no alias
+  pool writes either): 0 timeouts in 3 launches against 6 and 12 in 2 of 3 with the writes; `vr_geomod 0`: 0. Both
+  writers go through `GL_WriteBufferRange` (geomodquest2: `glMapBufferRange` with `GL_MAP_UNSYNCHRONIZED_BIT`).
+- **Fix** (`gl_rmisc.c`): on Android the range goes into a staging buffer (`glBufferData`, orphaned each write) and a
+  GPU-side `glCopyBufferSubData` puts it in place, in the command stream's order (`CopyBufferSubData` added to
+  `glquake.h`'s function list). PC unchanged (`glBufferSubData`). Copy vs mapped interleaved, 4 vrstart + 2 e1m1
+  launches each (rocket, grenade, triple): fence timeouts per launch 0,0,0,0 / 0,0 against 15,15,9,9 / 6,12.
+- **Quest table** (final APK, 3 vrstart + 2 e1m1 launches; frame period worst over every frame from the blast to 30
+  idle frames, median (max) ms; frames over 27.8 ms per launch; before = mapped, 4+2 launches):
+
+  | case            | before            | now             | frames >27.8 now | fence timeouts now |
+  |-----------------|-------------------|-----------------|------------------|--------------------|
+  | vrstart rocket  | 218.6 (1406.5)    | 57.0 (57.6)     | 69, 70, 69 *     | 0, 0, 0            |
+  | vrstart grenade | 227.6 (229.3)     | 34.9 (56.0)     | 10, 3, 0         |                    |
+  | vrstart triple  | 290.2 (3542.9)    | 195.5 (197.6)   | 5, 12, 14        |                    |
+  | e1m1 rocket     | 29.4 (31.0)       | 31.7 (35.2)     | 1, 1             | 0, 0               |
+  | e1m1 grenade    | 522.9 (1028.5)    | 21.7 (22.1)     | 0, 0             |                    |
+  | e1m1 triple     | 224.7 (228.7)     | 336.1 (542.4)   | 2, 10            |                    |
+
+  (*) The first map of a launch runs at 23-25 fps throughout, before any blast (`VrApi FPS=23/72`): the unworn
+  headset's state, not the carve. Multi-second frames are the OS (`HEADSET_UNMOUNTED -> WAITING_FOR_SLEEP_MSG ->
+  STANDBY` even with the 3 s wake key; clocks then logged `0/0MHz`).
+- **Not met: no frame over 27.8 ms.** What is left, each with its frame log: `server/SV_Physics` self time 110-175 ms
+  once a triple, 64-90 ms once a rocket (CPU on the main thread, outside every child scope -- not QuakeC, not box3d,
+  not the carve's steps; on the PC the same frame is under 6 ms), and one `screen/3D/xr acquire` of 390-430 ms in some
+  launches (the runtime's swapchain image). Next: scopes inside SV_Physics on the Quest to name the 170 ms.
+- **The perf test** (`vr_geomodx_test perfcheck`) now prints `frame period worst X ms, N of M frames over 27.8 ms`
+  over every frame since the blasts, not only those with carve work.
+- **Tests (PC):** geomodperf_test 24/0 (e1m1 triple median worst 0.60-0.88 ms), geomodx_test 26/0, geomodsave_test
+  37/0, geomodphys_test 21/0.
+## geomodprotect: walls round key doors, secret doors, lifts and trains strip but never open (branch agent/geomodprotect, 2026-12-10)
+
+His words: a destructible surface layer over "an indestructible unique-looking reinforced concrete or steel texture
+underneath ... strip a bit of geometry without making a hole", toggleable and tunable; lifts and plats unbreakable,
+"reinforce the shaft".
+
+- **What he sees:** with Destructible World on, a rocket at a wall near a key door, a secret door, a lift's shaft, a
+  train's path, a button or an episode/boss gate blows away about 12 units of the wall; under it grey reinforced
+  concrete with a mesh of rusty rebar exposed every 16 units (`qvrconcretecore`, made at load; his pick over
+  riveted steel plates), which no blast cuts. Elsewhere walls carve as before. Gameplay > Destructible World: Protect
+  Progression (`vr_geomod_protect`, on), Protection Radius (`vr_geomod_protect_radius`, 80), Surface Layer Depth
+  (`vr_geomod_protect_depth`, 12); greyed while off.
+- **The list** (`vr_geomod_protect.cpp`, from the entity lump: the same zones on a server and its remote clients):
+  `func_door` with a key (spawnflags 8/16, AD `customkey`) with its slide, `func_door_secret` grown by its size,
+  `func_plat` with its way down, `func_train` over all its path corners, `func_button`, `func_episodegate`,
+  `func_bossgate`; each box grown by the radius. Not plain doors or triggers. e1m1: 15 zones (7 secret doors, 2 lifts,
+  6 buttons); e1m2: 10 (2 key doors, 1 secret door, 1 lift, 2 trains, 4 buttons). The movers themselves are brush
+  models, never carved (only world pieces and runtime brushes are cut).
+- **How** (`vr_geomod.cpp` splitCores; DEFORMATION.md "Protected progression"): each promoted breakable world brush
+  meeting a zone: its faces toward open space sampled; the part deeper than the depth under them (and inside the zone)
+  becomes core pieces (`geomod::coreGroup`, `isUncarvable`: `deform::cutGather` skips them, as bedrock); the rest
+  (`decomposeChunk`) stays breakable. A thick wall's surface sliver has no core (the brush behind is all core); a thin
+  wall (open space within twice the depth straight in) keeps a core at a halved depth. Core faces that are the map's
+  own surface keep its look. Saved and replicated as any piece (group and texture in the save and the checksum).
+- **Tests:** `Misc/quakevr/geomodprotect_test.sh`: on e1m1 and e1m2, the wall next to the first key door, secret door,
+  lift (its shaft) and train blasted 3 times deeper: on -- stops at <= depth+1.5 on the core's texture, > 1 deep; off --
+  deeper than depth+4 (the key door's wall: through). The generic crater suites (geomodx, geomodsave, geomodvoid,
+  mp_geomod) now run with `vr_geomod_protect 0`: their spots on e1m1/vrstart are near lifts and secret doors, and they
+  test the crater itself (a hole, a dig to bedrock). mp_geomod with the protection on (every client's default) passed
+  every replication check (hashes, late joiner, fallback); only its "big blast" hole was (rightly) stopped by a core.
+- **Screenshots:** `vr_geomodprotect_test look <kind> [side]` after an on/off phase; scratch/geomodprotect_look.png.
+- **Open:** zones are boxes: a player can still blast through a wall farther than the radius from the door (by design,
+  the radius is a setting). The three settings are server rules (QVR_RULE): a remote client replays with the host's.
+  The craters' rim faces in dark corridors are dark (as before).

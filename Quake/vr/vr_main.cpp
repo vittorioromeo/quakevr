@@ -275,6 +275,7 @@
 #include "vr_geomodx_test.hpp"
 #include "vr_geomodledge_test.hpp"
 #include "vr_geomoddoors_test.hpp"
+#include "vr_geomodprotect_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_grass.hpp"
@@ -2715,6 +2716,7 @@ extern "C" void VR_Init()
     geomoddoors::registerTestCommands(); // (... their self-test: vr_geomoddoors_test)
     carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
+    geomodprotect::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);
     Cmd_AddCommand("vr_menu_slider_step", menu::sliderStep_f);

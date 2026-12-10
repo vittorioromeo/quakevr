@@ -899,6 +899,29 @@ QVR_TOGGLE_BYNAME(vr_geomod_doors,
                   "Doors Can Be Blown Off",
                   "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
                   "carve away falls out. Doors that need a key, and secret doors, stay. What the door opens still opens.")
+QVR_TOGGLE_BYNAME(vr_geomod_protect,
+                  "Protect Progression",
+                  "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "
+                  "only lose their surface layer: under it is a reinforced core no blast breaks, so you never blow a way "
+                  "round a locked door or into a lift's shaft. Off: those walls break like any other.")
+QVR_SLIDER_BYNAME(vr_geomod_protect_radius,
+                  "Protection Radius",
+                  16.f,
+                  256.f,
+                  8.f,
+                  "%.0f units",
+                  ext(0.f, 1024.f),
+                  "How far round each protected door, lift or button the reinforced core reaches (a metre is about 40 "
+                  "units). Takes effect for walls not blasted yet.")
+QVR_SLIDER_BYNAME(vr_geomod_protect_depth,
+                  "Surface Layer Depth",
+                  2.f,
+                  48.f,
+                  2.f,
+                  "%.0f units",
+                  ext(0.f, 128.f),
+                  "How deep a blast can strip a protected wall before it meets the reinforced core. A wall thinner than twice "
+                  "this keeps a thinner core.")
 // vr_menu_gameplay.inc: pageGeomodKinds (geomodkinds; vr_blastkinds.hpp): each kind of explosion's crater size
 QVR_SLIDER_BYNAME(vr_blastkind_rocket, "Your Rockets", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Your rockets' craters, times this. 0: they carve nothing.")
 QVR_SLIDER_BYNAME(vr_blastkind_grenade,

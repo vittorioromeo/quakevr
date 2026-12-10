@@ -8,6 +8,13 @@
     return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World (Experimental) above first.";
 }
 
+// The protection's radius and depth (geomodprotect), greyed while it is off too.
+[[nodiscard]] const char* geomodProtectOffWhy()
+{
+    const char* why = geomodOffWhy();
+    return why ? why : vr_geomod_protect.value == 0.f ? "Turn on Protect Progression above first." : nullptr;
+}
+
 [[nodiscard]] za::Vector<Item> pageGameplay()
 {
     return {
@@ -33,6 +40,9 @@
         row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_protect).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_protect_radius).unavailableBecause(geomodProtectOffWhy()),
+        row(opt::vr_geomod_protect_depth).unavailableBecause(geomodProtectOffWhy()),
         open("Explosion Strength", pageIndex(pageGeomodKinds))
             .help("How big a crater each kind of explosion blows: your rockets and grenades, the plasma gun, enemy "
                   "rockets, ogre grenades, vore balls, barrels, Arcane Dimensions' blasts.")

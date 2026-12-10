@@ -432,6 +432,27 @@ bool perfCheck(testkit::Tally& t)
                st.holeFrames,
                st.lastHoleFrames,
                st.redone);
+    // geomodquest3: every frame since the blasts (not only those with carve work): the worst frame period (the
+    // headset's: a GPU-bound frame's wait in it) and how many took over two 72 Hz budgets (27.8 ms)
+    {
+        const unsigned long long recorded    = profile::nextFrameSerial() - 1;
+        float                    periodWorst = 0.f;
+        int                      over = 0, all = 0;
+        profile::FrameSample     s;
+        for (int back = 0; recorded >= perf.since + static_cast<unsigned long long>(back) &&
+                           back < profile::frameHistorySize && profile::frameSample(back, s);
+             ++back)
+        {
+            periodWorst = glm::max(periodWorst, s.periodMs);
+            over += s.periodMs > 27.8f ? 1 : 0;
+            ++all;
+        }
+        Con_Printf("geomodx: perf %s -- frame period worst %.2f ms, %d of %d frames over 27.8 ms\n",
+                   label,
+                   static_cast<double>(periodWorst),
+                   over,
+                   all);
+    }
     t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
     return true;
