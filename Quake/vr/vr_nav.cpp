@@ -40,6 +40,7 @@
 #include "vr_jobs.hpp"
 #include "vr_lines.hpp"
 #include "vr_navshaft.hpp"
+#include "vr_geomod.hpp"
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -3825,7 +3826,9 @@ void init()
 // holds the brush itself (its model is not the world's): the obstacle's cut is the whole of it.
 void addBrushObstacle(const brushes::Brush& b)
 {
-    if (b.id <= 0)
+    // (The carved world's pieces, vr_geomod.cpp, are the world's own geometry, already in the world's mesh: not
+    // obstacles on top of it. Opening the mesh through a crater is stage B: DEFORMATION.md, "Path 3".)
+    if (b.id <= 0 || geomod::isWorldPiece(b.group))
     {
         return;
     }

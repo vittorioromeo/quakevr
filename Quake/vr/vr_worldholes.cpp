@@ -8,8 +8,11 @@
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/trigonometric.hpp>
-#include <atomic>
-#include <cmath>
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Fmax.hpp"
+#include "Zancle/Math/Fmin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"
@@ -22,6 +25,7 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_testkit.hpp"
 #include "vr_worldholes.hpp"
+#include "vr_geomod.hpp"
 
 namespace qvr::worldholes
 {
@@ -34,9 +38,9 @@ namespace
 // count; the storage holds 256). Retiring the oldest or merging overlapping holes: later.
 constexpr int kStorage = 256;
 
-std::atomic<int> g_count{0};
-Sphere           g_spheres[kStorage];
-int              g_generation = -1; // (-1: never synced; the first add or debugDraw stamps it)
+za::Atomic<int> g_count{0};          // seat-shared: the server's registry (one world)
+Sphere          g_spheres[kStorage]; // seat-shared: the server's registry (one world)
+int g_generation = -1; // seat-shared: the server's registry's world (-1: never synced; the first add or debugDraw stamps it)
 
 // The renderer's buffer (VR_WorldHolesBind): the spheres as the world's shaders read them (QVR_WORLD_HOLES_BUFFER,
 // vr_glsl_surface.h), uploaded when the registry has changed. Binding 11: the alias shaders' PoseFracBuffer is the
@@ -45,17 +49,18 @@ int              g_generation = -1; // (-1: never synced; the first add or debug
 // casters' FaceBuffer.
 constexpr unsigned kHoleBinding = 11;
 
-unsigned           g_version  = 1; // the registry's change count (main thread: add, clearIfNewMap)
-unsigned           g_uploaded = 0; // the version g_holeBuffer holds (0: never uploaded)
-gfx::StorageBuffer g_holeBuffer;
+unsigned g_version  = 1;         // seat-shared: the registry's change count (main thread: add, clearIfNewMap)
+unsigned g_uploaded = 0;         // seat-shared: the version g_holeBuffer holds (0: never uploaded; the one GL context)
+gfx::StorageBuffer g_holeBuffer; // seat-shared: the one GL context's buffer
 
 // The upload's staging: the count (then three pads, the vec4s' alignment), then the spheres' centre and radius
 // (xyz, w; the Sphere's own layout).
 struct Upload
 {
-    unsigned header[4];
-    float    data[4 * kStorage];
+    unsigned header[4];                                 // the spheres' count, the carved boxes' count, two pads
+    float    data[4 * kStorage + 8 * geomod::maxBoxes]; // the spheres, then the boxes (lo, hi: a vec4 each)
 };
+unsigned g_boxesUploaded = 0; // seat-shared: the carved world's version g_holeBuffer holds (geomod::version; one GL context)
 
 // Empties the registry when the map has changed since the last call. Main thread only (add, debugDraw, the
 // renderer's VR_WorldHolesBind and VR_WorldHolesCount): the generation is the engine's, stamped at the map's load.
@@ -64,7 +69,7 @@ void clearIfNewMap()
     const int gen = worldGeneration();
     if (g_generation != gen)
     {
-        g_count.store(0, std::memory_order_release);
+        g_count.storeRelease(0);
         g_generation = gen;
         ++g_version; // the renderer's bind uploads the emptied registry again
     }
@@ -73,7 +78,7 @@ void clearIfNewMap()
 void uploadSpheres()
 {
     Upload    u{};
-    const int n = g_count.load(std::memory_order_acquire);
+    const int n = g_count.loadAcquire();
     u.header[0] = static_cast<unsigned>(n);
     for (int i = 0; i < n; ++i)
     {
@@ -83,7 +88,23 @@ void uploadSpheres()
         u.data[4 * i + 2] = s.center.z;
         u.data[4 * i + 3] = s.radius;
     }
-    gfx::upload(g_holeBuffer, &u, sizeof(u.header) + static_cast<za::SizeT>(n) * 4 * sizeof(u.data[0]));
+    // The carved world's boxes (Path 3, vr_geomod.cpp): the world's own faces in them give way to the promoted brushes.
+    // Shrunk by an eighth of a unit: the world's face overlaps the brush's own along the box's edge (no crack).
+    const int boxes = geomod::boxCount();
+    u.header[1]     = static_cast<unsigned>(boxes);
+    for (int i = 0; i < boxes; ++i)
+    {
+        glm::vec3 lo{}, hi{};
+        geomod::box(i, lo, hi);
+        float* d = &u.data[4 * n + 8 * i];
+        d[0]     = lo.x + 0.125f;
+        d[1]     = lo.y + 0.125f;
+        d[2]     = lo.z + 0.125f;
+        d[4]     = hi.x - 0.125f;
+        d[5]     = hi.y - 0.125f;
+        d[6]     = hi.z - 0.125f;
+    }
+    gfx::upload(g_holeBuffer, &u, sizeof(u.header) + static_cast<za::SizeT>(4 * n + 8 * boxes) * sizeof(u.data[0]));
 }
 
 } // namespace
@@ -104,19 +125,19 @@ void add(const glm::vec3& center, float radius)
     {
         cap = kStorage;
     }
-    const int n = g_count.load(std::memory_order_relaxed);
+    const int n = g_count.loadRelaxed();
     if (n >= cap)
     {
         return; // full: the newest is dropped (the chunks' carve still runs)
     }
     g_spheres[n] = Sphere{center, radius};
-    g_count.store(n + 1, std::memory_order_release);
+    g_count.storeRelease(n + 1);
     ++g_version; // the renderer's bind uploads again (VR_WorldHolesBind)
 }
 
 int count()
 {
-    return g_count.load(std::memory_order_acquire);
+    return g_count.loadAcquire();
 }
 
 Sphere sphere(int i)
@@ -133,7 +154,7 @@ Sphere sphere(int i)
 void clear()
 {
     clearIfNewMap();
-    g_count.store(0, std::memory_order_release);
+    g_count.storeRelease(0);
     ++g_version; // the renderer's bind uploads the emptied registry again
 }
 
@@ -197,9 +218,10 @@ void debugDraw()
 extern "C" void VR_WorldHolesBind(void)
 {
     clearIfNewMap();
-    if (g_version != g_uploaded)
+    if (g_version != g_uploaded || geomod::version() != g_boxesUploaded)
     {
-        g_uploaded = g_version;
+        g_uploaded      = g_version;
+        g_boxesUploaded = geomod::version();
         uploadSpheres();
     }
     gfx::bindStorage(kHoleBinding, g_holeBuffer);
@@ -210,7 +232,7 @@ extern "C" void VR_WorldHolesBind(void)
 extern "C" int VR_WorldHolesCount(void)
 {
     clearIfNewMap();
-    return count();
+    return count() + geomod::boxCount(); // (and the carved world's boxes: the same discard, the same PVS stopgap)
 }
 
 // Collision's bridge (vr_api_phys.h): the world's traces (SV_Move's pass-through, SV_PointContents; world.c) consult
@@ -351,7 +373,7 @@ bool buildCarveRecord(CarveRecord& rec,
         normal[1] = -normal[1];
         normal[2] = -normal[2];
     }
-    const float nl = std::sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+    const float nl = za::sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
     if (nl > 1e-6f)
     {
         normal[0] /= nl;
@@ -365,16 +387,16 @@ bool buildCarveRecord(CarveRecord& rec,
     const vec3_t origin = {hitPoint[0] - off * normal[0], hitPoint[1] - off * normal[1], hitPoint[2] - off * normal[2]};
 
     // The plane's orthonormal basis: cross the least-aligned world axis with the normal, then the normal with that.
-    const float  fa    = std::fabs(normal[0]);
-    const float  fb    = std::fabs(normal[1]);
-    const float  fc    = std::fabs(normal[2]);
+    const float  fa    = za::fabs(normal[0]);
+    const float  fb    = za::fabs(normal[1]);
+    const float  fc    = za::fabs(normal[2]);
     const bool   pickX = fa <= fb && fa <= fc;
     const bool   pickY = !pickX && fb <= fc;
     const vec3_t seed  = {pickX ? 1.f : 0.f, pickY ? 1.f : 0.f, (!pickX && !pickY) ? 1.f : 0.f};
     vec3_t       axis  = {seed[1] * normal[2] - seed[2] * normal[1],
                           seed[2] * normal[0] - seed[0] * normal[2],
                           seed[0] * normal[1] - seed[1] * normal[0]};
-    const float  al    = std::sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
+    const float  al    = za::sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
     if (al > 1e-6f)
     {
         axis[0] /= al;
@@ -409,9 +431,9 @@ bool buildCarveRecord(CarveRecord& rec,
         const float dx = s.center.x - hitPoint[0] - mid[0];
         const float dy = s.center.y - hitPoint[1] - mid[1];
         const float dz = s.center.z - hitPoint[2] - mid[2];
-        const float ax = std::fabs(dx) - he[0];
-        const float ay = std::fabs(dy) - he[1];
-        const float az = std::fabs(dz) - he[2];
+        const float ax = za::fabs(dx) - he[0];
+        const float ay = za::fabs(dy) - he[1];
+        const float az = za::fabs(dz) - he[2];
         const float ox = ax > 0.f ? ax : 0.f;
         const float oy = ay > 0.f ? ay : 0.f;
         const float oz = az > 0.f ? az : 0.f;
@@ -453,7 +475,7 @@ extern "C" int VR_WorldHolesWalk(
     }
 
     float dir[3] = {end[0] - start[0], end[1] - start[1], end[2] - start[2]};
-    float len    = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    float len    = za::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
     if (len <= 1e-6f)
     {
         return -1; // a point move: nowhere to walk
@@ -473,9 +495,9 @@ extern "C" int VR_WorldHolesWalk(
     }
 
     // Their projections on the plane's basis (Q3's conservative bounding).
-    const float en = std::fabs(he[0] * rec.normal[0]) + std::fabs(he[1] * rec.normal[1]) + std::fabs(he[2] * rec.normal[2]);
-    const float ea = std::fabs(he[0] * rec.axis[0]) + std::fabs(he[1] * rec.axis[1]) + std::fabs(he[2] * rec.axis[2]);
-    const float eb = std::fabs(he[0] * rec.up[0]) + std::fabs(he[1] * rec.up[1]) + std::fabs(he[2] * rec.up[2]);
+    const float en = za::fabs(he[0] * rec.normal[0]) + za::fabs(he[1] * rec.normal[1]) + za::fabs(he[2] * rec.normal[2]);
+    const float ea = za::fabs(he[0] * rec.axis[0]) + za::fabs(he[1] * rec.axis[1]) + za::fabs(he[2] * rec.axis[2]);
+    const float eb = za::fabs(he[0] * rec.up[0]) + za::fabs(he[1] * rec.up[1]) + za::fabs(he[2] * rec.up[2]);
 
     // The box centre's plane coords at the move's start, and the coords' rates along the move.
     const vec3_t c0 = {start[0] + mid[0] - rec.origin[0],
@@ -513,15 +535,15 @@ extern "C" int VR_WorldHolesWalk(
         const float needAtLeast = need > kRim ? need : kRim;
         for (int s = 0; s < rec.n; ++s)
         {
-            float daFar = std::fabs(a_box - ea - rec.a[s]);
-            if (std::fabs(a_box + ea - rec.a[s]) > daFar)
+            float daFar = za::fabs(a_box - ea - rec.a[s]);
+            if (za::fabs(a_box + ea - rec.a[s]) > daFar)
             {
-                daFar = std::fabs(a_box + ea - rec.a[s]);
+                daFar = za::fabs(a_box + ea - rec.a[s]);
             }
-            float dbFar = std::fabs(b_box - eb - rec.b[s]);
-            if (std::fabs(b_box + eb - rec.b[s]) > dbFar)
+            float dbFar = za::fabs(b_box - eb - rec.b[s]);
+            if (za::fabs(b_box + eb - rec.b[s]) > dbFar)
             {
-                dbFar = std::fabs(b_box + eb - rec.b[s]);
+                dbFar = za::fabs(b_box + eb - rec.b[s]);
             }
             const float e2      = daFar * daFar + dbFar * dbFar;
             const float rad2    = rec.r[s] * rec.r[s];
@@ -530,7 +552,7 @@ extern "C" int VR_WorldHolesWalk(
             {
                 continue; // the sphere does not reach the footprint at all
             }
-            const float sq    = std::sqrt(sqrtArg);
+            const float sq    = za::sqrt(sqrtArg);
             const float tFar  = -rec.h[s] + sq;
             const float tNear = -rec.h[s] - sq;
             if (tNear > 0.f)
@@ -627,8 +649,8 @@ constexpr float kReach    = 384.f; // the wall search's reach from the player
 constexpr float kBuried   = 8.f;   // the buried box's reach behind the face (the releases)
 
 // The player's hull -- the box the walk carries in the real moves.
-float kMins[3] = {-16.f, -16.f, -24.f};
-float kMaxs[3] = {16.f, 16.f, 32.f};
+float kMins[3] = {-16.f, -16.f, -24.f}; // seat-shared: the self-test's box (SV_Move takes it mutable)
+float kMaxs[3] = {16.f, 16.f, 32.f};    // seat-shared: the self-test's box
 
 struct Wall
 {
@@ -652,7 +674,7 @@ float pointBoxDist2(const float p[3], const float c[3], const float he[3])
     float d2 = 0.f;
     for (int a = 0; a < 3; ++a)
     {
-        const float dx = std::fabs(p[a] - c[a]) - he[a];
+        const float dx = za::fabs(p[a] - c[a]) - he[a];
         if (dx > 0.f)
         {
             d2 += dx * dx;
@@ -679,13 +701,13 @@ bool traceWall(float from[3], const float dir[3], Wall& w)
     // The lateral axis: the world axis the normal is least aligned with (perpendicular enough for the offsets,
     // however the face is tilted).
     int   bi   = 0;
-    float best = std::fabs(w.normal[0]);
-    if (std::fabs(w.normal[1]) < best)
+    float best = za::fabs(w.normal[0]);
+    if (za::fabs(w.normal[1]) < best)
     {
-        best = std::fabs(w.normal[1]);
+        best = za::fabs(w.normal[1]);
         bi   = 1;
     }
-    if (std::fabs(w.normal[2]) < best)
+    if (za::fabs(w.normal[2]) < best)
     {
         bi = 2;
     }
@@ -703,7 +725,7 @@ bool openBehind(const Wall& w)
 {
     const float T = probeThickness(w.point, w.normal);
     // The hull's reach along the normal (the player's half-extents: 16, 16, 28).
-    const float en = 16.f * std::fabs(w.normal[0]) + 16.f * std::fabs(w.normal[1]) + 28.f * std::fabs(w.normal[2]);
+    const float en = 16.f * za::fabs(w.normal[0]) + 16.f * za::fabs(w.normal[1]) + 28.f * za::fabs(w.normal[2]);
     // The walk's resume is kFront + T + en + 2 from the start; at or past the move's end (kTraceLen) it clamps, and
     // the hole completes the move.
     if (T + en + 66.f >= kTraceLen)
@@ -761,9 +783,8 @@ QVR_DEBUG_CMD void test_f()
     }
     // The traces' SV_Move reads qcvm->edicts (world.c's SV_MoveRun), and console commands run with no VM current on
     // this thread: push the server's VM for the test's body (as the entity tab-completion does, gl_rmisc.c).
-    qcvm_t* oldvm = nullptr;
-    PR_PushQCVM(&sv.qcvm, &oldvm);
-    float C[3] = {pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+    const progs::ServerVm vm;
+    float                 C[3] = {pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
     add(glm::vec3{C[0], C[1], C[2]}, 48.f);
     t.check(count() == 1, "worldholes", "add records the sphere");
     const Sphere s0 = sphere(0);
@@ -819,7 +840,6 @@ QVR_DEBUG_CMD void test_f()
                    C[0],
                    C[1],
                    C[2]);
-        PR_PopQCVM(oldvm);
         vr_worldholes.value = holesWas;
         t.verdict("worldholes");
         return;
@@ -902,7 +922,7 @@ QVR_DEBUG_CMD void test_f()
         // pass-through checks do not branch on thickness. (probeThickness reads the uncarved hull; -1 would mean no
         // solid behind the hit, which a real wall is not: fall back to the release radius.)
         float       T = T0 < 0.f ? 96.f : T0;
-        const float R = std::fmin(std::fmax(T + 48.f, 64.f), 240.f);
+        const float R = za::fmin(za::fmax(T + 48.f, 64.f), 240.f);
 
         // D1: control, no sphere: the box stops at the wall (the walk does not move what it did not carve).
         clear();
@@ -943,8 +963,8 @@ QVR_DEBUG_CMD void test_f()
         // D7: just outside, within the sphere's reach -> Near releases it. D8: far from every sphere -> stuck.
         const float mid[3] = {0.f, 0.f, 4.f};
         const float he[3]  = {16.f, 16.f, 28.f};
-        const float heN    = he[0] * std::fabs(open->normal[0]) + he[1] * std::fabs(open->normal[1]) +
-                             he[2] * std::fabs(open->normal[2]);
+        const float heN    = he[0] * za::fabs(open->normal[0]) + he[1] * za::fabs(open->normal[1]) +
+                             he[2] * za::fabs(open->normal[2]);
         float       start[3], end[3];
         // D6: the centre 8 behind the face (the sphere, r=96, contains it).
         clear();
@@ -989,7 +1009,6 @@ QVR_DEBUG_CMD void test_f()
         t.check(tp1.fraction >= 0.99f, "worldholes", "the pierced wall lets the bullet's point through");
     }
 
-    PR_PopQCVM(oldvm);
     t.verdict("worldholes");
     clear(); // the registry back to empty (the self-test's marks are not the game's)
     vr_worldholes.value = holesWas;

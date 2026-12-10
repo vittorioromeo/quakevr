@@ -3,16 +3,20 @@
 // subtract a shape (sphere, capsule, cylinder) from the chunks near the crosshair. Removing a chunk drops its
 // entity, and with it its collision, its reserved-slot draw and its baked light, so the hole is real (walk and
 // shoot through it) and visible, and the neighbours relight through it. The navmesh (M3) and vis (M4) come later.
-// docs/vr-port/DEFORMATION.md.
+// Path 3 (vr_geomod.hpp): vr_test_carve_world carves the map's own walls -- their brushes promoted to runtime ones
+// around the shape first, then cut as the chunks are. docs/vr-port/DEFORMATION.md.
 #pragma once
 
 #include <glm/vec3.hpp>
+
+#include "Zancle/Container/Vector.hpp"
+#include "vr_brushes.hpp"
 
 namespace qvr::deform
 {
 
 // Registers the experiment's commands: vr_test_chunkwall, vr_test_carve_sphere, vr_test_carve_capsule,
-// vr_test_carve_cylinder.
+// vr_test_carve_cylinder, vr_test_carve_world.
 void registerCommands();
 
 // Cuts a sphere out of the world's destructible chunks at `origin` (world space) -- the explosions' carve, called
@@ -20,5 +24,60 @@ void registerCommands();
 // carved, the code path is off); the cut is the same one the commands make (CSG tessellation, DEFORMATION.md §4). A
 // no-op without a local game.
 void carveSphereAt(const glm::vec3& origin);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The carve shapes and the CSG (DEFORMATION.md §4), shared with the carved world (vr_geomod.cpp).
+
+enum class ShapeKind
+{
+    Sphere,
+    Capsule, // a segment swept by a radius: round ends
+    Cylinder // the same segment, flat ends
+};
+
+// A shape: a spine (a point for a sphere, a segment for a capsule/cylinder) and a radius.
+struct Carve
+{
+    ShapeKind  kind = ShapeKind::Sphere;
+    glm::dvec3 a{0.0}; // spine start (sphere: the centre)
+    glm::dvec3 b{0.0}; // spine end (sphere: equal to a)
+    double     radius{0.0};
+};
+
+// A convex shape's facet: its outward unit normal and distance (dot(x, n) <= d inside).
+struct FacetPlane
+{
+    glm::dvec3 n{0.0, 0.0, 1.0};
+    double     d{0.0};
+};
+
+// The shape's facet planes: `detail` the icosphere frequency for the sphere and capsule (20*detail^2 faces), the
+// cylinder's sides detail*6 (6..40) and its two ends.
+[[nodiscard]] za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail);
+// The shape's bounds (world space).
+void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
+// The convex brush b cut by the plane (n, d), the part where dot(x, n) <= d kept: its faces that still meet that side,
+// plus the cut face (texture `tex`, the world's alignment) when the plane passed through. Empty if none is left.
+[[nodiscard]] brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex);
+// "chunk \ shape" (the convex shape's facets) as disjoint convex brushes (each within maxFaces; the naive, overlapping
+// cut where the sequential one would overflow a brush's planes). Cut faces get `tex`.
+[[nodiscard]] za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush&         chunk,
+                                                        const za::Vector<FacetPlane>& facets,
+                                                        const char*                   tex);
+
+// The world's own walls carved (Path 3, vr_geomod.hpp): the world brushes around the shape promoted to runtime brushes
+// (vr_geomod's promote), then every runtime brush the shape reaches cut (the unbreakable world pieces left whole).
+struct WorldCarveStats
+{
+    int    promoted  = 0; // world brushes promoted (pieces made from them, then)
+    int    pieces    = 0; // ... the runtime brushes made by the promotion
+    int    locked    = 0; // ... of which unbreakable (the map's outside: never cut)
+    int    cut       = 0; // runtime brushes the shape cut
+    int    made      = 0; // ... the brushes made in their place
+    double promoteMs = 0.0, cutMs = 0.0;
+};
+// False (nothing changed) without a local game, or when the promotion was refused (said on the console). The self-test
+// takes the two steps apart (`promoteStep`, `cutStep`).
+bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep = true, bool cutStep = true);
 
 } // namespace qvr::deform

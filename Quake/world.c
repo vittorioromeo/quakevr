@@ -722,6 +722,10 @@ int SV_PointContents (vec3_t p)
 	// swallowed reads empty too: the surface there is not carved, a later polish.)
 	if (VR_WorldHolesAt (p))
 		return CONTENTS_EMPTY;
+	// The carved world (vr/vr_geomod.cpp): inside a promoted box the world is its promoted brushes and what is left of
+	// its own; the crater is empty.
+	if (VR_GeomodPointContents (p, &cont))
+		return cont;
 	// QVR END
 
 	cont = SV_HullPointContents (&sv.worldmodel->hulls[0], 0, p);

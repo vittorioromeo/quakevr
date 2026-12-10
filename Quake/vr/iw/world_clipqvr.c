@@ -17,6 +17,18 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 	if (clip->portalplane && VR_HullClipPortal (ent, start, clip->bspmins, clip->bspmaxs,
 		end, clip->portalplane, clip->portalturned, &trace))
 		return trace;
+	// The carved world (vr/vr_geomod.cpp): a world move reaching a promoted box meets the world's brushes less the
+	// promoted ones (with the move's narrower box, if it has one)
+	if (ent == qcvm->edicts && !clip->portalplane)
+	{
+		memset (&trace, 0, sizeof(trace_t));
+		if (VR_GeomodClipWorld (start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace))
+		{
+			if (trace.fraction < 1 || trace.startsolid)
+				trace.ent = ent;
+			return trace;
+		}
+	}
 	if (clip->bspbox && ent->v.solid == SOLID_BSP)
 	{
 		memset (&trace, 0, sizeof(trace_t));

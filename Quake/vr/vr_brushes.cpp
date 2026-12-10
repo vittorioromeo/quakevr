@@ -49,6 +49,7 @@
 #include "vr_mem.hpp"
 #include "vr_modelcollide.hpp"
 #include "vr_nav.hpp"
+#include "vr_geomod.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memset.hpp"
@@ -2342,5 +2343,5 @@ extern "C" void VR_RuntimeBrushesUpload(void)
 
 extern "C" const char* VR_SaveBrushLines(void)
 {
-    return qvr::brushes::saveLines();
+    return qvr::geomod::saveLines(qvr::brushes::saveLines()); // (and the carved world's boxes after them: vr_geomod.cpp)
 }

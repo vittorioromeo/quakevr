@@ -330,14 +330,17 @@ za::SizeT      keepLimit();
 float          hitWidthSetting();
 void           collidingSubs(za::Vector<za::SizeT>& subs);
 float          classWidth(int klass, float size, float quake);
-int         buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch = nullptr, bool report = true);
+int buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch = nullptr, bool report = true);
+// The world carved (Path 3, vr_geomod.cpp): some of its solid leaves' brushes taken away inside boxes (vr_hull.cpp).
+struct Carved;
 bool        boxInSolid(const Brushes&    b,
                        const hull_t&     hull,
                        int               head,
                        const glm::dvec3& p,
                        const glm::dvec3& ext,
                        bool              clips = true,
-                       za::SizeT         base  = 0);
+                       za::SizeT         base  = 0,
+                       const Carved*     over  = nullptr);
 const Tree& treeFor(const Brushes& b, za::SizeT sub, const glm::vec3& ext, const char* target = nullptr);
 trace_t     treeTrace(const Tree& t, int head, const glm::vec3& start, const glm::vec3& end);
 void        build(Brushes& b, qmodel_t* world, za::U64 key);
@@ -392,7 +395,9 @@ Result boxTrace(const Brushes&   b,
                 const glm::vec3& end,
                 za::SizeT        base      = 0,
                 const float*     halfspace = nullptr,
-                const BoxTurn*   turn      = nullptr);
+                const BoxTurn*   turn      = nullptr,
+                const Carved*    over      = nullptr, // the world carved: its carved brushes met as their pieces
+                bool             clips     = true);   // false: the recovered clip brushes left out (a point's trace)
 Tree*  findSlot(const mclipnode_t* clipnodes, const glm::vec3& ext);
 bool   boxInBrush(const Brushes& b, const Brush& br, const glm::dvec3& p, const glm::dvec3& ext);
 double support(const Plane& p, const glm::dvec3& ext);
