@@ -1,0 +1,12 @@
+# geomodledge: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". vrmantle's blocks (tops 48 to 160,
+# lips along y 0 facing you) with the destructible world on and a rocket launcher: blast a lip, then grab where it was
+# (nothing), and the edges the crater left (a flat top with a drop: a hold, and a mantle). geomodledge_test.sh.
+title vrmantle: blasted ledges stop being climbable
+map vrmantle
+start 208 -120 24 90
+god
+notarget
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Destructible World is on: fire a rocket at the 64-high block's top edge ahead, then try to grab where the edge was (nothing to hold) and the crater's own flat edges (they hold, and you can mantle onto them). Flat-screen: jump at the old edge (no mantle) and at a flat edge the crater left.

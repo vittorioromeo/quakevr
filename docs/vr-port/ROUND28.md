@@ -716,3 +716,103 @@ the closest valid spot in the direction of the player ... take into account the 
   the same flood (hash), settled; a dry wall far from liquid: no change; an e1m1 slime wall (two blasts): slime, he
   swims, it hurts. `python Misc/quakevr/mp/mp_test.py geomodwater`: remote B's flood (from his replica) has the host's
   hash and draws its surface. --shots: e1m2's pool wall before, rising, settled (flatscreen, fullbright).
+
+## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
+
+His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
+(vr_ledges.cpp) is built once from the BSP; a carve promotes the world in a box to runtime brushes and the traces then
+meet those, but the world's map still listed every lip in the box, and nothing under a hold or behind a ladder volume
+was re-checked (the room-over-hold check passes in empty air).
+
+- Ledges: `ledges::carvedAway(map, lip)`: the world's own map (`Map::ofWorld`) with the lip in a promoted box
+  (`hull::carvedReach`). Every query of the world's map leaves those out: the hold search (vr_climb.cpp gather), the
+  swim-out ledge (vr_avatar_pitch.cpp), the active ragdolls' ledge grab (vr_ragactive.cpp), Show Ledges (drawn in 8-unit
+  pieces where it reaches a box). Inside a box the promoted pieces are runtime brushes with ledge maps of their own, so
+  what the carve left (a lip beside the crater) and what it made (a flat top with a drop) are holds as any brush model's,
+  their drop and room re-checked against the carved world (check()). No box: one empty-vector test, nothing else.
+- Ladders (AD's trigger_ladder and any `.vr_climb_ladder` volume, the volume's own rungs): `ladderBacked` -- the map's
+  compiled hull 0 (the carve not seen) across the volume's thin side, both ways, within its thickness + 20; each side
+  that had a wall must still meet solid in the carved world within 8 units further. Picked over clipping the volume by
+  the boxes: a box is wider than its crater, and a ladder whose wall survived inside one stays climbable. A
+  free-standing volume (no wall either way) is never disabled. Real solid rungs needed nothing (traces).
+- Held: `worldHoldStands` (letGoIfForced): a world hold near a box lets go when nothing solid is left under it (a
+  ladder volume's: its wall), as a hold on a brush model that went. Server side; the remote replay's hold search uses the
+  same world-map filter (it sees the world alone, so a crater's new edges are the server's to give).
+- Not changed: AD's own jump-to-climb ladder (vr_climb_ladders 0, `ad_trigger_ladder_fire`) still climbs a volume whose
+  wall was blasted.
+- Test: `geomodledge_test.sh` (vrmantle; `vr_geomodledge_test before|carve|after`, `climb::tryHold`): lip carved -> no
+  hold (exact and lenient), beside it the world's and a promoted piece's lip still taken; a step cut into block 2 ->
+  its new lip at 48 taken and mantled onto (pmove::findMantle); a ladder volume on block 5 -> no hold at the hole, held
+  below; and hanging from the lip when it is carved -> the hands let go. Scene `geomodledge` (vrmantle, a rocket
+  launcher, vr_geomod 1).
+## mpjitter: a late datagram's sounds and effects still play (branch agent/mpjitter, 2026-12-10)
+
+Found by mpfast: on a jittery link a client dropped an unreliable datagram that came after a newer one (net_dgrm.c's
+sequence check), and the one-shot sounds and temporary entities in it with it: at 20 ms jitter B missed the crate break
+and pain sounds.
+
+- **Now:** a remote client's datagram that carries any of the server's broadcast (sounds, temporary entities,
+  particles, QC's MSG_BROADCAST writes, the QVR one-shots in it) starts with `QVR_SVC_EVENTS` (70): `[short first
+  byte][short end]` of that broadcast in the datagram, before its `svc_time` (`VR_EventSpanBegin`/`VR_EventSpanEnd`,
+  vr_server.cpp; 6 bytes, none when the frame broadcast nothing, none to the loopback client). The client asks its
+  socket for overtaken datagrams (`NET_AcceptStale (cls.netcon, 2)`, cl_main.c): net_dgrm.c hands each one up once
+  (`qvrUnreliableSeen`, a 64-bit mask of the datagrams behind the next one expected: a duplicate is dropped, one more
+  than 64 behind too), marked `net_stalemessage`; `CL_GetMessage` marks it `cl_stalemessage` and keeps it out of a demo.
+  `CL_ParseServerMessage` reads only its span (`VR_StaleEventSpan`, vr_client.cpp): its time must be behind the newest
+  `cl.mtime[0]` by at most 1 s (a datagram from before a level change: none), the client signed on; the entities,
+  player state, snapshot and poses in it are skipped (older than what came). A datagram without the span (another
+  server) is ignored, as before. The server's own reading of a client's overtaken moves (mode 1, B20) is unchanged.
+- **Why this way:** the span costs 6 bytes on a datagram with events and nothing else; a reliable or repeated path for
+  one-shots would cost bytes on every event and delay (reliable) or need ids and de-duplication (redundant). A late
+  event plays as late as the network brought it: the same as one in order on a slower link.
+- **Compatibility:** `QVR_NET_VERSION` 60. Older Quake VR clients are refused by the server as for any version change
+  (they would stop on the unknown sub-command); a vanilla-protocol server sends no span and its clients read nothing
+  from overtaken datagrams (NetQuake's behaviour).
+- **Tests:** mp_shoot_lag now runs with 20 ms jitter (`SHOOT_JITTER`; `mp_test.py --jitter 50 shoot_lag` for another),
+  and checks B read overtaken datagrams' events (`vr_mp_status`'s `stale_events`: 145 at 20 ms, 261 at 50 ms). 20 ms
+  33/0, 50 ms 33/0; smoke, mp_version, mp_bandwidth, mp_jitter, mp_fuzz, mp_coop_lag, changelevel_signon pass.
+- **Open:** a QC MSG_BROADCAST message that sets state (not an event) is applied late too when its datagram came late
+  (as one in order on a slower link would be); a newer one read before it is then overridden. None known in the progs.
+
+## geomodquest2: the rubble's model uploads off the Quest's frame; the long frames explained (branch agent/geomodquest2, 2026-12-10)
+
+Follow-up to geomodquest (above). Measured with the hitch log (`vr_profile 1; vr_profile_hitch 1.5`, its scopes in
+logcat) and `vr_frame_log` around each blast, plus the whole logcat beside it.
+- **Rubble: the alias pool's write unsynchronized** (`gl_mesh.c`, `vr/iw/gl_mesh_pools.c`). The first rubble of a
+  texture loads its alias model, whose mesh went into the 64 MB alias pool with `glBufferSubData`, a copy of the whole
+  pool on Adreno while frames in flight use it (3-360 ms). It now goes through `GL_WriteBufferRange` (`gl_rmisc.c`,
+  the runtime brushes' write moved there from `r_brush_runtime.c`: one helper for both; mapped unsynchronized on
+  Android, `glBufferSubData` on the PC). A freed pool block rests 4 host frames before it is taken again (`meshresting`,
+  as a brush slot does); when nothing fits and blocks rest, or the map's models are all freed, the GPU is waited for
+  (`glFinish`) and they are all given back (`r_alias_pool_info` prints the resting count). The `rubble` step: 0.5-360
+  -> 0.6-2.4 ms. Making the models ahead was not needed (and would cost a skin and normal map per texture a map).
+- **Skin normal maps posted in play not waited for:** SCR_UpdateScreen joined every skin normal-map job before drawing
+  (`VR_LoadJobsJoin`); a rubble model's skin waited behind the job pool's whole queue. Now `VR_LoadJobsJoinFrame`:
+  a load's posts are all waited for as before (the map's first frame has its normal maps); with only in-play posts
+  left (`SCR_InPlay`: a rubble's, a cut limb's), those done are committed and the rest drawn flat a frame or a few.
+  It turned out not to be what the long frames were (below), but the wait was real.
+- **Multi-second frames: the OS, not the game.** The unworn headset went to sleep 5.4 s after the run script's last
+  wake key (`VrPowerManagerService: HEADSET_UNMOUNTED to WAITING_FOR_SLEEP_MSG`, `Going to sleep`): the app paused in
+  SDL's poll (the hitch log's `input` 4.7-5.2 s) until the next key, sent every 10 s. With a key every 3 s
+  (`scratch/gq2_runB.sh`): none in 32 cases. One launch lost its session to the runtime (`session STOPPING`, `IDLE`)
+  before its three rockets: the same unworn-headset cause.
+- **Open: 95-357 ms GPU-bound frames** after three rockets (every run), sometimes a rocket or grenade on vrstart:
+  the CPU waits for the GPU (`xrBeginFrame` 70-85 ms, then the frame fence in `GL_AcquireFrameResources`, now the
+  profile scope `frame fence wait`, 90-324 ms; the compositor's `FenceChecker: wait timed out after 100 msec`). Not the
+  rubble (`vr_geomod_rubble 0`: same), not dynamic lights (`r_dynamic 0`: same); the carve's CPU steps are 5 ms at
+  most there. The GPU-side cause is not pinned: next suspect the runtime brushes' lightmap `glTexSubImage2D` into the
+  in-use lightmap atlas (a GPU-side copy on Adreno?), tested with those uploads skipped; a RenderDoc/Perfetto GPU
+  capture would say.
+- **Quest 3** (release APK, unworn, real time, wake key every 3 s; geomodquest -> now, worst carve frame ms, median
+  (max) of 3 -> 5-6 runs): vrstart rocket 9.8 (12.2) -> 2.3 (9.1), grenade 3.3 (11.1) -> 5.6 (6.8), three rockets
+  250 (362) -> 5.3 (6.2); e1m1 rocket 4.8 (50.1) -> 1.1 (1.2), grenade 1.9 (2.9) -> 0.9 (1.4), three rockets 7.2
+  (8.0) -> 2.0 (2.1). Every case under 13.9 ms in every run. Frame CPU worst (the whole frame less the runtime's
+  waits) median: vrstart 24/17/349, e1m1 13/10/147 (the GPU-bound frames above). geomodkinds' materials changed the
+  craters since geomodquest (e1m1 rocket 28 -> 9 brushes, vrstart three rockets 152 -> 113): new hashes, stable
+  across runs (vrstart 50f74efa.., 3613ff8e..; e1m1 4e01bb74.., 16e561a1..).
+- **PC:** the writes unchanged (`glBufferSubData`); geomodperf_test's median worst carve frames e1m1 grenade 0.41 ms,
+  three rockets 0.68 (budget 5; geomodquest's 0.66, 0.84).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 26/0, geomod_test 14/0, geomodphys_test 21/0,
+  geomodvoid_test 9/0, permdecal_test PASS, run_baseline targeted (animsmooth, reload_magcollide, selfchecks,
+  vrtrailer, reload_gunshape, teleporter_edges) pass; `scratch/gq2_pool_smoke.sh` (pools off and on, a map change, a
+  grenade's rubble: no blocks lost, resting given back).

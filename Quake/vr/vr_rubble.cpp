@@ -30,6 +30,7 @@
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
+#include "vr_profile.hpp"
 #include "vr_random.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
@@ -96,6 +97,7 @@ State state; // seat-shared: the rubble lies in the one world every seat sees (e
             return state.models[i] ? static_cast<int>(i) : -1;
         }
     }
+    QVR_PROFILE("rubble model"); // (its first rubble's: the model made and loaded)
     char name[MAX_QPATH];
     q_snprintf(name, sizeof(name), "%s%s", prefix, texture);
     qmodel_t* m = Mod_ForName(name, false);

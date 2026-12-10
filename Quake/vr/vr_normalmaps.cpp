@@ -1086,6 +1086,7 @@ struct PendingSkinNormal
     gltexture_t*                 base = nullptr; // its skin (VR_SkinNormalsSetBase)
     za::UniquePtr<SkinNormalJob> job;
     qvr::jobs::Future<void>      done;
+    bool inPlay = false; // posted with the map up (a rubble's skin, a limb's), not by a load (VR_LoadJobsJoinFrame)
 };
 static za::Vector<PendingSkinNormal> pendingSkinNormals; // main thread only (the jobs see only their own struct)
 
@@ -1143,14 +1144,10 @@ static void TexMgr_SkinNormalsRun(SkinNormalJob& j)
 
 static void TexMgr_SkinNormalsCommit(PendingSkinNormal& p);
 
-extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, int worldwidth)
+// The oldest ones done already, while they are: committed now, in the order posted (no waiting).
+// (each taken out of the list before its commit: a print there may redraw the screen, whose join empties the list)
+static void VR_SkinNormalsCommitDone()
 {
-    // (a skin's, or a world texture's made from its shading; not an external pack's, whose green VR_MakeNormalMap turns)
-    if (NORMALMAP_TYPE(kind) != NORMALMAP_SHADING || (kind & NORMALMAP_EXT) || !glt || !data)
-        return 0;
-    // the oldest ones done already, while they are: committed now, in the order posted (no waiting; their texels not
-    // held until the first frame: a map's first load posts 550 of them)
-    // (each taken out of the list before its commit: a print there may redraw the screen, whose join empties the list)
     while (!pendingSkinNormals.empty() && pendingSkinNormals.front().done.ready())
     {
         QVR_TRACY_SCOPE(tracyCommit, "skin normal map committed (done)"); // (Tracy builds only)
@@ -1158,6 +1155,14 @@ extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, 
         pendingSkinNormals.erase(pendingSkinNormals.begin());
         TexMgr_SkinNormalsCommit(done);
     }
+}
+
+extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, int worldwidth)
+{
+    // (a skin's, or a world texture's made from its shading; not an external pack's, whose green VR_MakeNormalMap turns)
+    if (NORMALMAP_TYPE(kind) != NORMALMAP_SHADING || (kind & NORMALMAP_EXT) || !glt || !data)
+        return 0;
+    VR_SkinNormalsCommitDone(); // (their texels not held until the first frame: a map's first load posts 550 of them)
     QVR_TRACY_SCOPE(tracyPost, "skin normal map posted");
     auto             job = za::makeUnique<SkinNormalJob>();
     SkinNormalJob&   j   = *job;
@@ -1190,6 +1195,7 @@ extern "C" int VR_SkinNormalsPost(gltexture_t* glt, const byte* data, int kind, 
         j.folder = qvr::diskcache::folderOf(qvr::diskcache::Product::NormalMaps, TexMgr_NormalCacheBuild());
     PendingSkinNormal p;
     p.glt              = glt;
+    p.inPlay           = SCR_InPlay() != 0;
     SkinNormalJob* raw = job.get();
     p.job              = ZA_MOVE(job);
     p.done             = qvr::jobs::async([raw] { TexMgr_SkinNormalsRun(*raw); });
@@ -1275,6 +1281,23 @@ extern "C" void VR_SkinNormalsDrop(void)
 extern "C" void VR_LoadJobsJoin(void)
 {
     VR_SkinNormalsJoin();
+}
+
+// SCR_UpdateScreen's join, before anything is drawn (geomodquest2): a load's posts all waited for (a map's first frame
+// has its normal maps); with only posts made in play left (a crater's rubble skin, a cut limb's), those done are
+// committed and the rest left on their jobs, drawn flat a frame or a few until done. Waited for, they were the job
+// pool's whole queue ahead of them (a crater's light, its Box3D mesh): 140-350 ms frames on the Quest.
+extern "C" void VR_LoadJobsJoinFrame(void)
+{
+    for (const PendingSkinNormal& p : pendingSkinNormals)
+    {
+        if (!p.inPlay)
+        {
+            VR_SkinNormalsJoin();
+            return;
+        }
+    }
+    VR_SkinNormalsCommitDone();
 }
 
 /*

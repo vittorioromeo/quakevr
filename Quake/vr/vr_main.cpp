@@ -273,6 +273,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
 #include "vr_geomodx_test.hpp"
+#include "vr_geomodledge_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_grass.hpp"
@@ -2704,6 +2705,7 @@ extern "C" void VR_Init()
     geomodx::registerCommands();     // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();  // (the carved world's physics, light, grass: vr_geomodphys_test)
     geomodwater::registerCommands(); // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
+    geomodledge::registerCommands(); // (blasted ledges and ladders: vr_geomodledge_test)
     carveperf::registerCommands();   // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)

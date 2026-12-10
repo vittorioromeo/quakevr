@@ -2321,6 +2321,8 @@ WARNING: be very careful calling this from elsewhere, because the refresh
 needs almost the entire 256k of stack space!
 ==================
 */
+int SCR_InPlay (void) { return cls.signon == SIGNONS; } // QVR (geomodquest2): the map up, not loading (vr/vr_normalmaps.cpp)
+
 void SCR_UpdateScreen (void)
 {
 	seathud_t *hud = SCR_SeatHud (); // QVR: splitscreen: the seat's HUD, passed to its draws
@@ -2342,7 +2344,9 @@ void SCR_UpdateScreen (void)
 		return;				// not initialized yet
 
 	// QVR BEGIN: the load's work on the job threads committed before anything is drawn (vr/vr_normalmaps.cpp)
-	VR_LoadJobsJoin (); // QVR: the load's work on the job threads committed before anything is drawn (vr/vr_normalmaps.cpp)
+	VR_ProfileBegin ("load jobs join"); // QVR (geomodquest2)
+	VR_LoadJobsJoinFrame (); // QVR: the load's work on the job threads committed before anything is drawn (vr/vr_normalmaps.cpp; in play, only what is done: geomodquest2)
+	VR_ProfileEnd ();
 	if (cls.signon != SIGNONS && VR_LoadPanelOwnsWindow ()) // QVR: flat, the map load's panel up: its frames alone until the signon (vr/vr_shaderload.cpp)
 		return;
 	if (GL_ShadersPending ()) // QVR: (a print's redraw while the shaders are queued: as below)

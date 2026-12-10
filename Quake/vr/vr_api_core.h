@@ -43,7 +43,8 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    59 // (59: flatpressmp: the button reach for every player -- the server's detection of a joining client's hand
+    60 // (60: mpjitter: QVR_SVC_EVENTS 70, the span of a datagram's one-shot events, read from one overtaken on the
+       // way; 59: flatpressmp: the button reach for every player -- the server's detection of a joining client's hand
        // reach in QVR_SVC_FLATPRESS 68, and each player's reach held out in his move (VrMove's pressButton /
        // pressHand, VR_FlatPressClaims), flatpress; 58: mpsync: each player's voice in his calibration,
        // QVR_SVC_AVATARCAL's 85 fields, "vr_avatarcal 6"; his

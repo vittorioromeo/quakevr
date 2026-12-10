@@ -16,6 +16,8 @@ as before; changing it uploads the loaded models again). A model too big for a p
 #define MESHPOOL_MAX		8
 #define MESHPOOL_SIZE		(64 * 1024 * 1024)
 #define MESHPOOL_FREE_MAX	512
+#define MESHPOOL_REST		4	// geomodquest2: host frames a freed block rests before it is taken again
+#define MESHPOOL_RESTING_MAX	512
 
 qmodel_t *Mod_KnownModel (int i); // gl_model.c
 
@@ -39,6 +41,22 @@ static meshpool_t	meshpools[MESHPOOL_MAX];	// seat-shared: the GL context's buff
 static int			nummeshpools;				// seat-shared: (meshpools)
 static int			meshpool_own;				// seat-shared: models uploaded to their own buffers (r_alias_pool 0, too big, no room)
 static int			meshpool_lost;				// seat-shared: bytes lost to a full free list
+
+// QVR (geomodquest2): a block is written unsynchronized (GL_WriteBufferRange: a glBufferSubData into a pool the frames
+// in flight draw from is a copy of the whole 64 MB on the Quest's Adreno, 3-360 ms a rubble model). So no draw in
+// flight may read the range: a freed block rests MESHPOOL_REST host frames (as a runtime brush's slot) before it is
+// given back; when no free range fits and blocks rest, or the list is full, or the map's models are all freed, the GPU
+// is waited for (glFinish) and they are all given back.
+typedef struct
+{
+	int		pool;
+	int		ofs;
+	int		size;
+	int		frame;		// host_framecount when freed
+} meshresting_t;
+
+static meshresting_t	meshresting[MESHPOOL_RESTING_MAX];	// seat-shared: oldest first
+static int				nummeshresting;						// seat-shared: (meshresting)
 
 cvar_t r_alias_pool = {"r_alias_pool", "1", CVAR_NONE}; // QVR (questopt5-12)
 
@@ -93,17 +111,52 @@ static void GLMesh_PoolFree (int pool, int ofs, int size)
 	p->numfree++;
 }
 
+// QVR (geomodquest2): the blocks that have rested given back (all: the GPU waited for first)
+static void GLMesh_PoolSettle (qboolean all)
+{
+	int i, n;
+
+	if (!nummeshresting)
+		return;
+	if (all)
+		glFinish ();
+	for (n = 0; n < nummeshresting && (all || host_framecount - meshresting[n].frame >= MESHPOOL_REST); n++)
+		GLMesh_PoolFree (meshresting[n].pool, meshresting[n].ofs, meshresting[n].size);
+	for (i = n; i < nummeshresting; i++)
+		meshresting[i - n] = meshresting[i];
+	nummeshresting -= n;
+}
+
+// QVR (geomodquest2): a block freed: it rests before it is given back (meshresting_t)
+static void GLMesh_PoolRest (int pool, int ofs, int size)
+{
+	if (nummeshresting == MESHPOOL_RESTING_MAX)
+		GLMesh_PoolSettle (true);
+	meshresting[nummeshresting].pool = pool;
+	meshresting[nummeshresting].ofs = ofs;
+	meshresting[nummeshresting].size = size;
+	meshresting[nummeshresting].frame = host_framecount;
+	nummeshresting++;
+}
+
 static qboolean GLMesh_PoolAlloc (int size, int *pool, int *ofs)
 {
 	int i, j;
 	const int align = GLMesh_PoolAlign ();
 
 	size = (size + align - 1) / align * align;
+	GLMesh_PoolSettle (false); // QVR (geomodquest2)
 	for (i = 0; ; i++)
 	{
 		meshpool_t *p;
 		if (i == nummeshpools)
 		{
+			if (nummeshresting) // QVR (geomodquest2): no free range fits: the resting blocks given back, then looked at again
+			{
+				GLMesh_PoolSettle (true);
+				i = -1;
+				continue;
+			}
 			if (nummeshpools == MESHPOOL_MAX || size > MESHPOOL_SIZE)
 				return false;
 			p = &meshpools[nummeshpools++];
@@ -158,12 +211,12 @@ GLsizeiptr GLMesh_PoolBindSize (const qmodel_t *m)
 	return meshpools[m->meshpool - 1].size <= meshpool_maxblock ? meshpools[m->meshpool - 1].size : 0;
 }
 
-// the model's buffers given back: its pool block freed, or its own buffers deleted
+// the model's buffers given back: its pool block freed (to rest first: geomodquest2), or its own buffers deleted
 static void GLMesh_ReleaseBuffers (qmodel_t *m)
 {
 	if (m->meshpool)
 	{
-		GLMesh_PoolFree (m->meshpool - 1, m->meshpoolofs, m->meshpoolsize);
+		GLMesh_PoolRest (m->meshpool - 1, m->meshpoolofs, m->meshpoolsize);
 		m->meshpool = 0;
 	}
 	else
@@ -211,8 +264,8 @@ void GLMesh_PoolInfo_f (void)
 			bytes += m->meshpoolsize;
 		}
 	}
-	Con_Printf ("alias mesh pools: r_alias_pool %g, %d pools, this map's %d models, %d pooled (%.2f MB); %d uploads to own buffers, %d bytes lost\n",
-		r_alias_pool.value, nummeshpools, models, pooled, bytes / 1048576.0, meshpool_own, meshpool_lost);
+	Con_Printf ("alias mesh pools: r_alias_pool %g, %d pools, this map's %d models, %d pooled (%.2f MB); %d uploads to own buffers, %d bytes lost, %d blocks resting\n",
+		r_alias_pool.value, nummeshpools, models, pooled, bytes / 1048576.0, meshpool_own, meshpool_lost, nummeshresting);
 }
 
 // r_alias_pool changed: the loaded models uploaded again, to the pools or to their own buffers
