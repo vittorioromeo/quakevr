@@ -242,3 +242,7 @@ His go: "Yes, queue both". Details: DEFORMATION.md, "Perf notes, pass 3" (Hidden
   saved mid-way: the live pieces' hash after the save = the crater carved over its frames, the loaded = that one saved
   and loaded; hidden pieces not solid; the Quest's crash scene on the PC with `vr_loading_notice 2`).
   A save's round trip moves bakeHash (a face kept as three points): the loads compare with a load, not the live hash.
+  geomodx_test 11/0, geomod_test 14/0, geomodperf_test 24/0, mp_test.py geomod 24/0; targeted baseline: agrunt 283
+  flaky (passes alone); arena 6 fails on origin/next 7738764 too ("the map grows no faster than a wave clear's drops":
+  floor 130 -> 148 and 133 -> 160 there, 133 -> 186 here; passed at 96bd184 this morning: the craters' pieces are
+  edicts?). On the Quest e1m1's three rockets counted 4 blasts (perfcheck's "every blast carved" 3 != 4).
