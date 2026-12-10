@@ -69,10 +69,12 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 
 // Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
 void serverFrame();
-// Every queued crater carved now (the self-test).
+// Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();
 // Craters queued, not done yet (the perf test waits on none).
 [[nodiscard]] int pending();
+// The first queued crater's step (0 Stage .. 5 Settle: vr_blastcarve.cpp's Step); -1: none queued (the save test's).
+[[nodiscard]] int pendingStep();
 
 struct Stats
 {

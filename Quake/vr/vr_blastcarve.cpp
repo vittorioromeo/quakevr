@@ -34,6 +34,7 @@
 #include "vr_random.hpp"
 #include "vr_rubble.hpp"
 #include "vr_trace.hpp"
+#include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
 
 namespace qvr::blastcarve
@@ -818,6 +819,11 @@ int pending()
     return static_cast<int>(state.queue.size());
 }
 
+int pendingStep()
+{
+    return state.queue.empty() ? -1 : static_cast<int>(state.queue[0]->step);
+}
+
 const Stats& stats()
 {
     return state.stats;
@@ -838,3 +844,15 @@ bool lastPlan(Plan& out)
 }
 
 } // namespace qvr::blastcarve
+
+// geomodsave: before a save's snapshot (host_cmd.c Host_SavegameRun: save, quicksave, the autosaves): the craters
+// under way and queued carved now, as their frames would have (the same steps in the same order: the same pieces and
+// ids), so the save holds them whole. A half-built one's hidden pieces are not saved, and the queue is not: without
+// this the crater was lost, or half its world left promoted with no cut.
+extern "C" void VR_GeomodBeforeSave(void)
+{
+    if (qvr::blastcarve::pending() > 0)
+    {
+        qvr::blastcarve::flush();
+    }
+}

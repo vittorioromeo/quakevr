@@ -17,6 +17,7 @@
 //                 three overlapping at one spot, every ray from its middle stopping on something; the steps' times.
 //   rubble     -- the rubble live capped (vr_geomod_rubble_max); rubblegone -- none left once its life is over.
 //   view <i>   -- the player before wall i (screenshots); viewdown <i> -- above the floor before it, looking down.
+//   savego, savegold, savemid, saveload -- a save during a crater's frames holds it whole (geomodsave_test.sh, saveCase).
 // vr_geomodx_dump: the explosions' stats.
 
 #include "q_types.h"
@@ -37,6 +38,7 @@
 #include "world.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
@@ -68,6 +70,18 @@ unsigned long long detHash      = 0;                    // seat-shared: the self
 int                detCount     = 0;                    // seat-shared: the self-test's
 int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
 glm::dvec3         nadeAt{0.0};                         // seat-shared: the self-test's
+
+// geomodsave: the craters carved over their frames on a fresh map (savegold): one blast's [0], three's [1].
+struct SaveGold
+{
+    unsigned long long hash = 0, loaded = 0; // (loaded: savegoldload's, the round trip's -- a face's three points
+                                             // read back can move a number across bakeHash's rounding)
+    int  count = 0, boxes = 0;
+    bool set = false;
+};
+SaveGold      saveGold[2];   // seat-shared: the self-test's
+int           saveTries = 0; // seat-shared: the self-test's (savegold's frames waited)
+constexpr int saveSpot  = 1; // the save phases' first wall (more: the next ones)
 
 [[nodiscard]] trace_t line(const glm::dvec3& a, const glm::dvec3& b, edict_t* pass)
 {
@@ -136,8 +150,9 @@ void findSpots(edict_t* player)
     }
 }
 
-// A blast as T_RadiusDamage's: an inflictor at the spot (4 out of the surface, flying into it), `damage`; carved now.
-blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, float damage)
+// A blast as T_RadiusDamage's: an inflictor at the spot (4 out of the surface, flying into it), `damage`; carved now
+// (`now` false: queued, carved over the frames that follow).
+blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, float damage, bool now = true)
 {
     edict_t* e = ED_Alloc();
     for (int i = 0; i < 3; ++i)
@@ -148,7 +163,10 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     SV_LinkEdict(e, false);
     const blastcarve::Outcome o = blastcarve::blast(e, damage, qcvm->edicts);
     ED_Free(e);
-    blastcarve::flush();
+    if (now)
+    {
+        blastcarve::flush();
+    }
     return o;
 }
 
@@ -407,6 +425,141 @@ bool perfCheck(testkit::Tally& t)
     return true;
 }
 
+// geomodsave (geomodsave_test.sh), each on a fresh e1m1: savego <n> -- n rocket blasts queued at walls 1.. (not
+// carved yet); savegold <n> -- once their frames carved them: the pieces kept (the hash, how many, the boxes);
+// savegoldload <n> -- savegold's world saved and loaded: its pieces' hash read back; savemid <n> <k> -- k frames after
+// savego: where the first is (its step, its hidden pieces), then the script saves; savelive <n> <k> -- after the save:
+// nothing queued, the pieces savegold's (the same hash); then it loads; saveload <n> <k> -- the loaded game's pieces
+// savegoldload's, every crater open. False: again next frame.
+bool saveCase(const char* phase, testkit::Tally& t, const char* name)
+{
+    const int n    = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 1, 1, 3);
+    const int k    = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+    SaveGold& gold = saveGold[n > 1 ? 1 : 0];
+    if (!t.check(static_cast<int>(spots.size()) >= saveSpot + n, name, "walls to blast"))
+    {
+        return true;
+    }
+    if (!strcmp(phase, "savego"))
+    {
+        saveTries = 0;
+        blastcarve::resetStats();
+        for (int i = 0; i < n; ++i)
+        {
+            const Spot& s = spots[saveSpot + i];
+            t.check(blastAt(s.hit, s.normal, 120.f, false) == blastcarve::Outcome::Queued, name, "the blast queued");
+        }
+        t.check(blastcarve::pending() == n, name, "carved over the frames to come");
+        return true;
+    }
+    if (!strcmp(phase, "savegold"))
+    {
+        if (blastcarve::pending() > 0 && ++saveTries < 600)
+        {
+            Cbuf_InsertText(va("wait\nvr_geomodx_test savegold %d\n", n));
+            return false;
+        }
+        gold.hash  = brushHash();
+        gold.count = brushes::count();
+        gold.boxes = geomod::boxCount();
+        gold.set   = true;
+        Con_Printf("geomodx: savegold %d -- %d frames, %d brushes, %d boxes, hash %016llx\n",
+                   n,
+                   saveTries,
+                   gold.count,
+                   gold.boxes,
+                   gold.hash);
+        t.check(blastcarve::pending() == 0 && blastcarve::stats().carved == n, name, "every blast carved");
+        return true;
+    }
+    if (!strcmp(phase, "savemid"))
+    {
+        int hidden = 0;
+        for (int id = 1; id <= 4096; ++id)
+        {
+            hidden += brushes::hidden(id) ? 1 : 0;
+        }
+        Con_Printf("geomodx: savemid %d frame %d -- %d queued, step %d, %d brushes (%d hidden), %d boxes\n",
+                   n,
+                   k,
+                   blastcarve::pending(),
+                   blastcarve::pendingStep(),
+                   brushes::count(),
+                   hidden,
+                   geomod::boxCount());
+        t.check(blastcarve::pending() > 0 || k > 5, name, "the carve under way when saved");
+        return true;
+    }
+    if (!strcmp(phase, "savelive")) // (just after the save: what it carved at once is what the frames carve)
+    {
+        const unsigned long long h = brushHash();
+        Con_Printf("geomodx: savelive %d frame %d -- %d brushes, %d boxes, hash %016llx\n",
+                   n,
+                   k,
+                   brushes::count(),
+                   geomod::boxCount(),
+                   h);
+        t.check(blastcarve::pending() == 0, name, "the save carved what was queued");
+        t.check(gold.set && h == gold.hash && brushes::count() == gold.count && geomod::boxCount() == gold.boxes,
+                name,
+                "the same pieces as the crater carved over its frames");
+        return true;
+    }
+    if (!strcmp(phase, "savehidden")) // (a force_retouch -- a player's spawn_tdeath, a teleport -- links every entity)
+    {
+        int hidden = 0, solid = 0;
+        for (int id = 1; id <= 4096; ++id)
+        {
+            if (brushes::hidden(id))
+            {
+                ++hidden;
+                const int ent = brushes::entityOf(id);
+                solid += ent > 0 && static_cast<int>(EDICT_NUM(ent)->v.solid) != SOLID_NOT ? 1 : 0;
+            }
+        }
+        Con_Printf("geomodx: savehidden -- %d hidden pieces, %d of them solid\n", hidden, solid);
+        t.check(hidden > 0, name, "a crater's pieces hidden");
+        t.check(solid == 0, name, "none solid until shown (linked by a retouch: a clip's Host_Error)");
+        return true;
+    }
+    if (!strcmp(phase, "savegoldload")) // (savegold's world saved and loaded: what a load of it reads back)
+    {
+        gold.loaded = brushHash();
+        Con_Printf("geomodx: savegoldload %d -- %d brushes, hash %016llx\n", n, brushes::count(), gold.loaded);
+        t.check(gold.set && brushes::count() == gold.count, name, "the carved pieces loaded");
+        return true;
+    }
+    if (!strcmp(phase, "saveload"))
+    {
+        const unsigned long long h = brushHash();
+        Con_Printf(
+            "geomodx: saveload %d frame %d -- %d brushes, %d boxes, hash %016llx (carved over frames, saved and "
+            "loaded: %d, %d, %016llx)\n",
+            n,
+            k,
+            brushes::count(),
+            geomod::boxCount(),
+            h,
+            gold.count,
+            gold.boxes,
+            gold.loaded);
+        t.check(blastcarve::pending() == 0, name, "nothing left queued");
+        int opened = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            const Spot& s = spots[saveSpot + i];
+            opened += open(s.hit - s.normal * 4.0) ? 1 : 0;
+        }
+        t.check(opened == n, name, va("every crater there (%d of %d open 4 units in)", opened, n));
+        t.check(gold.set && h == gold.loaded && brushes::count() == gold.count && geomod::boxCount() == gold.boxes,
+                name,
+                "the same pieces as the crater carved over its frames, saved and loaded");
+        return true;
+    }
+    t.check(false, name, "a known save phase");
+    return true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -422,6 +575,18 @@ QVR_DEBUG_CMD void test_f()
     if (!strcmp(phase, "perfcheck") && Cmd_Argc() > 2)
     {
         q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
+    }
+    if (!strncmp(phase, "save", 4)) // (geomodsave: savego1, savemid1_3, saveload1_3: each case its own verdict)
+    {
+        q_snprintf(name,
+                   sizeof(name),
+                   "geomodx_%s%s%s%s%s%s",
+                   phase,
+                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+                   Cmd_Argc() > 3 ? "_" : "",
+                   Cmd_Argc() > 3 ? Cmd_Argv(3) : "",
+                   Cmd_Argc() > 4 ? "_" : "",
+                   Cmd_Argc() > 4 ? Cmd_Argv(4) : ""); // (a 4th: the case's tag)
     }
     testkit::Tally t;
     if (!player)
@@ -713,6 +878,13 @@ QVR_DEBUG_CMD void test_f()
         if (!perfCheck(t))
         {
             return; // (not done: again next frame, no verdict yet)
+        }
+    }
+    else if (!strncmp(phase, "save", 4))
+    {
+        if (!saveCase(phase, t, name))
+        {
+            return; // (savegold not done: again next frame, no verdict yet)
         }
     }
     else if (!strcmp(phase, "rubble"))

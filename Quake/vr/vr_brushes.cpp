@@ -404,7 +404,13 @@ bool placeEntity(Entry& e)
         ed->v.takedamage = 0.f;  // (DAMAGE_NO)
         VR_EdictIndex_Touch(ed); // (the edict index: a classname set in C)
     }
-    // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both)
+    // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both. Not solid either: a
+    // force_retouch (a teleport, a player's spawn) links every entity, and a clip met a SOLID_BSP with no model: a
+    // Host_Error, geomodsave)
+    if (e.hidden)
+    {
+        ed->v.solid = SOLID_NOT;
+    }
     ed->v.model      = e.hidden ? 0 : PR_SetEngineString(sv.model_precache[index]);
     ed->v.modelindex = e.hidden ? 0.f : static_cast<float>(index);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
@@ -1578,6 +1584,7 @@ void show(int id)
         (void)placeEntity(*e);
         return;
     }
+    ed->v.solid      = SOLID_BSP;
     ed->v.model      = PR_SetEngineString(sv.model_precache[e->modelIndex]);
     ed->v.modelindex = static_cast<float>(e->modelIndex);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
