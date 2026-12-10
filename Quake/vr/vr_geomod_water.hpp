@@ -12,9 +12,13 @@
 // as brush models in runtime brush slots (vr_brushes.cpp), drawn by the brush models' liquid pass. A new flood rises
 // from its lowest cell to the surface over riseSeconds (its contents with it), the server splashing at the breach with
 // the water's sloshing sounds while it rises; a saved game's comes back settled. A flood never drains: a later carve
-// only adds to it (the space it opens connected below the surface fills too). Carved space next to open air below the
-// surface (a wall blasted through into a lower room) fills all the same, with no face toward the air. Without a liquid
-// in a promoted box nothing is done (a box's liquid test, the map's BSP walked over it).
+// only adds to it (the space it opens connected below the surface fills too). A flood whose carved space meets the
+// map's own air below the surface (a wall blasted through into a lower room) fills only to that lip, the lowest such
+// opening's bottom: the liquid spills over it (falling splashes and sloshes there for a few seconds) and nothing past
+// it fills. Worked out on the job pool from lists taken on the main thread when the carved world changed (the boxes,
+// the promoted brushes' faces, the world pieces), applied a frame or more later (the rise hides it; a loaded game's at
+// once): the same lists, the same floods, on the server and every replica. Without a liquid in a promoted box nothing
+// is done (a box's liquid test, the map's BSP walked over it).
 
 #pragma once
 
@@ -44,14 +48,18 @@ void reupload();
 
 struct Stats
 {
-    int     floods = 0;   // the liquids flooding (a surface height and kind each)
-    int     cells  = 0;   // flooded cells
-    int     polys  = 0;   // surface polygons (one way up)
-    int     models = 0;   // surface models (their slots)
-    int     rising = 0;   // floods still rising
-    int     builds = 0;   // times worked out (a carve that changed the world)
-    double  ms     = 0.0; // the last working out's cost (the main thread's)
-    za::U32 hash   = 0;   // the flooded cells, their liquid and height (the same on every machine)
+    int     floods   = 0;   // the liquids flooding (a surface height and kind each)
+    int     cells    = 0;   // flooded cells
+    int     polys    = 0;   // surface polygons (one way up)
+    int     models   = 0;   // surface models (their slots)
+    int     rising   = 0;   // floods still rising
+    int     builds   = 0;   // times worked out (a carve that changed the world)
+    double  ms       = 0.0; // the last working out's cost on the main thread (its lists taken, its result applied)
+    double  gatherMs = 0.0; // ... of it, its lists taken (the rest: applied)
+    double  jobMs    = 0.0; // ... on the job pool (the cells, their lips, the surfaces)
+    int     spills   = 0;   // floods held at a lip (their crater open to the map's own air below the surface)
+    double  lip      = 0.0; // the last of them's level (its lip's height)
+    za::U32 hash     = 0;   // the flooded cells, their liquid and height (the same on every machine)
 };
 [[nodiscard]] Stats stats();
 

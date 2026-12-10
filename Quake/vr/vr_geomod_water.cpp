@@ -36,6 +36,7 @@
 #include "vr_brushes_internal.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hull.hpp"
+#include "vr_jobs.hpp"
 #include "vr_mem.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
@@ -76,6 +77,14 @@ struct Rise
     int        fxCount = 0;
 };
 
+// A flood's spill over its lip onto the map's own air (the level held there): splashes and sloshes for a while.
+struct SpillFx
+{
+    glm::dvec3 at{0.0}, dir{0.0};
+    double     level = 0.0, next = 0.0, until = 0.0;
+    int        count = 0;
+};
+
 struct Cell
 {
     za::U16 source = 0;
@@ -98,19 +107,63 @@ struct FloodModel
 struct Piece
 {
     glm::dvec3             lo{0.0}, hi{0.0};
-    za::Vector<glm::dvec4> planes; // outward normal, distance
+    za::Vector<glm::dvec4> planes;         // outward normal, distance
+    bool                   bounded = true; // (a world piece's: lo, hi worked out on the pool, bucketAll)
 };
 struct PieceBounds
 {
-    za::U32    rev = 0;
-    bool       ok  = false;
-    glm::dvec3 lo{0.0}, hi{0.0};
+    za::U32              rev = 0;
+    bool                 ok  = false;
+    za::UniquePtr<Piece> piece; // (its address kept: a job's lists point at it)
 };
 
 struct Surface
 {
     Winding w;
     int     rise = 0;
+    za::U64 key  = 0; // the flooded cell under it (its rise's, once applied)
+};
+
+// Convex volumes bucketed on a 64-unit grid for the cells' tests (world pieces, promoted brushes, boxes).
+struct Pieces
+{
+    za::Vector<Piece*>                                     all; // (the state's, kept while a job runs; or `own`)
+    za::Vector<Piece>                                      own;
+    ankerl::unordered_dense::map<za::U64, za::Vector<int>> grid;
+    za::Vector<int>                                        big; // (too big to bucket: met everywhere)
+};
+
+constexpr double bucket = 64.0;
+
+// A flood's lip: where its carved space met the map's own air below the liquid's surface (the level held there).
+struct Spill
+{
+    za::U16    source = 0;
+    glm::dvec3 at{0.0}, dir{0.0};
+};
+
+// A working out on the job pool: the carved world's state it reads, taken on the main thread (gather), and what it
+// found from those alone (solve), applied on the main thread when done: the same lists, the same floods, whenever it
+// runs. The compiled world's BSP (its leaves, textures) is read there too: a map's, unchanged until it goes (and a map
+// change waits for the job: reset).
+struct Job
+{
+    const qmodel_t*        world    = nullptr;
+    unsigned               version  = 0;
+    za::U32                serial   = 0;
+    int                    boxCount = 0;
+    za::Vector<glm::dvec3> boxes;
+    Pieces                 boxp, pieces, promo; // the boxes; the world pieces; the promoted brushes (their faces)
+    za::Vector<Source>     sources;             // state's at the gather, and those found (state's indices kept)
+    // Found:
+    ankerl::unordered_dense::map<za::U64, Cell> cells; // (their rise: assigned when applied)
+    za::Vector<za::U64>                         breach;
+    za::Vector<Spill>                           spills;
+    za::Vector<Surface>                         surfaces;
+    glm::dvec3                                  lo{1e30}, hi{-1e30};
+    int                                         floods = 0;
+    za::U32                                     hash   = 0;
+    double                                      ms     = 0.0;
 };
 
 struct State
@@ -130,6 +183,11 @@ struct State
     bool                                           modelsStale = false;
     bool                                           settle      = false;
     Stats                                          st;
+    ankerl::unordered_dense::map<int, za::UniquePtr<Piece>> promo; // a promoted brush's planes and bounds (by its index)
+    za::Vector<SpillFx> spills;
+    za::UniquePtr<Job>  job; // the working out on the pool (null: none)
+    jobs::Future<void>  done;
+    double              gatherMs = 0.0;
 };
 State state; // seat-shared: the carved world's floods (one world: the server's, or a remote client's replica)
 
@@ -148,6 +206,13 @@ void dropModels()
 
 void reset()
 {
+    if (state.done.valid())
+    {
+        state.done.get(); // (its world going: waited for, dropped)
+    }
+    state.job.reset();
+    state.promo.clear();
+    state.spills.clear();
     dropModels();
     state.cells.clear();
     state.sources.clear();
@@ -228,14 +293,72 @@ mem::Reset clientStateReset{"geomodwater replica",
     return (glm::dvec3{c} + 0.5) * cell;
 }
 
-// The world pieces, bucketed on a 64-unit grid for the cells' test.
-struct Pieces
+void addPiece(Pieces& out, Piece* p)
 {
-    za::Vector<Piece>                                      all;
-    ankerl::unordered_dense::map<za::U64, za::Vector<int>> grid;
-};
+    out.all.pushBack(p); // (bucketed later: bucketAll, on the pool for a job's)
+}
 
-constexpr double bucket = 64.0;
+// A piece's bounds from its planes (each face's polygon, as brushes::bounds's): none, met nowhere.
+void boundPiece(Piece& p)
+{
+    glm::dvec3 a{1e30}, c{-1e30};
+    for (za::SizeT i = 0; i < p.planes.size(); ++i)
+    {
+        Winding w = brushes::detail::baseWinding(glm::dvec3{p.planes[i]}, p.planes[i].w);
+        for (za::SizeT k = 0; k < p.planes.size() && w.size() >= 3; ++k)
+        {
+            if (k != i)
+            {
+                brushes::detail::clipWinding(w, glm::dvec3{p.planes[k]}, p.planes[k].w);
+            }
+        }
+        for (const glm::dvec3& q : w)
+        {
+            a = glm::min(a, q);
+            c = glm::max(c, q);
+        }
+    }
+    const bool ok = a.x <= c.x && c.x - a.x >= 1.0 && c.y - a.y >= 1.0 && c.z - a.z >= 1.0;
+    p.lo          = ok ? a : glm::dvec3{1e30};
+    p.hi          = ok ? c : glm::dvec3{-1e30};
+    p.bounded     = true;
+}
+
+// Their grid made (once all are added; the world pieces' bounds first).
+void bucketAll(Pieces& out)
+{
+    out.grid.clear();
+    out.big.clear();
+    for (Piece* const p : out.all)
+    {
+        if (!p->bounded)
+        {
+            boundPiece(*p);
+        }
+    }
+    for (za::SizeT i = 0; i < out.all.size(); ++i)
+    {
+        const Piece&     p     = *out.all[i];
+        const int        index = static_cast<int>(i);
+        const glm::ivec3 a = glm::ivec3{glm::floor(p.lo / bucket)}, z = glm::ivec3{glm::floor(p.hi / bucket)};
+        const glm::ivec3 n = z - a + 1;
+        if (static_cast<double>(n.x) * n.y * n.z > 4096.0)
+        {
+            out.big.pushBack(index);
+            continue;
+        }
+        for (int x = a.x; x <= z.x; ++x)
+        {
+            for (int y = a.y; y <= z.y; ++y)
+            {
+                for (int w = a.z; w <= z.z; ++w)
+                {
+                    out.grid[keyOf(x, y, w)].pushBack(index);
+                }
+            }
+        }
+    }
+}
 
 void gatherPieces(Pieces& out)
 {
@@ -250,53 +373,29 @@ void gatherPieces(Pieces& out)
         const auto  it = state.pieceBounds.find(b.id);
         if (it != state.pieceBounds.end() && it->second.rev == b.rev)
         {
-            pb = it->second;
+            pb = ZA_MOVE(it->second);
         }
         else
         {
-            pb.rev = b.rev;
-            pb.ok  = brushes::bounds(b, pb.lo, pb.hi);
-        }
-        keep[b.id] = pb;
-        if (!pb.ok)
-        {
-            return;
-        }
-        Piece p;
-        p.lo = pb.lo;
-        p.hi = pb.hi;
-        for (const brushes::Face& f : b.faces)
-        {
-            p.planes.pushBack(glm::dvec4{f.normal, f.dist});
-        }
-        const int index = static_cast<int>(out.all.size());
-        out.all.pushBack(ZA_MOVE(p));
-        const glm::ivec3 a = glm::ivec3{glm::floor(pb.lo / bucket)}, z = glm::ivec3{glm::floor(pb.hi / bucket)};
-        for (int x = a.x; x <= z.x; ++x)
-        {
-            for (int y = a.y; y <= z.y; ++y)
+            pb.rev            = b.rev;
+            pb.piece          = za::makeUnique<Piece>();
+            pb.piece->bounded = false; // (on the pool)
+            for (const brushes::Face& f : b.faces)
             {
-                for (int w = a.z; w <= z.z; ++w)
-                {
-                    out.grid[keyOf(x, y, w)].pushBack(index);
-                }
+                pb.piece->planes.pushBack(glm::dvec4{f.normal, f.dist});
             }
         }
+        addPiece(out, pb.piece.get());
+        keep[b.id] = ZA_MOVE(pb);
     });
     state.pieceBounds = ZA_MOVE(keep);
 }
 
-[[nodiscard]] bool inPiece(const Pieces& pieces, const glm::dvec3& p)
+[[nodiscard]] bool inOne(const Pieces& pieces, const za::Vector<int>& list, const glm::dvec3& p)
 {
-    const glm::ivec3 b  = glm::ivec3{glm::floor(p / bucket)};
-    const auto       it = pieces.grid.find(keyOf(b.x, b.y, b.z));
-    if (it == pieces.grid.end())
+    for (const int i : list)
     {
-        return false;
-    }
-    for (const int i : it->second)
-    {
-        const Piece& pc = pieces.all[static_cast<za::SizeT>(i)];
+        const Piece& pc = *pieces.all[static_cast<za::SizeT>(i)];
         if (p.x < pc.lo.x || p.y < pc.lo.y || p.z < pc.lo.z || p.x > pc.hi.x || p.y > pc.hi.y || p.z > pc.hi.z)
         {
             continue;
@@ -318,6 +417,18 @@ void gatherPieces(Pieces& out)
     return false;
 }
 
+// Whether p is in one of them (a box: in its bounds).
+[[nodiscard]] bool inPiece(const Pieces& pieces, const glm::dvec3& p)
+{
+    if (!pieces.big.empty() && inOne(pieces, pieces.big, p))
+    {
+        return true;
+    }
+    const glm::ivec3 b  = glm::ivec3{glm::floor(p / bucket)};
+    const auto       it = pieces.grid.find(keyOf(b.x, b.y, b.z));
+    return it != pieces.grid.end() && inOne(pieces, it->second, p);
+}
+
 // Carved space: solid as the map was compiled, opened by the carve (the hull's carve: in a box, of a promoted brush,
 // outside its pieces past the boxes) and in no world piece.
 [[nodiscard]] bool carvedOpen(const qmodel_t* world, const Pieces& pieces, const glm::dvec3& p)
@@ -328,6 +439,14 @@ void gatherPieces(Pieces& out)
     }
     int c = 0;
     return hull::carvedContents(glm::vec3{p}, c) && c == CONTENTS_EMPTY && !inPiece(pieces, p);
+}
+
+// The same from a job's lists (the hull's carve as geomod made it: a promoted brush, less the boxes, is its pieces
+// outside them): a compiled solid point in a box and a promoted brush, in no world piece. `compiled`: the compiled
+// contents (when asked: worked out here); known: given.
+[[nodiscard]] bool openIn(const Job& j, const glm::dvec3& p, int compiled)
+{
+    return compiled == CONTENTS_SOLID && inPiece(j.boxp, p) && inPiece(j.promo, p) && !inPiece(j.pieces, p);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -410,22 +529,29 @@ void lookOf(const qmodel_t* world, const glm::dvec3& p, Source& s)
     }
 }
 
-[[nodiscard]] int sourceFor(const qmodel_t* world, const glm::dvec3& p, int kind)
+// The job's source of that kind and level (`look`'s look for a new one; null: the liquid's own, found at p).
+[[nodiscard]] int sourceAt(Job& j, const glm::dvec3& p, int kind, double level, const Source* look)
 {
-    const double level = levelAbove(world, p, kind);
-    for (za::SizeT i = 0; i < state.sources.size(); ++i)
+    for (za::SizeT i = 0; i < j.sources.size(); ++i)
     {
-        if (state.sources[i].contents == kind && za::fabs(state.sources[i].level - level) < 0.01)
+        if (j.sources[i].contents == kind && za::fabs(j.sources[i].level - level) < 0.01)
         {
             return static_cast<int>(i);
         }
     }
     Source s;
+    if (look)
+    {
+        s = *look;
+    }
     s.contents = kind;
     s.level    = level;
-    lookOf(world, p, s);
-    state.sources.pushBack(s);
-    return static_cast<int>(state.sources.size()) - 1;
+    if (!look)
+    {
+        lookOf(j.world, p, s);
+    }
+    j.sources.pushBack(s);
+    return static_cast<int>(j.sources.size()) - 1;
 }
 
 [[nodiscard]] double riseHeight(const Rise& r, double now)
@@ -502,7 +628,7 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
 }
 
 // The flooded cell at p for a surface at `level` (its own, else a neighbour's below it), or null.
-[[nodiscard]] const Cell* floodedFor(const glm::dvec3& p, double level)
+[[nodiscard]] bool floodedFor(const Job& j, const glm::dvec3& p, double level, za::U64& key)
 {
     const glm::ivec3 c = cellOf(p);
     for (int dz = 0; dz >= -1; --dz)
@@ -510,25 +636,25 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
         for (int k = 0; k < 5; ++k)
         {
             const int  dx = k == 1 ? 1 : k == 2 ? -1 : 0, dy = k == 3 ? 1 : k == 4 ? -1 : 0;
-            const auto it = state.cells.find(keyOf(c.x + dx, c.y + dy, c.z + dz));
-            if (it != state.cells.end() && za::fabs(state.sources[it->second.source].level - level) < 0.01)
+            const auto it = j.cells.find(keyOf(c.x + dx, c.y + dy, c.z + dz));
+            if (it != j.cells.end() && za::fabs(j.sources[it->second.source].level - level) < 0.01)
             {
-                return &it->second;
+                key = it->first;
+                return true;
             }
         }
     }
-    return nullptr;
+    return false;
 }
 
-void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
+void makeSurfaces(Job& j)
 {
-    state.surfaces.clear();
-    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
-    const za::Vector<int>&        promo = geomod::promotedList();
-    for (za::SizeT si = 0; si < state.sources.size(); ++si)
+    j.surfaces.clear();
+    const za::Vector<glm::dvec3>& boxes = j.boxes;
+    for (za::SizeT si = 0; si < j.sources.size(); ++si)
     {
         bool used = false;
-        for (const auto& kv : state.cells)
+        for (const auto& kv : j.cells)
         {
             used |= kv.second.source == si;
         }
@@ -536,13 +662,13 @@ void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
         {
             continue;
         }
-        const double level = state.sources[si].level, z = level - below;
+        const double level = j.sources[si].level, z = level - below;
         // The boxes at that height as disjoint rectangles (an earlier box's part taken out of a later one).
         za::Vector<glm::dvec4> rects; // x0 y0 x1 y1
         for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
         {
             const glm::dvec3 &lo = boxes[k], &hi = boxes[k + 1];
-            if (z <= lo.z || z >= hi.z || hi.x < state.lo.x || hi.y < state.lo.y || lo.x > state.hi.x || lo.y > state.hi.y)
+            if (z <= lo.z || z >= hi.z || hi.x < j.lo.x || hi.y < j.lo.y || lo.x > j.hi.x || lo.y > j.hi.y)
             {
                 continue;
             }
@@ -587,32 +713,23 @@ void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
         {
             continue;
         }
-        for (const int bi : promo)
+        for (const Piece* const pbp : j.promo.all)
         {
-            glm::dvec3 blo{0.0}, bhi{0.0};
-            if (!hull::worldSolidBounds(bi, blo, bhi) || z <= blo.z || z >= bhi.z)
+            const Piece&      pb  = *pbp;
+            const glm::dvec3 &blo = pb.lo, &bhi = pb.hi;
+            if (z <= blo.z || z >= bhi.z)
             {
                 continue;
             }
-            za::Vector<glm::dvec4> faces;
-            bool                   facesMade = false;
             for (const glm::dvec4& r : rects)
             {
                 if (r.x >= bhi.x || r.z <= blo.x || r.y >= bhi.y || r.w <= blo.y)
                 {
                     continue;
                 }
-                if (!facesMade)
-                {
-                    facesMade    = true;
-                    int contents = 0;
-                    (void)hull::worldSolid(bi, contents, blo, bhi, [&](const glm::dvec3& n, double d, const glm::dvec3*, int) {
-                        faces.pushBack(glm::dvec4{n, d});
-                    });
-                }
                 za::Vector<Winding> frags;
                 frags.pushBack(rect(r.x, r.y, r.z, r.w, z));
-                for (const glm::dvec4& f : faces)
+                for (const glm::dvec4& f : pb.planes)
                 {
                     brushes::detail::clipWinding(frags[0], glm::dvec3{f}, f.w);
                     if (frags[0].size() < 3)
@@ -631,39 +748,47 @@ void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
                     fhi = glm::max(fhi, q);
                 }
                 // The pieces it meets (each once: a piece in several buckets).
-                za::Vector<int>  near;
+                za::Vector<int> near;
+                const auto      meet = [&](int i)
+                {
+                    const Piece& pc = *j.pieces.all[static_cast<za::SizeT>(i)];
+                    if (pc.lo.z < z && pc.hi.z > z && pc.lo.x < fhi.x && pc.hi.x > flo.x && pc.lo.y < fhi.y &&
+                        pc.hi.y > flo.y)
+                    {
+                        bool seen = false;
+                        for (const int k : near)
+                        {
+                            seen |= k == i;
+                        }
+                        if (!seen)
+                        {
+                            near.pushBack(i);
+                        }
+                    }
+                };
+                for (const int i : j.pieces.big)
+                {
+                    meet(i);
+                }
                 const glm::ivec3 a = glm::ivec3{glm::floor(flo / bucket)}, b = glm::ivec3{glm::floor(fhi / bucket)};
                 for (int x = a.x; x <= b.x; ++x)
                 {
                     for (int y = a.y; y <= b.y; ++y)
                     {
-                        const auto it = pieces.grid.find(keyOf(x, y, a.z));
-                        if (it == pieces.grid.end())
+                        const auto it = j.pieces.grid.find(keyOf(x, y, a.z));
+                        if (it == j.pieces.grid.end())
                         {
                             continue;
                         }
                         for (const int i : it->second)
                         {
-                            const Piece& pc = pieces.all[static_cast<za::SizeT>(i)];
-                            if (pc.lo.z < z && pc.hi.z > z && pc.lo.x < fhi.x && pc.hi.x > flo.x && pc.lo.y < fhi.y &&
-                                pc.hi.y > flo.y)
-                            {
-                                bool seen = false;
-                                for (const int j : near)
-                                {
-                                    seen |= j == i;
-                                }
-                                if (!seen)
-                                {
-                                    near.pushBack(i);
-                                }
-                            }
+                            meet(i);
                         }
                     }
                 }
                 for (const int i : near)
                 {
-                    subtract(frags, pieces.all[static_cast<za::SizeT>(i)].planes);
+                    subtract(frags, j.pieces.all[static_cast<za::SizeT>(i)]->planes);
                     if (frags.empty())
                     {
                         break;
@@ -682,10 +807,13 @@ void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
                         mid += q;
                     }
                     mid /= static_cast<double>(w.size());
-                    const Cell* c = floodedFor(glm::dvec3{mid.x, mid.y, z}, level);
-                    if (c)
+                    za::U64 key = 0;
+                    if (floodedFor(j, glm::dvec3{mid.x, mid.y, z}, level, key))
                     {
-                        state.surfaces.pushBack(Surface{ZA_MOVE(w), c->rise});
+                        Surface s;
+                        s.w   = ZA_MOVE(w);
+                        s.key = key;
+                        j.surfaces.pushBack(ZA_MOVE(s));
                     }
                 }
             }
@@ -706,21 +834,25 @@ void makeSurfaces(const qmodel_t* world, const Pieces& pieces)
     return static_cast<za::U32>(x);
 }
 
-void build(const qmodel_t* world)
+[[nodiscard]] glm::ivec3 cellAt(za::U64 key)
 {
-    const double                                t0  = Sys_DoubleTime();
-    const double                                now = realtime;
-    ankerl::unordered_dense::map<za::U64, Cell> old = ZA_MOVE(state.cells);
-    state.cells.clear();
-    const bool settle = state.settle || state.world != world;
-    state.settle      = false;
-    if (state.world != world)
-    {
-        state.sources.clear();
-        state.rises.clear();
-        old.clear();
-    }
-    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    return glm::ivec3{static_cast<int>((key >> 32) & 0xffff) - 32768,
+                      static_cast<int>((key >> 16) & 0xffff) - 32768,
+                      static_cast<int>(key & 0xffff) - 32768};
+}
+
+// The floods from the job's lists alone (on the pool). A breach: a carved cell next to a liquid below its surface;
+// its flood: the carved cells joined to it below that surface -- unless they meet the map's own air (not liquid)
+// below it, a lip: then the flood's surface is the lowest lip's height (the liquid spills there and stops), the cells
+// below it joined to the breach under it.
+void solve(Job& j)
+{
+    const double    t0    = Sys_DoubleTime();
+    const qmodel_t* world = j.world;
+    bucketAll(j.boxp);
+    bucketAll(j.pieces);
+    bucketAll(j.promo);
+    const za::Vector<glm::dvec3>& boxes = j.boxes;
     // The boxes a liquid meets (a cell's reach round them): nothing more done without one.
     za::Vector<int> wet;
     for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
@@ -730,13 +862,17 @@ void build(const qmodel_t* world)
             wet.pushBack(static_cast<int>(k));
         }
     }
-    za::Vector<za::U64> breach; // the cells that met a liquid first (their sources in `state.cells`)
+    struct Seed
+    {
+        za::U64    key = 0;
+        glm::ivec3 c{0};
+        int        source = 0;
+    };
+    za::Vector<Seed> seeds;
+    // 1: closed (solid, liquid, sky); 2: flooded (or a flood's, past its lip); 3: the map's own air; 4: a breach
+    ankerl::unordered_dense::map<za::U64, za::U8> tested;
     if (!wet.empty())
     {
-        Pieces pieces;
-        gatherPieces(pieces);
-        ankerl::unordered_dense::map<za::U64, za::U8> tested; // 1: not carved open; 2: flooded
-        za::Vector<glm::ivec3>                        queue;
         // The carved cells in a wet box that meet a liquid below its surface.
         ankerl::unordered_dense::map<const mleaf_t*, int> leafSource; // (a liquid leaf's source: its height probed once)
         za::Vector<int> grid; // the box's cells and a cell round it, as compiled
@@ -786,7 +922,7 @@ void build(const qmodel_t* world)
                             continue;
                         }
                         const glm::dvec3 m = middleOf(glm::ivec3{x, y, z});
-                        if (!carvedOpen(world, pieces, m))
+                        if (!openIn(j, m, CONTENTS_SOLID))
                         {
                             tested[key] = 1;
                             continue;
@@ -804,70 +940,255 @@ void build(const qmodel_t* world)
                             vec3_t qf{static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
                             const mleaf_t* leaf = Mod_PointInLeaf(qf, const_cast<qmodel_t*>(world));
                             const auto     li   = leafSource.find(leaf);
-                            const int      src  = li != leafSource.end() ? li->second : sourceFor(world, q, kind);
+                            const int      src  = li != leafSource.end()
+                                                      ? li->second
+                                                      : sourceAt(j, q, kind, levelAbove(world, q, kind), nullptr);
                             leafSource[leaf]    = src;
-                            if (m.z >= state.sources[static_cast<za::SizeT>(src)].level)
+                            if (m.z >= j.sources[static_cast<za::SizeT>(src)].level)
                             {
                                 continue;
                             }
-                            tested[key] = 2;
-                            Cell c;
-                            c.source         = static_cast<za::U16>(src);
-                            state.cells[key] = c;
-                            queue.pushBack(glm::ivec3{x, y, z});
-                            breach.pushBack(key);
+                            tested[key] = 4;
+                            seeds.pushBack(Seed{key, glm::ivec3{x, y, z}, src});
                             break;
                         }
                     }
                 }
             }
         }
-        // Through the carved cells below the surface.
-        for (za::SizeT qi = 0; qi < queue.size() && state.cells.size() < static_cast<za::SizeT>(maxCells); ++qi)
+    }
+    // Each breach's flood (a breach another's flood reached: its).
+    za::Vector<glm::ivec3>                        comp, kept;
+    za::Vector<za::U64>                           compSeeds;
+    ankerl::unordered_dense::map<za::U64, za::U8> member;
+    for (const Seed& s : seeds)
+    {
+        if (tested[s.key] != 4)
         {
-            const glm::ivec3 c   = queue[qi];
-            const Cell       src = state.cells[keyOf(c.x, c.y, c.z)];
-            const double     lvl = state.sources[src.source].level;
+            continue;
+        }
+        const Source source = j.sources[static_cast<za::SizeT>(s.source)];
+        const double level  = source.level;
+        tested[s.key]       = 2;
+        comp.clear();
+        compSeeds.clear();
+        comp.pushBack(s.c);
+        compSeeds.pushBack(s.key);
+        double     lip = level;
+        glm::dvec3 lipAt{0.0}, lipDir{0.0};
+        for (za::SizeT qi = 0; qi < comp.size() && j.cells.size() + comp.size() < static_cast<za::SizeT>(maxCells); ++qi)
+        {
+            const glm::ivec3 c = comp[qi];
             for (int n = 0; n < 6; ++n)
             {
                 glm::ivec3 d = c;
                 d[n >> 1] += (n & 1) ? -1 : 1;
                 const glm::dvec3 m = middleOf(d);
-                if (m.z >= lvl)
+                if (m.z >= level)
                 {
                     continue;
                 }
                 const za::U64 key = keyOf(d.x, d.y, d.z);
-                if (tested.find(key) != tested.end())
+                const auto    it  = tested.find(key);
+                za::U8        t   = it != tested.end() ? it->second : 0;
+                if (t == 0)
+                {
+                    const int cc = compiledAt(world, m);
+                    t            = openIn(j, m, cc) ? 2 : cc == CONTENTS_EMPTY ? 3 : 1;
+                    tested[key]  = t;
+                    if (t == 2)
+                    {
+                        comp.pushBack(d);
+                        continue;
+                    }
+                }
+                else if (t == 4)
+                {
+                    tested[key] = 2;
+                    comp.pushBack(d);
+                    compSeeds.pushBack(key);
+                    continue;
+                }
+                if (t != 3)
                 {
                     continue;
                 }
-                if (!carvedOpen(world, pieces, m))
+                // The map's own air: the opening's bottom (this cell's floor; its top, for air above it).
+                const double z = (n == 4 ? c.z + 1 : c.z) * cell;
+                if (z < lip - 0.01)
                 {
-                    tested[key] = 1;
-                    continue;
+                    lip     = z;
+                    lipDir  = glm::dvec3{d - c};
+                    lipAt   = (middleOf(c) + middleOf(d)) * 0.5;
+                    lipAt.z = z;
                 }
-                tested[key]      = 2;
-                state.cells[key] = src;
-                queue.pushBack(d);
+            }
+        }
+        int src = s.source;
+        if (lip < level - 0.01)
+        {
+            // Past the lip nothing fills: the cells under it joined to a breach under it.
+            src = sourceAt(j, middleOf(s.c), source.contents, lip, &source);
+            member.clear();
+            for (const glm::ivec3& c : comp)
+            {
+                member[keyOf(c.x, c.y, c.z)] = 1;
+            }
+            kept.clear();
+            za::Vector<za::U64> under;
+            for (const za::U64 k : compSeeds)
+            {
+                const glm::ivec3 c = cellAt(k);
+                if (middleOf(c).z < lip)
+                {
+                    member[k] = 2;
+                    kept.pushBack(c);
+                    under.pushBack(k);
+                }
+            }
+            for (za::SizeT qi = 0; qi < kept.size(); ++qi)
+            {
+                const glm::ivec3 c = kept[qi];
+                for (int n = 0; n < 6; ++n)
+                {
+                    glm::ivec3 d = c;
+                    d[n >> 1] += (n & 1) ? -1 : 1;
+                    const auto it = member.find(keyOf(d.x, d.y, d.z));
+                    if (it != member.end() && it->second == 1 && middleOf(d).z < lip)
+                    {
+                        it->second = 2;
+                        kept.pushBack(d);
+                    }
+                }
+            }
+            comp      = ZA_MOVE(kept);
+            compSeeds = ZA_MOVE(under);
+            j.spills.pushBack(Spill{static_cast<za::U16>(src), lipAt, lipDir}); // (spilling with nothing under it too)
+        }
+        for (const glm::ivec3& c : comp)
+        {
+            Cell fc;
+            fc.source                     = static_cast<za::U16>(src);
+            j.cells[keyOf(c.x, c.y, c.z)] = fc;
+            j.lo                          = glm::min(j.lo, glm::dvec3{c} * cell);
+            j.hi                          = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
+        }
+        for (const za::U64 k : compSeeds)
+        {
+            j.breach.pushBack(k);
+        }
+    }
+    za::U32 h = 0;
+    for (const auto& kv : j.cells)
+    {
+        const Source& s = j.sources[kv.second.source];
+        h += mix(kv.first ^ (static_cast<za::U64>(static_cast<za::U32>(s.contents) & 0xff) << 56) ^
+                 (static_cast<za::U64>(static_cast<za::U32>(static_cast<int>(za::round(s.level * 8.0)))) << 24));
+    }
+    j.hash = h;
+    if (!j.cells.empty())
+    {
+        makeSurfaces(j);
+    }
+    for (za::SizeT s = 0; s < j.sources.size(); ++s)
+    {
+        bool used = false;
+        for (const auto& kv : j.cells)
+        {
+            used |= kv.second.source == s;
+        }
+        j.floods += used ? 1 : 0;
+    }
+    j.ms = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The job's lists taken from the carved world (main thread) and the job posted.
+void gather(const qmodel_t* world, int boxCount)
+{
+    const double       t0 = Sys_DoubleTime();
+    za::UniquePtr<Job> j  = za::makeUnique<Job>();
+    j->world              = world;
+    j->version            = geomod::version();
+    j->serial             = brushes::editSerial();
+    j->boxCount           = boxCount;
+    j->boxes              = geomod::boxList();
+    for (za::SizeT k = 0; k + 1 < j->boxes.size(); k += 2)
+    {
+        Piece b;
+        b.lo = j->boxes[k];
+        b.hi = j->boxes[k + 1];
+        j->boxp.own.pushBack(b);
+    }
+    for (Piece& b : j->boxp.own)
+    {
+        addPiece(j->boxp, &b);
+    }
+    // (no box a liquid meets: no flood, nothing more taken; the job finds none)
+    bool wet = false;
+    for (za::SizeT k = 0; k + 1 < j->boxes.size() && !wet; k += 2)
+    {
+        wet = liquidIn(world->nodes, j->boxes[k] - cell, j->boxes[k + 1] + cell);
+    }
+    if (wet)
+    {
+        gatherPieces(j->pieces);
+        if (state.world != world)
+        {
+            state.promo.clear();
+        }
+        for (const int bi : geomod::promotedList())
+        {
+            auto it = state.promo.find(bi);
+            if (it == state.promo.end())
+            {
+                za::UniquePtr<Piece> p = za::makeUnique<Piece>();
+                if (!hull::worldSolidPlanes(bi, p->lo, p->hi, p->planes))
+                {
+                    p->planes.clear(); // (no such brush: met nowhere)
+                }
+                it = state.promo.emplace(bi, ZA_MOVE(p)).first;
+            }
+            if (!it->second->planes.empty())
+            {
+                addPiece(j->promo, it->second.get());
             }
         }
     }
-    // The new cells: a rise a source (its lowest cell to the surface); the old keep theirs.
+    if (state.world == world)
+    {
+        j->sources = state.sources;
+    }
+    Job* const raw = j.get();
+    state.job      = ZA_MOVE(j);
+    state.done     = jobs::async([raw] { solve(*raw); });
+    state.gatherMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The job's floods made the world's (main thread): its new cells rise (their rise: their source's lowest cell to its
+// surface), the old keep theirs.
+void apply(Job& j)
+{
+    const double                                t0     = Sys_DoubleTime();
+    const double                                now    = realtime;
+    const bool                                  settle = state.settle || state.world != j.world;
+    ankerl::unordered_dense::map<za::U64, Cell> old    = ZA_MOVE(state.cells);
+    state.settle                                       = false;
+    if (state.world != j.world)
+    {
+        state.rises.clear();
+        old.clear();
+    }
+    state.sources = ZA_MOVE(j.sources);
+    state.cells   = ZA_MOVE(j.cells);
+    state.lo      = j.lo;
+    state.hi      = j.hi;
     za::Vector<int> riseOf, breachCount;
     riseOf.resize(state.sources.size(), -1);
     breachCount.resize(state.sources.size(), 0);
-    state.lo = glm::dvec3{1e30};
-    state.hi = glm::dvec3{-1e30};
     for (auto& kv : state.cells)
     {
-        const za::U64    key = kv.first;
-        const glm::ivec3 ci{static_cast<int>((key >> 32) & 0xffff) - 32768,
-                            static_cast<int>((key >> 16) & 0xffff) - 32768,
-                            static_cast<int>(key & 0xffff) - 32768};
-        state.lo      = glm::min(state.lo, glm::dvec3{ci} * cell);
-        state.hi      = glm::max(state.hi, (glm::dvec3{ci} + 1.0) * cell);
-        const auto it = old.find(key);
+        const glm::ivec3 ci = cellAt(kv.first);
+        const auto       it = old.find(kv.first);
         if (it != old.end() && it->second.source == kv.second.source)
         {
             kv.second.rise = it->second.rise;
@@ -890,18 +1211,19 @@ void build(const qmodel_t* world)
         rise.zStart    = za::min(rise.zStart, static_cast<double>(ci.z) * cell);
         kv.second.rise = static_cast<za::U16>(r);
     }
-    for (const za::U64 key : breach)
+    for (const za::U64 key : j.breach)
     {
-        const Cell& c = state.cells[key];
+        const auto it = state.cells.find(key);
+        if (it == state.cells.end())
+        {
+            continue;
+        }
+        const Cell& c = it->second;
         if (riseOf[c.source] < 0 || c.rise != riseOf[c.source])
         {
             continue;
         }
-        Rise&            r = state.rises[c.rise];
-        const glm::ivec3 ci{static_cast<int>((key >> 32) & 0xffff) - 32768,
-                            static_cast<int>((key >> 16) & 0xffff) - 32768,
-                            static_cast<int>(key & 0xffff) - 32768};
-        r.breach += middleOf(ci);
+        state.rises[c.rise].breach += middleOf(cellAt(key));
         ++breachCount[c.source];
     }
     for (za::SizeT s = 0; s < riseOf.size(); ++s)
@@ -913,47 +1235,67 @@ void build(const qmodel_t* world)
             r.breach.z = r.level;
         }
     }
-    za::U32 h = 0;
-    for (const auto& kv : state.cells)
+    if (state.world != j.world)
     {
-        const Source& s = state.sources[kv.second.source];
-        h += mix(kv.first ^ (static_cast<za::U64>(static_cast<za::U32>(s.contents) & 0xff) << 56) ^
-                 (static_cast<za::U64>(static_cast<za::U32>(static_cast<int>(za::round(s.level * 8.0)))) << 24));
+        state.spills.clear();
     }
-    if (!state.cells.empty())
+    for (const Spill& sp : j.spills)
     {
-        Pieces pieces;
-        gatherPieces(pieces);
-        makeSurfaces(world, pieces);
+        bool known = false;
+        for (const SpillFx& f : state.spills)
+        {
+            known |= glm::length(f.at - sp.at) < 1.0;
+        }
+        if (!known)
+        {
+            SpillFx f;
+            f.at    = sp.at;
+            f.dir   = sp.dir;
+            f.level = state.sources[sp.source].level;
+            f.next  = now + riseSeconds * 0.5;
+            f.until = settle ? 0.0 : now + riseSeconds + 3.0;
+            state.spills.pushBack(f);
+        }
     }
-    else
+    state.surfaces = ZA_MOVE(j.surfaces);
+    for (Surface& s : state.surfaces)
     {
-        state.surfaces.clear();
+        const auto it = state.cells.find(s.key);
+        s.rise        = it != state.cells.end() ? it->second.rise : 0;
     }
     state.modelsStale = true;
-    state.world       = world;
-    int floods        = 0;
-    for (za::SizeT s = 0; s < state.sources.size(); ++s)
-    {
-        bool used = false;
-        for (const auto& kv : state.cells)
-        {
-            used |= kv.second.source == s;
-        }
-        floods += used ? 1 : 0;
-    }
-    state.st.floods = floods;
-    state.st.cells  = static_cast<int>(state.cells.size());
-    state.st.polys  = static_cast<int>(state.surfaces.size());
-    state.st.hash   = h;
+    state.world       = j.world;
+    state.version     = j.version;
+    state.serial      = j.serial;
+    state.boxes       = j.boxCount;
+    state.st.floods   = j.floods;
+    state.st.cells    = static_cast<int>(state.cells.size());
+    state.st.polys    = static_cast<int>(state.surfaces.size());
+    state.st.hash     = j.hash;
     state.st.builds++;
-    state.st.ms = (Sys_DoubleTime() - t0) * 1000.0;
+    state.st.jobMs    = j.ms;
+    state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
+    state.st.gatherMs = state.gatherMs;
 }
 
-// The floods worked out again when the carved world changed (not while a promote is under way: its pieces hidden).
+// The floods worked out again when the carved world changed (not while a promote is under way: its pieces hidden), on
+// the job pool: applied a frame or more later (at once for a loaded game's: `settle`).
 void update()
 {
     const qmodel_t* world = hull::carvedWorldModel();
+    if (state.job)
+    {
+        if (!state.done.ready() && !state.settle && state.job->world == world)
+        {
+            return; // (still working)
+        }
+        state.done.get();
+        za::UniquePtr<Job> j = ZA_MOVE(state.job);
+        if (j->world == world)
+        {
+            apply(*j);
+        }
+    }
     if (!world)
     {
         return;
@@ -977,10 +1319,13 @@ void update()
     {
         return; // (a crater's steps under way: worked out once, when its last is made)
     }
-    build(world);
-    state.version = geomod::version();
-    state.serial  = brushes::editSerial();
-    state.boxes   = boxes;
+    gather(world, boxes);
+    if (state.settle)
+    {
+        state.done.get();
+        za::UniquePtr<Job> j = ZA_MOVE(state.job);
+        apply(*j);
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1252,6 +1597,24 @@ void serverFrame()
     update();
     const double now    = realtime;
     int          rising = 0;
+    for (SpillFx& f : state.spills)
+    {
+        if (now < f.until && now >= f.next)
+        {
+            // A spill over a lip: the liquid falling out of the crater, sloshing.
+            f.next = now + fxEvery;
+            const progs::ServerVm vm;
+            const glm::vec3       at{f.at};
+            physics::waterSplash(at,
+                                 glm::normalize(glm::vec3{f.dir} * 0.5f + glm::vec3{0.f, 0.f, -1.f}),
+                                 6.f,
+                                 physics::SplashSound::None);
+            if ((f.count++ & 1) == 0)
+            {
+                physics::flowSound(at, 0.6f);
+            }
+        }
+    }
     for (Rise& r : state.rises)
     {
         if (r.settled)
@@ -1413,6 +1776,8 @@ Stats stats()
 {
     Stats s  = state.st;
     s.models = static_cast<int>(state.models.size());
+    s.spills = static_cast<int>(state.spills.size());
+    s.lip    = state.spills.empty() ? 0.0 : state.spills.back().level;
     s.rising = 0;
     for (const Rise& r : state.rises)
     {
@@ -1433,7 +1798,9 @@ void dumpBoxes()
         return;
     }
     Pieces pieces;
+    state.done.wait(); // (the pieces' bounds: a job's)
     gatherPieces(pieces);
+    bucketAll(pieces);
     const za::Vector<glm::dvec3>& boxes = geomod::boxList();
     for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
     {
@@ -1484,16 +1851,20 @@ QVR_DEBUG_CMD void water_f()
     }
     update();
     const Stats s = stats();
-    Con_Printf("geomodwater: side=%s floods=%d cells=%d polys=%d models=%d rising=%d builds=%d ms=%.2f hash=%08x\n",
-               sv.active ? "server" : "replica",
-               s.floods,
-               s.cells,
-               s.polys,
-               s.models,
-               s.rising,
-               s.builds,
-               s.ms,
-               s.hash);
+    Con_Printf(
+        "geomodwater: side=%s floods=%d cells=%d polys=%d models=%d rising=%d builds=%d ms=%.2f job=%.2f "
+        "spills=%d hash=%08x\n",
+        sv.active ? "server" : "replica",
+        s.floods,
+        s.cells,
+        s.polys,
+        s.models,
+        s.rising,
+        s.builds,
+        s.ms,
+        s.jobMs,
+        s.spills,
+        s.hash);
 }
 
 } // namespace

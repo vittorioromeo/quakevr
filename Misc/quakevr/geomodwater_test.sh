@@ -16,13 +16,14 @@ source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodwater_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T dry;$T drycheck;\
-$T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;toggleconsole;quit" \
-	-Filter "^geomodwater" -QuitOn "geomodwater_hurtcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
+$T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
+map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
+	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in blast settle swim swimcheck loadcheck dry drycheck hurt hurtcheck; do
+for p in blast settle swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
-# (blast, settle, swim and swimcheck run twice, water then slime: every verdict line 0 failed)
+# (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)
 bad=$(grep -aEc "^geomodwater_[a-z]+: [0-9]+ passed, [1-9][0-9]* failed" <<<"$log")
 check $([ "$bad" = "0" ] && echo 1 || echo 0) "every phase's verdict 0 failed ($bad not)"
 if [ "$2" = "--shots" ]; then

@@ -49,6 +49,8 @@ struct TestState
     double     level = 0.0;
     glm::dvec3 hit{0.0}, normal{1.0, 0.0, 0.0}; // the wall blasted, its face's normal (out of it)
     glm::dvec3 under{0.0};                      // a carved point under the surface (liquid once settled)
+    glm::dvec3 air{0.0};                        // (lip) the map's own air behind the wall, under the surface
+    double     behind = 0.0;                    // (lip) how far into the wall that air is
     int        frames = 0;
     int        cells  = 0;
     za::U32    hash   = 0;
@@ -113,9 +115,9 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
 }
 
 // A breakable wall at `p` along the 8 ways round (its face within 384): its hit point and normal.
-bool wallFrom(const glm::dvec3& p, glm::dvec3& hit, glm::dvec3& normal)
+bool wallFrom(const glm::dvec3& p, glm::dvec3& hit, glm::dvec3& normal, int first = 0, int* way = nullptr)
 {
-    for (int k = 0; k < 8; ++k)
+    for (int k = first; k < 8; ++k)
     {
         const glm::dvec3 dir{glm::cos(k * 0.785398), glm::sin(k * 0.785398), 0.0};
         const trace_t    tr = worldtrace::serverLine(glm::vec3{p}, glm::vec3{p + dir * 384.0});
@@ -133,13 +135,18 @@ bool wallFrom(const glm::dvec3& p, glm::dvec3& hit, glm::dvec3& normal)
         }
         hit    = h;
         normal = n;
+        if (way)
+        {
+            *way = k;
+        }
         return true;
     }
     return false;
 }
 
-// A wall under a liquid of `kind`'s surface (24 under it), the wall going on over the surface.
-bool findLiquidWall(int kind)
+// A wall under a liquid of `kind`'s surface (24 under it), the wall going on over the surface. `lip`: one with the
+// map's own air behind it within 128 (a lower room: the flood blasted through to it holds at its lip).
+bool findLiquidWall(int kind, bool lip = false)
 {
     const qmodel_t* w = sv.worldmodel;
     for (int i = 1; i <= w->numleafs; ++i)
@@ -156,20 +163,51 @@ bool findLiquidWall(int kind)
         {
             continue;
         }
-        const double     level = levelOver(mid, kind);
-        const glm::dvec3 p{mid.x, mid.y, level - 24.0};
-        glm::dvec3       hit{0.0}, n{0.0};
-        if (compiled(p) != kind || !wallFrom(p, hit, n) || compiled(hit + n * 4.0) != kind ||
-            compiled(hit - n * 24.0 + glm::dvec3{0.0, 0.0, 40.0}) != CONTENTS_SOLID ||
-            compiled(hit + n * 8.0 + glm::dvec3{0.0, 0.0, 40.0}) != CONTENTS_EMPTY)
+        const double level = levelOver(mid, kind);
+        // (lip: the walls at 24 and 48 under the surface, each way round; else the first at 24)
+        for (int depth = 24; depth <= (lip ? 48 : 24); depth += 24)
         {
-            continue;
+            const glm::dvec3 p{mid.x, mid.y, level - depth};
+            glm::dvec3       hit{0.0}, n{0.0};
+            for (int way = 0; way < 8 && compiled(p) == kind && wallFrom(p, hit, n, way, &way); ++way)
+            {
+                if (compiled(hit + n * 4.0) != kind ||
+                    compiled(hit - n * 24.0 + glm::dvec3{0.0, 0.0, 40.0}) != CONTENTS_SOLID ||
+                    compiled(hit + n * 8.0 + glm::dvec3{0.0, 0.0, 40.0}) != CONTENTS_EMPTY)
+                {
+                    if (!lip)
+                    {
+                        break;
+                    }
+                    continue;
+                }
+                if (lip)
+                {
+                    ts.behind = 0.0;
+                    for (double d = 32.0; d <= 160.0 && ts.behind == 0.0; d += 8.0)
+                    {
+                        if (compiled(hit - n * d) == CONTENTS_EMPTY && compiled(hit - n * (d + 8.0)) == CONTENTS_EMPTY)
+                        {
+                            ts.behind = d;
+                            ts.air    = hit - n * (d + 8.0);
+                        }
+                        else if (compiled(hit - n * d) != CONTENTS_SOLID)
+                        {
+                            break; // (a liquid or sky behind)
+                        }
+                    }
+                    if (ts.behind == 0.0)
+                    {
+                        continue;
+                    }
+                }
+                ts.kind   = kind;
+                ts.level  = level;
+                ts.hit    = hit;
+                ts.normal = n;
+                return true;
+            }
         }
-        ts.kind   = kind;
-        ts.level  = level;
-        ts.hit    = hit;
-        ts.normal = n;
-        return true;
     }
     return false;
 }
@@ -275,7 +313,9 @@ QVR_DEBUG_CMD void test_f()
         const char* k    = Cmd_Argc() > 2 ? Cmd_Argv(2) : "water";
         const int   kind = !strcmp(k, "slime") ? CONTENTS_SLIME : !strcmp(k, "lava") ? CONTENTS_LAVA : CONTENTS_WATER;
         ts.under         = glm::dvec3{0.0};
-        if (t.check(findLiquidWall(kind), name, va("a wall under a %s surface", k)))
+        // (`blast <kind> lip`: through a wall with air behind it, under the surface: a lower room)
+        const bool lip = Cmd_Argc() > 3 && !strcmp(Cmd_Argv(3), "lip");
+        if (t.check(findLiquidWall(kind, lip), name, va("a wall under a %s surface%s", k, lip ? ", air behind it" : "")))
         {
             Con_Printf("geomodwater: %s wall at (%.0f %.0f %.0f) normal (%.2f %.2f) surface %.1f\n",
                        k,
@@ -286,7 +326,7 @@ QVR_DEBUG_CMD void test_f()
                        ts.normal.y,
                        ts.level);
             // (a second blast, `blast <kind> 2`, deeper in the first's crater: room for the player in a narrow one)
-            const int blasts = Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 1;
+            const int blasts = lip ? static_cast<int>(ts.behind / 24.0) + 2 : Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 1;
             for (int i = 0; i < blasts; ++i)
             {
                 const blastcarve::Outcome out = blastAt(ts.hit - ts.normal * (24.0 * i), ts.normal, 240.f);
@@ -327,6 +367,59 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.polys > 0, name, "its surface's polygons made");
         ts.cells = s.cells;
         ts.hash  = s.hash;
+    }
+    else if (!strcmp(phase, "lipcheck"))
+    {
+        // Blasted through to the lower room: the flood held at the lip, nothing past it (the room, the tunnel over it).
+        const Stats s = stats();
+        if (waitFor(s.builds > ts.builds && s.rising == 0, 300, phase))
+        {
+            return;
+        }
+        int wetOver = 0, wetUnder = 0, dryUnder = 0, open = 0;
+        for (double d = 0.0; d <= ts.behind; d += 4.0)
+        {
+            for (double z = -64.0; z <= 22.0; z += 4.0)
+            {
+                const glm::dvec3 q = ts.hit - ts.normal * (d + 2.0) + glm::dvec3{0.0, 0.0, z};
+                if (q.z >= ts.level - 2.0 || compiled(q) != CONTENTS_SOLID || now(q) == CONTENTS_SOLID)
+                {
+                    continue;
+                }
+                ++open;
+                const bool wet = now(q) == ts.kind;
+                if (q.z > s.lip + 8.0)
+                {
+                    wetOver += wet ? 1 : 0;
+                }
+                else if (q.z < s.lip - 8.0)
+                {
+                    (wet ? wetUnder : dryUnder)++;
+                }
+            }
+        }
+        Con_Printf(
+            "geomodwater: lip spills=%d level %.1f (surface %.1f) cells=%d ms=%.2f (gather %.2f) job=%.2f hash=%08x; tunnel open %d, "
+            "over the lip wet %d, under it wet %d dry %d; the room's air %d\n",
+            s.spills,
+            s.lip,
+            ts.level,
+            s.cells,
+            s.ms,
+            s.gatherMs,
+            s.jobMs,
+            s.hash,
+            open,
+            wetOver,
+            wetUnder,
+            dryUnder,
+            now(ts.air));
+        t.check(open > 0, name, "the tunnel through to the room open");
+        t.check(s.spills >= 1 && s.lip < ts.level - 4.0, name, "the flood held at a lip under the surface");
+        t.check(wetOver == 0, name, "nothing over the lip filled");
+        t.check(dryUnder * 10 <= wetUnder, name, "(almost) all under the lip filled");
+        t.check(now(ts.air) == CONTENTS_EMPTY, name, "the room's air stays air");
+        t.check(s.ms <= 0.5, name, va("the main thread's cost %.2f ms (at most 0.5)", s.ms));
     }
     else if (!strcmp(phase, "swim"))
     {
