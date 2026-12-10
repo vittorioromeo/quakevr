@@ -1349,6 +1349,12 @@ QVR_DEBUG_CMD void test_f()
         player->v.v_angle[1]                        = player->v.angles[1];
         player->v.fixangle                          = 1.f;
         SV_LinkEdict(player, false);
+        Con_Printf("geomod: place at %.1f %.1f %.1f yaw %.1f thick %.1f\n",
+                   at.x,
+                   at.y,
+                   at.z + 1.0,
+                   static_cast<double>(player->v.angles[1]),
+                   wall.thick); // (a remote player put there: mp_test.py geomod)
         t.check(!move(at, at, player->v.mins, player->v.maxs, MOVE_NORMAL, player).startsolid,
                 name,
                 back ? "the player stands behind the hole" : "the player stands before the hole");

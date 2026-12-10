@@ -20,6 +20,7 @@
 #include "cmd.h"
 #include "progs.h"
 #include "server.h"
+#include "client.h"
 #include "console.h"
 #include "gl_model.h"
 #include "world.h"
@@ -1771,14 +1772,16 @@ namespace
 
 mem::Cache<Carved> carved{"hull carved", mem::MapChange}; // seat-shared: the server's world carved (one world)
 
-// The server's map as brushes (null without one), the carve's state made for them when they are another world's.
+// The carved map as brushes (null without one: carvedWorldModel's), the carve's state made for them when they are
+// another world's.
 const Brushes* serverBrushes()
 {
-    if (!sv.active || !sv.worldmodel)
+    qmodel_t* const carvedWorld = carvedWorldModel();
+    if (!carvedWorld)
     {
         return nullptr;
     }
-    const Brushes* b = worldBrushes(sv.worldmodel);
+    const Brushes* b = worldBrushes(carvedWorld);
     if (!b || b->subs.empty())
     {
         return nullptr;
@@ -1920,7 +1923,7 @@ int boxInCarved(const Carved& c, int brush, const glm::dvec3& p, const glm::dvec
 // The world's leaf at p: its key in leafBrush (-1: none) and its contents.
 int leafAt(const Brushes& b, const glm::dvec3& p, int& contents)
 {
-    const mplane_t* planes = sv.worldmodel->hulls[0].planes;
+    const mplane_t* planes = carvedWorldModel()->hulls[0].planes; // (b: its brushes)
     int             num    = b.subs[0].head;
     int             key    = -1;
     while (num >= 0)
@@ -1939,6 +1942,15 @@ int leafAt(const Brushes& b, const glm::dvec3& p, int& contents)
 }
 
 } // namespace
+
+qmodel_t* carvedWorldModel()
+{
+    if (sv.active)
+    {
+        return sv.worldmodel;
+    }
+    return cls.state == ca_connected && cl.worldmodel ? cl.worldmodel : nullptr;
+}
 
 int worldSolidCount()
 {
@@ -2001,10 +2013,11 @@ int worldSolidAt(const glm::dvec3& p, int& contents)
 
 void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
 {
-    lo = hi = glm::dvec3{0.0};
-    if (sv.worldmodel && sv.worldmodel->numsubmodels > 0)
+    lo = hi               = glm::dvec3{0.0};
+    const qmodel_t* world = carvedWorldModel();
+    if (world && world->numsubmodels > 0)
     {
-        const dmodel_t& w = sv.worldmodel->submodels[0];
+        const dmodel_t& w = world->submodels[0];
         lo                = glm::dvec3{w.mins[0], w.mins[1], w.mins[2]} - 64.0; // (addSubModel's and build's margin)
         hi                = glm::dvec3{w.maxs[0], w.maxs[1], w.maxs[2]} + 64.0;
     }
@@ -2015,6 +2028,7 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     const Brushes* b = serverBrushes();
     if (!b)
     {
+        carved.boxes.clear(); // (nothing carved: a remote client's next map, its brushes not made yet)
         return;
     }
     carved.pieces.planes.clear();
@@ -2073,7 +2087,8 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
 
 bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
 {
-    if (carved.boxes.empty() || !sv.worldmodel || carved.clipnodes != sv.worldmodel->hulls[0].clipnodes)
+    const qmodel_t* world = carvedWorldModel();
+    if (carved.boxes.empty() || !world || carved.clipnodes != world->hulls[0].clipnodes)
     {
         return false;
     }
@@ -2096,7 +2111,7 @@ bool carvedTrace(const glm::vec3& start, const glm::vec3& mins, const glm::vec3&
     {
         return false;
     }
-    trace = boxTrace(*b, sv.worldmodel->hulls[0], b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips)
+    trace = boxTrace(*b, carvedWorldModel()->hulls[0], b->subs[0].head, start, mins, maxs, end, 0, nullptr, nullptr, &carved, clips)
                 .trace;
     return true;
 }

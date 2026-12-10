@@ -744,6 +744,10 @@ nextmsg:
 					ret = 1; // QVR: a test punch, the same (B8c)
 				else if (q_strcasecmp(s, "vr_mapcheck_ask") == 0)
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
+				else if (q_strcasecmp(s, "vr_geomod_replica") == 0)
+					ret = 1; // QVR: a joining client replays the carved world's edits (vr_geomod_net.cpp)
+				else if (q_strncasecmp(s, "vr_geomod_resend ", 17) == 0)
+					ret = 1; // QVR: ... and asks for an edit's pieces as they are (its replay came out otherwise)
 				else if (q_strncasecmp(s, "vr_toolact ", 11) == 0)
 					ret = 1; // QVR: a toolgun action, served for him (holding the toolgun) or refused (vr_toolact.cpp, toolsync)
 

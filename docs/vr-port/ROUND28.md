@@ -165,3 +165,25 @@ Details and the before/after table: DEFORMATION.md, "Perf notes: the explosion h
   system, `vr_geomodx_test perf/perfcheck`, and `Misc/quakevr/geomodperf_test.sh` (budget 100 ms, a regression guard: a busy machine stalls a frame 20-60 ms).
 - **Not done:** the 2 ms goal. Left: the bake slice, 3 ms a frame (`worldLight` is not thread-safe), rubble spawn
   4-9 ms, uploads 2-5 ms, a big promote 4-12 ms, cut 1-4 ms, merge 1-3 ms.
+
+## geomodD: multiplayer clients replay the carves (2026-12-10, branch agent/geomodD)
+
+- His words: "telling the multiplayer clients when and where a hole was created, so that they can replicate it".
+- A host (listen or dedicated) records each carved-world edit: a promote's box, a cut's polyhedron, a crater's merge
+  region, the ids of the world pieces it made and a checksum of them and of those it removed (`vr_geomod_net.cpp`).
+  Each remote client asks at its signon (`vr_geomod_replica`) and gets every record in order, reliable
+  (`QVR_SVC_GEOMOD` 69). It makes the same edit on its own copy of the map: its pieces as runtime brushes without
+  entities (drawn by the replica, baked by its own light), the discard boxes, the PVS openings and the carved collision.
+  A late joiner gets the whole history first.
+- The server sends a replaying client no world piece as an entity (before: every piece every frame).
+- A checksum that differs: said on the console, the replay undone, that edit's pieces asked for (`vr_geomod_resend`)
+  and taken as they are. Later edits wait for them. A saved game's pieces are sent as they are.
+- A remote client's prediction meets the carved world (the map less the promoted brushes, and the pieces): walking
+  through a hole no longer snaps. Rubble is thrown by each client from the cut's record, with its own rubble settings.
+- Test: `mp_test.py geomod` (in the suite), 24/0 (B throws the rubble, late joiner C none). A listen host carves (a cylinder, a scripted blast, a rocket and a
+  grenade); B has the same pieces (hash, 14 records, 3.4 KB). The server sent B 0 piece entities (the host's own
+  client got about 25,000 over the run). A forced mismatch takes the fallback. A late joiner has the same hash. B walks
+  through the hole with 150 ms lag: corrections max 0.0 units; with the compiled world predicted (`vr_geomod_net
+  predict 0`, the red run) 85 units. Screenshots of host and client. geomod_test 14/0, geomodx_test 11/0, mp_coop,
+  bandwidth, version, predict, changelevel_signon pass.
+- Debug > World and Physics: Carved World in Multiplayer (`vr_geomod_net stats; hash`), Mismatch the Next Carve Replay.

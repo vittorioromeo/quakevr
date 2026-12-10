@@ -20,6 +20,8 @@
 
 #include <glm/vec3.hpp>
 
+#include "Zancle/Container/Vector.hpp"
+
 struct texture_s; // (gl_model.h)
 
 namespace qvr::geomod
@@ -58,6 +60,11 @@ void prepare();
 [[nodiscard]] int      boxCount();
 void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] unsigned version();
+// The boxes as lo, hi pairs, and the boxes set to a list (each world brush meeting one promoted again, the collision's
+// carve made again): a remote client's replica (vr_geomod_net.cpp: its rollback, the server's pieces taken as they are)
+// and a saved game's load.
+[[nodiscard]] const za::Vector<glm::dvec3>& boxList();
+void                                        setBoxes(const za::Vector<glm::dvec3>& boxes);
 
 // Whether one of the sky's brushes meets lo..hi (an explosion carves no wall with sky in it: vr_blastcarve.cpp).
 [[nodiscard]] bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi);

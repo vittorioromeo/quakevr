@@ -343,10 +343,26 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
 // The entity of brush `e` placed at its model (made if it has none).
 bool placeEntity(Entry& e)
 {
-    const progs::ServerVm vm;
-    char                  name[MAX_QPATH];
+    char name[MAX_QPATH];
     q_snprintf(name, sizeof(name), "%s%d", modelPrefix, e.brush.id);
-    int index = -1;
+    if (!sv.active)
+    {
+        // A remote client's replica of the carved world (vr_geomod_net.cpp): its model alone (no server, no entity;
+        // the replica draws it).
+        qmodel_t* mod = Mod_ForName(name, false);
+        if (!mod)
+        {
+            return false;
+        }
+        if (e.model != mod)
+        {
+            e.model = mod;
+            apply(mod, e.built.get(), e.brush.id);
+        }
+        return true;
+    }
+    const progs::ServerVm vm;
+    int                   index = -1;
     for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
     {
         if (!ZA_STRCMP(sv.model_precache[i], name))
@@ -1292,16 +1308,51 @@ namespace
 {
 // The entity create gives the next brush instead of a new one (restoreAfterLoad: the saved game's), 0: a new one.
 int adoptEdict = 0;
+// The carved world's replication (vr_geomod_net.cpp): the journal kept while one is set, and a remote client's replica
+// making its brushes (no server: models alone).
+Journal* journal = nullptr; // seat-shared: the main thread's edits (one registry)
+bool     replica = false;   // seat-shared: the remote client's replay (one registry)
+
+[[nodiscard]] bool canMake()
+{
+    return (sv.active && sv.worldmodel) || (replica && !sv.active && cl.worldmodel);
+}
 } // namespace
+
+void setJournal(Journal* j)
+{
+    journal = j;
+}
+
+void setReplica(bool on)
+{
+    replica = on;
+}
+
+bool modelOf(int id, qmodel_t*& model, glm::vec3& origin)
+{
+    const Entry* e = entryOf(id);
+    if (!e || !e->model || !e->built)
+    {
+        return false;
+    }
+    model  = e->model;
+    origin = e->built->origin;
+    return true;
+}
 
 int create(const Brush& b, int wantId)
 {
     QVR_CARVE_PERF(Create);
     const int adopt = adoptEdict;
     adoptEdict      = 0;
-    if (!sv.active || !sv.worldmodel)
+    if (!canMake())
     {
         return 0;
+    }
+    if (journal && journal->nextId < journal->ids.size())
+    {
+        wantId = journal->ids[journal->nextId++]; // (a replica's: the server's id for it)
     }
     if (const char* why = invalid(b))
     {
@@ -1345,6 +1396,10 @@ int create(const Brush& b, int wantId)
     }
     recordUndo(UndoStep::Kind::Made, id, nullptr);
     nav::addBrushObstacle(e.brush); // (M3: the brush's footprint out of the navmesh's tiles, DEFORMATION.md)
+    if (journal)
+    {
+        journal->made.pushBack(e.brush);
+    }
     return id;
 }
 
@@ -1425,6 +1480,10 @@ bool remove(int id)
     const int num = e->edict;
     nav::removeBrushObstacle(id); // (M3: the brush's footprint back into the navmesh's tiles)
     recordUndo(UndoStep::Kind::Removed, id, &e->brush);
+    if (journal)
+    {
+        journal->removed.pushBack(e->brush);
+    }
     e->edict = 0; // (its entity's free below finds no brush: edictFreed)
     rebuild(*e, true);
     upload(id - 1, e);
@@ -2174,6 +2233,15 @@ namespace
 {
 // Forgotten with the server's world (vr_mem.hpp's resets): the boxes made in the game, the map's.
 mem::Reset serverWorldReset{"brushes", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
+// ... and with a remote client's (no server here: its replica of the carved world's pieces, vr_geomod_net.cpp).
+void resetReplica()
+{
+    if (!sv.active)
+    {
+        reset();
+    }
+}
+mem::Reset clientStateReset{"brushes replica", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
 } // namespace
 
 void edictFreed(int num)
@@ -2246,7 +2314,8 @@ void frame()
         }
     }
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
-    if (vr_brush_bake.value == 0.f || sv.worldmodel != cl.worldmodel)
+    if (vr_brush_bake.value == 0.f ||
+        (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)
     {
         return;
     }

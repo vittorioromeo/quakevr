@@ -49,6 +49,9 @@ extern "C"
     // ... and a carved world's piece (the crater's walls, wherever they stand), or an entity with no leaf in a crater
     // the client's PVS `pvs` sees (vr_geomod_vis.cpp).
     int VR_GeomodSendPastPVS(edict_t* ent, const unsigned char* pvs);
+    // ... but a world piece is not sent to a remote client that replays the carves (its own pieces: vr_geomod_net.cpp),
+    // the client `clent`.
+    int VR_GeomodHiddenFrom(const edict_t* ent, const edict_t* clent);
     // SV_FatPVS, PF_newcheckclient: a view's PVS (`bytes`) at `org` opened through the carved world's boxes, in place
     // (vr_geomod_vis.cpp: in a crater, what its open leaves see; a room, the room behind a hole).
     void VR_GeomodFatPVS(const float* org, unsigned char* fat, int bytes, const struct qmodel_s* world);

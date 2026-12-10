@@ -150,6 +150,22 @@ bool faceLight(int id, int face, double& mean, bool& baked);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
 
+// The carved world's replication (vr_geomod_net.cpp). While a journal is set, each brush made is added to `made` (as
+// made: its id in), each removed to `removed` (as it was), and the next made take `ids` in order (a remote client's
+// replay: the server's ids; empty: their own). A replica (a remote client, no server here) makes brushes while
+// setReplica is on: their models alone, no entity (the replica draws them).
+struct Journal
+{
+    za::Vector<Brush> made;
+    za::Vector<Brush> removed;
+    za::Vector<int>   ids;
+    za::SizeT         nextId{0};
+};
+void setJournal(Journal* j); // null: none
+void setReplica(bool on);
+// A brush's model and its origin (its model's space's place in the world); false: no such brush, or no model yet.
+bool modelOf(int id, qmodel_t*& model, glm::vec3& origin);
+
 // The map's textures a brush may use (the world's; no sky, liquids or animated frames past the first), and whether one is.
 [[nodiscard]] int        textureCount();
 [[nodiscard]] texture_t* textureAt(int i);

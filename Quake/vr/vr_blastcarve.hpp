@@ -62,6 +62,11 @@ enum class Outcome : int
 // that alone: nothing is carved). The server's VM current.
 Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore);
 
+// The world pieces meeting lo..hi merged where two make one convex brush with the same looks (the originals removed,
+// the merged made); how many brushes fewer. A crater's step before and after its cut; a remote client's replay of it
+// (vr_geomod_net.cpp).
+int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
+
 // Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
 void serverFrame();
 // Every queued crater carved now (the self-test).

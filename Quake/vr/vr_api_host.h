@@ -73,6 +73,7 @@ extern "C"
                                              // server's map package joins again (vr_mpdownload.cpp)
     void VR_MpWritePackage(
         struct sizebuf_s* msg); // SV_SendServerinfo, to a remote client: QVR_SVC_PACKAGE, the server's map package (vr_mpdownload.cpp)
+    void VR_GeomodNetAsk(void); // CL_SignonReply 2: a remote client replays the carved world (vr_geomod_net.cpp)
     void VR_MapCheckAsk(void); // CL_SignonReply 2: a Quake VR server's map files asked for (QVR_SVC_MAPCHECK; vr_mapcheck.cpp)
     void VR_MapCheckSignedOn(void); // CL_SignonReply 4: an ask never answered (an older server) said
     // (B13) The server browser (vr_serverbrowser.cpp; menu.c's server list, Multiplayer > Join Game > Server Browser): the
