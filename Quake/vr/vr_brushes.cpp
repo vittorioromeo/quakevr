@@ -634,7 +634,8 @@ void layOut(const Entry& e, LaidLight& out)
 // ... taken by its brush, its bake queued (main thread).
 void applyLight(Entry& e, LaidLight&& laid)
 {
-    e.fullBake   = false;
+    e.fullBake = false;
+    e.fadeFrom.clear(); // (a new layout: a fade of the old one's light ends)
     e.maps       = ZA_MOVE(laid.maps);
     e.texels     = ZA_MOVE(laid.texels);
     e.lightReady = true;
@@ -3061,8 +3062,9 @@ void bakeFades()
     {
         const int id = registry.fading[i];
         Entry*    e  = entryOf(id);
-        if (!e || e->fadeFrom.empty() || e->fadeFrom.size() != e->texels.light.size())
+        if (!e || e->fadeFrom.empty() || e->fadeFrom.size() != e->texels.light.size() || e->dirty || !e->lightReady)
         {
+            // (gone, ended, or its slot to be written whole: its light as it is now)
             if (e)
             {
                 e->fadeFrom.clear();
