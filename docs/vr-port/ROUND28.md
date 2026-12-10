@@ -326,3 +326,7 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   cut nothing past it); vrstart `dig down`/`dig px` loose (the containment checks: the dig breaks into the open air or
   uses the map's room for brushes, ~900, before any bedrock). Also dug into each of e1m1's 34 test walls (`dig <i>
   loose`): no line or box left the map. The screenshot: the nx tunnel's end is the rock texture (fullbright: dark there).
+  `geomodx_test big` now blasts wall 2 or the next with room behind it and a flat floor: a listen host's wall 2
+  (mp_geomod) is 16 units from e1m1's -y edge, where a box 12 units in would stand past the map (the void the fix
+  closes). geomodx_test 11/0, geomod_test 14/0, geomodsave_test 37/0, worldholes_test 6/0, permdecal_test PASS,
+  mp_test.py geomod 24/0 (before the merge of next).
