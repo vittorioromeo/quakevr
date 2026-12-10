@@ -92,6 +92,7 @@ extern cvar_t vr_bot_freeze;
 extern cvar_t vr_brush_shade;
 extern cvar_t vr_brush_bake;
 extern cvar_t vr_brush_bake_report;
+extern cvar_t vr_brush_bake_world;
 extern cvar_t vr_brush_autoload;
 
 } // namespace qvr

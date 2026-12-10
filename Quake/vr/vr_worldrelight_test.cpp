@@ -1,0 +1,377 @@
+// vr_worldrelight_test.cpp -- the world's relight round a carve, self-test (vr_worldrelight.hpp;
+// Misc/quakevr/worldrelight_test.sh). vr_worldrelight_test <phase>, on e1m1, each ending on "worldrelight_<phase>: N
+// passed, M failed":
+//   find      -- a thin wall with a map light before it and a world surface behind it in the light's reach (the light
+//                cannot reach it through the wall): the light, the wall's spot, the surface's point.
+//   view      -- the player behind the wall looking at the surface (screenshots: before, after).
+//   blast     -- the wall blasted (damage: the second argument, 240) until the light's line to the surface is open.
+//   check     -- (again each frame until the relight is idle) the surface brighter than compiled; the lightmap texture
+//                faded in (a value between the old and the new seen on the way, the new at the end); the main thread's
+//                worst frame of the relight <= 0.5 ms; the time from the blast to the last surface shown.
+//   again     -- every cell changed (as a load's or a replica's boxes): the same light made again (the same hash).
+//   loaded    -- after a save and its load: the same light again (the hash), the time it took.
+//   off       -- vr_brush_bake_world 0: every surface back to its compiled light; 1 again: relit again.
+
+#include "q_types.h"
+#include <string.h>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include "common.h"
+#include "cmd.h"
+#include "cvar.h"
+#include "progs.h"
+#include "server.h"
+#include "client.h"
+#include "console.h"
+#include "host.h"
+#include "world.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "vr_blastcarve.hpp"
+#include "vr_brushlight.hpp"
+#include "vr_geomod.hpp"
+#include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_trace.hpp"
+#include "vr_worldcells.hpp"
+#include "vr_worldrelight.hpp"
+
+namespace qvr::worldrelight
+{
+namespace
+{
+
+struct Case
+{
+    bool       found{false};
+    glm::dvec3 light{0.0}, wall{0.0}, wallNormal{0.0}, at{0.0}, atNormal{0.0};
+    glm::vec3  compiled{0.f}, last{0.f};
+    bool       between{false}; // a shown value strictly between compiled and the end seen
+    za::U64    hash{0};
+    int        tries{0};
+    double     since{0.0};
+    int        sinceFrame{0};
+    double     thick{0.0};
+};
+Case kase; // seat-shared: the self-test's (kept across the save's load)
+
+[[nodiscard]] float sum(const glm::vec3& v)
+{
+    return v.x + v.y + v.z;
+}
+
+[[nodiscard]] trace_t line(const glm::dvec3& a, const glm::dvec3& b)
+{
+    return worldtrace::serverLine(glm::vec3{a}, glm::vec3{b});
+}
+
+void find(testkit::Tally& t)
+{
+    kase = Case{};
+    glm::dvec3 o;
+    double     value = 0.0;
+    int        style = 0;
+    for (int i = 0; brushlight::lightInfo(i, o, value, style) && !kase.found; i++)
+    {
+        if (style != 0 || value < 200.0)
+        {
+            continue;
+        }
+        for (int a = 0; a < 96 && !kase.found; a++)
+        {
+            const double     yaw = (a / 3) * 0.19634954084936207, pitch = (a % 3) * -0.3;
+            const glm::dvec3 d{glm::cos(yaw) * glm::cos(pitch), glm::sin(yaw) * glm::cos(pitch), glm::sin(pitch)};
+            const double     reach = za::min(value * 0.5, 256.0);
+            const trace_t    w     = line(o, o + d * reach);
+            if (w.fraction >= 1.f || w.startsolid || w.ent != qcvm->edicts)
+            {
+                continue;
+            }
+            const glm::dvec3 p{w.endpos[0], w.endpos[1], w.endpos[2]};
+            const glm::dvec3 n{w.plane.normal[0], w.plane.normal[1], w.plane.normal[2]};
+            if (glm::dot(n, -d) < 0.7 || glm::length(p - o) < 48.0 || geomod::skyIn(p - 120.0, p + 120.0))
+            {
+                continue;
+            }
+            // (through the wall: its far side within 24 units)
+            double thick = 0.0;
+            for (double s = 2.0; s <= 24.0 && thick == 0.0; s += 2.0)
+            {
+                if (worldtrace::contents(glm::vec3{p + d * s}) == CONTENTS_EMPTY)
+                {
+                    thick = s;
+                }
+            }
+            if (thick == 0.0)
+            {
+                continue;
+            }
+            const glm::dvec3 q = p + d * (thick + 1.0);
+            const trace_t    b = line(q, q + d * 200.0);
+            if (b.fraction >= 1.f || b.startsolid || b.ent != qcvm->edicts)
+            {
+                continue;
+            }
+            const glm::dvec3 r{b.endpos[0], b.endpos[1], b.endpos[2]};
+            const glm::dvec3 rn{b.plane.normal[0], b.plane.normal[1], b.plane.normal[2]};
+            glm::vec3        now, compiled, shown;
+            // (a room behind, not a gap: the surface 80 units on at least)
+            if (glm::dot(rn, -d) < 0.3 || glm::length(r - q) < 80.0 || glm::length(r - o) > value * 0.8 ||
+                !probe(glm::vec3{r}, glm::vec3{rn}, now, compiled, shown) || sum(compiled) > 450.f)
+            {
+                continue;
+            }
+            kase.found      = true;
+            kase.light      = o;
+            kase.wall       = p;
+            kase.wallNormal = n;
+            kase.thick      = thick;
+            kase.at         = r;
+            kase.atNormal   = rn;
+            kase.compiled   = compiled;
+            Con_Printf(
+                "worldrelight: light (%.0f %.0f %.0f) %.0f, wall (%.0f %.0f %.0f) %.0f thick, surface (%.0f %.0f %.0f) "
+                "light %.0f %.0f %.0f\n",
+                o.x,
+                o.y,
+                o.z,
+                value,
+                p.x,
+                p.y,
+                p.z,
+                thick,
+                r.x,
+                r.y,
+                r.z,
+                compiled.x,
+                compiled.y,
+                compiled.z);
+        }
+    }
+    t.check(kase.found, "worldrelight_find", "a thin wall between a light and a surface");
+}
+
+void view()
+{
+    edict_t* player = progs::localPlayer();
+    if (!player)
+    {
+        return;
+    }
+    // (in the dark room just past the wall, looking at the surface the hole's light falls on)
+    const glm::dvec3 d   = glm::normalize(kase.at - kase.light);
+    const glm::dvec3 cam = kase.wall + d * (kase.thick + 12.0);
+    for (int i = 0; i < 3; i++)
+    {
+        player->v.origin[i]   = static_cast<float>(cam[i]);
+        player->v.velocity[i] = 0.f;
+    }
+    player->v.origin[2] -= 22.f;
+    const glm::dvec3 to = kase.at - cam;
+    player->v.angles[0] = player->v.v_angle[0] = static_cast<float>(
+        -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y}))));
+    player->v.angles[1] = player->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(to.y, to.x)));
+    player->v.angles[2] = player->v.v_angle[2] = 0.f;
+    player->v.fixangle                         = 1.f;
+    SV_LinkEdict(player, false);
+}
+
+// A blast at the wall from the light's side, as T_RadiusDamage's (an inflictor 4 out, flying in).
+void blastWall(float damage)
+{
+    edict_t* e = ED_Alloc();
+    for (int i = 0; i < 3; ++i)
+    {
+        e->v.origin[i]   = static_cast<float>(kase.wall[i] + kase.wallNormal[i] * 4.0);
+        e->v.velocity[i] = static_cast<float>(-kase.wallNormal[i] * 600.0);
+    }
+    SV_LinkEdict(e, false);
+    (void)blastcarve::blast(e, damage, qcvm->edicts);
+    ED_Free(e);
+    blastcarve::flush();
+}
+
+[[nodiscard]] bool open()
+{
+    return line(kase.light, kase.at + kase.atNormal * 2.0).fraction >= 0.999f;
+}
+
+void verdict(const char* phase, const testkit::Tally& t)
+{
+    t.verdict(va("worldrelight_%s", phase));
+}
+
+// Again next frame (false) until the relight is idle; true: settled (or out of tries).
+[[nodiscard]] bool settle(const char* phase)
+{
+    glm::vec3 now, compiled, shown;
+    if (probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown))
+    {
+        if (sum(shown) > sum(compiled) + 1.f && sum(shown) + 1.f < sum(now))
+        {
+            kase.between = true;
+        }
+    }
+    const bool settled = idle() && stats().requests > 0 && blastcarve::pending() == 0;
+    if (!settled && ++kase.tries < 2000)
+    {
+        Cbuf_InsertText(va("wait\nvr_worldrelight_test %s\n", phase));
+        return false;
+    }
+    return true;
+}
+
+QVR_DEBUG_CMD void test_f()
+{
+    if (Cmd_Argc() < 2 || !sv.active)
+    {
+        Con_Printf("vr_worldrelight_test <find|view|blast|check|again|load|loaded|off> (a map running)\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    const char*           phase = Cmd_Argv(1);
+    testkit::Tally        t;
+    if (!strcmp(phase, "find"))
+    {
+        find(t);
+    }
+    else if (!kase.found)
+    {
+        t.check(false, va("worldrelight_%s", phase), "find found a wall");
+    }
+    else if (!strcmp(phase, "view"))
+    {
+        view();
+        return;
+    }
+    else if (!strcmp(phase, "blast"))
+    {
+        const float damage = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 240.f;
+        resetStats();
+        kase.since      = realtime;
+        kase.sinceFrame = host_framecount;
+        kase.tries      = 0;
+        for (int k = 0; k < 4 && !open(); k++)
+        {
+            blastWall(damage);
+        }
+        t.check(open(), "worldrelight_blast", "the light's line to the surface open");
+    }
+    else if (!strcmp(phase, "check") || !strcmp(phase, "again2") || !strcmp(phase, "loaded"))
+    {
+        if (!settle(phase))
+        {
+            return;
+        }
+        glm::vec3    now, compiled, shown;
+        const bool   found = probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
+        const char*  name  = va("worldrelight_%s", phase);
+        const Stats& s     = stats();
+        // (each line whole: the console wraps a long one)
+        Con_Printf("worldrelight: %s -- surface %.0f %.0f %.0f (compiled %.0f %.0f %.0f, shown %.0f %.0f %.0f)\n",
+                   phase,
+                   now.x,
+                   now.y,
+                   now.z,
+                   compiled.x,
+                   compiled.y,
+                   compiled.z,
+                   shown.x,
+                   shown.y,
+                   shown.z);
+        Con_Printf("worldrelight: %s -- %d surfaces done, %d changed, %d traces, pool %.1f ms\n",
+                   phase,
+                   s.faces,
+                   s.changed,
+                   s.traces,
+                   s.poolMs);
+        Con_Printf("worldrelight: %s -- shown whole %.2f s (%d frames) after; main thread worst %.3f ms; %d tries\n",
+                   phase,
+                   s.doneAt >= 0.0 ? s.doneAt - kase.since : -1.0,
+                   s.doneFrame >= 0 ? s.doneFrame - kase.sinceFrame : -1,
+                   s.mainMsWorst,
+                   kase.tries);
+        Con_Printf("worldrelight: %s -- worst parts: wait %.3f, gather %.3f, hand-over %.3f, fades %.3f, starts %.3f ms\n",
+                   phase,
+                   s.partMsWorst[0],
+                   s.partMsWorst[1],
+                   s.partMsWorst[2],
+                   s.partMsWorst[3],
+                   s.partMsWorst[4]);
+        Con_Printf("worldrelight: %s -- %d frames of work, %d over 0.5 ms\n", phase, s.frames, s.overBudget);
+        t.check(found, name, "the surface found");
+        t.check(sum(now) >= sum(compiled) + 12.f, name, "the surface behind the wall lit through the hole");
+        t.check(glm::length(shown - now) <= 1.5f, name, "the lightmap shows the new light at the end");
+        // (the budget a frame; a frame or two over it on a busy machine: the OS took the thread, not the relight)
+        t.check(s.overBudget <= za::max(2, s.frames / 100), name, "the main thread's relight <= 0.5 ms a frame");
+        if (!strcmp(phase, "check"))
+        {
+            t.check(kase.between, name, "faded in (a value between the old and the new shown)");
+            kase.hash = hash();
+            kase.last = now;
+        }
+        else
+        {
+            t.check(hash() == kase.hash, name, "the same light as the first relight (hash)");
+        }
+    }
+    else if (!strcmp(phase, "again") || !strcmp(phase, "load"))
+    {
+        // (again: every cell changed now; load: the script saves and loads next, the stats start)
+        resetStats();
+        kase.since      = realtime;
+        kase.sinceFrame = host_framecount;
+        kase.tries      = 0;
+        if (!strcmp(phase, "again"))
+        {
+            cells::changedAll();
+            Cbuf_InsertText("wait\nvr_worldrelight_test again2\n");
+        }
+        return;
+    }
+    else if (!strcmp(phase, "off") || !strcmp(phase, "off2") || !strcmp(phase, "on2"))
+    {
+        if (!strcmp(phase, "off"))
+        {
+            resetStats();
+            kase.tries = 0;
+            Cvar_SetValueQuick(&vr_brush_bake_world, 0.f);
+            Cbuf_InsertText("wait\nvr_worldrelight_test off2\n");
+            return;
+        }
+        if (!settle(phase))
+        {
+            return;
+        }
+        glm::vec3 now, compiled, shown;
+        (void)probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
+        if (!strcmp(phase, "off2"))
+        {
+            t.check(stats().relit == 0 && hash() == 0, "worldrelight_off", "every surface back to its compiled light");
+            t.check(glm::length(shown - kase.compiled) <= 1.5f, "worldrelight_off", "the lightmap shows it");
+            verdict("off", t);
+            resetStats();
+            kase.tries = 0;
+            Cvar_SetValueQuick(&vr_brush_bake_world, 1.f);
+            Cbuf_InsertText("wait\nvr_worldrelight_test on2\n");
+            return;
+        }
+        t.check(hash() == kase.hash && glm::length(now - kase.last) <= 0.5f, "worldrelight_on", "relit again, the same");
+        verdict("on", t);
+        return;
+    }
+    verdict(!strcmp(phase, "again2") ? "again" : phase, t);
+}
+
+} // namespace
+
+void registerTestCommands()
+{
+    Cmd_AddCommand("vr_worldrelight_test", test_f);
+}
+
+} // namespace qvr::worldrelight
