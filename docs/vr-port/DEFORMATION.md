@@ -660,3 +660,15 @@ permdecals) and the areanodes (entities by box).
 Phase 2 (after his OK): the service, then 1-3, measured A/B (load, per carve, per frame); a `cells` test (a carve marks
 exactly the touched cells; each subscriber rebuilds only those). ARCHITECTURE.md lists the service among its canonical
 helpers then. Round notes: ROUND28 "worldcells".
+
+### Phase 2 (done, 2026-12-10)
+
+The service is built as designed. Items 1-3 are in, plus geomod's per-carve scans (`pickTexture`, `mergeGather`,
+`cutGather`, `textureAt`), the brush bake's `beginFace` (a static index of the world's surfaces) and an incremental
+`hull::makeCarved` (the parts kept; only the new boxes subtracted when the box list grows).
+
+The per-blast worst frame was none of these. It was the carve openings (`vr_geomod_vis.cpp` `makeOpenings`, made
+again at each new carve by the server's entity send), which decompressed and copied every open leaf's PVS each time.
+Now each leaf's row is decompressed once a world and each box's union is kept.
+
+Numbers, the Box3D chunk finding, the tests: ROUND28 "worldcells".
