@@ -1514,6 +1514,61 @@ scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
 - **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
   `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
 
+## flathdr2: HDR output's colours, and DLSS Frame Generation with HDR (branch agent/flathdr2, 2026-12-10)
+
+His report on flathdr (his HDR screen, Windows peak 540 nits, his paper white 240 / peak 400, contrast 1.2): "colors
+seem wrong, especially near lights, everything seems overly white and bright"; and HDR off under frame generation.
+
+- **The cause:** the HDR chain kept the scene past 1 with no curve (the SDR picture's knee at 0.8 skipped), then decoded
+  Quake's gamma-encoded values with gamma 2.2: a lit wall at 2 (overbright lightmaps, the flashlight's light up to 4)
+  became 4.6x paper white, so most lit texels landed in the present's short shoulder (paper white to the peak, 1 to
+  1.67 for him) and were whitened by `vr_flat_hdr_whiten` 0.5 on top of an emissive boost 0.5 on everything past 0.7:
+  pink-white hands and lit wood, whitened grass. Decode, primaries (`RGB_FULL_G10_NONE_P709`), paper white (240 =>
+  3.0) were right.
+- **The fix:** one curve, the SDR picture's own. `QvrTonemapTo(c, kw, hi)` (vr_tonemap.h; `QvrTonemap` is it with hi
+  1, the same operations: the eyes unchanged): the same knee, white point and hue-kept roll-off on the brightest
+  channel, reaching `hi` instead of 1, whiter only past `hi`. HDR's `hi` is the peak over paper white in Quake's
+  gamma-encoded units, `flathdr::sceneTop()` = (peak / paper)^(1 / 2.2), at least 1 (a peak under paper white: paper
+  white lowered to it). The flat look's tone curve and its grade's (`Tone.x` now the curve's top: 1 SDR, `sceneTop`
+  HDR); the present: the SDR resolve's curve (knee 0.98) up to `sceneTop`, then decoded (2.2) times paper white / 80.
+  Under the knee the HDR picture is the SDR one exactly; above it the same colours rolled off to the peak instead of 1.
+  `vr_flat_hdr_emissive` and `vr_flat_hdr_whiten` 0 (tunables, kept for A/B; whiten is now extra whitening on top).
+- **The measure (`vr_flathdr_test match [name]`):** the same paused view rendered SDR (HDR off: GL's back buffer), then
+  with `vr_flat_hdr_force 2` through the present's mapping into a float image, mapped back to SDR at paper white
+  ((scRGB x 80 / paper)^(1 / 2.2)), compared per pixel. His vrstart view (the Continue button, flashlight on, his
+  settings), before -> after: under paper white mean error 1.24 -> 0.99 8-bit steps (p99 29 -> 27: both the visor's
+  sway between the two frames), near-white saturation SDR 0.780, HDR 0.418 -> 0.821 (washed out -> kept). With the visor
+  off (the test's runs): mean 0.28, p99 1 step, hue 0.0035; under the knee mean 0.28, p99 1; e1m1's start: 0.25, p99 0.
+  Default settings (paper 200, peak 1000): saturation 0.525 -> 0.878. The images (flathdr_<name>_sdr/hdr/hdrpeak.png)
+  for a contact sheet; the checks: under paper white mean < 1.5, under the knee mean < 0.75 and p99 <= 3, hue < 0.02,
+  near-white saturation >= 0.85 of SDR's.
+- **Frame generation with HDR:** HDR output no longer turns off for DLSS FG. While HDR output presents scRGB, frame
+  generation's images are R16G16B16A16_FLOAT (the swapchain's format: the bridge copies them in): the finished frame
+  and the real one are the float target mapped to scRGB (`flathdr::drawTarget`), as is the HUD-less copy; NGX's DLSS-G
+  feature is made with `DLSSG.BackbufferFormat` R16G16B16A16_FLOAT and `DLSSG.ColorBuffersHDR` 1 (module ABI 4:
+  `QvrDlssFgEval.hdr`); the HUD pass writes its image unformatted (writeonly: the binding's RGBA8 or RGBA16F). An HDR
+  switch skips a frame of FG (the bridge's own present turns the swapchain first).
+- **Frame generation's HUD-less copy (a bug of its own, SDR too):** it was taken from GL's back buffer before the 2D
+  pass, but the post-process (which writes the back buffer) runs after the 2D pass: the copy was the last frame's
+  finished image, 91% of the pixels then counted as "HUD" and taken from the real frame, the generated frames nearly
+  copies of the real ones. Now `VR_FrameGenView` (R_RenderView, after the flat look, before the visor HUD and the
+  crosshair, which were interpolated too) runs the post-process once more into the window's target and copies that.
+  Its cost: one more post-process pass a frame while FG runs.
+- **Tests:** flathdr_test.sh 5/0 (the match added: his vrstart view, e1m1's start); dlssfg_test.sh 5/0 (an HDR run
+  added: images and swapchain scRGB, 120 frames generated, HUD 15022 px, 0 smeared; every run with frames checks the
+  HUD-less copy is this frame's: HUD under half the window); reflex 3/0; d3dfail 10/0.
+- **`vr_flat_hdr_force 2` (the GL-only debug chain) with FG:** the window's image reaches GL's back buffer only at
+  the frame's end (the resolve), so the HUD-less copy is the float target's SDR picture (`flathdr::drawSdr`, the
+  resolve's own draw); dlssfg_test.sh's 6th run.
+- **Tests run by hand:** run_baseline's `--targeted` runs only the cases it knows (animsmooth, and teleporter_edges in
+  8 parts: its "9 cases"); the other scripts tests_for.py names were run one by one. All pass, or fail the same way on
+  origin/next built in this tree: flatads (fov 1), flatwall (1), flatreload (switch 2), flatslide (slide pose and
+  mantle, 4), gles_render (5: the eye's mean under 8), split_upscale (one seat run without a verdict); taa_attach is
+  Linux-only (build/ironwail). dlssfg's real-clock run fell to 83 fps once under load and passed on its rerun.
+- **Open:** the decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
+  little darker than the same game in SDR on his HDR desktop (`vr_flat_hdr_gamma` tunable). Paper white could follow
+  Windows' SDR content brightness (DisplayConfig's SDR white level) as an Auto setting.
+
 ## geomodcap2: a cell's world pieces are one model and one entity; the reserve grows ahead (branch agent/geomodcap2, 2026-12-10)
 
 - **Groups (vr_brushes.cpp `Group`, vr_brushes_model.cpp `merge`):** a carve's world pieces (`geomod::worldGroup`,

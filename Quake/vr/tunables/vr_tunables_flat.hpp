@@ -1026,9 +1026,9 @@ inline constexpr Tunable vr_flat_xhair_melee_mass{"vr_flat_xhair_melee_mass", "3
 inline constexpr Tunable vr_flat_xhair_melee_fist{"vr_flat_xhair_melee_fist", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_flat_xhair_melee_decay{"vr_flat_xhair_melee_decay", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_body_quake_bob{"vr_flat_body_quake_bob", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0", tunableValue("0")};
 inline constexpr Tunable vr_flat_hdr_gamma{"vr_flat_hdr_gamma", "2.2", tunableValue("2.2")};
-inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0", tunableValue("0")};
 #else
 extern Tunable tunables[3527]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1783];

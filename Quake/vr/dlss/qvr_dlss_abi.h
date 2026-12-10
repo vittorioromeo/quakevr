@@ -7,12 +7,13 @@
  * generation) next to the exe (never shipped by us: the RTX SDK licence, TEMPORAL.md section 12 question 9). The engine
  * loads the module with LoadLibrary and asks it for this table (QvrDlssGetApi). A plain C interface: the two sides may
  * be built apart. Version 2 (dlssfg, 2026-12-01): Direct3D 12 (the D3D12 bridge), and frame generation. Version 3
- * (splitdlss, 2026-12-01): QvrDlssEval.view, a feature (and its history) per splitscreen seat's view. */
+ * (splitdlss, 2026-12-01): QvrDlssEval.view, a feature (and its history) per splitscreen seat's view. Version 4
+ * (flathdr2, 2026-12-10): QvrDlssFgEval.hdr, frame generation on HDR output's scRGB images. */
 
 #ifndef QVR_DLSS_ABI_H
 #define QVR_DLSS_ABI_H
 
-#define QVR_DLSS_ABI_VERSION 3
+#define QVR_DLSS_ABI_VERSION 4
 #define QVR_DLSS_MAX_VIEWS 4 /* QvrDlssEval.view's range: splitscreen's seats (MAX_SPLITSEATS) */
 
 #ifdef __cplusplus
@@ -72,6 +73,8 @@ typedef struct QvrDlssFgEval
     float viewToClip[16], clipToView[16], clipToPrevClip[16], prevClipToClip[16];
     float pos[3], up[3], right[3], fwd[3];
     float nearPlane, farPlane, fovY, aspect;
+    int hdr;            /* the images are R16G16B16A16_FLOAT, scRGB (linear, 1.0 = 80 nits: flat HDR output), else
+                           R8G8B8A8_UNORM (version 4) */
 } QvrDlssFgEval;
 
 typedef struct QvrDlssApi
