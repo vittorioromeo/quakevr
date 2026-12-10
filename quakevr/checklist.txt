@@ -41,7 +41,6 @@ Flat-screen: update over an older install: the Start menu folder and the shortcu
 ## The hub's Next Run panel
 ## Grass
 ## Ambient: moss, light shafts, dust, embers, steam, drips, cobwebs and flies
-Flat-screen: decision: looking down at your own body, the torso shows 0.3 of the way the head tilts (vr_flat_chest_down default 0.3, his setting 0): look straight down in third person and in first person and say which you want as the default, 0.3 or 0. {tags:flatscreen,menus} {test:hub_start}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Free hands: wall buttons
