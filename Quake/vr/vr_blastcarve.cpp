@@ -681,9 +681,10 @@ Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double
     return p;
 }
 
-double radiusFor(float damage)
+double radiusFor(float damage, Kind kind, Material material)
 {
-    const double r = static_cast<double>(damage) * damageToR * static_cast<double>(vr_geomod_explosion_scale.value);
+    const double r = static_cast<double>(damage) * damageToR * static_cast<double>(vr_geomod_explosion_scale.value) *
+                     static_cast<double>(kindStrength(kind)) * static_cast<double>(materialScale(material));
     if (r < static_cast<double>(vr_geomod_blast_radius_min.value) || r <= 0.0)
     {
         return 0.0;
@@ -715,7 +716,7 @@ const char* outcomeName(Outcome o)
     return "?";
 }
 
-Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
+Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Source& from)
 {
     if (!inflictor)
     {
@@ -727,7 +728,9 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
         return Outcome::Off; // (the destructible world off, vr_geomod 0: as 1.1)
     }
     QVR_CARVE_PERF(Blast);
-    const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
+    const glm::vec3 origin = from.hasOrigin
+                                 ? from.origin
+                                 : glm::vec3{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
     const bool      on   = vr_geomod_explosions.value != 0.f;
     const auto      done = [](Outcome o)
@@ -739,12 +742,13 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return done(Outcome::Off);
     }
-    const double radius = radiusFor(damage);
-    if (radius <= 0.0)
+    const progs::ServerVm vm;
+    const Kind            kind = from.kind != Kind::Count ? from.kind : kindOf(inflictor, from.ad); // (geomodkinds)
+    const double          reachRadius = radiusFor(damage, kind); // (the kind's: the wall's material is not known yet)
+    if (reachRadius <= 0.0)
     {
         return done(Outcome::Small);
     }
-    const progs::ServerVm vm;
     // A rocket that hit a door, a lift, a button: it is theirs (brush models are never carved).
     if (ignore && ignore != qcvm->edicts && static_cast<int>(ignore->v.solid) == SOLID_BSP &&
         brushes::ofEntity(NUM_FOR_EDICT(const_cast<edict_t*>(ignore))) == 0)
@@ -753,13 +757,25 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     }
     glm::vec3 hit{}, normal{};
     bool      brushModel = false;
-    if (!findSurface(origin, velocity, static_cast<float>(radius * reachShare), inflictor, hit, normal, brushModel))
+    if (!findSurface(origin, velocity, static_cast<float>(reachRadius * reachShare), inflictor, hit, normal, brushModel))
     {
         return done(Outcome::NoSurface);
     }
     if (brushModel)
     {
         return done(Outcome::BrushModel);
+    }
+    // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
+    Stats& st = state.stats;
+    (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
+    st.lastKind         = kind;
+    st.lastHit          = hit;
+    st.lastMaterial     = materialOf(st.lastTexture);
+    const double radius = radiusFor(damage, kind, st.lastMaterial);
+    st.lastRadius       = radius;
+    if (radius <= 0.0)
+    {
+        return done(Outcome::Small);
     }
     Plan       p = plan(glm::dvec3{hit}, glm::dvec3{normal}, radius, static_cast<double>(vr_geomod_roughness.value));
     glm::dvec3 lo{}, hi{};

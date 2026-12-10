@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_blastcarve.hpp" // AD support (geomodkinds: AD's blasts carve the world too: qvr::blastcarve::blast)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -976,6 +977,15 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 		// physicsblast(ad_imporg, VR_ADGun_BlastPush(ad_inflictor, ad_damage)); // QVR: the props and ragdolls round it thrown (Box3D; a plasma blast harder)
 	}
 	bi::physicsblast (ad_imporg, qc::VR_ADGun_BlastPush (ad_inflictor, ad_damage));
+	// AD support (geomodkinds): the blast carves the world as T_RadiusDamage's do (vr_blastcarve.cpp), at its centre (a
+	// brush model's middle), of an AD kind (vr_blastkinds.hpp: its rockets, grenades, plasma, the rest).
+	{
+		qvr::blastcarve::Source from;
+		from.ad = true;
+		from.hasOrigin = true;
+		from.origin = ad_imporg;
+		qvr::blastcarve::blast (ad_inflictor.ed (), ad_damage, ad_ignore.ed (), from);
+	}
 	// ad_head = findradius(ad_imporg, ad_damage+40);
 	ad_head = bi::findradius (ad_imporg, ad_damage + 40.0f).ofs ();
 	// while (ad_head) {

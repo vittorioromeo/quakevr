@@ -2532,6 +2532,31 @@ QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
 // How much rubble: the chunks a crater throws (about a third of its radius) times this.
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
+// geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
+// radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
+// kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).
+QVR_CVAR(vr_blastkind_rocket, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_grenade, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_ogre_grenade, "1.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_barrel, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_plasma, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_ad_other, "1", CVAR_ARCHIVE) // AD support
+QVR_CVAR(vr_blastkind_other, "1", CVAR_ARCHIVE)
+// geomodkinds (World > Destructible World > Materials): the wall's material, read off its texture's name
+// (vr_blastkinds.cpp materialPatterns), times the crater's radius: metal walls give less, dirt more. A texture no
+// pattern names: 1x. 0 (vr_blastmat): every wall alike.
+QVR_CVAR(vr_blastmat, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_metal, "0.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_stone, "0.8", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_brick, "0.9", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_rock, "0.7", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_wood, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat_dirt, "1.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else
