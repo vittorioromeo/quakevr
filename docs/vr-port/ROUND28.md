@@ -465,6 +465,39 @@ navmesh 'locally', without requiring a full rebuild that could be very expensive
 - **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
   drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).
 
+## geomodkinds: every explosion carves, by kind and by the wall's material (branch agent/geomodkinds, 2026-12-10)
+
+His words: any explosion should carve, each kind's strength tweakable, and a multiplier by the wall's material read off
+its texture (metal 0.5x, wood 1x, dirt 1.5x), all in a dedicated menu. All under `vr_geomod` (default 0).
+
+- **Kinds** (`vr_blastkinds.hpp/.cpp`): `blastcarve::kindOf` reads the inflictor's classname and whether a player owns
+  it (`kindsByClass`): rocket (`missile`, `multirocket`, `dw_missile`), grenade (`grenade`, `multigrenade`,
+  `minigrenade`, `proximity_grenade`), plasma (rogue's `plasma`), enemy rocket (a monster's `missile`), ogre grenade (a
+  monster's grenade, `ogre_grenade`, MG3's `ogre_missile`), vore ball (`shal_missile`), barrel (`explo_box`,
+  `vr_fueltank`), AD rocket/grenade/plasma (`proj_*`), AD other, other. Each a saved cvar `vr_blastkind_<kind>` (1;
+  the ogre's and vore's 40-damage blasts 1.5, so they carve at all: 40/3 = 13 is under the 16-unit minimum).
+- **Radius** = damage / 3 x Crater Size x kind strength x material (`blastcarve::radiusFor`), clamped 16..72. The
+  surface search reaches with the kind's radius; then the hit face's texture (`geomod::textureAt`: a runtime brush's
+  face there, else the world surface whose polygon holds the point) gives the material. Stats keep the last blast's
+  kind, texture, material, radius and point (`vr_geomodx_dump`, the tests).
+- **Materials:** `materialPatterns` (globs, first match wins: wood, dirt, rock, brick, stone, metal; `+0`/`-0`
+  animation prefixes skipped; unknown 1x). Saved cvars `vr_blastmat_metal` 0.5, `_stone` 0.8, `_brick` 0.9, `_rock`
+  0.7, `_wood` 1, `_dirt` 1.5; `vr_blastmat` 0 = every wall 1x. e1m1 reads 27 of 38 test walls metal (`tech*`,
+  `twall*`, `comp*`, `slip*`), 3 wood (`crate0_side`), the rest unknown (`uwall*`, `ecop*`, lights). Bedrock and the
+  sky stay uncarvable (unchanged: the cut never takes bedrock, skyIn refuses).
+- **AD:** `ad_T_RadiusDamage` (ad_ai_combat.cpp, `// AD support`) now carves too, at its blast centre (a brush
+  model's middle), unknown inflictors as AD other.
+- **Menu:** World > Destructible World > Explosion Strength (12 sliders: Yours / Enemies and the World / Arcane
+  Dimensions) and Materials (Materials Matter, 6 sliders); the links and rows greyed while vr_geomod is 0, the material
+  sliders while Materials Matter is off. `vr_menu_row <cvar>...` (new, vr_menu_paths.inc): each row's page and greying,
+  for tests. menu_paths.txt regenerated.
+- **Tests:** geomodx_test.sh grows `classify` (13 inflictors, 12 textures), `kinds` (11 kinds, each 40 x its strength,
+  carved; strength 0 carves nothing; a vore's ball through the real T_RadiusDamage carves 20), `material` (a metal
+  wall 20 vs a 1.5x wall 60, depth 14.5 vs 35.8), the menu rows (greyed/live, sliders set the cvars), and an AD run
+  (ad_crucial: `ad_T_RadiusDamage` carves as an AD rocket). The size-bound older checks run with `vr_blastmat 0`
+  (geomodx's first part and `big`, geomodsave_test): their craters were sized for 1x walls.
+- **Open:** the pattern table is code (easy to extend, no data file); e1m1's `uwall*` and `ecop*` read unknown (1x).
+  With metal 0.5x an ogre grenade or vore ball on a metal wall carves nothing (10 units): raise its kind or metal.
 ## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
 
 His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".

@@ -18,6 +18,11 @@
 //   rubble     -- the rubble live capped (vr_geomod_rubble_max); rubblegone -- none left once its life is over.
 //   view <i>   -- the player before wall i (screenshots); viewdown <i> -- above the floor before it, looking down.
 //   savego, savegold, savemid, saveload -- a save during a crater's frames holds it whole (geomodsave_test.sh, saveCase).
+//   classify   -- (geomodkinds, vr_blastkinds.hpp) the inflictors' kinds by classname and owner, textures' materials.
+//   kinds      -- each kind's blast at a wall of its own, its strength its own: radius 40 x strength, carved; a kind
+//                 at 0 carves nothing; T_RadiusDamage's own route (a vore's ball).
+//   material   -- the walls' textures read; the same rocket at a metal wall and a softer one: the metal's smaller.
+//   ad         -- (an AD map) Arcane Dimensions' own radius damage carves, as an AD rocket.
 // vr_geomodx_dump: the explosions' stats.
 
 #include "q_types.h"
@@ -40,6 +45,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
@@ -763,6 +769,389 @@ void digCase(edict_t* player, testkit::Tally& t, const char* name, const char* d
     dig.set   = true;
 }
 
+// geomodkinds: a blast as blastAt's from an inflictor named `classname` owned by `owner` (null: none), through
+// blastcarve::blast (or, `via`: that game function, T_RadiusDamage's or AD's own, as the game calls it); carved now.
+blastcarve::Outcome blastAs(const Spot& s, const char* classname, edict_t* owner, float damage, const char* via = nullptr)
+{
+    edict_t* e = ED_Alloc();
+    for (int i = 0; i < 3; ++i)
+    {
+        e->v.origin[i]   = static_cast<float>(s.hit[i] + s.normal[i] * 4.0);
+        e->v.velocity[i] = static_cast<float>(-s.normal[i] * 600.0);
+    }
+    e->v.classname = PR_SetEngineString(classname);
+    e->v.owner     = owner ? EDICT_TO_PROG(owner) : 0;
+    SV_LinkEdict(e, false);
+    blastcarve::Outcome o = blastcarve::Outcome::Off;
+    if (!via)
+    {
+        o = blastcarve::blast(e, damage, qcvm->edicts);
+    }
+    else if (const func_t f = progs::findFunction(via))
+    {
+        const blastcarve::Stats& st = blastcarve::stats();
+        int                      before[static_cast<int>(blastcarve::Outcome::Count)];
+        for (int k = 0; k < static_cast<int>(blastcarve::Outcome::Count); ++k)
+        {
+            before[k] = st.outcomes[k];
+        }
+        pr_global_struct->time = qcvm->time;
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+        G_INT(OFS_PARM1)       = owner ? EDICT_TO_PROG(owner) : 0;
+        G_FLOAT(OFS_PARM2)     = damage;
+        G_INT(OFS_PARM3)       = 0; // (the world)
+        G_FLOAT(OFS_PARM4)     = 0.f;
+        PR_ExecuteProgram(f);
+        for (int k = 0; k < static_cast<int>(blastcarve::Outcome::Count); ++k)
+        {
+            o = st.outcomes[k] > before[k] ? static_cast<blastcarve::Outcome>(k) : o;
+        }
+    }
+    ED_Free(e);
+    blastcarve::flush();
+    return o;
+}
+
+// The crater's depth along the wall's normal at a spot: how far in from the old surface the first solid is.
+[[nodiscard]] double depthAt(const Spot& s, edict_t* player)
+{
+    const trace_t tr = line(s.hit + s.normal * 8.0, s.hit - s.normal * 120.0, player);
+    return static_cast<double>(tr.fraction) * 128.0 - 8.0;
+}
+
+struct ResetCvar
+{
+    cvar_t& c;
+    float   was;
+    explicit ResetCvar(cvar_t& cv, float v) : c{cv}, was{cv.value}
+    {
+        Cvar_SetValueQuick(&c, v);
+    }
+    ~ResetCvar()
+    {
+        Cvar_SetValueQuick(&c, was);
+    }
+    ResetCvar(const ResetCvar&)            = delete;
+    ResetCvar& operator=(const ResetCvar&) = delete;
+};
+
+// geomodkinds' phases (vr_blastkinds.hpp): classify, kinds, material (e1m1), ad (an Arcane Dimensions map). False:
+// not one of theirs.
+bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char* name)
+{
+    using blastcarve::Kind;
+    using blastcarve::Material;
+    if (!strcmp(phase, "classify"))
+    {
+        edict_t* monster = ED_Alloc();
+        monster->v.flags = FL_MONSTER;
+        struct Case
+        {
+            const char* classname;
+            edict_t*    owner;
+            bool        ad;
+            Kind        want;
+        };
+        const Case cases[] = {
+            {"missile", player, false, Kind::Rocket},
+            {"missile", monster, false, Kind::EnemyRocket},
+            {"grenade", player, false, Kind::Grenade},
+            {"grenade", monster, false, Kind::OgreGrenade},
+            {"ogre_grenade", monster, false, Kind::OgreGrenade},
+            {"shal_missile", monster, false, Kind::VoreBall},
+            {"plasma", player, false, Kind::Plasma},
+            {"explo_box", nullptr, false, Kind::Barrel},
+            {"proj_rocket", monster, true, Kind::AdRocket},
+            {"proj_grenade", player, true, Kind::AdGrenade},
+            {"proj_plasma", player, true, Kind::AdPlasma},
+            {"func_breakable", nullptr, true, Kind::AdOther},
+            {"func_explode", nullptr, false, Kind::Other},
+        };
+        edict_t* e = ED_Alloc();
+        for (const Case& c : cases)
+        {
+            e->v.classname = PR_SetEngineString(c.classname);
+            e->v.owner     = c.owner ? EDICT_TO_PROG(c.owner) : 0;
+            const Kind k   = blastcarve::kindOf(e, c.ad);
+            t.check(k == c.want,
+                    name,
+                    va("%s (%s%s): %s",
+                       c.classname,
+                       c.owner == player ? "the player's"
+                       : c.owner         ? "a monster's"
+                                         : "no owner",
+                       c.ad ? ", AD" : "",
+                       blastcarve::kindName(k)));
+        }
+        ED_Free(e);
+        ED_Free(monster);
+        struct Mat
+        {
+            const char* texture;
+            Material    want;
+        };
+        const Mat mats[] = {{"metal1_2", Material::Metal},
+                            {"+0slip", Material::Metal},
+                            {"wizmet1_1", Material::Metal},
+                            {"tech04_3", Material::Metal},
+                            {"ground1_6", Material::Dirt},
+                            {"rock3_8", Material::Rock},
+                            {"wbrick1_5", Material::Brick},
+                            {"city4_6", Material::Brick},
+                            {"wizwood1_2", Material::Wood},
+                            {"stone1_3", Material::Stone},
+                            {"wall9_8", Material::Unknown},
+                            {"", Material::Unknown}};
+        for (const Mat& m : mats)
+        {
+            const Material got = blastcarve::materialOf(m.texture);
+            t.check(got == m.want, name, va("texture \"%s\": %s", m.texture, blastcarve::materialName(got)));
+        }
+        {
+            const ResetCvar on{vr_blastmat, 0.f};
+            t.check(blastcarve::materialScale(Material::Metal) == 1.f, name, "Materials Matter off: metal 1x");
+        }
+        t.check(blastcarve::materialScale(Material::Unknown) == 1.f, name, "an unknown texture 1x");
+    }
+    else if (!strcmp(phase, "kinds"))
+    {
+        // Each kind's blast at a wall of its own, its strength a value of its own (the materials off: the kind alone),
+        // 120 damage: the crater's radius 40 times the strength, carved.
+        struct Case
+        {
+            const char* classname;
+            bool        player, monster;
+            Kind        want;
+            cvar_t*     strength;
+        };
+        const Case cases[] = {
+            {"missile", true, false, Kind::Rocket, &vr_blastkind_rocket},
+            {"grenade", true, false, Kind::Grenade, &vr_blastkind_grenade},
+            {"plasma", true, false, Kind::Plasma, &vr_blastkind_plasma},
+            {"missile", false, true, Kind::EnemyRocket, &vr_blastkind_enemy_rocket},
+            {"ogre_grenade", false, true, Kind::OgreGrenade, &vr_blastkind_ogre_grenade},
+            {"shal_missile", false, true, Kind::VoreBall, &vr_blastkind_vore},
+            {"explo_box", false, false, Kind::Barrel, &vr_blastkind_barrel},
+            {"proj_rocket", true, false, Kind::AdRocket, &vr_blastkind_ad_rocket},
+            {"proj_grenade", false, true, Kind::AdGrenade, &vr_blastkind_ad_grenade},
+            {"proj_plasma", true, false, Kind::AdPlasma, &vr_blastkind_ad_plasma},
+            {"func_explode", false, false, Kind::Other, &vr_blastkind_other},
+        };
+        const ResetCvar mats{vr_blastmat, 0.f};
+        edict_t*        monster = ED_Alloc();
+        monster->v.flags        = FL_MONSTER;
+        za::SizeT spot          = 4;
+        int       i             = 0;
+        for (const Case& c : cases)
+        {
+            if (spot >= spots.size())
+            {
+                t.check(false, name, "a wall for each kind");
+                break;
+            }
+            const float               s = 0.7f + 0.08f * static_cast<float>(i++);
+            const ResetCvar           strength{*c.strength, s};
+            const int                 carved = blastcarve::stats().carved;
+            const blastcarve::Outcome o      = blastAs(spots[spot++],
+                                                       c.classname,
+                                                       c.player    ? player
+                                                       : c.monster ? monster
+                                                                   : nullptr,
+                                                       120.f);
+            const blastcarve::Stats&  st     = blastcarve::stats();
+            blastcarve::Plan          p;
+            const bool                planned = blastcarve::lastPlan(p);
+            Con_Printf("geomodx: kinds -- %s: %s, strength %.2f, radius %.1f (%s)\n",
+                       c.classname,
+                       blastcarve::kindName(st.lastKind),
+                       static_cast<double>(s),
+                       st.lastRadius,
+                       blastcarve::outcomeName(o));
+            t.check(o == blastcarve::Outcome::Queued && st.carved == carved + 1 && st.lastKind == c.want,
+                    name,
+                    va("%s carved as %s", c.classname, blastcarve::kindName(c.want)));
+            t.check(glm::abs(st.lastRadius - 40.0 * static_cast<double>(s)) < 0.01 && planned &&
+                        glm::abs(p.radius - st.lastRadius) < 0.01,
+                    name,
+                    va("%s: its crater 40 x its strength %.2f", blastcarve::kindName(c.want), static_cast<double>(s)));
+        }
+        // A kind at 0 carves nothing; the game's own T_RadiusDamage routes a vore's ball as one.
+        if (spot + 1 < spots.size())
+        {
+            {
+                const ResetCvar           zero{vr_blastkind_rocket, 0.f};
+                const int                 b0 = brushes::count();
+                const blastcarve::Outcome o  = blastAs(spots[spot++], "missile", player, 120.f);
+                t.check(o == blastcarve::Outcome::Small && brushes::count() == b0,
+                        name,
+                        "a rocket at strength 0 carves nothing");
+            }
+            const ResetCvar           vore{vr_blastkind_vore, 1.5f};
+            const blastcarve::Outcome o = blastAs(spots[spot++], "shal_missile", monster, 40.f, "T_RadiusDamage");
+            t.check(o == blastcarve::Outcome::Queued && blastcarve::stats().lastKind == Kind::VoreBall &&
+                        glm::abs(blastcarve::stats().lastRadius - 20.0) < 0.01,
+                    name,
+                    va("T_RadiusDamage: a vore's 40-damage ball carves a 20-unit crater (%s, %s, %.1f)",
+                       blastcarve::outcomeName(o),
+                       blastcarve::kindName(blastcarve::stats().lastKind),
+                       blastcarve::stats().lastRadius));
+        }
+        ED_Free(monster);
+    }
+    else if (!strcmp(phase, "material"))
+    {
+        // The walls' materials read off their textures; the same rocket at a metal wall and at a softer one: the
+        // metal's crater smaller and shallower.
+        // (from wall 20 on: kinds' craters are on 4..17)
+        constexpr za::SizeT first = 20;
+        int                 counts[static_cast<int>(Material::Count)]{};
+        int                 metal = -1, soft = -1, read = 0;
+        za::Vector<int>     mats; // (each wall's material with room behind it; -1: none)
+        for (za::SizeT i = 0; i < spots.size(); ++i)
+        {
+            mats.pushBack(-1);
+        }
+        for (za::SizeT i = first; i < spots.size(); ++i)
+        {
+            char tex[16];
+            if (!geomod::textureAt(spots[i].hit, spots[i].normal, tex))
+            {
+                continue;
+            }
+            ++read;
+            const Material m = blastcarve::materialOf(tex);
+            ++counts[static_cast<int>(m)];
+            // (a candidate: room behind it, the same texture 6 units round it -- not by an edge of two looks -- and no
+            // other surface within 12 units along it: the blast's own search finds the nearest, a corner's other wall)
+            const glm::dvec3 u        = glm::normalize(glm::cross(spots[i].normal, glm::dvec3{0.0, 0.0, 1.0}));
+            const glm::dvec3 v        = glm::cross(spots[i].normal, u);
+            bool             clear    = insideMap(spots[i].hit - spots[i].normal * 64.0);
+            const glm::dvec3 round[4] = {u, -u, v, -v};
+            for (const glm::dvec3& d : round)
+            {
+                char             near[16];
+                const glm::dvec3 out = spots[i].hit + spots[i].normal * 4.0;
+                clear                = clear && geomod::textureAt(spots[i].hit + d * 6.0, spots[i].normal, near) &&
+                                       !q_strcasecmp(near, tex) && line(out, out + d * 12.0, player).fraction >= 1.f;
+            }
+            mats[i] = clear ? static_cast<int>(m) : -1;
+            Con_Printf("geomodx: material -- wall %d: \"%s\" %s\n", static_cast<int>(i), tex, blastcarve::materialName(m));
+        }
+        // A metal wall and a softer one far apart (one's carve promotes the world well round it): dirt first, then any
+        // named material, then an unknown texture.
+        const auto softRank = [](int m)
+        {
+            return m == static_cast<int>(Material::Dirt)      ? 3
+                   : m == static_cast<int>(Material::Unknown) ? 1
+                   : m > 0 && m != static_cast<int>(Material::Metal)
+                       ? 2
+                       : 0;
+        };
+        for (za::SizeT i = first; i < spots.size(); ++i)
+        {
+            for (za::SizeT j = first; j < spots.size(); ++j)
+            {
+                if (mats[i] == static_cast<int>(Material::Metal) && softRank(mats[j]) > 0 &&
+                    glm::length(spots[i].hit - spots[j].hit) >= 400.0 &&
+                    (soft < 0 || softRank(mats[j]) > softRank(mats[static_cast<za::SizeT>(soft)])))
+                {
+                    metal = static_cast<int>(i);
+                    soft  = static_cast<int>(j);
+                }
+            }
+        }
+        Con_Printf("geomodx: material -- %d of %d walls read: %d metal, %d stone, %d brick, %d rock, %d wood, %d dirt, %d unknown\n",
+                   read,
+                   static_cast<int>(spots.size() - first),
+                   counts[1],
+                   counts[2],
+                   counts[3],
+                   counts[4],
+                   counts[5],
+                   counts[6],
+                   counts[0]);
+        t.check(spots.size() > first && read >= static_cast<int>(spots.size() - first) * 9 / 10,
+                name,
+                "the walls' textures read");
+        if (t.check(metal >= 0 && soft >= 0, name, "a metal wall and a softer one"))
+        {
+            char softTex[16];
+            (void)geomod::textureAt(spots[static_cast<za::SizeT>(soft)].hit, spots[static_cast<za::SizeT>(soft)].normal, softTex);
+            const Material  sm = blastcarve::materialOf(softTex);
+            const ResetCvar on{vr_blastmat, 1.f}, metalScale{vr_blastmat_metal, 0.5f}, rocket{vr_blastkind_rocket, 1.f};
+            // (the softer wall as dirt: 1.5x; an unknown texture stays 1x)
+            cvar_t*                   softCvar = sm == Material::Dirt    ? &vr_blastmat_dirt
+                                                 : sm == Material::Stone ? &vr_blastmat_stone
+                                                 : sm == Material::Brick ? &vr_blastmat_brick
+                                                 : sm == Material::Rock  ? &vr_blastmat_rock
+                                                 : sm == Material::Wood  ? &vr_blastmat_wood
+                                                                         : nullptr;
+            const ResetCvar           softScale{softCvar ? *softCvar : vr_blastmat_dirt, 1.5f};
+            const Spot&               a  = spots[static_cast<za::SizeT>(metal)];
+            const Spot&               b  = spots[static_cast<za::SizeT>(soft)];
+            const blastcarve::Outcome ob = blastAs(b, "missile", player, 120.f); // (the softer first)
+            const double              rb = blastcarve::stats().lastRadius;
+            const Material            mb = blastcarve::stats().lastMaterial;
+            char                      tb[16];
+            q_strlcpy(tb, blastcarve::stats().lastTexture, sizeof(tb));
+            const blastcarve::Outcome oa = blastAs(a, "missile", player, 120.f);
+            const double              ra = blastcarve::stats().lastRadius;
+            const Material            ma = blastcarve::stats().lastMaterial;
+            const double              da = depthAt(a, player), db = depthAt(b, player);
+            Con_Printf(
+                "geomodx: material -- the same rocket: %s wall %d radius %.1f depth %.1f (%s); %s wall %d \"%s\" radius "
+                "%.1f depth %.1f (%s)\n",
+                blastcarve::materialName(ma),
+                metal,
+                ra,
+                da,
+                blastcarve::outcomeName(oa),
+                blastcarve::materialName(mb),
+                soft,
+                tb,
+                rb,
+                db,
+                blastcarve::outcomeName(ob));
+            t.check(oa == blastcarve::Outcome::Queued && ob == blastcarve::Outcome::Queued, name, "both carved");
+            t.check(ma == Material::Metal && glm::abs(ra - 20.0) < 0.01,
+                    name,
+                    "the metal wall's crater half a rocket's (0.5x)");
+            t.check(rb > ra * 1.5, name, "the softer wall's crater bigger");
+            t.check(da > 0.0 && db > da + 4.0, name, "the softer wall's crater deeper");
+        }
+    }
+    else if (!strcmp(phase, "ad"))
+    {
+        // AD support: Arcane Dimensions' own radius damage (ad_T_RadiusDamage) carves, its rocket an AD rocket.
+        za::SizeT spot = 0;
+        while (spot < spots.size() && !insideMap(spots[spot].hit - spots[spot].normal * 48.0))
+        {
+            ++spot;
+        }
+        if (t.check(spot < spots.size(), name, "a wall on the AD map"))
+        {
+            const ResetCvar           mats{vr_blastmat, 0.f};
+            const int                 carved = blastcarve::stats().carved;
+            const blastcarve::Outcome o      = blastAs(spots[spot], "proj_rocket", player, 120.f, "ad_T_RadiusDamage");
+            const blastcarve::Stats&  st     = blastcarve::stats();
+            Con_Printf("geomodx: ad -- wall %d \"%s\": %s, %s, radius %.1f\n",
+                       static_cast<int>(spot),
+                       st.lastTexture,
+                       blastcarve::outcomeName(o),
+                       blastcarve::kindName(st.lastKind),
+                       st.lastRadius);
+            t.check(o == blastcarve::Outcome::Queued && st.carved == carved + 1, name, "AD's radius damage carved");
+            t.check(st.lastKind == Kind::AdRocket, name, "as an AD rocket");
+            t.check(open(spots[spot].hit - spots[spot].normal * 4.0), name, "the wall open 4 units in");
+        }
+    }
+    else
+    {
+        return false;
+    }
+    return true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -1001,6 +1390,7 @@ QVR_DEBUG_CMD void test_f()
         k                  = za::min(k, spots.size() - 1);
         const Spot&      s = spots[k];
         const glm::dvec3 foot{s.hit.x, s.hit.y, F + 40.0};
+        const ResetCvar  mats{vr_blastmat, 0.f}; // (geomodkinds: the wall's material out of it -- e1m1's metal is 0.5x)
         const float      old = vr_geomod_explosion_scale.value;
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, 2.f);
         const blastcarve::Outcome o = blastAt(foot, s.normal, 120.f);
@@ -1241,6 +1631,10 @@ QVR_DEBUG_CMD void test_f()
         {
             view(player, i, !strcmp(phase, "viewdown"));
         }
+    }
+    else if (kindsCase(phase, player, t, name))
+    {
+        // (geomodkinds: classify, kinds, material, ad)
     }
     else
     {

@@ -294,6 +294,43 @@ void qvr::menu::dump_f()
     levelOverride = was;
 }
 
+// vr_menu_row <cvar>... (geomodkinds; the tests'): where each cvar's rows are, and whether greyed (unavailable).
+void qvr::menu::row_f()
+{
+    const int was = levelOverride;
+    levelOverride = LevelDeveloper;
+    for (int a = 1; a < Cmd_Argc(); a++)
+    {
+        const char* name  = Cmd_Argv(a);
+        int         found = 0;
+        for (int p = 0; p < pageCount; p++)
+        {
+            if (p == pageIndex(pageSearch) || p == pageIndex(pageChanged))
+            {
+                continue;
+            }
+            menuPages.done[p] = false; // (built as the settings are now, as when shown)
+            for (const Item& item : items(p))
+            {
+                if (item.cvar && !q_strcasecmp(item.cvar->name, name))
+                {
+                    Con_Printf("vr_menu_row: %s on \"%s\" \"%s\" unav %d\n",
+                               name,
+                               pages[p].title,
+                               item.label ? item.label : "",
+                               item.unavailable ? 1 : 0);
+                    ++found;
+                }
+            }
+        }
+        if (!found)
+        {
+            Con_Printf("vr_menu_row: %s on no page\n", name);
+        }
+    }
+    levelOverride = was;
+}
+
 // The weapon whose rows stand for the Held Weapon pages in the dump (Weapon Offsets, Weights: built for a weapon in the
 // hand, so with none held they are only a "hold a weapon" line): the 17th slot, its cvars end _17.
 static constexpr int dumpPathsWeaponSlot = 16;
