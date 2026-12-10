@@ -924,9 +924,22 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "big"))
     {
-        const Spot&      s  = spots[2];
-        bool             ok = false;
-        const double     F  = floorUnder(s.hit + s.normal * 24.0, player, ok);
+        // Wall 2, or the next with room behind it: past the map's edge is bedrock (geomodvoid), so a wall at the edge
+        // (a listen host's wall 2 on e1m1: 16 units from it) holds no player's box 12 units in; its floor flat (not the
+        // grenade's crater).
+        za::SizeT k  = 2;
+        bool      ok = false;
+        double    F  = 0.0;
+        for (; k < spots.size(); ++k)
+        {
+            F = floorUnder(spots[k].hit + spots[k].normal * 24.0, player, ok);
+            if (ok && insideMap(spots[k].hit - spots[k].normal * 64.0))
+            {
+                break;
+            }
+        }
+        k                  = za::min(k, spots.size() - 1);
+        const Spot&      s = spots[k];
         const glm::dvec3 foot{s.hit.x, s.hit.y, F + 40.0};
         const float      old = vr_geomod_explosion_scale.value;
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, 2.f);
@@ -939,7 +952,14 @@ QVR_DEBUG_CMD void test_f()
         t.check(tr.hasValue() && !tr.value().startsolid && !tr.value().allsolid,
                 name,
                 "a player's box stands 12 units into the old wall");
-        Con_Printf("geomodx: big -- radius %.0f, %d brushes now\n", blastcarve::radiusFor(240.f), brushes::count());
+        Con_Printf("geomodx: big -- radius %.0f at (%.0f %.0f %.0f) facing (%.1f %.1f), %d brushes now\n",
+                   blastcarve::radiusFor(240.f),
+                   foot.x,
+                   foot.y,
+                   foot.z,
+                   s.normal.x,
+                   s.normal.y,
+                   brushes::count());
     }
     else if (!strcmp(phase, "off"))
     {
