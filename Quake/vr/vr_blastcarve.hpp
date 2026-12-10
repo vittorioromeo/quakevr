@@ -66,6 +66,8 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore);
 void serverFrame();
 // Every queued crater carved now (the self-test).
 void flush();
+// Craters queued, not done yet (the perf test waits on none).
+[[nodiscard]] int pending();
 
 struct Stats
 {

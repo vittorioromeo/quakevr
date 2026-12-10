@@ -1,0 +1,63 @@
+// vr_carveperf.hpp -- what the carved world's work costs a frame (docs/vr-port/DEFORMATION.md, "geomodperf"): each
+// step of an explosion's crater and of the brushes it makes (promote, merge, cut, the models, the slots' upload, the
+// light) timed into the frame it ran in. A step's scope is also a profiler scope ("carve ..."; the profiler's "carved
+// world" system, its hitch log). `vr_geomod_perf [frames]` (Debug > World and Physics) prints the recent frames that
+// did carve work, with the frame's own CPU time; the perf test (vr_geomodx_test perf...) reads the worst of them.
+#pragma once
+
+#include "Zancle/Base/IntTypes.hpp"
+
+namespace qvr::carveperf
+{
+
+enum class Step : za::U8
+{
+    Promote, // the world's brushes round a crater made runtime brushes (vr_geomod.cpp promote, less its creates)
+    Merge,   // the pieces merged (vr_blastcarve.cpp mergeAround)
+    Cut,     // the crater's CSG (vr_deform.cpp carve, less its creates)
+    Create,  // brushes made, changed or removed: their models built, their entities placed (vr_brushes.cpp)
+    Upload,  // brushes' slots written: vertices, light laid out (vr_brushes.cpp upload)
+    Bake,    // the brush light's bake, its slice a frame (vr_brushlight.cpp run)
+    Rubble,  // the crater's rubble thrown (vr_rubble.cpp spawn)
+    Count
+};
+
+// Times the rest of the enclosing block into `step` (a nested one's time counts in both, the frame's total once).
+class Scope
+{
+public:
+    explicit Scope(Step step);
+    ~Scope();
+    Scope(const Scope&)            = delete;
+    Scope& operator=(const Scope&) = delete;
+
+private:
+    za::I64 start_;
+    Step    step_;
+};
+
+struct Frame
+{
+    unsigned long long serial{0}; // the profiler's frame serial (profile::nextFrameSerial while it ran)
+    double             ms[static_cast<int>(Step::Count)]{};
+    double             totalMs{0.0}; // the outermost scopes' time (nothing counted twice)
+};
+
+[[nodiscard]] const char* stepName(Step step);
+// The `back`th newest frame with carve work (0 the newest); false past the oldest kept.
+[[nodiscard]] bool frame(int back, Frame& out);
+// The worst frame's total since frame serial `since` (and that frame); 0 when none.
+[[nodiscard]] double worstSince(unsigned long long since, Frame* worst = nullptr);
+// A finished frame's own CPU time (the profiler's history: vr_profile.hpp frameSample), -1 when not kept.
+[[nodiscard]] double frameCpu(unsigned long long serial);
+void                 registerCommands();
+
+} // namespace qvr::carveperf
+
+#define QVR_CARVE_PERF(step)                                                  \
+    const ::qvr::carveperf::Scope QVR_CARVE_PERF_JOIN(qvrCarvePerf, __LINE__) \
+    {                                                                         \
+        ::qvr::carveperf::Step::step                                          \
+    }
+#define QVR_CARVE_PERF_JOIN2(a, b) a##b
+#define QVR_CARVE_PERF_JOIN(a, b)  QVR_CARVE_PERF_JOIN2(a, b)

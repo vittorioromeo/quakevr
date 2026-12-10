@@ -32,12 +32,15 @@
 #include "render.h"
 #include "console.h"
 #include "world.h"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
+#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
@@ -224,6 +227,130 @@ void view(edict_t* player, int i, bool down)
     Con_Printf("geomodx: view %d from (%.0f %.0f %.0f)\n", i, at.x, at.y, player->v.origin[2]);
 }
 
+// The perf check (geomodperf): real missiles at fixed walls, the frames that follow timed (vr_carveperf.hpp).
+struct Perf
+{
+    unsigned long long since{0};       // the first frame serial of the blasts' work
+    double             cpuBefore{0.0}; // the frames' median CPU time before the blasts
+    int                tries{0};
+    int                blasts{0};
+};
+Perf perf; // seat-shared: the self-test's
+
+// A rocket fired from 64 units out at wall `i`, flying into it.
+bool rocketAt(edict_t* player, int i)
+{
+    edict_t* r = fire(player, "W_FireRocket");
+    if (!r)
+    {
+        return false;
+    }
+    const Spot& s = spots[static_cast<za::SizeT>(i) % spots.size()];
+    place(r, s.hit + s.normal * 64.0, -s.normal * 1000.0);
+    return true;
+}
+
+void perfStart(edict_t* player, testkit::Tally& t, const char* name)
+{
+    const char*        kind = Cmd_Argc() > 2 ? Cmd_Argv(2) : "rocket";
+    za::Vector<double> cpu;
+    for (int k = 0; k < 64; ++k)
+    {
+        profile::FrameSample s;
+        if (profile::frameSample(k, s))
+        {
+            cpu.pushBack(static_cast<double>(s.cpuMs));
+        }
+    }
+    za::quickSort(cpu.begin(), cpu.end());
+    perf           = Perf{};
+    perf.since     = profile::nextFrameSerial();
+    perf.cpuBefore = cpu.empty() ? 0.0 : cpu[cpu.size() / 2];
+    blastcarve::resetStats();
+    bool ok = !spots.empty();
+    if (ok && !strcmp(kind, "rocket"))
+    {
+        ok          = rocketAt(player, 0);
+        perf.blasts = 1;
+    }
+    else if (ok && !strcmp(kind, "triple"))
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            ok = rocketAt(player, 4 + 3 * k) && ok;
+        }
+        perf.blasts = 3;
+    }
+    else if (ok && !strcmp(kind, "grenade"))
+    {
+        edict_t* nade = fire(player, "W_FireGrenade");
+        ok            = false;
+        for (za::SizeT i = 2; nade && i < spots.size() && !ok; ++i)
+        {
+            const glm::dvec3 at = spots[i].hit + spots[i].normal * 48.0;
+            const double     F  = floorUnder(at, player, ok);
+            if (ok)
+            {
+                place(nade, glm::dvec3{at.x, at.y, F + 6.0}, glm::dvec3{0.0});
+            }
+        }
+        perf.blasts = 1;
+    }
+    t.check(ok, name, "the blasts fired at the walls");
+    Con_Printf("geomodx: perf %s -- %d blasts, frames before: CPU median %.2f ms\n", kind, perf.blasts, perf.cpuBefore);
+}
+
+// True once the blasts' work is done (queue empty, 30 frames with no carve work) and judged; false: again next frame.
+bool perfCheck(testkit::Tally& t)
+{
+    const char*              label  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "perf";
+    const double             budget = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 2.0;
+    carveperf::Frame         last;
+    const bool               any  = carveperf::frame(0, last) && last.serial >= perf.since;
+    const bool               idle = any && last.serial + 30 < profile::nextFrameSerial();
+    const blastcarve::Stats& st   = blastcarve::stats();
+    if ((blastcarve::pending() > 0 || !idle || st.carved < perf.blasts) && ++perf.tries < 1200)
+    {
+        Cbuf_InsertText(va("wait\nvr_geomodx_test perfcheck %s %g\n", label, budget));
+        return false;
+    }
+    carveperf::Frame worst;
+    const double     ms       = carveperf::worstSince(perf.since, &worst);
+    double           cpuWorst = 0.0, carveSum = 0.0;
+    int              frames = 0;
+    carveperf::Frame f;
+    for (int back = 0; carveperf::frame(back, f) && f.serial >= perf.since; ++back)
+    {
+        cpuWorst = glm::max(cpuWorst, carveperf::frameCpu(f.serial));
+        carveSum += f.totalMs;
+        ++frames;
+    }
+    Con_Printf(
+        "geomodx: perf %s -- %d carved, %d refused, %d frames with carve work, %.2f ms in all; worst frame %.2f ms "
+        "(",
+        label,
+        st.carved,
+        st.refused,
+        frames,
+        carveSum,
+        ms);
+    for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
+    {
+        if (worst.ms[i] > 0.0)
+        {
+            Con_Printf(" %s %.2f", carveperf::stepName(static_cast<carveperf::Step>(i)), worst.ms[i]);
+        }
+    }
+    Con_Printf(" ); frame CPU worst %.2f ms, median before %.2f ms; %d brushes, hash %016llx\n",
+               cpuWorst,
+               perf.cpuBefore,
+               brushes::count(),
+               brushHash());
+    t.check(st.carved >= perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
+    t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
+    return true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -236,6 +363,10 @@ QVR_DEBUG_CMD void test_f()
     const char*           phase  = Cmd_Argv(1);
     char                  name[64];
     q_snprintf(name, sizeof(name), "geomodx_%s", phase);
+    if (!strcmp(phase, "perfcheck") && Cmd_Argc() > 2)
+    {
+        q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
+    }
     testkit::Tally t;
     if (!player)
     {
@@ -243,7 +374,7 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && spots.size() < 34)
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && spots.size() < 34)
     {
         findSpots(player); // (a phase run alone)
     }
@@ -457,6 +588,17 @@ QVR_DEBUG_CMD void test_f()
             gaps += tr.fraction >= 1.f ? 1 : 0;
         }
         t.check(gaps == 0, name, "every ray from the overlapping craters stops on something");
+    }
+    else if (!strcmp(phase, "perf"))
+    {
+        perfStart(player, t, name);
+    }
+    else if (!strcmp(phase, "perfcheck"))
+    {
+        if (!perfCheck(t))
+        {
+            return; // (not done: again next frame, no verdict yet)
+        }
     }
     else if (!strcmp(phase, "rubble"))
     {

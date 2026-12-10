@@ -2033,6 +2033,10 @@ za::Vector<Item> pageDebugReports()
         command("Carved World Report", "vr_geomod_dump")
             .help("vr_geomod_dump: the carved boxes, the world brushes by kind (breakable, unbreakable, sky) and the "
                   "promoted pieces."),
+        command("Carved World: Cost a Frame", "vr_geomod_perf 24")
+            .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
+                  "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "
+                  "milliseconds and the frame's own CPU time."),
         command("Physics Props", "vr_physics_list")
             .help("vr_physics_list: the props in the physics (more with Physics Bodies logged)."),
         command("Active Ragdolls", "vr_ragdoll_active_list")

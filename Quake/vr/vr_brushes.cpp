@@ -41,6 +41,7 @@
 #include "vr_box3d.hpp"
 #include "vr_brushbake.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_carveperf.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_decals.hpp"
@@ -1295,6 +1296,7 @@ int adoptEdict = 0;
 
 int create(const Brush& b, int wantId)
 {
+    QVR_CARVE_PERF(Create);
     const int adopt = adoptEdict;
     adoptEdict      = 0;
     if (!sv.active || !sv.worldmodel)
@@ -1381,6 +1383,7 @@ bool undo()
 
 bool change(int id, const Brush& b)
 {
+    QVR_CARVE_PERF(Create);
     Entry* e = entryOf(id);
     if (!e)
     {
@@ -1413,6 +1416,7 @@ bool change(int id, const Brush& b)
 
 bool remove(int id)
 {
+    QVR_CARVE_PERF(Create);
     Entry* e = entryOf(id);
     if (!e)
     {
@@ -2229,13 +2233,16 @@ void frame()
     }
     const bool all     = registry.uploadAll;
     registry.uploadAll = false;
-    for (za::SizeT i = 0; i < registry.entries.size(); i++)
     {
-        Entry* e = registry.entries[i].get();
-        if (e && (e->dirty || all))
+        QVR_CARVE_PERF(Upload);
+        for (za::SizeT i = 0; i < registry.entries.size(); i++)
         {
-            e->dirty = false;
-            upload(static_cast<int>(i), e);
+            Entry* e = registry.entries[i].get();
+            if (e && (e->dirty || all))
+            {
+                e->dirty = false;
+                upload(static_cast<int>(i), e);
+            }
         }
     }
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
@@ -2243,6 +2250,7 @@ void frame()
     {
         return;
     }
+    QVR_CARVE_PERF(Bake);
     for (auto& e : registry.entries)
     {
         if (e && e->rebake && e->fullBake)
