@@ -1209,7 +1209,7 @@ void                                  freeChunks(MeshCache& c);
 // their body and shapes. makeLevelShape: one part's shape on the level's body. isLevelShape: one of them.
 void                    buildLevel();
 void                    makeLevelShapes();
-[[nodiscard]] b3ShapeId makeLevelShape(const b3MeshData* mesh);
+[[nodiscard]] b3ShapeId makeLevelShape(const b3MeshData* mesh, bool pairNow = false);
 [[nodiscard]] bool      isLevelShape(b3ShapeId shape);
 
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside

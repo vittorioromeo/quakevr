@@ -510,6 +510,7 @@ struct Soak
     double                gpuBefore{0.0};
     int                   brushesBefore{0};
     za::Vector<SoakFrame> frames;
+    carveperf::Frame      worstCarve; // the frame with the most carve work
 };
 Soak soakState; // seat-shared: the self-test's
 
@@ -556,7 +557,14 @@ void soakHarvest(bool all)
         carveperf::Frame c;
         for (int back = 0; carveperf::frame(back, c) && c.serial >= serial; ++back)
         {
-            f.carve = c.serial == serial ? static_cast<float>(c.totalMs) : f.carve;
+            if (c.serial == serial)
+            {
+                f.carve = static_cast<float>(c.totalMs);
+                if (c.totalMs > soakState.worstCarve.totalMs)
+                {
+                    soakState.worstCarve = c; // (its steps printed at the end)
+                }
+            }
         }
         soakState.frames.pushBack(f);
     }
@@ -692,6 +700,22 @@ bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
                soakState.cpuBefore > 0.0 ? 100.0 * (cpuAfter / soakState.cpuBefore - 1.0) : 0.0,
                gpuAfter,
                soakState.gpuBefore > 0.0 ? 100.0 * (gpuAfter / soakState.gpuBefore - 1.0) : 0.0);
+    {
+        char steps[256]{};
+        int  at = 0;
+        for (int i = 0; i < static_cast<int>(carveperf::Step::Count) && at < static_cast<int>(sizeof(steps)); ++i)
+        {
+            if (soakState.worstCarve.ms[i] >= 0.05)
+            {
+                at += q_snprintf(steps + at,
+                                 sizeof(steps) - static_cast<za::SizeT>(at),
+                                 " %s %.2f",
+                                 carveperf::stepName(static_cast<carveperf::Step>(i)),
+                                 soakState.worstCarve.ms[i]);
+            }
+        }
+        Con_Printf("geomodx: soak %s -- worst carve frame %.2f ms:%s\n", label, soakState.worstCarve.totalMs, steps);
+    }
     t.check(soakState.fired == soakState.total && blasts >= soakState.total * 9 / 10, name, "the rockets fired and blew");
     t.check(p99 <= budget, name, va("the 99th percentile frame's CPU over the clean frames' by at most %.1f ms", budget));
     t.check(soakState.cpuBefore <= 0.0 || cpuAfter <= soakState.cpuBefore * (1.0 + steady / 100.0),
