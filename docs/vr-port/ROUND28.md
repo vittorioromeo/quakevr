@@ -367,5 +367,6 @@ void. I would like bedrock to be there, if it's possible to do it reliably."
   loose`): no line or box left the map. The screenshot: the nx tunnel's end is the rock texture (fullbright: dark there).
   `geomodx_test big` now blasts wall 2 or the next with room behind it and a flat floor: a listen host's wall 2
   (mp_geomod) is 16 units from e1m1's -y edge, where a box 12 units in would stand past the map (the void the fix
-  closes). geomodx_test 11/0, geomod_test 14/0, geomodsave_test 37/0, worldholes_test 6/0, permdecal_test PASS,
-  mp_test.py geomod 24/0 (before the merge of next).
+  closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
+  After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
+  geomodflag_test 5/0, mp_test.py geomod 24/0.
