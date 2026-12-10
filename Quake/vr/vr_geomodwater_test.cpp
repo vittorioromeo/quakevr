@@ -14,6 +14,7 @@
 //   view           -- the player before the crater, looking into it (screenshots).
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
