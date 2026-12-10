@@ -39,6 +39,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
@@ -560,6 +561,208 @@ bool saveCase(const char* phase, testkit::Tally& t, const char* name)
     return true;
 }
 
+// geomodvoid: the dig (`dig <dir>`, dir px nx py ny down up): one blast after another at the bottom of the same hole,
+// straight along an axis, from the wall (floor, ceiling) facing that way nearest the map's bounds that way, until the
+// hole stops deepening (the bedrock) or the boxes run out. Never a line through the hole out of the map's bounds (the
+// world model's), nor a player's box; the dig ends on a bedrock piece (drawn: the rock texture). digview: the player at
+// the hole's mouth looking down it (a screenshot's).
+struct Dig
+{
+    glm::dvec3 from{0.0}, dir{1.0, 0.0, 0.0};
+    double     depth{0.0};
+    bool       set{false};
+};
+Dig dig; // seat-shared: the self-test's
+
+[[nodiscard]] bool insideMap(const glm::dvec3& p)
+{
+    const dmodel_t& w = sv.worldmodel->submodels[0];
+    for (int i = 0; i < 3; ++i)
+    {
+        if (p[i] < static_cast<double>(w.mins[i]) || p[i] > static_cast<double>(w.maxs[i]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The dig's start: a wall (floor, ceiling) facing against `d` with room before it, nearest the map's bounds that way.
+bool digStart(edict_t* player, const glm::dvec3& d, glm::dvec3& from)
+{
+    const dmodel_t& w    = sv.worldmodel->submodels[0];
+    const int       axis = d.x != 0.0 ? 0 : d.y != 0.0 ? 1 : 2;
+    const double    edge = d[axis] > 0.0 ? static_cast<double>(w.maxs[axis]) : static_cast<double>(w.mins[axis]);
+    double          best = 1e30;
+    bool            ok   = false;
+    for (const Spot& s : spots)
+    {
+        // A wall's spot, or (up, down) the floor under it and the ceiling over it.
+        glm::dvec3 at = s.hit, n = s.normal;
+        if (axis == 2)
+        {
+            const glm::dvec3 o = s.hit + s.normal * 48.0;
+            const trace_t    v = line(o, o + d * 4096.0, player);
+            if (v.fraction >= 1.f || v.startsolid || v.ent != qcvm->edicts || glm::abs(v.plane.normal[2]) < 0.99f)
+            {
+                continue;
+            }
+            at = glm::dvec3{v.endpos[0], v.endpos[1], v.endpos[2]};
+            n  = glm::dvec3{v.plane.normal[0], v.plane.normal[1], v.plane.normal[2]};
+            if (geomod::skyIn(at - 120.0, at + 120.0))
+            {
+                continue;
+            }
+        }
+        if (glm::dot(n, -d) < 0.99)
+        {
+            continue;
+        }
+        const double far = glm::abs(edge - at[axis]);
+        if (far < best)
+        {
+            best = far;
+            from = at - d * 48.0;
+            ok   = true;
+        }
+    }
+    return ok;
+}
+
+void digCase(edict_t* player, testkit::Tally& t, const char* name, const char* dirName, bool strict)
+{
+    const char* names[6] = {"px", "nx", "py", "ny", "up", "down"};
+    int         k        = 0;
+    while (k < 6 && strcmp(dirName, names[k]))
+    {
+        ++k;
+    }
+    const int  spot = k < 6 || !dirName[0] ? -1 : Q_atoi(dirName); // (a number: into find's wall of that index)
+    glm::dvec3 d{0.0};
+    glm::dvec3 from{0.0};
+    if (spot >= 0 && spot < static_cast<int>(spots.size()))
+    {
+        d    = -spots[static_cast<za::SizeT>(spot)].normal;
+        from = spots[static_cast<za::SizeT>(spot)].hit - d * 48.0;
+    }
+    else
+    {
+        if (!t.check(k < 6, name, "a direction (px nx py ny up down) or a wall's index"))
+        {
+            return;
+        }
+        d[k / 2] = k % 2 ? -1.0 : 1.0;
+        if (!t.check(digStart(player, d, from), name, "a wall facing that way"))
+        {
+            return;
+        }
+    }
+    const dmodel_t& w = sv.worldmodel->submodels[0];
+    Con_Printf("geomodx: dig %s from (%.0f %.0f %.0f); the map (%.0f %.0f %.0f)..(%.0f %.0f %.0f)\n",
+               dirName,
+               from.x,
+               from.y,
+               from.z,
+               w.mins[0],
+               w.mins[1],
+               w.mins[2],
+               w.maxs[0],
+               w.maxs[1],
+               w.maxs[2]);
+    bool    out = false, rock = false, through = false, room = true;
+    double  depth  = 0.0;
+    int     blasts = 0, still = 0;
+    trace_t last{};
+    for (int i = 0; i <= geomod::maxBoxes; ++i)
+    {
+        last                 = line(from, from + d * 8192.0, player);
+        const glm::dvec3 end = glm::dvec3{last.endpos[0], last.endpos[1], last.endpos[2]};
+        if (last.fraction >= 1.f || !insideMap(end))
+        {
+            out = true;
+            Con_Printf("geomodx: dig %s -- out of the map after %d blasts at (%.0f %.0f %.0f)\n",
+                       dirName,
+                       blasts,
+                       end.x,
+                       end.y,
+                       end.z);
+            break;
+        }
+        const double now = glm::length(end - from);
+        if (blasts > 0 && now > depth + 160.0)
+        {
+            through = true; // (into a room, the open air beyond: no more the hole's bottom)
+            break;
+        }
+        still = now > depth + 1.0 ? 0 : still + 1;
+        depth = za::max(depth, now);
+        if (still >= 3)
+        {
+            break; // (three blasts and no deeper: its end)
+        }
+        if (blastAt(end, -d, 240.f) != blastcarve::Outcome::Queued)
+        {
+            room = false; // (the boxes, the brushes all used: as deep as it goes)
+            break;
+        }
+        ++blasts;
+    }
+    const brushes::Brush* hit = last.ent && last.ent != qcvm->edicts
+                                    ? brushes::find(brushes::ofEntity(NUM_FOR_EDICT(last.ent)))
+                                    : nullptr;
+    rock                      = hit && hit->group == geomod::bedrockGroup && !hit->faces.empty() &&
+                                !q_strcasecmp(hit->faces[0].texture, geomod::bedrockTexture());
+    // A player's box down the hole from its mouth (a standing box's, else a crouched one's: a box started in solid goes
+    // through everything), on the hole's axis or a little off it (down to its floor).
+    constexpr double offs[7] = {0.0, 8.0, -8.0, 16.0, -16.0, -24.0, -32.0};
+    trace_t          box{};
+    bool             fits = false;
+    for (int tryBox = 0; tryBox < 14 && !fits; ++tryBox)
+    {
+        const float      h   = tryBox < 7 ? 32.f : 8.f;
+        const double     off = offs[tryBox % 7];
+        const glm::dvec3 a   = from + glm::dvec3{0.0, 0.0, glm::abs(d.z) > 0.5 ? 0.0 : off};
+        const glm::dvec3 far = a + d * 8192.0;
+        vec3_t           s{float(a.x), float(a.y), float(a.z)}, e{float(far.x), float(far.y), float(far.z)};
+        vec3_t           mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, h};
+        box  = SV_Move(s, mins, maxs, e, MOVE_NOMONSTERS, player);
+        fits = !box.startsolid;
+    }
+    const glm::dvec3 boxEnd{box.endpos[0], box.endpos[1], box.endpos[2]};
+    Con_Printf("geomodx: dig %s -- %d blasts, %.0f deep, %d boxes, %d brushes; ends on %s; a box stops at (%.0f %.0f %.0f)\n",
+               dirName,
+               blasts,
+               depth,
+               geomod::boxCount(),
+               brushes::count(),
+               rock  ? "bedrock"
+               : hit ? "a world piece"
+                     : "the world",
+               boxEnd.x,
+               boxEnd.y,
+               boxEnd.z);
+    t.check(!out, name, "no line down the hole leaves the map");
+    t.check((fits || !strict) && (!fits || (box.fraction < 1.f && insideMap(boxEnd))),
+            name,
+            "a player's box down the hole stops inside the map");
+    if (still >= 3 || strict)
+    {
+        t.check(still >= 3 && rock, name, "the hole ends on drawn bedrock");
+    }
+    else
+    {
+        Con_Printf("geomodx: dig %s -- %s: no end to check\n",
+                   dirName,
+                   through ? "broke into open space"
+                   : room  ? "the boxes all used"
+                           : "the map's room for brushes used");
+    }
+    dig.from  = from;
+    dig.dir   = d;
+    dig.depth = depth;
+    dig.set   = true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -572,6 +775,15 @@ QVR_DEBUG_CMD void test_f()
     const char*           phase  = Cmd_Argv(1);
     char                  name[64];
     q_snprintf(name, sizeof(name), "geomodx_%s", phase);
+    if (!strcmp(phase, "dig") && Cmd_Argc() > 2)
+    {
+        q_snprintf(name,
+                   sizeof(name),
+                   "geomodx_dig_%s%s%s",
+                   Cmd_Argv(2),
+                   Cmd_Argc() > 3 ? "_" : "",
+                   Cmd_Argc() > 3 ? Cmd_Argv(3) : ""); // (each its own verdict)
+    }
     if (!strcmp(phase, "perfcheck") && Cmd_Argc() > 2)
     {
         q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
@@ -772,9 +984,22 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "big"))
     {
-        const Spot&      s  = spots[2];
-        bool             ok = false;
-        const double     F  = floorUnder(s.hit + s.normal * 24.0, player, ok);
+        // Wall 2, or the next with room behind it: past the map's edge is bedrock (geomodvoid), so a wall at the edge
+        // (a listen host's wall 2 on e1m1: 16 units from it) holds no player's box 12 units in; its floor flat (not the
+        // grenade's crater).
+        za::SizeT k  = 2;
+        bool      ok = false;
+        double    F  = 0.0;
+        for (; k < spots.size(); ++k)
+        {
+            F = floorUnder(spots[k].hit + spots[k].normal * 24.0, player, ok);
+            if (ok && insideMap(spots[k].hit - spots[k].normal * 64.0))
+            {
+                break;
+            }
+        }
+        k                  = za::min(k, spots.size() - 1);
+        const Spot&      s = spots[k];
         const glm::dvec3 foot{s.hit.x, s.hit.y, F + 40.0};
         const float      old = vr_geomod_explosion_scale.value;
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, 2.f);
@@ -787,7 +1012,14 @@ QVR_DEBUG_CMD void test_f()
         t.check(tr.hasValue() && !tr.value().startsolid && !tr.value().allsolid,
                 name,
                 "a player's box stands 12 units into the old wall");
-        Con_Printf("geomodx: big -- radius %.0f, %d brushes now\n", blastcarve::radiusFor(240.f), brushes::count());
+        Con_Printf("geomodx: big -- radius %.0f at (%.0f %.0f %.0f) facing (%.1f %.1f), %d brushes now\n",
+                   blastcarve::radiusFor(240.f),
+                   foot.x,
+                   foot.y,
+                   foot.z,
+                   s.normal.x,
+                   s.normal.y,
+                   brushes::count());
     }
     else if (!strcmp(phase, "off"))
     {
@@ -903,6 +1135,104 @@ QVR_DEBUG_CMD void test_f()
     {
         Con_Printf("geomodx: rubblegone -- %d live\n", rubble::liveCount());
         t.check(rubble::liveCount() == 0, name, "no rubble left after its life");
+    }
+    else if (!strcmp(phase, "dig"))
+    {
+        digCase(player, t, name, Cmd_Argc() > 2 ? Cmd_Argv(2) : "", Cmd_Argc() < 4 || strcmp(Cmd_Argv(3), "loose"));
+    }
+    else if (!strcmp(phase, "edge"))
+    {
+        // geomodvoid: a region promoted across the map's +x edge (at the wall nearest it): past the edge all solid
+        // (the recovered brushes stop 64 out: before, the void there was emptied), its pieces bedrock, never cut.
+        const dmodel_t& w = sv.worldmodel->submodels[0];
+        glm::dvec3      from{0.0};
+        if (t.check(digStart(player, glm::dvec3{1.0, 0.0, 0.0}, from), name, "a wall facing -x"))
+        {
+            const double     X = w.maxs[0];
+            const glm::dvec3 lo{X - 48.0, from.y - 40.0, from.z - 40.0}, hi{X + 200.0, from.y + 40.0, from.z + 40.0};
+            geomod::PromoteStats ps;
+            t.check(geomod::promote(lo, hi, ps), name, "the region promoted");
+            int solid = 0, samples = 0;
+            for (double x = X + 1.0; x < hi.x; x += 16.0)
+            {
+                for (int k = 0; k < 9; ++k)
+                {
+                    const glm::vec3 p{float(x), float(from.y + (k % 3 - 1) * 32.0), float(from.z + (k / 3 - 1) * 32.0)};
+                    vec3_t          q{p.x, p.y, p.z};
+                    solid += SV_PointContents(q) == CONTENTS_SOLID ? 1 : 0;
+                    ++samples;
+                }
+            }
+            int outside = 0, rock = 0;
+            brushes::forEach([&](const brushes::Brush& b)
+            {
+                glm::dvec3 blo{}, bhi{};
+                if (geomod::isWorldPiece(b.group) && brushes::bounds(b, blo, bhi) && bhi.x > X + 0.5)
+                {
+                    ++outside;
+                    rock += b.group == geomod::bedrockGroup && blo.x >= X - 0.5 ? 1 : 0;
+                }
+            });
+            Con_Printf(
+                "geomodx: edge -- x %.0f: %d of %d points past it solid; %d pieces past it, %d bedrock (%d made, "
+                "%d bedrock)\n",
+                X,
+                solid,
+                samples,
+                outside,
+                rock,
+                ps.pieces,
+                ps.bedrock);
+            t.check(solid == samples, name, "past the map's edge all solid");
+            t.check(outside > 0 && rock == outside, name, "every piece past the edge bedrock");
+            // A carve into the edge: what is past it stays.
+            const int before = brushes::count();
+            for (int k = 0; k < 3; ++k)
+            {
+                const trace_t at = line(from, from + glm::dvec3{4096.0, 0.0, 0.0}, player);
+                (void)blastAt(glm::dvec3{at.endpos[0], at.endpos[1], at.endpos[2]}, glm::dvec3{-1.0, 0.0, 0.0}, 240.f);
+            }
+            int stays = 0, along = 0;
+            for (double x = X + 1.0; x < hi.x; x += 16.0, ++along)
+            {
+                vec3_t q{float(x), float(from.y), float(from.z)};
+                stays += SV_PointContents(q) == CONTENTS_SOLID ? 1 : 0;
+            }
+            const trace_t end = line(from, from + glm::dvec3{4096.0, 0.0, 0.0}, player);
+            Con_Printf(
+                "geomodx: edge -- after 3 blasts there: %d brushes (%d before), %d of %d past the edge solid; a "
+                "line stops at x %.0f\n",
+                brushes::count(),
+                before,
+                stays,
+                along,
+                end.endpos[0]);
+            t.check(stays == along, name, "blasts at the edge cut nothing past it");
+            t.check(end.fraction < 1.f && end.endpos[0] <= X + 0.1f, name, "a line through the blasts stops at the edge");
+        }
+    }
+    else if (!strcmp(phase, "digview"))
+    {
+        if (t.check(dig.set, name, "a dig before"))
+        {
+            // In the hole, 128 short of its end (its axis), the eyes on it, looking at its end.
+            const glm::dvec3 at = dig.from + dig.dir * za::max(0.0, dig.depth - 128.0) +
+                                  glm::dvec3{0.0, 0.0, dig.dir.z != 0.0 ? 0.0 : -22.0};
+            for (int i = 0; i < 3; ++i)
+            {
+                player->v.origin[i]   = float(at[i]);
+                player->v.velocity[i] = 0.f;
+            }
+            player->v.angles[2] = player->v.v_angle[2] = 0.f;
+            player->v.angles[0] = player->v.v_angle[0] = dig.dir.z > 0.0 ? -80.f : dig.dir.z < 0.0 ? 80.f : 0.f;
+            player->v.angles[1] = player->v.v_angle[1] = dig.dir.z != 0.0
+                                                             ? 0.f
+                                                             : float(glm::degrees(glm::atan(dig.dir.y, dig.dir.x)));
+            player->v.fixangle                         = 1.f;
+            player->v.movetype                         = MOVETYPE_NOCLIP; // (held there: no fall down the hole)
+            SV_LinkEdict(player, false);
+            Con_Printf("geomodx: digview from (%.0f %.0f %.0f), %.0f deep\n", at.x, at.y, at.z, dig.depth);
+        }
     }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
     {
