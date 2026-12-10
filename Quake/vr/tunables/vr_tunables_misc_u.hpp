@@ -21,18 +21,18 @@ inline constexpr Tunable vr_upper_holster_pitch{"vr_upper_holster_pitch", "40", 
 inline constexpr Tunable vr_upper_holster_yaw{"vr_upper_holster_yaw", "20", tunableValue("20")};
 inline constexpr Tunable vr_upper_holster_roll{"vr_upper_holster_roll", "-60", tunableValue("-60")};
 #else
-extern Tunable tunables[3512]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3527]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_upscale_radius = tunables[34];
 inline constexpr Tunable& vr_upscale_sharpen_native = tunables[35];
-inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[213];
-inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[214];
-inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[215];
-inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[216];
-inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[217];
-inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[218];
-inline constexpr Tunable& vr_upper_holster_pitch = tunables[586];
-inline constexpr Tunable& vr_upper_holster_yaw = tunables[587];
-inline constexpr Tunable& vr_upper_holster_roll = tunables[588];
+inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[221];
+inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[222];
+inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[223];
+inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[224];
+inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[225];
+inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[226];
+inline constexpr Tunable& vr_upper_holster_pitch = tunables[594];
+inline constexpr Tunable& vr_upper_holster_yaw = tunables[595];
+inline constexpr Tunable& vr_upper_holster_roll = tunables[596];
 #endif
 
 } // namespace qvr

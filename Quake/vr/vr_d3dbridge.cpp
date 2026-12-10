@@ -6,6 +6,7 @@
 #include "vr_reflex.hpp"
 #include "vr_dlss.hpp"
 #include "vr_dlssfg.hpp"
+#include "vr_flathdr.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
     #include "q_windows.h"
@@ -28,7 +29,11 @@
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include <glm/packing.hpp>
+#include <glm/vec2.hpp>
 
+#include "Zancle/Math/Fabs.hpp"
+#include <stdint.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -166,6 +171,8 @@ struct Bridge
     bool               threadQuit     = false; // splitfix: the present thread asked to end (letGo)
     bool               letGone        = false; // splitfix: the swapchain released after a failure: GL presents again
     bool               windowReplaced = false; // d3dfail: and GL moved to a new window (VID_ReplaceWindow)
+    bool               hdrWanted      = false; // flathdr: the swapchain wanted in scRGB (setHdr)
+    bool               hdr            = false; // and it is (its buffers and the image R16G16B16A16_FLOAT)
     Times              times;
     double             qpcPeriod = 0.0;
 };
@@ -444,9 +451,32 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
 }
 
 // The window's image texture at w x h and the blit's framebuffer
+[[nodiscard]] DXGI_FORMAT presentFormat(bool hdr)
+{
+    return hdr ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM;
+}
+
+// The swapchain's colour space for its format (flathdr): scRGB's linear Rec.709, else sRGB's.
+void applyColorSpace()
+{
+    const DXGI_COLOR_SPACE_TYPE cs      = bridge.hdr ? DXGI_COLOR_SPACE_RGB_FULL_G10_NONE_P709
+                                                     : DXGI_COLOR_SPACE_RGB_FULL_G22_NONE_P709;
+    UINT                        support = 0;
+    if (SUCCEEDED(bridge.swap->CheckColorSpaceSupport(cs, &support)) &&
+        (support & DXGI_SWAP_CHAIN_COLOR_SPACE_SUPPORT_FLAG_PRESENT))
+    {
+        const HRESULT hr = bridge.swap->SetColorSpace1(cs);
+        if (FAILED(hr))
+        {
+            Con_Printf("d3dbridge: SetColorSpace1 (%d): 0x%08lX\n", static_cast<int>(cs), static_cast<unsigned long>(hr));
+        }
+    }
+    Con_DPrintf("d3dbridge: presenting %s\n", bridge.hdr ? "scRGB (HDR)" : "SDR");
+}
+
 [[nodiscard]] bool makeTarget(int w, int h)
 {
-    if (!makeShared(bridge.image, w, h, DXGI_FORMAT_R8G8B8A8_UNORM))
+    if (!makeShared(bridge.image, w, h, presentFormat(bridge.hdr)))
     {
         fail("the shared window image", 0);
         return false;
@@ -633,7 +663,7 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
     DXGI_SWAP_CHAIN_DESC1 sd = {};
     sd.Width                 = static_cast<UINT>(q_max(w, 1));
     sd.Height                = static_cast<UINT>(q_max(h, 1));
-    sd.Format                = DXGI_FORMAT_R8G8B8A8_UNORM;
+    sd.Format                = presentFormat(bridge.hdrWanted);
     sd.SampleDesc.Count      = 1;
     sd.BufferUsage           = DXGI_USAGE_RENDER_TARGET_OUTPUT;
     sd.BufferCount           = 3; // (frame generation presents two images a frame)
@@ -654,8 +684,10 @@ void copyTo(ID3D12GraphicsCommandList* list, ID3D12Resource* back, ID3D12Resourc
         fail("CreateSwapChainForHwnd", hr);
         return false;
     }
-    bridge.w = static_cast<int>(sd.Width);
-    bridge.h = static_cast<int>(sd.Height);
+    bridge.w   = static_cast<int>(sd.Width);
+    bridge.h   = static_cast<int>(sd.Height);
+    bridge.hdr = bridge.hdrWanted;
+    applyColorSpace();
     return true;
 }
 
@@ -677,6 +709,50 @@ void teardown()
     release(bridge.presentQueue);
     release(bridge.queue);
     release(bridge.dev);
+}
+
+// flathdr's check: the scRGB image read back (`rows`, `pitch` bytes a row of half floats) against GL's float target
+// mapped on the CPU (flathdr::scRgb), within the half floats' and the GPU's precision. -1: no target of the image's size.
+[[nodiscard]] int compareHdr(const unsigned char* rows, UINT pitch)
+{
+    const int    w  = bridge.w;
+    const int    h  = bridge.h;
+    int          gw = 0;
+    int          gh = 0;
+    const GLuint fb = flathdr::sourceFbo(gw, gh);
+    if (!fb || gw != w || gh != h)
+    {
+        return -1;
+    }
+    za::Vector<float> gl;
+    gl.resize(static_cast<size_t>(w) * static_cast<size_t>(h) * 4);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fb);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, gl.data());
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    int differ = 0;
+    for (int y = 0; y < h; y++)
+    {
+        const auto*  d3dRow = reinterpret_cast<const uint16_t*>(rows + static_cast<size_t>(pitch) * y);
+        const float* glRow  = gl.data() + static_cast<size_t>(h - 1 - y) * w * 4;
+        for (int x = 0; x < w; x++)
+        {
+            float want[3];
+            flathdr::scRgb(glRow + x * 4, want);
+            const uint16_t* px     = d3dRow + x * 4;
+            const glm::vec2 rg     = glm::unpackHalf2x16(px[0] | (static_cast<glm::uint>(px[1]) << 16));
+            const float     got[3] = {rg.x, rg.y, glm::unpackHalf2x16(px[2]).x};
+            for (int c = 0; c < 3; c++)
+            {
+                if (za::fabs(got[c] - want[c]) > 0.004f + 0.004f * want[c])
+                {
+                    differ++;
+                    break;
+                }
+            }
+        }
+    }
+    return differ;
 }
 
 // The image just presented against GL's window back buffer (vr_d3dbridge_check): D3D's rows run top-down, GL's
@@ -729,6 +805,14 @@ void compareImages()
     {
         release(buf);
         bridge.differing = -1;
+        return;
+    }
+    if (bridge.hdr)
+    {
+        bridge.differing = compareHdr(static_cast<const unsigned char*>(mapped) + fp.Offset, fp.Footprint.RowPitch);
+        buf->Unmap(0, nullptr);
+        release(buf);
+        Con_Printf("d3dbridge_check: %dx%d scRGB, %d pixels differ from GL's float target mapped\n", w, h, bridge.differing);
         return;
     }
     za::Vector<unsigned char> gl;
@@ -853,7 +937,7 @@ DWORD WINAPI presentThread(void*)
     {
         return false;
     }
-    if (w == bridge.w && h == bridge.h && bridge.image.d3d)
+    if (w == bridge.w && h == bridge.h && bridge.image.d3d && bridge.hdr == bridge.hdrWanted)
     {
         return true;
     }
@@ -867,12 +951,17 @@ DWORD WINAPI presentThread(void*)
     const HRESULT hr = bridge.swap->ResizeBuffers(0,
                                                   static_cast<UINT>(w),
                                                   static_cast<UINT>(h),
-                                                  DXGI_FORMAT_UNKNOWN,
+                                                  presentFormat(bridge.hdrWanted),
                                                   bridge.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
     if (FAILED(hr))
     {
         fail("ResizeBuffers", hr);
         return false;
+    }
+    if (bridge.hdr != bridge.hdrWanted)
+    {
+        bridge.hdr = bridge.hdrWanted;
+        applyColorSpace();
     }
     return makeTarget(w, h);
 }
@@ -1136,10 +1225,17 @@ bool present(int interval)
     {
         return false;
     }
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, bridge.fbo);
-    GL_BlitFramebufferFunc(0, 0, w, h, 0, h, w, 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    if (bridge.hdr) // (flathdr: the frame's float target mapped to scRGB, the right way up)
+    {
+        flathdr::drawForPresent(bridge.fbo, w, h);
+    }
+    else
+    {
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, bridge.fbo);
+        GL_BlitFramebufferFunc(0, 0, w, h, 0, h, w, 0, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+        GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    }
     unlockForD3D();
 
     if (bridge.checkWanted)
@@ -1327,6 +1423,21 @@ void failForTest()
     }
 }
 
+void setHdr(bool on)
+{
+    bridge.hdrWanted = on;
+}
+
+bool hdr()
+{
+    return running() && bridge.hdr;
+}
+
+void* nativeWindow()
+{
+    return windowHandle();
+}
+
 void windowSize(int& w, int& h)
 {
     w = bridge.w;
@@ -1510,6 +1621,17 @@ void failForTest()
 void windowSize(int& w, int& h)
 {
     w = h = 0;
+}
+void setHdr(bool)
+{
+}
+bool hdr()
+{
+    return false;
+}
+void* nativeWindow()
+{
+    return nullptr;
 }
 PresentStats presentStats()
 {

@@ -15,6 +15,7 @@
 #include "vr_bench.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_flatlook.hpp"
+#include "vr_flathdr.hpp"
 #include "vr_gfx.hpp"
 #include "vr_glutil.hpp"
 #include "vr_bloom.hpp"
@@ -2687,7 +2688,7 @@ extern "C" unsigned VR_PostProcessTarget()
 {
     if (!stereo::renderingEye)
     {
-        return 0;
+        return flathdr::postTarget(); // (flathdr: the window's float target while HDR output is on, else GL's back buffer)
     }
     return stereo::resampling ? stereo::resample.fbo : stereo::targetFbo;
 }

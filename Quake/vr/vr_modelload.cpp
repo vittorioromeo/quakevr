@@ -22,7 +22,8 @@
 #include "glquake.h"
 #include "host.h"
 #include "vr_engine_render.hpp"
-#include "vr_rubble.hpp" // (geomodperf2: its models, made in memory)
+#include "vr_rubble.hpp"           // (geomodperf2: its models, made in memory)
+#include "vr_geomoddoors_frac.hpp" // (geomoddoors2: a door's pieces, made in memory)
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
@@ -552,7 +553,8 @@ extern "C" void VR_ExternalSkin(
     gltexture_t *ext, *extfb = NULL;
     char         fbname[MAX_QPATH];
 
-    if (qvr::rubble::isModel(loadmodel->name)) // (geomodperf2: made in memory: no file to look for, 3 ms a crater's)
+    // (geomodperf2: made in memory: no file to look for, 3 ms a crater's; geomoddoors2: a door's pieces too)
+    if (qvr::rubble::isModel(loadmodel->name) || qvr::geomoddoors::frac::isModel(loadmodel->name))
     {
         Mod_SkinNormalMapLater(*skin, texels, SRC_INDEXED, false, "");
         return;

@@ -229,10 +229,18 @@ QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then f
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
 QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
-QVR_TUNABLE(vr_geomod_door_throw, "320") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
-QVR_TUNABLE(vr_geomod_door_spin, "3") // ... and turns it over at this many radians a second
-QVR_TUNABLE(vr_geomod_door_density, "500") // ... its body's density (kg/m^3): a wooden or thin metal door
+QVR_TUNABLE(vr_geomod_door_throw, "240") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
+QVR_TUNABLE(vr_geomod_door_spin, "2") // ... and turns it over at this many radians a second
+QVR_TUNABLE(vr_geomod_door_density, "500") // ... its pieces' density (kg/m^3) for wood, times its material's (its main texture's: unknown 1.5x, metal 3x, stone 4.4x)
 QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
+QVR_TUNABLE(vr_geomod_door_bits_min, "6") // geomoddoors2: a door's leaf breaks into this many pieces at least as it comes off (Voronoi cells of its own solid: vr_geomoddoors_frac.hpp)
+QVR_TUNABLE(vr_geomod_door_bits_max, "8") // ... and this many at most
+QVR_TUNABLE(vr_geomod_door_rebreak_min, "3") // ... a piece hit hard again breaks into this many at least
+QVR_TUNABLE(vr_geomod_door_rebreak_max, "4") // ... and this many at most
+QVR_TUNABLE(vr_geomod_door_levels, "3") // ... breaks in all a door's line of pieces takes (its first, then its pieces' and theirs)
+QVR_TUNABLE(vr_geomod_door_bit_damage, "40") // ... blast damage at a piece's nearest point that breaks it again (times its size over 24 units, 0.5x to 2x)
+QVR_TUNABLE(vr_geomod_door_bit_small, "12") // ... a piece smaller than this (units: the cube root of its volume) is debris: not solid, meeting only the level, fading away
+QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds such debris lies before it fades (over a second) and goes
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
@@ -2142,6 +2150,13 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+// reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+// doesn't actually fire until it's in the right position/orientation"): a shot that cancels a procedural reload, or is
+// fired while its end plays, is held back while the reload still tilts the gun (vr_flatprocreload.cpp sendFire).
+QVR_TUNABLE(vr_flat_prl_shot_deg, "2") // the shot goes once the reload's turn of the gun off its own pose is within this many degrees
+QVR_TUNABLE(vr_flat_prl_shot_units, "1") // and its move off its own place within this many units
+QVR_TUNABLE(vr_flat_prl_shot_wait, "0.25") // the longest a shot waits (s): then the gun is put back in its own pose at once and the shot goes along its own aim
+QVR_TUNABLE(vr_flat_prl_shot_rush, "2") // how many times faster the reload's end plays while a shot waits for it
 QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_pause, "0.1") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
@@ -3937,3 +3952,6 @@ QVR_TUNABLE(vr_body_gait_toe, "25") // degrees the heel is up as the toes push o
 QVR_TUNABLE(vr_flat_body_quake_bob, "0") // flatbob: the drawn body rides Quake's walk bob of the view and the forward bob too (0..1; 0: posed off the eye without them, the feet planted and the hips with the gait, the camera and the hands keeping them; 1: the old ride, the hips 6.4 units up and down a step at a run)
 QVR_TUNABLE(vr_magholster_float_still, "0.15") // issue87: metres a bound weapon in a liquid may bob or drift and still count as lying still (its float settled: VR_MagHolster_Resting); the bob of a floating gun stays well under it
 QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must stay within that of where it last moved before it counts as resting (then vr_magholster_land_time more before a return)
+QVR_TUNABLE(vr_flat_hdr_emissive, "0.5") // flathdr: HDR output's emissive boost: the brightest of the scene (lamps, fullbrights past the knee, flashes, explosions) brightened by up to this share (0: none; the HUD and menus never)
+QVR_TUNABLE(vr_flat_hdr_gamma, "2.2") // flathdr: HDR output's decoding of Quake's gamma-encoded colours into linear light (the SDR screen's own gamma)
+QVR_TUNABLE(vr_flat_hdr_whiten, "0.5") // flathdr: HDR output's shoulder turns the brightest whiter as they near the screen's peak, up to this share of the way to white (0: hue kept to the peak; the SDR curve's is 0.8 at its white point)

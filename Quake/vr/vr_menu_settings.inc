@@ -1279,6 +1279,29 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
             .flatOnly()
             .unavailableBecause(dlssfg::wanted() ? "On while DLSS Frame Generation runs (it needs Reflex): Off here only once Frame Generation is."
                                                  : reflex::unavailableReason()), // (TEMPORAL.md 9a, 9b)
+        // (flathdr, his go 2026-12-10: HDR output for the flat screen; vr_flathdr.cpp)
+        cycle("HDR Output", "vr_flat_hdr", {{1.f, "Auto"}, {0.f, "Off"}})
+            .flatOnly()
+            .help("Auto: on a screen with Windows HDR on, lamps, lava, flashes and explosions shine brighter than the HUD "
+                  "and menus, up to the screen's peak (through a Direct3D 12 present, as Reflex's). Off: the SDR picture.")
+            .unavailableBecause(flathdr::unavailableReason()),
+        slider("HDR Paper White", "vr_flat_hdr_paperwhite", 80.f, 400.f, 10.f, "%.0f nits")
+            .flatOnly()
+            .help("With HDR output: how bright the HUD, menus, console and the scene's ordinary whites are. Match it to "
+                  "Windows' SDR content brightness (often 200-280 nits) for the same look as the desktop."),
+        cycle("HDR Peak Brightness",
+              "vr_flat_hdr_peak",
+              {{0.f, "Auto"},
+               {400.f, "400 nits"},
+               {600.f, "600 nits"},
+               {800.f, "800 nits"},
+               {1000.f, "1000 nits"},
+               {1500.f, "1500 nits"},
+               {2000.f, "2000 nits"},
+               {4000.f, "4000 nits"}})
+            .flatOnly()
+            .help("With HDR output: the brightest the highlights reach, rolled smoothly up to it. Auto: the screen's own "
+                  "peak, as Windows reports it; lower it if highlights look clipped or harsh."),
         // (optfix: Gun Distortion is gone: it moved Quake's gun model, never drawn with Quake VR's hands)
         classic("OPT_VIEWBOB").flatOnly().help("The view bobs as you walk and rolls as you strafe."),
         classic("OPT_RECOIL").flatOnly().help("Firing kicks the view up: off, at once (Quake's) or smoothed."),
