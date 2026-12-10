@@ -393,6 +393,37 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   cut 1-4 ms and the merge 1-3 ms. With these, a crater's frames on PC are 6-16 ms of carve work: no long freeze, but
   over the 2 ms goal. On the Quest, estimate about 3x.
 
+### Perf notes, pass 2: the work off the main thread (geomodperf2, 2026-12-10)
+
+- **The bake on the job pool.** `brushlight::run` (from `brushes::frame`, frame setup) hands over the bakes finished
+  since the last frame, then starts the first `vr_brush_bake_workers` (2) queued bakes on the pool, each for up to
+  `vr_brush_bake_ms` (3) ms, beside the server frame and the drawing. `brushlight::sync` stops them (an atomic flag
+  checked every 8 luxels) and waits; it runs before anything they read changes: `brushes::create`, `rebuild` (change,
+  remove), `reset`, `hull::setCarved`, `brushlight::queue`, `cancel`, `clear`, the ServerWorld and ClientState resets
+  (phase World) and `joinWorldReaders`. The world's light under a point is `R_LightPointStyles` (gl_rlight.c:
+  `R_LightPointColor` with the styles' levels given, their averages taken on the main thread) instead of swapping
+  `d_lightstylevalue` and reading `lightcolor`. The carved world's sweep bumps `Brushes::stamp` only when it tests clip
+  brushes (the only reader), so the bake's traces write nothing shared. Without a pool it is the old slice, here.
+  A crater's bake now ends about twice as fast (two brushes at once); until then its pieces show the flat light.
+- **The light laid out on the pool.** `brushes::frame`'s upload lays out the light of every brush made or changed
+  (`layOut`: litFaces, layout, the flat light per face) in a `parallelFor` ("brush light laid out"), then takes them in
+  the registry's order (`applyLight`: the bakes queued as before). vrstart's three rockets: 87 pieces, 4.4 ms before.
+- **The promote's pieces on the pool.** `geomod::promote` makes each met world brush's pieces (`piecesOf`) in a
+  `parallelFor` ("geomod promote"), each its own list, joined in the brushes' order: the same pieces (hashes match).
+- **Rubble.** A texture's first rubble model spent 3 ms looking for files that cannot exist (external skins, `_glow`,
+  `_luma`, `_norm`, `_bump`): `rubble::isModel` names skip them (vr_modelload.cpp). The rubble is thrown a frame after
+  the cut (blastcarve step 4), not in the cut's frame.
+- **A remote client** starts its map's classification on the pool at its signon (`geomodnet::ask`).
+- **Result** (headless Release, A/B interleaved A,B,A,B, worst frame's carve ms, A/B): vrstart rocket 8.2-8.8 /
+  3.1-4.1, grenade 9.1-9.5 / 2.3-3.2, three rockets 16.1-16.2 / 12.7-17.4; e1m1 rocket 5.9-6.3 / 1.0-1.6, grenade
+  8.2-9.9 / 1.2-1.8, three rockets 8.4-9.4 / 2.3-2.8. Carve work in all (every frame of a case): vrstart three rockets
+  296 -> 56-59 ms, e1m1 three rockets 76 -> 16 ms. Rocket and triple hashes unchanged.
+- **Left over 2 ms:** vrstart's three rockets: the third promote (86 world brushes, 87 pieces) 5-17 ms: its pieces'
+  parallel part varies with what else the pool runs, and the 87 brushes' creation (2-4 ms) and `setCarved` (1 ms) stay
+  on the main thread. Then the cut (deform::carveWorld's CSG, 1-4 ms), the merges (1-3 ms). Both are pure data like the
+  promote: the next step is the same split (per-brush CSG and the merge's pair tests on the pool), or a crater's steps
+  computed on the pool a frame ahead and applied on the main thread; and the brushes' creation spread over frames.
+
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
 `Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes

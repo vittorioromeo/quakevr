@@ -187,3 +187,21 @@ Details and the before/after table: DEFORMATION.md, "Perf notes: the explosion h
   predict 0`, the red run) 85 units. Screenshots of host and client. geomod_test 14/0, geomodx_test 11/0, mp_coop,
   bandwidth, version, predict, changelevel_signon pass.
 - Debug > World and Physics: Carved World in Multiplayer (`vr_geomod_net stats; hash`), Mismatch the Next Carve Replay.
+
+## geomodperf2: explosions carve off the main thread (branch agent/geomodperf2, 2026-12-10)
+
+His words: "Making holes and destroying geometry should feel seamless and without any hitches". Details and the A/B
+numbers: DEFORMATION.md, "Perf notes, pass 2".
+- **Moved off the main thread:** the brush light's bake (job pool, 2 brushes at once, stopped before anything it reads
+  changes; `R_LightPointStyles` instead of the light-style globals), the light laid out for new pieces (`parallelFor`),
+  the promote's pieces (`parallelFor`, joined in order: the same pieces). Rubble models skip 3 ms of file lookups; the
+  rubble is thrown a frame after the cut. A remote client classifies its map at signon.
+- **Worst frame's carve ms (A/B interleaved, headless):** vrstart rocket 8.5 -> 3.6, grenade 9.3 -> 2.8, three rockets
+  16 -> 13-17 (the third promote); e1m1 rocket 6.1 -> 1.3, grenade 9 -> 1.5, three rockets 9 -> 2.5. A crater's carve
+  work in all drops 4-5x (vrstart three rockets 296 -> 57 ms). The bake ends about twice as soon (the pieces show the
+  flat light until then, never black).
+- **Test:** `Misc/quakevr/geomodperf_test.sh` runs each case 3 times and checks the median worst frame (budget 25 ms;
+  the per-frame regression guard stays 100 ms). `vr_geomodx_test perfcheck` prints each step's worst too.
+- **Setting:** `vr_brush_bake_workers` (tunable, 2).
+- **Not done:** the 2 ms goal on vrstart's three rockets (the third promote's 87 brushes made on the main thread, its
+  pool share), and the cut and merges (1-4 ms) stay on the main thread: DEFORMATION.md names the next split.
