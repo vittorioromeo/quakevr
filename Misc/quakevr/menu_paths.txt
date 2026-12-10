@@ -4728,6 +4728,10 @@ vr_flat_rv_open_in_time|2|Tunables|Revolver Open: In Time|Advanced Settings > De
 vr_flat_rv_open_out_time|2|Tunables|Revolver Open: Out Time|Advanced Settings > Debug > Tunables > Revolver Open: Out Time
 vr_flat_prl_failsafe|2|Tunables|Failsafe Time|Advanced Settings > Debug > Tunables > Failsafe Time
 vr_flat_prl_giveup|2|Tunables|Server Give-Up Time|Advanced Settings > Debug > Tunables > Server Give-Up Time
+vr_flat_prl_shot_deg|2|Tunables|Shot Waits: Gun Turn|Advanced Settings > Debug > Tunables > Shot Waits: Gun Turn
+vr_flat_prl_shot_units|2|Tunables|Shot Waits: Gun Move|Advanced Settings > Debug > Tunables > Shot Waits: Gun Move
+vr_flat_prl_shot_wait|2|Tunables|Shot Waits: Longest|Advanced Settings > Debug > Tunables > Shot Waits: Longest
+vr_flat_prl_shot_rush|2|Tunables|Shot Waits: End Speed|Advanced Settings > Debug > Tunables > Shot Waits: End Speed
 vr_flat_dual_reload_down|2|Tunables|Dual Reload: Holster Trip|Advanced Settings > Debug > Tunables > Dual Reload: Holster Trip
 vr_flat_dual_reload_up|2|Tunables|Dual Reload: Back Time|Advanced Settings > Debug > Tunables > Dual Reload: Back Time
 vr_flat_dual_reload_pause|2|Tunables|Dual Reload: Pause|Advanced Settings > Debug > Tunables > Dual Reload: Pause
@@ -7996,6 +8000,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
 |2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
+|2|Debug - Tests|Test Blasted Rope Anchors (vrmantle)|Advanced Settings > Debug > Tests > Test Blasted Rope Anchors (vrmantle)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
