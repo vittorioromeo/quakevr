@@ -4,6 +4,7 @@
 // sunk between them, over value-noise fBm (the grain); a dark grey-brown, put in the Quake palette (no fullbright
 // colour), mipmapped, with the normal map the world's textures get from their heights (the cracks deepest). Laid as the
 // world lays a texture (a texel a unit, Quake's default axes): its 128 repeat every 128 units, unstretched on a cut.
+// The reinforced core's (geomodprotect: coreName) is made the same way: concrete with rebar (concreteColour).
 
 #include "q_types.h"
 #include "q_stdinc.h"
@@ -27,15 +28,17 @@ namespace qvr::geomod
 namespace
 {
 
-constexpr int         rockSize   = 128; // texels a side (a texel a unit on the faces)
-constexpr int         rockCells  = 4;   // blocks across it (Worley's grid)
-constexpr const char* rockGlName = "qvrgeomod:bedrock";
+constexpr int         rockSize       = 128; // texels a side (a texel a unit on the faces)
+constexpr int         rockCells      = 4;   // blocks across it (Worley's grid)
+constexpr const char* rockGlName     = "qvrgeomod:bedrock";
+constexpr const char* concreteGlName = "qvrgeomod:concrete"; // (geomodprotect)
 
 struct Rock
 {
     za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out: vr_ladders.cpp's)
 };
-Rock rock; // seat-shared: the renderer's texture (one for every seat)
+Rock rock;     // seat-shared: the renderer's texture (one for every seat)
+Rock concrete; // seat-shared: the reinforced core's concrete and rebar (geomodprotect), the same
 
 [[nodiscard]] za::U32 rockHash(int x, int y, za::U32 seed)
 {
@@ -146,13 +149,152 @@ void rockColour(int x, int y, double rgb[3])
     rgb[2] = lum * 140.0;
 }
 
-// The palette's nearest colour among its greys and browns (rows 0, 1, 7 and 10: no hue speckle, no fullbright).
-[[nodiscard]] za::U8 nearestIndex(const double rgb[3])
+// A rebar's shade (geomodprotect): a round ribbed bar at `t` across it (-1..1, -1 toward the light), `along` texels
+// along it, lit from the top left: dark on its far side, a highlight, the ribs slanted round it.
+[[nodiscard]] double barShade(double t, double along)
 {
-    constexpr int rows[4] = {0, 1, 7, 10};
-    int           best    = 0;
-    double        bestD   = 1e30;
-    for (int k = 0; k < 64; ++k)
+    const double nz  = za::sqrt(za::max(0.0, 1.0 - t * t));
+    const double lit = za::max(0.0, 0.78 * nz - 0.62 * t);
+    double       l   = 0.26 + 0.66 * lit + (lit > 0.9 ? 0.22 : 0.0);
+    if (wrap01((along + t * 1.6) / 5.0) < 0.24)
+    {
+        l *= 0.68; // (a rib's shadow side)
+    }
+    return l;
+}
+
+// Signed texels from texel `i` to the nearest of the bars every 16 from `first` (-8..7); `bar` which (0..7).
+[[nodiscard]] int nearestBar(int i, int first, int& bar)
+{
+    const int local = ((i - first) % 16 + 16) % 16;
+    const int d     = local < 8 ? local : local - 16;
+    bar             = (((i - d - first) % rockSize + rockSize) % rockSize) / 16;
+    return d;
+}
+
+// The reinforced core's colour at texel (x, y) (geomodprotect, his words 2026-12-10: "a reinforced concrete-like
+// texture with visible rebar"): grey poured concrete -- a soft mottle, fine grain, aggregate stones and pores, two
+// form-tie holes with rust stains run down from them -- cut open over a mesh of rusty ribbed rebar every 16 texels
+// (vertical bars at x 4 + 16k, horizontal ones over them at y 10 + 16k: a crater's back shows a few cells), each
+// lying in its own rough groove with its shadow on the side away from the light (the top left), tied with wire where
+// they cross, rust run down the concrete under the horizontal ones; one vertical bar broken (its lower stub bent aside)
+// and one horizontal bar broken. Tiles at 128. Lighter and greyer than the bedrock's rock, and the bars read at any
+// distance.
+void concreteColour(int x, int y, double rgb[3])
+{
+    const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
+    const double mottle = rockFbm(u, v, 4, 32, 811u);
+    const double grain  = rockFbm(u, v, 32, 128, 812u);
+    double       lum    = 0.44 + 0.16 * (mottle - 0.5) + 0.12 * (grain - 0.5);
+    double       rust   = 0.0; // 0..1: the concrete stained toward rust
+    // Aggregate: a stone or none in each 8-texel cell, its own tone, its top left edge lit.
+    const int cx = x / 8, cy = y / 8;
+    for (int j = -1; j <= 1; ++j)
+    {
+        for (int i = -1; i <= 1; ++i)
+        {
+            const int gx = wrapCell(cx + i, rockSize / 8), gy = wrapCell(cy + j, rockSize / 8);
+            if (rockRand(gx, gy, 814u) > 0.55)
+            {
+                continue;
+            }
+            const double sx = (cx + i) * 8.0 + 1.0 + 6.0 * rockRand(gx, gy, 815u);
+            const double sy = (cy + j) * 8.0 + 1.0 + 6.0 * rockRand(gx, gy, 816u);
+            const double r  = 0.9 + 1.5 * rockRand(gx, gy, 817u);
+            const double dx = x + 0.5 - sx, dy = y + 0.5 - sy;
+            if (dx * dx + dy * dy < r * r)
+            {
+                lum += (rockRand(gx, gy, 818u) - 0.5) * 0.2 - 0.05 * (dx + dy) / r;
+            }
+        }
+    }
+    if ((rockHash(x, y, 819u) & 0xffu) < 5u)
+    {
+        lum -= 0.2; // (a pore)
+    }
+    // The form-tie holes: a cone sunk in (its lower right wall lit), a smoothed patch round it, a stain run down.
+    constexpr int ties[2][2] = {{28, 18}, {92, 82}};
+    for (const auto& c : ties)
+    {
+        const double dx = x + 0.5 - c[0], dy = y + 0.5 - c[1], d = za::sqrt(dx * dx + dy * dy);
+        if (d < 3.2)
+        {
+            lum = 0.14 + 0.12 * za::clamp((dx + dy) / 4.5, -1.0, 1.0);
+        }
+        else if (d < 5.5)
+        {
+            lum += 0.05;
+        }
+        const double wob = 2.4 * (valueNoise(u, v, 16, 820u) - 0.5);
+        if (dy > 3.0 && dy < 28.0 && za::fabs(dx + wob) < 1.4 + dy * 0.05)
+        {
+            const double f = 1.0 - dy / 28.0;
+            lum -= 0.10 * f;
+            rust = za::max(rust, 0.65 * f);
+        }
+    }
+    // The bars. The vertical one at 68 is broken from y 47 to 53, its lower stub bent toward +x; the horizontal one
+    // at 106 is broken from x 89 to 95.
+    int              vb = 0, hb = 0;
+    const int        dvx = nearestBar(x, 4, vb), dhy = nearestBar(y, 10, hb);
+    constexpr double w    = 2.4; // (half a bar's width)
+    const bool       vGap = vb == 4 && y >= 47 && y <= 53, hGap = hb == 6 && x >= 89 && x <= 95;
+    const double     bend = vb == 4 && y > 53 && y < 58 ? (58 - y) * 0.7 : 0.0;
+    const double     tv = (dvx - bend) / w, th = dhy / w;
+    // Rust run down the concrete under each horizontal bar, in streaks.
+    const double streak = valueNoise(u, 0.5, 64, 822u);
+    if (dhy > 0 && dhy < 8 && streak > 0.5 && !hGap)
+    {
+        rust = za::max(rust, (1.0 - dhy / 8.0) * (streak - 0.5) / 0.5 * 1.4);
+    }
+    // The groove each bar lies in (rough edged), its far side in the bar's shadow.
+    const double rough = w + 1.0 + 1.5 * grain;
+    if (za::fabs(static_cast<double>(dvx)) < rough || za::fabs(static_cast<double>(dhy)) < rough)
+    {
+        lum *= 0.66;
+        rust = za::max(rust, 0.3);
+        if ((dvx > w - 1.0 && dvx < w + 2.0) || (dhy > w - 1.0 && dhy < w + 2.0))
+        {
+            lum *= 0.62;
+        }
+    }
+    lum = za::clamp(lum, 0.05, 0.95);
+    // The concrete: a warm grey, toward rust where stained.
+    rust   = za::clamp(rust, 0.0, 1.0);
+    rgb[0] = lum * (224.0 - 40.0 * rust);
+    rgb[1] = lum * (220.0 - 95.0 * rust);
+    rgb[2] = lum * (212.0 - 135.0 * rust);
+    // The bar's own colour: rust, darker mill scale in patches.
+    const double n   = rockFbm(u, v, 8, 64, 823u);
+    const auto   bar = [&](double shade)
+    {
+        const bool scale = n < 0.3;
+        rgb[0]           = shade * (scale ? 104.0 : 210.0 * (0.8 + 0.3 * n));
+        rgb[1]           = shade * (scale ? 72.0 : 108.0 * (0.8 + 0.3 * n));
+        rgb[2]           = shade * (scale ? 54.0 : 52.0 * (0.8 + 0.3 * n));
+    };
+    const bool onV = za::fabs(tv) <= 1.0 && !vGap, onH = za::fabs(th) <= 1.0 && !hGap;
+    if (onV)
+    {
+        // (under a horizontal bar's lower edge: its shadow on this one)
+        bar(barShade(tv, y) * (dhy > w && dhy < w + 2.0 && !hGap ? 0.55 : 1.0));
+    }
+    if (onH)
+    {
+        bar(barShade(th, x));
+    }
+    if (onV && onH && (dvx == dhy || dvx == -dhy))
+    {
+        rgb[0] = rgb[1] = rgb[2] = 34.0; // (the tie wire round the crossing)
+    }
+}
+
+// The palette's nearest colour among its rows `rows` (no fullbright: every row below 14).
+[[nodiscard]] za::U8 nearestIndex(const double rgb[3], const int* rows, int count)
+{
+    int    best  = 0;
+    double bestD = 1e30;
+    for (int k = 0; k < count * 16; ++k)
     {
         const int      i  = rows[k / 16] * 16 + k % 16;
         const unsigned c  = d_8to24table[i];
@@ -169,12 +311,13 @@ void rockColour(int x, int y, double rgb[3])
     return static_cast<za::U8>(best);
 }
 
-void makeRock()
+// A built-in texture made: `name`, each texel colour(x, y) put in the palette's `rows`.
+void makeTexture(Rock& r, const char* name, void (*colour)(int, int, double[3]), const int* rows, int rowCount)
 {
-    rock.storage.resize(sizeof(texture_t) + rockSize * rockSize);
-    texture_t* tx = reinterpret_cast<texture_t*>(rock.storage.data());
+    r.storage.resize(sizeof(texture_t) + rockSize * rockSize);
+    texture_t* tx = reinterpret_cast<texture_t*>(r.storage.data());
     *tx           = texture_t{};
-    q_strlcpy(tx->name, rockName, sizeof(tx->name));
+    q_strlcpy(tx->name, name, sizeof(tx->name));
     tx->width   = rockSize;
     tx->height  = rockSize;
     tx->type    = TEXTYPE_DEFAULT;
@@ -184,10 +327,45 @@ void makeRock()
         for (int x = 0; x < rockSize; ++x)
         {
             double rgb[3];
-            rockColour(x, y, rgb);
-            out[y * rockSize + x] = nearestIndex(rgb);
+            colour(x, y, rgb);
+            out[y * rockSize + x] = nearestIndex(rgb, rows, rowCount);
         }
     }
+}
+
+constexpr int rockRows[4]     = {0, 1, 7, 10};        // greys and browns: no hue speckle
+constexpr int concreteRows[6] = {0, 1, 5, 7, 10, 11}; // greys, browns and orange-browns (the rust)
+
+// The built-in `r` (made at its first use: makeTexture's) as the texture manager's `glName`.
+[[nodiscard]] texture_t* builtin(Rock&       r,
+                                 const char* name,
+                                 const char* glName,
+                                 void (*colour)(int, int, double[3]),
+                                 const int* rows,
+                                 int        rowCount)
+{
+    if (r.storage.empty())
+    {
+        makeTexture(r, name, colour, rows, rowCount);
+    }
+    texture_t*   tx  = reinterpret_cast<texture_t*>(r.storage.data());
+    gltexture_t* glt = TexMgr_FindTexture(nullptr, glName);
+    if (!glt)
+    {
+        byte* texels = reinterpret_cast<byte*>(tx + 1);
+        glt          = TexMgr_LoadImage(nullptr,
+                                        glName,
+                                        rockSize,
+                                        rockSize,
+                                        SRC_INDEXED,
+                                        texels,
+                                        "",
+                                        reinterpret_cast<src_offset_t>(texels),
+                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+    }
+    tx->gltexture = glt;
+    return glt ? tx : nullptr;
 }
 
 } // namespace
@@ -211,32 +389,19 @@ const char* bedrockTexture()
 
 texture_t* rockTexture(const char* name)
 {
-    if (!name || q_strcasecmp(name, rockName))
+    if (!name)
     {
         return nullptr;
     }
-    if (rock.storage.empty())
+    if (!q_strcasecmp(name, rockName))
     {
-        makeRock();
+        return builtin(rock, rockName, rockGlName, rockColour, rockRows, 4);
     }
-    texture_t*   tx  = reinterpret_cast<texture_t*>(rock.storage.data());
-    gltexture_t* glt = TexMgr_FindTexture(nullptr, rockGlName);
-    if (!glt)
+    if (!q_strcasecmp(name, coreName))
     {
-        byte* texels = reinterpret_cast<byte*>(tx + 1);
-        glt          = TexMgr_LoadImage(nullptr,
-                                        rockGlName,
-                                        rockSize,
-                                        rockSize,
-                                        SRC_INDEXED,
-                                        texels,
-                                        "",
-                                        reinterpret_cast<src_offset_t>(texels),
-                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+        return builtin(concrete, coreName, concreteGlName, concreteColour, concreteRows, 6);
     }
-    tx->gltexture = glt;
-    return glt ? tx : nullptr;
+    return nullptr;
 }
 
 } // namespace qvr::geomod
