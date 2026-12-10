@@ -245,6 +245,9 @@ outside wall: 2 promoted unbreakable, 0 cut. A 16-unit wall: 7 promoted (5 ms), 
 - The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read
   the compiled trees (a crater's edge can feel different for a frame on a remote client).
 - Remote multiplayer clients do not get the discard boxes (the world shows through the pieces there).
-- Lighting: the pieces are lit as runtime brushes, the world beside them by its lightmap (a visible seam).
+- Lighting: the pieces are baked as runtime brushes (vr_brushlight.cpp). The bake's occlusion and contents read the
+  carved world (else every crater luxel sat in the compiled world's solid: black), and a face inside a crater gets
+  its fill from the world's light at the openings it sees (`carvedFill`, half at 256 units). e1m1: near face 55,
+  far face 48, crater sides 18 (darkest 10) -- dimmer inside, no black; a faint seam against the lightmap remains.
 - `vr_brush_max` (256) bounds the pieces a map holds; big or detailed carves spend it fast.
 - A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.

@@ -2287,6 +2287,37 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_bake_write", bakeWrite_f);
 }
 
+bool faceLight(int id, int face, double& mean, bool& baked)
+{
+    const Entry* e = entryOf(id);
+    if (!e || !e->built || !e->lightReady ||
+        e->texels.light.size() != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight))
+    {
+        return false;
+    }
+    for (za::SizeT k = 0; k < e->maps.size(); k++)
+    {
+        if (e->built->surfaceFace[k] != face)
+        {
+            continue;
+        }
+        const brushlight::Map& m   = e->maps[k];
+        double                 sum = 0.0;
+        for (int y = m.y; y < m.y + m.h; y++)
+        {
+            for (int x = m.x; x < m.x + m.w; x++)
+            {
+                const unsigned c = e->texels.light[static_cast<za::SizeT>(y * brushlight::rectWidth + x)];
+                sum += ((c & 0xff) + ((c >> 8) & 0xff) + ((c >> 16) & 0xff)) / 3.0;
+            }
+        }
+        mean  = sum / za::max(1, m.w * m.h);
+        baked = e->baked || e->fullBake;
+        return true;
+    }
+    return false;
+}
+
 } // namespace qvr::brushes
 
 // ---------------------------------------------------------------------------------------------------------------------

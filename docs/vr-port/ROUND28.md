@@ -77,6 +77,10 @@ its gaps: DEFORMATION.md, "Path 3"; stages B/C: BACKLOG.md section 10.
   walked 1, check 11, no CheckStuck).
 - **Cost (e1m1):** 176-unit wall, radius 48: 15 brushes promoted into 15 pieces in 9 ms, 9 cut into 52 in 2 ms;
   overlapping carve 12 met, 8 new, 26 cut into 61 in 2 ms; a 16-unit wall 7 promoted (5 ms), 3 cut into 20 (0.6 ms).
-- **Rendering check:** screenshots from both sides: the hole shows the room beyond, no void; the crater's inner faces
-  are there but render nearly black (the pieces are lit as runtime brushes from inside the wall): a lighting item.
+- **Rendering check:** screenshots from both sides: the hole shows the room beyond, no void. The crater's faces were
+  black: the brush-light bake's occlusion (`worldFirst`) and luxel contents read the compiled world, where the whole
+  crater is solid (every luxel skipped or shadowed). Now both read the carved world (vr_hull carvedTrace /
+  carvedContents), and a crater face's fill is the world's light at the openings it sees (`carvedFill`). Visible
+  faces' baked means: near 55, far 48, crater sides 18 (darkest 10); `vr_geomod_test light` checks it (9/0 now).
+- `vr_brush_selftest` (samples 7-12, 24-27: 10 failed) fails the same on next 9de647c023: not this branch's.
 - Source checks: vr_worldholes.cpp/vr_deform.cpp/r_world.c debt fixed on this branch too (merged with reviewfix's).

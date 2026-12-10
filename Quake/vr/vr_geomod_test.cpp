@@ -674,6 +674,88 @@ QVR_DEBUG_CMD void test_f()
                 name,
                 back ? "the player stands behind the hole" : "the player stands before the hole");
     }
+    else if (!strcmp(phase, "light"))
+    {
+        // The pieces' light once baked (run it a few hundred frames after the carve): the wall's two faces and the
+        // crater's inner faces lit, none black (the bake's occlusion and contents read the carved world, not the
+        // compiled one the crater is inside of).
+        const double nearDist = glm::dot(wall.face, -wall.dir), farDist = glm::dot(wall.face, wall.dir) + wall.thick;
+        double       sum[3]{}, lo[3]{1e9, 1e9, 1e9};
+        int          n[3]{}, unbaked = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (b.group != worldGroup)
+            {
+                return;
+            }
+            // (the faces that show: open space 2 off the middle of their polygon -- not a face between two pieces, nor
+            // one against the hidden world past the box)
+            za::Vector<int> shows;
+            brushes::forEachPolygon(b,
+                                    [&](int face, const glm::dvec3* pts, int count)
+            {
+                glm::dvec3 c{0.0};
+                for (int i = 0; i < count; ++i)
+                {
+                    c += pts[i] / static_cast<double>(count);
+                }
+                const glm::dvec3 o = c + b.faces[static_cast<za::SizeT>(face)].normal * 2.0;
+                if (contentsAt(o) == CONTENTS_EMPTY)
+                {
+                    shows.pushBack(face);
+                }
+            });
+            for (za::SizeT k = 0; k < b.faces.size(); ++k)
+            {
+                bool seen = false;
+                for (const int s : shows)
+                {
+                    seen = seen || s == static_cast<int>(k);
+                }
+                if (!seen)
+                {
+                    continue;
+                }
+                const brushes::Face& f    = b.faces[k];
+                int                  kind = -1; // 0 the near face, 1 the far face, 2 the crater's
+                if (glm::dot(f.normal, -wall.dir) > 0.99 && za::abs(f.dist - nearDist) < 0.5)
+                {
+                    kind = 0;
+                }
+                else if (glm::dot(f.normal, wall.dir) > 0.99 && za::abs(f.dist - farDist) < 1.0)
+                {
+                    kind = 1;
+                }
+                else if (za::abs(glm::dot(f.normal, wall.dir)) < 0.01 && za::abs(f.normal.z) < 0.99)
+                {
+                    kind = 2; // (a side of the 12-gon: across the wall's way, not the floor or top)
+                }
+                double mean  = 0.0;
+                bool   baked = false;
+                if (kind < 0 || !brushes::faceLight(b.id, static_cast<int>(k), mean, baked))
+                {
+                    continue;
+                }
+                unbaked += baked ? 0 : 1;
+                sum[kind] += mean;
+                lo[kind] = za::min(lo[kind], mean);
+                ++n[kind];
+            }
+        });
+        const char* names[3] = {"near face", "far face", "crater sides"};
+        for (int k = 0; k < 3; ++k)
+        {
+            Con_Printf("geomod: light %s: %d faces, mean %.1f, darkest %.1f\n",
+                       names[k],
+                       n[k],
+                       n[k] ? sum[k] / n[k] : 0.0,
+                       n[k] ? lo[k] : 0.0);
+        }
+        t.check(unbaked == 0, name, "every piece baked");
+        t.check(n[0] > 0 && sum[0] / za::max(1, n[0]) >= 16.0, name, "the wall's near face lit");
+        t.check(n[1] > 0 && sum[1] / za::max(1, n[1]) >= 16.0, name, "the wall's far face lit");
+        t.check(n[2] > 0 && sum[2] / za::max(1, n[2]) >= 8.0 && lo[2] >= 2.0, name, "the crater's sides lit, none black");
+    }
     else if (!strcmp(phase, "probe"))
     {
         // (diagnostics: what holds a player up before the hole and in it)

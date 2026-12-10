@@ -31,6 +31,7 @@
 #include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
+#include "vr_hull.hpp" // (the carved world: its traces and contents where a carve promoted the world)
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 
@@ -378,7 +379,32 @@ const MapLights& lights()
 [[nodiscard]] int worldFirst(const glm::dvec3& a, const glm::dvec3& b)
 {
     const qmodel_t* w = currentWorld();
-    return w ? firstContents(&w->hulls[0], w->hulls[0].firstclipnode, a, b) : CONTENTS_EMPTY;
+    if (!w)
+    {
+        return CONTENTS_EMPTY;
+    }
+    // The carved world (vr_geomod.cpp): where a line reaches a promoted box, the world is its brushes less the promoted
+    // ones (the pieces are runtime brushes: brushes::blocks has them) -- else a crater's faces, inside the compiled
+    // world's solid, would see no light at all. What it meets: the sky if the compiled world is sky just past the hit.
+    trace_t tr;
+    if (hull::carvedReach(glm::vec3{glm::min(a, b)}, glm::vec3{glm::max(a, b)}) &&
+        hull::carvedTrace(glm::vec3{a}, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{b}, false, tr))
+    {
+        if (tr.startsolid)
+        {
+            return CONTENTS_SOLID;
+        }
+        if (tr.fraction >= 1.f)
+        {
+            return CONTENTS_EMPTY;
+        }
+        const glm::dvec3 hit = a + (b - a) * static_cast<double>(tr.fraction) + glm::normalize(b - a) * 0.5;
+        vec3_t           q{static_cast<float>(hit.x), static_cast<float>(hit.y), static_cast<float>(hit.z)};
+        return SV_HullPointContents(const_cast<hull_t*>(&w->hulls[0]), w->hulls[0].firstclipnode, q) == CONTENTS_SKY
+                   ? CONTENTS_SKY
+                   : CONTENTS_SOLID;
+    }
+    return firstContents(&w->hulls[0], w->hulls[0].firstclipnode, a, b);
 }
 
 // True if nothing solid (the world's, its sky, then the other brushes) is in the way from `a` to `b`.
@@ -394,6 +420,11 @@ const MapLights& lights()
     if (!w)
     {
         return CONTENTS_EMPTY;
+    }
+    int carved = CONTENTS_EMPTY;
+    if (hull::carvedContents(glm::vec3{p}, carved)) // (inside a promoted box: the carved world's, as worldFirst)
+    {
+        return carved;
     }
     vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     return SV_HullPointContents(const_cast<hull_t*>(&w->hulls[0]), w->hulls[0].firstclipnode, q);
@@ -592,6 +623,42 @@ struct Bakes
 };
 Bakes bakes;
 
+// The fill of a face inside a crater (its point open in the carved world, solid in the compiled one: no lightmap of
+// the map's describes it): the world's light where the crater opens, seen from `p` along the six axes (the first open
+// point of the compiled world a clear line reaches, 8 apart out to 256), each falling off with its distance (half at
+// 128) -- the light the openings let in, as the wall beside them has it.
+[[nodiscard]] glm::dvec3 carvedFill(const glm::dvec3& p, int brush)
+{
+    const qmodel_t* w = currentWorld();
+    glm::dvec3      sum{0.0};
+    int             seen = 0;
+    for (int axis = 0; axis < 6; axis++)
+    {
+        glm::dvec3 d{0.0};
+        d[axis / 2] = (axis & 1) ? -1.0 : 1.0;
+        for (double s = 8.0; s <= 256.0; s += 8.0)
+        {
+            const glm::dvec3 o = p + d * s;
+            vec3_t           q{static_cast<float>(o.x), static_cast<float>(o.y), static_cast<float>(o.z)};
+            if (SV_HullPointContents(const_cast<hull_t*>(&w->hulls[0]), w->hulls[0].firstclipnode, q) != CONTENTS_EMPTY)
+            {
+                continue;
+            }
+            if (clearLine(p, o, brush))
+            {
+                const glm::dvec3 l = worldLight(o);
+                if (l.x >= 0.0)
+                {
+                    sum += l * (256.0 / (256.0 + s));
+                    seen++;
+                }
+            }
+            break;
+        }
+    }
+    return seen ? sum / static_cast<double>(seen) : glm::dvec3{0.0};
+}
+
 // The face's light at the floor under a point off its middle that the lights (and sun, minimum) don't explain.
 [[nodiscard]] glm::dvec3 residualFor(const Face& f, const MapLights& m, int brush)
 {
@@ -599,7 +666,15 @@ Bakes bakes;
     {
         return glm::dvec3{0.0};
     }
-    const glm::dvec3 p    = centreOf(f) + f.normal * 4.0;
+    const glm::dvec3 p = centreOf(f) + f.normal * 4.0;
+    if (const qmodel_t* cw = currentWorld(); cw && contentsAt(p) == CONTENTS_EMPTY)
+    {
+        vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+        if (SV_HullPointContents(const_cast<hull_t*>(&cw->hulls[0]), cw->hulls[0].firstclipnode, q) == CONTENTS_SOLID)
+        {
+            return carvedFill(p, brush) * static_cast<double>(vr_brush_bake_fill.value);
+        }
+    }
     const glm::dvec3 have = worldLight(p);
     if (have.x < 0.0)
     {
