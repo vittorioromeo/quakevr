@@ -185,6 +185,8 @@ QVR_TUNABLE(vr_spinreload_x_angular_threshold, "6.5")
 
 // Movement > Other
 QVR_TUNABLE(vr_player_stepsize, "18.0")
+QVR_TUNABLE(vr_teleport_snap, "56") // teleport2: an aimed spot the player can't stand on (a wall, a steep slope, no room) snaps to the nearest one he can (his box fits, a floor under it, swept to from the aimed spot) this many units across from it at most, towards him first (vr_teleport.cpp resolve); 0: no snapping (red)
+QVR_TUNABLE(vr_teleport_snap_drop, "96") // ... and this many units down from it at most (aiming at a wall: the floor at its foot)
 
 // Weapons > Fingers and Collisions
 QVR_TUNABLE(vr_fingers_and_base_x, "1.925")

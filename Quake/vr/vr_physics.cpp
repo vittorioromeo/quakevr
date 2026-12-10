@@ -1510,8 +1510,9 @@ extern "C" void VR_ClientPreMove(edict_t* ent)
 
 // SV_Physics_Client, before the move: a teleport, or a hand hanging from a ledge or mantling (vr_climb.cpp) instead of
 // the move: 1 to the post-think, -1 the entity freed, 0 the move as usual.
-extern "C" void VR_PortalClientCross(edict_t* ent);  // vr_portals.cpp
-extern "C" void VR_PortalWalkTestTick(edict_t* ent); // vr_portals_gates.cpp (vr_portals_walktest)
+extern "C" void VR_PortalClientCross(edict_t* ent);    // vr_portals.cpp
+extern "C" void VR_PortalWalkTestTick(edict_t* ent);   // vr_portals_gates.cpp (vr_portals_walktest)
+extern "C" void VR_PortalTeleportArrive(edict_t* ent); // vr_portals_gates.cpp (a teleport landing past a gate's plane)
 
 extern "C" int VR_ClientSpecialMove(edict_t* ent)
 {
@@ -1597,6 +1598,11 @@ extern "C" int VR_ClientTeleport(edict_t* ent)
         ent->v.origin[i] = ent->v.oldorigin[i] = target[i];
     }
     VR_FindRadius_Dirty(ent); // (moved in C: findradius tests it by itself until it is linked)
+    // Landed in a teleporter (teleport2: the aim goes through triggers; the start map's skill gates aimed into):
+    // Quake's trigger_teleport fires as the post-think links him (touching it); a see-through gate (vr_portals_walk,
+    // which QuakeC's teleport_touch leaves players to) carries him through as walking in would, once past its plane.
+    SV_LinkEdict(ent, false);
+    VR_PortalTeleportArrive(ent);
 
     return 1;
 }

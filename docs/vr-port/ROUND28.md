@@ -660,3 +660,42 @@ times".
   mp_shoot_lag runs without jitter; the drop is a real gap (BACKLOG candidate).
 - **Test:** smoke 3x passed (after the last fixes; one run before them lost a coop walk to a 537 ms hitch). Suite
   failures as on next, plus timing-sensitive ones fixed or kept slow (above).
+
+## teleport2: a ghost at the target, snapping to the nearest spot, aiming through teleporters (branch agent/teleport2, 2026-12-10)
+
+Issues #33, #30 and his words 2026-12-10 ("a ghost version of the player model ... go through teleporters ... snap to
+the closest valid spot in the direction of the player ... take into account the size of the player").
+
+- **Aim (vr_teleport.cpp `resolve`):** the box swept from the player along the hand's aim is now his own box: 32 wide
+  with him as the pass entity, so hosting it is his narrowed vr_hull_width box at his height (crouched too), Quake's 32
+  box on a remote client. Before, a 12-wide request got Quake's hull 1 placed by its corner (26 units one side, 6 the
+  other), and the spot was never checked for room: a blue aim the server then refused ("no room"). Where the box stops
+  he fits by construction. Triggers are not solid to SV_Move, so the aim passes through trigger volumes (a
+  trigger_teleport's, the tutorial's gates) and lands beyond.
+- **Snap:** a hit on a wall, steep slope or ceiling searches rings (12 units apart, 8 ways) round the aimed spot. The
+  candidates come from its height and from as high as the box rises over it (up to the snap distance). Each is a box
+  sweep from the aimed spot (never through a wall or a grate), then a drop onto a floor (normal z >= 0.75). The cost is
+  the distance across (1.5x away from the player) plus a quarter of the distance up or down, and the cheapest wins.
+  Tunables `vr_teleport_snap` 56 (across; 0 off) and `vr_teleport_snap_drop` 96. A wall at chest height lands at its
+  foot, a stair's riser on the step before it, and a ledge's lip aimed at from below on its top. The ceiling stays red.
+- **Grates:** a gap narrower than his box stops the aimed box, and a snap is swept from the aimed spot, so nothing
+  beyond a grate the box can't pass is ever a target (vrbrushholes' bar gate and pillars, 24-unit gaps).
+- **Landing in a teleporter (decision: allowed, it fires):** VR_ClientTeleport links him, then
+  `VR_PortalTeleportArrive` (vr_portals_gates.cpp). Past a see-through gate's plane over its opening, the gate carries
+  him as walking in does (`enteredSide`, shared with VR_PortalClientCross, without its moving-in test). If he is only
+  in its trigger (the start map's skill gates: opening 32 up, the wall at the plane), `portalHandles` answers 0 for him
+  that tick, so Quake's teleport_touch takes him at the post-think's link. With vr_teleporters 0, Quake's teleport
+  fires as before.
+- **Ghost:** `drawGhost` takes the flat TAB menu's mesh (avatar::posedMesh with its head: his body as posed now) and
+  moves it to the spot, facing as he does (a teleport keeps his yaw). The triangles go through vr_lines (depth-tested,
+  translucent). Faces turned away from the eyes are left out, and a rim term makes the outline stronger. A ring is drawn
+  on the floor. The tint is his teleport hue when valid, amber when snapped, red when it can't land. Where no body is
+  posed, a cylinder his size fades upwards (#33's suggestion). The old dot is gone.
+- **Test:** `vr_teleport_snap_test [shots]` (Debug > Tests > Teleport: Snap, Ghost and Gates; vr_teleport_snaptest.cpp).
+  On vrbrushholes it runs 14 aims (32 checks), then the wall's and the lip's snapped spots are sent and he arrives. On
+  any map it also aims through a trigger volume (lands beyond) and into an alcove teleporter (lands in it; sent, he is
+  teleported on). Results: vrbrushholes 32/0, start 5/0, vrteleporters 5/0, vrtutorial 2/0 (through
+  trigger_vr_health_gate).
+- **Open:** no map here has a free-standing trigger_teleport, so the "beyond a teleporter, he arrives" trip is coded but
+  unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
+  doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
