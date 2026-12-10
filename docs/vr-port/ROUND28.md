@@ -952,3 +952,44 @@ moss, webs, amb_fx) are not moved: they are tens of ms on ad_tears at most.
   `job=` ms. Test: `geomodwater_test.sh` adds `blast water lip` + `lipcheck` on e1m1 (a tunnel through the pool's
   wall into the room behind: lip at -440 under the -295 surface, nothing over it wet, the room's air stays air,
   main thread <= 0.5 ms): 11/0.
+
+## geomodquest3: the Quest's GPU stalls after a carve were the mapped buffer writes (branch agent/geomodquest3, 2026-12-10)
+
+Follow-up to geomodquest2's open item (95-357 ms GPU-bound frames after three rockets). Quest 3, release APK, unworn,
+real time, wake key every 3 s (`scratch/gq3_run.sh`, `gq3_ab.sh` interleaved variants, `gq3_fences.py`, `gq3_table.py`;
+logcat now with `VrApi`, `FenceChecker`, `CompositorVR`, `VrPowerManagerService`).
+- **Evidence.** A render-stage trace (`ovrgpuprofiler -e`, `-t 4 -s 1,7,8,28,29`; `scratch/gq3_trparse.py`) puts the
+  app's own GPU work at 10.6-12 ms a frame (two 1680x1760 eye surfaces, 4.1-5.0 ms each), 27 ms at most, carve or not:
+  the long frames are not GPU work but the GPU not finishing: each comes with the compositor's `FenceChecker: wait
+  timed out after 100 msec` and `TimeWarp::RetireFrame wait sync timed out`. Counting those per launch, with a
+  temporary `vr_geomod_gpudiag` switch (parked: `scratch/gq3_diag.patch`): no runtime lightmap uploads, no box
+  discard: still there; no runtime brush writes (`R_RuntimeBrushUpload` skipped) with `vr_geomod_rubble 0` (no alias
+  pool writes either): 0 timeouts in 3 launches against 6 and 12 in 2 of 3 with the writes; `vr_geomod 0`: 0. Both
+  writers go through `GL_WriteBufferRange` (geomodquest2: `glMapBufferRange` with `GL_MAP_UNSYNCHRONIZED_BIT`).
+- **Fix** (`gl_rmisc.c`): on Android the range goes into a staging buffer (`glBufferData`, orphaned each write) and a
+  GPU-side `glCopyBufferSubData` puts it in place, in the command stream's order (`CopyBufferSubData` added to
+  `glquake.h`'s function list). PC unchanged (`glBufferSubData`). Copy vs mapped interleaved, 4 vrstart + 2 e1m1
+  launches each (rocket, grenade, triple): fence timeouts per launch 0,0,0,0 / 0,0 against 15,15,9,9 / 6,12.
+- **Quest table** (final APK, 3 vrstart + 2 e1m1 launches; frame period worst over every frame from the blast to 30
+  idle frames, median (max) ms; frames over 27.8 ms per launch; before = mapped, 4+2 launches):
+
+  | case            | before            | now             | frames >27.8 now | fence timeouts now |
+  |-----------------|-------------------|-----------------|------------------|--------------------|
+  | vrstart rocket  | 218.6 (1406.5)    | 57.0 (57.6)     | 69, 70, 69 *     | 0, 0, 0            |
+  | vrstart grenade | 227.6 (229.3)     | 34.9 (56.0)     | 10, 3, 0         |                    |
+  | vrstart triple  | 290.2 (3542.9)    | 195.5 (197.6)   | 5, 12, 14        |                    |
+  | e1m1 rocket     | 29.4 (31.0)       | 31.7 (35.2)     | 1, 1             | 0, 0               |
+  | e1m1 grenade    | 522.9 (1028.5)    | 21.7 (22.1)     | 0, 0             |                    |
+  | e1m1 triple     | 224.7 (228.7)     | 336.1 (542.4)   | 2, 10            |                    |
+
+  (*) The first map of a launch runs at 23-25 fps throughout, before any blast (`VrApi FPS=23/72`): the unworn
+  headset's state, not the carve. Multi-second frames are the OS (`HEADSET_UNMOUNTED -> WAITING_FOR_SLEEP_MSG ->
+  STANDBY` even with the 3 s wake key; clocks then logged `0/0MHz`).
+- **Not met: no frame over 27.8 ms.** What is left, each with its frame log: `server/SV_Physics` self time 110-175 ms
+  once a triple, 64-90 ms once a rocket (CPU on the main thread, outside every child scope -- not QuakeC, not box3d,
+  not the carve's steps; on the PC the same frame is under 6 ms), and one `screen/3D/xr acquire` of 390-430 ms in some
+  launches (the runtime's swapchain image). Next: scopes inside SV_Physics on the Quest to name the 170 ms.
+- **The perf test** (`vr_geomodx_test perfcheck`) now prints `frame period worst X ms, N of M frames over 27.8 ms`
+  over every frame since the blasts, not only those with carve work.
+- **Tests (PC):** geomodperf_test 24/0 (e1m1 triple median worst 0.60-0.88 ms), geomodx_test 26/0, geomodsave_test
+  37/0, geomodphys_test 21/0.
