@@ -15,6 +15,7 @@ Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > 
 Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > Carve the World Ahead (vr_test_carve_world) into an outer wall: the tunnel ends on a dark craggy rock texture (the same on every map), not a copy of the wall's texture.
 Flat-screen or VR: {tags:vr,flatscreen,enemies} {test:e1m1} Carve a hole and stand inside it: the doors, lifts, ladders, monsters and items you can see from the crater stay drawn; through a hole between two rooms you see the other room (and its monsters see you), while rooms seen through no hole are still culled.
 Flat-screen or VR: {tags:weapons} {test:geomodx} rockets and grenades blow rough craters in the walls with rubble; toggle and tune in the menu (VR Settings > World > Destructible Walls)
+Flat-screen or VR: {tags:multiplayer} {test:mp_geomod} multiplayer clients see and walk through the same craters as the host (carved holes and explosion craters, with their rubble), late joiners too
 
 # Session: Flat-screen
 
