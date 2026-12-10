@@ -1,14 +1,16 @@
 // vr_worldholes.cpp -- the blast-carved spheres in the world's existing geometry (vr_worldholes.hpp): the registry
 // (bounded, emptied by a map change), the recording (from the chunks' carve, vr_deform.cpp's carveSphereAt), the
 // renderer's buffer (VR_WorldHolesBind: the solid world's shader discards the fragments inside them) and the debug
-// draw (vr_worldholes_debug: the wireframes, over the scene). Collision's pass-through (VR_WorldHolesAt and
-// VR_WorldHolesExit, read by world.c's SV_Move and SV_PointContents) reads the registry -- see the header.
+// draw (vr_worldholes_debug: the wireframes, over the scene). Collision reads the registry: the crater walk
+// (VR_WorldHolesWalk) and the pass-through test (VR_WorldHolesAt), by world.c's SV_Move and SV_PointContents -- see
+// the header.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/trigonometric.hpp>
 #include <atomic>
 #include <cmath>
+#include "mathlib.h"
 #include "server.h"
 #include "world.h"
 #include "vr_api_render.h"
@@ -225,35 +227,321 @@ extern "C" int VR_WorldHolesAt(const float* p)
     return inside ? 1 : 0;
 }
 
-// ... the distance along `dir` (a unit vector) from `p` to the far side of the spheres' union that holds `p`: the
-// farthest ray-sphere exit of every sphere containing `p`. -1: `p` sits in none (the caller leaves its trace as it
-// is). `p` strictly inside a sphere makes the exit positive.
-extern "C" float VR_WorldHolesExit(const float* p, const float* dir)
+// ---- the Q3-style wall carve (the HM1 collision fix) ----
+//
+// The hull tree is never carved (HM2 only discards rendered fragments), so a re-trace through a region the carve
+// calls "carved" would still hit solid hull -- the old pass-through's startsolid fallback was treating that symptom.
+// The walk therefore resolves the wall crossing entirely with the analytic carve test and re-traces (the bridge's
+// caller, SV_MoveRun) only from strictly behind the wall, where the hull is genuinely open. The carve is the sphere's
+// reach behind the hit wall's plane, capped by the wall's probed thickness -- no wall-left cap, by design: a piercing
+// sphere makes a passable hole, a shallow one a dent. The box test is Q3's (the crater under the box's footprint is
+// at least as deep as the box's leading edge has penetrated, with a small rim), sampled at the footprint's farthest
+// corner: the depth is monotone in the in-plane distance to the sphere's centre, so that corner is the shallowest
+// point under the footprint and one sample is exact.
+
+namespace
 {
-    if (g_generation != worldGeneration())
+
+constexpr float kRim            = 2.f;   // Q3's WORLD_HOLE_RIM: the crater must be this deep to count as carved
+constexpr float kProbeStep      = 4.f;   // the thickness probe's step along -normal
+constexpr float kProbeMax       = 256.f; // ... and its reach
+constexpr float kWalkStep       = 2.f;   // Q3's HOLE_TRACE_STEP
+constexpr int   kWalkMaxSteps   = 512;   // ... the walk's cap (kWalkStep * kWalkMaxSteps = 1024 units)
+constexpr int   kMaxWalkSpheres = 8;     // the spheres one hit may consult (a hit point sits in several: rare)
+
+// One wall's carve, from one trace hit: the hit plane's basis and the wall's thickness, plus each consulted sphere's
+// centre in the plane's local coords. Built lazily per walk (main thread: SV_Move), from the trace's exact hit --
+// the plane is the wall's true BSP plane, more accurate than a normal probed at explosion time (blasts carry no
+// normal), and functionally "on explosion" (the record builds on first contact). Not cached: a rebuild per walk call
+// sidesteps stale-plane corner cases when one sphere is hit on two walls; the cost (~64 hull walks for the probe) is
+// fine, carved-wall traces are rare.
+struct CarveRecord
+{
+    vec3_t origin; // a point on the hit plane (dot(p, normal) == dist)
+    vec3_t axis;   // the plane's orthonormal basis
+    vec3_t up;
+    vec3_t normal; // toward the approaching box (dot(normal, move dir) < 0)
+    float  thickness;
+    int    n;
+    float  a[kMaxWalkSpheres], b[kMaxWalkSpheres], h[kMaxWalkSpheres], r[kMaxWalkSpheres];
+};
+
+// The wall's thickness along -normal from `origin` (on the surface): the raw hull's solid run, probed with
+// SV_TruePointContents (it bypasses the sphere hook -- the hull there is the un-carved one). -1: no solid found (not
+// a wall); kProbeMax: solid to the probe's reach (very thick).
+float probeThickness(const vec3_t origin, const vec3_t normal)
+{
+    float thickness = -1.f;
+    bool  entered   = false;
+    for (float t = 0.f; t <= kProbeMax; t += kProbeStep)
+    {
+        vec3_t     p     = {origin[0] - t * normal[0], origin[1] - t * normal[1], origin[2] - t * normal[2]};
+        const bool solid = SV_TruePointContents(p) == CONTENTS_SOLID;
+        if (solid)
+        {
+            entered = true;
+        }
+        else if (entered)
+        {
+            thickness = t;
+            break; // exited the wall
+        }
+    }
+    if (!entered)
     {
         return -1.f;
     }
-    float best = -1.f;
-    forEach([&best, p, dir](const Sphere& s)
+    return thickness < 0.f ? kProbeMax : thickness;
+}
+
+// Builds the record from the trace's hit. False: the hit point sits in no sphere, or no wall stands behind it.
+bool buildCarveRecord(CarveRecord& rec, const float* hitPoint, const float* hitNormalRaw, const float hitDist, const float* dir)
+{
+    vec3_t normal = {hitNormalRaw[0], hitNormalRaw[1], hitNormalRaw[2]};
+    if (normal[0] * dir[0] + normal[1] * dir[1] + normal[2] * dir[2] > 0.f)
     {
-        const float dx = p[0] - s.center.x;
-        const float dy = p[1] - s.center.y;
-        const float dz = p[2] - s.center.z;
-        const float dd = dx * dx + dy * dy + dz * dz;
-        const float r2 = s.radius * s.radius;
-        if (dd >= r2)
+        normal[0] = -normal[0]; // the normal must face the box (dot(normal, dir) < 0); defensively flip
+        normal[1] = -normal[1];
+        normal[2] = -normal[2];
+    }
+    const float nl = std::sqrt(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
+    if (nl > 1e-6f)
+    {
+        normal[0] /= nl;
+        normal[1] /= nl;
+        normal[2] /= nl;
+    }
+
+    // The plane's origin: the hit point projected onto {p : dot(p, normal) == dist} (the wall's true surface, so the
+    // depths below are measured from it -- an offset plane would shift need and the sphere's reach together).
+    const float  off    = hitPoint[0] * normal[0] + hitPoint[1] * normal[1] + hitPoint[2] * normal[2] - hitDist;
+    const vec3_t origin = {hitPoint[0] - off * normal[0], hitPoint[1] - off * normal[1], hitPoint[2] - off * normal[2]};
+
+    // The plane's orthonormal basis: cross the least-aligned world axis with the normal, then the normal with that.
+    const float  fa    = std::fabs(normal[0]);
+    const float  fb    = std::fabs(normal[1]);
+    const float  fc    = std::fabs(normal[2]);
+    const bool   pickX = fa <= fb && fa <= fc;
+    const bool   pickY = !pickX && fb <= fc;
+    const vec3_t seed  = {pickX ? 1.f : 0.f, pickY ? 1.f : 0.f, (!pickX && !pickY) ? 1.f : 0.f};
+    vec3_t       axis  = {seed[1] * normal[2] - seed[2] * normal[1],
+                          seed[2] * normal[0] - seed[0] * normal[2],
+                          seed[0] * normal[1] - seed[1] * normal[0]};
+    const float  al    = std::sqrt(axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]);
+    if (al > 1e-6f)
+    {
+        axis[0] /= al;
+        axis[1] /= al;
+        axis[2] /= al;
+    }
+    const vec3_t up = {normal[1] * axis[2] - normal[2] * axis[1],
+                       normal[2] * axis[0] - normal[0] * axis[2],
+                       normal[0] * axis[1] - normal[1] * axis[0]};
+
+    const float thickness = probeThickness(origin, normal);
+    if (thickness < 0.f)
+    {
+        return false; // no wall behind the hit: nothing to carve
+    }
+
+    VectorCopy(origin, rec.origin);
+    VectorCopy(axis, rec.axis);
+    VectorCopy(up, rec.up);
+    VectorCopy(normal, rec.normal);
+    rec.thickness = thickness;
+    rec.n         = 0;
+    const int n   = count();
+    for (int i = 0; i < n && rec.n < kMaxWalkSpheres; ++i)
+    {
+        const Sphere& s  = sphere(i);
+        const float   dx = hitPoint[0] - s.center.x;
+        const float   dy = hitPoint[1] - s.center.y;
+        const float   dz = hitPoint[2] - s.center.z;
+        if (dx * dx + dy * dy + dz * dz >= s.radius * s.radius)
         {
-            return; // not in this one
+            continue; // the sphere does not hold the hit point: it does not carve this wall
         }
-        const float b = dx * dir[0] + dy * dir[1] + dz * dir[2];
-        const float t = -b + std::sqrt(b * b - dd + r2);
-        if (t > best)
+        const vec3_t d = {s.center.x - origin[0], s.center.y - origin[1], s.center.z - origin[2]};
+        rec.a[rec.n]   = d[0] * axis[0] + d[1] * axis[1] + d[2] * axis[2];
+        rec.b[rec.n]   = d[0] * up[0] + d[1] * up[1] + d[2] * up[2];
+        rec.h[rec.n]   = d[0] * normal[0] + d[1] * normal[1] + d[2] * normal[2];
+        rec.r[rec.n]   = s.radius;
+        ++rec.n;
+    }
+    return rec.n > 0;
+}
+
+} // namespace
+
+// The walk (vr_api_phys.h): see the block comment above. Returns 1 passable (*resumeDist), 0 blocked (*stopDist,
+// *exitNormal), -1 leave the caller's trace. Main thread (SV_Move): the record's probe reads the hull, the registry
+// changes only here.
+extern "C" int VR_WorldHolesWalk(
+    const float* start,
+    const float* mins,
+    const float* maxs,
+    const float* end,
+    const float  hitFraction,
+    const float* hitPoint,
+    const float* hitNormal,
+    const float  hitDist,
+    float*       exitNormal,
+    float*       resumeDist,
+    float*       stopDist)
+{
+    if (g_generation != worldGeneration())
+    {
+        return -1; // the registry changed under us (a map change): leave the trace
+    }
+
+    float dir[3] = {end[0] - start[0], end[1] - start[1], end[2] - start[2]};
+    float len    = std::sqrt(dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+    if (len <= 1e-6f)
+    {
+        return -1; // a point move: nowhere to walk
+    }
+    dir[0] /= len;
+    dir[1] /= len;
+    dir[2] /= len;
+
+    CarveRecord rec{};
+    if (!buildCarveRecord(rec, hitPoint, hitNormal, hitDist, dir))
+    {
+        return -1; // the hit is in no sphere, or no wall stands behind it
+    }
+
+    // The box's half-extents and centre, and their projections on the plane's basis (Q3's conservative bounding).
+    const vec3_t mid = {(maxs[0] + mins[0]) * 0.5f, (maxs[1] + mins[1]) * 0.5f, (maxs[2] + mins[2]) * 0.5f};
+    const vec3_t he  = {(maxs[0] - mins[0]) * 0.5f, (maxs[1] - mins[1]) * 0.5f, (maxs[2] - mins[2]) * 0.5f};
+    const float en = std::fabs(he[0] * rec.normal[0]) + std::fabs(he[1] * rec.normal[1]) + std::fabs(he[2] * rec.normal[2]);
+    const float ea = std::fabs(he[0] * rec.axis[0]) + std::fabs(he[1] * rec.axis[1]) + std::fabs(he[2] * rec.axis[2]);
+    const float eb = std::fabs(he[0] * rec.up[0]) + std::fabs(he[1] * rec.up[1]) + std::fabs(he[2] * rec.up[2]);
+
+    // The box centre's plane coords at the move's start, and the coords' rates along the move.
+    const vec3_t c0 = {start[0] + mid[0] - rec.origin[0],
+                       start[1] + mid[1] - rec.origin[1],
+                       start[2] + mid[2] - rec.origin[2]};
+    const float  h0 = c0[0] * rec.normal[0] + c0[1] * rec.normal[1] + c0[2] * rec.normal[2];
+    const float  a0 = c0[0] * rec.axis[0] + c0[1] * rec.axis[1] + c0[2] * rec.axis[2];
+    const float  b0 = c0[0] * rec.up[0] + c0[1] * rec.up[1] + c0[2] * rec.up[2];
+    const float  dh = dir[0] * rec.normal[0] + dir[1] * rec.normal[1] + dir[2] * rec.normal[2];
+    const float  da = dir[0] * rec.axis[0] + dir[1] * rec.axis[1] + dir[2] * rec.axis[2];
+    const float  db = dir[0] * rec.up[0] + dir[1] * rec.up[1] + dir[2] * rec.up[2];
+    if (dh >= -1e-6f)
+    {
+        return -1; // the move does not run into the wall (degenerate)
+    }
+
+    const float d_hit = hitFraction * len;
+    // need(d) = en - h(d), h(d) = h0 + d*dh: the leading edge's penetration behind the plane. d_exit: need == T (the
+    // leading edge at the far face); d_full_exit: the trailing edge past it (the box strictly behind the wall).
+    const float d_exit      = (en - rec.thickness - h0) / dh;
+    const float d_full_exit = (-rec.thickness - en - h0) / dh;
+    if (d_exit <= d_hit)
+    {
+        return -1; // the box is already past the wall's near face (degenerate): leave the trace
+    }
+
+    // Is the box carved at a distance d along the move? The footprint's farthest corner from each sphere's centre
+    // (the shallowest point under it) sets that sphere's reach; the box passes if any sphere's crater is at least as
+    // deep as max(rim, need) there.
+    const auto carvedAt = [&](const float d)
+    {
+        const float a_box       = a0 + d * da;
+        const float b_box       = b0 + d * db;
+        const float need        = en - (h0 + d * dh);
+        const float needAtLeast = need > kRim ? need : kRim;
+        for (int s = 0; s < rec.n; ++s)
         {
-            best = t;
+            float daFar = std::fabs(a_box - ea - rec.a[s]);
+            if (std::fabs(a_box + ea - rec.a[s]) > daFar)
+            {
+                daFar = std::fabs(a_box + ea - rec.a[s]);
+            }
+            float dbFar = std::fabs(b_box - eb - rec.b[s]);
+            if (std::fabs(b_box + eb - rec.b[s]) > dbFar)
+            {
+                dbFar = std::fabs(b_box + eb - rec.b[s]);
+            }
+            const float e2      = daFar * daFar + dbFar * dbFar;
+            const float rad2    = rec.r[s] * rec.r[s];
+            const float sqrtArg = rad2 - e2;
+            if (sqrtArg < 0.f)
+            {
+                continue; // the sphere does not reach the footprint at all
+            }
+            const float sq    = std::sqrt(sqrtArg);
+            const float tFar  = -rec.h[s] + sq;
+            const float tNear = -rec.h[s] - sq;
+            if (tNear > 0.f)
+            {
+                continue; // the sphere does not cover the surface at the farthest corner: that corner is lip
+            }
+            float depth = tFar < rec.thickness ? tFar : rec.thickness;
+            if (depth < 0.f)
+            {
+                depth = 0.f;
+            }
+            if (depth >= needAtLeast)
+            {
+                return true; // this sphere's crater carries the box
+            }
         }
-    });
-    return best;
+        return false;
+    };
+
+    if (!carvedAt(d_hit))
+    {
+        return -1; // blocked at the hit (the footprint clips the lip): the caller's trace already stops there
+    }
+
+    // Walk the box through the crater, 2 units at a time, until it meets material still there or clears the wall.
+    const float d_limit = d_exit < len ? d_exit : len;
+    float       d       = d_hit;
+    int         steps   = 0;
+    while (d <= d_limit && steps < kWalkMaxSteps)
+    {
+        if (!carvedAt(d))
+        {
+            // blocked between the last carved step and here: bisect to the contact, stop just short of it
+            float lo = d - kWalkStep;
+            float hi = d;
+            for (int it = 0; it < 10; ++it)
+            {
+                const float midD = (lo + hi) * 0.5f;
+                if (carvedAt(midD))
+                {
+                    lo = midD;
+                }
+                else
+                {
+                    hi = midD;
+                }
+            }
+            *stopDist     = lo;
+            exitNormal[0] = rec.normal[0];
+            exitNormal[1] = rec.normal[1];
+            exitNormal[2] = rec.normal[2];
+            return 0;
+        }
+        d += kWalkStep;
+        ++steps;
+    }
+
+    if (steps >= kWalkMaxSteps && d <= d_limit)
+    {
+        return -1; // the cap ran out before the wall cleared (a very oblique, very thick wall): leave the trace
+    }
+
+    // Passable. Resume a fresh trace from strictly behind the wall (the trailing edge a couple of units past the far
+    // face, where the hull is open); clamp to the move's length -- the move then simply completes through the hole.
+    float resume = d_full_exit + 2.f / -dh;
+    if (resume > len)
+    {
+        resume = len;
+    }
+    *resumeDist = resume;
+    return 1;
 }
 
 } // namespace qvr::worldholes

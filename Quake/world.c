@@ -1255,64 +1255,87 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 ==================
 SV_MoveHoles
 
-QVR: the blast-carved spheres' pass-through (vr/vr_worldholes.cpp). A trace that stopped on BSP geometry (the world
-or a bmodel -- the renderer discards their fragments inside a sphere) with its end point inside a live sphere: the
-wall there is gone, so the move resumes from past the sphere's exit and the two traces merge (the fraction rescaled
-over the whole move). Entity hits (a monster, a player, a prop -- never carved) are not resumed past: a shot still
-stops at them. Capped: chained holes resume in turn. A resume that starts (or ends) solid -- the hole is narrower
-than the box, or does not reach through -- falls back to the original trace: the move is blocked there, as it was.
-Read-only of the registry (the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp).
+QVR: the blast-carved walls' pass-through (vr/vr_worldholes.cpp). A trace that stopped on BSP geometry -- the
+renderer discards their fragments inside a sphere, but the collision hull still stands there -- walks the crater
+with the spheres' analytic reach (Q3's box test: the crater under the box's footprint, capped by the wall's probed
+thickness), never re-tracing the un-carved hull. Passable: the move resumes a fresh trace from strictly behind the
+wall, where the hull is genuinely open, and the two merge (the fraction rescaled over the whole move); the hole
+swallowing the move's whole rest completes it. Blocked: the trace is set in place at the crater's contact. A box
+already inside a sphere (startsolid -- a stepwise pass-through leaves it mid-hole each tick) is in the crater: the
+move is let through. Entity hits (a monster, a player, a prop -- never carved) are not passed. Capped: chained holes
+resume in turn. Main thread only (SV_Move): the walk builds its carve record from the trace's exact hit and probes
+the wall's thickness, so nothing is cached.
 ==================
 */
 static trace_t SV_MoveHoles (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, trace_t trace)
 {
-	vec3_t	dir;
-	float	len;
-	int		iter;
+	vec3_t	dir, exitNormal, resume, centre, mid;
+	float	len, resumeDist, stopDist;
+	int		iter, res, i;
 
 	VectorSubtract (end, start, dir);
 	len = VectorNormalize (dir);
 	if (len <= 0.f)
-		return trace; // a point move: nowhere to resume from
+		return trace; // a point move: nowhere to walk
 
 	for (iter = 0; iter < 4; ++iter)
 	{
-		vec3_t		resume;
-		float		exit, from;
-		trace_t		r;
+		trace_t	r;
 
-		if (trace.fraction >= 1.f || trace.startsolid || trace.allsolid || !trace.ent ||
-			trace.ent->v.solid != SOLID_BSP)
-			return trace; // nothing hit, or the hit is not on carved geometry
-
-		if (!VR_WorldHolesAt (trace.endpos))
-			return trace; // the hit's end point sits in no sphere: the wall there stands
-
-		exit = VR_WorldHolesExit (trace.endpos, dir);
-		if (exit < 0.f)
-			return trace; // (the registry changed under us: leave the trace as it is)
-
-		from = trace.fraction * len + exit + 0.03125f; // the resume's distance along the move, past the sphere
-		if (from >= len)
-		{	// the sphere reaches past the move's end: the whole rest of it is carved out
+		if (trace.startsolid || trace.allsolid)
+		{	// the box is buried: inside a carved sphere it sits in the crater -- a stepwise pass-through
+			// leaves it there each tick -- so let the move through; anywhere else it is genuinely stuck
 			trace_t	pass;
+			for (i = 0; i < 3; ++i)
+				mid[i] = (mins[i] + maxs[i]) * 0.5f;
+			VectorAdd (start, mid, centre);
+			if (!VR_WorldHolesAt (centre))
+				return trace; // buried outside a sphere: genuinely embedded, leave the trace as it is
 			memset (&pass, 0, sizeof (pass));
 			pass.fraction = 1.f;
 			VectorCopy (end, pass.endpos);
 			return pass;
 		}
 
-		VectorMA (start, from, dir, resume);
-		r = SV_MoveRun (resume, mins, maxs, end, type, passedict, NULL, NULL);
-		if (r.startsolid || r.allsolid)
-			return trace; // the box does not fit the hole, or it does not reach through: blocked, as before
+		if (trace.fraction >= 1.f || !trace.ent || trace.ent->v.solid != SOLID_BSP)
+			return trace; // nothing hit, or the hit is not on carved geometry
 
-		if (r.fraction >= 1.f)
-			return r; // the move goes through: nothing was met past the hole
+		res = VR_WorldHolesWalk (start, mins, maxs, end, trace.fraction, trace.endpos,
+			trace.plane.normal, trace.plane.dist, exitNormal, &resumeDist, &stopDist);
+		if (res < 0)
+			return trace; // not a carved wall, or blocked at the hit: leave the caller's trace as it is
 
-		trace = r;
-		trace.fraction = (from + r.fraction * (len - from)) / len; // rescaled over the whole move
-		// (endpos, plane and ent are the resume's: the hit past the hole; the loop tries the next sphere)
+		if (res == 1)
+		{
+			if (resumeDist >= len)
+			{	// the hole swallows the move's whole rest: it completes through it
+				trace_t	pass;
+				memset (&pass, 0, sizeof (pass));
+				pass.fraction = 1.f;
+				VectorCopy (end, pass.endpos);
+				return pass;
+			}
+			VectorMA (start, resumeDist, dir, resume);
+			r = SV_MoveRun (resume, mins, maxs, end, type, passedict, NULL, NULL);
+			if (r.startsolid || r.allsolid)
+				return trace; // the box does not fit past the wall: blocked, as before
+			if (r.fraction >= 1.f)
+				return r; // the move goes through: nothing was met past the hole
+			trace = r;
+			trace.fraction = (resumeDist + r.fraction * (len - resumeDist)) / len; // rescaled over the whole move
+			// (endpos, plane and ent are the resume's: the hit past the hole; the loop tries the next sphere)
+		}
+		else
+		{	// blocked at the crater's contact: set the trace in place -- never re-trace the un-carved hull
+			trace_t	stop;
+			memset (&stop, 0, sizeof (stop));
+			stop.fraction = stopDist / len;
+			VectorMA (start, stopDist, dir, stop.endpos);
+			VectorCopy (exitNormal, stop.plane.normal);
+			stop.plane.dist = DotProduct (stop.endpos, exitNormal);
+			stop.ent = trace.ent;
+			return stop;
+		}
 	}
 	return trace;
 }

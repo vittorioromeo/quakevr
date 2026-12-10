@@ -2,9 +2,11 @@
 // (docs/vr-port/DEFORMATION-RESEARCH.md). The chunks' carve (vr_deform.cpp) cuts the destructible func_qvr_brush
 // walls; the maps built before them are solid BSP, and a blast there used to leave no mark. Now every blast also
 // records a sphere where it went off (vr_deform.cpp's carveSphereAt, from T_RadiusDamage): the renderer discards
-// the world's fragments inside a sphere, and collision lets them pass -- the hole is real to the eye and to the
-// player on any map, the geometry untouched. Analytic (spheres, not a per-brush depth grid) and passable (no
-// wall-left cap, by design). Bounded; a map change empties it.
+// the world's fragments inside a sphere, and collision walks a trace through the crater the sphere carved in the
+// wall it hit (world.c's SV_MoveHoles -> VR_WorldHolesWalk: the crossing is resolved against the spheres' analytic
+// reach, never by re-tracing the un-carved hull) -- the hole is real to the eye and to the player on any map, the
+// geometry untouched. Analytic (spheres, not a per-brush depth grid) and passable (no wall-left cap, by design).
+// Bounded; a map change empties it.
 
 #pragma once
 

@@ -179,13 +179,30 @@ extern "C"
                        const float*    boxmaxs,
                        const float*    end,
                        trace_t* trace); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
-    // The blast-carved spheres (vr_worldholes.cpp): the world's traces pass through them -- SV_Move resumes a trace
-    // that stopped on BSP geometry inside a sphere, SV_PointContents reads empty within one. Read-only, from any
-    // thread (the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp).
-    int   VR_WorldHolesAt(const float* p);                     // 1 if p sits inside a live sphere, else 0
-    float VR_WorldHolesExit(const float* p, const float* dir); // the distance along the unit `dir` from `p` to the
-                                                               // far side of the spheres holding `p` (their union's
-                                                               // exit); -1: `p` sits in none
+    // The blast-carved spheres (vr_worldholes.cpp). SV_PointContents reads empty within one (read-only, any thread:
+    // the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp). A trace that stopped on BSP geometry a
+    // sphere carved walks the crater instead (VR_WorldHolesWalk): the wall crossing is resolved against the sphere's
+    // analytic reach -- never by re-tracing the un-carved hull, which still stands there -- and the move resumes only
+    // from strictly behind the wall, where the hull is genuinely open. Main thread (SV_Move); the walk builds its
+    // record from the trace's exact hit and probes the wall's thickness, so it is not cached.
+    int VR_WorldHolesAt(const float* p); // 1 if p sits inside a live sphere, else 0
+    // The Q3-style wall carve (the HM1 collision fix). A trace stopped on BSP geometry: walk the box from the hit
+    // through the crater the sphere(s) carve there. Returns 1 -- passable, *resumeDist is the distance along the move
+    // to resume a fresh trace from (strictly behind the wall; >= the move's length: the move completes through the
+    // hole). 0 -- blocked, *stopDist is where the box stops and *exitNormal the crater's exit normal. -1 -- not a
+    // carved wall, or blocked at the hit: leave the caller's trace as it is. Main thread only (SV_Move).
+    int VR_WorldHolesWalk(
+        const float* start,
+        const float* mins,
+        const float* maxs,
+        const float* end,
+        float        hitFraction,
+        const float* hitPoint,
+        const float* hitNormal,
+        float        hitDist,
+        float*       exitNormal,
+        float*       resumeDist,
+        float*       stopDist);
     int VR_HullEntBox(
         struct edict_s* passedict,
         const float*    mins,
