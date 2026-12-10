@@ -1514,6 +1514,27 @@ scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
 - **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
   `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
 
+## geomodhealth: geomodperf on next, mp_geomod's walk through the hole, agrunt_276 (branch agent/geomodhealth, 2026-12-10)
+
+Test health, no game change.
+- **geomodperf on next (26c9db4e78): not regressed.** Two runs: 23/1 (only vrstart's three rockets' median worst frame,
+  10.8 ms on a machine with 18 compile jobs: its runs 13.9/10.8/3.4 ms, the same pieces' hash) and 24/0. vrstart's perf
+  grenade carved in all 6 of its runs; xplatmath's 18/6 ("refused, 0 brushes") is its own branch's (its maths moving the
+  grenade's path on vrstart is the likely cause), so no bisect.
+- **mp_geomod "B's prediction never snaps in the hole" (limit 4 units, seen 4.2-30.5): monsters shot B in his walk.**
+  B (the remote client walking through the carved hole) had neither god nor notarget, only the host had. In the failing
+  runs his health fell in the walk (56 -> 33, 49 -> 41), never in the passing ones (56 throughout); the trace
+  (`mp_predict_vel_miss`, new: his replay's velocity against the server's at a state, with `vr_mp_watch`) shows the
+  server's velocity off his while his place still matched: (46.8, -39.0, 6.6) against 0 standing at the spot, then
+  -190 against his -200 walking -- a hit's knockback and the pain, which no prediction knows. Not the carve's timing,
+  the replica's pieces (the hashes equal) nor a seam between pieces. Fix in the test: B `god; notarget` right after the
+  join (`nomonsters 1` was tried: the host's `vr_geomod_test find` and `carve` then fail, 5 of 5). The limit is unchanged;
+  the check's message now carries his velocity misses and his health after the walk.
+- **agrunt_276 (~1/54 batched only): not timing.** Four batch logs alike: phase 0's two explosive grunts' clothes read
+  undyed (their packs red): the clothes row was empty when read, i.e. humlook.txt's first row (grunt explosive clothes)
+  unset in that game. Left in BACKLOG section 1 with the next step.
+- Tests: mp_geomod 10/10 in a row under `--load 6` (walk corrections 0-0.18 units, B's health unchanged in every
+  walk), then after the merge 30/0 with mp_predict 31/0; geomodperf 24/0 (and 23/1, timing only).
 ## mpquestjoin: a Quest joins a PC host again (no reverse DNS lookup after the accept) (branch agent/mpquestjoin, 2026-12-10)
 
 - **Bug** (xplatmath's headset runs): `connect <pc ip>` from a Quest stalled 30 s, then "Server not responding"; a
