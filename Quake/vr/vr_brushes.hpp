@@ -199,6 +199,13 @@ struct Journal
     za::Vector<int>   ids;
     za::SizeT         nextId{0};
 };
+// A slot of the brush buffers' reserve taken for another model drawn from it (the carved world's floods,
+// vr_geomod_water.cpp; -1: none free) and let go; the epoch changes when every slot is emptied (a map's reset: what
+// was taken before is free again, not to be let go).
+[[nodiscard]] int     takeRenderSlot();
+void                  freeRenderSlot(int slot);
+[[nodiscard]] za::U32 slotEpoch();
+
 void setJournal(Journal* j); // null: none
 void setReplica(bool on);
 // A brush's model and its origin (its model's space's place in the world); false: no such brush, or no model yet.

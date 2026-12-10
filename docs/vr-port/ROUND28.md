@@ -700,6 +700,23 @@ the closest valid spot in the direction of the player ... take into account the 
   unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
   doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
 
+## Blasting into water floods the crater (2026-12-10, branch agent/geomodwater)
+
+- **Asked:** "When a carve breaks into water, the crater space connected to it below the water's surface fills with
+  water ... with a short rise and splash particles + flowing sound". Done: water, slime and lava; DEFORMATION.md "Path
+  3 floods" has the design.
+- **Code:** `vr_geomod_water.cpp/.hpp` (the floods: grid flood fill, contents, surface models, rise and effects);
+  hooks in `VR_GeomodPointContents` (vr_geomod.cpp), `VR_LiquidContents` and `VR_WaterView` (vr_water.cpp: a flooded
+  crater's view is liquid and keeps its warp), `geomod::restoreAfterLoad` (settled after a load), the server frame end,
+  the view's scene, `VR_IsRuntimeBrushModel`/`VR_RuntimeBrushesUpload` (vr_brushes.cpp). New:
+  `brushes::takeRenderSlot/freeRenderSlot/slotEpoch`, `geomod::promotedList`, `physics::flowSound`,
+  `brushes::detail::clipWinding` declared. Debug: `vr_geomod_water [boxes]` (stats and hash; each box's liquid test).
+- **Test:** `bash Misc/quakevr/geomodwater_test.sh <agent> [--shots]` (vr_geomodwater_test.cpp): e1m1 pool wall
+  blasted: under the surface 1528/1528 carved points water, over it 826 air; the player swims in it; save and load:
+  the same flood (hash), settled; a dry wall far from liquid: no change; an e1m1 slime wall (two blasts): slime, he
+  swims, it hurts. `python Misc/quakevr/mp/mp_test.py geomodwater`: remote B's flood (from his replica) has the host's
+  hash and draws its surface. --shots: e1m2's pool wall before, rising, settled (flatscreen, fullbright).
+
 ## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
 
 His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
@@ -799,3 +816,139 @@ logcat) and `vr_frame_log` around each blast, plus the whole logcat beside it.
   geomodvoid_test 9/0, permdecal_test PASS, run_baseline targeted (animsmooth, reload_magcollide, selfchecks,
   vrtrailer, reload_gunshape, teleporter_edges) pass; `scratch/gq2_pool_smoke.sh` (pools off and on, a map change, a
   grenade's rubble: no blocks lost, resting given back).
+
+## issue87: chained weapons come home from water, lava and slime; no teacup pry on the super shotgun (branch agent/issue87, 2026-12-10)
+
+GitHub #87 (a user's report): (1) a weapon chained to a magnetic holster did not come back when dropped in water, and
+sometimes on land ("might have something to do with loading saves"); (2) the super shotgun broke open when teacupped
+(the other hand cupping the pistol grip) and the other hand moved away. A review of the first fix (46200789e2) and the
+proper fixes.
+
+- **Water, why it never came back.** The holster's landed gate (VR_MagHolster_Watch) waits for VR_MagHolster_Resting.
+  A dropped gun is a Box3D body that floats (about 60% under), bobbing, its origin usually just over the surface. So
+  SV_CheckWaterTransition sets waterlevel -1 (it reads the origin's contents: `waterlevel = cont` out of a liquid), the
+  body never sleeps (no FL_ONGROUND) and the 0.25 m ground trace passes through the water. The 2026-12-09 test
+  `waterlevel > 0` (after the speed check, so not "at once on entry") therefore missed floating guns: with it, deep
+  water, shallow water (0.48 m: the shotgun floats there too), slime and a swimming player's drop all still never came
+  back (vr_magholster_test 13/8 on that build; the guns lay at 0.01 m/s, waterlevel -1, 2 units over the surface).
+- **Water, the fix** (game/vr_magholster.cpp VR_MagHolster_Resting, before the speed check): in a liquid (its origin in
+  one, or the liquid within 0.25 m under it; water, slime, lava) it rests once it has stayed within
+  `vr_magholster_float_still` (tunable, 0.15 m) of where it last moved for `vr_magholster_float_still_time` (0.5 s): a
+  settled float's bob stays well inside (measured: under 1 mm a half second), a gun going in, sinking or drifting
+  moves past it and restarts the window. Not the speed: a bob's can pass the floor's 0.3 m/s. Then the usual
+  vr_magholster_land_time (1 s) before a return may fire. The anchor is two new saved fields, `.vr_mag_still` and
+  `.vr_mag_still_t` (game_fields.h, game_table.cpp). Lava: the gun lies on its surface; it already came home (as land),
+  and does now either way.
+- **After a load (land).** Just after a save is loaded the holster point the client sent is not on the player yet
+  (holsterpos gave a point at the world's origin, 18.8 m away on e1m1): the distance return fired at once and the gun
+  flew off towards it before turning home. VR_MagHolster_Home now falls back to the body's holster point when the
+  point is over 2 m from the player. No other save/load cause found: the bindings, the guns' ids (wi_uid, found by
+  search), vr_mag_since/rest/fly and Box3D's bodies all come back; a save in the air, at rest, afloat, in the flight
+  home and a level change all bring it home (below). Not reproduced: on a prop, a slope, stuck in geometry (left as
+  the likeliest remaining land causes: a body that never sleeps on another awake body is treated by the 0.3 m/s +
+  0.25 m trace rule, which a prop under it, not solid to the nomonsters trace, can defeat).
+- **Teacup** (vr/vr_flick.cpp updatePry). The 2026-12-09 check (`|| s.grip2HCup[hand]`) is on the right hand:
+  grip2H*[hand] describe the gun in `hand` as the other hand holds it, and updatePry's `hand` is the gun's hand. It
+  held in every mock path. Made robust as he asked: a grab of the other hand that held the gun as a cup at any moment
+  (helping, grip2HValid and grip2HCup) is latched (`Pry::cupGrab`) and never pries until its grip is released: not
+  while cupped, not on the release frame or moving away with the grip held, not after it slides or comes back onto the
+  foregrip. Arming already required a two-handed hold, so a real foregrip hold arms and pries as before. Cost: cupping
+  then moving onto the foregrip without letting go of the grip button pries only after a fresh grab.
+- **Tests.** `vr_magholster_test` (engine, vr/vr_magholster_test.cpp; Debug > Tests: "Test Chained Weapons Coming
+  Home"): the right hip's shotgun bound by the off hand's stick click, drawn, let go of; cases land, save+load in the
+  air / at rest / 0.1 s into the flight, level change, deep water (e1m1), drifting at 2 m/s across it, a save afloat,
+  swimming, shallow water (e2m6), lava (e3m4), slime (e1m1); pools found in the map's leaves. Checks: home in time,
+  called by the holster, still at its launch (< 0.25 m in the last 0.5 s), in the liquid at least the land time, near
+  the player by the time return (not a stray distance one): 52/0 (13/8 before). `Misc/quakevr/reload/ssgcup_test.sh`:
+  the SSG in the off hand, the main hand cupping it (heldspot 1) and leaving down fast, slowly, up, back, forward,
+  left, right, down then up, letting go halfway, sliding onto the foregrip, away and back onto the foregrip (pry and
+  lift at 40 deg, the mock's reach): never opens; the foregrip pry opens it: 5/0 (with neither fix: 3 cup paths
+  opened it).
+- **Note:** a console `waitN` is not a command (run.ps1 expands it into N `wait` lines); an engine test that drives the
+  mock queues its own steps (vr_magholster_test.cpp `script`).
+
+## worldcells: one spatial index for the carved world; the 7-crater worst frame found and cut (branch agent/worldcells, 2026-12-10)
+
+`qvr::cells` (`Quake/vr/vr_worldcells.cpp/.hpp`; design: DEFORMATION.md "World cells"). It is a grid over the map's
+bounds plus 64 units: 128-unit cells, with the size doubling while there are more than 2^18 cells, and border cells
+open-ended. It holds:
+- **Dynamic indexes:** the runtime brushes (`brushIndex`) and the carved boxes (`boxIndex`). `forEachIn` visits an item
+  once, in the first cell its range shares with the query's; `listIn` returns sorted ids, so callers keep their old
+  order.
+- **Static CSR indexes** (`cells::Index`): any item list, made once a world. An index made on an earlier grid is stale
+  (`Grid::made`).
+- **Change events:** a box carved or a brush made, changed or removed names its cells. Each `cells::Subscriber`
+  (grass, moss, webs, map light shadows) keeps its own changed cells. It takes them at its rebuild and redoes only the
+  chunks, webs or lights that meet them. The old `carvedecor::Watch` is gone.
+
+Moved onto the cells:
+- **Per frame:** `VR_GeomodPointContents`, `carvedecor` `boxesMeet`, `brushes::blocks`, `rebakeNear` and `textureAt`.
+- **Per carve:** blastcarve's `pickTexture` and `mergeGather`, and deform's `cutGather`. These used to call
+  `brushes::bounds` (full polygons) on every runtime brush, twice a crater, and now do so only for the candidates.
+- **The brush bake:** `beginFace` only checks the world surfaces near the face (a static index of the world's
+  surfaces), not every surface of the map for every face. The result is the same by construction: a luxel's point lies
+  inside its polygon, 1 unit off it.
+
+**hull::makeCarved is incremental.** It keeps each carved brush's parts and the box list they were made for. When the
+new list starts with the old one, it subtracts only the new boxes. The pieces are identical to a full recompute: the
+cells test hashes them both ways.
+
+**The ~16 ms worst frame with 7 craters on vrstart.** A per-scope hitch log at 1.0 budgets, with new `send entities`
+and `carve openings` scopes, found it. Each blast changes `geomod::version()`. The next `SV_WriteEntitiesToClient`
+then calls `VR_GeomodSendPastPVS`, which runs `openingsFor`, and that rebuilt every opening from nothing. For every
+leaf of every opening (743 leaves by the 7th crater) it decompressed the leaf's PVS (3879 bytes on vrstart), copied
+it, and ORed it byte by byte into the union. That cost 2-6 ms a blast, growing with the craters (`carve openings`
+max 4.8-5.9 ms).
+
+Now each leaf's row is decompressed once a world (the rows are capped at 32 MB). Each box's union is kept while the
+box is unchanged, so a new carve makes its own box's union alone. An opening's union is its boxes' unions, and its
+leaves point at the shared rows. With `developer 1` a make prints its counts: 7 openings, 743 leaves, 125 new rows,
+openings 0.05 ms plus boxes 0.58 ms (before: 1.8-3.4 ms for the rows alone).
+
+**Interleaved A/B,** carve on against off on the same build (vrstart, 4 blasts, then a triple rocket profiled for 400
+frames; 3 reps; medians):
+
+| | frame mean | frame max | send max |
+|---|---|---|---|
+| carve on | 4.89 ms | 9.75 ms | 1.78 ms |
+| carve off | 3.56 ms | 16.06 ms | 0.26 ms |
+
+The worst frame is now within the run's noise of the no-carve one; before the fix it was 16-24 ms against 4-6. The
+other hitch rows were spread across alias models, shadow alias draw and HUD, with or without the carve. The remaining
+`send` max is about 1.5 ms (leaf rows for the new box). Grass carved 2.68 -> 0.67 ms max; map light shadow GPU max
+4.26 -> 0.45 ms (phase 2's first part).
+
+**Box3D chunk step cost** (`scratch/wc_box3d.sh`: vrstart, vr_geomod 1, 300 rocks, chunks of 1024 against the whole
+mesh, 3 reps interleaved). `vr_physics_steptime` now also prints Box3D's counters. The contact counts are the same
+(1029-1033 either way), so the seams add no contacts. Falling: `pairs` (broadphase) 0.014 -> 0.021 ms, because the
+static tree holds 148 chunk shapes (height 10) instead of one. `collide` is the same; `solve` is within noise
+(0.175-0.225 either way). Settled: equal (0.074-0.088 against 0.075-0.083). So the extra cost is the broadphase over
+the chunk shapes, about 7 us a step. It is not seam contacts, and it is not worth a change.
+
+Tests: `Misc/quakevr/worldcells_test.sh` (`vr_cells_test` index, carve, took, hull: 4/0):
+- **index:** both indexes against a brute-force walk, 400 queries.
+- **carve:** the box-only subscriber holds exactly the box's cells, and none holds a cell past the box plus its margin.
+- **took:** each module that ran took the carve's cells.
+- **hull:** parts kept, and the same hash as remade from nothing.
+
+`vr_cells_dump` (Debug menu, "World Cells Report") prints the grid, the indexes, each subscriber's state and the hull
+reuse.
+
+The geomod family with vr_geomod 1 all passes: geomod 14, geomodsave 37, geomodperf 24, geomodphys 21, geomodvoid 9,
+geomodnav 6, geomodledge 5, geomodx 26, geomodflag 5, mp geomod 30. So do permdecal, propshadow 5, dlmap_probe 2,
+selfchecks 109, magcollide 11, prone 32, lowceil 16, crawl 18, mp_netsafe 14 and mp_slide_grass 9.
+
+Left: ledges (`ledges::carvedAway`) stay on their own scan because it was not a measured cost. Load-time walks (grass,
+moss, webs, amb_fx) are not moved: they are tens of ms on ad_tears at most.
+
+## Floods off the main thread, held at a lip (2026-12-10, branch agent/geomodwater, second pass)
+
+- **Cost:** the flood fill now runs on the job pool from lists the main thread takes (boxes, promoted brushes'
+  planes via the new `hull::worldSolidPlanes`, world pieces' planes as pointers into caches; their bounds and buckets
+  made on the pool) and is applied a frame or more later; a loaded game's is applied at once. Main thread
+  0.04-0.08 ms a carve (was 3-9 ms); pool 7-25 ms. Hashes unchanged (e1m1 water ee2f3436, with slime 4a5d1649).
+- **Lip rule:** a flood whose carved space meets the map's own air under the surface holds at the lowest opening's
+  bottom and spills there (splashes + sloshes ~3.8 s); nothing past it fills. `vr_geomod_water` prints `spills`,
+  `job=` ms. Test: `geomodwater_test.sh` adds `blast water lip` + `lipcheck` on e1m1 (a tunnel through the pool's
+  wall into the room behind: lip at -440 under the -295 surface, nothing over it wet, the room's air stays air,
+  main thread <= 0.5 ms): 11/0.

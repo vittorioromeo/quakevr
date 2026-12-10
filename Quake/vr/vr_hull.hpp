@@ -24,6 +24,7 @@
 #include "gl_model.h"
 #include "world.h"
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 
@@ -201,6 +202,9 @@ bool              worldSolid(int                                                
                              za::FunctionRef<void(const glm::dvec3& n, double d, const glm::dvec3* pts, int count)> f);
 // ... its bounds alone (no faces made: a search over all of them, vr_geomod's region and sky tests); false: no such one.
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi);
+// ... its bounds and planes (outward normal, distance; its bevels too: the same solid), no windings made (cheap: the
+// floods' lists, vr_geomod_water.cpp); false: no such one.
+bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes);
 // The world solid brush whose leaf holds p (-1: that leaf is not solid, or lost its brush as a sliver), and the leaf's
 // contents.
 [[nodiscard]] int worldSolidAt(const glm::dvec3& p, int& contents);
@@ -212,6 +216,13 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
 // The next carve's pieces made on the job pool (geomodperf3: a crater's promote, over its frames): setCarved with the
 // same lists takes them (with others, or none posted, it makes its own there as before).
 void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// worldcells: a carve adding boxes after the last one's keeps each carved brush's parts and subtracts the new boxes
+// alone (the same pieces as made from nothing); the brushes the last setCarved kept so (the test, vr_cells_dump).
+[[nodiscard]] int carvedPartsReused();
+// The carve's pieces hashed by world brush (their planes; any order they were made in), and its kept parts dropped
+// (the next setCarved makes every brush from nothing): the cells test's "the same as made all again".
+[[nodiscard]] za::U64 carvedPiecesHash();
+void                  dropCarvedParts();
 // The carve for the navmesh (vr_nav.cpp, geomodnav: the tiles a carve reaches built again from the carved world):
 // `removed` [world brush, as navSolids(0, ...)'s first ones]: 1 for each the boxes took a part of; their pieces outside
 // the boxes appended as brushes (planes as navSolids'). The pieces inside the boxes are the world's runtime brushes

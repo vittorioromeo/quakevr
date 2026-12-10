@@ -1418,7 +1418,9 @@ qboolean SV_SendClientDatagram (client_t *client)
 	VR_WritePredict (&msg, client); // QVR: a remote client's state after the newest of his moves run (vr/vr_predict.cpp, B8)
 	VR_WriteHeldPlaces (&msg, client); // QVR: ... and where the server has what his hands hold (vr/vr_held.cpp, B27)
 
+	VR_ProfileBegin ("send entities"); // QVR: profile
 	SV_WriteEntitiesToClient (client->edict, &msg);
+	VR_ProfileEnd (); // QVR
 	if (snap)
 		VR_SnapEnd (&msg); // QVR: ... with the avatars it sees, delta-coded against the one it acknowledged
 

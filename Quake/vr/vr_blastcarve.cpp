@@ -36,6 +36,7 @@
 #include "vr_trace.hpp"
 #include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
+#include "vr_worldcells.hpp"
 
 namespace qvr::blastcarve
 {
@@ -145,17 +146,22 @@ void pickTexture(const Plan& p, char (&out)[16])
 {
     out[0]      = '\0';
     double best = 1e30;
-    brushes::forEach([&](const brushes::Brush& b)
+    // (worldcells: the brushes in the cells within the radius, in the registry's order: not every brush's polygons)
+    za::Vector<int> near;
+    cells::listIn(cells::brushIndex(), glm::vec3{p.centre - p.shape.radius}, glm::vec3{p.centre + p.shape.radius}, near);
+    for (const int id : near)
     {
-        glm::dvec3 lo{}, hi{};
-        if (!brushes::bounds(b, lo, hi))
+        const brushes::Brush* bp = brushes::find(id);
+        glm::dvec3            lo{}, hi{};
+        if (!bp || !brushes::bounds(*bp, lo, hi))
         {
-            return;
+            continue;
         }
-        const glm::dvec3 q = glm::clamp(p.centre, lo, hi);
+        const brushes::Brush& b = *bp;
+        const glm::dvec3      q = glm::clamp(p.centre, lo, hi);
         if (glm::length(q - p.centre) > p.shape.radius)
         {
-            return;
+            continue;
         }
         for (const brushes::Face& f : b.faces)
         {
@@ -167,7 +173,7 @@ void pickTexture(const Plan& p, char (&out)[16])
                 q_strlcpy(out, f.texture, sizeof(out));
             }
         }
-    });
+    }
 }
 
 // The surface a blast at `origin` craters: the nearest of a line along its flight and the six axes, within `reach`.
@@ -332,16 +338,20 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
     w.gone.clear();
     w.fewer  = 0;
     w.serial = brushes::editSerial();
-    brushes::forEach([&](const brushes::Brush& b)
+    // (worldcells: the brushes in the cells the box meets, in the registry's order: not every brush's polygons)
+    za::Vector<int> ids;
+    cells::listIn(cells::brushIndex(), glm::vec3{lo}, glm::vec3{hi}, ids);
+    for (const int id : ids)
     {
-        MergeItem it;
-        if (geomod::isWorldPiece(b.group) && brushes::bounds(b, it.lo, it.hi) && it.lo.x <= hi.x && it.hi.x >= lo.x &&
-            it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
+        const brushes::Brush* b = brushes::find(id);
+        MergeItem             it;
+        if (b && geomod::isWorldPiece(b->group) && brushes::bounds(*b, it.lo, it.hi) && it.lo.x <= hi.x &&
+            it.hi.x >= lo.x && it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
         {
-            it.b = b;
+            it.b = *b;
             w.near.pushBack(it);
         }
-    });
+    }
 }
 
 // Pure data (the pool's): the gathered pieces merged where they can be, in memory.

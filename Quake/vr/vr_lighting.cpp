@@ -20,6 +20,7 @@
 #include "vr_grass.hpp"
 #include "vr_ropeshadow.hpp"
 #include "vr_geomod.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_glsl_surface.h"
 #include "cvars/vr_cvars_flashlight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -662,6 +663,8 @@ bool     worldHoles        = false; // seat-shared: set and read within one rend
 int      holesLights       = 0;     // seat-shared: lights drawn so, every seat's (lighting::carvedShadowLights)
 int      holesRedraws      = 0;     // seat-shared: map lights' cached world depth drawn again (carvedShadowRedraws)
 unsigned slotsCarveVersion = 0; // seat-shared: the boxes' version the map lights' cached depth (shared) was checked for
+cells::Subscriber slotsCarveCells{"map light shadows", cells::KindBox, 0.f}; // seat-shared: as slotsCarveVersion
+cells::Taken      slotsCarveTaken;                                           // seat-shared: its scratch
 
 [[nodiscard]] bool holesNear(const glm::vec3& p, float radius)
 {
@@ -2661,19 +2664,29 @@ extern "C" void VR_RenderShadowMaps(void)
         glEnable(GL_SCISSOR_TEST);
 
         profile::begin("map light world", true);
-        // geomodphys: a carve (the boxes' version) has the lights reaching a box drawn again, with the discard
+        // geomodphys: a carve has the lights reaching a box drawn again, with the discard (worldcells: only those
+        // reaching the cells a new box changed, not every light near any box)
         if (geomod::version() != slotsCarveVersion)
         {
             slotsCarveVersion = geomod::version();
+            (void)cells::take(slotsCarveCells, slotsCarveTaken);
+            int redrawn = 0;
             for (MapSlot& s : mapSlots)
             {
-                if (s.cached && s.light >= 0 && s.light < static_cast<int>(lights.size()) &&
-                    holesNear(lights[s.light].pos, lights[s.light].value / lights[s.light].scale))
+                if (!s.cached || s.light < 0 || s.light >= static_cast<int>(lights.size()))
+                {
+                    continue;
+                }
+                const glm::vec3 p = lights[s.light].pos;
+                const float     r = lights[s.light].value / lights[s.light].scale;
+                if (slotsCarveTaken.meets(p - r, p + r) && holesNear(p, r))
                 {
                     s.cached = false;
                     holesRedraws++;
+                    redrawn++;
                 }
             }
+            cells::noteRebuilt(slotsCarveCells, redrawn);
         }
         // Map lights' world depth, once per light (the world does not move).
         for (MapSlot& s : mapSlots)

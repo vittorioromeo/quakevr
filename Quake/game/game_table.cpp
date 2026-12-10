@@ -29817,6 +29817,11 @@ static const QCppField qcpp_fields[] = {
 	{"vr_death_from_z", 4410, 2},
 	{"vr_ag_spurn", 4411, 2},
 	{"vr_ag_spurn2", 4412, 2},
+	{"vr_mag_still", 4413, 3},
+	{"vr_mag_still_x", 4413, 2},
+	{"vr_mag_still_y", 4414, 2},
+	{"vr_mag_still_z", 4415, 2},
+	{"vr_mag_still_t", 4416, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};
