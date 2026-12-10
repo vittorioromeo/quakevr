@@ -8,6 +8,9 @@
 #         dry, drycheck: a wall with no liquid near blasted: the floods as they were;
 #         blast slime 2, settle, swim, swimcheck, hurt, hurtcheck: a slime pool's wall (two blasts: room for him),
 #         flooded with slime, he swims in it and (god mode off) it hurts him.
+#         (protection on, the default: the water wall is in a zone (geomodprotect): its flood meets the core's seams)
+#   e1m1  blast water lip, lipcheck (vr_geomod_protect 0: a tunnel through to the lower room, which a zone's core never
+#         lets open): the flood held at the lip.
 # The multiplayer half (a remote client's flood the host's): mp_test.py geomodwater.
 # --shots: e1m2's pool wall before, rising and settled, flatscreen (scratch/geomodwater_shots.png).
 # Prints PASS/FAIL per check; exits 1 on a failure.
@@ -17,7 +20,7 @@ T=vr_geomodwater_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
-map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
+vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
 for p in blast settle swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do

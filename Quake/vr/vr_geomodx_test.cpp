@@ -327,6 +327,30 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
             if (ok)
             {
                 place(nade, glm::dvec3{at.x, at.y, F + 6.0}, glm::dvec3{0.0});
+                // (where it lies: in a protection zone its floor strips, never opens -- geomodprotect)
+                int zones = 0;
+                for (const geomod::ProtectZone& z : geomod::protectedZones())
+                {
+                    zones += at.x >= z.lo.x && at.y >= z.lo.y && F >= z.lo.z && at.x <= z.hi.x && at.y <= z.hi.y &&
+                                     F <= z.hi.z
+                                 ? 1
+                                 : 0;
+                }
+                int thick = 1; // (the floor's solid under it, as compiled)
+                for (; thick < 256; ++thick)
+                {
+                    vec3_t q{static_cast<float>(at.x), static_cast<float>(at.y), static_cast<float>(F - thick)};
+                    if (SV_PointContents(q) != CONTENTS_SOLID)
+                    {
+                        break;
+                    }
+                }
+                Con_Printf("geomodx: perf grenade on the floor at (%.0f %.0f %.0f), %d thick, in %d protection zones\n",
+                           at.x,
+                           at.y,
+                           F,
+                           thick,
+                           zones);
             }
         }
         perf.blasts = 1;

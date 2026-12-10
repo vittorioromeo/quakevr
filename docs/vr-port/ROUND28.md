@@ -1210,3 +1210,30 @@ the Quest (the PC: under 6 ms).
   "every blast carved" checks fail on it; not looked into here.
 - **Tests (PC):** geomodnav_test 6/0, geomodx_test 26/0, geomodledge_test 5/0, worldrelight_test 8/0, selfchecks 0
   FAIL; geomodperf_test 18/6 (the refused grenade above; every carve-cost budget passes).
+
+## geomodwaterfix: floods tight at a protected wall's seams, its saved game's flood the same; protected floors carve (branch agent/geomodwaterfix, 2026-12-10)
+
+- **What broke (geomodprotect, 78acb1cb11):** `geomodwater_test` 8/3 and `geomodperf_test` 18/6 on next; both pass
+  with `vr_geomod_protect 0`. e1m1's pool wall is in a secret door's zone, vrstart's perf grenade spot in two buttons'.
+- **Floods (vr_geomod_water.cpp):** a cell's middle exactly on the face two world pieces share (the core and its
+  surface layer meet on a 45-degree face through the cells' middles) was in neither piece: open, flooded (a column of
+  water inside the wall: 2580 cells where 2172 are the crater's), or not, as the planes' last bits fell: the saved
+  game's pieces (read back from their text) flooded 12 more cells (`loadcheck` failed). Now within 0.01 of a face a
+  point is on it: on two pieces' faces closed, on one's alone open (as before), whatever the last bits
+  (`seamSlack`, `inPiece`). The lip phase's flood now really fills under its lip (1488 cells held at -384; before it
+  found a lip at -440 through such a seam gap, under the tunnel, and filled nothing).
+- **Protected splits (vr_geomod.cpp splitCores):** on vrstart's big floor brushes the split by a zone gave a piece
+  that lost faces (unbounded: "outside the world's bounds"), and its 105 pieces were refused whole ("did not fit
+  (vr_brush_max)", nothing carved). A split whose core or any rest is not a valid brush now keeps that part whole, all
+  core (protection first); the grenade there carves its surface layer.
+- **Ghosts:** a func_illusionary's pieces no longer wall a flood (`gatherPieces` skips `isGhostPiece`).
+- **Navmesh:** a carved static func_wall's brushes are replaced by their pieces in the rebuilt tiles as the world's are
+  (`hull::navCarved` takes the mesh's static entities, `Geometry::entitySubs`, at the origin; `nav::obstacles(15)`
+  counts them; the tiles were already flagged by the carve's boxes).
+- **Tests:** `geomodwater_test.sh` keeps protection on for its pool phases (the flood meets the core's seams) and runs
+  the lip phase with `vr_geomod_protect 0` (a tunnel a zone never lets open): 11/0. `geomodents_test.sh` adds
+  `vr_geomodents_test nav 55` after the carve and vr_nav_settle: 7/0. geomodperf 24/0 (protection on, as shipped;
+  vrstart grenade 0.57 ms median worst; the perf grenade now prints its spot, floor thickness and zones), geomodnav
+  6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
+- **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
+  longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).

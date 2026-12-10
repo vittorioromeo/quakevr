@@ -8,6 +8,8 @@
 //   ghost     -- a func_illusionary: carved, its pieces are ghosts (never solid), none solid.
 //   untouched -- one not on the list (a targetname): the same carve leaves it whole: no pieces, the probe blocked.
 //   after     -- after a save's load: the pieces the last carve or ghost phase counted, the probe through the hole.
+//   nav       -- (after a carve and vr_nav_settle) the navmesh's tiles it reached rebuilt with the entity's carved
+//                brushes replaced by their pieces, as the world's (geomodwaterfix).
 //   remove    -- its edict freed as QC's remove does: at the next server frame its pieces go too.
 
 #include "q_types.h"
@@ -31,6 +33,7 @@
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hull.hpp"
+#include "vr_nav.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomodents_test.hpp"
@@ -201,7 +204,7 @@ QVR_DEBUG_CMD void test_f()
     if (!sv.active || !progs::localPlayer() || !geomod::enabled() || !sv.worldmodel || sub <= 0 ||
         sub >= sv.worldmodel->numsubmodels)
     {
-        Con_Printf("vr_geomodents_test carve|ghost|untouched|after|remove <submodel>: a game you host, vr_geomod 1\n");
+        Con_Printf("vr_geomodents_test carve|ghost|untouched|after|nav|remove <submodel>: a game you host, vr_geomod 1\n");
         t.check(false, name, "no hosted game with vr_geomod 1, or no such submodel");
         t.verdict(name);
         return;
@@ -336,6 +339,18 @@ QVR_DEBUG_CMD void test_f()
         {
             checkHole(t, name, sub);
         }
+    }
+    else if (!strcmp(phase, "nav"))
+    {
+        // (after vr_nav_settle: the navmesh's tiles the carve reached built from the carved world, the entity's carved
+        // brushes replaced by their pieces as the world's are)
+        const float removed = nav::obstacles(15), rebuilt = nav::obstacles(9);
+        q_snprintf(what,
+                   sizeof(what),
+                   "the navmesh's carve replaced %.0f of the static entities' brushes, %.0f tiles rebuilt",
+                   static_cast<double>(removed),
+                   static_cast<double>(rebuilt));
+        t.check(removed > 0.f && rebuilt > 0.f, name, what);
     }
     else if (!strcmp(phase, "remove"))
     {

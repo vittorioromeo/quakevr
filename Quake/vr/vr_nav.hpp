@@ -88,7 +88,8 @@ void countFrame();
 // all (ms), 5 the worst batch's, 6 the worst batch's put-in on the main thread. The carve (geomodnav: the tiles a
 // carve reaches built again from the carved world): 7 its boxes met, 8 tiles flagged by it, 9 tiles rebuilt for it,
 // 10 batches with any, 11 the pool's mean ms a tile, 12 the worst tile's, 13 the worst snapshot's (main thread), 14 the
-// worst put-in of such a batch (main thread).
+// worst put-in of such a batch (main thread), 15 the static brush entities' brushes the latest snapshot's carve
+// replaced with their pieces (geomodents' func_walls).
 [[nodiscard]] float obstacles(int what);
 
 // A runtime brush (a destructible chunk, a toolgun brush, a ladder: func_qvr_brush) as a navmesh obstacle (M3;
