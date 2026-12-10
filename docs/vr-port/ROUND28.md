@@ -1561,7 +1561,10 @@ seem wrong, especially near lights, everything seems overly white and bright"; a
   the frame's end (the resolve), so the HUD-less copy is the float target's SDR picture (`flathdr::drawSdr`, the
   resolve's own draw); dlssfg_test.sh's 6th run.
 - **Tests run by hand:** run_baseline's `--targeted` runs only the cases it knows (animsmooth, and teleporter_edges in
-  8 parts: its "9 cases"); the other scripts tests_for.py names were run one by one.
+  8 parts: its "9 cases"); the other scripts tests_for.py names were run one by one. All pass, or fail the same way on
+  origin/next built in this tree: flatads (fov 1), flatwall (1), flatreload (switch 2), flatslide (slide pose and
+  mantle, 4), gles_render (5: the eye's mean under 8), split_upscale (one seat run without a verdict); taa_attach is
+  Linux-only (build/ironwail). dlssfg's real-clock run fell to 83 fps once under load and passed on its rerun.
 - **Open:** the decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
   little darker than the same game in SDR on his HDR desktop (`vr_flat_hdr_gamma` tunable). Paper white could follow
   Windows' SDR content brightness (DisplayConfig's SDR white level) as an Auto setting.
