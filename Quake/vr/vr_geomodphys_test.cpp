@@ -16,6 +16,11 @@
 //   moss       -- a ceiling's moss strand near the player, the ceiling round its root carved (a sphere); mosscheck:
 //                 the strands at the root left out, those 200 units away as they were.
 //   viewgrass  -- the player looking down at the grass's crater (screenshots).
+//   seam       -- (e1m1, geomodbox3d) a flat floor near the start, the level's chunks set so that a seam crosses it
+//                 (vr_box3d_level_chunk); seamwhole: the level one shape (0); seamgo: a pickup slid across it;
+//                 seamcheck (once it rests): it went from one chunk's floor to the next's, and (the second time) it
+//                 rests where it did with the level whole (the seams collide as the whole mesh does).
+// floorwait and wallwait also check that the carve made again only the level's chunks it met.
 
 #include "q_types.h"
 #include <string.h>
@@ -61,6 +66,11 @@ struct State
     int        frames       = 0;                 // a waiting phase's frames so far
     int        still        = 0;                 // ... the frames the prop has been still
     int        lightsBefore = 0;
+    glm::dvec3 seamAt{0.0};         // the seam's floor (seam)
+    glm::dvec3 slid[2]{};           // where the slid pickup rested: chunked, whole
+    int        slides  = 0;         // the slides done
+    bool       chunked = false;     // this slide's level in chunks
+    double     lift[2]{}, tip[2]{}; // each slide's most height over the floor, most pitch or roll (degrees)
 };
 State st; // seat-shared: the self-test's (one server)
 
@@ -230,6 +240,43 @@ bool waitFor(bool done, int most, const char* again)
     return false;
 }
 
+// A world floor near the start with room round it (no wall within 80 of it at 40 up, no sky near); `slide`: also the
+// floor at its height 96 either side along x, and 256 or more from x 0 (a seam can be put there: seam).
+[[nodiscard]] bool clearFloor(edict_t* player, bool slide, glm::dvec3& at)
+{
+    const za::Vector<glm::dvec3> starts = startsOf(player, 128.0);
+    for (const glm::dvec3& p : starts)
+    {
+        const trace_t down  = line(p, p - glm::dvec3{0.0, 0.0, 256.0}, player);
+        bool          clear = down.fraction < 1.f && down.plane.normal[2] > 0.99f && down.ent == qcvm->edicts &&
+                              !down.startsolid && !down.allsolid;
+        for (int k = 0; k < 8 && clear; ++k)
+        {
+            const glm::dvec3 q{down.endpos[0], down.endpos[1], down.endpos[2] + 40.0};
+            const glm::dvec3 w{glm::cos(k * 0.785398), glm::sin(k * 0.785398), 0.0};
+            clear = line(q, q + w * 80.0, player).fraction >= 1.f;
+        }
+        const glm::dvec3 f{down.endpos[0], down.endpos[1], down.endpos[2]};
+        for (int side = -1; side <= 1 && clear && slide; side += 2)
+        {
+            const glm::dvec3 q = f + glm::dvec3{96.0 * side, 0.0, 0.0};
+            const trace_t    d = line(q + glm::dvec3{0.0, 0.0, 32.0}, q - glm::dvec3{0.0, 0.0, 8.0}, player);
+            clear = clear && d.fraction < 1.f && !d.startsolid && glm::abs(d.endpos[2] - f.z) < 0.25f &&
+                    line(f + glm::dvec3{0.0, 0.0, 8.0}, q + glm::dvec3{0.0, 0.0, 8.0}, player).fraction >= 1.f;
+        }
+        if (clear && slide)
+        {
+            clear = glm::abs(f.x) >= 256.0;
+        }
+        if (clear && !geomod::skyIn(f - 96.0, f + 96.0))
+        {
+            at = f;
+            return true;
+        }
+    }
+    return false;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -252,30 +299,7 @@ QVR_DEBUG_CMD void test_f()
     const glm::dvec3 up{0.0, 0.0, 1.0};
     if (!strcmp(phase, "floor"))
     {
-        bool found = false;
-        // (a world floor with room round it: no wall within 80 of it at 40 up, no sky near)
-        const za::Vector<glm::dvec3> starts = startsOf(player, 128.0);
-        for (za::SizeT i = 0; i < starts.size() && !found; ++i)
-        {
-            {
-                const glm::dvec3 p    = starts[i];
-                const trace_t    down = line(p, p - glm::dvec3{0.0, 0.0, 256.0}, player);
-                bool clear = down.fraction < 1.f && down.plane.normal[2] > 0.99f && down.ent == qcvm->edicts &&
-                             !down.startsolid && !down.allsolid;
-                for (int k = 0; k < 8 && clear; ++k)
-                {
-                    const glm::dvec3 q{down.endpos[0], down.endpos[1], down.endpos[2] + 40.0};
-                    const glm::dvec3 w{glm::cos(k * 0.785398), glm::sin(k * 0.785398), 0.0};
-                    clear = line(q, q + w * 80.0, player).fraction >= 1.f;
-                }
-                const glm::dvec3 f{down.endpos[0], down.endpos[1], down.endpos[2]};
-                if (clear && !geomod::skyIn(f - 96.0, f + 96.0))
-                {
-                    st.floorAt = f;
-                    found      = true;
-                }
-            }
-        }
+        const bool found = clearFloor(player, false, st.floorAt);
         if (t.check(found, name, "a clear floor near the start"))
         {
             const blastcarve::Outcome out = blastAt(st.floorAt, up, 240.f);
@@ -297,6 +321,12 @@ QVR_DEBUG_CMD void test_f()
             return;
         }
         t.check(box3d::levelCarveVersion() == geomod::version(), name, "the level's shape made again for the boxes");
+        int parts = 0, remade = 0;
+        box3d::levelParts(parts, remade);
+        Con_Printf("geomodphys: %s -- the carve made again %d of the level's %d chunks\n", phase, remade, parts);
+        t.check(parts > 8 && remade >= 1 && remade <= 8,
+                name,
+                va("the carve made again only the chunks it met (%d of %d, 1 to 8)", remade, parts));
         glm::vec3 hit{0.f};
         if (!wall)
         {
@@ -382,6 +412,113 @@ QVR_DEBUG_CMD void test_f()
                         name,
                         "dropped over the crater, it lies in it, under the old floor");
             }
+        }
+    }
+    else if (!strcmp(phase, "seam") || !strcmp(phase, "seamwhole"))
+    {
+        // (the chunks' cubes from x 0: a size that puts a seam at the floor's x, about 512)
+        st.chunked = !strcmp(phase, "seam");
+        if (t.check(st.chunked ? clearFloor(player, true, st.seamAt) : st.slides == 1, name, "a flat floor to slide on"))
+        {
+            const double n    = glm::max(1.0, glm::round(glm::abs(st.seamAt.x) / 512.0));
+            const double cell = glm::abs(st.seamAt.x) / n;
+            Cbuf_InsertText(va("vr_box3d_level_chunk %.4f\n", st.chunked ? cell : 0.0));
+            Con_Printf("geomodphys: seam at x %.1f (floor z %.1f), chunks of %.1f\n", st.seamAt.x, st.seamAt.z, cell);
+        }
+        st.frames = 0;
+    }
+    else if (!strcmp(phase, "seamgo"))
+    {
+        if (!st.chunked)
+        {
+            q_snprintf(name, sizeof(name), "geomodphys_%s_whole", phase);
+        }
+        int parts = 0, remade = 0;
+        box3d::levelParts(parts, remade);
+        // (the world made again for the chunks' size at the next frame's physics)
+        if (waitFor(st.chunked ? parts > 1 : parts == 1, 30, phase))
+        {
+            return;
+        }
+        t.check(st.chunked ? parts > 1 : parts == 1, name, va("the level in %d parts", parts));
+        st.prop = pickup(0);
+        if (t.check(st.prop > 0, name, "a pickup to slide"))
+        {
+            edict_t* e = EDICT_NUM(st.prop);
+            for (int i = 0; i < 3; ++i)
+            {
+                e->v.angles[i] = e->v.avelocity[i] = 0.f;
+            }
+            Cbuf_InsertText(va("vr_physics_loose %d\n", st.prop));
+            put(e, st.seamAt + glm::dvec3{-72.0, 0.0, 2.0}, glm::dvec3{220.0, 0.0, 0.0});
+        }
+        st.frames = 0;
+        st.still  = 0;
+    }
+    else if (!strcmp(phase, "seamcheck"))
+    {
+        if (!st.chunked)
+        {
+            q_snprintf(name, sizeof(name), "geomodphys_%s_whole", phase);
+        }
+        edict_t*   e      = st.prop > 0 ? EDICT_NUM(st.prop) : nullptr;
+        const bool moving = e && !e->free &&
+                            glm::length(glm::vec3{e->v.velocity[0], e->v.velocity[1], e->v.velocity[2]}) > 1.f;
+        st.still          = moving ? 0 : st.still + 1;
+        if (e && !e->free && st.frames > 2) // (a bump at a seam: the pickup lifted off the floor, or tipped)
+        {
+            st.lift[st.chunked ? 0 : 1] = glm::max(st.lift[st.chunked ? 0 : 1], double{e->v.origin[2]} - st.seamAt.z);
+            st.tip[st.chunked ? 0 : 1] = glm::max(st.tip[st.chunked ? 0 : 1],
+                                                  double{glm::max(glm::abs(e->v.angles[0]), glm::abs(e->v.angles[2]))});
+        }
+        if (waitFor(!e || e->free || (st.still > 20 && st.frames > 30), 600, phase))
+        {
+            return;
+        }
+        if (t.check(e && !e->free, name, "the pickup still there"))
+        {
+            const glm::dvec3 p    = originOf(e);
+            const glm::vec3  up32 = glm::vec3{0.f, 0.f, 32.f}, down8 = glm::vec3{0.f, 0.f, -8.f};
+            const int        from = box3d::levelPartAt(glm::vec3{st.seamAt} + glm::vec3{-72.f, 0.f, 0.f} + up32,
+                                                       glm::vec3{st.seamAt} + glm::vec3{-72.f, 0.f, 0.f} + down8);
+            const int        to   = box3d::levelPartAt(glm::vec3{p} + up32, glm::vec3{p} + down8);
+            const int        k    = st.chunked ? 0 : 1;
+            Con_Printf(
+                "geomodphys: seamcheck (%s) -- the pickup slid from (%.1f %.1f) to (%.1f %.1f %.1f), level "
+                "parts %d to %d, %d frames, lifted at most %.2f, tipped at most %.2f degrees\n",
+                st.chunked ? "chunked" : "whole",
+                st.seamAt.x - 72.0,
+                st.seamAt.y,
+                p.x,
+                p.y,
+                p.z,
+                from,
+                to,
+                st.frames,
+                st.lift[k],
+                st.tip[k]);
+            t.check(box3d::isBox3DProp(st.prop), name, "a Box3D prop");
+            t.check(glm::abs(p.z - st.seamAt.z) < 8.0, name, "it rests on the floor");
+            st.slid[k] = p;
+            if (st.chunked)
+            {
+                t.check(from >= 0 && to >= 0 && from != to, name, "it slid from one chunk's floor onto another's");
+            }
+            else
+            {
+                // (not to the bit: two manifolds while it is over the seam, one from each chunk, where the whole mesh
+                // gave one of at most four points; the same within a chunk: vr_box3d_level_chunk 4096, 2048, 1024)
+                const double differ = glm::length(st.slid[1] - st.slid[0]);
+                t.check(differ < 4.0, name, va("it rests where it did with the level in chunks (%.2f units apart)", differ));
+                t.check(glm::abs(st.lift[1] - st.lift[0]) < 0.25 && glm::abs(st.tip[1] - st.tip[0]) < 1.0,
+                        name,
+                        va("no bump at the seam: lifted %.2f, tipped %.2f degrees (whole %.2f, %.2f)",
+                           st.lift[0],
+                           st.tip[0],
+                           st.lift[1],
+                           st.tip[1]));
+            }
+            st.slides++;
         }
     }
     else if (!strcmp(phase, "wall"))

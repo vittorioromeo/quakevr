@@ -456,7 +456,7 @@ bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separa
 {
     // The level's mesh asks too, point by point (a local change to Box3D's mesh contacts: a prop passing through a
     // teleporter must not meet the wall behind it): only the portal copies' clip planes concern it.
-    const bool level = B3_ID_EQUALS(a, world->worldShape) || B3_ID_EQUALS(b, world->worldShape);
+    const bool level = isLevelShape(a) || isLevelShape(b);
     if (level && world->portalCopies.empty())
     {
         return true;
