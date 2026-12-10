@@ -1561,3 +1561,47 @@ seem wrong, especially near lights, everything seems overly white and bright"; a
   image (stale there). The decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
   little darker than the same game in SDR on his HDR desktop (`vr_flat_hdr_gamma` tunable). Paper white could follow
   Windows' SDR content brightness (DisplayConfig's SDR white level) as an Auto setting.
+
+## geomodhealth: geomodperf on next, mp_geomod's walk through the hole, agrunt_276 (branch agent/geomodhealth, 2026-12-10)
+
+Test health, no game change.
+- **geomodperf on next (26c9db4e78): not regressed.** Two runs: 23/1 (only vrstart's three rockets' median worst frame,
+  10.8 ms on a machine with 18 compile jobs: its runs 13.9/10.8/3.4 ms, the same pieces' hash) and 24/0. vrstart's perf
+  grenade carved in all 6 of its runs; xplatmath's 18/6 ("refused, 0 brushes") is its own branch's (its maths moving the
+  grenade's path on vrstart is the likely cause), so no bisect.
+- **mp_geomod "B's prediction never snaps in the hole" (limit 4 units, seen 4.2-30.5): monsters shot B in his walk.**
+  B (the remote client walking through the carved hole) had neither god nor notarget, only the host had. In the failing
+  runs his health fell in the walk (56 -> 33, 49 -> 41), never in the passing ones (56 throughout); the trace
+  (`mp_predict_vel_miss`, new: his replay's velocity against the server's at a state, with `vr_mp_watch`) shows the
+  server's velocity off his while his place still matched: (46.8, -39.0, 6.6) against 0 standing at the spot, then
+  -190 against his -200 walking -- a hit's knockback and the pain, which no prediction knows. Not the carve's timing,
+  the replica's pieces (the hashes equal) nor a seam between pieces. Fix in the test: B `god; notarget` right after the
+  join (`nomonsters 1` was tried: the host's `vr_geomod_test find` and `carve` then fail, 5 of 5). The limit is unchanged;
+  the check's message now carries his velocity misses and his health after the walk.
+- **agrunt_276 (~1/54 batched only): not timing.** Four batch logs alike: phase 0's two explosive grunts' clothes read
+  undyed (their packs red): the clothes row was empty when read, i.e. humlook.txt's first row (grunt explosive clothes)
+  unset in that game. Left in BACKLOG section 1 with the next step.
+- Tests: mp_geomod 10/10 in a row under `--load 6` (walk corrections 0-0.18 units, B's health unchanged in every
+  walk), then after the merge 30/0 with mp_predict 31/0; geomodperf 24/0 (and 23/1, timing only).
+## mpquestjoin: a Quest joins a PC host again (no reverse DNS lookup after the accept) (branch agent/mpquestjoin, 2026-12-10)
+
+- **Bug** (xplatmath's headset runs): `connect <pc ip>` from a Quest stalled 30 s, then "Server not responding"; a
+  Quest host with the PC joining worked. Evidence (menuvis `scratch/xplat_m4_*`): the Quest printed `trying...`, no
+  `still trying...`, then `Connection accepted` 30 s later (`slow (30065.7 ms): connect`). So the CCREP_ACCEPT came
+  within the first 2.5 s try, and the 30 s went between it and that print. The only call there was
+  `dfunc.GetNameFromAddr`, which is `gethostbyaddr` on the host's LAN address. The Quest's resolver doesn't answer a
+  LAN PTR query and times out. Windows answers at once, so PC-PC and Quest-host joins never showed it. Meanwhile the
+  host dropped the silent client after `QVR_UNHEARD_TIMEOUT`'s 15 s (`Client unconnected removed` in its log). The
+  Quest's first datagrams then went to a slot that no longer existed: "Server not responding for 90 s".
+- Not the firewall, the bind or the reply address: the host got the request, and its reply reached the Quest and
+  passed the address check. A numeric connect (mpfast's LAN-scan skip) worked. His own exes (`quakevr-iw\build\win-release`,
+  `dist`) have inbound Allow rules on Private, and the LAN NIC (`Ethernet 3`) is Private: nothing for him to add.
+- **Fix** (`net_dgrm.c` `_Datagram_Connect`): the client's socket address is now `AddrToString` (numbers, as the
+  server's side already was), with no reverse lookup. `sock->address` is only shown (`status`, logs).
+- **Headset test:** release APK of this fix + agent/xplatmath, the same source as the PC host (menuvis's exe). That
+  is the only worktree exe with a firewall Allow rule; a new worktree exe would get Windows' firewall prompt. Steps:
+  a PC listen host on vrstart, port 26777; the Quest connects by IP in 119 ms (was 30 s + drop), says so, and follows
+  the host's `changelevel e1m1`; the host carves (geomod_carve 18/0, det1, a relight blast); 30 s of play. Result:
+  the Quest's replica hash equals the host's (00fb56f5, 121 pieces), 10/10 records replayed, 0 mismatches (no
+  fallback), 18 rubble. Script: `scratch/mpqj_quest.sh` (fs6base). Headset restored (APK md5-equal, data and cache
+  back, saves md5-equal).
