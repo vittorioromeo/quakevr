@@ -527,6 +527,14 @@ struct Soak
 };
 Soak soakState; // seat-shared: the self-test's
 
+// geomodfix: blastat's rocket waited out by settle (frames since nothing was left to carve, frames tried).
+struct Settle
+{
+    int quiet{0};
+    int tries{0};
+};
+Settle settleState; // seat-shared: the self-test's
+
 [[nodiscard]] double medianOf(za::Vector<double>& v)
 {
     if (v.empty())
@@ -1604,7 +1612,7 @@ QVR_DEBUG_CMD void test_f()
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
-        strcmp(phase, "startoff") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        strcmp(phase, "settle") && strcmp(phase, "startoff") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -1928,6 +1936,42 @@ QVR_DEBUG_CMD void test_f()
         {
             return; // (not done: again next frame, no verdict yet)
         }
+    }
+    else if (!strcmp(phase, "blastat"))
+    {
+        // geomodfix: one real rocket straight at wall i's middle (geomodrender_test: its crater seen from `view i`)
+        const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+        blastcarve::resetStats();
+        settleState     = Settle{};
+        edict_t* rocket = t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's")
+                              ? fireMissile(player, "W_FireRocket")
+                              : nullptr;
+        t.check(rocket != nullptr, name, "a rocket fired");
+        if (rocket)
+        {
+            const Spot& s = spots[static_cast<za::SizeT>(i)];
+            place(rocket, s.hit + s.normal * 64.0, -s.normal * 1000.0);
+        }
+    }
+    else if (!strcmp(phase, "settle"))
+    {
+        // geomodfix: a frame at a time until the blast carved, nothing is left to carve and 60 frames passed after
+        // (the crater's pieces shown, their slots and groups written), then its verdict.
+        const blastcarve::Stats& st   = blastcarve::stats();
+        const bool               done = st.carved + st.refused > 0 && blastcarve::pending() == 0;
+        settleState.quiet             = done ? settleState.quiet + 1 : 0;
+        if (settleState.quiet < 60 && ++settleState.tries < 2000)
+        {
+            Cbuf_InsertText("wait\nvr_geomodx_test settle\n");
+            return; // (not done: again next frame, no verdict yet)
+        }
+        Con_Printf("geomodx: settle -- %d carved, %d refused, %d pieces, after %d frames\n",
+                   st.carved,
+                   st.refused,
+                   st.pieces,
+                   settleState.tries);
+        t.check(st.carved > 0, name, "the blast carved");
+        t.check(blastcarve::pending() == 0 && settleState.quiet >= 60, name, "settled (nothing left to carve)");
     }
     else if (!strncmp(phase, "save", 4))
     {

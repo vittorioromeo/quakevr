@@ -1853,3 +1853,27 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   mp_harness) is geomoddoors' MP case on ad_sepulcher (geomoddoors_door: one scenario for both maps). Test fixes the
   new piles showed: rest counts a piece lying still on another; rebreak counts the pieces broken (the hardest hit
   first: it, or ones beside it); rocketbit picks another piece when block's is walled in by the pile.
+
+## geomodfix: a rocket's crater was a black void (branch agent/geomodfix, 2026-12-11)
+
+- **What he saw:** with vr_geomod 1, a rocket cut a box out of the world and drew nothing in its place: a black void
+  with no rough walls, no texture and no light. Only the rubble was drawn. Flat and VR, e1m1 and vrtutorial.
+- **Bisect** (rocket repro in a real window and in the hidden one; both showed it): good 656c951fd3, bad d346f6f49d
+  (the geomodcap2 merge). Inside it the first bad commit is 24080eed53 (a cell's world pieces as one group model and
+  entity). geomodperf4 and flathdr2 were not involved.
+- **Cause:** `brushes::stage` (vr_brushes.cpp), the path a blast's swap takes (pieces staged and shown over a few
+  frames), built a piece's model about its own origin (`build(..., worldSpace = false)`). `rebuild` builds a groupable
+  piece in world space. A group is one entity at the world's origin, and its draw commands are its pieces' slot
+  commands, so a staged piece's vertices were drawn around the map's origin. `merge` also ignores a part's origin, so
+  the group's hull was offset the same way. `vr_test_carve_world` (the headless tests' carve) goes through `rebuild`,
+  so those tests drew and collided correctly and missed it.
+- **Fix:** `stage` builds with `groupable(brush)`, as `rebuild` does. One line.
+- **Debug:** `vr_brush_groups` lists the groups (members, drawn parts, command run, model, the client's entity) and
+  counts the grouped pieces not built in world space (must be 0).
+- **Test:** `geomodrender_test.sh` (tests_for maps vr_brushes.cpp and the geomod scripts to it). New phases:
+  `vr_geomodx_test blastat <i>` fires one real rocket at wall i's middle; `settle` waits frame by frame until the blast
+  has carved and 60 quiet frames have passed. The test shoots the wall before and after the blast from the same place,
+  lit and fullbright, flat and on the mock headset. geomodrender_check.py then judges the frame's middle box: not
+  black beyond the wall's own dark (+0.2), lit (at least 0.4 of the wall's mean), fullbright faces drawn (under 0.1
+  dark), and textured. In the engine: every grouped piece is in world space. Against the old stage (fix reverted)
+  it fails 7 of 14 checks: flat fullbright dark 0.23, VR 0.78; with the fix 0.02 and 0.02.

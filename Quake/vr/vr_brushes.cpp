@@ -1611,8 +1611,9 @@ void writeSlots(bool all, bool settle)
     e->staged              = true;
     e->slot                = slot;
     e->built               = za::makeUnique<Built>();
-    build(&e->brush, *e->built);
-    e->revision = ++registry.stagedRevisions; // (editSerial unchanged: nothing made yet)
+    build(&e->brush, *e->built, groupable(e->brush)); // (geomodfix: a world piece in world space, as rebuild's: its
+                                                      // group draws its slot's vertices at the origin)
+    e->revision = ++registry.stagedRevisions;         // (editSerial unchanged: nothing made yet)
     e->dirty    = true;
     za::U32 key = ++registry.nextStagedKey;
     if (key == 0)
@@ -2079,6 +2080,55 @@ void list_f()
                    marks,
                    ok ? "" : " (no volume)");
     });
+}
+
+// vr_brush_groups: the groups (geomodcap2) -- the pieces in them, the ones in none, the members not built in world
+// space (their group would draw them off: geomodfix); each group's cell, members, command run, model and whether the
+// client's entity draws it.
+void groups_f()
+{
+    int all = 0, grouped = 0, loose = 0, offWorld = 0;
+    for (const auto& e : registry.entries)
+    {
+        if (!e)
+        {
+            continue;
+        }
+        ++all;
+        grouped += e->group >= 0 ? 1 : 0;
+        loose += e->group < 0 && groupable(e->brush) ? 1 : 0;
+        offWorld += e->group >= 0 && e->built && !e->built->worldSpace ? 1 : 0;
+    }
+    Con_Printf("brush groups: %d brushes, %d in groups, %d groupable in none, %d not in world space\n",
+               all,
+               grouped,
+               loose,
+               offWorld);
+    for (za::SizeT k = 0; k < registry.groups.size(); k++)
+    {
+        const Group* g = registry.groups[k].get();
+        if (!g)
+        {
+            continue;
+        }
+        const entity_t* ce = g->edict > 0 && g->edict < cl.num_entities ? &cl_entities[g->edict] : nullptr;
+        Con_Printf("  group %d: cell %d %d %d, %d members (%d drawn), run %d+%d%s, %s %d surfaces, entity %d (%s)\n",
+                   static_cast<int>(k),
+                   g->cell.x,
+                   g->cell.y,
+                   g->cell.z,
+                   static_cast<int>(g->members.size()),
+                   static_cast<int>(g->parts.size()),
+                   g->cmdFirst,
+                   g->cmdCount,
+                   g->cmdDirty ? " dirty" : "",
+                   g->model ? g->model->name : "-",
+                   g->model ? g->model->nummodelsurfaces : 0,
+                   g->edict,
+                   !ce                     ? "no client entity"
+                   : ce->model == g->model ? "the client draws it"
+                                           : "the client has another model");
+    }
 }
 
 // vr_brush_light <id>: its faces' lightmaps (luxels, their spacing, styles) and their first style's light (the least,
@@ -4185,6 +4235,7 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_delete", delete_f);
     Cmd_AddCommand("vr_brush_duplicate", duplicate_f);
     Cmd_AddCommand("vr_brush_list", list_f);
+    Cmd_AddCommand("vr_brush_groups", groups_f);
     Cmd_AddCommand("vr_brush_text", text_f);
     Cmd_AddCommand("vr_brush_textures", textures_f);
     registerDiagCommands(); // vr_brush_selftest, vr_brush_trace (vr_brushes_diag.cpp)
