@@ -34,6 +34,7 @@
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomod_water.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 
 namespace qvr::geomod
@@ -1633,6 +1634,11 @@ const za::Vector<glm::dvec3>& boxList()
     return state.boxes;
 }
 
+const za::Vector<int>& promotedList()
+{
+    return state.promoted;
+}
+
 void setBoxes(const za::Vector<glm::dvec3>& boxes)
 {
     cancelStaged(true);
@@ -1822,7 +1828,8 @@ void restoreAfterLoad()
     const za::Vector<glm::dvec3> boxes = pendingBoxes;
     pendingBoxes.clear();
     setBoxes(boxes);
-    geomodnet::noteLoaded(); // (the remote clients get its pieces as they are: no carve of theirs made them)
+    geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
+    geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
 }
 
 } // namespace qvr::geomod
@@ -1888,6 +1895,10 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
     if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
     {
         c = CONTENTS_WATER;
+    }
+    if (c == CONTENTS_EMPTY)
+    {
+        c = geomodwater::contents(p, c); // (a crater flooded from a liquid it broke into: vr_geomod_water.cpp)
     }
     *contents = c;
     return 1;

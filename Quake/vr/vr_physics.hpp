@@ -105,6 +105,8 @@ enum class SplashSound : int
 // Preset::Splash's count: 4 a shot, 6-15 a hand or a thrown thing, 20-50 a body), for every
 // client, and its sound (vr_water_sounds) (QC's watersplash).
 void waterSplash(const glm::vec3& at, const glm::vec3& dir, float strength, SplashSound sound);
+// Water pouring at `at` (a flooding crater's breach, vr_geomod_water.cpp): one of the sloshes (vr_water_sounds).
+void flowSound(const glm::vec3& at, float volume);
 
 // Lying down, the stick's share of the crawl (hull::crouchSpeedMax): vr_prone_stick_scale for a VR player crawling with
 // his arms (vr_prone_crawl; vr_physics_water.cpp), 1 for the rest.

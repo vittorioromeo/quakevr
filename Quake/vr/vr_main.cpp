@@ -307,6 +307,7 @@
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
@@ -2707,6 +2708,7 @@ extern "C" void VR_Init()
     geomodnet::registerCommands();   // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     geomodx::registerCommands();     // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();  // (the carved world's physics, light, grass: vr_geomodphys_test)
+    geomodwater::registerCommands(); // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
     geomodledge::registerCommands(); // (blasted ledges and ladders: vr_geomodledge_test)
     carveperf::registerCommands();   // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();

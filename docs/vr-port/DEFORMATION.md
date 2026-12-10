@@ -693,6 +693,42 @@ Phase 2 (after his OK): the service, then 1-3, measured A/B (load, per carve, pe
 exactly the touched cells; each subscriber rebuilds only those). ARCHITECTURE.md lists the service among its canonical
 helpers then. Round notes: ROUND28 "worldcells".
 
+## Path 3 floods: a crater that breaks into a liquid fills (2026-12-10, branch agent/geomodwater)
+
+- **What:** when a carve opens the world next to a liquid (water, slime, lava: the map's liquid leaves), the carved
+  space connected to it below that liquid's surface fills with it. Swimming, waterlevel, slime and lava damage, the
+  underwater tint, fog and warp all follow; its surface is drawn at the liquid's height with the liquid's own texture
+  and alignment. A new flood rises from its lowest cell to the surface over 0.8 s, the server splashing at the breach
+  (a big splash, then small ones with the water's sloshes, vr_water_sounds) while it rises. `vr_geomod_water.cpp/.hpp`.
+- **How:** worked out from the carved world alone, so the server, a remote client's replica and a loaded game all
+  have the same flood with nothing sent or saved. On an 8-unit grid: the carved cells (solid as compiled, open in the
+  hull's carve, in no world piece) of a box a liquid leaf meets (its BSP walked over the box) that touch the liquid
+  below its surface are the breach; a flood fill goes on through carved cells whose middle is under the surface. The
+  surface height is the liquid's compiled contents probed up from the breach. A point is liquid where its cell is
+  flooded (or, solid as compiled, a flooded cell's neighbour: the crater's rim) and it is under the (rising) surface:
+  `VR_GeomodPointContents` (the server's and the replica's contents and prediction) and `VR_LiquidContents` (a view in
+  a crater: its leaf solid as compiled). The surface: at each flooded height, the promoted world brushes' sections
+  less the world pieces' (the crater's exact outline), kept over flooded cells, both ways up, as brush models with
+  SURF_DRAWTURB faces in runtime brush slots (`brushes::takeRenderSlot`), drawn by the brush models' liquid pass
+  (refraction, waves, fresnel as the map's). The rise moves the model down and up (its entity origin).
+- **Rules:** never drains: a later carve only adds (the space it opens connected under the surface floods too, a
+  dry crater later joined to a flooded one included). A lip: a flood's carved space meeting the map's own air (not
+  liquid) under the surface (a wall blasted through into a lower room) holds the flood at the lowest such opening's
+  bottom (an 8-unit cell's floor; its top for air above): it spills there (falling splashes every 0.2 s and a slosh
+  every 0.4 s for ~3.8 s) and nothing past it fills; the cells under the lip joined to a breach under it fill (a
+  single clamp, not a full priority flood). Two liquids at different heights
+  reaching one crater: the first breach found (scan order) claims a cell. A flood is capped at 40000 cells. Worked out
+  once a crater's steps are all done (`blastcarve::pending`), not while a promote is staged; nothing near a liquid:
+  only the box's BSP walk.
+- **Cost (PC, one flood):** worked out on the job pool (`jobs::async`) from lists the main thread takes (the boxes,
+  the promoted brushes' planes, the world pieces' planes: pointers into caches kept unchanged while a job runs) and
+  applied a frame or more later (a loaded game's at once); the same lists give the same floods on the host and every
+  replica. Main thread 0.04-0.08 ms (gather + apply; was 8-9 ms); the pool 7-25 ms (e1m1 pool wall 2611 cells ~7 ms,
+  the lip case ~18-25 ms); a carve with no liquid in its box: the boxes' BSP walk only. Contents tests: a
+  bounds check without a flood near.
+- **Test:** `geomodwater_test.sh` (11/0, the lip case included) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
+- **Open:** the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
+  surface takes runtime brush slots (one per ~40 polygons), from the same room as the toolgun's brushes.
 ### Phase 2 (done, 2026-12-10)
 
 The service is built as designed. Items 1-3 are in, plus geomod's per-carve scans (`pickTexture`, `mergeGather`,

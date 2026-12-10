@@ -97,6 +97,8 @@ void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 // and a saved game's load.
 [[nodiscard]] const za::Vector<glm::dvec3>& boxList();
 void                                        setBoxes(const za::Vector<glm::dvec3>& boxes);
+// The world brushes the boxes promoted (hull::worldSolid's indices; the floods' surfaces, vr_geomod_water.cpp).
+[[nodiscard]] const za::Vector<int>& promotedList();
 
 // Whether one of the sky's brushes meets lo..hi (an explosion carves no wall with sky in it: vr_blastcarve.cpp).
 [[nodiscard]] bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi);
