@@ -150,6 +150,7 @@ struct Geometry
     za::Vector<float>         verts;
     za::Vector<int>           tris;
     za::Vector<unsigned char> walkable;             // RC_WALKABLE_AREA or RC_NULL_AREA
+    za::Vector<int>           triBrush;             // [triangle]: the brush (solids) it is a face of
     glm::vec3                 bmin{0.f}, bmax{0.f}; // Recast's space
     // The brushes themselves (Quake's space), each filled as solid in the heightfield (a face's triangles alone leave
     // the inside open: a floor under a func_wall or inside a clip brush would stay walkable), with their flat bounds
@@ -227,7 +228,9 @@ struct ObstacleTile
     za::Vector<Obstacle> obstacles;
     za::Vector<Link>     links;
     Tile                 out{0, 0, nullptr, 0};
-    double               ms = 0.0;
+    double               ms     = 0.0;
+    bool                 carved = false,
+                         carveFlagged = false; // (geomodnav: built from the carved world; flagged by a carve for this batch)
 };
 
 // navshare: an unreachable foe's search, kept for the chasers after (chaseSearch). A partial search goes through every
@@ -242,6 +245,24 @@ struct ShareIsland
     za::U32               gen = 0;           // the class's gen it was made in
     double                at  = -1e30;       // when (server time)
     za::Vector<dtPolyRef> reach;             // the island's polygons, sorted
+};
+
+struct BrushSet
+{
+    za::Vector<glm::vec4>      planes;
+    za::Vector<hull::NavBrush> brushes;
+};
+
+// The carved world as the navmesh's tiles see it (geomodnav; vr_geomod.hpp): what a tile a carve's box reaches is built
+// from in place of the map's own brushes there. `removed` [Geometry::solids index]: a world brush a box took a part of
+// (its triangles and fill left out of such a tile); `set`: what stands in their place -- their pieces outside the boxes
+// (hull::navCarved) and the world's runtime pieces inside them (the shown ones) -- triangulated on the pool by each
+// class with its own slope (NavClass::carveGeo). Taken on the main thread when a batch needs a newer one.
+struct CarveSrc
+{
+    za::U32                   gen = 0; // NavState::carveGen it was taken at (0: none)
+    za::Vector<unsigned char> removed;
+    BrushSet                  set;
 };
 
 // One size class: its monsters' radius (half width) and height, its navmesh and query.
@@ -304,6 +325,16 @@ struct NavClass
     double                                obsAt = 0.0, obsJobMs = 0.0;
     za::U64                               obsDue = 0; // the server frame the batch goes in on (jobClock; 0: when done)
     int obsBatches                               = 0; // batches started (its first lands on vr_nav_job_frames_first)
+    // The carve (geomodnav), per tile: reached by a carve's box (its batches build it from the carved world and never
+    // give its first data back), flagged by a carve since its last batch. The snapshot its batches build with (its
+    // copy of NavState::carveSnap, taken at a batch's start), and that snapshot triangulated (on the pool, when newer:
+    // carveGeoGen); the running batch's tiles a carve flagged.
+    za::Vector<unsigned char> carved, carveDirty;
+    CarveSrc                  carveSrc;
+    Geometry                  carveGeo;
+    za::U32                   carveGeoGen    = 0;
+    int                       obsCarveTiles  = 0;
+    double                    obsCarveTileMs = 0.0, obsCarveSnapMs = 0.0;
 };
 
 // A monster's path (by edict number).
@@ -405,6 +436,16 @@ struct ObstacleStats
     double jobMs = 0.0, worstJobMs = 0.0, applyMs = 0.0, worstApplyMs = 0.0;
 };
 
+// The carve's counts (geomodnav; vr_nav_info, builtin navobstacles 7..): the boxes met, the tiles they flagged (each
+// class's, flagged anew), the tiles a batch rebuilt for them, the batches with any; the pool's time per such tile
+// (each tile's build: in all, the worst), the snapshots' and the put-ins' main-thread time (the worst).
+struct CarveStats
+{
+    int    boxes = 0, touched = 0, rebuilt = 0, batches = 0, notes = 0; // (notes: world pieces made, changed, removed)
+    double noteMs = 0.0;                                                // ... their bounds and flags (main thread)
+    double tileMs = 0.0, worstTileMs = 0.0, worstSnapMs = 0.0, worstApplyMs = 0.0;
+};
+
 // A walker as the crowd's separation sees it (crowdNow: once a frame).
 struct Crowd
 {
@@ -430,6 +471,16 @@ struct NavState
     za::Vector<PropTrack>     props;    // by edict number (refreshProps)
     za::Vector<BrushObstacle> brushObs; // runtime brushes as obstacles (M3), by brush id (addBrushObstacle)
     ObstacleStats             obs;
+    // The carve (geomodnav): the geomod boxes the tiles were flagged for (lo, hi pairs) at geomod::version()
+    // carveVersion; a count bumped with every change to the carved world (a box, a shown world piece made, changed or
+    // removed); the latest snapshot (the batches copy it); each world piece's flat bounds by brush id (x, y lo; x, y
+    // hi; x > z: none), so its old place is flagged when it changes or goes.
+    za::Vector<glm::dvec3> carveBoxes;
+    unsigned               carveVersion = ~0u;
+    za::U32                carveGen     = 1;
+    CarveSrc               carveSnap;
+    za::Vector<glm::vec4>  pieceBounds;
+    CarveStats             carve;
 };
 
 NavState navState;
@@ -478,12 +529,6 @@ bool isMover(const char* klass)
     }
     return false;
 }
-
-struct BrushSet
-{
-    za::Vector<glm::vec4>      planes;
-    za::Vector<hull::NavBrush> brushes;
-};
 
 // The planes of every solid the mesh is made from: the world's brushes and clip brushes, and the brush entities that
 // stand still (func_wall, breakables...) where they stand. Movers are listed apart.
@@ -633,9 +678,9 @@ constexpr float worldBoxMargin = 128.f;
 // that reaches beyond the world's box (one vr_hull recovered from an open leaf outside the map: old vrstart had faces
 // 30,000 units out, which stretched the mesh's bounds past Recast's 16,382 units of height and lost the whole island)
 // is cut to that box: its planes get the box's six, in the set too (fillSolids reads them), their faces never walkable.
-void triangulate(BrushSet& set, Geometry& g)
+void triangulate(BrushSet& set, Geometry& g, float slope)
 {
-    const float walkZ = za::cos(glm::radians(vr_nav_slope.value));
+    const float walkZ = za::cos(glm::radians(slope));
     glm::vec3   boxLo{-1e30f}, boxHi{1e30f};
     if (g.world)
     {
@@ -653,6 +698,7 @@ void triangulate(BrushSet& set, Geometry& g)
         za::Vector<float>         verts;
         za::Vector<int>           tris;
         za::Vector<unsigned char> walkable;
+        za::Vector<int>           triBrush;
         za::Vector<glm::vec4>     boxes;
         za::Vector<za::SizeT>     cut; // (the brushes cut to the world's box)
     };
@@ -711,6 +757,7 @@ void triangulate(BrushSet& set, Geometry& g)
                             o.tris.pushBack(base + v);
                             o.tris.pushBack(base + v + 1);
                             o.walkable.pushBack(area);
+                            o.triBrush.pushBack(static_cast<int>(i));
                         }
                     });
                     if (pass == 1)
@@ -724,6 +771,7 @@ void triangulate(BrushSet& set, Geometry& g)
                     o.verts.resize(verts0); // (beyond the world's box: again, cut to it)
                     o.tris.resize(tris0);
                     o.walkable.resize(walkable0);
+                    o.triBrush.resize(walkable0);
                 }
                 o.boxes.pushBack(box);
             }
@@ -732,6 +780,7 @@ void triangulate(BrushSet& set, Geometry& g)
     g.verts.clear();
     g.tris.clear();
     g.walkable.clear();
+    g.triBrush.clear();
     for (const Out& o : outs)
     {
         const int base = static_cast<int>(g.verts.size() / 3);
@@ -741,6 +790,7 @@ void triangulate(BrushSet& set, Geometry& g)
             g.tris.pushBack(base + t);
         }
         g.walkable.emplaceBackRange(o.walkable.data(), o.walkable.size());
+        g.triBrush.emplaceBackRange(o.triBrush.data(), o.triBrush.size());
         g.boxes.emplaceBackRange(o.boxes.data(), o.boxes.size());
         for (const za::SizeT i : o.cut) // (its planes and the box's at the set's end: fillSolids cuts its columns the same)
         {
@@ -826,10 +876,19 @@ unsigned char areaAt(const Geometry& g, const glm::vec3& q)
 
 // The tile's brushes filled: each cell's column through a brush (at the cell's middle) a solid span, merged with the
 // spans of its faces (a walkable top keeps its area).
-void fillSolids(rcContext& ctx, const Geometry& g, const za::Vector<int>& brushBin, const rcConfig& cfg, rcHeightfield& hf)
+void fillSolids(rcContext&                       ctx,
+                const Geometry&                  g,
+                const za::Vector<int>&           brushBin,
+                const rcConfig&                  cfg,
+                rcHeightfield&                   hf,
+                const za::Vector<unsigned char>* removed = nullptr)
 {
     for (const int bi : brushBin)
     {
+        if (removed && static_cast<za::SizeT>(bi) < removed->size() && (*removed)[static_cast<za::SizeT>(bi)])
+        {
+            continue; // (carved: its pieces stand in its place, the carve's geometry)
+        }
         const hull::NavBrush& b   = g.solids[static_cast<za::SizeT>(bi)];
         const glm::vec4&      box = g.boxes[static_cast<za::SizeT>(bi)];
         // Recast's x is Quake's x, its z Quake's -y.
@@ -948,6 +1007,17 @@ void markObstacles(rcContext& ctx, const za::Vector<Obstacle>& obstacles, const 
     }
 }
 
+// A tile built from the carved world (geomodnav): the carve's geometry (a CarveSrc triangulated, NavClass::carveGeo:
+// its bmin the map's, so binTiles bins it on the class's grid) and its bins for the tile; the map's brushes `removed`
+// (its faces and fills) left out.
+struct CarveTile
+{
+    const Geometry*                  geo      = nullptr;
+    const za::Vector<int>*           bin      = nullptr;
+    const za::Vector<int>*           brushBin = nullptr;
+    const za::Vector<unsigned char>* removed  = nullptr;
+};
+
 bool buildTile(const Geometry&             g,
                const za::Vector<int>&      bin,
                const za::Vector<int>&      brushBin,
@@ -956,7 +1026,8 @@ bool buildTile(const Geometry&             g,
                int                         tx,
                int                         ty,
                TileSrc&                    out,
-               const za::Vector<Obstacle>* obstacles = nullptr)
+               const za::Vector<Obstacle>* obstacles = nullptr,
+               const CarveTile*            carve     = nullptr)
 {
     rcConfig    cfg = base;
     const float tw  = static_cast<float>(cfg.tileSize) * cfg.cs;
@@ -970,13 +1041,36 @@ bool buildTile(const Geometry&             g,
     za::Vector<unsigned char> areas;
     tris.reserve(bin.size() * 3);
     areas.reserve(bin.size());
+    const za::Vector<unsigned char>* removed = carve ? carve->removed : nullptr;
     for (const int t : bin)
     {
         const auto i = static_cast<za::SizeT>(t);
+        if (removed)
+        {
+            const auto b = static_cast<za::SizeT>(g.triBrush[i]);
+            if (b < removed->size() && (*removed)[b])
+            {
+                continue; // (a carved brush's face: its pieces' are the carve's)
+            }
+        }
         tris.pushBack(g.tris[i * 3]);
         tris.pushBack(g.tris[i * 3 + 1]);
         tris.pushBack(g.tris[i * 3 + 2]);
         areas.pushBack(g.walkable[i]);
+    }
+    za::Vector<int>           carveTris;
+    za::Vector<unsigned char> carveAreas;
+    if (carve)
+    {
+        const Geometry& cg = *carve->geo;
+        for (const int t : *carve->bin)
+        {
+            const auto i = static_cast<za::SizeT>(t);
+            carveTris.pushBack(cg.tris[i * 3]);
+            carveTris.pushBack(cg.tris[i * 3 + 1]);
+            carveTris.pushBack(cg.tris[i * 3 + 2]);
+            carveAreas.pushBack(cg.walkable[i]);
+        }
     }
     rcContext                 ctx{false};
     bool                      ok = false;
@@ -988,23 +1082,37 @@ bool buildTile(const Geometry&             g,
     rcPolyMeshDetail*         dmesh = rcAllocPolyMeshDetail();
     do
     {
-        if (!hf || !chf || !cset || !pmesh || !dmesh || areas.empty())
+        if (!hf || !chf || !cset || !pmesh || !dmesh || (areas.empty() && carveAreas.empty()))
         {
             break;
         }
         if (!rcCreateHeightfield(&ctx, *hf, cfg.width, cfg.height, cfg.bmin, cfg.bmax, cfg.cs, cfg.ch) ||
-            !rcRasterizeTriangles(&ctx,
-                                  g.verts.data(),
-                                  static_cast<int>(g.verts.size() / 3),
-                                  tris.data(),
-                                  areas.data(),
-                                  static_cast<int>(areas.size()),
-                                  *hf,
-                                  cfg.walkableClimb))
+            (!areas.empty() &&
+             !rcRasterizeTriangles(&ctx,
+                                   g.verts.data(),
+                                   static_cast<int>(g.verts.size() / 3),
+                                   tris.data(),
+                                   areas.data(),
+                                   static_cast<int>(areas.size()),
+                                   *hf,
+                                   cfg.walkableClimb)) ||
+            (!carveAreas.empty() &&
+             !rcRasterizeTriangles(&ctx,
+                                   carve->geo->verts.data(),
+                                   static_cast<int>(carve->geo->verts.size() / 3),
+                                   carveTris.data(),
+                                   carveAreas.data(),
+                                   static_cast<int>(carveAreas.size()),
+                                   *hf,
+                                   cfg.walkableClimb)))
         {
             break;
         }
-        fillSolids(ctx, g, brushBin, cfg, *hf);
+        fillSolids(ctx, g, brushBin, cfg, *hf, removed);
+        if (carve)
+        {
+            fillSolids(ctx, *carve->geo, *carve->brushBin, cfg, *hf);
+        }
         rcFilterLowHangingWalkableObstacles(&ctx, cfg.walkableClimb, *hf);
         rcFilterLedgeSpans(&ctx, cfg.walkableHeight, cfg.walkableClimb, *hf);
         rcFilterWalkableLowHeightSpans(&ctx, cfg.walkableHeight, *hf);
@@ -2026,7 +2134,13 @@ void resetAll()
     navState.agents.clear();
     navState.props.clear();
     navState.brushObs.clear();
-    navState.obs   = ObstacleStats{};
+    navState.obs = ObstacleStats{};
+    navState.carveBoxes.clear();
+    navState.carveVersion = ~0u; // (looked at again: a saved game's boxes)
+    ++navState.carveGen;
+    navState.carveSnap = CarveSrc{};
+    navState.pieceBounds.clear();
+    navState.carve = CarveStats{};
     navState.ready = false;
 }
 
@@ -2580,17 +2694,18 @@ bool obstacleOfBrush(const brushes::Brush& b, Obstacle& o)
 }
 
 // The class's tiles an obstacle's outline reaches (with the tiles' border: the clearance round it reaches into them).
+// ... a flat box's (Quake's x, y lo..hi).
 template <typename F>
-void obstacleTiles(const NavClass& c, const Obstacle& o, F&& fn)
+void boxTiles(const NavClass& c, const glm::vec2& lo, const glm::vec2& hi, F&& fn)
 {
     const Settings& s      = c.settings;
     const float     tw     = c.params.tileWidth;
     const float     border = (za::ceil(c.radius * s.clearance / s.cs) + 3.f) * s.cs;
     // Recast's x is Quake's x, its z Quake's -y.
-    const int x0 = za::max(0, static_cast<int>(za::floor((o.lo.x - border - c.params.orig[0]) / tw)));
-    const int x1 = za::min(c.tilesX - 1, static_cast<int>(za::floor((o.hi.x + border - c.params.orig[0]) / tw)));
-    const int y0 = za::max(0, static_cast<int>(za::floor((-o.hi.y - border - c.params.orig[2]) / tw)));
-    const int y1 = za::min(c.tilesY - 1, static_cast<int>(za::floor((-o.lo.y + border - c.params.orig[2]) / tw)));
+    const int x0 = za::max(0, static_cast<int>(za::floor((lo.x - border - c.params.orig[0]) / tw)));
+    const int x1 = za::min(c.tilesX - 1, static_cast<int>(za::floor((hi.x + border - c.params.orig[0]) / tw)));
+    const int y0 = za::max(0, static_cast<int>(za::floor((-hi.y - border - c.params.orig[2]) / tw)));
+    const int y1 = za::min(c.tilesY - 1, static_cast<int>(za::floor((-lo.y + border - c.params.orig[2]) / tw)));
     for (int y = y0; y <= y1; ++y)
     {
         for (int x = x0; x <= x1; ++x)
@@ -2598,6 +2713,12 @@ void obstacleTiles(const NavClass& c, const Obstacle& o, F&& fn)
             fn(y * c.tilesX + x);
         }
     }
+}
+
+template <typename F>
+void obstacleTiles(const NavClass& c, const Obstacle& o, F&& fn)
+{
+    boxTiles(c, o.lo, o.hi, static_cast<F&&>(fn));
 }
 
 void dirtyFor(const Obstacle& o)
@@ -2609,6 +2730,152 @@ void dirtyFor(const Obstacle& o)
             obstacleTiles(c, o, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
         }
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The carved world (geomodnav; NAVMESH.md 26): a carve's tiles built again from the carved world, in the props' batches.
+
+// The tiles a change to the carved world reaches (a box, a world piece: Quake's x, y lo..hi), in each class: built from
+// the carved world from now on, and in its next batch.
+void flagCarveTile(NavClass& c, int ti)
+{
+    const auto i = static_cast<za::SizeT>(ti);
+    if (!c.carveDirty[i])
+    {
+        c.carveDirty[i] = 1;
+        ++navState.carve.touched;
+    }
+    c.carved[i] = 1;
+    c.dirty[i]  = 1;
+}
+
+void dirtyCarve(const glm::vec2& lo, const glm::vec2& hi)
+{
+    for (NavClass& c : navState.classes)
+    {
+        if (c.obsInit) // (else seeded from the boxes when its mesh is up)
+        {
+            boxTiles(c, lo, hi, [&c](int ti) { flagCarveTile(c, ti); });
+        }
+    }
+}
+
+// A world piece (a runtime brush of the carved world: vr_geomod.hpp) made, changed (`b` its new shape) or removed (`b`
+// null): its old place's tiles and its new one's flagged. A hidden one (a crater's promote over frames) is only noted:
+// it is shown with its box, whose version flags its tiles (refreshCarve).
+void notePiece(int id, const brushes::Brush* b)
+{
+    if (id <= 0)
+    {
+        return;
+    }
+    za::Vector<glm::vec4>& pb = navState.pieceBounds;
+    const auto             i  = static_cast<za::SizeT>(id);
+    if (pb.size() <= i)
+    {
+        if (!b)
+        {
+            return; // (not a piece)
+        }
+        pb.resize(i + 1, glm::vec4{1.f, 0.f, 0.f, 0.f});
+    }
+    const auto t0 = za::Clock::nowNanoseconds();
+    if (pb[i].x <= pb[i].z)
+    {
+        dirtyCarve({pb[i].x, pb[i].y}, {pb[i].z, pb[i].w});
+        pb[i] = glm::vec4{1.f, 0.f, 0.f, 0.f};
+        ++navState.carveGen;
+    }
+    glm::dvec3 lo, hi;
+    if (b && brushes::bounds(*b, lo, hi))
+    {
+        pb[i] = glm::vec4{lo.x, lo.y, hi.x, hi.y};
+        if (!brushes::hidden(id))
+        {
+            dirtyCarve({pb[i].x, pb[i].y}, {pb[i].z, pb[i].w});
+            ++navState.carveGen;
+        }
+    }
+    navState.carve.noteMs += msSince(t0);
+    ++navState.carve.notes;
+}
+
+// The carve's boxes looked at (each server frame: cheap unless geomod's version moved): a box new since the last look,
+// or gone (a load's boxes, a map's reset), flags its tiles.
+void refreshCarve()
+{
+    const unsigned v = geomod::version();
+    if (v == navState.carveVersion)
+    {
+        return;
+    }
+    navState.carveVersion              = v;
+    const za::Vector<glm::dvec3>& now  = geomod::boxList();
+    za::Vector<glm::dvec3>&       last = navState.carveBoxes;
+    const auto has = [](const za::Vector<glm::dvec3>& list, const glm::dvec3& lo, const glm::dvec3& hi)
+    {
+        for (za::SizeT k = 0; k + 1 < list.size(); k += 2)
+        {
+            if (list[k] == lo && list[k + 1] == hi)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    bool changed = false;
+    for (za::SizeT k = 0; k + 1 < now.size(); k += 2)
+    {
+        if (!has(last, now[k], now[k + 1]))
+        {
+            dirtyCarve(glm::vec2{now[k]}, glm::vec2{now[k + 1]});
+            ++navState.carve.boxes;
+            changed = true;
+        }
+    }
+    for (za::SizeT k = 0; k + 1 < last.size(); k += 2)
+    {
+        if (!has(now, last[k], last[k + 1]))
+        {
+            dirtyCarve(glm::vec2{last[k]}, glm::vec2{last[k + 1]});
+            changed = true;
+        }
+    }
+    last = now;
+    if (changed)
+    {
+        ++navState.carveGen;
+    }
+}
+
+// The carved world now (main thread, at a batch's start when the class's snapshot is older): the world brushes the
+// boxes took parts of, their pieces outside the boxes, the shown world pieces inside them. Taken once for all classes.
+void takeCarveSnap()
+{
+    CarveSrc& s = navState.carveSnap;
+    if (s.gen == navState.carveGen)
+    {
+        return;
+    }
+    s.removed.clear();
+    s.set.planes.clear();
+    s.set.brushes.clear();
+    (void)hull::navCarved(s.removed, s.set.planes, s.set.brushes);
+    brushes::forEach([](const brushes::Brush& b)
+    {
+        if (!geomod::isWorldPiece(b.group) || brushes::hidden(b.id))
+        {
+            return;
+        }
+        CarveSrc& s = navState.carveSnap;
+        s.set.brushes.pushBack(
+            hull::NavBrush{static_cast<int>(s.set.planes.size()), static_cast<int>(b.faces.size()), false});
+        for (const brushes::Face& f : b.faces)
+        {
+            s.set.planes.emplaceBack(glm::vec3{f.normal}, static_cast<float>(f.dist));
+        }
+    });
+    s.gen = navState.carveGen;
 }
 
 void unmark(PropTrack& t)
@@ -2822,6 +3089,33 @@ void runObstacleBatch(NavClass& c)
             }
         }
     }
+    // The carve's geometry (geomodnav): the class's snapshot triangulated when newer, binned for the carved tiles.
+    za::Vector<unsigned char>   carveWant;
+    za::Vector<za::Vector<int>> carveBins, carveBrushBins;
+    for (const ObstacleTile& t : c.obsTiles)
+    {
+        if (t.carved)
+        {
+            carveWant.resize(c.binned.size(), 0);
+            carveWant[static_cast<za::SizeT>(t.y * c.tilesX + t.x)] = 1;
+        }
+    }
+    if (!carveWant.empty())
+    {
+        if (c.carveGeoGen != c.carveSrc.gen)
+        {
+            c.carveGeo       = Geometry{};
+            c.carveGeo.world = g.world;
+            BrushSet set     = c.carveSrc.set; // (a copy: triangulate cuts a brush past the world's box in it)
+            triangulate(set, c.carveGeo, s.slope);
+            c.carveGeo.planes = ZA_MOVE(set.planes);
+            c.carveGeo.solids = ZA_MOVE(set.brushes);
+            c.carveGeo.bmin   = g.bmin; // (binned and built on the map's grid)
+            c.carveGeo.bmax   = g.bmax;
+            c.carveGeoGen     = c.carveSrc.gen;
+        }
+        binTiles(c.carveGeo, grid, cfg, &carveWant, carveBins, carveBrushBins);
+    }
     jobs::parallelFor(tileSite,
                       c.obsTiles.size(),
                       1,
@@ -2833,8 +3127,14 @@ void runObstacleBatch(NavClass& c)
             const auto    t1 = za::Clock::nowNanoseconds();
             const auto    ti = static_cast<za::SizeT>(t.y * c.tilesX + t.x);
             TileSrc       src{t.x, t.y, nullptr, nullptr};
-            if (!c.obsBins[ti].empty() &&
-                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &t.obstacles))
+            CarveTile     carve;
+            if (t.carved)
+            {
+                carve = CarveTile{&c.carveGeo, &carveBins[ti], &carveBrushBins[ti], &c.carveSrc.removed};
+            }
+            const bool any = !c.obsBins[ti].empty() || (t.carved && !carveBins[ti].empty());
+            if (any &&
+                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &t.obstacles, t.carved ? &carve : nullptr))
             {
                 (void)tileData(src, c, s, t.links, t.out);
                 rcFreePolyMesh(src.pmesh);
@@ -2879,6 +3179,39 @@ void applyObstacleBatch(NavClass& c, int ci)
                 static_cast<int>(c.obsTiles.size()),
                 c.obsJobMs,
                 apply);
+    if (c.obsCarveTiles > 0)
+    {
+        CarveStats& cs    = navState.carve;
+        double      sum   = 0.0;
+        double      worst = 0.0;
+        for (const ObstacleTile& t : c.obsTiles)
+        {
+            if (t.carveFlagged)
+            {
+                sum += t.ms;
+                worst = za::max(worst, t.ms);
+            }
+        }
+        ++cs.batches;
+        cs.rebuilt += c.obsCarveTiles;
+        cs.tileMs += sum;
+        cs.worstTileMs  = za::max(cs.worstTileMs, worst);
+        cs.worstSnapMs  = za::max(cs.worstSnapMs, c.obsCarveSnapMs);
+        cs.worstApplyMs = za::max(cs.worstApplyMs, apply);
+        Con_DPrintf("nav: carve: class r%.0f h%.0f: %d tiles rebuilt (%d in the batch), %.2f ms a tile (worst %.2f)\n",
+                    c.radius,
+                    c.height,
+                    c.obsCarveTiles,
+                    static_cast<int>(c.obsTiles.size()),
+                    sum / static_cast<double>(c.obsCarveTiles),
+                    worst);
+        Con_DPrintf("nav: carve: the batch %.1f ms on the pool; main thread: snapshot %.2f ms, put in %.2f ms\n",
+                    c.obsJobMs,
+                    c.obsCarveSnapMs,
+                    apply);
+    }
+    c.obsCarveTiles  = 0;
+    c.obsCarveSnapMs = 0.0;
     c.obsTiles.clear();
 }
 
@@ -2896,8 +3229,11 @@ void startObstacleBatch(NavClass& c, int ci, double now)
         c.dirty[ti]    = 0;
         const int    x = static_cast<int>(ti) % c.tilesX, y = static_cast<int>(ti) / c.tilesX;
         ObstacleTile t;
-        t.x = x;
-        t.y = y;
+        t.x              = x;
+        t.y              = y;
+        t.carved         = c.carved[ti] != 0;
+        t.carveFlagged   = c.carveDirty[ti] != 0;
+        c.carveDirty[ti] = 0;
         for (const PropTrack& p : navState.props)
         {
             if (p.marked)
@@ -2925,7 +3261,7 @@ void startObstacleBatch(NavClass& c, int ci, double now)
                 }
             });
         }
-        if (t.obstacles.empty())
+        if (t.obstacles.empty() && !t.carved) // (a carved tile is never given its first data back: built again)
         {
             if (!c.original[ti].empty())
             {
@@ -2934,19 +3270,27 @@ void startObstacleBatch(NavClass& c, int ci, double now)
             }
             continue;
         }
-        // The tile as it was (and its links) kept the first time an obstacle reaches it.
+        // The tile as it was (and its links) kept the first time an obstacle or a carve reaches it.
         if (c.original[ti].empty())
         {
             const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileAt(x, y, 0);
-            if (!tile || !tile->header)
+            if (tile && tile->header)
+            {
+                c.original[ti].emplaceBackRange(tile->data, static_cast<za::SizeT>(tile->dataSize));
+                c.originalLinks[ti].clear();
+                linksOf(*tile, c.originalLinks[ti]);
+            }
+            else if (!t.carved)
             {
                 continue; // (nothing walkable there)
             }
-            c.original[ti].emplaceBackRange(tile->data, static_cast<za::SizeT>(tile->dataSize));
-            c.originalLinks[ti].clear();
-            linksOf(*tile, c.originalLinks[ti]);
+            else
+            {
+                c.originalLinks[ti].clear(); // (a carve may open one there)
+            }
         }
         t.links.emplaceBackRange(c.originalLinks[ti].data(), c.originalLinks[ti].size());
+        c.obsCarveTiles += t.carveFlagged ? 1 : 0;
         c.obsTiles.pushBack(ZA_MOVE(t));
     }
     if (restored)
@@ -2956,6 +3300,21 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     if (c.obsTiles.empty())
     {
         return;
+    }
+    // The carved world as of now for the batch's carved tiles (the snapshot taken once for all classes, copied).
+    for (const ObstacleTile& t : c.obsTiles)
+    {
+        if (t.carved)
+        {
+            if (c.carveSrc.gen != navState.carveGen)
+            {
+                const auto t0 = za::Clock::nowNanoseconds();
+                takeCarveSnap();
+                c.carveSrc       = navState.carveSnap;
+                c.obsCarveSnapMs = msSince(t0);
+            }
+            break;
+        }
     }
     c.obsAt      = now + static_cast<double>(za::max(vr_nav_prop_batch.value, 0.f));
     c.obsPending = true;
@@ -2986,7 +3345,14 @@ void pollObstacles(double now)
             c.obsBins.resize(tiles);
             c.obsBrushBins.resize(tiles);
             c.binned.resize(tiles, 0);
-            c.obsInit = true;
+            c.carved.resize(tiles, 0);
+            c.carveDirty.resize(tiles, 0);
+            c.obsInit                           = true;
+            const za::Vector<glm::dvec3>& boxes = navState.carveBoxes; // (a carve made before its mesh came)
+            for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+            {
+                boxTiles(c, glm::vec2{boxes[k]}, glm::vec2{boxes[k + 1]}, [&c](int ti) { flagCarveTile(c, ti); });
+            }
             for (const PropTrack& p : navState.props)
             {
                 if (p.marked)
@@ -3039,6 +3405,7 @@ int obstaclesPending()
 void tickWorld()
 {
     refreshMovers();
+    refreshCarve();
     pollObstacles(sv.qcvm.time);
 }
 
@@ -3306,6 +3673,20 @@ void info_f()
         st.applyMs,
         st.worstApplyMs,
         obstaclesPending());
+    const CarveStats& cs = navState.carve;
+    Con_Printf(
+        "nav: carve: %d boxes met, %d tiles flagged, %d rebuilt in %d batches; pool %.2f ms a tile (worst %.2f); "
+        "main thread: snapshot worst %.2f ms, put in worst %.2f ms, %d world pieces noted in %.2f ms\n",
+        cs.boxes,
+        cs.touched,
+        cs.rebuilt,
+        cs.batches,
+        cs.rebuilt > 0 ? cs.tileMs / cs.rebuilt : 0.0,
+        cs.worstTileMs,
+        cs.worstSnapMs,
+        cs.worstApplyMs,
+        cs.notes,
+        cs.noteMs);
     Con_Printf(
         "nav: jobs: server frame %llu; %d deadlines waited for (%.2f ms in all, worst %.2f): landing frames %.0f "
         "(props' batches; a class's first %.0f), %.0f (builds: %d triangles)\n",
@@ -3341,12 +3722,21 @@ float obstacleInfo(int what)
         return static_cast<float>(marked);
     }
     const ObstacleStats& st = navState.obs;
-    return what == 2   ? static_cast<float>(st.batches)
-           : what == 3 ? static_cast<float>(st.tiles + st.restored)
-           : what == 4 ? static_cast<float>(st.jobMs)
-           : what == 5 ? static_cast<float>(st.worstJobMs)
-           : what == 6 ? static_cast<float>(st.worstApplyMs)
-                       : 0.f;
+    const CarveStats&    cs = navState.carve;
+    return what == 2    ? static_cast<float>(st.batches)
+           : what == 3  ? static_cast<float>(st.tiles + st.restored)
+           : what == 4  ? static_cast<float>(st.jobMs)
+           : what == 5  ? static_cast<float>(st.worstJobMs)
+           : what == 6  ? static_cast<float>(st.worstApplyMs)
+           : what == 7  ? static_cast<float>(cs.boxes)
+           : what == 8  ? static_cast<float>(cs.touched)
+           : what == 9  ? static_cast<float>(cs.rebuilt)
+           : what == 10 ? static_cast<float>(cs.batches)
+           : what == 11 ? static_cast<float>(cs.rebuilt > 0 ? cs.tileMs / cs.rebuilt : 0.0)
+           : what == 12 ? static_cast<float>(cs.worstTileMs)
+           : what == 13 ? static_cast<float>(cs.worstSnapMs)
+           : what == 14 ? static_cast<float>(cs.worstApplyMs)
+                        : 0.f;
 }
 
 // vr_nav_cliptest: no navmesh polygon stands inside a clip brush (it would be a path through it). Ends on its verdict.
@@ -3797,6 +4187,40 @@ void rebuild_f()
     afterLoad();
 }
 
+// vr_nav_settle (a test script's wait: vr_waitprint on "nav: settled"): armed, each server frame after it looks at
+// every class (its build taken in on its frame) and the props' and carve's batches, and prints "nav: settled" once
+// every class's mesh is up and nothing is left to rebuild.
+bool settleArmed = false; // seat-shared: the server's navmesh (one server)
+
+void settle_f()
+{
+    settleArmed = true;
+}
+
+void settleTick()
+{
+    if (!settleArmed)
+    {
+        return;
+    }
+    for (za::SizeT i = 0; i < navState.classes.size(); ++i)
+    {
+        if (!navState.classes[i].failed && !readyClass(static_cast<int>(i)))
+        {
+            return;
+        }
+    }
+    tickWorld();
+    if (obstaclesPending() == 0)
+    {
+        settleArmed = false;
+        Con_Printf("nav: settled (%d classes; carve: %d tiles flagged, %d rebuilt)\n",
+                   static_cast<int>(navState.classes.size()),
+                   navState.carve.touched,
+                   navState.carve.rebuilt);
+    }
+}
+
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -3818,6 +4242,7 @@ void init()
     Cmd_AddCommand("vr_nav_crowdtest", crowdtest_f);
     Cmd_AddCommand("vr_nav_teletest", teletest_f);
     Cmd_AddCommand("vr_nav_rebuild", rebuild_f);
+    Cmd_AddCommand("vr_nav_settle", settle_f);
 }
 
 // A runtime brush as a navmesh obstacle (M3; DEFORMATION.md; vr_nav.hpp): made when the brush is made or changed, gone
@@ -3826,10 +4251,15 @@ void init()
 // holds the brush itself (its model is not the world's): the obstacle's cut is the whole of it.
 void addBrushObstacle(const brushes::Brush& b)
 {
-    // (The carved world's pieces, vr_geomod.cpp, are the world's own geometry, already in the world's mesh: not
-    // obstacles on top of it. Opening the mesh through a crater is stage B: DEFORMATION.md, "Path 3".)
-    if (b.id <= 0 || geomod::isWorldPiece(b.group))
+    if (b.id <= 0)
     {
+        return;
+    }
+    // (The carved world's pieces, vr_geomod.cpp, are the world's own geometry, not obstacles on top of it: the tiles
+    // they reach are built again from the carved world, geomodnav.)
+    if (geomod::isWorldPiece(b.group))
+    {
+        notePiece(b.id, &b);
         return;
     }
     Obstacle o;
@@ -3856,6 +4286,7 @@ void addBrushObstacle(const brushes::Brush& b)
 
 void removeBrushObstacle(int id)
 {
+    notePiece(id, nullptr); // (a world piece: its place flagged)
     for (za::SizeT i = 0; i < navState.brushObs.size(); ++i)
     {
         if (navState.brushObs[i].id == id)
@@ -3908,7 +4339,7 @@ void afterLoad()
     gatherGates(g);
     g.shafts      = navshaft::shafts();
     g.shaftMargin = settingsNow().shaftMargin;
-    triangulate(set, g);
+    triangulate(set, g, vr_nav_slope.value);
     const float spanReach = static_cast<float>(RC_SPAN_MAX_HEIGHT) * settingsNow().ch;
     if (g.bmax.y - g.bmin.y > spanReach) // (Recast's spans hold 13 bits: anything higher is cut off the mesh)
     {
@@ -6212,6 +6643,7 @@ void serverFrame()
         }
         reachCheck(nullptr);
         teleTestTick();
+        settleTick();
     }
 }
 

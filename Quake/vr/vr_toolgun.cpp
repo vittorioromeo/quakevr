@@ -113,6 +113,7 @@
 
 #include <stdio.h>
 #include "vr_geom.hpp"
+#include "vr_trace.hpp"
 #include "vr_api_progs.h"
 
 using namespace qvr;
@@ -1219,16 +1220,9 @@ void remoteAim(Aim& a, const vec3_t start, const vec3_t end, float range)
     {
         return;
     }
-    trace_t tr{};
-    tr.fraction = 1.f;
-    tr.allsolid = true;
-    VectorCopy(end, tr.endpos);
-    vec3_t from, to;
-    VectorCopy(start, from);
-    VectorCopy(end, to);
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &tr);
-    a.worldDistance = range * tr.fraction;
-    a.end           = a.from + a.dir * a.worldDistance;
+    const trace_t tr = worldtrace::worldOnly(geom::vec(start), geom::vec(end)); // (a carve's hole open: geomodcltrace)
+    a.worldDistance  = range * tr.fraction;
+    a.end            = a.from + a.dir * a.worldDistance;
     if (tr.fraction < 1.f)
     {
         a.normal = geom::vec(tr.plane.normal);

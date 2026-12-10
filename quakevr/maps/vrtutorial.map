@@ -29386,6 +29386,7 @@
 "classname" "func_vr_spawner"
 "origin" "5568 672 -112"
 "weapon" "0"
+"vr_spawn_arm" "15"
 "angle" "180"
 "spawnflags" "3"
 "targetname" "r7_spawn"

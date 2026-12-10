@@ -302,8 +302,7 @@ struct CrossMemo
 // (flatplay::poseHands: at the frame's start, for the move, for the view), and against a wall a hand's searches trace
 // some 1,300 lines (0.6 ms): each hand's are kept with what they read (WallKey), and a pose of the same frame made from
 // the same reads takes what they found (WallFound). Standing at a wall the three poses are the same; turning, the
-// move's and the view's (the frame's start comes before the turn); walking, none. vr_flat_wall_memo 0: searched every
-// pose; 2: both, compared (pushBackChecked).
+// move's and the view's (the frame's start comes before the turn); walking, none.
 struct WallKey
 {
     int             frame{-1}; // host_framecount: the world, the eases and the settings stay put within a frame
@@ -376,77 +375,11 @@ struct WallFound
     glm::vec3 tiltPivot{0.f};
 };
 
-// WallKey's reads by name, in its order (wallKeyDiff: vr_flat_wall_memo_report's misses).
-constexpr const char*
-              wallKeyNames[]{"frame",       "slot",       "model",      "holding",      "punching", "muzzleValid",
-                             "muzzleKnown", "sightPosed", "floor",      "aim",          "org",      "viewAngles",
-                             "velocity",    "head",       "headAngles", "playerOrigin", "lean",     "bodyYaw",
-                             "crouchRatio", "headHeight", "pos",        "rot",          "muzzle",   "shoulder",
-                             "stock",       "fovY",       "adsT",       "relief",       "wallOn",   "slide",
-                             "slideNormal", "backDrawn",  "flatYaw",    "tilt",         "tiltOn",   "tiltShare"};
-constexpr int wallKeyCount = static_cast<int>(sizeof(wallKeyNames) / sizeof(wallKeyNames[0]));
-
-// The first of WallKey's reads `a` and `b` differ in (wallKeyNames; wallKeyCount: none).
-[[nodiscard]] int wallKeyDiff(const WallKey& a, const WallKey& b)
-{
-    const bool
-        same[]{a.frame == b.frame,
-               a.slot == b.slot,
-               a.model == b.model,
-               a.holding == b.holding,
-               a.punching == b.punching,
-               a.muzzleValid == b.muzzleValid,
-               a.muzzleKnown == b.muzzleKnown,
-               a.sightPosed == b.sightPosed,
-               a.floor == b.floor,
-               a.aim == b.aim,
-               a.org == b.org,
-               a.viewAngles == b.viewAngles,
-               a.velocity == b.velocity,
-               a.head == b.head,
-               a.headAngles == b.headAngles,
-               a.playerOrigin == b.playerOrigin,
-               a.lean == b.lean,
-               a.bodyYaw == b.bodyYaw,
-               a.crouchRatio == b.crouchRatio,
-               a.headHeight == b.headHeight,
-               a.pos == b.pos,
-               a.rot == b.rot,
-               a.muzzle == b.muzzle,
-               a.shoulder == b.shoulder,
-               a.stock == b.stock,
-               a.fovY == b.fovY,
-               a.adsT == b.adsT,
-               a.relief == b.relief,
-               a.wallOn == b.wallOn,
-               a.slide == b.slide,
-               a.slideNormal == b.slideNormal,
-               a.backDrawn == b.backDrawn,
-               a.flatYaw == b.flatYaw,
-               a.tilt == b.tilt,
-               a.tiltOn == b.tiltOn,
-               a.tiltShare == b.tiltShare};
-    static_assert(sizeof(same) == wallKeyCount);
-    for (int i = 0; i < wallKeyCount; i++)
-    {
-        if (!same[i])
-        {
-            return i;
-        }
-    }
-    return wallKeyCount;
-}
-
 struct WallMemo
 {
     bool      valid[2]{false, false};
     WallKey   key[2]{};
     WallFound found[2]{};
-    int       searched{0}; // the counts vr_flat_wall_memo_report prints: searches made, kept ones taken,
-    int       reused{0};
-    int       checked{0}; // and vr_flat_wall_memo 2's poses compared, and those that differed
-    int       differ{0};
-    int missedOn[wallKeyCount + 1]{}; // a search the frame's pose before could not give: the first read that differed
 };
 
 // A seat's ironsight, its crosshair memo and its wall searches' (SPLITSCREEN.md, phase 4a): the seat owns it
@@ -1679,25 +1612,18 @@ void eachFound(WallFound& f, int h, F&& both)
     both(f.slideAtOnce, t.slideAtOnce[h]);
 }
 
-// wallSearch, or (`memo`) what it found for this hand earlier in the frame from the same reads (WallMemo).
-void wallSearchMemo(
-    const hands::State& s,
-    int                 h,
-    const glm::vec3&    aim,
-    const glm::mat3&    view,
-    const glm::vec3&    org,
-    const glm::vec3&    hand,
-    const glm::vec3&    shoulder,
-    float               sight,
-    glm::vec3&          way,
-    float&              roomMost,
-    bool                memo)
+// What wallSearch found for this hand earlier in the frame from the same reads (WallMemo), else its search.
+void wallSearchMemo(const hands::State& s,
+                    int                 h,
+                    const glm::vec3&    aim,
+                    const glm::mat3&    view,
+                    const glm::vec3&    org,
+                    const glm::vec3&    hand,
+                    const glm::vec3&    shoulder,
+                    float               sight,
+                    glm::vec3&          way,
+                    float&              roomMost)
 {
-    if (!memo)
-    {
-        wallSearch(s, h, view, org, hand, shoulder, sight, way, roomMost);
-        return;
-    }
     WallMemo&     m   = wallMemo();
     const WallKey key = wallKey(s, h, aim, org); // (before the search: it moves some of what it reads, st().slide)
     // (The slide moves between the frame's poses (each sets it at once where nothing is drawn yet, and the frame's ease
@@ -1712,26 +1638,20 @@ void wallSearchMemo(
         eachFound(m.found[h], h, [](const auto& kept, auto& now) { now = kept; });
         way      = m.found[h].way;
         roomMost = m.found[h].roomMost;
-        m.reused++;
         return;
-    }
-    if (m.valid[h] && m.key[h].frame == key.frame)
-    {
-        m.missedOn[wallKeyDiff(m.key[h], asked)]++; // (the frame's pose before was made from other reads: which)
     }
     wallSearch(s, h, view, org, hand, shoulder, sight, way, roomMost);
     eachFound(m.found[h], h, [](auto& kept, const auto& now) { kept = now; });
     m.found[h].roomMost = roomMost;
     m.key[h]            = key;
     m.valid[h]          = true;
-    m.searched++;
 }
 
 // The held weapons against the walls: how far each must go back (handpose::gunBack) at the place this pose made for it,
 // and the hand moved back by what has been eased so far (frame). Not a hand throwing a punch: a blow is the game's, and
-// a blade reaches what it reaches (vr_melee_world_pass_*, in a headset). `memo`: the wall searches the frame's earlier
+// a blade reaches what it reaches (vr_melee_world_pass_*, in a headset). The wall searches the frame's earlier
 // poses made from the same reads are taken (wallSearchMemo).
-void pushBack(hands::State& s, const glm::vec3& aim, bool memo)
+void pushBack(hands::State& s, const glm::vec3& aim)
 {
     glm::vec3 org, dir;
     flatplay::crosshairRay(s, aim, org, dir);
@@ -1754,7 +1674,7 @@ void pushBack(hands::State& s, const glm::vec3& aim, bool memo)
         const float sight = h == st().holding && sightPosed(h) ? za::clamp(st().adsT, 0.f, 1.f) : 0.f;
         glm::vec3   way{0.f};
         float       roomMost = 0.f;
-        wallSearchMemo(s, h, aim, view, org, hand, shoulder, sight, way, roomMost, memo);
+        wallSearchMemo(s, h, aim, view, org, hand, shoulder, sight, way, roomMost);
         glm::vec3 moved = view * way * za::min(st().back[h], roomMost) + worldUp * st().raise[h];
         // (wallpull) Round the shoulder, out to the arm's side and down, not through it: shoulderBend. Hipfire only (in
         // the sight the way is the sight's ray, which the sights stay on); a free hand pinned on the gun keeps off its
@@ -1930,80 +1850,6 @@ void pushBack(hands::State& s, const glm::vec3& aim, bool memo)
             st().swingValid[h] = true;
         }
     }
-}
-
-static_assert(__is_trivially_copyable(Sight)); // (pushBackChecked copies it whole)
-
-// pushBack, its wall searches kept for the frame (vr_flat_wall_memo 1) or not (0); 2: made both ways from the same
-// start and compared, the kept searches' pose going on -- the hands as it leaves them and every Sight measure but the
-// probes' count (the kept searches probe nothing). A difference is counted and printed (vr_flat_wall_memo_report).
-void pushBackChecked(hands::State& s, const glm::vec3& aim)
-{
-    const float mode = vr_flat_wall_memo.value;
-    if (mode < 2.f)
-    {
-        pushBack(s, aim, mode != 0.f);
-        return;
-    }
-    const hands::State in = s;
-    Sight              before;
-    ZA_MEMCPY(&before, &st(), sizeof(Sight));
-    pushBack(s, aim, false);
-    const hands::State searched = s;
-    Sight              fresh;
-    ZA_MEMCPY(&fresh, &st(), sizeof(Sight));
-    ZA_MEMCPY(&st(), &before, sizeof(Sight));
-    s = in;
-    pushBack(s, aim, true);
-    fresh.probes = st().probes;
-    WallMemo& m  = wallMemo();
-    m.checked++;
-    bool handsDiffer = false;
-    for (int h = 0; h < HAND_COUNT; h++)
-    {
-        handsDiffer = handsDiffer || s.pos[h] != searched.pos[h] || s.rot[h] != searched.rot[h] ||
-                      s.grip2H[h] != searched.grip2H[h];
-    }
-    const bool sightDiffers = ZA_MEMCMP(&fresh, &st(), sizeof(Sight)) != 0;
-    if (!handsDiffer && !sightDiffers)
-    {
-        return;
-    }
-    m.differ++;
-    if (m.differ <= 20) // (the first few)
-    {
-        int at = -1;
-        for (int i = 0; sightDiffers && at < 0 && i < static_cast<int>(sizeof(Sight)); i++)
-        {
-            if (reinterpret_cast<const unsigned char*>(&fresh)[i] != reinterpret_cast<const unsigned char*>(&st())[i])
-            {
-                at = i;
-            }
-        }
-        Con_Printf("flatmemo: differ frame %d:%s Sight byte %d (backNeed at %d, tiltShare at %d, slide at %d)\n",
-                   host_framecount,
-                   handsDiffer ? " the hands," : "",
-                   at,
-                   static_cast<int>(offsetof(Sight, backNeed)),
-                   static_cast<int>(offsetof(Sight, tiltShare)),
-                   static_cast<int>(offsetof(Sight, slide)));
-    }
-}
-
-void wallMemoReport_f()
-{
-    WallMemo& m = wallMemo();
-    Con_Printf("flatmemo: %d searched, %d reused, %d checked, %d differ;", m.searched, m.reused, m.checked, m.differ);
-    for (int i = 0; i < wallKeyCount; i++)
-    {
-        if (m.missedOn[i] > 0)
-        {
-            Con_Printf(" %s %d", wallKeyNames[i], m.missedOn[i]);
-        }
-        m.missedOn[i] = 0;
-    }
-    Con_Printf("\n");
-    m.searched = m.reused = m.checked = m.differ = 0;
 }
 
 // The free hand let go at a wall (wallLetGo) goes to an empty hand's place, and that place was in the wall (the rifle's
@@ -2489,7 +2335,6 @@ void init()
     Cmd_AddCommand("vr_flat_recoil_probe", recoilProbe_f);
     Cmd_AddCommand("vr_flat_aim", aim_f);
     Cmd_AddCommand("vr_flat_sight_check", check_f);
-    Cmd_AddCommand("vr_flat_wall_memo_report", wallMemoReport_f);
 }
 
 // Everything back to nothing: the ironsight's toggle off, every travel and hold undone (outside flatscreen play, and a
@@ -2827,7 +2672,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     }
     QVR_TRACY_CALL("flatsight: pin to grip", pinToGrip(s, reach, carryToGrip || st().keptGrip));
     QVR_TRACY_CALL("flatsight: centre on sight", centreOnSight(s, aim));
-    QVR_TRACY_CALL("flatsight: push back", pushBackChecked(s, aim));
+    QVR_TRACY_CALL("flatsight: push back", pushBack(s, aim));
     QVR_TRACY_CALL("flatsight: free off wall", freeOffWall(s));
     // The guard's blade grip (vr_flat_parry_blade): the free hand onto a sword's blade near its tip, over the grip's
     // pin, before vr_twohand takes the half-sword hold there (it lets go as the guard ends).

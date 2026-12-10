@@ -323,7 +323,8 @@ the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carv
   meeting boxes makes one opening whose union approaches the PVS of all its rooms.
 - The bake leaves a deep tunnel's end very dark (e1m1's outer wall: the bedrock's mean 14 of 255): the rock shows in
   light (a flashlight, a muzzle flash) or with a lower shade.
-- The navmesh: world pieces are skipped as obstacles, but the mesh is not opened through a crater. Stage B.
+- The navmesh: opened through a crater since geomodnav (NAVMESH.md 26): the tiles a carve reaches are rebuilt from the
+  carved world on the pool.
 - Explosions do not carve yet; no debris. Stage C.
 - The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read
   the compiled trees (a crater's edge can feel different for a frame on a remote client).
