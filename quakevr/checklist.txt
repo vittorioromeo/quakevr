@@ -28,6 +28,7 @@ Flat-screen: update over an older install: the Start menu folder and the shortcu
 [2. Flat-screen: Menus and settings]
 ## Main menu: filters, colour rows and the bindings reminder
 ## Developer notes
+Flat-screen or VR: set Menu Detail to Developer: a small note icon appears beside each menu row, section and page; click it (trigger or mouse) to record a voice note for that item, then press Enter or click again to save it {tags:vr,flatscreen} {test:hub_start}
 ## The tutorial's keycaps and mouse icons
 ## The hub's Next Run panel
 ## Grass
@@ -43,6 +44,7 @@ Flat-screen: update over an older install: the Start menu folder and the shortcu
 
 [5. Flat-screen: Enemies, props, gore and mods]
 ## Deaths
+Flat-screen or VR: infect an armed grunt with a dog (toolgun, Armed Humanoid page, Infected With: dog), then kill it (shots, a rocket, a shove and a fall): the dog that comes out of the corpse is alive, solid and killable, never an untouchable ragdoll that chases and bites, and the grunt's gun falls to the floor instead of vanishing {tags:vr,flatscreen,enemies} {test:agrunt_infectdog}
 ## Elites
 ## Hurt and gore
 ## Arcane Dimensions' knights
