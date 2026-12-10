@@ -19,6 +19,7 @@ Flat-screen or VR: {tags:multiplayer} {test:mp_geomod} multiplayer clients see a
 Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} Blow a crater in a floor with a grenade or rocket, then drop or throw a prop (a box, a pickup) over it: it falls into the crater instead of resting on the old floor; one thrown at a hole blasted through a wall flies through it. Ragdolls and corpses fall in too.
 Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} Shine the flashlight into a crater and through a blasted hole: the crater's sides and bottom are lit and the light goes on through the hole into the next room, while the wall left round the hole still blocks it.
 Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodphys_test} On e1m3, blast the grassy floor and a mossy ceiling: the grass and moss over the crater go with the floor (no blades or strands floating in the air), the grass round it stays.
+Flat-screen or VR: {tags:weapons,vr,flatscreen} {test:geomodflag_test} The destructible world is experimental: off by default, so rockets and grenades leave the walls whole as in 1.1. Turn it on in Advanced Settings > World > Destructible World (Experimental) (vr_geomod 1): the crater rows under it light up and explosions blow craters again; off, those rows are greyed.
 
 # Session: Flat-screen
 

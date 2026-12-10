@@ -552,7 +552,7 @@ static void GL_CreateShadersAll (void)
 	glprogs.skystencil = GL_CreateProgram (skystencil_vertex_shader, NULL, "sky stencil");
 	glprogs.world_depth = GL_CreateProgram (world_vertex_shader, NULL, "world depth|OIT 0; DITHER 0; MODE %d", WORLDSHADER_SOLID); // QVR
 	glprogs.world_depth_pdo = GL_CreateProgram (world_vertex_shader, world_depth_fragment_shader, "world depth pdo|OIT 0; DITHER 0; MODE %d; PDO 1", WORLDSHADER_SOLID); // QVR: pixel depth offset (vr_parallax_depth_write)
-	glprogs.world_depth_holes = GL_CreateProgram (world_vertex_shader, world_depth_holes_fragment_shader, "world depth holes|OIT 0; DITHER 0; MODE %d", WORLDSHADER_SOLID); // QVR: while the blast-carved spheres are recorded (vr/vr_worldholes.cpp): the pre-pass discards the holes' fragments too
+	glprogs.world_depth_holes = GL_CreateProgram (world_vertex_shader, world_depth_holes_fragment_shader, "world depth holes|OIT 0; DITHER 0; MODE %d", WORLDSHADER_SOLID); // QVR: while the carved world has boxes (vr/vr_geomod_draw.cpp): the pre-pass discards the world's own fragments in them too
 
 	int poseverttype;
 	for (oit = 0; oit < 2; oit++)

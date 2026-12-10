@@ -2,6 +2,12 @@
 // blood feedback, parry, stamina, batting, the Survival Arena's waves. Part of vr_menu.cpp (included where it was: the
 // same translation unit, so its anonymous namespace).
 
+// The Destructible World rows under its switch (geomodflag): greyed while the switch is off, saying why.
+[[nodiscard]] const char* geomodOffWhy()
+{
+    return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World (Experimental) above first.";
+}
+
 [[nodiscard]] za::Vector<Item> pageGameplay()
 {
     return {
@@ -19,12 +25,13 @@
         header("Feel"),
         row(opt::vr_explosion_rumble),
         row(opt::vr_heartbeat),
-        header("Destructible Walls"),
-        row(opt::vr_geomod_explosions),
-        row(opt::vr_geomod_explosion_scale),
-        row(opt::vr_geomod_roughness),
-        row(opt::vr_geomod_rubble),
-        row(opt::vr_geomod_rubble_amount),
+        header("Destructible World"),
+        row(opt::vr_geomod),
+        row(opt::vr_geomod_explosions).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_explosion_scale).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_roughness).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
     };
 }
 

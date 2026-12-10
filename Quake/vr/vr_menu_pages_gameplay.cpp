@@ -6,6 +6,7 @@
 #include "common.h"          // (its .inc files)
 #include "cvar.h"            // (its .inc files)
 #include "vr_aggrip.hpp"     // (its .inc files)
+#include "vr_geomod.hpp"     // (its .inc files)
 #include "vr_agpose.hpp"     // (its .inc files)
 #include "vr_menu.hpp"       // (its .inc files)
 #include "vr_mgroups.hpp"    // (its .inc files)

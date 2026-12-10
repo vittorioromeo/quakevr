@@ -721,12 +721,16 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return Outcome::Off;
     }
+    if (!geomod::enabled())
+    {
+        ++state.stats.outcomes[static_cast<int>(Outcome::Off)];
+        return Outcome::Off; // (the destructible world off, vr_geomod 0: as 1.1)
+    }
     QVR_CARVE_PERF(Blast);
     const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
-    const bool      on = vr_geomod_explosions.value != 0.f;
-    deform::carveSphereAt(origin, false); // (the world-holes record only: on, the crater cuts the chunks too)
-    const auto done = [](Outcome o)
+    const bool      on   = vr_geomod_explosions.value != 0.f;
+    const auto      done = [](Outcome o)
     {
         ++state.stats.outcomes[static_cast<int>(o)];
         return o;
@@ -779,7 +783,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
 
 void serverFrame()
 {
-    if (vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
+    if (geomod::enabled() && vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
