@@ -73,6 +73,15 @@ bool pack(za::Vector<Map>& maps);
 // middle (as a model there is lit), every lightstyle at its average (a box made in a flickering room is neither left as
 // bright nor as dark as the frame it was made in), shaded by its way (vr_brush_shade). The client's world (main thread).
 [[nodiscard]] glm::vec3 flatLight(const Face& f);
+// The averages the lightstyles have (d_lightstylevalue's units: 'm' 264), taken on the main thread (cl_lightstyle is
+// the client's): what the bake and a layout on the pool read.
+struct StyleLevels
+{
+    int level[64]{}; // (MAX_LIGHTSTYLES)
+};
+[[nodiscard]] StyleLevels styleLevels();
+// flatLight from the styles and vr_brush_shade taken before (any thread: geomodquest's layouts on the job pool).
+[[nodiscard]] glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare);
 // Every face's map one colour (its first style's; the others dark), its light straight on.
 void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Texels& out);
 

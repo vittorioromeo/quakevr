@@ -137,6 +137,39 @@ void show(int id);
 // A count that changes with every brush made, changed (its shape) or removed (a gather's snapshot still current).
 [[nodiscard]] za::U32 editSerial();
 [[nodiscard]] bool    hidden(int id);
+// geomodquest: whether brush `id`'s slot holds its model (a hidden one's light is laid out on the job pool and its slot
+// written over the frames: shown only once ready, so never drawn from nothing); true when nothing is drawn here.
+[[nodiscard]] bool ready(int id);
+// Every brush's light and slot made now (the pool's layouts waited for): a save's flush, a wait that went on too long.
+void settle();
+
+// geomodquest: removes then creates (a cut's, a merge's) made in one frame, the made brushes prepared before over the
+// frames: their models built (a budget a frame), their light laid out on the pool and their slots written (free slots:
+// beside the brushes they replace). The ids are remove-all-then-create-each's: each made the lowest free id in order.
+// A swap whose brushes changed meanwhile (editSerial), or that could not prepare one, makes them the plain way.
+struct Swap
+{
+    za::Vector<int>   remove; // removed first, in order
+    za::Vector<Brush> made;   // then made, in order
+    // (swapBegin's: each made's id to be, 0 refused; its prepared brush's key, 0 none: made the plain way)
+    za::Vector<int>     ids;
+    za::Vector<za::U32> keys;
+    za::SizeT           next{0};
+    za::U32             serial{0};
+    int                 waited{0};
+    Swap() = default;
+    ~Swap();
+    Swap(const Swap&)            = delete;
+    Swap& operator=(const Swap&) = delete;
+};
+// Its ids worked out (remove and made set); nothing prepared yet.
+void swapBegin(Swap& s);
+// Prepares within `budgetMs` (1e9 or more: all now); true when every made brush is ready to be made.
+bool swapPrepare(Swap& s, double budgetMs);
+// The removes and creates made (prepared or not: without a swapBegin, the plain way); how many brushes were made.
+int swapCommit(Swap& s);
+// What it prepared let go (a swap given up).
+void swapDrop(Swap& s);
 // The last create, change or removal undone (this map's, up to 64 back); false: nothing to undo. Said on the console.
 bool undo();
 // Changed (its model made again in place, its entity moved to it); false if there is no such brush or it can't be made.

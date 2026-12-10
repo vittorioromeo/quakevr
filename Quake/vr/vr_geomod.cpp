@@ -1016,7 +1016,8 @@ struct Staged
     za::Vector<int>                        ids; // made so far (hidden)
     brushes::Journal                       log; // ... as made (the record's)
     int                                    bedrock{0}, frames{0};
-    double                                 ms{0.0}; // the main thread's time in it
+    int                                    waits{0}; // frames the made pieces waited for their slots (geomodquest)
+    double                                 ms{0.0};  // the main thread's time in it
 };
 Staged staged; // seat-shared: the server's promote (one world)
 
@@ -1160,8 +1161,24 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             return false;
         }
     }
-    // All made: shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come,
-    // the collision's carve, the PVS's openings).
+    // All made, shown once each one's slot is written (geomodquest: their light laid out on the pool, their slots a
+    // budget a frame; a second at 72 Hz at most, or a save's flush: now).
+    for (const int id : g.ids)
+    {
+        if (!brushes::ready(id))
+        {
+            if (budgetMs < 1e9 && ++g.waits <= 72)
+            {
+                g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+                ++g.frames;
+                return false;
+            }
+            brushes::settle();
+            break;
+        }
+    }
+    // Shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come, the
+    // collision's carve, the PVS's openings).
     for (const int id : g.ids)
     {
         brushes::show(id);
