@@ -538,6 +538,18 @@ His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes,
   never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
   run failed "vr_decals 0 shows marks", passed on the rerun).
 
+## e1m5beams: no light cones hanging in mid-air (branch agent/e1m5beams, 2026-12-10)
+
+- The ambient light shafts (`vr_amb_shafts`, Quake/vr/vr_amb_shafts.cpp) draw a cone for every map `light` with a target
+  or mangle, its apex at the light's origin. E1M5's nail traps have 5 such lights placed in mid-air, so cones hung from
+  nothing. `buildSpot` now makes the cone only when solid world lies within `vr_amb_shafts_spot_anchor` (tunable, 24
+  units; 0 = every spot light, as before) of the light along the six axes; probed once at map load.
+- Kept/dropped (anchor 24): e1m1 0/0, e1m2 0/6, e1m3 0/3, e1m4 0/3, e1m5 0/5, e1m6 18/5, e1m7 0/0, ad_sepulcher 220/16.
+  (At 32 one of e1m5's five, at (-828 948 188), survived: its nearest solid is 29-32 units off.) Dropped lights are
+  logged with `developer 1`. `vr_amb_shafts_info` prints the dropped count; `vr_amb_shafts_test e1m5` checks 0 kept, 5 dropped.
+- `vr_amb_shafts_test` has one failure on e1m5 and e1m6 ("over a tenth of the motes' cubes hold no shaft light"; e1m6
+  also "the shafts reached no pixel") that is the same with the anchor at 0, so not from this change.
+
 ## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
 
 His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
@@ -614,6 +626,7 @@ fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0
 awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
 pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
 `geomodoff` (vr_geomod 0: one shape).
+- The probe also counts brush entities at their spawn place (func_wall, doors, platforms: `worldtrace::world`), so a light sitting on one keeps its cone; e1m5 still drops all 5. Per-light check (96 units off each dropped light, anchor 0, one frame each) on e1m2 (6), e1m6 (5), ad_sepulcher (17): no real lamp cone seen (a few are aimed at rune plaques from mid-air; many AD views framed no cone or lay in lava).
 
 ## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
 

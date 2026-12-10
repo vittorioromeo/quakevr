@@ -3837,6 +3837,7 @@ QVR_TUNABLE(vr_amb_shafts_open_radius, "256") // units: round each lit point, ho
 QVR_TUNABLE(vr_amb_shafts_open_fade, "0.04") // 0..1: what is left of the light where the sky is wide open (1: courtyards as bright as shafts)
 QVR_TUNABLE(vr_amb_shafts_steps, "32") // the sun volume's samples a pixel (4..64)
 QVR_TUNABLE(vr_amb_shafts_clip, "1") // (questdefaults, his call 2026-12-07) 1: the sun volume's march only over the box of its lit cells, at the same spacing (rays missing it skipped, fewer samples for a shorter span); 0: its samples over the whole volume, as before (the A/B)
+QVR_TUNABLE(vr_amb_shafts_spot_anchor, "24") // a spot light's cone is only made when solid world lies within this many units of the light (its origin on or next to a surface, a lamp or a ceiling); 0: every spot light gets its cone (e1m5's nail traps have lights placed in mid-air)
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
 QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)

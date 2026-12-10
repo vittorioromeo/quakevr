@@ -140,6 +140,7 @@ struct AshSite
 struct Stats
 {
     int         sunOpenings{0}, torches{0}, spots{0}, lava{0}, lamps{0};
+    int         spotsDropped{0}; // spot lights left without a cone: no solid within vr_amb_shafts_spot_anchor of them
     za::SizeT   vertices{0};
     double      buildMs{0.0};
     glm::vec3   sun{0.f, 0.f, -1.f}; // the sun's one way
@@ -666,8 +667,41 @@ void parseEntities(const qmodel_t* m, za::Vector<Ent>& out)
     return dir;
 }
 
+// Is solid within `within` units of `p` (along the six axes): the world, or a brush entity at its spawn place (a
+// func_wall, a door, a platform)? A light placed in mid-air has none.
+[[nodiscard]] bool nearSolid(const glm::vec3& p, const float within)
+{
+    const glm::vec3 ways[6] =
+        {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
+    for (const glm::vec3& w : ways)
+    {
+        const trace_t tr = worldtrace::world(p, p + w * within);
+        if (tr.startsolid || tr.allsolid || tr.fraction * within < within - 1.f)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void buildSpot(const Ent& e, const glm::vec3& dir)
 {
+    const float anchor = vr_amb_shafts_spot_anchor.value;
+    if (anchor > 0.f && !nearSolid(e.origin, anchor))
+    {
+        state.stats.spotsDropped++; // (placed in mid-air: a cone hanging from nothing)
+        Con_DPrintf("vr_amb_shafts: spot light at (%.0f %.0f %.0f) has no solid within %.0f units: no cone\n",
+                    static_cast<double>(e.origin.x),
+                    static_cast<double>(e.origin.y),
+                    static_cast<double>(e.origin.z),
+                    static_cast<double>(anchor));
+        Con_DPrintf("vr_amb_shafts: spot light at (%.0f %.0f %.0f) has no solid within %.0f units: no cone\n",
+                    static_cast<double>(e.origin.x),
+                    static_cast<double>(e.origin.y),
+                    static_cast<double>(e.origin.z),
+                    static_cast<double>(anchor));
+        return;
+    }
     const float half  = za::clamp(e.angle, 10.f, 120.f) * 0.5f * (PI / 180.f);
     const float slope = za::sin(half) / za::max(0.05f, za::cos(half));
     const float most  = za::clamp(e.light * 1.2f, 96.f, SPOT_MAX_LENGTH);
@@ -1416,11 +1450,12 @@ void info_f()
     ensureBuilt();
     const Stats& s = state.stats;
     Con_Printf(
-        "vr_amb_shafts_info: level %d: %d torch glows, %d spot cones, %d lava pieces, %d lamps; "
+        "vr_amb_shafts_info: level %d: %d torch glows, %d spot cones (%d spot lights in mid-air without), %d lava pieces, %d lamps; "
         "%u vertices (%.2f MB), built in %.2f ms; hash %016llx\n",
         level(),
         s.torches,
         s.spots,
+        s.spotsDropped,
         s.lava,
         s.lamps,
         static_cast<unsigned>(s.vertices),
@@ -1727,17 +1762,22 @@ void testFrame()
             ensureBuilt();
             const Stats s = state.stats;
             Con_Printf(
-                "%s: %s: the sun through %d sky openings, %d torch glows, %d spot cones, %d lava pieces, %u vertices, "
+                "%s: %s: the sun through %d sky openings, %d torch glows, %d spot cones kept, %d dropped (mid-air), %d lava pieces, %u vertices, "
                 "built in %.2f ms, hash %016llx\n",
                 TEST_NAME,
                 state.testMap,
                 s.sunOpenings,
                 s.torches,
                 s.spots,
+                s.spotsDropped,
                 s.lava,
                 static_cast<unsigned>(s.vertices),
                 s.buildMs,
                 static_cast<unsigned long long>(s.hash));
+            if (!ZA_STRCMP(state.testMap, "e1m5"))
+            {
+                testCheck(s.spots == 0 && s.spotsDropped == 5, "e1m5: its 5 mid-air spot lights keep no cone");
+            }
             if (s.torches == 0)
             {
                 Con_Printf("%s: %s has no torch: the torch checks skipped\n", TEST_NAME, state.testMap);
