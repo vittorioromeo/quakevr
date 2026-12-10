@@ -93,6 +93,25 @@ struct ShoreSegment
 // Whether a shore segment's face was in a view's PVS lately (the last few views: VR_WaterMarkVis).
 [[nodiscard]] bool shoreSeen(const ShoreSegment& s);
 
+// (geomodwater2) The carved world's settled floods (vr_geomod_water.cpp) in the mesh: their surfaces are faces of the
+// map's own liquid there (its texture's coordinates continued from the nearest face of it, its lightmap's edge, its
+// group: the swells, the rims, the pins and the shore's foam worked out with them -- none left at a wall that is gone,
+// new ones at the crater's). Made again on the job pool when they change (syncFloods, from the scene's making on the
+// main thread: a finished one taken, a new one posted); a rise's model is left out while the mesh in use holds it.
+void               syncFloods();
+[[nodiscard]] bool meshHoldsFloodRise(int rise);
+// The floods' faces in the mesh in use and its checks (vr_geomodwater_test meshcheck): faces, vertices whose texture
+// coordinates are not their template's texinfo's (0 wanted), shore segments on flood faces, shore segments of the
+// map's faces with a flood face just past them (stale: 0 wanted), and whether it holds the floods' latest.
+struct FloodMeshStats
+{
+    int    faces = 0, verts = 0, stOff = 0, shoreOnFloods = 0, staleShore = 0, noTex = 0, noTmpl = 0;
+    int    meshFaces = 0;               // the whole mesh's faces (the map's and the floods')
+    double buildMs = 0.0, swapMs = 0.0; // its making (on the pool for a flood's), its buffers and swap (main thread)
+    bool   current = false;
+};
+[[nodiscard]] FloodMeshStats floodMeshStats();
+
 // Ripples (vr_water_ripples): a splash `strength` hard (Preset::Splash's count: 4 a shot, 6-15 a hand or a thrown
 // thing, 20-50 a body) at `at` on a liquid's surface, rings of waves spreading from it in the liquid's shading and,
 // on the geometric waves' mesh, in its geometry. The client's; each frame's are in the frame data (gl_shaders.h,
