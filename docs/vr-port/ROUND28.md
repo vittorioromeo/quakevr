@@ -1237,3 +1237,28 @@ the Quest (the PC: under 6 ms).
   6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
 - **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
   longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).
+
+## geomodperf4: what a run of blasts costs, measured his way (branch agent/geomodperf4, 2026-12-10)
+
+His flat-screen test: "big FPS drops while creating new holes ... optimize this feature intensely so that it costs
+almost nothing". Reproduced on e1m1: flat (`-flatscreenmode`), real time, ThinLTO, 100-200 rockets 0.1 s apart, every
+feature on (about 50 craters and 1000 pieces; the box cap refuses the rest). DEFORMATION.md "Perf notes, pass 5" has
+the causes and tools.
+
+| (e1m1, ~1000 pieces) | origin/next | this branch |
+|---|---|---|
+| clean frame -> steady after (profile tree) | 1.27 -> 6.31 ms | 1.90 -> 7.65 ms (busy machine; the same growth) |
+| AO occluders, steady | 0.31 ms | 0.26 ms |
+| worst carve-work frame (vr_carveperf) | 0.02-2.9 ms | same |
+| 99th percentile frame over clean | 9.4-11.3 ms | 11-15.6 ms (noise) |
+| Box3D a tick (static pieces tried, not kept) | 0.58-0.59 ms | 0.61-0.72 ms |
+
+- **Cause:** not the carve's own work: the pieces as entities (one each: draw, AO, shadows, QC's `find`, sending,
+  relinking, Box3D movers), and Box3D's solver bursts (6-32 ms a step) after carves. One entity per crater is
+  geomodcap's; reported there.
+- **Changed:** a world piece is no ambient-occlusion occluder (vr_ao.cpp): it is the world where it was (as a map's
+  own submodel), so its box no longer darkens the wall it replaced again.
+- **Test:** `vr_geomodx_test soak`/`soakcheck` and `Misc/quakevr/geomodsoak_test.sh` (200 rockets a map, the worst
+  frame and the 99th percentile over the clean frames, the steady frame after; REALTIME=1 FLAT=1 his way).
+- **Open:** the targets (no carve frame 1 ms over, steady within 10%) are not met: they need one entity per crater
+  first, then Box3D's contacts, QC's `find` and the pieces' traces.

@@ -525,6 +525,30 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Quest 3:** worst carve frame 3-10 ms (was 9-27); what is left over budget is the rubble's first model of a texture
   (gl_mesh.c's pool upload, the same whole copy: 3-360 ms). ROUND28 "geomodquest" has the table.
 
+### Perf notes, pass 5: a run of blasts, played as he plays (geomodperf4, 2026-12-10)
+
+- **Measuring:** `vr_geomodx_test soak <n> <seconds>` fires n real rockets at the walls in turn; `soakcheck <label>
+  <budget> <steady%>` keeps every frame (CPU, the GPU where timed, carve work) until all are carved, then prints the
+  clean frames' median, the worst and 99th-percentile frame over it, the frames 1 and 2 ms over, and the steady frame
+  after against the clean one. `Misc/quakevr/geomodsoak_test.sh` (REALTIME=1 FLAT=1 for his way). Per-frame causes:
+  `vr_frame_log N` (each frame's top three scopes, profile/framelog_*), `vr_perf_record 1` (CSV), `vr_svtickprof`,
+  `vr_debug_box3d 1` (slow Box3D steps with bodies, awake, contacts), `vr_profile 1` + `vr_profile_dump` (the tree).
+- **What his drops are** (e1m1, flat, real time, ThinLTO, 100-200 rockets 0.1 s apart: ~50 craters, ~1000 pieces; the
+  box cap refuses the rest): the carve's own work stays small (the worst carve frame 0.02-2.9 ms). The drops are the
+  pieces as entities, each frame: the clean frame's 1.2 ms grows to 5.8-6.3 ms with ~1000 pieces (draw +0.7 CPU, +0.2
+  GPU; shadow select +0.27; AO occluders +0.28; view entities +0.6; QC +0.3, Box3D +0.3; sending +0.23; the client's
+  relink +0.3), and the spikes: QuakeC (`find` walks every edict: 153-160 calls a tick, max 13-16 ms; the top scope in
+  2651 of 17698 frames over +2 ms), Box3D's solver (bursts of 6-32 ms a step with ~300 awake of 600-1250 bodies, ~950
+  contacts; none with `vr_geomod 0` and the same rockets), the pieces' draw (427 frames, +9 ms), the world's relight
+  (53 frames, +12.8), the client's parse (+17.6), gore decals (+17). Frames of 130-600 ms are waits for the GPU
+  ("frame fence wait", "swap"), as on origin/next: the shared machine's GPU.
+- **Done:** a world piece is no ambient-occlusion box (vr_ao.cpp addBrush: it is the world where it was, as a map's own
+  submodel where it was built); 0.31 -> 0.26 ms a frame with 1000 pieces (the walk of the entities stays).
+- **Tried, no gain measured:** world pieces as static Box3D bodies instead of kinematic movers (box3d 0.58-0.59 ->
+  0.61-0.72 ms a tick, within the noise); not kept.
+- **Next:** one entity per crater (geomodcap) divides every per-entity cost above by ~20; then Box3D's contacts with
+  the pieces' hulls, QC's `find` (an index by classname), and the pieces' trace cost (SV_Move 7.7-10.7 us a trace).
+
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
 `Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes
