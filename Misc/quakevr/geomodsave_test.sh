@@ -1,0 +1,44 @@
+#!/bin/bash
+# geomodsave_test.sh <agent> -- a save during a crater's frames holds it whole (geomodsave, 2026-12-10;
+# vr_blastcarve.cpp VR_GeomodBeforeSave; the self-test's save phases: vr_geomodx_test.cpp saveCase), headless on e1m1,
+# one engine run, each case on a fresh map:
+#   gold        a rocket's blast carved over its frames (and three queued at once): the pieces' hash, count, boxes;
+#               then saved and loaded: the hash read back (a face's three points read back can move a number across
+#               bakeHash's rounding: the loads compare with this);
+#   frame k     the blast, k = 0..6 server frames, a save: nothing left queued, the live pieces the gold's (the same
+#               hash); its load: the crater open, the pieces the gold's loaded; k = 2 and 4 again with
+#               vr_geomod_blast_ms 0 (a promote over many frames: its pieces hidden when saved);
+#   three       three blasts queued, saved 3 frames in (the first under way, two waiting): all three there, the gold's.
+# Prints PASS/FAIL per check; exits 1 on a failure.
+AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+source "$(dirname "$0")/qvrtest.sh"
+T=vr_geomodx_test
+FRESH="map e1m1;wait15;god;notarget"
+SL="save qvr_geomodsave;load qvr_geomodsave;wait15"
+S="$FRESH;$T find;$T savego 1;$T savegold 1;$SL;$T savegoldload 1;$FRESH;$T savego 3;$T savegold 3;$SL;$T savegoldload 3"
+ids=(); whats=()
+mid() { # mid <n> <k> <what> [tag]: queued, k frames, saved and loaded
+	local w="" id="$1_$2${4:+_$4}"; [ "$2" -gt 0 ] && w="wait$2;"
+	S="$S;$FRESH;$T savego $1;${w}$T savemid $1 $2 $4;save qvr_geomodsave;$T savelive $1 $2 $4"
+	S="$S;load qvr_geomodsave;wait15;$T saveload $1 $2 $4"
+	ids+=("$id"); whats+=("$3")
+}
+for k in 0 1 2 3 4 5 6; do mid 1 $k "frame $k"; done
+S="$S;vr_geomod_blast_ms 0"
+mid 1 2 "frame 2, a promote over frames" slow; mid 1 4 "frame 4, a promote over frames" slow
+mid 3 3 "three queued"
+S="$S;vr_geomod_blast_ms 1;toggleconsole;quit"
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^deform|^geomod:" \
+	-QuitOn "geomodx_saveload3_3: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
+echo "$log" | grep -a "^geomodx: save\|FAIL\|^deform\|^geomod:"
+expect_verdict "$log" "geomodx_savegold1" "one blast carved over its frames"
+expect_verdict "$log" "geomodx_savegold3" "three blasts carved over their frames"
+expect_verdict "$log" "geomodx_savegoldload1" "one blast's crater saved and loaded"
+expect_verdict "$log" "geomodx_savegoldload3" "three craters saved and loaded"
+for i in "${!ids[@]}"; do
+	expect_verdict "$log" "geomodx_savemid${ids[$i]}" "${whats[$i]}: under way when saved"
+	expect_verdict "$log" "geomodx_savelive${ids[$i]}" "${whats[$i]}: the save carved it, the pieces of its frames"
+	expect_verdict "$log" "geomodx_saveload${ids[$i]}" "${whats[$i]}: loaded whole, the same pieces"
+done
+verdict
+exit $fail

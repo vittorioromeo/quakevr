@@ -163,6 +163,7 @@ extern "C"
         void); // SaveData_Fill: the permanent decals as the save's "// qvrdecals" and "// qvrd" lines (vr_permdecals.cpp; "" none)
     void VR_SaveFlashlightState(void); // before a save snapshot or changelevel parms are captured
     void VR_ClimbRopeBeforeSave(void); // (ropefray) before a save snapshot: loose cut ropes' points into rope_shape
+    void VR_GeomodBeforeSave(void); // (geomodsave) before a save snapshot: the craters under way carved whole (vr_blastcarve.cpp)
     void VR_OnFreshStart(void); // Host_Map_f, Host_Loadgame_f: a game started afresh or loaded, not a changelevel (the flashlight off)
     void VR_RunNewGame(
         const char* map); // Host_Map_f: a new game; begun without the Run Setup's Start, the screen's mutators made the run's
