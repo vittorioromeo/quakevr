@@ -1681,10 +1681,6 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_visor_fx fog 2: the visor fogs up as under water for two seconds, then clears as after "
                   "surfacing."),
         row(opt::vr_flatplay_debug),
-        row(opt::vr_flat_wall_memo),
-        command("Wall Search Memo Report", "vr_flat_wall_memo_report")
-            .help("vr_flat_wall_memo_report: the flatscreen gun's wall searches since the last report: made, kept ones "
-                  "taken, and with Wall Search Memo on Check, the poses compared and those that differed (then zeroed)."),
         row(opt::vr_flat_kick_debug),
         command("Front Kick Aim Heights", "vr_flat_kick_aim_heights")
             .help("vr_flat_kick_aim_heights: each live monster near you: its box, its model's height range and where the "
