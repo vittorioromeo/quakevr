@@ -502,6 +502,23 @@ bool saveCase(const char* phase, testkit::Tally& t, const char* name)
                 "the same pieces as the crater carved over its frames");
         return true;
     }
+    if (!strcmp(phase, "savehidden")) // (a force_retouch -- a player's spawn_tdeath, a teleport -- links every entity)
+    {
+        int hidden = 0, solid = 0;
+        for (int id = 1; id <= 4096; ++id)
+        {
+            if (brushes::hidden(id))
+            {
+                ++hidden;
+                const int ent = brushes::entityOf(id);
+                solid += ent > 0 && static_cast<int>(EDICT_NUM(ent)->v.solid) != SOLID_NOT ? 1 : 0;
+            }
+        }
+        Con_Printf("geomodx: savehidden -- %d hidden pieces, %d of them solid\n", hidden, solid);
+        t.check(hidden > 0, name, "a crater's pieces hidden");
+        t.check(solid == 0, name, "none solid until shown (linked by a retouch: a clip's Host_Error)");
+        return true;
+    }
     if (!strcmp(phase, "savegoldload")) // (savegold's world saved and loaded: what a load of it reads back)
     {
         gold.loaded = brushHash();

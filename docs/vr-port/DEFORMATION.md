@@ -437,7 +437,15 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Hidden** (`brushes::create`'s `hidden`, `brushes::show`): the piece's model is built and precached, its entity
   made with no model and not linked: not sent (SV_WriteEntitiesToClient skips an entity without a model), not drawn,
   not collided; a save leaves it out (its box is not saved either). Without it the pieces z-fought the world's faces
-  for the frames before the box came. A replica (no server) makes its pieces shown: its replay is one call.
+  for the frames before the box came. A replica (no server) makes its pieces shown: its replay is one call. Not solid
+  either (SOLID_NOT until `show`, geomodsave): a force_retouch (QC's spawn_tdeath at a player's spawn, a teleport)
+  links every entity, and a clip then met a SOLID_BSP with no model: a Host_Error (the Quest's first perf run: rockets
+  fired while a map loaded behind the "Loading..." notice, the player spawned during the crater's promote).
+- **Saves** (geomodsave): a save (`save`, quicksave, the autosaves: Host_SavegameRun) first carves every crater under
+  way or queued, whole (`VR_GeomodBeforeSave`: `blastcarve::flush`, the same steps in the same order: the same pieces
+  and ids), so no save holds hidden pieces, a promote without its cut, or loses a queued blast. A changelevel drops
+  them with the old map. Test: `geomodsave_test.sh` (a blast saved 0..6 frames in, three queued: the pieces' hash
+  after the save is the frames' own, after the load the frames' own saved and loaded).
 - **The cut and merges in parts:** `deform::cutGather` / `cutSolve` / `cutApply` and `mergeGather` / `mergeSolve` /
   `mergeApply`: the reached brushes copied on the main thread, the CSG and the merge tests on the pool, the removes and
   creates in one frame in the old order (the same ids). A gather is stamped with `brushes::editSerial()`; a brush
@@ -456,6 +464,15 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   rockets' 13-16 (13 before), each crater now 6 frames (5).
 - **Left:** the cut's creates are not budgeted (a hidden swap would change the ids: the removed chunks' ids are the
   ones the old order reuses), and the light layout of a frame's new brushes runs in the next.
+- **On the Quest 3** (geomodsave, release APK, unworn, real time, 3 launches a map, medians; the frame's CPU before the
+  blast 5-7 ms): worst frame's carve ms / that run's worst frame CPU ms: vrstart rocket 26.9 / 38.5, grenade 16.4 /
+  33.1, three rockets 19.2 / 38.3; e1m1 rocket 11.2 / 19.1, grenade 9.1 / 19.1, three rockets 13.0 / 28.5. Every case
+  spends over the 72 Hz budget (13.9 ms) in a frame or two. The worst frame is `upload` (vr_brushes.cpp: the new
+  brushes' light laid out on the pool and waited for, applied, then each uploaded: 7-28 ms), then the cut's apply
+  (1.6-5 ms); the promote stays at 0.6-3.1 ms (its budget works). A hole 4-8 server frames after a blast; three
+  rockets' last 26-34. Not tunable: `vr_geomod_blast_ms` budgets the promote only, the bake (`vr_brush_bake_workers`)
+  is 0.2-2.8 ms. The fix proposed: the light layout posted and applied a frame later (as the cut's CSG), the uploads
+  a budget a frame (the pieces already wait hidden), the cut's creates hidden and budgeted (above).
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 

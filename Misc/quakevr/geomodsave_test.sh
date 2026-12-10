@@ -9,6 +9,10 @@
 #               hash); its load: the crater open, the pieces the gold's loaded; k = 2 and 4 again with
 #               vr_geomod_blast_ms 0 (a promote over many frames: its pieces hidden when saved);
 #   three       three blasts queued, saved 3 frames in (the first under way, two waiting): all three there, the gold's.
+#   hidden      a crater's pieces not shown yet are not solid (a force_retouch links every entity: a clip met a
+#               SOLID_BSP with no model, a Host_Error);
+#   notice      the Quest's crash: a map loaded behind the "Loading..." notice (vr_loading_notice 2: also on the mock),
+#               three rockets fired before the player is in (its spawn_tdeath's force_retouch): no Host_Error, all carved.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -27,9 +31,11 @@ for k in 0 1 2 3 4 5 6; do mid 1 $k "frame $k"; done
 S="$S;vr_geomod_blast_ms 0"
 mid 1 2 "frame 2, a promote over frames" slow; mid 1 4 "frame 4, a promote over frames" slow
 mid 3 3 "three queued"
-S="$S;vr_geomod_blast_ms 1;toggleconsole;quit"
-log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^deform|^geomod:" \
-	-QuitOn "geomodx_saveload3_3: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
+S="$S;$FRESH;$T savego 1;wait2;$T savehidden" # (vr_geomod_blast_ms still 0: a promote over frames)
+S="$S;vr_geomod_blast_ms 1;map vrstart;wait15;impulse 9;vr_loading_notice 2;map vrstart;god;notarget;impulse 9"
+S="$S;$T perf triple;$T perfcheck notice 100;vr_loading_notice 1;echo geomodx: notice done;toggleconsole;quit"
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^geomodx|^deform|^geomod:|Host_Error" \
+	-QuitOn "geomodx: notice done|^Host_Error:" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodx: save\|FAIL\|^deform\|^geomod:"
 expect_verdict "$log" "geomodx_savegold1" "one blast carved over its frames"
 expect_verdict "$log" "geomodx_savegold3" "three blasts carved over their frames"
@@ -40,5 +46,8 @@ for i in "${!ids[@]}"; do
 	expect_verdict "$log" "geomodx_savelive${ids[$i]}" "${whats[$i]}: the save carved it, the pieces of its frames"
 	expect_verdict "$log" "geomodx_saveload${ids[$i]}" "${whats[$i]}: loaded whole, the same pieces"
 done
+expect_verdict "$log" "geomodx_savehidden" "a crater's hidden pieces not solid"
+expect_verdict "$log" "geomodx_perf_notice" "blasts before the player is in, behind the loading notice: all carved"
+check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 verdict
 exit $fail
