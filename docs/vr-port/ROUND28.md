@@ -50,3 +50,5 @@ backed by tests").
 Tests: vr_menu_note_test 19/0, shaft_stand 8/0, shaft_crush (knight) 8/0, vr_note_test 9/0, voicemic 4/0, lift_ride
 24/0, stealth 133 4/0; stealth 132 9/1 (ride timed out: the same on origin/next); targeted run_baseline (agrunt incl.
 infectdog 283, arena, judo, selfchecks): all pass.
+
+- **Source checks fixed (srcchecks):** vr_worldholes.cpp uses Zancle (za::Atomic, fabs, sqrt, fmin, fmax), marks its registry and buffer globals seat-shared, takes the server VM with progs::ServerVm and has a hullMove helper over constexpr hull bounds; vr_deform.cpp's icosahedron table is static constexpr. No allowlist widened, no behaviour change (worldholes_test 6/0).
