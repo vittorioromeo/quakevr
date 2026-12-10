@@ -280,6 +280,7 @@ constexpr game::StrImm empty_click_hand_g_weapon_g {57021}; // "empty click: han
 constexpr game::StrImm enforcer_enfstop_wav {55590}; // "enforcer/enfstop.wav"
 constexpr game::StrImm error_shot_refused_hand_g_weapon {56951}; // "ERROR: shot refused: hand %g, weapon %g, %s %g, it costs ..."
 constexpr game::StrImm exploding {57016}; // "exploding"
+constexpr game::StrImm fired {57317}; // "fired"
 constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
 constexpr game::StrImm flat_toolgun_in_the_main_hand {57043}; // "flat toolgun: in the main hand (weapon %g kept)\n"
 constexpr game::StrImm flat_toolgun_put_away_back_to {57042}; // "flat toolgun: put away, back to weapon %g\n"
@@ -9297,14 +9298,14 @@ void ImpulseCommands ()
 		// return;
 		return;
 	}
-	// if((self.impulse == 99 || (self.impulse >= 106 && self.impulse <= 109)) && VR_FlatPlay(self))
+	// if((self.impulse == 99 || (self.impulse >= 106 && self.impulse <= 110)) && VR_FlatPlay(self))
 	t0 = E (G->self)->impulse == 99.0f;
 	if (!QI (t0))
 	{
 		t1 = E (G->self)->impulse >= 106.0f;
 		if (QI (t1))
 		{
-			t2 = E (G->self)->impulse <= 109.0f;
+			t2 = E (G->self)->impulse <= 110.0f; // (reloadcancel: 110)
 		}
 		t1 = t1 && t2;
 	}
@@ -9331,6 +9332,11 @@ void ImpulseCommands ()
 			case 109:
 				// VR_FlatReload_ProcEject();
 				qc::VR_FlatReload_ProcEject ();
+				break;
+			case 110:
+				// reloadcancel (2026-12-10): the client's cancel by a shot, its fire button held back till the gun is back in
+				// its pose (vr_flatprocreload.cpp sendFire): the game's own "fired" cancel, as the button would have.
+				qc::VR_FlatReload_ProcCancelAll (qstr::fired);
 				// else
 				// VR_FlatReload_ProcCancelAll("the client's cancel");
 				break;

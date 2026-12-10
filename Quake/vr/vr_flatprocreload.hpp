@@ -34,6 +34,15 @@ void apply(hands::State& s);
 // round back in the pouch) and the key reads as not held until the server's reload has stopped, then as held: the press
 // goes through once the hands are free (a tap shorter than that only cancels). False for any other key, or no trip.
 [[nodiscard]] bool holdsBack(const cvar_s& key);
+// reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+// doesn't actually fire until it's in the right position/orientation"): hand `h`'s fire button as the move sends it
+// (`fire`: as flatplay::routeFire routes it; vr_client.cpp). A shot that cancels a trip on that hand's gun cancels it at
+// once (impulse 110, the game's "fired"; the end's keys played vr_flat_prl_shot_rush times faster), and it, or a shot fired
+// while the end plays, is held back while the keys still turn the gun more than vr_flat_prl_shot_deg off its own pose (or
+// move it more than vr_flat_prl_shot_units): it goes the first frame the gun is back, or after vr_flat_prl_shot_wait
+// seconds with the gun put back in its own pose at once (never along the tilted muzzle). A tap shorter than the wait still
+// fires once. Anything else passes as it is. Flat play only (a headset's reload is the player's own hands).
+[[nodiscard]] bool sendFire(int h, bool fire);
 // The loading port of the gun in hand `g` the move sends while a trip reloads it (vr_client.cpp): from the gun hand of `s`
 // (position and turn) and the port as measured in that hand's frame, the very place the free hand aims the round at (so
 // the server's test, round against port, is the hands' relative placement: the player's motion, the view's sway, a turn
