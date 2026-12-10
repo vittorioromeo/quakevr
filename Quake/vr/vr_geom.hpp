@@ -7,6 +7,7 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 
@@ -95,6 +96,51 @@ inline void easeCritical(float& value, float& rate, float target, float time, fl
     const float decay = za::exp(-omega * dt);
     rate              = (rate - omega * temp) * decay;
     value             = target + (x + temp) * decay;
+}
+
+// Sine and cosine the same to the bit on every machine (xplatmath; DEFORMATION.md "Cross-platform math"): the C
+// library's differ in the last bit between the PC's (UCRT) and the Quest's (bionic), so a shape's planes made from them
+// (a carve's facets, a protected zone's way) would not be the same numbers on both. Only + - * and floor (exact
+// everywhere; the build has no FMA contraction: Android/android.cmake), fdlibm's kernels on [-pi/4, pi/4] after a
+// Cody-Waite reduction by pi/2: within an ulp or so of the true value for |x| < 1e5 (angles, not big numbers).
+inline void portableSinCos(double x, double& s, double& c)
+{
+    constexpr double invPio2 = 6.36619772367581382433e-01; // 2/pi
+    constexpr double pio2Hi  = 1.57079632673412561417e+00; // pi/2's first 33 bits (n * pio2Hi exact)
+    constexpr double pio2Lo  = 6.07710050650619224932e-11; // pi/2 - pio2Hi
+    const double     n       = za::floor(x * invPio2 + 0.5);
+    const double     r       = (x - n * pio2Hi) - n * pio2Lo;
+    const double     z       = r * r;
+    const double sr = r + (z * r) * (-1.66666666666666324348e-01 +
+                                     z * (8.33333333332248946124e-03 +
+                                          z * (-1.98412698298579493134e-04 +
+                                               z * (2.75573137070700676789e-06 +
+                                                    z * (-2.50507602534068634195e-08 + z * 1.58969099521155010221e-10)))));
+    const double    cp = z * (4.16666666666666019037e-02 +
+                              z * (-1.38888888888741095749e-03 +
+                                   z * (2.48015872894767294178e-05 +
+                                        z * (-2.75573143513906633035e-07 +
+                                             z * (2.08757232129817482790e-09 + z * -1.13596475577881948265e-11)))));
+    const double    hz = 0.5 * z;
+    const double    w  = 1.0 - hz;
+    const double    cr = w + (((1.0 - w) - hz) + z * cp);
+    const long long q  = static_cast<long long>(n) & 3;
+    s                  = q == 0 ? sr : q == 1 ? cr : q == 2 ? -sr : -cr;
+    c                  = q == 0 ? cr : q == 1 ? -sr : q == 2 ? -cr : sr;
+}
+
+[[nodiscard]] inline double portableSin(double x)
+{
+    double s = 0.0, c = 0.0;
+    portableSinCos(x, s, c);
+    return s;
+}
+
+[[nodiscard]] inline double portableCos(double x)
+{
+    double s = 0.0, c = 0.0;
+    portableSinCos(x, s, c);
+    return c;
 }
 
 } // namespace qvr::geom

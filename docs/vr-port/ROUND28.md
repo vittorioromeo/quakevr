@@ -1321,6 +1321,36 @@ but should naturally fall down when one of the points is destroyed."
 - **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
   turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
 
+## xplatmath: the carved world the same to the bit on the PC and the Quest, and through a save (branch agent/xplatmath, 2026-12-10)
+
+His words: "all math to be consistent across platforms, within reason". Details and the MP audit: DEFORMATION.md,
+"Cross-platform math".
+- **Cause:** not FMA or fast-math (both builds already have neither): the C library's `sin`/`cos` (UCRT vs bionic, an
+  ulp apart on ~12% of the carve's angles). Carve shapes, crater facets, protected zones and the test's wall finder now
+  use `geom::portableSinCos` (vr_geom.hpp). Everything else in the carve (CSG, promote, merges, cores, floods, static
+  entities) was already bit-equal.
+- **Save round trip** (coordinator, found by geomodwaterfix): carved pieces were saved as decimal points and boxes as
+  `%.3f`, so a load moved their last bits (some planes by 0.01). Now `// qvrexact` lines (each face's bits, guarded by
+  its text line's hash) and the boxes' bits in `// qvrgeo`; old saves load as before. Live vs loaded hash: equal on the
+  PC and on the Quest (was different).
+- **Quest (release APK, worn-headset proximity):** the same script (`xplat_hash_check.py`: cylinder cut, scripted
+  blast, relight blast, flood, door blown off, protected walls stripped, e1m6 func_wall) gives equal boxes, flood
+  hash, e1m6 pieces and 347 of 357 e1m1 pieces to the bit; the 10 others were one crater whose blast spot the test
+  took from the player's tracked position (the Quest moved him; two Quest runs differed from each other too): the
+  wall finder now starts from info_player_start (not re-run on the Quest). **Quest host, PC client: 24 records
+  replayed, 0 mismatches, hash 6a976ae7 = the host's.** A Quest client of a PC host could not join (its connect
+  stalls 30 s and then "Server not responding": the network join, not the carve; three tries); not looked into.
+- **Tools:** `vr_geomod_net xplat [label]`, `vr_geomod_net dump <file>`; a replay that differs says where (piece,
+  face, field, both values). `Misc/quakevr/xplat_hash_check.py script [--quest] [--host] | pc <tree> | compare`.
+- **Perf:** no change by construction (a few dozen sin/cos a blast, now polynomial; save text a line longer a face);
+  geomodperf_test 18/6 as before (the 6: vrstart's refused grenade, ROUND28 reviewfix).
+- **Tests (PC, after merging origin/next):** geomodx_test 26/0, geomodsave_test 37/0, geomoddoors_test 7/0,
+  geomodwater_test 11/0, worldrelight_test 8/0, geomodvoid_test 9/0, geomodprotect_test 4/0, vr_brush_selftest,
+  mp_geomodwater 10/0, mp_geomodents 7/0; mp_geomod 29/1 twice ("B's prediction never snaps in the hole", max 4.2 / 5.0
+  units over 4: the flaky walk noted under geomodphys above; 30/0 before the merge); xplat_hash_check PC vs PC, fixed
+  vs real time, equal; the PC's world hash unchanged by the wall finder's new start.
+
+
 ## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
 
 His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the

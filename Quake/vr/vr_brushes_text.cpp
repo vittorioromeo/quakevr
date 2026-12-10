@@ -12,6 +12,8 @@
 #include <glm/trigonometric.hpp>
 #include "strl_fn.h"
 #include "common.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -559,6 +561,126 @@ bool axial(const Brush& b)
     return true;
 }
 
+void faceNumbers(const Face& f, double (&v)[faceNumberCount])
+{
+    const double all[faceNumberCount] =
+        {f.normal.x,
+         f.normal.y,
+         f.normal.z,
+         f.dist,
+         f.uAxis.x,
+         f.uAxis.y,
+         f.uAxis.z,
+         f.vAxis.x,
+         f.vAxis.y,
+         f.vAxis.z,
+         f.uOffset,
+         f.vOffset,
+         f.rotation,
+         f.scaleU,
+         f.scaleV};
+    ZA_MEMCPY(v, all, sizeof(all));
+}
+
+void setFaceNumbers(Face& f, const double (&v)[faceNumberCount])
+{
+    f.normal   = glm::dvec3{v[0], v[1], v[2]};
+    f.dist     = v[3];
+    f.uAxis    = glm::dvec3{v[4], v[5], v[6]};
+    f.vAxis    = glm::dvec3{v[7], v[8], v[9]};
+    f.uOffset  = v[10];
+    f.vOffset  = v[11];
+    f.rotation = v[12];
+    f.scaleU   = v[13];
+    f.scaleV   = v[14];
+}
+
+namespace
+{
+
+constexpr const char* exactTag = "// qvrexact";
+
+// FNV-1a over a face's text line (from its first "(" to its end, trailing spaces and CR left out): the exact line's
+// own, so that a face whose line was edited by hand keeps what its text says.
+[[nodiscard]] za::U32 lineHash(za::StringView text, za::SizeT from)
+{
+    za::SizeT end = from;
+    while (end < text.size() && text[end] != '\n')
+    {
+        end++;
+    }
+    while (end > from && (text[end - 1] == ' ' || text[end - 1] == '\r' || text[end - 1] == '\t'))
+    {
+        end--;
+    }
+    za::U32 h = 2166136261u;
+    for (za::SizeT i = from; i < end; i++)
+    {
+        h ^= static_cast<za::U8>(text[i]);
+        h *= 16777619u;
+    }
+    return h;
+}
+
+// A face's "// qvrexact" line: its text line's hash, then its numbers' bits.
+void appendExact(za::String& out, za::SizeT lineStart, const Face& f)
+{
+    double v[faceNumberCount];
+    faceNumbers(f, v);
+    out += exactTag;
+    out += va(" %08x", lineHash(za::StringView{out.data(), out.size()}, lineStart));
+    for (const double d : v)
+    {
+        za::U64 u = 0;
+        ZA_MEMCPY(&u, &d, sizeof(u));
+        out += va(" %llx", static_cast<unsigned long long>(u));
+    }
+    out += '\n';
+}
+
+// The exact line right after a face's (its line from `lineStart`, the exact line from `at`), if there is one and its
+// hash is the face line's (not edited since): the face's numbers made those, to the bit.
+void takeExact(za::StringView text, za::SizeT lineStart, za::SizeT at, Face& f)
+{
+    while (at < text.size() && (text[at] == ' ' || text[at] == '\t' || text[at] == '\r' || text[at] == '\n'))
+    {
+        at++;
+    }
+    const za::SizeT tagLen = ZA_STRLEN(exactTag);
+    if (at + tagLen > text.size() || ZA_STRNCMP(text.data() + at, exactTag, tagLen) != 0)
+    {
+        return;
+    }
+    char      line[400];
+    za::SizeT n = 0;
+    for (za::SizeT k = at + tagLen; k < text.size() && text[k] != '\n' && n + 1 < sizeof(line); k++)
+    {
+        line[n++] = text[k];
+    }
+    line[n]            = '\0';
+    char*         end  = nullptr;
+    const za::U32 want = static_cast<za::U32>(strtoul(line, &end, 16));
+    if (end == line || want != lineHash(text, lineStart))
+    {
+        return; // (an older line, or the face's line edited since: its text's)
+    }
+    double      exact[faceNumberCount];
+    const char* p = end;
+    for (double& d : exact)
+    {
+        const za::U64 u = strtoull(p, &end, 16);
+        if (end == p)
+        {
+            return; // (not all there)
+        }
+        ZA_MEMCPY(&d, &u, sizeof(d));
+        p = end;
+    }
+    setFaceNumbers(f, exact);
+}
+
+} // namespace
+
 void toText(const Brush& b, za::String& out)
 {
     out.clear();
@@ -567,8 +689,9 @@ void toText(const Brush& b, za::String& out)
     (void)polygons(b, polys);
     for (za::SizeT i = 0; i < b.faces.size(); i++)
     {
-        const Face& f = b.faces[i];
-        glm::dvec3  p[3];
+        const Face&     f         = b.faces[i];
+        const za::SizeT lineStart = out.size();
+        glm::dvec3      p[3];
         facePoints(f, polys[i], p);
         for (const glm::dvec3& q : p)
         {
@@ -600,6 +723,7 @@ void toText(const Brush& b, za::String& out)
         out += ' ';
         appendNumber(out, f.scaleV);
         out += '\n';
+        appendExact(out, lineStart, f);
     }
     out += "}\n";
 }
@@ -653,7 +777,8 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
             error = va("a face starts with %s, not (", t.token);
             return false;
         }
-        glm::dvec3 p[3];
+        const za::SizeT lineStart = t.at - 1; // (the "(": its line's start, for the exact line's hash)
+        glm::dvec3      p[3];
         for (int k = 0; k < 3; k++)
         {
             if ((k > 0 && !t.expect("(")) || !t.number(p[k].x) || !t.number(p[k].y) || !t.number(p[k].z) || !t.expect(")"))
@@ -769,6 +894,7 @@ bool fromText(za::StringView text, Brush& out, za::String& error)
             error = "more faces than a brush may have";
             return false;
         }
+        takeExact(text, lineStart, t.at, f);
         out.faces.pushBack(f);
     }
     if (out.faces.size() < 4)
