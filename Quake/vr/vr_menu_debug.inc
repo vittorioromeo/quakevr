@@ -3402,6 +3402,10 @@ za::Vector<Item> pageDebugTools()
                   "removed first (\"add\": kept)."),
         row(opt::vr_brush_autoload),
         row(opt::vr_brush_bake),
+        row(opt::vr_brush_bake_world),
+        command("World Relight Status", "vr_brush_bake_world_info")
+            .help("vr_brush_bake_world_info: the world's relight round the craters: surfaces queued, relit, fading, the "
+                  "pool's time, the main thread's worst frame."),
         command("Bake Every Brush Again", "vr_brush_rebake all")
             .help("vr_brush_rebake [id | all]: the brushes' light laid out and baked again (after changing the bake's settings)."),
         command("Bake a Map Copy with Its Brushes", "vr_brush_bake_map")

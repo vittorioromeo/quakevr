@@ -65,6 +65,11 @@ Two paths were considered:
   per carve). Two honest limits: the static world's own lightmap is not touched (a chunk is not part of it -- that
   is path 2's problem), and the bake's ambient fill reads the world lightmap as-is, so it does not know the cavity
   exists. Neither affects M1's free-standing chunk wall.
+  - **geomodrelight (2026-12-10): the world's own lightmap round a carve.** `vr_worldrelight.cpp` now relights the
+    world surfaces within `vr_brush_bake_reach` of a carved box. Each luxel gets the change in the map's lights' and
+    the sun's direct light, carved world against compiled world (`brushlight::carveDelta`, the bake's sampler), added to
+    its compiled samples. The surfaces are done in small pool jobs, nearest the crater first, and each fades in over
+    0.4 s. The bake's fill then reads the updated lightmap. Details: ROUND28 "geomodrelight".
 - **M3: navmesh -- implemented (2026-12-09).** Runtime brushes are navmesh obstacles now: every `func_qvr_brush` (a
   chunk, a carve's pieces, a toolgun brush, a ladder) has its convex footprint cut out of the navmesh tiles it reaches,
   so monsters route around it, and a carve's hole opens the mesh (the gone chunk's obstacle goes with it, the tile

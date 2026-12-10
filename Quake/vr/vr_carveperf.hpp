@@ -23,6 +23,7 @@ enum class Step : za::U8
     Rubble,   // the crater's rubble thrown (vr_rubble.cpp spawn)
     Blast,    // a blast's surface found, its crater planned (vr_blastcarve.cpp blast, in T_RadiusDamage)
     Classify, // the map's world brushes sorted: breakable, bedrock, sky (vr_geomod.cpp classify, once a map)
+    Relight,  // the world's own light round a carve: jobs handed over and started, faces faded in (vr_worldrelight.cpp)
     Count
 };
 

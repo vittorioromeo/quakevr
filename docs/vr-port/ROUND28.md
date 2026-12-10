@@ -923,3 +923,49 @@ selfchecks 109, magcollide 11, prone 32, lowceil 16, crawl 18, mp_netsafe 14 and
 
 Left: ledges (`ledges::carvedAway`) stay on their own scan because it was not a measured cost. Load-time walks (grass,
 moss, webs, amb_fx) are not moved: they are tens of ms on ad_tears at most.
+
+## geomodrelight: the map's own light round a crater made again, nearest first, faded in (branch agent/geomodrelight, 2026-12-10)
+
+His words: the map's baked lighting round the crater "should be updated as well", in small jobs from the crater
+outwards, "smoothly but quickly transitioned onto the old one".
+
+- **What changes.** A carve now changes the world's compiled lightmap on the surfaces near it (`vr_worldrelight.cpp`).
+  Each luxel gets a delta: the map's lights' and the sun's direct light through the carved world and the runtime
+  brushes, less the same through the compiled world. The delta is added to the compiled samples, so a blasted wall lets
+  its light into the room behind (the lit patch on the far wall), a shadow the wall cast goes, and a new occluder
+  darkens. Bounce, glowing textures and a relit map's extras stay as compiled.
+- **The sampler is the bake's.** `brushlight::carveDelta` lights a world surface as the bake lights a brush face: the same
+  `lights()`, falloffs, styles (a light's share goes to the surface's slot of its style; a style the surface lacks is
+  left out), and the same `luxelPoint` placement on Quake's 16-unit grid (`faceFrame` was split out of `beginFace` for
+  it). A line is traced both ways only when it crosses a carved box (slab test against `geomod::boxList`); no other
+  line can have changed. Old = the compiled hull 0 (`firstContents`), new = `clearLine` (the carved world, then
+  `brushes::blocks`). The result is resumable a luxel at a time.
+- **Which surfaces, in what order.** A `cells::Subscriber` ("world relight", box and brush changes, margin
+  `vr_brush_bake_reach`) gives the changed cells. Their world surfaces come from the bake's static surface index
+  (`brushlight::worldSurfaces`; on the first carve it is built on the pool: `worldSurfacesReady`). The surfaces within
+  reach of a box are queued by their distance to the nearest box. A surface asked for again supersedes its older
+  request (serials). Jobs are `vr_brush_bake_world_faces` (4) surfaces each, up to `vr_brush_bake_world_jobs` (4) per
+  bake worker in flight. One pool task per worker takes them in order for `vr_brush_bake_ms` from its own start. They
+  stop with the bake (`brushlight::sync` calls `worldrelight::sync`). That stop waits for one luxel at most.
+- **Shown.** A finished surface's samples are written: models (R_LightPoint) and the brush bake's fill read them. Its
+  lightmap rectangle fades from what it showed to the new light over `vr_brush_bake_world_fade` (0.4 s) in
+  `vr_brush_bake_world_steps` (8) uploads, at most `vr_brush_bake_world_uploads` (48) rectangles a frame
+  (`R_WorldSurfaceLightmap`, `R_WorldLightmapWrite` in r_brush_runtime.c: Ironwail's packed styles included). It is one
+  `glTexSubImage2D` on `lightmap_texture`, the same on PC and Quest; the Quest's dlmap path keeps its own texture. The
+  light directions (.lux) are not changed.
+- **MP and loads.** Each side relights its own copy: a remote client relights its replica's craters, from the same
+  inputs to the same light (hash). A load sets the boxes at once (every cell changed), so its craters relight as after a
+  carve. I picked **relight on load** over saving the result: 1.3-1.5 s to the last surface shown on e1m1 (pool 30 ms
+  in all), with no save format change. A new world drops everything (the map's samples are read again). Off
+  (`vr_brush_bake_world 0`, Debug > Tools) or out of reach of every box: the surface fades back to compiled.
+- **Cost** (headless PC, his game running, e1m1, one blast through an 18-unit wall): about 450 surfaces looked at,
+  24 changed, 7384 traces, about 30 ms of pool time in all. Main thread: worst 0.16-0.25 ms a frame (gather about 0.1,
+  starts about 0.2 the first time). Real-time frames: the last surface was shown whole 1.22 s after the blast, fade
+  included. Fixed headless frames are shorter than the bake's slices, so they take about 320 frames. Quest: not timed
+  (no headset in this brief).
+- **Test:** `Misc/quakevr/worldrelight_test.sh` (`vr_worldrelight_test`): find, blast, check (lit through the hole
+  28 -> 82 on its luxel, faded in, main <= 0.5 ms), again (every cell: same hash), off/on, saved and loaded (same
+  hash). 8/0. `vr_brush_bake_world_info` (Debug > Tools: World Relight Status) prints the state.
+
+Left: a rim's darkening is not shown by a test (e1m1's case found is a light through a hole). The `.lux` directions
+and the minimum light (`_minlight`) are not adjusted by the delta. On Quest it is to be timed.

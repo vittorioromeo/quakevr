@@ -16421,6 +16421,10 @@ QVR_TOGGLE(vr_brush_bake,
            "Bake the Brushes' Light",
            "vr_brush_bake: each brush's faces lit from the map's lights in the game (shadows, the sun, flickering lights "
            "in their own lightstyle), a few ms a frame; off: the flat light where each face is.")
+QVR_TOGGLE(vr_brush_bake_world,
+           "Relight the World Round Craters",
+           "vr_brush_bake_world: the map's own light round a carve made again in the game (light through a blasted "
+           "wall, shadows gone or new), nearest the crater first, faded in; off: the map's light as compiled.")
 QVR_TOGGLE(vr_brush_shade,
            "Shade the Boxes' Faces",
            "vr_brush_shade: a box's flat light shaded by each face's way (top full, sides 0.8, bottom 0.55); off, every "

@@ -1,0 +1,735 @@
+// vr_worldrelight.cpp -- the world's own light round a carve made again in the game (vr_worldrelight.hpp).
+
+#include "vr_worldrelight.hpp"
+
+#include "q_types.h"
+#include "q_limits.h"
+#include "sys.h"
+#include "common.h"
+#include "cmd.h"
+#include "console.h"
+#include "bspfile.h"
+#include "render.h"
+#include "client.h"
+#include "server.h"
+#include "gl_model.h"
+#include "host.h"
+#include "vr_api_render.h"
+#include "vr_brushlight.hpp"
+#include "vr_carveperf.hpp"
+#include "vr_geomod.hpp"
+#include "vr_jobs.hpp"
+#include "vr_mem.hpp"
+#include "vr_worldcells.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
+
+#include "Zancle/Algorithm/StableSort.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/PtrDiffT.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
+
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+
+namespace qvr::worldrelight
+{
+namespace
+{
+
+constexpr int minimumLuxels = 8; // the luxels a frame's first slice does at least (work)
+
+// A surface whose light the carve changed (or is going back to its compiled light).
+struct Relit
+{
+    za::Vector<za::U8>   base;            // its compiled samples
+    int                  rect[4]{};       // its lightmap rectangle (x, y, w, h)
+    za::Vector<unsigned> from, to;        // the fade: what it showed, what it shows at the end (empty: none)
+    double               start{0.0};      // ... begun (realtime)
+    int                  step{-1};        // ... its last step uploaded
+    bool                 compiled{false}; // its samples the compiled ones again: dropped at the fade's end
+};
+
+// A job: a few surfaces, nearest first, each its delta (made on the pool, a slice a frame).
+struct Batch
+{
+    za::Vector<int>               faces; // world surface items (brushlight::worldSurfaces)
+    za::Vector<za::U32>           serials;
+    za::Vector<za::Vector<float>> deltas;
+    int                           next{0}, row{0}; // the surface under way, its next row
+    bool                          finished{false};
+    bool                          off{false}; // vr_brush_bake_world 0: every surface back to compiled
+    double                        ms{0.0};
+    int                           traces{0};
+};
+
+struct Queued
+{
+    float   dist{0.f};
+    int     face{0};
+    za::U32 serial{0};
+};
+
+struct State
+{
+    const qmodel_t*                            world{nullptr};
+    ankerl::unordered_dense::map<int, Relit>   relit; // by surface item
+    ankerl::unordered_dense::map<int, za::U32> want;  // a surface's latest request
+    za::Vector<Queued>                         queue; // nearest first
+    za::U32                                    serial{0};
+    za::Vector<za::UniquePtr<Batch>>           batches;
+    za::Vector<jobs::Future<void>>             running;
+    za::Atomic<int>                            stop{0};
+    za::Atomic<int>                            nextBatch{0}; // the next job a worker takes (work)
+    za::Vector<glm::dvec3>                     boxes;        // the carve's boxes, as the slices read them
+    za::Vector<za::U8>                         mark;         // per surface item (gather's scratch)
+    za::Vector<za::U8>                         samples;
+    za::Vector<unsigned>                       texels;
+    cells::Taken                               taken;
+    Stats                                      stats;
+    bool                                       wasOn{true};
+};
+State state; // seat-shared: the one world's (the listen server's, or a remote client's replica)
+
+cells::Subscriber carveCells{"world relight", cells::KindBox | cells::KindBrush, 512.f}; // seat-shared: as `state`
+
+[[nodiscard]] const qmodel_t* currentWorld()
+{
+    return cl.worldmodel; // (the client's lightmap: a listen server's world is the same model)
+}
+
+[[nodiscard]] msurface_t* surfaceOf(int item)
+{
+    qmodel_t* w = cl.worldmodel;
+    return w && item >= 0 && item < w->nummodelsurfaces ? &w->surfaces[w->firstmodelsurface + item] : nullptr;
+}
+
+[[nodiscard]] int styleCount(const msurface_t& s)
+{
+    int n = 0;
+    while (n < MAXLIGHTMAPS && s.styles[n] != 255)
+    {
+        n++;
+    }
+    return n;
+}
+
+[[nodiscard]] za::SizeT sampleBytes(const msurface_t& s)
+{
+    return static_cast<za::SizeT>(styleCount(s) * ((s.extents[0] >> 4) + 1) * ((s.extents[1] >> 4) + 1) * 3);
+}
+
+void dropAll()
+{
+    sync();
+    state.relit.clear();
+    state.want.clear();
+    state.queue.clear();
+    state.batches.clear();
+    state.boxes.clear();
+    state.world = nullptr;
+}
+// (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
+mem::Reset serverWorldReset{"world relight", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
+mem::Reset clientStateReset{"world relight", mem::ResetEvent::ClientState, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
+
+// The distance from p to the nearest carved box (huge: none).
+[[nodiscard]] double boxDistance(const glm::dvec3& p, const za::Vector<glm::dvec3>& boxes)
+{
+    double best = 1e30;
+    for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+    {
+        const glm::dvec3 q = glm::clamp(p, boxes[i], boxes[i + 1]);
+        best               = za::min(best, glm::length(p - q));
+    }
+    return best;
+}
+
+// The surfaces the taken cells hold (and every changed one, at a change of every cell), queued by their distance to
+// the nearest box; those out of reach of every box only when changed now (back to compiled).
+void gather(const cells::Taken& taken, bool on)
+{
+    const qmodel_t* w = currentWorld();
+    if (!w)
+    {
+        return;
+    }
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    if (boxes.empty() && state.relit.empty())
+    {
+        return;
+    }
+    const cells::Index& idx = brushlight::worldSurfaces();
+    if (!idx.valid())
+    {
+        return;
+    }
+    const double reach = za::max(static_cast<double>(vr_brush_bake_reach.value), 0.0);
+    state.mark.assign(static_cast<za::SizeT>(w->nummodelsurfaces), 0);
+    const za::SizeT before   = state.queue.size();
+    const auto      consider = [&](za::U32 item)
+    {
+        if (item >= state.mark.size() || state.mark[item])
+        {
+            return;
+        }
+        state.mark[item]      = 1;
+        const msurface_t* s   = surfaceOf(static_cast<int>(item));
+        const bool        had = state.relit.contains(static_cast<int>(item));
+        if (!s || (!had && (!s->samples || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !s->texinfo)))
+        {
+            return;
+        }
+        const glm::dvec3 c = (glm::dvec3{s->mins[0], s->mins[1], s->mins[2]} +
+                              glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]}) *
+                             0.5;
+        const glm::dvec3 e = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
+                              glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
+                             0.5;
+        const double     d = za::max(boxDistance(c, boxes) - glm::length(e), 0.0);
+        if (!had && (!on || d > reach))
+        {
+            return;
+        }
+        const za::U32 serial               = ++state.serial;
+        state.want[static_cast<int>(item)] = serial;
+        state.queue.pushBack(Queued{static_cast<float>(d), static_cast<int>(item), serial});
+    };
+    if (taken.all)
+    {
+        for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+        {
+            cells::forEachIn(idx, glm::vec3{boxes[i] - reach}, glm::vec3{boxes[i + 1] + reach}, consider);
+        }
+        for (const auto& [item, r] : state.relit)
+        {
+            consider(static_cast<za::U32>(item));
+        }
+    }
+    else
+    {
+        // (one query over the taken cells' bounds: the reach test above keeps the surfaces near a box)
+        glm::vec3 lo{1e30f}, hi{-1e30f};
+        for (const za::U32 cell : taken.cells)
+        {
+            glm::vec3 clo, chi;
+            cells::cellBounds(cell, clo, chi);
+            lo = glm::min(lo, clo);
+            hi = glm::max(hi, chi);
+        }
+        if (!taken.cells.empty())
+        {
+            // (a border cell is open-ended: the bounds kept in the grid's box, which its border cells hold)
+            const cells::Grid& g   = cells::grid();
+            const glm::vec3    gHi = g.origin + glm::vec3{static_cast<float>(g.n[0]),
+                                                          static_cast<float>(g.n[1]),
+                                                          static_cast<float>(g.n[2])} *
+                                                    g.size;
+            cells::forEachIn(idx, glm::clamp(lo, g.origin, gHi), glm::clamp(hi, g.origin, gHi), consider);
+        }
+    }
+    if (state.queue.size() != before)
+    {
+        if (state.stats.firstAt < 0.0)
+        {
+            state.stats.firstAt    = realtime;
+            state.stats.firstFrame = host_framecount;
+        }
+        state.stats.requests += static_cast<za::U32>(state.queue.size() - before);
+        // (stale entries stay where they are: skipped when taken)
+        za::stableSort(state.queue.begin(), state.queue.end(), [](const Queued& a, const Queued& b) {
+            return a.dist < b.dist;
+        });
+    }
+}
+
+// Slice of batch `b` until `until` or a stop (any thread): its surfaces' deltas, `minimum` luxels at least.
+void slice(Batch& b, double until, int minimum)
+{
+    const double t0     = Sys_DoubleTime();
+    int          luxels = 0;
+    // (a sync's stop at once, a luxel's traces at most; the time every 8 luxels)
+    const auto stop = [&]
+    {
+        return luxels++ >= minimum && (state.stop.loadRelaxed() != 0 || ((luxels & 7) == 0 && Sys_DoubleTime() >= until));
+    };
+    while (b.next < static_cast<int>(b.faces.size()))
+    {
+        const za::SizeT   k = static_cast<za::SizeT>(b.next);
+        const msurface_t* s = surfaceOf(b.faces[k]);
+        if (b.off || !s || brushlight::carveDelta(s, state.boxes, b.deltas[k], b.row, b.traces, stop))
+        {
+            b.next++;
+            b.row = 0;
+            continue;
+        }
+        break;
+    }
+    b.finished = b.next >= static_cast<int>(b.faces.size());
+    b.ms += (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// A worker's share of the frame (any thread): the jobs in order, each taken once (the shared counter), for `ms`
+// milliseconds from its own start (it may start after the bake's slices on the same workers). The first worker's first
+// slice does a few luxels even when stopped before it began: a frame shorter than the bake's slices (the workers
+// still on those when the next frame stops the relight, its jobs then run on the main thread by the stop) still
+// moves the relight on.
+void work(double ms, bool first)
+{
+    const double until = Sys_DoubleTime() + ms * 0.001;
+    for (int n = 0;; n++)
+    {
+        const int  i       = state.nextBatch.fetchAddRelaxed(1);
+        const bool minimum = first && n == 0;
+        if (i >= static_cast<int>(state.batches.size()) || (!minimum && state.stop.loadRelaxed() != 0))
+        {
+            return;
+        }
+        slice(*state.batches[static_cast<za::SizeT>(i)], until, minimum ? minimumLuxels : 0);
+        if (Sys_DoubleTime() >= until)
+        {
+            return;
+        }
+    }
+}
+
+// Surface `item`'s light: its compiled samples plus `delta` (empty: as compiled), written, its fade begun.
+void apply(int item, const za::Vector<float>& delta)
+{
+    msurface_t* s = surfaceOf(item);
+    if (!s || !s->samples)
+    {
+        return;
+    }
+    const za::SizeT n   = sampleBytes(*s);
+    auto            it  = state.relit.find(item);
+    bool            any = false;
+    if (delta.size() == n)
+    {
+        for (const float v : delta)
+        {
+            any = any || za::abs(v) >= 0.5f;
+        }
+    }
+    if (it == state.relit.end())
+    {
+        if (!any)
+        {
+            return; // (as compiled, and so it stays)
+        }
+        Relit r;
+        r.base.resize(n);
+        for (za::SizeT i = 0; i < n; i++)
+        {
+            r.base[i] = s->samples[i];
+        }
+        it = state.relit.emplace(item, ZA_MOVE(r)).first;
+    }
+    Relit& r = it->second;
+    state.samples.resize(n);
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        const float v    = static_cast<float>(r.base[i]) + (any ? delta[i] : 0.f);
+        state.samples[i] = static_cast<za::U8>(za::clamp(v + 0.5f, 0.f, 255.f));
+    }
+    bool same = true;
+    for (za::SizeT i = 0; i < n && same; i++)
+    {
+        same = state.samples[i] == s->samples[i];
+    }
+    r.compiled = !any;
+    if (same && r.to.empty())
+    {
+        if (r.compiled)
+        {
+            state.relit.erase(item);
+        }
+        return;
+    }
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        s->samples[i] = state.samples[i];
+    }
+    state.stats.changed++;
+    const int texels = R_WorldSurfaceLightmap(s, nullptr, nullptr, 0, r.rect);
+    if (texels <= 0)
+    {
+        return;
+    }
+    r.from.resize(static_cast<za::SizeT>(texels));
+    r.to.resize(static_cast<za::SizeT>(texels));
+    if (R_WorldSurfaceLightmap(s, r.from.data(), r.to.data(), texels, r.rect) <= 0)
+    {
+        r.from.clear();
+        r.to.clear();
+        return;
+    }
+    r.start = realtime;
+    r.step  = -1;
+}
+
+// The fades a frame: each surface's rectangle at its step (from -> to, byte by byte), at most `cap` uploads.
+void fades()
+{
+    const double    fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
+    const int       steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
+    int             cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
+    za::Vector<int> gone;
+    int             fading = 0;
+    for (auto& [item, r] : state.relit)
+    {
+        if (r.to.empty())
+        {
+            continue;
+        }
+        fading++;
+        const double t    = fade > 0.0 ? za::clamp((realtime - r.start) / fade, 0.0, 1.0) : 1.0;
+        const int    step = static_cast<int>(t * steps);
+        if (step == r.step || cap <= 0)
+        {
+            continue;
+        }
+        cap--;
+        r.step = step;
+        state.stats.uploads++;
+        if (step >= steps)
+        {
+            R_WorldLightmapWrite(r.rect, r.to.data());
+            r.from.clear();
+            r.to.clear();
+            r.from.shrinkToFit();
+            r.to.shrinkToFit();
+            state.stats.doneAt    = realtime;
+            state.stats.doneFrame = host_framecount;
+            if (r.compiled)
+            {
+                gone.pushBack(item);
+            }
+            continue;
+        }
+        const unsigned a = static_cast<unsigned>(step * 256 / steps);
+        state.texels.resize(r.to.size());
+        for (za::SizeT i = 0; i < r.to.size(); i++)
+        {
+            const unsigned f = r.from[i], g = r.to[i];
+            unsigned       o = 0;
+            for (int sh = 0; sh < 32; sh += 8)
+            {
+                const unsigned x = (f >> sh) & 255u, y = (g >> sh) & 255u;
+                o |= ((x * (256u - a) + y * a + 128u) >> 8) << sh;
+            }
+            state.texels[i] = o;
+        }
+        R_WorldLightmapWrite(r.rect, state.texels.data());
+    }
+    for (const int item : gone)
+    {
+        state.relit.erase(item);
+    }
+    state.stats.fading = fading;
+}
+
+} // namespace
+
+void sync()
+{
+    if (state.running.empty())
+    {
+        return;
+    }
+    state.stop.storeRelaxed(1);
+    for (jobs::Future<void>& f : state.running)
+    {
+        f.get();
+    }
+    state.running.clear();
+    state.stop.storeRelaxed(0);
+}
+
+void frame()
+{
+    const double t0   = Sys_DoubleTime();
+    double       mark = t0;
+    const auto   part = [&](int k)
+    {
+        const double t             = Sys_DoubleTime();
+        state.stats.partMsWorst[k] = za::max(state.stats.partMsWorst[k], (t - mark) * 1000.0);
+        mark                       = t;
+    };
+    sync();
+    part(0);
+    const qmodel_t* w = currentWorld();
+    if (w != state.world)
+    {
+        dropAll();
+        state.world = w;
+    }
+    if (!w || !w->lightdata || cls.state != ca_connected || (sv.active && sv.worldmodel != cl.worldmodel))
+    {
+        (void)cells::take(carveCells, state.taken);
+        return;
+    }
+    const bool on     = vr_brush_bake_world.value != 0.f;
+    carveCells.margin = za::max(static_cast<float>(vr_brush_bake_reach.value), 0.f);
+    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty())
+    {
+        (void)cells::take(carveCells, state.taken);
+        state.wasOn = on;
+        return; // (no carve: no cost)
+    }
+    if (!brushlight::worldSurfacesReady())
+    {
+        return; // (the surfaces' index made on the pool first: the changes wait in the cells)
+    }
+    const bool changed = cells::take(carveCells, state.taken);
+    const bool turned  = on != state.wasOn;
+    state.wasOn        = on;
+    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty())
+    {
+        return; // (no carve: no cost)
+    }
+    QVR_CARVE_PERF(Relight);
+    if (changed || turned)
+    {
+        cells::Taken all;
+        all.all = true;
+        gather(turned ? all : state.taken, on);
+    }
+    part(1);
+    // The finished jobs handed over, in order (a surface asked for again meanwhile: its newer request wins).
+    for (za::SizeT i = 0; i < state.batches.size();)
+    {
+        Batch& b = *state.batches[i];
+        if (!b.finished)
+        {
+            i++;
+            continue;
+        }
+        state.stats.poolMs += b.ms;
+        state.stats.traces += b.traces;
+        for (za::SizeT k = 0; k < b.faces.size(); k++)
+        {
+            const auto it = state.want.find(b.faces[k]);
+            if (it == state.want.end() || it->second != b.serials[k])
+            {
+                continue;
+            }
+            state.want.erase(it);
+            state.stats.faces++;
+            apply(b.faces[k], b.off ? za::Vector<float>{} : b.deltas[k]);
+        }
+        state.batches.erase(state.batches.begin() + i);
+    }
+    part(2);
+    fades();
+    part(3);
+    // The next jobs from the queue's front, then the workers' share of them on the pool (each worker takes the next job
+    // when one ends, for vr_brush_bake_ms).
+    const int workers = za::max(static_cast<int>(vr_brush_bake_workers.value), 1);
+    const int most    = workers * za::max(static_cast<int>(vr_brush_bake_world_jobs.value), 1);
+    const int per     = za::max(static_cast<int>(vr_brush_bake_world_faces.value), 1);
+    za::SizeT taken   = 0;
+    while (static_cast<int>(state.batches.size()) < most && taken < state.queue.size())
+    {
+        za::UniquePtr<Batch> b = za::makeUnique<Batch>();
+        b->off                 = !on;
+        while (static_cast<int>(b->faces.size()) < per && taken < state.queue.size())
+        {
+            const Queued& q  = state.queue[taken++];
+            const auto    it = state.want.find(q.face);
+            if (it != state.want.end() && it->second == q.serial)
+            {
+                b->faces.pushBack(q.face);
+                b->serials.pushBack(q.serial);
+            }
+        }
+        if (b->faces.empty())
+        {
+            break;
+        }
+        b->deltas.resize(b->faces.size());
+        state.batches.pushBack(ZA_MOVE(b));
+    }
+    state.queue.erase(state.queue.begin(), state.queue.begin() + static_cast<za::PtrDiffT>(taken));
+    if (!state.batches.empty())
+    {
+        brushlight::prepare(); // (the map's lights read here: the slices read them)
+        (void)brushlight::worldSurfaces();
+        state.boxes     = geomod::boxList();
+        const double ms = za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1);
+        state.nextBatch.storeRelaxed(0);
+        for (int k = 0; k < workers; k++)
+        {
+            const bool first = k == 0;
+            state.running.pushBack(jobs::async([ms, first] { work(ms, first); }));
+        }
+    }
+    part(4);
+    state.stats.queued      = static_cast<int>(state.queue.size());
+    state.stats.batches     = static_cast<int>(state.batches.size());
+    state.stats.relit       = static_cast<int>(state.relit.size());
+    state.stats.mainMsLast  = (Sys_DoubleTime() - t0) * 1000.0;
+    state.stats.mainMsWorst = za::max(state.stats.mainMsWorst, state.stats.mainMsLast);
+}
+
+const Stats& stats()
+{
+    return state.stats;
+}
+
+void resetStats()
+{
+    state.stats = Stats{};
+}
+
+bool idle()
+{
+    if (!state.queue.empty() || !state.batches.empty())
+    {
+        return false;
+    }
+    for (const auto& [item, r] : state.relit)
+    {
+        if (!r.to.empty())
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+za::U64 hash()
+{
+    za::U64 h = 0;
+    for (const auto& [item, r] : state.relit)
+    {
+        const msurface_t* s = surfaceOf(item);
+        if (!s || !s->samples)
+        {
+            continue;
+        }
+        za::U64         f = 1469598103934665603ull ^ static_cast<za::U64>(item);
+        const za::SizeT n = sampleBytes(*s);
+        for (za::SizeT i = 0; i < n; i++)
+        {
+            f = (f ^ s->samples[i]) * 1099511628211ull;
+        }
+        h += f; // (the surfaces' order not counted)
+    }
+    return h;
+}
+
+bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec3& compiled, glm::vec3& shown)
+{
+    const qmodel_t* w = currentWorld();
+    if (!w)
+    {
+        return false;
+    }
+    const cells::Index& idx  = brushlight::worldSurfaces();
+    int                 best = -1;
+    cells::forEachIn(idx,
+                     p - 2.f,
+                     p + 2.f,
+                     [&](za::U32 item)
+    {
+        const msurface_t* s = surfaceOf(static_cast<int>(item));
+        if (best >= 0 || !s || !s->samples || !s->texinfo || (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB)))
+        {
+            return;
+        }
+        const float     side = (s->flags & SURF_PLANEBACK) ? -1.f : 1.f;
+        const glm::vec3 n    = glm::vec3{s->plane->normal[0], s->plane->normal[1], s->plane->normal[2]} * side;
+        if (glm::dot(n, normal) > 0.99f && brushlight::surfaceHolds(w, s, glm::dvec3{p}, 1.0))
+        {
+            best = static_cast<int>(item);
+        }
+    });
+    const msurface_t* s = surfaceOf(best);
+    if (!s)
+    {
+        return false;
+    }
+    const int    smax = (s->extents[0] >> 4) + 1, tmax = (s->extents[1] >> 4) + 1;
+    const float* v[2] = {s->texinfo->vecs[0], s->texinfo->vecs[1]};
+    int          c[2];
+    for (int a = 0; a < 2; a++)
+    {
+        const float t = p.x * v[a][0] + p.y * v[a][1] + p.z * v[a][2] + v[a][3] - static_cast<float>(s->texturemins[a]);
+        c[a]          = za::clamp(static_cast<int>(t / 16.f + 0.5f), 0, (a ? tmax : smax) - 1);
+    }
+    const za::SizeT at = static_cast<za::SizeT>((c[1] * smax + c[0]) * 3);
+    now                = glm::vec3{s->samples[at], s->samples[at + 1], s->samples[at + 2]};
+    const auto it      = state.relit.find(best);
+    compiled = it == state.relit.end() ? now
+                                       : glm::vec3{it->second.base[at], it->second.base[at + 1], it->second.base[at + 2]};
+    int rect[4]{};
+    shown = glm::vec3{-1.f};
+    if (R_WorldSurfaceLightmap(const_cast<msurface_t*>(s), nullptr, nullptr, 0, rect) > 0)
+    {
+        // (the rectangle's row: one style's texels as RGB; 2 styles side by side; 3-4 a channel's bytes a texel)
+        const int            nsty = styleCount(*s);
+        za::Vector<unsigned> row(static_cast<za::SizeT>(rect[2] * rect[3]));
+        if (R_WorldLightmapRead(rect, row.data()))
+        {
+            const unsigned* r = row.data() + c[1] * rect[2];
+            if (nsty <= 2)
+            {
+                const unsigned t = r[c[0]];
+                shown            = glm::vec3{t & 255u, (t >> 8) & 255u, (t >> 16) & 255u};
+            }
+            else
+            {
+                shown = glm::vec3{r[c[0]] & 255u, r[c[0] + smax] & 255u, r[c[0] + smax * 2] & 255u};
+            }
+        }
+    }
+    return true;
+}
+
+namespace
+{
+
+void info_f()
+{
+    const Stats& s = state.stats;
+    Con_Printf("world relight: index %s, %d cells dirty%s, %d boxes\n",
+               brushlight::worldSurfacesReady() ? "ready" : "not ready",
+               static_cast<int>(carveCells.dirty.size()),
+               carveCells.all ? " (all)" : "",
+               static_cast<int>(geomod::boxList().size() / 2));
+    Con_Printf("world relight: %s; %d queued, %d jobs, %d fading, %d surfaces changed from compiled\n",
+               vr_brush_bake_world.value != 0.f ? "on" : "off",
+               s.queued,
+               s.batches,
+               s.fading,
+               s.relit);
+    Con_Printf(
+        "world relight: %d surfaces done (%d changed), %d traces, pool %.1f ms, %d uploads; main thread %.3f ms "
+        "last, %.3f worst; hash %016llx\n",
+        s.faces,
+        s.changed,
+        s.traces,
+        s.poolMs,
+        s.uploads,
+        s.mainMsLast,
+        s.mainMsWorst,
+        static_cast<unsigned long long>(hash()));
+}
+
+} // namespace
+
+void registerCommands()
+{
+    Cmd_AddCommand("vr_brush_bake_world_info", info_f);
+    registerTestCommands();
+}
+
+} // namespace qvr::worldrelight
