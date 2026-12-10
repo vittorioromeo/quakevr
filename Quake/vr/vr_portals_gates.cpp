@@ -874,6 +874,51 @@ void turnedTest_f()
 }
 } // namespace qvr::portals
 
+namespace qvr::portals
+{
+namespace
+{
+// The gate his body stands in the middle of: the side whose plane his torso's middle plane is nearest to (a sheet's two
+// sides: the one his body is in, not the one behind it), his torso past it over its aperture, his box fitting it. Its
+// trigger touched and active, as Quake's teleport would need it. `inward`: moving into its face (a walk:
+// VR_PortalClientCross); else however he got there (a teleport's arrival: VR_PortalTeleportArrive).
+// VR_PortalTeleportArrive: the player a teleport landed in a gate's trigger below its opening, and when (that tick
+// Quake's teleport takes him: portalHandles).
+struct TeleportArrival
+{
+    const edict_t* who{nullptr};
+    double         time{-1.0};
+};
+TeleportArrival teleportArrival; // seat-shared: the server's (one a server tick)
+
+[[nodiscard]] const Side* enteredSide(edict_t* ent, bool inward)
+{
+    const glm::vec3 torso = torsoOf(ent);
+    const Side*     best  = nullptr;
+    float           bestD = kCross;
+    for (const Side& sd : sides)
+    {
+        const edict_t* trig = EDICT_NUM(sd.trigger);
+        if (!triggerActive(trig) || !overlaps(ent, trig))
+        {
+            continue;
+        }
+        const float d = glm::dot(sd.normal, torso) - sd.dist;
+        // A thick two-sided sheet has another face behind this one. Being behind that opposite face is not entry:
+        // the body must move into this face, rather than away from it or merely jump in front of the sheet.
+        if (d > 0.f || za::fabs(d) >= bestD || (inward && glm::dot(sd.normal, vec(ent->v.velocity)) >= 0.f) ||
+            !onGate(sd, torso - sd.normal * d, kAperture) || !crossFits(ent, sd, vec(ent->v.origin)))
+        {
+            continue;
+        }
+        best  = &sd;
+        bestD = za::fabs(d);
+    }
+    return best;
+}
+} // namespace
+} // namespace qvr::portals
+
 // VR_ClientSpecialMove (SV_Physics_Client, before the move): the player carried through a seamless teleporter (its
 // trigger touched, active) once his torso reaches the plane and his collision box fits the aperture.
 extern "C" void VR_PortalClientCross(edict_t* ent)
@@ -907,30 +952,7 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
     {
         return;
     }
-    const glm::vec3 torso = torsoOf(ent);
-    // The gate his body stands in the middle of: the side whose plane his torso's middle plane is nearest to (a
-    // sheet's two sides: the one his body is in, not the one behind it). Its trigger touched and active, as Quake's
-    // teleport would need it.
-    const Side* best  = nullptr;
-    float       bestD = kCross;
-    for (const Side& sd : sides)
-    {
-        const edict_t* trig = EDICT_NUM(sd.trigger);
-        if (!triggerActive(trig) || !overlaps(ent, trig))
-        {
-            continue;
-        }
-        const float d = glm::dot(sd.normal, torso) - sd.dist;
-        // A thick two-sided sheet has another face behind this one. Being behind that opposite face is not entry:
-        // the body must move into this face, rather than away from it or merely jump in front of the sheet.
-        if (d > 0.f || za::fabs(d) >= bestD || glm::dot(sd.normal, vec(ent->v.velocity)) >= 0.f ||
-            !onGate(sd, torso - sd.normal * d, kAperture) || !crossFits(ent, sd, vec(ent->v.origin)))
-        {
-            continue;
-        }
-        best  = &sd;
-        bestD = za::fabs(d);
-    }
+    const Side* best = enteredSide(ent, true);
     if (!best)
     {
         return;
@@ -938,6 +960,50 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
     // Collision must let the torso actually reach the plane. A frame or sill stopping the box is never permission
     // to cross; raised openings require a jump into them.
     crossPlayer(ent, *best, EDICT_NUM(best->trigger), cs);
+}
+
+// VR_ClientTeleport (teleport2): a player teleported to a spot past a gate's plane (the aim goes through a teleporter's
+// trigger: the start map's skill gates aimed into) is carried through it as walking into it would carry him (QuakeC's
+// teleport_touch leaves players to the gates). Linked where he now is.
+extern "C" void VR_PortalTeleportArrive(edict_t* ent)
+{
+    using namespace qvr::portals;
+    if (!walkOn())
+    {
+        return;
+    }
+    if (!current())
+    {
+        build();
+    }
+    const int num = NUM_FOR_EDICT(ent) - 1;
+    if (sides.empty() || num < 0 || num >= MAX_SCOREBOARD || ent->v.health <= 0.f)
+    {
+        return;
+    }
+    ClientState& cs = crossingState(ent);
+    if (cs.crossed == qcvm->time)
+    {
+        return;
+    }
+    // Touching a gate's trigger he can't enter as he stands (its opening over a sill he would jump into: the start
+    // map's skill gates, 32 units up): Quake's teleport takes him as the post-think links him (portalHandles: none for
+    // him this tick), as it did before the see-through gates.
+    for (const Side& sd : sides)
+    {
+        if (triggerActive(EDICT_NUM(sd.trigger)) && overlaps(ent, EDICT_NUM(sd.trigger)) && !enteredSide(ent, false))
+        {
+            Con_DPrintf("teleport: arrived in gate side %d's trigger, not into its opening: Quake's teleport\n",
+                        static_cast<int>(&sd - sides.data()));
+            teleportArrival = {ent, qcvm->time};
+            return;
+        }
+    }
+    if (const Side* sd = enteredSide(ent, false))
+    {
+        Con_DPrintf("teleport: arrived past gate side %d: carried through it\n", static_cast<int>(sd - sides.data()));
+        crossPlayer(ent, *sd, EDICT_NUM(sd->trigger), cs);
+    }
 }
 
 namespace qvr::portals
@@ -2138,6 +2204,10 @@ float portalHandles(edict_t* trig, edict_t* who, int num)
     }
     if (num < svs.maxclients)
     {
+        if (who == teleportArrival.who && qcvm->time == teleportArrival.time)
+        {
+            return 0.f; // (a teleport landed him in the trigger below the opening: Quake's teleport)
+        }
         return engineCarries(NUM_FOR_EDICT(trig)) ? 1.f : 0.f;
     }
     // A monster (vr_portals_monsters): the engine carries it as its torso goes through the opening

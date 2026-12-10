@@ -188,6 +188,8 @@ QVR_TUNABLE_SLIDER(vr_spinreload_x_angular_threshold, "Spinreload X Angular Thre
 
 QVR_TUNABLE_GROUP("Movement > Other")
 QVR_TUNABLE_SLIDER(vr_player_stepsize, "Player Stepsize", 0.0f, 36.0f, 2.0f, "%.0f", 0.0f, 180.0f, "")
+QVR_TUNABLE_SLIDER(vr_teleport_snap, "Teleport Snap Distance", 0.0f, 128.0f, 8.0f, "%.0f u", 0.0f, 256.0f, "Teleport: a spot you aim at that you can't stand on (a wall, a steep slope, no room for you) snaps to the nearest spot you can stand on, this far across at most, towards you first. 0: no snapping (the aim turns red).")
+QVR_TUNABLE_SLIDER(vr_teleport_snap_drop, "Teleport Snap Drop", 0.0f, 256.0f, 8.0f, "%.0f u", 0.0f, 512.0f, "Teleport: ... and this far down at most (aiming at a wall lands at its foot).")
 
 QVR_TUNABLE_GROUP("Weapons > Fingers and Collisions")
 QVR_TUNABLE_SLIDER(vr_fingers_and_base_x, "Fingers And Base X", 0.0f, 3.85f, 0.2f, "%.1f", 0.0f, 19.25f, "")
