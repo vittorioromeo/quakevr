@@ -116,7 +116,7 @@ inline constexpr Tunable vr_spectator_preview_x{"vr_spectator_preview_x", "0", t
 inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3499]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3500]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_snd_hrtf_sofa = tunables[28];
 inline constexpr Tunable& vr_snd_limiter_release = tunables[29];
 inline constexpr Tunable& vr_shadow_precision = tunables[38];
@@ -215,14 +215,14 @@ inline constexpr Tunable& vr_shaft = tunables[2953];
 inline constexpr Tunable& vr_shaft_margin = tunables[2954];
 inline constexpr Tunable& vr_shaft_lift_wait = tunables[2955];
 inline constexpr Tunable& vr_shaft_cost = tunables[2956];
-inline constexpr Tunable& vr_spectator_third_probe = tunables[3456];
-inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3457];
-inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3458];
-inline constexpr Tunable& vr_spectator_third_tilt = tunables[3459];
-inline constexpr Tunable& vr_spectator_preview_width = tunables[3460];
-inline constexpr Tunable& vr_spectator_preview_x = tunables[3461];
-inline constexpr Tunable& vr_spectator_preview_y = tunables[3462];
-inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3463];
+inline constexpr Tunable& vr_spectator_third_probe = tunables[3457];
+inline constexpr Tunable& vr_spectator_third_ease_out = tunables[3458];
+inline constexpr Tunable& vr_spectator_third_pitch_follow = tunables[3459];
+inline constexpr Tunable& vr_spectator_third_tilt = tunables[3460];
+inline constexpr Tunable& vr_spectator_preview_width = tunables[3461];
+inline constexpr Tunable& vr_spectator_preview_x = tunables[3462];
+inline constexpr Tunable& vr_spectator_preview_y = tunables[3463];
+inline constexpr Tunable& vr_spectator_preview_buttons = tunables[3464];
 #endif
 
 } // namespace qvr

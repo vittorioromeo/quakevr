@@ -1023,7 +1023,7 @@ inline constexpr Tunable vr_flat_xhair_melee_fist{"vr_flat_xhair_melee_fist", "0
 inline constexpr Tunable vr_flat_xhair_melee_decay{"vr_flat_xhair_melee_decay", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_flat_body_quake_bob{"vr_flat_body_quake_bob", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3499]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3500]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1763];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1764];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1765];
@@ -2030,13 +2030,13 @@ inline constexpr Tunable& vr_flat_swim_turn_time = tunables[2767];
 inline constexpr Tunable& vr_flat_swim_cup = tunables[2768];
 inline constexpr Tunable& vr_flat_swim_sound = tunables[2769];
 inline constexpr Tunable& vr_flat_swim_bubbles = tunables[2770];
-inline constexpr Tunable& vr_flat_xhair_throw_aim = tunables[3063];
-inline constexpr Tunable& vr_flat_xhair_thrust_path = tunables[3064];
-inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3065];
-inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3066];
-inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3067];
-inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3068];
-inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3496];
+inline constexpr Tunable& vr_flat_xhair_throw_aim = tunables[3064];
+inline constexpr Tunable& vr_flat_xhair_thrust_path = tunables[3065];
+inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3066];
+inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3067];
+inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3068];
+inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3069];
+inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3497];
 #endif
 
 } // namespace qvr

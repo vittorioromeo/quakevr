@@ -2036,22 +2036,28 @@ za::U64 dueIn(float frames)
 
 // A props' batch's landing frames: a class's first (the map's props at its start, all its tiles' rebuilds at once: up
 // to 0.5 s of the whole pool on ad_tears) vr_nav_job_frames_first, the rest vr_nav_job_frames (0: when done, both).
-// A batch with tiles a carve reached (geomodquest4): vr_nav_job_frames_carve more, and vr_nav_job_frames_carve_tile
-// more a carved tile: those are built from the carved world, 16-20 ms a tile on the Quest's pool, which the blast's own
-// jobs keep busy (at 3 frames the main thread waited 16-150 ms for them). The batch's tiles alone decide it: the same
-// on every machine.
-float batchFrames(bool first, int carvedTiles)
+// geomodquest4: a later batch vr_nav_job_frames_tile more for each of its tiles (a blast's thrown props: 11-17 tiles,
+// 9 ms each on the Quest's pool), and one with tiles a carve reached vr_nav_job_frames_carve more, plus
+// vr_nav_job_frames_carve_tile more a carved tile (built from the carved world: 16-20 ms a tile there); the pool is
+// busy with the blast's own jobs then. At 3 frames the main thread waited 16-150 ms for them. The batch's tiles alone
+// decide it: the same on every machine.
+float batchFrames(bool first, int tiles, int carvedTiles)
 {
     const float frames = vr_nav_job_frames.value;
     if (frames < 1.f)
     {
         return frames;
     }
-    const float carve = carvedTiles > 0
-                            ? za::max(vr_nav_job_frames_carve.value, 0.f) +
-                                  za::max(vr_nav_job_frames_carve_tile.value, 0.f) * static_cast<float>(carvedTiles)
-                            : 0.f;
-    return (first ? za::max(frames, vr_nav_job_frames_first.value) : frames) + carve;
+    if (first)
+    {
+        return za::max(frames, vr_nav_job_frames_first.value);
+    }
+    const float perTile = za::max(vr_nav_job_frames_tile.value, 0.f) * static_cast<float>(tiles);
+    const float carve   = carvedTiles > 0
+                              ? za::max(vr_nav_job_frames_carve.value, 0.f) +
+                                    za::max(vr_nav_job_frames_carve_tile.value, 0.f) * static_cast<float>(carvedTiles)
+                              : 0.f;
+    return frames + perTile + carve;
 }
 
 // A class's build's landing frames: vr_nav_build_frames, one more per vr_nav_build_frames_tris of the map's triangles
@@ -3331,7 +3337,7 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     }
     c.obsAt      = now + static_cast<double>(za::max(vr_nav_prop_batch.value, 0.f));
     c.obsPending = true;
-    c.obsDue     = dueIn(batchFrames(c.obsBatches == 0, c.obsCarveTiles));
+    c.obsDue     = dueIn(batchFrames(c.obsBatches == 0, static_cast<int>(c.obsTiles.size()), c.obsCarveTiles));
     ++c.obsBatches;
     const auto i = static_cast<za::SizeT>(ci);
     c.obsJob     = jobs::async([i]() { runObstacleBatch(navState.classes[i]); });
@@ -3714,8 +3720,8 @@ void info_f()
         jobClock.waits,
         jobClock.waitMs,
         jobClock.worstWaitMs,
-        static_cast<double>(batchFrames(false, 0)),
-        static_cast<double>(batchFrames(true, 0)),
+        static_cast<double>(batchFrames(false, 0, 0)),
+        static_cast<double>(batchFrames(true, 0, 0)),
         static_cast<double>(buildFrames(navState.geo)),
         static_cast<int>(navState.geo.walkable.size()));
 }
