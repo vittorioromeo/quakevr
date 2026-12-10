@@ -29,7 +29,11 @@ struct qgv_vr_magholster
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
 	float AID_PLASMA_; // 636
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
+	int _638[12];
+	float CONTENT_WATER_; // 650
+	int _651[1];
+	float CONTENT_LAVA_; // 652
+	int _653[23];
 	float IID_EMPATHY_SHIELDS_; // 676
 	int _677[3];
 	game::Str string_null; // 680
