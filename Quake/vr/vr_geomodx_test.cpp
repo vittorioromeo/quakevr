@@ -264,7 +264,7 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     }
     za::quickSort(cpu.begin(), cpu.end());
     perf           = Perf{};
-    perf.since     = profile::nextFrameSerial();
+    perf.since     = profile::nextFrameSerial() + 1; // (the blasts come frames later: this frame is the test's)
     perf.cpuBefore = cpu.empty() ? 0.0 : cpu[cpu.size() / 2];
     blastcarve::resetStats();
     bool ok = !spots.empty();
