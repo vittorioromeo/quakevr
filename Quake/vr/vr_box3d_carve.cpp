@@ -17,6 +17,8 @@
 // Debug: vr_debug_box3d prints each carve's chunks made again, their triangles and time.
 #include "vr_box3d_internal.hpp"
 #include "vr_geomod.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -205,6 +207,21 @@ namespace
 {
 jobs::Site chunkSite{"box3d level chunks"};  // seat-shared: chunksOf's parallelFor counters (vr_jobs_sites)
 jobs::Site carveSite{"box3d carved chunks"}; // seat-shared: the carve job's parallelFor counters (vr_jobs_sites)
+
+// A cut point's position, exactly (chunksOf: the pieces' shared corners).
+struct CutKey
+{
+    za::U32            x{0}, y{0}, z{0};
+    [[nodiscard]] bool operator==(const CutKey&) const = default;
+};
+struct CutKeyHash
+{
+    [[nodiscard]] za::U64 operator()(const CutKey& k) const noexcept
+    {
+        return (static_cast<za::U64>(k.x) * 0x9E3779B97F4A7C15ull) ^
+               (static_cast<za::U64>(k.y) * 0xC2B2AE3D27D4EB4Full) ^ (static_cast<za::U64>(k.z) * 0x165667B19E3779F9ull);
+    }
+};
 } // namespace
 
 za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
@@ -216,29 +233,33 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
     {
         return out;
     }
-    const auto triangleCount = static_cast<za::SizeT>(mesh->triangleCount);
-    const auto vertexCount   = static_cast<za::SizeT>(mesh->vertexCount);
-    const auto corner        = [&](za::SizeT t, int k)
-    {
-        const b3MeshTriangle& tri = tris[t];
-        return k == 0 ? tri.index1 : k == 1 ? tri.index2 : tri.index3;
-    };
-    // Each triangle into the cube its middle is in (the chunks in the order their first triangle comes).
+    // The triangles split at the cells' walls, each piece in the cell its middle is in (the chunks in the order their
+    // first piece comes): the chunks' own triangles stay inside their cells, so their shapes' bounds don't overlap and
+    // a body pairs only with the chunks under it (a big triangle in one chunk reached over its neighbours: +4-15% on
+    // the step). A cut point is made from its edge's two ends alone (clipSide), so the triangles sharing an edge cut
+    // it at the same point: joined by their exact position; the pieces of a face are flat to each other.
+    const double                                              cellM   = static_cast<double>(cell) / m2u; // (metres)
+    const double                                              perCell = 1.0 / cellM;
+    za::Vector<b3Vec3>                                        sv(verts, verts + mesh->vertexCount);
+    za::Vector<za::I32>                                       st;
+    ankerl::unordered_dense::map<za::U64, za::I32>            chunkOfKey;
+    za::Vector<za::Vector<za::I32>>                           own;
+    ankerl::unordered_dense::map<CutKey, za::I32, CutKeyHash> cuts;
+    st.reserve(static_cast<za::SizeT>(mesh->triangleCount) * 4);
     const auto keyOf = [](const glm::ivec3& c)
     {
         const auto part = [](int v) { return static_cast<za::U64>(static_cast<za::U32>(v) & 0x1fffffu); };
         return (part(c.x) << 42) | (part(c.y) << 21) | part(c.z);
     };
-    const double                                   perCell = static_cast<double>(m2u) / cell; // (cells a metre)
-    ankerl::unordered_dense::map<za::U64, za::I32> chunkOfKey;
-    za::Vector<za::Vector<za::I32>>                own;
-    for (za::SizeT t = 0; t < triangleCount; t++)
+    const auto place = [&](za::I32 a, za::I32 b, za::I32 c)
     {
         glm::dvec3 middle{0.0};
-        for (int k = 0; k < 3; k++)
+        for (const za::I32 v : {a, b, c})
         {
-            const b3Vec3& v = verts[corner(t, k)];
-            middle += glm::dvec3{v.x, v.y, v.z} / 3.0;
+            middle += glm::dvec3{sv[static_cast<za::SizeT>(v)].x,
+                                 sv[static_cast<za::SizeT>(v)].y,
+                                 sv[static_cast<za::SizeT>(v)].z} /
+                      3.0;
         }
         const auto [it, made] = chunkOfKey.try_emplace(keyOf(glm::ivec3{glm::floor(middle * perCell)}),
                                                        static_cast<za::I32>(own.size()));
@@ -246,8 +267,94 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
         {
             own.emplaceBack();
         }
-        own[static_cast<za::SizeT>(it->second)].pushBack(static_cast<za::I32>(t));
+        own[static_cast<za::SizeT>(it->second)].pushBack(static_cast<za::I32>(st.size() / 3));
+        st.pushBack(a);
+        st.pushBack(b);
+        st.pushBack(c);
+    };
+    const auto indexOf = [&](const glm::dvec3& p, const za::I32* original, const Poly& from)
+    {
+        for (int k = 0; k < 3; k++) // (one of the triangle's own corners: its number)
+        {
+            if (from.p[static_cast<za::SizeT>(k)] == p)
+            {
+                return original[k];
+            }
+        }
+        const b3Vec3 f{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
+        const auto [it, made] = cuts.try_emplace(CutKey{ZA_BIT_CAST(za::U32, f.x),
+                                                        ZA_BIT_CAST(za::U32, f.y),
+                                                        ZA_BIT_CAST(za::U32, f.z)},
+                                                 static_cast<za::I32>(sv.size()));
+        if (made)
+        {
+            sv.pushBack(f);
+        }
+        return it->second;
+    };
+    za::Vector<Poly> pieces, next;
+    for (za::I32 t = 0; t < mesh->triangleCount; t++)
+    {
+        const b3MeshTriangle& tri         = tris[t];
+        const za::I32         original[3] = {tri.index1, tri.index2, tri.index3};
+        Poly                  poly;
+        poly.n = 3;
+        glm::dvec3 lo{1e30}, hi{-1e30};
+        for (int k = 0; k < 3; k++)
+        {
+            const b3Vec3& v                   = verts[original[k]];
+            poly.p[static_cast<za::SizeT>(k)] = glm::dvec3{v.x, v.y, v.z};
+            lo                                = glm::min(lo, poly.p[static_cast<za::SizeT>(k)]);
+            hi                                = glm::max(hi, poly.p[static_cast<za::SizeT>(k)]);
+        }
+        const glm::ivec3 cellLo{glm::floor(lo * perCell)}, cellHi{glm::floor(hi * perCell)};
+        if (cellLo == cellHi)
+        {
+            place(original[0], original[1], original[2]); // (in one cell)
+            continue;
+        }
+        pieces.clear();
+        pieces.pushBack(poly);
+        for (int axis = 0; axis < 3; axis++)
+        {
+            for (int c = cellLo[axis] + 1; c <= cellHi[axis]; c++)
+            {
+                const double at = c * cellM;
+                next.clear();
+                for (const Poly& piece : pieces)
+                {
+                    Poly below, above;
+                    clipSide(piece, axis, at, -1.0, below);
+                    clipSide(piece, axis, at, 1.0, above);
+                    for (const Poly* part : {&below, &above})
+                    {
+                        if (part->n >= 3)
+                        {
+                            next.pushBack(*part);
+                        }
+                    }
+                }
+                pieces.swap(next);
+            }
+        }
+        for (const Poly& piece : pieces)
+        {
+            const za::I32 first = indexOf(piece.p[0], original, poly);
+            for (int k = 2; k < piece.n; k++)
+            {
+                const glm::dvec3& b = piece.p[static_cast<za::SizeT>(k - 1)];
+                const glm::dvec3& c = piece.p[static_cast<za::SizeT>(k)];
+                if (glm::length(glm::cross(b - piece.p[0], c - piece.p[0])) < 1e-9)
+                {
+                    continue; // (a sliver: a cut through a corner)
+                }
+                place(first, indexOf(b, original, poly), indexOf(c, original, poly));
+            }
+        }
     }
+    const za::SizeT triangleCount = st.size() / 3;
+    const za::SizeT vertexCount   = sv.size();
+    const auto      corner        = [&](za::SizeT t, int k) { return st[t * 3 + static_cast<za::SizeT>(k)]; };
     // Each corner's triangles (its fan).
     za::Vector<za::I32> fanStart(vertexCount + 1, 0), fans(triangleCount * 3);
     for (za::SizeT t = 0; t < triangleCount; t++)
@@ -313,7 +420,7 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
                     const auto [it, made] = local.try_emplace(v, static_cast<za::I32>(vertices.size()));
                     if (made)
                     {
-                        vertices.pushBack(verts[v]);
+                        vertices.pushBack(sv[static_cast<za::SizeT>(v)]);
                     }
                     indices.pushBack(it->second);
                 }
@@ -333,7 +440,7 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
             def.materialIndices      = nullptr;
             def.vertexCount          = static_cast<int>(vertices.size());
             def.triangleCount        = static_cast<int>(indices.size() / 3);
-            def.weldVertices         = false; // (the whole mesh's corners: shared as there)
+            def.weldVertices         = false; // (the whole mesh's corners and the cuts': shared as there)
             def.weldTolerance        = 0.f;
             def.useMedianSplit       = false;
             def.identifyEdges        = true;
@@ -356,8 +463,10 @@ za::Vector<b3MeshData*> chunksOf(const b3MeshData* mesh, float cell, float m2u)
 
 float levelCell()
 {
+    // (no carving without vr_geomod: the whole mesh, one shape, as before chunks; switched mid-map, the world is made
+    // again at the next frame's physics: vr_box3d_step.cpp's check)
     const float c = vr_box3d_level_chunk.value;
-    return c > 0.f ? za::max(c, 128.f) : 0.f;
+    return vr_geomod.value != 0.f && c > 0.f ? za::max(c, 128.f) : 0.f;
 }
 
 const za::Vector<b3MeshData*>& levelChunks(MeshCache& c, float cell)
@@ -396,7 +505,15 @@ b3ShapeId makeLevelShape(const b3MeshData* mesh)
 
 bool isLevelShape(b3ShapeId shape)
 {
-    return world && B3_IS_NON_NULL(world->levelBody) && B3_ID_EQUALS(b3Shape_GetBody(shape), world->levelBody);
+    if (!world || world->level.empty())
+    {
+        return false;
+    }
+    if (world->level.size() == 1) // (whole: the pre-solve's compare, per contact point, as before chunks)
+    {
+        return B3_ID_EQUALS(shape, world->level[0].shape);
+    }
+    return B3_ID_EQUALS(b3Shape_GetBody(shape), world->levelBody);
 }
 
 void buildLevel()

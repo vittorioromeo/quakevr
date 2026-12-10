@@ -14691,16 +14691,6 @@ QVR_TOGGLE(vr_box3d_mesh_ghosts,
            "their inner edges) as upstream does it since its #212 (the default). Off: none, as with Box3D's own switch: the "
            "climbing ragdolls held ledges' lips better (22 of 24 climbs against 17), but a crawling ogre jittered on the "
            "floor. Takes effect at the next physics step.")
-QVR_CYCLE(vr_box3d_level_chunk,
-          "Physics Level Chunks",
-          "vr_box3d_level_chunk: the level's collision shape for props, corpses and ragdolls in chunks of this many units "
-          "a side, so that a carve (a crater, a hole in a wall) makes again only the chunks it meets, not the whole "
-          "level (the seams collide as the whole level does). Whole: one shape, made again whole at each carve. The "
-          "physics world is made again when it changes.",
-          {0.f, "Whole"},
-          {512.f, "512"},
-          {1024.f, "1024"},
-          {2048.f, "2048"})
 QVR_TOGGLE(vr_ragdoll_self_pairs,
            "Ragdolls' Self Contacts",
            "On (the default): a ragdoll's parts meet each other. Off, a measurement aid: they pass through each other, so the "

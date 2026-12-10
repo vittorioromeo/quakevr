@@ -18,6 +18,7 @@
 //   webs       -- (e1m3, vr_amb_webs 3) a web near the player, the world round it carved (a sphere); webscheck: it is
 //                 left out (its anchor's surface gone), the webs 200..400 away as they were.
 //   viewgrass  -- the player looking down at the grass's crater (screenshots).
+//   geomodoff  -- (e1m1, vr_geomod 0) the level's Box3D shape whole, one shape.
 //   seam       -- (e1m1, geomodbox3d) a flat floor near the start, the level's chunks set so that a seam crosses it
 //                 (vr_box3d_level_chunk); seamwhole: the level one shape (0); seamgo: a pickup slid across it;
 //                 seamcheck (once it rests): it went from one chunk's floor to the next's, and (the second time) it
@@ -421,6 +422,17 @@ QVR_DEBUG_CMD void test_f()
                         "dropped over the crater, it lies in it, under the old floor");
             }
         }
+    }
+    else if (!strcmp(phase, "geomodoff"))
+    {
+        // (vr_geomod 0: no carving, so the level is one shape, the whole mesh, as before chunks)
+        int parts = 0, remade = 0;
+        box3d::levelParts(parts, remade);
+        if (waitFor(parts == 1, 30, phase))
+        {
+            return;
+        }
+        t.check(parts == 1, name, va("vr_geomod 0: the level whole, one shape (%d parts)", parts));
     }
     else if (!strcmp(phase, "seam") || !strcmp(phase, "seamwhole"))
     {

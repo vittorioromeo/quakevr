@@ -6794,7 +6794,6 @@ vr_box3d_workers|2|Debug - Profiling and Memory|Physics Threads|Advanced Setting
 vr_box3d_threads_bodies|2|Debug - Profiling and Memory|Physics Threads From|Advanced Settings > Debug > Profiling and Memory > Physics Threads From
 vr_ragdoll_self_pairs|2|Debug - Profiling and Memory|Ragdolls' Self Contacts|Advanced Settings > Debug > Profiling and Memory > Ragdolls' Self Contacts
 vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|Advanced Settings > Debug > Profiling and Memory > Physics Mesh Ghost Handling
-vr_box3d_level_chunk|2|Debug - Profiling and Memory|Physics Level Chunks|Advanced Settings > Debug > Profiling and Memory > Physics Level Chunks
 |2|Debug - Profiling and Memory|Physics Step Time|Advanced Settings > Debug > Profiling and Memory > Physics Step Time
 |2|Debug - Profiling and Memory|Physics Step Time by Awake Bodies|Advanced Settings > Debug > Profiling and Memory > Physics Step Time by Awake Bodies
 |2|Debug - Profiling and Memory|Spawn a Big Prop Pile|Advanced Settings > Debug > Profiling and Memory > Spawn a Big Prop Pile
