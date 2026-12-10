@@ -1273,8 +1273,9 @@ the Quest (the PC: under 6 ms).
   Box3D and nav told per group revision; a cut rebuilds its group. Then the cap is the budget alone.
 - **Tests:** geomod 14/0, geomodx 26/0, geomodsave 37/0, geomodvoid 9/0, geomodphys 21/0, geomodflag 5/0, geomodents
   7/0 (+ghost, carve, untouched), geomoddoors 7/0 (+frame, loaded, keyreal), geomodledge 5/0 (+3), geomodnav 6/0,
-  geomodprotect 4/0 (+3), geomodwater 11/0, worldrelight 8/0, tunables 39+20+3/0, mp_geomod (below). Each test's map
-  starts at 256 slots, so most of them grow the reserve at least once.
+  geomodprotect 4/0 (+3), geomodwater 11/0, worldrelight 8/0, tunables 39+20+3/0, mp_test geomod 30/0 (one run 29/1:
+  the known "B's prediction never snaps in the hole", 10.7 units; passed on the rerun). Each test's map starts at 256
+  slots, so the carving tests grow the reserve. Not run: the Quest part (memory and frame cost on the headset).
 
 ## geomodropes: blasted rope anchors drop the rope (branch agent/geomodropes, 2026-12-10)
 
