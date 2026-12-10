@@ -7270,70 +7270,116 @@ def geomod(s):
 
 
 def geomoddoors_seen(s, inst, model="*1"):
-    """`vr_geomod_doors_cl <model>` on `inst` -> [(entity, (x, y, z))] of what its client draws `model` with."""
+    """`vr_geomod_doors_cl <model>` on `inst` -> [(entity, model name, (x, y, z))] of what its client draws `model` with
+    (geomoddoors2: the door *N's pieces too, each by its own model `progs/vr_doorbit.mdl#N_...`)."""
     since = inst.mark()
     inst.cmd("vr_geomod_doors_cl %s" % model)
     n, _ = inst.wait(r"geomoddoors_cl: \S+ drawn by \d+ entities", 20, since, "%s's %s" % (inst.name, model))
     got = []
     for l in inst.lines[since:n]:
-        m = re.search(r"geomoddoors_cl: \S+ on entity (\d+) at ([-\d.]+) ([-\d.]+) ([-\d.]+)", l)
+        m = re.search(r"geomoddoors_cl: (\S+) on entity (\d+) at ([-\d.]+) ([-\d.]+) ([-\d.]+)", l)
         if m:
-            got.append((int(m.group(1)), tuple(float(m.group(i)) for i in (2, 3, 4))))
+            got.append((int(m.group(2)), m.group(1), tuple(float(m.group(i)) for i in (3, 4, 5))))
     return got
 
 
+def geomoddoors_depth(name):
+    """A door piece's break level (1: the door's first break) from its model name; 0: the door itself."""
+    return name.count("-") + 1 if "vr_doorbit" in name else 0
+
+
+def geomoddoors_match(host, seen, door, tol=2.0):
+    """'' if `seen` draws the same pieces as `host` (by model name), each within `tol` units of the host's and none by
+    the door's entity; else what differs."""
+    h = {name: at for _, name, at in host}
+    v = {name: at for _, name, at in seen}
+    if not h:
+        return "the host draws nothing"
+    if set(h) != set(v):
+        return "pieces differ: host only %s, client only %s" % (sorted(set(h) - set(v))[:4], sorted(set(v) - set(h))[:4])
+    if any(e == door or nm.startswith("*") for e, nm, _ in seen):
+        return "a door itself still drawn"
+    far = [(nm, round(math.dist(h[nm], v[nm]), 1)) for nm in h if math.dist(h[nm], v[nm]) > tol]
+    return "%d pieces too far: %s" % (len(far), far[:4]) if far else ""
+
+
+def geomoddoors_same(s, a, inst, door, tol=2.0, reads=20):
+    """Host A's and `inst`'s pieces of the double door (*1, *2) read until they match (a definite end: `reads` reads)
+    -> (host, seen, why)."""
+    host, seen, why = [], [], "not read"
+    for _ in range(reads):
+        host = geomoddoors_seen(s, a, "*1") + geomoddoors_seen(s, a, "*2")
+        seen = geomoddoors_seen(s, inst, "*1") + geomoddoors_seen(s, inst, "*2")
+        why = geomoddoors_match(host, seen, door, tol)
+        if not why:
+            break
+    return host, seen, why
+
+
 def geomoddoors(s):
-    """geomoddoors (2026-12-10, 'blow doors off their hinges'): a listen host A blows e1m1's first double door off
-    (vr_geomoddoors_test's phases: before, blast); remote B sees the leaf *1 drawn by a new entity (its body, not the
-    door) where the host's own client draws it once at rest, and walks through the doorway; a late joiner C sees it too.
-    Bodies are ordinary entities: no journal record."""
+    """geomoddoors (2026-12-10, 'blow doors off their hinges'; geomoddoors2: in pieces): a listen host A blows e1m1's
+    first double door off (vr_geomoddoors_test's phases: before, blast); its leaf *1 breaks in 6-8 pieces, each an
+    entity drawing its own model (made from its name on every client). Remote B draws the same pieces where the host's
+    own client draws them once at rest, never the door's entity, and walks into the doorway. A second break (the rebreak
+    phase: a piece in 3-4, one of those in debris) shows on B too, and the debris fading goes on B too. A late joiner C
+    draws the pieces left where the host does. Pieces are ordinary entities: no journal record."""
     srv, a, b, ea, eb = join(s, listen=True)
     a.cmd("god; notarget; vr_geomod 1")
     put_at(srv, b, eb, (120.0, 576.0, 24.0), 0.0)  # (before the door: in his view)
     before = geomoddoors_seen(s, b)
-    s.check("B draws the shut door *1 (one entity)", len(before) == 1, "%s" % before)
+    s.check("B draws the shut door *1 (one entity)", len(before) == 1 and before[0][1] == "*1", "%s" % before)
     door = before[0][0] if before else -1
+    since = a.mark()
     ok, line = geomod_verdict(s, a, "vr_geomoddoors_test before", "geomoddoors_before")
     s.check("the host's doors as e1m1 has them", ok, line)
     since = a.mark()
     ok, line = geomod_verdict(s, a, "vr_geomoddoors_test blast", "geomoddoors_blast")
     s.check("the host blows the first double door off its hinges", ok, line)
-    a.wait(r"geomoddoors: bodies at rest", 60, since, "the leaves at rest")
-    host = geomoddoors_seen(s, a)
-
-    def same(seen):
-        return len(seen) == 1 and seen[0][0] != door and len(host) == 1 and math.dist(seen[0][1], host[0][1]) <= 2.0
-
-    seen_b = []
-    for _ in range(20):  # (a definite end: 20 reads)
-        seen_b = geomoddoors_seen(s, b)
-        if same(seen_b):
-            break
-    s.note("*1: the door was entity %d; host %s, B %s" % (door, host, seen_b))
-    s.check("B draws *1 by one entity, not the door's (its body), where the host's lies", same(seen_b),
-            "host %s, B %s" % (host, seen_b))
-    # B walks east through the doorway (x 208 .. 256, y 512 .. 640) from before it.
+    a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest")
+    host, seen_b, why = geomoddoors_same(s, a, b, door)
+    # (the blast phase's second blast may break a piece again: the first break's pieces, whole or broken)
+    first = {re.search(r"#(\d+)_[0-9a-f]+_(\d+)o(\d+)", nm).groups() for _, nm, _ in host
+             if geomoddoors_depth(nm) >= 1}
+    count = {sub: {int(n) for d, _, n in first if d == sub} for sub, _, _ in first}
+    whole = {sub: len([1 for d, _, _ in first if d == sub]) for sub in count}
+    s.note("*1: the door was entity %d; host %d pieces, B %d" % (door, len(host), len(seen_b)))
+    s.check("the host draws each leaf (*1, *2) in 6-8 pieces (or theirs)", sorted(count) == ["1", "2"]
+            and all(len(n) == 1 and 6 <= min(n) <= 8 and whole[sub] == min(n) for sub, n in count.items())
+            and all(geomoddoors_depth(nm) >= 1 for _, nm, _ in host), "%s" % host)
+    s.check("B draws the same pieces of *1 and *2 where the host's lie (none by the door's entity)", not why, why)
+    # B walks east into the doorway (x 208 .. 256, y 512 .. 640) from before it: the shut door stopped him at x 192;
+    # its pieces lie in and past the doorway (solid: they may stop him there).
     put_at(srv, b, eb, (150.0, 576.0, 24.0), 0.0)
     b.cmd("vr_mock_stick off 0 1")
     got = None
-    for _ in range(80):  # (a definite end: about 80 reports)
+    for _ in range(60):  # (a definite end: about 60 reports)
         got = org_of(status(srv), "mp_client", "slot", eb - 1)
-        if got and got[0] > 300.0:
+        if got and got[0] > 212.0:
             break
     b.cmd("vr_mock_stick off 0 0")
-    s.check("B walks through the doorway the door stood in", got is not None and got[0] > 300.0, "B at %s" % got)
+    s.check("B walks into the doorway the door stood in", got is not None and got[0] > 212.0, "B at %s" % got)
+    put_at(srv, b, eb, (120.0, 576.0, 24.0), 0.0)
+    b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
+    # The second break: a piece in 3-4, one of those in debris (the last level's: not solid, fading).
+    since = a.mark()
+    ok, line = geomod_verdict(s, a, "vr_geomoddoors_test rebreak", "geomoddoors_rebreak")
+    s.check("the host breaks a piece again, and one of its pieces into debris", ok, line)
+    host, seen_b, why = geomoddoors_same(s, a, b, door, tol=1e9)  # (moving: the same pieces, anywhere)
+    levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
+    s.check("B draws the second break's and the debris' pieces too", not why and 2 in levels and 3 in levels,
+            "%s; B's levels %s" % (why, levels))
+    a.wait(r"geomoddoors: debris gone", 60, since, "the debris faded")
+    a.wait(r"geomoddoors: bodies at rest", 60, since, "the pieces at rest again")
+    host, seen_b, why = geomoddoors_same(s, a, b, door)
+    levels = sorted({geomoddoors_depth(nm) for _, nm, _ in seen_b})
+    s.check("the debris gone on B too, the second break's pieces where the host's lie", not why and 3 not in levels
+            and 2 in levels, "%s; B's levels %s" % (why, levels))
     c = s.client("C").start()
     c.cmd(s.connect_cmd(c))
     c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
-    seen_c = []
-    for _ in range(20):  # (a definite end: 20 reads)
-        host, seen_c = geomoddoors_seen(s, a), geomoddoors_seen(s, c)  # (B walking through pushed the leaves)
-        if same(seen_c):
-            break
-    s.check("late joiner C draws *1 by its body where the host's lies (the door off)", same(seen_c),
-            "host %s, C %s" % (host, seen_c))
-    put_at(srv, b, eb, (120.0, 576.0, 24.0), 0.0)
-    b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the doorway")
+    host, seen_c, why = geomoddoors_same(s, a, c, door)
+    s.note("late joiner C: host %d pieces, C %d" % (len(host), len(seen_c)))
+    s.check("late joiner C draws the same pieces where the host's lie (the door off)", not why, why)
     b.screenshot("geomoddoors_client")
 
 

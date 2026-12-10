@@ -1,6 +1,7 @@
 // vr_geomoddoors.cpp -- doors blown off their hinges (geomoddoors): see vr_geomoddoors.hpp.
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -14,15 +15,23 @@
 #include "console.h"
 #include "world.h"
 #include "gl_model.h"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Cbrt.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomoddoors_frac.hpp"
+#include "vr_blastkinds.hpp"
+#include "vr_held.hpp"
+#include "vr_random.hpp"
+#include "vr_api_progs.h"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
@@ -42,14 +51,19 @@ using progs::setFieldVec;
 namespace
 {
 
-constexpr const char* bodyClass  = "vr_door_body";
-constexpr float       frameNear  = 4.f;  // the frame's points this far beside the door's edges ...
-constexpr float       frameFar   = 12.f; // ... and this far
-constexpr float       frameStep  = 8.f;  // ... every this many units along them
-constexpr int         frameLeast = 4;    // a group with fewer points solid as compiled has no frame to lose
-constexpr float       fallSpeed  = 60.f; // a group falling out: pushed off its frame at this speed (units/s) ...
-constexpr float       fallSpin   = 1.f;  // ... and tipped over at this many radians a second
-constexpr float       boxReach   = 16.f; // a carved box this near a group's box: its frame is checked
+constexpr const char* bodyClass   = "vr_door_body"; // a whole door's body (a game without late precaches: AD's progs)
+constexpr const char* bitClass    = "vr_door_bit";  // a broken door's piece (vr_geomoddoors_frac.hpp)
+constexpr float       fadeTime    = 1.f;            // a small piece's fade (s), after vr_geomod_door_bit_fade
+constexpr float       bitKick     = 0.4f;           // a piece's push out from the blast, a share of the door's throw
+constexpr int         rebreakMost = 3;              // pieces one blast breaks again at most (the hardest hit)
+constexpr int         bitsMost    = 128;            // no piece breaks again while this many stand (each is an entity)
+constexpr float       frameNear   = 4.f;            // the frame's points this far beside the door's edges ...
+constexpr float       frameFar    = 12.f;           // ... and this far
+constexpr float       frameStep   = 8.f;            // ... every this many units along them
+constexpr int         frameLeast  = 4;              // a group with fewer points solid as compiled has no frame to lose
+constexpr float       fallSpeed   = 60.f; // a group falling out: pushed off its frame at this speed (units/s) ...
+constexpr float       fallSpin    = 1.f;  // ... and tipped over at this many radians a second
+constexpr float       boxReach    = 16.f; // a carved box this near a group's box: its frame is checked
 
 // The game's functions a door's state is read and left with (looked up once per progs: findFunction scans them all).
 struct Funcs
@@ -82,6 +96,11 @@ struct WayOut
     glm::vec3 lo{0.f}, hi{0.f};
 };
 
+struct Warm
+{
+    char name[MAX_QPATH]{};
+};
+
 struct State
 {
     const qmodel_t*     world{nullptr}; // the map these are for
@@ -93,9 +112,16 @@ struct State
     za::Vector<Group>   scratch; // groups(): reused
     Stats               stats;
     Funcs               funcs;
-    bool                watching{false}; // watch(): the bodies made since, said once all are at rest
+    bool                watching{false};  // watch(): the bodies made since, said once all are at rest
+    double              stillSince{-1.0}; // when the watched last all became still (-1: moving)
     za::Vector<int>     watched;
     za::Vector<WayOut>  ways; // the bodies made in the last wayOutTime: their ways out (wayOut)
+    za::Vector<int>     bits; // the pieces standing (their entities; found again after a load: scanned)
+    bool                scanned{false};
+    za::Vector<Pending> breaks;             // pieces to break again at the frame's end (master: the piece's entity)
+    za::Vector<Warm>    warm;               // the pieces' models to make ahead (warmStep), the last first
+    bool                warmedDoors{false}; // the doors' first breaks' queued (once a map)
+    za::U32             rng{0x2545f491u};   // the pieces' throws (the server's own: the clients get where they go)
 };
 State state; // seat-shared: the server's doors
 
@@ -115,7 +141,8 @@ const Funcs& funcs()
 // A new map or a loaded game: nothing carried over.
 void syncMap()
 {
-    if (state.world != sv.worldmodel || qcvm->time < state.time)
+    // (a load jumps the time either way: back, or on past a frame's step)
+    if (state.world != sv.worldmodel || qcvm->time < state.time || qcvm->time > state.time + 1.0)
     {
         state.world = sv.worldmodel;
         state.hurt.clear();
@@ -124,6 +151,11 @@ void syncMap()
         state.carved  = -1;
         state.stats   = Stats{};
         state.ways.clear();
+        state.bits.clear();
+        state.breaks.clear();
+        state.scanned = false;
+        state.warm.clear();
+        state.warmedDoors = false;
     }
     state.time = qcvm->time;
 }
@@ -225,9 +257,27 @@ void runUse(edict_t* e, edict_t* activator)
     pr_global_struct->other = other;
 }
 
-// A piece left inert where it stood: not solid, not drawn, never moving or answering again.
+// Every sound of entity `e` stopped (svc_stopsound on each channel, reliable): a door blown off while it moved left its
+// movement's loop (id1's doors/hydro1.wav, its noise2 on CHAN_VOICE) playing for ever, nothing to replace it.
+void stopSounds(edict_t* e)
+{
+    const int num = NUM_FOR_EDICT(e);
+    for (int ch = 0; ch < 8; ++ch)
+    {
+        if (sv.reliable_datagram.cursize + 3 > sv.reliable_datagram.maxsize)
+        {
+            break;
+        }
+        MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
+        MSG_WriteShort(&sv.reliable_datagram, (num << 3) | ch);
+    }
+    state.stats.silenced++;
+}
+
+// A piece left inert where it stood: not solid, not drawn, never moving or answering again, silent.
 void leaveInert(edict_t* e, func_t subNull)
 {
+    stopSounds(e);
     e->v.solid      = SOLID_NOT;
     e->v.movetype   = MOVETYPE_NONE;
     e->v.modelindex = 0.f;
@@ -289,6 +339,326 @@ edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
     }
     SV_LinkEdict(b, false);
     return b;
+}
+
+// A piece's model's precache index (made now if new: its file from its name, everywhere); 0 if it can't be (a game
+// without late precaches: AD's progs).
+[[nodiscard]] int bitModel(const char* nm)
+{
+    for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
+    {
+        if (!strcmp(sv.model_precache[i], nm))
+        {
+            return sv.models[i] ? i : 0;
+        }
+    }
+    const int i = VR_LatePrecacheModel(Hunk_Strdup(nm, "doorbit")); // (the list keeps the pointer)
+    return i > 0 && sv.models[i] ? i : 0;
+}
+
+// The pieces' models made ahead, one a frame (each ~0.6 ms: its skin and mesh): a breakable door's first break's
+// once its map runs, a solid piece's next break's once it is made. A break then finds its models made (a door's break:
+// well under 2 ms on the main thread, not 12); one before its models are ready makes the rest at once.
+void warmChildren(const frac::Recipe& r, int lo, int hi)
+{
+    const int n = frac::countFor(r, lo, hi);
+    for (int i = 0; i < n; ++i)
+    {
+        Warm w;
+        if (frac::name(frac::child(r, i, n), w.name))
+        {
+            state.warm.pushBack(w);
+        }
+    }
+}
+
+void warmDoors()
+{
+    if (state.warmedDoors || sv.state != ss_active || !vr_geomod_doors.value || !geomod::enabled())
+    {
+        return;
+    }
+    state.warmedDoors     = true;
+    za::Vector<Group>& gs = state.scratch;
+    groups(gs);
+    for (const Group& g : gs)
+    {
+        for (int i = 0; g.stay == Stay::No && i < g.count; i++)
+        {
+            const char*  model = PR_GetString(EDICT_NUM(g.pieces[i])->v.model);
+            frac::Recipe whole;
+            whole.sub  = model[0] == '*' ? atoi(model + 1) : 0;
+            whole.seed = frac::seedFor(sv.name, whole.sub);
+            if (whole.sub > 0)
+            {
+                warmChildren(whole,
+                             static_cast<int>(vr_geomod_door_bits_min.value),
+                             static_cast<int>(vr_geomod_door_bits_max.value));
+            }
+        }
+    }
+}
+
+void warmStep()
+{
+    if (state.warm.empty())
+    {
+        return;
+    }
+    const Warm w = state.warm.back();
+    state.warm.popBack();
+    (void)bitModel(w.name);
+    if (state.warm.empty() && state.watching)
+    {
+        Con_Printf("geomoddoors: pieces' models ready\n"); // (the self-test's)
+    }
+}
+
+// Where a piece's parent lies: its model's origin in the world, its turn (an alias model's angles; a door's: none),
+// and the point of the door's model space its origin is (a door: its own origin; a piece: its centroid).
+struct Pose
+{
+    glm::vec3 origin{0.f}, angles{0.f}, centroid{0.f};
+};
+
+// Piece `r` of a parent at `parent`: a Box3D prop (its alias model, vr_rigid) thrown at `velocity`, turning at `spin`
+// (rad/s); SOLID_BBOX (players, monsters and shots meet it; Box3D keeps its box round it as it turns) unless smaller
+// than vr_geomod_door_bit_small: then not solid, meeting only the level (Box3D's filter), fading after
+// vr_geomod_door_bit_fade (its .ltime: when it starts to). Null if it can't be made.
+edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& parent, const glm::vec3& velocity, const glm::vec3& spin)
+{
+    char nm[MAX_QPATH];
+    if (!frac::name(r, nm))
+    {
+        return nullptr;
+    }
+    const int index = bitModel(nm);
+    if (!index)
+    {
+        return nullptr;
+    }
+    // (debris: under the size, or the last break's: it breaks no more, so it goes)
+    const bool      cosmetic = inf.size < static_cast<float>(vr_geomod_door_bit_small.value) ||
+                               r.depth >= static_cast<int>(vr_geomod_door_levels.value);
+    const glm::mat3 axes     = held::axesFromAngles(&parent.angles[0], false);
+    edict_t*        b        = ED_Alloc();
+    b->v.classname           = PR_SetEngineString(bitClass);
+    b->v.model               = PR_SetEngineString(sv.model_precache[index]);
+    b->v.modelindex          = static_cast<float>(index);
+    geom::store(parent.origin + axes * (inf.centroid - parent.centroid), b->v.origin);
+    geom::store(parent.angles, b->v.angles);
+    geom::store(inf.lo - inf.centroid, b->v.mins);
+    geom::store(inf.hi - inf.centroid, b->v.maxs);
+    VectorSubtract(b->v.maxs, b->v.mins, b->v.size);
+    b->v.movetype = MOVETYPE_BOUNCE;
+    b->v.solid    = cosmetic ? SOLID_NOT : SOLID_BBOX;
+    b->v.flags    = 0.f;
+    b->v.ltime    = cosmetic ? static_cast<float>(qcvm->time + vr_geomod_door_bit_fade.value) : 0.f;
+    geom::store(velocity, b->v.velocity);
+    const FieldOffsets& f = fields();
+    if (f.vr_rigid >= 0)
+    {
+        fieldFloat(b, f.vr_rigid) = cosmetic ? 1.f : 2.f; // (2: a solid prop, as an explosive box)
+    }
+    if (f.vr_spin >= 0)
+    {
+        setFieldVec(b, f.vr_spin, spin);
+    }
+    SV_LinkEdict(b, false);
+    state.bits.pushBack(NUM_FOR_EDICT(b));
+    state.stats.bits++;
+    state.stats.cosmetic += cosmetic ? 1 : 0;
+    if (!cosmetic)
+    {
+        warmChildren(r,
+                     static_cast<int>(vr_geomod_door_rebreak_min.value),
+                     static_cast<int>(vr_geomod_door_rebreak_max.value));
+    }
+    return b;
+}
+
+[[nodiscard]] glm::vec3 randomUnit(za::U32& s)
+{
+    const glm::vec3 v{vrand::xorshiftRange(s, -1.f, 1.f),
+                      vrand::xorshiftRange(s, -1.f, 1.f),
+                      vrand::xorshiftRange(s, -1.f, 1.f)};
+    return glm::length(v) > 1e-3f ? glm::normalize(v) : glm::vec3{0.f, 0.f, 1.f};
+}
+
+// The pieces of `parent` (the door's leaf `e` when `r` is the door's, else a piece) made: each moving at `velocity`
+// and pushed out from `from` (the blast) at `kick` units/s, turning about `spin` (+ a little at random). Their count
+// and numbers in `made`; the first's entity returned (null: none made).
+edict_t* breakInto(const frac::Recipe& r,
+                   const Pose&         parent,
+                   int                 lo,
+                   int                 hi,
+                   const glm::vec3&    velocity,
+                   const glm::vec3&    spin,
+                   const glm::vec3&    from,
+                   float               kick,
+                   za::Vector<int>&    made)
+{
+    made.clear();
+    const int  n     = frac::countFor(r, lo, hi);
+    edict_t*   first = nullptr;
+    frac::Info infos[frac::maxCount];
+    bool       ok[frac::maxCount]{};
+    if (frac::children(r, n, infos, ok) == 0)
+    {
+        return nullptr;
+    }
+    for (int i = 0; i < n; ++i)
+    {
+        const frac::Recipe c   = frac::child(r, i, n);
+        const frac::Info&  inf = infos[i];
+        if (!ok[i])
+        {
+            continue;
+        }
+        const glm::mat3 axes = held::axesFromAngles(&parent.angles[0], false);
+        const glm::vec3 at   = parent.origin + axes * (inf.centroid - parent.centroid);
+        glm::vec3       out  = at - from;
+        out                  = glm::length(out) > 1e-3f ? glm::normalize(out) : randomUnit(state.rng);
+        const glm::vec3 v    = velocity + out * kick * vrand::xorshiftRange(state.rng, 0.6f, 1.f) +
+                               randomUnit(state.rng) * kick * 0.15f;
+        const float     turn = glm::length(spin);
+        edict_t*        b    = spawnBit(c, inf, parent, v, spin + randomUnit(state.rng) * (turn * 0.5f + 0.5f));
+        if (b)
+        {
+            made.pushBack(NUM_FOR_EDICT(b));
+            first = first ? first : b;
+        }
+    }
+    return first;
+}
+
+// The pieces standing, found again after a load (once a map).
+void scanBits()
+{
+    if (state.scanned)
+    {
+        return;
+    }
+    state.scanned = true;
+    state.bits.clear();
+    progs::forEachEdict(1,
+                        [](edict_t* e)
+    {
+        if (!e->free && isBit(e))
+        {
+            state.bits.pushBack(NUM_FOR_EDICT(e));
+        }
+    });
+}
+
+[[nodiscard]] bool queuedBreak(int num)
+{
+    for (const Pending& p : state.breaks)
+    {
+        if (p.master == num)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Piece `p.master` broken again (into vr_geomod_door_rebreak_min .. _max), pushed out from the blast; gone itself.
+void rebreak(const Pending& p)
+{
+    edict_t*     e = p.master > 0 && p.master < qcvm->num_edicts ? EDICT_NUM(p.master) : nullptr;
+    frac::Recipe r;
+    frac::Info   inf;
+    if (!e || e->free || !isBit(e) || !frac::parse(PR_GetString(e->v.model), r) || !frac::info(r, inf))
+    {
+        return;
+    }
+    const Pose      parent{geom::vec(e->v.origin), geom::vec(e->v.angles), inf.centroid};
+    const float     k = za::clamp(p.strength, 0.5f, 2.f);
+    za::Vector<int> made;
+    (void)breakInto(r,
+                    parent,
+                    static_cast<int>(vr_geomod_door_rebreak_min.value),
+                    static_cast<int>(vr_geomod_door_rebreak_max.value),
+                    geom::vec(e->v.velocity),
+                    randomUnit(state.rng) * static_cast<float>(vr_geomod_door_spin.value) * k * 0.5f,
+                    p.from,
+                    static_cast<float>(vr_geomod_door_throw.value) * bitKick * k,
+                    made);
+    if (made.empty())
+    {
+        return; // (it stays whole)
+    }
+    state.stats.rebroken++;
+    state.stats.lastRebreak = static_cast<int>(made.size());
+    if (state.watching)
+    {
+        for (const int num : made)
+        {
+            state.watched.pushBack(num);
+        }
+    }
+    ED_Free(e);
+}
+
+// The small pieces faded (alpha) over fadeTime once their time is up, then gone; the list kept to the live ones.
+void fadeBits()
+{
+    const int alpha = fields().alpha;
+    za::SizeT kept  = 0;
+    int       gone = 0, left = 0;
+    for (const int num : state.bits)
+    {
+        edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+        if (!e || e->free || !isBit(e))
+        {
+            continue;
+        }
+        if (e->v.ltime > 0.f && qcvm->time >= e->v.ltime)
+        {
+            const float a = 1.f - static_cast<float>(qcvm->time - e->v.ltime) / fadeTime;
+            if (a <= 0.f)
+            {
+                ED_Free(e);
+                state.stats.faded++;
+                gone++;
+                continue;
+            }
+            if (alpha >= 0)
+            {
+                progs::setFieldFloat(e, alpha, za::max(a, 1e-3f)); // (0 is Quake's opaque)
+            }
+        }
+        left += e->v.ltime > 0.f ? 1 : 0;
+        state.bits[kept++] = num;
+    }
+    state.bits.resize(kept);
+    if (gone > 0 && left == 0 && state.watching)
+    {
+        Con_Printf("geomoddoors: debris gone (%d faded)\n", state.stats.faded);
+    }
+}
+
+// The density of a door's material (its main texture's: vr_blastkinds.hpp), vr_geomod_door_density's multiple.
+[[nodiscard]] float materialDensity(blastcarve::Material m)
+{
+    switch (m)
+    {
+        case blastcarve::Material::Wood:
+            return 1.f;
+        case blastcarve::Material::Metal:
+            return 3.f; // (a metal door: a thick panel, not solid steel)
+        case blastcarve::Material::Stone:
+        case blastcarve::Material::Brick:
+        case blastcarve::Material::Rock:
+            return 4.4f;
+        case blastcarve::Material::Dirt:
+            return 3.f;
+        case blastcarve::Material::Unknown:
+        case blastcarve::Material::Count:
+            break;
+    }
+    return 1.5f; // (most of id's doors: "door02_1" and kin)
 }
 
 [[nodiscard]] glm::vec3 axis(int i)
@@ -613,21 +983,51 @@ bool detach(int master, const glm::vec3& from, float strength, Why why, edict_t*
         glm::vec3       flat = glm::vec3{dir.x, dir.y, 0.f};
         const glm::vec3 tip  = glm::length(flat) > 1e-3f ? glm::normalize(glm::cross(up, glm::normalize(flat)))
                                                          : axis(1 - g.thin);
-        edict_t*        b    = makeBody(e, dir * speed, tip * turn);
-        WayOut          way{NUM_FOR_EDICT(b),
-                            static_cast<float>(qcvm->time),
-                            restOf(e) + geom::vec(e->v.mins) - 4.f,
-                            restOf(e) + geom::vec(e->v.maxs) + 4.f};
-        way.hi.z += 4.f;
-        (side > 0.f ? way.hi[g.thin] : way.lo[g.thin]) += side * run;
-        state.ways.pushBack(way);
-        leaveInert(e, f.subNull);
-        state.stats.bodies++;
-        state.stats.lastThrow = dir * speed;
-        if (state.watching)
+        // Broken in vr_geomod_door_bits_min .. _max pieces (the door's model cut: vr_geomoddoors_frac.hpp), each pushed
+        // out from the blast as well; a whole body where no piece can be made (AD's progs: no late precaches).
+        const char*  model = PR_GetString(e->v.model);
+        frac::Recipe whole;
+        whole.sub  = model[0] == '*' ? atoi(model + 1) : 0;
+        whole.seed = frac::seedFor(sv.name, whole.sub);
+        za::Vector<int> bodies;
+        edict_t*        b = nullptr;
+        if (whole.sub > 0)
         {
-            state.watched.pushBack(NUM_FOR_EDICT(b));
+            const Pose door{geom::vec(e->v.origin), glm::vec3{0.f}, glm::vec3{0.f}};
+            b = breakInto(whole,
+                          door,
+                          static_cast<int>(vr_geomod_door_bits_min.value),
+                          static_cast<int>(vr_geomod_door_bits_max.value),
+                          dir * speed,
+                          tip * turn,
+                          from,
+                          why == Why::Frame ? 0.f : speed * bitKick,
+                          bodies);
         }
+        if (!b)
+        {
+            b = makeBody(e, dir * speed, tip * turn);
+            bodies.clear();
+            bodies.pushBack(NUM_FOR_EDICT(b));
+        }
+        for (const int num : bodies)
+        {
+            WayOut way{num,
+                       static_cast<float>(qcvm->time),
+                       restOf(e) + geom::vec(e->v.mins) - 4.f,
+                       restOf(e) + geom::vec(e->v.maxs) + 4.f};
+            way.hi.z += 4.f;
+            (side > 0.f ? way.hi[g.thin] : way.lo[g.thin]) += side * run;
+            state.ways.pushBack(way);
+            if (state.watching)
+            {
+                state.watched.pushBack(num);
+            }
+        }
+        leaveInert(e, f.subNull);
+        state.stats.bodies += static_cast<int>(bodies.size());
+        state.stats.lastPieces = static_cast<int>(bodies.size());
+        state.stats.lastThrow  = dir * speed;
         if (made++ == 0)
         {
             state.stats.lastBody = NUM_FOR_EDICT(b);
@@ -654,6 +1054,11 @@ void blast(edict_t* inflictor, const glm::vec3& origin, float damage)
     }
     const progs::ServerVm vm;
     syncMap();
+    state.stats.lastBlast = origin;
+    if (state.watching)
+    {
+        Con_Printf("geomoddoors: blast at %.0f %.0f %.0f\n", origin.x, origin.y, origin.z); // (the self-test's)
+    }
     za::Vector<Group>& gs = state.scratch;
     groups(gs);
     for (const Group& g : gs)
@@ -694,6 +1099,55 @@ void blast(edict_t* inflictor, const glm::vec3& origin, float damage)
             }
         }
     }
+    // A broken door's pieces hit hard again break again (up to vr_geomod_door_levels breaks in all): Quake's radius
+    // damage at the nearest point of its box, seen from the blast, past vr_geomod_door_bit_damage times its size over
+    // 24 units (0.5x .. 2x). The small ones (not solid) don't. At most rebreakMost a blast (the hardest hit), none
+    // while bitsMost stand (the debris fades: room again).
+    scanBits();
+    const za::SizeT first = state.breaks.size();
+    for (const int num : state.bits)
+    {
+        if (static_cast<int>(state.bits.size()) >= bitsMost)
+        {
+            break;
+        }
+        edict_t*     e = EDICT_NUM(num);
+        frac::Recipe r;
+        if (e->free || !isBit(e) || static_cast<int>(e->v.solid) != SOLID_BBOX || queuedBreak(num) ||
+            !frac::parse(PR_GetString(e->v.model), r) || r.depth >= static_cast<int>(vr_geomod_door_levels.value))
+        {
+            continue;
+        }
+        const glm::vec3 lo = geom::vec(e->v.absmin), hi = geom::vec(e->v.absmax);
+        const glm::vec3 at     = glm::clamp(origin, lo, hi);
+        const float     points = damage - 0.5f * glm::distance(origin, at);
+        if (points <= 0.f)
+        {
+            continue;
+        }
+        const glm::vec3 c      = geom::vec(e->v.origin);
+        const glm::vec3 inside = at + (glm::distance(c, at) > 1e-3f ? glm::normalize(c - at) * 2.f : glm::vec3{0.f});
+        const trace_t   tr     = worldtrace::serverLine(origin, inside, inflictor);
+        if (tr.fraction < 1.f && tr.ent != e)
+        {
+            continue;
+        }
+        const glm::vec3 size = hi - lo;
+        const float     need = static_cast<float>(vr_geomod_door_bit_damage.value) *
+                               za::clamp(za::cbrt(size.x * size.y * size.z) / 24.f, 0.5f, 2.f);
+        if (points >= need)
+        {
+            state.breaks.pushBack(Pending{num, origin, points / za::max(need, 1.f), Why::Blast, 0});
+        }
+    }
+    // (the hardest hit first, the rest left whole)
+    za::quickSort(state.breaks.begin() + first, state.breaks.end(), [](const Pending& x, const Pending& y) {
+        return x.strength > y.strength;
+    });
+    if (state.breaks.size() - first > static_cast<za::SizeT>(rebreakMost))
+    {
+        state.breaks.resize(first + static_cast<za::SizeT>(rebreakMost));
+    }
 }
 
 void serverFrame()
@@ -703,16 +1157,20 @@ void serverFrame()
         state.pending.clear();
         return;
     }
-    if (!vr_geomod_doors.value && state.pending.empty())
+    if (!vr_geomod_doors.value && state.pending.empty() && state.bits.empty() && state.scanned &&
+        state.world == sv.worldmodel)
     {
         return;
     }
     const progs::ServerVm vm;
     syncMap();
+    scanBits();
     if (vr_geomod_doors.value && geomod::enabled())
     {
         frameCheck();
     }
+    const double t0     = Sys_DoubleTime();
+    const bool   broken = !state.pending.empty() || !state.breaks.empty();
     while (!state.pending.empty())
     {
         const Pending p = state.pending[0];
@@ -720,6 +1178,24 @@ void serverFrame()
         edict_t* by = p.activator > 0 && p.activator < qcvm->num_edicts ? EDICT_NUM(p.activator) : nullptr;
         (void)detach(p.master, p.from, p.strength, p.why, by && !by->free ? by : nullptr);
     }
+    while (!state.breaks.empty())
+    {
+        const Pending p = state.breaks[0];
+        state.breaks.erase(state.breaks.begin());
+        rebreak(p);
+    }
+    if (!broken)
+    {
+        warmDoors();
+        warmStep(); // (not on a break's frame)
+    }
+    if (broken)
+    {
+        state.stats.lastBreakMs  = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
+        state.stats.worstBreakMs = za::max(state.stats.worstBreakMs, state.stats.lastBreakMs);
+        Con_DPrintf("geomoddoors: break %.2f ms\n", static_cast<double>(state.stats.lastBreakMs));
+    }
+    fadeBits();
     za::SizeT kept = 0;
     for (za::SizeT i = 0; i < state.ways.size(); i++)
     {
@@ -731,14 +1207,18 @@ void serverFrame()
     state.ways.resize(kept);
     if (!state.watched.empty())
     {
-        bool resting = true;
+        // (on the ground, or still: a piece lying on another isn't FL_ONGROUND) for half a second
+        bool still = true;
         for (const int num : state.watched)
         {
-            const edict_t* b = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
-            resting          = resting && (!b || b->free || (static_cast<int>(b->v.flags) & FL_ONGROUND) != 0);
+            const edict_t* b      = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+            const bool     ground = b && (static_cast<int>(b->v.flags) & FL_ONGROUND) != 0;
+            still                 = still && (!b || b->free || ground || glm::length(geom::vec(b->v.velocity)) < 4.f);
         }
-        if (resting)
+        state.stillSince = !still ? -1.0 : state.stillSince < 0.0 ? qcvm->time : state.stillSince;
+        if (still && qcvm->time - state.stillSince >= 0.5)
         {
+            state.stillSince = -1.0;
             Con_Printf("geomoddoors: bodies at rest (%d)\n", static_cast<int>(state.watched.size()));
             state.watched.clear();
         }
@@ -753,7 +1233,42 @@ void watch(bool on)
 
 bool isBody(const edict_t* ent)
 {
-    return ent && !strcmp(PR_GetString(ent->v.classname), bodyClass);
+    if (!ent)
+    {
+        return false;
+    }
+    const char* cn = PR_GetString(ent->v.classname);
+    return !strcmp(cn, bodyClass) || !strcmp(cn, bitClass);
+}
+
+bool isBit(const edict_t* ent)
+{
+    return ent && !strcmp(PR_GetString(ent->v.classname), bitClass);
+}
+
+bool bitCosmetic(const edict_t* ent)
+{
+    return isBit(ent) && static_cast<int>(ent->v.solid) != SOLID_BBOX;
+}
+
+float bitDensity(const edict_t* ent)
+{
+    frac::Recipe r;
+    char         tex[16];
+    const float  k = isBit(ent) && frac::parse(PR_GetString(ent->v.model), r) && frac::mainTextureOf(r.sub, tex)
+                         ? materialDensity(blastcarve::materialOf(tex))
+                         : 1.5f;
+    return bodyDensity() * k;
+}
+
+int leafOf(const edict_t* ent)
+{
+    frac::Recipe r;
+    if (isBit(ent) && frac::parse(PR_GetString(ent->v.model), r))
+    {
+        return r.sub;
+    }
+    return ent ? static_cast<int>(ent->v.modelindex) : 0;
 }
 
 bool wayOut(int num, glm::vec3& lo, glm::vec3& hi)
@@ -872,13 +1387,16 @@ QVR_DEBUG_CMD void doorsClient_f()
     for (int i = 1; i < cl.num_entities; i++)
     {
         const entity_t& e = cl_entities[i];
-        if (!e.model || e.msgtime != cl.mtime[0] || strcmp(e.model->name, name) != 0)
+        frac::Recipe    r; // (geomoddoors2: "*1" counts the pieces of door *1 too)
+        if (!e.model || e.msgtime != cl.mtime[0] ||
+            (strcmp(e.model->name, name) != 0 &&
+             !(name[0] == '*' && frac::parse(e.model->name, r) && r.sub == atoi(name + 1))))
         {
             continue;
         }
         drawn++;
         Con_Printf("geomoddoors_cl: %s on entity %d at %.1f %.1f %.1f angles %.1f %.1f %.1f\n",
-                   name,
+                   e.model->name,
                    i,
                    e.origin[0],
                    e.origin[1],
