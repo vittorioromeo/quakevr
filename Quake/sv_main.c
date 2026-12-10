@@ -919,6 +919,8 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			// QVR BEGIN: a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
 			if (VR_SV_HiddenFromOthers (ent))
 				continue;
+			if (VR_GeomodHiddenFrom (ent, clent)) // a carved world's piece: a replaying client makes its own (vr/vr_geomod_net.cpp)
+				continue;
 			// QVR END
 
 			//johnfitz -- don't send model>255 entities if protocol is 15

@@ -31,6 +31,7 @@
 #include "vr_api_render.h"
 #include "vr_brushes.hpp"
 #include "vr_geomod.hpp"
+#include "vr_hull.hpp"
 
 namespace qvr::geomod
 {
@@ -122,10 +123,10 @@ void makeOpenings()
 {
     CarveVis& cv = carveVis;
     cv.version   = version();
-    cv.world     = sv.active ? sv.worldmodel : nullptr;
+    cv.world     = hull::carvedWorldModel(); // (a remote client: its replica, vr_geomod_net.cpp)
     cv.openings.clear();
     cv.boxes.clear();
-    qmodel_t* w = sv.worldmodel;
+    qmodel_t* w = hull::carvedWorldModel();
     const int n = boxCount();
     if (!cv.world || n == 0)
     {
@@ -208,7 +209,7 @@ void makeOpenings()
 // The openings, made for this world's boxes; false: none (nothing carved, or another world).
 [[nodiscard]] bool openingsFor(const qmodel_t* world)
 {
-    if (boxCount() == 0 || !sv.active || !world || world != sv.worldmodel)
+    if (boxCount() == 0 || !world || world != hull::carvedWorldModel())
     {
         return false;
     }
@@ -293,7 +294,7 @@ bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
 VisStats visStats()
 {
     VisStats s;
-    if (!openingsFor(sv.worldmodel))
+    if (!openingsFor(hull::carvedWorldModel()))
     {
         return s;
     }

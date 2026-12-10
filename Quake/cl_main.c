@@ -321,9 +321,12 @@ void CL_SignonReply (void)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		sprintf (str, "spawn %s", cls.spawnparms);
 		MSG_WriteString (&cls.message, str);
-		// QVR: a Quake VR server's map files asked for (vr/vr_mapcheck.cpp): after "spawn", which clears his reliable
-		// message, so the answer comes with its signon 3, read before "begin" puts him in the game
+		// QVR BEGIN: a Quake VR server's map files asked for (vr/vr_mapcheck.cpp): after "spawn", which clears his
+		// reliable message, so the answer comes with its signon 3, read before "begin" puts him in the game; and the
+		// carved world's edits replayed here (vr/vr_geomod_net.cpp), from the map's first
 		VR_MapCheckAsk ();
+		VR_GeomodNetAsk ();
+		// QVR END
 		break;
 
 	case 3:

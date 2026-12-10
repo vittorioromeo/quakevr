@@ -28,6 +28,8 @@
 #include "vr_progs.hpp"
 #include "vr_worldholes.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
+#include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -477,6 +479,7 @@ namespace
 // `facets`: the polyhedron cut (shapeFacets', or an explosion's rough one: vr_blastcarve.cpp), within `s`'s reach.
 int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
 {
+    geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
     // The chunks to work on, collected first: forEach must not be edited under.
     za::Vector<int> targets;
     brushes::forEach([&](const brushes::Brush& b)
@@ -524,6 +527,7 @@ int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
     {
         piecesOut += brushes::create(p) != 0 ? 1 : 0;
     }
+    rec.cut(s, facets);
     return static_cast<int>(cutIds.size());
 }
 
@@ -762,9 +766,9 @@ bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt)
 bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep, const za::Vector<FacetPlane>* facets)
 {
     st = WorldCarveStats{};
-    if (!sv.active || !sv.worldmodel)
+    if (!hull::carvedWorldModel())
     {
-        return false;
+        return false; // (no server map, nor a remote client's replica: vr_geomod_net.cpp)
     }
     if (promoteStep)
     {

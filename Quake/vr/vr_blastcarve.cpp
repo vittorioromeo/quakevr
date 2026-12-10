@@ -24,6 +24,7 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_mem.hpp"
 #include "vr_progs.hpp"
 #include "vr_random.hpp"
@@ -276,14 +277,11 @@ void pickTexture(const Plan& p, char (&out)[16])
     return glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 0.5;
 }
 
-// The world pieces within the crater's reach merged where they can be (in memory, then made: the originals removed, the
-// merged ones made, so the map never holds more); how many brushes fewer.
-int mergeAround(const Plan& p)
+} // namespace
+
+int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
 {
-    glm::dvec3 lo{}, hi{};
-    deform::shapeBounds(p.shape, lo, hi);
-    lo -= 16.0;
-    hi += 16.0;
+    geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
     struct Item
     {
         brushes::Brush b;
@@ -347,7 +345,20 @@ int mergeAround(const Plan& p)
             (void)brushes::create(it.b);
         }
     }
+    rec.merge(lo, hi);
     return fewer;
+}
+
+namespace
+{
+
+// The world pieces within the crater's reach merged where they can be (mergeIn: in memory, then made, so the map never
+// holds more); how many brushes fewer.
+int mergeAround(const Plan& p)
+{
+    glm::dvec3 lo{}, hi{};
+    deform::shapeBounds(p.shape, lo, hi);
+    return mergeIn(lo - 16.0, hi + 16.0);
 }
 
 // One step of the queue's first crater; true when it is done (carved, or refused).
@@ -411,6 +422,12 @@ bool step(Pending& job)
             za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
         const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
         rubble::spawn(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), count, job.p.seed);
+    }
+    if (tex[0])
+    {
+        // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
+        const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+        geomodnet::noteRubble(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), job.p.seed);
     }
     job.step = 3;
     return false;

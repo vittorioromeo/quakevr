@@ -14,6 +14,7 @@
 #include "vr_netragdoll.hpp"
 #include "vr_mpdownload.hpp"
 #include "vr_mapcheck.hpp"
+#include "vr_geomod_net.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_playercolour.hpp"
 #include "vr_playerscheme.hpp"
@@ -1682,6 +1683,9 @@ extern "C" int VR_ParseServerMessage(int cmd)
         case QVR_SVC_MAPCHECK:
             mapcheck::parse();
             break; // the server's map files' hashes (vr_mapcheck.cpp)
+        case QVR_SVC_GEOMOD:
+            geomodnet::parse();
+            break; // the carved world's edits, made again here (vr_geomod_net.cpp)
         default:
             Host_Error("svc_quakevr: unknown command %d", subcmd);
     }

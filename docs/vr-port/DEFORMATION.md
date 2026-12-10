@@ -362,3 +362,38 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   crater, off-switch, budget after 30 plus overlapping blasts with a 64-ray gap check, rubble cap, rubble gone).
 - **Open:** rubble is spawned on the local client only, so remote multiplayer clients see craters but no rubble. AD's
   own T_RadiusDamage does not carve. Blasts in open air with no surface within 0.8 r carve nothing.
+
+
+## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
+
+`Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes
+(the world showed through), no carved collision for their prediction, and no rubble.
+
+- **Records.** `geomodnet::Recorder` wraps the three edits: `geomod::promote` (its box), `deform::carve` (the shape
+  and its facets) and `blastcarve::mergeIn` (its region). The brushes' journal (`brushes::setJournal`) lists the
+  brushes made and removed. A record keeps the world pieces among them (the server's ids and the pieces) and an FNV-1a
+  checksum over each made piece's id, group and faces (the doubles' bits, texture, alignment) and the removed ids. Only
+  on a server with room for others (`svs.maxclients > 1`). A saved game's load records its boxes and all its pieces as
+  they are (`noteLoaded`). Rubble (texture, place, normal, radius, seed) goes with the crater's cut record.
+- **Sending.** A remote client sends `vr_geomod_replica` after its "spawn"; the server then writes its records into
+  that client's reliable message in order, up to 8 KB a frame while the message holds under 16 KB. A record is one
+  `QVR_SVC_GEOMOD` Op message (about 60 bytes for a promote, 800 for a 24-facet cut). Pieces as they are go in Begin,
+  Pieces (about 1.2 KB each) and End messages. World pieces are not sent to it as entities (`VR_GeomodHiddenFrom` in
+  SV_WriteEntitiesToClient).
+- **Replay.** With no server here the carved world is the client's own map (`hull::carvedWorldModel`: geomod's
+  promote, vr_hull's carved sweep and contents, the PVS openings, the brush light). While replaying, `brushes::create`
+  makes models without entities (`setReplica`), and the made pieces take the server's ids in order (the journal's
+  `ids`). Ids match, so the server's other runtime brushes, still sent as entities, never name a replica piece. The
+  pieces are drawn as client entities (`addToScene`) and baked on the client.
+- **Fallback.** A checksum that is not the server's: the replay is undone (its pieces removed, the removed made again,
+  the boxes as before) and said on the console. The client sends `vr_geomod_resend <n>` and holds later records until
+  the pieces come (removed ids, the pieces' doubles, the boxes). Machines whose floating point differs (a Quest client
+  of a PC host, a dedicated server: its textures have no GL texture, so its pieces' looks are chosen otherwise)
+  replay every edit this way. It works, with more bandwidth.
+- **Prediction.** `ClientBody::trace` and `line` (vr_predict.cpp) take `geomodnet::clientTrace` where it reaches a
+  box: the map's brushes less the promoted ones (`VR_GeomodClipWorld`), then each piece's own planes (`brushes::clipBox`).
+  `contents` takes `VR_GeomodPointContents`.
+- **Test:** `mp_test.py geomod`, see ROUND28 "geomodD".
+- **Open:** a remote splitscreen client's second seat is not a replica (it gets the pieces as entities). The client
+  trace in vr_trace.cpp (teleport aim, crosshair on a remote client) still meets the compiled world. A late joiner
+  throws no rubble for the craters cut before he joined (Msg Live ends his history). Path 1's chunk walls and the toolgun's brushes are still not replicated (BRUSH_TOOL.md).
