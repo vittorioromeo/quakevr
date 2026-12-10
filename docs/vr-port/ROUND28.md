@@ -1514,6 +1514,120 @@ scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
 - **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
   `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
 
+## flathdr2: HDR output's colours, and DLSS Frame Generation with HDR (branch agent/flathdr2, 2026-12-10)
+
+His report on flathdr (his HDR screen, Windows peak 540 nits, his paper white 240 / peak 400, contrast 1.2): "colors
+seem wrong, especially near lights, everything seems overly white and bright"; and HDR off under frame generation.
+
+- **The cause:** the HDR chain kept the scene past 1 with no curve (the SDR picture's knee at 0.8 skipped), then decoded
+  Quake's gamma-encoded values with gamma 2.2: a lit wall at 2 (overbright lightmaps, the flashlight's light up to 4)
+  became 4.6x paper white, so most lit texels landed in the present's short shoulder (paper white to the peak, 1 to
+  1.67 for him) and were whitened by `vr_flat_hdr_whiten` 0.5 on top of an emissive boost 0.5 on everything past 0.7:
+  pink-white hands and lit wood, whitened grass. Decode, primaries (`RGB_FULL_G10_NONE_P709`), paper white (240 =>
+  3.0) were right.
+- **The fix:** one curve, the SDR picture's own. `QvrTonemapTo(c, kw, hi)` (vr_tonemap.h; `QvrTonemap` is it with hi
+  1, the same operations: the eyes unchanged): the same knee, white point and hue-kept roll-off on the brightest
+  channel, reaching `hi` instead of 1, whiter only past `hi`. HDR's `hi` is the peak over paper white in Quake's
+  gamma-encoded units, `flathdr::sceneTop()` = (peak / paper)^(1 / 2.2), at least 1 (a peak under paper white: paper
+  white lowered to it). The flat look's tone curve and its grade's (`Tone.x` now the curve's top: 1 SDR, `sceneTop`
+  HDR); the present: the SDR resolve's curve (knee 0.98) up to `sceneTop`, then decoded (2.2) times paper white / 80.
+  Under the knee the HDR picture is the SDR one exactly; above it the same colours rolled off to the peak instead of 1.
+  `vr_flat_hdr_emissive` and `vr_flat_hdr_whiten` 0 (tunables, kept for A/B; whiten is now extra whitening on top).
+- **The measure (`vr_flathdr_test match [name]`):** the same paused view rendered SDR (HDR off: GL's back buffer), then
+  with `vr_flat_hdr_force 2` through the present's mapping into a float image, mapped back to SDR at paper white
+  ((scRGB x 80 / paper)^(1 / 2.2)), compared per pixel. His vrstart view (the Continue button, flashlight on, his
+  settings), before -> after: under paper white mean error 1.24 -> 0.99 8-bit steps (p99 29 -> 27: both the visor's
+  sway between the two frames), near-white saturation SDR 0.780, HDR 0.418 -> 0.821 (washed out -> kept). With the visor
+  off (the test's runs): mean 0.28, p99 1 step, hue 0.0035; under the knee mean 0.28, p99 1; e1m1's start: 0.25, p99 0.
+  Default settings (paper 200, peak 1000): saturation 0.525 -> 0.878. The images (flathdr_<name>_sdr/hdr/hdrpeak.png)
+  for a contact sheet; the checks: under paper white mean < 1.5, under the knee mean < 0.75 and p99 <= 3, hue < 0.02,
+  near-white saturation >= 0.85 of SDR's.
+- **Frame generation with HDR:** HDR output no longer turns off for DLSS FG. While HDR output presents scRGB, frame
+  generation's images are R16G16B16A16_FLOAT (the swapchain's format: the bridge copies them in): the finished frame
+  and the real one are the float target mapped to scRGB (`flathdr::drawTarget`), as is the HUD-less copy; NGX's DLSS-G
+  feature is made with `DLSSG.BackbufferFormat` R16G16B16A16_FLOAT and `DLSSG.ColorBuffersHDR` 1 (module ABI 4:
+  `QvrDlssFgEval.hdr`); the HUD pass writes its image unformatted (writeonly: the binding's RGBA8 or RGBA16F). An HDR
+  switch skips a frame of FG (the bridge's own present turns the swapchain first).
+- **Frame generation's HUD-less copy (a bug of its own, SDR too):** it was taken from GL's back buffer before the 2D
+  pass, but the post-process (which writes the back buffer) runs after the 2D pass: the copy was the last frame's
+  finished image, 91% of the pixels then counted as "HUD" and taken from the real frame, the generated frames nearly
+  copies of the real ones. Now `VR_FrameGenView` (R_RenderView, after the flat look, before the visor HUD and the
+  crosshair, which were interpolated too) runs the post-process once more into the window's target and copies that.
+  Its cost: one more post-process pass a frame while FG runs.
+- **Tests:** flathdr_test.sh 5/0 (the match added: his vrstart view, e1m1's start); dlssfg_test.sh 5/0 (an HDR run
+  added: images and swapchain scRGB, 120 frames generated, HUD 15022 px, 0 smeared; every run with frames checks the
+  HUD-less copy is this frame's: HUD under half the window); reflex 3/0; d3dfail 10/0.
+- **`vr_flat_hdr_force 2` (the GL-only debug chain) with FG:** the window's image reaches GL's back buffer only at
+  the frame's end (the resolve), so the HUD-less copy is the float target's SDR picture (`flathdr::drawSdr`, the
+  resolve's own draw); dlssfg_test.sh's 6th run.
+- **Tests run by hand:** run_baseline's `--targeted` runs only the cases it knows (animsmooth, and teleporter_edges in
+  8 parts: its "9 cases"); the other scripts tests_for.py names were run one by one. All pass, or fail the same way on
+  origin/next built in this tree: flatads (fov 1), flatwall (1), flatreload (switch 2), flatslide (slide pose and
+  mantle, 4), gles_render (5: the eye's mean under 8), split_upscale (one seat run without a verdict); taa_attach is
+  Linux-only (build/ironwail). dlssfg's real-clock run fell to 83 fps once under load and passed on its rerun.
+- **Open:** the decode is gamma 2.2; Windows draws SDR apps with the sRGB curve, so near-black may sit a
+  little darker than the same game in SDR on his HDR desktop (`vr_flat_hdr_gamma` tunable). Paper white could follow
+  Windows' SDR content brightness (DisplayConfig's SDR white level) as an Auto setting.
+
+## geomodcap2: a cell's world pieces are one model and one entity; the reserve grows ahead (branch agent/geomodcap2, 2026-12-10)
+
+- **Groups (vr_brushes.cpp `Group`, vr_brushes_model.cpp `merge`):** a carve's world pieces (`geomod::worldGroup`,
+  `bedrockGroup`, `coreGroup`: `groupable`) no longer take an entity and a precached model name each. Each is built in
+  world space (`build(..., worldSpace)`, origin 0) into its own `qmodel_t` (`Entry::own`, named `*qvrbrush/<id>` but
+  never precached; spare ones reused, never freed while a map lasts), and the pieces whose bounds' centre is in the
+  same 512-unit cell (`groupCell`) are drawn and collided through one model `*qvrgroup/<n>` (precached once) and one
+  `func_qvr_brush` entity at the origin (SOLID_BSP, MOVETYPE_PUSH). Entity pieces, tool brushes and ladders keep their
+  own entity and name as before.
+- **The group's model:** `merge` puts its shown pieces' planes, vertices, edges, surfaces and textures one after
+  another; each hull (0, 1, 2) is a tree of axial splits at the median of the pieces' bounds (grown by the hull's
+  box), down to 4 pieces a leaf, whose pieces' chains are linked (a piece's outside leads into the next one's chain:
+  the leaf's solid is their union). No render nodes. Made again (`remakeGroup`, a new revision) when a piece comes,
+  goes, changes or shows (`syncGroups`, at once, or at a `GroupBatch`'s end: a save's load). Hidden pieces stay out
+  until `show`.
+- **Its draw commands:** r_brush.c reserves a second command region after the slots' (`firstgroupcmd`, twice the
+  slots' room); a group's commands are its pieces' slot commands (kept in `Entry::cmds` at upload) copied by texture
+  type into a run there (`R_RuntimeGroupCommands`, CPU copy and GPU buffer), taken anew at each change, the old run
+  rested 4 frames (`freeRun`/`takeRun`, as the slots). A piece shows in its group once its slot is written.
+- **What finds a piece through its entity:** `ofEntity(group)` gives its first piece (a carve's "is it a brush"
+  checks), `ofEntityAt(num, point)` the piece nearest a trace's end (geomodx dig's bedrock check), `entityOf(piece)`
+  its group's entity, `ofModel("*qvrgroup/n")` its first piece (the net's and the PVS's world-piece checks);
+  `clipBox` (vr_hull) walks the group's pieces, `forEachPart` gives Box3D one convex part a piece (its hull's solid
+  leaves would be many more), `facesIn`/`traceLine` (decals) go through the group's client entity. A remote client's
+  replica still draws each piece's own model (vr_geomod_net.cpp: unchanged).
+- **Names and room:** `capacity()` is the budget's slots alone; a named brush (not a world piece) checks the
+  models' lists' room as it is precached (`registry.brushNames` against `modelRoom`). On e1m1 300 jittered blasts
+  now all carve: 4020 pieces (was 1976 of a 2077-name cap).
+- **Saves:** unchanged lines (`// qvrb`); at a load, a save's group entities are let go and the groups made again from
+  the pieces (`restoreAfterLoad`); an older save's per-piece entities of world pieces are let go as their pieces are
+  made (`placePiece`). `VR_RuntimeBrushModel` gives a group's name (a save's precache) an empty model until the group
+  places it, and a world piece's old name an empty one.
+- **The reserve grows ahead:** at a frame's start, once three quarters of its slots are taken (`frame`), so a carve's
+  frame no longer also pays the rebuild. The rebuild itself (lightmaps and buffers made again, ~40-150 ms at 2-6k
+  slots) is unchanged: appending pages without it needs a second lightmap texture the world shader reads for the
+  runtime brushes (not done).
+- **Numbers (e1m1, PC headless, `scratch/gc2_measure.sh`: `vr_geomodx_test capfill`/`capstat`, busy machine):**
+
+  | point | pieces | edicts | boxes | slots (MB) | frame CPU median |
+  |---|---|---|---|---|---|
+  | load | 21 | 304 | 0 | 256 (10.0) | 3.3 ms |
+  | 30 blasts | 435 | 324 | 22 | 1024 (40.1) | carving still (see below) |
+  | 100 blasts | 1325 | 344 | 64 | 2048 (80.1) | carving still |
+  | 300 blasts | 4020 | 358 | 181 | 6543 (256.0) | 9.9 ms |
+  | 300, saved and loaded | 4009 | 347 | 181 | 6543 (256.0) | 7.1 ms |
+
+  Before (geomodcap, same blasts): 1976 pieces at 300 blasts (the name cap), 2270 edicts, 9.2 ms; origin/next's
+  profile at 1932 pieces: 16.9 ms (QuakeC 2.9, server send 1.2, box3d 0.9 with 2051 bodies). With groups at 4020
+  pieces: server 2.2 ms, box3d bodies 183, `vr_profile_report` frame 10.7 ms.
+- **Open:** while carving (30 blasts queued) the frame's "render other" is ~10 ms a frame (max 83): not the groups'
+  code (theirs is in the host frame), to profile (geomodperf4's carve spikes). 11 of 4020 pieces are gone after a
+  load though all 4020 are made again (`brush: 4020 brushes of the saved game made again`): something after the load
+  removes them (the same as geomodcap's 3 of 1976): not found yet. The toolgun picks a group's first piece when aimed
+  at a carved wall (`brushOf`: no point there yet).
+- **Tests:** geomod 14/0, geomodflag 5/0, geomodperf 24/0, geomodnav 6/0, geomodphys 21/0, geomodledge 5/0,
+  geomoddoors 7/0, geomodents 7/0, geomodprotect 4/0, geomodsave 37/0, geomodvoid 9/0 (after `ofEntityAt`),
+  geomodwater 11/0, geomodx 26/0, geomodropes 2/0, worldrelight 8/0, permdecal PASS, ladder 4x5/0 and toolgun
+  permanent 73/0.
+
 ## geomodhealth: geomodperf on next, mp_geomod's walk through the hole, agrunt_276 (branch agent/geomodhealth, 2026-12-10)
 
 Test health, no game change.
@@ -1611,6 +1725,86 @@ geomoddoors2, second pass (the coordinator's follow-up):
   ground; cause not found), so AD keeps whole bodies. The attempt is parked with its adblast/adrest test phases:
   scratch/gd2_ad_pieces.patch, and git stash "AD pieces attempt".
 
+## geomodcap2 (second pass): the A/B against origin/next, shadow casters, replicas' groups, the cut ladder (branch agent/geomodcap2, 2026-12-10)
+
+Follows "geomodcap2: a cell's world pieces are one model and one entity" above.
+
+- **What cost GPU time:** a group sits at the origin with a whole 512-unit cell's bounds. The map lights' shadow maps
+  measured an entity's reach as a sphere around its origin out to its bounds' far corner, so every group met every
+  light and went whole into each one's shadow map (GPU "shadow maps" 0.03 -> 1.0 ms while 30 blasts carve e1m1, the
+  CPU's "render other" being the fence wait on it). `collectBrushes` (vr_lighting.cpp) now tests an unturned brush
+  entity by its box and each face by its own (`boxNear`): 0.14 ms. The AO pass took a group as one occluder box over
+  its cell: a world piece is no AO occluder (vr_ao.cpp, geomodperf4's lines).
+- **Commands and remakes:** a group's draw commands are written once a frame, after the slots' (`syncGroups(true)`
+  from writeSlots); the model keeps its last commands and their textures while it is made again (`bindGroupDraw`). A
+  hidden piece's coming and going leaves its group's model as it is. A swap's commit and a crater's show remake the
+  groups they touch once (`brushes::GroupBatch`, public).
+- **Remote players:** a client's replica makes the same groups from the journal (no entity: `placeGroupModel`) and
+  draws their models (`forEachGroupModel`); its pieces in a group are not drawn one by one (`inGroup`). Its traces
+  still walk the pieces.
+- **Toolgun:** picks the piece of a group nearest its aim's hit (`ofEntityAt`, vr_toolgun_brush.cpp `brushOf`).
+- **The pieces "lost" through a save** (4020 -> 4009) were a ladder's: a blast had cut its rails and rungs into 32
+  pieces, and on a load a ladder whose brush count is not the one it is made of (21) was made whole again. With the
+  carved world on, a saved ladder's pieces are kept (vr_ladders.cpp `keep`): 4424 -> 4424 now.
+- **A/B** (ACCA, origin/next 656c951fd3 vs the branch, both with geomodperf4's soak phases; scratch/gc2_ab.sh):
+  30 queued blasts on e1m1, frame CPU mean 9.72/6.03 vs 7.05/7.37 ms, median 9.29/3.94 vs 5.25/5.19, "render other"
+  0.42/0.28 vs 0.31/0.47, GPU 1.46/1.15 vs 1.42/1.48. The 200-rocket soak: p99 over the clean frames +20.2/+25.5 vs
+  +24.7/+26.4 ms with 68 vs 111 craters carved (origin/next refuses more as full), worst carve frame 32/47 vs 9/32 ms,
+  steady after 8.7/8.3 ms (1390 pieces) vs 4.2/4.5 ms (2273-2489 pieces). The PC was noisy (one A clean frame 5.5 ms).
+- Open: a group is drawn whole into the eyes (0.2-0.3 ms GPU more than per-piece culling while carving); the
+  reserve's growth hitch is still there (growth pages deferred). ao_seat_test failed 2 of 43 (seat copies' floor; not
+  this branch's lines, unchecked against origin/next).
+
+## geomodperf4: what a run of blasts costs, measured his way (branch agent/geomodperf4, 2026-12-10)
+
+His flat-screen test: "big FPS drops while creating new holes ... optimize this feature intensely so that it costs
+almost nothing". Reproduced on e1m1: flat (`-flatscreenmode`), real time, ThinLTO, 100-200 rockets 0.1 s apart, every
+feature on (about 50 craters and 1000 pieces; the box cap refuses the rest). DEFORMATION.md "Perf notes, pass 5" has
+the causes and tools.
+
+| (e1m1, ~1000 pieces) | origin/next | this branch |
+|---|---|---|
+| clean frame -> steady after (profile tree) | 1.27 -> 6.31 ms | 1.90 -> 7.65 ms (busy machine; the same growth) |
+| AO occluders, steady | 0.31 ms | 0.26 ms |
+| worst carve-work frame (vr_carveperf) | 0.02-2.9 ms | same |
+| 99th percentile frame over clean | 9.4-11.3 ms | 11-15.6 ms (noise) |
+| Box3D a tick (static pieces tried, not kept) | 0.58-0.59 ms | 0.61-0.72 ms |
+
+- **Cause:** not the carve's own work: the pieces as entities (one each: draw, AO, shadows, QC's `find`, sending,
+  relinking, Box3D movers), and Box3D's solver bursts (6-32 ms a step) after carves. One entity per crater is
+  geomodcap's; reported there.
+- **Changed:** a world piece is no ambient-occlusion occluder (vr_ao.cpp): it is the world where it was (as a map's
+  own submodel), so its box no longer darkens the wall it replaced again.
+- **Test:** `vr_geomodx_test soak`/`soakcheck` and `Misc/quakevr/geomodsoak_test.sh` (200 rockets a map, the worst
+  frame and the 99th percentile over the clean frames, the steady frame after; REALTIME=1 FLAT=1 his way).
+- **Open:** the targets (no carve frame 1 ms over, steady within 10%) are not met: they need one entity per crater
+  first, then Box3D's contacts, QC's `find` and the pieces' traces.
+
+### geomodperf4, pass 2: find, ofEntity, Box3D's wake, the chunk size
+
+| (e1m1, 100 rockets, ThinLTO, flat, real time, A/B interleaved ABAB; busy machine) | origin/next | this branch |
+|---|---|---|
+| QC `find` a call (149-179 a tick) | 1.83-1.96 us (max 1.5-5.7 ms a tick) | 0.13-0.36 us (max 0.17-1.2 ms) |
+| QC `find` a tick | 0.31-0.35 ms | 0.02-0.05 ms |
+| `findradius` a tick (already the area grid) | 0.003-0.004 ms | 0.003-0.02 ms |
+| Box3D step median / steps over 4 ms | 0.58, 0.58 / 0, 0 | 0.30, 0.61 / 2, 0 (no measured gain) |
+| chunk remake on the pool, e1m1 (all parts, slowest part) | 2.5-2.7, 1.8 ms (1024) | 1.7-2.0, 0.8-1.1 ms (512) |
+| chunk remake, ad_crucial | 6.0, 3.0 ms (max 8.2) | 3.0, 1.3 ms |
+| steady frame after the run | 6.6-7.1 ms (1016-1022 pieces) | 7.1-7.5 ms (1317-1369 pieces) |
+
+- **Changed:** a piece's classname is a constant engine string (pr_edict.c PR_SetConstEngineString), so QuakeC's
+  `find` takes it from the edict index's buckets instead of comparing every piece's text; brushes::ofEntity (each
+  ED_Free) looks up an index by edict. A carve that only adds boxes swaps the level chunk's Box3D shape without
+  waking every body in the chunk (b3DestroyStaticShapeQuiet, a local Box3D change): only the bodies within 32 units
+  of a new box wake. `vr_box3d_level_chunk` 1024 -> 512 (256: half again, 5x the shapes; not taken). `vr_debug_box3d
+  2`: the awake bodies by kind and their contacts, and the constraint graph, at each slow step. The soak prints the
+  worst carve frame's steps.
+- **Box3D's awake bodies** (a 17 ms step): 288 of 720, gibs 131 (144 contacts), other props 15 (71), pieces and
+  movers 69 (14), monsters 15, corpses 3 (27), ragdoll bones ~49. Most are thrown by the rockets themselves; the
+  carve's wake-all was a part, now gone, with no measured gain. The rare 6-32 ms steps happen on both builds.
+- **Left (not this task's):** the worst carve frames spend 39-57 ms in `create`, which first waits for the light bake
+  and the world's relight (brushlight::sync, geomodrelight's); the per-piece entity costs (geomodcap2).
+- **Tests:** ao_seat_test's 2 failures are origin/next's too (the same 41/2 with its exe).
 
 ## geomoddoors3 (agent/geomoddoors3): Arcane Dimensions' doors in pieces too
 

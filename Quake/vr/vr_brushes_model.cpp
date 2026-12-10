@@ -616,7 +616,7 @@ void buildSurfaces(const BrushBuild& bb, Built& out)
 
 // Made from the brush (null: an empty model: nothing solid, nothing drawn). `quakeHulls`: the world's hull 1 and 2
 // boxes.
-void build(const Brush* b, Built& out)
+void build(const Brush* b, Built& out, bool worldSpace)
 {
     out                   = Built{};
     out.leafs[0].contents = CONTENTS_SOLID;
@@ -644,7 +644,8 @@ void build(const Brush* b, Built& out)
             hi = glm::max(hi, p);
         }
     }
-    bb.origin                = glm::floor((lo + hi) * 0.5 + 0.5);
+    bb.origin                = worldSpace ? glm::dvec3{0.0} : glm::floor((lo + hi) * 0.5 + 0.5);
+    out.worldSpace           = worldSpace;
     const glm::dvec3& origin = bb.origin;
     out.origin               = glm::vec3{origin};
     out.mins                 = glm::vec3{lo - origin};
@@ -654,6 +655,222 @@ void build(const Brush* b, Built& out)
     buildEdges(bb, out);
     buildTextures(bb, out);
     buildSurfaces(bb, out);
+}
+
+namespace
+{
+// merge's: the parts' chains of hull `h` in turn (a part's outside leads into the next part's chain, the last's out),
+// their planes renumbered by `planeBase`; the first node (CONTENTS_EMPTY: none).
+int chains(const za::Vector<const Built*>& parts,
+           const za::Vector<int>&          planeBase,
+           int                             h,
+           const za::Vector<int>&          items,
+           za::Vector<mclipnode_t>&        out)
+{
+    za::Vector<int> base(items.size(), 0);
+    int             at = static_cast<int>(out.size());
+    for (za::SizeT i = 0; i < items.size(); i++)
+    {
+        base[i] = at;
+        at += static_cast<int>(parts[static_cast<za::SizeT>(items[i])]->clipnodes[h].size());
+    }
+    for (za::SizeT i = 0; i < items.size(); i++)
+    {
+        const int next = i + 1 < items.size() ? base[i + 1] : CONTENTS_EMPTY;
+        for (const mclipnode_t& c : parts[static_cast<za::SizeT>(items[i])]->clipnodes[h])
+        {
+            mclipnode_t n = c;
+            n.planenum    = c.planenum + planeBase[static_cast<za::SizeT>(items[i])];
+            for (int side = 0; side < 2; side++)
+            {
+                const int ch     = c.children[side];
+                n.children[side] = ch >= 0 ? ch + base[i] : ch == CONTENTS_EMPTY ? next : ch;
+            }
+            out.pushBack(n);
+        }
+    }
+    return items.empty() ? CONTENTS_EMPTY : base[0];
+}
+
+// merge's tree of hull `h`: an axial plane at the median of the items' centres along their widest spread, the items
+// meeting each side (bounds lo..hi, grown by the hull's box) below it, down to a few a leaf (their chains).
+int splits(const za::Vector<const Built*>& parts,
+           const za::Vector<int>&          planeBase,
+           int                             h,
+           const za::Vector<int>&          items,
+           const za::Vector<glm::vec3>&    lo,
+           const za::Vector<glm::vec3>&    hi,
+           Built&                          out,
+           int                             depth)
+{
+    constexpr za::SizeT leafParts = 4;
+    if (items.size() <= leafParts || depth >= 32)
+    {
+        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+    }
+    glm::vec3 clo{1e30f}, chi{-1e30f};
+    for (const int i : items)
+    {
+        const glm::vec3 c = (lo[static_cast<za::SizeT>(i)] + hi[static_cast<za::SizeT>(i)]) * 0.5f;
+        clo               = glm::min(clo, c);
+        chi               = glm::max(chi, c);
+    }
+    const glm::vec3 spread = chi - clo;
+    const int       axis   = spread.x >= spread.y && spread.x >= spread.z ? 0 : spread.y >= spread.z ? 1 : 2;
+    if (spread[axis] < 1.f)
+    {
+        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+    }
+    za::Vector<float> centres;
+    for (const int i : items)
+    {
+        centres.pushBack((lo[static_cast<za::SizeT>(i)][axis] + hi[static_cast<za::SizeT>(i)][axis]) * 0.5f);
+    }
+    za::quickSort(centres.begin(), centres.end());
+    const float     split = za::floor(centres[centres.size() / 2]);
+    za::Vector<int> front, back;
+    for (const int i : items)
+    {
+        if (hi[static_cast<za::SizeT>(i)][axis] >= split)
+        {
+            front.pushBack(i);
+        }
+        if (lo[static_cast<za::SizeT>(i)][axis] <= split)
+        {
+            back.pushBack(i);
+        }
+    }
+    if (front.size() == items.size() || back.size() == items.size())
+    {
+        return chains(parts, planeBase, h, items, out.clipnodes[h]);
+    }
+    const int self = static_cast<int>(out.clipnodes[h].size());
+    out.clipnodes[h].pushBack(mclipnode_t{});
+    mplane_t p{};
+    p.normal[axis] = 1.f;
+    p.dist         = split;
+    p.type         = PLANE_X + axis;
+    p.signbits     = 0;
+    out.planes.pushBack(p);
+    const int    planenum = static_cast<int>(out.planes.size()) - 1;
+    const int    f        = splits(parts, planeBase, h, front, lo, hi, out, depth + 1);
+    const int    b        = splits(parts, planeBase, h, back, lo, hi, out, depth + 1);
+    mclipnode_t& n        = out.clipnodes[h][static_cast<za::SizeT>(self)];
+    n.planenum            = planenum;
+    n.children[0]         = f;
+    n.children[1]         = b;
+    return self;
+}
+} // namespace
+
+void merge(const za::Vector<const Built*>& parts, Built& out)
+{
+    out                   = Built{};
+    out.worldSpace        = true;
+    out.leafs[0].contents = CONTENTS_SOLID;
+    out.leafs[1].contents = CONTENTS_EMPTY;
+    za::Vector<int> planeBase, planeOf, texinfoOf;
+    glm::vec3       mins{1e30f}, maxs{-1e30f};
+    for (const Built* p : parts)
+    {
+        const int pb = static_cast<int>(out.planes.size()), vb = static_cast<int>(out.vertexes.size()),
+                  eb = static_cast<int>(out.edges.size()), sb = static_cast<int>(out.surfedges.size()),
+                  tb = static_cast<int>(out.texinfo.size()), xb = static_cast<int>(out.textures.size());
+        planeBase.pushBack(pb);
+        out.partTextures.pushBack(xb);
+        for (const mplane_t& pl : p->planes)
+        {
+            out.planes.pushBack(pl);
+        }
+        for (const mvertex_t& v : p->vertexes)
+        {
+            out.vertexes.pushBack(v);
+        }
+        for (medge_t e : p->edges)
+        {
+            e.v[0] += static_cast<unsigned>(vb);
+            e.v[1] += static_cast<unsigned>(vb);
+            out.edges.pushBack(e);
+        }
+        for (const int se : p->surfedges)
+        {
+            out.surfedges.pushBack(se >= 0 ? se + eb : se - eb);
+        }
+        for (texture_t* t : p->textures)
+        {
+            out.textures.pushBack(t);
+        }
+        for (mtexinfo_t ti : p->texinfo)
+        {
+            ti.texnum += xb;
+            out.texinfo.pushBack(ti);
+        }
+        for (za::SizeT k = 0; k < p->surfaces.size(); k++)
+        {
+            msurface_t s = p->surfaces[k];
+            s.firstedge += sb;
+            planeOf.pushBack(pb + static_cast<int>(s.plane - p->planes.data()));
+            texinfoOf.pushBack(tb + static_cast<int>(s.texinfo - p->texinfo.data()));
+            out.surfaces.pushBack(s);
+            out.surfaceFace.pushBack(p->surfaceFace[k]);
+        }
+        if (!p->surfaces.empty())
+        {
+            mins = glm::min(mins, p->origin + p->mins);
+            maxs = glm::max(maxs, p->origin + p->maxs);
+        }
+    }
+    if (out.surfaces.empty())
+    {
+        return;
+    }
+    out.mins              = mins;
+    out.maxs              = maxs;
+    const qmodel_t* world = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    za::Vector<int> items;
+    for (za::SizeT i = 0; i < parts.size(); i++)
+    {
+        items.pushBack(static_cast<int>(i));
+    }
+    for (int h = 0; h < 3; h++)
+    {
+        za::Vector<glm::vec3> lo, hi;
+        glm::vec3             cmins{0.f}, cmaxs{0.f};
+        if (h > 0 && world)
+        {
+            cmins = geom::vec(world->hulls[h].clip_mins);
+            cmaxs = geom::vec(world->hulls[h].clip_maxs);
+        }
+        za::Vector<int> solid;
+        for (za::SizeT i = 0; i < parts.size(); i++)
+        {
+            lo.pushBack(parts[i]->origin + parts[i]->mins - cmaxs - glm::vec3{1.f});
+            hi.pushBack(parts[i]->origin + parts[i]->maxs - cmins + glm::vec3{1.f});
+            if (!parts[i]->clipnodes[h].empty())
+            {
+                solid.pushBack(static_cast<int>(i));
+            }
+        }
+        (void)splits(parts, planeBase, h, solid, lo, hi, out, 0);
+    }
+    // (the pointers last: the planes and texinfo arrays are whole now)
+    for (za::SizeT k = 0; k < out.surfaces.size(); k++)
+    {
+        out.surfaces[k].plane   = &out.planes[static_cast<za::SizeT>(planeOf[k])];
+        out.surfaces[k].texinfo = &out.texinfo[static_cast<za::SizeT>(texinfoOf[k])];
+    }
+    for (mleaf_t& l : out.leafs)
+    {
+        l.visframe         = 0;
+        l.compressed_vis   = nullptr;
+        l.firstmarksurface = nullptr;
+        l.nummarksurfaces  = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            l.minmaxs[i]     = out.mins[i];
+            l.minmaxs[3 + i] = out.maxs[i];
+        }
+    }
 }
 
 // The empty model (a name whose brush is gone, or a save's: nothing solid, nothing drawn). Never freed.

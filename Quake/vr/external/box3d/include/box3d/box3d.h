@@ -956,6 +956,9 @@ B3_API b3ShapeId b3CreateBakedCompoundShape( b3BodyId bodyId, b3ShapeDef* def, c
 ///	@see b3Body_ApplyMassFromShapes
 B3_API void b3DestroyShape( b3ShapeId shapeId, bool updateBodyMass );
 
+/// QVR (local change, README.md): a static body's shape destroyed without waking the bodies touching it.
+B3_API void b3DestroyStaticShapeQuiet( b3ShapeId shapeId );
+
 /// Shape identifier validation. Provides validation for up to 64K allocations.
 B3_API bool b3Shape_IsValid( b3ShapeId id );
 

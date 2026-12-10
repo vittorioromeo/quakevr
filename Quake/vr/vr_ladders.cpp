@@ -31,6 +31,7 @@
 #include "vr_climb.hpp"
 #include "vr_coil.hpp"
 #include "vr_engine_server.hpp"
+#include "vr_geomod.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
@@ -540,9 +541,12 @@ void keep(int num, edict_t* e, const Pose& s)
         laddersState.built.pushBack(Built{num, false, false, s, s, 0});
         b = &laddersState.built.back();
         // (A saved game's, made again from its lines: they are where it is. One from before laddertex -- no brackets,
-        // the map's texture -- is made again.)
+        // the map's texture -- is made again. geomodcap2: one the carved world cut -- its rails and rungs in pieces,
+        // more or fewer than it is made of -- kept as saved, not made whole again.)
         const bool textured = lookTexture(lookOf(s.p.metal)) != nullptr;
-        if (brushCount(num) == brushesWanted(s.p) && (!textured || brushesLook(num, s.p.metal)))
+        const int  count    = brushCount(num);
+        if ((count == brushesWanted(s.p) || (count > 0 && geomod::boxCount() > 0)) &&
+            (!textured || brushesLook(num, s.p.metal)))
         {
             b->made = true;
             showBrushes(num, textured);

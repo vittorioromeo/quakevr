@@ -794,6 +794,7 @@ struct Replica
     bool                       live{false}; // the history all had (a late joiner throws no rubble for the old craters)
     za::U64                    bytes{0};
     za::Vector<entity_t>       ents;       // [brush id - 1]: its piece drawn
+    za::Vector<entity_t>       groupEnts;  // geomodcap2: a group's model drawn (a cell's world pieces as one)
     za::Vector<brushes::Brush> mismatched; // the last replay not the server's: its pieces (compared with the server's)
     za::U32                    mismatchedSeq{0};
 };
@@ -1512,7 +1513,8 @@ void addToScene()
     {
         qmodel_t* model = nullptr;
         glm::vec3 origin{0.f};
-        if (!geomod::isWorldPiece(b.group) || cl_numvisedicts >= MAX_VISEDICTS || !brushes::modelOf(b.id, model, origin))
+        if (!geomod::isWorldPiece(b.group) || cl_numvisedicts >= MAX_VISEDICTS || brushes::inGroup(b.id) ||
+            !brushes::modelOf(b.id, model, origin))
         {
             return;
         }
@@ -1530,6 +1532,31 @@ void addToScene()
             e.origin[i] = origin[i];
             e.angles[i] = 0.f;
         }
+        cl_visedicts[cl_numvisedicts++] = &e;
+    });
+    // geomodcap2: the groups (a cell's world pieces as one model, at the origin), made here as the host makes them
+    za::SizeT groups = 0;
+    brushes::forEachGroupModel([&](qmodel_t*) { ++groups; });
+    if (replica.groupEnts.size() < groups)
+    {
+        replica.groupEnts.resize(groups);
+    }
+    za::SizeT k = 0;
+    brushes::forEachGroupModel([&](qmodel_t* model)
+    {
+        if (cl_numvisedicts >= MAX_VISEDICTS || k >= replica.groupEnts.size())
+        {
+            return;
+        }
+        entity_t& e = replica.groupEnts[k++];
+        if (e.model != model)
+        {
+            ZA_MEMSET(&e, 0, sizeof(e));
+        }
+        e.model                         = model;
+        e.colormap                      = vid.colormap;
+        e.alpha                         = ENTALPHA_DEFAULT;
+        e.scale                         = ENTSCALE_DEFAULT;
         cl_visedicts[cl_numvisedicts++] = &e;
     });
 }
