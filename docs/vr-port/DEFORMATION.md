@@ -553,3 +553,35 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Open:** a remote splitscreen client's second seat is not a replica (it gets the pieces as entities). The client
   trace in vr_trace.cpp (teleport aim, crosshair on a remote client) still meets the compiled world. A late joiner
   throws no rubble for the craters cut before he joined (Msg Live ends his history). Path 1's chunk walls and the toolgun's brushes are still not replicated (BRUSH_TOOL.md).
+
+## Path 3 floods: a crater that breaks into a liquid fills (2026-12-10, branch agent/geomodwater)
+
+- **What:** when a carve opens the world next to a liquid (water, slime, lava: the map's liquid leaves), the carved
+  space connected to it below that liquid's surface fills with it. Swimming, waterlevel, slime and lava damage, the
+  underwater tint, fog and warp all follow; its surface is drawn at the liquid's height with the liquid's own texture
+  and alignment. A new flood rises from its lowest cell to the surface over 0.8 s, the server splashing at the breach
+  (a big splash, then small ones with the water's sloshes, vr_water_sounds) while it rises. `vr_geomod_water.cpp/.hpp`.
+- **How:** worked out from the carved world alone, so the server, a remote client's replica and a loaded game all
+  have the same flood with nothing sent or saved. On an 8-unit grid: the carved cells (solid as compiled, open in the
+  hull's carve, in no world piece) of a box a liquid leaf meets (its BSP walked over the box) that touch the liquid
+  below its surface are the breach; a flood fill goes on through carved cells whose middle is under the surface. The
+  surface height is the liquid's compiled contents probed up from the breach. A point is liquid where its cell is
+  flooded (or, solid as compiled, a flooded cell's neighbour: the crater's rim) and it is under the (rising) surface:
+  `VR_GeomodPointContents` (the server's and the replica's contents and prediction) and `VR_LiquidContents` (a view in
+  a crater: its leaf solid as compiled). The surface: at each flooded height, the promoted world brushes' sections
+  less the world pieces' (the crater's exact outline), kept over flooded cells, both ways up, as brush models with
+  SURF_DRAWTURB faces in runtime brush slots (`brushes::takeRenderSlot`), drawn by the brush models' liquid pass
+  (refraction, waves, fresnel as the map's). The rise moves the model down and up (its entity origin).
+- **Rules:** never drains: a later carve only adds (the space it opens connected under the surface floods too, a
+  dry crater later joined to a flooded one included). Carved space next to open air under the surface (a wall blasted
+  through into a lower room) fills all the same, with no water face toward the air. Two liquids at different heights
+  reaching one crater: the first breach found (scan order) claims a cell. A flood is capped at 40000 cells. Worked out
+  once a crater's steps are all done (`blastcarve::pending`), not while a promote is staged; nothing near a liquid:
+  only the box's BSP walk.
+- **Cost (PC, one flood):** e1m1's pool wall (2611 cells, 4 polygons) 8-9 ms on the main thread, once per carve near
+  a liquid; slime and e1m2 craters 3-4 ms; a carve with no liquid in its box nothing measurable. Contents tests: a
+  bounds check without a flood near.
+- **Test:** `geomodwater_test.sh` (10/0) and `mp_test.py geomodwater` (10/0), see ROUND28 "geomodwater".
+- **Open:** the build is on the main thread (a Quest hitch of maybe 20-30 ms on a carve into water: unmeasured);
+  the world's geometric-wave mesh does not reach the flood's surface (flat, the shader's waves only); a flood's
+  surface takes runtime brush slots (one per ~40 polygons), from the same room as the toolgun's brushes.

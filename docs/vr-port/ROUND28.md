@@ -699,3 +699,20 @@ the closest valid spot in the direction of the player ... take into account the 
 - **Open:** no map here has a free-standing trigger_teleport, so the "beyond a teleporter, he arrives" trip is coded but
   unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
   doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
+
+## Blasting into water floods the crater (2026-12-10, branch agent/geomodwater)
+
+- **Asked:** "When a carve breaks into water, the crater space connected to it below the water's surface fills with
+  water ... with a short rise and splash particles + flowing sound". Done: water, slime and lava; DEFORMATION.md "Path
+  3 floods" has the design.
+- **Code:** `vr_geomod_water.cpp/.hpp` (the floods: grid flood fill, contents, surface models, rise and effects);
+  hooks in `VR_GeomodPointContents` (vr_geomod.cpp), `VR_LiquidContents` and `VR_WaterView` (vr_water.cpp: a flooded
+  crater's view is liquid and keeps its warp), `geomod::restoreAfterLoad` (settled after a load), the server frame end,
+  the view's scene, `VR_IsRuntimeBrushModel`/`VR_RuntimeBrushesUpload` (vr_brushes.cpp). New:
+  `brushes::takeRenderSlot/freeRenderSlot/slotEpoch`, `geomod::promotedList`, `physics::flowSound`,
+  `brushes::detail::clipWinding` declared. Debug: `vr_geomod_water [boxes]` (stats and hash; each box's liquid test).
+- **Test:** `bash Misc/quakevr/geomodwater_test.sh <agent> [--shots]` (vr_geomodwater_test.cpp): e1m1 pool wall
+  blasted: under the surface 1528/1528 carved points water, over it 826 air; the player swims in it; save and load:
+  the same flood (hash), settled; a dry wall far from liquid: no change; an e1m1 slime wall (two blasts): slime, he
+  swims, it hurts. `python Misc/quakevr/mp/mp_test.py geomodwater`: remote B's flood (from his replica) has the host's
+  hash and draws its surface. --shots: e1m2's pool wall before, rising, settled (flatscreen, fullbright).
