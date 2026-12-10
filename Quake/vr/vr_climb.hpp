@@ -41,6 +41,20 @@ void precache();
 // Server: `ent` grunts `choice` (gruntSample) at `volume` (0..1; 0 none), on its voice channel, if precached. True: heard.
 bool grunt(edict_t* ent, float choice, float volume);
 
+// Server (geomodledge's test, vr_geomodledge_test): what a grip of `ent`'s hand at `hand` would take now -- vr_climb_try's
+// search (Grab Leniency as set when `lenient`, else touching only; the head at the body's eyes, the hand still): false if
+// nothing. `hold` and `top` the hold's, `entNum` its brush model's entity (0: the world), `volume` a ladder volume's own
+// rung, `mantle` whether the mantle's search finds a way onto its top from where the body is (pmove::findMantle).
+struct TryHold
+{
+    glm::vec3 hold{0.f};
+    float     top{0.f};
+    int       entNum{0};
+    bool      volume{false};
+    bool      mantle{false};
+};
+bool tryHold(edict_t* ent, const glm::vec3& hand, bool lenient, TryHold& out);
+
 // Client: whether `hand` holds a ledge now (the server's holds, STAT_QVR_CLIMB): it is not free to take anything else
 // (a weapon's second grip, a hotspot).
 [[nodiscard]] bool holding(int hand);

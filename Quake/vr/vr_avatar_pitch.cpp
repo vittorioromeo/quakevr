@@ -165,7 +165,7 @@ constexpr float LEDGE_WATER_BELOW = 40.f; // units under the lip the water may s
         const float         t   = CLAMP(0.f, glm::dot(head - e.a, e.dir), e.len);
         const glm::vec3     lip = e.point(t);
         const float         d   = glm::distance(head, lip);
-        if (d > range || (best >= 0.f && d >= best))
+        if (d > range || (best >= 0.f && d >= best) || ledges::carvedAway(*m, lip))
         {
             continue;
         }
