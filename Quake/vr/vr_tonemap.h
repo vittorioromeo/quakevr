@@ -36,18 +36,24 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // (kw.y); the colour is scaled with it, keeping its hue and saturation (an orange light stays orange instead of
 // clipping to yellow), and past 1 it turns whiter with how much brighter than 1 it was (0.8 of the way to white at
 // the white point), so lava's hottest parts and a flash's core still look hot, yellow-white. QvrGrade: the colour
-// looked up in a 3D table (vr_grade), blended in by strength.
+// looked up in a 3D table (vr_grade), blended in by strength. QvrTonemapTo: the same curve reaching `hi` instead of 1
+// at the white point, whiter only past `hi` (flat HDR output, vr_flathdr.cpp: hi the screen's peak in Quake's gamma-
+// encoded units of paper white; hi 1 is QvrTonemap, the same operations).
 #define QVR_TONE_GLSL                                                                               \
-    "vec3 QvrTonemap(vec3 c, vec2 kw)\n"                                                            \
+    "vec3 QvrTonemapTo(vec3 c, vec2 kw, float hi)\n"                                                \
     "{\n"                                                                                           \
     "	float m = max(c.r, max(c.g, c.b));\n"                                                         \
     "	if (m <= kw.x)\n"                                                                             \
     "		return c;\n"                                                                                 \
-    "	float t = (m - kw.x) / (1.0 - kw.x);\n"                                                       \
-    "	float w = (kw.y - kw.x) / (1.0 - kw.x);\n"                                                    \
-    "	float top = kw.x + (1.0 - kw.x) * min(t * (1.0 + t / (w * w)) / (1.0 + t), 1.0);\n"           \
-    "	float over = clamp((m - 1.0) / (kw.y - 1.0), 0.0, 1.0);\n"                                    \
+    "	float t = (m - kw.x) / (hi - kw.x);\n"                                                        \
+    "	float w = (kw.y - kw.x) / (hi - kw.x);\n"                                                     \
+    "	float top = kw.x + (hi - kw.x) * min(t * (1.0 + t / (w * w)) / (1.0 + t), 1.0);\n"            \
+    "	float over = clamp((m - hi) / (kw.y - hi), 0.0, 1.0);\n"                                      \
     "	return mix(c * (top / m), vec3(top), over * 0.8);\n"                                          \
+    "}\n"                                                                                           \
+    "vec3 QvrTonemap(vec3 c, vec2 kw)\n"                                                            \
+    "{\n"                                                                                           \
+    "	return QvrTonemapTo(c, kw, 1.0);\n"                                                           \
     "}\n"                                                                                           \
     "vec3 QvrGrade(sampler3D lut, vec3 c, float strength)\n"                                        \
     "{\n"                                                                                           \

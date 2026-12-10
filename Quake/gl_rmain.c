@@ -2534,6 +2534,7 @@ void R_RenderView (void)
 	// QVR BEGIN: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_ProfileEnd (); // QVR
 	VR_FlatLookApply (); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
+	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
 	VR_DrawVisor (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: flatscreen play's visor HUD (vr/vr_visor.cpp)
 		gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height, r_refdef.vrect.width, r_refdef.vrect.height);
 	VR_DrawFlatCrosshair (GL_NeedsPostprocess () ? framebufs.composite.fbo : 0u, glx + r_refdef.vrect.x, // QVR: and its crosshair (vr/vr_flatxhair.cpp)

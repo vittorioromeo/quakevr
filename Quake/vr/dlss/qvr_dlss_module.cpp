@@ -49,6 +49,7 @@ struct FgFeature
 {
     Handle* handle = nullptr;
     int w = 0, h = 0, renderW = 0, renderH = 0;
+    int hdr = 0; // its backbuffer's format (QvrDlssFgEval.hdr)
 };
 
 struct Module
@@ -402,7 +403,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     Parameter* p = m.params;
     FgFeature& f = m.fg;
     const bool remake = !f.handle || f.w != e->width || f.h != e->height || f.renderW != e->renderWidth ||
-                        f.renderH != e->renderHeight;
+                        f.renderH != e->renderHeight || f.hdr != e->hdr;
     if(remake)
     {
         releaseFg();
@@ -410,7 +411,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         setUi("VisibilityNodeMask", 1);
         setUi("Width", static_cast<unsigned>(e->width));
         setUi("Height", static_cast<unsigned>(e->height));
-        setUi("DLSSG.BackbufferFormat", DXGI_FORMAT_R8G8B8A8_UNORM);
+        setUi("DLSSG.BackbufferFormat", e->hdr ? DXGI_FORMAT_R16G16B16A16_FLOAT : DXGI_FORMAT_R8G8B8A8_UNORM);
         setUi("DLSSG.InternalWidth", static_cast<unsigned>(e->renderWidth));
         setUi("DLSSG.InternalHeight", static_cast<unsigned>(e->renderHeight));
         setUi("DLSSG.DynamicResolution", 0);
@@ -425,6 +426,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
         f.h = e->height;
         f.renderW = e->renderWidth;
         f.renderH = e->renderHeight;
+        f.hdr = e->hdr;
     }
     ID3D12Resource* const reads[] = {static_cast<ID3D12Resource*>(e->backbuffer), static_cast<ID3D12Resource*>(e->hudless),
         static_cast<ID3D12Resource*>(e->depth), static_cast<ID3D12Resource*>(e->motion)};
@@ -483,7 +485,7 @@ int fgEvaluate(const QvrDlssFgEval* e, char* why, int whyLen)
     setF("DLSSG.CameraFar", e->farPlane);
     setF("DLSSG.CameraFOV", e->fovY);
     setF("DLSSG.CameraAspectRatio", e->aspect);
-    setUi("DLSSG.ColorBuffersHDR", 0);
+    setUi("DLSSG.ColorBuffersHDR", e->hdr ? 1 : 0); // (scRGB: linear, past 1)
     setUi("DLSSG.DepthInverted", e->depthInverted ? 1 : 0);
     setUi("DLSSG.CameraMotionIncluded", 1);
     setUi("DLSSG.Reset", remake || e->reset ? 1 : 0);

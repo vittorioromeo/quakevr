@@ -51,7 +51,7 @@ layout(location = 0) uniform vec4 Grade;  // strength (0: none), warmth, saturat
 layout(location = 1) uniform vec4 Grade2; // shadows, exposure, vignette (0: none), vignette size
 layout(location = 2) uniform vec4 Rect;   // the view's corner in the target, 1 / its width, 1 / its height
 layout(location = 3) uniform float GlowOn; // 1: Glow added (the strength in it)
-layout(location = 4) uniform vec4 Tone;    // 1: the float scene tone-mapped (vr_flat_tonemap), 2: kept past 1 (HDR output); knee, white point, HDR's emissive boost
+layout(location = 4) uniform vec4 Tone;    // the float scene tone-mapped (vr_flat_tonemap) up to this (1; HDR output: its peak, >= 1), 0: clamped; knee, white point, HDR's emissive boost
 layout(location = 5) uniform vec4 Visor;   // the zoom aim's visor look: strength (0: none), shimmer (1 engaging .. 0), -, width / height
 layout(location = 0) out vec4 Out;
 )" QVR_TONE_GLSL R"(
@@ -77,13 +77,13 @@ void main()
     }
     if (GlowOn > 0.0)
         c += texture(Glow, uv).rgb;
-    bool hdr = Tone.x > 1.5; // (HDR output: no roll-off here; the present's shoulder takes the top to the screen's peak)
-    vec3 c0 = hdr ? max(c, 0.0) : Tone.x > 0.0 ? QvrTonemap(max(c, 0.0), Tone.yz) : clamp(c, 0.0, 1.0); // as shown without the grade
+    float hi = max(Tone.x, 1.0); // the curve's top: 1, or HDR output's peak (the same curve under it: the SDR picture's colours)
+    vec3 c0 = Tone.x > 0.0 ? QvrTonemapTo(max(c, 0.0), Tone.yz, hi) : clamp(c, 0.0, 1.0); // as shown without the grade
     if (Grade.x > 0.0)
     {
         vec2 kw = Tone.x > 0.0 ? vec2(Tone.y, max(Tone.z, 1.25 * Grade2.y)) : vec2(0.7, max(1.5, 1.25 * Grade2.y));
-        vec3 g = hdr ? max(c, 0.0) * Grade2.y : QvrTonemap(max(c, 0.0) * Grade2.y, kw); // brightened, its top rolled off
-        vec3 past = hdr ? max(g - 1.0, 0.0) : vec3(0.0); // (HDR: what is past 1 kept through the grade's curves)
+        vec3 g = QvrTonemapTo(max(c, 0.0) * Grade2.y, kw, hi); // brightened, its top rolled off
+        vec3 past = max(g - 1.0, 0.0); // (HDR: what is past 1 kept through the grade's curves)
         g = clamp(g, 0.0, 1.0);
         float s = Grade2.x * 0.08;
         g = s < 0.0 ? max(g + s, 0.0) / (1.0 + s) : g + s * (1.0 - g);
@@ -98,7 +98,7 @@ void main()
         g = max(mix(vec3(l), g, Grade.z), 0.0);
         c0 = mix(c0, g, Grade.x);
     }
-    if (hdr && Tone.w > 0.0) // HDR's emissive boost: the scene's brightest (lamps, flashes, explosions) brighter still
+    if (Tone.w > 0.0) // HDR's emissive boost: the scene's brightest (lamps, flashes, explosions) brighter still
         c0 *= 1.0 + Tone.w * smoothstep(0.7, 1.5, max(c0.r, max(c0.g, c0.b)));
     c = c0;
     if (Grade2.z > 0.0)
@@ -230,9 +230,10 @@ void apply(int x, int y, int w, int h)
                      za::clamp(vr_flat_vignette_size.value, 0.05f, 1.f));
     GL_Uniform4fFunc(2, static_cast<float>(x), static_cast<float>(y), 1.f / w, 1.f / h);
     GL_Uniform1fFunc(3, glow ? 1.f : 0.f);
-    const bool hdr = tone && flathdr::on(); // (flathdr: the scene kept past 1 for the screen's own range)
+    // (flathdr: the curve's top the screen's peak, in Quake's gamma-encoded units of paper white)
+    const bool hdr = tone && flathdr::on();
     GL_Uniform4fFunc(4,
-                     hdr    ? 2.f
+                     hdr    ? flathdr::sceneTop()
                      : tone ? 1.f
                             : 0.f,
                      tonemap::knee,

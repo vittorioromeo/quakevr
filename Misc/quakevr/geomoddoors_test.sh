@@ -18,7 +18,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomoddoors_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;\
 $T rocketbitcheck;$T rebreak;vr_waitprint 1200 geomoddoors: debris gone;$T fade;$T sound;wait10;$T soundoff;wait10;\
 $T soundcheck;$T frame;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
@@ -31,5 +31,15 @@ log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;
 	-Filter "^geomoddoors" -QuitOn "geomoddoors_keyreal: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
 expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
+# Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
+log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
+	-Script "vr_geomod 1;map ad_sepulcher;wait15;god;notarget;vr_geomoddoors warm *4;vr_waitprint 900 geomoddoors: pieces' models ready;$T adbreak *4;vr_waitprint 1200 geomoddoors: bodies at rest;\
+$T rest;$T block;$T rebreak;vr_waitprint 1200 geomoddoors: debris gone;$T fade;$T count;save geomoddoors_ad;wait5;\
+map ad_sepulcher;wait15;load geomoddoors_ad;wait30;$T loaded;toggleconsole;quit" \
+	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
+echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
+for p in adbreak rest block rebreak fade count loaded; do
+	expect_verdict "$log" "geomoddoors_$p" "AD ad_sepulcher: vr_geomoddoors_test $p"
+done
 verdict
 exit $fail
