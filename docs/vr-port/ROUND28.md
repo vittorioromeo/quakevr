@@ -1353,3 +1353,24 @@ blown off while opening whirred forever.
   second break, debris gone).
 - **Not done**: `mp_test.py geomoddoors` still expects one body per leaf (its `same()` needs a per-piece match);
   `solidLeaves` in frac duplicates box3d_mesh's hull0 walk (should become one helper).
+
+geomoddoors2, second pass (the coordinator's follow-up):
+- **One hull0 walk**: `vr_hullleaves.hpp/.cpp` (`hullleaves::solidLeaves(model, regions)`, the model's bounds a unit
+  out first: `boundPlanes`) feeds both Box3D's mover hulls (vr_box3d_mesh.cpp) and the door pieces (frac's doorParts);
+  `box3d::detail::HalfSpace` is now its type.
+- **MP**: `mp_test.py geomoddoors` matches the pieces of both leaves by model name between host A, remote B and late
+  joiner C, each within 2 units once at rest, never a door entity; the second break and its debris show on B, and so
+  does the debris' fade; B walks into the doorway. 3/3 passes. It found a real bug: a client joining after a break
+  (its precache list holding pieces) had no `cl.worldmodel` yet while it loaded them (set once all are loaded) and
+  dropped with "Model ... not found": doorModel falls back to `cl.model_precache[1]` (the world, loaded first).
+- **At rest**: the watched pieces count as at rest when on the ground or still (< 4 u/s) for 0.5 s (a piece lying on
+  another isn't FL_ONGROUND: the MP test's wait timed out once).
+- **AD** (why whole bodies): `VR_LatePrecacheModel` (vr_progs.cpp) returns -1 unless `isVrProgs` (the progs have
+  `.handpos`), keeping stock Quake's no-precache-after-load rule for other progs' setmodel (pr_cmds.c). The late
+  precache message (VR_ServerFrameEnd's broadcast) and its client handling are this engine's whatever the progs, and
+  every client makes the pieces from their names, so an unguarded `VR_LatePrecacheEngineModel` for engine-made models
+  was tried: under AD the pieces were made and drawn. But AD's progs have no `.vr_rigid`, so there is no Box3D: a piece
+  is Quake's MOVETYPE_BOUNCE box (it doesn't turn), starting not solid (overlapping boxes would stick in the air) and
+  made SOLID_BBOX once it lands. In about half the runs all of *1's pieces froze mid-flight (velocity 0, not on the
+  ground; cause not found), so AD keeps whole bodies. The attempt is parked with its adblast/adrest test phases:
+  scratch/gd2_ad_pieces.patch, and git stash "AD pieces attempt".
