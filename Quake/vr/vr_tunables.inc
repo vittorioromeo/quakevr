@@ -218,6 +218,13 @@ QVR_TUNABLE(vr_finger_base_z, "0.0")
 // Play > Other
 QVR_TUNABLE(vr_maps_fetch, "1") // the index is fetched at start-up (0: never; a cached copy is still read). -nomapindex turns it off for one run
 
+// World > Carved World's Explosions (vr_blastcarve.cpp, vr_rubble.cpp)
+QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never smaller than this radius (units; smaller blasts: none)
+QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
+QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_max): a crater's 20-80 pieces never meet a full map half made
+QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
+QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+
 // Graphics > Other
 QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most

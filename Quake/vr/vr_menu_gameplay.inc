@@ -19,6 +19,12 @@
         header("Feel"),
         row(opt::vr_explosion_rumble),
         row(opt::vr_heartbeat),
+        header("Destructible Walls"),
+        row(opt::vr_geomod_explosions),
+        row(opt::vr_geomod_explosion_scale),
+        row(opt::vr_geomod_roughness),
+        row(opt::vr_geomod_rubble),
+        row(opt::vr_geomod_rubble_amount),
     };
 }
 

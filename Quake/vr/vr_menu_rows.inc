@@ -870,6 +870,26 @@ QVR_CYCLE_BYNAME(
     {2.f, "Disabled"})
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
+// vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp)
+QVR_TOGGLE_BYNAME(vr_geomod_explosions,
+                  "Explosions Carve Walls",
+                  "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "
+                  "holes you can see, shoot and walk through when big enough. Never walls with sky, nor doors or lifts.")
+QVR_SLIDER_BYNAME(vr_geomod_explosion_scale,
+                  "Crater Size",
+                  0.25f,
+                  2.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 4.f),
+                  "The craters' radius times this (a rocket's: 40 units, a metre). Bigger craters spend the map's room "
+                  "for carved pieces faster.")
+QVR_SLIDER_BYNAME(vr_geomod_roughness, "Crater Roughness", 0.f, 1.f, 0.05f, "%.2f", noExt, "How broken a crater's edge is: 0 a smooth faceted bowl, 1 rough rock.")
+QVR_TOGGLE_BYNAME(vr_geomod_rubble,
+                  "Crater Rubble",
+                  "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
+                  "puff of dust.")
+QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
 
 // vr_menu_gameplay.inc: pageEnemyShoves
 QVR_TOGGLE(vr_enemy_shove,

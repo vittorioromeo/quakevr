@@ -22,8 +22,9 @@ void registerCommands();
 // Cuts a sphere out of the world's destructible chunks at `origin` (world space) -- the explosions' carve, called
 // where a blast happens (the game's T_RadiusDamage). The radius is vr_deform_explosion_radius (0 or less: nothing is
 // carved, the code path is off); the cut is the same one the commands make (CSG tessellation, DEFORMATION.md §4). A
-// no-op without a local game.
-void carveSphereAt(const glm::vec3& origin);
+// no-op without a local game. The blast's sphere is recorded in the world-holes registry too (vr_worldholes.hpp);
+// `carveChunks` false: only that (the carved world's explosion, vr_blastcarve.hpp, cuts the chunks with the world).
+void carveSphereAt(const glm::vec3& origin, bool carveChunks = true);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The carve shapes and the CSG (DEFORMATION.md §4), shared with the carved world (vr_geomod.cpp).
@@ -73,12 +74,18 @@ struct WorldCarveStats
     int    pieces    = 0; // ... the runtime brushes made by the promotion
     int    bedrock   = 0; // ... of which bedrock (the void the map's walls enclose: drawn, never cut)
     int    cut       = 0; // runtime brushes the shape cut
-    int    made      = 0; // ... the brushes made in their place
+    int    made      = 0; // ... the brushes made in their place (-1: refused, they did not fit: nothing cut)
     double promoteMs = 0.0, cutMs = 0.0;
 };
 // False (nothing changed) without a local game, or when the promotion was refused (said on the console). The self-test
-// takes the two steps apart (`promoteStep`, `cutStep`).
-bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep = true, bool cutStep = true);
+// takes the two steps apart (`promoteStep`, `cutStep`), as the explosions do (one a frame: vr_blastcarve.cpp).
+// `facets`: the cut's polyhedron instead of shapeFacets(s, detail) (an explosion's rough crater), within `s`'s bounds.
+bool carveWorld(const Carve&                  s,
+                int                           detail,
+                WorldCarveStats&              st,
+                bool                          promoteStep = true,
+                bool                          cutStep     = true,
+                const za::Vector<FacetPlane>* facets      = nullptr);
 
 // The last vr_test_carve_world's shape and the point it was aimed at (the crosshair's: crosshair::target); false: none
 // this session (the self-test's aim phase).

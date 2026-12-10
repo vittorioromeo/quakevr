@@ -474,9 +474,9 @@ namespace
 // when the shape contains it whole). Returns how many chunks went; `piecesOut` counts the brushes made in their place.
 // The carved world's bedrock pieces (geomod::bedrockGroup: the void the map's walls enclose) are left whole; the pieces
 // keep their chunk's group (a world piece's stays one). All of it or nothing: 0 when the pieces would not fit.
-int carve(const Carve& s, int detail, int& piecesOut)
+// `facets`: the polyhedron cut (shapeFacets', or an explosion's rough one: vr_blastcarve.cpp), within `s`'s reach.
+int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
 {
-    const za::Vector<FacetPlane> facets = shapeFacets(s, detail);
     // The chunks to work on, collected first: forEach must not be edited under.
     za::Vector<int> targets;
     brushes::forEach([&](const brushes::Brush& b)
@@ -513,6 +513,7 @@ int carve(const Carve& s, int detail, int& piecesOut)
         Con_Printf("deform: not cut: its %d pieces do not fit (vr_brush_max %d)\n",
                    static_cast<int>(made.size()),
                    brushes::capacity());
+        piecesOut = -1; // (refused: WorldCarveStats::made -1)
         return 0;
     }
     for (const int id : cutIds)
@@ -524,6 +525,11 @@ int carve(const Carve& s, int detail, int& piecesOut)
         piecesOut += brushes::create(p) != 0 ? 1 : 0;
     }
     return static_cast<int>(cutIds.size());
+}
+
+int carve(const Carve& s, int detail, int& piecesOut)
+{
+    return carve(s, shapeFacets(s, detail), piecesOut);
 }
 
 [[nodiscard]] const char* shapeName(ShapeKind kind)
@@ -581,6 +587,7 @@ void carve_f(ShapeKind kind)
     const Carve s       = carveFromView(player, kind, radius, length);
     int         pieces  = 0;
     const int   removed = carve(s, detail, pieces);
+    pieces              = za::max(pieces, 0);
     if (kind == ShapeKind::Sphere)
     {
         Con_Printf("deform: carved %s r=%g at (%.0f %.0f %.0f) -- %d chunks cut into %d brushes\n",
@@ -752,7 +759,7 @@ bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt)
     return lastCarve.valid;
 }
 
-bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep)
+bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep, const za::Vector<FacetPlane>* facets)
 {
     st = WorldCarveStats{};
     if (!sv.active || !sv.worldmodel)
@@ -784,7 +791,7 @@ bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteSte
     {
         const double          t0 = Sys_DoubleTime();
         const progs::ServerVm vm;
-        st.cut   = carve(s, detail, st.made);
+        st.cut   = facets ? carve(s, *facets, st.made) : carve(s, detail, st.made);
         st.cutMs = (Sys_DoubleTime() - t0) * 1000.0;
     }
     return true;
@@ -803,7 +810,7 @@ void registerCommands()
 // vr_deform_explosion_radius (0 or less: the carve is off entirely). The same cut the commands make -- silent (a
 // blast is no console command to report from), at detail 2 (the commands' default fidelity). The blast's sphere is
 // also recorded in the world-holes registry (vr_worldholes.hpp), for the existing maps' overlay.
-void carveSphereAt(const glm::vec3& origin)
+void carveSphereAt(const glm::vec3& origin, bool carveChunks)
 {
     const double radius = static_cast<double>(vr_deform_explosion_radius.value);
     if (radius <= 0.0)
@@ -821,6 +828,10 @@ void carveSphereAt(const glm::vec3& origin)
     if (vr_worldholes.value != 0.f)
     {
         worldholes::add(origin, static_cast<float>(radius));
+    }
+    if (!carveChunks)
+    {
+        return; // (the carved world's explosion cuts the chunks with the world: vr_blastcarve.cpp)
     }
     const progs::ServerVm vm; // the server VM made current for the carve, as a console command's is
     Carve                 s;

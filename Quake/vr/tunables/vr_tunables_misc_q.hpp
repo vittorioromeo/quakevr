@@ -15,12 +15,12 @@ inline constexpr Tunable vr_quad_melee_damage{"vr_quad_melee_damage", "1.1", tun
 inline constexpr Tunable vr_quad_melee_range{"vr_quad_melee_range", "1", tunableValue("1")};
 inline constexpr Tunable vr_qc_scan_share{"vr_qc_scan_share", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3483]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_quad_glow = tunables[160];
-inline constexpr Tunable& vr_quad_glow_light = tunables[161];
-inline constexpr Tunable& vr_quad_melee_damage = tunables[1283];
-inline constexpr Tunable& vr_quad_melee_range = tunables[1284];
-inline constexpr Tunable& vr_qc_scan_share = tunables[1669];
+extern Tunable tunables[3488]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_quad_glow = tunables[165];
+inline constexpr Tunable& vr_quad_glow_light = tunables[166];
+inline constexpr Tunable& vr_quad_melee_damage = tunables[1288];
+inline constexpr Tunable& vr_quad_melee_range = tunables[1289];
+inline constexpr Tunable& vr_qc_scan_share = tunables[1674];
 #endif
 
 } // namespace qvr

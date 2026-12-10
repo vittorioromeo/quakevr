@@ -271,6 +271,8 @@
 #include "vr_impacts.hpp"
 #include "vr_autopump.hpp"
 #include "vr_explosiondebris.hpp"
+#include "vr_rubble.hpp"
+#include "vr_geomodx_test.hpp"
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
 #include "vr_amb_flies.hpp"
@@ -2400,6 +2402,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
     {"explosion debris", explosiondebris::prepare},
+    {"crater rubble", rubble::prepare}, // (the last map's rubble gone)
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
     {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)
@@ -2695,6 +2698,7 @@ extern "C" void VR_Init()
     deform::registerCommands();     // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
     worldholes::registerCommands(); // (the blast-carved spheres: vr_worldholes_test, vr_worldholes_dump)
     geomod::registerCommands();     // (the carved world: vr_geomod_test, vr_geomod_dump)
+    geomodx::registerCommands();    // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     ladders::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);

@@ -1969,6 +1969,19 @@ bool worldSolid(int                                                             
     return true;
 }
 
+bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi)
+{
+    const Brushes* b = serverBrushes();
+    if (!b || i < 0 || i >= static_cast<int>(carved.numBrushes))
+    {
+        return false;
+    }
+    const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+    lo              = glm::dvec3{br.mins};
+    hi              = glm::dvec3{br.maxs};
+    return true;
+}
+
 int worldSolidAt(const glm::dvec3& p, int& contents)
 {
     const Brushes* b = serverBrushes();

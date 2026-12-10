@@ -572,10 +572,8 @@ void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
         {
             continue;
         }
-        int        contents = 0;
         glm::dvec3 blo{}, bhi{};
-        if (hull::worldSolid(i, contents, blo, bhi, [](const glm::dvec3&, double, const glm::dvec3*, int) {}) &&
-            overlaps(blo, bhi, lo, hi))
+        if (hull::worldSolidBounds(i, blo, bhi) && overlaps(blo, bhi, lo, hi))
         {
             out.pushBack(i);
         }
@@ -743,6 +741,26 @@ void box(int i, glm::vec3& lo, glm::vec3& hi)
 unsigned version()
 {
     return state.version;
+}
+
+bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    if (!serverReady())
+    {
+        return false;
+    }
+    ensureClassified();
+    const int n = hull::worldSolidCount();
+    for (int i = 0; i < n; ++i)
+    {
+        glm::dvec3 blo{}, bhi{};
+        if (state.kind[static_cast<za::SizeT>(i)] == skyKind && hull::worldSolidBounds(i, blo, bhi) &&
+            overlaps(blo, bhi, lo, hi))
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 int kindOf(int worldBrush)

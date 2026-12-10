@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "q_types.h"
+#include "vr_rubble.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -536,6 +537,10 @@ extern "C" byte* VR_LoadModelFile(const char* name, unsigned int* path_id)
 // stands still). Nothing of id's is written anywhere: it is made as the model loads, from the game's own file.
 extern "C" byte* VR_DerivedModelFile(const char* name, unsigned int* path_id)
 {
+    if (byte* chunk = rubble::derivedFile(name, path_id))
+    {
+        return chunk;
+    } // (a crater's rubble: vr_rubble.cpp)
     if (byte* plate = agarmor::derivedFile(name, path_id))
     {
         return plate;

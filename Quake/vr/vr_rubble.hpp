@@ -1,0 +1,35 @@
+// vr_rubble.hpp -- a crater's rubble (the carved world's explosions, vr_blastcarve.hpp): chunks of the carved wall's
+// own stone thrown out of the crater -- falling at the world's gravity, bouncing off the level (worldtrace::move: the
+// local server's carved world while hosting), tumbling, settling on the floor, fading out after vr_geomod_rubble_life
+// -- and a puff of dust (particles' WallDust) over the crater. The client's own: no entities, no network; at most
+// vr_geomod_rubble_max at once (the oldest go first), resting ones cost no traces.
+//
+// The chunks are alias models made in memory, one a texture ("progs/vr_rubble.mdl#<texture>", Mod_LoadModel's
+// VR_DerivedModelFile): six irregular blocks (frames: each corner of a cube pushed about, its proportions varied), the
+// skin the world texture's own pixels (the map's palette indices), each face a different patch of it at the world's
+// texel size. Made at the first crater in that texture, then kept as any model.
+#pragma once
+
+#include <glm/vec3.hpp>
+#include "q_defs.h"
+#include "Zancle/Base/IntTypes.hpp"
+
+namespace qvr::rubble
+{
+
+// `count` chunks of `texture` (one of the map's) thrown out of a crater whose opening is at `at`, its surface facing
+// `normal`, `radius` its size; dust over it. The stream from `seed`. Nothing with vr_geomod_rubble 0 or no map.
+void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, int count, za::U32 seed);
+
+void frame();   // each frame (the view's effects): moved, settled, faded, added to the scene
+void prepare(); // a map's load: the last one's gone
+void clear();   // every chunk gone now (Debug > Cheats' cleanups)
+
+[[nodiscard]] int liveCount();   // chunks now
+[[nodiscard]] int movingCount(); // ... of which not settled
+[[nodiscard]] int thrownCount(); // thrown since the game started (the self-test)
+
+// Mod_LoadModel (VR_DerivedModelFile): "progs/vr_rubble.mdl#<texture>"'s file, or null (another name, no such texture).
+[[nodiscard]] byte* derivedFile(const char* name, unsigned int* path_id);
+
+} // namespace qvr::rubble
