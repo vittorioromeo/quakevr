@@ -2074,7 +2074,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
             pieces);
         if (vr_debug_box3d.value >= 2.f) // (geomodperf4: which bodies are awake, and their contacts)
         {
-            int awake[9]{}, contacts[9]{}, gibs = 0, gibContacts = 0;
+            int awake[9]{}, contacts[9]{}, gibs = 0, gibContacts = 0, gibsStill = 0;
             for (const Slot& s : world->slots)
             {
                 if (s.kind == Kind::None || B3_IS_NULL(s.body) || !b3Body_IsAwake(s.body))
@@ -2086,14 +2086,16 @@ extern "C" void VR_PhysicsFrameEnd(void)
                 contacts[k] += b3Body_GetContactCapacity(s.body);
                 gibs += s.gib ? 1 : 0;
                 gibContacts += s.gib ? b3Body_GetContactCapacity(s.body) : 0;
+                gibsStill += s.gib && b3Length(b3Body_GetLinearVelocity(s.body)) < 0.05f ? 1 : 0; // (resting, yet awake)
             }
             Con_Printf(
-                "box3d: awake (contacts): prop %d (%d; gibs %d (%d)), mover %d (%d), actor %d (%d), corpse %d (%d), "
+                "box3d: awake (contacts): prop %d (%d; gibs %d (%d), %d of them still), mover %d (%d), actor %d (%d), corpse %d (%d), "
                 "fixture %d (%d), held %d, player %d; %d ragdolls\n",
                 awake[static_cast<int>(Kind::Prop)],
                 contacts[static_cast<int>(Kind::Prop)],
                 gibs,
                 gibContacts,
+                gibsStill,
                 awake[static_cast<int>(Kind::Mover)],
                 contacts[static_cast<int>(Kind::Mover)],
                 awake[static_cast<int>(Kind::Actor)],
@@ -2105,6 +2107,25 @@ extern "C" void VR_PhysicsFrameEnd(void)
                 awake[static_cast<int>(Kind::Held)],
                 awake[static_cast<int>(Kind::Player)],
                 static_cast<int>(world->ragdolls.size()));
+            int colored = 0;
+            for (int i = 0; i + 1 < B3_GRAPH_COLOR_COUNT; ++i)
+            {
+                colored += c.colorCounts[i];
+            }
+            Con_Printf(
+                "box3d: constraints: %d colored, %d overflow (one thread); manifolds a contact 1..8: %d %d %d %d %d "
+                "%d %d %d; %d awake contacts\n",
+                colored,
+                c.colorCounts[B3_GRAPH_COLOR_COUNT - 1],
+                c.manifoldCounts[0],
+                c.manifoldCounts[1],
+                c.manifoldCounts[2],
+                c.manifoldCounts[3],
+                c.manifoldCounts[4],
+                c.manifoldCounts[5],
+                c.manifoldCounts[6],
+                c.manifoldCounts[7],
+                c.awakeContactCount);
         }
     }
 
