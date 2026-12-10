@@ -189,42 +189,33 @@
     "	#define QVR_PDO 0\n"                                                               \
     "#endif\n"
 
-// The blast-carved spheres (the hybrid's overlay half, vr/vr_worldholes.cpp): a blast records a sphere in the world's
-// existing geometry, and the solid world's fragments inside one are discarded -- the hole. The buffer (binding 11 --
-// the alias shaders' PoseFracBuffer is the slot's other reader, bound for the models' draws after the world's, the
-// same sharing as the recolour masks' 4 and the decals'; the world's path never binds 11, while 7 is the gather's
-// remap, the array items and the casters' FaceBuffer): the count, then three pad uints so the vec4s start 16-aligned
-// (std430), then the spheres' centre and radius (xyz, w). Bound per world draw (VR_WorldHolesBind, r_world.c); the
-// count is 0 when no blast has gone off, and the loop runs no time. After the spheres, hole_boxes boxes (lo, hi: two
-// vec4s each): the carved world's promoted boxes (Path 3, vr/vr_geomod.cpp), where the world's own faces give way to
-// the runtime brushes promoted from them.
+// The carved world's promoted boxes (Path 3, vr/vr_geomod.cpp; the buffer: vr/vr_geomod_draw.cpp), where the world's
+// own faces give way to the runtime brushes promoted from them. The buffer (binding 11 -- the alias shaders'
+// PoseFracBuffer is the slot's other reader, bound for the models' draws after the world's, the same sharing as the
+// recolour masks' 4 and the decals'; the world's path never binds 11, while 7 is the gather's remap, the array items
+// and the casters' FaceBuffer): the boxes' count, then three pad uints so the vec4s start 16-aligned (std430), then
+// each box's lo and hi (two vec4s). Bound per world draw (VR_GeomodBoxesBind, r_world.c); the count is 0 while nothing
+// is carved (vr_geomod 0's case), and the loop runs no time. (geomodflag: the blast-carved spheres that came first in
+// it, Path 2, are removed; the branch parked/worldholes keeps them.)
 #define QVR_WORLD_HOLES_BUFFER                                              \
     "layout(std430, binding=11) restrict readonly buffer WorldHoleBuffer\n" \
     "{\n"                                                                   \
-    "	uint hole_count;\n"                                                   \
     "	uint hole_boxes;\n"                                                   \
-    "	uint hole_pad1, hole_pad2;\n"                                         \
+    "	uint hole_pad0, hole_pad1, hole_pad2;\n"                              \
     "	vec4 holes[];\n"                                                      \
     "};\n"
 
-// The discard itself: a fragment whose world position (in_pos, the world vertex shader's) is inside any sphere; or one
-// of the world's own faces (QVR_CF_WORLD_STATIC: not a brush model's, so not the promoted brushes') inside a carved
-// box. The shaders take their derivatives before any discard (world_fragment_shader's dpdx/dpdy's comment); this is the
-// discard's place: after them, before any texture read.
-#define QVR_WORLD_HOLES_DISCARD                                      \
-    "	for (uint i = 0; i < hole_count; ++i)\n"                       \
-    "	{\n"                                                           \
-    "		vec3 hole_delta = in_pos - holes[i].xyz;\n"                   \
-    "		if (dot(hole_delta, hole_delta) < holes[i].w * holes[i].w)\n" \
-    "			discard;\n"                                                  \
-    "	}\n"                                                           \
-    "	if ((in_flags & QVR_CF_WORLD_STATIC) != 0u)\n"                 \
-    "		for (uint i = 0u; i < hole_boxes; ++i)\n"                     \
-    "		{\n"                                                          \
-    "			uint hole_box = hole_count + 2u * i;\n"                      \
-    "			if (all(greaterThan(in_pos, holes[hole_box].xyz)) &&\n"      \
-    "				all(lessThan(in_pos, holes[hole_box + 1u].xyz)))\n"         \
-    "				discard;\n"                                                 \
+// The discard itself: one of the world's own faces (QVR_CF_WORLD_STATIC: not a brush model's, so not the promoted
+// brushes') whose world position (in_pos, the world vertex shader's) is inside a carved box. The shaders take their
+// derivatives before any discard (world_fragment_shader's dpdx/dpdy's comment); this is the discard's place: after
+// them, before any texture read.
+#define QVR_WORLD_HOLES_DISCARD                               \
+    "	if ((in_flags & QVR_CF_WORLD_STATIC) != 0u)\n"          \
+    "		for (uint i = 0u; i < hole_boxes; ++i)\n"              \
+    "		{\n"                                                   \
+    "			if (all(greaterThan(in_pos, holes[2u * i].xyz)) &&\n" \
+    "				all(lessThan(in_pos, holes[2u * i + 1u].xyz)))\n"    \
+    "				discard;\n"                                          \
     "		}\n"
 
 // the opaque world's depth pre-pass with pixel depth offset (glprogs.world_depth_pdo, r_world.c): the shading pass

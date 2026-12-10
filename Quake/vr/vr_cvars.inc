@@ -2512,25 +2512,16 @@ QVR_CVAR(vr_explosion_debris_max, "96", CVAR_ARCHIVE) // oldest retired first, h
 QVR_CVAR(vr_explosion_debris_mp_max, "24", CVAR_ARCHIVE) // most at once in multiplayer (server entities: each in sight costs every remote client's datagram about 26 bytes a frame while it lives); -1: as in single player (vr_explosion_debris_max), 0: none
 QVR_CVAR(vr_explosion_debris_trail, "1", CVAR_ARCHIVE) // trail density, 0 off
 QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunks, cap 16 of the shared dlights
-// World deformation (vr_deform.cpp; docs/vr-port/DEFORMATION.md): a blast -- any T_RadiusDamage, a grenade's, a
-// rocket's, a monster's -- carves a sphere out of the world's destructible chunks at its point of impact. The
-// sphere's radius; 0 (or less): the carve is off entirely.
-QVR_CVAR(vr_deform_explosion_radius, "36", CVAR_ARCHIVE)
-// World holes (vr_worldholes.cpp; docs/vr-port/DEFORMATION-RESEARCH.md's hybrid): the blast also records a sphere
-// in the world's existing geometry -- the renderer discards the world's fragments inside a sphere and collision
-// lets them pass -- so explosions crater the maps built before the destructible chunks. 1: blasts record their
-// spheres; 0 (default since geomodA, 2026-12-10: the passable 2D cutouts are superseded by the carved world, Path 3,
-// vr_geomod.cpp; the code stays until that is proven): they don't (the chunks' carve above still runs).
-QVR_CVAR(vr_worldholes, "0", CVAR_ARCHIVE)
-// The most spheres recorded at once (the registry's storage holds 256); a blast past the cap is not recorded (the
-// chunks' carve still runs).
-QVR_CVAR(vr_worldholes_max, "128", CVAR_ARCHIVE)
-// The recorded spheres' wireframes (three great circles each), over the scene.
-QVR_CVAR(vr_worldholes_debug, "0", CVAR_NONE)
-// The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"): every T_RadiusDamage blast next
-// to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough crater there, its radius
-// from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush models. 0: none (the
-// chunks' carve above, vr_deform_explosion_radius, then runs as before).
+// The destructible world, experimental (geomodflag, 2026-12-10; Advanced Settings > World > Destructible World;
+// docs/vr-port/DEFORMATION.md): 1: explosions carve the map's walls, floors and ceilings and the destructible chunks
+// (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0 (default):
+// as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
+// craters are restored either way (its pieces are in the save; the world as it was saved).
+QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE)
+// The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"), under vr_geomod: every
+// T_RadiusDamage blast next to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough
+// crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush
+// models. 0: none.
 QVR_CVAR(vr_geomod_explosions, "1", CVAR_ARCHIVE)
 // The craters' size: their radius (a rocket's 120 damage: 40 units) times this.
 QVR_CVAR(vr_geomod_explosion_scale, "1", CVAR_ARCHIVE)

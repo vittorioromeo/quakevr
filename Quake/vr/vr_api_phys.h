@@ -179,12 +179,6 @@ extern "C"
                        const float*    boxmaxs,
                        const float*    end,
                        trace_t* trace); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
-    // The blast-carved spheres (vr_worldholes.cpp). SV_PointContents reads empty within one (read-only, any thread:
-    // the hull's traces run on the game's thread pool too, vr/vr_ledges.cpp). A trace that stopped on BSP geometry a
-    // sphere carved walks the crater instead (VR_WorldHolesWalk): the wall crossing is resolved against the sphere's
-    // analytic reach -- never by re-tracing the un-carved hull, which still stands there -- and the move resumes only
-    // from strictly behind the wall, where the hull is genuinely open. Main thread (SV_Move); the walk builds its
-    // record from the trace's exact hit and probes the wall's thickness, so it is not cached.
     // The carved world (Path 3, vr_geomod.cpp): a world trace whose box reaches a promoted box meets the world's
     // brushes less the promoted ones (the promoted runtime brushes meet it as entities): nonzero if it traced
     // (SV_Move's world clip, its zero-length moves too); 0: the compiled hull, as ever. Main thread.
@@ -192,29 +186,6 @@ extern "C"
     // SV_PointContents inside a promoted box: nonzero with *contents set (solid within a promoted piece or what is left
     // of the world's own brushes there, else the leaf's own contents; empty in the crater). Main thread.
     int VR_GeomodPointContents(const float* p, int* contents);
-    int VR_WorldHolesAt(const float* p); // 1 if p sits inside a live sphere, else 0
-    // 1 if p is within (radius + margin) of a live sphere's centre -- the crater's region, generously. SV_MoveHoles
-    // uses it for a buried box (startsolid): the hull is never carved, so a box sliding out of a crater reads buried
-    // even at its mouth (its centre just outside the sphere, its body still in the lip hull); near one, by its own
-    // half-diagonal, it is let through rather than frozen there. Only a box far from every sphere is stuck for good.
-    int VR_WorldHolesNear(const float* p, float margin);
-    // The Q3-style wall carve (the HM1 collision fix). A trace stopped on BSP geometry: walk the box from the hit
-    // through the crater the sphere(s) carve there. Returns 1 -- passable, *resumeDist is the distance along the move
-    // to resume a fresh trace from (strictly behind the wall; >= the move's length: the move completes through the
-    // hole). 0 -- blocked, *stopDist is where the box stops and *exitNormal the crater's exit normal. -1 -- not a
-    // carved wall, or blocked at the hit: leave the caller's trace as it is. Main thread only (SV_Move).
-    int VR_WorldHolesWalk(
-        const float* start,
-        const float* mins,
-        const float* maxs,
-        const float* end,
-        float        hitFraction,
-        const float* hitPoint,
-        const float* hitNormal,
-        float        hitDist,
-        float*       exitNormal,
-        float*       resumeDist,
-        float*       stopDist);
     int VR_HullEntBox(
         struct edict_s* passedict,
         const float*    mins,

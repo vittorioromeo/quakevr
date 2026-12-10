@@ -162,7 +162,7 @@ gl-program-no-twin Quake/vr/vr_dlssfg.cpp 1  # flat DLSS Frame Generation: a com
 gl-program-no-twin Quake/vr/vr_spacewarp.cpp 1  # SpaceWarp: a fullscreen pass per eye into the runtime's motion and depth images (never multiview: the eyes are two passes under it)
 gl-program-no-twin Quake/vr/vr_upscale.cpp 7  # FSR/NIS upscaling and compose: post on each eye's image (NIS is compute)
 gl-program-no-twin Quake/vr/vr_envmap.cpp 1  # environment map capture: a probe's cube faces, not an eye's view
-gl-program-no-twin Quake/vr/vr_lighting.cpp 2  # shadow maps' depth: the light's views, not an eye's
+gl-program-no-twin Quake/vr/vr_lighting.cpp 4  # shadow maps' depth: the light's views, not an eye's (and their carved world's discard twins, geomodphys)
 gl-program-no-twin Quake/vr/vr_permdecals.cpp 2  # permanent decals' atlas bake: texture space, not an eye's view
 gl-program-no-twin Quake/vr/vr_stereo.cpp 2  # the desktop mirror window: per eye for good; precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_foveated.cpp 2  # foveation's debug overlay (debug only); precompilePrograms makes it at start-up too

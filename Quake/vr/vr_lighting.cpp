@@ -19,6 +19,8 @@
 #include "vr_flashlight.hpp"
 #include "vr_grass.hpp"
 #include "vr_ropeshadow.hpp"
+#include "vr_geomod.hpp"
+#include "vr_glsl_surface.h"
 #include "cvars/vr_cvars_flashlight.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -39,6 +41,7 @@
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/matrix.hpp>
 #include <glm/trigonometric.hpp>
@@ -123,6 +126,10 @@ constexpr Face faces[6] = {
 
 GLuint depthProgram        = 0;
 GLuint depthLayeredProgram = 0; // vr_shadow_layered's (gl_viewport_layer_able)
+// geomodphys: the world's casters with the carved world's discard (QVR_WORLD_HOLES_DISCARD: the world's own faces
+// inside a promoted box, as its drawn pass discards them), for a light that reaches a box; the same depth elsewhere.
+GLuint depthHolesProgram        = 0; // seat-shared: the GL context's (one for every seat)
+GLuint depthHolesLayeredProgram = 0; // seat-shared: the GL context's
 
 using DepthTarget = gfx::RenderTarget;
 
@@ -143,18 +150,40 @@ bool ensureProgram()
     {
         return true;
     }
-    static constexpr const char* vs = R"(#version 430
+    // (QVR_HOLES: the world's position on to holesFs, the carved world's discard)
+    static constexpr const char* vsBody = R"(
 layout(location = 0) uniform mat4 MVP;
 layout(location = 4) uniform vec4 ClipPlane;
 layout(location = 0) in vec3 Pos;
+#ifdef QVR_HOLES
+out vec3 in_pos;
+#endif
 void main()
 {
     gl_Position = MVP * vec4(Pos, 1.0);
     gl_ClipDistance[0] = dot(ClipPlane, vec4(Pos, 1.0));
+#ifdef QVR_HOLES
+    in_pos = Pos;
+#endif
 }
 )";
-    depthProgram                    = gfx::glProgram(vs, nullptr, "vr shadow depth");
+    // (the world's casters only: their positions are the world's; QVR_CF_WORLD_STATIC always theirs)
+    static constexpr const char* holesFs = "#version 430\n" QVR_WORLD_HOLES_BUFFER
+                                           "const uint QVR_CF_WORLD_STATIC = 0x40000000u;\n"
+                                           "const uint in_flags = QVR_CF_WORLD_STATIC;\n"
+                                           "in vec3 in_pos;\n"
+                                           "void main()\n"
+                                           "{\n" QVR_WORLD_HOLES_DISCARD "}\n";
+    char                         vs[1024];
+    q_snprintf(vs, sizeof(vs), "#version 430\n%s", vsBody);
+    depthProgram = gfx::glProgram(vs, nullptr, "vr shadow depth");
     gfx::ownDeferred(depthProgram, nullptr); // (no flag: asked again at its next use, as a failed make was)
+    if (depthProgram && !depthHolesProgram)
+    {
+        q_snprintf(vs, sizeof(vs), "#version 430\n#define QVR_HOLES\n%s", vsBody);
+        depthHolesProgram = gfx::glProgram(vs, holesFs, "vr shadow depth holes");
+        gfx::ownDeferred(depthHolesProgram, nullptr);
+    }
     if (depthProgram && gl_viewport_layer_able && !depthLayeredProgram)
     {
         // The world's and the brush casters' for vr_shadow_layered: a draw's (Entry >> 3) matrices into the face (Entry
@@ -173,6 +202,9 @@ layout(std430, binding = 7) restrict readonly buffer DrawBuffer
 };
 layout(location = 0) in uint Entry;
 layout(location = 1) in vec3 Pos;
+#ifdef QVR_HOLES
+out vec3 in_pos;
+#endif
 void main()
 {
     uint face = Entry & 7u;
@@ -180,9 +212,12 @@ void main()
     gl_Position = draws[draw].MVP[face] * vec4(Pos, 1.0);
     gl_ClipDistance[0] = dot(draws[draw].ClipPlane, vec4(Pos, 1.0));
     gl_ViewportIndex = int(face);
+#ifdef QVR_HOLES
+    in_pos = Pos;
+#endif
 }
 )";
-        char                         source[1024];
+        char                         source[1536];
         q_snprintf(source,
                    sizeof(source),
                    "#version 430\n#extension %s : require\n%s",
@@ -190,6 +225,13 @@ void main()
                    layeredBody);
         depthLayeredProgram = gfx::glProgram(source, nullptr, "vr shadow depth layered");
         gfx::ownDeferred(depthLayeredProgram, nullptr);
+        q_snprintf(source,
+                   sizeof(source),
+                   "#version 430\n#extension %s : require\n#define QVR_HOLES\n%s",
+                   extensions[za::clamp(gl_viewport_layer_able, 1, 3)],
+                   layeredBody);
+        depthHolesLayeredProgram = gfx::glProgram(source, holesFs, "vr shadow depth layered holes");
+        gfx::ownDeferred(depthHolesLayeredProgram, nullptr);
     }
     return depthProgram != 0;
 }
@@ -613,6 +655,33 @@ int   facesDrawn  = 0;
 int   modelsDrawn = 0; // model draws, over all faces
 float cpuMs       = 0.f;
 
+// geomodphys: the light being drawn reaches a carved box: its world casters are drawn with the discard
+// (depthHolesProgram), so its light goes through a hole and into a crater, and stops at what is left. No box (vr_geomod
+// 0's case): never. seat-shared: set by renderLight for its own draws.
+bool     worldHoles        = false; // seat-shared: set and read within one renderLight
+int      holesLights       = 0;     // seat-shared: lights drawn so, every seat's (lighting::carvedShadowLights)
+int      holesRedraws      = 0;     // seat-shared: map lights' cached world depth drawn again (carvedShadowRedraws)
+unsigned slotsCarveVersion = 0; // seat-shared: the boxes' version the map lights' cached depth (shared) was checked for
+
+[[nodiscard]] bool holesNear(const glm::vec3& p, float radius)
+{
+    if (!depthHolesProgram || geomod::boxCount() == 0)
+    {
+        return false;
+    }
+    for (int i = 0, n = geomod::boxCount(); i < n; i++)
+    {
+        glm::vec3 lo, hi;
+        geomod::box(i, lo, hi);
+        const glm::vec3 d = glm::max(lo - p, glm::max(glm::vec3{0.f}, p - hi));
+        if (glm::dot(d, d) <= radius * radius)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 glm::vec4 aliasShadowClip{0.f, 0.f, 0.f, 1.f};
 
 // questopt5-8: the plane each program was last sent this frame (VR_AliasShadowClip, direct-mapped by program name): the
@@ -825,11 +894,22 @@ void drawLayered(const glm::vec3&  light,
             GL_VertexAttribPointerFunc(1, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             GL_BindBuffer(GL_DRAW_INDIRECT_BUFFER, commandBuf);
-            GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES,
-                                             GL_UNSIGNED_INT,
-                                             commandOfs,
-                                             static_cast<GLsizei>(cs.commands.size()),
-                                             sizeof(IndirectCommand));
+            // geomodphys: the world's command (the first) with the carved world's discard, the brushes' as before
+            const za::SizeT holed = worldCount && worldHoles && depthHolesLayeredProgram ? 1 : 0;
+            if (holed)
+            {
+                GL_UseProgram(depthHolesLayeredProgram);
+                GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES, GL_UNSIGNED_INT, commandOfs, 1, sizeof(IndirectCommand));
+                GL_UseProgram(depthLayeredProgram);
+            }
+            if (cs.commands.size() > holed)
+            {
+                GL_MultiDrawElementsIndirectFunc(GL_TRIANGLES,
+                                                 GL_UNSIGNED_INT,
+                                                 commandOfs + holed * sizeof(IndirectCommand),
+                                                 static_cast<GLsizei>(cs.commands.size() - holed),
+                                                 sizeof(IndirectCommand));
+            }
         }
     }
 
@@ -992,6 +1072,12 @@ void renderLight(DepthTarget&      target,
         posed[i] = VR_AliasBonePoses(aliasCasters[i], nullptr) != 0;
     }
     avatar::shadowLight(light); // your body's head in this light's shadow (vr_shadow_head)
+    worldHoles = worldCount && holesNear(light, radius);
+    if (worldHoles)
+    {
+        VR_GeomodBoxesBind(); // (binding 11: the boxes, as the world's drawn pass reads them)
+        holesLights++;
+    }
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, target.fbo);
     const bool layered = layeredShadows();
@@ -1022,7 +1108,16 @@ void renderLight(DepthTarget&      target,
             GL_VertexAttribPointerFunc(0, 3, GL_FLOAT, GL_FALSE, sizeof(glvert_t), nullptr);
             GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibuf);
             const za::SizeT base = reinterpret_cast<za::UIntPtrT>(iofs) / sizeof(za::U32);
-            drawIndices(vp, base, worldCount, plane);
+            if (worldCount && worldHoles && depthHolesProgram) // (geomodphys: the carved world's discard)
+            {
+                GL_UseProgram(depthHolesProgram);
+                drawIndices(vp, base, worldCount, plane);
+                GL_UseProgram(depthProgram);
+            }
+            else
+            {
+                drawIndices(vp, base, worldCount, plane);
+            }
             for (za::SizeT i = 0; i < brushModels.size(); i++)
             {
                 drawIndices(vp * brushModels[i],
@@ -2263,6 +2358,15 @@ void layeredCheck(const Render& renderAll)
 
 } // namespace
 
+int lighting::carvedShadowLights()
+{
+    return holesLights;
+}
+int lighting::carvedShadowRedraws()
+{
+    return holesRedraws;
+}
+
 void lighting::readbackTest(int& passed, int& failed)
 {
     for (const DepthTarget* t : {&atlas, &staticAtlas})
@@ -2557,6 +2661,20 @@ extern "C" void VR_RenderShadowMaps(void)
         glEnable(GL_SCISSOR_TEST);
 
         profile::begin("map light world", true);
+        // geomodphys: a carve (the boxes' version) has the lights reaching a box drawn again, with the discard
+        if (geomod::version() != slotsCarveVersion)
+        {
+            slotsCarveVersion = geomod::version();
+            for (MapSlot& s : mapSlots)
+            {
+                if (s.cached && s.light >= 0 && s.light < static_cast<int>(lights.size()) &&
+                    holesNear(lights[s.light].pos, lights[s.light].value / lights[s.light].scale))
+                {
+                    s.cached = false;
+                    holesRedraws++;
+                }
+            }
+        }
         // Map lights' world depth, once per light (the world does not move).
         for (MapSlot& s : mapSlots)
         {

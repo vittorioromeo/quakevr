@@ -98,4 +98,10 @@ void readbackTest(int& passed, int& failed);
 // The load's prewarm (deeppc2): the shadow atlases made at the sizes the map's first shadow pass makes them at.
 void prepareShadows();
 
+// geomodphys: the shadow tiles drawn with the carved world's discard (a light reaching a carved box: its world casters
+// less the world's faces in the boxes), counted since the start; the map lights' cached world depth drawn again for a
+// new box (their tiles meeting it).
+[[nodiscard]] int carvedShadowLights();
+[[nodiscard]] int carvedShadowRedraws();
+
 } // namespace qvr::lighting

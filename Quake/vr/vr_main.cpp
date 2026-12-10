@@ -273,6 +273,7 @@
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
 #include "vr_geomodx_test.hpp"
+#include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_grass.hpp"
 #include "vr_amb_fx.hpp"
@@ -300,7 +301,6 @@
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
-#include "vr_worldholes.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_ladders.hpp"
@@ -2698,10 +2698,10 @@ extern "C" void VR_Init()
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
     deform::registerCommands();     // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
-    worldholes::registerCommands(); // (the blast-carved spheres: vr_worldholes_test, vr_worldholes_dump)
     geomod::registerCommands();     // (the carved world: vr_geomod_test, vr_geomod_dump)
     geomodnet::registerCommands();  // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     geomodx::registerCommands();    // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
+    geomodphys::registerCommands(); // (the carved world's physics, light, grass: vr_geomodphys_test)
     carveperf::registerCommands();  // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)

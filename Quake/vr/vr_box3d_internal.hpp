@@ -640,6 +640,13 @@ struct World
     float                   friction{-1.f}, restitution{-1.f};
     b3MeshData*             mesh{nullptr}; // (meshCache's)
     b3ShapeId               worldShape{b3_nullShapeId};
+    // geomodphys: the world's mesh less the carved world's boxes (vr_box3d_carve.cpp; null: none carved, `mesh` is
+    // the shape's), the boxes' version it was made for (geomod::version), and the next one made on the pool.
+    b3MeshData*               carvedMesh{nullptr};
+    unsigned                  carveVersion{0};
+    jobs::Future<b3MeshData*> carveJob;
+    unsigned                  carveJobVersion{0};
+    int                       carveFrames{0}; // the frames the job has run
     b3BodyId anchor{b3_nullBodyId}; // a static body without shapes at the origin: body A of the motion lock joints
     za::Vector<za::Pair<int, int>> impacts; // the step's touches (kept: no allocation a frame)
     za::Vector<Shock>  shocks; // props with a .vr_impact hitting something this frame (the hardest hit each)
@@ -1150,6 +1157,16 @@ struct PendingMesh
 inline PendingMesh        pendingMesh;
 void                      settleMesh();
 [[nodiscard]] b3MeshData* cachedWorldMesh(const qmodel_t* map, float m2u);
+
+// geomodphys (vr_box3d_carve.cpp): the carved world (vr_geomod.hpp) in the world's shape. The level's mesh less the
+// carved boxes (each triangle meeting one clipped to the parts outside every box; inside, the runtime brushes promoted
+// there collide as movers), made on the pool when the boxes change and put in the shape a frame later (the old
+// shape's bodies woken: a prop resting over a new hole falls in). carveFrame: each server frame after the world is
+// built; carveRelease: the world going (its job joined, its mesh freed after the world's shape went with it).
+// carvedMeshOf: the mesh itself (`boxes` lo, hi pairs in units), for the job and the tests.
+void                      carveFrame();
+void                      carveRelease();
+[[nodiscard]] b3MeshData* carvedMeshOf(const b3MeshData* base, const za::Vector<glm::dvec3>& boxes, float m2u);
 
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).

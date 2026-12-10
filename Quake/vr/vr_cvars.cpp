@@ -1391,6 +1391,12 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-10 (geomodflag): the world holes (Path 2, the blast-carved spheres) removed for the carved world (Path 3,
+    // under vr_geomod); the code is on the branch parked/worldholes (DEFORMATION.md)
+    "vr_worldholes",
+    "vr_worldholes_max",
+    "vr_worldholes_debug",
+    "vr_deform_explosion_radius",
     // 2026-12-09 (cleanup4, the two Family A keeps settled): the world's depth pre-pass retired with the pre-pass on
     // (the Quest 3 gib fight measured no gain without it, questperf), the models' frame cache retired with it off
     // (kept as made would need its light and wound parts made per frame anyway, questperf2)

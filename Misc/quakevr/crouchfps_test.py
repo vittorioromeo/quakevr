@@ -7,7 +7,8 @@ e3m1 at his save's spot (the Termination Central passage, 1976 -296), -flatscree
           ~1,300 lines three times a frame, and every one meets the world.
 Three of each, interleaved (open, wall, open, wall, ...), 150 frames each after 40 to settle; the profiler's CPU busy
 (vr_profile 1) per phase. Passes when the wall's median is within 50% of the open's (next before the fix: 17 ms against
-4, SV_MoveHoles probing the wall's thickness for every world hit, carved or not: vr_worldholes.cpp buildCarveRecord).
+4, SV_MoveHoles probing the wall's thickness for every world hit, carved or not: vr_worldholes.cpp buildCarveRecord;
+the world holes are removed since, geomodflag).
 A timing test: run it alone (its ratio is taken within one run, so a busy machine slows both phases alike).
 Then (flatsight1, ROUND28) the gun pose's wall searches, kept for the frame (vr_flat_wall_memo): crouched at the wall,
 still and then turning, each pose made both ways and compared (vr_flat_wall_memo 2): none differs, and the frame's

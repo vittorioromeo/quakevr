@@ -870,7 +870,12 @@ QVR_CYCLE_BYNAME(
     {2.f, "Disabled"})
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
-// vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp)
+// vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
+// (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
+QVR_TOGGLE_BYNAME(vr_geomod,
+                  "Destructible World (Experimental)",
+                  "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
+                  "shoot and walk through. Off: the world stays as Quake made it (a saved game's craters still load).")
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "

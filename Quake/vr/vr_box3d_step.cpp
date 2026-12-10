@@ -1953,6 +1953,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
             Con_Printf("box3d: world built in %.2f ms\n", (Sys_DoubleTime() - b0) * 1000.0);
         }
     }
+    carveFrame(); // (geomodphys: the carved world's boxes taken out of the level's mesh, vr_box3d_carve.cpp)
     const double       t0 = Sys_DoubleTime();
     World::FrameSample sample;
     updateSettings();

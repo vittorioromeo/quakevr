@@ -34,6 +34,7 @@
 #include "vr_random.hpp"
 #include "vr_rubble.hpp"
 #include "vr_trace.hpp"
+#include "vr_api_progs.h"
 #include "vr_blastcarve.hpp"
 
 namespace qvr::blastcarve
@@ -720,12 +721,16 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return Outcome::Off;
     }
+    if (!geomod::enabled())
+    {
+        ++state.stats.outcomes[static_cast<int>(Outcome::Off)];
+        return Outcome::Off; // (the destructible world off, vr_geomod 0: as 1.1)
+    }
     QVR_CARVE_PERF(Blast);
     const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
-    const bool      on = vr_geomod_explosions.value != 0.f;
-    deform::carveSphereAt(origin, false); // (the world-holes record only: on, the crater cuts the chunks too)
-    const auto done = [](Outcome o)
+    const bool      on   = vr_geomod_explosions.value != 0.f;
+    const auto      done = [](Outcome o)
     {
         ++state.stats.outcomes[static_cast<int>(o)];
         return o;
@@ -778,7 +783,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
 
 void serverFrame()
 {
-    if (vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
+    if (geomod::enabled() && vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
     {
         geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
     }
@@ -814,6 +819,11 @@ int pending()
     return static_cast<int>(state.queue.size());
 }
 
+int pendingStep()
+{
+    return state.queue.empty() ? -1 : static_cast<int>(state.queue[0]->step);
+}
+
 const Stats& stats()
 {
     return state.stats;
@@ -834,3 +844,15 @@ bool lastPlan(Plan& out)
 }
 
 } // namespace qvr::blastcarve
+
+// geomodsave: before a save's snapshot (host_cmd.c Host_SavegameRun: save, quicksave, the autosaves): the craters
+// under way and queued carved now, as their frames would have (the same steps in the same order: the same pieces and
+// ids), so the save holds them whole. A half-built one's hidden pieces are not saved, and the queue is not: without
+// this the crater was lost, or half its world left promoted with no cut.
+extern "C" void VR_GeomodBeforeSave(void)
+{
+    if (qvr::blastcarve::pending() > 0)
+    {
+        qvr::blastcarve::flush();
+    }
+}

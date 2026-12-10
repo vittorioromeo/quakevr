@@ -11,7 +11,7 @@
 //   - else, for each opening one of whose leaves `vis` has: the opening's leaves `vis` lacks, and what each sees (room A
 //     sees room B through a hole, and what B sees; a crater that opens onto nothing new adds nothing).
 // Far rooms seen through no hole stay culled: HM3's "no PVS while any hole exists" is kept for the legacy blast spheres
-// alone (vr_worldholes, off unless forced on). One level: a second opening seen only through the first is not added.
+// alone (the world holes, Path 2: removed). One level: a second opening seen only through the first is not added.
 // The server's fat PVS (SV_FatPVS: the entities sent, r_showbboxes) and the monsters' sight (PF_newcheckclient) take it
 // in place; the client's view (R_ChooseVis: the world's faces, the static entities) a copy. An entity with no leaf
 // (wholly in the compiled world's solid: a monster or item in a crater) is sent when the view sees an opening it is in.

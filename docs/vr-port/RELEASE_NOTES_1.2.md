@@ -1,4 +1,4 @@
-**Quake VR: UNLEASHED 1.2.0 beta 10**: the tenth preview of the next update. This is a **beta**: expect rough edges, and the standalone Quest version is still **experimental**. Beta 10 brings **clothes in your own colour**, a **full helmet**, **smoother legs and a leaning body**, **guns that stay in a fallen grunt's hand**, **hip holsters that ride your thighs** on a flat screen, a **Quest 90 Hz preset**, **much faster loads** and, in multiplayer, **other players' voices, force grabs and smoke**. Beta 3 to 9 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 10** (network version 58). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 9 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
+**Quake VR: UNLEASHED 1.2.0 beta 10**: the tenth preview of the next update. This is a **beta**: expect rough edges. Beta 10 brings **clothes in your own colour**, a **full helmet**, **smoother legs and a leaning body**, **guns that stay in a fallen grunt's hand**, **hip holsters that ride your thighs** on a flat screen, a **Quest 90 Hz preset**, **much faster loads** and, in multiplayer, **other players' voices, force grabs and smoke**. Beta 3 to 9 players simply update. **On the Quest, players coming from beta 1 or beta 2 must uninstall the old app once before updating, and back up their saves first** (steps under beta 3 below). **Multiplayer: everyone must update to beta 10** (network version 58). **Mods that bring their own progs.dat don't run** (since beta 7; Arcane Dimensions, Quoth and Dwell are unaffected). What came in betas 1 to 9 is further below. Please report bugs: Options > Create Bug Report makes a zip you can attach.
 
 **The full patch notes** (every change since 1.1.0, by area): [PATCH_NOTES_1.2.md](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md) (a draft until the final release).
 
@@ -414,7 +414,7 @@
 - Armed grunts on big maps (Arcane Dimensions' largest) no longer stand with stuck arms and floating guns.
 - Other players' and bots' left holsters are no longer drawn turned round.
 
-## Quest (standalone, experimental)
+## Quest (standalone)
 
 - **Faster in fights**: **Quest Foveation** (Options > Graphics; High by default on the Quest 3) draws the edges of the view in less detail; each eye is drawn in one pass; the image is allowed to get smaller only during big fights; your own body and gore draw more cheaply; the Standalone preset turns retro (pixelated) lighting off, the most expensive way to draw the world there. Armed grunts' weapon poses are worked out by the engine now: less CPU in big fights.
 - Changing Quest Foveation during a game no longer crashes.
@@ -433,7 +433,7 @@
 
 ## Known issues (beta 3)
 
-- **The Quest version is experimental**: close-up fights with many gibs and very large battles can dip below 72 frames a second; tested on the Quest 3 only (the Quest 3S is untested by us).
+- **The Quest version has known limits**: close-up fights with many gibs and very large battles can dip below 72 frames a second; tested on the Quest 3 only (the Quest 3S is untested by us).
 - Quest: the first start after installing or updating spends about 30 seconds on the loading panel while the game prepares its shaders (later starts take a few seconds).
 - **Splitscreen is not included yet.**
 - The rest of beta 1's known issues below still apply (multiplayer is a beta; single player only features; Dwell and Quoth experimental; no code signing).
@@ -495,7 +495,7 @@
 
 ## Known issues (beta 2)
 
-- **The Quest version is experimental**: close-up fights with many gibs can dip below 72 frames a second; tested on the Quest 3 only.
+- **The Quest version has known limits**: close-up fights with many gibs can dip below 72 frames a second; tested on the Quest 3 only.
 - **Splitscreen is not included yet.**
 - The rest of beta 1's known issues below still apply (multiplayer is a beta; single player only features; Dwell and Quoth experimental; no code signing).
 
