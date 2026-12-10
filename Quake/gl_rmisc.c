@@ -1109,7 +1109,12 @@ void GL_AcquireFrameResources (void)
 	if (frame->fence)
 	{
 		GLuint64 timeout = 1ull * 1000 * 1000 * 1000; // 1 second
-		GLenum result = GL_ClientWaitSyncFunc (frame->fence, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
+		// QVR BEGIN (geomodquest2): the CPU waiting for the GPU's frame before last, in a profile scope (the hitch log names it)
+		GLenum result;
+		VR_ProfileBegin ("frame fence wait");
+		result = GL_ClientWaitSyncFunc (frame->fence, GL_SYNC_FLUSH_COMMANDS_BIT, timeout);
+		VR_ProfileEnd ();
+		// QVR END
 		if (result == GL_TIMEOUT_EXPIRED)
 			glFinish ();
 		else if (result == GL_WAIT_FAILED)
