@@ -219,7 +219,7 @@ QVR_TUNABLE(vr_finger_base_z, "0.0")
 QVR_TUNABLE(vr_maps_fetch, "1") // the index is fetched at start-up (0: never; a cached copy is still read). -nomapindex turns it off for one run
 
 // Graphics > Other
-QVR_TUNABLE(vr_brush_max, "256") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
+QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
@@ -2330,7 +2330,7 @@ QVR_TUNABLE(vr_flat_kick_jump_damage, "1.2") // Jumping kick: its damage, times 
 QVR_TUNABLE(vr_flat_kick_jump_hold, "1") // Jumping kick: 1 the leg stays out through the air until it meets something (the blow then) or just before landing; 0 a ground kick's timing.
 QVR_TUNABLE(vr_flat_kick_jump_hold_max, "2") // Jumping kick: seconds the leg stays out in the air at most (a long fall).
 QVR_TUNABLE(vr_flat_kick_jump_retract_height, "12") // Jumping kick: units over the ground (traced under his feet, falling) where the held leg starts back (it takes vr_flat_kick_retract_time to come in).
-QVR_TUNABLE(vr_flat_kick_stomp_pitch, "50") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
+QVR_TUNABLE(vr_flat_kick_stomp_pitch, "45") // Stomp (kickstomp): the camera's pitch (degrees down) from which the kick key stomps instead of kicking (on the ground; 90: never).
 QVR_TUNABLE(vr_flat_kick_stomp_ahead, "8") // Stomp: units ahead of the player's middle where the foot comes down.
 QVR_TUNABLE(vr_flat_kick_stomp_radius, "1") // Stomp: units around that spot a knocked-down enemy or a corpse must lie within to be stomped.
 QVR_TUNABLE(vr_flat_kick_stomp_damage, "1.5") // Stomp: its damage, times a punch's (Melee: Fist Damage times the melee multiplier and quad's).
