@@ -4,7 +4,8 @@
 #   find     a thin wall with a map light before it and a world surface behind it the light cannot reach;
 #   blast    the wall blasted open (the light's line to the surface clear);
 #   check    the surface behind lit through the hole, faded in (a value between seen), the lightmap showing the new
-#            light at the end, the main thread's relight <= 0.5 ms a frame (screenshots before and after: out.png);
+#            light at the end, the main thread's relight <= 0.5 ms a frame (screenshots before and after: out.png); the
+#            crater's pieces' first light (their seed, geomodrelight2) within 50% of their bake a face, 25% in all;
 #   again    every cell changed (a replica's boxes, a load's): the same light (hash);
 #   off/on   vr_brush_bake_world 0: every surface back to compiled; 1: the same light again;
 #   loaded   saved and loaded: the same light again on the loaded map.
@@ -20,7 +21,7 @@ log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|Host_Error" -C
 echo "$log" | grep -a "^worldrelight: \|FAIL"
 expect_verdict "$log" "worldrelight_find" "a thin wall between a light and a surface"
 expect_verdict "$log" "worldrelight_blast" "the wall blasted open"
-expect_verdict "$log" "worldrelight_check" "the surface behind lit through the hole, faded in, <= 0.5 ms a frame"
+expect_verdict "$log" "worldrelight_check" "the surface behind lit through the hole, faded in, <= 0.5 ms a frame, pieces seeded"
 expect_verdict "$log" "worldrelight_again" "every cell changed: the same light"
 expect_verdict "$log" "worldrelight_off" "off: back to the compiled light"
 expect_verdict "$log" "worldrelight_on" "on again: the same light"

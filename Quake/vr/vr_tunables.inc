@@ -244,8 +244,8 @@ QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Q
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
 QVR_TUNABLE(vr_brush_bake_world_faces, "4") // geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)
-QVR_TUNABLE(vr_brush_bake_world_jobs, "4") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
-QVR_TUNABLE(vr_brush_bake_world_fade, "0.4") // ... a relit surface's new light faded in over this many seconds (0: at once)
+QVR_TUNABLE(vr_brush_bake_world_jobs, "16") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
+QVR_TUNABLE(vr_brush_bake_world_fade, "0.2") // ... a relit surface's new light faded in over this many seconds (0: at once)
 QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an upload of its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
@@ -2142,6 +2142,13 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+// reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+// doesn't actually fire until it's in the right position/orientation"): a shot that cancels a procedural reload, or is
+// fired while its end plays, is held back while the reload still tilts the gun (vr_flatprocreload.cpp sendFire).
+QVR_TUNABLE(vr_flat_prl_shot_deg, "2") // the shot goes once the reload's turn of the gun off its own pose is within this many degrees
+QVR_TUNABLE(vr_flat_prl_shot_units, "1") // and its move off its own place within this many units
+QVR_TUNABLE(vr_flat_prl_shot_wait, "0.25") // the longest a shot waits (s): then the gun is put back in its own pose at once and the shot goes along its own aim
+QVR_TUNABLE(vr_flat_prl_shot_rush, "2") // how many times faster the reload's end plays while a shot waits for it
 QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_pause, "0.1") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)

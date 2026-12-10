@@ -1350,6 +1350,44 @@ His words: "all math to be consistent across platforms, within reason". Details 
   units over 4: the flaky walk noted under geomodphys above; 30/0 before the merge); xplat_hash_check PC vs PC, fixed
   vs real time, equal; the PC's world hash unchanged by the wall finder's new start.
 
+
+## reloadcancel: a shot that cancels a flat procedural reload waits for the gun to come back (branch agent/reloadcancel, 2026-12-10)
+
+His flat-screen test: "Canceling a reload animation by firing can sometimes shoot in the wrong direction, because the
+muzzle of the gun still hasn't settled ... ensure that cancellation works immediately with the fire button, but that the
+weapon doesn't actually fire until it's in the right position/orientation."
+
+- **Why it went wrong:** the move sends the gun hand's pose with the reload keys' tilt in it (`playKey` adds the key's
+  `gun_rot`/`gun_ofs`; `handMove` sends `shotRot` from that hand), and the game cancelled the reload by the fire button
+  and fired on it in the same frame: up to ~98 degrees off on the shotgun's take key (66 degrees off the crosshair).
+- **Now (vr_flatprocreload.cpp `sendFire`, called on both fire bits in vr_client.cpp `VR_MoveMainFire` / `setButtons`,
+  flat play only):** a press that cancels a trip (a round in, or a fresh press: the game's own rule) cancels it at once
+  (`cancelByShot`: impulse 110, the game's `VR_FlatReload_ProcCancelAll("fired")`, so its log still says "fired"; the end's
+  keys start returning) and the fire bit is held back while the keys' turn of the gun off its own pose is over
+  `vr_flat_prl_shot_deg` (2) or its move over `vr_flat_prl_shot_units` (1), measured on the pose the move sends
+  (`gunOff`: `ps().gunNow`). A press while the end of a finished reload plays is held the same way. The end plays
+  `vr_flat_prl_shot_rush` (2x) faster while a shot waits; the shot goes the first frame the gun is back (shotgun: 0.10-0.11
+  s), once even if the button was let go (a tap), and with the button still down the button passes as is until let go.
+  After `vr_flat_prl_shot_wait` (0.25 s) the gun is drawn in its own pose at once (`Trip::gunHome`: apply takes the keys'
+  gun offsets back out; the free hand's keys play on) and the shot goes along its own aim. A trigger held on from before on
+  an empty clip (the auto reload's) is passed as ever.
+- **Game (weapons.cpp):** impulse 110 joins 106-109 (flat play only): the client's cancel by a shot.
+- **Tunables (Debug > Tunables > Flatscreen > Procedural Reload):** Shot Waits: Gun Turn / Gun Move / Longest / End Speed.
+  `vr_flatprocreload_report` adds "held shots N forced N; last waited ... the shot X deg off the crosshair (Y as pressed);
+  main clip N"; `vr_flat_proc_reload_debug 1` prints each held shot and its release.
+- **VR:** unaffected: a headset's reload is the player's own hands (no keys tilt the gun); the procedural reload runs only
+  in flat play (`frame(false)` clears its state in a headset) and `sendFire` is called only on flat play's routing.
+- **Tests:** `flatprocreload_test.sh <agent> shot` (also in base/all; `flatprocreload_check.py shot_checks`): the shotgun
+  2 left, R, a tap 4 / 12 / 24 / 40 frames in, during a full reload's end, held 30 frames, and the wait at 0.03 s with no
+  rush: each cancelled "fired" (done for the end), one shot held and let go, within the wait (+3 frames), 0.0-0.2 degrees
+  off the crosshair as it went (17-67 degrees as pressed), fired once (clip one down): 35/0. Regression: flatprocreload base 102/0 (its
+  "fire" and "magfire_ng" cancels still log "fired"), muzzle 24/0 (rvfire), flatinterrupt 53/0, dualreload 62/0,
+  reloadcrash 9/0, flatinput 19/0, the VR reload suite 116/0, agrunt targeted 14 cases (53, 55, 59, 276 failed once
+  under load, pass alone). Not this change: flatreload `switch` 2 failures (its "took weapon" lines missing: the timed
+  reload; gemrev_rope_next's log of 12-10 lacks them too) and flatreloadpath `rl` "straight to the grip (held)" 2.56 >
+  2.0 (no shot is held in that run, so this code does nothing there; same before and after the merge).
+- **Open:** a new reload started (R) within the few frames after a forced shot plays its first key from the tilted pose
+  (the keys' start is replayed from the key before); rare, not handled.
 ## geomodwater2: a flood is the pool's own liquid -- same look, no gaps, no foam at the blasted wall (branch agent/geomodwater2, 2026-12-10)
 
 His flat-screen test (scratch/his_water_1210.webp, a slime pool's edge blasted on a tiled floor): parts of the crater
@@ -1389,3 +1427,48 @@ not filled, the flood a different look from the pool, the pool's foam still alon
   pool / 2.1 ms main (was 7.9 with the pins on the main thread). Once per flood settling: no partial rebuild.
 - **Open:** floods at a level other than the pool's (a lip) form their own group (own rims), as they should. Not
   tried on his tiled-floor map (not found; e1m1's slime used).
+
+## geomodrelight2: a blast's relight 5x sooner, crater pieces start lit from the lightmap round them (branch agent/geomodrelight2, 2026-12-10)
+
+His words (flat-screen): hole relighting "takes a bit too long and it's quite visible"; make it faster and make "the
+carved geometry already start at a lighting level that matches its surrounding".
+
+- **Where the time went (world relight).** Not the work (17-30 ms of pool time a blast): `brushlight::run` began with
+  `brushlight::sync`, which stops the world relight too, and it ran right after `worldrelight::frame` posted the
+  relight's jobs. Every job was stopped before a worker took it and ran inline in the stop for its 8 "minimum" luxels:
+  on e1m1 the last surface's light came ~300 frames (0.69 s) after the blast, then 0.4 s of fade. `run()` now stops only
+  the bake's slices (`syncBakes`; the relight is stopped first only when the surfaces' index is adopted), and
+  `brushes::frame` starts the relight after its rebake queueing (whose `queue` -> `cancel` stops everything). The relight
+  jobs now run beside the bake's until the next frame's sync. `vr_brush_bake_world_info` prints the worker shares begun
+  on the pool and those run at the next stop (0 now).
+- **Crater pieces' bakes.** Each bake worker took one brush a frame; a blast's ~57 pieces (0.2-1 ms each) took ~20
+  frames. Workers now take the next queued brush when one ends (`bakeWork`, a shared counter as the relight's `work`),
+  within `vr_brush_bake_ms`: all baked 5-8 frames after the blast.
+- **Seed (`brushlight::seed`).** A piece's light until its bake is no longer one flat colour a face (`flatLight`: the
+  lightmap under a point 4 units off its middle, for a cut face inside the old solid a random floor's). Each luxel,
+  from the compiled lightmap round it (render-BSP walk `firstLitSurface`, any direction; reads only the world: safe in the
+  pool layouts): on a world surface (a carved world's uncut part) that surface's light there (the bake's own `worldOn`
+  value); inside the compiled solid (the cut faces) the surfaces where the six axes leave that solid, nearer and in front
+  weighing more, each turned to the face (its light less the map lights' direct share it shows, plus that share as the
+  face would have it: `share`, no traces); elsewhere `flatLight` as before. No switch (strictly better: the per-face
+  flat fill and its A/B tunable are gone; the flat numbers below were measured before).
+- **Fade.** A bake that comes while its brush is shown fades in from what it showed (`Entry::fadeFrom`, `bakeFades`:
+  `R_RuntimeBrushLightmap` with the blend, the lux at the first step; a full slot write ends it), with the world
+  relight's `vr_brush_bake_world_fade` (now 0.2 s), steps and upload cap. One blend helper for both
+  (`brushlight::blendTexels`); `brushlight::groupShade` for the bedrock shade (the bake's and the seed's).
+- **Tunables:** `vr_brush_bake_world_fade` 0.4 -> 0.2, `vr_brush_bake_world_jobs` 4 -> 16 (more surfaces in flight a
+  frame; menu max 32).
+- **Numbers** (e1m1 lamp wall, one blast; real time uncapped / fixed headless): world relight last change 3 frames after
+  (was ~300), shown whole 0.24-0.25 s (was 1.09 s real time, 4.57 s = 329 fixed frames); main thread worst 0.11 ms (was
+  0.43-0.49). Pieces: first light against their bake (visible faces, bake > 0) off by 46% a face and 8% in all (flat
+  seed: 67% and 47%); shown at most 5-8 frames (0.06-0.07 s) before their bake fades in. The per-face rest is mostly
+  real change: faces in the hole get the lamp's direct light, and surfaces behind the wall the relight's new light, that
+  no lightmap had.
+- **Seen:** `scratch/geomodrelight2_strip.png` (old | new at +1, +3, +6, +12, +24, +60 frames, 72 fps real time): old
+  shows the hole's cut faces and the corridor wall black at +3 and +6; new has them lit from +3.
+- **Test:** `worldrelight_test.sh` check also notes each crater piece's visible faces the first frame shown and checks
+  them against their bake (within 50% a face, 25% in all; `check faces` prints those off more); `viewwall` places the
+  strip's camera. 8/0.
+
+Left: the seed can't see the carved world (the pool layouts can't read the hull while a carve may change it), so a cut
+face's direct light through the new hole only comes with the bake (a few frames, faded). On Quest not timed.

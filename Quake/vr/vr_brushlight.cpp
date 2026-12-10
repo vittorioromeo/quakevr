@@ -678,6 +678,7 @@ struct Bakes
     // keeps (the styles' levels: written only while none runs).
     za::Vector<jobs::Future<void>> running;
     za::Atomic<int>                stop{0}; // 1: the slices return at their next check (sync)
+    za::Atomic<int>                next{0}; // the next queued job a worker takes (bakeWork)
     StyleLevels                    styles;
 };
 Bakes bakes; // seat-shared: the one world's bakes (the listen server's or the replica's)
@@ -1131,11 +1132,6 @@ bool pack(za::Vector<Map>& maps)
     return true;
 }
 
-glm::vec3 flatLight(const Face& f)
-{
-    return flatLight(f, styleLevels(), static_cast<double>(vr_brush_shade.value));
-}
-
 glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
 {
     glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styles);
@@ -1149,23 +1145,221 @@ glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
     return glm::vec3{c};
 }
 
-void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Texels& out)
+namespace
+{
+
+// The first world surface with a lightmap that segment a -> b crosses, and where (RecursiveLightPoint's walk of the
+// render BSP, any way, not only down); false: none. Reads only the world (any thread).
+// NOLINTNEXTLINE(misc-no-recursion): the BSP's depth
+bool firstLitSurface(const qmodel_t& w, const mnode_t* node, glm::dvec3 a, const glm::dvec3& b, const msurface_t*& hit, glm::dvec3& at)
+{
+    while (node && node->contents >= 0)
+    {
+        const mplane_t*  pl = node->plane;
+        const glm::dvec3 n{pl->normal[0], pl->normal[1], pl->normal[2]};
+        const double     front = glm::dot(a, n) - pl->dist, back = glm::dot(b, n) - pl->dist;
+        const int        near = front < 0.0 ? 1 : 0;
+        if ((back < 0.0) == (front < 0.0))
+        {
+            node = node->children[near];
+            continue;
+        }
+        const glm::dvec3 mid = a + (b - a) * (front / (front - back));
+        if (firstLitSurface(w, node->children[near], a, mid, hit, at))
+        {
+            return true;
+        }
+        const msurface_t* s = w.surfaces + node->firstsurface;
+        for (unsigned i = 0; i < node->numsurfaces; i++, s++)
+        {
+            if ((s->flags & (SURF_DRAWTILED | SURF_DRAWSKY | SURF_DRAWTURB)) || !s->samples || !s->texinfo)
+            {
+                continue;
+            }
+            if (surfaceHolds(&w, s, mid, 0.5))
+            {
+                hit = s;
+                at  = mid;
+                return true;
+            }
+        }
+        node = node->children[1 - near];
+        a    = mid;
+    }
+    return false;
+}
+
+[[nodiscard]] glm::dvec3 facingOf(const msurface_t& s)
+{
+    const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+    return glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side;
+}
+
+} // namespace
+
+void seed(const za::Vector<Face>& faces,
+          const za::Vector<Map>&  maps,
+          const StyleLevels&      styles,
+          double                  shadeShare,
+          double                  shade,
+          Texels&                 out)
 {
     out.light.clear();
     out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     out.lux.clear();
     out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    for (za::SizeT k = 0; k < maps.size() && k < colours.size(); k++)
+    const qmodel_t*  w   = cl.worldmodel;  // (the lightmaps and the render BSP: R_LightPoint's)
+    const qmodel_t*  hw  = currentWorld(); // (the compiled hull: what the map had solid)
+    const bool       lit = w && w->lightdata && w->nodes;
+    const MapLights& m   = lights(); // (read before: prepare)
+    Job              j;
+    for (za::SizeT k = 0; k < faces.size() && k < maps.size(); k++)
     {
-        const Map&     m = maps[k];
-        const unsigned c = brushlightPack(glm::dvec3{colours[k]});
-        for (int y = m.y; y < m.y + m.h && y < rectHeight; y++)
+        const Face& f   = faces[k];
+        const Map&  map = maps[k];
+        if (f.poly.empty())
         {
-            for (int x = m.x; x < m.x + m.w && x < rectWidth; x++)
+            continue;
+        }
+        faceFrame(j, f);
+        bool       haveFlat = false;
+        glm::dvec3 flat{0.0};
+        za::U8     faceStyles[4];
+        int        faceNumStyles = 0;
+        candidates(f, m, j.lights, faceStyles, faceNumStyles);
+        // The first style's lights' direct light at p facing n, unshadowed (lightmap units, as the bake adds them).
+        const auto direct = [&](const glm::dvec3& p, const glm::dvec3& n)
+        {
+            glm::dvec3 sum{0.0}, way;
+            for (const int li : j.lights)
             {
-                out.light[static_cast<za::SizeT>(y * rectWidth + x)] = c;
+                const Light& l = m.lights[static_cast<za::SizeT>(li)];
+                if (l.style == 0 && glm::dot(n, l.origin - p) > 0.0)
+                {
+                    sum += l.colour * (share(l, p, n, way) * rangeScale);
+                }
+            }
+            return sum;
+        };
+        for (int row = 0; row < map.h; row++)
+        {
+            for (int col = 0; col < map.w; col++)
+            {
+                // (the luxel's point as the bake's luxelPoint places it, without its carved-world test: the hull may
+                // change while a layout runs on the pool)
+                const glm::dvec3 rhs{map.s0 + col * map.step - f.s.w, map.t0 + row * map.step - f.t.w, f.dist};
+                glm::dvec3       p = j.toWorld * rhs;
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    for (const glm::dvec4& e : j.edges)
+                    {
+                        const double d = glm::dot(glm::dvec3{e}, p) - e.w;
+                        if (d < 0.5)
+                        {
+                            p += glm::dvec3{e} * (0.5 - d);
+                        }
+                    }
+                }
+                const glm::dvec3  q = p + f.normal;
+                glm::dvec3        light[4]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
+                bool              got   = false;
+                double            scale = shade;
+                const msurface_t* s     = nullptr;
+                glm::dvec3        at{0.0};
+                if (lit && firstLitSurface(*w, w->nodes, q, q - f.normal * 3.0, s, at) &&
+                    glm::dot(facingOf(*s), f.normal) > 0.99)
+                {
+                    // (on the world's own surface: its light, as the bake's worldOn gives it, unshaded)
+                    for (int st = 0; st < map.numStyles; st++)
+                    {
+                        light[st] = worldLuxel(*s, at, map.styles[st]);
+                    }
+                    got   = true;
+                    scale = 1.0;
+                }
+                else if (lit && hw)
+                {
+                    vec3_t qf{static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
+                    if (SV_HullPointContents(const_cast<hull_t*>(&hw->hulls[0]), hw->hulls[0].firstclipnode, qf) ==
+                        CONTENTS_SOLID)
+                    {
+                        double           weights = 0.0;
+                        const glm::dvec3 here    = direct(q, f.normal);
+                        for (int axis = 0; axis < 6; axis++)
+                        {
+                            glm::dvec3 d{0.0};
+                            d[axis / 2]         = (axis & 1) ? -1.0 : 1.0;
+                            const double toward = 0.5 + 0.5 * glm::dot(d, f.normal);
+                            if (toward < 0.01 || !firstLitSurface(*w, w->nodes, q, q + d * 128.0, s, at) ||
+                                glm::dot(facingOf(*s), d) <= 0.0)
+                            {
+                                continue; // (behind the face, or no surface where the solid ends that way)
+                            }
+                            const double weight = toward * 32.0 / (32.0 + glm::length(at - q));
+                            // (the first style turned to the face: the surface's light less the share of the lights'
+                            // direct light it shows (as much of their unshadowed light as its light holds), plus that
+                            // share as the face, facing its own way, would have it)
+                            const glm::dvec3 ne    = facingOf(*s);
+                            const glm::dvec3 there = worldLuxel(*s, at, 0);
+                            const glm::dvec3 lit0  = direct(at + ne, ne);
+                            const double     shown = there.r + there.g + there.b, could = lit0.r + lit0.g + lit0.b;
+                            const double     seen = could > 1.0 ? za::clamp(shown / could, 0.0, 1.0) : 0.0;
+                            light[0] += glm::max(there + (here - lit0) * seen, glm::dvec3{0.0}) * weight;
+                            for (int st = 1; st < map.numStyles; st++)
+                            {
+                                light[st] += worldLuxel(*s, at, map.styles[st]) * weight;
+                            }
+                            weights += weight;
+                        }
+                        if (weights > 0.0)
+                        {
+                            for (int st = 0; st < map.numStyles; st++)
+                            {
+                                light[st] /= weights;
+                            }
+                            got = true;
+                        }
+                    }
+                }
+                if (!got)
+                {
+                    if (!haveFlat)
+                    {
+                        flat     = glm::dvec3{flatLight(f, styles, shadeShare)};
+                        haveFlat = true;
+                    }
+                    light[0] = flat;
+                }
+                for (int st = 0; st < map.numStyles; st++)
+                {
+                    const int x = map.x + st * map.w + col, y = map.y + row;
+                    if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+                    {
+                        out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(light[st] * scale);
+                    }
+                }
             }
         }
+    }
+}
+
+double groupShade(int group)
+{
+    return group == geomod::bedrockGroup ? za::clamp(static_cast<double>(vr_brush_bedrock_shade.value), 0.0, 1.0) : 1.0;
+}
+
+void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned a, unsigned* out)
+{
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        const unsigned f = from[i], g = to[i];
+        unsigned       o = 0;
+        for (int sh = 0; sh < 32; sh += 8)
+        {
+            const unsigned x = (f >> sh) & 255u, y = (g >> sh) & 255u;
+            o |= ((x * (256u - a) + y * a + 128u) >> 8) << sh;
+        }
+        out[i] = o;
     }
 }
 
@@ -1416,9 +1610,7 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
     j->serial                   = serial;
     const brushes::Brush* brush = brushes::find(id);
     j->worldPiece               = brush && geomod::isWorldPiece(brush->group);
-    j->shade                    = brush && brush->group == geomod::bedrockGroup
-                                      ? za::clamp(static_cast<double>(vr_brush_bedrock_shade.value), 0.0, 1.0)
-                                      : 1.0;
+    j->shade                    = brush ? groupShade(brush->group) : 1.0;
     j->faces                    = faces;
     j->maps                     = maps;
     j->out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
@@ -1480,12 +1672,37 @@ void bakeSlice(Job& j, double until)
     j.ms += (Sys_DoubleTime() - t0) * 1000.0;
 }
 
+// A worker's share of the frame (any thread): the queued jobs in order, each taken once (the shared counter), until
+// `until` or a stop. The queue does not change while it runs (queue, cancel and run sync first).
+void bakeWork(double until)
+{
+    for (;;)
+    {
+        const int i = bakes.next.fetchAddRelaxed(1);
+        if (i >= static_cast<int>(bakes.queue.size()) || bakes.stop.loadRelaxed() != 0)
+        {
+            return;
+        }
+        Job& j = *bakes.queue[static_cast<za::SizeT>(i)];
+        if (!j.finished)
+        {
+            bakeSlice(j, until);
+        }
+        if (Sys_DoubleTime() >= until)
+        {
+            return;
+        }
+    }
+}
+
 } // namespace
 
-void sync()
+namespace
 {
-    worldrelight::sync(); // (geomodrelight: the world's relight reads what the bake reads; stopped at the same times)
-    adoptWorldSurfaceCells(); // (... and the surfaces' index made on the pool: done before the grid can change)
+
+// The bake's own slices stopped and waited for.
+void syncBakes()
+{
     if (bakes.running.empty())
     {
         return;
@@ -1499,9 +1716,27 @@ void sync()
     bakes.stop.storeRelaxed(0);
 }
 
+} // namespace
+
+void sync()
+{
+    worldrelight::sync(); // (geomodrelight: the world's relight reads what the bake reads; stopped at the same times)
+    adoptWorldSurfaceCells(); // (... and the surfaces' index made on the pool: done before the grid can change)
+    syncBakes();
+}
+
 void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done)
 {
-    sync();
+    // (the bake's slices alone: the world relight's, started this frame after the frame's sync (vr_brushes.cpp
+    // frame), read nothing this changes and go on beside the bake's -- geomodrelight2: stopped here, they ran inline
+    // for a few luxels a frame and a blast's relight took ~0.7 s. The surfaces' index is the one thing both read that
+    // this may change: its adoption waits for the relight)
+    syncBakes();
+    if (worldSurfaceJob.valid())
+    {
+        worldrelight::sync();
+        adoptWorldSurfaceCells();
+    }
     // The bakes finished since the last run handed over, in the queue's order.
     for (za::SizeT i = 0; i < bakes.queue.size();)
     {
@@ -1535,14 +1770,16 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     (void)lights();
     bakes.styles = styleLevels();
     ensureWorldSurfaceCells();
-    // The first few jobs, each on a worker for up to `ms` (without a pool, here one after the other: the old slice).
+    // The jobs in order on up to vr_brush_bake_workers workers, each taking the next one when its own ends, for up to
+    // `ms` (without a pool, here one after the other: the old slice). geomodrelight2: a worker took one job a frame
+    // before, so a crater's ~40 pieces (0.2-1 ms each) took ~20 frames to show their light.
     const za::SizeT n     = za::min(bakes.queue.size(),
                                     static_cast<za::SizeT>(za::max(static_cast<int>(vr_brush_bake_workers.value), 1)));
     const double    until = Sys_DoubleTime() + ms * 0.001;
+    bakes.next.storeRelaxed(0);
     for (za::SizeT k = 0; k < n; k++)
     {
-        Job* const j = bakes.queue[k].get();
-        bakes.running.pushBack(jobs::async([j, until] { bakeSlice(*j, until); }));
+        bakes.running.pushBack(jobs::async([until] { bakeWork(until); }));
     }
 }
 

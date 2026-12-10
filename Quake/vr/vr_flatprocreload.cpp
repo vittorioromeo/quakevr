@@ -145,6 +145,7 @@ struct Trip
     double    atPortAt{-1e9};
     int       clipAtCarry{0};   // the gun's clip as the item was taken (a round seated: it rose)
     bool      ending{false};    // playing the finish keys
+    bool      gunHome{false};   // reloadcancel: a held shot waited its longest: the gun drawn in its own pose (apply)
     bool      holdKnown{false}; // flatfix4: a return the look carries holds the hand on the gun hand (target, Rest) ...
     glm::vec3 holdIn{0.f};      // ... here off the gun hand, in the body's frame (forward, right, up)
     glm::vec3 holdTurn{0.f};    // ... turned so (its yaw off the body's)
@@ -155,12 +156,33 @@ struct Trip
     } placed;
 };
 
+// reloadcancel: a hand's shot held back while a trip's keys turn its gun (sendFire).
+struct HeldShot
+{
+    bool   on{false};      // a press held back
+    double at{0.0};        // its press (vr_gametime)
+    bool   passing{false}; // it went with the button still down: the button passes as it is until let go
+    float  pressDeg{-1.f}; // the shot off the crosshair as it was pressed (degrees; -1 not measured: the report)
+};
+struct ShotReport // (vr_flatprocreload_report; the tests)
+{
+    int   held{0};        // shots held back
+    int   forced{0};      // of which waited their longest (the gun put back at once)
+    float delay{-1.f};    // the last one's wait (s)
+    float gunDeg{-1.f};   // the keys' turn of the gun off its own pose as it went (degrees)
+    float gunUnits{-1.f}; // and its move (units)
+    float shotDeg{-1.f};  // the shot off the crosshair as it went (degrees; -1 not measured)
+    float pressDeg{-1.f}; // and as it was pressed
+};
+
 struct ProcState
 {
-    Trip    trip;
-    bool    bitUp[2]{false, false}; // the server's procedural bit for each hand's gun, last frame
-    int     gunHand{HAND_MAIN};     // the hand whose gun is posed (the trip's, the lock's)
-    Offsets gunNow;                 // the gun as posed this frame (apply; the report)
+    Trip       trip;
+    HeldShot   shot[HAND_COUNT];
+    ShotReport shots;
+    bool       bitUp[2]{false, false}; // the server's procedural bit for each hand's gun, last frame
+    int        gunHand{HAND_MAIN};     // the hand whose gun is posed (the trip's, the lock's)
+    Offsets    gunNow;                 // the gun as posed this frame (apply; the report)
     glm::vec3 gunShift{0.f}; // reloadfix7: the gun hand's move since the key started, this frame (holdPlace in the lock)
     glm::vec3 tracePouch{
         0.f}; // reloadstudio5: the pouch off the player as a Pouch key last targeted it (body frame; posetrace)
@@ -672,6 +694,43 @@ void cancel(const char* why, bool tellServer)
     }
 }
 
+// reloadcancel: a shot cancels the trip. The game is told at once (impulse 110: its own "fired" cancel; the fire button
+// itself is held back till the gun is back in its pose: sendFire).
+void cancelByShot()
+{
+    Cbuf_InsertText("impulse 110\n");
+    cancel("fired", false);
+}
+
+// How far turn `a` is from turn `b` (Quake angles; degrees).
+[[nodiscard]] float turnGapDeg(const glm::vec3& a, const glm::vec3& b)
+{
+    const glm::mat3 m = glm::transpose(held::axesFromAngles(&a[0], true)) * held::axesFromAngles(&b[0], true);
+    return glm::degrees(za::acos(za::clamp((m[0][0] + m[1][1] + m[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
+}
+
+// reloadcancel: how far a trip's keys have the gun in hand `h` off its own pose, as applied last (degrees, units).
+// False: no trip on that hand's gun (nothing off).
+[[nodiscard]] bool gunOff(int h, float& degrees, float& units)
+{
+    const Trip& t = ps().trip;
+    degrees = units = 0.f;
+    if (!t.on || t.gun != h || ps().gunHand != h)
+    {
+        return false;
+    }
+    degrees = turnGapDeg(ps().gunNow.gunRot, glm::vec3{0.f});
+    units   = glm::length(ps().gunNow.gunOfs);
+    return true;
+}
+
+// The shot of hand `h` off the crosshair on the pose the move sends (degrees; -1: not a gun that aims at its point).
+[[nodiscard]] float shotOffNow(int h)
+{
+    float degrees = 0.f, apart = 0.f;
+    return flatsight::shotOff(hands::current(), h, degrees, apart) ? degrees : -1.f;
+}
+
 // flatfix (his words 2026-12-01 item 19: "review all other edge cases regarding actions that can interrupt reloads and ensure
 // everything works intuitively"): the keys of the hands' own actions, which a trip's free hand can't do with a round in it.
 struct HandsKey
@@ -1063,6 +1122,20 @@ void flatprocreloadReport_f()
                ps().failsafes,
                ps().lastCancel,
                ps().insertGap);
+    // reloadcancel: the shots held back till the gun was back in its pose (sendFire), and the last one as it went; the
+    // main hand's clip now (the tests: the held shot fired).
+    const ShotReport& sr = ps().shots;
+    Con_Printf(
+        "flatprocreload: held shots %d forced %d; last waited %.3f s, the gun %.1f deg %.2f units off its pose, "
+        "the shot %.1f deg off the crosshair (%.1f as pressed); main clip %d\n",
+        sr.held,
+        sr.forced,
+        sr.delay,
+        sr.gunDeg,
+        sr.gunUnits,
+        sr.shotDeg,
+        sr.pressDeg,
+        clipOf(HAND_MAIN));
     // The lock: its key, and the free hand as drawn last from the gun's hand (in the gun hand's frame) and its turn.
     glm::vec3        fp{0.f}, fr{0.f}, gp{0.f}, gr{0.f};
     const bool       drawn = lk().on && view::drawnHandPose(lk().free, fp, fr) && view::drawnHandPose(lk().gun, gp, gr);
@@ -1791,10 +1864,11 @@ void frame(bool on)
                     t.startOpen = amount;
                 }
             }
-            t.fireUp = t.on ? t.fireUp : !client::attacking(upHand);
-            t.on     = true;
-            t.ending = false;
-            t.weapon = nr->weapon;
+            t.fireUp  = t.on ? t.fireUp : !client::attacking(upHand);
+            t.on      = true;
+            t.ending  = false;
+            t.gunHome = false;
+            t.weapon  = nr->weapon;
             useItemOf(t.weapon);
             t.gun     = upHand;
             t.free    = 1 - upHand;
@@ -1838,9 +1912,9 @@ void frame(bool on)
         }
         else if (firing && (clipOf(t.gun) > 0 || t.fireUp))
         {
-            // (the server cancels it by the fire button, with a round in to fire or pressed afresh (a dry click): an
-            // empty clip's trigger held on from before only clicks, as the server's VR_FlatReload_ProcFrame)
-            cancel("fired", false);
+            // (with a round in to fire or pressed afresh (a dry click): an empty clip's trigger held on from before only
+            // clicks, as the server's VR_FlatReload_ProcFrame. reloadcancel: the button itself held back, sendFire.)
+            cancelByShot();
         }
         else if (flatplay::punching(t.free) || flatplay::punching(t.gun) || flatplay::shoving(t.free) ||
                  flatplay::shoving(t.gun))
@@ -1856,13 +1930,20 @@ void frame(bool on)
             return;
         }
     }
+    if (const HeldShot& q = ps().shot[t.gun];
+        q.on && vr_gametime - q.at >= static_cast<double>(za::max(0.f, vr_flat_prl_shot_wait.value)))
+    {
+        t.gunHome = true; // (reloadcancel: before this frame's pose, so the move sends the gun back: sendFire)
+    }
     measurePort(t.gun);
     measureDest(t.gun, *r);
     key = &r->keys[t.key];
     // (reloadstudio2: the gun's speed and vr_reload_speed scale every key's times: `since` below in the keys' own seconds.)
-    const float speed     = reloadsys::playSpeed(*r);
-    t.t                   = za::min(1.f, t.t + step * speed / reloadsys::handTime(*key));
-    t.gt                  = za::min(1.f, t.gt + step * speed / reloadsys::gunTime(*key));
+    const float speed = reloadsys::playSpeed(*r);
+    // (reloadcancel: a shot waiting for the gun: the end played vr_flat_prl_shot_rush times faster.)
+    const float rush      = t.ending && ps().shot[t.gun].on ? za::max(1.f, vr_flat_prl_shot_rush.value) : 1.f;
+    t.t                   = za::min(1.f, t.t + step * speed * rush / reloadsys::handTime(*key));
+    t.gt                  = za::min(1.f, t.gt + step * speed * rush / reloadsys::gunTime(*key));
     const double since    = (vr_gametime - t.keyAt) * static_cast<double>(speed);
     const int    carried  = carriedEnt(t.free);
     const float  failsafe = timeOf(vr_flat_prl_failsafe, 0.05f);
@@ -2040,11 +2121,7 @@ void apply(hands::State& s)
         {
             keyEnd(s, t.free, t.gun, *r, t.key - 1, lockFrom, lockFrom);
         }
-        const auto turnGap = [](const glm::vec3& a, const glm::vec3& b)
-        {
-            const glm::mat3 m = glm::transpose(held::axesFromAngles(&a[0], true)) * held::axesFromAngles(&b[0], true);
-            return glm::degrees(za::acos(za::clamp((m[0][0] + m[1][1] + m[2][2] - 1.f) * 0.5f, -1.f, 1.f)));
-        };
+        const auto turnGap   = turnGapDeg;
         const bool handAlike = t.from.hand == lockFrom.hand &&
                                (!t.from.hand || (glm::distance(t.from.handOfs, lockFrom.handOfs) < 0.3f &&
                                                  turnGap(t.from.handRot, lockFrom.handRot) < 1.f));
@@ -2053,6 +2130,14 @@ void apply(hands::State& s)
     }
     ps().ownPos = s.pos[t.free];
     playKey(s, t.free, t.gun, *r, t.key, t.from, t.t, t.gt, t.last);
+    if (t.gunHome)
+    {
+        // (reloadcancel: a held shot waited its longest: the gun in its own pose at once, the shot along its own aim.
+        // The keys play on from where they were: the free hand's way back, the end's close.)
+        s.rot[t.gun] -= t.last.gunRot;
+        s.pos[t.gun] -= fromBody(t.last.gunOfs, s.bodyYaw);
+        ps().gunNow.gunRot = ps().gunNow.gunOfs = glm::vec3{0.f};
+    }
     dg().share      = attachAt(*r, t.key, t.t, t.attachFrom, itemKey(*r, t.key));
     t.placed        = {s.pos[t.free], s.rot[t.free], s.pos[t.gun], s.rot[t.gun], true};
     ps().appliedPos = s.pos[t.free];
@@ -2302,6 +2387,88 @@ bool holdsBack(const cvar_s& key)
         return ps().bitUp[t.gun]; // (cancelled: the press waits for the server's reload to stop, its round back in the pouch)
     }
     return false;
+}
+
+bool sendFire(int h, bool fire)
+{
+    if (h < 0 || h >= HAND_COUNT)
+    {
+        return fire;
+    }
+    HeldShot& q = ps().shot[h];
+    q.passing   = q.passing && fire;
+    if (q.passing)
+    {
+        return true; // (the held shot went with the button still down: an automatic gun fires on)
+    }
+    Trip&      t   = ps().trip;
+    float      deg = 0.f, units = 0.f;
+    const bool onGun = gunOff(h, deg, units) && !lk().on;
+    const bool off   = onGun && (deg > za::max(0.f, vr_flat_prl_shot_deg.value) ||
+                                 units > za::max(0.f, vr_flat_prl_shot_units.value));
+    if (fire && !q.on && onGun)
+    {
+        // A shot that cancels the trip (with a round in to fire, or pressed afresh: frame's own test, whichever asks
+        // first), or one while the end's keys play: held while the gun is off its pose. A trigger held on from before
+        // on an empty clip neither cancels nor fires (the game's own test): passed as ever.
+        const bool cancels = !t.ending && (clipOf(h) > 0 || t.fireUp);
+        if (!cancels && (!t.ending || !off))
+        {
+            return fire;
+        }
+        if (cancels)
+        {
+            cancelByShot();
+        }
+        q = HeldShot{true, vr_gametime, false, shotOffNow(h)};
+        ps().shots.held++;
+        if (debugOn())
+        {
+            Con_Printf(
+                "flatprocreload: the %s hand's shot held: the gun %.1f deg %.2f units off its pose, the shot %.1f deg "
+                "off the crosshair\n",
+                handName(h),
+                deg,
+                units,
+                q.pressDeg);
+        }
+    }
+    if (!q.on)
+    {
+        return fire; // (a press on the gun of a trip is held above: only a let-go button or another hand's here)
+    }
+    const double waited = vr_gametime - q.at;
+    if (off)
+    {
+        if (waited >= static_cast<double>(za::max(0.f, vr_flat_prl_shot_wait.value)))
+        {
+            t.gunHome = true; // (waited its longest: the gun back at once, the shot with the next frame's pose)
+        }
+        return false;
+    }
+    // The gun is back (or the trip is over): the shot goes now, once even if the button was let go meanwhile.
+    ShotReport& r = ps().shots;
+    r.forced += onGun && t.gunHome ? 1 : 0;
+    r.delay    = static_cast<float>(waited);
+    r.gunDeg   = deg;
+    r.gunUnits = units;
+    r.shotDeg  = shotOffNow(h);
+    r.pressDeg = q.pressDeg;
+    if (debugOn())
+    {
+        Con_Printf(
+            "flatprocreload: the %s hand's held shot goes %.3f s after its press%s: the gun %.1f deg %.2f units off "
+            "its pose, the shot %.1f deg off the crosshair (%.1f as pressed)\n",
+            handName(h),
+            waited,
+            onGun && t.gunHome ? " (waited its longest: the gun put back)" : "",
+            deg,
+            units,
+            r.shotDeg,
+            r.pressDeg);
+    }
+    q = HeldShot{false, 0.0, fire, -1.f};
+    return true;
 }
 
 bool lockPair(int& hand, float& scale)
