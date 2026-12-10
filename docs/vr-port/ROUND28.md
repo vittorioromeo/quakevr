@@ -84,3 +84,8 @@ its gaps: DEFORMATION.md, "Path 3"; stages B/C: BACKLOG.md section 10.
   faces' baked means: near 55, far 48, crater sides 18 (darkest 10); `vr_geomod_test light` checks it (9/0 now).
 - `vr_brush_selftest` (samples 7-12, 24-27: 10 failed) fails the same on next 9de647c023: not this branch's.
 - Source checks: vr_worldholes.cpp/vr_deform.cpp/r_world.c debt fixed on this branch too (merged with reviewfix's).
+
+## curlup (agent/curlup)
+- Cherry-picked Ironwail d5979e289c (libcurl 8.23, zlib 1.4) by hand, message names the sha. Deviations: x64 only, no .pdb files (untracked libcurl.pdb/libz.pdb left in the tree, not committed).
+- zlib1.dll is now libz.dll: FindCURL.cmake (ZLIB1_DLL -> ZLIB_DLL), CMakeLists comment, INSTALLER.md. New libcurl.dll imports libz.dll; build/win-release has libz.dll (stale zlib1.dll moved to scratch/old_dlls).
+- Smoke: headless e1m1 loads, curl_global_init runs at startup, no missing-DLL error. run_baseline --targeted: 0 cases for these files.

@@ -283,10 +283,10 @@ elseif (WIN32)
 			COMMAND ${CMAKE_COMMAND} -E copy_if_different ${OPUS_DLL} $<TARGET_FILE_DIR:ironwail>
 			COMMAND_EXPAND_LISTS)
 	endif()
-	#CURL wants zlib1.dll
-	if (CURL_FOUND AND ZLIB1_DLL)
+	#CURL wants libz.dll
+	if (CURL_FOUND AND ZLIB_DLL)
 		add_custom_command(TARGET ironwail POST_BUILD
-				COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ZLIB1_DLL} $<TARGET_FILE_DIR:ironwail>
+				COMMAND ${CMAKE_COMMAND} -E copy_if_different ${ZLIB_DLL} $<TARGET_FILE_DIR:ironwail>
 				COMMAND_EXPAND_LISTS)
 	endif()
 endif()
