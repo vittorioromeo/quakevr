@@ -700,7 +700,6 @@ the closest valid spot in the direction of the player ... take into account the 
   unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
   doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
 
-
 ## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
 
 His note: destroying brush ladders and geometry that counts as a ledge left the ledge in place. Cause: the ledge map
