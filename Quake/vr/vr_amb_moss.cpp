@@ -1006,7 +1006,8 @@ void keepCut(const Chunk& c, const za::U32 index, const float left)
 // geomodphys (vr_carvedecor.hpp): the strands whose ceiling a carve took (the solid 2 units over the root gone) left
 // out, as a strand cut at its root (not kept as a cut: a chunk grown again is checked again). Whether any changed.
 // seat-shared: the moss geometry's.
-carvedecor::Watch carveWatch;
+cells::Subscriber carveCells{"moss", cells::KindBox | cells::KindBrush, 8.f};
+cells::Taken      carveTaken;        // seat-shared: carveRefresh's scratch
 za::U32           carvedStrands = 0; // seat-shared: left out since the start
 bool              dropCarved(Chunk& c)
 {
@@ -1027,20 +1028,28 @@ bool              dropCarved(Chunk& c)
     return any;
 }
 
-// The boxes or the brushes changed: the kept chunks a box meets checked again.
+// The boxes or the brushes changed: the kept chunks a box meets checked again (worldcells: only those the changed
+// cells reach; was every chunk under any box).
 void carveRefresh()
 {
-    if (!carvedecor::changed(carveWatch))
+    if (!cells::take(carveCells, carveTaken))
     {
         return;
     }
+    int rebuilt = 0;
     for (Chunk& c : state.chunks)
     {
+        if (!carveTaken.meets(c.mins, c.maxs))
+        {
+            continue;
+        }
+        ++rebuilt;
         if (dropCarved(c))
         {
             uploadChunk(c);
         }
     }
+    cells::noteRebuilt(carveCells, rebuilt);
 }
 
 // A chunk grown (`strands`) kept: its cuts put back, its bounds, its buffer.

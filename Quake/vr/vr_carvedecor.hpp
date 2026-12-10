@@ -11,6 +11,7 @@
 
 #include <glm/vec3.hpp>
 #include "Zancle/Base/IntTypes.hpp"
+#include "vr_worldcells.hpp" // (the decor's subscribers: what changed where)
 
 namespace qvr::carvedecor
 {
