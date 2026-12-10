@@ -36,6 +36,16 @@ static sys_socket_t net_broadcastsocket = 0;
 static struct sockaddr_in broadcastaddr;
 
 static in_addr_t	myAddr;
+// QVR BEGIN: (mpunreach) the sockets were bound to myAddr, and WINS_Listen sets it to the first address the PC's name
+// resolves to: on a PC with WSL/Hyper-V/VMware adapters a virtual one (172.22.224.1, 169.254.x.x), from which no
+// datagram reaches the internet ("WINS_Write, sendto: Network is unreachable": no room code) nor do LAN players' reach
+// the game. Bound like net_udp.c now (INADDR_ANY, or -ip's), and myAddr (the address shown) the default route's.
+static in_addr_t	bindAddr; // seat-shared: the process's network driver
+// The last WINS_Write failure printed: its error, destination and time (the same one printed again after 10 s)
+static int	writeFailErr; // seat-shared: the driver's
+static struct qsockaddr	writeFailTo; // seat-shared: the driver's
+static double	writeFailTime; // seat-shared: the driver's
+// QVR END
 
 #ifndef SIO_UDP_CONNRESET // QVR: the UDP reset reports turned off (below) where the headers lack it
 #define SIO_UDP_CONNRESET	_WSAIOW(IOC_VENDOR, 12)
@@ -79,15 +89,49 @@ static INT_PTR PASCAL FAR BlockingHook (void)
 #endif	/* ! _USE_WINSOCK2 */
 
 
+// QVR BEGIN: (mpunreach) this PC's address towards the internet (the default route's interface): a UDP socket connected
+// to a documentation address (198.51.100.1, TEST-NET-2; a connect sends nothing) -> its local address; INADDR_ANY when
+// there is no route (offline) or -loopbackonly
+static in_addr_t WINS_DefaultRouteAddress (void)
+{
+	struct sockaddr_in	to, me;
+	socklen_t	len = sizeof (me);
+	sys_socket_t	s;
+	in_addr_t	found = INADDR_ANY;
+
+	if (net_loopbackonly || (s = socket (PF_INET, SOCK_DGRAM, IPPROTO_UDP)) == INVALID_SOCKET)
+		return INADDR_ANY;
+	memset (&to, 0, sizeof (to));
+	to.sin_family = AF_INET;
+	to.sin_port = htons (26000);
+	to.sin_addr.s_addr = htonl (0xC6336401u);
+	if (connect (s, (struct sockaddr *) &to, sizeof (to)) == 0 && getsockname (s, (struct sockaddr *) &me, &len) == 0)
+		found = me.sin_addr.s_addr;
+	closesocket (s);
+	return found;
+}
+
+// An address of the PC's name worth showing: not loopback, not link-local (169.254.x.x: an adapter without DHCP)
+static qboolean WINS_UsableLocal (in_addr_t a)
+{
+	const byte *b = (const byte *) &a;
+	return a != INADDR_ANY && b[0] != 127 && !(b[0] == 169 && b[1] == 254);
+}
+// QVR END
+
 static void WINS_GetLocalAddress (void)
 {
 	struct hostent	*local = NULL;
 	char		buff[MAXHOSTNAMELEN];
 	in_addr_t	addr;
 	int		err;
+	int		i; // QVR: (mpunreach)
 
 	if (myAddr != INADDR_ANY)
 		return;
+
+	if ((myAddr = WINS_DefaultRouteAddress ()) != INADDR_ANY) // QVR: (mpunreach) the default route's, else the name's
+		goto found; // QVR
 
 	if (gethostname(buff, MAXHOSTNAMELEN) == SOCKET_ERROR)
 	{
@@ -115,7 +159,16 @@ static void WINS_GetLocalAddress (void)
 	}
 
 	myAddr = *(in_addr_t *)local->h_addr_list[0];
+	// QVR BEGIN: (mpunreach) the first usable one (not a link-local adapter's)
+	for (i = 0; local->h_addr_list[i]; i++)
+		if (WINS_UsableLocal (*(in_addr_t *) local->h_addr_list[i]))
+		{
+			myAddr = *(in_addr_t *) local->h_addr_list[i];
+			break;
+		}
 
+found:
+	// QVR END
 	addr = ntohl(myAddr);
 	sprintf(my_tcpip_address, "%ld.%ld.%ld.%ld", (addr >> 24) & 0xff, (addr >> 16) & 0xff, (addr >> 8) & 0xff, addr & 0xff);
 }
@@ -160,6 +213,7 @@ sys_socket_t WINS_Init (void)
 			myAddr = inet_addr(com_argv[i + 1]);
 			if (myAddr == INADDR_NONE)
 				Sys_Error ("%s is not a valid IP address", com_argv[i + 1]);
+			bindAddr = myAddr; // QVR: (mpunreach) -ip: the sockets bound to it
 			strcpy(my_tcpip_address, com_argv[i + 1]);
 		}
 		else
@@ -255,7 +309,7 @@ sys_socket_t WINS_OpenSocket (int port)
 
 	memset(&address, 0, sizeof(struct sockaddr_in));
 	address.sin_family = AF_INET;
-	address.sin_addr.s_addr = myAddr;
+	address.sin_addr.s_addr = bindAddr; // QVR: (mpunreach) INADDR_ANY or -ip's (was myAddr: WINS_Listen's guess)
 	address.sin_port = htons((unsigned short)port);
 	if (bind (newsocket, (struct sockaddr *)&address, sizeof(address)) == 0)
 		return newsocket;
@@ -443,7 +497,16 @@ int WINS_Write (sys_socket_t socketid, byte *buf, int len, struct qsockaddr *add
 		int err = SOCKETERRNO;
 		if (err == NET_EWOULDBLOCK)
 			return 0;
-		Con_SafePrintf ("WINS_Write, sendto: %s\n", socketerror(err));
+		// QVR BEGIN: (mpunreach) which destination failed, and a repeat (a room registration every 2 s, punches every
+		// 0.2 s) printed once each 10 s
+		if (err != writeFailErr || memcmp (addr, &writeFailTo, sizeof (writeFailTo)) != 0 || Sys_DoubleTime () - writeFailTime > 10.0)
+		{
+			writeFailErr = err;
+			writeFailTo = *addr;
+			writeFailTime = Sys_DoubleTime ();
+			Con_SafePrintf ("WINS_Write, sendto %s: %s\n", WINS_AddrToString (addr), socketerror(err));
+		}
+		// QVR END
 	}
 	return ret;
 }

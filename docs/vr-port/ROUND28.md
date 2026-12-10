@@ -118,3 +118,21 @@ lifts and ladders he could see. Details: DEFORMATION.md, "geomodC".
 - e1m1: room A's leaf sees 281 of 1148 leaves (151 before the hole; B was not in A's PVS); from the crater 281, not
   all. Cost: the openings made in 0.015 ms after a carve; ~0.1 us added per SV_FatPVS / R_ChooseVis.
 - Tests: geomod_test.sh 14 verdicts (new: vis 13 checks, placecrater, visclient; outside +2 bedrock texture checks).
+
+## mpunreach: hosting on a PC with virtual adapters -- no room code, "Network is unreachable" (branch agent/mpunreach, 2026-12-10)
+
+His report: hosting printed `WINS_Write, sendto: Network is unreachable` (x3) and "the room service does not answer".
+- Cause (ours, upstream since WinQuake): `WINS_Listen` called `WINS_GetLocalAddress`, which set `myAddr` to the first
+  address the PC's name resolves to, and `WINS_OpenSocket` bound every socket opened after it to `myAddr`. This PC's
+  name resolves to 172.22.224.1 first (WSL/Hyper-V vEthernet; then 169.254.x.x, VMware 192.168.56.1, the LAN
+  192.168.178.70 sixth). Sends from 172.22.224.1 to the internet fail with WSAENETUNREACH (probed per address: only
+  192.168.178.70 gets the service's reply), and LAN/loopback players' datagrams to the real address never reached it.
+  net_udp.c (Linux, Quest) always bound INADDR_ANY: Windows only.
+- The room service was up all along: a JOIN with a bogus code from this PC got ROOM_NOROOM (0x84).
+- Fix (net_wins.c, QVR-marked): sockets bind INADDR_ANY (or `-ip`'s); `myAddr` (the address shown, `tcp/ip:`) is the
+  default route's (a UDP socket connected to 198.51.100.1, nothing sent; not under -loopbackonly), else the name's first
+  non-link-local one. `WINS_Write`'s failure names its destination and repeats once per 10 s.
+- Result here: hosting with `vr_mp_room 1` gives a room code at once (`you are <public ip>:<port>`).
+- Tests: new mp_anyaddr (in the suite: a server and client without `-ip`, join at 127.0.0.1; fails on the old code: A
+  never joins) 6/0; mp_netsafe, coop, dedicated, browser, nat, backoff, lookup, roomnonce all pass. The harness's games
+  kept `-ip 127.0.0.1` (Instance.bind_any for the new test), which is why no test saw it.
