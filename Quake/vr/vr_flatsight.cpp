@@ -117,6 +117,7 @@
 #include "vr_weapons.hpp"
 
 #include "Zancle/Base/Memcmp.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Asin.hpp"
@@ -260,6 +261,9 @@ struct Sight
     // along the wall's normal; met head-on it goes back and tilts up as above. One share between the two (slideFor).
     float slideWanted[2]{0.f, 0.f}; // this pose's share from the angle it meets the wall at (1: along it, 0: head-on)
     float slide[2]{0.f, 0.f};       // and that share eased once a frame (pushBack reads it)
+    // slideFor set it at once this pose (nothing drawn of the wall yet): the pose's searches read none of it before
+    // (WallMemo: a later pose of the frame with another slide is searched the same)
+    bool  slideAtOnce[2]{false, false};
     float bend[2]{0.f, 0.f}; // (wallpull) how far out and down the way back bent round the shoulder this frame (units)
     float wallElbow[2]{0.f, 0.f}; // (btnhand6) elbowPole's wall share, eased once a frame (wallElbowTime)
     float upElbow[2]{0.f, 0.f};   // (ladderelbow) elbowPole's look-up share, its fall eased once a frame (upElbowWant)
@@ -294,11 +298,164 @@ struct CrossMemo
     bool      valid{false};
     glm::vec3 org{0.f}, end{0.f}, point{0.f};
 };
-// A seat's ironsight and its crosshair memo (SPLITSCREEN.md, phase 4a): the seat owns it (seat::Part::FlatSight).
+// The frame's wall searches (flatsight1; pushBack, wallSearch). The pose is made three times a frame in flatscreen play
+// (flatplay::poseHands: at the frame's start, for the move, for the view), and against a wall a hand's searches trace
+// some 1,300 lines (0.6 ms): each hand's are kept with what they read (WallKey), and a pose of the same frame made from
+// the same reads takes what they found (WallFound). Standing at a wall the three poses are the same; turning, the
+// move's and the view's (the frame's start comes before the turn); walking, none. vr_flat_wall_memo 0: searched every
+// pose; 2: both, compared (pushBackChecked).
+struct WallKey
+{
+    int             frame{-1}; // host_framecount: the world, the eases and the settings stay put within a frame
+    int             slot{-1};  // the weapon in the hand, and its model (its points: handpose::gunDepth)
+    const qmodel_t* model{nullptr};
+    int             holding{-1};
+    bool            punching{false};
+    bool            muzzleValid{false};
+    bool            muzzleKnown{false};
+    bool            sightPosed{false};
+    bool            floor{false};    // floorCounts
+    glm::vec3       aim{0.f};        // the view
+    glm::vec3       org{0.f};        // the crosshair ray's start
+    glm::vec3       viewAngles{0.f}; // cl.viewangles (flatplay::stockBackMost)
+    glm::vec3       velocity{0.f};   // cl.velocity (the walk ahead)
+    glm::vec3       head{0.f};       // the pose: the eye, the body (the torso's capsules: stockBackMost)
+    glm::vec3       headAngles{0.f};
+    glm::vec3       playerOrigin{0.f};
+    glm::vec3       lean{0.f};
+    float           bodyYaw{0.f};
+    float           crouchRatio{0.f};
+    float           headHeight{0.f};
+    glm::vec3       pos{0.f}; // the hand, its weapon's muzzle, its shoulder
+    glm::vec3       rot{0.f};
+    glm::vec3       muzzle{0.f};
+    glm::vec3       shoulder{0.f};
+    glm::vec3       stock{0.f}; // st().stock (stockOff)
+    float           fovY{0.f};  // the sight's ray and the raise (r_refdef.fov_y)
+    float           adsT{0.f};  // the frame's eases (st())
+    float           relief{0.f};
+    float           wallOn{0.f};
+    float           slide{0.f};
+    glm::vec3       slideNormal{0.f};
+    bool            backDrawn{false}; // st().back: only drawn or not (slideFor)
+    float           flatYaw{0.f};
+    float           tilt{0.f};
+    float           tiltOn{0.f};
+    float           tiltShare{0.f};
+
+    [[nodiscard]] bool operator==(const WallKey&) const = default;
+};
+
+// What a hand's searches found: the Sight measures wallSearch sets (eachFound), the way back and its most.
+struct WallFound
+{
+    glm::vec3 way{0.f};
+    float     roomMost{0.f};
+    float     backNeed{0.f};
+    float     raiseNeed{0.f};
+    float     roomNeed{0.f};
+    float     tiltNeed{0.f};
+    float     tiltDepth{0.f};
+    float     tiltLeft{0.f};
+    float     tiltShare{0.f};
+    float     slideWanted{0.f};
+    float     slide{0.f};
+    float     slideInto{0.f};
+    float     slideDepth{0.f};
+    float     slideMost{0.f};
+    float     flatYawNeed{0.f};
+    float     floorDepth{0.f};
+    bool      tiltWanted{false};
+    bool      wallWanted{false};
+    bool      slideMet{false};
+    bool      eyeCapped{false};
+    bool      floorMet{false};
+    bool      slideAtOnce{false};
+    glm::vec3 slideNormal{0.f};
+    glm::vec3 floorAt{0.f};
+    glm::vec3 tiltPivot{0.f};
+};
+
+// WallKey's reads by name, in its order (wallKeyDiff: vr_flat_wall_memo_report's misses).
+constexpr const char*
+              wallKeyNames[]{"frame",       "slot",       "model",      "holding",      "punching", "muzzleValid",
+                             "muzzleKnown", "sightPosed", "floor",      "aim",          "org",      "viewAngles",
+                             "velocity",    "head",       "headAngles", "playerOrigin", "lean",     "bodyYaw",
+                             "crouchRatio", "headHeight", "pos",        "rot",          "muzzle",   "shoulder",
+                             "stock",       "fovY",       "adsT",       "relief",       "wallOn",   "slide",
+                             "slideNormal", "backDrawn",  "flatYaw",    "tilt",         "tiltOn",   "tiltShare"};
+constexpr int wallKeyCount = static_cast<int>(sizeof(wallKeyNames) / sizeof(wallKeyNames[0]));
+
+// The first of WallKey's reads `a` and `b` differ in (wallKeyNames; wallKeyCount: none).
+[[nodiscard]] int wallKeyDiff(const WallKey& a, const WallKey& b)
+{
+    const bool
+        same[]{a.frame == b.frame,
+               a.slot == b.slot,
+               a.model == b.model,
+               a.holding == b.holding,
+               a.punching == b.punching,
+               a.muzzleValid == b.muzzleValid,
+               a.muzzleKnown == b.muzzleKnown,
+               a.sightPosed == b.sightPosed,
+               a.floor == b.floor,
+               a.aim == b.aim,
+               a.org == b.org,
+               a.viewAngles == b.viewAngles,
+               a.velocity == b.velocity,
+               a.head == b.head,
+               a.headAngles == b.headAngles,
+               a.playerOrigin == b.playerOrigin,
+               a.lean == b.lean,
+               a.bodyYaw == b.bodyYaw,
+               a.crouchRatio == b.crouchRatio,
+               a.headHeight == b.headHeight,
+               a.pos == b.pos,
+               a.rot == b.rot,
+               a.muzzle == b.muzzle,
+               a.shoulder == b.shoulder,
+               a.stock == b.stock,
+               a.fovY == b.fovY,
+               a.adsT == b.adsT,
+               a.relief == b.relief,
+               a.wallOn == b.wallOn,
+               a.slide == b.slide,
+               a.slideNormal == b.slideNormal,
+               a.backDrawn == b.backDrawn,
+               a.flatYaw == b.flatYaw,
+               a.tilt == b.tilt,
+               a.tiltOn == b.tiltOn,
+               a.tiltShare == b.tiltShare};
+    static_assert(sizeof(same) == wallKeyCount);
+    for (int i = 0; i < wallKeyCount; i++)
+    {
+        if (!same[i])
+        {
+            return i;
+        }
+    }
+    return wallKeyCount;
+}
+
+struct WallMemo
+{
+    bool      valid[2]{false, false};
+    WallKey   key[2]{};
+    WallFound found[2]{};
+    int       searched{0}; // the counts vr_flat_wall_memo_report prints: searches made, kept ones taken,
+    int       reused{0};
+    int       checked{0}; // and vr_flat_wall_memo 2's poses compared, and those that differed
+    int       differ{0};
+    int missedOn[wallKeyCount + 1]{}; // a search the frame's pose before could not give: the first read that differed
+};
+
+// A seat's ironsight, its crosshair memo and its wall searches' (SPLITSCREEN.md, phase 4a): the seat owns it
+// (seat::Part::FlatSight).
 struct SeatSight
 {
     Sight     st;
     CrossMemo crossMemo;
+    WallMemo  wallMemo;
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4a): the current seat's (seat::Part::FlatSight)
@@ -313,6 +470,10 @@ struct SeatSight
 [[nodiscard]] CrossMemo& crossMemo()
 {
     return seatSight().crossMemo;
+}
+[[nodiscard]] WallMemo& wallMemo()
+{
+    return seatSight().wallMemo;
 }
 
 constexpr float gripEase = 9.f; // how fast an empty hand travels onto a grip, and back off it (1/s)
@@ -400,9 +561,11 @@ constexpr float tiltRollMax = 90.f;   // vr_flat_wall_tilt_roll's range (degrees
 constexpr float tiltBlocksFire = 5.f; // a gun turned more than this out of a wall does not fire (flatsight::wallBlocksFire; degrees)
 constexpr float tiltShortOfUp = 5.f; // the tilt leaves the muzzle at least this far short of straight up (degrees)
 constexpr float wallShotFull = 4.f; // vr_flat_wall_shot: a gun turned this far by a wall shoots wholly from its own muzzle (degrees)
+constexpr float slideDrawnBack = 0.05f; // slideFor: the way back drawn under this (units) is nothing drawn of the wall yet
 constexpr float slideYawStep = 5.f; // the level turn's search along a wall (slideFor): in steps this big (degrees), then halved
-constexpr int   slideYawHalvings = 4;   // this many times
-constexpr float slideTimeMax     = 1.f; // vr_flat_wall_slide_time's range (seconds)
+constexpr int   slideYawHalvings = 4;     // this many times
+constexpr float easeSettled      = 1e-4f; // the slide's share and level turn (degrees) this near their ends are there
+constexpr float slideTimeMax     = 1.f;   // vr_flat_wall_slide_time's range (seconds)
 constexpr float slideOutMost = 10.f; // along a wall, the push out of it goes this far at most (units; the tilt does the rest)
 constexpr float slideEaseTimes = 3.f; // its ease's rate: this many over vr_flat_wall_slide_time (1/s: 95% there in that time)
 constexpr float sightTiltDownFrom = 0.5f; // sighted, the tilt fades out looking down from 30 degrees (the pitch's sine)...
@@ -970,9 +1133,10 @@ void slideFor(const hands::State& s, int h, const glm::vec3& head, const glm::ve
     const float to      = za::max(from + 1.f, za::clamp(vr_flat_wall_slide_to.value, 0.f, 90.f));
     st().slideWanted[h] = on * (1.f - geom::smooth01(za::clamp((into - from) / (to - from), 0.f, 1.f)));
     // Nothing drawn of the wall yet: the share is this one at once (the pose has nothing to step from).
-    if (st().back[h] < 0.05f && za::abs(st().flatYaw[h]) < 0.05f && st().tiltOn[h] <= 0.f && st().wallOn[h] <= 0.f)
+    if (st().back[h] < slideDrawnBack && za::abs(st().flatYaw[h]) < 0.05f && st().tiltOn[h] <= 0.f && st().wallOn[h] <= 0.f)
     {
-        st().slide[h] = st().slideWanted[h];
+        st().slide[h]       = st().slideWanted[h];
+        st().slideAtOnce[h] = true;
     }
     // The level turn: the muzzle turned away from the wall (+: left, when the wall's normal is to the gun's left).
     const float side    = fl.x * wl.y - fl.y * wl.x > 0.f ? 1.f : -1.f;
@@ -1253,10 +1417,321 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
 constexpr float shoulderBell = 1.25f; // the bell's half-width, in keeps (1.25: it dips to 0.95 of the keep at most)
 constexpr float shoulderOut  = 1.f;   // the bend's way: this much out to the arm's side for 1 down
 
+// pushBack's searches against the walls for hand `h`, the pose's own expensive part (against a wall ~1,300 lines
+// traced: the way back, the slide along it, the tilt, the room and the raise): what they find, into st() (backNeed,
+// tiltNeed, roomNeed and the rest: WallFound's), and `way`, the way back (the view's frame), and `roomMost`, how far
+// back the pose may take it. Reads the pose `s` and the frame's eases, writes nothing else (WallKey: its inputs).
+void wallSearch(const hands::State& s,
+                int                 h,
+                const glm::mat3&    view,
+                const glm::vec3&    org,
+                const glm::vec3&    hand,
+                const glm::vec3&    shoulder,
+                float               sight,
+                glm::vec3&          way,
+                float&              roomMost)
+{
+    way                 = backWay(h, hand, shoulder);
+    st().slideAtOnce[h] = false;
+    // (Kept vr_flat_wall_margin off the wall, the hand on it too, in hipfire: sighted, the rear sight's place is
+    // vr_flat_ads_wall_keep's.)
+    const float margin = za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax) * (1.f - sight);
+    // Walking into a wall the state comes on ahead of it, and the turn that the wall will need starts: where the
+    // player's level speed takes him in one vr_flat_wall_tilt_time, the weapon pushed back as far as the wall state
+    // lets it. (After it: the gun went up to 44 cm into the wall while the state and the tilt eased in.) Walking
+    // along a wall, or stopped, no sooner.
+    // (As far as his box goes before a wall stops it: past it the lines from the head start in the wall and meet
+    // nothing.)
+    glm::vec3 ahead = glm::vec3{cl.velocity[0], cl.velocity[1], 0.f} *
+                      za::clamp(vr_flat_wall_tilt_time.value, 0.f, tiltTimeMax);
+    if (sight < 0.5f && glm::length(ahead) > wallStateFrom)
+    {
+        const auto tr = worldtrace::move(s.playerOrigin, aheadBoxMin, aheadBoxMax, s.playerOrigin + ahead, MOVE_NOMONSTERS);
+        ahead *= !tr || tr->startsolid || tr->allsolid ? 0.f : tr->fraction;
+    }
+    const bool goingAhead = sight < 0.5f && glm::length(ahead) > wallStateFrom;
+    // Along a wall (vr_flat_wall_slide): the angle it is met at, here or else there ahead; the way out leans from the
+    // way back to the wall's level normal by the eased share (slideFor): along a wall met at a slant, the way back
+    // ran nearly along it and took the gun 10 units back for 1 in (and none at all past gunBack's least way out).
+    if (!flatplay::punching(h))
+    {
+        slideFor(s, h, s.head, s.pos[h], margin, sight);
+        if (!st().slideMet[h] && goingAhead)
+        {
+            slideFor(s, h, s.head + ahead, s.pos[h] + ahead, margin, sight);
+            st().flatYawNeed[h] = 0.f; // (the turn is the wall's here, not ahead: it comes with the push)
+        }
+    }
+    const float slide = st().slide[h] * (1.f - sight);
+    if (slide > 0.f && st().slideNormal[h] != glm::vec3{0.f})
+    {
+        const glm::vec3 lean = (view * way) * (1.f - slide) + st().slideNormal[h] * slide;
+        if (glm::length(lean) > 1e-3f)
+        {
+            way = glm::transpose(view) * glm::normalize(lean);
+        }
+    }
+    st().backWay[h] = way;
+    // In the wall state (hipfire, at a wall: wallOn), the arm folds further, to vr_flat_wall_fold: the gun comes back
+    // towards the chest and the hand off the wall, the stock to the chest (wallStockKeep), not past it. At the wall the
+    // player stands 8 units nearer than his box's half (y 632 against 640), and the arm's 9 of 11 units and the stock's
+    // clearance left the push back little room: the muzzle-up turn, the room past it (roomFor) and the free hand's pull
+    // do the rest. (The third pass's way across the chest, off a wall at the gun's side, went: the room does it, and
+    // across brought the rifle 9.6 cm from the eyes at 45 degrees, 17.6 without it.)
+    // (Along a wall, none of it: the slide's share is off the state's, the arm keeps its reach.)
+    const float wall      = geom::smooth01(st().wallOn[h]) * (1.f - sight) * (1.f - slide);
+    const float armKeep   = za::clamp(vr_flat_wall_arm_keep.value, 0.f, wallArmMax);
+    const float fold      = za::min(armKeep, za::clamp(vr_flat_wall_fold.value, 0.f, wallArmMax));
+    const float keep      = armKeep + (fold - armKeep) * wall;
+    const float hipMost   = za::max(0.f, glm::distance(hand, shoulder) - keep);
+    const float sightMost = za::max(0.f, st().relief - za::clamp(vr_flat_ads_wall_keep.value, reliefMin, reliefMax));
+    // (Never so far its stock goes into the chest: crouched at a wall it did, 2.3 deep.)
+    // (Along a wall the way is out of it, across, not back into the arm's fold nor the stock into the chest: as far as
+    // the arm reaches, by the slide's share. Its stop at the chest cut it from 16 to 2.5 units in one degree, and the
+    // tilt came at once.)
+    // (At most slideOutMost: pressed on a wall while walking into it, 21 units took the rifle across the view.)
+    const auto  slideReach = [&](float r) { return r + (za::max(r, slideOutMost) - r) * slide; };
+    const float reach      = hipMost + (sightMost - hipMost) * sight;
+    // (stockBackMost takes no more than vr_flat_clear_stock of the clearance asked for.)
+    const float clear = za::max(vr_flat_clear_stock.value, 0.f);
+    const float most  = slideReach(
+        flatplay::stockBackMost(s, h, glm::normalize(view * way), reach, clear + (wallStockKeep - clear) * wall));
+    // Past that, in the wall state, the room the muzzle-up turn still needs (roomFor): the arm into the torso, the
+    // hand up to wallPastShoulder past its shoulder.
+    roomMost           = za::max(most, (glm::distance(hand, shoulder) + wallPastShoulder) * wall);
+    st().wallWanted[h] = false;
+    if (!flatplay::punching(h))
+    {
+        // (The level gun: as drawn so far along a wall, turned level out of it, not tilted up.)
+        const Turned level = turnedAt(s, h, s.pos[h], flatTurn(st().flatYaw[h]));
+        st().backNeed[h]   = handpose::gunBack(h, s.head, level.pos, level.rot, level.muzzle, view * way, most, margin);
+        st().slideMost[h]  = most;
+        const glm::vec3 backAt    = s.pos[h] + view * way * st().backNeed[h];
+        const glm::vec3 tiltAt    = backAt;
+        float           backAhead = 0.f;
+        if (goingAhead)
+        {
+            st().probes++;
+            backAhead = handpose::gunBack(h, s.head + ahead, level.pos + ahead, level.rot, level.muzzle, view * way, wallAheadMost, margin);
+        }
+        hands::State next;
+        float        mostWall = 0.f;
+        if (backAhead > wallStateFrom)
+        {
+            mostWall = slideReach(flatplay::stockBackMost(s,
+                                                          h,
+                                                          glm::normalize(view * way),
+                                                          za::max(0.f, glm::distance(hand, shoulder) - fold),
+                                                          za::min(clear, wallStockKeep)));
+            next     = s;
+            next.head += ahead;
+            next.pos[h] += ahead;
+        }
+        // The muzzle-up turn needed here, or there ahead if that is more.
+        tiltNeedFor(s, h, view, tiltAt, margin);
+        if (backAhead > wallStateFrom)
+        {
+            const float     need = st().tiltNeed[h], depth = st().tiltDepth[h], left = st().tiltLeft[h],
+                            share  = st().tiltShare[h];
+            const bool      wanted = st().tiltWanted[h];
+            const glm::vec3 pivot  = st().tiltPivot[h];
+            tiltNeedFor(next, h, view, next.pos[h] + view * way * za::min(backAhead, mostWall), margin);
+            if (!st().tiltWanted[h] || (wanted && need >= st().tiltNeed[h]))
+            {
+                st().tiltNeed[h]   = need;
+                st().tiltDepth[h]  = depth;
+                st().tiltLeft[h]   = left;
+                st().tiltShare[h]  = share;
+                st().tiltWanted[h] = wanted;
+                st().tiltPivot[h]  = pivot;
+            }
+        }
+        // In the wall state (wallOn) the way back is the turned weapon's, as drawn so far (none: a melee weapon): the
+        // least that clears it, from the pose's own place, in all the room (roomFor). Turned up, that is less than the
+        // level gun needed (the turn's least was measured there): the gun comes forward again, in the view and off the
+        // eyes. Turning in, more: the walk-in's frames with the turn still easing in were the gun's worst, up to 26 cm
+        // in. (Pulled back as the level gun needs and then turned, the rifle stood 9 cm before the eyes and a pistol
+        // went below the view.) st().roomNeed: how much more than the level gun's way back (negative: less).
+        st().roomNeed[h]  = 0.f;
+        st().eyeCapped[h] = false;
+        if (wall > 0.f)
+        {
+            bool  cleared = false;
+            float b       = roomFor(s, h, view, s.pos[h], view * way, roomMost, margin, cleared);
+            // Then up into the view (vr_flat_wall_raise), and the way back from there. (Its own check against the
+            // walls, before the way back, cut it short looking a little down, the view's up into the wall: the
+            // crouched shotgun's raise fell 3.4 -> 1.0 units from level to 2 degrees down.) Only where the level
+            // place clears; where the raised one doesn't (a ceiling), halved down to what does.
+            float up = cleared ? raiseFor(s, h, view, org, s.pos[h] + view * way * b) : 0.f;
+            if (up > 0.f)
+            {
+                bool upCleared = false;
+                const float upBack = roomFor(s, h, view, s.pos[h] + worldUp * up, view * way, roomMost, margin, upCleared);
+                if (upCleared)
+                {
+                    b = upBack;
+                }
+                else
+                {
+                    float lo = 0.f, hi = up, loBack = b;
+                    for (int i = 0; i < wallRaiseHalvings; i++)
+                    {
+                        const float mid        = 0.5f * (lo + hi);
+                        bool        midCleared = false;
+                        const float midBack = roomFor(s, h, view, s.pos[h] + worldUp * mid, view * way, roomMost, margin, midCleared);
+                        if (midCleared)
+                        {
+                            lo     = mid;
+                            loBack = midBack;
+                        }
+                        else
+                        {
+                            hi = mid;
+                        }
+                    }
+                    up = lo;
+                    b  = loBack;
+                }
+            }
+            st().raiseNeed[h] = up * wall;
+            st().roomNeed[h]  = b - st().backNeed[h];
+        }
+        // (The state from the level gun's way back, not the room's: turned up, that can be less than wallStateFrom,
+        // and the state then went off and on again, frame after frame: flatsweep's poses never settled.)
+        st().wallWanted[h] = sight < 0.5f &&
+                             (st().backNeed[h] > wallStateFrom || st().tiltWanted[h] || backAhead > wallStateFrom);
+        st().backNeed[h] += st().roomNeed[h];
+    }
+}
+
+// What wallSearch reads for hand `h` in this pose (WallMemo).
+[[nodiscard]] WallKey wallKey(const hands::State& s, int h, const glm::vec3& aim, const glm::vec3& org)
+{
+    const Sight& t = st();
+    WallKey      k;
+    k.frame        = host_framecount;
+    k.slot         = flatplay::heldIn(h);
+    k.model        = weapons::heldModel(h);
+    k.holding      = t.holding;
+    k.punching     = flatplay::punching(h);
+    k.muzzleValid  = s.muzzleValid[h];
+    k.muzzleKnown  = t.muzzleKnown[h];
+    k.sightPosed   = sightPosed(h);
+    k.floor        = floorCounts();
+    k.aim          = aim;
+    k.org          = org;
+    k.viewAngles   = geom::vec(cl.viewangles);
+    k.velocity     = geom::vec(cl.velocity);
+    k.head         = s.head;
+    k.headAngles   = s.headAngles;
+    k.playerOrigin = s.playerOrigin;
+    k.lean         = s.lean;
+    k.bodyYaw      = s.bodyYaw;
+    k.crouchRatio  = s.crouchRatio;
+    k.headHeight   = s.headHeight;
+    k.pos          = s.pos[h];
+    k.rot          = s.rot[h];
+    k.muzzle       = muzzleNow(s, h);
+    k.shoulder     = flatplay::shoulderOf(s, h);
+    k.stock        = t.stock[h];
+    k.fovY         = r_refdef.fov_y;
+    k.adsT         = t.adsT;
+    k.relief       = t.relief;
+    k.wallOn       = t.wallOn[h];
+    k.slide        = t.slide[h];
+    k.slideNormal  = t.slideNormal[h];
+    k.backDrawn    = t.back[h] >= slideDrawnBack;
+    k.flatYaw      = t.flatYaw[h];
+    k.tilt         = t.tilt[h];
+    k.tiltOn       = t.tiltOn[h];
+    k.tiltShare    = t.tiltShare[h];
+    return k;
+}
+
+// Each of the Sight measures wallSearch sets for hand `h`, with WallFound's: `both(found's, st()'s)`.
+template <typename F>
+void eachFound(WallFound& f, int h, F&& both)
+{
+    Sight& t = st();
+    both(f.backNeed, t.backNeed[h]);
+    both(f.raiseNeed, t.raiseNeed[h]);
+    both(f.roomNeed, t.roomNeed[h]);
+    both(f.tiltNeed, t.tiltNeed[h]);
+    both(f.tiltDepth, t.tiltDepth[h]);
+    both(f.tiltLeft, t.tiltLeft[h]);
+    both(f.tiltShare, t.tiltShare[h]);
+    both(f.slideWanted, t.slideWanted[h]);
+    both(f.slide, t.slide[h]);
+    both(f.slideInto, t.slideInto[h]);
+    both(f.slideDepth, t.slideDepth[h]);
+    both(f.slideMost, t.slideMost[h]);
+    both(f.flatYawNeed, t.flatYawNeed[h]);
+    both(f.floorDepth, t.floorDepth[h]);
+    both(f.tiltWanted, t.tiltWanted[h]);
+    both(f.wallWanted, t.wallWanted[h]);
+    both(f.slideMet, t.slideMet[h]);
+    both(f.eyeCapped, t.eyeCapped[h]);
+    both(f.floorMet, t.floorMet[h]);
+    both(f.slideNormal, t.slideNormal[h]);
+    both(f.floorAt, t.floorAt[h]);
+    both(f.tiltPivot, t.tiltPivot[h]);
+    both(f.way, t.backWay[h]);
+    both(f.slideAtOnce, t.slideAtOnce[h]);
+}
+
+// wallSearch, or (`memo`) what it found for this hand earlier in the frame from the same reads (WallMemo).
+void wallSearchMemo(
+    const hands::State& s,
+    int                 h,
+    const glm::vec3&    aim,
+    const glm::mat3&    view,
+    const glm::vec3&    org,
+    const glm::vec3&    hand,
+    const glm::vec3&    shoulder,
+    float               sight,
+    glm::vec3&          way,
+    float&              roomMost,
+    bool                memo)
+{
+    if (!memo)
+    {
+        wallSearch(s, h, view, org, hand, shoulder, sight, way, roomMost);
+        return;
+    }
+    WallMemo&     m   = wallMemo();
+    const WallKey key = wallKey(s, h, aim, org); // (before the search: it moves some of what it reads, st().slide)
+    // (The slide moves between the frame's poses (each sets it at once where nothing is drawn yet, and the frame's ease
+    // runs between them): one the kept search set at once, reading none of it before, is not asked to be the same.)
+    WallKey asked = key;
+    if (m.valid[h] && m.found[h].slideAtOnce)
+    {
+        asked.slide = m.key[h].slide;
+    }
+    if (m.valid[h] && m.key[h] == asked)
+    {
+        eachFound(m.found[h], h, [](const auto& kept, auto& now) { now = kept; });
+        way      = m.found[h].way;
+        roomMost = m.found[h].roomMost;
+        m.reused++;
+        return;
+    }
+    if (m.valid[h] && m.key[h].frame == key.frame)
+    {
+        m.missedOn[wallKeyDiff(m.key[h], asked)]++; // (the frame's pose before was made from other reads: which)
+    }
+    wallSearch(s, h, view, org, hand, shoulder, sight, way, roomMost);
+    eachFound(m.found[h], h, [](auto& kept, const auto& now) { kept = now; });
+    m.found[h].roomMost = roomMost;
+    m.key[h]            = key;
+    m.valid[h]          = true;
+    m.searched++;
+}
+
 // The held weapons against the walls: how far each must go back (handpose::gunBack) at the place this pose made for it,
 // and the hand moved back by what has been eased so far (frame). Not a hand throwing a punch: a blow is the game's, and
-// a blade reaches what it reaches (vr_melee_world_pass_*, in a headset).
-void pushBack(hands::State& s, const glm::vec3& aim)
+// a blade reaches what it reaches (vr_melee_world_pass_*, in a headset). `memo`: the wall searches the frame's earlier
+// poses made from the same reads are taken (wallSearchMemo).
+void pushBack(hands::State& s, const glm::vec3& aim, bool memo)
 {
     glm::vec3 org, dir;
     flatplay::crosshairRay(s, aim, org, dir);
@@ -1274,179 +1749,12 @@ void pushBack(hands::State& s, const glm::vec3& aim)
         }
         const glm::vec3 hand     = glm::transpose(view) * (s.pos[h] - org);
         const glm::vec3 shoulder = glm::transpose(view) * (flatplay::shoulderOf(s, h) - org);
-        glm::vec3       way      = backWay(h, hand, shoulder);
 
         // As far as the arm folds in hipfire, as far as the rear sight comes to the eye in the sight.
         const float sight = h == st().holding && sightPosed(h) ? za::clamp(st().adsT, 0.f, 1.f) : 0.f;
-        // (Kept vr_flat_wall_margin off the wall, the hand on it too, in hipfire: sighted, the rear sight's place is
-        // vr_flat_ads_wall_keep's.)
-        const float margin = za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax) * (1.f - sight);
-        // Walking into a wall the state comes on ahead of it, and the turn that the wall will need starts: where the
-        // player's level speed takes him in one vr_flat_wall_tilt_time, the weapon pushed back as far as the wall state
-        // lets it. (After it: the gun went up to 44 cm into the wall while the state and the tilt eased in.) Walking
-        // along a wall, or stopped, no sooner.
-        // (As far as his box goes before a wall stops it: past it the lines from the head start in the wall and meet
-        // nothing.)
-        glm::vec3 ahead = glm::vec3{cl.velocity[0], cl.velocity[1], 0.f} *
-                          za::clamp(vr_flat_wall_tilt_time.value, 0.f, tiltTimeMax);
-        if (sight < 0.5f && glm::length(ahead) > wallStateFrom)
-        {
-            const auto tr = worldtrace::move(s.playerOrigin, aheadBoxMin, aheadBoxMax, s.playerOrigin + ahead, MOVE_NOMONSTERS);
-            ahead *= !tr || tr->startsolid || tr->allsolid ? 0.f : tr->fraction;
-        }
-        const bool goingAhead = sight < 0.5f && glm::length(ahead) > wallStateFrom;
-        // Along a wall (vr_flat_wall_slide): the angle it is met at, here or else there ahead; the way out leans from the
-        // way back to the wall's level normal by the eased share (slideFor): along a wall met at a slant, the way back
-        // ran nearly along it and took the gun 10 units back for 1 in (and none at all past gunBack's least way out).
-        if (!flatplay::punching(h))
-        {
-            slideFor(s, h, s.head, s.pos[h], margin, sight);
-            if (!st().slideMet[h] && goingAhead)
-            {
-                slideFor(s, h, s.head + ahead, s.pos[h] + ahead, margin, sight);
-                st().flatYawNeed[h] = 0.f; // (the turn is the wall's here, not ahead: it comes with the push)
-            }
-        }
-        const float slide = st().slide[h] * (1.f - sight);
-        if (slide > 0.f && st().slideNormal[h] != glm::vec3{0.f})
-        {
-            const glm::vec3 lean = (view * way) * (1.f - slide) + st().slideNormal[h] * slide;
-            if (glm::length(lean) > 1e-3f)
-            {
-                way = glm::transpose(view) * glm::normalize(lean);
-            }
-        }
-        st().backWay[h] = way;
-        // In the wall state (hipfire, at a wall: wallOn), the arm folds further, to vr_flat_wall_fold: the gun comes back
-        // towards the chest and the hand off the wall, the stock to the chest (wallStockKeep), not past it. At the wall the
-        // player stands 8 units nearer than his box's half (y 632 against 640), and the arm's 9 of 11 units and the stock's
-        // clearance left the push back little room: the muzzle-up turn, the room past it (roomFor) and the free hand's pull
-        // do the rest. (The third pass's way across the chest, off a wall at the gun's side, went: the room does it, and
-        // across brought the rifle 9.6 cm from the eyes at 45 degrees, 17.6 without it.)
-        // (Along a wall, none of it: the slide's share is off the state's, the arm keeps its reach.)
-        const float wall    = geom::smooth01(st().wallOn[h]) * (1.f - sight) * (1.f - slide);
-        const float armKeep = za::clamp(vr_flat_wall_arm_keep.value, 0.f, wallArmMax);
-        const float fold    = za::min(armKeep, za::clamp(vr_flat_wall_fold.value, 0.f, wallArmMax));
-        const float keep    = armKeep + (fold - armKeep) * wall;
-        const float hipMost = za::max(0.f, glm::distance(hand, shoulder) - keep);
-        const float sightMost = za::max(0.f, st().relief - za::clamp(vr_flat_ads_wall_keep.value, reliefMin, reliefMax));
-        // (Never so far its stock goes into the chest: crouched at a wall it did, 2.3 deep.)
-        // (Along a wall the way is out of it, across, not back into the arm's fold nor the stock into the chest: as far as
-        // the arm reaches, by the slide's share. Its stop at the chest cut it from 16 to 2.5 units in one degree, and the
-        // tilt came at once.)
-        // (At most slideOutMost: pressed on a wall while walking into it, 21 units took the rifle across the view.)
-        const auto  slideReach = [&](float r) { return r + (za::max(r, slideOutMost) - r) * slide; };
-        const float reach      = hipMost + (sightMost - hipMost) * sight;
-        // (stockBackMost takes no more than vr_flat_clear_stock of the clearance asked for.)
-        const float clear = za::max(vr_flat_clear_stock.value, 0.f);
-        const float most  = slideReach(
-            flatplay::stockBackMost(s, h, glm::normalize(view * way), reach, clear + (wallStockKeep - clear) * wall));
-        // Past that, in the wall state, the room the muzzle-up turn still needs (roomFor): the arm into the torso, the
-        // hand up to wallPastShoulder past its shoulder.
-        const float roomMost = za::max(most, (glm::distance(hand, shoulder) + wallPastShoulder) * wall);
-        st().wallWanted[h]   = false;
-        if (!flatplay::punching(h))
-        {
-            // (The level gun: as drawn so far along a wall, turned level out of it, not tilted up.)
-            const Turned level = turnedAt(s, h, s.pos[h], flatTurn(st().flatYaw[h]));
-            st().backNeed[h] = handpose::gunBack(h, s.head, level.pos, level.rot, level.muzzle, view * way, most, margin);
-            st().slideMost[h]         = most;
-            const glm::vec3 backAt    = s.pos[h] + view * way * st().backNeed[h];
-            const glm::vec3 tiltAt    = backAt;
-            float           backAhead = 0.f;
-            if (goingAhead)
-            {
-                st().probes++;
-                backAhead = handpose::gunBack(h, s.head + ahead, level.pos + ahead, level.rot, level.muzzle, view * way, wallAheadMost, margin);
-            }
-            hands::State next;
-            float        mostWall = 0.f;
-            if (backAhead > wallStateFrom)
-            {
-                mostWall = slideReach(flatplay::stockBackMost(s,
-                                                              h,
-                                                              glm::normalize(view * way),
-                                                              za::max(0.f, glm::distance(hand, shoulder) - fold),
-                                                              za::min(clear, wallStockKeep)));
-                next     = s;
-                next.head += ahead;
-                next.pos[h] += ahead;
-            }
-            // The muzzle-up turn needed here, or there ahead if that is more.
-            tiltNeedFor(s, h, view, tiltAt, margin);
-            if (backAhead > wallStateFrom)
-            {
-                const float     need = st().tiltNeed[h], depth = st().tiltDepth[h], left = st().tiltLeft[h],
-                                share  = st().tiltShare[h];
-                const bool      wanted = st().tiltWanted[h];
-                const glm::vec3 pivot  = st().tiltPivot[h];
-                tiltNeedFor(next, h, view, next.pos[h] + view * way * za::min(backAhead, mostWall), margin);
-                if (!st().tiltWanted[h] || (wanted && need >= st().tiltNeed[h]))
-                {
-                    st().tiltNeed[h]   = need;
-                    st().tiltDepth[h]  = depth;
-                    st().tiltLeft[h]   = left;
-                    st().tiltShare[h]  = share;
-                    st().tiltWanted[h] = wanted;
-                    st().tiltPivot[h]  = pivot;
-                }
-            }
-            // In the wall state (wallOn) the way back is the turned weapon's, as drawn so far (none: a melee weapon): the
-            // least that clears it, from the pose's own place, in all the room (roomFor). Turned up, that is less than the
-            // level gun needed (the turn's least was measured there): the gun comes forward again, in the view and off the
-            // eyes. Turning in, more: the walk-in's frames with the turn still easing in were the gun's worst, up to 26 cm in.
-            // (Pulled back as the level gun needs and then turned, the rifle stood 9 cm before the eyes and a pistol went
-            // below the view.) st().roomNeed: how much more than the level gun's way back (negative: less).
-            st().roomNeed[h]  = 0.f;
-            st().eyeCapped[h] = false;
-            if (wall > 0.f)
-            {
-                bool  cleared = false;
-                float b       = roomFor(s, h, view, s.pos[h], view * way, roomMost, margin, cleared);
-                // Then up into the view (vr_flat_wall_raise), and the way back from there. (Its own check against the
-                // walls, before the way back, cut it short looking a little down, the view's up into the wall: the
-                // crouched shotgun's raise fell 3.4 -> 1.0 units from level to 2 degrees down.) Only where the level
-                // place clears; where the raised one doesn't (a ceiling), halved down to what does.
-                float up = cleared ? raiseFor(s, h, view, org, s.pos[h] + view * way * b) : 0.f;
-                if (up > 0.f)
-                {
-                    bool upCleared = false;
-                    const float upBack = roomFor(s, h, view, s.pos[h] + worldUp * up, view * way, roomMost, margin, upCleared);
-                    if (upCleared)
-                    {
-                        b = upBack;
-                    }
-                    else
-                    {
-                        float lo = 0.f, hi = up, loBack = b;
-                        for (int i = 0; i < wallRaiseHalvings; i++)
-                        {
-                            const float mid        = 0.5f * (lo + hi);
-                            bool        midCleared = false;
-                            const float midBack = roomFor(s, h, view, s.pos[h] + worldUp * mid, view * way, roomMost, margin, midCleared);
-                            if (midCleared)
-                            {
-                                lo     = mid;
-                                loBack = midBack;
-                            }
-                            else
-                            {
-                                hi = mid;
-                            }
-                        }
-                        up = lo;
-                        b  = loBack;
-                    }
-                }
-                st().raiseNeed[h] = up * wall;
-                st().roomNeed[h]  = b - st().backNeed[h];
-            }
-            // (The state from the level gun's way back, not the room's: turned up, that can be less than wallStateFrom,
-            // and the state then went off and on again, frame after frame: flatsweep's poses never settled.)
-            st().wallWanted[h] = sight < 0.5f &&
-                                 (st().backNeed[h] > wallStateFrom || st().tiltWanted[h] || backAhead > wallStateFrom);
-            st().backNeed[h] += st().roomNeed[h];
-        }
+        glm::vec3   way{0.f};
+        float       roomMost = 0.f;
+        wallSearchMemo(s, h, aim, view, org, hand, shoulder, sight, way, roomMost, memo);
         glm::vec3 moved = view * way * za::min(st().back[h], roomMost) + worldUp * st().raise[h];
         // (wallpull) Round the shoulder, out to the arm's side and down, not through it: shoulderBend. Hipfire only (in
         // the sight the way is the sight's ray, which the sights stay on); a free hand pinned on the gun keeps off its
@@ -1622,6 +1930,80 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             st().swingValid[h] = true;
         }
     }
+}
+
+static_assert(__is_trivially_copyable(Sight)); // (pushBackChecked copies it whole)
+
+// pushBack, its wall searches kept for the frame (vr_flat_wall_memo 1) or not (0); 2: made both ways from the same
+// start and compared, the kept searches' pose going on -- the hands as it leaves them and every Sight measure but the
+// probes' count (the kept searches probe nothing). A difference is counted and printed (vr_flat_wall_memo_report).
+void pushBackChecked(hands::State& s, const glm::vec3& aim)
+{
+    const float mode = vr_flat_wall_memo.value;
+    if (mode < 2.f)
+    {
+        pushBack(s, aim, mode != 0.f);
+        return;
+    }
+    const hands::State in = s;
+    Sight              before;
+    ZA_MEMCPY(&before, &st(), sizeof(Sight));
+    pushBack(s, aim, false);
+    const hands::State searched = s;
+    Sight              fresh;
+    ZA_MEMCPY(&fresh, &st(), sizeof(Sight));
+    ZA_MEMCPY(&st(), &before, sizeof(Sight));
+    s = in;
+    pushBack(s, aim, true);
+    fresh.probes = st().probes;
+    WallMemo& m  = wallMemo();
+    m.checked++;
+    bool handsDiffer = false;
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        handsDiffer = handsDiffer || s.pos[h] != searched.pos[h] || s.rot[h] != searched.rot[h] ||
+                      s.grip2H[h] != searched.grip2H[h];
+    }
+    const bool sightDiffers = ZA_MEMCMP(&fresh, &st(), sizeof(Sight)) != 0;
+    if (!handsDiffer && !sightDiffers)
+    {
+        return;
+    }
+    m.differ++;
+    if (m.differ <= 20) // (the first few)
+    {
+        int at = -1;
+        for (int i = 0; sightDiffers && at < 0 && i < static_cast<int>(sizeof(Sight)); i++)
+        {
+            if (reinterpret_cast<const unsigned char*>(&fresh)[i] != reinterpret_cast<const unsigned char*>(&st())[i])
+            {
+                at = i;
+            }
+        }
+        Con_Printf("flatmemo: differ frame %d:%s Sight byte %d (backNeed at %d, tiltShare at %d, slide at %d)\n",
+                   host_framecount,
+                   handsDiffer ? " the hands," : "",
+                   at,
+                   static_cast<int>(offsetof(Sight, backNeed)),
+                   static_cast<int>(offsetof(Sight, tiltShare)),
+                   static_cast<int>(offsetof(Sight, slide)));
+    }
+}
+
+void wallMemoReport_f()
+{
+    WallMemo& m = wallMemo();
+    Con_Printf("flatmemo: %d searched, %d reused, %d checked, %d differ;", m.searched, m.reused, m.checked, m.differ);
+    for (int i = 0; i < wallKeyCount; i++)
+    {
+        if (m.missedOn[i] > 0)
+        {
+            Con_Printf(" %s %d", wallKeyNames[i], m.missedOn[i]);
+        }
+        m.missedOn[i] = 0;
+    }
+    Con_Printf("\n");
+    m.searched = m.reused = m.checked = m.differ = 0;
 }
 
 // The free hand let go at a wall (wallLetGo) goes to an empty hand's place, and that place was in the wall (the rifle's
@@ -2107,6 +2489,7 @@ void init()
     Cmd_AddCommand("vr_flat_recoil_probe", recoilProbe_f);
     Cmd_AddCommand("vr_flat_aim", aim_f);
     Cmd_AddCommand("vr_flat_sight_check", check_f);
+    Cmd_AddCommand("vr_flat_wall_memo_report", wallMemoReport_f);
 }
 
 // Everything back to nothing: the ironsight's toggle off, every travel and hold undone (outside flatscreen play, and a
@@ -2114,6 +2497,7 @@ void init()
 // ironsight on).
 void forget()
 {
+    wallMemo().valid[HAND_OFF] = wallMemo().valid[HAND_MAIN] = false;
     {
         st().ads = st().keyWas = false;
         st().gripWanted = st().adsWanted = false;
@@ -2262,6 +2646,16 @@ void frame()
         const float slideStep = slideTime > 0.f ? ease(slideEaseTimes / slideTime, dt) : 1.f;
         st().slide[h] += (st().slideWanted[h] - st().slide[h]) * slideStep;
         st().flatYaw[h] += (st().flatYawNeed[h] - st().flatYaw[h]) * slideStep;
+        // (Settled: the share's tail ran down through the denormals for 4 s, and the frame's poses, its first made
+        // before this step, could not share their wall searches meanwhile: WallMemo.)
+        if (za::abs(st().slideWanted[h] - st().slide[h]) < easeSettled)
+        {
+            st().slide[h] = st().slideWanted[h];
+        }
+        if (za::abs(st().flatYawNeed[h] - st().flatYaw[h]) < easeSettled)
+        {
+            st().flatYaw[h] = st().flatYawNeed[h];
+        }
         // The gun hand's elbow out of a wall (elbowPole): as the gun is pushed back, over wallElbowTime at least.
         const float wallWant = h == st().stanceHand && h != st().lookHand
                                    ? za::clamp(vr_flat_wall_elbow.value, 0.f, 1.f) *
@@ -2433,7 +2827,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
     }
     QVR_TRACY_CALL("flatsight: pin to grip", pinToGrip(s, reach, carryToGrip || st().keptGrip));
     QVR_TRACY_CALL("flatsight: centre on sight", centreOnSight(s, aim));
-    QVR_TRACY_CALL("flatsight: push back", pushBack(s, aim));
+    QVR_TRACY_CALL("flatsight: push back", pushBackChecked(s, aim));
     QVR_TRACY_CALL("flatsight: free off wall", freeOffWall(s));
     // The guard's blade grip (vr_flat_parry_blade): the free hand onto a sword's blade near its tip, over the grip's
     // pin, before vr_twohand takes the half-sword hold there (it lets go as the guard ends).

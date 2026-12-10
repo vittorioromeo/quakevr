@@ -9,6 +9,9 @@ Three of each, interleaved (open, wall, open, wall, ...), 150 frames each after 
 (vr_profile 1) per phase. Passes when the wall's median is within 50% of the open's (next before the fix: 17 ms against
 4, SV_MoveHoles probing the wall's thickness for every world hit, carved or not: vr_worldholes.cpp buildCarveRecord).
 A timing test: run it alone (its ratio is taken within one run, so a busy machine slows both phases alike).
+Then (flatsight1, ROUND28) the gun pose's wall searches, kept for the frame (vr_flat_wall_memo): crouched at the wall,
+still and then turning, each pose made both ways and compared (vr_flat_wall_memo 2): none differs, and the frame's
+later poses take the kept searches (more taken than made: still, one search a frame for three poses).
 Prints "crouchfps_test: PASS/FAIL <what>" and "crouchfps_test: N passed, M failed"; the run ends on "crouchfps done".
 """
 
@@ -31,6 +34,8 @@ PHASES = {
 
 PHASE = re.compile(r"^crouchfps phase (\w+)", re.M)
 BUSY = re.compile(r"frames in .*?CPU\s+busy\s+([\d.]+)", re.S)
+MEMO = re.compile(r"^crouchfps memo\s*\n(?:.*\n)*?flatmemo: (\d+) searched, (\d+) reused, (\d+) checked, (\d+) differ",
+                  re.M)
 
 
 def script():
@@ -39,6 +44,8 @@ def script():
     for _ in range(ROUNDS):
         for name in ("open", "wall"):
             s += [PHASES[name], "wait40", "vr_profile_dump", "echo crouchfps phase " + name, "wait150", "vr_profile_dump"]
+    s += ["+flatcrouch;%s 0 0 0" % SPOT, "wait60", "vr_flat_wall_memo 2", "vr_flat_wall_memo_report", "wait60",
+          "+right", "wait20", "-right", "wait10", "echo crouchfps memo", "vr_flat_wall_memo_report", "vr_flat_wall_memo 1"]
     s += ["-flatcrouch", "echo crouchfps done", "toggleconsole", "quit"]
     return ";".join(s)
 
@@ -64,7 +71,7 @@ def median(v):
 def main():
     agent = sys.argv[1] if len(sys.argv) > 1 else "crouchfps"
     text = qvrtest.run_sh(agent, ["-ExtraArgs", "-flatscreenmode", "-Script", script(),
-                                  "-Filter", "frames in|CPU busy|^crouchfps|rror", "-QuitOn", "crouchfps done",
+                                  "-Filter", "frames in|CPU busy|^crouchfps|^flatmemo|rror", "-QuitOn", "crouchfps done",
                                   "-Timeout", "240"])
     p = parse(text)
     T.check(len(p["open"]) == ROUNDS and len(p["wall"]) == ROUNDS,
@@ -74,6 +81,11 @@ def main():
             "crouched at the wall %.2f ms a frame (CPU busy, median of %s) against %.2f standing in the open (%s): "
             "%.2fx, at most %.2fx" % (w, " ".join("%.2f" % x for x in p["wall"]), o,
                                      " ".join("%.2f" % x for x in p["open"]), w / o if o > 0 else 0.0, LIMIT))
+    m = MEMO.search(text)
+    made, taken, checked, differ = (int(x) for x in m.groups()) if m else (0, 0, 0, -1)
+    T.check(m is not None and checked > 0 and differ == 0,
+            "the wall searches kept for the frame: %d poses compared with searching each, %d differ" % (checked, differ))
+    T.check(taken > made, "the frame's later poses take them: %d searches made, %d taken" % (made, taken))
     return T.verdict()
 
 

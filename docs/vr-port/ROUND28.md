@@ -245,3 +245,30 @@ His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e
   6/0, geomod_test 14/0.
 - **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
   the pose's wall searches once a frame would take two thirds of that.
+
+## flatsight1: the flat gun's wall searches once a frame (branch agent/flatsight1, 2026-12-10)
+
+crouchfps's leftover: the flat-screen gun pose's searches against a wall (`vr_flatsight.cpp` pushBack: ~1,300 lines a
+pose) ran for each of the frame's three poses.
+
+- **The three poses:** `hands::current()` makes the pose once a host frame, and flatscreen play makes it again for the
+  move (`vr_client.cpp` buildMove: the mouse's turn) and for the view (`VR_SetupViewEntities`: the origin just moved).
+  The first comes before `flatsight::frame()`'s eases (the way back, the slide, the tilt), the others after.
+- **Fix:** pushBack's searches are `wallSearch` (moved out whole), called through `wallSearchMemo`: each hand's are kept
+  with what they read (`WallKey`: the frame, the weapon and model, the view and ray, `cl.viewangles` / `cl.velocity`,
+  the pose's head, body and hand, the muzzle and shoulder, the stock, the fov, and the eases it reads), and a pose of the
+  same frame made from the same reads takes what they found (`WallFound`: every Sight measure they set, the way back and
+  its most). The way back's ease is read only as slideFor does (drawn or not: `slideDrawnBack`), and a slide the kept
+  search set at once (nothing drawn yet: `slideAtOnce`) is not asked to match. The slide's share and level turn now
+  settle on their ends within `easeSettled` (1e-4): their tails ran down through the denormals for ~4 s, the frame's
+  first pose differing from the others all along.
+- **Same results:** `vr_flat_wall_memo 2` (Debug > Flatscreen: Wall Search Memo, Check) makes each pose both ways from
+  the same start and compares the hands and every Sight byte but the probe count; `vr_flat_wall_memo_report` (Debug:
+  Wall Search Memo Report) prints searches made, taken, compared, differing, and which read missed. His save: still,
+  crouched, turning, walking in, strafing, looking down, firing: 0 differ in 2,600 poses. 0: searched every pose (the A/B).
+- **Hits:** still at a wall, standing or crouched: 1 search a frame (2 taken). Turning: 2 (the first pose is before the
+  turn). Walking: 2-3 (the origin moves between them).
+- **Numbers (PC, ThinLTO, -flatscreenmode, his save at the wall, profiler CPU busy, 4 interleaved rounds of 150
+  frames, medians):** standing 3.67 -> 3.00 ms, crouched 3.81 -> 2.99 ms.
+- **Test:** crouchfps_test.py also crouches at the wall with `vr_flat_wall_memo 2`, still then turning: 0 differ, and
+  more searches taken than made.
