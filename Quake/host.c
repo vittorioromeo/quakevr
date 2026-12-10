@@ -1943,7 +1943,9 @@ void Host_Init (void)
 			Cbuf_AddText ("exec server.cfg\n");
 		Cbuf_AddText ("stuffcmds");
 		Cbuf_Execute ();
-		if (!sv.active)
+		// QVR: (mpfast) -nostartmap: none (the MP tests' servers: their map comes through -cmdinbox; "start" first
+		// cost each test's server half a second)
+		if (!sv.active && !COM_CheckParm ("-nostartmap"))
 			Cbuf_AddText ("map start\n");
 	}
 }

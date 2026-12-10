@@ -39,6 +39,8 @@ def fields(line):
 # Each finished scenario's client links through a proxy: (test, Proxy.window over the whole run) (mp_test.py suite's
 # byte table, MP_PLAN B7).
 LINKS = []
+# (mpfast) Each finished scenario's "mp_time:" line (mp_test.py suite's time table).
+TIMES = []
 
 # The kinds of B12's byte table (vr_net_bytes's fields): the snapshot's entries (the player state, entities, avatars, the
 # walk's state, the armed humanoids' poses, its header) and what goes outside it.
@@ -243,6 +245,7 @@ class Instance:
         self.log = os.path.join(session.out, name + ".log")
         self.inbox = os.path.join(session.out, name + ".inbox")
         self.proc = None
+        self.joined = False  # (mpfast: its first join stamped in the session's timeline)
         self.lines = []
         self.pos = 0
         self.part = ""
@@ -306,6 +309,7 @@ class Instance:
         self.s.note("%s: started (pid %d, port %d%s)" % (
             self.name, self.proc.pid, self.port,
             ", dedicated" if self.dedicated else ", flat" if self.flat else ", VR mock"))
+        self.s.stamp("%s started" % self.name)
         return self
 
     def cmd(self, text):
@@ -354,6 +358,9 @@ class Instance:
             self.read()
             hit = self.find(pattern, after)
             if hit:
+                if not self.joined and "mp_event:" in hit[1] and " joined " in hit[1]:
+                    self.joined = True
+                    self.s.stamp("%s joined" % self.name)
                 return hit
             if self.proc and self.proc.poll() is not None:
                 # (mpopen: its last lines in the failure -- a bind refused, an error at start -- not only its exit)
@@ -436,6 +443,11 @@ class Session:
         self.next_port = port + 1
         self.time_scale = time_scale
         self.instances = []
+        # (mpfast) the scenario's timeline: seconds since this session began at each game's start, each game's first
+        # join (its first "mp_event: ... joined" a wait matched), the scenario's end and the games' quits
+        # (summary.json "timeline"; the line "mp_time: ...")
+        self.t0 = time.monotonic()
+        self.timeline = []
         self.proxies = []
         self.checks = []
         self.metrics = {}
@@ -542,7 +554,22 @@ class Session:
         self.check("every game kept to loopback (vr_mp_room/vr_mp_rendezvous, no NET SAFETY refusals)", not problems,
                    "; ".join(problems))
 
+    def stamp(self, label):
+        """(mpfast) `label` at this moment in the scenario's timeline (seconds since the session began)."""
+        self.timeline.append((label, round(time.monotonic() - self.t0, 2)))
+
+    def time_line(self):
+        """(mpfast) "mp_time: <test> joined <s> play <s> quit <s> total <s>": the last of the games' first joins (the
+        players in; "-": none joined), the scenario's play after it, the checks and quits at the end."""
+        at = dict(self.timeline)
+        joins = [t for label, t in self.timeline if label.endswith(" joined")]
+        joined = max(joins) if joins else None
+        end, total = at.get("scenario done", 0.0), at.get("games quit", 0.0)
+        return "mp_time: %s joined %s play %.1f quit %.1f total %.1f" % (
+            self.test, "%.1f" % joined if joined is not None else "-", end - (joined or 0.0), total - end, total)
+
     def finish(self, failure=None):
+        self.stamp("scenario done")
         if failure:
             self.check("scenario", False, str(failure))
         self.check_net_safety()
@@ -585,6 +612,10 @@ class Session:
         if alive or held:
             self.note("left over after the scenario: games %s, ports %s held" % (alive or "-", held or "-"))
             print("  note: %s: left over: games %s, ports %s held" % (self.test, alive or "-", held or "-"), flush=True)
+        self.stamp("games quit")
+        self.metric("timeline", self.timeline)
+        TIMES.append(self.time_line())
+        print(TIMES[-1], flush=True)
         passed = sum(1 for c in self.checks if c[1])
         failed = len(self.checks) - passed
         summary = {"test": self.test, "passed": passed, "failed": failed,
