@@ -630,6 +630,7 @@ void destroyWorld()
     {
         b3DestroyWorld(world->id);
     }
+    carveRelease();     // (its mesh's shape gone with the world)
     keepPendingHulls(); // (built ahead, not taken: freed below with the rest)
     for (auto& [key, hull] : world->propHulls)
     {

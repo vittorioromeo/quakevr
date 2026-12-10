@@ -61,6 +61,10 @@ struct BareFloorSweep
 
 // Whether the grass chunk under `p` is grown now (vr_grass_cut_test: streamed away and back).
 [[nodiscard]] bool chunkLive(const glm::vec3& p);
+// geomodphys (vr_carvedecor.hpp): the blades rMin..rMax from `p` of the kept chunks a carved box meets: `all` grown,
+// `shown` drawn (their floor still there); and the blades left out since the start (all chunks, each time checked).
+void                             carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& shown);
+[[nodiscard]] unsigned long long carvedDroppedBlades();
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 

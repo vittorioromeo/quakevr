@@ -36,6 +36,10 @@ void burn(const glm::vec3& pos, float radius);
 // strands flicked aside and swinging back (the moss is cut only by blades). The pushers made; all made since the map.
 int                   shotLine(const glm::vec3& from, const glm::vec3& to);
 [[nodiscard]] za::U32 gustsMade();
+// geomodphys (vr_carvedecor.hpp): the strands left out because a carve took their ceiling, since the start.
+[[nodiscard]] za::U32 carvedStrandsDropped();
+// ... the live chunks' strands rooted within `r` of `p`: `all`, `shown` (not cut away; `first`: the first's root).
+void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* first = nullptr);
 
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);

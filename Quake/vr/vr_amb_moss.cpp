@@ -1,6 +1,7 @@
 // vr_amb_moss.cpp -- hanging moss and roots (ambmoss): see vr_amb_moss.hpp.
 
 #include "vr_amb_moss.hpp"
+#include "vr_carvedecor.hpp"
 #include "vr_portals.hpp"
 #include "vr_tracy.h"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -1002,6 +1003,46 @@ void keepCut(const Chunk& c, const za::U32 index, const float left)
     k.cuts.pushBack(StrandCut{index, left});
 }
 
+// geomodphys (vr_carvedecor.hpp): the strands whose ceiling a carve took (the solid 2 units over the root gone) left
+// out, as a strand cut at its root (not kept as a cut: a chunk grown again is checked again). Whether any changed.
+// seat-shared: the moss geometry's.
+carvedecor::Watch carveWatch;
+za::U32           carvedStrands = 0; // seat-shared: left out since the start
+bool              dropCarved(Chunk& c)
+{
+    if (!carvedecor::boxesMeet(c.mins, c.maxs))
+    {
+        return false;
+    }
+    bool any = false;
+    for (MossInstance& s : c.strands)
+    {
+        if (s.state.x > 0.f && carvedecor::supportGone(glm::vec3{s.rootLen}, glm::vec3{0.f, 0.f, 1.f}))
+        {
+            s.state.x = 0.f;
+            any       = true;
+            carvedStrands++;
+        }
+    }
+    return any;
+}
+
+// The boxes or the brushes changed: the kept chunks a box meets checked again.
+void carveRefresh()
+{
+    if (!carvedecor::changed(carveWatch))
+    {
+        return;
+    }
+    for (Chunk& c : state.chunks)
+    {
+        if (dropCarved(c))
+        {
+            uploadChunk(c);
+        }
+    }
+}
+
 // A chunk grown (`strands`) kept: its cuts put back, its bounds, its buffer.
 void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
 {
@@ -1026,6 +1067,7 @@ void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
         c.mins              = glm::min(c.mins, r - glm::vec3{pad, pad, s.rootLen.w + 4.f});
         c.maxs              = glm::max(c.maxs, r + glm::vec3{pad, pad, 4.f});
     }
+    (void)dropCarved(c); // (geomodphys)
     uploadChunk(c);
     state.live[key] = static_cast<za::U32>(state.chunks.size());
     state.liveStrands += static_cast<za::U32>(c.strands.size());
@@ -2527,6 +2569,33 @@ za::U32 gustsMade()
     return gusts.made;
 }
 
+za::U32 carvedStrandsDropped()
+{
+    return carvedStrands;
+}
+
+void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* first)
+{
+    all   = 0;
+    shown = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            if (glm::distance(glm::vec3{s.rootLen}, p) > r)
+            {
+                continue;
+            }
+            if (first && all == 0)
+            {
+                *first = glm::vec3{s.rootLen};
+            }
+            all++;
+            shown += s.state.x > 0.f ? 1 : 0;
+        }
+    }
+}
+
 // ---- savefx: the burns and cuts in a saved game ---------------------------------------------------------------------
 //
 // u32 burns, each: pos (3 f32), radius, time (cl.time); u32 chunks with cuts, each: i32 cx, i32 cy, u64 the strands'
@@ -2724,6 +2793,7 @@ void draw()
         aimFrame();
         {
             QVR_TRACY_SCOPE(tracyStream, "moss stream");      // (profiling builds, perf2)
+            carveRefresh();                                   // (geomodphys: the strands whose ceiling a carve took)
             stream(portals::cameraOrigin(), state.streamAll); // (a gate's view drawn first: its camera's, seatviews)
         }
         state.streamAll = false;
