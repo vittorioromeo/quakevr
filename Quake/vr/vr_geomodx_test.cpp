@@ -189,8 +189,10 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     return worldtrace::contents(glm::vec3{p}) == CONTENTS_EMPTY;
 }
 
+} // namespace
+
 // A missile the player's main hand fires (`fn`: W_FireRocket, W_FireGrenade), as its trigger would; null: none made.
-[[nodiscard]] edict_t* fire(edict_t* player, const char* fn)
+edict_t* fireMissile(edict_t* player, const char* fn)
 {
     const func_t f = progs::findFunction(fn);
     if (!f)
@@ -228,6 +230,9 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     }
     return nullptr;
 }
+
+namespace
+{
 
 void place(edict_t* e, const glm::dvec3& at, const glm::dvec3& vel)
 {
@@ -270,7 +275,7 @@ Perf perf; // seat-shared: the self-test's
 // A rocket fired from 64 units out at wall `i`, flying into it.
 bool rocketAt(edict_t* player, int i)
 {
-    edict_t* r = fire(player, "W_FireRocket");
+    edict_t* r = fireMissile(player, "W_FireRocket");
     if (!r)
     {
         return false;
@@ -313,7 +318,7 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     }
     else if (ok && !strcmp(kind, "grenade"))
     {
-        edict_t* nade = fire(player, "W_FireGrenade");
+        edict_t* nade = fireMissile(player, "W_FireGrenade");
         ok            = false;
         for (za::SizeT i = 2; nade && i < spots.size() && !ok; ++i)
         {
@@ -427,6 +432,27 @@ bool perfCheck(testkit::Tally& t)
                st.holeFrames,
                st.lastHoleFrames,
                st.redone);
+    // geomodquest3: every frame since the blasts (not only those with carve work): the worst frame period (the
+    // headset's: a GPU-bound frame's wait in it) and how many took over two 72 Hz budgets (27.8 ms)
+    {
+        const unsigned long long recorded    = profile::nextFrameSerial() - 1;
+        float                    periodWorst = 0.f;
+        int                      over = 0, all = 0;
+        profile::FrameSample     s;
+        for (int back = 0; recorded >= perf.since + static_cast<unsigned long long>(back) &&
+                           back < profile::frameHistorySize && profile::frameSample(back, s);
+             ++back)
+        {
+            periodWorst = glm::max(periodWorst, s.periodMs);
+            over += s.periodMs > 27.8f ? 1 : 0;
+            ++all;
+        }
+        Con_Printf("geomodx: perf %s -- frame period worst %.2f ms, %d of %d frames over 27.8 ms\n",
+                   label,
+                   static_cast<double>(periodWorst),
+                   over,
+                   all);
+    }
     t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
     return true;
@@ -1322,8 +1348,8 @@ QVR_DEBUG_CMD void test_f()
         blastcarve::resetStats();
         thrownBefore    = rubble::thrownCount();
         brushesBefore   = brushes::count();
-        edict_t* rocket = fire(player, "W_FireRocket");
-        edict_t* nade   = fire(player, "W_FireGrenade");
+        edict_t* rocket = fireMissile(player, "W_FireRocket");
+        edict_t* nade   = fireMissile(player, "W_FireGrenade");
         t.check(rocket != nullptr && nade != nullptr, name, "a rocket and a grenade fired");
         if (rocket)
         {

@@ -541,6 +541,9 @@ void grappleTaut(edict_t* p, edict_t* h, int hand, float speed);
 // A QC global vector's value, by its name, from the loaded progs (the current VM's): false, `out` untouched, when there
 // is none. For the engine's reads of QC constants it must not copy (design review 10: vr_agpose.cpp's qcConstants[]).
 bool globalVec(const char* name, glm::vec3& out);
+// A QC global entity set to `e`, by its name (the server's progs; a scan of the global definitions: not per frame):
+// false when there is none. (geomoddoors: `activator` for a blown door's use, vr_geomoddoors.cpp.)
+bool setGlobalEnt(const char* name, const edict_t* e);
 
 inline void qcText(char* dst, za::SizeT size, func_t fn, float a = 0.f)
 {

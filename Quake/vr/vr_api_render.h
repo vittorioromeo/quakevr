@@ -942,6 +942,16 @@ extern "C"
                               int             numcmds);
     void R_RuntimeBrushLightmap(int slot, const unsigned* texels, const unsigned* lux);
 
+    // geomodrelight (vr_worldrelight.cpp): world surface `surf`'s (an msurface_t of cl.worldmodel) lightmap rectangle
+    // in lightmap_texture (rect: x, y, w, h; w counts its taps: Ironwail's packed styles); with `from` and `to` (`cap`
+    // texels each), what the texture has there now and what its samples make (GL_FillSurfaceLightmap), the texture and
+    // its copy left as they were. Its texels (w x h), 0: none (an unlit surface, no lightmap).
+    int R_WorldSurfaceLightmap(void* surf, unsigned* from, unsigned* to, int cap, int rect[4]);
+    // `texels` (rect's w x h) written into the lightmap texture and its copy (lightmap_data) at rect.
+    void R_WorldLightmapWrite(const int rect[4], const unsigned* texels);
+    // The copy's texels at rect (what the texture shows there); 0: none.
+    int R_WorldLightmapRead(const int rect[4], unsigned* texels);
+
 #ifdef __cplusplus
 }
 #endif

@@ -16,6 +16,7 @@
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
@@ -378,6 +379,11 @@ bool shouldCollide(b3ShapeId a, b3ShapeId b, void*)
     {
         return false; // (a small gib made inside this body: noteBornInside)
     }
+    if (na < static_cast<int>(world->slots.size()) && nb < static_cast<int>(world->slots.size()) &&
+        world->slots[na].doorBody && world->slots[nb].doorBody && world->slots[na].madeAt == world->slots[nb].madeAt)
+    {
+        return false; // (the leaves of one door blown off together: made interlocked, they'd jam in their doorway)
+    }
     if (!world->ragdollsInside.empty() && ragdollsInside(na, nb))
     {
         return false; // (ragdolls made in each other: createRagdoll)
@@ -445,6 +451,24 @@ namespace
     const float most = vr_box3d_hand_hold_mass.value;
     return most <= 0.f || n.z < 0.5f || b3Body_GetMass(prop) <= most;
 }
+// geomoddoors: a door's body just blown off its hinges is born in its frame, snug in the grooves of the walls round
+// it, under its lintel; for its first moments the level's contacts on its way out of the doorway (geomoddoors::wayOut)
+// that don't hold it up are let go, so it leaves the doorway instead of jamming in it (the floor still holds it; the
+// walls past its way out are met as ever). `door` the door's shape; `levelFirst`: the level's shape is the contact's
+// first (its normal points from it to the door).
+[[nodiscard]] bool doorBornInside(b3ShapeId door, bool levelFirst, b3Pos point, b3Vec3 normal)
+{
+    const int num = numOf(door);
+    glm::vec3 lo, hi;
+    if (num <= svs.maxclients || num >= static_cast<int>(world->slots.size()) || !world->slots[num].doorBody ||
+        !geomoddoors::wayOut(num, lo, hi))
+    {
+        return false;
+    }
+    const glm::vec3 push = levelFirst ? glmv(normal) : -glmv(normal);
+    const glm::vec3 at   = world->toU(point);
+    return push.z < 0.7f && glm::all(glm::greaterThanEqual(at, lo)) && glm::all(glm::lessThanEqual(at, hi));
+}
 } // namespace
 
 // Box3D's pre-solve, for the fists' contacts and the reach bodies' (their shapes ask for it), each step: none with what
@@ -457,6 +481,10 @@ bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separa
     // The level's mesh asks too, point by point (a local change to Box3D's mesh contacts: a prop passing through a
     // teleporter must not meet the wall behind it): only the portal copies' clip planes concern it.
     const bool level = isLevelShape(a) || isLevelShape(b);
+    if (level && doorBornInside(isLevelShape(a) ? b : a, isLevelShape(a), point, normal))
+    {
+        return false;
+    }
     if (level && world->portalCopies.empty())
     {
         return true;

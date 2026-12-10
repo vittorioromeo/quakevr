@@ -27,6 +27,7 @@
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
@@ -811,6 +812,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     const glm::vec3 origin = from.hasOrigin
                                  ? from.origin
                                  : glm::vec3{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
+    geomoddoors::blast(inflictor, origin, damage); // (geomoddoors: unlocked doors near it blown off their hinges)
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
     const bool      on   = vr_geomod_explosions.value != 0.f;
     const auto      done = [](Outcome o)
