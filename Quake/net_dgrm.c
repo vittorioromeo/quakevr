@@ -447,7 +447,14 @@ int	Datagram_GetMessage (qsocket_t *sock)
 			}
 			if (ahead < 0 && ahead >= -DGRM_UNRELIABLE_BEHIND)
 			{
-				if (sock->qvrAcceptStale)
+				// QVR: (mpjitter) a client's (2): each once (a duplicate dropped), at most 64 behind (qvrUnreliableSeen):
+				// the one-shot events in it are still played (CL_ParseServerMessage), its state is not
+				const int behind = -ahead - 1;
+				const qboolean once = sock->qvrAcceptStale == 2 && behind < 64 &&
+					!(sock->qvrUnreliableSeen & (1ull << behind));
+				if (once)
+					sock->qvrUnreliableSeen |= 1ull << behind;
+				if (sock->qvrAcceptStale == 1 || once)
 				{
 					// QVR: (B20) read all the same, marked (a remote client's moves at the server: a jittery link
 					// reorders them past their repeats, and each is idempotent by its number)
@@ -471,6 +478,8 @@ int	Datagram_GetMessage (qsocket_t *sock)
 				sock->qvrUnreliableSkipped += count; // QVR: (B13) the net HUD's loss
 				Con_DPrintf("Dropped %u datagram(s)\n", count);
 			}
+			// QVR: (mpjitter) the ones read behind the next one expected, moved along (a resync's: only this one)
+			sock->qvrUnreliableSeen = ahead >= 0 && ahead < 63 ? (sock->qvrUnreliableSeen << (ahead + 1)) | 1 : 1;
 			sock->unreliableReceiveSequence = sequence + 1;
 			sock->qvrUnreliableTime = net_time; // QVR: (review finding 2)
 			sock->qvrUnreliableRead++;
