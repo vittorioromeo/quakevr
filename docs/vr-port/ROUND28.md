@@ -1122,3 +1122,46 @@ underneath ... strip a bit of geometry without making a hole", toggleable and tu
 - **Open:** zones are boxes: a player can still blast through a wall farther than the radius from the door (by design,
   the radius is a setting). The three settings are server rules (QVR_RULE): a remote client replays with the host's.
   The craters' rim faces in dark corridors are dark (as before).
+
+## geomodquest4: the Quest's SV_Physics hitch was the navmesh batches' landing wait (branch agent/geomodquest4, 2026-12-10)
+
+Follow-up to geomodquest3's open item: `server/SV_Physics` own time 64-90 ms once a rocket, 110-175 ms once a triple on
+the Quest (the PC: under 6 ms).
+- **Finding it.** `vr_svtickprof` keeps each part's longest single call now (`max own ms` column; `vr_svtickprof max
+  [rows]` sorts by it: a one-tick hitch the per-tick averages hide), with named parts inside `VR_PhysicsFrameEnd`
+  (`navfollow serverFrame`, `nav serverFrame`, `box3d (frame scope)`) and the navmesh's frame (`nav refreshMovers`,
+  `nav refreshCarve`, `nav pollObstacles`). On the Quest round each kind: `nav pollObstacles` 51-62 ms (rocket), 150 ms
+  (triple); every other part under 13 ms. With `developer 1`: `nav: job: ... its props' batch not done by its frame:
+  waited 62-66 ms`; the batches were 9-17 tiles (props the blast threw, 9 ms a tile on the Quest's pool) and carved
+  tiles (16-20 ms a tile), 25-158 ms on the pool, which the blast's own jobs keep busy, against a fixed 3-frame deadline
+  (`vr_nav_job_frames`, the determinism rule: a batch lands on exactly that frame, waited for if not done).
+- **Fix** (`vr_nav.cpp` batchFrames): a later props' batch lands `vr_nav_job_frames_tile` (1) more frames per tile it
+  rebuilds, and one with carved tiles `vr_nav_job_frames_carve` (6) more plus `vr_nav_job_frames_carve_tile` (2) per
+  carved tile (Debug > Tunables, Navmesh). The batch's tile counts alone decide it: still the same frame on every
+  machine. A 9-tile carve batch now lands after ~0.4 s instead of 42 ms; the monsters' navmesh learns of the crater
+  that much later. The map's first batch keeps `vr_nav_job_frames_first`.
+- **Headset worn for the runs** (his OK, 2026-12-10): `am broadcast -a com.oculus.vrpowermanager.prox_close` at a
+  session's start, `automation_disable` at its end on every exit path (`scratch/gq4_ab.sh`'s trap; the wake key
+  dropped: `GQ3_WAKE=0`). No power transitions; the first map runs at 72 Hz (geomodquest3's 23-25 fps was the unworn
+  state).
+- **Quest table** (release APK, worn, real time; frame period worst over every frame from the blasts on, median (max)
+  ms; frames over 27.8 ms per launch; before = f0fc37a322 plus the inert profiler parts, 2 vrstart launches; now =
+  merged with geomodrelight, 4 vrstart + 3 e1m1 launches; GPU fence timeouts 0 in all):
+
+  | case            | before          | now           | frames >27.8 now | carve worst ms | relight step ms |
+  |-----------------|-----------------|---------------|------------------|----------------|-----------------|
+  | vrstart rocket  | 71.1 (75.2)     | 30.4 (31.8)   | 1, 3, 1, 1       | 1.7 (1.9)      | 0.2 (0.4)       |
+  | vrstart grenade | 25.0 (25.0)     | 26.5 (27.2)   | 0, 0, 0, 0       | 12.6 (12.8) *  | -               |
+  | vrstart triple  | 172.1 (174.7)   | 35.3 (37.1)   | 5, 6, 8, 9       | 1.2 (1.3)      | 0.4 (1.0)       |
+  | e1m1 rocket     | -               | 25.7 (27.2)   | 0, 0, 0          | 0.4 (0.4)      | 0.4 (0.4)       |
+  | e1m1 grenade    | -               | 25.3 (28.4)   | 0, 0, 1          | 0.7 (1.1)      | 0.5 (0.6)       |
+  | e1m1 triple     | -               | 31.5 (32.4)   | 0, 3, 3          | 0.5 (0.5)      | 0.5 (0.5)       |
+
+  The frames left over 27.8 ms are 28-37 ms: one missed vsync and its jitter (`xr wait/xrWaitFrame` tops them), and a
+  few with the carve's `promote`/`create` at 12-13 ms on the main thread. geomodrelight's uploads (one
+  `glTexSubImage2D` a surface step) stall nothing: no fence timeouts, its step 1.0 ms at most.
+- (*) vrstart's perf grenade is refused (`1 refused`, 0 brushes) on the PC and on the Quest's f0fc37a322 APK; on the
+  PC also with this branch's landing tunables at 0 (the old frames): not this branch. geomodperf_test's 6 vrstart
+  "every blast carved" checks fail on it; not looked into here.
+- **Tests (PC):** geomodnav_test 6/0, geomodx_test 26/0, geomodledge_test 5/0, worldrelight_test 8/0, selfchecks 0
+  FAIL; geomodperf_test 18/6 (the refused grenade above; every carve-cost budget passes).
