@@ -436,3 +436,70 @@ His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes,
   geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
   never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
   run failed "vr_decals 0 shows marks", passed on the rerun).
+## smallfix1210 (tree fs6base, branch agent/smallfix1210)
+
+- **Cobwebs and carves:** a web (vr_amb_webs.cpp) whose anchor (a corner's ends, a beam's four) has no solid within 4
+  units in any of the six axis ways, inside a carved box (carvedecor::supportGone, as moss and grass), is left out
+  (`Web::carved`, in burntOut: not drawn, not cut, not burnt, not pressed). Worked out in build and whenever the boxes or
+  brushes change (carvedecor::Watch); not saved (recomputed). Test: geomodphys_test.sh phases `webs`/`webscheck` (e1m3,
+  `vr_amb_webs 3`): the web nearest the player carved round (sphere 48): gone; the webs 200..400 away as before.
+- **vr_flat_wall_memo retired** (and `vr_flat_wall_memo_report`, its Debug and Flatscreen rows): the kept-per-frame wall
+  searches are always on (flatsight1's `wallSearchMemo`); the compare mode, its counters, wallKeyDiff and the key names
+  are gone. The equality proof is dropped (it needed both paths); crouchfps_test keeps the timing check and the
+  still/turning stretch.
+- **Tutorial room 7's grunt:** `weapon=0` is the armed-grunt replacement's roll (VR_AGR_Replace: its own rifle, or by
+  chance a shotgun, nailgun...), so the tip "Take its rifle" could lie. The spawner now has `vr_spawn_arm 15` (the grunt's
+  own rifle, as room 13's axe is 2): a fixed weapon, never rolled. `vr_spawn_arm` documented on `func_vr_spawner` in
+  MAPPING.md; a placed `monster_vr_grunt` takes `weapon` as before. vrtutorial.bsp rebuilt (final preset).
+## geomodcltrace: a client's own aiming traces go through the carved holes (branch agent/geomodcltrace, 2026-12-10)
+
+His words on "A remote client's own aiming traces (teleport, crosshair) still hit the uncarved map": "Why? Would it be
+hard to fix?" -> fix it.
+- **Cause:** the client's own traces (vr_trace.cpp: `worldtrace::move` on a remote client -- the teleport's box, the
+  crosshair's point, the hands' sweeps --, `world`/`worldOnly`/`line` -- hands, decals, cameras --, `playerBoxFits`,
+  `clientContents`) traced `cl.worldmodel`'s compiled hulls. Only SV_Move (world_clipqvr.c) and the remote client's
+  prediction (vr_predict.cpp, `geomodnet::clientTrace`) met the carved world. The host's own `world()` lines had the
+  same gap (its teleport and crosshair go through SV_Move, so only hands, decals and cameras showed it).
+- **Fix:** `geomodnet::worldTrace` (vr_geomod_net.cpp) is clientTrace's body for either side: where a box or line
+  reaches a carve's box, VR_GeomodClipWorld (the map less the promoted brushes, as SV_Move) and the world pieces
+  (brushes::forEach: the server's on the host, the replica's on a remote client); `boxCount() == 0`: one call and a
+  test. vr_trace.cpp's `carvedWorld`/`mapLine` put it before the compiled hull in `clientMove` (the exact box, as the
+  server's carve meets it), `world`, `worldOnly` and `playerBoxFits` (hull 1's box); `clientContents` (now in the .cpp)
+  reads VR_GeomodPointContents first. Two raw `SV_RecursiveHullCheck(cl.worldmodel...)` sites that aim or see on a
+  remote client now use `worldtrace::worldOnly`: the toolgun's remote aim (toolsync) and the coop markers' line of sight.
+  `vr_geomod_net predict 0` (the red run's switch) now turns off the replica's traces too.
+- **Left as they were** (cosmetic, compiled hull): ambient flies/webs, grass burn, the 3D audio's occlusion line, tips
+  and world UI visibility, chase.c's TraceLine.
+- **Test:** `vr_geomod_net aim x y z yaw` prints this client's aim 256 units along the yaw (the compiled map's line, the
+  teleport's box and the crosshair's point by worldtrace::move, a hand's line). mp_test.py geomod (`geomod_aim`, after
+  the walk): B aims from the hole's spot at its middle's height: red (predict 0) the teleport stops at the wall (34, its
+  box 6 short of 40); carved: teleport, crosshair and hand all 256 (past the 176-unit wall); 64 units beside the hole
+  (the pieces) all stop at the wall (40; the teleport 34). mp_geomod 30/0 (one earlier run lost "B walked through the
+  hole" to a Rottweiler killing B mid-walk: B has no god/notarget there), mp_toolsync 22/0, geomod_test 14/0,
+  geomodx_test 11/0, geomodphys_test 12/0, geomodvoid_test 9/0, geomodsave_test 37/0, permdecal_test PASS, targeted
+  (reload_gunshape 24/0, reload_magcollide 11/0, selfchecks 8/0, teleporter_edges PASS).
+
+## geomodnav: monsters path through blasted holes and craters; the navmesh rebuilt locally (branch agent/geomodnav, 2026-12-10)
+
+His words: "The navmesh doesn't open through craters. This should be done as well ... Ideally it should update the
+navmesh 'locally', without requiring a full rebuild that could be very expensive on large maps."
+- **What:** after a carve, each size class rebuilds only the tiles the carve's box reaches (with the clearance's
+  border), from the carved world: the map's triangles and fills less each world brush a box took a part of, plus
+  those brushes' pieces outside the boxes (`hull::navCarved`, the collision's own carve) and the shown world pieces
+  inside them. Holes, tunnels and crater floors within the slope become mesh; a carved tile stays built from the carved
+  world in every later batch (props too). The rebuilds ride the props' batches on the pool (`vr_nav_prop_batch`,
+  fixed landing frames); the main thread takes one snapshot of the carved world per change and swaps the tiles in.
+  World pieces are no longer skipped silently: made, changed or removed they flag their tiles (`notePiece`). Details:
+  NAVMESH.md 26.
+- **Cost** (no-LTO, low-impact runs on a busy machine; grunt class): e1m1 6 tiles for the test's hole, 9.7 ms a tile on
+  the pool; e1m1/vrstart sphere 64 and cylinder 48: 2/4 tiles, 13-18 ms a tile, 18-26 ms a batch. Main thread: snapshot
+  0.03-0.10 ms, put-in 0.05-0.10 ms, in separate frames (under the 0.5 ms aim).
+- **Debug/test aids:** `vr_nav_info`'s `nav: carve:` line (Debug > Navmesh > Print Navmesh Info), `navobstacles(7..14)`,
+  `vr_nav_settle` (a script's wait for `nav: settled`), `vr_geomod_test nav*` phases.
+- **Tests:** `geomodnav_test.sh` 6/6 (new): before the carve the grunt's path goes round (507 units), after it through
+  the hole (257); 6 tiles flagged, 6 rebuilt, none other; a ramp trough carved into the floor: the path's end goes from
+  the floor above to 48 under it. geomod_test 14/0, geomodflag_test 5/0, geomodx_test 11/0, mp_test.py geomod 24/0,
+  arena 43 (props as obstacles) 13/0; targeted run_baseline: arena 1-15, selfchecks, teleporter_edges, agrunt 281/283
+  all pass.
+- **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
+  drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).

@@ -9,7 +9,7 @@
 #         pickup thrown at it goes through.
 #   e1m3  grass, grassblast, grasscheck: a blast on the widest grassy floor; the blades in its middle gone, those 100
 #         units out all there; moss, mosscheck: a moss strand's ceiling carved, the strands there gone, those 200
-#         units away as they were.
+#         units away as they were; webs, webscheck: a cobweb's surfaces carved, it is gone, those 200 away stay.
 # --shots: screenshots too (scratch/geomodphys_shots.png): the torch into the floor crater, through the hole, the grass
 # crater.
 # Prints PASS/FAIL per check; exits 1 on a failure.
@@ -21,10 +21,10 @@ if [ "$2" = "--shots" ]; then SHOT="screenshot;"; OUT=(-Out geomodphys_shots.png
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_flashlight 2;$T floor;$T floorwait;\
 $T floorcheck;$T lightstart;$T viewfloor;wait10;$T light;${SHOT}$T wall;$T wallwait;$T wallcheck;$T viewwall;wait10;\
 ${SHOT}map e1m3;wait15;god;notarget;$T grass;wait30;$T grassblast;wait10;$T grasscheck;$T viewgrass;wait10;${SHOT}\
-$T moss;wait10;$T mosscheck;toggleconsole;quit" "${OUT[@]}" \
-	-Filter "^geomodphys" -QuitOn "geomodphys_mosscheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
+$T moss;wait10;$T mosscheck;vr_amb_webs 3;wait30;$T webs;wait10;$T webscheck;toggleconsole;quit" "${OUT[@]}" \
+	-Filter "^geomodphys" -QuitOn "geomodphys_webscheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodphys: \|FAIL"
-for p in floor floorwait floorcheck light wall wallwait wallcheck grass grassblast grasscheck moss mosscheck; do
+for p in floor floorwait floorcheck light wall wallwait wallcheck grass grassblast grasscheck moss mosscheck webs webscheck; do
 	expect_verdict "$log" "geomodphys_$p" "vr_geomodphys_test $p"
 done
 verdict

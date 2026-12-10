@@ -63,6 +63,10 @@ void addToScene();
 // its replica of the carved world -- the map less the promoted brushes inside the boxes, and the pieces -- into
 // `trace`; false (trace untouched) when it reaches no carved box (or this is the server: SV_Move has it).
 bool clientTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace);
+// The same on either side (geomodcltrace: the client's own traces, vr_trace.cpp): the carved world as this game has it,
+// the server's on the host, a remote client's replica (not with `vr_geomod_net predict 0`: the test's red run). One
+// test without a carve. Main thread, or the pool while the main thread waits (a parallelFor's lines).
+bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace);
 
 void registerCommands(); // vr_geomod_net (hash, stats, mismatch: the multiplayer test's), vr_geomod_replica, vr_geomod_resend
 
