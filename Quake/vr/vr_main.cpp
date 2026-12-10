@@ -297,6 +297,7 @@
 #include "vr_weaponwheel.hpp"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
+#include "vr_worldholes.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
 #include "vr_upscale.hpp"
@@ -2690,7 +2691,8 @@ extern "C" void VR_Init()
     worldui::registerCommands();     // (the maps' menu panels: vr_worldui_*)
     weaponwheel::registerCommands(); // (the weapon wheel: vr_wheel_pick, vr_weaponwheel_dump, vr_weaponwheel_test)
     brushes::registerCommands();
-    deform::registerCommands(); // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
+    deform::registerCommands();     // (the deformation experiment: vr_test_chunkwall, vr_test_carve_sphere)
+    worldholes::registerCommands(); // (the blast-carved spheres: vr_worldholes_test, vr_worldholes_dump)
     ladders::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);

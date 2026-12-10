@@ -11,13 +11,16 @@
 #include <atomic>
 #include <cmath>
 #include "mathlib.h"
+#include "progs.h"
 #include "server.h"
 #include "world.h"
 #include "vr_api_render.h"
 #include "vr_gfx.hpp"
 #include "vr_main.hpp"
 #include "vr_lines.hpp"
+#include "vr_progs.hpp" // (progs::playerEdict: the tests' player origin -- client 0's edict, any current VM)
 #include "cvars/vr_cvars_misc_w.hpp"
+#include "vr_testkit.hpp"
 #include "vr_worldholes.hpp"
 
 namespace qvr::worldholes
@@ -123,6 +126,15 @@ Sphere sphere(int i)
         return Sphere{{0.f, 0.f, 0.f}, 0.f};
     }
     return g_spheres[i];
+}
+
+// Empties the registry (main thread: the self-test's cleanup and reset). The generation is stamped, so the next
+// add on this map is not cleared again.
+void clear()
+{
+    clearIfNewMap();
+    g_count.store(0, std::memory_order_release);
+    ++g_version; // the renderer's bind uploads the emptied registry again
 }
 
 void debugDraw()
@@ -590,6 +602,429 @@ extern "C" int VR_WorldHolesWalk(
     }
     *resumeDist = resume;
     return 1;
+}
+
+// ---- the self-test (vr_worldholes_test, vr_worldholes_dump) ----
+//
+// The collision self-test: the registry's recording and queries, the sphere selection against the swept box's
+// footprint (buildCarveRecord's box test -- the old origin-only test rejected a wide box stopped short of a
+// surface-centred crater), and the crater walk through SV_Move itself -- the player's own path and the bullets'
+// (point traces). Self-calibrating: it finds the map's walls by tracing out from where the player stands, filters
+// to one the crater can pass through (thick enough that the walk's resume clamps to the move's end, or open space
+// behind), and measures the wall's thickness to size the piercing sphere. Clears the registry before
+// and after (main thread, like the rest of this file). Verdict: "worldholes: N passed, M failed" (testkit::Tally --
+// qvrtest's grammar; Misc/quakevr/worldholes_test.sh runs it headless).
+
+namespace
+{
+
+constexpr float kMidR     = 36.f;  // the selection unit's sphere
+constexpr float kDishR    = 8.f;   // the shallow dent: blocks (the crater never reaches the box's footprint)
+constexpr float kReleaseR = 96.f;  // the startsolid releases' sphere (At / Near)
+constexpr float kFront    = 64.f;  // the test box's start, in front of the wall
+constexpr float kTraceLen = 192.f; // ... and the trace's length: past the resume's clamp for most walls
+constexpr float kReach    = 384.f; // the wall search's reach from the player
+constexpr float kBuried   = 8.f;   // the buried box's reach behind the face (the releases)
+
+// The player's hull -- the box the walk carries in the real moves.
+float kMins[3] = {-16.f, -16.f, -24.f};
+float kMaxs[3] = {16.f, 16.f, 32.f};
+
+struct Wall
+{
+    bool  found = false;
+    bool  open  = false; // the crater can pass through it (openBehind: thick enough, or open space behind)
+    float point[3];      // the hit, on the wall's face
+    float normal[3];     // the face's normal, toward the tracer (the BSP plane's, as the trace reported it)
+    float lateral[3];    // the world axis the normal is least aligned with (the footprint test's offset axis)
+    float dist = 0.f;    // the face plane's dist (dot(point, normal))
+};
+
+float dot3(const float a[3], const float b[3])
+{
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+// The squared distance from a point to an axis-aligned box -- the selection's footprint test, mirrored so the
+// unit's preconditions are computed the same way buildCarveRecord computes them.
+float pointBoxDist2(const float p[3], const float c[3], const float he[3])
+{
+    float d2 = 0.f;
+    for (int a = 0; a < 3; ++a)
+    {
+        const float dx = std::fabs(p[a] - c[a]) - he[a];
+        if (dx > 0.f)
+        {
+            d2 += dx * dx;
+        }
+    }
+    return d2;
+}
+
+// The wall search: a point move (a bullet's hull) out from `from`; the static world's hit becomes the Wall. A
+// prop in the way (not the world) is not a wall here: try another direction.
+bool traceWall(float from[3], const float dir[3], Wall& w)
+{
+    float         zero[3] = {0.f, 0.f, 0.f};
+    float         end[3]  = {from[0] + dir[0] * kReach, from[1] + dir[1] * kReach, from[2] + dir[2] * kReach};
+    const trace_t t       = SV_Move(from, zero, zero, end, MOVE_NOMONSTERS, nullptr);
+    if (t.fraction >= 1.f || t.ent != EDICT_NUM(0))
+    {
+        return false;
+    }
+    VectorCopy(t.endpos, w.point);
+    VectorCopy(t.plane.normal, w.normal);
+    w.dist  = dot3(w.point, w.normal);
+    w.found = true;
+    // The lateral axis: the world axis the normal is least aligned with (perpendicular enough for the offsets,
+    // however the face is tilted).
+    int   bi   = 0;
+    float best = std::fabs(w.normal[0]);
+    if (std::fabs(w.normal[1]) < best)
+    {
+        best = std::fabs(w.normal[1]);
+        bi   = 1;
+    }
+    if (std::fabs(w.normal[2]) < best)
+    {
+        bi = 2;
+    }
+    w.lateral[0] = w.lateral[1] = w.lateral[2] = 0.f;
+    w.lateral[bi]                              = 1.f;
+    return true;
+}
+
+// Passable: either the wall is thick enough that the walk's resume clamps to the move's end (the hole swallows the
+// whole rest -- the move completes through it, no open space needed), or open space stands at the trace's end depth
+// (the resumed move runs from behind the wall to there). A thin wall with sealed rock behind: the crater is a dent,
+// the resumed move would hit rock -- not passable. SV_TruePointContents reads the uncarved hull, so the probes see
+// the rock the registry has not touched.
+bool openBehind(const Wall& w)
+{
+    const float T = probeThickness(w.point, w.normal);
+    // The hull's reach along the normal (the player's half-extents: 16, 16, 28).
+    const float en = 16.f * std::fabs(w.normal[0]) + 16.f * std::fabs(w.normal[1]) + 28.f * std::fabs(w.normal[2]);
+    // The walk's resume is kFront + T + en + 2 from the start; at or past the move's end (kTraceLen) it clamps, and
+    // the hole completes the move.
+    if (T + en + 66.f >= kTraceLen)
+    {
+        return true;
+    }
+    const float d    = kTraceLen - kFront;
+    float       p[3] = {w.point[0] - w.normal[0] * d, w.point[1] - w.normal[1] * d, w.point[2] - w.normal[2] * d};
+    return SV_TruePointContents(p) != CONTENTS_SOLID;
+}
+
+// The box trace through a wall: the player's hull (or a point -- the bullet's -- with `point`), starting `front`
+// in front of the face (and `lateral` sideways along it), running `len` through the wall.
+trace_t wallTrace(const Wall& w, const float front, const float len, const float lateral, const bool point)
+{
+    float start[3], end[3];
+    for (int a = 0; a < 3; ++a)
+    {
+        start[a] = w.point[a] + w.normal[a] * front + w.lateral[a] * lateral;
+        end[a]   = start[a] - w.normal[a] * len;
+    }
+    float zero[3] = {0.f, 0.f, 0.f};
+    if (point)
+    {
+        return SV_Move(start, zero, zero, end, MOVE_NOMONSTERS, nullptr);
+    }
+    return SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+}
+
+} // namespace
+
+QVR_DEBUG_CMD void test_f()
+{
+    testkit::Tally t;
+    // The test carves: add() records nothing while vr_worldholes is 0 -- force it on for the run, restore after.
+    const float holesWas = vr_worldholes.value;
+    vr_worldholes.value  = 1.f;
+    clear();
+    if (!sv.active || !sv.worldmodel)
+    {
+        t.check(false, "worldholes", "a map is loaded (sv.active)");
+        vr_worldholes.value = holesWas;
+        t.verdict("worldholes");
+        return;
+    }
+
+    // A. The registry: recording, the count, the point queries (analytic -- no geometry involved).
+    const edict_t* pl = progs::playerEdict(); // client 0's edict (the old EDICT_NUM(1), any current VM)
+    if (pl == nullptr)
+    {
+        t.check(false, "worldholes", "the player edict (client 0)");
+        vr_worldholes.value = holesWas;
+        t.verdict("worldholes");
+        return;
+    }
+    // The traces' SV_Move reads qcvm->edicts (world.c's SV_MoveRun), and console commands run with no VM current on
+    // this thread: push the server's VM for the test's body (as the entity tab-completion does, gl_rmisc.c).
+    qcvm_t* oldvm = nullptr;
+    PR_PushQCVM(&sv.qcvm, &oldvm);
+    float C[3] = {pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+    add(glm::vec3{C[0], C[1], C[2]}, 48.f);
+    t.check(count() == 1, "worldholes", "add records the sphere");
+    const Sphere s0 = sphere(0);
+    t.check(s0.radius == 48.f && s0.center.x == C[0] && s0.center.y == C[1] && s0.center.z == C[2],
+            "worldholes",
+            "the recorded sphere is the blast's");
+    float p[3];
+    VectorCopy(C, p);
+    t.check(VR_WorldHolesAt(p) == 1, "worldholes", "At: the centre is inside");
+    p[0] += 47.f;
+    t.check(VR_WorldHolesAt(p) == 1, "worldholes", "At: 47 of 48 is inside");
+    p[0] += 2.f; // 49
+    t.check(VR_WorldHolesAt(p) == 0, "worldholes", "At: 49 of 48 is outside");
+    VectorCopy(C, p);
+    p[0] += 60.f;
+    t.check(VR_WorldHolesNear(p, 16.f) == 1, "worldholes", "Near: 60 within 48+16");
+    t.check(VR_WorldHolesNear(p, 8.f) == 0, "worldholes", "Near: 60 outside 48+8");
+    VectorCopy(C, p);
+    p[0] += 40.f;
+    t.check(VR_WorldHolesNear(p, -5.f) == 1, "worldholes", "Near: a negative margin clamps to zero");
+    clear();
+    t.check(count() == 0 && VR_WorldHolesAt(C) == 0, "worldholes", "clear empties the registry");
+
+    // B. The wall search: six point moves out from where the player stands.
+    const float dirs[6][3] =
+        {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
+    Wall  walls[6];
+    int   nwalls = 0;
+    Wall* any    = nullptr;
+    Wall* open   = nullptr;
+    for (int i = 0; i < 6; ++i)
+    {
+        Wall& w = walls[i];
+        if (!traceWall(C, dirs[i], w))
+        {
+            continue;
+        }
+        ++nwalls;
+        if (!any)
+        {
+            any = &w;
+        }
+        w.open = openBehind(w);
+        if (w.open && !open)
+        {
+            open = &w;
+        }
+    }
+    t.check(nwalls > 0, "worldholes", "a world wall within reach (384) of the player");
+    if (!any)
+    {
+        Con_Printf("worldholes test: no wall found from (%.0f %.0f %.0f) -- run where the player stands by a wall\n",
+                   C[0],
+                   C[1],
+                   C[2]);
+        PR_PopQCVM(oldvm);
+        vr_worldholes.value = holesWas;
+        t.verdict("worldholes");
+        return;
+    }
+    t.check(open != nullptr,
+            "worldholes",
+            "a wall the crater can pass through (thick enough to clamp the resume, or open space behind)");
+
+    // C. The selection unit (buildCarveRecord): the sphere is chosen by the swept box's footprint, not its origin
+    // -- the old origin-only test rejected a wide box stopped short of a surface-centred crater.
+    {
+        clear();
+        add(glm::vec3{any->point[0], any->point[1], any->point[2]}, kMidR);
+        CarveRecord rec{};
+        const float zero[3] = {0.f, 0.f, 0.f};
+        const float mid[3]  = {0.f, 0.f, 4.f};
+        const float he[3]   = {16.f, 16.f, 28.f};
+        const float back[3] = {-any->normal[0], -any->normal[1], -any->normal[2]};
+        // C1: the point hit at the sphere's centre: selected.
+        t.check(buildCarveRecord(rec, any->point, any->normal, any->dist, back, zero, zero) && rec.n == 1,
+                "worldholes",
+                "selection: the point hit at the sphere's centre is selected");
+        // C2: the footprint. The origin 44 sideways and 10 in front -- outside the sphere (the old test rejected
+        // it) -- but the box's body reaches the sphere (the footprint test selects it). The preconditions are
+        // computed, not assumed: a tilted face's lateral axis is not perpendicular to the normal, so the offsets
+        // shift; if they ever stop separating the two tests, the check is skipped with a note, not failed.
+        float org[3];
+        for (int a = 0; a < 3; ++a)
+        {
+            org[a] = any->point[a] + any->lateral[a] * 44.f - any->normal[a] * 10.f;
+        }
+        float bc[3];
+        for (int a = 0; a < 3; ++a)
+        {
+            bc[a] = org[a] + mid[a];
+        }
+        const float dxo = org[0] - any->point[0], dyo = org[1] - any->point[1], dzo = org[2] - any->point[2];
+        const float dOrg2 = dxo * dxo + dyo * dyo + dzo * dzo;
+        const float dBox2 = pointBoxDist2(any->point, bc, he);
+        if (dOrg2 > kMidR * kMidR && dBox2 <= kMidR * kMidR)
+        {
+            t.check(buildCarveRecord(rec, org, any->normal, any->dist, back, mid, he) && rec.n == 1,
+                    "worldholes",
+                    "selection: the footprint reaches a sphere the origin misses (the P2 fix)");
+        }
+        else
+        {
+            Con_Printf(
+                "worldholes test: C2 preconditions do not hold for this wall (origin d2=%.0f, box d2=%.0f, "
+                "r2=%.0f) -- skipped\n",
+                dOrg2,
+                dBox2,
+                kMidR * kMidR);
+        }
+        // C3: the far box: not selected (the walk's radius test is the same footprint).
+        float org2[3];
+        for (int a = 0; a < 3; ++a)
+        {
+            org2[a] = any->point[a] + any->lateral[a] * 300.f;
+        }
+        t.check(!buildCarveRecord(rec, org2, any->normal, any->dist, back, mid, he) && rec.n == 0,
+                "worldholes",
+                "selection: a box 300 away is not selected");
+        clear();
+    }
+
+    // D. The crater walk through SV_Move itself -- the player's own path, on the passable wall.
+    if (open)
+    {
+        const float T0 = probeThickness(open->point, open->normal);
+        Con_Printf("worldholes test: wall at %.0f %.0f %.0f, normal %.0f %.0f %.0f, thickness %.0f\n",
+                   open->point[0],
+                   open->point[1],
+                   open->point[2],
+                   open->normal[0],
+                   open->normal[1],
+                   open->normal[2],
+                   T0);
+        // The piercing radius: the wall's thickness plus the rim's margin -- the crater always goes through, so the
+        // pass-through checks do not branch on thickness. (probeThickness reads the uncarved hull; -1 would mean no
+        // solid behind the hit, which a real wall is not: fall back to the release radius.)
+        float       T = T0 < 0.f ? 96.f : T0;
+        const float R = std::fmin(std::fmax(T + 48.f, 64.f), 240.f);
+
+        // D1: control, no sphere: the box stops at the wall (the walk does not move what it did not carve).
+        clear();
+        trace_t tr = wallTrace(*open, kFront, kTraceLen, 0.f, false);
+        t.check(tr.fraction < 1.f && tr.ent == EDICT_NUM(0) && !tr.startsolid,
+                "worldholes",
+                "control: without a sphere the box stops at the wall");
+
+        // D2: the piercing sphere: the crater opens a path all the way through.
+        clear();
+        add(glm::vec3{open->point[0], open->point[1], open->point[2]}, R);
+        tr = wallTrace(*open, kFront, kTraceLen, 0.f, false);
+        t.check(tr.fraction >= 0.99f, "worldholes", "the pierced wall lets the box through (fraction 1)");
+
+        // D3: determinism -- the same move four times (the walk's bisection and resume must not drift).
+        bool allPass = true;
+        for (int i = 0; i < 4; ++i)
+        {
+            allPass = allPass && wallTrace(*open, kFront, kTraceLen, 0.f, false).fraction >= 0.99f;
+        }
+        t.check(allPass, "worldholes", "the pierce is deterministic (4 repeats)");
+
+        // D4: lateral offsets -- the box grazing the crater's rim still passes (the footprint's far corners clear).
+        const bool latPass = wallTrace(*open, kFront, kTraceLen, 24.f, false).fraction >= 0.99f &&
+                             wallTrace(*open, kFront, kTraceLen, -24.f, false).fraction >= 0.99f;
+        t.check(latPass, "worldholes", "the box passes 24 off-centre laterally");
+
+        // D5: the shallow dent: the crater never reaches the box's footprint -- the box still stops at the wall.
+        clear();
+        add(glm::vec3{open->point[0], open->point[1], open->point[2]}, kDishR);
+        tr = wallTrace(*open, kFront, kTraceLen, 0.f, false);
+        t.check(tr.fraction < 1.f && tr.ent == EDICT_NUM(0),
+                "worldholes",
+                "the shallow dent (r=8) blocks: the box stops at the wall");
+
+        // The buried box: its centre near the face, its body in the wall's hull (the hull is never carved, so a box
+        // sliding out of a crater reads buried even at its mouth). D6: wholly inside the sphere -> At releases it.
+        // D7: just outside, within the sphere's reach -> Near releases it. D8: far from every sphere -> stuck.
+        const float mid[3] = {0.f, 0.f, 4.f};
+        const float he[3]  = {16.f, 16.f, 28.f};
+        const float heN    = he[0] * std::fabs(open->normal[0]) + he[1] * std::fabs(open->normal[1]) +
+                             he[2] * std::fabs(open->normal[2]);
+        float       start[3], end[3];
+        // D6: the centre 8 behind the face (the sphere, r=96, contains it).
+        clear();
+        add(glm::vec3{open->point[0], open->point[1], open->point[2]}, kReleaseR);
+        for (int a = 0; a < 3; ++a)
+        {
+            start[a] = open->point[a] - open->normal[a] * kBuried - mid[a];
+            end[a]   = start[a] + open->normal[a] * kTraceLen;
+        }
+        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        t.check(tr.fraction >= 0.99f && !tr.startsolid,
+                "worldholes",
+                "the buried box (centre 8 behind the face) passes: At releases it");
+        // D7: the centre heN-8 in front (outside the r=4 sphere: At does not reach; within its reach: Near does).
+        clear();
+        add(glm::vec3{open->point[0], open->point[1], open->point[2]}, 4.f);
+        for (int a = 0; a < 3; ++a)
+        {
+            start[a] = open->point[a] + open->normal[a] * (heN - kBuried) - mid[a];
+            end[a]   = start[a] + open->normal[a] * kTraceLen;
+        }
+        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        t.check(tr.fraction >= 0.99f && !tr.startsolid,
+                "worldholes",
+                "the buried box (centre outside the small sphere) passes: Near releases it");
+        // D8: the same box, no sphere: genuinely embedded -- the trace stays stuck (the walk leaves it as it is). The
+        // engine's stuck representation is the solid flags: the fraction stays at the clip's default 1 (the embedded
+        // box never finds an exit hit), so the flags are the contract, not the fraction.
+        clear();
+        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        t.check(tr.startsolid || tr.allsolid,
+                "worldholes",
+                "the box buried far from every sphere stays stuck (solid flags, not released)");
+
+        // D9: the bullets -- point traces (pr_cmds.c's hull of zero): the control is stopped by the wall; the
+        // pierced wall lets the point through (the crater swallows the whole move).
+        clear();
+        const trace_t tp0 = wallTrace(*open, kFront, kTraceLen, 0.f, true);
+        t.check(tp0.fraction < 1.f, "worldholes", "control: the bullet's point stops at the wall");
+        add(glm::vec3{open->point[0], open->point[1], open->point[2]}, R);
+        const trace_t tp1 = wallTrace(*open, kFront, kTraceLen, 0.f, true);
+        t.check(tp1.fraction >= 0.99f, "worldholes", "the pierced wall lets the bullet's point through");
+    }
+
+    PR_PopQCVM(oldvm);
+    t.verdict("worldholes");
+    clear(); // the registry back to empty (the self-test's marks are not the game's)
+    vr_worldholes.value = holesWas;
+}
+
+// vr_worldholes_dump: the registry's state for the shell tests (Misc/quakevr/worldholes_test.sh): the cvars, every
+// live sphere (grep-able), and the player's origin -- the wall search and the blast chain's start, and the anchor
+// for a walk-through end-to-end check.
+QVR_DEBUG_CMD void dump_f()
+{
+    if (!sv.active || !sv.worldmodel)
+    {
+        Con_Printf("worldholes dump: no map\n");
+        return;
+    }
+    Con_Printf("worldholes dump: vr_worldholes=%.0f vr_worldholes_max=%.0f count=%d\n",
+               vr_worldholes.value,
+               vr_worldholes_max.value,
+               count());
+    int i = 0;
+    forEach([&i](const Sphere& s)
+    {
+        Con_Printf("worldholes dump: sphere %d = %.0f %.0f %.0f r=%.0f\n", i++, s.center.x, s.center.y, s.center.z, s.radius);
+    });
+    const edict_t* pl = progs::playerEdict();
+    if (pl != nullptr)
+    {
+        Con_Printf("worldholes dump: player = %.0f %.0f %.0f\n", pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]);
+    }
+}
+
+void registerCommands()
+{
+    Cmd_AddCommand("vr_worldholes_test", test_f);
+    Cmd_AddCommand("vr_worldholes_dump", dump_f);
 }
 
 } // namespace qvr::worldholes

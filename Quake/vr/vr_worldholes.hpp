@@ -48,4 +48,12 @@ void forEach(Fn&& fn)
 // debug draws (vr_view.cpp).
 void debugDraw();
 
+// Empties the registry (main thread: the self-test's cleanup and reset). The generation is stamped, so the next
+// add on this map is not cleared again.
+void clear();
+
+// The self-test's commands (vr_worldholes_test, vr_worldholes_dump); registration is from vr_main.cpp's init,
+// like the other modules'.
+void registerCommands();
+
 } // namespace qvr::worldholes
