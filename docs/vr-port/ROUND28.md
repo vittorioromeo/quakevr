@@ -699,3 +699,32 @@ the closest valid spot in the direction of the player ... take into account the 
 - **Open:** no map here has a free-standing trigger_teleport, so the "beyond a teleporter, he arrives" trip is coded but
   unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
   doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
+
+## mpjitter: a late datagram's sounds and effects still play (branch agent/mpjitter, 2026-12-10)
+
+Found by mpfast: on a jittery link a client dropped an unreliable datagram that came after a newer one (net_dgrm.c's
+sequence check), and the one-shot sounds and temporary entities in it with it: at 20 ms jitter B missed the crate break
+and pain sounds.
+
+- **Now:** a remote client's datagram that carries any of the server's broadcast (sounds, temporary entities,
+  particles, QC's MSG_BROADCAST writes, the QVR one-shots in it) starts with `QVR_SVC_EVENTS` (70): `[short first
+  byte][short end]` of that broadcast in the datagram, before its `svc_time` (`VR_EventSpanBegin`/`VR_EventSpanEnd`,
+  vr_server.cpp; 6 bytes, none when the frame broadcast nothing, none to the loopback client). The client asks its
+  socket for overtaken datagrams (`NET_AcceptStale (cls.netcon, 2)`, cl_main.c): net_dgrm.c hands each one up once
+  (`qvrUnreliableSeen`, a 64-bit mask of the datagrams behind the next one expected: a duplicate is dropped, one more
+  than 64 behind too), marked `net_stalemessage`; `CL_GetMessage` marks it `cl_stalemessage` and keeps it out of a demo.
+  `CL_ParseServerMessage` reads only its span (`VR_StaleEventSpan`, vr_client.cpp): its time must be behind the newest
+  `cl.mtime[0]` by at most 1 s (a datagram from before a level change: none), the client signed on; the entities,
+  player state, snapshot and poses in it are skipped (older than what came). A datagram without the span (another
+  server) is ignored, as before. The server's own reading of a client's overtaken moves (mode 1, B20) is unchanged.
+- **Why this way:** the span costs 6 bytes on a datagram with events and nothing else; a reliable or repeated path for
+  one-shots would cost bytes on every event and delay (reliable) or need ids and de-duplication (redundant). A late
+  event plays as late as the network brought it: the same as one in order on a slower link.
+- **Compatibility:** `QVR_NET_VERSION` 60. Older Quake VR clients are refused by the server as for any version change
+  (they would stop on the unknown sub-command); a vanilla-protocol server sends no span and its clients read nothing
+  from overtaken datagrams (NetQuake's behaviour).
+- **Tests:** mp_shoot_lag now runs with 20 ms jitter (`SHOOT_JITTER`; `mp_test.py --jitter 50 shoot_lag` for another),
+  and checks B read overtaken datagrams' events (`vr_mp_status`'s `stale_events`: 145 at 20 ms, 261 at 50 ms). 20 ms
+  33/0, 50 ms 33/0; smoke, mp_version, mp_bandwidth, mp_jitter, mp_fuzz, mp_coop_lag, changelevel_signon pass.
+- **Open:** a QC MSG_BROADCAST message that sets state (not an event) is applied late too when its datagram came late
+  (as one in order on a slower link would be); a newer one read before it is then overridden. None known in the progs.
