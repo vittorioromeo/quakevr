@@ -421,8 +421,8 @@ void GLMesh_LoadVertexBuffer (qmodel_t *m, aliashdr_t *mainhdr)
 			hdr->eboofs += idxbase;
 		}
 		GL_BindBuffer (GL_ARRAY_BUFFER, p->buffer);
-		GL_BufferSubDataFunc (GL_ARRAY_BUFFER, base, totalvbosize, vbodata);
-		GL_BufferSubDataFunc (GL_ARRAY_BUFFER, idxbase, numindexes * sizeof (unsigned short), ebodata);
+		GL_WriteBufferRange (GL_ARRAY_BUFFER, base, totalvbosize, vbodata); // QVR (geomodquest2): a rested block (gl_mesh_pools.c)
+		GL_WriteBufferRange (GL_ARRAY_BUFFER, idxbase, numindexes * sizeof (unsigned short), ebodata);
 		m->meshvbo = m->meshindexesvbo = p->buffer;
 		VR_HeapFree (vbodata);
 		VR_HeapFree (ebodata);
@@ -511,6 +511,7 @@ void GLMesh_DeleteVertexBuffers (void)
 		GL_DeleteBuffersFunc (1, &m->meshindexesvbo);
 		m->meshindexesvbo = 0;
 	}
-	
+	GLMesh_PoolSettle (true); // QVR (geomodquest2): the map's blocks given back at once (a load: the GPU waited for)
+
 	GL_ClearBufferBindings ();
 }

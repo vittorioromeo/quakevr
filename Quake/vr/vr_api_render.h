@@ -639,7 +639,9 @@ extern "C"
         unsigned char*      data); // TexMgr_LoadImage32: the map made from the skin's RGBA (hunk; glt's size set)
     // A map load's work on the job threads (vr_normalmaps.cpp "VR_SkinNormalsPost"): a skin's normal map made on a job,
     // uploaded at the join (TexMgr_CommitNormalMap, gl_texmgr.c). Main thread, all of them.
-    void VR_LoadJobsJoin(void); // every job's result committed (SCR_UpdateScreen before drawing; reloads, dumps)
+    void VR_LoadJobsJoin(void); // every job's result committed (reloads, dumps)
+    void VR_LoadJobsJoinFrame(void); // SCR_UpdateScreen before drawing: a load's all, in play's only those done (geomodquest2)
+    int SCR_InPlay(void);            // gl_screen.c: the map up, not loading (cls.signon == SIGNONS)
     int VR_SkinNormalsPost(struct gltexture_s* glt, const unsigned char* data, int kind, int worldwidth); // 1: posted (glt not uploaded)
     void VR_SkinNormalsSetBase(struct gltexture_s* glt, struct gltexture_s* base); // ... its skin, set at the commit
     void VR_SkinNormalsForget(struct gltexture_s* glt); // a texture freed: its posts waited for and dropped
