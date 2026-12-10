@@ -1237,3 +1237,47 @@ the Quest (the PC: under 6 ms).
   6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
 - **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
   longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).
+
+## geomodropes: blasted rope anchors drop the rope (branch agent/geomodropes, 2026-12-10)
+
+His words: "Ropes/chains that lose their all their attachment points due to destruction should fall down and become
+free unclimbable ropes. Two-point ropes/chains that only lose one of their attachment points should still be climbable,
+but should naturally fall down when one of the points is destroyed."
+
+- **Anchors (vr_climbrope_anchor.inc, included by vr_climbrope.cpp after the cut code):** a rope's anchors are its top
+  (its entity's origin) and, strung between two points, its pinned bottom. With `vr_geomod` on, each new rope's
+  anchors are surveyed once (`surveyAnchors`, `Rope::anchorHeld`): held when solid (SV_Move's point test: the carved
+  world, its pieces, a brush entity) is at the anchor or thickness/2 + 8 units from it along an axis. A rope hung in the
+  air (the toolgun's with no ceiling over it) is held by nothing and never let go. A `cells::Subscriber` ("ropes",
+  boxes and brushes, 16-unit margin) gives the cells a carve changed; the held anchors they reach are looked at again
+  and those with no solid left let go (`letGo`), all on the server:
+  - its bottom: unpinned, the rope hangs from its top and swings down; its rider rides the swing (`rehangRider`, the
+    monkey-rider code of ropecut made a helper: his holds kept, his swing restarted from the bob's speed);
+  - its top with its bottom held: the rope is turned round (`turnRound`: points, pieces, cut faces) and hangs from its
+    old bottom, its entity's origin moved there; a climber's holds turned round with it (`climb::ropeSplit` onto the
+    same rope, reversed);
+  - every anchor gone: loose, as a cut-off part (falls, lies on the floor, never climbed; a VR hand holding it carries
+    it: `cutReleased`). A straight hanging rope falling straight landed as a standing column (148 units tall in the
+    test): it is nudged sideways in a zigzag (30 units/s a point) as it is let loose, so it folds over as it lands.
+  - A rope that lost an anchor is `cut` (climbable only where it hangs, upright: `cutClimbable`), so a rope lying on the
+    floor from the anchor it has left is not climbed along the floor. The rip sound (`physsound::ropeCut`) at the
+    anchor.
+- **Zero cost off:** `anchorFrame` returns at once with `vr_geomod 0`; with it on and nothing carved, a cells `take`
+  that finds nothing (and a survey per new rope).
+- **MP:** server-authoritative; the clients get the points as ever. A turned rope's next message would have been drawn
+  folding through its middle (lerped from the old order): `parse` turns its last points round when the new first point
+  is the old last and the new last the old first.
+- **Saves:** the rope's entity keeps it (`cutFields`: hung from its origin, `rope_end`/target cleared, length; loose:
+  `rope_pinned -1` and its shape, `saveShapes`). A loaded chain that had lost an anchor is `cut` again too (`make`:
+  `rope_cut` read for chains, their faces still a rope's alone).
+- **Tests:** `geomodropes_test.sh` (vr_rope_anchor_test on vrmantle, vr_geomod 1; Debug > Tests "Test Blasted Rope
+  Anchors"): A strung west wall -> south wall, its top's wall carved: hangs from the south wall (turned), climbable;
+  B strung south wall -> block 2's face: bottom carved -> hangs from its top, climbable, then top carved -> loose,
+  not climbable, on the floor; C hung from the ceiling, top carved -> loose, on the floor; D untouched, held; saved and
+  loaded: each as it was, none let go again: 32/0. `ride` (flat): a slanted rope ceiling -> floor walked into and
+  climbed, its floor anchor carved: he still holds it and swings from x 574 to 728 (its top at 700): 6/0.
+  `mp_test.py ropeanchor` (listen host on vrmantle, `nosave`): B has the host's four ropes within two units, two loose:
+  8/0. Unchanged: vr_rope_cut_test 27/0, vr_rope_test 16/0, vr_rope_wall_test vrropesdemo_cutahead 5/0 (the monkey
+  rider now through `rehangRider`), vr_chain_ride_test 8/0, mp_ropes 10/0.
+- **Open:** poles (rigid) and modelled ropes are left as they are. A rider on a rope whose TOP goes hangs from the rope
+  turned round (holds turned with it) but is not covered by a test (the ride test takes the floor anchor).
