@@ -96,7 +96,7 @@ MapLights mapLights;
 
 [[nodiscard]] const qmodel_t* currentWorld()
 {
-    return sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    return sv.active ? sv.worldmodel : cl.worldmodel; // (a remote client: its own map, the carved world's replica)
 }
 
 [[nodiscard]] glm::dvec3 parseVec(const char* s)

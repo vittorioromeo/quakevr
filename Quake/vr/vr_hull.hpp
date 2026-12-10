@@ -187,6 +187,10 @@ void walkTestFrame(edict_t* ent);
 // brushes, and the world's traces and contents that reach a promoted box then meet each promoted brush less the boxes.
 // Main thread; all of them nothing (0, false, -1) without a server map.
 
+// The world a carve is made in: the server's map here; with no server here, a remote client's own copy of the
+// server's (connected: its replica of the server's carves, vr_geomod_net.cpp); null without either.
+[[nodiscard]] qmodel_t* carvedWorldModel();
+
 // How many world solid brushes there are; one of them: its leaf's contents (CONTENTS_SOLID or CONTENTS_SKY), its bounds,
 // and its faces with area (the bevels left out), each f(outward normal, distance, its winding's points, their count).
 [[nodiscard]] int worldSolidCount();

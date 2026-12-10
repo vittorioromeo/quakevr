@@ -26,6 +26,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
 
 namespace qvr::geomod
 {
@@ -60,8 +61,25 @@ void reset()
     state.bedrockCount = state.skyCount = 0;
     state.classifyMs                    = 0.0;
     ++state.version;
+    hull::setCarved(state.promoted, state.boxes); // (the collision's carve emptied too)
 }
 mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: the server's world reset
+// A remote client's replica (vr_geomod_net.cpp) is its connection's: emptied with its client state (not a host's: the
+// server's world is the one carved).
+void resetReplica()
+{
+    if (!sv.active)
+    {
+        reset();
+    }
+}
+mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetReplica}; // seat-shared: a registration
+
+// The world carved: the server's map, or a remote client's own copy of it (hull::carvedWorldModel).
+[[nodiscard]] qmodel_t* world()
+{
+    return hull::carvedWorldModel();
+}
 
 [[nodiscard]] bool solidOrSky(int contents)
 {
@@ -222,8 +240,9 @@ void ensureClassified()
 // A world surface's texture (null: none).
 [[nodiscard]] texture_t* texOf(const msurface_t& s)
 {
-    const int t = s.texinfo->texnum;
-    return t >= 0 && t < sv.worldmodel->numtextures ? sv.worldmodel->textures[t] : nullptr;
+    const int       t = s.texinfo->texnum;
+    const qmodel_t* m = world();
+    return t >= 0 && t < m->numtextures ? m->textures[t] : nullptr;
 }
 
 [[nodiscard]] glm::dvec3 surfNormal(const msurface_t& s, double& dist)
@@ -259,7 +278,7 @@ struct NearScope
     NearScope(const glm::dvec3& lo, const glm::dvec3& hi)
     {
         nearSurfaces.list.clear();
-        const qmodel_t* m = sv.worldmodel;
+        const qmodel_t* m = world();
         for (int i = 0; i < m->nummodelsurfaces; ++i)
         {
             const msurface_t& s   = m->surfaces[m->firstmodelsurface + i];
@@ -285,7 +304,7 @@ struct NearScope
 
 [[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi)
 {
-    const qmodel_t*   m    = sv.worldmodel;
+    const qmodel_t*   m    = world();
     const msurface_t* best = nullptr;
     double            most = 0.0;
     const int         all  = nearSurfaces.set ? static_cast<int>(nearSurfaces.list.size()) : m->nummodelsurfaces;
@@ -326,7 +345,7 @@ struct NearScope
 
 [[nodiscard]] const msurface_t* nearestSurface(const glm::dvec3& p)
 {
-    const qmodel_t*   m    = sv.worldmodel;
+    const qmodel_t*   m    = world();
     const msurface_t* best = nullptr;
     double            near = 1e30;
     for (int i = 0; i < m->nummodelsurfaces; ++i)
@@ -453,7 +472,7 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
 // again (textureFaces). Depth 6 at most; a part left with two looks keeps its largest's.
 void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
 {
-    const qmodel_t* m     = sv.worldmodel;
+    const qmodel_t* m     = world();
     bool            split = false;
     brushes::Brush  sides[2];
     brushes::forEachPolygon(b,
@@ -643,7 +662,7 @@ void addPromoted(int i)
 
 [[nodiscard]] bool serverReady()
 {
-    return sv.active && sv.worldmodel;
+    return world() != nullptr; // (a server's map, or a remote client's replica: vr_geomod_net.cpp)
 }
 
 } // namespace
@@ -662,7 +681,8 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
     }
     const double t0 = Sys_DoubleTime();
     ensureClassified();
-    const progs::ServerVm      vm; // (the brushes' entities spawn in the server's VM)
+    const progs::ServerVm      vm;  // (the brushes' entities spawn in the server's VM)
+    geomodnet::Recorder        rec; // (the remote clients make it again: vr_geomod_net.cpp)
     za::Vector<int>            met;
     za::Vector<brushes::Brush> made;
     brushesIn(lo, hi, met);
@@ -776,6 +796,7 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
         addPromoted(i);
     }
     syncHull();
+    rec.promote(lo, hi);
     st.ms = (Sys_DoubleTime() - t0) * 1000.0;
     return true;
 }
@@ -789,6 +810,32 @@ void box(int i, glm::vec3& lo, glm::vec3& hi)
 {
     lo = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2]};
     hi = glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2 + 1]};
+}
+
+const za::Vector<glm::dvec3>& boxList()
+{
+    return state.boxes;
+}
+
+void setBoxes(const za::Vector<glm::dvec3>& boxes)
+{
+    if (!serverReady())
+    {
+        return;
+    }
+    ensureClassified();
+    state.boxes = boxes;
+    state.promoted.clear();
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        za::Vector<int> met;
+        brushesIn(state.boxes[k], state.boxes[k + 1], met);
+        for (const int i : met)
+        {
+            addPromoted(i);
+        }
+    }
+    syncHull();
 }
 
 unsigned version()
@@ -870,19 +917,10 @@ void restoreAfterLoad()
     {
         return;
     }
-    ensureClassified();
-    state.boxes = pendingBoxes;
+    const za::Vector<glm::dvec3> boxes = pendingBoxes;
     pendingBoxes.clear();
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
-    {
-        za::Vector<int> met;
-        brushesIn(state.boxes[k], state.boxes[k + 1], met);
-        for (const int i : met)
-        {
-            addPromoted(i);
-        }
-    }
-    syncHull();
+    setBoxes(boxes);
+    geomodnet::noteLoaded(); // (the remote clients get its pieces as they are: no carve of theirs made them)
 }
 
 } // namespace qvr::geomod

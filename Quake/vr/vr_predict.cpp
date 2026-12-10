@@ -26,6 +26,8 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_netmove.hpp"
+#include "vr_geomod_net.hpp"
+#include "vr_api_phys.h"
 #include "vr_pmove.hpp"
 #include "vr_seat.hpp"
 #include "vr_moveguard.hpp"
@@ -703,6 +705,11 @@ struct ClientBody final : pmove::Body
     int contents(const float* p) override
     {
         // (SV_PointContents: the world's hull 0, a current as water)
+        int carved = 0;
+        if (VR_GeomodPointContents(p, &carved))
+        {
+            return carved; // (the carved world's replica: vr_geomod_net.cpp)
+        }
         const int cont = SV_HullPointContents(&cl.worldmodel->hulls[0], 0, const_cast<float*>(p));
         return cont <= CONTENTS_CURRENT_0 && cont >= CONTENTS_CURRENT_DOWN ? CONTENTS_WATER : cont;
     }
@@ -792,6 +799,13 @@ struct ClientBody final : pmove::Body
             hull_t* hull = &cl.worldmodel->hulls[1];
             SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.f, 1.f, const_cast<float*>(start), const_cast<float*>(end), &best);
         }
+        {
+            // A carved world's crater (the replica of the server's: vr_geomod_net.cpp) with his box, as SV_Move meets it.
+            const float half = (seatPredict().cp.hullWidth > 0.f ? seatPredict().cp.hullWidth : 32.f) * 0.5f;
+            const float lo[3]{-half, -half, -24.f},
+                hi[3]{half, half, -24.f + (seatPredict().cp.rules.boxHeight > 0.f ? seatPredict().cp.rules.boxHeight : 56.f)};
+            (void)geomodnet::clientTrace(start, lo, hi, end, best);
+        }
         hit = 0;
         for (const int k : worldtrace::brushModelEntities()) // (the message's brush models: mpreview B3)
         {
@@ -842,7 +856,9 @@ struct ClientBody final : pmove::Body
         VectorCopy(end, best.endpos);
         hull_t* hull = &cl.worldmodel->hulls[0];
         SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.f, 1.f, const_cast<float*>(start), const_cast<float*>(end), &best);
-        for (const int k : worldtrace::brushModelEntities()) // (the message's brush models: mpreview B3)
+        const float point[3]{0.f, 0.f, 0.f};
+        (void)geomodnet::clientTrace(start, point, point, end, best); // (a carved world's crater: vr_geomod_net.cpp)
+        for (const int k : worldtrace::brushModelEntities())          // (the message's brush models: mpreview B3)
         {
             if (!brushMover(cl_entities[k]))
             {
