@@ -64,6 +64,8 @@
 #include "vr_geom_closest.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hull.hpp"
+#include "vr_deform.hpp"
+#include "vr_geomod.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
@@ -83,6 +85,7 @@
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
+#include "vr_worldcells.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Swap.hpp"
@@ -271,6 +274,10 @@ struct Rope
     // direction it was carried for. The client draws the face slanted so, of lighter fibres, and loose fibres past it.
     glm::vec3 face[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 faceDir[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // (geomodropes, vr_climbrope_anchor.inc) Its anchors held by solid when surveyed (bit 0 its top, bit 1 its pinned
+    // bottom): a carve that takes that solid away detaches them. Surveyed once made, while the destructible world is on.
+    za::U8 anchorHeld{0};
+    bool   anchorSurveyed{false};
 };
 
 // (idlecost) The server's ropes this frame, for vr_rope_idle_test and vr_rope_info: stepped, asleep, woken.
@@ -283,6 +290,8 @@ SleepStats sleepStats; // seat-shared: the server's, this frame
 
 // seat-shared: the server's ropes
 ankerl::unordered_dense::map<int, Rope> ropes;
+// (geomodropes) A rope made since the anchors were last surveyed (vr_climbrope_anchor.inc surveyAnchors).
+bool anchorsToSurvey = false; // seat-shared: the server's ropes'
 // (chainbunch) vr_chain_gap_test off: a hung chain's pieces left to bunch as before the fix (its "before" run)
 bool chainGapOff = false; // seat-shared: the server's ropes'
 // (ropecut) vr_rope_touch_test off: a carried piece's first pieces laid rigid along the fist's channel as before the
@@ -913,19 +922,21 @@ void make(edict_t* e, int num)
         }
     }
     // (ropefray) A cut part's saved cut ends (rope_cut):their faces again, slanted as they were from its ends; and it
-    // is cut (climbable only where it hangs) as it was before the save.
+    // is cut (climbable only where it hangs) as it was before the save. (geomodropes) A chain whose anchor was blasted
+    // is cut too (its faces: a rope's alone).
     if (const glm::vec3 cutKey = f.rope_cut >= 0 ? progs::fieldVec(e, f.rope_cut) : glm::vec3{0.f};
-        !pr.pole && !pr.chain && cutKey != glm::vec3{0.f})
+        !pr.pole && cutKey != glm::vec3{0.f})
     {
         r.cut = true;
-        for (int end = 0; end < 2; end++)
+        for (int end = 0; end < 2 && !pr.chain; end++)
         {
             r.faceDir[end] = endOut(r.p, end);
             r.face[end]    = faceOfCode(cutKey[end], r.faceDir[end]);
         }
     }
-    r.prev = r.p;
-    r.from = r.p;
+    anchorsToSurvey = true; // (geomodropes)
+    r.prev          = r.p;
+    r.from          = r.p;
     if (pr.pole && !pr.modelled)
     {
         freeSolids(r, num); // (ropes8a: a save's, or the last make's)
@@ -3037,8 +3048,8 @@ void info_f()
             low = za::min(low, q.z);
         }
         Con_Printf(
-            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f (%.0f long, %.1f thick, %.1f kg, "
-            "stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
+            "rope_sv: ent=%d n=%d chain=%d last=%.1f,%.1f,%.1f low=%.1f speed=%.1f held=%d loose=%d (%.0f long, %.1f "
+            "thick, %.1f kg, stiffness %.2f, damping %.2f%s; top %.0f %.0f %.0f)\n",
             kv.first,
             static_cast<int>(r.p.size()),
             r.params.chain ? 1 : 0,
@@ -3047,6 +3058,8 @@ void info_f()
             r.p.back().z,
             low,
             r.speed,
+            r.anchorHeld,
+            r.loose ? 1 : 0,
             r.params.length,
             r.params.thickness,
             r.params.mass,
@@ -9728,6 +9741,7 @@ void wallTestChainLinks(WallTest& t)
 }
 
 #include "vr_climbrope_cut.inc"
+#include "vr_climbrope_anchor.inc"
 #include "vr_climbrope_touchtest.inc"
 #include "vr_climbrope_ridetest.inc"
 #include "vr_climbrope_slamtest.inc"
@@ -9857,6 +9871,7 @@ void init()
     Cmd_AddCommand("vr_rope_wall_test", wallTest_f);
     Cmd_AddCommand("vr_chain_gap_test", chainGapTest_f);
     Cmd_AddCommand("vr_rope_cut_test", cutTest_f);
+    Cmd_AddCommand("vr_rope_anchor_test", anchorTest_f); // (geomodropes)
     Cmd_AddCommand("vr_rope_touch_test", touchTest_f);   // (ropephys)
     Cmd_AddCommand("vr_chain_ride_test", rideTest_f);    // (ropecut2)
     Cmd_AddCommand("vr_chain_slam_test", slamTest_f);    // (chainbunch2)
@@ -10100,11 +10115,16 @@ void serverFrame(bool worldRan)
     {
         touchTestFrame();
     }
+    if (anchorTest.stage && worldRan)
+    {
+        anchorTestFrame(); // (geomodropes)
+    }
     makeNew();
     if (ropes.empty())
     {
         return;
     }
+    anchorFrame(); // (geomodropes: anchors blasted away let their ropes go)
     const float dt = worldRan ? za::clamp(static_cast<float>(host_frametime), 0.f, 0.1f)
                               : 0.f; // (paused: they stand, ropes5)
     if (dt <= 0.f)
@@ -11088,6 +11108,23 @@ void parse()
     if (!follows)
     {
         c.prev = c.p; // (a rope at rest until now, or a new one: no lerp from a stale place)
+    }
+    else if (const za::SizeT m = c.p.size();
+             !again && m >= 2 && c.prev.size() == m && glm::distance(c.p[0], c.prev[m - 1]) < 4.f &&
+             glm::distance(c.p[m - 1], c.prev[0]) < 4.f && glm::distance(c.p[0], c.p[m - 1]) > 16.f)
+    {
+        // (geomodropes) Turned round (its top's anchor blasted: it hangs from its far end now): the last message's
+        // points turned round too, so it is drawn between the two as the same rope, not folded through its middle.
+        for (za::SizeT k = 0; k < m / 2; k++)
+        {
+            za::genericSwap(c.prev[k], c.prev[m - 1 - k]);
+        }
+        for (za::SizeT k = 0; k < c.pieceMost.size() / 2; k++)
+        {
+            za::genericSwap(c.pieceMost[k], c.pieceMost[c.pieceMost.size() - 1 - k]);
+        }
+        za::genericSwap(c.endWas[0], c.endWas[1]);
+        za::genericSwap(c.sway[0], c.sway[1]);
     }
 }
 
