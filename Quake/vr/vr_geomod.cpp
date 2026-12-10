@@ -1195,7 +1195,7 @@ void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
     {
         if (!surface[k])
         {
-            q_strlcpy(piece.faces[k].texture, coreName, sizeof(piece.faces[k].texture));
+            q_strlcpy(piece.faces[k].texture, coreTexture(), sizeof(piece.faces[k].texture));
             brushes::defaultAlignment(piece.faces[k]);
         }
     }

@@ -898,7 +898,7 @@ QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1
 QVR_TOGGLE_BYNAME(vr_geomod_protect,
                   "Protect Progression",
                   "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "
-                  "only lose their surface layer: under it is reinforced steel no blast breaks, so you never blow a way "
+                  "only lose their surface layer: under it is a reinforced core no blast breaks, so you never blow a way "
                   "round a locked door or into a lift's shaft. Off: those walls break like any other.")
 QVR_SLIDER_BYNAME(vr_geomod_protect_radius,
                   "Protection Radius",
@@ -907,7 +907,7 @@ QVR_SLIDER_BYNAME(vr_geomod_protect_radius,
                   8.f,
                   "%.0f units",
                   ext(0.f, 1024.f),
-                  "How far round each protected door, lift or button the steel core reaches (a metre is about 40 "
+                  "How far round each protected door, lift or button the reinforced core reaches (a metre is about 40 "
                   "units). Takes effect for walls not blasted yet.")
 QVR_SLIDER_BYNAME(vr_geomod_protect_depth,
                   "Surface Layer Depth",
@@ -916,8 +916,13 @@ QVR_SLIDER_BYNAME(vr_geomod_protect_depth,
                   2.f,
                   "%.0f units",
                   ext(0.f, 128.f),
-                  "How deep a blast can strip a protected wall before it meets the steel core. A wall thinner than twice "
+                  "How deep a blast can strip a protected wall before it meets the reinforced core. A wall thinner than twice "
                   "this keeps a thinner core.")
+QVR_CYCLE_BYNAME(vr_geomod_protect_look,
+                 "Core Look",
+                 "What a protected wall shows once its surface layer is stripped. Takes effect for walls not blasted yet.",
+                 {0.f, "Concrete and Rebar"},
+                 {1.f, "Steel Plates"})
 // vr_menu_gameplay.inc: pageGeomodKinds (geomodkinds; vr_blastkinds.hpp): each kind of explosion's crater size
 QVR_SLIDER_BYNAME(vr_blastkind_rocket, "Your Rockets", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Your rockets' craters, times this. 0: they carve nothing.")
 QVR_SLIDER_BYNAME(vr_blastkind_grenade,

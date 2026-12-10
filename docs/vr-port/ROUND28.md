@@ -931,11 +931,11 @@ underneath ... strip a bit of geometry without making a hole", toggleable and tu
 "reinforce the shaft".
 
 - **What he sees:** with Destructible World on, a rocket at a wall near a key door, a secret door, a lift's shaft, a
-  train's path, a button or an episode/boss gate blows away about 12 units of the wall; under it riveted blue-grey
-  steel plates (`qvrsteelcore`, made at load: staggered 64-unit plates, bevelled seams, rivets, brushed streaks, rust
-  in the seams), which no blast cuts. Elsewhere walls carve as before. Gameplay > Destructible World: Protect
+  train's path, a button or an episode/boss gate blows away about 12 units of the wall; under it grey reinforced
+  concrete with a mesh of rusty rebar exposed every 16 units (`qvrconcretecore`, made at load; Core Look
+  `vr_geomod_protect_look` 1 gives riveted steel plates, `qvrsteelcore`, instead), which no blast cuts. Elsewhere walls carve as before. Gameplay > Destructible World: Protect
   Progression (`vr_geomod_protect`, on), Protection Radius (`vr_geomod_protect_radius`, 80), Surface Layer Depth
-  (`vr_geomod_protect_depth`, 12); greyed while off.
+  (`vr_geomod_protect_depth`, 12), Core Look (`vr_geomod_protect_look`, 0 concrete); greyed while off.
 - **The list** (`vr_geomod_protect.cpp`, from the entity lump: the same zones on a server and its remote clients):
   `func_door` with a key (spawnflags 8/16, AD `customkey`) with its slide, `func_door_secret` grown by its size,
   `func_plat` with its way down, `func_train` over all its path corners, `func_button`, `func_episodegate`,
@@ -949,7 +949,7 @@ underneath ... strip a bit of geometry without making a hole", toggleable and tu
   wall (open space within twice the depth straight in) keeps a core at a halved depth. Core faces that are the map's
   own surface keep its look. Saved and replicated as any piece (group and texture in the save and the checksum).
 - **Tests:** `Misc/quakevr/geomodprotect_test.sh`: on e1m1 and e1m2, the wall next to the first key door, secret door,
-  lift (its shaft) and train blasted 3 times deeper: on -- stops at <= depth+1.5 on qvrsteelcore, > 1 deep; off --
+  lift (its shaft) and train blasted 3 times deeper: on -- stops at <= depth+1.5 on the core's texture, > 1 deep; off --
   deeper than depth+4 (the key door's wall: through). The generic crater suites (geomodx, geomodsave, geomodvoid,
   mp_geomod) now run with `vr_geomod_protect 0`: their spots on e1m1/vrstart are near lifts and secret doors, and they
   test the crater itself (a hole, a dig to bedrock). mp_geomod with the protection on (every client's default) passed

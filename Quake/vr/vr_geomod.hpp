@@ -119,10 +119,15 @@ void                      restoreAfterLoad();
 // named, else the built-in rock (rockName: a dark tileable stone made at load, no id asset; mipmapped, with the
 // world's normal map from its heights). rockTexture: the built-in for the brushes' models (vr_brushes_model.cpp's
 // worldTexture: a name no map has), uploaded when the texture manager lacks it; null for another name.
-// coreName: the reinforced core's built-in (geomodprotect: riveted steel plates, blue-grey, made the same way), which
-// rockTexture gives too.
-inline constexpr const char* rockName = "qvrbedrock";
-inline constexpr const char* coreName = "qvrsteelcore";
+// The reinforced core's built-ins (geomodprotect, made the same way, rockTexture gives them too): concreteCoreName,
+// grey poured concrete with rusty rebar exposed in a grid; steelCoreName, riveted blue-grey steel plates. coreTexture:
+// the one vr_geomod_protect_look picks (0 concrete, 1 steel), given to a core piece's cut faces as it is made;
+// isCoreTexture: either.
+inline constexpr const char* rockName         = "qvrbedrock";
+inline constexpr const char* concreteCoreName = "qvrconcretecore";
+inline constexpr const char* steelCoreName    = "qvrsteelcore";
+[[nodiscard]] const char*    coreTexture();
+[[nodiscard]] bool           isCoreTexture(const char* name);
 [[nodiscard]] const char*    bedrockTexture();
 [[nodiscard]] ::texture_s*   rockTexture(const char* name);
 
@@ -132,7 +137,7 @@ inline constexpr const char* coreName = "qvrsteelcore";
 // doors, secret doors, lifts and trains with the whole of the way they go, buttons, the episode and boss gates) each
 // make a zone: its box grown by vr_geomod_protect_radius. A breakable world brush's part inside a zone carves only to
 // vr_geomod_protect_depth under the brush's ORIGINAL faces toward open space (sampled as the classification samples);
-// past that is the reinforced core: its own pieces (coreGroup, coreName's look), never cut, saved and sent as the
+// past that is the reinforced core: its own pieces (coreGroup, coreTexture's look), never cut, saved and sent as the
 // others. A wall thinner than twice the depth keeps a core at a smaller depth (halved until one is left; a wall too
 // thin even for that is all core, its faces as they were). So a blast strips the surface layer and never opens a hole
 // there. The zones come from the world model's entity lump (its classnames and keys, the submodels' boxes): the same on
