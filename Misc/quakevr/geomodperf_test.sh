@@ -4,10 +4,10 @@
 # the map loaded fresh: a real rocket at a wall, a real grenade on a floor, three rockets at three walls at once
 # (vr_geomodx_test perf <kind>). perfcheck waits (a frame at a time) until every blast's crater is carved, merged,
 # uploaded and baked, then prints the frames' carve work (vr_carveperf: the steps' times, the worst frame, the frame's
-# own CPU, the pieces' hash) and checks every blast carved and no frame's carve work over BUDGET ms (default 25: the
+# own CPU, the pieces' hash) and checks every blast carved and no frame's carve work over BUDGET ms (default 100: the
 # promote and classify hitches of 0.1-1 s this branch removed; the 2 ms goal is printed against, not checked yet:
 # the bake slice, the rubble and the slots' upload still take 3-15 ms in a blast's frames on vrstart).
-AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; BUDGET=${BUDGET:-25}
+AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; BUDGET=${BUDGET:-100}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
 script=""

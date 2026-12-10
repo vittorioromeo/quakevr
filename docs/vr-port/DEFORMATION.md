@@ -362,3 +362,33 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   crater, off-switch, budget after 30 plus overlapping blasts with a 64-ray gap check, rubble cap, rubble gone).
 - **Open:** rubble is spawned on the local client only, so remote multiplayer clients see craters but no rubble. AD's
   own T_RadiusDamage does not carve. Blasts in open air with no surface within 0.8 r carve nothing.
+
+### Perf notes: the explosion hitch (geomodperf, 2026-12-10)
+
+- **Measuring:** `vr_carveperf.hpp` times every carve step into the frame it ran in: promote, merge, cut, create
+  (brushes made, changed or removed), upload (slots written), bake (the light's slice), rubble, blast, classify. Each is
+  also a profiler scope in the "carved world" system, so it shows in the hitch log. `vr_geomod_perf [frames]` (Debug >
+  World and Physics > Carved World: Cost a Frame) prints recent frames with each step's ms and the frame's own CPU.
+  `vr_geomodx_test perf rocket|grenade|triple` fires real missiles at fixed walls; `perfcheck <label> <budget>` waits a
+  frame at a time until the work is done, then prints the worst frame and the pieces' hash. Script:
+  `Misc/quakevr/geomodperf_test.sh` (vrstart and e1m1).
+- **Causes found (vrstart):** (1) `splitByLooks` walked every surface of the map for each face of each piece, and
+  tested each surface's texture name each time: 240 ms of a rocket's 250 ms promote, 930 ms in a big one. (2) The
+  map's brush classification (bedrock, sky) ran on the first blast, inside its `skyIn` check: 770 ms, once a map. That
+  was the first blast's hitch on every map. vrstart is worse than e1m1 because it has more surfaces and more brushes.
+- **Fixes:** the world's usable surfaces are packed once a map (plane, bounds). Every lookup (`surfaceOn`,
+  `nearestSurface`, `splitByLooks`) walks either the promote box's near list or the packed table, in the same order, so
+  the pieces are identical. The classification starts on the job pool on the map's first server frames
+  (`geomod::prepare` from `blastcarve::serverFrame`), split between the workers in fixed chunks so the neighbour order
+  does not depend on threads. Its result is adopted on the main thread when first needed (a wait only if the map's
+  first blast comes before it is done) and the job is joined at the world's reset.
+- **Result** (headless Release, interleaved A/B, medians, worst frame's carve ms):
+  vrstart rocket 247 -> 9.6, grenade 108 -> 15.6, three rockets 508 (+770 classify) -> 15.3; e1m1 rocket 8.4 -> 6.1,
+  grenade 13.3 -> 8.3, three rockets 12.8 -> 8.9. Rocket and triple hashes are identical before and after. Grenade
+  hashes vary run to run on both builds because the grenade's own flight varies.
+- **Left over 2 ms a frame:** the bake's slice (`vr_brush_bake_ms` 3 ms a frame for about 60 frames after a crater).
+  Running it in parallel needs `worldLight` made thread-safe first, because it writes `d_lightstylevalue` and
+  `lightcolor`; `brushes::blocks` also walks every brush per trace. Then rubble spawn takes 4-9 ms in the cut's frame
+  (not profiled further), slot uploads 2-5 ms (`layLight` for every dirty piece), a big promote on vrstart 4-12 ms, the
+  cut 1-4 ms and the merge 1-3 ms. With these, a crater's frames on PC are 6-16 ms of carve work: no long freeze, but
+  over the 2 ms goal. On the Quest, estimate about 3x.
