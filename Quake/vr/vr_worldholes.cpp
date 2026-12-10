@@ -8,11 +8,6 @@
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/trigonometric.hpp>
-#include "Zancle/Concurrency/Atomic.hpp"
-#include "Zancle/Math/Fabs.hpp"
-#include "Zancle/Math/Fmax.hpp"
-#include "Zancle/Math/Fmin.hpp"
-#include "Zancle/Math/Sqrt.hpp"
 #include "mathlib.h"
 #include "progs.h"
 #include "server.h"
@@ -25,7 +20,12 @@
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_testkit.hpp"
 #include "vr_worldholes.hpp"
-#include "vr_geomod.hpp"
+#include "vr_geomod.hpp" // (the carved world's boxes: the buffer carries them after the spheres)
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Fmax.hpp"
+#include "Zancle/Math/Fmin.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 
 namespace qvr::worldholes
 {
@@ -38,9 +38,9 @@ namespace
 // count; the storage holds 256). Retiring the oldest or merging overlapping holes: later.
 constexpr int kStorage = 256;
 
-za::Atomic<int> g_count{0};          // seat-shared: the server's registry (one world)
-Sphere          g_spheres[kStorage]; // seat-shared: the server's registry (one world)
-int g_generation = -1; // seat-shared: the server's registry's world (-1: never synced; the first add or debugDraw stamps it)
+za::Atomic<int> g_count{0};          // seat-shared: the server world's craters
+Sphere          g_spheres[kStorage]; // seat-shared: the server world's craters
+int g_generation = -1; // seat-shared: the server world's; // (-1: never synced; the first add or debugDraw stamps it)
 
 // The renderer's buffer (VR_WorldHolesBind): the spheres as the world's shaders read them (QVR_WORLD_HOLES_BUFFER,
 // vr_glsl_surface.h), uploaded when the registry has changed. Binding 11: the alias shaders' PoseFracBuffer is the
@@ -49,9 +49,9 @@ int g_generation = -1; // seat-shared: the server's registry's world (-1: never 
 // casters' FaceBuffer.
 constexpr unsigned kHoleBinding = 11;
 
-unsigned g_version  = 1;         // seat-shared: the registry's change count (main thread: add, clearIfNewMap)
-unsigned g_uploaded = 0;         // seat-shared: the version g_holeBuffer holds (0: never uploaded; the one GL context)
-gfx::StorageBuffer g_holeBuffer; // seat-shared: the one GL context's buffer
+unsigned g_version = 1; // seat-shared: the one world buffer's state // the registry's change count (main thread: add, clearIfNewMap)
+unsigned g_uploaded = 0; // seat-shared: the one world buffer's state // the version g_holeBuffer holds (0: never uploaded)
+gfx::StorageBuffer g_holeBuffer; // seat-shared: the one world buffer
 
 // The upload's staging: the count (then three pads, the vec4s' alignment), then the spheres' centre and radius
 // (xyz, w; the Sphere's own layout).
@@ -649,8 +649,16 @@ constexpr float kReach    = 384.f; // the wall search's reach from the player
 constexpr float kBuried   = 8.f;   // the buried box's reach behind the face (the releases)
 
 // The player's hull -- the box the walk carries in the real moves.
-float kMins[3] = {-16.f, -16.f, -24.f}; // seat-shared: the self-test's box (SV_Move takes it mutable)
-float kMaxs[3] = {16.f, 16.f, 32.f};    // seat-shared: the self-test's box
+constexpr float kMins[3] = {-16.f, -16.f, -24.f};
+constexpr float kMaxs[3] = {16.f, 16.f, 32.f};
+
+// SV_Move with the player's hull (its signature takes writable vectors: the box is copied out of the constants).
+trace_t hullMove(vec3_t start, vec3_t end)
+{
+    vec3_t mins = {kMins[0], kMins[1], kMins[2]};
+    vec3_t maxs = {kMaxs[0], kMaxs[1], kMaxs[2]};
+    return SV_Move(start, mins, maxs, end, MOVE_NOMONSTERS, nullptr);
+}
 
 struct Wall
 {
@@ -752,7 +760,7 @@ trace_t wallTrace(const Wall& w, const float front, const float len, const float
     {
         return SV_Move(start, zero, zero, end, MOVE_NOMONSTERS, nullptr);
     }
-    return SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+    return hullMove(start, end);
 }
 
 } // namespace
@@ -783,8 +791,8 @@ QVR_DEBUG_CMD void test_f()
     }
     // The traces' SV_Move reads qcvm->edicts (world.c's SV_MoveRun), and console commands run with no VM current on
     // this thread: push the server's VM for the test's body (as the entity tab-completion does, gl_rmisc.c).
-    const progs::ServerVm vm;
-    float                 C[3] = {pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
+    progs::ServerVm vm;
+    float           C[3] = {pl->v.origin[0], pl->v.origin[1], pl->v.origin[2]};
     add(glm::vec3{C[0], C[1], C[2]}, 48.f);
     t.check(count() == 1, "worldholes", "add records the sphere");
     const Sphere s0 = sphere(0);
@@ -974,7 +982,7 @@ QVR_DEBUG_CMD void test_f()
             start[a] = open->point[a] - open->normal[a] * kBuried - mid[a];
             end[a]   = start[a] + open->normal[a] * kTraceLen;
         }
-        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        tr = hullMove(start, end);
         t.check(tr.fraction >= 0.99f && !tr.startsolid,
                 "worldholes",
                 "the buried box (centre 8 behind the face) passes: At releases it");
@@ -986,7 +994,7 @@ QVR_DEBUG_CMD void test_f()
             start[a] = open->point[a] + open->normal[a] * (heN - kBuried) - mid[a];
             end[a]   = start[a] + open->normal[a] * kTraceLen;
         }
-        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        tr = hullMove(start, end);
         t.check(tr.fraction >= 0.99f && !tr.startsolid,
                 "worldholes",
                 "the buried box (centre outside the small sphere) passes: Near releases it");
@@ -994,7 +1002,7 @@ QVR_DEBUG_CMD void test_f()
         // engine's stuck representation is the solid flags: the fraction stays at the clip's default 1 (the embedded
         // box never finds an exit hit), so the flags are the contract, not the fraction.
         clear();
-        tr = SV_Move(start, kMins, kMaxs, end, MOVE_NOMONSTERS, nullptr);
+        tr = hullMove(start, end);
         t.check(tr.startsolid || tr.allsolid,
                 "worldholes",
                 "the box buried far from every sphere stays stuck (solid flags, not released)");

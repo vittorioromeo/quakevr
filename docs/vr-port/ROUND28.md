@@ -1,0 +1,82 @@
+# Round 28: from 2026-12-10, towards 1.2
+
+A per-feature reference: current behaviour only. Round 27 is `ROUND27.md`; earlier rounds: `archive/`. Grep them; never
+read one whole. Each section: one feature or fix, appended at the end (branch, date in its title).
+
+Open work and bugs: BACKLOG.md.
+
+## reviewfix: menu notes' tag and keys; a monster's stand/walk loop in a lift shaft, at its root (branch agent/reviewfix, 2026-12-10)
+
+From the coordinator's review of a2297543..b3a2b531 (his words: "fix all the issues you've encountered in a proper way,
+backed by tests").
+
+- **Menu notes' tag leaked into ordinary notes.** `menuNoteTitle` (vr_voicenotes.cpp) was cleared only when the next
+  menu note began, so an ordinary note recorded after a menu note showed the old "Recording note: page > entry" status
+  line (menuNoteTarget). Now `stop()` (the one place every note ends: saved, too short and dropped, the 3:00 cap) clears
+  the title and the context lines, and `startMenuNote` does nothing while a note already records (an ordinary note is
+  never turned into a tagged one half way). A note's .txt already took the context only at its start (consumed there).
+- **Two notes in one second shared a name** (notes/<map>_<date>_<time>: the second overwrote the first's files). `newBase`
+  adds `_2`, `_3`... when the name is the last note's or a .txt of it exists.
+- **The VR menu swallowed every key while ANY note recorded.** VR_Menu_Key now holds the menu only for a MENU note
+  (menuNoteTarget): Enter, a click or the trigger stop and save it, other keys are ignored. Escape and the other back
+  keys (B, right click, mouse 4) always work: they **save** the menu note (nothing lost; a note under 0.8 s is dropped as
+  ever) and then go back as usual. Chosen over cancel: a cancelled note's words are gone, a saved one can be ignored.
+  The status line says so. An ordinary note (+voicenote, the off hand at the mouth) never blocks the menu.
+- **Test:** `vr_menu_note_test` (19 checks, was 6): after the Enter note, a second click records another menu note,
+  Escape stops and saves it and the VR menu goes back (Quake's menu at the top); then +voicenote with the VR menu open:
+  no menu tag on the status line, a down arrow moves the cursor while it records, its .txt under a name of its own has no
+  `menu:` lines.
+- **The shaft stand/walk loop, at its root.** 84dfe8b0ae (ai_walk deferring th_stand by 0.1 s) stopped the stack
+  overflow but not its cause: a monster standing under a raised lift for no reason is put to its walk (VR_Shaft_Stand,
+  .vr_shaft_walked) and its walk stands it again once VR_Shaft_Leave declines (out of the shaft). Leave also declines a
+  frame with no step (dist <= 0): the zombie's walk begins on `ai_walk(0)` (the Shalrath's and the mummy's have such
+  frames too), so it was stood again while still in the shaft, VR_Shaft_Stand walked it again at once, for ever --
+  recursively before 84dfe8b0ae, every 0.1 s after it, never leaving (the lift, meeting it, bounced for ever too).
+  Now ai_walk asks navshaft itself on a no-step frame and, still in the shaft, walks on (its next frame steps out).
+  VR_Shaft_Leave is unchanged (changing it to TRUE on dist 0 slowed an alerted grunt's way out: stealth 133 failed).
+  Belt and braces: VR_Shaft_Stand sets .vr_shaft_walked to 2 while its own th_walk call runs and returns FALSE if
+  re-entered (a mod whose th_walk is a stand), ai_walk leaves a 2 alone (its next walk frame stands it): no recursion
+  whatever disagrees, in a field (a Host_Error's longjmp leaves no C++ static stale). ai_walk calls th_stand directly
+  again (the original QC; no 0.1 s deferral).
+- The other direct calls checked: ai_stand's `th_walk()` when its pausetime is past (vanilla; ai_walk stands it again
+  only through .vr_shaft_walked, then VR_Shaft_Stand's guard ends it), ai_run's `th_walk()`/`th_stand()` when its enemy
+  is gone (entries into the same pair, the same guard): bounded. A monster whose th_walk is its stand AND a pausetime
+  in the past would loop in vanilla Quake too (pausetime is 99999999 without a path).
+- **Test:** `vr_shaft_crushtest <name> <shaft> monster_zombie <trials> 16 <seed> 3` (under mode 3, vr_navshaft.cpp; scenario
+  `shaft_stand`): e1m1's lift, the zombie put standing under the raised lift as he arrives, never woken. Checks: out of
+  the footprint within 15 s (7.8 s), at most 2 stand/walk changes of its think once out, never back under, not hurt.
+  On origin/next's game code: never out (its think stuck on zombie_stand1), the lift timed out bouncing on it.
+
+Tests: vr_menu_note_test 19/0, shaft_stand 8/0, shaft_crush (knight) 8/0, vr_note_test 9/0, voicemic 4/0, lift_ride
+24/0, stealth 133 4/0; stealth 132 9/1 (ride timed out: the same on origin/next); targeted run_baseline (agrunt incl.
+infectdog 283, arena, judo, selfchecks): all pass.
+
+- **Source checks fixed (srcchecks):** vr_worldholes.cpp uses Zancle (za::Atomic, fabs, sqrt, fmin, fmax), marks its registry and buffer globals seat-shared, takes the server VM with progs::ServerVm and has a hullMove helper over constexpr hull bounds; vr_deform.cpp's icosahedron table is static constexpr. No allowlist widened, no behaviour change (worldholes_test 6/0).
+
+## geomodA: the carved world, Path 3 stage A -- Red Faction-like carving of the map's own walls (branch agent/geomodA, 2026-12-10)
+
+His words: "Red Faction-style destruction of EXISTING map geometry ... in a proper way, backed by tests". The design and
+its gaps: DEFORMATION.md, "Path 3"; stages B/C: BACKLOG.md section 10.
+
+- **World holes off.** `vr_worldholes` defaults to 0: explosions record no spheres; with none recorded SV_MoveHoles,
+  the contents check and the HM3 PVS drop do nothing. The code stays; worldholes_test.sh forces it on and passes.
+- **Promote, cut, hide.** `vr_test_carve_world [shape=cylinder] [radius=44] [length=64] [detail=2]` (Debug > World and
+  Physics > Carve the World Ahead; vr_geomod_dump for the report). The world solid-leaf brushes meeting the shape's box
+  (bounds + 8, sides on 8k+4) are clipped to it and made runtime brushes with each world face's texture and alignment
+  (vr_geomod.cpp), then Path 1's CSG cuts the shape out of them. Inside the boxes the world's own faces are discarded by
+  the world shader (the holes SSBO carries the boxes; `QVR_CF_WORLD_STATIC` marks the world model's own draws) and the
+  world's traces/contents meet the world's brushes less the promoted ones (vr_hull.cpp `setCarved`/`carvedTrace`/
+  `carvedContents`, hooked in SV_ClipMoveToEntityQVR -- the narrowed hull too -- and SV_PointContents). Overlapping
+  carves compose (nothing promoted twice); brushes touching the map's outside are promoted whole as unbreakable and
+  never cut; saves keep the boxes (`// qvrgeo` lines) and the pieces.
+- **Tests:** `Misc/quakevr/geomod_test.sh` (e1m1; `vr_geomod_test` phases): finds a real wall between two floors, carves
+  through it, the player's narrowed box and Quake's 32 box sweep through start to end in 2-unit steps both ways (never
+  startsolid), a box beside the hole is blocked, crater empty / wall solid by point contents, a shot passes; a second
+  overlapping carve composes; an outside wall stays whole; the player walks through with +forward (SV_Physics) with
+  no SV_CheckStuck line; save, map, load keep the hole. 8/0 (find 1, carve 18, overlap 19, outside 4, place 1,
+  walked 1, check 11, no CheckStuck).
+- **Cost (e1m1):** 176-unit wall, radius 48: 15 brushes promoted into 15 pieces in 9 ms, 9 cut into 52 in 2 ms;
+  overlapping carve 12 met, 8 new, 26 cut into 61 in 2 ms; a 16-unit wall 7 promoted (5 ms), 3 cut into 20 (0.6 ms).
+- **Rendering check:** screenshots from both sides: the hole shows the room beyond, no void; the crater's inner faces
+  are there but render nearly black (the pieces are lit as runtime brushes from inside the wall): a lighting item.
+- Source checks: vr_worldholes.cpp/vr_deform.cpp/r_world.c debt fixed on this branch too (merged with reviewfix's).

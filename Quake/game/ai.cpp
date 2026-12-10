@@ -1454,16 +1454,31 @@ void ai_walk (float dist)
 	// if(self.vr_shaft_walked) // QVR: put to its walk to leave a shaft from its stand: out, back to its stand
 	if (E (G->self)->vr_shaft_walked != 0.0f)
 	{
+		if (E (G->self)->stl_state != G->TRUE_)
+		{
+			// reviewfix: the root of the stand/walk loop (84dfe8b0ae's stack overflow, then a flip-flop that never
+			// left): VR_Shaft_Leave declines a frame with no step (dist <= 0: the zombie's and the Shalrath's walks
+			// begin on ai_walk(0)), which read here as "out of the shaft" stood it again in the shaft, and
+			// VR_Shaft_Stand walked it again at once. Still in the shaft, it walks on: its next frame steps out.
+			if (dist <= 0.0f && bi::navshaft (game::self (), float (G->time < E (G->self)->vr_shaft_flee)) >= 0.0f)
+			{
+				return;
+			}
+			// 2: VR_Shaft_Stand's own th_walk call still running (its walk's first frame) and nothing to leave: never
+			// stood again from inside that call (a recursion, whatever disagrees); its next walk frame stands it.
+			if (E (G->self)->vr_shaft_walked == 2.0f)
+			{
+				return;
+			}
+		}
 		// self.vr_shaft_walked = 0;
 		game::self ().set (&qfields::vr_shaft_walked, 0.0f);
 		// if(self.stl_state != STL_ALERT)
 		if (E (G->self)->stl_state != G->TRUE_)
 		{
 			// self.th_stand();
-			// QVR: don't call th_stand directly: ai_stand -> VR_Shaft_Stand -> th_walk -> ai_walk
-			// recursed endlessly (stack overflow) when VR_Shaft_Leave can't move (dist <= 0).
-			game::self ().set (&qfields::think, E (G->self)->th_stand);
-			game::self ().set (&qfields::nextthink, G->time + 0.1f);
+			QCALLD (E (G->self)->th_stand);
+			// return;
 			return;
 		}
 		// if(VR_Stealth_Walk(dist)) // QVR: Alert: walking to what it noticed, or back to its post (vr_stealth.qc)

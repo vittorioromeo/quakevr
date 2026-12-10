@@ -567,6 +567,7 @@ float VR_Shaft_Leave (Ent self, float dist)
 	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	float yaw, t0;
 	// if(dist <= 0 || !(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
+	// (FALSE on a no-step frame is not "out of the shaft": ai_walk asks navshaft itself before it stands one -- reviewfix)
 	t0 = dist <= 0.0f;
 	if (!QI (t0))
 	{
@@ -644,10 +645,21 @@ float VR_Shaft_Stand ()
 		// return FALSE;
 		return 0.0f;
 	}
-	// self.vr_shaft_walked = 1;
-	game::self ().set (&qfields::vr_shaft_walked, 1.0f);
+	// reviewfix: never re-entered through its own th_walk (a mod's th_walk that is a stand: ai_stand -> here -> th_walk
+	// -> ai_stand ... the stack): .vr_shaft_walked is 2 while that call runs (the field, not a C++ static: a Host_Error's
+	// longjmp leaves nothing stale past the map), and the inner stand stands as usual. ai_walk leaves a 2 alone.
+	if (E (G->self)->vr_shaft_walked == 2.0f)
+	{
+		return 0.0f;
+	}
+	game::self ().set (&qfields::vr_shaft_walked, 2.0f);
 	// self.th_walk();
 	QCALLD (E (G->self)->th_walk);
+	// self.vr_shaft_walked = 1; (after its walk's first frame: from now on its walk stands it again once out)
+	if (E (G->self)->vr_shaft_walked == 2.0f)
+	{
+		game::self ().set (&qfields::vr_shaft_walked, 1.0f);
+	}
 	// return TRUE;
 	return G->TRUE_;
 }
