@@ -1390,6 +1390,7 @@ QVR_DEBUG_CMD void test_f()
         k                  = za::min(k, spots.size() - 1);
         const Spot&      s = spots[k];
         const glm::dvec3 foot{s.hit.x, s.hit.y, F + 40.0};
+        const ResetCvar  mats{vr_blastmat, 0.f}; // (geomodkinds: the wall's material out of it -- e1m1's metal is 0.5x)
         const float      old = vr_geomod_explosion_scale.value;
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, 2.f);
         const blastcarve::Outcome o = blastAt(foot, s.normal, 120.f);
