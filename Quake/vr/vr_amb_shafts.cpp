@@ -667,14 +667,16 @@ void parseEntities(const qmodel_t* m, za::Vector<Ent>& out)
     return dir;
 }
 
-// Is solid world within `within` units of `p` (along the six axes)? A light placed in mid-air has none.
+// Is solid within `within` units of `p` (along the six axes): the world, or a brush entity at its spawn place (a
+// func_wall, a door, a platform)? A light placed in mid-air has none.
 [[nodiscard]] bool nearSolid(const glm::vec3& p, const float within)
 {
     const glm::vec3 ways[6] =
         {{1.f, 0.f, 0.f}, {-1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, -1.f, 0.f}, {0.f, 0.f, 1.f}, {0.f, 0.f, -1.f}};
     for (const glm::vec3& w : ways)
     {
-        if (reach(p, w, within) < within - 2.f)
+        const trace_t tr = worldtrace::world(p, p + w * within);
+        if (tr.startsolid || tr.allsolid || tr.fraction * within < within - 1.f)
         {
             return true;
         }

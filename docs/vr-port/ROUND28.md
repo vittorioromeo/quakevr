@@ -626,3 +626,4 @@ fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0
 awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
 pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
 `geomodoff` (vr_geomod 0: one shape).
+- The probe also counts brush entities at their spawn place (func_wall, doors, platforms: `worldtrace::world`), so a light sitting on one keeps its cone; e1m5 still drops all 5. Per-light check (96 units off each dropped light, anchor 0, one frame each) on e1m2 (6), e1m6 (5), ad_sepulcher (17): no real lamp cone seen (a few are aimed at rune plaques from mid-air; many AD views framed no cone or lay in lava).
