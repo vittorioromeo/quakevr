@@ -439,6 +439,10 @@ vr_geomod_explosion_scale|1|World|Crater Size|Advanced Settings > World > Crater
 vr_geomod_roughness|1|World|Crater Roughness|Advanced Settings > World > Crater Roughness
 vr_geomod_rubble|1|World|Crater Rubble|Advanced Settings > World > Crater Rubble
 vr_geomod_rubble_amount|1|World|Rubble Amount|Advanced Settings > World > Rubble Amount
+vr_geomod_doors|1|World|Doors Can Be Blown Off|Advanced Settings > World > Doors Can Be Blown Off
+vr_geomod_protect|1|World|Protect Progression|Advanced Settings > World > Protect Progression
+vr_geomod_protect_radius|1|World|Protection Radius|Advanced Settings > World > Protection Radius
+vr_geomod_protect_depth|1|World|Surface Layer Depth|Advanced Settings > World > Surface Layer Depth
 |1|World|Reset This Page|Advanced Settings > World > Reset This Page
 @page|1|Gore||Advanced Settings > Gore
 vr_gore_preset|1|Gore|Gore Preset|Advanced Settings > Gore > Gore Preset
@@ -3002,6 +3006,8 @@ vr_finger_blending_speed|2|Tunables|Finger Blending Speed|Advanced Settings > De
 vr_spinreload_pitch_speed|2|Tunables|Spinreload Pitch Speed|Advanced Settings > Debug > Tunables > Spinreload Pitch Speed
 vr_spinreload_x_angular_threshold|2|Tunables|Spinreload X Angular Threshold|Advanced Settings > Debug > Tunables > Spinreload X Angular Threshold
 vr_player_stepsize|2|Tunables|Player Stepsize|Advanced Settings > Debug > Tunables > Player Stepsize
+vr_teleport_snap|2|Tunables|Teleport Snap Distance|Advanced Settings > Debug > Tunables > Teleport Snap Distance
+vr_teleport_snap_drop|2|Tunables|Teleport Snap Drop|Advanced Settings > Debug > Tunables > Teleport Snap Drop
 vr_fingers_and_base_x|2|Tunables|Fingers And Base X|Advanced Settings > Debug > Tunables > Fingers And Base X
 vr_fingers_and_base_y|2|Tunables|Fingers And Base Y|Advanced Settings > Debug > Tunables > Fingers And Base Y
 vr_fingers_and_base_z|2|Tunables|Fingers And Base Z|Advanced Settings > Debug > Tunables > Fingers And Base Z
@@ -3036,12 +3042,25 @@ vr_geomod_blast_reserve|2|Tunables|Crater Brush Reserve|Advanced Settings > Debu
 vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tunables > Crater Build Budget
 vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
-vr_brush_max|2|Tunables|Brush Max|Advanced Settings > Debug > Tunables > Brush Max
+vr_geomod_door_damage|2|Tunables|Door Blow-Off Damage|Advanced Settings > Debug > Tunables > Door Blow-Off Damage
+vr_geomod_door_frame|2|Tunables|Door Frame Gone|Advanced Settings > Debug > Tunables > Door Frame Gone
+vr_geomod_door_throw|2|Tunables|Door Throw Speed|Advanced Settings > Debug > Tunables > Door Throw Speed
+vr_geomod_door_spin|2|Tunables|Door Throw Spin|Advanced Settings > Debug > Tunables > Door Throw Spin
+vr_geomod_door_density|2|Tunables|Door Density|Advanced Settings > Debug > Tunables > Door Density
+vr_geomod_door_size_max|2|Tunables|Door Size Max|Advanced Settings > Debug > Tunables > Door Size Max
+vr_brush_budget_mb|2|Tunables|Brush Budget|Advanced Settings > Debug > Tunables > Brush Budget
+vr_brush_slots_start|2|Tunables|Brush Slots Start|Advanced Settings > Debug > Tunables > Brush Slots Start
 vr_brush_bake_ms|2|Tunables|Brush Bake Ms|Advanced Settings > Debug > Tunables > Brush Bake Ms
 vr_brush_bake_workers|2|Tunables|Brush Bake Workers|Advanced Settings > Debug > Tunables > Brush Bake Workers
+vr_brush_upload_ms|2|Tunables|Brush Upload Ms|Advanced Settings > Debug > Tunables > Brush Upload Ms
 vr_brush_luxel|2|Tunables|Brush Luxel|Advanced Settings > Debug > Tunables > Brush Luxel
 vr_brush_bake_fill|2|Tunables|Brush Bake Fill|Advanced Settings > Debug > Tunables > Brush Bake Fill
 vr_brush_bake_reach|2|Tunables|Brush Bake Reach|Advanced Settings > Debug > Tunables > Brush Bake Reach
+vr_brush_bake_world_faces|2|Tunables|World Relight Faces|Advanced Settings > Debug > Tunables > World Relight Faces
+vr_brush_bake_world_jobs|2|Tunables|World Relight Jobs|Advanced Settings > Debug > Tunables > World Relight Jobs
+vr_brush_bake_world_fade|2|Tunables|World Relight Fade|Advanced Settings > Debug > Tunables > World Relight Fade
+vr_brush_bake_world_steps|2|Tunables|World Relight Steps|Advanced Settings > Debug > Tunables > World Relight Steps
+vr_brush_bake_world_uploads|2|Tunables|World Relight Uploads|Advanced Settings > Debug > Tunables > World Relight Uploads
 vr_brush_bedrock_shade|2|Tunables|Brush Bedrock Shade|Advanced Settings > Debug > Tunables > Brush Bedrock Shade
 vr_death_view_turn_speed|2|Tunables|Immersive: Turn Speed|Advanced Settings > Debug > Tunables > Immersive: Turn Speed
 vr_death_view_smooth|2|Tunables|Immersive: Smoothing|Advanced Settings > Debug > Tunables > Immersive: Smoothing
@@ -4709,6 +4728,10 @@ vr_flat_rv_open_in_time|2|Tunables|Revolver Open: In Time|Advanced Settings > De
 vr_flat_rv_open_out_time|2|Tunables|Revolver Open: Out Time|Advanced Settings > Debug > Tunables > Revolver Open: Out Time
 vr_flat_prl_failsafe|2|Tunables|Failsafe Time|Advanced Settings > Debug > Tunables > Failsafe Time
 vr_flat_prl_giveup|2|Tunables|Server Give-Up Time|Advanced Settings > Debug > Tunables > Server Give-Up Time
+vr_flat_prl_shot_deg|2|Tunables|Shot Waits: Gun Turn|Advanced Settings > Debug > Tunables > Shot Waits: Gun Turn
+vr_flat_prl_shot_units|2|Tunables|Shot Waits: Gun Move|Advanced Settings > Debug > Tunables > Shot Waits: Gun Move
+vr_flat_prl_shot_wait|2|Tunables|Shot Waits: Longest|Advanced Settings > Debug > Tunables > Shot Waits: Longest
+vr_flat_prl_shot_rush|2|Tunables|Shot Waits: End Speed|Advanced Settings > Debug > Tunables > Shot Waits: End Speed
 vr_flat_dual_reload_down|2|Tunables|Dual Reload: Holster Trip|Advanced Settings > Debug > Tunables > Dual Reload: Holster Trip
 vr_flat_dual_reload_up|2|Tunables|Dual Reload: Back Time|Advanced Settings > Debug > Tunables > Dual Reload: Back Time
 vr_flat_dual_reload_pause|2|Tunables|Dual Reload: Pause|Advanced Settings > Debug > Tunables > Dual Reload: Pause
@@ -5859,6 +5882,9 @@ vr_nav_stuck_log|2|Tunables|Navmesh: Log Stuck Walkers|Advanced Settings > Debug
 vr_nav_prop_batch|2|Tunables|Navmesh: Prop Rebuild Interval|Advanced Settings > Debug > Tunables > Navmesh: Prop Rebuild Interval
 vr_nav_job_frames|2|Tunables|Navmesh: Prop Rebuild Landing Frame|Advanced Settings > Debug > Tunables > Navmesh: Prop Rebuild Landing Frame
 vr_nav_job_frames_first|2|Tunables|Navmesh: First Prop Rebuild Landing Frame|Advanced Settings > Debug > Tunables > Navmesh: First Prop Rebuild Landing Frame
+vr_nav_job_frames_tile|2|Tunables|Navmesh: Prop Rebuild Frames per Tile|Advanced Settings > Debug > Tunables > Navmesh: Prop Rebuild Frames per Tile
+vr_nav_job_frames_carve|2|Tunables|Navmesh: Carve Rebuild Extra Frames|Advanced Settings > Debug > Tunables > Navmesh: Carve Rebuild Extra Frames
+vr_nav_job_frames_carve_tile|2|Tunables|Navmesh: Carve Rebuild Frames per Tile|Advanced Settings > Debug > Tunables > Navmesh: Carve Rebuild Frames per Tile
 vr_nav_build_frames|2|Tunables|Navmesh: New Size Landing Frame|Advanced Settings > Debug > Tunables > Navmesh: New Size Landing Frame
 vr_nav_build_frames_tris|2|Tunables|Navmesh: Landing Frame per Triangles|Advanced Settings > Debug > Tunables > Navmesh: Landing Frame per Triangles
 vr_revgrip|2|Tunables|Reverse Grip|Advanced Settings > Debug > Tunables > Reverse Grip
@@ -6290,6 +6316,7 @@ vr_amb_shafts_open_radius|2|Tunables|Sky: Open Sky Radius|Advanced Settings > De
 vr_amb_shafts_open_fade|2|Tunables|Sky: Open Sky Haze|Advanced Settings > Debug > Tunables > Sky: Open Sky Haze
 vr_amb_shafts_steps|2|Tunables|Sky: Volume Samples|Advanced Settings > Debug > Tunables > Sky: Volume Samples
 vr_amb_shafts_clip|2|Tunables|Sky: Clip the March|Advanced Settings > Debug > Tunables > Sky: Clip the March
+vr_amb_shafts_spot_anchor|2|Tunables|Spot Cones: Anchor Distance|Advanced Settings > Debug > Tunables > Spot Cones: Anchor Distance
 vr_amb_motes_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_motes_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
 vr_amb_motes_pixels|2|Tunables|Most Pixels|Advanced Settings > Debug > Tunables > Most Pixels
@@ -6364,6 +6391,8 @@ vr_body_gait_hip_turn|2|Tunables|Legs: Diagonal Hip Turn|Advanced Settings > Deb
 vr_body_gait_heel|2|Tunables|Legs: Heel Strike|Advanced Settings > Debug > Tunables > Legs: Heel Strike
 vr_body_gait_toe|2|Tunables|Legs: Toe-Off|Advanced Settings > Debug > Tunables > Legs: Toe-Off
 vr_flat_body_quake_bob|2|Tunables|Body Rides Walk Bob|Advanced Settings > Debug > Tunables > Body Rides Walk Bob
+vr_magholster_float_still|2|Tunables|Afloat: Still Within|Advanced Settings > Debug > Tunables > Afloat: Still Within
+vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > Debug > Tunables > Afloat: Still For
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6914,8 +6943,6 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
 vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
-vr_flat_wall_memo|2|Debug - Reports|Flatscreen: Wall Search Memo|Advanced Settings > Debug > Reports > Flatscreen: Wall Search Memo
-|2|Debug - Reports|Wall Search Memo Report|Advanced Settings > Debug > Reports > Wall Search Memo Report
 vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > Debug > Reports > Show Front Kick Spot
 |2|Debug - Reports|Front Kick Aim Heights|Advanced Settings > Debug > Reports > Front Kick Aim Heights
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report
@@ -7028,6 +7055,8 @@ vr_handsource_force|2|Debug - Reports|Force Hands Synthesized|Advanced Settings 
 |2|Debug - Reports|Carve the World Ahead|Advanced Settings > Debug > Reports > Carve the World Ahead
 |2|Debug - Reports|Carved World Report|Advanced Settings > Debug > Reports > Carved World Report
 |2|Debug - Reports|Carved World: Cost a Frame|Advanced Settings > Debug > Reports > Carved World: Cost a Frame
+|2|Debug - Reports|Carved World Floods|Advanced Settings > Debug > Reports > Carved World Floods
+|2|Debug - Reports|World Cells Report|Advanced Settings > Debug > Reports > World Cells Report
 |2|Debug - Reports|Carved World in Multiplayer|Advanced Settings > Debug > Reports > Carved World in Multiplayer
 |2|Debug - Reports|Mismatch the Next Carve Replay|Advanced Settings > Debug > Reports > Mismatch the Next Carve Replay
 |2|Debug - Reports|Physics Props|Advanced Settings > Debug > Reports > Physics Props
@@ -7440,6 +7469,8 @@ vr_toolgun_permanent_load|2|Debug - Tools|Load Permanent Entities|Advanced Setti
 |2|Debug - Tools|Load This Map's Brushes|Advanced Settings > Debug > Tools > Load This Map's Brushes
 vr_brush_autoload|2|Debug - Tools|Load Brushes with the Map|Advanced Settings > Debug > Tools > Load Brushes with the Map
 vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug > Tools > Bake the Brushes' Light
+vr_brush_bake_world|2|Debug - Tools|Relight the World Round Craters|Advanced Settings > Debug > Tools > Relight the World Round Craters
+|2|Debug - Tools|World Relight Status|Advanced Settings > Debug > Tools > World Relight Status
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes
 |2|Debug - Tools|The Lights the Bake Sees|Advanced Settings > Debug > Tools > The Lights the Bake Sees
@@ -7460,6 +7491,7 @@ vr_display_clock|2|Debug - Tests|Game Time From the Display Clock|Advanced Setti
 |2|Debug - Tests|Stick: Arm-Swing Sprint|Advanced Settings > Debug > Tests > Stick: Arm-Swing Sprint
 |2|Debug - Tests|Noclip: Flies Where You Look|Advanced Settings > Debug > Tests > Noclip: Flies Where You Look
 |2|Debug - Tests|Teleport: Smooth + Teleport|Advanced Settings > Debug > Tests > Teleport: Smooth + Teleport
+|2|Debug - Tests|Teleport: Snap, Ghost and Gates|Advanced Settings > Debug > Tests > Teleport: Snap, Ghost and Gates
 |2|Debug - Tests|Doom: Info|Advanced Settings > Debug > Tests > Doom: Info
 vr_debug_touch|2|Debug - Tests|Doom: Show Touches|Advanced Settings > Debug > Tests > Doom: Show Touches
 vr_debug_doom|2|Debug - Tests|Doom: Debug|Advanced Settings > Debug > Tests > Doom: Debug
@@ -7968,10 +8000,12 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Rope by the Bridge (e1m1)|Advanced Settings > Debug > Tests > Test a Rope by the Bridge (e1m1)
 |2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
+|2|Debug - Tests|Test Blasted Rope Anchors (vrmantle)|Advanced Settings > Debug > Tests > Test Blasted Rope Anchors (vrmantle)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
 |2|Debug - Tests|Test Floating Pickups Ride Lifts (e1m4)|Advanced Settings > Debug > Tests > Test Floating Pickups Ride Lifts (e1m4)
+|2|Debug - Tests|Test Chained Weapons Coming Home (water, lava, saves)|Advanced Settings > Debug > Tests > Test Chained Weapons Coming Home (water, lava, saves)
 |2|Debug - Tests|Test a Hand Reaching onto a Ledge (e1m1, VR)|Advanced Settings > Debug > Tests > Test a Hand Reaching onto a Ledge (e1m1, VR)
 |2|Debug - Tests|Test Riding the Chains Hard (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Riding the Chains Hard (vrropesdemo, VR)
 |2|Debug - Tests|Test Slamming the Chain Into the Wall (vrropesdemo, VR)|Advanced Settings > Debug > Tests > Test Slamming the Chain Into the Wall (vrropesdemo, VR)

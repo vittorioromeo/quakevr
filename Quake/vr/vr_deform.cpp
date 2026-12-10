@@ -32,6 +32,7 @@
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_deform.hpp"
+#include "vr_geom.hpp"
 #include "vr_worldcells.hpp"
 
 namespace qvr::deform
@@ -327,7 +328,9 @@ za::Vector<FacetPlane> shapeFacets(const Carve& s, int detail)
         {
             const double ang = 2.0 * kPi * i / sides;
             FacetPlane   f;
-            f.n = glm::normalize(u * glm::cos(ang) + w * glm::sin(ang));
+            double       sa = 0.0, ca = 0.0;
+            geom::portableSinCos(ang, sa, ca); // (the same planes on every machine: xplatmath)
+            f.n = glm::normalize(u * ca + w * sa);
             f.d = glm::dot(f.n, s.a) + s.radius; // a side, `radius` off the axis
             out.pushBack(f);
         }
@@ -563,7 +566,7 @@ int cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, i
 namespace
 {
 // The swap's lists from the solve: every cut made first, then all of them or none (a chunk removed whose pieces found
-// no room, vr_brush_max, left a hole into what is behind it: geomodB, the world's solid, the far rooms seen through it).
+// no room, vr_brush_budget_mb, left a hole into what is behind it: geomodB, the world's solid, the far rooms seen through it).
 bool cutLists(CutWork& w)
 {
     brushes::swapDrop(w.swap);
@@ -582,7 +585,7 @@ bool cutLists(CutWork& w)
     if (brushes::count() - static_cast<int>(w.swap.remove.size()) + static_cast<int>(w.swap.made.size()) >
         brushes::capacity())
     {
-        Con_Printf("deform: not cut: its %d pieces do not fit (vr_brush_max %d)\n",
+        Con_Printf("deform: not cut: its %d pieces do not fit (room for %d brushes: vr_brush_budget_mb)\n",
                    static_cast<int>(w.swap.made.size()),
                    brushes::capacity());
         w.swapSet = false;
@@ -670,8 +673,8 @@ void carve_f(ShapeKind kind)
         length = 1.0;
     }
     // The cut's fidelity: the icosphere frequency for the sphere and capsule (20*detail^2 facets), the cylinder's
-    // sides run from it. More is smoother and costs brushes (vr_brush_max); the cut falls back to the naive one where
-    // a piece would not fit a brush's planes.
+    // sides run from it. More is smoother and costs brushes (vr_brush_budget_mb); the cut falls back to the naive one
+    // where a piece would not fit a brush's planes.
     int detail = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 2;
     if (detail < 1)
     {

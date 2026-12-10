@@ -548,9 +548,9 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   pieces are drawn as client entities (`addToScene`) and baked on the client.
 - **Fallback.** A checksum that is not the server's: the replay is undone (its pieces removed, the removed made again,
   the boxes as before) and said on the console. The client sends `vr_geomod_resend <n>` and holds later records until
-  the pieces come (removed ids, the pieces' doubles, the boxes). Machines whose floating point differs (a Quest client
-  of a PC host, a dedicated server: its textures have no GL texture, so its pieces' looks are chosen otherwise)
-  replay every edit this way. It works, with more bandwidth.
+  the pieces come (removed ids, the pieces' doubles, the boxes). The PC's and the Quest's carve math is the same to
+  the bit ("Cross-platform math" below); a dedicated server's carves still take it (its textures have no GL texture,
+  so its pieces' looks are chosen otherwise). It works, with more bandwidth.
 - **Prediction.** `ClientBody::trace` and `line` (vr_predict.cpp) take `geomodnet::clientTrace` where it reaches a
   box: the map's brushes less the promoted ones (`VR_GeomodClipWorld`), then each piece's own planes (`brushes::clipBox`).
   `contents` takes `VR_GeomodPointContents`.
@@ -558,6 +558,43 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Open:** a remote splitscreen client's second seat is not a replica (it gets the pieces as entities). The client
   trace in vr_trace.cpp (teleport aim, crosshair on a remote client) still meets the compiled world. A late joiner
   throws no rubble for the craters cut before he joined (Msg Live ends his history). Path 1's chunk walls and the toolgun's brushes are still not replicated (BRUSH_TOOL.md).
+
+## Cross-platform math: the carved world the same to the bit on the PC and the Quest (2026-12-10, branch agent/xplatmath)
+
+His words: "all math to be consistent across platforms, within reason". Measured with
+`Misc/quakevr/xplat_hash_check.py` (the same carve script on two machines; ROUND28 "xplatmath").
+
+- **What already held:** no FMA contraction on either build (`-ffp-contract=off` for every Android target; the PC's
+  x64 code has no FMA without `-mfma`), no fast-math, no `long double`, glm without SIMD: `+ - * / sqrt` give the same
+  bits on both. The CSG (clipKeepInside, the decomposition, the promote, the merges, the protected cores' split), the
+  floods and the static entities' carve were bit-equal PC vs Quest given the same inputs.
+- **What differed:** the C library's `sin`/`cos` (UCRT vs bionic: 190 / 182 of 1,594 values an ulp off the portable
+  ones, the two libraries' hashes different). Used by deform's cylinder facets, blastcarve's random turn and
+  golden-angle facets, geomodprotect's zone direction (each machine finds the zones from the entity lump) and the
+  test's wall finder. Now `geom::portableSinCos` (vr_geom.hpp: fdlibm's kernels after a pi/2 reduction, only `+ - *`
+  and floor): the same on both. A replay never needed it (a record carries its facets); the zones and a same-script
+  run on two machines do.
+- **A save's round trip:** the pieces were written as three decimal points a face (`%.12g`) and the boxes as `%.3f`;
+  a load changed their last bits (some planes by 0.01: a thin face's points span a small triangle). Now each face line
+  is followed by `// qvrexact <its line's hash> <15 numbers' bits>`, and a `// qvrgeo` line carries its six numbers'
+  bits after the decimals; the reader takes the bits when the face line's hash matches (a hand-edited .brushes file
+  keeps its points). Older saves load as before. A loaded game hashes equal to the live one.
+- **Tools:** `vr_geomod_net xplat [label]` (the hashes: world pieces, every brush, boxes, floods, relit light, the
+  doors' last body, libm vs portable trig; it waits for the relight and floods to settle), `vr_geomod_net dump <file>`
+  (every brush's numbers as bits); a replay that is not the server's says where it first parts (piece, face, field,
+  both values) once the server's pieces come.
+- **Audit (MP, gameplay-relevant; the game is server-authoritative, so only what a client works out itself can part):**
+  - carve replay (pieces, boxes, cores, static entities' pieces): bit-equal; checksum and fallback kept as the net.
+  - floods (each client works its own out): bit-equal (hash) PC vs Quest.
+  - a client's own prediction (vr_predict.cpp, float player physics) may part by an ulp: the server corrects it every
+    frame (far under a unit). Cost to make exact: high (the engine's float movement code); not worth it.
+  - Box3D bodies (props, ragdolls, doors' leaves): server only, sent as entities (Box3D is built without FMA). A
+    door body's rest place differs between runs with the frame timing anyway (real time vs fixed frames).
+  - monsters' AI, QC's random numbers, damage, the navmesh rebuilt after a carve: server only.
+  - a dedicated server (not math): its textures have no GL texture, so its pieces' looks are chosen otherwise and
+    every replay of its carves takes the fallback (`brushes::usableTexture` needs `gltexture`). Cost: small (the BSP's
+    textures without GL); not done here.
+  - cosmetic, skipped: rubble (each client throws its own), the relit light (lightmap bytes), grass, particles.
 
 ## Protected progression: a reinforced core round doors and lifts (2026-12-10, branch agent/geomodprotect)
 

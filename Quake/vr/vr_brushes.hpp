@@ -120,8 +120,16 @@ void defaultAlignment(Face& f);
 // Moved by `delta` (its planes and its textures with it: the texture stays on the faces).
 void translate(Brush& b, const glm::dvec3& delta);
 
+// A face's numbers in one order (normal, dist, uAxis, vAxis, uOffset, vOffset, rotation, scaleU, scaleV): the exact
+// lines below, the carved world's checksums and dumps (vr_geomod_net.cpp).
+constexpr int faceNumberCount = 15;
+void          faceNumbers(const Face& f, double (&v)[faceNumberCount]);
+void          setFaceNumbers(Face& f, const double (&v)[faceNumberCount]);
+
 // The .map text of a brush (Valve 220): a header comment (id, revision, group, kind), then "{", a line a face (three
-// points on its plane, clockwise seen from outside, its texture, [ u ] [ v ] rotation scales), "}".
+// points on its plane, clockwise seen from outside, its texture, [ u ] [ v ] rotation scales), "}". After each face's
+// line a comment "// qvrexact" with its numbers' bits (hex): fromText takes them over the points' plane when they
+// agree with it (a saved game's carved pieces back to the bit, xplatmath; a hand edit of the points keeps the points).
 void toText(const Brush& b, za::String& out);
 // One brush from that text (the header comment optional; its id kept if there); false with `error` set if it isn't one.
 bool fromText(za::StringView text, Brush& out, za::String& error);
@@ -181,7 +189,19 @@ bool                       remove(int id);
 [[nodiscard]] int          ofModel(const char* modelName); // the brush whose model is named so (0: none; no search)
 [[nodiscard]] int          entityOf(int id);               // its entity (0: none)
 [[nodiscard]] int          count();
-[[nodiscard]] int          capacity(); // how many the map has room for at once (vr_brush_max at its load)
+// How many the map has room for at once (geomodcap): the budget's slots (vr_brush_budget_mb; the reserve grows to them
+// as brushes come) and the models' lists' room (an id a model).
+[[nodiscard]] int capacity();
+// geomodcap: the reserve drawn from here now (0: none drawn here), the most it may grow to, the ids the models' lists
+// have room for, a slot's bytes, the lightmap's bytes, and the growths this map with their time (ms).
+struct ReserveStats
+{
+    int    slots{0}, maxSlots{0}, modelRoom{0}, slotBytes{0};
+    double lightmapBytes{0.0};
+    int    grown{0};
+    double grownMs{0.0};
+};
+void reserveStats(ReserveStats& out);
 // The light of brush `id`'s face `face` (its index in Brush::faces): the first style's mean over its luxels (0..255,
 // a lightmap byte), and whether that is the bake's (else the flat light); false if it has no light laid yet.
 bool faceLight(int id, int face, double& mean, bool& baked);

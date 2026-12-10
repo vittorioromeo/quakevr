@@ -410,11 +410,53 @@ def matrix_checks():
                 if gun in MAGS:
                     mag_checks(run, True)
 
+HELD = re.compile(r"^flatprocreload: the main hand's shot held: the gun ([\d.]+) deg ([\d.]+) units off its pose, the shot "
+                  r"(-?[\d.]+) deg off")
+GOES = re.compile(r"^flatprocreload: the main hand's held shot goes ([\d.]+) s after its press( \(waited its longest)?.*the "
+                  r"shot (-?[\d.]+) deg off the crosshair \((-?[\d.]+) as pressed\)")
+SHOTS = re.compile(r"^flatprocreload: held shots (\d+) forced (\d+);.*main clip (\d+)")
+SHOT_WAIT = 0.25  # vr_flat_prl_shot_wait's default
+SHOT_DEG = 2.5    # the shot off the crosshair as it goes (vr_flat_prl_shot_deg's 2, and a little for the frame)
+
+
+def shot_checks():
+    # reloadcancel: a tap of fire at several phases of the shotgun's reload (2 in the clip as it starts), during a full
+    # reload's end, held down, and with the wait at its shortest: cancelled at once ("fired"), the shot held while the gun
+    # is turned, then fired once (the clip one down from the cancel's) along the crosshair, within the longest wait.
+    for run in ("shot_4", "shot_12", "shot_24", "shot_40", "shot_end", "shot_hold", "shot_forced"):
+        L = lines(run)
+        end = [m for m in map(END.match, L) if m]
+        held = [m for m in map(HELD.match, L) if m]
+        goes = [m for m in map(GOES.match, L) if m]
+        rep = [m for m in map(SHOTS.match, L) if m]
+        ok = not timed_out(run) and bool(L) and bool(end) and len(held) == 1 and len(goes) == 1 and bool(rep)
+        if run == "shot_end":
+            ok = ok and end[-1].group(2) == "done"
+        else:
+            ok = ok and end[-1].group(2) == "cancelled" and end[-1].group(3) == "fired"
+        check(ok, "%s: %s, the shot held (%d) and let go (%d)" %
+              (run, ("%s (%s)" % (end[-1].group(2), end[-1].group(3))) if end else "no end", len(held), len(goes)))
+        if not ok:
+            continue
+        wait, deg, pressed = float(goes[0].group(1)), float(goes[0].group(3)), float(goes[0].group(4))
+        forced = bool(goes[0].group(2))
+        longest = 0.03 if run == "shot_forced" else SHOT_WAIT
+        check(wait <= longest + 0.045, "%s: it went %.3f s after the press (at most %.2f + up to 3 frames)" % (run, wait, longest))
+        check(0.0 <= deg <= SHOT_DEG, "%s: along the crosshair as it went (%.1f deg off; %.1f as pressed, the gun %s deg / %s units off)" %
+              (run, deg, pressed, held[0].group(1), held[0].group(2)))
+        check(forced == (run == "shot_forced") and int(rep[-1].group(2)) == (1 if run == "shot_forced" else 0),
+              "%s: %s" % (run, "waited its longest, the gun put back at once" if run == "shot_forced" else "the gun came back by itself"))
+        clip0, clip1 = int(end[-1].group(6)), int(rep[-1].group(3))
+        check(clip1 == clip0 - 1, "%s: fired once (clip %d at the reload's end, %d after)" % (run, clip0, clip1))
+
+
 if MODE in ("muzzle", "all"):
     muzzle_checks()
-if not MODE.startswith("matrix") and MODE != "muzzle":
+if MODE in ("shot", "base", "all"):
+    shot_checks()
+if not MODE.startswith("matrix") and MODE not in ("muzzle", "shot"):
     base_checks()
-if MODE not in ("base", "muzzle"):
+if MODE not in ("base", "muzzle", "shot"):
     matrix_checks()
 print(f"flatprocreload: {passed} passed, {failed} failed")
 sys.exit(1 if failed else 0)

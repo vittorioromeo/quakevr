@@ -223,7 +223,7 @@ QVR_TUNABLE(vr_maps_fetch, "1") // the index is fetched at start-up (0: never; a
 // World > Carved World's Explosions (vr_blastcarve.cpp, vr_rubble.cpp)
 QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never smaller than this radius (units; smaller blasts: none)
 QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
-QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_max): a crater's 20-80 pieces never meet a full map half made
+QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
@@ -235,7 +235,8 @@ QVR_TUNABLE(vr_geomod_door_density, "500") // ... its body's density (kg/m^3): a
 QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
 
 // Graphics > Other
-QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
+QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
+QVR_TUNABLE(vr_brush_slots_start, "256") // ... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)
@@ -243,8 +244,8 @@ QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Q
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
 QVR_TUNABLE(vr_brush_bake_world_faces, "4") // geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)
-QVR_TUNABLE(vr_brush_bake_world_jobs, "4") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
-QVR_TUNABLE(vr_brush_bake_world_fade, "0.4") // ... a relit surface's new light faded in over this many seconds (0: at once)
+QVR_TUNABLE(vr_brush_bake_world_jobs, "16") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
+QVR_TUNABLE(vr_brush_bake_world_fade, "0.2") // ... a relit surface's new light faded in over this many seconds (0: at once)
 QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an upload of its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
@@ -2141,6 +2142,13 @@ QVR_TUNABLE(vr_flat_rv_open_out_time, "0.2") // flat-screen play: the revolver's
 // reloadsys, 2026-11-28): quakevr/data/reloads.txt (vr_reloadsys.hpp), edited by the Reload Studio.
 QVR_TUNABLE(vr_flat_prl_failsafe, "0.6") // seconds after the round reaches the port without going in (a wall, a blocked hand) before the reload is cancelled (its round back in the pouch)
 QVR_TUNABLE(vr_flat_prl_giveup, "1.5") // the server's failsafe (QC): seconds with nothing taken or loaded before it cancels the reload
+// reloadcancel (his words 2026-12-10: "ensure that cancellation works immediately with the fire button, but that the weapon
+// doesn't actually fire until it's in the right position/orientation"): a shot that cancels a procedural reload, or is
+// fired while its end plays, is held back while the reload still tilts the gun (vr_flatprocreload.cpp sendFire).
+QVR_TUNABLE(vr_flat_prl_shot_deg, "2") // the shot goes once the reload's turn of the gun off its own pose is within this many degrees
+QVR_TUNABLE(vr_flat_prl_shot_units, "1") // and its move off its own place within this many units
+QVR_TUNABLE(vr_flat_prl_shot_wait, "0.25") // the longest a shot waits (s): then the gun is put back in its own pose at once and the shot goes along its own aim
+QVR_TUNABLE(vr_flat_prl_shot_rush, "2") // how many times faster the reload's end plays while a shot waits for it
 QVR_TUNABLE(vr_flat_dual_reload_down, "0.25") // dualreload (vr_flat_dual_reload): seconds a hand takes down to a holster to put its gun in or draw it (the gun goes in or comes out as it gets there; / vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_up, "0.25") // and back to its pose (/ vr_reload_speed)
 QVR_TUNABLE(vr_flat_dual_reload_pause, "0.1") // seconds after a gun's reload before the hands go to the holsters (its end keys play out; / vr_reload_speed)
