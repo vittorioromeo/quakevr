@@ -61,6 +61,7 @@ enum class Msg : za::U8
     Begin  = 2, // pieces as they are: the edit (and its boxes, removed ids, checksum) ...
     Pieces = 3, // ... some of its pieces ...
     End    = 4, // ... all of them sent
+    Live   = 5, // the history a joining client is sent is all sent: the records after it are new (their rubble thrown)
 };
 constexpr int piecesBytes = 1200;  // a Pieces message's pieces, about (each a reliable message's part)
 constexpr int frameBytes  = 8000;  // written to a client's reliable message in a server frame at most ...
@@ -472,6 +473,7 @@ struct Record
 struct Slot
 {
     bool                           replica{false}; // it replays (it asked)
+    bool                           live{false};    // Live sent (its history all written)
     za::SizeT                      next{0};        // the record it is at ...
     za::SizeT                      part{0};        // ... and that record's message
     za::Vector<za::Vector<za::U8>> answers;        // pieces as they are it asked for (first)
@@ -531,6 +533,7 @@ struct Replica
     za::U32              receivingTotal{0};
     int                  replayed{0}, mismatches{0}, answers{0}, loaded{0};
     bool                 forceMismatch{false};
+    bool                 live{false}; // the history all had (a late joiner throws no rubble for the old craters)
     za::U64              bytes{0};
     za::Vector<entity_t> ents; // [brush id - 1]: its piece drawn
 };
@@ -668,7 +671,10 @@ void replay(const Op& op)
         replica.forceMismatch = false;
     }
     ++replica.replayed;
-    throwRubble(op.rubble);
+    if (replica.live)
+    {
+        throwRubble(op.rubble);
+    }
     if (ok && sum == op.sum)
     {
         return;
@@ -841,15 +847,19 @@ QVR_DEBUG_CMD void net_f()
         }
         return;
     }
-    Con_Printf("geomodnet_stats: replica records=%u replayed=%d mismatches=%d answers=%d loaded=%d waiting=%d held=%d bytes=%llu\n",
-               replica.expect,
-               replica.replayed,
-               replica.mismatches,
-               replica.answers,
-               replica.loaded,
-               replica.waiting ? 1 : 0,
-               static_cast<int>(replica.held.size()),
-               static_cast<unsigned long long>(replica.bytes));
+    Con_Printf(
+        "geomodnet_stats: replica records=%u replayed=%d mismatches=%d answers=%d loaded=%d waiting=%d held=%d "
+        "bytes=%llu live=%d rubble=%d\n",
+        replica.expect,
+        replica.replayed,
+        replica.mismatches,
+        replica.answers,
+        replica.loaded,
+        replica.waiting ? 1 : 0,
+        static_cast<int>(replica.held.size()),
+        static_cast<unsigned long long>(replica.bytes),
+        replica.live ? 1 : 0,
+        rubble::thrownCount());
 }
 
 } // namespace
@@ -989,6 +999,13 @@ void serverFrame()
         if (!s.replica)
         {
             continue;
+        }
+        if (!s.live && s.answers.empty() && s.next >= server.history.size() && c->message.cursize + 8 < messageRoom)
+        {
+            Writer w; // (its history all written)
+            head(w, Msg::Live);
+            SZ_Write(&c->message, w.b.data(), static_cast<int>(w.b.size()));
+            s.live = true;
         }
         int budget = frameBytes;
         while (budget > 0 && c->message.cursize < messageRoom)
@@ -1130,6 +1147,9 @@ void parse()
             }
             break;
         }
+        case Msg::Live:
+            replica.live = true;
+            break;
         default:
             Host_Error("QVR_SVC_GEOMOD: unknown message %d", static_cast<int>(m));
     }

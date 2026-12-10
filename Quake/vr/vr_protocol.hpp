@@ -208,7 +208,8 @@ enum SvcQuakeVr : int
                             // while he plays flatscreen, unreliable
     QVR_SVC_GEOMOD = 69,    // [byte message] then its record: the carved world's edits to make again on a remote client
                          // that asked ("vr_geomod_replica"), or their pieces as they are (vr_geomod_net.cpp: 1 an edit,
-                         // its ids and checksum; 2 begin, 3 pieces, 4 end), each in order, reliable
+                         // its ids and checksum; 2 begin, 3 pieces, 4 end; 5 the history all
+                         // sent), each in order, reliable
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)
 inline constexpr int ropeEnded = 255;      // QVR_SVC_ROPE's count: the beam's rope ended (no corners follow)

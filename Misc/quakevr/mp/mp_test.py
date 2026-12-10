@@ -6867,6 +6867,7 @@ def geomod(s):
     s.metric("geomod_record_bytes", int(rb.get("bytes", 0)))
     s.check("B replayed them all with no mismatch", int(rb.get("mismatches", 1)) == 0 and int(rb.get("replayed", 0)) >= 8,
             "%s" % rb)
+    s.check("B threw the craters' rubble from their records (his own client's)", int(rb.get("rubble", 0)) > 0, "%s" % rb)
     # The fallback: B's next replay's checksum made wrong; it is undone, asked for and taken as it is.
     b.cmd("vr_geomod_net mismatch")
     since = b.mark()
@@ -6887,6 +6888,10 @@ def geomod(s):
     s.check("late joiner C replays the history: his world pieces are the host's",
             got[0].get("hash") == want.get("hash") and got[0].get("pieces") == want.get("pieces"),
             "host %s, C %s" % (want, got[0]))
+    rc = geomod_stats(c)
+    rc = rc[0] if rc else {}
+    s.check("C throws no rubble for the craters made before he joined (his history, then live)",
+            rc.get("live") == "1" and int(rc.get("rubble", -1)) == 0, "%s" % rc)
     # B walks through the hole: his prediction meets the carved world as the server does.
     since = a.mark()
     a.cmd("vr_geomod_test place")

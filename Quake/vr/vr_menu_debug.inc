@@ -2033,6 +2033,13 @@ za::Vector<Item> pageDebugReports()
         command("Carved World Report", "vr_geomod_dump")
             .help("vr_geomod_dump: the carved boxes, the world brushes by kind (breakable, unbreakable, sky) and the "
                   "promoted pieces."),
+        command("Carved World in Multiplayer", "vr_geomod_net stats; vr_geomod_net hash")
+            .help("vr_geomod_net stats / hash: hosting, each client's carve records sent and the world pieces held "
+                  "back (a remote client replays the carves); a remote client, its replays, mismatches and the pieces "
+                  "taken as they are; the world pieces' hash (compare the host's and a client's)."),
+        command("Mismatch the Next Carve Replay", "vr_geomod_net mismatch")
+            .help("vr_geomod_net mismatch (a remote client): the next carve it replays counts as differing from the "
+                  "host's: undone, its pieces asked for and taken as they are (the fallback's test)."),
         command("Physics Props", "vr_physics_list")
             .help("vr_physics_list: the props in the physics (more with Physics Bodies logged)."),
         command("Active Ragdolls", "vr_ragdoll_active_list")
