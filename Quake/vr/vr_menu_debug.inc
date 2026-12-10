@@ -2038,6 +2038,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_perf [frames]: the recent frames that did carved-world work (an explosion's crater: promote, "
                   "merge, cut; the brushes made, their slots uploaded, their light baked, the rubble), each step's "
                   "milliseconds and the frame's own CPU time."),
+        command("World Cells Report", "vr_cells_dump")
+            .help("vr_cells_dump: the world's cells (their size and count), the runtime brushes and carved boxes they "
+                  "hold, and each module told of the carve's changes (grass, moss, webs, map light shadows): the cells "
+                  "it last took and what it rebuilt for them; the collision's carved brushes kept at the last carve."),
         command("Carved World in Multiplayer", "vr_geomod_net stats; vr_geomod_net hash")
             .help("vr_geomod_net stats / hash: hosting, each client's carve records sent and the world pieces held "
                   "back (a remote client replays the carves); a remote client, its replays, mismatches and the pieces "

@@ -859,8 +859,9 @@ void restoreDamage()
 // geomodphys (vr_carvedecor.hpp): a web whose anchor's surface a carve took hung in the air; one with any anchor (a
 // corner's ends, a beam's four) not on solid in any of the six ways, 4 units in, is left out (burntOut): not kept,
 // worked out again when the boxes or the brushes change. seat-shared: the webs'.
-carvedecor::Watch carveWatch;     // seat-shared: the webs'
-za::U32           carvedWebs = 0; // seat-shared: those left out now
+cells::Subscriber carveCells{"webs", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: the webs'
+cells::Taken      carveTaken;                                                 // seat-shared: carveRefresh's scratch
+za::U32           carvedWebs = 0;                                             // seat-shared: those left out now
 
 [[nodiscard]] bool anchorsGone(const Web& w)
 {
@@ -882,22 +883,32 @@ za::U32           carvedWebs = 0; // seat-shared: those left out now
     return false;
 }
 
-void carveWebs()
+// (worldcells: `changed` the cells that changed, the webs they reach worked out again; null: every web)
+void carveWebs(const cells::Taken* changed = nullptr)
 {
-    carvedWebs = 0;
+    carvedWebs  = 0;
+    int rebuilt = 0;
     for (Web& w : st.webs)
     {
         const glm::vec3 r{w.radius + 8.f};
-        w.carved = carvedecor::boxesMeet(w.centre - r, w.centre + r) && anchorsGone(w);
+        if (!changed || changed->meets(w.centre - r, w.centre + r))
+        {
+            w.carved = carvedecor::boxesMeet(w.centre - r, w.centre + r) && anchorsGone(w);
+            ++rebuilt;
+        }
         carvedWebs += w.carved ? 1u : 0u;
+    }
+    if (changed)
+    {
+        cells::noteRebuilt(carveCells, rebuilt);
     }
 }
 
 void carveRefresh()
 {
-    if (carvedecor::changed(carveWatch))
+    if (cells::take(carveCells, carveTaken))
     {
-        carveWebs();
+        carveWebs(&carveTaken);
     }
 }
 

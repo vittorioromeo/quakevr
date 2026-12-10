@@ -84,7 +84,7 @@ inline constexpr Tunable vr_gl_alias_flat{"vr_gl_alias_flat", "1", tunableValue(
 inline constexpr Tunable vr_gl_alias_vlight{"vr_gl_alias_vlight", "0", tunableValue("0")};
 inline constexpr Tunable vr_gl_foveation{"vr_gl_foveation", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3501]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3503]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[53];
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[150];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[151];

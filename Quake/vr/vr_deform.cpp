@@ -32,6 +32,7 @@
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_deform.hpp"
+#include "vr_worldcells.hpp"
 
 namespace qvr::deform
 {
@@ -508,14 +509,21 @@ void cutGather(const Carve& s, CutWork& w)
     w.pieces.clear();
     w.serial = brushes::editSerial();
     q_strlcpy(w.fallback, brushes::currentTexture(), sizeof(w.fallback));
-    brushes::forEach([&](const brushes::Brush& b)
+    // (worldcells: the brushes in the cells the shape's box meets, in the registry's order: not every brush's
+    // polygons; `reaches` holds only inside the segment's box grown by the radius, a sphere's included)
+    const glm::dvec3 slo = (s.kind == ShapeKind::Sphere ? s.a : glm::min(s.a, s.b)) - s.radius;
+    const glm::dvec3 shi = (s.kind == ShapeKind::Sphere ? s.a : glm::max(s.a, s.b)) + s.radius;
+    za::Vector<int>  ids;
+    cells::listIn(cells::brushIndex(), glm::vec3{slo}, glm::vec3{shi}, ids);
+    for (const int id : ids)
     {
-        glm::dvec3 lo{}, hi{};
-        if (b.group != geomod::bedrockGroup && brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
+        const brushes::Brush* b = brushes::find(id);
+        glm::dvec3            lo{}, hi{};
+        if (b && b->group != geomod::bedrockGroup && brushes::bounds(*b, lo, hi) && reaches(s, lo, hi))
         {
-            w.chunks.pushBack(b);
+            w.chunks.pushBack(*b);
         }
-    });
+    }
 }
 
 jobs::Site cutSite{"deform cut"}; // seat-shared: a parallelFor site (vr_jobs_sites)

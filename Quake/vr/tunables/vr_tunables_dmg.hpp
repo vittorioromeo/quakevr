@@ -31,7 +31,7 @@ inline constexpr Tunable vr_dmg_ad_widowmaker{"vr_dmg_ad_widowmaker", "5", tunab
 inline constexpr Tunable vr_dmg_ad_plasmagun{"vr_dmg_ad_plasmagun", "45", tunableValue("45")};
 inline constexpr Tunable vr_dmg_ad_plasmagun_splash{"vr_dmg_ad_plasmagun_splash", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3501]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3503]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_dmg_super_shotgun = tunables[1451];
 inline constexpr Tunable& vr_dmg_nailpistol = tunables[1452];
 inline constexpr Tunable& vr_dmg_flaregun = tunables[1453];

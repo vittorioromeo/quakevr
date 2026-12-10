@@ -32,6 +32,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_geomod_net.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 
@@ -62,6 +63,8 @@ za::String             saveText;               // seat-shared: the save being wr
 
 void dropClassify(); // (below)
 
+int cellBoxes = 0; // seat-shared: the boxes the cells' index holds (syncBoxCells; the server's world)
+
 void reset()
 {
     cancelStaged(); // (a crater's promote under way: its job joined, its hidden pieces dropped)
@@ -73,6 +76,9 @@ void reset()
     state.classifyMs                    = 0.0;
     ++state.version;
     hull::setCarved(state.promoted, state.boxes); // (the collision's carve emptied too)
+    cells::clear(cells::boxIndex());
+    cellBoxes = 0;
+    cells::changedAll();
 }
 mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: the server's world reset
 // A remote client's replica (vr_geomod_net.cpp) is its connection's: emptied with its client state (not a host's: the
@@ -893,10 +899,37 @@ void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
     }
 }
 
+// worldcells: the boxes in the cells' index (vr_worldcells.hpp: by box number + 1). A box added at the end: its cells
+// changed; else (a load's or a replica's boxes) all of them placed again and every cell changed.
+void syncBoxCells()
+{
+    cells::ensureGrid();
+    cells::DynIndex& d  = cells::boxIndex();
+    const int        n  = static_cast<int>(state.boxes.size() / 2);
+    const auto       lo = [](int i) { return glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2]}; };
+    const auto       hi = [](int i) { return glm::vec3{state.boxes[static_cast<za::SizeT>(i) * 2 + 1]}; };
+    if (cellBoxes >= 0 && n == cellBoxes + 1 && d.world == cells::grid().world)
+    {
+        cells::place(d, n, lo(n - 1), hi(n - 1));
+        cells::changed(lo(n - 1), hi(n - 1), cells::KindBox);
+    }
+    else if (n != cellBoxes || d.world != cells::grid().world)
+    {
+        cells::clear(d);
+        for (int i = 0; i < n; ++i)
+        {
+            cells::place(d, i + 1, lo(i), hi(i));
+        }
+        cells::changedAll();
+    }
+    cellBoxes = n;
+}
+
 // The collision's view of the carve: every promoted brush less every box.
 void syncHull()
 {
     hull::setCarved(state.promoted, state.boxes);
+    syncBoxCells();
     ++state.version;
 }
 
@@ -1276,6 +1309,7 @@ void setBoxes(const za::Vector<glm::dvec3>& boxes)
             addPromoted(i);
         }
     }
+    cellBoxes = -1; // (the cells' boxes all placed again: a list of the same length may hold others)
     syncHull();
 }
 
@@ -1312,32 +1346,39 @@ bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
         return false;
     }
     // A runtime brush's face first (a promoted piece, a chunk): on its plane, facing the same way, `at` within it.
-    bool found = false;
-    brushes::forEach([&](const brushes::Brush& b)
+    // (worldcells: the brushes in the cells round `at`, in the registry's order as before)
+    bool            found = false;
+    za::Vector<int> near;
+    cells::listIn(cells::brushIndex(), glm::vec3{at} - 4.f, glm::vec3{at} + 4.f, near);
+    for (const int id : near)
     {
-        if (found)
+        const brushes::Brush* bp = found ? nullptr : brushes::find(id);
+        if (!bp)
         {
-            return;
+            continue;
         }
-        const brushes::Face* on = nullptr;
+        const brushes::Brush& b       = *bp;
+        const brushes::Face*  on      = nullptr;
+        bool                  outside = false;
         for (const brushes::Face& f : b.faces)
         {
             const double s = glm::dot(f.normal, at) - f.dist;
             if (s > 1.0)
             {
-                return; // (outside the brush)
+                outside = true; // (outside the brush)
+                break;
             }
             if (s > -1.0 && glm::dot(f.normal, normal) > 0.99)
             {
                 on = &f;
             }
         }
-        if (on && on->texture[0])
+        if (!outside && on && on->texture[0])
         {
             q_strlcpy(out, on->texture, sizeof(out));
             found = true;
         }
-    });
+    }
     if (found)
     {
         return true;
@@ -1478,13 +1519,19 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
     }
     if (c != CONTENTS_SOLID)
     {
+        // (worldcells: the brushes in the point's cell, not every brush)
         const glm::dvec3 d{q};
-        brushes::forEach([&](const brushes::Brush& b)
+        cells::forEachIn(cells::brushIndex(),
+                         q,
+                         q,
+                         [&](int id)
         {
-            if (c == CONTENTS_SOLID || !geomod::isWorldPiece(b.group))
+            const brushes::Brush* bp = c == CONTENTS_SOLID ? nullptr : brushes::find(id);
+            if (!bp || !geomod::isWorldPiece(bp->group))
             {
                 return;
             }
+            const brushes::Brush& b = *bp;
             for (const brushes::Face& f : b.faces)
             {
                 if (glm::dot(d, f.normal) - f.dist >= 0.0)
