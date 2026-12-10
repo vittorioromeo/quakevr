@@ -29,6 +29,7 @@
 #include "progs.h"
 #include "server.h"
 #include "client.h"
+#include "render.h"
 #include "console.h"
 #include "world.h"
 #include "Zancle/Container/Vector.hpp"
@@ -508,6 +509,12 @@ void dump_f()
         brushes::capacity(),
         geomod::boxCount(),
         rubble::liveCount());
+    Con_Printf("geomodx: the view at (%.0f %.0f %.0f) angles (%.0f %.0f)\n",
+               r_refdef.vieworg[0],
+               r_refdef.vieworg[1],
+               r_refdef.vieworg[2],
+               r_refdef.viewangles[0],
+               r_refdef.viewangles[1]);
 }
 
 } // namespace

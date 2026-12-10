@@ -118,3 +118,18 @@ lifts and ladders he could see. Details: DEFORMATION.md, "geomodC".
 - e1m1: room A's leaf sees 281 of 1148 leaves (151 before the hole; B was not in A's PVS); from the crater 281, not
   all. Cost: the openings made in 0.015 ms after a carve; ~0.1 us added per SV_FatPVS / R_ChooseVis.
 - Tests: geomod_test.sh 14 verdicts (new: vis 13 checks, placecrater, visclient; outside +2 bedrock texture checks).
+
+
+## geomodX: explosions carve rough craters with rubble (2026-12-10, branch agent/geomodX)
+
+- Rockets, grenades and every other T_RadiusDamage blast carve a rough, seeded, convex crater in the map's walls,
+  floors and ceilings (and chunk walls). They never carve doors, plats, brush models or near sky. Textured rubble
+  bounces, settles and fades, with dust.
+- Settings: VR Settings > World > Destructible Walls (on/off, crater size, roughness, rubble on/off, rubble amount).
+  Tunables: World > Carved World's Explosions.
+- Budget: the promoted and cut pieces are merged where they look the same. A rocket crater is 23 brushes, and 30 blasts
+  on e1m1 fit in 1024 with no refused partial carve. Promote surface lookups only near the box: promote 10 to 5 ms.
+- Code: `vr_blastcarve.cpp`, `vr_rubble.cpp`, `vr_geomodx_test.cpp`. Additions to `vr_deform` (carve with facets,
+  `carveSphereAt(…, carveChunks)`), `vr_geomod` (`skyIn`, `NearScope`) and `vr_hull` (`worldSolidBounds`).
+  Details: DEFORMATION.md "Path 3 stage C".
+- Test: `bash Misc/quakevr/geomodx_test.sh <tree>` (11/0).

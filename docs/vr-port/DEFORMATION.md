@@ -315,3 +315,50 @@ the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carv
   far face 48, crater sides 18 (darkest 10) -- dimmer inside, no black; a faint seam against the lightmap remains.
 - `vr_brush_max` (256) bounds the pieces a map holds; big or detailed carves spend it fast.
 - A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.
+
+
+## Path 3 stage C: explosions carve the world (2026-12-10, branch agent/geomodX)
+
+Every explosion that goes through T_RadiusDamage (rockets, grenades, exploding boxes, monsters' blasts) carves a
+crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (`vr_blastcarve.cpp`, hooked in
+`combat.cpp`).
+
+- **Where:** the nearest surface within 0.8 r of the blast (along the projectile's flight, then the six axes). It must be the
+  world or a runtime brush. Doors, plats and other brush models (also the entity the rocket hit) are never carved, and
+  neither is anything within 8 units of a sky brush (`geomod::skyIn`).
+- **Size:** r = damage / 3 x `vr_geomod_explosion_scale`. Under the `vr_geomod_blast_radius_min` tunable (16) it carves
+  nothing; it is clamped to `_max` (72). A rocket (120) gives 40, a grenade 40, `big` at scale 2 gives 72 (walkable).
+- **Rough edge:** the shape is a convex polytope, not a sphere. Its facets are a Fibonacci sphere (12 + r/4, max 24;
+  a rocket's has 16), turned by a seeded rotation. It is squashed 0.8 along the surface normal, with each facet's
+  distance jittered (-0.22..+0.12 r, and one in five pushed in by 0.2 r more), all scaled by `vr_geomod_roughness`.
+  The seed is the hit point (quarter units), the normal and the radius, so the same blast always makes the same crater
+  (`geomodx det`: the same brush hash on two fresh maps).
+- **Spread over frames:** blasts are queued, at most 8. One step runs per server frame: promote, merge, cut (then
+  rubble), merge the cut. The carve keeps Path 3's all-or-none rule: a cut that does not fit changes nothing.
+- **Brush budget:** the cap stays at 1024 (QVR_BRUSH_MAX_SLOTS). Raising it costs about 8 MB of lightmap per 1024
+  slots, so that is his call. A blast is refused ("full", nothing done) when fewer than `vr_geomod_blast_reserve` (160)
+  slots are free, when 64 boxes are already used, or when the queue is full. `mergeAround` merges the world pieces near
+  the crater, before and after the cut. Two pieces merge when their union is convex (each one's kept planes hold the
+  other's corners and the volumes add up) and every plane they share has the same texture and alignment. A rocket crater
+  was 39 brushes and is now 23. After 30 blasts on e1m1, 28 carved, 0 refused, and the brushes went from 179 to 831 of
+  1024 (the rest had no surface or hit a brush model).
+- **Promote cost:** `surfaceOn` (the world surface a piece's face lies on) used to walk every surface of the map for each
+  face, about 1 ms per world brush met. A promote now first lists the usable surfaces within 16 units of its box
+  (`NearScope`). The mean promote fell from 10 ms to 5 ms; the cut is about 2.5 ms and the merge under 1 ms. The worst
+  single step is about 20 ms, a promote meeting many world brushes. Those numbers are from a headless run of the kit's default build,
+  while his game was running. On the Quest, estimate 3-4x: about 15-20 ms for a usual promote,
+  so it costs one dropped frame per explosion.
+- **Rubble** (`vr_rubble.cpp`, client side): chunks textured with the carved wall's own texture. The model is built in
+  memory, `progs/vr_rubble.mdl#<texture>`: six frames of jittered boxes, skin from the texture's 8-bit pixels, no id
+  asset written. The count is r/3.3 x `vr_geomod_rubble_amount`, at most 32 per blast. The chunks are thrown out of the
+  crater, bounce (0.3) and slide on point traces, settle, live `vr_geomod_rubble_life` (5 s, ±20%) and fade for 1 s.
+  At most `vr_geomod_rubble_max` (96) live at once, oldest first out. Dust comes from WallDust particles. Each chunk is
+  one alias entity with no collision, so it is cheap on the Quest.
+- **Settings:** VR Settings > World > Destructible Walls: Explosions Carve Walls (`vr_geomod_explosions`), Crater Size
+  (`vr_geomod_explosion_scale`), Crater Roughness, Crater Rubble, Rubble Amount. All are saved cvars.
+- **Visibility:** geomodC's openings are rebuilt from `geomod::version()`, which every promote bumps, so explosion
+  craters open the PVS like the test's.
+- **Test:** `Misc/quakevr/geomodx_test.sh` (11 phases: find, det, plan, real rockets and grenades, walkable big
+  crater, off-switch, budget after 30 plus overlapping blasts with a 64-ray gap check, rubble cap, rubble gone).
+- **Open:** rubble is spawned on the local client only, so remote multiplayer clients see craters but no rubble. AD's
+  own T_RadiusDamage does not carve. Blasts in open air with no surface within 0.8 r carve nothing.
