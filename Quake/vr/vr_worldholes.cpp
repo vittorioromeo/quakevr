@@ -324,7 +324,7 @@ constexpr int   kMaxWalkSpheres = 8;     // the spheres one hit may consult (a h
 // the plane is the wall's true BSP plane, more accurate than a normal probed at explosion time (blasts carry no
 // normal), and functionally "on explosion" (the record builds on first contact). Not cached: a rebuild per walk call
 // sidesteps stale-plane corner cases when one sphere is hit on two walls; the cost (~64 hull walks for the probe) is
-// fine, carved-wall traces are rare.
+// fine, carved-wall traces are rare (and only a hit a sphere reaches probes: buildCarveRecord).
 struct CarveRecord
 {
     vec3_t origin; // a point on the hit plane (dot(p, normal) == dist)
@@ -415,19 +415,12 @@ bool buildCarveRecord(CarveRecord& rec,
                        normal[2] * axis[0] - normal[0] * axis[2],
                        normal[0] * axis[1] - normal[1] * axis[0]};
 
-    const float thickness = probeThickness(origin, normal);
-    if (thickness < 0.f)
-    {
-        return false; // no wall behind the hit: nothing to carve
-    }
-
     VectorCopy(origin, rec.origin);
     VectorCopy(axis, rec.axis);
     VectorCopy(up, rec.up);
     VectorCopy(normal, rec.normal);
-    rec.thickness = thickness;
-    rec.n         = 0;
-    const int n   = count();
+    rec.n       = 0;
+    const int n = count();
     for (int i = 0; i < n && rec.n < kMaxWalkSpheres; ++i)
     {
         const Sphere& s = sphere(i);
@@ -456,7 +449,15 @@ bool buildCarveRecord(CarveRecord& rec,
         rec.r[rec.n]   = s.radius;
         ++rec.n;
     }
-    return rec.n > 0;
+    // The wall's thickness only once a sphere reaches the box (crouchfps, 2026-12-10): probed first, every trace that
+    // met the world paid its ~64 hull walks, carved or not -- 4.3 us a short line against 0.2, and a flat-screen
+    // weapon's pose against a wall (vr_flatsight.cpp pushBack: ~1,300 lines, three poses a frame) took 13 ms a frame.
+    if (rec.n == 0)
+    {
+        return false; // no sphere reaches the box where it meets the wall
+    }
+    rec.thickness = probeThickness(origin, normal);
+    return rec.thickness >= 0.f; // (none: no wall behind the hit, nothing to carve)
 }
 
 } // namespace
