@@ -120,8 +120,16 @@ void defaultAlignment(Face& f);
 // Moved by `delta` (its planes and its textures with it: the texture stays on the faces).
 void translate(Brush& b, const glm::dvec3& delta);
 
+// A face's numbers in one order (normal, dist, uAxis, vAxis, uOffset, vOffset, rotation, scaleU, scaleV): the exact
+// lines below, the carved world's checksums and dumps (vr_geomod_net.cpp).
+constexpr int faceNumberCount = 15;
+void          faceNumbers(const Face& f, double (&v)[faceNumberCount]);
+void          setFaceNumbers(Face& f, const double (&v)[faceNumberCount]);
+
 // The .map text of a brush (Valve 220): a header comment (id, revision, group, kind), then "{", a line a face (three
-// points on its plane, clockwise seen from outside, its texture, [ u ] [ v ] rotation scales), "}".
+// points on its plane, clockwise seen from outside, its texture, [ u ] [ v ] rotation scales), "}". After each face's
+// line a comment "// qvrexact" with its numbers' bits (hex): fromText takes them over the points' plane when they
+// agree with it (a saved game's carved pieces back to the bit, xplatmath; a hand edit of the points keeps the points).
 void toText(const Brush& b, za::String& out);
 // One brush from that text (the header comment optional; its id kept if there); false with `error` set if it isn't one.
 bool fromText(za::StringView text, Brush& out, za::String& error);
