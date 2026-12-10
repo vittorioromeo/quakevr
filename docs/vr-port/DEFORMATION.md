@@ -581,3 +581,122 @@ lifts and plats stay unbreakable, "reinforce the shaft". `vr_geomod.hpp` "Protec
 - **Settings** (World > Destructible World): Protect Progression (`vr_geomod_protect` 1), Protection Radius,
   Surface Layer Depth. A change applies to walls not promoted yet.
 - **Test**: `Misc/quakevr/geomodprotect_test.sh` (vr_geomodprotect_test on/off/look on e1m1, e1m2).
+
+## World cells: one spatial index for the map (worldcells, phase 1 design, 2026-12-10)
+
+His words: "all of the work including physics hull, lighting, ledges, grass/moss/cobwebs, etc could benefit from a
+spatial hashing or chunk-based solution that splits the entire map ... other parts of the codebase that currently
+perform map-wide searches." Phase 1 is this inventory and design only; no code yet.
+
+### Inventory (fpbase at origin/next 0ca45ba713)
+
+**Own grids today** (each built by its module, over its own items):
+
+| module | grid | indexes | built |
+|---|---|---|---|
+| vr_grass | 256-unit xy chunks (hash) | grass faces per chunk; live chunks | load (`indexFaces`), chunks streamed |
+| vr_amb_moss | 256 xy chunks | moss lips | load (`indexWorld`), streamed |
+| vr_amb_fx | 256 xy buckets (dense) | drip/steam sources | load (`scan`) |
+| vr_ledges | 64-unit 3D cells | ledge edges, per model | load (world), on demand (brushes) |
+| vr_mapstyle | 512 3D cells | surface style weights | first `mapstyle` builtin |
+| vr_ambient | 16-256 3D (`vr_model_light_grid_cell`) | light probes (a sampling grid, not an index) | load, on the pool |
+| vr_hull_holes | 64 xy | solids, near-side search | load |
+| vr_box3d_carve | 1024 3D level parts | the physics world mesh | load, pool |
+| vr_nav | navmesh tiles (xy) | Recast tiles | load, pool |
+| vr_grasp, vr_ao, vr_convex, vr_box3d_mesh | per model / per pose / voxel / weld grids | one model's triangles | not map-wide: stay as they are |
+
+Plus Quake's own: the BSP (point -> leaf, box -> leaves/surfaces by node walk, used by decals, dlights, shadows,
+permdecals) and the areanodes (entities by box).
+
+**Map-wide scans** (full passes over every world surface, brush, runtime brush or box):
+
+- *Per frame, with craters present:* `VR_GeomodPointContents` (every SV_PointContents, client predict and trace inside
+  a box) walks **every runtime brush**; `carvedecor::boxesMeet` / `supportGone` walk every box (and then the point
+  contents above) for each grass blade, moss strand and web anchor checked; `brushes::blocks` walks every brush per
+  trace (the bake's occlusion).
+- *Per carve / blast:* `geomod::brushesIn`, `skyIn`, `textureAt`, `nearScope`, `nearestSurface`, `surfaceOn` (outside a
+  staged promote): linear over all world brushes or usable surfaces; `brushlight::beginFace`: every world surface per
+  baked piece face, no bounds test (on the pool); `brushes::rebakeNear`: every brush; `blastcarve::pickTexture`,
+  `mergeGather`: every runtime brush; `hull::makeCarved`: every carved brush against every box, recomputed whole at each
+  carve (grows with the craters); Box3D carve: every level part x every box; `nav::refreshCarve`: the box list diffed
+  O(n^2), then tiles flagged (already local); `nav::takeCarveSnap`: every runtime brush.
+- *Per carve, consumers that recheck everything near ANY box (not just the new one):* grass `carveRefresh` (every kept
+  chunk any box meets: its blades' supportGone again), moss and webs the same; lighting's map-light shadow slots (every
+  light with `holesNear` any hole redrawn).
+- *Once a map (load or first use), linear:* grass/moss/webs/amb_fx/amb_shafts/sunvol/water/envmap/debris/crates/
+  permdecals layout/litgrid/audiosim/hull brushes/nav solids/Box3D mesh/ledges `findPieces`/geomod `usableSurfaces` and
+  `classifyWorld`; `vr_portals::build` is trigger_teleports x all surfaces.
+- *Not reacting to a carve at all:* the world's ledges (a crater's lip is not grabbable; a carved-away lip still is).
+
+**Costs measured** (headless Release, fixed frames, his game running: indicative):
+
+- Load, `vr_startup_times` (vrstart / ad_tears, ms): grass 32 / 359, cobwebs 77 / 348, light shafts 80 / 192, model
+  light grid 45 / 153, ledges 26 / 303, liquids 70 / 111, hull brushes rebuilt 33 / 140, ambient fx 3 / 28; the map
+  loads take about 2.6 s / 5.2 s. Most of each module's time is its own work (placement traces, meshes); the face walk
+  and binning a shared index would replace is a small part (phase 2 measures it per module).
+- Per carve, vrstart with 4 then 7 craters (`vr_geomodx_test perf`, `vr_profile_dump`'s max column): `grass carved`
+  2.7 ms in one frame (every chunk under any crater rechecked), `ao occluders` 2.7 ms, map-light shadow slots redrawn
+  (the shadow maps' GPU max 4.3 ms, 1.1 without carves), carve cut 2.5 / merge 1.7 / promote 1.1 ms; the frame's CPU
+  worst 16.7 ms (3.8 before). With `vr_geomod 0` none of the per-carve work runs (no boxes, no runtime world pieces).
+
+### Design: `qvr::cells` (`Quake/vr/vr_worldcells.cpp/.hpp`, area P)
+
+- **Grid.** Fixed 128-unit cubes over the world model's bounds (+64), dense: `cell = x + nx*(y + ny*z)`. 128 divides
+  the existing sizes (grass/moss/fx 256, mapstyle 512, Box3D parts 1024), so a module's own chunk is a whole block of
+  cells. Second level: 1024-unit regions (8^3 cells, the Box3D part size), a bit per non-empty cell, for big box
+  queries and dirty summaries. A map over 2^18 cells (ad_tears-sized) takes 256-unit cells (one size a map, printed by
+  `vr_cells_info`).
+- **Static index** (built once a map on the job pool from the server's spawn / VR_NewMap, joined before first use;
+  read-only after, any thread): world surfaces (by their bounds; geomod's packed `usableSurfaces` table becomes its item
+  list), world solid brushes (`hull::worldSolid`, with geomod's class once classified: bedrock/sky/breakable), BSP leaves
+  (bounds). CSR per kind (`first[cell]`, `items[]`); `forEachIn(kind, lo, hi, fn)` visits each item once (in the first
+  of its cells the query covers, as vr_grasp does: no per-query state, thread-safe). Its cost must be <= the
+  per-module walks it replaces (A/B in phase 2).
+- **Dynamic layer** (main thread writes): runtime brushes (world pieces, chunk walls, toolgun brushes) by id, and the
+  carve boxes, each in the cells of its bounds; kept by `brushes::create/rebuild/remove` and geomod's box changes. Pool
+  readers take a stamped snapshot (the bake already syncs before brush changes: `brushlight::sync`).
+- **Change events.** Every change to the carved world (a box added or removed; a world piece shown, changed or
+  removed; any runtime brush made, changed or removed) is one `cells::Change{lo, hi, kind, serial}` naming exactly the
+  cells its old and new bounds touch. `cells::serial()` replaces the scattered `geomod::version()` / `editSerial()` /
+  box-count watches for the subscribers.
+- **Subscribers.** `cells::subscribe(name, margin)` gives a handle with its own dirty bitset (the change's cells grown
+  by the subscriber's margin: lighting by its light radius, the bake by `vr_brush_bake_reach`, decor by 8). Each calls
+  `take(handle)` at its own time (its frame, its thread) for the dirty cells, which clears them. Subscribers: Box3D
+  level parts, nav tiles, ledges (the world's ledges in a dirty cell dropped and made again from the carved world),
+  grass/moss/webs, map-light shadow slots, the brush bake, hull's carved pieces, AO occluders. `vr_cells_dump` (Debug >
+  World and Physics) prints each subscriber's dirty and rebuilt counts for the last change.
+- **With `vr_geomod 0`:** the static build only (replacing the walks it serves); no dynamic layer, no events, no
+  subscriber work. Entities stay on the areanodes (already a spatial index); not part of this.
+
+### Migrations ranked by gain
+
+1. **Carve locality for collision and decor** (per frame with craters, and per carve): point contents, `boxesMeet`,
+   `supportGone`, `brushes::blocks` and `rebakeNear` ask the cells' runtime brushes and boxes instead of all of them;
+   grass/moss/webs recheck only the dirty cells' chunks. Removes the 2.7 ms `grass carved` frame and the growth with
+   the crater count.
+2. **Geomod's own scans** (per blast): `brushesIn`, `skyIn`, `textureAt`, `nearScope`, `nearestSurface`, `pickTexture`,
+   `mergeGather`, `brushlight::beginFace` (all surfaces per face), `hull::makeCarved` (only the brushes in the new box's
+   cells recomputed, the rest kept): a cheaper promote and bake set-up, and a per-carve cost that stops rising with
+   every crater.
+3. **Lighting re-cache** (per carve, GPU): only the map lights whose sphere meets a dirty cell redrawn, not every light
+   near any old crater.
+4. Ledges react to carves (correctness more than speed); Box3D parts and nav tiles from the events (small: already
+   local); AO occluders (to profile first).
+5. Load-time walks (grass/moss/webs/amb_fx/mapstyle, portals' triggers x surfaces) on the shared static index: small,
+   tens of ms on ad_tears at most; done only where the A/B shows the shared build cheaper.
+
+Phase 2 (after his OK): the service, then 1-3, measured A/B (load, per carve, per frame); a `cells` test (a carve marks
+exactly the touched cells; each subscriber rebuilds only those). ARCHITECTURE.md lists the service among its canonical
+helpers then. Round notes: ROUND28 "worldcells".
+
+### Phase 2 (done, 2026-12-10)
+
+The service is built as designed. Items 1-3 are in, plus geomod's per-carve scans (`pickTexture`, `mergeGather`,
+`cutGather`, `textureAt`), the brush bake's `beginFace` (a static index of the world's surfaces) and an incremental
+`hull::makeCarved` (the parts kept; only the new boxes subtracted when the box list grows).
+
+The per-blast worst frame was none of these. It was the carve openings (`vr_geomod_vis.cpp` `makeOpenings`, made
+again at each new carve by the server's entity send), which decompressed and copied every open leaf's PVS each time.
+Now each leaf's row is decompressed once a world and each box's union is kept.
+
+Numbers, the Box3D chunk finding, the tests: ROUND28 "worldcells".
