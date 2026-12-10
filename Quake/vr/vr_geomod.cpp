@@ -243,15 +243,57 @@ void ensureClassified()
     return !(s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && s.texinfo && texOf(s) && brushes::usableTexture(texOf(s));
 }
 
+// A promote's usable world surfaces near its box (geomodX: surfaceOn walked all of the map's for each face, ~1 ms a
+// world brush met -- a rocket crater's promote took 7-40 ms); not set outside a promote: all of them.
+struct NearSurfaces
+{
+    za::Vector<int> list; // model surface numbers (from firstmodelsurface)
+    bool            set{false};
+};
+NearSurfaces nearSurfaces; // seat-shared: the server's promote (one world)
+
+// A promote's scope: the usable surfaces within 16 units of lo..hi listed (a face of a piece clipped to the box lies
+// on one of them, if on any), unlisted at its end.
+struct NearScope
+{
+    NearScope(const glm::dvec3& lo, const glm::dvec3& hi)
+    {
+        nearSurfaces.list.clear();
+        const qmodel_t* m = sv.worldmodel;
+        for (int i = 0; i < m->nummodelsurfaces; ++i)
+        {
+            const msurface_t& s   = m->surfaces[m->firstmodelsurface + i];
+            bool              met = true;
+            for (int a = 0; a < 3 && met; ++a)
+            {
+                met = static_cast<double>(s.mins[a]) <= hi[a] + 16.0 && static_cast<double>(s.maxs[a]) >= lo[a] - 16.0;
+            }
+            if (met && surfaceUsable(s))
+            {
+                nearSurfaces.list.pushBack(i);
+            }
+        }
+        nearSurfaces.set = true;
+    }
+    ~NearScope()
+    {
+        nearSurfaces.set = false;
+    }
+    NearScope(const NearScope&)            = delete;
+    NearScope& operator=(const NearScope&) = delete;
+};
+
 [[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi)
 {
     const qmodel_t*   m    = sv.worldmodel;
     const msurface_t* best = nullptr;
     double            most = 0.0;
-    for (int i = 0; i < m->nummodelsurfaces; ++i)
+    const int         all  = nearSurfaces.set ? static_cast<int>(nearSurfaces.list.size()) : m->nummodelsurfaces;
+    for (int j = 0; j < all; ++j)
     {
+        const int         i = nearSurfaces.set ? nearSurfaces.list[static_cast<za::SizeT>(j)] : j;
         const msurface_t& s = m->surfaces[m->firstmodelsurface + i];
-        if (!surfaceUsable(s))
+        if (!nearSurfaces.set && !surfaceUsable(s))
         {
             continue;
         }
@@ -624,6 +666,7 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
     za::Vector<int>            met;
     za::Vector<brushes::Brush> made;
     brushesIn(lo, hi, met);
+    const NearScope near(lo, hi); // (the surfaces the pieces' faces are looked up on)
     st.sky = 0;
     for (const int i : met)
     {

@@ -45,7 +45,7 @@ constexpr double reachShare = 0.8;       // a surface this share of the radius a
 struct Pending
 {
     Plan p;
-    int  step{0}; // 0: promote next, 1: cut next
+    int  step{0}; // next: 0 promote, 1 merge, 2 cut (and rubble), 3 merge the cut
 };
 
 struct State
@@ -175,6 +175,181 @@ void pickTexture(const Plan& p, char (&out)[16])
     return best < 1e29f;
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Merging the promoted pieces before the cut (the brush budget). The world's walls are hull 0's solid leaves -- a wall
+// round a crater is often 4-8 of them -- and each piece the crater cuts makes 4-10 pieces: merged first where their
+// union is convex and looks the same (each plane they share with one look), a crater cuts 2-3 brushes, not 6.
+
+[[nodiscard]] bool sameLook(const brushes::Face& a, const brushes::Face& b)
+{
+    return !q_strcasecmp(a.texture, b.texture) && glm::length(a.uAxis - b.uAxis) < 1e-4 &&
+           glm::length(a.vAxis - b.vAxis) < 1e-4 && glm::abs(a.uOffset - b.uOffset) < 1e-3 &&
+           glm::abs(a.vOffset - b.vOffset) < 1e-3 && glm::abs(a.scaleU - b.scaleU) < 1e-4 &&
+           glm::abs(a.scaleV - b.scaleV) < 1e-4;
+}
+
+// A brush's corners, and its volume (each face's area times its distance, over three).
+[[nodiscard]] double shapeOf(const brushes::Brush& b, za::Vector<glm::dvec3>* corners)
+{
+    double vol = 0.0;
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        glm::dvec3 area{0.0};
+        for (int k = 2; k < cnt; ++k)
+        {
+            area += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
+        }
+        vol += glm::length(area) * 0.5 * b.faces[static_cast<za::SizeT>(face)].dist / 3.0; // (closed: any origin)
+        if (corners)
+        {
+            for (int k = 0; k < cnt; ++k)
+            {
+                corners->pushBack(pts[k]);
+            }
+        }
+    });
+    return vol;
+}
+
+// A and B as one convex brush (C), or false: their union is not convex, or a plane they share has two looks, or it
+// would pass the brush's planes.
+[[nodiscard]] bool merged(const brushes::Brush& a, const brushes::Brush& b, brushes::Brush& c)
+{
+    za::Vector<glm::dvec3> ca, cb;
+    const double           va = shapeOf(a, &ca), vb = shapeOf(b, &cb);
+    const auto             holds = [](const brushes::Face& f, const za::Vector<glm::dvec3>& pts)
+    {
+        for (const glm::dvec3& p : pts)
+        {
+            if (glm::dot(f.normal, p) > f.dist + 0.01)
+            {
+                return false;
+            }
+        }
+        return true;
+    };
+    c       = brushes::Brush{};
+    c.group = a.group;
+    for (const brushes::Face& f : a.faces)
+    {
+        if (holds(f, cb))
+        {
+            c.faces.pushBack(f);
+        }
+    }
+    for (const brushes::Face& f : b.faces)
+    {
+        if (!holds(f, ca))
+        {
+            continue;
+        }
+        bool dup = false;
+        for (const brushes::Face& g : c.faces)
+        {
+            if (glm::dot(g.normal, f.normal) > 1.0 - 1e-9 && glm::abs(g.dist - f.dist) < 0.01)
+            {
+                if (!sameLook(g, f))
+                {
+                    return false; // (one plane, two looks: merged, one would change)
+                }
+                dup = true;
+            }
+        }
+        if (!dup)
+        {
+            c.faces.pushBack(f);
+        }
+    }
+    // Only the planes with area (a plane touching the union at an edge goes).
+    brushes::Brush kept;
+    kept.group = c.group;
+    brushes::forEachPolygon(c, [&](int face, const glm::dvec3*, int) {
+        kept.faces.pushBack(c.faces[static_cast<za::SizeT>(face)]);
+    });
+    c = kept;
+    if (c.faces.size() < 4 || c.faces.size() > brushes::maxFaces || brushes::invalid(c))
+    {
+        return false;
+    }
+    const double vc = shapeOf(c, nullptr);
+    return glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 0.5;
+}
+
+// The world pieces within the crater's reach merged where they can be (in memory, then made: the originals removed, the
+// merged ones made, so the map never holds more); how many brushes fewer.
+int mergeAround(const Plan& p)
+{
+    glm::dvec3 lo{}, hi{};
+    deform::shapeBounds(p.shape, lo, hi);
+    lo -= 16.0;
+    hi += 16.0;
+    struct Item
+    {
+        brushes::Brush b;
+        glm::dvec3     lo{0.0}, hi{0.0};
+        bool           alive{true}, changed{false};
+    };
+    za::Vector<Item> near;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        Item it;
+        if (geomod::isWorldPiece(b.group) && brushes::bounds(b, it.lo, it.hi) && it.lo.x <= hi.x && it.hi.x >= lo.x &&
+            it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
+        {
+            it.b = b;
+            near.pushBack(it);
+        }
+    });
+    const auto touch = [](const Item& a, const Item& b)
+    {
+        constexpr double e = 0.05;
+        return a.lo.x <= b.hi.x + e && b.lo.x <= a.hi.x + e && a.lo.y <= b.hi.y + e && b.lo.y <= a.hi.y + e &&
+               a.lo.z <= b.hi.z + e && b.lo.z <= a.hi.z + e;
+    };
+    za::Vector<int> gone;
+    int             fewer = 0;
+    for (za::SizeT i = 0; i < near.size(); ++i)
+    {
+        for (za::SizeT j = i + 1; j < near.size() && near[i].alive; ++j)
+        {
+            brushes::Brush c;
+            if (!near[j].alive || near[i].b.group != near[j].b.group || !touch(near[i], near[j]) ||
+                !merged(near[i].b, near[j].b, c))
+            {
+                continue;
+            }
+            for (Item* it : {&near[i], &near[j]})
+            {
+                if (it->b.id)
+                {
+                    gone.pushBack(it->b.id);
+                    it->b.id = 0;
+                }
+            }
+            near[j].alive   = false;
+            near[i].b.faces = c.faces;
+            near[i].changed = true;
+            (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
+            ++fewer;
+            j = i; // (the grown one tried against the others again)
+        }
+    }
+    for (const int id : gone)
+    {
+        (void)brushes::remove(id);
+    }
+    for (Item& it : near)
+    {
+        if (it.alive && it.changed)
+        {
+            it.b.id = 0;
+            (void)brushes::create(it.b);
+        }
+    }
+    return fewer;
+}
+
 // One step of the queue's first crater; true when it is done (carved, or refused).
 bool step(Pending& job)
 {
@@ -193,6 +368,22 @@ bool step(Pending& job)
         state.stats.promoted += st.pieces;
         job.step = 1;
         return false;
+    }
+    if (job.step == 1)
+    {
+        state.stats.merged += mergeAround(job.p);
+        state.stats.mergeMs = (Sys_DoubleTime() - t0) * 1000.0;
+        state.stats.worstMs = za::max(state.stats.worstMs, state.stats.mergeMs);
+        job.step            = 2;
+        return false;
+    }
+    if (job.step == 3)
+    {
+        // The cut's pieces merged where they make one (slivers of two leaves on one facet), a frame after the cut.
+        state.stats.merged += mergeAround(job.p);
+        state.stats.mergeMs = za::max(state.stats.mergeMs, (Sys_DoubleTime() - t0) * 1000.0);
+        state.stats.worstMs = za::max(state.stats.worstMs, (Sys_DoubleTime() - t0) * 1000.0);
+        return true;
     }
     char tex[16];
     pickTexture(job.p, tex);
@@ -221,7 +412,8 @@ bool step(Pending& job)
         const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
         rubble::spawn(tex, glm::vec3{open}, glm::vec3{job.p.normal}, static_cast<float>(job.p.radius), count, job.p.seed);
     }
-    return true;
+    job.step = 3;
+    return false;
 }
 
 } // namespace
@@ -245,7 +437,7 @@ Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double
     za::U32 s        = p.seed;
     roughness        = za::clamp(roughness, 0.0, 1.0);
     // Facets: a Fibonacci sphere's directions (any count, evenly spread), fewer for small blasts, turned at random.
-    const int        n    = za::clamp(static_cast<int>(10.0 + radius * 0.25 + 0.5), 14, 26);
+    const int        n    = za::clamp(static_cast<int>(6.0 + radius * 0.25 + 0.5), 12, 24);
     const glm::dmat3 turn = randomTurn(s);
     const double     gold = 2.39996322972865332; // the golden angle
     for (int i = 0; i < n; ++i)

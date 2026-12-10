@@ -74,8 +74,9 @@ struct Stats
     int    refused  = 0;                    // promoted or cut refused (did not fit): should stay 0 (the reserve)
     int    pieces   = 0;                    // brushes the last crater's promote + cut made
     int    promoted = 0, cut = 0, made = 0; // since the reset: pieces promoted, brushes cut, the pieces made for them
-    double promoteMs = 0.0, cutMs = 0.0;    // the last crater's steps
-    double worstMs = 0.0;                   // the slowest step since the stats were reset
+    int    merged    = 0;                   // since the reset: brushes fewer by merging the promoted pieces
+    double promoteMs = 0.0, mergeMs = 0.0, cutMs = 0.0; // the last crater's steps
+    double worstMs = 0.0;                               // the slowest step since the stats were reset
 };
 [[nodiscard]] const Stats& stats();
 void                       resetStats();

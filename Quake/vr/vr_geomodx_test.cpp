@@ -275,9 +275,9 @@ QVR_DEBUG_CMD void test_f()
         t.check(inside, name, "every facet holds the centre inside");
         t.check(rough, name, "roughness moves the facets");
         const blastcarve::Plan small = blastcarve::plan(hit, n, 16.0, 0.6), big = blastcarve::plan(hit, n, 72.0, 0.6);
-        t.check(small.facets.size() == 14 && big.facets.size() == 26 && a.facets.size() == 20,
+        t.check(small.facets.size() == 12 && big.facets.size() == 24 && a.facets.size() == 16,
                 name,
-                "14 facets for a small blast, 20 a rocket's, 26 a big one");
+                "12 facets for a small blast, 16 a rocket's, 24 a big one");
         t.check(a.shape.radius >= 40.0 && a.shape.radius < 80.0, name, "its reach holds the crater");
         Con_Printf("geomodx: plan -- %d facets, reach %.1f (radius 40), seed %08x\n",
                    static_cast<int>(a.facets.size()),
@@ -404,7 +404,9 @@ QVR_DEBUG_CMD void test_f()
             {
                 promote += blastcarve::stats().promoteMs;
                 cut += blastcarve::stats().cutMs;
-                worst = glm::max(worst, glm::max(blastcarve::stats().promoteMs, blastcarve::stats().cutMs));
+                worst = glm::max(worst,
+                                 glm::max(blastcarve::stats().mergeMs,
+                                          glm::max(blastcarve::stats().promoteMs, blastcarve::stats().cutMs)));
             }
         }
         // Three more on one spot, overlapping (16 apart).
@@ -417,7 +419,7 @@ QVR_DEBUG_CMD void test_f()
         const blastcarve::Stats& st = blastcarve::stats();
         Con_Printf(
             "geomodx: budget -- %d blasts: %d carved, %d refused, %d full, %d no surface, %d sky, %d brush model;\ngeomodx: budget -- "
-            "brushes %d -> %d of %d (%.1f a crater: %d promoted, %d cut into %d), boxes %d of %d;\ngeomodx: budget -- steps: promote %.2f ms, cut %.2f ms mean, "
+            "brushes %d -> %d of %d (%.1f a crater: %d promoted, %d merged away, %d cut into %d), boxes %d of %d;\ngeomodx: budget -- steps: promote %.2f ms, cut %.2f ms mean, "
             "worst %.2f ms\n",
             n + 3,
             st.carved,
@@ -431,6 +433,7 @@ QVR_DEBUG_CMD void test_f()
             brushes::capacity(),
             st.carved ? static_cast<double>(brushes::count() - b0) / st.carved : 0.0,
             st.promoted,
+            st.merged,
             st.cut,
             st.made,
             geomod::boxCount(),
