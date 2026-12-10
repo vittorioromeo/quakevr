@@ -297,6 +297,8 @@ void CL_KeepaliveMessage (void)
 			Host_Error ("CL_KeepaliveMessage: received a message");
 			break;
 		case 2:
+			if (cl_stalemessage) // QVR: (mpjitter) an overtaken datagram: nothing to read while loading
+				break;
 			if (MSG_ReadByte() != svc_nop)
 				Host_Error ("CL_KeepaliveMessage: datagram wasn't a nop");
 			break;
@@ -1167,6 +1169,7 @@ void CL_ParseServerMessage (void)
 	int			i;
 	const char		*str; //johnfitz
 	int			lastcmd; //johnfitz
+	int			staleEnd = 0; // QVR: (mpjitter) an overtaken datagram's events' end
 
 //
 // if recording demos, copy the message out
@@ -1182,12 +1185,19 @@ void CL_ParseServerMessage (void)
 // parse the message
 //
 	MSG_BeginReading ();
+	// QVR BEGIN: (mpjitter) an overtaken datagram: only its span of one-shot events (sounds, temporary entities,
+	// particles: the server's broadcast) is read; its state (time, player, entities) is older than what was read
+	if (cl_stalemessage && (cls.signon < SIGNONS || !VR_StaleEventSpan (&staleEnd)))
+		return;
+	// QVR END
 
 	lastcmd = 0;
 	while (1)
 	{
 		if (msg_badread)
 			Host_Error ("CL_ParseServerMessage: Bad server message");
+		if (cl_stalemessage && msg_readcount >= staleEnd) // QVR: (mpjitter) its events read
+			return;
 
 		VR_NoteServerCommand (msg_readcount); // QVR: the byte counts by kind (vr_net_bytes)
 		cmd = MSG_ReadByte ();

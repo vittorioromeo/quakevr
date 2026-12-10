@@ -19,27 +19,10 @@ const qvr_brush_reserve_t *R_RuntimeBrushReserve (void)
 	return &brush_reserve;
 }
 
-// QVR (geomodquest): a slot's range of a buffer the frames in flight draw from written. A glBufferSubData there is a
-// copy of the whole buffer on the Quest's Adreno (the world's vertices: 15-25 ms a brush; QUEST_OPTIMISATIONS.md, "the
-// frame buffers' uploads"); mapped unsynchronized it is not. No draw in flight reads the range: a slot is written
-// for a brush not drawn yet (hidden, staged) or not drawn from it (its model's commands zeroed until written), and a
-// freed slot is taken again only frames later (vr_brushes.cpp takeSlot); a shown brush's same vertices written again.
-static void R_RuntimeBrushWrite (GLenum target, GLintptr offset, GLsizeiptr size, const void *data)
-{
-#ifdef __ANDROID__ // (the PC's drivers take a glBufferSubData there without a copy: unchanged)
-	void *p = GL_MapBufferRangeFunc (target, offset, size, GL_MAP_WRITE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
-#else
-	void *p = NULL;
-#endif
-	if (!p)
-	{
-		GL_BufferSubDataFunc (target, offset, size, data);
-		return;
-	}
-	memcpy (p, data, size);
-	GL_UnmapBufferFunc (target);
-}
-
+// QVR (geomodquest): a slot's ranges of the buffers the frames in flight draw from, written unsynchronized on the Quest
+// (GL_WriteBufferRange). No draw in flight reads them: a slot is written for a brush not drawn yet (hidden, staged) or
+// not drawn from it (its model's commands zeroed until written), and a freed slot is taken again only frames later
+// (vr_brushes.cpp takeSlot); a shown brush's same vertices written again.
 void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsigned *indexes, int numindexes,
 	const void *cmds, int numcmds)
 {
@@ -53,13 +36,13 @@ void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsi
 	if (numverts > 0)
 	{
 		GL_BindBuffer (GL_ARRAY_BUFFER, gl_bmodel_vbo);
-		R_RuntimeBrushWrite (GL_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t)),
+		GL_WriteBufferRange (GL_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t)),
 			numverts * sizeof (glvert_t), verts);
 	}
 	if (numindexes > 0)
 	{
 		GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, gl_bmodel_ibo);
-		R_RuntimeBrushWrite (GL_ELEMENT_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint)),
+		GL_WriteBufferRange (GL_ELEMENT_ARRAY_BUFFER, (GLintptr) ((brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint)),
 			numindexes * sizeof (GLuint), indexes);
 	}
 	memset (all, 0, sizeof (all));
@@ -68,7 +51,7 @@ void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsi
 	if (gl_bmodel_cmds && brush_reserve.firstcmd + (slot + 1) * QVR_BRUSH_SLOT_CMDS <= gl_bmodel_cmds_count) // QVR: the copy too (qfov3)
 		memcpy (gl_bmodel_cmds + brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS, all, sizeof (all));
 	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	R_RuntimeBrushWrite (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
+	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
 		sizeof (all), all);
 }
 
