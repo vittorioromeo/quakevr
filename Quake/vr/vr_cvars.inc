@@ -2527,6 +2527,20 @@ QVR_CVAR(vr_worldholes, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_worldholes_max, "128", CVAR_ARCHIVE)
 // The recorded spheres' wireframes (three great circles each), over the scene.
 QVR_CVAR(vr_worldholes_debug, "0", CVAR_NONE)
+// The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"): every T_RadiusDamage blast next
+// to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough crater there, its radius
+// from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush models. 0: none (the
+// chunks' carve above, vr_deform_explosion_radius, then runs as before).
+QVR_CVAR(vr_geomod_explosions, "1", CVAR_ARCHIVE)
+// The craters' size: their radius (a rocket's 120 damage: 40 units) times this.
+QVR_CVAR(vr_geomod_explosion_scale, "1", CVAR_ARCHIVE)
+// How broken a crater's edge is: 0 a smooth faceted bowl, 1 rough rock (its facets pushed in and out, a few cut deeper).
+QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
+// Rubble thrown out of a crater (vr_rubble.cpp): chunks with the carved wall's own texture that bounce, settle and
+// fade, and a puff of dust. 0: none.
+QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
+// How much rubble: the chunks a crater throws (about a third of its radius) times this.
+QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else

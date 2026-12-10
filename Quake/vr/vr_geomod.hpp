@@ -55,6 +55,9 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
 void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] unsigned version();
 
+// Whether one of the sky's brushes meets lo..hi (an explosion carves no wall with sky in it: vr_blastcarve.cpp).
+[[nodiscard]] bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi);
+
 // A world brush's kind (the classification: 0 breakable, 1 bedrock, 2 the sky's; -1 none), by its index.
 [[nodiscard]] int kindOf(int worldBrush);
 

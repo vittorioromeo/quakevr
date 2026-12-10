@@ -1,0 +1,562 @@
+// vr_rubble.cpp -- a crater's rubble; see vr_rubble.hpp (docs/vr-port/DEFORMATION.md, "Path 3 stage C").
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "common.h"
+#include "mathlib.h"
+#include "modelgen.h"
+#include "progs.h"
+#include "server.h"
+#include "client.h"
+#include "render.h"
+#include "gl_model.h"
+#include "glquake.h"
+#include "strl_fn.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_alloccount.h"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
+#include "vr_hands.hpp"
+#include "vr_mdlbuild.hpp"
+#include "vr_particles.hpp"
+#include "vr_random.hpp"
+#include "vr_trace.hpp"
+#include "vr_units.hpp"
+#include "vr_rubble.hpp"
+
+namespace qvr::rubble
+{
+namespace
+{
+
+constexpr const char* prefix    = "progs/vr_rubble.mdl#";
+constexpr int         capacity  = 512; // the most the pool holds (vr_geomod_rubble_max clamped to it)
+constexpr int         shapes    = 6;   // the model's frames: six blocks
+constexpr float       half      = 4.f; // a block's half size (model units) before its entity's scale
+constexpr float       fadeTime  = 1.f;
+constexpr float       bounce    = 0.3f;  // the speed kept off a surface
+constexpr float       slide     = 0.65f; // ... along it
+constexpr float       restSpeed = 40.f;  // slower than this on a floor: settled
+constexpr float       gravity   = 800.f; // (sv_gravity's default: the client's own)
+constexpr int         skinMost  = 256;   // a skin's side at most (texels; a bigger texture's corner)
+
+struct Chunk
+{
+    glm::vec3 pos{0.f}, vel{0.f}, spin{0.f}; // spin: an axis times radians a second
+    glm::quat rot{1.f, 0.f, 0.f, 0.f};
+    float     size{1.f}; // its entity's scale
+    double    born{0.0}, die{0.0}, nextCheck{0.0};
+    int       shape{0};
+    int       model{0}; // index into State::models
+    bool      resting{false};
+    entity_t  ent{};
+};
+
+struct State
+{
+    za::Vector<Chunk>     chunks; // the oldest first
+    za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
+    za::Vector<za::U32>   modelKeys;
+    double                lastTime{-1.0};
+    int                   thrown{0};
+};
+State state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
+
+// FNV-1a of a texture name, case folded.
+[[nodiscard]] za::U32 nameKey(const char* s)
+{
+    za::U32 h = 2166136261u;
+    for (; *s; ++s)
+    {
+        const char c = (*s >= 'A' && *s <= 'Z') ? static_cast<char>(*s - 'A' + 'a') : *s;
+        h ^= static_cast<za::U8>(c);
+        h *= 16777619u;
+    }
+    return h;
+}
+
+[[nodiscard]] int modelFor(const char* texture)
+{
+    const za::U32 key = nameKey(texture);
+    for (za::SizeT i = 0; i < state.modelKeys.size(); ++i)
+    {
+        if (state.modelKeys[i] == key)
+        {
+            return state.models[i] ? static_cast<int>(i) : -1;
+        }
+    }
+    char name[MAX_QPATH];
+    q_snprintf(name, sizeof(name), "%s%s", prefix, texture);
+    qmodel_t* m = Mod_ForName(name, false);
+    state.modelKeys.pushBack(key);
+    state.models.pushBack(m && m->type == mod_alias ? m : nullptr);
+    return state.models.back() ? static_cast<int>(state.models.size() - 1) : -1;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The model's file.
+
+void put(za::Vector<byte>& out, int v)
+{
+    for (int i = 0; i < 4; ++i)
+    {
+        out.pushBack(static_cast<byte>((static_cast<za::U32>(v) >> (i * 8)) & 0xffu));
+    }
+}
+
+void putf(za::Vector<byte>& out, float v)
+{
+    za::U32 u = 0;
+    ZA_MEMCPY(&u, &v, sizeof(u));
+    put(out, static_cast<int>(u));
+}
+
+[[nodiscard]] texture_t* findTexture(const char* name)
+{
+    qmodel_t* worlds[2] = {cl.worldmodel, sv.active ? sv.worldmodel : nullptr};
+    for (qmodel_t* w : worlds)
+    {
+        if (!w || !w->textures)
+        {
+            continue;
+        }
+        for (int i = 0; i < w->numtextures; ++i)
+        {
+            texture_t* t = w->textures[i];
+            if (t && t->width > 0 && t->height > 0 && !q_strcasecmp(t->name, name))
+            {
+                return t;
+            }
+        }
+    }
+    return nullptr;
+}
+
+// A cube's corner i (bits: x, y, z) at +-1.
+[[nodiscard]] glm::vec3 corner(int i)
+{
+    return glm::vec3{(i & 1) ? 1.f : -1.f, (i & 2) ? 1.f : -1.f, (i & 4) ? 1.f : -1.f};
+}
+
+// The six faces: their outward axis and corners (each made clockwise seen from outside below).
+constexpr int faceCorners[6][4] = {
+    {1, 3, 7, 5}, // +x
+    {0, 4, 6, 2}, // -x
+    {2, 6, 7, 3}, // +y
+    {0, 1, 5, 4}, // -y
+    {4, 5, 7, 6}, // +z
+    {0, 2, 3, 1}, // -z
+};
+
+[[nodiscard]] byte* build(texture_t* tex, unsigned int* path_id)
+{
+    const int w = za::min(static_cast<int>(tex->width) & ~3, skinMost),
+              h = za::min(static_cast<int>(tex->height), skinMost);
+    if (w < 8 || h < 8)
+    {
+        return nullptr;
+    }
+    za::U32 s = nameKey(tex->name) | 1u;
+
+    // The blocks: each corner of the cube pushed about, the block's proportions varied (slabs, wedges, lumps).
+    glm::vec3 pos[shapes][8];
+    for (auto& shapePos : pos)
+    {
+        const glm::vec3 prop{vrand::xorshiftRange(s, 0.6f, 1.2f),
+                             vrand::xorshiftRange(s, 0.5f, 1.1f),
+                             vrand::xorshiftRange(s, 0.35f, 0.9f)};
+        for (int c = 0; c < 8; ++c)
+        {
+            const glm::vec3 jitter{vrand::xorshiftRange(s, -0.35f, 0.35f),
+                                   vrand::xorshiftRange(s, -0.35f, 0.35f),
+                                   vrand::xorshiftRange(s, -0.35f, 0.35f)};
+            shapePos[c] = (corner(c) + jitter) * prop * half;
+        }
+    }
+    // Each face's corners in clockwise order seen from outside (as the cube's), its patch of the skin.
+    int order[6][4];
+    for (int f = 0; f < 6; ++f)
+    {
+        const glm::vec3 p0 = corner(faceCorners[f][0]), p1 = corner(faceCorners[f][1]), p2 = corner(faceCorners[f][2]);
+        const glm::vec3 out = (p0 + p2) * 0.5f;
+        const bool      ccw = glm::dot(glm::cross(p1 - p0, p2 - p0), out) > 0.f; // (right-handed: outward is CCW)
+        for (int k = 0; k < 4; ++k)
+        {
+            order[f][k] = faceCorners[f][ccw ? 3 - k : k];
+        }
+    }
+    const int numVerts = 24, numTris = 12;
+    glm::vec3 lo{1e9f}, hi{-1e9f};
+    float     radius = 0.f;
+    for (const auto& shapePos : pos)
+    {
+        for (const glm::vec3& p : shapePos)
+        {
+            lo     = glm::min(lo, p);
+            hi     = glm::max(hi, p);
+            radius = za::max(radius, glm::length(p));
+        }
+    }
+    const glm::vec3 scale = glm::max((hi - lo) / 255.f, glm::vec3{1e-4f});
+
+    za::Vector<byte> f;
+    f.reserve(static_cast<za::SizeT>(84 + 4 + w * h + numVerts * 12 + numTris * 16 + shapes * (28 + numVerts * 4)));
+    put(f, IDPOLYHEADER);
+    put(f, ALIAS_VERSION);
+    putf(f, scale.x);
+    putf(f, scale.y);
+    putf(f, scale.z);
+    putf(f, lo.x);
+    putf(f, lo.y);
+    putf(f, lo.z);
+    putf(f, radius);
+    putf(f, 0.f);
+    putf(f, 0.f);
+    putf(f, 0.f);
+    put(f, 1); // skins
+    put(f, w);
+    put(f, h);
+    put(f, numVerts);
+    put(f, numTris);
+    put(f, shapes);
+    put(f, 0); // ST_SYNC
+    put(f, 0); // flags
+    putf(f, half * 2.f);
+    // The skin: the texture's own texels (its top-left corner when bigger).
+    put(f, 0); // ALIAS_SKIN_SINGLE
+    const byte* px = reinterpret_cast<const byte*>(tex + 1);
+    for (int y = 0; y < h; ++y)
+    {
+        for (int x = 0; x < w; ++x)
+        {
+            f.pushBack(px[y * tex->width + x]);
+        }
+    }
+    // The texture coordinates: each face a patch of the skin at a texel a unit (the block's 8 units: 8 texels).
+    for (int face = 0; face < 6; ++face)
+    {
+        const int axis = face / 2, u = (axis + 1) % 3, v = (axis + 2) % 3;
+        const int offS = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(w - 10)));
+        const int offT = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(h - 10)));
+        for (int k = 0; k < 4; ++k)
+        {
+            const glm::vec3 c = corner(order[face][k]);
+            put(f, 0); // onseam
+            put(f, za::clamp(offS + static_cast<int>((c[u] + 1.f) * half), 0, w - 1));
+            put(f, za::clamp(offT + static_cast<int>((1.f - c[v]) * half), 0, h - 1));
+        }
+    }
+    for (int face = 0; face < 6; ++face)
+    {
+        const int b          = face * 4;
+        const int tris[2][3] = {{b, b + 1, b + 2}, {b, b + 2, b + 3}};
+        for (const auto& t : tris)
+        {
+            put(f, 1); // facesfront
+            put(f, t[0]);
+            put(f, t[1]);
+            put(f, t[2]);
+        }
+    }
+    const auto pack = [&](const glm::vec3& p, byte(&v)[3])
+    {
+        for (int i = 0; i < 3; ++i)
+        {
+            v[i] = static_cast<byte>(za::clamp(static_cast<int>((p[i] - lo[i]) / scale[i] + 0.5f), 0, 255));
+        }
+    };
+    for (int sh = 0; sh < shapes; ++sh)
+    {
+        put(f, 0); // ALIAS_SINGLE
+        byte bmin[3], bmax[3];
+        pack(lo, bmin);
+        pack(hi, bmax);
+        for (const byte c : bmin)
+        {
+            f.pushBack(c);
+        }
+        f.pushBack(0);
+        for (const byte c : bmax)
+        {
+            f.pushBack(c);
+        }
+        f.pushBack(0);
+        char name[16]{};
+        q_snprintf(name, sizeof(name), "rubble%d", sh);
+        for (const char c : name)
+        {
+            f.pushBack(static_cast<byte>(c));
+        }
+        for (int face = 0; face < 6; ++face)
+        {
+            const glm::vec3* q = pos[sh];
+            const glm::vec3 a = q[order[face][0]], bq = q[order[face][1]], c = q[order[face][2]], d = q[order[face][3]];
+            // (clockwise seen from outside: the cross product points in)
+            const glm::vec3 out = -glm::normalize(glm::cross(bq - a, c - a) + glm::cross(c - a, d - a));
+            const byte      ni  = mdlbuild::nearestNormal(out);
+            for (int k = 0; k < 4; ++k)
+            {
+                byte v[3];
+                pack(q[order[face][k]], v);
+                f.pushBack(v[0]);
+                f.pushBack(v[1]);
+                f.pushBack(v[2]);
+                f.pushBack(ni);
+            }
+        }
+    }
+    byte* out = static_cast<byte*>(VR_HeapMalloc(f.size() + 1));
+    ZA_MEMCPY(out, f.data(), f.size());
+    out[f.size()] = 0;
+    com_filesize  = static_cast<int>(f.size());
+    if (path_id)
+    {
+        *path_id = 0;
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The chunks.
+
+[[nodiscard]] int most()
+{
+    return za::clamp(static_cast<int>(vr_geomod_rubble_max.value), 0, capacity);
+}
+
+void step(Chunk& c, float dt)
+{
+    if (c.resting)
+    {
+        if (cl.time < c.nextCheck)
+        {
+            return;
+        }
+        c.nextCheck                      = cl.time + 0.5;
+        const za::Optional<trace_t> down = worldtrace::move(c.pos,
+                                                            glm::vec3{0.f},
+                                                            glm::vec3{0.f},
+                                                            c.pos - glm::vec3{0.f, 0.f, c.size * half + 2.f},
+                                                            MOVE_NOMONSTERS);
+        if (down.hasValue() && down.value().fraction >= 1.f && !down.value().startsolid)
+        {
+            c.resting = false; // the floor under it carved away
+        }
+        return;
+    }
+    c.vel.z -= gravity * dt;
+    const glm::vec3             to = c.pos + c.vel * dt;
+    const za::Optional<trace_t> tr = worldtrace::move(c.pos, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NOMONSTERS);
+    const float                 r  = c.size * half * 0.6f;
+    if (tr.hasValue() && tr.value().startsolid)
+    {
+        c.resting   = true; // (born in solid: lies where it is)
+        c.nextCheck = cl.time + 0.5;
+        return;
+    }
+    if (!tr.hasValue() || tr.value().fraction >= 1.f)
+    {
+        c.pos = to;
+    }
+    else
+    {
+        const trace_t&  t = tr.value();
+        const glm::vec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
+        c.pos               = glm::vec3{t.endpos[0], t.endpos[1], t.endpos[2]} + n * za::min(r, 1.f);
+        const float     vn  = glm::dot(c.vel, n);
+        const glm::vec3 tan = c.vel - n * vn;
+        c.vel               = tan * slide - n * (vn * bounce);
+        c.spin *= 0.6f;
+        if (n.z > 0.7f && glm::length(c.vel) < restSpeed)
+        {
+            c.vel       = glm::vec3{0.f};
+            c.spin      = glm::vec3{0.f};
+            c.resting   = true;
+            c.nextCheck = cl.time + 0.5;
+            c.pos += n * (r - za::min(r, 1.f)); // lying on it
+        }
+    }
+    const float turn = glm::length(c.spin) * dt;
+    if (turn > 1e-5f)
+    {
+        c.rot = glm::normalize(glm::angleAxis(turn, glm::normalize(c.spin)) * c.rot);
+    }
+}
+
+void addToScene(Chunk& c)
+{
+    qmodel_t*   model = c.model >= 0 && c.model < static_cast<int>(state.models.size())
+                            ? state.models[static_cast<za::SizeT>(c.model)]
+                            : nullptr;
+    const float left  = static_cast<float>(c.die - cl.time);
+    const float alpha = za::clamp(left / fadeTime, 0.f, 1.f);
+    if (!model || cl_numvisedicts >= MAX_VISEDICTS || alpha <= 0.f)
+    {
+        return;
+    }
+    entity_t& e = c.ent;
+    if (e.model != model)
+    {
+        e = entity_t{};
+        e.lerpflags |= LERP_RESETANIM | LERP_RESETMOVE;
+    }
+    e.model    = model;
+    e.frame    = c.shape;
+    e.skinnum  = 0;
+    e.colormap = vid.colormap;
+    e.scale = static_cast<unsigned char>(za::clamp(units::worldScale() * ENTSCALE_DEFAULT * c.size + 0.5f, 1.f, 255.f));
+    e.alpha = alpha >= 1.f ? ENTALPHA_DEFAULT : static_cast<unsigned char>(ENTALPHA_ENCODE(alpha));
+    const glm::mat3 m = glm::mat3_cast(c.rot);
+    const glm::vec3 a = hands::anglesFromVectors(m[0], m[2]);
+    const glm::vec3 angles{-a.x, a.y, a.z}; // alias models' pitch is the other way
+    for (int i = 0; i < 3; i++)
+    {
+        e.origin[i] = c.pos[i];
+        e.angles[i] = angles[i];
+    }
+    cl_visedicts[cl_numvisedicts++] = &e;
+}
+
+} // namespace
+
+void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, int count, za::U32 seed)
+{
+    if (!vr_geomod_rubble.value || !cl.worldmodel || !texture || !texture[0] || radius <= 0.f)
+    {
+        return;
+    }
+    za::U32         s   = seed | 1u;
+    const glm::vec3 n   = glm::length(normal) > 1e-4f ? glm::normalize(normal) : glm::vec3{0.f, 0.f, 1.f};
+    const glm::vec3 ref = glm::abs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+    const glm::vec3 t1 = glm::normalize(glm::cross(n, ref)), t2 = glm::cross(n, t1);
+    // Dust: puffs over the crater's opening, drifting out of it.
+    (void)particles::spawn(at + n * 4.f, n, particles::Preset::WallDust, 48);
+    for (int i = 0; i < 4; ++i)
+    {
+        const float     ang = 1.5707963f * static_cast<float>(i) + vrand::xorshiftRange(s, 0.f, 1.f);
+        const glm::vec3 rim = at + (t1 * glm::cos(ang) + t2 * glm::sin(ang)) * (radius * 0.6f) + n * 2.f;
+        (void)particles::spawn(rim, n, particles::Preset::WallDust, 24);
+    }
+    const int limit = most();
+    const int model = limit > 0 && count > 0 ? modelFor(texture) : -1;
+    if (model < 0)
+    {
+        return;
+    }
+    const float life = za::max(static_cast<float>(vr_geomod_rubble_life.value), 0.f);
+    for (int i = 0; i < count; ++i)
+    {
+        if (static_cast<int>(state.chunks.size()) >= limit)
+        {
+            state.chunks.erase(state.chunks.begin()); // the oldest go first
+        }
+        Chunk           c;
+        const float     ang  = vrand::xorshiftRange(s, 0.f, 6.2831853f);
+        const float     dist = radius * 0.6f * glm::sqrt(vrand::xorshiftRange(s, 0.f, 1.f));
+        const glm::vec3 side = t1 * glm::cos(ang) + t2 * glm::sin(ang);
+        c.pos                = at + side * dist + n * vrand::xorshiftRange(s, 3.f, 8.f);
+        c.vel                = n * vrand::xorshiftRange(s, 120.f, 300.f) + side * vrand::xorshiftRange(s, 20.f, 140.f) +
+                               glm::vec3{0.f, 0.f, vrand::xorshiftRange(s, 30.f, 150.f)};
+        c.spin               = glm::vec3{vrand::xorshiftRange(s, -12.f, 12.f),
+                                         vrand::xorshiftRange(s, -12.f, 12.f),
+                                         vrand::xorshiftRange(s, -12.f, 12.f)};
+        c.rot   = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
+        c.size  = vrand::xorshiftRange(s, 0.3f, 1.0f) * za::clamp(radius / 40.f, 0.6f, 1.6f);
+        c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
+        c.model = model;
+        c.born  = cl.time;
+        c.die   = cl.time + life * vrand::xorshiftRange(s, 0.8f, 1.2f) + fadeTime;
+        state.chunks.pushBack(c);
+        ++state.thrown;
+    }
+}
+
+void frame()
+{
+    if (!cl.worldmodel || state.chunks.empty())
+    {
+        state.lastTime = cl.time;
+        return;
+    }
+    const float dt = state.lastTime < 0.0 ? 0.f : za::clamp(static_cast<float>(cl.time - state.lastTime), 0.f, 0.05f);
+    state.lastTime = cl.time;
+    za::SizeT kept = 0;
+    for (za::SizeT i = 0; i < state.chunks.size(); ++i)
+    {
+        if (cl.time >= state.chunks[i].die)
+        {
+            continue;
+        }
+        if (kept != i)
+        {
+            state.chunks[kept] = state.chunks[i];
+        }
+        ++kept;
+    }
+    state.chunks.resize(kept);
+    for (Chunk& c : state.chunks)
+    {
+        if (dt > 0.f)
+        {
+            step(c, dt);
+        }
+        addToScene(c);
+    }
+}
+
+void prepare()
+{
+    clear();
+    state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
+    state.modelKeys.clear();
+}
+
+void clear()
+{
+    state.chunks.clear();
+    state.lastTime = -1.0;
+}
+
+int liveCount()
+{
+    return static_cast<int>(state.chunks.size());
+}
+
+int movingCount()
+{
+    int n = 0;
+    for (const Chunk& c : state.chunks)
+    {
+        n += c.resting ? 0 : 1;
+    }
+    return n;
+}
+
+int thrownCount()
+{
+    return state.thrown;
+}
+
+byte* derivedFile(const char* name, unsigned int* path_id)
+{
+    const za::SizeT n = ZA_STRLEN(prefix);
+    if (!name || ZA_STRNCMP(name, prefix, n) != 0)
+    {
+        return nullptr;
+    }
+    texture_t* tex = findTexture(name + n);
+    return tex ? build(tex, path_id) : nullptr;
+}
+
+} // namespace qvr::rubble

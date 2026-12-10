@@ -21,6 +21,7 @@
 #include "vr_particles.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_shells.hpp"
+#include "vr_rubble.hpp"
 #include "vr_autopump.hpp"
 #include "vr_smoulder.hpp"
 #include "vr_fireparticles.hpp"
@@ -134,6 +135,7 @@ void clientParts(int bits, bool clear)
         explosiondebris::clear();
         explosiondebris::serverClear(); // (the server's chunks: a listen server's)
         shells::clear();
+        rubble::clear();
         autopump::clear();
         smoulder::clear();
         fireparticles::clear();

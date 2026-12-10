@@ -1,0 +1,87 @@
+// vr_blastcarve.hpp -- the carved world's explosions (Path 3 stage C, docs/vr-port/DEFORMATION.md): every blast the game
+// routes through T_RadiusDamage (a rocket's, a grenade's, an exploding box's, a monster's) next to a wall, floor or
+// ceiling of the map's own -- or the destructible chunks, or a crater's own pieces -- carves a rough crater there
+// (vr_geomod_explosions; its radius from the blast's damage times vr_geomod_explosion_scale, clamped). Never in a wall
+// with sky in it, nor on a door, lift or other brush model (the blast's surface is one of theirs: nothing).
+//
+// The crater is convex (the CSG's one tool, vr_deform.cpp): a polyhedron of 14-26 facets round a sphere squashed
+// along the surface's normal, turned at random and its facets pushed in and out (vr_geomod_roughness) -- broken rock,
+// not a polished ball -- all from a seed of the blast's place, so the same blast makes the same pieces (a replay, a
+// test; saved games and multiplayer clients get the pieces themselves). Fewer facets for small blasts: fewer pieces.
+//
+// The work is spread over frames: a blast is queued (T_RadiusDamage carves nothing while the game walks its entities),
+// the next server frame promotes the world round it (vr_geomod's promote), the one after cuts the crater
+// (deform::carveWorld's two steps), throws the rubble (vr_rubble.hpp: chunks of the carved face's texture, dust) and
+// is done. A carve is all or none: with fewer than vr_geomod_blast_reserve brush slots free, or the map's carved boxes
+// all used, the blast carves nothing (the old craters stay: never undone to make room).
+#pragma once
+
+#include <glm/vec3.hpp>
+
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "progs.h"
+#include "vr_deform.hpp"
+
+namespace qvr::blastcarve
+{
+
+// A crater: its polyhedron (facets), the sphere that holds it (shape: what the carve reaches), where it is.
+struct Plan
+{
+    deform::Carve                  shape;
+    za::Vector<deform::FacetPlane> facets;
+    glm::dvec3                     centre{0.0};
+    glm::dvec3                     normal{0.0, 0.0, 1.0}; // the surface's, out of it
+    double                         radius{0.0};           // the crater's nominal radius
+    za::U32                        seed{0};
+};
+
+// The crater of a blast whose surface point is `hit` (facing `normal`): deterministic in its arguments.
+[[nodiscard]] Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double roughness);
+
+// The crater radius a blast of `damage` gets (vr_geomod_explosion_scale, clamped by the tunables); 0: too small.
+[[nodiscard]] double radiusFor(float damage);
+
+// What a blast did.
+enum class Outcome : int
+{
+    Queued,     // a crater on its way
+    Off,        // vr_geomod_explosions 0 (or no local game)
+    Small,      // its radius under vr_geomod_blast_radius_min
+    NoSurface,  // no wall, floor or ceiling within its reach
+    BrushModel, // its surface a door's, lift's or other brush model's
+    Sky,        // a wall with sky in it
+    Full,       // fewer than vr_geomod_blast_reserve brush slots free, or the carved boxes all used
+    Count
+};
+[[nodiscard]] const char* outcomeName(Outcome o);
+
+// T_RadiusDamage's blast: at its `inflictor` (its origin, the way it flew: its velocity), `damage`; `ignore` the
+// entity it hit (a rocket's `other`; the world, or null). Also the world-holes record (deform::carveSphereAt; off,
+// that alone: nothing is carved). The server's VM current.
+Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore);
+
+// Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
+void serverFrame();
+// Every queued crater carved now (the self-test).
+void flush();
+
+struct Stats
+{
+    int    outcomes[static_cast<int>(Outcome::Count)]{};
+    int    carved   = 0;                    // craters cut
+    int    refused  = 0;                    // promoted or cut refused (did not fit): should stay 0 (the reserve)
+    int    pieces   = 0;                    // brushes the last crater's promote + cut made
+    int    promoted = 0, cut = 0, made = 0; // since the reset: pieces promoted, brushes cut, the pieces made for them
+    int    merged    = 0;                   // since the reset: brushes fewer by merging the promoted pieces
+    double promoteMs = 0.0, mergeMs = 0.0, cutMs = 0.0; // the last crater's steps
+    double worstMs = 0.0;                               // the slowest step since the stats were reset
+};
+[[nodiscard]] const Stats& stats();
+void                       resetStats();
+
+// The last crater cut (its plan; false: none yet this map) -- the self-test's.
+bool lastPlan(Plan& out);
+
+} // namespace qvr::blastcarve

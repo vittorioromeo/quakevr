@@ -221,6 +221,13 @@ QVR_TUNABLE_SLIDER(vr_finger_base_z, "Finger Base Z", 0.0f, 1.0f, 0.1f, "%.1f", 
 QVR_TUNABLE_GROUP("Play > Other")
 QVR_TUNABLE_SLIDER(vr_maps_fetch, "Maps Fetch", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "the index is fetched at start-up (0: never; a cached copy is still read). -nomapindex turns it off for one run")
 
+QVR_TUNABLE_GROUP("World > Carved World's Explosions")
+QVR_TUNABLE_SLIDER(vr_geomod_blast_radius_min, "Crater Radius Min", 0.0f, 64.0f, 2.0f, "%.0f", 0.0f, 256.0f, "an explosion's crater: never smaller than this radius (units; smaller blasts: none)")
+QVR_TUNABLE_SLIDER(vr_geomod_blast_radius_max, "Crater Radius Max", 0.0f, 160.0f, 4.0f, "%.0f", 0.0f, 256.0f, "... nor bigger than this")
+QVR_TUNABLE_SLIDER(vr_geomod_blast_reserve, "Crater Brush Reserve", 0.0f, 512.0f, 16.0f, "%.0f", 0.0f, 1024.0f, "... carved only with this many brush slots free (vr_brush_max): a crater's 20-80 pieces never meet a full map half made")
+QVR_TUNABLE_SLIDER(vr_geomod_rubble_life, "Rubble Life", 0.0f, 20.0f, 0.5f, "%.1f", 0.0f, 60.0f, "rubble lies this many seconds, then fades out over one")
+QVR_TUNABLE_SLIDER(vr_geomod_rubble_max, "Rubble Max", 0.0f, 256.0f, 8.0f, "%.0f", 0.0f, 512.0f, "... the most chunks at once (the oldest go first)")
+
 QVR_TUNABLE_GROUP("Graphics > Other")
 QVR_TUNABLE_SLIDER(vr_brush_max, "Brush Max", 0.0f, 512.0f, 50.0f, "%.0f", 0.0f, 2560.0f, "how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_ms, "Brush Bake Ms", 0.0f, 6.0f, 0.5f, "%.1f", 0.0f, 30.0f, "... how many milliseconds a frame the bake takes at most")
