@@ -222,6 +222,38 @@ His words: "Making holes and destroying geometry should feel seamless and withou
 - **Test:** `geomodperf_test.sh` budget 25 -> 5 ms, prints the frames to the hole (`perfcheck`'s "hole after"); 24/0.
   geomodx_test 11/0, geomod_test 14/0, worldholes_test 6/0, tunables_test pass, mp_test.py geomod 24/0 (host = B).
 
+## geomodphys: physics, dynamic light, grass and moss follow the carved world (branch agent/geomodphys, 2026-12-10)
+
+His notes: props and ragdolls ignored the new holes, so did the flashlight; grass and moss floated where the floor went.
+
+- **Physics** (`vr_box3d_carve.cpp`): Box3D's level is one triangle mesh of the map's faces made at load; the carve's
+  runtime pieces were already movers, but the mesh kept the faces the carve took. When `geomod::version()` changes the
+  mesh is made again on the job pool from the cached one: each triangle meeting a box is clipped to its parts outside
+  every box (Sutherland-Hodgman, slab by slab; the cut corners welded), the rest kept. The next frame (at most 3 later,
+  then waited for) the shape is destroyed and made again on the same static body, which wakes what touched it. No boxes
+  left: the cached mesh again. Gibs, rubble and QC bodies already used SV_Move (carved). `box3d::levelLine` /
+  `levelCarveVersion` for the test.
+- **Dynamic lights' shadows** (`vr_lighting.cpp`): the shadow tiles drew every world face near the light, so the faces a
+  carve discards still cast shadow: a crater's floor sat in the old floor's shadow and a hole stayed dark behind. A
+  light whose sphere reaches a carved box (or a legacy blast sphere) now draws the world's casters with
+  `depthHolesProgram` / `depthHolesLayeredProgram` (the depth shaders plus a fragment shader with
+  `QVR_WORLD_HOLES_DISCARD`, the drawn pass's discard), brushes and models as before; elsewhere the plain depth pass.
+  The map lights' cached world depth (static atlas) is drawn again for lights reaching a box when the boxes change.
+  The light itself on the pieces was already per pixel (PC); the Quest's lightmap dlights (`vr_gl_world_dlmap`) still
+  skip runtime brushes (open).
+- **Grass and moss** (`vr_carvedecor.cpp`): a blade or strand whose root is in a carved box and whose solid 2 units
+  into its face is gone (`VR_GeomodPointContents`: the world less the boxes, plus the pieces) is left out. Grass: a
+  kept chunk a box meets holds all its blades on the CPU and its buffer only those still standing, checked again when
+  the boxes or the brushes change (`carvedecor::changed`: the cut comes frames after the box); a chunk grown before
+  the carve is grown again once. Moss: its chunks already keep their strands; one gone gets share 0 (not drawn, not a
+  kept cut). Crater floors grow nothing (pieces are not world faces). Webs are not done (open).
+- **Test:** `Misc/quakevr/geomodphys_test.sh` (`vr_geomodphys_test`; `--shots` for screenshots): e1m1 floor crater
+  (lines down the crater pass Box3D's level, lines just outside the box meet it, a pickup dropped over it rests 42
+  under the old floor), the head torch's tiles drawn with the discard (10 tiles, 3 map lights redrawn), a hole through
+  a 48-unit wall (a line through passes, one beside stops, a thrown pickup goes through); e1m3 grass crater (no blade
+  within 20 shown, 32 of 44 within 40 left out, all 455 at 100..200 shown), a moss ceiling carved (6 strands at the
+  root gone, the 289 at 200..400 as they were). 12/0.
+
 ## crouchfps: no frame drop crouched at a wall (branch agent/crouchfps, 2026-12-10)
 
 His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e3m1 Termination Central).
@@ -245,6 +277,343 @@ His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e
   6/0, geomod_test 14/0.
 - **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
   the pose's wall searches once a frame would take two thirds of that.
+
+## geomodsave: a save during a crater keeps it; the carve timed on the Quest (branch agent/geomodsave, 2026-12-10)
+
+His go: "Yes, queue both". Details: DEFORMATION.md, "Perf notes, pass 3" (Hidden, Saves, On the Quest 3).
+- **Saves:** a save (`save`, quicksave, the autosaves: all Host_SavegameRun) first carves every crater under way or
+  queued, whole (`VR_GeomodBeforeSave` -> `blastcarve::flush`: the same steps in the same order, the same pieces and
+  ids). Before, a half-built crater's hidden pieces and the queue were not saved: the crater was lost, or its world left
+  promoted with no hole. A changelevel drops them with the old map (nothing to keep).
+- **Crash fixed:** a crater's hidden pieces (geomodperf3) were SOLID_BSP with no model; a force_retouch (a player's
+  spawn_tdeath, a teleport) links every entity and the next clip was a Host_Error "SOLID_BSP with a non bsp model".
+  Seen on the Quest (rockets fired while a map loaded behind the "Loading..." notice); now SOLID_NOT until shown.
+- **Quest 3** (release APK, 3 launches a map, medians, worst frame's carve ms / worst frame CPU ms; 5-7 ms before):
+  vrstart rocket 26.9 / 38.5, grenade 16.4 / 33.1, three rockets 19.2 / 38.3; e1m1 rocket 11.2 / 19.1, grenade 9.1 /
+  19.1, three rockets 13.0 / 28.5. Over the 72 Hz budget in a frame or two each time: the `upload` step (the new
+  brushes' light layout waited for, then their uploads: 7-28 ms), then the cut's apply (1.6-5 ms). No tunable fixes it
+  (no Quest defaults changed); proposed: the light layout a frame later off the main thread, the uploads budgeted, the
+  cut's creates hidden and budgeted.
+- **Test:** `geomodsave_test.sh` 37/0 (a blast saved 0..6 frames in and twice with a promote over frames, three queued
+  saved mid-way: the live pieces' hash after the save = the crater carved over its frames, the loaded = that one saved
+  and loaded; hidden pieces not solid; the Quest's crash scene on the PC with `vr_loading_notice 2`).
+  A save's round trip moves bakeHash (a face kept as three points): the loads compare with a load, not the live hash.
+  geomodx_test 11/0, geomod_test 14/0, geomodperf_test 24/0, mp_test.py geomod 24/0; targeted baseline: agrunt 283
+  flaky (passes alone); arena 6 fails on origin/next 7738764 too ("the map grows no faster than a wave clear's drops":
+  floor 130 -> 148 and 133 -> 160 there, 133 -> 186 here; passed at 96bd184 this morning: the craters' pieces are
+  edicts?). On the Quest e1m1's three rockets counted 4 blasts (perfcheck's "every blast carved" 3 != 4).
+
+## geomodflag: the destructible world behind a switch, off by default; the world holes removed (branch agent/geomodflag, 2026-12-10)
+
+His words: "add the switch, put it in the appropriate subsection under advanced settings. Turn the feature off by
+default ... Regarding the old world-holes (path 2): please remove all related code, but save it under a branch for the
+future in case we want to restore it."
+
+- **The switch: `vr_geomod`** (archived, default 0): Advanced Settings > World > Destructible World > "Destructible World
+  (Experimental)"; the five crater rows under it (Explosions Carve Walls, Crater Size, Crater Roughness, Crater Rubble,
+  Rubble Amount) are greyed while it is off, their help saying to turn it on first (`unavailableBecause`).
+- **Off is 1.1's game.** `blastcarve::blast` returns Off before anything else (no perf zone, no surface search);
+  `blastcarve::serverFrame` starts no classification (`geomod::prepare` only while on), so a map's start puts no job on
+  the pool; `geomodnet::serverFrame` returns while the switch is off and nothing was carved or loaded carved (no
+  `QVR_SVC_GEOMOD`, not even the replica's Live); the carve commands (`vr_test_carve_world`, `_sphere`, `_capsule`,
+  `_cylinder`) refuse with "deform: the destructible world is off (vr_geomod 0: ...)". The rest -- the world clip and
+  contents (`VR_GeomodClipWorld`, `VR_GeomodPointContents`), the PVS openings, the renderer's and the shadows' discard
+  (geomodphys's programs used only for a light reaching a box), Box3D's level mesh rebuild, the grass and moss checks
+  -- is driven by the boxes and their version, which never change with no carve: each takes its first early-out. The
+  shaders' discard is a zero-iteration loop over the boxes' count (the spheres' loop is gone).
+- **Saved games:** a save's craters are restored whatever the switch (its pieces are runtime brushes in the save;
+  without the boxes they would sit buried in uncarved walls). Off mid-game: the craters made stay, new blasts carve
+  nothing. **Multiplayer:** the server's switch decides; a remote client always asks to replay (a string command) and
+  its own switch only starts its classification at the join (else the first replayed carve classifies).
+- **World holes (Path 2) removed**, archived on the branch **`parked/worldholes`** (origin/next e9d51f1cb8; created
+  locally, not pushed: push it with `git push origin parked/worldholes`): `vr_worldholes.cpp/.hpp`, `SV_MoveHoles` and
+  `SV_PointContents`'s sphere test (world.c), HM3's no-PVS stopgap (r_world.c `R_ChooseVis`), the spheres' loop in
+  `QVR_WORLD_HOLES_DISCARD`, `vr_deform.cpp`'s `carveSphereAt` (the blasts' sphere record; it no longer carved the
+  chunks), the debug draw and commands, `worldholes_test.sh`. Retired cvars (`retiredCvars`: an old config's line
+  dropped quietly): `vr_worldholes`, `vr_worldholes_max`, `vr_worldholes_debug`, `vr_deform_explosion_radius`. The
+  binding-11 buffer stays for the carved boxes: `vr_geomod_draw.cpp` (`VR_GeomodBoxesBind`, `VR_GeomodBoxesCount`;
+  layout: the boxes' count, three pads, then each box's lo and hi). DEFORMATION.md says where the branch is.
+- **Tests:** `Misc/quakevr/geomodflag_test.sh` (vr_geomod 0 from before the map's load; vr_geomodx_test's new phases):
+  startoff (no classification at the map's start, no box), the carve command refusing, a real rocket and grenade
+  carving nothing (rocketoff), master (a blast off: nothing; on: carved; off again: nothing) -- 5/0. The geomod tests set
+  `vr_geomod 1` (geomod_test, geomodx_test, geomodperf_test, geomodphys_test, mp_test.py's mp_geomod on the host).
+
+## docs1210: checklist sorted, Quest no longer experimental, patch notes brought up to date (branch agent/docs1210, 2026-12-10)
+
+Docs only. **Checklist:** the [New: not yet sorted] section is empty: the four world-holes lines (Carve the World Ahead, the hole-and-PVS line) went with the removed feature; the destructible-world lines sit under a new "Destructible world (experimental, off by default)" heading in section 3, the multiplayer one in section 7, reworded with the switch (`vr_geomod 1`) and their tags put in the checker's order; three missing scenes added (`geomodx`, `geomodphys_test`, `mp_geomod`, written like their neighbours, not run in a game); a decision line in section 2: `vr_flat_chest_down` default 0.3 vs his 0. checklist_tests_check 407/0, checklist_fold_check 45/0. **Quest:** "experimental" dropped from Quest standalone in PATCH_NOTES_1.2.md and both RELEASE_NOTES_1.2.md files (the current beta-10 heading and the root notes; older beta sections are history); its Known issues now say "known limits". The installer, menus and README had no such wording. **Patch notes:** brought up to ROUND28 (flat camera and holsters, helmet, legs, AD fixes, infected humanoids, slides in grass, underwater guns, sounds, performance, hosting behind virtual adapters, the menu note icon, the 90 Hz preset) plus an "Experimental" section with the destructible world (off by default, `vr_geomod 1`); the world holes are not mentioned.
+
+## flatsight1: the flat gun's wall searches once a frame (branch agent/flatsight1, 2026-12-10)
+
+crouchfps's leftover: the flat-screen gun pose's searches against a wall (`vr_flatsight.cpp` pushBack: ~1,300 lines a
+pose) ran for each of the frame's three poses.
+
+- **The three poses:** `hands::current()` makes the pose once a host frame, and flatscreen play makes it again for the
+  move (`vr_client.cpp` buildMove: the mouse's turn) and for the view (`VR_SetupViewEntities`: the origin just moved).
+  The first comes before `flatsight::frame()`'s eases (the way back, the slide, the tilt), the others after.
+- **Fix:** pushBack's searches are `wallSearch` (moved out whole), called through `wallSearchMemo`: each hand's are kept
+  with what they read (`WallKey`: the frame, the weapon and model, the view and ray, `cl.viewangles` / `cl.velocity`,
+  the pose's head, body and hand, the muzzle and shoulder, the stock, the fov, and the eases it reads), and a pose of the
+  same frame made from the same reads takes what they found (`WallFound`: every Sight measure they set, the way back and
+  its most). The way back's ease is read only as slideFor does (drawn or not: `slideDrawnBack`), and a slide the kept
+  search set at once (nothing drawn yet: `slideAtOnce`) is not asked to match. The slide's share and level turn now
+  settle on their ends within `easeSettled` (1e-4): their tails ran down through the denormals for ~4 s, the frame's
+  first pose differing from the others all along.
+- **Same results:** `vr_flat_wall_memo 2` (Debug > Flatscreen: Wall Search Memo, Check) makes each pose both ways from
+  the same start and compares the hands and every Sight byte but the probe count; `vr_flat_wall_memo_report` (Debug:
+  Wall Search Memo Report) prints searches made, taken, compared, differing, and which read missed. His save: still,
+  crouched, turning, walking in, strafing, looking down, firing: 0 differ in 2,600 poses. 0: searched every pose (the A/B).
+- **Hits:** still at a wall, standing or crouched: 1 search a frame (2 taken). Turning: 2 (the first pose is before the
+  turn). Walking: 2-3 (the origin moves between them).
+- **Numbers (PC, ThinLTO, -flatscreenmode, his save at the wall, profiler CPU busy, 4 interleaved rounds of 150
+  frames, medians):** standing 3.67 -> 3.00 ms, crouched 3.81 -> 2.99 ms.
+- **Test:** crouchfps_test.py also crouches at the wall with `vr_flat_wall_memo 2`, still then turning: 0 differ, and
+  more searches taken than made.
+## geomodvoid: digging never reaches the void: bedrock all around the map (branch agent/geomodvoid, 2026-12-10)
+
+His words: "If I dig in the same direction deep enough, at some point I will be able to get out of the map and into the
+void. I would like bedrock to be there, if it's possible to do it reliably."
+- **Cause:** the world's solid leaves are recovered as brushes only within the map's bounds plus 64 (vr_hull.cpp
+  addSubModel). A carve region past that margin emptied the void's own leaf there (the collision's carve removes every
+  promoted brush's leaf inside the box; no piece covered the rest), and nothing was drawn there. A tunnel through a
+  breakable leaf (one that faces a room and reaches the map's edge: on vrstart the island's terrain prisms down to the
+  sealing floor) or any region straddling the edge opened onto nothing. Reproduced by `vr_geomodx_test edge` on the old
+  code: of 117 points past e1m1's +x edge in a promoted region, 36 solid (the margin's), the rest empty.
+- **Fix** (vr_geomod.cpp `mapBox`, `outsidePieces`): the map's box is the world model's bounds (every brush, every
+  room). A promote clips the world's pieces to it, and the region's part outside it is made bedrock slabs (one each side
+  it passes, less the earlier boxes: regions compose), the rock texture, `bedrockGroup`: never cut, drawn, solid,
+  saved and sent to clients as any piece (a client's replica makes the same from its own map). So no carve, blast or
+  `vr_test_carve_world` ever opens past the map's edge, whatever world brush is (or is not) there. The flooded void
+  inside the map stays bedrock as before (classify); the sky stays never promoted.
+- **Tests:** `geomodvoid_test.sh` 9/0 (new; `--shot` adds the screenshot): e1m1 `dig px nx py ny up down` (blasts one
+  after another at the bottom of the same hole, along the axis, from the wall nearest the map's edge that way, until it
+  stops deepening: no line or player's box down it leaves the map, it ends on drawn bedrock; nx digs 574 units, 15
+  blasts); `edge` on e1m1 and vrstart (all 117 points past the edge solid, every piece there bedrock, blasts at the edge
+  cut nothing past it); vrstart `dig down`/`dig px` loose (the containment checks: the dig breaks into the open air or
+  uses the map's room for brushes, ~900, before any bedrock). Also dug into each of e1m1's 34 test walls (`dig <i>
+  loose`): no line or box left the map. The screenshot: the nx tunnel's end is the rock texture (fullbright: dark there).
+  `geomodx_test big` now blasts wall 2 or the next with room behind it and a flat floor: a listen host's wall 2
+  (mp_geomod) is 16 units from e1m1's -y edge, where a box 12 units in would stand past the map (the void the fix
+  closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
+  After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
+  geomodflag_test 5/0, mp_test.py geomod 24/0.
+
+## smallfix1210 (tree fs6base, branch agent/smallfix1210)
+
+- **Cobwebs and carves:** a web (vr_amb_webs.cpp) whose anchor (a corner's ends, a beam's four) has no solid within 4
+  units in any of the six axis ways, inside a carved box (carvedecor::supportGone, as moss and grass), is left out
+  (`Web::carved`, in burntOut: not drawn, not cut, not burnt, not pressed). Worked out in build and whenever the boxes or
+  brushes change (carvedecor::Watch); not saved (recomputed). Test: geomodphys_test.sh phases `webs`/`webscheck` (e1m3,
+  `vr_amb_webs 3`): the web nearest the player carved round (sphere 48): gone; the webs 200..400 away as before.
+- **vr_flat_wall_memo retired** (and `vr_flat_wall_memo_report`, its Debug and Flatscreen rows): the kept-per-frame wall
+  searches are always on (flatsight1's `wallSearchMemo`); the compare mode, its counters, wallKeyDiff and the key names
+  are gone. The equality proof is dropped (it needed both paths); crouchfps_test keeps the timing check and the
+  still/turning stretch.
+- **Tutorial room 7's grunt:** `weapon=0` is the armed-grunt replacement's roll (VR_AGR_Replace: its own rifle, or by
+  chance a shotgun, nailgun...), so the tip "Take its rifle" could lie. The spawner now has `vr_spawn_arm 15` (the grunt's
+  own rifle, as room 13's axe is 2): a fixed weapon, never rolled. `vr_spawn_arm` documented on `func_vr_spawner` in
+  MAPPING.md; a placed `monster_vr_grunt` takes `weapon` as before. vrtutorial.bsp rebuilt (final preset).
+## geomodcltrace: a client's own aiming traces go through the carved holes (branch agent/geomodcltrace, 2026-12-10)
+
+His words on "A remote client's own aiming traces (teleport, crosshair) still hit the uncarved map": "Why? Would it be
+hard to fix?" -> fix it.
+- **Cause:** the client's own traces (vr_trace.cpp: `worldtrace::move` on a remote client -- the teleport's box, the
+  crosshair's point, the hands' sweeps --, `world`/`worldOnly`/`line` -- hands, decals, cameras --, `playerBoxFits`,
+  `clientContents`) traced `cl.worldmodel`'s compiled hulls. Only SV_Move (world_clipqvr.c) and the remote client's
+  prediction (vr_predict.cpp, `geomodnet::clientTrace`) met the carved world. The host's own `world()` lines had the
+  same gap (its teleport and crosshair go through SV_Move, so only hands, decals and cameras showed it).
+- **Fix:** `geomodnet::worldTrace` (vr_geomod_net.cpp) is clientTrace's body for either side: where a box or line
+  reaches a carve's box, VR_GeomodClipWorld (the map less the promoted brushes, as SV_Move) and the world pieces
+  (brushes::forEach: the server's on the host, the replica's on a remote client); `boxCount() == 0`: one call and a
+  test. vr_trace.cpp's `carvedWorld`/`mapLine` put it before the compiled hull in `clientMove` (the exact box, as the
+  server's carve meets it), `world`, `worldOnly` and `playerBoxFits` (hull 1's box); `clientContents` (now in the .cpp)
+  reads VR_GeomodPointContents first. Two raw `SV_RecursiveHullCheck(cl.worldmodel...)` sites that aim or see on a
+  remote client now use `worldtrace::worldOnly`: the toolgun's remote aim (toolsync) and the coop markers' line of sight.
+  `vr_geomod_net predict 0` (the red run's switch) now turns off the replica's traces too.
+- **Left as they were** (cosmetic, compiled hull): ambient flies/webs, grass burn, the 3D audio's occlusion line, tips
+  and world UI visibility, chase.c's TraceLine.
+- **Test:** `vr_geomod_net aim x y z yaw` prints this client's aim 256 units along the yaw (the compiled map's line, the
+  teleport's box and the crosshair's point by worldtrace::move, a hand's line). mp_test.py geomod (`geomod_aim`, after
+  the walk): B aims from the hole's spot at its middle's height: red (predict 0) the teleport stops at the wall (34, its
+  box 6 short of 40); carved: teleport, crosshair and hand all 256 (past the 176-unit wall); 64 units beside the hole
+  (the pieces) all stop at the wall (40; the teleport 34). mp_geomod 30/0 (one earlier run lost "B walked through the
+  hole" to a Rottweiler killing B mid-walk: B has no god/notarget there), mp_toolsync 22/0, geomod_test 14/0,
+  geomodx_test 11/0, geomodphys_test 12/0, geomodvoid_test 9/0, geomodsave_test 37/0, permdecal_test PASS, targeted
+  (reload_gunshape 24/0, reload_magcollide 11/0, selfchecks 8/0, teleporter_edges PASS).
+
+## geomodnav: monsters path through blasted holes and craters; the navmesh rebuilt locally (branch agent/geomodnav, 2026-12-10)
+
+His words: "The navmesh doesn't open through craters. This should be done as well ... Ideally it should update the
+navmesh 'locally', without requiring a full rebuild that could be very expensive on large maps."
+- **What:** after a carve, each size class rebuilds only the tiles the carve's box reaches (with the clearance's
+  border), from the carved world: the map's triangles and fills less each world brush a box took a part of, plus
+  those brushes' pieces outside the boxes (`hull::navCarved`, the collision's own carve) and the shown world pieces
+  inside them. Holes, tunnels and crater floors within the slope become mesh; a carved tile stays built from the carved
+  world in every later batch (props too). The rebuilds ride the props' batches on the pool (`vr_nav_prop_batch`,
+  fixed landing frames); the main thread takes one snapshot of the carved world per change and swaps the tiles in.
+  World pieces are no longer skipped silently: made, changed or removed they flag their tiles (`notePiece`). Details:
+  NAVMESH.md 26.
+- **Cost** (no-LTO, low-impact runs on a busy machine; grunt class): e1m1 6 tiles for the test's hole, 9.7 ms a tile on
+  the pool; e1m1/vrstart sphere 64 and cylinder 48: 2/4 tiles, 13-18 ms a tile, 18-26 ms a batch. Main thread: snapshot
+  0.03-0.10 ms, put-in 0.05-0.10 ms, in separate frames (under the 0.5 ms aim).
+- **Debug/test aids:** `vr_nav_info`'s `nav: carve:` line (Debug > Navmesh > Print Navmesh Info), `navobstacles(7..14)`,
+  `vr_nav_settle` (a script's wait for `nav: settled`), `vr_geomod_test nav*` phases.
+- **Tests:** `geomodnav_test.sh` 6/6 (new): before the carve the grunt's path goes round (507 units), after it through
+  the hole (257); 6 tiles flagged, 6 rebuilt, none other; a ramp trough carved into the floor: the path's end goes from
+  the floor above to 48 under it. geomod_test 14/0, geomodflag_test 5/0, geomodx_test 11/0, mp_test.py geomod 24/0,
+  arena 43 (props as obstacles) 13/0; targeted run_baseline: arena 1-15, selfchecks, teleporter_edges, agrunt 281/283
+  all pass.
+- **Open:** a carved tile's time on the pool is ~2x a plain one's (the crater's facets make many small regions); a
+  drop or ride link whose ledge a carve removed stays until the map reloads (Detour leaves it unconnected).
+
+## geomodkinds: every explosion carves, by kind and by the wall's material (branch agent/geomodkinds, 2026-12-10)
+
+His words: any explosion should carve, each kind's strength tweakable, and a multiplier by the wall's material read off
+its texture (metal 0.5x, wood 1x, dirt 1.5x), all in a dedicated menu. All under `vr_geomod` (default 0).
+
+- **Kinds** (`vr_blastkinds.hpp/.cpp`): `blastcarve::kindOf` reads the inflictor's classname and whether a player owns
+  it (`kindsByClass`): rocket (`missile`, `multirocket`, `dw_missile`), grenade (`grenade`, `multigrenade`,
+  `minigrenade`, `proximity_grenade`), plasma (rogue's `plasma`), enemy rocket (a monster's `missile`), ogre grenade (a
+  monster's grenade, `ogre_grenade`, MG3's `ogre_missile`), vore ball (`shal_missile`), barrel (`explo_box`,
+  `vr_fueltank`), AD rocket/grenade/plasma (`proj_*`), AD other, other. Each a saved cvar `vr_blastkind_<kind>` (1;
+  the ogre's and vore's 40-damage blasts 1.5, so they carve at all: 40/3 = 13 is under the 16-unit minimum).
+- **Radius** = damage / 3 x Crater Size x kind strength x material (`blastcarve::radiusFor`), clamped 16..72. The
+  surface search reaches with the kind's radius; then the hit face's texture (`geomod::textureAt`: a runtime brush's
+  face there, else the world surface whose polygon holds the point) gives the material. Stats keep the last blast's
+  kind, texture, material, radius and point (`vr_geomodx_dump`, the tests).
+- **Materials:** `materialPatterns` (globs, first match wins: wood, dirt, rock, brick, stone, metal; `+0`/`-0`
+  animation prefixes skipped; unknown 1x). Saved cvars `vr_blastmat_metal` 0.5, `_stone` 0.8, `_brick` 0.9, `_rock`
+  0.7, `_wood` 1, `_dirt` 1.5; `vr_blastmat` 0 = every wall 1x. e1m1 reads 27 of 38 test walls metal (`tech*`,
+  `twall*`, `comp*`, `slip*`), 3 wood (`crate0_side`), the rest unknown (`uwall*`, `ecop*`, lights). Bedrock and the
+  sky stay uncarvable (unchanged: the cut never takes bedrock, skyIn refuses).
+- **AD:** `ad_T_RadiusDamage` (ad_ai_combat.cpp, `// AD support`) now carves too, at its blast centre (a brush
+  model's middle), unknown inflictors as AD other.
+- **Menu:** World > Destructible World > Explosion Strength (12 sliders: Yours / Enemies and the World / Arcane
+  Dimensions) and Materials (Materials Matter, 6 sliders); the links and rows greyed while vr_geomod is 0, the material
+  sliders while Materials Matter is off. `vr_menu_row <cvar>...` (new, vr_menu_paths.inc): each row's page and greying,
+  for tests. menu_paths.txt regenerated.
+- **Tests:** geomodx_test.sh grows `classify` (13 inflictors, 12 textures), `kinds` (11 kinds, each 40 x its strength,
+  carved; strength 0 carves nothing; a vore's ball through the real T_RadiusDamage carves 20), `material` (a metal
+  wall 20 vs a 1.5x wall 60, depth 14.5 vs 35.8), the menu rows (greyed/live, sliders set the cvars), and an AD run
+  (ad_crucial: `ad_T_RadiusDamage` carves as an AD rocket). The size-bound older checks run with `vr_blastmat 0`
+  (geomodx's first part and `big`, geomodsave_test): their craters were sized for 1x walls.
+- **Open:** the pattern table is code (easy to extend, no data file); e1m1's `uwall*` and `ecop*` read unknown (1x).
+  With metal 0.5x an ogre grenade or vore ball on a metal wall carves nothing (10 units): raise its kind or metal.
+## geomodquest: a crater's uploads off the Quest's frame; the cut and merges swapped in at once (branch agent/geomodquest, 2026-12-10)
+
+His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes, pass 4".
+- **The Quest's real cost was the GL writes, not the light:** each brush's slot went in with three `glBufferSubData`s
+  into the world's whole vertex, index and command buffers, which Adreno copies whole while frames in flight use them
+  (QUEST_OPTIMISATIONS.md's "frame buffers' uploads"): 15-25 ms a brush. Now mapped unsynchronized on Android
+  (`r_brush_runtime.c` R_RuntimeBrushWrite; the PC keeps glBufferSubData); a freed slot is taken again only 4 frames
+  later. The lightmap's `glTexSubImage2D` is ~1 ms (new perf step `lightmap`).
+- **Light laid out on the pool, uploads budgeted:** a hidden or staged brush's light goes to the job pool and is taken
+  a frame later (new step `light`, 0.3-0.75 ms); their slots are written within `vr_brush_upload_ms` (tunable, 1 ms;
+  one at least). A shown brush (commands, a replica, a load) still gets its light and slot in the frame it changes.
+  A crater's pieces are shown only once every slot is written (`brushes::ready`; at most 72 frames, then `settle`).
+- **The cut and both merges as swaps** (`brushes::Swap`): their new brushes are built over the frames (the crater's
+  `vr_geomod_blast_ms`), their light laid out and their slots written into free slots (a slot is no longer the id's),
+  then the old brushes removed and the new ones made in one frame (no build, no light, no upload). The ids are worked
+  out as remove-all-then-create-each's and checked against the lowest free id at the commit; anything else (a brush
+  edited meanwhile, no slot free, a replica, a save's flush) takes the plain path. Same ids and hashes: PC rocket and
+  triple hashes as before on both maps, Quest hashes = geomodsave's (vrstart 50f74efa.., bda0f8ef..; e1m1 872f7b94..,
+  11364a01..); mp_test.py geomod checksums equal.
+- **Box3D's carved mesh never waited for** (`vr_box3d_carve.cpp`): it was waited for 3 frames after the carve: vrstart's
+  140k triangles, 70 ms on the PC's main thread (the worst frame of every vrstart case). Now taken when made.
+- **Quest 3** (release APK, unworn, real time, 3 launches a map, medians; geomodsave -> now): worst carve frame ms
+  vrstart rocket 26.9 -> 9.8, grenade 16.4 -> 3.3, three rockets 19.2 -> 10.1/250/362 (rubble); e1m1 rocket 11.2 ->
+  4.8, grenade 9.1 -> 1.9, three rockets 13.0 -> 7.2. A crater's carve work in all, vrstart rocket 560 -> 24 ms, three
+  rockets 1489 -> 83 ms. Upload's worst 1.1 ms, lightmap 1.0, light 0.75, the cut's commit 2.4.
+- **Not met: frames over 13.9 ms remain**, all from the **rubble** now (`rubble::spawn`, the worst step of 13 of 18
+  runs): the first rubble of a texture builds its alias model, whose pool upload (gl_mesh.c, questopt5-12) is the same
+  `glBufferSubData` Adreno copies whole: 3-12 ms, 250-360 ms on vrstart's three rockets. Proposed: the same
+  unsynchronized write there (Android), or the model made ahead (at the blast). Also frames of 147-5000 ms with no
+  carve step behind them (2 of 18 runs; seen before this change too: geomodsave's pass of this test showed 5.3-6 s):
+  not explained (the unworn headset?).
+- **Latency:** the hole comes later: PC 4 -> 10 server frames, Quest e1m1 rocket 16-19 frames (each swap waits a frame
+  or two for its slots); three rockets' last 72.
+- **PC** (headless, 3 runs, median worst carve frame): vrstart rocket 1.1 -> 0.88, grenade 1.4 -> 0.75, three rockets
+  2.2 -> 1.53; e1m1 0.65 -> 0.46, 1.0 -> 0.66, 1.2 -> 0.84; frame CPU worst on vrstart 44-75 -> 5-18 ms (Box3D).
+- **Tests:** geomodperf_test 24/0, geomodsave_test 37/0, geomodx_test 11/0, geomod_test 14/0, geomodflag_test 5/0,
+  geomodphys_test 12/0, geomodvoid_test 9/0, tunables_test pass, mp_test.py geomod 24/0 (one run 23/1: "B's prediction
+  never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
+  run failed "vr_decals 0 shows marks", passed on the rerun).
+
+## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
+
+His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
+maps)? It did: geomodphys re-clipped and rebuilt the whole level mesh on the pool for every carve, and on big maps the
+pool job ran past `waitFrames` (3), so the main thread waited for it: vrstart 84-90 ms, ad_tears 255 ms then 710 ms
+(the second carve), all of it a hitch.
+(Measured before geomodquest, merged after: the shape is now never waited for, so the whole mesh's carve is no
+longer a main-thread stall, but the bodies meet the old shape for that long: 56-710 ms of props resting on a
+floor that is gone.)
+
+Now the level's Box3D collision is in chunks (`vr_box3d_carve.cpp` chunksOf): every triangle of the cached world mesh
+goes to the cube of `vr_box3d_level_chunk` units (default 1024; 0: one shape, the whole mesh, as before) that its middle
+is in; each chunk is its own mesh shape on the level's one static body (`World::level`, `levelBody`; `isLevelShape`
+replaces the old `worldShape` compares in the pre-solve and the diagnostics). A carve compares, per chunk, the boxes
+meeting its corners' bounds with those it was made with, and rebuilds only the chunks whose list changed (from the
+chunk's base mesh less its own boxes: removal works too, a restored save, a new map). A chunk carved away entirely has
+no shape. The chunks are made with the world mesh in the map-load pool job (beforeLoad) and cached with it
+(MeshCache::chunks, freed with the entry).
+
+Seams: a chunk's mesh is its triangles plus, as context, every other triangle sharing a corner with one of them. A Box3D
+local change (README "Context triangles": b3MeshDef `contextTriangleCount`, triangle flag `b3_contextTriangle`) keeps
+context triangles out of every query, cast, contact and the shape's bounds, but identifyEdges sees them, so the edges and
+corners at a seam get the angles the whole mesh gives them (no ghost bumps). The carve clips the context as well (a
+chunk whose context meets a box is rebuilt too).
+
+Same collisions (geomodphys_test's new seam phases, e1m1, a pickup slid at 220 u/s across a seam placed under it):
+with no seam on its path the slide rests bit-identically with chunks of 1024, 2048, 4096 and the whole mesh (480.2
+549.2). Across a seam it rests 3.1 units further (483.2 against 480.2) with no lift or tip: while it straddles the seam
+it has a manifold from each chunk (up to 4 points each) where the whole mesh gave it one (Box3D clusters a contact's
+points per shape). Not exact, and it cannot be with separate shapes; the test allows 4 units, and checks no bump.
+
+Numbers (LTO, --exclusive, fixed frames):
+
+| | vrstart (140k triangles) | ad_tears (381k) |
+|---|---|---|
+| chunks (1024) | 149, 166k triangles with context | 278 |
+| chunks made at load (pool, after the 78 / 247 ms mesh) | 11.2 ms | 19.6 ms |
+| world build, main thread, cold / warm, chunked | 6.6 / 0.6 ms | 18.8 / 11.7 ms |
+| world build, whole | 0.3 / 2.0-2.8 ms | 16.9 / 5.8 ms |
+| a 96-unit sphere carve, chunked: chunks remade, pool ms | 2 chunks, 4.2-4.7 ms | 13 chunks, 9.6 ms (slowest 1.5) |
+| the same, whole: pool ms (main thread waiting after 3 frames) | 56-90 ms | 255 ms, 710 ms |
+| swap latency, chunked / whole | 16-33 ms, 0 frames waited / 86-132 ms, 3 waited | 10-26 ms / 255-710 ms |
+| shape swap on the main thread | 0.01 ms / 0.65 ms | 0.2-0.3 ms / 1.2 ms |
+
+Steady state (pilebench on vrstart, interleaved, 5 reps, step medians): chunked is a little slower, 0.01-0.04 ms a step
+(mixed 400 settle 0.233 whole, 0.247 c1024, 0.240 c2048; rocks 300 settle 0.114, 0.131, 0.138; 10 awake bodies 0.111
+against 0.125). A body near a seam, or under a big triangle whose chunk's bounds reach over it, pairs with several chunk
+shapes, each its own mesh contact (a BVH query and a cluster each step). Leaving the context out of the shape's bounds
+helped little. Possible follow-up: split triangles at the cell walls so the chunks' bounds don't overlap. The default
+stays 1024: tens of microseconds a step against a 0.1-0.7 s stall at every carve on a big map.
+
+Memory: the chunks are the level's triangles again plus ~18% context (vrstart: about the size of the 7.3 MB mesh again),
+kept beside the whole mesh (its cache key, Whole mode).
+
+Settings: `vr_box3d_level_chunk` (a debug cvar for A/B, no menu row: 0 is the whole mesh). With `vr_geomod 0`
+(destruction off, the default) the level is always the whole mesh, one shape, exactly as before chunks (no chunks
+made at load; the pre-solve compares the one shape's id): no step cost and no change for players who don't carve.
+Switching vr_geomod mid-map makes the Box3D world again at the next frame's physics (`levelCell()` changes:
+vr_box3d_step.cpp's check). `vr_debug_box3d 1` prints each carve's chunks remade, triangles, pool ms, latency and swap
+ms, and each mesh's chunks and their making's ms.
+
+Tests: geomodphys_test 18/0 (seam, seamgo, seamcheck chunked and whole; floorwait / wallwait: the carve remade 1 and 4
+of e1m1's 19 chunks), geomodsave 37/0, geomodx 11/0, geomodvoid 9/0, ragdoll_test runs (chunked and whole: ragdolls rest
+asleep; its output differs between runs by the random death choice, not comparable line by line).
+
+Update (same day, coordinator's review): the triangles are now split at the cells' walls before they go to chunks
+(chunksOf: each crossing triangle clipped by the walls it crosses, clipSide, its pieces fanned; a cut point comes from
+its edge's two ends alone, so neighbours cut a shared edge at the same point, joined by exact position). The chunks'
+own triangles stay in their cells, so their shapes' bounds no longer overlap (a big triangle had made its chunk reach
+over its neighbours). vrstart: 187k triangles with context (was 166k), chunks made in 17.5 ms on the pool, a carve 2
+chunks in 3.9-4.2 ms. The seam slide now rests 0.1 units from the whole mesh's (480.2 549.1 against 480.2 549.2; was
+3.1 units). Step A/B again (vrstart, both vr_geomod 1, interleaved, 6 reps, step medians, whole / c1024): mixed 400
+fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0.119 / 0.121 (was 0.114 / 0.131). By
+awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
+pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
+`geomodoff` (vr_geomod 0: one shape).
 
 ## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
 

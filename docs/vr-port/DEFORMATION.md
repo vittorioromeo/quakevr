@@ -8,6 +8,18 @@ baked lighting, navmesh, ...); connect two separate rooms by making a hole into 
 through holes/alcoves created via destruction. First test: point at a wall with the crosshair, and enter a console
 command like `vr_test_carve_sphere <radius>` that deforms the geometry being looked at.
 
+**The switch (geomodflag, 2026-12-10): `vr_geomod`, archived, default 0** -- Advanced Settings > World > Destructible
+World (Experimental); the Destructible World rows below it are greyed while it is off. Off is 1.1's game: an explosion
+carves nothing (`blastcarve::blast` returns Off first), the map's brushes are not classified at its start (no job on
+the pool), no `QVR_SVC_GEOMOD` is sent (`geomodnet::serverFrame` returns while nothing was carved), the carve commands
+(`vr_test_carve_*`) refuse, saying so. Everything downstream of a carve -- the world clip and contents hooks, the PVS
+openings, the renderer's and the shadows' discard, Box3D's level mesh, the decor -- is driven by the boxes
+(`geomod::boxCount`, `version`), so with none it takes its first early-out. A saved game's craters are restored either
+way (its pieces are runtime brushes in the save: skipping the boxes would leave them buried in uncarved walls), and
+turning the switch off mid-game keeps the craters already made. A remote client always asks to replay (the server's
+switch decides); its own switch only starts the classification early. On: as before. `geomodflag_test.sh` proves off;
+the geomod tests set `vr_geomod 1`.
+
 ## 1. What the engine gives us, and the crux (2026-12-09)
 
 Research before choosing an approach; the facts that decided it:
@@ -103,6 +115,14 @@ Path 2 (carving arbitrary existing static walls) is now implemented as **world h
 drives render discard, collision pass-through, and a visibility fallback, while the static BSP remains unchanged.
 
 ## World holes (Path 2) -- milestones and proof (2026-12-10)
+
+**Removed (geomodflag, 2026-12-10; his words: "please remove all related code, but save it under a branch for the
+future").** The code below lives on the branch **`parked/worldholes`** (origin/next at e9d51f1cb8, just before the
+removal): `vr_worldholes.cpp/.hpp`, `SV_MoveHoles` and the `SV_PointContents` hook (world.c), HM3's no-PVS stopgap
+(r_world.c), the spheres' loop in the shaders' discard, `worldholes_test.sh`, and `vr_deform.cpp`'s `carveSphereAt`
+(the blasts' record, which no longer carved the chunks). Its cvars are retired (`vr_worldholes`, `_max`, `_debug`,
+`vr_deform_explosion_radius`: an old config's lines dropped quietly). The binding-11 buffer stays for Path 3's carved
+boxes (`vr_geomod_draw.cpp`: the boxes' count, then the boxes). The section is kept as the history.
 
 The runtime-hole work adds a second deformation system alongside the chunk-wall path. It is deliberately **spherical
 and passable**: a recorded hole makes its wall surface transparent to rendering and to physical traces, without
@@ -303,7 +323,8 @@ the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carv
   meeting boxes makes one opening whose union approaches the PVS of all its rooms.
 - The bake leaves a deep tunnel's end very dark (e1m1's outer wall: the bedrock's mean 14 of 255): the rock shows in
   light (a flashlight, a muzzle flash) or with a lower shade.
-- The navmesh: world pieces are skipped as obstacles, but the mesh is not opened through a crater. Stage B.
+- The navmesh: opened through a crater since geomodnav (NAVMESH.md 26): the tiles a carve reaches are rebuilt from the
+  carved world on the pool.
 - Explosions do not carve yet; no debris. Stage C.
 - The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read
   the compiled trees (a crater's edge can feel different for a frame on a remote client).
@@ -328,6 +349,10 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   neither is anything within 8 units of a sky brush (`geomod::skyIn`).
 - **Size:** r = damage / 3 x `vr_geomod_explosion_scale`. Under the `vr_geomod_blast_radius_min` tunable (16) it carves
   nothing; it is clamped to `_max` (72). A rocket (120) gives 40, a grenade 40, `big` at scale 2 gives 72 (walkable).
+  geomodkinds (vr_blastkinds.hpp): times the blast's kind's strength (`vr_blastkind_<kind>`, from the inflictor's
+  classname and owner; AD's `ad_T_RadiusDamage` carves too) and the wall's material's multiplier (`vr_blastmat_<m>`,
+  from the hit face's texture name: `geomod::textureAt`, `materialPatterns`). The surface search uses the kind's
+  radius; the material then sizes the crater (metal 0.5x can drop a small blast under the minimum: nothing).
 - **Rough edge:** the shape is a convex polytope, not a sphere. Its facets are a Fibonacci sphere (12 + r/4, max 24;
   a rocket's has 16), turned by a seeded rotation. It is squashed 0.8 along the surface normal, with each facet's
   distance jittered (-0.22..+0.12 r, and one in five pushed in by 0.2 r more), all scaled by `vr_geomod_roughness`.
@@ -437,7 +462,15 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Hidden** (`brushes::create`'s `hidden`, `brushes::show`): the piece's model is built and precached, its entity
   made with no model and not linked: not sent (SV_WriteEntitiesToClient skips an entity without a model), not drawn,
   not collided; a save leaves it out (its box is not saved either). Without it the pieces z-fought the world's faces
-  for the frames before the box came. A replica (no server) makes its pieces shown: its replay is one call.
+  for the frames before the box came. A replica (no server) makes its pieces shown: its replay is one call. Not solid
+  either (SOLID_NOT until `show`, geomodsave): a force_retouch (QC's spawn_tdeath at a player's spawn, a teleport)
+  links every entity, and a clip then met a SOLID_BSP with no model: a Host_Error (the Quest's first perf run: rockets
+  fired while a map loaded behind the "Loading..." notice, the player spawned during the crater's promote).
+- **Saves** (geomodsave): a save (`save`, quicksave, the autosaves: Host_SavegameRun) first carves every crater under
+  way or queued, whole (`VR_GeomodBeforeSave`: `blastcarve::flush`, the same steps in the same order: the same pieces
+  and ids), so no save holds hidden pieces, a promote without its cut, or loses a queued blast. A changelevel drops
+  them with the old map. Test: `geomodsave_test.sh` (a blast saved 0..6 frames in, three queued: the pieces' hash
+  after the save is the frames' own, after the load the frames' own saved and loaded).
 - **The cut and merges in parts:** `deform::cutGather` / `cutSolve` / `cutApply` and `mergeGather` / `mergeSolve` /
   `mergeApply`: the reached brushes copied on the main thread, the CSG and the merge tests on the pool, the removes and
   creates in one frame in the old order (the same ids). A gather is stamped with `brushes::editSerial()`; a brush
@@ -456,6 +489,36 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   rockets' 13-16 (13 before), each crater now 6 frames (5).
 - **Left:** the cut's creates are not budgeted (a hidden swap would change the ids: the removed chunks' ids are the
   ones the old order reuses), and the light layout of a frame's new brushes runs in the next.
+- **On the Quest 3** (geomodsave, release APK, unworn, real time, 3 launches a map, medians; the frame's CPU before the
+  blast 5-7 ms): worst frame's carve ms / that run's worst frame CPU ms: vrstart rocket 26.9 / 38.5, grenade 16.4 /
+  33.1, three rockets 19.2 / 38.3; e1m1 rocket 11.2 / 19.1, grenade 9.1 / 19.1, three rockets 13.0 / 28.5. Every case
+  spends over the 72 Hz budget (13.9 ms) in a frame or two. The worst frame is `upload` (vr_brushes.cpp: the new
+  brushes' light laid out on the pool and waited for, applied, then each uploaded: 7-28 ms), then the cut's apply
+  (1.6-5 ms); the promote stays at 0.6-3.1 ms (its budget works). A hole 4-8 server frames after a blast; three
+  rockets' last 26-34. Not tunable: `vr_geomod_blast_ms` budgets the promote only, the bake (`vr_brush_bake_workers`)
+  is 0.2-2.8 ms. The fix proposed: the light layout posted and applied a frame later (as the cut's CSG), the uploads
+  a budget a frame (the pieces already wait hidden), the cut's creates hidden and budgeted (above).
+
+### Perf notes, pass 4: the Quest's uploads (geomodquest, 2026-12-10)
+
+- **Slots apart from ids** (`vr_brushes.cpp` Entry::slot, takeSlot/freeSlot): a brush's place in the brush buffers is
+  any free slot (a freed one taken again 4 host frames later: its writes are unsynchronized). Its model's draw commands
+  point at it once written (`bindSlot`; `uploaded` = the revision its slot holds; `brushes::ready`).
+- **Writes** (`r_brush_runtime.c` R_RuntimeBrushWrite): on Android a slot's vertices, indices and commands are written
+  through an unsynchronized `glMapBufferRange` (a `glBufferSubData` into the world's buffers in use was a whole copy on
+  Adreno: 15-25 ms a brush on the Quest 3); the PC keeps `glBufferSubData`.
+- **Light** (`writeSlots`): a shown brush's light is laid out at once (the pool, waited for) and its slot written in
+  the frame it changes, never drawn from nothing; a hidden or staged one's on the pool (`postLayouts`/`takeLayouts`:
+  its faces copied, the styles' levels and vr_brush_shade taken at the post, results dropped for a brush gone or
+  changed), its slot within `vr_brush_upload_ms` a frame. The job is waited for before a world goes (mem::Reset).
+- **Swaps** (`brushes::Swap`: swapBegin, swapPrepare, swapCommit, swapDrop): the cut (`deform::cutSwap`/`cutCommit`)
+  and both merges (`mergeSwap`/`mergeCommit`) prepare their new brushes as staged entries (registry.staged: model
+  built, light, slot written; no model, no entity, their own revision count so editSerial is unchanged), then remove
+  and make in one frame (`install`: the entry moved in, its entity placed, its bake queued). Ids: remove-all-then-
+  create-each's, checked against the lowest free id at the commit; otherwise the plain create.
+- **Box3D** (`vr_box3d_carve.cpp`): the carved mesh is taken once the pool made it, never waited for (vrstart: 70 ms).
+- **Quest 3:** worst carve frame 3-10 ms (was 9-27); what is left over budget is the rubble's first model of a texture
+  (gl_mesh.c's pool upload, the same whole copy: 3-360 ms). ROUND28 "geomodquest" has the table.
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 

@@ -86,4 +86,8 @@ bool loadFx(savefx::Reader& r, float shift);
 [[nodiscard]] za::U64 damageHash();
 [[nodiscard]] int     damagedCount();
 int                   testDamage(const glm::vec3& at, int n);
+// geomodphys (vr_carvedecor.hpp): the webs left out because a carve took an anchor's surface; the webs (all, and the
+// shown) within r of p, the first's centre (vr_geomodphys_test).
+[[nodiscard]] za::U32 carvedWebsLeftOut();
+void                  websNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* first = nullptr);
 } // namespace qvr::ambwebs

@@ -33,6 +33,7 @@
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 
 namespace qvr::geomod
 {
@@ -50,7 +51,7 @@ struct State
     za::Vector<int>        promoted; // the world brushes promoted (by any box)
     int                    bedrockCount = 0, skyCount = 0;
     double                 classifyMs = 0.0;
-    unsigned               version    = 1; // the renderer's upload (vr_worldholes.cpp)
+    unsigned               version    = 1; // the renderer's upload (vr_geomod_draw.cpp)
 };
 State state; // seat-shared: the server's world carved (one world)
 
@@ -776,6 +777,104 @@ void fitFaces(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brus
     return f;
 }
 
+// geomodvoid: the map's box (the world model's bounds: every brush of the map inside it, every room). Nothing outside
+// it is ever carved: the world's pieces are promoted within it alone, and a region's part outside it is made bedrock
+// (outsidePieces), whatever world brush is there or none (the recovered brushes stop 64 units out: past them a carve
+// emptied the void's own leaf, and a tunnel through a breakable leaf reaching the map's edge opened onto nothing).
+// False: no world.
+bool mapBox(glm::dvec3& lo, glm::dvec3& hi)
+{
+    const qmodel_t* m = world();
+    if (!m || m->numsubmodels <= 0 || !m->submodels)
+    {
+        return false;
+    }
+    const dmodel_t& w = m->submodels[0];
+    lo                = glm::dvec3{w.mins[0], w.mins[1], w.mins[2]};
+    hi                = glm::dvec3{w.maxs[0], w.maxs[1], w.maxs[2]};
+    return true;
+}
+
+// Brush `b` less the earlier boxes (what they promoted is there already: the regions compose) into `out`.
+void lessEarlierBoxes(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out)
+{
+    glm::dvec3 plo{}, phi{};
+    out.clear();
+    out.pushBack(b);
+    if (!brushes::bounds(b, plo, phi))
+    {
+        return;
+    }
+    za::Vector<brushes::Brush> next;
+    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
+    {
+        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        {
+            continue;
+        }
+        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
+        next.clear();
+        for (const brushes::Brush& part : out)
+        {
+            for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
+            {
+                next.pushBack(piece);
+            }
+        }
+        out = next;
+    }
+}
+
+// The bedrock lo..hi holds outside the map's box (each face `rockTex`, world-aligned; less the earlier boxes) into
+// `out`: the region less the map's box as slabs, one each side it passes. How many.
+int outsidePieces(const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
+{
+    glm::dvec3 mlo{}, mhi{};
+    if (!mapBox(mlo, mhi))
+    {
+        return 0;
+    }
+    const za::SizeT            before = out.size();
+    glm::dvec3                 rlo = lo, rhi = hi; // (what is left to cut slabs from)
+    za::Vector<brushes::Brush> parts;
+    const auto                 slab = [&](const glm::dvec3& slo, const glm::dvec3& shi)
+    {
+        if (shi.x - slo.x < 0.5 || shi.y - slo.y < 0.5 || shi.z - slo.z < 0.5)
+        {
+            return;
+        }
+        lessEarlierBoxes(brushes::box(slo, shi, rockTex), rockTex, parts);
+        for (brushes::Brush& piece : parts)
+        {
+            for (brushes::Face& f : piece.faces)
+            {
+                q_strlcpy(f.texture, rockTex, sizeof(f.texture));
+                brushes::defaultAlignment(f);
+            }
+            piece.group = bedrockGroup;
+            out.pushBack(ZA_MOVE(piece));
+        }
+    };
+    for (int a = 0; a < 3; ++a)
+    {
+        if (rlo[a] < mlo[a])
+        {
+            glm::dvec3 shi = rhi;
+            shi[a]         = za::min(mlo[a], rhi[a]);
+            slab(rlo, shi);
+            rlo[a] = za::min(mlo[a], rhi[a]);
+        }
+        if (rhi[a] > mhi[a])
+        {
+            glm::dvec3 slo = rlo;
+            slo[a]         = za::max(mhi[a], rlo[a]);
+            slab(slo, rhi);
+            rhi[a] = za::max(mhi[a], rlo[a]);
+        }
+    }
+    return static_cast<int>(out.size() - before);
+}
+
 // The world brushes meeting a box (the sky's left out): promoted there.
 void brushesIn(const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<int>& out)
 {
@@ -813,8 +912,8 @@ void addPromoted(int i)
     state.promoted.pushBack(i);
 }
 
-// World brush i's pieces inside lo..hi (clipped to the box, split by the world's looks, less the earlier boxes,
-// fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
+// World brush i's pieces inside lo..hi (clipped to the box and the map's, split by the world's looks, less the earlier
+// boxes, fitted to a brush's planes) into `out`; how many of them are bedrock. Pure data: any thread (promote's pool).
 int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rockTex, za::Vector<brushes::Brush>& out)
 {
     brushes::Brush b;
@@ -825,8 +924,19 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     {
         return 0;
     }
-    // Clipped to the box (the cut faces inside the solid: the brush's main texture).
-    for (const deform::FacetPlane& f : boxFacets(lo, hi))
+    // Clipped to the box and the map's box (outside it: outsidePieces' bedrock), the cut faces inside the solid the
+    // brush's main texture.
+    glm::dvec3 clo = lo, chi = hi, mlo{}, mhi{};
+    if (mapBox(mlo, mhi))
+    {
+        clo = glm::max(clo, mlo);
+        chi = glm::min(chi, mhi);
+    }
+    if (clo.x >= chi.x || clo.y >= chi.y || clo.z >= chi.z)
+    {
+        return 0;
+    }
+    for (const deform::FacetPlane& f : boxFacets(clo, chi))
     {
         b = deform::clipKeepInside(b, f.n, f.d, tex);
         if (b.faces.empty())
@@ -841,28 +951,16 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     }
     // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
     // regions compose).
-    za::Vector<brushes::Brush> parts, next;
-    splitByLooks(b, tex, parts, 0);
-    for (brushes::Brush& part : parts)
+    za::Vector<brushes::Brush> looks, parts, less;
+    splitByLooks(b, tex, looks, 0);
+    for (brushes::Brush& look : looks)
     {
-        textureFaces(part);
-    }
-    for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
-    {
-        if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
+        textureFaces(look);
+        lessEarlierBoxes(look, tex, less);
+        for (brushes::Brush& piece : less)
         {
-            continue;
+            parts.pushBack(ZA_MOVE(piece));
         }
-        const za::Vector<deform::FacetPlane> facets = boxFacets(state.boxes[k], state.boxes[k + 1]);
-        next.clear();
-        for (const brushes::Brush& part : parts)
-        {
-            for (const brushes::Brush& piece : deform::decomposeChunk(part, facets, tex))
-            {
-                next.pushBack(piece);
-            }
-        }
-        parts = next;
     }
     const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
     const char* rockLook = rock ? rockTex : nullptr; // (geomodC: every bedrock face one dark rock)
@@ -918,7 +1016,8 @@ struct Staged
     za::Vector<int>                        ids; // made so far (hidden)
     brushes::Journal                       log; // ... as made (the record's)
     int                                    bedrock{0}, frames{0};
-    double                                 ms{0.0}; // the main thread's time in it
+    int                                    waits{0}; // frames the made pieces waited for their slots (geomodquest)
+    double                                 ms{0.0};  // the main thread's time in it
 };
 Staged staged; // seat-shared: the server's promote (one world)
 
@@ -927,6 +1026,16 @@ Staged staged; // seat-shared: the server's promote (one world)
 void prepare()
 {
     startClassify();
+}
+
+bool enabled()
+{
+    return vr_geomod.value != 0.f;
+}
+
+bool classified()
+{
+    return preparing.job.valid() || !state.kind.empty();
 }
 
 bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
@@ -1024,6 +1133,7 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             }
         }
         g.each.clear();
+        g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
     }
     const double          t0 = Sys_DoubleTime();
     const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)
@@ -1051,8 +1161,24 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
             return false;
         }
     }
-    // All made: shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come,
-    // the collision's carve, the PVS's openings).
+    // All made, shown once each one's slot is written (geomodquest: their light laid out on the pool, their slots a
+    // budget a frame; a second at 72 Hz at most, or a save's flush: now).
+    for (const int id : g.ids)
+    {
+        if (!brushes::ready(id))
+        {
+            if (budgetMs < 1e9 && ++g.waits <= 72)
+            {
+                g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+                ++g.frames;
+                return false;
+            }
+            brushes::settle();
+            break;
+        }
+    }
+    // Shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come, the
+    // collision's carve, the PVS's openings).
     for (const int id : g.ids)
     {
         brushes::show(id);
@@ -1174,6 +1300,83 @@ bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi)
         {
             return true;
         }
+    }
+    return false;
+}
+
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16])
+{
+    out[0] = '\0';
+    if (!serverReady())
+    {
+        return false;
+    }
+    // A runtime brush's face first (a promoted piece, a chunk): on its plane, facing the same way, `at` within it.
+    bool found = false;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (found)
+        {
+            return;
+        }
+        const brushes::Face* on = nullptr;
+        for (const brushes::Face& f : b.faces)
+        {
+            const double s = glm::dot(f.normal, at) - f.dist;
+            if (s > 1.0)
+            {
+                return; // (outside the brush)
+            }
+            if (s > -1.0 && glm::dot(f.normal, normal) > 0.99)
+            {
+                on = &f;
+            }
+        }
+        if (on && on->texture[0])
+        {
+            q_strlcpy(out, on->texture, sizeof(out));
+            found = true;
+        }
+    });
+    if (found)
+    {
+        return true;
+    }
+    // The world's own surface there: on its plane, facing the same way, `at` within its polygon (an L of two looks on
+    // one plane: their bounds overlap); else the first whose bounds hold it.
+    const qmodel_t* m        = world();
+    const Surf*     fallback = nullptr;
+    for (const Surf& s : usableSurfaces())
+    {
+        if (glm::dot(s.normal, normal) <= 0.99 || za::abs(glm::dot(s.normal, at) - s.dist) >= 1.0 ||
+            at.x < s.mins.x - 1.0 || at.y < s.mins.y - 1.0 || at.z < s.mins.z - 1.0 || at.x > s.maxs.x + 1.0 ||
+            at.y > s.maxs.y + 1.0 || at.z > s.maxs.z + 1.0)
+        {
+            continue;
+        }
+        fallback      = fallback ? fallback : &s;
+        int       pos = 0, neg = 0;
+        const int n = s.s->numedges;
+        for (int k = 0; k < n; ++k)
+        {
+            const int        i0 = m->surfedges[s.s->firstedge + k], i1 = m->surfedges[s.s->firstedge + (k + 1) % n];
+            const float*     va = m->vertexes[i0 >= 0 ? m->edges[i0].v[0] : m->edges[-i0].v[1]].position;
+            const float*     vb = m->vertexes[i1 >= 0 ? m->edges[i1].v[0] : m->edges[-i1].v[1]].position;
+            const glm::dvec3 a{va[0], va[1], va[2]}, b{vb[0], vb[1], vb[2]};
+            const double     side = glm::dot(glm::cross(b - a, at - a), s.normal);
+            pos += side > 0.5 ? 1 : 0;
+            neg += side < -0.5 ? 1 : 0;
+        }
+        if (pos == 0 || neg == 0)
+        {
+            q_strlcpy(out, texOf(*s.s)->name, sizeof(out));
+            return true;
+        }
+    }
+    if (fallback)
+    {
+        q_strlcpy(out, texOf(*fallback->s)->name, sizeof(out));
+        return true;
     }
     return false;
 }

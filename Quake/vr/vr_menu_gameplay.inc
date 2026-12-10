@@ -2,6 +2,12 @@
 // blood feedback, parry, stamina, batting, the Survival Arena's waves. Part of vr_menu.cpp (included where it was: the
 // same translation unit, so its anonymous namespace).
 
+// The Destructible World rows under its switch (geomodflag): greyed while the switch is off, saying why.
+[[nodiscard]] const char* geomodOffWhy()
+{
+    return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World (Experimental) above first.";
+}
+
 [[nodiscard]] za::Vector<Item> pageGameplay()
 {
     return {
@@ -19,12 +25,61 @@
         header("Feel"),
         row(opt::vr_explosion_rumble),
         row(opt::vr_heartbeat),
-        header("Destructible Walls"),
-        row(opt::vr_geomod_explosions),
-        row(opt::vr_geomod_explosion_scale),
-        row(opt::vr_geomod_roughness),
-        row(opt::vr_geomod_rubble),
-        row(opt::vr_geomod_rubble_amount),
+        header("Destructible World"),
+        row(opt::vr_geomod),
+        row(opt::vr_geomod_explosions).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_explosion_scale).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_roughness).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
+        open("Explosion Strength", pageIndex(pageGeomodKinds))
+            .help("How big a crater each kind of explosion blows: your rockets and grenades, the plasma gun, enemy "
+                  "rockets, ogre grenades, vore balls, barrels, Arcane Dimensions' blasts.")
+            .unavailableBecause(geomodOffWhy()),
+        open("Materials", pageIndex(pageGeomodMaterials))
+            .help("How much each material gives, read off the wall's texture: metal less, dirt more.")
+            .unavailableBecause(geomodOffWhy()),
+    };
+}
+
+// geomodkinds (vr_blastkinds.hpp): each kind of explosion's crater size, greyed while the destructible world is off.
+[[nodiscard]] za::Vector<Item> pageGeomodKinds()
+{
+    const char* why = geomodOffWhy();
+    return {
+        header("Yours"),
+        row(opt::vr_blastkind_rocket).unavailableBecause(why),
+        row(opt::vr_blastkind_grenade).unavailableBecause(why),
+        row(opt::vr_blastkind_plasma).unavailableBecause(why),
+        header("Enemies and the World"),
+        row(opt::vr_blastkind_enemy_rocket).unavailableBecause(why),
+        row(opt::vr_blastkind_ogre_grenade).unavailableBecause(why),
+        row(opt::vr_blastkind_vore).unavailableBecause(why),
+        row(opt::vr_blastkind_barrel).unavailableBecause(why),
+        row(opt::vr_blastkind_other).unavailableBecause(why),
+        header("Arcane Dimensions"), // AD support
+        row(opt::vr_blastkind_ad_rocket).unavailableBecause(why),
+        row(opt::vr_blastkind_ad_grenade).unavailableBecause(why),
+        row(opt::vr_blastkind_ad_plasma).unavailableBecause(why),
+        row(opt::vr_blastkind_ad_other).unavailableBecause(why),
+    };
+}
+
+// geomodkinds (vr_blastkinds.cpp materialPatterns): the walls' materials' multipliers, greyed while the destructible
+// world is off (and the sliders while Materials Matter is).
+[[nodiscard]] za::Vector<Item> pageGeomodMaterials()
+{
+    const char* why    = geomodOffWhy();
+    const char* matWhy = why ? why : vr_blastmat.value == 0.f ? "Turn on Materials Matter above first." : nullptr;
+    return {
+        row(opt::vr_blastmat).unavailableBecause(why),
+        header("Multipliers"),
+        row(opt::vr_blastmat_metal).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_stone).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_brick).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_rock).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_wood).unavailableBecause(matWhy),
+        row(opt::vr_blastmat_dirt).unavailableBecause(matWhy),
     };
 }
 

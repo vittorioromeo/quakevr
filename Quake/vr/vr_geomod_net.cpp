@@ -5,6 +5,7 @@
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
+#include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -22,6 +23,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "host.h"
 #include "vr_api.h"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -38,6 +41,7 @@
 #include "vr_protocol.hpp"
 #include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
+#include "vr_trace.hpp"
 #include "vr_geomod_net.hpp"
 
 namespace qvr::geomodnet
@@ -797,15 +801,48 @@ void resend_f()
 
 // vr_geomod_net <hash | stats | mismatch | predict 0/1>: the carved world's pieces' hash (the server's, a replica's),
 // the records sent and the world pieces sent or held back as entities (each slot's), a replica's replays; mismatch: the
-// next replay's checksum made wrong (the fallback's test); predict 0: a replica's prediction meets the compiled world
-// (the test's red run).
+// next replay's checksum made wrong (the fallback's test); predict 0: a replica's prediction and traces meet the
+// compiled world (the test's red run); aim x y z yaw: this client's own aiming traces 256 along the yaw from x y z
+// (geomodcltrace: how far the map as compiled lets a line go, the teleport's box and the crosshair's point as they
+// trace it, a hand's line: worldtrace's, through the carved world).
 QVR_DEBUG_CMD void net_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "stats";
     if (!q_strcasecmp(what, "predict"))
     {
         predictOff = Cmd_Argc() > 2 && Q_atoi(Cmd_Argv(2)) == 0;
-        Con_Printf("geomodnet: the prediction meets the carved world: %s\n", predictOff ? "off" : "on");
+        Con_Printf("geomodnet: the prediction and the client's traces meet the carved world: %s\n",
+                   predictOff ? "off" : "on");
+        return;
+    }
+    if (!q_strcasecmp(what, "aim"))
+    {
+        if (Cmd_Argc() < 6 || !cl.worldmodel)
+        {
+            Con_Printf("vr_geomod_net aim <x> <y> <z> <yaw>: needs a map\n");
+            return;
+        }
+        constexpr float reach = 256.f;
+        const float     yaw   = glm::radians(Q_atof(Cmd_Argv(5)));
+        const glm::vec3 from{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
+        const glm::vec3 to = from + glm::vec3{za::cos(yaw), za::sin(yaw), 0.f} * reach;
+        trace_t         compiled;
+        ZA_MEMSET(&compiled, 0, sizeof(compiled));
+        compiled.fraction = 1.f;
+        compiled.allsolid = true;
+        vec3_t a{from.x, from.y, from.z}, b{to.x, to.y, to.z};
+        VectorCopy(b, compiled.endpos);
+        SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, a, b, &compiled);
+        // (vr_teleport.cpp's box and vr_crosshair.cpp's point, by worldtrace::move as they call it)
+        const auto  tele  = worldtrace::move(from, {-6.f, -6.f, -12.f}, {6.f, 6.f, 12.f}, to, MOVE_NORMAL);
+        const auto  xhair = worldtrace::move(from, glm::vec3{0.f}, glm::vec3{0.f}, to, MOVE_NOMONSTERS);
+        const float hand  = worldtrace::line(from, to);
+        Con_Printf("geomodnet_aim: compiled=%.1f tele=%.1f xhair=%.1f hand=%.1f boxes=%d\n",
+                   static_cast<double>(compiled.fraction * reach),
+                   static_cast<double>(tele ? tele->fraction * reach : -1.f),
+                   static_cast<double>(xhair ? xhair->fraction * reach : -1.f),
+                   static_cast<double>(hand * reach),
+                   geomod::boxCount());
         return;
     }
     if (!q_strcasecmp(what, "mismatch"))
@@ -994,9 +1031,9 @@ void noteLoaded()
 
 void serverFrame()
 {
-    if (!sv.active)
+    if (!sv.active || (!geomod::enabled() && server.history.empty()))
     {
-        return;
+        return; // (the destructible world off and nothing carved, nor loaded carved: no QVR_SVC_GEOMOD at all)
     }
     const int n = za::min(svs.maxclients, maxSlots);
     for (int i = 0; i < n; ++i)
@@ -1178,8 +1215,11 @@ void ask()
         return;
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, "vr_geomod_replica");
-    geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
+    MSG_WriteString(&cls.message, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    if (geomod::enabled())
+    {
+        geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
+    }
 }
 
 void addToScene()
@@ -1223,7 +1263,12 @@ void addToScene()
 
 bool clientTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
 {
-    if (sv.active || geomod::boxCount() == 0 || predictOff)
+    return !sv.active && worldTrace(start, mins, maxs, end, trace);
+}
+
+bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
+{
+    if (geomod::boxCount() == 0 || (predictOff && !sv.active))
     {
         return false;
     }

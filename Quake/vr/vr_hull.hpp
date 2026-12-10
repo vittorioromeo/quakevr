@@ -212,6 +212,11 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
 // The next carve's pieces made on the job pool (geomodperf3: a crater's promote, over its frames): setCarved with the
 // same lists takes them (with others, or none posted, it makes its own there as before).
 void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// The carve for the navmesh (vr_nav.cpp, geomodnav: the tiles a carve reaches built again from the carved world):
+// `removed` [world brush, as navSolids(0, ...)'s first ones]: 1 for each the boxes took a part of; their pieces outside
+// the boxes appended as brushes (planes as navSolids'). The pieces inside the boxes are the world's runtime brushes
+// (vr_geomod.hpp). False, `removed` empty: nothing carved, or no server map. Main thread.
+bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes);
 // Whether the box lo..hi meets a carved box (cheap: SV_Move asks it for every world trace).
 [[nodiscard]] bool carvedReach(const glm::vec3& lo, const glm::vec3& hi);
 // The world's trace with the carve (Quake 2's box sweep against its brushes, Quake's trace results; a zero-length move

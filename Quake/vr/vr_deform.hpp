@@ -16,15 +16,9 @@ namespace qvr::deform
 {
 
 // Registers the experiment's commands: vr_test_chunkwall, vr_test_carve_sphere, vr_test_carve_capsule,
-// vr_test_carve_cylinder, vr_test_carve_world.
+// vr_test_carve_cylinder, vr_test_carve_world. The carves refuse, saying so, while the destructible world is off
+// (vr_geomod 0, geomod::enabled). (The explosions' carve: vr_blastcarve.hpp, the chunks cut with the world.)
 void registerCommands();
-
-// Cuts a sphere out of the world's destructible chunks at `origin` (world space) -- the explosions' carve, called
-// where a blast happens (the game's T_RadiusDamage). The radius is vr_deform_explosion_radius (0 or less: nothing is
-// carved, the code path is off); the cut is the same one the commands make (CSG tessellation, DEFORMATION.md §4). A
-// no-op without a local game. The blast's sphere is recorded in the world-holes registry too (vr_worldholes.hpp);
-// `carveChunks` false: only that (the carved world's explosion, vr_blastcarve.hpp, cuts the chunks with the world).
-void carveSphereAt(const glm::vec3& origin, bool carveChunks = true);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The carve shapes and the CSG (DEFORMATION.md §4), shared with the carved world (vr_geomod.cpp).
@@ -99,10 +93,17 @@ struct CutWork
     za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
     char                                   fallback[16]; // (a chunk without faces: the current texture)
     za::U32                                serial{0};    // brushes::editSerial() at the gather
+    brushes::Swap                          swap;         // the chunks removed, the pieces made (cutSwap's)
+    bool                                   swapSet{false};
 };
 void cutGather(const Carve& s, CutWork& w);
 void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w);
 int  cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
+// geomodquest: cutApply in two parts, the pieces prepared between them (brushes::swapBegin, swapPrepare): cutSwap sets
+// the swap (false: refused, the pieces would not fit: said), cutCommit makes it (gathered, solved and set again first
+// if a brush changed since; piecesOut -1: refused then) and returns the chunks cut.
+bool cutSwap(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w);
+int  cutCommit(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
 
 // The last vr_test_carve_world's shape and the point it was aimed at (the crosshair's: crosshair::target); false: none
 // this session (the self-test's aim phase).

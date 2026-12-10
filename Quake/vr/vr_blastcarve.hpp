@@ -1,7 +1,8 @@
 // vr_blastcarve.hpp -- the carved world's explosions (Path 3 stage C, docs/vr-port/DEFORMATION.md): every blast the game
 // routes through T_RadiusDamage (a rocket's, a grenade's, an exploding box's, a monster's) next to a wall, floor or
 // ceiling of the map's own -- or the destructible chunks, or a crater's own pieces -- carves a rough crater there
-// (vr_geomod_explosions; its radius from the blast's damage times vr_geomod_explosion_scale, clamped). Never in a wall
+// (vr_geomod_explosions; its radius from the blast's damage times vr_geomod_explosion_scale, its kind's strength and
+// its wall's material's multiplier -- vr_blastkinds.hpp -- clamped). Never in a wall
 // with sky in it, nor on a door, lift or other brush model (the blast's surface is one of theirs: nothing).
 //
 // The crater is convex (the CSG's one tool, vr_deform.cpp): a polyhedron of 14-26 facets round a sphere squashed
@@ -21,6 +22,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "progs.h"
+#include "vr_blastkinds.hpp"
 #include "vr_deform.hpp"
 
 namespace qvr::blastcarve
@@ -40,8 +42,9 @@ struct Plan
 // The crater of a blast whose surface point is `hit` (facing `normal`): deterministic in its arguments.
 [[nodiscard]] Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double roughness);
 
-// The crater radius a blast of `damage` gets (vr_geomod_explosion_scale, clamped by the tunables); 0: too small.
-[[nodiscard]] double radiusFor(float damage);
+// The crater radius a blast of `damage` gets (vr_geomod_explosion_scale, its kind's strength and its wall's material:
+// vr_blastkinds.hpp; clamped by the tunables); 0: too small.
+[[nodiscard]] double radiusFor(float damage, Kind kind = Kind::Other, Material material = Material::Unknown);
 
 // What a blast did.
 enum class Outcome : int
@@ -57,10 +60,21 @@ enum class Outcome : int
 };
 [[nodiscard]] const char* outcomeName(Outcome o);
 
+// Where a blast came from (geomodkinds): its kind (Count: read off the inflictor, kindOf), whether through Arcane
+// Dimensions' own radius damage (its unknown blasts AdOther), and its centre when not the inflictor's origin (AD's
+// brush-model inflictors: their middle).
+struct Source
+{
+    Kind      kind{Kind::Count};
+    bool      ad{false};
+    bool      hasOrigin{false};
+    glm::vec3 origin{0.f};
+};
+
 // T_RadiusDamage's blast: at its `inflictor` (its origin, the way it flew: its velocity), `damage`; `ignore` the
-// entity it hit (a rocket's `other`; the world, or null). Also the world-holes record (deform::carveSphereAt; off,
-// that alone: nothing is carved). The server's VM current.
-Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore);
+// entity it hit (a rocket's `other`; the world, or null). Off (vr_geomod 0, or vr_geomod_explosions 0): nothing is
+// carved. The server's VM current.
+Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Source& from = {});
 
 // The world pieces meeting lo..hi merged where two make one convex brush with the same looks (the originals removed,
 // the merged made); how many brushes fewer. A crater's step before and after its cut; a remote client's replay of it
@@ -69,10 +83,12 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 
 // Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
 void serverFrame();
-// Every queued crater carved now (the self-test).
+// Every queued crater carved now (the self-test; a save, VR_GeomodBeforeSave: geomodsave).
 void flush();
 // Craters queued, not done yet (the perf test waits on none).
 [[nodiscard]] int pending();
+// The first queued crater's step (0 Stage .. 5 Settle: vr_blastcarve.cpp's Step); -1: none queued (the save test's).
+[[nodiscard]] int pendingStep();
 
 struct Stats
 {
@@ -87,6 +103,12 @@ struct Stats
     // geomodperf3: the most server frames from a blast to its hole (the cut shown) since the reset, the last one's, and
     // the cuts and merges whose pool work was done again on the main thread (a brush changed meanwhile).
     int holeFrames = 0, lastHoleFrames = 0, redone = 0;
+    // geomodkinds: the last blast that found its surface -- its kind, its wall's texture and material, its radius.
+    Kind      lastKind{Kind::Other};
+    Material  lastMaterial{Material::Unknown};
+    char      lastTexture[16]{};
+    double    lastRadius = 0.0;
+    glm::vec3 lastHit{0.f}; // (its surface's point)
 };
 [[nodiscard]] const Stats& stats();
 void                       resetStats();

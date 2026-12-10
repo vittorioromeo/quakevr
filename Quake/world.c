@@ -717,13 +717,8 @@ int SV_PointContents (vec3_t p)
 {
 	int		cont;
 
-	// QVR BEGIN: a blast-carved sphere's inside is empty space -- the renderer discards the world's fragments there
-	// (vr/vr_worldholes.cpp), so the hole is passable to the body as well as to the eye. (Water or lava a sphere
-	// swallowed reads empty too: the surface there is not carved, a later polish.)
-	if (VR_WorldHolesAt (p))
-		return CONTENTS_EMPTY;
-	// The carved world (vr/vr_geomod.cpp): inside a promoted box the world is its promoted brushes and what is left of
-	// its own; the crater is empty.
+	// QVR BEGIN: the carved world (vr/vr_geomod.cpp): inside a promoted box the world is its promoted brushes and what
+	// is left of its own; the crater is empty. (No box, vr_geomod 0's case: nothing done.)
 	if (VR_GeomodPointContents (p, &cont))
 		return cont;
 	// QVR END
@@ -1255,104 +1250,6 @@ SV_Move
 */
 static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned);
 
-/*
-==================
-SV_MoveHoles
-
-QVR: the blast-carved walls' pass-through (vr/vr_worldholes.cpp). A trace that stopped on the static world -- the
-renderer discards the carved spheres' fragments, but the collision hull still stands there -- walks the crater with
-the spheres' analytic reach (Q3's box test: the crater under the box's footprint, capped by the wall's probed
-thickness), never re-tracing the un-carved hull. Doors, props and bodies are not carved (the walk's thickness probe
-reads the world hull only), so only a world hit (edict 0) walks. Passable: the move resumes a fresh trace from
-strictly behind the wall, where the hull is genuinely open, and the two merge (the fraction rescaled over the whole
-move); the hole swallowing the move's whole rest completes it. Blocked: the trace is set in place at the crater's
-contact. A buried box (startsolid) sitting in a crater's region -- inside a sphere, or near one by its own reach --
-is let through (the hull is never carved, so a box sliding out of a crater reads buried even at its mouth); only one
-buried far from every sphere is genuinely stuck. Capped: chained holes resume in turn. Main thread only (SV_Move):
-the walk builds its carve record from the trace's exact hit and probes the wall's thickness, so nothing is cached.
-==================
-*/
-static trace_t SV_MoveHoles (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, trace_t trace)
-{
-	vec3_t	dir, exitNormal, resume, centre, mid;
-	float	len, resumeDist, stopDist;
-	int		iter, res, i;
-
-	VectorSubtract (end, start, dir);
-	len = VectorNormalize (dir);
-	if (len <= 0.f)
-		return trace; // a point move: nowhere to walk
-
-	for (iter = 0; iter < 4; ++iter)
-	{
-		trace_t	r;
-
-		if (trace.startsolid || trace.allsolid)
-		{	// the box is buried. The hull is never carved, so a box sliding out of a crater reads buried even at
-			// its mouth -- its centre just outside the sphere, its body still in the lip hull -- and a stepwise
-			// pass-through leaves it there each tick, frozen: so near a sphere (within its own reach beyond the
-			// centre) the move is let through, and so is one wholly inside a sphere. Only a box buried far from
-			// every sphere is genuinely stuck, and its trace is left as it is.
-			trace_t	pass;
-			float	he[3], reach;
-			for (i = 0; i < 3; ++i)
-			{
-				mid[i] = (mins[i] + maxs[i]) * 0.5f;
-				he[i]  = (maxs[i] - mins[i]) * 0.5f;
-			}
-			VectorAdd (start, mid, centre);
-			reach = VectorNormalize (he); // the box's half-diagonal: how far its body reaches beyond its centre
-			if (!VR_WorldHolesAt (centre) && !VR_WorldHolesNear (centre, reach))
-				return trace; // buried far from every sphere: genuinely embedded, leave the trace as it is
-			memset (&pass, 0, sizeof (pass));
-			pass.fraction = 1.f;
-			VectorCopy (end, pass.endpos);
-			return pass;
-		}
-
-		if (trace.fraction >= 1.f || trace.ent != EDICT_NUM (0))
-			return trace; // nothing hit, or not the static world: doors, props and bodies are never carved
-
-		res = VR_WorldHolesWalk (start, mins, maxs, end, trace.fraction, trace.endpos,
-			trace.plane.normal, trace.plane.dist, exitNormal, &resumeDist, &stopDist);
-		if (res < 0)
-			return trace; // not a carved wall, or blocked at the hit: leave the caller's trace as it is
-
-		if (res == 1)
-		{
-			if (resumeDist >= len)
-			{	// the hole swallows the move's whole rest: it completes through it
-				trace_t	pass;
-				memset (&pass, 0, sizeof (pass));
-				pass.fraction = 1.f;
-				VectorCopy (end, pass.endpos);
-				return pass;
-			}
-			VectorMA (start, resumeDist, dir, resume);
-			r = SV_MoveRun (resume, mins, maxs, end, type, passedict, NULL, NULL);
-			if (r.startsolid || r.allsolid)
-				return trace; // the box does not fit past the wall: blocked, as before
-			if (r.fraction >= 1.f)
-				return r; // the move goes through: nothing was met past the hole
-			trace = r;
-			trace.fraction = (resumeDist + r.fraction * (len - resumeDist)) / len; // rescaled over the whole move
-			// (endpos, plane and ent are the resume's: the hit past the hole; the loop tries the next sphere)
-		}
-		else
-		{	// blocked at the crater's contact: set the trace in place -- never re-trace the un-carved hull
-			trace_t	stop;
-			memset (&stop, 0, sizeof (stop));
-			stop.fraction = stopDist / len;
-			VectorMA (start, stopDist, dir, stop.endpos);
-			VectorCopy (exitNormal, stop.plane.normal);
-			stop.plane.dist = DotProduct (stop.endpos, exitNormal);
-			stop.ent = trace.ent;
-			return stop;
-		}
-	}
-	return trace;
-}
-
 // QVR BEGIN: counted for the profiler; with vr_profile_detail 2, each timed ("trace"); the teleporters' moves
 trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict)
 {
@@ -1366,7 +1263,6 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 		if (vr_profile_fine)
 			VR_ProfileBegin ("trace");
 		trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
-		trace = SV_MoveHoles (start, mins, maxs, end, type, passedict, trace); // QVR: the blast-carved spheres' pass-through
 		if (vr_profile_fine)
 			VR_ProfileEnd ();
 	}

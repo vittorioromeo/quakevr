@@ -113,7 +113,6 @@
 #include "vr_weaponfx.hpp"
 #include "vr_walltorch.hpp"
 #include "vr_weapons.hpp"
-#include "vr_worldholes.hpp"
 #include "vr_worldui.hpp"
 #include "vr_window.hpp"
 #include "vr_wounds.hpp"
@@ -7639,7 +7638,6 @@ extern "C" void VR_SetupViewEntities()
         nav::debugDraw(s.head); // vr_nav_debug
         navfollow::debugDraw(); // vr_nav_debug: vr_nav_follow's path
         hull::holesDebugDraw(s.head, s.headAngles[YAW]); // vr_hull_holes_show
-        worldholes::debugDraw();                         // vr_worldholes_debug
         hitmodel::debugDraw();                           // vr_debug_hits
         ambient::gridDebugDraw(s.head);                  // vr_model_light_grid_show
         hitmodel::zonesDraw();                           // vr_debug_hitzones

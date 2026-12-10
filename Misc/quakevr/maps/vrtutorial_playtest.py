@@ -474,18 +474,6 @@ def g8_fight():
     # (--god --seed 1, the whole run, since 12-06: the gun lay against the corpse and the grip took a limb of it, the
     # door stayed shut and every later gate failed. A second try: what the hand holds (the limb, or the gun if the first
     # try took it) lifted and swung 40 units aside, let go of, and the gun taken again where it lies: testclean, ROUND26)
-    for _ in range(3):
-        c("vr_mock_hand_to main by 0 0 6")
-        w(4)
-    for _ in range(4):
-        c("vr_mock_hand_to main by 0 -10 0")
-        w(4)
-    w(10)
-    let_go("main")
-    w(30)
-    c("vr_mock_hand main 0.2 1.0 -0.3 0 0 0")
-    w(5)
-    take_lying_weapon("main")
     c("vr_status")
     walk(5100, 672, 8, 200)
     c("vr_mock_turn_to 180", "vr_debug_wallbuttons 1")
@@ -1135,7 +1123,7 @@ LINE_CHECKS = [
     ("flashlight_on", r"flashlight: on", "the flashlight switched on"),
     ("grunt_dead", r"spawner r7_spawn: all dead", "the grunt beaten with fists"),
     ("rifle", r"weapon: main hand takes weapon (15|4) ", "the grunt's gun taken by hand"),
-    ("rifle_held", r"(?m)(Grunt's )?Shotgun taken into the main hand, [\d.]+ units from its handle$", "held by its handle (ready to fire)"),
+    ("rifle_held", r"(?m)(Grunt's )?(Shotgun|Burst Rifle) taken into the main hand, [\d.]+ units from its handle$", "held by its handle (ready to fire)"),
     ("swim_button", r'"vr_swim" is "0"', "the Swimming Style panel set to Vanilla (a click on its Swimming row)"),
 ]
 

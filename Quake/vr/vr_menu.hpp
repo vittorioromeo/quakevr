@@ -139,6 +139,9 @@ void forEachSettingRange(za::FunctionRef<void(const struct cvar_s& var, float lo
 // vr_menu_dump [level] [full]: the pages' texts as MD| console lines (the copy review); full: each row's every field
 // too (cvar, range, step, format, extent, level; the settings schema's before/after check).
 void dump_f();
+// vr_menu_row <cvar>...: each row of each cvar, a short line a row: "vr_menu_row: <cvar> on "<page>" \"<label>\" unav
+// <0|1>" (or "... on no page"): the tests' check that a row is where it should be and greyed when it should be.
+void row_f();
 // vr_menu_dump_paths: Search's index (every page and row under the menu roots, whatever Menu Detail shows) as MP|
 // console lines: "MP|<cvar, @page, or empty>|<level>|<page title>|<row label>|<path>". Misc/quakevr/menu_paths.py turns
 // them into Misc/quakevr/menu_paths.txt, which the board maps' scripts read ({menu:...} from a cvar's name).

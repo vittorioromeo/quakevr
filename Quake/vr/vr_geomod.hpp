@@ -9,12 +9,14 @@
 // SV_PointContents). Bedrock: the void's own leaves (hull 0's solid outside the rooms, flood-filled from those reaching
 // the map's bounds through solid that touches no open space) are promoted and drawn but never cut, so a carve into an
 // outer wall ends in a bedrock surface (a dark rock texture, drawn darker still: the bake's vr_brush_bedrock_shade),
-// never the void; every wall a room faces is breakable. The sky's brushes are never promoted. The pieces are sent to
+// never the void; every wall a room faces is breakable. Past the map's box (the world model's bounds) nothing is
+// carved (geomodvoid): a region's part outside it is all bedrock, made where no world brush is, so a tunnel dug toward
+// the map's edge ends on bedrock there. The sky's brushes are never promoted. The pieces are sent to
 // every client past the PVS (a piece behind a wall or inside the compiled world's solid is in no PVS: the crater's back
 // went missing). The map keeps its PVS, opened through the boxes (vr_geomod_vis.cpp): a view in a crater sees what
 // its open leaves see, a room sees the room behind a hole. Saved games keep the boxes (their `// qvrgeo` lines; the
-// pieces are runtime brushes, which saves keep already). A map change empties it. Stage C (the navmesh opened through
-// a crater, explosions, debris): DEFORMATION.md.
+// pieces are runtime brushes, which saves keep already). A map change empties it. The navmesh opens through a carve
+// (vr_nav.cpp: the tiles a box reaches rebuilt from the carved world, NAVMESH.md 26). Explosions, debris: DEFORMATION.md.
 
 #pragma once
 
@@ -69,7 +71,15 @@ void cancelStaged(bool removePieces = false);
 // started on the pool if not made yet, so the map's first blast does not wait for it (0.8 s on vrstart).
 void prepare();
 
-// The promoted boxes (the renderer's discard: vr_worldholes.cpp's buffer), and a count that changes with them.
+// The destructible world's switch (vr_geomod, experimental, off by default; geomodflag): off, nothing carves anew (an
+// explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients -- the
+// game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
+// driven by the boxes alone, so with none they cost nothing; a saved game's boxes are restored either way.
+[[nodiscard]] bool enabled();
+// Whether the map's classification is made or on its way (prepare; the self-test's "nothing at map start" check).
+[[nodiscard]] bool classified();
+
+// The promoted boxes (the renderer's discard: vr_geomod_draw.cpp's buffer), and a count that changes with them.
 [[nodiscard]] int      boxCount();
 void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] unsigned version();
@@ -81,6 +91,10 @@ void                                        setBoxes(const za::Vector<glm::dvec3
 
 // Whether one of the sky's brushes meets lo..hi (an explosion carves no wall with sky in it: vr_blastcarve.cpp).
 [[nodiscard]] bool skyIn(const glm::dvec3& lo, const glm::dvec3& hi);
+
+// The texture of the surface at `at` facing `normal` (out of the solid): a runtime brush's face there (a promoted
+// piece, a chunk), else the world's own surface; false (out empty): none (geomodkinds: the wall's material).
+bool textureAt(const glm::dvec3& at, const glm::dvec3& normal, char (&out)[16]);
 
 // A world brush's kind (the classification: 0 breakable, 1 bedrock, 2 the sky's; -1 none), by its index.
 [[nodiscard]] int kindOf(int worldBrush);

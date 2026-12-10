@@ -870,7 +870,12 @@ QVR_CYCLE_BYNAME(
     {2.f, "Disabled"})
 QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble in your hands.")
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
-// vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp)
+// vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
+// (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
+QVR_TOGGLE_BYNAME(vr_geomod,
+                  "Destructible World (Experimental)",
+                  "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
+                  "shoot and walk through. Off: the world stays as Quake made it (a saved game's craters still load).")
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "
@@ -890,6 +895,108 @@ QVR_TOGGLE_BYNAME(vr_geomod_rubble,
                   "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
                   "puff of dust.")
 QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
+// vr_menu_gameplay.inc: pageGeomodKinds (geomodkinds; vr_blastkinds.hpp): each kind of explosion's crater size
+QVR_SLIDER_BYNAME(vr_blastkind_rocket, "Your Rockets", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Your rockets' craters, times this. 0: they carve nothing.")
+QVR_SLIDER_BYNAME(vr_blastkind_grenade,
+                  "Your Grenades",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Your grenades' craters (and the mission packs' multi- and proximity grenades), times this.")
+QVR_SLIDER_BYNAME(vr_blastkind_plasma, "Plasma Gun", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "The plasma gun's blasts (Dissolution of Eternity), times this.")
+QVR_SLIDER_BYNAME(vr_blastkind_enemy_rocket,
+                  "Enemy Rockets",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Rockets monsters fire (the mission packs' and mods' rocket-firing enemies), times this.")
+QVR_SLIDER_BYNAME(vr_blastkind_ogre_grenade,
+                  "Ogre Grenades",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Ogres' and other monsters' grenades, times this. Their blasts are small: under 1.2x they carve nothing.")
+QVR_SLIDER_BYNAME(vr_blastkind_vore,
+                  "Vore Balls",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "The vores' homing balls, times this. Their blasts are small: under 1.2x they carve nothing.")
+QVR_SLIDER_BYNAME(vr_blastkind_barrel, "Exploding Barrels", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Exploding boxes and fuel tanks, times this.")
+QVR_SLIDER_BYNAME(vr_blastkind_ad_rocket,
+                  "Arcane Dimensions: Rockets",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Arcane Dimensions' rockets (yours and the monsters'), times this.") // AD support
+QVR_SLIDER_BYNAME(vr_blastkind_ad_grenade,
+                  "Arcane Dimensions: Grenades",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Arcane Dimensions' grenades, times this.") // AD support
+QVR_SLIDER_BYNAME(vr_blastkind_ad_plasma,
+                  "Arcane Dimensions: Plasma",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Arcane Dimensions' plasma blasts, times this.") // AD support
+QVR_SLIDER_BYNAME(
+    vr_blastkind_ad_other,
+    "Arcane Dimensions: Other",
+    0.f,
+    3.f,
+    0.05f,
+    "%.2fx",
+    ext(0.f, 6.f),
+    "Arcane Dimensions' other blasts (its exploding breakables, hazards and monsters), times this.") // AD support
+QVR_SLIDER_BYNAME(vr_blastkind_other,
+                  "Other Explosions",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Every other explosion (a discharge in water, a spawn's, a scripted blast), times this.")
+// vr_menu_gameplay.inc: pageGeomodMaterials (geomodkinds; vr_blastkinds.cpp materialPatterns): the walls' materials
+QVR_TOGGLE_BYNAME(
+    vr_blastmat,
+    "Materials Matter",
+    "Walls carve by what they are made of, read off their textures: metal gives less, dirt more. Off: every wall alike.")
+QVR_SLIDER_BYNAME(vr_blastmat_metal,
+                  "Metal",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Metal walls (metal, tech, computer panels, plates, doors, grates): their craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_stone,
+                  "Stone",
+                  0.f,
+                  3.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.f, 6.f),
+                  "Stone walls (stone, marble, tiles, blocks, church and altar stone): their craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_brick, "Brick", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Brick walls: their craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_rock, "Rock", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Natural rock (rock, cliffs, caves): its craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_wood, "Wood", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Wood (planks, crates, bark): its craters times this.")
+QVR_SLIDER_BYNAME(vr_blastmat_dirt, "Dirt", 0.f, 3.f, 0.05f, "%.2fx", ext(0.f, 6.f), "Dirt, ground, grass, mud and sand: their craters times this.")
 
 // vr_menu_gameplay.inc: pageEnemyShoves
 QVR_TOGGLE(vr_enemy_shove,

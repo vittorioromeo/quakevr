@@ -27,13 +27,10 @@
 #include "vr_jobs.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
-#include "vr_worldholes.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_hull.hpp"
 #include "vr_crosshair.hpp"
-#include "cvars/vr_cvars_misc_d.hpp"
-#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_deform.hpp"
 
 namespace qvr::deform
@@ -49,6 +46,17 @@ namespace
         return false;
     }
     return true;
+}
+
+// ... and the destructible world on (vr_geomod; the carve commands refuse while it is off, saying how to turn it on).
+[[nodiscard]] bool carveReady()
+{
+    if (!geomod::enabled())
+    {
+        Con_Printf("deform: the destructible world is off (vr_geomod 0: Advanced Settings > World > Destructible World)\n");
+        return false;
+    }
+    return serverReady();
 }
 
 // Where the player looks: the eye, and the horizontal forward (the wall and the carve face that way).
@@ -536,45 +544,79 @@ void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w)
 
 int cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut)
 {
+    if (!cutSwap(s, facets, w))
+    {
+        piecesOut = -1; // (refused: WorldCarveStats::made -1)
+        return 0;
+    }
+    return cutCommit(s, facets, w, piecesOut);
+}
+
+namespace
+{
+// The swap's lists from the solve: every cut made first, then all of them or none (a chunk removed whose pieces found
+// no room, vr_brush_max, left a hole into what is behind it: geomodB, the world's solid, the far rooms seen through it).
+bool cutLists(CutWork& w)
+{
+    brushes::swapDrop(w.swap);
+    w.swap.remove.clear();
+    w.swap.made.clear();
+    for (za::SizeT k = 0; k < w.chunks.size(); ++k)
+    {
+        for (brushes::Brush& p : w.pieces[k])
+        {
+            w.swap.made.pushBack(ZA_MOVE(p));
+        }
+        w.swap.remove.pushBack(w.chunks[k].id); // the chunk goes either way: contained (no pieces) or cut
+    }
+    w.pieces.clear();
+    w.swapSet = true;
+    if (brushes::count() - static_cast<int>(w.swap.remove.size()) + static_cast<int>(w.swap.made.size()) >
+        brushes::capacity())
+    {
+        Con_Printf("deform: not cut: its %d pieces do not fit (vr_brush_max %d)\n",
+                   static_cast<int>(w.swap.made.size()),
+                   brushes::capacity());
+        w.swapSet = false;
+        return false;
+    }
+    return true;
+}
+} // namespace
+
+bool cutSwap(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w)
+{
     if (w.serial != brushes::editSerial() || w.pieces.size() != w.chunks.size())
     {
         // (a brush made, changed or removed since the gather: gathered and solved again, here)
         cutGather(s, w);
         cutSolve(facets, w);
     }
-    geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
-    // Every cut made first, then all of them or none: a chunk removed whose pieces found no room (vr_brush_max) left a
-    // hole into what is behind it (geomodB: the world's solid, the far rooms seen through it).
-    za::Vector<int>            cutIds;
-    za::Vector<brushes::Brush> made;
-    for (za::SizeT k = 0; k < w.chunks.size(); ++k)
-    {
-        for (brushes::Brush& p : w.pieces[k])
-        {
-            made.pushBack(ZA_MOVE(p));
-        }
-        cutIds.pushBack(w.chunks[k].id);
-    }
-    w.pieces.clear();
+    return cutLists(w);
+}
+
+int cutCommit(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut)
+{
     piecesOut = 0;
-    if (brushes::count() - static_cast<int>(cutIds.size()) + static_cast<int>(made.size()) > brushes::capacity())
+    if (!w.swapSet || w.serial != brushes::editSerial())
     {
-        Con_Printf("deform: not cut: its %d pieces do not fit (vr_brush_max %d)\n",
-                   static_cast<int>(made.size()),
-                   brushes::capacity());
-        piecesOut = -1; // (refused: WorldCarveStats::made -1)
-        return 0;
+        // (a brush made, changed or removed since the swap was set: gathered, solved and set again, here)
+        cutGather(s, w);
+        cutSolve(facets, w);
+        if (!cutLists(w))
+        {
+            piecesOut = -1;
+            return 0;
+        }
     }
-    for (const int id : cutIds)
-    {
-        brushes::remove(id); // the chunk goes either way: contained (no pieces) or cut (the pieces take its place)
-    }
-    for (const brushes::Brush& p : made)
-    {
-        piecesOut += brushes::create(p) != 0 ? 1 : 0;
-    }
+    geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
+    const int           cut = static_cast<int>(w.swap.remove.size());
+    piecesOut               = brushes::swapCommit(w.swap);
     rec.cut(s, facets);
-    return static_cast<int>(cutIds.size());
+    w.swap.remove.clear();
+    w.swap.made.clear();
+    w.swapSet = false;
+    return cut;
 }
 
 namespace
@@ -597,7 +639,7 @@ namespace
 // The shared body of the vr_test_carve_* commands: read the radius (and length), carve the shape, report.
 void carve_f(ShapeKind kind)
 {
-    if (!serverReady())
+    if (!carveReady())
     {
         return;
     }
@@ -748,7 +790,7 @@ void chunkWall_f()
 // on the hit.
 void carveWorld_f()
 {
-    if (!serverReady())
+    if (!carveReady())
     {
         return;
     }
@@ -859,43 +901,6 @@ void registerCommands()
     Cmd_AddCommand("vr_test_carve_capsule", carveCapsule_f);
     Cmd_AddCommand("vr_test_carve_cylinder", carveCylinder_f);
     Cmd_AddCommand("vr_test_carve_world", carveWorld_f);
-}
-
-// The explosions' carve (vr_deform.hpp): a sphere at the blast's point of impact, its radius
-// vr_deform_explosion_radius (0 or less: the carve is off entirely). The same cut the commands make -- silent (a
-// blast is no console command to report from), at detail 2 (the commands' default fidelity). The blast's sphere is
-// also recorded in the world-holes registry (vr_worldholes.hpp), for the existing maps' overlay.
-void carveSphereAt(const glm::vec3& origin, bool carveChunks)
-{
-    const double radius = static_cast<double>(vr_deform_explosion_radius.value);
-    if (radius <= 0.0)
-    {
-        return;
-    }
-    if (!sv.active || !sv.worldmodel)
-    {
-        return; // no local game
-    }
-    // The hybrid's overlay half (vr_worldholes.hpp): the blast also records its sphere in the world's existing
-    // geometry -- the renderer's discard and collision's pass-through (to come) read that registry -- so explosions
-    // crater the maps built before the destructible chunks. Recorded whether or not the carve below finds anything
-    // (an existing map has no chunks to cut).
-    if (vr_worldholes.value != 0.f)
-    {
-        worldholes::add(origin, static_cast<float>(radius));
-    }
-    if (!carveChunks)
-    {
-        return; // (the carved world's explosion cuts the chunks with the world: vr_blastcarve.cpp)
-    }
-    const progs::ServerVm vm; // the server VM made current for the carve, as a console command's is
-    Carve                 s;
-    s.kind   = ShapeKind::Sphere;
-    s.radius = radius;
-    const glm::dvec3 c{static_cast<double>(origin.x), static_cast<double>(origin.y), static_cast<double>(origin.z)};
-    s.a = s.b  = c;
-    int pieces = 0;
-    carve(s, 2, pieces);
 }
 
 } // namespace qvr::deform

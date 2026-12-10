@@ -433,6 +433,7 @@ vr_enemy_drops|1|World|Enemy Weapon Drops|Advanced Settings > World > Enemy Weap
 vr_ammobox_drops|1|World|Ammo Box Weapon Drops|Advanced Settings > World > Ammo Box Weapon Drops
 vr_explosion_rumble|1|World|Explosion Rumble|Advanced Settings > World > Explosion Rumble
 vr_heartbeat|1|World|Low Health Heartbeat|Advanced Settings > World > Low Health Heartbeat
+vr_geomod|1|World|Destructible World (Experimental)|Advanced Settings > World > Destructible World (Experimental)
 vr_geomod_explosions|1|World|Explosions Carve Walls|Advanced Settings > World > Explosions Carve Walls
 vr_geomod_explosion_scale|1|World|Crater Size|Advanced Settings > World > Crater Size
 vr_geomod_roughness|1|World|Crater Roughness|Advanced Settings > World > Crater Roughness
@@ -1979,6 +1980,29 @@ vr_ragdoll|1|Gibs and Corpses|Ragdolls|Advanced Settings > Carrying and Throwing
 |2|Held Object Offsets|Edit the Other Hand's Prop|Advanced Settings > Carrying and Throwing > Held Object Offsets (Held Prop) > Edit the Other Hand's Prop
 @page|2|Held Object Weights||Advanced Settings > Carrying and Throwing > Held Object Weights (Held Prop)
 |2|Held Object Weights|Edit the Other Hand's Prop|Advanced Settings > Carrying and Throwing > Held Object Weights (Held Prop) > Edit the Other Hand's Prop
+@page|1|Explosion Strength||Advanced Settings > World > Explosion Strength
+vr_blastkind_rocket|1|Explosion Strength|Your Rockets|Advanced Settings > World > Explosion Strength > Your Rockets
+vr_blastkind_grenade|1|Explosion Strength|Your Grenades|Advanced Settings > World > Explosion Strength > Your Grenades
+vr_blastkind_plasma|1|Explosion Strength|Plasma Gun|Advanced Settings > World > Explosion Strength > Plasma Gun
+vr_blastkind_enemy_rocket|1|Explosion Strength|Enemy Rockets|Advanced Settings > World > Explosion Strength > Enemy Rockets
+vr_blastkind_ogre_grenade|1|Explosion Strength|Ogre Grenades|Advanced Settings > World > Explosion Strength > Ogre Grenades
+vr_blastkind_vore|1|Explosion Strength|Vore Balls|Advanced Settings > World > Explosion Strength > Vore Balls
+vr_blastkind_barrel|1|Explosion Strength|Exploding Barrels|Advanced Settings > World > Explosion Strength > Exploding Barrels
+vr_blastkind_other|1|Explosion Strength|Other Explosions|Advanced Settings > World > Explosion Strength > Other Explosions
+vr_blastkind_ad_rocket|1|Explosion Strength|Arcane Dimensions: Rockets|Advanced Settings > World > Explosion Strength > Arcane Dimensions: Rockets
+vr_blastkind_ad_grenade|1|Explosion Strength|Arcane Dimensions: Grenades|Advanced Settings > World > Explosion Strength > Arcane Dimensions: Grenades
+vr_blastkind_ad_plasma|1|Explosion Strength|Arcane Dimensions: Plasma|Advanced Settings > World > Explosion Strength > Arcane Dimensions: Plasma
+vr_blastkind_ad_other|1|Explosion Strength|Arcane Dimensions: Other|Advanced Settings > World > Explosion Strength > Arcane Dimensions: Other
+|1|Explosion Strength|Reset This Page|Advanced Settings > World > Explosion Strength > Reset This Page
+@page|1|Materials||Advanced Settings > World > Materials
+vr_blastmat|1|Materials|Materials Matter|Advanced Settings > World > Materials > Materials Matter
+vr_blastmat_metal|1|Materials|Metal|Advanced Settings > World > Materials > Metal
+vr_blastmat_stone|1|Materials|Stone|Advanced Settings > World > Materials > Stone
+vr_blastmat_brick|1|Materials|Brick|Advanced Settings > World > Materials > Brick
+vr_blastmat_rock|1|Materials|Rock|Advanced Settings > World > Materials > Rock
+vr_blastmat_wood|1|Materials|Wood|Advanced Settings > World > Materials > Wood
+vr_blastmat_dirt|1|Materials|Dirt|Advanced Settings > World > Materials > Dirt
+|1|Materials|Reset This Page|Advanced Settings > World > Materials > Reset This Page
 @page|2|Small Gibs||Advanced Settings > Gore > Small Gibs
 vr_smallgibs|2|Small Gibs|Small Gibs|Advanced Settings > Gore > Small Gibs > Small Gibs
 vr_smallgibs_player|2|Small Gibs|From You Too|Advanced Settings > Gore > Small Gibs > From You Too
@@ -6890,6 +6914,8 @@ vr_xr_debug|2|Debug - Profiling and Memory|OpenXR Loader Log|Advanced Settings >
 |2|Debug - Reports|Visor: Long Centre Message|Advanced Settings > Debug > Reports > Visor: Long Centre Message
 |2|Debug - Reports|Visor: Fog Up|Advanced Settings > Debug > Reports > Visor: Fog Up
 vr_flatplay_debug|2|Debug - Reports|Flatscreen Play Print|Advanced Settings > Debug > Reports > Flatscreen Play Print
+vr_flat_wall_memo|2|Debug - Reports|Flatscreen: Wall Search Memo|Advanced Settings > Debug > Reports > Flatscreen: Wall Search Memo
+|2|Debug - Reports|Wall Search Memo Report|Advanced Settings > Debug > Reports > Wall Search Memo Report
 vr_flat_kick_debug|2|Debug - Reports|Show Front Kick Spot|Advanced Settings > Debug > Reports > Show Front Kick Spot
 |2|Debug - Reports|Front Kick Aim Heights|Advanced Settings > Debug > Reports > Front Kick Aim Heights
 |2|Debug - Reports|Flatscreen Reload Report|Advanced Settings > Debug > Reports > Flatscreen Reload Report

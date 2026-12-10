@@ -1,0 +1,10 @@
+# mp_geomod: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". docs1210: a local coop game with a passive bot, the destructible world on, a rocket launcher.
+title Coop with the destructible world on: the bot sees the same craters
+mp coop
+map vrtesthall
+start 0 -288 25 90
+cvar vr_geomod 1
+god
+give "Rocket Launcher" main
+bot passive 96 40 "Shotgun"
+hint Blast a wall with a rocket: the bot (a second player) sees and can walk through the same crater.

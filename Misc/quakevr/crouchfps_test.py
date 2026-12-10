@@ -7,8 +7,11 @@ e3m1 at his save's spot (the Termination Central passage, 1976 -296), -flatscree
           ~1,300 lines three times a frame, and every one meets the world.
 Three of each, interleaved (open, wall, open, wall, ...), 150 frames each after 40 to settle; the profiler's CPU busy
 (vr_profile 1) per phase. Passes when the wall's median is within 50% of the open's (next before the fix: 17 ms against
-4, SV_MoveHoles probing the wall's thickness for every world hit, carved or not: vr_worldholes.cpp buildCarveRecord).
+4, SV_MoveHoles probing the wall's thickness for every world hit, carved or not: vr_worldholes.cpp buildCarveRecord;
+the world holes are removed since, geomodflag).
 A timing test: run it alone (its ratio is taken within one run, so a busy machine slows both phases alike).
+Then (flatsight1, ROUND28) the gun pose's wall searches, kept for the frame: crouched at the wall, still and then turning (it must
+not slow the frame).
 Prints "crouchfps_test: PASS/FAIL <what>" and "crouchfps_test: N passed, M failed"; the run ends on "crouchfps done".
 """
 
@@ -39,6 +42,8 @@ def script():
     for _ in range(ROUNDS):
         for name in ("open", "wall"):
             s += [PHASES[name], "wait40", "vr_profile_dump", "echo crouchfps phase " + name, "wait150", "vr_profile_dump"]
+    s += ["+flatcrouch;%s 0 0 0" % SPOT, "wait60",
+          "+right", "wait20", "-right", "wait10"]
     s += ["-flatcrouch", "echo crouchfps done", "toggleconsole", "quit"]
     return ";".join(s)
 

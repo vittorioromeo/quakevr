@@ -113,6 +113,14 @@ struct Entry
     bool    fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
     bool    rebake{false};
     za::U32 lightSerial{0};
+    // geomodquest: its slot in the brush buffers (any free one, not its id's: a swap's brushes are written beside the
+    // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
+    // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
+    // entity, not in the registry: registry.staged's).
+    int     slot{-1};
+    za::U32 uploaded{0};
+    za::U32 layKey{0};
+    bool    staged{false};
 };
 
 // An edit undone by vr_brush_undo: a brush made (undone: removed), changed or removed (undone: back as it was before).
@@ -141,7 +149,15 @@ struct Registry
     int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
     char texture[16]{};     // the texture new brushes get
     bool loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
-    const qmodel_t* reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
+    const qmodel_t*    reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
+    za::Vector<za::U8> slotUsed;              // geomodquest: the slots taken (by index)
+    za::Vector<int>    slotFreedAt;           // ... the host frame each was let go in (taken again frames later)
+    // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
+    // revision is its own count's: editSerial unchanged until it is made).
+    za::Vector<za::UniquePtr<Entry>> staged;
+    za::Vector<za::U32>              stagedKeys; // (staged's)
+    za::U32                          nextStagedKey{0};
+    za::U32                          stagedRevisions{0x80000000u};
 };
 Registry registry;
 
@@ -210,6 +226,51 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     return registry.entries[static_cast<za::SizeT>(id - 1)].get();
 }
 
+// geomodquest: a free slot taken, -1: none (the map's room: vr_brush_max at its load). The lowest let go at least
+// slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
+// r_brush_runtime.c), else the lowest.
+constexpr int slotRest = 4;
+
+[[nodiscard]] int takeSlot()
+{
+    const int cap = za::max(capacity(), 0);
+    if (static_cast<int>(registry.slotUsed.size()) < cap)
+    {
+        registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
+        registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
+    }
+    int resting = -1;
+    for (int i = 0; i < cap; i++)
+    {
+        const za::SizeT k = static_cast<za::SizeT>(i);
+        if (registry.slotUsed[k])
+        {
+            continue;
+        }
+        if (host_framecount - registry.slotFreedAt[k] < slotRest)
+        {
+            resting = resting < 0 ? i : resting;
+            continue;
+        }
+        registry.slotUsed[k] = 1;
+        return i;
+    }
+    if (resting >= 0)
+    {
+        registry.slotUsed[static_cast<za::SizeT>(resting)] = 1;
+    }
+    return resting;
+}
+
+void freeSlot(int slot)
+{
+    if (slot >= 0 && slot < static_cast<int>(registry.slotUsed.size()))
+    {
+        registry.slotUsed[static_cast<za::SizeT>(slot)]    = 0;
+        registry.slotFreedAt[static_cast<za::SizeT>(slot)] = host_framecount;
+    }
+}
+
 [[nodiscard]] int idFromName(const char* name)
 {
     const za::SizeT n = ZA_STRLEN(modelPrefix);
@@ -245,6 +306,27 @@ void forgetModel(qmodel_t* mod, int id, const glm::vec3& oldLo, const glm::vec3&
     if (oldLo.x <= oldHi.x)
     {
         decals::removeOn(id, oldLo - glm::vec3{2.f}, oldHi + glm::vec3{2.f});
+    }
+}
+
+// The brushes near the box lo..hi (where `e` was or is) baked again: its shadows on them (lo.x > hi.x: none).
+void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
+{
+    if (lo.x > hi.x)
+    {
+        return;
+    }
+    const glm::vec3 reach{vr_brush_bake_reach.value};
+    for (auto& other : registry.entries)
+    {
+        if (other && other.get() != &e && other->built && !other->built->surfaces.empty())
+        {
+            const glm::vec3 olo = other->built->origin + other->built->mins, ohi = other->built->origin + other->built->maxs;
+            if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
+            {
+                other->rebake = true;
+            }
+        }
     }
 }
 
@@ -289,24 +371,10 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
             lo = lo.x <= hi.x ? glm::min(lo, nlo) : nlo;
             hi = oldLo.x <= oldHi.x ? glm::max(hi, nhi) : nhi;
         }
-        if (lo.x <= hi.x)
-        {
-            const glm::vec3 reach{vr_brush_bake_reach.value};
-            for (auto& other : registry.entries)
-            {
-                if (other && other.get() != &e && other->built && !other->built->surfaces.empty())
-                {
-                    const glm::vec3 olo = other->built->origin + other->built->mins,
-                                    ohi = other->built->origin + other->built->maxs;
-                    if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
-                    {
-                        other->rebake = true;
-                    }
-                }
-            }
-        }
+        rebakeNear(e, lo, hi);
     }
-    e.dirty = true;
+    e.dirty    = true;
+    e.uploaded = 0; // (apply drew it from nothing: its slot written before it is drawn again)
 }
 
 // Whether two brushes' faces have the same texture alignment (their lightmaps' luxels in the same places).
@@ -404,7 +472,13 @@ bool placeEntity(Entry& e)
         ed->v.takedamage = 0.f;  // (DAMAGE_NO)
         VR_EdictIndex_Touch(ed); // (the edict index: a classname set in C)
     }
-    // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both)
+    // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both. Not solid either: a
+    // force_retouch (a teleport, a player's spawn) links every entity, and a clip met a SOLID_BSP with no model: a
+    // Host_Error, geomodsave)
+    if (e.hidden)
+    {
+        ed->v.solid = SOLID_NOT;
+    }
     ed->v.model      = e.hidden ? 0 : PR_SetEngineString(sv.model_precache[index]);
     ed->v.modelindex = e.hidden ? 0.f : static_cast<float>(index);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
@@ -504,7 +578,7 @@ void applyLight(Entry& e, LaidLight&& laid)
     e.baked      = false;
     e.rebake     = false;
     e.lightSerial++;
-    if (vr_brush_bake.value != 0.f)
+    if (vr_brush_bake.value != 0.f && !e.staged) // (a staged brush's bake queued when it is made: install)
     {
         brushlight::queue(e.brush.id, e.lightSerial, laid.faces, e.maps);
     }
@@ -524,11 +598,331 @@ void layLight(Entry& e)
 // Whether upload() would lay out e's light (it has faces and no light that fits them).
 [[nodiscard]] bool needsLight(const Entry& e)
 {
-    return e.model && e.built && !e.built->surfaces.empty() &&
+    return (e.model || e.staged) && e.built && !e.built->surfaces.empty() &&
            (!e.lightReady || e.maps.size() != e.built->surfaces.size());
 }
 
 jobs::Site laySite{"brush light laid out"}; // seat-shared: a parallelFor site (vr_jobs_sites)
+
+// geomodquest: the light of brushes not shown yet (a crater's hidden pieces, a swap's staged ones) laid out on the job
+// pool while the frames go on, taken in a later frame (its wait was 7-28 ms of a Quest frame). Each item its faces'
+// copy (litFaces, main thread), the styles' levels taken at the post: the job reads no brush. An item whose brush
+// went, changed or was posted again (its key) is dropped when taken. The main thread's (the job its items').
+struct LayItem
+{
+    Entry*    e{nullptr}; // (compared, not read, until found alive: entryAlive)
+    int       id{0};
+    za::U32   key{0};
+    za::U32   revision{0};
+    LaidLight laid;
+};
+struct LayJob
+{
+    za::Vector<LayItem>     items;
+    brushlight::StyleLevels styles;
+    double                  shade{0.0};
+    jobs::Future<void>      job;
+    za::U32                 nextKey{0};
+};
+LayJob layJob; // seat-shared: the listen server's brushes (one registry)
+
+// Whether `e` (maybe freed: only compared) is still a brush of the registry's or a staged one.
+[[nodiscard]] bool entryAlive(const Entry* e, int id)
+{
+    if (id > 0 && id <= static_cast<int>(registry.entries.size()) &&
+        registry.entries[static_cast<za::SizeT>(id - 1)].get() == e)
+    {
+        return true;
+    }
+    for (const auto& s : registry.staged)
+    {
+        if (s.get() == e)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The job's results given to their brushes (waited for when `wait`, else only once done); false: still under way.
+bool takeLayouts(bool wait)
+{
+    if (!layJob.job.valid())
+    {
+        return true;
+    }
+    if (!wait && !layJob.job.ready())
+    {
+        return false;
+    }
+    layJob.job.wait();
+    layJob.job = jobs::Future<void>{};
+    for (LayItem& it : layJob.items)
+    {
+        if (!entryAlive(it.e, it.id) || it.e->layKey != it.key)
+        {
+            continue;
+        }
+        Entry& e = *it.e;
+        e.layKey = 0;
+        if (e.revision == it.revision && needsLight(e))
+        {
+            applyLight(e, ZA_MOVE(it.laid));
+        }
+    }
+    layJob.items.clear();
+    return true;
+}
+
+// The brushes' light posted (main thread; none under way).
+void postLayouts(const za::Vector<Entry*>& lay)
+{
+    brushlight::prepare();
+    layJob.items.resize(lay.size());
+    layJob.styles = brushlight::styleLevels();
+    layJob.shade  = static_cast<double>(vr_brush_shade.value);
+    for (za::SizeT k = 0; k < lay.size(); ++k)
+    {
+        LayItem& it    = layJob.items[k];
+        it.e           = lay[k];
+        it.id          = lay[k]->brush.id;
+        it.key         = ++layJob.nextKey == 0 ? ++layJob.nextKey : layJob.nextKey;
+        it.revision    = lay[k]->revision;
+        lay[k]->layKey = it.key;
+        litFaces(*lay[k], it.laid.faces);
+    }
+    layJob.job = jobs::async([]
+    {
+        jobs::parallelFor(laySite,
+                          layJob.items.size(),
+                          1,
+                          [](za::SizeT begin, za::SizeT end)
+        {
+            for (za::SizeT k = begin; k < end; ++k)
+            {
+                LaidLight& out = layJob.items[k].laid;
+                brushlight::layout(out.faces, out.maps);
+                za::Vector<glm::vec3> colours;
+                for (const brushlight::Face& f : out.faces)
+                {
+                    colours.pushBack(brushlight::flatLight(f, layJob.styles, layJob.shade));
+                }
+                brushlight::fill(out.maps, colours, out.texels);
+            }
+        });
+    });
+}
+
+// The job waited for and its results dropped (a world going: the map's lights and the brushes with it).
+void dropLayouts()
+{
+    if (layJob.job.valid())
+    {
+        layJob.job.wait();
+        layJob.job = jobs::Future<void>{};
+    }
+    layJob.items.clear();
+    for (auto& e : registry.entries)
+    {
+        if (e)
+        {
+            e->layKey = 0;
+        }
+    }
+    for (auto& e : registry.staged)
+    {
+        e->layKey = 0;
+    }
+}
+
+void dropLayoutsReset()
+{
+    dropLayouts();
+}
+// (before the worlds go: the job reads the client's world and the map's lights; brushlight's own stop is in the same phase)
+mem::Reset layServerStop{"brush light layouts", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
+mem::Reset layClientStop{"brush light layouts", mem::ResetEvent::ClientState, mem::ResetPhase::World, &dropLayoutsReset}; // seat-shared: a registration
+
+// Whether the client draws the brushes now (brushes::frame writes their slots): else a wait for them would not end.
+[[nodiscard]] bool drawing()
+{
+    return cls.state != ca_dedicated && cl.worldmodel && cls.signon == SIGNONS;
+}
+
+void upload(int slot, Entry* e); // (below)
+
+// Each brush of the registry's, then each staged one.
+template <typename F>
+void forEachLive(F&& f)
+{
+    for (auto& e : registry.entries)
+    {
+        if (e)
+        {
+            f(*e);
+        }
+    }
+    for (auto& e : registry.staged)
+    {
+        f(*e);
+    }
+}
+
+[[nodiscard]] bool shown(const Entry& e)
+{
+    return !e.hidden && !e.staged;
+}
+
+// The slots of the brushes made or changed written (brushes::frame; `settle`: all of them now, the pool's layouts
+// waited for). A shown brush is never drawn from nothing: its light laid out at once (on the pool, waited for) and its
+// slot written this frame. One not shown yet (a crater's hidden pieces, a swap's staged ones) has its light laid out
+// on the pool over the frames (geomodquest) and its slot written within vr_brush_upload_ms a frame (one at least), as
+// are a shown one's new texels (the bake's).
+void writeSlots(bool all, bool settle)
+{
+    {
+        QVR_CARVE_PERF(Light);
+        (void)takeLayouts(settle || all);
+        za::Vector<Entry*> now, later;
+        forEachLive([&](Entry& e)
+        {
+            if ((e.dirty || all) && needsLight(e) && (e.layKey == 0 || shown(e)) && !layFromWorld(e))
+            {
+                (all || settle || shown(e) ? now : later).pushBack(&e);
+            }
+        });
+        if (!now.empty())
+        {
+            brushlight::prepare();
+            za::Vector<LaidLight> laid(now.size());
+            jobs::parallelFor(laySite,
+                              now.size(),
+                              1,
+                              [&](za::SizeT begin, za::SizeT end)
+            {
+                for (za::SizeT k = begin; k < end; ++k)
+                {
+                    layOut(*now[k], laid[k]);
+                }
+            });
+            for (za::SizeT k = 0; k < now.size(); ++k)
+            {
+                now[k]->layKey = 0; // (one under way for it: dropped when taken)
+                applyLight(*now[k], ZA_MOVE(laid[k]));
+            }
+        }
+        if (!later.empty() && !layJob.job.valid())
+        {
+            postLayouts(later);
+        }
+    }
+    const double t0       = Sys_DoubleTime();
+    const double budget   = all || settle ? 1e30 : za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0);
+    int          budgeted = 0;
+    forEachLive([&](Entry& e)
+    {
+        if (!e.dirty && !all)
+        {
+            return;
+        }
+        if (e.built && !e.built->surfaces.empty() && (!e.lightReady || e.maps.size() != e.built->surfaces.size()))
+        {
+            return; // (its light still on the pool)
+        }
+        const bool urgent = all || settle || (shown(e) && e.uploaded != e.revision);
+        if (!urgent && budgeted > 0 && (Sys_DoubleTime() - t0) * 1000.0 >= budget)
+        {
+            return;
+        }
+        budgeted += urgent ? 0 : 1;
+        e.dirty = false;
+        upload(e.slot, &e);
+    });
+}
+
+// A brush made ready to be made (a swap's, its id `id` then): its model built, a slot taken (its light and slot
+// written by writeSlots over the frames); 0 when no slot is free (made the plain way then).
+[[nodiscard]] za::U32 stage(const Brush& b, int id)
+{
+    QVR_CARVE_PERF(Create);
+    const int slot = takeSlot();
+    if (slot < 0)
+    {
+        return 0;
+    }
+    za::UniquePtr<Entry> e = za::makeUnique<Entry>();
+    e->brush               = b;
+    e->brush.id            = id;
+    e->brush.rev           = b.rev > 0 ? b.rev : 1;
+    e->staged              = true;
+    e->slot                = slot;
+    e->built               = za::makeUnique<Built>();
+    build(&e->brush, *e->built);
+    e->revision = ++registry.stagedRevisions; // (editSerial unchanged: nothing made yet)
+    e->dirty    = true;
+    za::U32 key = ++registry.nextStagedKey;
+    if (key == 0)
+    {
+        key = ++registry.nextStagedKey;
+    }
+    registry.staged.pushBack(ZA_MOVE(e));
+    registry.stagedKeys.pushBack(key);
+    return key;
+}
+
+[[nodiscard]] Entry* stagedOf(za::U32 key)
+{
+    for (za::SizeT i = 0; i < registry.stagedKeys.size(); ++i)
+    {
+        if (registry.stagedKeys[i] == key)
+        {
+            return registry.staged[i].get();
+        }
+    }
+    return nullptr;
+}
+
+// A staged brush taken out of the staged list (null: gone, a world since).
+[[nodiscard]] za::UniquePtr<Entry> unstage(za::U32 key)
+{
+    for (za::SizeT i = 0; i < registry.stagedKeys.size(); ++i)
+    {
+        if (registry.stagedKeys[i] == key)
+        {
+            za::UniquePtr<Entry> e = ZA_MOVE(registry.staged[i]);
+            registry.staged.erase(registry.staged.begin() + i);
+            registry.stagedKeys.erase(registry.stagedKeys.begin() + i);
+            return e;
+        }
+    }
+    return nullptr;
+}
+
+// Its model drawn from its slot (the draw commands' place; a staged brush's when it is made: install).
+void bindSlot(Entry& e)
+{
+    qmodel_t* mod = e.model;
+    if (!mod)
+    {
+        return;
+    }
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    if (!e.built || e.built->surfaces.empty() || e.slot < 0 || e.slot >= r->slots || e.uploaded != e.revision)
+    {
+        for (int i = 0; i <= TEXTYPE_COUNT; i++)
+        {
+            mod->texofs[i] = 0;
+        }
+        return;
+    }
+    const Built& b  = *e.built;
+    mod->firstcmd   = r->firstcmd + e.slot * QVR_BRUSH_SLOT_CMDS;
+    const int drawn = za::min(static_cast<int>(b.used.size()), QVR_BRUSH_SLOT_CMDS);
+    for (int i = 0; i <= TEXTYPE_COUNT; i++)
+    {
+        mod->texofs[i] = za::min(b.texofs[i], drawn);
+    }
+}
 
 // Slot `slot` written for entry `e` (null: emptied).
 void upload(int slot, Entry* e)
@@ -538,22 +932,23 @@ void upload(int slot, Entry* e)
     {
         return;
     }
-    if (!e || !e->model || !e->built || e->built->surfaces.empty())
+    if (!e || !e->built || e->built->surfaces.empty())
     {
+        QVR_CARVE_PERF(Upload);
         R_RuntimeBrushUpload(slot, nullptr, 0, nullptr, 0, nullptr, 0);
-        if (e && e->model)
+        if (e)
         {
-            for (int i = 0; i <= TEXTYPE_COUNT; i++)
-            {
-                e->model->texofs[i] = 0;
-            }
+            e->uploaded = e->revision;
+            bindSlot(*e);
         }
         return;
     }
     if (!e->lightReady || e->maps.size() != e->built->surfaces.size())
     {
+        QVR_CARVE_PERF(Light);
         layLight(*e);
     }
+    QVR_CARVE_PERF(Upload);
     Built&                                              b          = *e->built;
     const int                                           firstVert  = r->firstvert + slot * QVR_BRUSH_SLOT_VERTS;
     const int                                           firstIndex = r->firstindex + slot * QVR_BRUSH_SLOT_INDEXES;
@@ -648,7 +1043,10 @@ void upload(int slot, Entry* e)
                          static_cast<int>(indexes.size()),
                          cmds.data(),
                          static_cast<int>(cmds.size()));
-    R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+    {
+        QVR_CARVE_PERF(Lightmap);
+        R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+    }
     if (developer.value)
     {
         Con_Printf("brush %d: slot %d, %d corners, %d indices, %d textures, luxels %.0f apart, %s\n",
@@ -660,13 +1058,8 @@ void upload(int slot, Entry* e)
                    e->maps.empty() ? 0.0 : e->maps[0].step,
                    e->baked ? "baked" : "flat");
     }
-    qmodel_t* mod   = e->model;
-    mod->firstcmd   = r->firstcmd + slot * QVR_BRUSH_SLOT_CMDS;
-    const int drawn = za::min(static_cast<int>(b.used.size()), QVR_BRUSH_SLOT_CMDS);
-    for (int i = 0; i <= TEXTYPE_COUNT; i++)
-    {
-        mod->texofs[i] = za::min(b.texofs[i], drawn);
-    }
+    e->uploaded = e->revision;
+    bindSlot(*e);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -1441,9 +1834,17 @@ int create(const Brush& b, int wantId, bool hidden)
     e.brush.rev                                      = b.rev > 0 ? b.rev : 1;
     e.edict                                          = adopt;
     e.hidden                                         = hidden && sv.active; // (a replica's: shown as made)
+    e.slot                                           = takeSlot();
+    if (e.slot < 0)
+    {
+        Con_Printf("brush: not made: no slot free (%d, some held by a crater's pieces being made)\n", cap);
+        registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+        return 0;
+    }
     rebuild(e, false);
     if (!placeEntity(e))
     {
+        freeSlot(e.slot);
         registry.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
@@ -1539,7 +1940,8 @@ bool remove(int id)
     }
     e->edict = 0; // (its entity's free below finds no brush: edictFreed)
     rebuild(*e, true);
-    upload(id - 1, e);
+    upload(e->slot, e);
+    freeSlot(e->slot);
     registry.entries[static_cast<za::SizeT>(id - 1)].reset();
     if (num > 0 && sv.active)
     {
@@ -1578,6 +1980,7 @@ void show(int id)
         (void)placeEntity(*e);
         return;
     }
+    ed->v.solid      = SOLID_BSP;
     ed->v.model      = PR_SetEngineString(sv.model_precache[e->modelIndex]);
     ed->v.modelindex = static_cast<float>(e->modelIndex);
     VR_EdictIndex_FieldStored(ed, static_cast<int>(offsetof(entvars_t, modelindex) / 4)); // (the edict index)
@@ -1588,6 +1991,213 @@ bool hidden(int id)
 {
     const Entry* e = entryOf(id);
     return e && e->hidden;
+}
+
+bool ready(int id)
+{
+    const Entry* e = entryOf(id);
+    return !e || e->slot < 0 || !drawing() || e->uploaded == e->revision;
+}
+
+void settle()
+{
+    if (!drawing())
+    {
+        return;
+    }
+    brushlight::sync();
+    writeSlots(false, true);
+}
+
+namespace
+{
+// The lowest free id (create's for wantId 0), 0: none.
+[[nodiscard]] int lowestFree()
+{
+    const int cap = capacity();
+    for (int i = 0; i < cap; i++)
+    {
+        if (i >= static_cast<int>(registry.entries.size()) || !registry.entries[static_cast<za::SizeT>(i)])
+        {
+            return i + 1;
+        }
+    }
+    return 0;
+}
+
+// A staged brush made (create's, its model and slot already made: no build, no light laid, no upload); its id.
+int install(za::UniquePtr<Entry> ep)
+{
+    QVR_CARVE_PERF(Create);
+    const int id = ep->brush.id;
+    brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
+    if (id > static_cast<int>(registry.entries.size()))
+    {
+        registry.entries.resize(static_cast<za::SizeT>(id));
+    }
+    registry.entries[static_cast<za::SizeT>(id - 1)] = ZA_MOVE(ep);
+    Entry&     e                                     = *registry.entries[static_cast<za::SizeT>(id - 1)];
+    const bool written                               = e.uploaded == e.revision;
+    e.staged                                         = false;
+    e.hidden                                         = false;
+    e.revision                                       = ++registry.revisions;
+    e.uploaded                                       = written ? e.revision : 0;
+    e.lightSerial++;
+    if (!e.built->surfaces.empty())
+    {
+        rebakeNear(e, e.built->origin + e.built->mins, e.built->origin + e.built->maxs);
+    }
+    if (!placeEntity(e))
+    {
+        freeSlot(e.slot);
+        registry.entries[static_cast<za::SizeT>(id - 1)].reset();
+        return 0;
+    }
+    bindSlot(e);
+    if (vr_brush_bake.value != 0.f && e.lightReady && !e.fullBake && !e.built->surfaces.empty())
+    {
+        litFaces(e, bakeScratch.faces);
+        brushlight::queue(id, e.lightSerial, bakeScratch.faces, e.maps);
+    }
+    recordUndo(UndoStep::Kind::Made, id, nullptr);
+    nav::addBrushObstacle(e.brush);
+    if (journal)
+    {
+        journal->made.pushBack(e.brush);
+    }
+    return id;
+}
+} // namespace
+
+Swap::~Swap()
+{
+    swapDrop(*this);
+}
+
+void swapDrop(Swap& s)
+{
+    for (const za::U32 key : s.keys)
+    {
+        if (key)
+        {
+            const za::UniquePtr<Entry> e = unstage(key);
+            if (e)
+            {
+                freeSlot(e->slot);
+            }
+        }
+    }
+    s.keys.clear();
+    s.ids.clear();
+    s.next   = 0;
+    s.waited = 0;
+}
+
+void swapBegin(Swap& s)
+{
+    swapDrop(s);
+    s.serial = editSerial();
+    if (!drawing() || !canMake() || journal || replica || !sv.active)
+    {
+        return; // (made the plain way: nothing drawn here to wait for, or a replay's ids)
+    }
+    const int          cap = capacity();
+    za::Vector<za::U8> taken(static_cast<za::SizeT>(cap + 1), 0);
+    for (int id = 1; id <= cap; id++)
+    {
+        taken[static_cast<za::SizeT>(id)] = entryOf(id) ? 1 : 0;
+    }
+    for (const int id : s.remove)
+    {
+        if (id >= 1 && id <= cap)
+        {
+            taken[static_cast<za::SizeT>(id)] = 0;
+        }
+    }
+    int low = 1;
+    for (const Brush& b : s.made)
+    {
+        int id = 0;
+        if (!invalid(b))
+        {
+            while (low <= cap && taken[static_cast<za::SizeT>(low)])
+            {
+                low++;
+            }
+            if (low <= cap)
+            {
+                id                                 = low;
+                taken[static_cast<za::SizeT>(low)] = 1;
+            }
+        }
+        s.ids.pushBack(id);
+        s.keys.pushBack(0);
+    }
+}
+
+bool swapPrepare(Swap& s, double budgetMs)
+{
+    if (s.ids.empty() || s.serial != editSerial())
+    {
+        return true; // (the plain way at the commit)
+    }
+    const double t0 = Sys_DoubleTime();
+    while (s.next < s.made.size())
+    {
+        if (s.ids[s.next])
+        {
+            s.keys[s.next] = stage(s.made[s.next], s.ids[s.next]);
+        }
+        ++s.next;
+        if (s.next < s.made.size() && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
+        {
+            return false;
+        }
+    }
+    bool done = true;
+    for (const za::U32 key : s.keys)
+    {
+        const Entry* e = key ? stagedOf(key) : nullptr;
+        done           = done && (!e || e->slot < 0 || e->uploaded == e->revision);
+    }
+    if (done)
+    {
+        return true;
+    }
+    // (a save's flush, or no frames drawn to write them: now; a second at 72 Hz at most, then now)
+    if (budgetMs >= 1e9 || !drawing() || ++s.waited > 72)
+    {
+        settle();
+        return true;
+    }
+    return false;
+}
+
+int swapCommit(Swap& s)
+{
+    const bool fresh = s.serial == editSerial() && !s.ids.empty();
+    for (const int id : s.remove)
+    {
+        (void)remove(id);
+    }
+    int made = 0;
+    for (za::SizeT i = 0; i < s.made.size(); ++i)
+    {
+        za::UniquePtr<Entry> e = fresh && i < s.keys.size() && s.keys[i] ? unstage(s.keys[i]) : nullptr;
+        if (e && e->uploaded == e->revision && canMake() && !(journal && journal->nextId < journal->ids.size()) &&
+            s.ids[i] == lowestFree())
+        {
+            made += install(ZA_MOVE(e)) != 0 ? 1 : 0;
+            continue;
+        }
+        if (e)
+        {
+            freeSlot(e->slot);
+        }
+        made += create(s.made[i]) != 0 ? 1 : 0;
+    }
+    swapDrop(s); // (any left staged: a stale swap's)
+    return made;
 }
 
 const Brush* find(int id)
@@ -2308,6 +2918,11 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
 void reset()
 {
     brushlight::sync(); // (the bake on the pool reads the registry)
+    dropLayouts();      // (the layouts on the pool read the map's lights, cleared below)
+    registry.staged.clear();
+    registry.stagedKeys.clear();
+    registry.slotUsed.clear();
+    registry.slotFreedAt.clear();
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
     {
@@ -2396,46 +3011,7 @@ void frame()
     const bool all     = registry.uploadAll;
     registry.uploadAll = false;
     brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
-    {
-        QVR_CARVE_PERF(Upload);
-        // The light of the brushes made or changed laid out on the job pool (a crater's dozens), then taken in order.
-        za::Vector<Entry*> lay;
-        for (auto& ep : registry.entries)
-        {
-            if (ep && (ep->dirty || all) && needsLight(*ep) && !layFromWorld(*ep))
-            {
-                lay.pushBack(ep.get());
-            }
-        }
-        if (!lay.empty())
-        {
-            brushlight::prepare();
-            za::Vector<LaidLight> laid(lay.size());
-            jobs::parallelFor(laySite,
-                              lay.size(),
-                              1,
-                              [&](za::SizeT begin, za::SizeT end)
-            {
-                for (za::SizeT k = begin; k < end; ++k)
-                {
-                    layOut(*lay[k], laid[k]);
-                }
-            });
-            for (za::SizeT k = 0; k < lay.size(); ++k)
-            {
-                applyLight(*lay[k], ZA_MOVE(laid[k]));
-            }
-        }
-        for (za::SizeT i = 0; i < registry.entries.size(); i++)
-        {
-            Entry* e = registry.entries[i].get();
-            if (e && (e->dirty || all))
-            {
-                e->dirty = false;
-                upload(static_cast<int>(i), e);
-            }
-        }
-    }
+    writeSlots(all, false);
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
     if (vr_brush_bake.value == 0.f ||
         (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)
@@ -2547,7 +3123,8 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
     {
         e->model = mod;
         apply(mod, e->built.get(), id);
-        e->dirty = true;
+        e->dirty    = true;
+        e->uploaded = 0;
     }
     else
     {

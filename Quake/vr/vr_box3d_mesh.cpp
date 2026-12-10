@@ -526,6 +526,7 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
             {
                 b3DestroyMesh(it->mesh);
             }
+            freeChunks(*it);
             it = meshCache.erase(it);
         }
         else
@@ -548,7 +549,7 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
         {
             hash = (hash ^ bytes[i]) * 16777619u;
         }
-        Con_Printf("box3d: the mesh of %s: %d faces, %d triangles, %d T-junctions joined in %d faces (%d fanned from the middle), %.1f ms, hash %08x\n",
+        Con_Printf("box3d: the mesh of %s: %d faces, %d triangles, %d T-junctions joined in %d faces (%d fanned from the middle), %.1f ms, hash %08x; %d chunks of %.0f units, %.1f ms\n",
                    c.name,
                    c.stats.faces,
                    c.stats.triangles,
@@ -556,7 +557,10 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
                    c.stats.junctionFaces,
                    c.stats.middleFans,
                    c.stats.ms,
-                   static_cast<unsigned>(hash));
+                   static_cast<unsigned>(hash),
+                   static_cast<int>(c.chunks.size()),
+                   c.chunkCell,
+                   c.chunkMs);
     }
     return c;
 }
@@ -569,9 +573,9 @@ void settleMesh()
         return;
     }
     const double t0   = Sys_DoubleTime();
+    b3MeshData*  mesh = pendingMesh.job.get(); // (joined first: the job writes the key's stats and chunks)
     MeshCache    made = pendingMesh.key;
-    made.mesh         = pendingMesh.job.get();
-    made.stats        = pendingMesh.key.stats;
+    made.mesh         = mesh;
     VR_TimeAdd("box3d: the world's mesh, waited for (made on the pool)", Sys_DoubleTime() - t0);
     (void)addMesh(ZA_MOVE(made), pendingMesh.map);
 }

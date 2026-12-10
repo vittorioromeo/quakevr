@@ -834,3 +834,44 @@ stands searching there, a knight that chased him under it searches where it saw 
   Monsters never open doors. In hip1m1's fight it saves little (~4% of searches): most chasers there don't see him.
 - Debug: `vr_nav_sharestats [reset]` (Debug > Navmesh: "Print Chasers' Shared Searches"): searches a frame, full or
   shared and their time, the repaths' causes, the classes' gen; with `vr_nav_share 2` how often the shared end matched.
+
+## 26. The carved world: the mesh opened through a carve (2026-12-10, vr_geomod, geomodnav)
+
+His words: "The navmesh doesn't open through craters ... Ideally it should update the navmesh 'locally', without
+requiring a full rebuild that could be very expensive on large maps." A carve (vr_geomod.hpp: a crater, a blast,
+`vr_test_carve_world`) now rebuilds only the tiles its box reaches, from the carved world, in the props' batches (14).
+
+- **What a carved tile is built from:** the map's own triangles and brush fills (the load's `Geometry`) less those of
+  each world brush a box took a part of (`Geometry::triBrush`: each triangle's brush), plus what stands in their place:
+  those brushes' pieces outside the boxes (`hull::navCarved`: the collision's own carve, `setCarved`'s pieces) and the
+  world's runtime pieces inside them (the shown `isWorldPiece` brushes: the crater's walls and floors, bedrock), both
+  triangulated as the map's brushes are (`triangulate`, the class's slope) and filled as solids. So a hole through a
+  wall opens, a crater's floor (any face within the slope) becomes mesh, a tunnel is walked. Sky brushes are never
+  promoted, so stay solid; clip brushes and still brush entities stay as they are (the collision keeps them too).
+- **Which tiles, when:** a box new to geomod's list (looked at each tick: `geomod::version`), or one gone (a load's
+  boxes), flags the tiles it reaches with the clearance's border (`boxTiles`, as a prop's), in each class; a world piece
+  made, changed or removed flags its old and new bounds (`notePiece`, from `addBrushObstacle` / `removeBrushObstacle`:
+  a piece is never an obstacle). A hidden piece (a crater promoted over frames, geomodperf3) is noted only; its box
+  flags the tiles when it is shown. A flagged tile stays "carved": every later batch on it (a prop's too) builds it
+  from the carved world, and it never gets its first data back. A class made after a carve flags the boxes' tiles at
+  its first batch.
+- **Off the main thread, batched:** the carved tiles ride the props' batches (`vr_nav_prop_batch`, landing frames as
+  in 14). At a batch's start the main thread takes a snapshot of the carved world, once for all classes, when it
+  changed (`takeCarveSnap`, `carveGen`: the removed brushes' flags, the pieces' planes); each class copies it; the pool
+  triangulates it (only when newer) and bins it to the batch's tiles. The disk cache never sees it (the file is the
+  map's mesh); a saved game's boxes rebuild their tiles in the first batch.
+- **Links:** a carved tile keeps its drops, rides and teleporters (from the tile as it was). No off-mesh links through
+  a crater are needed: a ramp into it or a hole's floor is mesh (a trough or step within `vr_nav_climb`).
+- **Counts:** `vr_nav_info`'s `nav: carve:` line (boxes met, tiles flagged and rebuilt, the pool's time a tile, the
+  main thread's snapshot and put-in, the pieces noted); builtin `navobstacles(7..14)`; with `developer 1` a
+  `nav: carve:` pair a batch. `vr_nav_settle` (a script's wait): prints `nav: settled` once every class is up and no
+  tile waits for its batch.
+- **Measured** (no-LTO, low-impact runs on a busy machine; class r12 h56): e1m1, the test's hole (a 48 cylinder through
+  a 176-thick wall): 6 tiles, 9.7 ms a tile on the pool (worst 12.5); a sphere of 64 and a cylinder of 48 at the
+  start: 2 tiles each, 14.7-17.7 ms a tile, the batch 18-20 ms. vrstart, the same two: 4 tiles each, 13.3-14.6 ms a
+  tile (worst 16.0), the batch 18-26 ms. Main thread: the snapshot 0.03-0.10 ms, the put-in 0.05-0.10 ms (each in its
+  own frame), the world pieces' notes a few microseconds each (within the carve's own frame).
+- **Test:** `geomodnav_test.sh` (vr_geomod_test's nav phases on e1m1): a grunt-size path from before the wall to behind
+  it goes round (507 units) before the carve, through the hole (257) after; 6 tiles flagged, 6 rebuilt, no other; a
+  ramp's trough (a cylinder of 48 sloping down 56 over 160) carved into the floor: the path to its bottom ended on the
+  floor before, now goes down to 48 under it.

@@ -10,10 +10,19 @@
 //                 brushes made, the old surface open 4 units in, rubble thrown, none refused.
 //   big        -- a blast twice the size at wall 2's foot: a player's box stands 12 units into the old wall.
 //   off        -- vr_geomod_explosions 0: a blast carves nothing (no brush, no box).
+//   startoff, rocketoff, master -- the switch (vr_geomod 0, geomodflag; Misc/quakevr/geomodflag_test.sh): the map's
+//                 brushes not classified at its start; the rocket phase's real blasts carving nothing; a blast off,
+//                 on (carved), off again.
 //   budget     -- 30 blasts on 30 walls: no carve refused half made, the brushes within the cap (said: how many);
 //                 three overlapping at one spot, every ray from its middle stopping on something; the steps' times.
 //   rubble     -- the rubble live capped (vr_geomod_rubble_max); rubblegone -- none left once its life is over.
 //   view <i>   -- the player before wall i (screenshots); viewdown <i> -- above the floor before it, looking down.
+//   savego, savegold, savemid, saveload -- a save during a crater's frames holds it whole (geomodsave_test.sh, saveCase).
+//   classify   -- (geomodkinds, vr_blastkinds.hpp) the inflictors' kinds by classname and owner, textures' materials.
+//   kinds      -- each kind's blast at a wall of its own, its strength its own: radius 40 x strength, carved; a kind
+//                 at 0 carves nothing; T_RadiusDamage's own route (a vore's ball).
+//   material   -- the walls' textures read; the same rocket at a metal wall and a softer one: the metal's smaller.
+//   ad         -- (an AD map) Arcane Dimensions' own radius damage carves, as an AD rocket.
 // vr_geomodx_dump: the explosions' stats.
 
 #include "q_types.h"
@@ -34,6 +43,9 @@
 #include "world.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "vr_blastcarve.hpp"
@@ -65,6 +77,18 @@ unsigned long long detHash      = 0;                    // seat-shared: the self
 int                detCount     = 0;                    // seat-shared: the self-test's
 int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
 glm::dvec3         nadeAt{0.0};                         // seat-shared: the self-test's
+
+// geomodsave: the craters carved over their frames on a fresh map (savegold): one blast's [0], three's [1].
+struct SaveGold
+{
+    unsigned long long hash = 0, loaded = 0; // (loaded: savegoldload's, the round trip's -- a face's three points
+                                             // read back can move a number across bakeHash's rounding)
+    int  count = 0, boxes = 0;
+    bool set = false;
+};
+SaveGold      saveGold[2];   // seat-shared: the self-test's
+int           saveTries = 0; // seat-shared: the self-test's (savegold's frames waited)
+constexpr int saveSpot  = 1; // the save phases' first wall (more: the next ones)
 
 [[nodiscard]] trace_t line(const glm::dvec3& a, const glm::dvec3& b, edict_t* pass)
 {
@@ -133,8 +157,9 @@ void findSpots(edict_t* player)
     }
 }
 
-// A blast as T_RadiusDamage's: an inflictor at the spot (4 out of the surface, flying into it), `damage`; carved now.
-blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, float damage)
+// A blast as T_RadiusDamage's: an inflictor at the spot (4 out of the surface, flying into it), `damage`; carved now
+// (`now` false: queued, carved over the frames that follow).
+blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, float damage, bool now = true)
 {
     edict_t* e = ED_Alloc();
     for (int i = 0; i < 3; ++i)
@@ -145,7 +170,10 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     SV_LinkEdict(e, false);
     const blastcarve::Outcome o = blastcarve::blast(e, damage, qcvm->edicts);
     ED_Free(e);
-    blastcarve::flush();
+    if (now)
+    {
+        blastcarve::flush();
+    }
     return o;
 }
 
@@ -404,6 +432,726 @@ bool perfCheck(testkit::Tally& t)
     return true;
 }
 
+// geomodsave (geomodsave_test.sh), each on a fresh e1m1: savego <n> -- n rocket blasts queued at walls 1.. (not
+// carved yet); savegold <n> -- once their frames carved them: the pieces kept (the hash, how many, the boxes);
+// savegoldload <n> -- savegold's world saved and loaded: its pieces' hash read back; savemid <n> <k> -- k frames after
+// savego: where the first is (its step, its hidden pieces), then the script saves; savelive <n> <k> -- after the save:
+// nothing queued, the pieces savegold's (the same hash); then it loads; saveload <n> <k> -- the loaded game's pieces
+// savegoldload's, every crater open. False: again next frame.
+bool saveCase(const char* phase, testkit::Tally& t, const char* name)
+{
+    const int n    = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 1, 1, 3);
+    const int k    = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+    SaveGold& gold = saveGold[n > 1 ? 1 : 0];
+    if (!t.check(static_cast<int>(spots.size()) >= saveSpot + n, name, "walls to blast"))
+    {
+        return true;
+    }
+    if (!strcmp(phase, "savego"))
+    {
+        saveTries = 0;
+        blastcarve::resetStats();
+        for (int i = 0; i < n; ++i)
+        {
+            const Spot& s = spots[saveSpot + i];
+            t.check(blastAt(s.hit, s.normal, 120.f, false) == blastcarve::Outcome::Queued, name, "the blast queued");
+        }
+        t.check(blastcarve::pending() == n, name, "carved over the frames to come");
+        return true;
+    }
+    if (!strcmp(phase, "savegold"))
+    {
+        if (blastcarve::pending() > 0 && ++saveTries < 600)
+        {
+            Cbuf_InsertText(va("wait\nvr_geomodx_test savegold %d\n", n));
+            return false;
+        }
+        gold.hash  = brushHash();
+        gold.count = brushes::count();
+        gold.boxes = geomod::boxCount();
+        gold.set   = true;
+        Con_Printf("geomodx: savegold %d -- %d frames, %d brushes, %d boxes, hash %016llx\n",
+                   n,
+                   saveTries,
+                   gold.count,
+                   gold.boxes,
+                   gold.hash);
+        t.check(blastcarve::pending() == 0 && blastcarve::stats().carved == n, name, "every blast carved");
+        return true;
+    }
+    if (!strcmp(phase, "savemid"))
+    {
+        int hidden = 0;
+        for (int id = 1; id <= 4096; ++id)
+        {
+            hidden += brushes::hidden(id) ? 1 : 0;
+        }
+        Con_Printf("geomodx: savemid %d frame %d -- %d queued, step %d, %d brushes (%d hidden), %d boxes\n",
+                   n,
+                   k,
+                   blastcarve::pending(),
+                   blastcarve::pendingStep(),
+                   brushes::count(),
+                   hidden,
+                   geomod::boxCount());
+        t.check(blastcarve::pending() > 0 || k > 5, name, "the carve under way when saved");
+        return true;
+    }
+    if (!strcmp(phase, "savelive")) // (just after the save: what it carved at once is what the frames carve)
+    {
+        const unsigned long long h = brushHash();
+        Con_Printf("geomodx: savelive %d frame %d -- %d brushes, %d boxes, hash %016llx\n",
+                   n,
+                   k,
+                   brushes::count(),
+                   geomod::boxCount(),
+                   h);
+        t.check(blastcarve::pending() == 0, name, "the save carved what was queued");
+        t.check(gold.set && h == gold.hash && brushes::count() == gold.count && geomod::boxCount() == gold.boxes,
+                name,
+                "the same pieces as the crater carved over its frames");
+        return true;
+    }
+    if (!strcmp(phase, "savehidden")) // (a force_retouch -- a player's spawn_tdeath, a teleport -- links every entity)
+    {
+        int hidden = 0, solid = 0;
+        for (int id = 1; id <= 4096; ++id)
+        {
+            if (brushes::hidden(id))
+            {
+                ++hidden;
+                const int ent = brushes::entityOf(id);
+                solid += ent > 0 && static_cast<int>(EDICT_NUM(ent)->v.solid) != SOLID_NOT ? 1 : 0;
+            }
+        }
+        Con_Printf("geomodx: savehidden -- %d hidden pieces, %d of them solid\n", hidden, solid);
+        t.check(hidden > 0, name, "a crater's pieces hidden");
+        t.check(solid == 0, name, "none solid until shown (linked by a retouch: a clip's Host_Error)");
+        return true;
+    }
+    if (!strcmp(phase, "savegoldload")) // (savegold's world saved and loaded: what a load of it reads back)
+    {
+        gold.loaded = brushHash();
+        Con_Printf("geomodx: savegoldload %d -- %d brushes, hash %016llx\n", n, brushes::count(), gold.loaded);
+        t.check(gold.set && brushes::count() == gold.count, name, "the carved pieces loaded");
+        return true;
+    }
+    if (!strcmp(phase, "saveload"))
+    {
+        const unsigned long long h = brushHash();
+        Con_Printf(
+            "geomodx: saveload %d frame %d -- %d brushes, %d boxes, hash %016llx (carved over frames, saved and "
+            "loaded: %d, %d, %016llx)\n",
+            n,
+            k,
+            brushes::count(),
+            geomod::boxCount(),
+            h,
+            gold.count,
+            gold.boxes,
+            gold.loaded);
+        t.check(blastcarve::pending() == 0, name, "nothing left queued");
+        int opened = 0;
+        for (int i = 0; i < n; ++i)
+        {
+            const Spot& s = spots[saveSpot + i];
+            opened += open(s.hit - s.normal * 4.0) ? 1 : 0;
+        }
+        t.check(opened == n, name, va("every crater there (%d of %d open 4 units in)", opened, n));
+        t.check(gold.set && h == gold.loaded && brushes::count() == gold.count && geomod::boxCount() == gold.boxes,
+                name,
+                "the same pieces as the crater carved over its frames, saved and loaded");
+        return true;
+    }
+    t.check(false, name, "a known save phase");
+    return true;
+}
+
+// geomodvoid: the dig (`dig <dir>`, dir px nx py ny down up): one blast after another at the bottom of the same hole,
+// straight along an axis, from the wall (floor, ceiling) facing that way nearest the map's bounds that way, until the
+// hole stops deepening (the bedrock) or the boxes run out. Never a line through the hole out of the map's bounds (the
+// world model's), nor a player's box; the dig ends on a bedrock piece (drawn: the rock texture). digview: the player at
+// the hole's mouth looking down it (a screenshot's).
+struct Dig
+{
+    glm::dvec3 from{0.0}, dir{1.0, 0.0, 0.0};
+    double     depth{0.0};
+    bool       set{false};
+};
+Dig dig; // seat-shared: the self-test's
+
+[[nodiscard]] bool insideMap(const glm::dvec3& p)
+{
+    const dmodel_t& w = sv.worldmodel->submodels[0];
+    for (int i = 0; i < 3; ++i)
+    {
+        if (p[i] < static_cast<double>(w.mins[i]) || p[i] > static_cast<double>(w.maxs[i]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The dig's start: a wall (floor, ceiling) facing against `d` with room before it, nearest the map's bounds that way.
+bool digStart(edict_t* player, const glm::dvec3& d, glm::dvec3& from)
+{
+    const dmodel_t& w    = sv.worldmodel->submodels[0];
+    const int       axis = d.x != 0.0 ? 0 : d.y != 0.0 ? 1 : 2;
+    const double    edge = d[axis] > 0.0 ? static_cast<double>(w.maxs[axis]) : static_cast<double>(w.mins[axis]);
+    double          best = 1e30;
+    bool            ok   = false;
+    for (const Spot& s : spots)
+    {
+        // A wall's spot, or (up, down) the floor under it and the ceiling over it.
+        glm::dvec3 at = s.hit, n = s.normal;
+        if (axis == 2)
+        {
+            const glm::dvec3 o = s.hit + s.normal * 48.0;
+            const trace_t    v = line(o, o + d * 4096.0, player);
+            if (v.fraction >= 1.f || v.startsolid || v.ent != qcvm->edicts || glm::abs(v.plane.normal[2]) < 0.99f)
+            {
+                continue;
+            }
+            at = glm::dvec3{v.endpos[0], v.endpos[1], v.endpos[2]};
+            n  = glm::dvec3{v.plane.normal[0], v.plane.normal[1], v.plane.normal[2]};
+            if (geomod::skyIn(at - 120.0, at + 120.0))
+            {
+                continue;
+            }
+        }
+        if (glm::dot(n, -d) < 0.99)
+        {
+            continue;
+        }
+        const double far = glm::abs(edge - at[axis]);
+        if (far < best)
+        {
+            best = far;
+            from = at - d * 48.0;
+            ok   = true;
+        }
+    }
+    return ok;
+}
+
+void digCase(edict_t* player, testkit::Tally& t, const char* name, const char* dirName, bool strict)
+{
+    const char* names[6] = {"px", "nx", "py", "ny", "up", "down"};
+    int         k        = 0;
+    while (k < 6 && strcmp(dirName, names[k]))
+    {
+        ++k;
+    }
+    const int  spot = k < 6 || !dirName[0] ? -1 : Q_atoi(dirName); // (a number: into find's wall of that index)
+    glm::dvec3 d{0.0};
+    glm::dvec3 from{0.0};
+    if (spot >= 0 && spot < static_cast<int>(spots.size()))
+    {
+        d    = -spots[static_cast<za::SizeT>(spot)].normal;
+        from = spots[static_cast<za::SizeT>(spot)].hit - d * 48.0;
+    }
+    else
+    {
+        if (!t.check(k < 6, name, "a direction (px nx py ny up down) or a wall's index"))
+        {
+            return;
+        }
+        d[k / 2] = k % 2 ? -1.0 : 1.0;
+        if (!t.check(digStart(player, d, from), name, "a wall facing that way"))
+        {
+            return;
+        }
+    }
+    const dmodel_t& w = sv.worldmodel->submodels[0];
+    Con_Printf("geomodx: dig %s from (%.0f %.0f %.0f); the map (%.0f %.0f %.0f)..(%.0f %.0f %.0f)\n",
+               dirName,
+               from.x,
+               from.y,
+               from.z,
+               w.mins[0],
+               w.mins[1],
+               w.mins[2],
+               w.maxs[0],
+               w.maxs[1],
+               w.maxs[2]);
+    bool    out = false, rock = false, through = false, room = true;
+    double  depth  = 0.0;
+    int     blasts = 0, still = 0;
+    trace_t last{};
+    for (int i = 0; i <= geomod::maxBoxes; ++i)
+    {
+        last                 = line(from, from + d * 8192.0, player);
+        const glm::dvec3 end = glm::dvec3{last.endpos[0], last.endpos[1], last.endpos[2]};
+        if (last.fraction >= 1.f || !insideMap(end))
+        {
+            out = true;
+            Con_Printf("geomodx: dig %s -- out of the map after %d blasts at (%.0f %.0f %.0f)\n",
+                       dirName,
+                       blasts,
+                       end.x,
+                       end.y,
+                       end.z);
+            break;
+        }
+        const double now = glm::length(end - from);
+        if (blasts > 0 && now > depth + 160.0)
+        {
+            through = true; // (into a room, the open air beyond: no more the hole's bottom)
+            break;
+        }
+        still = now > depth + 1.0 ? 0 : still + 1;
+        depth = za::max(depth, now);
+        if (still >= 3)
+        {
+            break; // (three blasts and no deeper: its end)
+        }
+        if (blastAt(end, -d, 240.f) != blastcarve::Outcome::Queued)
+        {
+            room = false; // (the boxes, the brushes all used: as deep as it goes)
+            break;
+        }
+        ++blasts;
+    }
+    const brushes::Brush* hit = last.ent && last.ent != qcvm->edicts
+                                    ? brushes::find(brushes::ofEntity(NUM_FOR_EDICT(last.ent)))
+                                    : nullptr;
+    rock                      = hit && hit->group == geomod::bedrockGroup && !hit->faces.empty() &&
+                                !q_strcasecmp(hit->faces[0].texture, geomod::bedrockTexture());
+    // A player's box down the hole from its mouth (a standing box's, else a crouched one's: a box started in solid goes
+    // through everything), on the hole's axis or a little off it (down to its floor).
+    constexpr double offs[7] = {0.0, 8.0, -8.0, 16.0, -16.0, -24.0, -32.0};
+    trace_t          box{};
+    bool             fits = false;
+    for (int tryBox = 0; tryBox < 14 && !fits; ++tryBox)
+    {
+        const float      h   = tryBox < 7 ? 32.f : 8.f;
+        const double     off = offs[tryBox % 7];
+        const glm::dvec3 a   = from + glm::dvec3{0.0, 0.0, glm::abs(d.z) > 0.5 ? 0.0 : off};
+        const glm::dvec3 far = a + d * 8192.0;
+        vec3_t           s{float(a.x), float(a.y), float(a.z)}, e{float(far.x), float(far.y), float(far.z)};
+        vec3_t           mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, h};
+        box  = SV_Move(s, mins, maxs, e, MOVE_NOMONSTERS, player);
+        fits = !box.startsolid;
+    }
+    const glm::dvec3 boxEnd{box.endpos[0], box.endpos[1], box.endpos[2]};
+    Con_Printf("geomodx: dig %s -- %d blasts, %.0f deep, %d boxes, %d brushes; ends on %s; a box stops at (%.0f %.0f %.0f)\n",
+               dirName,
+               blasts,
+               depth,
+               geomod::boxCount(),
+               brushes::count(),
+               rock  ? "bedrock"
+               : hit ? "a world piece"
+                     : "the world",
+               boxEnd.x,
+               boxEnd.y,
+               boxEnd.z);
+    t.check(!out, name, "no line down the hole leaves the map");
+    t.check((fits || !strict) && (!fits || (box.fraction < 1.f && insideMap(boxEnd))),
+            name,
+            "a player's box down the hole stops inside the map");
+    if (still >= 3 || strict)
+    {
+        t.check(still >= 3 && rock, name, "the hole ends on drawn bedrock");
+    }
+    else
+    {
+        Con_Printf("geomodx: dig %s -- %s: no end to check\n",
+                   dirName,
+                   through ? "broke into open space"
+                   : room  ? "the boxes all used"
+                           : "the map's room for brushes used");
+    }
+    dig.from  = from;
+    dig.dir   = d;
+    dig.depth = depth;
+    dig.set   = true;
+}
+
+// geomodkinds: a blast as blastAt's from an inflictor named `classname` owned by `owner` (null: none), through
+// blastcarve::blast (or, `via`: that game function, T_RadiusDamage's or AD's own, as the game calls it); carved now.
+blastcarve::Outcome blastAs(const Spot& s, const char* classname, edict_t* owner, float damage, const char* via = nullptr)
+{
+    edict_t* e = ED_Alloc();
+    for (int i = 0; i < 3; ++i)
+    {
+        e->v.origin[i]   = static_cast<float>(s.hit[i] + s.normal[i] * 4.0);
+        e->v.velocity[i] = static_cast<float>(-s.normal[i] * 600.0);
+    }
+    e->v.classname = PR_SetEngineString(classname);
+    e->v.owner     = owner ? EDICT_TO_PROG(owner) : 0;
+    SV_LinkEdict(e, false);
+    blastcarve::Outcome o = blastcarve::Outcome::Off;
+    if (!via)
+    {
+        o = blastcarve::blast(e, damage, qcvm->edicts);
+    }
+    else if (const func_t f = progs::findFunction(via))
+    {
+        const blastcarve::Stats& st = blastcarve::stats();
+        int                      before[static_cast<int>(blastcarve::Outcome::Count)];
+        for (int k = 0; k < static_cast<int>(blastcarve::Outcome::Count); ++k)
+        {
+            before[k] = st.outcomes[k];
+        }
+        pr_global_struct->time = qcvm->time;
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+        G_INT(OFS_PARM1)       = owner ? EDICT_TO_PROG(owner) : 0;
+        G_FLOAT(OFS_PARM2)     = damage;
+        G_INT(OFS_PARM3)       = 0; // (the world)
+        G_FLOAT(OFS_PARM4)     = 0.f;
+        PR_ExecuteProgram(f);
+        for (int k = 0; k < static_cast<int>(blastcarve::Outcome::Count); ++k)
+        {
+            o = st.outcomes[k] > before[k] ? static_cast<blastcarve::Outcome>(k) : o;
+        }
+    }
+    ED_Free(e);
+    blastcarve::flush();
+    return o;
+}
+
+// The crater's depth along the wall's normal at a spot: how far in from the old surface the first solid is.
+[[nodiscard]] double depthAt(const Spot& s, edict_t* player)
+{
+    const trace_t tr = line(s.hit + s.normal * 8.0, s.hit - s.normal * 120.0, player);
+    return static_cast<double>(tr.fraction) * 128.0 - 8.0;
+}
+
+struct ResetCvar
+{
+    cvar_t& c;
+    float   was;
+    explicit ResetCvar(cvar_t& cv, float v) : c{cv}, was{cv.value}
+    {
+        Cvar_SetValueQuick(&c, v);
+    }
+    ~ResetCvar()
+    {
+        Cvar_SetValueQuick(&c, was);
+    }
+    ResetCvar(const ResetCvar&)            = delete;
+    ResetCvar& operator=(const ResetCvar&) = delete;
+};
+
+// geomodkinds' phases (vr_blastkinds.hpp): classify, kinds, material (e1m1), ad (an Arcane Dimensions map). False:
+// not one of theirs.
+bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char* name)
+{
+    using blastcarve::Kind;
+    using blastcarve::Material;
+    if (!strcmp(phase, "classify"))
+    {
+        edict_t* monster = ED_Alloc();
+        monster->v.flags = FL_MONSTER;
+        struct Case
+        {
+            const char* classname;
+            edict_t*    owner;
+            bool        ad;
+            Kind        want;
+        };
+        const Case cases[] = {
+            {"missile", player, false, Kind::Rocket},
+            {"missile", monster, false, Kind::EnemyRocket},
+            {"grenade", player, false, Kind::Grenade},
+            {"grenade", monster, false, Kind::OgreGrenade},
+            {"ogre_grenade", monster, false, Kind::OgreGrenade},
+            {"shal_missile", monster, false, Kind::VoreBall},
+            {"plasma", player, false, Kind::Plasma},
+            {"explo_box", nullptr, false, Kind::Barrel},
+            {"proj_rocket", monster, true, Kind::AdRocket},
+            {"proj_grenade", player, true, Kind::AdGrenade},
+            {"proj_plasma", player, true, Kind::AdPlasma},
+            {"func_breakable", nullptr, true, Kind::AdOther},
+            {"func_explode", nullptr, false, Kind::Other},
+        };
+        edict_t* e = ED_Alloc();
+        for (const Case& c : cases)
+        {
+            e->v.classname = PR_SetEngineString(c.classname);
+            e->v.owner     = c.owner ? EDICT_TO_PROG(c.owner) : 0;
+            const Kind k   = blastcarve::kindOf(e, c.ad);
+            t.check(k == c.want,
+                    name,
+                    va("%s (%s%s): %s",
+                       c.classname,
+                       c.owner == player ? "the player's"
+                       : c.owner         ? "a monster's"
+                                         : "no owner",
+                       c.ad ? ", AD" : "",
+                       blastcarve::kindName(k)));
+        }
+        ED_Free(e);
+        ED_Free(monster);
+        struct Mat
+        {
+            const char* texture;
+            Material    want;
+        };
+        const Mat mats[] = {{"metal1_2", Material::Metal},
+                            {"+0slip", Material::Metal},
+                            {"wizmet1_1", Material::Metal},
+                            {"tech04_3", Material::Metal},
+                            {"ground1_6", Material::Dirt},
+                            {"rock3_8", Material::Rock},
+                            {"wbrick1_5", Material::Brick},
+                            {"city4_6", Material::Brick},
+                            {"wizwood1_2", Material::Wood},
+                            {"stone1_3", Material::Stone},
+                            {"wall9_8", Material::Unknown},
+                            {"", Material::Unknown}};
+        for (const Mat& m : mats)
+        {
+            const Material got = blastcarve::materialOf(m.texture);
+            t.check(got == m.want, name, va("texture \"%s\": %s", m.texture, blastcarve::materialName(got)));
+        }
+        {
+            const ResetCvar on{vr_blastmat, 0.f};
+            t.check(blastcarve::materialScale(Material::Metal) == 1.f, name, "Materials Matter off: metal 1x");
+        }
+        t.check(blastcarve::materialScale(Material::Unknown) == 1.f, name, "an unknown texture 1x");
+    }
+    else if (!strcmp(phase, "kinds"))
+    {
+        // Each kind's blast at a wall of its own, its strength a value of its own (the materials off: the kind alone),
+        // 120 damage: the crater's radius 40 times the strength, carved.
+        struct Case
+        {
+            const char* classname;
+            bool        player, monster;
+            Kind        want;
+            cvar_t*     strength;
+        };
+        const Case cases[] = {
+            {"missile", true, false, Kind::Rocket, &vr_blastkind_rocket},
+            {"grenade", true, false, Kind::Grenade, &vr_blastkind_grenade},
+            {"plasma", true, false, Kind::Plasma, &vr_blastkind_plasma},
+            {"missile", false, true, Kind::EnemyRocket, &vr_blastkind_enemy_rocket},
+            {"ogre_grenade", false, true, Kind::OgreGrenade, &vr_blastkind_ogre_grenade},
+            {"shal_missile", false, true, Kind::VoreBall, &vr_blastkind_vore},
+            {"explo_box", false, false, Kind::Barrel, &vr_blastkind_barrel},
+            {"proj_rocket", true, false, Kind::AdRocket, &vr_blastkind_ad_rocket},
+            {"proj_grenade", false, true, Kind::AdGrenade, &vr_blastkind_ad_grenade},
+            {"proj_plasma", true, false, Kind::AdPlasma, &vr_blastkind_ad_plasma},
+            {"func_explode", false, false, Kind::Other, &vr_blastkind_other},
+        };
+        const ResetCvar mats{vr_blastmat, 0.f};
+        edict_t*        monster = ED_Alloc();
+        monster->v.flags        = FL_MONSTER;
+        za::SizeT spot          = 4;
+        int       i             = 0;
+        for (const Case& c : cases)
+        {
+            if (spot >= spots.size())
+            {
+                t.check(false, name, "a wall for each kind");
+                break;
+            }
+            const float               s = 0.7f + 0.08f * static_cast<float>(i++);
+            const ResetCvar           strength{*c.strength, s};
+            const int                 carved = blastcarve::stats().carved;
+            const blastcarve::Outcome o      = blastAs(spots[spot++],
+                                                       c.classname,
+                                                       c.player    ? player
+                                                       : c.monster ? monster
+                                                                   : nullptr,
+                                                       120.f);
+            const blastcarve::Stats&  st     = blastcarve::stats();
+            blastcarve::Plan          p;
+            const bool                planned = blastcarve::lastPlan(p);
+            Con_Printf("geomodx: kinds -- %s: %s, strength %.2f, radius %.1f (%s)\n",
+                       c.classname,
+                       blastcarve::kindName(st.lastKind),
+                       static_cast<double>(s),
+                       st.lastRadius,
+                       blastcarve::outcomeName(o));
+            t.check(o == blastcarve::Outcome::Queued && st.carved == carved + 1 && st.lastKind == c.want,
+                    name,
+                    va("%s carved as %s", c.classname, blastcarve::kindName(c.want)));
+            t.check(glm::abs(st.lastRadius - 40.0 * static_cast<double>(s)) < 0.01 && planned &&
+                        glm::abs(p.radius - st.lastRadius) < 0.01,
+                    name,
+                    va("%s: its crater 40 x its strength %.2f", blastcarve::kindName(c.want), static_cast<double>(s)));
+        }
+        // A kind at 0 carves nothing; the game's own T_RadiusDamage routes a vore's ball as one.
+        if (spot + 1 < spots.size())
+        {
+            {
+                const ResetCvar           zero{vr_blastkind_rocket, 0.f};
+                const int                 b0 = brushes::count();
+                const blastcarve::Outcome o  = blastAs(spots[spot++], "missile", player, 120.f);
+                t.check(o == blastcarve::Outcome::Small && brushes::count() == b0,
+                        name,
+                        "a rocket at strength 0 carves nothing");
+            }
+            const ResetCvar           vore{vr_blastkind_vore, 1.5f};
+            const blastcarve::Outcome o = blastAs(spots[spot++], "shal_missile", monster, 40.f, "T_RadiusDamage");
+            t.check(o == blastcarve::Outcome::Queued && blastcarve::stats().lastKind == Kind::VoreBall &&
+                        glm::abs(blastcarve::stats().lastRadius - 20.0) < 0.01,
+                    name,
+                    va("T_RadiusDamage: a vore's 40-damage ball carves a 20-unit crater (%s, %s, %.1f)",
+                       blastcarve::outcomeName(o),
+                       blastcarve::kindName(blastcarve::stats().lastKind),
+                       blastcarve::stats().lastRadius));
+        }
+        ED_Free(monster);
+    }
+    else if (!strcmp(phase, "material"))
+    {
+        // The walls' materials read off their textures; the same rocket at a metal wall and at a softer one: the
+        // metal's crater smaller and shallower.
+        // (from wall 20 on: kinds' craters are on 4..17)
+        constexpr za::SizeT first = 20;
+        int                 counts[static_cast<int>(Material::Count)]{};
+        int                 metal = -1, soft = -1, read = 0;
+        za::Vector<int>     mats; // (each wall's material with room behind it; -1: none)
+        for (za::SizeT i = 0; i < spots.size(); ++i)
+        {
+            mats.pushBack(-1);
+        }
+        for (za::SizeT i = first; i < spots.size(); ++i)
+        {
+            char tex[16];
+            if (!geomod::textureAt(spots[i].hit, spots[i].normal, tex))
+            {
+                continue;
+            }
+            ++read;
+            const Material m = blastcarve::materialOf(tex);
+            ++counts[static_cast<int>(m)];
+            // (a candidate: room behind it, the same texture 6 units round it -- not by an edge of two looks -- and no
+            // other surface within 12 units along it: the blast's own search finds the nearest, a corner's other wall)
+            const glm::dvec3 u        = glm::normalize(glm::cross(spots[i].normal, glm::dvec3{0.0, 0.0, 1.0}));
+            const glm::dvec3 v        = glm::cross(spots[i].normal, u);
+            bool             clear    = insideMap(spots[i].hit - spots[i].normal * 64.0);
+            const glm::dvec3 round[4] = {u, -u, v, -v};
+            for (const glm::dvec3& d : round)
+            {
+                char             near[16];
+                const glm::dvec3 out = spots[i].hit + spots[i].normal * 4.0;
+                clear                = clear && geomod::textureAt(spots[i].hit + d * 6.0, spots[i].normal, near) &&
+                                       !q_strcasecmp(near, tex) && line(out, out + d * 12.0, player).fraction >= 1.f;
+            }
+            mats[i] = clear ? static_cast<int>(m) : -1;
+            Con_Printf("geomodx: material -- wall %d: \"%s\" %s\n", static_cast<int>(i), tex, blastcarve::materialName(m));
+        }
+        // A metal wall and a softer one far apart (one's carve promotes the world well round it): dirt first, then any
+        // named material, then an unknown texture.
+        const auto softRank = [](int m)
+        {
+            return m == static_cast<int>(Material::Dirt)      ? 3
+                   : m == static_cast<int>(Material::Unknown) ? 1
+                   : m > 0 && m != static_cast<int>(Material::Metal)
+                       ? 2
+                       : 0;
+        };
+        for (za::SizeT i = first; i < spots.size(); ++i)
+        {
+            for (za::SizeT j = first; j < spots.size(); ++j)
+            {
+                if (mats[i] == static_cast<int>(Material::Metal) && softRank(mats[j]) > 0 &&
+                    glm::length(spots[i].hit - spots[j].hit) >= 400.0 &&
+                    (soft < 0 || softRank(mats[j]) > softRank(mats[static_cast<za::SizeT>(soft)])))
+                {
+                    metal = static_cast<int>(i);
+                    soft  = static_cast<int>(j);
+                }
+            }
+        }
+        Con_Printf("geomodx: material -- %d of %d walls read: %d metal, %d stone, %d brick, %d rock, %d wood, %d dirt, %d unknown\n",
+                   read,
+                   static_cast<int>(spots.size() - first),
+                   counts[1],
+                   counts[2],
+                   counts[3],
+                   counts[4],
+                   counts[5],
+                   counts[6],
+                   counts[0]);
+        t.check(spots.size() > first && read >= static_cast<int>(spots.size() - first) * 9 / 10,
+                name,
+                "the walls' textures read");
+        if (t.check(metal >= 0 && soft >= 0, name, "a metal wall and a softer one"))
+        {
+            char softTex[16];
+            (void)geomod::textureAt(spots[static_cast<za::SizeT>(soft)].hit, spots[static_cast<za::SizeT>(soft)].normal, softTex);
+            const Material  sm = blastcarve::materialOf(softTex);
+            const ResetCvar on{vr_blastmat, 1.f}, metalScale{vr_blastmat_metal, 0.5f}, rocket{vr_blastkind_rocket, 1.f};
+            // (the softer wall as dirt: 1.5x; an unknown texture stays 1x)
+            cvar_t*                   softCvar = sm == Material::Dirt    ? &vr_blastmat_dirt
+                                                 : sm == Material::Stone ? &vr_blastmat_stone
+                                                 : sm == Material::Brick ? &vr_blastmat_brick
+                                                 : sm == Material::Rock  ? &vr_blastmat_rock
+                                                 : sm == Material::Wood  ? &vr_blastmat_wood
+                                                                         : nullptr;
+            const ResetCvar           softScale{softCvar ? *softCvar : vr_blastmat_dirt, 1.5f};
+            const Spot&               a  = spots[static_cast<za::SizeT>(metal)];
+            const Spot&               b  = spots[static_cast<za::SizeT>(soft)];
+            const blastcarve::Outcome ob = blastAs(b, "missile", player, 120.f); // (the softer first)
+            const double              rb = blastcarve::stats().lastRadius;
+            const Material            mb = blastcarve::stats().lastMaterial;
+            char                      tb[16];
+            q_strlcpy(tb, blastcarve::stats().lastTexture, sizeof(tb));
+            const blastcarve::Outcome oa = blastAs(a, "missile", player, 120.f);
+            const double              ra = blastcarve::stats().lastRadius;
+            const Material            ma = blastcarve::stats().lastMaterial;
+            const double              da = depthAt(a, player), db = depthAt(b, player);
+            Con_Printf(
+                "geomodx: material -- the same rocket: %s wall %d radius %.1f depth %.1f (%s); %s wall %d \"%s\" radius "
+                "%.1f depth %.1f (%s)\n",
+                blastcarve::materialName(ma),
+                metal,
+                ra,
+                da,
+                blastcarve::outcomeName(oa),
+                blastcarve::materialName(mb),
+                soft,
+                tb,
+                rb,
+                db,
+                blastcarve::outcomeName(ob));
+            t.check(oa == blastcarve::Outcome::Queued && ob == blastcarve::Outcome::Queued, name, "both carved");
+            t.check(ma == Material::Metal && glm::abs(ra - 20.0) < 0.01,
+                    name,
+                    "the metal wall's crater half a rocket's (0.5x)");
+            t.check(rb > ra * 1.5, name, "the softer wall's crater bigger");
+            t.check(da > 0.0 && db > da + 4.0, name, "the softer wall's crater deeper");
+        }
+    }
+    else if (!strcmp(phase, "ad"))
+    {
+        // AD support: Arcane Dimensions' own radius damage (ad_T_RadiusDamage) carves, its rocket an AD rocket.
+        za::SizeT spot = 0;
+        while (spot < spots.size() && !insideMap(spots[spot].hit - spots[spot].normal * 48.0))
+        {
+            ++spot;
+        }
+        if (t.check(spot < spots.size(), name, "a wall on the AD map"))
+        {
+            const ResetCvar           mats{vr_blastmat, 0.f};
+            const int                 carved = blastcarve::stats().carved;
+            const blastcarve::Outcome o      = blastAs(spots[spot], "proj_rocket", player, 120.f, "ad_T_RadiusDamage");
+            const blastcarve::Stats&  st     = blastcarve::stats();
+            Con_Printf("geomodx: ad -- wall %d \"%s\": %s, %s, radius %.1f\n",
+                       static_cast<int>(spot),
+                       st.lastTexture,
+                       blastcarve::outcomeName(o),
+                       blastcarve::kindName(st.lastKind),
+                       st.lastRadius);
+            t.check(o == blastcarve::Outcome::Queued && st.carved == carved + 1, name, "AD's radius damage carved");
+            t.check(st.lastKind == Kind::AdRocket, name, "as an AD rocket");
+            t.check(open(spots[spot].hit - spots[spot].normal * 4.0), name, "the wall open 4 units in");
+        }
+    }
+    else
+    {
+        return false;
+    }
+    return true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -416,9 +1164,30 @@ QVR_DEBUG_CMD void test_f()
     const char*           phase  = Cmd_Argv(1);
     char                  name[64];
     q_snprintf(name, sizeof(name), "geomodx_%s", phase);
+    if (!strcmp(phase, "dig") && Cmd_Argc() > 2)
+    {
+        q_snprintf(name,
+                   sizeof(name),
+                   "geomodx_dig_%s%s%s",
+                   Cmd_Argv(2),
+                   Cmd_Argc() > 3 ? "_" : "",
+                   Cmd_Argc() > 3 ? Cmd_Argv(3) : ""); // (each its own verdict)
+    }
     if (!strcmp(phase, "perfcheck") && Cmd_Argc() > 2)
     {
         q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
+    }
+    if (!strncmp(phase, "save", 4)) // (geomodsave: savego1, savemid1_3, saveload1_3: each case its own verdict)
+    {
+        q_snprintf(name,
+                   sizeof(name),
+                   "geomodx_%s%s%s%s%s%s",
+                   phase,
+                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+                   Cmd_Argc() > 3 ? "_" : "",
+                   Cmd_Argc() > 3 ? Cmd_Argv(3) : "",
+                   Cmd_Argc() > 4 ? "_" : "",
+                   Cmd_Argc() > 4 ? Cmd_Argv(4) : ""); // (a 4th: the case's tag)
     }
     testkit::Tally t;
     if (!player)
@@ -428,12 +1197,69 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") &&
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "startoff") &&
         (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
-    if (!strcmp(phase, "find"))
+    if (!strcmp(phase, "startoff"))
+    {
+        // geomodflag: vr_geomod 0 (the default) since the map's start: its brushes never classified (no job on the
+        // pool). Before any other phase: findSpots' sky test classifies them.
+        t.check(!geomod::enabled(), name, "the destructible world off (vr_geomod 0, the default)");
+        t.check(!geomod::classified(), name, "off: the map's brushes not classified at its start (no job)");
+        t.check(geomod::boxCount() == 0, name, "off: no carved box");
+    }
+    else if (!strcmp(phase, "master"))
+    {
+        // geomodflag: vr_geomod 0: a blast carves nothing; the switch on for one blast carves it; off again, the next
+        // carves nothing.
+        t.check(!geomod::enabled(), name, "the destructible world off");
+        const int      b0 = brushes::count(), boxes0 = geomod::boxCount();
+        const unsigned v0 = geomod::version();
+        blastcarve::resetStats();
+        const blastcarve::Outcome o = blastAt(spots[5].hit, spots[5].normal, 120.f);
+        t.check(o == blastcarve::Outcome::Off && blastcarve::pending() == 0, name, "off: the blast says so, none queued");
+        t.check(brushes::count() == b0 && geomod::boxCount() == boxes0 && geomod::version() == v0,
+                name,
+                "off: nothing carved (no brush, no box, the boxes' version the same)");
+        t.check(open(spots[5].hit + spots[5].normal * 4.0) && !open(spots[5].hit - spots[5].normal * 4.0),
+                name,
+                "off: the wall still whole");
+        Cvar_SetValueQuick(&vr_geomod, 1.f);
+        const blastcarve::Outcome on = blastAt(spots[6].hit, spots[6].normal, 120.f);
+        Cvar_SetValueQuick(&vr_geomod, 0.f);
+        t.check(on == blastcarve::Outcome::Queued && geomod::boxCount() > boxes0 && brushes::count() > b0,
+                name,
+                "on: the same blast carves (a box, pieces)");
+        const int                 b1    = brushes::count();
+        const blastcarve::Outcome again = blastAt(spots[7].hit, spots[7].normal, 120.f);
+        t.check(again == blastcarve::Outcome::Off && brushes::count() == b1, name, "off again: the next blast carves nothing");
+        Con_Printf("geomodx: master -- off %s, on %s (boxes %d -> %d), off again %s\n",
+                   blastcarve::outcomeName(o),
+                   blastcarve::outcomeName(on),
+                   boxes0,
+                   geomod::boxCount(),
+                   blastcarve::outcomeName(again));
+    }
+    else if (!strcmp(phase, "rocketoff"))
+    {
+        // geomodflag: the rocket phase's real rocket and grenade with vr_geomod 0 -- both blasts reached the carve
+        // (T_RadiusDamage) and carved nothing.
+        const blastcarve::Stats& st = blastcarve::stats();
+        Con_Printf("geomodx: rocketoff -- %d carved, %d off, brushes %d -> %d, boxes %d\n",
+                   st.carved,
+                   st.outcomes[static_cast<int>(blastcarve::Outcome::Off)],
+                   brushesBefore,
+                   brushes::count(),
+                   geomod::boxCount());
+        t.check(st.outcomes[static_cast<int>(blastcarve::Outcome::Off)] >= 2, name, "both blasts went off (T_RadiusDamage)");
+        t.check(st.carved == 0 && brushes::count() == brushesBefore && geomod::boxCount() == 0,
+                name,
+                "off: neither carved (no brush, no box)");
+        t.check(!open(spots[0].hit - spots[0].normal * 4.0), name, "off: the wall whole at the rocket's hit");
+    }
+    else if (!strcmp(phase, "find"))
     {
         findSpots(player);
         Con_Printf("geomodx: %d walls to blast\n", static_cast<int>(spots.size()));
@@ -547,10 +1373,24 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "big"))
     {
-        const Spot&      s  = spots[2];
-        bool             ok = false;
-        const double     F  = floorUnder(s.hit + s.normal * 24.0, player, ok);
+        // Wall 2, or the next with room behind it: past the map's edge is bedrock (geomodvoid), so a wall at the edge
+        // (a listen host's wall 2 on e1m1: 16 units from it) holds no player's box 12 units in; its floor flat (not the
+        // grenade's crater).
+        za::SizeT k  = 2;
+        bool      ok = false;
+        double    F  = 0.0;
+        for (; k < spots.size(); ++k)
+        {
+            F = floorUnder(spots[k].hit + spots[k].normal * 24.0, player, ok);
+            if (ok && insideMap(spots[k].hit - spots[k].normal * 64.0))
+            {
+                break;
+            }
+        }
+        k                  = za::min(k, spots.size() - 1);
+        const Spot&      s = spots[k];
         const glm::dvec3 foot{s.hit.x, s.hit.y, F + 40.0};
+        const ResetCvar  mats{vr_blastmat, 0.f}; // (geomodkinds: the wall's material out of it -- e1m1's metal is 0.5x)
         const float      old = vr_geomod_explosion_scale.value;
         Cvar_SetValueQuick(&vr_geomod_explosion_scale, 2.f);
         const blastcarve::Outcome o = blastAt(foot, s.normal, 120.f);
@@ -562,7 +1402,14 @@ QVR_DEBUG_CMD void test_f()
         t.check(tr.hasValue() && !tr.value().startsolid && !tr.value().allsolid,
                 name,
                 "a player's box stands 12 units into the old wall");
-        Con_Printf("geomodx: big -- radius %.0f, %d brushes now\n", blastcarve::radiusFor(240.f), brushes::count());
+        Con_Printf("geomodx: big -- radius %.0f at (%.0f %.0f %.0f) facing (%.1f %.1f), %d brushes now\n",
+                   blastcarve::radiusFor(240.f),
+                   foot.x,
+                   foot.y,
+                   foot.z,
+                   s.normal.x,
+                   s.normal.y,
+                   brushes::count());
     }
     else if (!strcmp(phase, "off"))
     {
@@ -655,6 +1502,13 @@ QVR_DEBUG_CMD void test_f()
             return; // (not done: again next frame, no verdict yet)
         }
     }
+    else if (!strncmp(phase, "save", 4))
+    {
+        if (!saveCase(phase, t, name))
+        {
+            return; // (savegold not done: again next frame, no verdict yet)
+        }
+    }
     else if (!strcmp(phase, "rubble"))
     {
         Con_Printf("geomodx: rubble -- %d live (%d moving), %d thrown, cap %d\n",
@@ -672,6 +1526,104 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("geomodx: rubblegone -- %d live\n", rubble::liveCount());
         t.check(rubble::liveCount() == 0, name, "no rubble left after its life");
     }
+    else if (!strcmp(phase, "dig"))
+    {
+        digCase(player, t, name, Cmd_Argc() > 2 ? Cmd_Argv(2) : "", Cmd_Argc() < 4 || strcmp(Cmd_Argv(3), "loose"));
+    }
+    else if (!strcmp(phase, "edge"))
+    {
+        // geomodvoid: a region promoted across the map's +x edge (at the wall nearest it): past the edge all solid
+        // (the recovered brushes stop 64 out: before, the void there was emptied), its pieces bedrock, never cut.
+        const dmodel_t& w = sv.worldmodel->submodels[0];
+        glm::dvec3      from{0.0};
+        if (t.check(digStart(player, glm::dvec3{1.0, 0.0, 0.0}, from), name, "a wall facing -x"))
+        {
+            const double     X = w.maxs[0];
+            const glm::dvec3 lo{X - 48.0, from.y - 40.0, from.z - 40.0}, hi{X + 200.0, from.y + 40.0, from.z + 40.0};
+            geomod::PromoteStats ps;
+            t.check(geomod::promote(lo, hi, ps), name, "the region promoted");
+            int solid = 0, samples = 0;
+            for (double x = X + 1.0; x < hi.x; x += 16.0)
+            {
+                for (int k = 0; k < 9; ++k)
+                {
+                    const glm::vec3 p{float(x), float(from.y + (k % 3 - 1) * 32.0), float(from.z + (k / 3 - 1) * 32.0)};
+                    vec3_t          q{p.x, p.y, p.z};
+                    solid += SV_PointContents(q) == CONTENTS_SOLID ? 1 : 0;
+                    ++samples;
+                }
+            }
+            int outside = 0, rock = 0;
+            brushes::forEach([&](const brushes::Brush& b)
+            {
+                glm::dvec3 blo{}, bhi{};
+                if (geomod::isWorldPiece(b.group) && brushes::bounds(b, blo, bhi) && bhi.x > X + 0.5)
+                {
+                    ++outside;
+                    rock += b.group == geomod::bedrockGroup && blo.x >= X - 0.5 ? 1 : 0;
+                }
+            });
+            Con_Printf(
+                "geomodx: edge -- x %.0f: %d of %d points past it solid; %d pieces past it, %d bedrock (%d made, "
+                "%d bedrock)\n",
+                X,
+                solid,
+                samples,
+                outside,
+                rock,
+                ps.pieces,
+                ps.bedrock);
+            t.check(solid == samples, name, "past the map's edge all solid");
+            t.check(outside > 0 && rock == outside, name, "every piece past the edge bedrock");
+            // A carve into the edge: what is past it stays.
+            const int before = brushes::count();
+            for (int k = 0; k < 3; ++k)
+            {
+                const trace_t at = line(from, from + glm::dvec3{4096.0, 0.0, 0.0}, player);
+                (void)blastAt(glm::dvec3{at.endpos[0], at.endpos[1], at.endpos[2]}, glm::dvec3{-1.0, 0.0, 0.0}, 240.f);
+            }
+            int stays = 0, along = 0;
+            for (double x = X + 1.0; x < hi.x; x += 16.0, ++along)
+            {
+                vec3_t q{float(x), float(from.y), float(from.z)};
+                stays += SV_PointContents(q) == CONTENTS_SOLID ? 1 : 0;
+            }
+            const trace_t end = line(from, from + glm::dvec3{4096.0, 0.0, 0.0}, player);
+            Con_Printf(
+                "geomodx: edge -- after 3 blasts there: %d brushes (%d before), %d of %d past the edge solid; a "
+                "line stops at x %.0f\n",
+                brushes::count(),
+                before,
+                stays,
+                along,
+                end.endpos[0]);
+            t.check(stays == along, name, "blasts at the edge cut nothing past it");
+            t.check(end.fraction < 1.f && end.endpos[0] <= X + 0.1f, name, "a line through the blasts stops at the edge");
+        }
+    }
+    else if (!strcmp(phase, "digview"))
+    {
+        if (t.check(dig.set, name, "a dig before"))
+        {
+            // In the hole, 128 short of its end (its axis), the eyes on it, looking at its end.
+            const glm::dvec3 at = dig.from + dig.dir * za::max(0.0, dig.depth - 128.0) +
+                                  glm::dvec3{0.0, 0.0, dig.dir.z != 0.0 ? 0.0 : -22.0};
+            for (int i = 0; i < 3; ++i)
+            {
+                player->v.origin[i]   = float(at[i]);
+                player->v.velocity[i] = 0.f;
+            }
+            player->v.angles[2] = player->v.v_angle[2] = 0.f;
+            player->v.angles[0] = player->v.v_angle[0] = dig.dir.z > 0.0 ? -80.f : dig.dir.z < 0.0 ? 80.f : 0.f;
+            player->v.angles[1] = player->v.v_angle[1] = dig.dir.z != 0.0
+                                                             ? 0.f
+                                                             : float(glm::degrees(glm::atan(dig.dir.y, dig.dir.x)));
+            player->v.fixangle                         = 1.f;
+            player->v.movetype                         = MOVETYPE_NOCLIP; // (held there: no fall down the hole)
+            SV_LinkEdict(player, false);
+            Con_Printf("geomodx: digview from (%.0f %.0f %.0f), %.0f deep\n", at.x, at.y, at.z, dig.depth);
+        }
+    }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
     {
         const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
@@ -679,6 +1631,10 @@ QVR_DEBUG_CMD void test_f()
         {
             view(player, i, !strcmp(phase, "viewdown"));
         }
+    }
+    else if (kindsCase(phase, player, t, name))
+    {
+        // (geomodkinds: classify, kinds, material, ad)
     }
     else
     {
