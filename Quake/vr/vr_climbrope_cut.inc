@@ -132,6 +132,39 @@ constexpr float         cutSlantMost = 55.f;
     return n;
 }
 
+// Rope `r` (entity `num`) now hung from its top alone (its far end let go: a cut, a blasted anchor): its rider rides
+// it as any hung rope, his holds where they were, his swing starting afresh from the bob's (at his hands) speed, so he
+// and the rope fall and swing down from the top. `why`: the debug line's tag.
+void rehangRider(Rope& r, int num, const char* why)
+{
+    if (r.rider.client < 0)
+    {
+        return;
+    }
+    const Rider     was = r.rider;
+    const float     h   = r.lastStep > 0.f ? r.lastStep : longestStep;
+    const glm::vec3 vel = was.started ? (was.bob - was.bobPrev) / h : glm::vec3{0.f};
+    r.rider             = Rider{};
+    r.rider.client      = was.client;
+    r.rider.frame       = was.frame;
+    r.rider.sHigh       = was.sHigh;
+    r.rider.dHigh       = was.dHigh;
+    r.rider.sLow        = was.sLow;
+    r.rider.dLow        = was.dLow;
+    r.rider.grabVel     = was.started ? vel : was.grabVel;
+    r.rider.pump        = was.pump;
+    if (vr_rope_debug.value > 0.f)
+    {
+        Con_Printf("%s: rope %d's %srider %d now hangs from its top (holds %.0f .. %.0f along it)\n",
+                   why,
+                   num,
+                   was.monkey ? "monkey " : "",
+                   was.client,
+                   was.sHigh,
+                   was.sLow);
+    }
+}
+
 // Cut `c`: rope c.rope parted at its piece c.piece, c.t along it. False: not cut (too near an end, no entity left).
 bool cutRope(const CutAsk& c)
 {
@@ -274,28 +307,8 @@ bool cutRope(const CutAsk& c)
         // (ropecut, his VR note 2026-12-05: hanging under the strung rope, its far side cut, "the side that I'm holding
         // will not fall down, it will still stay straight") A monkey rider's rope was held taut from its top through
         // his bob to its bottom (monkeyHold, layMonkey), and its bottom stayed where the cut left it: a second anchor
-        // in the air. Now a rope hung from its top alone: he rides it as any hung rope, his swing starting afresh from
-        // the bob's (at his hands) speed, so he and the rope fall and swing down from the top.
-        const Rider     was = r.rider;
-        const float     h   = r.lastStep > 0.f ? r.lastStep : longestStep;
-        const glm::vec3 vel = was.started ? (was.bob - was.bobPrev) / h : glm::vec3{0.f};
-        r.rider             = Rider{};
-        r.rider.client      = was.client;
-        r.rider.frame       = was.frame;
-        r.rider.sHigh       = was.sHigh;
-        r.rider.dHigh       = was.dHigh;
-        r.rider.sLow        = was.sLow;
-        r.rider.dLow        = was.dLow;
-        r.rider.grabVel     = was.started ? vel : was.grabVel;
-        r.rider.pump        = was.pump;
-        if (vr_rope_debug.value > 0.f)
-        {
-            Con_Printf("ropecut: rope %d's monkey rider %d now hangs from its top (holds %.0f .. %.0f along it)\n",
-                       c.rope,
-                       was.client,
-                       was.sHigh,
-                       was.sLow);
-        }
+        // in the air. Now a rope hung from its top alone: he rides it as any hung rope.
+        rehangRider(r, c.rope, "ropecut");
     }
     if (r.carryClient >= 0 && r.carryPoint > static_cast<int>(j + 1))
     {

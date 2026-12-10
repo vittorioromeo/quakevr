@@ -1922,6 +1922,12 @@ za::Vector<Item> pageDebugTests()
                   "with one hand, cut behind you, the swing down measured (the body's speed, the rope's at the hand), let "
                   "go by a jump once risen past the bottom; the swing keeps its momentum (VR as the flat screen) and you land "
                   "across the chasm. Ends on a `vr_rope_wall_test: N passed, M failed` line."),
+        command("Test Blasted Rope Anchors (vrmantle)", "vr_geomod 1; map vrmantle; wait15; god; notarget; vr_rope_anchor_test")
+            .help("vr_rope_anchor_test [nosave|ride] (geomodropes; map vrmantle, vr_geomod 1): ropes strung and hung against "
+                  "its walls and ceiling, their anchors carved away one by one: a strung rope whose one end goes hangs from "
+                  "the other and is climbed there, one whose every anchor goes falls loose (not climbable) and lies on the "
+                  "floor; then saved and loaded, each as it was. `ride` (flat-screen play): you climb a slanted rope, its "
+                  "floor anchor is carved, you swing with it. Ends on a `vr_rope_anchor_test: N passed, M failed` line."),
         command("Test Momentum Strikes (vrtesthall)", "map vrtesthall; wait60; god; notarget; vr_systems_test 95")
             .help("vr_systems_test 95 (VR, map vrtesthall): the sword held still; a real rocket jump carries it past a "
                   "grunt (cut down), a snap turn swings it into one (no blow), a 300-unit fall point down onto one (the "
