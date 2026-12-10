@@ -4,7 +4,8 @@
 // the own times add up to the tick's. Ticks are the TSC on x86, the virtual counter on AArch64 (vr_findradius.cpp's
 // clock), turned into time against the wall clock over the window. The profiler's own reads add to the parent parts.
 //
-// vr_svtickprof start | stop | print [rows] | reset (Debug > Profiling and Memory).
+// vr_svtickprof start | stop | print [rows] | max [rows] | reset (Debug > Profiling and Memory). max: by each part's
+// longest single call (its own time): a one-tick hitch the per-tick averages hide (geomodquest4).
 
 #include "vr_progs.hpp" // (first: glm before quakedef.h's macros; progs::ServerVm)
 #include "vr_svtickprof.h"
@@ -87,7 +88,8 @@ struct Slot
 {
     long long          calls{0};
     unsigned long long own{0}, inclusive{0};
-    int                open{0}; // calls of it on the stack (inclusive time at the outermost)
+    unsigned long long maxOwn{0}; // its longest single call's own time
+    int                open{0};   // calls of it on the stack (inclusive time at the outermost)
 };
 struct Open
 {
@@ -165,7 +167,7 @@ const char* slotName(int i, char (&buffer)[48])
     return buffer;
 }
 
-void print(int rows, int callerRows)
+void print(int rows, int callerRows, bool byMax = false)
 {
     const unsigned long long cycles  = state.cycles + (vr_svprof_on ? ticks() - state.cycles0 : 0);
     const double             seconds = state.seconds + (vr_svprof_on ? Sys_DoubleTime() - state.seconds0 : 0.);
@@ -186,25 +188,26 @@ void print(int rows, int callerRows)
             order.pushBack(i);
             total += static_cast<double>(state.slots[i].own);
         }
-    za::quickSort(order.data(), order.data() + order.size(), [](int a, int b) {
-        return state.slots[a].own > state.slots[b].own;
+    za::quickSort(order.data(), order.data() + order.size(), [byMax](int a, int b) {
+        return byMax ? state.slots[a].maxOwn > state.slots[b].maxOwn : state.slots[a].own > state.slots[b].own;
     });
     const qvr::progs::ServerVm vm; // (the names are the server progs')
     Con_Printf("svtickprof: %lld ticks, %.4f ms/tick own total, %d lost\n",
                state.ticksRun,
                total * msPerCycle / n,
                state.lost);
-    Con_Printf("svtickprof: own ms/tick | incl ms/tick | calls/tick | own us/call | part\n");
+    Con_Printf("svtickprof: own ms/tick | incl ms/tick | calls/tick | own us/call | max own ms | part\n");
     const int count = static_cast<int>(order.size());
     for (int k = 0; k < count && k < rows; k++)
     {
         const Slot& s = state.slots[order[k]];
         char        buffer[48];
-        Con_Printf("svtickprof: %.4f | %.4f | %.2f | %.3f | %s\n",
+        Con_Printf("svtickprof: %.4f | %.4f | %.2f | %.3f | %.3f | %s\n",
                    static_cast<double>(s.own) * msPerCycle / n,
                    static_cast<double>(s.inclusive) * msPerCycle / n,
                    static_cast<double>(s.calls) / n,
                    static_cast<double>(s.own) * msPerCycle * 1e3 / static_cast<double>(s.calls),
+                   static_cast<double>(s.maxOwn) * msPerCycle,
                    slotName(order[k], buffer));
     }
     // the costliest parts' callers (by the inclusive time of their calls from each)
@@ -248,6 +251,8 @@ void command()
     }
     else if (!q_strcasecmp(a, "reset"))
         reset();
+    else if (!q_strcasecmp(a, "max"))
+        print(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 40, Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 12, true);
     else
         print(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 40, Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 12);
 }
@@ -300,7 +305,9 @@ extern "C"
         const unsigned long long elapsed = now - o.start;
         Slot&                    s       = state.slots[o.slot];
         s.calls++;
-        s.own += elapsed - (o.nested < elapsed ? o.nested : elapsed);
+        const unsigned long long own = elapsed - (o.nested < elapsed ? o.nested : elapsed);
+        s.own += own;
+        s.maxOwn = own > s.maxOwn ? own : s.maxOwn;
         if (--s.open == 0)
             s.inclusive += elapsed;
         if (state.depth > 0)

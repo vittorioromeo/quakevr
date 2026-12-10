@@ -68,10 +68,13 @@ inline constexpr Tunable vr_nav_stuck_log{"vr_nav_stuck_log", "0", tunableValue(
 inline constexpr Tunable vr_nav_prop_batch{"vr_nav_prop_batch", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_nav_job_frames{"vr_nav_job_frames", "3", tunableValue("3")};
 inline constexpr Tunable vr_nav_job_frames_first{"vr_nav_job_frames_first", "45", tunableValue("45")};
+inline constexpr Tunable vr_nav_job_frames_tile{"vr_nav_job_frames_tile", "1", tunableValue("1")};
+inline constexpr Tunable vr_nav_job_frames_carve{"vr_nav_job_frames_carve", "6", tunableValue("6")};
+inline constexpr Tunable vr_nav_job_frames_carve_tile{"vr_nav_job_frames_carve_tile", "2", tunableValue("2")};
 inline constexpr Tunable vr_nav_build_frames{"vr_nav_build_frames", "18", tunableValue("18")};
 inline constexpr Tunable vr_nav_build_frames_tris{"vr_nav_build_frames_tris", "10000", tunableValue("10000")};
 #else
-extern Tunable tunables[3508]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3511]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_nav_cell = tunables[2931];
 inline constexpr Tunable& vr_nav_cell_height = tunables[2932];
 inline constexpr Tunable& vr_nav_tile = tunables[2933];
@@ -131,8 +134,11 @@ inline constexpr Tunable& vr_nav_stuck_log = tunables[2995];
 inline constexpr Tunable& vr_nav_prop_batch = tunables[2996];
 inline constexpr Tunable& vr_nav_job_frames = tunables[2997];
 inline constexpr Tunable& vr_nav_job_frames_first = tunables[2998];
-inline constexpr Tunable& vr_nav_build_frames = tunables[2999];
-inline constexpr Tunable& vr_nav_build_frames_tris = tunables[3000];
+inline constexpr Tunable& vr_nav_job_frames_tile = tunables[2999];
+inline constexpr Tunable& vr_nav_job_frames_carve = tunables[3000];
+inline constexpr Tunable& vr_nav_job_frames_carve_tile = tunables[3001];
+inline constexpr Tunable& vr_nav_build_frames = tunables[3002];
+inline constexpr Tunable& vr_nav_build_frames_tris = tunables[3003];
 #endif
 
 } // namespace qvr
