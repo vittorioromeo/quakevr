@@ -11,7 +11,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}; BUDGET=${BUDGET:-5}; FRAME=${FRAME:-100}; REPS=${REPS:-3}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
-script=""
+script="vr_geomod 1;" # (the destructible world on: geomodflag)
 for rep in $(seq 1 $REPS); do
 	for map in vrstart e1m1; do
 		for kind in rocket grenade triple; do

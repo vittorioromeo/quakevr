@@ -803,7 +803,6 @@ void visPhase(testkit::Tally& t, const char* name)
     t.check(leafAt(eye)->contents == CONTENTS_SOLID && contentsAt(eye) == CONTENTS_EMPTY,
             name,
             "the crater's eye: empty, its compiled leaf solid");
-    t.check(VR_WorldHolesNoVis() == 0, name, "HM3's no-PVS stopgap is off for the carved boxes");
     const VisStats vs = visStats();
     Con_Printf("geomod: vis -- %d openings, %d open leaves, made in %.3f ms; the map has %d leaves\n",
                vs.openings,

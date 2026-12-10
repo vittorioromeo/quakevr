@@ -33,6 +33,7 @@
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 
 namespace qvr::geomod
 {
@@ -50,7 +51,7 @@ struct State
     za::Vector<int>        promoted; // the world brushes promoted (by any box)
     int                    bedrockCount = 0, skyCount = 0;
     double                 classifyMs = 0.0;
-    unsigned               version    = 1; // the renderer's upload (vr_worldholes.cpp)
+    unsigned               version    = 1; // the renderer's upload (vr_geomod_draw.cpp)
 };
 State state; // seat-shared: the server's world carved (one world)
 
@@ -1024,6 +1025,16 @@ Staged staged; // seat-shared: the server's promote (one world)
 void prepare()
 {
     startClassify();
+}
+
+bool enabled()
+{
+    return vr_geomod.value != 0.f;
+}
+
+bool classified()
+{
+    return preparing.job.valid() || !state.kind.empty();
 }
 
 bool stage(const glm::dvec3& lo, const glm::dvec3& hi)

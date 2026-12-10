@@ -1,0 +1,8 @@
+# geomodx: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". docs1210: the destructible world on (it is off by default), a rocket and grenade launcher in hand, e1m1.
+title Destructible world on: rockets and grenades blow craters in the walls
+map e1m1
+cvar vr_geomod 1
+god
+give "Rocket Launcher" main
+give "Grenade Launcher" off
+hint Advanced Settings > World > Destructible World is on: fire a rocket and a grenade at a wall: each blows a rough crater with rubble; turn it off and the walls stay whole.

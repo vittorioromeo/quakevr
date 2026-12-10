@@ -63,6 +63,7 @@ extern cvar_t vr_gear_anchor;
 extern cvar_t vr_grenade_pouch_seated_x;
 extern cvar_t vr_grenade_pouch_seated_y;
 extern cvar_t vr_grenade_pouch_seated_z;
+extern cvar_t vr_geomod;
 extern cvar_t vr_geomod_explosions;
 extern cvar_t vr_geomod_explosion_scale;
 extern cvar_t vr_geomod_roughness;

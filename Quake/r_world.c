@@ -272,11 +272,9 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 
 	// choose vis data
 	// QVR: was r_viewleaf, vis = ...: the leaf given, the PVS returned (R_ChooseVis)
-	// QVR BEGIN: the legacy blast-carved spheres (vr/vr_worldholes.cpp): while any are recorded, the precomputed PVS is
-	// dropped -- a crater can expose ground the map's visibility never anticipated (Q3's "disable PVS when destroyed"
-	// stopgap). The carved world's boxes keep it, opened through them (vr/vr_geomod_vis.cpp): a view in a crater (its
-	// leaf the compiled world's solid) sees what the crater's open leaves see; a room the room behind a hole.
-	if (r_novis.value || VR_WorldHolesNoVis () > 0)
+	// QVR BEGIN: the carved world's boxes keep the PVS, opened through them (vr/vr_geomod_vis.cpp): a view in a crater
+	// (its leaf the compiled world's solid) sees what the crater's open leaves see; a room the room behind a hole.
+	if (r_novis.value)
 		return Mod_NoVisPVS (cl.worldmodel);
 	if (viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
 	{
@@ -871,7 +869,7 @@ static void R_PrewarmArrayTwins (void)
 	if (glprogs.world_pdo_decal_retro[dither])
 		GL_WorldArraysProgram (glprogs.world_pdo_decal_retro[dither], &depthonly);
 	GL_WorldArraysProgram (glprogs.world_depth, &depthonly);
-	GL_WorldArraysProgram (glprogs.world_depth_holes, &depthonly); // QVR: the blast-carved spheres' pre-pass (vr/vr_worldholes.cpp)
+	GL_WorldArraysProgram (glprogs.world_depth_holes, &depthonly); // QVR: the carved world's boxes' pre-pass (vr/vr_geomod_draw.cpp)
 	GL_WorldArraysProgram (glprogs.world_depth_pdo, &depthonly);
 	GL_WorldArraysMergeProgram ();
 }
@@ -1133,7 +1131,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, buf, (GLintptr)ofs, sizeof(bmodel_instances[0]) * totalinst);
 	VR_GLProbeUpload ("world instances", buf, (size_t)ofs, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst); // QVR: vr_gl_probe
 	VR_TracyEnd (); // QVR
-	VR_WorldHolesBind (); // QVR: the blast-carved spheres (vr/vr_worldholes.cpp): their buffer on binding 11, uploaded when they change; the solid world's shader discards the fragments inside them
+	VR_GeomodBoxesBind (); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): their buffer on binding 11, uploaded when they change; the solid world's shader discards the world's own fragments inside them
 
 	// QVR: the opaque world and brush models' depth first (the same draws, depth only), so that their costly shading
 	// (parallax, bumps, the lights' shadows) runs once a pixel, for the nearest surface only, not for the ones drawn
@@ -1141,7 +1139,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	if (pass == BP_SOLID && !translucent)
 	{
 		VR_GPUZoneBegin ("depth prepass"); // QVR: a GL debug group (vr_gl_markers); profiling builds: a GPU zone with vr_tracy_gpu_detail
-		const int  holes      = VR_WorldHolesCount (); // QVR: the blast-carved spheres (vr/vr_worldholes.cpp): while any are recorded, the pre-pass discards the holes' fragments too (world_depth_holes), else their depth keeps what is behind them occluded
+		const int  holes      = VR_GeomodBoxesCount (); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded
 		GLuint       depthholes = holes > 0 ? glprogs.world_depth_holes : glprogs.world_depth;
 		GLuint       depthprog  = r_framedata.parallax2[3] > 0.f ? glprogs.world_depth_pdo : depthholes; // QVR: with pixel depth offset, as far as the parallax hits can be (vr_parallax_depth_write)
 		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);

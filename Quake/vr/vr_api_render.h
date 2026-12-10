@@ -154,14 +154,12 @@ extern "C"
                                            // again if they came or went; the shader's clock (DecalClock)
     void VR_DecalCarveFrame(float out[4]); // R_SetupView: the carved decals' settings (DecalCarve: depth and rim
                                            // multipliers, steps, fade distance; x 0: off)
-    void VR_BindDecals(void);     // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
-                                  // shader; the permanent decals' table (10) and atlas (unit 18)
-    void VR_WorldHolesBind(void); // R_DrawBrushModels_Real: the blast-carved spheres (vr/vr_worldholes.cpp): their
-                                  // buffer on binding 11 (uploaded when they change), the solid world's shader
-                                  // discarding the fragments inside them
-    int VR_WorldHolesCount(void); // ... how many are recorded (r_world.c: the pre-pass's program, while any are)
-    int VR_WorldHolesNoVis(void); // R_ChooseVis: the legacy spheres recorded (HM3: no PVS while any; the carved
-                                  // world's boxes keep it, VR_GeomodViewVis)
+    void VR_BindDecals(void);      // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
+                                   // shader; the permanent decals' table (10) and atlas (unit 18)
+    void VR_GeomodBoxesBind(void); // R_DrawBrushModels_Real: the carved world's boxes (vr/vr_geomod_draw.cpp): their
+                                   // buffer on binding 11 (uploaded when they change), the solid world's shader
+                                   // discarding the world's own fragments inside them
+    int VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
     // R_ChooseVis: the view's PVS (null: its leaf is solid) opened through the carved world's boxes
     // (vr_geomod_vis.cpp); null: the all-visible one.
     const unsigned char* VR_GeomodViewVis(const unsigned char* vis, const float* org, const struct qmodel_s* world);

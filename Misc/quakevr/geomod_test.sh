@@ -26,7 +26,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomod_test
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait15;god;notarget;developer 1;$T find;$T carve;$T overlap;$T outside;$T vis;wait300;$T light;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;developer 1;$T find;$T carve;$T overlap;$T outside;$T vis;wait300;$T light;\
 $T shown;$T placecrater;wait10;$T visclient;$T place;wait5;+forward;wait150;-forward;wait5;$T walked;save geomod_t;wait5;map e1m1;wait15;load geomod_t;wait30;\
 $T check;developer 0;vr_mock_hand main 0.25 1.1 -0.3 85 20 0;wait10;$T aim;toggleconsole;quit" \
 	-Filter "^geomod|Unstuck|player is stuck" -QuitOn "geomod_aim: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
