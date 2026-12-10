@@ -89,6 +89,12 @@ int hullPlanes(int num, glm::vec4* planes, int maxPlanes, int* hullEnds, int max
 // Whether edict `num` is one of Box3D's props (its shape is what sightRay meets).
 [[nodiscard]] bool isBox3DProp(int num);
 
+// geomodphys (vr_box3d_carve.cpp): a line from `a` to `b` (units) against the level's shape alone (its mesh, less the
+// carved world's boxes once they are taken out): where it first meets it; false: nothing, or no world. And the boxes'
+// version (geomod::version) the shape was last made for.
+[[nodiscard]] bool     levelLine(const glm::vec3& a, const glm::vec3& b, glm::vec3& hit);
+[[nodiscard]] unsigned levelCarveVersion();
+
 // The prop `ent`'s motion slowed where it is now (its body's, so that a push after it this frame adds to it; QC's
 // .velocity written would override both at the next step): its velocity relative to `relativeTo` kept by `keep` (0 ..
 // 1) and no faster than `maxSpeed` (0: any), then `add` added; its spin kept by `keepSpin`. False if it is not a Box3D
