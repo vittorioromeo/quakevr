@@ -1989,6 +1989,23 @@ bool worldSolid(int                                                             
     return true;
 }
 
+bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dvec4>& planes)
+{
+    planes.clear();
+    if (!worldSolidBounds(i, lo, hi))
+    {
+        return false;
+    }
+    const Brushes* b  = serverBrushes();
+    const Brush&   br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
+    for (za::U32 k = 0; k < br.count; ++k)
+    {
+        const Plane& q = b->planes[br.first + k];
+        planes.pushBack(glm::dvec4{glm::dvec3{q.normal}, static_cast<double>(q.dist)});
+    }
+    return true;
+}
+
 bool worldSolidBounds(int i, glm::dvec3& lo, glm::dvec3& hi)
 {
     const Brushes* b = serverBrushes();

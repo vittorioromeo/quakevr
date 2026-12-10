@@ -21,6 +21,7 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_lowceil.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_testkit.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -2857,7 +2858,7 @@ extern "C" void VR_WaterView(int contents, int* waterwarp)
     water::ensureSampler();
 
     const int actualContents = VR_LiquidContents(cl.worldmodel, r_refdef.vieworg, contents);
-    if (actualContents != contents)
+    if (actualContents != contents && !worldtrace::isLiquid(actualContents)) // (a flooded crater's: liquid, warped)
     {
         *waterwarp = false;
     }
@@ -3273,6 +3274,10 @@ extern "C" int VR_LiquidContents(qmodel_t* model, const float* point, int conten
     if (worldtrace::isLiquid(contents))
     {
         return VR_NoLiquidEffects(model, point) ? CONTENTS_EMPTY : contents;
+    }
+    if (contents == CONTENTS_SOLID && model && model == cl.worldmodel)
+    {
+        return geomodwater::contents(point, contents); // (a view in a flooded crater: its leaf solid as compiled)
     }
     return contents;
 }
