@@ -2,7 +2,6 @@
 
 #include "vr_flathdr.hpp"
 #include "vr_d3dbridge.hpp"
-#include "vr_dlssfg.hpp"
 #include "vr_flatlook.hpp"
 #include "vr_glutil.hpp"
 #include "vr_testkit.hpp"
@@ -17,6 +16,7 @@
 #include "common.h"
 #include "console.h"
 #include "glquake.h"
+#include "image.h"
 #include "sys.h"
 #include "vid.h"
 #include "SDL_video.h"
@@ -45,9 +45,6 @@ namespace
 // The SDR picture's curve (resolve): the eyes' tone curve with its knee near 1, so the HUD, menus and console keep
 // their colours in screenshots (a knee of 0.8 dimmed their white to 0.9) while the scene's highlights still roll off.
 constexpr float sdrKnee = 0.98f;
-// The shoulder starts at paper white, or lower on a screen whose peak is near it (at most 0.6 of the peak), and turns
-// the brightest whiter as it nears the peak (vr_flat_hdr_whiten of the way to white), as the SDR curve does past 1.
-constexpr float shoulderShare = 0.6f;
 // scRGB's 1.0 (nits)
 constexpr float scRgbNits = 80.f;
 // A screen that reports no peak (or a nonsense one): this many nits.
@@ -66,11 +63,15 @@ void main()
 )";
 
 // The float target into the bridge's scRGB image, its rows top-down (Map.w 1: flipped). Kept equal to scRgb() below.
+// The SDR resolve's curve (its knee, the white point) with its top at the peak instead of 1 (Map.y: in Quake's gamma-
+// encoded units), on the brightest channel with the hue kept; optionally whiter towards the peak (Curve.y,
+// vr_flat_hdr_whiten: 0); then decoded to linear light (Curve.x) at paper white.
 constexpr const char* presentFs = R"(#version 430
 layout(binding = 0) uniform sampler2D Src;
-layout(location = 0) uniform vec4 Map;   // paper white / 80, the peak / paper white, the shoulder's start, 1: flip
-layout(location = 1) uniform vec4 Curve; // decode gamma, whiten
+layout(location = 0) uniform vec4 Map;   // paper white / 80, the top (sceneTop), -, 1: flip
+layout(location = 1) uniform vec4 Curve; // decode gamma, whiten, knee, white point
 layout(location = 0) out vec4 Out;
+)" QVR_TONE_GLSL R"(
 void main()
 {
     ivec2 size = textureSize(Src, 0);
@@ -78,16 +79,13 @@ void main()
     if (Map.w > 0.0)
         p.y = size.y - 1 - p.y;
     p = clamp(p, ivec2(0), size - 1);
-    vec3 l = pow(max(texelFetch(Src, p, 0).rgb, 0.0), vec3(Curve.x));
-    float m = max(l.r, max(l.g, l.b));
-    float s = Map.z;
-    if (m > s)
+    vec3 c = QvrTonemapTo(max(texelFetch(Src, p, 0).rgb, 0.0), Curve.zw, Map.y);
+    if (Curve.y > 0.0)
     {
-        float span = Map.y - s;
-        float top = s + span * (1.0 - exp(-(m - s) / span));
-        l = mix(l * (top / m), vec3(top), Curve.y * (top - s) / span);
+        float m = max(c.r, max(c.g, c.b));
+        c = mix(c, vec3(m), Curve.y * clamp((m - 1.0) / max(Map.y - 1.0, 1e-3), 0.0, 1.0));
     }
-    Out = vec4(l * Map.x, 1.0);
+    Out = vec4(pow(c, vec3(Curve.x)) * Map.x, 1.0);
 }
 )";
 
@@ -108,6 +106,12 @@ struct Test
     unsigned       presentsAt = 0;
     bool           thenOff    = false; // (vr_flathdr_test switch: HDR turned off after, the SDR present checked)
     testkit::Tally tally;
+    // vr_flathdr_test match: the SDR frame's back buffer (RGBA8, rows bottom-up), then the HDR frame's resolves counted
+    za::Vector<unsigned char> sdr;
+    int                       sdrW       = 0;
+    int                       sdrH       = 0;
+    long long                 resolvesAt = 0;
+    char                      shots[32]{}; // the images' name (vr_flathdr_test match <name>: flathdr_<name>_*.png)
 };
 
 // A pass's GPU time (vr_flathdr_info: the cost while on; the profiler's frame closes before the window's last passes):
@@ -299,7 +303,7 @@ void queryDisplay()
 
 [[nodiscard]] bool wanted()
 {
-    if (vr_flat_hdr.value <= 0.f || !flatlook::floatScene() || dlssfg::wanted())
+    if (vr_flat_hdr.value <= 0.f || !flatlook::floatScene())
     {
         return false;
     }
@@ -314,45 +318,65 @@ void queryDisplay()
     return force() == 1 || (st.display.hdr && windowShown());
 }
 
-// The present's mapping: m paper white / 80, p the peak / paper white, s the shoulder's start, g the decode gamma,
-// w the whitening at the peak.
+// The present's mapping: m paper white / 80, top the curve's top (sceneTop), g the decode gamma, w the whitening
+// towards the peak (vr_flat_hdr_whiten).
 struct Mapping
 {
-    float m, p, s, g, w;
+    float m, top, g, w;
 };
+[[nodiscard]] float decodeGamma()
+{
+    return za::clamp(vr_flat_hdr_gamma.value, 1.f, 3.f);
+}
 [[nodiscard]] Mapping mapping()
 {
-    const float paper = paperWhite();
-    const float p     = za::max(peak() / paper, 0.05f);
-    return {paper / scRgbNits,
-            p,
-            za::min(1.f, shoulderShare * p),
-            za::clamp(vr_flat_hdr_gamma.value, 1.f, 3.f),
+    // (a peak under paper white: paper white lowered to it, the SDR picture's curve as it is)
+    return {za::min(paperWhite(), peak()) / scRgbNits,
+            sceneTop(),
+            decodeGamma(),
             za::clamp(vr_flat_hdr_whiten.value, 0.f, 1.f)};
+}
+
+// QvrTonemapTo (vr_tonemap.h) on the CPU: the curve with its knee k and white point wp, reaching hi.
+void toneTo(const float in[3], float out[3], float k, float wp, float hi)
+{
+    const float c[3] = {za::max(in[0], 0.f), za::max(in[1], 0.f), za::max(in[2], 0.f)};
+    const float m    = za::max(c[0], za::max(c[1], c[2]));
+    if (m <= k)
+    {
+        for (int i = 0; i < 3; i++)
+        {
+            out[i] = c[i];
+        }
+        return;
+    }
+    const float t    = (m - k) / (hi - k);
+    const float w    = (wp - k) / (hi - k);
+    const float top  = k + (hi - k) * za::min(t * (1.f + t / (w * w)) / (1.f + t), 1.f);
+    const float over = za::clamp((m - hi) / (wp - hi), 0.f, 1.f) * 0.8f;
+    for (int i = 0; i < 3; i++)
+    {
+        out[i] = c[i] * (top / m) * (1.f - over) + top * over;
+    }
 }
 
 // One pixel through the present's mapping (the shader's, on the CPU).
 void mapPixel(const float in[3], float out[3], const Mapping& mp)
 {
-    float l[3];
-    for (int i = 0; i < 3; i++)
+    float c[3];
+    toneTo(in, c, sdrKnee, tonemap::white, mp.top);
+    if (mp.w > 0.f)
     {
-        l[i] = za::pow(za::max(in[i], 0.f), mp.g);
-    }
-    const float mx = za::max(l[0], za::max(l[1], l[2]));
-    if (mx > mp.s)
-    {
-        const float span = mp.p - mp.s;
-        const float top  = mp.s + span * (1.f - za::exp(-(mx - mp.s) / span));
-        const float w    = mp.w * (top - mp.s) / span;
-        for (float& c : l)
+        const float m = za::max(c[0], za::max(c[1], c[2]));
+        const float w = mp.w * za::clamp((m - 1.f) / za::max(mp.top - 1.f, 1e-3f), 0.f, 1.f);
+        for (float& v : c)
         {
-            c = c * (top / mx) * (1.f - w) + top * w;
+            v += (m - v) * w;
         }
     }
     for (int i = 0; i < 3; i++)
     {
-        out[i] = l[i] * mp.m;
+        out[i] = za::pow(c[i], mp.g) * mp.m;
     }
 }
 
@@ -364,33 +388,18 @@ void drawPresentPass(GLuint srcTex, GLuint fbo, int w, int h, bool flip)
     GL_UseProgram(st.presentProgram);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, srcTex);
-    GL_Uniform4fFunc(0, mp.m, mp.p, mp.s, flip ? 1.f : 0.f);
-    GL_Uniform4fFunc(1, mp.g, mp.w, 0.f, 0.f);
+    GL_Uniform4fFunc(0, mp.m, mp.top, 0.f, flip ? 1.f : 0.f);
+    GL_Uniform4fFunc(1, mp.g, mp.w, sdrKnee, tonemap::white);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 // The SDR curve on the CPU (QvrTonemap at sdrKnee, the white point), for the test's check of the back buffer.
 void sdrPixel(const float in[3], float out[3])
 {
-    const float k    = sdrKnee;
-    const float wp   = tonemap::white;
-    float       c[3] = {za::max(in[0], 0.f), za::max(in[1], 0.f), za::max(in[2], 0.f)};
-    const float m    = za::max(c[0], za::max(c[1], c[2]));
-    if (m <= k)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            out[i] = c[i];
-        }
-        return;
-    }
-    const float t    = (m - k) / (1.f - k);
-    const float w    = (wp - k) / (1.f - k);
-    const float top  = k + (1.f - k) * za::min(t * (1.f + t / (w * w)) / (1.f + t), 1.f);
-    const float over = za::clamp((m - 1.f) / (wp - 1.f), 0.f, 1.f) * 0.8f;
+    toneTo(in, out, sdrKnee, tonemap::white, 1.f);
     for (int i = 0; i < 3; i++)
     {
-        out[i] = za::clamp(c[i] * (top / m) * (1.f - over) + top * over, 0.f, 1.f);
+        out[i] = za::clamp(out[i], 0.f, 1.f);
     }
 }
 
@@ -448,7 +457,8 @@ QVR_DEBUG_CMD void testMapping(testkit::Tally& t)
     t.check(worst < 2e-3f, testName, "the present's shader differs from scRgb()");
     const float paper = 200.f / scRgbNits;  // 2.5
     const float top   = 1000.f / scRgbNits; // 12.5
-    t.check(za::fabs(out[0][0] - paper) < 1e-3f && za::fabs(out[0][1] - paper) < 1e-3f,
+    // (1.0 is just past the resolve's knee, 0.98: within 0.1%)
+    t.check(za::fabs(out[0][0] - paper) < 3e-3f && za::fabs(out[0][1] - paper) < 3e-3f,
             testName,
             "the scene's (and the UI's) 1.0 is not paper white (200 nits: 2.5)");
     t.check(za::fabs(out[1][0] - za::pow(0.5f, 2.2f) * paper) < 2e-3f, testName, "0.5 is not decoded with gamma 2.2");
@@ -520,6 +530,181 @@ QVR_DEBUG_CMD void testChain(testkit::Tally& t)
                badSdr);
     t.check(maxV > 0.1f && maxV <= tonemap::sceneMax * 4.f, testName, "the target is black or out of range");
     t.check(badSdr == 0, testName, "the back buffer is not the target's SDR picture");
+}
+
+// vr_flathdr_test match: the frame's SDR picture (HDR off: GL's back buffer, as the game shows it on an SDR screen)
+// against the same view's HDR output (vr_flat_hdr_force 2: the present's mapping into a float image, as the bridge's
+// scRGB swapchain gets it) mapped back to SDR at paper white: (scRGB * 80 / paper white)^(1 / gamma). What is under
+// paper white in the SDR picture (its brightest channel under 0.9) must keep its colour: the error per channel (8-bit
+// steps, mean and 99th percentile) and the hue (each channel over the brightest, mean). What is near white keeps its
+// saturation (not whitened). The images (flathdr_<name>_sdr.png, _hdr.png: mapped back, clipped at paper white,
+// _hdrpeak.png: the whole range down to the peak) for a contact sheet. (Pause the game first: torches and particles.)
+void matchSdr()
+{
+    Test& ts = st.test;
+    if (!ts.running || ts.phase != 20 || ts.frames < 20 || st.frameOn)
+    {
+        return;
+    }
+    ts.sdrW = vid.width;
+    ts.sdrH = vid.height;
+    ts.sdr.resize(static_cast<size_t>(ts.sdrW) * ts.sdrH * 4);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    glReadPixels(0, 0, ts.sdrW, ts.sdrH, GL_RGBA, GL_UNSIGNED_BYTE, ts.sdr.data());
+    Cvar_SetValueQuick(&vr_flat_hdr_force, 2.f);
+    ts.resolvesAt = st.resolves;
+    ts.phase      = 21;
+}
+
+QVR_DEBUG_CMD void testMatch(testkit::Tally& t)
+{
+    Test&     ts = st.test;
+    const int w  = st.target.width;
+    const int h  = st.target.height;
+    if (!t.check(w == ts.sdrW && h == ts.sdrH, testName, "the SDR and HDR frames differ in size"))
+    {
+        return;
+    }
+    gfx::RenderTarget img;
+    if (!t.check(img.ensure(w, h, gfx::RenderTargetFormat{.internalFormat = GL_RGBA32F}, "vr flat hdr match"),
+                 testName,
+                 "the match's target"))
+    {
+        return;
+    }
+    drawPresentPass(st.target.tex, img.fbo, w, h, false);
+    const size_t      n = static_cast<size_t>(w) * h;
+    za::Vector<float> hdr;
+    hdr.resize(n * 4);
+    glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, img.fbo);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_FLOAT, hdr.data());
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
+    img.destroy();
+
+    const Mapping             mp     = mapping();
+    const float               inv    = 1.f / mp.g;
+    const float               hiGam  = mp.top; // the peak in SDR's gamma-encoded units
+    long long                 below  = 0;
+    double                    errSum = 0.0;
+    double                    hueSum = 0.0;
+    long long                 hueN   = 0;
+    long long                 hist[256]{};
+    long long                 knee    = 0; // (of those, under the scene curve's knee, 0.8: the same curve in both)
+    double                    kneeSum = 0.0;
+    long long                 kneeHist[256]{};
+    long long                 bright = 0;
+    double                    satSdr = 0.0;
+    double                    satHdr = 0.0;
+    long long                 past   = 0;
+    za::Vector<unsigned char> back;
+    za::Vector<unsigned char> peakImg;
+    back.resize(n * 4);
+    peakImg.resize(n * 4);
+    for (size_t i = 0; i < n; i++)
+    {
+        float b[3];
+        float s[3];
+        for (int c = 0; c < 3; c++)
+        {
+            b[c]               = za::pow(za::max(hdr[i * 4 + c] / mp.m, 0.f), inv);
+            s[c]               = static_cast<float>(ts.sdr[i * 4 + c]) / 255.f;
+            back[i * 4 + c]    = static_cast<unsigned char>(za::clamp(b[c], 0.f, 1.f) * 255.f + 0.5f);
+            peakImg[i * 4 + c] = static_cast<unsigned char>(za::clamp(b[c] / hiGam, 0.f, 1.f) * 255.f + 0.5f);
+        }
+        back[i * 4 + 3]    = 255;
+        peakImg[i * 4 + 3] = 255;
+        const float sm     = za::max(s[0], za::max(s[1], s[2]));
+        const float bm     = za::max(b[0], za::max(b[1], b[2]));
+        past += bm > 1.02f ? 1 : 0;
+        if (sm < 0.9f)
+        {
+            below++;
+            float worst = 0.f;
+            for (int c = 0; c < 3; c++)
+            {
+                const float e = za::fabs(b[c] - s[c]) * 255.f;
+                errSum += e;
+                worst = za::max(worst, e);
+            }
+            hist[za::min(static_cast<int>(worst), 255)]++;
+            if (sm < tonemap::knee)
+            {
+                knee++;
+                kneeSum += za::fabs(b[0] - s[0]) + za::fabs(b[1] - s[1]) + za::fabs(b[2] - s[2]);
+                kneeHist[za::min(static_cast<int>(worst), 255)]++;
+            }
+            if (sm >= 0.2f && bm > 0.f) // (darker: 8-bit steps alone move the hue)
+            {
+                float hue = 0.f;
+                for (int c = 0; c < 3; c++)
+                {
+                    hue = za::max(hue, za::fabs(b[c] / bm - s[c] / sm));
+                }
+                hueSum += hue;
+                hueN++;
+            }
+        }
+        else
+        {
+            bright++;
+            const float bmin = za::min(b[0], za::min(b[1], b[2]));
+            const float smin = za::min(s[0], za::min(s[1], s[2]));
+            satSdr += 1.f - smin / sm;
+            satHdr += bm > 0.f ? 1.f - bmin / bm : 0.f;
+        }
+    }
+    const auto percentile99 = [](const long long* hs, long long count)
+    {
+        int       p    = 0;
+        long long seen = 0;
+        while (p < 255 && (seen += hs[p]) < count * 99 / 100)
+        {
+            p++;
+        }
+        return p;
+    };
+    const int    p99      = percentile99(hist, below);
+    const int    kneeP99  = percentile99(kneeHist, knee);
+    const double kneeMean = knee ? kneeSum * 255.0 / static_cast<double>(knee * 3) : 0.0;
+    const double meanErr  = below ? errSum / static_cast<double>(below * 3) : 0.0;
+    const double meanHue  = hueN ? hueSum / static_cast<double>(hueN) : 0.0;
+    const double sSdr     = bright ? satSdr / static_cast<double>(bright) : 0.0;
+    const double sHdr     = bright ? satHdr / static_cast<double>(bright) : 0.0;
+    Con_Printf(
+        "%s: match %s %dx%d, paper white %.0f, peak %.0f nits: under paper white %lld px: error mean %.2f, p99 %d "
+        "(8-bit steps), hue %.4f; under the knee %lld px: mean %.2f, p99 %d; near white %lld px: saturation SDR %.3f, HDR %.3f; %lld px past paper white\n",
+        testName,
+        ts.shots[0] ? ts.shots : "-",
+        w,
+        h,
+        paperWhite(),
+        peak(),
+        below,
+        meanErr,
+        p99,
+        meanHue,
+        knee,
+        kneeMean,
+        kneeP99,
+        bright,
+        sSdr,
+        sHdr,
+        past);
+    if (ts.shots[0])
+    {
+        (void)Image_WritePNG(va("flathdr_%s_sdr.png", ts.shots), ts.sdr.data(), w, h, 32, false);
+        (void)Image_WritePNG(va("flathdr_%s_hdr.png", ts.shots), back.data(), w, h, 32, false);
+        (void)Image_WritePNG(va("flathdr_%s_hdrpeak.png", ts.shots), peakImg.data(), w, h, 32, false);
+    }
+    t.check(below > static_cast<long long>(n) / 4, testName, "too little of the frame is under paper white");
+    t.check(meanErr < 1.5, testName, "the HDR picture's colours under paper white are not the SDR picture's (mean)");
+    t.check(kneeMean < 0.75 && kneeP99 <= 3,
+            testName,
+            "the HDR picture under the curve's knee is not the SDR picture (mean, 99th percentile)");
+    t.check(meanHue < 0.02, testName, "the HDR picture's hues under paper white are not the SDR picture's");
+    t.check(sHdr >= 0.85 * sSdr, testName, "the HDR picture's near-white colours are washed out (whitened)");
 }
 
 void testStep()
@@ -616,6 +801,12 @@ QVR_DEBUG_CMD void test_f()
     st.test.running = true;
     st.test.phase   = !strcmp(arg, "off") ? 5 : 0; // (off: HDR output must stay off, today's present kept)
     st.test.thenOff = !strcmp(arg, "switch");
+    if (!strcmp(arg, "match")) // (match [name]: the SDR frame first, HDR off; then vr_flat_hdr_force 2's)
+    {
+        st.test.phase = 20;
+        Cvar_SetValueQuick(&vr_flat_hdr_force, 0.f);
+        q_strlcpy(st.test.shots, Cmd_Argc() > 2 ? Cmd_Argv(2) : "", sizeof(st.test.shots));
+    }
 }
 
 QVR_DEBUG_CMD void info_f()
@@ -691,6 +882,11 @@ float peak()
     return st.display.maxNits >= 100.f ? st.display.maxNits : fallbackPeak;
 }
 
+float sceneTop()
+{
+    return za::max(1.f, za::pow(peak() / paperWhite(), 1.f / decodeGamma()));
+}
+
 void scRgb(const float in[3], float out[3])
 {
     mapPixel(in, out, mapping());
@@ -716,16 +912,22 @@ const char* unavailableReason()
     {
         return why;
     }
-    if (dlssfg::wanted())
-    {
-        return "Off while DLSS Frame Generation runs.";
-    }
     if (vr_flat_tonemap.value <= 0.f)
     {
         return "Needs Tone Mapping (Graphics).";
     }
     return nullptr;
 #endif
+}
+
+void drawTarget(unsigned fbo, int w, int h, bool flip)
+{
+    if (!ensurePrograms() || !st.target.fbo)
+    {
+        return;
+    }
+    drawPresentPass(st.target.tex, fbo, w, h, flip);
+    st.presentDraws++;
 }
 
 void drawForPresent(unsigned fbo, int w, int h)
@@ -794,6 +996,7 @@ extern "C" void VR_FlatHdrResolve(void)
     flathdr::State& st = flathdr::st;
     if (!st.frameOn || !st.written)
     {
+        flathdr::matchSdr(); // (vr_flathdr_test match: the SDR frame's back buffer)
         return;
     }
     st.resolveTime.begin();
@@ -808,6 +1011,13 @@ extern "C" void VR_FlatHdrResolve(void)
     st.fresh = true;
     st.resolves++;
     flathdr::Test& ts = st.test;
+    if (ts.running && ts.phase == 21 && st.resolves >= ts.resolvesAt + 3)
+    {
+        flathdr::testMatch(ts.tally);
+        ts.running = false;
+        ts.tally.verdict(flathdr::testName);
+        return;
+    }
     if (ts.running && ts.phase == 3)
     {
         flathdr::testChain(ts.tally);

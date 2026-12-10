@@ -3,6 +3,8 @@
 #include "vr_dlssfg.hpp"
 #include "vr_dlss.hpp"
 #include "vr_d3dbridge.hpp"
+#include "vr_flathdr.hpp"
+#include "vr_api_render.h" // (VR_RenderingEye, VR_PortalDrawing)
 #include "vr_reflex.hpp"
 
 #if defined(_WIN32) && !defined(__ANDROID__)
@@ -69,12 +71,13 @@ constexpr const char* kSplit =
 // A generated frame made presentable: turned the right way up, and the real frame's HUD over it (its pixels where the
 // backbuffer differs from the HUD-less copy: the 2D pass drew there). Frame generation interpolates the whole image, so
 // a moving scene under the status bar, crosshair and messages would smear them; they are the real frame's instead.
+// The image's format is the binding's (no qualifier: written only): RGBA8, or RGBA16F under HDR output (flathdr: scRGB).
 constexpr const char* hudCs = R"(#version 430
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(binding = 0) uniform sampler2D Generated;
 layout(binding = 1) uniform sampler2D Backbuffer;
 layout(binding = 2) uniform sampler2D Hudless;
-layout(binding = 0, rgba8) uniform writeonly image2D Upright;
+layout(binding = 0) uniform writeonly image2D Upright;
 void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
@@ -143,6 +146,7 @@ struct Fg
     GLuint            readFbo = 0, drawFbo = 0;
     GLuint            hudProgram    = 0;
     bool              programFailed = false;
+    bool              hdr           = false; // the images are R16G16B16A16_FLOAT, scRGB (flathdr's HDR output)
     bool              hudlessTaken  = false; // VR_FrameGenHudless took this frame's
     bool              generated     = false; // the last present had generated frames (the FPS counter's multiplier)
     bool              reset         = true;
@@ -302,26 +306,29 @@ void fail(const char* what)
     return fg.hudProgram != 0;
 }
 
-[[nodiscard]] bool ensureTargets(int w, int h)
+// `hdr`: HDR output's scRGB images (the swapchain's R16G16B16A16_FLOAT: the bridge copies them into it), else RGBA8
+[[nodiscard]] bool ensureTargets(int w, int h, bool hdr)
 {
     if (!ensureProgram())
     {
         return false;
     }
-    if (fg.w == w && fg.h == h && fg.hudless.d3d)
+    if (fg.w == w && fg.h == h && fg.hudless.d3d && fg.hdr == hdr)
     {
         return true;
     }
     freeTargets();
-    constexpr int rgba8 = 28; // DXGI_FORMAT_R8G8B8A8_UNORM
-    bool          ok    = d3dbridge::makeShared(fg.hudless, w, h, rgba8);
+    constexpr int rgba8  = 28; // DXGI_FORMAT_R8G8B8A8_UNORM
+    constexpr int rgba16 = 10; // DXGI_FORMAT_R16G16B16A16_FLOAT
+    const int     format = hdr ? rgba16 : rgba8;
+    bool          ok     = d3dbridge::makeShared(fg.hudless, w, h, format);
     for (Set& s : fg.sets)
     {
-        ok = ok && d3dbridge::makeShared(s.backbuffer, w, h, rgba8) && d3dbridge::makeShared(s.real, w, h, rgba8);
+        ok = ok && d3dbridge::makeShared(s.backbuffer, w, h, format) && d3dbridge::makeShared(s.real, w, h, format);
         for (int i = 0; i < fg.maxCount && ok; i++)
         {
-            ok = d3dbridge::makeShared(s.generated[i], w, h, rgba8, true) &&
-                 d3dbridge::makeShared(s.upright[i], w, h, rgba8, true);
+            ok = d3dbridge::makeShared(s.generated[i], w, h, format, true) &&
+                 d3dbridge::makeShared(s.upright[i], w, h, format, true);
         }
     }
     if (!ok)
@@ -337,6 +344,7 @@ void fail(const char* what)
     }
     fg.w     = w;
     fg.h     = h;
+    fg.hdr   = hdr;
     fg.reset = true;
     return true;
 }
@@ -347,6 +355,21 @@ void blitInto(GLuint dst, int w, int h, bool flip)
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fg.drawFbo);
     GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
     GL_BlitFramebufferFunc(0, 0, w, h, 0, flip ? h : 0, w, flip ? 0 : h, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+}
+
+// The window's image into a texture as the present shows it: HDR output's float target mapped to scRGB (fg.hdr), else
+// GL's back buffer; `flip` as blitInto's
+void windowInto(GLuint dst, int w, int h, bool flip)
+{
+    if (fg.hdr)
+    {
+        GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, fg.drawFbo);
+        GL_FramebufferTexture2DFunc(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, dst, 0);
+        flathdr::drawTarget(fg.drawFbo, w, h, flip);
+        return;
+    }
+    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
+    blitInto(dst, w, h, flip);
 }
 
 void readFrom(GLuint tex)
@@ -491,6 +514,11 @@ bool present(int interval)
         fg.reset = true;
         return false; // (the bridge's own present follows the window first)
     }
+    if (fg.hdr != flathdr::wantsBridge() || fg.hdr != d3dbridge::hdr())
+    {
+        fg.reset = true;
+        return false; // (HDR output switched: the bridge's own present turns the swapchain first; the images next frame)
+    }
     const auto* api   = static_cast<const QvrDlssApi*>(dlss::moduleApi());
     Set&        s     = fg.sets[fg.cur];
     const int   count = multiplier() - 1;
@@ -503,9 +531,8 @@ bool present(int interval)
     }
     const GLboolean scissor = glIsEnabled(GL_SCISSOR_TEST);
     glDisable(GL_SCISSOR_TEST);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    blitInto(s.backbuffer.gl, w, h, false);
-    blitInto(s.real.gl, w, h, true);
+    windowInto(s.backbuffer.gl, w, h, false);
+    windowInto(s.real.gl, w, h, true);
     d3dbridge::unlockForD3D();
 
     // D3D's: the generated frame(s)
@@ -522,6 +549,7 @@ bool present(int interval)
     e.count         = count;
     e.reset         = fg.reset || in->reset ? 1 : 0;
     e.depthInverted = in->reversedZ ? 1 : 0;
+    e.hdr           = fg.hdr ? 1 : 0;
     e.mvScaleX      = static_cast<float>(in->renderWidth);
     e.mvScaleY      = static_cast<float>(in->renderHeight);
     e.jitterX       = in->jitterX;
@@ -553,17 +581,18 @@ bool present(int interval)
     }
     void* images[kMaxGenerated + 1] = {};
     GL_UseProgram(fg.hudProgram);
+    const GLenum imageFormat = fg.hdr ? GL_RGBA16F : GL_RGBA8;
     GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, s.backbuffer.gl);
     GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, fg.hudless.gl);
     for (int i = 0; i < count; i++)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, s.generated[i].gl);
-        GL_BindImageTextureFunc(0, s.upright[i].gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+        GL_BindImageTextureFunc(0, s.upright[i].gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, imageFormat);
         GL_DispatchComputeFunc(static_cast<GLuint>((w + 15) / 16), static_cast<GLuint>((h + 15) / 16), 1);
         images[i] = s.upright[i].d3d;
     }
     GL_MemoryBarrierFunc(GL_ALL_BARRIER_BITS);
-    GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
+    GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, imageFormat);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_UseProgram(0);
     images[count] = s.real.d3d;
@@ -704,6 +733,18 @@ void finishTest()
         }
         t.check(fg.test.hudDone && fg.test.hudPixels > 50, "dlssfg_test", "the HUD not checked (or no HUD)");
         t.check(fg.test.smeared * 20 <= fg.test.hudPixels, "dlssfg_test", "the HUD smeared on the generated frame (>5%)");
+        // (the HUD-less copy is this frame's view before the visor, crosshair and 2D pass: the HUD a part of the window
+        // (e1m1's start: the visor's panels about 30%). It was the last frame's back buffer while the post-process ran:
+        // 91% of the pixels "HUD", the generated frames all but the real one)
+        t.check(fg.test.hudPixels * 2 < fg.w * fg.h, "dlssfg_test", "the HUD-less copy is not this frame's view");
+        // (flathdr: frame generation on HDR output's scRGB images, the swapchain scRGB)
+        Con_Printf("dlssfg: HDR output %s, images %s, swapchain %s\n",
+                   flathdr::on() ? "on" : "off",
+                   fg.hdr ? "scRGB" : "RGBA8",
+                   d3dbridge::hdr() ? "scRGB" : "SDR");
+        t.check(flathdr::wantsBridge() == fg.hdr && fg.hdr == d3dbridge::hdr(),
+                "dlssfg_test",
+                "HDR output and frame generation's images disagree");
     }
     t.verdict("dlssfg_test");
 }
@@ -835,13 +876,20 @@ extern "C" int VR_FrameGenShownPerReal(void)
     return dlssfg::fg.generated ? dlssfg::multiplier() : 1;
 }
 
-// gl_screen.c, after the 3D view and before the 2D pass: the HUD-less copy of the window's image (frame generation's
-// input: the HUD, crosshair and messages are drawn after it, so they aren't interpolated).
+// gl_screen.c, after the 3D view and before the 2D pass: the test's frame
 extern "C" void VR_FrameGenHudless(void)
 {
     dlssfg::testFrame();
+}
+
+// R_RenderView, the window's view after the flat look and before the visor HUD and the crosshair (gl_rmain.c): the
+// HUD-less copy of the window's image (frame generation's input: the visor, crosshair, HUD and messages are drawn after
+// it, so they aren't interpolated; it used to be taken after the visor and crosshair, which then smeared).
+extern "C" void VR_FrameGenView(void)
+{
     dlssfg::fg.hudlessTaken = false;
-    if (!dlssfg::wanted() || !dlss::frameInputs() || !d3dbridge::running() || !dlssfg::gameFrame())
+    if (VR_RenderingEye() || VR_PortalDrawing() || !dlssfg::wanted() || !dlss::frameInputs() || !d3dbridge::running() ||
+        !dlssfg::gameFrame())
     {
         return;
     }
@@ -849,7 +897,7 @@ extern "C" void VR_FrameGenHudless(void)
     VID_LoadingSize(&w, &h);
     // (no hand-over of its own (fgperf): GL is already after the last frame's NGX pass, which read this texture (the
     // generated frames' GL pass waited for it), and present()'s first hand-over to D3D comes after this copy)
-    if (w <= 0 || h <= 0 || !dlssfg::ensureTargets(w, h))
+    if (w <= 0 || h <= 0 || !dlssfg::ensureTargets(w, h, flathdr::wantsBridge()))
     {
         return;
     }
@@ -858,8 +906,15 @@ extern "C" void VR_FrameGenHudless(void)
     GLint drawFbo = 0, readFbo = 0;
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &drawFbo);
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &readFbo);
-    GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, 0);
-    dlssfg::blitInto(dlssfg::fg.hudless.gl, w, h, false);
+    // The view is in the post-process's source (the float scene, the flat look) until GL_EndRendering's post-process,
+    // after the 2D pass: run it now too (into the window: GL's back buffer, or HDR output's float target), so the copy
+    // is the frame as the present shows it, less the 2D pass (it used to be the last frame's back buffer: the HUD's
+    // check then took nearly every pixel from the real frame, the generated frames all but copies of it).
+    if (GL_NeedsPostprocess())
+    {
+        GL_PostProcess();
+    }
+    dlssfg::windowInto(dlssfg::fg.hudless.gl, w, h, false);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, static_cast<GLuint>(drawFbo));
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(readFbo));
     if (scissor)

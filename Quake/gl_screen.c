@@ -2416,7 +2416,7 @@ void SCR_UpdateScreen (void)
 	}
 	VR_ProfileEnd (); // QVR
 	if (!split)
-		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's HUD-less copy of the view (vr/vr_dlssfg.cpp)
+		VR_FrameGenHudless (); // QVR: DLSS Frame Generation's test frame (its HUD-less copy: VR_FrameGenView, R_RenderView) (vr/vr_dlssfg.cpp)
 	// QVR END
 
 	GL_BeginGroup ("2D");
