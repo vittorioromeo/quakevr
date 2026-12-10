@@ -2877,6 +2877,18 @@ int PR_SetEngineString (const char *s)
 	return -1 - i;
 }
 
+// QVR BEGIN (geomodperf4): an engine string whose text never changes (a constant, as the runtime brushes' classname):
+// the server's edict index lists its edicts under its text, instead of comparing them at every find() (volatile: a
+// run of blasts made a thousand such edicts, each walked by each find)
+int PR_SetConstEngineString (const char *s)
+{
+	const int n = PR_SetEngineString (s);
+	if (n < 0 && qcvm == &sv.qcvm)
+		VR_EdictIndex_StringSlot (-1 - n, 1);
+	return n;
+}
+// QVR END
+
 int PR_AllocString (int size, char **ptr)
 {
 	int		i;

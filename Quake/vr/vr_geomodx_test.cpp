@@ -496,6 +496,247 @@ bool perfCheck(testkit::Tally& t)
     return true;
 }
 
+// geomodperf4's soak (geomodsoak_test.sh): `soak <n> <seconds>` -- n real rockets, one every `seconds` of game time,
+// each at the next wall (the walls in turn, each round moved along the wall and up, so each makes its own crater);
+// then `soakcheck <label> <budget ms> <steady %>` a frame at a time keeps every frame from the first rocket on (its
+// CPU and GPU ms, its carve work) until every blast is carved and 60 frames passed with no carve work, then prints the
+// clean frames before (medians), the worst frame over them, the 99th percentile, how many were 1 and 2 ms over, and the
+// last 60 frames (every piece there) against the clean ones. The check is on the 99th percentile (the worst frame is
+// printed: on a shared machine a frame waits 100-600 ms for the GPU now and then, "frame fence wait", "swap").
+struct SoakFrame
+{
+    unsigned long long serial{0};
+    float              cpu{0.f};
+    float              gpu{-1.f};
+    float              carve{0.f};
+};
+struct Soak
+{
+    int                   total{0};
+    int                   fired{0};
+    int                   tries{0};
+    double                every{0.1};
+    double                nextAt{0.0};
+    unsigned long long    since{0};
+    unsigned long long    harvested{0};
+    double                cpuBefore{0.0};
+    double                gpuBefore{0.0};
+    int                   brushesBefore{0};
+    za::Vector<SoakFrame> frames;
+    carveperf::Frame      worstCarve; // the frame with the most carve work
+};
+Soak soakState; // seat-shared: the self-test's
+
+[[nodiscard]] double medianOf(za::Vector<double>& v)
+{
+    if (v.empty())
+    {
+        return 0.0;
+    }
+    za::quickSort(v.begin(), v.end());
+    return v[v.size() / 2];
+}
+
+// The next soak rocket: wall `fired` in turn, moved 48 along it and 24 up each round.
+void soakFire(edict_t* player)
+{
+    const za::SizeT n     = spots.size();
+    const Spot&     s     = spots[static_cast<za::SizeT>(soakState.fired) % n];
+    const int       round = soakState.fired / static_cast<int>(n);
+    const glm::dvec3 side = glm::normalize(glm::cross(s.normal, glm::dvec3{0.0, 0.0, 1.0}) + glm::dvec3{1e-6, 0.0, 0.0});
+    const glm::dvec3 at = s.hit + side * (48.0 * ((round % 5) - 2)) + glm::dvec3{0.0, 0.0, 24.0 * ((round / 5) % 3)};
+    if (edict_t* r = fireMissile(player, "W_FireRocket"))
+    {
+        place(r, at + s.normal * 64.0, -s.normal * 1000.0);
+    }
+    ++soakState.fired;
+}
+
+// The frames finished since the last harvest (all but the newest 8: their GPU times come a few frames later).
+void soakHarvest(bool all)
+{
+    const unsigned long long recorded = profile::nextFrameSerial() - 1;
+    const unsigned long long upTo     = all ? recorded : (recorded > 8 ? recorded - 8 : 0);
+    const unsigned long long from     = za::max(soakState.harvested + 1, soakState.since);
+    for (unsigned long long serial = from; serial <= upTo; ++serial)
+    {
+        profile::FrameSample s;
+        if (recorded - serial >= static_cast<unsigned long long>(profile::frameHistorySize) ||
+            !profile::frameSample(static_cast<int>(recorded - serial), s))
+        {
+            continue;
+        }
+        SoakFrame        f{serial, s.cpuMs, s.gpuMs, 0.f};
+        carveperf::Frame c;
+        for (int back = 0; carveperf::frame(back, c) && c.serial >= serial; ++back)
+        {
+            if (c.serial == serial)
+            {
+                f.carve = static_cast<float>(c.totalMs);
+                if (c.totalMs > soakState.worstCarve.totalMs)
+                {
+                    soakState.worstCarve = c; // (its steps printed at the end)
+                }
+            }
+        }
+        soakState.frames.pushBack(f);
+    }
+    soakState.harvested = za::max(soakState.harvested, upTo);
+}
+
+void soakStart(testkit::Tally& t, const char* name)
+{
+    za::Vector<double> cpu, gpu;
+    for (int k = 8; k < 128; ++k)
+    {
+        profile::FrameSample s;
+        if (profile::frameSample(k, s))
+        {
+            cpu.pushBack(static_cast<double>(s.cpuMs));
+            if (s.gpuMs >= 0.f)
+            {
+                gpu.pushBack(static_cast<double>(s.gpuMs));
+            }
+        }
+    }
+    soakState               = Soak{};
+    soakState.total         = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 200, 1, 2000);
+    soakState.every         = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 0.1;
+    soakState.since         = profile::nextFrameSerial();
+    soakState.harvested     = soakState.since - 1;
+    soakState.cpuBefore     = medianOf(cpu);
+    soakState.gpuBefore     = medianOf(gpu);
+    soakState.brushesBefore = brushes::count();
+    soakState.nextAt        = qcvm->time;
+    blastcarve::resetStats();
+    t.check(!spots.empty(), name, "walls to blast");
+    Con_Printf("geomodx: soak -- %d rockets, one every %.2f s; clean frames: CPU median %.2f ms, GPU %.2f ms\n",
+               soakState.total,
+               soakState.every,
+               soakState.cpuBefore,
+               soakState.gpuBefore);
+}
+
+// True once the soak is done and judged; false: again next frame.
+bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
+{
+    const char*              label  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "soak";
+    const double             budget = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 1.0;
+    const double             steady = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 10.0;
+    const blastcarve::Stats& st     = blastcarve::stats();
+    while (soakState.fired < soakState.total && qcvm->time >= soakState.nextAt && !spots.empty())
+    {
+        soakFire(player);
+        soakState.nextAt += soakState.every;
+    }
+    soakHarvest(false);
+    int quiet = 0; // (frames since the last with carve work)
+    for (za::SizeT i = soakState.frames.size(); i > 0 && soakState.frames[i - 1].carve <= 0.f; --i)
+    {
+        ++quiet;
+    }
+    const int limit = static_cast<int>(soakState.total * soakState.every * 1000.0) + 20000;
+    if ((soakState.fired < soakState.total || blastcarve::pending() > 0 || quiet < 60) && ++soakState.tries < limit)
+    {
+        Cbuf_InsertText(va("wait\nvr_geomodx_test soakcheck %s %g %g\n", label, budget, steady));
+        return false;
+    }
+    soakHarvest(true);
+    const za::Vector<SoakFrame>& fr     = soakState.frames;
+    int                          blasts = 0;
+    for (const int n : st.outcomes)
+    {
+        blasts += n;
+    }
+    // The steady frames: the last 60 (every piece there, no carve work).
+    za::Vector<double> lastCpu, lastGpu;
+    for (za::SizeT i = fr.size() > 60 ? fr.size() - 60 : 0; i < fr.size(); ++i)
+    {
+        lastCpu.pushBack(static_cast<double>(fr[i].cpu));
+        if (fr[i].gpu >= 0.f)
+        {
+            lastGpu.pushBack(static_cast<double>(fr[i].gpu));
+        }
+    }
+    const double cpuAfter = medianOf(lastCpu), gpuAfter = medianOf(lastGpu);
+    // The worst frames over the clean ones (CPU and GPU apart), the frames over by 1 and 2 ms, the 99th percentile.
+    double             worstCpu = 0.0, worstGpu = 0.0;
+    int                over1 = 0, over2 = 0, gpuOver1 = 0, carveFrames = 0;
+    za::Vector<double> cpus;
+    za::SizeT          worstAt = 0;
+    for (za::SizeT i = 0; i < fr.size(); ++i)
+    {
+        const double c = static_cast<double>(fr[i].cpu) - soakState.cpuBefore;
+        const double g = fr[i].gpu >= 0.f ? static_cast<double>(fr[i].gpu) - soakState.gpuBefore : 0.0;
+        cpus.pushBack(c);
+        worstAt  = c > worstCpu ? i : worstAt;
+        worstCpu = glm::max(worstCpu, c);
+        worstGpu = glm::max(worstGpu, g);
+        over1 += c > 1.0 ? 1 : 0;
+        over2 += c > 2.0 ? 1 : 0;
+        gpuOver1 += g > 1.0 ? 1 : 0;
+        carveFrames += fr[i].carve > 0.f ? 1 : 0;
+    }
+    za::quickSort(cpus.begin(), cpus.end());
+    const double p99 = cpus.empty() ? 0.0 : cpus[za::min(cpus.size() - 1, cpus.size() * 99 / 100)];
+    Con_Printf(
+        "geomodx: soak %s -- %d rockets: %d blasts, %d carved, %d refused (full %d); brushes %d -> %d; %d frames "
+        "(%d with carve work)\n",
+        label,
+        soakState.fired,
+        blasts,
+        st.carved,
+        st.refused,
+        st.outcomes[static_cast<int>(blastcarve::Outcome::Full)],
+        soakState.brushesBefore,
+        brushes::count(),
+        static_cast<int>(fr.size()),
+        carveFrames);
+    Con_Printf(
+        "geomodx: soak %s -- over the clean frames (CPU %.2f, GPU %.2f ms): worst CPU +%.2f ms (frame %d, carve "
+        "%.2f ms), 99th +%.2f ms, %d frames over +1 ms, %d over +2 ms; worst GPU +%.2f ms, %d over +1 ms\n",
+        label,
+        soakState.cpuBefore,
+        soakState.gpuBefore,
+        worstCpu,
+        fr.empty() ? -1 : static_cast<int>(worstAt),
+        fr.empty() ? 0.0 : static_cast<double>(fr[worstAt].carve),
+        p99,
+        over1,
+        over2,
+        worstGpu,
+        gpuOver1);
+    Con_Printf("geomodx: soak %s -- steady after (%d brushes): CPU %.2f ms (%+.1f%%), GPU %.2f ms (%+.1f%%)\n",
+               label,
+               brushes::count(),
+               cpuAfter,
+               soakState.cpuBefore > 0.0 ? 100.0 * (cpuAfter / soakState.cpuBefore - 1.0) : 0.0,
+               gpuAfter,
+               soakState.gpuBefore > 0.0 ? 100.0 * (gpuAfter / soakState.gpuBefore - 1.0) : 0.0);
+    {
+        char steps[256]{};
+        int  at = 0;
+        for (int i = 0; i < static_cast<int>(carveperf::Step::Count) && at < static_cast<int>(sizeof(steps)); ++i)
+        {
+            if (soakState.worstCarve.ms[i] >= 0.05)
+            {
+                at += q_snprintf(steps + at,
+                                 sizeof(steps) - static_cast<za::SizeT>(at),
+                                 " %s %.2f",
+                                 carveperf::stepName(static_cast<carveperf::Step>(i)),
+                                 soakState.worstCarve.ms[i]);
+            }
+        }
+        Con_Printf("geomodx: soak %s -- worst carve frame %.2f ms:%s\n", label, soakState.worstCarve.totalMs, steps);
+    }
+    t.check(soakState.fired == soakState.total && blasts >= soakState.total * 9 / 10, name, "the rockets fired and blew");
+    t.check(p99 <= budget, name, va("the 99th percentile frame's CPU over the clean frames' by at most %.1f ms", budget));
+    t.check(soakState.cpuBefore <= 0.0 || cpuAfter <= soakState.cpuBefore * (1.0 + steady / 100.0),
+            name,
+            va("the steady frame within %.0f%% of the clean map's", steady));
+    return true;
+}
+
 // geomodsave (geomodsave_test.sh), each on a fresh e1m1: savego <n> -- n rocket blasts queued at walls 1.. (not
 // carved yet); savegold <n> -- once their frames carved them: the pieces kept (the hash, how many, the boxes);
 // savegoldload <n> -- savegold's world saved and loaded: its pieces' hash read back; savemid <n> <k> -- k frames after
@@ -1334,6 +1575,10 @@ QVR_DEBUG_CMD void test_f()
     {
         q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
     }
+    if (!strcmp(phase, "soakcheck") && Cmd_Argc() > 2)
+    {
+        q_snprintf(name, sizeof(name), "geomodx_soak_%s", Cmd_Argv(2)); // (each check its own verdict)
+    }
     if ((!strcmp(phase, "capfill") || !strcmp(phase, "capstat")) && Cmd_Argc() > 2)
     {
         q_snprintf(name, sizeof(name), "geomodx_%s_%s", phase, Cmd_Argv(2)); // (geomodcap: each count its own verdict)
@@ -1358,8 +1603,8 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "startoff") &&
-        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
+        strcmp(phase, "startoff") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -1669,6 +1914,17 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "perfcheck"))
     {
         if (!perfCheck(t))
+        {
+            return; // (not done: again next frame, no verdict yet)
+        }
+    }
+    else if (!strcmp(phase, "soak"))
+    {
+        soakStart(t, name);
+    }
+    else if (!strcmp(phase, "soakcheck"))
+    {
+        if (!soakCheck(player, t, name))
         {
             return; // (not done: again next frame, no verdict yet)
         }

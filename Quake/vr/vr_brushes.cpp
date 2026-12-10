@@ -223,6 +223,10 @@ struct Registry
     int                                 batch{0};
     int                                 brushNames{0};
     za::Vector<int>                     fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
+    // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
+    // (an entry given an edict marks it; a name the entry no longer holds is found stale at the lookup)
+    za::Vector<int> byEdict;
+    bool            byEdictStale{true};
 };
 Registry registry;
 
@@ -990,7 +994,7 @@ void placeGroupEntity(Group& g, int k)
     {
         ed               = ED_Alloc();
         g.edict          = NUM_FOR_EDICT(ed);
-        ed->v.classname  = PR_SetEngineString(className);
+        ed->v.classname  = PR_SetConstEngineString(className); // (geomodperf4: indexed under its text)
         ed->v.movetype   = MOVETYPE_PUSH;
         ed->v.takedamage = 0.f;
         VR_EdictIndex_Touch(ed);
@@ -1213,13 +1217,14 @@ bool placeEntity(Entry& e)
     edict_t* ed  = e.edict > 0 ? EDICT_NUM(e.edict) : nullptr;
     if (!ed || ed->free)
     {
-        ed               = ED_Alloc();
-        e.edict          = NUM_FOR_EDICT(ed);
-        ed->v.classname  = PR_SetEngineString(className);
-        ed->v.solid      = SOLID_BSP;
-        ed->v.movetype   = MOVETYPE_PUSH;
-        ed->v.takedamage = 0.f;  // (DAMAGE_NO)
-        VR_EdictIndex_Touch(ed); // (the edict index: a classname set in C)
+        ed              = ED_Alloc();
+        e.edict         = NUM_FOR_EDICT(ed);
+        ed->v.classname = PR_SetConstEngineString(className); // (geomodperf4: indexed under its text, not volatile)
+        registry.byEdictStale = true;
+        ed->v.solid           = SOLID_BSP;
+        ed->v.movetype        = MOVETYPE_PUSH;
+        ed->v.takedamage      = 0.f; // (DAMAGE_NO)
+        VR_EdictIndex_Touch(ed);     // (the edict index: a classname set in C)
     }
     // (hidden: no model, so never sent nor drawn, and not linked below: show() gives it both. Not solid either: a
     // force_retouch (a teleport, a player's spawn) links every entity, and a clip met a SOLID_BSP with no model: a
@@ -2606,6 +2611,7 @@ int create(const Brush& b, int wantId, bool hidden)
     e.brush.id                                       = id;
     e.brush.rev                                      = b.rev > 0 ? b.rev : 1;
     e.edict                                          = adopt;
+    registry.byEdictStale                            = true;
     e.hidden                                         = hidden && sv.active; // (a replica's: shown as made)
     e.slot                                           = takeSlot();
     if (e.slot < 0)
@@ -2818,6 +2824,7 @@ int install(za::UniquePtr<Entry> ep)
         registry.entries.resize(static_cast<za::SizeT>(id));
     }
     registry.entries[static_cast<za::SizeT>(id - 1)] = ZA_MOVE(ep);
+    registry.byEdictStale                            = true;
     Entry&     e                                     = *registry.entries[static_cast<za::SizeT>(id - 1)];
     const bool written                               = e.uploaded == e.revision;
     e.staged                                         = false;
@@ -3004,12 +3011,36 @@ int ofEntity(int num)
             return g->members.empty() ? 0 : g->members[0];
         }
     }
-    for (za::SizeT i = 0; i < registry.entries.size(); i++)
+    // (the first entry holding it, as the walk of the entries found)
+    for (int pass = 0; pass < 2; ++pass)
     {
-        if (registry.entries[i] && registry.entries[i]->edict == num)
+        if (registry.byEdictStale)
         {
-            return static_cast<int>(i) + 1;
+            registry.byEdict.clear();
+            for (za::SizeT i = 0; i < registry.entries.size(); i++)
+            {
+                const int ed = registry.entries[i] ? registry.entries[i]->edict : 0;
+                if (ed > 0)
+                {
+                    if (registry.byEdict.size() <= static_cast<za::SizeT>(ed))
+                    {
+                        registry.byEdict.resize(static_cast<za::SizeT>(ed) + 1, 0);
+                    }
+                    int& slot = registry.byEdict[static_cast<za::SizeT>(ed)];
+                    slot      = slot ? slot : static_cast<int>(i) + 1;
+                }
+            }
+            registry.byEdictStale = false;
         }
+        const int    id = static_cast<za::SizeT>(num) < registry.byEdict.size()
+                              ? registry.byEdict[static_cast<za::SizeT>(num)]
+                              : 0;
+        const Entry* e  = id ? entryOf(id) : nullptr;
+        if (!id || (e && e->edict == num))
+        {
+            return id;
+        }
+        registry.byEdictStale = true; // (its entry gone or given another edict since)
     }
     return 0;
 }

@@ -492,10 +492,11 @@ void freeChunks(MeshCache& c)
     c.chunkCell = -1.f;
 }
 
-b3ShapeId makeLevelShape(const b3MeshData* mesh)
+b3ShapeId makeLevelShape(const b3MeshData* mesh, bool pairNow)
 {
-    b3ShapeDef      shape = shapeDef(0, catWorld, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
-    const b3ShapeId id    = b3CreateMeshShape(world->levelBody, &shape, mesh, b3Vec3_one);
+    b3ShapeDef shape            = shapeDef(0, catWorld, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
+    shape.invokeContactCreation = pairNow; // (remade by a carve: its contacts with the bodies asleep on it made now)
+    const b3ShapeId id          = b3CreateMeshShape(world->levelBody, &shape, mesh, b3Vec3_one);
     if (world->friction >= 0.f)
     {
         b3Shape_SetFriction(id, world->friction);
@@ -582,12 +583,108 @@ namespace
            lo.z < p.hi.z + pad && hi.z > p.lo.z - pad;
 }
 
-// The remade parts' shapes made again (each old one destroyed: the bodies touching it woken), their meshes taken.
+// geomodperf4: the dynamic bodies asleep (props, gibs, pushable corpses, ragdolls' parts). A part's shape destroyed
+// wakes every body touching it: a part is a cube of vr_box3d_level_chunk units, so each blast woke every gib and corpse
+// lying in it (a run of blasts kept 130-170 gibs awake: Box3D steps of 6-32 ms).
+void asleepBodies(za::Vector<b3BodyId>& out)
+{
+    out.clear();
+    const auto add = [&](b3BodyId b)
+    {
+        if (B3_IS_NON_NULL(b) && b3Body_GetType(b) == b3_dynamicBody && !b3Body_IsAwake(b))
+        {
+            out.pushBack(b);
+        }
+    };
+    for (const Slot& s : world->slots)
+    {
+        if (s.kind != Kind::None)
+        {
+            add(s.body);
+        }
+    }
+    for (const RagdollBodies& r : world->ragdolls)
+    {
+        for (int i = 0; i < r.count; ++i)
+        {
+            add(r.body[static_cast<za::SizeT>(i)]);
+        }
+    }
+}
+
+// Whether body `b` is within reach of a box of `boxes` (lo, hi pairs in units): its ground may have gone.
+[[nodiscard]] bool nearBoxes(b3BodyId b, const za::Vector<glm::dvec3>& boxes)
+{
+    constexpr double reach = 32.0;
+    const b3AABB     a     = b3Body_ComputeAABB(b);
+    const glm::dvec3 lo    = glm::dvec3{world->toU(a.lowerBound)} - reach;
+    const glm::dvec3 hi    = glm::dvec3{world->toU(a.upperBound)} + reach;
+    for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+    {
+        if (lo.x < boxes[i + 1].x && hi.x > boxes[i].x && lo.y < boxes[i + 1].y && hi.y > boxes[i].y &&
+            lo.z < boxes[i + 1].z && hi.z > boxes[i].z)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The boxes `now` has that `before` hadn't (lo, hi pairs); false if `before` had one `now` lacks (a box gone: the world
+// back there, every body woken as before).
+[[nodiscard]] bool addedBoxes(const za::Vector<glm::dvec3>& before,
+                              const za::Vector<glm::dvec3>& now,
+                              za::Vector<glm::dvec3>&       out)
+{
+    const auto has = [](const za::Vector<glm::dvec3>& v, const glm::dvec3& lo, const glm::dvec3& hi)
+    {
+        for (za::SizeT i = 0; i + 1 < v.size(); i += 2)
+        {
+            if (v[i] == lo && v[i + 1] == hi)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (za::SizeT i = 0; i + 1 < before.size(); i += 2)
+    {
+        if (!has(now, before[i], before[i + 1]))
+        {
+            return false;
+        }
+    }
+    for (za::SizeT i = 0; i + 1 < now.size(); i += 2)
+    {
+        if (!has(before, now[i], now[i + 1]))
+        {
+            out.pushBack(now[i]);
+            out.pushBack(now[i + 1]);
+        }
+    }
+    return true;
+}
+
+// The remade parts' shapes made again, their meshes taken. When the carve only added boxes (a blast), the old shapes go
+// quietly (b3DestroyStaticShapeQuiet, a local Box3D change), the new ones pair with every body on them at once, and
+// only the bodies asleep near a new box are woken (their ground may have gone); the rest sleep on, their ground as it
+// was. Otherwise (a box gone: a load, a rollback) every body touching an old shape is woken, as Box3D does.
 void take(za::Vector<World::Remake>&& made)
 {
-    const double t0        = Sys_DoubleTime();
-    int          triangles = 0;
-    double       jobMs = 0.0, longest = 0.0; // (the pool's: all the parts', the slowest part's)
+    const double           t0        = Sys_DoubleTime();
+    int                    triangles = 0;
+    double                 jobMs = 0.0, longest = 0.0; // (the pool's: all the parts', the slowest part's)
+    za::Vector<b3BodyId>   asleep;
+    za::Vector<glm::dvec3> added;
+    bool                   onlyAdded = !made.empty();
+    for (const World::Remake& r : made)
+    {
+        onlyAdded = onlyAdded && addedBoxes(world->level[r.part].boxes, r.boxes, added);
+    }
+    if (onlyAdded)
+    {
+        asleepBodies(asleep);
+    }
     for (World::Remake& r : made)
     {
         jobMs += r.ms;
@@ -595,13 +692,20 @@ void take(za::Vector<World::Remake>&& made)
         World::LevelPart& p = world->level[r.part];
         if (B3_IS_NON_NULL(p.shape))
         {
-            b3DestroyShape(p.shape, false);
+            if (onlyAdded)
+            {
+                b3DestroyStaticShapeQuiet(p.shape);
+            }
+            else
+            {
+                b3DestroyShape(p.shape, false);
+            }
             p.shape = b3_nullShapeId;
         }
         const b3MeshData* m = r.boxes.empty() ? p.base : r.mesh; // (null with boxes: all of it carved away)
         if (m)
         {
-            p.shape = makeLevelShape(m);
+            p.shape = makeLevelShape(m, onlyAdded);
             triangles += m->triangleCount;
         }
         if (p.carved)
@@ -610,6 +714,21 @@ void take(za::Vector<World::Remake>&& made)
         }
         p.carved = r.boxes.empty() ? nullptr : r.mesh;
         p.boxes  = ZA_MOVE(r.boxes);
+    }
+    int woken = 0;
+    for (const b3BodyId b : asleep)
+    {
+        if (b3Body_IsValid(b) && !b3Body_IsAwake(b) && nearBoxes(b, added))
+        {
+            b3Body_SetAwake(b, true);
+            ++woken;
+        }
+    }
+    if (vr_debug_box3d.value && !asleep.empty())
+    {
+        Con_Printf("box3d: the carved world: %d of %d bodies asleep woken (near the new boxes)\n",
+                   woken,
+                   static_cast<int>(asleep.size()));
     }
     world->carveVersion = world->carveJobVersion;
     world->carveRemade  = static_cast<int>(made.size());

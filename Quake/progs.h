@@ -335,6 +335,7 @@ void PR_ReloadPics (qboolean purge);					//for gamedir or video changes
 
 const char *PR_GetString (int num);
 int PR_SetEngineString (const char *s);
+int PR_SetConstEngineString (const char *s); // QVR (geomodperf4): a constant's text, never changed (pr_edict.c)
 void PR_ClearEngineString (int num);
 void PR_MarkZonedString (size_t id); // QVR: flags known string id as Z_Malloc'd (knownzone grows with realloc)
 extern char pr_save_error[128]; // QVR: the first reason a save stopped (pr_edict.c; Host_IsSaving prints it)

@@ -525,6 +525,58 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Quest 3:** worst carve frame 3-10 ms (was 9-27); what is left over budget is the rubble's first model of a texture
   (gl_mesh.c's pool upload, the same whole copy: 3-360 ms). ROUND28 "geomodquest" has the table.
 
+### Perf notes, pass 5: a run of blasts, played as he plays (geomodperf4, 2026-12-10)
+
+- **Measuring:** `vr_geomodx_test soak <n> <seconds>` fires n real rockets at the walls in turn; `soakcheck <label>
+  <budget> <steady%>` keeps every frame (CPU, the GPU where timed, carve work) until all are carved, then prints the
+  clean frames' median, the worst and 99th-percentile frame over it, the frames 1 and 2 ms over, and the steady frame
+  after against the clean one. `Misc/quakevr/geomodsoak_test.sh` (REALTIME=1 FLAT=1 for his way). Per-frame causes:
+  `vr_frame_log N` (each frame's top three scopes, profile/framelog_*), `vr_perf_record 1` (CSV), `vr_svtickprof`,
+  `vr_debug_box3d 1` (slow Box3D steps with bodies, awake, contacts), `vr_profile 1` + `vr_profile_dump` (the tree).
+- **What his drops are** (e1m1, flat, real time, ThinLTO, 100-200 rockets 0.1 s apart: ~50 craters, ~1000 pieces; the
+  box cap refuses the rest): the carve's own work stays small (the worst carve frame 0.02-2.9 ms). The drops are the
+  pieces as entities, each frame: the clean frame's 1.2 ms grows to 5.8-6.3 ms with ~1000 pieces (draw +0.7 CPU, +0.2
+  GPU; shadow select +0.27; AO occluders +0.28; view entities +0.6; QC +0.3, Box3D +0.3; sending +0.23; the client's
+  relink +0.3), and the spikes: QuakeC (`find` walks every edict: 153-160 calls a tick, max 13-16 ms; the top scope in
+  2651 of 17698 frames over +2 ms), Box3D's solver (bursts of 6-32 ms a step with ~300 awake of 600-1250 bodies, ~950
+  contacts; none with `vr_geomod 0` and the same rockets), the pieces' draw (427 frames, +9 ms), the world's relight
+  (53 frames, +12.8), the client's parse (+17.6), gore decals (+17). Frames of 130-600 ms are waits for the GPU
+  ("frame fence wait", "swap"), as on origin/next: the shared machine's GPU.
+- **Done:** a world piece is no ambient-occlusion box (vr_ao.cpp addBrush: it is the world where it was, as a map's own
+  submodel where it was built); 0.31 -> 0.26 ms a frame with 1000 pieces (the walk of the entities stays).
+- **Tried, no gain measured:** world pieces as static Box3D bodies instead of kinematic movers (box3d 0.58-0.59 ->
+  0.61-0.72 ms a tick, within the noise); not kept.
+- **Next:** one entity per crater (geomodcap) divides every per-entity cost above by ~20; then Box3D's contacts with
+  the pieces' hulls, QC's `find` (an index by classname), and the pieces' trace cost (SV_Move 7.7-10.7 us a trace).
+- **Pass 5b (the same day):**
+  - *Box3D's bursts:* `vr_debug_box3d 2` adds, at each slow step, the awake bodies by kind with their contacts, and
+    the constraint graph (colored, overflow, manifolds a contact). A 17 ms step: 288 awake of 720 bodies, 710
+    contacts: gibs 131 (144 contacts), other props 15 (71), pieces and brush movers 69 (14), monsters 15, corpses 3
+    (27), ~49 ragdoll bones. The gibs of the monsters the rockets killed, lying in the level's chunk, were woken by
+    every carve: a remade chunk's shape destroyed wakes every body touching it, and a chunk is a cube of
+    `vr_box3d_level_chunk` units, far bigger than a crater. Now (vr_box3d_carve.cpp take) a carve that only adds boxes
+    swaps the chunk's shape quietly (b3DestroyStaticShapeQuiet, a local Box3D change, README.md), the new shape pairs
+    with the bodies on it at once (`invokeContactCreation`), and only the bodies asleep within 32 units of a new box
+    are woken (10-19 of the ~100 asleep at each carve, ~7000 over a 100-rocket run). Interleaved A/B (e1m1, 100
+    rockets, ThinLTO, flat, real time, busy machine): the step's median 0.58 / 0.58 ms (origin/next) against 0.30 /
+    0.61, steps over 4 ms 0 / 0 against 2 / 0, 470-510 bodies awake at the most in both: no measured gain. Most awake
+    bodies are gibs and props the rockets themselves throw (box3d::blast, within damage + 40 units), not the carve's
+    wake. The rare 6-32 ms "constraints" steps (on both builds, with 300-500 bodies awake) look like the pool's
+    workers preempted on the shared machine (the solver's stages wait on each other), not the bodies' count.
+  - *Chunk size:* 512 (was 1024). Per carve, the pool's remake (all parts, the slowest part): e1m1 1024 2.5-2.7 /
+    1.8 ms, 512 1.7-2.0 / 0.8-1.1, 256 1.35-1.4 / 0.4; ad_crucial 1024 6.0 / 3.0 (8.2 max), 512 3.0 / 1.3, 256 1.5 /
+    0.4. The main thread's part (the shapes put in) 0.13-0.2 ms at every size. Parts: e1m1 19 / 60 / 234, ad_crucial
+    57 / 286 / 1341. 512 halves the remake for 5x the static shapes; 256 halves it again for another 5x (no cost
+    measured, but the seams and memory grow): left at 512. `vr_geomod 0`: one shape, as before.
+  - *QC `find`:* a piece's classname is now a constant engine string (PR_SetConstEngineString: the edict index buckets
+    it by its text), so `find` no longer compares every piece's text: 1.9-2.0 -> 0.13-0.36 us a call (156-179 calls a
+    tick; max 1.6-5.7 -> 0.6-1.2 ms). `findradius` is already through the area grid (vr_findradius.cpp): 0.003-0.02
+    ms a tick, nothing to gain. brushes::ofEntity (every ED_Free) is an index by edict, not a walk of the brushes.
+  - *Left:* the worst carve frames of a busy machine spend 39-57 ms in `create` (the soak prints the worst carve's
+    steps); brushes::create first waits for the light bake and the world's relight on the pool (brushlight::sync ->
+    worldrelight::sync), the likely cause (not yet proven by a profile; geomodrelight's);
+    the pieces as entities (geomodcap2: one per crater).
+
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
 `Quake/vr/vr_geomod_net.cpp`. Before: remote clients got every world piece as an entity each frame, no discard boxes
