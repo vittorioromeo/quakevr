@@ -341,3 +341,32 @@ future in case we want to restore it."
 ## docs1210: checklist sorted, Quest no longer experimental, patch notes brought up to date (branch agent/docs1210, 2026-12-10)
 
 Docs only. **Checklist:** the [New: not yet sorted] section is empty: the four world-holes lines (Carve the World Ahead, the hole-and-PVS line) went with the removed feature; the destructible-world lines sit under a new "Destructible world (experimental, off by default)" heading in section 3, the multiplayer one in section 7, reworded with the switch (`vr_geomod 1`) and their tags put in the checker's order; three missing scenes added (`geomodx`, `geomodphys_test`, `mp_geomod`, written like their neighbours, not run in a game); a decision line in section 2: `vr_flat_chest_down` default 0.3 vs his 0. checklist_tests_check 407/0, checklist_fold_check 45/0. **Quest:** "experimental" dropped from Quest standalone in PATCH_NOTES_1.2.md and both RELEASE_NOTES_1.2.md files (the current beta-10 heading and the root notes; older beta sections are history); its Known issues now say "known limits". The installer, menus and README had no such wording. **Patch notes:** brought up to ROUND28 (flat camera and holsters, helmet, legs, AD fixes, infected humanoids, slides in grass, underwater guns, sounds, performance, hosting behind virtual adapters, the menu note icon, the 90 Hz preset) plus an "Experimental" section with the destructible world (off by default, `vr_geomod 1`); the world holes are not mentioned.
+
+## geomodvoid: digging never reaches the void: bedrock all around the map (branch agent/geomodvoid, 2026-12-10)
+
+His words: "If I dig in the same direction deep enough, at some point I will be able to get out of the map and into the
+void. I would like bedrock to be there, if it's possible to do it reliably."
+- **Cause:** the world's solid leaves are recovered as brushes only within the map's bounds plus 64 (vr_hull.cpp
+  addSubModel). A carve region past that margin emptied the void's own leaf there (the collision's carve removes every
+  promoted brush's leaf inside the box; no piece covered the rest), and nothing was drawn there. A tunnel through a
+  breakable leaf (one that faces a room and reaches the map's edge: on vrstart the island's terrain prisms down to the
+  sealing floor) or any region straddling the edge opened onto nothing. Reproduced by `vr_geomodx_test edge` on the old
+  code: of 117 points past e1m1's +x edge in a promoted region, 36 solid (the margin's), the rest empty.
+- **Fix** (vr_geomod.cpp `mapBox`, `outsidePieces`): the map's box is the world model's bounds (every brush, every
+  room). A promote clips the world's pieces to it, and the region's part outside it is made bedrock slabs (one each side
+  it passes, less the earlier boxes: regions compose), the rock texture, `bedrockGroup`: never cut, drawn, solid,
+  saved and sent to clients as any piece (a client's replica makes the same from its own map). So no carve, blast or
+  `vr_test_carve_world` ever opens past the map's edge, whatever world brush is (or is not) there. The flooded void
+  inside the map stays bedrock as before (classify); the sky stays never promoted.
+- **Tests:** `geomodvoid_test.sh` 9/0 (new; `--shot` adds the screenshot): e1m1 `dig px nx py ny up down` (blasts one
+  after another at the bottom of the same hole, along the axis, from the wall nearest the map's edge that way, until it
+  stops deepening: no line or player's box down it leaves the map, it ends on drawn bedrock; nx digs 574 units, 15
+  blasts); `edge` on e1m1 and vrstart (all 117 points past the edge solid, every piece there bedrock, blasts at the edge
+  cut nothing past it); vrstart `dig down`/`dig px` loose (the containment checks: the dig breaks into the open air or
+  uses the map's room for brushes, ~900, before any bedrock). Also dug into each of e1m1's 34 test walls (`dig <i>
+  loose`): no line or box left the map. The screenshot: the nx tunnel's end is the rock texture (fullbright: dark there).
+  `geomodx_test big` now blasts wall 2 or the next with room behind it and a flat floor: a listen host's wall 2
+  (mp_geomod) is 16 units from e1m1's -y edge, where a box 12 units in would stand past the map (the void the fix
+  closes). Before next's merge: geomodsave_test 37/0, worldholes_test 6/0 (gone with geomodflag), permdecal_test PASS.
+  After it (`vr_geomod 1` in the new test): geomodvoid_test 9/0, geomodx_test 11/0, geomod_test 14/0,
+  geomodflag_test 5/0, mp_test.py geomod 24/0.
