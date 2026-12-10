@@ -141,6 +141,14 @@ extern "C"
     void VR_WriteHeldBroadcast(struct sizebuf_s* msg, struct client_s* client);
     int  VR_HeldBroadcastBytes(int slot);
     void VR_ClearHeldBroadcast(int slot); // (a new connection's, a new map's: vr_netsnap.cpp serverReset)
+    // (mpjitter) A remote client's datagram with a broadcast (one-shot events) starts with their span (QVR_SVC_EVENTS):
+    // SV_SendClientDatagram reserves it first (its offset, -1 none) and sets it after the broadcast is written; a
+    // client reads only that span of a datagram overtaken on the way (CL_ParseServerMessage: 1, msg_readcount at its
+    // start, `end` its end; 0 nothing to read).
+    int  VR_EventSpanBegin(struct sizebuf_s* msg, struct client_s* client);
+    void VR_EventSpanEnd(struct sizebuf_s* msg, int at, int from, int to);
+    int  VR_StaleEventSpan(int* end);
+    int  VR_StaleEventSpansRead(void); // ... how many were read (vr_mp_status's stale_events)
     void VR_InterpFrame(void); // CL_RelinkEntities, before the entities: the interpolation buffer's clock (vr_netsnap.cpp)
     int VR_InterpEntity(int num, float* origin, float* angles); // ... entity `num` placed from it (a remote server's
                                                                 // others, a delay behind): 1, or 0 NetQuake's lerp

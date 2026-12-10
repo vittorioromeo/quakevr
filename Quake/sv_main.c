@@ -1387,6 +1387,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 	byte		buf[MAX_DATAGRAM];
 	sizebuf_t	msg;
 	int			snap; // QVR: its datagram's state goes as a snapshot (VR_SnapBegin)
+	int			spanAt, spanFrom; // QVR: (mpjitter) its events' span (VR_EventSpanBegin), their first byte
 
 	msg.data = buf;
 	msg.maxsize = sizeof(buf);
@@ -1401,6 +1402,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 		msg.maxsize = q_max (1024, q_min (msg.maxsize, NET_MAXMESSAGE - 16 - client->message.cursize));
 	//johnfitz
 
+	spanAt = VR_EventSpanBegin (&msg, client); // QVR: (mpjitter) the span of its one-shot events (before its svc_time)
 	MSG_WriteByte (&msg, svc_time);
 	MSG_WriteFloat (&msg, qcvm->time);
 	// QVR BEGIN: the VR writers of this client's datagram -- its precaches, the other voices, the move's ack, the flatpress reach
@@ -1422,12 +1424,14 @@ qboolean SV_SendClientDatagram (client_t *client)
 
 // copy the server datagram if there is space
 	// QVR BEGIN: the frames' before it he got no datagram (vr_net_sendhz, B13c)
+	spanFrom = msg.cursize; // QVR: (mpjitter)
 	VR_WriteHeldBroadcast (&msg, client); // QVR: the frames' before it he got no datagram (vr_net_sendhz, B13c)
 	{
 		// QVR: as much of it as fits, whole messages (it was all or none: a frame of many effects lost them all); a
 		// remote client's only what he can see or hear (B13b: vr/vr_server.cpp)
 		VR_WriteBroadcast (&msg, SV_IsLocalClient (client), client->edict);
 	}
+	VR_EventSpanEnd (&msg, spanAt, spanFrom, msg.cursize); // QVR: (mpjitter)
 	// QVR: the messages about entities it sees (armed humanoids' poses; all of them to the loopback client)
 	VR_WriteScoped (&msg, SV_IsLocalClient (client), snap);
 	VR_WriteMeleeArcs (&msg, client); // QVR: Show Melee Arcs' armed swings, to a remote client drawing them (vr/vr_meleeshow.cpp)

@@ -204,9 +204,11 @@ typedef struct qsocket_s
 	unsigned int	qvrResent;
 	unsigned int	qvrBytesIn;
 	unsigned int	qvrBytesOut;
-	qboolean	qvrAcceptStale;	// QVR: (B20) an unreliable datagram overtaken on the way is still read (net_stalemessage):
-					// a remote client's moves at the server (SV_ReadClientMessage reads only its QVR_CLC_MOVES)
+	int		qvrAcceptStale;	// QVR: (B20) an unreliable datagram overtaken on the way is still read (net_stalemessage):
+					// 1 every one, a remote client's moves at the server (SV_ReadClientMessage reads only its
+					// QVR_CLC_MOVES); (mpjitter) 2 each once, at most 64 behind: a client's, for their events
 	unsigned int	qvrStaleRead;	// QVR: ... how many were
+	unsigned long long	qvrUnreliableSeen;	// QVR: (mpjitter) bit k: the unreliable datagram k + 1 behind the next one expected was read
 	double		qvrUnreliableTime;	// QVR: (review 2026-11-18, finding 2) the last unreliable datagram's read in its window
 	qboolean	qvrSeeded;	// QVR: ... the channels' first sequences drawn at random (network version 39; net_dgrm.c)
 	unsigned int	qvrFirstOut;	// QVR: ... a server's first one to its client (the accept again for a duplicate request)

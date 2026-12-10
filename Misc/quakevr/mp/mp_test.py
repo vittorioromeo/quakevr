@@ -203,7 +203,8 @@ Tests:
              both clients hear it and draw its planks), B kills a grunt (the server's damage and death, both clients'
              kill counts, its death heard by both), A's rocket gibs one (gibs drawn and heard by both), A hurts B (B's
              own health the server's, his pain heard by both) and kills him (B's client dead, heard by both).
-             shoot_lag: the same with B 150 ms behind each way.
+             shoot_lag: the same with B 150 ms behind each way, give or take 20 (--jitter N: N; mpjitter: the sounds
+             of a datagram overtaken on the way still played).
     smoke    (mpfast) the ship-time subset, under a minute: netsafe, coop, shoot, shoot_lag (SMOKE).
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
              teleport, held, ground, campaign, campaign_listen, campfollow, mapcheck, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
@@ -6553,8 +6554,9 @@ SHOOT_GRUNT_DIST = 128.0  # B's grunt (vr_test_spawn 0) this far ahead of him
 SHOOT_FACE_DIST = 128.0   # B this far north of A, facing him, for A's shots at him
 SHOOT_NEAR = 400.0        # the clients' vr_mp_near radius round the shooter: everything ahead of him
 SHOOT_LAG = 150.0         # mp_shoot_lag: B's added delay each way, ms ...
-SHOOT_JITTER = 0.0        # ... steady (no jitter, no loss: a sound is an unreliable message; under 20 ms of jitter B
-#                           lost the crate's break and his pain sounds: reordered datagrams dropped whole)
+SHOOT_JITTER = 20.0       # ... give or take this much (reordered; no loss: a sound is an unreliable message). Before
+#                           mpjitter B lost the crate's break and his pain sounds at 20 ms: overtaken datagrams were
+#                           dropped whole; now their events are read (QVR_SVC_EVENTS). --jitter N: N (50 checked too)
 SHOOT_WID_SHOTGUN = 4     # weapon ids (vr_weapon_ids.h)
 SHOOT_MOST = 10           # shots at most for each step (a safety net: each step ends on its server line)
 SHOOT_REFIRE = 0.45       # game seconds after a shot before the next trigger pull (the shotgun's 0.5 less the pull's 0.1, and some)
@@ -6723,6 +6725,11 @@ def shoot(s, lag=0.0, jitter=0.0):
     sync_wait(srv, wait_s)
     seen_by_both(s, a, b, eb, "player", "sound", ("player/death", "player/udeath", "player/gib"), ago)
     srv.cmd("developer 0; vr_debug_shots 0")
+    if jitter:
+        # (mpjitter) the reordering happened, and B read the events of the datagrams it overtook (QVR_SVC_EVENTS)
+        stale = client_stat(b, "stale_events")
+        s.metric("shoot_stale_events", stale)
+        s.check("jitter: B read the one-shot events of datagrams overtaken on the way (%d)" % stale, stale > 0)
 
 
 def mpsync(s):
@@ -13086,7 +13093,7 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
         elif test == "mp_shoot":
             shoot(s)
         elif test == "mp_shoot_lag":
-            shoot(s, lag or SHOOT_LAG, jitter)
+            shoot(s, lag or SHOOT_LAG, jitter or SHOOT_JITTER)
         elif test == "mp_mpsync":
             mpsync(s)
         elif test == "mp_geomod":
@@ -13331,6 +13338,8 @@ def main_run(args):
                 sys.exit(2)
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
+    elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
+        ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod"):
         ok = run(args, "mp_" + args.test)
