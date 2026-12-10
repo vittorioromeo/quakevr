@@ -82,12 +82,21 @@ struct Built
     za::Vector<int>         used;
     za::Vector<glm::vec4>   clipPlanes;   // the faces (hull 0's planes, outward) and the bevels a box swept at it needs
     za::Vector<glm::dvec4> hullPlanes[3]; // each hull's planes (outward, model space: its chain's; the bake's submodels)
-    glm::vec3 origin{0.f};                // the entity's (model space = world - origin)
-    glm::vec3 mins{0.f}, maxs{0.f};
-    int       texofs[TEXTYPE_COUNT + 1]{};
+    glm::vec3       origin{0.f};          // the entity's (model space = world - origin)
+    glm::vec3       mins{0.f}, maxs{0.f};
+    int             texofs[TEXTYPE_COUNT + 1]{};
+    bool            worldSpace{false}; // geomodcap2: built in world space (origin 0): a group's member (merge)
+    za::Vector<int> partTextures;      // geomodcap2: a group's (merge): each part's first texture in `textures`
 };
 
-void               build(const Brush* b, Built& out);
+// Made from the brush (null: an empty model). `worldSpace`: its model space the world's (origin 0: a group's member).
+void build(const Brush* b, Built& out, bool worldSpace = false);
+// geomodcap2: a group's model made from its members' (each built in world space): their planes, vertices, edges,
+// textures and surfaces one after another (texofs and used left to the group's draw commands), and each hull a tree of
+// axial splits over the members' bounds (grown by the hull's box) down to a few members a leaf, a leaf's members'
+// chains in turn (a member's outside leading into the next one's: the leaf's solid is their union). No nodes (hull 0's
+// clipnodes do its traces), no clip planes (clipBox walks the members).
+void               merge(const za::Vector<const Built*>& parts, Built& out);
 void               apply(qmodel_t* mod, Built* b, int sortId);
 bool               parseVec(int first, glm::dvec3& v);
 [[nodiscard]] bool serverReady();

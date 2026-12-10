@@ -137,10 +137,16 @@ void tick(int hand, float amplitude)
     return axis;
 }
 
-// The brush whose entity `num` is (0: none).
-[[nodiscard]] int brushOf(int num)
+// The brush whose entity `num` is (0: none): a group's (geomodcap2: a cell's carved world pieces, one entity) the
+// piece nearest where the aim meets it (the solid it hits; else where it meets the entity's box).
+[[nodiscard]] int brushOf(const Input& in, int num)
 {
-    return num > 0 ? brushes::ofEntity(num) : 0;
+    if (num <= 0)
+    {
+        return 0;
+    }
+    const float along = num == in.hitEntity ? in.worldDistance : in.targetDistance;
+    return brushes::ofEntityAt(num, in.from + in.dir * along);
 }
 
 [[nodiscard]] bool boundsOf(int id, glm::vec3& lo, glm::vec3& hi)
@@ -485,7 +491,7 @@ void moveFrame(const Input& in, int hand)
 {
     if (!bt().held)
     {
-        const int id = brushOf(in.target);
+        const int id = brushOf(in, in.target);
         bt().glowNum = id ? in.target : 0;
         bt().glow    = 0.6f;
         if (in.fire && id && boundsOf(id, bt().lo0, bt().hi0))
@@ -570,7 +576,7 @@ void resizeFrame(const Input& in, int hand)
     glm::vec3 lo, hi;
     if (!bt().held)
     {
-        const int id = brushOf(in.target);
+        const int id = brushOf(in, in.target);
         bt().hoverId = id;
         if (!id || !boundsOf(id, lo, hi))
         {
@@ -664,7 +670,7 @@ void resizeFrame(const Input& in, int hand)
     {
         return nullptr;
     }
-    if (const int id = brushOf(in.hitEntity))
+    if (const int id = brushOf(in, in.hitEntity))
     {
         const brushes::Brush* b    = brushes::find(id);
         const brushes::Face*  best = nullptr;
@@ -693,7 +699,7 @@ void resizeFrame(const Input& in, int hand)
 
 void paintFrame(const Input& in, int hand)
 {
-    const int id = brushOf(in.hitEntity);
+    const int id = brushOf(in, in.hitEntity);
     bt().glowNum = id ? in.hitEntity : 0;
     bt().glow    = 0.3f;
     if (!in.fire || !id)
@@ -730,7 +736,7 @@ void copyFrame(const Input& in, int hand)
 {
     if (!bt().haveCopy)
     {
-        const int id = brushOf(in.target);
+        const int id = brushOf(in, in.target);
         bt().glowNum = id ? in.target : 0;
         bt().glow    = 0.7f;
         if (in.fire && id && boundsOf(id, bt().copyLo, bt().copyHi))
@@ -781,7 +787,7 @@ void rotateFrame(const Input& in, int hand)
 {
     if (!bt().held)
     {
-        const int id = brushOf(in.target);
+        const int id = brushOf(in, in.target);
         bt().glowNum = id ? in.target : 0;
         bt().glow    = 0.15f;
         if (in.fire && id && boundsOf(id, bt().lo0, bt().hi0))
@@ -832,7 +838,7 @@ void rotateFrame(const Input& in, int hand)
 
 void deleteFrame(const Input& in, int hand)
 {
-    const int id = brushOf(in.target);
+    const int id = brushOf(in, in.target);
     bt().glowNum = id ? in.target : 0;
     bt().glow    = 2.9f; // (red)
     if (in.fire && id && brushRemove(id))

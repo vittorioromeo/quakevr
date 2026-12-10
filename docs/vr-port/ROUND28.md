@@ -1514,6 +1514,65 @@ scRGB mode (`vr_d3dbridge.cpp`), the flat look's HDR branch (`vr_flatlook.cpp`).
 - **Unity build:** the new file shifted the unity batches: `vr_geomod_test.cpp` (developer: host.h) and
   `vr_flatplay.cpp` (za::abs: Abs.hpp) had leaned on a neighbour's includes.
 
+## geomodcap2: a cell's world pieces are one model and one entity; the reserve grows ahead (branch agent/geomodcap2, 2026-12-10)
+
+- **Groups (vr_brushes.cpp `Group`, vr_brushes_model.cpp `merge`):** a carve's world pieces (`geomod::worldGroup`,
+  `bedrockGroup`, `coreGroup`: `groupable`) no longer take an entity and a precached model name each. Each is built in
+  world space (`build(..., worldSpace)`, origin 0) into its own `qmodel_t` (`Entry::own`, named `*qvrbrush/<id>` but
+  never precached; spare ones reused, never freed while a map lasts), and the pieces whose bounds' centre is in the
+  same 512-unit cell (`groupCell`) are drawn and collided through one model `*qvrgroup/<n>` (precached once) and one
+  `func_qvr_brush` entity at the origin (SOLID_BSP, MOVETYPE_PUSH). Entity pieces, tool brushes and ladders keep their
+  own entity and name as before.
+- **The group's model:** `merge` puts its shown pieces' planes, vertices, edges, surfaces and textures one after
+  another; each hull (0, 1, 2) is a tree of axial splits at the median of the pieces' bounds (grown by the hull's
+  box), down to 4 pieces a leaf, whose pieces' chains are linked (a piece's outside leads into the next one's chain:
+  the leaf's solid is their union). No render nodes. Made again (`remakeGroup`, a new revision) when a piece comes,
+  goes, changes or shows (`syncGroups`, at once, or at a `GroupBatch`'s end: a save's load). Hidden pieces stay out
+  until `show`.
+- **Its draw commands:** r_brush.c reserves a second command region after the slots' (`firstgroupcmd`, twice the
+  slots' room); a group's commands are its pieces' slot commands (kept in `Entry::cmds` at upload) copied by texture
+  type into a run there (`R_RuntimeGroupCommands`, CPU copy and GPU buffer), taken anew at each change, the old run
+  rested 4 frames (`freeRun`/`takeRun`, as the slots). A piece shows in its group once its slot is written.
+- **What finds a piece through its entity:** `ofEntity(group)` gives its first piece (a carve's "is it a brush"
+  checks), `ofEntityAt(num, point)` the piece nearest a trace's end (geomodx dig's bedrock check), `entityOf(piece)`
+  its group's entity, `ofModel("*qvrgroup/n")` its first piece (the net's and the PVS's world-piece checks);
+  `clipBox` (vr_hull) walks the group's pieces, `forEachPart` gives Box3D one convex part a piece (its hull's solid
+  leaves would be many more), `facesIn`/`traceLine` (decals) go through the group's client entity. A remote client's
+  replica still draws each piece's own model (vr_geomod_net.cpp: unchanged).
+- **Names and room:** `capacity()` is the budget's slots alone; a named brush (not a world piece) checks the
+  models' lists' room as it is precached (`registry.brushNames` against `modelRoom`). On e1m1 300 jittered blasts
+  now all carve: 4020 pieces (was 1976 of a 2077-name cap).
+- **Saves:** unchanged lines (`// qvrb`); at a load, a save's group entities are let go and the groups made again from
+  the pieces (`restoreAfterLoad`); an older save's per-piece entities of world pieces are let go as their pieces are
+  made (`placePiece`). `VR_RuntimeBrushModel` gives a group's name (a save's precache) an empty model until the group
+  places it, and a world piece's old name an empty one.
+- **The reserve grows ahead:** at a frame's start, once three quarters of its slots are taken (`frame`), so a carve's
+  frame no longer also pays the rebuild. The rebuild itself (lightmaps and buffers made again, ~40-150 ms at 2-6k
+  slots) is unchanged: appending pages without it needs a second lightmap texture the world shader reads for the
+  runtime brushes (not done).
+- **Numbers (e1m1, PC headless, `scratch/gc2_measure.sh`: `vr_geomodx_test capfill`/`capstat`, busy machine):**
+
+  | point | pieces | edicts | boxes | slots (MB) | frame CPU median |
+  |---|---|---|---|---|---|
+  | load | 21 | 304 | 0 | 256 (10.0) | 3.3 ms |
+  | 30 blasts | 435 | 324 | 22 | 1024 (40.1) | carving still (see below) |
+  | 100 blasts | 1325 | 344 | 64 | 2048 (80.1) | carving still |
+  | 300 blasts | 4020 | 358 | 181 | 6543 (256.0) | 9.9 ms |
+  | 300, saved and loaded | 4009 | 347 | 181 | 6543 (256.0) | 7.1 ms |
+
+  Before (geomodcap, same blasts): 1976 pieces at 300 blasts (the name cap), 2270 edicts, 9.2 ms; origin/next's
+  profile at 1932 pieces: 16.9 ms (QuakeC 2.9, server send 1.2, box3d 0.9 with 2051 bodies). With groups at 4020
+  pieces: server 2.2 ms, box3d bodies 183, `vr_profile_report` frame 10.7 ms.
+- **Open:** while carving (30 blasts queued) the frame's "render other" is ~10 ms a frame (max 83): not the groups'
+  code (theirs is in the host frame), to profile (geomodperf4's carve spikes). 11 of 4020 pieces are gone after a
+  load though all 4020 are made again (`brush: 4020 brushes of the saved game made again`): something after the load
+  removes them (the same as geomodcap's 3 of 1976): not found yet. The toolgun picks a group's first piece when aimed
+  at a carved wall (`brushOf`: no point there yet).
+- **Tests:** geomod 14/0, geomodflag 5/0, geomodperf 24/0, geomodnav 6/0, geomodphys 21/0, geomodledge 5/0,
+  geomoddoors 7/0, geomodents 7/0, geomodprotect 4/0, geomodsave 37/0, geomodvoid 9/0 (after `ofEntityAt`),
+  geomodwater 11/0, geomodx 26/0, geomodropes 2/0, worldrelight 8/0, permdecal PASS, ladder 4x5/0 and toolgun
+  permanent 73/0.
+
 ## geomodhealth: geomodperf on next, mp_geomod's walk through the hole, agrunt_276 (branch agent/geomodhealth, 2026-12-10)
 
 Test health, no game change.
@@ -1610,6 +1669,36 @@ geomoddoors2, second pass (the coordinator's follow-up):
   made SOLID_BBOX once it lands. In about half the runs all of *1's pieces froze mid-flight (velocity 0, not on the
   ground; cause not found), so AD keeps whole bodies. The attempt is parked with its adblast/adrest test phases:
   scratch/gd2_ad_pieces.patch, and git stash "AD pieces attempt".
+
+## geomodcap2 (second pass): the A/B against origin/next, shadow casters, replicas' groups, the cut ladder (branch agent/geomodcap2, 2026-12-10)
+
+Follows "geomodcap2: a cell's world pieces are one model and one entity" above.
+
+- **What cost GPU time:** a group sits at the origin with a whole 512-unit cell's bounds. The map lights' shadow maps
+  measured an entity's reach as a sphere around its origin out to its bounds' far corner, so every group met every
+  light and went whole into each one's shadow map (GPU "shadow maps" 0.03 -> 1.0 ms while 30 blasts carve e1m1, the
+  CPU's "render other" being the fence wait on it). `collectBrushes` (vr_lighting.cpp) now tests an unturned brush
+  entity by its box and each face by its own (`boxNear`): 0.14 ms. The AO pass took a group as one occluder box over
+  its cell: a world piece is no AO occluder (vr_ao.cpp, geomodperf4's lines).
+- **Commands and remakes:** a group's draw commands are written once a frame, after the slots' (`syncGroups(true)`
+  from writeSlots); the model keeps its last commands and their textures while it is made again (`bindGroupDraw`). A
+  hidden piece's coming and going leaves its group's model as it is. A swap's commit and a crater's show remake the
+  groups they touch once (`brushes::GroupBatch`, public).
+- **Remote players:** a client's replica makes the same groups from the journal (no entity: `placeGroupModel`) and
+  draws their models (`forEachGroupModel`); its pieces in a group are not drawn one by one (`inGroup`). Its traces
+  still walk the pieces.
+- **Toolgun:** picks the piece of a group nearest its aim's hit (`ofEntityAt`, vr_toolgun_brush.cpp `brushOf`).
+- **The pieces "lost" through a save** (4020 -> 4009) were a ladder's: a blast had cut its rails and rungs into 32
+  pieces, and on a load a ladder whose brush count is not the one it is made of (21) was made whole again. With the
+  carved world on, a saved ladder's pieces are kept (vr_ladders.cpp `keep`): 4424 -> 4424 now.
+- **A/B** (ACCA, origin/next 656c951fd3 vs the branch, both with geomodperf4's soak phases; scratch/gc2_ab.sh):
+  30 queued blasts on e1m1, frame CPU mean 9.72/6.03 vs 7.05/7.37 ms, median 9.29/3.94 vs 5.25/5.19, "render other"
+  0.42/0.28 vs 0.31/0.47, GPU 1.46/1.15 vs 1.42/1.48. The 200-rocket soak: p99 over the clean frames +20.2/+25.5 vs
+  +24.7/+26.4 ms with 68 vs 111 craters carved (origin/next refuses more as full), worst carve frame 32/47 vs 9/32 ms,
+  steady after 8.7/8.3 ms (1390 pieces) vs 4.2/4.5 ms (2273-2489 pieces). The PC was noisy (one A clean frame 5.5 ms).
+- Open: a group is drawn whole into the eyes (0.2-0.3 ms GPU more than per-piece culling while carving); the
+  reserve's growth hitch is still there (growth pages deferred). ao_seat_test failed 2 of 43 (seat copies' floor; not
+  this branch's lines, unchecked against origin/next).
 
 ## geomodperf4: what a run of blasts costs, measured his way (branch agent/geomodperf4, 2026-12-10)
 

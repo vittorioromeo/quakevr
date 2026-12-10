@@ -927,7 +927,10 @@ extern "C"
         int        firstcmd;          // gl_bmodel_indirect_buffer's command of slot 0
         const int* lmxy;              // lightmap_texture's texel of each slot's rectangle (x, y: 2 a slot)
         int        lmwidth, lmheight; // the lightmap texture's size (for texel coordinates)
+        int        firstgroupcmd;     // geomodcap2: the groups' commands (their members' copied: slots x CMDS of room)
     } qvr_brush_reserve_t;
+    // geomodcap2: `numcmds` commands written at the groups' command `first` (relative to firstgroupcmd).
+    void R_RuntimeGroupCommands(int first, const void* cmds, int numcmds);
     // geomodcap: the reserve starts small at a map's load and grows (doubled) as brushes come, up to the budget's
     // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
     // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as
