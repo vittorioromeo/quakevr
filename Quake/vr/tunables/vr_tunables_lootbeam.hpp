@@ -30,7 +30,7 @@ inline constexpr Tunable vr_lootbeam_hue_backpacks{"vr_lootbeam_hue_backpacks", 
 inline constexpr Tunable vr_lootbeam_hue_toolgun{"vr_lootbeam_hue_toolgun", "305", tunableValue("305")};
 inline constexpr Tunable vr_lootbeam_toolgun_length{"vr_lootbeam_toolgun_length", "2", tunableValue("2")};
 #else
-extern Tunable tunables[3494]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3495]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_lootbeam_mag_min = tunables[1724];
 inline constexpr Tunable& vr_lootbeam_opacity = tunables[1725];
 inline constexpr Tunable& vr_lootbeam_length = tunables[1726];
