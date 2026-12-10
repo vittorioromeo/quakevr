@@ -20,6 +20,7 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_box3d.hpp"
+#include "vr_geomoddoors.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
@@ -170,6 +171,12 @@ void setFlag(edict_t* ent, int flag, bool on)
 // the weapon scaling; never thinner than a unit).
 void localBox(edict_t* ent, qmodel_t* model, glm::vec3& lo, glm::vec3& hi)
 {
+    if (model && model->type == mod_brush && geomoddoors::isBody(ent))
+    {
+        lo = geom::vec(model->mins); // (a door's body: its entity's box follows its turn, writeProp)
+        hi = geom::vec(model->maxs);
+        return;
+    }
     if (model && model->type == mod_brush && isSolidProp(ent))
     {
         // (its Quake box follows its turn: solidBox; + its model_offset: a map's own box, a submodel drawn round its
