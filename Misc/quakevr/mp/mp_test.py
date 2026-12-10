@@ -6826,6 +6826,50 @@ def geomod_synced(s, host, others, tries=40):
     return want, got
 
 
+GEOMOD_AIM_FACE = 40.0  # the hole's spot (vr_geomod_test place: wall.before) this far before the wall's face, units
+
+
+def geomod_aim(s, b, spot, rad, thick):
+    """geomodcltrace (2026-12-10, 'A remote client's own aiming traces (teleport, crosshair) still hit the uncarved
+    map'): remote B's own aiming traces (`vr_geomod_net aim`: the teleport's box and the crosshair's point by
+    worldtrace::move, a hand's line) from the hole's spot at its middle's height (32 over the floor) through the hole go
+    past the wall; beside it (the wall as the map has it, now the carve's pieces) they stop at the wall. Red: with
+    `vr_geomod_net predict 0` (his client's map as compiled) the aim through the hole stops at the wall."""
+    def aim(side, up, label):
+        p = (spot[0] - math.sin(rad) * side, spot[1] + math.cos(rad) * side, spot[2] + 7.75 + up)
+        since = b.mark()
+        b.cmd("vr_geomod_net aim %.2f %.2f %.2f %.2f" % (p[0], p[1], p[2], math.degrees(rad)))
+        _, line = b.wait(r"geomodnet_aim: ", 20, since, "B's aim (%s)" % label)
+        f = {k: float(v) for k, v in fields(line).items()}
+        s.note("B's aim %s (side %g, up %g): %s" % (label, side, up, line.split(": ", 1)[1].strip()))
+        return f
+
+    past = GEOMOD_AIM_FACE + thick + 8.0
+    b.cmd("vr_geomod_net predict 0")
+    red = aim(0.0, 0.0, "through the hole, the compiled map")
+    b.cmd("vr_geomod_net predict 1")
+    s.check("(red) with his client's map as compiled, B's teleport aim through the hole stops at the wall",
+            red["tele"] < GEOMOD_AIM_FACE + 1.0, "%s" % red)
+    through = aim(0.0, 0.0, "through the hole")
+    s.check("B's map as compiled has the wall where the hole is (the aim's start %.0f before it)" % GEOMOD_AIM_FACE,
+            through["compiled"] < GEOMOD_AIM_FACE + 2.0, "%s" % through)
+    s.check("B's teleport aim, crosshair and hand's line go through the hole (past %.0f units)" % past,
+            min(through["tele"], through["xhair"], through["hand"]) > past, "%s" % through)
+    beside = None
+    for side, up in ((64.0, 0.0), (-64.0, 0.0), (80.0, 0.0), (-80.0, 0.0), (0.0, 64.0)):
+        f = aim(side, up, "beside the hole")
+        if abs(f["compiled"] - GEOMOD_AIM_FACE) <= 2.0:
+            beside = f
+            break
+    s.check("a line beside the hole meets the wall in B's map as compiled", beside is not None, "none of five")
+    if beside:
+        s.check("beside the hole, B's crosshair and hand's line stop at the wall (its pieces)",
+                abs(beside["xhair"] - beside["compiled"]) <= 1.5 and abs(beside["hand"] - beside["compiled"]) <= 1.5,
+                "%s" % beside)
+        s.check("beside the hole, B's teleport aim stops at the wall", beside["tele"] <= beside["compiled"] + 1.0,
+                "%s" % beside)
+
+
 def geomod(s):
     """geomodD (2026-12-10, 'telling the multiplayer clients when and where a hole was created, so that they can
     replicate it'): a listen host A carves e1m1 (a cylinder through a wall, a scripted blast, a real rocket and grenade);
@@ -6931,6 +6975,7 @@ def geomod(s):
     s.check("B's prediction never snaps in the hole (corrections under %.1f units)" % GEOMOD_WALK_CORR_MOST,
             float(pr.get("corr_max", 99)) < GEOMOD_WALK_CORR_MOST, "max %s, mean %s over %s states" % (
                 pr.get("corr_max"), pr.get("corr_mean"), pr.get("states")))
+    geomod_aim(s, b, spot, rad, thick)
     # The crater from before it: the host's view and B's.
     since = a.mark()
     a.cmd("vr_geomod_test place")
