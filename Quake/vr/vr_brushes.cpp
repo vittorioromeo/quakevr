@@ -37,6 +37,7 @@
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
 #include "vr_trace.hpp"
+#include "vr_worldcells.hpp"
 
 #include "vr_box3d.hpp"
 #include "vr_brushbake.hpp"
@@ -309,6 +310,29 @@ void forgetModel(qmodel_t* mod, int id, const glm::vec3& oldLo, const glm::vec3&
     }
 }
 
+// worldcells: brush `id`'s place in the cells' index (vr_worldcells.hpp) made its built shape's now (none: empty or
+// gone), padded a unit (a point on a face still finds it), and the cells it left and took changed. The registry's
+// entries only (a staged one is not a brush yet).
+void placeInCells(const int id, const Built* built)
+{
+    cells::DynIndex& d = cells::brushIndex();
+    const za::SizeT  k = static_cast<za::SizeT>(id);
+    if (k < d.lo.size() && d.lo[k].x <= d.hi[k].x && d.world == cells::grid().world)
+    {
+        cells::changed(d.lo[k], d.hi[k], cells::KindBrush);
+    }
+    if (built && !built->surfaces.empty())
+    {
+        const glm::vec3 lo = built->origin + built->mins - 1.f, hi = built->origin + built->maxs + 1.f;
+        cells::place(d, id, lo, hi);
+        cells::changed(lo, hi, cells::KindBrush);
+    }
+    else
+    {
+        cells::place(d, id, glm::vec3{1.f}, glm::vec3{0.f});
+    }
+}
+
 // The brushes near the box lo..hi (where `e` was or is) baked again: its shadows on them (lo.x > hi.x: none).
 void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
 {
@@ -317,9 +341,16 @@ void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
         return;
     }
     const glm::vec3 reach{vr_brush_bake_reach.value};
-    for (auto& other : registry.entries)
+    // (worldcells: the brushes in the cells within reach, not every brush)
+    cells::forEachIn(cells::brushIndex(),
+                     lo - reach,
+                     hi + reach,
+                     [&](int id)
     {
-        if (other && other.get() != &e && other->built && !other->built->surfaces.empty())
+        Entry* other = id <= static_cast<int>(registry.entries.size())
+                           ? registry.entries[static_cast<za::SizeT>(id - 1)].get()
+                           : nullptr;
+        if (other && other != &e && other->built && !other->built->surfaces.empty())
         {
             const glm::vec3 olo = other->built->origin + other->built->mins, ohi = other->built->origin + other->built->maxs;
             if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
@@ -327,7 +358,7 @@ void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
                 other->rebake = true;
             }
         }
-    }
+    });
 }
 
 // The model of `e` made again from its brush (or empty), in place. `texturesOnly`: only its faces' textures changed
@@ -348,6 +379,11 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
     if (!texturesOnly)
     {
         e.revision = ++registry.revisions;
+        if (e.brush.id > 0 && e.brush.id <= static_cast<int>(registry.entries.size()) &&
+            registry.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
+        {
+            placeInCells(e.brush.id, empty ? nullptr : e.built.get());
+        }
     }
     if (e.model)
     {
@@ -1845,6 +1881,7 @@ int create(const Brush& b, int wantId, bool hidden)
     if (!placeEntity(e))
     {
         freeSlot(e.slot);
+        placeInCells(id, nullptr);
         registry.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
@@ -2043,6 +2080,7 @@ int install(za::UniquePtr<Entry> ep)
     e.revision                                       = ++registry.revisions;
     e.uploaded                                       = written ? e.revision : 0;
     e.lightSerial++;
+    placeInCells(id, e.built.get());
     if (!e.built->surfaces.empty())
     {
         rebakeNear(e, e.built->origin + e.built->mins, e.built->origin + e.built->maxs);
@@ -2050,6 +2088,7 @@ int install(za::UniquePtr<Entry> ep)
     if (!placeEntity(e))
     {
         freeSlot(e.slot);
+        placeInCells(id, nullptr);
         registry.entries[static_cast<za::SizeT>(id - 1)].reset();
         return 0;
     }
@@ -2832,17 +2871,28 @@ void facesIn(const glm::vec3&                                                   
 
 bool blocks(const glm::vec3& a, const glm::vec3& b, int except)
 {
-    for (const auto& ep : registry.entries)
+    // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the
+    // index changes only after brushlight::sync)
+    bool hit = false;
+    cells::forEachIn(cells::brushIndex(),
+                     glm::min(a, b),
+                     glm::max(a, b),
+                     [&](int id)
     {
+        if (hit || id > static_cast<int>(registry.entries.size()))
+        {
+            return;
+        }
+        const Entry* ep = registry.entries[static_cast<za::SizeT>(id - 1)].get();
         if (!ep || !ep->built || ep->built->surfaces.empty() || ep->brush.id == except)
         {
-            continue;
+            return;
         }
         const Built&    bt = *ep->built;
         const glm::vec3 pa = a - bt.origin, pb = b - bt.origin;
         if (glm::any(glm::lessThan(glm::max(pa, pb), bt.mins)) || glm::any(glm::greaterThan(glm::min(pa, pb), bt.maxs)))
         {
-            continue;
+            return;
         }
         // (the segment against its planes: in front of one all along, out; else the part behind them all)
         float enter = 0.f, leave = 1.f;
@@ -2875,12 +2925,9 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except)
                 break;
             }
         }
-        if (!out)
-        {
-            return true;
-        }
-    }
-    return false;
+        hit = hit || !out;
+    });
+    return hit;
 }
 
 bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, glm::vec3& normal, float& fraction)
@@ -2932,6 +2979,8 @@ void reset()
         }
     }
     registry.entries.clear();
+    cells::clear(cells::brushIndex());
+    cells::changedAll();
     registry.undo.clear();
     brushlight::clear();
     registry.sweep      = true;

@@ -8011,7 +8011,10 @@ extern "C" void VR_SetupViewEntities()
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         flail::frame(s);       // AD support: the death sergeant's flail's head and chain (vr_flail.cpp)
         explosiondebris::frame();
-        rubble::frame();         // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+        {
+            QVR_PROFILE("rubble");
+            rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+        }
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         fireparticles::frame();
         flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
