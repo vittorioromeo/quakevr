@@ -12,6 +12,8 @@
 [New: not yet sorted]
 Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > Carve the World Ahead (vr_test_carve_world) facing a real wall: a round hole is cut through the map's own wall, its inner faces carry the wall's texture, and you can walk through it; walls on the map's outside stay whole.
 Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > Carve the World Ahead (vr_test_carve_world): the carve aims at the crosshair (the hand's crosshair in a headset, the middle of the screen flat); the spawn room's walls now open, and outer walls carve into dark bedrock, never the void; overlapping carves show no gaps into the rest of the map; the wall around a hole keeps its exact look and light.
+Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} Debug > World and Physics > Carve the World Ahead (vr_test_carve_world) into an outer wall: the tunnel ends on a dark craggy rock texture (the same on every map), not a copy of the wall's texture.
+Flat-screen or VR: {tags:vr,flatscreen,enemies} {test:e1m1} Carve a hole and stand inside it: the doors, lifts, ladders, monsters and items you can see from the crater stay drawn; through a hole between two rooms you see the other room (and its monsters see you), while rooms seen through no hole are still culled.
 
 # Session: Flat-screen
 

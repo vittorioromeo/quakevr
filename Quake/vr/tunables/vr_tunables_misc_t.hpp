@@ -37,7 +37,7 @@ inline constexpr Tunable vr_tracer_g{"vr_tracer_g", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_tracer_b{"vr_tracer_b", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_tracer_brightness{"vr_tracer_brightness", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3483]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3484]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_touch_depth = tunables[41];
 inline constexpr Tunable& vr_touch_hover = tunables[42];
 inline constexpr Tunable& vr_touch_margin = tunables[43];
@@ -47,24 +47,24 @@ inline constexpr Tunable& vr_teeth_mass = tunables[65];
 inline constexpr Tunable& vr_taa_blend = tunables[70];
 inline constexpr Tunable& vr_taa_clip = tunables[71];
 inline constexpr Tunable& vr_taa_reactive = tunables[72];
-inline constexpr Tunable& vr_torso_head = tunables[166];
-inline constexpr Tunable& vr_torso_head_history = tunables[167];
-inline constexpr Tunable& vr_torso_hands = tunables[168];
-inline constexpr Tunable& vr_torso_one_hand = tunables[169];
-inline constexpr Tunable& vr_torso_hands_down = tunables[170];
-inline constexpr Tunable& vr_torso_head_lag = tunables[171];
-inline constexpr Tunable& vr_torso_side_angle = tunables[172];
-inline constexpr Tunable& vr_torso_deadzone = tunables[173];
-inline constexpr Tunable& vr_torso_speed = tunables[174];
-inline constexpr Tunable& vr_torso_neck_max = tunables[177];
-inline constexpr Tunable& vr_tracer_speed = tunables[727];
-inline constexpr Tunable& vr_tracer_length = tunables[728];
-inline constexpr Tunable& vr_tracer_width = tunables[729];
-inline constexpr Tunable& vr_tracer_chance = tunables[730];
-inline constexpr Tunable& vr_tracer_r = tunables[731];
-inline constexpr Tunable& vr_tracer_g = tunables[732];
-inline constexpr Tunable& vr_tracer_b = tunables[733];
-inline constexpr Tunable& vr_tracer_brightness = tunables[734];
+inline constexpr Tunable& vr_torso_head = tunables[167];
+inline constexpr Tunable& vr_torso_head_history = tunables[168];
+inline constexpr Tunable& vr_torso_hands = tunables[169];
+inline constexpr Tunable& vr_torso_one_hand = tunables[170];
+inline constexpr Tunable& vr_torso_hands_down = tunables[171];
+inline constexpr Tunable& vr_torso_head_lag = tunables[172];
+inline constexpr Tunable& vr_torso_side_angle = tunables[173];
+inline constexpr Tunable& vr_torso_deadzone = tunables[174];
+inline constexpr Tunable& vr_torso_speed = tunables[175];
+inline constexpr Tunable& vr_torso_neck_max = tunables[178];
+inline constexpr Tunable& vr_tracer_speed = tunables[728];
+inline constexpr Tunable& vr_tracer_length = tunables[729];
+inline constexpr Tunable& vr_tracer_width = tunables[730];
+inline constexpr Tunable& vr_tracer_chance = tunables[731];
+inline constexpr Tunable& vr_tracer_r = tunables[732];
+inline constexpr Tunable& vr_tracer_g = tunables[733];
+inline constexpr Tunable& vr_tracer_b = tunables[734];
+inline constexpr Tunable& vr_tracer_brightness = tunables[735];
 #endif
 
 } // namespace qvr

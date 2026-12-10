@@ -54,6 +54,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_alloccount.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_proto.h"
+#include "vr/vr_api_content.h" /* QVR: VR_GeomodFatPVS */
 #include "cvar_type.h"
 #include "progdefs.h"
 // QVR END
@@ -952,6 +953,7 @@ static int PF_newcheckclient (int check)
 			Sys_Error ("PF_newcheckclient: realloc() failed on %d bytes", checkpvs_capacity);
 	}
 	memcpy (checkpvs, pvs, pvsbytes);
+	VR_GeomodFatPVS (org, checkpvs, pvsbytes, sv.worldmodel); // QVR: opened through the carved world's boxes (vr/vr_geomod_vis.cpp): monsters see the player through a hole
 
 	return i;
 }

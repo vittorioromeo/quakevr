@@ -8,15 +8,19 @@
 // reach a box meet the world's brushes less the promoted ones (hull::setCarved; world.c's SV_Move and
 // SV_PointContents). Bedrock: the void's own leaves (hull 0's solid outside the rooms, flood-filled from those reaching
 // the map's bounds through solid that touches no open space) are promoted and drawn but never cut, so a carve into an
-// outer wall ends in a bedrock surface (drawn darker: the bake's vr_brush_bedrock_shade), never the void; every wall
-// a room faces is breakable. The sky's brushes are never promoted. The pieces are sent to every client past the PVS
-// (a piece behind a wall or inside the compiled world's solid is in no PVS: the crater's back went missing).
-// Saved games keep the boxes (their `// qvrgeo` lines; the pieces are runtime brushes, which saves keep already). A map
-// change empties it. Stage B/C (PVS merge, the navmesh opened through a crater, explosions, debris): DEFORMATION.md.
+// outer wall ends in a bedrock surface (a dark rock texture, drawn darker still: the bake's vr_brush_bedrock_shade),
+// never the void; every wall a room faces is breakable. The sky's brushes are never promoted. The pieces are sent to
+// every client past the PVS (a piece behind a wall or inside the compiled world's solid is in no PVS: the crater's back
+// went missing). The map keeps its PVS, opened through the boxes (vr_geomod_vis.cpp): a view in a crater sees what
+// its open leaves see, a room sees the room behind a hole. Saved games keep the boxes (their `// qvrgeo` lines; the
+// pieces are runtime brushes, which saves keep already). A map change empties it. Stage C (the navmesh opened through
+// a crater, explosions, debris): DEFORMATION.md.
 
 #pragma once
 
 #include <glm/vec3.hpp>
+
+struct texture_s; // (gl_model.h)
 
 namespace qvr::geomod
 {
@@ -59,6 +63,25 @@ void                   box(int i, glm::vec3& lo, glm::vec3& hi);
 [[nodiscard]] const char* saveLines(const char* prefix);
 void                      readSaveLines(const char* text);
 void                      restoreAfterLoad();
+
+// The bedrock's look (vr_geomod_rock.cpp): every bedrock piece's face takes bedrockTexture(), aligned to the world
+// (Quake's default axes: no stretch on a cut face) -- vr_geomod_bedrock_texture if the map has a usable texture so
+// named, else the built-in rock (rockName: a dark tileable stone made at load, no id asset; mipmapped, with the
+// world's normal map from its heights). rockTexture: the built-in for the brushes' models (vr_brushes_model.cpp's
+// worldTexture: a name no map has), uploaded when the texture manager lacks it; null for another name.
+inline constexpr const char* rockName = "qvrbedrock";
+[[nodiscard]] const char*    bedrockTexture();
+[[nodiscard]] ::texture_s*   rockTexture(const char* name);
+
+// The visibility through the carve (vr_geomod_vis.cpp; the hooks: SV_FatPVS, PF_newcheckclient, R_ChooseVis and
+// SV_WriteEntitiesToClient through vr_api_content.h / vr_api_render.h). Its openings (the boxes that meet), their open
+// leaves and the cost of making them (at the first view after a carve).
+struct VisStats
+{
+    int    openings = 0, leaves = 0;
+    double ms = 0.0;
+};
+[[nodiscard]] VisStats visStats();
 
 // vr_geomod_test (the self-test), vr_geomod_dump.
 void registerCommands();

@@ -272,12 +272,17 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 
 	// choose vis data
 	// QVR: was r_viewleaf, vis = ...: the leaf given, the PVS returned (R_ChooseVis)
-	// QVR BEGIN: the blast-carved spheres (vr/vr_worldholes.cpp) and the carved world's boxes (vr/vr_geomod.cpp): while
-	// any are recorded, the precomputed PVS is dropped --
-	// a crater can expose ground the map's visibility never anticipated (Q3's "disable PVS when destroyed" stopgap;
-	// principled runtime culling around the holes is the further M4).
-	if (r_novis.value || VR_WorldHolesCount () > 0 || viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
+	// QVR BEGIN: the legacy blast-carved spheres (vr/vr_worldholes.cpp): while any are recorded, the precomputed PVS is
+	// dropped -- a crater can expose ground the map's visibility never anticipated (Q3's "disable PVS when destroyed"
+	// stopgap). The carved world's boxes keep it, opened through them (vr/vr_geomod_vis.cpp): a view in a crater (its
+	// leaf the compiled world's solid) sees what the crater's open leaves see; a room the room behind a hole.
+	if (r_novis.value || VR_WorldHolesNoVis () > 0)
 		return Mod_NoVisPVS (cl.worldmodel);
+	if (viewleaf->contents == CONTENTS_SOLID || viewleaf->contents == CONTENTS_SKY)
+	{
+		const byte *carved = VR_GeomodViewVis (NULL, origin, cl.worldmodel);
+		return carved ? (byte *) carved : Mod_NoVisPVS (cl.worldmodel);
+	}
 	// QVR END
 	else if (nearwaterportal)
 	// QVR BEGIN: through a teleporter, round the destination, not the camera behind it
@@ -290,7 +295,7 @@ static byte *R_ChooseVis (mleaf_t *viewleaf, const vec3_t origin) // QVR: (split
 	// QVR END
 	else
 		// QVR BEGIN: single-pass stereo: what either eye's leaf sees
-		return Mod_LeafPVS (viewleaf, cl.worldmodel);
+		return (byte *) VR_GeomodViewVis (Mod_LeafPVS (viewleaf, cl.worldmodel), origin, cl.worldmodel); // QVR: opened through the carved world's boxes (vr/vr_geomod_vis.cpp)
 }
 
 void R_MarkSurfaces (void)
