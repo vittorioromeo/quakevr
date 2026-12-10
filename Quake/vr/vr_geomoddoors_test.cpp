@@ -37,6 +37,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
+#include "vr_geomodx_test.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomoddoors_test.hpp"
@@ -168,7 +169,8 @@ QVR_DEBUG_CMD void test_f()
     const bool     anyMap = !strcmp(phase, "keyreal");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
-        Con_Printf("vr_geomoddoors_test before|key|blast|rest|frame|loaded|keyreal: a game you host on e1m1, vr_geomod 1\n");
+        Con_Printf(
+            "vr_geomoddoors_test before|key|blast|rest|frame|loaded|rocket|rocketcheck|keyreal: a game you host on e1m1, vr_geomod 1\n");
         t.check(false, name, "not hosting e1m1");
         t.verdict(name);
         return;
@@ -384,6 +386,29 @@ QVR_DEBUG_CMD void test_f()
             t.check(b && box3d::isBox3DProp(NUM_FOR_EDICT(b)), name, "its body Box3D's again");
         }
         t.check(!groupOf(gs, "*1") && !groupOf(gs, "*38"), name, "no group of them stands");
+    }
+    else if (!strcmp(phase, "rocket"))
+    {
+        // A real rocket (W_FireRocket from the player's main hand) 96 units before the first double door's open face,
+        // flying into it (the screenshots' scene: geomoddoors_shots.sh).
+        const Group* g = groupOf(gs, "*1");
+        t.check(g != nullptr, name, "the first double door stands");
+        edict_t* r = g ? geomodx::fireMissile(pl, "W_FireRocket") : nullptr;
+        t.check(r != nullptr, name, "a rocket fired");
+        if (g && r)
+        {
+            const glm::vec3 spot = blastSpot(*g), c = (g->lo + g->hi) * 0.5f;
+            glm::vec3       out{0.f};
+            out[g->thin] = spot[g->thin] < c[g->thin] ? -1.f : 1.f;
+            geom::store(spot + out * 96.f + glm::vec3{0.f, 0.f, 16.f}, r->v.origin);
+            geom::store(-out * 1000.f, r->v.velocity);
+            SV_LinkEdict(r, false);
+        }
+    }
+    else if (!strcmp(phase, "rocketcheck"))
+    {
+        t.check(!groupOf(gs, "*1"), name, "the rocket blew the first double door off its hinges");
+        t.check(geomoddoors::stats().blown >= 1 && geomoddoors::stats().bodies >= 2, name, "two bodies thrown");
     }
     else if (!strcmp(phase, "keyreal"))
     {

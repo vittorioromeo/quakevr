@@ -189,8 +189,10 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     return worldtrace::contents(glm::vec3{p}) == CONTENTS_EMPTY;
 }
 
+} // namespace
+
 // A missile the player's main hand fires (`fn`: W_FireRocket, W_FireGrenade), as its trigger would; null: none made.
-[[nodiscard]] edict_t* fire(edict_t* player, const char* fn)
+edict_t* fireMissile(edict_t* player, const char* fn)
 {
     const func_t f = progs::findFunction(fn);
     if (!f)
@@ -228,6 +230,9 @@ blastcarve::Outcome blastAt(const glm::dvec3& at, const glm::dvec3& normal, floa
     }
     return nullptr;
 }
+
+namespace
+{
 
 void place(edict_t* e, const glm::dvec3& at, const glm::dvec3& vel)
 {
@@ -270,7 +275,7 @@ Perf perf; // seat-shared: the self-test's
 // A rocket fired from 64 units out at wall `i`, flying into it.
 bool rocketAt(edict_t* player, int i)
 {
-    edict_t* r = fire(player, "W_FireRocket");
+    edict_t* r = fireMissile(player, "W_FireRocket");
     if (!r)
     {
         return false;
@@ -313,7 +318,7 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     }
     else if (ok && !strcmp(kind, "grenade"))
     {
-        edict_t* nade = fire(player, "W_FireGrenade");
+        edict_t* nade = fireMissile(player, "W_FireGrenade");
         ok            = false;
         for (za::SizeT i = 2; nade && i < spots.size() && !ok; ++i)
         {
@@ -1322,8 +1327,8 @@ QVR_DEBUG_CMD void test_f()
         blastcarve::resetStats();
         thrownBefore    = rubble::thrownCount();
         brushesBefore   = brushes::count();
-        edict_t* rocket = fire(player, "W_FireRocket");
-        edict_t* nade   = fire(player, "W_FireGrenade");
+        edict_t* rocket = fireMissile(player, "W_FireRocket");
+        edict_t* nade   = fireMissile(player, "W_FireGrenade");
         t.check(rocket != nullptr && nade != nullptr, name, "a rocket and a grenade fired");
         if (rocket)
         {
