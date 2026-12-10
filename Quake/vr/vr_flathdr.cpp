@@ -380,7 +380,7 @@ void mapPixel(const float in[3], float out[3], const Mapping& mp)
     }
 }
 
-void drawPresentPass(GLuint srcTex, GLuint fbo, int w, int h, bool flip)
+void drawPresentPass(GLuint srcTex, GLuint fbo, int w, int h, bool flip, float gain = 1.f)
 {
     const Mapping mp = mapping();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
@@ -388,7 +388,7 @@ void drawPresentPass(GLuint srcTex, GLuint fbo, int w, int h, bool flip)
     GL_UseProgram(st.presentProgram);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_NO_ZTEST | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, srcTex);
-    GL_Uniform4fFunc(0, mp.m, mp.top, 0.f, flip ? 1.f : 0.f);
+    GL_Uniform4fFunc(0, mp.m * gain, mp.top, 0.f, flip ? 1.f : 0.f);
     GL_Uniform4fFunc(1, mp.g, mp.w, sdrKnee, tonemap::white);
     glDrawArrays(GL_TRIANGLES, 0, 3);
 }
@@ -920,14 +920,20 @@ const char* unavailableReason()
 #endif
 }
 
-void drawTarget(unsigned fbo, int w, int h, bool flip)
+void drawTarget(unsigned fbo, int w, int h, bool flip, float gain)
 {
     if (!ensurePrograms() || !st.target.fbo)
     {
         return;
     }
-    drawPresentPass(st.target.tex, fbo, w, h, flip);
+    drawPresentPass(st.target.tex, fbo, w, h, flip, gain);
     st.presentDraws++;
+}
+
+float brightest()
+{
+    const Mapping mp = mapping();
+    return za::pow(mp.top, mp.g) * mp.m;
 }
 
 void drawSdr(unsigned fbo)

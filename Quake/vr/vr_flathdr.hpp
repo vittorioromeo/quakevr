@@ -29,8 +29,11 @@ namespace qvr::flathdr
 // a frame drawn elsewhere (the loading panel's: GL's back buffer) taken from the back buffer first.
 void drawForPresent(unsigned fbo, int w, int h);
 // The frame's float target as it is now mapped to scRGB into `fbo` (w x h; `flip`: rows top-down): DLSS frame
-// generation's images (vr_dlssfg.cpp: the HUD-less copy, the finished frame) while HDR output is on.
-void drawTarget(unsigned fbo, int w, int h, bool flip);
+// generation's images (vr_dlssfg.cpp: the HUD-less copy, the finished frame) while HDR output is on; `gain` scales the
+// scRGB values (frame generation's inputs: down to brightest() at 1).
+void drawTarget(unsigned fbo, int w, int h, bool flip, float gain = 1.f);
+// The present's brightest scRGB value (the peak over 80 nits; paper white's when the peak is under it).
+[[nodiscard]] float brightest();
 // The float target's SDR picture (resolve()'s: GL's rows) into `fbo`: GL's back buffer at the frame's end; frame
 // generation's HUD-less copy under vr_flat_hdr_force 2 (HDR output on, the present SDR).
 void drawSdr(unsigned fbo);

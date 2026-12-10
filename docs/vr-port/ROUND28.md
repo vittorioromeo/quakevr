@@ -1805,3 +1805,31 @@ the causes and tools.
 - **Left (not this task's):** the worst carve frames spend 39-57 ms in `create`, which first waits for the light bake
   and the world's relight (brushlight::sync, geomodrelight's); the per-piece entity costs (geomodcap2).
 - **Tests:** ao_seat_test's 2 failures are origin/next's too (the same 41/2 with its exe).
+
+## flathdr3: DLSS Frame Generation under HDR output without the waves (branch agent/flathdr3, 2026-12-11)
+
+His report: HDR colours right, but with frame generation "massive warping/ghosting" (vrstart's stairs and grass in
+wavy bands).
+
+- **HDR only.** At his settings (vrstart, walking forward, DLSS auto, `vr_flat_dlss_fg 3`, which this 4090 runs as 2x,
+  paper white 290), on the real clock and in fixed frames alike, the HDR generated frame had the waves and the SDR one
+  didn't. The flathdr2 HUD-less copy is the same view in both (HUD share 9-10% in each), and depth, motion and the
+  camera are DLSS's own in both, so the copy wasn't the cause.
+- **Cause:** NGX's frame generation (SDK 310.9.16) misjudges motion where the scRGB colour goes much past 1. Sweeping
+  paper white and peak at the same view: max 1 (80 nits) and max 2 matched SDR; max 3.6 (290/290) was worse; his 290
+  with a 1000-nit peak (12.5) was worst. Bright stairs and grass are where it went wrong. `DLSSG.ColorBuffersHDR` 0 or 1
+  made no difference.
+- **Fix (vr_dlssfg.cpp `inputGain`, flathdr `drawTarget(..., gain)`, `brightest()`):** under HDR output, frame
+  generation's backbuffer and HUD-less copy are the scRGB image scaled so the brightest value is 1. hudCs scales the
+  generated frame (and the HUD pixels it takes from the backbuffer) back up by the inverse. The presented real frame is
+  not scaled. The scale is linear, so the interpolation itself is unchanged.
+- **The measure (vr_dlssfg_test, fixed-frame runs):** each generated frame against its two real neighbours, over the
+  scene's pixels in 6 bands of rows: the worst band's sum of |G - R1| + |G - R0| over the sum of |R1 - R0| (about 1
+  when every pixel lies between its two neighbours, more when the frame is warped). Averaged over the second half's
+  generated frames, it must be at most 2. Without the scale (a temporary build): vrstart walking under HDR 3.92 (worst
+  frame 12.4), e1m1 turning under HDR 2.02: both fail. With it: vrstart HDR 1.49, SDR 1.44; e1m1 turning SDR 1.70,
+  HDR 1.76, force 2 1.70. dlssfg_test.sh has two new runs, 7 (SDR) and 8 (HDR at 290 nits with a 1000-nit peak), both
+  on vrstart. The HUD smear check now compares against the presented real frame (the backbuffer is scaled under HDR).
+  `vr_dlssfg_shot` also writes the previous real frame (dlssfg_prev.png) and prints the shot's warp error.
+- **Not checked here:** 3x/4x multi-frame (this card does 2x at most). The measure covers every generated frame, so
+  a 50-series card would run it too.
