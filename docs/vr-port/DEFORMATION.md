@@ -269,8 +269,40 @@ showed the rest of the map through gaps; the void should be bedrock.
   turned away. `vr_geomod_test survey <first> <count>` carves 57 e1m1 walls (and an overlapping second carve each) with
   the same ray check; `view <i>` / `promote <i>` for screenshots.
 
-**Known gaps (stage A):**
-- The PVS: the HM3 stopgap (no precomputed PVS while any box exists) stays on. Stage B: merge the leaves' visibility.
+**geomodC (2026-12-10, branch agent/geomodC): the bedrock's rock, stage B's visibility (done).** His feedback: "force
+the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carved geometry, some objects get culled
+(e.g. doors, lifts, ladders) even though I can see them."
+- **Bedrock texture** (vr_geomod_rock.cpp): every face of a bedrock piece takes one texture, laid with Quake's default
+  axes (a texel a unit: no stretch on a cut). Built-in `qvrbedrock`: 128x128 made at load (no id asset) -- craggy
+  blocks (Worley cells warped by noise, each its own tone, lighter in the middle), dark cracks between them, thin
+  ridged-noise fractures, fBm grain; a dark grey-brown put in the palette's greys and browns (rows 0, 1, 7, 10: no hue
+  speckle, no fullbright), mipmapped, with the world's height-made normal map. `vr_geomod_bedrock_texture` (tunable,
+  empty) names a map texture to use instead when the map has it. `vr_brush_bedrock_shade` still darkens its bake: 0.6
+  now (was 0.4; the texture is dark itself, and at 0.4 a tunnel's end baked black).
+- **The cause of the culling:** SV_AddToFatPVS skips solid leaves, and a crater lies in the compiled world's solid: an
+  eye there got an empty fat PVS, so no entity was sent (doors, lifts, monsters, items, ladders) except the world pieces
+  (sent past the PVS). The client drew the world all-visible (the solid view leaf's fallback, and HM3 while any box).
+- **Visibility through the carve** (vr_geomod_vis.cpp): the boxes that meet make an opening; its open leaves are the
+  non-solid leaves its boxes touch (grown by 2), each leaf's PVS and their union kept (made again when the boxes change,
+  at the next view: e1m1 2 openings, 17 leaves, 0.015 ms). A view inside an opening's box (within 8) takes the union; a
+  view whose PVS has one of an opening's leaves adds the leaves it lacks and their PVS (room A sees room B through a
+  hole, and what B sees). Hooks: `SV_FatPVS` (the entities sent, r_showbboxes), `PF_newcheckclient` (monsters see the
+  player through a hole), `R_ChooseVis` (the world's faces, static entities; the solid view leaf's all-visible fallback
+  kept only outside every box), `VR_GeomodSendPastPVS` (an entity with no leaf in a crater the view sees is sent).
+  HM3's no-PVS stopgap now holds only for the legacy blast spheres (`VR_WorldHolesNoVis`); a carve keeps the map's PVS
+  (e1m1: room A's leaf sees 281 of 1148 leaves with the hole, 151 before; without the PVS it was all). Cost a view:
+  ~0.1 us added to SV_FatPVS or R_ChooseVis (a row of 144 bytes copied and or'ed per touched opening).
+- **Tests** (geomod_test.sh): `outside` checks every bedrock face the rock, world-aligned, and the texture uploaded;
+  `vis` checks from the crater's middle (compiled leaf solid) both rooms and not the whole map, room A sees room B's
+  leaf (B was not in A's PVS) on the server and in the client's view, far leaves stay culled, the nearest map door room
+  A sees is sent from the crater, a leafless entity in the crater is sent to A; `placecrater` + `visclient`: the
+  player's eye in the crater, the door on the client and in the rendered view's PVS.
+
+**Known gaps (stage A/B):**
+- The PVS through the carve is one level deep: an opening seen only through another opening is not added. A big web of
+  meeting boxes makes one opening whose union approaches the PVS of all its rooms.
+- The bake leaves a deep tunnel's end very dark (e1m1's outer wall: the bedrock's mean 14 of 255): the rock shows in
+  light (a flashlight, a muzzle flash) or with a lower shade.
 - The navmesh: world pieces are skipped as obstacles, but the mesh is not opened through a crater. Stage B.
 - Explosions do not carve yet; no debris. Stage C.
 - The sweep near a box ignores vr_hull_holes' hole blockers; client prediction, `playerBoxFits` and lowceil still read

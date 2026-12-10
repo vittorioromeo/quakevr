@@ -23,6 +23,7 @@
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod.hpp"
 #include "vr_ladders.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -209,6 +210,10 @@ void chain(const za::Vector<glm::dvec4>& faces, za::Vector<mplane_t>& planes, za
         {
             return t;
         }
+    }
+    if (texture_t* rock = geomod::rockTexture(name))
+    {
+        return rock; // (the carved world's bedrock: vr_geomod_rock.cpp)
     }
     return ladders::texture(name); // (the toolgun ladders' own, not the map's: vr_ladders.cpp)
 }

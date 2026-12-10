@@ -46,8 +46,12 @@ extern "C"
     // SV_WriteEntitiesToClient: an entity sent to every client wherever it stands, past the PVS (one of a Survival
     // Arena wave's last foes, outlined through walls: vr_arenaxray.cpp).
     int VR_SV_SendPastPVS(edict_t* ent);
-    // ... and a carved world's piece (vr_geomod.cpp: the crater's walls, wherever they stand).
-    int VR_GeomodSendPastPVS(edict_t* ent);
+    // ... and a carved world's piece (the crater's walls, wherever they stand), or an entity with no leaf in a crater
+    // the client's PVS `pvs` sees (vr_geomod_vis.cpp).
+    int VR_GeomodSendPastPVS(edict_t* ent, const unsigned char* pvs);
+    // SV_FatPVS, PF_newcheckclient: a view's PVS (`bytes`) at `org` opened through the carved world's boxes, in place
+    // (vr_geomod_vis.cpp: in a crater, what its open leaves see; a room, the room behind a hole).
+    void VR_GeomodFatPVS(const float* org, unsigned char* fat, int bytes, const struct qmodel_s* world);
     // SV_WriteEntitiesToClient: the entities sent to `clent` this frame of those in its sight, their bytes, the
     // datagram's room (vr_net_stats, vr_server.cpp).
     void VR_NetStatsEntities(edict_t* clent, int sent, int insight, int bytes, int maxsize);

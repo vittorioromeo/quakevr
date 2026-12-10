@@ -1,0 +1,375 @@
+// vr_geomod_vis.cpp -- the carved world's visibility, Path 3 stage B (vr_geomod.hpp; DEFORMATION.md "Path 3"): the
+// map's precomputed PVS kept after a carve and opened through the carved boxes (geomodC; his words 2026-12-10: "If I
+// stand inside carved geometry, some objects get culled (e.g. doors, lifts, ladders) even though I can see them").
+//
+// The boxes that meet (grown by a unit) make one opening. Its open leaves: the map's non-solid leaves its boxes touch
+// (grown by openingReach: a carve that ends on a room's face touches the room). Each leaf's own PVS is kept, and their
+// union; all made again when the boxes change (geomod::version), at the first view after it. A view at `org` with the
+// PVS `vis` (its leaf's, or SV_FatPVS's) sees, added:
+//   - inside an opening (`org` within eyeReach of one of its boxes: the eye in a crater, in the compiled world's solid
+//     or not): the opening's union -- every open leaf it touches, and what they see;
+//   - else, for each opening one of whose leaves `vis` has: the opening's leaves `vis` lacks, and what each sees (room A
+//     sees room B through a hole, and what B sees; a crater that opens onto nothing new adds nothing).
+// Far rooms seen through no hole stay culled: HM3's "no PVS while any hole exists" is kept for the legacy blast spheres
+// alone (vr_worldholes, off unless forced on). One level: a second opening seen only through the first is not added.
+// The server's fat PVS (SV_FatPVS: the entities sent, r_showbboxes) and the monsters' sight (PF_newcheckclient) take it
+// in place; the client's view (R_ChooseVis: the world's faces, the static entities) a copy. An entity with no leaf
+// (wholly in the compiled world's solid: a monster or item in a crater) is sent when the view sees an opening it is in.
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include "common.h"
+#include "mathlib.h"
+#include "sys.h"
+#include "progs.h"
+#include "server.h"
+#include "gl_model.h"
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_api_content.h"
+#include "vr_api_render.h"
+#include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
+
+namespace qvr::geomod
+{
+namespace
+{
+
+constexpr float openingReach = 2.f; // a box grown by this finds the open leaves it touches
+constexpr float eyeReach     = 8.f; // a view within this of a box is in it (SV_FatPVS's own reach)
+
+struct Opening
+{
+    za::Vector<int>    boxes;  // geomod::box indices
+    za::Vector<int>    leaves; // its open leaves, as PVS bits (the leaf's index less one)
+    za::Vector<za::U8> pvs;    // each leaf's PVS (its own bit set), a row each, in leaves' order
+    za::Vector<za::U8> all;    // their union (a row)
+};
+
+struct CarveVis
+{
+    unsigned              version  = 0; // geomod::version() they were made for (0: never)
+    const qmodel_t*       world    = nullptr;
+    int                   rowBytes = 0; // a PVS's bytes (the map's leaves less the solid one, 8 a byte)
+    za::Vector<Opening>   openings;
+    za::Vector<glm::vec3> boxes;  // lo, hi pairs (geomod::box)
+    za::Vector<za::U8>    before; // SV_FatPVS's as it was (opened in place)
+    za::Vector<za::U8>    view;   // the client's view's (R_ChooseVis: valid until its next call)
+    za::Vector<za::U8>    none;   // an empty PVS (a view in the solid)
+    double                ms = 0.0;
+};
+CarveVis carveVis; // seat-shared: the server's world's carve (one world; the listen client's view reads it)
+
+[[nodiscard]] bool visBit(const za::U8* vis, int i)
+{
+    return ((vis[i >> 3] >> (i & 7)) & 1) != 0;
+}
+
+[[nodiscard]] bool boxesMeet(const glm::vec3& alo, const glm::vec3& ahi, const glm::vec3& blo, const glm::vec3& bhi, float grow)
+{
+    return alo.x - grow <= bhi.x && alo.y - grow <= bhi.y && alo.z - grow <= bhi.z && ahi.x + grow >= blo.x &&
+           ahi.y + grow >= blo.y && ahi.z + grow >= blo.z;
+}
+
+// The non-solid leaves lo..hi touches (BSP descent), as PVS bits, added to `out` once each.
+void openLeavesIn(mnode_t* node, vec3_t lo, vec3_t hi, const qmodel_t* w, za::Vector<int>& out)
+{
+    while (node->contents >= 0)
+    {
+        const int side = BoxOnPlaneSide(lo, hi, node->plane);
+        if (side == 3)
+        {
+            openLeavesIn(node->children[0], lo, hi, w, out);
+            node = node->children[1];
+        }
+        else
+        {
+            node = node->children[side == 1 ? 0 : 1];
+        }
+    }
+    if (node->contents == CONTENTS_SOLID)
+    {
+        return;
+    }
+    const int i = static_cast<int>(reinterpret_cast<mleaf_t*>(node) - w->leafs) - 1;
+    if (i < 0)
+    {
+        return;
+    }
+    for (const int have : out)
+    {
+        if (have == i)
+        {
+            return;
+        }
+    }
+    out.pushBack(i);
+}
+
+[[nodiscard]] int rootOf(za::Vector<int>& parent, int i)
+{
+    while (parent[static_cast<za::SizeT>(i)] != i)
+    {
+        parent[static_cast<za::SizeT>(i)] = parent[static_cast<za::SizeT>(parent[static_cast<za::SizeT>(i)])];
+        i                                 = parent[static_cast<za::SizeT>(i)];
+    }
+    return i;
+}
+
+void makeOpenings()
+{
+    CarveVis& cv = carveVis;
+    cv.version   = version();
+    cv.world     = sv.active ? sv.worldmodel : nullptr;
+    cv.openings.clear();
+    cv.boxes.clear();
+    qmodel_t* w = sv.worldmodel;
+    const int n = boxCount();
+    if (!cv.world || n == 0)
+    {
+        return;
+    }
+    const double t0      = Sys_DoubleTime();
+    cv.rowBytes          = (w->numleafs + 7) >> 3;
+    const za::SizeT size = static_cast<za::SizeT>(
+        (cv.rowBytes + VIS_ALIGN_MASK) & ~VIS_ALIGN_MASK); // (as the vis buffers: R_MarkSurfaces)
+    cv.view.resize(size, 0);
+    cv.none.resize(size, 0);
+    cv.before.resize(size, 0);
+    ZA_MEMSET(cv.none.data(), 0, size);
+    for (int i = 0; i < n; ++i)
+    {
+        glm::vec3 lo{}, hi{};
+        box(i, lo, hi);
+        cv.boxes.pushBack(lo);
+        cv.boxes.pushBack(hi);
+    }
+    // The openings: the boxes that meet, joined.
+    za::Vector<int> parent;
+    for (int i = 0; i < n; ++i)
+    {
+        parent.pushBack(i);
+    }
+    for (int i = 0; i < n; ++i)
+    {
+        for (int j = i + 1; j < n; ++j)
+        {
+            const za::SizeT a = static_cast<za::SizeT>(i) * 2, b = static_cast<za::SizeT>(j) * 2;
+            if (boxesMeet(cv.boxes[a], cv.boxes[a + 1], cv.boxes[b], cv.boxes[b + 1], 1.f))
+            {
+                parent[static_cast<za::SizeT>(rootOf(parent, i))] = rootOf(parent, j);
+            }
+        }
+    }
+    za::Vector<int> openingOf;
+    openingOf.resize(static_cast<za::SizeT>(n), -1);
+    for (int i = 0; i < n; ++i)
+    {
+        int& o = openingOf[static_cast<za::SizeT>(rootOf(parent, i))];
+        if (o < 0)
+        {
+            o = static_cast<int>(cv.openings.size());
+            cv.openings.pushBack(Opening{});
+        }
+        cv.openings[static_cast<za::SizeT>(o)].boxes.pushBack(i);
+    }
+    // Their open leaves and what each sees.
+    const za::SizeT row = static_cast<za::SizeT>(cv.rowBytes);
+    for (Opening& op : cv.openings)
+    {
+        for (const int b : op.boxes)
+        {
+            const glm::vec3& lo = cv.boxes[static_cast<za::SizeT>(b) * 2];
+            const glm::vec3& hi = cv.boxes[static_cast<za::SizeT>(b) * 2 + 1];
+            vec3_t           glo{lo.x - openingReach, lo.y - openingReach, lo.z - openingReach};
+            vec3_t           ghi{hi.x + openingReach, hi.y + openingReach, hi.z + openingReach};
+            openLeavesIn(w->nodes, glo, ghi, w, op.leaves);
+        }
+        op.pvs.resize(op.leaves.size() * row, 0);
+        op.all.resize(row, 0);
+        for (za::SizeT k = 0; k < op.leaves.size(); ++k)
+        {
+            const int     leaf = op.leaves[k];
+            const byte*   src  = Mod_LeafPVS(&w->leafs[leaf + 1], w);
+            za::U8* const dst  = op.pvs.data() + k * row;
+            ZA_MEMCPY(dst, src, row);
+            dst[leaf >> 3] |= static_cast<za::U8>(1 << (leaf & 7));
+            for (za::SizeT i = 0; i < row; ++i)
+            {
+                op.all[i] |= dst[i];
+            }
+        }
+    }
+    cv.ms = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The openings, made for this world's boxes; false: none (nothing carved, or another world).
+[[nodiscard]] bool openingsFor(const qmodel_t* world)
+{
+    if (boxCount() == 0 || !sv.active || !world || world != sv.worldmodel)
+    {
+        return false;
+    }
+    if (carveVis.version != version() || carveVis.world != world)
+    {
+        makeOpenings();
+    }
+    return !carveVis.openings.empty();
+}
+
+[[nodiscard]] bool inOpening(const Opening& op, const glm::vec3& lo, const glm::vec3& hi, float reach)
+{
+    for (const int b : op.boxes)
+    {
+        if (boxesMeet(lo,
+                      hi,
+                      carveVis.boxes[static_cast<za::SizeT>(b) * 2],
+                      carveVis.boxes[static_cast<za::SizeT>(b) * 2 + 1],
+                      reach))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool seesOpening(const Opening& op, const za::U8* vis)
+{
+    for (const int leaf : op.leaves)
+    {
+        if (visBit(vis, leaf))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void orRow(za::U8* out, const za::U8* in)
+{
+    for (int i = 0; i < carveVis.rowBytes; ++i)
+    {
+        out[i] |= in[i];
+    }
+}
+
+// `in` (a view's PVS) opened through the carve into `out` (a copy of it, or the same bits elsewhere); false: nothing added.
+bool openView(const za::U8* in, za::U8* out, const glm::vec3& org)
+{
+    bool            any = false;
+    const za::SizeT row = static_cast<za::SizeT>(carveVis.rowBytes);
+    for (const Opening& op : carveVis.openings)
+    {
+        if (op.leaves.empty())
+        {
+            continue;
+        }
+        if (inOpening(op, org, org, eyeReach))
+        {
+            orRow(out, op.all.data());
+            any = true;
+            continue;
+        }
+        if (!seesOpening(op, in))
+        {
+            continue;
+        }
+        for (za::SizeT k = 0; k < op.leaves.size(); ++k)
+        {
+            if (!visBit(in, op.leaves[k]))
+            {
+                orRow(out, op.pvs.data() + k * row);
+                any = true;
+            }
+        }
+    }
+    return any;
+}
+
+} // namespace
+
+VisStats visStats()
+{
+    VisStats s;
+    if (!openingsFor(sv.worldmodel))
+    {
+        return s;
+    }
+    s.openings = static_cast<int>(carveVis.openings.size());
+    for (const Opening& op : carveVis.openings)
+    {
+        s.leaves += static_cast<int>(op.leaves.size());
+    }
+    s.ms = carveVis.ms;
+    return s;
+}
+
+} // namespace qvr::geomod
+
+// ---------------------------------------------------------------------------------------------------------------------
+// The hooks (vr_api_content.h, vr_api_render.h). Main thread.
+
+// SV_FatPVS, PF_newcheckclient: `fat` (`bytes`, at least a row) opened in place for a view at `org`.
+extern "C" void VR_GeomodFatPVS(const float* org, byte* fat, int bytes, const struct qmodel_s* world)
+{
+    using namespace qvr::geomod;
+    if (!fat || !openingsFor(world) || bytes < carveVis.rowBytes)
+    {
+        return;
+    }
+    ZA_MEMCPY(carveVis.before.data(), fat, static_cast<za::SizeT>(carveVis.rowBytes));
+    (void)openView(carveVis.before.data(), fat, glm::vec3{org[0], org[1], org[2]});
+}
+
+// R_ChooseVis: the view's PVS `vis` (null: its leaf is solid) opened for a view at `org`: `vis` itself if nothing is
+// added, else a copy (valid until the next call); null if `vis` was and no opening holds the view (the caller's
+// all-visible fallback).
+extern "C" const byte* VR_GeomodViewVis(const byte* vis, const float* org, const struct qmodel_s* world)
+{
+    using namespace qvr::geomod;
+    if (!openingsFor(world))
+    {
+        return vis;
+    }
+    const za::U8*   in  = vis ? vis : carveVis.none.data();
+    za::U8* const   out = carveVis.view.data();
+    const za::SizeT n   = carveVis.view.size(); // (the aligned size: R_MarkSurfaces copies that much)
+    ZA_MEMCPY(out, in, static_cast<za::SizeT>(carveVis.rowBytes));
+    ZA_MEMSET(out + carveVis.rowBytes, 0, n - static_cast<za::SizeT>(carveVis.rowBytes));
+    return openView(in, out, glm::vec3{org[0], org[1], org[2]}) ? out : vis;
+}
+
+// SV_WriteEntitiesToClient: an entity the PVS `pvs` left out sent all the same. A world piece goes to the clients
+// wherever it stands: a piece behind a wall (its leaves the next room's) or wholly inside the compiled world's solid
+// (no leaf at all) was never sent -- the crater's back was missing and the far rooms showed through it (geomodB). The
+// model's name gives the brush (no search: this runs for every entity the PVS left out, each frame). An entity with no
+// leaf in an opening the view sees (a monster or item in a crater) goes too.
+extern "C" int VR_GeomodSendPastPVS(edict_t* ent, const byte* pvs)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0 || !ent || !ent->v.model)
+    {
+        return 0;
+    }
+    const brushes::Brush* b = brushes::find(brushes::ofModel(PR_GetString(ent->v.model)));
+    if (b && geomod::isWorldPiece(b->group))
+    {
+        return 1;
+    }
+    if (ent->num_leafs != 0 || !pvs || !geomod::openingsFor(sv.worldmodel))
+    {
+        return 0;
+    }
+    const glm::vec3 lo{ent->v.absmin[0], ent->v.absmin[1], ent->v.absmin[2]};
+    const glm::vec3 hi{ent->v.absmax[0], ent->v.absmax[1], ent->v.absmax[2]};
+    for (const geomod::Opening& op : geomod::carveVis.openings)
+    {
+        if (geomod::inOpening(op, lo, hi, 1.f) && geomod::seesOpening(op, pvs))
+        {
+            return 1;
+        }
+    }
+    return 0;
+}

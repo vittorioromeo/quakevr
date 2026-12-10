@@ -17,6 +17,11 @@
 //   check   -- after a save's load: the boxes back, the hole still walkable, the wall beside it still solid.
 //   aim     -- vr_test_carve_world (sphere, cylinder) centres on crosshair::target within a unit, the body turned away;
 //   shown   -- every world piece is on the client (sent past the PVS);
+//   vis     -- the PVS through the carve (vr_geomod_vis.cpp): from the crater's middle (its compiled leaf solid) the fat
+//              PVS has both rooms and not the whole map; room A sees room B's leaf (server and client), a far leaf stays
+//              culled; the nearest door/lift/button A sees is sent from the crater; a leafless entity in the crater is
+//              sent to A; the cost a view. placecrater: the player's eye in the crater facing that door; visclient: the
+//              door on the client and in the rendered view's PVS. viewrock: before the outside crater (the screenshot);
 //   survey <first> <count> -- e1m1's walls (from its items) carved twice, overlapping: every ray from a crater stops
 //              on something drawn; view <i> / promote <i>: the player before wall i, its carve promoted only.
 // vr_geomod_dump: the boxes, the classification's counts, the world pieces.
@@ -36,6 +41,12 @@
 #include "world.h"
 #include "strl_fn.h"
 #include "Zancle/Container/Vector.hpp"
+#include "sys.h"
+#include "gl_model.h"
+#include "render.h"
+#include "Zancle/Base/Memcpy.hpp"
+#include "vr_api_content.h"
+#include "vr_api_render.h"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
@@ -44,6 +55,8 @@
 #include "vr_geomod.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_brushlight.hpp"
+
+extern "C" byte* SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
 
 namespace qvr::geomod
 {
@@ -706,6 +719,271 @@ void shown(testkit::Tally& t, const char* name)
     t.check(all > 0 && on == all, name, "every world piece is on the client (drawn from anywhere)");
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// The visibility through the carve (vr_geomod_vis.cpp; geomodC: "If I stand inside carved geometry, some objects get
+// culled (e.g. doors, lifts, ladders)"). The crater's eye: the hole's middle (the compiled world's solid leaf there).
+// The door: the brush entity (a door, a lift, a button: a model "*N") nearest the crater that room A's eye sees.
+
+struct VisCase
+{
+    glm::dvec3 eye{0.0};
+    int        door = 0; // its edict (0: none)
+};
+VisCase visCase; // seat-shared: the self-test's (one server)
+
+[[nodiscard]] glm::dvec3 eyeOf(const glm::dvec3& origin)
+{
+    return origin + glm::dvec3{0.0, 0.0, 22.0};
+}
+
+[[nodiscard]] const byte* fatAt(const glm::dvec3& p)
+{
+    vec3_t v{float(p.x), float(p.y), float(p.z)};
+    return SV_FatPVS(v, sv.worldmodel);
+}
+
+[[nodiscard]] mleaf_t* leafAt(const glm::dvec3& p)
+{
+    vec3_t v{float(p.x), float(p.y), float(p.z)};
+    return Mod_PointInLeaf(v, sv.worldmodel);
+}
+
+[[nodiscard]] int leafBit(const mleaf_t* l)
+{
+    return static_cast<int>(l - sv.worldmodel->leafs) - 1;
+}
+
+[[nodiscard]] bool hasBit(const byte* vis, int i)
+{
+    return i >= 0 && ((vis[i >> 3] >> (i & 7)) & 1) != 0;
+}
+
+[[nodiscard]] bool edictIn(const edict_t* e, const byte* vis)
+{
+    for (int i = 0; i < e->num_leafs; ++i)
+    {
+        if (hasBit(vis, e->leafnums[i]))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The open leaves `vis` has, and those it lacks.
+void countLeaves(const byte* vis, int& seen, int& unseen)
+{
+    seen = unseen = 0;
+    for (int i = 0; i < sv.worldmodel->numleafs; ++i)
+    {
+        if (sv.worldmodel->leafs[i + 1].contents == CONTENTS_SOLID)
+        {
+            continue;
+        }
+        (hasBit(vis, i) ? seen : unseen) += 1;
+    }
+}
+
+[[nodiscard]] za::Vector<za::U8> copyVis(const byte* vis)
+{
+    za::Vector<za::U8> v;
+    v.resize(static_cast<za::SizeT>((sv.worldmodel->numleafs + 7) >> 3), 0);
+    ZA_MEMCPY(v.data(), vis, v.size());
+    return v;
+}
+
+void visPhase(testkit::Tally& t, const char* name)
+{
+    const glm::dvec3 eye  = wall.face + wall.dir * (wall.thick * 0.5);
+    visCase.eye           = eye;
+    const glm::dvec3 eyeA = eyeOf(wall.before), eyeB = eyeOf(wall.behind);
+    const float fEye[3]{float(eye.x), float(eye.y), float(eye.z)}, fEyeA[3]{float(eyeA.x), float(eyeA.y), float(eyeA.z)};
+    mleaf_t* leafA = leafAt(eyeA);
+    mleaf_t* leafB = leafAt(eyeB);
+    t.check(leafAt(eye)->contents == CONTENTS_SOLID && contentsAt(eye) == CONTENTS_EMPTY,
+            name,
+            "the crater's eye: empty, its compiled leaf solid");
+    t.check(VR_WorldHolesNoVis() == 0, name, "HM3's no-PVS stopgap is off for the carved boxes");
+    const VisStats vs = visStats();
+    Con_Printf("geomod: vis -- %d openings, %d open leaves, made in %.3f ms; the map has %d leaves\n",
+               vs.openings,
+               vs.leaves,
+               vs.ms,
+               sv.worldmodel->numleafs);
+    t.check(vs.openings > 0 && vs.leaves > 0, name, "the carve's openings have open leaves");
+
+    // In the crater: what its open leaves see (rooms A and B), not everything.
+    const za::Vector<za::U8> crater = copyVis(fatAt(eye));
+    int                      seen = 0, unseen = 0;
+    countLeaves(crater.data(), seen, unseen);
+    Con_Printf("geomod: vis -- from the crater %d open leaves seen, %d not\n", seen, unseen);
+    t.check(hasBit(crater.data(), leafBit(leafA)) && hasBit(crater.data(), leafBit(leafB)),
+            name,
+            "from the crater (its leaf solid) the fat PVS has both rooms");
+    t.check(unseen > 0, name, "... and not the whole map");
+
+    // Room A through the hole: B's leaf; a far leaf not.
+    const za::Vector<za::U8> rawA    = copyVis(Mod_LeafPVS(leafA, sv.worldmodel));
+    const za::Vector<za::U8> fatA    = copyVis(fatAt(eyeA));
+    int                      rawSeen = 0, rawUnseen = 0, aSeen = 0, aUnseen = 0;
+    countLeaves(rawA.data(), rawSeen, rawUnseen);
+    countLeaves(fatA.data(), aSeen, aUnseen);
+    const bool bBefore = hasBit(rawA.data(), leafBit(leafB));
+    Con_Printf("geomod: vis -- room A's leaf sees %d (the map's PVS: %d), %d not; room B's leaf %s the map's PVS of A\n",
+               aSeen,
+               rawSeen,
+               aUnseen,
+               bBefore ? "was in" : "was NOT in");
+    t.check(hasBit(fatA.data(), leafBit(leafB)), name, "room A sees room B's leaf through the hole (server)");
+    const byte* viewA = VR_GeomodViewVis(Mod_LeafPVS(leafA, sv.worldmodel), fEyeA, sv.worldmodel);
+    t.check(viewA && hasBit(viewA, leafBit(leafB)), name, "... and the client's view (R_ChooseVis's)");
+    int vSeen = 0, vUnseen = 0;
+    countLeaves(viewA, vSeen, vUnseen);
+    t.check(aUnseen > 0 && vUnseen > 0, name, "a far leaf seen through no hole stays culled (the PVS kept)");
+    const byte* viewIn = VR_GeomodViewVis(nullptr, fEye, sv.worldmodel);
+    t.check(viewIn && hasBit(viewIn, leafBit(leafA)) && hasBit(viewIn, leafBit(leafB)),
+            name,
+            "the client's view in the crater (its leaf solid): both rooms, not the all-visible fallback");
+
+    // The door: the nearest brush entity room A sees, one in sight from the crater's mouth first (the screenshot's
+    // placecrater 8); sent from the crater too.
+    double best            = 1e30;
+    visCase.door           = 0;
+    edict_t*         doorE = nullptr;
+    const glm::dvec3 mouth = wall.face + wall.dir * 8.0;
+    for (int i = 1; i < qcvm->num_edicts; ++i)
+    {
+        edict_t* e = EDICT_NUM(i);
+        // (the map's own: not a runtime brush, a world piece or a ladder; seen from A by the map's PVS alone)
+        if (e->free || !e->v.model || PR_GetString(e->v.model)[0] != '*' || brushes::ofEntity(i) != 0 ||
+            e->num_leafs == 0 || !edictIn(e, rawA.data()))
+        {
+            continue;
+        }
+        const glm::dvec3 c     = (glm::dvec3{e->v.absmin[0], e->v.absmin[1], e->v.absmin[2]} +
+                                  glm::dvec3{e->v.absmax[0], e->v.absmax[1], e->v.absmax[2]}) *
+                                 0.5;
+        const trace_t    sight = line(mouth, c, nullptr);
+        const bool       seen  = sight.fraction >= 1.f || sight.ent == e;
+        const double     d     = glm::length(c - eye) + (seen ? 0.0 : 1e6);
+        if (d < best)
+        {
+            best         = d;
+            visCase.door = i;
+            doorE        = e;
+        }
+    }
+    if (t.check(doorE != nullptr, name, "a door, lift or button room A sees"))
+    {
+        Con_Printf("geomod: vis -- the door: edict %d %s (%s), %.0f from the crater%s\n",
+                   visCase.door,
+                   PR_GetString(doorE->v.classname),
+                   PR_GetString(doorE->v.model),
+                   best < 1e6 ? best : best - 1e6,
+                   best < 1e6 ? ", in sight from its mouth" : "");
+        t.check(edictIn(doorE, crater.data()), name, "... is sent to a player whose eye is in the crater");
+    }
+
+    // An entity with no leaf (wholly in the compiled world's solid): sent when the view sees its crater.
+    edict_t* probe      = ED_Alloc();
+    probe->v.model      = PR_SetEngineString("progs/player.mdl");
+    probe->v.modelindex = 1.f;
+    probe->v.solid      = SOLID_NOT;
+    for (int k = 0; k < 3; ++k)
+    {
+        probe->v.origin[k] = float(eye[k]);
+        probe->v.mins[k]   = -2.f;
+        probe->v.maxs[k]   = 2.f;
+    }
+    SV_LinkEdict(probe, false);
+    const bool leafless = probe->num_leafs == 0;
+    t.check(leafless, name, "a small entity in the crater's middle has no leaf");
+    t.check(leafless && VR_GeomodSendPastPVS(probe, fatA.data()) != 0,
+            name,
+            "... and is sent to room A all the same (it sees the crater)");
+    ED_Free(probe);
+
+    // The cost a view: SV_FatPVS (opened) and the client's copy, timed.
+    constexpr int n  = 2000;
+    const double  t0 = Sys_DoubleTime();
+    for (int i = 0; i < n; ++i)
+    {
+        (void)fatAt(i & 1 ? eye : eyeA);
+    }
+    const double t1 = Sys_DoubleTime();
+    for (int i = 0; i < n; ++i)
+    {
+        (void)VR_GeomodViewVis(Mod_LeafPVS(leafA, sv.worldmodel), fEyeA, sv.worldmodel);
+    }
+    const double t2 = Sys_DoubleTime();
+    Con_Printf("geomod: vis -- a view's cost: SV_FatPVS %.2f us, the client's %.2f us (with Mod_LeafPVS)\n",
+               (t1 - t0) * 1e6 / n,
+               (t2 - t1) * 1e6 / n);
+}
+
+// The player in the crater (his eye at its middle, or `depth` into the wall: the screenshot's, at the hole's mouth)
+// facing the door (visclient: the client has it).
+void placeInCrater(testkit::Tally& t, const char* name, edict_t* player, double depth)
+{
+    const glm::dvec3 eye  = depth > 0.0 ? wall.face + wall.dir * depth : visCase.eye;
+    const glm::dvec3 at   = eye - glm::dvec3{0.0, 0.0, 22.0};
+    player->v.origin[0]   = float(at.x);
+    player->v.origin[1]   = float(at.y);
+    player->v.origin[2]   = float(at.z);
+    player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
+    glm::dvec3 face                                                       = wall.dir * -1.0;
+    if (visCase.door > 0)
+    {
+        const edict_t* d = EDICT_NUM(visCase.door);
+        face             = (glm::dvec3{d->v.absmin[0], d->v.absmin[1], d->v.absmin[2]} +
+                            glm::dvec3{d->v.absmax[0], d->v.absmax[1], d->v.absmax[2]}) *
+                               0.5 -
+                           eye;
+    }
+    Con_Printf("geomod: placecrater -- the eye at (%.0f %.0f %.0f) (its compiled leaf %s), facing (%.2f %.2f)\n",
+               eye.x,
+               eye.y,
+               eye.z,
+               leafAt(eye)->contents == CONTENTS_SOLID ? "solid" : "open",
+               face.x,
+               face.y);
+    player->v.angles[0] = player->v.angles[2] = 0.f;
+    player->v.angles[1]                       = float(glm::degrees(glm::atan(face.y, face.x)));
+    player->v.v_angle[0] = player->v.v_angle[2] = 0.f;
+    player->v.v_angle[1]                        = player->v.angles[1];
+    player->v.fixangle                          = 1.f;
+    SV_LinkEdict(player, false);
+    t.check(!move(at, at, player->v.mins, player->v.maxs, MOVE_NORMAL, player).startsolid,
+            name,
+            "the player stands in the crater");
+}
+
+// The client's side, the player in the crater: the door received this frame, and the view's PVS (R_ChooseVis's, at
+// the rendered eye) has its leaves and both rooms.
+void visClient(testkit::Tally& t, const char* name)
+{
+    const int door = visCase.door;
+    t.check(door > 0 && door < cl.num_entities && cl_entities[door].model && cl_entities[door].msgtime == cl.mtime[0],
+            name,
+            "the door is on the client (sent from the crater)");
+    vec3_t      o{r_origin[0], r_origin[1], r_origin[2]};
+    mleaf_t*    leaf  = Mod_PointInLeaf(o, cl.worldmodel);
+    const bool  solid = leaf->contents == CONTENTS_SOLID || leaf->contents == CONTENTS_SKY;
+    const byte* vis   = VR_GeomodViewVis(solid ? nullptr : Mod_LeafPVS(leaf, cl.worldmodel), o, cl.worldmodel);
+    Con_Printf("geomod: visclient -- the view at (%.0f %.0f %.0f), its leaf %s; the crater's eye (%.0f %.0f %.0f)\n",
+               o[0],
+               o[1],
+               o[2],
+               solid ? "solid" : "open",
+               visCase.eye.x,
+               visCase.eye.y,
+               visCase.eye.z);
+    t.check(vis && door > 0 && edictIn(EDICT_NUM(door), vis), name, "the view's PVS has the door's leaves (drawn)");
+    t.check(vis && hasBit(vis, leafBit(leafAt(eyeOf(wall.before)))) && hasBit(vis, leafBit(leafAt(eyeOf(wall.behind)))),
+            name,
+            "... and both rooms' (their faces drawn)");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || !sv.worldmodel)
@@ -1030,6 +1308,29 @@ QVR_DEBUG_CMD void test_f()
             const Backing k = backing(s, player);
             Con_Printf("geomod: outside -- %d rays from %d points, %d stopped on nothing drawn\n", k.rays, k.points, k.gaps);
             t.check(k.rays > 0 && k.gaps == 0, name, "no ray from the crater reaches the void or the far rooms");
+            // The bedrock's look (geomodC): every face of every bedrock piece the rock, aligned to the world (a texel a
+            // unit), its texture made and uploaded.
+            int rockFaces = 0, otherFaces = 0;
+            brushes::forEach([&](const brushes::Brush& b)
+            {
+                if (b.group != bedrockGroup)
+                {
+                    return;
+                }
+                for (const brushes::Face& f : b.faces)
+                {
+                    const bool aligned = f.scaleU == 1.0 && f.scaleV == 1.0 && za::abs(glm::dot(f.uAxis, f.vAxis)) < 1e-9;
+                    (q_strcasecmp(f.texture, bedrockTexture()) == 0 && aligned ? rockFaces : otherFaces) += 1;
+                }
+            });
+            const texture_s* rt = rockTexture(rockName);
+            Con_Printf("geomod: outside -- bedrock faces: %d the rock (%s), %d not; the built-in %s\n",
+                       rockFaces,
+                       bedrockTexture(),
+                       otherFaces,
+                       rt && rt->gltexture ? "uploaded" : "MISSING");
+            t.check(rockFaces > 0 && otherFaces == 0, name, "every bedrock face is the bedrock texture, world-aligned");
+            t.check(rt && rt->gltexture && rt->width == 128, name, "the built-in rock texture is made and uploaded");
         }
     }
     else if (!strcmp(phase, "place") || !strcmp(phase, "placeback"))
@@ -1164,6 +1465,38 @@ QVR_DEBUG_CMD void test_f()
         t.check(n[1] > 0 && sum[1] / za::max(1, n[1]) >= 16.0, name, "the wall's far face lit");
         t.check(n[2] > 0 && sum[2] / za::max(1, n[2]) >= 8.0 && lo[2] >= 2.0, name, "the crater's sides lit, none black");
     }
+    else if (!strcmp(phase, "vis"))
+    {
+        visPhase(t, name);
+    }
+    else if (!strcmp(phase, "placecrater"))
+    {
+        placeInCrater(t, name, player, Cmd_Argc() > 2 ? Q_atof(Cmd_Argv(2)) : 0.0);
+    }
+    else if (!strcmp(phase, "visclient"))
+    {
+        visClient(t, name);
+    }
+    else if (!strcmp(phase, "viewrock"))
+    {
+        // Before the outer wall's crater (the outside phase's), facing into it, the eye on its axis: its end the
+        // bedrock (the screenshot; noclip holds him there).
+        const deform::Carve& s      = wall.bedrock;
+        const glm::dvec3     inward = glm::normalize(s.b - s.a);
+        glm::dvec3           at     = s.a - inward * 40.0 - glm::dvec3{0.0, 0.0, 22.0};
+        const bool           ok     = contentsAt(at + glm::dvec3{0.0, 0.0, 22.0}) == CONTENTS_EMPTY;
+        player->v.origin[0]         = float(at.x);
+        player->v.origin[1]         = float(at.y);
+        player->v.origin[2]         = float(at.z);
+        player->v.velocity[0] = player->v.velocity[1] = player->v.velocity[2] = 0.f;
+        player->v.angles[0] = player->v.angles[2] = 0.f;
+        player->v.angles[1]                       = float(glm::degrees(glm::atan(inward.y, inward.x)));
+        player->v.v_angle[0] = player->v.v_angle[2] = 0.f;
+        player->v.v_angle[1]                        = player->v.angles[1];
+        player->v.fixangle                          = 1.f;
+        SV_LinkEdict(player, false);
+        t.check(ok, name, "the eye is in the open before the outer wall's crater");
+    }
     else if (!strcmp(phase, "probe"))
     {
         // (diagnostics: what holds a player up before the hole and in it)
@@ -1205,7 +1538,8 @@ QVR_DEBUG_CMD void test_f()
     }
     else
     {
-        Con_Printf("geomod: phases: find, carve, overlap, outside, place, walked, check\n");
+        Con_Printf(
+            "geomod: phases: find, carve, overlap, outside, vis, placecrater, visclient, viewrock, place, walked, check\n");
         return;
     }
     t.verdict(name);

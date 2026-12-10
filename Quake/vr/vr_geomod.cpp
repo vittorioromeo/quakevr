@@ -676,7 +676,8 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
             }
             parts = next;
         }
-        const bool rock = state.kind[static_cast<za::SizeT>(i)] == bedrock;
+        const bool  rock     = state.kind[static_cast<za::SizeT>(i)] == bedrock;
+        const char* rockLook = rock ? bedrockTexture() : nullptr; // (geomodC: every bedrock face one dark rock)
         for (const brushes::Brush& part : parts)
         {
             za::Vector<brushes::Brush> fitted;
@@ -692,6 +693,15 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
                         piece.faces[0]          = piece.faces[k];
                         piece.faces[k]          = tmp;
                         break;
+                    }
+                }
+                if (rockLook)
+                {
+                    // The bedrock's look, laid as the world lays a texture (no stretch on the box's cut faces).
+                    for (brushes::Face& f : piece.faces)
+                    {
+                        q_strlcpy(f.texture, rockLook, sizeof(f.texture));
+                        brushes::defaultAlignment(f);
                     }
                 }
                 piece.group = rock ? bedrockGroup : worldGroup;
@@ -834,21 +844,6 @@ extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const f
     }
     const bool clips = mx.x > mn.x || mx.y > mn.y || mx.z > mn.z; // (a body's box meets the clip brushes; a point not)
     return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
-}
-
-// SV_WriteEntitiesToClient (vr_api_content.h): a world piece goes to the clients wherever it stands. A piece behind a
-// wall (its leaves the next room's, out of this one's PVS) or wholly inside the compiled world's solid (no leaf at all)
-// was never sent: the crater's back was missing and the far rooms showed through it (geomodB). The model's name gives
-// the brush (no search: this runs for every entity the PVS left out, each frame).
-extern "C" int VR_GeomodSendPastPVS(edict_t* ent)
-{
-    using namespace qvr;
-    if (geomod::boxCount() == 0 || !ent || !ent->v.model)
-    {
-        return 0;
-    }
-    const brushes::Brush* b = brushes::find(brushes::ofModel(PR_GetString(ent->v.model)));
-    return b && geomod::isWorldPiece(b->group) ? 1 : 0;
 }
 
 extern "C" int VR_GeomodPointContents(const float* p, int* contents)
