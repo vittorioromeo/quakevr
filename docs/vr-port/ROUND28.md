@@ -253,3 +253,27 @@ His notes: props and ragdolls ignored the new holes, so did the flashlight; gras
   a 48-unit wall (a line through passes, one beside stops, a thrown pickup goes through); e1m3 grass crater (no blade
   within 20 shown, 32 of 44 within 40 left out, all 455 at 100..200 shown), a moss ceiling carved (6 strands at the
   root gone, the 289 at 200..400 as they were). 12/0.
+
+## crouchfps: no frame drop crouched at a wall (branch agent/crouchfps, 2026-12-10)
+
+His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e3m1 Termination Central).
+
+- **Cause:** every trace that met the world went through `SV_MoveHoles` (world.c, the carved walls' pass-through),
+  and its `buildCarveRecord` (vr_worldholes.cpp) probed the wall's thickness (`probeThickness`: up to 65
+  `SV_TruePointContents` 4 units apart, more in a thick wall) *before* checking whether any carved sphere reaches the
+  hit -- on a map with no carves at all too. A short line against e3m1's thick wall cost 4.4 us instead of 0.2. A
+  flat-screen weapon held against a wall (`vr_flatsight.cpp` pushBack: the way back, the tilt, the slide, the room
+  and raise searches, each probe a line from the eye to each of the weapon's ~50 points) traces ~1,300 lines a pose,
+  three poses a frame (frame setup, client send, view entities), all meeting the wall: 13 ms a frame. Not IK or
+  graphics. In a headset a weapon or hand pressed on a wall paid the same per trace.
+- **Fix:** `buildCarveRecord` keeps the spheres that reach the box first and returns at once when none does; the
+  thickness is probed only then. Same results (the record is only used when it returns true); the probe's cost now
+  only on a carved wall.
+- **Numbers (PC, flat-screen, -flatscreenmode, profiler CPU busy):** his save standing at the wall 15.8 -> 3.9 ms,
+  crouched 17.3 -> 3.8 ms; one short line against the wall 4.4 -> 0.44 us (`SV_MoveHoles` 4.27 -> 0.03 us). The
+  test's scene: crouched at the wall 18.1 -> 3.7 ms against 3.6 / 3.1 standing in the open (4.95x -> 1.21x).
+- **Test:** `Misc/quakevr/crouchfps_test.py <agent>`: e3m1 at his spot, the shotgun held, open / crouched-at-the-wall
+  interleaved three times, the wall's median CPU busy within 1.5x the open's (fails on next at 4.95x). worldholes_test
+  6/0, geomod_test 14/0.
+- **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
+  the pose's wall searches once a frame would take two thirds of that.
