@@ -89,3 +89,16 @@ its gaps: DEFORMATION.md, "Path 3"; stages B/C: BACKLOG.md section 10.
 - Cherry-picked Ironwail d5979e289c (libcurl 8.23, zlib 1.4) by hand, message names the sha. Deviations: x64 only, no .pdb files (untracked libcurl.pdb/libz.pdb left in the tree, not committed).
 - zlib1.dll is now libz.dll: FindCURL.cmake (ZLIB1_DLL -> ZLIB_DLL), CMakeLists comment, INSTALLER.md. New libcurl.dll imports libz.dll; build/win-release has libz.dll (stale zlib1.dll moved to scratch/old_dlls).
 - Smoke: headless e1m1 loads, curl_global_init runs at startup, no missing-DLL error. run_baseline --targeted: 0 cases for these files.
+
+## geomodB: carve aims at the crosshair; outer walls carve into bedrock; no gaps (branch agent/geomodB, 2026-12-10)
+
+His feedback on geomodA: aim at the crosshair; e1m1's spawn walls changed texture but did not open; carving between
+geometry showed the rest of the map; the void as Minecraft-like bedrock. Details: DEFORMATION.md, "geomodB".
+- Aim: `crosshair::target` (hand crosshair / gaze in a headset, middle of the screen flat); the cylinder follows its
+  pitch. aim test: centre 0.00 from the target, the body turned 90 degrees away.
+- Bedrock: the void's flooded leaves only (no neighbour locking): spawn walls carve (e1m1 survey: 57 walls, the outer
+  ones cut to bedrock); bedrock promoted, drawn, never cut, baked x0.4 (`vr_brush_bedrock_shade`).
+- Gaps: world pieces outside the PVS were never sent to the client (157 pieces, 70 on the client); now sent past the
+  PVS (157/157). `carve` all-or-none on the brush slots.
+- Uncut look: pieces on world faces copy the world's lightmap; faces over two textures split along the seam.
+- Tests: geomod_test.sh 11 verdicts (new: shown, aim; overlap/outside ray checks, bedrock light).

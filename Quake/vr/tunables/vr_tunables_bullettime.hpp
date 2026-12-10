@@ -41,38 +41,38 @@ inline constexpr Tunable vr_bullettime_sound_on{"vr_bullettime_sound_on", "items
 inline constexpr Tunable vr_bullettime_sound_off{"vr_bullettime_sound_off", "items/inv2.wav", tunableValue("items/inv2.wav")};
 inline constexpr Tunable vr_bullettime_sound_denied{"vr_bullettime_sound_denied", "misc/menu2.wav", tunableValue("misc/menu2.wav")};
 #else
-extern Tunable tunables[3482]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3483]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_bullettime_fx_tint = tunables[31];
-inline constexpr Tunable& vr_bullettime_min = tunables[1020];
-inline constexpr Tunable& vr_bullettime_fx_desat = tunables[1021];
-inline constexpr Tunable& vr_bullettime_fx_vignette = tunables[1022];
-inline constexpr Tunable& vr_bullettime_tap_double_window = tunables[1023];
-inline constexpr Tunable& vr_bullettime_tap_min_gap = tunables[1024];
-inline constexpr Tunable& vr_bullettime_tap_double_speed = tunables[1025];
-inline constexpr Tunable& vr_bullettime_tap_speed = tunables[1026];
-inline constexpr Tunable& vr_bullettime_tap_angle = tunables[1027];
-inline constexpr Tunable& vr_bullettime_tap_margin = tunables[1028];
-inline constexpr Tunable& vr_bullettime_tap_depth = tunables[1029];
-inline constexpr Tunable& vr_bullettime_tap_width = tunables[1030];
-inline constexpr Tunable& vr_bullettime_tap_height = tunables[1031];
-inline constexpr Tunable& vr_bullettime_tap_x = tunables[1032];
-inline constexpr Tunable& vr_bullettime_tap_y = tunables[1033];
-inline constexpr Tunable& vr_bullettime_tap_z = tunables[1034];
-inline constexpr Tunable& vr_bullettime_tap_butt_depth = tunables[1035];
-inline constexpr Tunable& vr_bullettime_tap_stop = tunables[1036];
-inline constexpr Tunable& vr_bullettime_tap_window = tunables[1037];
-inline constexpr Tunable& vr_bullettime_haptic = tunables[1038];
-inline constexpr Tunable& vr_bullettime_tap_glitch = tunables[1039];
-inline constexpr Tunable& vr_bullettime_tap_glitch_time = tunables[1040];
-inline constexpr Tunable& vr_bullettime_sound_off_max = tunables[1041];
-inline constexpr Tunable& vr_bullettime_trails_strength = tunables[1042];
-inline constexpr Tunable& vr_bullettime_trails_life = tunables[1043];
-inline constexpr Tunable& vr_bullettime_trails_length = tunables[1044];
-inline constexpr Tunable& vr_bullettime_trails_width = tunables[1045];
-inline constexpr Tunable& vr_bullettime_trails_fade = tunables[1046];
-inline constexpr Tunable& vr_bullettime_sound_on = tunables[1047];
-inline constexpr Tunable& vr_bullettime_sound_off = tunables[1048];
-inline constexpr Tunable& vr_bullettime_sound_denied = tunables[1049];
+inline constexpr Tunable& vr_bullettime_min = tunables[1021];
+inline constexpr Tunable& vr_bullettime_fx_desat = tunables[1022];
+inline constexpr Tunable& vr_bullettime_fx_vignette = tunables[1023];
+inline constexpr Tunable& vr_bullettime_tap_double_window = tunables[1024];
+inline constexpr Tunable& vr_bullettime_tap_min_gap = tunables[1025];
+inline constexpr Tunable& vr_bullettime_tap_double_speed = tunables[1026];
+inline constexpr Tunable& vr_bullettime_tap_speed = tunables[1027];
+inline constexpr Tunable& vr_bullettime_tap_angle = tunables[1028];
+inline constexpr Tunable& vr_bullettime_tap_margin = tunables[1029];
+inline constexpr Tunable& vr_bullettime_tap_depth = tunables[1030];
+inline constexpr Tunable& vr_bullettime_tap_width = tunables[1031];
+inline constexpr Tunable& vr_bullettime_tap_height = tunables[1032];
+inline constexpr Tunable& vr_bullettime_tap_x = tunables[1033];
+inline constexpr Tunable& vr_bullettime_tap_y = tunables[1034];
+inline constexpr Tunable& vr_bullettime_tap_z = tunables[1035];
+inline constexpr Tunable& vr_bullettime_tap_butt_depth = tunables[1036];
+inline constexpr Tunable& vr_bullettime_tap_stop = tunables[1037];
+inline constexpr Tunable& vr_bullettime_tap_window = tunables[1038];
+inline constexpr Tunable& vr_bullettime_haptic = tunables[1039];
+inline constexpr Tunable& vr_bullettime_tap_glitch = tunables[1040];
+inline constexpr Tunable& vr_bullettime_tap_glitch_time = tunables[1041];
+inline constexpr Tunable& vr_bullettime_sound_off_max = tunables[1042];
+inline constexpr Tunable& vr_bullettime_trails_strength = tunables[1043];
+inline constexpr Tunable& vr_bullettime_trails_life = tunables[1044];
+inline constexpr Tunable& vr_bullettime_trails_length = tunables[1045];
+inline constexpr Tunable& vr_bullettime_trails_width = tunables[1046];
+inline constexpr Tunable& vr_bullettime_trails_fade = tunables[1047];
+inline constexpr Tunable& vr_bullettime_sound_on = tunables[1048];
+inline constexpr Tunable& vr_bullettime_sound_off = tunables[1049];
+inline constexpr Tunable& vr_bullettime_sound_denied = tunables[1050];
 #endif
 
 } // namespace qvr

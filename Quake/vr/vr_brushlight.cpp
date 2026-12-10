@@ -31,7 +31,8 @@
 #include "vr_engine_server.hpp"
 
 #include "vr_brushes.hpp"
-#include "vr_hull.hpp" // (the carved world: its traces and contents where a carve promoted the world)
+#include "vr_hull.hpp"   // (the carved world: its traces and contents where a carve promoted the world)
+#include "vr_geomod.hpp" // (... and its bedrock, baked darker)
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 
@@ -610,8 +611,11 @@ struct Job
     glm::dvec3             centre{0.0};
     glm::dvec3             residual{0.0};                            // lightmap units added to its first style
     glm::dvec3             lux0{1.0, 0.0, 0.0}, lux1{0.0, 1.0, 0.0}; // the lux frame's first two axes
-    double                 ms{0.0};
-    int                    luxels{0}, traces{0};
+    double shade{1.0};        // the brush's light times this (a carved world's bedrock: vr_brush_bedrock_shade)
+    bool   worldPiece{false}; // a carved world's piece: its light the world's where a face lies on its
+    za::Vector<const msurface_t*> worldOn; // ... the world's surfaces in the face's plane (beginFace)
+    double                        ms{0.0};
+    int                           luxels{0}, traces{0};
 };
 
 struct Bakes
@@ -722,8 +726,27 @@ void beginFace(Job& j)
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
     const Map&       map = j.maps[static_cast<za::SizeT>(j.face)];
     const MapLights& m   = lights();
-    za::U8           styles[4];
-    int              numStyles = 0;
+    // (a carved world's piece: the world's lit surfaces in this face's plane, whose compiled light it takes)
+    j.worldOn.clear();
+    if (const qmodel_t* w = currentWorld(); w && j.worldPiece)
+    {
+        for (int i = 0; i < w->nummodelsurfaces; i++)
+        {
+            const msurface_t& s = w->surfaces[w->firstmodelsurface + i];
+            if ((s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !s.samples || !s.texinfo)
+            {
+                continue;
+            }
+            const double     side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+            const glm::dvec3 sn{s.plane->normal[0] * side, s.plane->normal[1] * side, s.plane->normal[2] * side};
+            if (glm::dot(sn, f.normal) > 0.999 && za::abs(s.plane->dist * side - f.dist) < 0.1)
+            {
+                j.worldOn.pushBack(&s);
+            }
+        }
+    }
+    za::U8 styles[4];
+    int    numStyles = 0;
     candidates(f, m, j.lights, styles, numStyles);
     // (the layout's styles are the ones baked: a light of another style left out)
     za::SizeT keep = 0;
@@ -796,6 +819,39 @@ void beginFace(Job& j)
 }
 
 // One luxel of the face being baked (all its styles), into the job's texels.
+// World surface `s`'s compiled light at p (on it) in light style `style` (bilinear between its luxels, 16 apart from
+// its texture's mins: the texels the world draws there); 0 where the surface has none of that style.
+[[nodiscard]] glm::dvec3 worldLuxel(const msurface_t& s, const glm::dvec3& p, int style)
+{
+    const int smax = (s.extents[0] >> 4) + 1, tmax = (s.extents[1] >> 4) + 1;
+    for (int slot = 0; slot < MAXLIGHTMAPS && s.styles[slot] != 255; slot++)
+    {
+        if (s.styles[slot] != style)
+        {
+            continue;
+        }
+        const float* v[2] = {s.texinfo->vecs[0], s.texinfo->vecs[1]};
+        double       c[2];
+        for (int a = 0; a < 2; a++)
+        {
+            c[a] = (p.x * v[a][0] + p.y * v[a][1] + p.z * v[a][2] + v[a][3] - s.texturemins[a]) / 16.0;
+        }
+        const double x  = za::clamp(c[0], 0.0, static_cast<double>(smax - 1)),
+                     y  = za::clamp(c[1], 0.0, static_cast<double>(tmax - 1));
+        const int    x0 = static_cast<int>(x), y0 = static_cast<int>(y);
+        const int    x1 = za::min(x0 + 1, smax - 1), y1 = za::min(y0 + 1, tmax - 1);
+        const double fx = x - x0, fy = y - y0;
+        const byte*  lm = s.samples + static_cast<za::SizeT>(slot) * static_cast<za::SizeT>(smax * tmax * 3);
+        const auto   at = [&](int px, int py)
+        {
+            const byte* t = lm + (py * smax + px) * 3;
+            return glm::dvec3{t[0], t[1], t[2]};
+        };
+        return (at(x0, y0) * (1.0 - fx) + at(x1, y0) * fx) * (1.0 - fy) + (at(x0, y1) * (1.0 - fx) + at(x1, y1) * fx) * fy;
+    }
+    return glm::dvec3{0.0};
+}
+
 void bakeLuxel(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -803,9 +859,29 @@ void bakeLuxel(Job& j)
     const MapLights& m   = lights();
     const int        i = j.luxel % map.w, k = j.luxel / map.w;
     const glm::dvec3 q = luxelPoint(j, f, map, i, k);
-    glm::dvec3       acc[4]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
-    glm::dvec3       dir{0.0}, way;
-    const bool       solid = contentsAt(q) == CONTENTS_SOLID;
+    // A carved world's piece whose face lies on the world's own (the part of a promoted brush no carve cut): the
+    // compiled lightmap there, so it looks as the world it replaces did (geomodB: "their texture changes").
+    for (const msurface_t* s : j.worldOn)
+    {
+        if (!surfaceHolds(currentWorld(), s, q, 1.0))
+        {
+            continue;
+        }
+        for (int st = 0; st < map.numStyles; st++)
+        {
+            const int x = map.x + st * map.w + i, y = map.y + k;
+            if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+            {
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(worldLuxel(*s, q, map.styles[st]));
+            }
+        }
+        j.luxels++;
+        j.luxel++;
+        return;
+    }
+    glm::dvec3 acc[4]{glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}, glm::dvec3{0.0}};
+    glm::dvec3 dir{0.0}, way;
+    const bool solid = contentsAt(q) == CONTENTS_SOLID;
     for (const int li : j.lights)
     {
         if (solid)
@@ -848,6 +924,7 @@ void bakeLuxel(Job& j)
         {
             bytes += j.residual;
         }
+        bytes *= j.shade;
         const int x = map.x + s * map.w + i, y = map.y + k;
         if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
         {
@@ -987,14 +1064,59 @@ void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Tex
     }
 }
 
+bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, double tol)
+{
+    const qmodel_t*   m    = static_cast<const qmodel_t*>(world);
+    const msurface_t& s    = *static_cast<const msurface_t*>(surf);
+    const double      side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+    const glm::dvec3  n{s.plane->normal[0] * side, s.plane->normal[1] * side, s.plane->normal[2] * side};
+    if (za::abs(glm::dot(n, p) - s.plane->dist * side) > tol)
+    {
+        return false;
+    }
+    const auto vert = [&](int k)
+    {
+        const int    e = m->surfedges[s.firstedge + k];
+        const float* v = m->vertexes[e >= 0 ? m->edges[e].v[0] : m->edges[-e].v[1]].position;
+        return glm::dvec3{v[0], v[1], v[2]};
+    };
+    glm::dvec3 c{0.0};
+    for (int k = 0; k < s.numedges; k++)
+    {
+        c += vert(k) / static_cast<double>(s.numedges);
+    }
+    for (int k = 0; k < s.numedges; k++)
+    {
+        const glm::dvec3 a = vert(k), b = vert((k + 1) % s.numedges);
+        glm::dvec3       in  = glm::cross(n, b - a);
+        const double     len = glm::length(in);
+        if (len < 1e-6)
+        {
+            continue;
+        }
+        in /= len;
+        in = glm::dot(in, c - a) < 0.0 ? -in : in;
+        if (glm::dot(in, p - a) < -tol)
+        {
+            return false;
+        }
+    }
+    return s.numedges >= 3;
+}
+
 void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps)
 {
     cancel(id);
-    za::UniquePtr<Job> j = za::makeUnique<Job>();
-    j->id                = id;
-    j->serial            = serial;
-    j->faces             = faces;
-    j->maps              = maps;
+    za::UniquePtr<Job> j        = za::makeUnique<Job>();
+    j->id                       = id;
+    j->serial                   = serial;
+    const brushes::Brush* brush = brushes::find(id);
+    j->worldPiece               = brush && geomod::isWorldPiece(brush->group);
+    j->shade                    = brush && brush->group == geomod::bedrockGroup
+                                      ? za::clamp(static_cast<double>(vr_brush_bedrock_shade.value), 0.0, 1.0)
+                                      : 1.0;
+    j->faces                    = faces;
+    j->maps                     = maps;
     j->out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     j->out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
     bakes.queue.pushBack(ZA_MOVE(j));

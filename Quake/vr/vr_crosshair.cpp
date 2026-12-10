@@ -19,6 +19,10 @@
 #include "vr_lines.hpp"
 #include "vr_trace.hpp"
 #include "vr_weapons.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
+#include "vr_geom.hpp"
+#include "client.h"
 
 #include "Zancle/Math/Fmax.hpp"
 
@@ -36,16 +40,32 @@ enum Mode : int
 };
 
 // Where the aim from `start` along `dir` meets the world (walls only, or also entities).
-[[nodiscard]] glm::vec3 aimEnd(const glm::vec3& start, const glm::vec3& dir, bool entities)
+[[nodiscard]] glm::vec3 hitEnd(const glm::vec3& start, const glm::vec3& dir, bool entities)
 {
-    if (vr_crosshair_depth.value > 0.f)
-    {
-        return start + dir * vr_crosshair_depth.value;
-    }
-
     const glm::vec3 farEnd = start + dir * 4096.f;
     const auto tr = worldtrace::move(start, glm::vec3{0.f}, glm::vec3{0.f}, farEnd, entities ? MOVE_NORMAL : MOVE_NOMONSTERS);
     return tr ? worldtrace::endPos(*tr) : farEnd; // not hosting: no world to trace against
+}
+
+// ... or at vr_crosshair_depth's fixed distance.
+[[nodiscard]] glm::vec3 aimEnd(const glm::vec3& start, const glm::vec3& dir, bool entities)
+{
+    return vr_crosshair_depth.value > 0.f ? start + dir * vr_crosshair_depth.value : hitEnd(start, dir, entities);
+}
+
+// Hand `h`'s crosshair's ray: from the game's muzzle along the shot's aim (false: no weapon with a crosshair there --
+// the fists, a melee weapon whose crosshair mode is "forbidden").
+[[nodiscard]] bool handRay(const hands::State& s, int h, glm::vec3& from, glm::vec3& dir)
+{
+    const int slot = weapons::heldSlot(h);
+    if (!s.muzzleValid[h] || slot < 0 || slot == weapons::fistSlot() ||
+        weapons::value(slot, weapons::Key::CrosshairMode) == 1.f)
+    {
+        return false;
+    }
+    from = s.muzzle[h];
+    dir  = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
+    return true;
 }
 
 void queueFor(const hands::State& s)
@@ -64,17 +84,13 @@ void queueFor(const hands::State& s)
 
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        const int slot = weapons::heldSlot(h);
-        if (!s.muzzleValid[h] || slot < 0 || slot == weapons::fistSlot() ||
-            weapons::value(slot, weapons::Key::CrosshairMode) == 1.f)
+        // Where shots go: from the game's muzzle along its aim.
+        glm::vec3 shotFrom, dir;
+        if (!handRay(s, h, shotFrom, dir))
         {
             continue;
         }
-
-        // Where shots go: from the game's muzzle along its aim.
-        const glm::vec3 shotFrom = s.muzzle[h];
-        const glm::vec3 dir      = hands::forward(weapons::shotAngles(s.rot[h], slot, h == HAND_OFF));
-        const glm::vec3 start    = shotFrom;
+        const glm::vec3 start = shotFrom;
 
         if (mode == POINT)
         {
@@ -109,6 +125,29 @@ void queueFor(const hands::State& s)
 void queue(const hands::State& s)
 {
     queueFor(s);
+}
+
+bool target(glm::vec3& from, glm::vec3& dir, glm::vec3& at)
+{
+    const hands::State& s = hands::current();
+    if (!s.valid)
+    {
+        return false;
+    }
+    if (flatplay::active())
+    {
+        const glm::vec3 aim = geom::vec(cl.viewangles);
+        flatplay::crosshairRay(s, aim, from, dir);
+        at = flatsight::crosshairHit(s, aim);
+        return true;
+    }
+    if (!handRay(s, HAND_MAIN, from, dir) && !handRay(s, HAND_OFF, from, dir))
+    {
+        from = s.head;
+        dir  = hands::forward(s.headAngles);
+    }
+    at = hitEnd(from, dir, false);
+    return true;
 }
 
 } // namespace qvr::crosshair

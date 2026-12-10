@@ -66,12 +66,12 @@ void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
                                                         const char*                   tex);
 
 // The world's own walls carved (Path 3, vr_geomod.hpp): the world brushes around the shape promoted to runtime brushes
-// (vr_geomod's promote), then every runtime brush the shape reaches cut (the unbreakable world pieces left whole).
+// (vr_geomod's promote), then every runtime brush the shape reaches cut (the bedrock pieces left whole).
 struct WorldCarveStats
 {
     int    promoted  = 0; // world brushes promoted (pieces made from them, then)
     int    pieces    = 0; // ... the runtime brushes made by the promotion
-    int    locked    = 0; // ... of which unbreakable (the map's outside: never cut)
+    int    bedrock   = 0; // ... of which bedrock (the void the map's walls enclose: drawn, never cut)
     int    cut       = 0; // runtime brushes the shape cut
     int    made      = 0; // ... the brushes made in their place
     double promoteMs = 0.0, cutMs = 0.0;
@@ -79,5 +79,9 @@ struct WorldCarveStats
 // False (nothing changed) without a local game, or when the promotion was refused (said on the console). The self-test
 // takes the two steps apart (`promoteStep`, `cutStep`).
 bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep = true, bool cutStep = true);
+
+// The last vr_test_carve_world's shape and the point it was aimed at (the crosshair's: crosshair::target); false: none
+// this session (the self-test's aim phase).
+bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt);
 
 } // namespace qvr::deform

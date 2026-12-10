@@ -73,8 +73,12 @@ void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Tex
 // Brush `id` baked (again): its faces and maps as they are now, `serial` handed back with the result (a stale one is
 // the caller's to drop). Queued after the others (one already queued for it: replaced).
 void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps);
-void cancel(int id);
-void clear(); // (a new world)
+
+// The world surface `surf` (an msurface_t of `world`, a qmodel_t) holds p: within its polygon by `tol` units, p on its
+// plane. (A carved world's piece takes the compiled lightmap where its face lies on one: vr_geomod.cpp.)
+[[nodiscard]] bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, double tol);
+void               cancel(int id);
+void               clear(); // (a new world)
 // The queued work for up to `ms` milliseconds; each bake done handed to `done`.
 void              run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
 [[nodiscard]] int pending();

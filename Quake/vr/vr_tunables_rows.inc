@@ -227,6 +227,7 @@ QVR_TUNABLE_SLIDER(vr_brush_bake_ms, "Brush Bake Ms", 0.0f, 6.0f, 0.5f, "%.1f", 
 QVR_TUNABLE_SLIDER(vr_brush_luxel, "Brush Luxel", 0.0f, 32.0f, 2.0f, "%.0f", 0.0f, 160.0f, "... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_fill, "Brush Bake Fill", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this")
 QVR_TUNABLE_SLIDER(vr_brush_bake_reach, "Brush Bake Reach", 0.0f, 1024.0f, 100.0f, "%.0f", 0.0f, 5120.0f, "... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)")
+QVR_TUNABLE_SLIDER(vr_brush_bedrock_shade, "Brush Bedrock Shade", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark: a carve into an outer wall ends on it")
 
 QVR_TUNABLE_GROUP("Body > Body")
 QVR_TUNABLE_SLIDER(vr_death_view_turn_speed, "Immersive: Turn Speed", 10.0f, 180.0f, 10.0f, "%.0f deg/s", 10.0f, 180.0f, "The fastest the Immersive Death View turns with your body's head.")

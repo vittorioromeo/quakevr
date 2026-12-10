@@ -1,6 +1,6 @@
 // vr_geomod.cpp -- the carved world, Path 3 stage A (vr_geomod.hpp; docs/vr-port/DEFORMATION.md, "Path 3"): the
-// promotion of the world's own brushes around a carve to runtime brushes, the classification that keeps the map's
-// outside unbreakable, the boxes the renderer and collision read, the saves' lines, and the self-test.
+// promotion of the world's own brushes around a carve to runtime brushes, the classification that finds the void's
+// bedrock, the boxes the renderer and collision read, the pieces' sending, the saves' lines, and the self-test.
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -33,15 +33,15 @@ namespace
 {
 
 // The world's brushes' kinds (classify).
-constexpr za::U8 breakable = 0, unbreakable = 1, skyKind = 2;
+constexpr za::U8 breakable = 0, bedrock = 1, skyKind = 2;
 
 // This map's carve (the server's world: emptied with it).
 struct State
 {
     za::Vector<glm::dvec3> boxes;    // lo, hi pairs
-    za::Vector<za::U8>     kind;     // [world brush]: breakable, unbreakable, skyKind; empty: not classified yet
+    za::Vector<za::U8>     kind;     // [world brush]: breakable, bedrock, skyKind; empty: not classified yet
     za::Vector<int>        promoted; // the world brushes promoted (by any box)
-    int                    lockedCount = 0, skyCount = 0;
+    int                    bedrockCount = 0, skyCount = 0;
     double                 classifyMs = 0.0;
     unsigned               version    = 1; // the renderer's upload (vr_worldholes.cpp)
 };
@@ -57,8 +57,8 @@ void reset()
     state.boxes.clear();
     state.kind.clear();
     state.promoted.clear();
-    state.lockedCount = state.skyCount = 0;
-    state.classifyMs                   = 0.0;
+    state.bedrockCount = state.skyCount = 0;
+    state.classifyMs                    = 0.0;
     ++state.version;
 }
 mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: the server's world reset
@@ -74,11 +74,12 @@ mem::Reset serverWorldReset{"geomod", mem::ResetEvent::ServerWorld, mem::ResetPh
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The classification: which world brushes may break. The map's outside is solid in hull 0 (qbsp filled the void), so
-// carving into it would open the void. Seeds: the sky's brushes and those reaching the map's bounds (the void's own).
-// From them the void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a
-// room stops it). Unbreakable: the flooded brushes and their neighbours (the walls facing the void). Neighbours and
-// open space are found by sampling just outside each face (its middle, and points toward its corners and edges).
+// The classification: which world brushes are bedrock. The map's outside is solid in hull 0 (qbsp filled the void).
+// Seeds: the sky's brushes and those reaching the map's bounds (the void's own) that touch no open space. From them the
+// void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a room stops it).
+// Bedrock: the flooded brushes (not the sky's): every wall a room faces stays breakable, and a carve through one ends
+// on the bedrock behind it. Neighbours and open space are found by sampling just outside each face (its middle, and
+// points toward its corners and edges).
 
 void classify()
 {
@@ -156,6 +157,10 @@ void classify()
         {
             seed[static_cast<za::SizeT>(i)] = 1;
         }
+        if (open[static_cast<za::SizeT>(i)] && contents != CONTENTS_SKY)
+        {
+            seed[static_cast<za::SizeT>(i)] = 0; // (a wall a room faces is never the void's, whatever it reaches)
+        }
     }
     nbStart.pushBack(static_cast<int>(nbList.size()));
 
@@ -183,7 +188,7 @@ void classify()
             }
         }
     }
-    state.lockedCount = state.skyCount = 0;
+    state.bedrockCount = state.skyCount = 0;
     for (int i = 0; i < n; ++i)
     {
         za::U8& k = state.kind[static_cast<za::SizeT>(i)];
@@ -192,15 +197,10 @@ void classify()
             ++state.skyCount;
             continue;
         }
-        bool locked = flooded[static_cast<za::SizeT>(i)] != 0;
-        for (int e = nbStart[static_cast<za::SizeT>(i)]; !locked && e < nbStart[static_cast<za::SizeT>(i) + 1]; ++e)
+        if (flooded[static_cast<za::SizeT>(i)])
         {
-            locked = flooded[static_cast<za::SizeT>(nbList[static_cast<za::SizeT>(e)])] != 0;
-        }
-        if (locked)
-        {
-            k = unbreakable;
-            ++state.lockedCount;
+            k = bedrock;
+            ++state.bedrockCount;
         }
     }
     state.classifyMs = (Sys_DoubleTime() - t0) * 1000.0;
@@ -385,6 +385,144 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
     return true;
 }
 
+// Two world surfaces drawn alike: the same texture, the same alignment.
+[[nodiscard]] bool sameLook(const msurface_t& a, const msurface_t& b)
+{
+    if (texOf(a) != texOf(b))
+    {
+        return false;
+    }
+    for (int k = 0; k < 2; ++k)
+    {
+        for (int e = 0; e < 4; ++e)
+        {
+            if (za::abs(a.texinfo->vecs[k][e] - b.texinfo->vecs[k][e]) > 1e-3f)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// A promoted piece's faces each over one look of the world's: a face over world surfaces drawn differently (two map
+// brushes' faces in one leaf, a pillar's two textures) is cut along an edge of theirs that crosses it, again until
+// none does (geomodB: "their texture changes" -- the whole face took one surface's). Each part's faces then textured
+// again (textureFaces). Depth 6 at most; a part left with two looks keeps its largest's.
+void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
+{
+    const qmodel_t* m     = sv.worldmodel;
+    bool            split = false;
+    brushes::Brush  sides[2];
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        if (split || depth >= 6 || cnt < 3)
+        {
+            return;
+        }
+        const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+        glm::dvec3           flo{1e30}, fhi{-1e30};
+        for (int k = 0; k < cnt; ++k)
+        {
+            flo = glm::min(flo, pts[k]);
+            fhi = glm::max(fhi, pts[k]);
+        }
+        const msurface_t* first = nullptr;
+        for (int i = 0; i < m->nummodelsurfaces && !split; ++i)
+        {
+            const msurface_t& s  = m->surfaces[m->firstmodelsurface + i];
+            double            sd = 0.0;
+            if (!surfaceUsable(s) || glm::dot(surfNormal(s, sd), f.normal) < 0.999 || za::abs(sd - f.dist) > 0.1)
+            {
+                continue;
+            }
+            bool apart = false;
+            for (int a = 0; a < 3; ++a)
+            {
+                apart = apart ||
+                        za::min(fhi[a], static_cast<double>(s.maxs[a])) - za::max(flo[a], static_cast<double>(s.mins[a])) <
+                            -0.5;
+            }
+            if (apart)
+            {
+                continue;
+            }
+            if (!first)
+            {
+                first = &s;
+                continue;
+            }
+            if (sameLook(*first, s))
+            {
+                continue;
+            }
+            // (another look over this face: an edge of either crossing it cuts the piece)
+            for (const msurface_t* e : {first, &s})
+            {
+                for (int k = 0; k < e->numedges && !split; ++k)
+                {
+                    const int i0 = m->surfedges[e->firstedge + k], i1 = m->surfedges[e->firstedge + (k + 1) % e->numedges];
+                    const float*     va = m->vertexes[i0 >= 0 ? m->edges[i0].v[0] : m->edges[-i0].v[1]].position;
+                    const float*     vb = m->vertexes[i1 >= 0 ? m->edges[i1].v[0] : m->edges[-i1].v[1]].position;
+                    const glm::dvec3 a{va[0], va[1], va[2]}, bb{vb[0], vb[1], vb[2]};
+                    glm::dvec3       n = glm::cross(bb - a, f.normal);
+                    if (glm::length(n) < 1e-6)
+                    {
+                        continue;
+                    }
+                    n               = glm::normalize(n);
+                    const double d  = glm::dot(n, a);
+                    double       lo = 1e30, hi = -1e30;
+                    for (int q = 0; q < cnt; ++q)
+                    {
+                        lo = za::min(lo, glm::dot(n, pts[q]) - d);
+                        hi = za::max(hi, glm::dot(n, pts[q]) - d);
+                    }
+                    if (lo < -1.0 && hi > 1.0)
+                    {
+                        sides[0] = deform::clipKeepInside(b, n, d, tex);
+                        sides[1] = deform::clipKeepInside(b, -n, -d, tex);
+                        glm::dvec3 l0{}, h0{}, l1{}, h1{};
+                        split = sides[0].faces.size() >= 4 && sides[1].faces.size() >= 4 &&
+                                brushes::bounds(sides[0], l0, h0) && brushes::bounds(sides[1], l1, h1);
+                    }
+                }
+            }
+        }
+    });
+    if (!split)
+    {
+        out.pushBack(b);
+        return;
+    }
+    splitByLooks(sides[0], tex, out, depth + 1);
+    splitByLooks(sides[1], tex, out, depth + 1);
+}
+
+// A part's faces textured again from the world's surfaces on their planes (worldBrush's rule, by the part's own face
+// polygons: after splitByLooks each lies over one look). Faces over none keep what they had.
+void textureFaces(brushes::Brush& b)
+{
+    za::Vector<brushes::Face> faces = b.faces;
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        glm::dvec3 flo{1e30}, fhi{-1e30};
+        for (int k = 0; k < cnt; ++k)
+        {
+            flo = glm::min(flo, pts[k]);
+            fhi = glm::max(fhi, pts[k]);
+        }
+        brushes::Face& f = faces[static_cast<za::SizeT>(face)];
+        if (const msurface_t* s = surfaceOn(f.normal, f.dist, flo, fhi))
+        {
+            alignTo(f, *s);
+        }
+    });
+    b.faces = faces;
+}
+
 // A piece within a brush's planes (maxFaces): halved along its longest side until it is.
 void fitFaces(const brushes::Brush& b, const char* tex, za::Vector<brushes::Brush>& out, int depth)
 {
@@ -513,9 +651,14 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
         {
             continue; // (it only touched the box, or a sliver)
         }
-        // Less what earlier boxes promoted already (the regions compose).
+        // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
+        // regions compose).
         za::Vector<brushes::Brush> parts, next;
-        parts.pushBack(b);
+        splitByLooks(b, tex, parts, 0);
+        for (brushes::Brush& part : parts)
+        {
+            textureFaces(part);
+        }
         for (za::SizeT k = 0; k + 1 < state.boxes.size(); k += 2)
         {
             if (!overlaps(plo, phi, state.boxes[k], state.boxes[k + 1]))
@@ -533,7 +676,7 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
             }
             parts = next;
         }
-        const bool locked = state.kind[static_cast<za::SizeT>(i)] == unbreakable;
+        const bool rock = state.kind[static_cast<za::SizeT>(i)] == bedrock;
         for (const brushes::Brush& part : parts)
         {
             za::Vector<brushes::Brush> fitted;
@@ -551,8 +694,8 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
                         break;
                     }
                 }
-                piece.group = locked ? lockedGroup : worldGroup;
-                st.locked += locked ? 1 : 0;
+                piece.group = rock ? bedrockGroup : worldGroup;
+                st.bedrock += rock ? 1 : 0;
                 made.pushBack(piece);
             }
         }
@@ -691,6 +834,21 @@ extern "C" int VR_GeomodClipWorld(const float* start, const float* mins, const f
     }
     const bool clips = mx.x > mn.x || mx.y > mn.y || mx.z > mn.z; // (a body's box meets the clip brushes; a point not)
     return hull::carvedTrace(s, mn, mx, e, clips, *trace) ? 1 : 0;
+}
+
+// SV_WriteEntitiesToClient (vr_api_content.h): a world piece goes to the clients wherever it stands. A piece behind a
+// wall (its leaves the next room's, out of this one's PVS) or wholly inside the compiled world's solid (no leaf at all)
+// was never sent: the crater's back was missing and the far rooms showed through it (geomodB). The model's name gives
+// the brush (no search: this runs for every entity the PVS left out, each frame).
+extern "C" int VR_GeomodSendPastPVS(edict_t* ent)
+{
+    using namespace qvr;
+    if (geomod::boxCount() == 0 || !ent || !ent->v.model)
+    {
+        return 0;
+    }
+    const brushes::Brush* b = brushes::find(brushes::ofModel(PR_GetString(ent->v.model)));
+    return b && geomod::isWorldPiece(b->group) ? 1 : 0;
 }
 
 extern "C" int VR_GeomodPointContents(const float* p, int* contents)

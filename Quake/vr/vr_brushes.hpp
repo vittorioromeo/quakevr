@@ -139,9 +139,11 @@ bool change(int id, const Brush& b);
 // Removed with its entity.
 bool                       remove(int id);
 [[nodiscard]] const Brush* find(int id);
-[[nodiscard]] int          ofEntity(int num); // the brush entity `num` is (0: none)
-[[nodiscard]] int          entityOf(int id);  // its entity (0: none)
+[[nodiscard]] int          ofEntity(int num);              // the brush entity `num` is (0: none)
+[[nodiscard]] int          ofModel(const char* modelName); // the brush whose model is named so (0: none; no search)
+[[nodiscard]] int          entityOf(int id);               // its entity (0: none)
 [[nodiscard]] int          count();
+[[nodiscard]] int          capacity(); // how many the map has room for at once (vr_brush_max at its load)
 // The light of brush `id`'s face `face` (its index in Brush::faces): the first style's mean over its luxels (0..255,
 // a lightmap byte), and whether that is the bake's (else the flat light); false if it has no light laid yet.
 bool faceLight(int id, int face, double& mean, bool& baked);
