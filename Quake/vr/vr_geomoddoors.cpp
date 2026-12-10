@@ -1,6 +1,7 @@
 // vr_geomoddoors.cpp -- doors blown off their hinges (geomoddoors): see vr_geomoddoors.hpp.
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>

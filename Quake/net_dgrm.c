@@ -1827,7 +1827,10 @@ static qsocket_t *_Datagram_Connect (const char *host, int port)
 		goto ErrorReturn;
 	}
 
-	dfunc.GetNameFromAddr (&sendaddr, sock->address);
+	// QVR: (mpquestjoin) the address as numbers, no reverse lookup (NetQuake's GetNameFromAddr: gethostbyaddr): on a
+	// Quest whose DNS doesn't answer for LAN addresses it blocked 30 s right after the accept, the server dropped the
+	// silent client after QVR_UNHEARD_TIMEOUT's 15 s and the join ended in "Server not responding"
+	q_strlcpy (sock->address, dfunc.AddrToString (&sendaddr), sizeof (sock->address));
 
 	Con_Printf ("Connection accepted\n");
 	sock->lastMessageTime = SetNetTime();

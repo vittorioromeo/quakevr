@@ -88,13 +88,14 @@ struct State
     za::Vector<jobs::Future<void>>             running;
     za::Atomic<int>                            stop{0};
     za::Atomic<int>                            nextBatch{0}; // the next job a worker takes (work)
-    za::Vector<glm::dvec3>                     boxes;        // the carve's boxes, as the slices read them
-    za::Vector<za::U8>                         mark;         // per surface item (gather's scratch)
-    za::Vector<za::U8>                         samples;
-    za::Vector<unsigned>                       texels;
-    cells::Taken                               taken;
-    Stats                                      stats;
-    bool                                       wasOn{true};
+    za::Atomic<int> late{0}, early{0}; // the worker shares begun at the next frame's stop, and before it (work: info)
+    za::Vector<glm::dvec3> boxes;      // the carve's boxes, as the slices read them
+    za::Vector<za::U8>     mark;       // per surface item (gather's scratch)
+    za::Vector<za::U8>     samples;
+    za::Vector<unsigned>   texels;
+    cells::Taken           taken;
+    Stats                  stats;
+    bool                   wasOn{true};
 };
 State state; // seat-shared: the one world's (the listen server's, or a remote client's replica)
 
@@ -278,11 +279,13 @@ void slice(Batch& b, double until, int minimum)
 
 // A worker's share of the frame (any thread): the jobs in order, each taken once (the shared counter), for `ms`
 // milliseconds from its own start (it may start after the bake's slices on the same workers). The first worker's first
-// slice does a few luxels even when stopped before it began: a frame shorter than the bake's slices (the workers
-// still on those when the next frame stops the relight, its jobs then run on the main thread by the stop) still
-// moves the relight on.
+// slice does a few luxels even when stopped before it began (no worker free before the next frame's stop: it then runs
+// on the main thread by the stop) so the relight still moves on. geomodrelight2: the bake's run() stopped every share
+// at once (its sync was the relight's too), so all ran that way, 8 luxels a frame (~0.7 s a blast); now they run beside
+// the bake's until the next frame (late/early: vr_brush_bake_world_info).
 void work(double ms, bool first)
 {
+    (void)(state.stop.loadRelaxed() != 0 ? state.late : state.early).fetchAddRelaxed(1);
     const double until = Sys_DoubleTime() + ms * 0.001;
     for (int n = 0;; n++)
     {
@@ -358,7 +361,9 @@ void apply(int item, const za::Vector<float>& delta)
         s->samples[i] = state.samples[i];
     }
     state.stats.changed++;
-    const int texels = R_WorldSurfaceLightmap(s, nullptr, nullptr, 0, r.rect);
+    state.stats.lastChangeAt    = realtime;
+    state.stats.lastChangeFrame = host_framecount;
+    const int texels            = R_WorldSurfaceLightmap(s, nullptr, nullptr, 0, r.rect);
     if (texels <= 0)
     {
         return;
@@ -416,17 +421,7 @@ void fades()
         }
         const unsigned a = static_cast<unsigned>(step * 256 / steps);
         state.texels.resize(r.to.size());
-        for (za::SizeT i = 0; i < r.to.size(); i++)
-        {
-            const unsigned f = r.from[i], g = r.to[i];
-            unsigned       o = 0;
-            for (int sh = 0; sh < 32; sh += 8)
-            {
-                const unsigned x = (f >> sh) & 255u, y = (g >> sh) & 255u;
-                o |= ((x * (256u - a) + y * a + 128u) >> 8) << sh;
-            }
-            state.texels[i] = o;
-        }
+        brushlight::blendTexels(r.from.data(), r.to.data(), r.to.size(), a, state.texels.data());
         R_WorldLightmapWrite(r.rect, state.texels.data());
     }
     for (const int item : gone)
@@ -702,6 +697,9 @@ namespace
 void info_f()
 {
     const Stats& s = state.stats;
+    Con_Printf("world relight: %d worker shares begun on the pool, %d at the next frame's stop (no worker free before)\n",
+               state.early.loadRelaxed(),
+               state.late.loadRelaxed());
     Con_Printf("world relight: index %s, %d cells dirty%s, %d boxes\n",
                brushlight::worldSurfacesReady() ? "ready" : "not ready",
                static_cast<int>(carveCells.dirty.size()),

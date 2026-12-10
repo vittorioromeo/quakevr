@@ -9,7 +9,9 @@
 //   (brushlight::worldSurfaces) within that reach of a carved box, sorted by their distance to the nearest box: the
 //   crater's own walls first, outwards after.
 // - Work: small jobs on the pool (vr_brush_bake_world_faces surfaces each, up to vr_brush_bake_workers at once, each a
-//   slice of vr_brush_bake_ms a frame), stopped with the bake (brushlight::sync) before anything they read changes.
+//   slice of vr_brush_bake_ms a frame), stopped with the bake (brushlight::sync) before anything they read changes;
+//   started after the frame's bake queueing (vr_brushes.cpp frame) and left running beside the bake's own slices
+//   (brushlight::run stops only those).
 // - Shown: a finished surface's samples written (models and the brush bake's fill read them), its lightmap rectangle
 //   faded from what it showed to the new light over vr_brush_bake_world_fade seconds (vr_brush_bake_world_steps
 //   uploads, at most vr_brush_bake_world_uploads rectangles a frame).
@@ -42,6 +44,8 @@ struct Stats
     double  firstAt{-1.0}, doneAt{-1.0};   // realtime: the first request, the last surface shown whole
     int     firstFrame{-1}, doneFrame{-1}; // ... their host frames
     za::U32 requests{0};
+    double  lastChangeAt{-1.0};  // realtime: the last changed surface's light computed (its fade begun)
+    int     lastChangeFrame{-1}; // ... its host frame
 };
 [[nodiscard]] const Stats& stats();
 void                       resetStats();
