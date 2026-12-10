@@ -8,6 +8,8 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_ao.hpp"
 #include "vr_ao_internal.hpp"
+#include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_seat.hpp"
@@ -735,6 +737,13 @@ void addBrush(const entity_t* e, float strength)
         {
             strength *= za::clamp(VectorLength(e->origin) / 16.f, 0.f, 1.f);
         }
+    }
+    // A piece of the carved world (a crater's, a promoted wall's) is the world where it was: its light baked as the
+    // world's, never an occluder of its own (geomodperf4: hundreds of boxes a frame after a run of blasts).
+    if (qvr::brushes::isRuntime(model))
+    {
+        const qvr::brushes::Brush* b = qvr::brushes::find(qvr::brushes::ofModel(model->name));
+        strength                     = b && qvr::geomod::isWorldPiece(b->group) ? 0.f : strength;
     }
     if (strength <= 0.f)
     {

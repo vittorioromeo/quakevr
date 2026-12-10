@@ -54,7 +54,7 @@ int R_RuntimeBrushSlotBytes (void)
 	const int lm = QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH * (int) sizeof (unsigned) * 2;
 	const int lux = cl.worldmodel && cl.worldmodel->luxdata;
 	return QVR_BRUSH_SLOT_VERTS * (int) sizeof (glvert_t) + QVR_BRUSH_SLOT_INDEXES * (int) sizeof (GLuint) +
-		QVR_BRUSH_SLOT_CMDS * (int) sizeof (bmodel_draw_indirect_t) * 2 + (lux ? lm * 2 : lm);
+		QVR_BRUSH_SLOT_CMDS * (int) sizeof (bmodel_draw_indirect_t) * 2 * 3 + (lux ? lm * 2 : lm);
 }
 
 // QVR (geomodcap): the lightmap's bytes (the texture and its copy, the light's directions' too).
@@ -97,6 +97,21 @@ void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsi
 	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
 	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
 		sizeof (all), all);
+}
+
+// QVR (geomodcap2): the groups' commands (vr_brushes.cpp Group): `numcmds` at the groups' command `first`, and their
+// copy; a run no frame in flight draws from (a group's run taken anew at each change, the old one rested).
+void R_RuntimeGroupCommands (int first, const void *cmds, int numcmds)
+{
+	const int at = brush_reserve.firstgroupcmd + first;
+
+	if (first < 0 || numcmds <= 0 || first + numcmds > brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2 || !gl_bmodel_indirect_buffer)
+		return;
+	if (gl_bmodel_cmds && at + numcmds <= gl_bmodel_cmds_count)
+		memcpy (gl_bmodel_cmds + at, cmds, numcmds * sizeof (bmodel_draw_indirect_t));
+	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
+	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) (at * sizeof (bmodel_draw_indirect_t)),
+		numcmds * sizeof (bmodel_draw_indirect_t), cmds);
 }
 
 void R_RuntimeBrushLightmap (int slot, const unsigned *texels, const unsigned *lux)

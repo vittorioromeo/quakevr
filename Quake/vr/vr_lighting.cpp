@@ -539,6 +539,13 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
     return glm::distance(geom::vec(e->origin), light) < radius + r;
 }
 
+// Whether the box lo..hi comes within `radius` of `p`.
+[[nodiscard]] bool boxNear(const glm::vec3& lo, const glm::vec3& hi, const glm::vec3& p, float radius)
+{
+    const glm::vec3 d = p - glm::clamp(p, lo, hi);
+    return glm::dot(d, d) < radius * radius;
+}
+
 // Doors, lifts and platforms near the light.
 // With `itemsOnly`, only the brush models of items (ammo and health boxes, maps/b_*.bsp): they
 // move; the map's own doors and lifts are in its baked light already.
@@ -556,11 +563,22 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         {
             continue;
         }
+        // Unturned (a carved world's group of pieces, geomodcap2: a whole cell's, at the origin): its box and each
+        // face's own against the light's reach, not a sphere around the origin -- a group's would meet every light.
+        const bool unturned = e.angles[0] == 0.f && e.angles[1] == 0.f && e.angles[2] == 0.f && VR_EntityScale(&e) == 1.f;
+        const glm::vec3   o     = geom::vec(e.origin);
         const za::SizeT   first = indices.size();
         const msurface_t* s     = e.model->surfaces + e.model->firstmodelsurface;
+        if (unturned && !boxNear(geom::vec(e.model->mins) + o, geom::vec(e.model->maxs) + o, light, radius))
+        {
+            continue;
+        }
         for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
         {
-            addSurface(s);
+            if (!unturned || boxNear(geom::vec(s->mins) + o, geom::vec(s->maxs) + o, light, radius))
+            {
+                addSurface(s);
+            }
         }
         if (indices.size() > first)
         {

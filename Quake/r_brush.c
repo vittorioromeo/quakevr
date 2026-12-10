@@ -942,6 +942,8 @@ void GL_BuildBModelMarkBuffers (void)
 	brush_reserve.firstindex = numtris * 3;
 	numtex += brush_reserve.slots * QVR_BRUSH_SLOT_CMDS;
 	numtris += brush_reserve.slots * QVR_BRUSH_SLOT_INDEXES / 3;
+	brush_reserve.firstgroupcmd = numtex; // QVR (geomodcap2): the groups' commands (their pieces' copied), twice the slots'
+	numtex += brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2;
 	// QVR: the world's lit commands after all (C4v; the ES profile's split by surface, r_world.c R_WorldLitSplit), and
 	// room for the world's indices once more
 	gl_bmodel_litcmd_first = -1;
