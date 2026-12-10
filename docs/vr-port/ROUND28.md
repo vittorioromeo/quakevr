@@ -1237,3 +1237,37 @@ the Quest (the PC: under 6 ms).
   6/0, geomodprotect 4/0, mp_test geomodwater 10/0, mp_geomodents 7/0.
 - **Open:** pieces saved as text still change in their last bits on a load (`vr_geomod_net hash` differs; the floods no
   longer care). A static func_wall's own model (not carved) is still air to a flood (compiled-world rule, as before).
+
+
+## geomoddoors2 (agent/geomoddoors2): doors break into pieces
+
+His flat test of geomoddoors: pieces too big, too light, passing through each other and through him and shots; a door
+blown off while opening whirred forever.
+
+- **Why it looked wrong**: the body's collision was the door's own hull0 brushes (no visual/physics mismatch); e1m1's
+  leaves really are 48x64x128 units. They interpenetrated because Box3D's filter kept a door's leaves apart forever
+  (same `madeAt`): now only for `wayOutTime` and only between different leaves. They were SOLID_NOT (players and shots
+  passed) and thrown at 320 u/s, spin 3 (light): now 240, 2, and the pieces are solid.
+- **Fracture** (`vr_geomoddoors_frac.hpp/.cpp`): a leaf's solid (its hull0 leaves, convex) cut into Voronoi cells:
+  sites by farthest-point sampling + 2 Lloyd steps + jitter, seeded by FNV(map) ^ sub and the piece's path. Each piece
+  is an alias model made in memory from its name `progs/vr_doorbit.mdl#<sub>_<seed>_<i>o<n>-...` (skin patches sampled
+  from the door's texture, origin at the centroid), late-precached: clients and saves rebuild the same mesh from the
+  name. AD's progs (no late precache) keep the whole bodies.
+- **Rules**: first break vr_geomod_door_bits_min..max (6-8) pieces; a blast's radius damage past
+  vr_geomod_door_bit_damage x clamp(size/24, 0.5, 2) breaks a piece again in rebreak_min..max (3-4), at most 3 pieces a
+  blast and none while 128 stand, up to vr_geomod_door_levels (3) breaks. Solid pieces: SOLID_BBOX + vr_rigid 2 (players
+  and monsters stopped, a player steps onto low ones, rockets burst, nails/shots hit); mass = volume x
+  vr_geomod_door_density x material (wood 1, metal 3, stone/brick/rock 4.4). The last level's pieces and any under
+  vr_geomod_door_bit_small (12 u) are debris: SOLID_NOT, Box3D-colliding with world and movers only, fading after
+  vr_geomod_door_bit_fade (4 s). Impulse-only rebreaks (a fall, a hard hit) are not done: blasts only.
+- **Cost**: a piece's model ~0.6 ms to build; a door's break was 12-14 ms. Now the models are made ahead, one a frame
+  (a breakable door's first-break pieces once the map runs; a solid piece's next-break pieces once it exists), and a
+  frame's breaks share one region computation (`frac::children`): the e1m1 double door's break measured 1.92 ms main
+  thread (headless, low-impact run; `geomoddoors: break N ms` under developer 1).
+- **Sound**: a door blown off stops its channels (svc_stopsound 0-7) before it goes inert.
+- **Test**: `Misc/quakevr/geomoddoors_test.sh` 15/0: phases rest, block (a player's box stopped by a piece), rocketbit
+  (a real rocket bursts on one), rebreak (3 broken, last level all debris), fade, sound/soundoff/soundcheck, loaded
+  (save/load keeps 47 pieces, all Box3D's). Screenshot sequence: scratch/gd2_shots.png (whole, break flash, at rest,
+  second break, debris gone).
+- **Not done**: `mp_test.py geomoddoors` still expects one body per leaf (its `same()` needs a per-piece match);
+  `solidLeaves` in frac duplicates box3d_mesh's hull0 walk (should become one helper).
