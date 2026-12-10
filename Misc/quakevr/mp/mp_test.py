@@ -7114,7 +7114,7 @@ def geomod(s):
     edit's pieces as they are) and ends the same; a late joiner C replays the whole history; B walks through the hole
     with his prediction never snapping (its corrections small); screenshots of the crater, host and B."""
     srv, a, b, ea, eb = join(s, listen=True, lag=PREDICT_LAG)  # (his prediction replays a round trip of moves)
-    a.cmd("god; notarget; vr_geomod 1")  # (the host's switch: the clients' own stay off, geomodflag)
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")  # (the host's switch: the clients' own stay off; protection off, a rule: the big blast needs a hole, geomodprotect)
     ok, line = geomod_verdict(s, a, "vr_geomodx_test find", "geomodx_find")
     s.check("the host finds e1m1's walls to blast", ok, line)
     for phase in ("find", "carve"):

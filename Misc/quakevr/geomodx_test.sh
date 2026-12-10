@@ -26,10 +26,10 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
 R="vr_menu_row vr_blastkind_rocket vr_blastkind_ad_other vr_blastmat vr_blastmat_metal vr_blastmat_dirt"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T det1;map e1m1;wait15;god;notarget;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T det1;map e1m1;wait15;god;notarget;\
 impulse 9;$T det2;$T plan;$T rocket;wait240;$T rocketcheck;$T big;$T off;$T budget;wait5;$T rubble;wait600;\
 $T rubblegone;vr_blastmat 1;map e1m1;wait15;god;notarget;$T classify;$T kinds;$T material;\
-echo geomodx_menu off;vr_geomod 0;$R;echo geomodx_menu on;vr_geomod 1;vr_blastmat 0;$R;echo geomodx_menu mat;vr_blastmat 1;$R;\
+echo geomodx_menu off;vr_geomod 0;$R;echo geomodx_menu on;vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;$R;echo geomodx_menu mat;vr_blastmat 1;$R;\
 vr_menu_slider_step vr_blastkind_rocket 1;vr_menu_slider_step vr_blastmat_metal 1;\
 vr_menu_slider_step vr_blastkind_rocket -1;vr_menu_slider_step vr_blastmat_metal -1;\
 echo geomodx_menu done;toggleconsole;quit" \
@@ -53,7 +53,7 @@ check $(grep -q 'vr_menu_slider_step: vr_blastkind_rocket "1.05"' <<<"$log" && e
 check $(grep -q 'vr_menu_slider_step: vr_blastmat_metal "0.55"' <<<"$log" && echo 1 || echo 0) "menu: the Metal slider sets vr_blastmat_metal (0.55)"
 # AD support: Arcane Dimensions' own radius damage (ad_T_RadiusDamage) on ad_crucial.
 adlog=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
-	-Script "vr_geomod 1;vr_campaign_native ad;wait30;map ad_crucial;wait180;god;notarget;$T ad;vr_menu_path_check maps/vrcalibration.map;toggleconsole;quit" \
+	-Script "vr_geomod 1;vr_geomod_protect 0;vr_campaign_native ad;wait30;map ad_crucial;wait180;god;notarget;$T ad;vr_menu_path_check maps/vrcalibration.map;toggleconsole;quit" \
 	-Filter "^geomodx|^menu paths|menu_paths.txt|MENU PATHS|Host_Error|SV_Error" -QuitOn "^menu paths: " -Timeout 300 2>&1 | tr -d '\r')
 echo "$adlog" | grep -a "^geomodx: \|FAIL\|^menu paths\|menu_paths.txt\|MENU PATHS\|Host_Error\|SV_Error"
 expect_verdict "$adlog" "geomodx_ad" "vr_geomodx_test ad (AD's radius damage carves)"

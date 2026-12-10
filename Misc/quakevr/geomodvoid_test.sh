@@ -15,7 +15,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
-FRESH="wait15;god;notarget;vr_geomod 1"
+FRESH="wait15;god;notarget;vr_geomod 1;vr_geomod_protect 0" # (geomodprotect off: the dig ends on bedrock, not a core)
 S=""
 ids=()
 for d in px nx py ny up down; do S="${S}map e1m1;$FRESH;$T dig $d;"; ids+=("dig_$d"); done
