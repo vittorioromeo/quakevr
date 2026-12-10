@@ -38,6 +38,7 @@
 #include "vr_axestick.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_main.hpp"
+#include "vr_svtickprof.h"
 #include "vr_modelmetadata.hpp"
 #include "vr_physsound.hpp"
 #include "vr_profile.hpp"
@@ -1914,6 +1915,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     printVersion();
     if (host_frametime > 0.0)
     {
+        const SvProfNamedScope prof("navfollow serverFrame");
         nav::countFrame(); // (the navmesh's pool jobs land on a fixed server frame: counted here, rigid bodies or not)
         navfollow::serverFrame(); // (vr_nav_follow: each following player's path, sent him when it changes)
     }
@@ -1939,9 +1941,11 @@ extern "C" void VR_PhysicsFrameEnd(void)
         strikeTestFrame();      // (vr_prop_strike_test under way: the hand's next move)
         portalSleepTestFrame(); // (vr_physics_portal_sleep_test under way: the last step's copies, the next phase)
         gunShapesTestFrame();   // (vr_physics_gun_shapes_test under way: the gun's copy)
+        const SvProfNamedScope prof("nav serverFrame");
         nav::serverFrame(); // (the props' marks on the navmesh: their rests looked at, their tiles' rebuilds joined)
     }
     QVR_PROFILE("box3d");
+    const SvProfNamedScope prof("box3d (frame scope)");
     if (!world || world->map != sv.worldmodel || world->generation != worldGeneration() ||
         world->m2u != units::metresToUnits() || !meshCurrent(sv.worldmodel, world->m2u, world->mesh) ||
         world->levelCell != levelCell()) // (geomodbox3d: vr_box3d_level_chunk changed)

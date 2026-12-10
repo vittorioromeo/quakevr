@@ -41,6 +41,7 @@
 #include "vr_lines.hpp"
 #include "vr_navshaft.hpp"
 #include "vr_geomod.hpp"
+#include "vr_svtickprof.h"
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -2035,10 +2036,22 @@ za::U64 dueIn(float frames)
 
 // A props' batch's landing frames: a class's first (the map's props at its start, all its tiles' rebuilds at once: up
 // to 0.5 s of the whole pool on ad_tears) vr_nav_job_frames_first, the rest vr_nav_job_frames (0: when done, both).
-float batchFrames(bool first)
+// A batch with tiles a carve reached (geomodquest4): vr_nav_job_frames_carve more, and vr_nav_job_frames_carve_tile
+// more a carved tile: those are built from the carved world, 16-20 ms a tile on the Quest's pool, which the blast's own
+// jobs keep busy (at 3 frames the main thread waited 16-150 ms for them). The batch's tiles alone decide it: the same
+// on every machine.
+float batchFrames(bool first, int carvedTiles)
 {
     const float frames = vr_nav_job_frames.value;
-    return frames >= 1.f && first ? za::max(frames, vr_nav_job_frames_first.value) : frames;
+    if (frames < 1.f)
+    {
+        return frames;
+    }
+    const float carve = carvedTiles > 0
+                            ? za::max(vr_nav_job_frames_carve.value, 0.f) +
+                                  za::max(vr_nav_job_frames_carve_tile.value, 0.f) * static_cast<float>(carvedTiles)
+                            : 0.f;
+    return (first ? za::max(frames, vr_nav_job_frames_first.value) : frames) + carve;
 }
 
 // A class's build's landing frames: vr_nav_build_frames, one more per vr_nav_build_frames_tris of the map's triangles
@@ -3318,7 +3331,7 @@ void startObstacleBatch(NavClass& c, int ci, double now)
     }
     c.obsAt      = now + static_cast<double>(za::max(vr_nav_prop_batch.value, 0.f));
     c.obsPending = true;
-    c.obsDue     = dueIn(batchFrames(c.obsBatches == 0));
+    c.obsDue     = dueIn(batchFrames(c.obsBatches == 0, c.obsCarveTiles));
     ++c.obsBatches;
     const auto i = static_cast<za::SizeT>(ci);
     c.obsJob     = jobs::async([i]() { runObstacleBatch(navState.classes[i]); });
@@ -3404,8 +3417,15 @@ int obstaclesPending()
 // The movers' and the props' tick, and the props' batches (main thread).
 void tickWorld()
 {
-    refreshMovers();
-    refreshCarve();
+    {
+        const SvProfNamedScope prof("nav refreshMovers");
+        refreshMovers();
+    }
+    {
+        const SvProfNamedScope prof("nav refreshCarve");
+        refreshCarve();
+    }
+    const SvProfNamedScope prof("nav pollObstacles");
     pollObstacles(sv.qcvm.time);
 }
 
@@ -3694,8 +3714,8 @@ void info_f()
         jobClock.waits,
         jobClock.waitMs,
         jobClock.worstWaitMs,
-        static_cast<double>(batchFrames(false)),
-        static_cast<double>(batchFrames(true)),
+        static_cast<double>(batchFrames(false, 0)),
+        static_cast<double>(batchFrames(true, 0)),
         static_cast<double>(buildFrames(navState.geo)),
         static_cast<int>(navState.geo.walkable.size()));
 }
