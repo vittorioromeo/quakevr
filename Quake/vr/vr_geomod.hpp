@@ -25,17 +25,25 @@
 #include "Zancle/Container/Vector.hpp"
 
 struct texture_s; // (gl_model.h)
+struct qmodel_s;  // (gl_model.h)
 
 namespace qvr::geomod
 {
 
-// The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, and bedrock (the void: left whole by
-// every carve, drawn darker).
+// The promoted pieces' brush groups (vr_brushes.hpp's Brush::group): breakable, bedrock (the void: left whole by
+// every carve, drawn darker), and the reinforced core (geomodprotect, "Protected progression" below: left whole, lit as
+// the rest).
 inline constexpr int         worldGroup   = 0x47454f00;
 inline constexpr int         bedrockGroup = 0x47454f01;
+inline constexpr int         coreGroup    = 0x47454f02;
 [[nodiscard]] constexpr bool isWorldPiece(int group)
 {
-    return group == worldGroup || group == bedrockGroup;
+    return group == worldGroup || group == bedrockGroup || group == coreGroup;
+}
+// A piece no carve cuts (vr_deform.cpp's cut leaves it whole).
+[[nodiscard]] constexpr bool isUncarvable(int group)
+{
+    return group == bedrockGroup || group == coreGroup;
 }
 
 // The most promoted boxes a map holds (a carve past them is refused).
@@ -46,6 +54,7 @@ struct PromoteStats
     int    promoted = 0;   // world brushes met (each made as pieces, or already promoted there)
     int    pieces   = 0;   // runtime brushes made
     int    bedrock  = 0;   // ... of which bedrock
+    int    core     = 0;   // ... of which reinforced core (geomodprotect)
     int    sky      = 0;   // world brushes left as they are (the sky's)
     double ms       = 0.0; // the main thread's (over its frames)
     int    frames   = 1;   // the frames its brushes took (advance)
@@ -110,9 +119,49 @@ void                      restoreAfterLoad();
 // named, else the built-in rock (rockName: a dark tileable stone made at load, no id asset; mipmapped, with the
 // world's normal map from its heights). rockTexture: the built-in for the brushes' models (vr_brushes_model.cpp's
 // worldTexture: a name no map has), uploaded when the texture manager lacks it; null for another name.
+// coreName: the reinforced core's built-in (geomodprotect: riveted steel plates, blue-grey, made the same way), which
+// rockTexture gives too.
 inline constexpr const char* rockName = "qvrbedrock";
+inline constexpr const char* coreName = "qvrsteelcore";
 [[nodiscard]] const char*    bedrockTexture();
 [[nodiscard]] ::texture_s*   rockTexture(const char* name);
+
+// Protected progression (geomodprotect, his words 2026-12-10: "geometry within distance of those elements ... has a
+// destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";
+// vr_geomod_protect, on by default; World > Destructible World). The map's progression elements (protectZones: key
+// doors, secret doors, lifts and trains with the whole of the way they go, buttons, the episode and boss gates) each
+// make a zone: its box grown by vr_geomod_protect_radius. A breakable world brush's part inside a zone carves only to
+// vr_geomod_protect_depth under the brush's ORIGINAL faces toward open space (sampled as the classification samples);
+// past that is the reinforced core: its own pieces (coreGroup, coreName's look), never cut, saved and sent as the
+// others. A wall thinner than twice the depth keeps a core at a smaller depth (halved until one is left; a wall too
+// thin even for that is all core, its faces as they were). So a blast strips the surface layer and never opens a hole
+// there. The zones come from the world model's entity lump (its classnames and keys, the submodels' boxes): the same on
+// a server and on a remote client replaying the carve. The movers themselves are brush models, never carved.
+enum class ProtectKind : int
+{
+    KeyDoor,    // func_door with a key (spawnflags 8 gold, 16 silver; AD's customkey), its slide included
+    SecretDoor, // func_door_secret, grown by its size (its slide back and aside)
+    Lift,       // func_plat, its way down ("height", else its height less 8)
+    Train,      // func_train, every path corner it stops at
+    Button,     // func_button, its press included
+    Gate,       // func_episodegate, func_bossgate
+    Count
+};
+[[nodiscard]] const char* protectKindName(ProtectKind k);
+struct ProtectZone
+{
+    glm::dvec3  lo{0.0}, hi{0.0}; // grown by the radius
+    ProtectKind kind{ProtectKind::KeyDoor};
+    int         model{0}; // its submodel (*N)
+};
+// The zones of `world` (null: none), each element's box grown by `radius` (main thread: the lump's parse).
+void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone>& out);
+// The zones this map's carves keep to now (empty with vr_geomod_protect 0), made on first use and again when the
+// settings change.
+[[nodiscard]] const za::Vector<ProtectZone>& protectedZones();
+// The self-test's probe: the world brush holding `p`, its kind, its faces toward open space, whether thin, the depth
+// its core is pushed in by (-1: none) and the zones it meets, on the console.
+void protectProbe(const glm::dvec3& p);
 
 // The visibility through the carve (vr_geomod_vis.cpp; the hooks: SV_FatPVS, PF_newcheckclient, R_ChooseVis and
 // SV_WriteEntitiesToClient through vr_api_content.h / vr_api_render.h). Its openings (the boxes that meet), their open

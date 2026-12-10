@@ -4,6 +4,7 @@
 // sunk between them, over value-noise fBm (the grain); a dark grey-brown, put in the Quake palette (no fullbright
 // colour), mipmapped, with the normal map the world's textures get from their heights (the cracks deepest). Laid as the
 // world lays a texture (a texel a unit, Quake's default axes): its 128 repeat every 128 units, unstretched on a cut.
+// The reinforced core's (geomodprotect: coreName) is made the same way: riveted blue-grey steel plates (steelColour).
 
 #include "q_types.h"
 #include "q_stdinc.h"
@@ -27,15 +28,17 @@ namespace qvr::geomod
 namespace
 {
 
-constexpr int         rockSize   = 128; // texels a side (a texel a unit on the faces)
-constexpr int         rockCells  = 4;   // blocks across it (Worley's grid)
-constexpr const char* rockGlName = "qvrgeomod:bedrock";
+constexpr int         rockSize    = 128; // texels a side (a texel a unit on the faces)
+constexpr int         rockCells   = 4;   // blocks across it (Worley's grid)
+constexpr const char* rockGlName  = "qvrgeomod:bedrock";
+constexpr const char* steelGlName = "qvrgeomod:core"; // (geomodprotect)
 
 struct Rock
 {
     za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out: vr_ladders.cpp's)
 };
-Rock rock; // seat-shared: the renderer's texture (one for every seat)
+Rock rock;  // seat-shared: the renderer's texture (one for every seat)
+Rock steel; // seat-shared: the reinforced core's (geomodprotect), the same
 
 [[nodiscard]] za::U32 rockHash(int x, int y, za::U32 seed)
 {
@@ -146,13 +149,65 @@ void rockColour(int x, int y, double rgb[3])
     rgb[2] = lum * 140.0;
 }
 
-// The palette's nearest colour among its greys and browns (rows 0, 1, 7 and 10: no hue speckle, no fullbright).
-[[nodiscard]] za::U8 nearestIndex(const double rgb[3])
+// The reinforced core's colour at texel (x, y) (geomodprotect): riveted steel plates, blue-grey -- two rows of plates
+// 64 by 64 a side, the second row's offset by half a plate; dark seams, each plate's edge bevelled (lit from the top
+// left), a line of rivets round it, brushed streaks along it, its own tone, a little rust in the seams and round the
+// rivets. Tiles at 128.
+void steelColour(int x, int y, double rgb[3])
 {
-    constexpr int rows[4] = {0, 1, 7, 10};
-    int           best    = 0;
-    double        bestD   = 1e30;
-    for (int k = 0; k < 64; ++k)
+    constexpr int plate = 64;
+    const int     row   = y / plate;
+    const int     px = ((x + (row % 2) * plate / 2) % rockSize) % plate, py = y % plate;
+    const int     id = row * 4 + ((x + (row % 2) * plate / 2) % rockSize) / plate;
+    const double  e  = za::min(za::min(px, plate - 1 - px), za::min(py, plate - 1 - py));
+    const double  u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
+    const double  streak = rockFbm(wrap01(u * 0.125 + 0.37 * id), v, 16, 128, 404u) - 0.5;
+    const double  grime  = rockFbm(u, v, 4, 32, 505u);
+    double        lum    = 0.56 + (rockRand(id, 0, 61u) - 0.5) * 0.10 + 0.10 * streak;
+    // The bevel: lighter on the plate's top and left edges, darker on its bottom and right.
+    if (e < 3.0)
+    {
+        const bool lit = (px < 3 && px <= py) || (py < 3 && py < px);
+        lum += lit ? 0.16 : -0.16;
+    }
+    // The rivets: every 14 texels along a line 6 in from the edge; a dome lit from the top left.
+    double rivet = 0.0;
+    for (int k = 0; k < 5; ++k)
+    {
+        const double along   = 4.0 + k * 14.0;
+        const double c[4][2] = {{along, 6.0}, {along, plate - 7.0}, {6.0, along}, {plate - 7.0, along}};
+        for (const auto& p : c)
+        {
+            const double dx = px - p[0], dy = py - p[1], d = za::sqrt(dx * dx + dy * dy);
+            if (d < 2.4)
+            {
+                rivet = za::max(rivet, 1.0 - d / 2.4);
+                lum   = 0.62 + 0.25 * (-(dx + dy) / 3.4) * (1.0 - d / 2.4) + 0.12 * (1.0 - d / 2.4);
+            }
+            else if (d < 3.4)
+            {
+                lum -= 0.10 * (3.4 - d); // (its shadow ring)
+            }
+        }
+    }
+    if (e < 1.0)
+    {
+        lum = 0.12; // (the seam)
+    }
+    lum = za::clamp(lum, 0.05, 0.9);
+    // Rust: in the seams and round the rivets, where the grime is.
+    const double rust = za::clamp((grime - 0.55) / 0.2, 0.0, 1.0) * (e < 5.0 || rivet > 0.0 ? 0.8 : 0.25);
+    rgb[0]            = lum * (150.0 + 40.0 * rust);
+    rgb[1]            = lum * (160.0 - 30.0 * rust);
+    rgb[2]            = lum * (176.0 - 80.0 * rust);
+}
+
+// The palette's nearest colour among its rows `rows` (no fullbright: every row below 14).
+[[nodiscard]] za::U8 nearestIndex(const double rgb[3], const int* rows, int count)
+{
+    int    best  = 0;
+    double bestD = 1e30;
+    for (int k = 0; k < count * 16; ++k)
     {
         const int      i  = rows[k / 16] * 16 + k % 16;
         const unsigned c  = d_8to24table[i];
@@ -169,12 +224,13 @@ void rockColour(int x, int y, double rgb[3])
     return static_cast<za::U8>(best);
 }
 
-void makeRock()
+// A built-in texture made: `name`, each texel colour(x, y) put in the palette's `rows`.
+void makeTexture(Rock& r, const char* name, void (*colour)(int, int, double[3]), const int* rows, int rowCount)
 {
-    rock.storage.resize(sizeof(texture_t) + rockSize * rockSize);
-    texture_t* tx = reinterpret_cast<texture_t*>(rock.storage.data());
+    r.storage.resize(sizeof(texture_t) + rockSize * rockSize);
+    texture_t* tx = reinterpret_cast<texture_t*>(r.storage.data());
     *tx           = texture_t{};
-    q_strlcpy(tx->name, rockName, sizeof(tx->name));
+    q_strlcpy(tx->name, name, sizeof(tx->name));
     tx->width   = rockSize;
     tx->height  = rockSize;
     tx->type    = TEXTYPE_DEFAULT;
@@ -184,10 +240,45 @@ void makeRock()
         for (int x = 0; x < rockSize; ++x)
         {
             double rgb[3];
-            rockColour(x, y, rgb);
-            out[y * rockSize + x] = nearestIndex(rgb);
+            colour(x, y, rgb);
+            out[y * rockSize + x] = nearestIndex(rgb, rows, rowCount);
         }
     }
+}
+
+constexpr int rockRows[4]  = {0, 1, 7, 10};               // greys and browns: no hue speckle
+constexpr int steelRows[8] = {0, 1, 2, 5, 7, 10, 11, 13}; // greys, blue-greys, browns (the rust)
+
+// The built-in `r` (made at its first use: makeTexture's) as the texture manager's `glName`.
+[[nodiscard]] texture_t* builtin(Rock&       r,
+                                 const char* name,
+                                 const char* glName,
+                                 void (*colour)(int, int, double[3]),
+                                 const int* rows,
+                                 int        rowCount)
+{
+    if (r.storage.empty())
+    {
+        makeTexture(r, name, colour, rows, rowCount);
+    }
+    texture_t*   tx  = reinterpret_cast<texture_t*>(r.storage.data());
+    gltexture_t* glt = TexMgr_FindTexture(nullptr, glName);
+    if (!glt)
+    {
+        byte* texels = reinterpret_cast<byte*>(tx + 1);
+        glt          = TexMgr_LoadImage(nullptr,
+                                        glName,
+                                        rockSize,
+                                        rockSize,
+                                        SRC_INDEXED,
+                                        texels,
+                                        "",
+                                        reinterpret_cast<src_offset_t>(texels),
+                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+    }
+    tx->gltexture = glt;
+    return glt ? tx : nullptr;
 }
 
 } // namespace
@@ -211,32 +302,19 @@ const char* bedrockTexture()
 
 texture_t* rockTexture(const char* name)
 {
-    if (!name || q_strcasecmp(name, rockName))
+    if (!name)
     {
         return nullptr;
     }
-    if (rock.storage.empty())
+    if (!q_strcasecmp(name, rockName))
     {
-        makeRock();
+        return builtin(rock, rockName, rockGlName, rockColour, rockRows, 4);
     }
-    texture_t*   tx  = reinterpret_cast<texture_t*>(rock.storage.data());
-    gltexture_t* glt = TexMgr_FindTexture(nullptr, rockGlName);
-    if (!glt)
+    if (!q_strcasecmp(name, coreName))
     {
-        byte* texels = reinterpret_cast<byte*>(tx + 1);
-        glt          = TexMgr_LoadImage(nullptr,
-                                        rockGlName,
-                                        rockSize,
-                                        rockSize,
-                                        SRC_INDEXED,
-                                        texels,
-                                        "",
-                                        reinterpret_cast<src_offset_t>(texels),
-                                        TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+        return builtin(steel, coreName, steelGlName, steelColour, steelRows, 8);
     }
-    tx->gltexture = glt;
-    return glt ? tx : nullptr;
+    return nullptr;
 }
 
 } // namespace qvr::geomod
