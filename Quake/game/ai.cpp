@@ -1454,16 +1454,21 @@ void ai_walk (float dist)
 	// if(self.vr_shaft_walked) // QVR: put to its walk to leave a shaft from its stand: out, back to its stand
 	if (E (G->self)->vr_shaft_walked != 0.0f)
 	{
+		// reviewfix: 2 is VR_Shaft_Stand's own th_walk call still running (this its walk's first frame, nothing to
+		// leave): it walks on this frame, never stood again from inside that call (the stand/walk recursion
+		// 84dfe8b0ae deferred). Its root, a no-step frame read as out of the shaft, is VR_Shaft_Leave's (dist <= 0).
+		if (E (G->self)->vr_shaft_walked == 2.0f && E (G->self)->stl_state != G->TRUE_)
+		{
+			return;
+		}
 		// self.vr_shaft_walked = 0;
 		game::self ().set (&qfields::vr_shaft_walked, 0.0f);
 		// if(self.stl_state != STL_ALERT)
 		if (E (G->self)->stl_state != G->TRUE_)
 		{
 			// self.th_stand();
-			// QVR: don't call th_stand directly: ai_stand -> VR_Shaft_Stand -> th_walk -> ai_walk
-			// recursed endlessly (stack overflow) when VR_Shaft_Leave can't move (dist <= 0).
-			game::self ().set (&qfields::think, E (G->self)->th_stand);
-			game::self ().set (&qfields::nextthink, G->time + 0.1f);
+			QCALLD (E (G->self)->th_stand);
+			// return;
 			return;
 		}
 		// if(VR_Stealth_Walk(dist)) // QVR: Alert: walking to what it noticed, or back to its post (vr_stealth.qc)

@@ -376,7 +376,25 @@ void dropContext(const za::String& base)
     }
 }
 
-// The note's name: notes/<map>_<date>_<time>, as Ironwail names screenshots; and the time, written.
+[[nodiscard]] bool fileExists(const za::String& path, long* size = nullptr)
+{
+    FILE* f = fopen(path.cStr(), "rb");
+    if (!f)
+    {
+        return false;
+    }
+    if (size)
+    {
+        fseek(f, 0, SEEK_END);
+        *size = ftell(f);
+    }
+    fclose(f);
+    return true;
+}
+
+// The note's name: notes/<map>_<date>_<time>, as Ironwail names screenshots; and the time, written. A second note in
+// the same second (the last one's name, or a note's .txt already there) gets _2, _3...: never another's files
+// overwritten (reviewfix).
 void newBase(za::String& when)
 {
     const time_t now = time(nullptr);
@@ -384,7 +402,13 @@ void newBase(za::String& when)
     strftime(stamp, sizeof(stamp), "%Y-%m-%d_%H-%M-%S", localtime(&now));
     const za::String dir = za::String{com_gamedir} + "/notes";
     Sys_mkdir(dir.cStr());
-    baseName = dir + "/" + (cl.mapname[0] ? cl.mapname : "menu") + "_" + stamp;
+    const za::String stem = dir + "/" + (cl.mapname[0] ? cl.mapname : "menu") + "_" + stamp;
+    za::String       base = stem;
+    for (int n = 2; n < 100 && (base == baseName || fileExists(base + ".txt")); ++n)
+    {
+        base = stem + va("_%d", n);
+    }
+    baseName = base;
     char text[64];
     strftime(text, sizeof(text), "%Y-%m-%d %H:%M:%S", localtime(&now));
     when = text;
@@ -502,6 +526,8 @@ void stop()
     device    = 0;
     recording = false;
     viaTone   = false;
+    menuNoteTitle.clear(); // (a menu note's tag ends with it: a later ordinary note is no menu note -- reviewfix)
+    menuNoteContext.clear();
     shotDone(); // (a note let go before its screenshot: its line still printed)
 
     const double seconds = static_cast<double>(samples.size()) / rate;
@@ -756,22 +782,6 @@ struct NoteTest
 };
 // seat-shared: the test's
 NoteTest noteTest;
-
-[[nodiscard]] bool fileExists(const za::String& path, long* size = nullptr)
-{
-    FILE* f = fopen(path.cStr(), "rb");
-    if (!f)
-    {
-        return false;
-    }
-    if (size)
-    {
-        fseek(f, 0, SEEK_END);
-        *size = ftell(f);
-    }
-    fclose(f);
-    return true;
-}
 
 [[nodiscard]] za::String readFile(const za::String& path)
 {
@@ -1034,6 +1044,10 @@ void startMenuNote(const char* title, const char* lines)
             flashUntil = realtime + flashSeconds;
         }
         return;
+    }
+    if (recording)
+    {
+        return; // (an ordinary note up: it stays an ordinary one, untagged -- reviewfix)
     }
     menuNoteContext.clear();
     menuNoteTitle.clear();

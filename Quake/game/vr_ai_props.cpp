@@ -564,15 +564,9 @@ float VR_Shaft_Leave (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Leave);
-	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	float yaw, t0;
-	// if(dist <= 0 || !(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
-	t0 = dist <= 0.0f;
-	if (!QI (t0))
-	{
-		t1 = !(float)((int)self->flags & (int)G->FL_MONSTER_);
-	}
-	if ((t0 || t1) || !(float)((int)self->flags & (int)G->FL_ONGROUND_))
+	// if(!(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
+	if (!((int)self->flags & (int)G->FL_MONSTER_) || !((int)self->flags & (int)G->FL_ONGROUND_))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -589,6 +583,14 @@ float VR_Shaft_Leave (Ent self, float dist)
 	self.set (&qfields::ideal_yaw, yaw);
 	// ChangeYaw();
 	bi::ChangeYaw ();
+	// reviewfix: a frame with no step (dist <= 0: the zombie's and the Shalrath's walks begin on ai_walk(0)) is still a
+	// leave, turned to the way out, so TRUE: FALSE read as "out of the shaft" in ai_walk sent it back to its stand while
+	// still in the shaft, and VR_Shaft_Stand straight back to its walk (a stand/walk loop that never left: the stack
+	// overflow 84dfe8b0ae deferred). Its walk's next frame steps out.
+	if (dist <= 0.0f)
+	{
+		return G->TRUE_;
+	}
 	// if(walkmove(yaw, dist)) { return TRUE; }
 	t0 = bi::walkmove (yaw, dist) != 0.0f;
 	if (QI (t0))
@@ -644,10 +646,21 @@ float VR_Shaft_Stand ()
 		// return FALSE;
 		return 0.0f;
 	}
-	// self.vr_shaft_walked = 1;
-	game::self ().set (&qfields::vr_shaft_walked, 1.0f);
+	// reviewfix: never re-entered through its own th_walk (a mod's th_walk that is a stand: ai_stand -> here -> th_walk
+	// -> ai_stand ... the stack): .vr_shaft_walked is 2 while that call runs (the field, not a C++ static: a Host_Error's
+	// longjmp leaves nothing stale past the map), and the inner stand stands as usual. ai_walk leaves a 2 alone.
+	if (E (G->self)->vr_shaft_walked == 2.0f)
+	{
+		return 0.0f;
+	}
+	game::self ().set (&qfields::vr_shaft_walked, 2.0f);
 	// self.th_walk();
 	QCALLD (E (G->self)->th_walk);
+	// self.vr_shaft_walked = 1; (after its walk's first frame: from now on its walk stands it again once out)
+	if (E (G->self)->vr_shaft_walked == 2.0f)
+	{
+		game::self ().set (&qfields::vr_shaft_walked, 1.0f);
+	}
 	// return TRUE;
 	return G->TRUE_;
 }

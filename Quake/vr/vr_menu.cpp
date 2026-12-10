@@ -9254,7 +9254,10 @@ extern "C" void VR_Menu_Draw()
     {
         // A menu note recording: the status line in the help box's place -- what is being recorded, the ways to stop
         // it, and the recorder's own save at 3:00 (the menu is inert meanwhile, VR_Menu_Key).
-        drawHelp(va("Recording note: %s. Enter, a click or the trigger stops it; a note saves on its own at 3:00.", target));
+        drawHelp(
+            va("Recording note: %s. Enter, a click or the trigger stops it (Esc too, then goes back); a note saves on "
+               "its own at 3:00.",
+               target));
     }
     else if (cursor < n && rowSelected)
     {
@@ -9283,14 +9286,20 @@ extern "C" void VR_Menu_Draw()
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
     // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
-    // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own).
-    if (qvr::voicenotes::recordingNow())
+    // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own). Escape (and the other back
+    // keys) always work: they save the note too, then go back as ever. An ordinary note (+voicenote, the off hand at
+    // the mouth) never holds the menu up (reviewfix).
+    if (qvr::voicenotes::menuNoteTarget())
     {
-        if (repeat == 0 && (key == K_ENTER || key == K_KP_ENTER || key == K_MOUSE1 || key == K_ABUTTON))
+        const bool back = key == K_ESCAPE || key == K_BBUTTON || key == K_MOUSE2 || key == K_MOUSE4;
+        if (back || (repeat == 0 && (key == K_ENTER || key == K_KP_ENTER || key == K_MOUSE1 || key == K_ABUTTON)))
         {
             qvr::voicenotes::stopMenuNote();
         }
-        return;
+        if (!back)
+        {
+            return;
+        }
     }
     if (ui().page == pageIndex(pageSearch))
     {
