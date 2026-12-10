@@ -7,7 +7,11 @@
 #         a save and its load: loadcheck: the same flood (its hash), settled, a point under the surface still water;
 #         dry, drycheck: a wall with no liquid near blasted: the floods as they were;
 #         blast slime 2, settle, swim, swimcheck, hurt, hurtcheck: a slime pool's wall (two blasts: room for him),
-#         flooded with slime, he swims in it and (god mode off) it hurts him.
+#         flooded with slime, he swims in it and (god mode off) it hurts him;
+#         blast slime edge, settle, meshcheck: a slime pool's edge hit from above through the floor (his 2026-12-10
+#         shot); meshcheck (after the water's settle and its load too): the liquids' wave mesh holds the flood's
+#         surface as the pool's own (texture coordinates its template's, no shore left at the gone wall, a shore at
+#         the crater's, the flood's models left out), a surface over all the crater's liquid, no carved point dry.
 #         (protection on, the default: the water wall is in a zone (geomodprotect): its flood meets the core's seams)
 #   e1m1  blast water lip, lipcheck (vr_geomod_protect 0: a tunnel through to the lower room, which a zone's core never
 #         lets open): the flood held at the lip.
@@ -17,13 +21,14 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodwater_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T swim;$T swimcheck;\
-save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T dry;$T drycheck;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T meshcheck;$T swim;$T swimcheck;\
+save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
+$T blast slime edge;$T settle;$T meshcheck;\
 vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in blast settle swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do
+for p in blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
 # (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)

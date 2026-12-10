@@ -42,6 +42,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_water.hpp"
 #include "vr_geomod_water.hpp"
 
 namespace qvr::geomodwater
@@ -197,6 +198,9 @@ struct State
     za::UniquePtr<Job>  job; // the working out on the pool (null: none)
     jobs::Future<void>  done;
     double              gatherMs = 0.0;
+    // (geomodwater2) the wave mesh's view of the surfaces (meshFaces): changed with them; the rises numbered anew
+    za::U32 meshGen = 0, meshEpoch = 0;
+    int     settledRises = 0;
 };
 State state; // seat-shared: the carved world's floods (one world: the server's, or a remote client's replica)
 
@@ -233,6 +237,9 @@ void reset()
     state.serial  = 0;
     state.boxes   = 0;
     state.st      = Stats{};
+    state.meshGen++;
+    state.meshEpoch++;
+    state.settledRises = 0;
 }
 mem::Reset serverWorldReset{"geomodwater", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
 mem::Reset clientStateReset{"geomodwater replica",
@@ -572,6 +579,11 @@ void lookOf(const qmodel_t* world, const glm::dvec3& p, Source& s)
     return static_cast<int>(j.sources.size()) - 1;
 }
 
+[[nodiscard]] bool riseDone(const Rise& r, double now)
+{
+    return r.settled || now - r.t0 >= riseSeconds;
+}
+
 [[nodiscard]] double riseHeight(const Rise& r, double now)
 {
     if (r.settled)
@@ -645,19 +657,68 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
     frags = ZA_MOVE(out);
 }
 
-// The flooded cell at p for a surface at `level` (its own, else a neighbour's below it), or null.
-[[nodiscard]] bool floodedFor(const Job& j, const glm::dvec3& p, double level, za::U64& key)
+// (geomodwater2) A flooded cell for a surface at `level` that the fragment `w` (at z, just under it) lies over: one of
+// the cells its outline crosses, at its height or the one below -- the carved outline filled, not the cells' middles
+// (a sliver along a crater's slanted wall, a fragment whose middle is over solid, was left out). The first found (the
+// cells in order), else none.
+[[nodiscard]] bool floodedUnder(const Job& j, const Winding& w, double z, double level, za::U64& key)
 {
-    const glm::ivec3 c = cellOf(p);
+    glm::dvec3 lo{1e30}, hi{-1e30};
+    for (const glm::dvec3& q : w)
+    {
+        lo = glm::min(lo, q);
+        hi = glm::max(hi, q);
+    }
+    const glm::ivec3 a = cellOf(glm::dvec3{lo.x, lo.y, z}), b = cellOf(glm::dvec3{hi.x, hi.y, z});
     for (int dz = 0; dz >= -1; --dz)
     {
-        for (int k = 0; k < 5; ++k)
+        for (int x = a.x; x <= b.x; ++x)
         {
-            const int  dx = k == 1 ? 1 : k == 2 ? -1 : 0, dy = k == 3 ? 1 : k == 4 ? -1 : 0;
-            const auto it = j.cells.find(keyOf(c.x + dx, c.y + dy, c.z + dz));
-            if (it != j.cells.end() && za::fabs(j.sources[it->second.source].level - level) < 0.01)
+            for (int y = a.y; y <= b.y; ++y)
             {
-                key = it->first;
+                const auto it = j.cells.find(keyOf(x, y, a.z + dz));
+                if (it == j.cells.end() || za::fabs(j.sources[it->second.source].level - level) >= 0.01)
+                {
+                    continue;
+                }
+                Winding in = w; // (its part over the cell's square)
+                brushes::detail::clipWinding(in, glm::dvec3{-1.0, 0.0, 0.0}, -x * cell);
+                brushes::detail::clipWinding(in, glm::dvec3{1.0, 0.0, 0.0}, (x + 1) * cell);
+                brushes::detail::clipWinding(in, glm::dvec3{0.0, -1.0, 0.0}, -y * cell);
+                brushes::detail::clipWinding(in, glm::dvec3{0.0, 1.0, 0.0}, (y + 1) * cell);
+                if (in.size() >= 3 && area(in) > 0.01)
+                {
+                    key = it->first;
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// Whether two fragments at one height share a piece of an edge (0.1 long or more): one sheet across them.
+[[nodiscard]] bool shareEdge(const Winding& a, const Winding& b)
+{
+    for (za::SizeT i = 0; i < a.size(); ++i)
+    {
+        const glm::dvec2 p{a[i]}, q{a[(i + 1) % a.size()]};
+        const double     len = glm::length(q - p);
+        if (len < 0.1)
+        {
+            continue;
+        }
+        const glm::dvec2 d = (q - p) / len, nrm{-d.y, d.x};
+        for (za::SizeT k = 0; k < b.size(); ++k)
+        {
+            const glm::dvec2 r{b[k]}, s{b[(k + 1) % b.size()]};
+            if (za::fabs(glm::dot(r - p, nrm)) > 0.02 || za::fabs(glm::dot(s - p, nrm)) > 0.02)
+            {
+                continue;
+            }
+            const double t0 = glm::dot(r - p, d), t1 = glm::dot(s - p, d);
+            if (za::min(len, za::max(t0, t1)) - za::max(0.0, za::min(t0, t1)) >= 0.1)
+            {
                 return true;
             }
         }
@@ -731,6 +792,7 @@ void makeSurfaces(Job& j)
         {
             continue;
         }
+        za::Vector<Winding> cands; // the carved section's fragments at that height
         for (const Piece* const pbp : j.promo.all)
         {
             const Piece&      pb  = *pbp;
@@ -814,27 +876,51 @@ void makeSurfaces(Job& j)
                 }
                 for (Winding& w : frags)
                 {
-                    if (w.size() < 3 || w.size() > 40 || area(w) < 0.25)
+                    if (w.size() >= 3 && w.size() <= 64 && area(w) >= 0.05)
                     {
-                        continue;
-                    }
-                    glm::dvec3 mid{0.0};
-                    for (glm::dvec3& q : w)
-                    {
-                        q.z = level; // (drawn at the surface itself)
-                        mid += q;
-                    }
-                    mid /= static_cast<double>(w.size());
-                    za::U64 key = 0;
-                    if (floodedFor(j, glm::dvec3{mid.x, mid.y, z}, level, key))
-                    {
-                        Surface s;
-                        s.w   = ZA_MOVE(w);
-                        s.key = key;
-                        j.surfaces.pushBack(ZA_MOVE(s));
+                        cands.pushBack(ZA_MOVE(w));
                     }
                 }
             }
+        }
+        // (geomodwater2) Kept: the fragments over a flooded cell, and those sharing an edge with a kept one (the
+        // carved section at that height joined to the flood: one sheet, no gap where a crater's wall slants).
+        za::Vector<za::U64> keys(cands.size(), 0);
+        za::Vector<char>    kept(cands.size(), 0);
+        for (za::SizeT c = 0; c < cands.size(); ++c)
+        {
+            kept[c] = floodedUnder(j, cands[c], z, level, keys[c]) ? 1 : 0;
+        }
+        for (bool grew = true; grew;)
+        {
+            grew = false;
+            for (za::SizeT c = 0; c < cands.size(); ++c)
+            {
+                for (za::SizeT o = 0; o < cands.size() && !kept[c]; ++o)
+                {
+                    if (kept[o] && shareEdge(cands[c], cands[o]))
+                    {
+                        kept[c] = 1;
+                        keys[c] = keys[o];
+                        grew    = true;
+                    }
+                }
+            }
+        }
+        for (za::SizeT c = 0; c < cands.size(); ++c)
+        {
+            if (!kept[c])
+            {
+                continue;
+            }
+            Surface s;
+            s.w = ZA_MOVE(cands[c]);
+            for (glm::dvec3& q : s.w)
+            {
+                q.z = level; // (drawn at the surface itself)
+            }
+            s.key = keys[c];
+            j.surfaces.pushBack(ZA_MOVE(s));
         }
     }
 }
@@ -1195,6 +1281,8 @@ void apply(Job& j)
     {
         state.rises.clear();
         old.clear();
+        state.meshEpoch++;
+        state.settledRises = 0;
     }
     state.sources = ZA_MOVE(j.sources);
     state.cells   = ZA_MOVE(j.cells);
@@ -1294,6 +1382,7 @@ void apply(Job& j)
     state.st.jobMs    = j.ms;
     state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
     state.st.gatherMs = state.gatherMs;
+    state.meshGen++;
 }
 
 // The floods worked out again when the carved world changed (not while a promote is under way: its pieces hidden), on
@@ -1492,9 +1581,6 @@ void upload(FloodModel& fm)
     const float lu = (static_cast<float>(r->lmxy[fm.slot * 2]) + 0.5f * QVR_BRUSH_SLOT_LMW) / static_cast<float>(r->lmwidth);
     const float            lv = (static_cast<float>(r->lmxy[fm.slot * 2 + 1]) + 0.5f * QVR_BRUSH_SLOT_LMH) /
                                 static_cast<float>(r->lmheight);
-    const texture_t*       t  = b.textures.empty() ? nullptr : b.textures[0];
-    const float            tw = t && t->width ? static_cast<float>(t->width) : 64.f;
-    const float            th = t && t->height ? static_cast<float>(t->height) : 64.f;
     bmodel_draw_indirect_t cmd{};
     cmd.firstIndex    = static_cast<GLuint>(firstIndex);
     cmd.instanceCount = 1;
@@ -1507,8 +1593,10 @@ void upload(FloodModel& fm)
             const float* v  = b.vertexes[b.edges[static_cast<za::SizeT>(se)].v[0]].position;
             glvert_t     gv{};
             VectorCopy(v, gv.pos);
-            gv.st[0]  = (DotProduct(v, s.texinfo->vecs[0]) + s.texinfo->vecs[0][3]) / tw;
-            gv.st[1]  = (DotProduct(v, s.texinfo->vecs[1]) + s.texinfo->vecs[1][3]) / th;
+            // (geomodwater2) a liquid's as the map's own (r_brush.c: a warped face's coordinates repeat every 128
+            // units, without the texinfo's offset): the same scale and alignment as the pool's
+            gv.st[0]  = DotProduct(v, s.texinfo->vecs[0]) / 128.f;
+            gv.st[1]  = DotProduct(v, s.texinfo->vecs[1]) / 128.f;
             gv.st[2]  = lu;
             gv.st[3]  = lv;
             gv.lmofs  = 0.f;
@@ -1672,6 +1760,7 @@ void addToScene()
     {
         update();
     }
+    water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
     if (state.cells.empty() && state.models.empty())
     {
         return;
@@ -1697,11 +1786,15 @@ void addToScene()
             continue;
         }
         const Rise& r = state.rises[static_cast<za::SizeT>(m->rise)];
-        entity_t&   e = m->ent;
-        e.model       = &m->mod;
-        e.colormap    = vid.colormap;
-        e.alpha       = ENTALPHA_DEFAULT;
-        e.scale       = ENTSCALE_DEFAULT;
+        if (riseDone(r, now) && water::meshHoldsFloodRise(m->rise))
+        {
+            continue; // (drawn as the map's own liquid: the wave mesh's faces)
+        }
+        entity_t& e = m->ent;
+        e.model     = &m->mod;
+        e.colormap  = vid.colormap;
+        e.alpha     = ENTALPHA_DEFAULT;
+        e.scale     = ENTSCALE_DEFAULT;
         for (int i = 0; i < 3; ++i)
         {
             e.origin[i] = 0.f;
@@ -1776,6 +1869,55 @@ void reupload()
             m->mod.texofs[i] = 0;
         }
     }
+}
+
+void meshFaces(za::Vector<MeshFace>& out)
+{
+    out.clear();
+    const double now = realtime;
+    for (const Surface& s : state.surfaces)
+    {
+        if (s.rise < 0 || static_cast<za::SizeT>(s.rise) >= state.rises.size())
+        {
+            continue;
+        }
+        const Rise& r = state.rises[static_cast<za::SizeT>(s.rise)];
+        if (!riseDone(r, now) || static_cast<za::SizeT>(r.source) >= state.sources.size() ||
+            !state.sources[static_cast<za::SizeT>(r.source)].tex)
+        {
+            continue;
+        }
+        MeshFace f;
+        for (const glm::dvec3& q : s.w)
+        {
+            f.poly.pushBack(glm::vec3{q});
+        }
+        f.tex      = state.sources[static_cast<za::SizeT>(r.source)].tex;
+        f.contents = state.sources[static_cast<za::SizeT>(r.source)].contents;
+        f.rise     = s.rise;
+        out.pushBack(ZA_MOVE(f));
+    }
+}
+
+za::U32 meshGeneration()
+{
+    // (a rise that settled since changes the surfaces meshFaces gives: counted here, so the two always agree)
+    int settled = 0;
+    for (const Rise& r : state.rises)
+    {
+        settled += riseDone(r, realtime) ? 1 : 0;
+    }
+    if (settled != state.settledRises)
+    {
+        state.settledRises = settled;
+        state.meshGen++;
+    }
+    return state.meshGen;
+}
+
+za::U32 meshEpoch()
+{
+    return state.meshEpoch;
 }
 
 bool isFloodModel(const qmodel_t* m)

@@ -604,9 +604,10 @@ struct MeshFace
     float    mins[3] = {}, maxs[3] = {};
     float    normal[3] = {}, dist = 0.f; // facing where it is seen from
     int      firstLeaf = 0, numLeaves = 0;
-    int      group    = -1; // its level group's (a kind, a side, a height), -1: not level
-    int      pvsFrame = -1; // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
-    int      lava     = -1; // its entry in Mesh::lava (the top of a level lava face), -1: none
+    int      group    = -1;    // its level group's (a kind, a side, a height), -1: not level
+    int      pvsFrame = -1;    // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
+    int      lava     = -1;    // its entry in Mesh::lava (the top of a level lava face), -1: none
+    bool     flood    = false; // (geomodwater2) a flood's surface (vr_geomod_water.cpp), not the map's own face
 };
 
 
@@ -627,6 +628,12 @@ struct Mesh
     za::Vector<LavaTop>      lava;           // the heat haze's (vr_haze.cpp)
     za::Vector<ShoreSegment> shore;          // the shore's foam particles' (vr_particles.cpp shoreFoam)
     unsigned                 generation = 0; // made anew each build
+    // (geomodwater2) the floods' surfaces it holds: their working out's generation and epoch, the rises held (a flag
+    // a rise), the checks made with them
+    za::U32          floodGen = 0, floodEpoch = 0;
+    bool             floodsTaken = false;
+    za::Vector<char> floodRises;
+    FloodMeshStats   floodStats;
 };
 Mesh mesh;
 
@@ -840,6 +847,14 @@ struct SrcFace
     float           dist      = 0.f;
     float           mins[2] = {}, maxs[2] = {};
     float           winding = 1.f; // the sign of its area in xy
+    int             texnum  = 0;   // the world's texture
+    // (geomodwater2) a flood's surface: no surface of the map's (surf -1); its attributes its template's (a face of
+    // the map's of its texture: the texture's coordinates continued over the plane, the lightmap's clamped to that
+    // face's), its bounds and the leaves it is seen from its own
+    int             tmpl    = -1;
+    float           lmLo[2] = {}, lmHi[2] = {};
+    float           lo3[3] = {}, hi3[3] = {};
+    za::Vector<int> leaves;
 };
 
 bool insideXY(const SrcFace& f, const glm::vec2& p)
@@ -946,10 +961,10 @@ za::Vector<PinSlot> gridPins;
 za::SizeT           gridPinCount = 0;
 float               gridPinCell  = 0.f;
 
-void recordPins(const za::Vector<MeshVert>& verts, float cell)
+// The table made from `verts` into `pins` (any thread: a flood's build makes its own on the pool), its count returned.
+za::SizeT makePins(const za::Vector<MeshVert>& verts, float cell, za::Vector<PinSlot>& pins)
 {
-    gridPinCell           = cell;
-    gridPinCount          = 0;
+    za::SizeT  count      = 0;
     const auto onCrossing = [cell](const MeshVert& v)
     {
         const float gx = v.pos[0] / cell, gy = v.pos[1] / cell;
@@ -961,8 +976,8 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
     {
         size *= 2;
     }
-    gridPins.clear();
-    gridPins.resize(size, PinSlot{});
+    pins.clear();
+    pins.resize(size, PinSlot{});
     const za::SizeT mask = size - 1;
     for (const MeshVert& v : verts)
     {
@@ -972,13 +987,20 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
         }
         const za::U64 key = gridKey(za::llround(v.pos[0] / cell), za::llround(v.pos[1] / cell), v.pos[2]);
         za::SizeT     i   = gridSlot(key, mask);
-        while (gridPins[i].pin != 0.f && gridPins[i].key != key)
+        while (pins[i].pin != 0.f && pins[i].key != key)
         {
             i = (i + 1) & mask;
         }
-        gridPinCount += gridPins[i].pin == 0.f;
-        gridPins[i] = {key, v.pin}; // the last one at a crossing and height, as before
+        count += pins[i].pin == 0.f;
+        pins[i] = {key, v.pin}; // the last one at a crossing and height, as before
     }
+    return count;
+}
+
+void recordPins(const za::Vector<MeshVert>& verts, float cell)
+{
+    gridPinCell  = cell;
+    gridPinCount = makePins(verts, cell, gridPins);
 }
 
 // The pin at a crossing and height (its grid key), or 0: none.
@@ -999,8 +1021,11 @@ void recordPins(const za::Vector<MeshVert>& verts, float cell)
     }
 }
 
+void dropFloodBuild(); // (below: a floods' build on the pool waited for and dropped)
+
 void freeMesh()
 {
+    dropFloodBuild();
     if (mesh.vbo)
     {
         GL_DeleteBuffer(mesh.vbo);
@@ -1015,7 +1040,10 @@ void freeMesh()
     mesh.lava.clear();
     mesh.shore.clear();
     mesh.generation++;
-    mesh.built = false;
+    mesh.built       = false;
+    mesh.floodsTaken = false;
+    mesh.floodRises.clear();
+    mesh.floodStats = FloodMeshStats{};
 }
 
 // A rim's piece (buildMesh): a level face's edge no other face of its group continues past.
@@ -1038,27 +1066,34 @@ struct FaceMade
     za::Vector<unsigned> flat, full;
 };
 
+// Ironwail's vertices of the brush models, read as a map's mesh is first built and kept for its floods' builds (the
+// world's part never changes within a map; a build on the pool only reads it, and freeMesh waits for one first).
+za::Vector<glvert_t> meshSrc; // seat-shared: the map's (one world, one mesh)
+
 // buildMesh's state from phase to phase (each phase a function below, in the order buildMesh calls them).
 struct MeshBuild
 {
-    qmodel_t*                       m{nullptr};
-    float                           cell{0.f};     // (grown for big water: gatherFaces)
-    za::Vector<glvert_t>            src;           // Ironwail's vertices of the brush models
-    za::Vector<SrcFace>             faces;         // the world's liquid faces
-    za::Vector<int>                 faceOfSurface; // each surface's face (-1 none)
-    za::Vector<za::Vector<int>>     groups;        // the level faces in groups: a kind, a side, a height
-    za::Vector<za::Array<int, 3>>   groupKeys;
-    double                          area{0.};
-    za::Vector<za::Vector<Segment>> rims;     // each group's rim
-    za::Vector<za::Vector<Segment>> faceRims; // the same, by the face whose edge it is on
-    za::Vector<GroupSegment>        allRims;
-    XYBuckets                       rimBuckets;
-    za::Vector<int>                 order; // the faces, by texture
-    za::Vector<FaceMade>            made;
-    za::Vector<int>                 meshFaceOf;
-    za::Vector<MeshVert>            verts;
-    za::Vector<unsigned>            fullIdx;
-    unsigned                        flatBase{0};
+    qmodel_t*                         m{nullptr};
+    Mesh*                             out{&mesh};            // where its faces, leaves, lava tops and shore go
+    float                             cell{0.f};             // (grown for big water: gatherFaces)
+    const za::Vector<glvert_t>*       srcp{&meshSrc};        // Ironwail's vertices of the brush models
+    za::Vector<geomodwater::MeshFace> floods;                // (geomodwater2) the settled floods' surfaces
+    int                               noTex = 0, noTmpl = 0; // ... left out: no texture of theirs, no template
+    za::Vector<SrcFace>               faces;                 // the world's liquid faces (then the floods')
+    za::Vector<int>                   faceOfSurface;         // each surface's face (-1 none)
+    za::Vector<za::Vector<int>>       groups;                // the level faces in groups: a kind, a side, a height
+    za::Vector<za::Array<int, 3>>     groupKeys;
+    double                            area{0.};
+    za::Vector<za::Vector<Segment>>   rims;     // each group's rim
+    za::Vector<za::Vector<Segment>>   faceRims; // the same, by the face whose edge it is on
+    za::Vector<GroupSegment>          allRims;
+    XYBuckets                         rimBuckets;
+    za::Vector<int>                   order; // the faces, by texture
+    za::Vector<FaceMade>              made;
+    za::Vector<int>                   meshFaceOf;
+    za::Vector<MeshVert>              verts;
+    za::Vector<unsigned>              fullIdx;
+    unsigned                          flatBase{0};
 };
 
 // Ironwail's vertices of the brush models (once a map: a wait for the GPU is fine); false if they can't be read.
@@ -1068,23 +1103,40 @@ bool readSource(MeshBuild& b)
     {
         return false;
     }
-    za::Vector<glvert_t>& src = b.src;
+    za::Vector<glvert_t>& src = meshSrc;
     src.resize(gl_bmodel_vbo_size / sizeof(glvert_t));
+    b.srcp = &meshSrc;
     GL_BindBuffer(GL_ARRAY_BUFFER, gl_bmodel_vbo);
     return gfx::readBuffer(GL_ARRAY_BUFFER, 0, static_cast<GLsizeiptr>(src.size() * sizeof(glvert_t)), src.data());
+}
+
+// The level group of a kind, a side (the normal's z) and a height (to half a unit), made if new; `face` added to it.
+int groupFor(MeshBuild& b, int type, float normalZ, float z, int face)
+{
+    const za::Array<int, 3> key = {type, normalZ > 0.f ? 1 : -1, static_cast<int>(za::lround(z * 2.f))};
+    za::SizeT               g   = 0;
+    while (g < b.groupKeys.size() && b.groupKeys[g] != key)
+    {
+        g++;
+    }
+    if (g == b.groupKeys.size())
+    {
+        b.groupKeys.pushBack(key);
+        b.groups.emplaceBack();
+    }
+    b.groups[g].pushBack(face);
+    return static_cast<int>(g);
 }
 
 // The world's liquid faces; the level ones (not teleports') in groups: a kind, a side, a height.
 void gatherFaces(MeshBuild& b)
 {
     qmodel_t*                   m             = b.m;
-    const za::Vector<glvert_t>& src           = b.src;
+    const za::Vector<glvert_t>& src           = *b.srcp;
     za::Vector<SrcFace>&        faces         = b.faces;
     za::Vector<int>&            faceOfSurface = b.faceOfSurface;
     faceOfSurface                             = za::Vector<int>(static_cast<za::SizeT>(m->numsurfaces), -1);
-    za::Vector<za::Vector<int>>&   groups     = b.groups;
-    za::Vector<za::Array<int, 3>>& groupKeys  = b.groupKeys;
-    double&                        area       = b.area;
+    double& area                              = b.area;
     for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces; i++)
     {
         const msurface_t& s = m->surfaces[i];
@@ -1100,6 +1152,7 @@ void gatherFaces(MeshBuild& b)
         }
         SrcFace f;
         f.surf           = i;
+        f.texnum         = s.texinfo->texnum;
         f.verts          = src.data() + s.vbo_firstvert;
         const float flip = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
         for (int a = 0; a < 3; a++)
@@ -1140,24 +1193,155 @@ void gatherFaces(MeshBuild& b)
         if (f.level)
         {
             area += za::fabs(twice) * 0.5;
-            const za::Array<int, 3> key = {static_cast<int>(t->type),
-                                           f.normal[2] > 0.f ? 1 : -1,
-                                           static_cast<int>(za::lround(f.poly[0].z * 2.f))};
-            za::SizeT               g   = 0;
-            while (g < groupKeys.size() && groupKeys[g] != key)
-            {
-                g++;
-            }
-            if (g == groupKeys.size())
-            {
-                groupKeys.pushBack(key);
-                groups.emplaceBack();
-            }
-            groups[g].pushBack(static_cast<int>(faces.size()));
-            f.group = static_cast<int>(g);
+            f.group = groupFor(b, static_cast<int>(t->type), f.normal[2], f.poly[0].z, static_cast<int>(faces.size()));
         }
         faceOfSurface[static_cast<za::SizeT>(i)] = static_cast<int>(faces.size());
         faces.pushBack(ZA_MOVE(f));
+    }
+}
+
+// The world's leaves (not solid) a box meets, by number (1 up: the PVS's), the BSP walked over it.
+void leavesIn(const mnode_t* node, const vec3_t lo, const vec3_t hi, const qmodel_t* m, za::Vector<int>& out)
+{
+    while (node->contents >= 0)
+    {
+        const mplane_t* p     = node->plane;
+        float           nearD = 0.f, farD = 0.f; // the box's least and most distance along the plane's normal
+        for (int a = 0; a < 3; a++)
+        {
+            nearD += p->normal[a] * (p->normal[a] >= 0.f ? lo[a] : hi[a]);
+            farD += p->normal[a] * (p->normal[a] >= 0.f ? hi[a] : lo[a]);
+        }
+        const bool front = farD >= p->dist, back = nearD < p->dist;
+        if (front && back)
+        {
+            leavesIn(node->children[0], lo, hi, m, out);
+            node = node->children[1];
+        }
+        else
+        {
+            node = node->children[front ? 0 : 1];
+        }
+    }
+    const int index = static_cast<int>(reinterpret_cast<const mleaf_t*>(node) - m->leafs);
+    if (node->contents != CONTENTS_SOLID && index >= 1 && index <= m->numleafs)
+    {
+        out.pushBack(index);
+    }
+}
+
+// (geomodwater2) The settled floods' surfaces as faces of the map's liquid, both ways up, after the world's: each in
+// the group of its kind, side and height (the pool it was breached from: one rim, one set of pins across both), its
+// attributes from its template (the nearest level face of its texture, of its group first, then of its side), seen
+// from the leaves round it (it is in the compiled solid: no leaf of its own).
+void gatherFloods(MeshBuild& b)
+{
+    qmodel_t*            m          = b.m;
+    za::Vector<SrcFace>& faces      = b.faces;
+    const za::SizeT      worldFaces = faces.size();
+    for (const geomodwater::MeshFace& mf : b.floods)
+    {
+        if (mf.poly.size() < 3)
+        {
+            continue;
+        }
+        int texnum = -1;
+        for (int i = 0; i < m->numtextures && texnum < 0; i++)
+        {
+            texnum = m->textures[i] &&
+                             (m->textures[i] == mf.tex || (mf.tex && !q_strcasecmp(m->textures[i]->name, mf.tex->name)))
+                         ? i
+                         : -1;
+        }
+        if (texnum < 0 || !TEXTYPE_ISLIQUID(m->textures[texnum]->type) || m->textures[texnum]->type == TEXTYPE_TELE)
+        {
+            b.noTex++;
+            continue;
+        }
+        const int type = static_cast<int>(m->textures[texnum]->type);
+        for (int side = 0; side < 2; side++)
+        {
+            SrcFace         f;
+            const za::SizeT n = mf.poly.size();
+            for (za::SizeT k = 0; k < n; k++)
+            {
+                f.poly.pushBack(mf.poly[side == 0 ? k : n - 1 - k]);
+            }
+            const float z = f.poly[0].z;
+            f.surf        = -1;
+            f.texnum      = texnum;
+            f.level       = true;
+            f.normal[2]   = side == 0 ? 1.f : -1.f;
+            f.dist        = side == 0 ? z : -z;
+            f.mins[0] = f.mins[1] = 1e30f;
+            f.maxs[0] = f.maxs[1] = -1e30f;
+            float twice           = 0.f;
+            for (za::SizeT k = 0; k < n; k++)
+            {
+                const glm::vec3& p = f.poly[k];
+                for (int a = 0; a < 2; a++)
+                {
+                    f.mins[a] = za::min(f.mins[a], p[a]);
+                    f.maxs[a] = za::max(f.maxs[a], p[a]);
+                }
+                twice += cross2(glm::vec2(p), glm::vec2(f.poly[(k + 1) % n]));
+            }
+            f.winding = twice < 0.f ? -1.f : 1.f;
+            f.lo3[0] = f.mins[0], f.lo3[1] = f.mins[1], f.lo3[2] = z;
+            f.hi3[0] = f.maxs[0], f.hi3[1] = f.maxs[1], f.hi3[2] = z;
+            // its template: the nearest face of its texture, of its group first, then of its side
+            const za::Array<int, 3> key  = {type, side == 0 ? 1 : -1, static_cast<int>(za::lround(z * 2.f))};
+            float                   best = 1e30f;
+            for (za::SizeT i = 0; i < worldFaces; i++)
+            {
+                const SrcFace& w = faces[i];
+                if (!w.level || w.texnum != texnum)
+                {
+                    continue;
+                }
+                const float dx    = za::max(w.mins[0] - f.maxs[0], 0.f, f.mins[0] - w.maxs[0]);
+                const float dy    = za::max(w.mins[1] - f.maxs[1], 0.f, f.mins[1] - w.maxs[1]);
+                const bool  same  = w.group >= 0 && b.groupKeys[static_cast<za::SizeT>(w.group)] == key;
+                const float score = (same ? 0.f : 1e7f) + ((w.normal[2] > 0.f) == (side == 0) ? 0.f : 1e6f) + dx * dx +
+                                    dy * dy;
+                if (score < best)
+                {
+                    best   = score;
+                    f.tmpl = static_cast<int>(i);
+                }
+            }
+            if (f.tmpl < 0)
+            {
+                b.noTmpl++;
+                break; // (no face of its texture in the world: not drawn as its liquid)
+            }
+            const SrcFace& t = faces[static_cast<za::SizeT>(f.tmpl)];
+            f.verts          = t.verts;
+            f.lmLo[0] = f.lmLo[1] = 1e30f;
+            f.lmHi[0] = f.lmHi[1] = -1e30f;
+            for (za::SizeT k = 0; k < t.poly.size(); k++)
+            {
+                for (int a = 0; a < 2; a++)
+                {
+                    f.lmLo[a] = za::min(f.lmLo[a], t.verts[k].st[2 + a]);
+                    f.lmHi[a] = za::max(f.lmHi[a], t.verts[k].st[2 + a]);
+                }
+            }
+            vec3_t lo = {f.mins[0] - 8.f, f.mins[1] - 8.f, z - 8.f}, hi = {f.maxs[0] + 8.f, f.maxs[1] + 8.f, z + 8.f};
+            leavesIn(m->nodes, lo, hi, m, f.leaves);
+            b.area += za::fabs(twice) * 0.5;
+            f.group = groupFor(b, type, f.normal[2], z, static_cast<int>(faces.size()));
+            faces.pushBack(ZA_MOVE(f));
+            za::Vector<char>& held = b.out->floodRises; // (its rise's model left out while this mesh is in use)
+            if (mf.rise >= 0)
+            {
+                if (static_cast<za::SizeT>(mf.rise) >= held.size())
+                {
+                    held.resize(static_cast<za::SizeT>(mf.rise) + 1, 0);
+                }
+                held[static_cast<za::SizeT>(mf.rise)] = 1;
+            }
+        }
     }
 }
 
@@ -1302,7 +1486,6 @@ float pinAt(const MeshBuild& b, int group, const glm::vec3& p)
 void makeFaces(MeshBuild& b)
 {
     const za::Vector<SrcFace>& faces = b.faces;
-    const qmodel_t*            m     = b.m;
     const float                cell  = b.cell;
     za::Vector<int>&           order = b.order;
     order.resize(faces.size());
@@ -1310,12 +1493,8 @@ void makeFaces(MeshBuild& b)
     {
         order[i] = static_cast<int>(i);
     }
-    za::stableSort(order.begin(),
-                   order.end(),
-                   [&](int a, int b)
-    {
-        return m->surfaces[faces[static_cast<za::SizeT>(a)].surf].texinfo->texnum <
-               m->surfaces[faces[static_cast<za::SizeT>(b)].surf].texinfo->texnum;
+    za::stableSort(order.begin(), order.end(), [&](int a, int b) {
+        return faces[static_cast<za::SizeT>(a)].texnum < faces[static_cast<za::SizeT>(b)].texnum;
     });
     b.meshFaceOf.resize(faces.size());
     za::Vector<FaceMade>& made = b.made;
@@ -1331,7 +1510,7 @@ void makeFaces(MeshBuild& b)
         {
             const SrcFace& f  = faces[static_cast<za::SizeT>(order[k])];
             FaceMade&      fm = made[k];
-            const Affine   affine(f);
+            const Affine   affine(f.tmpl >= 0 ? faces[static_cast<za::SizeT>(f.tmpl)] : f);
             index.clear();
             const auto vertex = [&](const glm::vec3& p)
             {
@@ -1345,6 +1524,14 @@ void makeFaces(MeshBuild& b)
                 }
                 const unsigned v = static_cast<unsigned>(fm.verts.size());
                 fm.verts.pushBack(affine.at(p, !f.level ? 0.f : f.submerged ? -1.f : pinAt(b, f.group, p)));
+                if (f.tmpl >= 0)
+                {
+                    // (a flood's: its template's lightmap held at that face's edge, not read past its block)
+                    for (int a = 0; a < 2; a++)
+                    {
+                        fm.verts.back().st[2 + a] = za::clamp(fm.verts.back().st[2 + a], f.lmLo[a], f.lmHi[a]);
+                    }
+                }
                 index.emplace(key, v);
                 return v;
             };
@@ -1382,6 +1569,7 @@ void makeFaces(MeshBuild& b)
 // mesh's faces, lava tops and shore made on the way.
 void placeFaces(MeshBuild& b)
 {
+    Mesh&                                  dst        = *b.out;
     const qmodel_t*                        m          = b.m;
     const za::Vector<SrcFace>&             faces      = b.faces;
     const za::Vector<int>&                 order      = b.order;
@@ -1396,26 +1584,27 @@ void placeFaces(MeshBuild& b)
     {
         const int         fi = order[k];
         const SrcFace&    f  = faces[static_cast<za::SizeT>(fi)];
-        const msurface_t& s  = m->surfaces[f.surf];
+        const msurface_t* s  = f.surf >= 0 ? &m->surfaces[f.surf] : nullptr; // (null: a flood's)
         const FaceMade&   fm = made[k];
         vertAt[k]            = vertTotal;
         vertTotal += static_cast<unsigned>(fm.verts.size());
 
         MeshFace out;
-        out.texnum = s.texinfo->texnum;
+        out.texnum = f.texnum;
+        out.flood  = s == nullptr;
         for (int a = 0; a < 3; a++)
         {
-            out.mins[a]   = s.mins[a];
-            out.maxs[a]   = s.maxs[a];
+            out.mins[a]   = s ? s->mins[a] : f.lo3[a];
+            out.maxs[a]   = s ? s->maxs[a] : f.hi3[a];
             out.normal[a] = f.normal[a];
         }
         out.dist             = f.dist;
         out.group            = f.group;
-        const texture_t* tex = m->textures[s.texinfo->texnum];
+        const texture_t* tex = m->textures[f.texnum];
         if (f.level && tex->type == TEXTYPE_LAVA && f.normal[2] > 0.f)
         {
             LavaTop top;
-            top.face = static_cast<int>(mesh.faces.size());
+            top.face = static_cast<int>(dst.faces.size());
             top.z    = f.poly[0].z;
             top.poly = f.poly;
             for (const Segment& r : faceRims[static_cast<za::SizeT>(fi)])
@@ -1423,8 +1612,8 @@ void placeFaces(MeshBuild& b)
                 top.rim.pushBack(r.a);
                 top.rim.pushBack(r.b);
             }
-            out.lava = static_cast<int>(mesh.lava.size());
-            mesh.lava.pushBack(ZA_MOVE(top));
+            out.lava = static_cast<int>(dst.lava.size());
+            dst.lava.pushBack(ZA_MOVE(top));
         }
         if (f.level && !f.submerged && f.normal[2] > 0.f)
         {
@@ -1436,13 +1625,12 @@ void placeFaces(MeshBuild& b)
                 const float     len = glm::length(d);
                 if (len >= 0.5f)
                 {
-                    mesh.shore.pushBack(
-                        ShoreSegment{r.a,
-                                     r.b,
-                                     glm::vec2(-d.y, d.x) / len * f.winding,
-                                     f.poly[0].z,
-                                     static_cast<int>(mesh.faces.size()),
-                                     liquid});
+                    dst.shore.pushBack(ShoreSegment{r.a,
+                                                    r.b,
+                                                    glm::vec2(-d.y, d.x) / len * f.winding,
+                                                    f.poly[0].z,
+                                                    static_cast<int>(dst.faces.size()),
+                                                    liquid});
                 }
             }
         }
@@ -1464,8 +1652,8 @@ void placeFaces(MeshBuild& b)
             out.flatCount = out.fullCount;
             out.flatCount |= 0x80000000u; // marks "already in the full section" until the offsets are fixed
         }
-        meshFaceOf[static_cast<za::SizeT>(fi)] = static_cast<int>(mesh.faces.size());
-        mesh.faces.pushBack(out);
+        meshFaceOf[static_cast<za::SizeT>(fi)] = static_cast<int>(dst.faces.size());
+        dst.faces.pushBack(out);
     }
     b.flatBase              = fullTotal;
     const unsigned flatBase = fullTotal;
@@ -1499,7 +1687,7 @@ void placeFaces(MeshBuild& b)
             }
         }
     });
-    for (MeshFace& face : mesh.faces)
+    for (MeshFace& face : dst.faces)
     {
         if (face.flatCount & 0x80000000u)
         {
@@ -1515,10 +1703,11 @@ void placeFaces(MeshBuild& b)
 // The leaves each face is in, for the PVS.
 void findLeaves(const MeshBuild& b)
 {
+    Mesh&                       dst           = *b.out;
     const qmodel_t*             m             = b.m;
     const za::Vector<int>&      faceOfSurface = b.faceOfSurface;
     const za::Vector<int>&      meshFaceOf    = b.meshFaceOf;
-    za::Vector<za::Vector<int>> faceLeaves(mesh.faces.size());
+    za::Vector<za::Vector<int>> faceLeaves(dst.faces.size());
     for (int i = 1; i <= m->numleafs; i++)
     {
         const mleaf_t* leaf = m->leafs + i;
@@ -1532,28 +1721,36 @@ void findLeaves(const MeshBuild& b)
             }
         }
     }
-    for (za::SizeT i = 0; i < mesh.faces.size(); i++)
+    for (za::SizeT fi = 0; fi < b.faces.size(); fi++)
     {
-        mesh.faces[i].firstLeaf = static_cast<int>(mesh.leaves.size());
-        mesh.faces[i].numLeaves = static_cast<int>(faceLeaves[i].size());
-        mesh.leaves.emplaceBackRange(faceLeaves[i].data(), faceLeaves[i].size());
+        if (b.faces[fi].surf < 0) // (a flood's: the leaves round it)
+        {
+            faceLeaves[static_cast<za::SizeT>(meshFaceOf[fi])] = b.faces[fi].leaves;
+        }
+    }
+    for (za::SizeT i = 0; i < dst.faces.size(); i++)
+    {
+        dst.faces[i].firstLeaf = static_cast<int>(dst.leaves.size());
+        dst.faces[i].numLeaves = static_cast<int>(faceLeaves[i].size());
+        dst.leaves.emplaceBackRange(faceLeaves[i].data(), faceLeaves[i].size());
     }
 }
 
 // The mesh's buffers (and, developer 1, its numbers and hash).
 void uploadMesh(const MeshBuild& b)
 {
+    Mesh&                                  dst      = *b.out;
     const za::Vector<MeshVert>&            verts    = b.verts;
     const za::Vector<unsigned>&            fullIdx  = b.fullIdx;
     const za::Vector<za::Vector<Segment>>& rims     = b.rims;
     const unsigned                         flatBase = b.flatBase;
     const float                            cell     = b.cell;
-    mesh.vbo                                        = GL_CreateBuffer(GL_ARRAY_BUFFER,
+    dst.vbo                                         = GL_CreateBuffer(GL_ARRAY_BUFFER,
                                                                       GL_STATIC_DRAW,
                                                                       "vr liquid mesh verts",
                                                                       verts.size() * sizeof(MeshVert),
                                                                       verts.data());
-    mesh.ibo                                        = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
+    dst.ibo                                         = GL_CreateBuffer(GL_ELEMENT_ARRAY_BUFFER,
                                                                       GL_STATIC_DRAW,
                                                                       "vr liquid mesh indices",
                                                                       fullIdx.size() * sizeof(unsigned),
@@ -1577,7 +1774,7 @@ void uploadMesh(const MeshBuild& b)
         };
         mix(verts.data(), verts.size() * sizeof(MeshVert));
         mix(fullIdx.data(), fullIdx.size() * sizeof(unsigned));
-        for (const MeshFace& face : mesh.faces)
+        for (const MeshFace& face : dst.faces)
         {
             const unsigned ranges[6] = {face.full,
                                         face.fullCount,
@@ -1594,13 +1791,100 @@ void uploadMesh(const MeshBuild& b)
         Con_DPrintf(
             "VR water: geometric waves' mesh: %d faces, %d vertices, %d triangles, %g-unit cells, %d rim segments "
             "(hash %08x)\n",
-            static_cast<int>(mesh.faces.size()),
+            static_cast<int>(dst.faces.size()),
             static_cast<int>(verts.size()),
             static_cast<int>(flatBase / 3),
             cell,
             static_cast<int>(rimCount),
             hash);
     }
+}
+
+// (geomodwater2) The settled floods' surfaces taken for a build (main thread), with the generation they are.
+void takeFloods(MeshBuild& b, Mesh& out)
+{
+    geomodwater::meshFaces(b.floods);
+    out.floodGen    = geomodwater::meshGeneration();
+    out.floodEpoch  = geomodwater::meshEpoch();
+    out.floodsTaken = true;
+    out.floodRises.clear();
+}
+
+// (geomodwater2) The floods' checks (floodMeshStats): their faces' texture coordinates their template's texinfo's
+// (a liquid's: the plane's dot product over 128, no offset: r_brush.c), the shore on them, and the map's shore with a
+// flood face just past it (a wall that is gone: stale).
+void checkFloods(const MeshBuild& b)
+{
+    Mesh&           dst = *b.out;
+    FloodMeshStats& st  = dst.floodStats;
+    st                  = FloodMeshStats{};
+    st.noTex            = b.noTex;
+    st.noTmpl           = b.noTmpl;
+    for (za::SizeT k = 0; k < b.order.size(); k++)
+    {
+        const SrcFace& f = b.faces[static_cast<za::SizeT>(b.order[k])];
+        if (f.surf >= 0 || f.tmpl < 0)
+        {
+            continue;
+        }
+        st.faces++;
+        const mtexinfo_t* ti = b.m->surfaces[b.faces[static_cast<za::SizeT>(f.tmpl)].surf].texinfo;
+        for (const MeshVert& v : b.made[k].verts)
+        {
+            st.verts++;
+            for (int a = 0; a < 2; a++)
+            {
+                const float want = (v.pos[0] * ti->vecs[a][0] + v.pos[1] * ti->vecs[a][1] + v.pos[2] * ti->vecs[a][2]) / 128.f;
+                st.stOff += za::fabs(v.st[a] - want) > 1e-3f + 1e-5f * za::fabs(want) ? 1 : 0;
+            }
+        }
+    }
+    for (const ShoreSegment& s : dst.shore)
+    {
+        if (s.face < 0 || static_cast<za::SizeT>(s.face) >= dst.faces.size())
+        {
+            continue;
+        }
+        if (dst.faces[static_cast<za::SizeT>(s.face)].flood)
+        {
+            st.shoreOnFloods++;
+            continue;
+        }
+        const glm::vec2 past = (s.a + s.b) * 0.5f - s.in * 1.f;
+        for (const SrcFace& f : b.faces)
+        {
+            if (f.surf < 0 && f.normal[2] > 0.f && za::fabs(f.poly[0].z - s.z) < 0.5f && insideXY(f, past))
+            {
+                st.staleShore++;
+                break;
+            }
+        }
+    }
+}
+
+// The mesh's faces made from the map's and the floods' (no GL: a flood's build runs on the pool); false: none.
+bool makeMesh(MeshBuild& b)
+{
+    const double t0 = Sys_DoubleTime();
+    gatherFaces(b);
+    gatherFloods(b);
+    if (b.faces.empty())
+    {
+        return false;
+    }
+    while (b.area / (static_cast<double>(b.cell) * b.cell) > kMaxCells)
+    {
+        b.cell *= 1.5f;
+    }
+    findRims(b);
+    bucketRims(b);
+    makeFaces(b);
+    placeFaces(b);
+    findLeaves(b);
+    checkFloods(b);
+    b.out->floodStats.meshFaces = static_cast<int>(b.out->faces.size());
+    b.out->floodStats.buildMs   = (Sys_DoubleTime() - t0) * 1000.0;
+    return true;
 }
 
 void buildMesh(qmodel_t* m, float cell)
@@ -1618,23 +1902,135 @@ void buildMesh(qmodel_t* m, float cell)
     {
         return;
     }
-    gatherFaces(b);
-    if (b.faces.empty())
+    takeFloods(b, mesh);
+    if (!makeMesh(b))
     {
         return;
     }
-    while (b.area / (static_cast<double>(b.cell) * b.cell) > kMaxCells)
-    {
-        b.cell *= 1.5f;
-    }
-    findRims(b);
-    bucketRims(b);
-    makeFaces(b);
-    placeFaces(b);
-    findLeaves(b);
     uploadMesh(b);
     recordPins(b.verts, b.cell); // the surface's height on the CPU (surfaceRise)
 }
+
+// ----------------------------------------------------------------------------
+// (geomodwater2) The floods' builds: the whole mesh made again on the pool from the map's faces (Ironwail's vertices
+// kept from its first build) and the settled floods' surfaces taken on the main thread; its buffers made and it put
+// in place of the one in use at the next scene's making after it is done (syncFloods: before any view of that frame
+// picks its faces). A later change waits for it to finish, then starts another.
+
+struct FloodBuild
+{
+    MeshBuild           b;
+    Mesh                out;
+    jobs::Future<void>  done;
+    za::Vector<PinSlot> pins; // (its pins' table, made on the pool too)
+    za::SizeT           pinCount = 0;
+};
+za::UniquePtr<FloodBuild> floodBuild; // seat-shared: the world's floods' mesh being made on the pool (null: none)
+
+void dropFloodBuild()
+{
+    if (floodBuild)
+    {
+        floodBuild->done.get();
+        floodBuild.reset();
+    }
+}
+
+// Whether the mesh is wanted (the swells, ripples, foam or haze on: ensureMesh's test).
+[[nodiscard]] bool meshWanted()
+{
+    const bool waves = (vr_water_geo_waves.value > 0.f && vr_water_geo_amplitude.value > 0.f) ||
+                       vr_water_ripples.value > 0.f;
+    return waves || vr_water_foam.value > 0.f || vr_heat_haze.value > 0.f;
+}
+
+// A finished build put in place of the mesh in use: its buffers made, the old ones freed.
+void putFloodBuild(FloodBuild& fb)
+{
+    const double t0 = Sys_DoubleTime();
+    uploadMesh(fb.b);
+    if (mesh.vbo)
+    {
+        GL_DeleteBuffer(mesh.vbo);
+    }
+    if (mesh.ibo)
+    {
+        GL_DeleteBuffer(mesh.ibo);
+    }
+    Mesh& o          = fb.out;
+    mesh.vbo         = o.vbo;
+    mesh.ibo         = o.ibo;
+    mesh.faces       = ZA_MOVE(o.faces);
+    mesh.leaves      = ZA_MOVE(o.leaves);
+    mesh.lava        = ZA_MOVE(o.lava);
+    mesh.shore       = ZA_MOVE(o.shore);
+    mesh.floodGen    = o.floodGen;
+    mesh.floodEpoch  = o.floodEpoch;
+    mesh.floodsTaken = true;
+    mesh.floodRises  = ZA_MOVE(o.floodRises);
+    mesh.floodStats  = o.floodStats;
+    mesh.framecount  = -1; // (this frame's views pick their faces again)
+    mesh.generation++;
+    gridPins               = ZA_MOVE(fb.pins); // (made on the pool)
+    gridPinCount           = fb.pinCount;
+    gridPinCell            = fb.b.cell;
+    mesh.floodStats.swapMs = (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+} // namespace
+
+void syncFloods()
+{
+    if (floodBuild)
+    {
+        if (!floodBuild->done.ready())
+        {
+            return;
+        }
+        floodBuild->done.get();
+        za::UniquePtr<FloodBuild> fb = ZA_MOVE(floodBuild);
+        if (mesh.built && mesh.vbo && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
+        {
+            putFloodBuild(*fb);
+        }
+    }
+    if (!mesh.built || !mesh.vbo || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
+        (mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration()))
+    {
+        return;
+    }
+    floodBuild      = za::makeUnique<FloodBuild>();
+    FloodBuild* raw = floodBuild.get();
+    raw->b.m        = cl.worldmodel;
+    raw->b.out      = &raw->out;
+    raw->b.cell     = mesh.cell;
+    raw->out.cell   = mesh.cell;
+    takeFloods(raw->b, raw->out);
+    raw->done = jobs::async([raw]
+    {
+        if (makeMesh(raw->b))
+        {
+            raw->pinCount = makePins(raw->b.verts, raw->b.cell, raw->pins);
+        }
+    });
+}
+
+bool meshHoldsFloodRise(int rise)
+{
+    return mesh.built && mesh.vbo && mesh.floodsTaken && cl.worldmodel == mesh.model && meshWanted() &&
+           mesh.floodEpoch == geomodwater::meshEpoch() && rise >= 0 &&
+           static_cast<za::SizeT>(rise) < mesh.floodRises.size() && mesh.floodRises[static_cast<za::SizeT>(rise)];
+}
+
+FloodMeshStats floodMeshStats()
+{
+    FloodMeshStats s = mesh.floodStats;
+    s.current        = mesh.built && mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration();
+    return s;
+}
+
+namespace
+{
 
 // The mesh for this map and cell size, built if need be; false if the waves are off or it has nothing.
 bool ensureMesh()
@@ -1647,9 +2043,7 @@ bool ensureMesh()
     mesh.visframe = r_visframecount;
     // wanted for the swells, the splashes' ripples, the shoreline foam (the distance to the shore, in the pins) or the
     // haze over lava
-    const bool waves = (vr_water_geo_waves.value > 0.f && vr_water_geo_amplitude.value > 0.f) ||
-                       vr_water_ripples.value > 0.f;
-    if (!m || (!waves && vr_water_foam.value <= 0.f && vr_heat_haze.value <= 0.f))
+    if (!m || !meshWanted())
     {
         return false;
     }
