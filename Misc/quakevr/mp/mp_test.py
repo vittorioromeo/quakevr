@@ -7153,8 +7153,12 @@ def geomod(s):
     B no world piece as an entity (the host's own client gets them); B's forced checksum mismatch takes the fallback (the
     edit's pieces as they are) and ends the same; a late joiner C replays the whole history; B walks through the hole
     with his prediction never snapping (its corrections small); screenshots of the crater, host and B."""
+    # (geomodhealth: B god and notarget at once -- e1m1's monsters shot B as he walked through the hole, now and then
+    # (his health 56 -> 33 in the walk): the hits' knockback is the server's alone, corrections of 4-30 units. Not
+    # nomonsters: with it the host's vr_geomod_test find and carve fail, 5 runs of 5.)
     srv, a, b, ea, eb = join(s, listen=True, lag=PREDICT_LAG)  # (his prediction replays a round trip of moves)
     a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")  # (the host's switch: the clients' own stay off; protection off, a rule: the big blast needs a hole, geomodprotect)
+    b.cmd("god; notarget")
     ok, line = geomod_verdict(s, a, "vr_geomodx_test find", "geomodx_find")
     s.check("the host finds e1m1's walls to blast", ok, line)
     for phase in ("find", "carve"):
@@ -7235,6 +7239,8 @@ def geomod(s):
                     break
         b.cmd("vr_mock_stick off 0 0")
         pr = predict_report(b)
+        hurt = [l for l in status(b) if l.startswith("mp_status:")]  # (his health: a hit's knockback is no prediction's)
+        pr["health"] = fields(hurt[0]).get("health", "?") if hurt else "?"
         s.note("B's prediction through the hole (%s): %s" % (label, " ".join("%s=%s" % kv for kv in sorted(pr.items()))))
         return along, pr
 
@@ -7249,8 +7255,9 @@ def geomod(s):
     s.check("B walked through the hole to the far side", along > thick + 80.0, "%.1f along (wall %.1f thick)" %
             (along, thick))
     s.check("B's prediction never snaps in the hole (corrections under %.1f units)" % GEOMOD_WALK_CORR_MOST,
-            float(pr.get("corr_max", 99)) < GEOMOD_WALK_CORR_MOST, "max %s, mean %s over %s states" % (
-                pr.get("corr_max"), pr.get("corr_mean"), pr.get("states")))
+            float(pr.get("corr_max", 99)) < GEOMOD_WALK_CORR_MOST, "max %s, mean %s over %s states (velocity off the "
+            "server's %s times; his health after %s)" % (pr.get("corr_max"), pr.get("corr_mean"), pr.get("states"),
+                                                          pr.get("vel_miss"), pr.get("health")))
     geomod_aim(s, b, spot, rad, thick)
     # The crater from before it: the host's view and B's.
     since = a.mark()
