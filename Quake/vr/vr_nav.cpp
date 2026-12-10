@@ -2882,7 +2882,8 @@ void takeCarveSnap()
     (void)hull::navCarved(s.removed, s.set.planes, s.set.brushes);
     brushes::forEach([](const brushes::Brush& b)
     {
-        if (!geomod::isWorldPiece(b.group) || brushes::hidden(b.id))
+        // (a ghost: a func_illusionary's piece, never solid)
+        if (!geomod::isWorldPiece(b.group) || geomod::isGhostPiece(b.group) || brushes::hidden(b.id))
         {
             return;
         }

@@ -186,6 +186,14 @@ extern "C"
     // SV_PointContents inside a promoted box: nonzero with *contents set (solid within a promoted piece or what is left
     // of the world's own brushes there, else the leaf's own contents; empty in the crater). Main thread.
     int VR_GeomodPointContents(const float* p, int* contents);
+    // geomodents: a static brush entity (func_wall, vr_geomod.hpp "Static brush entities") whose move reaches a
+    // promoted box meets its brushes less the promoted ones: nonzero if it traced; 0 as compiled. Main thread.
+    int VR_GeomodClipEntity(struct edict_s* ent,
+                            const float*    start,
+                            const float*    mins,
+                            const float*    maxs,
+                            const float*    end,
+                            trace_t*        trace);
     int VR_HullEntBox(
         struct edict_s* passedict,
         const float*    mins,

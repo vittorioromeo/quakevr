@@ -44,6 +44,7 @@ struct LumpEnt
     int        customkey = 0;
     double     angle = 0.0, lip = -1.0, height = 0.0;
     bool       hasAngle = false;
+    bool       alpha    = false; // an "alpha" key under 1 (geomodents: drawn see-through)
     glm::dvec3 origin{0.0};
 };
 
@@ -107,6 +108,11 @@ void readLump(const char* data, za::Vector<LumpEnt>& out)
             {
                 e.height = atof(v);
             }
+            else if (!strcmp(key, "alpha"))
+            {
+                const double a = atof(v);
+                e.alpha        = a > 0.0 && a < 1.0;
+            }
             else if (!strcmp(key, "origin"))
             {
                 float x = 0.f, y = 0.f, z = 0.f;
@@ -152,6 +158,27 @@ const char* protectKindName(ProtectKind k)
     constexpr const char* names[] = {"key door", "secret door", "lift", "train", "button", "gate"};
     const int             i       = static_cast<int>(k);
     return i >= 0 && i < static_cast<int>(ProtectKind::Count) ? names[i] : "?";
+}
+
+void staticEntities(const ::qmodel_s* world, za::Vector<StaticEntity>& out)
+{
+    out.clear();
+    if (!world || !world->entities || !world->submodels)
+    {
+        return;
+    }
+    za::Vector<LumpEnt> ents;
+    readLump(world->entities, ents);
+    for (const LumpEnt& e : ents)
+    {
+        const bool wall = !strcmp(e.classname, "func_wall"), ghost = !strcmp(e.classname, "func_illusionary");
+        if ((!wall && !ghost) || e.model <= 0 || e.model >= world->numsubmodels || e.targetname[0] || e.alpha ||
+            e.origin != glm::dvec3{0.0})
+        {
+            continue;
+        }
+        out.pushBack(StaticEntity{e.model, ghost});
+    }
 }
 
 void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone>& out)

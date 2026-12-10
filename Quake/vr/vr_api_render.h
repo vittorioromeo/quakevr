@@ -160,6 +160,9 @@ extern "C"
                                    // buffer on binding 11 (uploaded when they change), the solid world's shader
                                    // discarding the world's own fragments inside them
     int VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
+    // R_InitBModelInstance: a static brush entity whose faces give way inside the boxes as the world's own do
+    // (geomodents: its brushes promoted there; retro.w 2, QVR_CF_WORLD_STATIC); 0 while there are none.
+    int VR_GeomodCarvedBModel(const struct entity_s* e);
     // R_ChooseVis: the view's PVS (null: its leaf is solid) opened through the carved world's boxes
     // (vr_geomod_vis.cpp); null: the all-visible one.
     const unsigned char* VR_GeomodViewVis(const unsigned char* vis, const float* org, const struct qmodel_s* world);
