@@ -605,6 +605,31 @@ void b3DestroyShape( b3ShapeId shapeId, bool updateBodyMass )
 	world->locked = false;
 }
 
+// QVR (geomodperf4): a static body's shape destroyed without waking the bodies touching it (its contacts go, the
+// bodies stay as they are): the level's part remade by a carve, the caller waking only the bodies near what changed.
+void b3DestroyStaticShapeQuiet( b3ShapeId shapeId )
+{
+	b3World* world = b3GetUnlockedWorld( shapeId.world0 );
+	if ( world == NULL )
+	{
+		return;
+	}
+
+	b3Shape* shape = b3GetShape( world, shapeId );
+	b3Body* body = b3Array_Get( world->bodies, shape->bodyId );
+	if ( body->type != b3_staticBody )
+	{
+		b3DestroyShape( shapeId, false );
+		return;
+	}
+
+	B3_REC( world, DestroyShape, shapeId, false );
+
+	world->locked = true;
+	b3DestroyShapeInternal( world, shape, body, false );
+	world->locked = false;
+}
+
 b3AABB b3ComputeShapeAABB( const b3Shape* shape, b3Transform transform )
 {
 	switch ( shape->type )

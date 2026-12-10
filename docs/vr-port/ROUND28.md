@@ -1754,3 +1754,54 @@ Follows "geomodcap2: a cell's world pieces are one model and one entity" above.
 - Open: a group is drawn whole into the eyes (0.2-0.3 ms GPU more than per-piece culling while carving); the
   reserve's growth hitch is still there (growth pages deferred). ao_seat_test failed 2 of 43 (seat copies' floor; not
   this branch's lines, unchecked against origin/next).
+
+## geomodperf4: what a run of blasts costs, measured his way (branch agent/geomodperf4, 2026-12-10)
+
+His flat-screen test: "big FPS drops while creating new holes ... optimize this feature intensely so that it costs
+almost nothing". Reproduced on e1m1: flat (`-flatscreenmode`), real time, ThinLTO, 100-200 rockets 0.1 s apart, every
+feature on (about 50 craters and 1000 pieces; the box cap refuses the rest). DEFORMATION.md "Perf notes, pass 5" has
+the causes and tools.
+
+| (e1m1, ~1000 pieces) | origin/next | this branch |
+|---|---|---|
+| clean frame -> steady after (profile tree) | 1.27 -> 6.31 ms | 1.90 -> 7.65 ms (busy machine; the same growth) |
+| AO occluders, steady | 0.31 ms | 0.26 ms |
+| worst carve-work frame (vr_carveperf) | 0.02-2.9 ms | same |
+| 99th percentile frame over clean | 9.4-11.3 ms | 11-15.6 ms (noise) |
+| Box3D a tick (static pieces tried, not kept) | 0.58-0.59 ms | 0.61-0.72 ms |
+
+- **Cause:** not the carve's own work: the pieces as entities (one each: draw, AO, shadows, QC's `find`, sending,
+  relinking, Box3D movers), and Box3D's solver bursts (6-32 ms a step) after carves. One entity per crater is
+  geomodcap's; reported there.
+- **Changed:** a world piece is no ambient-occlusion occluder (vr_ao.cpp): it is the world where it was (as a map's
+  own submodel), so its box no longer darkens the wall it replaced again.
+- **Test:** `vr_geomodx_test soak`/`soakcheck` and `Misc/quakevr/geomodsoak_test.sh` (200 rockets a map, the worst
+  frame and the 99th percentile over the clean frames, the steady frame after; REALTIME=1 FLAT=1 his way).
+- **Open:** the targets (no carve frame 1 ms over, steady within 10%) are not met: they need one entity per crater
+  first, then Box3D's contacts, QC's `find` and the pieces' traces.
+
+### geomodperf4, pass 2: find, ofEntity, Box3D's wake, the chunk size
+
+| (e1m1, 100 rockets, ThinLTO, flat, real time, A/B interleaved ABAB; busy machine) | origin/next | this branch |
+|---|---|---|
+| QC `find` a call (149-179 a tick) | 1.83-1.96 us (max 1.5-5.7 ms a tick) | 0.13-0.36 us (max 0.17-1.2 ms) |
+| QC `find` a tick | 0.31-0.35 ms | 0.02-0.05 ms |
+| `findradius` a tick (already the area grid) | 0.003-0.004 ms | 0.003-0.02 ms |
+| Box3D step median / steps over 4 ms | 0.58, 0.58 / 0, 0 | 0.30, 0.61 / 2, 0 (no measured gain) |
+| chunk remake on the pool, e1m1 (all parts, slowest part) | 2.5-2.7, 1.8 ms (1024) | 1.7-2.0, 0.8-1.1 ms (512) |
+| chunk remake, ad_crucial | 6.0, 3.0 ms (max 8.2) | 3.0, 1.3 ms |
+| steady frame after the run | 6.6-7.1 ms (1016-1022 pieces) | 7.1-7.5 ms (1317-1369 pieces) |
+
+- **Changed:** a piece's classname is a constant engine string (pr_edict.c PR_SetConstEngineString), so QuakeC's
+  `find` takes it from the edict index's buckets instead of comparing every piece's text; brushes::ofEntity (each
+  ED_Free) looks up an index by edict. A carve that only adds boxes swaps the level chunk's Box3D shape without
+  waking every body in the chunk (b3DestroyStaticShapeQuiet, a local Box3D change): only the bodies within 32 units
+  of a new box wake. `vr_box3d_level_chunk` 1024 -> 512 (256: half again, 5x the shapes; not taken). `vr_debug_box3d
+  2`: the awake bodies by kind and their contacts, and the constraint graph, at each slow step. The soak prints the
+  worst carve frame's steps.
+- **Box3D's awake bodies** (a 17 ms step): 288 of 720, gibs 131 (144 contacts), other props 15 (71), pieces and
+  movers 69 (14), monsters 15, corpses 3 (27), ragdoll bones ~49. Most are thrown by the rockets themselves; the
+  carve's wake-all was a part, now gone, with no measured gain. The rare 6-32 ms steps happen on both builds.
+- **Left (not this task's):** the worst carve frames spend 39-57 ms in `create`, which first waits for the light bake
+  and the world's relight (brushlight::sync, geomodrelight's); the per-piece entity costs (geomodcap2).
+- **Tests:** ao_seat_test's 2 failures are origin/next's too (the same 41/2 with its exe).
