@@ -15,6 +15,7 @@
 #include "console.h"
 #include "world.h"
 #include "gl_model.h"
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -51,19 +52,23 @@ using progs::setFieldVec;
 namespace
 {
 
-constexpr const char* bodyClass   = "vr_door_body"; // a whole door's body (a game without late precaches: AD's progs)
-constexpr const char* bitClass    = "vr_door_bit";  // a broken door's piece (vr_geomoddoors_frac.hpp)
-constexpr float       fadeTime    = 1.f;            // a small piece's fade (s), after vr_geomod_door_bit_fade
-constexpr float       bitKick     = 0.4f;           // a piece's push out from the blast, a share of the door's throw
-constexpr int         rebreakMost = 3;              // pieces one blast breaks again at most (the hardest hit)
-constexpr int         bitsMost    = 128;            // no piece breaks again while this many stand (each is an entity)
-constexpr float       frameNear   = 4.f;            // the frame's points this far beside the door's edges ...
-constexpr float       frameFar    = 12.f;           // ... and this far
-constexpr float       frameStep   = 8.f;            // ... every this many units along them
-constexpr int         frameLeast  = 4;              // a group with fewer points solid as compiled has no frame to lose
-constexpr float       fallSpeed   = 60.f; // a group falling out: pushed off its frame at this speed (units/s) ...
-constexpr float       fallSpin    = 1.f;  // ... and tipped over at this many radians a second
-constexpr float       boxReach    = 16.f; // a carved box this near a group's box: its frame is checked
+constexpr const char* bodyClass     = "vr_door_body"; // a whole door's body (a game without late precaches: AD's progs)
+constexpr const char* bitClass      = "vr_door_bit";  // a broken door's piece (vr_geomoddoors_frac.hpp)
+constexpr float       fadeTime      = 1.f;            // a small piece's fade (s), after vr_geomod_door_bit_fade
+constexpr float       bitKick       = 0.4f;           // a piece's push out from the blast, a share of the door's throw
+constexpr int         rebreakMost   = 3;              // pieces one blast breaks again at most (the hardest hit)
+constexpr int         bitsMost      = 128;            // no piece breaks again while this many stand (each is an entity)
+constexpr float       warmRange     = 1024.f; // the doors this near a player get their pieces' models made ahead
+constexpr double      warmEvery     = 0.5;    // (s) the look for them
+constexpr int         warmReserve   = 1024;   // precache slots warming never takes (the game's own, the breaks')
+constexpr int         modelHeadroom = 64;     // precache slots no piece takes (the game's own late models)
+constexpr float       frameNear     = 4.f;    // the frame's points this far beside the door's edges ...
+constexpr float       frameFar      = 12.f;   // ... and this far
+constexpr float       frameStep     = 8.f;    // ... every this many units along them
+constexpr int         frameLeast    = 4;      // a group with fewer points solid as compiled has no frame to lose
+constexpr float       fallSpeed     = 60.f;   // a group falling out: pushed off its frame at this speed (units/s) ...
+constexpr float       fallSpin      = 1.f;    // ... and tipped over at this many radians a second
+constexpr float       boxReach      = 16.f;   // a carved box this near a group's box: its frame is checked
 
 // The game's functions a door's state is read and left with (looked up once per progs: findFunction scans them all).
 struct Funcs
@@ -118,10 +123,12 @@ struct State
     za::Vector<WayOut>  ways; // the bodies made in the last wayOutTime: their ways out (wayOut)
     za::Vector<int>     bits; // the pieces standing (their entities; found again after a load: scanned)
     bool                scanned{false};
-    za::Vector<Pending> breaks;             // pieces to break again at the frame's end (master: the piece's entity)
-    za::Vector<Warm>    warm;               // the pieces' models to make ahead (warmStep), the last first
-    bool                warmedDoors{false}; // the doors' first breaks' queued (once a map)
-    za::U32             rng{0x2545f491u};   // the pieces' throws (the server's own: the clients get where they go)
+    za::Vector<Pending> breaks;           // pieces to break again at the frame's end (master: the piece's entity)
+    za::Vector<Warm>    warm;             // the pieces' models to make ahead (warmStep), the last first
+    za::Vector<int>     warmedSubs;       // the door leaves (*N) whose first break's models are queued or made
+    double              warmNext{0.0};    // the next look for doors near the players (warmDoors)
+    bool                sayReady{false};  // "pieces' models ready" said once the queue empties (watch, warm command)
+    za::U32             rng{0x2545f491u}; // the pieces' throws (the server's own: the clients get where they go)
 };
 State state; // seat-shared: the server's doors
 
@@ -155,7 +162,8 @@ void syncMap()
         state.breaks.clear();
         state.scanned = false;
         state.warm.clear();
-        state.warmedDoors = false;
+        state.warmedSubs.clear();
+        state.warmNext = 0.0;
     }
     state.time = qcvm->time;
 }
@@ -341,8 +349,19 @@ edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
     return b;
 }
 
-// A piece's model's precache index (made now if new: its file from its name, everywhere); 0 if it can't be (a game
-// without late precaches: AD's progs).
+// The models in the server's precache list.
+[[nodiscard]] int modelCount()
+{
+    int n = 1;
+    while (n < MAX_MODELS && sv.model_precache[n])
+    {
+        n++;
+    }
+    return n;
+}
+
+// A piece's model's precache index (made now if new: its file from its name, everywhere); 0 if it can't be (progs
+// other than Quake VR's: no late precaches; Arcane Dimensions runs on Quake VR's native game, -game ad -game quakevr).
 [[nodiscard]] int bitModel(const char* nm)
 {
     for (int i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
@@ -351,6 +370,10 @@ edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
         {
             return sv.models[i] ? i : 0;
         }
+    }
+    if (modelCount() >= MAX_MODELS - modelHeadroom)
+    {
+        return 0; // (the list nearly full: the door comes off whole, a piece stays whole)
     }
     const int i = VR_LatePrecacheModel(Hunk_Strdup(nm, "doorbit")); // (the list keeps the pointer)
     return i > 0 && sv.models[i] ? i : 0;
@@ -372,29 +395,50 @@ void warmChildren(const frac::Recipe& r, int lo, int hi)
     }
 }
 
+// Door group `g`'s first break's models queued (each leaf once a map), while the precache list keeps warmReserve free.
+void warmGroup(const Group& g, int models)
+{
+    for (int i = 0; g.stay == Stay::No && i < g.count; i++)
+    {
+        const char*  model = PR_GetString(EDICT_NUM(g.pieces[i])->v.model);
+        frac::Recipe whole;
+        whole.sub  = model[0] == '*' ? atoi(model + 1) : 0;
+        whole.seed = frac::seedFor(sv.name, whole.sub);
+        if (whole.sub <= 0 ||
+            za::find(state.warmedSubs.begin(), state.warmedSubs.end(), whole.sub) != state.warmedSubs.end() ||
+            models + static_cast<int>(state.warm.size()) >= MAX_MODELS - warmReserve)
+        {
+            continue;
+        }
+        state.warmedSubs.pushBack(whole.sub);
+        warmChildren(whole, static_cast<int>(vr_geomod_door_bits_min.value), static_cast<int>(vr_geomod_door_bits_max.value));
+    }
+}
+
+// The doors within warmRange of a player warmed (every warmEvery s): a big map's ~75 doors' ~1200 models never all
+// made (ad_sepulcher; the precache list's 4096, the clients' loads), the ones he may blow ready before he does.
 void warmDoors()
 {
-    if (state.warmedDoors || sv.state != ss_active || !vr_geomod_doors.value || !geomod::enabled())
+    if (sv.state != ss_active || !vr_geomod_doors.value || !geomod::enabled() || qcvm->time < state.warmNext)
     {
         return;
     }
-    state.warmedDoors     = true;
+    state.warmNext        = qcvm->time + warmEvery;
     za::Vector<Group>& gs = state.scratch;
     groups(gs);
+    const int models = modelCount();
     for (const Group& g : gs)
     {
-        for (int i = 0; g.stay == Stay::No && i < g.count; i++)
+        bool near = false;
+        for (int c = 0; c < svs.maxclients && !near && g.stay == Stay::No; c++)
         {
-            const char*  model = PR_GetString(EDICT_NUM(g.pieces[i])->v.model);
-            frac::Recipe whole;
-            whole.sub  = model[0] == '*' ? atoi(model + 1) : 0;
-            whole.seed = frac::seedFor(sv.name, whole.sub);
-            if (whole.sub > 0)
-            {
-                warmChildren(whole,
-                             static_cast<int>(vr_geomod_door_bits_min.value),
-                             static_cast<int>(vr_geomod_door_bits_max.value));
-            }
+            const edict_t*  p  = svs.clients[c].active ? svs.clients[c].edict : nullptr;
+            const glm::vec3 at = p ? geom::vec(p->v.origin) : glm::vec3{0.f};
+            near               = p && glm::distance(glm::clamp(at, g.lo, g.hi), at) < warmRange;
+        }
+        if (near)
+        {
+            warmGroup(g, models);
         }
     }
 }
@@ -408,9 +452,10 @@ void warmStep()
     const Warm w = state.warm.back();
     state.warm.popBack();
     (void)bitModel(w.name);
-    if (state.warm.empty() && state.watching)
+    if (state.warm.empty() && (state.watching || state.sayReady))
     {
         Con_Printf("geomoddoors: pieces' models ready\n"); // (the self-test's)
+        state.sayReady = false;
     }
 }
 
@@ -1298,8 +1343,8 @@ const Stats& stats()
 namespace
 {
 
-// vr_geomoddoors [list | blow [master] | frame]: the doors and why each stays; one blown off (the one ahead of you, or
-// by its master's number); the frame each has left.
+// vr_geomoddoors [list | blow [master] | warm <model> | frame]: the doors and why each stays; one blown off (the one
+// ahead of you, or by its master's number); the frame each has left.
 QVR_DEBUG_CMD void doors_f()
 {
     if (!sv.active)
@@ -1312,6 +1357,24 @@ QVR_DEBUG_CMD void doors_f()
     const char*       what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "list";
     za::Vector<Group> gs;
     groups(gs);
+    if (!strcmp(what, "warm"))
+    {
+        // vr_geomoddoors warm <model>: door <model>'s group's first break's models made ahead now (its "ready" said)
+        const char* model = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        for (const Group& g : gs)
+        {
+            for (int i = 0; i < g.count; i++)
+            {
+                if (!strcmp(PR_GetString(EDICT_NUM(g.pieces[i])->v.model), model))
+                {
+                    warmGroup(g, modelCount());
+                    state.sayReady = true;
+                }
+            }
+        }
+        Con_Printf("geomoddoors: warm %s: %d models queued\n", model, static_cast<int>(state.warm.size()));
+        return;
+    }
     if (!strcmp(what, "blow"))
     {
         edict_t* pl     = progs::localPlayer();

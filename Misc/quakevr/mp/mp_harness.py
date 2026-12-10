@@ -268,7 +268,7 @@ class Instance:
         self.part = ""
 
     def args(self):
-        a = [self.s.exe, "-basedir", self.s.base] + GAMES + [
+        a = [self.s.exe, "-basedir", self.s.base] + self.s.games + [
             "-condebug", "-condebugfile", self.log, "-cmdinbox", self.inbox,
             "-foreignconfigs", "-noconfigwrite", "-noaddons", "-nomic",
             # (testspeed: no start-up map, the vrstart hub a VR game loads before anything: 6 s per game before its
@@ -420,7 +420,7 @@ class Instance:
         found = None
         deadline = time.monotonic() + timeout * self.s.time_scale
         while not found:
-            for game in [g for g in GAMES if g != "-game"][::-1] + ["id1"]:
+            for game in [g for g in self.s.games if g != "-game"][::-1] + ["id1"]:
                 p = os.path.join(self.s.base, game, rel)
                 if os.path.exists(p):
                     found = p
@@ -460,6 +460,8 @@ class Session:
         self.port = port
         self.next_port = port + 1
         self.time_scale = time_scale
+        # the games its instances start with (-game ...; mp_geomoddoors_ad: AD's maps, -game ad -game quakevr)
+        self.games = list(GAMES)
         self.instances = []
         # (mpfast) the scenario's timeline: seconds since this session began at each game's start, each game's first
         # join (its first "mp_event: ... joined" a wait matched), the scenario's end and the games' quits

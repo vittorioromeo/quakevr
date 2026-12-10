@@ -1610,3 +1610,24 @@ geomoddoors2, second pass (the coordinator's follow-up):
   made SOLID_BBOX once it lands. In about half the runs all of *1's pieces froze mid-flight (velocity 0, not on the
   ground; cause not found), so AD keeps whole bodies. The attempt is parked with its adblast/adrest test phases:
   scratch/gd2_ad_pieces.patch, and git stash "AD pieces attempt".
+
+
+## geomoddoors3 (agent/geomoddoors3): Arcane Dimensions' doors in pieces too
+
+geomoddoors2's "AD keeps whole bodies" was wrong for our setup. AD runs only on Quake VR's native game (`-game ad -game
+quakevr`: our progs, AD's maps; its QuakeC is ours in C++), and the late precache and Box3D work there as in Quake. My
+AD runs had been e1m1, and the "frozen" pieces were Box3D pieces lying on each other (the check wanted FL_ONGROUND).
+The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign progs, and our game is never one.
+- **AD's doors**: ad_sepulcher lists 13+ func_door groups that can come off (the native game's func_door: the same
+  groups() rules), one needing a key stays. They break as Quake's: 6-8 pieces a leaf, re-break, debris fade, the
+  leaves' sounds stopped, save/load, MP.
+- **Warming near the players**: geomoddoors2 made every breakable door's first-break models at map start; ad_sepulcher
+  has ~75 leaves: 1182 models (the precache list's 4096, every client's load). Now only the doors within 1024 units of
+  a player (looked for every 0.5 s), each leaf once a map, and never past 1024 slots from the list's end; a piece never
+  takes the last 64 (then the door comes off whole, a piece stays whole). `vr_geomoddoors warm <model>` warms one door
+  now and says "pieces' models ready" (the tests). An AD door's break: 2.45 ms main thread (warmed; 10-29 ms cold).
+- **Tests**: geomoddoors_test.sh's AD run (ad_sepulcher *4/*5: adbreak, rest, block, rebreak, fade, count, save/load:
+  loaded); the phases rest..loaded run on any map. `mp_test.py geomoddoors_ad` (the session's games: `s.games`, new in
+  mp_harness) is geomoddoors' MP case on ad_sepulcher (geomoddoors_door: one scenario for both maps). Test fixes the
+  new piles showed: rest counts a piece lying still on another; rebreak counts the pieces broken (the hardest hit
+  first: it, or ones beside it); rocketbit picks another piece when block's is walled in by the pile.
