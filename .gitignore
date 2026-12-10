@@ -59,3 +59,5 @@ Windows/VisualStudio/*.vcxproj.user
 *.kra
 *.png~
 vrkeyboard_history.txt
+# third-party debug symbols are never committed (docs/vr-port/archive/REPO_CLEANUP.md)
+Windows/**/*.pdb
