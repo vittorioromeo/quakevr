@@ -12,6 +12,8 @@
 [New: not yet sorted]
 Flat-screen or VR: {tags:vr,flatscreen} {test:e1m1} digging never reaches the void: bedrock all around the map -- with vr_geomod 1, fire rocket after rocket into the same hole (or Debug > World and Physics > Carve the World Ahead again and again) toward the map's edge, sideways, down or up: the tunnel always ends on the dark craggy rock, and you can never walk or see out of the map.
 Flat-screen or VR: {tags:enemies,weapons} {test:e1m1} monsters chase you through blasted holes -- with vr_geomod 1, blow a hole through a wall into the next room (rockets, or Debug > World and Physics > Carve the World Ahead) and let a grunt or knight see you from the far side: about half a second later it comes straight through the hole instead of going round, and follows you down a ramped crater in the floor; Show Navmesh draws the mesh going through the hole and over the crater's floor.
+Flat-screen or VR: {tags:weapons,enemies,mods,vr,flatscreen} {test:geomodx_test} every explosion carves, by kind and by material: with Destructible World on, your rockets and grenades, the plasma gun, enemy rockets, ogre grenades, vore balls, exploding barrels and Arcane Dimensions' blasts all blow craters, each its own size; metal walls (tech panels, metal) give half a crater, wood full, dirt one and a half. Tune in Advanced Settings > World > Destructible World > Explosion Strength (per kind) and Materials (per material, or Materials Matter off).
+Flat-screen or VR: {tags:vr,flatscreen} {test:geomodvoid_test} bedrock tunnel ends: dig a tunnel toward the map's edge (vr_geomod 1, rocket after rocket into the same hole), then tune vr_brush_bedrock_shade (Debug > Tunables) until the deep end reads as rock, not black.
 
 # Session: Flat-screen
 
