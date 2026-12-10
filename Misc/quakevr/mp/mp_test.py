@@ -199,6 +199,12 @@ Tests:
              backlog, his held commands); then his rejoin with his link up silent 6 s from his connect (a slow load).
     overflow_coop  (mpoverflow, not in the suite) coop e1m1 -> e1m3 with B's link up silent 8 s from the
              changelevel (a Quest's slow load): the host's backlog for him and his reliable bytes by kind.
+    shoot    (mpfast) real shots in a dedicated coop game, A and B flat-screen: B breaks a crate (the server's break,
+             both clients hear it and draw its planks), B kills a grunt (the server's damage and death, both clients'
+             kill counts, its death heard by both), A's rocket gibs one (gibs drawn and heard by both), A hurts B (B's
+             own health the server's, his pain heard by both) and kills him (B's client dead, heard by both).
+             shoot_lag: the same with B 150 ms behind each way.
+    smoke    (mpfast) the ship-time subset, under a minute: netsafe, coop, shoot, shoot_lag (SMOKE).
     suite    coop, coop with B at 150 ms each way and 2% loss, bandwidth, armed, retransmit, version, avatar, avatarcal, body, prefs, grab, guard,
              teleport, held, ground, campaign, campaign_listen, campfollow, mapcheck, flow, rejoin, rejoin_keep, download, pickup, forcegrab, melee, moves, climb,
              rules, cosmetics, flatbody, loss, predict, predictclimb, lagcomp, cmdguard, disarm, voice, voice with B 50 ms (30 ms
@@ -228,8 +234,8 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from mp_harness import GAMES, LINKS, Instance, Session, StepFailed, fields, format_kinds, kind_rates  # noqa: E402
-from mp_harness import busy_ports, default_base, default_base_port, free_base_port  # noqa: E402
+from mp_harness import GAMES, LINKS, TIMES, Instance, Session, StepFailed, fields, format_kinds, kind_rates  # noqa: E402
+from mp_harness import busy_ports, default_base, default_base_port, free_base_port, slowstart  # noqa: E402
 from mp_nat import Nat  # noqa: E402
 from mp_load import Load  # noqa: E402
 import subprocess  # noqa: E402
@@ -277,15 +283,22 @@ def join(s, listen=False, flat="", lag=0.0, jitter=0.0, loss=0.0, level="e1m1", 
     else:
         srv = s.server(dedicated=True)
     srv.start()
+    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario;
+    # QVR_MP_SLOWSTART=1: once it is up, as before)
+    def clients():
+        # (B always through a proxy: with no lag it only counts B's traffic)
+        return (None if listen else s.client("A", flat="A" in flat).start(),
+                s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start())
+    if not slowstart("join", s.test):
+        a_, b = clients()
     # (a listen host: maxplayers and listen before the map, its start-up map (vrstart, a server of 1) shut down first;
     # a dedicated server has its -dedicated 4 slots)
     srv.cmd("%s%scoop 1; deathmatch 0; skill 1; map %s; vr_mp_status" % (
         "disconnect; maxplayers 4; listen 1; " if listen else "", srv_first + "; " if srv_first else "", level))
     srv.wait(r"mp_server: map=%s" % level, 120, what="the server on %s" % level)
-    if not listen:
-        a = s.client("A", flat="A" in flat).start()
-    # (B always through a proxy: with no lag it only counts B's traffic)
-    b = s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start()
+    if slowstart("join", s.test):
+        a_, b = clients()
+    a = a_ or a
     if not listen and not a_second:
         a.cmd(s.connect_cmd(a))
     if first:
@@ -6091,10 +6104,11 @@ def side_spot(srv, other):
 THROW_SETTLE_S = 0.5  # game seconds a hand is held still before it lets go (past vr_throw's window of samples)
 
 
-def put_at(srv, inst, ent, at, yaw=None, tries=60):
-    """`inst`'s player put at `at` (setpos: it turns noclip on; "noclip" turns it off again), facing `yaw` if given,
-    until the server has him within 4 units of it across -> his origin there (a definite end: `tries` reports)."""
-    inst.cmd("setpos %.1f %.1f %.1f%s; noclip" % (at[0], at[1], at[2], "" if yaw is None else " 0 %.1f 0" % yaw))
+def put_at(srv, inst, ent, at, yaw=None, tries=60, pitch=0.0):
+    """`inst`'s player put at `at` (setpos: it turns noclip on; "noclip" turns it off again), facing `yaw` if given
+    (`pitch` degrees down with it), until the server has him within 4 units of it across -> his origin there (a
+    definite end: `tries` reports)."""
+    inst.cmd("setpos %.1f %.1f %.1f%s; noclip" % (at[0], at[1], at[2], "" if yaw is None else " %.1f %.1f 0" % (pitch, yaw)))
     got = None
     for _ in range(tries):
         got = org_of(status(srv), "mp_client", "slot", ent - 1)
@@ -6527,6 +6541,188 @@ def hitflinch(s):
         s.check("%s hurt: %s's hands don't flinch" % (name, oname), not stray, "; ".join(stray[:2]) or "no painhit line")
     for c in (a, b):
         c.cmd("vr_debug_pain 0")
+
+
+# mp_shoot (mpfast, 2026-12-10): real shots on a dedicated coop server, each hit registered by the server and seen at
+# both clients. Both players flat-screen (their shots go where they look: setpos's pitch and yaw).
+SHOOT_GAP = 64.0          # A this far west of B, both facing north (out of each other's line of fire)
+SHOOT_CRATE_DIST = 96.0   # the large crate (vr_test_spawn 108: tall enough for a level shot) this far ahead of A
+# (level shots only: a setpos pitch reaches a remote client's own aim a round trip late, and under B's lag his
+# shots still went level)
+SHOOT_GRUNT_DIST = 128.0  # B's grunt (vr_test_spawn 0) this far ahead of him
+SHOOT_FACE_DIST = 128.0   # B this far north of A, facing him, for A's shots at him
+SHOOT_NEAR = 400.0        # the clients' vr_mp_near radius round the shooter: everything ahead of him
+SHOOT_LAG = 150.0         # mp_shoot_lag: B's added delay each way, ms ...
+SHOOT_JITTER = 0.0        # ... steady (no jitter, no loss: a sound is an unreliable message; under 20 ms of jitter B
+#                           lost the crate's break and his pain sounds: reordered datagrams dropped whole)
+SHOOT_WID_SHOTGUN = 4     # weapon ids (vr_weapon_ids.h)
+SHOOT_MOST = 10           # shots at most for each step (a safety net: each step ends on its server line)
+SHOOT_REFIRE = 0.45       # game seconds after a shot before the next trigger pull (the shotgun's 0.5 less the pull's 0.1, and some)
+SHOOT_ASKS = 20           # vr_mp_near reports at most for a thing drawn or heard at a client (each a frame or more)
+GIB_MODELS = ("gib",)  # (gib1-3.mdl; a head pop's gib_brain1-3.mdl)
+GIB_SOUNDS = ("vr/headshot", "vr/squish")
+
+
+def client_stat(inst, key):
+    """`inst`'s own view (vr_mp_status's "mp_status:" line) -> the value of `key` (health, kills) as an int."""
+    line = next((l for l in status(inst) if l.startswith("mp_status:")), "")
+    return int(fields(line).get(key, -999))
+
+
+def client_stat_until(inst, key, done, tries=60):
+    """`inst`'s `key` asked until done(value) (a definite end: `tries` reports, each a frame or more) -> the last value."""
+    v = None
+    for _ in range(tries):
+        v = client_stat(inst, key)
+        if done(v):
+            break
+    return v
+
+
+def heard_and_seen(inst, ent, seconds):
+    """What `inst` drew and heard round player `ent` (vr_mp_near, SHOOT_NEAR) in the last `seconds` -> near_counts."""
+    since = inst.mark()
+    inst.cmd("vr_mp_near %d %g %g" % (ent, SHOOT_NEAR, seconds))
+    n, _ = inst.wait(r"mp_near: done", 10, since, "%s's vr_mp_near" % inst.name)
+    return near_counts(inst.lines[since:n + 1])
+
+
+def has(counts, kind, names):
+    """The keys of `counts` of `kind` ("sound", "model") naming any of `names` (prefixes) -> them, sorted."""
+    return sorted(k for k in counts if k.startswith(kind + ":") and any(k[len(kind) + 1:].startswith(n) for n in names))
+
+
+def shoot_until(srv, shooter, pattern, done, what, before=None):
+    """`shooter` fires (+attack for a moment) until the server prints a line matching `pattern` that done(line) takes
+    -> that line, or None after SHOOT_MOST shots. Each shot ends on its "shot:" line (vr_debug_shots: printed after
+    its hits'), the next fired past the shotgun's refire; a trigger pull that fired nothing is waited for 2 s.
+    before(): run before each shot (the target put back where the last one's knock moved it from)."""
+    for _ in range(SHOOT_MOST):
+        if before:
+            before()
+        since = srv.mark()
+        shooter.cmd("+attack")
+        server_time_past(srv, server_time(srv) + 0.1)
+        shooter.cmd("-attack")
+        fired = wait_quietly(srv, r"^shot: from ", 2.0, since, what)
+        srv.mark()  # (its log read up to now)
+        hits = [l.strip() for l in srv.lines[since:] if re.search(pattern, l) and done(l)]
+        if hits:
+            return hits[0]
+        if fired:
+            server_time_past(srv, server_time(srv) + SHOOT_REFIRE)
+    return None
+
+
+def seen_by_both(s, a, b, ent, label, kind, names, seconds):
+    """A check each for A and B: each client drew or heard (`kind`) any of `names` round player `ent` lately (asked
+    until it has, SHOOT_ASKS reports at most: under B's lag a snapshot's new entities reached his view after the first
+    report)."""
+    for c in (a, b):
+        got = []
+        for _ in range(SHOOT_ASKS):
+            got = has(heard_and_seen(c, ent, seconds), kind, names)
+            if got:
+                break
+        s.check("%s: %s's client %s it (%s)" % (label, c.name, "heard" if kind == "sound" else "drew", "/".join(names)),
+                bool(got), ", ".join(got) or "none of them")
+
+
+def shoot(s, lag=0.0, jitter=0.0):
+    """(mpfast, his 2026-12-10 ask: "two players entering a networked game, shooting something, and verifying that the
+    shot is correctly registered by both clients") A dedicated coop server on e1m1, A and B flat-screen (B through the
+    proxy: `lag`, `jitter` each way). B kills a grunt both draw (the server's damage lines, its death; both clients'
+    kill counts up, both hear its death; the gibs his hits burst from it drawn and heard by both); A breaks a large crate
+    with his shotgun (the server's "crate breaks", both clients hear it and draw its planks); A shoots B (the server's damage, B's own
+    health stat the server's, A hears B's pain), then kills him (B's client dead, both hear it)."""
+    s.client_sound = True  # (vr_mp_near's sounds: each client's own, through SDL's dummy driver)
+    # (nomonsters: e1m1's own monsters left out: its dog ran in among the shots)
+    srv, a, b, ea, eb = join(s, flat="AB", lag=lag, jitter=jitter, srv_first="nomonsters 1")
+    a.cmd("name A")
+    b.cmd("name B")
+    srv.cmd("developer 1; vr_debug_shots 1")  # (combat's "damage:" lines (a player's hits), the crate's "crate: breaks at")
+    a.cmd("god 1; notarget")
+    b.cmd("god 1; notarget")
+    # (a flat-screen player starts with his shotgun holstered: impulse 150 + a weapon id gives it in his main hand)
+    a.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))
+    b.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))
+    held_a, held_b = weapon_until(s, srv, ea, SHOOT_WID_SHOTGUN), weapon_until(s, srv, eb, SHOOT_WID_SHOTGUN)
+    s.check("A and B hold shotguns (the server's main hand)", held_a[-1] == held_b[-1] == SHOOT_WID_SHOTGUN,
+            "A %s, B %s" % (held_a, held_b))
+    wait_s = 0.5 + 2 * (lag + jitter) / 1000.0  # (game seconds for an event to reach B and his answers to come back)
+    ago = 3.0 + 2 * (lag + jitter) / 1000.0     # (vr_mp_near's window: the event, then the server's frames to see it)
+    at_a = (OPEN_SPOT[0] - SHOOT_GAP, OPEN_SPOT[1], OPEN_SPOT[2])
+    put_at(srv, b, eb, OPEN_SPOT, 90)  # (first: off the coop start by at_a, where he may stand)
+    put_at(srv, a, ea, at_a, 90)
+
+    # (1) a monster: B's shotgun kills a grunt, on a clear floor (first: a crate's planks lying where it is made kept
+    # it out, 1 run of 6); both clients draw it before he fires
+    kills_a, kills_b = client_stat(a, "kills"), client_stat(b, "kills")
+    srv.cmd("vr_test_spawn 0; vr_test_spawn_dist %g" % SHOOT_GRUNT_DIST)
+    b.cmd("impulse 241")
+    for c in (a, b):
+        drawn = None
+        for _ in range(60):
+            drawn = has(heard_and_seen(c, eb, 1.0), "model", ("soldier.mdl",))
+            if drawn:
+                break
+        s.check("grunt: %s's client draws it ahead of B" % c.name, bool(drawn), ", ".join(drawn or []) or "no soldier.mdl")
+    # (every hit bursts gibs: the server's vr_smallgibs chance 1 from any damage, not by a hit's damage and a roll)
+    srv.cmd("vr_smallgibs_min_damage 0; vr_smallgibs_full_damage 1")
+    hp = r"damage: monster_army ([-\d.]+) by \S+ .*health ([-\d.]+)"
+    gib_from = srv.mark()
+    first = shoot_until(srv, b, hp, lambda l: True, "B's first hit on the grunt")
+    s.check("grunt: B's shot hurts it on the server", first is not None, first or "no damage line")
+    dead = first if first and float(re.search(hp, first).group(2)) <= 0 else \
+        shoot_until(srv, b, hp, lambda l: float(re.search(hp, l).group(2)) <= 0, "the grunt dead")
+    s.check("grunt: B's shots kill it on the server", dead is not None, dead or "still alive")
+    # (2) the gibs his hits burst from it: looked for first (they fade: under B's lag, after the kill counts' reports,
+    # B's were gone)
+    sync_wait(srv, wait_s)
+    srv.mark()  # (its log read up to now)
+    burst = srv.find(r"smallgib: monster_army hit for .*, [1-9]\d*\s*$", gib_from)  # (the log: CRLF)
+    s.check("gib: B's hits burst gibs from it on the server (smallgib: ... hit for)", burst is not None,
+            burst[1].strip() if burst else "no gibs made")
+    seen_by_both(s, a, b, eb, "gib", "model", GIB_MODELS, ago)
+    seen_by_both(s, a, b, eb, "gib", "sound", GIB_SOUNDS, ago)
+    seen_by_both(s, a, b, eb, "grunt", "sound", ("soldier/death",), ago)
+    got_a = client_stat_until(a, "kills", lambda v: v > kills_a)
+    got_b = client_stat_until(b, "kills", lambda v: v > kills_b)
+    s.check("grunt: both clients count the kill (A %d -> %d, B %d -> %d)" % (kills_a, got_a, kills_b, got_b),
+            got_a == kills_a + 1 and got_b == kills_b + 1)
+
+    # (3) a breakable: A's shotgun on a large crate ahead of him (out of the way of the grunt's corpse ahead of B)
+    srv.cmd("vr_test_spawn 108; vr_test_spawn_dist %g" % SHOOT_CRATE_DIST)
+    a.cmd("impulse 241")
+    sync_wait(srv, 0.3)
+    broke = shoot_until(srv, a, r"crate: breaks at .*\(by \S+\)", lambda l: True, "the crate breaking")
+    s.check("crate: A's shots break it on the server", broke is not None and "(by player)" in broke, broke or "never broke")
+    sync_wait(srv, wait_s)
+    seen_by_both(s, a, b, ea, "crate", "sound", ("vr/crate_break",), ago)
+    seen_by_both(s, a, b, ea, "crate", "model", ("vr_plank",), ago)
+
+    # (4) a player: A's shotgun on B, then until he dies
+    a.cmd("impulse %d" % (150 + SHOOT_WID_SHOTGUN))  # (a full one)
+    b.cmd("god 0")
+    put_at(srv, b, eb, (at_a[0], at_a[1] + SHOOT_FACE_DIST, at_a[2]), 270)
+    put_at(srv, a, ea, at_a, 90)
+    weapon_until(s, srv, ea, SHOOT_WID_SHOTGUN)  # (the shotgun in his hand again)
+    php = r"damage: player ([-\d.]+) by \S+ .*health ([-\d.]+)"
+    hit = shoot_until(srv, a, php, lambda l: True, "A's first hit on B")
+    left = int(float(re.search(php, hit).group(2))) if hit else -999
+    s.check("player: A's shot hurts B on the server", hit is not None and 0 < left < 100, hit or "no damage line")
+    own = client_stat_until(b, "health", lambda v: v == left)
+    s.check("player: B's own client has the server's health for him (%d)" % left, own == left, "B's client: %s" % own)
+    sync_wait(srv, wait_s)
+    seen_by_both(s, a, b, eb, "player", "sound", ("player/pain",), ago)
+    face = lambda: put_at(srv, b, eb, (at_a[0], at_a[1] + SHOOT_FACE_DIST, at_a[2]), 270)  # (each hit knocks him back)
+    dead = shoot_until(srv, a, php, lambda l: float(re.search(php, l).group(2)) <= 0, "B dead", before=face)
+    s.check("player: A's shots kill B on the server", dead is not None, dead or "B still alive")
+    own = client_stat_until(b, "health", lambda v: v <= 0)
+    s.check("player: B's own client has him dead", own is not None and own <= 0, "B's client: health %s" % own)
+    sync_wait(srv, wait_s)
+    seen_by_both(s, a, b, eb, "player", "sound", ("player/death", "player/udeath", "player/gib"), ago)
+    srv.cmd("developer 0; vr_debug_shots 0")
 
 
 def mpsync(s):
@@ -12887,6 +13083,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             dualreload(s)
         elif test == "mp_hitflinch":
             hitflinch(s)
+        elif test == "mp_shoot":
+            shoot(s)
+        elif test == "mp_shoot_lag":
+            shoot(s, lag or SHOOT_LAG, jitter)
         elif test == "mp_mpsync":
             mpsync(s)
         elif test == "mp_geomod":
@@ -13014,6 +13214,8 @@ SUITE = [
     ("mp_attach", ()),
     ("mp_dualreload", ()),
     ("mp_hitflinch", ()),
+    ("mp_shoot", ()),
+    ("mp_shoot_lag", (SHOOT_LAG, SHOOT_JITTER, 0.0)),
     ("mp_mpsync", ()),
     ("mp_geomod", ()),
     ("mp_variantowned", ()),
@@ -13046,6 +13248,9 @@ SUITE = [
 # --profile all (releases, nightly): adspose (screenshots for a person, measurements), fuzz (the corrupting proxy),
 # rejoin_keep, voice_lossy. The default profile is the rest. --only runs the names it gives whatever the profile.
 LONG = {"mp_adspose", "mp_fuzz", "mp_rejoin_keep", "mp_voice_lossy"}
+# `mp_test.py smoke` (mpfast, 2026-12-10): the ship-time subset, under a minute: mp_netsafe (always first), two players
+# joining, walking and changing level, their shots registered (and with B's lag).
+SMOKE = ["mp_coop", "mp_shoot", "mp_shoot_lag"]
 
 
 def in_profile(name, profile):
@@ -13054,7 +13259,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop", "geomod"])
+    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -13127,12 +13332,14 @@ def main_run(args):
     if args.test == "coop":
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "overflow", "overflow_coop", "geomod"):
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)
     else:
-        only =[x.strip() for x in args.only.split(",") if x.strip()]
+        only = [x.strip() for x in args.only.split(",") if x.strip()]
+        if args.test == "smoke":  # (mpfast: the ship-time subset; --only adds to it)
+            only = SMOKE + [x for x in only if x not in SMOKE]
         unknown = [x for x in only if x not in [n for n, _ in SUITE] + ["mp_netsafe"]]
         if unknown:
             print("mp_suite: --only names no suite scenario: %s" % unknown)
@@ -13147,7 +13354,9 @@ def main_run(args):
                     ok = run(args, name, *link) and ok
         # B's link per scenario (MP_PLAN B7: byte counts against mp_bandwidth's): what the next phases cut.
         print_bytes_table()
-        print("mp_suite: %s" % ("passed" if ok else "FAILED"))
+        for line in TIMES:  # (mpfast: each scenario's players in, play, quit and total, seconds)
+            print(line)
+        print("mp_%s: %s" % (args.test, "passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 
 

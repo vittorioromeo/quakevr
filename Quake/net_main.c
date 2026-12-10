@@ -565,6 +565,34 @@ NET_Connect
 int hostCacheCount = 0;
 hostcache_t hostcache[HOSTCACHESIZE];
 
+// QVR BEGIN: (mpfast) a host given as a numeric IPv4 address (a.b.c.d, a port after it or none): no server name to
+// look up in a LAN scan's list. NetQuake scanned the LAN (NET_Slist_f, 1.5 s) before every connect but "local", in
+// case the host was a LAN server's name: 1.5 s on every join by address (the server browser's, a typed one, the tests').
+static qboolean NET_HostIsNumericAddress (const char *host)
+{
+	int dots = 0, digits = 0;
+
+	for (; *host && *host != ':'; host++)
+	{
+		if (*host == '.')
+		{
+			if (!digits)
+				return false;
+			dots++;
+			digits = 0;
+		}
+		else if (*host >= '0' && *host <= '9')
+		{
+			if (++digits > 3)
+				return false;
+		}
+		else
+			return false;
+	}
+	return dots == 3 && digits > 0;
+}
+// QVR END
+
 qsocket_t *NET_Connect (const char *host)
 {
 	qsocket_t		*ret;
@@ -596,6 +624,8 @@ qsocket_t *NET_Connect (const char *host)
 			if (n < hostCacheCount)
 				goto JustDoIt;
 		}
+		if (NET_HostIsNumericAddress (host)) // QVR: (mpfast) no LAN scan for an address (above)
+			goto JustDoIt;
 	}
 
 	slistSilent = host ? true : false;

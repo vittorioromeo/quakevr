@@ -538,6 +538,18 @@ His go: "Yes, queue the Quest upload fix." Details: DEFORMATION.md, "Perf notes,
   never snaps in the hole", max 8.6 units, the cylinder carve's walk; passed on the rerun), permdecal_test PASS (one
   run failed "vr_decals 0 shows marks", passed on the rerun).
 
+## e1m5beams: no light cones hanging in mid-air (branch agent/e1m5beams, 2026-12-10)
+
+- The ambient light shafts (`vr_amb_shafts`, Quake/vr/vr_amb_shafts.cpp) draw a cone for every map `light` with a target
+  or mangle, its apex at the light's origin. E1M5's nail traps have 5 such lights placed in mid-air, so cones hung from
+  nothing. `buildSpot` now makes the cone only when solid world lies within `vr_amb_shafts_spot_anchor` (tunable, 24
+  units; 0 = every spot light, as before) of the light along the six axes; probed once at map load.
+- Kept/dropped (anchor 24): e1m1 0/0, e1m2 0/6, e1m3 0/3, e1m4 0/3, e1m5 0/5, e1m6 18/5, e1m7 0/0, ad_sepulcher 220/16.
+  (At 32 one of e1m5's five, at (-828 948 188), survived: its nearest solid is 29-32 units off.) Dropped lights are
+  logged with `developer 1`. `vr_amb_shafts_info` prints the dropped count; `vr_amb_shafts_test e1m5` checks 0 kept, 5 dropped.
+- `vr_amb_shafts_test` has one failure on e1m5 and e1m6 ("over a tenth of the motes' cubes hold no shaft light"; e1m6
+  also "the shafts reached no pixel") that is the same with the anchor at 0, so not from this change.
+
 ## geomodbox3d: a carve remakes only the level chunks it meets, not the whole level's Box3D mesh (branch agent/geomodbox3d, 2026-12-10)
 
 His question: does a carve rebuild the whole level's collision shape, and could it rebuild only the affected chunk (big
@@ -614,6 +626,80 @@ fall 0.398 / 0.439, settle 0.264 / 0.271; rocks 300 fall 0.330 / 0.345, settle 0
 awake bodies 0.118 / 0.127 at 10, 0.320 / 0.343 at 200. The gap is now 1-6% on settled piles, still 5-10% while a
 pile falls (bodies over seams: a contact per chunk); it is paid only with vr_geomod 1. geomodphys_test adds
 `geomodoff` (vr_geomod 0: one shape).
+- The probe also counts brush entities at their spawn place (func_wall, doors, platforms: `worldtrace::world`), so a light sitting on one keeps its cone; e1m5 still drops all 5. Per-light check (96 units off each dropped light, anchor 0, one frame each) on e1m2 (6), e1m6 (5), ad_sepulcher (17): no real lamp cone seen (a few are aimed at rune plaques from mid-air; many AD views framed no cone or lay in lava).
+
+## mpfast: multiplayer tests start faster; shots checked at both clients (branch agent/mpfast, 2026-12-10)
+
+His words: "automated tests for multiplayer? E.g. two players entering a networked game, shooting something, and
+verifying that the shot is correctly registered by both clients ... paying particular care to having fast start-up
+times".
+
+- **Where start-up went** (each scenario now prints `mp_time: <test> joined J play P quit Q total T`, the suite a table
+  at its end; `summary.json` "timeline"): half the default suite (827 s of 1683) was players joining, ~5.5-7 s a
+  scenario. Per client: NetQuake's `NET_Slist_f` LAN scan before every `connect` to an address (1.5 s), the clients
+  started only after the server's map was up (~1 s of their own start-up in series), a dedicated server's "start" map
+  first (0.3-0.5 s), the map's load ~1.2-1.7 s (mostly the progs' 323 precached models: a bespoke small map,
+  vrtesthall measured, saves only 0.24 s, so none was made).
+- **Changed:** `net_main.c` NET_Connect skips the LAN scan for a numeric address (`a.b.c.d[:port]`; a player's
+  `connect 192.168.x.y` joins 1.5 s sooner too); `host.c`: a dedicated server honours `-nostartmap`; `mp_test.py
+  join()` starts A and B while the server loads; connects by 127.0.0.1. `QVR_MP_SLOWSTART=1` (or a comma list of
+  `join,connect,startmap`) restores the old start for A/B. mp_lockstep_dm (connect) and mp_geomod (connect, join)
+  start as before (`SLOW_START_TESTS`): their play depends on the level's clock at the start (failed fast, passed
+  slow).
+- **Numbers** (default suite, before/after, a busy machine both times): joined median 6.8 -> 4.8 s, faster in 76 of
+  92; joined sum 827 -> 655 s; total median 12.0 -> 10.8 s, suite 1683 -> 1613 s (+35 s of the two new scenarios).
+  mp_coop alone: joined 5.4 -> 2.7-3.2 s, total 8.5 -> 5.8-6.2 s.
+- **New:** `mp_shoot` (~15 s) and `mp_shoot_lag` (B 150 ms each way, ~20 s): flat A and B on a dedicated e1m1
+  (`nomonsters 1`, `vr_debug_shots 1`): B kills a grunt both clients draw (server damage lines and death, both kill
+  counts, `kills=` in vr_mp_status; gibs on every hit via `vr_smallgibs_full_damage 1`, drawn and heard by both; the
+  death sound heard by both); A breaks a large crate (server "crate: breaks", both hear it, draw the planks); A hurts B
+  (B's own health = the server's, pain heard by both) and kills him (death heard by both). 32 checks each.
+- **`mp_test.py smoke`**: mp_netsafe, mp_coop, mp_shoot, mp_shoot_lag in ~45-55 s.
+- **Found:** under jitter a client drops a reordered unreliable datagram whole (`net_dgrm.c`: only the server takes
+  stale moves), and its one-shot sounds with it: at 20 ms jitter B missed the crate break and pain sounds. So
+  mp_shoot_lag runs without jitter; the drop is a real gap (BACKLOG candidate).
+- **Test:** smoke 3x passed (after the last fixes; one run before them lost a coop walk to a 537 ms hitch). Suite
+  failures as on next, plus timing-sensitive ones fixed or kept slow (above).
+
+## teleport2: a ghost at the target, snapping to the nearest spot, aiming through teleporters (branch agent/teleport2, 2026-12-10)
+
+Issues #33, #30 and his words 2026-12-10 ("a ghost version of the player model ... go through teleporters ... snap to
+the closest valid spot in the direction of the player ... take into account the size of the player").
+
+- **Aim (vr_teleport.cpp `resolve`):** the box swept from the player along the hand's aim is now his own box: 32 wide
+  with him as the pass entity, so hosting it is his narrowed vr_hull_width box at his height (crouched too), Quake's 32
+  box on a remote client. Before, a 12-wide request got Quake's hull 1 placed by its corner (26 units one side, 6 the
+  other), and the spot was never checked for room: a blue aim the server then refused ("no room"). Where the box stops
+  he fits by construction. Triggers are not solid to SV_Move, so the aim passes through trigger volumes (a
+  trigger_teleport's, the tutorial's gates) and lands beyond.
+- **Snap:** a hit on a wall, steep slope or ceiling searches rings (12 units apart, 8 ways) round the aimed spot. The
+  candidates come from its height and from as high as the box rises over it (up to the snap distance). Each is a box
+  sweep from the aimed spot (never through a wall or a grate), then a drop onto a floor (normal z >= 0.75). The cost is
+  the distance across (1.5x away from the player) plus a quarter of the distance up or down, and the cheapest wins.
+  Tunables `vr_teleport_snap` 56 (across; 0 off) and `vr_teleport_snap_drop` 96. A wall at chest height lands at its
+  foot, a stair's riser on the step before it, and a ledge's lip aimed at from below on its top. The ceiling stays red.
+- **Grates:** a gap narrower than his box stops the aimed box, and a snap is swept from the aimed spot, so nothing
+  beyond a grate the box can't pass is ever a target (vrbrushholes' bar gate and pillars, 24-unit gaps).
+- **Landing in a teleporter (decision: allowed, it fires):** VR_ClientTeleport links him, then
+  `VR_PortalTeleportArrive` (vr_portals_gates.cpp). Past a see-through gate's plane over its opening, the gate carries
+  him as walking in does (`enteredSide`, shared with VR_PortalClientCross, without its moving-in test). If he is only
+  in its trigger (the start map's skill gates: opening 32 up, the wall at the plane), `portalHandles` answers 0 for him
+  that tick, so Quake's teleport_touch takes him at the post-think's link. With vr_teleporters 0, Quake's teleport
+  fires as before.
+- **Ghost:** `drawGhost` takes the flat TAB menu's mesh (avatar::posedMesh with its head: his body as posed now) and
+  moves it to the spot, facing as he does (a teleport keeps his yaw). The triangles go through vr_lines (depth-tested,
+  translucent). Faces turned away from the eyes are left out, and a rim term makes the outline stronger. A ring is drawn
+  on the floor. The tint is his teleport hue when valid, amber when snapped, red when it can't land. Where no body is
+  posed, a cylinder his size fades upwards (#33's suggestion). The old dot is gone.
+- **Test:** `vr_teleport_snap_test [shots]` (Debug > Tests > Teleport: Snap, Ghost and Gates; vr_teleport_snaptest.cpp).
+  On vrbrushholes it runs 14 aims (32 checks), then the wall's and the lip's snapped spots are sent and he arrives. On
+  any map it also aims through a trigger volume (lands beyond) and into an alcove teleporter (lands in it; sent, he is
+  teleported on). Results: vrbrushholes 32/0, start 5/0, vrteleporters 5/0, vrtutorial 2/0 (through
+  trigger_vr_health_gate).
+- **Open:** no map here has a free-standing trigger_teleport, so the "beyond a teleporter, he arrives" trip is coded but
+  unexercised. On a remote client the aim uses Quake's 32 box, so a gap a narrowed host player fits but Quake's box
+  doesn't stays red there. When nothing fits, the snap costs up to ~100 hull traces a frame (only while aiming).
+
 
 ## geomodledge: blasted ledges and ladders stop being climbable (branch agent/geomodledge, 2026-12-10)
 
