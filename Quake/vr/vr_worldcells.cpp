@@ -225,7 +225,9 @@ void forEachIn(const Index& idx, const glm::vec3& lo, const glm::vec3& hi, za::F
                     const za::U32    i  = idx.items[k];
                     const glm::vec3& il = idx.lo[i];
                     const glm::vec3& ih = idx.hi[i];
-                    if (il.x > hi.x || il.y > hi.y || il.z > hi.z || ih.x < lo.x || ih.y < lo.y || ih.z < lo.z)
+                    // (an item without bounds, lo past hi, meets nothing)
+                    if (il.x > ih.x || il.x > hi.x || il.y > hi.y || il.z > hi.z || ih.x < lo.x || ih.y < lo.y ||
+                        ih.z < lo.z)
                     {
                         continue;
                     }
@@ -511,6 +513,11 @@ void changedAll()
 za::U32 serial()
 {
     return changeSerial;
+}
+
+Subscriber* subscribersHead()
+{
+    return subscribers;
 }
 
 } // namespace qvr::cells

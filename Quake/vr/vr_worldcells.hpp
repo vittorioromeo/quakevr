@@ -49,7 +49,7 @@ struct Index
 };
 // Made from the items' bounds (any thread, the grid made first on the main thread: ensureGrid).
 void build(Index& out, const za::Vector<glm::vec3>& lo, const za::Vector<glm::vec3>& hi);
-// Each item whose bounds meet lo..hi, once (in no particular order); `margin` grows lo..hi.
+// Each item whose bounds meet lo..hi, once (in no particular order).
 void forEachIn(const Index& idx, const glm::vec3& lo, const glm::vec3& hi, za::FunctionRef<void(za::U32)> f);
 // The same, as a sorted list (the items' own order: results that depend on the order stay the same).
 void listIn(const Index& idx, const glm::vec3& lo, const glm::vec3& hi, za::Vector<za::U32>& out);
@@ -124,7 +124,10 @@ void changedAll();
 // Counts every change (the subscribers' cheap "anything?" test).
 [[nodiscard]] za::U32 serial();
 
-// vr_cells_info, vr_cells_dump, vr_cells_test.
+// The subscribers (newest first; vr_cells_dump, the test).
+[[nodiscard]] Subscriber* subscribersHead();
+
+// vr_cells_dump, vr_cells_test (vr_worldcells_test.cpp).
 void registerCommands();
 
 } // namespace qvr::cells

@@ -2035,11 +2035,28 @@ namespace
 {
 
 // The carve's pieces (setCarved's): made from the world's brushes alone (any thread: postCarved's job).
+// worldcells: with each carved brush's parts (its polytopes less the boxes, before they are emitted as brushes) kept
+// for the lists they were made for, so the next carve (the same brushes and more, the same boxes and more after them)
+// subtracts only its new boxes from the parts kept, and makes only the newly met brushes from nothing: the same parts
+// as making them all again (the boxes subtracted in the same order, each meeting the brush's bounds), its cost the
+// new box's brushes', not every crater's.
+struct CarvedParts
+{
+    za::Vector<glm::dvec3>       boxes; // the boxes they were made for
+    za::U32                      numBrushes{0};
+    const void*                  clipnodes{nullptr}; // the world's (Brushes::clipnodes: another map's never used)
+    za::Vector<za::Vector<Poly>> parts;              // [world brush]: its parts (empty: not carved)
+    za::Vector<za::U8>           has;                // [world brush]: made
+};
 struct CarvedPieces
 {
     Brushes         pieces;
     za::Vector<int> first, count;
+    CarvedParts     parts;
+    int             reused{0}; // brushes whose parts were kept (vr_cells_dump; the test)
 };
+CarvedParts carvedParts;      // seat-shared: the server's world carved (one world): the last setCarved's parts
+int         carvedReused = 0; // seat-shared: ... the brushes whose parts it kept
 
 // The next carve's pieces on the job pool (geomodperf3: postCarved), with the lists they were made for.
 struct NextCarve
@@ -2056,6 +2073,7 @@ void makeCarved(const Brushes&                b,
                 za::U32                       numBrushes,
                 const za::Vector<int>&        brushes,
                 const za::Vector<glm::dvec3>& boxes,
+                const CarvedParts*            prevParts,
                 CarvedPieces&                 out)
 {
     out.pieces.planes.clear();
@@ -2064,6 +2082,24 @@ void makeCarved(const Brushes&                b,
     out.first.resize(numBrushes, -1);
     out.count.clear();
     out.count.resize(numBrushes, 0);
+    out.reused = 0;
+    const CarvedParts  none;
+    const CarvedParts& prev = prevParts ? *prevParts : none;
+    CarvedParts&       keep = out.parts;
+    keep.boxes              = boxes;
+    keep.numBrushes         = numBrushes;
+    keep.clipnodes          = b.clipnodes;
+    keep.parts.clear();
+    keep.parts.resize(numBrushes);
+    keep.has.clear();
+    keep.has.resize(numBrushes, 0);
+    // (the parts kept are good for these lists when their boxes are these boxes' first ones)
+    bool usable = prev.clipnodes == b.clipnodes && prev.numBrushes == numBrushes && prev.has.size() == numBrushes &&
+                  prev.boxes.size() <= boxes.size();
+    for (za::SizeT k = 0; usable && k < prev.boxes.size(); ++k)
+    {
+        usable = prev.boxes[k] == boxes[k];
+    }
     Poly             p;
     za::Vector<Poly> parts, next;
     for (const int i : brushes)
@@ -2072,11 +2108,22 @@ void makeCarved(const Brushes&                b,
         {
             continue;
         }
-        const Brush& br = b.brushes[firstBrush + static_cast<za::U32>(i)];
-        brushFaces(b, br, p);
+        const za::SizeT si = static_cast<za::SizeT>(i);
+        const Brush&    br = b.brushes[firstBrush + static_cast<za::U32>(i)];
+        za::SizeT       k0 = 0;
         parts.clear();
-        parts.pushBack(p);
-        for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+        if (usable && prev.has[si])
+        {
+            parts = prev.parts[si];
+            k0    = prev.boxes.size();
+            ++out.reused;
+        }
+        else
+        {
+            brushFaces(b, br, p);
+            parts.pushBack(p);
+        }
+        for (za::SizeT k = k0; k + 1 < boxes.size(); k += 2)
         {
             const glm::dvec3& lo = boxes[k];
             const glm::dvec3& hi = boxes[k + 1];
@@ -2103,6 +2150,9 @@ void makeCarved(const Brushes&                b,
         }
         out.count[static_cast<za::SizeT>(i)] = static_cast<int>(out.pieces.brushes.size()) -
                                                out.first[static_cast<za::SizeT>(i)];
+        keep.parts[si]                       = ZA_MOVE(parts);
+        keep.has[si]                         = 1;
+        parts                                = za::Vector<Poly>{};
     }
 }
 
@@ -2128,8 +2178,9 @@ void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& bo
     }
     nextCarve.brushes = brushes;
     nextCarve.boxes   = boxes;
-    nextCarve.job     = jobs::async([b, first = carved.firstBrush, n = carved.numBrushes]
-    { makeCarved(*b, first, n, nextCarve.brushes, nextCarve.boxes, nextCarve.made); });
+    // (carvedParts read on the pool: only setCarved changes it, after joining this job)
+    nextCarve.job = jobs::async([b, first = carved.firstBrush, n = carved.numBrushes]
+    { makeCarved(*b, first, n, nextCarve.brushes, nextCarve.boxes, &carvedParts, nextCarve.made); });
 }
 
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
@@ -2154,12 +2205,57 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     if (!posted || nextCarve.brushes != brushes || nextCarve.boxes != boxes || made->first.size() != carved.numBrushes)
     {
         made = &here;
-        makeCarved(*b, carved.firstBrush, carved.numBrushes, brushes, boxes, here);
+        makeCarved(*b, carved.firstBrush, carved.numBrushes, brushes, boxes, &carvedParts, here);
     }
     carved.pieces.planes  = ZA_MOVE(made->pieces.planes);
     carved.pieces.brushes = ZA_MOVE(made->pieces.brushes);
     carved.pieceFirst     = ZA_MOVE(made->first);
     carved.pieceCount     = ZA_MOVE(made->count);
+    carvedParts           = ZA_MOVE(made->parts);
+    carvedReused          = made->reused;
+}
+
+int carvedPartsReused()
+{
+    return carvedReused;
+}
+
+za::U64 carvedPiecesHash()
+{
+    za::U64    h   = 1469598103934665603ull;
+    const auto mix = [&h](float v)
+    {
+        za::U32 u = 0;
+        ZA_MEMCPY(&u, &v, sizeof(u));
+        h = (h ^ u) * 1099511628211ull;
+    };
+    for (za::SizeT i = 0; i < carved.pieceFirst.size() && i < carved.pieceCount.size(); ++i)
+    {
+        if (carved.pieceFirst[i] < 0)
+        {
+            continue;
+        }
+        mix(static_cast<float>(i));
+        for (int k = 0; k < carved.pieceCount[i]; ++k)
+        {
+            const Brush& br = carved.pieces.brushes[static_cast<za::SizeT>(carved.pieceFirst[i] + k)];
+            for (za::U32 j = 0; j < br.count; ++j)
+            {
+                const Plane& p = carved.pieces.planes[br.first + j];
+                mix(p.normal.x);
+                mix(p.normal.y);
+                mix(p.normal.z);
+                mix(p.dist);
+            }
+        }
+    }
+    return h;
+}
+
+void dropCarvedParts()
+{
+    joinCarved();
+    carvedParts = CarvedParts{};
 }
 
 bool navCarved(za::Vector<unsigned char>& removed, za::Vector<glm::vec4>& planes, za::Vector<NavBrush>& brushes)
