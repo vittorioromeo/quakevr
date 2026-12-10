@@ -1132,11 +1132,6 @@ bool pack(za::Vector<Map>& maps)
     return true;
 }
 
-glm::vec3 flatLight(const Face& f)
-{
-    return flatLight(f, styleLevels(), static_cast<double>(vr_brush_shade.value));
-}
-
 glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
 {
     glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styles);
@@ -1148,26 +1143,6 @@ glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
     const double shade = n >= 0.0 ? 0.8 + 0.2 * n : 0.8 + 0.25 * n;
     c *= 1.0 + (shade - 1.0) * za::clamp(shadeShare, 0.0, 1.0);
     return glm::vec3{c};
-}
-
-void fill(const za::Vector<Map>& maps, const za::Vector<glm::vec3>& colours, Texels& out)
-{
-    out.light.clear();
-    out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
-    out.lux.clear();
-    out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    for (za::SizeT k = 0; k < maps.size() && k < colours.size(); k++)
-    {
-        const Map&     m = maps[k];
-        const unsigned c = brushlightPack(glm::dvec3{colours[k]});
-        for (int y = m.y; y < m.y + m.h && y < rectHeight; y++)
-        {
-            for (int x = m.x; x < m.x + m.w && x < rectWidth; x++)
-            {
-                out.light[static_cast<za::SizeT>(y * rectWidth + x)] = c;
-            }
-        }
-    }
 }
 
 namespace
@@ -1229,16 +1204,6 @@ void seed(const za::Vector<Face>& faces,
           double                  shade,
           Texels&                 out)
 {
-    if (vr_brush_bake_seed.value == 0.f) // (the flat light a face, as before: the A/B)
-    {
-        za::Vector<glm::vec3> colours;
-        for (const Face& f : faces)
-        {
-            colours.pushBack(flatLight(f, styles, shadeShare));
-        }
-        fill(maps, colours, out);
-        return;
-    }
     out.light.clear();
     out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     out.lux.clear();

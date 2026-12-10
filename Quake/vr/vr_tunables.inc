@@ -248,7 +248,6 @@ QVR_TUNABLE(vr_brush_bake_world_jobs, "16") // ... up to this many jobs a bake w
 QVR_TUNABLE(vr_brush_bake_world_fade, "0.2") // ... a relit surface's new light faded in over this many seconds (0: at once)
 QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an upload of its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
-QVR_TUNABLE(vr_brush_bake_seed, "1") // ... 1: a brush shows the lightmap round each of its luxels until its bake comes (geomodrelight2); 0: one flat colour a face
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
 

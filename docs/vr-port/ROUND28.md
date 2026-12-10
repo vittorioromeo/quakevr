@@ -1383,14 +1383,14 @@ carved geometry already start at a lighting level that matches its surrounding".
   pool layouts): on a world surface (a carved world's uncut part) that surface's light there (the bake's own `worldOn`
   value); inside the compiled solid (the cut faces) the surfaces where the six axes leave that solid, nearer and in front
   weighing more, each turned to the face (its light less the map lights' direct share it shows, plus that share as the
-  face would have it: `share`, no traces); elsewhere `flatLight` as before. Tunable `vr_brush_bake_seed` (0: flat) for
-  the A/B.
+  face would have it: `share`, no traces); elsewhere `flatLight` as before. No switch (strictly better: the per-face
+  flat fill and its A/B tunable are gone; the flat numbers below were measured before).
 - **Fade.** A bake that comes while its brush is shown fades in from what it showed (`Entry::fadeFrom`, `bakeFades`:
   `R_RuntimeBrushLightmap` with the blend, the lux at the first step; a full slot write ends it), with the world
   relight's `vr_brush_bake_world_fade` (now 0.2 s), steps and upload cap. One blend helper for both
   (`brushlight::blendTexels`); `brushlight::groupShade` for the bedrock shade (the bake's and the seed's).
 - **Tunables:** `vr_brush_bake_world_fade` 0.4 -> 0.2, `vr_brush_bake_world_jobs` 4 -> 16 (more surfaces in flight a
-  frame; menu max 32), `vr_brush_bake_seed` 1 (new).
+  frame; menu max 32).
 - **Numbers** (e1m1 lamp wall, one blast; real time uncapped / fixed headless): world relight last change 3 frames after
   (was ~300), shown whole 0.24-0.25 s (was 1.09 s real time, 4.57 s = 329 fixed frames); main thread worst 0.11 ms (was
   0.43-0.49). Pieces: first light against their bake (visible faces, bake > 0) off by 46% a face and 8% in all (flat

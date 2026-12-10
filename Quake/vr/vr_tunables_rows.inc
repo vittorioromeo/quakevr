@@ -251,7 +251,6 @@ QVR_TUNABLE_SLIDER(vr_brush_bake_world_jobs, "World Relight Jobs", 1.0f, 32.0f, 
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_fade, "World Relight Fade", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "... a relit surface's new light faded in over this many seconds (0: at once)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_steps, "World Relight Steps", 1.0f, 32.0f, 1.0f, "%.0f", 1.0f, 128.0f, "... in this many steps (each an upload of its lightmap rectangle)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_uploads, "World Relight Uploads", 1.0f, 256.0f, 8.0f, "%.0f", 1.0f, 4096.0f, "... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)")
-QVR_TUNABLE_SLIDER(vr_brush_bake_seed, "Brush Light Seed", 0.0f, 1.0f, 1.0f, "%.0f", 0.0f, 1.0f, "... 1: a brush shows the lightmap round each of its luxels until its bake comes (geomodrelight2); 0: one flat colour a face")
 QVR_TUNABLE_SLIDER(vr_brush_bedrock_shade,"Brush Bedrock Shade", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it")
 QVR_TUNABLE_TEXT(vr_geomod_bedrock_texture, "Geomod Bedrock Texture", "... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve")
 
