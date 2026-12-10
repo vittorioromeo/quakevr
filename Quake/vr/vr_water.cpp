@@ -1858,6 +1858,7 @@ void checkFloods(const MeshBuild& b)
 // The mesh's faces made from the map's and the floods' (no GL: a flood's build runs on the pool); false: none.
 bool makeMesh(MeshBuild& b)
 {
+    const double t0 = Sys_DoubleTime();
     gatherFaces(b);
     gatherFloods(b);
     if (b.faces.empty())
@@ -1874,6 +1875,8 @@ bool makeMesh(MeshBuild& b)
     placeFaces(b);
     findLeaves(b);
     checkFloods(b);
+    b.out->floodStats.meshFaces = static_cast<int>(b.out->faces.size());
+    b.out->floodStats.buildMs   = (Sys_DoubleTime() - t0) * 1000.0;
     return true;
 }
 
@@ -1935,6 +1938,7 @@ void dropFloodBuild()
 // A finished build put in place of the mesh in use: its buffers made, the old ones freed.
 void putFloodBuild(FloodBuild& fb)
 {
+    const double t0 = Sys_DoubleTime();
     uploadMesh(fb.b);
     if (mesh.vbo)
     {
@@ -1959,6 +1963,7 @@ void putFloodBuild(FloodBuild& fb)
     mesh.framecount  = -1; // (this frame's views pick their faces again)
     mesh.generation++;
     recordPins(fb.b.verts, fb.b.cell);
+    mesh.floodStats.swapMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
 } // namespace

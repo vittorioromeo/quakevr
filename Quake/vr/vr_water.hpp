@@ -105,8 +105,10 @@ void               syncFloods();
 // map's faces with a flood face just past them (stale: 0 wanted), and whether it holds the floods' latest.
 struct FloodMeshStats
 {
-    int  faces = 0, verts = 0, stOff = 0, shoreOnFloods = 0, staleShore = 0, noTex = 0, noTmpl = 0;
-    bool current = false;
+    int    faces = 0, verts = 0, stOff = 0, shoreOnFloods = 0, staleShore = 0, noTex = 0, noTmpl = 0;
+    int    meshFaces = 0;               // the whole mesh's faces (the map's and the floods')
+    double buildMs = 0.0, swapMs = 0.0; // its making (on the pool for a flood's), its buffers and swap (main thread)
+    bool   current = false;
 };
 [[nodiscard]] FloodMeshStats floodMeshStats();
 

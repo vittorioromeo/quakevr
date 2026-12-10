@@ -670,7 +670,17 @@ QVR_DEBUG_CMD void test_f()
             }
             return false;
         };
-        int              wet = 0, bare = 0;
+        int wet = 0, bare = 0;
+        // (the flood's own level: its faces' nearest the test's estimate, which is to the unit only)
+        double level = ts.level;
+        for (const MeshFace& f : faces)
+        {
+            if (za::fabs(f.poly[0].z - ts.level) < za::fabs(level - ts.level) || level == ts.level)
+            {
+                level = f.poly[0].z;
+            }
+        }
+        Con_Printf("geomodwater: the flood's level %.2f (the test's estimate %.1f)\n", level, ts.level);
         blastcarve::Plan plan;
         const glm::dvec3 ctr = blastcarve::lastPlan(plan) ? plan.centre : ts.hit;
         const double     r   = blastcarve::lastPlan(plan) ? plan.radius : 48.0;
@@ -678,7 +688,7 @@ QVR_DEBUG_CMD void test_f()
         {
             for (double y = -r; y <= r; y += 2.0)
             {
-                const glm::dvec3 q{ctr.x + x, ctr.y + y, ts.level - 1.5};
+                const glm::dvec3 q{ctr.x + x, ctr.y + y, level - 1.5};
                 if (compiled(q) != CONTENTS_SOLID || now(q) != ts.kind ||
                     now(q + glm::dvec3{0.0, 0.0, 3.0}) == CONTENTS_SOLID)
                 {
@@ -687,16 +697,25 @@ QVR_DEBUG_CMD void test_f()
                 ++wet;
                 if (!covered(q))
                 {
-                    if (bare++ == 0)
+                    if (bare == 0)
                     {
-                        Con_Printf("geomodwater: no surface over (%.1f %.1f %.1f): contents at the level -0.05 %d, +0.05 %d, -0.5 %d, compiled +0.05 %d\n",
+                        char col[160] = {};
+                        for (int dz = 0; dz < 16; ++dz)
+                        {
+                            const int v = now(glm::dvec3{q.x, q.y, level + 1.5 - dz});
+                            col[dz]     = v == CONTENTS_SOLID ? '#' : v == CONTENTS_EMPTY ? '.' : '~';
+                        }
+                        Con_Printf("geomodwater: column under it from the level down: %s\n", col);
+                    }
+                    if (bare++ < 3)
+                    {
+                        Con_Printf("geomodwater: bare (%.0f %.0f) now %d %d compiled %d %d\n",
                                    q.x,
                                    q.y,
-                                   q.z,
                                    now(glm::dvec3{q.x, q.y, ts.level - 0.05}),
-                                   now(glm::dvec3{q.x, q.y, ts.level + 0.05}),
-                                   now(glm::dvec3{q.x, q.y, ts.level - 0.5}),
-                                   compiled(glm::dvec3{q.x, q.y, ts.level + 0.05}));
+                                   now(glm::dvec3{q.x, q.y, ts.level - 1.0}),
+                                   compiled(glm::dvec3{q.x, q.y, ts.level - 0.05}),
+                                   compiled(glm::dvec3{q.x, q.y, ts.level + 1.0}));
                     }
                 }
             }
@@ -722,11 +741,13 @@ QVR_DEBUG_CMD void test_f()
         t.check(ms.staleShore == 0, name, "no shore (foam) left where the wall was");
         t.check(ms.shoreOnFloods > 0, name, "a shore (foam) at the crater's walls");
         t.check(held, name, "the flood's models left out (drawn as the pool's liquid)");
-        // (one point in 900 of the protected water wall's crater, e1m1 (1072 848), is dry at the level itself and has
-        // no section there: geomodwater2's open item; at most 1 in 100 bare)
-        t.check(wet > 0 && bare * 100 <= wet,
+        t.check(wet > 0 && bare == 0,
                 name,
-                va("a surface over the crater's liquid open to the air (%d of %d bare)", bare, wet));
+                va("a surface over all the crater's liquid open to the air (%d of %d bare)", bare, wet));
+        Con_Printf("geomodwater: mesh cost: %d faces made in %.2f ms (on the pool for a flood's), put in place in %.2f ms\n",
+                   ms.meshFaces,
+                   ms.buildMs,
+                   ms.swapMs);
         t.check(c.belowEmpty == 0, name, "no carved point under the surface dry");
     }
     else if (!strcmp(phase, "edgeview"))

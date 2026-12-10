@@ -24,6 +24,7 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -669,27 +670,32 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
         lo = glm::min(lo, q);
         hi = glm::max(hi, q);
     }
+    // (its part over the cell's square, or -- the contents' rule for carved points, their 26 neighbours -- over the
+    // square grown by a cell each way: the cells round a flooded one at that height are the liquid's too)
     const glm::ivec3 a = cellOf(glm::dvec3{lo.x, lo.y, z}), b = cellOf(glm::dvec3{hi.x, hi.y, z});
-    for (int dz = 0; dz >= -1; --dz)
+    for (int grow = 0; grow <= 1; ++grow)
     {
-        for (int x = a.x; x <= b.x; ++x)
+        for (int dz = 0; dz >= -1 - grow; --dz)
         {
-            for (int y = a.y; y <= b.y; ++y)
+            for (int x = a.x - grow; x <= b.x + grow; ++x)
             {
-                const auto it = j.cells.find(keyOf(x, y, a.z + dz));
-                if (it == j.cells.end() || za::fabs(j.sources[it->second.source].level - level) >= 0.01)
+                for (int y = a.y - grow; y <= b.y + grow; ++y)
                 {
-                    continue;
-                }
-                Winding in = w; // (its part over the cell's square)
-                brushes::detail::clipWinding(in, glm::dvec3{-1.0, 0.0, 0.0}, -x * cell);
-                brushes::detail::clipWinding(in, glm::dvec3{1.0, 0.0, 0.0}, (x + 1) * cell);
-                brushes::detail::clipWinding(in, glm::dvec3{0.0, -1.0, 0.0}, -y * cell);
-                brushes::detail::clipWinding(in, glm::dvec3{0.0, 1.0, 0.0}, (y + 1) * cell);
-                if (in.size() >= 3 && area(in) > 0.01)
-                {
-                    key = it->first;
-                    return true;
+                    const auto it = j.cells.find(keyOf(x, y, a.z + dz));
+                    if (it == j.cells.end() || za::fabs(j.sources[it->second.source].level - level) >= 0.01)
+                    {
+                        continue;
+                    }
+                    Winding in = w;
+                    brushes::detail::clipWinding(in, glm::dvec3{-1.0, 0.0, 0.0}, -(x - grow) * cell);
+                    brushes::detail::clipWinding(in, glm::dvec3{1.0, 0.0, 0.0}, (x + 1 + grow) * cell);
+                    brushes::detail::clipWinding(in, glm::dvec3{0.0, -1.0, 0.0}, -(y - grow) * cell);
+                    brushes::detail::clipWinding(in, glm::dvec3{0.0, 1.0, 0.0}, (y + 1 + grow) * cell);
+                    if (in.size() >= 3 && area(in) > 0.01)
+                    {
+                        key = it->first;
+                        return true;
+                    }
                 }
             }
         }
@@ -1805,6 +1811,36 @@ void addToScene()
     }
 }
 
+namespace
+{
+// The flooded cell next to `ci` (26 round it, the 6 face neighbours first, then the edges', then the corners'), or
+// none: the same order everywhere (contents, makeSurfaces' fragments).
+void neighbourCell(const glm::ivec3& ci, const Cell*& hit)
+{
+    for (int ring = 1; ring <= 3 && !hit; ++ring)
+    {
+        for (int dz = -1; dz <= 1 && !hit; ++dz)
+        {
+            for (int dy = -1; dy <= 1 && !hit; ++dy)
+            {
+                for (int dx = -1; dx <= 1 && !hit; ++dx)
+                {
+                    if (za::abs(dx) + za::abs(dy) + za::abs(dz) != ring)
+                    {
+                        continue;
+                    }
+                    const auto it = state.cells.find(keyOf(ci.x + dx, ci.y + dy, ci.z + dz));
+                    if (it != state.cells.end())
+                    {
+                        hit = &it->second;
+                    }
+                }
+            }
+        }
+    }
+}
+} // namespace
+
 int contents(const float* p, int c)
 {
     if (state.cells.empty() || (c != CONTENTS_EMPTY && c != CONTENTS_SOLID))
@@ -1831,16 +1867,10 @@ int contents(const float* p, int c)
     else
     {
         // A neighbour's (the part of a cell at the crater's wall whose middle is in the rock): solid as compiled.
-        for (int n = 0; n < 6 && !hit; ++n)
-        {
-            glm::ivec3 d = ci;
-            d[n >> 1] += (n & 1) ? -1 : 1;
-            const auto it = state.cells.find(keyOf(d.x, d.y, d.z));
-            if (it != state.cells.end())
-            {
-                hit = &it->second;
-            }
-        }
+        // (geomodwater2) Any of its 26, face neighbours first: a sliver of carved space under the surface whose own
+        // cell and the one under it have their middles in a protected wall's core is next to the flood only across
+        // a corner (e1m1's water wall, 1072 848: dry at the level, with no surface).
+        neighbourCell(ci, hit);
         if (hit && state.world && compiledAt(state.world, q) != CONTENTS_SOLID)
         {
             hit = nullptr;
