@@ -3581,6 +3581,10 @@ int findLedge(State& s, const Parts& p, const Context& c, const glm::vec3& pelvi
             const glm::vec3 su = shoulderOf(s, p, arm) * u, hu = limbEnd(s, p, arm) * u;
             const float     tt = za::clamp(glm::dot(hu - E.a, E.dir), 0.f, E.len);
             const glm::vec3 q  = E.point(tt);
+            if (ledges::carvedAway(map, q))
+            {
+                continue; // (geomodledge: a carve took it)
+            }
             if (vr_debug_ragdoll.value >= 3.f)
             {
                 Con_Printf(
