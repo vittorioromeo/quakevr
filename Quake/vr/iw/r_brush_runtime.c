@@ -11,12 +11,56 @@ The runtime brushes' slots (vr/vr_brushes.cpp; vr_api_render.h): written when a 
 */
 int R_RuntimeBrushSlotsFor (int wanted)
 {
+	if (brush_reserve_room > 0) // (geomodcap: the lightmap's height, its row of blocks set at the map's load)
+		wanted = q_min (wanted, brush_reserve_room);
 	return q_max (0, q_min (wanted, QVR_BRUSH_MAX_SLOTS));
 }
 
 const qvr_brush_reserve_t *R_RuntimeBrushReserve (void)
 {
 	return &brush_reserve;
+}
+
+// QVR (geomodcap): the reserve made again, VR_RuntimeBrushSlots's slots now (it grows): the lightmaps and the brush
+// buffers built again as R_NewMap builds them (the map's texels from its samples: a carve's relit ones too; its blocks
+// where they were, GL_BuildLightmaps keeping the row's width), every runtime brush and flood written again into its
+// slot (VR_RuntimeBrushesUpload: not drawn until then). The old textures freed (a load's are its world's, freed with it).
+void R_RuntimeBrushRebuild (void)
+{
+	const int framecount = r_framecount;
+
+	if (!cl.worldmodel || !lightmap_texture)
+		return;
+	TexMgr_FreeTexture (lightmap_texture);
+	if (lux_texture)
+		TexMgr_FreeTexture (lux_texture);
+	lightmap_texture = NULL;
+	lux_texture = NULL;
+	brush_reserve_growing = true;
+	GL_BuildLightmaps ();
+	brush_reserve_growing = false;
+	GL_DeleteBModelBuffers ();
+	GL_BuildBModelVertexBuffer ();
+	GL_BuildBModelMarkBuffers ();
+	GL_ClearBindings ();
+	VR_RuntimeBrushesUpload ();
+	r_framecount = framecount; // (GL_BuildLightmaps' 1: no dlight cache at a load)
+}
+
+// QVR (geomodcap): a slot's bytes: its share of the brush buffers (vertices, indices, the draw commands and their
+// copy) and of the lightmap (the texture and its copy, the light's directions' too when the map has them).
+int R_RuntimeBrushSlotBytes (void)
+{
+	const int lm = QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH * (int) sizeof (unsigned) * 2;
+	const int lux = cl.worldmodel && cl.worldmodel->luxdata;
+	return QVR_BRUSH_SLOT_VERTS * (int) sizeof (glvert_t) + QVR_BRUSH_SLOT_INDEXES * (int) sizeof (GLuint) +
+		QVR_BRUSH_SLOT_CMDS * (int) sizeof (bmodel_draw_indirect_t) * 2 + (lux ? lm * 2 : lm);
+}
+
+// QVR (geomodcap): the lightmap's bytes (the texture and its copy, the light's directions' too).
+double R_LightmapBytes (void)
+{
+	return (double) lightmap_width * lightmap_height * sizeof (unsigned) * 2 * (lux_data ? 2 : 1);
 }
 
 // QVR (geomodquest): a slot's ranges of the buffers the frames in flight draw from, written unsynchronized on the Quest

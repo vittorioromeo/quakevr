@@ -223,7 +223,7 @@ QVR_TUNABLE(vr_maps_fetch, "1") // the index is fetched at start-up (0: never; a
 // World > Carved World's Explosions (vr_blastcarve.cpp, vr_rubble.cpp)
 QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never smaller than this radius (units; smaller blasts: none)
 QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
-QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_max): a crater's 20-80 pieces never meet a full map half made
+QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
@@ -235,7 +235,8 @@ QVR_TUNABLE(vr_geomod_door_density, "500") // ... its body's density (kg/m^3): a
 QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
 
 // Graphics > Other
-QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
+QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
+QVR_TUNABLE(vr_brush_slots_start, "256") // ... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)

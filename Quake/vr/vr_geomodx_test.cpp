@@ -26,6 +26,7 @@
 // vr_geomodx_dump: the explosions' stats.
 
 #include "q_types.h"
+#include <stdlib.h>
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -1202,6 +1203,97 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
     return true;
 }
 
+// geomodcap: the brushes' cost so far: how many, of how many, their edicts and slots, the reserve's and the lightmap's
+// megabytes, the reserve's growths.
+void capReport(const char* name)
+{
+    brushes::ReserveStats rs;
+    brushes::reserveStats(rs);
+    int edicts = 0;
+    for (int i = 1; i < qcvm->num_edicts; ++i)
+    {
+        edicts += EDICT_NUM(i)->free ? 0 : 1;
+    }
+    Con_Printf(
+        "geomodx: cap %s -- %d brushes of %d, %d edicts, %d boxes, slots %d (%.1f MB, %d B each) of %d, "
+        "lightmap %.1f MB, models' room %d, grown %d (%.0f ms)\n",
+        name,
+        brushes::count(),
+        brushes::capacity(),
+        edicts,
+        geomod::boxCount(),
+        rs.slots,
+        static_cast<double>(rs.slots) * rs.slotBytes / 1048576.0,
+        rs.slotBytes,
+        rs.maxSlots,
+        rs.lightmapBytes / 1048576.0,
+        rs.modelRoom,
+        rs.grown,
+        rs.grownMs);
+}
+
+// geomodcap: `n` blasts round the walls (spot after spot, each moved along its wall by a fixed pseudo-random step: new
+// craters and craters cut again), each carved at once; the outcomes, then capReport.
+void capFill(testkit::Tally& t, const char* name, int from, int n)
+{
+    int    outcomes[static_cast<int>(blastcarve::Outcome::Count)]{};
+    double worst = 0.0, total = 0.0;
+    for (int k = from; k < from + n && !spots.empty(); ++k)
+    {
+        za::U32    seed = static_cast<za::U32>(k) * 2654435761u ^ 0x9e3779b9u; // (blast k's own: a later call goes on)
+        const auto next = [&seed]()
+        {
+            seed = seed * 1664525u + 1013904223u;
+            return static_cast<double>((seed >> 8) & 0xffffu) / 65535.0 * 2.0 - 1.0;
+        };
+        const Spot& s                = spots[static_cast<za::SizeT>(k) % spots.size()];
+        glm::dvec3  u                = glm::cross(s.normal, glm::dvec3{0.0, 0.0, 1.0});
+        u                            = glm::length(u) > 0.1 ? glm::normalize(u) : glm::dvec3{1.0, 0.0, 0.0};
+        const double              du = next() * 112.0, dz = next() * 40.0;
+        const glm::dvec3          at = s.hit + u * du + glm::dvec3{0.0, 0.0, dz};
+        const double              t0 = Sys_DoubleTime();
+        const blastcarve::Outcome o  = blastAt(at, s.normal, 120.f);
+        const double              ms = (Sys_DoubleTime() - t0) * 1000.0;
+        outcomes[static_cast<int>(o)]++;
+        worst = za::max(worst, ms);
+        total += ms;
+    }
+    Con_Printf("geomodx: cap %s -- %d blasts, %.0f ms (worst %.1f); outcomes:", name, n, total, worst);
+    for (int i = 0; i < static_cast<int>(blastcarve::Outcome::Count); ++i)
+    {
+        if (outcomes[i])
+        {
+            Con_Printf(" %s %d", blastcarve::outcomeName(static_cast<blastcarve::Outcome>(i)), outcomes[i]);
+        }
+    }
+    Con_Printf("\n");
+    capReport(name);
+    t.check(!spots.empty(), name, "walls to blast");
+    t.check(outcomes[static_cast<int>(blastcarve::Outcome::Queued)] > 0, name, "blasts carved");
+    t.check(brushes::count() <= brushes::capacity(), name, "the brushes within the room");
+}
+
+// geomodcap: the frames' median CPU time now (the last 64), and capReport.
+void capStat(testkit::Tally& t, const char* name)
+{
+    za::Vector<double> cpu;
+    for (int k = 0; k < 64; ++k)
+    {
+        profile::FrameSample s;
+        if (profile::frameSample(k, s))
+        {
+            cpu.pushBack(static_cast<double>(s.cpuMs));
+        }
+    }
+    za::quickSort(cpu.begin(), cpu.end());
+    Con_Printf("geomodx: cap %s -- frame cpu median %.2f ms (%d frames)\n",
+               name,
+               cpu.empty() ? 0.0 : cpu[cpu.size() / 2],
+               static_cast<int>(cpu.size()));
+    capReport(name);
+    t.check(!cpu.empty(), name, "frames sampled");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     if (!sv.active || Cmd_Argc() < 2)
@@ -1226,6 +1318,10 @@ QVR_DEBUG_CMD void test_f()
     if (!strcmp(phase, "perfcheck") && Cmd_Argc() > 2)
     {
         q_snprintf(name, sizeof(name), "geomodx_perf_%s", Cmd_Argv(2)); // (each check its own verdict)
+    }
+    if ((!strcmp(phase, "capfill") || !strcmp(phase, "capstat")) && Cmd_Argc() > 2)
+    {
+        q_snprintf(name, sizeof(name), "geomodx_%s_%s", phase, Cmd_Argv(2)); // (geomodcap: each count its own verdict)
     }
     if (!strncmp(phase, "save", 4)) // (geomodsave: savego1, savemid1_3, saveload1_3: each case its own verdict)
     {
@@ -1544,6 +1640,16 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "perf"))
     {
         perfStart(player, t, name);
+    }
+    else if (!strcmp(phase, "capfill"))
+    {
+        // (vr_geomodx_test capfill <total> <from>: blasts from..total-1, so a run's later calls go on)
+        const int total = Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : 30, from = Cmd_Argc() > 3 ? atoi(Cmd_Argv(3)) : 0;
+        capFill(t, name, from, za::max(total - from, 0));
+    }
+    else if (!strcmp(phase, "capstat"))
+    {
+        capStat(t, name);
     }
     else if (!strcmp(phase, "perfcheck"))
     {
