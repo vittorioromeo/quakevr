@@ -16,7 +16,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodx_test
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait15;god;notarget;$T find;$T det1;map e1m1;wait15;god;notarget;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T find;$T det1;map e1m1;wait15;god;notarget;\
 impulse 9;$T det2;$T plan;$T rocket;wait240;$T rocketcheck;$T big;$T off;$T budget;wait5;$T rubble;wait600;\
 $T rubblegone;toggleconsole;quit" \
 	-Filter "^geomodx|^deform|^geomod:" -QuitOn "geomodx_rubblegone: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')

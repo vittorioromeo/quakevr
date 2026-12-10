@@ -8,6 +8,18 @@ baked lighting, navmesh, ...); connect two separate rooms by making a hole into 
 through holes/alcoves created via destruction. First test: point at a wall with the crosshair, and enter a console
 command like `vr_test_carve_sphere <radius>` that deforms the geometry being looked at.
 
+**The switch (geomodflag, 2026-12-10): `vr_geomod`, archived, default 0** -- Advanced Settings > World > Destructible
+World (Experimental); the Destructible World rows below it are greyed while it is off. Off is 1.1's game: an explosion
+carves nothing (`blastcarve::blast` returns Off first), the map's brushes are not classified at its start (no job on
+the pool), no `QVR_SVC_GEOMOD` is sent (`geomodnet::serverFrame` returns while nothing was carved), the carve commands
+(`vr_test_carve_*`) refuse, saying so. Everything downstream of a carve -- the world clip and contents hooks, the PVS
+openings, the renderer's and the shadows' discard, Box3D's level mesh, the decor -- is driven by the boxes
+(`geomod::boxCount`, `version`), so with none it takes its first early-out. A saved game's craters are restored either
+way (its pieces are runtime brushes in the save: skipping the boxes would leave them buried in uncarved walls), and
+turning the switch off mid-game keeps the craters already made. A remote client always asks to replay (the server's
+switch decides); its own switch only starts the classification early. On: as before. `geomodflag_test.sh` proves off;
+the geomod tests set `vr_geomod 1`.
+
 ## 1. What the engine gives us, and the crux (2026-12-09)
 
 Research before choosing an approach; the facts that decided it:
@@ -103,6 +115,14 @@ Path 2 (carving arbitrary existing static walls) is now implemented as **world h
 drives render discard, collision pass-through, and a visibility fallback, while the static BSP remains unchanged.
 
 ## World holes (Path 2) -- milestones and proof (2026-12-10)
+
+**Removed (geomodflag, 2026-12-10; his words: "please remove all related code, but save it under a branch for the
+future").** The code below lives on the branch **`parked/worldholes`** (origin/next at e9d51f1cb8, just before the
+removal): `vr_worldholes.cpp/.hpp`, `SV_MoveHoles` and the `SV_PointContents` hook (world.c), HM3's no-PVS stopgap
+(r_world.c), the spheres' loop in the shaders' discard, `worldholes_test.sh`, and `vr_deform.cpp`'s `carveSphereAt`
+(the blasts' record, which no longer carved the chunks). Its cvars are retired (`vr_worldholes`, `_max`, `_debug`,
+`vr_deform_explosion_radius`: an old config's lines dropped quietly). The binding-11 buffer stays for Path 3's carved
+boxes (`vr_geomod_draw.cpp`: the boxes' count, then the boxes). The section is kept as the history.
 
 The runtime-hole work adds a second deformation system alongside the chunk-wall path. It is deliberately **spherical
 and passable**: a recorded hole makes its wall surface transparent to rendering and to physical traces, without

@@ -18,7 +18,7 @@ source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodphys_test
 SHOT=""; OUT=()
 if [ "$2" = "--shots" ]; then SHOT="screenshot;"; OUT=(-Out geomodphys_shots.png -Clean); fi
-log=$(bash $KIT/run.sh $AGENT -Script "map e1m1;wait15;god;notarget;vr_flashlight 2;$T floor;$T floorwait;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_flashlight 2;$T floor;$T floorwait;\
 $T floorcheck;$T lightstart;$T viewfloor;wait10;$T light;${SHOT}$T wall;$T wallwait;$T wallcheck;$T viewwall;wait10;\
 ${SHOT}map e1m3;wait15;god;notarget;$T grass;wait30;$T grassblast;wait10;$T grasscheck;$T viewgrass;wait10;${SHOT}\
 $T moss;wait10;$T mosscheck;toggleconsole;quit" "${OUT[@]}" \

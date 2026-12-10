@@ -10,6 +10,9 @@
 //                 brushes made, the old surface open 4 units in, rubble thrown, none refused.
 //   big        -- a blast twice the size at wall 2's foot: a player's box stands 12 units into the old wall.
 //   off        -- vr_geomod_explosions 0: a blast carves nothing (no brush, no box).
+//   startoff, rocketoff, master -- the switch (vr_geomod 0, geomodflag; Misc/quakevr/geomodflag_test.sh): the map's
+//                 brushes not classified at its start; the rocket phase's real blasts carving nothing; a blast off,
+//                 on (carved), off again.
 //   budget     -- 30 blasts on 30 walls: no carve refused half made, the brushes within the cap (said: how many);
 //                 three overlapping at one spot, every ray from its middle stopping on something; the steps' times.
 //   rubble     -- the rubble live capped (vr_geomod_rubble_max); rubblegone -- none left once its life is over.
@@ -428,12 +431,69 @@ QVR_DEBUG_CMD void test_f()
         return;
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
-    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") &&
+    if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "startoff") &&
         (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
-    if (!strcmp(phase, "find"))
+    if (!strcmp(phase, "startoff"))
+    {
+        // geomodflag: vr_geomod 0 (the default) since the map's start: its brushes never classified (no job on the
+        // pool). Before any other phase: findSpots' sky test classifies them.
+        t.check(!geomod::enabled(), name, "the destructible world off (vr_geomod 0, the default)");
+        t.check(!geomod::classified(), name, "off: the map's brushes not classified at its start (no job)");
+        t.check(geomod::boxCount() == 0, name, "off: no carved box");
+    }
+    else if (!strcmp(phase, "master"))
+    {
+        // geomodflag: vr_geomod 0: a blast carves nothing; the switch on for one blast carves it; off again, the next
+        // carves nothing.
+        t.check(!geomod::enabled(), name, "the destructible world off");
+        const int      b0 = brushes::count(), boxes0 = geomod::boxCount();
+        const unsigned v0 = geomod::version();
+        blastcarve::resetStats();
+        const blastcarve::Outcome o = blastAt(spots[5].hit, spots[5].normal, 120.f);
+        t.check(o == blastcarve::Outcome::Off && blastcarve::pending() == 0, name, "off: the blast says so, none queued");
+        t.check(brushes::count() == b0 && geomod::boxCount() == boxes0 && geomod::version() == v0,
+                name,
+                "off: nothing carved (no brush, no box, the boxes' version the same)");
+        t.check(open(spots[5].hit + spots[5].normal * 4.0) && !open(spots[5].hit - spots[5].normal * 4.0),
+                name,
+                "off: the wall still whole");
+        Cvar_SetValueQuick(&vr_geomod, 1.f);
+        const blastcarve::Outcome on = blastAt(spots[6].hit, spots[6].normal, 120.f);
+        Cvar_SetValueQuick(&vr_geomod, 0.f);
+        t.check(on == blastcarve::Outcome::Queued && geomod::boxCount() > boxes0 && brushes::count() > b0,
+                name,
+                "on: the same blast carves (a box, pieces)");
+        const int                 b1    = brushes::count();
+        const blastcarve::Outcome again = blastAt(spots[7].hit, spots[7].normal, 120.f);
+        t.check(again == blastcarve::Outcome::Off && brushes::count() == b1, name, "off again: the next blast carves nothing");
+        Con_Printf("geomodx: master -- off %s, on %s (boxes %d -> %d), off again %s\n",
+                   blastcarve::outcomeName(o),
+                   blastcarve::outcomeName(on),
+                   boxes0,
+                   geomod::boxCount(),
+                   blastcarve::outcomeName(again));
+    }
+    else if (!strcmp(phase, "rocketoff"))
+    {
+        // geomodflag: the rocket phase's real rocket and grenade with vr_geomod 0 -- both blasts reached the carve
+        // (T_RadiusDamage) and carved nothing.
+        const blastcarve::Stats& st = blastcarve::stats();
+        Con_Printf("geomodx: rocketoff -- %d carved, %d off, brushes %d -> %d, boxes %d\n",
+                   st.carved,
+                   st.outcomes[static_cast<int>(blastcarve::Outcome::Off)],
+                   brushesBefore,
+                   brushes::count(),
+                   geomod::boxCount());
+        t.check(st.outcomes[static_cast<int>(blastcarve::Outcome::Off)] >= 2, name, "both blasts went off (T_RadiusDamage)");
+        t.check(st.carved == 0 && brushes::count() == brushesBefore && geomod::boxCount() == 0,
+                name,
+                "off: neither carved (no brush, no box)");
+        t.check(!open(spots[0].hit - spots[0].normal * 4.0), name, "off: the wall whole at the rocket's hit");
+    }
+    else if (!strcmp(phase, "find"))
     {
         findSpots(player);
         Con_Printf("geomodx: %d walls to blast\n", static_cast<int>(spots.size()));

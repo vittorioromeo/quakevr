@@ -994,9 +994,9 @@ void noteLoaded()
 
 void serverFrame()
 {
-    if (!sv.active)
+    if (!sv.active || (!geomod::enabled() && server.history.empty()))
     {
-        return;
+        return; // (the destructible world off and nothing carved, nor loaded carved: no QVR_SVC_GEOMOD at all)
     }
     const int n = za::min(svs.maxclients, maxSlots);
     for (int i = 0; i < n; ++i)
@@ -1178,8 +1178,11 @@ void ask()
         return;
     }
     MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, "vr_geomod_replica");
-    geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
+    MSG_WriteString(&cls.message, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    if (geomod::enabled())
+    {
+        geomod::prepare(); // (geomodperf2: its map's classification on the pool now, not in the first replayed carve)
+    }
 }
 
 void addToScene()

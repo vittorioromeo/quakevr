@@ -277,3 +277,38 @@ His note: "a huge FPS drop if you crouch and look at the wall" (his quicksave, e
   6/0, geomod_test 14/0.
 - **Left:** the flat pose's ~1,300 lines a pose against a wall still cost ~0.6 ms a pose (three a frame); computing
   the pose's wall searches once a frame would take two thirds of that.
+
+## geomodflag: the destructible world behind a switch, off by default; the world holes removed (branch agent/geomodflag, 2026-12-10)
+
+His words: "add the switch, put it in the appropriate subsection under advanced settings. Turn the feature off by
+default ... Regarding the old world-holes (path 2): please remove all related code, but save it under a branch for the
+future in case we want to restore it."
+
+- **The switch: `vr_geomod`** (archived, default 0): Advanced Settings > World > Destructible World > "Destructible World
+  (Experimental)"; the five crater rows under it (Explosions Carve Walls, Crater Size, Crater Roughness, Crater Rubble,
+  Rubble Amount) are greyed while it is off, their help saying to turn it on first (`unavailableBecause`).
+- **Off is 1.1's game.** `blastcarve::blast` returns Off before anything else (no perf zone, no surface search);
+  `blastcarve::serverFrame` starts no classification (`geomod::prepare` only while on), so a map's start puts no job on
+  the pool; `geomodnet::serverFrame` returns while the switch is off and nothing was carved or loaded carved (no
+  `QVR_SVC_GEOMOD`, not even the replica's Live); the carve commands (`vr_test_carve_world`, `_sphere`, `_capsule`,
+  `_cylinder`) refuse with "deform: the destructible world is off (vr_geomod 0: ...)". The rest -- the world clip and
+  contents (`VR_GeomodClipWorld`, `VR_GeomodPointContents`), the PVS openings, the renderer's and the shadows' discard
+  (geomodphys's programs used only for a light reaching a box), Box3D's level mesh rebuild, the grass and moss checks
+  -- is driven by the boxes and their version, which never change with no carve: each takes its first early-out. The
+  shaders' discard is a zero-iteration loop over the boxes' count (the spheres' loop is gone).
+- **Saved games:** a save's craters are restored whatever the switch (its pieces are runtime brushes in the save;
+  without the boxes they would sit buried in uncarved walls). Off mid-game: the craters made stay, new blasts carve
+  nothing. **Multiplayer:** the server's switch decides; a remote client always asks to replay (a string command) and
+  its own switch only starts its classification at the join (else the first replayed carve classifies).
+- **World holes (Path 2) removed**, archived on the branch **`parked/worldholes`** (origin/next e9d51f1cb8; created
+  locally, not pushed: push it with `git push origin parked/worldholes`): `vr_worldholes.cpp/.hpp`, `SV_MoveHoles` and
+  `SV_PointContents`'s sphere test (world.c), HM3's no-PVS stopgap (r_world.c `R_ChooseVis`), the spheres' loop in
+  `QVR_WORLD_HOLES_DISCARD`, `vr_deform.cpp`'s `carveSphereAt` (the blasts' sphere record; it no longer carved the
+  chunks), the debug draw and commands, `worldholes_test.sh`. Retired cvars (`retiredCvars`: an old config's line
+  dropped quietly): `vr_worldholes`, `vr_worldholes_max`, `vr_worldholes_debug`, `vr_deform_explosion_radius`. The
+  binding-11 buffer stays for the carved boxes: `vr_geomod_draw.cpp` (`VR_GeomodBoxesBind`, `VR_GeomodBoxesCount`;
+  layout: the boxes' count, three pads, then each box's lo and hi). DEFORMATION.md says where the branch is.
+- **Tests:** `Misc/quakevr/geomodflag_test.sh` (vr_geomod 0 from before the map's load; vr_geomodx_test's new phases):
+  startoff (no classification at the map's start, no box), the carve command refusing, a real rocket and grenade
+  carving nothing (rocketoff), master (a blast off: nothing; on: carved; off again: nothing) -- 5/0. The geomod tests set
+  `vr_geomod 1` (geomod_test, geomodx_test, geomodperf_test, geomodphys_test, mp_test.py's mp_geomod on the host).

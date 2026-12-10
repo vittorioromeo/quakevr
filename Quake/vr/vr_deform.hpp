@@ -16,15 +16,9 @@ namespace qvr::deform
 {
 
 // Registers the experiment's commands: vr_test_chunkwall, vr_test_carve_sphere, vr_test_carve_capsule,
-// vr_test_carve_cylinder, vr_test_carve_world.
+// vr_test_carve_cylinder, vr_test_carve_world. The carves refuse, saying so, while the destructible world is off
+// (vr_geomod 0, geomod::enabled). (The explosions' carve: vr_blastcarve.hpp, the chunks cut with the world.)
 void registerCommands();
-
-// Cuts a sphere out of the world's destructible chunks at `origin` (world space) -- the explosions' carve, called
-// where a blast happens (the game's T_RadiusDamage). The radius is vr_deform_explosion_radius (0 or less: nothing is
-// carved, the code path is off); the cut is the same one the commands make (CSG tessellation, DEFORMATION.md §4). A
-// no-op without a local game. The blast's sphere is recorded in the world-holes registry too (vr_worldholes.hpp);
-// `carveChunks` false: only that (the carved world's explosion, vr_blastcarve.hpp, cuts the chunks with the world).
-void carveSphereAt(const glm::vec3& origin, bool carveChunks = true);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // The carve shapes and the CSG (DEFORMATION.md §4), shared with the carved world (vr_geomod.cpp).

@@ -655,9 +655,9 @@ int   facesDrawn  = 0;
 int   modelsDrawn = 0; // model draws, over all faces
 float cpuMs       = 0.f;
 
-// geomodphys: the light being drawn reaches a carved box (or a legacy blast sphere): its world casters are drawn with
-// the discard (depthHolesProgram), so its light goes through a hole and into a crater, and stops at what is left.
-// seat-shared: set by renderLight for its own draws.
+// geomodphys: the light being drawn reaches a carved box: its world casters are drawn with the discard
+// (depthHolesProgram), so its light goes through a hole and into a crater, and stops at what is left. No box (vr_geomod
+// 0's case): never. seat-shared: set by renderLight for its own draws.
 bool     worldHoles        = false; // seat-shared: set and read within one renderLight
 int      holesLights       = 0;     // seat-shared: lights drawn so, every seat's (lighting::carvedShadowLights)
 int      holesRedraws      = 0;     // seat-shared: map lights' cached world depth drawn again (carvedShadowRedraws)
@@ -665,13 +665,9 @@ unsigned slotsCarveVersion = 0; // seat-shared: the boxes' version the map light
 
 [[nodiscard]] bool holesNear(const glm::vec3& p, float radius)
 {
-    if (!depthHolesProgram || VR_WorldHolesCount() == 0)
+    if (!depthHolesProgram || geomod::boxCount() == 0)
     {
         return false;
-    }
-    if (VR_WorldHolesNoVis() > 0)
-    {
-        return true; // (the legacy spheres: vr_worldholes)
     }
     for (int i = 0, n = geomod::boxCount(); i < n; i++)
     {
@@ -1079,7 +1075,7 @@ void renderLight(DepthTarget&      target,
     worldHoles = worldCount && holesNear(light, radius);
     if (worldHoles)
     {
-        VR_WorldHolesBind(); // (binding 11: the boxes, as the world's drawn pass reads them)
+        VR_GeomodBoxesBind(); // (binding 11: the boxes, as the world's drawn pass reads them)
         holesLights++;
     }
 
