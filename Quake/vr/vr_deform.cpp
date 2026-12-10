@@ -24,6 +24,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_brushes.hpp"
+#include "vr_jobs.hpp"
 #include "vr_trace.hpp"
 #include "vr_progs.hpp"
 #include "vr_worldholes.hpp"
@@ -479,37 +480,82 @@ namespace
 // `facets`: the polyhedron cut (shapeFacets', or an explosion's rough one: vr_blastcarve.cpp), within `s`'s reach.
 int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
 {
-    geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
-    // The chunks to work on, collected first: forEach must not be edited under.
-    za::Vector<int> targets;
+    CutWork w;
+    cutGather(s, w);
+    cutSolve(facets, w);
+    return cutApply(s, facets, w, piecesOut);
+}
+
+int carve(const Carve& s, int detail, int& piecesOut)
+{
+    return carve(s, shapeFacets(s, detail), piecesOut);
+}
+
+} // namespace
+
+void cutGather(const Carve& s, CutWork& w)
+{
+    // The chunks to work on, collected first (copies: the solve may run on the pool, the frames going on).
+    w.chunks.clear();
+    w.pieces.clear();
+    w.serial = brushes::editSerial();
+    q_strlcpy(w.fallback, brushes::currentTexture(), sizeof(w.fallback));
     brushes::forEach([&](const brushes::Brush& b)
     {
         glm::dvec3 lo{}, hi{};
         if (b.group != geomod::bedrockGroup && brushes::bounds(b, lo, hi) && reaches(s, lo, hi))
         {
-            targets.pushBack(b.id);
+            w.chunks.pushBack(b);
         }
     });
+}
 
+jobs::Site cutSite{"deform cut"}; // seat-shared: a parallelFor site (vr_jobs_sites)
+
+void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w)
+{
+    w.pieces.clear();
+    w.pieces.resize(w.chunks.size());
+    jobs::parallelFor(cutSite,
+                      w.chunks.size(),
+                      1,
+                      [&](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT k = begin; k < end; ++k)
+        {
+            const brushes::Brush& chunk = w.chunks[k];
+            const char*           tex   = chunk.faces.empty() ? w.fallback : chunk.faces[0].texture;
+            w.pieces[k]                 = decomposeChunk(chunk, facets, tex);
+            for (brushes::Brush& p : w.pieces[k])
+            {
+                p.group = chunk.group;
+            }
+        }
+    });
+}
+
+int cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut)
+{
+    if (w.serial != brushes::editSerial() || w.pieces.size() != w.chunks.size())
+    {
+        // (a brush made, changed or removed since the gather: gathered and solved again, here)
+        cutGather(s, w);
+        cutSolve(facets, w);
+    }
+    geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
     // Every cut made first, then all of them or none: a chunk removed whose pieces found no room (vr_brush_max) left a
     // hole into what is behind it (geomodB: the world's solid, the far rooms seen through it).
     za::Vector<int>            cutIds;
     za::Vector<brushes::Brush> made;
-    for (const int id : targets)
+    for (za::SizeT k = 0; k < w.chunks.size(); ++k)
     {
-        const brushes::Brush* chunk = brushes::find(id);
-        if (!chunk)
+        for (brushes::Brush& p : w.pieces[k])
         {
-            continue;
+            made.pushBack(ZA_MOVE(p));
         }
-        const char* tex = chunk->faces.empty() ? brushes::currentTexture() : chunk->faces[0].texture;
-        for (brushes::Brush& p : decomposeChunk(*chunk, facets, tex))
-        {
-            p.group = chunk->group;
-            made.pushBack(p);
-        }
-        cutIds.pushBack(id);
+        cutIds.pushBack(w.chunks[k].id);
     }
+    w.pieces.clear();
     piecesOut = 0;
     if (brushes::count() - static_cast<int>(cutIds.size()) + static_cast<int>(made.size()) > brushes::capacity())
     {
@@ -531,10 +577,8 @@ int carve(const Carve& s, const za::Vector<FacetPlane>& facets, int& piecesOut)
     return static_cast<int>(cutIds.size());
 }
 
-int carve(const Carve& s, int detail, int& piecesOut)
+namespace
 {
-    return carve(s, shapeFacets(s, detail), piecesOut);
-}
 
 [[nodiscard]] const char* shapeName(ShapeKind kind)
 {
@@ -763,6 +807,18 @@ bool lastWorldCarve(Carve& s, glm::dvec3& aimedAt)
     return lastCarve.valid;
 }
 
+void promoteBox(const Carve& s, glm::dvec3& lo, glm::dvec3& hi)
+{
+    // The region: the shape's bounds and a margin, its sides on 8k+4 (the maps' brushes on 8 and 16: no sliver of a
+    // brush is left under a unit between a side and a face).
+    shapeBounds(s, lo, hi);
+    for (int i = 0; i < 3; ++i)
+    {
+        lo[i] = glm::floor((lo[i] - 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
+        hi[i] = glm::ceil((hi[i] + 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
+    }
+}
+
 bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteStep, bool cutStep, const za::Vector<FacetPlane>* facets)
 {
     st = WorldCarveStats{};
@@ -775,12 +831,7 @@ bool carveWorld(const Carve& s, int detail, WorldCarveStats& st, bool promoteSte
         // The region: the shape's bounds and a margin, its sides on 8k+4 (the maps' brushes on 8 and 16: no sliver of
         // a brush is left under a unit between a side and a face).
         glm::dvec3 lo{}, hi{};
-        shapeBounds(s, lo, hi);
-        for (int i = 0; i < 3; ++i)
-        {
-            lo[i] = glm::floor((lo[i] - 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
-            hi[i] = glm::ceil((hi[i] + 8.0 - 4.0) / 8.0) * 8.0 + 4.0;
-        }
+        promoteBox(s, lo, hi);
         geomod::PromoteStats ps;
         if (!geomod::promote(lo, hi, ps))
         {

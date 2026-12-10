@@ -131,7 +131,12 @@ bool fromText(za::StringView text, Brush& out, za::String& error);
 
 // Made (a new id, its entity spawned), returning the id; 0 if refused (said on the console: why). `wantId`: that id
 // if it is free (undo, a saved game's brushes), else a new one.
-int create(const Brush& b, int wantId = 0);
+int create(const Brush& b, int wantId = 0, bool hidden = false);
+// geomodperf3: a brush made `hidden` (create) is shown: its entity gets its model and is linked (drawn, collided).
+void show(int id);
+// A count that changes with every brush made, changed (its shape) or removed (a gather's snapshot still current).
+[[nodiscard]] za::U32 editSerial();
+[[nodiscard]] bool    hidden(int id);
 // The last create, change or removal undone (this map's, up to 64 back); false: nothing to undo. Said on the console.
 bool undo();
 // Changed (its model made again in place, its entity moved to it); false if there is no such brush or it can't be made.

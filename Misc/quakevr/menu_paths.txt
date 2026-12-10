@@ -3009,6 +3009,7 @@ vr_maps_fetch|2|Tunables|Maps Fetch|Advanced Settings > Debug > Tunables > Maps 
 vr_geomod_blast_radius_min|2|Tunables|Crater Radius Min|Advanced Settings > Debug > Tunables > Crater Radius Min
 vr_geomod_blast_radius_max|2|Tunables|Crater Radius Max|Advanced Settings > Debug > Tunables > Crater Radius Max
 vr_geomod_blast_reserve|2|Tunables|Crater Brush Reserve|Advanced Settings > Debug > Tunables > Crater Brush Reserve
+vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tunables > Crater Build Budget
 vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
 vr_brush_max|2|Tunables|Brush Max|Advanced Settings > Debug > Tunables > Brush Max

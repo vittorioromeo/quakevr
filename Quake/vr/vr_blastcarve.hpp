@@ -84,6 +84,9 @@ struct Stats
     int    merged    = 0;                   // since the reset: brushes fewer by merging the promoted pieces
     double promoteMs = 0.0, mergeMs = 0.0, cutMs = 0.0; // the last crater's steps
     double worstMs = 0.0;                               // the slowest step since the stats were reset
+    // geomodperf3: the most server frames from a blast to its hole (the cut shown) since the reset, the last one's, and
+    // the cuts and merges whose pool work was done again on the main thread (a brush changed meanwhile).
+    int holeFrames = 0, lastHoleFrames = 0, redone = 0;
 };
 [[nodiscard]] const Stats& stats();
 void                       resetStats();

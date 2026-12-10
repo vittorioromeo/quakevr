@@ -2031,37 +2031,49 @@ void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
     }
 }
 
-void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
+namespace
 {
-    brushlight::sync(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
-    const Brushes* b = serverBrushes();
-    if (!b)
-    {
-        carved.boxes.clear(); // (nothing carved: a remote client's next map, its brushes not made yet)
-        return;
-    }
-    carved.pieces.planes.clear();
-    carved.pieces.brushes.clear();
-    for (za::SizeT i = 0; i < carved.pieceFirst.size(); ++i)
-    {
-        carved.pieceFirst[i] = -1;
-        carved.pieceCount[i] = 0;
-    }
-    carved.boxes.clear();
-    for (const glm::dvec3& v : boxes)
-    {
-        carved.boxes.pushBack(glm::vec3{v});
-    }
+
+// The carve's pieces (setCarved's): made from the world's brushes alone (any thread: postCarved's job).
+struct CarvedPieces
+{
+    Brushes         pieces;
+    za::Vector<int> first, count;
+};
+
+// The next carve's pieces on the job pool (geomodperf3: postCarved), with the lists they were made for.
+struct NextCarve
+{
+    za::Vector<int>        brushes;
+    za::Vector<glm::dvec3> boxes;
+    CarvedPieces           made;
+    jobs::Future<void>     job;
+};
+NextCarve nextCarve; // seat-shared: the server's world carved (one world)
+
+void makeCarved(const Brushes&                b,
+                za::U32                       firstBrush,
+                za::U32                       numBrushes,
+                const za::Vector<int>&        brushes,
+                const za::Vector<glm::dvec3>& boxes,
+                CarvedPieces&                 out)
+{
+    out.pieces.planes.clear();
+    out.pieces.brushes.clear();
+    out.first.clear();
+    out.first.resize(numBrushes, -1);
+    out.count.clear();
+    out.count.resize(numBrushes, 0);
     Poly             p;
     za::Vector<Poly> parts, next;
     for (const int i : brushes)
     {
-        if (i < 0 || i >= static_cast<int>(carved.numBrushes) || carved.pieceFirst[static_cast<za::SizeT>(i)] >= 0)
+        if (i < 0 || i >= static_cast<int>(numBrushes) || out.first[static_cast<za::SizeT>(i)] >= 0)
         {
             continue;
         }
-        const Brush& br = b->brushes[carved.firstBrush + static_cast<za::U32>(i)];
-        brushFaces(*b, br, p);
+        const Brush& br = b.brushes[firstBrush + static_cast<za::U32>(i)];
+        brushFaces(b, br, p);
         parts.clear();
         parts.pushBack(p);
         for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
@@ -2084,14 +2096,70 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
                 parts.pushBack(ZA_MOVE(part));
             }
         }
-        carved.pieceFirst[static_cast<za::SizeT>(i)] = static_cast<int>(carved.pieces.brushes.size());
+        out.first[static_cast<za::SizeT>(i)] = static_cast<int>(out.pieces.brushes.size());
         for (const Poly& part : parts)
         {
-            (void)emitBrush(carved.pieces, part);
+            (void)emitBrush(out.pieces, part);
         }
-        carved.pieceCount[static_cast<za::SizeT>(i)] = static_cast<int>(carved.pieces.brushes.size()) -
-                                                       carved.pieceFirst[static_cast<za::SizeT>(i)];
+        out.count[static_cast<za::SizeT>(i)] = static_cast<int>(out.pieces.brushes.size()) -
+                                               out.first[static_cast<za::SizeT>(i)];
     }
+}
+
+// The posted carve's job finished (its result kept for setCarved).
+void joinCarved()
+{
+    if (nextCarve.job.valid())
+    {
+        nextCarve.job.wait();
+    }
+}
+
+} // namespace
+
+void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
+{
+    joinCarved();
+    nextCarve.job    = jobs::Future<void>{};
+    const Brushes* b = serverBrushes();
+    if (!b)
+    {
+        return;
+    }
+    nextCarve.brushes = brushes;
+    nextCarve.boxes   = boxes;
+    nextCarve.job     = jobs::async([b, first = carved.firstBrush, n = carved.numBrushes]
+    { makeCarved(*b, first, n, nextCarve.brushes, nextCarve.boxes, nextCarve.made); });
+}
+
+void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
+{
+    brushlight::sync(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
+    joinCarved();
+    const bool posted = nextCarve.job.valid();
+    nextCarve.job     = jobs::Future<void>{};
+    const Brushes* b  = serverBrushes();
+    if (!b)
+    {
+        carved.boxes.clear(); // (nothing carved: a remote client's next map, its brushes not made yet)
+        return;
+    }
+    carved.boxes.clear();
+    for (const glm::dvec3& v : boxes)
+    {
+        carved.boxes.pushBack(glm::vec3{v});
+    }
+    CarvedPieces  here;
+    CarvedPieces* made = &nextCarve.made; // (made on the pool: postCarved)
+    if (!posted || nextCarve.brushes != brushes || nextCarve.boxes != boxes || made->first.size() != carved.numBrushes)
+    {
+        made = &here;
+        makeCarved(*b, carved.firstBrush, carved.numBrushes, brushes, boxes, here);
+    }
+    carved.pieces.planes  = ZA_MOVE(made->pieces.planes);
+    carved.pieces.brushes = ZA_MOVE(made->pieces.brushes);
+    carved.pieceFirst     = ZA_MOVE(made->first);
+    carved.pieceCount     = ZA_MOVE(made->count);
 }
 
 bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
@@ -6276,6 +6344,7 @@ void spawned()
 
 void finishLoads()
 {
+    joinCarved(); // (the next carve's pieces: postCarved)
     settle();
     joinBackground(); // (the trees compiled in play: they read the old world)
 }

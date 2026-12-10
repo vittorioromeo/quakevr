@@ -63,6 +63,7 @@ void dropClassify(); // (below)
 
 void reset()
 {
+    cancelStaged(); // (a crater's promote under way: its job joined, its hidden pieces dropped)
     dropClassify(); // (the pool's classification of the world going: joined first)
     state.boxes.clear();
     state.kind.clear();
@@ -451,28 +452,25 @@ NearSurfaces nearSurfaces; // seat-shared: the server's promote (one world)
 
 // A promote's scope: the usable surfaces within 16 units of lo..hi listed (a face of a piece clipped to the box lies
 // on one of them, if on any), unlisted at its end.
-struct NearScope
+// (geomodperf3: set while a staged promote's job runs: stage .. advance)
+void nearScope(const glm::dvec3& lo, const glm::dvec3& hi)
 {
-    NearScope(const glm::dvec3& lo, const glm::dvec3& hi)
+    nearSurfaces.list.clear();
+    for (const Surf& u : usableSurfaces())
     {
-        nearSurfaces.list.clear();
-        for (const Surf& u : usableSurfaces())
+        if (u.mins.x <= hi.x + 16.0 && u.maxs.x >= lo.x - 16.0 && u.mins.y <= hi.y + 16.0 && u.maxs.y >= lo.y - 16.0 &&
+            u.mins.z <= hi.z + 16.0 && u.maxs.z >= lo.z - 16.0)
         {
-            if (u.mins.x <= hi.x + 16.0 && u.maxs.x >= lo.x - 16.0 && u.mins.y <= hi.y + 16.0 &&
-                u.maxs.y >= lo.y - 16.0 && u.mins.z <= hi.z + 16.0 && u.maxs.z >= lo.z - 16.0)
-            {
-                nearSurfaces.list.pushBack(u);
-            }
+            nearSurfaces.list.pushBack(u);
         }
-        nearSurfaces.set = true;
     }
-    ~NearScope()
-    {
-        nearSurfaces.set = false;
-    }
-    NearScope(const NearScope&)            = delete;
-    NearScope& operator=(const NearScope&) = delete;
-};
+    nearSurfaces.set = true;
+}
+
+void nearUnscope()
+{
+    nearSurfaces.set = false;
+}
 
 // The surfaces a lookup walks: the promote's near ones, else all usable ones.
 [[nodiscard]] const za::Vector<Surf>& lookupSurfaces()
@@ -904,6 +902,26 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
 
 jobs::Site promoteSite{"geomod promote"}; // seat-shared: a parallelFor site (vr_jobs_sites)
 
+// geomodperf3: the promote in frames (stage, advance): its pieces made on the pool, then made as brushes, hidden, a few
+// a frame, then shown with the box applied at once.
+struct Staged
+{
+    bool                                   on{false};
+    glm::dvec3                             lo{0.0}, hi{0.0};
+    za::Vector<int>                        met;
+    za::Vector<za::Vector<brushes::Brush>> each; // [met]: its pieces (the job's)
+    za::Vector<int>                        rocks;
+    const char*                            rockTex{nullptr};
+    jobs::Future<void>                     job;
+    za::Vector<brushes::Brush>             made; // the pieces in order
+    za::SizeT                              next{0};
+    za::Vector<int>                        ids; // made so far (hidden)
+    brushes::Journal                       log; // ... as made (the record's)
+    int                                    bedrock{0}, frames{0};
+    double                                 ms{0.0}; // the main thread's time in it
+};
+Staged staged; // seat-shared: the server's promote (one world)
+
 } // namespace
 
 void prepare()
@@ -911,9 +929,9 @@ void prepare()
     startClassify();
 }
 
-bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
+bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
 {
-    st = PromoteStats{};
+    cancelStaged(true);
     if (!serverReady())
     {
         return false;
@@ -925,66 +943,176 @@ bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
     }
     const double t0 = Sys_DoubleTime();
     ensureClassified();
-    const progs::ServerVm      vm;  // (the brushes' entities spawn in the server's VM)
-    geomodnet::Recorder        rec; // (the remote clients make it again: vr_geomod_net.cpp)
-    za::Vector<int>            met;
-    za::Vector<brushes::Brush> made;
-    brushesIn(lo, hi, met);
-    const NearScope near(lo, hi); // (the surfaces the pieces' faces are looked up on)
-    st.sky                    = 0;
-    st.promoted               = static_cast<int>(met.size());
-    const char* const rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
+    Staged& g = staged;
+    g         = Staged{};
+    g.on      = true;
+    g.lo      = lo;
+    g.hi      = hi;
+    brushesIn(lo, hi, g.met);
+    nearScope(lo, hi);            // (the surfaces the pieces' faces are looked up on; until the pieces are taken)
+    g.rockTex = bedrockTexture(); // (the map's textures listed here, not on the pool)
     (void)brushes::currentTexture();
-    // geomodperf2: each world brush's pieces made on the job pool (pure data: the world's brushes and surfaces, the
-    // boxes; each brush's own list), then taken in the brushes' order: the same pieces whatever ran where.
-    za::Vector<za::Vector<brushes::Brush>> each(met.size());
-    za::Vector<int>                        rocks(met.size(), 0);
-    jobs::parallelFor(promoteSite,
-                      met.size(),
-                      1,
-                      [&](za::SizeT begin, za::SizeT end)
+    g.each.resize(g.met.size());
+    g.rocks.resize(g.met.size(), 0);
+    // The collision's carve after it: the promoted brushes with the met ones (addPromoted's order), the boxes with it.
+    za::Vector<int> promoted = state.promoted;
+    for (const int i : g.met)
     {
-        for (za::SizeT k = begin; k < end; ++k)
+        bool has = false;
+        for (const int q : promoted)
         {
-            rocks[k] = piecesOf(met[k], lo, hi, rockTex, each[k]);
+            has = has || q == i;
         }
-    });
-    for (za::SizeT k = 0; k < met.size(); ++k)
-    {
-        st.bedrock += rocks[k];
-        for (brushes::Brush& piece : each[k])
+        if (!has)
         {
-            made.pushBack(ZA_MOVE(piece));
+            promoted.pushBack(i);
         }
     }
-    // Made all or none (the map's room for brushes: vr_brush_max at its load).
-    za::Vector<int> ids;
-    for (const brushes::Brush& piece : made)
+    za::Vector<glm::dvec3> boxes = state.boxes;
+    boxes.pushBack(lo);
+    boxes.pushBack(hi);
+    hull::postCarved(promoted, boxes);
+    // geomodperf2: each world brush's pieces made on the job pool (pure data: the world's brushes and surfaces, the
+    // boxes; each brush's own list), then taken in the brushes' order: the same pieces whatever ran where. geomodperf3:
+    // the whole of it a job of its own, the frames going on meanwhile (advance polls it).
+    g.job = jobs::async([]
     {
-        const int id = brushes::create(piece);
+        Staged& j = staged;
+        jobs::parallelFor(promoteSite,
+                          j.met.size(),
+                          1,
+                          [&](za::SizeT begin, za::SizeT end)
+        {
+            for (za::SizeT k = begin; k < end; ++k)
+            {
+                j.rocks[k] = piecesOf(j.met[k], j.lo, j.hi, j.rockTex, j.each[k]);
+            }
+        });
+    });
+    g.ms  = (Sys_DoubleTime() - t0) * 1000.0;
+    return true;
+}
+
+bool staging()
+{
+    return staged.on;
+}
+
+bool advance(double budgetMs, PromoteStats& st, bool& ok)
+{
+    Staged& g = staged;
+    ok        = false;
+    if (!g.on)
+    {
+        return true;
+    }
+    if (g.job.valid())
+    {
+        if (budgetMs < 1e9 && !g.job.ready())
+        {
+            return false; // (the pool still on it: the next frame)
+        }
+        g.job.wait();
+        g.job = jobs::Future<void>{};
+        nearUnscope();
+        for (za::SizeT k = 0; k < g.met.size(); ++k)
+        {
+            g.bedrock += g.rocks[k];
+            for (brushes::Brush& piece : g.each[k])
+            {
+                g.made.pushBack(ZA_MOVE(piece));
+            }
+        }
+        g.each.clear();
+    }
+    const double          t0 = Sys_DoubleTime();
+    const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)
+    // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_max at its load).
+    while (g.next < g.made.size())
+    {
+        const int id = brushes::create(g.made[g.next], 0, true);
         if (id == 0)
         {
-            for (const int undo : ids)
-            {
-                (void)brushes::remove(undo);
-            }
             Con_Printf("geomod: not carved: the world's %d pieces there did not fit (vr_brush_max)\n",
-                       static_cast<int>(made.size()));
+                       static_cast<int>(g.made.size()));
+            cancelStaged(true);
+            return true;
+        }
+        g.ids.pushBack(id);
+        if (const brushes::Brush* b = brushes::find(id))
+        {
+            g.log.made.pushBack(*b); // (the record's: geomodnet)
+        }
+        ++g.next;
+        if (g.next < g.made.size() && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)
+        {
+            g.ms += (Sys_DoubleTime() - t0) * 1000.0;
+            ++g.frames;
             return false;
         }
-        ids.pushBack(id);
     }
-    st.pieces = static_cast<int>(ids.size());
-    state.boxes.pushBack(lo);
-    state.boxes.pushBack(hi);
-    for (const int i : met)
+    // All made: shown, and the box applied, in this one frame (the world's faces there discarded as the pieces come,
+    // the collision's carve, the PVS's openings).
+    for (const int id : g.ids)
+    {
+        brushes::show(id);
+    }
+    state.boxes.pushBack(g.lo);
+    state.boxes.pushBack(g.hi);
+    for (const int i : g.met)
     {
         addPromoted(i);
     }
     syncHull();
-    rec.promote(lo, hi);
-    st.ms = (Sys_DoubleTime() - t0) * 1000.0;
+    {
+        geomodnet::Recorder rec; // (the remote clients make it again: vr_geomod_net.cpp)
+        rec.promote(g.lo, g.hi, g.log);
+    }
+    st          = PromoteStats{};
+    st.promoted = static_cast<int>(g.met.size());
+    st.pieces   = static_cast<int>(g.ids.size());
+    st.bedrock  = g.bedrock;
+    st.ms       = g.ms + (Sys_DoubleTime() - t0) * 1000.0;
+    st.frames   = g.frames + 1;
+    ok          = true;
+    g           = Staged{};
     return true;
+}
+
+void cancelStaged(bool removePieces)
+{
+    Staged& g = staged;
+    if (!g.on)
+    {
+        return;
+    }
+    if (g.job.valid())
+    {
+        g.job.wait();
+    }
+    nearUnscope();
+    if (removePieces)
+    {
+        for (const int id : g.ids)
+        {
+            (void)brushes::remove(id);
+        }
+    }
+    g = Staged{}; // (the posted carve is dropped by the next setCarved)
+}
+
+bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st)
+{
+    st = PromoteStats{};
+    if (!stage(lo, hi))
+    {
+        return false;
+    }
+    bool ok = false;
+    while (!advance(1e30, st, ok))
+    {
+    }
+    return ok;
 }
 
 int boxCount()
@@ -1005,6 +1133,7 @@ const za::Vector<glm::dvec3>& boxList()
 
 void setBoxes(const za::Vector<glm::dvec3>& boxes)
 {
+    cancelStaged(true);
     if (!serverReady())
     {
         return;

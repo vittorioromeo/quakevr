@@ -899,6 +899,21 @@ void Recorder::promote(const glm::dvec3& lo, const glm::dvec3& hi)
     commit(static_cast<Op&&>(op));
 }
 
+void Recorder::promote(const glm::dvec3& lo, const glm::dvec3& hi, const brushes::Journal& made)
+{
+    if (!on)
+    {
+        return;
+    }
+    Op op;
+    op.kind = Kind::Promote;
+    op.lo   = lo;
+    op.hi   = hi;
+    keep(op, made);
+    keep(op, j);
+    commit(static_cast<Op&&>(op));
+}
+
 void Recorder::cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets)
 {
     if (!on)

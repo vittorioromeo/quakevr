@@ -41,16 +41,29 @@ inline constexpr int maxBoxes = 64;
 
 struct PromoteStats
 {
-    int    promoted = 0; // world brushes met (each made as pieces, or already promoted there)
-    int    pieces   = 0; // runtime brushes made
-    int    bedrock  = 0; // ... of which bedrock
-    int    sky      = 0; // world brushes left as they are (the sky's)
-    double ms       = 0.0;
+    int    promoted = 0;   // world brushes met (each made as pieces, or already promoted there)
+    int    pieces   = 0;   // runtime brushes made
+    int    bedrock  = 0;   // ... of which bedrock
+    int    sky      = 0;   // world brushes left as they are (the sky's)
+    double ms       = 0.0; // the main thread's (over its frames)
+    int    frames   = 1;   // the frames its brushes took (advance)
 };
 
 // The world in lo..hi promoted (the part not promoted before: overlapping boxes compose). False, with nothing changed:
 // no local game, the box limit, or the map has no room for the brushes (said on the console).
 bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
+
+// The same in frames (geomodperf3: a crater's, vr_blastcarve.cpp). stage: its pieces (and the collision's carve after
+// it: hull::postCarved) made on the job pool, the frames going on; false: refused, as promote. advance, each frame
+// after: false while the pool works, then the pieces made as brushes, hidden (brushes::create's `hidden`), until
+// `budgetMs` of them a frame; in the frame the last is made they are shown and the box applied at once (the renderer's
+// discard, the collision, the PVS openings, the record): true, `ok` whether it carved, `st` filled. Then the same
+// pieces as promote's, with the same ids when no other brush is made meanwhile. One at a time (a stage drops the last).
+bool               stage(const glm::dvec3& lo, const glm::dvec3& hi);
+bool               advance(double budgetMs, PromoteStats& st, bool& ok);
+[[nodiscard]] bool staging();
+// A staged promote dropped (its job joined; `removePieces`: its hidden pieces removed, else left to the world's reset).
+void cancelStaged(bool removePieces = false);
 
 // Each server frame while explosions carve (vr_blastcarve.cpp): the map's classification of its brushes (bedrock, sky)
 // started on the pool if not made yet, so the map's first blast does not wait for it (0.8 s on vrstart).
