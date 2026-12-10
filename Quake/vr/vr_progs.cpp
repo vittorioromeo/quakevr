@@ -327,6 +327,26 @@ bool globalVec(const char* name, glm::vec3& out)
     return false;
 }
 
+bool setGlobalEnt(const char* name, const edict_t* e)
+{
+    if (!sv.active || !sv.qcvm.progs)
+    {
+        return false;
+    }
+    qcvm_t& vm = sv.qcvm;
+    for (int i = 0; i < vm.progs->numglobaldefs; i++)
+    {
+        const ddef_t& def = vm.globaldefs[i];
+        if ((def.type & ~DEF_SAVEGLOBAL) == ev_entity && def.s_name >= 0 && def.s_name < vm.stringssize &&
+            !ZA_STRCMP(vm.strings + def.s_name, name))
+        {
+            reinterpret_cast<int*>(vm.globals)[def.ofs] = EDICT_TO_PROG(e);
+            return true;
+        }
+    }
+    return false;
+}
+
 float staminaMax()
 {
     return za::max(1.f, askQc(bindings().Stamina_Max, nullptr));

@@ -31,6 +31,11 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "vr_api_render.h"
 
+namespace qvr::cells
+{
+struct Index;
+}
+
 namespace qvr::brushlight
 {
 
@@ -93,8 +98,29 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 // The world surface `surf` (an msurface_t of `world`, a qmodel_t) holds p: within its polygon by `tol` units, p on its
 // plane. (A carved world's piece takes the compiled lightmap where its face lies on one: vr_geomod.cpp.)
 [[nodiscard]] bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, double tol);
-void               cancel(int id);
-void               clear(); // (a new world)
+
+// The current world's surfaces in the cells (item i: the model's surface firstmodelsurface + i): made on the first call
+// a world (main thread), read by any thread after.
+[[nodiscard]] const cells::Index& worldSurfaces();
+// Whether it is made for this world; if not, its build started on the job pool (adopted when ready, or at the next
+// sync), false. Main thread.
+[[nodiscard]] bool worldSurfacesReady();
+// geomodrelight (vr_worldrelight.cpp): the carve's change to world surface `surf`'s light (an msurface_t of the current
+// world). At each of its luxels (Quake's 16-unit grid from its texture's mins, placed as the bake places a brush's) and
+// in each of its styles: the map's lights' and the sun's direct light through the carved world and the runtime brushes
+// less the same through the compiled world, in lightmap bytes (RGB floats, styles x tmax x smax x 3). Only a line that
+// crosses one of `boxes` (lo, hi pairs: the carve's) is traced, both ways: the others cannot have changed. Any thread,
+// while nothing it reads changes (as the bake: sync); prepare() first. Resumable by luxels: from luxel `row`
+// (row-major; 0: `out` made anew), `stop` asked before each; true once every luxel is done (`out` empty: a surface with
+// no light of its own).
+bool carveDelta(const void*                   surf,
+                const za::Vector<glm::dvec3>& boxes,
+                za::Vector<float>&            out,
+                int&                          row,
+                int&                          traces,
+                za::FunctionRef<bool()>       stop);
+void cancel(int id);
+void clear(); // (a new world)
 // The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
 // pool for up to `ms` milliseconds (each of up to vr_brush_bake_workers brushes; without a pool: here, as before).
 void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done);
@@ -105,5 +131,7 @@ void              sync();
 // The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
 // few; `styled`: every one of a lightstyle.
 void listLights(const glm::vec3* nearPoint, bool styled);
+// The map's light `i` as the bake reads it (tests): its origin, its value ("light"), its style; false: no such light.
+bool lightInfo(int i, glm::dvec3& origin, double& value, int& style);
 
 } // namespace qvr::brushlight

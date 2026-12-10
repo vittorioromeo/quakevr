@@ -36,6 +36,7 @@
 #include "vr_hull.hpp"   // (the carved world: its traces and contents where a carve promoted the world)
 #include "vr_geomod.hpp" // (... and its bedrock, baked darker)
 #include "vr_worldcells.hpp"
+#include "vr_worldrelight.hpp" // (its sync with the bake's)
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 
@@ -106,11 +107,27 @@ MapLights mapLights;
 // worldcells: the world's surfaces in the cells (vr_worldcells.hpp; item i: the model's surface firstmodelsurface + i),
 // made on the main thread before the bakes start (run), read by them (beginFace: a face's coplanar world surfaces near
 // it, not every surface of the map for every face). seat-shared: the bake's (one world).
-cells::Index worldSurfaceCells;
-void         ensureWorldSurfaceCells()
+// geomodrelight: or made on the job pool (worldSurfacesReady: the world's relight, not to hold its first carve's
+// frame), adopted when ready or at the next sync.
+cells::Index       worldSurfaceCells; // seat-shared: the bake's (one world)
+cells::Index       worldSurfaceBuilt; // seat-shared: as worldSurfaceCells (the pool's build)
+jobs::Future<void> worldSurfaceJob;   // seat-shared: ... its job
+
+void adoptWorldSurfaceCells()
+{
+    if (worldSurfaceJob.valid())
+    {
+        worldSurfaceJob.get();
+        worldSurfaceCells = ZA_MOVE(worldSurfaceBuilt);
+    }
+}
+
+// The surfaces' bounds (main thread), the index made from them (here, or on the pool: `pool`).
+void buildWorldSurfaceCells(bool pool)
 {
     const qmodel_t* w = currentWorld();
     cells::ensureGrid();
+    adoptWorldSurfaceCells();
     if (!w || worldSurfaceCells.valid())
     {
         return;
@@ -124,7 +141,17 @@ void         ensureWorldSurfaceCells()
         lo.pushBack(glm::vec3{s.mins[0], s.mins[1], s.mins[2]} - 1.f);
         hi.pushBack(glm::vec3{s.maxs[0], s.maxs[1], s.maxs[2]} + 1.f);
     }
-    cells::build(worldSurfaceCells, lo, hi);
+    if (!pool)
+    {
+        cells::build(worldSurfaceCells, lo, hi);
+        return;
+    }
+    worldSurfaceJob = jobs::async([lo = ZA_MOVE(lo), hi = ZA_MOVE(hi)] { cells::build(worldSurfaceBuilt, lo, hi); });
+}
+
+void ensureWorldSurfaceCells()
+{
+    buildWorldSurfaceCells(false);
 }
 
 [[nodiscard]] glm::dvec3 parseVec(const char* s)
@@ -764,6 +791,30 @@ mem::Reset clientStateStop{"brush light bake",
     return glm::max(have - sum, glm::dvec3{0.0}) * static_cast<double>(vr_brush_bake_fill.value);
 }
 
+// The face's frame for luxelPoint: (s, t, plane distance) -> the point, its middle, its edges' inward planes.
+void faceFrame(Job& j, const Face& f)
+{
+    const glm::dmat3 rows{glm::dvec3{f.s}, glm::dvec3{f.t}, f.normal};
+    j.toWorld = glm::inverse(glm::transpose(rows));
+    j.centre  = centreOf(f);
+    j.edges.clear();
+    for (za::SizeT i = 0; i < f.poly.size(); i++)
+    {
+        const glm::dvec3 a = f.poly[i], b = f.poly[(i + 1) % f.poly.size()];
+        glm::dvec3       in = glm::cross(f.normal, b - a);
+        if (glm::length(in) < 1e-9)
+        {
+            continue;
+        }
+        in = glm::normalize(in);
+        if (glm::dot(in, j.centre - a) < 0.0)
+        {
+            in = -in;
+        }
+        j.edges.pushBack(glm::dvec4{in, glm::dot(in, a)});
+    }
+}
+
 void beginFace(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -826,25 +877,7 @@ void beginFace(Job& j)
         }
     }
     j.lights.resize(keep);
-    const glm::dmat3 rows{glm::dvec3{f.s}, glm::dvec3{f.t}, f.normal};
-    j.toWorld = glm::inverse(glm::transpose(rows));
-    j.centre  = centreOf(f);
-    j.edges.clear();
-    for (za::SizeT i = 0; i < f.poly.size(); i++)
-    {
-        const glm::dvec3 a = f.poly[i], b = f.poly[(i + 1) % f.poly.size()];
-        glm::dvec3       in = glm::cross(f.normal, b - a);
-        if (glm::length(in) < 1e-9)
-        {
-            continue;
-        }
-        in = glm::normalize(in);
-        if (glm::dot(in, j.centre - a) < 0.0)
-        {
-            in = -in;
-        }
-        j.edges.pushBack(glm::dvec4{in, glm::dot(in, a)});
-    }
+    faceFrame(j, f);
     j.residual = residualFor(f, m, j.id);
     // The lux frame (VR_FillSurfaceLux's): the texture's s axis on the face, the normal crossed with it, the normal.
     glm::dvec3 t = glm::dvec3{f.s} - f.normal * glm::dot(glm::dvec3{f.s}, f.normal);
@@ -1176,6 +1209,205 @@ bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, doub
     return s.numedges >= 3;
 }
 
+const cells::Index& worldSurfaces()
+{
+    ensureWorldSurfaceCells();
+    return worldSurfaceCells;
+}
+
+bool worldSurfacesReady()
+{
+    if (worldSurfaceJob.valid() && !worldSurfaceJob.ready())
+    {
+        return false;
+    }
+    buildWorldSurfaceCells(true);
+    return worldSurfaceCells.valid();
+}
+
+namespace
+{
+
+// Whether the segment a..b crosses one of `boxes` (lo, hi pairs) grown by `grow` (slabs).
+[[nodiscard]] bool crossesBox(const glm::dvec3& a, const glm::dvec3& b, const za::Vector<glm::dvec3>& boxes, double grow)
+{
+    const glm::dvec3 d = b - a;
+    for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+    {
+        const glm::dvec3 lo = boxes[i] - grow, hi = boxes[i + 1] + grow;
+        double           t0 = 0.0, t1 = 1.0;
+        bool             in = true;
+        for (int k = 0; k < 3 && in; k++)
+        {
+            if (za::abs(d[k]) < 1e-12)
+            {
+                in = a[k] >= lo[k] && a[k] <= hi[k];
+                continue;
+            }
+            double u = (lo[k] - a[k]) / d[k], v = (hi[k] - a[k]) / d[k];
+            if (u > v)
+            {
+                const double w = u;
+                u              = v;
+                v              = w;
+            }
+            t0 = za::max(t0, u);
+            t1 = za::min(t1, v);
+            in = t0 <= t1;
+        }
+        if (in)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
+bool carveDelta(const void*                   surf,
+                const za::Vector<glm::dvec3>& boxes,
+                za::Vector<float>&            out,
+                int&                          row,
+                int&                          traces,
+                za::FunctionRef<bool()>       stop)
+{
+    const qmodel_t*   w    = currentWorld();
+    const msurface_t& s    = *static_cast<const msurface_t*>(surf);
+    int               nsty = 0;
+    while (nsty < MAXLIGHTMAPS && s.styles[nsty] != 255)
+    {
+        nsty++;
+    }
+    if (!w || !s.texinfo || !s.plane || s.numedges < 3 || !s.samples || nsty == 0 ||
+        (s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)))
+    {
+        out.clear();
+        return true;
+    }
+    const int smax = (s.extents[0] >> 4) + 1, tmax = (s.extents[1] >> 4) + 1;
+    if (row <= 0 || out.size() != static_cast<za::SizeT>(nsty * smax * tmax * 3))
+    {
+        row = 0;
+        out.assign(static_cast<za::SizeT>(nsty * smax * tmax * 3), 0.f);
+    }
+    // The surface as the bake's face (its luxels on Quake's grid: luxelPoint).
+    Job          j;
+    Face         f;
+    Map          map;
+    const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+    f.normal          = glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side;
+    f.dist            = s.plane->dist * side;
+    for (int k = 0; k < s.numedges; k++)
+    {
+        const int    e = w->surfedges[s.firstedge + k];
+        const float* v = w->vertexes[e >= 0 ? w->edges[e].v[0] : w->edges[-e].v[1]].position;
+        f.poly.pushBack(glm::dvec3{v[0], v[1], v[2]});
+    }
+    const float* sv = s.texinfo->vecs[0];
+    const float* tv = s.texinfo->vecs[1];
+    f.s             = glm::dvec4{sv[0], sv[1], sv[2], sv[3]};
+    f.t             = glm::dvec4{tv[0], tv[1], tv[2], tv[3]};
+    map.w           = smax;
+    map.h           = tmax;
+    map.step        = 16.0;
+    map.s0          = s.texturemins[0];
+    map.t0          = s.texturemins[1];
+    faceFrame(j, f);
+    // Its lights: in front of it, in reach of its polygon, of one of its styles (their slot).
+    const MapLights& m = lights();
+    double           r = 0.0;
+    for (const glm::dvec3& p : f.poly)
+    {
+        r = za::max(r, glm::length(p - j.centre));
+    }
+    za::Vector<int>& lit = j.lights;
+    za::Vector<int>  slots;
+    for (za::SizeT i = 0; i < m.lights.size(); i++)
+    {
+        const Light& l    = m.lights[i];
+        int          slot = 0;
+        while (slot < nsty && s.styles[slot] != l.style)
+        {
+            slot++;
+        }
+        if (slot == nsty || glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
+            lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5)
+        {
+            continue;
+        }
+        lit.pushBack(static_cast<int>(i));
+        slots.pushBack(slot);
+    }
+    const bool sunSlot = m.sun && s.styles[0] == 0 && glm::dot(f.normal, -m.sunDir) > 0.0;
+    if (lit.empty() && !sunSlot)
+    {
+        row = tmax;
+        return true;
+    }
+    const hull_t* h0 = &w->hulls[0];
+    glm::dvec3    way;
+    // (a luxel at a time from `row`, the luxels' index: a stop waits for one luxel's traces at most)
+    for (; row < tmax * smax; row++)
+    {
+        if (stop())
+        {
+            return false;
+        }
+        const int i = row % smax, k = row / smax;
+        {
+            const glm::dvec3 q = luxelPoint(j, f, map, i, k);
+            if (contentsAt(q) == CONTENTS_SOLID)
+            {
+                continue;
+            }
+            const auto add = [&](int slot, const glm::dvec3& c)
+            {
+                float* o = out.data() + ((static_cast<za::SizeT>(slot) * tmax + k) * smax + i) * 3;
+                o[0] += static_cast<float>(c.r);
+                o[1] += static_cast<float>(c.g);
+                o[2] += static_cast<float>(c.b);
+            };
+            for (za::SizeT li = 0; li < lit.size(); li++)
+            {
+                const Light& l = m.lights[static_cast<za::SizeT>(lit[li])];
+                const double v = share(l, q, f.normal, way);
+                if (v * rangeScale < 0.25 || !crossesBox(q, l.origin, boxes, 1.0))
+                {
+                    continue;
+                }
+                traces += 2;
+                const bool was = firstContents(h0, h0->firstclipnode, q, l.origin) == CONTENTS_EMPTY;
+                const bool now = clearLine(q, l.origin, -1);
+                if (was != now)
+                {
+                    add(slots[li], l.colour * (v * rangeScale * (now ? 1.0 : -1.0)));
+                }
+            }
+            if (sunSlot)
+            {
+                const glm::dvec3 toSun = -m.sunDir, farPoint = q + toSun * 16384.0;
+                if (crossesBox(q, farPoint, boxes, 1.0))
+                {
+                    traces += 2;
+                    const bool was = firstContents(h0, h0->firstclipnode, q, farPoint) == CONTENTS_SKY;
+                    const bool now = worldFirst(q, farPoint) == CONTENTS_SKY &&
+                                     !brushes::blocks(glm::vec3{q}, glm::vec3{farPoint}, -1);
+                    if (was != now)
+                    {
+                        const double c = glm::dot(f.normal, toSun);
+                        add(0,
+                            m.sunColour * (m.sunValue * ((1.0 - m.sunAngleScale) + m.sunAngleScale * c) * rangeScale *
+                                           (now ? 1.0 : -1.0)));
+                    }
+                }
+            }
+        }
+    }
+    row = tmax * smax;
+    return true;
+}
+
 void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps)
 {
     cancel(id);
@@ -1252,6 +1484,8 @@ void bakeSlice(Job& j, double until)
 
 void sync()
 {
+    worldrelight::sync(); // (geomodrelight: the world's relight reads what the bake reads; stopped at the same times)
+    adoptWorldSurfaceCells(); // (... and the surfaces' index made on the pool: done before the grid can change)
     if (bakes.running.empty())
     {
         return;
@@ -1315,6 +1549,20 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
 int pending()
 {
     return static_cast<int>(bakes.queue.size());
+}
+
+bool lightInfo(int i, glm::dvec3& origin, double& value, int& style)
+{
+    const MapLights& m = lights();
+    if (i < 0 || i >= static_cast<int>(m.lights.size()))
+    {
+        return false;
+    }
+    const Light& l = m.lights[static_cast<za::SizeT>(i)];
+    origin         = l.origin;
+    value          = l.value;
+    style          = l.style;
+    return true;
 }
 
 void listLights(const glm::vec3* nearPoint, bool onlyStyled)

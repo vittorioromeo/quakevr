@@ -42,6 +42,7 @@
 #include "vr_box3d.hpp"
 #include "vr_brushbake.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_worldrelight.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_jobs.hpp" // (geomodperf2: the light laid out on the pool)
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -3080,6 +3081,7 @@ void frame()
     registry.uploadAll = false;
     brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
     writeSlots(all, false);
+    worldrelight::frame(); // (geomodrelight: the world's own light round the craters, the bake stopped)
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
     if (vr_brush_bake.value == 0.f ||
         (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)

@@ -227,6 +227,12 @@ QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many br
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
+QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
+QVR_TUNABLE(vr_geomod_door_throw, "320") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
+QVR_TUNABLE(vr_geomod_door_spin, "3") // ... and turns it over at this many radians a second
+QVR_TUNABLE(vr_geomod_door_density, "500") // ... its body's density (kg/m^3): a wooden or thin metal door
+QVR_TUNABLE(vr_geomod_door_size_max, "320") // ... doors bigger than this (units, any side) stay on (a moving wall, a lift)
 
 // Graphics > Other
 QVR_TUNABLE(vr_brush_max, "2560") // how many a map may have at once (its slots in the brush buffers, made at its load: 52 bytes x 64 corners each)
@@ -236,6 +242,11 @@ QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the sl
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
+QVR_TUNABLE(vr_brush_bake_world_faces, "4") // geomodrelight: the world's surfaces round a carve relit this many to a job (on the job pool, nearest the crater first)
+QVR_TUNABLE(vr_brush_bake_world_jobs, "4") // ... up to this many jobs a bake worker (vr_brush_bake_workers) a frame, all within vr_brush_bake_ms
+QVR_TUNABLE(vr_brush_bake_world_fade, "0.4") // ... a relit surface's new light faded in over this many seconds (0: at once)
+QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an upload of its lightmap rectangle)
+QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
 

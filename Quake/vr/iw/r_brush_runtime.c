@@ -80,3 +80,72 @@ void R_RuntimeBrushLightmap (int slot, const unsigned *texels, const unsigned *l
 	if (vr_perf_recording) // QVR: the perf recorder (its time is the driver's, later: a count)
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "runtime brush");
 }
+
+/*
+===============
+R_WorldSurfaceLightmap, R_WorldLightmapWrite -- QVR (geomodrelight: vr/vr_worldrelight.cpp)
+
+A world surface's light made again in the game (its samples changed by a carve), faded in.
+===============
+*/
+int R_WorldSurfaceLightmap (void *surfp, unsigned *from, unsigned *to, int cap, int rect[4])
+{
+	msurface_t			*surf = (msurface_t *) surfp;
+	const lightmap_t	*lm;
+	int					r, w, h;
+
+	if (!cl.worldmodel || !cl.worldmodel->lightdata || !lightmap_texture || !lightmap_data || !surf || !surf->samples ||
+		surf->styles[0] == 255 || surf->lightmaptexturenum < 0 || surf->lightmaptexturenum >= lightmap_count)
+		return 0;
+	lm = &lightmaps[surf->lightmaptexturenum];
+	w = ((surf->extents[0] >> 4) + 1) * GL_NumLightmapTaps (surf);
+	h = (surf->extents[1] >> 4) + 1;
+	rect[0] = lm->xofs + surf->light_s;
+	rect[1] = lm->yofs + surf->light_t;
+	rect[2] = w;
+	rect[3] = h;
+	if (rect[0] < 0 || rect[1] < 0 || rect[0] + w > lightmap_width || rect[1] + h > lightmap_height)
+		return 0;
+	if (!from || !to)
+		return w * h;
+	if (w * h > cap)
+		return 0;
+	// (made where the texture's copy is, then the copy put back as it was: the caller writes when it wants)
+	for (r = 0; r < h; r++)
+		memcpy (from + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));
+	GL_FillSurfaceLightmap (surf);
+	for (r = 0; r < h; r++)
+	{
+		memcpy (to + r * w, lightmap_data + (rect[1] + r) * lightmap_width + rect[0], w * sizeof (unsigned));
+		memcpy (lightmap_data + (rect[1] + r) * lightmap_width + rect[0], from + r * w, w * sizeof (unsigned));
+	}
+	return w * h;
+}
+
+void R_WorldLightmapWrite (const int rect[4], const unsigned *texels)
+{
+	int r;
+
+	if (!lightmap_texture || !lightmap_data || !texels || rect[2] <= 0 || rect[3] <= 0 || rect[0] < 0 || rect[1] < 0 ||
+		rect[0] + rect[2] > lightmap_width || rect[1] + rect[3] > lightmap_height)
+		return;
+	for (r = 0; r < rect[3]; r++)
+		memcpy (lightmap_data + (rect[1] + r) * lightmap_width + rect[0], texels + r * rect[2], rect[2] * sizeof (unsigned));
+	GL_Bind (GL_TEXTURE0, NULL);
+	GL_Bind (GL_TEXTURE0, lightmap_texture);
+	glTexSubImage2D (GL_TEXTURE_2D, 0, rect[0], rect[1], rect[2], rect[3], GL_RGBA, GL_UNSIGNED_BYTE, texels);
+	if (vr_perf_recording)
+		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "world relight");
+}
+
+int R_WorldLightmapRead (const int rect[4], unsigned *texels)
+{
+	int r;
+
+	if (!lightmap_data || !texels || rect[2] <= 0 || rect[3] <= 0 || rect[0] < 0 || rect[1] < 0 ||
+		rect[0] + rect[2] > lightmap_width || rect[1] + rect[3] > lightmap_height)
+		return 0;
+	for (r = 0; r < rect[3]; r++)
+		memcpy (texels + r * rect[2], lightmap_data + (rect[1] + r) * lightmap_width + rect[0], rect[2] * sizeof (unsigned));
+	return 1;
+}

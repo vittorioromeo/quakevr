@@ -895,6 +895,10 @@ QVR_TOGGLE_BYNAME(vr_geomod_rubble,
                   "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
                   "puff of dust.")
 QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
+QVR_TOGGLE_BYNAME(vr_geomod_doors,
+                  "Doors Can Be Blown Off",
+                  "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
+                  "carve away falls out. Doors that need a key, and secret doors, stay. What the door opens still opens.")
 QVR_TOGGLE_BYNAME(vr_geomod_protect,
                   "Protect Progression",
                   "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "
@@ -16444,6 +16448,10 @@ QVR_TOGGLE(vr_brush_bake,
            "Bake the Brushes' Light",
            "vr_brush_bake: each brush's faces lit from the map's lights in the game (shadows, the sun, flickering lights "
            "in their own lightstyle), a few ms a frame; off: the flat light where each face is.")
+QVR_TOGGLE(vr_brush_bake_world,
+           "Relight the World Round Craters",
+           "vr_brush_bake_world: the map's own light round a carve made again in the game (light through a blasted "
+           "wall, shadows gone or new), nearest the crater first, faded in; off: the map's light as compiled.")
 QVR_TOGGLE(vr_brush_shade,
            "Shade the Boxes' Faces",
            "vr_brush_shade: a box's flat light shaded by each face's way (top full, sides 0.8, bottom 0.55); off, every "
