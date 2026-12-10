@@ -1943,7 +1943,8 @@ extern "C" void VR_PhysicsFrameEnd(void)
     }
     QVR_PROFILE("box3d");
     if (!world || world->map != sv.worldmodel || world->generation != worldGeneration() ||
-        world->m2u != units::metresToUnits() || !meshCurrent(sv.worldmodel, world->m2u, world->mesh))
+        world->m2u != units::metresToUnits() || !meshCurrent(sv.worldmodel, world->m2u, world->mesh) ||
+        world->levelCell != levelCell()) // (geomodbox3d: vr_box3d_level_chunk changed)
     {
         const double b0 = Sys_DoubleTime();
         destroyWorld();

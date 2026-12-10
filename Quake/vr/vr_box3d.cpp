@@ -588,9 +588,12 @@ void updateSettings()
     }
     // The materials: vr_throw_friction everywhere (Box3D mixes sqrt(a * b)), the props' vr_throw_restitution (it
     // takes the larger).
-    if (B3_IS_NON_NULL(world->worldShape))
+    for (const World::LevelPart& p : world->level)
     {
-        b3Shape_SetFriction(world->worldShape, friction);
+        if (B3_IS_NON_NULL(p.shape))
+        {
+            b3Shape_SetFriction(p.shape, friction);
+        }
     }
     za::Array<b3ShapeId, 64> shapes{};
     for (Slot& s : world->slots)
@@ -695,8 +698,10 @@ void buildWorld()
     def.userTaskContext  = &world->tasks;
     // Room for the map's entities as bodies and a pile's contacts from the start: no growing (a reallocation and copy
     // of Box3D's arrays) in the frame a pile collapses.
-    def.capacity.staticBodyCount   = 1;
-    def.capacity.staticShapeCount  = 1;
+    world->mesh = cachedWorldMesh(sv.worldmodel, world->m2u);
+    buildLevel(); // (geomodbox3d: the level's chunks, each a static shape)
+    def.capacity.staticBodyCount   = 2;
+    def.capacity.staticShapeCount  = za::max(static_cast<int>(world->level.size()), 1);
     def.capacity.dynamicBodyCount  = za::max(qcvm->num_edicts, 256);
     def.capacity.dynamicShapeCount = za::max(qcvm->num_edicts, 256) + 256;
     def.capacity.contactCount      = 4096;
@@ -704,16 +709,7 @@ void buildWorld()
     b3World_SetCustomFilterCallback(world->id, shouldCollide, nullptr);
     b3World_SetPreSolveCallback(world->id, preSolve, nullptr);
 
-    world->mesh = cachedWorldMesh(sv.worldmodel, world->m2u);
-    if (world->mesh)
-    {
-        b3BodyDef body       = b3DefaultBodyDef();
-        body.type            = b3_staticBody;
-        body.userData        = userOf(0);
-        const b3BodyId id    = b3CreateBody(world->id, &body);
-        b3ShapeDef     shape = shapeDef(0, catWorld, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
-        world->worldShape    = b3CreateMeshShape(id, &shape, world->mesh, b3Vec3_one);
-    }
+    makeLevelShapes();
     {
         // (A pushable corpse turning about its yaw only is held upright by a motion lock joint to this: Box3D's motion
         // locks became a joint upstream, #236. vr_box3d_props.cpp, makeBody.)
@@ -724,10 +720,20 @@ void buildWorld()
     world->slots.resize(static_cast<za::SizeT>(qcvm->num_edicts) + 64);
     if (vr_debug_box3d.value)
     {
-        Con_Printf("box3d: world for %s, %d triangles, %.1f units a metre\n",
-                   sv.worldmodel->name,
-                   world->mesh ? world->mesh->triangleCount : 0,
-                   world->m2u);
+        int parted = 0;
+        for (const World::LevelPart& p : world->level)
+        {
+            parted += p.base->triangleCount;
+        }
+        Con_Printf(
+            "box3d: world for %s, %d triangles, %.1f units a metre; the level in %d parts (%.0f units; %d "
+            "triangles, context too)\n",
+            sv.worldmodel->name,
+            world->mesh ? world->mesh->triangleCount : 0,
+            world->m2u,
+            static_cast<int>(world->level.size()),
+            world->levelCell,
+            parted);
     }
 }
 [[nodiscard]] bool wanted()
