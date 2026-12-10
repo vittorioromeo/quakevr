@@ -29,6 +29,7 @@
 #include "world.h"
 
 #include "vr_box3d.hpp"
+#include "vr_hullleaves.hpp"
 #include "vr_b3glm.hpp"
 #include "vr_geom.hpp"
 #include "vr_convex.hpp"
@@ -1215,11 +1216,7 @@ void                    makeLevelShapes();
 
 // A convex region as the intersection of half-spaces dot(n, p) <= d: its corners (triples of planes meeting inside
 // all of them).
-struct HalfSpace
-{
-    glm::dvec3 n;
-    double     d;
-};
+using hullleaves::HalfSpace;
 [[nodiscard]] za::Vector<b3Vec3>             corners(const za::Vector<HalfSpace>& planes, float m2u);
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model);
 // The models' pieces not made yet, made on the pool at once (the map's first sync: AD's ~100 ms of them one by one).

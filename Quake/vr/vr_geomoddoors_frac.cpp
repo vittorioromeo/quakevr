@@ -27,6 +27,7 @@
 #include "vr_mdlbuild.hpp"
 #include "vr_random.hpp"
 #include "vr_geomoddoors_frac.hpp"
+#include "vr_hullleaves.hpp"
 
 namespace qvr::geomoddoors::frac
 {
@@ -96,31 +97,6 @@ struct Region
     return h ? h : 1u;
 }
 
-// The solid leaves of a brush model's hull 0 (its brushes, split by its BSP), each a convex part.
-void solidLeaves(const hull_t& hull, int num, za::Vector<Plane>& path, za::Vector<Part>& out, int depth)
-{
-    if (num < 0)
-    {
-        if (num == CONTENTS_SOLID)
-        {
-            out.pushBack(Part{path});
-        }
-        return;
-    }
-    if (depth > 100 || num > hull.lastclipnode)
-    {
-        return;
-    }
-    const mclipnode_t& node  = hull.clipnodes[num];
-    const mplane_t&    plane = hull.planes[node.planenum];
-    const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
-    path.pushBack(Plane{-n, -static_cast<double>(plane.dist), 0}); // in front: dot(n, p) >= dist
-    solidLeaves(hull, node.children[0], path, out, depth + 1);
-    path.back() = Plane{n, static_cast<double>(plane.dist), 0}; // behind
-    solidLeaves(hull, node.children[1], path, out, depth + 1);
-    path.popBack();
-}
-
 // `poly` less what lies in front of `p` (Sutherland-Hodgman).
 void clip(za::Vector<glm::dvec3>& poly, const Plane& p, za::Vector<glm::dvec3>& tmp)
 {
@@ -182,20 +158,17 @@ void facePoly(const za::Vector<Plane>& planes, za::SizeT i, za::Vector<glm::dvec
 void doorParts(const qmodel_t* door, za::Vector<Part>& out)
 {
     out.clear();
-    const hull_t& hull = door->hulls[0];
-    if (!hull.clipnodes || !hull.planes)
+    za::Vector<za::Vector<hullleaves::HalfSpace>> leaves;
+    hullleaves::solidLeaves(door, leaves);
+    for (const za::Vector<hullleaves::HalfSpace>& leaf : leaves)
     {
-        return;
+        Part p;
+        for (za::SizeT k = 0; k < leaf.size(); ++k)
+        {
+            p.planes.pushBack(Plane{leaf[k].n, leaf[k].d, k < hullleaves::boundPlanes ? -1 : 0});
+        }
+        out.pushBack(ZA_MOVE(p));
     }
-    za::Vector<Plane> path;
-    for (int i = 0; i < 3; i++)
-    {
-        glm::dvec3 n{0.0};
-        n[i] = 1.0;
-        path.pushBack(Plane{n, static_cast<double>(door->maxs[i]) + 1.0, -1});
-        path.pushBack(Plane{-n, -static_cast<double>(door->mins[i]) + 1.0, -1});
-    }
-    solidLeaves(hull, hull.firstclipnode, path, out, 0);
 }
 
 // The region of the door's parts inside `cells`: its parts, faces and measures; false if empty.
@@ -372,7 +345,10 @@ bool sitesFor(const Region& r, za::U32 s, int n, za::Vector<glm::dvec3>& sites)
 // The door model a recipe is of: its submodel *sub of the map loaded here.
 [[nodiscard]] const qmodel_t* doorModel(int sub)
 {
-    const qmodel_t* world = sv.active && sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    // (a client joining: its precache list read in order, the world first, cl.worldmodel set once all are loaded)
+    const qmodel_t* world = sv.active && sv.worldmodel ? sv.worldmodel
+                            : cl.worldmodel            ? cl.worldmodel
+                                                       : cl.model_precache[1];
     if (!world || sub <= 0 || sub >= world->numsubmodels)
     {
         return nullptr;

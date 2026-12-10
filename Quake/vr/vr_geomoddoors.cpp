@@ -111,7 +111,8 @@ struct State
     za::Vector<Group>   scratch; // groups(): reused
     Stats               stats;
     Funcs               funcs;
-    bool                watching{false}; // watch(): the bodies made since, said once all are at rest
+    bool                watching{false};  // watch(): the bodies made since, said once all are at rest
+    double              stillSince{-1.0}; // when the watched last all became still (-1: moving)
     za::Vector<int>     watched;
     za::Vector<WayOut>  ways; // the bodies made in the last wayOutTime: their ways out (wayOut)
     za::Vector<int>     bits; // the pieces standing (their entities; found again after a load: scanned)
@@ -1205,14 +1206,18 @@ void serverFrame()
     state.ways.resize(kept);
     if (!state.watched.empty())
     {
-        bool resting = true;
+        // (on the ground, or still: a piece lying on another isn't FL_ONGROUND) for half a second
+        bool still = true;
         for (const int num : state.watched)
         {
-            const edict_t* b = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
-            resting          = resting && (!b || b->free || (static_cast<int>(b->v.flags) & FL_ONGROUND) != 0);
+            const edict_t* b      = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+            const bool     ground = b && (static_cast<int>(b->v.flags) & FL_ONGROUND) != 0;
+            still                 = still && (!b || b->free || ground || glm::length(geom::vec(b->v.velocity)) < 4.f);
         }
-        if (resting)
+        state.stillSince = !still ? -1.0 : state.stillSince < 0.0 ? qcvm->time : state.stillSince;
+        if (still && qcvm->time - state.stillSince >= 0.5)
         {
+            state.stillSince = -1.0;
             Con_Printf("geomoddoors: bodies at rest (%d)\n", static_cast<int>(state.watched.size()));
             state.watched.clear();
         }
@@ -1390,7 +1395,7 @@ QVR_DEBUG_CMD void doorsClient_f()
         }
         drawn++;
         Con_Printf("geomoddoors_cl: %s on entity %d at %.1f %.1f %.1f angles %.1f %.1f %.1f\n",
-                   name,
+                   e.model->name,
                    i,
                    e.origin[0],
                    e.origin[1],
