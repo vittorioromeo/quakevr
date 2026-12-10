@@ -300,16 +300,21 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     Con_Printf("geomodx: perf %s -- %d blasts, frames before: CPU median %.2f ms\n", kind, perf.blasts, perf.cpuBefore);
 }
 
-// True once the blasts' work is done (queue empty, 30 frames with no carve work) and judged; false: again next frame.
+// True once the blasts' work is done (each blast's outcome in, its crater carved, 30 frames with no carve work) and
+// judged; false: again next frame.
 bool perfCheck(testkit::Tally& t)
 {
     const char*              label  = Cmd_Argc() > 2 ? Cmd_Argv(2) : "perf";
     const double             budget = Cmd_Argc() > 3 ? Q_atof(Cmd_Argv(3)) : 2.0;
-    carveperf::Frame         last;
-    const bool               any  = carveperf::frame(0, last) && last.serial >= perf.since;
-    const bool               idle = any && last.serial + 30 < profile::nextFrameSerial();
-    const blastcarve::Stats& st   = blastcarve::stats();
-    if ((blastcarve::pending() > 0 || !idle || st.carved < perf.blasts) && ++perf.tries < 1200)
+    const blastcarve::Stats& st     = blastcarve::stats();
+    int                      blasts = 0;
+    for (const int n : st.outcomes)
+    {
+        blasts += n;
+    }
+    carveperf::Frame last;
+    const bool       idle = carveperf::frame(0, last) && last.serial + 30 < profile::nextFrameSerial();
+    if ((blasts < perf.blasts || blastcarve::pending() > 0 || !idle) && ++perf.tries < 1000)
     {
         Cbuf_InsertText(va("wait\nvr_geomodx_test perfcheck %s %g\n", label, budget));
         return false;
@@ -325,15 +330,16 @@ bool perfCheck(testkit::Tally& t)
         carveSum += f.totalMs;
         ++frames;
     }
-    Con_Printf(
-        "geomodx: perf %s -- %d carved, %d refused, %d frames with carve work, %.2f ms in all; worst frame %.2f ms "
-        "(",
-        label,
-        st.carved,
-        st.refused,
-        frames,
-        carveSum,
-        ms);
+    Con_Printf("geomodx: perf %s -- %d blasts: %d carved, %d refused (queued %d, no surface %d, full %d), %d tries\n",
+               label,
+               blasts,
+               st.carved,
+               st.refused,
+               st.outcomes[static_cast<int>(blastcarve::Outcome::Queued)],
+               st.outcomes[static_cast<int>(blastcarve::Outcome::NoSurface)],
+               st.outcomes[static_cast<int>(blastcarve::Outcome::Full)],
+               perf.tries);
+    Con_Printf("geomodx: perf %s -- %d frames, %.2f ms in all; worst %.2f ms:", label, frames, carveSum, ms);
     for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
     {
         if (worst.ms[i] > 0.0)
@@ -341,12 +347,13 @@ bool perfCheck(testkit::Tally& t)
             Con_Printf(" %s %.2f", carveperf::stepName(static_cast<carveperf::Step>(i)), worst.ms[i]);
         }
     }
-    Con_Printf(" ); frame CPU worst %.2f ms, median before %.2f ms; %d brushes, hash %016llx\n",
+    Con_Printf("\ngeomodx: perf %s -- frame CPU worst %.2f ms (before %.2f); %d brushes, hash %016llx\n",
+               label,
                cpuWorst,
                perf.cpuBefore,
                brushes::count(),
                brushHash());
-    t.check(st.carved >= perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
+    t.check(st.carved == perf.blasts && st.refused == 0, "geomodx_perf", "every blast carved");
     t.check(ms <= budget, "geomodx_perf", va("no frame's carve work over %.1f ms", budget));
     return true;
 }

@@ -12,13 +12,15 @@ namespace qvr::carveperf
 
 enum class Step : za::U8
 {
-    Promote, // the world's brushes round a crater made runtime brushes (vr_geomod.cpp promote, less its creates)
-    Merge,   // the pieces merged (vr_blastcarve.cpp mergeAround)
-    Cut,     // the crater's CSG (vr_deform.cpp carve, less its creates)
-    Create,  // brushes made, changed or removed: their models built, their entities placed (vr_brushes.cpp)
-    Upload,  // brushes' slots written: vertices, light laid out (vr_brushes.cpp upload)
-    Bake,    // the brush light's bake, its slice a frame (vr_brushlight.cpp run)
-    Rubble,  // the crater's rubble thrown (vr_rubble.cpp spawn)
+    Promote,  // the world's brushes round a crater made runtime brushes (vr_geomod.cpp promote, less its creates)
+    Merge,    // the pieces merged (vr_blastcarve.cpp mergeAround)
+    Cut,      // the crater's CSG (vr_deform.cpp carve, less its creates)
+    Create,   // brushes made, changed or removed: their models built, their entities placed (vr_brushes.cpp)
+    Upload,   // brushes' slots written: vertices, light laid out (vr_brushes.cpp upload)
+    Bake,     // the brush light's bake, its slice a frame (vr_brushlight.cpp run)
+    Rubble,   // the crater's rubble thrown (vr_rubble.cpp spawn)
+    Blast,    // a blast's surface found, its crater planned (vr_blastcarve.cpp blast, in T_RadiusDamage)
+    Classify, // the map's world brushes sorted: breakable, bedrock, sky (vr_geomod.cpp classify, once a map)
     Count
 };
 

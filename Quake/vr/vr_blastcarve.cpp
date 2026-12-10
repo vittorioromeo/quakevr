@@ -532,6 +532,7 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
     {
         return Outcome::Off;
     }
+    QVR_CARVE_PERF(Blast);
     const glm::vec3 origin{inflictor->v.origin[0], inflictor->v.origin[1], inflictor->v.origin[2]};
     const glm::vec3 velocity{inflictor->v.velocity[0], inflictor->v.velocity[1], inflictor->v.velocity[2]};
     const bool      on = vr_geomod_explosions.value != 0.f;
@@ -588,6 +589,10 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore)
 
 void serverFrame()
 {
+    if (vr_geomod_explosions.value != 0.f && sv.active && sv.worldmodel)
+    {
+        geomod::prepare(); // (the map's classification on the pool, before its first blast needs it)
+    }
     if (state.queue.empty())
     {
         return;

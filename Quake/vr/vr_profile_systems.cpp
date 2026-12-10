@@ -102,7 +102,7 @@ constexpr Def defs[] = {
     {"box3d", Server, "box3d|box3d sync|box3d hands|box3d water and hits|box3d step|box3d write|rigid bodies"},
     {"vr gameplay", Server, "climb|vr hand touches|vr swim|carry2h"},
     {"grapple rope sim", Server, "grapple rope sim"}, // vr_ropesim.cpp: the physical rope's chain and its taut path
-    {"carved world", Server, "carve promote|carve merge|carve cut|carve create|carve upload|carve bake|carve rubble"}, // vr_carveperf.hpp: the craters' steps, the brushes made, uploaded, baked
+    {"carved world", Server, "carve promote|carve merge|carve cut|carve create|carve upload|carve bake|carve rubble|carve blast|carve classify"}, // vr_carveperf.hpp: the craters' steps, the brushes made, uploaded, baked
     {"server send", Server, "send"},
     {"server other", Server, "server"},
     {"net parse", Client, "parse"},

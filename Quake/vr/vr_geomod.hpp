@@ -50,6 +50,10 @@ struct PromoteStats
 // no local game, the box limit, or the map has no room for the brushes (said on the console).
 bool promote(const glm::dvec3& lo, const glm::dvec3& hi, PromoteStats& st);
 
+// Each server frame while explosions carve (vr_blastcarve.cpp): the map's classification of its brushes (bedrock, sky)
+// started on the pool if not made yet, so the map's first blast does not wait for it (0.8 s on vrstart).
+void prepare();
+
 // The promoted boxes (the renderer's discard: vr_worldholes.cpp's buffer), and a count that changes with them.
 [[nodiscard]] int      boxCount();
 void                   box(int i, glm::vec3& lo, glm::vec3& hi);
