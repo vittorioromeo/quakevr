@@ -7,8 +7,11 @@
 // inert at the standard level -- and presses the mouse on it; hold waits until the note has gathered a second (a fresh
 // press started it and the button stays held, so nothing else stops it), then presses Enter; drain waits for the note's
 // files to land and checks the .txt carries the screen and entry the click tagged and the .wav is a note of real
-// length. Every exit puts the cvars start changed back, releases the mouse, and prints the tally. Ends on
-// "vr_menu_note_test: N passed, M failed".
+// length. Then (reviewfix) escape: a second click on the icon records another menu note, Escape saves it and goes back
+// as ever (the menu's page left or the menu closed; its .wav saved); ordinary: +voicenote with the menu open is no
+// menu note (no "page > entry" on the status line, menuNoteTarget), the menu takes a key meanwhile (the cursor moves,
+// the note goes on), and its .txt, under a name of its own, carries no "menu:" lines. Every exit puts the cvars start
+// changed back, releases the mouse, and prints the tally. Ends on "vr_menu_note_test: N passed, M failed".
 //
 // Included at file scope in vr_menu.cpp: the bare menu_detail names (items, ui, layout, pages, rowTop, rowHeight,
 // visibleRows, rowAt, noteIconSpot, noteIconAt, Item, LevelStandard, LevelDeveloper, pageCount) and testkit:: resolve
@@ -33,6 +36,11 @@ struct MenuNoteTest
     float      yc{0.f};
     za::String pageTitle; // what the click tags the note with: the screen and the entry
     za::String itemLabel;
+    za::String menuBase; // the menu notes' bases (the Enter one, the Escape one): the ordinary note's is neither
+    za::String escBase;
+    int        escPage{-1}; // the page Escape was pressed on
+    int        keyPage{-1}; // the page and its cursor before the key pressed during the ordinary note
+    int        keyCursor{-1};
 };
 
 MenuNoteTest menuNoteTest; // seat-shared: a console test's state, run from one console at a time
@@ -61,6 +69,7 @@ void menuNoteTestEnd()
     Cvar_SetValueQuick(&vr_notes, menuNoteTest.keptNotes);
     Cvar_SetValueQuick(&vr_test_note_tone, menuNoteTest.keptTone);
     Cbuf_AddText("vr_mock_mouse release\n"); // the start's press, still held until now
+    Cbuf_AddText("-voicenote\n");            // (the ordinary note, when an exit came while it recorded)
     menuNoteTest.step = 0;
     menuNoteTest.tally.verdict(menuNoteTestName);
 }
@@ -97,6 +106,56 @@ void menuNoteTestEnd()
         fclose(f);
     }
     return text;
+}
+
+// The phases' waits, each re-entering `phase` a frame later until its condition holds (true then); a wait that gives up
+// is a FAIL and ends the run (false, as while waiting).
+// A second of note gathered (a press that started it stays held: nothing else stops it).
+bool noteHeld(const char* phase)
+{
+    if (qvr::voicenotes::noteRecordedSeconds() >= 1.0)
+    {
+        menuNoteTest.holdTries = 0;
+        return true;
+    }
+    if (++menuNoteTest.holdTries >= menuNoteHoldGiveUp)
+    {
+        noteCheck(false, va("%s: the recording gathered a second", phase));
+        menuNoteTestEnd();
+        return false;
+    }
+    Cbuf_AddText(va("wait\nvr_menu_note_test %s\n", phase));
+    return false;
+}
+
+// The note stopped and its files landed.
+bool noteDrained(const char* phase)
+{
+    if (!qvr::voicenotes::recordingNow() && qvr::voicenotes::noteFilesPending() == 0)
+    {
+        menuNoteTest.drainTries = 0;
+        return true;
+    }
+    if (++menuNoteTest.drainTries >= menuNoteDrainGiveUp)
+    {
+        noteCheck(false, va("%s: the note's files landed", phase));
+        menuNoteTestEnd();
+        return false;
+    }
+    Cbuf_AddText(va("wait\nvr_menu_note_test %s\n", phase));
+    return false;
+}
+
+// The VR menu shown (Escape at its top leaves for Quake's own menu: key_menu still, the VR page as it was).
+[[nodiscard]] bool vrMenuShown()
+{
+    return key_dest == key_menu && m_state == m_vr;
+}
+
+[[nodiscard]] bool noteWavReal(const za::String& base)
+{
+    long wav = 0;
+    return noteFileExists(base + ".wav", &wav) && wav > 44 + static_cast<long>(menuNoteMinSeconds * menuNoteRate * 2);
 }
 
 } // namespace
@@ -191,32 +250,17 @@ void qvr::menu::menuNoteTest_f()
 
     if (!strcmp(phase, "hold"))
     {
-        if (qvr::voicenotes::noteRecordedSeconds() < 1.0)
+        if (noteHeld(phase))
         {
-            if (++t.holdTries >= menuNoteHoldGiveUp)
-            {
-                noteCheck(false, "the click's recording gathered a second");
-                menuNoteTestEnd();
-                return;
-            }
-            Cbuf_AddText("wait\nvr_menu_note_test hold\n");
-            return;
+            Cbuf_AddText("vr_mock_key enter\nwait\nvr_menu_note_test drain\n"); // Enter stops the note (VR_Menu_Key)
         }
-        Cbuf_AddText("vr_mock_key enter\nwait\nvr_menu_note_test drain\n"); // Enter stops the note (VR_Menu_Key)
         return;
     }
 
     if (!strcmp(phase, "drain"))
     {
-        if (qvr::voicenotes::recordingNow() || qvr::voicenotes::noteFilesPending() > 0)
+        if (!noteDrained(phase))
         {
-            if (++t.drainTries >= menuNoteDrainGiveUp)
-            {
-                noteCheck(false, "the note's files landed");
-                menuNoteTestEnd();
-                return;
-            }
-            Cbuf_AddText("wait\nvr_menu_note_test drain\n");
             return;
         }
         const za::String path = qvr::voicenotes::lastNoteBase(); // the note's base: notes/<map>_<stamp>
@@ -226,14 +270,101 @@ void qvr::menu::menuNoteTest_f()
             menuNoteTestEnd();
             return;
         }
+        t.menuBase                = path;
         const za::String text     = noteReadFile(path + ".txt");
         const za::String wantPage = va("menu: %s", t.pageTitle.cStr());
         noteCheck(text.contains(wantPage.cStr()), "the note's .txt tagged with the menu screen");
         const za::String wantItem = va("menu item: %s", t.itemLabel.cStr());
         noteCheck(text.contains(wantItem.cStr()), "the note's .txt tagged with the entry");
-        long wav = 0;
-        noteCheck(noteFileExists(path + ".wav", &wav) && wav > 44 + static_cast<long>(menuNoteMinSeconds * menuNoteRate * 2),
-                  "the note's .wav is a note of real length");
+        noteCheck(noteWavReal(path), "the note's .wav is a note of real length");
+        // (reviewfix) the icon clicked again: another menu note, for Escape
+        Cbuf_AddText("vr_mock_mouse release\nwait\nvr_mock_mouse press\nwait\nvr_menu_note_test escape\n");
+        return;
+    }
+
+    if (!strcmp(phase, "escape"))
+    {
+        if (!noteHeld(phase))
+        {
+            return;
+        }
+        noteCheck(qvr::voicenotes::menuNoteTarget() != nullptr, "a second click on the icon records a menu note again");
+        t.escPage = vrMenuShown() ? ui().page : -1;
+        Cbuf_AddText("vr_mock_key escape\nwait\nvr_menu_note_test escaped\n");
+        return;
+    }
+
+    if (!strcmp(phase, "escaped"))
+    {
+        // (the key's frame: Escape stopped the note -- its files may still be on the pool -- and went back)
+        noteCheck(!qvr::voicenotes::recordingNow(), "Escape during a menu note stops it");
+        noteCheck(!vrMenuShown() || ui().page != t.escPage, "Escape during a menu note still goes back");
+        Cbuf_AddText("vr_menu_note_test escdrain\n");
+        return;
+    }
+
+    if (!strcmp(phase, "escdrain"))
+    {
+        if (!noteDrained(phase))
+        {
+            return;
+        }
+        t.escBase = qvr::voicenotes::lastNoteBase();
+        noteCheck(t.escBase != t.menuBase, "the second note in the same second has a name of its own");
+        noteCheck(noteWavReal(t.escBase), "Escape saved the menu note (its .wav of real length)");
+        noteCheck(noteReadFile(t.escBase + ".txt").contains(va("menu item: %s", t.itemLabel.cStr())),
+                  "the Escape note's .txt tagged with the entry");
+        // An ordinary note with the menu open (opened again when Escape closed it): +voicenote, the flat screen's key
+        Cbuf_AddText(va("vr_mock_mouse release\n%swait\n+voicenote\nwait\nvr_menu_note_test ordinary\n",
+                        vrMenuShown() ? "" : "menu_vr\nwait\nwait\n"));
+        return;
+    }
+
+    if (!strcmp(phase, "ordinary"))
+    {
+        if (!noteCheck(qvr::voicenotes::recordingNow() && vrMenuShown(), "an ordinary note records, the VR menu open"))
+        {
+            menuNoteTestEnd();
+            return;
+        }
+        noteCheck(qvr::voicenotes::menuNoteTarget() == nullptr,
+                  "after a menu note an ordinary note is no menu note (no page > entry on the status line)");
+        t.keyPage   = ui().page;
+        t.keyCursor = ui().cursors[ui().page];
+        Cbuf_AddText("vr_mock_key downarrow\nwait\nvr_menu_note_test ordkey\n");
+        return;
+    }
+
+    if (!strcmp(phase, "ordkey"))
+    {
+        noteCheck(ui().page != t.keyPage || ui().cursors[ui().page] != t.keyCursor,
+                  "the menu takes a key while an ordinary note records (the cursor moved)");
+        noteCheck(qvr::voicenotes::recordingNow(), "the key leaves the ordinary note recording");
+        Cbuf_AddText("vr_menu_note_test ordhold\n");
+        return;
+    }
+
+    if (!strcmp(phase, "ordhold"))
+    {
+        if (noteHeld(phase))
+        {
+            Cbuf_AddText("-voicenote\nwait\nvr_menu_note_test orddrain\n");
+        }
+        return;
+    }
+
+    if (!strcmp(phase, "orddrain"))
+    {
+        if (!noteDrained(phase))
+        {
+            return;
+        }
+        const za::String base = qvr::voicenotes::lastNoteBase();
+        noteCheck(base != t.menuBase && base != t.escBase, "the ordinary note has a name of its own");
+        const za::String text = noteReadFile(base + ".txt");
+        noteCheck(!text.empty() && !text.contains("\nmenu: ") && !text.contains("\nmenu item: "),
+                  "the ordinary note's .txt carries no menu context");
+        noteCheck(noteWavReal(base), "the ordinary note's .wav is a note of real length");
         menuNoteTestEnd(); // the menu stays open, as the colour test leaves it
         return;
     }

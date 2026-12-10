@@ -27,6 +27,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -474,7 +475,11 @@ edict_t* monsterUnder(const edict_t* mover)
 // in the lift's footprint, below its underside), the lift never sent back by a body (a bounce) and the monster not hurt.
 // under 1: as he steps off, the monster is put under the lift (the worst case: one that leapt or was knocked in); 2:
 // and held there, its AI stopped: the lift waits (vr_shaft_lift_wait), then meets it and goes back without hurting it
-// (only the hurt is checked).
+// (only the hurt is checked). 3 (reviewfix): never woken (he is notarget), the monster is put under the raised lift
+// as his hold begins, standing, its AI running: a zombie's walk begins on a frame with no step (ai_walk(0)), which
+// once read as "out of the shaft" and stood it again (a stand/walk loop in the shaft; before 84dfe8b0ae a stack
+// overflow). It must walk out within standLeaveWithin s and settle (at most standSwitchesOut stand/walk changes of
+// its think once out, never back under), then the usual drop.
 // shaft -1: every shaft of the map, `trials` each. Verdict "<name>: N passed, M failed".
 namespace
 {
@@ -495,18 +500,38 @@ struct CrushTest
     Crush      stage = Crush::off;
     int        shaft = 0, lastShaft = 0, trials = 0, trial = 0;
     float      hold      = 8.f;
-    int        underMode = 0; // 1: the monster put under the lift as he steps off; 2: and held there (its AI stopped)
-    za::U32    rng       = 1;
-    double     t0        = 0.0;
-    int        monster   = 0;
-    float      health = 0.f, prevVz = 0.f;
-    int        under = 0, bounces = 0, falling = 0; // (frames under it; ... while it came down)
-    bool       died     = false;
-    float      liftHurt = 0.f; // (health the lift took)
-    glm::vec3  off{0.f};       // his step-off spot above
+    int        underMode = 0; // 1: the monster put under the lift as he steps off; 2: and held there (its AI stopped);
+                              // 3: put there standing as the hold begins, its AI running (it must leave)
+    float     outAt  = -1.f;  // (3: seconds into the hold it was first out of the footprint; -1: not yet)
+    int       family = 0, switches = 0, switchesOut = 0; // (3: its think's stand/walk family, changes, those once out)
+    bool      backIn  = false;                           // (3: under the lift again after it was out)
+    za::U32   rng     = 1;
+    double    t0      = 0.0;
+    int       monster = 0;
+    float     health = 0.f, prevVz = 0.f;
+    int       under = 0, bounces = 0, falling = 0; // (frames under it; ... while it came down)
+    bool      died     = false;
+    float     liftHurt = 0.f; // (health the lift took)
+    glm::vec3 off{0.f};       // his step-off spot above
     testkit::Tally tally;
 };
 CrushTest crush; // seat-shared: one test, the server's
+
+constexpr float standLeaveWithin = 15.f; // s (3): a zombie walks ~7 units a second; the footprint's middle to past its margin
+constexpr int standSwitchesOut = 2; // (3): once out, its walk to its stand (and a stray one): no stand/walk loop
+
+// A monster's think, by its function's name: 1 a stand frame, 2 a walk frame, 0 anything else (id1's monsters name
+// theirs <monster>_stand<N>, <monster>_walk<N>). The server's VM current.
+int thinkFamily(const edict_t* m)
+{
+    const int fn = static_cast<int>(m->v.think);
+    if (fn <= 0 || fn >= qcvm->progs->numfunctions)
+    {
+        return 0;
+    }
+    const char* name = PR_GetString(qcvm->functions[fn].s_name);
+    return ZA_STRSTR(name, "stand") ? 1 : ZA_STRSTR(name, "walk") ? 2 : 0;
+}
 
 float crushRand()
 {
@@ -575,8 +600,11 @@ void crushNextTrial()
     crush.monster  = 0;
     crush.died     = false;
     crush.liftHurt = 0.f;
-    crush.stage    = Crush::board;
-    crush.t0       = sv.qcvm.time;
+    crush.outAt    = -1.f;
+    crush.family = crush.switches = crush.switchesOut = 0;
+    crush.backIn                                      = false;
+    crush.stage                                       = Crush::board;
+    crush.t0                                          = sv.qcvm.time;
     if (++crush.trial < crush.trials)
     {
         return;
@@ -658,7 +686,7 @@ void testFrame()
     const float     t     = static_cast<float>(sv.qcvm.time - crush.t0);
     const float     liftH = lift->v.maxs[2] - lift->v.mins[2];
     const glm::vec3 pmins{-16.f, -16.f, -24.f}, pmaxs{16.f, 16.f, 32.f};
-    p->v.flags = static_cast<float>(static_cast<int>(p->v.flags) | FL_GODMODE);
+    p->v.flags = static_cast<float>(static_cast<int>(p->v.flags) | FL_GODMODE | (crush.underMode == 3 ? FL_NOTARGET : 0));
     edict_t* m = crush.monster ? progs::edictAt(crush.monster) : nullptr;
     if (m && !m->free && !crush.died && crush.stage >= Crush::ride && m->v.health < crush.health)
     {
@@ -796,18 +824,21 @@ void testFrame()
                 }
                 return;
             }
-            const progs::ServerVm vm;
-            const func_t          found   = progs::findFunction("FoundTarget");
-            const int             oldSelf = pr_global_struct->self;
-            m->v.enemy                    = EDICT_TO_PROG(p);
-            pr_global_struct->self        = EDICT_TO_PROG(m);
-            pr_global_struct->time        = sv.qcvm.time;
-            if (found)
+            if (crush.underMode != 3) // (3: left standing, never woken)
             {
-                PR_ExecuteProgram(found);
+                const progs::ServerVm vm;
+                const func_t          found   = progs::findFunction("FoundTarget");
+                const int             oldSelf = pr_global_struct->self;
+                m->v.enemy                    = EDICT_TO_PROG(p);
+                pr_global_struct->self        = EDICT_TO_PROG(m);
+                pr_global_struct->time        = sv.qcvm.time;
+                if (found)
+                {
+                    PR_ExecuteProgram(found);
+                }
+                pr_global_struct->self = oldSelf;
             }
-            pr_global_struct->self = oldSelf;
-            crush.health           = m->v.health;
+            crush.health = m->v.health;
             crush.under = crush.bounces = crush.falling = 0;
             crush.prevVz                                = 0.f;
             setOrigin(p, glm::vec3{(s.lo + s.hi) * 0.5f, lift->v.absmax[2] + 25.f}); // (on the lift: it takes him up)
@@ -820,6 +851,23 @@ void testFrame()
             {
                 crush.stage = Crush::hold;
                 crush.t0    = sv.qcvm.time;
+                glm::vec3 at{0.f};
+                if (crush.underMode == 3) // (standing, under the raised lift, on the shaft's floor: its AI runs on)
+                {
+                    if (!m || !dropSpot((s.lo + s.hi) * 0.5f,
+                                        s.zlo + liftH + 4.f - m->v.mins[2],
+                                        liftH + 40.f,
+                                        geom::vec(m->v.mins),
+                                        geom::vec(m->v.maxs),
+                                        at))
+                    {
+                        crushFail("the standing monster not put under the raised lift (gone, or no floor there)");
+                        return;
+                    }
+                    setOrigin(m, at);
+                    const progs::ServerVm vm;
+                    crush.family = thinkFamily(m);
+                }
             }
             else if (t > 20.f)
             {
@@ -837,10 +885,63 @@ void testFrame()
     {
         ++crush.bounces;
     }
-    crush.prevVz      = vz;
-    const float under = lift->v.absmin[2];
-    if (m && under > s.zlo + 2.f && m->v.absmin[0] < s.hi.x && m->v.absmax[0] > s.lo.x && m->v.absmin[1] < s.hi.y &&
-        m->v.absmax[1] > s.lo.y && m->v.absmin[2] < under - 2.f && m->v.absmax[2] > s.zlo)
+    crush.prevVz        = vz;
+    const float under   = lift->v.absmin[2];
+    const bool  isUnder = m && under > s.zlo + 2.f && m->v.absmin[0] < s.hi.x && m->v.absmax[0] > s.lo.x &&
+                          m->v.absmin[1] < s.hi.y && m->v.absmax[1] > s.lo.y && m->v.absmin[2] < under - 2.f &&
+                          m->v.absmax[2] > s.zlo;
+    if (crush.underMode == 3 && crush.stage == Crush::hold && m)
+    {
+        // (3: when it first leaves the footprint -- its box past it, wherever the lift is --, whether it comes back,
+        // and its think's stand/walk changes)
+        const bool            inFoot = m->v.absmin[0] < s.hi.x && m->v.absmax[0] > s.lo.x && m->v.absmin[1] < s.hi.y &&
+                                       m->v.absmax[1] > s.lo.y;
+        const progs::ServerVm vm;
+        const int             fam = thinkFamily(m);
+        if (fam && crush.family && fam != crush.family)
+        {
+            ++crush.switches;
+            crush.switchesOut += crush.outAt >= 0.f ? 1 : 0;
+        }
+        crush.family = fam ? fam : crush.family;
+        if (static_cast<int>(t * 72.f + 0.5f) % 72 == 0)
+        {
+            Con_Printf(
+                "%s: shaft %d trial %d: %.0f s: the monster at %.0f %.0f %.0f (%s, think %d), the lift under %.0f "
+                "moving %.0f, he at %.0f %.0f %.0f\n",
+                crush.name.cStr(),
+                crush.shaft,
+                crush.trial,
+                t,
+                m->v.origin[0],
+                m->v.origin[1],
+                m->v.origin[2],
+                inFoot ? "in the footprint" : "out",
+                fam,
+                under,
+                lift->v.velocity[2],
+                p->v.origin[0],
+                p->v.origin[1],
+                p->v.origin[2]);
+        }
+        if (!inFoot && crush.outAt < 0.f)
+        {
+            crush.outAt = t;
+            Con_Printf(
+                "%s: shaft %d trial %d: the standing monster out of the footprint after %.1f s, at %.0f %.0f %.0f "
+                "(%d stand/walk changes)\n",
+                crush.name.cStr(),
+                crush.shaft,
+                crush.trial,
+                t,
+                m->v.origin[0],
+                m->v.origin[1],
+                m->v.origin[2],
+                crush.switches);
+        }
+        crush.backIn = crush.backIn || (inFoot && crush.outAt >= 0.f);
+    }
+    if (isUnder)
     {
         crush.falling += vz < 0.f ? 1 : 0;
         if (crush.under++ == 0)
@@ -866,9 +967,27 @@ void testFrame()
     {
         if (t >= crush.hold)
         {
+            if (crush.underMode == 3)
+            {
+                char id[48];
+                q_snprintf(id, sizeof(id), "shaft %d trial %d", crush.shaft, crush.trial);
+                crush.tally.check(m && crush.outAt >= 0.f && crush.outAt <= standLeaveWithin,
+                                  crush.name.cStr(),
+                                  va("%s: the standing monster walked out from under the raised lift within %.0f s (%s)",
+                                     id,
+                                     standLeaveWithin,
+                                     crush.outAt >= 0.f ? va("after %.1f s", crush.outAt) : "never"));
+                crush.tally.check(m && !crush.backIn && crush.switchesOut <= standSwitchesOut,
+                                  crush.name.cStr(),
+                                  va("%s: settled once out (%d stand/walk changes, %d of them once out; back under: %s)",
+                                     id,
+                                     crush.switches,
+                                     crush.switchesOut,
+                                     crush.backIn ? "yes" : "no"));
+            }
             setOrigin(p, crush.off);
             glm::vec3 at{0.f};
-            if (crush.underMode && m &&
+            if ((crush.underMode == 1 || crush.underMode == 2) && m &&
                 dropSpot((s.lo + s.hi) * 0.5f,
                          s.zlo + liftH + 4.f - m->v.mins[2],
                          liftH + 40.f,
@@ -899,11 +1018,12 @@ void testFrame()
     const float hurt = crush.liftHurt;
     char        id[48];
     q_snprintf(id, sizeof(id), "shaft %d trial %d", crush.shaft, crush.trial);
-    // (under mode: put there, so only while the lift came down)
-    crush.tally.check(crush.underMode == 2 || (crush.underMode ? crush.falling == 0 : crush.under == 0),
+    // (under mode 1: put there, so only while the lift came down; 2 held there and 3 a slow walk out of it (the leave
+    // checked at the hold's end): only the hurt)
+    crush.tally.check(crush.underMode >= 2 || (crush.underMode ? crush.falling == 0 : crush.under == 0),
                       crush.name.cStr(),
                       va("%s: under the raised lift %d frames (%d while it came down)", id, crush.under, crush.falling));
-    crush.tally.check((crush.underMode == 2 || crush.bounces == 0) && hurt <= 0.f,
+    crush.tally.check((crush.underMode >= 2 || crush.bounces == 0) && hurt <= 0.f,
                       crush.name.cStr(),
                       va("%s: hurt by the lift (%d bounces, %.0f health)", id, crush.bounces, hurt));
     Con_Printf("%s: %s: done (under %d frames, %d bounces, the monster at %.0f %.0f %.0f)\n",
