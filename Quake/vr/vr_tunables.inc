@@ -231,7 +231,8 @@ QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)
-QVR_TUNABLE(vr_brush_bedrock_shade, "0.4") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark: a carve into an outer wall ends on it
+QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
+QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
 
 // Body > Body
 QVR_TUNABLE(vr_death_view_turn_speed, "30") // ... at most this fast (degrees a second)

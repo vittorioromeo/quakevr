@@ -797,6 +797,7 @@ byte *SV_FatPVS (vec3_t org, qmodel_t *worldmodel) //johnfitz -- added worldmode
 	
 	Q_memset (fatpvs, 0, fatbytes);
 	SV_AddToFatPVS (org, worldmodel->nodes, worldmodel); //johnfitz -- worldmodel as a parameter
+	VR_GeomodFatPVS (org, fatpvs, fatbytes, worldmodel); // QVR: opened through the carved world's boxes (vr/vr_geomod_vis.cpp: the eye in a crater, its leaf solid, sees what the crater's open leaves see)
 	return fatpvs;
 }
 
@@ -935,7 +936,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			// for us to say whether it's in the PVS, so don't try to vis cull it.
 			// this commonly happens with rotators, because they often have huge bboxes
 			// spanning the entire map, or really tall lifts, etc.
-			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && !VR_SV_SendPastPVS (ent) && !VR_GeomodSendPastPVS (ent)) // QVR: an arena's last foes, outlined through walls; a carved world's pieces
+			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && !VR_SV_SendPastPVS (ent) && !VR_GeomodSendPastPVS (ent, pvs)) // QVR: an arena's last foes, outlined through walls; a carved world's pieces, and what stands in a crater it sees
 				continue;		// not visible
 
 			VR_NoteEntityInSight (e); // QVR

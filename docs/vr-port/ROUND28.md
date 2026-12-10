@@ -102,3 +102,19 @@ geometry showed the rest of the map; the void as Minecraft-like bedrock. Details
   PVS (157/157). `carve` all-or-none on the brush slots.
 - Uncut look: pieces on world faces copy the world's lightmap; faces over two textures split along the seam.
 - Tests: geomod_test.sh 11 verdicts (new: shown, aim; overlap/outside ray checks, bedrock light).
+
+## geomodC: bedrock is dark rock; the PVS kept and opened through the carve (branch agent/geomodC, 2026-12-10)
+
+His feedback on geomodB: a specific rocky darkened bedrock texture; standing inside carved geometry culled doors,
+lifts and ladders he could see. Details: DEFORMATION.md, "geomodC".
+- Bedrock: every face of a bedrock piece is `qvrbedrock` (vr_geomod_rock.cpp: 128x128 procedural craggy rock made at
+  load, palette greys/browns, mipmapped, normal map), world-aligned; `vr_geomod_bedrock_texture` names a map texture
+  instead. `vr_brush_bedrock_shade` default 0.4 -> 0.6 (the texture is dark itself; at 0.4 a tunnel's end baked black).
+- Culling cause: SV_AddToFatPVS skips solid leaves; an eye in a crater (compiled leaf solid) got an empty fat PVS: no
+  entity sent but the world pieces.
+- vr_geomod_vis.cpp: boxes that meet = an opening; its open leaves' PVS and their union. A view in a box: the union; a
+  view seeing one of its leaves adds the rest and what they see. Hooks: SV_FatPVS, PF_newcheckclient, R_ChooseVis,
+  VR_GeomodSendPastPVS (leafless entities in a seen crater). HM3's no-PVS stopgap only for the legacy spheres.
+- e1m1: room A's leaf sees 281 of 1148 leaves (151 before the hole; B was not in A's PVS); from the crater 281, not
+  all. Cost: the openings made in 0.015 ms after a carve; ~0.1 us added per SV_FatPVS / R_ChooseVis.
+- Tests: geomod_test.sh 14 verdicts (new: vis 13 checks, placecrater, visclient; outside +2 bedrock texture checks).

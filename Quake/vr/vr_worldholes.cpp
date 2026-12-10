@@ -232,7 +232,15 @@ extern "C" void VR_WorldHolesBind(void)
 extern "C" int VR_WorldHolesCount(void)
 {
     clearIfNewMap();
-    return count() + geomod::boxCount(); // (and the carved world's boxes: the same discard, the same PVS stopgap)
+    return count() + geomod::boxCount(); // (and the carved world's boxes: the same discard)
+}
+
+// ... the spheres alone (r_world.c R_ChooseVis: HM3's stopgap, no PVS while any; the carved world's boxes keep the PVS,
+// opened through them: vr_geomod_vis.cpp).
+extern "C" int VR_WorldHolesNoVis(void)
+{
+    clearIfNewMap();
+    return count();
 }
 
 // Collision's bridge (vr_api_phys.h): the world's traces (SV_Move's pass-through, SV_PointContents; world.c) consult
