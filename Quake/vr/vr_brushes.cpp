@@ -79,6 +79,7 @@
 #include "progdefs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
+#include "vr_engine_render.hpp"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -106,7 +107,7 @@ struct Entry
     // has no model and is not linked (not sent, not drawn, not collided) until show(); a save leaves it out.
     bool hidden{false};
     int  modelIndex{0}; // its model's precache index (the server's; show() sets the entity's model from it)
-    // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the flat light,
+    // Its light (vr_brushlight.cpp): its faces' lightmaps in its slot's rectangle and their texels (the seed,
     // then the bake's), laid out at its upload after each change of its faces (lightReady false); the serial its bake
     // carries (a result for an older layout dropped); rebake: a brush near it changed (its shadows).
     za::Vector<brushlight::Map> maps;
@@ -116,6 +117,11 @@ struct Entry
     bool    fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
     bool    rebake{false};
     za::U32 lightSerial{0};
+    // geomodrelight2: a bake come while it was shown fades in from what it showed (fadeFrom: its slot's light texels
+    // then; empty: no fade) over vr_brush_bake_world_fade, in vr_brush_bake_world_steps lightmap writes (bakeFades).
+    za::Vector<unsigned> fadeFrom;
+    double               fadeStart{0.0};
+    int                  fadeStep{-1};
     // geomodquest: its slot in the brush buffers (any free one, not its id's: a swap's brushes are written beside the
     // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
     // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
@@ -152,15 +158,23 @@ struct Registry
     int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
     char texture[16]{};     // the texture new brushes get
     bool loadedSave{false}; // this world is a saved game's (its brushes from it: no brush file loaded for it)
-    const qmodel_t*    reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
-    za::Vector<za::U8> slotUsed;              // geomodquest: the slots taken (by index)
-    za::Vector<int>    slotFreedAt;           // ... the host frame each was let go in (taken again frames later)
+    const qmodel_t* reserveWorld{nullptr}; // the world whose load made the brush buffers' reserve (R_NewMap)
+    // geomodcap: the slots the reserve's next build makes (0: a map's load's own), its growths this map and their
+    // time; the models' room for brush ids (worked out once a host frame)
+    int                wantSlots{0};
+    int                grown{0};
+    double             grownMs{0.0};
+    int                roomFrame{-1};
+    int                room{0};
+    za::Vector<za::U8> slotUsed;    // geomodquest: the slots taken (by index)
+    za::Vector<int>    slotFreedAt; // ... the host frame each was let go in (taken again frames later)
     // The swaps' brushes prepared (Swap, by key), and the keys and staged revisions given out (a staged brush's
     // revision is its own count's: editSerial unchanged until it is made).
     za::Vector<za::UniquePtr<Entry>> staged;
     za::Vector<za::U32>              stagedKeys; // (staged's)
     za::U32                          nextStagedKey{0};
     za::U32                          stagedRevisions{0x80000000u};
+    za::Vector<int>                  fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
 };
 Registry registry;
 
@@ -193,9 +207,10 @@ mem::Cache<TextureCache> textureCache{"brush textures", mem::MapChange | mem::Ga
 struct BakeScratch
 {
     za::Vector<brushlight::Face> faces;
+    za::Vector<unsigned>         blend; // a fade's step (bakeFades)
     auto                         members()
     {
-        return mem::list(faces);
+        return mem::list(faces, blend);
     }
 };
 mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
@@ -229,18 +244,57 @@ void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
     return registry.entries[static_cast<za::SizeT>(id - 1)].get();
 }
 
-// geomodquest: a free slot taken, -1: none (the map's room: vr_brush_max at its load). The lowest let go at least
-// slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
-// r_brush_runtime.c), else the lowest.
+// geomodcap: the budget a PC's or a Quest's brushes get (vr_brush_budget_mb 0), megabytes; the ids kept back from the
+// models' lists (the precache's, the known models') for the models a map precaches later.
+#ifdef __ANDROID__
+constexpr double budgetMbDefault = 96.0;
+#else
+constexpr double budgetMbDefault = 256.0;
+#endif
+constexpr int roomMargin = 128;
+
+// geomodcap: the most slots the reserve may grow to this map (the budget over a slot's bytes; the lightmap's room).
+[[nodiscard]] int maxSlots()
+{
+    const double mb = vr_brush_budget_mb.value > 0.f ? static_cast<double>(vr_brush_budget_mb.value) : budgetMbDefault;
+    const double bytes = mb * 1048576.0 / static_cast<double>(za::max(R_RuntimeBrushSlotBytes(), 1));
+    return R_RuntimeBrushSlotsFor(static_cast<int>(za::min(bytes, static_cast<double>(QVR_BRUSH_MAX_SLOTS))));
+}
+
+[[nodiscard]] bool drawing();                         // (below)
+void               writeSlots(bool all, bool settle); // (below)
+// Whether the reserve drawn from here is this map's (made at its load: R_NewMap), so it can grow.
+[[nodiscard]] bool reserveHere();
+// geomodcap: the reserve grown (doubled, up to maxSlots); false: it can't. Below.
+bool grow();
+
+// geomodquest: a free slot taken, -1: none (geomodcap: the reserve grown first when it has none). The lowest let go at
+// least slotRest host frames ago (the frames in flight may still draw from it: its writes are unsynchronized,
+// r_brush_runtime.c), else the lowest. Before the reserve is made for this map (a saved game's brushes made before the
+// client's load) or with none drawn here, any up to maxSlots (the map's load makes as many as were taken).
 constexpr int slotRest = 4;
 
 [[nodiscard]] int takeSlot()
 {
-    const int cap = za::max(capacity(), 0);
+    const bool here = reserveHere();
+    const int  cap  = here ? R_RuntimeBrushReserve()->slots : maxSlots();
     if (static_cast<int>(registry.slotUsed.size()) < cap)
     {
         registry.slotUsed.resize(static_cast<za::SizeT>(cap), 0);
         registry.slotFreedAt.resize(static_cast<za::SizeT>(cap), -slotRest);
+    }
+    int taken = -1;
+    for (int i = 0; i < cap && i < static_cast<int>(registry.slotUsed.size()); i++)
+    {
+        taken = registry.slotUsed[static_cast<za::SizeT>(i)] ? taken : i;
+        if (taken >= 0)
+        {
+            break;
+        }
+    }
+    if (taken < 0 && here && grow())
+    {
+        return takeSlot(); // (the new slots, free)
     }
     int resting = -1;
     for (int i = 0; i < cap; i++)
@@ -286,17 +340,93 @@ za::U32 slotsEmptied = 1; // seat-shared: the slots' epoch (reset: every slot fr
     return atoi(name + n);
 }
 
+// geomodcap: the brush ids the models' lists have room for (each id its own model, `*qvrbrush/<id>`: a precache slot
+// and a known model): theirs less the other models' and roomMargin; and as many as the server info's message has room
+// for (a saved game's, a joining client's: every model's and sound's name in one reliable message, MAX_MSGLEN; a
+// brush's name about nameBytes), less the other names and serverInfoMargin. Worked out once a host frame.
+constexpr int nameBytes        = 16;
+constexpr int serverInfoMargin = 16384;
+
+[[nodiscard]] int modelRoom()
+{
+    if (registry.roomFrame == host_framecount)
+    {
+        return registry.room;
+    }
+    int other = 0, names = 0; // (the precache list's models that aren't brushes': the server's, else the client's)
+    for (int i = 1; i < MAX_MODELS; i++)
+    {
+        const char* name = sv.active ? sv.model_precache[i] : (cl.model_precache[i] ? cl.model_precache[i]->name : nullptr);
+        if (!name)
+        {
+            break;
+        }
+        const bool brush = idFromName(name) > 0;
+        other += brush ? 0 : 1;
+        names += brush ? 0 : static_cast<int>(ZA_STRLEN(name)) + 1;
+    }
+    for (int i = 1; sv.active && i < MAX_SOUNDS && sv.sound_precache[i]; i++)
+    {
+        names += static_cast<int>(ZA_STRLEN(sv.sound_precache[i])) + 1;
+    }
+    const int message = (MAX_MSGLEN - serverInfoMargin - names) / nameBytes;
+    int       known   = 0; // (the known models that aren't brushes')
+    for (int i = 0; i < Mod_KnownCount(); i++)
+    {
+        const qmodel_t* m = Mod_KnownModel(i);
+        known += m && m->name[0] && idFromName(m->name) <= 0 ? 1 : 0;
+    }
+    registry.room = za::max(za::min(za::min(MAX_MODELS - 1 - other, Mod_KnownMax() - known) - roomMargin, message), 0);
+    registry.roomFrame = host_framecount;
+    return registry.room;
+}
+
+[[nodiscard]] bool reserveHere()
+{
+    return drawing() && registry.reserveWorld == cl.worldmodel && (!sv.active || sv.worldmodel == cl.worldmodel);
+}
+
+bool grow()
+{
+    const int had  = R_RuntimeBrushReserve()->slots;
+    const int want = R_RuntimeBrushSlotsFor(za::min(za::max(had * 2, 64), maxSlots()));
+    if (!reserveHere() || want <= had)
+    {
+        return false;
+    }
+    const double t0 = Sys_DoubleTime();
+    brushlight::sync(); // (the bake on the pool reads the slots)
+    registry.wantSlots = want;
+    R_RuntimeBrushRebuild();
+    // Every brush written into its slot again now (not drawn until then: no frame without them).
+    registry.uploadAll = false;
+    writeSlots(true, false);
+    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    registry.grown++;
+    registry.grownMs += ms;
+    Con_DPrintf("brushes: room for %d made (%d before, %d brushes), %.1f ms\n", R_RuntimeBrushReserve()->slots, had, count(), ms);
+    return R_RuntimeBrushReserve()->slots > had;
+}
+
 } // namespace
 
-// How many brushes the map may have at once: its slots (made at its load: vr_brush_max then; before the client has made
-// them for this map, as a saved game's brushes are made again, what it will make).
+// How many brushes the map may have at once (geomodcap): as many as the budget's slots (the reserve grows to them) and
+// the models' lists have room for.
 int capacity()
 {
-    if (cls.state == ca_dedicated || !sv.worldmodel || registry.reserveWorld != sv.worldmodel)
-    {
-        return R_RuntimeBrushSlotsFor(za::clamp(static_cast<int>(vr_brush_max.value), 0, 4096));
-    }
-    return R_RuntimeBrushReserve()->slots;
+    return za::min(maxSlots(), modelRoom());
+}
+
+void reserveStats(ReserveStats& out)
+{
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    out.slots                    = reserveHere() ? r->slots : 0;
+    out.maxSlots                 = maxSlots();
+    out.modelRoom                = modelRoom();
+    out.slotBytes                = R_RuntimeBrushSlotBytes();
+    out.lightmapBytes            = R_LightmapBytes();
+    out.grown                    = registry.grown;
+    out.grownMs                  = registry.grownMs;
 }
 
 int takeRenderSlot()
@@ -616,18 +746,19 @@ void layOut(const Entry& e, LaidLight& out)
 {
     litFaces(e, out.faces);
     brushlight::layout(out.faces, out.maps);
-    za::Vector<glm::vec3> colours;
-    for (const brushlight::Face& f : out.faces)
-    {
-        colours.pushBack(brushlight::flatLight(f));
-    }
-    brushlight::fill(out.maps, colours, out.texels);
+    brushlight::seed(out.faces,
+                     out.maps,
+                     brushlight::styleLevels(),
+                     static_cast<double>(vr_brush_shade.value),
+                     brushlight::groupShade(e.brush.group),
+                     out.texels);
 }
 
 // ... taken by its brush, its bake queued (main thread).
 void applyLight(Entry& e, LaidLight&& laid)
 {
-    e.fullBake   = false;
+    e.fullBake = false;
+    e.fadeFrom.clear(); // (a new layout: a fade of the old one's light ends)
     e.maps       = ZA_MOVE(laid.maps);
     e.texels     = ZA_MOVE(laid.texels);
     e.lightReady = true;
@@ -670,6 +801,7 @@ struct LayItem
     int       id{0};
     za::U32   key{0};
     za::U32   revision{0};
+    double    shade{1.0}; // (brushlight::groupShade of its brush's group)
     LaidLight laid;
 };
 struct LayJob
@@ -744,6 +876,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
         it.id          = lay[k]->brush.id;
         it.key         = ++layJob.nextKey == 0 ? ++layJob.nextKey : layJob.nextKey;
         it.revision    = lay[k]->revision;
+        it.shade       = brushlight::groupShade(lay[k]->brush.group);
         lay[k]->layKey = it.key;
         litFaces(*lay[k], it.laid.faces);
     }
@@ -758,12 +891,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
             {
                 LaidLight& out = layJob.items[k].laid;
                 brushlight::layout(out.faces, out.maps);
-                za::Vector<glm::vec3> colours;
-                for (const brushlight::Face& f : out.faces)
-                {
-                    colours.pushBack(brushlight::flatLight(f, layJob.styles, layJob.shade));
-                }
-                brushlight::fill(out.maps, colours, out.texels);
+                brushlight::seed(out.faces, out.maps, layJob.styles, layJob.shade, layJob.items[k].shade, out.texels);
             }
         });
     });
@@ -1102,6 +1230,7 @@ void upload(int slot, Entry* e)
     {
         QVR_CARVE_PERF(Lightmap);
         R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+        e->fadeFrom.clear(); // (its light as it is now: a fade under way ends here)
     }
     if (developer.value)
     {
@@ -1332,10 +1461,17 @@ void duplicate_f()
 
 void list_f()
 {
-    Con_Printf("brushes: %d of %d (vr_brush_max %d at the map's load)\n",
+    ReserveStats rs;
+    reserveStats(rs);
+    Con_Printf("brushes: %d of %d (slots %d of %d at most, %.1f MB; models' room %d; grown %d times, %.0f ms)\n",
                count(),
                capacity(),
-               static_cast<int>(vr_brush_max.value));
+               rs.slots,
+               rs.maxSlots,
+               static_cast<double>(rs.slots) * rs.slotBytes / 1048576.0,
+               rs.modelRoom,
+               rs.grown,
+               rs.grownMs);
     forEach([](const Brush& b)
     {
         glm::dvec3   lo, hi;
@@ -1875,7 +2011,7 @@ int create(const Brush& b, int wantId, bool hidden)
     }
     if (!id)
     {
-        Con_Printf("brush: not made: the map has room for %d brushes (vr_brush_max at its load)\n", cap);
+        Con_Printf("brush: not made: the map has room for %d brushes (vr_brush_budget_mb, the models' lists)\n", cap);
         return 0;
     }
     brushlight::sync(); // (the bake on the pool walks the registry: stopped before it changes)
@@ -2990,6 +3126,10 @@ void reset()
     registry.stagedKeys.clear();
     registry.slotUsed.clear();
     registry.slotFreedAt.clear();
+    registry.wantSlots = 0; // (geomodcap: the next map's load starts small again)
+    registry.grown     = 0;
+    registry.grownMs   = 0.0;
+    registry.roomFrame = -1;
     ++slotsEmptied; // (the floods' slots too: vr_geomod_water.cpp)
     // The models keep their names (the next map's load may find them in mod_known): empty until made again.
     for (auto& e : registry.entries)
@@ -3034,6 +3174,66 @@ void edictFreed(int num)
     e->edict = 0; // (being freed: not again)
     remove(id);
 }
+
+namespace
+{
+
+// geomodrelight2: the brushes whose bake came while they were shown, their slot's light written at the fade's next
+// step (from what they showed to the bake), at most vr_brush_bake_world_uploads rectangles a frame; the light
+// directions written at the first.
+void bakeFades()
+{
+    if (registry.fading.empty())
+    {
+        return;
+    }
+    QVR_CARVE_PERF(Lightmap);
+    const double fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
+    const int    steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
+    int          cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
+    za::SizeT    keep  = 0;
+    for (za::SizeT i = 0; i < registry.fading.size(); i++)
+    {
+        const int id = registry.fading[i];
+        Entry*    e  = entryOf(id);
+        if (!e || e->fadeFrom.empty() || e->fadeFrom.size() != e->texels.light.size() || e->dirty || !e->lightReady)
+        {
+            // (gone, ended, or its slot to be written whole: its light as it is now)
+            if (e)
+            {
+                e->fadeFrom.clear();
+            }
+            continue;
+        }
+        registry.fading[keep++] = id;
+        const double t          = fade > 0.0 ? za::clamp((realtime - e->fadeStart) / fade, 0.0, 1.0) : 1.0;
+        const int    step       = static_cast<int>(t * steps);
+        if (step == e->fadeStep || cap <= 0)
+        {
+            continue;
+        }
+        cap--;
+        e->fadeStep = step;
+        if (step >= steps)
+        {
+            R_RuntimeBrushLightmap(e->slot, e->texels.light.data(), e->texels.lux.data());
+            e->fadeFrom.clear();
+            keep--;
+            continue;
+        }
+        za::Vector<unsigned>& blend = bakeScratch.blend;
+        blend.resize(e->texels.light.size());
+        brushlight::blendTexels(e->fadeFrom.data(),
+                                e->texels.light.data(),
+                                blend.size(),
+                                static_cast<unsigned>(step * 256 / steps),
+                                blend.data());
+        R_RuntimeBrushLightmap(e->slot, blend.data(), step == 0 ? e->texels.lux.data() : nullptr);
+    }
+    registry.fading.resize(keep);
+}
+
+} // namespace
 
 void frame()
 {
@@ -3082,11 +3282,14 @@ void frame()
     registry.uploadAll = false;
     brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
     writeSlots(all, false);
-    worldrelight::frame(); // (geomodrelight: the world's own light round the craters, the bake stopped)
+    bakeFades();
     // The bakes: the brushes a change near them darkened or lit queued again, then a few milliseconds of the work.
+    // (geomodrelight: the world's own light round the craters, the bake stopped; geomodrelight2: started after the
+    // queueing, whose cancels stop every slice, so its slices run beside the bake's until the next frame's sync)
     if (vr_brush_bake.value == 0.f ||
         (sv.active && sv.worldmodel != cl.worldmodel)) // (a remote client bakes its replica's: vr_geomod_net.cpp)
     {
+        worldrelight::frame();
         return;
     }
     QVR_CARVE_PERF(Bake);
@@ -3104,18 +3307,44 @@ void frame()
             brushlight::queue(e->brush.id, e->lightSerial, bakeScratch.faces, e->maps);
         }
     }
+    worldrelight::frame();
     brushlight::run(za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1),
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
         if (e && e->lightSerial == serial && e->lightReady)
         {
+            // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
+            // slot written with it)
+            const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&
+                              e->uploaded == e->revision && e->slot >= 0 && e->texels.light.size() == texels.light.size();
+            if (fade)
+            {
+                if (e->fadeFrom.empty())
+                {
+                    registry.fading.pushBack(id);
+                    e->fadeFrom = ZA_MOVE(e->texels.light);
+                }
+                else if (e->fadeStep >= 0 && e->fadeFrom.size() == e->texels.light.size())
+                {
+                    // (one under way: from the step it shows)
+                    const int steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
+                    brushlight::blendTexels(e->fadeFrom.data(),
+                                            e->texels.light.data(),
+                                            e->fadeFrom.size(),
+                                            static_cast<unsigned>(za::min(e->fadeStep, steps) * 256 / steps),
+                                            e->fadeFrom.data());
+                }
+                e->fadeStart = realtime;
+                e->fadeStep  = -1;
+            }
             e->texels = texels;
             e->baked  = true;
-            e->dirty  = true;
+            e->dirty  = e->dirty || !fade;
         }
     });
 }
+
 
 void registerCommands()
 {
@@ -3211,7 +3440,25 @@ extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
 
 extern "C" int VR_RuntimeBrushSlots(void)
 {
-    return za::clamp(static_cast<int>(qvr::vr_brush_max.value), 0, 4096);
+    // geomodcap: what grow() asked for, else (a map's load) vr_brush_slots_start, or as many as its brushes took before
+    // it (a saved game's, made before the client's load), at most the budget's.
+    using namespace qvr::brushes;
+    if (registry.wantSlots > 0)
+    {
+        return registry.wantSlots;
+    }
+    int need = 0;
+    for (za::SizeT i = 0; i < registry.slotUsed.size(); i++)
+    {
+        need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
+    }
+    const int start = za::max(static_cast<int>(qvr::vr_brush_slots_start.value), (need + 63) / 64 * 64);
+    return za::min(start, maxSlots());
+}
+
+extern "C" int VR_RuntimeBrushSlotsMax(void)
+{
+    return qvr::brushes::maxSlots();
 }
 
 extern "C" void VR_RuntimeBrushesUpload(void)
