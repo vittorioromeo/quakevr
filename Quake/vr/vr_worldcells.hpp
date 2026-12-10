@@ -30,6 +30,7 @@ struct Grid
     glm::vec3   origin{0.f};
     float       size{128.f};
     int         n[3]{1, 1, 1};
+    za::U32     made{0}; // grids made so far (an index made on another, at the same address, is stale)
 };
 [[nodiscard]] const Grid& grid();
 [[nodiscard]] za::U32     cellCount();
@@ -42,6 +43,7 @@ void                  cellBounds(za::U32 cell, glm::vec3& lo, glm::vec3& hi);
 struct Index
 {
     const void*           world{nullptr}; // the grid's world it was made on
+    za::U32               made{0};        // ... and that grid's Grid::made
     za::Vector<za::U32>   first;          // per cell, its first item in `items`; one more at the end
     za::Vector<za::U32>   items;
     za::Vector<glm::vec3> lo, hi; // per item

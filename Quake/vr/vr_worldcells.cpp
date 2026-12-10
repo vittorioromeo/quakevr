@@ -53,9 +53,11 @@ void markAll()
 // A new world: the grid made for it, the dynamic indexes emptied, every subscriber told.
 void makeGrid(const void* world)
 {
-    theGrid           = Grid{};
-    theGrid.world     = world;
-    const qmodel_t* m = static_cast<const qmodel_t*>(world);
+    const za::U32 made = theGrid.made + 1;
+    theGrid            = Grid{};
+    theGrid.made       = made;
+    theGrid.world      = world;
+    const qmodel_t* m  = static_cast<const qmodel_t*>(world);
     glm::vec3       lo{-4096.f}, hi{4096.f};
     if (m)
     {
@@ -170,12 +172,14 @@ void cellBounds(const za::U32 cell, glm::vec3& lo, glm::vec3& hi)
 
 bool Index::valid() const
 {
-    return world && world == theGrid.world && first.size() == static_cast<za::SizeT>(cellCount()) + 1;
+    return world && world == theGrid.world && made == theGrid.made &&
+           first.size() == static_cast<za::SizeT>(cellCount()) + 1;
 }
 
 void build(Index& out, const za::Vector<glm::vec3>& lo, const za::Vector<glm::vec3>& hi)
 {
     out.world = theGrid.world;
+    out.made  = theGrid.made;
     out.lo    = lo;
     out.hi    = hi;
     out.first.clear();
