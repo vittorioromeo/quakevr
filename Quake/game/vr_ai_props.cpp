@@ -564,9 +564,16 @@ float VR_Shaft_Leave (Ent self, float dist)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shaft_Leave);
+	float t1 = F (80712); // (read before written on a path: the VM's slot)
 	float yaw, t0;
-	// if(!(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
-	if (!((int)self->flags & (int)G->FL_MONSTER_) || !((int)self->flags & (int)G->FL_ONGROUND_))
+	// if(dist <= 0 || !(self.flags & FL_MONSTER) || !(self.flags & FL_ONGROUND))
+	// (FALSE on a no-step frame is not "out of the shaft": ai_walk asks navshaft itself before it stands one -- reviewfix)
+	t0 = dist <= 0.0f;
+	if (!QI (t0))
+	{
+		t1 = !(float)((int)self->flags & (int)G->FL_MONSTER_);
+	}
+	if ((t0 || t1) || !(float)((int)self->flags & (int)G->FL_ONGROUND_))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -583,14 +590,6 @@ float VR_Shaft_Leave (Ent self, float dist)
 	self.set (&qfields::ideal_yaw, yaw);
 	// ChangeYaw();
 	bi::ChangeYaw ();
-	// reviewfix: a frame with no step (dist <= 0: the zombie's and the Shalrath's walks begin on ai_walk(0)) is still a
-	// leave, turned to the way out, so TRUE: FALSE read as "out of the shaft" in ai_walk sent it back to its stand while
-	// still in the shaft, and VR_Shaft_Stand straight back to its walk (a stand/walk loop that never left: the stack
-	// overflow 84dfe8b0ae deferred). Its walk's next frame steps out.
-	if (dist <= 0.0f)
-	{
-		return G->TRUE_;
-	}
 	// if(walkmove(yaw, dist)) { return TRUE; }
 	t0 = bi::walkmove (yaw, dist) != 0.0f;
 	if (QI (t0))
