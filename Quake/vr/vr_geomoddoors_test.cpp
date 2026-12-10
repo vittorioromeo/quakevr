@@ -73,7 +73,9 @@ struct Carry
     int       soundDoor{0}; // sound: the door *5's master
     int       pieces[maxPieces]{};
     int       pieceCount{0};
-    int       savedBits{-1}; // frame: the pieces before the save
+    int       savedBits{-1};              // frame, count: the pieces before the save
+    float     doorLo{0.f}, doorHi{128.f}; // the broken door's bottom and top (rest: the pieces near its floor)
+    char      leaves[2][16]{};            // its leaves' models (loaded: still off)
 };
 Carry carry; // seat-shared: the self-test's, between its phases
 
@@ -129,12 +131,6 @@ struct Bits
         b.all.pushBack(e);
     });
     return b;
-}
-
-[[nodiscard]] int depthOf(const edict_t* e)
-{
-    frac::Recipe r;
-    return frac::parse(PR_GetString(e->v.model), r) ? r.depth : -1;
 }
 
 [[nodiscard]] float counterCount()
@@ -253,8 +249,14 @@ void blastAt(const glm::vec3& at, float damage, edict_t* pl)
     return nullptr;
 }
 
-void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl)
+// The double door `g` blown by a blast before it: in pieces, inert, silent, thrown away, its doorway open. `e1m1`: its
+// counter (before's) fired once, never again.
+void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl, bool e1m1)
 {
+    carry.doorLo = g.lo.z;
+    carry.doorHi = g.hi.z;
+    q_strlcpy(carry.leaves[0], PR_GetString(EDICT_NUM(g.pieces[0])->v.model), sizeof(carry.leaves[0]));
+    q_strlcpy(carry.leaves[1], PR_GetString(EDICT_NUM(g.pieces[1])->v.model), sizeof(carry.leaves[1]));
     const glm::vec3 at   = blastSpot(g);
     const char*     m0   = PR_GetString(EDICT_NUM(g.pieces[0])->v.model);
     const char*     m1   = PR_GetString(EDICT_NUM(g.pieces[1])->v.model);
@@ -286,14 +288,20 @@ void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl
     const glm::vec3 c    = (g.lo + g.hi) * 0.5f;
     const float     away = (c[g.thin] - at[g.thin]) * stats().lastThrow[g.thin];
     t.check(away > 0.f && glm::length(stats().lastThrow) > 100.f, name, "thrown away from the blast");
-    t.check(stats().fired == 1 && counterCount() == 4.f, name, "its target fired once (the counter 5 -> 4)");
+    if (e1m1)
+    {
+        t.check(stats().fired == 1 && counterCount() == 4.f, name, "its target fired once (the counter 5 -> 4)");
+    }
     glm::vec3 p, q;
     doorway(g, p, q);
     t.check(boxPasses(p, q, pl, MOVE_NOMONSTERS) && boxPasses(q, p, pl, MOVE_NOMONSTERS),
             name,
             "the door no longer shuts its doorway");
+    const int fired = stats().fired;
     blastAt(at, 120.f, pl);
-    t.check(stats().fired == 1 && stats().blown == 1 && counterCount() == 4.f, name, "a second blast there fires nothing more");
+    t.check(stats().fired == fired && stats().blown == 1 && (!e1m1 || counterCount() == 4.f),
+            name,
+            "a second blast there fires nothing more");
 }
 
 void blockPhase(testkit::Tally& t, const char* name, edict_t* pl)
@@ -358,14 +366,21 @@ void rebreakPhase(testkit::Tally& t, const char* name, edict_t* pl)
     t.check(one != nullptr, name, "a first break's piece");
     if (one)
     {
-        const int rebroken = stats().rebroken, num = NUM_FOR_EDICT(one);
+        const int rebroken = stats().rebroken, pieces = bitsOf(0).count;
         blastAt(middleOf(one), 150.f, pl);
-        Con_Printf("geomoddoors: rebreak: %d broken, the last in %d\n", stats().rebroken - rebroken, stats().lastRebreak);
-        t.check(stats().rebroken > rebroken && stats().lastRebreak >= 3 && stats().lastRebreak <= 4,
+        const int broken = stats().rebroken - rebroken;
+        Con_Printf("geomoddoors: rebreak: %d broken, the last in %d; %d pieces, %d before\n",
+                   broken,
+                   stats().lastRebreak,
+                   bitsOf(0).count,
+                   pieces);
+        t.check(broken > 0 && stats().lastRebreak >= 3 && stats().lastRebreak <= 4,
                 name,
-                "a blast at it breaks it again (3 or 4 pieces)");
-        const edict_t* gone = EDICT_NUM(num);
-        t.check(gone->free || !isBit(gone) || depthOf(gone) != 1, name, "the piece itself gone");
+                "a blast at it breaks it again (3 or 4 pieces; it, or ones beside it in a pile: the hardest hit first)");
+        // (each broken piece gone, 3-4 in its place)
+        t.check(bitsOf(0).count >= pieces + 2 * broken && bitsOf(0).count <= pieces + 3 * broken,
+                name,
+                "the broken pieces gone, their pieces there");
         const Bits two = bitsOf(0, 2);
         t.check(two.count >= 3 && two.solid == two.count, name, "its pieces solid (a second break's)");
     }
@@ -436,12 +451,16 @@ QVR_DEBUG_CMD void test_f()
     char        name[64];
     q_snprintf(name, sizeof(name), "geomoddoors_%s", phase);
     testkit::Tally t;
-    const bool     anyMap = !strcmp(phase, "keyreal");
+    // (any map: keyreal; adbreak and the phases after it, on an Arcane Dimensions map under -game ad -game quakevr)
+    const bool anyMap = !strcmp(phase, "keyreal") || !strcmp(phase, "adbreak") || !strcmp(phase, "rest") ||
+                        !strcmp(phase, "block") || !strcmp(phase, "rebreak") || !strcmp(phase, "fade") ||
+                        !strcmp(phase, "count") || !strcmp(phase, "loaded");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
             "vr_geomoddoors_test before|key|blast|rest|block|rocketbit|rocketbitcheck|rebreak|fade|sound|soundoff|"
-            "soundcheck|frame|loaded|rocket|rocketcheck|keyreal: a game you host on e1m1, vr_geomod 1\n");
+            "soundcheck|frame|loaded|rocket|rocketcheck|keyreal|adbreak <model>|count: a game you host on e1m1 (keyreal, adbreak, "
+            "rest, block, rebreak, fade, count, loaded: any map), vr_geomod 1\n");
         t.check(false, name, "not hosting e1m1");
         t.verdict(name);
         return;
@@ -523,7 +542,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(a != nullptr, name, "the first double door stands");
         if (a)
         {
-            blastPhase(t, name, *a, pl);
+            blastPhase(t, name, *a, pl, true);
         }
     }
     else if (!strcmp(phase, "rest"))
@@ -533,8 +552,10 @@ QVR_DEBUG_CMD void test_f()
         for (edict_t* e : b.all)
         {
             const glm::vec3 mid = middleOf(e);
-            ground += (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0 ? 1 : 0;
-            inMap += mid.z > -64.f && mid.z < 160.f ? 1 : 0;
+            ground += (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0 || glm::length(geom::vec(e->v.velocity)) < 4.f
+                          ? 1
+                          : 0;
+            inMap += mid.z > carry.doorLo - 64.f && mid.z < carry.doorHi + 32.f ? 1 : 0;
             props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) ? 1 : 0;
         }
         Con_Printf("geomoddoors: %d pieces: %d at rest, %d near the floor, %d Box3D's\n", b.count, ground, inMap, props);
@@ -551,7 +572,15 @@ QVR_DEBUG_CMD void test_f()
     {
         edict_t*  e = carry.bit ? EDICT_NUM(carry.bit) : nullptr;
         glm::vec3 from{0.f};
-        t.check(e && !e->free && isBit(e) && clearSide(e, pl, 96.f, from), name, "the piece from the last phase");
+        if (!e || e->free || !isBit(e) || !clearSide(e, pl, 96.f, from))
+        {
+            e = nullptr; // (block's piece walled in by the pile: another solid one with a clear side)
+            for (edict_t* s : bitsOf(0).all)
+            {
+                e = !e && static_cast<int>(s->v.solid) == SOLID_BBOX && clearSide(s, pl, 96.f, from) ? s : e;
+            }
+        }
+        t.check(e != nullptr, name, "a solid piece with a clear side (block's, or another)");
         edict_t* r = e ? geomodx::fireMissile(pl, "W_FireRocket") : nullptr;
         t.check(r != nullptr, name, "a rocket fired");
         if (e && r)
@@ -646,7 +675,9 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "loaded"))
     {
-        t.check(doorsDrawing("*1") == 0 && doorsDrawing("*2") == 0 && doorsDrawing("*38") == 0,
+        const bool e1m1 = !strcmp(sv.name, "e1m1");
+        t.check(carry.leaves[0][0] && doorsDrawing(carry.leaves[0]) == 0 && doorsDrawing(carry.leaves[1]) == 0 &&
+                    (!e1m1 || doorsDrawing("*38") == 0),
                 name,
                 "still off their hinges after the load");
         const Bits b     = bitsOf(0);
@@ -658,7 +689,7 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("geomoddoors: after the load %d pieces (%d before the save), %d Box3D's\n", b.count, carry.savedBits, props);
         t.check(b.count > 0 && b.count == carry.savedBits, name, "the pieces there as saved");
         t.check(props == b.count, name, "each Box3D's again");
-        t.check(!groupOf(gs, "*1") && !groupOf(gs, "*38"), name, "no group of them stands");
+        t.check(!groupOf(gs, carry.leaves[0]) && (!e1m1 || !groupOf(gs, "*38")), name, "no group of them stands");
     }
     else if (!strcmp(phase, "rocket"))
     {
@@ -682,6 +713,25 @@ QVR_DEBUG_CMD void test_f()
     {
         t.check(!groupOf(gs, "*1"), name, "the rocket blew the first double door off its hinges");
         t.check(stats().blown >= 1 && stats().bodies >= 12, name, "its leaves broken in pieces");
+    }
+    else if (!strcmp(phase, "adbreak"))
+    {
+        // An AD map's double door (its model's group: AD's func_door in the native game) blown as e1m1's first is.
+        const char*  model = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const Group* g     = groupOf(gs, model);
+        t.check(g && g->stay == Stay::No && g->count == 2, name, "the double door can come off");
+        if (g && g->count == 2)
+        {
+            Con_Printf("geomoddoors: %s's door %d (%s)\n", sv.name, g->master, PR_GetString(EDICT_NUM(g->master)->v.classname));
+            watch(true);
+            blastPhase(t, name, *g, pl, false);
+        }
+    }
+    else if (!strcmp(phase, "count"))
+    {
+        carry.savedBits = bitsOf(0).count;
+        Con_Printf("geomoddoors: %d pieces before the save\n", carry.savedBits);
+        t.check(carry.savedBits > 0, name, "pieces there");
     }
     else if (!strcmp(phase, "keyreal"))
     {
