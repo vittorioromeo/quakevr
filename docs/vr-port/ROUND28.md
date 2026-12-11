@@ -2513,3 +2513,39 @@ Scene: raggrab_limbs.
 once; give a small push as you let go; grab below a knee and swing; two hands on its belly, lift and throw; the same
 yank on the knight and the hell knight. Settings to tune: Debug > Tunables > Combat > Holding Enemies (Limb Grab rows)
 and Monster Groups > <group> > Limb Grab.
+
+## perfnight_pc2: the kept lightmap rows proved right; the GPU's and the hitches' leads named (branch agent/perfnight_pc2, 2026-12-11)
+
+Same setup as perfnight_pc (release ThinLTO, exclusive, 90 Hz paced, VR eyes 2688x2880, flat 2560x1440; drivers
+`scratch/pn_bench.sh`, `pn_grow.sh`; Tracy captures: `scratch/pn2_tracy.sh` + `pn2_tracy_spikes.py` / `pn2_tracy_range.py`
+on `tracy-csvexport -u`). No player-facing change in this pass.
+
+| scenario | before (perfnight_pc) | now (merged next 713ab47f81) |
+|---|---|---|
+| geomod_e1m1_10 (rockets armed now) | CPU 2.64/4.07, GPU eyes 1.95/2.43, worst 11.7 (no rockets) | CPU 2.22/6.36, GPU eyes 2.25/2.85, worst 9.0; world 1.04, translucent 0.48 |
+| play_e1m1_fight_flat, HDR + DLSS + FG (`-flatscreenmode`) | not measured | CPU 2.87/4.31, GPU 3D 1.37 (DLSS 0.62), 90 Hz held, worst 11.6 |
+| combat_48 (A, 2 reps) | GPU 3D 6.17-6.19 | unchanged: alias 0.75/eye, world+brush 0.75-0.77/eye |
+
+- **The growth's kept rows (item 1): right; nothing to fix.** `developer 2` now also counts the differing texels outside
+  the surfaces whose relight is fading in (`VR_WorldRelightFading`, vr_worldrelight.cpp). vrstart, 300 rockets: 42, 48
+  and 28 texels differ in three growths, **0 outside the 10-15 fading surfaces**; 0 in the other two. The kept row is the
+  fade's current step (what was on screen); a fill writes the fade's end at once, and the fade's next steps then write
+  the blend again: a flash for a frame. The fade always ends by writing its `to` (= a fill's texels), so both agree once
+  it ends.
+- **World GPU (item 2): no overdraw to cut.** `vr_world_fragments` in combat_48: the shading pass shades 2.26 M fragments a
+  pass against the pre-pass's 2.12 M (1.07 a pixel): early depth works; its 0.75-0.83 ms/eye is the shader's cost a
+  pixel at 4x MSAA (foveation already keeps it to 2.2 M of the eye's 7.7 M pixels).
+- **Model GPU (item 2): tried, dropped.** `vr_model_fragments`: monsters shade 2.66 M fragments a pass for about 0.7 M
+  kept pixels (combat_48). Sorting each model's instances nearest first (R_AliasSortByProgram) left the count the same to
+  the fragment (2664437 both) and GPU time the same (ABBA, 3 fights): the hidden fragments are not rejected before
+  shading in any order, so the order is not the lever. The lead: why the model programs lose early depth rejection on
+  NVIDIA (their `discard`s: morph, alpha), e.g. a variant without them for batches that cannot discard.
+- **Hitches (item 4).** ad_tears' 56 ms frame was not CPU (busy max 16.3 ms) and did not repeat in the profiled run
+  (17.6): an OS/driver stall. ad_sepulcher's flat fly-through 38.7 ms repeats (both runs, `quakec` 21 ms of it): a Tracy
+  capture at QC detail 2 places it in **`VR_Carry_Handtouch`, 40 ms in one call** (SV client link -> VR touch links ->
+  the player's hand touching a carryable thing on the route). No zone below it (the game's C++ calls no zoned code
+  there): next, zone its `carry_use` callee and the builtins it calls.
+- **Other spikes seen in the Tracy captures** (instrumented, so longer than release): `box3d prebuild hulls` 25 ms once,
+  `SV client predicted walk` 9-14 ms, `sv end: hit model poses` 31 ms, `VR_WP_Think` up to 6.6 ms.
+- **Not done:** item 3 (QuakeC, alias CPU, armed arms, grass bends, Box3D step) and item 5 (the growth's remaining
+  steps): out of budget after 2 and 4.
