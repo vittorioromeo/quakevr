@@ -2550,6 +2550,63 @@ on `tracy-csvexport -u`). No player-facing change in this pass.
 - **Not done:** item 3 (QuakeC, alias CPU, armed arms, grass bends, Box3D step) and item 5 (the growth's remaining
   steps): out of budget after 2 and 4.
 
+## modeldiscard: the models' shader without discard on the PC -- measured, no gain, dropped (branch agent/modeldiscard, 2026-12-11)
+
+perfnight_pc2's lead (the alias programs' `discard`s cost NVIDIA its early depth test) tested and refuted; no
+player-facing change. Setup: release ThinLTO, exclusive, 90 Hz paced, real clock, VR eyes 2688x2880, ABBA 2 reps, 600
+frames, GPU scopes on (`scratch/md_bench.sh`, `md_ab1.sh`; results `scratch/md_res/ab1`).
+
+- **The change tried:** the bare opaque form (`glprogs.alias_opaque`, `QVR_ALIAS_OPAQUE`: the morph and gate discards
+  compiled out; until now made under the ES profile only, `vr_gl_alias_opaque`) used on the PC for every opaque,
+  non-holey, non-morphing batch, made at start. Kept as `scratch/md_opaque_pc.patch` (and `git stash`), not committed.
+- **GPU, `alias` zone a frame (A = origin/next, B = no discard):** combat_48 A 1.47/1.47, B 1.52/1.53 (B slower);
+  gore_blast_crowd_32 A 1.00/1.00, B 1.01/1.01; play_e1m1_fight A 0.18/0.18, B 0.16/0.16. GPU 3D: combat_48 A 6.20/6.17,
+  B 6.23/6.30; gore 5.77/5.81 vs 5.80/5.80; e1m1 2.61/2.66 vs 2.59/2.62. vr_model_fragments' timed pass: combat_48 A
+  0.794/0.796 ms, B 0.857/0.861. Nothing to keep (house rule: no measurable gain, no change).
+- **The fragment count was the wrong witness.** `vr_model_fragments` (GL_FRAGMENT_SHADER_INVOCATIONS) gave 2664437 a pass
+  in combat_48 for A and B alike, to the fragment, as it did for perfnight_pc2's nearest-first sort: on NVIDIA it does
+  not change with the draw order nor with the discards, and `vr_world_fragments` counts ~2.1 M for the world's depth
+  pre-pass, which has no fragment shader. So "2.66 M shaded for 0.7 M kept" is not overdraw shaded; the samples-kept
+  ratio (~20 samples a fragment) also says the count is per coarse (foveated) pixel. The help text and the tool's comment
+  now say so (vr_menu_debug.inc, gl_rmain_zoned.c).
+- **A depth pre-pass for the models: not tried.** It can only pay if early depth works and the models hide each other
+  a lot; perfnight_pc2's nearest-first sort left the GPU time unchanged, so there is little model-on-model overdraw to
+  save, and a pre-pass would run the models' heavy vertex shader (382 K vertices a pass in combat_48) twice.
+- **Seen, not mine:** combat_48's biggest GPU item is `vr particles` 1.9 ms a frame (more than the world, 1.55, or the
+  models, 1.47); gore_blast_crowd_32 the same (1.93).
+- The ES/Quest path: untouched (the opaque form there unchanged).
+## carryspike: ad_sepulcher's 40 ms "carry" hitch was a crash: an AD box's touch looped until the server dropped (branch agent/carryspike, 2026-12-11)
+
+perfnight_pc2's repeatable 38.7 ms frame in the flat ad_sepulcher fly-through (`VR_Carry_Handtouch`, 40 ms in one call)
+was no cost to warm: its run.log shows `stack overflow` / `Host_Error` there. `itemTouch` and `VR_Carry_Handtouch` called
+each other on a health/ammo box until the QC stack overflowed; the server shut down and the bench flew the last two
+thirds of the route disconnected (no world, no server: its numbers after 29 s measured nothing).
+
+- **Cause** (items.cpp `PlaceItem`): AD's STARTOFF items (hidden until a trigger, `AD_ItemStartOff`) run their box's
+  think2 (`AfterPlacementHealthBox`/`AmmoBox` -> `MakeItemGrabbable` -> `VR_Carry_Setup`) while waiting, so their
+  handtouch is already `VR_Carry_Handtouch` (their own touch in `carry_use`) when `AD_ItemAppear`'s `PlaceItem` runs.
+  PlaceItem saved that handtouch as `th_die` and set `itemTouch`; its `VRBoxObjectNow` ran the think2 again, making
+  `itemTouch` the carry_use. A touch with the carry off (flat play): handtouch -> carry_use (itemTouch) -> th_die
+  (VR_Carry_Handtouch) -> ... 20+ such boxes on ad_sepulcher appear at its "Shortcut unlocked" trigger.
+- **Fix:** PlaceItem's `th_die` is the item's own touch: from `carry_use` when the handtouch is a carry's
+  (`VR_Carry_Handtouch`, `VR_PickupObj_Handtouch`); kept when the handtouch is already `itemTouch` (placed twice).
+- **Test:** `vr_systems_test 83` (sysitems2) "carry first": a health box whose think2 ran before PlaceItem: th_die its
+  own, a touch heals 50 -> 75. 16/0; without the fix 14/2. flatitems_test.sh 14/0, itemtargets (vr_pickup_test 19)
+  16/0, targeted baseline (mapgun_pickup, pickup_mag, flatswap_4_ad) PASS.
+- **The fly-through now** (fixed frames, headless, not exclusive: low-impact): all 3024 frames connected, max 35 ms
+  (was 40.95 + the disconnected rest). The remaining spikes, from a Release-Tracy capture of the fixed tree
+  (`scratch/cs_tracy.sh`, real time): one cluster ~9.7 s into the route (the f480 mark) where AD's trigger spawns
+  armed knights and death guards: `sv end: limb models` 17.4 ms (`progs/vrknight.mdl` and `vrdguard.mdl` "first
+  spawned after the load": the load's `limbmodel::prebuild` only knows a monster's kind by its model or `mdl` at load,
+  and an armed replacement (VR_HUM_Replace -> VR_AM_*) takes its model at its trigger), `VR_WP_Think` 11.5 ms,
+  `shadow caster faces` 14.6 ms, then four `swap`s of 44-164 ms (GPU/driver side; the old capture had none over 10 ms,
+  so possibly the machine's load). Not fixed (out of this pass): the lead is prebuilding the armed replacements' kinds
+  (their models are precached at load) in `limbmodel::prebuild`.
+- **Other leads from perfnight_pc2's capture:** `sv end: hit model poses` 30.7 ms (18.48 s) has no work of its own
+  under it: it ran while a nav class's async build (`vr_nav.cpp` startClass -> jobs::async, 390 ms, its parallelFor
+  313 ms on every worker) held the pool; the main thread looks preempted, not busy. `box3d prebuild hulls` peaked at
+  1.7 ms and `SV client predicted walk` at 0.15 ms in that capture (their 25 / 9-14 ms were other runs').
+
 ## cpuhot: the armed arms' solve a third cheaper; where the rest of item 3's CPU goes (branch agent/cpuhot, 2026-12-11)
 
 Release Tracy captures of combat_48 (`scratch/ch_tracy.sh`, self times with `tracy-csvexport -e`), then release

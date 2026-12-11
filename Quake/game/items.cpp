@@ -830,7 +830,18 @@ void PlaceItem ()
 		}
 		// self.th_die = self.handtouch; // Overriding self.touch and saving it to support items flagged as secret
 	}
-	self.set (&qfields::th_die, self->handtouch);
+	// carryspike: th_die is the item's own touch. A carry set up before the placing (AD's STARTOFF item: its health or ammo
+	// box's think2 ran while it waited hidden) keeps that in carry_use; saving the carry's handtouch instead made itemTouch
+	// and VR_Carry_Handtouch call each other once the carry setup ran again (a stack overflow at the flat player's touch).
+	// Placed again (handtouch already itemTouch), th_die already holds it.
+	if (self->handtouch == G->VR_Carry_Handtouch || self->handtouch == G->VR_PickupObj_Handtouch)
+	{
+		self.set (&qfields::th_die, self->carry_use);
+	}
+	else if (self->handtouch != G->itemTouch)
+	{
+		self.set (&qfields::th_die, self->handtouch);
+	}
 	// self.handtouch = itemTouch;
 	self.set (&qfields::handtouch, G->itemTouch);
 	// if(vr_spawn_live != 2) // (not the toolgun's ghost's probe: box3d::spawnClass)

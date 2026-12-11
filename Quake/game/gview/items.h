@@ -135,7 +135,9 @@ struct qgv_items
 	game::Fn SUB_Remove; // 5516
 	int _5517[624];
 	float forcegrabCatching; // 6141
-	int _6142[8071];
+	int _6142[234];
+	game::Fn VR_Carry_Handtouch; // 6376
+	int _6377[7836];
 	game::Fn forcegrabbable_touch; // 14213
 	int _14214[7442];
 	game::Fn random_regen; // 21656

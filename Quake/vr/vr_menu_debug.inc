@@ -1110,8 +1110,10 @@ za::Vector<Item> pageDebugProfiling()
                   "hidden pixels; Parallax Depth Split on the Views page is the A/B)."),
         command("Model Fragment Counts", "vr_model_fragments")
             .help("vr_model_fragments [passes]: over the next 16 opaque model passes, each part's GPU time, vertices, "
-                  "triangles, fragments shaded and samples kept, in the console: the world's models (monsters, gibs, "
-                  "corpses) and your own by part (hands, body, held, ...)."),
+                  "triangles, fragments and samples kept, in the console: the world's models (monsters, gibs, "
+                  "corpses) and your own by part (hands, body, held, ...). On an NVIDIA GPU the fragments count as "
+                  "the same whatever the draw order or the shader's discards: GPU time, not this count, shows the hidden "
+                  "pixels' cost."),
         command("Log Next 3 Seconds", "vr_profile_gpu 1; vr_frame_log 270")
             .help("vr_frame_log <frames>: each frame's CPU time (its top scopes), GPU time (its top systems and the "
                   "particles') and the particles (live, within half a metre, how many views they cover, half size), in "
