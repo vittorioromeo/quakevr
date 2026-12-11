@@ -41,7 +41,7 @@ inline constexpr Tunable vr_body_gait_hip_turn{"vr_body_gait_hip_turn", "25", tu
 inline constexpr Tunable vr_body_gait_heel{"vr_body_gait_heel", "15", tunableValue("15")};
 inline constexpr Tunable vr_body_gait_toe{"vr_body_gait_toe", "25", tunableValue("25")};
 #else
-extern Tunable tunables[3569]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3570]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_body_arm_soft = tunables[218];
 inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2755];
 inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3511];

@@ -8,9 +8,12 @@
 //   face     the player moved (not turned: the mock hand keeps its way) so the bit's line meets a broad wall of the
 //            world head-on, the tip 48 units short of it
 //   approach the pilot's tip moved to the wall (the player moved along the bit)
-//   press    the bit pressed on: the tip at the hole's bottom (called again and again as it bores)
+//   press    the bit pressed on: the tip at the hole's bottom (called again and again as it bores); `press <gap>`:
+//            the tip `gap` units short of the wall (< 0: that far into it)
 //   back     stood back at the face's spot; the mock headset's eyes on the hole's mouth, square on (the eye shot)
-//   bore     the hole's carves: made, deep, its mouth the bit's widest step (its radius in world units), none refused
+//   bore     the hole's spheres (drill6): carved, none refused, all done, a radius deep at least, each
+//            vr_drill_bore_radius; the drawn bit in the hole; the wall whole round its mouth
+//   pierced  the spinning bit drawn into a wall it was pressed into (`pierced held <max>`: held out of it)
 //   foe      the nearest living monster put on the bit's tip, its health kept
 //   grind    the drill ground it: hurt (or killed), bled; `grind bind`: a tough one bound the bit
 //   lying    a lying drill (weapon_drill) is named "Drill"
@@ -38,6 +41,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_backend.hpp"
+#include "vr_blastcarve.hpp"
 #include "vr_drill.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
@@ -79,6 +83,7 @@ struct DrillTestState
     glm::vec3 standAt{0.f};      // the face's spot
     bool      rough{false};      // face: the wall found is not flat round the hole (none flat in reach)
     bool      holeSet{false};    // back: the hole's mouth found (the bit's line from the approach's spot)
+    float     sideBefore[4]{};   // ... the wall's depth round it then (sideDepths)
     glm::vec3 holeAt{0.f};       // ... there
     int       foe{0};            // the foe put on the bit (edict number)
     float     foeHealth{0.f};    // its health then
@@ -454,6 +459,29 @@ void measure(testkit::Tally& t, const char* name)
     return best;
 }
 
+// The hole's sides' lines (drill6): this far off its axis, past its spheres' facets (an 18-facet polyhedron round
+// the sphere reaches 1.25 radii) and 2 more.
+[[nodiscard]] float sideOff()
+{
+    return vr_drill_bore_radius.value * 1.3f + 2.f;
+}
+
+// The wall's depth (units in from its face's plane; 4 at most) right, left, above and below the hole's mouth, sideOff
+// off its axis (lines in from 8 units out).
+void sideDepths(edict_t* p, float (&out)[4])
+{
+    const glm::vec3 n    = dts.wallNormal;
+    const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
+    const float     r    = sideOff();
+    const glm::vec3 offs[4]{side * r, side * -r, glm::vec3{0.f, 0.f, r}, glm::vec3{0.f, 0.f, -r}};
+    for (int i = 0; i < 4; i++)
+    {
+        const glm::vec3 a  = dts.holeAt + n * 8.f + offs[i];
+        const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+        out[i]             = tr.fraction * 12.f - 8.f;
+    }
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     const char*    phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -510,23 +538,20 @@ QVR_DEBUG_CMD void test_f()
     {
         float      moved    = 0.f;
         const bool approach = !strcmp(phase, "approach");
+        const float gap = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : (approach ? 1.f : 0.5f); // (< 0: in)
         setMockEyeCameras(false);
-        t.check(moveTipTo(p, approach ? 1.f : 0.5f, moved), name, "the bit's line meets a wall ahead");
+        t.check(moveTipTo(p, gap, moved), name, "the bit's line meets a wall ahead");
         if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN); ve && dts.faced)
         {
-            // The drawn bit: how deep its pilot's tip went past the wall's face (a line beside the hole, along the bit:
-            // the bit drawn in its hole, not held out at its mouth), how far past the hole's bottom (that depth less
-            // the hole's), and how much of its axis meets solid (the line from 40 model units back to the tip blocked
-            // short of it: the bit grazing the hole's side, a narrower step's ring, as it sits a little off the
-            // hole's axis; at bore scale 1 the hole's steps are the bit's own).
+            // The drawn bit: how deep its pilot's tip went past the faced wall's face (its plane as `face` met it:
+            // drill6, a hole as wide as the spheres has no face beside the bit), how far past the hole's bottom (that
+            // depth less the hole's), and how much of its axis meets solid (the line from 40 model units back to the
+            // tip blocked short of it).
             const glm::vec3 g = view::modelPoint(*ve, glm::vec3{pilotTip.x - 40.f, 0.f, pilotTip.z}); // (on the bit's axis)
             const glm::vec3 d    = view::modelPoint(*ve, pilotTip);
             const float     len  = glm::distance(g, d);
-            const glm::vec3 axis = (d - g) / za::max(len, 1e-3f);
-            const glm::vec3 side = glm::normalize(glm::cross(axis, glm::vec3{0.f, 0.f, 1.f})) * 6.f;
-            const trace_t   face = worldtrace::serverLine(g + side, d + side + axis * 32.f, p, MOVE_NOMONSTERS);
             const trace_t   bit  = worldtrace::serverLine(g, d, p, MOVE_NOMONSTERS);
-            const float     in   = face.fraction < 1.f ? len - face.fraction * (len + 32.f) : 0.f;
+            const float     in   = glm::dot(dts.wallAt - d, dts.wallNormal);
             const float     over = bit.fraction < 1.f ? (1.f - bit.fraction) * len : 0.f;
             const float     past = in - stats().deepest;
             dts.drawnDeepest     = approach ? in : za::max(dts.drawnDeepest, in);
@@ -589,6 +614,7 @@ QVR_DEBUG_CMD void test_f()
             const trace_t   tr  = worldtrace::serverLine(hand, tip + dir * 64.f, p, MOVE_NOMONSTERS);
             dts.holeSet         = t.check(tr.fraction < 1.f && !tr.startsolid, name, "the bit's line meets the wall");
             dts.holeAt          = geom::vec(tr.endpos);
+            sideDepths(p, dts.sideBefore);
         }
         if (dts.faced)
         {
@@ -612,66 +638,72 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "bore"))
     {
-        int            n  = 0;
-        const BitStep* st = bitSteps(n);
-        glm::vec3      hand, tip;
-        const float    k      = unitsPerModelUnit(serverBit(p, hand, tip) ? glm::distance(hand, tip) : 0.f);
-        const float    widest = st[n - 1].radius * k * vr_drill_bore_scale.value;
+        // drill6: spheres of vr_drill_bore_radius round the bit's tip, carved as blasts' craters (blastcarve::bore).
+        const blastcarve::Stats& bs     = blastcarve::stats();
+        const float              radius = vr_drill_bore_radius.value;
+        blastcarve::Plan         last;
+        const float              hold = blastcarve::lastPlan(last) ? static_cast<float>(last.shape.radius) : radius;
         Con_Printf(
-            "drill_bore: %d carves (%d refused, %d merged), %.1f deep, widest ring %.2f (the bit's widest step %.2f), worst "
-            "carve %.2f ms\n",
+            "drill_bore: %d spheres queued (%d not), the carves %d made, %d refused (%d pending), %.1f deep, the largest "
+            "radius %.2f (vr_drill_bore_radius %.2f, its facets within %.2f)\n",
             s.carves,
             s.refused,
-            s.merged,
+            bs.carved,
+            bs.refused,
+            blastcarve::pending(),
             s.deepest,
             s.widest,
-            widest,
-            s.worstMs);
-        const float wantDeep = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : st[n - 1].from * k;
-        t.check(s.carves >= 6, name, "the hole carved (6 carves or more)");
-        t.check(s.refused == 0, name, "no carve refused");
-        t.check(s.deepest >= wantDeep, name, "bored deep enough for the widest step");
-        t.check(za::abs(s.widest - widest) < 0.05f, name, "its mouth the bit's widest step");
-        Con_Printf(
-            "drill_bore: the drawn bit's tip went %.1f units past the wall's face (the hole %.1f deep; %.1f past its "
-            "bottom at most), its axis grazed the hole's side %.1f\n",
-            dts.drawnDeepest,
-            s.deepest,
-            dts.drawnPast,
-            dts.drawnOver);
-        t.check(dts.drawnDeepest >= s.deepest - 3.f, name, "the bit drawn in its hole (its tip within 3 of the bottom)");
-        // (Past the bottom, not the axis in solid: a bit a unit off the hole's axis grazes a narrower step's ring with
-        // its axis, its tip still short of the bottom: 3.0 at bore scale 1, 2026-12-11.)
-        t.check(dts.drawnPast <= 2.5f,
-                name,
-                "the drawn bit not through the hole's bottom (2.5 units at most: pressed on as a hole starts)");
+            radius,
+            hold);
+        const float wantDeep = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : radius;
+        t.check(s.carves >= 2 && bs.carved >= 2, name, "the hole carved (2 spheres or more)");
+        t.check(s.refused == 0 && bs.refused == 0, name, "no carve refused");
+        t.check(blastcarve::pending() == 0, name, "every carve done");
+        t.check(s.deepest >= wantDeep, name, "bored at least a sphere's radius deep");
+        t.check(za::abs(s.widest - radius) < 0.05f, name, "its spheres vr_drill_bore_radius");
+        Con_Printf("drill_bore: the drawn bit's tip went %.1f units past the wall's face (the hole %.1f deep)\n",
+                   dts.drawnDeepest,
+                   s.deepest);
+        t.check(dts.drawnDeepest >= radius * 0.5f, name, "the bit drawn in its hole");
         if (dts.holeSet)
         {
-            // A round hole, not a slot: the wall still there 2 units past the widest step's ring, above, below and to
-            // either side of the mouth (lines in from 8 units out); the mouth itself open.
-            const glm::vec3 n     = dts.wallNormal;
-            const glm::vec3 side  = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
-            const float     r     = widest + 2.f;
-            int             whole = 0;
-            for (const glm::vec3 off : {side * r, side * -r, glm::vec3{0.f, 0.f, r}, glm::vec3{0.f, 0.f, -r}})
+            // A round hole, not a slot: the wall as it was before (the back phase's lines) 2 units past the spheres'
+            // facets, above, below and to either side of the mouth; the mouth itself open.
+            float after[4];
+            sideDepths(p, after);
+            int whole = 0;
+            for (int i = 0; i < 4; i++)
             {
-                const glm::vec3 a  = dts.holeAt + n * 8.f + off;
-                const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
-                whole += tr.fraction < 1.f && tr.fraction * 12.f < 8.25f ? 1 : 0;
-                Con_Printf("drill_bore: %.1f %.1f %.1f off the hole's axis: the wall %.2f units in\n",
-                           off.x,
-                           off.y,
-                           off.z,
-                           tr.fraction * 12.f - 8.f);
+                whole += za::abs(after[i] - dts.sideBefore[i]) < 0.25f ? 1 : 0;
+                Con_Printf("drill_bore: side %d, %.1f off the hole's axis: the wall %.2f units in (%.2f before)\n",
+                           i,
+                           sideOff(),
+                           after[i],
+                           dts.sideBefore[i]);
             }
+            const glm::vec3 n     = dts.wallNormal;
             const glm::vec3 a     = dts.holeAt + n * 8.f;
-            const trace_t   mouth = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+            const float     in    = 8.f + radius;
+            const trace_t   mouth = worldtrace::serverLine(a, a - n * in, p, MOVE_NOMONSTERS);
             Con_Printf("drill_bore: the wall whole round the hole on %d of 4 sides; the mouth open %.1f units in\n",
                        whole,
-                       mouth.fraction * 12.f - 8.f);
+                       mouth.fraction * in - 8.f);
             t.check(whole == 4, name, "the wall whole round the hole (a round hole, not a slot)");
-            t.check(mouth.fraction * 12.f > 9.f, name, "the mouth open");
+            t.check(mouth.fraction * in - 8.f > radius * 0.5f, name, "the mouth open (half a radius in at least)");
         }
+    }
+    else if (!strcmp(phase, "pierced"))
+    {
+        // drill6: the spinning bit pressed into a wall (press -<units>, nothing carved: vr_geomod 0) -- drawn in it at
+        // least `min` units past the face (vr_drill_penetrate 1); `pierced held <max>`: at most `max` (0: held out).
+        const bool  held = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "held");
+        const float v    = Cmd_Argc() > (held ? 3 : 2) ? static_cast<float>(Q_atof(Cmd_Argv(held ? 3 : 2))) : 3.f;
+        Con_Printf("drill_pierced: the drawn tip %.1f units past the wall's face (vr_drill_penetrate %g)\n",
+                   dts.drawnDeepest,
+                   vr_drill_penetrate.value);
+        t.check(held ? dts.drawnDeepest <= v : dts.drawnDeepest >= v,
+                name,
+                held ? "the bit held out of the wall" : "the spinning bit drawn into the wall");
     }
     else if (!strcmp(phase, "running"))
     {

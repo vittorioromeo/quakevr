@@ -7,8 +7,8 @@ origin) and finds:
   - the bit's steps: the round rings about the bit's axis (y 0, z -3, along +x) from the collar's sleeve to the pilot's
     tip; each step's start and end back from the tip and its radius (the widest of its ring's vertices);
   - the handlebar's top bar and the rear grip (the points weapons.txt's hotspots and anchors name), for reference.
---check: the table in Quake/vr/vr_drill.cpp (`steps[]`) must match the model (0.35 units along, 0.12 in radius): the
-bore's holes are the bit's own steps (vr_drill.cpp grind). Exits 1 on a mismatch.
+--check: the table in Quake/vr/vr_drill.cpp (`steps[]`) must match the model (0.35 units along, 0.12 in radius): its
+length and widest radius are the bit's (a foe's grind, the walls' hold letting it in). Exits 1 on a mismatch.
 --profile: every ring found (x, radius), before they are grouped into steps.
 """
 import math

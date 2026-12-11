@@ -4,11 +4,12 @@
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
 #      fist on the rear D-handle); a grunt ground (hurt, bled) and a shambler (a foe of 200 health or more binds the bit); then a
-#      wall faced in e1m1 (the player moved till the bit's own line meets one head-on), the eye shot before, the
-#      bit pressed on it with vr_geomod 1 as it bores, the hole's carves (made, deep, its mouth the bit's widest
-#      step, none refused, the wall whole round it) and the eye shot after (scratch/drill_hole.png, fullbright,
-#      seeded: the same pixels each run).
-# flat (-flatscreenmode, e1m1): the drill held and started, its trigger runs the bit, a wall bored.
+#      wall faced in e1m1 (the player moved till the bit's own line meets one head-on); the spinning bit pressed into
+#      it with nothing carved (drawn in it; held out with vr_drill_penetrate 0: drill6); the eye shot before, the
+#      bit pressed on it with vr_geomod 1 as it bores, the hole's spheres (carved, a radius deep, each
+#      vr_drill_bore_radius, none refused, the wall whole round it) and the eye shot after (scratch/drill_hole.png,
+#      fullbright, seeded: the same pixels each run).
+# flat (-flatscreenmode, e1m1): the drill held and started, its trigger runs the bit, pressed into a wall, a wall bored.
 # save (the mock headset, e1m1): the drill running and spinning saved and loaded: still the drill, its engine running,
 #      its bit spinning (the trigger still held), and a wall bored after the load.
 # Prints PASS/FAIL per check and "drill: N passed, M failed".
@@ -18,12 +19,19 @@ HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
 T=vr_drill_test
 # (the mock hand's pose: the bit level ahead, pitch 75 in its tracking frame)
 GIVE="god;notarget;vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait20;vr_test_give_wid 14;vr_test_give_flags 1;impulse 149;wait15;impulse 230;wait20"
-# The bit pressed on as it bores: the tip put at the hole's bottom every 6 frames (14 units a second: ~1 unit a press).
-PRESS=""; for _ in $(seq 1 ${PRESSES:-48}); do PRESS="$PRESS;wait6;$T press"; done
+# The bit pressed on as it bores: the tip put at the hole's bottom every 6 frames (drill6: a sphere a carve, 0.25 s apart at most).
+PRESS=""; for _ in $(seq 1 ${PRESSES:-8}); do PRESS="$PRESS;wait6;$T press"; done
 HOLD=""; for _ in $(seq 1 60); do HOLD="$HOLD;wait3;$T foe"; done
 # (the bit raised to the chest and level for the wall: held low it dips into the floor before most walls)
 LEVEL="vr_mock_hand main 0.2 1.4 -0.3 83 0 0;wait20"
-BORE="$LEVEL;$T face;wait30;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait10;vr_debug_chainsaw 0;$T bore"
+# drill6: the spinning bit pressed 6 units into the faced wall (nothing carved: vr_geomod 0) goes in
+# (vr_drill_penetrate 1); in a headset, with vr_drill_penetrate 0 it is held out (flat's hold eases a weapon back
+# over time: each press -6 puts the player deeper first). (wait45: the bit's let-in outlasts its spin 0.5 s.)
+PIN="$T approach;wait10;$T press -6;wait20;$T press -6;wait5"
+PIERCE="vr_geomod 0;+attack;wait20;$PIN;$T pierced 3;-attack;wait45;vr_geomod 1"
+PIERCEVR="vr_geomod 0;+attack;wait20;$PIN;$T pierced 3;vr_drill_penetrate 0;wait45;$PIN;$T pierced held 1.5"
+PIERCEVR="$PIERCEVR;vr_drill_penetrate 1;-attack;wait45;vr_geomod 1"
+BORE="$LEVEL;$T face;wait30;$PIERCE;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait30;vr_debug_chainsaw 0;$T bore"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
 for mode in ${@:-vr flat save}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
@@ -36,24 +44,24 @@ for mode in ${@:-vr flat save}; do
 		# (the shambler: the bit raised to its chest; at the hip it meets the gap between its legs)
 		S="$S;vr_mock_hand main 0.2 1.6 -0.3 83 0 0;wait20;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
 		# (the hole in e1m1: vrstart's walls by the start are thin planks, a button, rock: bored through or rough)
-		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
-		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;+attack$PRESS;-attack;wait10;$T bore;${DRILL_POST:-}vr_geomod_net hash"
+		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$PIERCEVR;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
+		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;+attack$PRESS;-attack;wait30;$T bore;${DRILL_POST:-}vr_geomod_net hash"
 		S="$S;$T back;wait60;r_drawviewmodel 0;wait5;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" ${DRILL_RUN:-} "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
 			-Out "drill_hole.png" >"$LOG" 2>&1
-		names="held measure lying grind face back bore"
+		names="held measure lying grind face pierced back bore"
 		;;
 	flat)
 		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
 			-Timeout 300 >"$LOG" 2>&1
-		names="held running face approach bore"
+		names="held running face approach pierced bore"
 		;;
 	save)
 		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
 		S="$S;load drill_test;wait30;$T held;$T running spin;-attack;wait5;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
-		names="held running face approach bore"
+		names="held running face approach pierced bore"
 		;;
 	esac
 	log=$(tr -d '\r' <"$LOG")
