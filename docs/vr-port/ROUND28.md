@@ -3405,3 +3405,27 @@ vrstart's planks.
   lightfixtures 6/0; gles_render 16/5 (the known 5); mp_geomod 30/0; xplat_hash_check pc: its verdicts as on next
   (worldrelight_check 5/2 there too), e1m1 save round trip the same, 366 world pieces (350 before: slivers kept), the
   hashes new (the Quest's APK must be of this build to compare).
+
+### drill (part 4, agent/drillgun): the shambler binds, mp_drill, how to try it
+
+- **Try it:** scene `drill_range` (the firing range, the drill in the main hand, vr_geomod 1, god); or `give Drill` /
+  the toolgun's Weapons > Drill. Pull its cord (left side, as the chainsaw's), hold the front bar, hold the trigger with
+  the bit on a wall: a stepped hole the bit's shape (vr_geomod on; off: sparks and grinding). Grind a grunt; spawn a
+  shambler (toolgun) and grind its chest: the bit binds a moment (a jolt, drill_bind.wav).
+- **Shambler bind:** the test's bit was at hip height, where its line ran between the shambler's legs (its body 25-30
+  units inside its 32-unit box there). `vr_drill_test foe` now measures the foe's body along the bit (hitmodel, as the
+  grind sees it) and puts it 3 units onto the tip; drill_test.sh raises the bit to the chest for it. The grind now sweeps
+  the bit's widest step (2.48 units, `drill::bitRadius`) instead of the chainsaw's 1. Shambler: 7 cuts, 7 binds. In play:
+  standing against a shambler the mock's near hand reaches 23.8 past his box vs its chest 25.5 inside its own: reach out.
+- **mp_drill 12/0:** its face step uses the level hand (as drill_test.sh); impulse 230 (start the saws/drills, test
+  builds) now allowed in coop; B's check also wants A's debris thrown on B (37). mp_test.py's `test` argument was
+  declared twice after a merge (every mp_test.py run failed with "the following arguments are required"): fixed.
+- **The bit in its hole (step 3, not changed):** measured: the drawn pilot's tip went 10.2 units into a 10.3-deep hole
+  (VR), 2 units into solid as a hole starts. Dropping the bit's own points from the level's hold (makeShape) changed
+  nothing (A/B identical, also at vr_gun_wall_max 80, where the drill sits 2.8 into the hole): what holds it there is not
+  the bit's rays; open (the slide from last frame, gunSlide, suspected). The attempt is in
+  scratch/drill4_old_vr_drill_bitinhole.cpp / _hpp and drill4_old_vr_handpose_bitinhole.cpp. Flat: the drawn drill goes
+  12.9 units through the wall beside its hole as the test presses on (as before this part): open.
+- **After merging geomodslot (origin/next):** a full bore leaves 595 world pieces (575 merged), and the eye shot after the
+  bore (scratch/drill_bore_eye.png) shows the wall round the hole not drawn (black) from 24 units; the drawn bit's
+  check now meets solid 4.4 into the hole: drill_test vr 8/1 (that check). For the geomod owner.

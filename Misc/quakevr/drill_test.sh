@@ -24,7 +24,7 @@ HOLD=""; for _ in $(seq 1 60); do HOLD="$HOLD;wait3;$T foe"; done
 # (the bit raised to the chest and level for the wall: held low it dips into the floor before most walls)
 LEVEL="vr_mock_hand main 0.2 1.4 -0.3 83 0 0;wait20"
 BORE="$LEVEL;$T face;wait30;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait10;vr_debug_chainsaw 0;$T bore"
-FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done"
+FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash"
 for mode in ${@:-vr flat save}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
@@ -37,7 +37,7 @@ for mode in ${@:-vr flat save}; do
 		S="$S;vr_mock_hand main 0.2 1.6 -0.3 83 0 0;wait20;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
 		# (the hole in e1m1: vrstart's walls by the start are thin planks, a button, rock: bored through or rough)
 		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
-		S="$S;screenshot;r_drawviewmodel 1;wait10;$T approach;wait10;+attack$PRESS;-attack;wait10;$T bore"
+		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;+attack$PRESS;-attack;wait10;$T bore;vr_geomod_net hash"
 		S="$S;$T back;wait60;r_drawviewmodel 0;wait5;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
 			-Out "drill_hole.png" >"$LOG" 2>&1
