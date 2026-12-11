@@ -148,7 +148,9 @@ struct HoloBlock
 
 za::Vector<HoloMessage> queue;            // the game's messages, oldest first
 double                  newestLine = 0.0; // the newest console line taken into it (its print time)
-unsigned                nextId     = 1;
+// seat-shared: the headset player's, as the queue: realtime Recording Mode last left a game message out
+double                  hiddenAt = -100.0; // (recordingModeReminder)
+unsigned                nextId   = 1;
 za::String              latestCentre;       // the latest centre print's text (SCR_CenterPrint's)
 za::Vector<HoloMessage> holoMessages;       // this frame's, oldest first
 int                     holoCollected = -1; // the host frame they were collected in
@@ -399,6 +401,39 @@ struct CollectScratch
 }
 mem::Scratch<CollectScratch> collectScratch{"gadget messages"};
 
+// The player's Recording Mode (vr_recording_clean; not the map's, nor OBS's) leaving out a game message arriving now
+// (a centre print queued, a server's line printed): the headset's reminder then (recordingModeReminder).
+void noteHiddenMessages()
+{
+    if (vr_recording_clean.value == 0.f || vr_messages_hologram.value == 0.f || !active())
+    {
+        return;
+    }
+    bool        hidden = !queue.empty();
+    NotifyLine& line   = collectScratch.line;
+    for (int age = 0; age < 16; age++)
+    {
+        if (!notifyLine(age, line))
+        {
+            continue;
+        }
+        if (line.seconds >= 1.0)
+        {
+            break; // older lines are older still
+        }
+        const double printed = realtime - line.seconds;
+        if (line.game && !line.text.empty() && printed > newestLine + 1e-4)
+        {
+            newestLine = printed; // (taken: not shown later when the mode is turned off)
+            hidden     = true;
+        }
+    }
+    if (hidden)
+    {
+        hiddenAt = realtime;
+    }
+}
+
 void collectMessages()
 {
     if (holoCollected == host_framecount)
@@ -408,6 +443,7 @@ void collectMessages()
     holoCollected = host_framecount;
     if (!hologramOn())
     {
+        noteHiddenMessages();
         holoMessages.clear();
         queue.clear();
         return;

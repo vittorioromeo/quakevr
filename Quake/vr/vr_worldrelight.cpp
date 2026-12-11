@@ -771,6 +771,27 @@ void info_f()
         s.partMsWorst[2],
         s.partMsWorst[3],
         s.partMsWorst[4]);
+    if (Cmd_Argc() >= 7) // (geomoddraw: vr_brush_bake_world_info x y z nx ny nz -- the world face's light there)
+    {
+        const glm::vec3 p{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+        const glm::vec3 n{Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6))};
+        glm::vec3       now{0.f}, compiled{0.f}, shown{0.f};
+        const bool      ok = probe(p, n, now, compiled, shown);
+        Con_Printf("world relight probe %.0f %.0f %.0f: %s; now %.0f %.0f %.0f, compiled %.0f %.0f %.0f, shown %.0f %.0f %.0f\n",
+                   p.x,
+                   p.y,
+                   p.z,
+                   ok ? "a world face" : "no world face",
+                   now.x,
+                   now.y,
+                   now.z,
+                   compiled.x,
+                   compiled.y,
+                   compiled.z,
+                   shown.x,
+                   shown.y,
+                   shown.z);
+    }
 }
 
 } // namespace
