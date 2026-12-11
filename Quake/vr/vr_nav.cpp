@@ -2391,9 +2391,13 @@ void classForDeferred(edict_t* e)
             break;
         }
     }
-    if (walker(e))
+    // (FL_MONSTER comes with its start, at the trigger; a flier's FL_FLY too: one posed as a walker shares a walker's
+    // size class, so it makes no class of its own in practice)
+    e->v.flags = static_cast<float>(static_cast<int>(e->v.flags) | FL_MONSTER);
+    if (walker(e) && classFor(e, false) < 0)
     {
-        (void)classFor(e, true);
+        const int k = classFor(e, true);
+        Con_DPrintf("nav: class %d made ahead for %s, waiting for its trigger\n", k, PR_GetString(e->v.classname));
     }
     e->v = saved;
 }
@@ -5455,7 +5459,7 @@ void stuckLog(edict_t* ent, Agent& a, const glm::vec3& pos, double now)
     }
     Con_Printf("navstuck|%s|%d|%.0f %.0f %.0f|why %d|yaw %.0f (facing %.0f) meets %d|next %d of%s|partial %d|path %d\n",
                PR_GetString(ent->v.classname),
-               NUM_FOR_EDICT(ent),
+               NUM_FOR_EDICT(const_cast<edict_t*>(ent)),
                pos.x,
                pos.y,
                pos.z,
