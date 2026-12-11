@@ -794,6 +794,12 @@ def scenarios():
         "20 grunts packed close (vr_ragdoll_max 20) all killed in one frame (vr_test_monsters 3): the pile falling "
         "and settling over the window.", setup=["vr_ragdoll_max 20"] + spawn_grid(20, GRUNTS, x0=120, dx=28, per_row=5,
         dy=28) + waits(30), warm=0, body=lambda frames: ["vr_test_monsters 3"])
+    # (perfnight_pc 2026-12-11: destruction's light use -- the heavy runs are geomodsoak_test.sh's)
+    add("geomod_e1m1_10", ["perfnight", "geomod"], "e1m1 with destruction on: 10 rockets at its walls, a second apart",
+        "e1m1", "vr_geomod 1 and geomodperf4's soak (vr_geomodx_test soak 10 1: real rockets, each at the next wall, its "
+        "own crater): the carves, their pieces, relights and uploads inside the window, then the carved room drawn.",
+        header=["vr_geomod 1"], setup=["impulse 9"], warm=30,
+        body=lambda frames: ["vr_geomodx_test soak 10 1", "vr_geomodx_test soakcheck e1m1 30 600"])
     # ---- fly-throughs (group `fly`, flat `flyflat`; deep profiling 2026-12-07, archive/ROUND26.md "deeppc"): noclip along a
     # fixed route through the map's open air (fly_routes.json, made by fly_routes.py), FLY_SPEED units a frame, the view
     # turned towards a point FLY_AHEAD units further on; the monsters asleep (notarget), god. A mark every FLY_MARK

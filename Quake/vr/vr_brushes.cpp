@@ -215,6 +215,8 @@ struct Registry
     int                wantSlots{0};
     int                grown{0};
     double             grownMs{0.0};
+    double             grownRebuildMs{0.0}; // perfnight_pc: the last growth's buffers made again, its slots written
+    double             grownSlotsMs{0.0};
     int                roomFrame{-1};
     int                room{0};
     za::Vector<za::U8> slotUsed;    // geomodquest: the slots taken (by index)
@@ -488,15 +490,26 @@ bool grow()
     }
     const double t0 = Sys_DoubleTime();
     brushlight::sync(); // (the bake on the pool reads the slots)
+    const double t1    = Sys_DoubleTime();
     registry.wantSlots = want;
     R_RuntimeBrushRebuild();
+    const double t2 = Sys_DoubleTime();
     // Every brush written into its slot again now (not drawn until then: no frame without them).
     registry.uploadAll = false;
     writeSlots(true, false);
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
     registry.grown++;
     registry.grownMs += ms;
-    Con_DPrintf("brushes: room for %d made (%d before, %d brushes), %.1f ms\n", R_RuntimeBrushReserve()->slots, had, count(), ms);
+    registry.grownRebuildMs = (t2 - t1) * 1000.0;
+    registry.grownSlotsMs   = ms - (t2 - t0) * 1000.0;
+    Con_DPrintf("brushes: room for %d made (%d before, %d brushes), %.1f ms (bake wait %.1f, rebuild %.1f, slots %.1f)\n",
+                R_RuntimeBrushReserve()->slots,
+                had,
+                count(),
+                ms,
+                (t1 - t0) * 1000.0,
+                (t2 - t1) * 1000.0,
+                ms - (t2 - t0) * 1000.0);
     return R_RuntimeBrushReserve()->slots > had;
 }
 
@@ -2204,15 +2217,19 @@ void list_f()
 {
     ReserveStats rs;
     reserveStats(rs);
-    Con_Printf("brushes: %d of %d (slots %d of %d at most, %.1f MB; models' room %d; grown %d times, %.0f ms)\n",
-               count(),
-               capacity(),
-               rs.slots,
-               rs.maxSlots,
-               static_cast<double>(rs.slots) * rs.slotBytes / 1048576.0,
-               rs.modelRoom,
-               rs.grown,
-               rs.grownMs);
+    Con_Printf(
+        "brushes: %d of %d (slots %d of %d at most, %.1f MB; models' room %d; grown %d times, %.0f ms; the last: "
+        "rebuild %.1f, slots %.1f)\n",
+        count(),
+        capacity(),
+        rs.slots,
+        rs.maxSlots,
+        static_cast<double>(rs.slots) * rs.slotBytes / 1048576.0,
+        rs.modelRoom,
+        rs.grown,
+        rs.grownMs,
+        registry.grownRebuildMs,
+        registry.grownSlotsMs);
     forEach([](const Brush& b)
     {
         glm::dvec3   lo, hi;
