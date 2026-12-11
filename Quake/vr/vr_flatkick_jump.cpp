@@ -338,8 +338,9 @@ void finish()
     // kicks (his words 2026-12-03: "my leg should be extended for the duration that I'm in the air ... retracted as I'm
     // touching the ground and if I hit an enemy during any moment where the leg is extended, that should count as a
     // jump kick and at that point it should retract automatically"; vr_flat_kick_jump_hold).
-    const Blow& h = t.blows[hitKick];
-    for (const Blow* b : {&g, &j, &h})
+    const Blow&       h        = t.blows[hitKick];
+    const Blow* const blows[3] = {&g, &j, &h}; // (an array: no std::initializer_list in a unity group without it)
+    for (const Blow* b : blows)
     {
         const char* name = b == &g ? "ground" : b == &j ? "jumping" : "jumping, the grunt met";
         Con_Printf(
