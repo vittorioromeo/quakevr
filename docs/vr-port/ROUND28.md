@@ -2720,3 +2720,51 @@ geometry" where it hit.
 - Tests: geomodrender 29/0 (with the bridge case), geomodx 26/0, geomodsave 37/0, geomodwater 13/0, geomodprotect 4/0,
   mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
   its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
+
+## questbugs: ad_tears floods on the Quest; a destroyed map's groups out of the depth pre-pass; blob shadows' group traces (branch agent/questbugs, 2026-12-11)
+
+perfnight_quest's leads (its ROUND28 section, gemrev_rope_next): ad_tears never flooded on the Quest; his destroyed e1m1
+save GPU-bound at 31 fps; blob shadows 2.2 ms there. Release APKs, Quest 3 prox_close, his Custom preset; scripts
+`scratch/qb_*` (perfnight_quest's, renamed), `qb_mkcfg.py` (the console files).
+
+- **ad_tears' flood (fixed)**: not a renderer, float or cache difference -- the flood's working out (geomodwater's job
+  on the pool) never ran. `vr_geomod_water why` (new: update's gates, then a working out at once and what it met) on the
+  Quest after the blast: `job=1 ready=0 builds=0`; the job run at once found the same flood as the PC (888 cells, hash
+  ef9d3b0f, level 2392). `vr_jobs_info` then: 5 of 5 workers busy with the navmesh's size classes (vr_nav.cpp
+  buildClass) for 12-17 s and 320 helpers queued: ad_tears' navmesh is built at the load on the Quest (no cache for it)
+  and holds the pool past 20 s; e1m1's comes from the cache. Now a working out no worker took in 0.25 s
+  (`jobWaitMax`) runs on the main thread (Future::get runs it when nobody started it; ~3 ms there). Quest, APK B: settle
+  5/0 at the first check, the PC's hash. Check: geomodwater_test.sh's e2m1 case starts with `vr_geomodwater_test busy`
+  (every worker spun until settle lets go): red with the old wait (settle 1/4), green now.
+- **His destroyed e1m1 (4106 pieces, 52k triangles: world 4015 pieces 25061 faces 51729 tris, bedrock 8, core 56;
+  `vr_brush_groups kinds`)**: `vr_debug_group_draw` (Debug cvar, bits) on the Quest, one launch, 2 s windows:
+
+  | (frame / GPU, VrApi App) | fps | GPU ms |
+  |---|---|---|
+  | as it was | 31.0 | 31.4 |
+  | groups out of the depth pre-pass (1) | 53.2 | 18.1 |
+  | groups out of the shading pass (8) | 56.3 | 17.0 |
+  | every other group out of both (4) | 31.0 | 31.4 |
+  | groups past the view's PVS out (2) | 30.9 | 31.6 |
+  | texture arrays off (16) | 32.8 | (App 24.9) |
+  | `vr_stereo_single 1` | 14.4 | 68.6 |
+
+  Half the groups cost what all do: not their triangles, nor PVS culling (a 512-unit cell's box meets visible leaves);
+  a cost of the groups being in both passes. **Changed**: under the ES profile the groups stay out of the depth
+  pre-pass (VR_GroupDrawSkip stage 1; R_AddBModelPassCalls): the shading pass writes the same depth (opaque, test and
+  writes on), so the image is the same -- PC -glescompat screenshots before/after differ by fewer pixels (2590) than two
+  runs of the same build (4778). `vr_debug_group_draw 32` puts them back (A/B). Why the pre-pass with them is ~13 ms on
+  the Adreno is not found (not geometry: an LRZ or merge-plan effect is the guess; next: vr_debug_lrz_probe 7 and the
+  arrays' `same` plan check with groups in both passes). Not A/B'd as its own APK on the Quest (the bit's run above is it).
+- **Blob shadows (fixed)**: worldtrace::withBrushEntities traced every group entity's merged hull after mapLine's carved
+  trace had met the same pieces; groups skipped now (geomodnet::worldTraceMeetsPieces: not with the test's
+  `vr_geomod_net predict 0` replica). Quest, his save, APKs A,B,A,B: CPU busy 16.6/17.0 -> 13.4/13.5 ms, "models" 4.1-4.3 ->
+  1.9 (still GPU-bound there: 31 fps either way before the pre-pass change).
+- **Not done**: wound paint's GPU spikes (up to 9.7 ms, e1m1 fight) -- not looked at (out of this task's budget);
+  ad_tears' navmesh holding the pool for 20 s on the Quest (other pool work waits too: relight, Steam Audio's rebuild).
+- **Tests (PC)**: geomodwater 14/0 (with the busy case), gles_render 16/5 (the 5 known), geomodbatch 5/0, geomodrender 29/0,
+  geomodx 26/0, mp_geomod 30/0, mp_geomodwater 10/0; run_baseline --targeted: animsmooth, reload_magcollide, agrunt_76,
+  reload, teleporter_edges PASS. permdecal_test printed no verdict line here (not checked).
+- **Headset**: his APK back (md5 4c7d22cd), data and cache back (1186 files as before, cache 7b5c28b1), his three e1m1
+  autosaves rewritten by the launches put back, two new ad_tears autosaves parked; md5s equal but the app's log
+  rotation. Parked: `/data/local/tmp/questbugs_parked`. Lock released; automation_disable sent.
