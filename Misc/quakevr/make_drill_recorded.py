@@ -199,7 +199,7 @@ def main():
     k = int(0.4 * RATE)
     w = np.linspace(0.0, 1.0, k)
     st[-k:] = st[-k:] * np.cos(w * np.pi / 2) + tail[:k] * np.sin(w * np.pi / 2)
-    start = fades(np.concatenate([st, tail[k:]]), 0.01, 0.25)
+    start = fades(np.concatenate([st, tail[k:]]), 0.01, 0.6)  # (the client's idle comes in over its last 0.6 s: vr_drillsnd_start_delay 5.2)
 
     # The stop: 637387's spin down (0-3.4 s), the last of it dying away.
     stop = shape(cut(src, 637387, 0.0, 3.6, m), lows=6.0, highs=-3.0)

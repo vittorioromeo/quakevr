@@ -49,9 +49,9 @@ bool drillCutHand = false; // VR_Chainsaw_Cut's hand holds the drill (its damage
 }
 // The drill's sound of the recorded set (`fresh`, under vr/drill/), or of the old one (string literals: the engine
 // keeps the pointer).
-[[nodiscard]] Str drillSound (const char* fresh, const char* old)
+[[nodiscard]] game::Str drillSound (const char* fresh, const char* old)
 {
-	return Str::engine (drillOldSounds () ? old : fresh);
+	return game::Str::engine (drillOldSounds () ? old : fresh);
 }
 namespace fld
 {

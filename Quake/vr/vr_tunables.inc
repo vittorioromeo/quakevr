@@ -4039,7 +4039,7 @@ QVR_TUNABLE(vr_drillsnd_spinup, "0.35") // drillsound: Seconds the bit takes to 
 QVR_TUNABLE(vr_drillsnd_spindown, "0.8") // drillsound: Seconds it takes to spin back down to the idle (the trigger let go).
 QVR_TUNABLE(vr_drillsnd_attack, "0.06") // drillsound: Seconds the grind takes to come in as the bit meets a wall (and to cross to another material).
 QVR_TUNABLE(vr_drillsnd_release, "0.3") // drillsound: Seconds the grind takes to die away once the bit leaves the wall.
-QVR_TUNABLE(vr_drillsnd_start_delay, "4.3") // drillsound: Seconds after the motor starts before the idle loop takes over from the start's sound (at once once the trigger runs the bit).
+QVR_TUNABLE(vr_drillsnd_start_delay, "5.2") // drillsound: Seconds after the motor starts before the idle loop takes over from the start's sound (at once once the trigger runs the bit).
 QVR_TUNABLE(vr_drillsnd_attn, "0.8") // drillsound: Another player's drill: its sounds' attenuation (Quake's 1 normal; less: heard farther).
 // Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
 // a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
