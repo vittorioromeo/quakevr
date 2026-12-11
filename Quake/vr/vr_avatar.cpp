@@ -2943,9 +2943,26 @@ namespace
     }
     return out;
 }
+
+// (swimpouch) The trunk solved with `untilt` degrees of the body's pitch taken out (0: as drawn).
+[[nodiscard]] Torso untiltedTorso(const hands::State& s, float untilt)
+{
+    if (untilt == 0.f)
+    {
+        return torso(s);
+    }
+    const float angle = bodyPitch.angle;
+    bodyPitch.angle   = angle - untilt;
+    const Torso t     = torso(s);
+    bodyPitch.angle   = angle;
+    return t;
+}
 } // namespace
 
-Follower::Follower(const hands::State& s) : now(torso(drawnLean(s))), ref(torso(standing(s), false))
+Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
+    now(untiltedTorso(drawnLean(s), untilt)),
+    ref(torso(standing(s), false)),
+    legsOff(za::clamp(legsLeftOut, 0.f, 1.f))
 {
     // (beltgear, his decision 2026-12-07: in flat-screen play the pouch and the chest holsters stay on the belt and follow
     // its motions) Once your flat-screen body is posed from this state, the trunk as drawn: pose() eases the walk's trunk
@@ -3005,7 +3022,8 @@ bool Follower::thigh(int side, ThighMotion& out) const
     // belt (out.sliding: onBothThighs).
     // (ropes8b, his flat note 2026-11-23: climbing a rope the guns stood out in front of the hips, turned with the thighs
     // wrapped round it) Climbing (a rope, a pole, a ledge: the climbing pose's weight) likewise: the gear stays on the hips.
-    if (const float lie = za::max(bodyPitch.lying, posed.climb); lie > 0.f)
+    // (swimpouch) Swimming, with the gear upright (legsOff): the real belt does not kick with the drawn legs.
+    if (const float lie = za::max(za::max(bodyPitch.lying, posed.climb), legsOff); lie > 0.f)
     {
         const glm::quat q = glm::normalize(glm::quat_cast(out.turn));
         out.turn          = glm::mat3_cast(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, q, 1.f - za::min(1.f, lie)));

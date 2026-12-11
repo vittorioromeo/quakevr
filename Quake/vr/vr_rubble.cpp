@@ -29,6 +29,7 @@
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
@@ -433,6 +434,13 @@ void addToScene(Chunk& c)
 }
 
 } // namespace
+
+int countFor(const char* texture, const float radius)
+{
+    const double times = static_cast<double>(vr_geomod_rubble_amount.value) *
+                         static_cast<double>(za::max(geomodtex::marksOf(texture).debris, 0.f));
+    return static_cast<int>(za::clamp(static_cast<double>(radius) / 3.3 * times, 0.0, 32.0) + 0.5);
+}
 
 void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, int count, za::U32 seed)
 {

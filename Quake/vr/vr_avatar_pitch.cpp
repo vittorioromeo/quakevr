@@ -18,8 +18,10 @@
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_climb.hpp"
 #include <glm/vec3.hpp>
@@ -88,6 +90,25 @@ float swimPitchTarget(const SwimPitchIn& in)
         share = geom::smoothstep(in.ledgeRange * 0.35f, in.ledgeRange, in.ledgeDist);
     }
     return CLAMP(0.f, in.angle, 80.f) * share * (1.f - CLAMP(0.f, in.climb, 1.f));
+}
+
+void easeGearUpright(BodyPitch& p, bool on, float dt)
+{
+    const float target = on ? 1.f : 0.f;
+    const float time   = on ? vr_gear_swim_upright_in.value : vr_gear_swim_upright_out.value;
+    if (time <= 0.f)
+    {
+        p.gearUpright     = target;
+        p.gearUprightRate = 0.f;
+        return;
+    }
+    geom::easeCritical(p.gearUpright, p.gearUprightRate, target, CLAMP(0.05f, time, 3.f), dt);
+    if (za::abs(p.gearUpright - target) < 1e-4f && za::abs(p.gearUprightRate) < 1e-3f)
+    {
+        p.gearUpright     = target; // settled: exactly there
+        p.gearUprightRate = 0.f;
+    }
+    p.gearUpright = CLAMP(0.f, p.gearUpright, 1.f);
 }
 
 float pronePitchTarget(float most, float drop, float torso, float torsoBack)
@@ -585,11 +606,13 @@ void updateBodyPitch(const hands::State& s, float dt)
         p.source     = PitchSource::Prone;
         p.easeTime   = CLAMP(0.1f, vr_prone_body_time.value, 3.f);
         p.lyingFrom  = 1.f;
+        p.swimFrom   = 0.f;
         p.lyingAngle = za::max(glm::mix(30.f, 5.f, back), p.target);
     }
     else if (swimming)
     {
         p.lyingFrom = 0.f;
+        p.swimFrom  = 1.f;
     }
     else if (p.lyingFrom > 0.f)
     {
@@ -613,6 +636,7 @@ void updateBodyPitch(const hands::State& s, float dt)
         p.slidingFrom  = 1.f;
         p.slidingAngle = za::max(10.f, -p.target);
         p.lyingFrom    = 0.f;
+        p.swimFrom     = 0.f;
     }
     else if (p.slidingFrom > 0.f)
     {
@@ -632,8 +656,10 @@ void updateBodyPitch(const hands::State& s, float dt)
         p.source   = PitchSource::Mantle;
         p.easeTime = 0.12f;
         p.legs     = 0.5f;
+        p.swimFrom = 0.f;
     }
     easePitch(p.angle, p.rate, p.target, p.easeTime, dt);
+    easeGearUpright(p, p.swimFrom > 0.f, dt);
     // (Sliding's share: its own spring, on the angle's clock -- BodyPitch::sliding.)
     easePitch(p.slidingShare, p.slidingRate, p.source == PitchSource::Slide ? 1.f : 0.f, p.easeTime, dt);
     if (p.target == 0.f && za::abs(p.angle) < 0.01f && za::abs(p.rate) < 0.01f)
@@ -642,6 +668,7 @@ void updateBodyPitch(const hands::State& s, float dt)
         p.lyingFrom      = 0.f;
         p.slidingFrom    = 0.f;
         p.slidingShare = p.slidingRate = 0.f;
+        p.swimFrom                     = 0.f; // (the gear's upright share eases out from the next frame)
     }
     p.lying   = p.lyingFrom * CLAMP(0.f, p.angle / p.lyingAngle, 1.f);
     p.sliding = p.slidingFrom * CLAMP(0.f, p.slidingShare, 1.f);
@@ -687,6 +714,70 @@ bool slideIn()
 float ownPitchAngle()
 {
     return detail::bodyPitch.angle;
+}
+
+float gearSwimUntilt()
+{
+    using detail::bodyPitch;
+    if (vr_gear_swim_upright.value == 0.f || posingOther() || localFlat() || bodyPitch.angle <= 0.f)
+    {
+        return 0.f;
+    }
+    return bodyPitch.angle * bodyPitch.gearUpright * CLAMP(0.f, vr_gear_swim_upright_share.value, 1.f);
+}
+
+float gearSwimLegsOff()
+{
+    using detail::bodyPitch;
+    if (vr_gear_swim_upright.value == 0.f || posingOther() || localFlat())
+    {
+        return 0.f;
+    }
+    return bodyPitch.gearUpright * CLAMP(0.f, vr_gear_swim_upright_legs.value, 1.f);
+}
+
+void gearUprightEase(float& share, float& rate, bool on, float dt)
+{
+    detail::BodyPitch p;
+    p.gearUpright     = share;
+    p.gearUprightRate = rate;
+    detail::easeGearUpright(p, on, dt);
+    share = p.gearUpright;
+    rate  = p.gearUprightRate;
+}
+
+SwimTiltProbe::SwimTiltProbe(float angle, float upright)
+{
+    detail::BodyPitch& p = detail::bodyPitch;
+    saved[0]             = p.angle;
+    saved[1]             = p.rate;
+    saved[2]             = p.swimFrom;
+    saved[3]             = p.gearUpright;
+    saved[4]             = p.gearUprightRate;
+    saved[5]             = p.lying;
+    saved[6]             = p.sliding;
+    source               = static_cast<int>(p.source);
+    p.angle              = angle;
+    p.rate               = 0.f;
+    p.swimFrom           = 1.f;
+    p.gearUpright        = upright;
+    p.gearUprightRate    = 0.f;
+    p.lying              = 0.f;
+    p.sliding            = 0.f;
+    p.source             = detail::PitchSource::Swim;
+}
+
+SwimTiltProbe::~SwimTiltProbe()
+{
+    detail::BodyPitch& p = detail::bodyPitch;
+    p.angle              = saved[0];
+    p.rate               = saved[1];
+    p.swimFrom           = saved[2];
+    p.gearUpright        = saved[3];
+    p.gearUprightRate    = saved[4];
+    p.lying              = saved[5];
+    p.sliding            = saved[6];
+    p.source             = static_cast<detail::PitchSource>(source);
 }
 
 } // namespace qvr::avatar

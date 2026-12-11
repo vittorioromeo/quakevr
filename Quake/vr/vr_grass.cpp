@@ -3175,7 +3175,7 @@ void aimRowsApply()
 
 // Once a frame, once the page was shown: with the menu closed the world face under the aim is picked (kept while the
 // menu is open); a new texture's mark loads the rows, a row changed marks the texture.
-void aimFrame()
+void aimPick()
 {
     AimTarget& a = state.aim;
     if (!a.wanted || a.frame == host_framecount || !cl.worldmodel)
@@ -7180,7 +7180,7 @@ void draw()
         return;
     }
 
-    aimFrame(); // (Debug > Grass > Texture Marks: a mark changed rebuilds below, this frame)
+    aimPick(); // (Debug > Grass > Texture Marks: a mark changed rebuilds below, this frame)
     const float wantedDensity = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
     if (state.builtModel != cl.worldmodel || state.builtWorldGen != worldGeneration() ||
         za::fabs(state.builtDensity - wantedDensity) > 0.01f || !sameShape(state.builtShape, buildShape()))
@@ -7371,22 +7371,41 @@ void draw()
     state.lastDrawMs         = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
+void aimFrame()
+{
+    aimPick();
+}
+
+const char* aimedTexture()
+{
+    state.aim.wanted = true;
+    return state.aim.valid ? state.aim.name : nullptr;
+}
+
+void setAimTestRay(const bool on, const glm::vec3& from, const glm::vec3& dir)
+{
+    state.aim.testRay  = on;
+    state.aim.wanted   = true;
+    state.aim.testFrom = from;
+    state.aim.testDir  = dir;
+}
+
 const char* marksPageLine(const int line)
 {
     AimTarget& a = state.aim;
     a.wanted     = true;
     if (line == 0)
     {
-        if (vr_grass.value == 0.f)
-        {
-            return "Grass is off: turn it on to mark textures.";
-        }
         if (!a.valid)
         {
-            return vrActive() ? "Close the menu, point your hand at a floor, reopen."
-                              : "Close the menu, aim the crosshair at a floor, reopen.";
+            return vrActive() ? "Close the menu, point your hand at a floor or wall, reopen."
+                              : "Close the menu, aim the crosshair at a floor or wall, reopen.";
         }
-        return va("Texture: %s%s", a.name, a.up < 0.7f ? " (a wall: floors only)" : "");
+        return va("Texture: %s%s",
+                  a.name,
+                  vr_grass.value == 0.f ? " (grass off)"
+                  : a.up < 0.7f         ? " (a wall: no grass)"
+                                        : "");
     }
     if (!a.valid)
     {
