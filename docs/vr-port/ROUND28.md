@@ -2368,3 +2368,52 @@ a launch then never gets a frame); budget, vrstart, his save, floods and Steam A
   launches put back from the backup (md5-equal, 1081 save/config files); the app's own log rotation replaced five old
   log folders (2026-12-10) with this night's. Parked: `/data/local/tmp/questnight_parked`. Scripts:
   `scratch/qn_*.sh` (qn_session: prox_close / automation_disable round every run).
+
+## perfnight_pc: the PC profiled in 13 scenarios; the brush reserve's growth 30% shorter (branch agent/perfnight_pc, 2026-12-11)
+
+Release ThinLTO, exclusive, fixed frames at 90 Hz with real-time pacing, origin/next 56399a3497. VR: mock eyes 2688x2880.
+Flat: 2560x1440. One run each, plain then with `vr_profile 1` (the scope tree). Driver: `scratch/pn_bench.sh`
+(qvrbench scripts, `PN_EXES` interleaves exes ABBA). New scenario: `geomod_e1m1_10` (destruction on, 10 rockets).
+
+| scenario (VR unless flat) | CPU busy avg/p99 | GPU eyes avg/p99 | worst frame | top GPU | top CPU work |
+|---|---|---|---|---|---|
+| play_vrstart_walk | 2.86/7.67 | 4.33/5.06 | 9.6 | sun volume 1.75, world 1.06 | alias 0.20, shadow alias 0.16 |
+| play_e1m1_fight | 4.09/6.34 | 2.51/3.07 | 8.1 | world 1.24, water 0.28 | quakec 0.31 |
+| nav_hunt_e1m1_3x | 6.66/8.39 | 3.99/5.31 | 21.2 | world 1.44, haze 0.57, alias 0.52 | quakec 1.03, shadow alias 0.50, armed arms 0.44 |
+| fight_ad_sepulcher | 5.22/7.36 | 3.30/4.70 | 12.6 | world 1.24, sun volume 0.74 | quakec 0.31 |
+| fight_ad_tears | 4.87/7.94 | 2.97/4.01 | 56.0 | world 1.17 | quakec 0.42 |
+| fight_ad_crucial | 4.27/6.45 | 2.83/3.92 | 18.2 | world 1.00, haze 0.26 | quakec 0.97 |
+| combat_48 | 8.84/10.67 | 6.36/8.70 | 11.5 | sun volume 1.74, world 1.66, alias 1.57 | alias 0.83, quakec 0.59, armed arms 0.47, grass bends 0.39 |
+| gore_blast_crowd_32 | 8.34/13.33 | 5.60/8.92 | 24.5 | sun volume 1.75, world 1.44, alias 0.97 | alias 0.96, box3d step 0.45, grass bends 0.30 |
+| mp_bots8 | 3.06/6.73 | 2.05/2.95 | 14.3 | world 0.97 | quakec 0.32, alias 0.31 |
+| geomod_e1m1_10 | 2.64/4.07 | 1.95/2.43 | 11.7 | world 1.05 | (see below: the rockets did not fire in this run) |
+| play_e1m1_fight_flat | 2.18/3.32 | 3D 0.46 | 11.4 | world 0.16 | quakec 0.32 |
+| fly_ad_sepulcher_flat | 2.40/6.19 | 3D 0.40 | 38.7 | world 0.11 | quakec 0.20 |
+
+"CPU busy" in the fights includes a wait for the GPU fence inside `screen` (2-4 ms of it: the mock does not pace, so
+the CPU waits on the GPU there). The CPU work is closer to busy minus `screen`'s own time. Every scenario holds 90 Hz on
+this PC.
+
+**Top costs, ranked for VR:** (1) the sun volume's march (`amb sun volume`, vr_amb_sunvol.cpp: up to 32 samples a
+pixel, two octaves of value noise on every lit one): 1.75 ms of GPU in the hub and the firing range, 0.74 on
+ad_sepulcher. (2) world+brush GPU 1.0-1.7 everywhere. (3) alias GPU 1.0-1.6 in the big fights. (4) the brush reserve's
+growth, a 56-148 ms frame 5 times a destroyed map (fixed in part, below). (5) QuakeC 0.3-1.0 ms CPU. (6) alias CPU and
+shadow alias draws, 0.5-1.0. (7) heat haze 0.26-0.57 GPU. (8) relink: armed arms 0.44-0.47 CPU. (9) grass bends
+0.3-0.4 CPU (firing range). (10) box3d step 0.45 (gore). Hitches: ad_tears 56 ms and ad_sepulcher flat 38.7 ms
+(one each, not chased), gore_blast 10 frames over 14 ms.
+
+- **Fixed: the reserve's growth** (vr_brushes.cpp grow, r_brush.c GL_BuildLightmaps): a growth keeps the lightmap's
+  and lux's rows it had (the same row of blocks: they are the new texture's first rows) instead of filling every lit
+  surface again. vrstart, 300 rockets, ABBA: the 5 growths 416/390 -> 277/285 ms; the last 142 -> ~100 ms. Proof
+  (developer 2 fills as before and compares): 0 differing texels in 3 of the 5 growths, 40-252 of 3-10 M in the other
+  two. The kept rows are the light on screen just before. A fill from the samples differs at a few texels, probably
+  ones a carve relit. Developer 1 prints each growth's steps; `vr_brush_list` prints the last one's.
+- **Tried, dropped:** the slots' writes batched (one write a buffer, the lightmap's rows in one): no faster (391/394 ->
+  420/421 ms). The GL calls were not the cost; the data was.
+- **Not fixed (proposals):** the sun volume at half resolution, or its noise from a 3D texture: either changes the
+  dust's pattern, so it is his call. The growth's remaining steps (the whole lightmap upload, GL_PackLitSurfaces, the
+  vertex and mark buffers) need the world's lightmap coordinates independent of the texture's height before a GPU-side
+  copy can replace them. HDR + DLSS + FG in flat was not measured: the bench's flat mode is `vr_enabled 0`, and DLSS
+  needs `-flatscreenmode` (`PN_XA=-flatscreenmode` added to the driver, not run). `geomod_e1m1_10` now arms its
+  rockets (impulse 9 + soakcheck); its baseline row above ran before that fix.
+- **Tests** (merged with origin/next): worldrelight 8/0, geomodrender 26/0, permdecal PASS.
