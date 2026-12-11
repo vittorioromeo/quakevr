@@ -2851,6 +2851,45 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
 
+## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
+
+His words (flat session 2026-12-11): "some cobwebs are a bit too stretched and they look ... pixelated ... slightly more
+high res, like less pixelated... especially the stretched ones, like the horizontal cobwebs".
+
+- **Cause:** every web mapped one 64 x 64 picture of its kind over its whole shape, whatever its size. A corner web
+  (60..95 units across) came out at about 0.6..0.8 texels a unit across but 1..3.5 down, so its pixels were wide and flat.
+  A beam-gap sheet (10..66 units wide, 6..20 deep) had 64 texels squeezed into its depth (about 1 a unit across, 3..10
+  down), so its threads looked smeared sideways. Door-frame fans (12..28 units) were the finest, at 2..5 a unit.
+- **Now** (`vr_amb_webs.cpp`, `mapUv`, `paintAtlas`): the atlas holds each kind drawn at several sizes. That is 7 full
+  webs (spokes 23..180 px), one 64 x 64 door-frame fan and 6 x 6 sheets (34..192 px across, 12..68 down) plus the fly
+  speck, shelf-packed at compile time (`layAtlas`, 1024 x 592). A web gets the picture its size needs at
+  `vr_amb_webs_texels` (3) texels a unit, mapped with the same scale in both directions:
+  - corners: a piece of the smallest full web that reaches its corners, round its centroid (the walls and the ceiling
+    cut its spokes, as before);
+  - door frames: unchanged (his verdict on the first before/after: their old look kept). The old 64 x 64 fan, drawn
+    pixel for pixel as before (`paintOldFan` replays the old atlas's random stream), over the whole web with the old
+    uvs (2..5 texels a unit);
+  - sheets: the width nearest its own and the depth nearest its own at that scale, whole, so the threads still end on
+    both beams (the error is at most ~19% per axis).
+  The pictures are drawn in world terms: spiral turns 3..4.5 units apart, sheet threads about 3,
+  so a big web has more turns, not fatter ones. A web bigger than the largest picture covers uses it at a lower
+  density. Loose cut pieces take their scrap at the same scale (`Piece::du`).
+- **Why 3, not the world's 1:** at 1..1.5 the door webs (the finest before) turned into a few blocks and the beam
+  sheets into a smeared band. At 3 the corners are about 4x finer than before and the beam sheets 3x finer across.
+  The texels are square on corners and beam gaps. A tunable (Debug > Tunables > Graphics >
+  Ambient - Cobwebs > Texture Detail, 0.5..4); a change redraws the atlas and rebuilds the webs (placementKey).
+- **Cost:** VRAM 3.19 MB for the webs in all (the atlas 1024 x 592 RGBA8 with mips, about 3.2 MB; before 256 x 64,
+  85 KB). Still one draw, the same vertices (e1m2: 8 drawn, 480 vertices, CPU 0.014 ms a frame).
+  Possible saving: RG8 with a swizzle (grey, alpha) would halve it (not done: GLES's
+  RGBA-only upload path in gl_texmgr.c would need checking on the Quest).
+- **Debug:** `vr_amb_webs_atlas` (Debug > Ambient > Cobwebs: Write the Texture) writes webs_atlas.png to the game
+  folder. `CELL_SPECK` is now 0 (vr_amb_flies.cpp reads it by name).
+- **Before/after:** `scratch/cobwebres_before_after2.png` in the tree (the first round's: `..._after.png`) (flat, fov 60, brightened 2.2x: an e1m2 corner web,
+  vrstart's beam gap, vrstart's door frame; `scratch/cobweb_shots.sh <tag>` takes them).
+- **Tests:** vr_amb_webs_test 31/1, the same one failing on origin/next 078c2d700e too (the hand's crowbar swung
+  through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
+  vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
+  build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
 ## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
 
 His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
