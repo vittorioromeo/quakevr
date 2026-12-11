@@ -316,6 +316,7 @@
 #include "vr_worldrelight.hpp"
 #include "vr_lightfixtures.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
@@ -2720,6 +2721,7 @@ extern "C" void VR_Init()
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
     geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
     geomodwater::registerCommands();     // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)

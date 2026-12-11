@@ -65,6 +65,7 @@
 #include "vr_emissive.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_fatigue.hpp"
@@ -8023,6 +8024,7 @@ extern "C" void VR_SetupViewEntities()
             QVR_PROFILE("rubble");
             rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
+        geomodtex::rowsFrame();    // Debug > Grass > Texture Marks: the aim (grass on or off) and its Destruction rows
         geomodnet::addToScene();   // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         geomodwater::addToScene(); // the floods' surfaces (vr_geomod_water.cpp)
         fireparticles::frame();

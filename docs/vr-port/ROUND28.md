@@ -3539,3 +3539,84 @@ in those test bores); the craters merge theirs. The simplify question (coalescin
   batch's 9/1 ("hand only, the forearm: over 0.2") did not reproduce on either: a batch-only flake, not the drill's.
 - **Tests:** drill_test vr/flat/save 20/0, mp_drill 12/0, relcheck passed. drill_test.sh: DRILL_RUN (run.sh options:
   `--exclusive`, `--lto`).
+
+## texmarksmat: Texture Marks set a texture's destruction material and multipliers (branch agent/texmarksmat, 2026-12-11)
+
+His request: "expand the functionality of the current "Texture Marks" menu so that we can also tweak per-texture
+material and multipliers related to destruction."
+
+- **Where it was:** Debug > Grass > Texture Marks (vr_menu_debug.inc pageGrassMarks): the texture under your aim (VR the
+  main hand's laser, flat the crosshair, picked with the menu closed: vr_grass.cpp aimPick), its grass mark rows,
+  written to quakevr/grass_textures.txt. The aim only ran inside the grass's draw (grass off: no aim) and only read
+  floors for the grass; it now also runs from the view's effects each frame (`grass::aimFrame`, grass on or off) and the
+  page's first line names walls too ("(a wall: no grass)", "(grass off)").
+- **What geomod scaled per material before (found):** the crater's radius (blastcarve::materialScale, the
+  vr_blastmat_<material> cvars, Materials Matter), the inside a crater shows (geomod_insides.txt's `material` rules), a
+  blown-off door's density (geomoddoors materialDensity). The rubble's amount was one global (vr_geomod_rubble_amount);
+  no carve sound depends on the material (rubble is silent; door pieces sound by physsound's own table); no separate
+  "resistance" existed (the radius is linear in damage).
+- **New: the page's Destruction section** (vr_geomodtex.cpp): Material (Auto = its name's / Plain / Metal / Stone /
+  Brick / Rock / Wood / Dirt), Crater Size, Resistance, Rubble, Door Weight (each x1 by default, on top of its
+  material's), Destruction Back to Its Material's, Reload the Destruction File, and three lines of effective values:
+  "Breaks as wood (marked; name: metal)", "Crater x1.50 = wood 1.00 x 1.50 / 1.00" (the same blast's crater: the
+  material's multiplier x size / resistance), "Inside wood, rubble x0.50, door x2.00" (rubble: Rubble Amount x the
+  mark; door: its density multiple), then the file. A row changed is applied and written at once; the next carve uses it.
+- **How each applies:** the material is `blastcarve::materialOf` (a mark wins over the name patterns: crater size,
+  inside, door weight all follow; `namedMaterial` is the old pattern read). An explicit material also skips
+  geomod_insides.txt's texture globs (the marked material's rule applies). Resistance divides the damage before the
+  minimum-radius test (a weak blast may carve nothing), size scales the crater after it (vr_blastcarve.cpp blast; both
+  only with Materials Matter on, as every material multiplier). Rubble: `rubble::countFor` (one helper for the host's
+  and the remote client's throw). Door weight: `geomoddoors::textureDensity`.
+- **The file:** quakevr/data/geomod_textures.txt (vr_geomod_tex_file), shipped with only its header comment: one line a
+  texture, sorted, only what is set, LF, e.g. `tech08_1 material wood size 1.50 debris 0.50`. Read at each map's load
+  (geomod::prepareRock) and by vr_geomod_tex_reload; console: `vr_geomod_tex <texture> [material m|auto] [size x]
+  [resist x] [debris x] [weight x]` (no keys: prints), `vr_geomod_tex_reset [texture]`. The table is fixed (512) and
+  append-only in play, so a carve's worker reading a texture's material never sees an entry move.
+- **MP:** the file ships, so host and clients read the same marks. A crater's radius is the host's (in the cut's record),
+  so size/resistance edits are live for everyone; rubble and insides are each client's own reading: a host's live edit
+  reaches a client at its next map (or vr_geomod_tex_reload); meanwhile a carve whose inside differs is taken as the
+  host made it (geomodnet's checksum fallback, as any mismatch). Not replicated live (a debug tool; noted, not built).
+- **Also:** `files::quakevrWritePath` (vr_files.hpp): the one "quakevr/ in the last base folder that has one" path,
+  replacing five copies (grass marks, moss marks, humlook, armour data, reloads).
+- **Tests:** `Misc/quakevr/geomodtex_test.sh` (vr_geomodx_test texmat / texmatrows / texmatcheck, its own file
+  data/geomod_textures_test.txt): the page's rows on wall A (aimed by a test ray) set it to wood (or stone), size 1.5,
+  rubble 0, door weight 2: the file has the line, the page says "marked", a rocket's crater is the material's x1.5
+  (tech08_1: 60.00), no rubble from A, its inside wood, a door twice wood's weight; B (console) resistance 2: a 60
+  damage blast carves nothing, a 240 one half its crater (comp1_3 metal: 20.00); read back; reset drops A's line, keeps
+  B's; the rows on "Grass - Texture Marks", vr_menu_path_check vrcalibration 0 missing. 8/0 (texmatcheck 15/0).
+  geomodx 26/0, geomodsave 37/0, geomodrender 29/0, mp_geomod* 30+16+10+7+11 /0, targeted run_baseline 131 cases (agrunt_276
+  failed once: the known batched flake), ship_relcheck passed. menu_paths.txt regenerated. Flat screenshot:
+  qvr-kit/scratch/texmarksmat_menu.png.
+## insidesgrunge: the craters' wall insides darker, grungier, with deep relief of their own (branch agent/insidesgrunge, 2026-12-11)
+
+His words: the insides "are all too bright and clean, I would like them to be darker, grungier, with stronger reliefs
+(bumps/parallax)". Look change: his OK first (sheet `scratch/isg_contact_sheet.png` in the branch's tree).
+
+- **The art (vr_geomod_rock.cpp, still made at load, reproducible: hashes and noise only):** each inside now makes its
+  colour and its height together (`metalInside` ... `concreteInside`: `h` 0 the deepest, 1 the top). About 0.65-0.75 of
+  the old brightness, and grime over every one (`grimed`: dirt and soot settle in the hollows, blotches, `runs` stains
+  down the face -- its rows go down a wall). Metal: neutral grey steel (the palette's greys, browns and orange-browns;
+  the blue-grey row dropped), bowed and dented plates, deep seams, lips worn bare, rivets domed (12% gone: holes), rust
+  in pitted blotches and run down from the seams and the rivets, gouges. Wood: darker timber, splits deep, splinters
+  lifted, charred patches (alligatored), damp runs. Stone: fragments each a face slanted its own way, deep cracks,
+  chips, grey-green damp, rusty mineral runs. Brick: courses proud of deep mortar, broken rounded edges, fresh-clay
+  chips, soot, salt bloom on the joints. Concrete: aggregate standing out, spalls, hairline cracks, pores, rust and damp.
+  The bedrock and the core are as they were.
+- **The relief (the existing world normal-map path):** a built-in with heights gets its own normal map
+  (`makeRelief`: Sobel of `h` x the material's depth -- metal 4, wood 4, stone 7, brick 6, concrete 4 units -- height in
+  alpha, 255 the top), not one made from its paint's luminance (which gave ~1-2 units of noise, the seams and rivets
+  flat). Uploaded by `VR_LoadMadeReliefMap` (vr_normalmaps.cpp: NORMALMAP_AUTHORED | NORMALMAP_HEIGHTS, no FILE: drawn as
+  the world's made maps, vr_normalmap_strength and vr_parallax_depth -- one depth for the whole world, 2.5 by default;
+  a per-texture parallax depth would need a shader change: not done). No shader change: no GPU cost to measure (the same
+  RGBA8 128x128 map a made one is). GLES/Quest: the same path; the Standalone preset has vr_normalmaps 0 and vr_parallax 0
+  (Low's rows), so there the darker, grimier paint is what shows (its painted bevels and shadows kept for that).
+  A map loaded with normal maps off and then on gets the insides' maps at the next map's prepareRock.
+- **gl_texmgr.c:** an in-memory RGBA source (`source_file` "" with an offset) is copied before its reload: the upload
+  mipmaps RGBA in place, which would have spoiled the kept relief at the second vid_restart (checked: vid_restart keeps
+  the plates and rivets).
+- **Test aids:** `vr_geomodx_test insidesdump <file>` writes every built-in (colour, lit by its relief two ways,
+  heights) to a PNG in the game folder; tunable `vr_geomod_insides_force <inside>` (Debug tunables, "Geomod Insides
+  Force"; read at each map's load) makes every wall's inside that one -- the contact sheet's views (scratch
+  `isg_sheet.py`: e1m1 find spot 1, the same blast, far and close, flat, lit as in game, plus a mock-headset eye; the
+  "before" built from origin/next's art with the same tunable, `isg_mkbefore.py`).
+- **Tests:** geomodrender 29/0, geomodx 26/0 (menu path check 0 missing), geomodbatch 5/0, gles_render 16/5 (the known 5).

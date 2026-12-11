@@ -1,0 +1,8 @@
+// quakevr/data/geomod_textures.txt -- each texture's destruction marks (texmarksmat; Quake/vr/vr_geomodtex.hpp).
+// Written by Debug > Grass > Texture Marks (the texture you aim at: its Destruction rows) and vr_geomod_tex; read at
+// each map's load (and vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what
+// is set:
+//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
+// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);
+// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);
+// debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.

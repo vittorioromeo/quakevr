@@ -1494,10 +1494,39 @@ extern "C" void VR_LoadNormalMap(
                    Sys_DoubleTime() - t0);
 }
 
+/*
+=================
+VR_LoadMadeReliefMap -- a built-in world texture's normal map made by its maker from its own heights (geomodinsides'
+wall insides, vr_geomod_rock.cpp: the shapes the colours are painted from, deeper than their shading would make):
+`rgba` its normal (x along s, y up the rows) and its height in alpha (255 the surface, as an authored _norm's), drawn
+as the world's made maps are (vr_normalmap_strength, vr_parallax_depth: not NORMALMAP_FILE). Reloaded from `rgba`,
+which its maker keeps.
+=================
+*/
+extern "C" void VR_LoadMadeReliefMap(gltexture_t* glt, byte* rgba, int worldwidth)
+{
+    if (!glt || !rgba || !VR_NormalMaps() || TexMgr_NormalMap(glt) != TexMgr_NormalMap(NULL))
+        return;
+    const int size = static_cast<int>(glt->source_width * glt->source_height * 4);
+    const int mark = Hunk_LowMark();
+    byte*     copy = static_cast<byte*>(Hunk_Alloc(size)); // (the upload mipmaps it in place: `rgba` stays whole)
+    ZA_MEMCPY(copy, rgba, size);
+    TexMgr_LoadNormalMap(glt,
+                         NULL,
+                         glt->source_width,
+                         glt->source_height,
+                         SRC_RGBA,
+                         copy,
+                         "",
+                         reinterpret_cast<src_offset_t>(rgba),
+                         NORMALMAP_AUTHORED | NORMALMAP_HEIGHTS,
+                         worldwidth);
+    Hunk_FreeToLowMark(mark);
+}
 
 /*
 =================
-VR_NormalMapSource -- a world texture's RGBA image kept whole for its normal map (on the hunk: the upload mipmaps it in
+VR_NormalMapSource --a world texture's RGBA image kept whole for its normal map (on the hunk: the upload mipmaps it in
 place), when normal maps are made; else the image itself
 =================
 */
