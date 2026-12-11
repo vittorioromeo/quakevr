@@ -2821,6 +2821,35 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   (SDL_GetDefaultAudioInfo names the default).
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
+
+## grassunder: no grass blades poking up through floors, bridges or walls over the turf (branch agent/grassunder, 2026-12-11)
+
+- His words: grass spawning under other brushes pops its blades out (vrstart's wooden hut and bridges). Now a blade is
+  grown only with room over it: from 1 unit over its root (COVER_START), neither its line straight up along the floor's
+  normal for `vr_grass_cover` (1) of its height nor its line up there and out the way it splays by `vr_grass_cover_lean`
+  (0.25) of its height meets the world's hull 0 or a static brush model's. Tufts and grout weeds alike, kelp too (a pier
+  over the water). Props and other entities are never looked at: grass still grows under them.
+- Static brush models (`indexCovers`, once a build on the main thread): the entity lump's func_wall, func_illusionary,
+  func_door, func_door_secret, func_episodegate and func_bossgate with a `*N` model and no origin of their own (rotating
+  brushes are built round theirs), at the map's own placement (a door: where the map puts it), their bounds over the
+  grass's; traced from the submodel's hull 0 head node in the world's hull 0. Triggers, trains, plats and func_water are
+  not covers.
+- Cost: a tuft's box round all its blades' lines is walked down hull 0 once (`hullBoxNode`): in one open leaf and clear
+  of the covers' bounds, its blades need no lines (most turf); else each blade's two lines are traced from the node the
+  box straddles, not from the head (exact: the same blades). vrstart's whole map grown single-threaded (vr_grass_info,
+  developer 1; same build, cover 0/1 interleaved x3-4): 206-221 ms -> 263-293 ms (+~60 ms, +28%; the naive per-blade
+  traces from the head were +160 ms). The streamed chunks grow on the job pool, so a load's share is that over the cores.
+  vrstart leaves out 2707 of 243670 blades, e1m3 1602, start 133.
+- Both tunables are in the build's shape (changing one rebuilds the grass); rows on the grass tunables page
+  ("Cover: Room Over Blades", "Cover: Splay Room").
+- Tests: vr_grass_test now also loads vrstart (between start and e1m7) and checks on every map that no kept blade has
+  anything straight over it within 0.95 of its height (world or covers), and that vrstart leaves out at least 1500
+  (`COVER_TEST_LEAST`). 89/6: the 6 are e1m3's three bend checks ("the blade at the feet bends", "lies crushed", "the
+  blast's ring bends", each map visit), which fail the same with `vr_grass_cover 0` (not this change).
+  vr_grass_marks_test's "Grout height x2" no longer wants exactly the same weeds: doubled weeds need twice the room, so
+  start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
+- Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
+  after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
 ## geomodprotect2: protection hugs its door (e1m1's green armour wall breaks); Destructible World Extreme (branch agent/geomodprotect2, 2026-12-11)
 
 His flat session: "why there is a reinforced concrete wall where the green armor is ... I think there is a secret door on
