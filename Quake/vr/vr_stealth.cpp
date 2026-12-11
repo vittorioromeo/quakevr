@@ -27,6 +27,10 @@
 #include "glquake.h"
 #include "vr_engine_server.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_geomod.hpp"
+#include "vr_api_content.h" // (VR_GeomodFatPVS)
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "vr_hands.hpp"
 #include "vr_move.hpp"
 #include "vr_physsound.hpp"
@@ -197,6 +201,9 @@ ProfileScope profileScope;
     return true;
 }
 
+// (geomodtraces) PF_pvsvisible's PVS row opened through the carved world's boxes (VR_GeomodFatPVS): server thread.
+za::Vector<byte> pvsRow; // seat-shared: the server's builtin's scratch row (one server, its thread)
+
 } // namespace
 
 float lightAt(const glm::vec3& point)
@@ -301,7 +308,15 @@ void PF_pvsvisible()
     {
         return; // the same leaf, or b in the solid outside (a wall's inside): as seen
     }
-    const byte* pvs     = Mod_LeafPVS(la, sv.worldmodel);
+    const byte* pvs = Mod_LeafPVS(la, sv.worldmodel);
+    if (geomod::boxCount() > 0) // (geomodtraces: a monster sees through a carve's hole, as PF_checkclient's PVS)
+    {
+        const int bytes = (sv.worldmodel->numleafs + 7) >> 3;
+        pvsRow.resize(static_cast<za::SizeT>(bytes));
+        ZA_MEMCPY(pvsRow.data(), pvs, static_cast<za::SizeT>(bytes));
+        VR_GeomodFatPVS(va, pvsRow.data(), bytes, sv.worldmodel);
+        pvs = pvsRow.data();
+    }
     G_FLOAT(OFS_RETURN) = (pvs[l >> 3] & (1 << (l & 7))) ? 1.f : 0.f;
 }
 

@@ -23,6 +23,7 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_trace.hpp"
+#include "vr_api_runtime.h" // (VR_OnMainThread)
 #include "vr_units.hpp"
 #include "vr_water.hpp"
 #include "vr_ambient.hpp"
@@ -611,7 +612,9 @@ void teleportSplash(const glm::vec3& org)
             continue;
         }
         vec3_t v{q.x, q.y, q.z};
-        if (Mod_PointInLeaf(v, cl.worldmodel)->contents != CONTENTS_EMPTY)
+        // (geomodtraces: a carved-away ceiling open, on the main thread: the carved world's contents)
+        if ((VR_OnMainThread() ? worldtrace::clientContents(q) : Mod_PointInLeaf(v, cl.worldmodel)->contents) !=
+            CONTENTS_EMPTY)
         {
             return false;
         }

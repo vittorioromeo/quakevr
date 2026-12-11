@@ -3,6 +3,7 @@
 #include "vr_tips.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
+#include "vr_api_phys.h" // (VR_ClientCarvedLine)
 #include "vr_cvars.hpp"
 #include "vr_debris.hpp"
 #include <glm/vec3.hpp>
@@ -365,7 +366,10 @@ void markSeen(const char* key)
     trace_t         trace;
     ZA_MEMSET(&trace, 0, sizeof trace);
     trace.fraction = 1.f;
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, start, end, &trace);
+    if (!VR_ClientCarvedLine(start, end, &trace)) // (geomodtraces: a tip seen through a carve's hole)
+    {
+        SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, start, end, &trace);
+    }
     return trace.fraction >= 1.f && !trace.allsolid;
 }
 

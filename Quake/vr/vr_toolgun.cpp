@@ -92,6 +92,7 @@
 
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -115,6 +116,8 @@
 #include "vr_geom.hpp"
 #include "vr_trace.hpp"
 #include "vr_api_progs.h"
+#include "vr_api_phys.h"   // (VR_GeomodClipEntity)
+#include "vr_api_render.h" // (VR_IsRuntimeBrushModel)
 
 using namespace qvr;
 using namespace qvr::progs;
@@ -1127,8 +1130,63 @@ void armedChoose()
     return true;
 }
 
-// The entity the aim meets first, within `range`: its box (a little grown: thin things), not the world, the player,
-// what his hands hold, nor anything not drawn. 0: none.
+// (geomodtraces) Where the aim (`from`, unit `dir`, within `range`) meets a game-made brush model placed at `origin` by
+// its own shape: the carved world's pieces (a cell's group of them is one entity, its box the whole cell's: across the
+// hole), a brush tool's brush. Its box stood in the hole: the spawn tool's ghost stopped where the wall had been.
+// Nothing when it is no such model (its box, as ever); -1 when the line misses it.
+[[nodiscard]] za::Optional<float> runtimeShapeHit(
+    const qmodel_t*  model,
+    const glm::vec3& origin,
+    const glm::vec3& from,
+    const glm::vec3& dir,
+    float            range)
+{
+    if (!model || model->type != mod_brush || !VR_IsRuntimeBrushModel(model))
+    {
+        return za::nullOpt;
+    }
+    trace_t tr;
+    if (!brushes::clipBox(model, from - origin, glm::vec3{0.f}, glm::vec3{0.f}, from + dir * range - origin, tr))
+    {
+        return za::nullOpt;
+    }
+    return za::makeOptional(tr.fraction < 1.f && !tr.startsolid ? tr.fraction * range : -1.f);
+}
+
+// (geomodtraces) Where the aim meets entity `e` (from, dir, range as runtimeShapeHit's): a brush entity the carved
+// world cut (a func_wall: its brushes less the boxes) or a game-made brush model by its shape, else its box (a little
+// grown: thin things). False: it misses.
+[[nodiscard]] bool entityHit(edict_t* e, const glm::vec3& from, const glm::vec3& dir, float range, float& t)
+{
+    if (static_cast<int>(e->v.solid) == SOLID_BSP)
+    {
+        const glm::vec3 end = from + dir * range;
+        const float     zero[3]{0.f, 0.f, 0.f}, s[3]{from.x, from.y, from.z}, en[3]{end.x, end.y, end.z};
+        trace_t         ct;
+        ZA_MEMSET(&ct, 0, sizeof(ct));
+        if (VR_GeomodClipEntity(e, s, zero, zero, en, &ct))
+        {
+            t = ct.fraction * range;
+            return ct.fraction < 1.f && !ct.startsolid;
+        }
+    }
+    const int idx = static_cast<int>(e->v.modelindex);
+    if (const za::Optional<float> shape = runtimeShapeHit(idx > 0 && idx < MAX_MODELS ? sv.models[idx] : nullptr,
+                                                          geom::vec(e->v.origin),
+                                                          from,
+                                                          dir,
+                                                          range))
+    {
+        t = *shape;
+        return t >= 0.f;
+    }
+    const glm::vec3 lo = geom::vec(e->v.absmin) - glm::vec3{1.f};
+    const glm::vec3 hi = geom::vec(e->v.absmax) + glm::vec3{1.f};
+    return rayBox(from, dir, lo, hi, t);
+}
+
+// The entity the aim meets first, within `range`: entityHit's, not the world, the player, what his hands hold, nor
+// anything not drawn. 0: none.
 [[nodiscard]] int pickTarget(const glm::vec3& from, const glm::vec3& dir, float range, float& distance)
 {
     int best = 0;
@@ -1140,10 +1198,8 @@ void armedChoose()
         {
             continue;
         }
-        const glm::vec3 lo = geom::vec(e->v.absmin) - glm::vec3{1.f};
-        const glm::vec3 hi = geom::vec(e->v.absmax) + glm::vec3{1.f};
-        float           t  = 0.f;
-        if (rayBox(from, dir, lo, hi, t) && t < distance && t > 0.f)
+        float t = 0.f;
+        if (entityHit(e, from, dir, distance, t) && t < distance && t > 0.f)
         {
             distance = t;
             best     = i;
@@ -1235,16 +1291,29 @@ void remoteAim(Aim& a, const vec3_t start, const vec3_t end, float range)
         {
             continue;
         }
-        const glm::vec3 lo = geom::vec(e.origin) + geom::vec(e.model->mins) - glm::vec3{1.f};
-        const glm::vec3 hi = geom::vec(e.origin) + geom::vec(e.model->maxs) + glm::vec3{1.f};
-        float           t  = 0.f;
-        if (rayBox(a.from, a.dir, lo, hi, t) && t < a.targetDistance && t > 0.f)
+        const glm::vec3 lo  = geom::vec(e.origin) + geom::vec(e.model->mins) - glm::vec3{1.f};
+        const glm::vec3 hi  = geom::vec(e.origin) + geom::vec(e.model->maxs) + glm::vec3{1.f};
+        float           t   = 0.f;
+        bool            met = false;
+        // (geomodtraces: the carve's pieces and a brush tool's brushes by their shapes, not their boxes)
+        if (const za::Optional<float> shape = runtimeShapeHit(e.model, geom::vec(e.origin), a.from, a.dir, a.targetDistance))
+        {
+            t   = *shape;
+            met = t >= 0.f;
+        }
+        else
+        {
+            met = rayBox(a.from, a.dir, lo, hi, t);
+        }
+        if (met && t < a.targetDistance && t > 0.f)
         {
             a.targetDistance = t;
             a.target         = i;
         }
     }
 }
+
+void traceAim(Aim& a);
 
 void updateAim(const hands::State& s)
 {
@@ -1271,6 +1340,12 @@ void updateAim(const hands::State& s)
     {
         a.dir = glm::normalize(testAt - a.from); // (vr_toolgun_test_aim: the sync tests')
     }
+    traceAim(a);
+}
+
+// What the aim from a.from along a.dir (unit) meets: the world (the carved world's too: SV_Move's) and the things.
+void traceAim(Aim& a)
+{
     const float range = za::max(vr_toolgun_range.value, 64.f);
     vec3_t      start, end;
     for (int k = 0; k < 3; k++)
@@ -2163,6 +2238,17 @@ void testAim(bool on, const glm::vec3& at)
         tg().testWobble  = 0.f;
         tg().testDropout = 0;
     }
+}
+
+float testAimReach(const glm::vec3& from, const glm::vec3& dir, int& target)
+{
+    Aim a;
+    a.valid = true;
+    a.from  = from;
+    a.dir   = glm::normalize(dir);
+    traceAim(a);
+    target = a.target;
+    return a.target ? za::min(a.targetDistance, a.worldDistance) : a.worldDistance;
 }
 
 void testAimWobble(float units)
