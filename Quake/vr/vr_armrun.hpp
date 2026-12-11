@@ -14,6 +14,8 @@
 
 #pragma once
 
+struct edict_s; // (the game's edict, global: declared here so the elaborated types below name it, not one of their own in this namespace)
+
 namespace qvr::armrun
 {
 
