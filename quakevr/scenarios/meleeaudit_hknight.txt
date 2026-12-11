@@ -1,0 +1,6 @@
+# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md. A knight (an armed humanoid by vr_agknight) walks up and swings; log with vr_meleeaudit_log 1
+title Melee audit: a death knight's swings, timed
+map vrtesthall
+god
+spawn monster_hell_knight 260 0 0 180
+hint The death knight's swings: watch its guard and wind-up

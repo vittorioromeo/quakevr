@@ -31,6 +31,7 @@
 #include "vr_reloadstudio.hpp"
 #include "vr_deathstudio.hpp"
 #include "vr_dazzletest.hpp"
+#include "vr_meleeaudit.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_menupause.hpp"
 #include "vr_humlook.hpp"
@@ -2642,6 +2643,7 @@ extern "C" void VR_Init()
     restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
     menupause::init();   // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
     dazzletest::init(); // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
+    meleeaudit::init(); // the melee audit's logger (vr_meleeaudit.cpp): vr_meleeaudit_log, vr_meleeaudit_shots
     VR_RegisterPackStatus();
     VR_RegisterContinue();
     Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)
@@ -3225,8 +3227,9 @@ extern "C" void VR_BeginFrame()
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
-        rigstudio::clientFrame();  // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
-        waveeditor::clientFrame(); // vr_waveeditor: likewise (never both: it won't open with the studio's up)
+        meleeaudit::frame();      // vr_meleeaudit_log: the armed humanoids' acts and blades, logged (vr_meleeaudit.cpp)
+        rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
+        waveeditor::clientFrame();   // vr_waveeditor: likewise (never both: it won't open with the studio's up)
         weaponstudio::clientFrame(); // vr_weaponstudio: likewise (flat screen: its own window; never with the other two)
         vkeyboard::frame();          // the floating keyboard: the field typed into followed, vr_keyboard_test's step
     }
