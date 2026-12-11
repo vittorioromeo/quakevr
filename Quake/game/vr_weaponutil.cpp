@@ -3115,7 +3115,7 @@ game::Str WeaponNameOf (float wid, float xWeaponFlags)
 	// The drill (drillgun): the chainsaw's id with QVR_WPNFLAG_USE_SECONDARY_AMMO (Quake/vr/vr_drill.hpp).
 	if (wid == 14.0f && ((int)xWeaponFlags & 1) != 0)
 	{
-		return Str::engine ("Drill");
+		return game::Str::engine ("Drill");
 	}
 	// return WeaponIdToWeaponName(wid);
 	return qc::WeaponIdToWeaponName (wid);
