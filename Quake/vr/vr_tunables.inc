@@ -2112,6 +2112,7 @@ QVR_TUNABLE(vr_gore_sound_vol_drip, "0.35") // drops of blood hitting the floor:
 QVR_TUNABLE(vr_model_light_grid_intensity, "1") // the probes' light on models and what's drawn beside them, times this
 QVR_TUNABLE(vr_model_light_grid_cell, "32") // the probes' spacing, in world units (16..256; a change builds the map's grid again; a huge map's doubles until it fits)
 QVR_TUNABLE(vr_model_light_grid_near, "64") // each surface's say over a probe is over its distance + this: less, the nearest surfaces count more (a change builds the map's grid again)
+QVR_TUNABLE(vr_model_light_grid_relight_reach, "256") // modellight: a world surface relit in the game (a crater, a light out) has the light probes within this many units in front of it gathered again, so models follow the walls (0: none)
 QVR_TUNABLE(vr_model_light_grid_mix, "0.5") // 0: only the map's lights' directional shading on models, 0.5: half of it under the light around them, 1: only the light around them
 QVR_TUNABLE(vr_model_light_lava, "1") // how much lava lights models and what's drawn beside them, in its colour (0: none)
 QVR_TUNABLE(vr_model_light_lava_range, "512") // ... out to this far, fading (up to 768)
@@ -4019,9 +4020,9 @@ QVR_TUNABLE(vr_drill_push, "220") // drillgun: Units a second of speed a second 
 QVR_TUNABLE(vr_drill_bind_health, "200") // drillgun: A foe of this much full health or more binds the bit a moment (the shambler, the fiend; 0: every foe).
 QVR_TUNABLE(vr_drill_bind_time, "0.35") // drillgun: Seconds the bit stalls bound in a tough foe (no damage, a jolt, the motor straining).
 QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is ground (the tip pressed on it).
-QVR_TUNABLE(vr_drill_bore_radius, "12") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
-QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
-QVR_TUNABLE(vr_drill_bore_move, "4") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
+QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
+QVR_TUNABLE(vr_drill_bore_interval, "n") // drill6: Seconds at least between two of a bit's carves.
+QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
