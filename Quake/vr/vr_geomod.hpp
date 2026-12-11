@@ -156,6 +156,9 @@ inline constexpr const char* coreName = "qvrconcretecore";
 // geomodcutpool: both built-ins made and uploaded at the map's load when carving is on (VR_NewMap's prewarm), not by
 // the first piece that takes one: 8-15 ms of that piece's build, the promote's frame on vrstart.
 void prepareRock();
+// geomodbatch: the built-ins made so far (their texture loaded), into `out` (2 at most): the world's texture arrays
+// take them too (vr_worldarrays.cpp), so that the pieces' cut faces merge into the world's draws on the bound path.
+[[nodiscard]] int madeRockTextures(::texture_s* out[2]);
 
 // Protected progression (geomodprotect, his words 2026-12-10: "geometry within distance of those elements ... has a
 // destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";

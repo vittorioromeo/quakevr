@@ -7,7 +7,9 @@
 
 struct qgv_vr_ragimpact
 {
-	int _0[30];
+	int _0[28];
+	game::Ent self; // 28
+	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
 	int _32[27];

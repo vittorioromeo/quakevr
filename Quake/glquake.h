@@ -546,6 +546,7 @@ void R_MarkSurfaces (void);
 const byte *R_ViewVis (void); // QVR: the PVS R_MarkSurfaces chose for the view (VR_WorldLightsCheck)
 void R_MarkSurfacesLate (void); // QVR: the world's cull under the ES profile, after R_PushDlights (C4v: the split by surface)
 void R_PreMergeBModelCalls (void); // QVR: the arrays' merges of the scene dispatched before its clear (qfov3)
+int R_RuntimeVertexCmd (int cmd); // QVR (geomodbatch): the command a runtime brush command's vertices name (-1: none; r_brush.c)
 void R_WorldLitLeavesBuild (void); // QVR: the world leaves' boxes for the split's lit commands (C4w, r_world.c)
 // QVR END
 qboolean R_CullBox (vec3_t emins, vec3_t emaxs);

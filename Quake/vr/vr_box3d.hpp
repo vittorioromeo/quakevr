@@ -492,6 +492,23 @@ int ragdollRiseShove(edict_t* ent, const glm::vec3& dir, float push, float stepB
 // a fresh shove's) and what was left of the first's, summed. 0: not staggering (a tug's, a ledge's: nothing done).
 int ragdollRestagger(edict_t* ent, const glm::vec3& dir, float push, float balance, float reach, float farther, bool topple);
 int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs);
+// Limb grabs (raggrab; vr_foegrab_ragdoll; vr_foegrab.cpp limbGrab): `ent`'s stagger (just begun by the QC's
+// VR_FoeGrab_RagGrab, standing) is a hand's hold's: its hands hold it with `force` N at `hertz` (a second hand's
+// too); held, it goes over at `lean` of its lean limit. False: not staggering.
+bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean);
+// Each frame a hand holds it: its stance follows the hold (`give`: Stagger::ledGive's, a body's mass over it N for each
+// m/s), its pin's force `pin` of its own (back as it is let go of), and it never recovers while held. False: not a limb
+// grab's stagger now (fallen, recovered).
+bool ragdollLimbHeld(edict_t* ent, float give, float pin);
+// Let go of (every hand): by its body's level speed now (m/s), under `weak` it recovers at once (`quick` s on, back
+// into its animation), from there a shove's stagger along its motion (`push` a fresh shove's per m/s, at `balance`),
+// over `topple` it goes over. The speed out (m/s); 0 not staggering (fallen already), 1 recovers, 2 staggers on, 3
+// goes over.
+struct LimbRelease
+{
+    float weak{1.f}, topple{2.5f}, quick{0.25f}, push{0.5f}, balance{0.5f};
+};
+int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,
 // `count` of them) slack a moment; its legs keep their tone `legsHold` s (ragactive::beginFall: a leg sweep's). False:
 // no ragdoll.

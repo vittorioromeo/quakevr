@@ -415,4 +415,19 @@ void prepareRock()
     (void)rockTexture(coreName);
 }
 
+int madeRockTextures(texture_t* out[2])
+{
+    int         n        = 0;
+    Rock* const rocks[2] = {&rock, &concrete};
+    for (Rock* r : rocks)
+    {
+        texture_t* tx = r->storage.empty() ? nullptr : reinterpret_cast<texture_t*>(r->storage.data());
+        if (tx && tx->gltexture)
+        {
+            out[n++] = tx;
+        }
+    }
+    return n;
+}
+
 } // namespace qvr::geomod

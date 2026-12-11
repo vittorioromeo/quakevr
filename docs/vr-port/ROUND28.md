@@ -2417,3 +2417,99 @@ shadow alias draws, 0.5-1.0. (7) heat haze 0.26-0.57 GPU. (8) relink: armed arms
   needs `-flatscreenmode` (`PN_XA=-flatscreenmode` added to the driver, not run). `geomod_e1m1_10` now arms its
   rockets (impulse 9 + soakcheck); its baseline row above ran before that fix.
 - **Tests** (merged with origin/next): worldrelight 8/0, geomodrender 26/0, permdecal PASS.
+
+## geomodbatch: the carved world's pieces drawn in the world's draws on the Quest's path (branch agent/geomodbatch, 2026-12-11)
+
+questnight's cause fixed: on the bound path (the Quest's OpenGL ES; PC `-glescompat`) every carved piece's texture was
+a draw of its own. Now the pieces merge into the world's texture-array draws (vr/vr_worldarrays.cpp, C2f) like the
+map's faces. Desktop with bindless textures (the PC's default) was one multi-draw already and is unchanged.
+
+- **Capacity:** r_brush.c gives the runtime brushes' slot and group commands `gl_bmodel_cmdcap` -1: their count is
+  the bound path's CPU copy's (`gl_bmodel_cmds`, written with the GPU's by R_RuntimeBrushUpload and
+  R_RuntimeGroupCommands), not the cull's.
+- **Vertex commands:** R_RuntimeBrushUpload writes each slot vertex's command (the slot's texture command) into
+  `gl_bmodel_vertcmd_buffer`; a group command's vertices are its piece's, so the merge points the slot command it
+  copies (`R_RuntimeVertexCmd`: the same first index) at the group's call too (CmdCall), and the piece's own call, if
+  also drawn, goes alone.
+- **The merge** (vr/iw/r_world_arrays.c, `world_arrays_merge_compute_shader`): a group's culled commands first (their
+  offsets summed on the GPU as before), the runtime ones after, at offsets known when planned (`x | 0x80000000`; `w`
+  holds the group in 12 bits and the planned count above). The shader's prefix loop stops at the first runtime item
+  (no O(n^2) over 2000 pieces), and a runtime count is clamped to the planned one (qfov3's plan dispatched a frame
+  later never writes past its room; that plan differs then and is not drawn from). Draw order changes only between
+  commands, as the merge's draw before the calls alone already did.
+- **The built-in rock and concrete** (vr_geomod_rock.cpp `madeRockTextures`) are in the arrays beside the map's
+  textures: every cut face was a bound-path call. Made after the arrays (carving turned on later): made again once.
+- **Measured** (PC, e1m1, fixed frames, `scratch/gmb_ab.sh` A = origin/next bae0e811, B = this; vr_profile, per frame,
+  both eyes; interleaved A,B / A,B,A,B):
+
+| e1m1 `-glescompat` | A draws | B draws | A GPU ms | B GPU ms |
+|---|---|---|---|---|
+| clean | 165 | 143-145 | 0.75-0.81 | 0.75-0.81 |
+| after `capfill 30` | 2465 | 253 | 0.94 | 0.82 |
+| after the 60-rocket soak | 3887-3895 | 319-320 | 1.40-1.56 | 1.02-1.04 |
+
+  World+brush per eye: 1176 -> 70 (capfill), 1856 -> 68 (soak); `vr_world_texarrays_report` after the soak: 1722
+  calls alone -> 0, bound-path calls 92 -> 26. Without `-glescompat` (bindless): 174 vs 178 draws, GPU equal.
+- **Test:** `geomodbatch_test.sh` (-glescompat, capfill 30, the first blasted wall seen from 112 units): calls alone at
+  most 5%, bound path at most 40, the eye with the arrays the same as with `vr_world_texarrays 0` (measured identical).
+  origin/next fails it (230 alone).
+- **Quest A/B recipe** (perfnight_quest; headset rules of `brief_questhead.md`): build both APKs (`Android/release_apk.sh
+  build` on origin/next and on this branch), then for each `QN_NOBUILD=1 bash scratch/qn_round.sh <A|B> batch_capfill
+  batch_soak` (the cfgs `scratch/qn_batch_capfill.cfg` and `qn_batch_soak.cfg`: questnight's capfill and soak with
+  `vr_world_texarrays_report` after each `vr_profile_report`), A,B,A,B; compare the draws (OVR metrics), GPU ms and the
+  report's "alone" count. Expected: about 2400 -> 250 draws after capfill, GPU back near the clean map's 6.7-9.2 ms.
+- **Not done:** the reserve's growth hitch (perfnight_pc's).
+
+## grabragdoll: grabbing a humanoid by a limb makes it an active ragdoll held there (branch agent/grabragdoll, 2026-12-11)
+
+**What he gets.** VR Settings > Gameplay > Hands On (and Gameplay > Holding Enemies) > "Grab Limbs as Ragdolls" (cvar
+`vr_foegrab_ragdoll`, on; the Light preset turns it off; a server rule). On, a hand that takes hold of a living
+humanoid of a group with Monster Groups > Limb Grab on (grunts, enforcers, knights, hell knights, elite knights; not
+minibosses) by any limb hands it to the physics at once: it becomes an active ragdoll in a standing stagger (no pop: it
+starts from its animated pose, a knockdown's start) and the hand holds the limb it took (a soft hold, a hand's share of
+its weight: `vr_foegrab_raggrab_hold` body weights a hand over its group's Weight). It fights for its balance against
+the hand: its stance follows a hold's pull (`_give`), its pelvis pin eased while held (`_pin`), so a yank unbalances it;
+held, it goes over at a smaller lean (`_lean` of the stagger's lean limit, times 0.4 + its Balance). Its held footing
+is `_pin` times 0.5 + its Balance (not its Weight: the pin's force times its mass cancelled the give over its mass, a
+knight was led exactly as far as a grunt). A held leg's foot is not anchored, and the hand that holds a leg moving 0.25 m
+from where it took it (the hand's motion, not the leg's: a hell knight set down onto the floor as its stagger began moved
+its held thigh that far) takes it off its feet: a one-hand leg drag or swing throws it. A foot lifted well over the
+other for 0.12 s tips it too. Both hands on its torso (pelvis, spine, chest): its pin let go and no foot anchored, it
+hangs from the hands (its muscles still bear its weight): lifted and thrown (a pit). The hold's spring is 16 Hz (8 let
+a two-hand lift sag 14 units under the hands). The
+other hand joins the hold on the limb nearest it (`limbJoin`: two-hand leg throws, a two-hand torso lift). Its flail
+and break-free stay: it breaks free after `vr_foegrab_raggrab_free` s times its group's Break Free (then a release as
+below).
+
+**Release** (`limbRelease`, box3d `ragdollLimbRelease`): its body's level speed decides. Under `_weak` m/s (times its
+Recover) it recovers `_quick` s later (back in its animation, shooting again). Over `_topple` m/s it goes over (a full
+ragdoll, his to drag or throw). Between, a shove's restagger along its motion (a front kick or a shove: a balance
+fight).
+
+**Per class** (quakevr/data/groups.txt, Monster Groups > a group > Limb Grab rows): `raggrab` on/off,
+`raggrab_weight` (heavier: less of it per hand, less give), `raggrab_balance`, `raggrab_recover` (times the release
+speeds), `raggrab_free` (times the break-free time). Knights 1.6x heavy, 0.8 balance, 1.6x recover; hell knights 2.2x,
+0.9, 2.2x; elite knights 2.4x, 0.95, 2.5x; grunts 1x, 0.6; enforcers 1.15x, 0.65.
+
+**Folded in / kept.** With the option on, the judo throw, leg grab, lift and manhandle of a limb-grab group are the
+physics' (the hold is a ragdoll hold from the first frame); the neck snap works on the held ragdoll (two hands at the
+head). The old paths stay with the option off and for other groups (ogres, fiends...). A hand on an armed weapon (the
+gun's forearm) is still the tug.
+
+**Code.** vr_foegrab.cpp `limbGrab`/`limbJoin`/`limbRelease`, Carry::Limb in carryStep and breakFree; QC
+`VR_FoeGrab_RagGrab` (vr_ragimpact.cpp: knockdown start, `ragdollstagger`, vr_kd_stagger 1) and VR_Knockdown_Think
+keeps the stagger while `VR_Knockdown_Held`; box3d `ragdollLimbGrab/Held/Release` (vr_box3d_knockdown.cpp);
+ragactive Stagger `grabbed/heldUntil/grabForce/grabHertz/heldLean/heldLegs/heldTorso/holdFrom/yanked/footUpSince/pinFree` (held: no outcome, the
+lean limit eased, a held leg's foot free). grabRagdoll's manhandleStagger skips a limb-grabbed one and a second hand
+gets its hold's force. Tunables: Debug > Tunables > Combat > Holding Enemies > Limb Grab rows (`vr_foegrab_raggrab_*`).
+
+**Test.** `python Misc/quakevr/foegrab/raggrab_test.py <tree> [cases]` (vrtesthall's floor): arm, weak, leg1, leg2,
+lift, knight, free, off, save: 9/0. knight: the same firm pull on a grunt's and a knight's belly: the grunt goes over, the
+knight catches itself (its pelvis, held, follows the hand on both: the lead is not the measure). A hell knight in that
+case (RAGGRAB_KNIGHT=6) is taken by its thigh at that height and goes over (a leg hold). judo_test and ragimpact_test run with `vr_foegrab_ragdoll 0` (they test the old hold).
+Scene: raggrab_limbs.
+
+**How to try.** Load the raggrab_limbs scene (Checklist). Grab a shooting grunt's forearm and yank toward you; let go at
+once; give a small push as you let go; grab below a knee and swing; two hands on its belly, lift and throw; the same
+yank on the knight and the hell knight. Settings to tune: Debug > Tunables > Combat > Holding Enemies (Limb Grab rows)
+and Monster Groups > <group> > Limb Grab.

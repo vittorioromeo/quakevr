@@ -1396,6 +1396,13 @@ QVR_SLIDER(vr_foegrab_lift_time,
            ext(0.1f, 60.f),
            "Held up this long, it breaks free: your hands lose it, it shoves you back and gets up.")
 QVR_TOGGLE(vr_foegrab_free_sound, "Break-Free Sound", "The shove sound plays as it breaks free.")
+QVR_TOGGLE(vr_foegrab_ragdoll,
+           "Grab Limbs as Ragdolls",
+           "Grab a grunt, an enforcer, a knight or a death knight by any limb (one hand or two) and it becomes an "
+           "active ragdoll in your hands: pull its arm to unbalance it, drag it by a leg, lift it by the torso and "
+           "throw it. It keeps trying to stand, struggles and breaks free; let go gently and it recovers at once, "
+           "shove or yank as you let go and it staggers or falls. Knights and death knights are heavier (Monster "
+           "Groups > Limb Grab). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
 QVR_SLIDER(vr_foegrab_manhandle_stagger,
            "Grab While Staggered",
            0.f,

@@ -650,7 +650,9 @@ void beginGrab(World::RagdollGrab& g, const GrabStart& gs, edict_t* player, int 
 // ragdoll taken by a hand loses its footing and goes down.
 void manhandleStagger(edict_t* corpse, RagdollBodies& r, int num, int hand)
 {
-    if (vr_foegrab_manhandle_stagger.value > 0.f && corpse->v.health > 0.f && r.active.on && r.active.stagger.on)
+    // (Not a limb grab's (raggrab): the other hand took it already; this one joins the hold, grabRagdoll.)
+    if (vr_foegrab_manhandle_stagger.value > 0.f && corpse->v.health > 0.f && r.active.on && r.active.stagger.on &&
+        !r.active.stagger.grabbed)
     {
         ragactive::lapse(r.active, activeParts(r), qcvm->time);
         if (vr_knockdown_debug.value || vr_debug_ragdoll.value)
@@ -703,6 +705,12 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
         return Result::None;
     }
     World::RagdollGrab g;
+    if (corpse->v.health > 0.f && r->active.on && r->active.stagger.on && r->active.stagger.grabbed &&
+        r->active.stagger.outcome == ragactive::Outcome::Going)
+    {
+        g.force = r->active.stagger.grabForce; // (a limb grab's second hand: the first's hold, raggrab)
+        g.hertz = r->active.stagger.grabHertz;
+    }
     beginGrab(g, gs, player, hand, part);
     manhandleStagger(corpse, *r, num, hand);
     if (vr_debug_ragdoll.value)

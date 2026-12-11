@@ -1457,6 +1457,16 @@ QVR_TUNABLE(vr_foegrab_necksnap_cone, "120") // degrees: a snapped neck's swing 
 QVR_TUNABLE(vr_foegrab_necksnap_twist, "140") // degrees: a snapped neck's twist limit either way (a living neck's: 50 for the grunt)
 QVR_TUNABLE(vr_foegrab_necksnap_friction, "0.1") // a snapped neck's joint friction, a share of the body's (no spring: nothing holds the head up)
 QVR_TUNABLE(vr_foegrab_necksnap_tough, "0.25") // a tough one's (its monster group's Neck Snap Kills off: the Mini Bosses) neck holds: the twist deals this share of its full health (QC VR_FoeGrab_NeckSnap)
+QVR_TUNABLE(vr_foegrab_raggrab_hold, "1.2") // a limb grab's (vr_foegrab_ragdoll): the most each hand holds it with, a share of its weight, divided by its group's Limb Grab Weight (two at 1.2 lift a grunt)
+QVR_TUNABLE(vr_foegrab_raggrab_hertz, "16") // Hz: how quickly the held limb follows the hand (its spring's rate; 8 let a two-hand lift sag 14 units under the hands)
+QVR_TUNABLE(vr_foegrab_raggrab_pin, "0.35") // held by a limb, standing: what holds its pelvis up and in place (its stagger's pin), this share of its own, times 0.5 + its group's Balance (at most all): a yank overpowers it
+QVR_TUNABLE(vr_foegrab_raggrab_lean, "0.7") // held by a limb, standing, it goes over leaning this share of a stagger's limit (vr_ragdoll_active_stagger_lean), times 0.4 + its group's Balance (at most all)
+QVR_TUNABLE(vr_foegrab_raggrab_give, "0.1") // how readily its feet follow your pull while held (its stance's give: its mass over this N for each m/s), divided by its group's Weight
+QVR_TUNABLE(vr_foegrab_raggrab_weak, "1") // m/s: let go of moving slower than this (times its group's Recover), it recovers at once
+QVR_TUNABLE(vr_foegrab_raggrab_topple, "2.5") // m/s: let go of moving faster than this (times its group's Recover), it goes over; between, a shove's stagger
+QVR_TUNABLE(vr_foegrab_raggrab_quick, "0.25") // s: let go of gently, back into its animation this soon
+QVR_TUNABLE(vr_foegrab_raggrab_push, "0.5") // let go of moving, its stagger's push per m/s (a fresh two-hand shove's 1), divided by its group's Weight
+QVR_TUNABLE(vr_foegrab_raggrab_free, "4") // s: held by a limb (standing or down) it breaks free after this, times its group's Break Free
 
 // Combat > Holding Enemies - Struggle
 QVR_TUNABLE(vr_struggle_pry, "1") // a hold its free hands reach (its head, an arm): they grab at the holding hand and tug (0..2)

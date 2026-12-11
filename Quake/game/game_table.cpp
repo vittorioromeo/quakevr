@@ -25246,6 +25246,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("ArrayGet*w", qct::ArrayGet_w),
 	{"item_vr_enfpack", &qct::item_vr_enfpack},
 	{"wpnthrow_hand_takes", &qct::wpnthrow_hand_takes}, // (loosegun: the engine's gunUnderHand asks it)
+	{"VR_FoeGrab_RagGrab", &qct::VR_FoeGrab_RagGrab}, // (raggrab: the engine's limbGrab asks it)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

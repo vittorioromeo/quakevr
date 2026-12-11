@@ -133,6 +133,7 @@ struct Bindings
         func_t Throw{0};
         func_t HandOver{0};
         func_t Manhandle{0};
+        func_t RagGrab{0}; // (VR_FoeGrab_RagGrab: a limb grab, vr_foegrab.cpp limbGrab)
         func_t BreakFree{0};
         func_t NeckSnap{0};
         func_t Lift{0};

@@ -88,6 +88,7 @@ constexpr presetcore::Row rows[] = {
     {&vr_weight_stamina,                {"0",     "0",   D}},
     {&vr_climb_stamina,                 {"0",     "0",   D}},
     {&vr_foegrab,                       {"0",     D,     D}}, // holding living enemies
+    {&vr_foegrab_ragdoll,               {"0",     "0",   D}}, // limb grabs: held enemies become active ragdolls
     {&vr_embed,                         {"0",     D,     D}}, // blades stick in bodies (0: thrown axes alone)
     {&vr_grenade_catch,                 {"0",     D,     D}}, // grenades as physics (0: Quake's)
     {&vr_grenade_shoot,                 {"0",     D,     D}}, // shots set grenades off
