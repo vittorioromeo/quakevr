@@ -4021,7 +4021,7 @@ QVR_TUNABLE(vr_drill_bind_health, "200") // drillgun: A foe of this much full he
 QVR_TUNABLE(vr_drill_bind_time, "0.35") // drillgun: Seconds the bit stalls bound in a tough foe (no damage, a jolt, the motor straining).
 QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is ground (the tip pressed on it).
 QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
-QVR_TUNABLE(vr_drill_bore_interval, "n") // drill6: Seconds at least between two of a bit's carves.
+QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
 QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
@@ -4044,7 +4044,7 @@ QVR_TUNABLE(vr_drill_fx_press_min, "0.35") // drillfx: The effects' share with t
 QVR_TUNABLE(vr_drill_fx_press_flat, "0.75") // drillfx: Flat play: the push at least this (the gun is held where it aims, not pushed).
 QVR_TUNABLE(vr_drill_fx_cap, "500") // drillfx: The most particles a second all the drills make together (a carve's burst may borrow a little ahead).
 QVR_TUNABLE(vr_drill_fx_force, "-1") // drillfx: Test aid: every wall ground as this material (-1 its own; 0 metal, 1 stone, 2 wood, 3 dirt).
-QVR_TUNABLE(vr_drill_shake_mm, "5") // drillfx: mm the drill shakes in the hand while it grinds a wall pushed in hard (on its engine's shake; by the material and the push).
+QVR_TUNABLE(vr_drill_shake_mm, "20") // drillfx: mm the drill shakes in the hand while it grinds a wall pushed in hard (on its engine's shake; by the material and the push).
 QVR_TUNABLE(vr_drill_shake_hz, "23") // drillfx: The grinding shake's main frequency (two faster ones ride on it).
 QVR_TUNABLE(vr_drill_shake_turn, "0.25") // drillfx: Degrees the drill turns as it shakes, a mm of the shake.
 QVR_TUNABLE(vr_drill_shake_wobble, "0.4") // drillfx: A slow grinding wobble's share of the shake (the bit biting unevenly, 5-8 Hz).
