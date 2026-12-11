@@ -52,7 +52,7 @@ inline constexpr Tunable vr_foegrab_raggrab_hold{"vr_foegrab_raggrab_hold", "1.2
 inline constexpr Tunable vr_foegrab_raggrab_hertz{"vr_foegrab_raggrab_hertz", "16", tunableValue("16")};
 inline constexpr Tunable vr_foegrab_raggrab_pin{"vr_foegrab_raggrab_pin", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_foegrab_raggrab_lean{"vr_foegrab_raggrab_lean", "0.7", tunableValue("0.7")};
-inline constexpr Tunable vr_foegrab_raggrab_give{"vr_foegrab_raggrab_give", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_foegrab_raggrab_give{"vr_foegrab_raggrab_give", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_foegrab_raggrab_weak{"vr_foegrab_raggrab_weak", "1", tunableValue("1")};
 inline constexpr Tunable vr_foegrab_raggrab_topple{"vr_foegrab_raggrab_topple", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_foegrab_raggrab_quick{"vr_foegrab_raggrab_quick", "0.25", tunableValue("0.25")};
