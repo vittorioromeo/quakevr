@@ -78,6 +78,16 @@ private:
     Pool    pool_;
 };
 
+// carvefast5: what was left for the next frame because the pool's light work had not stopped in time
+// (brushlight::trySync), counted for the window (vr_geomod_perf sum: carveperf_put_off).
+enum class PutOff : za::U8
+{
+    Light, // the frame's light step (vr_brushes.cpp frame)
+    Carve, // a crater's step (vr_blastcarve.cpp step)
+    Count
+};
+void putOff(PutOff what);
+
 [[nodiscard]] const char* stepName(Step step);
 // The `back`th newest frame with carve work (0 the newest); false past the oldest kept.
 [[nodiscard]] bool frame(int back, Frame& out);

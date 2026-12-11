@@ -253,6 +253,7 @@ QVR_TUNABLE(vr_brush_slots_start_carving, "1024") // ... the same with the destr
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)
+QVR_TUNABLE(vr_brush_sync_ms, "0.3") // ... how many milliseconds the main thread gives the light's slices on the job pool to stop before it leaves its change for the next frame (a slice's worker not scheduled by the OS; 0: one look; carvefast5)
 QVR_TUNABLE(vr_brush_luxel, "16") // ... luxels this many texture units apart (Quake's 16; doubled for a brush whose faces don't fit its lightmap rectangle)
 QVR_TUNABLE(vr_brush_bake_fill, "1") // ... the map's light the lights don't explain (bounce, sky, glowing textures: the world's under the face less theirs) added, times this
 QVR_TUNABLE(vr_brush_bake_reach, "512") // ... a brush made, changed or removed: the brushes within this many units of it baked again (its shadows on them)

@@ -1557,6 +1557,24 @@ void gridRelightStopJobs()
     g.stop.storeRelaxed(0);
 }
 
+// carvefast5: ... by `deadlineNs` (jobs::doneBy), false if one is still running then (the stop left asked: the next
+// stop, or this again, ends it).
+[[nodiscard]] bool gridRelightStopJobsBy(za::I64 deadlineNs)
+{
+    GridRelight& g = relight;
+    if (g.running.empty())
+    {
+        return true;
+    }
+    g.stop.storeRelaxed(1);
+    if (!jobs::doneBy(g.running, deadlineNs))
+    {
+        return false;
+    }
+    gridRelightStopJobs();
+    return true;
+}
+
 // Everything dropped (another grid, another world): the entries as they are.
 void gridRelightClear()
 {
@@ -3254,6 +3272,11 @@ void ambient::gridRelit(int item)
 void ambient::gridRelightStop()
 {
     gridRelightStopJobs();
+}
+
+bool ambient::gridRelightStopBy(za::I64 deadlineNs)
+{
+    return gridRelightStopJobsBy(deadlineNs);
 }
 
 void ambient::gridRelightDrop()

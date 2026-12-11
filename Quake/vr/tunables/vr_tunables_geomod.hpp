@@ -36,7 +36,7 @@ inline constexpr Tunable vr_geomod_door_bit_fade{"vr_geomod_door_bit_fade", "4",
 inline constexpr Tunable vr_geomod_bedrock_texture{"vr_geomod_bedrock_texture", "", tunableValue("")};
 inline constexpr Tunable vr_geomod_insides_force{"vr_geomod_insides_force", "", tunableValue("")};
 #else
-extern Tunable tunables[3671]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3672]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[150];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[151];
 inline constexpr Tunable& vr_geomod_blast_reserve = tunables[152];
@@ -61,8 +61,8 @@ inline constexpr Tunable& vr_geomod_door_levels = tunables[170];
 inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[171];
 inline constexpr Tunable& vr_geomod_door_bit_small = tunables[172];
 inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[173];
-inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[189];
-inline constexpr Tunable& vr_geomod_insides_force = tunables[190];
+inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[190];
+inline constexpr Tunable& vr_geomod_insides_force = tunables[191];
 #endif
 
 } // namespace qvr

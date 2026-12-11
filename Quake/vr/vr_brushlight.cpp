@@ -2076,6 +2076,80 @@ void sync()
     syncBakes();
 }
 
+namespace
+{
+// (a test's: vr_geomodx_test late)
+int     lateEvery{0}; // seat-shared: the one world's bakes (setLate)
+int     lateTries{0}; // seat-shared: ... trySync's calls since
+int     lateCount{0}; // seat-shared: ... those that said "still running"
+za::U32 lateSeed{1};  // seat-shared: ... which ones are made to (a fixed order: the same every run)
+
+[[nodiscard]] bool trySyncNow();
+} // namespace
+
+void setLate(int every)
+{
+    lateEvery = za::max(every, 0);
+    lateTries = lateCount = 0;
+    lateSeed              = 1;
+}
+
+void lateCounts(int& tries, int& late)
+{
+    tries = lateTries;
+    late  = lateCount;
+}
+
+bool trySync()
+{
+    lateTries++;
+    // (not every (N + 1)th call: two calls a frame -- the frame's light step, a crater's step -- would put the same
+    // one off every frame)
+    lateSeed          = lateSeed * 1664525u + 1013904223u;
+    const bool forced = lateEvery > 0 && (lateSeed >> 16) % static_cast<za::U32>(lateEvery + 1) != 0;
+    if (forced || !trySyncNow())
+    {
+        lateCount++;
+        return false;
+    }
+    return true;
+}
+
+namespace
+{
+
+bool trySyncNow()
+{
+    // (every slice asked first, then all of them given the one bound)
+    const za::I64 by = jobs::deadlineIn(za::max(static_cast<double>(vr_brush_sync_ms.value), 0.0));
+    if (!bakes.running.empty())
+    {
+        bakes.stop.storeRelaxed(1);
+    }
+    bool stopped = worldrelight::trySync(by);
+    if (!bakes.running.empty())
+    {
+        const carveperf::Scope waiting{carveperf::Step::Wait};
+        if (jobs::doneBy(bakes.running, by))
+        {
+            bakes.running.clear();
+            bakes.stop.storeRelaxed(0);
+        }
+        else
+        {
+            stopped = false; // (the stop left asked: syncBakes, or this again, ends it)
+        }
+    }
+    if (!stopped || (worldSurfaceJob.valid() && !worldSurfaceJob.ready()))
+    {
+        return false;
+    }
+    adoptWorldSurfaceCells();
+    return true;
+}
+
+} // namespace
+
 void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done)
 {
     // (the bake's slices alone: the world relight's, started this frame after the frame's sync (vr_brushes.cpp

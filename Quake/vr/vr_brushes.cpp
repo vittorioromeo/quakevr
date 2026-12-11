@@ -5130,9 +5130,24 @@ void frame()
     {
         return;
     }
-    const bool all     = registry.uploadAll;
+    const bool all = registry.uploadAll;
+    // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
+    // carvefast5: ... within vr_brush_sync_ms. A slice still running then (its worker not scheduled: the worst carve
+    // frames were this wait, 3-4 ms on e1m1, 6-14 on vrstart) is left to end by itself and the light's step waits for
+    // the next frame: nothing below is due this frame but the slot of a shown brush made or changed (never drawn from
+    // an old slot: waited for as before).
+    if (!brushlight::trySync())
+    {
+        bool due = all;
+        forEachLive([&](Entry& e) { due = due || (shown(e) && e.uploaded != e.revision); });
+        if (!due)
+        {
+            carveperf::putOff(carveperf::PutOff::Light);
+            return;
+        }
+        brushlight::sync();
+    }
     registry.uploadAll = false;
-    brushlight::sync(); // (the bake started last frame: stopped while the slots and the queue change; run() goes on)
     writeSlots(all, false);
     // geomodcap2: the reserve grown ahead (three quarters of its slots taken), at a frame's start, not in a carve's
     // frame (a slot it needed: its pieces' work and the rebuild in one frame)

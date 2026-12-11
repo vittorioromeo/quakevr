@@ -559,6 +559,27 @@ void sync()
     stopSlices(stopNow);
 }
 
+bool trySync(za::I64 deadlineNs)
+{
+    if (!state.running.empty())
+    {
+        state.stop.storeRelaxed(stopNow); // (asked before the grid's are waited for: one bound for both)
+    }
+    const bool grid = ambient::gridRelightStopBy(deadlineNs);
+    if (state.running.empty())
+    {
+        return grid;
+    }
+    const carveperf::Scope waiting{carveperf::Step::Wait};
+    if (!jobs::doneBy(state.running, deadlineNs))
+    {
+        return false; // (the stop left asked: the slices end when their workers run; the next sync finds them done)
+    }
+    state.running.clear();
+    state.stop.storeRelaxed(0);
+    return grid;
+}
+
 namespace
 {
 
