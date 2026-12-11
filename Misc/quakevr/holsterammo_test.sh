@@ -3,7 +3,7 @@
 # vr_holsterammo_test.qc, `vr_reload_test 49; impulse 125`; docs/vr-port/archive/ROUND25.md, "holsterammo"). For reloading modes
 # 1, 2 and 3: a nailgun with 17 rounds let go at a holster and drawn there, 5 and 2, the weapon wheel's EMPTY HAND and
 # slot, the wheel's trade with a holstered shotgun, the holster menu's swap: the same rounds, its magazine in, the reserve
-# untouched; the holsters' reload conserving clip + reserve; Quick Slots leaving the reserve alone. One frame, fast mode;
+# untouched; the holsters' reload conserving clip + reserve. One frame, fast mode;
 # the run ends on the verdict line. "flat": the same in flat-screen play (-flatscreenmode, the holsters on).
 # (The wheel's own button, B/Y, being the magazine's eject: weaponwheel_test.sh.)
 AGENT=${1:?agent}

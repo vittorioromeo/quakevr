@@ -1142,7 +1142,7 @@ void handToAmmoOrLoadPort(int hand, bool ammoPouch, bool loadPortMid)
     {
         if (!body::ammoPouchEnabled())
         {
-            Con_Printf("vr_mock_hand_to: no ammo pouch (vr_reload_mode 3, Weapon Mode Immersive)\n");
+            Con_Printf("vr_mock_hand_to: no ammo pouch (vr_reload_mode 3)\n");
             return;
         }
         target = body::ammoPouchPosition(st);

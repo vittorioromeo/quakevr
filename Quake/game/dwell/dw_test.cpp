@@ -107,7 +107,6 @@ namespace qstr
 constexpr game::StrImm a {56272}; // "A"
 constexpr game::StrImm a_client_s_weapon_key_8 {76451}; // "a client's weapon key (8) reached the server (timed out a..."
 constexpr game::StrImm a_holster_s_draw_immersive {76439}; // "a holster's draw (immersive)"
-constexpr game::StrImm a_holster_s_draw_quick_slot {76440}; // "a holster's draw (quick slot: its copy)"
 constexpr game::StrImm a_plain_lightning_gun_prop_made {76442}; // "a plain lightning gun prop made (its record plain)"
 constexpr game::StrImm a_plain_lightning_gun_prop_taken {76443}; // "a plain lightning gun prop taken"
 constexpr game::StrImm a_plain_lightning_gun_s_pickup {76437}; // "a plain lightning gun's pickup"
@@ -329,7 +328,6 @@ constexpr game::StrImm vr_dw_lance_pole_0_the {76369}; // "vr_dw_lance_pole 0: t
 constexpr game::StrImm vr_dw_lance_pole_0_the_2 {76370}; // "vr_dw_lance_pole 0: the gun's club"
 constexpr game::StrImm vr_dw_rotary_gauntlet {51970}; // "vr_dw_rotary_gauntlet"
 constexpr game::StrImm vr_dw_rotary_gauntlet_0_the {76410}; // "vr_dw_rotary_gauntlet 0: the super shotgun's grip (%s)"
-constexpr game::StrImm vr_holster_mode {52449}; // "vr_holster_mode"
 constexpr game::StrImm weapon_quad_shotgun {76327}; // "weapon_quad_shotgun"
 constexpr game::StrImm weapon_railgun {76329}; // "weapon_railgun"
 } // namespace qstr
@@ -4223,7 +4221,7 @@ void DW_OwnedTest (Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_OwnedTest);
 	float t1 = F (88020); // (read before written on a path: the VM's slot)
-	float flat, hs, mode, n, ssg;
+	float flat, hs, n, ssg;
 	int os, ternary, pk, d, prop, t, t0;
 	// VR_Test_BeginFlags("dwowned", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::dwowned, G->TRUE_);
@@ -4235,10 +4233,6 @@ void DW_OwnedTest (Ent p)
 	flat = qc::VR_FlatPlay (p);
 	// float hs = VR_FlatHolster_Hotspot(0);
 	hs = qc::VR_FlatHolster_Hotspot (0.0f);
-	// float mode = cvar_hget(cvarh_vr_holster_mode);
-	mode = qbi::cvar_hget (G->cvarh_vr_holster_mode);
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// p.vr_owned_vars = 0;
 	p.set (&qfields::vr_owned_vars, 0.0f);
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SHOTGUN);
@@ -4362,18 +4356,6 @@ void DW_OwnedTest (Ent p)
 	qc::DW_OwnedCheck (p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, qstr::a_holster_s_draw_immersive);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, G->TRUE_, 0.0f, 0.0f, 0.0f);
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_CYCLEQUICKSLOT));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->TRUE_).bits ())));
-	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
-	qc::DW_OwnedHolster (p, hs, 11.0f);
-	// VRDrawHolsterWeapon(p, cVR_MainHand, hs);
-	qc::VRDrawHolsterWeapon (game::self (), p, G->TRUE_, hs);
-	// DW_OwnedCheck(p, cVR_MainHand, WID_LIGHTNING, DW_VAR_LANCE, "a holster's draw (quick slot: its copy)");
-	qc::DW_OwnedCheck (p, G->TRUE_, 11.0f, G->VR_ATT_DAGGER_, qstr::a_holster_s_draw_quick_slot);
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
-	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (p, G->TRUE_, 0.0f, 0.0f, 0.0f);
 	// DW_OwnedHolster(p, hs, WID_LIGHTNING);
 	qc::DW_OwnedHolster (p, hs, 11.0f);
 	// VR_Wheel_Pick(cVR_MainHand, 0);
@@ -4440,8 +4422,6 @@ void DW_OwnedTest (Ent p)
 	p.set (&qfields::weapon2, 11.0f);
 	// p.weaponinst2 = WeaponInst_New(WeaponIdToBaseClipSize(WID_LIGHTNING));
 	p.set (&qfields::weaponinst2, qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (11.0f)));
-	// cvar_set("vr_holster_mode", ftos(mode));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (mode).bits ())));
 	// self = os;
 	G->self = Ent (os);
 	// dw_ot_frames = 0;
@@ -5033,8 +5013,6 @@ void DW_CoexistTest_Think ()
 		qc::VRGiveEntWeapon (Ent (p), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// self = os;
 	}
-	// cvar_set("vr_holster_mode", ftos(self.cnt));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (E (G->self)->cnt).bits ())));
 	// remove(self);
 	bi::remove (G->self);
 	// VR_Test_Verdict();
@@ -5077,10 +5055,6 @@ void DW_CoexistTest (int p)
 	Ent (p).set (&qfields::ammo_cells, 100.0f);
 	// entity t = spawn();
 	t = bi::spawn ().ofs ();
-	// t.cnt = cvar_hget(cvarh_vr_holster_mode);
-	Ent (t).set (&qfields::cnt, qbi::cvar_hget (G->cvarh_vr_holster_mode));
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// dw_cx_phase = 0;
 	G->dw_cx_phase = 0.0f;
 	// dw_cx_frames = 0;

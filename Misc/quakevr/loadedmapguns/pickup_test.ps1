@@ -34,11 +34,10 @@ $cases = @(
     @('weapon_lightning','cells',100,36,64),
     @('weapon_nailgun','nails',0,0,30,0),
     @('weapon_lightning','cells',0,0,15,0),
-    @('weapon_nailgun','nails',0,0,30,2,1),
-    @('weapon_nailgun','nails',0,24,6,2,0,'main'),
-    @('weapon_nailgun','nails',0,24,6,2,0,'holster')
+    @('weapon_nailgun','nails',0,24,6,2,'main'),
+    @('weapon_nailgun','nails',0,24,6,2,'holster')
 )
-if ($OnlyExisting) { $cases = @($cases | Where-Object { $_.Count -gt 7 }) }
+if ($OnlyExisting) { $cases = @($cases | Where-Object { $_.Count -gt 6 }) }
 $ents = "{`n`"classname`" `"worldspawn`"`n`"message`" `"Synthetic mapper pickup test`"`n}`n{`n`"classname`" `"info_player_start`"`n`"origin`" `"-712 -1350 56`"`n`"angle`" `"0`"`n}`n"
 foreach ($k in $spots.Keys) { $ents += "{`n`"classname`" `"$k`"`n`"origin`" `"$($spots[$k])`"`n}`n" }
 $passed = 0
@@ -50,15 +49,14 @@ try {
         $case = $cases[$i]
         $kind,$pool,$before = $case[0..2]
         $reload = if ($case.Count -gt 5) { $case[5] } else { 2 }
-        $holsters = if ($case.Count -gt 6) { $case[6] } else { 0 }
         $setup = ''
-        if ($case.Count -gt 7) {
+        if ($case.Count -gt 6) {
             $setup = 'impulse 156; wait5; +attack; wait12; -attack; wait30;'
-            if ($case[7] -eq 'holster') { $setup += 'vr_test_weaponinst_slot 4; vr_test_weaponinst 1; impulse 120; wait5;' }
+            if ($case[6] -eq 'holster') { $setup += 'vr_test_weaponinst_slot 4; vr_test_weaponinst 1; impulse 120; wait5;' }
         }
         $x, $y, $z = $spots[$kind] -split ' '
         # (The player 24 units below the spot: as before at the nailgun's, 60 below its origin, his box in the weapon's.)
-        $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_holster_mode $holsters; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z - 24); wait60; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
+        $script += "; echo PICKUP_BEGIN $i; reset vr_test_weaponinst_slot; reset vr_test_weaponinst; vr_reload_mode $reload; map e1m3; wait90; god; notarget; noclip; $setup give $($pool.Substring(0,1)) $before; wait5; setpos $x $y $([int]$z - 24); wait60; vr_test_weaponinst 0; impulse 120; wait5; edict 1; wait3; echo PICKUP_END $i"
     }
     $script += "; toggleconsole; quit"
     $output = (& 'C:/Program Files/Git/bin/bash.exe' C:/OHWorkspace/qvr-kit/run.sh $Name -Script $script -ExtraArgs '-nomapindex -noaddons' -Filter 'weaponinst:|ammo_(shells|nails|rockets|cells)|You got|PICKUP_(BEGIN|END)|ERROR|ENGINE|Unknown' -Timeout 600 2>&1 | Out-String)
@@ -68,9 +66,8 @@ try {
         $case = $cases[$i]
         $kind,$pool,$before,$expectedClip,$expectedReserve = $case[0..4]
         $reload = if ($case.Count -gt 5) { $case[5] } else { 2 }
-        $holsters = if ($case.Count -gt 6) { $case[6] } else { 0 }
-        $expectedHand = if ($case.Count -gt 7 -and $case[7] -ne 'holster') { 'off' } else { 'main' }
-        $what = "$kind reload=$reload mode=$holsters before=$before"
+        $expectedHand = if ($case.Count -gt 6 -and $case[6] -ne 'holster') { 'off' } else { 'main' }
+        $what = "$kind reload=$reload before=$before"
         $m = [regex]::Match($output, "(?s)PICKUP_BEGIN $i\b(.*?)PICKUP_END $i\b")
         $seg = $m.Groups[1].Value
         $why = ''
@@ -81,8 +78,8 @@ try {
             $reserve = 0 # edict omits zero-valued fields
             if ($seg -match "ammo_$pool\s+(\d+)") { $reserve = [int]$Matches[1] }
             if ($clip -ne $expectedClip -or $reserve -ne $expectedReserve) { $why = "clip $clip/$expectedClip reserve $reserve/$expectedReserve" }
-            elseif ($case.Count -gt 7) {
-                $location = if ($case[7] -eq 'holster') { 'holster 4' } else { 'main' }
+            elseif ($case.Count -gt 6) {
+                $location = if ($case[6] -eq 'holster') { 'holster 4' } else { 'main' }
                 if ($seg -notmatch "$location weapon 6 #\d+ clip\s+22\b") { $why = "existing used magazine changed: $seg" }
             }
         }

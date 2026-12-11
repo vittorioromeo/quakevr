@@ -1390,7 +1390,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52446, 79581, &QG_VIEW::cvarh_vr_hit_tolerance_guns}, // vr_hit_tolerance_guns
     {52447, 79584, &QG_VIEW::cvarh_vr_holster_haptic_time}, // vr_holster_haptic_time
     {52448, 79587, &QG_VIEW::cvarh_vr_holster_haptics}, // vr_holster_haptics
-    {52449, 79590, &QG_VIEW::cvarh_vr_holster_mode}, // vr_holster_mode
     {52450, 79593, &QG_VIEW::cvarh_vr_honey_context}, // vr_honey_context
     {52451, 79596, &QG_VIEW::cvarh_vr_hotblade}, // vr_hotblade
     {52452, 79599, &QG_VIEW::cvarh_vr_hotblade_damage}, // vr_hotblade_damage

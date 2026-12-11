@@ -70,7 +70,6 @@ constexpr game::StrImm the_plain_one_seated_nails_again {57460}; // "the plain o
 constexpr game::StrImm the_pouch_in_halves_nailgun_magazines {57454}; // "the pouch in halves: nailgun magazines right (kind %g, %g..."
 constexpr game::StrImm the_right_half_gives_a_plain {57451}; // "the right half gives a plain nailgun magazine (ammo %g, s..."
 constexpr game::StrImm the_right_half_gives_a_plain_2 {57459}; // "the right half gives a plain magazine that fits (ammo %g)"
-constexpr game::StrImm vr_holster_mode {52449}; // "vr_holster_mode"
 constexpr game::StrImm vr_reload_front {52909}; // "vr_reload_front"
 constexpr game::StrImm vr_reload_mode {52933}; // "vr_reload_mode"
 constexpr game::StrImm vr_reload_mode_gl {52935}; // "vr_reload_mode_gl"
@@ -95,10 +94,6 @@ void VR_AMT_Save (Ent self)
 	F (OFS_PARM0) = G->cvarh_vr_reload_mode;
 	QCPP_BUILTIN (216590, 1, 241); // cvar_hget
 	G->vr_amt_mode = F (OFS_RETURN);
-	// vr_amt_holster = cvar_hget(cvarh_vr_holster_mode);
-	F (OFS_PARM0) = G->cvarh_vr_holster_mode;
-	QCPP_BUILTIN (216593, 1, 241); // cvar_hget
-	G->vr_amt_holster = F (OFS_RETURN);
 	// vr_amt_front = cvar_hget(cvarh_vr_reload_front);
 	F (OFS_PARM0) = G->cvarh_vr_reload_front;
 	QCPP_BUILTIN (216596, 1, 241); // cvar_hget
@@ -107,8 +102,6 @@ void VR_AMT_Save (Ent self)
 	G->vr_amt_flat = self->vr_flatscreen;
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// cvar_set("vr_reload_front", "1");
 	bi::cvar_set (qstr::vr_reload_front, qstr::n1);
 	// cvar_set("vr_reload_mode_nail", "-1");
@@ -127,8 +120,6 @@ void VR_AMT_Restore (Ent self)
 	const FnFrame frame (fnum::VR_AMT_Restore);
 	// cvar_set("vr_reload_mode", ftos(vr_amt_mode));
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->vr_amt_mode).bits ())));
-	// cvar_set("vr_holster_mode", ftos(vr_amt_holster));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->vr_amt_holster).bits ())));
 	// cvar_set("vr_reload_front", ftos(vr_amt_front));
 	bi::cvar_set (qstr::vr_reload_front, Str (QI (bi::ftos (G->vr_amt_front).bits ())));
 	// self.vr_flatscreen = vr_amt_flat;

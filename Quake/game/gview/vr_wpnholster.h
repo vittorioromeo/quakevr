@@ -69,8 +69,7 @@ struct qgv_vr_wpnholster
 	int _2144[641];
 	float cvarh_vr_holster_haptic_time; // 2785
 	float cvarh_vr_holster_haptics; // 2786
-	float cvarh_vr_holster_mode; // 2787
-	int _2788[895];
+	int _2787[896];
 	float cvarh_vr_throw_assist; // 3683
 	float cvarh_vr_throw_assist_cone; // 3684
 	float cvarh_vr_throw_assist_full; // 3685

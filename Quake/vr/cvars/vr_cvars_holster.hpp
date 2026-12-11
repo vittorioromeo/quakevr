@@ -83,6 +83,5 @@ extern cvar_t vr_holster_size_rupper;
 extern cvar_t vr_holster_size_ammopouch;
 extern cvar_t vr_holster_size_grenadepouch;
 extern cvar_t vr_holster_haptics;
-extern cvar_t vr_holster_mode;
 
 } // namespace qvr
