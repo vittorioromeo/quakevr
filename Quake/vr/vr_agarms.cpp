@@ -1597,15 +1597,15 @@ ArmOut solveArmOnce(const Side&      sd,
             // (vr_agarms_body: the elbow, the forearm's middle and the upper arm's lower half out of the torso, the
             // pelvis and the head, a little clear of them; vr_agarms_arm_clear: the upper arm's skin, not only its
             // bone's line: its middle kept some of its radius out of the torso)
-            float dep = agbody::depth(*lim.body, E, bodyClear);
-            dep       = za::max(dep, agbody::depth(*lim.body, (E + W1) * 0.5f, bodyClear));
-            dep       = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.6f, armClearShare * armR));
+            float dep = agbody::depthIn(*lim.body, E, bodyClear);
+            dep       = za::max(dep, agbody::depthIn(*lim.body, (E + W1) * 0.5f, bodyClear));
+            dep       = za::max(dep, agbody::depthIn(*lim.body, S1 + (E - S1) * 0.6f, armClearShare * armR));
             float bw  = bodyWeight * unit2;
             {
                 // (rigauto1b: the upper arm's skin, not only its bone's line, kept out: its lower half most of its
                 // radius clear, weighed natSkinWeight times)
-                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.5f, natSkinShare * armR));
-                dep = za::max(dep, agbody::depth(*lim.body, S1 + (E - S1) * 0.75f, natSkinShare * armR));
+                dep = za::max(dep, agbody::depthIn(*lim.body, S1 + (E - S1) * 0.5f, natSkinShare * armR));
+                dep = za::max(dep, agbody::depthIn(*lim.body, S1 + (E - S1) * 0.75f, natSkinShare * armR));
                 bw *= natSkinWeight;
             }
             if (lim.skinCost && lim.rest)
@@ -1620,7 +1620,7 @@ ArmOut solveArmOnce(const Side&      sd,
                 for (const int v : sd.upperIn)
                 {
                     skin = za::max(skin,
-                                   agbody::depth(*lim.body, rigpose::apply(Us, lim.rest[static_cast<za::SizeT>(v)]), 0.f));
+                                   agbody::depthIn(*lim.body, rigpose::apply(Us, lim.rest[static_cast<za::SizeT>(v)]), 0.f));
                 }
                 // (skinretry: added after the body's cost below is set; it was added before, then overwritten)
                 // (skinretry2: weighed vr_agarms_skin_retry_weight times, eased in: lim.retryShare)
@@ -1739,7 +1739,7 @@ ArmOut solveArmOnce(const Side&      sd,
         o.turned         = o.bend - bendMost;
     }
     if (lim.body && lim.clearWrist && lim.rest &&
-        agbody::depth(*lim.body, S1 + (E1 - S1) * 0.6f, sd.armR + armClearSlack) > 0.f) // (its bone's middle near the body)
+        agbody::depthIn(*lim.body, S1 + (E1 - S1) * 0.6f, sd.armR + armClearSlack) > 0.f) // (its bone's middle near the body)
     {
         // (vr_agarms_arm_clear: how far the chosen upper arm's skin is still in the torso, and the way out: solveArm;
         // its inner side's few vertices, those nearest the chest's line at rest)
@@ -1747,7 +1747,7 @@ ArmOut solveArmOnce(const Side&      sd,
         {
             glm::vec3       push{0.f};
             const glm::vec3 p   = rigpose::apply(o.U, lim.rest[static_cast<za::SizeT>(v)]);
-            const float     dep = agbody::depth(*lim.body, p, 0.f, &push);
+            const float     dep = agbody::depthIn(*lim.body, p, 0.f, &push);
             if (dep > o.armIn)
             {
                 o.armIn   = dep;
@@ -2575,8 +2575,8 @@ void solveCore(SolveJob& j)
         for (int round = 0; round < 2 && lim.body; round++)
         {
             glm::vec3   pw, pg;
-            const float dw = agbody::depth(bodyNow, rigpose::apply(H, m->side[s].W), handClear, &pw);
-            const float dg = agbody::depth(bodyNow, rigpose::apply(H, m->side[s].grip.pos), handClear, &pg);
+            const float dw = agbody::depthIn(bodyNow, rigpose::apply(H, m->side[s].W), handClear, &pw);
+            const float dg = agbody::depthIn(bodyNow, rigpose::apply(H, m->side[s].grip.pos), handClear, &pg);
             if (dw <= 0.f && dg <= 0.f)
             {
                 break;
