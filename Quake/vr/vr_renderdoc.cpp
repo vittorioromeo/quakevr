@@ -14,6 +14,7 @@
 #include <stdlib.h>
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "Zancle/Base/InitializerList.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "q_stdinc.h"
 #include "sys.h"
 #include "strl_fn.h"
@@ -103,6 +104,8 @@ struct RenderdocState
     int      presentsFrameStart{0};
     unsigned presentsAtTrigger{0};
     char     lastPath[512]{};
+    void*    glContext{nullptr}; // explicit GL capture (trigger): the context, the frames left (-1: not begun)
+    int      glFramesLeft{0};
 };
 RenderdocState rd;
 
@@ -167,7 +170,12 @@ void finish(const char* why)
             }
         }
     }
-    rd.step = Step::Idle;
+    if (rd.glContext && rd.glFramesLeft >= 0)
+    {
+        (void)rd.api->EndFrameCapture(rd.glContext, nullptr); // (given up while capturing: not left open)
+    }
+    rd.glContext = nullptr;
+    rd.step      = Step::Idle;
     if (why)
     {
         Con_Printf("renderdoc: %s\n", why);
@@ -177,7 +185,17 @@ void finish(const char* why)
 void trigger()
 {
     rd.capturesBefore = rd.api->GetNumCaptures();
-    if (rd.frames > 1 && rd.version >= version1_1_0 && rd.api->TriggerMultiFrameCapture)
+    // A GL context current: the capture is explicit on it, from one of the window's presents to the frames-th after
+    // (presented). TriggerCapture takes the last present RenderDoc saw, and with NVIDIA's "OpenGL present method:
+    // layered on DXGI" that is the driver's D3D12 swapchain: a capture of one copy and a present, no GL.
+    void* const gl  = qvr::plat::glCurrentContext();
+    rd.glContext    = gl && rd.api->StartFrameCapture && rd.api->EndFrameCapture ? gl : nullptr;
+    rd.glFramesLeft = -1;
+    if (rd.glContext)
+    {
+        // (begun and ended by presented)
+    }
+    else if (rd.frames > 1 && rd.version >= version1_1_0 && rd.api->TriggerMultiFrameCapture)
     {
         rd.api->TriggerMultiFrameCapture(static_cast<unsigned>(rd.frames));
     }
@@ -281,6 +299,20 @@ bool hidingPanel()
 void presented()
 {
     rd.presents++;
+    if (rd.step != Step::Capturing || !rd.glContext)
+    {
+        return;
+    }
+    if (rd.glFramesLeft < 0)
+    {
+        rd.api->StartFrameCapture(rd.glContext, nullptr);
+        rd.glFramesLeft = za::max(1, rd.frames);
+    }
+    else if (--rd.glFramesLeft == 0)
+    {
+        (void)rd.api->EndFrameCapture(rd.glContext, nullptr);
+        rd.glContext = nullptr;
+    }
 }
 
 bool captureFromCvars()
