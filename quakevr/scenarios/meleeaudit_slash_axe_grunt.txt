@@ -1,0 +1,8 @@
+# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md, part 2 (Misc/quakevr/meleeaudit/slash_sweep.py plays slashes at it)
+title Melee audit: slash a grunt with the Axe (does it stick, does the hand lose it?)
+map vrtesthall
+god
+notarget
+give "Axe" main
+spawn monster_army 32 0 0 180
+hint Slash across it, right to left, the tip leading a little: watch whether the blade sticks and the hand lets go
