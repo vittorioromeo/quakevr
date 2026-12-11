@@ -2575,6 +2575,98 @@ frames, GPU scopes on (`scratch/md_bench.sh`, `md_ab1.sh`; results `scratch/md_r
 - **Seen, not mine:** combat_48's biggest GPU item is `vr particles` 1.9 ms a frame (more than the world, 1.55, or the
   models, 1.47); gore_blast_crowd_32 the same (1.93).
 - The ES/Quest path: untouched (the opaque form there unchanged).
+## carryspike: ad_sepulcher's 40 ms "carry" hitch was a crash: an AD box's touch looped until the server dropped (branch agent/carryspike, 2026-12-11)
+
+perfnight_pc2's repeatable 38.7 ms frame in the flat ad_sepulcher fly-through (`VR_Carry_Handtouch`, 40 ms in one call)
+was no cost to warm: its run.log shows `stack overflow` / `Host_Error` there. `itemTouch` and `VR_Carry_Handtouch` called
+each other on a health/ammo box until the QC stack overflowed; the server shut down and the bench flew the last two
+thirds of the route disconnected (no world, no server: its numbers after 29 s measured nothing).
+
+- **Cause** (items.cpp `PlaceItem`): AD's STARTOFF items (hidden until a trigger, `AD_ItemStartOff`) run their box's
+  think2 (`AfterPlacementHealthBox`/`AmmoBox` -> `MakeItemGrabbable` -> `VR_Carry_Setup`) while waiting, so their
+  handtouch is already `VR_Carry_Handtouch` (their own touch in `carry_use`) when `AD_ItemAppear`'s `PlaceItem` runs.
+  PlaceItem saved that handtouch as `th_die` and set `itemTouch`; its `VRBoxObjectNow` ran the think2 again, making
+  `itemTouch` the carry_use. A touch with the carry off (flat play): handtouch -> carry_use (itemTouch) -> th_die
+  (VR_Carry_Handtouch) -> ... 20+ such boxes on ad_sepulcher appear at its "Shortcut unlocked" trigger.
+- **Fix:** PlaceItem's `th_die` is the item's own touch: from `carry_use` when the handtouch is a carry's
+  (`VR_Carry_Handtouch`, `VR_PickupObj_Handtouch`); kept when the handtouch is already `itemTouch` (placed twice).
+- **Test:** `vr_systems_test 83` (sysitems2) "carry first": a health box whose think2 ran before PlaceItem: th_die its
+  own, a touch heals 50 -> 75. 16/0; without the fix 14/2. flatitems_test.sh 14/0, itemtargets (vr_pickup_test 19)
+  16/0, targeted baseline (mapgun_pickup, pickup_mag, flatswap_4_ad) PASS.
+- **The fly-through now** (fixed frames, headless, not exclusive: low-impact): all 3024 frames connected, max 35 ms
+  (was 40.95 + the disconnected rest). The remaining spikes, from a Release-Tracy capture of the fixed tree
+  (`scratch/cs_tracy.sh`, real time): one cluster ~9.7 s into the route (the f480 mark) where AD's trigger spawns
+  armed knights and death guards: `sv end: limb models` 17.4 ms (`progs/vrknight.mdl` and `vrdguard.mdl` "first
+  spawned after the load": the load's `limbmodel::prebuild` only knows a monster's kind by its model or `mdl` at load,
+  and an armed replacement (VR_HUM_Replace -> VR_AM_*) takes its model at its trigger), `VR_WP_Think` 11.5 ms,
+  `shadow caster faces` 14.6 ms, then four `swap`s of 44-164 ms (GPU/driver side; the old capture had none over 10 ms,
+  so possibly the machine's load). Not fixed (out of this pass): the lead is prebuilding the armed replacements' kinds
+  (their models are precached at load) in `limbmodel::prebuild`.
+- **Other leads from perfnight_pc2's capture:** `sv end: hit model poses` 30.7 ms (18.48 s) has no work of its own
+  under it: it ran while a nav class's async build (`vr_nav.cpp` startClass -> jobs::async, 390 ms, its parallelFor
+  313 ms on every worker) held the pool; the main thread looks preempted, not busy. `box3d prebuild hulls` peaked at
+  1.7 ms and `SV client predicted walk` at 0.15 ms in that capture (their 25 / 9-14 ms were other runs').
+
+## cpuhot: the armed arms' solve a third cheaper; where the rest of item 3's CPU goes (branch agent/cpuhot, 2026-12-11)
+
+Release Tracy captures of combat_48 (`scratch/ch_tracy.sh`, self times with `tracy-csvexport -e`), then release
+ThinLTO ABBA with `vr_profile_detail 3` (`scratch/ch_bench.sh`, `PN_EXES`, `PN_DETAIL`; `ch_cmpl.py` reads the scopes
+from each run's dump). No look or gameplay change.
+
+- **Fixed: the arms' body checks** (vr_agbody.cpp `depthIn`, vr_agarms.cpp). The armed humanoids' arm solve (36 elbow
+  places round its circle, each asking `agbody::depth` 5 times whether the elbow, forearm and upper arm are inside the
+  torso, pelvis or head) spent half its time there (a stub depth halved `armed pose: arms solve`). Its callers there use
+  only an inside depth, so `depthIn` returns depth's value and push whenever it is > 0 and 0 outside, skipping the
+  proxies whose bounding sphere (2% + 0.01 over, float's error) the point is outside; `Posed` keeps each proxy's
+  inverse turn, middle and reach (depth's one formula shared, `proxyDepth`). Proof: depthIn against depth on 8 M calls
+  in combat_48, 0 differ. combat_48 (Tracy): a solve 76 -> 53 us (the job threads' 0.95 -> 0.65 ms a frame); the main
+  thread's `relink: armed arms` 0.41 -> 0.36 ms (Tracy), 0.450 -> 0.425 ms (ThinLTO, ABBA medians, 2 reps each).
+- **Measured, not changed** (combat_48 per frame, main thread unless said): QuakeC's biggest are `VR_AG_PropThink`
+  0.19 ms (20 calls; almost all in `VR_AG_PlaceProp` -> `agpose`, the server's pose) and `PlayerPostThink` 0.14 ms (one
+  call: `PlayerVRMelee` 0.068, `W_Frame` 0.057; the other 22 calls under 0.005 each). Grass bends 0.36 ms: the bands'
+  splat 0.22 (already split in 4-row bands over the job threads), uploads 0.03, the resolve's pull pass 0.01 -- the
+  per-texel splat, no single waste. Alias CPU ~0.9 ms is spread over ~490 model draws a frame at 0.5-1.5 us each (eye
+  and shadow caches already share the transform and light). Box3D step 0.13-0.18.
+- **Also fixed:** two latent unity-build breaks that a changed grouping exposed: vr_geomod_rock.cpp lacked its cvar
+  header (`vr_geomod`); vr_armrun.hpp's `const struct edict_s*` declared a type of its own inside its namespace when
+  included before the engine headers (a global `struct edict_s;` first).
+- **Tests:** targeted agrunt 126/0 (run_baseline), saveload_test 30/0, xplat_hash_check 9/0 (A origin/next vs B).
+- **Next leads:** `agpose` under `VR_AG_PlaceProp` (server, 7 us a prop); the arm solve's remaining 53 us (its
+  bisection's repeated whole-arm solves); `PlayerVRMelee` and `W_Frame` (0.06 ms each, one call).
+
+## carryspike2: a trigger's monsters cost nothing extra when they come; their limbs and nav class made at the load (branch agent/carryspike2, 2026-12-11)
+
+ad_sepulcher's flat fly-through had a 33-43 ms frame about 9.7 s in. That is where the "Shortcut unlocked" trigger
+brings out the map's waiting monsters. Release-Tracy (`scratch/cs_tracy.sh`) put the frame in two first-spawn costs:
+
+- **Limb models 17.4 ms** (`sv end: limb models`): `progs/vrknight.mdl` and `vrdguard.mdl` were "first spawned after the
+  load". A monster waiting unseen for its trigger (`MG_deferred`: the native rulesets' delayed monsters,
+  vr_rules_monsters.cpp) has no model until it comes. Its model is in `MG_monster_model`, and an armed replacement's is
+  known only there (VR_AM_Spawn). `limbmodel::prebuild` read only the model and AD's `mdl`. Now `mdlModel` reads
+  `MG_monster_model` for a deferred monster, so those kinds' limbs (and their rigs: warmRigs) are made with the map's.
+- **Nav class build, about 300 ms on every worker** (vr_nav.cpp `startClass` async, posted at the trigger: a new
+  size class, the knights' r12 h56). The main thread's own parallel work in those frames ran alone: `box3d before step`
+  21 ms, `send entities` 29 ms, and `hit model poses` 31 ms in perfnight_pc2's capture. Now `classForDeferred` gives a
+  deferred walker its class at the load's scan and in refreshMovers' scan. The monster is posed with its
+  `MG_monster_mins/maxs/solid/model` and FL_MONSTER, which it gets with its start. Each edict is posed once a map. On
+  ad_sepulcher the load now makes 3 classes (knight, swampling, demon) instead of 1.
+- **VR_WP_Think** (the armed knights' worn packs) went from 11.5 to 6.7 ms once their rigs were warm. The rest of it is
+  not fixed: no zone under it. Next lead: zone VR_WP_Place / VR_WP_Model on a first spawn.
+
+**A/B** (ABBAABBA, exclusive, ThinLTO, 90 Hz real time, flat 2560x1440; A = origin/next 63b23edfcc, B = this branch;
+`scratch/cs2_ab.sh` + `cs2_ab_sum.py`). Medians:
+
+| | the hitch's window (mark f480) worst frame | its busy | frames over 14 ms | ad_sepulcher's load |
+|---|---|---|---|---|
+| A | 35.5 ms (33.8-42.8) | 35.4 | 3 | 2.5 s |
+| B | 16.9 ms (16.3-17.2) | 16.8 | 1 | 2.7 s |
+
+**The load is 0.2 s longer** (2.5 -> 2.7 s on all 8 runs). Tracy shows why: the two extra class builds share the pool
+with the client's prewarm (cobwebs 385 -> 578 ms). Starting them in refreshMovers' first scan instead (after the
+prewarm) measured the same, 2.7/2.9 s against A's 2.5/2.6, so I kept the load's scan. A lead to win it back: run the
+nav builds on fewer workers than the pool has. The limbs+hulls step is unchanged (25.9 / 26.0 ms).
+
+Tests: targeted baseline 19/19 PASS, geomodnav_test.sh 6/0, limbs_test.sh (diagnostic, ran clean).
 
 ## particlegpu: "vr particles" was the sun volume; its dust noise 40% cheaper, the same image (branch agent/particlegpu, 2026-12-11)
 
