@@ -249,6 +249,7 @@ QVR_TUNABLE_SLIDER(vr_geomod_door_bit_fade, "Door Debris Life", 0.0f, 30.0f, 0.5
 QVR_TUNABLE_GROUP("Graphics > Other")
 QVR_TUNABLE_SLIDER(vr_brush_budget_mb, "Brush Budget", 0.0f, 1024.0f, 16.0f, "%.0f MB", 0.0f, 4096.0f, "how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)")
 QVR_TUNABLE_SLIDER(vr_brush_slots_start, "Brush Slots Start", 0.0f, 4096.0f, 64.0f, "%.0f", 0.0f, 8192.0f, "... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)")
+QVR_TUNABLE_SLIDER(vr_brush_slots_start_carving, "Brush Slots Start (Carving)", 0.0f, 4096.0f, 64.0f, "%.0f", 0.0f, 8192.0f, "... the same with the destructible world on (vr_geomod): a run of blasts fills 256 in seconds, and each growth is a 55-110 ms frame on a Quest 3 (perfnight_quest)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_ms, "Brush Bake Ms", 0.0f, 6.0f, 0.5f, "%.1f", 0.0f, 30.0f, "... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)")
 QVR_TUNABLE_SLIDER(vr_brush_bake_workers, "Brush Bake Workers", 1.0f, 4.0f, 1.0f, "%.0f", 1.0f, 8.0f, "... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)")
 QVR_TUNABLE_SLIDER(vr_brush_upload_ms, "Brush Upload Ms", 0.0f, 6.0f, 0.25f, "%.2f", 0.0f, 30.0f, "... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)")
