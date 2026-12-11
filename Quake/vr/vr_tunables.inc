@@ -2112,6 +2112,7 @@ QVR_TUNABLE(vr_gore_sound_vol_drip, "0.35") // drops of blood hitting the floor:
 QVR_TUNABLE(vr_model_light_grid_intensity, "1") // the probes' light on models and what's drawn beside them, times this
 QVR_TUNABLE(vr_model_light_grid_cell, "32") // the probes' spacing, in world units (16..256; a change builds the map's grid again; a huge map's doubles until it fits)
 QVR_TUNABLE(vr_model_light_grid_near, "64") // each surface's say over a probe is over its distance + this: less, the nearest surfaces count more (a change builds the map's grid again)
+QVR_TUNABLE(vr_model_light_grid_relight_reach, "256") // modellight: a world surface relit in the game (a crater, a light out) has the light probes within this many units in front of it gathered again, so models follow the walls (0: none)
 QVR_TUNABLE(vr_model_light_grid_mix, "0.5") // 0: only the map's lights' directional shading on models, 0.5: half of it under the light around them, 1: only the light around them
 QVR_TUNABLE(vr_model_light_lava, "1") // how much lava lights models and what's drawn beside them, in its colour (0: none)
 QVR_TUNABLE(vr_model_light_lava_range, "512") // ... out to this far, fading (up to 768)
@@ -4019,13 +4020,28 @@ QVR_TUNABLE(vr_drill_push, "220") // drillgun: Units a second of speed a second 
 QVR_TUNABLE(vr_drill_bind_health, "200") // drillgun: A foe of this much full health or more binds the bit a moment (the shambler, the fiend; 0: every foe).
 QVR_TUNABLE(vr_drill_bind_time, "0.35") // drillgun: Seconds the bit stalls bound in a tough foe (no damage, a jolt, the motor straining).
 QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is ground (the tip pressed on it).
-QVR_TUNABLE(vr_drill_bore_radius, "12") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
-QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
-QVR_TUNABLE(vr_drill_bore_move, "4") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
+QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, units: a sphere carved round the bit's tip as it bores (vr_geomod on).
+QVR_TUNABLE(vr_drill_bore_interval, "n") // drill6: Seconds at least between two of a bit's carves.
+QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "8") // drillgun: Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks).
+QVR_TUNABLE(vr_drillsnd_volume, "1") // drillsound: The drill's motor and the bit's grind on a wall (the client's layers): their volume.
+QVR_TUNABLE(vr_drillsnd_motor, "0.9") // drillsound: The motor's loudness (its idle and flat-out loops).
+QVR_TUNABLE(vr_drillsnd_grind, "1") // drillsound: The bit's grind on a wall's loudness (stone, metal, wood layers).
+QVR_TUNABLE(vr_drillsnd_duck, "0.25") // drillsound: The motor this much quieter while the bit grinds a wall (the grind on top).
+QVR_TUNABLE(vr_drillsnd_idle_top, "1.35") // drillsound: The idle loop's rate as the bit spins up to full (it fades out into the flat-out loop).
+QVR_TUNABLE(vr_drillsnd_run_low, "0.7") // drillsound: The flat-out loop's rate as it fades in from the idle (1 at full spin).
+QVR_TUNABLE(vr_drillsnd_bog, "0.18") // drillsound: How far the motor bogs down at full load: its rate times 1 minus this (pushing the bit hard into a wall).
+QVR_TUNABLE(vr_drillsnd_load_depth, "6") // drillsound: Units the bit's tip is pushed past the wall's face for full load.
+QVR_TUNABLE(vr_drillsnd_load_speed, "24") // drillsound: Units a second the bit advances into a wall for full load (pushing it on as it bores).
+QVR_TUNABLE(vr_drillsnd_spinup, "0.35") // drillsound: Seconds the bit takes to spin up to full (the trigger held).
+QVR_TUNABLE(vr_drillsnd_spindown, "0.8") // drillsound: Seconds it takes to spin back down to the idle (the trigger let go).
+QVR_TUNABLE(vr_drillsnd_attack, "0.06") // drillsound: Seconds the grind takes to come in as the bit meets a wall (and to cross to another material).
+QVR_TUNABLE(vr_drillsnd_release, "0.3") // drillsound: Seconds the grind takes to die away once the bit leaves the wall.
+QVR_TUNABLE(vr_drillsnd_start_delay, "5.2") // drillsound: Seconds after the motor starts before the idle loop takes over from the start's sound (at once once the trigger runs the bit).
+QVR_TUNABLE(vr_drillsnd_attn, "0.8") // drillsound: Another player's drill: its sounds' attenuation (Quake's 1 normal; less: heard farther).
 // Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
 // a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
 // by the run's setting (rare, common, extreme) and the skill (easy .. nightmare). Quake/game/vr_run_promote.cpp.

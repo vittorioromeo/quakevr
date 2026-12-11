@@ -107,6 +107,7 @@
 #include "vr_pouchitems.hpp"
 #include "vr_chainsaw.hpp"
 #include "vr_drill.hpp"
+#include "vr_drillsound.hpp"
 #include "vr_magholster.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_ropeshadow.hpp"
@@ -2417,6 +2418,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"AD crossbow", adcrossbow::prepare},        // AD support: its next bolt's sound
     {"Widowmaker", adweapons::prepare},          // AD support: its barrels' motor
     {"slide sound", slidesound::prepare},        // flat-screen play's slide scrape (vr_slidesound.cpp)
+    {"drill sounds", drillsound::prepare},       // the drill's motor and grind layers (vr_drillsound.cpp)
     {"swim sounds", flatswim::prepare},          // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},

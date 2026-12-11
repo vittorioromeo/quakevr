@@ -191,6 +191,32 @@ resampled to 22050 Hz 16-bit, faded; the loops crossfaded into themselves (0.12 
 | `saw_run.wav` | the chain running free, flat out (a loop) | [0707](https://bigsoundbank.com/chainsaw-2-s0707.html): *Chainsaw #2* | 28.35-29.44 |
 | `saw_cut.wav` | cutting (a loop) | 0707 (cutting a log) | 43.00-45.82 |
 
+### Drill sounds (`quakevr/sound/vr/drill/`)
+
+Recordings from [Freesound](https://freesound.org), each page checked (2026-12-11) to say
+[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
+anyway). They replace the drill's synthesised sounds (ROUND28 "drillsound"; the old set stays, `vr_drill_sound_old 1`).
+`Misc/quakevr/make_drill_recorded.py` cuts, layers and loops them from Freesound's high-quality OGG previews (no login
+needed; downloaded 2026-12-11, not in the repository; the script checks each download's SHA-256 below): mixed to mono,
+resampled to 22050 Hz 16-bit, shaped (high-passed; the motor slowed to 0.85 and given weight under 150 Hz), the loops
+crossfaded into themselves and given cue points, each brought to a loudness and soft-limited under -1 dBFS.
+
+| Freesound id: title, author (preview URL) | SHA-256 of the preview | Used in (cut, s) |
+|---|---|---|
+| [637387](https://freesound.org/s/637387/): *construction concrete cutter saw close2 working, idle, spin up down*, kyles (`https://cdn.freesound.org/previews/637/637387_612689-hq.ogg`) | `f02bc8ffb9f20f96ca69851c5273595038384971e2dbfdc27895ffe5f597e8f6` | `idle.wav` 20.0-23.2, `run.wav` 140.0-143.2, `stop.wav` 0.0-3.6, `start.wav`'s tail 23.2-24.4, `bind.wav` 150.0-152.0 (bogged) |
+| [453260](https://freesound.org/s/453260/): *chainsaw start and saw nearby*, kyles (`https://cdn.freesound.org/previews/453/453260_612689-hq.ogg`) | `89f0819c22c14bb3815ffc8ce3c088daf3e98f9b72082f3716419fe015379a6b` | `start.wav` 5.9-10.7 |
+| [870687](https://freesound.org/s/870687/): *Drilling and Grinding through Cinder Block*, CHallSmith (`https://cdn.freesound.org/previews/870/870687_18412227-hq.ogg`) | `b68866f0615740406192cf17115272b9f9438066025ac05a41e3685f338e1726` | `grind_stone.wav` 48.0-54.2, `bind.wav`'s knock 50.0-50.3 |
+| [339147](https://freesound.org/s/339147/): *Angle Grinder_Cutting Concrete*, Beethovenboy (`https://cdn.freesound.org/previews/339/339147_5931043-hq.ogg`) | `11495ce058e62c816066c967ec6c3de7d809a8aef82171f5747b56d6cbe462d0` | `grind_stone.wav` 100.0-106.2 |
+| [512992](https://freesound.org/s/512992/): *angle grinder, electric, big (230), Flex, grinding metal, incl. some delicate moves, close up*, be_a_hero_not_a_patriot (`https://cdn.freesound.org/previews/512/512992_5804919-hq.ogg`) | `81db955f82329fe8555b2fea7b105eeecfcd8c36fa9608621e67f97ce28d7632` | `grind_metal.wav` 120.0-126.2 |
+| [501172](https://freesound.org/s/501172/): *Angle Grinder On Metal (2).wav*, shelbyshark (`https://cdn.freesound.org/previews/501/501172_8644110-hq.ogg`) | `a9a583bfdfd972da83a76b103c3931a53d2eb31c6c9cfc87a3d9c05ab4471657` | `grind_metal.wav` 8.0-14.2 |
+| [501175](https://freesound.org/s/501175/): *Corded Drill Drilling Into Wood.wav*, shelbyshark (`https://cdn.freesound.org/previews/501/501175_8644110-hq.ogg`) | `6926859e270b0f10e3ac4ba9f034960dd816be023a0aa8153c6f7f0066ff3979` | `grind_wood.wav` 10.0-16.2 |
+| [185579](https://freesound.org/s/185579/): *Chainsaw Cutting.wav*, lonemonk (`https://cdn.freesound.org/previews/185/185579_230160-hq.ogg`) | `4b3b778cf5317207eb1c06fb046fadd1c182e728881dc04d0c17601d546d8057` | `grind_wood.wav` 44.0-49.8 (at 0.9), `flesh.wav` 52.0-56.2 (at 0.8, muffled) |
+
+The files: `start.wav` (the cord's pull, the motor catching and settling: the game's), `idle.wav` and `run.wav` (the
+motor's loops: the client's, crossfaded and pitched by the bit's spin and load; `idle.wav` also a dropped drill's),
+`grind_stone/metal/wood.wav` (the bit on a wall, by its material: the client's), `flesh.wav` (the bit in a body),
+`bind.wav` (bound in a tough foe: a jolt, the motor bogging; a synthesised thump under it), `stop.wav` (out of fuel).
+
 ### Burst rifle sounds (`quakevr/sound/vr/burst1..3.wav`)
 
 The grunts' burst rifles' rounds (archive/ROUND21.md, "The grunts' burst rifles"), from **The Free Firearm Sound Library** by

@@ -2991,6 +2991,8 @@ za::Vector<Item> pageTextureStudio()
 za::Vector<Item> pageDebugTools()
 {
     return {
+        header("Drill"),
+        row(opt::vr_drill_sound_old), // drillsound: the recorded set or the old synthesised one (an A/B)
         header("Armour"),
         open("Armour Studio", pageIndex(pageArmourStudio))
             .help("The armour's plates tweaked by hand per kind and piece (moved, turned, scaled, further off the skin, longer, "
@@ -3478,7 +3480,7 @@ za::Vector<Item> pageDebugTools()
         row(opt::vr_brush_bake_world),
         command("World Relight Status", "vr_brush_bake_world_info")
             .help("vr_brush_bake_world_info: the world's relight round the craters: surfaces queued, relit, fading, the "
-                  "pool's time, the main thread's worst frame."),
+                  "pool's time, the main thread's worst frame; and the models' light probes gathered again round them."),
         command("Light Fixtures", "vr_light_fixtures")
             .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
                   "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "

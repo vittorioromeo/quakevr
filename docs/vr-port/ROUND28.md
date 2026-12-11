@@ -4051,6 +4051,171 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+## modellight: models follow the relit world (a lamp blasted out, a crater's light), faded with the walls (branch agent/modellight, 2026-12-11)
+
+His report: the relighting after a light fixture is destroyed works for the level geometry, but models still look lit
+by the pre-destruction lightmap.
+
+- **Cause.** Models (monsters, items, gibs, ragdolls, your view model, hands and body) are lit by the model light grid
+  (vr_ambient.cpp, "The light grid"; `vr_model_light_grid` 1, the default): probes on a 32-unit lattice, each 26 rays
+  gathering the lightmaps round it, built once at the map's load (or read from the disk cache). The world relight
+  (vr_worldrelight.cpp apply) writes the relit samples to `surf->samples` (and fades the lightmap texture), so
+  R_LightPoint (the fallback with the grid off, or no probe in sight) already read the new light; but no probe was
+  ever gathered again, so with the grid on every model kept the compiled light. The same for a crater's relight.
+- **Fix (vr_ambient.cpp, "modellight").** Each surface apply() changes (`ambient::gridRelit`) queues the probes within
+  `vr_model_light_grid_relight_reach` (tunable, 256) of its box, in front of its plane. A round: those surfaces made
+  into their probe cells on the main thread (0.25 ms a frame at most), sorted nearest the view first; then their light
+  styles' entries gathered again on the pool (`gridProbeStyles`, gridProbe's own code split out: the same values a
+  build gives; the lit liquids' entries kept), `vr_brush_bake_workers` jobs of `vr_brush_bake_ms` a frame, only while
+  the relight has nothing queued or running (so the samples they read never change under them; a surface changed
+  during a round sends the round's probes round again: every probe ends gathered from the last samples on every side,
+  whatever the timing). Each probe gathered is handed over and its entries faded from what it read to its new light
+  over `vr_brush_bake_world_fade` (the walls' fade), begun when its surfaces' light was (at most half a fade back): a
+  model never changes before the wall does. The probes' revision is in the grid's read key, so a model standing still
+  reads again while they fade. Nothing runs when nothing was relit (one empty check a frame). A grid built again
+  (another map, a setting) drops it all; a grid changed this way is never reused as the compiled one on a reload.
+  `vr_brush_bake_world_info` prints the probes' rounds and times, and with a point the light a model there reads.
+- **Numbers (e1m1, the lightfixtures case, PC, fixed frames):** one round of 1776 probes, 1211 changed, 17 ms of pool
+  time (~10 us a probe), handed over 6 frames after the wall's lightmap began to fade, faded with it; main thread worst
+  0.30-0.36 ms (the round's making). A grid built anew afterwards from the relit samples: 26713 probes, 0 differ by over a
+  lightmap unit and 2% (the reach covers every probe that changed), the models' light the same to the tenth.
+- **What he sees:** the wall's factor is 0.33 (156 -> 51); a monster in the lamp's pool goes 258 -> 182 (0.71), the view
+  model and your body 0.73 / 0.72. Not 0.33: a model is lit by everything round it (floor, ceiling, far walls the lamp
+  never lit) and a grid built from scratch on the relit world gives the same. Eye shots before | after (GL and the ES
+  profile): `scratch/modellight_eye.png`, `scratch/modellight_eye_gles.png` (the monster's patch 11.7 -> 5.2 mean).
+- **MP:** each side relights its own world and gathers its own probes; `mp_geomodlights` now checks that a model in
+  front of the relit surface on remote B goes darker as on the host (305 -> 200.3, host 199.7).
+- **Tests:** lightfixtures_test 9/0 (new phases `models before`, `models`, `models verify`: a monster moved into the
+  lamp's pool and frozen, your view model and your entity; each darker, none changed before the wall's lightmap did,
+  and each as a grid built anew gives; light styles held at their averages for these, a flickering light reaches the
+  spot), worldrelight 8/0, geomodrender 29/0, geomodsave 37/0 (one run 36/1 on geomodx_savehidden, passed again),
+  tunables_test PASS, mp_geomodlights 12/0, gles_render 16/5 (the known 5), xplat_hash_check PC (against this tree's
+  earlier pc log) 6/0, release check.
+- **Left:** R_LightPoint's fallback (grid off, or a point with no probe in sight) follows the samples at once, not
+  faded. Probes are gathered through the compiled world: a crater opening a line of sight doesn't change which surfaces
+  a probe sees (only their light). A whole-map relight (every lamp out) waits for the relight to finish before its
+  probes are gathered.
+
+
+## swingstudio: the readable swing's keys posed in the Rig Studio (branch agent/swingstudio, 2026-12-11)
+
+The readable swing's keys (ROUND28 "meleetell") left the C++ table for a data file, and the Rig Studio edits them on
+its subject with the handles used for every other pose.
+
+**How to use it (flat).**
+1. Open `vr_rigstudio monster_vr_grunt 13` for a sword. Use 2 for an axe or 3 for Mjolnir, or pick them in the Subject
+   menu. Any armed kind works: the keys go by weapon class, so knights and death knights share the sword's.
+2. In Pose Studio Data, pick Class One-Handed Melee (or Two-Handed / Two Melee) and a swing Pose: Overhead, Diagonal,
+   Horizontal (flat) or Backhand (rising). A **Swing Keys (readable swing)** section appears under the timeline.
+3. **Play OLD**, **Play NEW** or **Alternate** (OLD, NEW, OLD...) loops that swing. Speed is 0.25x, 0.5x or 1x. The
+   timeline above scrubs, steps and pauses it. **Tip Trail** draws the blade tip's path per side (OLD orange, NEW
+   green). **Game's** gives the subject back to the setting and the A/B.
+4. The four dots on the subject are the keys: **Guard** (the class's natural guard), **Chamber** (the held wind-up),
+   **Arc** (the strike's curve point) and **End** (the follow-through). Click one and the timeline parks where that key
+   is whole. Drag its handle: the arrows, planes and centre move it, and the rings turn its blade. The line from the dot
+   is the blade. The Key combo's **Place** / **Blade** fields type numbers in. Ctrl snaps; Ctrl+Z undoes.
+5. **Save** (Ctrl+S, the studio's) or **Save Swing Keys** writes `quakevr/data/meleetell_keys.txt` and reads it back.
+   **Revert** reloads the file. **Reset Key** restores the built-in key. **Copy to Other Classes** gives this direction's
+   keys to the other two classes. The console has `vr_meleetell_keys load | save | print | check`.
+
+**What it changes.**
+- The data is `meleetell::Set`: per class (sword, axe, hammer) a guard and four directions, each with the wind-up key
+  and blade, the arc point, and the end and blade.
+  - It loads at start from `quakevr/data/meleetell_keys.txt`. A missing file or line falls back to the built-ins
+    (`vr_meleetell.cpp`, the old table for every class).
+  - The shipped file is the built-ins exactly (`vr_meleetell_keys check`), so nothing changes in play.
+- `meleetell::keys(wc, kind)` replaces `keys(kind)`.
+  - NEW reads the class's keys from the data. OLD (`vr_agrunt_meleetell 0`) reads the old table and never the file.
+  - The engine's agSwingKeys and the game's VR_AGP_SwingKeysOf pass the humanoid's class.
+  - The guard reads the data's guard.
+- Edits are live: every humanoid of that class swinging NEW uses them the next frame.
+- The studio's Play OLD / NEW uses `meleetell::force(edict, side)`. It is honoured before the cvar and the A/B, for that
+  one humanoid, and released when the studio closes.
+- The dots must show where the game puts the hand. `meleetell::note` keeps, per humanoid, what its last right-hand
+  melee pose used: the body's fit, the target's height shift (dz) and the hand place.
+  - The swing targets ride on the chest's anchor, and the Pose Keys add their own offset. So the dots are drawn at the
+    hand's goal as the arms were given it, shifted by the key's place.
+  - They are exact at the time shown and approximate at the other keys. The test checks the parked chamber: 0.00 units
+    from the goal.
+- The tip trail uses `meleeaudit::blade`, the same drawn blade as `vr_meleeaudit_trail`, which now calls it too.
+- The keys are in the studio's undo snapshots (`Snapshot::swingEntry`).
+
+**Seen while testing.** On the grunt, the NEW overhead chamber's goal sits about 34 units above where the arm's IK
+leaves the hand (the hand stays at chest height). To see it: Play NEW, Overhead, click Chamber. A key edit moves the
+goal (the test raises it 6 units and it rises 6), but the hand cannot follow past the arm's reach.
+
+**MP and determinism.**
+- The keys drive server-side poses and timing (the strike length is derived from the keys' tip speed).
+- Clients get the result through the server's entities. A remote client never reads its own file for another host's
+  humanoids.
+- Everyone has the same keys because the data file ships. An unsaved or unshipped edit on a host changes only that
+  host's game (a dev change).
+- OFF stays the old swing exactly (selftest: OLD keys with the table edited, 87/0).
+
+**Tests.**
+- `vr_meleetell_selftest` 87/0 (adds: OLD unchanged with every class's keys edited).
+- `vr_meleetell_keys check` 7/0: the built-ins are the old table, the shipped file equals the built-ins bit for bit,
+  text round trips (shipped and edited), dirty after an edit, and a load restores it.
+- `vr_rigstudio_test_swing` 11/0 (`vr_rigstudio monster_vr_grunt 13`, then the test, `-flatscreenmode`):
+  - NEW's timeline times are meleetell::swingTimes's, and the class is the sword's.
+  - The chamber dot sits on the hand's goal.
+  - A chamber edit raises the game's weapon goal on NEW, and undo restores both the goal and the keys.
+  - OLD's times are the old swing's, and an edit there is not seen.
+  - Alternate swaps OLD and NEW each loop and keeps both trails.
+- Sheets: `scratch/swingstudio_sheet.png` (flat).
+- POSE_PARITY.md: the section's widgets are listed as n/a (flat only). A VR Pose Studio page for them is open work.
+
+
+## drillsound: the drill's sounds recorded, layered and following the bit (branch agent/drillsound, 2026-12-11)
+
+His words (2026-12-11): "Complete sound rework. The sounds are weak and do not convey the power of the drill. Find good
+candidates online and download them."
+
+- **Sources** (all Freesound, each page CC0; downloaded as the high-quality OGG previews, no login): a petrol cut-off
+  saw's motor (637387, kyles: idle, spin up, flat out, spin down), a chainsaw's cord and catch (453260, kyles), a large
+  hammer drill in cinder block (870687, CHallSmith), an angle grinder on concrete (339147), a big Flex grinder on metal
+  (512992) and a small one (501172), a corded drill in wood (501175), a chainsaw in a log (185579). URLs, authors and
+  SHA-256s: docs/vr-port/CREDITS.md "Drill sounds". Picked from the loudness, brightness and engine rate of each
+  recording's windows (a scan, not by ear: he should listen). Other candidates looked at: 717556 (a concrete saw on a
+  street, too distant), 431741 (a small electric saw), 104817 / 386095 / 386179 / 347446 / 383446 / 501176
+  (downloaded, unused); BigSoundBank's drills (0184, 0791) too small.
+- **Assets** (`Misc/quakevr/make_drill_recorded.py <downloads>`, reproducible; the downloads' SHA-256s checked) into
+  `quakevr/sound/vr/drill/`: `start` (the cord, the catch, a race, settling into the idle), `idle` and `run` (the
+  motor's loops, slowed to 0.85 for a bigger motor, weight under 150 Hz), `grind_stone` (the hammer drill's pounding
+  over the grinder's grit), `grind_metal`, `grind_wood`, `flesh` (a chainsaw's chew muffled), `bind` (the motor bogged
+  to 0.45 and catching, over a thump), `stop` (spinning down and dying). 22050 Hz mono 16-bit, loops crossfaded with
+  cue points, RMS -13 (run) .. -18 dB (idle), soft-limited under -1 dBFS (the saw's run is -11).
+- **The game** (Quake/game/vr_chainsaw.cpp; functions touched: `drillOldSounds`/`drillSound` (new), the precache,
+  `VR_Saw_PropRuns`, the prop's engine stop, `VR_Saw_Frame`'s start, out-of-fuel stall, bind and loop switch, the test
+  start): plays the one-shots (start, bind, stop) and the body's loop (`flesh`); the idle/run/wall loops are silent on
+  its channel (misc/null.wav) and played by the client. A drill let go running idles with the drill's motor (it played
+  the saw's).
+- **The client** (new `Quake/vr/vr_drillsound.cpp`, `drillsound::frame` from vr_view.cpp beside `drill::viewFrame`):
+  per drill (yours in each hand; in multiplayer each other player's from his avatar's flags, heard at his drill with
+  `vr_drillsnd_attn`) five loops on channels 1020-1029 of the player's entity: the motor's idle and flat-out loops
+  crossfaded (equal power) by the bit's spin (the trigger; `spinup`/`spindown`), the idle's rate rising to
+  `idle_top`, the flat-out's from `run_low` to 1; the wall's layer by the geomod material of the texture under the tip
+  (`blastcarve::materialOf`: Texture Marks overrides included; the server's metal flag wins; stone/brick/rock/dirt/plain
+  -> stone), crossfaded on a change (`attack`), in and out with the bit's contact (`attack`/`release`). The load is
+  the larger of the tip's depth past the face (`load_depth`) and how fast the bit goes on into the wall
+  (`load_speed`: the bore's sphere is carved round the tip, so the face is soon ahead again): it bogs the motor down
+  (`bog`), drives the grind harder and the motor ducks under the grind (`duck`). The motor's loops come in
+  `start_delay` after the start (or at once, the trigger pulled). In VR your layers play from the hand
+  (vr_audio.cpp's weapon channels include them). Tunables: Debug > Tunables > Weapons > Drill Sound (vr_drillsnd_*).
+- **A/B:** `vr_drill_sound_old 1` (Debug > Tools > Drill Sounds: Recorded / Old) plays the synthesised set as before,
+  all of it the game's; the client's layers silent.
+- **How to listen:** scene `drill_range` (or `give Drill`); pull the cord, idle a few seconds, squeeze and let go a
+  few times (the spin up and down), then drill a stone wall, a metal one (e1m1's tech walls) and wood (a crate or a
+  marked texture), pushing harder and easing off; grind a shambler for the bind. Then Debug > Tools > Drill Sounds:
+  Old and the same again.
+- **Tests:** drill_test now checks `vr_drill_test sound spin` (the motor in, spun up, flat-out over idle; a channel
+  when there is a sound device), `sound bore` (a wall's layer up, a load) in vr, flat and save, and `sound old` (flat);
+  mp_drill's `drill_remote` also checks B hears A's motor and grind (the layers up). Before the merge of origin/next
+  1d30bc270f all passed (drill vr/flat/save 26/0, mp_drill 12/0); after it drill vr's `drill_bore` ("the wall whole
+  round the hole") and mp_drill's remote debris fail, the sound checks still pass: origin/next's e64833fd66 ("promote
+  his values") set vr_drill_bore_radius 18, vr_drill_bore_move 2 and vr_drill_bore_interval "n" (not a number: 0, a
+  carve every frame). Left for main: not this task's.
+
 
 ## carvefast: the carve pipeline reviewed stage by stage; a sphere's main-thread work halved (branch agent/carvefast, 2026-12-11)
 

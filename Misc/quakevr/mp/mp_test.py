@@ -7114,7 +7114,7 @@ def drill(s):
         pressed += 1 if ok else 0
         time.sleep(0.06)
     ok, seen = geomod_verdict(s, b, "vr_drill_test remote", "drill_remote")
-    s.check("B sees A's drill boring (his avatar's gun flags) and its debris", ok, seen)
+    s.check("B sees A's drill boring (his avatar's gun flags), its debris, and hears its motor and grind (drillsound)", ok, seen)
     a.cmd("-attack")
     time.sleep(0.5)
     ok, line = geomod_verdict(s, a, "vr_drill_test bore", "drill_bore")
@@ -7135,6 +7135,16 @@ def light_probe(inst, probe):
     _, line = inst.wait(r"world relight probe ", 20, since, "%s's world light probe" % inst.name)
     m = re.search(r"now (\d+) (\d+) (\d+), compiled (\d+) (\d+) (\d+)", line)
     return (sum(int(x) for x in m.groups()[:3]), sum(int(x) for x in m.groups()[3:])) if m else (-1, -1)
+
+
+def model_light(inst, probe):
+    """modellight: what a model 24 units out from the world face `probe` is lit by on `inst` (the light grid's probes,
+    vr_brush_bake_world_info's second line) -> its sum, -1 none."""
+    since = inst.mark()
+    inst.cmd("vr_brush_bake_world_info %s" % probe)
+    _, line = inst.wait(r"world relight model light ", 20, since, "%s's model light" % inst.name)
+    m = re.search(r": (-?[\d.]+) (-?[\d.]+) (-?[\d.]+)", line or "")
+    return sum(float(x) for x in m.groups()) if m and float(m.group(1)) >= 0 else -1.0
 
 
 def fixtures_out(inst):
@@ -7160,6 +7170,9 @@ def geomodlights(s):
     _, pline = a.wait(r"lightfixtures_probe: ", 20, since, "the surface's point")
     probe = pline.split("lightfixtures_probe:")[1].strip()
     before = light_probe(b, probe)
+    a.cmd("r_flatlightstyles 1")  # (modellight: the models' light read at the light styles' averages, no flicker)
+    b.cmd("r_flatlightstyles 1")
+    model_before = model_light(b, probe)
     ok, line = geomod_verdict(s, a, "vr_lightfixtures_test blast", "lightfixtures_blast", timeout=90)
     s.check("the host blasts the fixture: its light out", ok, line)
     want, got = geomod_synced(s, a, [b])
@@ -7182,6 +7195,17 @@ def geomodlights(s):
             "%s" % (before,))
     s.check("B sees the surface go dark, as the host does", 0 <= hb[0] < hb[1] * 0.85 and abs(hb[0] - ha[0]) <= 3,
             "host %s, B %s" % (ha, hb))
+    # modellight: the models there follow the walls on B too (his light probes gathered again from his relit world)
+    ma = mb = -1.0
+    for _ in range(40):  # (a definite end: 40 reads; the probes are gathered within a few frames of the walls)
+        ma, mb = model_light(a, probe), model_light(b, probe)
+        if 0 <= mb < model_before * 0.95 and abs(mb - ma) <= max(0.02 * ma, 1.0):
+            break
+        time.sleep(0.25)
+    s.note("a model there lit by: B before %.1f; after: host %.1f, B %.1f" % (model_before, ma, mb))
+    s.check("B's models there darker, as the host's (the light probes follow the walls)",
+            0 <= mb < model_before * 0.95 and abs(mb - ma) <= max(0.02 * ma, 1.0),
+            "B before %.1f; host %.1f, B %.1f" % (model_before, ma, mb))
 
 
 def ropeanchor(s):

@@ -8,6 +8,7 @@
 // timing) call these, so they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
 
 #include <glm/vec3.hpp>
+#include "Zancle/String/String.hpp"
 
 struct edict_s;
 using edict_t = edict_s;
@@ -19,10 +20,43 @@ inline constexpr int classSword  = 0; // a light blade: the swords, the crowbar,
 inline constexpr int classAxe    = 1; // a heavy blade: the axes (the chainsaw swings as before)
 inline constexpr int classHammer = 2; // a heavy head: Mjolnir, AD's hammer and mace
 
+inline constexpr int numClasses = 3;
+inline constexpr int numKinds   = 4; // the swing directions (below: keys)
+
 struct Keys
 {
     glm::vec3 w, wfw, c, e, efw; // the wind-up key, its blade; the strike's control point; its end, its blade
 };
+
+// A class's natural guard (the right hand; its blade's way).
+struct Guard
+{
+    glm::vec3 at, fw;
+};
+
+// The readable swing's keys (ROUND28 "swingstudio"): each class's four directions and its guard. In play the data
+// file's (quakevr/data/meleetell_keys.txt, edited in the Rig Studio's Pose Studio Data > Swing Keys); the built-in
+// ones (the old table for every class) are the fallback and the file's missing lines.
+struct Set
+{
+    Keys  swing[numClasses][numKinds];
+    Guard guard[numClasses];
+};
+[[nodiscard]] const Set&  builtIn();
+[[nodiscard]] Set&        data(); // the keys in play (NEW's); an edit: touched() after it
+void                      touched();
+[[nodiscard]] int         generation(); // bumped by each edit and load
+[[nodiscard]] bool        dirty();      // edited since the file was loaded or saved
+[[nodiscard]] bool        fileFound();  // the last load found the file
+[[nodiscard]] const char* filePath();   // where it is read and written
+bool                      load();       // the file over the built-ins (false: no file: the built-ins)
+bool                      save();       // data() written (then dirty() false)
+[[nodiscard]] za::String  fileText(const Set& s);
+void                      parse(const char* text, Set& into); // lines over `into` (unknown lines skipped)
+[[nodiscard]] bool        same(const Set& a, const Set& b);   // bit for bit
+[[nodiscard]] const char* className(int wc);                  // "sword", "axe", "hammer"
+[[nodiscard]] const char* kindName(int kind);                 // "overhead", "diagonal", "flat", "rising"
+[[nodiscard]] int         kindIndex(float kind);              // (QC: any other kind the rising one)
 
 [[nodiscard]] bool on(); // vr_agrunt_meleetell
 // A test calibrated on the old swing (its timing and speed: test 78's held-early parry, 79's stale grip) calls this
@@ -39,8 +73,18 @@ void focus(const edict_t* e);
 [[nodiscard]] bool abDemo(float time, float& next, float& kind);
 
 // The four swing directions' keys (QC VR_AGP_SwingKeys: 0 overhead, 1 diagonal right to left, 2 flat right to left,
-// 3 rising left to right): the one table.
-[[nodiscard]] const Keys& keys(float kind);
+// 3 rising left to right) for class `wc`: on, data()'s; off, the old table exactly (the file never changes OLD).
+[[nodiscard]] const Keys& keys(int wc, float kind);
+
+// The Rig Studio's Play OLD / NEW: humanoid `edictNum`'s swing forced (side 0 OLD, 1 NEW; -1 none: the cvar's and the
+// A/B's). One humanoid at a time; a studio-only (flat, single-player) setting.
+void              force(int edictNum, int side);
+[[nodiscard]] int forcedSide(int edictNum);
+// The studio's probe: the body fit (VR_AM_Fit's scale and shift) and the target's height shift (dz) that the last
+// right-hand melee pose of each humanoid used, and the hand's place it set (the swing's frame, before the fit); false:
+// none yet for it.
+void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand);
+bool noted(int edictNum, int& wc, glm::vec3& fitScale, glm::vec3& fitShift, float& dz, glm::vec3& hand);
 
 // A held melee weapon's class: `heavy` its VR_AGP_Heavy, `wid` its weapon id, `swordKind` its AD melee kind.
 [[nodiscard]] int weaponClass(bool heavy, float wid, float swordKind);
@@ -56,6 +100,9 @@ void swingTimes(int wc, float kind, float& tw, float& ts, float& tr);
 
 // The chamber (the wind-up key) on: drawn further back from the strike's control point.
 void chamber(int wc, glm::vec3& w, const glm::vec3& c);
+// The same whatever on() says (the studio's chamber marker), and its inverse: the wind-up key whose chamber is `held`.
+[[nodiscard]] glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c);
+[[nodiscard]] glm::vec3 unchamber(int wc, const glm::vec3& held, const glm::vec3& c);
 
 // The ready guard on: blended toward the class's natural guard (by its tunable share).
 void guard(int wc, glm::vec3& ready, glm::vec3& readyFw);
