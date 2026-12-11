@@ -1656,8 +1656,10 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
         return 0;
     }
     const brushes::Brush whole = b; // (geomodprotect: its open faces, its core's depth)
-    // Clipped to the box and the map's box (outside it: outsidePieces' bedrock), the cut faces inside the solid the
-    // brush's main texture.
+    // Every face cut inside the solid below (the box's, the looks' and the fit's splits, the earlier boxes', the core's
+    // layer) the main texture's inside (geomodinsides: insideTexture; the wall's own faces keep theirs).
+    const char* inner = insideTexture(tex);
+    // Clipped to the box and the map's box (outside it: outsidePieces' bedrock).
     glm::dvec3 clo = lo, chi = hi, mlo{}, mhi{};
     if (mapBox(mlo, mhi))
     {
@@ -1675,7 +1677,7 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     }
     for (const deform::FacetPlane& f : boxFacets(clo, chi))
     {
-        b = deform::clipKeepInside(b, f.n, f.d, tex);
+        b = deform::clipKeepInside(b, f.n, f.d, inner);
         if (b.faces.empty())
         {
             break;
@@ -1689,11 +1691,11 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     // Each face over one look of the world's (splitByLooks), then less what earlier boxes promoted already (the
     // regions compose).
     za::Vector<brushes::Brush> looks, parts, less;
-    splitByLooks(b, tex, looks, 0, model);
+    splitByLooks(b, inner, looks, 0, model);
     for (brushes::Brush& look : looks)
     {
         textureFaces(look, model);
-        lessEarlierBoxes(look, tex, less);
+        lessEarlierBoxes(look, inner, less);
         for (brushes::Brush& piece : less)
         {
             parts.pushBack(ZA_MOVE(piece));
@@ -1706,14 +1708,14 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     za::Vector<deform::FacetPlane> open;
     if (!rock)
     {
-        splitCores(i, whole, tex, parts, cores, open);
+        splitCores(i, whole, inner, parts, cores, open);
     }
     for (za::SizeT p = 0; p < parts.size(); ++p)
     {
         const brushes::Brush&      part   = parts[p];
         const bool                 isCore = p < cores.size() && cores[p];
         za::Vector<brushes::Brush> fitted;
-        fitFaces(part, tex, fitted, 0);
+        fitFaces(part, inner, fitted, 0);
         for (brushes::Brush& piece : fitted)
         {
             // The main texture's face first: the carve's cut faces take faces[0]'s (vr_deform.cpp carve).

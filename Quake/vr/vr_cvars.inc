@@ -2538,6 +2538,10 @@ QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
 // 0: doors are never blown off.
 QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
+// geomodinsides (vr_geomod.hpp, "The walls' insides"): a crater's own faces show the wall's inside by its material --
+// torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
+// 0: they take the wall's own texture, as before.
+QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0: every wall carves as anywhere else.

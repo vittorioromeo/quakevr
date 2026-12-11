@@ -887,6 +887,10 @@ QVR_TOGGLE_BYNAME(vr_geomod_rubble,
                   "Chunks of the wall's own stone thrown out of a crater, bouncing and settling before they fade, and a "
                   "puff of dust.")
 QVR_SLIDER_BYNAME(vr_geomod_rubble_amount, "Rubble Amount", 0.f, 3.f, 0.1f, "%.1fx", noExt, "How many chunks a crater throws, times this.")
+QVR_TOGGLE_BYNAME(vr_geomod_insides,
+                  "Show Wall Insides",
+                  "A crater shows what the wall is made of inside: torn steel plates in metal, splintered timber in "
+                  "wood, broken stone or brick, concrete. Off: the crater's faces repeat the wall's own texture.")
 QVR_TOGGLE_BYNAME(vr_geomod_doors,
                   "Doors Can Be Blown Off",
                   "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
