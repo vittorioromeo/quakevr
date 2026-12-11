@@ -47,6 +47,7 @@
 #include "vr_carveperf.hpp"
 #include "vr_jobs.hpp" // (geomodperf2: the light laid out on the pool)
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_decals.hpp"
 #include "vr_files.hpp"
@@ -2260,6 +2261,8 @@ void list_f()
 void groups_f()
 {
     int all = 0, grouped = 0, loose = 0, offWorld = 0;
+    // (questbugs) each kind's pieces, faces and triangles: world, bedrock, core, other
+    int kindCount[4]{}, kindFaces[4]{}, kindTris[4]{};
     for (const auto& e : registry.entries)
     {
         if (!e)
@@ -2270,12 +2273,42 @@ void groups_f()
         grouped += e->group >= 0 ? 1 : 0;
         loose += e->group < 0 && groupable(e->brush) ? 1 : 0;
         offWorld += e->group >= 0 && e->built && !e->built->worldSpace ? 1 : 0;
+        const int kind = e->brush.group == geomod::worldGroup     ? 0
+                         : e->brush.group == geomod::bedrockGroup ? 1
+                         : e->brush.group == geomod::coreGroup    ? 2
+                                                                  : 3;
+        ++kindCount[kind];
+        if (e->built)
+        {
+            for (const msurface_t& s : e->built->surfaces)
+            {
+                ++kindFaces[kind];
+                kindTris[kind] += za::max(s.numedges - 2, 0);
+            }
+        }
     }
     Con_Printf("brush groups: %d brushes, %d in groups, %d groupable in none, %d not in world space\n",
                all,
                grouped,
                loose,
                offWorld);
+    Con_Printf("brush kinds: world %d (%d faces, %d tris), bedrock %d (%d, %d), core %d (%d, %d), other %d (%d, %d)\n",
+               kindCount[0],
+               kindFaces[0],
+               kindTris[0],
+               kindCount[1],
+               kindFaces[1],
+               kindTris[1],
+               kindCount[2],
+               kindFaces[2],
+               kindTris[2],
+               kindCount[3],
+               kindFaces[3],
+               kindTris[3]);
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "kinds"))
+    {
+        return;
+    }
     for (za::SizeT k = 0; k < registry.groups.size(); k++)
     {
         const Group* g = registry.groups[k].get();
@@ -4621,6 +4654,58 @@ extern "C" int VR_RuntimeBrushModel(qmodel_t* mod)
 extern "C" int VR_IsRuntimeBrushModel(const qmodel_t* mod)
 {
     return qvr::brushes::isRuntime(mod) || qvr::geomodwater::isFloodModel(mod); // (a flood's surface: vr_geomod_water.cpp)
+}
+
+namespace
+{
+// Whether lo..hi meets a leaf `vis` holds (the world's BSP walked over the box).
+[[nodiscard]] bool boxInVis(const mnode_t* node, float* lo, float* hi, const byte* vis)
+{
+    while (node->contents >= 0)
+    {
+        const int side = BoxOnPlaneSide(lo, hi, const_cast<mplane_t*>(node->plane));
+        if (side == 3 && boxInVis(node->children[0], lo, hi, vis))
+        {
+            return true;
+        }
+        node = node->children[side == 1 ? 0 : 1];
+    }
+    const int leaf = static_cast<int>(reinterpret_cast<const mleaf_t*>(node) - cl.worldmodel->leafs) - 1;
+    return leaf >= 0 && (vis[leaf >> 3] & (1 << (leaf & 7))) != 0;
+}
+} // namespace
+
+extern "C" int VR_GroupDrawSkip(const entity_t* e, int stage)
+{
+    const int bits = static_cast<int>(qvr::vr_debug_group_draw.value);
+    if (bits == 0 || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
+    {
+        return 0;
+    }
+    if (stage == 1)
+    {
+        return bits & 1;
+    }
+    if (stage == 2)
+    {
+        return (bits & 8) != 0 ? 1 : 0;
+    }
+    if ((bits & 4) != 0 && ((e - cl_entities) & 1) != 0)
+    {
+        return 1;
+    }
+    const byte* vis = R_ViewVis();
+    if ((bits & 2) != 0 && vis)
+    {
+        float lo[3], hi[3];
+        for (int i = 0; i < 3; ++i)
+        {
+            lo[i] = e->origin[i] + e->model->mins[i];
+            hi[i] = e->origin[i] + e->model->maxs[i];
+        }
+        return boxInVis(cl.worldmodel->nodes, lo, hi, vis) ? 0 : 1;
+    }
+    return 0;
 }
 
 extern "C" int VR_RuntimeBrushSlots(void)

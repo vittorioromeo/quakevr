@@ -70,6 +70,7 @@ extern cvar_t vr_debug_impacts;
 extern cvar_t vr_debug_weaponfx;
 extern cvar_t vr_debug_armour;
 extern cvar_t vr_debug_flame_wobble;
+extern cvar_t vr_debug_group_draw;
 extern cvar_t vr_debug_particle_waste;
 extern cvar_t vr_debug_particle_waste_alpha;
 extern cvar_t vr_debug_particle_waste_big;

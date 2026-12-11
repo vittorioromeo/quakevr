@@ -28,6 +28,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "tunables/vr_tunables_misc_w.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
@@ -127,6 +128,10 @@ bool wantedHere()
         return false;
     }
     const int mode = static_cast<int>(vr_world_texarrays.value);
+    if ((static_cast<int>(vr_debug_group_draw.value) & 16) != 0)
+    {
+        return false; // (questbugs: the arrays off on a release build, whose tunables are frozen)
+    }
     return mode >= 2 || (mode == 1 && (VR_GLESCompat() || VR_Android()));
 }
 

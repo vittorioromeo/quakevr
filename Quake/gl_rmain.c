@@ -748,7 +748,7 @@ static void R_SortEntities (void)
 			continue;
 		if (VR_EntityModelStale (ent)) // QVR: an emptied model slot (a campaign switch) or a brush model freed with its map is not drawn (questcrash)
 			continue;
-		if (ent->model->type == mod_brush && R_CullModelForEntity (ent) && !R_BModelPortalSplit (ent)) // QVR: (its half through a teleporter)
+		if (ent->model->type == mod_brush && ((R_CullModelForEntity (ent) && !R_BModelPortalSplit (ent)) || VR_GroupDrawSkip (ent, 0))) // QVR: (its half through a teleporter; vr_debug_group_draw)
 			continue;
 		cl_visedicts[j++] = ent;
 	}

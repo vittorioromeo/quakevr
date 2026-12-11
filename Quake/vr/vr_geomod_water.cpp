@@ -57,6 +57,7 @@ constexpr double riseSeconds = 0.8;   // a new flood's rise from its lowest cell
 constexpr double fxEvery     = 0.2;   // its splashes and sloshes at the breach while it rises (seconds apart)
 constexpr int    maxCells    = 40000; // the most cells flooded (a flood past it stops there: 20M cubic units)
 constexpr double below       = 0.05;  // the surface's outline taken this far under it
+constexpr double jobWaitMax  = 0.25;  // a working out no worker took this long (seconds) is run on the main thread
 
 // A liquid met: its kind, surface height and look (one a kind and height: two pools at one height share it).
 struct Source
@@ -205,6 +206,7 @@ struct State
     za::UniquePtr<Job>  job; // the working out on the pool (null: none)
     jobs::Future<void>  done;
     double              gatherMs = 0.0;
+    double              postedAt = 0.0; // when the job was posted (Sys_DoubleTime)
     // (geomodwater2) the wave mesh's view of the surfaces (meshFaces): changed with them; the rises numbered anew
     za::U32 meshGen = 0, meshEpoch = 0;
     int     settledRises = 0;
@@ -1387,6 +1389,7 @@ void gather(const qmodel_t* world, int boxCount)
     Job* const raw = j.get();
     state.job      = ZA_MOVE(j);
     state.done     = jobs::async([raw] { solve(*raw); });
+    state.postedAt = Sys_DoubleTime();
     state.gatherMs = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
@@ -1514,7 +1517,10 @@ void update()
     const qmodel_t* world = hull::carvedWorldModel();
     if (state.job)
     {
-        if (!state.done.ready() && !state.settle && state.job->world == world)
+        // (questbugs) A job no worker took for jobWaitMax is run here (Future::get runs it when none has started it):
+        // on the Quest, ad_tears' pool was busy past 20 s after a blast and its flood never came.
+        if (!state.done.ready() && !state.settle && state.job->world == world &&
+            Sys_DoubleTime() - state.postedAt < jobWaitMax)
         {
             return; // (still working)
         }
