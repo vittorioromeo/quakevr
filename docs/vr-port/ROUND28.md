@@ -2073,3 +2073,34 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
 - **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
   bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
   busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
+
+
+## vrarms: measured shoulders past 0.25 m ignored (agent/vrarms, 2026-12-11)
+
+- **His report (PCVR, Full Body):** "I can only see my hands in VR, I cannot see my arms nor the wrist gadget."
+- **Cause: his config, not a render change.** His `ironwail.cfg` had `vr_bodycal_shoulders_back "10"`: the measured
+  shoulders 10 m behind his neck (his Body Calibration history, `vr_bodycal_undo`, has -0.027; the 2026-12-04 pose
+  recordings 0.004 and -0.031). The arms reached from there, so the arms, the torso and the wrist gadget on the forearm
+  were drawn far behind him and only the hands were in front. On the mock, his other bodycal values alone draw the arms,
+  and adding `shoulders_back 10` leaves only the hands. Unlike the arm lengths (10-60 cm), the value was never
+  range-checked. Nothing found in code or tests writes a 10 there. The Apply writes `%.3f` ("10.000"), so a whole "10"
+  came from a typed line or the legacy-cvar migration (`vr_body_shoulders_back`, which Body > Placement's "Shoulders
+  Offset" row still writes: see Open).
+- **Fix (`vr_bodycal.cpp`):** `shoulderOffset()` takes the measured place a component at a time. A value past 0.25 m
+  (the fit's are within a few cm; NaN too) gives the default body's for that component. The sum with the tweaks is
+  clamped to +-0.5 m (what multiplayer sends). So the fit's start, the pose and the MP state all use the clean value.
+  A console line ("Body: the measured shoulders (...) are past 0.25 m ...") is printed once per bad value, from
+  `migrate()` (each frame and at config load). Body Calibration's readout prints "... out: unused;". His config is not
+  rewritten: calibrating again replaces the value.
+- **Test:** `Misc/quakevr/vrarms_test.sh <agent>` + `vrarms_check.py`. Mock headset in e1m1, looking down, the left
+  wrist turned up (`vr_mock_hand off -0.1 1.25 -0.3 0 30 -90`), both eyes saved (`vr_eyeshot`). Pixel pairs per eye:
+  the arms (body mode 3 vs 0) cover about 20% of the lower view with both the default body and his calibration, and
+  the wrist gadget (scale 1.3 vs 0.01) about 2.5% of the view. Unfixed, his calibration gives arms 2% and gadget 0%:
+  5 of 10 checks fail.
+- **Open:** Body > Placement's "Shoulders Offset" row (`vr_body_shoulders_back`) is round 21's legacy cvar.
+  `bodycal::migrate()` moves every change into `vr_bodycal_shoulders_back` (calibrated) or the tweak, and resets the
+  row to "". The slider always shows 0 and each step sets an absolute measured value. It should become
+  `vr_body_tweak_shoulders_back` or be removed (a menu change: `vr_menu_path_check`).
+- **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
+  with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
+  same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
