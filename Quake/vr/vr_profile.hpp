@@ -62,6 +62,7 @@ enum Phase
     Alias,
     Particles, // Ironwail's particle pass (Quake VR's particles are drawn in it)
     VrParticles,
+    SceneEffects, // "vr scene effects": the scene's translucent effects drawn with Quake VR's particles (the sun volume)
     Decals,
     // GPU passes (the GPU benchmark's breakdown, BENCHMARKS.md; nested ones are inside others: translucent holds the
     // translucent water, alias and particles; spectator its own world, alias...; the eyes' scenes all the rest)

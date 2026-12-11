@@ -2318,17 +2318,22 @@ void logFrame(const gfx::ParticleSplit& split, const int viewport[4], bool half)
            gfx::halfTargetsMade()));
 }
 
-} // namespace qvr::particles
-
-// R_RenderScene, after the translucent pass: the sprites the opaque pass left (soft), the particles, depth-tested
-// against the scene.
-extern "C" void VR_DrawSceneTranslucent()
+// VR_DrawSceneTranslucent's particles: what the view draws, made before the scene's other translucent effects.
+struct SceneDraw
 {
-    qvr::ambwebs::drawTranslucent(); // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
-    QVR_GPU_PROFILE("vr particles");
-    using namespace qvr;
-    using namespace qvr::particles;
+    bool               drawn{false};  // particles in view or lying on the waves
+    bool               inView{false}; // the particles' bounds in the view
+    bool               soft{false};
+    bool               half{false};
+    int                retroSet{0};
+    int                viewport[4]{};
+    gfx::ParticleSplit split{};
+    gfx::Texture       distances{0};
+};
 
+// The particles' CPU work (once a frame), this view's lying ones, the scene's distances and the soft sprites.
+SceneDraw prepareScene()
+{
     // The particles first (on the CPU): the simulation and the records for the GPU once a frame, then this view's
     // pieces lying on the waves (those in its frustum). The shore's foam first (once a frame: its own clock).
     if ((cl.protocolflags & PRFL_QUAKEVR) && builtFrame != host_framecount)
@@ -2336,9 +2341,9 @@ extern "C" void VR_DrawSceneTranslucent()
         QVR_PROFILE("particle shore foam");
         shoreFoam();
     }
+    SceneDraw  d;
     const bool particles = (cl.protocolflags & PRFL_QUAKEVR) && !pool.empty() && atlas;
-    const bool soft      = softOn();
-    bool       inView    = false;
+    d.soft               = softOn();
     if (particles)
     {
         if (builtFrame != host_framecount)
@@ -2367,106 +2372,127 @@ extern "C" void VR_DrawSceneTranslucent()
         {
             vec3_t mins = {boundsMin.x, boundsMin.y, boundsMin.z};
             vec3_t maxs = {boundsMax.x, boundsMax.y, boundsMax.z};
-            inView      = !R_CullBox(mins, maxs);
+            d.inView    = !R_CullBox(mins, maxs);
         }
     }
     else
     {
         lyingCount = 0;
     }
-    const bool drawn    = inView || lyingCount > 0;
-    const int  retroSet = retro::categorySet(retro::Category::Particles);
+    d.drawn    = d.inView || lyingCount > 0;
+    d.retroSet = retro::categorySet(retro::Category::Particles);
 
     // Retro keeps the full-resolution look by default. Its separate opt-in half-resolution
     // mode retains the world grid/palette but trades some edge detail for lower overdraw.
-    int viewport[4];
-    R_SceneViewport(viewport);
+    R_SceneViewport(d.viewport);
     // (Quake's projection: its rows swapped about, as R_DrawParticles reads it: 1 / tan(fov y / 2) at [2][1].)
-    const gfx::ParticleSplit split{za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(viewport[3]),
-                                   retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value)
-                                                : za::max(0.f, vr_particle_halfres_pixels.value),
-                                   static_cast<float>(viewport[2]),
-                                   static_cast<float>(viewport[3])};
-    const bool allowHalf = retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
+    d.split              = gfx::ParticleSplit{za::abs(r_matproj[2 * 4 + 1]) * 0.5f * static_cast<float>(d.viewport[3]),
+                                              d.retroSet > 0 ? za::max(0.f, vr_particle_retro_halfres_pixels.value)
+                                                             : za::max(0.f, vr_particle_halfres_pixels.value),
+                                              static_cast<float>(d.viewport[2]),
+                                              static_cast<float>(d.viewport[3])};
+    const bool allowHalf = d.retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
     // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
     // archive/ROUND22.md "Half resolution in the densest frames"; vr_particle_halfres_dense 0, full size there, retired.)
-    const bool half = inView && allowHalf &&
-                      (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && !stereo::directEye())) && // (direct: no
-                      halfResThisFrame(split, viewport); // colour texture of ours to put them over at half size)
-    if (inView && loggedFrame != host_framecount && profile::systems::frameLogOn())
+    d.half = d.inView && allowHalf &&
+             (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && !stereo::directEye())) && // (direct: no
+             halfResThisFrame(d.split, d.viewport); // colour texture of ours to put them over at half size)
+    if (d.inView && loggedFrame != host_framecount && profile::systems::frameLogOn())
     {
         loggedFrame = host_framecount;
-        logFrame(split, viewport, half);
+        logFrame(d.split, d.viewport, d.half);
     }
 
     // The opaque scene's distances, for the soft ones (the liquids' when they made them this view): only when a soft
     // sprite or particle is drawn, or particles at half size (hidden behind them).
-    gfx::Texture distances = 0;
-    if ((drawn || R_SoftSpritesPending()) && (soft || half))
+    if ((d.drawn || R_SoftSpritesPending()) && (d.soft || d.half))
     {
         QVR_GPU_PROFILE("vr scene distances");
-        distances = water::opaqueSceneDistances();
+        d.distances = water::opaqueSceneDistances();
     }
     if (R_SoftSpritesPending())
     {
         QVR_GPU_PROFILE("sprites");
-        R_DrawSpriteModelsSoft(distances); // first: they stood for opaque (and write depth)
-        if (distances && drawn)
+        R_DrawSpriteModelsSoft(d.distances); // first: they stood for opaque (and write depth)
+        if (d.distances && d.drawn)
         {
             // The particles fade against them too (moved towards the eye, they would be drawn over them).
             water::sceneDepthChanged();
-            distances = water::opaqueSceneDistances();
+            d.distances = water::opaqueSceneDistances();
         }
     }
+    return d;
+}
 
-    text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
-    flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
-    ambshafts::drawTranslucent();   // light shafts, glows and dust motes (vr_amb_shafts.cpp)
-    weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
-    lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
-    muzzlewisps::drawTranslucent(); // the smoke wisps off your guns' barrels after firing (vr_muzzlewisps.cpp)
-    lines::drawInScene();           // the lightning's arcs (vr_shock.cpp), depth-tested
-
-    if (!drawn)
-    {
-        return;
-    }
-
+// The particles prepareScene found to draw (d.drawn): the lying ones, then the rest (at half size, or full).
+void drawScene(const SceneDraw& d)
+{
     QVR_PROFILE("particle upload"); // (the draw calls; the records were uploaded once this frame)
     const gfx::State state{.shade          = gfx::Shade::Texture,
                            .blend          = gfx::Blend::Premultiplied,
                            .depthTest      = true,
                            .depthWrite     = false,
-                           .sceneDistances = soft ? distances : 0,
-                           .retro          = retroSet}; // retro textures (vr_retro.hpp)
+                           .sceneDistances = d.soft ? d.distances : 0,
+                           .retro          = d.retroSet}; // retro textures (vr_retro.hpp)
     if (lyingCount > 0)
     {
         gfx::draw({lyingVertices.data(), lyingCount}, gfx::sceneViewProjection(), state, atlas); // first: under the rest
         lyingCount = 0;
     }
-    if (inView)
+    if (d.inView)
     {
         // Moved towards the eye only when the scene's distances are read (else not soft at all). At half size: all of
         // them (vr_particle_halfres_pixels 0), or the large ones, blended in under the small ones.
-        const bool pull      = soft && distances;
+        const bool pull      = d.soft && d.distances;
         bool       halfDrawn = false;
-        if (half && distances)
+        if (d.half && d.distances)
         {
             QVR_GPU_PROFILE("half size");
             int width = 0, height = 0;
             water::opaqueSceneDistancesSize(width, height);
-            halfDrawn = gfx::drawParticlesHalf(batch, pull, atlas, split, distances, width, height, viewport, soft, retroSet, R_SetupGL);
+            halfDrawn = gfx::drawParticlesHalf(batch, pull, atlas, d.split, d.distances, width, height, d.viewport, d.soft, d.retroSet, R_SetupGL);
         }
-        if (!halfDrawn || split.largePixels > 0.f)
+        if (!halfDrawn || d.split.largePixels > 0.f)
         {
             gfx::drawParticles(batch,
                                pull,
                                state,
                                atlas,
                                halfDrawn ? gfx::ParticlePass::Small : gfx::ParticlePass::All,
-                               split,
-                               reverseOrderThisFrame(split.pixelScale, viewport));
+                               d.split,
+                               reverseOrderThisFrame(d.split.pixelScale, d.viewport));
         }
+    }
+}
+
+} // namespace qvr::particles
+
+// R_RenderScene, after the translucent pass: the sprites the opaque pass left (soft), the scene's translucent effects,
+// the particles, depth-tested against the scene. particlegpu: the effects (the sun volume's march above all: 0.87 of
+// the 0.95 ms an eye "vr particles" had in combat_48) in their own scope, "vr scene effects", not in "vr particles".
+extern "C" void VR_DrawSceneTranslucent()
+{
+    using namespace qvr;
+    ambwebs::drawTranslucent(); // the cobwebs and the flies (vr_amb_webs.cpp, vr_amb_flies.cpp)
+    particles::SceneDraw d;
+    {
+        QVR_GPU_PROFILE("vr particles");
+        d = particles::prepareScene();
+    }
+    {
+        QVR_GPU_PROFILE("vr scene effects");
+        text3d::drawTranslucent();      // the floating texts, the wrist log (vr_text3d.cpp)
+        flashlight::drawTranslucent();  // the flashlight's visible beam (vr_flashlight.cpp)
+        ambshafts::drawTranslucent();   // light shafts, glows, dust motes and the sun volume (vr_amb_shafts.cpp)
+        weaponfx::drawTranslucent();    // the bullet tracers (vr_weaponfx.cpp)
+        lootbeams::drawTranslucent();   // the pillars of light over loot lying about (vr_lootbeams.cpp)
+        muzzlewisps::drawTranslucent(); // the smoke wisps off your guns' barrels after firing (vr_muzzlewisps.cpp)
+        lines::drawInScene();           // the lightning's arcs (vr_shock.cpp), depth-tested
+    }
+    if (d.drawn)
+    {
+        QVR_GPU_PROFILE("vr particles");
+        particles::drawScene(d);
     }
 }
 
