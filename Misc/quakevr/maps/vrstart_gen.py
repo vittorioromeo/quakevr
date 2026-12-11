@@ -1626,10 +1626,13 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # Towards, Teleport, Run or Walk (Moving); Body, HUD, Crosshair, Weapon Grip, Gadget Arm, Flashlight Side, Tips (Body
 # and Hands); Weapon Mode, Reloading, Two-Handed Aim, Swimming (Weapons and Play; Climbing went with the vr_climb
 # switch, tutpanels: always on); Classic Quake went with the Game Style panel (tutfix3: Run Setup has the presets and
-# the difficulty). Pages: Quake/vr/vr_menu_pages.inc (vrtutorial's two, shared),
-# vr_menu_settings.inc (pageStartBody, pageStartWeapons).
-SETTINGS_PANELS = [("Turning and Looking", -168, "north"), ("Moving", -48, "north"),
-                   ("Body and Hands", -168, "south"), ("Weapons and Play", -48, "south")]
+# the difficulty). hutpanels (his words 2026-12-11): Moving folded into Turning and Looking (Moving and Turning), Body
+# and Hands with Weapons and Play (Body and Immersion; Weapon Mode gone), the two panels freed for graphics: Graphics
+# Quality (the presets) and Advanced Graphics; each shows the active mode's rows alone (a flat screen: no body type,
+# tips, forward speed or swimming). Pages: Quake/vr/vr_menu_settings.inc (pageStartMoving, pageStartGraphics,
+# pageStartImmersion, pageStartGraphicsAdvanced).
+SETTINGS_PANELS = [("Moving and Turning", -168, "north"), ("Graphics Quality", -48, "north"),
+                   ("Body and Immersion", -168, "south"), ("Advanced Graphics", -48, "south")]
 SETTINGS_PANEL_WIDTH = 104   # (vrtutorial's pair's: vrtutorial_gen.py WORLDUI_PAIR_WIDTH)
 SETTINGS_PANEL_Z = 64        # their middles over the deck
 
@@ -1675,8 +1678,8 @@ def build_entities(mw):
                 "page": page, "clip": "fit", "width": str(SETTINGS_PANEL_WIDTH)})
     # (no Game Style panel on the east side: his words 2026-12-01, words_1201t 16, "those options are handled by the run
     # setup menu anyway")
-    banner(mw, N.join(["MOVING AND TURNING", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
-    banner(mw, N.join(["BODY AND HANDS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
+    banner(mw, N.join(["MOVING AND GRAPHICS", "More: {menu:Locomotion}"]), -108, y1 - 23, z + 116, 270, "0.3")
+    banner(mw, N.join(["IMMERSION AND GRAPHICS", "More: {menu:Body and Display}"]), -108, y0 + 23, z + 116, 90, "0.3")
     # (over the way in, between the torches on either side of it: it stood in front of one of them)
     banner(mw, N.join(["SETTINGS", "Point at a panel and pull the trigger;", "on a desktop screen: aim, then attack."]),
            x0 - 30, 0.5 * (y0 + y1), z + 92, 180, "0.3")

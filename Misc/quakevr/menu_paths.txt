@@ -117,6 +117,7 @@ vr_enemy_shove|0|Options - Gameplay|Enemy Shoves|Options > Gameplay > Enemy Shov
 vr_enemy_melee_arc|0|Options - Gameplay|Melee Arc|Options > Gameplay > Melee Arc
 vr_knockdown|0|Options - Gameplay|Knockdowns|Options > Gameplay > Knockdowns
 vr_foegrab|0|Options - Gameplay|Holding Enemies|Options > Gameplay > Holding Enemies
+vr_foegrab_ragdoll|0|Options - Gameplay|Grab Limbs as Ragdolls|Options > Gameplay > Grab Limbs as Ragdolls
 vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
 vr_embed_hold_strength|0|Options - Gameplay|Blade Hold Strength|Options > Gameplay > Blade Hold Strength
 vr_parry|0|Options - Gameplay|Parry|Options > Gameplay > Parry
@@ -442,6 +443,7 @@ vr_geomod_explosion_scale|1|World|Crater Size|Advanced Settings > World > Crater
 vr_geomod_roughness|1|World|Crater Roughness|Advanced Settings > World > Crater Roughness
 vr_geomod_rubble|1|World|Crater Rubble|Advanced Settings > World > Crater Rubble
 vr_geomod_rubble_amount|1|World|Rubble Amount|Advanced Settings > World > Rubble Amount
+vr_geomod_insides|1|World|Show Wall Insides|Advanced Settings > World > Show Wall Insides
 vr_geomod_doors|1|World|Doors Can Be Blown Off|Advanced Settings > World > Doors Can Be Blown Off
 vr_geomod_protect|1|World|Protect Progression|Advanced Settings > World > Protect Progression
 vr_geomod_protect_radius|1|World|Protection Radius|Advanced Settings > World > Protection Radius
@@ -1376,6 +1378,7 @@ vr_knockdown_ledge_show|1|Knockdowns|Show Ledge Shove Zones|Advanced Settings > 
 |1|Knockdowns|Reset This Page|Advanced Settings > Combat > Knockdowns > Reset This Page
 @page|1|Holding Enemies||Advanced Settings > Combat > Holding Enemies
 vr_foegrab|1|Holding Enemies|Holding Enemies|Advanced Settings > Combat > Holding Enemies > Holding Enemies
+vr_foegrab_ragdoll|1|Holding Enemies|Grab Limbs as Ragdolls|Advanced Settings > Combat > Holding Enemies > Grab Limbs as Ragdolls
 vr_foegrab_leniency|1|Holding Enemies|Touch Leniency|Advanced Settings > Combat > Holding Enemies > Touch Leniency
 vr_foegrab_break|1|Holding Enemies|Let Go Beyond|Advanced Settings > Combat > Holding Enemies > Let Go Beyond
 vr_foegrab_by_mass|1|Holding Enemies|Hold By|Advanced Settings > Combat > Holding Enemies > Hold By
@@ -2298,7 +2301,6 @@ vr_hotblade_trail|1|Incandescent Blades|Swing Trail|Advanced Settings > Weapons 
 vr_body_interactions|1|Immersion|Body Picks Up Items|Advanced Settings > Weapons > Immersion > Body Picks Up Items
 vr_disablehaptics|1|Immersion|Haptics|Advanced Settings > Weapons > Immersion > Haptics
 vr_haptics_strength|1|Immersion|Vibration Strength|Advanced Settings > Weapons > Immersion > Vibration Strength
-vr_holster_mode|1|Immersion|Weapon Mode|Advanced Settings > Weapons > Immersion > Weapon Mode
 vr_reload_mode|1|Immersion|Weapon Reloading Mode|Advanced Settings > Weapons > Immersion > Weapon Reloading Mode
 vr_holster_haptics|1|Immersion|Holster Haptics|Advanced Settings > Weapons > Immersion > Holster Haptics
 vr_weapon_cycle_mode|1|Immersion|Weapon Cycle Mode|Advanced Settings > Weapons > Immersion > Weapon Cycle Mode
@@ -4129,6 +4131,16 @@ vr_foegrab_necksnap_cone|2|Tunables|Broken Neck Swing|Advanced Settings > Debug 
 vr_foegrab_necksnap_twist|2|Tunables|Broken Neck Twist|Advanced Settings > Debug > Tunables > Broken Neck Twist
 vr_foegrab_necksnap_friction|2|Tunables|Broken Neck Friction|Advanced Settings > Debug > Tunables > Broken Neck Friction
 vr_foegrab_necksnap_tough|2|Tunables|Tough Neck Damage|Advanced Settings > Debug > Tunables > Tough Neck Damage
+vr_foegrab_raggrab_hold|2|Tunables|Limb Grab Hold|Advanced Settings > Debug > Tunables > Limb Grab Hold
+vr_foegrab_raggrab_hertz|2|Tunables|Limb Grab Stiffness|Advanced Settings > Debug > Tunables > Limb Grab Stiffness
+vr_foegrab_raggrab_pin|2|Tunables|Limb Grab Footing|Advanced Settings > Debug > Tunables > Limb Grab Footing
+vr_foegrab_raggrab_lean|2|Tunables|Limb Grab Tip Lean|Advanced Settings > Debug > Tunables > Limb Grab Tip Lean
+vr_foegrab_raggrab_give|2|Tunables|Limb Grab Give|Advanced Settings > Debug > Tunables > Limb Grab Give
+vr_foegrab_raggrab_weak|2|Tunables|Limb Grab Gentle Let-Go|Advanced Settings > Debug > Tunables > Limb Grab Gentle Let-Go
+vr_foegrab_raggrab_topple|2|Tunables|Limb Grab Topple Speed|Advanced Settings > Debug > Tunables > Limb Grab Topple Speed
+vr_foegrab_raggrab_quick|2|Tunables|Limb Grab Recover Time|Advanced Settings > Debug > Tunables > Limb Grab Recover Time
+vr_foegrab_raggrab_push|2|Tunables|Limb Grab Let-Go Push|Advanced Settings > Debug > Tunables > Limb Grab Let-Go Push
+vr_foegrab_raggrab_free|2|Tunables|Limb Grab Break Free|Advanced Settings > Debug > Tunables > Limb Grab Break Free
 vr_struggle_pry|2|Tunables|Pry at Your Hand|Advanced Settings > Debug > Tunables > Pry at Your Hand
 vr_struggle_crunch|2|Tunables|Crunch Up|Advanced Settings > Debug > Tunables > Crunch Up
 vr_struggle_claw|2|Tunables|Claw the Floor|Advanced Settings > Debug > Tunables > Claw the Floor
@@ -9033,6 +9045,11 @@ vr_mgrp_army_struggle_speed|1|Monster Groups - Grunts|Struggle Speed|Advanced Se
 vr_mgrp_army_struggle_arms|1|Monster Groups - Grunts|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Grunts > Struggle Arm Drive
 vr_mgrp_army_struggle_hurt|1|Monster Groups - Grunts|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Grunts > Struggle Weaker When Hurt
 vr_mgrp_army_skewer|1|Monster Groups - Grunts|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Grunts > Blade: Skewer
+vr_mgrp_army_raggrab|1|Monster Groups - Grunts|Limb Grab|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab
+vr_mgrp_army_raggrab_weight|1|Monster Groups - Grunts|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Weight
+vr_mgrp_army_raggrab_balance|1|Monster Groups - Grunts|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Balance
+vr_mgrp_army_raggrab_recover|1|Monster Groups - Grunts|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Recover
+vr_mgrp_army_raggrab_free|1|Monster Groups - Grunts|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Break Free
 |1|Monster Groups - Grunts|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Grunts > Struggle Profiles
 |1|Monster Groups - Grunts|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Grunts > List Every Monster's Group
 |1|Monster Groups - Grunts|Reset This Page|Advanced Settings > Combat > Monster Groups > Grunts > Reset This Page
@@ -9070,6 +9087,11 @@ vr_mgrp_enforcer_struggle_speed|1|Monster Groups - Enforcers|Struggle Speed|Adva
 vr_mgrp_enforcer_struggle_arms|1|Monster Groups - Enforcers|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Enforcers > Struggle Arm Drive
 vr_mgrp_enforcer_struggle_hurt|1|Monster Groups - Enforcers|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Enforcers > Struggle Weaker When Hurt
 vr_mgrp_enforcer_skewer|1|Monster Groups - Enforcers|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Enforcers > Blade: Skewer
+vr_mgrp_enforcer_raggrab|1|Monster Groups - Enforcers|Limb Grab|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab
+vr_mgrp_enforcer_raggrab_weight|1|Monster Groups - Enforcers|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Weight
+vr_mgrp_enforcer_raggrab_balance|1|Monster Groups - Enforcers|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Balance
+vr_mgrp_enforcer_raggrab_recover|1|Monster Groups - Enforcers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Recover
+vr_mgrp_enforcer_raggrab_free|1|Monster Groups - Enforcers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Break Free
 |1|Monster Groups - Enforcers|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Enforcers > Struggle Profiles
 |1|Monster Groups - Enforcers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Enforcers > List Every Monster's Group
 |1|Monster Groups - Enforcers|Reset This Page|Advanced Settings > Combat > Monster Groups > Enforcers > Reset This Page
@@ -9107,6 +9129,11 @@ vr_mgrp_knight_struggle_speed|1|Monster Groups - Knights|Struggle Speed|Advanced
 vr_mgrp_knight_struggle_arms|1|Monster Groups - Knights|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Knights > Struggle Arm Drive
 vr_mgrp_knight_struggle_hurt|1|Monster Groups - Knights|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Knights > Struggle Weaker When Hurt
 vr_mgrp_knight_skewer|1|Monster Groups - Knights|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Knights > Blade: Skewer
+vr_mgrp_knight_raggrab|1|Monster Groups - Knights|Limb Grab|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab
+vr_mgrp_knight_raggrab_weight|1|Monster Groups - Knights|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Weight
+vr_mgrp_knight_raggrab_balance|1|Monster Groups - Knights|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Balance
+vr_mgrp_knight_raggrab_recover|1|Monster Groups - Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Recover
+vr_mgrp_knight_raggrab_free|1|Monster Groups - Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Break Free
 |1|Monster Groups - Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Knights > Struggle Profiles
 |1|Monster Groups - Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Knights > List Every Monster's Group
 |1|Monster Groups - Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Knights > Reset This Page
@@ -9144,6 +9171,11 @@ vr_mgrp_hknight_struggle_speed|1|Monster Groups - Death Knights|Struggle Speed|A
 vr_mgrp_hknight_struggle_arms|1|Monster Groups - Death Knights|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Death Knights > Struggle Arm Drive
 vr_mgrp_hknight_struggle_hurt|1|Monster Groups - Death Knights|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Death Knights > Struggle Weaker When Hurt
 vr_mgrp_hknight_skewer|1|Monster Groups - Death Knights|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Death Knights > Blade: Skewer
+vr_mgrp_hknight_raggrab|1|Monster Groups - Death Knights|Limb Grab|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab
+vr_mgrp_hknight_raggrab_weight|1|Monster Groups - Death Knights|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Weight
+vr_mgrp_hknight_raggrab_balance|1|Monster Groups - Death Knights|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Balance
+vr_mgrp_hknight_raggrab_recover|1|Monster Groups - Death Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Recover
+vr_mgrp_hknight_raggrab_free|1|Monster Groups - Death Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Break Free
 |1|Monster Groups - Death Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Death Knights > Struggle Profiles
 |1|Monster Groups - Death Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Death Knights > List Every Monster's Group
 |1|Monster Groups - Death Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Death Knights > Reset This Page
@@ -9181,6 +9213,11 @@ vr_mgrp_miniboss_struggle_speed|1|Monster Groups - Mini Bosses|Struggle Speed|Ad
 vr_mgrp_miniboss_struggle_arms|1|Monster Groups - Mini Bosses|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Mini Bosses > Struggle Arm Drive
 vr_mgrp_miniboss_struggle_hurt|1|Monster Groups - Mini Bosses|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Mini Bosses > Struggle Weaker When Hurt
 vr_mgrp_miniboss_skewer|1|Monster Groups - Mini Bosses|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Mini Bosses > Blade: Skewer
+vr_mgrp_miniboss_raggrab|1|Monster Groups - Mini Bosses|Limb Grab|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab
+vr_mgrp_miniboss_raggrab_weight|1|Monster Groups - Mini Bosses|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Weight
+vr_mgrp_miniboss_raggrab_balance|1|Monster Groups - Mini Bosses|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Balance
+vr_mgrp_miniboss_raggrab_recover|1|Monster Groups - Mini Bosses|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Recover
+vr_mgrp_miniboss_raggrab_free|1|Monster Groups - Mini Bosses|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Break Free
 |1|Monster Groups - Mini Bosses|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Mini Bosses > Struggle Profiles
 |1|Monster Groups - Mini Bosses|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Mini Bosses > List Every Monster's Group
 |1|Monster Groups - Mini Bosses|Reset This Page|Advanced Settings > Combat > Monster Groups > Mini Bosses > Reset This Page
@@ -9218,6 +9255,11 @@ vr_mgrp_eliteknight_struggle_speed|1|Monster Groups - Elite Knights|Struggle Spe
 vr_mgrp_eliteknight_struggle_arms|1|Monster Groups - Elite Knights|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Elite Knights > Struggle Arm Drive
 vr_mgrp_eliteknight_struggle_hurt|1|Monster Groups - Elite Knights|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Elite Knights > Struggle Weaker When Hurt
 vr_mgrp_eliteknight_skewer|1|Monster Groups - Elite Knights|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Elite Knights > Blade: Skewer
+vr_mgrp_eliteknight_raggrab|1|Monster Groups - Elite Knights|Limb Grab|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab
+vr_mgrp_eliteknight_raggrab_weight|1|Monster Groups - Elite Knights|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Weight
+vr_mgrp_eliteknight_raggrab_balance|1|Monster Groups - Elite Knights|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Balance
+vr_mgrp_eliteknight_raggrab_recover|1|Monster Groups - Elite Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Recover
+vr_mgrp_eliteknight_raggrab_free|1|Monster Groups - Elite Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Break Free
 |1|Monster Groups - Elite Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Elite Knights > Struggle Profiles
 |1|Monster Groups - Elite Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Elite Knights > List Every Monster's Group
 |1|Monster Groups - Elite Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Elite Knights > Reset This Page
@@ -9255,6 +9297,11 @@ vr_mgrp_ogre_struggle_speed|1|Monster Groups - Ogres|Struggle Speed|Advanced Set
 vr_mgrp_ogre_struggle_arms|1|Monster Groups - Ogres|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Ogres > Struggle Arm Drive
 vr_mgrp_ogre_struggle_hurt|1|Monster Groups - Ogres|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Ogres > Struggle Weaker When Hurt
 vr_mgrp_ogre_skewer|1|Monster Groups - Ogres|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Ogres > Blade: Skewer
+vr_mgrp_ogre_raggrab|1|Monster Groups - Ogres|Limb Grab|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab
+vr_mgrp_ogre_raggrab_weight|1|Monster Groups - Ogres|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Weight
+vr_mgrp_ogre_raggrab_balance|1|Monster Groups - Ogres|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Balance
+vr_mgrp_ogre_raggrab_recover|1|Monster Groups - Ogres|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Recover
+vr_mgrp_ogre_raggrab_free|1|Monster Groups - Ogres|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Break Free
 |1|Monster Groups - Ogres|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Ogres > List Every Monster's Group
 |1|Monster Groups - Ogres|Reset This Page|Advanced Settings > Combat > Monster Groups > Ogres > Reset This Page
 @page|1|Monster Groups - Zombies||Advanced Settings > Combat > Monster Groups > Zombies
@@ -9291,6 +9338,11 @@ vr_mgrp_zombie_struggle_speed|1|Monster Groups - Zombies|Struggle Speed|Advanced
 vr_mgrp_zombie_struggle_arms|1|Monster Groups - Zombies|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Zombies > Struggle Arm Drive
 vr_mgrp_zombie_struggle_hurt|1|Monster Groups - Zombies|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Zombies > Struggle Weaker When Hurt
 vr_mgrp_zombie_skewer|1|Monster Groups - Zombies|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Zombies > Blade: Skewer
+vr_mgrp_zombie_raggrab|1|Monster Groups - Zombies|Limb Grab|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab
+vr_mgrp_zombie_raggrab_weight|1|Monster Groups - Zombies|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Weight
+vr_mgrp_zombie_raggrab_balance|1|Monster Groups - Zombies|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Balance
+vr_mgrp_zombie_raggrab_recover|1|Monster Groups - Zombies|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Recover
+vr_mgrp_zombie_raggrab_free|1|Monster Groups - Zombies|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Break Free
 |1|Monster Groups - Zombies|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Zombies > Struggle Profiles
 |1|Monster Groups - Zombies|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Zombies > List Every Monster's Group
 |1|Monster Groups - Zombies|Reset This Page|Advanced Settings > Combat > Monster Groups > Zombies > Reset This Page
@@ -9328,6 +9380,11 @@ vr_mgrp_mummy_struggle_speed|1|Monster Groups - Mummies|Struggle Speed|Advanced 
 vr_mgrp_mummy_struggle_arms|1|Monster Groups - Mummies|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Mummies > Struggle Arm Drive
 vr_mgrp_mummy_struggle_hurt|1|Monster Groups - Mummies|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Mummies > Struggle Weaker When Hurt
 vr_mgrp_mummy_skewer|1|Monster Groups - Mummies|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Mummies > Blade: Skewer
+vr_mgrp_mummy_raggrab|1|Monster Groups - Mummies|Limb Grab|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab
+vr_mgrp_mummy_raggrab_weight|1|Monster Groups - Mummies|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Weight
+vr_mgrp_mummy_raggrab_balance|1|Monster Groups - Mummies|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Balance
+vr_mgrp_mummy_raggrab_recover|1|Monster Groups - Mummies|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Recover
+vr_mgrp_mummy_raggrab_free|1|Monster Groups - Mummies|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Break Free
 |1|Monster Groups - Mummies|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Mummies > Struggle Profiles
 |1|Monster Groups - Mummies|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Mummies > List Every Monster's Group
 |1|Monster Groups - Mummies|Reset This Page|Advanced Settings > Combat > Monster Groups > Mummies > Reset This Page
@@ -9365,6 +9422,11 @@ vr_mgrp_dog_struggle_speed|1|Monster Groups - Rottweilers|Struggle Speed|Advance
 vr_mgrp_dog_struggle_arms|1|Monster Groups - Rottweilers|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Rottweilers > Struggle Arm Drive
 vr_mgrp_dog_struggle_hurt|1|Monster Groups - Rottweilers|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Rottweilers > Struggle Weaker When Hurt
 vr_mgrp_dog_skewer|1|Monster Groups - Rottweilers|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Rottweilers > Blade: Skewer
+vr_mgrp_dog_raggrab|1|Monster Groups - Rottweilers|Limb Grab|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab
+vr_mgrp_dog_raggrab_weight|1|Monster Groups - Rottweilers|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Weight
+vr_mgrp_dog_raggrab_balance|1|Monster Groups - Rottweilers|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Balance
+vr_mgrp_dog_raggrab_recover|1|Monster Groups - Rottweilers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Recover
+vr_mgrp_dog_raggrab_free|1|Monster Groups - Rottweilers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Break Free
 |1|Monster Groups - Rottweilers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Rottweilers > List Every Monster's Group
 |1|Monster Groups - Rottweilers|Reset This Page|Advanced Settings > Combat > Monster Groups > Rottweilers > Reset This Page
 @page|1|Monster Groups - Fiends||Advanced Settings > Combat > Monster Groups > Fiends
@@ -9401,6 +9463,11 @@ vr_mgrp_demon_struggle_speed|1|Monster Groups - Fiends|Struggle Speed|Advanced S
 vr_mgrp_demon_struggle_arms|1|Monster Groups - Fiends|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Fiends > Struggle Arm Drive
 vr_mgrp_demon_struggle_hurt|1|Monster Groups - Fiends|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Fiends > Struggle Weaker When Hurt
 vr_mgrp_demon_skewer|1|Monster Groups - Fiends|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Fiends > Blade: Skewer
+vr_mgrp_demon_raggrab|1|Monster Groups - Fiends|Limb Grab|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab
+vr_mgrp_demon_raggrab_weight|1|Monster Groups - Fiends|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Weight
+vr_mgrp_demon_raggrab_balance|1|Monster Groups - Fiends|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Balance
+vr_mgrp_demon_raggrab_recover|1|Monster Groups - Fiends|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Recover
+vr_mgrp_demon_raggrab_free|1|Monster Groups - Fiends|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Break Free
 |1|Monster Groups - Fiends|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Fiends > List Every Monster's Group
 |1|Monster Groups - Fiends|Reset This Page|Advanced Settings > Combat > Monster Groups > Fiends > Reset This Page
 @page|1|Monster Groups - Shamblers||Advanced Settings > Combat > Monster Groups > Shamblers
@@ -9437,6 +9504,11 @@ vr_mgrp_shambler_struggle_speed|1|Monster Groups - Shamblers|Struggle Speed|Adva
 vr_mgrp_shambler_struggle_arms|1|Monster Groups - Shamblers|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Shamblers > Struggle Arm Drive
 vr_mgrp_shambler_struggle_hurt|1|Monster Groups - Shamblers|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Shamblers > Struggle Weaker When Hurt
 vr_mgrp_shambler_skewer|1|Monster Groups - Shamblers|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Shamblers > Blade: Skewer
+vr_mgrp_shambler_raggrab|1|Monster Groups - Shamblers|Limb Grab|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab
+vr_mgrp_shambler_raggrab_weight|1|Monster Groups - Shamblers|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Weight
+vr_mgrp_shambler_raggrab_balance|1|Monster Groups - Shamblers|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Balance
+vr_mgrp_shambler_raggrab_recover|1|Monster Groups - Shamblers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Recover
+vr_mgrp_shambler_raggrab_free|1|Monster Groups - Shamblers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Break Free
 |1|Monster Groups - Shamblers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Shamblers > List Every Monster's Group
 |1|Monster Groups - Shamblers|Reset This Page|Advanced Settings > Combat > Monster Groups > Shamblers > Reset This Page
 @page|1|Monster Groups - Gremlins||Advanced Settings > Combat > Monster Groups > Gremlins
@@ -9473,6 +9545,11 @@ vr_mgrp_gremlin_struggle_speed|1|Monster Groups - Gremlins|Struggle Speed|Advanc
 vr_mgrp_gremlin_struggle_arms|1|Monster Groups - Gremlins|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Gremlins > Struggle Arm Drive
 vr_mgrp_gremlin_struggle_hurt|1|Monster Groups - Gremlins|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Gremlins > Struggle Weaker When Hurt
 vr_mgrp_gremlin_skewer|1|Monster Groups - Gremlins|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Gremlins > Blade: Skewer
+vr_mgrp_gremlin_raggrab|1|Monster Groups - Gremlins|Limb Grab|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab
+vr_mgrp_gremlin_raggrab_weight|1|Monster Groups - Gremlins|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Weight
+vr_mgrp_gremlin_raggrab_balance|1|Monster Groups - Gremlins|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Balance
+vr_mgrp_gremlin_raggrab_recover|1|Monster Groups - Gremlins|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Recover
+vr_mgrp_gremlin_raggrab_free|1|Monster Groups - Gremlins|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Break Free
 |1|Monster Groups - Gremlins|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Gremlins > List Every Monster's Group
 |1|Monster Groups - Gremlins|Reset This Page|Advanced Settings > Combat > Monster Groups > Gremlins > Reset This Page
 @page|1|Monster Groups - Skull Wizards||Advanced Settings > Combat > Monster Groups > Skull Wizards
@@ -9509,6 +9586,11 @@ vr_mgrp_skullwiz_struggle_speed|1|Monster Groups - Skull Wizards|Struggle Speed|
 vr_mgrp_skullwiz_struggle_arms|1|Monster Groups - Skull Wizards|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Skull Wizards > Struggle Arm Drive
 vr_mgrp_skullwiz_struggle_hurt|1|Monster Groups - Skull Wizards|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Skull Wizards > Struggle Weaker When Hurt
 vr_mgrp_skullwiz_skewer|1|Monster Groups - Skull Wizards|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Skull Wizards > Blade: Skewer
+vr_mgrp_skullwiz_raggrab|1|Monster Groups - Skull Wizards|Limb Grab|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab
+vr_mgrp_skullwiz_raggrab_weight|1|Monster Groups - Skull Wizards|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Weight
+vr_mgrp_skullwiz_raggrab_balance|1|Monster Groups - Skull Wizards|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Balance
+vr_mgrp_skullwiz_raggrab_recover|1|Monster Groups - Skull Wizards|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Recover
+vr_mgrp_skullwiz_raggrab_free|1|Monster Groups - Skull Wizards|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Break Free
 |1|Monster Groups - Skull Wizards|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Skull Wizards > List Every Monster's Group
 |1|Monster Groups - Skull Wizards|Reset This Page|Advanced Settings > Combat > Monster Groups > Skull Wizards > Reset This Page
 @page|1|Monster Groups - Spiders and Crawlers||Advanced Settings > Combat > Monster Groups > Spiders and Crawlers
@@ -9545,6 +9627,11 @@ vr_mgrp_crawler_struggle_speed|1|Monster Groups - Spiders and Crawlers|Struggle 
 vr_mgrp_crawler_struggle_arms|1|Monster Groups - Spiders and Crawlers|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Struggle Arm Drive
 vr_mgrp_crawler_struggle_hurt|1|Monster Groups - Spiders and Crawlers|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Struggle Weaker When Hurt
 vr_mgrp_crawler_skewer|1|Monster Groups - Spiders and Crawlers|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Blade: Skewer
+vr_mgrp_crawler_raggrab|1|Monster Groups - Spiders and Crawlers|Limb Grab|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab
+vr_mgrp_crawler_raggrab_weight|1|Monster Groups - Spiders and Crawlers|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Weight
+vr_mgrp_crawler_raggrab_balance|1|Monster Groups - Spiders and Crawlers|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Balance
+vr_mgrp_crawler_raggrab_recover|1|Monster Groups - Spiders and Crawlers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Recover
+vr_mgrp_crawler_raggrab_free|1|Monster Groups - Spiders and Crawlers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Break Free
 |1|Monster Groups - Spiders and Crawlers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > List Every Monster's Group
 |1|Monster Groups - Spiders and Crawlers|Reset This Page|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Reset This Page
 @page|1|Monster Groups - Giants||Advanced Settings > Combat > Monster Groups > Giants
@@ -9581,6 +9668,11 @@ vr_mgrp_giant_struggle_speed|1|Monster Groups - Giants|Struggle Speed|Advanced S
 vr_mgrp_giant_struggle_arms|1|Monster Groups - Giants|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Giants > Struggle Arm Drive
 vr_mgrp_giant_struggle_hurt|1|Monster Groups - Giants|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Giants > Struggle Weaker When Hurt
 vr_mgrp_giant_skewer|1|Monster Groups - Giants|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Giants > Blade: Skewer
+vr_mgrp_giant_raggrab|1|Monster Groups - Giants|Limb Grab|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab
+vr_mgrp_giant_raggrab_weight|1|Monster Groups - Giants|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Weight
+vr_mgrp_giant_raggrab_balance|1|Monster Groups - Giants|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Balance
+vr_mgrp_giant_raggrab_recover|1|Monster Groups - Giants|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Recover
+vr_mgrp_giant_raggrab_free|1|Monster Groups - Giants|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Break Free
 |1|Monster Groups - Giants|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Giants > List Every Monster's Group
 |1|Monster Groups - Giants|Reset This Page|Advanced Settings > Combat > Monster Groups > Giants > Reset This Page
 @page|1|Monster Groups - Scrags and Gargoyles||Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles
@@ -9617,6 +9709,11 @@ vr_mgrp_wizard_struggle_speed|1|Monster Groups - Scrags and Gargoyles|Struggle S
 vr_mgrp_wizard_struggle_arms|1|Monster Groups - Scrags and Gargoyles|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Struggle Arm Drive
 vr_mgrp_wizard_struggle_hurt|1|Monster Groups - Scrags and Gargoyles|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Struggle Weaker When Hurt
 vr_mgrp_wizard_skewer|1|Monster Groups - Scrags and Gargoyles|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Blade: Skewer
+vr_mgrp_wizard_raggrab|1|Monster Groups - Scrags and Gargoyles|Limb Grab|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab
+vr_mgrp_wizard_raggrab_weight|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Weight
+vr_mgrp_wizard_raggrab_balance|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Balance
+vr_mgrp_wizard_raggrab_recover|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Recover
+vr_mgrp_wizard_raggrab_free|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Break Free
 |1|Monster Groups - Scrags and Gargoyles|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > List Every Monster's Group
 |1|Monster Groups - Scrags and Gargoyles|Reset This Page|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Reset This Page
 @page|1|Monster Groups - Vores||Advanced Settings > Combat > Monster Groups > Vores
@@ -9653,6 +9750,11 @@ vr_mgrp_shalrath_struggle_speed|1|Monster Groups - Vores|Struggle Speed|Advanced
 vr_mgrp_shalrath_struggle_arms|1|Monster Groups - Vores|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Vores > Struggle Arm Drive
 vr_mgrp_shalrath_struggle_hurt|1|Monster Groups - Vores|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Vores > Struggle Weaker When Hurt
 vr_mgrp_shalrath_skewer|1|Monster Groups - Vores|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Vores > Blade: Skewer
+vr_mgrp_shalrath_raggrab|1|Monster Groups - Vores|Limb Grab|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab
+vr_mgrp_shalrath_raggrab_weight|1|Monster Groups - Vores|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Weight
+vr_mgrp_shalrath_raggrab_balance|1|Monster Groups - Vores|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Balance
+vr_mgrp_shalrath_raggrab_recover|1|Monster Groups - Vores|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Recover
+vr_mgrp_shalrath_raggrab_free|1|Monster Groups - Vores|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Break Free
 |1|Monster Groups - Vores|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Vores > List Every Monster's Group
 |1|Monster Groups - Vores|Reset This Page|Advanced Settings > Combat > Monster Groups > Vores > Reset This Page
 @page|1|Monster Groups - Spawns||Advanced Settings > Combat > Monster Groups > Spawns
@@ -9689,6 +9791,11 @@ vr_mgrp_tarbaby_struggle_speed|1|Monster Groups - Spawns|Struggle Speed|Advanced
 vr_mgrp_tarbaby_struggle_arms|1|Monster Groups - Spawns|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Spawns > Struggle Arm Drive
 vr_mgrp_tarbaby_struggle_hurt|1|Monster Groups - Spawns|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Spawns > Struggle Weaker When Hurt
 vr_mgrp_tarbaby_skewer|1|Monster Groups - Spawns|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Spawns > Blade: Skewer
+vr_mgrp_tarbaby_raggrab|1|Monster Groups - Spawns|Limb Grab|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab
+vr_mgrp_tarbaby_raggrab_weight|1|Monster Groups - Spawns|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Weight
+vr_mgrp_tarbaby_raggrab_balance|1|Monster Groups - Spawns|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Balance
+vr_mgrp_tarbaby_raggrab_recover|1|Monster Groups - Spawns|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Recover
+vr_mgrp_tarbaby_raggrab_free|1|Monster Groups - Spawns|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Break Free
 |1|Monster Groups - Spawns|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Spawns > List Every Monster's Group
 |1|Monster Groups - Spawns|Reset This Page|Advanced Settings > Combat > Monster Groups > Spawns > Reset This Page
 @page|1|Monster Groups - Fish and Eels||Advanced Settings > Combat > Monster Groups > Fish and Eels
@@ -9725,6 +9832,11 @@ vr_mgrp_fish_struggle_speed|1|Monster Groups - Fish and Eels|Struggle Speed|Adva
 vr_mgrp_fish_struggle_arms|1|Monster Groups - Fish and Eels|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Fish and Eels > Struggle Arm Drive
 vr_mgrp_fish_struggle_hurt|1|Monster Groups - Fish and Eels|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Fish and Eels > Struggle Weaker When Hurt
 vr_mgrp_fish_skewer|1|Monster Groups - Fish and Eels|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Fish and Eels > Blade: Skewer
+vr_mgrp_fish_raggrab|1|Monster Groups - Fish and Eels|Limb Grab|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab
+vr_mgrp_fish_raggrab_weight|1|Monster Groups - Fish and Eels|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Weight
+vr_mgrp_fish_raggrab_balance|1|Monster Groups - Fish and Eels|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Balance
+vr_mgrp_fish_raggrab_recover|1|Monster Groups - Fish and Eels|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Recover
+vr_mgrp_fish_raggrab_free|1|Monster Groups - Fish and Eels|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Break Free
 |1|Monster Groups - Fish and Eels|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Fish and Eels > List Every Monster's Group
 |1|Monster Groups - Fish and Eels|Reset This Page|Advanced Settings > Combat > Monster Groups > Fish and Eels > Reset This Page
 @page|1|Monster Groups - Wraiths and Floaters||Advanced Settings > Combat > Monster Groups > Wraiths and Floaters
@@ -9761,6 +9873,11 @@ vr_mgrp_floater_struggle_speed|1|Monster Groups - Wraiths and Floaters|Struggle 
 vr_mgrp_floater_struggle_arms|1|Monster Groups - Wraiths and Floaters|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Struggle Arm Drive
 vr_mgrp_floater_struggle_hurt|1|Monster Groups - Wraiths and Floaters|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Struggle Weaker When Hurt
 vr_mgrp_floater_skewer|1|Monster Groups - Wraiths and Floaters|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Blade: Skewer
+vr_mgrp_floater_raggrab|1|Monster Groups - Wraiths and Floaters|Limb Grab|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab
+vr_mgrp_floater_raggrab_weight|1|Monster Groups - Wraiths and Floaters|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Weight
+vr_mgrp_floater_raggrab_balance|1|Monster Groups - Wraiths and Floaters|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Balance
+vr_mgrp_floater_raggrab_recover|1|Monster Groups - Wraiths and Floaters|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Recover
+vr_mgrp_floater_raggrab_free|1|Monster Groups - Wraiths and Floaters|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Break Free
 |1|Monster Groups - Wraiths and Floaters|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > List Every Monster's Group
 |1|Monster Groups - Wraiths and Floaters|Reset This Page|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Reset This Page
 @page|1|Monster Groups - Machines||Advanced Settings > Combat > Monster Groups > Machines
@@ -9797,6 +9914,11 @@ vr_mgrp_machine_struggle_speed|1|Monster Groups - Machines|Struggle Speed|Advanc
 vr_mgrp_machine_struggle_arms|1|Monster Groups - Machines|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Machines > Struggle Arm Drive
 vr_mgrp_machine_struggle_hurt|1|Monster Groups - Machines|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Machines > Struggle Weaker When Hurt
 vr_mgrp_machine_skewer|1|Monster Groups - Machines|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Machines > Blade: Skewer
+vr_mgrp_machine_raggrab|1|Monster Groups - Machines|Limb Grab|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab
+vr_mgrp_machine_raggrab_weight|1|Monster Groups - Machines|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Weight
+vr_mgrp_machine_raggrab_balance|1|Monster Groups - Machines|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Balance
+vr_mgrp_machine_raggrab_recover|1|Monster Groups - Machines|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Recover
+vr_mgrp_machine_raggrab_free|1|Monster Groups - Machines|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Break Free
 |1|Monster Groups - Machines|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Machines > List Every Monster's Group
 |1|Monster Groups - Machines|Reset This Page|Advanced Settings > Combat > Monster Groups > Machines > Reset This Page
 @page|1|Monster Groups - Bosses||Advanced Settings > Combat > Monster Groups > Bosses
@@ -9833,6 +9955,11 @@ vr_mgrp_boss_struggle_speed|1|Monster Groups - Bosses|Struggle Speed|Advanced Se
 vr_mgrp_boss_struggle_arms|1|Monster Groups - Bosses|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Bosses > Struggle Arm Drive
 vr_mgrp_boss_struggle_hurt|1|Monster Groups - Bosses|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Bosses > Struggle Weaker When Hurt
 vr_mgrp_boss_skewer|1|Monster Groups - Bosses|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Bosses > Blade: Skewer
+vr_mgrp_boss_raggrab|1|Monster Groups - Bosses|Limb Grab|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab
+vr_mgrp_boss_raggrab_weight|1|Monster Groups - Bosses|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Weight
+vr_mgrp_boss_raggrab_balance|1|Monster Groups - Bosses|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Balance
+vr_mgrp_boss_raggrab_recover|1|Monster Groups - Bosses|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Recover
+vr_mgrp_boss_raggrab_free|1|Monster Groups - Bosses|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Break Free
 |1|Monster Groups - Bosses|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Bosses > List Every Monster's Group
 |1|Monster Groups - Bosses|Reset This Page|Advanced Settings > Combat > Monster Groups > Bosses > Reset This Page
 @page|1|Monster Groups - Others||Advanced Settings > Combat > Monster Groups > Others
@@ -9869,6 +9996,11 @@ vr_mgrp_other_struggle_speed|1|Monster Groups - Others|Struggle Speed|Advanced S
 vr_mgrp_other_struggle_arms|1|Monster Groups - Others|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Others > Struggle Arm Drive
 vr_mgrp_other_struggle_hurt|1|Monster Groups - Others|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Others > Struggle Weaker When Hurt
 vr_mgrp_other_skewer|1|Monster Groups - Others|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Others > Blade: Skewer
+vr_mgrp_other_raggrab|1|Monster Groups - Others|Limb Grab|Advanced Settings > Combat > Monster Groups > Others > Limb Grab
+vr_mgrp_other_raggrab_weight|1|Monster Groups - Others|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Weight
+vr_mgrp_other_raggrab_balance|1|Monster Groups - Others|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Balance
+vr_mgrp_other_raggrab_recover|1|Monster Groups - Others|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Recover
+vr_mgrp_other_raggrab_free|1|Monster Groups - Others|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Break Free
 |1|Monster Groups - Others|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Others > List Every Monster's Group
 |1|Monster Groups - Others|Reset This Page|Advanced Settings > Combat > Monster Groups > Others > Reset This Page
 @page|1|Monster Groups - Ragdoll Triggers||Advanced Settings > Combat > Monster Groups > Ragdoll Triggers
@@ -10573,6 +10705,136 @@ vr_mgrp_machine_skewer|1|Monster Groups - Blade: Skewer|Machines|Advanced Settin
 vr_mgrp_boss_skewer|1|Monster Groups - Blade: Skewer|Bosses|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Bosses
 vr_mgrp_other_skewer|1|Monster Groups - Blade: Skewer|Others|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Others
 |1|Monster Groups - Blade: Skewer|Reset This Page|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Reset This Page
+@page|1|Monster Groups - Limb Grab||Advanced Settings > Combat > Monster Groups > Limb Grab
+vr_mgrp_army_raggrab|1|Monster Groups - Limb Grab|Grunts|Advanced Settings > Combat > Monster Groups > Limb Grab > Grunts
+vr_mgrp_enforcer_raggrab|1|Monster Groups - Limb Grab|Enforcers|Advanced Settings > Combat > Monster Groups > Limb Grab > Enforcers
+vr_mgrp_knight_raggrab|1|Monster Groups - Limb Grab|Knights|Advanced Settings > Combat > Monster Groups > Limb Grab > Knights
+vr_mgrp_hknight_raggrab|1|Monster Groups - Limb Grab|Death Knights|Advanced Settings > Combat > Monster Groups > Limb Grab > Death Knights
+vr_mgrp_miniboss_raggrab|1|Monster Groups - Limb Grab|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab > Mini Bosses
+vr_mgrp_eliteknight_raggrab|1|Monster Groups - Limb Grab|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab > Elite Knights
+vr_mgrp_ogre_raggrab|1|Monster Groups - Limb Grab|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab > Ogres
+vr_mgrp_zombie_raggrab|1|Monster Groups - Limb Grab|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab > Zombies
+vr_mgrp_mummy_raggrab|1|Monster Groups - Limb Grab|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab > Mummies
+vr_mgrp_dog_raggrab|1|Monster Groups - Limb Grab|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab > Rottweilers
+vr_mgrp_demon_raggrab|1|Monster Groups - Limb Grab|Fiends|Advanced Settings > Combat > Monster Groups > Limb Grab > Fiends
+vr_mgrp_shambler_raggrab|1|Monster Groups - Limb Grab|Shamblers|Advanced Settings > Combat > Monster Groups > Limb Grab > Shamblers
+vr_mgrp_gremlin_raggrab|1|Monster Groups - Limb Grab|Gremlins|Advanced Settings > Combat > Monster Groups > Limb Grab > Gremlins
+vr_mgrp_skullwiz_raggrab|1|Monster Groups - Limb Grab|Skull Wizards|Advanced Settings > Combat > Monster Groups > Limb Grab > Skull Wizards
+vr_mgrp_crawler_raggrab|1|Monster Groups - Limb Grab|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Limb Grab > Spiders and Crawlers
+vr_mgrp_giant_raggrab|1|Monster Groups - Limb Grab|Giants|Advanced Settings > Combat > Monster Groups > Limb Grab > Giants
+vr_mgrp_wizard_raggrab|1|Monster Groups - Limb Grab|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Limb Grab > Scrags and Gargoyles
+vr_mgrp_shalrath_raggrab|1|Monster Groups - Limb Grab|Vores|Advanced Settings > Combat > Monster Groups > Limb Grab > Vores
+vr_mgrp_tarbaby_raggrab|1|Monster Groups - Limb Grab|Spawns|Advanced Settings > Combat > Monster Groups > Limb Grab > Spawns
+vr_mgrp_fish_raggrab|1|Monster Groups - Limb Grab|Fish and Eels|Advanced Settings > Combat > Monster Groups > Limb Grab > Fish and Eels
+vr_mgrp_floater_raggrab|1|Monster Groups - Limb Grab|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Limb Grab > Wraiths and Floaters
+vr_mgrp_machine_raggrab|1|Monster Groups - Limb Grab|Machines|Advanced Settings > Combat > Monster Groups > Limb Grab > Machines
+vr_mgrp_boss_raggrab|1|Monster Groups - Limb Grab|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab > Bosses
+vr_mgrp_other_raggrab|1|Monster Groups - Limb Grab|Others|Advanced Settings > Combat > Monster Groups > Limb Grab > Others
+|1|Monster Groups - Limb Grab|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab > Reset This Page
+@page|1|Monster Groups - Limb Grab: Weight||Advanced Settings > Combat > Monster Groups > Limb Grab: Weight
+vr_mgrp_army_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Grunts|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Grunts
+vr_mgrp_enforcer_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Enforcers|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Enforcers
+vr_mgrp_knight_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Knights
+vr_mgrp_hknight_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Death Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Death Knights
+vr_mgrp_miniboss_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Mini Bosses
+vr_mgrp_eliteknight_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Elite Knights
+vr_mgrp_ogre_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Ogres
+vr_mgrp_zombie_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Zombies
+vr_mgrp_mummy_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Mummies
+vr_mgrp_dog_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Rottweilers
+vr_mgrp_demon_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Fiends|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Fiends
+vr_mgrp_shambler_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Shamblers|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Shamblers
+vr_mgrp_gremlin_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Gremlins|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Gremlins
+vr_mgrp_skullwiz_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Skull Wizards|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Skull Wizards
+vr_mgrp_crawler_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Spiders and Crawlers
+vr_mgrp_giant_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Giants|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Giants
+vr_mgrp_wizard_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Scrags and Gargoyles
+vr_mgrp_shalrath_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Vores|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Vores
+vr_mgrp_tarbaby_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Spawns|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Spawns
+vr_mgrp_fish_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Fish and Eels|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Fish and Eels
+vr_mgrp_floater_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Wraiths and Floaters
+vr_mgrp_machine_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Machines|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Machines
+vr_mgrp_boss_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Bosses
+vr_mgrp_other_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Others|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Others
+|1|Monster Groups - Limb Grab: Weight|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Reset This Page
+@page|1|Monster Groups - Limb Grab: Balance||Advanced Settings > Combat > Monster Groups > Limb Grab: Balance
+vr_mgrp_army_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Grunts|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Grunts
+vr_mgrp_enforcer_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Enforcers|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Enforcers
+vr_mgrp_knight_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Knights
+vr_mgrp_hknight_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Death Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Death Knights
+vr_mgrp_miniboss_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Mini Bosses
+vr_mgrp_eliteknight_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Elite Knights
+vr_mgrp_ogre_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Ogres
+vr_mgrp_zombie_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Zombies
+vr_mgrp_mummy_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Mummies
+vr_mgrp_dog_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Rottweilers
+vr_mgrp_demon_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Fiends|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Fiends
+vr_mgrp_shambler_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Shamblers|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Shamblers
+vr_mgrp_gremlin_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Gremlins|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Gremlins
+vr_mgrp_skullwiz_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Skull Wizards|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Skull Wizards
+vr_mgrp_crawler_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Spiders and Crawlers
+vr_mgrp_giant_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Giants|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Giants
+vr_mgrp_wizard_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Scrags and Gargoyles
+vr_mgrp_shalrath_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Vores|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Vores
+vr_mgrp_tarbaby_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Spawns|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Spawns
+vr_mgrp_fish_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Fish and Eels|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Fish and Eels
+vr_mgrp_floater_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Wraiths and Floaters
+vr_mgrp_machine_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Machines|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Machines
+vr_mgrp_boss_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Bosses
+vr_mgrp_other_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Others|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Others
+|1|Monster Groups - Limb Grab: Balance|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Reset This Page
+@page|1|Monster Groups - Limb Grab: Recover||Advanced Settings > Combat > Monster Groups > Limb Grab: Recover
+vr_mgrp_army_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Grunts|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Grunts
+vr_mgrp_enforcer_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Enforcers|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Enforcers
+vr_mgrp_knight_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Knights
+vr_mgrp_hknight_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Death Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Death Knights
+vr_mgrp_miniboss_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Mini Bosses
+vr_mgrp_eliteknight_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Elite Knights
+vr_mgrp_ogre_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Ogres
+vr_mgrp_zombie_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Zombies
+vr_mgrp_mummy_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Mummies
+vr_mgrp_dog_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Rottweilers
+vr_mgrp_demon_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Fiends|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Fiends
+vr_mgrp_shambler_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Shamblers|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Shamblers
+vr_mgrp_gremlin_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Gremlins|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Gremlins
+vr_mgrp_skullwiz_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Skull Wizards|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Skull Wizards
+vr_mgrp_crawler_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Spiders and Crawlers
+vr_mgrp_giant_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Giants|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Giants
+vr_mgrp_wizard_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Scrags and Gargoyles
+vr_mgrp_shalrath_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Vores|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Vores
+vr_mgrp_tarbaby_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Spawns|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Spawns
+vr_mgrp_fish_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Fish and Eels|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Fish and Eels
+vr_mgrp_floater_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Wraiths and Floaters
+vr_mgrp_machine_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Machines|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Machines
+vr_mgrp_boss_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Bosses
+vr_mgrp_other_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Others|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Others
+|1|Monster Groups - Limb Grab: Recover|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Reset This Page
+@page|1|Monster Groups - Limb Grab: Break Free||Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free
+vr_mgrp_army_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Grunts|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Grunts
+vr_mgrp_enforcer_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Enforcers|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Enforcers
+vr_mgrp_knight_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Knights
+vr_mgrp_hknight_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Death Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Death Knights
+vr_mgrp_miniboss_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Mini Bosses
+vr_mgrp_eliteknight_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Elite Knights
+vr_mgrp_ogre_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Ogres
+vr_mgrp_zombie_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Zombies
+vr_mgrp_mummy_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Mummies
+vr_mgrp_dog_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Rottweilers
+vr_mgrp_demon_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Fiends|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Fiends
+vr_mgrp_shambler_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Shamblers|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Shamblers
+vr_mgrp_gremlin_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Gremlins|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Gremlins
+vr_mgrp_skullwiz_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Skull Wizards|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Skull Wizards
+vr_mgrp_crawler_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Spiders and Crawlers
+vr_mgrp_giant_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Giants|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Giants
+vr_mgrp_wizard_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Scrags and Gargoyles
+vr_mgrp_shalrath_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Vores|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Vores
+vr_mgrp_tarbaby_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Spawns|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Spawns
+vr_mgrp_fish_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Fish and Eels|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Fish and Eels
+vr_mgrp_floater_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Wraiths and Floaters
+vr_mgrp_machine_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Machines|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Machines
+vr_mgrp_boss_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Bosses
+vr_mgrp_other_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Others|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Others
+|1|Monster Groups - Limb Grab: Break Free|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Reset This Page
 @page|1|Fire Particles||Advanced Settings > Combat > Burning > Fire Particles
 vr_fire_particles|1|Fire Particles|Fire Model Particles|Advanced Settings > Combat > Burning > Fire Particles > Fire Model Particles
 vr_flame_wobble|1|Fire Particles|Hands Stir Flames|Advanced Settings > Combat > Burning > Fire Particles > Hands Stir Flames

@@ -324,7 +324,7 @@
         row(opt::vr_movement_mode).vrOnly(),
         row(opt::vr_teleport_enabled).vrOnly(),
         row(opt::cl_alwaysrun),
-        row(opt::cl_forwardspeed),
+        row(opt::cl_forwardspeed).vrOnly(), // (hutpanels: a flat screen's speed is not changed here)
         // (armsprint3, his note vrtesthall_2026-12-03_00-50-25: the arm-swing sprint shown here too, with its leniency)
         row(opt::vr_armrun).vrOnly(),
         row(opt::vr_armrun_leniency).vrOnly(),
@@ -402,11 +402,10 @@
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons()
 {
     return {
-        row(opt::vr_holster_mode).vrOnly(),
         byMode(cycle("Reloading", vr_reload_mode, reloadChoices())
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Disabled: no reloading. Only with the Immersive weapon mode."),
+                         "Disabled: no reloading."),
                row(opt::vr_flat_reload),
                "Reloading"),
         row(opt::vr_flat_autoreload).flatOnly(),
@@ -1000,7 +999,6 @@ void resetHandMoves()
         row(opt::vr_disablehaptics),
         row(opt::vr_haptics_strength),
         header("Weapons and Holsters"),
-        row(opt::vr_holster_mode),
         row(opt::vr_reload_mode),
         open("Holster Zones", pageIndex(pageHolsterZones))
             .help("Where a hand (and the gun it holds) is at a holster or a pouch: a box at each, as drawn, their sizes and "
@@ -1437,7 +1435,7 @@ void resetHandMoves()
                 "This gun's reloading mode. Use Global: Reloading's mode. Immersive: loaded by hand (the shotgun a "
                 "shell at a time, the nailguns and the thunderbolt a magazine, the launchers a round at the muzzle), "
                 "from the ammo pouch. Simple: reloaded at a hip holster. Simple (all holsters): at any holster. "
-                "Disabled: it fires from your ammo, no magazine. Needs Weapon Mode Immersive.");
+                "Disabled: it fires from your ammo, no magazine.");
     };
     za::Vector<Item> list{
         header("Per-Weapon Reload Overrides"),
@@ -1476,8 +1474,7 @@ void resetHandMoves()
                   "nailgun, the super nailgun and the thunderbolt a magazine into its well (out by B/Y, a hard pull, or "
                   "bumped out by the next); the grenade, proximity and rocket launchers a round at a time butt first into "
                   "the muzzle; the other guns reload at the hip holsters for now. A gun brought to the pouch by its port "
-                  "or well reloads there too (Reloading at the Pouch: two guns, no free hand). Needs Weapon Mode "
-                  "Immersive."),
+                  "or well reloads there too (Reloading at the Pouch: two guns, no free hand)."),
         open("Per-Weapon Reload Overrides", pageIndex(pageReloadOverrides))
             .help("A reloading mode of its own for each gun (or Use Global): the shotgun loaded by hand while the nailguns reload at the hips, say."),
         header("Weapons"),

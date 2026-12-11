@@ -6972,12 +6972,6 @@ QVR_TOGGLE_BYNAME(vr_body_interactions,
 QVR_CYCLE(vr_disablehaptics, "Haptics", "The controllers' vibrations, all of them.", {0.f, "On"}, {1.f, "Off"})
 QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ext(0.f, 2.f), "How strongly the controllers vibrate (0: never).")
 QVR_CYCLE_BYNAME(
-    vr_holster_mode,
-    "Weapon Mode",
-    "Immersive: a holster holds one weapon, and taking it out empties it. Quick Slots: holsters never empty (with weapon cycling).",
-    {0.f, "Immersive"},
-    {1.f, "Quick Slots"})
-QVR_CYCLE_BYNAME(
     vr_reload_mode,
     "Weapon Reloading Mode",
     "Weapons have magazines. All Holsters, Hip Holsters: a gun held at a holster reloads. Immersive: the shotgun is loaded by hand, a shell at a time from the ammo pouch on your belt; the other guns reload at the hip holsters (Weapons > Reloading). Reloading only works with 'immersive' weapon mode.",
@@ -16434,7 +16428,7 @@ QVR_CYCLE_BYNAME(vr_setup_debug,
 QVR_TOGGLE(vr_debug_spawn_toolgun,
            "Spawn With a Toolgun",
            "vr_debug_spawn_toolgun: each time you spawn (a new level, a respawn), a toolgun in the first empty holster "
-           "(the hips, the chest, the shoulders; right first) unless you carry one. Weapon Mode Immersive.")
+           "(the hips, the chest, the shoulders; right first) unless you carry one.")
 QVR_TOGGLE(vr_toolgun_armed_tiles,
            "Armed Tiles on the Spawn Grid",
            "vr_toolgun_armed_tiles: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles, one a weapon "

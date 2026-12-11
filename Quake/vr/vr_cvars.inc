@@ -4415,7 +4415,10 @@ QVR_CVAR(vr_leg_holster_model_scale, "0.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_x_offset, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_y_offset, "1.25", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_z_offset, "2.25", CVAR_ARCHIVE)
-QVR_CVAR(vr_holster_mode, "0", CVAR_ARCHIVE | QVR_PREF)
+// The weapon mode (game code's getWeaponMode): 0 Immersive, the holsters (each holds one weapon; taking it out empties
+// it); 1 Quick Slots (holsters never empty), retired from the menus and not saved (hutpanels, his words 2026-12-11:
+// "we basically committed to using the holster system"; configVersion 229 moves a saved 1 to 0): its tests' switch.
+QVR_CVAR(vr_holster_mode, "0", QVR_PREF)
 // 0: a weapon is dropped (thrown) as soon as its grip is let go; 1: it stays in the hand, and
 // is thrown (or holstered) when the grip is let go after gripping it again.
 QVR_CVAR(vr_weapon_grip_mode, "0", CVAR_ARCHIVE | QVR_PREF)
