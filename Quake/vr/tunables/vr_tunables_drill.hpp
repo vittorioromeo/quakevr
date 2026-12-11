@@ -15,7 +15,7 @@ inline constexpr Tunable vr_drill_bind_health{"vr_drill_bind_health", "200", tun
 inline constexpr Tunable vr_drill_bind_time{"vr_drill_bind_time", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_drill_reach{"vr_drill_reach", "2", tunableValue("2")};
 inline constexpr Tunable vr_drill_bore_radius{"vr_drill_bore_radius", "18", tunableValue("18")};
-inline constexpr Tunable vr_drill_bore_interval{"vr_drill_bore_interval", "n", tunableValue("n")};
+inline constexpr Tunable vr_drill_bore_interval{"vr_drill_bore_interval", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_drill_bore_move{"vr_drill_bore_move", "2", tunableValue("2")};
 inline constexpr Tunable vr_drill_penetrate{"vr_drill_penetrate", "1", tunableValue("1")};
 inline constexpr Tunable vr_drill_spin_fps{"vr_drill_spin_fps", "60", tunableValue("60")};
@@ -38,7 +38,7 @@ inline constexpr Tunable vr_drill_fx_press_min{"vr_drill_fx_press_min", "0.35", 
 inline constexpr Tunable vr_drill_fx_press_flat{"vr_drill_fx_press_flat", "0.75", tunableValue("0.75")};
 inline constexpr Tunable vr_drill_fx_cap{"vr_drill_fx_cap", "500", tunableValue("500")};
 inline constexpr Tunable vr_drill_fx_force{"vr_drill_fx_force", "-1", tunableValue("-1")};
-inline constexpr Tunable vr_drill_shake_mm{"vr_drill_shake_mm", "5", tunableValue("5")};
+inline constexpr Tunable vr_drill_shake_mm{"vr_drill_shake_mm", "20", tunableValue("20")};
 inline constexpr Tunable vr_drill_shake_hz{"vr_drill_shake_hz", "23", tunableValue("23")};
 inline constexpr Tunable vr_drill_shake_turn{"vr_drill_shake_turn", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_drill_shake_wobble{"vr_drill_shake_wobble", "0.4", tunableValue("0.4")};

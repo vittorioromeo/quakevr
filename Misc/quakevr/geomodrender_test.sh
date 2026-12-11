@@ -75,5 +75,24 @@ grep -a -E "ENGINE|TIMEOUT|^geomodx: (settle|inworld|blastview)" <<<"$log" | cut
 expect_verdict "$log" "geomodx_blastview" "bridge: the rocket fired along his view"
 expect_verdict "$log" "geomodx_settle" "bridge: the blast carved and settled"
 expect_verdict "$log" "geomodx_inworld" "bridge: it broke there, no piece in the air"
+# geomodstyles (lmcolour): start's hall of flickering lights (styles 1 and 6 by turns), rockets into its floor and
+# walls: the pieces there have maps of 3 light styles, which the shader reads as three taps (red, green, blue, a style
+# a byte); written as the bake lays them (each style's RGB side by side) they drew rainbow squares. slotlight: every
+# settled piece's slot read back as the shader reads it equals its bake, every style; 3+ style maps among them.
+S="vr_geomod 1;vr_geomod_protect 0;map start;wait15;god;notarget;impulse 9;wait30"
+for a in "10 160" "10 180" "-10 200" "30 170" "0 120" "20 140"; do
+	S="$S;setpos -30 2368 60 $a 0;wait5;$T blastview;$T settle"
+done
+S="$S;setpos -30 2300 60 10 90 0;wait120;vr_geomod_test slotlight 20;screenshot;echo geomodrender: styles done"
+S="$S;toggleconsole;quit"
+LOG="$HERE/../../scratch/geomodrender_styles.log"
+bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \
+	-QuitOn "geomodrender: styles done" -Filter "^geomodx|^geomod_slotlight|^geomod: slotlight|^brush light: brush|geomodrender|ENGINE|TIMEOUT|composed|exit=" \
+	-Timeout 300 -Out "geomodrender_styles.png" >"$LOG" 2>&1
+log=$(tr -d '\r' <"$LOG")
+grep -a -E "ENGINE|TIMEOUT|^geomod: slotlight|^brush light: brush" <<<"$log" | head -8 | cut -c1-160
+n=$(grep -acE "^geomodx_settle: [0-9]+ passed, 0 failed" <<<"$log")
+check $([ "$n" = 6 ] && echo 1 || echo 0) "styles: the six rockets carved and settled ($n of 6)"
+expect_verdict "$log" "geomod_slotlight" "styles: the pieces' light drawn as baked, maps of 3 styles among them"
 verdict
 exit $fail

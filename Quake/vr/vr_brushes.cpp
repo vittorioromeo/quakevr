@@ -280,12 +280,28 @@ struct BakeScratch
 {
     za::Vector<brushlight::Face> faces;
     za::Vector<unsigned>         blend; // a fade's step (bakeFades)
+    za::Vector<unsigned>         drawn; // a slot's light in the shader's layout (drawnLight)
     auto                         members()
     {
-        return mem::list(faces, blend);
+        return mem::list(faces, blend, drawn);
     }
 };
 mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
+
+// lmcolour: an entry's light texels (its maps' layout, as the bake writes them) as its slot is written: a map of 3 or
+// 4 styles in the shader's (brushlight::drawnTexels); `light` itself when every map reads as written.
+[[nodiscard]] const unsigned* drawnLight(const za::Vector<brushlight::Map>& maps, const unsigned* light, za::SizeT n)
+{
+    if (!light || n != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight) ||
+        !brushlight::drawnDiffers(maps))
+    {
+        return light;
+    }
+    za::Vector<unsigned>& d = bakeScratch.drawn;
+    d.resize(n);
+    brushlight::drawnTexels(maps, light, d.data());
+    return d.data();
+}
 
 void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
 {
@@ -1990,7 +2006,9 @@ void upload(int slot, Entry* e)
                          static_cast<int>(cmds.size()));
     {
         QVR_CARVE_PERF(Lightmap);
-        R_RuntimeBrushLightmap(slot, e->texels.light.data(), e->texels.lux.data());
+        R_RuntimeBrushLightmap(slot,
+                               drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
+                               e->texels.lux.data());
         e->fadeFrom.clear(); // (its light as it is now: a fade under way ends here)
     }
     if (developer.value)
@@ -2453,11 +2471,12 @@ void light_f()
         const int rect[4]{r->lmxy[e->slot * 2], r->lmxy[e->slot * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
         if (R_WorldLightmapRead(rect, drawn.data()))
         {
-            double own = 0.0, shown = 0.0;
-            int    differ = 0;
+            double          own = 0.0, shown = 0.0;
+            int             differ = 0;
+            const unsigned* want   = drawnLight(e->maps, e->texels.light.data(), e->texels.light.size());
             for (za::SizeT i = 0; i < drawn.size(); i++)
             {
-                const unsigned a = e->texels.light[i], b = drawn[i];
+                const unsigned a = want[i], b = drawn[i];
                 own += ((a & 0xff) + ((a >> 8) & 0xff) + ((a >> 16) & 0xff)) / 3.0;
                 shown += ((b & 0xff) + ((b >> 8) & 0xff) + ((b >> 16) & 0xff)) / 3.0;
                 differ += (a & 0xffffffu) != (b & 0xffffffu) ? 1 : 0;
@@ -3534,6 +3553,67 @@ void forEach(za::FunctionRef<void(const Brush&)> f)
     }
 }
 
+SlotLightCheck checkSlotLight(bool print)
+{
+    SlotLightCheck             out;
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    const za::SizeT            n = static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH);
+    za::Vector<unsigned>       drawn(n, 0u);
+    for (const auto& e : registry.entries)
+    {
+        if (!e || e->slot < 0 || e->slot >= r->slots || !r->lmxy || !e->lightReady || e->dirty ||
+            e->uploaded != e->revision || !e->fadeFrom.empty() || e->texels.light.size() != n)
+        {
+            continue;
+        }
+        const int rect[4]{r->lmxy[e->slot * 2], r->lmxy[e->slot * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
+        if (!R_WorldLightmapRead(rect, drawn.data()))
+        {
+            continue;
+        }
+        out.slots++;
+        for (za::SizeT k = 0; k < e->maps.size(); k++)
+        {
+            const brushlight::Map& m = e->maps[k];
+            if (m.x < 0 || m.y < 0 || m.x + m.w * za::max(m.numStyles, 3) > brushlight::rectWidth ||
+                m.y + m.h > brushlight::rectHeight)
+            {
+                continue;
+            }
+            out.maps++;
+            out.maps3 += m.numStyles >= 3 ? 1 : 0;
+            int wrong = 0;
+            for (int y = 0; y < m.h; y++)
+            {
+                for (int x = 0; x < m.w; x++)
+                {
+                    for (int st = 0; st < m.numStyles; st++)
+                    {
+                        const unsigned own = e->texels.light[static_cast<za::SizeT>(
+                                                 (m.y + y) * brushlight::rectWidth + m.x + st * m.w + x)] &
+                                             0xffffffu;
+                        wrong += brushlight::drawnStyle(m, drawn.data(), x, y, st) != own ? 1 : 0;
+                    }
+                }
+            }
+            if (wrong)
+            {
+                out.bad++;
+                if (print && out.bad <= 8)
+                {
+                    Con_Printf("brush light: brush %d's face %d (%d styles) drawn otherwise in %d of %d luxels' styles\n",
+                               e->brush.id,
+                               static_cast<int>(k),
+                               m.numStyles,
+                               wrong,
+                               m.w * m.h * m.numStyles);
+                }
+            }
+        }
+    }
+    return out;
+}
+
 bool bakeShape(const Brush& b, BakeShape& out)
 {
     out = BakeShape{};
@@ -4525,7 +4605,9 @@ void bakeFades()
         e->fadeStep = step;
         if (step >= steps)
         {
-            R_RuntimeBrushLightmap(e->slot, e->texels.light.data(), e->texels.lux.data());
+            R_RuntimeBrushLightmap(e->slot,
+                                   drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
+                                   e->texels.lux.data());
             e->fadeFrom.clear();
             keep--;
             continue;
@@ -4537,7 +4619,9 @@ void bakeFades()
                                 blend.size(),
                                 static_cast<unsigned>(step * 256 / steps),
                                 blend.data());
-        R_RuntimeBrushLightmap(e->slot, blend.data(), step == 0 ? e->texels.lux.data() : nullptr);
+        R_RuntimeBrushLightmap(e->slot,
+                               drawnLight(e->maps, blend.data(), blend.size()),
+                               step == 0 ? e->texels.lux.data() : nullptr);
     }
     registry.fading.resize(keep);
 }
