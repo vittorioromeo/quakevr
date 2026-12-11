@@ -83,7 +83,7 @@ inline constexpr Tunable vr_clothes_saturation{"vr_clothes_saturation", "0.4", t
 inline constexpr Tunable vr_clothes_lightness{"vr_clothes_lightness", "1.25", tunableValue("1.25")};
 inline constexpr Tunable vr_clothes_sat_floor{"vr_clothes_sat_floor", "0.4", tunableValue("0.4")};
 #else
-extern Tunable tunables[3557]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3587]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crates_exclude = tunables[58];
 inline constexpr Tunable& vr_carry_two_hands_detach = tunables[96];
@@ -137,26 +137,26 @@ inline constexpr Tunable& vr_cellcord_superaxe_z = tunables[677];
 inline constexpr Tunable& vr_cellcord_lance_x = tunables[678];
 inline constexpr Tunable& vr_cellcord_lance_y = tunables[679];
 inline constexpr Tunable& vr_cellcord_lance_z = tunables[680];
-inline constexpr Tunable& vr_counter_window = tunables[1364];
-inline constexpr Tunable& vr_counter_damage = tunables[1365];
-inline constexpr Tunable& vr_counter_haptic = tunables[1366];
-inline constexpr Tunable& vr_climb_stamina_rate = tunables[1438];
-inline constexpr Tunable& vr_climb_stamina_rate_2h = tunables[1439];
-inline constexpr Tunable& vr_climb_prop_pull = tunables[1700];
-inline constexpr Tunable& vr_climb_prop_tilt = tunables[1701];
-inline constexpr Tunable& vr_climb_2h_release_time = tunables[1702];
-inline constexpr Tunable& vr_climb_prop_slip = tunables[1703];
-inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1704];
-inline constexpr Tunable& vr_climb_rung_max = tunables[1705];
-inline constexpr Tunable& vr_climb_rung_round = tunables[1706];
-inline constexpr Tunable& vr_climb_rung_tilt = tunables[1707];
-inline constexpr Tunable& vr_coop_markers_size = tunables[3198];
-inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3199];
-inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3200];
-inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3201];
-inline constexpr Tunable& vr_clothes_saturation = tunables[3507];
-inline constexpr Tunable& vr_clothes_lightness = tunables[3508];
-inline constexpr Tunable& vr_clothes_sat_floor = tunables[3509];
+inline constexpr Tunable& vr_counter_window = tunables[1394];
+inline constexpr Tunable& vr_counter_damage = tunables[1395];
+inline constexpr Tunable& vr_counter_haptic = tunables[1396];
+inline constexpr Tunable& vr_climb_stamina_rate = tunables[1468];
+inline constexpr Tunable& vr_climb_stamina_rate_2h = tunables[1469];
+inline constexpr Tunable& vr_climb_prop_pull = tunables[1730];
+inline constexpr Tunable& vr_climb_prop_tilt = tunables[1731];
+inline constexpr Tunable& vr_climb_2h_release_time = tunables[1732];
+inline constexpr Tunable& vr_climb_prop_slip = tunables[1733];
+inline constexpr Tunable& vr_climb_prop_letgo_speed = tunables[1734];
+inline constexpr Tunable& vr_climb_rung_max = tunables[1735];
+inline constexpr Tunable& vr_climb_rung_round = tunables[1736];
+inline constexpr Tunable& vr_climb_rung_tilt = tunables[1737];
+inline constexpr Tunable& vr_coop_markers_size = tunables[3228];
+inline constexpr Tunable& vr_coop_markers_vr_cone = tunables[3229];
+inline constexpr Tunable& vr_coop_markers_vr_dist = tunables[3230];
+inline constexpr Tunable& vr_coop_markers_sendhz = tunables[3231];
+inline constexpr Tunable& vr_clothes_saturation = tunables[3537];
+inline constexpr Tunable& vr_clothes_lightness = tunables[3538];
+inline constexpr Tunable& vr_clothes_sat_floor = tunables[3539];
 #endif
 
 } // namespace qvr

@@ -4369,6 +4369,7 @@ QVR_CVAR(vr_parry_drop_chance, "0", CVAR_ARCHIVE | QVR_RULE)   // chance a one-h
 QVR_CVAR(vr_parry_unarmed, "1", CVAR_ARCHIVE | QVR_RULE)          // parry unarmed with the arms crossed in an X in front
 QVR_CVAR(vr_dirparry_debug, "0", CVAR_NONE)             // debug: Show Directional Parry: each armed humanoid's swing's reading drawn (its blade, its way, your line, the ideal, the numbers), the last strike's held 3 s (vr_dirparryviz.cpp)
 QVR_CVAR(vr_agrunt_melee_speed, "1", CVAR_NONE)         // debug (parry practice): armed humanoids' melee swings and punches at this speed (0.1..1: their wind-up, strike, blow and recovery slowed together)
+QVR_CVAR(vr_agrunt_meleetell, "1", CVAR_ARCHIVE | QVR_RULE) // armed humanoids' readable swings (meleetell): a slower, wider wind-up on the swing's side, a hold, a capped tip speed, a guard per weapon, a stance, planted feet; 0 the old swing
 QVR_CVAR(vr_bash, "1", CVAR_ARCHIVE | QVR_RULE)                   // hold a guard (a weapon across, both hands together), then push it forward to bash; or shove with one open palm
 QVR_CVAR(vr_bash_speed, "3", CVAR_ARCHIVE | QVR_RULE)             // m/s the parry stance (a weapon across) must be pushed forward to bash (the author's pushes: 3-6 m/s; his held poses settle at up to 1.6)
 QVR_CVAR(vr_shove_push_onehand, "0.7", CVAR_ARCHIVE | QVR_RULE)   // ... times this for one hand (a shove or a bash)

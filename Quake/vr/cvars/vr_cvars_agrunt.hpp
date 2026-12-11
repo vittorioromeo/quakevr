@@ -186,6 +186,7 @@ extern cvar_t vr_agrunt_rearm_punch;
 extern cvar_t vr_agrunt_strafe_lean;
 extern cvar_t vr_agrunt_strafe_turn;
 extern cvar_t vr_agrunt_melee_speed;
+extern cvar_t vr_agrunt_meleetell;
 extern cvar_t vr_agrunt_shove;
 extern cvar_t vr_agrunt_dazzle_head;
 extern cvar_t vr_agrunt_dazzle_clear;

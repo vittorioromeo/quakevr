@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/vr_meleetell.hpp" // (meleetell: the readable swing, shared with the engine's pose)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt_pose.h"
 #include "decls/base.h"
@@ -178,6 +179,17 @@ namespace bi = game::bi;
 
 namespace qc
 {
+
+// meleetell: its held melee weapon's class (the engine's agTellClass)
+[[nodiscard]] static int VR_AGP_TellClass (Ent g_)
+{
+	const Ent p = E (g_)->vr_ag_prop;
+	if (!p)
+	{
+		return qvr::meleetell::classSword;
+	}
+	return qvr::meleetell::weaponClass (qc::VR_AGP_Heavy (p) != 0.0f, E (p)->weapon, qc::VR_ADMelee_Kind (E (p)->weaponflags));
+}
 
 // vr_armedgrunt_pose.qc:127
 float VR_AGK_TugStretch (Ent g_)
@@ -638,6 +650,10 @@ void VR_AGP_Times (Ent g_)
 			ternary_77509 = 0.300000012f;
 		}
 		G->vr_agp_tr = ternary_77509;
+		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING) // (meleetell: the readable swing's times; off: as above)
+		{
+			qvr::meleetell::swingTimes (VR_AGP_TellClass (g_), E (g_)->vr_ag_act_kind, G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_tr);
+		}
 		// float sp = VR_AGP_Speed(g);
 	}
 	sp = qc::VR_AGP_Speed (g_);
@@ -1439,46 +1455,13 @@ void VR_AGP_SwingKeys (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_SwingKeys);
-	// if(kind == 0)      { vr_agp_kw = '0 -7 24'; vr_agp_kwfw = '-0.55 0.05 0.83'; vr_agp_kc = '16 -6 22'; vr_agp_ke = '17 -3 2'; vr_agp_kefw = '0.6 0 -0.8'; }
-	if (kind == 0.0f)
-	{
-		G->vr_agp_kw = glm::vec3 (0.0f, -7.0f, 24.0f);
-		G->vr_agp_kwfw = glm::vec3 (-0.550000012f, 0.0500000007f, 0.829999983f);
-		G->vr_agp_kc = glm::vec3 (16.0f, -6.0f, 22.0f);
-		G->vr_agp_ke = glm::vec3 (17.0f, -3.0f, 2.0f);
-		G->vr_agp_kefw = glm::vec3 (0.600000024f, 0.0f, -0.800000012f);
-		// };
-		return;
-	}
-	// else if(kind == 1) { vr_agp_kw = '1 -14 21'; vr_agp_kwfw = '-0.4 -0.55 0.73'; vr_agp_kc = '17 -10 16'; vr_agp_ke = '14 7 0'; vr_agp_kefw = '0.5 0.55 -0.67'; }
-	if (kind == 1.0f)
-	{
-		G->vr_agp_kw = glm::vec3 (1.0f, -14.0f, 21.0f);
-		G->vr_agp_kwfw = glm::vec3 (-0.400000006f, -0.550000012f, 0.730000019f);
-		G->vr_agp_kc = glm::vec3 (17.0f, -10.0f, 16.0f);
-		G->vr_agp_ke = glm::vec3 (14.0f, 7.0f, 0.0f);
-		G->vr_agp_kefw = glm::vec3 (0.5f, 0.550000012f, -0.670000017f);
-		// };
-		return;
-	}
-	// else if(kind == 2) { vr_agp_kw = '3 -17 12'; vr_agp_kwfw = '-0.45 -0.85 0.25'; vr_agp_kc = '20 -6 12'; vr_agp_ke = '9 13 10'; vr_agp_kefw = '0.25 0.95 0.1'; }
-	if (kind == 2.0f)
-	{
-		G->vr_agp_kw = glm::vec3 (3.0f, -17.0f, 12.0f);
-		G->vr_agp_kwfw = glm::vec3 (-0.449999988f, -0.850000024f, 0.25f);
-		G->vr_agp_kc = glm::vec3 (20.0f, -6.0f, 12.0f);
-		G->vr_agp_ke = glm::vec3 (9.0f, 13.0f, 10.0f);
-		G->vr_agp_kefw = glm::vec3 (0.25f, 0.949999988f, 0.100000001f);
-		// };
-		return;
-	}
-	// else               { vr_agp_kw = '8 12 6'; vr_agp_kwfw = '0.1 0.8 -0.55'; vr_agp_kc = '19 2 12'; vr_agp_ke = '10 -14 20'; vr_agp_kefw = '0.3 -0.7 0.65'; }
-	G->vr_agp_kw = glm::vec3 (8.0f, 12.0f, 6.0f);
-	G->vr_agp_kwfw = glm::vec3 (0.100000001f, 0.800000012f, -0.550000012f);
-	G->vr_agp_kc = glm::vec3 (19.0f, 2.0f, 12.0f);
-	G->vr_agp_ke = glm::vec3 (10.0f, -14.0f, 20.0f);
-	G->vr_agp_kefw = glm::vec3 (0.300000012f, -0.699999988f, 0.649999976f);
-	// };
+	// (the four directions' keys: meleetell::keys, the one table, the engine's agSwingKeys too)
+	const qvr::meleetell::Keys& k = qvr::meleetell::keys (kind);
+	G->vr_agp_kw = k.w;
+	G->vr_agp_kwfw = k.wfw;
+	G->vr_agp_kc = k.c;
+	G->vr_agp_ke = k.e;
+	G->vr_agp_kefw = k.efw;
 }
 
 // vr_armedgrunt_pose.qc:623
@@ -1629,6 +1612,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	}
 	else
 	{
+		qvr::meleetell::guard (VR_AGP_TellClass (g_), ready, readyFw); // (meleetell: its class's natural guard; off: none)
 		if (two != 0.0f)
 		{
 			ternary_77524 = G->VR_AGP_PORT_;
@@ -1777,6 +1761,12 @@ void VR_AGP_Melee (Ent g_, Ent p)
 				efw = G->vr_agp_kefw;
 				// if(!saw)
 			}
+			const int tellCls = VR_AGP_TellClass (g_);
+			const bool tell = E (g_)->vr_ag_act == qk::VR_AGP_SWING && !QI (saw) && qvr::meleetell::on ();
+			if (tell)
+			{
+				qvr::meleetell::chamber (tellCls, w, c); // (meleetell: drawn further back)
+			}
 			if (!QI (saw))
 			{
 				// c_z = c_z + dz * 0.5;
@@ -1798,7 +1788,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			if (s < G->vr_agp_tw)
 			{
 				// float u = VR_Smooth(s / vr_agp_tw);
-				u = qc::VR_Smooth (s / G->vr_agp_tw);
+				u = qc::VR_Smooth (tell ? qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls) : s / G->vr_agp_tw);
 				// pos = VR_Lerp(ready, w, u);
 				pos = ready + ((w - ready) * u);
 				// fw = VR_AGP_Nlerp(readyFw, wfw, u);
@@ -1985,6 +1975,8 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		wfw = qbi::normalize (qc::VR_AGP_Mirror (G->vr_agp_kwfw));
 		// vector c = VR_AGP_Mirror(vr_agp_kc);
 		c = qc::VR_AGP_Mirror (G->vr_agp_kc);
+		const int tellCls = VR_AGP_TellClass (g_);
+		qvr::meleetell::chamber (tellCls, w, c); // (meleetell: drawn further back; off: nothing)
 		// vector e = VR_AGP_Mirror(vr_agp_ke);
 		e = qc::VR_AGP_Mirror (G->vr_agp_ke);
 		// vector efw = normalize(VR_AGP_Mirror(vr_agp_kefw));
@@ -2003,7 +1995,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		if (s < G->vr_agp_tw)
 		{
 			// float u = VR_Smooth(s / vr_agp_tw);
-			u = qc::VR_Smooth (s / G->vr_agp_tw);
+			u = qc::VR_Smooth (qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls)); // (off: s / tw)
 			// pos = VR_Lerp(ready, w, u);
 			pos = ready + ((w - ready) * u);
 			// fw = VR_AGP_Nlerp(readyFw, wfw, u);
@@ -3228,7 +3220,9 @@ void VR_AGP_Phase (Ent g_)
 	if (s < G->vr_agp_tw)
 	{
 		// vr_agp_ww = VR_Smooth(s / vr_agp_tw);
-		G->vr_agp_ww = qc::VR_Smooth (s / G->vr_agp_tw);
+		G->vr_agp_ww = qc::VR_Smooth (E (g_)->vr_ag_act == qk::VR_AGP_SWING
+		                                  ? qvr::meleetell::windFrac (s, G->vr_agp_tw, VR_AGP_TellClass (g_))
+		                                  : s / G->vr_agp_tw);
 		// };
 		return;
 	}
@@ -3307,10 +3301,31 @@ float VR_AGP_TorsoNow (Ent g_)
 	G->vr_agp_ell = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// float act = g.vr_ag_act;
 	act = E (g_)->vr_ag_act;
+	// (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; the engine's
+	// agTorsoNow too; 0 off)
+	float stance = 0.0f;
+	if (qvr::meleetell::on () && qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) > 0.0f && E (g_)->health > 0.0f &&
+	    (act == 0.0f || act == qk::VR_AGP_SWING))
+	{
+		const Ent prop = E (g_)->vr_ag_prop;
+		if (prop && qc::VR_AG_Class (E (prop)->weapon) == 1.0f &&
+		    E (prop)->weapon != 14.0f) // (VR_AG_CLASS_MELEE; not the chainsaw)
+		{
+			const glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
+			stance = qvr::meleetell::stanceYaw (qc::VR_Smooth (E (g_)->vr_agp_rdy),
+			                                    qbi::vlen (glm::vec3 (tl.x, tl.y, 0.0f))) *
+			         qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
+		}
+	}
 	// if(act != VR_AGP_PUNCH && act != VR_AGP_SWING && act != VR_AGP_SAW)
 	t0 = (act != G->TRUE_) && (act != G->VR_ATT_DAGGER_);
 	if (t0 && (act != G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
+		if (stance != 0.0f)
+		{
+			G->vr_agp_tq = glm::vec3 (-stance, 0.0f, 0.0f);
+			return 1.0f;
+		}
 		// return FALSE; // (a bayonet's thrust: its body all its Bayonet Thrust keys', thrusttune)
 		return 0.0f;
 	}
@@ -3425,6 +3440,10 @@ float VR_AGP_TorsoNow (Ent g_)
 			// f = f * 1.15;
 			f = f * 1.14999998f;
 		}
+		if (qvr::meleetell::on ())
+		{
+			w = w * qvr::meleetell::twist (); // (meleetell: its shoulders turned plainer to the chamber's side)
+		}
 		// if(g.vr_ag_prop2)
 		if (E (g_)->vr_ag_prop2)
 		{
@@ -3469,6 +3488,11 @@ float VR_AGP_TorsoNow (Ent g_)
 	G->vr_agp_tq.y = (((w.y * G->vr_agp_ww) + (f.y * G->vr_agp_wf)) * b) * torso;
 	// vr_agp_tq_z = (w_z * vr_agp_ww + f_z * vr_agp_wf) * b * shoulder * side * twist;
 	G->vr_agp_tq.z = (((((w.z * G->vr_agp_ww) + (f.z * G->vr_agp_wf)) * b) * shoulder) * side) * twist;
+	if (stance != 0.0f)
+	{
+		G->vr_agp_tq.x = G->vr_agp_tq.x - (stance * (1.0f - G->vr_agp_ww) *
+		                                   (1.0f - G->vr_agp_wf)); // (its stance, given way to the swing's turn)
+	}
 	// draw = draw * (vr_agp_ww * shoulder * b);
 	draw = draw * ((G->vr_agp_ww * shoulder) * b);
 	// elbow = normalize(elbow) * (0.8 * vr_agp_ww * min(1, shoulder));
@@ -7392,6 +7416,14 @@ void VR_AGP_Frame ()
 	qc::VR_AGP_Times (G->self);
 	// self.frame = VR_AM_StandFrame(self, floor(s * sp * 10)); // (its stand frames: its legs under the arms)
 	F (OFS_RETURN) = qbi::floor ((s * sp) * 10.0f);
+	// (meleetell: a swing's feet planted, its stand frame held, from the act's start to the end of its strike; then on
+	// from there)
+	const bool tellSwing = E (G->self)->vr_ag_act == qk::VR_AGP_SWING && qvr::meleetell::on ();
+	if (tellSwing && qvr::meleetell::plant ())
+	{
+		F (OFS_RETURN) = s < G->vr_agp_tw + G->vr_agp_ts ? 0.0f
+		                                                 : qbi::floor (((s - G->vr_agp_tw - G->vr_agp_ts) * sp) * 10.0f);
+	}
 	F (OFS_RETURN) = qc::VR_AM_StandFrame (G->self, F (OFS_RETURN));
 	game::self ().set (&qfields::frame, F (OFS_RETURN));
 	// if(self.vr_ag_act == VR_AGP_SHOVE || self.vr_ag_act == VR_AGP_CAST)
@@ -7445,6 +7477,16 @@ void VR_AGP_Frame ()
 					ternary_77504 = G->cvarh_vr_agrunt_thrust_step_drive;
 				}
 				step = qbi::cvar_hget (ternary_77504) * sp;
+			}
+			if (tellSwing)
+			{
+				// (meleetell: one short step in over the wind-up's motion, none in its hold; planted in the strike, or
+				// the old 3 units a tenth of a second with Plant the Feet off)
+				const int tellCls = VR_AGP_TellClass (G->self);
+				step = s < G->vr_agp_tw           ? qvr::meleetell::stepAt (s, G->vr_agp_tw, tellCls) -
+				                                        qvr::meleetell::stepAt (s - 0.1f, G->vr_agp_tw, tellCls)
+				       : qvr::meleetell::plant () ? 0.0f
+				                                  : step;
 			}
 			// float keep = self.vr_ag_act == VR_AGP_SWING ? VR_AG_MeleeStandoff(self) :
 			if (E (G->self)->vr_ag_act == qk::VR_AGP_SWING)

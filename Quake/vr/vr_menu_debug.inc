@@ -228,6 +228,12 @@ za::Vector<Item> pageDebugViews()
         slider("Enemy Melee Speed", vr_agrunt_melee_speed, 0.1f, 1.f, 0.05f, "%.2fx")
             .help("vr_agrunt_melee_speed: armed humanoids' melee swings and punches slowed (their whole timing: keys, "
                   "blow, parry window), for parry practice. 1: normal."),
+        toggle("Readable Enemy Swings", vr_agrunt_meleetell)
+            .help("vr_agrunt_meleetell: armed humanoids show where a swing comes from: a slower, wider wind-up drawn "
+                  "back on the swing's side with the shoulders turned, a short hold, a strike whose blade tip is capped "
+                  "in speed, a natural guard per weapon (sword point at you, axe and hammer cocked at the shoulder), a "
+                  "sideways stance near you, and the feet planted while it swings. Off: the old swing. Tuning: "
+                  "Debug > Tunables, Combat > Armed Grunts - Readable Swings."),
         row(opt::vr_debug_hitzones_xray),
         command("Lay Bots Down", "vr_hitpose_test lie")
             .help("vr_hitpose_test lie: every bot lies down (a lying box, its eyes Flat Prone Eye over its feet) and "
