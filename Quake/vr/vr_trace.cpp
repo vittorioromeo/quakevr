@@ -21,6 +21,7 @@
 #include "vr_hull.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_brushes.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_runtime.h" // (VR_OnMainThread)
 
@@ -283,6 +284,9 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
     // Lifts, doors and platforms the client has this frame, where the line's box meets theirs.
     const glm::vec3 lo = glm::min(start, end);
     const glm::vec3 hi = glm::max(start, end);
+    // (questbugs) A group's entity (a cell's world pieces as one model) is the carved world mapLine's trace already
+    // met: its merged hull traced again was blob shadows' 2.2 ms a frame on the Quest in a destroyed map.
+    const bool skipGroups = geomodnet::worldTraceMeetsPieces();
     for (const int i : brushEntityList())
     {
         entity_t& e = cl_entities[i];
@@ -296,7 +300,7 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
         const glm::vec3 mins = origin + geom::vec(e.model->mins);
         const glm::vec3 maxs = origin + geom::vec(e.model->maxs);
         if (glm::any(glm::lessThan(maxs, lo)) || glm::any(glm::greaterThan(mins, hi)) ||
-            (!ownFiles && !qvr::modelmeta::isSubmodel(e.model)))
+            (!ownFiles && !qvr::modelmeta::isSubmodel(e.model)) || (skipGroups && brushes::isGroup(e.model)))
         {
             continue;
         }

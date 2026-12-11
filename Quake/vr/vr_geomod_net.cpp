@@ -1569,6 +1569,11 @@ bool clientTrace(const float* start, const float* mins, const float* maxs, const
 
 za::Vector<int> nearBrushes; // seat-shared: worldTrace's scratch (main thread, as the brush cells' index)
 
+bool worldTraceMeetsPieces()
+{
+    return !(predictOff && !sv.active);
+}
+
 bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
 {
     if (geomod::boxCount() == 0 || (predictOff && !sv.active))

@@ -937,6 +937,9 @@ extern "C"
     } qvr_brush_reserve_t;
     // geomodcap2: `numcmds` commands written at the groups' command `first` (relative to firstgroupcmd).
     void R_RuntimeGroupCommands(int first, const void* cmds, int numcmds);
+    // questbugs (vr_debug_group_draw): whether a group's entity is left out -- stage 0 the frame's list
+    // (R_SortEntities), 1 the depth pre-pass, 2 the shading.
+    int VR_GroupDrawSkip(const struct entity_s* e, int stage);
     // geomodcap: the reserve starts small at a map's load and grows (doubled) as brushes come, up to the budget's
     // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
     // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as

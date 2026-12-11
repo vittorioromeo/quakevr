@@ -12,7 +12,8 @@ import numpy as np
 from PIL import Image
 
 shots_dir, label = sys.argv[1], sys.argv[2]
-shots = sorted(glob.glob(os.path.join(shots_dir, "*.png")), key=os.path.getmtime)[-6:]
+# (the run's six by write time, then in the order taken: their names; the writes are async, so mtimes can swap)
+shots = sorted(sorted(glob.glob(os.path.join(shots_dir, "*.png")), key=os.path.getmtime)[-6:])
 
 
 def say(ok, what):
@@ -46,7 +47,9 @@ for name, (s0, s1, s2) in (("lit", shots[0:3]), ("lightmap", shots[3:6])):
     grow_share, grow_mean = changed(b, c)
     print("%s: %s: control %.4f%% of pixels changed (mean %.3f), across the growth %.4f%% (mean %.3f)"
           % (label, name, ctrl_share * 100.0, ctrl_mean, grow_share * 100.0, grow_mean))
-    say(grow_share <= ctrl_share + 0.002 and grow_mean <= ctrl_mean + 0.5,
-        "%s: the frame across the growth changed no more than the control's frames (%.4f%% vs %.4f%%, +0.2%% allowed)"
-        % (name, grow_share * 100.0, ctrl_share * 100.0))
+    # (a scene that moves by itself -- vrstart's water, flames, smoke -- changes up to half again its control's share)
+    room = max(0.002, ctrl_share * 0.5)
+    say(grow_share <= ctrl_share + room and grow_mean <= ctrl_mean + 0.5,
+        "%s: the frame across the growth changed no more than the control's frames (%.4f%% vs %.4f%%, +%.2f%% allowed)"
+        % (name, grow_share * 100.0, ctrl_share * 100.0, room * 100.0))
     say(float(c.max()) > 16.0, "%s: the frame after the growth is drawn (not black)" % name)
