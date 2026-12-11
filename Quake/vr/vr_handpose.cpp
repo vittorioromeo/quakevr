@@ -214,16 +214,15 @@ void makeShape(int h, const glm::vec3& rot, const glm::vec3& muzzle)
     if (modelcollide::weaponShape(h, rot, model) && !model.empty())
     {
         out.emplaceBackRange(model.data(), za::min<za::SizeT>(static_cast<za::SizeT>(gunModelPoints), model.size()));
-        // A drill boring (drill::bitInHole): its bit's points dropped, so the bit goes into its hole (the housing
-        // behind it still held out of the wall). In a headset the muzzle's ray (the hand to the pilot's tip, the hole's
-        // axis) still holds it; flat, the rays come from the eyes, which a narrow hole hides its axis from: the
-        // muzzle's dropped too (2026-12-11: the flat drill held at the face, eased aside, its hole bored beside it).
+        // A drill spinning or boring (drill::bitFree): its bit's points and its muzzle dropped, so the bit goes into
+        // the wall where the player pushes it (drill6: held off the wall it was hard to cut where he wanted); the hand
+        // and the housing behind the bit are still held out of the wall.
         const float len = glm::length(muzzle);
-        if (const float bit = len > 1.f ? drill::bitInHole(h, len) : 0.f; bit > 0.f)
+        if (const float bit = len > 1.f ? drill::bitFree(h, len) : 0.f; bit > 0.f)
         {
             const glm::vec3 way  = muzzle / len;
-            const float     from = len - bit - 0.5f;           // (the bit's back, a little behind it)
-            za::SizeT       kept = flatplay::active() ? 1 : 2; // (the hand; in a headset the muzzle too)
+            const float     from = len - bit - 0.5f; // (the bit's back, a little behind it)
+            za::SizeT       kept = 1;                // (the hand)
             for (za::SizeT i = 2; i < out.size(); i++)
             {
                 if (glm::dot(out[i], way) < from)

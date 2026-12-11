@@ -51,7 +51,7 @@ namespace
 {
 
 constexpr const char* testName = "geomodsmall";
-// The drill's bit (vr_drill.cpp's steps, model units): each step's front ring's distance behind the tip, its radius.
+// A stepped bit (the drill's first bore, drillgun; drill6 made it a sphere): each step's front ring behind the tip, its radius.
 constexpr int    drillSteps              = 6;
 constexpr double drillFrom[drillSteps]   = {0.0, 7.54, 10.61, 14.24, 17.59, 21.49};
 constexpr double drillRadius[drillSteps] = {1.53, 2.61, 3.46, 4.23, 5.03, 5.82};
@@ -263,8 +263,8 @@ QVR_DEBUG_CMD void bore(testkit::Tally& t)
         const double z = b.depth * k / b.steps;
         if (b.drill)
         {
-            // The drill's bore (vr_drill.cpp): its bit's stepped profile (radius: the widest's), each step's front
-            // edge cutting its ring from where it was to where it is now.
+            // A stepped bore (the drill's before drill6): its bit's stepped profile (radius: the widest's), each step's
+            // front edge cutting its ring from where it was to where it is now.
             const double was = b.depth * (k - 1) / b.steps, step = b.depth / b.steps;
             const double scale = b.radius / drillRadius[drillSteps - 1];
             for (int i = 0; i < drillSteps; ++i)

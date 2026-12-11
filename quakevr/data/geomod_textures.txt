@@ -6,3 +6,4 @@
 // material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);
 // size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);
 // debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.
+sfloor4_2 material metal

@@ -7,13 +7,14 @@
 // the bit (from its widest step's back to vr_drill_reach past the tip) that meets the world or a
 // carved piece of it grinds it: QVR_WPNFLAG_DRILL_BORE (16384) on the weapon's flags (and _METAL, 32768, on a metal
 // wall: blastkinds' material of its texture), which the game reads for its loop and buzz and the client for its shake
-// and debris. With the destructible world on (vr_geomod) it bores: vr_drill_bore_rate units a second, a carve each
-// vr_drill_bore_step deeper, each of the bit's steps in the hole cutting its own ring as its front edge goes deeper
-// (deform::carveWorld cylinders, the steps' radii and lengths the model's: bitSteps, in world units by the drawn
-// drill's scale, times vr_drill_bore_scale): the hole is the bit's stepped shape, the pilot's at the bottom, the
-// widest step's at the mouth. Bedrock and the reinforced core are left whole (the carve's own rule), a door or another
-// brush model only ground. Multiplayer: the carve goes to the remote clients as every carve does (vr_geomod_net); the
-// flags with the weapon's (the avatars' guns' looks: the others' debris and sparks drawn here too).
+// and debris. With the destructible world on (vr_geomod) it bores (drill6): a sphere of vr_drill_bore_radius round
+// the bit's tip (where the tip is in the wall; else the face it is pressed on), at most one each
+// vr_drill_bore_interval seconds and only once the tip moved vr_drill_bore_move from the last one's centre (held
+// still: none); carved as a blast's crater over frames (blastcarve::bore). Bedrock and the reinforced core are left
+// whole (the carve's own rule), a door or another brush model only ground. While the bit spins it goes into walls
+// (vr_drill_penetrate: bitFree, the walls' hold lets it in; the housing and the hand are still held out). Multiplayer:
+// the carve goes to the remote clients as every carve does (vr_geomod_net); the flags with the weapon's (the avatars'
+// guns' looks: the others' debris and sparks drawn here too).
 
 #pragma once
 
@@ -35,26 +36,26 @@ struct BitStep
 // The bit's widest step's radius as drawn (world units): what its grind of a foe's body sweeps (Quake/game/vr_chainsaw.cpp).
 [[nodiscard]] float bitRadius(float handToTip);
 
-// The client: the local `hand`'s drill boring (its flags' bore bit, or a moment after it last was): its bit's length
-// (world units; `handToTip` the hand to its muzzle), else 0. The walls' hold then lets its bit into its hole
-// (vr_handpose.cpp makeShape: the bit's points dropped, the housing behind it still held out of the wall).
-[[nodiscard]] float bitInHole(int hand, float handToTip);
+// The client: the local `hand`'s drill's bit let into walls (vr_drill_penetrate on) -- its bit spinning or boring
+// (its flags' chain or bore bit), or a moment after: its bit's length (world units; `handToTip` the hand to its
+// muzzle), else 0. The walls' hold then lets the bit in (vr_handpose.cpp makeShape: the bit's points and the muzzle
+// dropped, the housing behind it and the hand still held out of the wall; flat: vr_flatsight.cpp, no margin).
+// vr_drill_penetrate 0: 0 (held out of the walls as any weapon).
+[[nodiscard]] float bitFree(int hand, float handToTip);
 
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats
 {
-    int    carves{0};  // the holes' carves made
-    int    refused{0}; // ... refused (bedrock, the core, too many pieces)
-    int    merged{0};  // the brushes fewer by merging the cuts' slivers back
-    float  deepest{0.f};
-    float  widest{0.f}; // the widest ring carved (its radius, units)
-    double worstMs{0.0};
-    int    grinds{0}; // the game's cuts of a thing by a drill (Quake/game/vr_chainsaw.cpp)
-    float  damage{0.f};
-    int    bled{0};         // ... that bled (fleshy)
-    int    binds{0};        // ... that bound the bit in a tough foe
-    int    remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
-    int    remoteDebris{0}; // ... its debris thrown here (his copy drawn)
+    int   carves{0};    // the spheres queued (blastcarve::bore; the carve's own stats: blastcarve::stats)
+    int   refused{0};   // ... not queued (no room: Full; sky)
+    float deepest{0.f}; // the deepest a sphere reached past where the bit met the wall, along the bit
+    float widest{0.f};  // the largest sphere carved (its radius, units)
+    int   grinds{0};    // the game's cuts of a thing by a drill (Quake/game/vr_chainsaw.cpp)
+    float damage{0.f};
+    int   bled{0};         // ... that bled (fleshy)
+    int   binds{0};        // ... that bound the bit in a tough foe
+    int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
+    int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
 };
 [[nodiscard]] Stats& stats();
 // The game's: a drill's bit cut a thing (`hurt` its damage; it bled; it bound the bit).
