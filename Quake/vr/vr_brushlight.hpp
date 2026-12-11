@@ -66,6 +66,11 @@ struct Map
 struct Texels
 {
     za::Vector<unsigned> light, lux;
+    // carvefast3: a bake's: the world's surfaces (model items) whose light it read -- the fill's, and the ones a
+    // carved world's piece lies on -- and worldrelight::changes() when it was queued. A surface relit since: the
+    // brush is baked again (vr_brushes.cpp frame), so a carve's rebakes end as a full rebake would.
+    za::Vector<int> worldReads;
+    za::U32         worldStamp{0};
 };
 
 // The faces' maps laid out in the rectangle: their luxels vr_brush_luxel texture units apart (doubled until they all
@@ -164,6 +169,8 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
 // Called before anything the bake reads changes (main thread).
 void              sync();
 [[nodiscard]] int pending();
+// carvefast3: brush `id`'s queued bake's Texels::worldStamp (worldrelight::changes() when it was queued); 0: none.
+[[nodiscard]] za::U32 queuedStamp(int id);
 // The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
 // few; `styled`: every one of a lightstyle.
 void listLights(const glm::vec3* nearPoint, bool styled);

@@ -147,6 +147,10 @@ building on, so only the main-thread scopes (CPU time inside the game) are compa
 | 13 | **Remote clients**: the replay budgeted over frames, `syncBoxCells` instead of `setBoxes` | big on clients | medium; the order kept |
 | 14 | **Fewer facets** for the drill's sphere (18 now) | fewer pieces a sphere, everything downstream | a look trade-off: a tunable, eye shots |
 
+**State after carvefast2 (2026-12-11; details under "carvefast2" at the end):** 2 done; 5 dropped (nothing to gain: no
+stale serial in any load); 1 tried in full and dropped (exact where it gains nothing, not the same light where it
+gains); 3, 4, 6, 7 and 8-14 left.
+
 ## Quest estimate (from the PC numbers; 4-5x the PC's main thread, ROUND28 drill6/questnight)
 
 Per sphere, main thread, carving a wall already carved: before ~40 ms on the PC -> **160-200 ms on the Quest**, over
@@ -213,3 +217,64 @@ again), the merges' gather and commit (2.2-2.5 ms), the promote's stage (1.7 ms)
 once the brush reserve's growth. Items 2, 3, 4 and 5 above are the ones that shorten those; each is a larger change
 than fits here safely.
 
+
+## carvefast2 (2026-12-11): items 1-7 asked for; what came of each
+
+Branch `agent/carvefast2`. Harness: `scratch/cf2/prof.sh` (a scenario, exclusive, real time), `ab.sh` (A B B A of the
+three scenarios on two saved ThinLTO exes), `ab_sum.py`; `lightcheck.sh` and `check3.sh` for item 1's light.
+
+| # | outcome |
+|---|---|
+| 2 | **Done (s1, f41e97cf34).** The merge's and the cut's solve jobs build each made piece's model (`brushes::prebuild`); `stage` takes it. The textures a build looks up are resolved at the gather on the main thread (`brushes::TextureTable`), since built-ins are made at first use. Same models, ids and hashes. |
+| 5 | **Dropped: nothing to gain.** 0 solves redone on the main thread in all 12 timing runs: within a crater nothing edits a brush between a gather and its swap. Only another source of edits mid-crater (a second seat, a door's fracture) would make it matter. |
+| 1 | **Tried in full, dropped: exact where it gains nothing, not the same light where it gains** (below). |
+| 7, 4, 3, 6 | **Not done** (the budget went on item 1). Unchanged from the table above. |
+
+**Item 2, A B B A** (PC, ThinLTO, exclusive, real time; A = origin/next 976ff26ae0, B = s1; both runs shown):
+
+| | A | B | |
+|---|---|---|---|
+| sweep e1m1: main-thread carve work, sum | 603, 583 ms | 486, 498 ms | **-17%** (14.8 -> 12.3 ms a sphere) |
+| ... create | 136, 127 | 9.9, 11.5 | -92% |
+| ... cut / merge | 174, 170 / 162, 157 | 93, 95 / 131, 133 | -45% / -17% |
+| ... lightmap / bake / wait | 144, 138 / 79, 79 / 12, 9 | 140, 145 / 79, 79 / 8, 10 | the same |
+| ... carve work in a frame, p99 / worst | 2.00, 1.93 / 3.45, 3.35 ms | 1.99, 1.99 / 3.39, 3.51 ms | **the same** (the cut's commit) |
+| pool: cut / merge / total | 25, 24 / 1089, 1080 / 4372, 4313 | 38, 35 / 1095, 1111 / 4272, 4280 | the builds moved there |
+| ten rockets e1m1: main-thread carve work | 48.1, 49.6 ms | 42.2, 43.7 ms | -12% |
+| sweep vrstart: main-thread carve work | 345, 346 ms | 313, 325 ms | -8% |
+| hashes (sweep, ten, vrstart) | 8b576f57/551, 459a5c34/219, b88f78fb/487 | the same | |
+
+What is still built on the main thread: the promote's pieces (`geomod::advance`'s plain `create`; the whole promote
+step is 22 ms a sweep), a swap gone stale, and a piece whose texture the table lacks.
+
+**Item 1, what it would take.** The patch (`scratch/cf2/item1_dropped.diff`; kit `scratch/carvefast2_item1_dropped.diff`)
+has the parts: `brushes::SolidChange` (the cut says the solid changed inside its shape only; a merge says nowhere; a
+promote says "traced another way"), `brushlight::changeReach`/`changeReaches` (a brush is baked again only if the box
+meets it, one of its fill's lines, the brush swept towards the sun, or the hull of the brush and a light in reach --
+exact box tests, with the brush's planes as separators), `brushlight::BakeReach` (the fill's lines of a brush's last
+bake), and `vr_brush_rebake check` (every brush baked again: how many bakes change their brush's light, and a hash of
+all the light). Why it is not in:
+
+1. By the changed brushes' bounds the box is the wall (a merged slab cut by a small sphere is removed and made again
+   all over): 98% of the brushes in reach still marked. The cut's shape as the box fixes that.
+2. A promote changes no solid but moves the lines that reach its box from the compiled hull to the carved world's
+   hull (`brushlight::worldFirst`), and they differ at grazing angles: promote as "no change" left 14 of 248 (ten
+   rockets) and 120 of 496 (sweep vrstart) brushes with a light a full rebake changes. With a promote baking all in
+   reach again, as it does today: 2 and 86 (today's rule itself: 0 and 85) -- and then only the dense sweep gains
+   anything, since nearly every crater promotes.
+3. The remaining gain was leaving out the pieces made at the cut or after it (3089 of 11827 rebakes in the sweep,
+   -26%; 0 of 572 brushes changed by a full rebake there). Those are the 2 of 248 in ten rockets: not the same light.
+4. So an exact version needs, first, lines traced one way whether or not they reach a promoted box (or the promote's
+   neighbours baked on its box only), and `brushes::blocks` closed at the seams between pieces. Then the cone test
+   stands as written.
+
+**Found by the check: the rule as it is now is not exact on vrstart.** 85 of 496 brushes end the sweep with a light a
+full rebake changes (0 on e1m1's sweep and ten rockets). Most likely the fill (`residualFor`: the world's light under
+a face) read before the world relight landed; a rebake of the brushes whose fill reads a surface when the relight
+lands on it would settle it. Not done here.
+
+**Quest estimate, updated.** A sphere into a carved wall: ~12.3 ms of main-thread time on the PC now -> **50-60 ms on
+the Quest, 1.7-2 ms a frame** over its ~30 frames (was 60-75). The commit frame is as before: 3.4-3.5 ms on the PC,
+**14-17 ms on the Quest, a dropped frame per commit, up to 4 a crater** -- item 3 is the one that matters most there
+now, then the lightmap writes (item 7: 140 ms of the sweep's 490 on the PC, more on GLES) and the mover bodies
+(item 4).

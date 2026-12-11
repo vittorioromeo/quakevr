@@ -680,7 +680,20 @@ namespace
 
 // The world's light at `p` (R_LightPoint: the lightmap under it), every style at its average; lightmap units as a
 // style at 'm' draws them. Reads only the world (any thread).
-[[nodiscard]] glm::dvec3 worldLight(const qmodel_t* w, const glm::dvec3& p, const StyleLevels& styles)
+// (carvefast3: `reads`, a bake's: the surface whose samples it read noted there)
+void noteWorldRead(za::Vector<int>& reads, int item)
+{
+    for (const int have : reads)
+    {
+        if (have == item)
+        {
+            return;
+        }
+    }
+    reads.pushBack(item);
+}
+
+[[nodiscard]] glm::dvec3 worldLight(const qmodel_t* w, const glm::dvec3& p, const StyleLevels& styles, za::Vector<int>* reads = nullptr)
 {
     if (!w)
     {
@@ -690,6 +703,10 @@ namespace
     vec3_t       colour{0.f, 0.f, 0.f};
     lightcache_t cache{};
     const int    level = R_LightPointStyles(w, q, 0.f, &cache, colour, styles.level);
+    if (reads && cache.surfidx > 0)
+    {
+        noteWorldRead(*reads, cache.surfidx - 1 - w->firstmodelsurface);
+    }
     if (level <= 0 && colour[0] <= 0.f && colour[1] <= 0.f && colour[2] <= 0.f)
     {
         return glm::dvec3{-1.0}; // (over nothing lit: the void, the sky)
@@ -776,7 +793,7 @@ mem::Reset clientStateStop{"brush light bake",
 // the map's describes it): the world's light where the crater opens, seen from `p` along the six axes (the first open
 // point of the compiled world a clear line reaches, 8 apart out to 256), each falling off with its distance (half at
 // 128) -- the light the openings let in, as the wall beside them has it.
-[[nodiscard]] glm::dvec3 carvedFill(const glm::dvec3& p, int brush)
+[[nodiscard]] glm::dvec3 carvedFill(const glm::dvec3& p, int brush, za::Vector<int>& reads)
 {
     const qmodel_t* w = currentWorld();
     glm::dvec3      sum{0.0};
@@ -795,7 +812,7 @@ mem::Reset clientStateStop{"brush light bake",
             }
             if (clearLine(p, o, brush))
             {
-                const glm::dvec3 l = worldLight(bakeRenderWorld, o, bakes.styles);
+                const glm::dvec3 l = worldLight(bakeRenderWorld, o, bakes.styles, &reads);
                 if (l.x >= 0.0)
                 {
                     sum += l * (256.0 / (256.0 + s));
@@ -809,7 +826,7 @@ mem::Reset clientStateStop{"brush light bake",
 }
 
 // The face's light at the floor under a point off its middle that the lights (and sun, minimum) don't explain.
-[[nodiscard]] glm::dvec3 residualFor(const Face& f, const MapLights& m, int brush)
+[[nodiscard]] glm::dvec3 residualFor(const Face& f, const MapLights& m, int brush, za::Vector<int>& reads)
 {
     if (vr_brush_bake_fill.value <= 0.f)
     {
@@ -821,10 +838,10 @@ mem::Reset clientStateStop{"brush light bake",
         vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
         if (SV_HullPointContents(const_cast<hull_t*>(&cw->hulls[0]), cw->hulls[0].firstclipnode, q) == CONTENTS_SOLID)
         {
-            return carvedFill(p, brush) * static_cast<double>(vr_brush_bake_fill.value);
+            return carvedFill(p, brush, reads) * static_cast<double>(vr_brush_bake_fill.value);
         }
     }
-    const glm::dvec3 have = worldLight(bakeRenderWorld, p, bakes.styles);
+    const glm::dvec3 have = worldLight(bakeRenderWorld, p, bakes.styles, &reads);
     if (have.x < 0.0)
     {
         return glm::dvec3{0.0};
@@ -931,6 +948,7 @@ void beginFace(Job& j)
             if (glm::dot(sn, f.normal) > 0.999 && za::abs(s.plane->dist * side - f.dist) < 0.1)
             {
                 j.worldOn.pushBack(&s);
+                noteWorldRead(j.out.worldReads, i); // (carvefast3: its light read at the luxels on it)
             }
         }
         j.worldOnFaces += j.worldOn.empty() ? 0 : 1;
@@ -955,7 +973,7 @@ void beginFace(Job& j)
     }
     j.lights.resize(keep);
     faceFrame(j, f);
-    j.residual = residualFor(f, m, j.id);
+    j.residual = residualFor(f, m, j.id, j.out.worldReads);
     // The lux frame (VR_FillSurfaceLux's): the texture's s axis on the face, the normal crossed with it, the normal.
     glm::dvec3 t = glm::dvec3{f.s} - f.normal * glm::dot(glm::dvec3{f.s}, f.normal);
     t            = glm::length(t) > 1e-6 ? glm::normalize(t) : glm::dvec3{1.0, 0.0, 0.0};
@@ -1932,6 +1950,7 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
     j->shade                    = brush ? groupShade(brush->group) : 1.0;
     j->faces                    = faces;
     j->maps                     = maps;
+    j->out.worldStamp           = worldrelight::changes(); // (carvefast3: the world's light as it is read from here on)
 }
 
 void cancel(int id)
@@ -2132,6 +2151,12 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
 int pending()
 {
     return static_cast<int>(bakes.queue.size());
+}
+
+za::U32 queuedStamp(int id)
+{
+    const auto it = bakes.byId.find(id);
+    return it != bakes.byId.end() ? it->second->out.worldStamp : 0u;
 }
 
 bool lightInfo(int i, glm::dvec3& origin, double& value, int& style)

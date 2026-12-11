@@ -58,6 +58,7 @@ struct Case
     bool       between{false}; // a shown value strictly between compiled and the end seen
     za::U64    hash{0};
     int        tries{0};
+    int        sameTries{0}; // (the `same` phase's)
     double     since{0.0};
     int        sinceFrame{0};
     double     thick{0.0};
@@ -345,6 +346,28 @@ QVR_DEBUG_CMD void test_f()
     const progs::ServerVm vm;
     const char*           phase = Cmd_Argv(1);
     testkit::Tally        t;
+    // carvefast3: `same`, on any map after any carves: the light the carves' rebakes left the brushes is the light a
+    // rebake of every brush gives (brushes::rebakeCheck). A brush's bake reads the world's light, which the relight
+    // changes after the carve's bakes were queued: 79 of 496 brushes differed after a sweep of vrstart.
+    if (!strcmp(phase, "same"))
+    {
+        int     landed = 0, changed = 0;
+        za::U32 lightHash = 0;
+        if ((blastcarve::pending() != 0 || !brushes::rebakeCheck(landed, changed, lightHash)) && ++kase.sameTries < 20000)
+        {
+            Cbuf_InsertText("wait\nvr_worldrelight_test same\n");
+            return;
+        }
+        kase.sameTries = 0;
+        Con_Printf("worldrelight: same -- %d brushes baked again, %d came out with another light (hash %08x)\n",
+                   landed,
+                   changed,
+                   lightHash);
+        t.check(landed > 0, "worldrelight_same", "every brush baked again");
+        t.check(changed == 0, "worldrelight_same", "a carve's rebakes left every brush the light a full rebake gives");
+        verdict(phase, t);
+        return;
+    }
     if (!strcmp(phase, "find"))
     {
         find(t);

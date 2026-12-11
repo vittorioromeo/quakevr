@@ -104,6 +104,10 @@ struct State
     bool                   wasOn{true};
     za::Vector<int>        switched;   // geomodlights: the lights switched this frame (vr_lightfixtures.hpp)
     za::Vector<glm::vec3> rebakeAfter; // ... their reach (lo, hi): the brushes there baked again once the world's relit
+    // carvefast3: the samples' changes counted (never reset: a bake's stamp is held against it), and each surface
+    // item's count at its last change (changedAt)
+    za::U32             changes{0};
+    za::Vector<za::U32> changedAt;
 };
 State state; // seat-shared: the one world's (the listen server's, or a remote client's replica)
 
@@ -150,6 +154,7 @@ void dropAll()
     state.batches.clear();
     state.boxes.clear();
     state.rebakeAfter.clear();
+    state.changedAt.clear();
     state.world = nullptr;
     lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
     ambient::gridRelightDrop();
@@ -442,6 +447,12 @@ void apply(int item, const za::Vector<float>& delta)
     {
         s->samples[i] = state.samples[i];
     }
+    // (carvefast3: the brushes whose bake read this surface's light are baked again: brushes::frame)
+    if (static_cast<za::SizeT>(item) >= state.changedAt.size())
+    {
+        state.changedAt.resize(static_cast<za::SizeT>(item) + 1, 0u);
+    }
+    state.changedAt[static_cast<za::SizeT>(item)] = ++state.changes;
     state.stats.changed++;
     ambient::gridRelit(item); // (modellight: the light probes round it gathered again, the models' light faded in too)
     state.stats.lastChangeAt    = realtime;
@@ -728,6 +739,23 @@ void frameBody()
 const Stats& stats()
 {
     return state.stats;
+}
+
+za::U32 changes()
+{
+    return state.changes;
+}
+
+za::U32 changedAt(int item)
+{
+    return item >= 0 && static_cast<za::SizeT>(item) < state.changedAt.size()
+               ? state.changedAt[static_cast<za::SizeT>(item)]
+               : 0u;
+}
+
+bool settled()
+{
+    return state.queue.empty() && state.batches.empty();
 }
 
 void resetStats()

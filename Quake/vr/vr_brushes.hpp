@@ -257,6 +257,11 @@ void reserveStats(ReserveStats& out);
 bool faceLight(int id, int face, double& mean, bool& baked);
 // geomodlights: the brushes whose bounds meet lo..hi baked again (a light there switched off: vr_lightfixtures.cpp).
 void rebakeIn(const glm::vec3& lo, const glm::vec3& hi);
+// carvefast3 (a test's; vr_brush_rebake check): once the bakes, the fades and the world's relight are done, every
+// brush baked again as it is and waited for -- false while it waits (asked again each frame); true at the end: the
+// bakes landed, those that came out other than the light their brush had (none, if the rebakes the carves asked for
+// left none out), and a hash of every brush's light.
+[[nodiscard]] bool rebakeCheck(int& landed, int& changed, za::U32& lightHash);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
 // lmcolour: the slots' light as drawn (the lightmap's copy, read back as the shader reads it: a map of 3+ styles in

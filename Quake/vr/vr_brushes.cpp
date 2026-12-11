@@ -239,8 +239,16 @@ struct Registry
     int                                 batch{0};
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
-    glm::vec3       rebakeLo{1.f}, rebakeHi{0.f};
-    bool            rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
+    glm::vec3 rebakeLo{1.f}, rebakeHi{0.f};
+    bool      rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
+    // carvefast3: vr_brush_rebake check's (every brush baked again): the bakes landed, those that changed their
+    // brush's light, the check under way
+    int  bakeLanded{0}, bakeChanged{0};
+    bool rebakeCheck{false};
+    // carvefast3: worldrelight::changes() as the brushes' bakes were last held against it, and a bake landed that a
+    // surface's relight has overtaken (frame: the brushes whose bake read a surface relit since, baked again)
+    za::U32         worldLightSeen{0};
+    bool            worldLightStale{false};
     int             brushNames{0};
     za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
     // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
@@ -622,6 +630,21 @@ void placeInCells(const int id, const Built* built)
 }
 
 // The brushes near the box lo..hi (where `e` was or is) baked again: its shadows on them (lo.x > hi.x: none).
+// carvefast3: whether a surface whose light `e`'s bake read was relit after that bake was queued.
+// (One with a bake queued since: that bake's stamp, so a bake under way is not begun again for a change it has.)
+[[nodiscard]] bool worldLightOvertook(const Entry& e)
+{
+    const za::U32 stamp = za::max(e.texels.worldStamp, brushlight::queuedStamp(e.brush.id));
+    for (const int item : e.texels.worldReads)
+    {
+        if (worldrelight::changedAt(item) > stamp)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
 {
     if (lo.x > hi.x)
@@ -2503,9 +2526,25 @@ void lights_f()
     brushlight::listLights(nullptr, Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "styled"));
 }
 
-// vr_brush_rebake [id | all]: baked again (all: every brush).
+// vr_brush_rebake [id | all | check]: baked again (all: every brush); check: rebakeCheck's counts.
 void rebake_f()
 {
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "check"))
+    {
+        int     landed = 0, changed = 0;
+        za::U32 hash = 0;
+        if (!rebakeCheck(landed, changed, hash))
+        {
+            Cbuf_InsertText("wait\nvr_brush_rebake check\n");
+            return;
+        }
+        Con_Printf("brush_rebake_check: %d bakes landed, %d changed their brush's light; light hash %08x, world's %016llx\n",
+                   landed,
+                   changed,
+                   hash,
+                   static_cast<unsigned long long>(worldrelight::hash()));
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "all"))
     {
         for (auto& e : registry.entries)
@@ -4721,6 +4760,7 @@ void frame()
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
+        registry.bakeLanded += e && e->lightSerial == serial && e->lightReady ? 1 : 0;
         // carvefast: a rebake that came out as the light the piece has (a carve near it that neither lit nor shaded
         // it: most of the pieces within vr_brush_bake_reach) changes nothing: no fade (8 writes of its lightmap
         // rectangle), no slot written again. (One fading towards these texels goes on.)
@@ -4729,11 +4769,15 @@ void frame()
             !ZA_MEMCMP(e->texels.light.data(), texels.light.data(), texels.light.size() * sizeof(unsigned)) &&
             !ZA_MEMCMP(e->texels.lux.data(), texels.lux.data(), texels.lux.size() * sizeof(unsigned)))
         {
-            e->baked = true;
+            e->baked                 = true;
+            e->texels.worldReads     = texels.worldReads;
+            e->texels.worldStamp     = texels.worldStamp;
+            registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
             return;
         }
         if (e && e->lightSerial == serial && e->lightReady)
         {
+            registry.bakeChanged += e->baked ? 1 : 0; // (a baked one's light changed: the check's count)
             // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
             // slot written with it)
             const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&
@@ -4758,13 +4802,74 @@ void frame()
                 e->fadeStart = realtime;
                 e->fadeStep  = -1;
             }
-            e->texels = texels;
-            e->baked  = true;
-            e->dirty  = e->dirty || !fade;
+            e->texels                = texels;
+            e->baked                 = true;
+            e->dirty                 = e->dirty || !fade;
+            registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
         }
     });
+    // carvefast3: a brush's bake reads the world's light (its fill; a carved world's piece, the surfaces it lies on),
+    // and the world's relight after a carve lands later than the bakes the carve queued: the brushes whose bake read a
+    // surface relit since are baked again, once the relight has nothing queued (one rebake for a crater's surfaces,
+    // not one a surface). Was: 79 of 496 brushes of a sweep of vrstart ended with a light a full rebake changed.
+    if ((registry.worldLightStale || registry.worldLightSeen != worldrelight::changes()) && worldrelight::settled())
+    {
+        registry.worldLightStale = false;
+        registry.worldLightSeen  = worldrelight::changes();
+        for (auto& e : registry.entries)
+        {
+            if (e && e->lightReady && !e->fullBake && !e->rebake && worldLightOvertook(*e))
+            {
+                e->rebake = true;
+            }
+        }
+    }
 }
 
+
+bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
+{
+    bool waiting = brushlight::pending() > 0 || !registry.fading.empty() || !worldrelight::idle();
+    for (auto& e : registry.entries)
+    {
+        waiting = waiting || (e && (e->rebake || e->dirty || !e->lightReady));
+    }
+    if (!waiting && !registry.rebakeCheck)
+    {
+        registry.rebakeCheck = true;
+        registry.bakeLanded = registry.bakeChanged = 0;
+        for (auto& e : registry.entries)
+        {
+            if (e && e->lightReady && !e->fullBake && e->built && !e->built->surfaces.empty())
+            {
+                e->rebake = true;
+            }
+        }
+        waiting = true;
+    }
+    if (waiting)
+    {
+        return false;
+    }
+    registry.rebakeCheck = false;
+    landed               = registry.bakeLanded;
+    changed              = registry.bakeChanged;
+    lightHash            = 2166136261u; // (every brush's light and light directions, in the ids' order)
+    for (auto& e : registry.entries)
+    {
+        if (e)
+        {
+            for (const za::Vector<unsigned>* v : {&e->texels.light, &e->texels.lux})
+            {
+                for (const unsigned t : *v)
+                {
+                    lightHash = (lightHash ^ t) * 16777619u;
+                }
+            }
+        }
+    }
+    return true;
+}
 
 void registerCommands()
 {
