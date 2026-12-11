@@ -211,6 +211,8 @@ void reserveStats(ReserveStats& out);
 // The light of brush `id`'s face `face` (its index in Brush::faces): the first style's mean over its luxels (0..255,
 // a lightmap byte), and whether that is the bake's (else the flat light); false if it has no light laid yet.
 bool faceLight(int id, int face, double& mean, bool& baked);
+// geomodlights: the brushes whose bounds meet lo..hi baked again (a light there switched off: vr_lightfixtures.cpp).
+void rebakeIn(const glm::vec3& lo, const glm::vec3& hi);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
 
