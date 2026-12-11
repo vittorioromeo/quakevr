@@ -60,5 +60,20 @@ grep -av ": PASS \|: FAIL " <<<"$res"
 while IFS= read -r line; do
 	check $(grep -q ": PASS " <<<"$line" && echo 1 || echo 0) "floor: ${line#*: [PF][AI][SI][SL] }"
 done < <(grep -a ": PASS \|: FAIL " <<<"$res")
+# geomodbridge: vrstart's wooden bridge from his quicksave's spot and view (a rocket along the view, at the bridge's
+# front): the bridge breaks there and no piece is made in the air (a flat leaf under a plank had become the carve's
+# whole box: a cube of planks under the bridge). Flat; shot before and after from 100 units off the bridge.
+P="setpos -616.1 -670.4 129.2 3.39 94.1 0"; CAM="setpos -652 -300 140 8 90 0"
+S="vr_geomod 1;vr_geomod_protect 0;map vrstart;wait15;god;notarget;impulse 9;noclip;$CAM;wait30;screenshot;$P;wait30"
+S="$S;$T blastview;$T settle;$T inworld;$CAM;wait30;screenshot;echo geomodrender: bridge shots done;toggleconsole;quit"
+LOG="$HERE/../../scratch/geomodrender_bridge.log"
+bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \
+	-QuitOn "geomodrender: bridge shots done" -Filter "^geomodx|geomodrender|ENGINE|TIMEOUT|composed|exit=" -Timeout 300 \
+	-Out "geomodrender_bridge.png" >"$LOG" 2>&1
+log=$(tr -d '\r' <"$LOG")
+grep -a -E "ENGINE|TIMEOUT|^geomodx: (settle|inworld|blastview)" <<<"$log" | cut -c1-160
+expect_verdict "$log" "geomodx_blastview" "bridge: the rocket fired along his view"
+expect_verdict "$log" "geomodx_settle" "bridge: the blast carved and settled"
+expect_verdict "$log" "geomodx_inworld" "bridge: it broke there, no piece in the air"
 verdict
 exit $fail
