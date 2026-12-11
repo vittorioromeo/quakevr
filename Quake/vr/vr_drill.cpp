@@ -106,14 +106,23 @@ double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands'
 }
 
 // A bore step's work, one a server frame (drill5, 2026-12-11: a step's six rings and its merge in one frame took
-// 39.8 ms on the PC): a ring's carve, or the step's merge after its last ring. Queued in the order the grinds ran
-// (players, then hands) and done first in, first out, one a frame while the world runs: the same carves in the same
-// order and frames on the host, and on the clients that replay its records (vr_geomod_net). A new map or a load
-// drops what is left (as the bores themselves).
+// 39.8 ms on the PC): a ring's carve, or the step's merge after its last ring, itself over mergeFrames frames (its
+// pieces gathered and solved on the job pool, then made: blastcarve::mergeBegin / mergeFinish; in one frame it took
+// 19 ms, its solve alone 23 ms on the pool). Queued in the order the grinds ran (players, then hands) and done first
+// in, first out, one a frame while the world runs: the same carves in the same order and frames on the host, and on
+// the clients that replay its records (vr_geomod_net). A new map or a load drops what is left (as the bores themselves).
+enum class JobKind : za::U8
+{
+    Ring,        // a ring carved
+    MergeBegin,  // the step's slivers gathered, their merge solved on the pool
+    MergeSettle, // ... a frame its solve has (nothing else carved meanwhile: it would be solved again)
+    MergeFinish  // ... and made (waited for if not done)
+};
+constexpr int mergeSettles = 3; // the frames between a merge's begin and its finish (72 Hz: 42 ms for the pool's solve)
 struct Job
 {
-    deform::Carve shape;            // the ring (merge: the step's whole hole, for its bounds)
-    bool          merge{false};     // the step's merge, not a ring
+    deform::Carve shape; // the ring (merge: the step's whole hole, for its bounds)
+    JobKind       kind{JobKind::Ring};
     int           owner{0};         // the bore's player * 2 + hand (its jobs counted in `queued`)
     float         z0{0.f}, z1{0.f}; // the ring's span, units deep (the debug line's)
     char          tex[16]{};        // the wall's texture (the debug line's)
@@ -172,16 +181,20 @@ void runJob()
     }
     const Job& j    = q.jobs[q.head++];
     queued[j.owner] = za::max(0, queued[j.owner] - 1);
-    if (j.merge)
+    if (j.kind == JobKind::MergeBegin)
     {
         // The cut's slivers merged back (as a crater's are after its cut, vr_blastcarve.cpp): a round cut leaves the
         // wall round it in long thin wedges, whose faces on the wall were not drawn (2026-12-11: a slot the hole's
         // width up and down the wall in the eye shot, the collision whole). The remote clients replay the merge.
         glm::dvec3 lo, hi;
         deform::shapeBounds(j.shape, lo, hi);
-        counts.merged += blastcarve::mergeIn(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
+        blastcarve::mergeBegin(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
     }
-    else
+    else if (j.kind == JobKind::MergeFinish)
+    {
+        counts.merged += blastcarve::mergeFinish();
+    }
+    else if (j.kind == JobKind::Ring)
     {
         carveSpan(j.shape, j.z0, j.z1, j.owner % 2, j.tex);
     }
@@ -340,14 +353,21 @@ void grind(edict_t* ent, int player, int hand, Bore& b, int& flags)
         queued[owner]++;
     }
     Job m;
-    m.merge        = true;
+    m.kind         = JobKind::MergeBegin;
     m.owner        = owner;
     m.shape.kind   = deform::ShapeKind::Cylinder;
     m.shape.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
     m.shape.b      = glm::dvec3{b.entry + b.dir * depth};
     m.shape.radius = steps[stepCount - 1].radius * k * scale;
     q.jobs.pushBack(m);
-    queued[owner]++;
+    m.kind = JobKind::MergeSettle; // (its pair after it in the queue, mergeSettles frames on)
+    for (int i = 0; i < mergeSettles; i++)
+    {
+        q.jobs.pushBack(m);
+    }
+    m.kind = JobKind::MergeFinish;
+    q.jobs.pushBack(m);
+    queued[owner] += mergeSettles + 2;
 }
 
 // Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;
@@ -466,6 +486,7 @@ void serverFrame(bool ran)
         counts = Stats{};
         jobQueue.jobs.clear(); // (a map's or a load's world: the queued rings were the old one's)
         jobQueue.head = 0;
+        blastcarve::mergeCancel(); // (a merge begun: the old world's)
         for (int& n : queued)
         {
             n = 0;

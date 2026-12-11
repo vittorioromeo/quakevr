@@ -39,7 +39,7 @@ for mode in ${@:-vr flat save}; do
 		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
 		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;+attack$PRESS;-attack;wait10;$T bore;${DRILL_POST:-}vr_geomod_net hash"
 		S="$S;$T back;wait60;r_drawviewmodel 0;wait5;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
-		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
+		bash "$KIT/run.sh" ${DRILL_RUN:-} "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
 			-Out "drill_hole.png" >"$LOG" 2>&1
 		names="held measure lying grind face back bore"
 		;;
