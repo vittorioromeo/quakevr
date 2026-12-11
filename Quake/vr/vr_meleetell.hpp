@@ -1,11 +1,12 @@
 #pragma once
 
-// vr_meleetell.hpp -- the armed humanoids' readable melee swing (ROUND28 "meleetell"; MELEE_AUDIT_1211.md, point 1):
-// a slower, wider wind-up into a chamber on the swing's side, a hold there, a strike whose blade tip is capped in
-// speed, a natural guard per weapon class, a sideways stance near its enemy, and its feet planted from the wind-up to
-// the end of the strike (one short step in while it winds up). vr_agrunt_meleetell 0: the old swing exactly. Both the
-// engine's pose (vr_builtins_agpose.inc) and the game's (vr_armedgrunt_pose.cpp, its QuakeC fallback and the act's
-// timing) call these, so they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
+// vr_meleetell.hpp -- the armed humanoids' readable melee swing (ROUND28 "meleetell", "meleeonly"; MELEE_AUDIT_1211.md,
+// point 1), their only swing: a wind-up into a chamber on the swing's side, a hold there, a strike whose blade tip is
+// capped in speed, a natural guard per weapon class, a sideways stance near its enemy, and its feet planted from the
+// wind-up to the end of the strike (one short step in while it winds up). Each phase's length times its global
+// multiplier (vr_agrunt_tell_mul_*: Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Both the engine's pose
+// (vr_builtins_agpose.inc) and the game's (vr_armedgrunt_pose.cpp, its fallback and the act's timing) call these, so
+// they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
 
 #include <glm/vec3.hpp>
 #include "Zancle/String/String.hpp"
@@ -34,52 +35,37 @@ struct Guard
     glm::vec3 at, fw;
 };
 
-// The readable swing's keys (ROUND28 "swingstudio"): each class's four directions and its guard. In play the data
-// file's (quakevr/data/meleetell_keys.txt, edited in the Rig Studio's Pose Studio Data > Swing Keys); the built-in
-// ones (the old table for every class) are the fallback and the file's missing lines.
+// The swing keys (ROUND28 "swingstudio"): each class's four directions and its guard, read from the shipped data file
+// (quakevr/data/meleetell_keys.txt, edited in the Rig Studio's Pose Studio Data > Swing Keys). A missing file or line
+// is an error (a warning naming it) and leaves a plain placeholder key in its place.
 struct Set
 {
     Keys  swing[numClasses][numKinds];
     Guard guard[numClasses];
 };
-[[nodiscard]] const Set&  builtIn();
-[[nodiscard]] Set&        data(); // the keys in play (NEW's); an edit: touched() after it
+[[nodiscard]] Set&        data();  // the keys in play; an edit: touched() after it
+[[nodiscard]] const Set&  saved(); // the keys as last loaded or saved (the studio's Reset Key)
 void                      touched();
 [[nodiscard]] int         generation(); // bumped by each edit and load
 [[nodiscard]] bool        dirty();      // edited since the file was loaded or saved
 [[nodiscard]] bool        fileFound();  // the last load found the file
+[[nodiscard]] int         missing();    // the last load's entries (swing and guard lines) not in the file
 [[nodiscard]] const char* filePath();   // where it is read and written
-bool                      load();       // the file over the built-ins (false: no file: the built-ins)
+bool                      load();       // the file (false: no file: the placeholders, with a warning)
 bool                      save();       // data() written (then dirty() false)
 [[nodiscard]] za::String  fileText(const Set& s);
-void                      parse(const char* text, Set& into); // lines over `into` (unknown lines skipped)
-[[nodiscard]] bool        same(const Set& a, const Set& b);   // bit for bit
-[[nodiscard]] const char* className(int wc);                  // "sword", "axe", "hammer"
-[[nodiscard]] const char* kindName(int kind);                 // "overhead", "diagonal", "flat", "rising"
-[[nodiscard]] int         kindIndex(float kind);              // (QC: any other kind the rising one)
-
-[[nodiscard]] bool on(); // vr_agrunt_meleetell
-// A test calibrated on the old swing (its timing and speed: test 78's held-early parry, 79's stale grip) calls this
-// each frame: the old swing for 0.3 s more (real time), lapsing on its own once the test stops calling.
-void holdOld();
-
-// The humanoid the pose or the act's timing now asks about (each entry point: agTimes, agMelee, VR_AGP_Times...): with
-// vr_agrunt_meleetell_ab on, on() answers for it (its A/B side or turn) instead of the cvar.
-void focus(const edict_t* e);
-// Its A/B state: -1 none (the cvar's), 0 OLD, 1 NEW (the labels).
-[[nodiscard]] int abState(int edictNum);
-// The strike demo synced for the A/B (VR_AGP_Demo): false when it is off. `next` its next swing's time (kept in
-// vr_ag_demo_next); `kind` the direction to swing now, or -1 not yet.
-[[nodiscard]] bool abDemo(float time, float& next, float& kind);
+// The file's lines over `into` (unknown lines skipped); returns how many swing and guard entries it set (each at most
+// once: a whole file 15).
+int                       parse(const char* text, Set& into);
+[[nodiscard]] bool        same(const Set& a, const Set& b); // bit for bit
+[[nodiscard]] const char* className(int wc);                // "sword", "axe", "hammer"
+[[nodiscard]] const char* kindName(int kind);               // "overhead", "diagonal", "flat", "rising"
+[[nodiscard]] int         kindIndex(float kind);            // (QC: any other kind the rising one)
 
 // The four swing directions' keys (QC VR_AGP_SwingKeys: 0 overhead, 1 diagonal right to left, 2 flat right to left,
-// 3 rising left to right) for class `wc`: on, data()'s; off, the old table exactly (the file never changes OLD).
+// 3 rising left to right) for class `wc`: data()'s.
 [[nodiscard]] const Keys& keys(int wc, float kind);
 
-// The Rig Studio's Play OLD / NEW: humanoid `edictNum`'s swing forced (side 0 OLD, 1 NEW; -1 none: the cvar's and the
-// A/B's). One humanoid at a time; a studio-only (flat, single-player) setting.
-void              force(int edictNum, int side);
-[[nodiscard]] int forcedSide(int edictNum);
 // The studio's probe: the body fit (VR_AM_Fit's scale and shift) and the target's height shift (dz) that the last
 // right-hand melee pose of each humanoid used, and the hand's place it set (the swing's frame, before the fit); false:
 // none yet for it.
@@ -89,36 +75,64 @@ bool noted(int edictNum, int& wc, glm::vec3& fitScale, glm::vec3& fitShift, floa
 // A held melee weapon's class: `heavy` its VR_AGP_Heavy, `wid` its weapon id, `swordKind` its AD melee kind.
 [[nodiscard]] int weaponClass(bool heavy, float wid, float swordKind);
 
-// A swing's wind-up (its motion and its hold together), strike and recovery, before the speed scale: from the old
-// times (tw, ts, tr) when off; on: the class's tunables, the strike made long enough for the tip speed cap, the wind-up
-// scaled by the skill.
+// The phases' global multipliers (vr_agrunt_tell_mul_*, clamped to mulLeast..mulMost; 1 each: the tuned swing).
+inline constexpr float mulLeast = 0.25f;
+inline constexpr float mulMost  = 4.f;
+enum Phase : int
+{
+    PhaseWindup,  // the wind-up's motion into the chamber
+    PhaseHold,    // the wind-up's hold at the chamber
+    PhaseStrike,  // the strike, from the chamber to the blow
+    PhaseFollow,  // the follow-through, from the blow to the strike's end
+    PhaseRecover, // the recovery, back to the guard
+    NumPhaseMuls
+};
+[[nodiscard]] float mul(int phase);
+// A test calibrated on a quicker swing (agrunt 79's stale drawn grip: timed on the old
+// 0.28 / 0.15 s swing) calls this each frame: every phase multiplier times `k` for 0.3 s more (real time), lapsing on
+// its own once the test stops calling.
+void quicken(float k);
+
+// The strike's eased progress at which the blow lands (VR_AGP_Melee's u1 >= 0.55) and its share of the strike's time
+// before the multipliers (VR_Smooth's inverse of it).
+inline constexpr float blowEased = 0.55f;
+[[nodiscard]] float    blowShare();
+
+// A swing's wind-up (its motion and its hold together), strike (through the blow and the follow-through) and recovery,
+// before the speed scale: the class's tunables, the strike made long enough for the tip speed cap, the wind-up scaled
+// by the skill, every phase by its multiplier. `tr` comes in as the act's own recovery (its weight's).
 void swingTimes(int wc, float kind, float& tw, float& ts, float& tr);
 
-// The wind-up's progress at `s` seconds into a swing whose wind-up is `tw` (before VR_Smooth): s / tw when off; on,
-// 0..1 over the motion then 1 over the hold at the chamber.
+// The wind-up's progress at `s` seconds into a swing whose wind-up is `tw` (before VR_Smooth): 0..1 over the motion,
+// then 1 over the hold at the chamber.
 [[nodiscard]] float windFrac(float s, float tw, int wc);
 
-// The chamber (the wind-up key) on: drawn further back from the strike's control point.
-void chamber(int wc, glm::vec3& w, const glm::vec3& c);
-// The same whatever on() says (the studio's chamber marker), and its inverse: the wind-up key whose chamber is `held`.
+// The strike's progress along its keys' curve (before VR_Smooth) at share `x` of its time (0..1): the strike to the
+// blow and the follow-through after it each stretched by its own multiplier (equal ones: `x` itself). Its inverse:
+// strikeTime.
+[[nodiscard]] float strikeFrac(float x);
+[[nodiscard]] float strikeTime(float progress);
+
+// The chamber (the wind-up key drawn further back from the strike's control point `c`), and its inverse: the wind-up
+// key whose chamber is `held`.
 [[nodiscard]] glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c);
 [[nodiscard]] glm::vec3 unchamber(int wc, const glm::vec3& held, const glm::vec3& c);
 
-// The ready guard on: blended toward the class's natural guard (by its tunable share).
+// The ready guard blended toward the class's natural guard (by its tunable share).
 void guard(int wc, glm::vec3& ready, glm::vec3& readyFw);
 
-// The wind-up's torso twist scale (1 off).
+// The wind-up's torso twist scale.
 [[nodiscard]] float twist();
 
-// The sideways stance's torso yaw (degrees; 0 off or far): `rdy` its guard's share (vr_agp_rdy, smoothed), `dist` its
-// enemy's flat distance (units).
+// The sideways stance's torso yaw (degrees; 0 far): `rdy` its guard's share (vr_agp_rdy, smoothed), `dist` its enemy's
+// flat distance (units).
 [[nodiscard]] float stanceYaw(float rdy, float dist);
 
 // The feet (VR_AGP_Frame): planted (no step, its stand frame held) from the end of the wind-up's motion to the end of
 // the strike; the units it steps in over the wind-up's motion.
 [[nodiscard]] bool  plant();
 [[nodiscard]] float step();
-[[nodiscard]] float stepAt(float s, float tw, int wc); // the units stepped by `s` into the swing (eased; 0 off)
+[[nodiscard]] float stepAt(float s, float tw, int wc); // the units stepped by `s` into the swing (eased)
 
-void init(); // vr_meleetell_selftest (vr_main)
+void init(); // vr_meleetell_selftest, vr_meleetell_keys; the keys' file loaded (vr_main)
 } // namespace qvr::meleetell

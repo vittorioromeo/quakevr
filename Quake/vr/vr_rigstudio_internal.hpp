@@ -540,7 +540,7 @@ void                qolInit();
 // the guard, the chamber, the arc and the end) posed on the subject by handles, played OLD / NEW / alternating.
 void               pushSwingUndo(const char* what); // the swing keys about to change
 void               swingKeysUi();                   // the Pose Studio Data window's Swing Keys (a swing picked)
-void               swingServerFrame();              // Play OLD / NEW forced, Alternate, the trail's samples
+void               swingServerFrame();              // Play's trail samples
 void               swingDraw(ImDrawList* dl);       // the keys' markers, the swing's arc, the blade tip's trails
 bool               swingClick(const glm::vec2& m);  // a key's marker clicked: picked (true)
 [[nodiscard]] bool swingHandle(glm::vec3& centre, bool& turns); // the picked key's handle (false: none shown)

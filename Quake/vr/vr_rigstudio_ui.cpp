@@ -1757,7 +1757,7 @@ void poseDataWindow()
             }
             strikeKeysUi();     // (a strike: its keys in order, the picked one's time, Add / Remove Key)
             strikeTimelineUi(); // (a strike or the Cast: play, pause, loop, step, speed, the scrubber, the onion skin)
-            swingKeysUi();      // (a sword's, axe's or hammer's swing: the readable swing's keys, Play OLD / NEW)
+            swingKeysUi();      // (a sword's, axe's or hammer's swing: the swing keys, Play)
             const int   code = agpose::code(st.pdKind, st.pdClass, st.pdPose, st.pdPhase);
             agpose::Key k    = agpose::value(code);
             const char* parts[agpose::NumParts] =

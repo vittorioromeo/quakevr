@@ -989,7 +989,6 @@ vr_parry_unarmed|1|Parry and Bash|Unarmed Parry|Advanced Settings > Combat > Par
 vr_parry_cooldown_attack|1|Parry and Bash|Parry Cooldown: Whole Attack|Advanced Settings > Combat > Parry and Bash > Parry Cooldown: Whole Attack
 vr_dirparry_debug|1|Parry and Bash|Show Directional Parry|Advanced Settings > Combat > Parry and Bash > Show Directional Parry
 vr_agrunt_melee_speed|1|Parry and Bash|Enemy Melee Speed|Advanced Settings > Combat > Parry and Bash > Enemy Melee Speed
-vr_agrunt_meleetell|1|Parry and Bash|Readable Enemy Swings|Advanced Settings > Combat > Parry and Bash > Readable Enemy Swings
 vr_parry_balance|1|Parry and Bash|Parry Balance|Advanced Settings > Combat > Parry and Bash > Parry Balance
 vr_parry_stagger_min|1|Parry and Bash|Stagger at 1|Advanced Settings > Combat > Parry and Bash > Stagger at 1
 vr_parry_stagger_max|1|Parry and Bash|Stagger at 2|Advanced Settings > Combat > Parry and Bash > Stagger at 2
@@ -3863,7 +3862,6 @@ vr_agrunt_tell_stance_near|2|Tunables|Stance: Full Within|Advanced Settings > De
 vr_agrunt_tell_stance_far|2|Tunables|Stance: None Beyond|Advanced Settings > Debug > Tunables > Stance: None Beyond
 vr_agrunt_tell_plant|2|Tunables|Plant the Feet|Advanced Settings > Debug > Tunables > Plant the Feet
 vr_agrunt_tell_step|2|Tunables|Step In|Advanced Settings > Debug > Tunables > Step In
-vr_agrunt_tell_ab_period|2|Tunables|A/B: Swing Every|Advanced Settings > Debug > Tunables > A/B: Swing Every
 vr_agrunt_tell_skill_easy|2|Tunables|Difficulty: Easy|Advanced Settings > Debug > Tunables > Difficulty: Easy
 vr_agrunt_tell_skill_normal|2|Tunables|Difficulty: Normal|Advanced Settings > Debug > Tunables > Difficulty: Normal
 vr_agrunt_tell_skill_hard|2|Tunables|Difficulty: Hard|Advanced Settings > Debug > Tunables > Difficulty: Hard
@@ -6597,7 +6595,6 @@ vr_debug_disarm|2|Debug - Views|Show Disarm Volumes|Advanced Settings > Debug > 
 vr_knockdown_ledge_show|2|Debug - Views|Show Ledge Shove Zones|Advanced Settings > Debug > Views > Show Ledge Shove Zones
 vr_dirparry_debug|2|Debug - Views|Show Directional Parry|Advanced Settings > Debug > Views > Show Directional Parry
 vr_agrunt_melee_speed|2|Debug - Views|Enemy Melee Speed|Advanced Settings > Debug > Views > Enemy Melee Speed
-vr_agrunt_meleetell|2|Debug - Views|Readable Enemy Swings|Advanced Settings > Debug > Views > Readable Enemy Swings
 vr_debug_hitzones_xray|2|Debug - Views|Hit Zones Through Walls|Advanced Settings > Debug > Views > Hit Zones Through Walls
 |2|Debug - Views|Lay Bots Down|Advanced Settings > Debug > Views > Lay Bots Down
 |2|Debug - Views|Stand Bots Up|Advanced Settings > Debug > Views > Stand Bots Up
@@ -7865,7 +7862,6 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
 |2|Debug - Tests|Melee Tell A/B: Side by Side|Advanced Settings > Debug > Tests > Melee Tell A/B: Side by Side
 |2|Debug - Tests|Melee Tell A/B: One After Another|Advanced Settings > Debug > Tests > Melee Tell A/B: One After Another
-vr_agrunt_meleetell_ab|2|Debug - Tests|Melee Tell A/B Mode|Advanced Settings > Debug > Tests > Melee Tell A/B Mode
 |2|Debug - Tests|Trail Blade Tips|Advanced Settings > Debug > Tests > Trail Blade Tips
 |2|Debug - Tests|Stop Trailing Blade Tips|Advanced Settings > Debug > Tests > Stop Trailing Blade Tips
 |2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings

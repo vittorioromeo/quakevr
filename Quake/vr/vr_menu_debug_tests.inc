@@ -1157,16 +1157,10 @@ za::Vector<Item> pageDebugTests()
                   "your head (level; below 0 your head was inside it), the same while it attacked in melee, and how far "
                   "Melee Space pushed it back."),
         command("Clear Melee Approach Log", "vr_enemy_melee_space_status reset").help("Starts the closest-approach log above again."),
-        command("Melee Tell A/B: Side by Side", "vr_scenario meleetell_ab")
-            .help("meleetell: the old swing (left, OLD) and the readable one (right, NEW) side by side: a knight, a death "
-                  "knight, an axe and a hammer each, swinging together at the air every 3 s, the directions in turn, "
-                  "their blade tips trailed (vr_agrunt_meleetell_ab 1). Slow it with Enemy Melee Speed."),
-        command("Melee Tell A/B: One After Another", "vr_scenario meleetell_alt")
-            .help("meleetell: each humanoid swings OLD then NEW in turn, the same direction twice, labelled "
-                  "(vr_agrunt_meleetell_ab 2)."),
-        slider("Melee Tell A/B Mode", vr_agrunt_meleetell_ab, 0.f, 2.f, 1.f, "%.0f")
-            .help("vr_agrunt_meleetell_ab: 0 off (the Readable Enemy Swings setting for all), 1 side by side (OLD on "
-                  "your left, NEW on your right, as first seen), 2 one after another; the strike demo synced."),
+        command("Armed Swings at the Air", "vr_scenario meleeswings")
+            .help("A knight, a death knight, an axe and a hammer swinging at the air in turn, their blade tips trailed: "
+                  "for tuning the swings' phases (Debug > Tunables, Combat > Armed Grunts - Readable Swings: Phase x "
+                  "Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Slow it with Enemy Melee Speed."),
         command("Trail Blade Tips", "vr_meleeaudit_trail 1")
             .help("vr_meleeaudit_trail 1: each armed humanoid's blade tip leaves a short trail."),
         command("Stop Trailing Blade Tips", "vr_meleeaudit_trail 0"),

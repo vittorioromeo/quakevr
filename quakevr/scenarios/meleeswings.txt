@@ -1,0 +1,12 @@
+# meleeswings: ROUND28 "meleeonly" (was meleetell_ab / meleetell_alt): the armed humanoids' swings at the air, for tuning
+title Armed swings: a knight, a death knight, an axe and a hammer swinging at the air
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_strike_demo 1
+cmd vr_meleeaudit_trail 1
+spawn monster_knight 180 105 0 180
+spawn monster_hell_knight 190 35 0 180
+spawn "Armed Grunt: Axe" 190 -35 0 180
+spawn "Armed Grunt: Hunter Ogre's Hammer" 180 -105 0 180
+hint They swing at the air in turn, their blade tips trailed. Tune each phase's length in Debug > Tunables, Combat > Armed Grunts - Readable Swings (Phase x: Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery); slow it all with Debug > Enemy Melee Speed (0.25, 0.5).
