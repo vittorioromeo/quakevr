@@ -2841,10 +2841,16 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   flat and the VR mock) on vrstart. It stands still at 44 spots: the terrace's flat stone (the control), the bridge's east
   end where he stood, the bridge's middle facing along and across the planks, and the hut. Spots are 0.9-1.4 units apart so
   some land on cracks. Each group is held to the control: the drop (terrainDropZ), the feet over the box's floor, the knee
-  bend (+20 deg) and the eye over the pelvis (+2). Before: flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye over pelvis
-  48 vs 26), VR 10/7. After: 17/0 in both.
-- Open: even on flat stone, standing still, the gait keeps a small constant drop (flat -2.5, VR -4.7 units: `rawDrop`'s
-  extra 0.06 leg once the middle sits 0.5 under smoothFloorZ) with the feet 1-3 units off the box's floor. Not changed
-  here; the plank test is relative to it.
+  bend (+20 deg) and the eye over the pelvis (+2). The box is set where a hull trace lands it on the deck: a box placed
+  even a unit above the floor stays hovering after setpos, and the body then drops to reach the floor. Before (drawn
+  through the cracks): flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye 48 over the pelvis vs 26), VR 10/7. After: 17/0
+  in both, every group drop 0.
+- Two smaller sinks found by the same test, also fixed (updateGait):
+  - The bridge's arched planks step about 1.1 units each. On a level middle (`flatCenter`), the pelvis now ignores a foot
+    or middle less than `flatStepIgnore` (2 units) under the box's floor. Before, it dropped 2.6 (the 1.1 plus `rawDrop`'s
+    0.06 leg), which bent the knees 80 deg standing at his spot. Stairs (risers 8+) still drop as before.
+  - In a headset, cl.onground is 0 while standing still, so `vrFloorOff` (the calibrated floor's up to 2 units over the
+    plane) never applied. That gap read as a drop on every level floor: the pelvis sat 3.5 units low with the knees bent.
+    The offset now also applies while `gait.ikGrounded` (from the last frame).
 - Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
   it in a group without <initializer_list>.
