@@ -16912,6 +16912,11 @@ QVR_CYCLE(vr_load_panel_shot,
           "(vr_load_panel_shot; a test aid).",
           {0.f, "Off"},
           {0.5f, "At Half Way"})
+QVR_TOGGLE_BYNAME(vr_portals_debug_hide_own,
+                  "Hide Your Own Models",
+                  "vr_portals_debug_hide_own 1: your hands, guns, body, holsters and what your hands hold (and their "
+                  "shadows) are not drawn: what is left in front of you near a teleporter is the world's (a test aid: "
+                  "Misc/quakevr/teleporters/teleportrender_test.sh).")
 QVR_TOGGLE_BYNAME(vr_portals_debug_split,
                   "Print Gate Cuts",
                   "vr_portals_debug_split 1: each frame, every entity drawn cut by a teleporter (where, the plane, how far "

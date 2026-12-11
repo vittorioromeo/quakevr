@@ -65,6 +65,7 @@ extern cvar_t vr_parallax_models;
 extern cvar_t vr_parallax_authored;
 extern cvar_t vr_pbr_strength;
 extern cvar_t vr_pbr;
+extern cvar_t vr_portals_debug_hide_own;
 extern cvar_t vr_portals_debug_split;
 extern cvar_t vr_portals_ai_test;
 extern cvar_t vr_portals_ai;

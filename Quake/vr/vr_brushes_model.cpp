@@ -832,7 +832,10 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
     {
         items.pushBack(static_cast<int>(i));
     }
-    for (int h = 0; h < 3; h++)
+    // geomoddraw: hull 0 only. A group's pieces meet the boxes of hulls 1 and 2 through their own planes (clipBox:
+    // VR_HullClipGroup, the prediction's moverTrace): merged, a crater's hundreds of pieces grown by those boxes
+    // overlap so that its tree had 30 times their clipnodes (400 000 a hull, 40 ms each to make at each carve).
+    for (int h = 0; h < 1; h++)
     {
         za::Vector<glm::vec3> lo, hi;
         glm::vec3             cmins{0.f}, cmaxs{0.f};

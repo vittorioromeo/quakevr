@@ -7668,6 +7668,38 @@ extern "C" int VR_HullClipBSP(edict_t*     ent,
     return qvr::hull::clipBSP(ent, start, boxmins, boxmaxs, end, *trace);
 }
 
+extern "C" int VR_HullClipGroup(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
+{
+    // geomoddraw: a group's pieces met through their boxes (brushes::clipBox's parts tree), not its merged hull, whose
+    // chained pieces split a long trace at each plane of each (a crater's hundreds: milliseconds a trace). The box is the
+    // hull's own (hull 0, 1 or 2 for the move's size, as SV_HullForEntity picks), so the pieces meet it as the hull did.
+    const int index = static_cast<int>(ent->v.modelindex);
+    qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    if (!model || !qvr::brushes::isGroup(model) || ent->v.angles[0] != 0.f || ent->v.angles[1] != 0.f ||
+        ent->v.angles[2] != 0.f)
+    {
+        return 0;
+    }
+    const float     width = maxs[0] - mins[0];
+    const hull_t&   h     = model->hulls[width < 3.f ? 0 : width <= 32.f ? 1 : 2];
+    const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    const glm::vec3 lo = qvr::geom::vec(mins);
+    const glm::vec3 hi = lo + (qvr::geom::vec(h.clip_maxs) - qvr::geom::vec(h.clip_mins));
+    if (!qvr::brushes::clipBox(model, qvr::geom::vec(start) - origin, lo, hi, qvr::geom::vec(end) - origin, *trace))
+    {
+        return 0;
+    }
+    for (int i = 0; i < 3; ++i)
+    {
+        trace->endpos[i] += origin[i];
+    }
+    if (trace->fraction < 1.f || trace->startsolid)
+    {
+        trace->ent = ent;
+    }
+    return 1;
+}
+
 extern "C" int VR_HullEntBox(edict_t* passedict, const float* mins, const float* maxs, float* boxmins, float* boxmaxs)
 {
     return qvr::hull::entBox(passedict, mins, maxs, boxmins, boxmaxs);

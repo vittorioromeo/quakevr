@@ -1939,6 +1939,26 @@ from the eye along the view).
   open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
   geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
   it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
+- **Second pass (the three reruns fixed; "faces a room" kept: walls breakable down to the map-edge rock):**
+  - *geomodprotect lift (protect bug):* the lift shaft's back brush (e1m2 brush 967, 720 long) is open only in two
+    strips beside the 8-deep front brush; pushing its whole plane in by the depth took the core from behind the front
+    brush too (20 deep). Now a face more than half open is a whole plane as before, and a face open only in part
+    gets its layer only behind each open part (the part's box grown by the depth, `depth` deep): the core piece less
+    those layers (`lessLayers`). The lift hole stops at 8 (the front brush), the cap 12; e1m1's walls keep their
+    11.8-deep layer; key door 12.
+  - *geomodvoid dig_down (the test's lookup):* the dig did reach the map-edge rock (outsidePieces' slab under the map
+    box); the piece "the line ends in" was looked up on the hit face itself and found a rim piece touching it. Now a
+    unit inside what it hit: "ends on bedrock", 9/0.
+  - *geomodrender's lower view:* `view 0`'s spot (e1m1 wall 0, 150 out) was half inside a pillar brush (384..408 x,
+    y from -352): the physics' unstick put the player back at the start (480 -352), so the before shot was from the
+    start and the after one (the blast cleared part of the pillar) from 14 units off, standing lower. `view` now takes
+    the first spot clear of the world (back from the wall, then either side); `viewcheck` proves both shots are taken
+    from it.
+  - *no square, by the pieces:* `vr_geomod_test squares` checks every carved piece's face lying on the map's own
+    surface has that surface's texture (the old squares were exactly this: bedrock's rock on the start wall, tech04_1
+    on e2m1's sfloor4_2) and checks itself (one surface face given bedrock's rock is found). In geomodrender (flat and
+    VR) and passing in the start-wall and e2m1-floor repros (11 and 32 surface faces, 0 wrong). The image shape check
+    keeps only its fill test (its 1/8 edge band was one cell row on a small crater and misfired).
 
 ## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
 
@@ -1969,3 +1989,87 @@ surface, no waves; he could fall through into the water.
 ## checklisttags: why the checklist showed everything unsorted with raw {tags} text (branch agent/checklisttags, 2026-12-11)
 
 Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
+
+## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
+
+- **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
+  vanished (the bayonet mounts and the ammo screen stayed); in the hub with the skill gates behind, two shapes floated
+  ahead (the body's shoulders). The mock headset shows the shoulders' half too.
+- **Cause:** `VR_PortalAlias` (vr_portals.cpp) picks, for a model straddling gate planes, the side nearest its middle.
+  start's skill gates (y 1384, facing the start) stand 64 units in front of the hub's gate (y 1448, facing the hub). A
+  flat gun's box reaches ~60 units ahead of the eye (its middle at y 1439 from 1377), so the hub gate's plane was nearer
+  and the gun was carried through it, from behind, to where that gate leads: drawn out of sight. The shoulder piece's
+  box (`vrbody_bare.mdl#shoulder`, posed: its box far larger than its faces) reached back past a skill gate's plane from
+  the hub: carried through it into the hub, in front of the eye. Not teleport2's: the pick dates from the slipgate reach
+  (2026-10-05); the flat guns' long boxes made it show.
+- **Fix:** the player's own models (view entities, what the hands hold) go through a gate only from its front: a side
+  whose plane the body (`hands::State::playerOrigin`) is more than `kOwnRootSlack` (8 units: a crossing's frame)
+  behind is skipped for them. Map entities are unchanged.
+- **Debug:** `vr_portals_debug_split` also logs the own models' cuts (`portal split: own body R middle M ...`: the
+  distances to the cutting plane first). New `vr_portals_debug_hide_own` (Debug > Teleporters, "Hide Your Own
+  Models"): the own models and their shadows not drawn (a test aid: the mask of where they are drawn).
+- **Test:** `Misc/quakevr/teleporters/teleportrender_test.sh <agent> [flat|vr|both]` (scene `teleportrender`: his
+  spots, a rocket launcher in each hand): every own model's cut from a gate's front, none carried off in the hub (flat
+  and the mock), and flat pixels (own models with and without): the guns cover >= 3.5% of the lower middle at both
+  gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
+  checks fail.
+- **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+## geomoddraw: a destroyed map's craters cost a frame and a hitch no more (branch agent/geomoddraw, 2026-12-11)
+
+- **What he sees**: his destroyed e1m1 quicksave (4106 pieces, 4079 of them in groups), flat, at his view, on
+  interleaved LTO runs (A, B, A, B):
+  - Frame time: A 15.0-16.1 ms, B 6.6-7.0 ms. The clean map at the same view is 1.6-1.9 ms.
+  - A rocket into a hole: the worst frame was 122-618 ms on A, 24-28 ms on B.
+  - Of B's carve frame, about 13 ms is the cut and the group made again. The rest is the bake's main-thread slice
+    (12-20 ms, the same on A).
+- **Traces were the steady cost.** A group's merged hull chains its pieces in each leaf. A long trace through a leaf
+  of a dense crater split at every plane of every piece. The hands' traces alone took 6.5 ms a frame.
+  - Server traces at a group's entity now go through `VR_HullClipGroup` (vr_hull.cpp,
+    world_clipqvr.c's SV_ClipMoveToEntityQVR). The prediction's moverTrace does too.
+  - Both meet the pieces through `brushes::clipBox`. The box is the one hull 0, 1 or 2 stands for, so a move meets
+    the pieces as it met the hull.
+  - clipBox walks a box tree of the group's parts (`Group::partNodes`, made in remakeGroup), not every part.
+- **The group's hull was the carve's cost.** Hulls 1 and 2, merged from hundreds of pieces grown by the player's box,
+  had 300 000 to 400 000 clipnodes each. That is 30 times the pieces' own, and took 80 ms to make at every carve near
+  the group.
+  - A group's model now keeps hull 0 only (`merge`). Nothing reads its hulls 1 and 2 any more: SV_HullForEntity's
+    one caller and the prediction go through clipBox.
+- **Box3D**: a group's body was made again from every piece at each carve: 30-40 ms.
+  - It now clones the hulls of the pieces it kept (`World::partHulls`, by a hash of the piece's planes; let go past
+    32768).
+  - It makes its mass once (`updateBodyMass = false`, then `b3Body_ApplyMassFromShapes`), not once per shape. That
+    per-shape mass was the O(n^2) part.
+- **rebakeNear**: in a GroupBatch, the boxes it is given become one box, walked once at the batch's end. Before, each
+  piece made or removed walked every brush within the bake's reach: 10-20 ms a carve.
+- **Test aids**:
+  - `vr_geomodx_test blastaim`: one rocket at what the crosshair is on.
+  - `settle` now prints the worst frame's CPU time and the worst carve frame's steps since the rocket.
+- **Tests**: geomodrender 14/0 (one run of four failed one check, then 14/0 again; not reproduced), geomodx 26/0,
+  geomodsave 37/0, geomodvoid 9/0, mp_geomod 30/0 dedicated and 30/0 listen/flat. mp_predict 31/0 (the first run
+  29/2, real-time; passed on the rerun).
+- **Left**:
+  - The steady frame is still 3.5 times the clean one. The cost is spread out: hand walls 1.0 ms, the view body's
+    IK 0.7, shadow selection, the world's light shadows on the GPU (1.1 ms).
+  - The bake's main-thread slice, 12-20 ms, is now the worst frame after a carve.
+  - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
+    draw about half as bright as the world. They are still dark 900 frames later, and still dark after
+    `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
+
+### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
+
+| (vrstart, 100 rockets, fixed frames) | before | after |
+|---|---|---|
+| carve frames over 8 ms (counted by their biggest step) | 188-208 (bake/relight 154-197 of them) | 21-25 (cut 8-9, merge 4-5, bake 3-4) |
+| world relight's worst frame (gather) | 12-19 ms (queue of 1-1.5 million sorted whole) | 3.8-5.5 ms (queue ~32 thousand) |
+| rubble's worst frame | 50-620 ms in some runs (0.4-0.9 in others) | 0.42 ms; the models made at the load (e1m1: 79 in 17.5 ms) |
+| geomodsoak (99th percentile, steady) | 0/2 (also on origin/next 913df5b7fe) | 2/2 |
+
+- **Changed:** the world relight's gather (vr_worldrelight.cpp) drops the queue's stale requests (a surface asked for
+  again keeps only its newest) and merges the new ones, sorted, into the sorted rest: the queue had grown past a
+  million entries and was stable-sorted whole at every carve. The order of the live requests is the same. Rubble
+  (vr_rubble.cpp prepare): each world texture's model made at the map load when carving is on (not at a texture's
+  first crater). The soak counts the carve frames over 8 ms by their biggest step; vr_brush_bake_world_info prints
+  the relight's main-thread parts at their worst.
+- **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
+  bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
+  busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
