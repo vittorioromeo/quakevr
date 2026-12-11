@@ -4581,3 +4581,39 @@ Continues carvefast3 on the review's items 3, 6, 4b, 1b (numbers and tables in `
   worldrelight 12/0 (the new `geomodx_ahead` verdict in it), lightfixtures 11/0, drill_test vr/flat/save 35/0
   (vr_drill_bore_interval 0.25 for the runs only), mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5),
   xplat_hash_check 9/0, relcheck passed.
+
+## carvefast5: a carve never waits for a light slice the OS is not running; a group's Box3D body updated in place (branch agent/carvefast5, 2026-12-12)
+
+The review (`CARVE_PERF_REVIEW.md`, "carvefast5") has the numbers and what is left.
+
+- **The wait (item A).** The worst carve frame was the main thread stopping the pool's light work
+  (`brushlight::sync`). Timed part by part with the thread's cycle count: every wait over 1 ms was a slice's worker
+  thread off its CPU for 1-8 ms in the middle of a trace (the OS not running it), never the slice's own work -- not
+  `beginFace`'s fill, not `carveDelta`'s set-up. So the stop is now bounded, not finer: `brushlight::trySync()` asks
+  the bake's, the world relight's (`worldrelight::trySync`) and the light grid's (`ambient::gridRelightStopBy`)
+  slices to stop and gives them `vr_brush_sync_ms` (tunable, 0.3). `jobs::doneBy(futures, deadline)` /
+  `Future::readyOrRun()`: a job no worker has taken is run here, a running one is looked at until the deadline --
+  never a blocking wait. Still running: the stop stays asked and the caller leaves its change for the next frame.
+  Callers: `brushes::frame` (the frame's light step skipped, unless a shown brush's slot is due: then `sync` as
+  before) and `blastcarve::step` (`lightStopped`: stage, promote, and merge / cut / settle once their pool job is
+  done; a flush waits as before). Every other `brushlight::sync` caller waits as before.
+- **Counts:** `vr_geomod_perf sum` prints `carveperf_put_off <label>: light N carve M` (`carveperf::putOff`).
+- **Check:** `vr_geomodx_test late N` (N of N + 1 `trySync` answers made "still running", fixed pseudo-random order:
+  `brushlight::setLate`), `vr_geomodx_test late` (the counts, verdict `geomodx_late`). worldrelight_test.sh sweeps
+  vrstart a second time with `late 1`: the same pieces' hash, every brush's light as a full rebake, the models merged
+  ahead the same.
+- **The body (item 4b).** A group mover whose model a carve made again (`stale`: its revision) keeps its Box3D body:
+  `updateMoverBody` (vr_box3d_props.cpp) walks the model's pieces (`forEachMoverPart`), keeps the shape of each piece
+  the body has (matched by the planes' key, `World::moverParts` by edict: shapes and keys as made), makes a shape
+  for a new piece from the world's kept hull (`partHull`: `partHulls`, made if absent) and destroys the shapes of the
+  pieces gone. A body made the plain way notes its parts (`moverPartKeys`: the keys kept beside `moverHulls` in
+  `moverHullKeys`, one a hull). Not the same as before: the shapes' order in the body, and a kept piece keeps its
+  contacts (a prop resting on it is not woken).
+- **Check:** `vr_geomodx_test body on` ... `body` (`box3d::moverUpdateCheck`, `box3d::moverUpdates`: each updated
+  body's shapes compared with its model's hulls made the plain way; verdict `geomodx_body`), in worldrelight_test.sh's
+  vrstart sweeps.
+- **A B B A** (PC ThinLTO): wait worst 3.1-4.8 -> 0.34 ms (sweep e1m1), 6.8-25.7 -> 0.30 (ten rockets), 6.7-12.0 ->
+  0.36 (vrstart); vrstart carve p99 2.8 -> 1.6 ms, worst 6.7-12.1 -> 2.5-2.8, sum -28%. Body step on e1m1 74.6 ->
+  39.5 ms a sweep, carve p99 1.81 -> 1.59, worst 3.3 -> 2.9. Same pieces' hash in every run; the hole a frame later
+  at most.
+- **Items 6, 1b: not reached.**
