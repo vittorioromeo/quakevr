@@ -150,7 +150,12 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 // wait over 1 ms was a slice's thread off its CPU for 1-8 ms in the middle of a trace, never the slice's own work) --
 // and its stop stays asked: the caller leaves what it was about to change for the next frame. Main thread.
 [[nodiscard]] bool trySync();
-bool               carveDelta(
+// A test's (vr_geomodx_test late): `every` of `every` + 1 calls of trySync, in a fixed pseudo-random order, say "still
+// running" at once (0: none; the counts start again); lateCounts: trySync's calls since, and how many said so (made
+// to or not).
+void setLate(int every);
+void lateCounts(int& tries, int& late);
+bool carveDelta(
     const void*                   surf,
     const za::Vector<glm::dvec3>& boxes,
     za::Vector<float>&            out,
