@@ -14084,6 +14084,12 @@ QVR_CYCLE(vr_debug_chainsaw,
           {0.f, "Off"},
           {1.f, "Pulls and Cuts"},
           {2.f, "And the Bar in Monsters"})
+QVR_CYCLE(vr_drill_sound_old,
+          "Drill Sounds",
+          "The drill's sounds: the recorded set (a motor, the bit's grind by the wall's material, following the bit's "
+          "spin and load) or the old synthesised one, to compare (vr_drill_sound_old).",
+          {0.f, "Recorded"},
+          {1.f, "Old (Synthesised)"})
 QVR_CYCLE(vr_debug_flame_wobble,
           "Flame Wobble",
           "Flames stirred by a fast hand (Graphics > Fire Model Particles > Flames in the Air): each push (the "

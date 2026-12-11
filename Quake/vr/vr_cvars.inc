@@ -3740,6 +3740,7 @@ QVR_CVAR(vr_adgun_plasma_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: the pl
 QVR_CVAR(vr_adgun_fx_scorch, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: scorch marks where the flamethrowers' fire licks a wall or floor: one where every flame is spent on one (under 1: that share of them; over: a little bigger), and now and then as the stream flies by close (0..3; 0 none). Cheap: baked straight into the permanent layer, never live (vr_decals.cpp MarkOptions::bakeNow; archive/ROUND22.md, "Cheap scorch marks")
 QVR_CVAR(vr_adgun_bolt_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: AD's plasma rifles' bolts electric: a faint smoke, arcs and sparks along them, at the muzzle and the hit (0: AD's grenade smoke trail)
 QVR_CVAR(vr_debug_chainsaw, "0", CVAR_NONE)           // 1: print the chainsaws' pulls, starts, stalls and cuts; 2: also draw the cord's reach
+QVR_CVAR(vr_drill_sound_old, "0", CVAR_NONE)         // drillsound: 1: the drill's old synthesised sounds (make_drill_sounds.py), every loop the game's: an A/B with the recorded set (0)
 QVR_CVAR(vr_wofs_version, "0", CVAR_ARCHIVE)          // the weapon settings changes the config has taken (vr_weapons.cpp)
 QVR_CVAR(vr_carry_take, "0", CVAR_ARCHIVE | QVR_RULE)            // taking a carried box: 0 let go of it at a holster, 1 the trigger, 2 either
 QVR_CVAR(vr_carry_autocollect, "0", CVAR_ARCHIVE | QVR_RULE)     // an ammo or health box taken in a hand (a grip, a force grab's catch) is taken at once, drawn shrinking into the hand (full up: the "full" cue, still held); 2 a backpack too; 0 off

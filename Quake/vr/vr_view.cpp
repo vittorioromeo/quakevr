@@ -55,6 +55,7 @@
 #include "vr_cellcord.hpp"
 #include "vr_chainsaw.hpp"
 #include "vr_drill.hpp"
+#include "vr_drillsound.hpp"
 #include "vr_client.hpp"
 #include "vr_climb.hpp"
 #include "vr_collectfx.hpp"
@@ -7703,6 +7704,7 @@ extern "C" void VR_SetupViewEntities()
         flashlight::setupView(s, entities().flashlight);
         chainsaw::setupView(s); // the chainsaw's starter cord (vr_chainsaw.cpp)
         drill::viewFrame();     // the drill grinding a wall: its debris (vr_drill.cpp)
+        drillsound::frame();    // its motor and its grind (vr_drillsound.cpp)
         setupSawHandle();
         for (int hand = 0; hand < 2; hand++)
         {

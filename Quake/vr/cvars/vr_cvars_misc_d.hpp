@@ -102,6 +102,7 @@ extern cvar_t vr_dm_test_who;
 extern cvar_t vr_dm_test_x;
 extern cvar_t vr_dm_test_y;
 extern cvar_t vr_dm_test_z;
+extern cvar_t vr_drill_sound_old;
 extern cvar_t vr_dmgcredit_test;
 extern cvar_t vr_dummy_test;
 extern cvar_t vr_dents_test;

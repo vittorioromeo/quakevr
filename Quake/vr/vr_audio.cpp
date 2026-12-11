@@ -68,6 +68,7 @@
 #include "vr_audio.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_audiobench.hpp"
+#include "vr_drillsound.hpp"
 #include "vr_gunsfx.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -1551,7 +1552,8 @@ constexpr int chanWeapon2 = 5; // QC CHAN_WEAPON2: the off hand's gun
 
 [[nodiscard]] bool isWeaponChannel(int c)
 {
-    return c == chanWeapon || c == chanWeapon2;
+    return c == chanWeapon || c == chanWeapon2 ||
+           drillsound::channelHand(c) >= 0; // (the drill's layers: vr_drillsound.cpp)
 }
 
 // The hand of one of the player's hand channels: the weapon channels (QC VRGetGunChannel: CHAN_WEAPON the main hand,
@@ -1572,7 +1574,7 @@ int handOf(const channel_t* ch)
     {
         return -1;
     }
-    return c == chanWeapon2 || c == SND_CHAN_HAND2 ? HAND_OFF : HAND_MAIN;
+    return c == chanWeapon2 || c == SND_CHAN_HAND2 || drillsound::channelHand(c) == HAND_OFF ? HAND_OFF : HAND_MAIN;
 }
 
 // Where a hand channel's sound plays from: a weapon channel's from the muzzle (or the hand), a hand's own from the hand.

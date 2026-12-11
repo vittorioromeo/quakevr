@@ -53,7 +53,7 @@ inline constexpr Tunable vr_drill_heat_time{"vr_drill_heat_time", "5", tunableVa
 inline constexpr Tunable vr_drill_heat_metal{"vr_drill_heat_metal", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_drill_heat_soft{"vr_drill_heat_soft", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3652]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3667]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_drill_damage = tunables[3585];
 inline constexpr Tunable& vr_drill_push = tunables[3586];
 inline constexpr Tunable& vr_drill_bind_health = tunables[3587];
