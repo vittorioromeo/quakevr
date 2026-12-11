@@ -3710,7 +3710,10 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "layout(location=0) uniform int IndexBase; // the destination's first index in its buffer\n"
 "layout(std430, binding=5) restrict readonly buffer SrcCmdBuffer { DrawElementsIndirectCommand src_cmds[]; };\n"
 "layout(std430, binding=6) restrict writeonly buffer DstCmdBuffer { DrawElementsIndirectCommand dst_cmds[]; };\n"
-"layout(std430, binding=7) restrict readonly buffer ItemBuffer { uvec4 items[]; }; // x the command, y the group's first item, z its indices' start, w its group (+ 0x80000000: its last)\n"
+// geomodbatch: a group's culled commands come first (their offsets summed here: the loop stops at the first runtime
+// brush's), then the runtime brushes' (x + 0x80000000) at offsets known when planned (z past the culled ones' sum), their
+// count at most the planned one (w's bits 12-30: a plan dispatched a frame later, qfov3, writes inside its own room)
+"layout(std430, binding=7) restrict readonly buffer ItemBuffer { uvec4 items[]; }; // x the command (+ 0x80000000: a runtime brush's), y the group's first item, z its indices' start (the group's, past the runtime ones before it), w its group (12 bits), a runtime one's count, + 0x80000000: its last\n"
 "layout(std430, binding=8) restrict readonly buffer SrcIndexBuffer { uint src_indices[]; };\n"
 "layout(std430, binding=9) restrict writeonly buffer DstIndexBuffer { uint dst_indices[]; };\n"
 "\n"
@@ -3718,21 +3721,25 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "{\n"
 "	uint item = gl_WorkGroupID.x;\n"
 "	uvec4 it = items[item];\n"
+"	uint src = it.x & 0x7fffffffu;\n"
 "	uint ofs = it.z;\n"
-"	for (uint j = it.y; j < item; j++)\n"
+"	for (uint j = it.y; j < item && items[j].x < 0x80000000u; j++)\n"
 "		ofs += src_cmds[items[j].x].count;\n"
-"	uint count = src_cmds[it.x].count, first = src_cmds[it.x].firstIndex;\n"
+"	uint count = src_cmds[src].count, first = src_cmds[src].firstIndex;\n"
+"	if (it.x >= 0x80000000u)\n"
+"		count = min (count, (it.w >> 12u) & 0x7ffffu);\n"
 "	for (uint i = gl_LocalInvocationID.x; i < count; i += 64u)\n"
 "		dst_indices[ofs + i] = src_indices[first + i];\n"
 "	if (gl_LocalInvocationID.x == 0u && it.w >= 0x80000000u)\n"
 "	{\n"
 "		DrawElementsIndirectCommand cmd;\n"
-"		cmd.count = ofs + count - it.z;\n"
+"		uint base = items[it.y].z;\n" // (the group's first item's: the group's start either way)
+"		cmd.count = ofs + count - base;\n"
 "		cmd.instanceCount = 1u;\n"
-"		cmd.firstIndex = uint(IndexBase) + it.z;\n"
+"		cmd.firstIndex = uint(IndexBase) + base;\n"
 "		cmd.baseVertex = 0u;\n"
 "		cmd.baseInstance = 0u;\n"
-"		dst_cmds[it.w & 0x7fffffffu] = cmd;\n"
+"		dst_cmds[it.w & 0xfffu] = cmd;\n"
 "	}\n"
 "}\n";
 

@@ -17,6 +17,16 @@ its barrier: no compute pass of its own between the draws (on a tiler each one m
 */
 typedef struct { int numgroups, numitems; GLuint capacity, idxbuf, grpbuf; size_t idxofs, grpofs; } bmodel_merge_t;
 static bmodel_merge_t bmodel_merge; // R_MergeBModelCallsArrays' groups, for R_DrawBModelCallsArrays
+// geomodbatch: a merged call's indices when its command is a runtime brush's (known here: 0 for the others, whose
+// count is the cull's), and each group's runtime indices placed so far
+static GLuint bmodel_call_exact[MAX_BMODEL_DRAWS]; // seat-shared: a flush's scratch (one GL context draws every seat)
+static GLuint bmodel_group_exact[MAX_BMODEL_DRAWS]; // seat-shared: the same
+// geomodbatch: an item's fields (world_arrays_merge_compute_shader): x its command (+ QVR_MERGE_EXACT: a runtime
+// brush's, its count known when planned), w its group (QVR_MERGE_GROUP_BITS), that count above them, its last's flag
+#define QVR_MERGE_EXACT			0x80000000u
+#define QVR_MERGE_GROUP_BITS	12
+SDL_COMPILE_TIME_ASSERT (bmodel_merge_groups, MAX_BMODEL_DRAWS <= (1 << QVR_MERGE_GROUP_BITS));
+SDL_COMPILE_TIME_ASSERT (bmodel_merge_exact, QVR_BRUSH_SLOT_INDEXES < (1 << (31 - QVR_MERGE_GROUP_BITS)));
 
 // The merge of `items` (numgroups groups, capacity indices) into idxbuf at idxofs and the groups' draws into grpbuf at grpofs.
 static void R_DispatchBModelMerge (const bmodel_merge_item_t *items, int numitems, int numgroups, GLuint capacity,
@@ -39,7 +49,7 @@ static void R_DispatchBModelMerge (const bmodel_merge_item_t *items, int numitem
 // QVR: dispatch: the merge dispatched now (else only planned: qfov3, R_UsePreMergedBModelCalls)
 static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean dispatch)
 {
-	int			i, g, k, numgroups = 0, numitems = 0;
+	int			i, g, k, cap, numgroups = 0, numitems = 0;
 	GLuint		capacity = 0;
 	GLuint		idxbuf = 0, grpbuf = 0;
 	size_t		idxofs = 0, grpofs = 0;
@@ -86,40 +96,57 @@ static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean dispatch)
 			numgroups++;
 		}
 		bmodel_group_of[i] = g;
-		if (bmodel_calls.bound.numinst[i] == 1 && cmd >= 0 && cmd < bmodel_cmd_count && gl_bmodel_cmdcap[cmd] > 0 &&
-			bmodel_cmd_stamp[cmd] != bmodel_flush_stamp)
+		bmodel_call_exact[i] = 0;
+		cap = cmd >= 0 && cmd < bmodel_cmd_count ? gl_bmodel_cmdcap[cmd] : 0;
+		if (cap < 0) // geomodbatch: a runtime brush's slot or group command: its count the copy's, its vertices' command its slot's
+		{
+			vcmd = R_RuntimeVertexCmd (cmd);
+			cap = vcmd >= 0 && vcmd < bmodel_cmd_count ? (int) gl_bmodel_cmds[cmd].count : 0;
+			bmodel_call_exact[i] = (GLuint) cap;
+		}
+		if (bmodel_calls.bound.numinst[i] == 1 && cap > 0 && bmodel_cmd_stamp[cmd] != bmodel_flush_stamp &&
+			(!bmodel_call_exact[i] || vcmd == cmd || bmodel_cmd_stamp[vcmd] != bmodel_flush_stamp))
 		{
 			bmodel_cmd_stamp[cmd] = bmodel_flush_stamp;
 			bmodel_cmd_call[cmd] = (GLuint) i;
 			if (vcmd != cmd && bmodel_cmd_stamp[vcmd] != bmodel_flush_stamp) // QVR: CmdCall reads the texture's command: its call the same as this one (C4v)
 				bmodel_cmd_call[vcmd] = (GLuint) i;
+			if (bmodel_call_exact[i]) // (a group's copy: its slot's command taken too, its piece's own call then alone)
+				bmodel_cmd_stamp[vcmd] = bmodel_flush_stamp;
 			merged[i] = true;
 			groupcount[g]++;
-			groupbase[g] += (GLuint) gl_bmodel_cmdcap[cmd]; // (its capacity, for now)
+			groupbase[g] += (GLuint) cap; // (its capacity, for now)
 		}
 	}
 	for (g = 0, k = 0; g < numgroups; g++) // each group's first item and indices' start
 	{
-		GLuint cap = groupbase[g];
+		GLuint gcap = groupbase[g];
 		groupfirst[g] = k;
 		groupbase[g] = capacity;
-		capacity += cap;
+		capacity += gcap;
 		k += groupcount[g];
 		groupcount[g] = 0;
+		bmodel_group_exact[g] = 0;
 	}
-	for (i = 0; i < num_bmodel_calls; i++)
-	{
-		bmodel_merge_item_t *item;
-		if (!merged[i])
-			continue;
-		g = bmodel_group_of[i];
-		item = &bmodel_merge_items[groupfirst[g] + groupcount[g]++];
-		item->cmd = (GLuint) bmodel_calls.bound.cmd[i];
-		item->groupfirst = (GLuint) groupfirst[g];
-		item->base = groupbase[g];
-		item->group = (GLuint) g;
-		numitems++;
-	}
+	// geomodbatch: each group's items, the culled commands' first (the merge's offsets: theirs summed on the GPU, a
+	// loop over them only), then the runtime brushes' at offsets known here past them; the calls' order changes from
+	// command to command only, as the merge's draw before its group's calls alone always did
+	for (k = 0; k < 2; k++)
+		for (i = 0; i < num_bmodel_calls; i++)
+		{
+			bmodel_merge_item_t *item;
+			const GLuint exact = bmodel_call_exact[i];
+			if (!merged[i] || (exact != 0) != (k == 1))
+				continue;
+			g = bmodel_group_of[i];
+			item = &bmodel_merge_items[groupfirst[g] + groupcount[g]++];
+			item->cmd = (GLuint) bmodel_calls.bound.cmd[i] | (exact ? QVR_MERGE_EXACT : 0u);
+			item->groupfirst = (GLuint) groupfirst[g];
+			item->base = groupbase[g] + bmodel_group_exact[g];
+			item->group = (GLuint) g | (exact << QVR_MERGE_GROUP_BITS);
+			bmodel_group_exact[g] += exact;
+			numitems++;
+		}
 	for (g = 0; g < numgroups; g++) // its last item writes its draw
 		if (groupcount[g] > 0)
 			bmodel_merge_items[groupfirst[g] + groupcount[g] - 1].group |= 0x80000000u;

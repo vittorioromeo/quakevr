@@ -97,6 +97,49 @@ void R_RuntimeBrushUpload (int slot, const void *verts, int numverts, const unsi
 	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
 	GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) ((brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS) * sizeof (all[0])),
 		sizeof (all), all);
+	if (gl_bmodel_vertcmd_buffer) // QVR (geomodbatch): the bound path's arrays: each vertex's command, as the map's
+	{
+		GLuint		vertcmd[QVR_BRUSH_SLOT_VERTS];
+		const int	firstvert = brush_reserve.firstvert + slot * QVR_BRUSH_SLOT_VERTS;
+		const int	firstindex = brush_reserve.firstindex + slot * QVR_BRUSH_SLOT_INDEXES;
+		const int	firstcmd = brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS;
+		int			j, k;
+
+		for (k = 0; k < QVR_BRUSH_SLOT_VERTS; k++)
+			vertcmd[k] = (GLuint) firstcmd;
+		for (j = 0; j < numcmds; j++)
+			for (k = 0; k < (int) all[j].count; k++)
+			{
+				const int at = (int) all[j].firstIndex - firstindex + k;
+				const int v = at >= 0 && at < numindexes ? (int) indexes[at] - firstvert : -1;
+				if (v >= 0 && v < QVR_BRUSH_SLOT_VERTS)
+					vertcmd[v] = (GLuint) (firstcmd + j);
+			}
+		GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_vertcmd_buffer);
+		GL_WriteBufferRange (GL_SHADER_STORAGE_BUFFER, (GLintptr) (firstvert * sizeof (vertcmd[0])), sizeof (vertcmd), vertcmd);
+	}
+}
+
+// QVR (geomodbatch): the command a runtime brush command's vertices name (gl_bmodel_vertcmd_buffer, the arrays' merge:
+// r_world.c CmdCall): a slot's its own; a group's the slot command it copies (the same first index, in the copy kept
+// for the bound path); -1: none (not a runtime command, or its slot's commands changed since).
+int R_RuntimeVertexCmd (int cmd)
+{
+	const int groupend = brush_reserve.firstgroupcmd + brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2;
+	int slot, j, first;
+
+	if (cmd < brush_reserve.firstcmd || cmd >= groupend || !gl_bmodel_cmds || cmd >= gl_bmodel_cmds_count)
+		return -1;
+	if (cmd < brush_reserve.firstgroupcmd)
+		return cmd;
+	slot = ((int) gl_bmodel_cmds[cmd].firstIndex - brush_reserve.firstindex) / QVR_BRUSH_SLOT_INDEXES;
+	if (slot < 0 || slot >= brush_reserve.slots || gl_bmodel_cmds[cmd].count == 0)
+		return -1;
+	first = brush_reserve.firstcmd + slot * QVR_BRUSH_SLOT_CMDS;
+	for (j = 0; j < QVR_BRUSH_SLOT_CMDS && first + j < gl_bmodel_cmds_count; j++)
+		if (gl_bmodel_cmds[first + j].firstIndex == gl_bmodel_cmds[cmd].firstIndex && gl_bmodel_cmds[first + j].count)
+			return first + j;
+	return -1;
 }
 
 // QVR (geomodcap2): the groups' commands (vr_brushes.cpp Group): `numcmds` at the groups' command `first`, and their

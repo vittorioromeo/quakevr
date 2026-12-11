@@ -668,7 +668,8 @@ GLuint gl_bmodel_surf_buffer = 0;
 GLuint gl_bmodel_marksurf_buffer = 0;
 GLuint gl_bmodel_marksurf_buffer_size = 0;
 // QVR BEGIN: the bound path's world textures in arrays (vr/vr_worldarrays.cpp, r_world.c): each vertex's command (its
-// model's texture: firstcmd + its index), and each command's indices at most (0: a runtime brush's slot, not merged)
+// model's texture: firstcmd + its index), and each command's indices at most (-1: a runtime brush's slot or group
+// command, its count the copy's in gl_bmodel_cmds: geomodbatch)
 GLuint gl_bmodel_vertcmd_buffer = 0;
 int *gl_bmodel_cmdcap = NULL;
 int gl_bmodel_numcmds = 0;
@@ -1049,6 +1050,10 @@ void GL_BuildBModelMarkBuffers (void)
 			Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d vertex commands)", numverts);
 		for (i = 0; i < brush_reserve.firstcmd; i++)
 			gl_bmodel_cmdcap[i] = cmds[i].count;
+		// QVR (geomodbatch): the runtime brushes' slot and group commands: -1, their count the copy's (gl_bmodel_cmds,
+		// written with them: R_RuntimeBrushUpload, R_RuntimeGroupCommands), so that carved pieces merge as the world's faces
+		for (i = brush_reserve.firstcmd; i < brush_reserve.firstgroupcmd + brush_reserve.slots * QVR_BRUSH_SLOT_CMDS * 2; i++)
+			gl_bmodel_cmdcap[i] = -1;
 		for (i = 0; i < gl_bmodel_litcmd_count; i++) // QVR: the lit commands (C4v)
 			gl_bmodel_cmdcap[gl_bmodel_litcmd_first + i] = cmds[gl_bmodel_litcmd_first + i].count;
 	}
