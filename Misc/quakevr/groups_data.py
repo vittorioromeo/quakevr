@@ -34,12 +34,14 @@ INC = os.path.join(ROOT, "Quake", "vr", "vr_mgroups.inc")
 KEYS = ["kdtrig", "resist", "ledge", "stairs", "slope", "shotgun", "wounded", "blow", "blast", "thrown", "tackle",
         "shove", "push", "stagger", "sweep", "leggrab", "lift", "necksnap", "manhandle", "throw", "hold", "poise",
         "health", "kdscale", "downtime", "getup", "snapkills", "struggle", "struggle_strength", "struggle_speed",
-        "struggle_arms", "struggle_hurt", "skewer"]
+        "struggle_arms", "struggle_hurt", "skewer", "raggrab", "raggrab_weight", "raggrab_balance",
+        "raggrab_recover", "raggrab_free"]
 
 # A key's value for a group whose block leaves it out (groups.txt's defaults block, as convert writes it).
 DEFAULTS = {k: "1" for k in KEYS}
 DEFAULTS.update({"kdtrig": "0", "resist": "0", "shove": "0", "sweep": "0", "leggrab": "0", "lift": "0",
-                 "necksnap": "0", "manhandle": "0", "throw": "0", "hold": "-1", "struggle": "0"})
+                 "necksnap": "0", "manhandle": "0", "throw": "0", "hold": "-1", "struggle": "0",
+                 "raggrab": "0", "raggrab_balance": "0.5"})
 
 KEY_HELP = {
     "kdtrig": "the ragdoll triggers take it (vr_mgrp_<id>_kdtrig: the humanoids')",

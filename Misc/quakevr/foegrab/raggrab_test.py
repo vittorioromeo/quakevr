@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""raggrab_test.py <agent> [cases...] -- limb grabs (vr_foegrab_ragdoll; ROUND28.md "grabragdoll") with the mock
+headset's hands: a humanoid taken by any limb becomes an active ragdoll held there.
+
+Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster spawned 36 units ahead (vr_test_spawn), the mock hands put on it and
+gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -z forward).
+
+  arm      a grunt not notarget (it shoots at you): the main hand on its arm, pulled 0.6 m aside fast and held: it
+           becomes an active ragdoll (the limb grab line), staggers and falls ("stagger: N fell").
+  weak     taken by the arm and let go at once, unmoved: "it recovers", back into its animation ("recovers from its
+           stagger") within 0.5 s of the let-go (its stagger's clock: the let-go's and the recovery's), no fall.
+  leg1     one hand below its knee, yanked towards you and up: it goes over (fell), held by the leg; then swung aside
+           and let go: its pelvis 40+ units from where it stood.
+  leg2     both hands on its legs, the same: held by 2 hands.
+  lift     both hands at its torso, lifted 0.45 m up and swung aside, let go: held by 2, its pelvis up 15+ units while
+           held, then thrown 40+ units aside.
+  knight   the arm pull's motion, slower (1 m/s, 0.4 m) on a grunt and a knight: the knight's pelvis led less far than
+           the grunt's while held (its Limb Grab Weight), the grunt's 1.3+ times the knight's.
+  free     taken by the arm and held still: it breaks free (vr_foegrab_raggrab_free 1.5: "breaks free after 1.5 s held by
+           a limb") and recovers.
+  off      vr_foegrab_ragdoll 0: the take is the standing hold (no limb grab line, no stagger).
+  save     taken by the arm, saved and loaded mid-grab: no error, it stands again (recovers) after the load.
+
+Prints `raggrab: PASS|FAIL <what>` per case and the verdict line; the logs go to scratch/raggrab_test_<case>.txt.
+"""
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "testbatch"))
+import testbatch  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import qvrtest  # noqa: E402  (the tests' library: Misc/quakevr/qvrtest.py)
+
+os.environ.setdefault("TB_NODRAW", "1")
+
+AGENT = sys.argv[1] if len(sys.argv) > 1 else "menuvis"
+TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
+CASES = sys.argv[2:] or ["arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save"]
+MOTIONS = os.path.join(TREE, "quakevr", "motions")
+SCRATCH = os.path.join(TREE, "scratch")
+GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "6"))
+
+
+def pre(mon=GRUNT, notarget=True, extra=""):
+    return ("sv_random_seed 7;map vrtesthall;wait60;setpos -300 0 24 0 0 0;wait5;noclip 0;wait10;god;" + ("notarget;" if notarget else "") +
+            "developer 1;vr_foegrab_debug 1;vr_knockdown_debug 1;vr_debug_ragdoll 1;vr_foegrab_leniency 8;"
+            f"vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait40" + (";" + extra if extra else ""))
+
+
+TALLY = qvrtest.Tally("raggrab")
+verdict = TALLY.check
+FILTER = "foegrab|stagger|restagger|knockdown:|recovers|ragdoll \\d|ragdoll: |MARK|rror|CRASH"
+
+NEAR = -1.15
+ARM = (0.2, 0.82, -1.2)     # its left arm (on your right), at its elbow
+SHIN = (0.08, 0.38, -1.2)  # below its left knee
+SHIN2 = (-0.08, 0.38, -1.2)
+TORSO = (0.09, 0.78, NEAR)
+TORSO2 = (-0.09, 0.78, NEAR)
+REST = (-0.35, 0.5, -0.3)  # a hand kept away
+
+
+def run(name, script, timeout=300):
+    out = testbatch.run_sh(AGENT, ["-Script", script, "-Filter", FILTER, "-Timeout", str(timeout)]).replace("\r", "")
+    with open(os.path.join(SCRATCH, f"raggrab_test_{name}.txt"), "w") as f:
+        f.write(out)
+    return " ".join(out.split())
+
+
+def motion(name, keys):
+    os.makedirs(MOTIONS, exist_ok=True)
+    with open(os.path.join(MOTIONS, name + ".mock"), "w") as f:
+        for t, line in sorted(keys, key=lambda k: k[0]):
+            f.write(f"{t:.3f} {line}\n")
+    return f"quakevr/motions/{name}.mock"
+
+
+def at(t, hand, p):
+    return (t, "%s %.3f %.3f %.3f" % (hand, p[0], p[1], p[2]))
+
+
+def add(p, d):
+    return (p[0] + d[0], p[1] + d[1], p[2] + d[2])
+
+
+def status(t):
+    return [(t, "cmd echo MARK"), (t + 0.01, "cmd vr_ragdoll_list"), (t + 0.02, "cmd vr_foegrab_status")]
+
+
+def taken(flat):
+    m = re.search(r"limb grab: (\S+) \((\d+)\) taken by the \w+ hand", flat)
+    return (m.group(1), m.group(2)) if m else (None, None)
+
+
+def most_hands(flat):
+    return max([int(n) for n in re.findall(r"held on as a ragdoll by (\d) hand", flat)] or [0])
+
+
+def bad(flat):
+    return "rror" in flat or "CRASH" in flat
+
+
+def case_arm():
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", ARM),
+            at(0.95, "main", add(ARM, (0.6, 0.0, 0.1)))]
+    path = motion("raggrab_arm", keys)
+    flat = run("arm", pre(notarget=False) + f";vr_mock_play {path};wait400;-grabmain;wait5;toggleconsole;quit")
+    cls, num = taken(flat)
+    fell = num and re.search(rf"stagger: {num} fell", flat)
+    verdict(cls == "monster_army" and fell and not bad(flat), f"arm pull: taken {cls}, fell {bool(fell)}")
+
+
+def case_weak():
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain"), (0.6, "cmd -grabmain")]
+    path = motion("raggrab_weak", keys)
+    flat = run("weak", pre() + f";vr_mock_play {path};wait300;toggleconsole;quit")
+    cls, num = taken(flat)
+    rel = re.search(r"limb grab over \(let go\): \S+ \(\d+\) moving ([\d.]+) m/s at ([\d.]+) s into its stagger: it recovers", flat)
+    rec = num and re.search(rf"stagger: {num} recovered at ([\d.]+) s", flat)
+    gap = float(rec.group(1)) - float(rel.group(2)) if rel and rec else 99.0
+    fell = num and re.search(rf"stagger: {num} fell", flat)
+    afoot = "recovers from its stagger" in flat
+    verdict(cls and rel and rec and gap <= 0.5 and not fell and afoot and not bad(flat),
+            f"weak let-go: taken {cls}, let go at {rel.group(1) if rel else '?'} m/s, recovered {gap:.2f} s later, "
+            f"back in its animation {afoot}, fell {bool(fell)}")
+
+
+def pelvis_moves(flat):
+    """(vr_ragdoll_list's pelvis x y z, units) in order."""
+    return [tuple(float(x) for x in m) for m in
+            re.findall(r"ragdoll \d+ monster_\w+: .*? pelvis ([-\d.]+) ([-\d.]+) ([-\d.]+),", flat)]
+
+
+def level(a, b):
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
+
+
+def case_leg(hands):
+    keys = [at(0, "main", SHIN), at(0, "off", SHIN2 if hands == 2 else REST), (0.3, "cmd +grabmain")]
+    if hands == 2:
+        keys.append((0.3, "cmd +graboff"))
+    yank = (0.0, 0.35, 0.45)
+    keys += status(0.5)
+    keys += [at(0.8, "main", SHIN), at(1.0, "main", add(SHIN, yank))]
+    if hands == 2:
+        keys += [at(0.8, "off", SHIN2), at(1.0, "off", add(SHIN2, yank))]
+    keys += status(1.6)
+    swing = (-1.2, 0.3, 0.3)
+    keys += [at(1.8, "main", add(SHIN, yank)), at(2.1, "main", add(add(SHIN, yank), swing)), (2.1, "cmd -grabmain")]
+    if hands == 2:
+        keys += [at(1.8, "off", add(SHIN2, yank)), at(2.1, "off", add(add(SHIN2, yank), swing)), (2.1, "cmd -graboff")]
+    keys += status(4.0)
+    name = f"leg{hands}"
+    path = motion("raggrab_" + name, keys)
+    flat = run(name, pre() + f";vr_mock_play {path};wait500;toggleconsole;quit")
+    cls, num = taken(flat)
+    held = most_hands(flat)
+    fell = num and re.search(rf"stagger: {num} fell", flat)
+    pm = pelvis_moves(flat)
+    moved = level(pm[-1], pm[0]) if len(pm) >= 2 else 0.0
+    verdict(cls and fell and held == hands and moved >= 40 and not bad(flat),
+            f"leg grab {hands}H: taken {cls}, held by {held}, fell {bool(fell)}, thrown "
+            f"{moved:.0f} units")
+
+
+def case_lift():
+    keys = [at(0, "main", TORSO), at(0, "off", TORSO2), (0.3, "cmd +grabmain"), (0.3, "cmd +graboff")]
+    up = (0.0, 0.45, 0.1)
+    keys += status(0.5)
+    keys += [at(0.8, "main", TORSO), at(0.8, "off", TORSO2), at(1.1, "main", add(TORSO, up)), at(1.1, "off", add(TORSO2, up))]
+    keys += status(1.5)
+    swing = (1.2, 0.2, -0.2)
+    keys += [at(1.7, "main", add(TORSO, up)), at(1.7, "off", add(TORSO2, up)),
+             at(1.95, "main", add(add(TORSO, up), swing)), at(1.95, "off", add(add(TORSO2, up), swing)),
+             (1.95, "cmd -grabmain"), (1.95, "cmd -graboff")]
+    keys += status(4.0)
+    path = motion("raggrab_lift", keys)
+    flat = run("lift", pre() + f";vr_mock_play {path};wait500;toggleconsole;quit")
+    cls, num = taken(flat)
+    held = most_hands(flat)
+    pm = pelvis_moves(flat)
+    up_u = pm[1][2] - pm[0][2] if len(pm) >= 3 else -99.0
+    moved = level(pm[-1], pm[0]) if len(pm) >= 3 else 0.0
+    verdict(cls and held == 2 and up_u >= 15 and moved >= 40 and not bad(flat),
+            f"2H torso lift: taken {cls}, held by {held}, pelvis {up_u:.0f} up held, thrown "
+            f"{moved:.0f} units")
+
+
+def led(mon, name):
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", ARM),
+            at(2.0, "main", add(ARM, (0.7, 0.0, 0.0)))]
+    keys += status(0.75) + status(2.1)
+    path = motion("raggrab_" + name, keys)
+    flat = run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10") + f";vr_mock_play {path};wait200;-grabmain;wait5;"
+               "toggleconsole;quit")
+    cls, num = taken(flat)
+    pm = pelvis_moves(flat)
+    return cls, flat, level(pm[1], pm[0]) if len(pm) >= 2 else 0.0
+
+
+def case_knight():
+    g_cls, g_flat, g_st = led(GRUNT, "knight_grunt")
+    k_cls, k_flat, k_st = led(KNIGHT, "knight_knight")
+    ok = g_cls == "monster_army" and k_cls in ("monster_knight", "monster_hell_knight") and \
+        g_st >= 1.3 * max(k_st, 0.5) and not bad(g_flat) and not bad(k_flat)
+    verdict(ok, f"same pull: the grunt's pelvis led {g_st:.1f} units, the {k_cls}'s {k_st:.1f}")
+
+
+def case_free():
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain")]
+    path = motion("raggrab_free", keys)
+    flat = run("free", pre(extra="tune vr_foegrab_raggrab_free 1.5") + f";vr_mock_play {path};wait300;-grabmain;wait5;"
+               "toggleconsole;quit")
+    cls, num = taken(flat)
+    broke = re.search(r"breaks free after ([\d.]+) s held by a limb", flat)
+    afoot = "recovers from its stagger" in flat or "down already" in flat  # (its break-free: up again, or let go of on the floor)
+    verdict(cls and broke and 1.4 <= float(broke.group(1)) <= 1.7 and afoot and not bad(flat),
+            f"held still: broke free after {broke.group(1) if broke else '-'} s, back on its feet {afoot}")
+
+
+def case_off():
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain")]
+    path = motion("raggrab_off", keys)
+    flat = run("off", pre(extra="vr_foegrab_ragdoll 0") + f";vr_mock_play {path};wait100;-grabmain;wait5;toggleconsole;quit")
+    hold = "hand takes hold of monster_army" in flat
+    verdict(hold and "limb grab" not in flat and "stagger:" not in flat and not bad(flat),
+            f"off: the standing hold {hold}, no limb grab {'limb grab' not in flat}")
+
+
+def case_save():
+    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain"), (0.7, "cmd save raggrab_test"),
+            (0.9, "cmd load raggrab_test")]
+    path = motion("raggrab_save", keys)
+    flat = run("save", pre() + f";vr_mock_play {path};wait300;-grabmain;wait60;toggleconsole;quit")
+    cls, num = taken(flat)
+    after = flat[flat.find("a loaded game"):] if "a loaded game" in flat else ""
+    afoot = "recovers from its stagger" in after or "recovered" in after
+    verdict(cls and "a loaded game" in flat and afoot and not bad(flat),
+            f"saved and loaded mid-grab: taken {cls}, stands again after the load {afoot}")
+
+
+for c in CASES:
+    {"arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
+     "knight": case_knight, "free": case_free, "off": case_off, "save": case_save}[c]()
+TALLY.verdict()

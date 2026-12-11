@@ -28,6 +28,10 @@
 //   struggle    held while knocked down, its members with a struggle profile struggle (vr_mgroups.cpp
 //               struggleProfiles); their strength, speed and arm drive times struggle_strength, _speed, _arms,
 //               weaker as they are hurt (struggle_hurt 1)
+//   raggrab     a hand taking it by any limb (VR) makes it an active ragdoll held there (vr_foegrab_ragdoll);
+//               raggrab_weight: how heavy it feels (the hands' hold and its stance's give divided by it),
+//               raggrab_balance: its balance 0..1, raggrab_recover: how much harder a let-go must push it to
+//               stagger or topple it, raggrab_free: its break-free time times this (vr_foegrab_raggrab_free)
 
 defaults
 {
@@ -64,6 +68,11 @@ defaults
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group army // Grunts
@@ -101,6 +110,11 @@ group army // Grunts
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "1"
+    raggrab_balance "0.6"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group enforcer // Enforcers
@@ -138,6 +152,11 @@ group enforcer // Enforcers
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "1.15"
+    raggrab_balance "0.65"
+    raggrab_recover "1.1"
+    raggrab_free "1"
 }
 
 group knight // Knights
@@ -175,6 +194,11 @@ group knight // Knights
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "1.6"
+    raggrab_balance "0.8"
+    raggrab_recover "1.6"
+    raggrab_free "0.8"
 }
 
 group hknight // Death Knights
@@ -212,6 +236,11 @@ group hknight // Death Knights
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "2.2"
+    raggrab_balance "0.9"
+    raggrab_recover "2.2"
+    raggrab_free "0.6"
 }
 
 // The rare strong humanoids (the author, 2026-10-23: "you cannot just cheese it by turning it into a ragdoll"): the
@@ -252,6 +281,11 @@ group miniboss // Mini Bosses
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group eliteknight // Elite Knights
@@ -289,6 +323,11 @@ group eliteknight // Elite Knights
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "2.4"
+    raggrab_balance "0.95"
+    raggrab_recover "2.5"
+    raggrab_free "0.5"
 }
 
 group ogre // Ogres
@@ -326,6 +365,11 @@ group ogre // Ogres
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group zombie // Zombies
@@ -363,6 +407,11 @@ group zombie // Zombies
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group mummy // Mummies
@@ -400,6 +449,11 @@ group mummy // Mummies
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group dog // Rottweilers
@@ -437,6 +491,11 @@ group dog // Rottweilers
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group demon // Fiends
@@ -474,6 +533,11 @@ group demon // Fiends
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group shambler // Shamblers
@@ -511,6 +575,11 @@ group shambler // Shamblers
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group gremlin // Gremlins
@@ -548,6 +617,11 @@ group gremlin // Gremlins
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group skullwiz // Skull Wizards
@@ -585,6 +659,11 @@ group skullwiz // Skull Wizards
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group crawler // Spiders and Crawlers
@@ -622,6 +701,11 @@ group crawler // Spiders and Crawlers
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group giant // Giants
@@ -659,6 +743,11 @@ group giant // Giants
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group wizard // Scrags and Gargoyles
@@ -696,6 +785,11 @@ group wizard // Scrags and Gargoyles
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group shalrath // Vores
@@ -733,6 +827,11 @@ group shalrath // Vores
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group tarbaby // Spawns
@@ -770,6 +869,11 @@ group tarbaby // Spawns
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group fish // Fish and Eels
@@ -807,6 +911,11 @@ group fish // Fish and Eels
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group floater // Wraiths and Floaters
@@ -844,6 +953,11 @@ group floater // Wraiths and Floaters
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group machine // Machines
@@ -881,6 +995,11 @@ group machine // Machines
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group boss // Bosses
@@ -918,6 +1037,11 @@ group boss // Bosses
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }
 
 group other // Others
@@ -955,4 +1079,9 @@ group other // Others
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
+    raggrab "0"
+    raggrab_weight "1"
+    raggrab_balance "0.5"
+    raggrab_recover "1"
+    raggrab_free "1"
 }

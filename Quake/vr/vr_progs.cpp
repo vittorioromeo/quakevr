@@ -653,6 +653,7 @@ extern "C" void VR_OnProgsLoaded()
         b.foegrab.Throw           = findFunction("VR_FoeGrab_Throw");
         b.foegrab.HandOver        = findFunction("VR_FoeGrab_HandOver");
         b.foegrab.Manhandle       = findFunction("VR_FoeGrab_Manhandle");
+        b.foegrab.RagGrab         = findFunction("VR_FoeGrab_RagGrab");
         b.foegrab.BreakFree       = findFunction("VR_FoeGrab_BreakFree");
         b.foegrab.NeckSnap        = findFunction("VR_FoeGrab_NeckSnap");
         b.foegrab.Lift            = findFunction("VR_FoeGrab_Lift");

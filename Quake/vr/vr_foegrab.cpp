@@ -51,6 +51,7 @@
 #include "vr_modelcollide.hpp"
 #include "vr_progs.hpp"
 #include "vr_physics.hpp"
+#include "vr_ragactive.hpp"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_foegrab.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
@@ -107,6 +108,7 @@ enum class Why : int
     Thrown    = 4, // both hands threw it down (throwCheck)
     Lifted    = 5, // both hands lifted it off its feet (liftCheck)
     Snapped   = 6, // both hands snapped its neck (neckCheck)
+    Limb      = 7, // a hand took it by a limb: an active ragdoll held there (limbGrab, vr_foegrab_ragdoll)
 };
 constexpr double neckSampleStep = 0.008; // s: samples at most this often
 
@@ -1148,6 +1150,7 @@ int handOver(edict_t* player, edict_t* m, Holder& hd, float strength, float hert
                 why,
                 (bits & (1 << h))     ? "held on as a ragdoll"
                 : why == Why::Snapped ? "its neck snapped"
+                : why == Why::Limb    ? "taken by a limb by the other hand"
                                       : "thrown");
         if (bits & (1 << h))
         {
@@ -1157,6 +1160,7 @@ int handOver(edict_t* player, edict_t* m, Holder& hd, float strength, float hert
     transition(NUM_FOR_EDICT(player) - 1,
                lift                  ? Carry::Lifted
                : why == Why::Snapped ? Carry::Snapped
+               : why == Why::Limb    ? Carry::Limb
                                      : Carry::Thrown,
                why,
                m);
@@ -1209,6 +1213,141 @@ void manhandle(edict_t* player, Holder& hd, int h, edict_t* m)
                    hold);
     }
 }
+
+// A limb grab's group values (raggrab; its monster group's Limb Grab rows): how heavy it feels (the hands' hold divided
+// by it, its stance's give too), its balance, how much harder a let-go must push it, its break-free time's factor.
+struct LimbGroup
+{
+    float weight{1.f}, balance{0.5f}, recover{1.f}, free{1.f};
+};
+[[nodiscard]] LimbGroup limbGroupOf(edict_t* m)
+{
+    const int g = mgroups::groupOf(m);
+    LimbGroup l;
+    l.weight  = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabWeight).value, 0.1f, 10.f);
+    l.balance = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabBalance).value, 0.f, 1.f);
+    l.recover = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabRecover).value, 0.1f, 10.f);
+    l.free    = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabFree).value, 0.f, 10.f);
+    return l;
+}
+
+// Limb grabs (vr_foegrab_ragdoll; archive note ROUND28.md "grabragdoll"): hand `h` of `player` just took hold of `m`, a
+// living humanoid of a group whose Limb Grab is on, standing: it becomes an active ragdoll at once (QC
+// VR_FoeGrab_RagGrab: its knockdown's ragdoll made from the pose it is drawn in, a stagger begun where it stands, no
+// carry), held by that hand at the limb under it (handOver, a soft hold of vr_foegrab_raggrab_hold of its weight over
+// its group's Weight). Held, it keeps trying to stand (its stagger's balance: stepping after the hands,
+// ragdollLimbHeld), going over when pulled past it; let go of, its motion decides (limbRelease). It breaks free after
+// vr_foegrab_raggrab_free s times its group's (carryStep). True: taken so.
+bool limbGrab(edict_t* player, Holder& hd, int h, edict_t* m)
+{
+    const Hold& g = hd.holds[h];
+    if (vr_foegrab_ragdoll.value == 0.f || hd.carry != Carry::None || !g.active || g.pack || isTrainingDummy(m) ||
+        !mgroups::on(m, mgroups::Param::RagGrab) || !bindings().foegrab.RagGrab || !box3d::ragdollCanStagger(m))
+    {
+        return false;
+    }
+    const LimbGroup lg = limbGroupOf(m);
+    if (foegrabCallQc(bindings().foegrab.RagGrab, player, m, static_cast<float>(h), lg.balance, 0.f) < 1.f)
+    {
+        if (debug())
+        {
+            Con_Printf("foegrab: limb grab: %s (%d) can't be a ragdoll now: held standing\n",
+                       PR_GetString(m->v.classname),
+                       g.ent);
+        }
+        return false;
+    }
+    const float share = za::clamp(vr_foegrab_raggrab_hold.value, 0.f, 10.f) / lg.weight;
+    const float hertz = za::clamp(vr_foegrab_raggrab_hertz.value, 0.5f, 30.f);
+    const float lean  = za::clamp(vr_foegrab_raggrab_lean.value * (0.4f + lg.balance), 0.2f, 1.f);
+    (void)box3d::ragdollLimbGrab(m, share * box3d::ragdollWeight(m), hertz, lean);
+    const int num = NUM_FOR_EDICT(m);
+    if (handOver(player, m, hd, share, hertz, Why::Limb) == 0)
+    {
+        release(player, h, Why::Limb, "limb grab: no limb under the hand");
+        return true; // (its stagger goes on unheld: it recovers)
+    }
+    hd.breakAt = qcvm->time + za::max(vr_foegrab_raggrab_free.value, 0.f) * lg.free;
+    if (debug() || vr_knockdown_debug.value != 0.f)
+    {
+        Con_Printf(
+            "foegrab: limb grab: %s (%d) taken by the %s hand: an active ragdoll held there (%.0f N a hand, "
+            "balance %.2f, weight %.2fx), breaks free in %.1f s\n",
+            PR_GetString(m->v.classname),
+            num,
+            handName(h),
+            share * box3d::ragdollWeight(m),
+            lg.balance,
+            lg.weight,
+            hd.breakAt - qcvm->time);
+    }
+    return true;
+}
+
+// The other hand of a limb grab (hand `h` of `player`, its grip just closed, nothing living under it: the one it held
+// is its ragdoll now) joins the hold on the limb nearest it, as limbGrab's (a two-hand grab whose grips close in one
+// frame or a moment apart). True: it holds.
+bool limbJoin(edict_t* player, Holder& hd, int h)
+{
+    if (hd.carry != Carry::Limb || hd.carried <= 0 || hd.carried >= qcvm->num_edicts)
+    {
+        return false;
+    }
+    edict_t* m = EDICT_NUM(hd.carried);
+    if (m->free || m->v.health <= 0.f || box3d::ragdollHeld(player, h) == 1)
+    {
+        return false;
+    }
+    const float share = za::clamp(vr_foegrab_raggrab_hold.value, 0.f, 10.f) / limbGroupOf(m).weight;
+    const float hertz = za::clamp(vr_foegrab_raggrab_hertz.value, 0.5f, 30.f);
+    if (!box3d::ragdollHoldSoft(m, player, h, softReach, share * box3d::ragdollWeight(m), hertz, softStuck))
+    {
+        return false;
+    }
+    if (foegrabCallQc(bindings().foegrab.HandOver, player, m, static_cast<float>(h), 0.f, 0.f) < 1.f)
+    {
+        box3d::ragdollRelease(player, h, glm::vec3{0.f});
+        return false;
+    }
+    if (debug() || vr_knockdown_debug.value != 0.f)
+    {
+        Con_Printf("foegrab: limb grab: the %s hand joins the hold on %s (%d): held on as a ragdoll by 2 hands\n",
+                   handName(h),
+                   PR_GetString(m->v.classname),
+                   hd.carried);
+    }
+    return true;
+}
+
+// A limb grab let go of by every hand (carryStep): its body's motion decides (box3d ragdollLimbRelease): under
+// vr_foegrab_raggrab_weak m/s it recovers in vr_foegrab_raggrab_quick s; over vr_foegrab_raggrab_topple it goes over;
+// between, a shove's stagger along it. Both speeds times its group's Recover.
+void limbRelease(edict_t* m, const char* why)
+{
+    const LimbGroup    lg = limbGroupOf(m);
+    box3d::LimbRelease p;
+    p.weak            = za::max(vr_foegrab_raggrab_weak.value, 0.f) * lg.recover;
+    p.topple          = za::max(vr_foegrab_raggrab_topple.value, 0.f) * lg.recover;
+    p.quick           = za::max(vr_foegrab_raggrab_quick.value, 0.f);
+    p.push            = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
+    p.balance         = lg.balance;
+    float     speed   = 0.f;
+    const int outcome = box3d::ragdollLimbRelease(m, p, speed);
+    if (debug() || vr_knockdown_debug.value != 0.f)
+    {
+        const ragactive::State* a = box3d::activeState(NUM_FOR_EDICT(m));
+        Con_Printf("foegrab: limb grab over (%s): %s (%d) moving %.2f m/s at %.2f s into its stagger: %s\n",
+                   why,
+                   PR_GetString(m->v.classname),
+                   NUM_FOR_EDICT(m),
+                   speed,
+                   a ? qcvm->time - a->begun : 0.0,
+                   outcome == 1   ? "it recovers"
+                   : outcome == 2 ? "it staggers on"
+                   : outcome == 3 ? "it goes over"
+                                  : "down already");
+    }
+}
 } // namespace
 
 // The hands of player `c` holding the ragdoll handOver gave them (the QC's held field and the engine's hold), 0: none.
@@ -1241,16 +1380,22 @@ void breakFree(int c, edict_t* m)
             box3d::ragdollRelease(player, h, glm::vec3{0.f});
         }
     }
-    const int num = hd.carried;
-    transition(c, Carry::None, Why::BrokeFree, m);
-    breakFreeEffects(player, m);
+    const int  num  = hd.carried;
+    const bool limb = hd.carry == Carry::Limb;
     if (debug())
     {
-        Con_Printf("foegrab: %s (%d) breaks free after %.2f s lifted\n",
+        Con_Printf("foegrab: %s (%d) breaks free after %.2f s %s\n",
                    PR_GetString(m->v.classname),
                    num,
-                   qcvm->time - hd.carriedSince);
+                   qcvm->time - hd.carriedSince,
+                   limb ? "held by a limb" : "lifted");
     }
+    if (limb)
+    {
+        limbRelease(m, "it broke free");
+    }
+    transition(c, Carry::None, Why::BrokeFree, m);
+    breakFreeEffects(player, m);
 }
 
 // A leg pull's hold firming up (archive/ROUND22.md "Dragging by the legs"): pulled down, the hands still holding its
@@ -1336,6 +1481,10 @@ void carryStep(int c)
                        hd.carried,
                        qcvm->time - hd.carriedSince);
         }
+        if (hd.carry == Carry::Limb && m && !m->free)
+        {
+            limbRelease(m, "let go");
+        }
         transition(c, Carry::None, Why::Released, m);
         return;
     }
@@ -1344,6 +1493,23 @@ void carryStep(int c)
     {
         case Carry::LegDrag:
             legDragStep(c, m);
+            break;
+        case Carry::Limb:
+            if (m->v.health <= 0.f)
+            {
+                transition(c, Carry::Thrown, Why::Lost, m); // (killed in the hands: a body held)
+            }
+            else if (qcvm->time >= hd.breakAt)
+            {
+                breakFree(c, m);
+            }
+            else
+            {
+                // (Standing: its stance follows the hands; fallen, a knockdown held as any, struggling.)
+                const float give = za::max(vr_foegrab_raggrab_give.value, 0.f) / limbGroupOf(m).weight;
+                const float pin  = za::clamp(vr_foegrab_raggrab_pin.value * limbGroupOf(m).weight, 0.05f, 1.f);
+                (void)box3d::ragdollLimbHeld(m, give, pin);
+            }
             break;
         case Carry::Lifted:
             if (m->v.health <= 0.f)
@@ -3090,8 +3256,16 @@ void qvr::foegrab::preThink(edict_t* ent)
         }
         if (tryTake(ent, hd, h, *move))
         {
-            hd.owned[h] = true;
-            manhandle(ent, hd, h, EDICT_NUM(hd.holds[h].ent)); // (handed over: the grip the QC's again)
+            hd.owned[h]  = true;
+            edict_t* foe = EDICT_NUM(hd.holds[h].ent);
+            if (!limbGrab(ent, hd, h, foe)) // (handed over: the grip the QC's again)
+            {
+                manhandle(ent, hd, h, foe);
+            }
+        }
+        else
+        {
+            (void)limbJoin(ent, hd, h);
         }
     }
 

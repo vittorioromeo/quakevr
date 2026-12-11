@@ -39,7 +39,7 @@ TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
 CASES = sys.argv[2:] or ["dir"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")  # (git-ignored: quakevr/.gitignore)
 SCRATCH = os.path.join(TREE, "scratch")
-PRE = ("sv_random_seed 7;map vrfiringrange;wait30;god;notarget;developer 1;vr_foegrab_debug 1;vr_foegrab_leniency 6;"
+PRE = ("sv_random_seed 7;map vrfiringrange;wait30;god;notarget;developer 1;vr_foegrab_debug 1;vr_foegrab_ragdoll 0;vr_foegrab_leniency 6;"
        "vr_test_spawn 0;vr_test_spawn_dist 36;impulse 241;wait40" +
        (";" + os.environ["JUDO_EXTRA"] if os.environ.get("JUDO_EXTRA") else ""))  # (JUDO_EXTRA: more commands)
 
@@ -591,7 +591,7 @@ AD_HUMANOIDS = {227: "monster_army_grenade", 223: "monster_army_plasma", 211: "m
                 200: "monster_dknight", 225: "monster_dsergeant", 201: "monster_zombiek", 238: "monster_mummy",
                 206: "monster_skullwiz"}
 AD_PRE = ("sv_random_seed 7;skill 1;vr_campaign_native ad;wait30;map vrfiringrange;wait60;god;notarget;developer 1;vr_ad_everywhere 1;"
-          "vr_foegrab_debug 1;vr_foegrab_leniency 6;vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait40")
+          "vr_foegrab_debug 1;vr_foegrab_ragdoll 0;vr_foegrab_leniency 6;vr_test_spawn {mon};vr_test_spawn_dist 36;impulse 241;wait40")
 
 
 def head_target_motion(name, cls, dz, deg, dur, sign, axis="y", lift=False):

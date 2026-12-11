@@ -1489,6 +1489,112 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
     return 1;
 }
 
+namespace
+{
+// `ent`'s limb grab's stagger (raggrab), going; null: none.
+[[nodiscard]] RagdollBodies* limbGrabbed(edict_t* ent)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !rp->rig || !activeLiving(ent))
+    {
+        return nullptr;
+    }
+    const ragactive::State& a = rp->active;
+    return a.on && a.stagger.on && a.stagger.grabbed && a.stagger.outcome == ragactive::Outcome::Going ? rp : nullptr;
+}
+} // namespace
+
+bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !rp->active.on || !rp->active.stagger.on || rp->active.stagger.outcome != ragactive::Outcome::Going)
+    {
+        return false;
+    }
+    ragactive::Stagger& g = rp->active.stagger;
+    g.grabbed             = true;
+    g.heldUntil           = qcvm->time + 0.2;
+    g.grabForce           = za::max(force, 0.f);
+    g.grabHertz           = za::clamp(hertz, 0.5f, 30.f);
+    g.heldLean            = za::clamp(lean, 0.2f, 1.f);
+    return true;
+}
+
+bool ragdollLimbHeld(edict_t* ent, float give, float pin)
+{
+    RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return false;
+    }
+    ragactive::Stagger& g = rp->active.stagger;
+    g.heldUntil           = qcvm->time + 0.2; // (a frame or two's slack: renewed each frame it is held)
+    g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
+    g.heldLegs            = 0;
+    const int num         = NUM_FOR_EDICT(ent);
+    for (const World::RagdollGrab& h : world->ragdollGrabs)
+    {
+        for (int leg = 2; leg < 4 && h.num == num; leg++)
+        {
+            const auto& ch = rp->active.chain[static_cast<za::SizeT>(leg)];
+            g.heldLegs |= (h.part >= 0 && (h.part == ch[0] || h.part == ch[1])) ? (1 << leg) : 0;
+        }
+    }
+    // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of.)
+    g.pinFree = g.pinFree < 0.f ? rp->active.pin.force : g.pinFree;
+    if (g.pinFree > 0.f)
+    {
+        rp->active.pin.force = g.pinFree * za::clamp(pin, 0.05f, 1.f);
+    }
+    return true;
+}
+
+int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed)
+{
+    speed             = 0.f;
+    RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return 0;
+    }
+    RagdollBodies&    r = *rp;
+    ragactive::State& a = r.active;
+    // Its body's motion (level, m/s): its parts' momentum over its mass.
+    glm::vec3 momentum{0.f};
+    float     mass = 0.f;
+    for (int b = 0; b < r.count; b++)
+    {
+        if (partCut(r, b))
+        {
+            continue;
+        }
+        const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+        const float    m    = b3Body_GetMass(body);
+        momentum += glmv(b3Body_GetLinearVelocity(body)) * m;
+        mass += m;
+    }
+    const glm::vec3 vel{mass > 0.f ? momentum.x / mass : 0.f, mass > 0.f ? momentum.y / mass : 0.f, 0.f};
+    speed               = glm::length(vel);
+    a.stagger.heldUntil = -1.0;
+    if (a.stagger.pinFree > 0.f)
+    {
+        a.pin.force = a.stagger.pinFree;
+    }
+    a.stagger.pinFree = -1.f;
+    if (speed < za::max(p.weak, 0.f))
+    {
+        // (Let go gently: back into its animation in a moment, however it stands: its stagger's hand-back blends it.)
+        a.stagger.recoverAt = static_cast<float>(qcvm->time - a.begun) + za::max(p.quick, 0.f);
+        return 1;
+    }
+    const glm::vec3 dir     = vel / speed;
+    const bool      over    = speed >= za::max(p.topple, p.weak);
+    const float     push    = za::clamp(speed * za::max(p.push, 0.f), 0.1f, 2.f);
+    const float     reach   = speed * 0.25f * world->m2u; // (a quarter of a second's motion carried on: units)
+    const int       outcome = ragdollRestagger(ent, dir, push, za::clamp(p.balance, 0.f, 1.f), reach, 1.f, over);
+    return outcome == 1 ? 3 : outcome == 2 ? 2 : 0;
+}
+
 bool ragdollThrown(edict_t* ent, const glm::vec3& dir, const glm::vec3* palms, int count, float legsHold)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;

@@ -48,8 +48,18 @@ inline constexpr Tunable vr_foegrab_necksnap_cone{"vr_foegrab_necksnap_cone", "1
 inline constexpr Tunable vr_foegrab_necksnap_twist{"vr_foegrab_necksnap_twist", "140", tunableValue("140")};
 inline constexpr Tunable vr_foegrab_necksnap_friction{"vr_foegrab_necksnap_friction", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_foegrab_necksnap_tough{"vr_foegrab_necksnap_tough", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_foegrab_raggrab_hold{"vr_foegrab_raggrab_hold", "1.2", tunableValue("1.2")};
+inline constexpr Tunable vr_foegrab_raggrab_hertz{"vr_foegrab_raggrab_hertz", "8", tunableValue("8")};
+inline constexpr Tunable vr_foegrab_raggrab_pin{"vr_foegrab_raggrab_pin", "0.35", tunableValue("0.35")};
+inline constexpr Tunable vr_foegrab_raggrab_lean{"vr_foegrab_raggrab_lean", "0.7", tunableValue("0.7")};
+inline constexpr Tunable vr_foegrab_raggrab_give{"vr_foegrab_raggrab_give", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_foegrab_raggrab_weak{"vr_foegrab_raggrab_weak", "1", tunableValue("1")};
+inline constexpr Tunable vr_foegrab_raggrab_topple{"vr_foegrab_raggrab_topple", "2.5", tunableValue("2.5")};
+inline constexpr Tunable vr_foegrab_raggrab_quick{"vr_foegrab_raggrab_quick", "0.25", tunableValue("0.25")};
+inline constexpr Tunable vr_foegrab_raggrab_push{"vr_foegrab_raggrab_push", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_foegrab_raggrab_free{"vr_foegrab_raggrab_free", "4", tunableValue("4")};
 #else
-extern Tunable tunables[3527]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3537]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1205];
 inline constexpr Tunable& vr_foegrab_strength_small = tunables[1206];
 inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1207];
@@ -89,6 +99,16 @@ inline constexpr Tunable& vr_foegrab_necksnap_cone = tunables[1240];
 inline constexpr Tunable& vr_foegrab_necksnap_twist = tunables[1241];
 inline constexpr Tunable& vr_foegrab_necksnap_friction = tunables[1242];
 inline constexpr Tunable& vr_foegrab_necksnap_tough = tunables[1243];
+inline constexpr Tunable& vr_foegrab_raggrab_hold = tunables[1244];
+inline constexpr Tunable& vr_foegrab_raggrab_hertz = tunables[1245];
+inline constexpr Tunable& vr_foegrab_raggrab_pin = tunables[1246];
+inline constexpr Tunable& vr_foegrab_raggrab_lean = tunables[1247];
+inline constexpr Tunable& vr_foegrab_raggrab_give = tunables[1248];
+inline constexpr Tunable& vr_foegrab_raggrab_weak = tunables[1249];
+inline constexpr Tunable& vr_foegrab_raggrab_topple = tunables[1250];
+inline constexpr Tunable& vr_foegrab_raggrab_quick = tunables[1251];
+inline constexpr Tunable& vr_foegrab_raggrab_push = tunables[1252];
+inline constexpr Tunable& vr_foegrab_raggrab_free = tunables[1253];
 #endif
 
 } // namespace qvr

@@ -1417,6 +1417,11 @@ struct StaggerWork
     float     dip{}; // m: its pin let down now (staggerDip)
 };
 
+// Held by a limb (raggrab): one foot this share of its pelvis's height over the other, `staggerHeldFootTime` s, it goes
+// over (a leg yanked up, both lifted unevenly).
+constexpr float staggerHeldFootUp   = 0.35f;
+constexpr float staggerHeldFootTime = 0.12f;
+
 // Its base: its feet where they stand, the one stepping where it goes down.
 void staggerBase(StaggerWork& w, State& s, const Parts& p)
 {
@@ -1692,7 +1697,8 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 }
             }
         }
-        const float limit = za::clamp(vr_ragdoll_active_stagger_lean.value, 5.f, 80.f);
+        const float limit = za::clamp(vr_ragdoll_active_stagger_lean.value, 5.f, 80.f) *
+                            (g.grabbed && c.now < g.heldUntil ? za::clamp(g.heldLean, 0.2f, 1.f) : 1.f);
         const float speed = glm::length(level(glmv(b3Body_GetLinearVelocity(p.body[0]))));
         // (Past its lean a while, not stepping, or past twice it a moment: a step may still catch it; sagging, at once.)
         g.over            = g.lean > limit && g.stepLeg < 0 ? (g.over < 0.f ? t : g.over) : -1.f;
@@ -1704,7 +1710,17 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                            (g.dying && g.dieBy > 0.f && t > g.dieBy);
         // (Over on its lean only far past its limit, or a while past it: a beaten one goes on its steps' count, a
         // steady one takes catch steps; or sagging.)
-        const bool tips = g.giveAfter >= 0 ? tooFar : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
+        const bool tips0 = g.giveAfter >= 0 ? tooFar : (g.over >= 0.f && t - g.over >= staggerCatch * 3.f) || tooFar;
+        // (Held by a limb (raggrab): a foot the hold lifts off the floor (a leg's yank, a lift) a moment: it has lost
+        // its footing.)
+        bool footUp = false;
+        if (g.grabbed && c.now < g.heldUntil && limbWhole(s, p, 2) && limbWhole(s, p, 3))
+        {
+            const float gap = za::abs(limbEnd(s, p, 2).z - limbEnd(s, p, 3).z);
+            footUp          = gap > staggerHeldFootUp * g.height;
+        }
+        g.footUpSince   = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
+        const bool tips = tips0 || (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime);
         // No floor under it (backpedalled off a ledge, the top of stairs; archive/ROUND22.md, "No backpedalling on
         // air"): the floor under its pelvis vr_ragdoll_active_stagger_drop lower than where it stood, a moment: it goes
         // over, sure- footed or not (its pin would carry it on level, its feet stepping on air).
@@ -1771,7 +1787,9 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const float settleMost = za::clamp(vr_ragdoll_active_stagger_settle_time.value, 0.f, staggerMost) / g.pace;
         const bool  settled    = staggerShare(g, t) >= staggerSettleShare && (g.stepLeg < 0 || quick) &&
                                  g.lean < staggerSteady * g.pace && speed < settle;
-        const bool  ready      = g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost;
+        // (A limb grab's (raggrab): never while a hand holds it; let go, by its own steadiness or at its recoverAt.)
+        const bool held  = g.grabbed && c.now < g.heldUntil;
+        const bool ready = !held && (g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost);
         // (A two-handed gun's off hand going back for its grip (staggerGrip): handed back once it is on the grip, or
         // staggerGripWait past when it would have been: not with the hand still reaching (offhandreach).)
         g.readyAt           = ready ? (g.readyAt < 0.f ? t : g.readyAt) : -1.f;
@@ -1994,7 +2012,9 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
             g.hipAt[i]        = glm::vec3{hip.x, hip.y, footZ + g.hipOver[i] - w.dip - g.drop};
             g.hipSet[i]       = true;
         }
-        if (leg != g.stepLeg)
+        // (Not the leg a hand holds (raggrab): its foot anchored by its motion, a leg's yank could never take it
+        // off the floor.)
+        if (leg != g.stepLeg && !(g.grabbed && c.now < g.heldUntil && (g.heldLegs & (1 << leg)) != 0))
         {
             // (Its foot held where it was put down, its level motion worked off, while it is down and its leg reaches
             // it: the pin's carry swings the leg out over it till it steps (staggerReachStep), no glide. Past its

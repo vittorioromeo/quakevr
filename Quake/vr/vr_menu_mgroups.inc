@@ -109,6 +109,24 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      "How far a blade stuck in it throws it about: a stab's stagger (how long, how far off balance), how hard the blade moves its "
      "ragdoll, and whether walking away drags it. 1: lifted and carried on the blade. 0.4: thrown off balance only by a deep two-handed stab. "
      "A little: staggered a moment, standing on. 0: never."},
+    {"Limb Grab",
+     MgroupToggle,
+     "In VR, a hand taking it by any limb (an arm, a leg, its torso) makes it an active ragdoll held there: it keeps "
+     "trying to stand while you pull and push it, and goes over when pulled too far (Holding Enemies > Grab Limbs "
+     "as Ragdolls). On for grunts, enforcers, knights and death knights."},
+    {"Limb Grab: Weight",
+     MgroupTimes,
+     "How heavy it feels held by a limb: your hands' hold on it and how readily its feet follow your pull, divided by "
+     "this. A knight 1.6, a death knight 2.2."},
+    {"Limb Grab: Balance",
+     MgroupChance,
+     "How steady it stands held by a limb and when you let it go: 1 hard to unbalance, 0 easily over."},
+    {"Limb Grab: Recover",
+     MgroupTimes,
+     "Let go of, how much faster it must be moving to stagger or go over (else it recovers at once): times this."},
+    {"Limb Grab: Break Free",
+     MgroupTimes,
+     "Held by a limb, it breaks free after Holding Enemies > Limb Grab Break Free times this."},
 };
 
 [[nodiscard]] Item mgroupItem(int g, mgroups::Param p, const char* label)
@@ -174,6 +192,10 @@ template <int G>
         if (p == static_cast<int>(mgroups::Param::Struggle))
         {
             items.pushBack(header("Struggle"));
+        }
+        if (p == static_cast<int>(mgroups::Param::RagGrab))
+        {
+            items.pushBack(header("Limb Grab"));
         }
         items.pushBack(mgroupItem(G, static_cast<mgroups::Param>(p), mgroupParamRows[p].label));
     }
