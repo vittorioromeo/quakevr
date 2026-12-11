@@ -2822,6 +2822,68 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
 
+## grassunder: no grass blades poking up through floors, bridges or walls over the turf (branch agent/grassunder, 2026-12-11)
+
+- His words: grass spawning under other brushes pops its blades out (vrstart's wooden hut and bridges). Now a blade is
+  grown only with room over it: from 1 unit over its root (COVER_START), neither its line straight up along the floor's
+  normal for `vr_grass_cover` (1) of its height nor its line up there and out the way it splays by `vr_grass_cover_lean`
+  (0.25) of its height meets the world's hull 0 or a static brush model's. Tufts and grout weeds alike, kelp too (a pier
+  over the water). Props and other entities are never looked at: grass still grows under them.
+- Static brush models (`indexCovers`, once a build on the main thread): the entity lump's func_wall, func_illusionary,
+  func_door, func_door_secret, func_episodegate and func_bossgate with a `*N` model and no origin of their own (rotating
+  brushes are built round theirs), at the map's own placement (a door: where the map puts it), their bounds over the
+  grass's; traced from the submodel's hull 0 head node in the world's hull 0. Triggers, trains, plats and func_water are
+  not covers.
+- Cost: a tuft's box round all its blades' lines is walked down hull 0 once (`hullBoxNode`): in one open leaf and clear
+  of the covers' bounds, its blades need no lines (most turf); else each blade's two lines are traced from the node the
+  box straddles, not from the head (exact: the same blades). vrstart's whole map grown single-threaded (vr_grass_info,
+  developer 1; same build, cover 0/1 interleaved x3-4): 206-221 ms -> 263-293 ms (+~60 ms, +28%; the naive per-blade
+  traces from the head were +160 ms). The streamed chunks grow on the job pool, so a load's share is that over the cores.
+  vrstart leaves out 2707 of 243670 blades, e1m3 1602, start 133.
+- Both tunables are in the build's shape (changing one rebuilds the grass); rows on the grass tunables page
+  ("Cover: Room Over Blades", "Cover: Splay Room").
+- Tests: vr_grass_test now also loads vrstart (between start and e1m7) and checks on every map that no kept blade has
+  anything straight over it within 0.95 of its height (world or covers), and that vrstart leaves out at least 1500
+  (`COVER_TEST_LEAST`). 89/6: the 6 are e1m3's three bend checks ("the blade at the feet bends", "lies crushed", "the
+  blast's ring bends", each map visit), which fail the same with `vr_grass_cover 0` (not this change).
+  vr_grass_marks_test's "Grout height x2" no longer wants exactly the same weeds: doubled weeds need twice the room, so
+  start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
+- Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
+  after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+
+## bodysink: the body no longer sinks into the cracks between planks (branch agent/bodysink, 2026-12-11)
+
+- His flat note vrstart_2026-12-11_13-45-59 (full body, looking down on the bridge, also in the hut): "the player's body
+  sink[s] down and the head float[s] up". Cause: the legs' ground rays (vr_avatar_legs.cpp `sampleGround`: the body's
+  middle and each foot) are single vertical lines. vrstart's decks are planks 1 to 1.5 units apart; a ray through a crack
+  found the abutment or a beam under the deck (18 units down by the bridge's east end), the foot's ground went there
+  (clamped to 0.38 of the leg) and the pelvis solver (`gait.terrainDrop`) lowered the trunk about 12 units to reach it.
+  Flat-screen the eye rides that drop (`terrainDropZ`, VR_FlatViewDrop), so the view sat in the chest over folded legs
+  (knees 120-170 degrees, a foot 9 units into the crack); in a headset the eye stays and the trunk sat 12 units under it.
+- Now: when the middle ray finds nothing, or lands more than 1.5 units under the floor it is checked against (the box's
+  floor for the middle, the feet's reference for a foot), `sampleGround` also casts rays 4 units either side along x and
+  along y (half a foot's length). If both rays of a pair find floors within 3 units of each other and both higher than the
+  middle ray's by 1.5, that floor is the ground (a crack is narrower than a foot). A step's edge (the two sides at
+  different heights), a slope (one side lower) and holes wider than 8 units keep the middle ray's hit. Level floors cost no
+  extra rays. Constants `crackSpan`, `crackLevel`, `crackDepth` beside it.
+- Test: `vr_body_plank_test [verbose]` (vr_avatar_planktest.cpp; `Misc/quakevr/body_plank_test.sh <tree> [verbose]`,
+  flat and the VR mock) on vrstart. It stands still at 44 spots: the terrace's flat stone (the control), the bridge's east
+  end where he stood, the bridge's middle facing along and across the planks, and the hut. Spots are 0.9-1.4 units apart so
+  some land on cracks. Each group is held to the control: the drop (terrainDropZ), the feet over the box's floor, the knee
+  bend (+20 deg) and the eye over the pelvis (+2). The box is set where a hull trace lands it on the deck: a box placed
+  even a unit above the floor stays hovering after setpos, and the body then drops to reach the floor. Before (drawn
+  through the cracks): flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye 48 over the pelvis vs 26), VR 10/7. After: 17/0
+  in both, every group drop 0.
+- Two smaller sinks found by the same test, also fixed (updateGait):
+  - The bridge's arched planks step about 1.1 units each. On a level middle (`flatCenter`), the pelvis now ignores a foot
+    or middle less than `flatStepIgnore` (2 units) under the box's floor. Before, it dropped 2.6 (the 1.1 plus `rawDrop`'s
+    0.06 leg), which bent the knees 80 deg standing at his spot. Stairs (risers 8+) still drop as before.
+  - In a headset, cl.onground is 0 while standing still, so `vrFloorOff` (the calibrated floor's up to 2 units over the
+    plane) never applied. That gap read as a drop on every level floor: the pelvis sat 3.5 units low with the knees bent.
+    The offset now also applies while `gait.ikGrounded` (from the last frame).
+- Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
+  it in a group without <initializer_list>.
+
 ## perfnight_quest: the Quest 3 measured in 12 scenes; the carved world's draws fixed; the reserve's first growths out of play (branch agent/perfnight_quest, 2026-12-11)
 
 Release APKs, Quest 3 worn-equivalent (prox_close; boundary off in developer settings: no Guardian dialog), 72 Hz,
