@@ -22,6 +22,7 @@
 #include "vr_handpose.hpp"
 #include "vr_hand.hpp"
 #include "vr_axestick.hpp"
+#include "vr_drill.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -213,6 +214,25 @@ void makeShape(int h, const glm::vec3& rot, const glm::vec3& muzzle)
     if (modelcollide::weaponShape(h, rot, model) && !model.empty())
     {
         out.emplaceBackRange(model.data(), za::min<za::SizeT>(static_cast<za::SizeT>(gunModelPoints), model.size()));
+        // A drill boring (drill::bitInHole): its bit's points dropped, so the bit goes into its hole (the housing
+        // behind it still held out of the wall). In a headset the muzzle's ray (the hand to the pilot's tip, the hole's
+        // axis) still holds it; flat, the rays come from the eyes, which a narrow hole hides its axis from: the
+        // muzzle's dropped too (2026-12-11: the flat drill held at the face, eased aside, its hole bored beside it).
+        const float len = glm::length(muzzle);
+        if (const float bit = len > 1.f ? drill::bitInHole(h, len) : 0.f; bit > 0.f)
+        {
+            const glm::vec3 way  = muzzle / len;
+            const float     from = len - bit - 0.5f;           // (the bit's back, a little behind it)
+            za::SizeT       kept = flatplay::active() ? 1 : 2; // (the hand; in a headset the muzzle too)
+            for (za::SizeT i = 2; i < out.size(); i++)
+            {
+                if (glm::dot(out[i], way) < from)
+                {
+                    out[kept++] = out[i];
+                }
+            }
+            out.resize(kept);
+        }
         return;
     }
     for (int k = 1; k < gunLinePoints - 1; k++)

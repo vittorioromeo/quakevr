@@ -35,6 +35,11 @@ struct BitStep
 // The bit's widest step's radius as drawn (world units): what its grind of a foe's body sweeps (Quake/game/vr_chainsaw.cpp).
 [[nodiscard]] float bitRadius(float handToTip);
 
+// The client: the local `hand`'s drill boring (its flags' bore bit, or a moment after it last was): its bit's length
+// (world units; `handToTip` the hand to its muzzle), else 0. The walls' hold then lets its bit into its hole
+// (vr_handpose.cpp makeShape: the bit's points dropped, the housing behind it still held out of the wall).
+[[nodiscard]] float bitInHole(int hand, float handToTip);
+
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats
 {

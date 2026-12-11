@@ -53,6 +53,8 @@ constexpr int   maxPlayers      = 64;    // the bores kept (players past it grin
 constexpr float lineMostMetres  = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
 constexpr float newBoreDot      = 0.94f; // the bit turned further than this off a hole's axis: a new hole
 constexpr float holeMouthBehind = 1.f;   // units the carve starts out of the wall (a clean mouth)
+constexpr float rimSlack = 0.5f; // units past the hole's widest ring a bit's line still meets its rim (else: a new hole)
+constexpr float boreLatch = 0.5f; // bitInHole: seconds the bit stays let into its hole after it last bored (a let-up)
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
@@ -88,6 +90,7 @@ float  remoteDue[maxPlayers][2]{};    // seat-shared: the other players' drills'
 double debrisTime          = -1.0;    // seat-shared: the client time of the last debris frame
 const qmodel_t* drillModel = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
 Stats           counts;               // seat-shared: the bores' and grinds' counts (vr_drill_test)
+double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands' drills were last seen boring (bitInHole)
 
 [[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
 {
@@ -200,7 +203,16 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const float     widest  = steps[stepCount - 1].radius * k * scale;
     const float     along   = b.active ? glm::dot(at - b.entry, b.dir) : 0.f;
     const glm::vec3 offAxis = b.active ? (at - b.entry) - b.dir * along : glm::vec3{0.f};
-    if (!b.active || glm::dot(dir, b.dir) < newBoreDot || glm::length(offAxis) > widest + 2.f || along < -2.f)
+    // (Off the axis past the widest ring, the line meets the wall beside the hole, not in it: a new hole where the bit
+    // is. With 2 units of slack, a flat drill eased 5 units aside as it neared the wall bored the hole beside it
+    // deeper and deeper, never in it, 2026-12-11. While only the pilot has cut, the hole follows the bit off the
+    // pilot's ring: a flat drill settling as it bores (the walls' hold let go, bitInHole) left its hole's axis 2.7
+    // units off the bit, which went through the narrower steps' wall.)
+    const float pilot   = steps[0].radius * k * scale;
+    const bool  shallow = b.depth < steps[1].from * k;
+    const float off     = glm::length(offAxis);
+    if (!b.active || glm::dot(dir, b.dir) < newBoreDot || off > widest + rimSlack ||
+        (shallow && off > pilot + rimSlack) || along < -2.f)
     {
         if (vr_debug_chainsaw.value)
         {
@@ -325,6 +337,32 @@ float unitsPerModelUnit(float handToTip)
 float bitRadius(float handToTip)
 {
     return steps[stepCount - 1].radius * unitsPerModelUnit(handToTip);
+}
+
+float bitInHole(int hand, float handToTip)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return 0.f;
+    }
+    const view::ViewEntity* ve = view::heldWeapon(hand);
+    if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
+    {
+        boreSeen[hand] = -1e9;
+        return 0.f;
+    }
+    const double now   = cl.time;
+    const int    flags = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
+    if (flags & flagBore)
+    {
+        boreSeen[hand] = now;
+    }
+    else if (now < boreSeen[hand] || now - boreSeen[hand] > static_cast<double>(boreLatch))
+    {
+        boreSeen[hand] = -1e9; // (a map's or a load's clock gone back: forgotten)
+        return 0.f;
+    }
+    return za::min(steps[stepCount - 1].to * unitsPerModelUnit(handToTip), handToTip);
 }
 
 Stats& stats()
