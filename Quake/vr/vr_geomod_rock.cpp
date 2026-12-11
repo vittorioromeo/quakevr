@@ -405,4 +405,14 @@ texture_t* rockTexture(const char* name)
     return nullptr;
 }
 
+void prepareRock()
+{
+    if (vr_geomod.value == 0.f)
+    {
+        return; // (carving turned on later: each made at its first piece, as before)
+    }
+    (void)rockTexture(rockName);
+    (void)rockTexture(coreName);
+}
+
 } // namespace qvr::geomod

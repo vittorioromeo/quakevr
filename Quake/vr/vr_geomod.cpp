@@ -1596,8 +1596,9 @@ struct Staged
     za::Vector<int>                        ids; // made so far (hidden)
     brushes::Journal                       log; // ... as made (the record's)
     int                                    bedrock{0}, frames{0};
-    int                                    waits{0}; // frames the made pieces waited for their slots (geomodquest)
-    double                                 ms{0.0};  // the main thread's time in it
+    int                                    waits{0};      // frames the made pieces waited for their slots (geomodquest)
+    double                                 waitFrom{0.0}; // ... since (Sys_DoubleTime: geomodcutpool)
+    double                                 ms{0.0};       // the main thread's time in it
 };
 Staged staged; // seat-shared: the server's promote (one world)
 
@@ -1750,13 +1751,14 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     {
         if (!brushes::ready(id))
         {
-            if (budgetMs < 1e9 && ++g.waits <= 72)
+            g.waitFrom = g.waitFrom > 0.0 ? g.waitFrom : Sys_DoubleTime();
+            if (budgetMs < 1e9 && (++g.waits <= 72 || Sys_DoubleTime() - g.waitFrom < 1.0)) // (geomodcutpool: and a second)
             {
                 g.ms += (Sys_DoubleTime() - t0) * 1000.0;
                 ++g.frames;
                 return false;
             }
-            brushes::settle();
+            brushes::settle(g.ids); // (its own pieces: geomodcutpool)
             break;
         }
     }
