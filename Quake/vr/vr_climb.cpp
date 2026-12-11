@@ -1509,7 +1509,27 @@ struct Grip
     bool      rope{false};
     float     ropeS{0.f}, ropeD{0.f};
     glm::vec3 grabVel{0.f}; // the body's velocity as it took hold (the rope's first swing)
+    // (climbmomentum, vr_climb_push) Taken by a hand (or its weapon) pushed down onto the top, not by the grip: held
+    // while the hand stays down on it (it lets go once the controller rises vr_climbpush_lift over the top:
+    // pushLifted); the grip pressed on it with an empty hand makes it a hold as any.
+    bool  support{false};
+    float pushZ{0.f}; // (support) how far over the top the controller lets go: where it was as it took hold (in it: <
+                      // 0; a weapon's hand held over it: > 0) and vr_climbpush_lift
 };
+
+// (climbmomentum) A hold just taken (gripTaken, takeHold): by a push (`push`, the controller at `trackedZ`) or the
+// grip. A push's press is not the hold's: the QC keeps seeing the grip (a weapon's hand may hold it).
+void supportTaken(Grip& g, bool push, float trackedZ)
+{
+    g.support = push;
+    g.pushZ   = push ? za::min(trackedZ - g.ledge.top, za::max(0.f, vr_climbpush_reach.value)) +
+                           za::max(0.f, vr_climbpush_lift.value)
+                     : 0.f;
+    if (push)
+    {
+        g.owned = false;
+    }
+}
 
 // The climber's phase (design review 8). Which hands hold is each grip's `active`: hanging and slipping hold with one
 // hand or both, free and mantling with neither. Only transition() changes it; the frame functions switch on it.
@@ -1613,6 +1633,13 @@ struct Climber
     bool   flatCrouchWas{false}; // (ropes13) crouch held last frame on a monkey traverse (a press drops him)
     float  flatShoulderUp{flatShoulderAfresh}; // (ropeclimb3c) flatRopeShoulderUp's eased shoulders over the origin
     float  flatGripS0{0.f}; // (ropeclimb3c) the grip points' first (flatGripPast): along the rope from its top
+    // (climbmomentum) The body's place at the hang's last frames (notePull), for a release's fling (peakPull).
+    static constexpr int pullSamples = 64; // (0.44 s at 144 Hz: past vr_climbfling_window's most)
+    glm::vec3            pullAt[pullSamples]{};
+    double               pullTime[pullSamples]{};
+    int                  pullCount{0}, pullNext{0};
+    bool                 flingRising{false}; // (vr_climb_debug) a fling up: its apex printed once it falls
+    float                flingFromZ{0.f};
     // Hanging or slipping: holding on with one hand or both.
     bool hanging() const
     {
@@ -1697,6 +1724,35 @@ Climber climbers[MAX_SCOREBOARD];
 [[nodiscard]] bool handEmpty(edict_t* ent, const VrMove* move, int h)
 {
     return handBusy(ent, move, h) == nullptr;
+}
+
+// (climbmomentum) vr_climb_push: a hand pushed down onto a ledge's top holds it (Grip::support); vr_climb_momentum: a
+// release keeps the pull's peak (fallFlung). Off: the old climb exactly.
+[[nodiscard]] bool pushOn()
+{
+    return vr_climb_push.value != 0.f;
+}
+
+[[nodiscard]] bool momentumOn()
+{
+    return vr_climb_momentum.value != 0.f;
+}
+
+// Whether hand `h` of `ent` may push on a top by what it holds (vr_climbpush_items: 1 nothing, 2 a weapon, 4 anything
+// else). The headset's hands only (flat-screen play has its own mantle).
+[[nodiscard]] bool pushHand(edict_t* ent, int h)
+{
+    if (!pushOn() || hull::isFlat(ent))
+    {
+        return false;
+    }
+    const int   items = static_cast<int>(vr_climbpush_items.value);
+    const char* busy  = handBusy(ent, nullptr, h);
+    if (!busy)
+    {
+        return (items & 1) != 0;
+    }
+    return (items & (ZA_STRCMP(busy, "a weapon") == 0 || ZA_STRCMP(busy, "its weapon") == 0 ? 2 : 4)) != 0;
 }
 
 constexpr double noFreeHandHintEvery = 2.0; // (climbhands) seconds between two "no free hand" hints
@@ -1984,6 +2040,8 @@ void hangGripOf(const Grip& g, pmove::HangGrip& hg)
     {
         hg.depth[s] = depthAt(g, pmove::mantleSides[s]);
     }
+    hg.support = g.support; // (climbmomentum: a push's hold lets go as its hand lifts off, not by the grip)
+    hg.pushZ   = g.pushZ;
     hg.missed  = g.missed;
     hg.missAge = g.missAge;
     setVec(hg.missOrigin, g.missOrigin);
@@ -2678,6 +2736,8 @@ float holdLedge(Grip& g, const Ledge& found)
 {
     const Ledge* const ledge = &found;
     g.missed                 = false;
+    g.support                = false; // (a push's: supportTaken, after)
+    g.pushZ                  = 0.f;
     g.hold = g.lastHold = ledge->hold;
     g.ledge             = *ledge;
     g.entNum            = ledge->ent ? NUM_FOR_EDICT(ledge->ent) : 0;
@@ -2865,9 +2925,40 @@ struct TakeTry
     float               retryAge{-1.f};                 // ... since this long
     bool                atHolster{false};               // (refused: why)
     bool                lenient{false}, tracked{false}; // (found: how)
+    bool                push{false}; // (found: by a hand pushed down onto its top, not the grip: Grip::support)
     LenientStats        st;
     za::Optional<Ledge> ledge;
 };
+
+// (climbmomentum, vr_climb_push) Whether hand `h` of `move` is coming down onto a top it may push on: not gripping, a
+// hand that may (r.pushHands), moving down at vr_climbpush_speed at least, the controller between
+// vr_climbpush_low under the eyes (and a touch more) and vr_climbpush_high over them; not swimming (the water's edge:
+// pmove's water climb).
+[[nodiscard]] bool pushComing(const climb::TakeRules& r, const VrMove& move, int h, bool pressed, bool swimming)
+{
+    if (pressed || swimming || !r.pushHands[h])
+    {
+        return false;
+    }
+    const VrHandMove& m     = move.hands[h];
+    const float       eyes  = move.headPos.z;
+    const float       reach = za::max(0.f, vr_climbpush_reach.value); // (the hand or its weapon over the top or in it)
+    return m.vel.z <= -za::max(0.f, vr_climbpush_speed.value) &&
+           m.tracked.z <= eyes + vr_climbpush_high.value + reach && m.tracked.z >= eyes - vr_climbpush_low.value - reach;
+}
+
+// (climbmomentum) Whether `ledge`, found for hand `h` coming down, is one it pushes on: the controller over its top (in
+// from the hold, not in front of the face under the lip) and down at it or in it (or what it holds stopped on it: the
+// drawn hand held up out of the level, handpose's wall push), the top within the eyes' band.
+[[nodiscard]] bool pushesOn(const Ledge& ledge, const VrMove& move, int h)
+{
+    const glm::vec3 own = move.hands[h].tracked;
+    const float out = glm::dot(glm::vec2{own.x - ledge.hold.x, own.y - ledge.hold.y}, glm::vec2{ledge.out.x, ledge.out.y});
+    const float eyes    = move.headPos.z;
+    const bool  stopped = move.hands[h].pos.z - own.z >= 1.f; // (a weapon on the top: the hand held over it)
+    return !ledge.rope && out <= holdInset && (own.z <= ledge.top + 1.f || stopped) &&
+           eyes - ledge.top <= vr_climbpush_low.value && ledge.top - eyes <= vr_climbpush_high.value;
+}
 
 // The take of hand `h` of `move` (its places the body's at s.origin) over `dt`, on the rules `r` and the press memory
 // `mem`; `active` its grip holds, `otherActive` the other's, `mantling`, `air` (a walking player off the ground, not
@@ -2889,10 +2980,13 @@ struct TakeTry
     bool                    otherActive,
     bool                    mantling,
     bool                    air,
-    bool                    grounded)
+    bool                    grounded,
+    bool                    swimming)
 {
     TakeTry    t;
     const bool pressed = (move.vrBits0 & grabBit[h]) != 0;
+    // (climbmomentum) A hand coming down onto a top it may push on looks every move it does, without the grip.
+    const bool coming  = !active && !mantling && r.enabled && pushComing(r, move, h, pressed, swimming);
     t.edge             = pressed && !mem.pressedLast[h];
     mem.pressedLast[h] = pressed;
     const bool inAir   = air && !otherActive; // (midAir's)
@@ -2907,6 +3001,36 @@ struct TakeTry
     t.retry            = mem.missAge[h] >= 0.f;
     t.retryAge         = mem.missAge[h];
     const bool tracked = (move.buttons & protocol::QVR_BUTTON_HANDSTRACKED) != 0;
+    if (coming && tracked && !(t.edge || t.retry))
+    {
+        // (climbmomentum) Quietly: no buzz, no print, no keeping on looking when it finds nothing (the next move looks
+        // again while it still comes down).
+        const int hotspot = move.hotspots[h];
+        if (r.noGrabLeft > 0.f || hotspot >= 32 || ((r.holster[otherActive ? 1 : 0] >> hotspot) & 1u) != 0u ||
+            (!otherActive && r.tired))
+        {
+            return t;
+        }
+        bool                lenient = false, fromController = false;
+        const float         propLow = s.feet + r.minHeight;
+        za::Optional<Ledge> found   = gripHold(s,
+                                               move,
+                                               h,
+                                               r.leniency + za::max(0.f, vr_climbpush_reach.value),
+                                               propLow,
+                                               lenient,
+                                               fromController,
+                                               &t.st);
+        if (found && pushesOn(*found, move, h))
+        {
+            t.what    = Take::found;
+            t.push    = true;
+            t.lenient = lenient;
+            t.tracked = fromController;
+            t.ledge   = found;
+        }
+        return t;
+    }
     if (!r.enabled || !tracked || !(t.edge || t.retry) || active || mantling)
     {
         return t;
@@ -2978,6 +3102,10 @@ struct TakeTry
     r.mantleTime   = box.mantleTime;
     r.mantleHeight = box.mantleHeight;
     r.mantleSlope  = box.mantleSlope;
+    for (int h = 0; h < 2; h++)
+    {
+        r.pushHands[h] = pushHand(ent, h); // (climbmomentum)
+    }
     return r;
 }
 
@@ -3043,10 +3171,16 @@ bool takeDone(edict_t* ent, Climber& c, const VrMove& move, int h, const TakeTry
         }
         return false;
     }
-    const char* how = t.lenient   ? (t.tracked ? ", lenient, from the controller" : ", lenient")
+    const char* how = t.push      ? ", pushing down on it"
+                      : t.lenient ? (t.tracked ? ", lenient, from the controller" : ", lenient")
                       : t.tracked ? ", from the controller"
                                   : "";
     takeHold(ent, c, &move, h, t.ledge, hanging, how, t.retry ? t.retryAge : -1.f);
+    supportTaken(c.grips[h], t.push, move.hands[h].tracked.z);
+    if (debug() && t.push)
+    {
+        Con_Printf("climb: %s hand pushes at %.2f s (lets go %.1f over the top)\n", handName(h), time, c.grips[h].pushZ);
+    }
     return true;
 }
 
@@ -3062,7 +3196,15 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
         g.owned = false;
     }
 
-    if (g.active && (!pressed || !handEmpty(ent, move, h)))
+    if (g.active && g.support && pressed && handEmpty(ent, move, h))
+    {
+        g.support = false; // (climbmomentum: the grip closes on the top it pushed on, a hold as any from now)
+        g.owned   = true;
+    }
+    // (climbmomentum) A push's hold: held while the hand stays down on the top (and may push: what it holds, the switch).
+    const bool supportKept = g.active && g.support && move && pushHand(ent, h) &&
+                             move->hands[h].tracked.z <= topNow(g) + g.pushZ;
+    if (g.active && (g.support ? !supportKept : (!pressed || !handEmpty(ent, move, h))))
     {
         g.active = false;
         if (debug())
@@ -3101,7 +3243,8 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
                                     c.grips[1 - h].active,
                                     c.phase == Phase::Mantling,
                                     air,
-                                    (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0);
+                                    (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0,
+                                    ent->v.waterlevel >= 2.f);
     (void)takeDone(ent, c, *move, h, t, time, traces0, t0);
 }
 
@@ -3117,6 +3260,7 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
         m.hands[h].pos      = o + glm::vec3{in.hands[h][0], in.hands[h][1], in.hands[h][2]};
         m.hands[h].tracked  = o + glm::vec3{in.tracked[h][0], in.tracked[h][1], in.tracked[h][2]};
         m.hands[h].throwVel = glm::vec3{in.throwVel[h][0], in.throwVel[h][1], in.throwVel[h][2]};
+        m.hands[h].vel      = glm::vec3{in.handVel[h][0], in.handVel[h][1], in.handVel[h][2]}; // (a push's: pushComing)
         m.hotspots[h]       = static_cast<za::U8>(in.hotspots[h]);
         m.vrBits0           = static_cast<za::U16>(m.vrBits0 | ((in.grabs & (1 << h)) ? grabBit[h] : 0));
     }
@@ -3174,11 +3318,78 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
 }
 
 // Let go of everything: the fall, flung by the hands' release.
+// (climbmomentum) The frame's start: the hanging body's place kept (peakPull); not hanging, none.
+void notePull(Climber& c, const glm::vec3& origin, double time)
+{
+    if (!c.hanging())
+    {
+        c.pullCount = 0;
+        return;
+    }
+    c.pullAt[c.pullNext]   = origin;
+    c.pullTime[c.pullNext] = time;
+    c.pullNext             = (c.pullNext + 1) % Climber::pullSamples;
+    c.pullCount            = za::min(c.pullCount + 1, Climber::pullSamples);
+}
+
+// (climbmomentum) The body's pull at its peak over the last vr_climbfling_window seconds (to `now`, its place there
+// the newest): of its velocities from frame to frame, the one rising fastest; none rising, the fastest.
+[[nodiscard]] glm::vec3 peakPull(const Climber& c, const glm::vec3& now, double time)
+{
+    constexpr int n      = Climber::pullSamples;
+    const double  window = za::clamp(vr_climbfling_window.value, 0.f, 1.f);
+    glm::vec3     best{0.f};
+    float         bestKey = -1.f;
+    glm::vec3     newer   = now;
+    double        newerT  = time;
+    for (int k = 1; k <= c.pullCount; k++)
+    {
+        const int    i  = (c.pullNext - k + n) % n;
+        const double dt = newerT - c.pullTime[i];
+        if (time - c.pullTime[i] > window + 1e-6)
+        {
+            break;
+        }
+        if (dt > 1e-4)
+        {
+            const glm::vec3 v   = (newer - c.pullAt[i]) / static_cast<float>(dt);
+            const float     key = v.z > 1.f ? 1e5f + v.z : glm::length(v);
+            if (key > bestKey)
+            {
+                bestKey = key;
+                best    = v;
+            }
+        }
+        newer  = c.pullAt[i];
+        newerT = c.pullTime[i];
+    }
+    return best;
+}
+
 void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, double time)
 {
     c.noGrabUntil = time + regrabDelay;
-    glm::vec3 fling{0.f};
-    if (move)
+    glm::vec3  fling{0.f};
+    const bool onRope = held && ((held[0] && c.grips[0].rope) || (held[1] && c.grips[1].rope));
+    if (move && momentumOn() && !onRope && !hull::isFlat(ent))
+    {
+        // (climbmomentum, a player's note 2026-12-11: "pulling yourself up doesn't transfer momentum") The body's own
+        // pull at its peak just before (the hands open as the pull slows: its speed then, not after), a pull up kept
+        // vr_climbfling_up of, sideways and down vr_climbfling_scale, all by Ledge Fling; capped.
+        glm::vec3   v    = peakPull(c, vec(ent->v.origin), time);
+        const float side = za::max(0.f, vr_climbfling_scale.value);
+        v.x *= side;
+        v.y *= side;
+        v.z *= v.z > 0.f ? za::max(0.f, vr_climbfling_up.value) : side;
+        fling            = v * za::max(0.f, vr_climb_fling.value);
+        fling.z          = za::min(fling.z, za::max(0.f, vr_climbfling_max_up.value));
+        const float most = za::max(0.f, vr_climbfling_max.value);
+        if (glm::length(fling) > most)
+        {
+            fling *= most / glm::length(fling);
+        }
+    }
+    else if (move)
     {
         const int hands = (held[0] ? 1 : 0) + (held[1] ? 1 : 0);
         for (int h = 0; h < 2; h++)
@@ -3236,9 +3447,29 @@ void fallFlung(edict_t* ent, Climber& c, const VrMove* move, const bool* held, d
     }
     setVec(ent->v.velocity, fling);
     VR_FindRadius_MayMove(ent); // (findradiusmoving's movers)
+    c.flingRising = fling.z > 0.f;
+    c.flingFromZ  = ent->v.origin[2];
     if (debug())
     {
-        Con_Printf("climb: falls, flung at (%.0f %.0f %.0f)\n", fling.x, fling.y, fling.z);
+        Con_Printf("climb: falls, flung at (%.0f %.0f %.0f)%s\n", fling.x, fling.y, fling.z, momentumOn() ? ", momentum" : "");
+    }
+}
+
+// (climbmomentum, vr_climb_debug) A fling up's apex: how high it took him over where he let go (the measure of
+// vr_climb_momentum's launch: climbmomentum_test.sh).
+void flingApex(edict_t* ent, Climber& c)
+{
+    if (!c.flingRising)
+    {
+        return;
+    }
+    if (c.phase != Phase::Free || ent->v.velocity[2] <= 0.f || (static_cast<int>(ent->v.flags) & FL_ONGROUND))
+    {
+        c.flingRising = false;
+        if (debug() && c.phase == Phase::Free)
+        {
+            Con_Printf("climb: fling apex %.1f units over the release\n", ent->v.origin[2] - c.flingFromZ);
+        }
     }
 }
 
@@ -3474,6 +3705,8 @@ static void climbPreThink(edict_t* ent)
     const bool    enabled = tracked && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK && ent->v.health > 0.f;
 
     letGoIfForced(ent, c, enabled, knockedOff);
+    notePull(c, vec(ent->v.origin), time); // (climbmomentum: a release's fling, peakPull)
+    flingApex(ent, c);
 
     const bool held[2] = {c.grips[0].active, c.grips[1].active};
     const bool inMoves = climb::takesInMoves(ent); // (a remote client's moves take, one by one: climb::moveTake)
@@ -3652,6 +3885,7 @@ void mantleEnd(edict_t* ent, Climber& c, const pmove::Mantle& m, bool done, edic
         if (debug())
         {
             Con_Printf("climb: mantled onto (%.1f %.1f %.1f)\n", pos.x, pos.y, pos.z);
+            Con_Printf("climb: over the top at %.2f s\n", qcvm->time); // (climbmomentum_test.sh: the time to get over)
         }
     }
     c.lastOrigin = pos;
@@ -6363,12 +6597,13 @@ struct Pins
     return seat::part<Pins>(seat::current(), seat::Part::ClimbPins).hand;
 }
 
-constexpr float pinInTime     = 0.06f;   // seconds the drawn hand takes to settle on its hold (or glide to a new one),
-constexpr float pinInMax      = 0.2f;    // at most, for a hold further than
-constexpr float pinInSpeed    = 2.f;     // m/s allows (a lenient grab's far hold: no pop)
-constexpr float pinOutTime    = 0.12f;   // and to go back to the tracked hand after letting go
-constexpr float yawSteps      = 256.f;   // the holds' ways out in the stats: a byte of yaw each
-constexpr int   mantleStatBit = 1 << 30; // STAT_QVR_CLIMB: mantling now (bits 0-29 the holds')
+constexpr float pinInTime        = 0.06f; // seconds the drawn hand takes to settle on its hold (or glide to a new one),
+constexpr float pinInMax         = 0.2f;  // at most, for a hold further than
+constexpr float pinInSpeed       = 2.f;   // m/s allows (a lenient grab's far hold: no pop)
+constexpr float pinOutTime       = 0.12f; // and to go back to the tracked hand after letting go
+constexpr float yawSteps         = 256.f; // the holds' ways out in the stats: a byte of yaw each
+constexpr int   mantleStatBit    = 1 << 30; // STAT_QVR_CLIMB: mantling now (bits 0-29 the holds')
+constexpr int   supportSerialBit = 32;      // (climbmomentum) a hold's 6-bit serial's top bit there: taken by a push
 constexpr int slideStatBit = static_cast<int>(1u << 31); // (flatfb1124b) and sliding down a rope or pole (flatSliding)
 constexpr float slideRopeEase = 0.15f; // (flatfb1124b) seconds a sliding hand takes to follow the rope's sway
 constexpr float slideRopeFar = 6.f; // (flatfb1124b) units: the rope further than this from a sliding hand is not followed
@@ -7024,6 +7259,11 @@ bool qvr::climb::ropeLetGoPass(edict_t* ent, int rope)
            qcvm->time - c->ropeLeftAt < za::clamp(vr_rope_letgo_pass.value, 0.f, 3.f);
 }
 
+int qvr::climb::pushHands(edict_t* ent)
+{
+    return (pushHand(ent, 0) ? 1 : 0) | (pushHand(ent, 1) ? 2 : 0);
+}
+
 bool qvr::climb::takesInMoves(edict_t* ent)
 {
     const Climber* c = climberOf(ent);
@@ -7073,7 +7313,8 @@ int qvr::climb::moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove
                                             otherActive,
                                             blocked,
                                             air,
-                                            (b.flags & FL_ONGROUND) != 0);
+                                            (b.flags & FL_ONGROUND) != 0,
+                                            b.waterLevel >= 2);
         if (t.what == Take::found && c.grips[1 - h].active != otherActive)
         {
             continue; // (the other hand let go in a move, its climber's grip not yet: a rare re-press, the next frame's)
@@ -7114,10 +7355,20 @@ void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const p
     const bool   air = !(b.flags & FL_ONGROUND) && b.waterLevel < 2;
     for (int h = 0; h < 2; h++)
     {
-        const bool active      = b.hang.on && b.hang.grips[h].active;
-        const bool otherActive = b.hang.on && b.hang.grips[1 - h].active;
-        const TakeTry
-            t = takeTry(m, r, s, move, h, static_cast<float>(in.dt), active, otherActive, b.mantle.on, air, (b.flags & FL_ONGROUND) != 0);
+        const bool    active      = b.hang.on && b.hang.grips[h].active;
+        const bool    otherActive = b.hang.on && b.hang.grips[1 - h].active;
+        const TakeTry t           = takeTry(m,
+                                            r,
+                                            s,
+                                            move,
+                                            h,
+                                            static_cast<float>(in.dt),
+                                            active,
+                                            otherActive,
+                                            b.mantle.on,
+                                            air,
+                                            (b.flags & FL_ONGROUND) != 0,
+                                            b.waterLevel >= 2);
         if (t.what != Take::found)
         {
             continue;
@@ -7125,6 +7376,7 @@ void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const p
         // The server's takeHold and hangState, on the world alone (moveTake: the same numbers).
         Grip g;
         (void)gripTaken(g, *t.ledge, move, h, vec(b.origin));
+        supportTaken(g, t.push, move.hands[h].tracked.z);
         if (!b.hang.on)
         {
             b.hang              = pmove::Hang{};
@@ -7242,7 +7494,9 @@ void qvr::climb::calcStats(edict_t* ent, int* statsi)
         if (holdOf(c, h, hold, out))
         {
             const int yaw = static_cast<int>(za::lround(za::atan2(out.y, out.x) / glm::two_pi<float>() * yawSteps)) & 255;
-            bits |= (1 << h) | ((c->grips[h].serial & 63) << (2 + 6 * h)) | (yaw << (14 + 8 * h));
+            // (climbmomentum: the serial's top bit a push's hold: an armed hand is not drawn on it, drawnHandStep)
+            const int serial = (c->grips[h].serial & (supportSerialBit - 1)) | (c->grips[h].support ? supportSerialBit : 0);
+            bits |= (1 << h) | (serial << (2 + 6 * h)) | (yaw << (14 + 8 * h));
         }
         for (int i = 0; i < 3; i++)
         {
@@ -7527,7 +7781,9 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     // ropefix5, his flat notes 2026-12-02: kept on, it was never cleared after the ease, and a rope's or a rung's hold
     // never calls mantlePlant: the next rope's hands were drawn at the push off's keep (0: their own places, off the
     // rope, the arms posed to them), until another ledge. Now cleared on those holds and once the hand is back.)
-    const bool armedHidden = plantMantle(bits) && armedHand(hand) && !plantArmedShown();
+    const bool armedHidden = (plantMantle(bits) && armedHand(hand) && !plantArmedShown()) ||
+                             (((bits >> (2 + 6 * hand)) & supportSerialBit) && armedHand(hand)); // (climbmomentum: a
+                                                                                                 // weapon pushed on a top)
     if ((bits & (1 << hand)) && !armedHidden)
     {
         const int       first = hand ? STAT_QVR_CLIMBMAINX : STAT_QVR_CLIMBOFFX;

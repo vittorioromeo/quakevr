@@ -1497,6 +1497,15 @@ za::Vector<Item> pageDebugTests()
         command("A Large Crate on Its Side Ahead", "vr_test_spawn_dist 40; vr_test_spawn 122; impulse 241")
             .help("vr_test_spawn 122: a large crate lying on its side (40 high), 40 units ahead."),
         row(opt::vr_climb_prop_mass),
+        row(opt::vr_climb_momentum),
+        row(opt::vr_climb_push),
+        command("Chest-High Ledge (Push Up)", "map vrmantle; wait60; setpos 48 -18 24 0 90 0")
+            .help("map vrmantle: you facing its 48-high block (vrmantle's blocks: 48, 64, 80, 96, 128, 160 high, 160 "
+                  "apart along x): push down on its top with a hand or a weapon to climb it (Push Up onto Ledges). "
+                  "vr_climb_debug 1 logs the holds (\", pushing down on it\") and a fling's height (\"fling apex\")."),
+        command("Ledge Too High to Push", "map vrmantle; wait60; setpos 528 -18 24 0 90 0")
+            .help("map vrmantle: its 96-high block: too high to push down on, only a grip climbs it (A/B Climbing "
+                  "Momentum: pull hard and let go)."),
         header("Weapon Pickups (pickuptest: ... in the console)"),
         command("Every Weapon Pickup Ahead", "vr_pickup_test 1")
             .help("vr_pickup_test 1: every weapon pickup (the mission pack's when loaded) in rows ahead of you, each with "

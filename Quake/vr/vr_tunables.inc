@@ -3988,3 +3988,18 @@ QVR_TUNABLE(vr_promote_extreme_easy, "0.35")
 QVR_TUNABLE(vr_promote_extreme_normal, "0.45")
 QVR_TUNABLE(vr_promote_extreme_hard, "0.55")
 QVR_TUNABLE(vr_promote_extreme_nightmare, "0.65")
+
+// Movement > Climbing: Momentum and Push (climbmomentum, a player's note 2026-12-11: "pulling yourself up doesn't
+// transfer momentum"; "stick weapon-filled hands out over a ledge and launch up"; vr_climb_momentum, vr_climb_push)
+QVR_TUNABLE(vr_climbfling_window, "0.15") // seconds: letting go of a ledge keeps the body's fastest pull up within this long before (its peak: a pull slowing as the hands open still flings at its speed)
+QVR_TUNABLE(vr_climbfling_scale, "1") // that pull's share kept sideways and down (1: the body's own speed)
+QVR_TUNABLE(vr_climbfling_up, "2") // and its share kept up (a sling: more than the body speed; 2 of a 4 m/s pull flings about 210 units/s, 27 units up)
+QVR_TUNABLE(vr_climbfling_max_up, "300") // units/s: the fling up at most (a jump's 270; the old fling's 150)
+QVR_TUNABLE(vr_climbfling_max, "360") // units/s: the fling at most, all ways (the old fling's 200)
+QVR_TUNABLE(vr_climbpush_speed, "0.3") // m/s: a hand (or its weapon) coming down at least this fast onto a ledge's top, or the water's edge, pushes on it (slower: resting on it does nothing)
+QVR_TUNABLE(vr_climbpush_low, "36") // units: a top pushed on is at most this far under the eyes (the waist's height; lower, the arms can't lift him)
+QVR_TUNABLE(vr_climbpush_high, "2") // units: and at most this far over them (higher: no push down, only a grip)
+QVR_TUNABLE(vr_climbpush_reach, "6") // units: a pushing hand finds the top this much further than a grip does (Grab Leniency's reach and this: a weapon held over it by its own shape)
+QVR_TUNABLE(vr_climbpush_lift, "3") // units: the hand (the controller) risen this far over the top it pushes on lets go of it
+QVR_TUNABLE(vr_climbpush_items, "3") // what a pushing hand may hold: 1 nothing, 2 a weapon, 4 anything else (a carried thing, a force grab), added up
+QVR_TUNABLE(vr_climbpush_water_touch, "6") // units: swimming, a hand at most this far over the edge's top (or in it) pushes on it to climb out
