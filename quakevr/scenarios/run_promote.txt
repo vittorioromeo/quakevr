@@ -1,0 +1,8 @@
+# run_promote: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". runpreset2 (ROUND28.md).
+title Run mutator Promote Humanoids (Extreme) on e1m1
+map e1m1
+cvar vr_agrunt_repl 1
+cvar vr_agknight 1
+cvar vr_agdknight 1
+cvar vr_run_promote 3
+hint Promote Humanoids on Extreme: about a third of e1m1's grunts come as enforcers, knights or death knights (a grunt may be promoted more than once), each still holding the grunt's gun (a death knight with a burst rifle or a shotgun). Harder difficulties promote more. The dogs stay dogs.

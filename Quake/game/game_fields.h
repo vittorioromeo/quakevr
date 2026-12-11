@@ -3393,6 +3393,7 @@ struct qfields
 	float vr_ag_spurn2; // 4412: agdrop: the older of the two guns (wi_uid) it knows empty (.vr_ag_spurn the newer): a pair spent, or one it saw dropped so
 	glm::vec3 vr_mag_still; // 4413: issue87: a bound weapon in a liquid: where it was when it last moved more than a float's bob (VR_MagHolster_Resting)
 	float vr_mag_still_t; // 4416: issue87: ... and when (0: not in a liquid)
+	float vr_run_promo; // 4417: runpreset2: a humanoid Promote Humanoids stepped up: the kind (VR_AM_GRUNT ..) it was, + 1, whose gun it keeps (vr_run_promote.cpp); negative: an unarmed one (Quake's own: no gun kept); 0 none
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

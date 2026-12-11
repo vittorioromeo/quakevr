@@ -864,10 +864,17 @@ QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble 
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
 // vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
 // (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
-QVR_TOGGLE_BYNAME(vr_geomod,
-                  "Destructible World (Experimental)",
-                  "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
-                  "shoot and walk through. Off: the world stays as Quake made it (a saved game's craters still load).")
+// (geomodprotect2: Off / Normal / Extreme, vr_geomod 0 / 1 / 2)
+QVR_CYCLE_BYNAME(vr_geomod,
+                 "Destructible World (Experimental)",
+                 "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
+                 "shoot and walk through. Normal: walls by locked doors, secret doors, lifts and buttons have a "
+                 "reinforced core (Protect Progression below). Extreme: no reinforced concrete anywhere, and even locked "
+                 "doors and secret doors can be blown off. Off: the world stays as Quake made it (a saved game's craters "
+                 "still load).",
+                 {0.f, "Off"},
+                 {1.f, "Normal"},
+                 {2.f, "Extreme"})
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "
@@ -894,7 +901,8 @@ QVR_TOGGLE_BYNAME(vr_geomod_insides,
 QVR_TOGGLE_BYNAME(vr_geomod_doors,
                   "Doors Can Be Blown Off",
                   "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
-                  "carve away falls out. Doors that need a key, and secret doors, stay. What the door opens still opens.")
+                  "carve away falls out. Doors that need a key, and secret doors, stay (in Extreme they come off too). What "
+                  "the door opens still opens.")
 QVR_TOGGLE_BYNAME(vr_geomod_protect,
                   "Protect Progression",
                   "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "
@@ -6971,12 +6979,6 @@ QVR_TOGGLE_BYNAME(vr_body_interactions,
                   "Pick up items and level weapons by walking over them. Thrown and dropped weapons still need your hands.")
 QVR_CYCLE(vr_disablehaptics, "Haptics", "The controllers' vibrations, all of them.", {0.f, "On"}, {1.f, "Off"})
 QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ext(0.f, 2.f), "How strongly the controllers vibrate (0: never).")
-QVR_CYCLE_BYNAME(
-    vr_holster_mode,
-    "Weapon Mode",
-    "Immersive: a holster holds one weapon, and taking it out empties it. Quick Slots: holsters never empty (with weapon cycling).",
-    {0.f, "Immersive"},
-    {1.f, "Quick Slots"})
 QVR_CYCLE_BYNAME(
     vr_reload_mode,
     "Weapon Reloading Mode",
@@ -16434,7 +16436,7 @@ QVR_CYCLE_BYNAME(vr_setup_debug,
 QVR_TOGGLE(vr_debug_spawn_toolgun,
            "Spawn With a Toolgun",
            "vr_debug_spawn_toolgun: each time you spawn (a new level, a respawn), a toolgun in the first empty holster "
-           "(the hips, the chest, the shoulders; right first) unless you carry one. Weapon Mode Immersive.")
+           "(the hips, the chest, the shoulders; right first) unless you carry one.")
 QVR_TOGGLE(vr_toolgun_armed_tiles,
            "Armed Tiles on the Spawn Grid",
            "vr_toolgun_armed_tiles: the Monsters tab also lists the Armed Grunt and Armed Enforcer tiles, one a weapon "

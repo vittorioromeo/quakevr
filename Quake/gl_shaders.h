@@ -763,7 +763,7 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "#endif\n"
 // QVR: was the polygon offset here (CF_USE_POLYGON_OFFSET; gl_zfix's push back instead, above)
 "	out_uv = in_uv.xy;\n"
-"	out_lmuv = in_uv.zw;\n"
+"	out_lmuv = in_uv.zw * LightmapScale.xy;\n" // QVR (brushgrow): the texture made taller in place since the vertices
 "	out_grime = in_grime.xy; // QVR\n"
 "	out_grimepages = in_grime.zw; // QVR\n"
 "	out_depth = gl_Position.w;\n"

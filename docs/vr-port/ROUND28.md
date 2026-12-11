@@ -2952,3 +2952,318 @@ Part 2 of geomodlights (above): before it ships.
 - **Tests:** lightfixtures_test 6/0 (bench 7/0), mp_geomodlights 11/0, mp_geomod 30/0, worldrelight 8/0, permdecal PASS,
   xplat PC vs PC equal.
 - **Left:** a light's lamp texture still glows (fullbright); torches (models) stay lit.
+
+
+## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
+
+His words (flat session 2026-12-11): "some cobwebs are a bit too stretched and they look ... pixelated ... slightly more
+high res, like less pixelated... especially the stretched ones, like the horizontal cobwebs".
+
+- **Cause:** every web mapped one 64 x 64 picture of its kind over its whole shape, whatever its size. A corner web
+  (60..95 units across) came out at about 0.6..0.8 texels a unit across but 1..3.5 down, so its pixels were wide and flat.
+  A beam-gap sheet (10..66 units wide, 6..20 deep) had 64 texels squeezed into its depth (about 1 a unit across, 3..10
+  down), so its threads looked smeared sideways. Door-frame fans (12..28 units) were the finest, at 2..5 a unit.
+- **Now** (`vr_amb_webs.cpp`, `mapUv`, `paintAtlas`): the atlas holds each kind drawn at several sizes. That is 7 full
+  webs (spokes 23..180 px), one 64 x 64 door-frame fan and 6 x 6 sheets (34..192 px across, 12..68 down) plus the fly
+  speck, shelf-packed at compile time (`layAtlas`, 1024 x 592). A web gets the picture its size needs at
+  `vr_amb_webs_texels` (3) texels a unit, mapped with the same scale in both directions:
+  - corners: a piece of the smallest full web that reaches its corners, round its centroid (the walls and the ceiling
+    cut its spokes, as before);
+  - door frames: unchanged (his verdict on the first before/after: their old look kept). The old 64 x 64 fan, drawn
+    pixel for pixel as before (`paintOldFan` replays the old atlas's random stream), over the whole web with the old
+    uvs (2..5 texels a unit);
+  - sheets: the width nearest its own and the depth nearest its own at that scale, whole, so the threads still end on
+    both beams (the error is at most ~19% per axis).
+  The pictures are drawn in world terms: spiral turns 3..4.5 units apart, sheet threads about 3,
+  so a big web has more turns, not fatter ones. A web bigger than the largest picture covers uses it at a lower
+  density. Loose cut pieces take their scrap at the same scale (`Piece::du`).
+- **Why 3, not the world's 1:** at 1..1.5 the door webs (the finest before) turned into a few blocks and the beam
+  sheets into a smeared band. At 3 the corners are about 4x finer than before and the beam sheets 3x finer across.
+  The texels are square on corners and beam gaps. A tunable (Debug > Tunables > Graphics >
+  Ambient - Cobwebs > Texture Detail, 0.5..4); a change redraws the atlas and rebuilds the webs (placementKey).
+- **Cost:** VRAM 3.19 MB for the webs in all (the atlas 1024 x 592 RGBA8 with mips, about 3.2 MB; before 256 x 64,
+  85 KB). Still one draw, the same vertices (e1m2: 8 drawn, 480 vertices, CPU 0.014 ms a frame).
+  Possible saving: RG8 with a swizzle (grey, alpha) would halve it (not done: GLES's
+  RGBA-only upload path in gl_texmgr.c would need checking on the Quest).
+- **Debug:** `vr_amb_webs_atlas` (Debug > Ambient > Cobwebs: Write the Texture) writes webs_atlas.png to the game
+  folder. `CELL_SPECK` is now 0 (vr_amb_flies.cpp reads it by name).
+- **Before/after:** `scratch/cobwebres_before_after2.png` in the tree (the first round's: `..._after.png`) (flat, fov 60, brightened 2.2x: an e1m2 corner web,
+  vrstart's beam gap, vrstart's door frame; `scratch/cobweb_shots.sh <tag>` takes them).
+- **Tests:** vr_amb_webs_test 31/1, the same one failing on origin/next 078c2d700e too (the hand's crowbar swung
+  through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
+  vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
+  build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
+## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
+
+His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
+one "immersion" panel, the freed space for graphics, the weapon mode gone.
+
+- The pavilion's four panels (vrstart_gen.py SETTINGS_PANELS; pages in vr_menu_settings.inc; the BSP's entity lump
+  edited with bsp_set_entities.py, no recompile): north **Moving and Turning** (pageStartMoving: the headset's turning,
+  comfort, move-towards, teleport, Movement Speed, arm-run rows; a flat screen's Mouse Speed, Invert Mouse, Field of
+  View; Run or Walk both) and **Graphics Quality** (pageStartGraphics: the presets' state line and buttons Off .. Ultra,
+  Standalone in a headset only, My Settings, Brightness: Headset Gamma / Ironwail's gamma). South **Body and Immersion**
+  (pageStartImmersion: Body Type, Weapon Grip, Gadget Arm, Flashlight Side, Tips, Two-Handed Aim and Swimming
+  (Vanilla / Immersive) in a headset only; HUD and Crosshair per mode; Reloading: the headset's Off / Simple / Immersive
+  (hutReloadChoices; Simple (all holsters) shown only while set), the flat screen's checkbox) and **Advanced Graphics**
+  (pageStartGraphicsAdvanced: Render Scale and Upscaling per mode, DLSS Mode, Frame Generation and HDR Output flat only,
+  Antialiasing, Bloom per mode, Grass, Light Shafts). Banners: MOVING AND GRAPHICS / IMMERSION AND GRAPHICS. The titles
+  are unique (pageByTitle: "Graphics" and "Immersion" were taken). vrtutorial's own panels keep their pages; its Moving
+  panel's forward speed is the headset's only too, its Weapon Settings panel lost Weapon Mode.
+- Flat play's body is the full body always: `body::mode()` (vr_body.hpp) returns 3 in flat play, else vr_body_mode; every
+  read of vr_body_mode goes through it (body, avatar, self-collision, view, the drawn body, MP's sent "body" field). The
+  Body Type rows (Options > Body, Advanced > Body and Display) are vrOnly.
+- **Weapon Mode (Quick Slots) retired from every menu** (Advanced > Weapons > Immersion, the tutorial's and the hut's
+  panels, the vr_setup_option "holsters" button no map used). Nothing a player meets needs it; the game code still has
+  the quick-slot branches (getWeaponMode in vr_wpnholster.cpp; vr_flatholster, vr_magholster, vr_reload, vr_toolgun,
+  vr_util, hip_mon_grem's gremlin steal; the engine's vr_drawblend, vr_magholster, vr_server, vr_view, vr_weaponwheel,
+  vr_box3d_mesh) and their tests (vr_holsterammo_test's Quick Slots case, dw_test's quick-slot draw) set it: vr_holster_mode
+  stays as a non-saved test switch. configVersion 229 moves a saved Quick Slots (1) to Immersive (0). Removing the dead
+  branches and those two cases is a follow-up once he agrees.
+- Test: `vr_worldui_map_test nobuttons "Moving and Turning" "Graphics Quality" "Body and Immersion" "Advanced Graphics"` on
+  vrstart: each panel drawn, its rows this mode's alone, the layout sweep, a click; then (hutChecks) a headset shows Body
+  Type, Tips, Movement Speed, Swimming, Reloading, Turning, Render Scale, Grass, Gamma; a flat screen shows its Reloading,
+  crosshair, Upscaling, Grass, Brightness, Run or Walk and hides the headset's; Weapon Mode in neither. Flat 47/0, VR 41/0.
+  Also: vrtutorial's vr_worldui_panels_test 30/0 (VR), 28/0 (flat), vr_worldui_test 12/0; vr_menu_path_check
+  maps/vrcalibration.map 0 missing, menu_paths.txt regenerated (current); the targeted batch 37/38 (agrunt 71: the known
+  flaky one); mp_body, mp_avatarcal passed. Before/after of every panel, flat and VR: the kit's scratch
+  hutpanels_contact_sheet.png.
+## geomodprotect2: protection hugs its door (e1m1's green armour wall breaks); Destructible World Extreme (branch agent/geomodprotect2, 2026-12-11)
+
+His flat session: "why there is a reinforced concrete wall where the green armor is ... I think there is a secret door on
+the other side ... keeping that door reinforced without it spreading to the wall in front." And Extreme: "destroy pretty
+much anything, even locked doors. There will be no reinforced concrete".
+
+- **The cause (confirmed):** the wall he faced (x 608, between his room and the armour room, 32 thick at the armour's
+  height) was inside the zone of the secret door *23 (737..751, 481..543, angle 90, spawnflags 2; the lift *22 behind
+  it): a secret door's zone was its box grown by its own size each way (62) and then the radius (80): x 592..896, 130
+  units across the armour room to the wall in front. (Log of the old build: `(624 493 48) in the secret door *23's zone
+  (592 336 -112)..(896 688 384)`.)
+- **The fix (vr_geomod_protect.cpp):** a secret door's zone is its real way (Quake's fd_secret_use: aside by t_width
+  along v_right, left with spawnflags 2, or down with 4; then along v_forward by t_length; the lump's t_width/t_length
+  when set). An upright panel's zone (a key door, secret door, button or gate thin across x or y: thinAxis, thin <= 64
+  and <= half its face) grows by the radius along its wall (the frame, the slide's pocket) and only by the new tunable
+  `vr_geomod_protect_across` (24) through it, so a wall facing it across a room is not reinforced. Lifts and trains keep
+  the radius all round (their shafts). Zones are still from the entity lump (server and remote client the same;
+  portableSinCos).
+- **Extreme, vr_geomod 2 (vr_geomod.hpp `extreme()`):** `protectedZones()` empty whatever vr_geomod_protect says (no
+  reinforced core anywhere); geomoddoors' groups no longer stay for a key or for being secret (Stay::Key/Secret), so a
+  locked door or a secret door blows off / falls out as an unlocked one (its use runs once as it comes off: the
+  door's own targets fire). What remains, and why: the bedrock round the void (a carve never opens the map to the
+  outside: geomodvoid), sky walls (never promoted), the movers themselves (lifts, trains, buttons, plats: brush models,
+  never carved), doors geomoddoors refuses on shape (too small, too big, no upright panel, e.g. e1m1's rising pillar
+  and slime bridge), func_breakable/togglewall/skill (their own rules). Normal (1) unchanged except the hug above.
+- **MP and saves:** vr_geomod is a server rule now (QVR_RULE): a remote client plays with the host's mode (his own
+  value kept and put back when he leaves), so his replayed carves use the host's zones (none in Extreme). Before, the
+  client's vr_geomod stayed his own (the zones only read vr_geomod_protect). The mode is the config setting: a save
+  keeps its pieces (cores included) as made; later carves follow the current mode.
+- **Menu:** World > Destructible World (Experimental) is a 3-way choice Off / Normal / Extreme (help text says what
+  Extreme does); Protect Progression greys in Extreme ("nothing is reinforced"), its radius and depth with it. Doors Can
+  Be Blown Off's help mentions Extreme. Debug > Tests: "Test Protection Hugs Its Door (e1m1)" (leaves you facing the
+  opened wall) and "Test Extreme Destruction (e1m2)". menu_paths.txt regenerated (it was stale on origin/next too).
+- **Tests:** `vr_geomodprotect_test hug` (e1m1: the armour wall in no zone, blasted rocket after rocket it opens and the
+  armour is in sight; the secret door *23's wall beside it, at y 575 and 640, keeps its core: no way through) and
+  `extreme` (vr_geomod 2, e1m2: no zones, the key door's / secret door's wall carved past the depth, no door stays for a
+  key or secret). The on/off phases' wall finder (wallOf) now needs the blasts' whole way inside the zone and a point
+  deep in ONE world brush (e1m2's secret door wall was found along brush 209's open edge, outside any core).
+  geomodprotect.sh 6/0 phases (on/off e1m1 9/0 5/0, e1m2 12/0 6/0, hug 6/0, extreme 5/0), geomoddoors 22/0,
+  geomodrender 29/0 (one rerun: the fullbright "round crater" heuristic failed once, then passed), geomodx 26/0,
+  geomodsave 37/0, tunables 39/0 20/0 3/0 15/0, mp_geomod suite (mp_geomod*) 30/0 passed, xplat_hash_check pc ran (e1m1
+  world f56d9cde; the PC half only), vr_menu_path_check vrcalibration 0 missing. geomodwater: blast lip fails "the wall
+  blasted (no surface)" -- the same on origin/next 078c2d700e (built and run), not this branch's.
+- Screenshot (his rebar hole, then the same wall after, opened): qvr-kit/scratch/geomodprotect2_armourwall.png.
+
+## bodysink: the body no longer sinks into the cracks between planks (branch agent/bodysink, 2026-12-11)
+
+- His flat note vrstart_2026-12-11_13-45-59 (full body, looking down on the bridge, also in the hut): "the player's body
+  sink[s] down and the head float[s] up". Cause: the legs' ground rays (vr_avatar_legs.cpp `sampleGround`: the body's
+  middle and each foot) are single vertical lines. vrstart's decks are planks 1 to 1.5 units apart; a ray through a crack
+  found the abutment or a beam under the deck (18 units down by the bridge's east end), the foot's ground went there
+  (clamped to 0.38 of the leg) and the pelvis solver (`gait.terrainDrop`) lowered the trunk about 12 units to reach it.
+  Flat-screen the eye rides that drop (`terrainDropZ`, VR_FlatViewDrop), so the view sat in the chest over folded legs
+  (knees 120-170 degrees, a foot 9 units into the crack); in a headset the eye stays and the trunk sat 12 units under it.
+- Now: when the middle ray finds nothing, or lands more than 1.5 units under the floor it is checked against (the box's
+  floor for the middle, the feet's reference for a foot), `sampleGround` also casts rays 4 units either side along x and
+  along y (half a foot's length). If both rays of a pair find floors within 3 units of each other and both higher than the
+  middle ray's by 1.5, that floor is the ground (a crack is narrower than a foot). A step's edge (the two sides at
+  different heights), a slope (one side lower) and holes wider than 8 units keep the middle ray's hit. Level floors cost no
+  extra rays. Constants `crackSpan`, `crackLevel`, `crackDepth` beside it.
+- Test: `vr_body_plank_test [verbose]` (vr_avatar_planktest.cpp; `Misc/quakevr/body_plank_test.sh <tree> [verbose]`,
+  flat and the VR mock) on vrstart. It stands still at 44 spots: the terrace's flat stone (the control), the bridge's east
+  end where he stood, the bridge's middle facing along and across the planks, and the hut. Spots are 0.9-1.4 units apart so
+  some land on cracks. Each group is held to the control: the drop (terrainDropZ), the feet over the box's floor, the knee
+  bend (+20 deg) and the eye over the pelvis (+2). The box is set where a hull trace lands it on the deck: a box placed
+  even a unit above the floor stays hovering after setpos, and the body then drops to reach the floor. Before (drawn
+  through the cracks): flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye 48 over the pelvis vs 26), VR 10/7. After: 17/0
+  in both, every group drop 0.
+- Two smaller sinks found by the same test, also fixed (updateGait):
+  - The bridge's arched planks step about 1.1 units each. On a level middle (`flatCenter`), the pelvis now ignores a foot
+    or middle less than `flatStepIgnore` (2 units) under the box's floor. Before, it dropped 2.6 (the 1.1 plus `rawDrop`'s
+    0.06 leg), which bent the knees 80 deg standing at his spot. Stairs (risers 8+) still drop as before.
+  - In a headset, cl.onground is 0 while standing still, so `vrFloorOff` (the calibrated floor's up to 2 units over the
+    plane) never applied. That gap read as a drop on every level floor: the pelvis sat 3.5 units low with the knees bent.
+    The offset now also applies while `gait.ikGrounded` (from the last frame).
+- Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
+  it in a group without <initializer_list>.
+
+## perfnight_quest: the Quest 3 measured in 12 scenes; the carved world's draws fixed; the reserve's first growths out of play (branch agent/perfnight_quest, 2026-12-11)
+
+Release APKs, Quest 3 worn-equivalent (prox_close; boundary off in developer settings: no Guardian dialog), 72 Hz,
+clocks 2361/690 MHz (CPU4/GPU level 4-8/5-7), 27-38 C, his Custom preset; `vr_profile_report` over each scene's
+window, VrApi's per-second lines beside it. One adb (the installer's, 1.0.41) throughout. Scripts `scratch/pq_*.sh`
+(pq_session: prox_close / automation_disable round every session; pq_ab2: APKs interleaved), scenes `scratch/pq_cfgs.py`
+(qvrbench scenarios converted: the mock's lines dropped, `vr_profile_report` over the window), parsers `pq_parse.py`,
+`pq_cmp.py`, `pq_full.py`, `pq_hitches.py`.
+
+**geomodbatch on the Quest** (A = 70ffe0dc65, the commit before it; B = origin/next 4b14bd7ddf; A,B,A,B):
+
+| e1m1 | A | B |
+|---|---|---|
+| clean | 72 fps, GPU 7.1-9.2 ms, 128-133 draws | 72 fps, GPU 9.9-10.6, 126-128 draws |
+| after `capfill 30` | **22.3-23.4 fps, GPU 41.6-44.1, 2416-2423 draws** (1072 alone) | **72 fps (0 missed), GPU 11.1-11.4, 204-211 draws** (0 alone) |
+| after the 60-rocket soak | 20.1-20.4 fps, GPU 48.3-48.5, 2740-2804 draws | 72 fps (0-1 missed), GPU 10.0-10.6, 201-217 draws |
+
+**The scenes on origin/next** (B; the window's frame period, frames that missed a refresh, CPU busy = less the runtime's
+waits, GPU = the frame's timer):
+
+| scene | fps (period ms, worst) | missed | CPU busy | GPU | draws | top CPU (ms a frame) |
+|---|---|---|---|---|---|---|
+| vrstart (stood at the spawn) | 71.8 (13.93, 19.8) | 2 of 700 | 7.5 | 13.1 | 205 | models 1.86, ui/hud 0.93, view setup 0.86 |
+| e1m1 computer room fight | **65.7** (15.23, 28.0) | 119 of 576 | 11.3 | 14.0 (max 23.8) | 230 | models 2.2, view setup 1.6, quakec 1.4, light setup 0.95; wound paint GPU max 9.7 |
+| ad_sepulcher fight (3 places) | 71.6 (13.97, 27.0) | 16 | 11.0 | 10.4 | 158 | models 1.84, view setup 1.2, quakec 1.0 |
+| combat_48 | 72.0 (13.88, 17.6) | 1 | 11.4 | 11.2 | 272 | models 2.8, quakec 1.6, cl entities 1.25 |
+| gore_blast_crowd_32 | **58.8-65.2** (15.3-17.0) | 44-174 | 14.7-16.4 | 10.0-13.0 | 277-313 | models 3.6-3.9, quakec 1.8-2.6, cl entities 1.8, box3d 0.4-2.0; detail: relink armed arms 1.58, alias flush 1.36, hit model 0.77 |
+| his destroyed e1m1 save (4085 brushes, full budget) | **31 fps** (32.3) | all | 16.1 | **31.5** | 310 | models 4.3, world 2.4, blob shadows 2.2 |
+| ... 10 rockets more in it | 31 fps, no carve (budget full: 0 carved) | | 15.7 | 31.6 | | worst frame 63.8 |
+| vrstart, 60 rockets | 55 fps after (1043 brushes) | 1641 of 1656 over 13.9 | 9.9 | 17.2-17.4 | 262 | 3 growths, 572 ms; the worst a 340 ms frame |
+| e1m1 flood (`blast water`) | flood made and risen (settle 5/0) | | | | | meshcheck 4/3: the wave mesh is off in his preset |
+| ad_tears flood | **no flood on the Quest** (settle 1/4, also after 20 s); the PC floods it (5/0) | | 20.0 | 15.7 | 312 | 45.9-47.8 fps after the blast; sound 3.8 ms (Steam Audio's mix) |
+| Steam Audio's carve rebuild (e1m1) | 16/0; a blast 1.2-1.8 ms on the main thread, 18-22 ms on the pool | | | | | |
+
+MP client of a PC host: not measured (it needs a PC game hosting beside the APK runs; out of this round's time).
+
+**Ranked (Quest):** (1) a destroyed map's GPU: his save 31.5 ms, `r_drawentities 0` -> 11.8 (the carved pieces are
+the group entities), `r_drawworld 0` -> 25.0, `vr_render_scale 0.5` -> 25.4, `r_fullbright 1` / `vr_world_texarrays 0`
+no change: not the draw count (310 draws; 6866 merged calls, and the arrays off draw them another way at the same
+cost), mostly the pieces' geometry and their passes; the Quest's GPU scopes cannot place it (the tiler puts the frame
+in "scene setup"). (2) the reserve's growth hitch: 55-110 ms on e1m1, 340-570 ms on vrstart (fixed in part below).
+(3) CPU in fights (CPU-bound at 59-66 fps): models (alias draw prep) 2-4 ms, quakec 1.4-2.6, armed arms' relink up
+to 1.6 on the main thread, cl entities 1.2-1.9, vr view setup 1.1-1.6. (4) the e1m1 fight's GPU spikes: wound paint
+up to 9.7 ms a frame. (5) ad_tears' sound 3.8 ms a frame (Steam Audio). (6) the soak's net parse hitches 20-47 ms
+(the client's parse of a carve's new models).
+
+- **Fixed: the reserve's first growths** (vr_brushes.cpp `VR_RuntimeBrushSlots`): with the destructible world on at
+  the map's load, the reserve starts at `vr_brush_slots_start_carving` (1024, a new tunable) instead of 256 (off: as
+  before). e1m1, 60-rocket soak, B,C,B,C: **growths 2 -> 0, the worst frame 221/171 -> 75/96 ms**, the load 1.14-1.24 s
+  either way, the same memory at the end (1024 slots: 24.1 + 18.0 MB; it grew there anyway). vrstart (41 KB a slot,
+  a 99 MB lightmap at 2048): 3 growths -> 1, but that one (1024 -> 2048) is a 500-570 ms frame against B's worst
+  343-361: the growth's cost there is the lightmap rebuild, perfnight_pc's lead (a GPU-side copy) is the fix for it.
+  **Not to ship alone** (vrstart's worst frame is worse): it waits for the growth made cheap. Where a growth goes (PC,
+  vrstart, developer 1): 1024 -> 2048 58.9 ms = rebuild 51.6 (R_RuntimeBrushRebuild: the lightmap texture and the
+  world's and the reserve's buffers made again) + slots 7.3; 2048 -> 4096 94.6 = 76.6 + 17.9. The rebuild is 80-85%:
+  the next step is a reserve whose growth leaves the world's lightmap and vertices alone (the lightmap's height sized
+  for the slot cap at the load, or the reserve's luxels in a texture of their own; the world's lightmap coordinates
+  are divided by the texture's height today, so they must stop depending on it).
+- **Leads, not done:** the destroyed map's GPU (next: toggle the pieces' kinds apart -- groups, rubble, bedrock -- and
+  count their triangles); blob shadows 2.2 ms in his save (each blob's line traces every group entity's hull after the
+  carved world's own trace already met them: worldtrace::withBrushEntities); ad_tears' flood on the Quest (the crater
+  carved, no flood started: Quest-only); wound paint's GPU spike.
+- **Tests (PC, merged with origin/next):** tunables 38/0, geomodrender 26/0, geomodbatch 5/0, worldrelight 8/0.
+- **Headset:** his APK (md5 4c7d22cd), data (39 files back, 1147 new parked), cache (7b5c28b1) back; his three e1m1
+  autosaves rewritten by the launches put back (the test's copies and a new ad_tears autosave parked); 1081 save/config
+  md5s equal except the app's own log rotation (five old log folders replaced). 65 profile CSVs of these runs moved out
+  of his `profile/`. Parked: `/data/local/tmp/perfnight_quest_parked`. Lock released; automation_disable sent.
+
+## brushgrow: the brush reserve grows in place; a growth is no longer a third of a second on the Quest (branch agent/perfnight_quest, 2026-12-11)
+
+perfnight_quest's start at 1024 slots took e1m1's growths away but left vrstart (BSP2, 41 KB slots) with one
+1024 -> 2048 growth, a 501-569 ms frame on the Quest: a growth rebuilt the whole lightmap (texture and copy), the world's
+vertex and mark buffers, then wrote every brush's slot again.
+
+- **Grown in place** (`R_RuntimeBrushGrow`, `vr/iw/r_brush_runtime.c`, tried first by `R_RuntimeBrushRebuild`): the
+  new slots' lightmap rectangles taken after the old ones (AllocBlock goes on where the load's packing stopped: the
+  places a rebuild gives them); the texture made taller only when they need more rows (`TexMgr_GrowLightmap`,
+  `gl_texmgr.c`: a new texture, the old rows copied with glCopyImageSubData, the new rows uploaded; the lux texture the
+  same). The brush buffers made larger with glCopyBufferSubData: the world's vertices, indices, commands and vertex
+  commands **and the old slots'** copied, the new slots' and the groups' commands empty after them, C4v's lit commands
+  moved past. The brushes and floods stay in their slots as written; only the groups' commands are written again
+  (`VR_RuntimeBrushGroupsMoved`, then `syncGroups(true)` in `grow()`). Not possible (no reserve, the row of blocks
+  would widen, past the most rows, no GPU copy): the old rebuild, every slot written again.
+- **World lightmap coordinates decoupled from the texture's height:** the world's vertices keep v divided by
+  `lightmap_vheight` (the height when they were built); the world shader multiplies by the frame data's
+  `LightmapScale.y` (`R_LightmapVScale` = vheight / height; the envmap pass a uniform). No vertex rebuilt on growth.
+- **CPU copies without a realloc:** `lightmap_data` / `lux_data` are calloc'd at the load with rows for the map's most
+  slots (`lightmap_caprows`; untouched pages cost nothing), so a growth writes only the new slots' texels.
+- **Debug menu:** Debug > "Grow the Brush Reserve" (`vr_brush_grow`): grows once now, prints the time and v scale.
+- **Test:** `Misc/quakevr/brushgrow_test.sh` (e1m1 PC path, e1m1 under the Quest's ES profile, vrstart BSP2): two
+  growths, both in place, the frame across each growth no more changed than two frames without one (lit and
+  `r_lightmap 1`), not black. Its shots come from one run; under heavy machine load they once composed out of order
+  (63% "changed" with the lightmap and lit shots swapped); a rerun passed.
+
+**Quest 3** (release APKs; B = origin/next 4b14bd7ddf before perfnight_quest; D = this branch's first version, slots
+written again; E = this one; vrstart = the 60-rocket soak, e1m1 = the batch soak; B,E,B,E after B,D,B,D):
+
+| | vrstart worst frame | growths (time) | e1m1 soak worst | growths |
+|---|---|---|---|---|
+| B (x4) | 351-395 ms | 3 (590-632 ms) | 194-204 ms | 2 (137-143 ms) |
+| D (x2) | 364, 401 ms | 1 (257-278 ms) | 71, 89 ms | 0 |
+| **E (x2)** | **184, 187 ms** (a carve's frame, not the growth) | 1 (**72 ms**) | 75, 77 ms | 0 |
+
+E's growth on the Quest: rectangles 0.1 ms, texels 8-12, **texture 55-58** (the 2816x1536 lightmap and lux copied on the
+GPU into 2304-row textures), buffers 6-7.
+
+**PC** (ThinLTO, exclusive, fixed frames; A = 4b14bd7ddf, D = this branch; A,D,D,A; vrstart 300 rockets, e1m1 60):
+| | vrstart worst frame | growths (their time) | e1m1 worst frame | growths |
+|---|---|---|---|---|
+| A | 376.5, 135.8 ms | 5 (287, 303 ms) | 31.1, 30.9 ms | 3 (51, 50 ms) |
+| **D** | **86.7, 38.2 ms** | 3 (36, 36 ms) | **12.0, 14.0 ms** | 0-1 (0, 7 ms) |
+
+Open: the texture copy is now the growth's cost on the Quest (55-58 ms); a texture made at the load for the most
+slots' rows would take it away at the memory's cost (vrstart's lightmap is already 99 MB). The GPU buffers are still
+made anew and copied at a growth (6-7 ms).
+
+
+## runpreset2: a roomier Next Run panel; Promote Humanoids; Destruction on the Run Setup (branch agent/runpreset2, 2026-12-11)
+
+His words (flat session 2026-12-11): the Next Run panel "very, very crowded": the Starting gun, melee weapon and Enemy
+Count cards "a few pixels up and down" lower without losing the text or the icon; then two new rows.
+
+- **Cards** (vr_menu_icons.inc, every icon picker: the Run Setup screen and the panel): the title a pixel from the row's
+  top (was 2), the plate a pixel above the picture and under the title (was 2), the names 2 under the picture (was 3), a
+  pixel under them (was 2): 46 menu pixels a card (was 50), pictures 24 and names 8 as before. The panel (a fit panel)
+  stays 105.9 units tall with two more rows, its rows 1.46 apart over Quake's as before (runpanel_test prints both now).
+- **Promote Humanoids** (Run Setup > Enemies; `vr_runpick_promote` / `vr_run_promote`: Off, Rare, Common, Extreme;
+  Quake/game/vr_run_promote.cpp; MUTATORS.md "Promote Humanoids"): as a map spawns (VR_Run_MonsterSpawning, after
+  Randomized Enemies' swap, before Enemy Count's copies, which take their monster's promotion) a grunt, enforcer or
+  knight climbs grunt -> enforcer -> knight -> death knight one rung a roll while the rolls come up (a grunt can climb
+  three times). Chances: tunables `vr_promote_<rare|common|extreme>_<easy..nightmare>` (Rare 4/6/9/12%, Common
+  12/18/25/32%, Extreme 35/45/55/65% a step; Debug > Tunables "Combat > Run Mutators: Promote Humanoids"). Rolls seeded
+  as the swap's (place, map, content seed from the run seed): the same map the same all run, xplat-safe, the server's
+  in MP; saves keep the entities and `vr_run_promo`.
+- **The gun kept:** `vr_run_promo` (a new field: the old kind + 1; negative for an unarmed one) makes the armed
+  replacements (VR_AGR_Replace, VR_AKN_Replace, VR_AGR_Resolve) roll the loadout as the old kind on its place's seed: a
+  death knight made of a grunt holds exactly the burst rifle, shotgun, nail pistol... that grunt would have had,
+  Randomized Enemy Guns and the ownership rules included; a knight made a death knight keeps his sword (or Ranged
+  Knights' roll). An armed one never climbs onto a rung whose armed replacement is off (it would drop the gun). Without
+  Armed Humanoids: Quake's own enforcer or knight. A knight's gun never gets the native mark (VR_AGR_MarkNative: a
+  native gun fires with a grunt's own frames).
+- **Destruction** (Run Setup > World, after Randomized Pickups; runSetupDestructionRow): Off, Normal, Extreme on
+  `vr_geomod` 0/1/2 itself (geomodprotect2 implements 2): the World > Destructible World setting, not a run choice (no
+  save line from here). Not on Arena Mode's screen.
+- **Test** `vr_run_promote_check <promote>` / `verdict` ("runpromote"; game VR_Run_PromoteCheck): none promoted off;
+  some on (with 6+ humanoids), each a step or more up, armed as marked, holding the gun its old kind rolls at its seed;
+  the same promotions on a restart and on a save's load. Script (-QuitOn "runpromote: [0-9]+ passed"): `skill 2;
+  sv_random_seed 777;vr_runpick_armed 2;vr_runpick_promote 3;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  map e1m1;wait90;vr_run_promote_check 3;vr_runpick_wildweapons 1;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  save rp2_a;changelevel e1m2;wait90;vr_run_promote_check 3;load rp2_a;wait60;vr_run_promote_check 3;
+  vr_runpick_promote 0;vr_runpick_wildweapons 0;vr_runpick_enemycount 1;vr_run start;map e1m1;wait90;
+  vr_run_promote_check 0;vr_runpick_enemycount 0;vr_runpick_armed 1;vr_runpick_promote 2;vr_run start;map e1m2;wait90;
+  vr_run_promote_check 2;vr_run_promote_check verdict`. e1m1 on Hard, Extreme: 7 of 18 humanoids promoted (four grunts
+  to death knights holding burst rifles and shotguns); e1m2: a knight made a death knight with his sword. With
+  Randomized Enemies and Enemy Count on too: vr_run_enemies_check 1 1 passes. Scene `run_promote`.
+- **Tests:** runpromote 19/0 (the script above, plus Randomized Enemies and Enemy Count with it: runenemies 7/0);
+  vr_runsetup_test 94/0; vr_runpanel_test VR 18/0, flat 18/0 (the panel 105.9 units tall, rows 1.46 apart, as before);
+  vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0; vr_menu_path_check 0 missing; tutorial_skill 7/0; the
+  targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
+  same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
+- **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).

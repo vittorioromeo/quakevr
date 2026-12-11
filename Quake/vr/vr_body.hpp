@@ -11,6 +11,11 @@
 namespace qvr::body
 {
 
+// How much of your body is drawn and posed (vr_body_mode: 0 only the hands, 1 and 2 the torso and arms, 3 the full
+// body, legs and all). Flat play always has the full body, whatever the setting (hutpanels, his words 2026-12-11: "in
+// flat screen ... the body type should always be full body"); read it here, never vr_body_mode itself.
+[[nodiscard]] int mode();
+
 enum Holster : int
 {
     LeftShoulder,

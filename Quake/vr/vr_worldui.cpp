@@ -2289,7 +2289,7 @@ struct TutPanelCheck
 // (flatWant none: the panel is not shown on a flat screen, none of its rows applying: tutfix3.)
 constexpr TutPanelCheck tutPanelChecks[]{
     {"Swimming Style", "vr_swim", nullptr},
-    {"Weapon Settings", "vr_holster_mode", "vr_flat_xhair_static"},
+    {"Weapon Settings", "vr_reload_mode", "vr_flat_xhair_static"},
     {"Flashlight and Darkness", "vr_flashlight_side", "vr_flat_key_flashlight"},
 };
 constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(tutPanelChecks[0]));
@@ -2297,7 +2297,6 @@ constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(t
 constexpr const char* tutVrRows[]{"vr_swim",
                                   "vr_swim_stick_speed",
                                   "vr_water_jump",
-                                  "vr_holster_mode",
                                   "vr_reload_mode",
                                   "vr_2h_mode",
                                   "vr_weapon_grip_mode",
@@ -3379,6 +3378,8 @@ struct MapTest
     glm::vec4              sweepView{0.f};
     glm::ivec2             sweepPixels{0};
     za::String             sweepFirstMoved;
+    // (hutpanels) Every setting a row down the panels' faces showed, for vrstart's pavilion's checks (mapTestEnd).
+    za::Vector<za::String> seen;
     testkit::Tally         tally;
 };
 MapTest mt; // seat-shared
@@ -3415,8 +3416,62 @@ void mapTest_f()
     Con_Printf("worldui_map_test: started\n");
 }
 
+// vrstart's settings pavilion (hutpanels, his words 2026-12-11): the headset's rows a flat screen never shows (its body
+// full always, no tips, forward speed or swimming row) shown in a headset; a flat screen's own; the retired weapon mode
+// in neither.
+void hutChecks()
+{
+    if (!cl.worldmodel || !ZA_STRSTR(cl.worldmodel->name, "/vrstart.bsp"))
+    {
+        return;
+    }
+    const auto was = [](const char* name)
+    {
+        for (const za::String& s : mt.seen)
+        {
+            if (!ZA_STRCMP(s.cStr(), name))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    constexpr const char* vrRows[]{"vr_body_mode",
+                                   "vr_tips",
+                                   "cl_forwardspeed",
+                                   "vr_swim",
+                                   "vr_reload_mode",
+                                   "vr_snap_turn",
+                                   "vr_render_scale",
+                                   "vr_menu_grass",
+                                   "vr_gamma"};
+    constexpr const char*
+        flatRows[]{"vr_flat_reload", "vr_menu_flat_crosshair", "vr_flat_upscale", "vr_menu_grass", "gamma", "cl_alwaysrun"};
+    if (vrActive())
+    {
+        for (const char* n : vrRows)
+        {
+            mt.tally.check(was(n), "worldui_map_test", va("vrstart's pavilion shows %s (headset)", n));
+        }
+    }
+    else
+    {
+        for (const char* n : flatRows)
+        {
+            mt.tally.check(was(n), "worldui_map_test", va("vrstart's pavilion shows %s (flat screen)", n));
+        }
+        for (const char* n : vrRows)
+        {
+            const bool both = !ZA_STRCMP(n, "vr_menu_grass");
+            mt.tally.check(both || !was(n), "worldui_map_test", va("vrstart's pavilion hides %s on a flat screen", n));
+        }
+    }
+    mt.tally.check(!was("vr_holster_mode"), "worldui_map_test", "vrstart's pavilion has no Weapon Mode row (retired)");
+}
+
 void mapTestEnd()
 {
+    hutChecks();
     sweepRestore();
     st.mock[HAND_MAIN].on = false;
     Cvar_SetValueQuick(&vr_menu_dropdown, mt.wasDropdown);
@@ -3427,22 +3482,12 @@ void mapTestEnd()
 // A setting the other mode's rows hold (the pavilion's and vrtutorial's pages): hidden on a world panel in this mode.
 [[nodiscard]] bool otherModeSetting(const cvar_t& c, bool vr)
 {
-    static constexpr const char*
-                                 headsetOnly[]{"vr_snap_turn",
-                                               "vr_turn_speed",
-                                               "vr_stick_swap",
-                                               "vr_bodycal_seated",
-                                               "vr_world_scale",
-                                               "vr_comfort_preset",
-                                               "vr_movement_mode",
-                                               "vr_teleport_enabled",
-                                               "vr_hud_mode",
-                                               "vr_crosshair",
-                                               "vr_weapon_grip_mode",
-                                               "vr_gadget_arm",
-                                               "vr_flashlight_side",
-                                               "vr_reload_mode",
-                                               "vr_2h_mode"};
+    static constexpr const char* headsetOnly
+        []{"vr_snap_turn",        "vr_turn_speed",    "vr_stick_swap",       "vr_bodycal_seated", "vr_world_scale",
+           "vr_comfort_preset",   "vr_movement_mode", "vr_teleport_enabled", "vr_hud_mode",       "vr_crosshair",
+           "vr_weapon_grip_mode", "vr_gadget_arm",    "vr_flashlight_side",  "vr_reload_mode",    "vr_2h_mode",
+           "vr_body_mode",        "vr_tips",          "cl_forwardspeed",     "vr_swim",           "vr_armrun",
+           "vr_armrun_leniency",  "vr_render_scale",  "vr_upscale",          "vr_bloom"};
     static constexpr const char* desktopOnly[]{"vr_menu_flat_crosshair", "sensitivity", "fov", "m_pitch"};
     if (vr)
     {
@@ -3676,6 +3721,10 @@ void mapTestFrame()
             {
                 t.rows++;
                 t.lastRow = za::String{row};
+                if (setting)
+                {
+                    t.seen.pushBack(za::String{setting->name});
+                }
                 if (setting && otherModeSetting(*setting, vr))
                 {
                     t.wrong++;
@@ -4024,6 +4073,7 @@ void runPanelTestFrame()
                              "(%.1f units; was 106.5)",
                              spacing,
                              p.halfH * 2.f));
+            Con_Printf("%s: the panel %.1f units tall, its rows %.2f apart over Quake's\n", name, p.halfH * 2.f, spacing);
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
             Hit             h;
             const float     reach = za::max(vr_worldui_reach.value, p.reach);

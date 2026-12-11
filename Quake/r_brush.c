@@ -78,6 +78,16 @@ static int		*brush_reserve_lmxy;	// QVR: ... and its texel in lightmap_texture (
 static int		brush_reserve_xblocks;	// QVR (geomodcap): the lightmap's blocks a row (set at a map's load: the most slots') // seat-shared: the one lightmap's
 static int		brush_reserve_room;		// QVR (geomodcap): ... the most slots its height allows (0: not set yet) // seat-shared: the one lightmap's
 static qboolean	brush_reserve_growing;	// QVR (geomodcap): GL_BuildLightmaps from R_RuntimeBrushRebuild (the row kept) // seat-shared: the one lightmap's
+// QVR (brushgrow): the height the vertices' lightmap coordinates are divided by: the texture's when the vertices were
+// made (a load, a rebuild); a growth in place makes the texture taller and leaves the vertices, the shaders scaling
+// their v by this over lightmap_height (R_LightmapVScale: the frame data's LightmapScale)
+int				lightmap_vheight; // seat-shared: the one lightmap's
+static int		*gl_bmodel_litcmd_cap;	// QVR (brushgrow): each lit command's indices at most (C4v), for a growth in place
+// QVR (brushgrow): the lightmap's blocks at most (the map's and the most slots': set at its load); the rows lightmap_data
+// and lux_data have room for (calloc'd at once for the most slots' height: untouched pages, so a growth in place neither
+// copies nor clears them)
+static int		brush_reserve_maxblocks; // seat-shared: the one lightmap's
+static int		lightmap_caprows; // seat-shared: the one lightmap's
 // QVR END
 
 
@@ -357,6 +367,7 @@ static void GL_FreeLightmapData (void)
 	lightmap_count = 0;
 	lightmap_width = 0;
 	lightmap_height = 0;
+	lightmap_caprows = 0; // QVR (brushgrow)
 	num_lightmap_samples = 0;
 }
 
@@ -544,6 +555,7 @@ void GL_BuildLightmaps (void)
 		brush_reserve_xblocks = (int) ceil (sqrt (lightmap_count + 1 + (most + perblock - 1) / perblock));
 		brush_reserve_xblocks = q_max (1, q_min (brush_reserve_xblocks, gl_max_texture_size / LMBLOCK_WIDTH));
 		brush_reserve_room = q_max (0, (brush_reserve_xblocks * (gl_max_texture_size / LMBLOCK_HEIGHT) - lightmap_count - 1) * perblock);
+		brush_reserve_maxblocks = lightmap_count + 1 + (most + perblock - 1) / perblock; // QVR (brushgrow)
 	}
 	// QVR END
 	// QVR BEGIN: the runtime brushes' lightmap rectangles (vr/vr_brushes.cpp), one a slot, after the map's own
@@ -571,6 +583,7 @@ void GL_BuildLightmaps (void)
 	yblocks = (lightmap_count + xblocks - 1) / xblocks;
 	lightmap_width = xblocks * LMBLOCK_WIDTH;
 	lightmap_height = yblocks * LMBLOCK_HEIGHT;
+	lightmap_vheight = lightmap_height; // QVR (brushgrow): the vertices made after this, at this height
 	lmsize = lightmap_width * lightmap_height;
 	if (q_max(lightmap_width, lightmap_height) > gl_max_texture_size)
 	{
@@ -588,7 +601,11 @@ void GL_BuildLightmaps (void)
 		(lightmap_bytes * lmsize) / (float)0x100000, 100.0 * num_lightmap_samples / lmsize
 	);
 
-	lightmap_data = (unsigned *) VR_HeapCalloc (lmsize, sizeof (*lightmap_data)); // QVR: the engine's counted heap
+	// QVR BEGIN (brushgrow): room for the most slots' rows (lightmap_caprows: pages untouched until a growth writes there)
+	lightmap_caprows = q_max (lightmap_height, q_min ((gl_max_texture_size / LMBLOCK_HEIGHT) * LMBLOCK_HEIGHT,
+		(brush_reserve_maxblocks + xblocks - 1) / xblocks * LMBLOCK_HEIGHT));
+	lightmap_data = (unsigned *) VR_HeapCalloc ((size_t) lightmap_width * lightmap_caprows, sizeof (*lightmap_data)); // QVR: the engine's counted heap
+	// QVR END
 	if (!lightmap_data)
 		Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lightmap_data)));
 
@@ -627,7 +644,7 @@ void GL_BuildLightmaps (void)
 	{
 		int s, x, y;
 		brush_reserve.lmwidth = lightmap_width;
-		brush_reserve.lmheight = lightmap_height;
+		brush_reserve.lmheight = lightmap_vheight; // QVR (brushgrow): the vertices' divisor
 		brush_reserve.lmxy = brush_reserve_lmxy;
 		for (s = 0; s < brush_reserve.slots; s++)
 		{
@@ -672,7 +689,7 @@ void GL_BuildLightmaps (void)
 	// QVR: the light's directions (deluxemaps: the world's .lux), in a texture laid out as the lightmap's
 	if (cl.worldmodel->luxdata)
 	{
-		lux_data = (unsigned *) VR_HeapCalloc (lmsize, sizeof (*lux_data));
+		lux_data = (unsigned *) VR_HeapCalloc ((size_t) lightmap_width * lightmap_caprows, sizeof (*lux_data)); // QVR (brushgrow): as lightmap_data
 		if (!lux_data)
 			Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lux_data)));
 		if (kept_lux && developer.value < 2) // QVR (perfnight_pc): a growth's kept rows (as the lightmap's)
@@ -799,7 +816,7 @@ void GL_BuildBModelVertexBuffer (void)
 	qmodel_t	*m;
 	glvert_t	*varray;
 	float		lmscalex = 1.f / 16.f / lightmap_width;
-	float		lmscaley = 1.f / 16.f / lightmap_height;
+	float		lmscaley = 1.f / 16.f / lightmap_vheight; // QVR (brushgrow): was lightmap_height
 
 // count all verts in all models
 	numverts = 0;
@@ -942,7 +959,7 @@ void GL_BuildBModelVertexBuffer (void)
 				{
 					// first lightmap texel is fullbright
 					vert->st[2] = 0.5f / lightmap_width;
-					vert->st[3] = 0.5f / lightmap_height;
+					vert->st[3] = 0.5f / lightmap_vheight; // QVR (brushgrow): was lightmap_height
 					vert->lmofs = 0.f;
 					vert->styles = ~0u;
 				}
@@ -1102,6 +1119,16 @@ void GL_BuildBModelMarkBuffers (void)
 	// QVR BEGIN: C4v: the lit commands' capacities; the bound path's arrays (vr/vr_worldarrays.cpp)
 	for (i = 0; i < gl_bmodel_litcmd_count; i++) // QVR: a lit command's indices at most: its texture's (C4v)
 		cmds[gl_bmodel_litcmd_first + i].count = cmds[cl.worldmodel->firstcmd + i].count;
+	VR_HeapFree (gl_bmodel_litcmd_cap); // QVR (brushgrow): kept for a growth in place (R_RuntimeBrushGrow)
+	gl_bmodel_litcmd_cap = NULL;
+	if (gl_bmodel_litcmd_count > 0)
+	{
+		gl_bmodel_litcmd_cap = (int *) VR_HeapCalloc (gl_bmodel_litcmd_count, sizeof (gl_bmodel_litcmd_cap[0]));
+		if (!gl_bmodel_litcmd_cap)
+			Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d lit commands)", gl_bmodel_litcmd_count);
+		for (i = 0; i < gl_bmodel_litcmd_count; i++)
+			gl_bmodel_litcmd_cap[i] = cmds[gl_bmodel_litcmd_first + i].count;
+	}
 
 	if (!gl_bindless_able && numverts > 0) // QVR: the bound path's arrays (vr/vr_worldarrays.cpp): each command's capacity, each vertex's command
 	{

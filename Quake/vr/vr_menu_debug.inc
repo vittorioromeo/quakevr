@@ -696,6 +696,9 @@ za::Vector<Item> pageDebugWebs()
         command("Cobwebs: Loose Ends", "vr_amb_webs_anchors")
             .help("vr_amb_webs_anchors [n]: how many of the map's webs hang loose at an end (off the wall or the "
                   "ceiling over it), and where the first n are."),
+        command("Cobwebs: Write the Texture", "vr_amb_webs_atlas")
+            .help("vr_amb_webs_atlas: the webs' pictures (each kind at several sizes, at Texture Detail's pixels a "
+                  "unit) written to webs_atlas.png in the game folder."),
         command("Cobwebs Test", "vr_amb_webs_test")
             .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them (it "
                   "stretches first); a blade cuts only the threads it crosses; Cut Off cuts nothing; the damage kept "
@@ -2577,6 +2580,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
         command("Test the Next Run Panel (vrstart)", "vr_runpanel_test")
             .help("vr_runpanel_test (in vrstart; a headset or a flat screen): the Next Run panel shown on the platform before the teleporter, left of it (placed, the way in clear, taller than wide, reached by a laser from the teleporter's step), every Run Setup choice's row on it, a click on Glass Cannon (flat: the view's middle and attack) changes the Run Setup's own pick, its rows spaced out (no recap lines); vr_worldui 0: the Run Setup screen instead; then you are put in the teleporter: the start map with that run, no screen. The pick put back. Ends \"runpanel_test: N passed, M failed\"."),
+        command("Check This Map's Promoted Humanoids", "vr_run_promote_check;vr_run_promote_check verdict")
+            .help("vr_run_promote_check [promote] (runpreset2): this map's humanoids as the run's Promote Humanoids spawned them: each promoted one listed on the console (its old kind, its kind, the gun it holds and the one its old kind rolls there); none with it off. Ends \"runpromote: N passed, M failed\"."),
         command("Test This Map's Supplies", "vr_restock_test")
             .help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
         command("Test the Underwater View", "vr_water_view_test")
@@ -3441,6 +3446,9 @@ za::Vector<Item> pageDebugTools()
         command("List the Boxes", "vr_brush_list")
             .help("vr_brush_list: the boxes made in this map: their entity, revision, texture, bounds and the marks on them "
                   "(console). vr_brush_text <id>: one's .map text."),
+        command("Grow the Brush Reserve", "vr_brush_grow")
+            .help("vr_brush_grow: the room for boxes and carved pieces doubled now, as a carve that fills it does; its time "
+                  "and how it was made (console). The world must look the same after it."),
         command("Remove Every Box", "vr_brush_delete all").help("vr_brush_delete all: every box made in this map, gone."),
         command("Brush Tool Status", "vr_toolgun_brush_status")
             .help("vr_toolgun_brush_status: the Brush tool's mode, grid and texture, what it holds and its ghost (console)."),

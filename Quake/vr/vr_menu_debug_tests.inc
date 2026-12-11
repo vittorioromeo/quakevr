@@ -1928,6 +1928,15 @@ za::Vector<Item> pageDebugTests()
                   "the other and is climbed there, one whose every anchor goes falls loose (not climbable) and lies on the "
                   "floor; then saved and loaded, each as it was. `ride` (flat-screen play): you climb a slanted rope, its "
                   "floor anchor is carved, you swing with it. Ends on a `vr_rope_anchor_test: N passed, M failed` line."),
+        command("Test Protection Hugs Its Door (e1m1)",
+                "vr_geomod 1; map e1m1; wait15; god; vr_geomodprotect_test hug; vr_geomodprotect_test look 6")
+            .help("vr_geomodprotect_test hug (geomodprotect2): the green armour room's wall by the secret door blasted "
+                  "three times: it opens (no reinforced core); the secret door's own wall keeps its core. Leaves you "
+                  "facing the opened wall. Ends on `geomodprotect_hug: N passed, M failed`."),
+        command("Test Extreme Destruction (e1m2)", "vr_geomod 2; map e1m2; wait15; god; vr_geomodprotect_test extreme")
+            .help("vr_geomodprotect_test extreme (geomodprotect2, Destructible World: Extreme): no reinforced concrete; "
+                  "the walls by a key door and a secret door blasted open; every key and secret door can be blown off. "
+                  "Sets Destructible World to Extreme. Ends on `geomodprotect_extreme: N passed, M failed`."),
         command("Test Momentum Strikes (vrtesthall)", "map vrtesthall; wait60; god; notarget; vr_systems_test 95")
             .help("vr_systems_test 95 (VR, map vrtesthall): the sword held still; a real rocket jump carries it past a "
                   "grunt (cut down), a snap turn swings it into one (no blow), a 300-unit fall point down onto one (the "

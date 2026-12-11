@@ -25247,6 +25247,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"item_vr_enfpack", &qct::item_vr_enfpack},
 	{"wpnthrow_hand_takes", &qct::wpnthrow_hand_takes}, // (loosegun: the engine's gunUnderHand asks it)
 	{"VR_FoeGrab_RagGrab", &qct::VR_FoeGrab_RagGrab}, // (raggrab: the engine's limbGrab asks it)
+	QVR_TEST_FN("VR_Run_PromoteCheck", qct::VR_Run_PromoteCheck), // (runpreset2: vr_run_promote_check)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},
@@ -29823,6 +29824,7 @@ static const QCppField qcpp_fields[] = {
 	{"vr_mag_still_y", 4414, 2},
 	{"vr_mag_still_z", 4415, 2},
 	{"vr_mag_still_t", 4416, 2},
+	{"vr_run_promo", 4417, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

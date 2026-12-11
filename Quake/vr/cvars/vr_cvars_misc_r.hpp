@@ -91,6 +91,7 @@ extern cvar_t vr_runpick_rangedknights;
 extern cvar_t vr_runpick_wildweapons;
 extern cvar_t vr_runpick_armoredfoes;
 extern cvar_t vr_runpick_allelites;
+extern cvar_t vr_runpick_promote;
 extern cvar_t vr_rangedknights_w_sword;
 extern cvar_t vr_rangedknights_dual;
 extern cvar_t vr_rangedknights_w_crossbow;

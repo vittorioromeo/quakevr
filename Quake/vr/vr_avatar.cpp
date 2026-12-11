@@ -54,6 +54,7 @@
 #include "vr_units.hpp"
 #include "vr_backend.hpp"
 #include "vr_bodycal.hpp"
+#include "vr_body.hpp"
 #include "vr_bodytrack.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
@@ -2827,7 +2828,7 @@ float crouchPoseShare(const hands::State& s)
 float terrainDropZ()
 {
     // (gemrev5: no body drawn, vr_body_mode 0, nothing poses it and the gait's drop would stay as it was left)
-    if (posedSeated() || vr_body_mode.value < 1.f)
+    if (posedSeated() || qvr::body::mode() < 1)
     {
         return 0.f;
     }
@@ -2844,7 +2845,7 @@ float terrainDropZ()
 
 bool gaitBob(float& phaseRad, float& amount)
 {
-    if (vr_body_gait.value == 0.f || vr_body_mode.value < 1.f || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
+    if (vr_body_gait.value == 0.f || qvr::body::mode() < 1 || !detail::gait.ikGrounded || detail::gait.amount <= 1e-3f)
     {
         return false;
     }
@@ -3209,6 +3210,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             gaitTestFrame(b, s);
             legsTestFrame(b, s);
             leanTestFrame(b, s);
+            plankTestFrame(b);
         }
     }
 
