@@ -62,7 +62,7 @@ using geom::pi;
 // xy), 10 the rest pose's pivot, 11 its end. The handle itself is vr_gizmo.hpp's (shared with the Armour Studio).
 struct Handle : gizmo::Handle
 {
-    int owner{0}; // 0 the active bone, 1 the aim target, 2 the Pose Keys' part
+    int owner{0}; // 0 the active bone, 1 the aim target, 2 the Pose Keys' part, 3 a Swing Keys' key
 };
 
 using gizmo::ringN;
@@ -208,6 +208,17 @@ void placeHandle()
         vs.h.axis[1] = glm::vec3{0.f, 1.f, 0.f};
         vs.h.axis[2] = glm::vec3{0.f, 0.f, 1.f};
     }
+    else if (bool turns = false; swingHandle(vs.h.centre, turns))
+    {
+        // A Swing Keys' key (vr_rigstudio_swing.cpp): moved in the subject's facing's axes, its blade turned by the rings
+        vs.h.owner        = 3;
+        vs.h.move         = true;
+        vs.h.rot          = turns;
+        const glm::quat q = bodyTurn();
+        vs.h.axis[0]      = q * glm::vec3{1.f, 0.f, 0.f};
+        vs.h.axis[1]      = q * glm::vec3{0.f, 1.f, 0.f};
+        vs.h.axis[2]      = q * glm::vec3{0.f, 0.f, 1.f};
+    }
     else if (st.tool == Tool::PoseKeys && posePart(st.pdPart, part))
     {
         // A Pose Keys part: in its key's space's axes (the subject's facing: x forward, y left, z up)
@@ -251,7 +262,7 @@ void placeHandle()
 {
     gizmo::Style s;
     s.viewRing = vs.h.owner == 0 ? vr_rigstudio_handle_size.value * 1.18f : 0.f;
-    s.ringBase = vs.h.owner == 2 ? 20 : 0;
+    s.ringBase = vs.h.owner == 2 || vs.h.owner == 3 ? 20 : 0;
     return s;
 }
 
@@ -311,6 +322,11 @@ void beginDrag(int kind, int axis, const glm::vec2& m)
         vs.aimStart     = st.aim.at;
         st.aim.atCamera = false;
         pushAimUndo();
+        return;
+    }
+    if (kind == 13 || kind == 14)
+    {
+        swingDragBegin(); // (a Swing Keys' key: the keys kept for the undo and the drag's start)
         return;
     }
     if (kind == 11 || kind == 12)
@@ -519,6 +535,38 @@ void dragDesk(const glm::vec2& m)
     posestudio::deskDrag(st.note, now, turn);
 }
 
+// A Swing Keys' key dragged (vr_rigstudio_swing.cpp): moved (kind 13: by the handle's move, in the subject's facing's
+// axes; Ctrl: whole units) or its blade turned (14: by the ring's sweep, as a Pose Keys part's; Ctrl: 15 degrees).
+void dragSwing(const glm::vec2& m)
+{
+    if (st.dragKind == 13)
+    {
+        const glm::quat axes  = bodyTurn();
+        glm::vec3       local = glm::inverse(axes) * dragDisplacement(m);
+        if (ctrl() || st.snap)
+        {
+            local = glm::floor(local + glm::vec3{0.5f});
+        }
+        swingDragMove(axes * local);
+        return;
+    }
+    glm::vec2 c;
+    project(vs.h.centre, c);
+    const glm::vec2 a0 = st.dragLast - c, a1 = m - c;
+    const glm::vec3 axisW = vs.dragH.axis[st.dragAxis - 20];
+    if (glm::length(a0) >= 2.f && glm::length(a1) >= 2.f)
+    {
+        float d = za::atan2(-a1.y, a1.x) - za::atan2(-a0.y, a0.x);
+        d       = d > pi ? d - 2.f * pi : d < -pi ? d + 2.f * pi : d;
+        vs.snapAccum += d * (glm::dot(axisW, st.view.fwd) < 0.f ? 1.f : -1.f);
+        st.dragLast = m;
+    }
+    const float step = 15.f * deg;
+    const float a    = ctrl() || st.snap ? za::floor(vs.snapAccum / step + 0.5f) * step : vs.snapAccum;
+    st.dragAngle     = a;
+    swingDragTurn(axisW, a);
+}
+
 // The IK chains: a hinge bone on a ball one (forearm on upper arm, shin on thigh).
 [[nodiscard]] bool chain(int lower, int& upper)
 {
@@ -610,6 +658,11 @@ void endDrag()
     if (kind == 11 || kind == 12)
     {
         posestudio::deskEnd(true); // (the key kept: vr_agrunt_poses, as the window's edits)
+        return;
+    }
+    if (kind == 13 || kind == 14)
+    {
+        swingDragEnd();
         return;
     }
     if (kind == 10)
@@ -2084,6 +2137,14 @@ void viewport()
         {
             beginDrag(10, vs.hoverPart, m);
         }
+        else if (vs.hoverPart >= 0 && vs.h.owner == 3)
+        {
+            beginDrag(vs.hoverPart >= 20 ? 14 : 13, vs.hoverPart, m); // (a Swing Keys' key)
+        }
+        else if (vs.hoverPart < 0 && swingClick(m))
+        {
+            // (a Swing Keys' dot: its key picked, its handle shown)
+        }
         else if (vs.hoverPart >= 0 && vs.h.owner == 2)
         {
             if (st.pdKind != st.subjKind || st.pdClass != st.subjClass)
@@ -2103,6 +2164,7 @@ void viewport()
         {
             st.pdPart       = posePick;
             st.aim.selected = false;
+            swingUnpick();
         }
         else if (vs.hoverPart >= 0 && (st.tool == Tool::Rotate || st.tool == Tool::Move || st.tool == Tool::Rest))
         {
@@ -2240,6 +2302,10 @@ void viewport()
                 case 12:
                     dragDesk(m);
                     break;
+                case 13:
+                case 14:
+                    dragSwing(m);
+                    break;
                 default:
                     break;
             }
@@ -2280,6 +2346,7 @@ void viewport()
     drawProxies(dl);
     drawTargets(dl);
     drawPoseParts(dl, m, overUi);
+    swingDraw(dl);    // (Swing Keys: the keys' dots, the swing's arc, the blade tip's trails)
     drawAimLines(dl); // (under the aim target's cross: it stays the one to pick)
     drawAim(dl);
     placeHandle();

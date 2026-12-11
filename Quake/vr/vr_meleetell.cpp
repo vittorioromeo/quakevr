@@ -7,6 +7,11 @@
 #include "vr_weapon_ids.h"
 #include "vr_testkit.hpp"
 #include "vr_progs.hpp"
+#include "vr_files.hpp"
+#include "vr_strings.hpp"
+#include "strl_fn.h"
+#include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -36,10 +41,6 @@ constexpr Keys swingKeys[4] = {
 
 // The natural guards (the right hand; its blade's way): a sword's point forward at the chest (a middle guard), an
 // axe cocked at the shoulder, a hammer up by the shoulder, its head over the hand.
-struct Guard
-{
-    glm::vec3 at, fw;
-};
 constexpr Guard guards[3] = {
     {{9.f, -6.f, 1.f},  {0.8f, 0.25f, 0.55f}},
     {{4.f, -11.f, 6.f}, {-0.3f, -0.1f, 0.95f}},
@@ -54,6 +55,45 @@ constexpr float     unitM = 0.0381f;             // metres a unit
 {
     return za::clamp(wc, 0, 2);
 }
+
+[[nodiscard]] Set makeBuiltIn()
+{
+    Set s{};
+    for (int c = 0; c < numClasses; c++)
+    {
+        for (int k = 0; k < numKinds; k++)
+        {
+            s.swing[c][k] = swingKeys[k];
+        }
+        s.guard[c] = guards[c];
+    }
+    return s;
+}
+
+// The keys (swingstudio). seat-shared: the server's swings (one game's tuning), as reloads.txt's table.
+const Set builtInSet = makeBuiltIn();
+Set       table      = makeBuiltIn(); // seat-shared: the keys in play (data())
+int       gen        = 0;             // seat-shared: generation()
+Set       savedSet   = makeBuiltIn(); // seat-shared: the keys as last loaded or saved (dirty())
+bool      found      = false;         // seat-shared: fileFound()
+char      pathText[MAX_OSPATH];       // seat-shared: filePath()'s
+
+constexpr const char* classNames[numClasses] = {"sword", "axe", "hammer"};
+constexpr const char* kindNames[numKinds]    = {"overhead", "diagonal", "flat", "rising"};
+
+// The studio's: the forced humanoid and side (force), each humanoid's noted fit (note), by edict number.
+constexpr int maxNoted = 256;
+struct Noted
+{
+    glm::vec3 scale{1.f}, shift{0.f};
+    float     dz{0.f};
+    glm::vec3 hand{0.f};
+    int       wc{0};
+    bool      has{false};
+};
+int   forcedEnt  = -1; // seat-shared: the Rig Studio's subject (one, flat-only)
+int   forcedWhat = -1; // seat-shared: ... its side
+Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's probe)
 
 [[nodiscard]] float byClass(int wc, float sword, float axe, float hammer)
 {
@@ -105,7 +145,7 @@ constexpr float     unitM = 0.0381f;             // metres a unit
 // w -> c -> e, its blade on wfw -> cfw -> efw, both eased by VR_Smooth; the tip `reach` units out along the blade.
 [[nodiscard]] float tipPeak(int wc, float kind, float reach)
 {
-    Keys k = keys(kind);
+    Keys k = keys(wc, kind);
     chamber(wc, k.w, k.c);
     const glm::vec3 wfw = glm::normalize(k.wfw), efw = glm::normalize(k.efw);
     const glm::vec3 cfw = glm::normalize(k.c - shoulderR) * 2.f;
@@ -225,6 +265,10 @@ bool on()
     {
         return false;
     }
+    if (focusEnt >= 0 && focusEnt == forcedEnt && forcedWhat >= 0)
+    {
+        return forcedWhat == 1; // (the Rig Studio's Play OLD / NEW)
+    }
     const int ab = abFor(focusEnt);
     return ab >= 0 ? ab == 1 : vr_agrunt_meleetell.value != 0.f;
 }
@@ -234,10 +278,262 @@ void holdOld()
     pinnedUntil = realtime + 0.3;
 }
 
-const Keys& keys(float kind)
+void force(int edictNum, int side)
 {
-    const int k = kind == 0.f ? 0 : kind == 1.f ? 1 : kind == 2.f ? 2 : 3; // (QC: any other kind the rising one)
-    return swingKeys[k];
+    forcedEnt  = side >= 0 ? edictNum : -1;
+    forcedWhat = side >= 0 ? (side != 0 ? 1 : 0) : -1;
+}
+
+int forcedSide(int edictNum)
+{
+    return edictNum >= 0 && edictNum == forcedEnt ? forcedWhat : -1;
+}
+
+void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand)
+{
+    const int n = (g && sv.active) ? NUM_FOR_EDICT(const_cast<edict_t*>(g)) : -1;
+    if (n >= 0 && n < maxNoted)
+    {
+        notes[n] = Noted{fitScale, fitShift, dz, hand, wc, true};
+    }
+}
+
+bool noted(int edictNum, int& wc, glm::vec3& fitScale, glm::vec3& fitShift, float& dz, glm::vec3& hand)
+{
+    if (edictNum < 0 || edictNum >= maxNoted || !notes[edictNum].has)
+    {
+        return false;
+    }
+    fitScale = notes[edictNum].scale;
+    fitShift = notes[edictNum].shift;
+    dz       = notes[edictNum].dz;
+    hand     = notes[edictNum].hand;
+    wc       = notes[edictNum].wc;
+    return true;
+}
+
+int kindIndex(float kind)
+{
+    return kind == 0.f ? 0 : kind == 1.f ? 1 : kind == 2.f ? 2 : 3; // (QC: any other kind the rising one)
+}
+
+const Keys& keys(int wc, float kind)
+{
+    const int k = kindIndex(kind);
+    return on() ? table.swing[clampClass(wc)][k] : swingKeys[k];
+}
+
+const Set& builtIn()
+{
+    return builtInSet;
+}
+
+Set& data()
+{
+    return table;
+}
+
+void touched()
+{
+    gen++;
+}
+
+int generation()
+{
+    return gen;
+}
+
+bool dirty()
+{
+    return !meleetell::same(table, savedSet);
+}
+
+bool fileFound()
+{
+    return found;
+}
+
+const char* className(int wc)
+{
+    return classNames[clampClass(wc)];
+}
+
+const char* kindName(int kind)
+{
+    return kindNames[za::clamp(kind, 0, numKinds - 1)];
+}
+
+const char* filePath()
+{
+    // (quakevr/ in the last base folder that has one, as reloads.txt's: the file the studio writes is the one read)
+    return files::quakevrWritePath("data/meleetell_keys.txt", pathText, sizeof(pathText));
+}
+
+bool same(const Set& a, const Set& b)
+{
+    const auto eq = [](const glm::vec3& x, const glm::vec3& y) { return x.x == y.x && x.y == y.y && x.z == y.z; };
+    for (int c = 0; c < numClasses; c++)
+    {
+        for (int k = 0; k < numKinds; k++)
+        {
+            const Keys &p = a.swing[c][k], &q = b.swing[c][k];
+            if (!eq(p.w, q.w) || !eq(p.wfw, q.wfw) || !eq(p.c, q.c) || !eq(p.e, q.e) || !eq(p.efw, q.efw))
+            {
+                return false;
+            }
+        }
+        if (!eq(a.guard[c].at, b.guard[c].at) || !eq(a.guard[c].fw, b.guard[c].fw))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+za::String fileText(const Set& s)
+{
+    za::String out;
+    out +=
+        "// quakevr/data/meleetell_keys.txt -- the armed humanoids' readable swing (vr_agrunt_meleetell's NEW; ROUND28\n"
+        "// \"meleetell\", \"swingstudio\"): per weapon class (sword, axe, hammer) its guard and, per direction, the\n"
+        "// wind-up key and its blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the\n"
+        "// strike's arc point, its end and blade. Local frames: x forward, y left, z up (units, the humanoid's own).\n"
+        "// Written by the Rig Studio (Pose Studio Data > Swing Keys; vr_meleetell_keys save). A missing line: the\n"
+        "// built-in keys (vr_meleetell.cpp). OLD (vr_agrunt_meleetell 0) never reads this file.\n";
+    const auto v = [&](const char* name, const glm::vec3& x)
+    { strings::appendf(out, "  %s %g %g %g", name, x.x, x.y, x.z); };
+    for (int c = 0; c < numClasses; c++)
+    {
+        strings::appendf(out, "\nguard %s", classNames[c]);
+        v("at", s.guard[c].at);
+        v("fw", s.guard[c].fw);
+        out += "\n";
+        for (int k = 0; k < numKinds; k++)
+        {
+            const Keys& q = s.swing[c][k];
+            strings::appendf(out, "swing %s %s", classNames[c], kindNames[k]);
+            v("wind", q.w);
+            v("wind_fw", q.wfw);
+            v("arc", q.c);
+            v("end", q.e);
+            v("end_fw", q.efw);
+            out += "\n";
+        }
+    }
+    return out;
+}
+
+void parse(const char* text, Set& into)
+{
+    const auto index = [](za::StringView w, const char* const* names, int n)
+    {
+        for (int i = 0; i < n; i++)
+        {
+            if (w == za::StringView{names[i]})
+            {
+                return i;
+            }
+        }
+        return -1;
+    };
+    files::forLines(za::StringView{text},
+                    [&](za::StringView line)
+    {
+        files::Words   in{line};
+        za::StringView what, klass;
+        if (!in.next(what) || !in.next(klass))
+        {
+            return;
+        }
+        const int c = index(klass, classNames, numClasses);
+        if (c < 0)
+        {
+            return;
+        }
+        const bool isSwing = what == za::StringView{"swing"};
+        int        k       = -1;
+        if (isSwing)
+        {
+            za::StringView kw;
+            k = in.next(kw) ? index(kw, kindNames, numKinds) : -1;
+            if (k < 0)
+            {
+                return;
+            }
+        }
+        else if (what != za::StringView{"guard"})
+        {
+            return;
+        }
+        Keys  q = isSwing ? into.swing[c][k] : Keys{};
+        Guard g = into.guard[c];
+        // (each named field: three numbers; an unknown name or a short line ends the line, its fields
+        // read so far kept)
+        za::StringView name;
+        while (in.next(name))
+        {
+            glm::vec3 x;
+            if (!in.next(x.x) || !in.next(x.y) || !in.next(x.z))
+            {
+                break;
+            }
+            glm::vec3* to = !isSwing                            ? (name == za::StringView{"at"}   ? &g.at
+                                                                   : name == za::StringView{"fw"} ? &g.fw
+                                                                                                  : nullptr)
+                            : name == za::StringView{"wind"}    ? &q.w
+                            : name == za::StringView{"wind_fw"} ? &q.wfw
+                            : name == za::StringView{"arc"}     ? &q.c
+                            : name == za::StringView{"end"}     ? &q.e
+                            : name == za::StringView{"end_fw"}  ? &q.efw
+                                                                : nullptr;
+            if (!to)
+            {
+                break;
+            }
+            *to = x;
+        }
+        if (isSwing)
+        {
+            into.swing[c][k] = q;
+        }
+        else
+        {
+            into.guard[c] = g;
+        }
+    });
+}
+
+bool load()
+{
+    table = builtInSet;
+    za::String text;
+    found = files::readText(filePath(), text);
+    if (found)
+    {
+        parse(text.cStr(), table);
+    }
+    gen++;
+    savedSet = table;
+    return found;
+}
+
+bool save()
+{
+    const char* path = filePath();
+    char        dir[MAX_OSPATH];
+    q_strlcpy(dir, path, sizeof(dir));
+    if (char* slash = ZA_STRRCHR(dir, '/'))
+    {
+        *slash = 0;
+        (void)files::createDirectories(dir);
+    }
+    const bool ok = files::writeText(path, fileText(table).toStringView());
+    if (ok)
+    {
+        savedSet = table;
+        found    = true;
+    }
+    return ok;
 }
 
 int weaponClass(bool heavy, float wid, float swordKind)
@@ -294,12 +590,23 @@ void chamber(int wc, glm::vec3& w, const glm::vec3& c)
     {
         return;
     }
+    w = chamberOf(wc, w, c);
+}
+
+glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c)
+{
     const glm::vec3 back = w - c;
     const float     len  = glm::length(back);
-    if (len > 0.001f)
-    {
-        w += back * (vr_agrunt_tell_chamber.value * byClass(wc, 1.f, 1.15f, 1.15f) / len);
-    }
+    return len > 0.001f ? w + back * (vr_agrunt_tell_chamber.value * byClass(wc, 1.f, 1.15f, 1.15f) / len) : w;
+}
+
+glm::vec3 unchamber(int wc, const glm::vec3& held, const glm::vec3& c)
+{
+    // (chamberOf moves w along c -> w by d: so w is `held` brought d back toward c, never past 0.5 units from it)
+    const glm::vec3 back = held - c;
+    const float     len  = glm::length(back);
+    const float     d    = vr_agrunt_tell_chamber.value * byClass(wc, 1.f, 1.15f, 1.15f);
+    return len > 0.001f ? c + back * (za::max(0.5f, len - d) / len) : held;
 }
 
 void guard(int wc, glm::vec3& ready, glm::vec3& readyFw)
@@ -308,7 +615,7 @@ void guard(int wc, glm::vec3& ready, glm::vec3& readyFw)
     {
         return;
     }
-    const Guard& g    = guards[clampClass(wc)];
+    const Guard& g    = table.guard[clampClass(wc)];
     const float  k    = za::clamp(byClass(wc,
                                           vr_agrunt_tell_guard_sword.value,
                                           vr_agrunt_tell_guard_axe.value,
@@ -385,14 +692,30 @@ void selftest_f()
     Check       ck;
     const float wasOn = vr_agrunt_meleetell.value, wasSkill = skill.value;
     Cvar_SetValueQuick(&vr_agrunt_meleetell, 0.f);
-    for (int k = 0; k < 4; k++)
     {
-        const Keys& a = keys(static_cast<float>(k));
-        ck(same(a.w, oldKeys[k].w) && same(a.wfw, oldKeys[k].wfw) && same(a.c, oldKeys[k].c) &&
-               same(a.e, oldKeys[k].e) && same(a.efw, oldKeys[k].efw),
-           "off: the keys are the old ones");
+        // (the data file's keys edited: OLD still the old table, every class)
+        const Set kept = table;
+        for (int c = 0; c < numClasses; c++)
+        {
+            for (int k = 0; k < numKinds; k++)
+            {
+                table.swing[c][k].w.z += 5.f;
+                table.swing[c][k].e.x -= 3.f;
+            }
+        }
+        for (int c = 0; c < numClasses; c++)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                const Keys& a = keys(c, static_cast<float>(k));
+                ck(same(a.w, oldKeys[k].w) && same(a.wfw, oldKeys[k].wfw) && same(a.c, oldKeys[k].c) &&
+                       same(a.e, oldKeys[k].e) && same(a.efw, oldKeys[k].efw),
+                   "off: the keys are the old ones (the file's edited)");
+            }
+        }
+        table = kept;
     }
-    ck(&keys(7.f) == &keys(3.f), "off: any other kind is the rising one (as QC)");
+    ck(&keys(0, 7.f) == &keys(0, 3.f), "off: any other kind is the rising one (as QC)");
     for (int c = 0; c < 3; c++)
     {
         for (int k = 0; k < 4; k++)
@@ -444,7 +767,7 @@ void selftest_f()
            "on: the chamber drawn further back");
         glm::vec3 r{10.f, -7.f, 4.f}, rf = glm::normalize(glm::vec3{0.3f, 0.1f, 0.95f});
         guard(c, r, rf);
-        ck(glm::length(r - guards[c].at) < 0.01f ||
+        ck(glm::length(r - table.guard[c].at) < 0.01f ||
                byClass(c, vr_agrunt_tell_guard_sword.value, vr_agrunt_tell_guard_axe.value, vr_agrunt_tell_guard_hammer.value) <
                    1.f,
            "on: the class's guard");
@@ -511,11 +834,82 @@ void selftest_f()
     ck.t.verdict("meleetell_selftest");
 }
 
+// vr_meleetell_keys [load | save | print | check]: the swing keys' data file (quakevr/data/meleetell_keys.txt). check
+// (swingstudio): the built-ins are the old table for every class, the shipped file loaded is the built-ins bit for bit
+// (nothing changes in play), its text read back is the same, a load after an edit puts the file's keys back, and OLD
+// never reads it. Ends `meleetell_keys: N passed, M failed`.
+void keys_f()
+{
+    const char* what = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
+    if (!q_strcasecmp(what, "load"))
+    {
+        Con_Printf("meleetell_keys: %s %s\n", load() ? "loaded" : "no file (the built-in keys):", filePath());
+        return;
+    }
+    if (!q_strcasecmp(what, "save"))
+    {
+        Con_Printf("meleetell_keys: %s %s\n", save() ? "saved" : "could not write", filePath());
+        return;
+    }
+    if (!q_strcasecmp(what, "print"))
+    {
+        Con_Printf("%s", fileText(table).cStr());
+        return;
+    }
+    if (q_strcasecmp(what, "check") != 0)
+    {
+        Con_Printf("vr_meleetell_keys load | save | print | check  (%s; %s%s)\n",
+                   filePath(),
+                   found ? "loaded" : "not found: the built-ins",
+                   dirty() ? ", edited" : "");
+        return;
+    }
+    testkit::Tally t;
+    const char*    name = "meleetell_keys";
+    bool           old  = true;
+    for (int c = 0; c < numClasses; c++)
+    {
+        for (int k = 0; k < numKinds; k++)
+        {
+            const Keys& a = builtInSet.swing[c][k];
+            old           = old && same(a.w, oldKeys[k].w) && same(a.wfw, oldKeys[k].wfw) && same(a.c, oldKeys[k].c) &&
+                            same(a.e, oldKeys[k].e) && same(a.efw, oldKeys[k].efw);
+        }
+    }
+    t.check(old, name, "the built-in keys are the old table (every class)");
+    const Set kept = table;
+    t.check(load(), name, va("the shipped file found: %s", filePath()));
+    t.check(meleetell::same(table, builtInSet), name, "the shipped file's keys are the built-ins bit for bit");
+    Set back = builtInSet;
+    for (int c = 0; c < numClasses; c++)
+    {
+        back.swing[c][1].w = glm::vec3{99.f}; // (overwritten by the text: every line read)
+        back.guard[c].fw   = glm::vec3{-9.f};
+    }
+    parse(fileText(table).cStr(), back);
+    t.check(meleetell::same(back, table), name, "its text read back: the same keys");
+    Set edited = table;
+    edited.swing[2][3].c += glm::vec3{0.125f, -0.5f, 2.25f};
+    edited.guard[1].at.x = 3.5f;
+    Set edBack           = builtInSet;
+    parse(fileText(edited).cStr(), edBack);
+    t.check(meleetell::same(edBack, edited), name, "an edited set's text read back: the same keys");
+    table.swing[0][0].w.z += 4.f;
+    touched();
+    t.check(dirty(), name, "an edit: dirty");
+    (void)load();
+    t.check(meleetell::same(table, builtInSet) && !dirty(), name, "a load after an edit: the file's keys back, clean");
+    table = kept;
+    t.verdict(name);
+}
+
 } // namespace
 
 void init()
 {
     Cmd_AddCommand("vr_meleetell_selftest", selftest_f);
+    Cmd_AddCommand("vr_meleetell_keys", keys_f);
+    (void)load(); // (the swing keys' file: the built-ins when missing)
 }
 
 } // namespace qvr::meleetell

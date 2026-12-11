@@ -807,9 +807,9 @@ void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
     AGSET(vr_agp_vl, agLerp(agHang(1.f), agFit(g, l), kg) - AGV(vr_am_anchor_at));
 }
 
-void agSwingKeys(float kind) // VR_AGP_SwingKeys (meleetell::keys: the one table)
+void agSwingKeys(edict_t* g, float kind) // VR_AGP_SwingKeys (meleetell::keys: its class's, the one table)
 {
-    const meleetell::Keys& k = meleetell::keys(kind);
+    const meleetell::Keys& k = meleetell::keys(agTellClass(g), kind);
     AGSET(vr_agp_kw, agV(k.w));
     AGSET(vr_agp_kwfw, agV(k.wfw));
     AGSET(vr_agp_kc, agV(k.c));
@@ -967,13 +967,15 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
     AgV         pos = ready;
     AgV         fw  = readyFw;
     AgV         edge{1.f, 0.f, 0.f};
-    const float s   = agTime() - AF(g, vr_ag_act_at);
-    const float act = AF(g, vr_ag_act);
+    const float s      = agTime() - AF(g, vr_ag_act_at);
+    const float act    = AF(g, vr_ag_act);
+    float       noteDz = 0.f; // (the Rig Studio's probe: meleetell::note)
     if ((act == agSwing || act == agSaw) && agRightSwings(g))
     {
         agTimes(g);
         const AgV   tl = agTargetLocal(g);
         const float dz = agMin(12.f, agMax(-12.f, tl.z - 8.f));
+        noteDz         = dz;
         AgV         w, wfw, c, e, efw;
         const float kind = AF(g, vr_ag_act_kind);
         if (saw)
@@ -987,7 +989,7 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
         }
         else
         {
-            agSwingKeys(kind);
+            agSwingKeys(g, kind);
             w   = AGV(vr_agp_kw);
             wfw = AGV(vr_agp_kwfw);
             c   = AGV(vr_agp_kc);
@@ -1059,6 +1061,10 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
     {
         AGSET(vr_agp_v, agSawReach(p, AGV(vr_agp_v) + AGV(vr_am_anchor_at), fw) - AGV(vr_am_anchor_at));
     }
+    else
+    {
+        meleetell::note(g, agTellClass(g), agGlm(AGV(vr_am_fit_scale)), agGlm(AGV(vr_am_fit_shift)), noteDz, agGlm(pos));
+    }
     AGSET(vr_agp_fw, agToWorld(fw));
     AGSET(vr_agp_up, agToWorld(edge));
     AG(vr_agp_wo) = 0.f;
@@ -1091,7 +1097,7 @@ void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
         agTimes(g);
         const AgV   tl = agTargetLocal(g);
         const float dz = agMin(12.f, agMax(-12.f, tl.z - 8.f));
-        agSwingKeys(AF(g, vr_ag_act_kind));
+        agSwingKeys(g, AF(g, vr_ag_act_kind));
         AgV       w       = agMirror(AGV(vr_agp_kw));
         const AgV wfw     = agNormalize(agMirror(AGV(vr_agp_kwfw)));
         AgV       c       = agMirror(AGV(vr_agp_kc));
