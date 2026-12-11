@@ -758,11 +758,15 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         }
         case Kind::Mover:
         {
-            const b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
+            b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
+            // geomoddraw: its mass made once, from all its shapes (each shape's own update walked all those before it:
+            // a crater group's hundreds of pieces, 30 ms a group made again)
+            def2.updateBodyMass = false;
             for (b3HullData* hull : moverHulls(model))
             {
                 b3CreateHullShape(s.body, &def2, hull);
             }
+            b3Body_ApplyMassFromShapes(s.body);
             break;
         }
         case Kind::Actor:

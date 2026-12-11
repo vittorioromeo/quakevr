@@ -674,6 +674,10 @@ void destroyWorld()
     {
         b3DestroyHull(r.hull);
     }
+    for (auto& [key, hull] : world->partHulls)
+    {
+        b3DestroyHull(hull);
+    }
     if (vr_debug_box3d.value)
     {
         Con_Printf("box3d: world destroyed after %d steps\n", world->steps);

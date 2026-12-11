@@ -96,7 +96,7 @@ void build(const Brush* b, Built& out, bool worldSpace = false);
 // axial splits over the members' bounds (grown by the hull's box) down to a few members a leaf, a leaf's members'
 // chains in turn (a member's outside leading into the next one's: the leaf's solid is their union). No nodes (hull 0's
 // clipnodes do its traces), no clip planes (clipBox walks the members).
-void               merge(const za::Vector<const Built*>& parts, Built& out);
+void               merge(const za::Vector<const Built*>& parts, Built& out); // (hull 0's clipnodes only: geomoddraw)
 void               apply(qmodel_t* mod, Built* b, int sortId);
 bool               parseVec(int first, glm::dvec3& v);
 [[nodiscard]] bool serverReady();
