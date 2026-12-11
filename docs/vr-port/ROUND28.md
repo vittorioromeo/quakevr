@@ -2316,8 +2316,14 @@ minibosses) by any limb hands it to the physics at once: it becomes an active ra
 starts from its animated pose, a knockdown's start) and the hand holds the limb it took (a soft hold, a hand's share of
 its weight: `vr_foegrab_raggrab_hold` body weights a hand over its group's Weight). It fights for its balance against
 the hand: its stance follows a hold's pull (`_give`), its pelvis pin eased while held (`_pin`), so a yank unbalances it;
-held, it goes over at a smaller lean (`_lean` of the stagger's lean limit, times 0.4 + its Balance). A held leg's foot
-is not anchored (a leg's yank takes it off the floor), and a foot lifted well over the other for 0.12 s tips it. The
+held, it goes over at a smaller lean (`_lean` of the stagger's lean limit, times 0.4 + its Balance). Its held footing
+is `_pin` times 0.5 + its Balance (not its Weight: the pin's force times its mass cancelled the give over its mass, a
+knight was led exactly as far as a grunt). A held leg's foot is not anchored, and the hand that holds a leg moving 0.25 m
+from where it took it (the hand's motion, not the leg's: a hell knight set down onto the floor as its stagger began moved
+its held thigh that far) takes it off its feet: a one-hand leg drag or swing throws it. A foot lifted well over the
+other for 0.12 s tips it too. Both hands on its torso (pelvis, spine, chest): its pin let go and no foot anchored, it
+hangs from the hands (its muscles still bear its weight): lifted and thrown (a pit). The hold's spring is 16 Hz (8 let
+a two-hand lift sag 14 units under the hands). The
 other hand joins the hold on the limb nearest it (`limbJoin`: two-hand leg throws, a two-hand torso lift). Its flail
 and break-free stay: it breaks free after `vr_foegrab_raggrab_free` s times its group's Break Free (then a release as
 below).
@@ -2340,14 +2346,14 @@ gun's forearm) is still the tug.
 **Code.** vr_foegrab.cpp `limbGrab`/`limbJoin`/`limbRelease`, Carry::Limb in carryStep and breakFree; QC
 `VR_FoeGrab_RagGrab` (vr_ragimpact.cpp: knockdown start, `ragdollstagger`, vr_kd_stagger 1) and VR_Knockdown_Think
 keeps the stagger while `VR_Knockdown_Held`; box3d `ragdollLimbGrab/Held/Release` (vr_box3d_knockdown.cpp);
-ragactive Stagger `grabbed/heldUntil/grabForce/grabHertz/heldLean/heldLegs/footUpSince/pinFree` (held: no outcome, the
+ragactive Stagger `grabbed/heldUntil/grabForce/grabHertz/heldLean/heldLegs/heldTorso/holdFrom/yanked/footUpSince/pinFree` (held: no outcome, the
 lean limit eased, a held leg's foot free). grabRagdoll's manhandleStagger skips a limb-grabbed one and a second hand
 gets its hold's force. Tunables: Debug > Tunables > Combat > Holding Enemies > Limb Grab rows (`vr_foegrab_raggrab_*`).
 
 **Test.** `python Misc/quakevr/foegrab/raggrab_test.py <tree> [cases]` (vrtesthall's floor): arm, weak, leg1, leg2,
-lift, knight, free, off, save (2026-12-11: arm, weak, leg2, knight, free, off, save pass; leg1 (one hand drags it but does not
-take it off its feet) and lift (two hands on the torso hold it but lift its pelvis only ~5 units: the hold force a
-hand is about its own weight, its legs still stand) fail: open). judo_test and ragimpact_test run with `vr_foegrab_ragdoll 0` (they test the old hold).
+lift, knight, free, off, save: 9/0. knight: the same firm pull on a grunt's and a knight's belly: the grunt goes over, the
+knight catches itself (its pelvis, held, follows the hand on both: the lead is not the measure). A hell knight in that
+case (RAGGRAB_KNIGHT=6) is taken by its thigh at that height and goes over (a leg hold). judo_test and ragimpact_test run with `vr_foegrab_ragdoll 0` (they test the old hold).
 Scene: raggrab_limbs.
 
 **How to try.** Load the raggrab_limbs scene (Checklist). Grab a shooting grunt's forearm and yank toward you; let go at
