@@ -7172,7 +7172,13 @@ def geomodlights(s):
     before = light_probe(b, probe)
     a.cmd("r_flatlightstyles 1")  # (modellight: the models' light read at the light styles' averages, no flicker)
     b.cmd("r_flatlightstyles 1")
+    # (read until two reads agree: the read right after the cvar may still see a flickering style's level; modellight2)
     model_before = model_light(b, probe)
+    for _ in range(10):  # (a definite end: 10 reads)
+        again = model_light(b, probe)
+        if abs(again - model_before) <= 0.5:
+            break
+        model_before = again
     ok, line = geomod_verdict(s, a, "vr_lightfixtures_test blast", "lightfixtures_blast", timeout=90)
     s.check("the host blasts the fixture: its light out", ok, line)
     want, got = geomod_synced(s, a, [b])

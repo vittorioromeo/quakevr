@@ -13,7 +13,12 @@ point is on the one side of all its edges (or within half a unit of them: the ga
 */
 qboolean R_SurfaceHoldsPoint (const msurface_t *surf, const float *p)
 {
-	const qmodel_t	*world = cl.worldmodel;
+	return R_SurfaceHoldsPointOf (cl.worldmodel, surf, p);
+}
+
+// QVR: the same of a given world model (modellight2: the light grid's probes on the pool read no cl.worldmodel)
+qboolean R_SurfaceHoldsPointOf (const qmodel_t *world, const msurface_t *surf, const float *p)
+{
 	const float		*n = surf->plane->normal;
 	qboolean		left = false, right = false;
 	int				i;
