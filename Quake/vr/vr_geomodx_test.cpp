@@ -525,6 +525,7 @@ struct Soak
     int                   brushesBefore{0};
     za::Vector<SoakFrame> frames;
     carveperf::Frame      worstCarve; // the frame with the most carve work
+    carveperf::Frame      stepWorst;  // each step's worst frame (ms only)
 };
 Soak soakState; // seat-shared: the self-test's
 
@@ -586,6 +587,10 @@ void soakHarvest(bool all)
                 if (c.totalMs > soakState.worstCarve.totalMs)
                 {
                     soakState.worstCarve = c; // (its steps printed at the end)
+                }
+                for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
+                {
+                    soakState.stepWorst.ms[i] = za::max(soakState.stepWorst.ms[i], c.ms[i]);
                 }
             }
         }
@@ -723,22 +728,25 @@ bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
                soakState.cpuBefore > 0.0 ? 100.0 * (cpuAfter / soakState.cpuBefore - 1.0) : 0.0,
                gpuAfter,
                soakState.gpuBefore > 0.0 ? 100.0 * (gpuAfter / soakState.gpuBefore - 1.0) : 0.0);
+    const auto printSteps = [&](const char* what, const carveperf::Frame& f)
     {
         char steps[256]{};
         int  at = 0;
         for (int i = 0; i < static_cast<int>(carveperf::Step::Count) && at < static_cast<int>(sizeof(steps)); ++i)
         {
-            if (soakState.worstCarve.ms[i] >= 0.05)
+            if (f.ms[i] >= 0.05)
             {
                 at += q_snprintf(steps + at,
                                  sizeof(steps) - static_cast<za::SizeT>(at),
                                  " %s %.2f",
                                  carveperf::stepName(static_cast<carveperf::Step>(i)),
-                                 soakState.worstCarve.ms[i]);
+                                 f.ms[i]);
             }
         }
-        Con_Printf("geomodx: soak %s -- worst carve frame %.2f ms:%s\n", label, soakState.worstCarve.totalMs, steps);
-    }
+        Con_Printf("geomodx: soak %s -- %s %.2f ms:%s\n", label, what, f.totalMs, steps);
+    };
+    printSteps("worst carve frame", soakState.worstCarve);
+    printSteps("each step's worst frame (wait: the pool's light work stopped)", soakState.stepWorst);
     t.check(soakState.fired == soakState.total && blasts >= soakState.total * 9 / 10, name, "the rockets fired and blew");
     t.check(p99 <= budget, name, va("the 99th percentile frame's CPU over the clean frames' by at most %.1f ms", budget));
     t.check(soakState.cpuBefore <= 0.0 || cpuAfter <= soakState.cpuBefore * (1.0 + steady / 100.0),

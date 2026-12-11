@@ -18,7 +18,10 @@
 // it fills. Worked out on the job pool from lists taken on the main thread when the carved world changed (the boxes,
 // the promoted brushes' faces, the world pieces), applied a frame or more later (the rise hides it; a loaded game's at
 // once): the same lists, the same floods, on the server and every replica. Without a liquid in a promoted box nothing
-// is done (a box's liquid test, the map's BSP walked over it).
+// is done (a box's liquid test, the map's BSP walked over it). (geomodwater3) A liquid roofed where it is met (a floor
+// sunk into a pool: its compiled top is the floor's underside) has its nearest open surface's level, so a floor blasted
+// through over it fills to the pool's surface; a floor whose underside is the liquid's top (lids) gets that surface
+// drawn in its crater, nothing flooded.
 
 #pragma once
 

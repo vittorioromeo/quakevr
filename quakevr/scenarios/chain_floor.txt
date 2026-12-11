@@ -1,0 +1,6 @@
+# chain_floor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Chained weapon dropped on the floor
+map e1m1
+god
+give "Shotgun" main
+hint Chain the weapon, drop it on the floor, quicksave and quickload: it lies where it was and comes home by time (about 3 s).

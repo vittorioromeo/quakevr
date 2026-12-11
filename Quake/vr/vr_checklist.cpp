@@ -541,6 +541,45 @@ void writeTicks()
         (isTest ? id : tags) = qvr::strings::trim(rest.substrByPosLen(open + 6, rest.size() - open - 7));
         rest                 = qvr::strings::trim(rest.substrByPosLen(0, open));
     }
+
+    // A marker anywhere else in the line (a worker's line with "{tags:..} {test:..}" right after the prefix): taken
+    // out too, so it is never shown as text and still applies. The text left, and so its tick, is the same as the
+    // canonical line's (Misc/quakevr/cl_normalize.py; the checklist check still flags such a line).
+    for (;;)
+    {
+        const za::StringView v{rest};
+        za::SizeT            at = za::StringView::nPos;
+        for (za::SizeT i = 0; i + 6 <= v.size(); i++)
+        {
+            if (v[i] == '{' &&
+                (ZA_STRNCMP(rest.cStr() + i, "{tags:", 6) == 0 || ZA_STRNCMP(rest.cStr() + i, "{test:", 6) == 0))
+            {
+                at = i;
+                break;
+            }
+        }
+        const za::SizeT close = at == za::StringView::nPos ? za::StringView::nPos : v.find('}', at);
+        if (close == za::StringView::nPos)
+        {
+            break;
+        }
+        const bool isTest = ZA_STRNCMP(rest.cStr() + at, "{test:", 6) == 0;
+        za::String inner  = qvr::strings::trim(rest.substrByPosLen(at + 6, close - at - 6));
+        if (isTest) // (the id is the marker's first word)
+        {
+            const za::SizeT sp = za::StringView{inner}.find(' ');
+            if (sp != za::StringView::nPos)
+            {
+                inner = inner.substrByPosLen(0, sp);
+            }
+        }
+        if ((isTest ? id : tags).empty())
+        {
+            (isTest ? id : tags) = ZA_MOVE(inner);
+        }
+        rest = qvr::strings::trim(
+            rest.substrByPosLen(0, at) + za::String(" ") + rest.substrByPosLen(close + 1, rest.size() - close - 1));
+    }
     return rest;
 }
 

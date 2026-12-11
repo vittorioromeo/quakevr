@@ -1878,6 +1878,77 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   dark), and textured. In the engine: every grouped piece is in world space. Against the old stage (fix reverted)
   it fails 7 of 14 checks: flat fullbright dark 0.23, VR 0.78; with the fix 0.02 and 0.02.
 
+### geomodperf4, pass 3: a carve's waits on the pool (after geomodcap2)
+
+| (100 rockets, fixed frames) | before | after |
+|---|---|---|
+| vrstart: relight waits over 1 ms (all, max, over 5 ms) | 121 (304 ms, 12.7, 8) | 42 (102 ms, 8.7, 4) |
+| vrstart: bake waits over 1 ms (all, max) | 158 (201 ms, 2.2) | 3 (5.8 ms, 2.8) |
+| worst carve frame, e1m1 / vrstart | 7.7 / 21-25 ms (was 39-123 before geomodcap2) | the same: the carve's own work |
+
+- **Changed:** a carveperf step `wait` (the main thread waiting for the pool's light work) and the soak's "each step's
+  worst frame". A stop other than the frame's own (vr_worldrelight.cpp stopSlices: stopNow) no longer runs the
+  relight's minimum 8 luxels and leaves a luxel between its lights (brushlight::carveDelta `abort`: the luxel's sums
+  added at its end); the bake looks at its stop at every luxel (was every 8).
+- **Left:** a carve still waits for a worker in a luxel's traces (up to ~9 ms on a busy machine): never waiting needs the
+  bake and relight to trace a copy of the carved world. The worst carve frames are now the carve's own work (cut,
+  promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
+  void he saw reproduces at d346f6f49d (geomodfix's).
+
+## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
+
+His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
+surface, no waves; he could fall through into the water.
+
+- **Cause:** the walkway sinks 8 into the pool (the water's top under it is the walkway's underside, -48; the pool's
+  surface is -40). A flood's level was the compiled liquid's top straight up from the breach (`levelAbove`): -48, so no
+  carved cell was under it, nothing flooded, nothing drawn (the BSP has no water face under the walkway).
+- **Roofed liquids** (vr_geomod_water.cpp `liquidLevel`): where that top is solid, the level is the same liquid's
+  nearest open surface: its contents walked on the 8-unit grid from the breach (not below it, at most 24000 cells), the
+  first column open to the air; the look (texture, alignment) taken there. The crater then floods to -40 as a wall
+  breach does: the pool's wave mesh, ripples, foam at the crater's rim, swimming, the underwater view. Unroofed liquids
+  are as before (same hashes). Once per liquid leaf per working out (job pool; e2m1's job 23 ms).
+- **Lids** (a floor whose underside is exactly the water's top, its top face culled in the BSP): a carved cell over the
+  liquid with its floor at the surface is a lid (`Cell::lid`): nothing in it is the liquid (it is over the surface);
+  `makeSurfaces`'s second pass takes the carved section just over the surface, the parts over lids (never over a
+  flood's own sheet), drawn as the pool's surface the same way.
+- **Test map:** `quakevr/maps/vrgeomodwater` (Misc/quakevr/make_vrgeomodwater_map.py --compile): a pool crossed by a slab
+  sunk 8 into it and one flush with its top.
+- **Tests:** geomodwater_test.sh adds `blast water floor` (e2m1, his spot and look), `blast water sunk` and `flush`
+  (vrgeomodwater), each with settle, meshcheck and the new `floorcheck` (the surface at the pool's level; every open
+  point of the hole over the water under a surface face). meshcheck and floorcheck count a point on the map's own pool
+  edge (compiled open within 0.5) as covered by the map's face. `vr_geomodwater_test column x y z0 z1` prints the
+  compiled contents up a column; `floorview` frames the crater. Before/after (flat, real window):
+  scratch/gmw3_before_after.jpg in the grassslide tree.
+
+## checklisttags: why the checklist showed everything unsorted with raw {tags} text (branch agent/checklisttags, 2026-12-11)
+
+Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
+
+## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
+
+- **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
+  vanished (the bayonet mounts and the ammo screen stayed); in the hub with the skill gates behind, two shapes floated
+  ahead (the body's shoulders). The mock headset shows the shoulders' half too.
+- **Cause:** `VR_PortalAlias` (vr_portals.cpp) picks, for a model straddling gate planes, the side nearest its middle.
+  start's skill gates (y 1384, facing the start) stand 64 units in front of the hub's gate (y 1448, facing the hub). A
+  flat gun's box reaches ~60 units ahead of the eye (its middle at y 1439 from 1377), so the hub gate's plane was nearer
+  and the gun was carried through it, from behind, to where that gate leads: drawn out of sight. The shoulder piece's
+  box (`vrbody_bare.mdl#shoulder`, posed: its box far larger than its faces) reached back past a skill gate's plane from
+  the hub: carried through it into the hub, in front of the eye. Not teleport2's: the pick dates from the slipgate reach
+  (2026-10-05); the flat guns' long boxes made it show.
+- **Fix:** the player's own models (view entities, what the hands hold) go through a gate only from its front: a side
+  whose plane the body (`hands::State::playerOrigin`) is more than `kOwnRootSlack` (8 units: a crossing's frame)
+  behind is skipped for them. Map entities are unchanged.
+- **Debug:** `vr_portals_debug_split` also logs the own models' cuts (`portal split: own body R middle M ...`: the
+  distances to the cutting plane first). New `vr_portals_debug_hide_own` (Debug > Teleporters, "Hide Your Own
+  Models"): the own models and their shadows not drawn (a test aid: the mask of where they are drawn).
+- **Test:** `Misc/quakevr/teleporters/teleportrender_test.sh <agent> [flat|vr|both]` (scene `teleportrender`: his
+  spots, a rocket launcher in each hand): every own model's cut from a gate's front, none carried off in the hub (flat
+  and the mock), and flat pixels (own models with and without): the guns cover >= 3.5% of the lower middle at both
+  gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
+  checks fail.
+- **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
 ## geomoddraw: a destroyed map's craters cost a frame and a hitch no more (branch agent/geomoddraw, 2026-12-11)
 
 - **What he sees**: his destroyed e1m1 quicksave (4106 pieces, 4079 of them in groups), flat, at his view, on

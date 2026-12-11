@@ -19,6 +19,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cl_normalize import normalize_line
+
 TREE = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] != "--lines" else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 GAME = os.path.join(TREE, "quakevr")
 DIRECTIVES = {"title", "hint", "map", "start", "god", "notarget", "health", "give", "spawn", "spawnarmed", "cvar", "cmd",
@@ -218,6 +221,8 @@ def main():
                   f"section '{line}': not under a \"# Session:\" line")
         if not line or line.startswith("#") or line.startswith("//") or (line[0] == "[" and line[-1] == "]"):
             continue
+        check(bool(headers), f"item line before any [section] header (no category): {line[:80]}")
+        check(normalize_line(line) == line, f"markup not in the canonical place (cl_normalize.py would move it): {line[:80]}")
         flat = line.startswith("Flat-screen:") or line.startswith("Flat-screen or VR:")
         check(unsorted or session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
         check(unsorted or session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
@@ -231,6 +236,11 @@ def main():
         else:
             untagged.append(line)
     check_sections(headers)
+    # the normalizer itself: a worker's misplaced markup goes to the end, tags first, a bare id, no ".sh"
+    check(normalize_line("VR: {tags:vr} {test:geomodx_test.sh} text here")
+          == "VR: text here {tags:vr} {test:geomodx_test}", "cl_normalize: markup after the prefix")
+    check(normalize_line("Flat-screen: text {test:e1m1 more words} {tags:flatscreen}")
+          == "Flat-screen: text {tags:flatscreen} {test:e1m1}", "cl_normalize: order and one-word id")
     for sid in sorted(set(tags)):
         check(bool(re.match(r"^[A-Za-z0-9_]+$", sid)), f"'{sid}': a scene id is one word")
         check_scene(sid)

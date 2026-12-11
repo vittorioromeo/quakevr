@@ -27,6 +27,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_engine_server.hpp"
 
@@ -117,6 +118,7 @@ void adoptWorldSurfaceCells()
 {
     if (worldSurfaceJob.valid())
     {
+        const carveperf::Scope waiting{carveperf::Step::Wait}; // (geomodperf4)
         worldSurfaceJob.get();
         worldSurfaceCells = ZA_MOVE(worldSurfaceBuilt);
     }
@@ -1464,7 +1466,8 @@ bool carveDelta(const void*                   surf,
                 za::Vector<float>&            out,
                 int&                          row,
                 int&                          traces,
-                za::FunctionRef<bool()>       stop)
+                za::FunctionRef<bool()>       stop,
+                za::FunctionRef<bool()>       abort)
 {
     const qmodel_t*   w    = currentWorld();
     const msurface_t& s    = *static_cast<const msurface_t*>(surf);
@@ -1555,15 +1558,16 @@ bool carveDelta(const void*                   surf,
             {
                 continue;
             }
-            const auto add = [&](int slot, const glm::dvec3& c)
-            {
-                float* o = out.data() + ((static_cast<za::SizeT>(slot) * tmax + k) * smax + i) * 3;
-                o[0] += static_cast<float>(c.r);
-                o[1] += static_cast<float>(c.g);
-                o[2] += static_cast<float>(c.b);
-            };
+            // (geomodperf4: the luxel's sums kept aside and added at its end, so an abort between its lights leaves
+            // `out` as it was, the luxel done again from the start)
+            glm::dvec3 sums[MAXLIGHTMAPS]{};
+            const auto add = [&](int slot, const glm::dvec3& c) { sums[slot] += c; };
             for (za::SizeT li = 0; li < lit.size(); li++)
             {
+                if (abort())
+                {
+                    return false;
+                }
                 const Light& l = m.lights[static_cast<za::SizeT>(lit[li])];
                 const double v = share(l, q, f.normal, way);
                 if (v * rangeScale < 0.25 || !crossesBox(q, l.origin, boxes, 1.0))
@@ -1595,6 +1599,13 @@ bool carveDelta(const void*                   surf,
                                            (now ? 1.0 : -1.0)));
                     }
                 }
+            }
+            for (int slot = 0; slot < nsty; slot++)
+            {
+                float* o = out.data() + ((static_cast<za::SizeT>(slot) * tmax + k) * smax + i) * 3;
+                o[0] += static_cast<float>(sums[slot].r);
+                o[1] += static_cast<float>(sums[slot].g);
+                o[2] += static_cast<float>(sums[slot].b);
             }
         }
     }
@@ -1664,7 +1675,8 @@ void bakeSlice(Job& j, double until)
             continue;
         }
         bakeLuxel(j);
-        if ((n & 7) == 7 && (bakes.stop.loadRelaxed() != 0 || Sys_DoubleTime() >= until))
+        if (bakes.stop.loadRelaxed() != 0 ||
+            ((n & 7) == 7 && Sys_DoubleTime() >= until)) // (a stop at the next luxel: geomodperf4)
         {
             break;
         }
@@ -1707,6 +1719,7 @@ void syncBakes()
     {
         return;
     }
+    const carveperf::Scope waiting{carveperf::Step::Wait}; // (geomodperf4)
     bakes.stop.storeRelaxed(1);
     for (jobs::Future<void>& f : bakes.running)
     {

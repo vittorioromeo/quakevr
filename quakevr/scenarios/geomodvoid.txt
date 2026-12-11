@@ -1,0 +1,8 @@
+# geomodvoid: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: dig toward the map's edge
+map e1m1
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Fire rocket after rocket into the same hole toward the map's edge: the tunnel ends on dark craggy rock; tune vr_brush_bedrock_shade in Debug > Tunables.
