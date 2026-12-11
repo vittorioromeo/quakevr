@@ -1,0 +1,9 @@
+# meleedisarm: docs/vr-port/ROUND28.md, "meleedisarm" (Misc/quakevr/meleedisarm_test.py thrusts at it). A grunt: the
+# knight's chest plate turns a thrust (an unbroken plate), so its stab never lodges there.
+title Melee: thrust the Knight's Sword into a grunt (a stab lodges; a follow-through gives it back)
+map vrtesthall
+god
+notarget
+give "Knight's Sword" main
+spawn monster_army 40 0 0 180
+hint Thrust straight at it along the blade: it lodges. Slash across it: it never does. Pull away at once: it comes back to your hand

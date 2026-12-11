@@ -89,7 +89,7 @@ inline constexpr Tunable vr_drill_spin_fps{"vr_drill_spin_fps", "60", tunableVal
 inline constexpr Tunable vr_drill_bore_shake{"vr_drill_bore_shake", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_drill_debris{"vr_drill_debris", "8", tunableValue("8")};
 #else
-extern Tunable tunables[3585]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3588]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[45];
 inline constexpr Tunable& vr_doom_attenuation = tunables[46];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[47];
@@ -157,18 +157,18 @@ inline constexpr Tunable& vr_dw_lance_shake_fire = tunables[1531];
 inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1532];
 inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1533];
 inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1534];
-inline constexpr Tunable& vr_dither_in_scene = tunables[3044];
-inline constexpr Tunable& vr_drill_damage = tunables[3550];
-inline constexpr Tunable& vr_drill_push = tunables[3551];
-inline constexpr Tunable& vr_drill_bind_health = tunables[3552];
-inline constexpr Tunable& vr_drill_bind_time = tunables[3553];
-inline constexpr Tunable& vr_drill_reach = tunables[3554];
-inline constexpr Tunable& vr_drill_bore_rate = tunables[3555];
-inline constexpr Tunable& vr_drill_bore_step = tunables[3556];
-inline constexpr Tunable& vr_drill_bore_scale = tunables[3557];
-inline constexpr Tunable& vr_drill_spin_fps = tunables[3558];
-inline constexpr Tunable& vr_drill_bore_shake = tunables[3559];
-inline constexpr Tunable& vr_drill_debris = tunables[3560];
+inline constexpr Tunable& vr_dither_in_scene = tunables[3047];
+inline constexpr Tunable& vr_drill_damage = tunables[3553];
+inline constexpr Tunable& vr_drill_push = tunables[3554];
+inline constexpr Tunable& vr_drill_bind_health = tunables[3555];
+inline constexpr Tunable& vr_drill_bind_time = tunables[3556];
+inline constexpr Tunable& vr_drill_reach = tunables[3557];
+inline constexpr Tunable& vr_drill_bore_rate = tunables[3558];
+inline constexpr Tunable& vr_drill_bore_step = tunables[3559];
+inline constexpr Tunable& vr_drill_bore_scale = tunables[3560];
+inline constexpr Tunable& vr_drill_spin_fps = tunables[3561];
+inline constexpr Tunable& vr_drill_bore_shake = tunables[3562];
+inline constexpr Tunable& vr_drill_debris = tunables[3563];
 #endif
 
 } // namespace qvr

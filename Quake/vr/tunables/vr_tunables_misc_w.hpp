@@ -51,7 +51,7 @@ inline constexpr Tunable vr_worn_backpack_lift_hold{"vr_worn_backpack_lift_hold"
 inline constexpr Tunable vr_worn_backpack_lift_stiffness{"vr_worn_backpack_lift_stiffness", "150", tunableValue("150")};
 inline constexpr Tunable vr_world_texarrays{"vr_world_texarrays", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3585]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3588]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weaponstudio_fly_speed = tunables[3];
 inline constexpr Tunable& vr_water_splash_speed = tunables[60];
 inline constexpr Tunable& vr_weapon_relief = tunables[67];
@@ -92,7 +92,7 @@ inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1564];
 inline constexpr Tunable& vr_water_foam_edge = tunables[1565];
 inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1703];
 inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1704];
-inline constexpr Tunable& vr_world_texarrays = tunables[3041];
+inline constexpr Tunable& vr_world_texarrays = tunables[3044];
 #endif
 
 } // namespace qvr

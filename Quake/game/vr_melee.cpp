@@ -14,6 +14,9 @@
 #include <glm/trigonometric.hpp>
 #include "console.h"
 #include "../vr/tunables/vr_tunables_misc_m.hpp"
+#include "../vr/tunables/vr_tunables_embed.hpp"
+#include "../vr/cvars/vr_cvars_embed.hpp"
+#include "../vr/cvars/vr_cvars_debug.hpp"
 #include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
 #include "vr/vr_mem.hpp"
 
@@ -190,6 +193,35 @@ bool carriedBladeVR (Ent p, float xHand, Ent b)
 	QCPP_VM ();
 	return E (b)->mh_thing == G->TRUE_ && (xHand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon) == 0.0f &&
 	       qc::VR_FlatPlay (p) == 0.0f;
+}
+
+// meleedisarm (MELEE_AUDIT_1211.md part 2): whether a pointed blade's blow by its tip is a stab. Off (vr_embed_keepblade
+// 0): the tip's speed along the blade at least VR_MELEE_STAB_ALONG (0.4), as before: a slash with its tip leading or the
+// arm pushing out through the cut crossed it, read as a stab and lodged. On: that share at least vr_embed_stab_along
+// (0.7, within 45 degrees of the line), and the hand itself driving the blade along its line by at least
+// vr_embed_stab_thrust of the tip's speed: a thrust moves the grip with the tip (about 0.8-1), a slash swings the tip
+// round the hand (the tip's speed several times the grip's, mostly across the blade).
+bool stabByTip (Ent b, float along)
+{
+	QCPP_VM ();
+	if (qvr::vr_embed_keepblade.value == 0.0f)
+	{
+		return along >= G->VR_RAGDOLL_LETGO_SPARE_; // VR_MELEE_STAB_ALONG
+	}
+	const float vfar = qbi::vlen (E (b)->mh_vfar);
+	const float thrust = vfar > 0.0f ? qdot (E (b)->mh_vgrip, qbi::normalize (E (b)->mh_rfar - E (b)->mh_rgrip)) / vfar : 0.0f;
+	const bool stab = along >= qvr::vr_embed_stab_along.value && thrust >= qvr::vr_embed_stab_thrust.value;
+	if (qvr::vr_debug_axestick.value != 0.0f)
+	{
+		bi::dprint (
+		    bi::sprintf (Str::engine ("meleedisarm: tip along %.2f (least %.2f), hand thrust %.2f (least %.2f): %s\n"),
+		                 along,
+		                 qvr::vr_embed_stab_along.value,
+		                 thrust,
+		                 qvr::vr_embed_stab_thrust.value,
+		                 Str::engine (stab ? "a stab" : "no stab").bits ()));
+	}
+	return stab;
 }
 } // namespace
 
@@ -5905,6 +5937,9 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	    pressed, how, sspeed, sneed, ternary_77541, s, ternary_77549, arcStrength, t0;
 	int ternary_77537, ternary_77538;
 	glm::vec3 vp, axis, way, swung, ternary_77545;
+	// meleedisarm: a tip blow the old gate read as a stab that stabByTip makes a slash: it lands as that stab did (its
+	// need, the sword tip's), so only what it is changes, not whether it lands (always false with vr_embed_keepblade 0)
+	bool landAsStab = false;
 	// if(vr_msw_decide > 0)
 	if (G->vr_msw_decide > 0.0f)
 	{
@@ -6043,6 +6078,9 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 			t1 = along >= 0.699999988f;
 			if (((xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && swordOrPole) && t1)
 			{
+				// meleedisarm: on, a stab only with the hand driving it too (stabByTip); else the tip's slash, landing
+				// as that stab did
+				const bool stab = qvr::vr_embed_keepblade.value == 0.0f || stabByTip (b, along);
 				// xKind = VR_MPT_EDGE;
 				xKind = G->cVR_OffHand;
 				// f = 1;
@@ -6052,7 +6090,8 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				// b.mh_part = "the tip";
 				b.set (&qfields::mh_part, qstr::the_tip);
 				// kind = VR_MKIND_STAB;
-				kind = G->TRUE_;
+				kind = stab ? G->TRUE_ : 0.0f;
+				landAsStab = !stab;
 				// need = minSpeed * VR_MELEE_STAB_SPEED;
 				need = minSpeed * G->VR_BLADE_FROM_AXE_;
 				// else if(xKind == VR_MPT_EDGE && along >= VR_MELEE_STAB_ALONG && f >= 0.5 && b.mh_thing != VR_MTHING_AXE &&
@@ -6075,7 +6114,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				if (t0 && t1)
 				{
 					// kind = VR_MKIND_STAB;
-					kind = G->TRUE_;
+					// meleedisarm: on, a stab only with the stricter gates (stabByTip); else a slash, landing as that
+					// stab did (off: stabByTip is the along >= VR_MELEE_STAB_ALONG above, always a stab here)
+					landAsStab = !stabByTip (b, along);
+					kind = landAsStab ? 0.0f : G->TRUE_;
 					// need = minSpeed * VR_MELEE_STAB_SPEED;
 					need = minSpeed * G->VR_BLADE_FROM_AXE_;
 					// else
@@ -6173,7 +6215,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				// weight = 1;
 				weight = 1.0f;
 				// if(along >= VR_MELEE_STAB_ALONG)
-				if (along >= G->VR_RAGDOLL_LETGO_SPARE_)
+				if (stabByTip (b, along)) // (meleedisarm: on, the stricter stab: else a slash by the tip)
 				{
 					// kind = VR_MKIND_STAB;
 					kind = G->TRUE_;
@@ -6186,7 +6228,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				{
 					kind = G->cVR_OffHand;
 					// need = minSpeed * VR_MELEE_ARM;
-					need = minSpeed * G->VR_MELEE_ARM_;
+					// (meleedisarm: a tip blow along the blade that the stricter gates made a slash lands as its stab did;
+					// off this is only reached under VR_MELEE_STAB_ALONG: the arm's need)
+					landAsStab = along >= G->VR_RAGDOLL_LETGO_SPARE_;
+					need = minSpeed * (landAsStab ? G->VR_BLADE_FROM_AXE_ : G->VR_MELEE_ARM_);
 					// else
 					// float sp = vlen(vp);
 				}
@@ -6339,7 +6384,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	if (E (b)->mh_thing != G->QVR_HS_LEFT_SHOULDER_HOLSTER_ && E (b)->mh_thing != G->cVR_OffHand)
 	{
 		// if(xKind == VR_MPT_EDGE && kind != VR_MKIND_STAB)
-		if ((xKind == G->cVR_OffHand) && (kind != G->TRUE_))
+		if ((xKind == G->cVR_OffHand) && (kind != G->TRUE_) && !landAsStab) // (meleedisarm: checked as the stab it was)
 		{
 			// how = VR_MHOW_SWING;
 			how = G->TRUE_;
@@ -6475,7 +6520,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		// sspeed = vfar;
 		sspeed = vfar;
 		// sneed = need * (kind == VR_MKIND_STAB ? VR_MELEE_TIP_STAB : VR_MELEE_TIP_SLASH);
-		if (kind == G->TRUE_)
+		if (kind == G->TRUE_ || landAsStab) // (meleedisarm: a stab made a slash lands as it did)
 		{
 			ternary_77541 = G->VR_MELEE_GUN_LAND_;
 		}

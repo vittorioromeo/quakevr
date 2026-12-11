@@ -3816,3 +3816,65 @@ a client-side drawn-hand change with no gameplay effect. Left for his A/B.
 climb replayed), menu paths regenerated (0 missing). modladder's AD flat ladder "down from its top" and climbhands'
 case 3 (flat, the spear onto a rope: 5.5 units a frame against 4) fail the same before and after the merge. Neither
 is pushed to (flat play never pushes or uses the new fling). Not checked against an origin/next build.
+
+## meleedisarm: a slash never leaves the sword in a body; a follow-through gives a stuck blade back (branch agent/meleedisarm, 2026-12-11)
+
+A player's feedback (MELEE_AUDIT_1211.md, part 2): a slashed weapon lodged in the enemy and was yanked out of the
+hand. Two causes, two fixes, one switch: **`vr_embed_keepblade`** (Slashes Never Lodge; default 1, 0 is the old
+behaviour exactly). Rows: Options > Gameplay (Hands On), Advanced Settings > Combat > Embedded Blades, and Debug > Tests (with the
+"Log Armed Swings" rows) beside two scene buttons for the A/B.
+
+**1. A slash is no longer read as a stab.** `VR_Melee_Decide` (vr_melee.cpp) called a blow by a pointed blade's tip
+a stab whenever its tip moved at least 0.4 along the blade (`VR_MELEE_STAB_ALONG`, 66 degrees off square): a slash
+with the tip leading or the arm pushing out crossed it, and only a stab lodges. `stabByTip` now needs both:
+- the tip's speed along the blade at least **`vr_embed_stab_along`** (0.7, within 45 degrees of its line), and
+- the hand itself driving the blade along its line: the grip's speed along the blade at least
+  **`vr_embed_stab_thrust`** (0.6) of the tip's speed. A thrust moves the grip with the tip; a slash swings the tip
+  round the hand, its speed several times the grip's and mostly across.
+- Measured (vr_debug_axestick 1 prints `meleedisarm: tip along A, hand thrust T: a stab|no stab`): the test's thrusts
+  0.73-0.94 / 0.72-0.94; its slashes with the tip along 0.7 or more at most 0.49 hand thrust.
+- A blow the old gate read as a stab and the new one does not is a slash by the tip that **lands as that stab did**
+  (`landAsStab`: the stab's speed need, the sword tip's stab need, checked as a stab not a swing), so whether a cut
+  hits is unchanged; only what it is (a slash: its damage, it never lodges) changes. Off: `stabByTip` is
+  `along >= 0.4`, `landAsStab` always false.
+- Three sites: the hilt/shaft read as the tip at along >= 0.7 (sword or pole), the edge's outer half, the near tip.
+
+**2. The follow-through gives a stuck blade back.** When a blade sticks the hand is emptied and holds it as
+`VR_HOLD_EMBED`; `VR_Embed_HoldThink`'s arm check let go of it (`VR_Embed_DropHand`: the hand empty, the blade left in
+the body) once the drawn arm was `vr_embed_arm_letgo` (1 cm) past its stretch. A slash's follow-through, or the struck
+body staggering off, tripped it first. Now (on) that let-go within **`vr_embed_followthrough_time`** (1 s) of the hand
+taking the blade calls `VR_Embed_Free` ("the follow-through pulled the arm past its reach"): the blade comes out into
+the hand. Later (walking away from a body you left a blade in) it lets go as before. The arm gap is only measured
+from the hold's settle (`vr_embed_arm_stretch_ease` / `vr_embed_free_ease` + 0.1 s, about 0.35 s), so the window
+covers about 0.35-1 s after the stick.
+
+Not changed: the intentional stab-lodge (a thrust still sticks), the wrench-out, the axe's tug, the grip-release
+let-go, the chainsaw's weight drop (`vr_weight_drop_*`, a separate yank; not touched here).
+
+**How to A/B.** Debug > Tests: "Slashes Never Lodge" (the switch), "Scene: Slash a Knight (Sword)" (the audit's
+passive knight), "Scene: Thrust at a Grunt (Sword)" (a grunt: the knight's chest plate turns every thrust, "an
+unbroken plate"). Slash across with the tip leading: off it can stick and stay; on it never sticks. Thrust along the
+blade: it sticks either way; lean or pull back hard right away: on it comes back to the hand, off it stays in.
+The knobs (Debug > Tunables > Combat > Embedded Blades):
+- Stab: Tip Along Blade (`vr_embed_stab_along`, 0.7): lower lets more angled thrusts count (and more slashes);
+- Stab: Hand Thrust (`vr_embed_stab_thrust`, 0.6): lower if real thrusts stop sticking, higher if a slash still
+  sticks; 0 turns the hand check off;
+- Hold: Follow-Through Gives Back (`vr_embed_followthrough_time`, 1 s): longer keeps giving the blade back for
+  longer after a stick; 0 never (the old let-go).
+
+**Measured.** The audit's 160-slash sword sweep (`slash_sweep.py gen` / `report`; knight and grunt, 1.5-8 m/s, lead -30
+to 50, roll 0/90, grip held or not), each set run with the switch on and off:
+
+| vr_embed_keepblade | blows | read as stabs | stuck | came back | left in the body (disarmed) |
+| --- | --- | --- | --- | --- | --- |
+| 0 (as origin/next; the audit: 78 / 45 / 14 / 7 / 3) | 77 | 43 | 12 | 7 | 3 (all "out of the arm's reach") |
+| 1 | 78 | 0 | 0 | 0 | 0 |
+
+The slashes land as often either way (77 and 78 of 160: the 1.5 m/s row and the trailing-tip column land in
+neither). `meleedisarm_test.py`: on, 9 of 9 slashes land, none a stab, none sticks; both thrusts (3 and 5 m/s)
+stick; the thrust leaned back from comes back to the hand. Off: the same thrust leaned back from is left in the grunt
+("out of the arm's reach"), and the audit's repro case (5 m/s, lead 35, roll 90) disarms as before.
+
+**Tools.** `Misc/quakevr/meleedisarm_test.py <agent>` (on and off, 15 checks; `--raw` the lines, `--only` a case);
+scene `meleedisarm_thrust_grunt`; `axestick::say` (the Embedded Blades panel's lines, vr_debug_embed 1) now also goes
+to the console as `embedsay:` (developer 1).

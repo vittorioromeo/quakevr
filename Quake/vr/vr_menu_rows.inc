@@ -10111,6 +10111,13 @@ QVR_TOGGLE(vr_embed,
            "Swords thrown point first stick in walls and bodies, Super Axes stick as axes do, a stuck blade stays in a dead "
            "body until you tug it out. Off: only thrown axes stick, and they fall out when the body dies. Its numbers: "
            "Debug > Tunables > Combat > Embedded Blades.")
+QVR_TOGGLE(vr_embed_keepblade,
+           "Slashes Never Lodge",
+           "A slash never leaves your blade stuck in a body: only a real thrust (the tip and your hand driving along the "
+           "blade) lodges it, and a blade that sticks comes back to your hand if your follow-through pulls your arm away "
+           "at once. Off: a slash with the tip leading can lodge, and the follow-through can leave it in the body. Its "
+           "numbers: Debug > Tunables > Combat > Embedded Blades (Stab: Tip Along Blade, Stab: Hand Thrust, Hold: "
+           "Follow-Through Gives Back).")
 QVR_TOGGLE(vr_embed_fire,
            "Stuck Weapons Fire",
            "A weapon with a ranged attack stuck in an enemy (the Crystal Lance) still fires while you hold it: charge it in "

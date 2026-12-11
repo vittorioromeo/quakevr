@@ -234,6 +234,10 @@ QVR_CVAR(vr_embed_fire, "1", CVAR_ARCHIVE | QVR_RULE)           // embedfire (hi
 // force and lift (QC VR_Embed_Spring), the stance's give, and the spring's stiffness (its Hz by the square root: its N per
 // m times this).
 QVR_CVAR(vr_embed_hold_strength, "1", CVAR_ARCHIVE | QVR_RULE)
+// meleedisarm (a player's feedback 2026-12-11, MELEE_AUDIT_1211.md part 2): 1 a blow by the tip is a stab only with the tip
+// moving along the blade and the hand driving it (vr_embed_stab_along, vr_embed_stab_thrust), so a slash never lodges; a
+// blade stuck by a blow that the arm pulls past its reach within vr_embed_followthrough_time comes back to the hand. 0 as before.
+QVR_CVAR(vr_embed_keepblade, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_embed_test, "0", CVAR_NONE)              // 1 the embedded blades' test (QC/vr_embed_test.qc; 2, 3, 4 its scenes)
 QVR_CVAR(vr_embed_bone_anchor, "1", CVAR_NONE)      // embedfix3: a blade stuck in a model with a rig follows the body bone nearest its point (three of its vertices; never a loose bone, a dropped gun), re-anchored if its part collapses; 0 the one triangle, as before (vr_embed_test 47: 12/0, 11/1 with 0)
 // Aim assist (QC; on, the author's values, NOTES.md vrfiringrange_2026-09-30_11-25-52): bends a throw by up to vr_throw_assist_strength onto a monster or

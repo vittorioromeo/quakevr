@@ -121,6 +121,7 @@ vr_foegrab|0|Options - Gameplay|Holding Enemies|Options > Gameplay > Holding Ene
 vr_foegrab_ragdoll|0|Options - Gameplay|Grab Limbs as Ragdolls|Options > Gameplay > Grab Limbs as Ragdolls
 vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
 vr_embed_hold_strength|0|Options - Gameplay|Blade Hold Strength|Options > Gameplay > Blade Hold Strength
+vr_embed_keepblade|0|Options - Gameplay|Slashes Never Lodge|Options > Gameplay > Slashes Never Lodge
 vr_parry|0|Options - Gameplay|Parry|Options > Gameplay > Parry
 vr_bash|0|Options - Gameplay|Bash|Options > Gameplay > Bash
 vr_parry_stamina|0|Options - Gameplay|Parry Stamina|Options > Gameplay > Parry Stamina
@@ -974,6 +975,7 @@ vr_headbutt_speed|1|Melee|Headbutt Speed|Advanced Settings > Combat > Melee > He
 @page|1|Embedded Blades||Advanced Settings > Combat > Embedded Blades
 vr_embed|1|Embedded Blades|Embedded Blades|Advanced Settings > Combat > Embedded Blades > Embedded Blades
 vr_embed_hold_strength|1|Embedded Blades|Blade Hold Strength|Advanced Settings > Combat > Embedded Blades > Blade Hold Strength
+vr_embed_keepblade|1|Embedded Blades|Slashes Never Lodge|Advanced Settings > Combat > Embedded Blades > Slashes Never Lodge
 |1|Embedded Blades|Reset This Page|Advanced Settings > Combat > Embedded Blades > Reset This Page
 @page|1|Parry and Bash||Advanced Settings > Combat > Parry and Bash
 vr_parry|1|Parry and Bash|Parry|Advanced Settings > Combat > Parry and Bash > Parry
@@ -5714,6 +5716,8 @@ vr_embed_sag_most|2|Tunables|Sag: Most|Advanced Settings > Debug > Tunables > Sa
 vr_embed_stab_speed|2|Tunables|Stab: Least Speed|Advanced Settings > Debug > Tunables > Stab: Least Speed
 vr_embed_stab_angle|2|Tunables|Stab: Most Off Its Line|Advanced Settings > Debug > Tunables > Stab: Most Off Its Line
 vr_embed_stab_tip|2|Tunables|Stab: Point Length|Advanced Settings > Debug > Tunables > Stab: Point Length
+vr_embed_stab_along|2|Tunables|Stab: Tip Along Blade|Advanced Settings > Debug > Tunables > Stab: Tip Along Blade
+vr_embed_stab_thrust|2|Tunables|Stab: Hand Thrust|Advanced Settings > Debug > Tunables > Stab: Hand Thrust
 vr_embed_sword_depth_min|2|Tunables|Depth at Least Speed|Advanced Settings > Debug > Tunables > Depth at Least Speed
 vr_embed_sword_depth_max|2|Tunables|Depth at Full Speed|Advanced Settings > Debug > Tunables > Depth at Full Speed
 vr_embed_sword_depth_speed|2|Tunables|Full Depth Speed|Advanced Settings > Debug > Tunables > Full Depth Speed
@@ -5823,6 +5827,7 @@ vr_embed_ragdoll_smooth_max_deg|2|Tunables|Hold: Smoothing Most Turn|Advanced Se
 vr_embed_arm_stretch|2|Tunables|Hold: Arm Stretch|Advanced Settings > Debug > Tunables > Hold: Arm Stretch
 vr_embed_arm_stretch_ease|2|Tunables|Hold: Arm Stretch Ease|Advanced Settings > Debug > Tunables > Hold: Arm Stretch Ease
 vr_embed_arm_letgo|2|Tunables|Hold: Let Go Past|Advanced Settings > Debug > Tunables > Hold: Let Go Past
+vr_embed_followthrough_time|2|Tunables|Hold: Follow-Through Gives Back|Advanced Settings > Debug > Tunables > Hold: Follow-Through Gives Back
 vr_embed_handle_free|2|Tunables|Hold: Free Stuck Handles|Advanced Settings > Debug > Tunables > Hold: Free Stuck Handles
 vr_embed_tether_far|2|Tunables|Tether: Dead Body|Advanced Settings > Debug > Tunables > Tether: Dead Body
 vr_drips_rate|2|Tunables|Water Drips: Rate|Advanced Settings > Debug > Tunables > Water Drips: Rate
@@ -7809,6 +7814,9 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
 |2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
 |2|Debug - Tests|Stop Logging Armed Swings|Advanced Settings > Debug > Tests > Stop Logging Armed Swings
+vr_embed_keepblade|2|Debug - Tests|Slashes Never Lodge|Advanced Settings > Debug > Tests > Slashes Never Lodge
+|2|Debug - Tests|Scene: Slash a Knight (Sword)|Advanced Settings > Debug > Tests > Scene: Slash a Knight (Sword)
+|2|Debug - Tests|Scene: Thrust at a Grunt (Sword)|Advanced Settings > Debug > Tests > Scene: Thrust at a Grunt (Sword)
 vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
