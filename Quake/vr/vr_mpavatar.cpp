@@ -1791,7 +1791,7 @@ const CalField calFields[numCalFields] = {
     {"light", &vr_glove_lightness, 255.f, 0, 255},
     {"nails", &vr_nails, 1.f, 0, 1},
     {"tone", &vr_skin_tone, 100.f, -100, 100},
-    {"body", &vr_body_mode, 1.f, 0, 3},
+    {"body", nullptr, 1.f, 0, 3, [] { return static_cast<float>(body::mode()); }}, // (flat: full body)
     {"build", &vr_body_build, 1.f, 0, 3},
     {"bracers", &vr_body_bracers, 1.f, 0, 1},
     {"pauldrons", &vr_body_pauldrons, 1.f, 0, 1},

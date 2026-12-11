@@ -82193,7 +82193,7 @@
 "classname" "func_vr_worldui"
 "origin" "-168 18 192"
 "angle" "270"
-"page" "Turning and Looking"
+"page" "Moving and Turning"
 "clip" "fit"
 "width" "104"
 }
@@ -82202,7 +82202,7 @@
 "classname" "func_vr_worldui"
 "origin" "-48 18 192"
 "angle" "270"
-"page" "Moving"
+"page" "Graphics Quality"
 "clip" "fit"
 "width" "104"
 }
@@ -82211,7 +82211,7 @@
 "classname" "func_vr_worldui"
 "origin" "-168 -210 192"
 "angle" "90"
-"page" "Body and Hands"
+"page" "Body and Immersion"
 "clip" "fit"
 "width" "104"
 }
@@ -82220,14 +82220,14 @@
 "classname" "func_vr_worldui"
 "origin" "-48 -210 192"
 "angle" "90"
-"page" "Weapons and Play"
+"page" "Advanced Graphics"
 "clip" "fit"
 "width" "104"
 }
 // entity 248
 {
 "classname" "func_worldtext_banner"
-"worldtext" "MOVING AND TURNING\nMore: {menu:Locomotion}"
+"worldtext" "MOVING AND GRAPHICS\nMore: {menu:Locomotion}"
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "270"
@@ -82236,7 +82236,7 @@
 // entity 249
 {
 "classname" "func_worldtext_banner"
-"worldtext" "BODY AND HANDS\nMore: {menu:Body and Display}"
+"worldtext" "IMMERSION AND GRAPHICS\nMore: {menu:Body and Display}"
 "worldtext_halign" "1"
 "worldtext_scale" "0.3"
 "angle" "90"

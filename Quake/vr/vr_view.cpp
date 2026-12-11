@@ -1134,7 +1134,7 @@ void view::prepareModels()
     // VR_SetupViewEntities), flat mode (vr_enabled 0) too; it skipped them, and its first frame loaded them (90 ms, their
     // md5 replacements too). As the view setup asks for them (setupBody and its pauldrons, setupHolsters, setupGadget, the hands, the buttons).
     za::Vector<const char*> names{handrig::modelName(), "progs/vrgadget.mdl", "progs/vrgadget_strap.mdl", "progs/wpnbutton.mdl"};
-    if (vr_body_mode.value >= 1.f)
+    if (qvr::body::mode() >= 1)
     {
         const int build = avatar::bodyBuild();
         if (bareForearms())
@@ -1183,7 +1183,7 @@ void view::prepareModels()
     // The body's armour shells ("<body>#armor", agarmor::playerArmorModel): view::drawBody makes them as the body first
     // shows, armour or not, and that was the first frame's `view body` (40-70 ms). The body setupBody draws: the bare
     // forearms' with the jointed hands, as vr_body_bracers 0 asks.
-    if (vr_body_mode.value >= 1.f && vr_player_plates.value != 0.f)
+    if (qvr::body::mode() >= 1 && vr_player_plates.value != 0.f)
     {
         const int build = avatar::bodyBuild();
         qmodel_t* body  = bareForearms() ? viewModel(bodyModelName(build, true)) : nullptr;
