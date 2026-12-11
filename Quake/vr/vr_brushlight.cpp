@@ -668,6 +668,7 @@ struct Job
     za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
     int                           luxels{0}, traces{0};
+    int                           worldLuxels{0}, worldOnFaces{0}; // (the report: luxels the world's, faces on it)
 };
 
 struct Bakes
@@ -860,6 +861,7 @@ void beginFace(Job& j)
                 j.worldOn.pushBack(&s);
             }
         }
+        j.worldOnFaces += j.worldOn.empty() ? 0 : 1;
     }
     za::U8 styles[4];
     int    numStyles = 0;
@@ -959,9 +961,13 @@ void bakeLuxel(Job& j)
     const glm::dvec3 q = luxelPoint(j, f, map, i, k);
     // A carved world's piece whose face lies on the world's own (the part of a promoted brush no carve cut): the
     // compiled lightmap there, so it looks as the world it replaces did (geomodB: "their texture changes").
+    // (tested and read on the face: the luxel's point q is a unit off it, which the plane test's tolerance of a unit
+    // took or not by rounding -- most of a crater's floor-top luxels were lit by the lights instead, ~20% brighter than
+    // the floor round them, geomoddraw)
+    const glm::dvec3 onFace = q - f.normal;
     for (const msurface_t* s : j.worldOn)
     {
-        if (!surfaceHolds(currentWorld(), s, q, 1.0))
+        if (!surfaceHolds(currentWorld(), s, onFace, 0.5))
         {
             continue;
         }
@@ -970,10 +976,12 @@ void bakeLuxel(Job& j)
             const int x = map.x + st * map.w + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
             {
-                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(worldLuxel(*s, q, map.styles[st]));
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
+                    worldLuxel(*s, onFace, map.styles[st]));
             }
         }
         j.luxels++;
+        j.worldLuxels++;
         j.luxel++;
         return;
     }
@@ -1766,12 +1774,16 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
         bakes.traces += job->traces;
         if (developer.value || vr_brush_bake_report.value)
         {
-            Con_Printf("brush light: %d baked, %d faces, %d luxels, %d traces in %.1f ms\n",
-                       job->id,
-                       static_cast<int>(job->faces.size()),
-                       job->luxels,
-                       job->traces,
-                       job->ms);
+            Con_Printf(
+                "brush light: %d baked, %d faces (%d on the world's), %d luxels (%d the world's), %d traces in "
+                "%.1f ms\n",
+                job->id,
+                static_cast<int>(job->faces.size()),
+                job->worldOnFaces,
+                job->luxels,
+                job->worldLuxels,
+                job->traces,
+                job->ms);
         }
         done(job->id, job->serial, job->out);
     }
