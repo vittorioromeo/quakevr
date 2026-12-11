@@ -55,8 +55,9 @@ without making the world's part again. The new slots' lightmap rectangles taken 
 where the load's packing stopped: the same places a rebuild gives them), the texture made taller only if they need
 more rows (TexMgr_GrowLightmap: the old rows copied on the GPU, the new ones uploaded; the world's vertices keep their
 lightmap coordinates, divided by lightmap_vheight: R_LightmapVScale); the brush buffers made larger with the world's
-vertices, indices, commands and vertex commands copied on the GPU, the slots' and groups' commands empty (every brush
-written again after: VR_RuntimeBrushesUpload), the world's lit commands (C4v) moved past them. The world's surface and
+vertices, indices, commands and vertex commands copied on the GPU with the old slots' (their brushes and floods as
+written: not written again), the new slots' and the groups' commands empty (the groups written again after:
+VR_RuntimeBrushGroupsMoved), the world's lit commands (C4v) moved past them. The world's surface and
 mark buffers, the texture arrays (vr_worldarrays.cpp) and the lit leaves stay. false: not here (no reserve yet, the
 row of blocks would widen, no GPU copy): the caller rebuilds.
 ===============
@@ -73,6 +74,7 @@ static qboolean R_RuntimeBrushGrow (void)
 	const int		oldnumtex = firstcmd + had * QVR_BRUSH_SLOT_CMDS * 3 + gl_bmodel_litcmd_count;
 	const int		numtex = firstcmd + want * QVR_BRUSH_SLOT_CMDS * 3 + gl_bmodel_litcmd_count;
 	const int		slotsend = firstcmd + want * QVR_BRUSH_SLOT_CMDS * 3; // (the slots' and groups' commands end)
+	const int		keepcmd = firstcmd + had * QVR_BRUSH_SLOT_CMDS; // (the world's and the old slots' commands kept)
 	unsigned		grey[QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH], straight[QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH];
 	bmodel_draw_indirect_t *tail;
 	int				i, s, x, y, yblocks, newh, litsum = 0, numindexes, numverts;
@@ -198,41 +200,44 @@ static qboolean R_RuntimeBrushGrow (void)
 	GL_Bind (GL_TEXTURE0, NULL);
 
 	t3 = Sys_DoubleTime ();
-	// The buffers: the world's part copied, the slots' after it, the lit commands past them
-	tail = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex - firstcmd, sizeof (tail[0]));
+	// The buffers: the world's part and the old slots' copied (their brushes and floods stay as they were written: the
+	// texture's old rows have their light), the new slots' and the groups' commands empty after them (the groups written
+	// again: VR_RuntimeBrushGroupsMoved), the lit commands past them
+	tail = (bmodel_draw_indirect_t *) VR_HeapCalloc (numtex - keepcmd, sizeof (tail[0]));
 	if (!tail)
-		Sys_Error ("R_RuntimeBrushGrow: out of memory (%d commands)", numtex - firstcmd);
-	for (i = firstcmd; i < numtex; i++) // (as GL_BuildBModelMarkBuffers makes them: empty, after the world's indices)
+		Sys_Error ("R_RuntimeBrushGrow: out of memory (%d commands)", numtex - keepcmd);
+	for (i = keepcmd; i < numtex; i++) // (as GL_BuildBModelMarkBuffers makes them: empty, after the world's indices)
 	{
-		tail[i - firstcmd].firstIndex = (GLuint) firstindex;
-		tail[i - firstcmd].instanceCount = 1;
+		tail[i - keepcmd].firstIndex = (GLuint) firstindex;
+		tail[i - keepcmd].instanceCount = 1;
 	}
 	for (i = 0, litsum = firstindex + want * QVR_BRUSH_SLOT_INDEXES; i < gl_bmodel_litcmd_count; i++)
 	{
-		tail[slotsend - firstcmd + i].firstIndex = (GLuint) litsum;
+		tail[slotsend - keepcmd + i].firstIndex = (GLuint) litsum;
 		litsum += gl_bmodel_litcmd_cap[i];
 	}
 	gl_bmodel_vbo = R_GrowBuffer (gl_bmodel_vbo, GL_ARRAY_BUFFER, GL_STATIC_DRAW, "brushverts",
-		(size_t) numverts * sizeof (glvert_t), (size_t) firstvert * sizeof (glvert_t));
+		(size_t) numverts * sizeof (glvert_t), (size_t) (firstvert + had * QVR_BRUSH_SLOT_VERTS) * sizeof (glvert_t));
 	gl_bmodel_vbo_size = (size_t) numverts * sizeof (glvert_t);
 	gl_bmodel_ibo = R_GrowBuffer (gl_bmodel_ibo, GL_ELEMENT_ARRAY_BUFFER, GL_DYNAMIC_DRAW, "bmodel indices",
-		(size_t) numindexes * sizeof (GLuint), (size_t) firstindex * sizeof (GLuint));
+		(size_t) numindexes * sizeof (GLuint), (size_t) (firstindex + had * QVR_BRUSH_SLOT_INDEXES) * sizeof (GLuint));
 	gl_bmodel_ibo_size = (size_t) numindexes * sizeof (GLuint);
 	gl_bmodel_indirect_buffer = R_GrowBuffer (gl_bmodel_indirect_buffer, GL_SHADER_STORAGE_BUFFER, GL_DYNAMIC_DRAW,
-		"bmodel indirect cmds", (size_t) numtex * sizeof (tail[0]), (size_t) firstcmd * sizeof (tail[0]));
+		"bmodel indirect cmds", (size_t) numtex * sizeof (tail[0]), (size_t) keepcmd * sizeof (tail[0]));
 	gl_bmodel_indirect_buffer_size = (size_t) numtex * sizeof (tail[0]);
 	GL_BindBuffer (GL_SHADER_STORAGE_BUFFER, gl_bmodel_indirect_buffer);
-	GL_BufferSubDataFunc (GL_SHADER_STORAGE_BUFFER, (GLintptr) (firstcmd * sizeof (tail[0])),
-		(GLsizeiptr) ((numtex - firstcmd) * sizeof (tail[0])), tail);
+	GL_BufferSubDataFunc (GL_SHADER_STORAGE_BUFFER, (GLintptr) (keepcmd * sizeof (tail[0])),
+		(GLsizeiptr) ((numtex - keepcmd) * sizeof (tail[0])), tail);
 	if (gl_bmodel_vertcmd_buffer) // (the bound path's)
 		gl_bmodel_vertcmd_buffer = R_GrowBuffer (gl_bmodel_vertcmd_buffer, GL_SHADER_STORAGE_BUFFER, GL_STATIC_DRAW,
-			"bmodel vertex commands", (size_t) numverts * sizeof (GLuint), (size_t) firstvert * sizeof (GLuint));
+			"bmodel vertex commands", (size_t) numverts * sizeof (GLuint),
+			(size_t) (firstvert + had * QVR_BRUSH_SLOT_VERTS) * sizeof (GLuint));
 	if (gl_bmodel_cmds) // (the bound path's copy)
 	{
 		bmodel_draw_indirect_t *cmds = (bmodel_draw_indirect_t *) VR_HeapRealloc (gl_bmodel_cmds, numtex * sizeof (cmds[0]));
 		if (!cmds)
 			Sys_Error ("R_RuntimeBrushGrow: out of memory (%d commands)", numtex);
-		memcpy (cmds + firstcmd, tail, (numtex - firstcmd) * sizeof (cmds[0]));
+		memcpy (cmds + keepcmd, tail, (numtex - keepcmd) * sizeof (cmds[0]));
 		gl_bmodel_cmds = cmds;
 		gl_bmodel_cmds_count = numtex;
 	}
@@ -263,24 +268,25 @@ static qboolean R_RuntimeBrushGrow (void)
 // buffers built again as R_NewMap builds them (the map's texels from its samples: a carve's relit ones too; its blocks
 // where they were, GL_BuildLightmaps keeping the row's width), every runtime brush and flood written again into its
 // slot (VR_RuntimeBrushesUpload: not drawn until then). The old textures freed (a load's are its world's, freed with it).
-// brushgrow: first grown in place (R_RuntimeBrushGrow), the world's part left as it is; made again only if it can't.
-void R_RuntimeBrushRebuild (void)
+// brushgrow: first grown in place (R_RuntimeBrushGrow), the world's part and the slots there left as they are (only
+// the groups' commands written again: 1 returned); made again only if it can't (0: every slot to be written again).
+int R_RuntimeBrushRebuild (void)
 {
 	const int framecount = r_framecount;
 
 	if (!cl.worldmodel || !lightmap_texture)
-		return;
+		return 0;
 	{
 		const double g0 = Sys_DoubleTime ();
 		const int had = brush_reserve.slots, oldh = lightmap_height;
 		if (R_RuntimeBrushGrow ())
 		{
 			const double g1 = Sys_DoubleTime ();
-			VR_RuntimeBrushesUpload ();
+			VR_RuntimeBrushGroupsMoved ();
 			Con_DPrintf ("brushes: grown in place %d -> %d slots, lightmap %dx%d -> %d rows, %.1f ms, upload %.1f\n", had,
 				brush_reserve.slots, lightmap_width, oldh, lightmap_height, (g1 - g0) * 1000.0,
 				(Sys_DoubleTime () - g1) * 1000.0);
-			return;
+			return 1;
 		}
 	}
 	TexMgr_FreeTexture (lightmap_texture);
@@ -303,6 +309,7 @@ void R_RuntimeBrushRebuild (void)
 	r_framecount = framecount; // (GL_BuildLightmaps' 1: no dlight cache at a load)
 	Con_DPrintf ("brushes: rebuilt %dx%d lightmap %.1f ms, vertices %.1f, marks %.1f, upload %.1f\n", lightmap_width,
 		lightmap_height, (t1 - t0) * 1000.0, (t2 - t1) * 1000.0, (t3 - t2) * 1000.0, (Sys_DoubleTime () - t3) * 1000.0);
+	return 0;
 }
 
 // QVR (geomodcap): a slot's bytes: its share of the brush buffers (vertices, indices, the draw commands and their

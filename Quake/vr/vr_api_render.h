@@ -941,13 +941,15 @@ extern "C"
     // (vr_brush_budget_mb): R_RuntimeBrushRebuild makes the lightmaps and brush buffers again with more slots (the
     // map's own lightmap blocks, and the slots there before, stay where they were: the texture's row of blocks is as
     // wide as the most slots need, set at the map's load).
-    int  VR_RuntimeBrushSlots(void); // GL_BuildLightmaps: how many slots to reserve now (vr_brush_slots_start, grown)
-    int  VR_RuntimeBrushSlotsMax(void); // ... the most the reserve may grow to this map (vr_brush_budget_mb)
-    void R_RuntimeBrushRebuild(void); // the reserve made again with VR_RuntimeBrushSlots's count (the brushes re-sent)
-    int  R_RuntimeBrushSlotBytes(void); // a slot's bytes (buffers, lightmap and their copies; the map's lux)
-    double R_LightmapBytes(void);       // the lightmap's (texture and copy, the lux's too)
+    int VR_RuntimeBrushSlots(void);    // GL_BuildLightmaps: how many slots to reserve now (vr_brush_slots_start, grown)
+    int VR_RuntimeBrushSlotsMax(void); // ... the most the reserve may grow to this map (vr_brush_budget_mb)
+    int R_RuntimeBrushRebuild(
+        void); // the reserve grown (brushgrow: 1 in place, its slots kept) or made again (0: the brushes re-sent)
+    int    R_RuntimeBrushSlotBytes(void); // a slot's bytes (buffers, lightmap and their copies; the map's lux)
+    double R_LightmapBytes(void);         // the lightmap's (texture and copy, the lux's too)
     float  R_LightmapVScale(void); // brushgrow: the vertices' lightmap v times this (the frame data's LightmapScale.y)
     void VR_RuntimeBrushesUpload(void); // R_NewMap, after the brush buffers: the brushes there are into their slots again
+    void VR_RuntimeBrushGroupsMoved(void); // brushgrow: a growth in place moved the groups' commands: they are written again
     int VR_IsRuntimeBrushModel(const struct qmodel_s* mod); // the load-time brush buffers leave it out (its slot has it)
     const qvr_brush_reserve_t* R_RuntimeBrushReserve(void);
     int R_RuntimeBrushSlotsFor(int wanted); // the slots a map's load makes when VR_RuntimeBrushSlots says so many
