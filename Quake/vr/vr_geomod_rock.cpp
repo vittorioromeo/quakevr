@@ -477,9 +477,9 @@ void metalInside(int x, int y, double rgb[3], double& h)
         }
     }
     val                   = za::clamp(val, 6.0, 130.0);
-    rgb[0]                = val * 0.97; // (a cold steel)
+    rgb[0]                = val * 1.0; // (a dull grey steel, grimed)
     rgb[1]                = val * 0.98;
-    rgb[2]                = val * 1.02;
+    rgb[2]                = val * 0.96;
     const double rl       = za::max(val, 30.0) * (0.75 + 0.5 * rockFbm(u, v, 16, 64, 247u));
     const double rustC[3] = {rl * 1.18, rl * 0.74, rl * 0.44}; // an orange-brown, its own grain
     mixed(rgb, rustC, rust);
@@ -808,7 +808,7 @@ void makeTexture(Rock& r, const Builtin& b)
 
 constexpr int rockRows[4]     = {0, 1, 7, 10};        // greys and browns: no hue speckle
 constexpr int concreteRows[6] = {0, 1, 5, 7, 10, 11}; // greys, browns and orange-browns (the rust)
-constexpr int metalRows[4]    = {0, 1, 2, 5};         // greys and blue-greys: steel; browns and orange-browns: rust
+constexpr int metalRows[3]    = {0, 1, 5};            // greys: steel; browns and orange-browns: rust and grime
 constexpr int woodRows[4]     = {1, 5, 7, 10};        // browns and tans
 constexpr int stoneRows[4]    = {0, 1, 10, 11};       // greys and grey-browns, grey-greens (damp)
 constexpr int brickRows[5]    = {0, 1, 6, 7, 10};     // brick reds and browns, the mortar's greys
@@ -818,7 +818,7 @@ constexpr int cementRows[5]   = {0, 1, 5, 10, 11};    // greys and grey-browns, 
 constexpr Builtin builtins[builtinTextureMax] = {
     {rockName,       "qvrgeomod:bedrock",    rockColour,     nullptr,        0.0, rockRows,     4},
     {coreName,       "qvrgeomod:concrete",   concreteColour, nullptr,        0.0, concreteRows, 6}, // (geomodprotect)
-    {insideNames[0], "qvrgeomod:inmetal",    nullptr,        metalInside,    4.0, metalRows,    4}, // (geomodinsides)
+    {insideNames[0], "qvrgeomod:inmetal",    nullptr,        metalInside,    4.0, metalRows,    3}, // (geomodinsides)
     {insideNames[1], "qvrgeomod:inwood",     nullptr,        woodInside,     4.0, woodRows,     4},
     {insideNames[2], "qvrgeomod:instone",    nullptr,        stoneInside,    7.0, stoneRows,    4},
     {insideNames[3], "qvrgeomod:inbrick",    nullptr,        brickInside,    6.0, brickRows,    5},
