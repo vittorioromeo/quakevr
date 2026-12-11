@@ -3,6 +3,7 @@
 #include "vr_worldui.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
+#include "vr_api_phys.h" // (VR_ClientCarvedLine)
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -531,7 +532,10 @@ IdleStats idleLast; // seat-shared: the last whole frame's (frame's queue, rende
     trace.fraction = 1.f;
     vec3_t from{a.x, a.y, a.z};
     vec3_t to{b.x, b.y, b.z};
-    SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+    if (!VR_ClientCarvedLine(from, to, &trace)) // (geomodtraces: a panel seen through a carve's hole)
+    {
+        SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+    }
     return trace.fraction >= 1.f && !trace.allsolid;
 }
 

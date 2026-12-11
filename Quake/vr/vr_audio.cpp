@@ -2068,6 +2068,7 @@ void init()
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
     Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
+    Cmd_AddCommand("vr_geomodaudio_test", carveTest_f); // (geomodaudio: vr_audiocarve_test.cpp)
     makeInterpTable();
 }
 
@@ -2183,13 +2184,18 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
             L.worldNeeded      = need;
             L.haveReverb       = false;
             L.haveReverbSecond = false;
-            L.sim.dropScene(); // (the last map's out at once: no sound hidden by its walls meanwhile)
+            L.carved.reset(L.sim); // (geomodaudio: its build waited for before the scene goes)
+            L.sim.dropScene();     // (the last map's out at once: no sound hidden by its walls meanwhile)
             if (need)
             {
                 Mesh mesh;
                 appendBrushModel(cl.worldmodel, mesh, f.unitsPerMetre);
                 L.sim.buildScene(ZA_MOVE(mesh));
             }
+        }
+        if (need)
+        {
+            L.carved.frame(L.sim, cl.worldmodel, f.unitsPerMetre); // (geomodaudio: a carve's cells made again)
         }
         if (f.occlusion > 0.f || f.reverb > 0.f)
         {

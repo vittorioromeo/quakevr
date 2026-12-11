@@ -39,6 +39,7 @@ namespace qvr::steamaudio
     X(iplStaticMeshCreate)              \
     X(iplStaticMeshRelease)             \
     X(iplStaticMeshAdd)                 \
+    X(iplStaticMeshRemove)              \
     X(iplInstancedMeshCreate)           \
     X(iplInstancedMeshRelease)          \
     X(iplInstancedMeshAdd)              \

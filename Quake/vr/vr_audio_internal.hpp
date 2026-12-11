@@ -11,6 +11,7 @@
 #include "q_sound.h"
 #include "gl_model.h"
 #include "vr_audiosim.hpp"
+#include "vr_audiocarve.hpp"
 #include "vr_audio.hpp"
 #include "vr_jobs.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -172,16 +173,17 @@ struct BenchRun
 
 struct Live
 {
-    Mixer      mixer;
-    Simulation sim;
-    bool       tried{false};
-    bool       ok{false};
-    int        rate{0};
-    int        frame{0};
-    za::String sofa;
-    int        quality{-1};
-    int        reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
-    float      simUpm{0.f};
+    Mixer       mixer;
+    CarvedWorld carved; // (geomodaudio: before sim, so the sim, waiting for its parts' build, goes first)
+    Simulation  sim;
+    bool        tried{false};
+    bool        ok{false};
+    int         rate{0};
+    int         frame{0};
+    za::String  sofa;
+    int         quality{-1};
+    int         reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
+    float       simUpm{0.f};
 
     za::Array<int, MAX_CHANNELS>              voiceOf{};
     za::Array<int, Mixer::maxVoices>          channelOf{};

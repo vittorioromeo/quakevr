@@ -30,6 +30,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "client.h"
 #include "world.h"
 #include "glquake.h"
+#include "vr/vr_api_phys.h" // QVR (geomodtraces): VR_ClientCarvedLine
 // QVR END
 
 cvar_t	chase_back = {"chase_back", "100", CVAR_NONE};
@@ -62,6 +63,17 @@ void TraceLine (vec3_t start, vec3_t end, vec3_t impact)
 	trace_t	trace;
 
 	memset (&trace, 0, sizeof(trace));
+	// QVR BEGIN (geomodtraces): through a carve's holes (vr/vr_trace.cpp: the carved world). No stop: a zero impact, as
+	// the hull check below leaves it (its callers' "nothing hit").
+	if (VR_ClientCarvedLine (start, end, &trace))
+	{
+		if (trace.fraction < 1 || trace.allsolid)
+			VectorCopy (trace.endpos, impact);
+		else
+			impact[0] = impact[1] = impact[2] = 0;
+		return;
+	}
+	// QVR END
 	SV_RecursiveHullCheck (cl.worldmodel->hulls, 0, 0, 1, start, end, &trace);
 
 	VectorCopy (trace.endpos, impact);

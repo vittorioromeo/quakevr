@@ -1990,6 +1990,36 @@ surface, no waves; he could fall through into the water.
 
 Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
 
+## geomodtraces: the world's traces through a carve's holes (branch agent/geomodtraces, 2026-12-11)
+
+- **What he saw:** (start, flat, toolgun) spawning something inside a hole he had carved: the ghost stopped where the
+  wall had been. SV_Move already met the carved world; the toolgun's thing pick did not: `pickTarget` (vr_toolgun.cpp)
+  took every entity by its box, and the carve's pieces are func_qvr_brush entities grouped by cell (geomodcap2), one
+  entity's box the whole cell's, across the hole. The ghost took that box's face as the thing it aimed at.
+- **Fix:** the toolgun's pick meets a game-made brush model (the carve's pieces, a brush tool's brush) by its shape
+  (`brushes::clipBox`: a group's pieces each) and a carved static brush entity (func_wall) by its brushes less the
+  boxes (`VR_GeomodClipEntity`); other things by their boxes as before. A remote client's aim (`remoteAim`) the same
+  for its entities' runtime models. `toolgun::testAimReach` runs the aim's trace for a test.
+- **The other sites** (audited; the sweep's table in the report):
+  - fixed: chase.c's `TraceLine` (chase camera, the `tracepos` command, armed monsters' leg IK `vr_aglegs.cpp`
+    floorAt) through `VR_ClientCarvedLine` (vr_trace.cpp: worldtrace's carved world, main thread only); the tips'
+    sight lines (vr_tips.cpp clearTo) and the world panels' (vr_worldui.cpp clearLine) too; `PF_pvsvisible`
+    (vr_stealth.cpp) opens its PVS row through the boxes (`VR_GeomodFatPVS`, as PF_checkclient); the remote client's
+    ledge friction probe (vr_predict.cpp overDropoff: `geomodnet::clientTrace`, as its `line` already did); the bubble
+    trail's surface search (vr_particles_trails.cpp, main thread).
+  - already fine: SV_Move/QC traceline (AI sight, autoaim, shot lines, grapple, grab providers), the VR teleport
+    (worldtrace::move), the flat wall search and hand-wall stops, laser sights and dots, the flashlight, decals, coop
+    markers, the third-person cameras (ballClearAlong), client prediction's contents and lines, Box3D (its level chunks
+    rebuilt per carve), the navmesh (tiles rebuilt), climbing (compiled wall then the carved line), ledges (carvedAway).
+  - not done: the Steam Audio scene (vr_audio.cpp: built from cl.worldmodel at a map's load; a sound through a blown
+    wall stays occluded, the reverb the old room's: needs the scene rebuilt per carve, as vr_box3d_carve.cpp does) and
+    its first-frame occlusion guess (runs on the mixer's worker: the carved world is main-thread only). SV_Move past a
+    teleporter gate (clip->portalplane) skips the carve as before.
+- **Test:** `vr_geomodtrace_test [site]` (Misc/quakevr/geomodtrace_test.sh: e1m1 and start): a flat wall before the
+  player carved (sphere r 56, 16 in); per site a line through the hole reaches over 24 past the old surface, one through
+  the intact wall 104 aside stops at it: svmove, toolgun, teleport (a 32-unit box), cllines (world, worldOnly, line),
+  clcarved (VR_ClientCarvedLine), chase (TraceLine), contents. It checks the old case is met too (an entity's box holds
+  the hole's inside). 21/0 on both maps.
 ## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
 
 - **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
@@ -2153,3 +2183,108 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   (`cells::listIn`, registry order, so the same results), and every brush only when the index is not this world's.
   - His save, flat, profile on single runs: hand walls 1.22 to 0.02 ms, frame CPU 7.3 to 4.5 ms (clean e1m1 1.7).
   - Left: avatar IK 0.57 ms (0.03 on the clean map's start).
+## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
+
+- **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
+  value. `bodycal::migrate()` (each frame and at config load) copied each step into the measured
+  `vr_bodycal_shoulders_back`, wiping his calibration's value, and reset the row to "", so it always showed 0. The row
+  is now `vr_body_tweak_shoulders_back` ("Shoulders Back", metres on top of the measured or default shoulders), the
+  same row the arms page has, so it shows its real value. The legacy row (`QVR_SLIDER(vr_body_shoulders_back)`) is gone.
+  The legacy cvars stay as console/config aliases.
+- **The alias (`split`, vr_bodycal.cpp):** the shoulder values count as measurements only when the line carries round
+  21's Apply, i.e. both arm lengths given with them; the measured place is then capped at 0.25 m. A shoulder value
+  given alone (typed, or an old row's) is where the shoulders should be: a tweak on what is there now (the measurement
+  kept if usable, else the default body's), the sum within 0.5 m. A legacy place past 0.5 m can only be centimetres
+  (10 -> 0.1 m) and is read as such. Rise and swing are unchanged (degrees).
+- **Where his 10 came from:** still unknown. The legacy row's step (0.01) and extent (0.5) can't reach 10, and the
+  legacy setting was always metres (round 6 on). The likeliest source is a typed line. Either way it can no longer
+  land in the measured place, and vrarms' clamp ignores one already there.
+- **vr_menu_path_check:** it found "0 found, 0 missing" on the calibration map because since calibpanels no board
+  names a `{menu:...}`; the room's panels name pages by func_vr_worldui's `"page"` key. It now checks those keys too,
+  by title as the panel looks them up (`menu::pageByTitle`; the panel pages aren't linked from the menus, so they have
+  no path). Now: `menu paths: 2 found, 0 missing`; a renamed panel page makes it report missing.
+  `Misc/quakevr/menu_paths.txt` was regenerated (`vr_menu_dump_paths`); it also picked up other rounds' rows that were
+  missing from it.
+- **The forearm's history (vrarms' "seen, not chased"):** by design. With the off hand at yaw 30, roll -60, the hand is
+  turned past any wrist's reach: both elbow solutions bend the wrist absurdly (flex -141 / dev 54, or flex -12 /
+  dev 114). The wrist-ease cost has two near-equal minima: swivel +68 (elbow out at shoulder height, cost 17.1) and -21
+  (elbow down, 17.8). `easeWrist` keeps the nearby swing unless another is clearly better (< 0.8x), so the arm keeps
+  whichever it came from: the mock's hand jumping from its rest pose lands in one, a body-mode toggle or a roll round
+  trip in the other. At roll -90 (a reachable watch check) the solution is the same at start, after a toggle and after
+  a roll round trip (`vr_debug_arm 1`: swivel -25.3 each). The IK is unchanged. Making the cost tell the two apart
+  would be an IK tuning task for him.
+- **Test:** `Misc/quakevr/vrarms_migrate_test.sh <agent>` covers: typed 0.05 -> tweak 0.046 with the measurement kept;
+  typed 10 -> 0.1 m; an Apply line -> measured; an Apply's 30 -> measured 0.25; uncalibrated 0.02 -> tweak 0.06; the
+  legacy cvar emptied each time.
+
+## geomodaudio: sound through blown walls, reverb of the opened room (branch agent/geomodaudio, 2026-12-11)
+
+His ask (coordinator): Steam Audio's scene follows the carves, rebuilding only what a carve touched, on a worker,
+committed at frame start; the cost per carve measured.
+
+- **Before:** the acoustics' scene was the map's compiled faces (one static mesh, made at load) plus the brush models'
+  instances. A carve's pieces (runtime brushes) were never in it and the carved faces stayed: a hole in a wall still
+  hid every sound behind it, and the room's response was the closed room's.
+- **CarvedWorld** (vr_audiocarve.hpp/.cpp, one in `Live`, `frame` each audio update after the scene check): from a
+  map's first carve on, the world is in 256-unit cells. A cell touched by a box (`geomod::boxList`, new boxes found by
+  prefix) or whose pieces changed (a hash of the world/bedrock/core groups' pieces per cell, `brushes::editSerial`)
+  is *carved*: its part is the map's triangles clipped to the cell less the carve boxes plus the pieces' faces in it
+  (Sutherland-Hodgman in double: `vr_polyclip.hpp`, shared with Box3D's carved level, whose copies it replaces).
+  The rest is the *base*: the map's triangles kept whole (its BVH as the map's own) except those through a carved cell,
+  which keep their parts in uncarved cells. Base regions are 64^3 cells (one on most maps).
+- **Parts** (vr_audiosim `buildParts`, `applyParts`): made on the job pool (the polygon work and Steam Audio's BVHs:
+  `iplStaticMeshCreate` against the live scene, not added), put in at the next audio update with no simulation
+  running (`iplStaticMeshRemove/Add`, one `iplSceneCommit`; the map's own mesh out the first time), the reverb
+  re-simulated at once. One build at a time; a scene epoch drops a build for an older scene; `releaseScene` waits for
+  a pending build first. Each cell's made faces are cached on the pool's side: a carve re-clips only its cells, then
+  all carved cells go in one mesh (key 1). A carve that carves new cells also remakes the base (on the pool).
+- **Meshes:** Phonon's scene tests every mesh per ray: 40 base regions cost the room's response 10x, instanced
+  sub-scenes per cell (the first try) 3-9x; static meshes in the scene, 2 in all, cost ~10% more than one merged mesh
+  (e1m1, exclusive, interleaved: 6.4/6.3 ms vs 5.8/5.7 ms) while keeping the base untouched by a carve in carved
+  cells. `CarvedWorld::oneMesh` (test-only switch, `vr_geomodaudio_test 1`) is the merged variant.
+- **Cost per carve (e1m1, r56 sphere through a 34-unit wall):** main thread 0.5-1.0 ms (boxes, piece hashes, piece
+  faces gathered); pool 3-5 ms clipping + 11-14 ms BVHs (15-18k triangles, base included); 0.01-0.2 ms put in. With
+  the holes, direct 0.12 -> 0.15 ms (32 sources x 16 samples) and the room's response 3.9 -> 6.3 ms next to the crater
+  (more, smaller faces there: 13.4k -> 18.2k triangles).
+- **vr_snd_info** prints a "carved world" line (cells apart, parts, the last change's costs).
+- **Test:** `vr_geomodaudio_test` (vr_audiocarve_test.cpp; `Misc/quakevr/geomodaudio_test.sh`, e1m1, with sound):
+  a thin wall found from the player, its own Simulation from the map; hole spot and intact spot both occluded
+  (0.00) before; after a blast the hole is heard (1.00), the intact wall still hides (0.00); a second blast remakes only
+  its cells; then the live scene's "carved world" line. 16/0.
+- **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
+  submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
+  build failed without it).
+
+## geomodcutpool: a carve's frame in a destroyed map (branch agent/geomodcutpool, 2026-12-11)
+
+| (fixed frames; his save: flat, 60 rockets; maps: 100) | before (0421c34e96) | after |
+|---|---|---|
+| his destroyed e1m1: carve frames over 8 ms, worst | 35 (all the bake step), 20.5 ms | 0, 4.9 ms |
+| vrstart: carve frames over 8 ms | 4 (promote 9-11 ms, upload, relight) | 2-5: the reserve grow (upload 11.7, lightmap 8.6) and bake 10.5 |
+| e1m1: carve frames over 8 ms, worst | 2 (promote) | 0, 3.2 ms |
+| geomodsoak, his save steady | 2/2; +28% | 2/2; -6% (noise) |
+
+- **Measured first** (on 0421c34e96, geomoddraw-s1 in): the cut, merge and create are no longer the cost. A swap's
+  commit is 3-5 ms (removes 0.5, installs 1.5-2.2, the group's merge 1-2); on his destroyed e1m1 save the cut's worst
+  frame is 2.7 ms. Every frame over 8 ms there (35 of 60 rockets) was the bake step, so the brief's move of the cut to
+  the pool was not done; the coordinator gave this branch the bake's main-thread slice, the promote and the uploads.
+- **The bake's queue** (vr_brushlight.cpp): a carve near thousands of pieces queues ~3500 of them again in one frame
+  (rebakeNear). Each queue walked the whole queue to cancel the old job and filled a new job's 64x32 light and lux
+  arrays: 8-19 ms. Now a brush's job is found by id and begun afresh in its place, and its arrays are made when a
+  worker begins it; the finished jobs are taken out in one pass. His save: the bake step's worst 18.8 -> 3.7 ms.
+- **The rock textures** (vr_geomod_rock.cpp prepareRock, VR_NewMap's prewarm): the bedrock and core built-ins were
+  made (generated, uploaded with mips and a normal map) by the first piece that took one: 7-15 ms of a promote's frame
+  on vrstart. Made at the load now when carving is on (a save's load makes them while restoring its pieces).
+- **The uploads** (vr_brushes.cpp writeSlots): the pieces not shown yet (a crater's hidden ones, a swap's staged
+  ones) are written before the shown ones. In the registry's order a carve's pieces came after thousands of bakes'
+  new light, waited 72 frames, and then `settle` wrote every slot at once (5-12 ms). That wait's end now writes only
+  the carve's own pieces (writeNow: their light laid out there, the pool's layout job not waited for), and needs a
+  second of the clock as well as 72 frames (uncapped fixed frames passed 72 in a fraction of a second).
+- **Left**: the reserve's grow (vr_brushes.cpp grow: at three quarters of the slots, the lightmaps and the buffers
+  made again and every slot written: ~12 ms at ~3000 pieces, once per doubling) is still one long frame; keeping the
+  slots' light and vertices through R_RuntimeBrushRebuild would end it (renderer work, not done).
+- **Tests** (merged with origin/next 14a5063c6c): geomodrender 22/0 (one earlier run 13/1, then 14/0 three times, as
+  geomoddraw saw), geomodx 26/0, geomodsave 37/0, worldrelight 8/0, geomodwater 13/0, geomodnav 6/0, permdecal PASS,
+  mp_geomod passed, geomodsoak 2/2, xplat_hash_check 6/0 against origin/next's build (and 6/0 against 0421c34e96
+  before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
+  and the edits.

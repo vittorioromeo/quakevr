@@ -22,6 +22,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_api_phys.h"
+#include "vr_api_runtime.h" // (VR_OnMainThread)
 
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -476,3 +477,19 @@ glm::vec3 pullOutOfSolid(const glm::vec3& eye, glm::vec3 cam)
 }
 
 } // namespace qvr::worldtrace
+
+extern "C" int VR_ClientCarvedLine(const float* start, const float* end, trace_t* trace)
+{
+    if (!cl.worldmodel || !VR_OnMainThread())
+    {
+        return 0;
+    }
+    trace_t         tr;
+    const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
+    if (!qvr::worldtrace::carvedWorld(s, glm::vec3{0.f}, glm::vec3{0.f}, e, tr))
+    {
+        return 0;
+    }
+    *trace = tr;
+    return 1;
+}
