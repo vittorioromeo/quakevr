@@ -23,6 +23,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "host.h"
+#include "vr_api_runtime.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -109,6 +110,16 @@ MapLights mapLights;
 [[nodiscard]] const qmodel_t* currentWorld()
 {
     return sv.active ? sv.worldmodel : cl.worldmodel; // (a remote client: its own map, the carved world's replica)
+}
+
+// The client's world (the lightmaps, the render BSP) as the bake's jobs read it (modellight2): on the main thread
+// cl.worldmodel; on the pool the one taken as they were posted (run), never cl, which is whichever seat's client
+// the main thread has current meanwhile (Key_ClearStates goes through all four, a seat without a game's NULL).
+const qmodel_t* bakeRenderWorld = nullptr; // seat-shared: the one world's
+
+[[nodiscard]] const qmodel_t* renderWorld()
+{
+    return VR_OnMainThread() ? cl.worldmodel : bakeRenderWorld;
 }
 
 // worldcells: the world's surfaces in the cells (vr_worldcells.hpp; item i: the model's surface firstmodelsurface + i),
@@ -676,14 +687,15 @@ namespace
 // style at 'm' draws them. Reads only the world (any thread).
 [[nodiscard]] glm::dvec3 worldLight(const glm::dvec3& p, const StyleLevels& styles)
 {
-    if (!cl.worldmodel)
+    const qmodel_t* w = renderWorld();
+    if (!w)
     {
         return glm::dvec3{0.0};
     }
     vec3_t       q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     vec3_t       colour{0.f, 0.f, 0.f};
     lightcache_t cache{};
-    const int    level = R_LightPointStyles(q, 0.f, &cache, colour, styles.level);
+    const int    level = R_LightPointStyles(w, q, 0.f, &cache, colour, styles.level);
     if (level <= 0 && colour[0] <= 0.f && colour[1] <= 0.f && colour[2] <= 0.f)
     {
         return glm::dvec3{-1.0}; // (over nothing lit: the void, the sky)
@@ -1284,7 +1296,7 @@ void seed(const za::Vector<Face>& faces,
     out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     out.lux.clear();
     out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    const qmodel_t*  w   = cl.worldmodel;  // (the lightmaps and the render BSP: R_LightPoint's)
+    const qmodel_t*  w   = renderWorld();  // (the lightmaps and the render BSP: R_LightPoint's)
     const qmodel_t*  hw  = currentWorld(); // (the compiled hull: what the map had solid)
     const bool       lit = w && w->lightdata && w->nodes;
     const MapLights& m   = lights(); // (read before: prepare)
@@ -2051,7 +2063,8 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     }
     // What the slices read that is made on first use or kept by the client: made and taken here.
     (void)lights();
-    bakes.styles = styleLevels();
+    bakes.styles    = styleLevels();
+    bakeRenderWorld = cl.worldmodel; // (what the jobs read for it: renderWorld)
     ensureWorldSurfaceCells();
     // The jobs in order on up to vr_brush_bake_workers workers, each taking the next one when its own ends, for up to
     // `ms` (without a pool, here one after the other: the old slice). geomodrelight2: a worker took one job a frame
