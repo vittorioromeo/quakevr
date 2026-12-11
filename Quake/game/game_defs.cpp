@@ -73476,7 +73476,7 @@ static const QCppInitS initstrings[] = {
 	{5879, "Knight's Sword"},
 	{5886, "weapon_chainsaw"},
 	{5890, "progs/v_chainsaw.mdl"},
-	{5891, "progs/v_chainsaw.mdl"},
+	{5891, "progs/v_drill.mdl"}, // (drillgun: WID_CHAINSAW with QVR_WPNFLAG_USE_SECONDARY_AMMO, the drill)
 	{5892, "Ogre's Chainsaw"},
 	{5899, "weapon_gruntgun"},
 	{5903, "progs/v_gruntgun.mdl"},

@@ -25247,6 +25247,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"item_vr_enfpack", &qct::item_vr_enfpack},
 	{"wpnthrow_hand_takes", &qct::wpnthrow_hand_takes}, // (loosegun: the engine's gunUnderHand asks it)
 	{"VR_FoeGrab_RagGrab", &qct::VR_FoeGrab_RagGrab}, // (raggrab: the engine's limbGrab asks it)
+	{"weapon_drill", &qct::weapon_drill}, // (drillgun)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

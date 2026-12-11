@@ -5820,3 +5820,18 @@ weapon 59
     fx_punch "0.640513"
     fsight_mode "1"
 }
+
+// slot 60: progs/v_drill.mdl (vr_wofs_*_61): the drill (drillgun; Misc/quakevr/models_src/drill): the chainsaw's id with
+// QVR_WPNFLAG_USE_SECONDARY_AMMO. Built in the chainsaw's frame (the origin the rear handle's grip, +x along the bit),
+// so it starts as slot 20's values: its own model, muzzle (the bit's pilot tip) and weight; heavier and slower than the
+// chainsaw.
+weapon 60
+{
+    inherit "21"
+    id "progs/v_drill.mdl"
+    muzzle_av "69.4 0.0 -3.0"
+    w_mass "20"
+    w_com "32"
+    w_len "100"
+    w_heft "0.75" // drill: heavier than the chainsaw (0.6), slower to swing
+}

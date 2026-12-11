@@ -30,6 +30,7 @@
 #include "vr_cvars.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_drill.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
@@ -3253,6 +3254,8 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     }
     QVR_TRACY_CALL("sv end: explosion debris",
                    qvr::explosiondebris::serverFrame()); // the explosions' chunks: new ones launched, the ended gone, the fades
+    QVR_TRACY_CALL("sv end: drill bores",
+                   qvr::drill::serverFrame(ran)); // a running drill bit against the walls (vr_drill.cpp)
     QVR_TRACY_CALL("sv end: blast craters",
                    qvr::blastcarve::serverFrame()); // the explosions' craters: the world promoted, then cut (a step a frame)
     QVR_TRACY_CALL("sv end: doors blown off",
