@@ -1949,6 +1949,46 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
   checks fail.
 - **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+## geomoddraw: a destroyed map's craters cost a frame and a hitch no more (branch agent/geomoddraw, 2026-12-11)
+
+- **What he sees**: his destroyed e1m1 quicksave (4106 pieces, 4079 of them in groups), flat, at his view, on
+  interleaved LTO runs (A, B, A, B):
+  - Frame time: A 15.0-16.1 ms, B 6.6-7.0 ms. The clean map at the same view is 1.6-1.9 ms.
+  - A rocket into a hole: the worst frame was 122-618 ms on A, 24-28 ms on B.
+  - Of B's carve frame, about 13 ms is the cut and the group made again. The rest is the bake's main-thread slice
+    (12-20 ms, the same on A).
+- **Traces were the steady cost.** A group's merged hull chains its pieces in each leaf. A long trace through a leaf
+  of a dense crater split at every plane of every piece. The hands' traces alone took 6.5 ms a frame.
+  - Server traces at a group's entity now go through `VR_HullClipGroup` (vr_hull.cpp,
+    world_clipqvr.c's SV_ClipMoveToEntityQVR). The prediction's moverTrace does too.
+  - Both meet the pieces through `brushes::clipBox`. The box is the one hull 0, 1 or 2 stands for, so a move meets
+    the pieces as it met the hull.
+  - clipBox walks a box tree of the group's parts (`Group::partNodes`, made in remakeGroup), not every part.
+- **The group's hull was the carve's cost.** Hulls 1 and 2, merged from hundreds of pieces grown by the player's box,
+  had 300 000 to 400 000 clipnodes each. That is 30 times the pieces' own, and took 80 ms to make at every carve near
+  the group.
+  - A group's model now keeps hull 0 only (`merge`). Nothing reads its hulls 1 and 2 any more: SV_HullForEntity's
+    one caller and the prediction go through clipBox.
+- **Box3D**: a group's body was made again from every piece at each carve: 30-40 ms.
+  - It now clones the hulls of the pieces it kept (`World::partHulls`, by a hash of the piece's planes; let go past
+    32768).
+  - It makes its mass once (`updateBodyMass = false`, then `b3Body_ApplyMassFromShapes`), not once per shape. That
+    per-shape mass was the O(n^2) part.
+- **rebakeNear**: in a GroupBatch, the boxes it is given become one box, walked once at the batch's end. Before, each
+  piece made or removed walked every brush within the bake's reach: 10-20 ms a carve.
+- **Test aids**:
+  - `vr_geomodx_test blastaim`: one rocket at what the crosshair is on.
+  - `settle` now prints the worst frame's CPU time and the worst carve frame's steps since the rocket.
+- **Tests**: geomodrender 14/0 (one run of four failed one check, then 14/0 again; not reproduced), geomodx 26/0,
+  geomodsave 37/0, geomodvoid 9/0, mp_geomod 30/0 dedicated and 30/0 listen/flat. mp_predict 31/0 (the first run
+  29/2, real-time; passed on the rerun).
+- **Left**:
+  - The steady frame is still 3.5 times the clean one. The cost is spread out: hand walls 1.0 ms, the view body's
+    IK 0.7, shadow selection, the world's light shadows on the GPU (1.1 ms).
+  - The bake's main-thread slice, 12-20 ms, is now the worst frame after a carve.
+  - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
+    draw about half as bright as the world. They are still dark 900 frames later, and still dark after
+    `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
 
 ### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
 

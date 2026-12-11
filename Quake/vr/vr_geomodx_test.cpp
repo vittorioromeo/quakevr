@@ -53,6 +53,7 @@
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_crosshair.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_profile.hpp"
@@ -535,8 +536,9 @@ Soak soakState; // seat-shared: the self-test's
 // geomodfix: blastat's rocket waited out by settle (frames since nothing was left to carve, frames tried).
 struct Settle
 {
-    int quiet{0};
-    int tries{0};
+    int                quiet{0};
+    int                tries{0};
+    unsigned long long since{0}; // (geomoddraw: the frames from the rocket on: their worst carve and CPU)
 };
 Settle settleState; // seat-shared: the self-test's
 
@@ -1973,15 +1975,33 @@ QVR_DEBUG_CMD void test_f()
         // geomodfix: one real rocket straight at wall i's middle (geomodrender_test: its crater seen from `view i`)
         const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
         blastcarve::resetStats();
-        settleState     = Settle{};
-        edict_t* rocket = t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's")
-                              ? fireMissile(player, "W_FireRocket")
-                              : nullptr;
+        settleState       = Settle{};
+        settleState.since = profile::nextFrameSerial();
+        edict_t* rocket   = t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's")
+                                ? fireMissile(player, "W_FireRocket")
+                                : nullptr;
         t.check(rocket != nullptr, name, "a rocket fired");
         if (rocket)
         {
             const Spot& s = spots[static_cast<za::SizeT>(i)];
             place(rocket, s.hit + s.normal * 64.0, -s.normal * 1000.0);
+        }
+    }
+    else if (!strcmp(phase, "blastaim"))
+    {
+        // geomoddraw: one real rocket at what the crosshair is on, from 32 units short of it (into an existing hole:
+        // the hitch of a carve in a carved group); settle waits it out and prints its worst frame.
+        glm::vec3 from{}, dir{}, at{};
+        blastcarve::resetStats();
+        settleState       = Settle{};
+        settleState.since = profile::nextFrameSerial();
+        const bool aimed  = crosshair::target(from, dir, at);
+        edict_t* rocket = t.check(aimed, name, "the crosshair has a target") ? fireMissile(player, "W_FireRocket") : nullptr;
+        t.check(rocket != nullptr, name, "a rocket fired");
+        if (rocket)
+        {
+            const glm::dvec3 d{glm::normalize(dir)};
+            place(rocket, glm::dvec3{at} - d * 32.0, d * 1000.0);
         }
     }
     else if (!strcmp(phase, "settle"))
@@ -2001,6 +2021,30 @@ QVR_DEBUG_CMD void test_f()
                    st.refused,
                    st.pieces,
                    settleState.tries);
+        if (settleState.since > 0) // (geomoddraw: the worst frame since the rocket, CPU and its carve's steps)
+        {
+            double worstCpu = 0.0;
+            for (unsigned long long k = settleState.since; k + 8 < profile::nextFrameSerial(); ++k)
+            {
+                worstCpu = za::max(worstCpu, carveperf::frameCpu(k));
+            }
+            carveperf::Frame w;
+            const double     carveMs = carveperf::worstSince(settleState.since, &w);
+            char             steps[256]{};
+            int              at = 0;
+            for (int i = 0; i < static_cast<int>(carveperf::Step::Count) && at < static_cast<int>(sizeof(steps)); ++i)
+            {
+                if (w.ms[i] >= 0.05)
+                {
+                    at += q_snprintf(steps + at,
+                                     sizeof(steps) - static_cast<za::SizeT>(at),
+                                     " %s %.2f",
+                                     carveperf::stepName(static_cast<carveperf::Step>(i)),
+                                     w.ms[i]);
+                }
+            }
+            Con_Printf("geomodx: settle -- worst frame CPU %.2f ms; worst carve frame %.2f ms:%s\n", worstCpu, carveMs, steps);
+        }
         t.check(st.carved > 0, name, "the blast carved");
         t.check(blastcarve::pending() == 0 && settleState.quiet >= 60, name, "settled (nothing left to carve)");
     }

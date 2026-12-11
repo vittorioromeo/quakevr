@@ -285,6 +285,7 @@ bool bakeShape(const Brush& b, BakeShape& out);
 
 [[nodiscard]] bool    isRuntime(const qmodel_t* model);
 [[nodiscard]] za::U32 revision(const qmodel_t* model); // changes each time its model is made again (0: not one)
+[[nodiscard]] bool    isGroup(const qmodel_t* model);  // geomoddraw: a group's model (`*qvrgroup/<n>`, below)
 // geomodcap2: a group's model (`*qvrgroup/<n>`: the world pieces of a cell of the world as one model and one entity):
 // each shown piece's hull 0 planes (outward, world space: the model's), a convex part each (Box3D's mover pieces).
 // False: not a group's model.
