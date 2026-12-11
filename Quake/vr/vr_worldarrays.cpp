@@ -8,6 +8,9 @@
 // array (the shader's layer clamps to it: the textureSize the bound path has). A flush then draws each set's calls as
 // one draw with the world programs' array twins (gl_shaders.c GL_WorldArraysProgram): their indices one after another
 // (world_arrays_merge_compute_shader), each vertex's call from its command (r_brush.c's vertex commands).
+// geomodbatch: the carved world's pieces (the runtime brushes' slot and group commands, vertex commands written with
+// their slots: r_brush_runtime.c) merge the same way, and the carving's built-in rock and concrete (their cut faces)
+// are in the arrays beside the map's own textures (made again when one is made after them).
 //
 // The arrays are copies (glCopyImageSubData: every mip level, external packs' sizes and formats, the normal and
 // specular maps as made); a call whose maps are not those copied (a setting changed them, a texture reloaded) draws on
@@ -16,6 +19,7 @@
 // 2 on any bound path. vr_world_texarrays_report: the sets and the last frame's draws.
 
 #include "vr_worldarrays.hpp"
+#include "vr_geomod.hpp"
 #include "cmd.h"
 #include "q_gl.h"
 #include "console.h"
@@ -105,6 +109,7 @@ struct WorldarraysState
     int    filterSerial = -1;    // texmgr_filter_serial when the filtering was copied
     double megabytes    = 0.0;
     int    textures = 0, skipped = 0;
+    int    rocks = 0; // geomodbatch: the carving's built-ins made when the arrays were (one made later: made again)
     // the last frame's draws (vr_world_texarrays_report)
     int statFrame = -1;
     // draws of many calls, calls in them, calls drawn alone in an array twin, calls on the bound path; the flushes, and
@@ -292,9 +297,12 @@ void build()
     };
     za::Vector<Candidate>                                 cands;
     ankerl::unordered_dense::map<const gltexture_t*, int> uses[kSlots];
-    for (int i = 0; i < world->numtextures; i++)
+    // geomodbatch: the carving's built-in rock and concrete after the map's own (the pieces' cut faces: vr_geomod_rock.cpp)
+    texture_t* rocks[2] = {};
+    st.rocks            = geomod::madeRockTextures(rocks);
+    for (int i = 0; i < world->numtextures + st.rocks; i++)
     {
-        texture_t* t = world->textures[i];
+        texture_t* t = i < world->numtextures ? world->textures[i] : rocks[i - world->numtextures];
         if (!t || !t->gltexture || t->type == TEXTYPE_SKY || TEXTYPE_ISLIQUID(t->type))
         {
             continue;
@@ -516,6 +524,11 @@ extern "C" int VR_WorldArraysLookup(const texture_t* t, gltexture_t* const maps[
     const auto it = st.entries.find(t);
     if (it == st.entries.end())
     {
+        texture_t* rocks[2] = {};
+        if (qvr::geomod::madeRockTextures(rocks) > st.rocks) // geomodbatch: a built-in made since (carving turned on later)
+        {
+            st.stale = true;
+        }
         return -1;
     }
     const Entry& e = it->second;
