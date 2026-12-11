@@ -1,0 +1,8 @@
+# geomodprotect: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: walls around key doors
+map e1m2
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Rocket the walls next to the gold key door: a thin layer blows away, then riveted concrete shows and no more breaks.

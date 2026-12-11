@@ -1895,6 +1895,36 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
 
+## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
+
+His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
+surface, no waves; he could fall through into the water.
+
+- **Cause:** the walkway sinks 8 into the pool (the water's top under it is the walkway's underside, -48; the pool's
+  surface is -40). A flood's level was the compiled liquid's top straight up from the breach (`levelAbove`): -48, so no
+  carved cell was under it, nothing flooded, nothing drawn (the BSP has no water face under the walkway).
+- **Roofed liquids** (vr_geomod_water.cpp `liquidLevel`): where that top is solid, the level is the same liquid's
+  nearest open surface: its contents walked on the 8-unit grid from the breach (not below it, at most 24000 cells), the
+  first column open to the air; the look (texture, alignment) taken there. The crater then floods to -40 as a wall
+  breach does: the pool's wave mesh, ripples, foam at the crater's rim, swimming, the underwater view. Unroofed liquids
+  are as before (same hashes). Once per liquid leaf per working out (job pool; e2m1's job 23 ms).
+- **Lids** (a floor whose underside is exactly the water's top, its top face culled in the BSP): a carved cell over the
+  liquid with its floor at the surface is a lid (`Cell::lid`): nothing in it is the liquid (it is over the surface);
+  `makeSurfaces`'s second pass takes the carved section just over the surface, the parts over lids (never over a
+  flood's own sheet), drawn as the pool's surface the same way.
+- **Test map:** `quakevr/maps/vrgeomodwater` (Misc/quakevr/make_vrgeomodwater_map.py --compile): a pool crossed by a slab
+  sunk 8 into it and one flush with its top.
+- **Tests:** geomodwater_test.sh adds `blast water floor` (e2m1, his spot and look), `blast water sunk` and `flush`
+  (vrgeomodwater), each with settle, meshcheck and the new `floorcheck` (the surface at the pool's level; every open
+  point of the hole over the water under a surface face). meshcheck and floorcheck count a point on the map's own pool
+  edge (compiled open within 0.5) as covered by the map's face. `vr_geomodwater_test column x y z0 z1` prints the
+  compiled contents up a column; `floorview` frames the crater. Before/after (flat, real window):
+  scratch/gmw3_before_after.jpg in the grassslide tree.
+
+## checklisttags: why the checklist showed everything unsorted with raw {tags} text (branch agent/checklisttags, 2026-12-11)
+
+Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
+
 ## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
 
 - **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns

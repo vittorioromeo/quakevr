@@ -1,0 +1,5 @@
+# flathdr: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Flat-screen HDR output
+map e1m1
+god
+hint With Windows HDR on and HDR Output on Auto (Options > Display and Graphics > Desktop Screen): lamps and explosions shine brighter than the HUD.

@@ -13,6 +13,11 @@
 #         surface as the pool's own (texture coordinates its template's, no shore left at the gone wall, a shore at
 #         the crater's, the flood's models left out), a surface over all the crater's liquid, no carved point dry.
 #         (protection on, the default: the water wall is in a zone (geomodprotect): its flood meets the core's seams)
+#   e2m1  blast water floor, settle, meshcheck, floorcheck (geomodwater3, his 2026-12-11 note): the walkway over the
+#         pool shot from where he stood (it sinks 8 into the water: the water under it ends at its underside); the
+#         crater fills to the pool's own surface, drawn as the pool's, over all of the hole.
+#   vrgeomodwater (make_vrgeomodwater_map.py) blast water sunk (the same, on a slab sunk 8 into its pool) and blast
+#         water flush (a slab whose underside is the water's top: nothing to fill, the water's surface drawn in the hole).
 #   e1m1  blast water lip, lipcheck (vr_geomod_protect 0: a tunnel through to the lower room, which a zone's core never
 #         lets open): the flood held at the lip.
 # The multiplayer half (a remote client's flood the host's): mp_test.py geomodwater.
@@ -25,10 +30,13 @@ log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
 $T blast slime edge;$T settle;$T meshcheck;\
+map e2m1;wait15;god;notarget;$T blast water floor;$T settle;$T meshcheck;$T floorcheck;\
+map vrgeomodwater;wait15;god;notarget;$T blast water sunk;$T settle;$T meshcheck;$T floorcheck;\
+$T blast water flush;$T settle;$T meshcheck;$T floorcheck;\
 vr_geomod_protect 0;map e1m1;wait15;god;notarget;$T blast water lip;$T lipcheck;toggleconsole;quit" \
 	-Filter "^geomodwater" -QuitOn "geomodwater_lipcheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodwater: \|FAIL"
-for p in blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck lipcheck; do
+for p in blast settle meshcheck swim swimcheck loadcheck dry drycheck hurt hurtcheck floorcheck lipcheck; do
 	expect_verdict "$log" "geomodwater_$p" "vr_geomodwater_test $p (the last)"
 done
 # (blast, settle, swim and swimcheck run twice, water then slime; then a lower room breached: every verdict 0 failed)
