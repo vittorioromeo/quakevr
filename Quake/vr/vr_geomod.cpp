@@ -934,8 +934,7 @@ void alignTo(brushes::Face& f, const msurface_t& s)
 // False: it has no faces, or it is a sliver (geomodbridge: a leaf of no volume, or one under 4 faces with area -- the
 // rest dropped as areas of nothing -- bounds nothing: clipped to the carve's box it became the whole box below its one
 // face; vrstart's bridge, a flat leaf under a plank, grew a cube of planks where the rocket hit).
-constexpr double minExtent = 1.0 / 32.0; // (units: a brush thinner than this on any axis is a sliver)
-bool             worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
+bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
 {
     out                      = brushes::Brush{};
     const int          model = modelOfBrush(i);
@@ -966,7 +965,8 @@ bool             worldBrush(int i, brushes::Brush& out, int& contents, char (&te
         matched.pushBack(s ? 1 : 0);
         out.faces.pushBack(f);
     }) ||
-        out.faces.size() < 4 || hi.x - lo.x < minExtent || hi.y - lo.y < minExtent || hi.z - lo.z < minExtent)
+        out.faces.size() < 4 || hi.x - lo.x < brushes::minExtent || hi.y - lo.y < brushes::minExtent ||
+        hi.z - lo.z < brushes::minExtent)
     {
         return false; // (no faces; or a sliver: geomodbridge, above)
     }

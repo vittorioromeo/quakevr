@@ -3324,3 +3324,38 @@ keyframes.
 - Scenes `meleeaudit_<kind>` and `meleeaudit_slash_<weapon>_<target>`.
 - Scripts `Misc/quakevr/meleeaudit/swings.py` (the timing table and contact sheets) and `slash_sweep.py` (generates and
   grades the slash sweep).
+## geomodslot: small round carves keep a closed wall round their hole (branch agent/geomodslot, 2026-12-11)
+
+Found by the drill worker (agent/drillgun): a small cylinder, capsule or sphere carved through deform::carveWorld (radius
+0.65-2.5, a few carves each deeper: the drill's bore) left a slot the hole's width up and down the wall, see-through on
+vrstart's planks.
+
+- **Cause:** not the draw. The cut (decomposeChunk's walk over the shape's facets) asks hasVolume = brushes::bounds,
+  which held a brush with a side under a unit to have no volume: a piece of the wall round the hole thinner than that
+  was dropped, and a region (the part inside the facets so far) thinner than that ended the walk, its parts outside the
+  later facets lost with it. Concentric carves (the drill's steps, 0.3-0.5 apart) and axis-aligned facets leave such
+  strips (e.g. u -1.12..-0.66, the promoted box high: 0.46 wide). The world's own face there is discarded (the promoted
+  box), so the slot showed what lies behind; the drill's lines 4.5 off the axis happened to miss the strips. A drill
+  step lost ~200 units^3 of wall (the pieces' volume measured before and after each carve).
+- **Fix:** `brushes::minExtent` (vr_brushes.hpp) = 1/32 unit, the one sliver measure: bounds/invalid (a brush can be
+  made down to it), the cut's hasVolume, and the promotion's worldBrush (its own 1/32 before: a world brush between 1/32
+  and a unit thick was promoted, then refused at create). Slanted slivers far thinner were already made (the test is on
+  the bounding box), so the model, hulls and slots take them.
+- **Merges** (blastcarve::merged: craters' and the drill's): two pieces were merged when their planes' brush held their
+  volume within 0.1% + 0.5 units^3: small slivers round a hole made one filling the space between them (a pinwheel of
+  spikes into the hole once the slivers were kept). Now every corner of the merged brush must be a corner of one of the
+  two (within 0.02) and the volume within 0.1% + 0.001.
+- **Pieces:** a drill bore (2.5, 4 steps, merged) leaves ~100-150 world pieces; the cut makes as many as before (the
+  old rule dropped some after). Multi-step spheres and capsules unmerged make hundreds (the naive cut's overlapping
+  pieces, cut again): the same before. Fewer facets for small radii would be the drill's lever.
+- **Test** `geomodsmall_test.sh` (`vr_geomodsmall_test aim | reach <bore> | bore <shape> <r> [depth] [steps] [tiltU]
+  [tiltV] [merge] | settle`): e1m1 walls 0, 1, 2, 9 (cylinder 2.5; capsule 1.5 tilted 15; sphere 2; the drill's stepped
+  bit 2.5 tilted and merged) and vrstart's planks (drill 2.5, cylinder 0.8, sphere 1.5). Each: the carves made, the hole
+  open, the 80 lines round it (1.5-10 past the radius, across its width) that stopped on the wall before still do; shots
+  before (two, 30 frames apart: water moving on its own left out) and after, fullbright, from the same place, the reach
+  promoted first; geomodsmall_check.py: changes outside 1.6 hole radii next to none. 18/0; with the old unit rule 12/6
+  (slots on the planks and on e1m1, lines through the strips). Eye shots: scratch/geomodslot_eyeshots.png (old | new).
+- **Tests:** geomodsmall 18/0; geomodrender 29/0; geomodsave 37/0; geomodbatch 5/0; geomodx 26/0; worldrelight 8/0;
+  lightfixtures 6/0; gles_render 16/5 (the known 5); mp_geomod 30/0; xplat_hash_check pc: its verdicts as on next
+  (worldrelight_check 5/2 there too), e1m1 save round trip the same, 366 world pieces (350 before: slivers kept), the
+  hashes new (the Quest's APK must be of this build to compare).

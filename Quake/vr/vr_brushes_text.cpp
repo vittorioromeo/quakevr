@@ -241,7 +241,7 @@ bool bounds(const Brush& b, glm::dvec3& lo, glm::dvec3& hi)
     }
     lo = a;
     hi = c;
-    return solid && c.x - a.x >= 1.0 && c.y - a.y >= 1.0 && c.z - a.z >= 1.0;
+    return solid && c.x - a.x >= minExtent && c.y - a.y >= minExtent && c.z - a.z >= minExtent;
 }
 
 const char* invalid(const Brush& b)
@@ -264,7 +264,7 @@ const char* invalid(const Brush& b)
     glm::dvec3 lo, hi;
     if (!bounds(b, lo, hi))
     {
-        return "no volume (a side under a unit, or not closed)";
+        return "no volume (a side under 1/32 unit, or not closed)";
     }
     for (int i = 0; i < 3; i++)
     {
