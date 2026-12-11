@@ -296,8 +296,77 @@ Posed pose(const Proxies& px, const rigpose::Rigid* posed, const rigpose::Rigid*
         q.rot[i]   = r.rot;
         q.radii[i] = p.radii;
         q.back[i]  = p.back;
+        q.inv[i]   = glm::inverse(r.rot);
+        q.mid[i]   = (q.a[i] + q.b[i]) * 0.5f;
+        q.reach[i] = 0.5f * glm::length(q.b[i] - q.a[i]) + za::max(za::max(za::max(p.radii.x, p.radii.y), p.radii.z),
+                                                                   za::max(za::max(p.back.x, p.back.y), p.back.z));
     }
     return q;
+}
+
+namespace
+{
+
+// Proxy `i`'s depth at `p` (depth's and depthIn's one formula: their values alike to the bit); `d` the way out from
+// its axis, `len` its length.
+[[nodiscard]] float proxyDepth(const Posed& q, const int i, const glm::vec3& p, const float margin, glm::vec3& d, float& len)
+{
+    const glm::vec3 c = closest(p, q.a[i], q.b[i]);
+    d                 = p - c;
+    const glm::vec3 l = q.inv[i] * d; // (its rest axes)
+    const glm::vec3 r = glm::vec3{l.x >= 0.f ? q.radii[i].x : q.back[i].x,
+                                  l.y >= 0.f ? q.radii[i].y : q.back[i].y,
+                                  l.z >= 0.f ? q.radii[i].z : q.back[i].z} +
+                        glm::vec3{margin};
+    const float     e = za::sqrt((l.x / r.x) * (l.x / r.x) + (l.y / r.y) * (l.y / r.y) + (l.z / r.z) * (l.z / r.z));
+    len               = glm::length(d);
+    // (its depth: from it out to the surface along the line from the axis; on the axis, the thinnest radius)
+    return e > 1e-4f ? len * (1.f / e - 1.f) : za::min(r.x, za::min(r.y, r.z));
+}
+
+[[nodiscard]] glm::vec3 pushOf(const Posed& q, const int i, const glm::vec3& d, const float len, const float dep)
+{
+    const glm::vec3 dir = len > 1e-4f ? d / len : q.rot[i] * glm::vec3{1.f, 0.f, 0.f};
+    return dep > 0.f ? dir * dep : glm::vec3{0.f};
+}
+
+} // namespace
+
+float depthIn(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push)
+{
+    // (only an inside depth counts: the result is depth's whenever depth's > 0, the first deepest proxy's as there. A
+    // point farther from a proxy's middle than its reach (2% and 0.01 units over, float's error) is farther from its
+    // axis than its widest radius: outside it, its depth < 0, skipped)
+    float most = 0.f;
+    if (push)
+    {
+        *push = glm::vec3{0.f};
+    }
+    for (int i = 0; i < q.n; i++)
+    {
+        if (q.radii[i].x <= 0.f)
+        {
+            continue;
+        }
+        const glm::vec3 m     = p - q.mid[i];
+        const float     bound = (q.reach[i] + margin) * 1.02f + 0.01f;
+        if (margin >= 0.f && glm::dot(m, m) > bound * bound)
+        {
+            continue;
+        }
+        glm::vec3   d;
+        float       len;
+        const float dep = proxyDepth(q, i, p, margin, d, len);
+        if (dep > most)
+        {
+            most = dep;
+            if (push)
+            {
+                *push = pushOf(q, i, d, len, dep);
+            }
+        }
+    }
+    return most;
 }
 
 float depth(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push, int* part)
@@ -313,17 +382,9 @@ float depth(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push, i
         {
             continue;
         }
-        const glm::vec3 c = closest(p, q.a[i], q.b[i]);
-        const glm::vec3 d = p - c;
-        const glm::vec3 l = glm::inverse(q.rot[i]) * d; // (its rest axes)
-        const glm::vec3 r = glm::vec3{l.x >= 0.f ? q.radii[i].x : q.back[i].x,
-                                      l.y >= 0.f ? q.radii[i].y : q.back[i].y,
-                                      l.z >= 0.f ? q.radii[i].z : q.back[i].z} +
-                            glm::vec3{margin};
-        const float     e = za::sqrt((l.x / r.x) * (l.x / r.x) + (l.y / r.y) * (l.y / r.y) + (l.z / r.z) * (l.z / r.z));
-        const float     len = glm::length(d);
-        // (its depth: from it out to the surface along the line from the axis; on the axis, the thinnest radius)
-        const float dep = e > 1e-4f ? len * (1.f / e - 1.f) : za::min(r.x, za::min(r.y, r.z));
+        glm::vec3   d;
+        float       len;
+        const float dep = proxyDepth(q, i, p, margin, d, len);
         if (dep > most)
         {
             most = dep;
@@ -333,8 +394,7 @@ float depth(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push, i
             }
             if (push)
             {
-                const glm::vec3 dir = len > 1e-4f ? d / len : q.rot[i] * glm::vec3{1.f, 0.f, 0.f};
-                *push               = dep > 0.f ? dir * dep : glm::vec3{0.f};
+                *push = pushOf(q, i, d, len, dep);
             }
         }
     }
