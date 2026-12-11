@@ -30,6 +30,8 @@ VR: Swimming off the bottom (drawn body tilted forward), the ammo pouch, the gre
 Flat-screen or VR: A knight's swing is readable: it stops, steps in once and plants its feet, draws its sword back on the side the swing comes from (shoulders turned), holds there a moment, then strikes at a believable speed; its guard between swings is the sword's point at your chest, turned a little sideways (off by default: Gameplay > Combat "Readable Enemy Swings" turns it on) {tags:enemies} {test:meleeaudit_knight}
 Flat-screen or VR: Armed grunts with an axe or a hammer hold it cocked at the shoulder between swings and wind up wide and slow on the swing's side before the blow {tags:enemies,weapons} {test:meleeaudit_agaxe}
 Flat-screen or VR: Debug > Tests "Melee Tell A/B: Side by Side": pairs of knights, death knights, axe and hammer grunts swing together every 3 s, the old swing (OLD, left) beside the readable one (NEW, right), blade tips trailed; "One After Another" alternates OLD and NEW on the same humanoids {tags:enemies} {test:meleetell_ab}
+Flat-screen or VR: give Drill, start it and hold the trigger against a wall with the destructible world on: it carves a big round hole (about two feet across) every quarter second as you push it in or sweep it, the frame rate steady while it bores (no 20 fps drops) {tags:vr,flatscreen,weapons} {test:e1m1}
+Flat-screen or VR: the spinning drill's bit goes into the wall where you push it (not shoved back), while your hand and the drill's body stay out of the wall; release the trigger and it is held out again {tags:vr,flatscreen,weapons} {test:e1m1}
 
 # Session: Flat-screen
 
