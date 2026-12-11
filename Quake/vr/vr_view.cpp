@@ -54,6 +54,7 @@
 #include "vr_bullettime.hpp"
 #include "vr_cellcord.hpp"
 #include "vr_chainsaw.hpp"
+#include "vr_drill.hpp"
 #include "vr_client.hpp"
 #include "vr_climb.hpp"
 #include "vr_collectfx.hpp"
@@ -7701,11 +7702,17 @@ extern "C" void VR_SetupViewEntities()
         QVR_PROFILE("view gear");
         flashlight::setupView(s, entities().flashlight);
         chainsaw::setupView(s); // the chainsaw's starter cord (vr_chainsaw.cpp)
+        drill::viewFrame();     // the drill grinding a wall: its debris (vr_drill.cpp)
         setupSawHandle();
         for (int hand = 0; hand < 2; hand++)
         {
             // Its seated handle dangling (the cord's hint): the chainsaw drawn without it.
             if (int frame = 0; chainsaw::handleOff(hand, frame))
+            {
+                entities().weapon[hand].ent.frame = frame;
+                entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
+            }
+            else if (chainsaw::spinFrame(hand, frame)) // the drill's bit turning (vr_drill.cpp)
             {
                 entities().weapon[hand].ent.frame = frame;
                 entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;

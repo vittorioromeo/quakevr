@@ -1,0 +1,7 @@
+# drill_range: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". drillgun (ROUND28 "drill"): the firing range, the drill in hand, the destructible world on.
+title The drill: bore holes in the firing range's walls, grind a foe
+map vrfiringrange
+cvar vr_geomod 1
+god
+give "Drill" main
+hint Pull the cord on its left side to start it (as the chainsaw's), hold the front bar with the other hand, then hold the trigger with its bit pressed to a wall: it bores a stepped hole the bit's shape. Spawn a grunt or a shambler from the toolgun and grind it: a shambler binds the bit a moment.

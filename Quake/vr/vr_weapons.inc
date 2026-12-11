@@ -644,4 +644,23 @@ QVR_WEAPON_OWN(13, Ammo)
 QVR_WEAPON_OWN(14, Ammo)
 QVR_WEAPON_OWN(15, Ammo)
 QVR_WEAPON_OWN(39, Ammo)
+// The drill (slot 60, inheriting the chainsaw's slot 20; drillgun, ROUND28 "drill"): its own fist on its rear D-handle,
+// its two grips on its handlebar (measured on its model: vr_drill_test measure) and its heavier weight, never the
+// chainsaw's (weapons.txt's slot 60 values were placeholders that gave way to slot 20's).
+QVR_WEAPON_OWN(60, OffsetX)
+QVR_WEAPON_OWN(60, OffsetY)
+QVR_WEAPON_OWN(60, OffsetZ)
+QVR_WEAPON_OWN(60, Hotspot1X)
+QVR_WEAPON_OWN(60, Hotspot1Y)
+QVR_WEAPON_OWN(60, Hotspot1Z)
+QVR_WEAPON_OWN(60, Hotspot2X)
+QVR_WEAPON_OWN(60, Hotspot2Y)
+QVR_WEAPON_OWN(60, Hotspot2Z)
+QVR_WEAPON_OWN(60, Hotspot2Pitch)
+QVR_WEAPON_OWN(60, Hotspot2Yaw)
+QVR_WEAPON_OWN(60, Hotspot2Roll)
+QVR_WEAPON_OWN(60, Mass)
+QVR_WEAPON_OWN(60, Balance)
+QVR_WEAPON_OWN(60, Span)
+QVR_WEAPON_OWN(60, Heft)
 #endif

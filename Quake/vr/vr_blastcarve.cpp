@@ -502,6 +502,58 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
 
 namespace
 {
+struct StagedMerge
+{
+    MergeWork          work;
+    jobs::Future<void> job;
+    bool               begun{false};
+};
+StagedMerge staged; // seat-shared: the listen server's merge begun (mergeBegin; one at a time)
+} // namespace
+
+void mergeBegin(const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    if (staged.begun)
+    {
+        (void)mergeFinish(); // (one at a time: an earlier one made first)
+    }
+    QVR_CARVE_PERF(Merge);
+    mergeGather(lo, hi, staged.work);
+    MergeWork* w = &staged.work;
+    staged.job   = jobs::async([w] { mergeSolve(*w); });
+    staged.begun = true;
+}
+
+int mergeFinish()
+{
+    if (!staged.begun)
+    {
+        return 0;
+    }
+    QVR_CARVE_PERF(Merge);
+    if (staged.job.valid())
+    {
+        staged.job.wait();
+        staged.job = jobs::Future<void>{};
+    }
+    staged.begun = false;
+    return mergeApply(staged.work);
+}
+
+void mergeCancel()
+{
+    if (staged.job.valid())
+    {
+        staged.job.wait();
+        staged.job = jobs::Future<void>{};
+    }
+    staged.begun = false;
+    staged.work.near.clear();
+    staged.work.gone.clear();
+}
+
+namespace
+{
 
 // Whether the step's pool work is done (flush: waited for).
 [[nodiscard]] bool poolDone(Pending& job)

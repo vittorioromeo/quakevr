@@ -18,6 +18,8 @@ QVR_MODEL_ID(Hook, "progs/hook.mdl")
 QVR_MODEL_ID(VGrpple, "progs/v_grpple.mdl")
 QVR_MODEL_ID(VLight, "progs/v_light.mdl")
 QVR_MODEL_ID(VChainsaw, "progs/v_chainsaw.mdl")
+QVR_MODEL_ID(VDrill,
+             "progs/v_drill.mdl") // the drill (drillgun: the chainsaw's cord, vr_chainsaw.cpp; its bore, vr_drill.cpp)
 QVR_MODEL_ID(Laser, "progs/laser.mdl")
 QVR_MODEL_ID(Lasrspik, "progs/lasrspik.mdl")
 QVR_MODEL_ID(Lspike, "progs/lspike.mdl")

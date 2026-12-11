@@ -2251,6 +2251,19 @@ void weapon_chainsaw (Ent self)
 	qc::VR_WeaponClass_Spawn (self, 14.0f, 0.0f);
 }
 
+/*QUAKED weapon_drill (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
+A huge two-handed step drill lying ready to be picked up (Quake VR): started with its ripcord as the chainsaw is, its
+spinning bit grinds monsters and, with the destructible world on (vr_geomod), bores holes in walls. A full tank of fuel.
+It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 14, weaponflags 1). AS_PLACED: it
+lies as "angles" turn it (none: any way).
+*/
+void weapon_drill (Ent self)
+{
+	// drillgun: the chainsaw's id with QVR_WPNFLAG_USE_SECONDARY_AMMO (VR_WEAPONS' model2: progs/v_drill.mdl)
+	QCPP_VM ();
+	qc::VR_WeaponClass_Spawn (self, 14.0f, G->TRUE_);
+}
+
 /*QUAKED weapon_gruntgun (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
 A grunt's burst rifle lying ready to be picked up (Quake VR): a 3-round burst, its magazine full (it takes no ammunition
 of yours). It falls from its origin and settles on the floor (func_weapon_grabbable with weapon 15). AS_PLACED: it lies
@@ -3259,6 +3272,12 @@ void weapon_chainsaw ()
 {
 	float* const qg = qcvm->globals;
 	qc::weapon_chainsaw (game::self ());
+	QCPP_DONEG ();
+}
+void weapon_drill ()
+{
+	float* const qg = qcvm->globals;
+	qc::weapon_drill (game::self ());
 	QCPP_DONEG ();
 }
 void weapon_gruntgun ()
