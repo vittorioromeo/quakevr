@@ -51,6 +51,8 @@ struct Stats
 void                       resetStats();
 // Nothing queued, running or fading.
 [[nodiscard]] bool idle();
+// perfnight_pc2: the fading surfaces' lightmap rectangles (x, y, w, h; up to `cap` written): their count.
+int fadingRects(int* rects, int cap);
 // A hash of the changed surfaces' samples (the tests: the same light after a load, on another side).
 [[nodiscard]] za::U64 hash();
 // The world surface holding p (within 1 unit, facing `normal`): its first style's light there now and as compiled
