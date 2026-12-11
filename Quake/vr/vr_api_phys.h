@@ -186,6 +186,10 @@ extern "C"
     // SV_PointContents inside a promoted box: nonzero with *contents set (solid within a promoted piece or what is left
     // of the world's own brushes there, else the leaf's own contents; empty in the crater). Main thread.
     int VR_GeomodPointContents(const float* p, int* contents);
+    // geomodtraces: the client's line through the world (hull 0) where it reaches a carve: the carved world and its
+    // pieces, as worldtrace::worldOnly (vr_trace.cpp; the host's own, a remote client's replica): nonzero if it traced,
+    // 0 (trace untouched) off the main thread or reaching no carve: the compiled hull is right. chase.c's TraceLine.
+    int VR_ClientCarvedLine(const float* start, const float* end, trace_t* trace);
     // geomodents: a static brush entity (func_wall, vr_geomod.hpp "Static brush entities") whose move reaches a
     // promoted box meets its brushes less the promoted ones: nonzero if it traced; 0 as compiled. Main thread.
     int VR_GeomodClipEntity(struct edict_s* ent,
