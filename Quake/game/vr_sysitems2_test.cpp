@@ -8,8 +8,11 @@
 //   ad      (A Items 2) AD's artifact, key and armour groups become hand pickups (VR_PickupObj_Mark: holster, holster,
 //           armour), ad_item_touch their carry_use once placed (VR_PickupObj_Place: held by its carry, force-grabbable);
 //           AD's ammo group stays a touch pickup
+//   carry   (carryspike) a health box whose carry was set up before its placing (AD's STARTOFF item) keeps its own
+//           touch as th_die, and a touch takes it (no itemTouch <-> VR_Carry_Handtouch loop)
 // Written on game_ent.h. A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "decls/honey.h" // (itemTouch)
 #include "decls/items.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -199,6 +202,47 @@ void VR_SysItems2Test_Start ()
 		bi::remove (key);
 		bi::remove (arm);
 		bi::remove (ammo);
+	}
+
+	// carry first: a health box whose think2 (the force-grab box, a carry) ran before its placing, as AD's STARTOFF item's
+	// does while it waits hidden for its trigger (ad_sepulcher): placed, its own touch is its th_die, never the carry's
+	// handtouch (itemTouch and VR_Carry_Handtouch called each other: a stack overflow at the flat player's touch)
+	{
+		const bool boxes = qbi::cvar_hget (g.cvarh_vr_forcegrabbable_health_boxes) != 0.0f;
+		const Ent hp = bi::spawn ();
+		bi::setorigin (hp, base + glm::vec3 (-64.0f, 64.0f, 0.0f));
+		hp.set (&qfields::classname, Str::engine ("item_health"));
+		const Ent self0 = game::self ();
+		g.self = hp;
+		qc::item_health (hp);
+		qc::AfterPlacementHealthBox (hp); // (the think2, early: its think now the force grab's)
+		qc::PlaceItem (); // (AD_ItemAppear's think; its VRBoxObjectNow runs the think2 again)
+		const bool ownTouch = hp->th_die && hp->th_die != g.VR_Carry_Handtouch && hp->th_die != g.itemTouch &&
+		                      hp->th_die != g.VR_PickupObj_Handtouch;
+		p.set (&qfields::health, 50.0f);
+		g.other = p;
+		g.self = hp;
+		if (ownTouch) // (else the loop: a stack overflow, the test's own end)
+		{
+			qc::itemTouch ();
+		}
+		g.self = self0;
+		const float healed = p->health;
+		Con_Printf (
+		    "sysitems2_test: carry first: boxes %d, handtouch carry %d, carry_use itemTouch %d, th_die its own %d; "
+		    "touched: health 50 -> %g\n",
+		    boxes,
+		    hp->handtouch == g.VR_Carry_Handtouch,
+		    hp->carry_use == g.itemTouch,
+		    ownTouch,
+		    healed);
+		check (ownTouch, "carry first: placed, the box's th_die is its own touch (not the carry's handtouch)");
+		check (healed > 50.0f, "carry first: touched, it heals (taken, no loop)");
+		p.set (&qfields::health, 100.0f);
+		if (hp->model.bits ())
+		{
+			bi::remove (hp);
+		}
 	}
 	qc::VR_Test_Verdict ();
 }

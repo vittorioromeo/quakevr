@@ -2575,3 +2575,34 @@ frames, GPU scopes on (`scratch/md_bench.sh`, `md_ab1.sh`; results `scratch/md_r
 - **Seen, not mine:** combat_48's biggest GPU item is `vr particles` 1.9 ms a frame (more than the world, 1.55, or the
   models, 1.47); gore_blast_crowd_32 the same (1.93).
 - The ES/Quest path: untouched (the opaque form there unchanged).
+## carryspike: ad_sepulcher's 40 ms "carry" hitch was a crash: an AD box's touch looped until the server dropped (branch agent/carryspike, 2026-12-11)
+
+perfnight_pc2's repeatable 38.7 ms frame in the flat ad_sepulcher fly-through (`VR_Carry_Handtouch`, 40 ms in one call)
+was no cost to warm: its run.log shows `stack overflow` / `Host_Error` there. `itemTouch` and `VR_Carry_Handtouch` called
+each other on a health/ammo box until the QC stack overflowed; the server shut down and the bench flew the last two
+thirds of the route disconnected (no world, no server: its numbers after 29 s measured nothing).
+
+- **Cause** (items.cpp `PlaceItem`): AD's STARTOFF items (hidden until a trigger, `AD_ItemStartOff`) run their box's
+  think2 (`AfterPlacementHealthBox`/`AmmoBox` -> `MakeItemGrabbable` -> `VR_Carry_Setup`) while waiting, so their
+  handtouch is already `VR_Carry_Handtouch` (their own touch in `carry_use`) when `AD_ItemAppear`'s `PlaceItem` runs.
+  PlaceItem saved that handtouch as `th_die` and set `itemTouch`; its `VRBoxObjectNow` ran the think2 again, making
+  `itemTouch` the carry_use. A touch with the carry off (flat play): handtouch -> carry_use (itemTouch) -> th_die
+  (VR_Carry_Handtouch) -> ... 20+ such boxes on ad_sepulcher appear at its "Shortcut unlocked" trigger.
+- **Fix:** PlaceItem's `th_die` is the item's own touch: from `carry_use` when the handtouch is a carry's
+  (`VR_Carry_Handtouch`, `VR_PickupObj_Handtouch`); kept when the handtouch is already `itemTouch` (placed twice).
+- **Test:** `vr_systems_test 83` (sysitems2) "carry first": a health box whose think2 ran before PlaceItem: th_die its
+  own, a touch heals 50 -> 75. 16/0; without the fix 14/2. flatitems_test.sh 14/0, itemtargets (vr_pickup_test 19)
+  16/0, targeted baseline (mapgun_pickup, pickup_mag, flatswap_4_ad) PASS.
+- **The fly-through now** (fixed frames, headless, not exclusive: low-impact): all 3024 frames connected, max 35 ms
+  (was 40.95 + the disconnected rest). The remaining spikes, from a Release-Tracy capture of the fixed tree
+  (`scratch/cs_tracy.sh`, real time): one cluster ~9.7 s into the route (the f480 mark) where AD's trigger spawns
+  armed knights and death guards: `sv end: limb models` 17.4 ms (`progs/vrknight.mdl` and `vrdguard.mdl` "first
+  spawned after the load": the load's `limbmodel::prebuild` only knows a monster's kind by its model or `mdl` at load,
+  and an armed replacement (VR_HUM_Replace -> VR_AM_*) takes its model at its trigger), `VR_WP_Think` 11.5 ms,
+  `shadow caster faces` 14.6 ms, then four `swap`s of 44-164 ms (GPU/driver side; the old capture had none over 10 ms,
+  so possibly the machine's load). Not fixed (out of this pass): the lead is prebuilding the armed replacements' kinds
+  (their models are precached at load) in `limbmodel::prebuild`.
+- **Other leads from perfnight_pc2's capture:** `sv end: hit model poses` 30.7 ms (18.48 s) has no work of its own
+  under it: it ran while a nav class's async build (`vr_nav.cpp` startClass -> jobs::async, 390 ms, its parallelFor
+  313 ms on every worker) held the pool; the main thread looks preempted, not busy. `box3d prebuild hulls` peaked at
+  1.7 ms and `SV client predicted walk` at 0.15 ms in that capture (their 25 / 9-14 ms were other runs').
