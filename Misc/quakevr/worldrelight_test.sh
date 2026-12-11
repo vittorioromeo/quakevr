@@ -13,7 +13,7 @@
 AGENT=$1; OUT=${2:-worldrelight.png}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_worldrelight_test
-S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T view;wait5;screenshot;$T blast;$T check;$T view;wait5;screenshot"
+S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;vr_geomod_lights 0;map e1m1;wait15;god;notarget;$T find;$T view;wait5;screenshot;$T blast;$T check;$T view;wait5;screenshot"
 S="$S;$T again;$T off;$T load;save qvr_worldrelight;load qvr_worldrelight;wait15;$T loaded"
 S="$S;echo worldrelight: done;toggleconsole;quit"
 log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|Host_Error" -Clean -Out "$OUT" \

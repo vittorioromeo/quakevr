@@ -18,6 +18,9 @@ inline constexpr Tunable vr_geomod_rubble_life{"vr_geomod_rubble_life", "5", tun
 inline constexpr Tunable vr_geomod_rubble_max{"vr_geomod_rubble_max", "96", tunableValue("96")};
 inline constexpr Tunable vr_geomod_door_damage{"vr_geomod_door_damage", "50", tunableValue("50")};
 inline constexpr Tunable vr_geomod_door_frame{"vr_geomod_door_frame", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_geomod_lights{"vr_geomod_lights", "1", tunableValue("1")};
+inline constexpr Tunable vr_geomod_lights_reach{"vr_geomod_lights_reach", "64", tunableValue("64")};
+inline constexpr Tunable vr_geomod_lights_broken{"vr_geomod_lights_broken", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_geomod_door_throw{"vr_geomod_door_throw", "240", tunableValue("240")};
 inline constexpr Tunable vr_geomod_door_spin{"vr_geomod_door_spin", "2", tunableValue("2")};
 inline constexpr Tunable vr_geomod_door_density{"vr_geomod_door_density", "500", tunableValue("500")};
@@ -32,7 +35,7 @@ inline constexpr Tunable vr_geomod_door_bit_small{"vr_geomod_door_bit_small", "1
 inline constexpr Tunable vr_geomod_door_bit_fade{"vr_geomod_door_bit_fade", "4", tunableValue("4")};
 inline constexpr Tunable vr_geomod_bedrock_texture{"vr_geomod_bedrock_texture", "", tunableValue("")};
 #else
-extern Tunable tunables[3554]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3557]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[150];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[151];
 inline constexpr Tunable& vr_geomod_blast_reserve = tunables[152];
@@ -42,19 +45,22 @@ inline constexpr Tunable& vr_geomod_rubble_life = tunables[155];
 inline constexpr Tunable& vr_geomod_rubble_max = tunables[156];
 inline constexpr Tunable& vr_geomod_door_damage = tunables[157];
 inline constexpr Tunable& vr_geomod_door_frame = tunables[158];
-inline constexpr Tunable& vr_geomod_door_throw = tunables[159];
-inline constexpr Tunable& vr_geomod_door_spin = tunables[160];
-inline constexpr Tunable& vr_geomod_door_density = tunables[161];
-inline constexpr Tunable& vr_geomod_door_size_max = tunables[162];
-inline constexpr Tunable& vr_geomod_door_bits_min = tunables[163];
-inline constexpr Tunable& vr_geomod_door_bits_max = tunables[164];
-inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[165];
-inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[166];
-inline constexpr Tunable& vr_geomod_door_levels = tunables[167];
-inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[168];
-inline constexpr Tunable& vr_geomod_door_bit_small = tunables[169];
-inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[170];
-inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[186];
+inline constexpr Tunable& vr_geomod_lights = tunables[159];
+inline constexpr Tunable& vr_geomod_lights_reach = tunables[160];
+inline constexpr Tunable& vr_geomod_lights_broken = tunables[161];
+inline constexpr Tunable& vr_geomod_door_throw = tunables[162];
+inline constexpr Tunable& vr_geomod_door_spin = tunables[163];
+inline constexpr Tunable& vr_geomod_door_density = tunables[164];
+inline constexpr Tunable& vr_geomod_door_size_max = tunables[165];
+inline constexpr Tunable& vr_geomod_door_bits_min = tunables[166];
+inline constexpr Tunable& vr_geomod_door_bits_max = tunables[167];
+inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[168];
+inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[169];
+inline constexpr Tunable& vr_geomod_door_levels = tunables[170];
+inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[171];
+inline constexpr Tunable& vr_geomod_door_bit_small = tunables[172];
+inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[173];
+inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[189];
 #endif
 
 } // namespace qvr
