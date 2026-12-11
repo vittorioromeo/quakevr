@@ -153,7 +153,9 @@ struct ThighMotion
 class Follower
 {
 public:
-    explicit Follower(const hands::State& s);
+    // (swimpouch) `untilt` (gearSwimUntilt): degrees of the body's forward pitch taken out of the trunk it carries;
+    // `legsLeftOut` (gearSwimLegsOff): the share of the legs' move left out of thigh. 0, 0: the body as drawn.
+    explicit Follower(const hands::State& s, float untilt = 0.f, float legsLeftOut = 0.f);
 
     [[nodiscard]] glm::vec3 operator()(Part part, const glm::vec3& standingPoint) const;
 
@@ -179,6 +181,7 @@ private:
     Torso     now;
     Torso     ref;
     glm::mat3 walk[2]{glm::mat3{1.f}, glm::mat3{1.f}};
+    float     legsOff{0.f}; // (swimpouch) the legs' move left out of thigh (0 .. 1)
 };
 
 // Whether `model` is the skinned body with the expected skeleton.
@@ -436,6 +439,31 @@ glm::vec3 poseOther(int                 player,
 [[nodiscard]] bool ownPitch(float& angle, float& lying, float& sliding);
 // Your own body's pitch (degrees forward) as last eased, whether or not it is posed this frame yet (ownPitch asks that).
 [[nodiscard]] float ownPitchAngle();
+// (swimpouch, the player's note 2026-12-11: the ammo pouch out of reach while swimming) Degrees of your own body's
+// swimming tilt (vr_body_swim_tilt) the gear ignores now: the holsters and pouches stay where your real, upright belt
+// and chest are while the drawn trunk swims (body::Carrier gives it to its Follower). vr_gear_swim_upright 0,
+// flat-screen play, another player's body: 0 (as before). The share of the tilt vr_gear_swim_upright_share, eased in
+// and out with the swimming (BodyPitch::gearUpright).
+[[nodiscard]] float gearSwimUntilt();
+// (swimpouch) The share of the swimming legs' kick the gear's leg follow leaves out now (the real belt does not kick):
+// the gear's upright share times vr_gear_swim_upright_legs; 0 where gearSwimUntilt is 0 for the setting, flat-screen
+// play or another body. (Not by the angle: it eases out with the share after the tilt settles, no pop on the bottom.)
+[[nodiscard]] float gearSwimLegsOff();
+// (swimpouch) One frame of the gear's upright share's ease (BodyPitch::gearUpright) on a copy: `on` the swimming tilt's.
+void gearUprightEase(float& share, float& rate, bool on, float dt);
+// (swimpouch, vr_gear_swim_test) For its scope, your own body's pitch is `angle` degrees of swimming tilt with the
+// gear's upright share `upright` (nothing else of the pitch: not lying, not sliding); put back as it was after.
+struct SwimTiltProbe
+{
+    SwimTiltProbe(float angle, float upright);
+    ~SwimTiltProbe();
+    SwimTiltProbe(const SwimTiltProbe&)            = delete;
+    SwimTiltProbe& operator=(const SwimTiltProbe&) = delete;
+
+private:
+    float saved[7]{};
+    int   source{0};
+};
 // tpbody: your own body's walk and crawl as last posed (vr_avatar_legs.cpp's gait), for flat-screen play's free arms
 // (their swing with the walk, their crawl lying down: vr_flatplay.cpp armSwing, crawlPose).
 struct GaitNow

@@ -318,6 +318,11 @@ QVR_CYCLE(vr_gear_anchor,
           "drawn as before either way.",
           {0.f, "Body"},
           {1.f, "Headset"})
+QVR_TOGGLE(vr_gear_swim_upright,
+           "Gear Upright Under Water",
+           "Swimming, your drawn body tilts forward. On: the holsters and the ammo pouch stay where your real, upright "
+           "belt and chest are, so your hand finds them where it does on land. Off: they ride the tilted drawn body "
+           "(behind your real hips while you swim). Equipment Anchor Headset keeps them on the headset either way.")
 QVR_TOGGLE(vr_body_anchors,
            "Anchors Follow Body",
            "Holsters, the virtual stock and hand collisions follow the body's lean and crouch.")

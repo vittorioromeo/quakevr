@@ -8853,14 +8853,15 @@ void ImpulseCommands ()
 #ifdef QVR_TESTS
 	float hs, hsc; // (the holster gives below: impulses 90-95, 148)
 	int hsInst, hsModel;
-	// if(!deathmatch && (!coop || self.impulse == 241) && VR_TestImpulse())
+	// if(!deathmatch && (!coop || self.impulse == 241 || self.impulse == 230) && VR_TestImpulse())
+	// (230: the chainsaws and drills in your hands started, for mp_drill)
 	t0 = !G->deathmatch;
 	if (QI (t0))
 	{
 		t1 = !G->coop;
 		if (!QI (t1))
 		{
-			t2 = E (G->self)->impulse == 241.0f;
+			t2 = E (G->self)->impulse == 241.0f || E (G->self)->impulse == 230.0f;
 		}
 		t1 = t1 || t2;
 	}

@@ -98,6 +98,7 @@ SUPERAXE = (-456, -872, FLOOR + 16)  # between the axe's pad (x -488) and Mjolni
 TOOLGUN = (-176, -740, FLOOR + 8)    # north of the crowbar
 DAGGER = (216, -868, FLOOR + 16)     # the swords' row (their origins at z 33), past the hell knight's sword
 SPEAR = (264, -868, FLOOR + 16)      # the swords' row, past the dagger
+DRILL = (-176, -884, FLOOR + 14)     # south of the chainsaw (drillgun)
 
 ROCKS = ["progs/vr_rock%d.mdl" % i for i in range(1, 6)]
 BRICKS = ["progs/vr_brick%d.mdl" % i for i in range(1, 5)]
@@ -159,6 +160,12 @@ def entities():
     # The spear (weapon_spear: the knight's sword of its kind, QC VR_SWORDKIND_SPEAR; a pole weapon), 48 past the dagger;
     # last again.
     out.append([("classname", "weapon_spear"), ("origin", "%g %g %g" % SPEAR)])
+    # The drill (weapon_drill: the chainsaw's id with its second-ammo flag; drillgun), south of the chainsaw, labelled;
+    # last again. It drops and settles as the chainsaw does.
+    out.append([("classname", "weapon_drill"), ("origin", "%g %g %g" % DRILL), ("angles", "0 90 0")])
+    out.append([("classname", "func_worldtext_banner"),
+                ("origin", "%g %g %g" % (DRILL[0], DRILL[1] - 32, FLOOR + 40)),
+                ("angle", "90"), ("worldtext", "drill"), ("worldtext_halign", "1"), ("worldtext_scale", "0.25")])
     return out
 
 

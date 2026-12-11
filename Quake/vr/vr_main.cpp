@@ -106,6 +106,7 @@
 #include "vr_cellcord.hpp"
 #include "vr_pouchitems.hpp"
 #include "vr_chainsaw.hpp"
+#include "vr_drill.hpp"
 #include "vr_magholster.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_ropeshadow.hpp"
@@ -316,6 +317,7 @@
 #include "vr_worldrelight.hpp"
 #include "vr_lightfixtures.hpp"
 #include "vr_geomod_net.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
@@ -2721,6 +2723,7 @@ extern "C" void VR_Init()
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
     geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
     geomodwater::registerCommands();     // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
@@ -2820,6 +2823,7 @@ extern "C" void VR_Init()
     revspin::init(); // vr_revolver_twirl_now, vr_revolver_twirl_test (vr_revspin.cpp)
     gearlights::init();
     chainsaw::init();
+    drill::initTest(); // vr_drill_test (vr_drill_test.cpp)
     cellcord::init();
     pouchitems::init();
     magholster::init();
@@ -2929,6 +2933,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
+    Cmd_AddCommand("vr_gear_swim_report", body::gearSwimReport_f);
+    Cmd_AddCommand("vr_gear_swim_test", body::gearSwimTest_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
     Cmd_AddCommand("vr_decal_count", decals::count_f);
     Cmd_AddCommand("vr_decal_stress", decals::stress_f);

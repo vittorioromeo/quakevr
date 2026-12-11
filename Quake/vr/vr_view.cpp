@@ -54,6 +54,7 @@
 #include "vr_bullettime.hpp"
 #include "vr_cellcord.hpp"
 #include "vr_chainsaw.hpp"
+#include "vr_drill.hpp"
 #include "vr_client.hpp"
 #include "vr_climb.hpp"
 #include "vr_collectfx.hpp"
@@ -64,6 +65,7 @@
 #include "vr_emissive.hpp"
 #include "vr_explosiondebris.hpp"
 #include "vr_rubble.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_fatigue.hpp"
@@ -7700,11 +7702,17 @@ extern "C" void VR_SetupViewEntities()
         QVR_PROFILE("view gear");
         flashlight::setupView(s, entities().flashlight);
         chainsaw::setupView(s); // the chainsaw's starter cord (vr_chainsaw.cpp)
+        drill::viewFrame();     // the drill grinding a wall: its debris (vr_drill.cpp)
         setupSawHandle();
         for (int hand = 0; hand < 2; hand++)
         {
             // Its seated handle dangling (the cord's hint): the chainsaw drawn without it.
             if (int frame = 0; chainsaw::handleOff(hand, frame))
+            {
+                entities().weapon[hand].ent.frame = frame;
+                entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
+            }
+            else if (chainsaw::spinFrame(hand, frame)) // the drill's bit turning (vr_drill.cpp)
             {
                 entities().weapon[hand].ent.frame = frame;
                 entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
@@ -8016,6 +8024,7 @@ extern "C" void VR_SetupViewEntities()
             QVR_PROFILE("rubble");
             rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
+        geomodtex::rowsFrame();    // Debug > Grass > Texture Marks: the aim (grass on or off) and its Destruction rows
         geomodnet::addToScene();   // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         geomodwater::addToScene(); // the floods' surfaces (vr_geomod_water.cpp)
         fireparticles::frame();

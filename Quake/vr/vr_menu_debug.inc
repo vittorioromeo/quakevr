@@ -52,8 +52,8 @@
         open("Views", pageIndex(pageDebugViews))
             .help("Drawn in the world: physics shapes, hand bones, ledges, grab tests, the skeleton, collisions, foveation, entity boxes."),
         open("Grass", pageIndex(pageDebugGrass))
-            .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing), go to it, "
-                  "its mask, info, traces and tests."),
+            .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing, and how it "
+                  "breaks), go to it, its mask, info, traces and tests."),
         open("Ambient", pageIndex(pageDebugAmbient))
             .help("The ambient effects' tools: hanging moss (info, go to, texture marks, tests); cobwebs and flies "
                   "(where they are, go to one, tear or burn it, tests)."),
@@ -214,6 +214,17 @@ za::Vector<Item> pageDebugViews()
             .help("vr_gear_anchor_test still (Equipment Anchor, on Holster Calibration): with Headset, every holster and "
                   "pouch from where you stand now, leant, the hips turned and walked: each stays as far off your head "
                   "(passes: within 1 unit); the console shows each check."),
+        toggle("Gear Upright Under Water", vr_gear_swim_upright)
+            .help("vr_gear_swim_upright (also on Holster Calibration), for A/B: swimming, the holsters and pouches stay on "
+                  "your real upright belt (on) or ride the tilted drawn body (off, as before). Knobs: Debug > Tunables, "
+                  "\"Swim Gear\"."),
+        command("Print Swim Gear", "vr_gear_swim_report")
+            .help("vr_gear_swim_report: the body's pitch and its swimming share, the gear's upright share, and how far "
+                  "the ammo pouch, the grenade pouch and each holster are from where Equipment Anchor Headset (your real "
+                  "belt and chest) would put them, in units (about 3 cm)."),
+        command("Check Gear Upright Under Water", "vr_gear_swim_test")
+            .help("vr_gear_swim_test: the gear against your real belt with the body tilted as swimming, on and off, the "
+                  "ease in and out, and Equipment Anchor Headset untouched; the console shows each check."),
         command("Print Holster Setup", "vr_holstersetup_report")
             .help("vr_holstersetup_report: whether Holster Setup runs (Options > Holster Calibration), "
                   "what is held, and each holster's and pouch's reach point (units from the eyes: forward, right, up) and size."),
@@ -556,7 +567,8 @@ za::Vector<Item> pageDebugGrass()
         open("Texture Marks", pageIndex(pageGrassMarks))
             .help("The texture you aim at (VR: your main hand's laser; flat: the crosshair) with the menu closed: what grows "
                   "on it and why, and its mark: Auto, Grass, Grout or Never, its relief band, density and height (written "
-                  "to quakevr/grass_textures.txt, the grass rebuilt at once)."),
+                  "to quakevr/grass_textures.txt, the grass rebuilt at once); and how it breaks: its destruction material, "
+                  "crater size, resistance, rubble and door weight (quakevr/data/geomod_textures.txt, the next carve)."),
         command("Grass: Info", "vr_grass_info")
             .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): the chunks grown round you now "
                   "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
@@ -867,6 +879,37 @@ za::Vector<Item> pageGrassMarks()
             .help("vr_grass_marks_test: loads start and marks its grout floor through these rows, step by step (its own "
                   "marks file, emptied first): Never, Grout x2 density and height, Grass and its bands. Then vr_grass_marks_test "
                   "verify after a restart."),
+        // texmarksmat (vr_geomodtex.cpp rowsFrame): the aimed texture's destruction marks, on its material's
+        header("Destruction"),
+        infoLine(qvr::geomodtex::pageLine, 0),
+        infoLine(qvr::geomodtex::pageLine, 1),
+        infoLine(qvr::geomodtex::pageLine, 2),
+        cycle("Material",
+              vr_geomod_tex_material,
+              {{-1.f, "Auto"}, {0.f, "Plain"}, {1.f, "Metal"}, {2.f, "Stone"}, {3.f, "Brick"}, {4.f, "Rock"}, {5.f, "Wood"}, {6.f, "Dirt"}})
+            .help("vr_geomod_tex_material: what the texture aimed at breaks as. Auto: what its name reads as (World > "
+                  "Destructible World > Materials). Its material sizes its craters (Materials' multipliers), picks the "
+                  "inside a crater shows (quakevr/data/geomod_insides.txt's material rules, past its name rules) and a "
+                  "blown-off door's weight. Plain: 1x, the concrete inside."),
+        slider("Crater Size", vr_geomod_tex_size, 0.f, 3.f, 0.05f, "x%.2f")
+            .help("vr_geomod_tex_size: its craters this many times as wide, on its material's (Materials Matter on). 0: "
+                  "it never carves."),
+        slider("Resistance", vr_geomod_tex_resist, 0.25f, 8.f, 0.05f, "x%.2f")
+            .help("vr_geomod_tex_resist: the damage it takes for the same crater, times (Materials Matter on): a blast "
+                  "carves it as one of damage / this, so a weak one may carve nothing."),
+        slider("Rubble", vr_geomod_tex_debris, 0.f, 4.f, 0.1f, "x%.1f")
+            .help("vr_geomod_tex_debris: its craters throw this many times the rubble (on Rubble Amount's)."),
+        slider("Door Weight", vr_geomod_tex_weight, 0.25f, 4.f, 0.05f, "x%.2f")
+            .help("vr_geomod_tex_weight: a door of it blown off this many times as heavy, on its material's (wood 1, "
+                  "metal 3, stone 4.4)."),
+        command("Destruction Back to Its Material's", "vr_geomod_tex_reset")
+            .help("vr_geomod_tex_reset: the aimed texture's destruction marks removed (its line in "
+                  "quakevr/data/geomod_textures.txt)."),
+        command("Reload the Destruction File", "vr_geomod_tex_reload")
+            .help("vr_geomod_tex_reload: quakevr/data/geomod_textures.txt read again (edited by hand). Each map's load "
+                  "reads it too. In multiplayer each player reads his own copy: a host's change reaches the others at "
+                  "the next map."),
+        infoLine(qvr::geomodtex::pageLine, 3),
     };
 }
 

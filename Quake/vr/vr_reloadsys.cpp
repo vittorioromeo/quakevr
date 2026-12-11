@@ -923,18 +923,7 @@ const char* filePath()
 {
     // (quakevr/ in the last base folder that has one, as the armour's: the file the studio writes is the one read)
     const char* name = vr_reload_file.string && vr_reload_file.string[0] ? vr_reload_file.string : "data/reloads.txt";
-    for (int i = com_numbasedirs - 1; i >= 0; i--)
-    {
-        char dir[MAX_OSPATH];
-        q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
-        if (files::isDirectory(dir) || i == 0)
-        {
-            q_snprintf(pathText, sizeof(pathText), "%s/%s", dir, name);
-            return pathText;
-        }
-    }
-    q_snprintf(pathText, sizeof(pathText), "quakevr/%s", name);
-    return pathText;
+    return files::quakevrWritePath(name, pathText, sizeof(pathText));
 }
 
 bool load()

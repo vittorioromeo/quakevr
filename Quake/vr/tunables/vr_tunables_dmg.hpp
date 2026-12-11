@@ -31,28 +31,28 @@ inline constexpr Tunable vr_dmg_ad_widowmaker{"vr_dmg_ad_widowmaker", "5", tunab
 inline constexpr Tunable vr_dmg_ad_plasmagun{"vr_dmg_ad_plasmagun", "45", tunableValue("45")};
 inline constexpr Tunable vr_dmg_ad_plasmagun_splash{"vr_dmg_ad_plasmagun_splash", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3587]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_dmg_super_shotgun = tunables[1510];
-inline constexpr Tunable& vr_dmg_nailpistol = tunables[1511];
-inline constexpr Tunable& vr_dmg_flaregun = tunables[1512];
-inline constexpr Tunable& vr_dmg_revolver = tunables[1529];
-inline constexpr Tunable& vr_dmg_lightning = tunables[1534];
-inline constexpr Tunable& vr_dmg_proximity = tunables[1535];
-inline constexpr Tunable& vr_dmg_mjolnir_lightning = tunables[1536];
-inline constexpr Tunable& vr_dmg_super_lava_nail = tunables[1537];
-inline constexpr Tunable& vr_dmg_multi_grenade = tunables[1538];
-inline constexpr Tunable& vr_dmg_multi_rocket = tunables[1539];
-inline constexpr Tunable& vr_dmg_plasma = tunables[1540];
-inline constexpr Tunable& vr_dmg_fist = tunables[1541];
-inline constexpr Tunable& vr_dmg_axe = tunables[1542];
-inline constexpr Tunable& vr_dmg_gun_bash = tunables[1561];
-inline constexpr Tunable& vr_dmg_chainsaw_swing = tunables[1562];
-inline constexpr Tunable& vr_dmg_mjolnir = tunables[1563];
-inline constexpr Tunable& vr_dmg_superaxe = tunables[1564];
-inline constexpr Tunable& vr_dmg_ad_shadowaxe = tunables[1566];
-inline constexpr Tunable& vr_dmg_ad_widowmaker = tunables[1567];
-inline constexpr Tunable& vr_dmg_ad_plasmagun = tunables[1570];
-inline constexpr Tunable& vr_dmg_ad_plasmagun_splash = tunables[1571];
+extern Tunable tunables[3603]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_dmg_super_shotgun = tunables[1515];
+inline constexpr Tunable& vr_dmg_nailpistol = tunables[1516];
+inline constexpr Tunable& vr_dmg_flaregun = tunables[1517];
+inline constexpr Tunable& vr_dmg_revolver = tunables[1534];
+inline constexpr Tunable& vr_dmg_lightning = tunables[1539];
+inline constexpr Tunable& vr_dmg_proximity = tunables[1540];
+inline constexpr Tunable& vr_dmg_mjolnir_lightning = tunables[1541];
+inline constexpr Tunable& vr_dmg_super_lava_nail = tunables[1542];
+inline constexpr Tunable& vr_dmg_multi_grenade = tunables[1543];
+inline constexpr Tunable& vr_dmg_multi_rocket = tunables[1544];
+inline constexpr Tunable& vr_dmg_plasma = tunables[1545];
+inline constexpr Tunable& vr_dmg_fist = tunables[1546];
+inline constexpr Tunable& vr_dmg_axe = tunables[1547];
+inline constexpr Tunable& vr_dmg_gun_bash = tunables[1566];
+inline constexpr Tunable& vr_dmg_chainsaw_swing = tunables[1567];
+inline constexpr Tunable& vr_dmg_mjolnir = tunables[1568];
+inline constexpr Tunable& vr_dmg_superaxe = tunables[1569];
+inline constexpr Tunable& vr_dmg_ad_shadowaxe = tunables[1571];
+inline constexpr Tunable& vr_dmg_ad_widowmaker = tunables[1572];
+inline constexpr Tunable& vr_dmg_ad_plasmagun = tunables[1575];
+inline constexpr Tunable& vr_dmg_ad_plasmagun_splash = tunables[1576];
 #endif
 
 } // namespace qvr
