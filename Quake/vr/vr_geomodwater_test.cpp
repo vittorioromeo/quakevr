@@ -372,6 +372,24 @@ bool findRoofedFloor(const char* which)
     return false;
 }
 
+// geomodwater4: a point open now but solid a hair's breadth away along an axis: on a piece's face (a point on it is
+// outside it), on the seam between two (no space at all) or on the crater's wall, where the flood's cells (their
+// middles on the seams there: closed) need not reach. e1m1's pool wall: the protected core's pieces split by the
+// layers behind its open parts meet at y 940 and its layer ends at x 1020, both on the census's grid.
+[[nodiscard]] bool onFace(const glm::dvec3& q)
+{
+    for (int a = 0; a < 3; ++a)
+    {
+        glm::dvec3 e{0.0};
+        e[a] = 0.05;
+        if (now(q + e) == CONTENTS_SOLID || now(q - e) == CONTENTS_SOLID)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The crater's carved points (solid as compiled, open now) round the last blast's centre, by where they are.
 struct Census
 {
@@ -397,7 +415,7 @@ Census census()
                     continue;
                 }
                 const int now_ = now(q);
-                if (now_ == CONTENTS_SOLID)
+                if (now_ == CONTENTS_SOLID || onFace(q))
                 {
                     continue;
                 }
@@ -405,6 +423,10 @@ Census census()
                 if (q.z < ts.level)
                 {
                     (liquid ? c.belowLiquid : c.belowEmpty)++;
+                    if (!liquid && c.belowEmpty <= 12)
+                    {
+                        Con_Printf("geomodwater: dry carved point under the surface (%.1f %.1f %.1f)\n", q.x, q.y, q.z);
+                    }
                     if (liquid && ts.under == glm::dvec3{0.0})
                     {
                         ts.under = q;
@@ -669,6 +691,7 @@ QVR_DEBUG_CMD void test_f()
                 {
                     placePlayer(player, glm::dvec3{o}, ts.hit + glm::dvec3{0.0, 0.0, 64.0});
                     placed = true;
+                    Con_Printf("geomodwater: the player put at (%.1f %.1f %.1f)\n", o.x, o.y, o.z);
                 }
             }
         }

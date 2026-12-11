@@ -2307,6 +2307,117 @@ committed at frame start; the cost per carve measured.
   before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
   and the edits.
 
+## geomodwater4: the pool wall's crater is the protected layer's full depth again (branch agent/geomodwater4, 2026-12-11)
+
+geomodwater_test failed on origin/next (meshcheck 6/1, swim 0/1, swimcheck 0/1). Bisected over the first-parent
+merges: passing at 637ba020b0 (vrarms), failing from 18861020ec (geomodsquares) on; geomodcutpool's "13/0" was not
+reproduced at 14a5063c6c or at its own tree (56399a3497, the same tree as its tip).
+
+- **Cause.** e1m1's pool wall (brush 972, in secret door *21's zone) is open to the water over only ~17% of its face (a
+  staircase of 7 BSP parts: steps stand in front of the rest). geomodsquares gives such a face its layer only behind
+  each open part: the part's box grown by the depth, cut at the depth. But `outsideOf` reported each part's box on the
+  face pushed a quarter unit out (where it walks the tree), so the box ended at 1019.75 while the layer's back plane is
+  at 1020: the crater 11.75 deep. The player's 16-wide box (vr_hull_width), half in the pool and half in the crater,
+  met the core by that quarter unit: no room to swim in it. (The geomodsquares rule itself is right here: the wall
+  behind the steps, over 12 units from the water, stays core.)
+- **Fix.** `OpenBox` is on the face (the part's box moved back by the quarter unit): a partly open face's layer is
+  `depth` deep, as a mostly open face's plane is. e1m2's lift behaviour is the same (the box is only longer along the
+  normal, where the back plane cuts it).
+- **Test.** The census of the crater's carved points (`vr_geomodwater_test`) now skips a point that is solid 0.05 away
+  along an axis: a point on a piece's face reads open (it is outside the piece), so the seams the layers cut through
+  the core (y 940) and the layer's back face (x 1020), on the census's 6-unit grid, counted as carved space no flood
+  can fill. Dry points are printed (the first 12), the swim phase prints where it put the player, and
+  `vr_geomod_dump brushat` prints each open part's box.
+- **Tests** (origin/next c5f3a4cdd4): geomodwater 13/0 three times (crater 473 points under the surface, 0 dry; the
+  player put at 1012 880 -303 as before geomodsquares), geomodx 26/0, geomodsave 37/0, geomodprotect 4/0, mp_geomod
+  30/0, geomodrender 26/0 (a first run 25/1: e2m1 floor's `r_lightmap 1` dark-square check x0.85, nothing near this
+  change; passed on the rerun).
+## questnight: the carved world on the Quest 3 -- the pieces' draw calls make it GPU-bound (branch agent/questnight, 2026-12-11)
+
+Release APK of origin/next 14a5063c6c (+ test aids), vr_geomod 1, headset worn-equivalent (prox_close), e1m1.
+Interrupted by the PC's blue screen (02:22) and, from 03:23, by the Guardian dialog over the app (the room's tracking:
+a launch then never gets a frame); budget, vrstart, his save, floods and Steam Audio were not measured.
+
+| e1m1 | PC (ROUND28) | Quest 3 |
+|---|---|---|
+| clean frame | 1.3-1.9 ms | period 13.86 ms (72 Hz), CPU 5.6 ms, GPU 6.7-9.2 ms, 138 draw calls |
+| after 30 blasts (`capfill 30`: 22 boxes, 421 brushes) | steady +21% GPU | **2415 draw calls, GPU 44 ms, 22 fps**, never recovers |
+| ... `r_drawentities 0` / `r_drawworld 0` / `r_fullbright 1` / `r_novis 1` | | GPU 5.2 / 39.5 / 45.0 / 45.9 ms |
+| rockets, no carve (`vr_geomod 0`, 60 rockets) | | 70 fps, GPU 7.3 -> 6.0 ms; worst carve-step frame 8.5 ms (classify) |
+| 60-rocket soak (geomodsoak's) | worst carve frame 7.7 ms, 99th +9-15 ms | 22 fps from the 5th second, 15 min later still (soak never settled) |
+| `capfill 30` in one frame | | 396 ms (worst blast 116 ms); next frames 472 ms (promote/light 92, cut/create/upload 62) and 127 ms (upload 23, light 21) |
+| reserve growth (256 -> 512 -> 1024 slots) | 15-65 ms each | 106 ms, 55 ms |
+| brushes' memory at 1024 slots | 39 MB at 1024 | 24.1 MB slots (24640 B each) + 18 MB lightmap; budget 96 MB = 4085 slots; system free 2.1-2.7 GB |
+
+- **Cause (Quest-only):** each runtime brush's call is drawn alone. The bound path's array merge needs the command's
+  capacity (`gl_bmodel_cmdcap`), which r_brush.c (GL_BuildBModelMarkBuffers) fills only below
+  `brush_reserve.firstcmd`: the reserve's slot and group commands stay 0, so every piece's texture is one draw
+  (PC under `-glescompat`: 1078 calls "alone" after the same carve). An Adreno tiler pays per draw and per bin: 2300
+  draws are ~35 ms of GPU. The gathers' compute is not it (PC `-glescompat`, the same ES path: 0 of 4 flushes with
+  the gather, `vr_world_texarrays_report`'s new count; the Quest's own count was cut off by the Guardian).
+- **Not fixed here** (group draw is geomoddraw's today): the reserve's commands need their capacity and each runtime
+  vertex its command (`vertcmd`, the merge's CmdCall) written when a slot or group is written (r_brush_runtime.c
+  R_RuntimeBrushWrite / R_RuntimeGroupCommands), so the pieces merge per texture set like the world's faces.
+- **Budget:** `vr_brush_budget_mb` left at 96 on the Quest: the draw calls make the carved world unplayable long
+  before memory matters (421 brushes); the 300-rocket runs need the fix first. Growths cost 55-106 ms on the Quest:
+  a bigger `vr_brush_slots_start` there (1024: 24 MB) would take the first two out of play.
+- **Test aids:** the soak prints the frame period (clean and steady) and the frames over 13.9 ms, and `soakcheck
+  <label> <budget> <steady> [settle s]` stops waiting for quiet carve work that long past the last rocket;
+  `vr_world_texarrays_report` counts the flushes that ran the gather's compute and why.
+- **Headset:** his APK (md5 4c7d22cd), data (1184 files) and cache back; his three e1m1 autosaves rewritten by the
+  launches put back from the backup (md5-equal, 1081 save/config files); the app's own log rotation replaced five old
+  log folders (2026-12-10) with this night's. Parked: `/data/local/tmp/questnight_parked`. Scripts:
+  `scratch/qn_*.sh` (qn_session: prox_close / automation_disable round every run).
+
+## perfnight_pc: the PC profiled in 13 scenarios; the brush reserve's growth 30% shorter (branch agent/perfnight_pc, 2026-12-11)
+
+Release ThinLTO, exclusive, fixed frames at 90 Hz with real-time pacing, origin/next 56399a3497. VR: mock eyes 2688x2880.
+Flat: 2560x1440. One run each, plain then with `vr_profile 1` (the scope tree). Driver: `scratch/pn_bench.sh`
+(qvrbench scripts, `PN_EXES` interleaves exes ABBA). New scenario: `geomod_e1m1_10` (destruction on, 10 rockets).
+
+| scenario (VR unless flat) | CPU busy avg/p99 | GPU eyes avg/p99 | worst frame | top GPU | top CPU work |
+|---|---|---|---|---|---|
+| play_vrstart_walk | 2.86/7.67 | 4.33/5.06 | 9.6 | sun volume 1.75, world 1.06 | alias 0.20, shadow alias 0.16 |
+| play_e1m1_fight | 4.09/6.34 | 2.51/3.07 | 8.1 | world 1.24, water 0.28 | quakec 0.31 |
+| nav_hunt_e1m1_3x | 6.66/8.39 | 3.99/5.31 | 21.2 | world 1.44, haze 0.57, alias 0.52 | quakec 1.03, shadow alias 0.50, armed arms 0.44 |
+| fight_ad_sepulcher | 5.22/7.36 | 3.30/4.70 | 12.6 | world 1.24, sun volume 0.74 | quakec 0.31 |
+| fight_ad_tears | 4.87/7.94 | 2.97/4.01 | 56.0 | world 1.17 | quakec 0.42 |
+| fight_ad_crucial | 4.27/6.45 | 2.83/3.92 | 18.2 | world 1.00, haze 0.26 | quakec 0.97 |
+| combat_48 | 8.84/10.67 | 6.36/8.70 | 11.5 | sun volume 1.74, world 1.66, alias 1.57 | alias 0.83, quakec 0.59, armed arms 0.47, grass bends 0.39 |
+| gore_blast_crowd_32 | 8.34/13.33 | 5.60/8.92 | 24.5 | sun volume 1.75, world 1.44, alias 0.97 | alias 0.96, box3d step 0.45, grass bends 0.30 |
+| mp_bots8 | 3.06/6.73 | 2.05/2.95 | 14.3 | world 0.97 | quakec 0.32, alias 0.31 |
+| geomod_e1m1_10 | 2.64/4.07 | 1.95/2.43 | 11.7 | world 1.05 | (see below: the rockets did not fire in this run) |
+| play_e1m1_fight_flat | 2.18/3.32 | 3D 0.46 | 11.4 | world 0.16 | quakec 0.32 |
+| fly_ad_sepulcher_flat | 2.40/6.19 | 3D 0.40 | 38.7 | world 0.11 | quakec 0.20 |
+
+"CPU busy" in the fights includes a wait for the GPU fence inside `screen` (2-4 ms of it: the mock does not pace, so
+the CPU waits on the GPU there). The CPU work is closer to busy minus `screen`'s own time. Every scenario holds 90 Hz on
+this PC.
+
+**Top costs, ranked for VR:** (1) the sun volume's march (`amb sun volume`, vr_amb_sunvol.cpp: up to 32 samples a
+pixel, two octaves of value noise on every lit one): 1.75 ms of GPU in the hub and the firing range, 0.74 on
+ad_sepulcher. (2) world+brush GPU 1.0-1.7 everywhere. (3) alias GPU 1.0-1.6 in the big fights. (4) the brush reserve's
+growth, a 56-148 ms frame 5 times a destroyed map (fixed in part, below). (5) QuakeC 0.3-1.0 ms CPU. (6) alias CPU and
+shadow alias draws, 0.5-1.0. (7) heat haze 0.26-0.57 GPU. (8) relink: armed arms 0.44-0.47 CPU. (9) grass bends
+0.3-0.4 CPU (firing range). (10) box3d step 0.45 (gore). Hitches: ad_tears 56 ms and ad_sepulcher flat 38.7 ms
+(one each, not chased), gore_blast 10 frames over 14 ms.
+
+- **Fixed: the reserve's growth** (vr_brushes.cpp grow, r_brush.c GL_BuildLightmaps): a growth keeps the lightmap's
+  and lux's rows it had (the same row of blocks: they are the new texture's first rows) instead of filling every lit
+  surface again. vrstart, 300 rockets, ABBA: the 5 growths 416/390 -> 277/285 ms; the last 142 -> ~100 ms. Proof
+  (developer 2 fills as before and compares): 0 differing texels in 3 of the 5 growths, 40-252 of 3-10 M in the other
+  two. The kept rows are the light on screen just before. A fill from the samples differs at a few texels, probably
+  ones a carve relit. Developer 1 prints each growth's steps; `vr_brush_list` prints the last one's.
+- **Tried, dropped:** the slots' writes batched (one write a buffer, the lightmap's rows in one): no faster (391/394 ->
+  420/421 ms). The GL calls were not the cost; the data was.
+- **Not fixed (proposals):** the sun volume at half resolution, or its noise from a 3D texture: either changes the
+  dust's pattern, so it is his call. The growth's remaining steps (the whole lightmap upload, GL_PackLitSurfaces, the
+  vertex and mark buffers) need the world's lightmap coordinates independent of the texture's height before a GPU-side
+  copy can replace them. HDR + DLSS + FG in flat was not measured: the bench's flat mode is `vr_enabled 0`, and DLSS
+  needs `-flatscreenmode` (`PN_XA=-flatscreenmode` added to the driver, not run). `geomod_e1m1_10` now arms its
+  rockets (impulse 9 + soakcheck); its baseline row above ran before that fix.
+- **Tests** (merged with origin/next): worldrelight 8/0, geomodrender 26/0, permdecal PASS.
+
 ## grabragdoll: grabbing a humanoid by a limb makes it an active ragdoll held there (branch agent/grabragdoll, 2026-12-11)
 
 **What he gets.** VR Settings > Gameplay > Hands On (and Gameplay > Holding Enemies) > "Grab Limbs as Ragdolls" (cvar
