@@ -2067,6 +2067,137 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     }
 }
 
+namespace
+{
+// t * d >= rhs kept in t0..t1; false: no t left.
+[[nodiscard]] bool keepAtLeast(double d, double rhs, double& t0, double& t1)
+{
+    if (d > 0.0)
+    {
+        t0 = za::max(t0, rhs / d);
+    }
+    else if (d < 0.0)
+    {
+        t1 = za::min(t1, rhs / d);
+    }
+    else if (rhs > 0.0)
+    {
+        return false;
+    }
+    return t0 <= t1;
+}
+
+// Whether the hull of the box lo..hi and the point `l` meets the box clo..chi: the box drawn towards the point,
+// (1-t) l + t box for a t in 0..1, is a box -- one of them meets it.
+[[nodiscard]] bool coneMeets(const glm::dvec3& lo,
+                             const glm::dvec3& hi,
+                             const glm::dvec3& l,
+                             const glm::dvec3& clo,
+                             const glm::dvec3& chi)
+{
+    double t0 = 0.0, t1 = 1.0;
+    for (int i = 0; i < 3; i++)
+    {
+        if (!keepAtLeast(hi[i] - l[i], clo[i] - l[i], t0, t1) || !keepAtLeast(l[i] - lo[i], l[i] - chi[i], t0, t1))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Whether the box lo..hi moved along `s` (any part of the way) meets the box clo..chi.
+[[nodiscard]] bool sweptMeets(const glm::dvec3& lo,
+                              const glm::dvec3& hi,
+                              const glm::dvec3& s,
+                              const glm::dvec3& clo,
+                              const glm::dvec3& chi)
+{
+    double t0 = 0.0, t1 = 1.0;
+    for (int i = 0; i < 3; i++)
+    {
+        if (!keepAtLeast(s[i], clo[i] - hi[i], t0, t1) || !keepAtLeast(-s[i], lo[i] - chi[i], t0, t1))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// How far the point is from the box (0: in it).
+[[nodiscard]] double boxDistance(const glm::dvec3& p, const glm::dvec3& lo, const glm::dvec3& hi)
+{
+    return glm::length(glm::max(glm::max(lo - p, p - hi), glm::dvec3{0.0}));
+}
+
+constexpr double changePad   = 6.0;   // a luxel's point a unit off its face, the fill's four: the brush's box grown
+constexpr double changeStick = 257.0; // carvedFill's lines: 256 units along each axis
+} // namespace
+
+void changeReach(const glm::dvec3& lo, const glm::dvec3& hi, ChangeReach& out)
+{
+    const MapLights& m = lights();
+    out.lo             = lo - 1.0;
+    out.hi             = hi + 1.0;
+    out.sun            = m.sun;
+    out.toSun          = -m.sunDir * 16384.0;
+    out.fill           = vr_brush_bake_fill.value > 0.f;
+    const qmodel_t* w  = currentWorld();
+    out.floor          = w ? static_cast<double>(w->mins[2]) - 8.0 : -1e30;
+    out.lights.clear();
+    for (za::SizeT i = 0; i < m.lights.size(); i++)
+    {
+        // (a line from a light to a luxel in its reach crosses the box only at points in its reach too)
+        const Light& l = m.lights[i];
+        if (!l.off && !l.generated && lightValue(l, za::max(boxDistance(l.origin, out.lo, out.hi), 1.0)) * rangeScale >= 0.25)
+        {
+            out.lights.pushBack(static_cast<int>(i));
+        }
+    }
+}
+
+bool changeReaches(const ChangeReach& c, const glm::dvec3& blo, const glm::dvec3& bhi)
+{
+    const glm::dvec3 hi    = bhi + changePad;
+    glm::dvec3       lo    = blo - changePad;
+    const auto       meets = [&](const glm::dvec3& a, const glm::dvec3& b)
+    { return glm::all(glm::lessThanEqual(a, c.hi)) && glm::all(glm::greaterThanEqual(b, c.lo)); };
+    if (meets(lo, hi))
+    {
+        return true;
+    }
+    if (c.fill)
+    {
+        for (int axis = 0; axis < 3; axis++)
+        {
+            glm::dvec3 a = lo, b = hi;
+            a[axis] -= changeStick;
+            b[axis] += changeStick;
+            if (meets(a, b))
+            {
+                return true;
+            }
+        }
+        // (the floor under a face, where the fill's own lines to the lights and the sun start: the column under it)
+        lo.z = za::max(lo.z - 8200.0, za::min(c.floor, lo.z));
+    }
+    if (c.sun && sweptMeets(lo, hi, c.toSun, c.lo, c.hi))
+    {
+        return true;
+    }
+    const MapLights& m = lights();
+    for (const int i : c.lights)
+    {
+        const Light& l = m.lights[static_cast<za::SizeT>(i)];
+        if (lightValue(l, za::max(boxDistance(l.origin, lo, hi), 1.0)) * rangeScale >= 0.25 &&
+            coneMeets(lo, hi, l.origin, c.lo, c.hi))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 int pending()
 {
     return static_cast<int>(bakes.queue.size());

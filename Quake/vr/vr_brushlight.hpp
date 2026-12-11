@@ -152,6 +152,23 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
 // Called before anything the bake reads changes (main thread).
 void              sync();
 [[nodiscard]] int pending();
+
+// carvefast2: which brushes a change of the solid inside a box (a brush made, cut or removed there) can light or
+// shade: those one of the bake's lines from the brush can cross the box on -- a luxel's to a light in reach or to the
+// sun, the fill's (carvedFill's six, the floor under a face to the lights and the sun) -- or that the box touches.
+// Conservative: the lines' hulls (the brush's box drawn towards the light, or moved towards the sun), every light
+// that is on whatever its style or the faces' sides. changeReach: the box's (the lights it is in reach of);
+// changeReaches: whether a brush with these bounds is to be baked again. Main thread.
+struct ChangeReach
+{
+    glm::dvec3      lo{0.0}, hi{0.0}; // the box, grown a unit
+    za::Vector<int> lights;           // the map's lights the box is in reach of
+    bool            sun{false}, fill{false};
+    glm::dvec3      toSun{0.0};
+    double          floor{0.0}; // (fill: how low the floor under a face can be)
+};
+void               changeReach(const glm::dvec3& lo, const glm::dvec3& hi, ChangeReach& out);
+[[nodiscard]] bool changeReaches(const ChangeReach& c, const glm::dvec3& lo, const glm::dvec3& hi);
 // The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
 // few; `styled`: every one of a lightstyle.
 void listLights(const glm::vec3* nearPoint, bool styled);
