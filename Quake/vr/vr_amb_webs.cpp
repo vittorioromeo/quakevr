@@ -88,7 +88,7 @@ constexpr float HAND_RADIUS = 4.f;   // a hand's size as a mover
 // the one its size needs at vr_amb_webs_texels pixels a unit (the same in both directions: not one small picture
 // stretched over a long beam gap or a wide corner), its threads as far apart in the world whatever its size.
 // clang-format off
-constexpr int HUB_R[]   = {16, 23, 32, 45, 64, 90};     // a full web, its hub in the middle (corners): its spokes, px
+constexpr int HUB_R[]   = {16, 23, 32, 45, 64, 90, 128};   // a full web, its hub in the middle (corners): its spokes, px
 constexpr int FAN_L[]   = {12, 17, 24, 34, 48, 68, 96}; // a quarter web fanning from the cell's corner (door frames)
 constexpr int SHEET_W[] = {16, 24, 34, 48, 68, 96, 136}; // threads strung across (between beams): across, px
 constexpr int SHEET_H[] = {8, 12, 17, 24, 34, 48};       // and down
@@ -138,7 +138,7 @@ struct AtlasLayout
     return {0, 0, SHEET_W[k / SHEET_HN] + 2, SHEET_H[k % SHEET_HN] + 2};
 }
 
-// The cells packed in shelves, tallest first; the atlas's height the next power of two.
+// The cells packed in shelves, tallest first; the atlas as tall as they need (a multiple of 16).
 [[nodiscard]] constexpr AtlasLayout layAtlas()
 {
     AtlasLayout l{};
@@ -169,17 +169,13 @@ struct AtlasLayout
         x     = x + c.w + CELL_GAP;
         shelf = shelf > c.h ? shelf : c.h;
     }
-    l.height = 1;
-    while (l.height < y + shelf)
-    {
-        l.height *= 2;
-    }
+    l.height = (y + shelf + 15) / 16 * 16; // (not a power of two: GL 3 and GLES 3 mipmap any size)
     return l;
 }
 
 constexpr AtlasLayout ATLAS   = layAtlas();
 constexpr int         ATLAS_H = ATLAS.height;
-static_assert(ATLAS_H <= 512);
+static_assert(ATLAS_H <= 1024);
 
 enum class Kind : za::U8
 {

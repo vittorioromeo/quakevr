@@ -56,7 +56,7 @@ inline constexpr Tunable vr_amb_wind{"vr_amb_wind", "8", tunableValue("8")};
 inline constexpr Tunable vr_amb_budget{"vr_amb_budget", "64", tunableValue("64")};
 inline constexpr Tunable vr_amb_webs_density{"vr_amb_webs_density", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_amb_webs_size{"vr_amb_webs_size", "1", tunableValue("1")};
-inline constexpr Tunable vr_amb_webs_texels{"vr_amb_webs_texels", "1.5", tunableValue("1.5")};
+inline constexpr Tunable vr_amb_webs_texels{"vr_amb_webs_texels", "2", tunableValue("2")};
 inline constexpr Tunable vr_amb_webs_alpha{"vr_amb_webs_alpha", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_amb_webs_bright{"vr_amb_webs_bright", "1.1", tunableValue("1.1")};
 inline constexpr Tunable vr_amb_webs_dark{"vr_amb_webs_dark", "0.55", tunableValue("0.55")};
