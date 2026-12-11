@@ -191,6 +191,18 @@ namespace qc
 	return qvr::meleetell::weaponClass (qc::VR_AGP_Heavy (p) != 0.0f, E (p)->weapon, qc::VR_ADMelee_Kind (E (p)->weaponflags));
 }
 
+// VR_AGP_SwingKeys for humanoid g_ (swingstudio): its class's keys (meleetell::keys; the engine's agSwingKeys)
+static void VR_AGP_SwingKeysOf (Ent g_, float kind)
+{
+	QCPP_VM ();
+	const qvr::meleetell::Keys& k = qvr::meleetell::keys (VR_AGP_TellClass (g_), kind);
+	G->vr_agp_kw = k.w;
+	G->vr_agp_kwfw = k.wfw;
+	G->vr_agp_kc = k.c;
+	G->vr_agp_ke = k.e;
+	G->vr_agp_kefw = k.efw;
+}
+
 // vr_armedgrunt_pose.qc:127
 float VR_AGK_TugStretch (Ent g_)
 {
@@ -1456,8 +1468,9 @@ void VR_AGP_SwingKeys (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_SwingKeys);
-	// (the four directions' keys: meleetell::keys, the one table, the engine's agSwingKeys too)
-	const qvr::meleetell::Keys& k = qvr::meleetell::keys (kind);
+	// (the four directions' keys: meleetell::keys, the one table, the engine's agSwingKeys too; a humanoid's own
+	// class's through VR_AGP_SwingKeysOf, a QC caller's the sword's)
+	const qvr::meleetell::Keys& k = qvr::meleetell::keys (qvr::meleetell::classSword, kind);
 	G->vr_agp_kw = k.w;
 	G->vr_agp_kwfw = k.wfw;
 	G->vr_agp_kc = k.c;
@@ -1537,7 +1550,8 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Melee);
-	float saw, pole, ternary_77515, rk, two, s, pts, pu, pu1, pu2, dz, kind, tStrike, u, u1, u3, u2, span, t0;
+	float saw, pole, ternary_77515, rk, two, s, pts, pu, pu1, pu2, kind, tStrike, u, u1, u3, u2, span, t0;
+	float dz = 0.0f; // (read by the studio's probe below when no swing set it)
 	glm::vec3 ready, ternary, readyFw, ternary_77512, sawCarry, sawCarryFw, ternary_77524, ternary_77527, pos, fw, edge,
 	    pfw, pback, pout, tl, w, wfw, c, e, efw, cfw, from, v3, v9, v13, v15, v18;
 	// float saw = p.weapon == WID_CHAINSAW;
@@ -1754,7 +1768,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			}
 			else
 			{
-				qc::VR_AGP_SwingKeys (kind);
+				VR_AGP_SwingKeysOf (g_, kind);
 				// w = vr_agp_kw; wfw = vr_agp_kwfw; c = vr_agp_kc; e = vr_agp_ke; efw = vr_agp_kefw;
 				w = G->vr_agp_kw;
 				wfw = G->vr_agp_kwfw;
@@ -1862,6 +1876,10 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	// vr_agp_v = VR_AM_Fit(g, pos) - vr_am_anchor_at;
 	QSETV (OFS_RETURN, qc::VR_AM_Fit (g_, pos));
 	G->vr_agp_v = QV (OFS_RETURN) - G->vr_am_anchor_at;
+	if (saw == 0.0f) // (the Rig Studio's probe: meleetell::note)
+	{
+		qvr::meleetell::note (PROG_TO_EDICT (g_.ofs ()), VR_AGP_TellClass (g_), G->vr_am_fit_scale, G->vr_am_fit_shift, dz, pos);
+	}
 	// if(saw)
 	if (saw != 0.0f)
 	{
@@ -1971,7 +1989,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		// float dz = min(12, max(-12, tl_z - 8));
 		dz = qbi::min_ (12.0f, qbi::max_ (-12.0f, tl.z - 8.0f));
 		// VR_AGP_SwingKeys(g.vr_ag_act_kind);
-		qc::VR_AGP_SwingKeys (E (g_)->vr_ag_act_kind);
+		VR_AGP_SwingKeysOf (g_, E (g_)->vr_ag_act_kind);
 		// vector w = VR_AGP_Mirror(vr_agp_kw);
 		w = qc::VR_AGP_Mirror (G->vr_agp_kw);
 		// vector wfw = normalize(VR_AGP_Mirror(vr_agp_kwfw));

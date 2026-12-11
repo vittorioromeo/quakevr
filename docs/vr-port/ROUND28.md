@@ -4051,3 +4051,71 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+
+## swingstudio: the readable swing's keys posed in the Rig Studio (branch agent/swingstudio, 2026-12-11)
+
+The readable swing's keys (ROUND28 "meleetell") left the C++ table for a data file, and the Rig Studio edits them on
+its subject with the handles used for every other pose.
+
+**How to use it (flat).**
+1. Open `vr_rigstudio monster_vr_grunt 13` for a sword. Use 2 for an axe or 3 for Mjolnir, or pick them in the Subject
+   menu. Any armed kind works: the keys go by weapon class, so knights and death knights share the sword's.
+2. In Pose Studio Data, pick Class One-Handed Melee (or Two-Handed / Two Melee) and a swing Pose: Overhead, Diagonal,
+   Horizontal (flat) or Backhand (rising). A **Swing Keys (readable swing)** section appears under the timeline.
+3. **Play OLD**, **Play NEW** or **Alternate** (OLD, NEW, OLD...) loops that swing. Speed is 0.25x, 0.5x or 1x. The
+   timeline above scrubs, steps and pauses it. **Tip Trail** draws the blade tip's path per side (OLD orange, NEW
+   green). **Game's** gives the subject back to the setting and the A/B.
+4. The four dots on the subject are the keys: **Guard** (the class's natural guard), **Chamber** (the held wind-up),
+   **Arc** (the strike's curve point) and **End** (the follow-through). Click one and the timeline parks where that key
+   is whole. Drag its handle: the arrows, planes and centre move it, and the rings turn its blade. The line from the dot
+   is the blade. The Key combo's **Place** / **Blade** fields type numbers in. Ctrl snaps; Ctrl+Z undoes.
+5. **Save** (Ctrl+S, the studio's) or **Save Swing Keys** writes `quakevr/data/meleetell_keys.txt` and reads it back.
+   **Revert** reloads the file. **Reset Key** restores the built-in key. **Copy to Other Classes** gives this direction's
+   keys to the other two classes. The console has `vr_meleetell_keys load | save | print | check`.
+
+**What it changes.**
+- The data is `meleetell::Set`: per class (sword, axe, hammer) a guard and four directions, each with the wind-up key
+  and blade, the arc point, and the end and blade.
+  - It loads at start from `quakevr/data/meleetell_keys.txt`. A missing file or line falls back to the built-ins
+    (`vr_meleetell.cpp`, the old table for every class).
+  - The shipped file is the built-ins exactly (`vr_meleetell_keys check`), so nothing changes in play.
+- `meleetell::keys(wc, kind)` replaces `keys(kind)`.
+  - NEW reads the class's keys from the data. OLD (`vr_agrunt_meleetell 0`) reads the old table and never the file.
+  - The engine's agSwingKeys and the game's VR_AGP_SwingKeysOf pass the humanoid's class.
+  - The guard reads the data's guard.
+- Edits are live: every humanoid of that class swinging NEW uses them the next frame.
+- The studio's Play OLD / NEW uses `meleetell::force(edict, side)`. It is honoured before the cvar and the A/B, for that
+  one humanoid, and released when the studio closes.
+- The dots must show where the game puts the hand. `meleetell::note` keeps, per humanoid, what its last right-hand
+  melee pose used: the body's fit, the target's height shift (dz) and the hand place.
+  - The swing targets ride on the chest's anchor, and the Pose Keys add their own offset. So the dots are drawn at the
+    hand's goal as the arms were given it, shifted by the key's place.
+  - They are exact at the time shown and approximate at the other keys. The test checks the parked chamber: 0.00 units
+    from the goal.
+- The tip trail uses `meleeaudit::blade`, the same drawn blade as `vr_meleeaudit_trail`, which now calls it too.
+- The keys are in the studio's undo snapshots (`Snapshot::swingEntry`).
+
+**Seen while testing.** On the grunt, the NEW overhead chamber's goal sits about 34 units above where the arm's IK
+leaves the hand (the hand stays at chest height). To see it: Play NEW, Overhead, click Chamber. A key edit moves the
+goal (the test raises it 6 units and it rises 6), but the hand cannot follow past the arm's reach.
+
+**MP and determinism.**
+- The keys drive server-side poses and timing (the strike length is derived from the keys' tip speed).
+- Clients get the result through the server's entities. A remote client never reads its own file for another host's
+  humanoids.
+- Everyone has the same keys because the data file ships. An unsaved or unshipped edit on a host changes only that
+  host's game (a dev change).
+- OFF stays the old swing exactly (selftest: OLD keys with the table edited, 87/0).
+
+**Tests.**
+- `vr_meleetell_selftest` 87/0 (adds: OLD unchanged with every class's keys edited).
+- `vr_meleetell_keys check` 7/0: the built-ins are the old table, the shipped file equals the built-ins bit for bit,
+  text round trips (shipped and edited), dirty after an edit, and a load restores it.
+- `vr_rigstudio_test_swing` 11/0 (`vr_rigstudio monster_vr_grunt 13`, then the test, `-flatscreenmode`):
+  - NEW's timeline times are meleetell::swingTimes's, and the class is the sword's.
+  - The chamber dot sits on the hand's goal.
+  - A chamber edit raises the game's weapon goal on NEW, and undo restores both the goal and the keys.
+  - OLD's times are the old swing's, and an edit there is not seen.
+  - Alternate swaps OLD and NEW each loop and keeps both trails.
+- Sheets: `scratch/swingstudio_sheet.png` (flat).
+- POSE_PARITY.md: the section's widgets are listed as n/a (flat only). A VR Pose Studio page for them is open work.

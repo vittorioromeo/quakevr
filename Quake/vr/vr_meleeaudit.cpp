@@ -13,6 +13,8 @@
 #include "vr_text3d.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "vr_geom.hpp"
 
 namespace qvr::meleeaudit
 {
@@ -99,6 +101,36 @@ void init()
     Cmd_AddCommand("vr_meleeaudit_shots", shots_f);
 }
 
+bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand)
+{
+    const progs::ServerVm      vm; // (the Rig Studio asks from its frames too)
+    const progs::FieldOffsets& f = progs::fields();
+    if (!sv.active || f.vr_ag_prop < 0 || edictNum < 1 || edictNum >= sv.qcvm.num_edicts)
+    {
+        return false;
+    }
+    edict_t* e = EDICT_NUM(edictNum);
+    if (e->free || progs::fieldInt(e, f.vr_ag_prop) == 0)
+    {
+        return false;
+    }
+    edict_t*  w = PROG_TO_EDICT(progs::fieldInt(e, f.vr_ag_prop));
+    glm::vec3 at{0.f}, fw{0.f}, up{0.f}, back{0.f}, front{0.f};
+    float     radius = 0.f;
+    if (!hitreact::drawnWeapon(NUM_FOR_EDICT(w), at, fw, up) || !held::drawnExtent(w, back, front, radius))
+    {
+        return false;
+    }
+    const glm::vec3 left = glm::cross(up, fw);
+    hilt                 = at + fw * back.x + left * back.y + up * back.z;
+    tip                  = at + fw * front.x + left * front.y + up * front.z;
+    if (hand)
+    {
+        *hand = at;
+    }
+    return true;
+}
+
 void frame()
 {
     const bool ab = vr_agrunt_meleetell_ab.value > 0.f;
@@ -130,16 +162,11 @@ void frame()
         {
             continue;
         }
-        edict_t*  w = PROG_TO_EDICT(progs::fieldInt(e, f.vr_ag_prop));
-        glm::vec3 at{0.f}, fw{0.f}, up{0.f}, back{0.f}, front{0.f};
-        float     radius = 0.f;
-        if (!hitreact::drawnWeapon(NUM_FOR_EDICT(w), at, fw, up) || !held::drawnExtent(w, back, front, radius))
+        glm::vec3 at{0.f}, a{0.f}, b{0.f};
+        if (!blade(i, a, b, &at))
         {
             continue;
         }
-        const glm::vec3 left = glm::cross(up, fw);
-        const glm::vec3 a    = at + fw * back.x + left * back.y + up * back.z;
-        const glm::vec3 b    = at + fw * front.x + left * front.y + up * front.z;
         if (ab)
         {
             const int s = meleetell::abState(i);
