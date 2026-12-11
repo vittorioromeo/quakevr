@@ -1683,8 +1683,10 @@ void frame()
 
 void drawInEye(const hands::State& s)
 {
-    char line1[64], line2[96];
-    if (!indicatorLines(line1, line2, false))
+    char              line1[64], line2[96];
+    const bool        takeLines = indicatorLines(line1, line2, false);
+    const char* const clean = gadget::recordingModeReminder(); // (Recording Mode's reminder: the headset's alone too)
+    if (!takeLines && !clean)
     {
         return;
     }
@@ -1723,6 +1725,11 @@ void drawInEye(const hands::State& s)
     if (line2[0])
     {
         line(line2, at, {1.f, 1.f, 0.7f, 1.f});
+        at -= u * (ch * 1.8f);
+    }
+    if (clean)
+    {
+        line(clean, at, {0.7f, 0.95f, 1.f, 1.f});
     }
     const glm::mat4 vp = gfx::sceneViewProjection();
     gfx::draw(shapeVerts,
