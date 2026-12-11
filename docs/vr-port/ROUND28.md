@@ -4338,6 +4338,55 @@ make it much faster. The review, the per-stage costs, the ranked list of what is
   no crash file. (The lightfixtures "main thread <= 0.5 ms" checks failed in some of those runs with other games
   running on the PC: the world relight's own worst frame 0.88 ms; timings there are not judged.)
 
+## carvefast2: the review's items 1-7 -- one shipped (a swap's models built on the pool), two tried and dropped, four not reached (branch agent/carvefast2, 2026-12-11)
+
+His words: apply the ranked optimizations 1-7 of `CARVE_PERF_REVIEW.md`, each its own commit with its own A B B A, a
+change that measures no gain dropped. The numbers and what is left are in the review ("carvefast2"); the short of it:
+
+- **Shipped, s1 (f41e97cf34), item 2: a swap's models are built on the job pool.** The merge's and the cut's solve
+  jobs build each piece's model after the solve (`brushes::prebuild`: vr_blastcarve.cpp `mergeBuild`, vr_deform.cpp
+  `cutSolve(..., prebuild)`); `swapPrepare`'s `stage` takes it and only takes a slot. A build looks its faces' textures
+  up, and some are made at their first use (the bedrock's and the insides' built-ins, the ladders'), so the main thread
+  resolves the names at the gather (`brushes::TextureTable`, `noteTextures`) and the job reads only that table; a name
+  it lacks leaves the piece to the main thread, as before. A stale swap (solved again on the main thread) has no
+  prebuilt models and builds as before. Same models, same ids: every run's `vr_geomod_net hash` equal.
+  A B B A (PC, ThinLTO, exclusive, real time): sweep e1m1 main-thread carve work 603, 583 -> 486, 498 ms (-17%;
+  12.3 ms a sphere; create 136, 127 -> 9.9, 11.5; cut 174, 170 -> 93, 95; merge 162, 157 -> 131, 133); ten rockets
+  48.1, 49.6 -> 42.2, 43.7 (-12%); sweep vrstart 345, 346 -> 313, 325 (-8%). The pool's cut job 24 -> 37 ms a sweep,
+  its merge +1-2%. **The p99 and the worst carve frame are as before** (2.0 and 3.4-3.5 ms: the cut's commit, item 3).
+- **Dropped, item 5 (no main-thread re-solve on a stale serial):** `blastcarve::stats().redone` was 0 in all 12 timing
+  runs (and in the fixed-frame sweep): within a crater nothing changes a brush between a gather and its swap, so there
+  is nothing to gain in these loads. It would matter only with another source of brush edits mid-crater (a second
+  seat's toolgun, a door's fracture); not shipped.
+- **Dropped, item 1 (rebake only the brushes a light reaches through the changed box):** built in full (the cut says
+  where the solid changed; a light-to-brush cone and the sun's sweep against that box, exact; the fill's own lines kept
+  from each brush's last bake; the brush's planes as separators; pieces made at or after the change left out) and taken
+  out again: where it is exact it gains nothing, and where it gains it is not the same light. Found on the way, with a
+  check that bakes every brush again and counts the bakes that differ (`vr_brush_rebake check`, in the dropped patch):
+  1. A crater's changed brushes are whole slabs (a merged wall piece cut by a 12-unit sphere is removed and made again
+     as pieces all over the wall): by the brushes' bounds the changed box is the wall, and every piece touches it. The
+     solid itself changes only inside the cut's shape.
+  2. A promote changes no solid but changes how lines are traced: `brushlight::worldFirst` goes through the carved
+     world's hull for any line whose box reaches a promoted box, the compiled hull otherwise, and they differ at
+     grazing angles. With the promote taken as no change, 14 of 248 brushes (ten rockets) and 120 of 496 (vrstart)
+     ended with a light a full rebake changes; with every promote baking all in reach again, as now, 2 and 86
+     (today's rule: 0 and 85) -- and nearly every crater promotes, so little is left to skip.
+  3. What was left to skip: the pieces made at the cut or after it (their first bake already has the hole), a quarter
+     of the sweep's rebakes (3089 of 11827). Those are the 2 of 248 above: most likely a merge after the cut moving a
+     seam that one of their lines grazes (not proven: the budget ended there).
+  4. **Today's rule is not exact either on vrstart: 85 of 496 brushes end the sweep with a light a full rebake
+     changes** (the same count with and without the patch: most likely the fill reading the world's light before the
+     world relight has landed). A rebake when the relight lands on the surfaces a brush's fill reads would fix that;
+     not done here.
+  The patch: `scratch/cf2/item1_dropped.diff` (kit: `scratch/carvefast2_item1_dropped.diff`). What an exact version
+  needs is in the review.
+- **Not reached (the budget went on item 1): items 7, 4, 3, 6.** Nothing of them is in the branch.
+- **Tests (s1, before the merge):** geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, geomodbatch 5/0, geomodx
+  26/0, worldrelight 8/0, lightfixtures 9/0, drill_test vr/flat/save 35/0 (vr_drill_bore_interval 0.25 for the runs
+  only), mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5; 15/6 on the first run, made while his game ran:
+  "arrays: textures 1 of 1263 differ" too, gone on the rerun, cause not looked into), xplat_hash_check 9/0 (against
+  carvefast's own log), relcheck passed.
+
 ## lmcolour: carved pieces lit by 3 or 4 light styles drawn as rainbow squares (branch agent/lmcolour, 2026-12-11)
 
 His report: after he destroyed geometry near start's door, coloured squares appeared on the textures and the lighting
