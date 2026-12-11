@@ -999,6 +999,9 @@ typedef enum {
 R_DrawBrushModels_Real
 =============
 */
+// QVR: seat-shared: the depth pre-pass's calls being added (vr_debug_group_draw; one GL context draws every seat)
+static qboolean r_bmodel_prepass;
+
 static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass, qboolean translucent)
 {
 	int i; // QVR: (j and baseinst: R_AddBModelPassCalls)
@@ -1147,7 +1150,9 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 		GLuint       depthprog  = r_framedata.parallax2[3] > 0.f ? glprogs.world_depth_pdo : depthholes; // QVR: with pixel depth offset, as far as the parallax hits can be (vr_parallax_depth_write)
 		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
 		R_WorldFragmentsBegin (false); // QVR: (vr_world_fragments)
+		r_bmodel_prepass = true; // QVR: (vr_debug_group_draw)
 		R_DrawSolidSplit (ents, count, texbegin, texend, depthprog, flatprog != program ? depthholes : depthprog); // QVR: split as the shading is
+		r_bmodel_prepass = false;
 		R_WorldFragmentsEnd (false); // QVR
 		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
 		R_ResetBModelCalls (program);
@@ -1190,6 +1195,7 @@ R_AddBModelPassCalls
 The draw calls of a pass over the entities (instances filled in bmodel_instances in this order).
 =============
 */
+
 static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass)
 {
 	int i, j, baseinst;
@@ -1208,6 +1214,8 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 		int numtex = model->texofs[texend] - model->texofs[texbegin];
 
 		if (!numtex)
+			continue;
+		if (!isworld && VR_GroupDrawSkip (e, r_bmodel_prepass ? 1 : 2)) // QVR: vr_debug_group_draw
 			continue;
 
 		for (numinst = bmodel_portal_counts[i-1]; i < count && ents[i]->model == model && !ents[i]->frame == !frame && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)

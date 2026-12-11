@@ -28,6 +28,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "tunables/vr_tunables_misc_w.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "vr_api_fs.h"
 #include "q_gltypes.h"
 #include "vr_api_render.h"
@@ -127,6 +128,10 @@ bool wantedHere()
         return false;
     }
     const int mode = static_cast<int>(vr_world_texarrays.value);
+    if ((static_cast<int>(vr_debug_group_draw.value) & 16) != 0)
+    {
+        return false; // (questbugs: the arrays off on a release build, whose tunables are frozen)
+    }
     return mode >= 2 || (mode == 1 && (VR_GLESCompat() || VR_Android()));
 }
 
@@ -298,8 +303,8 @@ void build()
     za::Vector<Candidate>                                 cands;
     ankerl::unordered_dense::map<const gltexture_t*, int> uses[kSlots];
     // geomodbatch: the carving's built-in rock and concrete after the map's own (the pieces' cut faces: vr_geomod_rock.cpp)
-    texture_t* rocks[2] = {};
-    st.rocks            = geomod::madeRockTextures(rocks);
+    texture_t* rocks[qvr::geomod::builtinTextureMax] = {};
+    st.rocks                                         = geomod::madeRockTextures(rocks);
     for (int i = 0; i < world->numtextures + st.rocks; i++)
     {
         texture_t* t = i < world->numtextures ? world->textures[i] : rocks[i - world->numtextures];
@@ -524,7 +529,7 @@ extern "C" int VR_WorldArraysLookup(const texture_t* t, gltexture_t* const maps[
     const auto it = st.entries.find(t);
     if (it == st.entries.end())
     {
-        texture_t* rocks[2] = {};
+        texture_t* rocks[qvr::geomod::builtinTextureMax] = {};
         if (qvr::geomod::madeRockTextures(rocks) > st.rocks) // geomodbatch: a built-in made since (carving turned on later)
         {
             st.stale = true;

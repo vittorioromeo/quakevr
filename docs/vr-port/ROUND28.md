@@ -2721,6 +2721,106 @@ geometry" where it hit.
   mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
   its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
 
+## questbugs: ad_tears floods on the Quest; a destroyed map's groups out of the depth pre-pass; blob shadows' group traces (branch agent/questbugs, 2026-12-11)
+
+perfnight_quest's leads (its ROUND28 section, gemrev_rope_next): ad_tears never flooded on the Quest; his destroyed e1m1
+save GPU-bound at 31 fps; blob shadows 2.2 ms there. Release APKs, Quest 3 prox_close, his Custom preset; scripts
+`scratch/qb_*` (perfnight_quest's, renamed), `qb_mkcfg.py` (the console files).
+
+- **ad_tears' flood (fixed)**: not a renderer, float or cache difference -- the flood's working out (geomodwater's job
+  on the pool) never ran. `vr_geomod_water why` (new: update's gates, then a working out at once and what it met) on the
+  Quest after the blast: `job=1 ready=0 builds=0`; the job run at once found the same flood as the PC (888 cells, hash
+  ef9d3b0f, level 2392). `vr_jobs_info` then: 5 of 5 workers busy with the navmesh's size classes (vr_nav.cpp
+  buildClass) for 12-17 s and 320 helpers queued: ad_tears' navmesh is built at the load on the Quest (no cache for it)
+  and holds the pool past 20 s; e1m1's comes from the cache. Now a working out no worker took in 0.25 s
+  (`jobWaitMax`) runs on the main thread (Future::get runs it when nobody started it; ~3 ms there). Quest, APK B: settle
+  5/0 at the first check, the PC's hash. Check: geomodwater_test.sh's e2m1 case starts with `vr_geomodwater_test busy`
+  (every worker spun until settle lets go): red with the old wait (settle 1/4), green now.
+- **His destroyed e1m1 (4106 pieces, 52k triangles: world 4015 pieces 25061 faces 51729 tris, bedrock 8, core 56;
+  `vr_brush_groups kinds`)**: `vr_debug_group_draw` (Debug cvar, bits) on the Quest, one launch, 2 s windows:
+
+  | (frame / GPU, VrApi App) | fps | GPU ms |
+  |---|---|---|
+  | as it was | 31.0 | 31.4 |
+  | groups out of the depth pre-pass (1) | 53.2 | 18.1 |
+  | groups out of the shading pass (8) | 56.3 | 17.0 |
+  | every other group out of both (4) | 31.0 | 31.4 |
+  | groups past the view's PVS out (2) | 30.9 | 31.6 |
+  | texture arrays off (16) | 32.8 | (App 24.9) |
+  | `vr_stereo_single 1` | 14.4 | 68.6 |
+
+  Half the groups cost what all do: not their triangles, nor PVS culling (a 512-unit cell's box meets visible leaves);
+  a cost of the groups being in both passes. **Changed**: under the ES profile the groups stay out of the depth
+  pre-pass (VR_GroupDrawSkip stage 1; R_AddBModelPassCalls): the shading pass writes the same depth (opaque, test and
+  writes on), so the image is the same -- PC -glescompat screenshots before/after differ by fewer pixels (2590) than two
+  runs of the same build (4778). `vr_debug_group_draw 32` puts them back (A/B). Why the pre-pass with them is ~13 ms on
+  the Adreno is not found (not geometry: an LRZ or merge-plan effect is the guess; next: vr_debug_lrz_probe 7 and the
+  arrays' `same` plan check with groups in both passes). Not A/B'd as its own APK on the Quest (the bit's run above is it).
+- **Blob shadows (fixed)**: worldtrace::withBrushEntities traced every group entity's merged hull after mapLine's carved
+  trace had met the same pieces; groups skipped now (geomodnet::worldTraceMeetsPieces: not with the test's
+  `vr_geomod_net predict 0` replica). Quest, his save, APKs A,B,A,B: CPU busy 16.6/17.0 -> 13.4/13.5 ms, "models" 4.1-4.3 ->
+  1.9 (still GPU-bound there: 31 fps either way before the pre-pass change).
+- **Not done**: wound paint's GPU spikes (up to 9.7 ms, e1m1 fight) -- not looked at (out of this task's budget);
+  ad_tears' navmesh holding the pool for 20 s on the Quest (other pool work waits too: relight, Steam Audio's rebuild).
+- **Tests (PC)**: geomodwater 14/0 (with the busy case), gles_render 16/5 (the 5 known), geomodbatch 5/0, geomodrender 29/0,
+  geomodx 26/0, mp_geomod 30/0, mp_geomodwater 10/0; run_baseline --targeted: animsmooth, reload_magcollide, agrunt_76,
+  reload, teleporter_edges PASS. permdecal_test printed no verdict line here (not checked).
+- **Headset**: his APK back (md5 4c7d22cd), data and cache back (1186 files as before, cache 7b5c28b1), his three e1m1
+  autosaves rewritten by the launches put back, two new ad_tears autosaves parked; md5s equal but the app's log
+  rotation. Parked: `/data/local/tmp/questbugs_parked`. Lock released; automation_disable sent.
+## geomodinsides: a crater shows the wall's inside by its material -- steel plates, timber, stone, brick, concrete (branch agent/geomodinsides, 2026-12-11)
+
+His request: the hole in a metal wall "looks weird because we're applying the same texture as the wall ... Could we do
+something like that [a dedicated texture for the wall's insides], on a per-material basis?"
+
+- **What changes:** only the faces a cut makes inside a wall. The carve's cut faces (vr_deform.cpp `cutSolve`: the
+  chunk's faces[0] texture, its main one) and the promote's own cuts inside a world brush (vr_geomod.cpp `piecesOf`:
+  the carve box's faces, the looks' and fit's splits, the earlier boxes', the protected layer's) take
+  `geomod::insideTexture(the wall's texture)`, world-aligned as before. Faces on the map's own surfaces keep their
+  texture and alignment (geomod_squares still 0 of another texture); a brush's unmatched original faces (worldBrush) keep
+  the main texture as before (conservative: one could be visible). Bedrock and the protected core keep their looks; an
+  inside's own name maps to itself (cut again: the same).
+- **The insides (vr_geomod_rock.cpp):** five built-in 128x128 textures made at the map's load like the bedrock rock and
+  the core (no asset; the palette's rows, no fullbright; mipmapped; the heights' normal map; a texel a unit, tiling):
+  metal `qvrinmetal` (dark brushed steel plates 64x32 in staggered rows, bevelled seams, rivet rows, slanted scratches,
+  gouges), wood `qvrinwood` (raw torn timber: wavy fibres, latewood lines, splits with a lit lip), stone `qvrinstone`
+  (angular fragments each lit along its own slant, fractures, chips), brick `qvrinbrick` (32x16 courses in ragged
+  mortar, broken-off corners, pits, cracks), concrete `qvrinconcrete` (grey cement, sparse aggregate, sand, pores; no
+  rebar: that is the core's). `builtins[]` is one table for all seven built-ins (`builtinTextureMax`); `prepareRock`
+  makes the bedrock, the core and the insides the rules use; `madeRockTextures` gives them all to the world's texture
+  arrays (geomodbatch: 0 calls on the bound path).
+- **The mapping is data: `quakevr/data/geomod_insides.txt`**, read at each map's load. `texture <glob> <inside>` and
+  `material <name> <inside>` rules (the wall's material: blastcarve::materialOf, the craters' size patterns), first
+  match wins; an inside is metal/wood/stone/brick/concrete, `rock` (the bedrock's), `wall` (the old look) or a map
+  texture's name. Shipped: concrete/cement/plaster names -> concrete; id1 names the patterns miss or misread (wiz1_*,
+  wswamp*, wall14_*, city4_* -> stone; wmet*, ecop*, tlight*, switch* -> metal); then metal, wood, stone, brick by
+  material, rock and dirt -> rock, unknown -> concrete. A bad line is reported (`\x02` console line) and skipped.
+- **Switch:** `vr_geomod_insides` (1; World > Destructible World > Show Wall Insides; a rule: a remote client replays the
+  host's carves, the textures are in the carve checksum). 0: every cut face the wall's texture, as before.
+- **Rubble:** a blast into a crater's own faces picks their texture (pickTexture); rubble's findTexture now falls back
+  to `geomod::rockTexture`, so it throws chunks of the inside (and of the bedrock) instead of none.
+- **Test aids:** `vr_geomodx_test spots` lists find's walls with texture, material and inside; `blastview` prints the
+  texture its view meets and its inside. Contact sheet (before/after, the same blast, insides 0 and 1):
+  `scratch/gmi_sheet.py <tree> <out.png>` (metal e1m1 tech08_1, stone e2m2 wiz1_4, brick e2m2 wbrick1_5, concrete
+  e4m1 sfloor4_6, wood vrstart's bridge lit and fullbright).
+- **Tests:** geomodrender 29/0 (dark-square and bridge cases included), geomodx 26/0 (menu path check 0 missing),
+  geomodbatch 5/0 (0 calls on the bound path: the insides are in the arrays), geomodsave 37/0, gles_render 15/6 (the
+  eye-mean-under-8 ones plus the arrays scene's 13 bound-path calls and its scrap hash: vr_geomod is off in that scene,
+  no built-in of the carving's is made there), xplat_hash_check pc: with vr_geomod_insides 0 e1m1 and e1m6 hash as
+  origin/next (world fa8b7bf3, b9fd3573); with 1 (0bcb0649, 7d1588fe) every brush's planes and alignment are the same
+  (scratch/gmi_dumpcmp.py), only textures and the face order of 4 brushes (faces[0] the main texture's) differ;
+  worldrelight_check 5/2 as on origin/next. Not run: the Quest half of xplat (no headset in this task), mp_geomod.
+## notesilence (voice notes that were pure silence)
+
+- His 16 flat-screen notes of 2026-12-11 were all-zero WAVs (the default capture device, likely Virtual Desktop Audio, not
+  streaming). Now: all-zero samples 2 s into a note put "Voice note: microphone <device> is silent -- check
+  vr_note_device" on the flat HUD (in place of REC) and under the headset's REC, with a console line. The default device
+  reading all zero for 1 s makes the note try the other capture devices in order and keep the first that gives sound
+  (printed; never away from a device vr_note_device names). A note that stays all zero ends with "Voice note SILENT: ..."
+  and `audio: silent (all zero) from <device>` in its .txt. Every note's .txt now has `audio device: <name>`
+  (SDL_GetDefaultAudioInfo names the default).
+- Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
+  the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
 ## drill: a huge two-handed step drill (branch agent/drillgun, 2026-12-11; NOT DONE: first playable pass)
 
 - **Model** (`Misc/quakevr/models_src/drill`: build_drill.py makes the .blend from nothing with a painted skin, then

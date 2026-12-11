@@ -28,6 +28,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
+#include "vr_geomod.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
@@ -143,7 +144,7 @@ void putf(za::Vector<byte>& out, float v)
             }
         }
     }
-    return nullptr;
+    return geomod::rockTexture(name); // (a crater's own faces: the bedrock's, the walls' insides -- geomodinsides)
 }
 
 // A cube's corner i (bits: x, y, z) at +-1.
