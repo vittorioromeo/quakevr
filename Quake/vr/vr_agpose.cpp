@@ -2,6 +2,7 @@
 
 #include "vr_agpose.hpp"
 #include "vr_agrigbase.hpp"
+#include "vr_meleetell.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -3298,7 +3299,9 @@ float placeTime(const ActTimes& a, float place)
     {
         at += a.t[i];
     }
-    return at + (place - static_cast<float>(seg)) * a.t[seg];
+    const float in = place - static_cast<float>(seg);
+    // (a swing's strike: its blow where its own multipliers put it; place 1.5334 the blow, as always)
+    return at + (seg == 1 && a.swing ? meleetell::strikeTime(in) : in) * a.t[seg];
 }
 
 float actPlace(const ActTimes& a, float s)
@@ -3308,7 +3311,8 @@ float actPlace(const ActTimes& a, float s)
     {
         if (a.t[i] > 0.f && s < at + a.t[i])
         {
-            return static_cast<float>(i) + za::max(0.f, s - at) / a.t[i];
+            const float in = za::max(0.f, s - at) / a.t[i];
+            return static_cast<float>(i) + (i == 1 && a.swing ? meleetell::strikeFrac(in) : in);
         }
         at += a.t[i];
     }
@@ -3355,6 +3359,10 @@ float actProgress(int pose, const ActTimes& a, float s)
     {
         const bool punch = isPunch(pose);
         float      u     = (s - tw) / ts;
+        if (a.swing)
+        {
+            u = meleetell::strikeFrac(u); // (its strike and follow-through each by its multiplier)
+        }
         if (!punch)
         {
             u = smooth(u);

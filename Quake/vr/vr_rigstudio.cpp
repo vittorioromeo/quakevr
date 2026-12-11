@@ -4779,7 +4779,7 @@ void serverFrame()
     }
     qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
-    swingServerFrame(); // (Swing Keys: Play OLD / NEW, Alternate, the tip's trail)
+    swingServerFrame(); // (Swing Keys: Play's tip trail)
 }
 
 void clientFrame()

@@ -4337,3 +4337,81 @@ make it much faster. The review, the per-stage costs, the ranked list of what is
   crashed the same way at a run's last map change; after both: 20/20 rounds in five runs, geomodsave 37/0 ten times,
   no crash file. (The lightfixtures "main thread <= 0.5 ms" checks failed in some of those runs with other games
   running on the PC: the world relight's own worst frame 0.88 ms; timings there are not judged.)
+
+## meleeonly: the readable swing is the only one; a length multiplier per phase (branch agent/meleeonly, 2026-12-11)
+
+His words: "Readable melee is better than what we had before, please get rid of the old stuff and keep readable melee
+as the only new options, remove any now-redundant switches and branches. Please also add speed multipliers for the
+various parts of melee attacks (windup, windup pause, strike, recovery, etc) so that I can globally tweak the length
+of each to perfect the feel of the melee attacks". His keys (6581c5f18a, quakevr/data/meleetell_keys.txt) are kept
+exactly; only the file's header comment changed.
+
+**Removed.**
+- The old swing: its timing (0.28 / 0.15 s wind-up and strike), its upright guard, no chamber, no stance, its slide-in
+  steps. Every `meleetell::on()` branch in the engine's pose (vr_builtins_agpose.inc) and the game's
+  (vr_armedgrunt_pose.cpp: VR_AGP_Times, Melee, MeleeLeft, Phase, TorsoNow, Frame) now runs the readable swing.
+- `vr_agrunt_meleetell` (Gameplay > Combat and Debug "Readable Enemy Swings") and `vr_agrunt_meleetell_ab` (Debug >
+  Tests "Melee Tell A/B Mode"). Both are in retiredCvars, so his config's line is dropped quietly. No net field or
+  flag carried them (the server poses; clients see the result), so the net version is unchanged.
+- The A/B: per-humanoid sides, the synced strike demo (VR_AGP_Demo's abDemo), the OLD/NEW labels
+  (vr_meleeaudit.cpp), the tunable `vr_agrunt_tell_ab_period`, and the scenes meleetell_ab / meleetell_alt. Their
+  menu commands are gone. One scene stays: `meleeswings` (Debug > Tests "Armed Swings at the Air": a knight, a death
+  knight, an axe and a hammer swinging at the air, their tips trailed).
+- `meleetell::holdOld` (agrunt tests 78 and 79 held the old swing with it; they run on the readable one now), `force`,
+  `focus`, `abState`, `on`, `builtIn`.
+- The C++ fallback table (the old keys for every class). The data file ships and is the only source. A missing file
+  or line prints a warning naming the file and how many lines are missing. The missing entries get one plain
+  placeholder key (an overhead swing, a middle guard), never a zero blade. `vr_meleetell_keys` says "NOT FOUND", and
+  so does the Rig Studio's Swing Keys line.
+- The Rig Studio's Play OLD, Play NEW, Alternate and Game's. One **Play** stays, with one trail. **Reset Key** now
+  restores the key as last loaded or saved, not the old table's.
+- Kept: the per-class tunables. Guard 0 still gives the plain ready pose and Plant the Feet 0 the stepping; they tune
+  the readable swing itself.
+
+**The phase multipliers (how to tune).** They are at the top of Debug > Tunables, Combat > Armed Grunts - Readable
+Swings. They apply to every armed swing (swords, axes, hammers and pole thrusts; knights, death knights, grunts):
+
+| row | tunable | scales |
+|---|---|---|
+| Phase x: Wind-Up | `vr_agrunt_tell_mul_windup` | the blade drawn into its chamber |
+| Phase x: Wind-Up Hold | `vr_agrunt_tell_mul_hold` | the pause at the chamber |
+| Phase x: Strike | `vr_agrunt_tell_mul_strike` | the chamber to the blow |
+| Phase x: Follow-Through | `vr_agrunt_tell_mul_follow` | the blow to the swing's end key |
+| Phase x: Recovery | `vr_agrunt_tell_mul_recover` | the end back to the guard |
+
+- 1 is today's swing exactly. 2 makes that phase twice as long; 0.5 half. The range is clamped to 0.25..4.
+- They go on top of the per-class times, the tip cap's strike, the difficulty scale and Enemy Melee Speed.
+- Since they are tunables, release builds freeze them: tune in a development build. If he wants them on the Quest,
+  they would have to become cvars.
+- In code, all of it is in `meleetell::swingTimes` (the server's VR_AGP_Times and the engine's agTimes call it):
+  - The wind-up and hold multipliers scale the class's motion and hold. The hold stays where windFrac says, so the
+    pose waits at the chamber exactly that long.
+  - The strike has no blow phase of its own. The blow lands where the eased strike reaches 0.55, which is 53.3% of
+    the strike's time. So the strike's time splits there: the part before the blow scales by Strike, the part after
+    by Follow-Through. `meleetell::strikeFrac` maps the scaled time back onto the keys' curve, and `strikeTime` is
+    its inverse. With equal multipliers both are the identity, bit for bit.
+  - Recovery scales the act's own recovery.
+- The same split is used by the pose paths (agMelee, agMeleeLeft, agPhase and their game twins, the pole's thrust),
+  the blow (`u1 >= meleetell::blowEased`), the torso's wind and follow, and the Pose Keys' blend and places.
+  `agpose::ActTimes::swing` is set for swing poses by agstrikeblend and agkeytime, and by the Rig Studio's timeline.
+- The parry windows, Show Melee Arcs and the planted feet read `vr_agp_tw` / `vr_agp_ts`. Since those are the scaled
+  times, every window follows the blow.
+- The Rig Studio's Swing Keys section shows the times with the blow and the five multipliers. Play uses them.
+- Not scaled: the chainsaw (it has its own phases), the bayonet thrust (its `vr_agrunt_thrust_*_t` tunables) and the
+  punches. There is no between-swings cooldown phase in the timing helpers. The next swing is the AI's attack
+  decision (VR_AG_AfterAttack, attack_finished), so it has no multiplier.
+
+**Tests.**
+- `meleetell_test.sh` 3/0 (selftest, keys check, a knight's swings):
+  - `vr_meleetell_selftest` 107/0. At x1 the times are the tunables' exactly and the progress is unscaled. Each
+    multiplier at 0.5 and 2, for each class and two directions, changes only its own phase's length, measured
+    through windFrac and the eased strike reaching the blow. With strike x2 and follow x0.5 the blow moves to twice
+    its time and the pose's blow is there. strikeTime inverts strikeFrac, and the clamp holds.
+  - `vr_meleetell_keys check` 7/0: the shipped file is found with all 15 lines, its text reads back the same, an
+    edit makes it dirty and a load cleans it, and a partial file gets placeholders.
+  - The knight in `meleeaudit_knight`, graded by meleetell_check.py. At x1: blow 788 ms (784 before), tip 26.9 m/s,
+    chambers per direction, planted. With Wind-Up x0.5 and Strike x2, each direction's blow lands at 2·base − 1.5·W −
+    H, within 30 ms (one 72 Hz frame of detection each run).
+- `vr_rigstudio_test_swing` 10/0. The timeline's times are meleetell's, the chamber edit and undo work, and with
+  Strike x2 the timeline's blow is twice as far into the strike while the rest stays the same. Play loops with its
+  trail.

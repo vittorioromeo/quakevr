@@ -1396,6 +1396,9 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-11 (meleeonly): the readable swing is the armed humanoids' only one: its switch and its A/B gone
+    "vr_agrunt_meleetell",
+    "vr_agrunt_meleetell_ab",
     // 2026-12-11 (quickslotrm): the weapon mode's switch, Quick Slots removed (configVersion 229 had moved its 1 to the
     // holsters' 0); an old config's or test script's line sets nothing
     "vr_holster_mode",

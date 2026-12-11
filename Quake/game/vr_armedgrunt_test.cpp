@@ -2,7 +2,6 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
-#include "vr/vr_meleetell.hpp" // (meleetell: tests 78 and 79 hold the old swing)
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -4986,7 +4985,6 @@ void VR_AGTest_Frame ()
 	// else if(t == 78) { VR_DRPT_Frame(); } // (the directional parry of its swing: vr_dirparry_test.qc)
 	if (t == 78.0f)
 	{
-		qvr::meleetell::holdOld (); // (meleetell: its parry timings are the old swing's)
 		qc::VR_DRPT_Frame ();
 		// };
 		return;
@@ -5085,7 +5083,6 @@ void VR_AGTest_Frame ()
 	// else if(t == 79) { VR_SPT_Frame(); } // (shots and grip spheres from the drawn pose: vr_stalepose_test.qc)
 	if (t == 79.0f)
 	{
-		qvr::meleetell::holdOld (); // (meleetell: a stale drawn grip needs the old swing's speed)
 		qc::VR_SPT_Frame ();
 		// };
 		return;

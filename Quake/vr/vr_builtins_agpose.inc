@@ -629,7 +629,6 @@ constexpr float agfAnchor = 64.f, agfReach = 128.f;
 }
 void agTimes(edict_t* g) // VR_AGP_Times
 {
-    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     float       tw, ts, th = 0.f, tr;
     const float act = AF(g, vr_ag_act);
     AG(vr_agp_th)   = 0.f;
@@ -669,7 +668,7 @@ void agTimes(edict_t* g) // VR_AGP_Times
         tr               = heavy ? 0.36f : 0.3f;
         if (act == agSwing)
         {
-            meleetell::swingTimes(agTellClass(g), AF(g, vr_ag_act_kind), tw, ts, tr); // (off: as above)
+            meleetell::swingTimes(agTellClass(g), AF(g, vr_ag_act_kind), tw, ts, tr); // (its recovery from above)
         }
     }
     const float sp = agSpeed(g);
@@ -935,7 +934,6 @@ void agBladeHand(edict_t* p, AgV fw, AgV edge) // VR_AGP_BladeHand
 
 void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 {
-    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const bool saw      = p->v.weapon == WID_CHAINSAW;
     AF(g, vr_ag_readyw) = agEase(AF(g, vr_ag_readyw), 0.7f, 3.f);
     AgV ready           = saw ? AgV{9.f, -7.f, 1.f} : AgV{10.f, -7.f, 4.f}; // VR_AGP_SAW_READY, VR_AGP_READY
@@ -954,7 +952,6 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
     }
     else
     {
-        if (meleetell::on())
         {
             glm::vec3 r = agGlm(ready), rf = agGlm(readyFw);
             meleetell::guard(agTellClass(g), r, rf); // (its class's natural guard)
@@ -997,12 +994,10 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
             efw = AGV(vr_agp_kefw);
         }
         const int  tellCls = agTellClass(g);
-        const bool tell    = act == agSwing && !saw && meleetell::on();
+        const bool tell    = act == agSwing && !saw;
         if (tell)
         {
-            glm::vec3 wk = agGlm(w);
-            meleetell::chamber(tellCls, wk, agGlm(c)); // (drawn further back)
-            w = agV(wk);
+            w = agV(meleetell::chamberOf(tellCls, agGlm(w), agGlm(c))); // (drawn further back)
         }
         if (!saw)
         {
@@ -1023,10 +1018,12 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
         }
         else if (s < tStrike)
         {
-            const float u1 = agSmooth((s - tw) / ts);
+            // (a swing's strike and follow-through each by its multiplier: the blow at the strike's end)
+            const float x  = (s - tw) / ts;
+            const float u1 = agSmooth(tell ? meleetell::strikeFrac(x) : x);
             pos            = agBezier(w, c, e, u1);
             fw             = agNormalize(agBezier(wfw, cfw, efw, u1));
-            if (AF(g, vr_ag_act_hit) == 0.f && u1 >= 0.55f && !saw)
+            if (AF(g, vr_ag_act_hit) == 0.f && u1 >= meleetell::blowEased && !saw)
             {
                 AF(g, vr_ag_act_hit) = 1.f;
                 agBody(g);
@@ -1082,7 +1079,6 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 
 void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
 {
-    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const float r       = agSmooth(AF(g, vr_agp_rdy));
     const AgV   carry   = agMirror({6.f, -9.f, 3.f});
     const AgV   carryFw = agMirror({0.95f, -0.1f, 0.15f});
@@ -1102,32 +1098,27 @@ void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
         const AgV wfw     = agNormalize(agMirror(AGV(vr_agp_kwfw)));
         AgV       c       = agMirror(AGV(vr_agp_kc));
         const int tellCls = agTellClass(g);
-        if (meleetell::on())
-        {
-            glm::vec3 wk = agGlm(w);
-            meleetell::chamber(tellCls, wk, agGlm(c));
-            w = agV(wk);
-        }
-        AgV       e    = agMirror(AGV(vr_agp_ke));
-        const AgV efw  = agNormalize(agMirror(AGV(vr_agp_kefw)));
-        c.z            = c.z + dz * 0.5f;
-        e.z            = e.z + dz;
-        const AgV cfw  = agNormalize(c - AgV{0.f, 9.7f, 12.f}) * 2.f;
-        edge           = agNormalize(efw - wfw);
+        w                 = agV(meleetell::chamberOf(tellCls, agGlm(w), agGlm(c)));
+        AgV       e       = agMirror(AGV(vr_agp_ke));
+        const AgV efw     = agNormalize(agMirror(AGV(vr_agp_kefw)));
+        c.z               = c.z + dz * 0.5f;
+        e.z               = e.z + dz;
+        const AgV cfw     = agNormalize(c - AgV{0.f, 9.7f, 12.f}) * 2.f;
+        edge              = agNormalize(efw - wfw);
         const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), tr = AG(vr_agp_tr);
         const float tStrike = tw + ts;
         if (s < tw)
         {
-            const float u = agSmooth(meleetell::windFrac(s, tw, tellCls)); // (then its hold; off: s / tw)
+            const float u = agSmooth(meleetell::windFrac(s, tw, tellCls)); // (then its hold)
             pos           = agLerp(ready, w, u);
             fw            = agNlerp(readyFw, wfw, u);
         }
         else if (s < tStrike)
         {
-            const float u1 = agSmooth((s - tw) / ts);
+            const float u1 = agSmooth(meleetell::strikeFrac((s - tw) / ts));
             pos            = agBezier(w, c, e, u1);
             fw             = agNormalize(agBezier(wfw, cfw, efw, u1));
-            if (AF(g, vr_ag_act_hitl) == 0.f && AF(g, vr_ag_act_hit) != 2.f && u1 >= 0.55f)
+            if (AF(g, vr_ag_act_hitl) == 0.f && AF(g, vr_ag_act_hit) != 2.f && u1 >= meleetell::blowEased)
             {
                 AF(g, vr_ag_act_hitl) = 1.f;
                 agBody(g);
@@ -1384,7 +1375,6 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
 
 void agPhase(edict_t* g) // VR_AGP_Phase
 {
-    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     agTimes(g);
     const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), th = AG(vr_agp_th), tr = AG(vr_agp_tr);
     const float s      = agTime() - AF(g, vr_ag_act_at);
@@ -1400,6 +1390,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     else if (s < tS)
     {
         float u = (s - tw) / ts;
+        if (AF(g, vr_ag_act) == agSwing)
+        {
+            u = meleetell::strikeFrac(u); // (its strike and follow-through each by its multiplier)
+        }
         if (!punch)
         {
             u = agSmooth(u);
@@ -1426,7 +1420,6 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] bool agTorsoNow(edict_t* g) // VR_AGP_TorsoNow
 {
-    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const AgV zero{0.f, 0.f, 0.f};
     AGSET(vr_agp_tq, zero);
     AGSET(vr_agp_drawr, zero);
@@ -1434,10 +1427,9 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     AGSET(vr_agp_elr, zero);
     AGSET(vr_agp_ell, zero);
     const float act = AF(g, vr_ag_act);
-    // (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; 0 off)
+    // (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back)
     float stance = 0.f;
-    if (meleetell::on() && ACV(vr_agrunt_strike_torso) > 0 && g->v.health > 0 && !agHas(AFE(g, vr_ag_tug_pl)) &&
-        (act == 0.f || act == agSwing))
+    if (ACV(vr_agrunt_strike_torso) > 0 && g->v.health > 0 && !agHas(AFE(g, vr_ag_tug_pl)) && (act == 0.f || act == agSwing))
     {
         edict_t* prop = AFE(g, vr_ag_prop);
         if (agHas(prop) && agClass(prop->v.weapon) == VR_AG_CLASS_MELEE && prop->v.weapon != WID_CHAINSAW)
@@ -1498,10 +1490,7 @@ void agPhase(edict_t* g) // VR_AGP_Phase
             w = w * 1.15f;
             f = f * 1.15f;
         }
-        if (meleetell::on())
-        {
-            w = w * meleetell::twist(); // (meleetell: its shoulders turned plainer to the chamber's side)
-        }
+        w = w * meleetell::twist(); // (meleetell: its shoulders turned plainer to the chamber's side)
         if (agHas(AFE(g, vr_ag_prop2)))
         {
             left = AF(g, vr_ag_act_hand) == 1.f;
