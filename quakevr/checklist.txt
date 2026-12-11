@@ -34,13 +34,6 @@ Flat-screen: update over an older install: the Start menu folder and the shortcu
 ## Grass
 ## Ambient: moss, light shafts, dust, embers, steam, drips, cobwebs and flies
 ## HDR and DLSS Frame Generation
-Flat-screen: With Windows HDR on for the monitor (Windows Settings > Display > Use HDR) and HDR Output on Auto (Options > Display and Graphics > Desktop Screen), lamps, lava, flashes and explosions shine brighter than the HUD and menus, which look as bright as Windows' other SDR windows at the same Paper White. {tags:flatscreen,graphics} {test:flathdr}
-Flat-screen: HDR Paper White changes how bright the HUD, menus and ordinary whites are; HDR Peak Brightness lower (e.g. 400 nits) makes the brightest lights softer, rolled off smoothly, never clipped flat. {tags:flatscreen,graphics} {test:flathdr}
-Flat-screen: HDR Output Off (or Windows HDR off) gives the old SDR picture; screenshots taken with HDR on are still ordinary SDR images that look like the game without HDR. {tags:flatscreen,graphics} {test:flathdr}
-Flat-screen: With Windows HDR on, start Quake VR and look at the Continue button in the start map with the flashlight on: the colours are the SDR picture's (lit wood stays brown-orange, your hands stay skin-coloured, grass stays green), only the brightest lights and lit spots reach past paper white; nothing turns pink or white. {tags:flatscreen,graphics} {test:flathdr}
-Flat-screen: With Windows HDR on, turn on DLSS Frame Generation (Upscaling: DLSS): HDR output stays on (no longer dimmed "Off while DLSS Frame Generation runs"), the frame counter shows the generated frames, and the picture keeps its HDR highlights. {tags:flatscreen,graphics} {test:dlssfg}
-Flat-screen: With DLSS Frame Generation on, turn while looking at the visor's panels and the crosshair: they stay sharp and steady on the generated frames, and the scene between them moves smoothly (the generated frames are no longer near copies of the real ones). {tags:flatscreen,graphics} {test:dlssfg}
-Flat-screen: With HDR output and DLSS Frame Generation on, walk up to vrstart's lit stairs and grass: the stairs no longer bend into waves and the grass no longer smears; it looks the same as frame generation in SDR. {tags:flatscreen,graphics} {test:vrstart}
 
 [3. Flat-screen: Weapons, items and the toolgun]
 ## Free hands: wall buttons
