@@ -2850,6 +2850,50 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+## geomodprotect2: protection hugs its door (e1m1's green armour wall breaks); Destructible World Extreme (branch agent/geomodprotect2, 2026-12-11)
+
+His flat session: "why there is a reinforced concrete wall where the green armor is ... I think there is a secret door on
+the other side ... keeping that door reinforced without it spreading to the wall in front." And Extreme: "destroy pretty
+much anything, even locked doors. There will be no reinforced concrete".
+
+- **The cause (confirmed):** the wall he faced (x 608, between his room and the armour room, 32 thick at the armour's
+  height) was inside the zone of the secret door *23 (737..751, 481..543, angle 90, spawnflags 2; the lift *22 behind
+  it): a secret door's zone was its box grown by its own size each way (62) and then the radius (80): x 592..896, 130
+  units across the armour room to the wall in front. (Log of the old build: `(624 493 48) in the secret door *23's zone
+  (592 336 -112)..(896 688 384)`.)
+- **The fix (vr_geomod_protect.cpp):** a secret door's zone is its real way (Quake's fd_secret_use: aside by t_width
+  along v_right, left with spawnflags 2, or down with 4; then along v_forward by t_length; the lump's t_width/t_length
+  when set). An upright panel's zone (a key door, secret door, button or gate thin across x or y: thinAxis, thin <= 64
+  and <= half its face) grows by the radius along its wall (the frame, the slide's pocket) and only by the new tunable
+  `vr_geomod_protect_across` (24) through it, so a wall facing it across a room is not reinforced. Lifts and trains keep
+  the radius all round (their shafts). Zones are still from the entity lump (server and remote client the same;
+  portableSinCos).
+- **Extreme, vr_geomod 2 (vr_geomod.hpp `extreme()`):** `protectedZones()` empty whatever vr_geomod_protect says (no
+  reinforced core anywhere); geomoddoors' groups no longer stay for a key or for being secret (Stay::Key/Secret), so a
+  locked door or a secret door blows off / falls out as an unlocked one (its use runs once as it comes off: the
+  door's own targets fire). What remains, and why: the bedrock round the void (a carve never opens the map to the
+  outside: geomodvoid), sky walls (never promoted), the movers themselves (lifts, trains, buttons, plats: brush models,
+  never carved), doors geomoddoors refuses on shape (too small, too big, no upright panel, e.g. e1m1's rising pillar
+  and slime bridge), func_breakable/togglewall/skill (their own rules). Normal (1) unchanged except the hug above.
+- **MP and saves:** vr_geomod is a server rule now (QVR_RULE): a remote client plays with the host's mode (his own
+  value kept and put back when he leaves), so his replayed carves use the host's zones (none in Extreme). Before, the
+  client's vr_geomod stayed his own (the zones only read vr_geomod_protect). The mode is the config setting: a save
+  keeps its pieces (cores included) as made; later carves follow the current mode.
+- **Menu:** World > Destructible World (Experimental) is a 3-way choice Off / Normal / Extreme (help text says what
+  Extreme does); Protect Progression greys in Extreme ("nothing is reinforced"), its radius and depth with it. Doors Can
+  Be Blown Off's help mentions Extreme. Debug > Tests: "Test Protection Hugs Its Door (e1m1)" (leaves you facing the
+  opened wall) and "Test Extreme Destruction (e1m2)". menu_paths.txt regenerated (it was stale on origin/next too).
+- **Tests:** `vr_geomodprotect_test hug` (e1m1: the armour wall in no zone, blasted rocket after rocket it opens and the
+  armour is in sight; the secret door *23's wall beside it, at y 575 and 640, keeps its core: no way through) and
+  `extreme` (vr_geomod 2, e1m2: no zones, the key door's / secret door's wall carved past the depth, no door stays for a
+  key or secret). The on/off phases' wall finder (wallOf) now needs the blasts' whole way inside the zone and a point
+  deep in ONE world brush (e1m2's secret door wall was found along brush 209's open edge, outside any core).
+  geomodprotect.sh 6/0 phases (on/off e1m1 9/0 5/0, e1m2 12/0 6/0, hug 6/0, extreme 5/0), geomoddoors 22/0,
+  geomodrender 29/0 (one rerun: the fullbright "round crater" heuristic failed once, then passed), geomodx 26/0,
+  geomodsave 37/0, tunables 39/0 20/0 3/0 15/0, mp_geomod suite (mp_geomod*) 30/0 passed, xplat_hash_check pc ran (e1m1
+  world f56d9cde; the PC half only), vr_menu_path_check vrcalibration 0 missing. geomodwater: blast lip fails "the wall
+  blasted (no surface)" -- the same on origin/next 078c2d700e (built and run), not this branch's.
+- Screenshot (his rebar hole, then the same wall after, opened): qvr-kit/scratch/geomodprotect2_armourwall.png.
 
 ## bodysink: the body no longer sinks into the cracks between planks (branch agent/bodysink, 2026-12-11)
 

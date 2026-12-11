@@ -908,7 +908,11 @@ void groups(za::Vector<Group>& out)
             slab  = slab && s.z > thin && thin <= 64.f && thin <= 0.4f * face;
             small = small || za::min(za::max(s.x, s.y), s.z) < 32.f;
         }
-        key                  = key || keyed(EDICT_NUM(g.master));
+        key = key || keyed(EDICT_NUM(g.master));
+        if (geomod::extreme()) // (geomodprotect2, vr_geomod 2: "even locked doors"; secret doors too)
+        {
+            key = hidden = false;
+        }
         const glm::vec3 size = g.hi - g.lo;
         g.thin               = size.x < size.y ? 0 : 1;
         g.stay = key      ? Stay::Key
