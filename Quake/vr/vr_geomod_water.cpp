@@ -177,6 +177,10 @@ struct Job
     int                                         floods = 0;
     za::U32                                     hash   = 0;
     double                                      ms     = 0.0;
+    // (questbugs) What it met, for `vr_geomod_water why`: the boxes a liquid meets, their compiled solid cells next to
+    // a liquid, those of them carved open, those over the liquid's level, the breaches; the promoted brushes and those
+    // whose planes were found.
+    int wetBoxes = 0, nextTo = 0, open = 0, over = 0, breaches = 0, promoted = 0, promoFound = 0;
 };
 
 struct State
@@ -1048,6 +1052,7 @@ void solve(Job& j)
             wet.pushBack(static_cast<int>(k));
         }
     }
+    j.wetBoxes = static_cast<int>(wet.size());
     struct Seed
     {
         za::U64    key = 0;
@@ -1107,12 +1112,14 @@ void solve(Job& j)
                         {
                             continue;
                         }
+                        ++j.nextTo;
                         const glm::dvec3 m = middleOf(glm::ivec3{x, y, z});
                         if (!openIn(j, m, CONTENTS_SOLID))
                         {
                             tested[key] = 1;
                             continue;
                         }
+                        ++j.open;
                         for (int n = 0; n < 6; ++n)
                         {
                             glm::ivec3 d{x, y, z};
@@ -1141,6 +1148,7 @@ void solve(Job& j)
                             const double level = j.sources[static_cast<za::SizeT>(src)].level;
                             if (m.z >= level)
                             {
+                                ++j.over;
                                 if (n == 5 && z * cell <= level + below)
                                 {
                                     lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src}); // (the liquid under it, its top)
@@ -1148,6 +1156,7 @@ void solve(Job& j)
                                 continue;
                             }
                             tested[key] = 4;
+                            ++j.breaches;
                             seeds.pushBack(Seed{key, glm::ivec3{x, y, z}, src});
                             break;
                         }
@@ -1353,6 +1362,7 @@ void gather(const qmodel_t* world, int boxCount)
         }
         for (const int bi : geomod::promotedList())
         {
+            ++j->promoted;
             auto it = state.promo.find(bi);
             if (it == state.promo.end())
             {
@@ -1365,6 +1375,7 @@ void gather(const qmodel_t* world, int boxCount)
             }
             if (!it->second->planes.empty())
             {
+                ++j->promoFound;
                 addPiece(j->promo, it->second.get());
             }
         }
@@ -2113,11 +2124,77 @@ void dumpBoxes()
     }
 }
 
+// (questbugs) `vr_geomod_water why`: what keeps the floods from being worked out (update's gates), then a working
+// out done at once and what it met (Job's counts), applied as update would.
+void why()
+{
+    const qmodel_t* world = hull::carvedWorldModel();
+    Con_Printf(
+        "geomodwater_why: world=%d same=%d version=%u/%u serial=%u/%u boxes=%d/%d staging=%d pending=%d step=%d "
+        "job=%d ready=%d sv=%d builds=%d\n",
+        world ? 1 : 0,
+        world && state.world == world ? 1 : 0,
+        state.version,
+        geomod::version(),
+        state.serial,
+        brushes::editSerial(),
+        state.boxes,
+        geomod::boxCount(),
+        geomod::staging() ? 1 : 0,
+        blastcarve::pending(),
+        blastcarve::pendingStep(),
+        state.job ? 1 : 0,
+        state.job && state.done.ready() ? 1 : 0,
+        sv.active ? 1 : 0,
+        state.st.builds);
+    if (!world || geomod::boxCount() == 0)
+    {
+        return;
+    }
+    if (state.job)
+    {
+        state.done.get();
+        za::UniquePtr<Job> old = ZA_MOVE(state.job);
+        if (old->world == world)
+        {
+            apply(*old);
+        }
+    }
+    gather(world, geomod::boxCount());
+    state.done.get();
+    za::UniquePtr<Job> j = ZA_MOVE(state.job);
+    Con_Printf(
+        "geomodwater_why: job wetboxes=%d nextto=%d open=%d over=%d breaches=%d promoted=%d found=%d pieces=%d "
+        "sources=%d cells=%d spills=%d floods=%d\n",
+        j->wetBoxes,
+        j->nextTo,
+        j->open,
+        j->over,
+        j->breaches,
+        j->promoted,
+        j->promoFound,
+        static_cast<int>(j->pieces.all.size()),
+        static_cast<int>(j->sources.size()),
+        static_cast<int>(j->cells.size()),
+        static_cast<int>(j->spills.size()),
+        j->floods);
+    for (const Source& s : j->sources)
+    {
+        Con_Printf("geomodwater_why: source contents=%d level=%.3f\n", s.contents, s.level);
+    }
+    apply(*j);
+}
+
 QVR_DEBUG_CMD void water_f()
 {
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "boxes"))
     {
         dumpBoxes();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "why"))
+    {
+        why();
         return;
     }
     update();
