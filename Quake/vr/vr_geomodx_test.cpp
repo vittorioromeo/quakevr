@@ -709,10 +709,21 @@ bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
         ++quiet;
     }
     const int limit = static_cast<int>(soakState.total * soakState.every * 1000.0) + 20000;
-    if ((soakState.fired < soakState.total || blastcarve::pending() > 0 || quiet < 60) && ++soakState.tries < limit)
+    // questnight: [settle s] the most game time past the last rocket to wait for the carve work to go quiet (0: no
+    // limit; the Quest's slow frames after a soak never went quiet in 15 minutes)
+    const double settleMax = Cmd_Argc() > 5 ? Q_atof(Cmd_Argv(5)) : 0.0;
+    const bool late = settleMax > 0.0 && soakState.fired >= soakState.total && qcvm->time > soakState.nextAt + settleMax;
+    if ((soakState.fired < soakState.total || blastcarve::pending() > 0 || quiet < 60) && !late && ++soakState.tries < limit)
     {
-        Cbuf_InsertText(va("wait\nvr_geomodx_test soakcheck %s %g %g\n", label, budget, steady));
+        Cbuf_InsertText(va("wait\nvr_geomodx_test soakcheck %s %g %g %g\n", label, budget, steady, settleMax));
         return false;
+    }
+    if (blastcarve::pending() > 0 || quiet < 60)
+    {
+        Con_Printf("geomodx: soak %s -- not settled: %d blasts pending, %d quiet frames at the end\n",
+                   label,
+                   blastcarve::pending(),
+                   quiet);
     }
     soakHarvest(true);
     const za::Vector<SoakFrame>& fr     = soakState.frames;

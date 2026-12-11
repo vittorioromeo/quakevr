@@ -107,8 +107,10 @@ struct WorldarraysState
     int    textures = 0, skipped = 0;
     // the last frame's draws (vr_world_texarrays_report)
     int statFrame = -1;
-    int merged[4] = {},
-        lastMerged[4] = {}; // draws of many calls, calls in them, calls drawn alone in an array twin, calls on the bound path
+    // draws of many calls, calls in them, calls drawn alone in an array twin, calls on the bound path; the flushes, and
+    // those that ran the gather's compute (questnight: on a tiler each ends the render pass), for a culled command's
+    // instances, for a command past the copy
+    int merged[8] = {}, lastMerged[8] = {};
 };
 WorldarraysState st;
 constexpr int    kMaxRebuilds = 16;
@@ -429,11 +431,17 @@ void reportCmd()
                st.skipped,
                st.megabytes,
                st.rebuilds);
-    Con_Printf("world arrays last frame: %d draws of many, %d calls in them, %d alone, %d on the bound path\n",
-               st.lastMerged[0],
-               st.lastMerged[1],
-               st.lastMerged[2],
-               st.lastMerged[3]);
+    Con_Printf(
+        "world arrays last frame: %d draws of many, %d calls in them, %d alone, %d on the bound path; %d flushes, "
+        "%d with the gather's compute (%d a culled command's instances, %d a command past the copy)\n",
+        st.lastMerged[0],
+        st.lastMerged[1],
+        st.lastMerged[2],
+        st.lastMerged[3],
+        st.lastMerged[4],
+        st.lastMerged[5],
+        st.lastMerged[6],
+        st.lastMerged[7]);
 }
 
 } // namespace
@@ -544,4 +552,14 @@ extern "C" void VR_WorldArraysCount(int manyDraws, int callsInMany, int alone, i
     st.merged[1] += callsInMany;
     st.merged[2] += alone;
     st.merged[3] += bound;
+}
+
+// R_FlushBModelCalls: a flush, and why it ran the gather's compute (questnight; vr_world_texarrays_report): 0 it did
+// not, 1 a call of many instances on a culled command, 2 on one past the brush models' copy, 3 not OpenGL ES's path
+extern "C" void VR_WorldArraysFlush(int why)
+{
+    st.merged[4] += 1;
+    st.merged[5] += why != 0 ? 1 : 0;
+    st.merged[6] += why == 1 ? 1 : 0;
+    st.merged[7] += why == 2 ? 1 : 0;
 }
