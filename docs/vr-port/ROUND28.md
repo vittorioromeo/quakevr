@@ -2084,6 +2084,22 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
     draw about half as bright as the world. They are still dark 900 frames later, and still dark after
     `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
+    - What was measured: the r_lightmap 1 frame's mean luminance in the square's box.
+    - The cause is not the stored light: pieces' floor tops (`vr_brush_light`, which now prints each face's plane)
+      hold 95-123, and the world's face under them holds 104 (`vr_brush_bake_world_info x y z nx ny nz`, the new
+      probe), unchanged by the carve. Each slot's rectangle in the lightmap is the same as the piece's texels
+      (`vr_brush_light`'s new slot line: 0 texels differ).
+    - Ruled out (still dark with each turned off): vr_brush_bake, vr_brush_bake_world, vr_lighting, vr_decals,
+      vr_permdecal_show, gl_overbright.
+    - The draw is what changes it:
+      - The square is 222 before the blast. After it, 184 a few frames after settle and 133-147 later, so it darkens
+        over time.
+      - With `r_drawworld 0` the same pieces show 224.
+      - With `r_drawentities 0` it is 31: the world's own faces are discarded there, as they should be.
+      - So the pieces darken only while the world entity is drawn in the same pass.
+    - Next: what the world's presence in R_DrawBrushModels' batch changes for the group's calls (the lightmap
+      binding, the style uniforms, a write over the slots' part of the lightmap texture on the GPU side), and why
+      vr_test_carve_world's pieces don't show it.
 
 ### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
 
@@ -2135,6 +2151,38 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
   same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
 
+## geomoddraw 3: the dark square was map-light shadows; finger traces near pieces only (branch agent/geomoddraw, 2026-12-11)
+
+- **Dark square (e2m1, his repro):** under r_lightmap 1 the crater's cell went about 30% darker than the floor it
+  replaced, and got darker over time. The cause was the map lights' real shadows (`vr_shadow_maplights`).
+  `collectBrushes` lets runtime brush models cast for map lights, and a carved world's group (`*qvrgroup/<n>`) is one,
+  so the cell's pieces shadowed their own crater floor and tops.
+  - The fix: for a map light (`itemsOnly`), a group does not cast. The pieces are the world, and their shadows from the
+    map's lights are already in their baked light.
+  - Dynamic lights still cast them (the world's casters too).
+  - The map light shadows' GPU cost on his 300-blast save fell from about 1.1 ms to 0.03 ms.
+- **How it was found:** a single in-engine A/B, `vr_shadow_maplights 0` (216 against 88).
+  - A RenderDoc GL replay with Pixel History was under way when the PC blue-screened (0xBE, about 02:28). RenderDoc
+    was not used after that.
+  - qrenderdoc's Android plugin also runs adb against a connected Quest when it starts.
+  - `vr_renderdoc_capture` now captures the GL context explicitly: Start/EndFrameCapture between two of the window's
+    presents. TriggerCapture had taken the frame NVIDIA's "OpenGL present method: layered on DXGI" presents through
+    D3D12, which held only a copy and a present.
+- **geomodrender floor case:** e2m1 from his view under r_lightmap 1, before the blast and 600 frames after it settled.
+  It compares the cell's box mean luminance with the same box before the blast and requires x0.85 to x1.25.
+  - Before the fix: x0.72 (fail). After: x1.02.
+  - `MODES="" bash Misc/quakevr/geomodrender_test.sh <agent>` runs the floor case alone.
+  - `RUNARGS=--lto` runs it on the LTO slot.
+- **Bake:** the worldOn test (a piece face on the world's surface takes its compiled light) now tests and reads on the
+  face. The luxel point is a unit off the face, so the old unit tolerance passed or failed by rounding.
+  `vr_brush_bake_report` now also counts the faces on the world's surfaces and the luxels taken from it.
+  - Seen: the crater's new floor (8-16 units down, no world surface) gets direct light plus `vr_brush_bake_fill`'s
+    carved fill. Without the fill it is x0.55-0.8 of the old floor, with it x1.05-1.22. Left as it is.
+- **Steady cost:** `geomodnet::worldTrace` (every client line that reaches a carve: the finger walls, IK, the
+  crosshair) visited every brush in the registry for each line. It now visits the ids from the brush cells' index
+  (`cells::listIn`, registry order, so the same results), and every brush only when the index is not this world's.
+  - His save, flat, profile on single runs: hand walls 1.22 to 0.02 ms, frame CPU 7.3 to 4.5 ms (clean e1m1 1.7).
+  - Left: avatar IK 0.57 ms (0.03 on the clean map's start).
 ## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
 
 - **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
@@ -2206,6 +2254,58 @@ committed at frame start; the cost per carve measured.
 - **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
   submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
   build failed without it).
+
+## vrmessages: Recording Mode left on hid every message in VR; it now shows a reminder in the headset (agent/vrmessages, 2026-12-11)
+
+- **His notes** start/vrarena_2026-12-11_01-56: no hologram on the wrist gadget, no centre messages in VR. This was not a
+  code regression: origin/next shows both in the mock (a print on the wrist's hologram, a centre print on the centre
+  panel, with vr_window_view 0 and 2). His `ironwail.cfg` had `vr_recording_clean "1"`. That is Recording Mode, which by
+  design hides the tips, the hologram, the wrist log and the head-locked text, in the headset too. It was probably set by
+  the spectator preview's **Clean** quick button (`vr_menuui.cpp` `pressSpecButton`, added by specthird on 12-05). No
+  voice note ever listed the change, because it was made before their time window.
+- **Reminder:** while the player's switch is on (not the map's `vr_recording_clean_map`, nor the hide set from OBS), the
+  headset's own eye shows a pale line "RECORDING MODE: no messages or tips". It shows for 4 s after a game message is
+  left out (`gadget::noteHiddenMessages` in `collectMessages`: a queued centre print or a new game notify line) and
+  during a map's first 6 s (`gadget::recordingModeReminder`). `takes::drawInEye` draws it under the takes' light lines
+  (placed by `vr_takes_light_*`), so it never reaches the window or OBS. Voice notes add a line "recording mode: on
+  (...)" while it is on.
+- **Test:** `bash Misc/quakevr/vrmessages_test.sh <agent>` (`vrmessages_check.py`) takes eye images (vr_eyeshot 3)
+  before and after `vr_message_test print` with the wrist in view, and before and after `vr_message_test center`
+  looking ahead (hologram_only 0), with vr_window_view 0 and 2. It then turns Recording Mode on and checks for no
+  hologram and for the reminder. Pixels are counted in each message's own region. 6/0.
+## geomodcutpool: a carve's frame in a destroyed map (branch agent/geomodcutpool, 2026-12-11)
+
+| (fixed frames; his save: flat, 60 rockets; maps: 100) | before (0421c34e96) | after |
+|---|---|---|
+| his destroyed e1m1: carve frames over 8 ms, worst | 35 (all the bake step), 20.5 ms | 0, 4.9 ms |
+| vrstart: carve frames over 8 ms | 4 (promote 9-11 ms, upload, relight) | 2-5: the reserve grow (upload 11.7, lightmap 8.6) and bake 10.5 |
+| e1m1: carve frames over 8 ms, worst | 2 (promote) | 0, 3.2 ms |
+| geomodsoak, his save steady | 2/2; +28% | 2/2; -6% (noise) |
+
+- **Measured first** (on 0421c34e96, geomoddraw-s1 in): the cut, merge and create are no longer the cost. A swap's
+  commit is 3-5 ms (removes 0.5, installs 1.5-2.2, the group's merge 1-2); on his destroyed e1m1 save the cut's worst
+  frame is 2.7 ms. Every frame over 8 ms there (35 of 60 rockets) was the bake step, so the brief's move of the cut to
+  the pool was not done; the coordinator gave this branch the bake's main-thread slice, the promote and the uploads.
+- **The bake's queue** (vr_brushlight.cpp): a carve near thousands of pieces queues ~3500 of them again in one frame
+  (rebakeNear). Each queue walked the whole queue to cancel the old job and filled a new job's 64x32 light and lux
+  arrays: 8-19 ms. Now a brush's job is found by id and begun afresh in its place, and its arrays are made when a
+  worker begins it; the finished jobs are taken out in one pass. His save: the bake step's worst 18.8 -> 3.7 ms.
+- **The rock textures** (vr_geomod_rock.cpp prepareRock, VR_NewMap's prewarm): the bedrock and core built-ins were
+  made (generated, uploaded with mips and a normal map) by the first piece that took one: 7-15 ms of a promote's frame
+  on vrstart. Made at the load now when carving is on (a save's load makes them while restoring its pieces).
+- **The uploads** (vr_brushes.cpp writeSlots): the pieces not shown yet (a crater's hidden ones, a swap's staged
+  ones) are written before the shown ones. In the registry's order a carve's pieces came after thousands of bakes'
+  new light, waited 72 frames, and then `settle` wrote every slot at once (5-12 ms). That wait's end now writes only
+  the carve's own pieces (writeNow: their light laid out there, the pool's layout job not waited for), and needs a
+  second of the clock as well as 72 frames (uncapped fixed frames passed 72 in a fraction of a second).
+- **Left**: the reserve's grow (vr_brushes.cpp grow: at three quarters of the slots, the lightmaps and the buffers
+  made again and every slot written: ~12 ms at ~3000 pieces, once per doubling) is still one long frame; keeping the
+  slots' light and vertices through R_RuntimeBrushRebuild would end it (renderer work, not done).
+- **Tests** (merged with origin/next 14a5063c6c): geomodrender 22/0 (one earlier run 13/1, then 14/0 three times, as
+  geomoddraw saw), geomodx 26/0, geomodsave 37/0, worldrelight 8/0, geomodwater 13/0, geomodnav 6/0, permdecal PASS,
+  mp_geomod passed, geomodsoak 2/2, xplat_hash_check 6/0 against origin/next's build (and 6/0 against 0421c34e96
+  before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
+  and the edits.
 
 ## grabragdoll: grabbing a humanoid by a limb makes it an active ragdoll held there (branch agent/grabragdoll, 2026-12-11)
 

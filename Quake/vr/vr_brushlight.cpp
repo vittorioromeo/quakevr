@@ -27,6 +27,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_engine_server.hpp"
@@ -668,14 +669,16 @@ struct Job
     za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
     int                           luxels{0}, traces{0};
+    int                           worldLuxels{0}, worldOnFaces{0}; // (the report: luxels the world's, faces on it)
 };
 
 struct Bakes
 {
     za::Vector<za::UniquePtr<Job>> queue;
-    int                            done{0};
-    double                         ms{0.0};
-    int                            luxels{0}, traces{0};
+    ankerl::unordered_dense::map<int, Job*> byId; // a brush's queued job (geomodcutpool: queue and cancel without a walk)
+    int    done{0};
+    double ms{0.0};
+    int    luxels{0}, traces{0};
     // geomodperf2: the slices on the job pool (run .. sync), each a queued job's; what they read that the main thread
     // keeps (the styles' levels: written only while none runs).
     za::Vector<jobs::Future<void>> running;
@@ -860,6 +863,7 @@ void beginFace(Job& j)
                 j.worldOn.pushBack(&s);
             }
         }
+        j.worldOnFaces += j.worldOn.empty() ? 0 : 1;
     }
     za::U8 styles[4];
     int    numStyles = 0;
@@ -959,9 +963,13 @@ void bakeLuxel(Job& j)
     const glm::dvec3 q = luxelPoint(j, f, map, i, k);
     // A carved world's piece whose face lies on the world's own (the part of a promoted brush no carve cut): the
     // compiled lightmap there, so it looks as the world it replaces did (geomodB: "their texture changes").
+    // (tested and read on the face: the luxel's point q is a unit off it, which the plane test's tolerance of a unit
+    // took or not by rounding -- most of a crater's floor-top luxels were lit by the lights instead, ~20% brighter than
+    // the floor round them, geomoddraw)
+    const glm::dvec3 onFace = q - f.normal;
     for (const msurface_t* s : j.worldOn)
     {
-        if (!surfaceHolds(currentWorld(), s, q, 1.0))
+        if (!surfaceHolds(currentWorld(), s, onFace, 0.5))
         {
             continue;
         }
@@ -970,10 +978,12 @@ void bakeLuxel(Job& j)
             const int x = map.x + st * map.w + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
             {
-                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(worldLuxel(*s, q, map.styles[st]));
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
+                    worldLuxel(*s, onFace, map.styles[st]));
             }
         }
         j.luxels++;
+        j.worldLuxels++;
         j.luxel++;
         return;
     }
@@ -1613,10 +1623,29 @@ bool carveDelta(const void*                   surf,
     return true;
 }
 
+// geomodcutpool: a brush queued again takes its queued job's place, begun afresh (was: that job removed by a walk of
+// the queue, then a new one added at its end), and the job's rectangle is made when a worker begins it (was: here,
+// both 64x32 arrays filled). A carve in his destroyed e1m1 queued ~3500 pieces again in one frame: 8-19 ms here.
 void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vector<Map>& maps)
 {
-    cancel(id);
-    za::UniquePtr<Job> j        = za::makeUnique<Job>();
+    sync(); // (it may be baking)
+    const auto it = bakes.byId.find(id);
+    Job*       j  = it != bakes.byId.end() ? it->second : nullptr;
+    if (j)
+    {
+        za::Vector<Face> keepFaces = ZA_MOVE(j->faces);
+        za::Vector<Map>  keepMaps  = ZA_MOVE(j->maps);
+        *j                         = Job{}; // (as new: no face begun, its rectangle made again at its start)
+        j->faces                   = ZA_MOVE(keepFaces); // (their storage kept: assigned below)
+        j->maps                    = ZA_MOVE(keepMaps);
+    }
+    else
+    {
+        za::UniquePtr<Job> made = za::makeUnique<Job>();
+        j                       = made.get();
+        bakes.queue.pushBack(ZA_MOVE(made));
+        bakes.byId[id] = j;
+    }
     j->id                       = id;
     j->serial                   = serial;
     const brushes::Brush* brush = brushes::find(id);
@@ -1624,17 +1653,21 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
     j->shade                    = brush ? groupShade(brush->group) : 1.0;
     j->faces                    = faces;
     j->maps                     = maps;
-    j->out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
-    j->out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    bakes.queue.pushBack(ZA_MOVE(j));
 }
 
 void cancel(int id)
 {
+    const auto it = bakes.byId.find(id);
+    if (it == bakes.byId.end())
+    {
+        return; // (none queued: nothing to stop)
+    }
     sync(); // (it may be baking)
+    const Job* j = it->second;
+    bakes.byId.erase(it);
     for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
-        if (bakes.queue[i]->id == id)
+        if (bakes.queue[i].get() == j)
         {
             bakes.queue.erase(bakes.queue.begin() + i);
             return;
@@ -1646,6 +1679,7 @@ void clear()
 {
     sync();
     bakes.queue.clear();
+    bakes.byId.clear();
     mapLights = MapLights{};
 }
 
@@ -1657,6 +1691,11 @@ namespace
 void bakeSlice(Job& j, double until)
 {
     const double t0 = Sys_DoubleTime();
+    if (j.out.light.empty()) // (its rectangle made at its start: geomodcutpool)
+    {
+        j.out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
+        j.out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
+    }
     for (int n = 0;; n++)
     {
         if (j.face < 0 || j.luxel >= j.maps[static_cast<za::SizeT>(j.face)].w * j.maps[static_cast<za::SizeT>(j.face)].h)
@@ -1750,28 +1789,41 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
         worldrelight::sync();
         adoptWorldSurfaceCells();
     }
-    // The bakes finished since the last run handed over, in the queue's order.
-    for (za::SizeT i = 0; i < bakes.queue.size();)
+    // The bakes finished since the last run handed over, in the queue's order (taken out in one pass first:
+    // geomodcutpool, was an erase each from a queue of thousands).
+    za::Vector<za::UniquePtr<Job>> finished;
+    za::SizeT                      kept = 0;
+    for (za::SizeT i = 0; i < bakes.queue.size(); i++)
     {
-        if (!bakes.queue[i]->finished)
+        if (bakes.queue[i]->finished)
         {
-            i++;
-            continue;
+            bakes.byId.erase(bakes.queue[i]->id);
+            finished.pushBack(ZA_MOVE(bakes.queue[i]));
         }
-        const za::UniquePtr<Job> job = ZA_MOVE(bakes.queue[i]);
-        bakes.queue.erase(bakes.queue.begin() + i);
+        else
+        {
+            bakes.queue[kept++] = ZA_MOVE(bakes.queue[i]);
+        }
+    }
+    bakes.queue.resize(kept);
+    for (const za::UniquePtr<Job>& job : finished)
+    {
         bakes.done++;
         bakes.ms += job->ms;
         bakes.luxels += job->luxels;
         bakes.traces += job->traces;
         if (developer.value || vr_brush_bake_report.value)
         {
-            Con_Printf("brush light: %d baked, %d faces, %d luxels, %d traces in %.1f ms\n",
-                       job->id,
-                       static_cast<int>(job->faces.size()),
-                       job->luxels,
-                       job->traces,
-                       job->ms);
+            Con_Printf(
+                "brush light: %d baked, %d faces (%d on the world's), %d luxels (%d the world's), %d traces in "
+                "%.1f ms\n",
+                job->id,
+                static_cast<int>(job->faces.size()),
+                job->worldOnFaces,
+                job->luxels,
+                job->worldLuxels,
+                job->traces,
+                job->ms);
         }
         done(job->id, job->serial, job->out);
     }

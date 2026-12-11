@@ -16,7 +16,7 @@ S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;$T fin
 S="$S;$T viewcheck 0;screenshot;r_fullbright 1;wait3;screenshot;r_fullbright 0;$T blastat 0;$T settle;$T view 0;wait30"
 S="$S;$T viewcheck 0;screenshot;vr_geomod_test squares"
 S="$S;r_fullbright 1;wait3;screenshot;r_fullbright 0;vr_brush_groups;echo geomodrender: shots done;toggleconsole;quit"
-for mode in flat vr; do
+for mode in ${MODES-flat vr}; do
 	EXTRA=(); [ $mode = flat ] && EXTRA=(-ExtraArgs "-flatscreenmode")
 	LOG="$HERE/../../scratch/geomodrender_$mode.log"
 	bash "$KIT/run.sh" "$AGENT" "${EXTRA[@]}" -Clean -Script "$S" -QuitOn "geomodrender: shots done" \
@@ -39,5 +39,26 @@ for mode in flat vr; do
 		check $(grep -q ": PASS " <<<"$line" && echo 1 || echo 0) "$mode: ${line#*: [PF][AI][SI][SL] }"
 	done < <(grep -a ": PASS \|: FAIL " <<<"$res")
 done
+# geomoddraw: e2m1's floor, his view (a rocket into the floor at his feet), under r_lightmap 1 before the blast and 600
+# frames after it settled: the crater's cell as light as the floor was (the map lights cast no shadow of the carved
+# world's groups: the pieces' own tops had darkened, the "dark square"). Flat. RUNARGS: run.sh's options (--lto).
+P="setpos 1542 154 -8 34 90 0"
+S="vr_geomod 1;vr_geomod_protect 0;map e2m1;wait15;god;notarget;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0"
+S="$S;$T blastaim;$T settle;$P;wait600;r_lightmap 1;wait3;screenshot;r_lightmap 0;echo geomodrender: floor shots done"
+S="$S;toggleconsole;quit"
+LOG="$HERE/../../scratch/geomodrender_floor.log"
+bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \
+	-QuitOn "geomodrender: floor shots done" -Filter "^geomodx|geomodrender|ENGINE|TIMEOUT|composed|exit=" -Timeout 300 \
+	-Out "geomodrender_floor.png" >"$LOG" 2>&1
+log=$(tr -d '\r' <"$LOG")
+grep -a -E "ENGINE|TIMEOUT|^geomodx: settle" <<<"$log" | cut -c1-160
+expect_verdict "$log" "geomodx_blastaim" "floor: the rocket fired at the floor"
+expect_verdict "$log" "geomodx_settle" "floor: the blast carved and settled"
+SHOTS=$(grep -a -h 'full size in' <<<"$log" | sed 's/.*full size in //' | tail -1)
+res=$(python "$HERE/geomodrender_check.py" "$SHOTS" "$LOG" "floor" --floor)
+grep -av ": PASS \|: FAIL " <<<"$res"
+while IFS= read -r line; do
+	check $(grep -q ": PASS " <<<"$line" && echo 1 || echo 0) "floor: ${line#*: [PF][AI][SI][SL] }"
+done < <(grep -a ": PASS \|: FAIL " <<<"$res")
 verdict
 exit $fail
