@@ -2850,6 +2850,81 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+
+## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
+
+His words (flat session 2026-12-11): "some cobwebs are a bit too stretched and they look ... pixelated ... slightly more
+high res, like less pixelated... especially the stretched ones, like the horizontal cobwebs".
+
+- **Cause:** every web mapped one 64 x 64 picture of its kind over its whole shape, whatever its size. A corner web
+  (60..95 units across) came out at about 0.6..0.8 texels a unit across but 1..3.5 down, so its pixels were wide and flat.
+  A beam-gap sheet (10..66 units wide, 6..20 deep) had 64 texels squeezed into its depth (about 1 a unit across, 3..10
+  down), so its threads looked smeared sideways. Door-frame fans (12..28 units) were the finest, at 2..5 a unit.
+- **Now** (`vr_amb_webs.cpp`, `mapUv`, `paintAtlas`): the atlas holds each kind drawn at several sizes. That is 7 full
+  webs (spokes 23..180 px), one 64 x 64 door-frame fan and 6 x 6 sheets (34..192 px across, 12..68 down) plus the fly
+  speck, shelf-packed at compile time (`layAtlas`, 1024 x 592). A web gets the picture its size needs at
+  `vr_amb_webs_texels` (3) texels a unit, mapped with the same scale in both directions:
+  - corners: a piece of the smallest full web that reaches its corners, round its centroid (the walls and the ceiling
+    cut its spokes, as before);
+  - door frames: unchanged (his verdict on the first before/after: their old look kept). The old 64 x 64 fan, drawn
+    pixel for pixel as before (`paintOldFan` replays the old atlas's random stream), over the whole web with the old
+    uvs (2..5 texels a unit);
+  - sheets: the width nearest its own and the depth nearest its own at that scale, whole, so the threads still end on
+    both beams (the error is at most ~19% per axis).
+  The pictures are drawn in world terms: spiral turns 3..4.5 units apart, sheet threads about 3,
+  so a big web has more turns, not fatter ones. A web bigger than the largest picture covers uses it at a lower
+  density. Loose cut pieces take their scrap at the same scale (`Piece::du`).
+- **Why 3, not the world's 1:** at 1..1.5 the door webs (the finest before) turned into a few blocks and the beam
+  sheets into a smeared band. At 3 the corners are about 4x finer than before and the beam sheets 3x finer across.
+  The texels are square on corners and beam gaps. A tunable (Debug > Tunables > Graphics >
+  Ambient - Cobwebs > Texture Detail, 0.5..4); a change redraws the atlas and rebuilds the webs (placementKey).
+- **Cost:** VRAM 3.19 MB for the webs in all (the atlas 1024 x 592 RGBA8 with mips, about 3.2 MB; before 256 x 64,
+  85 KB). Still one draw, the same vertices (e1m2: 8 drawn, 480 vertices, CPU 0.014 ms a frame).
+  Possible saving: RG8 with a swizzle (grey, alpha) would halve it (not done: GLES's
+  RGBA-only upload path in gl_texmgr.c would need checking on the Quest).
+- **Debug:** `vr_amb_webs_atlas` (Debug > Ambient > Cobwebs: Write the Texture) writes webs_atlas.png to the game
+  folder. `CELL_SPECK` is now 0 (vr_amb_flies.cpp reads it by name).
+- **Before/after:** `scratch/cobwebres_before_after2.png` in the tree (the first round's: `..._after.png`) (flat, fov 60, brightened 2.2x: an e1m2 corner web,
+  vrstart's beam gap, vrstart's door frame; `scratch/cobweb_shots.sh <tag>` takes them).
+- **Tests:** vr_amb_webs_test 31/1, the same one failing on origin/next 078c2d700e too (the hand's crowbar swung
+  through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
+  vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
+  build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
+## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
+
+His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
+one "immersion" panel, the freed space for graphics, the weapon mode gone.
+
+- The pavilion's four panels (vrstart_gen.py SETTINGS_PANELS; pages in vr_menu_settings.inc; the BSP's entity lump
+  edited with bsp_set_entities.py, no recompile): north **Moving and Turning** (pageStartMoving: the headset's turning,
+  comfort, move-towards, teleport, Movement Speed, arm-run rows; a flat screen's Mouse Speed, Invert Mouse, Field of
+  View; Run or Walk both) and **Graphics Quality** (pageStartGraphics: the presets' state line and buttons Off .. Ultra,
+  Standalone in a headset only, My Settings, Brightness: Headset Gamma / Ironwail's gamma). South **Body and Immersion**
+  (pageStartImmersion: Body Type, Weapon Grip, Gadget Arm, Flashlight Side, Tips, Two-Handed Aim and Swimming
+  (Vanilla / Immersive) in a headset only; HUD and Crosshair per mode; Reloading: the headset's Off / Simple / Immersive
+  (hutReloadChoices; Simple (all holsters) shown only while set), the flat screen's checkbox) and **Advanced Graphics**
+  (pageStartGraphicsAdvanced: Render Scale and Upscaling per mode, DLSS Mode, Frame Generation and HDR Output flat only,
+  Antialiasing, Bloom per mode, Grass, Light Shafts). Banners: MOVING AND GRAPHICS / IMMERSION AND GRAPHICS. The titles
+  are unique (pageByTitle: "Graphics" and "Immersion" were taken). vrtutorial's own panels keep their pages; its Moving
+  panel's forward speed is the headset's only too, its Weapon Settings panel lost Weapon Mode.
+- Flat play's body is the full body always: `body::mode()` (vr_body.hpp) returns 3 in flat play, else vr_body_mode; every
+  read of vr_body_mode goes through it (body, avatar, self-collision, view, the drawn body, MP's sent "body" field). The
+  Body Type rows (Options > Body, Advanced > Body and Display) are vrOnly.
+- **Weapon Mode (Quick Slots) retired from every menu** (Advanced > Weapons > Immersion, the tutorial's and the hut's
+  panels, the vr_setup_option "holsters" button no map used). Nothing a player meets needs it; the game code still has
+  the quick-slot branches (getWeaponMode in vr_wpnholster.cpp; vr_flatholster, vr_magholster, vr_reload, vr_toolgun,
+  vr_util, hip_mon_grem's gremlin steal; the engine's vr_drawblend, vr_magholster, vr_server, vr_view, vr_weaponwheel,
+  vr_box3d_mesh) and their tests (vr_holsterammo_test's Quick Slots case, dw_test's quick-slot draw) set it: vr_holster_mode
+  stays as a non-saved test switch. configVersion 229 moves a saved Quick Slots (1) to Immersive (0). Removing the dead
+  branches and those two cases is a follow-up once he agrees.
+- Test: `vr_worldui_map_test nobuttons "Moving and Turning" "Graphics Quality" "Body and Immersion" "Advanced Graphics"` on
+  vrstart: each panel drawn, its rows this mode's alone, the layout sweep, a click; then (hutChecks) a headset shows Body
+  Type, Tips, Movement Speed, Swimming, Reloading, Turning, Render Scale, Grass, Gamma; a flat screen shows its Reloading,
+  crosshair, Upscaling, Grass, Brightness, Run or Walk and hides the headset's; Weapon Mode in neither. Flat 47/0, VR 41/0.
+  Also: vrtutorial's vr_worldui_panels_test 30/0 (VR), 28/0 (flat), vr_worldui_test 12/0; vr_menu_path_check
+  maps/vrcalibration.map 0 missing, menu_paths.txt regenerated (current); the targeted batch 37/38 (agrunt 71: the known
+  flaky one); mp_body, mp_avatarcal passed. Before/after of every panel, flat and VR: the kit's scratch
+  hutpanels_contact_sheet.png.
 ## geomodprotect2: protection hugs its door (e1m1's green armour wall breaks); Destructible World Extreme (branch agent/geomodprotect2, 2026-12-11)
 
 His flat session: "why there is a reinforced concrete wall where the green armor is ... I think there is a secret door on

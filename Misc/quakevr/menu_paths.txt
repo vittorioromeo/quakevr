@@ -2301,7 +2301,6 @@ vr_hotblade_trail|1|Incandescent Blades|Swing Trail|Advanced Settings > Weapons 
 vr_body_interactions|1|Immersion|Body Picks Up Items|Advanced Settings > Weapons > Immersion > Body Picks Up Items
 vr_disablehaptics|1|Immersion|Haptics|Advanced Settings > Weapons > Immersion > Haptics
 vr_haptics_strength|1|Immersion|Vibration Strength|Advanced Settings > Weapons > Immersion > Vibration Strength
-vr_holster_mode|1|Immersion|Weapon Mode|Advanced Settings > Weapons > Immersion > Weapon Mode
 vr_reload_mode|1|Immersion|Weapon Reloading Mode|Advanced Settings > Weapons > Immersion > Weapon Reloading Mode
 vr_holster_haptics|1|Immersion|Holster Haptics|Advanced Settings > Weapons > Immersion > Holster Haptics
 vr_weapon_cycle_mode|1|Immersion|Weapon Cycle Mode|Advanced Settings > Weapons > Immersion > Weapon Cycle Mode

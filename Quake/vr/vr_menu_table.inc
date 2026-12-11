@@ -147,8 +147,10 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 
 [[nodiscard]] za::Vector<Item> pageMain();
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
-[[nodiscard]] za::Vector<Item> pageStartBody();
-[[nodiscard]] za::Vector<Item> pageStartWeapons();
+[[nodiscard]] za::Vector<Item> pageStartMoving();
+[[nodiscard]] za::Vector<Item> pageStartGraphics();
+[[nodiscard]] za::Vector<Item> pageStartImmersion();
+[[nodiscard]] za::Vector<Item> pageStartGraphicsAdvanced();
 [[nodiscard]] za::Vector<Item> pageCalRoomActions();
 [[nodiscard]] za::Vector<Item> pageCalRoomSettings();
 [[nodiscard]] za::Vector<Item> pageSaves();
@@ -537,9 +539,11 @@ inline constexpr Page pages[] = {
     {"Swimming Style", pageTutorialSwimming, pageSwimSettings, LevelStandard},
     {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
     {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
-    // vrstart's settings pavilion's panels (vr_menu_settings.inc), with the two above: shown in the world only.
-    {"Body and Hands", pageStartBody, pageBodyDisplay, LevelStandard},
-    {"Weapons and Play", pageStartWeapons, pageBodyDisplay, LevelStandard},
+    // vrstart's settings pavilion's four panels (vr_menu_settings.inc; hutpanels): shown in the world only.
+    {"Moving and Turning", pageStartMoving, pageLocomotionSettings, LevelStandard},
+    {"Graphics Quality", pageStartGraphics, pageGraphicsPresets, LevelStandard},
+    {"Body and Immersion", pageStartImmersion, pageBodyDisplay, LevelStandard},
+    {"Advanced Graphics", pageStartGraphicsAdvanced, pageVrsDisplayGraphics, LevelStandard},
     // vrstart's Next Run panel left of the hub's teleporter (vr_menu_runsetup.inc): Run Setup's rows, both modes'.
     {"Next Run", pageRunSetupHub, pageRunSetup, LevelStandard},
     // the calibration room's two panels (calibpanels, vr_menu_settings.inc): shown in the world only, the headset's.
@@ -729,8 +733,10 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
          pageTutorialSwimming,
          pageTutorialWeapons,
          pageTutorialFlashlight,
-         pageStartBody,
-         pageStartWeapons,
+         pageStartMoving,
+         pageStartGraphics,
+         pageStartImmersion,
+         pageStartGraphicsAdvanced,
          pageRunSetupHub};
     for (const PageRef p : worldPages)
     {

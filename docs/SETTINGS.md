@@ -463,7 +463,7 @@ built-in ones.
 | `vr_weapon_grip_mode` | 0 | 1 sticky grip |
 | `vr_2h_mode` | 2 | two-handed: 0 off, 1 basic, 2 virtual stock |
 | `vr_2h_handoff` | 1 | two-handed hand-off |
-| `vr_holster_mode` | 0 | 0 immersive holsters, 1 quick slots |
+| `vr_holster_mode` | 0 | 0 immersive holsters; 1 quick slots: retired from the menus and not saved (a test switch; a saved 1 becomes 0, configVersion 229) |
 | `vr_holster_weapons_draw_hip`, `_upper`, `_shoulder` | 1, 1, 0 | each pair's holstered guns drawn (0: hidden, still taken and put away there) |
 | `vr_reload_mode` | 2 | reloading: 0 none, 1 all holsters, 2 hip holsters |
 | `vr_crosshair` | 0 | 0 off, 1 dot, 2 laser, 3 soft laser |
