@@ -1349,6 +1349,12 @@ void ikStretchReset()
         slider("Enemy Melee Speed", vr_agrunt_melee_speed, 0.1f, 1.f, 0.05f, "%.2fx")
             .help("Parry practice: armed humanoids' melee swings and punches at this speed, their wind-up, strike, "
                   "blow, parry window and recovery slowed together. 1: normal. Not saved."),
+        toggle("Readable Enemy Swings", vr_agrunt_meleetell)
+            .help("vr_agrunt_meleetell: armed humanoids show where a swing comes from: a slower, wider wind-up drawn "
+                  "back on the swing's side with the shoulders turned, a short hold, a strike whose blade tip is capped "
+                  "in speed, a natural guard per weapon (sword point at you, axe and hammer cocked at the shoulder), a "
+                  "sideways stance near you, and the feet planted while it swings. Off: the old swing. Tuning: "
+                  "Debug > Tunables, Combat > Armed Grunts - Readable Swings."),
         header("Parry Balance"),
         row(opt::vr_parry_balance),
         row(opt::vr_parry_stagger_min),

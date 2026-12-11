@@ -1,0 +1,13 @@
+# meleetell_alt: ROUND28 "meleetell" (vr_agrunt_meleetell_ab 2): the old and the readable swing one after another
+title Melee tell A/B: each humanoid swings OLD then NEW in turn, the same direction twice
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_strike_demo 1
+cvar vr_agrunt_meleetell_ab 2
+cmd vr_meleeaudit_trail 1
+spawn monster_knight 180 105 0 180
+spawn monster_hell_knight 190 35 0 180
+spawn "Armed Grunt: Axe" 190 -35 0 180
+spawn "Armed Grunt: Hunter Ogre's Hammer" 180 -105 0 180
+hint Every 3 s all four swing together, alternating OLD and NEW (the label over each says which), each direction twice in a row (OLD then NEW) before the next; the blade tips leave trails. Slow it with Debug > Enemy Melee Speed (0.25, 0.5).

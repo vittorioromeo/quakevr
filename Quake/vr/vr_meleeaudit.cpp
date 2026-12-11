@@ -9,6 +9,9 @@
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_progs.hpp"
+#include "vr_meleetell.hpp"
+#include "vr_text3d.hpp"
+#include "cvars/vr_cvars_agrunt.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 namespace qvr::meleeaudit
@@ -17,10 +20,13 @@ namespace
 {
 struct State
 {
-    int    logMode   = 0;   // vr_meleeaudit_log's: 0 off, 1 the armed humanoids' lines
-    double shotEvery = 0.0; // vr_meleeaudit_shots's period (game seconds; 0 none)
-    double shotNext  = 0.0;
-    int    shotCount = 0;
+    int       logMode = 0;     // vr_meleeaudit_log's: 0 off, 1 the armed humanoids' lines
+    bool      trail   = false; // vr_meleeaudit_trail's: each armed humanoid's blade tip leaves a trail
+    glm::vec3 tipWas[256]{};   // ... each one's tip the frame before (by edict number)
+    int       tipFrame[256]{}; // ... and that frame (host_framecount)
+    double    shotEvery = 0.0; // vr_meleeaudit_shots's period (game seconds; 0 none)
+    double    shotNext  = 0.0;
+    int       shotCount = 0;
 };
 State st; // seat-shared: a debug log of the server's armed humanoids (one game, one log), not a seat's view
 
@@ -75,15 +81,28 @@ void shots_f()
 }
 } // namespace
 
+// vr_meleeaudit_trail 0|1: each armed humanoid's blade tip leaves a short trail (the meleetell A/B scenes: the arc's
+// shape and speed: dots spaced by its speed).
+void trail_f()
+{
+    if (Cmd_Argc() > 1)
+    {
+        st.trail = Q_atoi(Cmd_Argv(1)) != 0;
+    }
+    Con_Printf("vr_meleeaudit_trail %d\n", st.trail ? 1 : 0);
+}
+
 void init()
 {
+    Cmd_AddCommand("vr_meleeaudit_trail", trail_f);
     Cmd_AddCommand("vr_meleeaudit_log", log_f);
     Cmd_AddCommand("vr_meleeaudit_shots", shots_f);
 }
 
 void frame()
 {
-    if (st.logMode == 0 || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
+    const bool ab = vr_agrunt_meleetell_ab.value > 0.f;
+    if ((st.logMode == 0 && !st.trail && !ab) || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
     {
         return;
     }
@@ -121,6 +140,41 @@ void frame()
         const glm::vec3 left = glm::cross(up, fw);
         const glm::vec3 a    = at + fw * back.x + left * back.y + up * back.z;
         const glm::vec3 b    = at + fw * front.x + left * front.y + up * front.z;
+        if (ab)
+        {
+            const int s = meleetell::abState(i);
+            if (s >= 0)
+            {
+                // (at its feet, toward the player: never over the swing nor under a hint line)
+                const glm::vec3 toPl = glm::normalize(
+                    glm::vec3{player->v.origin[0] - e->v.origin[0], player->v.origin[1] - e->v.origin[1], 0.001f});
+                const glm::vec3 over = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2] + e->v.mins[2] + 4.f} +
+                                       toPl * 24.f;
+                const glm::vec3 tint = s == 1 ? glm::vec3{0.4f, 1.f, 0.4f} : glm::vec3{1.f, 0.6f, 0.3f};
+                // (facing the player's view, flat and VR: about 12 units tall)
+                text3d::queue(s == 1 ? "NEW" : "OLD",
+                              over,
+                              glm::vec3{0.f, player->v.v_angle[1], 0.f},
+                              text3d::Align::Centre,
+                              1.5f,
+                              false,
+                              &tint);
+            }
+        }
+        if (st.trail && i < 256)
+        {
+            if (st.tipFrame[i] == host_framecount - 1)
+            {
+                vec3_t s0{st.tipWas[i].x, st.tipWas[i].y, st.tipWas[i].z}, s1{b.x, b.y, b.z};
+                R_RocketTrail(s0, s1, 3);
+            }
+            st.tipWas[i]   = b;
+            st.tipFrame[i] = host_framecount;
+        }
+        if (st.logMode == 0)
+        {
+            continue;
+        }
         Con_Printf("MA|%.4f|%d|%s|%g|%.4f|%g|%g|%g|%.2f %.2f %.2f %.1f|%.2f %.2f %.2f|%.2f %.2f %.2f|%.2f|%.2f %.2f %.2f\n",
                    qcvm->time,
                    i,

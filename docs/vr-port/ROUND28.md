@@ -3878,3 +3878,121 @@ stick; the thrust leaned back from comes back to the hand. Off: the same thrust 
 **Tools.** `Misc/quakevr/meleedisarm_test.py <agent>` (on and off, 15 checks; `--raw` the lines, `--only` a case);
 scene `meleedisarm_thrust_grunt`; `axestick::say` (the Embedded Blades panel's lines, vr_debug_embed 1) now also goes
 to the console as `embedsay:` (developer 1).
+
+## meleetell: enemy melee swings you can read (branch agent/meleetell, 2026-12-11)
+
+From the melee audit's point 1 (MELEE_AUDIT_1211.md) and the player's follow-up ("the placement of the feet and the
+lower body in general, is the literal foundation of ALL melee combat"). Master toggle `vr_agrunt_meleetell` (default 0 since the A/B follow-up: shipped off until he picks it;
+Gameplay > Combat beside Enemy Melee Speed, and Debug): 0 is the old swing exactly.
+
+**What changes (swings of the knights, death knights and armed grunts with a sword, axe or hammer; the chainsaw, punches,
+shoves and the bayonet thrust are as before).**
+- The direction is still picked when the act starts, and the wind-up now shows it. The blade is drawn into its
+  chamber on that side (overhead, right shoulder, right hip, low left), pulled 3 u further back (`vr_agrunt_tell_chamber`).
+  The torso and shoulders turn 1.3 times as far toward it (`_twist`). The wind-up then holds still at the chamber
+  (`_hold_*`) before the strike.
+- Times per weapon class (sword: swords, crowbar, daggers; axe: the axes; hammer: Mjolnir, AD's hammer and mace):
+  wind-up 0.42 / 0.48 / 0.50 s, hold 0.14 / 0.16 / 0.18 s, strike at least 0.20 / 0.22 / 0.24 s.
+  - The strike is lengthened until the blade tip's estimated peak is within its cap: 28 / 24 / 24 m/s (`_tipcap_*`).
+  - The estimate samples the keys' Bezier (hand and blade, eased by VR_Smooth, the tip `_reach_*` units out) times
+    `_tipcap_est` 1.3, which stands for the torso's turn and the model's fit.
+  - The hammer's reach is set to 44 so the measured tip meets its cap.
+  - Strikes come out at 0.34-0.60 s for a sword (the flat swing sweeps the widest), against 0.15 s before.
+- Difficulty: the wind-up and the hold are scaled by `_skill_easy/normal/hard/nightmare` (1.15 / 1 / 0.9 / 0.78). A sword's
+  tell is 0.56 s on Normal and 0.44 s on Nightmare; the strike keeps its cap.
+- Guard per class (`_guard_*` = the share of it, 0 the old upright candle):
+  - sword: point forward at your chest (a middle guard)
+  - axe: cocked at the shoulder
+  - hammer: up by the shoulder
+- Combat stance: near you, the torso turns 16 degrees sideways with the weapon's shoulder back (`_stance_yaw`).
+  - It is full within 120 u and gone at 300 u (`_stance_near`, `_far`).
+  - It gives way to the swing's own turn during the act. The hips take Hips in the Twist of it, and the legs stay put.
+- Feet (`_plant`, `_step`; VR_AGP_Frame):
+  - One short step in, 5 u eased over the wind-up's motion (it used to slide in 1 u per tenth of a second, then 3 in the
+    strike).
+  - It is planted through the hold and the strike: no step, and its stand frame is held at frame 0 so the feet don't
+    shuffle.
+  - The legs are still frame-driven, so the step is the planted stance sliding 5 u, not a foot lifted. A real lead-foot
+    step needs vr_aglegs' IK (open).
+- One table for the four directions' keys: `meleetell::keys` is now read by both the engine's agSwingKeys and the
+  game's VR_AGP_SwingKeys. The same helpers (vr_meleetell.cpp) drive both pose paths: the engine's agpose and the game's
+  fallback VR_AGP_PoseQC, which is also the act's timing via VR_AGP_Times.
+
+**Measured** (melee audit logger, scenes meleeaudit_*, 12 s each, ON vs OFF; time from the act's start to the blow; tip
+peak median (max)):
+
+| kind | blow OFF | blow ON | tip OFF m/s | tip ON m/s | strike frames at 72 Hz OFF / ON |
+|---|---|---|---|---|---|
+| knight (sword) | 384 | 840 | 57 (89) | 17 (36) | 11 / 24-43 |
+| death knight (sword) | 380 | 802 | 75 (83) | 36 (56) | 11 / 24-43 |
+| grunt, sword | 384 | 781 | 55 (81) | 25 (27) | 11 / 24-43 |
+| grunt, axe | 474 | 846 | 35 (38) | 21 (23) | 13 / 22-38 |
+| grunt, hammer | 483 | 982 | 68 (86) | 21 (27) | 13 / longer |
+
+- OFF reproduces the audit's numbers: blows at 384 ms with an 11 ms spread, and one guard for every direction.
+- ON, in the hold, the chambers of the four directions are 29 u or more apart (the tip in its own frame), and the
+  origin moves 0.00 u from the hold to the end of the strike.
+- The death knight's sword runs about 25% over the sword's cap: its model's fit is bigger than the knight's, and the
+  estimate is per class, not per kind.
+- A swing act is now about 1.3 s instead of 0.73 s, so swings come less often and the damage per second drops; the
+  attack interval was not retuned.
+- Contact sheets: `<kit>/scratch/meleetell_sheet_<knight|hknight|agsword|agaxe|aghammer>.png`. Each direction is shown
+  OFF then ON, every 50 ms from -250 to +1000 ms, with the blow frame boxed red. Tools:
+  `Misc/quakevr/meleeaudit/meleetell_sheet.py` and `swings.py`.
+
+**How to A/B and tune.**
+- Toggle Gameplay > Combat "Readable Enemy Swings" (or Debug), then fight a knight (scene `meleeaudit_knight`).
+- The knobs are in Debug > Tunables, Combat > Armed Grunts - Readable Swings:
+
+| knob | what it does |
+|---|---|
+| Wind-Up / Hold per class | the tell's length |
+| Strike at Least | the floor under the strike |
+| Tip Speed Cap | the strike's speed |
+| Cap: Reach / Estimate Scale | the calibration: raise it if Log Armed Swings measures tips over the cap |
+| Wider Chamber, Wind-Up Twist | how plain the side is |
+| Guard per class | 0 gives the old candle |
+| Stance Sideways Turn, Full Within, None Beyond | the stance |
+| Plant the Feet, Step In | the feet |
+| Difficulty Easy..Nightmare | the tell's scale |
+
+- Enemy Melee Speed still scales everything on top.
+
+**Test:** `meleetell_test.sh`.
+- `vr_meleetell_selftest`, 72 checks.
+  - OFF: the old keys, times and progress exactly, and no chamber, guard, twist, stance or step.
+  - ON: the times, the hold, the chamber, the guards, the estimated tip within its cap, the stance, the step, and
+    Nightmare's shorter tell.
+- A knight's swings ON and OFF graded by `meleeaudit/meleetell_check.py`, 9 checks: OFF blow 386 ms and one guard; ON
+  blow 784 ms, tip 22 m/s, the chambers per direction, a lower guard, planted.
+- The stance is off in a tug (`vr_ag_tug_pl`, faded by `vr_agk_tugw`): agrunt test 21's tugsway measures the free hand's
+  stir.
+- Tests 78 (dirparry's held-early parry) and 79 (stalepose's lagging drawn grip) were calibrated on the old, fast swing.
+  They call `meleetell::holdOld()` each frame, which gives the old swing for 0.3 s and lapses on its own in a batched
+  game.
+- agrunt 71 (enforcer drops) and 78's "overhead vs your sword upright" fail with it off too: not this change.
+
+### meleetell A/B (follow-up: shipped OFF, compared side by side or in turn)
+
+- **Default off.** `vr_agrunt_meleetell` defaults to 0 (he wants to compare before it is on). Turn it on in Gameplay >
+  Combat "Readable Enemy Swings" (or Debug). Off is the old swing exactly (meleetell_test's OFF run, selftest).
+- **Per-humanoid A/B** without touching the cvar: `vr_agrunt_meleetell_ab` (Debug > Tests "Melee Tell A/B Mode"):
+  1 side by side (each armed humanoid OLD on the player's left, NEW on the right, decided once per humanoid when first
+  seen, cleared on a new map), 2 one after another (every humanoid OLD then NEW, by its act's start slot). The pose and
+  timing entry points (agTimes, agMelee, agMeleeLeft, agPhase, agTorsoNow and the game's VR_AGP_* twins, VR_AGP_Frame)
+  set `meleetell::focus(edict)`; `on()` answers for the focused humanoid. With the A/B on, the strike demo
+  (`vr_agrunt_strike_demo`, VR_AGP_Demo) is synced to slots of `vr_agrunt_tell_ab_period` (3 s, divided by Enemy Melee
+  Speed so a slowed swing still fits), directions in turn (overhead, diagonal, flat, rising; mode 2 each twice, OLD
+  then NEW); a missed slot is skipped, never swung out of step. Labels "OLD" (orange) / "NEW" (green) at each one's
+  feet, facing the player (text3d, flat and VR); `vr_meleeaudit_trail 1` trails every blade tip (rocket-trail dots,
+  spaced by speed).
+- **Scenes** (Debug > Tests "Melee Tell A/B: Side by Side" / "One After Another", or `vr_scenario`):
+  `meleetell_ab` (knight, death knight, axe grunt, hammer grunt; mirrored pairs, OLD left, NEW right) and
+  `meleetell_alt` (one of each in a row, all switching OLD/NEW together). God, notarget; they strike the air.
+  Slow motion: Debug "Enemy Melee Speed" (0.25x, 0.5x; the whole act, both sides alike).
+- **Rig Studio not extended.** The armed-swing preview there (class, direction, Play OLD/NEW/Alternate, slow-mo, tip
+  trail) would need a pose-driving path for a puppet without a server humanoid; not cheap. The scenes carry Alternate
+  (`meleetell_alt`), slow-mo (Enemy Melee Speed) and the tip trail instead.
+- Sheets (flat, a shot every 0.25 s for 3 s): `qvr-kit/scratch/meleetell_ab_side.png`, `meleetell_ab_alt.png`.
+- Tests: `vr_meleetell_selftest` gains 7 A/B checks (slots, kinds, a missed slot, off); meleetell_test 2/0.
+
