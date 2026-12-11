@@ -28,6 +28,7 @@
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "tunables/vr_tunables_misc_n.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
@@ -328,6 +329,10 @@ void saveContext(const za::String& base, const za::String& when)
                Cvar_VariableValue("skill"),
                gfxpresets::stateName(),
                vrActive() ? "on" : "off");
+    if (vr_recording_clean.value != 0.f) // (it hides every message, in the headset too: say so, set long ago or not)
+    {
+        text += "recording mode: on (vr_recording_clean 1: no messages, centre prints or tips, in the headset too)\n";
+    }
     notectx::describe(text);
     if (!menuNoteContext.empty()) // (a menu note: its "menu:" lines -- page, section, item, cvar, kind)
     {
