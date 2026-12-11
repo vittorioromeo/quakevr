@@ -74,6 +74,9 @@ struct State
     za::Vector<za::U32>   modelKeys;
     double                lastTime{-1.0};
     int                   thrown{0};
+    // drillfx: the textures' average colours met (colourOf), by name key; forgotten with the map's models.
+    za::Vector<za::U32>   colourKeys;
+    za::Vector<glm::vec3> colours;
 };
 State state; // seat-shared: the rubble lies in the one world every seat sees (each seat's view draws it)
 
@@ -494,6 +497,83 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
     }
 }
 
+void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float size, za::U32 seed)
+{
+    if (!vr_geomod_rubble.value || !cl.worldmodel || !texture || !texture[0] || size <= 0.f)
+    {
+        return;
+    }
+    const int limit = most();
+    const int model = limit > 0 ? modelFor(texture) : -1;
+    if (model < 0)
+    {
+        return;
+    }
+    if (static_cast<int>(state.chunks.size()) >= limit)
+    {
+        state.chunks.erase(state.chunks.begin()); // the oldest go first
+    }
+    za::U32 s = seed | 1u;
+    Chunk   c;
+    c.pos   = at;
+    c.vel   = vel;
+    c.spin  = glm::vec3{vrand::xorshiftRange(s, -20.f, 20.f),
+                        vrand::xorshiftRange(s, -20.f, 20.f),
+                        vrand::xorshiftRange(s, -20.f, 20.f)};
+    c.rot   = glm::angleAxis(vrand::xorshiftRange(s, 0.f, 6.2831853f), glm::normalize(c.spin + glm::vec3{0.01f}));
+    c.size  = size;
+    c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
+    c.model = model;
+    c.born  = cl.time;
+    // (a drill's crumbs: half a crater's chunks' life)
+    c.die = cl.time +
+            za::max(static_cast<float>(vr_geomod_rubble_life.value), 0.f) * 0.5f * vrand::xorshiftRange(s, 0.8f, 1.2f) +
+            fadeTime;
+    state.chunks.pushBack(c);
+    ++state.thrown;
+}
+
+bool colourOf(const char* texture, glm::vec3& out)
+{
+    if (!texture || !texture[0])
+    {
+        return false;
+    }
+    const za::U32 key = nameKey(texture);
+    for (za::SizeT i = 0; i < state.colourKeys.size(); ++i)
+    {
+        if (state.colourKeys[i] == key)
+        {
+            out = state.colours[i];
+            return true;
+        }
+    }
+    const texture_t* tex = findTexture(texture);
+    if (!tex || tex->width == 0 || tex->height == 0)
+    {
+        return false;
+    }
+    // Every 4th texel of every 4th row of its top mip (the map's palette; a 64x64 texture: 256 of them).
+    const byte* px = reinterpret_cast<const byte*>(tex + 1);
+    glm::vec3   sum{0.f};
+    int         n = 0;
+    for (unsigned y = 0; y < tex->height; y += 4)
+    {
+        for (unsigned x = 0; x < tex->width; x += 4)
+        {
+            const za::U32 c = d_8to24table[px[y * tex->width + x]];
+            sum += glm::vec3{static_cast<float>(c & 255u),
+                             static_cast<float>((c >> 8) & 255u),
+                             static_cast<float>((c >> 16) & 255u)};
+            ++n;
+        }
+    }
+    out = n > 0 ? sum / (255.f * static_cast<float>(n)) : glm::vec3{0.5f};
+    state.colourKeys.pushBack(key);
+    state.colours.pushBack(out);
+    return true;
+}
+
 void frame()
 {
     if (!cl.worldmodel || state.chunks.empty())
@@ -532,6 +612,8 @@ void prepare()
     clear();
     state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
     state.modelKeys.clear();
+    state.colourKeys.clear();
+    state.colours.clear();
     // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
     // crater made it on the frame its rubble flew (0.3-1 ms each, but 50-620 ms frames seen on vrstart in the soak).
     // The textures a crater can take (vr_blastcarve.cpp pickTexture): not liquids or sky. Carving turned on later:

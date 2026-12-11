@@ -13,6 +13,7 @@
 #include "vr_avatar.hpp"
 #include "vr_body.hpp"
 #include "vr_climb.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_tunables_api.hpp"
 #include "vr_climbhands_test.hpp"
 #include "vr_lookout_test.hpp"
@@ -5171,6 +5172,7 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
         glm::vec3 kickAngles{0.f}, kickShift{0.f};
         flatkick::view(viewangles[YAW], kickAngles, kickShift);
         flatlegsweep::view(viewangles[YAW], kickAngles, kickShift); // (sweepkick: the crouched sweep's; it turns the view too)
+        drillfx::flatView(kickAngles); // (drillfx: your drill grinding a wall, a little; vr_drill_shake_flat)
         viewangles[YAW] += kickAngles.y;
         viewangles[PITCH] += kickAngles.x;
         viewangles[ROLL] += kickAngles.z;

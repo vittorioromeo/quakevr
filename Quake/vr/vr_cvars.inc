@@ -2305,6 +2305,8 @@ QVR_CVAR(vr_smoke_blow, "1", CVAR_ARCHIVE)            // 1: blow into the microp
 QVR_CVAR(vr_gunfx_impacts, "1", CVAR_ARCHIVE)          // bullets' and nails' wall hits by the surface's material (vr_impacts.cpp): dust off stone, sparks off metal, chips off wood
 QVR_CVAR(vr_gunfx_ozone, "1", CVAR_ARCHIVE)            // a faint bluish ozone haze where the thunderbolt's beam plays on a surface
 QVR_CVAR(vr_gunfx_enemies, "1", CVAR_ARCHIVE)          // the monsters' guns too (the grunts', the enforcers', the armed grunts')
+QVR_CVAR(vr_drill_fx, "1", CVAR_ARCHIVE)               // drillfx: the drill grinding a wall: sparks, dust, chips, chunks, smoke and its glow; a carve's burst; its harder shake, the controllers' buzz and the bit heating (vr_drillfx.cpp)
+QVR_CVAR(vr_drill_shake_flat, "1", CVAR_ARCHIVE)       // drillfx: flat play: the view shakes a little while your drill grinds a wall (vr_drill_shake_flat_deg; never in a headset)
 QVR_CVAR(vr_debug_gunfx, "0", CVAR_NONE)               // 1: each shot's gunfire particles ("gunfx shot ...", "gunfx port ...") and your barrels' heat ("gunfx heat ..."); 2: also each frame the super shotgun is broken open, its muzzle turned with the barrels ("gunfx ssg open ...")
 QVR_CVAR(vr_debug_mic_level, "0", CVAR_NONE)          // 1: the microphone open, its live level floating low in the view against vr_smoke_blow_threshold
 QVR_CVAR(vr_test_mic_level, "-1", CVAR_NONE)          // 0 or more: taken for the microphone's level (no microphone opened); below 0: the real one

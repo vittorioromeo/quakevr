@@ -12,6 +12,9 @@
 # flat (-flatscreenmode, e1m1): the drill held and started, its trigger runs the bit, pressed into a wall, a wall bored.
 # save (the mock headset, e1m1): the drill running and spinning saved and loaded: still the drill, its engine running,
 #      its bit spinning (the trigger still held), and a wall bored after the load.
+# fx (drillfx, all three): the bore's carves burst; vr and flat: the bit held pressed into a wall (metal in vr, stone in
+#      flat) makes its sparks, dust, chips, smoke and glow, shakes, buzzes (vr) or shakes the view (flat), heats the bit
+#      glowing within the budget; then cools.
 # Prints PASS/FAIL per check and "drill: N passed, M failed".
 AGENT=$1; shift; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -31,7 +34,12 @@ PIN="$T approach;wait10;$T press -6;wait20;$T press -6;wait5"
 PIERCE="vr_geomod 0;+attack;wait20;$PIN;$T pierced 3;-attack;wait45;vr_geomod 1"
 PIERCEVR="vr_geomod 0;+attack;wait20;$PIN;$T pierced 3;vr_drill_penetrate 0;wait45;$PIN;$T pierced held 1.5"
 PIERCEVR="$PIERCEVR;vr_drill_penetrate 1;-attack;wait45;vr_geomod 1"
-BORE="$LEVEL;$T face;wait30;$PIERCE;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait30;vr_debug_chainsaw 0;$T bore"
+# drillfx: the bit held pressed 6 units into the untouched wall for 2 s with nothing carved (vr_geomod 0), as the
+# material given (vr_drill_fx_force): its sparks, dust, chips, smoke and glow, its shake, the controllers' buzz (vr) or
+# the view's shake (flat), the bit hot and glowing; 1.5 s after, cooler.
+FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
+fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
+BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;+attack$PRESS;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T fx carved"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
 for mode in ${@:-vr flat save}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
@@ -44,24 +52,24 @@ for mode in ${@:-vr flat save}; do
 		# (the shambler: the bit raised to its chest; at the hip it meets the gap between its legs)
 		S="$S;vr_mock_hand main 0.2 1.6 -0.3 83 0 0;wait20;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
 		# (the hole in e1m1: vrstart's walls by the start are thin planks, a button, rock: bored through or rough)
-		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$PIERCEVR;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
-		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;+attack$PRESS;-attack;wait30;$T bore;${DRILL_POST:-}vr_geomod_net hash"
+		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$PIERCEVR;$(fxrun 0);$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
+		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;$T fxreset;+attack$PRESS;-attack;wait30;$T bore;$T fx carved;${DRILL_POST:-}vr_geomod_net hash"
 		S="$S;$T back;wait60;r_drawviewmodel 0;wait5;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" ${DRILL_RUN:-} "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
 			-Out "drill_hole.png" >"$LOG" 2>&1
-		names="held measure lying grind face pierced back bore"
+		names="held measure lying grind face pierced back bore fxreset fx fxcool"
 		;;
 	flat)
 		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
 			-Timeout 300 >"$LOG" 2>&1
-		names="held running face approach pierced bore"
+		names="held running face approach pierced bore fxreset fx fxcool"
 		;;
 	save)
 		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
 		S="$S;load drill_test;wait30;$T held;$T running spin;-attack;wait5;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
-		names="held running face approach pierced bore"
+		names="held running face approach pierced bore fxreset fx fxcool"
 		;;
 	esac
 	log=$(tr -d '\r' <"$LOG")

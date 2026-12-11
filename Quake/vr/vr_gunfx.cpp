@@ -1565,6 +1565,41 @@ BarrelHeat otherBarrelHeat(int ent, int hand, int slot)
     return b;
 }
 
+void frictionHeat(int hand, int slot, float add)
+{
+    if (hand < 0 || hand >= 2 || slot < 0 || add <= 0.f)
+    {
+        return;
+    }
+    HandState& h = fxHands().hands[hand];
+    if (h.slot != slot)
+    {
+        return; // (handFrame has not met this weapon in the hand yet: the next frame)
+    }
+    h.heat     = za::min(h.heat + add, 1.f);
+    h.peak     = h.heat;
+    h.lastShot = cl.time;
+}
+
+void otherFrictionHeat(int ent, int hand, int slot, float add)
+{
+    if (ent <= 0 || ent > MAX_SCOREBOARD || hand < 0 || hand >= 2 || slot < 0 || add <= 0.f)
+    {
+        return;
+    }
+    OtherHeat& o = otherHeats[ent][hand];
+    coolOther(o);
+    if (o.slot != slot)
+    {
+        o      = OtherHeat{};
+        o.slot = slot;
+    }
+    o.kind     = GunfxKind::None;
+    o.heat     = za::min(o.heat + add, 1.f);
+    o.lastShot = cl.time;
+    o.lastCool = cl.time;
+}
+
 BarrelHeat barrelHeat(int hand, int slot)
 {
     BarrelHeat b;
@@ -1625,7 +1660,9 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     const GunfxKind kind = kindOf(wid);
     if (kind == GunfxKind::None)
     {
-        h.heat = 0.f;
+        // (drillfx: the drill's bit heats by grinding, frictionHeat, and cools from its last grind; nothing else of
+        // these heats)
+        h.heat = heatCool(h.heat, kind, slot, static_cast<float>(cl.time - h.lastShot), dt);
         if (due)
         {
             shot(wid, Muzzle{}, hand, false, true); // (nothing made: vr_debug_gunfx says so)

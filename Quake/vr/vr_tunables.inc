@@ -4025,7 +4025,38 @@ QVR_TUNABLE(vr_drill_bore_move, "4") // drill6: Units the bit's tip must move fr
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
-QVR_TUNABLE(vr_drill_debris, "8") // drillgun: Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks).
+QVR_TUNABLE(vr_drill_debris, "5") // drillfx: Small chunks of the wall a second flung off the bit while it grinds pushed in hard (none off metal).
+QVR_TUNABLE(vr_drill_fx_sparks_metal, "80") // drillfx: Sparks a second off a metal wall the bit grinds, pushed in hard (bright, many).
+QVR_TUNABLE(vr_drill_fx_sparks_stone, "16") // drillfx: Sparks a second off stone, brick and rock (fewer, orange). Wood and dirt throw none.
+QVR_TUNABLE(vr_drill_fx_dust, "30") // drillfx: Dust puffs a second out of where the bit bites, in the wall's colours (metal: little).
+QVR_TUNABLE(vr_drill_fx_chips, "36") // drillfx: Chips a second flung off the bit's turn, in the wall's colours (wood: more; metal: bright swarf).
+QVR_TUNABLE(vr_drill_fx_smoke, "5") // drillfx: Puffs of smoke a second that linger round the hole (metal: hot grey, wood: dark, stone: its dust).
+QVR_TUNABLE(vr_drill_fx_smoke_life, "2.5") // drillfx: Seconds a smoke puff lingers.
+QVR_TUNABLE(vr_drill_fx_glow, "1") // drillfx: The glow where the bit bites, times (its size and brightness; 0 none).
+QVR_TUNABLE(vr_drill_fx_burst, "1") // drillfx: Each carve of the hole bursts out dust, chips and chunks (hiding the hole's appearing), times (0 none).
+QVR_TUNABLE(vr_drill_fx_metal, "1.3") // drillfx: How hard a metal wall grinds: its dust, chips, shake and buzz times this.
+QVR_TUNABLE(vr_drill_fx_stone, "1") // drillfx: ... stone, brick and rock (and walls of no known material).
+QVR_TUNABLE(vr_drill_fx_wood, "0.7") // drillfx: ... wood.
+QVR_TUNABLE(vr_drill_fx_dirt, "0.55") // drillfx: ... dirt and natural ground.
+QVR_TUNABLE(vr_drill_fx_press_depth, "6") // drillfx: Units the bit's tip is past the face it met for the full effects (pushed hard).
+QVR_TUNABLE(vr_drill_fx_press_min, "0.35") // drillfx: The effects' share with the bit only touching the wall (none of it pushed in).
+QVR_TUNABLE(vr_drill_fx_press_flat, "0.75") // drillfx: Flat play: the push at least this (the gun is held where it aims, not pushed).
+QVR_TUNABLE(vr_drill_fx_cap, "500") // drillfx: The most particles a second all the drills make together (a carve's burst may borrow a little ahead).
+QVR_TUNABLE(vr_drill_fx_force, "-1") // drillfx: Test aid: every wall ground as this material (-1 its own; 0 metal, 1 stone, 2 wood, 3 dirt).
+QVR_TUNABLE(vr_drill_shake_mm, "5") // drillfx: mm the drill shakes in the hand while it grinds a wall pushed in hard (on its engine's shake; by the material and the push).
+QVR_TUNABLE(vr_drill_shake_hz, "23") // drillfx: The grinding shake's main frequency (two faster ones ride on it).
+QVR_TUNABLE(vr_drill_shake_turn, "0.25") // drillfx: Degrees the drill turns as it shakes, a mm of the shake.
+QVR_TUNABLE(vr_drill_shake_wobble, "0.4") // drillfx: A slow grinding wobble's share of the shake (the bit biting unevenly, 5-8 Hz).
+QVR_TUNABLE(vr_drill_shake_in, "0.12") // drillfx: Seconds the grinding shake (and buzz) takes to come up as the bit meets the wall.
+QVR_TUNABLE(vr_drill_shake_out, "0.3") // drillfx: Seconds it takes to die away once the bit leaves the wall.
+QVR_TUNABLE(vr_drill_shake_2h, "0.65") // drillfx: The grinding shake held in both hands, times (the bar steadying it).
+QVR_TUNABLE(vr_drill_shake_flat_deg, "0.3") // drillfx: Flat play: degrees the view shakes while your drill grinds hard (Drill View Shake on; never in a headset).
+QVR_TUNABLE(vr_drill_haptic, "0.5") // drillfx: The controller holding the drill buzzes this strong while it grinds hard.
+QVR_TUNABLE(vr_drill_haptic_bar, "0.85") // drillfx: The other hand's, on the handlebar (the stronger).
+QVR_TUNABLE(vr_drill_haptic_hz, "110") // drillfx: The buzz's frequency on stone (metal higher, wood and dirt lower).
+QVR_TUNABLE(vr_drill_heat_time, "5") // drillfx: Seconds of grinding stone pushed in hard that take the bit to full heat (it glows as a hot barrel, cools once it stops: Weapon Effects' Cool-Down Time).
+QVR_TUNABLE(vr_drill_heat_metal, "2.5") // drillfx: Grinding metal heats the bit this many times faster.
+QVR_TUNABLE(vr_drill_heat_soft, "0.5") // drillfx: ... wood and dirt this many times.
 // Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
 // a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
 // by the run's setting (rare, common, extreme) and the skill (easy .. nightmare). Quake/game/vr_run_promote.cpp.

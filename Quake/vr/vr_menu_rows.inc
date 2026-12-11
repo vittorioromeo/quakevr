@@ -12337,6 +12337,14 @@ QVR_TOGGLE(vr_gunfx_impacts,
            "off metal, chips off wood (flesh has the gore's blood mist).")
 QVR_TOGGLE(vr_gunfx_ozone, "Lightning Ozone Haze", "A faint bluish haze lingers where the thunderbolt's beam plays on a surface.")
 QVR_TOGGLE(vr_gunfx_enemies, "Enemies' Gunfire Particles", "The monsters' guns make them too.")
+QVR_TOGGLE(vr_drill_fx,
+           "Drill Grinding Effects",
+           "The drill's bit grinding a wall throws sparks (metal: many, stone: a few), dust, chips and chunks of the "
+           "wall and smoke, glows where it bites, and bursts dust as each piece of the hole goes; the drill shakes "
+           "harder, the controllers buzz and the bit heats up, glowing (metal faster), cooling once it stops.")
+QVR_TOGGLE(vr_drill_shake_flat,
+           "Drill View Shake (Flat)",
+           "Flat play: the view shakes a little while your drill grinds a wall (never in a headset).")
 QVR_TOGGLE(vr_tracers,
            "Bullet Tracers",
            "Hitscan shots (the shotguns, the burst rifle) draw streaks of light flying from the muzzle to what they "

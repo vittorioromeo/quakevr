@@ -14,7 +14,7 @@
 #include "gview/vr_chainsaw.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_misc_d.hpp"
+#include "../vr/tunables/vr_tunables_drill.hpp"
 #include "../vr/vr_drill.hpp"
 
 namespace

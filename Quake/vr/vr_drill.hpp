@@ -67,8 +67,8 @@ void initTest();
 // Once a server frame (VR_ServerFrameEnd), `ran`: the world ran (paused: nothing bores, the flags cleared).
 void serverFrame(bool ran);
 
-// Once a client frame, after the weapons are placed (vr_view.cpp): the debris out of the holes the hands' drills
-// grind (vr_drill_debris a second: chips of the wall's texture and dust, rubble.hpp; sparks off metal).
+// Once a client frame, after the weapons are placed (vr_view.cpp): the drills seen (your hands', the other players'
+// copies') grinding or not, their effects (vr_drillfx.hpp: sparks, dust, chips, chunks, smoke, the glow; the bit's heat).
 void viewFrame();
 
 } // namespace qvr::drill
