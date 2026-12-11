@@ -2720,3 +2720,15 @@ geometry" where it hit.
 - Tests: geomodrender 29/0 (with the bridge case), geomodx 26/0, geomodsave 37/0, geomodwater 13/0, geomodprotect 4/0,
   mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
   its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
+
+## notesilence (voice notes that were pure silence)
+
+- His 16 flat-screen notes of 2026-12-11 were all-zero WAVs (the default capture device, likely Virtual Desktop Audio, not
+  streaming). Now: all-zero samples 2 s into a note put "Voice note: microphone <device> is silent -- check
+  vr_note_device" on the flat HUD (in place of REC) and under the headset's REC, with a console line. The default device
+  reading all zero for 1 s makes the note try the other capture devices in order and keep the first that gives sound
+  (printed; never away from a device vr_note_device names). A note that stays all zero ends with "Voice note SILENT: ..."
+  and `audio: silent (all zero) from <device>` in its .txt. Every note's .txt now has `audio device: <name>`
+  (SDL_GetDefaultAudioInfo names the default).
+- Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
+  the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.

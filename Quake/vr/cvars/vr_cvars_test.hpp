@@ -15,6 +15,7 @@ extern cvar_t vr_test_humlook_glow;
 extern cvar_t vr_test_humlook_glow_share;
 extern cvar_t vr_test_meleearc;
 extern cvar_t vr_test_note_tone;
+extern cvar_t vr_test_note_silent;
 extern cvar_t vr_test_mic_level;
 extern cvar_t vr_test_modal_answer;
 extern cvar_t vr_test_collect_chamber_off;
