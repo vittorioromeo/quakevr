@@ -3878,3 +3878,59 @@ stick; the thrust leaned back from comes back to the hand. Off: the same thrust 
 **Tools.** `Misc/quakevr/meleedisarm_test.py <agent>` (on and off, 15 checks; `--raw` the lines, `--only` a case);
 scene `meleedisarm_thrust_grunt`; `axestick::say` (the Embedded Blades panel's lines, vr_debug_embed 1) now also goes
 to the console as `embedsay:` (developer 1).
+
+## drill6: the drill's hitches found and gone; one big sphere a carve; the spinning bit goes into walls (branch agent/drill6, 2026-12-11)
+
+His words: the game "massively hitches" while drilling (700 fps down to 20); the stepped hole was overthought, "just
+a sphere", and big; the tip should go into solid geometry while the drill runs.
+
+- **Diagnosis (step 1; PC, ThinLTO, exclusive, real time, the mock headset; profiler hitch log, vr_bench, carve
+  scopes; `scratch/drill6_diag.sh` / `drill6_sum.py` in the tree):** the old bore's merge waited on the main thread.
+  The step's merge was staged over a fixed 3 server frames (sized for 72 Hz). At 400-700 fps that is 4-7 ms, so
+  `mergeFinish` waited for the pool's solve. On e1m1, 13 s of drilling with the bit moved round (76 ring carves, 4485
+  merges): p50 1.67 ms, p99 11.6, worst 383 ms. "server/carve merge" made 1915 ms of the hitch log's time (worst 351
+  in one frame). The solve scaled badly: the rings shattered the wall into slivers, and `merged()` built both
+  brushes' polygons for every touching pair, again after each merge. Next came carveWorld's synchronous promote, cut
+  and create on the main thread for every ring (cut worst 26 ms, create 42), then box3d's new bodies (10 ms) and the
+  carve light (5 ms). Lightmap, bake and relight stayed under 1 ms a frame, and no cost stayed after drilling stopped.
+  vrstart: worst 68 ms (merge 54). Flat e1m1 was noisy (swap stalls from load) but showed the same merge (79 ms) and
+  creates (107 ms). Not a generic geomod cost: the explosions run the same merge solve, but never wait on it (they
+  poll), so for them it cost only pool time.
+- **The bore (step 2):** one sphere a carve round the bit's tip (where the tip is in the wall; else the wall's face it
+  is pressed on, within vr_drill_reach), radius `vr_drill_bore_radius` (12). At most one each `vr_drill_bore_interval`
+  (0.25 s). Only once the tip has moved `vr_drill_bore_move` (4 units) from the last sphere's centre: held still, it
+  carves nothing. A carve waits while another crater is under way. The sphere is
+  `blastcarve::sphere` (18 even Fibonacci facets tangent to it, turned by a seed of its place: deterministic) carved
+  by `blastcarve::bore` through the blasts' own staged pipeline (stage, promote within vr_geomod_blast_ms, merge and
+  cut solved on the pool, polled, the swap prepared over frames, the cut's merge), without the crater's rubble (the
+  drill still throws its own chips). MP: the cut and merge records as any crater's. Saves: VR_GeomodBeforeSave
+  flushes it. Removed: the ring queue (Job/JobQueue/runJob, the stepped rings, the hole-following Bore), and
+  `blastcarve::mergeBegin/mergeFinish/mergeCancel` (the drill's only). Gone with them: `vr_drill_bore_rate`,
+  `_step`, `_scale`. The bit's measured steps stay (bitRadius for a foe's grind, the bit's length, drill_measure.py
+  --check).
+- **The tip in walls (step 3):** `drill::bitFree` (was bitInHole) returns the bit's length while its bit spins or
+  bores (the chain or bore flag), and for 0.5 s after. The walls' hold (handpose makeShape) then drops the bit's points
+  and the muzzle (in a headset too: the hand-to-tip ray had held it back). The hand and the housing behind the bit are
+  still held out. Flat's margin is 0 for it (vr_flatsight). `vr_drill_penetrate` (1; tunable, Weapons > Drill page):
+  0 holds the drill out of walls as any weapon.
+- **The merge solve (step 4, root):** `merged()` first looks for a plane that is a face of both pieces, facing each
+  other. Two pieces whose union is convex always share one, so a pair without one is rejected before any polygon is
+  built. Same merges, much cheaper.
+- **After (same harness, PC ThinLTO exclusive real time):** e1m1, bit moved round: p50 1.14 ms, p99 3.2, worst
+  11.0 ms. vrstart: p99 4.2, worst 10.7. Flat e1m1: p99 5.3, worst 17.8 (hands and commands, not carving). The hitch
+  log had no carve hitch: a sphere's steps are at most about 1-2 ms a frame (create 1.0, the carve lightmap 1.7).
+  Same script both builds, the bit swept 40 degrees round every 3 presses (`drill6_ab.sh`): origin/next e1m1 worst
+  75.9 ms, vrstart 44.5. This branch: e1m1 worst 23.4 ms (hand relink 11.1, not carving), vrstart 19.6 (a view
+  effect 14.4, not carving). That e1m1 run's p99 (8.0 ms) came from a busy machine (every system slower, swap and
+  post-process too). 1%-low fps (1000/p99), the first runs: e1m1 86 -> 310, vrstart 53 -> 241.
+  **Quest estimate:** about 4-5x the PC's main-thread time. Before, a merge stall of 1-1.5 s and 100-200 ms cut
+  frames. Now a carve's frames are about 5-10 ms, spread over its 6+ frames, the solves on the pool.
+- **Tests:** drill_test.sh vr/flat/save 23/0. bore: 2+ spheres carved, none refused, all done, a radius deep, each
+  vr_drill_bore_radius, the drawn tip in the hole (depth against the faced wall's plane), the wall as it was 17.6 units
+  round the mouth (`sideDepths` before and after), the mouth open. New phase `pierced`: with vr_geomod 0, the spinning
+  bit pressed 6 units into the wall (`press -6`) is drawn 6 in; with vr_drill_penetrate 0 in a headset it is held out
+  (0.7). Default presses 8. mp_drill 12/0, geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, drill_measure
+  --check matches. The eye shot (fullbright, seeded): `scratch/drill_hole.png` (left the wall before, right the
+  sphere hole).
+- **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
+  groups it did not build, so it now includes it.
