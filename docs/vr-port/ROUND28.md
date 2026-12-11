@@ -3463,3 +3463,36 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+### drill (part 5, agent/drillgun): a larger hole, the bit in it flat too, the checks fixed
+
+- **Hole size:** `vr_drill_bore_scale` now 1.5 (his ask: a slightly larger hole for destruction): the widest ring 3.72
+  units (7.4 across), the pilot's 0.98; still 10.3 deep (the bit's length). With geomodslot2 merged a full bore leaves
+  147 world pieces (15 carves, 317 merged), no black slab; eye shot scratch/drill_bore_eye.png (left before, right
+  after, scale 1.5, fullbright, seeded: before 017f364e6a05 as part 3's): a round stepped hole, the wall whole round it.
+- **"The drawn bit not through the hole's bottom" (the check was wrong):** it counted any of the bit's axis in solid,
+  but at scale 1 the hole's steps are exactly the bit's, so a bit a unit off the hole's axis (the level's hold moves it
+  that much) grazes a narrower step's ring with its axis while its tip stays short of the bottom (scale 1: the tip
+  10.2 into a 10.3 hole, the axis 3.0 in solid). The check now measures the tip past the hole's bottom (its depth past
+  the face less the hole's: 2.5 at most, the press as a hole starts) and prints the graze. Scale 1: vr 8/0.
+- **Flat, the bit in its hole (step 3):** the flat walls' hold (flatsight's push back: handpose::gunBack, rays from the
+  eyes to the drill's points, vr_flat_wall_margin 4 off) did apply: it held the drill off the wall and eased it back
+  along its way, so as the player came in the tip moved 6 units aside, and the bore (2 units of slack round the hole's
+  widest ring, and `depth = was + step` wherever the line met) bored the hole beside the bit deeper and deeper: at 1.5 the
+  drawn tip stayed at the face, at 1 it went 6.6 in and 2.5 into the side (12.9 in part 4, before geomodslot2's pieces).
+  Now: (1) `drill::bitInHole` (the client's: the drill's bore flag, or 0.5 s after it) drops the bit's points from the
+  hold's shape (handpose makeShape; flat the muzzle's too: the eyes' rays can't see down a narrow hole), and flat's
+  margin is 0 for it (the housing comes to the wall); (2) the grind starts a new hole when the bit's line meets the wall
+  past the widest ring (0.5 slack, was 2), and while only the pilot has cut, past the pilot's ring: the hole follows the
+  bit as it settles. Flat 6/0: the drawn tip 10.0 into the 10.3 hole, 2.4 past the bottom at most (the press as a hole
+  restarts), the axis graze 2.9 at most as it settles (0 after). Headset unchanged: vr 8/0 (tip 10.3, graze 0.2).
+- **Cost (PC, release build, not exclusive):** a full bore's worst frame 39.8 ms CPU (`vr_geomod_perf` after the bore,
+  DRILL_POST): the fifth step, all six rings in one frame (brushes' create 15.0 ms; the cut and the merge are not in
+  carveperf's steps); the step before 29.6 ms, the third 13.9; the drill's own worst ring cut 6.7 ms. Every other bore
+  frame under 4 ms. Open: one ring a frame would spread it (a Quest hitch as it is).
+- **Tests:** drill_test vr 8/0, flat 6/0, save 6/0 (scale 1.5); vr 8/0 at scale 1; mp_drill 12/0; relcheck passed;
+  targeted batch (run_baseline --targeted) 48 of 51 passed: agrunt_276 (known, BACKLOG 1) and agrunt_51/53 ("agshot:
+  hand only, the forearm: over 0.2"; not the drill's: every change here is gated on a held v_drill boring or on its
+  grind; origin/next's "promote: his pose keys" changed vr_agpose.cpp, not rerun on next); xplat_hash_check pc: e1m1
+  366 pieces as part geomodslot's, its verdicts all passing but worldrelight_check 5/2 (as on next).
+  drill_test.sh: DRILL_PRE now also in flat and save, DRILL_FLT (more log lines), DRILL_POST (after the vr bore).
