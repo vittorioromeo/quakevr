@@ -47,9 +47,10 @@ for name, (s0, s1, s2) in (("lit", shots[0:3]), ("lightmap", shots[3:6])):
     grow_share, grow_mean = changed(b, c)
     print("%s: %s: control %.4f%% of pixels changed (mean %.3f), across the growth %.4f%% (mean %.3f)"
           % (label, name, ctrl_share * 100.0, ctrl_mean, grow_share * 100.0, grow_mean))
-    # (a scene that moves by itself -- vrstart's water, flames, smoke -- changes up to half again its control's share)
-    room = max(0.002, ctrl_share * 0.5)
-    say(grow_share <= ctrl_share + room and grow_mean <= ctrl_mean + 0.5,
+    # (a scene that moves by itself -- vrstart's water, flames, smoke -- changes up to twice its control's share:
+    # 1.2-2.2% between two frames of vrstart without a growth; a broken lightmap or slot changes 60% and more)
+    room = max(0.002, ctrl_share)
+    say(grow_share <= ctrl_share + room and grow_mean <= ctrl_mean + max(0.5, ctrl_mean * 0.5),
         "%s: the frame across the growth changed no more than the control's frames (%.4f%% vs %.4f%%, +%.2f%% allowed)"
         % (name, grow_share * 100.0, ctrl_share * 100.0, room * 100.0))
     say(float(c.max()) > 16.0, "%s: the frame after the growth is drawn (not black)" % name)

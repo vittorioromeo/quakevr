@@ -15,6 +15,8 @@ VR: Turn on Advanced Settings > Body and Display > Recording (Window View) > Rec
 VR: the Quest keeps its frame rate after heavy carving: the carved pieces draw in the world's batches (2400 -> ~250 draw calls on PC -glescompat) {tags:quest,vr} {test:e1m1,}
 Flat-screen or VR: Blow a hole in a metal wall with a rocket: the crater's inside is dark brushed steel plates with rivets, not the wall's own panel texture repeated (World > Destructible World > Show Wall Insides off brings the old look back). {tags:vr,flatscreen} {test:e1m1}
 Flat-screen or VR: Rocket vrstart's wooden bridge: the broken plank ends show raw light timber; stone walls (e2m2) show a broken stone core, brick walls broken bricks, other walls grey concrete aggregate. {tags:vr,flatscreen} {test:vrstart}
+Flat-screen or VR: Destructible World Normal: on e1m1, rocket the wall in front of the green armour (the room with the light strip, the secret door and lift behind the armour): it breaks through, no reinforced concrete; the secret door's own wall (around and beside the door) still shows the concrete-and-rebar core. {tags:vr,flatscreen} {test:e1m1}
+Flat-screen or VR: Set World > Destructible World to Extreme: no wall shows reinforced concrete anywhere, and a rocket at a locked (key) door or a secret door blows it off its hinges like any other door. {tags:vr,flatscreen} {test:e1m2}
 
 # Session: Flat-screen
 
