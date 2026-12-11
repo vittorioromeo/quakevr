@@ -86,14 +86,17 @@ struct StyleLevels
 // middle (as a model there is lit), every lightstyle at its average (`styles`, taken before: a box made in a flickering
 // room is neither left as bright nor as dark as the frame it was made in), shaded by its way (`shadeShare`:
 // vr_brush_shade). Reads only the world (any thread): seed's light where no lightmap describes a face.
-[[nodiscard]] glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare);
+[[nodiscard]] glm::vec3 flatLight(const qmodel_t* world, const Face& f, const StyleLevels& styles, double shadeShare);
 // geomodrelight2: the light a brush shows until its bake comes, each luxel from the map's lightmap round it (so a
 // crater's pieces start as their surroundings look, and the bake's fade-in is small): where the face lies on a world
 // surface (a carved world's uncut part), that surface's light there (the bake's own value); where the face is inside
 // the compiled world's solid (the crater's cut faces), the light of the surfaces round that solid where the six axes
 // leave it, nearer and in front weighing more; elsewhere flatLight. Styles as the maps have them; the bake's `shade`
 // (groupShade) where the bake applies it. Reads only the world (any thread: the layouts on the job pool).
-void seed(const za::Vector<Face>& faces,
+// `world`: the client's (the lightmaps, the render BSP), taken on the main thread: never cl on the pool, which is the
+// seat the main thread has current meanwhile (modellight2).
+void seed(const qmodel_t*         world,
+          const za::Vector<Face>& faces,
           const za::Vector<Map>&  maps,
           const StyleLevels&      styles,
           double                  shadeShare,
