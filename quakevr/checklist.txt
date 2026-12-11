@@ -20,6 +20,7 @@ Flat-screen or VR: Set World > Destructible World to Extreme: no wall shows rein
 Flat-screen: in the VR start map's wooden hut, the four panels are Moving and Turning (mouse speed, invert, field of view, run or walk), Graphics Quality (the presets, brightness), Body and Immersion (HUD, crosshair, a Reloading checkbox) and Advanced Graphics (render scale, upscaling, DLSS, frame generation, HDR, antialiasing, bloom, grass, light shafts); no body type, tips, movement speed, swimming or weapon mode rows {tags:flatscreen} {test:vrstart_panels}
 VR: in the VR start map's wooden hut, Moving and Turning holds the turning and the moving rows with Movement Speed; Body and Immersion has Body Type, Tips, Reloading as Off / Simple / Immersive and Swimming as Vanilla / Immersive, and no Weapon Mode row; the two graphics panels set the presets and the image {tags:vr} {test:vrstart_panels}
 VR: Weapon Mode (Quick Slots) is gone from every menu: a saved Quick Slots setting starts as the holsters {tags:vr,weapons} {test:vrstart_panels}
+Flat-screen or VR: cobwebs keep the same fine pixel size whatever their size -- the long webs strung between the vrstart hut's beams (Debug > Ambient > Cobwebs: Go to a Beam Gap's) and the wide corner webs of e1m2 (Go to the Nearest) are no longer stretched into wide, blocky pixels; their threads are about as fine as half a world-texture pixel (Debug > Tunables > Graphics > Ambient - Cobwebs > Texture Detail: 2) {tags:vr,flatscreen} {test:vrstart}
 
 # Session: Flat-screen
 
