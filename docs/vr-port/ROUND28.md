@@ -2846,5 +2846,7 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   anything straight over it within 0.95 of its height (world or covers), and that vrstart leaves out at least 1500
   (`COVER_TEST_LEAST`). 89/6: the 6 are e1m3's three bend checks ("the blade at the feet bends", "lies crushed", "the
   blast's ring bends", each map visit), which fail the same with `vr_grass_cover 0` (not this change).
+  vr_grass_marks_test's "Grout height x2" no longer wants exactly the same weeds: doubled weeds need twice the room, so
+  start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).

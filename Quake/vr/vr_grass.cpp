@@ -5470,9 +5470,15 @@ void marksChanged()
         case 3:
         {
             const float tallest = tallestOnTex();
-            marksCheck(n == marksTest.base && tallest >= marksTest.baseTallest * 1.8f &&
-                           tallest <= marksTest.baseTallest * 2.2f,
-                       va("Grout height x2: the same %u weeds, the tallest %.1f (was %.1f)", n, tallest, marksTest.baseTallest));
+            // (grassunder: the taller weeds need more room over them, so a few under a ledge are left out)
+            marksCheck(n <= marksTest.base && static_cast<float>(n) >= static_cast<float>(marksTest.base) * 0.9f &&
+                           tallest >= marksTest.baseTallest * 1.8f && tallest <= marksTest.baseTallest * 2.2f,
+                       va("Grout height x2: the same weeds but those now too tall for the room over them (%u of %u), the "
+                          "tallest %.1f (was %.1f)",
+                          n,
+                          marksTest.base,
+                          tallest,
+                          marksTest.baseTallest));
             marksTest.stage = 4;
             marksSet("vr_grass_mark_height 1; vr_grass_mark_kind 1");
             return;
