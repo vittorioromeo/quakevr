@@ -4420,10 +4420,6 @@ QVR_CVAR(vr_leg_holster_model_scale, "0.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_x_offset, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_y_offset, "1.25", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_z_offset, "2.25", CVAR_ARCHIVE)
-// The weapon mode (game code's getWeaponMode): 0 Immersive, the holsters (each holds one weapon; taking it out empties
-// it); 1 Quick Slots (holsters never empty), retired from the menus and not saved (hutpanels, his words 2026-12-11:
-// "we basically committed to using the holster system"; configVersion 229 moves a saved 1 to 0): its tests' switch.
-QVR_CVAR(vr_holster_mode, "0", QVR_PREF)
 // 0: a weapon is dropped (thrown) as soon as its grip is let go; 1: it stays in the hand, and
 // is thrown (or holstered) when the grip is let go after gripping it again.
 QVR_CVAR(vr_weapon_grip_mode, "0", CVAR_ARCHIVE | QVR_PREF)
@@ -4699,8 +4695,7 @@ QVR_CVAR(vr_jobs_parallel, "1", CVAR_NONE)          // parallelFor (the grasp so
 // Reloading (docs/vr-port/RELOAD.md): 0 off (the guns fire from the reserve); 1 a gun held at any holster reloads, 2 at
 // the hip holsters (manual-simple); 3 manual-immersive (shipped; vr_cfg_version 97 gives it to configs with the old default
 // 2): the guns that load by hand (the shotgun so far) take rounds from the ammo pouch on the front of the belt, held in the
-// other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Needs Weapon Mode
-// Immersive (vr_holster_mode 0); bots never reload.
+// other hand and pushed into the gun's loading port; the others reload at the hip holsters, as 2. Bots never reload.
 QVR_CVAR(vr_reload_mode, "3", CVAR_ARCHIVE | QVR_RULE)
 // Per-weapon reload overrides (Advanced Settings > Weapons > Reloading > Per-Weapon Reload Overrides): the reloading mode of
 // one gun, in vr_reload_mode's values (0 off, 1 all holsters, 2 hip holsters, 3 immersive); -1 (the default) follows

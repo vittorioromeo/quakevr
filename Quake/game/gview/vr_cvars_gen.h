@@ -1366,7 +1366,7 @@ struct qgv_vr_cvars_gen
 	float cvarh_vr_hit_tolerance_guns; // 2784
 	float cvarh_vr_holster_haptic_time; // 2785
 	float cvarh_vr_holster_haptics; // 2786
-	float cvarh_vr_holster_mode; // 2787
+	int _2787[1];
 	float cvarh_vr_honey_context; // 2788
 	float cvarh_vr_hotblade; // 2789
 	float cvarh_vr_hotblade_damage; // 2790

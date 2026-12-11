@@ -7,7 +7,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fail=0
 check() { if [ "$1" = "1" ]; then echo "PASS $2"; else echo "FAIL $2"; fail=1; fi; }
-S="vr_holster_mode 0;vr_reload_mode 3;map e1m1;wait60;god;notarget;vr_pickup_test 1;wait120;developer 1;vr_reload_debug 1"
+S="vr_reload_mode 3;map e1m1;wait60;god;notarget;vr_pickup_test 1;wait120;developer 1;vr_reload_debug 1"
 for k in 1 2 3 4 5 6 7 8; do S="$S;vr_pickup_test 3;wait100"; done
 log=$(bash $KIT/run.sh $AGENT -Script "$S;toggleconsole;quit" -Filter "magazine \(entity|rror" 2>&1)
 spin=$(echo "$log" | grep "spinning)" | sed -E 's/.*lying ([^ ]+)'"'"'s.* ([0-9.]+) units.*/\1 \2/' | sort -u)

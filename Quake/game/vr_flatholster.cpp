@@ -107,18 +107,12 @@ float VR_FlatHolsters (Ent p)
 	const FnFrame frame (fnum::VR_FlatHolsters);
 	float t0;
 	bool t1;
-	// return VR_FlatPlay(p) && clientpref(p, cvarh_vr_flat_holsters) != 0 && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
+	// return VR_FlatPlay(p) && clientpref(p, cvarh_vr_flat_holsters) != 0;
 	t0 = qc::VR_FlatPlay (p);
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
 		t1 = bi::clientpref (p, G->cvarh_vr_flat_holsters) != 0.0f;
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qc::getWeaponMode ();
-		t1 = F (OFS_RETURN) == G->cVR_OffHand;
 	}
 	return t0 && t1;
 }
@@ -948,7 +942,7 @@ void VR_Wheel_Pick (float xHand, float slot)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Wheel_Pick);
 	const Ent self = game::self ();
-	float dropped, was, hs, held, empty, wid, wfl, t0, t15, t25, t34;
+	float dropped, was, hs, held, empty, wid, wfl, t0, t25, t34;
 	int ternary;
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
@@ -1017,51 +1011,8 @@ void VR_Wheel_Pick (float xHand, float slot)
 	held = qc::getHolsterWeapon (self, hs);
 	// float empty = VRIsHandWeaponless(self, xHand);
 	empty = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f;
-	// if(getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
-	F (OFS_RETURN) = qc::getWeaponMode ();
-	if (F (OFS_RETURN) != G->cVR_OffHand)
-	{
-		// VRHandStopFiring(self, xHand);
-		qc::VRHandStopFiring (G->self, xHand);
-		// if(slot >= 0 && held == WID_FIST)
-		if ((slot >= 0.0f) && (held == 0.0f))
-		{
-			// if(!empty)
-			if (!QI (empty))
-			{
-				// VRLetGoAtHolster(self, xHand, hs, VRGetEntWeapon(self, xHand), VRGetEntWeaponFlags(self, xHand), FALSE);
-				t15 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
-				qc::VRLetGoAtHolster (self,
-				                      G->self,
-				                      xHand,
-				                      hs,
-				                      t15,
-				                      (self->weaponflags * (xHand != G->cVR_OffHand)) +
-				                          (self->weaponflags2 * (xHand == G->cVR_OffHand)),
-				                      G->cVR_OffHand);
-			}
-			// else
-			// if(!empty)
-		}
-		else
-		{
-			if (!QI (empty))
-			{
-				// VRSetHandEmpty(self, xHand);
-				qc::VRSetHandEmpty (G->self, xHand);
-			}
-			// if(slot >= 0)
-			if (slot >= 0.0f)
-			{
-				// VRDrawHolsterWeapon(self, xHand, hs);
-				qc::VRDrawHolsterWeapon (self, G->self, xHand, hs);
-			}
-			// W_SetCurrentAmmoFor(xHand);
-			qc::W_SetCurrentAmmoFor (self, xHand);
-			// else if(slot < 0)
-		}
-	}
-	else if (slot < 0.0f)
+	// if(slot < 0)
+	if (slot < 0.0f)
 	{
 		// VR_FlatHolster_Put(xHand);
 		qc::VR_FlatHolster_Put (xHand);
