@@ -471,7 +471,7 @@ void measure(testkit::Tally& t, const char* name)
 
 // The wall's depth (units in from its face's plane; 4 at most) right, left, above and below the hole's mouth, sideOff
 // off its axis (lines in from 8 units out).
-void sideDepths(edict_t* p, float (&out)[4])
+void sideDepths(edict_t* p, float (&out)[4], bool say = false)
 {
     const glm::vec3 n    = dts.wallNormal;
     const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
@@ -482,6 +482,15 @@ void sideDepths(edict_t* p, float (&out)[4])
         const glm::vec3 a  = dts.holeAt + n * 8.f + offs[i];
         const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
         out[i]             = tr.fraction * 12.f - 8.f;
+        if (say)
+        {
+            Con_Printf("drill_side: %d hit %s at %.1f %.1f %.1f\n",
+                       i,
+                       tr.ent ? PR_GetString(tr.ent->v.classname) : "nothing",
+                       tr.endpos[0],
+                       tr.endpos[1],
+                       tr.endpos[2]);
+        }
     }
 }
 
@@ -858,13 +867,15 @@ QVR_DEBUG_CMD void test_f()
         if (dts.holeSet)
         {
             // A round hole, not a slot: the wall as it was before (the back phase's lines) 2 units past the spheres'
-            // facets, above, below and to either side of the mouth; the mouth itself open.
+            // facets (vr_drill_bore_radius * 1.3 + 2: they scale with the live radius), above, below and to either side
+            // of the mouth, not carved deeper there; the mouth itself open. (A loose piece of the wall the carve broke
+            // off may lie in front of a side, nearer than its face was: a side not carved, so whole.)
             float after[4];
-            sideDepths(p, after);
+            sideDepths(p, after, true);
             int whole = 0;
             for (int i = 0; i < 4; i++)
             {
-                whole += za::abs(after[i] - dts.sideBefore[i]) < 0.25f ? 1 : 0;
+                whole += after[i] < dts.sideBefore[i] + 0.25f ? 1 : 0;
                 Con_Printf("drill_bore: side %d, %.1f off the hole's axis: the wall %.2f units in (%.2f before)\n",
                            i,
                            sideOff(),
