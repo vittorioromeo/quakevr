@@ -2821,3 +2821,30 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   (SDL_GetDefaultAudioInfo names the default).
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
+
+## bodysink: the body no longer sinks into the cracks between planks (branch agent/bodysink, 2026-12-11)
+
+- His flat note vrstart_2026-12-11_13-45-59 (full body, looking down on the bridge, also in the hut): "the player's body
+  sink[s] down and the head float[s] up". Cause: the legs' ground rays (vr_avatar_legs.cpp `sampleGround`: the body's
+  middle and each foot) are single vertical lines. vrstart's decks are planks 1 to 1.5 units apart; a ray through a crack
+  found the abutment or a beam under the deck (18 units down by the bridge's east end), the foot's ground went there
+  (clamped to 0.38 of the leg) and the pelvis solver (`gait.terrainDrop`) lowered the trunk about 12 units to reach it.
+  Flat-screen the eye rides that drop (`terrainDropZ`, VR_FlatViewDrop), so the view sat in the chest over folded legs
+  (knees 120-170 degrees, a foot 9 units into the crack); in a headset the eye stays and the trunk sat 12 units under it.
+- Now: when the middle ray finds nothing, or lands more than 1.5 units under the floor it is checked against (the box's
+  floor for the middle, the feet's reference for a foot), `sampleGround` also casts rays 4 units either side along x and
+  along y (half a foot's length). If both rays of a pair find floors within 3 units of each other and both higher than the
+  middle ray's by 1.5, that floor is the ground (a crack is narrower than a foot). A step's edge (the two sides at
+  different heights), a slope (one side lower) and holes wider than 8 units keep the middle ray's hit. Level floors cost no
+  extra rays. Constants `crackSpan`, `crackLevel`, `crackDepth` beside it.
+- Test: `vr_body_plank_test [verbose]` (vr_avatar_planktest.cpp; `Misc/quakevr/body_plank_test.sh <tree> [verbose]`,
+  flat and the VR mock) on vrstart. It stands still at 44 spots: the terrace's flat stone (the control), the bridge's east
+  end where he stood, the bridge's middle facing along and across the planks, and the hut. Spots are 0.9-1.4 units apart so
+  some land on cracks. Each group is held to the control: the drop (terrainDropZ), the feet over the box's floor, the knee
+  bend (+20 deg) and the eye over the pelvis (+2). Before: flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye over pelvis
+  48 vs 26), VR 10/7. After: 17/0 in both.
+- Open: even on flat stone, standing still, the gait keeps a small constant drop (flat -2.5, VR -4.7 units: `rawDrop`'s
+  extra 0.06 leg once the middle sits 0.5 under smoothFloorZ) with the feet 1-3 units off the box's floor. Not changed
+  here; the plank test is relative to it.
+- Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
+  it in a group without <initializer_list>.
