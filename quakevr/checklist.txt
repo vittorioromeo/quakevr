@@ -22,6 +22,8 @@ VR: Swimming off the bottom (drawn body tilted forward), the ammo pouch, the gre
 Flat-screen or VR: the drill sounds like a heavy petrol drill: the cord pull and the motor catching, a deep idle, and squeezing the trigger revs it up to a howl (letting go spins it back down) {tags:vr,flatscreen,weapons} {test:drill_range}
 VR: while the drill cuts, both controllers buzz, the one on the bar more strongly; Settings > Weapons > Weapon Effects > Drill Grinding Effects turns all of this off {tags:vr,weapons} {test:e1m1}
 Flat-screen or VR: In start's hall of flickering lights (past the arched door), blow holes in the floor and walls: the pieces round the holes are lit like the room, with no rainbow squares and no overbright patches. {tags:flatscreen,vr,weapons} {test:start}
+Flat-screen or VR: Knights, death knights and armed grunts with a sword, axe or hammer always swing the readable way (the wind-up drawn back on the swing's side, a short hold, a slower strike); the old fast swing and its switch are gone. {tags:enemies} {test:meleeswings}
+Flat-screen or VR: Debug > Tunables, Combat > Armed Grunts - Readable Swings, top five rows (Phase x Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery) lengthen or shorten that part of every armed swing, and the blow and parry timing move with it (Debug > Tests "Armed Swings at the Air" to watch). {tags:enemies} {test:meleeswings}
 
 # Session: Flat-screen
 

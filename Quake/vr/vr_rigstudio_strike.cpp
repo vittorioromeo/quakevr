@@ -688,6 +688,7 @@ void strikeStatus()
     {
         a.t[i] = sw().times[i];
     }
+    a.swing = agpose::isSwing(st.pdPose); // (the readable swing's strike multipliers)
     return a;
 }
 

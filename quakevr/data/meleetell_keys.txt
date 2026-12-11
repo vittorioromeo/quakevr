@@ -1,9 +1,8 @@
-// quakevr/data/meleetell_keys.txt -- the armed humanoids' readable swing (vr_agrunt_meleetell's NEW; ROUND28
-// "meleetell", "swingstudio"): per weapon class (sword, axe, hammer) its guard and, per direction, the
-// wind-up key and its blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the
-// strike's arc point, its end and blade. Local frames: x forward, y left, z up (units, the humanoid's own).
-// Written by the Rig Studio (Pose Studio Data > Swing Keys; vr_meleetell_keys save). A missing line: the
-// built-in keys (vr_meleetell.cpp). OLD (vr_agrunt_meleetell 0) never reads this file.
+// quakevr/data/meleetell_keys.txt -- the armed humanoids' swing keys (ROUND28 "meleetell", "swingstudio",
+// "meleeonly"): per weapon class (sword, axe, hammer) its guard and, per direction, the wind-up key and its
+// blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the strike's arc point, its
+// end and blade. Local frames: x forward, y left, z up (units, the humanoid's own). Written by the Rig Studio
+// (Pose Studio Data > Swing Keys; vr_meleetell_keys save). Shipped: a missing file or line is an error.
 
 guard sword  at 9 -6 1  fw 0.8 0.25 0.55
 swing sword overhead  wind 0 -7 24  wind_fw -0.55 0.05 0.83  arc 16 -6 22  end 17 -3 2  end_fw 0.6 0 -0.8

@@ -1,15 +1,15 @@
 // vr_rigstudio_swing.cpp -- the Rig Studio's Swing Keys (ROUND28 "swingstudio"; RIGSTUDIO.md, "Swing Keys"): the armed
-// humanoids' readable swing (vr_meleetell.hpp: vr_agrunt_meleetell's NEW) posed on the subject. Per weapon class
+// humanoids' swing (vr_meleetell.hpp: the readable swing, their only one) posed on the subject. Per weapon class
 // (sword, axe, hammer: the subject's held weapon's) and direction (the Pose Studio Data's picked swing: Overhead,
 // Diagonal, Horizontal = flat, Backhand = rising) its four keys: the Guard (the class's natural guard), the Chamber
 // (the held wind-up: the wind-up key drawn vr_agrunt_tell_chamber further back from the arc), the Arc (the strike's
 // Bezier point) and the End (the follow-through). Each a dot on the subject (where the game puts the weapon hand: the
 // body's fit, the target's height, the Pose Keys' place laid on), picked and dragged with the studio's handle (arrows,
 // planes and centre move it; the rings turn its blade), or typed in. Edits are live (meleetell::data: every humanoid
-// swinging NEW at once), undoable, and saved to quakevr/data/meleetell_keys.txt with the studio's Save (or this
-// section's). Playback: Play OLD, Play NEW, Alternate (OLD then NEW, looping), at 0.25 / 0.5 / 1x, the timeline above
-// scrubbing it; the blade tip's trail (meleeaudit::blade, as vr_meleeaudit_trail) kept per side, OLD orange, NEW green.
-// The times are the game's own (QC VR_AGP_Times -> meleetell::swingTimes, read back through the strike timeline).
+// of the class at once), undoable, and saved to quakevr/data/meleetell_keys.txt with the studio's Save (or this
+// section's). Playback: Play (looping), at 0.25 / 0.5 / 1x, the timeline above scrubbing it; the blade tip's trail
+// (meleeaudit::blade, as vr_meleeaudit_trail). The times are the game's own (QC VR_AGP_Times -> meleetell::swingTimes,
+// the phase multipliers in them, read back through the strike timeline).
 #include "q_types.h"
 #include <stddef.h>
 #include "vr_rigstudio_internal.hpp"
@@ -17,9 +17,9 @@
 #include "vr_progs.hpp"
 #include "vr_meleetell.hpp"
 #include "vr_testkit.hpp"
-#include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
+#include "vr_tunables_api.hpp"
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
@@ -69,14 +69,11 @@ struct Trail
 struct SwingEd
 {
     int   key{KeyNone};
-    int   side{-1}; // Play's: -1 the game's (the cvar, the A/B), 0 OLD, 1 NEW
-    bool  alternate{false};
     bool  trail{true};
     bool  markers{true};
     bool  scroll{false}; // (the test's shots: the window scrolled to the section)
     float lastT{-1.f};
-    int   lastSide{-1};
-    Trail trails[2]; // OLD, NEW
+    Trail trail1; // the blade tip's
     // A drag: the keys as it began
     mt::Set   start{};
     glm::vec3 startAt{0.f};
@@ -91,6 +88,8 @@ struct SwingTest
     int            waited{0};
     testkit::Tally tally;
     glm::vec3      hand[3]{};
+    float          times[4]{}; // (the timeline's at the strike multiplier's 1)
+    float          keptMul{1.f};
     mt::Set        kept{};
 };
 SwingTest stw; // seat-shared: the Rig Studio's test
@@ -248,43 +247,27 @@ void setKey(int wc, int kind, int key, const Frame& f, const glm::vec3& at, cons
     return kind >= 0 && frameOf(f);
 }
 
-void setSide(int side)
+// Play: the subject held in the picked swing from its start, looping.
+void play()
 {
-    ed.side = side;
-    mt::force(st.subject, side);
-}
-
-// Play OLD / NEW / Alternate: the subject held in the picked swing from its start, looping.
-void play(int side, bool alternate)
-{
-    setSide(side);
-    ed.alternate = alternate;
     swingPlay();
     st.swing.loop = true;
     ed.lastT      = -1.f;
 }
 
-// The times the game gives the subject's swing on a side (meleetell::swingTimes, as VR_AGP_Times calls it), before
-// Enemy Melee Speed's slowing: the wind-up (its hold in it), the strike, the recovery.
-void sideTimes(int side, int wc, int kind, float& tw, float& ts, float& tr)
+// The times the game gives the subject's swing (meleetell::swingTimes, as VR_AGP_Times calls it, the phase multipliers
+// in them), before Enemy Melee Speed's slowing: the wind-up (its hold in it), the strike, the recovery.
+void swingTimesOf(int wc, int kind, float& tw, float& ts, float& tr)
 {
-    const bool heavy = wc != mt::classSword;
-    tw               = heavy ? 0.36f : 0.28f;
-    ts               = heavy ? 0.18f : 0.15f;
-    tr               = heavy ? 0.36f : 0.3f;
-    const progs::ServerVm vm; // (the UI's: the server's humanoid focused)
-    const int             was = mt::forcedSide(st.subject);
-    edict_t*              e   = subjectEd();
-    mt::force(st.subject, side);
-    mt::focus(e);
+    tw = ts = 0.f;
+    tr      = wc != mt::classSword ? 0.36f : 0.3f; // (its weight's recovery, as VR_AGP_Times)
     mt::swingTimes(wc, static_cast<float>(kind), tw, ts, tr);
-    mt::force(st.subject, was);
 }
 
 void drawPath(ImDrawList* dl, const Frame& f, int wc, int kind)
 {
-    // (the hand's way through the swing as NEW moves it: guard -> chamber straight, chamber -> arc -> end a Bezier;
-    // the Pose Keys' place blended along)
+    // (the hand's way through the swing as the game moves it: guard -> chamber straight, chamber -> arc -> end a
+    // Bezier; the Pose Keys' place blended along)
     glm::vec3 pts[4];
     for (int i = 0; i < NumKeys; i++)
     {
@@ -314,23 +297,19 @@ void drawPath(ImDrawList* dl, const Frame& f, int wc, int kind)
 
 void drawTrails(ImDrawList* dl)
 {
-    for (int side = 0; side < 2; side++)
+    const za::Vector<glm::vec3>& t = ed.trail1.tips;
+    glm::vec2                    was;
+    bool                         have = false;
+    for (za::SizeT i = 0; i < t.size(); i++)
     {
-        const za::Vector<glm::vec3>& t = ed.trails[side].tips;
-        const glm::vec4 tint = side == 1 ? glm::vec4{0.4f, 1.f, 0.4f, 0.9f} : glm::vec4{1.f, 0.6f, 0.3f, 0.9f};
-        glm::vec2       was;
-        bool            have = false;
-        for (za::SizeT i = 0; i < t.size(); i++)
+        glm::vec2  s;
+        const bool ok = project(t[i], s);
+        if (ok && have)
         {
-            glm::vec2  s;
-            const bool ok = project(t[i], s);
-            if (ok && have)
-            {
-                dl->AddLine(iv(was), iv(s), col(tint), 2.5f);
-            }
-            was  = s;
-            have = ok;
+            dl->AddLine(iv(was), iv(s), col(glm::vec4{0.4f, 1.f, 0.4f, 0.9f}), 2.5f);
         }
+        was  = s;
+        have = ok;
     }
 }
 
@@ -368,7 +347,6 @@ void swingSaved()
 
 void swingClose()
 {
-    mt::force(-1, -1);
     ed = SwingEd{};
 }
 
@@ -378,11 +356,6 @@ void swingServerFrame()
     {
         return;
     }
-    // (the subject respawned or changed: its new edict forced)
-    if (ed.side >= 0 && mt::forcedSide(st.subject) != ed.side)
-    {
-        mt::force(st.subject, ed.side);
-    }
     const Studio::Swing& s = st.swing;
     if (s.heldPose < 0 || !s.timed)
     {
@@ -390,16 +363,11 @@ void swingServerFrame()
         return;
     }
     const bool wrapped = s.playing && ed.lastT >= 0.f && s.t + 1e-4f < ed.lastT;
-    if (wrapped && ed.alternate && ed.side >= 0)
-    {
-        setSide(1 - ed.side); // (Alternate: the other side each time round)
-    }
-    // The blade tip's trail: the side playing now, begun again with each play through
-    const int side = ed.side >= 0 ? ed.side : (vr_agrunt_meleetell.value != 0.f ? 1 : 0);
+    // The blade tip's trail, begun again with each play through
     if (s.playing && ed.trail)
     {
-        Trail& t = ed.trails[side];
-        if (wrapped || ed.lastT < 0.f || side != ed.lastSide)
+        Trail& t = ed.trail1;
+        if (wrapped || ed.lastT < 0.f)
         {
             t.tips.clear();
         }
@@ -409,8 +377,7 @@ void swingServerFrame()
             t.tips.pushBack(tip);
         }
     }
-    ed.lastT    = s.playing ? s.t : ed.lastT;
-    ed.lastSide = side;
+    ed.lastT = s.playing ? s.t : ed.lastT;
 }
 
 void swingDraw(ImDrawList* dl)
@@ -566,46 +533,31 @@ void swingKeysUi()
     const int  wc   = have ? f.wc : mt::classSword;
     ImGui::Text("%s, %s swing%s", mt::className(wc), mt::kindName(kind), have ? "" : " (the subject not posed yet)");
     ImGui::SameLine();
-    ImGui::TextDisabled("%s%s", mt::fileFound() ? "meleetell_keys.txt" : "built-in keys", mt::dirty() ? " (edited)" : "");
+    ImGui::TextDisabled("%s%s",
+                        !mt::fileFound()    ? "meleetell_keys.txt NOT FOUND: placeholders"
+                        : mt::missing() > 0 ? "meleetell_keys.txt (lines missing: placeholders)"
+                                            : "meleetell_keys.txt",
+                        mt::dirty() ? " (edited)" : "");
     helpMarker(
-        "The readable swing's keys (Readable Enemy Swings, vr_agrunt_meleetell: NEW) for the subject's weapon class "
-        "(sword: the swords, the crowbar, the daggers; axe: the axes; hammer: Mjolnir, AD's hammer and mace) and the "
-        "picked swing's direction. Every humanoid of that class swings with them (grunts, enforcers, knights, death "
-        "knights: the class is the weapon's), NEW only: OLD is the old swing exactly. Click a dot (Guard, Chamber: the "
+        "The armed humanoids' swing keys for the subject's weapon class (sword: the swords, the crowbar, the "
+        "daggers; axe: the axes; hammer: Mjolnir, AD's hammer and mace) and the picked swing's direction. Every "
+        "humanoid of that class swings with them (grunts, enforcers, knights, death knights: the class is the "
+        "weapon's). Click a dot (Guard, Chamber: the "
         "held wind-up, Arc: the strike's curve, End: the follow-through) and drag its handle: arrows, planes and "
         "centre move it, the rings turn its blade (the line from the dot). The dots are where the game puts the weapon "
         "hand: the Pose Keys' place is laid on. Ctrl+Z undoes; Save (Ctrl+S, or below) writes "
         "quakevr/data/meleetell_keys.txt and reads it back.");
-    // Play OLD / NEW / Alternate, the speed, the trail
-    const auto sideButton = [&](const char* label, bool on, int side, bool alt)
+    // Play, the speed, the trail
+    if (ImGui::Button("Play"))
     {
-        if (on)
-        {
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4{0.25f, 0.45f, 0.25f, 1.f});
-        }
-        if (ImGui::Button(label))
-        {
-            play(side, alt);
-        }
-        if (on)
-        {
-            ImGui::PopStyleColor();
-        }
-        ImGui::SameLine();
-    };
-    sideButton("Play OLD", ed.side == 0 && !ed.alternate, 0, false);
-    sideButton("Play NEW", ed.side == 1 && !ed.alternate, 1, false);
-    sideButton("Alternate", ed.alternate, 0, true);
-    if (ImGui::Button("Game's"))
-    {
-        setSide(-1);
-        ed.alternate = false;
+        play();
     }
     ImGui::SameLine();
     helpMarker(
-        "Play OLD / Play NEW: the subject swings the picked direction over and over, the old swing or the readable "
-        "one, whatever Readable Enemy Swings says. Alternate: OLD, then NEW, then OLD... Game's: as the setting (and "
-        "the A/B) says. The timeline above scrubs, steps and pauses it; the times are the game's (VR_AGP_Times).");
+        "Play: the subject swings the picked direction over and over. The timeline above scrubs, steps and pauses it; "
+        "the times are the game's (VR_AGP_Times), each phase times its multiplier (Debug > Tunables, Combat > Armed "
+        "Grunts - Readable Swings: Phase x Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery).");
+    ImGui::SameLine();
     ImGui::TextUnformatted("Speed");
     const float speeds[3] = {0.25f, 0.5f, 1.f};
     for (const float v : speeds)
@@ -621,21 +573,23 @@ void swingKeysUi()
     ImGui::SameLine();
     if (ImGui::SmallButton("Clear"))
     {
-        ed.trails[0].tips.clear();
-        ed.trails[1].tips.clear();
+        ed.trail1.tips.clear();
     }
     ImGui::SameLine();
     ImGui::Checkbox("Dots", &ed.markers);
-    float tw0, ts0, tr0, tw1, ts1, tr1;
-    sideTimes(0, wc, kind, tw0, ts0, tr0);
-    sideTimes(1, wc, kind, tw1, ts1, tr1);
-    ImGui::TextDisabled("OLD: wind-up %.2f s, strike %.2f s   NEW: wind-up %.2f s, strike %.2f s", tw0, ts0, tw1, ts1);
-    if (ed.side >= 0)
-    {
-        ImGui::SameLine();
-        ImGui::TextColored(ed.side == 1 ? ImVec4{0.4f, 1.f, 0.4f, 1.f} : ImVec4{1.f, 0.6f, 0.3f, 1.f},
-                           ed.side == 1 ? "NEW" : "OLD");
-    }
+    float tw, ts, tr;
+    swingTimesOf(wc, kind, tw, ts, tr);
+    ImGui::TextDisabled("wind-up %.2f s (its hold in it), strike %.2f s (the blow at %.2f s), recovery %.2f s",
+                        tw,
+                        ts,
+                        tw + mt::strikeTime(mt::blowShare()) * ts,
+                        tr);
+    ImGui::TextDisabled("phase x: wind-up %.2f, hold %.2f, strike %.2f, follow-through %.2f, recovery %.2f",
+                        mt::mul(mt::PhaseWindup),
+                        mt::mul(mt::PhaseHold),
+                        mt::mul(mt::PhaseStrike),
+                        mt::mul(mt::PhaseFollow),
+                        mt::mul(mt::PhaseRecover));
     // The key picked: its numbers
     int pick = ed.key + 1;
     ImGui::SetNextItemWidth(ImGui::GetFontSize() * 7.f);
@@ -673,7 +627,7 @@ void swingKeysUi()
         if (ImGui::Button("Reset Key"))
         {
             pushSwingUndo("swing key reset");
-            const mt::Set& b = mt::builtIn();
+            const mt::Set& b = mt::saved();
             mt::Set&       d = mt::data();
             if (ed.key == KeyGuard)
             {
@@ -699,8 +653,8 @@ void swingKeysUi()
         helpMarker(
             "Place: the dot's place in the humanoid's own frame (x forward, y left, z up; units, before its body's "
             "fit). The Chamber's is where it holds (the wind-up key drawn back), the Arc's and End's raised with the "
-            "target's height as the game does. Blade: the blade's way there. Reset Key: the built-in one (the old "
-            "table's).");
+            "target's height as the game does. Blade: the blade's way there. Reset Key: the key as last loaded or "
+            "saved.");
     }
     if (ImGui::Button("Save Swing Keys"))
     {
@@ -738,9 +692,9 @@ void swingKeysUi()
 }
 
 // vr_rigstudio_test_swing (the studio open on a grunt with a sword: vr_rigstudio monster_vr_grunt 13): the timeline's
-// times are meleetell's (OLD and NEW), an edit of the chamber moves the drawn hand on NEW and not on OLD, undo puts it
-// back, the chamber's dot is where the hand holds, Alternate swaps OLD and NEW each time round and leaves both trails.
-// Ends `rigstudio swing: N passed, M failed`.
+// times are meleetell's, an edit of the chamber moves the drawn hand, undo puts it back, the chamber's dot is where the
+// hand holds, the Strike multiplier at 2 lengthens the timeline's strike alone (twice to the blow), Play leaves a
+// trail. Ends `rigstudio swing: N passed, M failed`.
 namespace
 {
 void testSwing_f()
@@ -803,7 +757,7 @@ void swingTestTick()
     Frame f;
     switch (stw.step)
     {
-        case 0: // NEW, the overhead swing held by Play
+        case 0: // the overhead swing held by Play
             if (st.subject <= 0 || st.subjKind < 0 || st.subjClass < 0 || st.note.ent != st.subject)
             {
                 break;
@@ -822,20 +776,20 @@ void swingTestTick()
             frameSelection();
             snapView(3, false);
             t.check(pickedKind() == 0, name, va("the overhead swing picked (class %d)", st.pdClass));
-            play(1, false);
+            play();
             st.swing.speed = 1.f;
             next();
             break;
-        case 1: // its times: meleetell's (NEW)
+        case 1: // its times: meleetell's
             if (s.timed && s.heldPose == agpose::Overhead && stw.waited > 4 && frameOf(f))
             {
                 float tw, ts, tr;
-                sideTimes(1, f.wc, 0, tw, ts, tr);
+                swingTimesOf(f.wc, 0, tw, ts, tr);
                 const float sp = s.times[0] > 0.f ? tw / s.times[0] : 0.f; // (Enemy Melee Speed's slowing)
                 t.check(sp > 0.05f && sp <= 1.0001f && za::fabs(ts / s.times[1] - sp) < 1e-3f &&
                             za::fabs(tr / s.times[3] - sp) < 1e-3f,
                         name,
-                        va("NEW's times are meleetell's: %.3f %.3f %.3f (want %.3f %.3f %.3f at %.2fx)",
+                        va("the times are meleetell's: %.3f %.3f %.3f (want %.3f %.3f %.3f at %.2fx)",
                            s.times[0],
                            s.times[1],
                            s.times[3],
@@ -894,12 +848,12 @@ void swingTestTick()
                 next();
             }
             break;
-        case 3: // the hand moved up with it (NEW: the data file's keys live)
+        case 3: // the hand moved up with it (the data file's keys live)
             if (stw.waited == 14)
             {
                 const float up  = noteGoal().z - stw.hand[0].z;
                 const float upH = noteHand().z - stw.hand[1].z;
-                t.check(up > 2.f, name, va("NEW: the edit moves the weapon's goal up %.2f units (the hand %.2f)", up, upH));
+                t.check(up > 2.f, name, va("the edit moves the weapon's goal up %.2f units (the hand %.2f)", up, upH));
                 undo();
                 t.check(mt::same(mt::data(), stw.kept), name, "undo: the keys as they were");
                 next();
@@ -910,58 +864,48 @@ void swingTestTick()
             {
                 const float d = glm::length(noteGoal() - stw.hand[0]);
                 t.check(d < 0.5f, name, va("undone: the weapon's goal back (%.2f units)", d));
-                play(0, false); // OLD
+                for (int i = 0; i < 4; i++)
+                {
+                    stw.times[i] = s.times[i];
+                }
+                stw.keptMul = vr_agrunt_tell_mul_strike.value;
+                tunableSet(tunableIndex("vr_agrunt_tell_mul_strike"), "2");
+                ed.trail1.tips.clear();
+                play();
                 next();
             }
             break;
-        case 5: // OLD: the old times, the file's edit not seen
-            if (s.timed && stw.waited > 20 && frameOf(f))
+        case 5: // the Strike multiplier at 2: the timeline's strike to the blow twice, the rest as they were
+            if (s.timed && stw.waited > 20 && za::fabs(s.times[1] - stw.times[1]) > 1e-4f)
             {
-                float tw, ts, tr;
-                sideTimes(0, f.wc, 0, tw, ts, tr);
-                const float sp = s.times[0] > 0.f ? tw / s.times[0] : 0.f;
-                t.check(za::fabs(tw - 0.28f) < 1e-6f && za::fabs(ts - 0.15f) < 1e-6f && sp > 0.05f &&
-                            za::fabs(ts / s.times[1] - sp) < 1e-3f,
+                const float h = mt::blowShare(), f1 = mt::strikeTime(h);
+                const float blow0 = stw.times[1] * h, blow1 = s.times[1] * f1;
+                t.check(za::fabs(blow1 - 2.f * blow0) < 2e-3f &&
+                            za::fabs((s.times[1] - blow1) - (stw.times[1] - blow0)) < 2e-3f &&
+                            za::fabs(s.times[0] - stw.times[0]) < 1e-4f && za::fabs(s.times[3] - stw.times[3]) < 1e-4f,
                         name,
-                        va("OLD's times are the old swing's: %.3f %.3f", s.times[0], s.times[1]));
-                strikeSetTime(s.times[0] - 0.01f);
+                        va("strike x2: the timeline's blow %.3f s into the strike (was %.3f), its follow-through %.3f "
+                           "(was %.3f), the wind-up %.3f and recovery %.3f as they were",
+                           blow1,
+                           blow0,
+                           s.times[1] - blow1,
+                           stw.times[1] - blow0,
+                           s.times[0],
+                           s.times[3]));
+                tunableSet(tunableIndex("vr_agrunt_tell_mul_strike"), va("%g", static_cast<double>(stw.keptMul)));
                 next();
             }
             break;
-        case 6:
-            if (stw.waited == 14)
+        case 6: // Play: round twice, its trail
+            if (stw.waited > 1 && s.timed && ed.trail1.tips.size() > 10)
             {
-                stw.hand[0] = noteGoal();
-                pushSwingUndo("test: chamber up (OLD)");
-                mt::data().swing[mt::classSword][0].w.z += 6.f;
-                mt::touched();
-                next();
-            }
-            break;
-        case 7:
-            if (stw.waited == 14)
-            {
-                const float d = glm::length(noteGoal() - stw.hand[0]);
-                t.check(d < 0.05f, name, va("OLD: the edit not seen (%.3f units)", d));
-                undo();
-                ed.trails[0].tips.clear();
-                ed.trails[1].tips.clear();
-                play(0, true); // Alternate
-                next();
-            }
-            break;
-        case 8: // Alternate: round twice, both trails
-            if (stw.waited > 1 && s.timed && ed.trails[0].tips.size() > 10 && ed.trails[1].tips.size() > 10 && ed.side == 0)
-            {
-                t.check(true, name, "Alternate: OLD and NEW in turn, each with its trail");
-                Con_Printf("rigstudio swing: trails OLD %d, NEW %d points\n",
-                           static_cast<int>(ed.trails[0].tips.size()),
-                           static_cast<int>(ed.trails[1].tips.size()));
+                t.check(true, name, "Play: the swing loops with its trail");
+                Con_Printf("rigstudio swing: trail %d points\n", static_cast<int>(ed.trail1.tips.size()));
                 s.speed = 0.5f;
                 next();
             }
             break;
-        case 9: // (held a moment for a screenshot: both trails, the key unpicked)
+        case 7: // (held a moment for a screenshot: the trail, the key unpicked)
             if (stw.waited == 30)
             {
                 ed.key = KeyNone;
@@ -973,9 +917,7 @@ void swingTestTick()
             }
             break;
         default:
-            setSide(-1);
-            ed.alternate = false;
-            s.playing    = false;
+            s.playing = false;
             t.check(mt::same(mt::data(), stw.kept), name, "the keys left as they were");
             stw.on = false;
             t.verdict(name);
