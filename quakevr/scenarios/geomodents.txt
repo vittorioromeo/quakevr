@@ -1,0 +1,8 @@
+# geomodents: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: static wall entities
+map e1m6
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Rocket a func_wall that never moves: it craters like the walls around it.

@@ -1,0 +1,8 @@
+# geomodwater: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: blast a pool's wall under the water
+map e1m1
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Blast a pool's wall under the water: the crater floods with a splash; you can swim in it.
