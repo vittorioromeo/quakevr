@@ -29,6 +29,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors_frac.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_held.hpp"
 #include "vr_random.hpp"
@@ -1305,9 +1306,14 @@ float bitDensity(const edict_t* ent)
     frac::Recipe r;
     char         tex[16];
     const float  k = isBit(ent) && frac::parse(PR_GetString(ent->v.model), r) && frac::mainTextureOf(r.sub, tex)
-                         ? materialDensity(blastcarve::materialOf(tex))
+                         ? textureDensity(tex)
                          : 1.5f;
     return bodyDensity() * k;
+}
+
+float textureDensity(const char* texture)
+{
+    return materialDensity(blastcarve::materialOf(texture)) * za::max(geomodtex::marksOf(texture).weight, 0.05f);
 }
 
 int leafOf(const edict_t* ent)

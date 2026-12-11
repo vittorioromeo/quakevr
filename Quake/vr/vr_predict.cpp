@@ -48,6 +48,7 @@
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
 #include "cvars/vr_cvars_prone.hpp"
+#include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_hull.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geom.hpp"
@@ -63,6 +64,7 @@
 #include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 
 
 extern "C" void VR_PortalClientCross(edict_t* ent); // vr_portals_gates.cpp
@@ -71,6 +73,15 @@ namespace qvr::predict
 {
 namespace
 {
+
+// (climbmomentum, vr_climb_push) The water climb's push rules: the hands that may push down on the edge (`hands`, bit 0
+// the off hand; 0: off) and how (the server's tuning, the replay's alike).
+void pushRules(pmove::Rules& r, int hands)
+{
+    r.pushHands = hands & 3;
+    r.pushSpeed = za::max(0.f, vr_climbpush_speed.value);
+    r.pushTouch = za::max(0.f, vr_climbpush_water_touch.value);
+}
 
 constexpr int   maxQueued  = 32;    // moves a server frame runs at most (a burst after a stall: the oldest dropped)
 constexpr float moveMost   = 0.1f;  // a move's time at most, seconds
@@ -1580,6 +1591,14 @@ void parseState()
         hang.on       = true;
         const int hb  = MSG_ReadByte();
         hang.slipping = (hb & 16) != 0;
+        if (hb & 128) // (climbmomentum: a push's hold)
+        {
+            const int sb          = MSG_ReadByte();
+            hang.grips[0].support = (sb & 1) != 0;
+            hang.grips[1].support = (sb & 2) != 0;
+            hang.grips[0].pushZ   = MSG_ReadFloat();
+            hang.grips[1].pushZ   = MSG_ReadFloat();
+        }
         for (int k = 0; k < 2; k++)
         {
             pmove::HangGrip& g = hang.grips[k];
@@ -1636,6 +1655,8 @@ void parseState()
         take.tired             = (tb & 4) != 0;
         take.busy[0]           = (tb & 8) != 0;
         take.busy[1]           = (tb & 16) != 0;
+        take.pushHands[0]      = (tb & 32) != 0; // (climbmomentum: the hands that may push down on a top)
+        take.pushHands[1]      = (tb & 64) != 0;
         take.holster[0]        = static_cast<unsigned>(MSG_ReadLong());
         take.holster[1]        = static_cast<unsigned>(MSG_ReadLong());
         for (float* f :
@@ -1742,8 +1763,9 @@ void parseState()
     seatPredict().cp.staminaLeft = wjStamina;
     seatPredict().cp.walkLeft    = walkLeft;
     seatPredict().cp.slideN += sl.on ? 1 : 0;
-    r.waterClimb              = (climbBits & 1) != 0;
-    r.climbHands              = (climbBits >> 1) & 3;
+    r.waterClimb = (climbBits & 1) != 0;
+    r.climbHands = (climbBits >> 1) & 3;
+    pushRules(r, take.enabled ? (take.pushHands[0] ? 1 : 0) | (take.pushHands[1] ? 2 : 0) : 0);
     seatPredict().cp.have     = true;
     seatPredict().cp.crawl[0] = crawl[0];
     seatPredict().cp.crawl[1] = crawl[1];
@@ -1986,6 +2008,7 @@ int waterClimbFrame(edict_t* ent, int hands)
     r.minsZ         = ent->v.mins[2];
     r.waterClimb    = true;
     r.climbHands    = hands & 3;
+    pushRules(r, climb::pushHands(ent));
     EdictBody b{ent};
     if (!pmove::waterClimbTry(b, in, r))
     {
@@ -2233,6 +2256,7 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
     const int wc = static_cast<int>(progs::fieldFloatOr(ent, progs::fields().vr_movewaterclimb, 0.f));
     r.waterClimb = (wc & 1) != 0;
     r.climbHands = r.waterClimb ? (wc >> 1) & 3 : 0;
+    qvr::predict::pushRules(r, r.waterClimb ? qvr::climb::pushHands(const_cast<edict_t*>(ent)) : 0); // (his replay: the take block's)
     pmove::Mantle mantle;
     const bool    mantling = climb::mantlePath(ent, mantle); // (B8h: the mantle's way, run by his moves)
     pmove::Hang   hang;
@@ -2741,7 +2765,15 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
             hb |= (hang.grips[k].active ? 1 << (k * 2) : 0) | (hang.grips[k].light ? 2 << (k * 2) : 0) |
                   (hang.grips[k].missed ? 32 << k : 0);
         }
-        MSG_WriteByte(msg, hb);
+        // (climbmomentum: a push's hold, bit 128, then which hands' and how high each lets go)
+        const bool support = hang.grips[0].support || hang.grips[1].support;
+        MSG_WriteByte(msg, hb | (support ? 128 : 0));
+        if (support)
+        {
+            MSG_WriteByte(msg, (hang.grips[0].support ? 1 : 0) | (hang.grips[1].support ? 2 : 0));
+            MSG_WriteFloat(msg, hang.grips[0].pushZ);
+            MSG_WriteFloat(msg, hang.grips[1].pushZ);
+        }
         for (const pmove::HangGrip& g : hang.grips)
         {
             for (const float* v : {g.hold, g.lastRel})
@@ -2789,7 +2821,8 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         // (B8j part 2: his replay takes holds as his moves do on the server, on these)
         MSG_WriteByte(msg,
                       (takeMem.pressedLast[0] ? 1 : 0) | (takeMem.pressedLast[1] ? 2 : 0) | (take.tired ? 4 : 0) |
-                          (take.busy[0] ? 8 : 0) | (take.busy[1] ? 16 : 0));
+                          (take.busy[0] ? 8 : 0) | (take.busy[1] ? 16 : 0) | (take.pushHands[0] ? 32 : 0) |
+                          (take.pushHands[1] ? 64 : 0));
         MSG_WriteLong(msg, static_cast<int>(take.holster[0]));
         MSG_WriteLong(msg, static_cast<int>(take.holster[1]));
         for (const float f :

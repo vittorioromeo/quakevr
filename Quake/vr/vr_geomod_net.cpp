@@ -835,10 +835,7 @@ void throwRubble(const Rubble& r)
     {
         return;
     }
-    const int count = static_cast<int>(
-        za::clamp(static_cast<double>(r.radius) / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) +
-        0.5);
-    rubble::spawn(r.texture, r.at, r.normal, r.radius, count, r.seed);
+    rubble::spawn(r.texture, r.at, r.normal, r.radius, rubble::countFor(r.texture, r.radius), r.seed);
 }
 
 void ask(za::U32 seq)

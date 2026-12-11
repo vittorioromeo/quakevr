@@ -263,6 +263,7 @@ QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an u
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
+QVR_TUNABLE(vr_geomod_insides_force, "") // ... every wall's inside this one (metal wood stone brick concrete rock, or a map texture's name; empty: the rules, quakevr/data/geomod_insides.txt); read at each map's load: a test aid (insidesgrunge's contact sheets)
 
 // Body > Body
 QVR_TUNABLE(vr_death_view_turn_speed, "30") // ... at most this fast (degrees a second)
@@ -288,6 +289,10 @@ QVR_TUNABLE(vr_torso_deadzone, "8") // degrees the estimate must be off before t
 QVR_TUNABLE(vr_torso_speed, "12") // how quickly it turns then (1/s; 0: at once)
 QVR_TUNABLE(vr_gear_anchor_deadzone, "45") // Equipment Anchor Headset (vr_gear_anchor 1): degrees the head must turn from the holsters' yaw before they follow (then all the way; a glance less than this leaves them be)
 QVR_TUNABLE(vr_gear_anchor_speed, "4") // how quickly they follow then (1/s; 0: at once)
+QVR_TUNABLE(vr_gear_swim_upright_share, "1") // (swimpouch, vr_gear_swim_upright) the share of the swimming tilt the holsters and pouches ignore (0 .. 1; 1: they stay on the real upright belt, 0: they ride the tilted drawn trunk)
+QVR_TUNABLE(vr_gear_swim_upright_in, "0.25") // seconds the gear takes to come upright as the swimming tilt starts (0: at once; the tilt itself takes vr_body_swim_tilt_time)
+QVR_TUNABLE(vr_gear_swim_upright_out, "0.25") // seconds it takes to go back onto the drawn trunk once another pose (a mantle, lying down, a slide) takes the tilt over (0: at once)
+QVR_TUNABLE(vr_gear_swim_upright_legs, "1") // the share of the swimming legs' kick left out of the hip holsters' and the pouch's leg follow while upright (0 .. 1; 1: the real belt does not kick)
 QVR_TUNABLE(vr_torso_neck_max, "70") // degrees the head turns from the torso at most: past it the torso turns with the head at once
 QVR_TUNABLE(vr_arm_catchup_time, "0.1") // ladderpose (his note 2026-12-07: "smooth any jump over a small period of time"): a drawn elbow that would jump round its arm (past the wrist's own move) catches up with the solved one over about this many seconds instead of in a frame (vr_avatar.cpp catchUpElbow; vr_body_elbow_catchup 0 turns it off); 0: no catch-up
 QVR_TUNABLE(vr_arm_free_speed, "3.75") // ladderpose: metres a second a drawn elbow may move round its arm (past the wrist's own move) with no catch-up at all: normal motion stays as solved (vr_avatar.cpp catchUpElbow)
@@ -3976,6 +3981,17 @@ QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must s
 QVR_TUNABLE(vr_flat_hdr_emissive, "0") // flathdr: HDR output's emissive boost: the brightest of the scene (lamps, fullbrights past the knee, flashes, explosions) brightened by up to this share (0: none, the SDR picture's colours; 0.5 washed lit textures out: ROUND28 "flathdr2"; the HUD and menus never)
 QVR_TUNABLE(vr_flat_hdr_gamma, "2.2") // flathdr: HDR output's decoding of Quake's gamma-encoded colours into linear light (the SDR screen's own gamma)
 QVR_TUNABLE(vr_flat_hdr_whiten, "0") // flathdr: HDR output: the brightest turned whiter as they near the screen's peak, up to this share of the way to white, on top of the tone curve's own whitening past the peak (the SDR curve's) (0: none; 0.5 washed lit textures out: ROUND28 "flathdr2")
+QVR_TUNABLE(vr_drill_damage, "160") // drillgun: Damage a second the drill's spinning bit deals what it grinds (the chainsaw's chain: vr_chainsaw_damage 120).
+QVR_TUNABLE(vr_drill_push, "220") // drillgun: Units a second of speed a second the spinning bit shoves what it grinds along its axis.
+QVR_TUNABLE(vr_drill_bind_health, "200") // drillgun: A foe of this much full health or more binds the bit a moment (the shambler, the fiend; 0: every foe).
+QVR_TUNABLE(vr_drill_bind_time, "0.35") // drillgun: Seconds the bit stalls bound in a tough foe (no damage, a jolt, the motor straining).
+QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is ground (the tip pressed on it).
+QVR_TUNABLE(vr_drill_bore_rate, "14") // drillgun: Units a second the bit bores into a wall (vr_geomod on).
+QVR_TUNABLE(vr_drill_bore_step, "3") // drillgun: Each carve bores this much deeper (bigger: fewer, coarser carves).
+QVR_TUNABLE(vr_drill_bore_scale, "1.5") // drillgun: The holes' radius times the bit's steps' own (1: the bit's size as drawn; 1.5: a little larger, for destruction).
+QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
+QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
+QVR_TUNABLE(vr_drill_debris, "8") // drillgun: Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks).
 // Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
 // a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
 // by the run's setting (rare, common, extreme) and the skill (easy .. nightmare). Quake/game/vr_run_promote.cpp.
@@ -3991,3 +4007,18 @@ QVR_TUNABLE(vr_promote_extreme_easy, "0.35")
 QVR_TUNABLE(vr_promote_extreme_normal, "0.45")
 QVR_TUNABLE(vr_promote_extreme_hard, "0.55")
 QVR_TUNABLE(vr_promote_extreme_nightmare, "0.65")
+
+// Movement > Climbing: Momentum and Push (climbmomentum, a player's note 2026-12-11: "pulling yourself up doesn't
+// transfer momentum"; "stick weapon-filled hands out over a ledge and launch up"; vr_climb_momentum, vr_climb_push)
+QVR_TUNABLE(vr_climbfling_window, "0.15") // seconds: letting go of a ledge keeps the body's fastest pull up within this long before (its peak: a pull slowing as the hands open still flings at its speed)
+QVR_TUNABLE(vr_climbfling_scale, "1") // that pull's share kept sideways and down (1: the body's own speed)
+QVR_TUNABLE(vr_climbfling_up, "2") // and its share kept up (a sling: more than the body speed; 2 of a 4 m/s pull flings about 210 units/s, 27 units up)
+QVR_TUNABLE(vr_climbfling_max_up, "300") // units/s: the fling up at most (a jump's 270; the old fling's 150)
+QVR_TUNABLE(vr_climbfling_max, "360") // units/s: the fling at most, all ways (the old fling's 200)
+QVR_TUNABLE(vr_climbpush_speed, "0.3") // m/s: a hand (or its weapon) coming down at least this fast onto a ledge's top, or the water's edge, pushes on it (slower: resting on it does nothing)
+QVR_TUNABLE(vr_climbpush_low, "36") // units: a top pushed on is at most this far under the eyes (the waist's height; lower, the arms can't lift him)
+QVR_TUNABLE(vr_climbpush_high, "2") // units: and at most this far over them (higher: no push down, only a grip)
+QVR_TUNABLE(vr_climbpush_reach, "6") // units: a pushing hand finds the top this much further than a grip does (Grab Leniency's reach and this: a weapon held over it by its own shape)
+QVR_TUNABLE(vr_climbpush_lift, "3") // units: the hand (the controller) risen this far over the top it pushes on lets go of it
+QVR_TUNABLE(vr_climbpush_items, "3") // what a pushing hand may hold: 1 nothing, 2 a weapon, 4 anything else (a carried thing, a force grab), added up
+QVR_TUNABLE(vr_climbpush_water_touch, "6") // units: swimming, a hand at most this far over the edge's top (or in it) pushes on it to climb out

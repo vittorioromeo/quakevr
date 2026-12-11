@@ -318,6 +318,11 @@ QVR_CYCLE(vr_gear_anchor,
           "drawn as before either way.",
           {0.f, "Body"},
           {1.f, "Headset"})
+QVR_TOGGLE(vr_gear_swim_upright,
+           "Gear Upright Under Water",
+           "Swimming, your drawn body tilts forward. On: the holsters and the ammo pouch stay where your real, upright "
+           "belt and chest are, so your hand finds them where it does on land. Off: they ride the tilted drawn body "
+           "(behind your real hips while you swim). Equipment Anchor Headset keeps them on the headset either way.")
 QVR_TOGGLE(vr_body_anchors,
            "Anchors Follow Body",
            "Holsters, the virtual stock and hand collisions follow the body's lean and crouch.")
@@ -6184,6 +6189,15 @@ QVR_SLIDER_BYNAME(vr_roomscale_jump_threshold, "Jump Threshold", 0.3f, 2.f, 0.05
 // vr_menu_pages.inc: pageClimbing
 QVR_SLIDER_BYNAME(vr_climb_min_height, "Lowest Ledge", 0.f, 64.f, 2.f, "%.0f units", ext(), "How far above your feet a ledge must be to grab it.")
 QVR_SLIDER_BYNAME(vr_climb_fling, "Ledge Fling", 0.f, 2.f, 0.1f, "%.1f", ext(), "How much letting go of a ledge flings you with your hands' motion.")
+QVR_TOGGLE_BYNAME(vr_climb_momentum,
+                  "Climbing Momentum",
+                  "Letting go of a ledge mid-pull keeps your pull's speed: pull hard and let go to sling yourself up "
+                  "(Debug > Tunables > Movement > Climbing - Momentum and Push). Off: the old, gentle fling.")
+QVR_TOGGLE_BYNAME(vr_climb_push,
+                  "Push Up onto Ledges",
+                  "A hand, or a weapon in it, pushed down onto a ledge's top near your chest holds it without the grip: "
+                  "push down to lift yourself and climb over. Pushed down on the water's edge, it climbs you out. Off: "
+                  "only an empty gripping hand climbs.")
 QVR_SLIDER_BYNAME(
     vr_climb_blast_letgo,
     "Blasts Knock You Off",

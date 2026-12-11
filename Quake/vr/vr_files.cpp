@@ -185,6 +185,22 @@ bool isFile(const char* path)
     return Sys_FileType(path) == FS_ENT_FILE;
 }
 
+const char* quakevrWritePath(const char* name, char* out, const za::SizeT size)
+{
+    for (int i = com_numbasedirs - 1; i >= 0; i--)
+    {
+        char dir[MAX_OSPATH];
+        q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
+        if (isDirectory(dir) || i == 0)
+        {
+            q_snprintf(out, size, "%s/%s", dir, name);
+            return out;
+        }
+    }
+    q_snprintf(out, size, "quakevr/%s", name);
+    return out;
+}
+
 bool remove(const char* path)
 {
     if (isDirectory(path))

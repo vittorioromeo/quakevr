@@ -9,6 +9,7 @@
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "vr_files.hpp"
 #include "vr_blastkinds.hpp"
+#include "vr_geomodtex.hpp"
 
 namespace qvr::blastcarve
 {
@@ -145,6 +146,12 @@ const char* materialName(Material m)
 }
 
 Material materialOf(const char* texture)
+{
+    const int marked = geomodtex::marksOf(texture).material;
+    return marked >= 0 && marked < static_cast<int>(Material::Count) ? static_cast<Material>(marked) : namedMaterial(texture);
+}
+
+Material namedMaterial(const char* texture)
 {
     if (!texture || !*texture)
     {

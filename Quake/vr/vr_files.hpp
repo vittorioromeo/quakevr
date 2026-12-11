@@ -101,6 +101,11 @@ bool createDirectories(const char* path);
 [[nodiscard]] bool isDirectory(const char* path); // (std::filesystem::is_directory)
 [[nodiscard]] bool isFile(const char* path);      // (std::filesystem::is_regular_file)
 
+// Where Quake VR's own file `name` (relative to quakevr/: a data file, the grass's marks, a studio's file) is written:
+// quakevr/ in the last base folder that has one (the file the game reads is the one written), else the first base
+// folder's. Kept in `out` (`size` bytes; MAX_OSPATH), which it returns.
+const char* quakevrWritePath(const char* name, char* out, za::SizeT size);
+
 bool remove(const char* path);    // a file or an empty directory (std::filesystem::remove); true: it was removed
 bool removeAll(const char* path); // a file, or a directory and all it holds (std::filesystem::remove_all)
 bool rename(const char* from, const char* to); // `to` replaced when it is there (std::filesystem::rename)

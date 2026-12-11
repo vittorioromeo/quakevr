@@ -380,21 +380,9 @@ const char* marksName()
     return vr_grass_marks_file.string && vr_grass_marks_file.string[0] ? vr_grass_marks_file.string : "grass_textures.txt";
 }
 
-// Where a file of quakevr/ is written: quakevr/ in the last base folder that has one (as vr_humlook.cpp's).
 const char* marksWritePath()
 {
-    for (int i = com_numbasedirs - 1; i >= 0; i--)
-    {
-        char dir[MAX_OSPATH];
-        q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
-        if (files::isDirectory(dir) || i == 0)
-        {
-            q_snprintf(marks.pathText, sizeof(marks.pathText), "%s/%s", dir, marksName());
-            return marks.pathText;
-        }
-    }
-    q_snprintf(marks.pathText, sizeof(marks.pathText), "quakevr/%s", marksName());
-    return marks.pathText;
+    return files::quakevrWritePath(marksName(), marks.pathText, sizeof(marks.pathText));
 }
 
 const TextureMark* findMark(const char* texName)

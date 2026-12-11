@@ -44,6 +44,7 @@ vr_ammo_pouch_mags_max|0|Options - Body and Equipment|Magazines Shown in the Pou
 @page|0|Holster Calibration||Options > Holster Calibration
 |0|Holster Calibration|Holster Setup (drag and drop)|Options > Holster Calibration > Holster Setup (drag and drop)
 vr_gear_anchor|0|Holster Calibration|Equipment Anchor|Options > Holster Calibration > Equipment Anchor
+vr_gear_swim_upright|0|Holster Calibration|Gear Upright Under Water|Options > Holster Calibration > Gear Upright Under Water
 vr_menu_holster_hip_x|0|Holster Calibration|Hip Holsters Forward|Options > Holster Calibration > Hip Holsters Forward
 vr_menu_holster_hip_y|0|Holster Calibration|Hip Holsters Inward|Options > Holster Calibration > Hip Holsters Inward
 vr_menu_holster_hip_z|0|Holster Calibration|Hip Holsters Up|Options > Holster Calibration > Hip Holsters Up
@@ -120,7 +121,6 @@ vr_foegrab|0|Options - Gameplay|Holding Enemies|Options > Gameplay > Holding Ene
 vr_foegrab_ragdoll|0|Options - Gameplay|Grab Limbs as Ragdolls|Options > Gameplay > Grab Limbs as Ragdolls
 vr_embed|0|Options - Gameplay|Embedded Blades|Options > Gameplay > Embedded Blades
 vr_embed_hold_strength|0|Options - Gameplay|Blade Hold Strength|Options > Gameplay > Blade Hold Strength
-vr_embed_keepblade|0|Options - Gameplay|Slashes Never Lodge|Options > Gameplay > Slashes Never Lodge
 vr_parry|0|Options - Gameplay|Parry|Options > Gameplay > Parry
 vr_bash|0|Options - Gameplay|Bash|Options > Gameplay > Bash
 vr_parry_stamina|0|Options - Gameplay|Parry Stamina|Options > Gameplay > Parry Stamina
@@ -974,7 +974,6 @@ vr_headbutt_speed|1|Melee|Headbutt Speed|Advanced Settings > Combat > Melee > He
 @page|1|Embedded Blades||Advanced Settings > Combat > Embedded Blades
 vr_embed|1|Embedded Blades|Embedded Blades|Advanced Settings > Combat > Embedded Blades > Embedded Blades
 vr_embed_hold_strength|1|Embedded Blades|Blade Hold Strength|Advanced Settings > Combat > Embedded Blades > Blade Hold Strength
-vr_embed_keepblade|1|Embedded Blades|Slashes Never Lodge|Advanced Settings > Combat > Embedded Blades > Slashes Never Lodge
 |1|Embedded Blades|Reset This Page|Advanced Settings > Combat > Embedded Blades > Reset This Page
 @page|1|Parry and Bash||Advanced Settings > Combat > Parry and Bash
 vr_parry|1|Parry and Bash|Parry|Advanced Settings > Combat > Parry and Bash > Parry
@@ -1692,6 +1691,8 @@ vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Move
 @page|1|Climbing||Advanced Settings > Movement > Climbing
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
+vr_climb_momentum|1|Climbing|Climbing Momentum|Advanced Settings > Movement > Climbing > Climbing Momentum
+vr_climb_push|1|Climbing|Push Up onto Ledges|Advanced Settings > Movement > Climbing > Push Up onto Ledges
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
 vr_climb_leniency|1|Climbing|Grab Leniency|Advanced Settings > Movement > Climbing > Grab Leniency
 vr_climb_leniency_air|1|Climbing|Mid-Air Leniency|Advanced Settings > Movement > Climbing > Mid-Air Leniency
@@ -3105,6 +3106,10 @@ vr_torso_deadzone|2|Tunables|Turn Deadzone|Advanced Settings > Debug > Tunables 
 vr_torso_speed|2|Tunables|Turn Speed|Advanced Settings > Debug > Tunables > Turn Speed
 vr_gear_anchor_deadzone|2|Tunables|Headset Gear Deadzone|Advanced Settings > Debug > Tunables > Headset Gear Deadzone
 vr_gear_anchor_speed|2|Tunables|Headset Gear Follow Speed|Advanced Settings > Debug > Tunables > Headset Gear Follow Speed
+vr_gear_swim_upright_share|2|Tunables|Swim Gear Upright Share|Advanced Settings > Debug > Tunables > Swim Gear Upright Share
+vr_gear_swim_upright_in|2|Tunables|Swim Gear Upright In|Advanced Settings > Debug > Tunables > Swim Gear Upright In
+vr_gear_swim_upright_out|2|Tunables|Swim Gear Upright Out|Advanced Settings > Debug > Tunables > Swim Gear Upright Out
+vr_gear_swim_upright_legs|2|Tunables|Swim Gear Ignores Kick|Advanced Settings > Debug > Tunables > Swim Gear Ignores Kick
 vr_torso_neck_max|2|Tunables|Neck Turn|Advanced Settings > Debug > Tunables > Neck Turn
 vr_arm_catchup_time|2|Tunables|Elbow Catch-Up Time|Advanced Settings > Debug > Tunables > Elbow Catch-Up Time
 vr_arm_free_speed|2|Tunables|Elbow Free Speed|Advanced Settings > Debug > Tunables > Elbow Free Speed
@@ -5709,8 +5714,6 @@ vr_embed_sag_most|2|Tunables|Sag: Most|Advanced Settings > Debug > Tunables > Sa
 vr_embed_stab_speed|2|Tunables|Stab: Least Speed|Advanced Settings > Debug > Tunables > Stab: Least Speed
 vr_embed_stab_angle|2|Tunables|Stab: Most Off Its Line|Advanced Settings > Debug > Tunables > Stab: Most Off Its Line
 vr_embed_stab_tip|2|Tunables|Stab: Point Length|Advanced Settings > Debug > Tunables > Stab: Point Length
-vr_embed_stab_along|2|Tunables|Stab: Tip Along Blade|Advanced Settings > Debug > Tunables > Stab: Tip Along Blade
-vr_embed_stab_thrust|2|Tunables|Stab: Hand Thrust|Advanced Settings > Debug > Tunables > Stab: Hand Thrust
 vr_embed_sword_depth_min|2|Tunables|Depth at Least Speed|Advanced Settings > Debug > Tunables > Depth at Least Speed
 vr_embed_sword_depth_max|2|Tunables|Depth at Full Speed|Advanced Settings > Debug > Tunables > Depth at Full Speed
 vr_embed_sword_depth_speed|2|Tunables|Full Depth Speed|Advanced Settings > Debug > Tunables > Full Depth Speed
@@ -5820,7 +5823,6 @@ vr_embed_ragdoll_smooth_max_deg|2|Tunables|Hold: Smoothing Most Turn|Advanced Se
 vr_embed_arm_stretch|2|Tunables|Hold: Arm Stretch|Advanced Settings > Debug > Tunables > Hold: Arm Stretch
 vr_embed_arm_stretch_ease|2|Tunables|Hold: Arm Stretch Ease|Advanced Settings > Debug > Tunables > Hold: Arm Stretch Ease
 vr_embed_arm_letgo|2|Tunables|Hold: Let Go Past|Advanced Settings > Debug > Tunables > Hold: Let Go Past
-vr_embed_followthrough_time|2|Tunables|Hold: Follow-Through Gives Back|Advanced Settings > Debug > Tunables > Hold: Follow-Through Gives Back
 vr_embed_handle_free|2|Tunables|Hold: Free Stuck Handles|Advanced Settings > Debug > Tunables > Hold: Free Stuck Handles
 vr_embed_tether_far|2|Tunables|Tether: Dead Body|Advanced Settings > Debug > Tunables > Tether: Dead Body
 vr_drips_rate|2|Tunables|Water Drips: Rate|Advanced Settings > Debug > Tunables > Water Drips: Rate
@@ -6432,6 +6434,17 @@ vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > 
 vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
 vr_flat_hdr_gamma|2|Tunables|Decode Gamma|Advanced Settings > Debug > Tunables > Decode Gamma
 vr_flat_hdr_whiten|2|Tunables|Highlight Whitening|Advanced Settings > Debug > Tunables > Highlight Whitening
+vr_drill_damage|2|Tunables|Damage|Advanced Settings > Debug > Tunables > Damage
+vr_drill_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
+vr_drill_bind_health|2|Tunables|Binds From Health|Advanced Settings > Debug > Tunables > Binds From Health
+vr_drill_bind_time|2|Tunables|Bind Time|Advanced Settings > Debug > Tunables > Bind Time
+vr_drill_reach|2|Tunables|Bite Reach|Advanced Settings > Debug > Tunables > Bite Reach
+vr_drill_bore_rate|2|Tunables|Bore Rate|Advanced Settings > Debug > Tunables > Bore Rate
+vr_drill_bore_step|2|Tunables|Bore Step|Advanced Settings > Debug > Tunables > Bore Step
+vr_drill_bore_scale|2|Tunables|Hole Scale|Advanced Settings > Debug > Tunables > Hole Scale
+vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
+vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
+vr_drill_debris|2|Tunables|Debris|Advanced Settings > Debug > Tunables > Debris
 vr_promote_rare_easy|2|Tunables|Rare: Easy|Advanced Settings > Debug > Tunables > Rare: Easy
 vr_promote_rare_normal|2|Tunables|Rare: Normal|Advanced Settings > Debug > Tunables > Rare: Normal
 vr_promote_rare_hard|2|Tunables|Rare: Hard|Advanced Settings > Debug > Tunables > Rare: Hard
@@ -6444,6 +6457,18 @@ vr_promote_extreme_easy|2|Tunables|Extreme: Easy|Advanced Settings > Debug > Tun
 vr_promote_extreme_normal|2|Tunables|Extreme: Normal|Advanced Settings > Debug > Tunables > Extreme: Normal
 vr_promote_extreme_hard|2|Tunables|Extreme: Hard|Advanced Settings > Debug > Tunables > Extreme: Hard
 vr_promote_extreme_nightmare|2|Tunables|Extreme: Nightmare|Advanced Settings > Debug > Tunables > Extreme: Nightmare
+vr_climbfling_window|2|Tunables|Fling: Pull Window|Advanced Settings > Debug > Tunables > Fling: Pull Window
+vr_climbfling_scale|2|Tunables|Fling: Sideways Share|Advanced Settings > Debug > Tunables > Fling: Sideways Share
+vr_climbfling_up|2|Tunables|Fling: Up Share|Advanced Settings > Debug > Tunables > Fling: Up Share
+vr_climbfling_max_up|2|Tunables|Fling: Most Up|Advanced Settings > Debug > Tunables > Fling: Most Up
+vr_climbfling_max|2|Tunables|Fling: Most|Advanced Settings > Debug > Tunables > Fling: Most
+vr_climbpush_speed|2|Tunables|Push: Hand Speed Down|Advanced Settings > Debug > Tunables > Push: Hand Speed Down
+vr_climbpush_low|2|Tunables|Push: Lowest Top|Advanced Settings > Debug > Tunables > Push: Lowest Top
+vr_climbpush_high|2|Tunables|Push: Highest Top|Advanced Settings > Debug > Tunables > Push: Highest Top
+vr_climbpush_reach|2|Tunables|Push: Reach|Advanced Settings > Debug > Tunables > Push: Reach
+vr_climbpush_lift|2|Tunables|Push: Lift Off|Advanced Settings > Debug > Tunables > Push: Lift Off
+vr_climbpush_items|2|Tunables|Push: What Hands May Hold|Advanced Settings > Debug > Tunables > Push: What Hands May Hold
+vr_climbpush_water_touch|2|Tunables|Push: Water Edge Touch|Advanced Settings > Debug > Tunables > Push: Water Edge Touch
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6509,6 +6534,9 @@ vr_holster_zones_show|2|Debug - Views|Show Holster Zones|Advanced Settings > Deb
 vr_holster_zones_show_items|2|Debug - Views|Show Holster Item Boxes|Advanced Settings > Debug > Views > Show Holster Item Boxes
 |2|Debug - Views|Print Holster Zones|Advanced Settings > Debug > Views > Print Holster Zones
 |2|Debug - Views|Check Equipment Anchor Headset|Advanced Settings > Debug > Views > Check Equipment Anchor Headset
+vr_gear_swim_upright|2|Debug - Views|Gear Upright Under Water|Advanced Settings > Debug > Views > Gear Upright Under Water
+|2|Debug - Views|Print Swim Gear|Advanced Settings > Debug > Views > Print Swim Gear
+|2|Debug - Views|Check Gear Upright Under Water|Advanced Settings > Debug > Views > Check Gear Upright Under Water
 |2|Debug - Views|Print Holster Setup|Advanced Settings > Debug > Views > Print Holster Setup
 vr_debug_hitzones|2|Debug - Views|Show Hit Zones|Advanced Settings > Debug > Views > Show Hit Zones
 vr_debug_disarm|2|Debug - Views|Show Disarm Volumes|Advanced Settings > Debug > Views > Show Disarm Volumes
@@ -7781,9 +7809,6 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
 |2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
 |2|Debug - Tests|Stop Logging Armed Swings|Advanced Settings > Debug > Tests > Stop Logging Armed Swings
-vr_embed_keepblade|2|Debug - Tests|Slashes Never Lodge|Advanced Settings > Debug > Tests > Slashes Never Lodge
-|2|Debug - Tests|Scene: Slash a Knight (Sword)|Advanced Settings > Debug > Tests > Scene: Slash a Knight (Sword)
-|2|Debug - Tests|Scene: Thrust at a Grunt (Sword)|Advanced Settings > Debug > Tests > Scene: Thrust at a Grunt (Sword)
 vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
@@ -7901,6 +7926,10 @@ vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tes
 |2|Debug - Tests|Two Large Crates Stacked Ahead|Advanced Settings > Debug > Tests > Two Large Crates Stacked Ahead
 |2|Debug - Tests|A Large Crate on Its Side Ahead|Advanced Settings > Debug > Tests > A Large Crate on Its Side Ahead
 vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
+vr_climb_momentum|2|Debug - Tests|Climbing Momentum|Advanced Settings > Debug > Tests > Climbing Momentum
+vr_climb_push|2|Debug - Tests|Push Up onto Ledges|Advanced Settings > Debug > Tests > Push Up onto Ledges
+|2|Debug - Tests|Chest-High Ledge (Push Up)|Advanced Settings > Debug > Tests > Chest-High Ledge (Push Up)
+|2|Debug - Tests|Ledge Too High to Push|Advanced Settings > Debug > Tests > Ledge Too High to Push
 |2|Debug - Tests|Every Weapon Pickup Ahead|Advanced Settings > Debug > Tests > Every Weapon Pickup Ahead
 |2|Debug - Tests|Next Pair Before You|Advanced Settings > Debug > Tests > Next Pair Before You
 |2|Debug - Tests|Every Enemy Weapon Dropped Ahead|Advanced Settings > Debug > Tests > Every Enemy Weapon Dropped Ahead
@@ -11738,6 +11767,13 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Grass - Texture Marks|Back to Auto|Advanced Settings > Debug > Grass > Texture Marks > Back to Auto
 |2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
 |2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
+vr_geomod_tex_material|2|Grass - Texture Marks|Material|Advanced Settings > Debug > Grass > Texture Marks > Material
+vr_geomod_tex_size|2|Grass - Texture Marks|Crater Size|Advanced Settings > Debug > Grass > Texture Marks > Crater Size
+vr_geomod_tex_resist|2|Grass - Texture Marks|Resistance|Advanced Settings > Debug > Grass > Texture Marks > Resistance
+vr_geomod_tex_debris|2|Grass - Texture Marks|Rubble|Advanced Settings > Debug > Grass > Texture Marks > Rubble
+vr_geomod_tex_weight|2|Grass - Texture Marks|Door Weight|Advanced Settings > Debug > Grass > Texture Marks > Door Weight
+|2|Grass - Texture Marks|Destruction Back to Its Material's|Advanced Settings > Debug > Grass > Texture Marks > Destruction Back to Its Material's
+|2|Grass - Texture Marks|Reload the Destruction File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Destruction File
 |2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Ambient - Light Shafts||Advanced Settings > Debug > Ambient > Light Shafts
 |2|Ambient - Light Shafts|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sun Shaft

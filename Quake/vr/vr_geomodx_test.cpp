@@ -44,6 +44,8 @@
 #include "world.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/String/String.hpp"
+#include "Zancle/String/StringView.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -56,6 +58,10 @@
 #include "vr_crosshair.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomoddoors.hpp"
+#include "vr_geomodtex.hpp"
+#include "vr_files.hpp"
+#include "vr_grass.hpp"
 #include "vr_hull.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
@@ -1269,6 +1275,29 @@ struct ResetCvar
     ResetCvar& operator=(const ResetCvar&) = delete;
 };
 
+// A wall a blast reads plainly: room behind it, the same texture `tex` (read here) 6 units round it -- not by an edge
+// of two looks -- and no other surface within 12 units along it (the blast's own search finds the nearest, a corner's
+// other wall).
+[[nodiscard]] bool plainWall(const Spot& s, edict_t* player, char (&tex)[16])
+{
+    if (!geomod::textureAt(s.hit, s.normal, tex))
+    {
+        return false;
+    }
+    const glm::dvec3 u        = glm::normalize(glm::cross(s.normal, glm::dvec3{0.0, 0.0, 1.0}));
+    const glm::dvec3 v        = glm::cross(s.normal, u);
+    bool             clear    = insideMap(s.hit - s.normal * 64.0);
+    const glm::dvec3 round[4] = {u, -u, v, -v};
+    for (const glm::dvec3& d : round)
+    {
+        char             near[16];
+        const glm::dvec3 out = s.hit + s.normal * 4.0;
+        clear = clear && geomod::textureAt(s.hit + d * 6.0, s.normal, near) && !q_strcasecmp(near, tex) &&
+                line(out, out + d * 12.0, player).fraction >= 1.f;
+    }
+    return clear;
+}
+
 // geomodkinds' phases (vr_blastkinds.hpp): classify, kinds, material (e1m1), ad (an Arcane Dimensions map). False:
 // not one of theirs.
 bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char* name)
@@ -1455,20 +1484,8 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
             ++read;
             const Material m = blastcarve::materialOf(tex);
             ++counts[static_cast<int>(m)];
-            // (a candidate: room behind it, the same texture 6 units round it -- not by an edge of two looks -- and no
-            // other surface within 12 units along it: the blast's own search finds the nearest, a corner's other wall)
-            const glm::dvec3 u        = glm::normalize(glm::cross(spots[i].normal, glm::dvec3{0.0, 0.0, 1.0}));
-            const glm::dvec3 v        = glm::cross(spots[i].normal, u);
-            bool             clear    = insideMap(spots[i].hit - spots[i].normal * 64.0);
-            const glm::dvec3 round[4] = {u, -u, v, -v};
-            for (const glm::dvec3& d : round)
-            {
-                char             near[16];
-                const glm::dvec3 out = spots[i].hit + spots[i].normal * 4.0;
-                clear                = clear && geomod::textureAt(spots[i].hit + d * 6.0, spots[i].normal, near) &&
-                                       !q_strcasecmp(near, tex) && line(out, out + d * 12.0, player).fraction >= 1.f;
-            }
-            mats[i] = clear ? static_cast<int>(m) : -1;
+            // (a candidate: a plain wall)
+            mats[i] = plainWall(spots[i], player, tex) ? static_cast<int>(m) : -1;
             Con_Printf("geomodx: material -- wall %d: \"%s\" %s\n", static_cast<int>(i), tex, blastcarve::materialName(m));
         }
         // A metal wall and a softer one far apart (one's carve promotes the world well round it): dirt first, then any
@@ -1578,6 +1595,186 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
             t.check(st.lastKind == Kind::AdRocket, name, "as an AD rocket");
             t.check(open(spots[spot].hit - spots[spot].normal * 4.0), name, "the wall open 4 units in");
         }
+    }
+    else
+    {
+        return false;
+    }
+    return true;
+}
+
+// texmarksmat (vr_geomodtex.hpp): wall A's texture marked through Debug > Grass > Texture Marks' Destruction rows (the
+// aim a test ray at it), wall B's from the console, in a test file; then carved. Its phases a frame or more apart (the
+// rows apply in the view's frame): texmat (A and B found, the aim on A), texmatrows (A's rows loaded; set), texmatcheck.
+struct TexmatState
+{
+    int                  a{-1}, b{-1};
+    char                 texA[16]{}, texB[16]{};
+    blastcarve::Material mat{blastcarve::Material::Wood}; // (A's marked material: not its name's)
+    za::String           savedFile;
+};
+TexmatState texmat; // seat-shared: a test's state
+
+[[nodiscard]] bool fileHasLine(const char* want)
+{
+    char       path[MAX_OSPATH];
+    za::String text;
+    if (!files::readText(files::quakevrWritePath(geomodtex::fileName(), path, sizeof(path)), text))
+    {
+        return false;
+    }
+    bool found = false;
+    files::forLines(za::StringView{text.cStr()},
+                    [&](const za::StringView l) { found = found || l == za::StringView{want}; });
+    return found;
+}
+
+[[nodiscard]] bool about(const double a, const double b)
+{
+    return glm::abs(a - b) < 0.01;
+}
+
+bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const char* name)
+{
+    using blastcarve::Material;
+    if (!strcmp(phase, "texmat"))
+    {
+        texmat.savedFile = za::String{vr_geomod_tex_file.string};
+        Cvar_Set("vr_geomod_tex_file", "data/geomod_textures_test.txt");
+        geomodtex::load();
+        texmat.a = texmat.b = -1;
+        for (za::SizeT i = 0; i < spots.size(); ++i)
+        {
+            char tex[16];
+            if (!plainWall(spots[i], player, tex))
+            {
+                continue;
+            }
+            if (texmat.a < 0)
+            {
+                texmat.a = static_cast<int>(i);
+                q_strlcpy(texmat.texA, tex, sizeof(texmat.texA));
+            }
+            else if (q_strcasecmp(tex, texmat.texA) &&
+                     glm::length(spots[i].hit - spots[static_cast<za::SizeT>(texmat.a)].hit) > 320.0)
+            {
+                texmat.b = static_cast<int>(i);
+                q_strlcpy(texmat.texB, tex, sizeof(texmat.texB));
+                break;
+            }
+        }
+        if (!t.check(texmat.a >= 0 && texmat.b >= 0, name, "two plain walls of different textures far apart"))
+        {
+            return true;
+        }
+        (void)geomodtex::set(texmat.texA, geomodtex::Marks{}); // (a last run's marks gone)
+        (void)geomodtex::set(texmat.texB, geomodtex::Marks{});
+        texmat.mat    = blastcarve::namedMaterial(texmat.texA) == Material::Wood ? Material::Stone : Material::Wood;
+        const Spot& a = spots[static_cast<za::SizeT>(texmat.a)];
+        (void)geomodtex::pageLine(0); // (the page shown: its rows follow the aim)
+        grass::setAimTestRay(true, glm::vec3{a.hit + a.normal * 24.0}, glm::vec3{-a.normal});
+        Con_Printf("geomodx: texmat -- wall A %d \"%s\" (%s), wall B %d \"%s\" (%s); A to be %s\n",
+                   texmat.a,
+                   texmat.texA,
+                   blastcarve::materialName(blastcarve::namedMaterial(texmat.texA)),
+                   texmat.b,
+                   texmat.texB,
+                   blastcarve::materialName(blastcarve::namedMaterial(texmat.texB)),
+                   blastcarve::materialName(texmat.mat));
+    }
+    else if (!strcmp(phase, "texmatrows"))
+    {
+        const char* aimed = grass::aimedTexture();
+        t.check(aimed && !q_strcasecmp(aimed, texmat.texA), name, "the aim on wall A's texture");
+        t.check(vr_geomod_tex_material.value == -1.f && vr_geomod_tex_size.value == 1.f, name, "its rows loaded: Auto, x1");
+        // (as the menu's rows set them)
+        Cvar_SetValueQuick(&vr_geomod_tex_material, static_cast<float>(texmat.mat));
+        Cvar_SetValueQuick(&vr_geomod_tex_size, 1.5f);
+        Cvar_SetValueQuick(&vr_geomod_tex_debris, 0.f);
+        Cvar_SetValueQuick(&vr_geomod_tex_weight, 2.f);
+    }
+    else if (!strcmp(phase, "texmatcheck"))
+    {
+        if (!t.check(texmat.a >= 0 && texmat.b >= 0, name, "texmat ran"))
+        {
+            return true;
+        }
+        const ResetCvar        on{vr_blastmat, 1.f}, rocket{vr_blastkind_rocket, 1.f}, insides{vr_geomod_insides, 1.f};
+        const geomodtex::Marks m = geomodtex::marksOf(texmat.texA);
+        t.check(m.material == static_cast<int>(texmat.mat) && about(m.size, 1.5) && about(m.debris, 0.0) &&
+                    about(m.weight, 2.0) && about(m.resist, 1.0),
+                name,
+                "the rows marked A's texture");
+        char want[96];
+        q_snprintf(want,
+                   sizeof(want),
+                   "%s material %s size 1.50 debris 0.00 weight 2.00",
+                   texmat.texA,
+                   blastcarve::materialName(texmat.mat));
+        t.check(fileHasLine(want), name, va("the test file has \"%s\"", want));
+        t.check(strstr(geomodtex::pageLine(0), "marked") != nullptr,
+                name,
+                va("the page says it is marked (%s)", geomodtex::pageLine(0)));
+        // Carved: the marked material and the size on it.
+        const Spot&  a               = spots[static_cast<za::SizeT>(texmat.a)];
+        const double wantA           = za::min(40.0 * static_cast<double>(blastcarve::materialScale(texmat.mat)) * 1.5,
+                                               static_cast<double>(vr_geomod_blast_radius_max.value));
+        const blastcarve::Outcome oa = blastAs(a, "missile", player, 120.f);
+        const blastcarve::Stats&  st = blastcarve::stats();
+        Con_Printf("geomodx: texmat -- A \"%s\": %s, %s, radius %.2f (want %.2f)\n",
+                   st.lastTexture,
+                   blastcarve::outcomeName(oa),
+                   blastcarve::materialName(st.lastMaterial),
+                   st.lastRadius,
+                   wantA);
+        t.check(oa == blastcarve::Outcome::Queued && !q_strcasecmp(st.lastTexture, texmat.texA), name, "A carved");
+        t.check(st.lastMaterial == texmat.mat, name, "A breaks as its marked material");
+        t.check(about(st.lastRadius, wantA), name, "A's crater its material's x1.5");
+        t.check(rubble::countFor(texmat.texA, 40.f) == 0 && rubble::countFor(texmat.texB, 40.f) > 0,
+                name,
+                "A's craters throw no rubble, B's do");
+        const char* inside = geomod::insideTexture(texmat.texA);
+        t.check(inside && strstr(inside, texmat.mat == Material::Wood ? "wood" : "stone") != nullptr,
+                name,
+                va("A's inside its marked material's (%s)", inside ? inside : "none"));
+        const float density = geomoddoors::textureDensity(texmat.texA);
+        t.check(about(density, texmat.mat == Material::Wood ? 2.0 : 8.8),
+                name,
+                va("a door of A twice its material's weight (%.2f)", static_cast<double>(density)));
+        // B from the console: resistance 2 -- a weak blast carves nothing, a strong one half its crater.
+        Cmd_ExecuteString(va("vr_geomod_tex %s resist 2", texmat.texB), src_command);
+        t.check(about(geomodtex::marksOf(texmat.texB).resist, 2.0), name, "vr_geomod_tex marked B's resistance");
+        const Spot&  b      = spots[static_cast<za::SizeT>(texmat.b)];
+        const double scaleB = static_cast<double>(blastcarve::materialScale(blastcarve::materialOf(texmat.texB)));
+        const int    carved = st.carved;
+        const blastcarve::Outcome weak = blastAs(b, "missile", player, 60.f);
+        t.check(weak == blastcarve::Outcome::Small && st.carved == carved,
+                name,
+                va("a weak blast at B carves nothing (%s)", blastcarve::outcomeName(weak)));
+        const blastcarve::Outcome strong = blastAs(b, "missile", player, 240.f);
+        Con_Printf("geomodx: texmat -- B \"%s\": weak %s, strong %s radius %.2f (want %.2f)\n",
+                   st.lastTexture,
+                   blastcarve::outcomeName(weak),
+                   blastcarve::outcomeName(strong),
+                   st.lastRadius,
+                   40.0 * scaleB);
+        t.check(strong == blastcarve::Outcome::Queued && about(st.lastRadius, 40.0 * scaleB),
+                name,
+                "a strong blast at B half its crater");
+        // The file read back; reset through the page's command (the aimed texture).
+        geomodtex::load();
+        const geomodtex::Marks back = geomodtex::marksOf(texmat.texA);
+        t.check(back.material == m.material && about(back.size, m.size) &&
+                    about(geomodtex::marksOf(texmat.texB).resist, 2.0),
+                name,
+                "the marks read back from the file");
+        Cmd_ExecuteString("vr_geomod_tex_reset", src_command);
+        t.check(geomodtex::marksOf(texmat.texA).material < 0 && !fileHasLine(want) && geomodtex::count() == 1,
+                name,
+                "Back to Its Material's: A's line gone, B's kept");
+        grass::setAimTestRay(false, glm::vec3{0.f}, glm::vec3{0.f});
+        Cvar_Set("vr_geomod_tex_file", texmat.savedFile.cStr());
+        geomodtex::load();
     }
     else
     {
@@ -2392,6 +2589,15 @@ QVR_DEBUG_CMD void test_f()
         }
         t.check(!spots.empty(), name, "find's walls listed");
     }
+    else if (!strcmp(phase, "insidesdump"))
+    {
+        // insidesgrunge: the built-ins (the bedrock, the core, the insides) as made, a row each in one PNG (colours,
+        // lit by their relief two ways, heights): `insidesdump <file>`, in the game's folder.
+        char path[MAX_OSPATH]{};
+        q_snprintf(path, sizeof(path), "%s/%s", com_gamedir, Cmd_Argc() > 2 ? Cmd_Argv(2) : "insides.png");
+        t.check(geomod::dumpBuiltins(path), name, "the built-ins written");
+        Con_Printf("geomodx: insidesdump %s\n", path);
+    }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
     {
         const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
@@ -2403,6 +2609,10 @@ QVR_DEBUG_CMD void test_f()
     else if (kindsCase(phase, player, t, name))
     {
         // (geomodkinds: classify, kinds, material, ad)
+    }
+    else if (texmatCase(phase, player, t, name))
+    {
+        // (texmarksmat: texmat, texmatrows, texmatcheck)
     }
     else
     {

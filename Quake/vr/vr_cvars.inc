@@ -2043,7 +2043,8 @@ QVR_CVAR(vr_gore_mist_rise, "-2", CVAR_ARCHIVE)       // units/s they rise (nega
 QVR_CVAR(vr_gore_mist_dark, "0.4", CVAR_ARCHIVE)      // how dark their red is (0 bright, 1 nearly black)
 QVR_CVAR(vr_gore_mist_near, "0", CVAR_ARCHIVE)        // none made closer to the eyes than this many units (0, the default since 2026-11-10: always made, his note "I would like them to always spawn"; 40 was 1.5 m: no mist from a blow in arm's reach). Drawn near the eyes: vr_particle_near_fade, _near_cull
 QVR_CVAR(vr_corpse_dying, "1", CVAR_ARCHIVE)          // a monster dying takes a corpse's damage during its death animation (QC combat.qc: gibbed by it, never killed again)
-QVR_CVAR(vr_body_anchors, "1", CVAR_ARCHIVE)          // holsters, virtual stock and hand collisions follow the body's lean and crouch
+QVR_CVAR(vr_gear_swim_upright, "1", CVAR_ARCHIVE)     // (swimpouch) swimming (vr_body_swim_tilt), the holsters and pouches stay where your real upright belt and chest are instead of riding the tilted drawn trunk (avatar::gearSwimUntilt; tuned by vr_gear_swim_upright_*); 0: they ride the drawn body, as before
+QVR_CVAR(vr_body_anchors, "1", CVAR_ARCHIVE)         // holsters, virtual stock and hand collisions follow the body's lean and crouch
 QVR_CVAR(vr_gear_anchor, "0", CVAR_ARCHIVE | QVR_OWN) // Equipment Anchor (GitHub #85): 0 Body, the holsters and pouches ride the drawn body; 1 Headset, they keep their place from the headset (its position and yaw past vr_gear_anchor_deadzone; pitch and roll left out), as in Pavlov (VR only; body::holsterPositions)
 QVR_CVAR(vr_debug_climb_feet, "0", CVAR_NONE)         // 1 print each foothold the climbing feet find (climbfoot), 2 also each frame's feet (climbfeet), 3 draw them
 QVR_CVAR(vr_body_debug, "0", CVAR_NONE)              // 1 draw the skeleton; 2, 3 also show the body in front of you, facing you or from its left
@@ -2554,6 +2555,14 @@ QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 // torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
 // 0: they take the wall's own texture, as before.
 QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
+// texmarksmat (vr_geomodtex.hpp): each texture's destruction marks -- its material and its crater size, resistance,
+// rubble and door weight multipliers -- in this file under quakevr/ (Debug > Grass > Texture Marks; tests use their own).
+QVR_CVAR(vr_geomod_tex_file, "data/geomod_textures.txt", CVAR_NONE)
+QVR_CVAR(vr_geomod_tex_material, "-1", CVAR_NONE) // Texture Marks: the aimed texture's material (-1 auto: its name; 0 plain, 1 metal, 2 stone, 3 brick, 4 rock, 5 wood, 6 dirt); set: its mark changed and saved
+QVR_CVAR(vr_geomod_tex_size, "1", CVAR_NONE)      // Texture Marks: the aimed texture's craters this many times as big (on its material's)
+QVR_CVAR(vr_geomod_tex_resist, "1", CVAR_NONE)    // Texture Marks: the aimed texture takes this many times the damage for the same crater
+QVR_CVAR(vr_geomod_tex_debris, "1", CVAR_NONE)    // Texture Marks: the aimed texture's craters throw this many times the rubble
+QVR_CVAR(vr_geomod_tex_weight, "1", CVAR_NONE)    // Texture Marks: a blown-off door of the aimed texture this many times as heavy (on its material's)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Extreme): every
@@ -3168,6 +3177,8 @@ QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the c
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)
 QVR_CVAR(vr_climb_min_height, "30", CVAR_ARCHIVE | QVR_RULE)     // units above the feet a ledge must be to take hold of
 QVR_CVAR(vr_climb_fling, "1", CVAR_ARCHIVE | QVR_RULE)           // how much letting go flings you with the hands' motion (capped; 0 none)
+QVR_CVAR(vr_climb_momentum, "1", CVAR_ARCHIVE | QVR_RULE)        // (climbmomentum, a player's note 2026-12-11) letting go of a ledge mid-pull keeps the body's own pull at its peak (vr_climbfling_*: its window, scale, lift and caps); 0: the old fling (the hands' throw speed, 200 units/s at most, 150 up)
+QVR_CVAR(vr_climb_push, "1", CVAR_ARCHIVE | QVR_RULE)            // (climbmomentum) a hand or a held weapon pushed down onto a ledge's top near the chest holds it without the grip (pushing down lifts you, mantles you over), and one pushed down on the water's edge climbs out (vr_climbpush_*); 0: only a gripping empty hand climbs
 QVR_CVAR(vr_climb_blast_letgo, "30", CVAR_ARCHIVE | QVR_RULE)   // a blast this strong (damage) or more knocks you off a hold: you let go and it throws you (0: never); an enemy shove always does
 QVR_CVAR(vr_climb_leniency, "2.5", CVAR_ARCHIVE | QVR_RULE)       // cm: how far from a hold a grip still takes it (the nearest one this close; 0: the hand touching it, vr_climb_touch)
 QVR_CVAR(vr_climb_ladders, "1", CVAR_ARCHIVE | QVR_RULE)          // AD support: a ladder's volume (Arcane Dimensions' trigger_ladder: QC .vr_climb_ladder) is climbed hand over hand by its real rungs, or anywhere in it with no rung within reach (vr_climb.cpp ladderHold); with this off, AD's own jump-to-climb (vr_ad_player.qc VR_AD_LadderManual)
