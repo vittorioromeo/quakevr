@@ -864,10 +864,17 @@ QVR_TOGGLE(vr_explosion_rumble, "Explosion Rumble", "Explosions near you rumble 
 QVR_TOGGLE(vr_heartbeat, "Low Health Heartbeat", "A heartbeat in your hands when your health is low.")
 // vr_menu_gameplay.inc: pageGameplay's Destructible Walls (vr_blastcarve.cpp, vr_rubble.cpp), under the switch
 // (vr_geomod, geomodflag: experimental, off by default; the rows below it greyed while it is off)
-QVR_TOGGLE_BYNAME(vr_geomod,
-                  "Destructible World (Experimental)",
-                  "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
-                  "shoot and walk through. Off: the world stays as Quake made it (a saved game's craters still load).")
+// (geomodprotect2: Off / Normal / Extreme, vr_geomod 0 / 1 / 2)
+QVR_CYCLE_BYNAME(vr_geomod,
+                 "Destructible World (Experimental)",
+                 "Experimental. Explosions blow craters in the map's own walls, floors and ceilings: holes you can see, "
+                 "shoot and walk through. Normal: walls by locked doors, secret doors, lifts and buttons have a "
+                 "reinforced core (Protect Progression below). Extreme: no reinforced concrete anywhere, and even locked "
+                 "doors and secret doors can be blown off. Off: the world stays as Quake made it (a saved game's craters "
+                 "still load).",
+                 {0.f, "Off"},
+                 {1.f, "Normal"},
+                 {2.f, "Extreme"})
 QVR_TOGGLE_BYNAME(vr_geomod_explosions,
                   "Explosions Carve Walls",
                   "Rockets, grenades and every other explosion next to a wall, floor or ceiling blow a crater in it: real "
@@ -894,7 +901,8 @@ QVR_TOGGLE_BYNAME(vr_geomod_insides,
 QVR_TOGGLE_BYNAME(vr_geomod_doors,
                   "Doors Can Be Blown Off",
                   "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
-                  "carve away falls out. Doors that need a key, and secret doors, stay. What the door opens still opens.")
+                  "carve away falls out. Doors that need a key, and secret doors, stay (in Extreme they come off too). What "
+                  "the door opens still opens.")
 QVR_TOGGLE_BYNAME(vr_geomod_protect,
                   "Protect Progression",
                   "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "
