@@ -4452,3 +4452,22 @@ Swings. They apply to every armed swing (swords, axes, hammers and pole thrusts;
 - `vr_rigstudio_test_swing` 10/0. The timeline's times are meleetell's, the chamber edit and undo work, and with
   Strike x2 the timeline's blow is twice as far into the strike while the rest stays the same. Play loops with its
   trail.
+
+### meleeonly, follow-up: agrunt 78 "held early" was the test's placement
+
+- Verdict: a test problem, not a gameplay gap. A sword held early across the readable overhead blocks it (parried,
+  1 deg off square, 5 units gap). That is what it does in the test run alone (`scratch1 43`) and now in the full run.
+- What failed: the test turns your sword into its held pose in one frame. Your blade's record (VR_Blow, which reads
+  about every 4 frames) took that turn for a 40.5 m/s blow and kept it for 4 frames. The readable swing's ready pose
+  holds its blade right where your held sword sits. So VR_AG_BladeContact read a 40 m/s blow on its blade at rest
+  and staggered it (0.5 s, `vr_agrunt_blade_stagger_time`). That stopped its first swing 0.04 s in. Its second swing
+  (kind 1) never reached you before the case ended. Result: hurt 0, no parry, gap 37.8. Run alone, the sword's pose
+  before the case was close enough that the turn read slow.
+- Evidence: the `vr_meleeaudit_log` lines (its act stopped 0.28 s in, then a new act) and `vr_agrunt_debug`
+  ("blade contact: a 40.5 m/s blow 27.9 units off its hand"). A temporary per-frame print showed the hand never
+  moving while the record read 40.48 m/s, and 0 one reading later.
+- Fix (vr_dirparry_test.cpp, step 2, armed grunt only): its swing starts once your blade's record has read the posed
+  sword still, meaning a reading after the pose and under 0.5 m/s. The step's own timeout still applies.
+  `vr_drpt_posed` now keeps the time it was posed (still nonzero). The keys and the parry check are unchanged.
+- agrunt 78: 47 passed, 1 failed. The one left, "overhead (a diagonal cut) vs your sword upright", fails on
+  origin/next too. meleetell_test 3/0.
