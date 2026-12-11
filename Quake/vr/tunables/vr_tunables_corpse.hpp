@@ -42,7 +42,7 @@ inline constexpr Tunable vr_corpse_dmg_bash{"vr_corpse_dmg_bash", "1", tunableVa
 inline constexpr Tunable vr_corpse_dmg_other{"vr_corpse_dmg_other", "1", tunableValue("1")};
 inline constexpr Tunable vr_corpse_placed_wake{"vr_corpse_placed_wake", "160", tunableValue("160")};
 #else
-extern Tunable tunables[3538]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3540]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_corpse_health_mult = tunables[366];
 inline constexpr Tunable& vr_corpse_collide_mass = tunables[367];
 inline constexpr Tunable& vr_corpse_collide_friction = tunables[368];
