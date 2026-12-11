@@ -35,11 +35,11 @@ S="vr_geomod 1;vr_geomod_protect 0;vr_geomod_lights 0;map e1m1;wait15;god;notarg
 S="$S;$X find;$X view 0;$(bore 'cylinder 2.5 10 4')"
 S="$S;$X view 1;$(bore 'capsule 1.5 8 3 15 0')"
 S="$S;$X view 2;$(bore 'sphere 2 6 3')"
-S="$S;$X view 9;$(bore 'drill 2.5 10 4 10 -6 1')"
+S="$S;$X view 9;$(bore 'drill 3.7 10.3 15 10 -6 1')"
 run e1m1 4 "$S"
 # vrstart: the bridge's planks (woodflr1_2), from 60 units up and to the side, fov 20
 S="vr_geomod 1;vr_geomod_protect 0;vr_geomod_lights 0;map vrstart;wait15;god;notarget;noclip;r_fullbright 1;fov 20"
-S="$S;setpos -652 -235 180 35 90 0;$(bore 'drill 2.5 10 4 0 0 1')"
+S="$S;setpos -652 -235 180 35 90 0;$(bore 'drill 2.5 10.3 15 0 0 1')"
 S="$S;setpos -620 -235 180 35 90 0;$(bore 'cylinder 0.8 6 3')"
 S="$S;setpos -680 -235 180 35 90 0;$(bore 'sphere 1.5 4 2')"
 run vrstart 3 "$S"
