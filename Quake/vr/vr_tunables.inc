@@ -3731,6 +3731,8 @@ QVR_TUNABLE(vr_grass_grout_width, "1.3") // units: a grout weed's blade width at
 QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
+QVR_TUNABLE(vr_grass_cover, "1") // grassunder: the room a blade needs over it, times its height: one whose line up that far meets the world's geometry or a static brush model's (a hut's floor, a bridge) is not grown (0: grass under them, as before)
+QVR_TUNABLE(vr_grass_cover_lean, "0.25") // grassunder: that line's top this far out the way the blade splays, times its height (a blade that would poke through a wall beside it is not grown)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
 QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
 QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)

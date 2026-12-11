@@ -17,6 +17,8 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -31,11 +33,14 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+
+#include <stdio.h>
 
 #include "client.h"
 #include "cmd.h"
@@ -46,6 +51,7 @@
 #include "host.h"
 #include "render.h"
 #include "sys.h"
+#include "world.h"
 
 #include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -115,7 +121,9 @@ constexpr float GROUT_SHOW_RADIUS = 160.f;
 // Debug > Grass > Texture Marks: how far the aim's ray reaches for a face (grassmarks).
 constexpr float AIM_REACH = 4096.f;
 // The tunables and cvars a build reads (buildShape): one changed, the grass is built again.
-constexpr za::SizeT SHAPE_COUNT = 15;
+constexpr za::SizeT SHAPE_COUNT = 17;
+// grassunder: a blade's room-over line starts this far over its root (along the floor's normal: off its own floor).
+constexpr float COVER_START = 1.f;
 
 constexpr int MAX_IMPULSES      = 16;
 constexpr int GRASS_MAX_DLIGHTS = 16;
@@ -336,6 +344,7 @@ struct GrassState
     AimTarget                     aim;
     za::U32                       landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
     za::U32                       landBlades{0};
+    za::U32                       coveredWhole{0}; // grassunder: the blades the whole map left out for want of room
     za::String                    builtMapName;
     int                           builds{0};
     float                         landArea{0.f};
@@ -551,6 +560,9 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
         groutLevel(),
         static_cast<float>(marksGeneration()),
         vr_grass_grout_show.value != 0.f ? 1.f : 0.f,
+        // grassunder: the room over a blade
+        za::clamp(vr_grass_cover.value, 0.f, 4.f),
+        za::clamp(vr_grass_cover_lean.value, 0.f, 2.f),
     }};
 }
 
@@ -997,11 +1009,23 @@ struct GrowParams
     float hMin{1.f};
     float hMax{1.f};
     float tuftsPerArea{0.f}; // (on the floor's own plane, before a texture's mark)
+    float cover{0.f};        // grassunder: the room over a blade, times its height (0: none needed)
+    float coverLean{0.f};    // grassunder: that room's top out the way the blade splays, times its height
+};
+
+// grassunder: a static brush model over the floor (func_wall, func_illusionary, a door where the map puts it): its hull
+// 0 head node in the world's hull 0 and its bounds. The grass needs room under these as under the world's own geometry.
+struct CoverModel
+{
+    int       headnode{0};
+    glm::vec3 lo{0.f};
+    glm::vec3 hi{0.f};
 };
 
 struct GrassIndex
 {
     za::Vector<GrassFace>                                                     faces;
+    za::Vector<CoverModel>                                                    covers; // grassunder
     ankerl::unordered_dense::map<ChunkKey, za::Vector<za::U32>, ChunkKeyHash> chunkFaces;
     za::Vector<ChunkKey>                                                      keys; // (sorted: y, then x)
     GrowParams                                                                grow;
@@ -1102,6 +1126,7 @@ void releaseWorldIndex()
 {
     grassIndex.faces.clear();
     grassIndex.faces.shrinkToFit();
+    grassIndex.covers.clear();
     grassIndex.chunkFaces.clear();
     grassIndex.keys.clear();
     state.kinds.clear();
@@ -1116,6 +1141,184 @@ void releaseWorldIndex()
     isWater             = leaf && leaf->contents == CONTENTS_WATER;
     return leaf && leaf->contents != CONTENTS_SOLID && leaf->contents != CONTENTS_LAVA &&
            leaf->contents != CONTENTS_SLIME && leaf->contents != CONTENTS_SKY;
+}
+
+// grassunder: the blades a growth left out for want of room over them (the whole map's: growWhole; the chunks are grown
+// on the job pool, so counted atomically). seat-shared: the grass geometry's own tally.
+za::Atomic<za::U32> coveredBlades{0};
+
+// grassunder: the line a..b in `model`'s hull 0 from head node `head` meets something solid (or starts in it).
+[[nodiscard]] bool hullLineHits(const qmodel_t* model, const int head, const glm::vec3& a, const glm::vec3& b)
+{
+    vec3_t  start{a.x, a.y, a.z};
+    vec3_t  end{b.x, b.y, b.z};
+    trace_t tr{};
+    tr.fraction = 1.f;
+    tr.allsolid = true;
+    VectorCopy(end, tr.endpos);
+    hull_t* hull = const_cast<hull_t*>(&model->hulls[0]);
+    SV_RecursiveHullCheck(hull, head, 0.f, 1.f, start, end, &tr);
+    return tr.startsolid || tr.allsolid || tr.fraction < 1.f;
+}
+
+// grassunder: the node of `model`'s hull 0 a box lo..hi lies in (from `num` down while the box is on one side of the
+// node's plane: the first it straddles), or the contents (negative) of the one leaf it is in. Every line in the box is
+// traced the same from there as from the hull's head, without the walk down the planes they share.
+[[nodiscard]] int hullBoxNode(const qmodel_t* model, int num, const glm::vec3& lo, const glm::vec3& hi)
+{
+    const hull_t&   hull = model->hulls[0];
+    const glm::vec3 mid  = (lo + hi) * 0.5f;
+    const glm::vec3 half = (hi - lo) * 0.5f;
+    while (num >= 0)
+    {
+        const mclipnode_t* node  = hull.clipnodes + num;
+        const mplane_t*    plane = hull.planes + node->planenum;
+        const float c = plane->normal[0] * mid.x + plane->normal[1] * mid.y + plane->normal[2] * mid.z - plane->dist;
+        const float r = za::fabs(plane->normal[0]) * half.x + za::fabs(plane->normal[1]) * half.y +
+                        za::fabs(plane->normal[2]) * half.z;
+        if (c - r >= 0.f)
+        {
+            num = node->children[0];
+        }
+        else if (c + r < 0.f)
+        {
+            num = node->children[1];
+        }
+        else
+        {
+            return num;
+        }
+    }
+    return num;
+}
+
+// grassunder: the line a..b meets the world's geometry (traced from `worldNode`: its hull 0's head, or a node or leaf
+// the line lies in, hullBoxNode) or a static brush model's (the build's covers).
+[[nodiscard]] bool coverLineHits(const qmodel_t* model, const int worldNode, const glm::vec3& a, const glm::vec3& b)
+{
+    if (worldNode < 0 ? (worldNode == CONTENTS_SOLID || worldNode == CONTENTS_SKY) : hullLineHits(model, worldNode, a, b))
+    {
+        return true;
+    }
+    const glm::vec3 lo = glm::min(a, b);
+    const glm::vec3 hi = glm::max(a, b);
+    for (const CoverModel& c : grassIndex.covers)
+    {
+        if (hi.x >= c.lo.x && lo.x <= c.hi.x && hi.y >= c.lo.y && lo.y <= c.hi.y && hi.z >= c.lo.z && lo.z <= c.hi.z &&
+            hullLineHits(model, c.headnode, a, b))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// grassunder: room for a blade `h` tall rooted at `root` on a floor of normal `n`, splaying out along `out`: from just
+// over the root (COVER_START), neither its line straight up vr_grass_cover of its height (its lower part stands nearly
+// upright: a floor over it) nor its line up there and out vr_grass_cover_lean of it (its tip: a wall beside it) meets
+// the world's geometry or a static brush model's (a hut's floor or a bridge over the turf). Props and other entities
+// are not looked at: grass still grows under them. `worldNode`: where the world's lines are traced from
+// (coverLineHits). Reads only the world and the build's index (the job pool's growth).
+[[nodiscard]] bool roomOver(const qmodel_t*  model,
+                            const int        worldNode,
+                            const glm::vec3& root,
+                            const glm::vec3& n,
+                            const glm::vec3& out,
+                            const float      h)
+{
+    const GrowParams& P = grassIndex.grow;
+    if (P.cover <= 0.f)
+    {
+        return true;
+    }
+    const glm::vec3 a   = root + n * COVER_START;
+    const glm::vec3 up  = root + n * za::max(h * P.cover, COVER_START + 0.5f);
+    const bool      hit = coverLineHits(model, worldNode, a, up) ||
+                          (P.coverLean > 0.f && coverLineHits(model, worldNode, a, up + out * (h * P.coverLean)));
+    if (hit)
+    {
+        coveredBlades.fetchAddRelaxed(1u);
+    }
+    return !hit;
+}
+
+// A blade's splay direction on a floor of normal `n` at `yaw` (grass_vertex_shader's bladeFwd: cross(normal, right)).
+[[nodiscard]] glm::vec3 bladeForward(const glm::vec3& n, const float yaw)
+{
+    const glm::vec3 rawRight{za::cos(yaw), za::sin(yaw), 0.f};
+    const glm::vec3 right = glm::normalize(rawRight - n * glm::dot(rawRight, n));
+    return glm::normalize(glm::cross(n, right));
+}
+
+// grassunder: the map's static brush models (its entity lump's func_wall, func_illusionary, doors and the gates where
+// the map puts them; not ones built round an origin of their own, which turn) whose bounds reach over a grass face, for
+// roomOver. Once a build, on the main thread (COM_Parse).
+void indexCovers(const qmodel_t* model)
+{
+    grassIndex.covers.clear();
+    const char* data = model->entities;
+    if (!data || !model->submodels || grassIndex.faces.empty())
+    {
+        return;
+    }
+    glm::vec3 grassLo{1e9f}, grassHi{-1e9f};
+    for (const GrassFace& f : grassIndex.faces)
+    {
+        for (const glm::vec3& p : f.poly)
+        {
+            grassLo = glm::min(grassLo, p);
+            grassHi = glm::max(grassHi, p);
+        }
+    }
+    char classname[64]{};
+    while ((data = COM_Parse(data)) && com_token[0] == '{')
+    {
+        classname[0]   = '\0';
+        int  sub       = -1;
+        bool hasOrigin = false;
+        while ((data = COM_Parse(data)) && com_token[0] != '}')
+        {
+            char key[64];
+            q_strlcpy(key, com_token, sizeof(key));
+            if (!(data = COM_Parse(data)))
+            {
+                break;
+            }
+            if (!ZA_STRCMP(key, "classname"))
+            {
+                q_strlcpy(classname, com_token, sizeof(classname));
+            }
+            else if (!ZA_STRCMP(key, "model") && com_token[0] == '*')
+            {
+                sub = Q_atoi(com_token + 1);
+            }
+            else if (!ZA_STRCMP(key, "origin"))
+            {
+                float o[3]{};
+                hasOrigin = sscanf(com_token, "%f %f %f", &o[0], &o[1], &o[2]) == 3 &&
+                            (o[0] != 0.f || o[1] != 0.f || o[2] != 0.f);
+            }
+        }
+        if (!data)
+        {
+            break;
+        }
+        const bool still = !ZA_STRCMP(classname, "func_wall") || !ZA_STRCMP(classname, "func_illusionary") ||
+                           !ZA_STRCMP(classname, "func_door") || !ZA_STRCMP(classname, "func_door_secret") ||
+                           !ZA_STRCMP(classname, "func_episodegate") || !ZA_STRCMP(classname, "func_bossgate");
+        if (!still || hasOrigin || sub <= 0 || sub >= model->numsubmodels)
+        {
+            continue;
+        }
+        const dmodel_t& dm = model->submodels[sub];
+        const glm::vec3 lo{dm.mins[0], dm.mins[1], dm.mins[2]};
+        const glm::vec3 hi{dm.maxs[0], dm.maxs[1], dm.maxs[2]};
+        if (hi.x < grassLo.x || lo.x > grassHi.x || hi.y < grassLo.y || lo.y > grassHi.y || hi.z < grassLo.z)
+        {
+            continue;
+        }
+        grassIndex.covers.pushBack(CoverModel{dm.headnode[0], lo - glm::vec3{1.f}, hi + glm::vec3{1.f}});
+    }
 }
 
 // A chunk's xy rectangle, half open: [x0, x1) x [y0, y1).
@@ -1307,9 +1510,15 @@ void growGrout(const qmodel_t*         m,
                 {
                     continue;
                 }
+                const float weedBladeH = weedH * (0.6f + 0.4f * hashFloat(sk + 3u));
+                const float weedYaw    = hashFloat(sk + 4u) * 6.2831853f;
+                if (!roomOver(m, m->hulls[0].firstclipnode, root, n, bladeForward(n, weedYaw), weedBladeH)) // (grassunder)
+                {
+                    continue;
+                }
                 GrassInstance inst{};
-                inst.posHeight  = glm::vec4{root - n * 0.35f, weedH * (0.6f + 0.4f * hashFloat(sk + 3u))};
-                inst.normYaw    = glm::vec4{n, hashFloat(sk + 4u) * 6.2831853f};
+                inst.posHeight  = glm::vec4{root - n * 0.35f, weedBladeH};
+                inst.normYaw    = glm::vec4{n, weedYaw};
                 inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
                 inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
                 for (int i = 0; i < 4; ++i)
@@ -1510,6 +1719,31 @@ void growTufts(const qmodel_t*         model,
             const float turn   = hashFloat(s0 + 5u) * 6.2831853f;
             const float halfW  = isWater ? P.bladeW * 0.6f : P.bladeW;
             bool        first  = !isWater;
+            // grassunder: the box round every blade's room-over lines (along the normal from COVER_START to the
+            // tuft's height, plus a reach on the floor's plane: its roots' spread and its splay; such a reach spans
+            // sqrt(1 - n_i^2) of itself on axis i): in one open leaf of the world and clear of the static brush models,
+            // no blade is looked at on its own; else its blades' lines traced from the node the box is in
+            bool roomy     = P.cover <= 0.f;
+            int  worldNode = model->hulls[0].firstclipnode;
+            if (!roomy)
+            {
+                const float     reach = halfW * 2.f * TUFT_SPREAD + tuftH * P.coverLean + 0.5f;
+                const float     top   = za::max(tuftH * P.cover, COVER_START + 0.5f);
+                const glm::vec3 span  = reach * glm::vec3{za::sqrt(za::max(1.f - n.x * n.x, 0.f)),
+                                                          za::sqrt(za::max(1.f - n.y * n.y, 0.f)),
+                                                          za::sqrt(za::max(1.f - n.z * n.z, 0.f))} +
+                                        glm::vec3{0.1f};
+                const glm::vec3 lo    = glm::min(pos + n * COVER_START, pos + n * top) - span;
+                const glm::vec3 hi    = glm::max(pos + n * COVER_START, pos + n * top) + span;
+                worldNode             = hullBoxNode(model, worldNode, lo, hi);
+                roomy                 = worldNode < 0 && worldNode != CONTENTS_SOLID && worldNode != CONTENTS_SKY;
+                for (za::SizeT c = 0; c < grassIndex.covers.size() && roomy; ++c)
+                {
+                    const CoverModel& cm = grassIndex.covers[c];
+                    roomy = hi.x < cm.lo.x || lo.x > cm.hi.x || hi.y < cm.lo.y || lo.y > cm.hi.y || hi.z < cm.lo.z ||
+                            lo.z > cm.hi.z;
+                }
+            }
             for (int k = 0; k < blades && made < room; ++k)
             {
                 const za::U32   sk  = s0 ^ (static_cast<za::U32>(k + 1) * 2654435761u);
@@ -1529,6 +1763,11 @@ void growTufts(const qmodel_t*         model,
                 GrassInstance inst{};
                 const float   h = tuftH * (0.6f + 0.4f * hashFloat(sk + 3u));
                 const float   w = halfW * (0.75f + 0.5f * hashFloat(sk + 4u));
+                if (!roomy &&
+                    !roomOver(model, worldNode, root, n, outV, h)) // (grassunder: no blade poking up through a floor over it)
+                {
+                    continue;
+                }
                 // Sink root 0.35 units into floor so slopes never show floating roots.
                 inst.posHeight  = glm::vec4{root - n * 0.35f, h};
                 inst.normYaw    = glm::vec4{n, yaw};
@@ -2200,6 +2439,7 @@ void growWhole(const qmodel_t* model)
     state.wholeGrown          = true;
     state.wholeHashAll        = 1469598103934665603ull;
     growScratch.landCells     = 0;
+    coveredBlades.storeRelaxed(0u);
     za::U32 bestLand = 0, bestGrout = 0, bestWater = 0;
     for (const ChunkKey& key : grassIndex.keys)
     {
@@ -2275,12 +2515,14 @@ void growWhole(const qmodel_t* model)
             }
         }
     }
-    const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    const double ms    = (Sys_DoubleTime() - t0) * 1000.0;
+    state.coveredWhole = coveredBlades.loadRelaxed();
     Con_DPrintf(
-        "vr_grass: whole map grown: %u blades (%u underwater) in %zu chunks, %.1f ms; land turf %u tufts %u "
-        "blades on %.0f sq u: %.4f a sq u; its grid %u cells, %.5f a sq u (Density / Spacing^2 %.5f)\n",
+        "vr_grass: whole map grown: %u blades (%u underwater, %u left out under cover) in %zu chunks, %.1f ms; land turf "
+        "%u tufts %u blades on %.0f sq u: %.4f a sq u; its grid %u cells, %.5f a sq u (Density / Spacing^2 %.5f)\n",
         state.totalInstances,
         state.underwaterInstances,
+        state.coveredWhole,
         static_cast<size_t>(grassIndex.wholeHash.size()),
         ms,
         state.landTufts,
@@ -2344,10 +2586,13 @@ void buildForWorld(const qmodel_t* model)
     P.hMin                                    = shape[4];
     P.hMax                                    = shape[5];
     P.tuftsPerArea                            = density / (P.spacing * P.spacing);
-    state.builtShape                          = shape;
-    state.landArea                            = static_cast<float>(landArea);
-    state.lastBuildMs                         = (Sys_DoubleTime() - t0) * 1000.0;
-    za::SizeT indexBytes                      = grassIndex.faces.size() * sizeof(GrassFace);
+    P.cover                                   = shape[15];
+    P.coverLean                               = shape[16];
+    indexCovers(model);
+    state.builtShape     = shape;
+    state.landArea       = static_cast<float>(landArea);
+    state.lastBuildMs    = (Sys_DoubleTime() - t0) * 1000.0;
+    za::SizeT indexBytes = grassIndex.faces.size() * sizeof(GrassFace);
     for (const GrassFace& f : grassIndex.faces)
     {
         indexBytes += f.poly.size() * sizeof(glm::vec3);
@@ -4296,6 +4541,9 @@ void testRestoreTunables()
 }
 
 constexpr const char* TEST_NAME = "vr_grass_test";
+// grassunder: the fewest blades vrstart leaves out under its hut's floor and its bridges' ends (it left out 2720 at
+// the test's tunables when this was written: the check fails if the room over the blades stops being looked at).
+constexpr za::U32 COVER_TEST_LEAST = 1500u;
 
 void testCheck(const bool ok, const char* what)
 {
@@ -4338,7 +4586,7 @@ void testFinish()
 void testCheckBlades(const char* map)
 {
     const qmodel_t* model    = cl.worldmodel;
-    za::U32         notWorld = 0, steep = 0, badTex = 0, badLeaf = 0, kelpMismatch = 0;
+    za::U32         notWorld = 0, steep = 0, badTex = 0, badLeaf = 0, kelpMismatch = 0, covered = 0;
     for (za::SizeT i = 0; i < state.cpuInstances.size(); ++i)
     {
         const GrassInstance& inst = state.cpuInstances[i];
@@ -4372,12 +4620,27 @@ void testCheckBlades(const char* map)
         {
             ++kelpMismatch;
         }
+        // grassunder: straight up over it (its own height, the cover's share; a little short of the line roomOver drew,
+        // which also leans): nothing of the world's or a static brush model's
+        const glm::vec3 n{inst.normYaw};
+        const glm::vec3 root = glm::vec3{inst.posHeight} + n * 0.35f;
+        const float     up   = inst.posHeight.w * grassIndex.grow.cover * 0.95f;
+        if (up > COVER_START + 0.5f)
+        {
+            covered += coverLineHits(model, model->hulls[0].firstclipnode, root + n * COVER_START, root + n * up) ? 1u : 0u;
+        }
     }
     testCheck(notWorld == 0, va("%s: every blade on a world face (%u on a brush entity's)", map, notWorld));
     testCheck(steep == 0, va("%s: no blade on a wall or steep slope (%u)", map, steep));
     testCheck(badTex == 0, va("%s: no blade on sky, liquid or an unmatched texture (%u)", map, badTex));
     testCheck(badLeaf == 0, va("%s: no blade rooted in solid, lava, slime or sky (%u)", map, badLeaf));
     testCheck(kelpMismatch == 0, va("%s: kelp exactly on the submerged blades (%u mismatched)", map, kelpMismatch));
+    testCheck(covered == 0,
+              va("%s: no blade under a floor, bridge or ledge lower than it (%u; %u left out, %d static brush models)",
+                 map,
+                 covered,
+                 state.coveredWhole,
+                 static_cast<int>(grassIndex.covers.size())));
 }
 
 // texel (s, t) -> world through a face's texinfo (pointAtTexel) and back: exact at any texture rotation, scale or
@@ -4554,6 +4817,20 @@ void testMapReady()
     {
         testCheckBlades(map);
         testCheckGrout(map, true);
+        ++grassTest.mapIdx;
+        testStartMap();
+        return;
+    }
+    if (grassTest.expectGrass[grassTest.mapIdx] == 3)
+    {
+        // grassunder: the turf runs on under the hut's raised floor and the bridges' ends; their blades left out
+        testCheckBlades(map);
+        testCheck(state.totalInstances > 0 && state.coveredWhole >= COVER_TEST_LEAST,
+                  va("%s: grass grown (%u blades), none where a floor over it is lower than it (%u left out, at least %u)",
+                     map,
+                     state.totalInstances,
+                     state.coveredWhole,
+                     COVER_TEST_LEAST));
         ++grassTest.mapIdx;
         testStartMap();
         return;
@@ -4951,6 +5228,8 @@ void test_f()
         grassTest.expectGrass.pushBack(1);
         grassTest.maps.pushBack(za::String{"start"}); // (grassgrout3: its tiled floors' grout weeds checked)
         grassTest.expectGrass.pushBack(2);
+        grassTest.maps.pushBack(za::String{"vrstart"}); // (grassunder: none under the hut's floor and the bridges)
+        grassTest.expectGrass.pushBack(3);
         grassTest.maps.pushBack(za::String{plain});
         grassTest.expectGrass.pushBack(0);
         grassTest.maps.pushBack(za::String{grassy});
