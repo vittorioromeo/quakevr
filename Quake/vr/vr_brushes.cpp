@@ -118,14 +118,9 @@ struct Entry
     brushlight::Texels          texels;
     bool                        lightReady{false};
     bool                        baked{false};
-    bool fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
-    bool rebake{false};
-    // carvefast2: its last landed bake's reach (brushlight::changeReaches'), none until one lands for its model
-    bool reachKnown{false};
-    // ... and the solid's change it was made at or after (registry.solidEpoch then): its first bake has that change
-    za::U32               bornEpoch{0};
-    brushlight::BakeReach reach;
-    za::U32               lightSerial{0};
+    bool    fullBake{false}; // its light light.exe's (the relit world's: vr_brushbake.cpp), not the game's bake
+    bool    rebake{false};
+    za::U32 lightSerial{0};
     // geomodrelight2: a bake come while it was shown fades in from what it showed (fadeFrom: its slot's light texels
     // then; empty: no fade) over vr_brush_bake_world_fade, in vr_brush_bake_world_steps lightmap writes (bakeFades).
     za::Vector<unsigned> fadeFrom;
@@ -244,19 +239,8 @@ struct Registry
     int                                 batch{0};
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
-    glm::vec3 rebakeLo{1.f}, rebakeHi{0.f};
-    bool      rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
-    // carvefast2: the brushes within reach of the changes, and those of them marked (vr_brush_rebake check's counts);
-    // the bakes landed and those that changed their brush's light; the check under way
-    int rebakeNear{0}, rebakeMarked{0}, bakeLanded{0}, bakeChanged{0};
-    // (SolidChange: 0 none -- a change's own bounds; 1 nowhere; 2 inside solidLo..solidHi; 3 traced another way:
-    // its own bounds, and every brush in reach baked again -- rebakeWide: a held one's, until its flush)
-    bool            rebakeWide{false};
-    int             solidChange{0};
-    za::U32         solidEpoch{1}; // (counts the solid's changes: a cut's commit one, any other brush change one)
-    int             rebakeNew{0}, rebakeUnknown{0}; // (the check's counts: made since the change; no bake landed yet)
-    glm::vec3       solidLo{0.f}, solidHi{0.f};
-    bool            rebakeCheck{false};
+    glm::vec3       rebakeLo{1.f}, rebakeHi{0.f};
+    bool            rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
     int             brushNames{0};
     za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
     // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
@@ -622,30 +606,12 @@ void placeInCells(const int id, const Built* built)
 }
 
 // The brushes near the box lo..hi (where `e` was or is) baked again: its shadows on them (lo.x > hi.x: none).
-void rebakeNear(const Entry* e, const glm::vec3& changedLo, const glm::vec3& changedHi, bool flush = false)
+void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
 {
-    if (changedLo.x > changedHi.x || (!flush && registry.solidChange == 1))
+    if (lo.x > hi.x)
     {
         return;
     }
-    if (!flush && (registry.solidChange == 0 || registry.solidChange == 3))
-    {
-        registry.solidEpoch++; // (a change of its own; a cut's: one for its commit, SolidChange's)
-    }
-    const bool wide = flush ? registry.rebakeWide : registry.solidChange == 3;
-    if (flush)
-    {
-        registry.rebakeWide = false;
-    }
-    else if (registry.solidChange == 3 && (registry.batch > 0 || registry.rebakeHeld))
-    {
-        registry.rebakeWide = true; // (held: its flush's)
-    }
-    // (carvefast2: a cut's: the solid changed inside its shape only, not all over the chunks it cut; `flush`: the
-    // held changes' box, as they gave it)
-    const bool      inside = !flush && registry.solidChange == 2;
-    const glm::vec3 lo     = inside ? registry.solidLo : changedLo;
-    const glm::vec3 hi     = inside ? registry.solidHi : changedHi;
     if (registry.batch > 0 || registry.rebakeHeld) // (geomoddraw: the batch's boxes as one, at its end)
     {
         const bool any    = registry.rebakeLo.x <= registry.rebakeHi.x;
@@ -654,11 +620,6 @@ void rebakeNear(const Entry* e, const glm::vec3& changedLo, const glm::vec3& cha
         return;
     }
     const glm::vec3 reach{vr_brush_bake_reach.value};
-    // carvefast2: of the brushes within reach, only those a light's (the sun's, the fill's) line to the brush can
-    // cross the box on, or that touch it: the others' bake would come out as the light they have.
-    brushlight::ChangeReach change;
-    brushlight::changeReach(glm::dvec3{lo}, glm::dvec3{hi}, change);
-    za::Vector<glm::dvec4> planes; // (each brush's faces, outward)
     // (worldcells: the brushes in the cells within reach, not every brush)
     cells::forEachIn(cells::brushIndex(),
                      lo - reach,
@@ -673,29 +634,7 @@ void rebakeNear(const Entry* e, const glm::vec3& changedLo, const glm::vec3& cha
             const glm::vec3 olo = other->built->origin + other->built->mins, ohi = other->built->origin + other->built->maxs;
             if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
             {
-                registry.rebakeNear++;
-                if (other->bornEpoch == registry.solidEpoch)
-                {
-                    registry.rebakeNew++;
-                    return; // (made at or after the solid's last change: its first bake, queued since, has it)
-                }
-                registry.rebakeUnknown += other->reachKnown ? 0 : 1;
-                planes.clear();
-                for (const Face& f : other->brush.faces)
-                {
-                    planes.pushBack(glm::dvec4{f.normal, f.dist});
-                }
-                if (wide || other->rebake ||
-                    brushlight::changeReaches(change,
-                                              glm::dvec3{olo},
-                                              glm::dvec3{ohi},
-                                              planes.data(),
-                                              static_cast<int>(planes.size()),
-                                              other->reachKnown ? &other->reach : nullptr))
-                {
-                    other->rebake = true;
-                    registry.rebakeMarked++;
-                }
+                other->rebake = true;
             }
         }
     });
@@ -718,8 +657,7 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
     build(empty ? nullptr : &e.brush, *e.built, groupable(e.brush));
     if (!texturesOnly)
     {
-        e.reachKnown = false; // (carvefast2: another shape: its bake's reach with it)
-        e.revision   = ++registry.revisions;
+        e.revision = ++registry.revisions;
         if (e.brush.id > 0 && e.brush.id <= static_cast<int>(registry.entries.size()) &&
             registry.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
         {
@@ -749,7 +687,6 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
             hi = oldLo.x <= oldHi.x ? glm::max(hi, nhi) : nhi;
         }
         rebakeNear(&e, lo, hi);
-        e.bornEpoch = registry.solidEpoch;
     }
     e.dirty    = true;
     e.uploaded = 0; // (apply drew it from nothing: its slot written before it is drawn again)
@@ -2544,65 +2481,9 @@ void lights_f()
     brushlight::listLights(nullptr, Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "styled"));
 }
 
-// vr_brush_rebake [id | all | check]: baked again (all: every brush). check (carvefast2, a test's): every brush baked
-// again as it is and waited for, then how many bakes came out other than the light their brush had -- none, if the
-// rebakes the changes asked for (rebakeNear: only the brushes a change's box can light or shade) left none out.
+// vr_brush_rebake [id | all]: baked again (all: every brush).
 void rebake_f()
 {
-    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "check"))
-    {
-        bool waiting = brushlight::pending() > 0 || !registry.fading.empty() || !worldrelight::idle();
-        for (auto& e : registry.entries)
-        {
-            waiting = waiting || (e && (e->rebake || e->dirty || !e->lightReady));
-        }
-        if (!waiting && !registry.rebakeCheck)
-        {
-            Con_Printf(
-                "brush_rebake_marks: %d brushes within reach of the changes, %d of them baked again (%d made "
-                "since the change left out; %d of the others with no bake yet)\n",
-                registry.rebakeNear,
-                registry.rebakeMarked,
-                registry.rebakeNew,
-                registry.rebakeUnknown);
-            registry.rebakeCheck = true;
-            registry.bakeLanded = registry.bakeChanged = 0;
-            for (auto& e : registry.entries)
-            {
-                if (e && e->lightReady && !e->fullBake && e->built && !e->built->surfaces.empty())
-                {
-                    e->rebake = true;
-                }
-            }
-            waiting = true;
-        }
-        if (waiting)
-        {
-            Cbuf_InsertText("wait\nvr_brush_rebake check\n");
-            return;
-        }
-        registry.rebakeCheck = false;
-        za::U32 hash         = 2166136261u; // (every brush's light and light directions, in the ids' order)
-        for (auto& e : registry.entries)
-        {
-            if (e)
-            {
-                for (const za::Vector<unsigned>* v : {&e->texels.light, &e->texels.lux})
-                {
-                    for (const unsigned t : *v)
-                    {
-                        hash = (hash ^ t) * 16777619u;
-                    }
-                }
-            }
-        }
-        Con_Printf("brush_rebake_check: %d bakes landed, %d changed their brush's light; light hash %08x, world's %016llx\n",
-                   registry.bakeLanded,
-                   registry.bakeChanged,
-                   hash,
-                   static_cast<unsigned long long>(worldrelight::hash()));
-        return;
-    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "all"))
     {
         for (auto& e : registry.entries)
@@ -3291,7 +3172,6 @@ int install(za::UniquePtr<Entry> ep)
     {
         rebakeNear(&e, e.built->origin + e.built->mins, e.built->origin + e.built->maxs);
     }
-    e.bornEpoch = registry.solidEpoch;
     if (!placeEntity(e))
     {
         freeSlot(e.slot);
@@ -3318,29 +3198,6 @@ int install(za::UniquePtr<Entry> ep)
 Swap::~Swap()
 {
     swapDrop(*this);
-}
-
-SolidChange::SolidChange(Kind kind) : was{registry.solidChange}, wasLo{registry.solidLo}, wasHi{registry.solidHi}
-{
-    registry.solidChange = kind == Kind::Same ? 1 : 3;
-}
-
-SolidChange::SolidChange(const glm::dvec3& lo, const glm::dvec3& hi) :
-    was{registry.solidChange},
-    wasLo{registry.solidLo},
-    wasHi{registry.solidHi}
-{
-    registry.solidChange = 2;
-    registry.solidEpoch++;
-    registry.solidLo = glm::vec3{lo} - 1.f;
-    registry.solidHi = glm::vec3{hi} + 1.f;
-}
-
-SolidChange::~SolidChange()
-{
-    registry.solidChange = was;
-    registry.solidLo     = wasLo;
-    registry.solidHi     = wasHi;
 }
 
 Prebuilt::~Prebuilt()
@@ -4330,7 +4187,7 @@ void flushRebake()
     const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
     registry.rebakeLo = glm::vec3{1.f};
     registry.rebakeHi = glm::vec3{0.f};
-    rebakeNear(nullptr, lo, hi, true);
+    rebakeNear(nullptr, lo, hi);
 }
 
 } // namespace
@@ -4777,12 +4634,6 @@ void frame()
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
-        registry.bakeLanded += e && e->lightSerial == serial && e->lightReady ? 1 : 0;
-        if (e && e->lightSerial == serial && e->lightReady)
-        {
-            e->reach      = texels.reach;
-            e->reachKnown = true;
-        }
         // carvefast: a rebake that came out as the light the piece has (a carve near it that neither lit nor shaded
         // it: most of the pieces within vr_brush_bake_reach) changes nothing: no fade (8 writes of its lightmap
         // rectangle), no slot written again. (One fading towards these texels goes on.)
@@ -4796,7 +4647,6 @@ void frame()
         }
         if (e && e->lightSerial == serial && e->lightReady)
         {
-            registry.bakeChanged += e->baked ? 1 : 0; // (a baked one's light changed: the check's count)
             // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
             // slot written with it)
             const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&

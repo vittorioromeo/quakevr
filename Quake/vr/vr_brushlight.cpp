@@ -770,7 +770,7 @@ mem::Reset clientStateStop{"brush light bake",
 // the map's describes it): the world's light where the crater opens, seen from `p` along the six axes (the first open
 // point of the compiled world a clear line reaches, 8 apart out to 256), each falling off with its distance (half at
 // 128) -- the light the openings let in, as the wall beside them has it.
-[[nodiscard]] glm::dvec3 carvedFill(const glm::dvec3& p, int brush, BakeReach& reach)
+[[nodiscard]] glm::dvec3 carvedFill(const glm::dvec3& p, int brush)
 {
     const qmodel_t* w = currentWorld();
     glm::dvec3      sum{0.0};
@@ -787,8 +787,6 @@ mem::Reset clientStateStop{"brush light bake",
             {
                 continue;
             }
-            reach.lines.pushBack(p);
-            reach.lines.pushBack(o);
             if (clearLine(p, o, brush))
             {
                 const glm::dvec3 l = worldLight(o, bakes.styles);
@@ -805,21 +803,19 @@ mem::Reset clientStateStop{"brush light bake",
 }
 
 // The face's light at the floor under a point off its middle that the lights (and sun, minimum) don't explain.
-[[nodiscard]] glm::dvec3 residualFor(const Face& f, const MapLights& m, int brush, BakeReach& reach)
+[[nodiscard]] glm::dvec3 residualFor(const Face& f, const MapLights& m, int brush)
 {
     if (vr_brush_bake_fill.value <= 0.f)
     {
         return glm::dvec3{0.0};
     }
     const glm::dvec3 p = centreOf(f) + f.normal * 4.0;
-    reach.lines.pushBack(p);
-    reach.lines.pushBack(p);
     if (const qmodel_t* cw = currentWorld(); cw && contentsAt(p) == CONTENTS_EMPTY)
     {
         vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
         if (SV_HullPointContents(const_cast<hull_t*>(&cw->hulls[0]), cw->hulls[0].firstclipnode, q) == CONTENTS_SOLID)
         {
-            return carvedFill(p, brush, reach) * static_cast<double>(vr_brush_bake_fill.value);
+            return carvedFill(p, brush) * static_cast<double>(vr_brush_bake_fill.value);
         }
     }
     const glm::dvec3 have = worldLight(p, bakes.styles);
@@ -841,9 +837,7 @@ mem::Reset clientStateStop{"brush light bake",
     }
     const glm::dvec3 n{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
     const glm::dvec3 at = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]} + n * 1.0;
-    reach.floorLo       = glm::min(reach.floorLo, at);
-    reach.floorHi       = glm::max(reach.floorHi, at);
-    glm::dvec3 sum{0.0}, way;
+    glm::dvec3       sum{0.0}, way;
     for (const Light& l : m.lights)
     {
         if (glm::dot(n, l.origin - at) <= 0.0)
@@ -955,7 +949,7 @@ void beginFace(Job& j)
     }
     j.lights.resize(keep);
     faceFrame(j, f);
-    j.residual = residualFor(f, m, j.id, j.out.reach);
+    j.residual = residualFor(f, m, j.id);
     // The lux frame (VR_FillSurfaceLux's): the texture's s axis on the face, the normal crossed with it, the normal.
     glm::dvec3 t = glm::dvec3{f.s} - f.normal * glm::dot(glm::dvec3{f.s}, f.normal);
     t            = glm::length(t) > 1e-6 ? glm::normalize(t) : glm::dvec3{1.0, 0.0, 0.0};
@@ -2071,195 +2065,6 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     {
         bakes.running.pushBack(jobs::async([until] { bakeWork(until); }));
     }
-}
-
-namespace
-{
-// t * d >= rhs kept in t0..t1; false: no t left.
-[[nodiscard]] bool keepAtLeast(double d, double rhs, double& t0, double& t1)
-{
-    if (d > 0.0)
-    {
-        t0 = za::max(t0, rhs / d);
-    }
-    else if (d < 0.0)
-    {
-        t1 = za::min(t1, rhs / d);
-    }
-    else if (rhs > 0.0)
-    {
-        return false;
-    }
-    return t0 <= t1;
-}
-
-// Whether the hull of the box lo..hi and the point `l` meets the box clo..chi: the box drawn towards the point,
-// (1-t) l + t box for a t in 0..1, is a box -- one of them meets it.
-[[nodiscard]] bool coneMeets(const glm::dvec3& lo,
-                             const glm::dvec3& hi,
-                             const glm::dvec3& l,
-                             const glm::dvec3& clo,
-                             const glm::dvec3& chi)
-{
-    double t0 = 0.0, t1 = 1.0;
-    for (int i = 0; i < 3; i++)
-    {
-        if (!keepAtLeast(hi[i] - l[i], clo[i] - l[i], t0, t1) || !keepAtLeast(l[i] - lo[i], l[i] - chi[i], t0, t1))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-// Whether the box lo..hi moved along `s` (any part of the way) meets the box clo..chi.
-[[nodiscard]] bool sweptMeets(const glm::dvec3& lo,
-                              const glm::dvec3& hi,
-                              const glm::dvec3& s,
-                              const glm::dvec3& clo,
-                              const glm::dvec3& chi)
-{
-    double t0 = 0.0, t1 = 1.0;
-    for (int i = 0; i < 3; i++)
-    {
-        if (!keepAtLeast(s[i], clo[i] - hi[i], t0, t1) || !keepAtLeast(-s[i], lo[i] - chi[i], t0, t1))
-        {
-            return false;
-        }
-    }
-    return true;
-}
-
-// How far the point is from the box (0: in it).
-[[nodiscard]] double boxDistance(const glm::dvec3& p, const glm::dvec3& lo, const glm::dvec3& hi)
-{
-    return glm::length(glm::max(glm::max(lo - p, p - hi), glm::dvec3{0.0}));
-}
-
-constexpr double changePad   = 6.0;   // a luxel's point a unit off its face, the fill's four: the brush's box grown
-constexpr double changeStick = 257.0; // carvedFill's lines: 256 units along each axis
-constexpr double changeNear  = 2.0;   // ... the luxels' points alone (the fill's lines known: BakeReach)
-} // namespace
-
-void changeReach(const glm::dvec3& lo, const glm::dvec3& hi, ChangeReach& out)
-{
-    const MapLights& m = lights();
-    out.lo             = lo - 1.0;
-    out.hi             = hi + 1.0;
-    out.sun            = m.sun;
-    out.toSun          = -m.sunDir * 16384.0;
-    out.fill           = vr_brush_bake_fill.value > 0.f;
-    const qmodel_t* w  = currentWorld();
-    out.floor          = w ? static_cast<double>(w->mins[2]) - 8.0 : -1e30;
-    out.lights.clear();
-    for (za::SizeT i = 0; i < m.lights.size(); i++)
-    {
-        // (a line from a light to a luxel in its reach crosses the box only at points in its reach too)
-        const Light& l = m.lights[i];
-        if (!l.off && !l.generated && lightValue(l, za::max(boxDistance(l.origin, out.lo, out.hi), 1.0)) * rangeScale >= 0.25)
-        {
-            out.lights.pushBack(static_cast<int>(i));
-        }
-    }
-}
-
-bool changeReaches(const ChangeReach& c,
-                   const glm::dvec3&  blo,
-                   const glm::dvec3&  bhi,
-                   const glm::dvec4*  planes,
-                   int                numPlanes,
-                   const BakeReach*   reach)
-{
-    const auto meets = [&](const glm::dvec3& a, const glm::dvec3& b)
-    { return glm::all(glm::lessThanEqual(a, c.hi)) && glm::all(glm::greaterThanEqual(b, c.lo)); };
-    // (a luxel's point is a unit off its face; with no bake yet the fill's point off a face, four, is not known)
-    const double pad = reach ? changeNear : changePad;
-    // The brush's planes the box is wholly outside of, past the pad: the brush cannot meet the box, nor can its hull
-    // with a point behind such a plane (a light), nor the brush moved along a way that does not cross it (the sun's).
-    za::U64 outside = 0;
-    for (int k = 0; k < numPlanes && k < 64; k++)
-    {
-        const glm::dvec3 n{planes[k]};
-        const glm::dvec3 nearest{n.x > 0.0 ? c.lo.x : c.hi.x, n.y > 0.0 ? c.lo.y : c.hi.y, n.z > 0.0 ? c.lo.z : c.hi.z};
-        if (glm::dot(n, nearest) > planes[k].w + pad)
-        {
-            outside |= za::U64{1} << k;
-        }
-    }
-    const auto apart = [&](const glm::dvec3& v, bool point)
-    {
-        for (int k = 0; k < numPlanes && k < 64; k++)
-        {
-            if ((outside >> k) & 1)
-            {
-                const double d = glm::dot(glm::dvec3{planes[k]}, v);
-                if (point ? d <= planes[k].w + pad : d <= 0.0)
-                {
-                    return true;
-                }
-            }
-        }
-        return false;
-    };
-    const glm::dvec3 lo = blo - pad, hi = bhi + pad;
-    if (!outside && meets(lo, hi))
-    {
-        return true;
-    }
-    glm::dvec3 flo{1e30}, fhi{-1e30}; // (the floor points under its faces: the fill's lines to the lights start there)
-    if (c.fill && reach)
-    {
-        // (the fill's lines as its last bake made them)
-        for (za::SizeT i = 0; i + 1 < reach->lines.size(); i += 2)
-        {
-            if (meets(glm::min(reach->lines[i], reach->lines[i + 1]) - 1.0,
-                      glm::max(reach->lines[i], reach->lines[i + 1]) + 1.0))
-            {
-                return true;
-            }
-        }
-        if (reach->floorLo.x <= reach->floorHi.x)
-        {
-            flo = reach->floorLo - 2.0;
-            fhi = reach->floorHi + 2.0;
-        }
-    }
-    else if (c.fill)
-    {
-        for (int axis = 0; axis < 3; axis++)
-        {
-            glm::dvec3 a = lo, b = hi;
-            a[axis] -= changeStick;
-            b[axis] += changeStick;
-            if (meets(a, b))
-            {
-                return true;
-            }
-        }
-        // (the column under the brush, down to the map's floor)
-        flo   = lo;
-        fhi   = hi;
-        flo.z = za::max(lo.z - 8200.0, za::min(c.floor, lo.z));
-    }
-    const bool floor = flo.x <= fhi.x;
-    if (c.sun && ((sweptMeets(lo, hi, c.toSun, c.lo, c.hi) && !apart(c.toSun, false)) ||
-                  (floor && sweptMeets(flo, fhi, c.toSun, c.lo, c.hi))))
-    {
-        return true;
-    }
-    const MapLights& m   = lights();
-    const auto       lit = [&](const Light& l, const glm::dvec3& a, const glm::dvec3& b)
-    { return lightValue(l, za::max(boxDistance(l.origin, a, b), 1.0)) * rangeScale >= 0.25; };
-    for (const int i : c.lights)
-    {
-        const Light& l = m.lights[static_cast<za::SizeT>(i)];
-        if ((lit(l, lo, hi) && coneMeets(lo, hi, l.origin, c.lo, c.hi) && !apart(l.origin, true)) ||
-            (floor && lit(l, flo, fhi) && coneMeets(flo, fhi, l.origin, c.lo, c.hi)))
-        {
-            return true;
-        }
-    }
-    return false;
 }
 
 int pending()
