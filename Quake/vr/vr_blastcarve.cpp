@@ -26,6 +26,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
+#include "vr_brushlight.hpp" // (carvefast5: its slices stopped within a bound before a step: lightStopped)
 #include "vr_deform.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_geomod.hpp"
@@ -578,14 +579,28 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
 namespace
 {
 
-// Whether the step's pool work is done (flush: waited for).
+// carvefast5: before a step changes the brushes (what the light's slices on the pool read: each change stops them
+// first, brushlight::sync), they are asked to stop within vr_brush_sync_ms; one still running then (its worker not
+// scheduled) puts the step off to the next frame, where the frame waited for it before (the worst carve frames). A
+// flush waits as before.
+[[nodiscard]] bool lightStopped()
+{
+    if (state.flush || brushlight::trySync())
+    {
+        return true;
+    }
+    carveperf::putOff(carveperf::PutOff::Carve);
+    return false;
+}
+
+// Whether the step's pool work is done (flush: waited for) and the light's stopped (lightStopped).
 [[nodiscard]] bool poolDone(Pending& job)
 {
     if (!job.job.valid())
     {
-        return true;
+        return lightStopped();
     }
-    if (!state.flush && !job.job.ready())
+    if (!state.flush && (!job.job.ready() || !lightStopped()))
     {
         return false;
     }
@@ -640,6 +655,10 @@ bool step(Pending& job)
     {
         case Step::Stage:
         {
+            if (!lightStopped())
+            {
+                return false;
+            }
             QVR_CARVE_PERF(Promote);
             glm::dvec3 lo{}, hi{};
             deform::promoteBox(job.p.shape, lo, hi);
@@ -655,6 +674,10 @@ bool step(Pending& job)
         }
         case Step::Promote:
         {
+            if (!lightStopped())
+            {
+                return false;
+            }
             geomod::PromoteStats ps;
             bool                 ok = false;
             {

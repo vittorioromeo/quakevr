@@ -212,6 +212,12 @@ public:
             job->wait();
         }
     }
+    // carvefast5: true once it is done, run here if no worker has taken it yet; false while a worker runs it (never a
+    // wait: doneBy).
+    [[nodiscard]] bool readyOrRun() const noexcept
+    {
+        return job && (job->claimAndRun() || job->phase.loadAcquire() == 2);
+    }
     // Waits, then returns the result. The Future is empty after.
     T get() noexcept
     {
@@ -267,6 +273,31 @@ struct Site
     za::Atomic<za::SizeT> callerNone{0}; // split calls the caller ran no chunk in (the helpers took them all first)
 };
 [[nodiscard]] Site* sites() noexcept;
+
+// carvefast5: a wait with an end. deadlineIn: `ms` milliseconds from now (the clock's nanoseconds); pauseBefore: this
+// thread yields once, false once the deadline has passed. doneBy: whether every Future of `futures` (valid ones) is
+// done by the deadline -- one no worker has taken yet is run here, one a worker runs is looked at until then. For
+// tasks that end soon after being asked to (the light's slices): a worker the OS has not scheduled for milliseconds
+// (seen: 1-8 ms, any thread of the pool, ~200 times a sweep of craters) no longer holds the main thread; the caller
+// leaves its change for the next frame.
+[[nodiscard]] za::I64 deadlineIn(double ms) noexcept;
+[[nodiscard]] bool    pauseBefore(za::I64 deadlineNs) noexcept;
+template <typename Futures>
+[[nodiscard]] bool doneBy(Futures& futures, za::I64 deadlineNs) noexcept
+{
+    for (;;)
+    {
+        bool all = true;
+        for (auto& f : futures)
+        {
+            all = f.readyOrRun() && all;
+        }
+        if (all || !pauseBefore(deadlineNs))
+        {
+            return all;
+        }
+    }
+}
 
 class Pool
 {

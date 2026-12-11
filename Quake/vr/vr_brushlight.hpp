@@ -144,7 +144,13 @@ void queue(int id, za::U32 serial, const za::Vector<Face>& faces, const za::Vect
 // while nothing it reads changes (as the bake: sync); prepare() first. Resumable by luxels: from luxel `row`
 // (row-major; 0: `out` made anew), `stop` asked before each; true once every luxel is done (`out` empty: a surface with
 // no light of its own).
-bool carveDelta(
+// carvefast5: sync that never waits long. The slices (the bake's, the world relight's, the light grid's) are asked to
+// stop and given vr_brush_sync_ms to; true once all have and the surfaces' index is in (as after sync). False: one is
+// still running -- its worker not scheduled by the OS, which no stop check in the slice can shorten (measured: every
+// wait over 1 ms was a slice's thread off its CPU for 1-8 ms in the middle of a trace, never the slice's own work) --
+// and its stop stays asked: the caller leaves what it was about to change for the next frame. Main thread.
+[[nodiscard]] bool trySync();
+bool               carveDelta(
     const void*                   surf,
     const za::Vector<glm::dvec3>& boxes,
     za::Vector<float>&            out,

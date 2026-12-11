@@ -2076,6 +2076,36 @@ void sync()
     syncBakes();
 }
 
+bool trySync()
+{
+    // (every slice asked first, then all of them given the one bound)
+    const za::I64 by = jobs::deadlineIn(za::max(static_cast<double>(vr_brush_sync_ms.value), 0.0));
+    if (!bakes.running.empty())
+    {
+        bakes.stop.storeRelaxed(1);
+    }
+    bool stopped = worldrelight::trySync(by);
+    if (!bakes.running.empty())
+    {
+        const carveperf::Scope waiting{carveperf::Step::Wait};
+        if (jobs::doneBy(bakes.running, by))
+        {
+            bakes.running.clear();
+            bakes.stop.storeRelaxed(0);
+        }
+        else
+        {
+            stopped = false; // (the stop left asked: syncBakes, or this again, ends it)
+        }
+    }
+    if (!stopped || (worldSurfaceJob.valid() && !worldSurfaceJob.ready()))
+    {
+        return false;
+    }
+    adoptWorldSurfaceCells();
+    return true;
+}
+
 void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& texels)> done)
 {
     // (the bake's slices alone: the world relight's, started this frame after the frame's sync (vr_brushes.cpp

@@ -32,6 +32,9 @@ namespace qvr::worldrelight
 void frame();
 // The pool's slices stopped and waited for (brushlight::sync calls it: before anything they read changes).
 void sync();
+// carvefast5: ... within a bound (jobs::deadlineIn's nanoseconds; brushlight::trySync's half): false if a slice is
+// still running then, its stop left asked.
+[[nodiscard]] bool trySync(za::I64 deadlineNs);
 // carvefast3: the changes of surfaces' samples so far (a count), the count at surface `item`'s last change (0: as
 // compiled since the map began), and whether no surface is queued or being lit -- what a brush's bake that read a
 // surface's light is held against (vr_brushes.cpp frame: a surface changed after the bake was queued: baked again).

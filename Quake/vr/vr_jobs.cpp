@@ -451,6 +451,21 @@ void Pool::parallelFor(za::SizeT count, za::SizeT chunk, FunctionRef<void(za::Si
 
 // ----------------------------------------------------------------------------
 
+za::I64 deadlineIn(double ms) noexcept
+{
+    return za::Clock::nowNanoseconds() + static_cast<za::I64>(ms * 1e6);
+}
+
+bool pauseBefore(za::I64 deadlineNs) noexcept
+{
+    if (za::Clock::nowNanoseconds() >= deadlineNs)
+    {
+        return false;
+    }
+    za::ThisThread::yield();
+    return true;
+}
+
 int hardwareThreads() noexcept
 {
     return static_cast<int>(za::ThreadPool::getOptimalThreadCount());

@@ -56,6 +56,7 @@ struct Window
 Window              window;                                     // seat-shared: the host's
 za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
 za::Atomic<za::I64> poolCalls[static_cast<int>(Pool::Count)]{}; // seat-shared: any thread's jobs
+int                 putOffs[static_cast<int>(PutOff::Count)]{}; // seat-shared: the one world's carve (main thread)
 
 [[nodiscard]] double frameCpuMs(unsigned long long serial);
 
@@ -134,6 +135,10 @@ void windowReset()
         poolNs[i].storeRelaxed(0);
         poolCalls[i].storeRelaxed(0);
     }
+    for (int& n : putOffs)
+    {
+        n = 0;
+    }
 }
 
 void windowSum(const char* label)
@@ -187,6 +192,12 @@ void windowSum(const char* label)
         Con_Printf(" %s %.2f/%lld", poolNames[i], ms, static_cast<long long>(poolCalls[i].loadRelaxed()));
     }
     Con_Printf(" total %.2f\n", pool);
+    Con_Printf(
+        "carveperf_put_off %s (frames a step was left for the next: the light's slices not stopped in time): light "
+        "%d carve %d\n",
+        label,
+        putOffs[static_cast<int>(PutOff::Light)],
+        putOffs[static_cast<int>(PutOff::Carve)]);
 }
 
 QVR_DEBUG_CMD void perf_f()
@@ -228,6 +239,11 @@ QVR_DEBUG_CMD void perf_f()
 }
 
 } // namespace
+
+void putOff(PutOff what)
+{
+    putOffs[static_cast<int>(what)]++;
+}
 
 Scope::Scope(Step step) : start_{za::Clock::nowNanoseconds()}, step_{step}
 {

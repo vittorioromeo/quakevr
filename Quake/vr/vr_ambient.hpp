@@ -13,6 +13,7 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+#include "Zancle/Base/IntTypes.hpp"
 #include "q_defs.h"
 #include "render.h"
 
@@ -59,8 +60,10 @@ int lightPoint(const glm::vec3& p, lightcache_t& cache);
 // wait), gridRelightDrop with its own state (another world).
 void gridRelit(int item);
 void gridRelightStop();
-void gridRelightFrame(bool relightBusy);
-void gridRelightDrop();
+// carvefast5: ... within a bound (the clock's nanoseconds: jobs::deadlineIn): false if a job is still running then.
+[[nodiscard]] bool gridRelightStopBy(za::I64 deadlineNs);
+void               gridRelightFrame(bool relightBusy);
+void               gridRelightDrop();
 // Nothing waiting, gathering or fading.
 [[nodiscard]] bool gridRelightIdle();
 // Its jobs posted on the pool this frame (the self-test's: a world change made while they run).
