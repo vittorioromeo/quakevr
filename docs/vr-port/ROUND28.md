@@ -4083,4 +4083,4 @@ make it much faster. The review, the per-stage costs, the ranked list of what is
   biggest remaining mean cost. A budget as a share of the frame was tried and dropped: no measurable change.
 - **Quest (estimated, not run):** a sphere 160-200 ms -> 60-75 ms of main-thread time over its ~30 frames; the
   lightmap and buffer writes and the commit frame matter most there.
-- **Tests:** @@TESTS@@
+- **Tests:** geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 6/0, drill_test vr/flat/save 23/0, mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5), xplat_hash_check 6/0 against the base's own run on the same build flavour (the tree's older drill5 log is stale: 366 pieces then, 315 on origin/next), relcheck passed. Every A/B run's `vr_geomod_net hash` equal before and after.
