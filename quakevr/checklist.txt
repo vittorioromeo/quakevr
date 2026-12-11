@@ -35,6 +35,12 @@ Flat-screen or VR: the spinning drill's bit goes into the wall where you push it
 Flat-screen or VR: the drill sounds like a heavy petrol drill: the cord pull and the motor catching, a deep idle, and squeezing the trigger revs it up to a howl (letting go spins it back down) {tags:vr,flatscreen,weapons} {test:drill_range}
 Flat-screen or VR: drilling a wall grinds by its material: a pounding, gritty grind on stone and brick, a screeching grinder on metal, a biting chew on wood; pushing the drill on into the wall makes the motor bog down and strain {tags:vr,flatscreen,weapons} {test:drill_range}
 Flat-screen or VR: Debug > Tools > Drill Sounds switches back to the old synthesised drill sounds to compare {tags:vr,flatscreen,weapons} {test:drill_range}
+Flat-screen or VR: give Drill, start it and push the spinning bit into a metal wall: a steady stream of bright sparks, grey dust and metal chips pours off the contact with a hot glow there and smoke drifting up; each carved hole pops with a cloud of dust and chips instead of appearing from nowhere {tags:vr,flatscreen,weapons} {test:e1m1}
+Flat-screen or VR: drill stone, wood and dirt (or a wall whose material you set in Debug > Grass > Texture Marks): stone gives fewer orange sparks and lots of grey dust; wood gives no sparks, brown dust and chips; the harder you push in, the more comes off {tags:vr,flatscreen,weapons} {test:e1m1}
+Flat-screen or VR: while the bit cuts, the drill shakes hard in your hand (less with your other hand on the bar) and its bit glows hotter the longer you cut (faster on metal), cooling down after you stop {tags:vr,flatscreen,weapons} {test:e1m1}
+VR: while the drill cuts, both controllers buzz, the one on the bar more strongly; Settings > Weapons > Weapon Effects > Drill Grinding Effects turns all of this off {tags:vr,weapons} {test:e1m1}
+Flat-screen: while the drill cuts, the view shakes a little; Settings > Weapons > Weapon Effects > Drill View Shake (Flat) turns that off {tags:flatscreen,weapons} {test:e1m1}
+Flat-screen or VR: in multiplayer, another player's drill throws the same sparks, dust and chips off the wall and its bit glows hot while it cuts {tags:multiplayer,weapons} {test:e1m1}
 
 # Session: Flat-screen
 
