@@ -2931,6 +2931,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
+    Cmd_AddCommand("vr_gear_swim_report", body::gearSwimReport_f);
+    Cmd_AddCommand("vr_gear_swim_test", body::gearSwimTest_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
     Cmd_AddCommand("vr_decal_count", decals::count_f);
     Cmd_AddCommand("vr_decal_stress", decals::stress_f);

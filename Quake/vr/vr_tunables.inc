@@ -289,6 +289,10 @@ QVR_TUNABLE(vr_torso_deadzone, "8") // degrees the estimate must be off before t
 QVR_TUNABLE(vr_torso_speed, "12") // how quickly it turns then (1/s; 0: at once)
 QVR_TUNABLE(vr_gear_anchor_deadzone, "45") // Equipment Anchor Headset (vr_gear_anchor 1): degrees the head must turn from the holsters' yaw before they follow (then all the way; a glance less than this leaves them be)
 QVR_TUNABLE(vr_gear_anchor_speed, "4") // how quickly they follow then (1/s; 0: at once)
+QVR_TUNABLE(vr_gear_swim_upright_share, "1") // (swimpouch, vr_gear_swim_upright) the share of the swimming tilt the holsters and pouches ignore (0 .. 1; 1: they stay on the real upright belt, 0: they ride the tilted drawn trunk)
+QVR_TUNABLE(vr_gear_swim_upright_in, "0.25") // seconds the gear takes to come upright as the swimming tilt starts (0: at once; the tilt itself takes vr_body_swim_tilt_time)
+QVR_TUNABLE(vr_gear_swim_upright_out, "0.25") // seconds it takes to go back onto the drawn trunk once another pose (a mantle, lying down, a slide) takes the tilt over (0: at once)
+QVR_TUNABLE(vr_gear_swim_upright_legs, "1") // the share of the swimming legs' kick left out of the hip holsters' and the pouch's leg follow while upright (0 .. 1; 1: the real belt does not kick)
 QVR_TUNABLE(vr_torso_neck_max, "70") // degrees the head turns from the torso at most: past it the torso turns with the head at once
 QVR_TUNABLE(vr_arm_catchup_time, "0.1") // ladderpose (his note 2026-12-07: "smooth any jump over a small period of time"): a drawn elbow that would jump round its arm (past the wrist's own move) catches up with the solved one over about this many seconds instead of in a frame (vr_avatar.cpp catchUpElbow; vr_body_elbow_catchup 0 turns it off); 0: no catch-up
 QVR_TUNABLE(vr_arm_free_speed, "3.75") // ladderpose: metres a second a drawn elbow may move round its arm (past the wrist's own move) with no catch-up at all: normal motion stays as solved (vr_avatar.cpp catchUpElbow)
