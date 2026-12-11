@@ -3164,3 +3164,35 @@ Count cards "a few pixels up and down" lower without losing the text or the icon
   targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
   same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
 - **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).
+
+## quickslotrm: the Quick Slots weapon mode removed; the holsters the one mode (branch agent/quickslotrm, 2026-12-11)
+
+His request: "Delete the leftover quick-slot code and its tests." (hutpanels had taken Quick Slots out of every menu.)
+
+- **Game code:** every quick-slot branch gone: VRDrawHolsterWeapon always empties the holster into the hand (no clone
+  left behind), VRLetGoAtHolster always holsters into an empty holster (a refused weapon drops; a full holster buzzes),
+  VRLetGoDropsAt, VR_FlatHolsters, VR_Wheel_Pick (the quick-slot draw path), VR_MagHolster_Cmd/Frame (the "Magnetic
+  holsters need Weapon Mode Immersive" refusal), VR_Reload_Immersive/For/ForInst, VRIsWeaponReloadingEnabled,
+  VR_Toolgun_SpawnInHolster, and the gremlin's steal (GremlinAttemptWeaponSteal's VR_WeaponUtil_EntDelWeapon for a
+  quick slot's copy; its holster/hand emptying is the one path). `getWeaponMode` stays only as a stub returning 0 for
+  its game_table.cpp line (function numbers are append only); nothing calls it. hip_mon_grem.cpp's alias for the
+  constant 1 was named QVR_WEAPONMODE_CYCLEQUICKSLOT_: renamed TRUE_.
+- **Engine:** the six `vr_holster_mode` checks (box3d seated magazine, drawblend's holster blend, magholster's button,
+  server STAT_QVR_RELOADMODE and the gun looks, view's ammo button) and the weapon wheel's quick-slot usability rule.
+- **The cvar:** `vr_holster_mode` removed (vr_cvars.inc, vr_prefs: QVR_NET_VERSION 61) and listed in retiredCvars: an
+  old config's or script's line is dropped quietly (developer 1: "a removed Quake VR setting, ignored"). configVersion
+  stays 229 (its step now has nothing to set). Saves: the global `cvarh_vr_holster_mode` keeps its definition (QSAVE)
+  so an old save's line loads without "is not a global"; no handle is made for it any more. Four string immediates
+  only the removed code used dropped from game_defs.cpp.
+- **Tests:** the Quick Slots phases removed (holsterammo_test's last check, dwowned's "a holster's draw (quick slot)",
+  pickup_test.ps1's holsters=1 case and column); every test's save/set/restore of the mode removed (ammomags, attach,
+  ammoswitch, dwcoexist, sysweap, weaponident) and `vr_holster_mode 0;` from the test scripts. New: sysweap's
+  `gremsteal` (vr_systems_test 58): the nailgun alone in the left hip holster, a gremlin beside the player tries until
+  it steals: the holster empty, the hands untouched, the gremlin holding the nailgun, nails taken; every field put back.
+- **Ran:** sysweap 12/0; holsterammo VR 27/0, flat 27/0; ammoswitch 36/0; dwowned 23/0; weaponident 6/0; ammomags, holsteritems,
+  holstersetup 13/0, flatholster 76/0, attach_holster 2/0, weaponwheel 26/0, pickup_mag, pouchkinds 16/0, mapgun_pickup
+  15/0, magchain; vr_worldui_map_test nobuttons 36/0; vr_menu_path_check 0 missing; mp netsafe/coop/version/prefs/
+  weaponwheel pass; mp_holstersync 15/1 ("B's copy ... within 7 cm": 0.085 m) fails the same on origin/next 0dc5c32521;
+  the targeted batch 62/63 (agrunt_71, BACKLOG's flaky). An old config with `vr_holster_mode 1` loads with no "Unknown
+  command"; the old save magfill_t.sav loads. Release check passes. dwcoexist (vr_ad_test 226) not run: this machine's
+  base has no Dwell data.
