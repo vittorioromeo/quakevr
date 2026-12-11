@@ -36,6 +36,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "host.h"
+#include "image.h"
 #include "render.h"
 #include "sys.h"
 #include "world.h"
@@ -64,12 +65,6 @@ namespace qvr::ambwebs
 namespace
 {
 
-constexpr int   ATLAS_W     = 256;
-constexpr int   ATLAS_H     = 64;
-constexpr int   CELL_PX     = 64;
-constexpr int   CELL_HUB    = 0;     // a full web, its hub in the middle (corners)
-constexpr int   CELL_FAN    = 1;     // a quarter web fanning from the cell's corner (door frames)
-constexpr int   CELL_SHEET  = 2;     // threads strung across (between beams)
 constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
 constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
@@ -87,6 +82,104 @@ constexpr float FAST_MOVER  = 400.f; // u/s: a mover this fast (a shot, a flying
 constexpr float SLACK_FALL  = 0.3f;  // s cut threads take to fall slack
 constexpr float PIECE_FALL  = 22.f;  // u/s a loose piece of silk falls at most (it drifts down)
 constexpr float HAND_RADIUS = 4.f;   // a hand's size as a mover
+
+// The atlas (cobwebres, his words 2026-12-11: "some cobwebs are a bit too stretched and they look ... pixelated ...
+// slightly more high res ... less stretched in terms of the pixel size"): each kind drawn at several sizes, a web given
+// the one its size needs at vr_amb_webs_texels pixels a unit (the same in both directions: not one small picture
+// stretched over a long beam gap or a wide corner), its threads as far apart in the world whatever its size.
+// clang-format off
+constexpr int HUB_R[]   = {16, 23, 32, 45, 64, 90};     // a full web, its hub in the middle (corners): its spokes, px
+constexpr int FAN_L[]   = {12, 17, 24, 34, 48, 68, 96}; // a quarter web fanning from the cell's corner (door frames)
+constexpr int SHEET_W[] = {16, 24, 34, 48, 68, 96, 136}; // threads strung across (between beams): across, px
+constexpr int SHEET_H[] = {8, 12, 17, 24, 34, 48};       // and down
+// clang-format on
+constexpr int HUB_N       = static_cast<int>(sizeof(HUB_R) / sizeof(HUB_R[0]));
+constexpr int FAN_N       = static_cast<int>(sizeof(FAN_L) / sizeof(FAN_L[0]));
+constexpr int SHEET_WN    = static_cast<int>(sizeof(SHEET_W) / sizeof(SHEET_W[0]));
+constexpr int SHEET_HN    = static_cast<int>(sizeof(SHEET_H) / sizeof(SHEET_H[0]));
+constexpr int SPECK_PX    = 32; // CELL_SPECK (0): a fly's round blot
+constexpr int CELL_HUB0   = 1;
+constexpr int CELL_FAN0   = CELL_HUB0 + HUB_N;
+constexpr int CELL_SHEET0 = CELL_FAN0 + FAN_N;
+constexpr int CELL_COUNT  = CELL_SHEET0 + SHEET_WN * SHEET_HN;
+constexpr int ATLAS_W     = 512;
+constexpr int CELL_GAP    = 2; // clear pixels between cells (and each cell's own clear border: no bleeding)
+static_assert(CELL_SPECK == 0 && CELL_COUNT <= 255);
+
+struct CellRect
+{
+    int x{0}, y{0}, w{0}, h{0};
+};
+
+struct AtlasLayout
+{
+    CellRect cells[CELL_COUNT]{};
+    int      height{0};
+};
+
+// A cell's size: its picture and a clear pixel round it.
+[[nodiscard]] constexpr CellRect cellSize(const int cell)
+{
+    if (cell < CELL_HUB0)
+    {
+        return {0, 0, SPECK_PX, SPECK_PX};
+    }
+    if (cell < CELL_FAN0)
+    {
+        const int s = HUB_R[cell - CELL_HUB0] * 2 + 4;
+        return {0, 0, s, s};
+    }
+    if (cell < CELL_SHEET0)
+    {
+        const int s = FAN_L[cell - CELL_FAN0] + 3;
+        return {0, 0, s, s};
+    }
+    const int k = cell - CELL_SHEET0;
+    return {0, 0, SHEET_W[k / SHEET_HN] + 2, SHEET_H[k % SHEET_HN] + 2};
+}
+
+// The cells packed in shelves, tallest first; the atlas's height the next power of two.
+[[nodiscard]] constexpr AtlasLayout layAtlas()
+{
+    AtlasLayout l{};
+    int         order[CELL_COUNT]{};
+    for (int i = 0; i < CELL_COUNT; ++i)
+    {
+        l.cells[i] = cellSize(i);
+        order[i]   = i;
+        for (int j = i; j > 0 && l.cells[order[j]].h > l.cells[order[j - 1]].h; --j)
+        {
+            const int t  = order[j];
+            order[j]     = order[j - 1];
+            order[j - 1] = t;
+        }
+    }
+    int x = 0, y = 0, shelf = 0;
+    for (const int i : order)
+    {
+        CellRect& c = l.cells[i];
+        if (x + c.w > ATLAS_W)
+        {
+            y += shelf + CELL_GAP;
+            x     = 0;
+            shelf = 0;
+        }
+        c.x   = x;
+        c.y   = y;
+        x     = x + c.w + CELL_GAP;
+        shelf = shelf > c.h ? shelf : c.h;
+    }
+    l.height = 1;
+    while (l.height < y + shelf)
+    {
+        l.height *= 2;
+    }
+    return l;
+}
+
+constexpr AtlasLayout ATLAS   = layAtlas();
+constexpr int         ATLAS_H = ATLAS.height;
+static_assert(ATLAS_H <= 512);
 
 enum class Kind : za::U8
 {
@@ -125,7 +218,8 @@ struct Web
     za::U8    styles[4]{255, 255, 255, 255};
     float     phase{0.f};
     Kind      kind{Kind::Corner};
-    za::U8    cell{0};
+    za::U8    cell{0};     // its atlas cell (mapUv: its kind's picture at its size)
+    float     texels{1.f}; // its picture's pixels a unit (cobwebres)
     // what happened to it (client state)
     float     tearT{-1.f}; // cl.time it was torn (< 0 whole)
     glm::vec3 tearAt{0.f};
@@ -157,6 +251,7 @@ struct Piece
     float     spinRate{1.f};
     float     phase{0.f};
     float     uv[2]{};
+    float     du[2]{0.12f, 0.12f}; // its half size in its cell's uv (its web's pixels a unit: cobwebres)
     za::U8    cell{0};
     za::U8    rgb[3]{};
 };
@@ -219,6 +314,7 @@ struct State
     za::U64               hash{0};
     Stats                 stats;
     GLuint                atlas{0};
+    float                 atlasTexels{0.f}; // vr_amb_webs_texels it was drawn at (another: drawn again)
     int                   frame{-1};
     za::Vector<Vertex>    verts;               // this view's
     float                 viewKey[VIEW_KEY]{}; // the view they were culled for: its origin, its frustum's normals
@@ -492,8 +588,106 @@ struct Face
 constexpr float LOOSE_GAP = 2.5f; // units: a web's end farther than this from its surface hangs loose
 void            anchorGaps(const Web& w, float& top, float& any);
 
+[[nodiscard]] float texels()
+{
+    return za::clamp(vr_amb_webs_texels.value, 0.25f, 4.f);
+}
+
+// The first of `n` sizes at least `want` (none: the largest).
+[[nodiscard]] int sizeAtLeast(const int* sizes, const int n, const float want)
+{
+    for (int i = 0; i < n; ++i)
+    {
+        if (static_cast<float>(sizes[i]) >= want)
+        {
+            return i;
+        }
+    }
+    return n - 1;
+}
+
+// The one of `n` sizes nearest `want` (by ratio).
+[[nodiscard]] int sizeNearest(const int* sizes, const int n, const float want)
+{
+    int   best = 0;
+    float err  = 1e9f;
+    for (int i = 0; i < n; ++i)
+    {
+        const float r = static_cast<float>(sizes[i]) / za::max(want, 1.f);
+        const float e = r > 1.f ? r : 1.f / r;
+        if (e < err)
+        {
+            err  = e;
+            best = i;
+        }
+    }
+    return best;
+}
+
+// cobwebres: web w's atlas cell (its kind's picture at the size it needs at vr_amb_webs_texels pixels a unit) and its
+// corners' uvs in it, the same pixels a unit along and across. A corner: a piece of a full web round its middle (the
+// smallest picture reaching its corners; its spokes cut by the walls and the ceiling). A door frame: a quarter web
+// from its corner. A beam gap: the sheet picture nearest its width and depth, whole (its threads end on both beams).
+void mapUv(Web& w)
+{
+    const float t = texels();
+    if (w.kind == Kind::Corner)
+    {
+        const glm::vec3 c    = (w.p[0] + w.p[1] + w.p[2]) / 3.f;
+        const glm::vec3 ax   = glm::normalize(w.p[1] - w.p[0]);
+        const glm::vec3 e2   = w.p[2] - w.p[0];
+        const glm::vec3 ay   = glm::normalize(e2 - ax * glm::dot(ax, e2)); // (down: toward its bottom end)
+        float           need = 1.f;
+        for (int i = 0; i < 3; ++i)
+        {
+            need = za::max(need, glm::length(w.p[i] - c));
+        }
+        const int   k   = sizeAtLeast(HUB_R, HUB_N, need * t);
+        const float r   = static_cast<float>(HUB_R[k]);
+        const float d   = za::min(t, r / need);
+        const float px  = r * 2.f + 4.f;
+        const float mid = r + 2.f;
+        w.cell          = static_cast<za::U8>(CELL_HUB0 + k);
+        w.texels        = d;
+        for (int i = 0; i < 3; ++i)
+        {
+            w.uv[i] = glm::vec2{mid + glm::dot(w.p[i] - c, ax) * d, mid + glm::dot(w.p[i] - c, ay) * d} / px;
+        }
+    }
+    else if (w.kind == Kind::Door)
+    {
+        const float l1   = glm::length(w.p[1] - w.p[0]);
+        const float l2   = glm::length(w.p[2] - w.p[0]);
+        const float need = za::max(za::max(l1, l2), 1.f);
+        const int   k    = sizeAtLeast(FAN_L, FAN_N, need * t);
+        const float l    = static_cast<float>(FAN_L[k]);
+        const float d    = za::min(t, l / need);
+        const float px   = l + 3.f;
+        w.cell           = static_cast<za::U8>(CELL_FAN0 + k);
+        w.texels         = d;
+        w.uv[0]          = glm::vec2{1.f, 1.f} / px;
+        w.uv[1]          = glm::vec2{1.f + l1 * d, 1.f} / px;
+        w.uv[2]          = glm::vec2{1.f, 1.f + l2 * d} / px;
+    }
+    else
+    {
+        const float g  = za::max(glm::length(w.p[1] - w.p[0]), 1.f);
+        const float h  = za::max(glm::length(w.p[3] - w.p[0]), 1.f);
+        const int   kw = sizeNearest(SHEET_W, SHEET_WN, g * t - 2.f);
+        const float d  = static_cast<float>(SHEET_W[kw] + 2) / g;
+        const int   kh = sizeNearest(SHEET_H, SHEET_HN, h * d - 2.f);
+        w.cell         = static_cast<za::U8>(CELL_SHEET0 + kw * SHEET_HN + kh);
+        w.texels       = d;
+        w.uv[0]        = glm::vec2{0.f, 0.f};
+        w.uv[1]        = glm::vec2{1.f, 0.f};
+        w.uv[2]        = glm::vec2{1.f, 1.f};
+        w.uv[3]        = glm::vec2{0.f, 1.f};
+    }
+}
+
 bool finishWeb(Web& w, const msurface_t* ceiling, const glm::vec3& at, const za::U32 seed)
 {
+    mapUv(w);
     const int corners = w.kind == Kind::Beam ? 4 : 3;
     glm::vec3 c{0.f};
     for (int i = 0; i < corners; ++i)
@@ -641,14 +835,10 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 }
                 const glm::vec3 c = v + (na + nb + nc) * 0.4f;
                 out.kind          = Kind::Corner;
-                out.cell          = CELL_HUB;
                 out.p[0]          = c + da * ra;
                 out.p[1]          = c + db * rb;
                 out.p[2]          = c - up * rd;
                 out.n             = glm::normalize(na + nb + nc);
-                out.uv[0]         = glm::vec2{0.5f, 0.98f};
-                out.uv[1]         = glm::vec2{0.5f - 0.42f, 0.5f - 0.24f};
-                out.uv[2]         = glm::vec2{0.5f + 0.42f, 0.5f - 0.24f};
                 if (finishWeb(out, ceiling->surf, v, seed))
                 {
                     return true;
@@ -689,14 +879,10 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
                 }
                 const glm::vec3 c = v - nf * 2.f + nj * 0.4f + nc * 0.4f;
                 out.kind          = Kind::Door;
-                out.cell          = CELL_FAN;
                 out.p[0]          = c;
                 out.p[1]          = c + crease(nf, nc, nj) * r; // (along the lintel, sloped or not: cutburn)
                 out.p[2]          = c - up * r * (0.8f + 0.3f * u2);
                 out.n             = nf;
-                out.uv[0]         = glm::vec2{0.02f, 0.02f};
-                out.uv[1]         = glm::vec2{0.98f, 0.02f};
-                out.uv[2]         = glm::vec2{0.02f, 0.98f};
                 if (finishWeb(out, ceiling->surf, v, seed))
                 {
                     return true;
@@ -740,7 +926,6 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             const float     h = za::min(depth * (0.7f + 0.3f * u2), (6.f + 14.f * u1) * size);
             const glm::vec3 c = v + nc * 0.4f + na * 0.4f;
             out.kind          = Kind::Beam;
-            out.cell          = CELL_SHEET;
             out.p[0]          = c;
             // (across the gap along the ceiling, sloped or not: cutburn; level under a flat one)
             const glm::vec3 acrossRaw = na - nc * glm::dot(na, nc);
@@ -749,10 +934,6 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
             out.p[2]                  = out.p[1] - up * h;
             out.p[3]                  = c - up * h;
             out.n                     = horizontal(glm::vec3{-na.y, na.x, 0.f});
-            out.uv[0]                 = glm::vec2{0.02f, 0.02f};
-            out.uv[1]                 = glm::vec2{0.98f, 0.02f};
-            out.uv[2]                 = glm::vec2{0.98f, 0.98f};
-            out.uv[3]                 = glm::vec2{0.02f, 0.98f};
             if (finishWeb(out, ceiling->surf, v, seed))
             {
                 return true;
@@ -783,7 +964,7 @@ bool webAt(const glm::vec3& v, const Face* faces, const int count, const za::U32
 {
     return vr_amb_webs_density.value * 1.31f + vr_amb_webs_size.value * 7.7f + vr_amb_webs_dark.value * 13.3f +
            vr_amb_webs_spacing.value * 0.173f + vr_amb_webs_corners.value * 101.f + vr_amb_webs_doors.value * 203.f +
-           vr_amb_webs_beams.value * 409.f;
+           vr_amb_webs_beams.value * 409.f + vr_amb_webs_texels.value * 811.f; // (cobwebres: its uvs)
 }
 
 // ---- the damage kept for the map (webcut: a rebuild, Off and on again, a settings change put it back) ----------------
@@ -1104,11 +1285,12 @@ struct Painter
 
     void plot(const int cell, const int x, const int y, const float a, const int grey)
     {
-        if (x < 1 || y < 1 || x >= CELL_PX - 1 || y >= CELL_PX - 1)
+        const CellRect& r = ATLAS.cells[cell];
+        if (x < 1 || y < 1 || x >= r.w - 1 || y >= r.h - 1)
         {
             return; // (a clear border: no bleeding between cells)
         }
-        za::U8*      p  = &px[static_cast<za::SizeT>((y * ATLAS_W + cell * CELL_PX + x) * 4)];
+        za::U8*      p  = &px[static_cast<za::SizeT>(((r.y + y) * ATLAS_W + r.x + x) * 4)];
         const za::U8 al = static_cast<za::U8>(za::clamp(a, 0.f, 1.f) * 255.f);
         if (al > p[3])
         {
@@ -1148,137 +1330,198 @@ struct Painter
         line(cell, a, m, alpha, 0.05f);
         line(cell, m, b, alpha, 0.05f);
     }
-    void dust(const int cell, const int count, const float alpha)
+    // Specks of dust over the cell: `per64` for a 64 x 64 pixel cell's area.
+    void dust(const int cell, const float per64, const float alpha)
     {
+        const CellRect& r     = ATLAS.cells[cell];
+        const int       count = za::max(static_cast<int>(per64 * static_cast<float>(r.w * r.h) / 4096.f + 0.5f), 1);
         for (int i = 0; i < count; ++i)
         {
             plot(cell,
-                 static_cast<int>(vrand::xorshift01(rng) * CELL_PX),
-                 static_cast<int>(vrand::xorshift01(rng) * CELL_PX),
+                 static_cast<int>(vrand::xorshift01(rng) * static_cast<float>(r.w)),
+                 static_cast<int>(vrand::xorshift01(rng) * static_cast<float>(r.h)),
                  alpha,
                  5 + static_cast<int>(vrand::xorshift01(rng) * 3.f));
         }
     }
 };
 
-void paintAtlas(Painter& pt)
+// A full web of `rad` pixels, its hub in the cell's middle: spokes and a spiral sagging between them, the spiral's
+// turns 3..4.5 units apart at `t` pixels a unit (cobwebres: as far apart in the world whatever the web's size).
+void paintHub(Painter& pt, const int cell, const int rad, const float t)
+{
+    constexpr int   MAX_SPOKES = 20;
+    const float     rf         = static_cast<float>(rad);
+    const glm::vec2 hub{rf + 2.f, rf + 2.f};
+    const int       spokes = za::clamp(6 + rad / 6, 7, MAX_SPOKES);
+    float           ang[MAX_SPOKES];
+    for (int i = 0; i < spokes; ++i)
+    {
+        ang[i] = (static_cast<float>(i) + (vrand::xorshift01(pt.rng) - 0.5f) * 0.35f) * 6.2831853f /
+                 static_cast<float>(spokes);
+        pt.line(cell, hub, hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * rf, 0.85f, 0.04f);
+    }
+    for (float r = 2.f * t; r < rf - 1.f; r += (3.f + 1.5f * vrand::xorshift01(pt.rng)) * t)
+    {
+        for (int i = 0; i < spokes; ++i)
+        {
+            if (vrand::xorshift01(pt.rng) < 0.16f)
+            {
+                continue;
+            }
+            const float     a0 = ang[i];
+            const float     a1 = ang[(i + 1) % spokes] + (i + 1 == spokes ? 6.2831853f : 0.f);
+            const glm::vec2 p0 = hub + glm::vec2{za::cos(a0), za::sin(a0)} * r;
+            const glm::vec2 p1 = hub +
+                                 glm::vec2{za::cos(a1), za::sin(a1)} * (r * (0.95f + 0.1f * vrand::xorshift01(pt.rng)));
+            pt.sagLine(cell, p0, p1, hub, 0.08f, 0.6f);
+        }
+    }
+    pt.dust(cell, 50.f, 0.3f);
+}
+
+// A quarter web of `len` pixels fanning from the cell's corner (1, 1): its two edges the anchors, arcs between the
+// spokes 2.2..3.4 units apart at `t` pixels a unit, a dusty sheet in the corner.
+void paintFan(Painter& pt, const int cell, const int len, const float t)
+{
+    constexpr int   MAX_SPOKES = 8;
+    const float     lf         = static_cast<float>(len);
+    const glm::vec2 hub{1.f, 1.f};
+    const int       spokes = za::clamp(4 + len / 20, 4, MAX_SPOKES);
+    float           ang[MAX_SPOKES];
+    for (int i = 0; i < spokes; ++i)
+    {
+        const float f = static_cast<float>(i) / static_cast<float>(spokes - 1);
+        ang[i]        = (f + (i > 0 && i < spokes - 1 ? (vrand::xorshift01(pt.rng) - 0.5f) * 0.12f : 0.f)) * 1.5707963f;
+        pt.line(cell, hub, hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * lf, i == 0 || i == spokes - 1 ? 0.9f : 0.8f, 0.04f);
+    }
+    for (float r = 1.7f * t; r < lf - 2.f; r += (2.2f + 1.2f * vrand::xorshift01(pt.rng)) * t)
+    {
+        for (int i = 0; i + 1 < spokes; ++i)
+        {
+            if (vrand::xorshift01(pt.rng) < 0.18f)
+            {
+                continue;
+            }
+            const glm::vec2 p0 = hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * r;
+            const glm::vec2 p1 = hub + glm::vec2{za::cos(ang[i + 1]), za::sin(ang[i + 1])} *
+                                           (r * (0.94f + 0.12f * vrand::xorshift01(pt.rng)));
+            pt.sagLine(cell, p0, p1, hub, 0.1f, 0.6f);
+        }
+    }
+    const float sheet  = za::min(4.7f * t, lf * 0.25f); // (a dusty sheet in the corner)
+    const int   specks = za::max(static_cast<int>(120.f * sheet * sheet / 196.f), 8);
+    for (int i = 0; i < specks; ++i)
+    {
+        const float a = vrand::xorshift01(pt.rng) * 1.5707963f;
+        const float r = vrand::xorshift01(pt.rng) * vrand::xorshift01(pt.rng) * sheet;
+        pt.plot(cell, static_cast<int>(1.f + za::cos(a) * r), static_cast<int>(1.f + za::sin(a) * r), 0.3f, 6);
+    }
+    pt.dust(cell, 30.f, 0.25f);
+}
+
+// A sheet `wid` x `hgt` pixels between beams: threads strung across about 2.2 units apart at `t` pixels a unit (more of
+// them near the top), sagging, a few hanging loose and a few slanting across.
+void paintSheet(Painter& pt, const int cell, const int wid, const int hgt, const float t)
+{
+    const float wf      = static_cast<float>(wid);
+    const float hf      = static_cast<float>(hgt);
+    const int   threads = za::clamp(static_cast<int>(hf / (3.f * t)) + 1, 2, 12);
+    for (int i = 0; i < threads; ++i)
+    {
+        const float     y0  = 1.f + (static_cast<float>(i) + 0.2f + 0.6f * vrand::xorshift01(pt.rng)) * (hf - 2.f) /
+                                        static_cast<float>(threads) * 0.85f;
+        const float     y1  = za::clamp(y0 + (vrand::xorshift01(pt.rng) - 0.5f) * 2.f * t, 1.f, hf);
+        const float     ym  = (y0 + y1) * 0.5f;
+        const float     sag = (0.6f + 1.6f * vrand::xorshift01(pt.rng)) * t * (0.5f + wf / (96.f * t)); // px down
+        const glm::vec2 low{wf * 0.5f + 1.f, hf};
+        pt.sagLine(cell, glm::vec2{1.f, y0}, glm::vec2{wf, y1}, low, za::min(sag / za::max(hf - ym, 1.f), 1.f), 0.55f);
+    }
+    const int hanging = za::max(wid / 16, 1);
+    for (int i = 0; i < hanging; ++i)
+    {
+        const float x = 3.f + vrand::xorshift01(pt.rng) * (wf - 4.f);
+        pt.line(cell,
+                glm::vec2{x, 1.f},
+                glm::vec2{x + (vrand::xorshift01(pt.rng) - 0.5f) * wf * 0.125f,
+                          (0.3f + 0.67f * vrand::xorshift01(pt.rng)) * hf},
+                0.5f,
+                0.08f);
+    }
+    const int slanting = za::max(wid / 24, 1);
+    for (int i = 0; i < slanting; ++i)
+    {
+        pt.line(cell,
+                glm::vec2{1.f, 1.f + vrand::xorshift01(pt.rng) * hf * 0.47f},
+                glm::vec2{wf, 1.f + vrand::xorshift01(pt.rng) * hf * 0.78f},
+                0.45f,
+                0.1f);
+    }
+    pt.dust(cell, 60.f, 0.2f);
+}
+
+// Every cell drawn, the webs' at `t` pixels a unit.
+void paintAtlas(Painter& pt, const float t)
 {
     pt.px.clear();
     pt.px.resize(static_cast<za::SizeT>(ATLAS_W * ATLAS_H * 4), za::U8{0});
-    // A full web, its hub in the middle: spokes and a spiral sagging between them
+    for (int k = 0; k < HUB_N; ++k)
     {
-        const glm::vec2 hub{31.5f, 31.5f};
-        const int       spokes = 11;
-        float           ang[spokes];
-        for (int i = 0; i < spokes; ++i)
-        {
-            ang[i] = (static_cast<float>(i) + (vrand::xorshift01(pt.rng) - 0.5f) * 0.35f) * 6.2831853f / spokes;
-            pt.line(CELL_HUB, hub, hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * 31.f, 0.85f, 0.04f);
-        }
-        for (float r = 3.f; r < 30.f; r += 2.4f + vrand::xorshift01(pt.rng) * 1.2f)
-        {
-            for (int i = 0; i < spokes; ++i)
-            {
-                if (vrand::xorshift01(pt.rng) < 0.16f)
-                {
-                    continue;
-                }
-                const float     a0 = ang[i];
-                const float     a1 = ang[(i + 1) % spokes] + (i + 1 == spokes ? 6.2831853f : 0.f);
-                const glm::vec2 p0 = hub + glm::vec2{za::cos(a0), za::sin(a0)} * r;
-                const glm::vec2 p1 = hub + glm::vec2{za::cos(a1), za::sin(a1)} *
-                                               (r * (0.95f + 0.1f * vrand::xorshift01(pt.rng)));
-                pt.sagLine(CELL_HUB, p0, p1, hub, 0.08f, 0.6f);
-            }
-        }
-        pt.dust(CELL_HUB, 50, 0.3f);
+        paintHub(pt, CELL_HUB0 + k, HUB_R[k], t);
     }
-    // A quarter web fanning from the corner (0, 0): its two edges the anchors, arcs between the spokes
+    for (int k = 0; k < FAN_N; ++k)
     {
-        const glm::vec2 hub{1.f, 1.f};
-        const int       spokes = 7;
-        float           ang[spokes];
-        for (int i = 0; i < spokes; ++i)
-        {
-            const float t = static_cast<float>(i) / (spokes - 1);
-            ang[i] = (t + (i > 0 && i < spokes - 1 ? (vrand::xorshift01(pt.rng) - 0.5f) * 0.12f : 0.f)) * 1.5707963f;
-            pt.line(CELL_FAN,
-                    hub,
-                    hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * 62.f,
-                    i == 0 || i == spokes - 1 ? 0.9f : 0.8f,
-                    0.04f);
-        }
-        for (float r = 5.f; r < 60.f; r += 3.5f + vrand::xorshift01(pt.rng) * 2.f)
-        {
-            for (int i = 0; i + 1 < spokes; ++i)
-            {
-                if (vrand::xorshift01(pt.rng) < 0.18f)
-                {
-                    continue;
-                }
-                const glm::vec2 p0 = hub + glm::vec2{za::cos(ang[i]), za::sin(ang[i])} * r;
-                const glm::vec2 p1 = hub + glm::vec2{za::cos(ang[i + 1]), za::sin(ang[i + 1])} *
-                                               (r * (0.94f + 0.12f * vrand::xorshift01(pt.rng)));
-                pt.sagLine(CELL_FAN, p0, p1, hub, 0.1f, 0.6f);
-            }
-        }
-        for (int i = 0; i < 120; ++i) // (a dusty sheet in the corner)
-        {
-            const float a = vrand::xorshift01(pt.rng) * 1.5707963f;
-            const float r = vrand::xorshift01(pt.rng) * vrand::xorshift01(pt.rng) * 14.f;
-            pt.plot(CELL_FAN, static_cast<int>(1.f + za::cos(a) * r), static_cast<int>(1.f + za::sin(a) * r), 0.3f, 6);
-        }
-        pt.dust(CELL_FAN, 30, 0.25f);
+        paintFan(pt, CELL_FAN0 + k, FAN_L[k], t);
     }
-    // A sheet between beams: threads strung across, sagging, a few hanging loose
+    for (int kw = 0; kw < SHEET_WN; ++kw)
     {
-        for (int i = 0; i < 10; ++i)
+        for (int kh = 0; kh < SHEET_HN; ++kh)
         {
-            const float     y0  = 2.f + vrand::xorshift01(pt.rng) * 46.f * (static_cast<float>(i) / 10.f + 0.1f);
-            const float     y1  = y0 + (vrand::xorshift01(pt.rng) - 0.5f) * 10.f;
-            const float     sag = 3.f + vrand::xorshift01(pt.rng) * 9.f;
-            const glm::vec2 a{1.f, y0};
-            const glm::vec2 b{62.f, za::clamp(y1, 1.f, 60.f)};
-            pt.sagLine(CELL_SHEET, a, b, glm::vec2{31.f, 63.f}, sag / 31.f, 0.55f);
+            paintSheet(pt, CELL_SHEET0 + kw * SHEET_HN + kh, SHEET_W[kw], SHEET_H[kh], t);
         }
-        for (int i = 0; i < 6; ++i)
-        {
-            const float x = 4.f + vrand::xorshift01(pt.rng) * 56.f;
-            pt.line(CELL_SHEET,
-                    glm::vec2{x, 1.f},
-                    glm::vec2{x + (vrand::xorshift01(pt.rng) - 0.5f) * 8.f, 20.f + vrand::xorshift01(pt.rng) * 42.f},
-                    0.5f,
-                    0.08f);
-        }
-        for (int i = 0; i < 4; ++i)
-        {
-            pt.line(CELL_SHEET,
-                    glm::vec2{1.f, vrand::xorshift01(pt.rng) * 30.f},
-                    glm::vec2{62.f, vrand::xorshift01(pt.rng) * 50.f},
-                    0.45f,
-                    0.1f);
-        }
-        pt.dust(CELL_SHEET, 60, 0.2f);
     }
     // A speck (a fly): a dark round blot
-    for (int y = 0; y < CELL_PX; ++y)
+    constexpr float mid = static_cast<float>(SPECK_PX) * 0.5f - 0.5f;
+    for (int y = 0; y < SPECK_PX; ++y)
     {
-        for (int x = 0; x < CELL_PX; ++x)
+        for (int x = 0; x < SPECK_PX; ++x)
         {
-            const float d = glm::length(glm::vec2{static_cast<float>(x) - 31.5f, static_cast<float>(y) - 31.5f});
-            pt.plot(CELL_SPECK, x, y, 1.f - smooth(20.f, 28.f, d), 2);
+            const float d = glm::length(glm::vec2{static_cast<float>(x) - mid, static_cast<float>(y) - mid});
+            pt.plot(CELL_SPECK, x, y, 1.f - smooth(mid * 0.64f, mid * 0.9f, d), 2);
         }
     }
 }
 
+// vr_amb_webs_atlas: the atlas written to webs_atlas.png in the game folder (Debug > Ambient: its pictures checked).
+void atlasDump_f()
+{
+    Painter pt;
+    paintAtlas(pt, texels());
+    const bool ok = Image_WritePNG("webs_atlas.png", pt.px.data(), ATLAS_W, ATLAS_H, 32, false);
+    Con_Printf("vr_amb_webs_atlas: %s (%d x %d, %d pictures, %.2f pixels a unit)\n",
+               ok ? "webs_atlas.png written" : "could not write webs_atlas.png",
+               ATLAS_W,
+               ATLAS_H,
+               CELL_COUNT,
+               static_cast<double>(texels()));
+}
+
+// The atlas made (or made again at another vr_amb_webs_texels).
 void ensureAtlas()
 {
-    if (st.atlas != 0)
+    const float t = texels();
+    if (st.atlas != 0 && st.atlasTexels == t)
     {
         return;
     }
+    if (st.atlas != 0)
+    {
+        GL_DeleteNativeTexture(st.atlas);
+        st.atlas = 0;
+    }
     Painter pt;
-    paintAtlas(pt);
+    paintAtlas(pt, t);
+    st.atlasTexels = t;
     glGenTextures(1, &st.atlas);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.atlas);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
@@ -1826,8 +2069,11 @@ void spawnPieces(const Web& w, const glm::vec3& a, const glm::vec3& b, const glm
         p.spinRate         = (hash01(seed ^ 0x99u) - 0.5f) * 3.f;
         p.phase            = 6.283f * hash01(seed ^ 0x3au);
         const glm::vec2 uv = uvAt(w, p.pos);
-        p.uv[0]            = za::clamp(uv.x, 0.1f, 0.9f);
-        p.uv[1]            = za::clamp(uv.y, 0.1f, 0.9f);
+        const CellRect& cr = ATLAS.cells[w.cell];
+        p.du[0]            = za::clamp(p.size * w.texels / static_cast<float>(cr.w), 0.03f, 0.4f); // (cobwebres)
+        p.du[1]            = za::clamp(p.size * w.texels / static_cast<float>(cr.h), 0.03f, 0.4f);
+        p.uv[0]            = za::clamp(uv.x, p.du[0], 1.f - p.du[0]);
+        p.uv[1]            = za::clamp(uv.y, p.du[1], 1.f - p.du[1]);
         p.cell             = w.cell;
         p.rgb[0]           = static_cast<za::U8>(za::clamp(lit.x * 0.5f, 0.f, 1.f) * 255.f);
         p.rgb[1]           = static_cast<za::U8>(za::clamp(lit.y * 0.5f, 0.f, 1.f) * 255.f);
@@ -1886,12 +2132,13 @@ void piecesVertices()
         const glm::vec3 v = side * za::cos(tilt) + glm::vec3{0.f, 0.f, za::sin(tilt)};
         const float     s = p.size;
         const glm::vec3 q[4]{c - u * s - v * s, c + u * s - v * s, c + u * s + v * s, c - u * s + v * s};
-        const float     du = 0.12f;
+        const float     du = p.du[0];
+        const float     dv = p.du[1];
         float           uv[4][2];
-        cellUv(p.cell, p.uv[0] - du, p.uv[1] + du, uv[0]);
-        cellUv(p.cell, p.uv[0] + du, p.uv[1] + du, uv[1]);
-        cellUv(p.cell, p.uv[0] + du, p.uv[1] - du, uv[2]);
-        cellUv(p.cell, p.uv[0] - du, p.uv[1] - du, uv[3]);
+        cellUv(p.cell, p.uv[0] - du, p.uv[1] + dv, uv[0]);
+        cellUv(p.cell, p.uv[0] + du, p.uv[1] + dv, uv[1]);
+        cellUv(p.cell, p.uv[0] + du, p.uv[1] - dv, uv[2]);
+        cellUv(p.cell, p.uv[0] - du, p.uv[1] - dv, uv[3]);
         const za::U8 al = static_cast<za::U8>(za::clamp(alpha, 0.f, 1.f) * 255.f);
         for (const int k : {0, 1, 2, 0, 2, 3})
         {
@@ -2719,8 +2966,10 @@ void test_f()
 
 void cellUv(const int cell, const float u, const float v, float out[2])
 {
-    out[0] = (static_cast<float>(cell * CELL_PX) + 0.5f + u * (CELL_PX - 1.f)) / ATLAS_W;
-    out[1] = (0.5f + v * (CELL_PX - 1.f)) / ATLAS_H;
+    // (u, v 0..1 across the cell's whole rectangle, its clear border too: cobwebres)
+    const CellRect& r = ATLAS.cells[za::clamp(cell, 0, CELL_COUNT - 1)];
+    out[0]            = (static_cast<float>(r.x) + u * static_cast<float>(r.w)) / static_cast<float>(ATLAS_W);
+    out[1]            = (static_cast<float>(r.y) + v * static_cast<float>(r.h)) / static_cast<float>(ATLAS_H);
 }
 
 void testFrame()
@@ -3189,6 +3438,7 @@ void init()
     Cmd_AddCommand("vr_amb_webs_cut_bench", cutBench_f);  // vr_amb_webs_cut_bench [n]: a swing's sweep's cost
     Cmd_AddCommand("vr_amb_webs_test", test_f);           // vr_amb_webs_test [map]
     Cmd_AddCommand("vr_amb_webs_anchors", anchors_f);     // vr_amb_webs_anchors [n]: the webs hanging loose at an end
+    Cmd_AddCommand("vr_amb_webs_atlas", atlasDump_f);     // the atlas written to webs_atlas.png (cobwebres)
 }
 
 void prepare()

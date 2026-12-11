@@ -696,6 +696,9 @@ za::Vector<Item> pageDebugWebs()
         command("Cobwebs: Loose Ends", "vr_amb_webs_anchors")
             .help("vr_amb_webs_anchors [n]: how many of the map's webs hang loose at an end (off the wall or the "
                   "ceiling over it), and where the first n are."),
+        command("Cobwebs: Write the Texture", "vr_amb_webs_atlas")
+            .help("vr_amb_webs_atlas: the webs' pictures (each kind at several sizes, at Texture Detail's pixels a "
+                  "unit) written to webs_atlas.png in the game folder."),
         command("Cobwebs Test", "vr_amb_webs_test")
             .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them (it "
                   "stretches first); a blade cuts only the threads it crosses; Cut Off cuts nothing; the damage kept "

@@ -3821,6 +3821,7 @@ QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and st
 QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
 QVR_TUNABLE(vr_amb_webs_density, "0.5") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
+QVR_TUNABLE(vr_amb_webs_texels, "1.5") // cobwebs (cobwebres): texture pixels a unit, whatever a web's size (a size's own web drawn, not one stretched: the world's textures 1)
 QVR_TUNABLE(vr_amb_webs_alpha, "0.55") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
 QVR_TUNABLE(vr_amb_webs_bright, "1.1") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
 QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it

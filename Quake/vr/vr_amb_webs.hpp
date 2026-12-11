@@ -64,7 +64,7 @@ void testFrame();
 // write); the atlas cell of a round speck (uv 0..1 in it mapped by cellUv).
 void                 drawVertices(const Vertex* v, int count);
 void                 cellUv(int cell, float u, float v, float out[2]);
-inline constexpr int CELL_SPECK = 3;
+inline constexpr int CELL_SPECK = 0;
 
 } // namespace qvr::ambwebs
 

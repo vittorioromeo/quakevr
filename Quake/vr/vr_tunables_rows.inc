@@ -3749,6 +3749,7 @@ QVR_TUNABLE_SLIDER(vr_amb_budget, "Particles a Frame", 8.0f, 256.0f, 8.0f, "%.0f
 QVR_TUNABLE_GROUP("Graphics > Ambient - Cobwebs")
 QVR_TUNABLE_SLIDER(vr_amb_webs_density, "Density", 0.0f, 3.0f, 0.1f, "%.1f", 0.0f, 10.0f, "How many of the dark corners, door frames and beam gaps found get a web, times (the Cobwebs row scales it too) (vr_amb_webs_density).")
 QVR_TUNABLE_SLIDER(vr_amb_webs_size, "Size", 0.3f, 2.5f, 0.05f, "%.2f", 0.1f, 5.0f, "The webs' size, times (a corner web is about 20 to 44 units along each wall) (vr_amb_webs_size).")
+QVR_TUNABLE_SLIDER(vr_amb_webs_texels, "Texture Detail", 0.5f, 3.0f, 0.25f, "%.2f", 0.25f, 4.0f, "The webs' texture pixels a unit, whatever their size (the world's textures: 1; more: finer threads) (vr_amb_webs_texels).")
 QVR_TUNABLE_SLIDER(vr_amb_webs_alpha, "Opacity", 0.0f, 1.0f, 0.01f, "%.2f", 0.0f, 1.0f, "How opaque a web's strands are (vr_amb_webs_alpha).")
 QVR_TUNABLE_SLIDER(vr_amb_webs_bright, "Strand Brightness", 0.0f, 2.0f, 0.05f, "%.2f", 0.0f, 4.0f, "The strands' grey, times the light on them: dim in the dark, bright in your torch's beam (vr_amb_webs_bright).")
 QVR_TUNABLE_SLIDER(vr_amb_webs_dark, "Darkness Needed", 0.1f, 2.0f, 0.05f, "%.2f", 0.0f, 4.0f, "The brightest a corner's baked light may be for a web on a clean metal or tech wall (1: full light); old stone, wood and brick take up to twice it (vr_amb_webs_dark).")
