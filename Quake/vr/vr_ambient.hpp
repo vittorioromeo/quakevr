@@ -52,6 +52,38 @@ int lightPoint(const glm::vec3& p, lightcache_t& cache);
 [[nodiscard]] bool gridOn();
 [[nodiscard]] bool gridLightAt(const glm::vec3& p, glm::vec3& out, bool* styled = nullptr);
 
+// modellight: the probes round a world surface the game relit gathered again (vr_ambient.cpp, "modellight"), so models
+// follow the walls' new light, faded in as the walls are. vr_worldrelight.cpp drives it: gridRelit when a surface's
+// samples changed (`item`: its index in the world model), gridRelightStop before anything the jobs read changes (its
+// own slices' stops), gridRelightFrame at the end of its frame (`relightBusy`: surfaces queued or being lit: the jobs
+// wait), gridRelightDrop with its own state (another world).
+void gridRelit(int item);
+void gridRelightStop();
+void gridRelightFrame(bool relightBusy);
+void gridRelightDrop();
+// Nothing waiting, gathering or fading.
+[[nodiscard]] bool gridRelightIdle();
+struct GridRelightStats
+{
+    int    rounds{0}, roundProbes{0}, interrupted{0}; // rounds made, the last one's probes, rounds sent round again
+    int    probes{0}, changed{0}, fading{0};          // probes gathered again, of them changed; fading now
+    double poolMs{0.0}, mainMsWorst{0.0};             // the jobs' time; the main thread's worst frame
+    double partMsWorst[4]{}; // ... each part's worst: the hand-over, the fades, the round's making, the jobs' start
+    int    doneFrame{-1};    // the host frame the last round was handed over in
+};
+[[nodiscard]] const GridRelightStats& gridRelightStats();
+void                                  gridRelightResetStats();
+// The self-test's check (vr_lightfixtures_test models verify): the grid built anew from the samples as they are (no
+// file read or written; kept), compared with what it was, probe by probe: those whose light differs by over a lightmap
+// unit and 2% (the probes out of vr_model_light_grid_relight_reach that a relit surface's light reaches) and those
+// exactly the same.
+struct GridRelightCheck
+{
+    bool ok{false};
+    int  probes{0}, differ{0}, exact{0};
+};
+[[nodiscard]] GridRelightCheck gridRelightVerify();
+
 // Show Light Probes (vr_model_light_grid_show): the probes round the head and the eight a model reads, queued as lines.
 void gridDebugDraw(const glm::vec3& head);
 
