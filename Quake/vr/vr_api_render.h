@@ -908,6 +908,9 @@ extern "C"
                        float                  mapped[16],
                        float                  sourceClip[4],
                        float                  destinationClip[4]);
+    // R_DrawAliasModel_Real: nonzero: one of the player's own models (hands, guns, body, what the hands hold) left out
+    // of the frame (vr_portals_debug_hide_own: a test aid, teleportrender_test.sh's masks).
+    int VR_PortalDebugHideOwn(const struct entity_s* e);
 
 // Runtime brushes (vr_brushes.cpp; docs/vr-port/BRUSH_TOOL.md): brushes made in the game, drawn by Ironwail's own brush
 // path from a reserve at the end of its brush buffers (r_brush.c: vertices, indices and draw commands, a slot a brush)

@@ -1924,3 +1924,28 @@ surface, no waves; he could fall through into the water.
 ## checklisttags: why the checklist showed everything unsorted with raw {tags} text (branch agent/checklisttags, 2026-12-11)
 
 Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
+
+## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
+
+- **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
+  vanished (the bayonet mounts and the ammo screen stayed); in the hub with the skill gates behind, two shapes floated
+  ahead (the body's shoulders). The mock headset shows the shoulders' half too.
+- **Cause:** `VR_PortalAlias` (vr_portals.cpp) picks, for a model straddling gate planes, the side nearest its middle.
+  start's skill gates (y 1384, facing the start) stand 64 units in front of the hub's gate (y 1448, facing the hub). A
+  flat gun's box reaches ~60 units ahead of the eye (its middle at y 1439 from 1377), so the hub gate's plane was nearer
+  and the gun was carried through it, from behind, to where that gate leads: drawn out of sight. The shoulder piece's
+  box (`vrbody_bare.mdl#shoulder`, posed: its box far larger than its faces) reached back past a skill gate's plane from
+  the hub: carried through it into the hub, in front of the eye. Not teleport2's: the pick dates from the slipgate reach
+  (2026-10-05); the flat guns' long boxes made it show.
+- **Fix:** the player's own models (view entities, what the hands hold) go through a gate only from its front: a side
+  whose plane the body (`hands::State::playerOrigin`) is more than `kOwnRootSlack` (8 units: a crossing's frame)
+  behind is skipped for them. Map entities are unchanged.
+- **Debug:** `vr_portals_debug_split` also logs the own models' cuts (`portal split: own body R middle M ...`: the
+  distances to the cutting plane first). New `vr_portals_debug_hide_own` (Debug > Teleporters, "Hide Your Own
+  Models"): the own models and their shadows not drawn (a test aid: the mask of where they are drawn).
+- **Test:** `Misc/quakevr/teleporters/teleportrender_test.sh <agent> [flat|vr|both]` (scene `teleportrender`: his
+  spots, a rocket launcher in each hand): every own model's cut from a gate's front, none carried off in the hub (flat
+  and the mock), and flat pixels (own models with and without): the guns cover >= 3.5% of the lower middle at both
+  gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
+  checks fail.
+- **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).

@@ -2083,6 +2083,7 @@ za::Vector<Item> pageDebugTests()
             .help("In vrteleporters: facing the floor-level gate that comes out over the 128-high platform; the pool's two "
                   "gates are in the east and south walls."),
         row(opt::vr_portals_debug_split),
+        row(opt::vr_portals_debug_hide_own),
         command("Into the Loop, Lightning Gun", "setpos -1580 560 24 0 180 0; noclip; impulse 161")
             .help("In vrteleporters: right at the loop's west teleporter with the lightning gun in your main hand. Shoot your "
                   "own back through it: shots, nails, rockets and the bolt come out of the east teleporter and hit you "
