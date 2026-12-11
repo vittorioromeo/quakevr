@@ -17,6 +17,10 @@ vr_model_fragments [passes] (a debug tool: Debug > Profiling and Memory): over t
 models, each part's (the world's models: monsters, gibs, corpses, props; the player's own by VR_DRAW_* group) GPU time,
 vertex shader runs, triangles in, fragment shader runs and samples kept (the depth pre-passes' included), a pass's
 average, in the console. Each part's counts are read at once (a stall: for counts and shares, not frame times).
+On NVIDIA the fragment count behaves as the fragments rasterized, not those shaded (modeldiscard, ROUND28): the
+world's depth pre-pass, which has no fragment shader, counts ~2.1 M in combat_48, and the models' count stays the same
+to the fragment whatever their order and with or without the discards; only GPU time shows what early depth rejection
+saves.
 =============
 */
 #define QVR_GL_VERTEX_SHADER_INVOCATIONS	0x82F0 // GL 4.6 / ARB_pipeline_statistics_query
