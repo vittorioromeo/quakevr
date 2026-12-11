@@ -672,6 +672,8 @@ float VR_Chainsaw_Cut (float xHand)
 		// from = VR_Blade_From(VR_MTHING_SAW, vr_mline_from_x);
 		from = qc::VR_Blade_From (G->QVR_HS_RIGHT_HIP_HOLSTER_, G->vr_mline_from.x);
 	}
+	// The drill's bit sweeps its widest step's radius (about 2.5 units) through a body; the chain its 1.
+	const float cutRadius = drillHeld (game::self (), xHand) ? qvr::drill::bitRadius (qbi::vlen (tip - hand)) : 1.0f;
 	// vector root = hand + (tip - hand) * from;
 	root = hand + ((tip - hand) * from);
 	// vector mid = (root + tip) * 0.5;
@@ -702,7 +704,7 @@ float VR_Chainsaw_Cut (float xHand)
 		if (t2 && t3)
 		{
 			// float along = hitmodel_segment(e, root, tip, 1, HITCLASS_MELEE);
-			along = bi::hitmodel_segment (Ent (e), root, tip, 1.0f, G->VR_ATT_DAGGER_);
+			along = bi::hitmodel_segment (Ent (e), root, tip, cutRadius, G->VR_ATT_DAGGER_);
 			// if(along == -2 && e.vr_gib)
 			t3 = E (e)->vr_gib;
 			if ((along == -2.0f) && t3)
@@ -802,7 +804,7 @@ float VR_Chainsaw_Cut (float xHand)
 		if (t2 && t3)
 		{
 			// float lying = hitmodel_segment(e, root, tip, 1, HITCLASS_MELEE);
-			lying = bi::hitmodel_segment (Ent (e), root, tip, 1.0f, G->VR_ATT_DAGGER_);
+			lying = bi::hitmodel_segment (Ent (e), root, tip, cutRadius, G->VR_ATT_DAGGER_);
 			// if(lying == -2)
 			if (lying == -2.0f)
 			{

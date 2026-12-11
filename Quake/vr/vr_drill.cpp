@@ -322,6 +322,11 @@ float unitsPerModelUnit(float handToTip)
     return handToTip > 0.f ? handToTip / modelTipLen : 0.38f; // (no slot: the hand to the tip as the model's)
 }
 
+float bitRadius(float handToTip)
+{
+    return steps[stepCount - 1].radius * unitsPerModelUnit(handToTip);
+}
+
 Stats& stats()
 {
     return counts;

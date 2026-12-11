@@ -43,6 +43,7 @@
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_notectx.hpp"
 #include "vr_progs.hpp"
@@ -71,15 +72,17 @@ constexpr float     faceStandOff  = 48.f;   // face: the tip this far short of t
 struct DrillTestState
 {
     bool      faced{false};
-    glm::vec3 wallAt{0.f};     // where the faced wall was met
-    glm::vec3 wallNormal{0.f}; // its normal (horizontal)
-    glm::vec3 standAt{0.f};    // the face's spot
-    bool      rough{false};    // face: the wall found is not flat round the hole (none flat in reach)
-    bool      holeSet{false};  // back: the hole's mouth found (the bit's line from the approach's spot)
-    glm::vec3 holeAt{0.f};     // ... there
-    int       foe{0};          // the foe put on the bit (edict number)
-    float     foeHealth{0.f};  // its health then
-    Stats     foeStats;        // the grinds' counts then
+    glm::vec3 wallAt{0.f};       // where the faced wall was met
+    glm::vec3 wallNormal{0.f};   // its normal (horizontal)
+    glm::vec3 standAt{0.f};      // the face's spot
+    bool      rough{false};      // face: the wall found is not flat round the hole (none flat in reach)
+    bool      holeSet{false};    // back: the hole's mouth found (the bit's line from the approach's spot)
+    glm::vec3 holeAt{0.f};       // ... there
+    int       foe{0};            // the foe put on the bit (edict number)
+    float     foeHealth{0.f};    // its health then
+    float     foeFront{-1000.f}; // its body's front before its centre along the bit (hitmodel; -1000: missed)
+    bool      foeTold{false};    // ... said
+    Stats     foeStats;          // the grinds' counts then
 };
 DrillTestState dts; // seat-shared: the test's state (one local game)
 
@@ -641,14 +644,46 @@ QVR_DEBUG_CMD void test_f()
         }
         else if (t.check(e != nullptr, name, "a living monster") && t.check(serverBit(p, hand, tip), name, "the bit"))
         {
-            const glm::vec3 dir = glm::normalize(tip - hand);
-            glm::vec3       at  = tip + dir * (za::max(e->v.maxs[0], 8.f) - 4.f);
-            at.z                = e->v.origin[2];
-            e->v.origin[0]      = at.x;
-            e->v.origin[1]      = at.y;
+            const glm::vec3 dir    = glm::normalize(tip - hand);
+            const int       foeNum = NUM_FOR_EDICT(e);
+            const float     half   = za::max(e->v.maxs[0], 8.f);
+            if (dts.foe != foeNum)
+            {
+                dts.foeFront = -1000.f;
+                dts.foeTold  = false;
+            }
+            // A big foe's body lies well inside its box (the shambler's, at the bit's height, ~14 units in): the grind
+            // meets its model (hitmodel, as drawn), so the body's front is measured along the bit where the foe stands
+            // (as drawn: before it is moved this frame) and the foe put with its body 3 units onto the tip; till then
+            // (the first call, or a line that misses it) its box 4 units onto it.
+            if (hitmodel::target(e))
+            {
+                const glm::vec3 c{e->v.origin[0], e->v.origin[1], tip.z};
+                const float     along = glm::dot(c - tip, dir); // (its centre along the bit, from the tip)
+                const float     len   = half * 2.f + 16.f;      // (from well before its box to its far side)
+                const glm::vec3 a     = tip + dir * (along - len);
+                hitmodel::Hit   h;
+                dts.foeFront = hitmodel::segment(e, a, a + dir * (len + half), 1.f, 1.f, hitmodel::Class::Melee, h)
+                                   ? len - h.t * (len + half)
+                                   : -1000.f;
+            }
+            const float onto = dts.foeFront > -999.f ? dts.foeFront - 3.f : half - 4.f;
+            glm::vec3   at   = tip + dir * onto;
+            at.z             = e->v.origin[2];
+            e->v.origin[0]   = at.x;
+            e->v.origin[1]   = at.y;
             e->v.velocity[0] = e->v.velocity[1] = 0.f;
             SV_LinkEdict(e, false);
-            if (!dts.foe || dts.foe != NUM_FOR_EDICT(e))
+            if (dts.foe == foeNum && !dts.foeTold && dts.foeFront > -999.f)
+            {
+                // (how far its body is inside its box along the bit, and how far the tip reaches past the player's box:
+                // standing against the foe, he reaches its body if the second is the larger)
+                dts.foeTold = true;
+                Con_Printf("drill_foe: its body %.1f units inside its box along the bit; the tip %.1f past his box\n",
+                           half - dts.foeFront,
+                           glm::dot(tip - geom::vec(p->v.origin), dir) - p->v.maxs[0]);
+            }
+            if (!dts.foe || dts.foe != foeNum)
             {
                 dts.foe       = NUM_FOR_EDICT(e);
                 dts.foeHealth = e->v.health;

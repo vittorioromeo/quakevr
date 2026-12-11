@@ -32,6 +32,8 @@ struct BitStep
 // World units a unit of the drill's model is drawn (its Scale times the guns' scale; the server's and the client's
 // alike); with no slot for it, `handToTip` (the hand to the bit's tip, units) over the model's.
 [[nodiscard]] float unitsPerModelUnit(float handToTip);
+// The bit's widest step's radius as drawn (world units): what its grind of a foe's body sweeps (Quake/game/vr_chainsaw.cpp).
+[[nodiscard]] float bitRadius(float handToTip);
 
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats

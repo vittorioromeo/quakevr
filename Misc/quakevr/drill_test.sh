@@ -33,7 +33,8 @@ for mode in ${@:-vr flat save}; do
 		S="$S;vr_geomod 1;vr_geomod_protect 0;map vrstart;wait15;$GIVE;$T held;$T measure"
 		S="$S;vr_physics_spawn weapon_drill reach;wait40;$T lying"
 		S="$S;vr_test_spawn 0;impulse 241;wait10;$T foe;+attack$HOLD;-attack;wait5;$T grind"
-		S="$S;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
+		# (the shambler: the bit raised to its chest; at the hip it meets the gap between its legs)
+		S="$S;vr_mock_hand main 0.2 1.6 -0.3 83 0 0;wait20;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
 		# (the hole in e1m1: vrstart's walls by the start are thin planks, a button, rock: bored through or rough)
 		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
 		S="$S;screenshot;r_drawviewmodel 1;wait10;$T approach;wait10;+attack$PRESS;-attack;wait10;$T bore"
