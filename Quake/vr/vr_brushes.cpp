@@ -59,6 +59,7 @@
 #include "vr_geomod_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -4539,6 +4540,17 @@ void frame()
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
+        // carvefast: a rebake that came out as the light the piece has (a carve near it that neither lit nor shaded
+        // it: most of the pieces within vr_brush_bake_reach) changes nothing: no fade (8 writes of its lightmap
+        // rectangle), no slot written again. (One fading towards these texels goes on.)
+        if (e && e->lightSerial == serial && e->lightReady && e->texels.light.size() == texels.light.size() &&
+            e->texels.lux.size() == texels.lux.size() &&
+            !ZA_MEMCMP(e->texels.light.data(), texels.light.data(), texels.light.size() * sizeof(unsigned)) &&
+            !ZA_MEMCMP(e->texels.lux.data(), texels.lux.data(), texels.lux.size() * sizeof(unsigned)))
+        {
+            e->baked = true;
+            return;
+        }
         if (e && e->lightSerial == serial && e->lightReady)
         {
             // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
