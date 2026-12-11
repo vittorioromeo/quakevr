@@ -486,6 +486,8 @@ struct GroundHit
 constexpr float crackSpan  = 4.f;  // units either side of the ray: half a foot's length (~0.13 m)
 constexpr float crackLevel = 3.f;  // the two sides' floors within this of each other (the bridge's arched planks: ~1.2)
 constexpr float crackDepth = 1.5f; // the middle ray at least this under them, and under `floorZ`, to look
+// (bodysink) A foot's ground less than this under the box's on a level floor drops the pelvis none (updateGait).
+constexpr float flatStepIgnore = 2.f;
 
 [[nodiscard]] GroundHit sampleGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ = 0.40f, float floorZ = -1e9f)
 {
@@ -558,9 +560,12 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     // (vrlegsfix) In VR mode, the calibrated room floor (b.footFloorZ = head.z - headHeight) can sit slightly above
     // the raw BSP plane on flat ground; preserve that calibration offset on level floors while decaying to 0 on slopes
     // so planted feet stay flush with b.footFloorZ on flat ground and flush with the BSP surface on slopes.
+    // (bodysink: standing still in a headset cl.onground is 0 -- the box is moved under the head, not walked -- so the
+    // offset never applied and the floor's 2 units over the plane read as a drop: the pelvis 3.5 under the box's,
+    // the knees bent, on any level floor; the gait's own grounded state from the last frame counts too)
     const bool  flatBody  = posingOther() ? subject->flat : localFlat();
-    const float wantVrOff = (!flatBody && physGround && centerHit.valid && centerHit.normal.z > 0.96f &&
-                             za::abs(b.footFloorZ - centerHit.z) < 4.f)
+    const float wantVrOff = (!flatBody && (physGround || gait.ikGrounded) && centerHit.valid &&
+                             centerHit.normal.z > 0.96f && za::abs(b.footFloorZ - centerHit.z) < 4.f)
                                 ? za::clamp(b.footFloorZ - centerHit.z, -2.0f, 2.0f)
                                 : 0.f;
     if (!gait.smoothFloorValid || za::abs(b.footFloorZ - gait.smoothFloorZ) > 48.f)
@@ -702,6 +707,13 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
                 }
             }
             float rawDrop = za::min(0.f, lowZ - gait.smoothFloorZ);
+            // (bodysink) On a level floor a foot a hair lower (vrstart's bridge: its arched planks step about 1.1 units
+            // each) is left to the ankle: the pelvis dropped 2.6 units for it (with the 0.06 leg below) and the knees
+            // bent 80 degrees standing still. A real step (a stair's riser) is deeper than this.
+            if (flatCenter && rawDrop > -flatStepIgnore)
+            {
+                rawDrop = 0.f;
+            }
             if (rawDrop < -0.5f)
             {
                 rawDrop -= 0.06f * legWorld;

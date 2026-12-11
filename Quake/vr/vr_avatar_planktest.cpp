@@ -15,6 +15,8 @@
 #include "host.h"
 #include "vr_testkit.hpp"
 #include "vr_hands.hpp"
+#include "vr_trace.hpp"
+#include "world.h"
 #include "cvars/vr_cvars_body.hpp"
 
 #include "Zancle/Math/Abs.hpp"
@@ -22,6 +24,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Vocabulary/Optional.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -110,11 +113,20 @@ void place()
 {
     const Group& g = groups[pt.group];
     const float  x = g.x0 + g.step * static_cast<float>(pt.spot);
-    // (the box's feet 24 under its origin; a unit over the deck, it settles on it)
+    // Where the player's box rests on the deck (swept down onto it): a box set over the floor stays hovering there,
+    // still on the ground from the last spot (placed a unit over it, the body stood 2.5 units under it).
+    const glm::vec3 from{x, g.y, deckTop(g, x) + 40.f};
+    float           z = deckTop(g, x) + 24.f;
+    if (const za::Optional<trace_t>
+            tr = worldtrace::move(from, {-16.f, -16.f, -24.f}, {16.f, 16.f, 32.f}, from - glm::vec3{0.f, 0.f, 60.f}, MOVE_NORMAL);
+        tr && !tr->startsolid && tr->fraction < 1.f)
+    {
+        z = tr->endpos[2];
+    }
     Cbuf_InsertText(va("setpos %g %g %g 10 %g 0\n",
                        static_cast<double>(x),
                        static_cast<double>(g.y),
-                       static_cast<double>(deckTop(g, x) + 25.f),
+                       static_cast<double>(z),
                        static_cast<double>(g.yaw)));
     pt.frame = 0;
 }
@@ -230,6 +242,18 @@ void ptFrame(const Body& b)
     if (pt.verbose)
     {
         printWorst(groups[pt.group].name, pt.spot, pt.here);
+        Con_Printf("bodyplank:   floors: box %.2f smooth %.2f middle %.2f (%d) feet %.2f (%d) %.2f (%d) terrainDrop %.2f vrFloorOff %.2f onground %d\n",
+                   static_cast<double>(b.footFloorZ),
+                   static_cast<double>(gait.smoothFloorZ),
+                   static_cast<double>(gait.centerGroundZ),
+                   gait.centerGroundValid ? 1 : 0,
+                   static_cast<double>(gait.feet[0].groundZ),
+                   gait.feet[0].groundValid ? 1 : 0,
+                   static_cast<double>(gait.feet[1].groundZ),
+                   gait.feet[1].groundValid ? 1 : 0,
+                   static_cast<double>(gait.terrainDrop),
+                   static_cast<double>(gait.vrFloorOff),
+                   onGround() ? 1 : 0);
     }
     merge(pt.worst[pt.group], pt.here, pt.spot);
     pt.here = Worst{};
