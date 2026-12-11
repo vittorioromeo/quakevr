@@ -2589,6 +2589,15 @@ QVR_DEBUG_CMD void test_f()
         }
         t.check(!spots.empty(), name, "find's walls listed");
     }
+    else if (!strcmp(phase, "insidesdump"))
+    {
+        // insidesgrunge: the built-ins (the bedrock, the core, the insides) as made, a row each in one PNG (colours,
+        // lit by their relief two ways, heights): `insidesdump <file>`, in the game's folder.
+        char path[MAX_OSPATH]{};
+        q_snprintf(path, sizeof(path), "%s/%s", com_gamedir, Cmd_Argc() > 2 ? Cmd_Argv(2) : "insides.png");
+        t.check(geomod::dumpBuiltins(path), name, "the built-ins written");
+        Con_Printf("geomodx: insidesdump %s\n", path);
+    }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
     {
         const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
