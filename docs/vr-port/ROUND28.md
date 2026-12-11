@@ -4263,3 +4263,41 @@ out of nowhere; it should shake much more when cutting, a little camera shake fl
   `vr_drill_test fxcam [units]` puts the mock eyes off to the side of the bite (the contact sheet).
 - **Sheet:** `scratch/drillfx_sheet.sh vr|flat` + `drillfx_compose.py` (frames every 100 ms; rows fx off, metal,
   stone, wood; each row on e1m1 loaded afresh).
+
+
+
+## carvefast: the carve pipeline reviewed stage by stage; a sphere's main-thread work halved (branch agent/carvefast, 2026-12-11)
+
+His words: the worst and the average frame timing for carving spheres still seem quite high; review every detail and
+make it much faster. The review, the per-stage costs, the ranked list of what is left and the Quest estimate are in
+`CARVE_PERF_REVIEW.md`; this is the short of it.
+
+- **Measured** (PC, ThinLTO, exclusive, real time): `vr_geomod_perf reset` / `sum <label>` (vr_carveperf.cpp: the
+  window's carve frames, every step's sum and worst, the pool's time by job through `carveperf::PoolScope`), with
+  `vr_bench` and the hitch log. New test loads: `vr_geomodx_test perf ten` (ten rockets at ten walls) and
+  `vr_geomodx_test sweep <wall> <count> <step>` (the drill's bore swept over a wall without the drill: 40 spheres, one
+  each 0.25 s, never while a crater is under way). Harness: `scratch/carvefast_prof.sh`, `_ab.sh`, `_chain.sh`,
+  `_sum.py`.
+- **Found:** carving a wall already carved, a sphere cost 30-40 ms of main-thread time spread over ~150 frames, and
+  0.2-0.3 s of pool time. Half of the main thread's share was lightmap writes: every brush within 512 units is baked
+  again at every change, nearly all come out the same, and each still faded in over 8 writes. The bake was begun again
+  at each of a crater's four changes. The merge's solve built both pieces' polygons for every facing pair (24-50 ms a
+  solve, twice a crater: what holds the drill under 3 spheres a second).
+- **Done (three commits, the pieces and their hashes unchanged):** s1 a rebake that lands with the light the piece has
+  writes nothing; s2 a crater's rebake marks held to its end (`brushes::holdRebakes`); s3 the merge's solve keeps
+  each piece's corners and volume.
+- **A/B (A B B A, medians of two):** sweep on e1m1, 40 spheres: main-thread carve work 1181 -> 584 ms (-51%, 29.5 ->
+  14.6 ms a sphere; lightmap 564 -> 141, bake 238 -> 70); pool 7816 -> 4253 ms (-45%; bake 5744 -> 2804, merge
+  1698 -> 1074). Sweep on vrstart -21%, ten rockets on e1m1 -32%, one rocket on a fresh map the same.
+- **Not fixed: the worst frame and the p99.** A crater's longest slices are as before (the cut's commit 3.4-4.8 ms,
+  the merges 2.2-2.5, the promote's stage 1.7, a group's Box3D body 1.7), and the ~10 ms frames of the sweep are the
+  GPU's swap and fence waits and the reserve's growth, not carve scopes. What shortens them (models built on the pool,
+  a budgeted commit or an incremental group remake, the mover bodies prebuilt, no main-thread re-solve on a stale
+  serial) is ranked in the review, with the bake's reach (only the brushes a light reaches through the box) as the
+  biggest remaining mean cost. A budget as a share of the frame was tried and dropped: no measurable change.
+- **Quest (estimated, not run):** a sphere 160-200 ms -> 60-75 ms of main-thread time over its ~30 frames; the
+  lightmap and buffer writes and the commit frame matter most there.
+- **Tests:** geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 6/0, drill_test vr/flat/save 23/0, mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5), xplat_hash_check 6/0 against the base's own run on the same build flavour (the tree's older drill5 log is stale: 366 pieces then, 315 on origin/next), relcheck passed. Every A/B run's `vr_geomod_net hash` equal before and after.
+- **After the merge with origin/next de63fed2f5:** geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 9/0, mp_geomod 30/0, gles_render 16/5 (the known 5), relcheck passed. drill_test 25/1: the bore's "wall whole round the hole" fails in vr, and fails the same on origin/next's own sources (radius 18, side 1 at -2.52: not this branch's). mp_drill 11/1 twice: "its debris thrown here" is 0 on B; origin/next's own run passed it with 1 chip in 327 boring frames, so the check is marginal there too (the remote drill's chips, vr_drill.cpp debrisOf: nothing this branch touches); before the merge mp_drill was 12/0 with the same three commits.
+- **Second merge (origin/next 8efd350095, drillfx in), the drill failures settled:** with vr_drill_bore_interval 0.25 set for the runs only (next's default is "n", so 0: not committed), drill_test vr/flat/save 35/0 on this branch and 35/0 on origin/next's own sources. mp_drill 11/1 three times on this branch and 11/1 three times on origin/next's sources, the same three checks of drill_remote each time ("his drill's bit heated here", "his drill's grinding effects made here", "his hole's carves burst here": drillfx's); "its debris thrown here" passes on both (66-77 chips): the earlier 0 and 1 were the zero interval, not this branch. geomodsmall 18/0, geomodrender 29/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 9/0; geomodsave 37/0 on its third run (the first two ended without their last verdict lines, 5/32 and 35/2, no check failing: its run cut short on a busy machine).
+- **geomodsave's short runs are a crash on origin/next, not this branch:** 3 runs each on this branch and on origin/next's own sources (8efd350095): branch 5/32, 37/0, 37/0; next 37/0, 35/2, 37/0. Both short runs are the same access violation on a pool thread, one in each build's exe: gridRelightWork (vr_ambient.cpp:1358, posted by ambient::gridRelightFrame at :3295) -> gridProbeStyles (:868) -> trace reading cl.worldmodel's nodes while the test loads a save or a map (the modellight relight's jobs are still running when the world changes). Where it hits decides the shape (5/32: at the first mid-crater save's load; 35/2: later in the script). Not fixed here (modellight's). relcheck passed.

@@ -62,6 +62,10 @@ struct MergeItem
     brushes::Brush b;
     glm::dvec3     lo{0.0}, hi{0.0};
     bool           alive{true}, changed{false};
+    // carvefast: its corners and volume (shapeOf), made at its first pair with a facing plane and kept until it grows
+    bool                   shaped{false};
+    double                 vol{0.0};
+    za::Vector<glm::dvec3> corners;
 };
 struct MergeWork
 {
@@ -113,6 +117,7 @@ void reset()
 {
     state.queue.clear(); // (their pool jobs joined: a Future waits)
     state.hasLast = false;
+    brushes::holdRebakes(false);
 }
 mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
 
@@ -273,8 +278,10 @@ void pickTexture(const Plan& p, char (&out)[16])
 
 // A and B as one convex brush (C), or false: their union is not convex, or a plane they share has two looks, or it
 // would pass the brush's planes.
-[[nodiscard]] bool merged(const brushes::Brush& a, const brushes::Brush& b, brushes::Brush& c)
+[[nodiscard]] bool merged(MergeItem& itemA, MergeItem& itemB, brushes::Brush& c)
 {
+    const brushes::Brush& a = itemA.b;
+    const brushes::Brush& b = itemB.b;
     // Two pieces whose union is convex meet on a plane that is a face of each, facing each other (their common part
     // has area: within a face of each). Without one, no merge -- found before their polygons are built (drill6: the
     // merge's solve, every touching pair's polygons built, took up to 350 ms by a drilled hole's slivers).
@@ -294,9 +301,20 @@ void pickTexture(const Plan& p, char (&out)[16])
     {
         return false;
     }
-    za::Vector<glm::dvec3> ca, cb;
-    const double           va = shapeOf(a, &ca), vb = shapeOf(b, &cb);
-    const auto             holds = [](const brushes::Face& f, const za::Vector<glm::dvec3>& pts)
+    // (carvefast: each piece's polygons built once, not once a pair: the solve was 50 ms by a drilled wall's pieces)
+    for (MergeItem* it : {&itemA, &itemB})
+    {
+        if (!it->shaped)
+        {
+            it->corners.clear();
+            it->vol    = shapeOf(it->b, &it->corners);
+            it->shaped = true;
+        }
+    }
+    const za::Vector<glm::dvec3>& ca = itemA.corners;
+    const za::Vector<glm::dvec3>& cb = itemB.corners;
+    const double                  va = itemA.vol, vb = itemB.vol;
+    const auto                    holds = [](const brushes::Face& f, const za::Vector<glm::dvec3>& pts)
     {
         for (const glm::dvec3& p : pts)
         {
@@ -338,6 +356,10 @@ void pickTexture(const Plan& p, char (&out)[16])
         {
             c.faces.pushBack(f);
         }
+    }
+    if (c.faces.size() < 4)
+    {
+        return false; // (as below, before its polygons are built)
     }
     // Only the planes with area (a plane touching the union at an edge goes).
     brushes::Brush kept;
@@ -421,7 +443,7 @@ void mergeSolve(MergeWork& w)
         {
             brushes::Brush c;
             if (!near[j].alive || near[i].b.group != near[j].b.group || !touch(near[i], near[j]) ||
-                !merged(near[i].b, near[j].b, c))
+                !merged(near[i], near[j], c))
             {
                 continue;
             }
@@ -436,6 +458,7 @@ void mergeSolve(MergeWork& w)
             near[j].alive   = false;
             near[i].b.faces = c.faces;
             near[i].changed = true;
+            near[i].shaped  = false; // (grown: its corners and volume made again when next needed)
             (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
             ++w.fewer;
             j = i; // (the grown one tried against the others again)
@@ -550,7 +573,11 @@ void startMerge(Pending& job)
     deform::shapeBounds(job.p.shape, lo, hi);
     mergeGather(lo - 16.0, hi + 16.0, job.merge);
     MergeWork* w = &job.merge;
-    job.job      = jobs::async([w] { mergeSolve(*w); });
+    job.job      = jobs::async([w]
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
+        mergeSolve(*w);
+    });
 }
 
 void startCut(Pending& job)
@@ -560,7 +587,11 @@ void startCut(Pending& job)
     deform::cutGather(job.p.shape, job.cut);
     deform::CutWork*                      w      = &job.cut;
     const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
-    job.job                                      = jobs::async([w, facets] { deform::cutSolve(*facets, *w); });
+    job.job                                      = jobs::async([w, facets]
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
+        deform::cutSolve(*facets, *w);
+    });
 }
 
 void noteMs(double& stat, double ms)
@@ -1046,12 +1077,15 @@ void serverFrame()
     {
         state.queue.clear();
         geomod::cancelStaged();
+        brushes::holdRebakes(false);
         return;
     }
     ++state.frame;
+    brushes::holdRebakes(true); // (carvefast: the brushes near it baked again once, at its end)
     if (step(*state.queue[0]))
     {
         state.queue.erase(state.queue.begin());
+        brushes::holdRebakes(false);
     }
 }
 

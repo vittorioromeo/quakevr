@@ -1945,6 +1945,7 @@ void bakeSlice(Job& j, double until)
 // `until` or a stop. The queue does not change while it runs (queue, cancel and run sync first).
 void bakeWork(double until)
 {
+    const carveperf::PoolScope poolTime{carveperf::Pool::Bake};
     for (;;)
     {
         const int i = bakes.next.fetchAddRelaxed(1);

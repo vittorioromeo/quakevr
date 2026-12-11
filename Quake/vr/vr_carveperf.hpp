@@ -49,6 +49,33 @@ struct Frame
     double             totalMs{0.0}; // the outermost scopes' time (nothing counted twice)
 };
 
+// carvefast: the job pool's time on the carved world's work (any thread; the main thread's scopes are the steps').
+enum class Pool : za::U8
+{
+    Promote, // a staged crater's pieces made (vr_geomod.cpp stage's job)
+    Merge,   // vr_blastcarve.cpp mergeSolve
+    Cut,     // vr_deform.cpp cutSolve
+    Layout,  // the pieces' light laid out (vr_brushes.cpp postLayouts)
+    Bake,    // vr_brushlight.cpp bakeWork
+    Relight, // vr_worldrelight.cpp work
+    Hull,    // vr_hull.cpp makeCarved
+    Box3d,   // vr_box3d_carve.cpp's chunks
+    Count
+};
+
+class PoolScope
+{
+public:
+    explicit PoolScope(Pool pool);
+    ~PoolScope();
+    PoolScope(const PoolScope&)            = delete;
+    PoolScope& operator=(const PoolScope&) = delete;
+
+private:
+    za::I64 start_;
+    Pool    pool_;
+};
+
 [[nodiscard]] const char* stepName(Step step);
 // The `back`th newest frame with carve work (0 the newest); false past the oldest kept.
 [[nodiscard]] bool frame(int back, Frame& out);

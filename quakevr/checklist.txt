@@ -41,6 +41,7 @@ Flat-screen or VR: while the bit cuts, the drill shakes hard in your hand (less 
 VR: while the drill cuts, both controllers buzz, the one on the bar more strongly; Settings > Weapons > Weapon Effects > Drill Grinding Effects turns all of this off {tags:vr,weapons} {test:e1m1}
 Flat-screen: while the drill cuts, the view shakes a little; Settings > Weapons > Weapon Effects > Drill View Shake (Flat) turns that off {tags:flatscreen,weapons} {test:e1m1}
 Flat-screen or VR: in multiplayer, another player's drill throws the same sparks, dust and chips off the wall and its bit glows hot while it cuts {tags:multiplayer,weapons} {test:e1m1}
+Flat-screen or VR: with the destructible world on, drill and blast a wall that is already full of holes: each new hole looks and is lit as before (its pieces lit at once, the walls round it relit within a second), and the carving costs about half the CPU it did (Debug > World and Physics > vr_geomod_perf; the longest carve frames are not shorter yet) {tags:vr,flatscreen,weapons} {test:e1m1}
 
 # Session: Flat-screen
 

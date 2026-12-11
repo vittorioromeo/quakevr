@@ -12,6 +12,7 @@
 #include <glm/geometric.hpp>
 #include <glm/vector_relational.hpp>
 #include "q_limits.h"
+#include "vr_carveperf.hpp"
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
@@ -2318,7 +2319,10 @@ void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& bo
     nextCarve.boxes   = boxes;
     // (carvedParts read on the pool: only setCarved changes it, after joining this job)
     nextCarve.job = jobs::async([b, first = carved.firstBrush, n = carved.numBrushes]
-    { makeCarved(*b, first, n, nextCarve.brushes, nextCarve.boxes, &carvedParts, nextCarve.made); });
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Hull};
+        makeCarved(*b, first, n, nextCarve.brushes, nextCarve.boxes, &carvedParts, nextCarve.made);
+    });
 }
 
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)

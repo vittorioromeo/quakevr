@@ -310,6 +310,11 @@ struct GroupBatch
     GroupBatch(const GroupBatch&)            = delete;
     GroupBatch& operator=(const GroupBatch&) = delete;
 };
+// carvefast: a crater's rebake marks held to its end (vr_blastcarve.cpp serverFrame). Its promote, merges and cut
+// each change brushes, and each change marks every brush within vr_brush_bake_reach to bake again: held, they are
+// marked once, when the crater is done (their bakes begun once, not begun again at each of its four changes). Off:
+// what was held marked now.
+void               holdRebakes(bool on);
 [[nodiscard]] bool inGroup(int id);
 
 // vr_hull's narrower box (vr_hull_width) against a brush entity: Quake 2's box against convex planes (the brush's and

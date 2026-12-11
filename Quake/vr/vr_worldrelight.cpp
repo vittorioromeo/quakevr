@@ -345,6 +345,7 @@ void slice(Batch& b, double until, int minimum)
 // the bake's until the next frame (late/early: vr_brush_bake_world_info).
 void work(double ms, bool first)
 {
+    const carveperf::PoolScope poolTime{carveperf::Pool::Relight};
     (void)(state.stop.loadRelaxed() != 0 ? state.late : state.early).fetchAddRelaxed(1);
     const double until = Sys_DoubleTime() + ms * 0.001;
     for (int n = 0;; n++)
