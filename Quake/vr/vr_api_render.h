@@ -151,6 +151,7 @@ extern "C"
     void VR_RetroCall(struct entity_s*        e,
                       const struct texture_s* t,
                       float out[4]); // R_AddBModelCall: a texture's Quake size and the set for it on entity e (0: the instance's)
+    int VR_RetroTexturePlain(const struct texture_s* t); // R_BModelCallCache: nonzero when VR_RetroCall gives t no set on any entity
     void VR_DecalsFrame(float clock[4]);   // R_SetupView: the decals on the world (vr_decals.cpp): their buffers made
                                            // again if they came or went; the shader's clock (DecalClock)
     void VR_DecalCarveFrame(float out[4]); // R_SetupView: the carved decals' settings (DecalCarve: depth and rim
