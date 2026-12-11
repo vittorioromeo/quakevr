@@ -32,5 +32,6 @@ extern cvar_t vr_run_rangedknights;
 extern cvar_t vr_run_wildweapons;
 extern cvar_t vr_run_armoredfoes;
 extern cvar_t vr_run_allelites;
+extern cvar_t vr_run_promote;
 
 } // namespace qvr

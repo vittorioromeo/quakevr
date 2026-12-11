@@ -4024,6 +4024,7 @@ void runPanelTestFrame()
                              "(%.1f units; was 106.5)",
                              spacing,
                              p.halfH * 2.f));
+            Con_Printf("%s: the panel %.1f units tall, its rows %.2f apart over Quake's\n", name, p.halfH * 2.f, spacing);
             const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
             Hit             h;
             const float     reach = za::max(vr_worldui_reach.value, p.reach);

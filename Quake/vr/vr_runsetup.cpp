@@ -263,6 +263,14 @@ const Mutator registry[] = {
         .help = "Every armed humanoid spawns an elite: much quicker to fire, react and close in, more accurate, tougher, "
                 "glowing gold. In the campaigns and in Arena Mode. Needs Armed Humanoids.",
         .pick = &vr_runpick_allelites, .active = &vr_run_allelites},
+    // (runpreset2, his words 2026-12-11; not held by Armed Humanoids: without them a promoted grunt is Quake's own
+    // enforcer or knight, nothing to keep)
+    {.id = "promote", .label = "Promote Humanoids", .options = {"Off", "Rare", "Common", "Extreme"},
+        .tags = {"", "Rare promotions", "Common promotions", "Extreme promotions"},
+        .help = "A map's grunt may become an enforcer, a knight or a death knight, an enforcer a knight or a death knight, "
+                "a knight a death knight: a roll a step, likelier on harder difficulties. Armed humanoids keep the gun "
+                "they spawned with.",
+        .pick = &vr_runpick_promote, .active = &vr_run_promote},
 };
 // clang-format on
 
@@ -559,6 +567,67 @@ void elitesCheckCmd()
     elitesTally.check(sv.active && qcCheck("VR_Run_ElitesCheck", static_cast<float>(ae)),
                       name,
                       va("%s: the map's armed humanoids, the hook's rules", what));
+}
+
+// vr_run_promote_check <promote>: the running map as that run promoted its humanoids (QC VR_Run_PromoteCheck: none
+// with it off; some with it on, each its map kind's step up the ladder, an armed one holding the gun its old kind rolls
+// at its place, the others as spawned); the same map with the same choice and seed promotes the same ones (its hash
+// against the first check's). vr_run_promote_check verdict: "runpromote: N passed, M failed" (runpreset2).
+struct PromoteCheck
+{
+    testkit::Tally tally;
+    struct Base
+    {
+        char  map[64];
+        int   setting;
+        float hash;
+    };
+    Base bases[8]{};
+    int  baseCount{0};
+};
+PromoteCheck promoteCheck; // seat-shared: a test's tally
+
+void promoteCheckCmd()
+{
+    constexpr const char* name = "runpromote";
+    PromoteCheck&         s    = promoteCheck;
+    if (Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "verdict"))
+    {
+        s.tally.verdict(name);
+        s = PromoteCheck{};
+        return;
+    }
+    // (no argument: the run's own choice, the Debug menu's row)
+    const int p = Cmd_Argc() >= 2 ? atoi(Cmd_Argv(1)) : activeValue(find("promote"));
+    char      what[96];
+    q_snprintf(what, sizeof(what), "%s: promote %d", sv.name, p);
+    s.tally.check(activeValue(find("promote")) == p, name, va("%s: the run's cvar (%s)", what, summary(false)));
+    float hash = -1.f;
+    if (sv.active)
+    {
+        const progs::ServerVm vm;
+        if (dfunction_t* fn = VR_ED_FindFunction("VR_Run_PromoteCheck"))
+        {
+            hash = progs::qcFloat(static_cast<func_t>(fn - qcvm->functions), static_cast<float>(p));
+        }
+    }
+    s.tally.check(hash >= 0.f, name, va("%s: the map's humanoids as promoted (hash %.0f)", what, hash));
+    for (int i = 0; i < s.baseCount && hash >= 0.f; i++)
+    {
+        if (!ZA_STRCMP(s.bases[i].map, sv.name) && s.bases[i].setting == p)
+        {
+            s.tally.check(hash == s.bases[i].hash,
+                          name,
+                          va("%s: the same promotions as its first check (%.0f, %.0f)", what, hash, s.bases[i].hash));
+            return;
+        }
+    }
+    if (hash >= 0.f && s.baseCount < 8)
+    {
+        q_strlcpy(s.bases[s.baseCount].map, sv.name, sizeof(s.bases[0].map));
+        s.bases[s.baseCount].setting = p;
+        s.bases[s.baseCount++].hash  = hash;
+    }
 }
 
 void armedCheckCmd()
@@ -1445,6 +1514,7 @@ void init()
     Cmd_AddCommand("vr_run_enemies_check", enemiesCheckCmd);
     Cmd_AddCommand("vr_run_armed_check", armedCheckCmd);
     Cmd_AddCommand("vr_run_elites_check", elitesCheckCmd);
+    Cmd_AddCommand("vr_run_promote_check", promoteCheckCmd);
     // A mutator's vr_run_<id> changed (the Start, a load, `vr_run`, a scenario's or a test's own): the next `map`
     // keeps the run as it is (newGame).
     for (int i = 0; i < registryCount; i++)
@@ -1500,12 +1570,13 @@ extern "C" int VR_RunIronmanRefusesSave()
 }
 
 // ED_LoadFromFile (pr_edict.c), a map's entity about to spawn: QC VR_Run_MonsterSpawning (self: it, its keys parsed)
-// swaps a monster's classname (Randomized Enemies) and answers how many copies of it to spawn (Enemy Count, 0..2).
-// Nothing asked while both are off, in deathmatch, or for anything but a monster_.
+// swaps a monster's classname (Randomized Enemies), promotes a humanoid (Promote Humanoids) and answers how many copies
+// of it to spawn (Enemy Count, 0..2). Nothing asked while all three are off, in deathmatch, or for anything but a
+// monster_.
 extern "C" int VR_Run_MonsterSpawning(edict_t* ent)
 {
-    if ((qvr::vr_run_enemycount.value == 0.f && qvr::vr_run_enemyrandom.value == 0.f) || deathmatch.value != 0.f ||
-        ZA_STRNCMP(PR_GetString(ent->v.classname), "monster_", 8) != 0)
+    if ((qvr::vr_run_enemycount.value == 0.f && qvr::vr_run_enemyrandom.value == 0.f && qvr::vr_run_promote.value == 0.f) ||
+        deathmatch.value != 0.f || ZA_STRNCMP(PR_GetString(ent->v.classname), "monster_", 8) != 0)
     {
         return 0;
     }
