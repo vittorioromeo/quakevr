@@ -35,6 +35,7 @@
 #include "vr_brushes.hpp"
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
+#include "vr_geomodtex.hpp"
 
 #include <stdlib.h>
 
@@ -1040,10 +1041,12 @@ const char* insideTexture(const char* wall)
             return wall; // (an inside's own, the bedrock's, the core's: cut again, the same)
         }
     }
-    const int material = static_cast<int>(blastcarve::materialOf(wall));
+    // texmarksmat: a texture marked with a material (Texture Marks) takes that material's inside, past the name rules.
+    const bool marked   = geomodtex::marksOf(wall).material >= 0;
+    const int  material = static_cast<int>(blastcarve::materialOf(wall));
     for (const InsideRule& r : insideRules)
     {
-        if (r.glob[0] ? files::globMatch(za::StringView{r.glob}, za::StringView{wall}) : r.material == material)
+        if (r.glob[0] ? !marked && files::globMatch(za::StringView{r.glob}, za::StringView{wall}) : r.material == material)
         {
             return r.look[0] ? r.look : wall;
         }
@@ -1053,7 +1056,8 @@ const char* insideTexture(const char* wall)
 
 void prepareRock()
 {
-    loadInsides(); // (every map: the file edited between maps takes)
+    geomodtex::load(); // (the textures' destruction marks: every map, as the insides)
+    loadInsides();     // (every map: the file edited between maps takes)
     if (vr_geomod.value == 0.f)
     {
         return; // (carving turned on later: each made at its first piece, as before)
