@@ -644,7 +644,31 @@ namespace
 {
 // A brush model's convex pieces (its hull 0's solid leaves, else its bounds): reads only the model and the world's
 // scale, so the pool can make several models' at once (prebuildMoverHulls), the same pieces as on the main thread.
-[[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model)
+struct PartHull
+{
+    za::U64     key;
+    b3HullData* hull; // (a clone of the body's: partHulls' master copy)
+};
+
+// A group piece's planes as partHulls' key.
+[[nodiscard]] za::U64 planesKey(const za::Vector<glm::dvec4>& planes)
+{
+    za::U64 h = 1469598103934665603ull;
+    for (const glm::dvec4& p : planes)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            za::U64 bits = 0;
+            ZA_MEMCPY(&bits, &p[i], sizeof(bits));
+            h = (h ^ bits) * 1099511628211ull;
+        }
+    }
+    return h;
+}
+
+// `fresh`: the group pieces' hulls made here (not in partHulls: read only, so the pool may run several at once), for
+// storeMoverHulls to keep.
+[[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model, za::Vector<PartHull>& fresh)
 {
     za::Vector<b3HullData*> hulls;
     // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
@@ -652,6 +676,12 @@ namespace
     const bool                        group = brushes::forEachPart(model,
                                                                    [&](const za::Vector<glm::dvec4>& planes)
     {
+        const za::U64 key = planesKey(planes);
+        if (const auto it = world->partHulls.find(key); it != world->partHulls.end())
+        {
+            hulls.pushBack(b3CloneHull(it->second)); // (geomoddraw: a piece the group kept)
+            return;
+        }
         za::Vector<HalfSpace> path;
         for (const glm::dvec4& p : planes)
         {
@@ -663,6 +693,7 @@ namespace
             if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
             {
                 hulls.pushBack(h);
+                fresh.pushBack({key, b3CloneHull(h)});
             }
         }
     });
@@ -710,7 +741,7 @@ namespace
 }
 
 // moverHulls' lookup, with the pieces already made (prebuildMoverHulls) or made here.
-const za::Vector<b3HullData*>& storeMoverHulls(qmodel_t* model, za::Vector<b3HullData*>* made)
+const za::Vector<b3HullData*>& storeMoverHulls(qmodel_t* model, za::Vector<b3HullData*>* made, za::Vector<PartHull>* madeFresh)
 {
     auto          it  = world->moverHulls.find(model);
     const za::U32 rev = brushes::revision(model);
@@ -732,7 +763,27 @@ const za::Vector<b3HullData*>& storeMoverHulls(qmodel_t* model, za::Vector<b3Hul
     {
         world->moverHullRevs[model] = rev;
     }
-    za::Vector<b3HullData*> hulls = made ? ZA_MOVE(*made) : buildMoverHulls(model);
+    za::Vector<PartHull>    fresh;
+    za::Vector<b3HullData*> hulls = made ? ZA_MOVE(*made) : buildMoverHulls(model, fresh);
+    if (madeFresh)
+    {
+        fresh = ZA_MOVE(*madeFresh);
+    }
+    if (world->partHulls.size() + fresh.size() > 32768) // (the pieces of craters long gone: all let go, made again)
+    {
+        for (auto& [key, hull] : world->partHulls)
+        {
+            b3DestroyHull(hull);
+        }
+        world->partHulls.clear();
+    }
+    for (const PartHull& p : fresh)
+    {
+        if (!world->partHulls.emplace(p.key, p.hull).second)
+        {
+            b3DestroyHull(p.hull); // (two pieces the same)
+        }
+    }
     if (vr_debug_box3d.value)
     {
         // (the pieces' own content hashes combined: the same made on the pool or not)
@@ -754,7 +805,7 @@ jobs::Site moverHullSite{"box3d mover hulls"}; // seat-shared: the call site's c
 
 [[nodiscard]] const za::Vector<b3HullData*>& moverHulls(qmodel_t* model)
 {
-    return storeMoverHulls(model, nullptr);
+    return storeMoverHulls(model, nullptr, nullptr);
 }
 
 void prebuildMoverHulls(const za::Vector<qmodel_t*>& models)
@@ -773,7 +824,9 @@ void prebuildMoverHulls(const za::Vector<qmodel_t*>& models)
     }
     const double                        t0 = Sys_DoubleTime();
     za::Vector<za::Vector<b3HullData*>> made;
+    za::Vector<za::Vector<PartHull>>    fresh;
     made.resize(todo.size());
+    fresh.resize(todo.size());
     jobs::parallelFor(moverHullSite,
                       todo.size(),
                       1,
@@ -781,12 +834,12 @@ void prebuildMoverHulls(const za::Vector<qmodel_t*>& models)
     {
         for (za::SizeT i = i0; i < i1; i++)
         {
-            made[i] = buildMoverHulls(todo[i]);
+            made[i] = buildMoverHulls(todo[i], fresh[i]);
         }
     });
     for (za::SizeT i = 0; i < todo.size(); i++)
     {
-        (void)storeMoverHulls(todo[i], &made[i]); // (in the order the bodies will ask: the same as made one by one)
+        (void)storeMoverHulls(todo[i], &made[i], &fresh[i]); // (in the order the bodies will ask: the same as made one by one)
     }
     VR_TimeAdd("box3d: the brush movers' pieces (made on the pool)", Sys_DoubleTime() - t0); // load timing (vr_startup_times)
 }

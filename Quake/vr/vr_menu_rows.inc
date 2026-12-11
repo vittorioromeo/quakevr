@@ -371,14 +371,6 @@ QVR_CYCLE(vr_bodytrack_auto_restart,
           {3.f, "Three Times"})
 QVR_SLIDER(vr_body_torso_back, "Torso Offset", -0.2f, 0.4f, 0.01f, "%.2f m", ext(-1.f, 1.f), "How far the torso sits behind your neck (negative: in front).")
 QVR_SLIDER(vr_body_legs_back, "Legs Offset", -0.2f, 0.4f, 0.01f, "%.2f m", ext(-1.f, 1.f), "How far the feet stand behind your head (negative: in front).")
-QVR_SLIDER(vr_body_shoulders_back,
-           "Shoulders Offset",
-           -0.15f,
-           0.2f,
-           0.01f,
-           "%.2f m",
-           ext(-0.5f, 0.5f),
-           "How far the shoulders sit behind your neck (negative: in front).")
 // clang-format off
 QVR_SLIDER(vr_body_eye_forward, "Eyes Forward", 0.f, 0.25f, 0.01f, "%.2f m", ext(-0.1f, 0.5f), "From the top of the neck to the eyes, forward.")
 QVR_SLIDER(vr_body_eye_up, "Eyes Up", 0.f, 0.25f, 0.01f, "%.2f m", ext(-0.1f, 0.5f), "From the top of the neck to the eyes, up.")
@@ -16912,6 +16904,11 @@ QVR_CYCLE(vr_load_panel_shot,
           "(vr_load_panel_shot; a test aid).",
           {0.f, "Off"},
           {0.5f, "At Half Way"})
+QVR_TOGGLE_BYNAME(vr_portals_debug_hide_own,
+                  "Hide Your Own Models",
+                  "vr_portals_debug_hide_own 1: your hands, guns, body, holsters and what your hands hold (and their "
+                  "shadows) are not drawn: what is left in front of you near a teleporter is the world's (a test aid: "
+                  "Misc/quakevr/teleporters/teleportrender_test.sh).")
 QVR_TOGGLE_BYNAME(vr_portals_debug_split,
                   "Print Gate Cuts",
                   "vr_portals_debug_split 1: each frame, every entity drawn cut by a teleporter (where, the plane, how far "

@@ -28,6 +28,7 @@
 #include "glquake.h"
 #include "host.h"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Swap.hpp"
 #include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -164,6 +165,16 @@ struct Group
     bool                   cmdDirty{false};
     int                    cmdFirst{-1}; // its run of the groups' commands (-1: none)
     int                    cmdCount{0};
+    // geomoddraw: its parts' boxes as a tree (partNodes[0] the root; a leaf's parts partOrder[first, first + count)),
+    // so a trace meets the parts its way only (clipBox), not each of a crater's hundreds
+    struct PartNode
+    {
+        glm::vec3 lo{0.f}, hi{0.f};
+        int       child[2]{-1, -1};
+        int       first{0}, count{0};
+    };
+    za::Vector<PartNode> partNodes;
+    za::Vector<int>      partOrder; // brush ids
 };
 
 // A run of the groups' commands let go (taken again slotRest frames later: the frames in flight may draw from it).
@@ -221,8 +232,11 @@ struct Registry
     za::Vector<CmdRun>                  freedRuns;
     za::Vector<za::UniquePtr<qmodel_t>> spareModels;
     int                                 batch{0};
-    int                                 brushNames{0};
-    za::Vector<int>                     fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
+    // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
+    // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
+    glm::vec3       rebakeLo{1.f}, rebakeHi{0.f};
+    int             brushNames{0};
+    za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
     // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
     // (an entry given an edict marks it; a name the entry no longer holds is found stale at the lookup)
     za::Vector<int> byEdict;
@@ -568,10 +582,17 @@ void placeInCells(const int id, const Built* built)
 }
 
 // The brushes near the box lo..hi (where `e` was or is) baked again: its shadows on them (lo.x > hi.x: none).
-void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
+void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
 {
     if (lo.x > hi.x)
     {
+        return;
+    }
+    if (registry.batch > 0) // (geomoddraw: the batch's boxes as one, at its end)
+    {
+        const bool any    = registry.rebakeLo.x <= registry.rebakeHi.x;
+        registry.rebakeLo = any ? glm::min(registry.rebakeLo, lo) : lo;
+        registry.rebakeHi = any ? glm::max(registry.rebakeHi, hi) : hi;
         return;
     }
     const glm::vec3 reach{vr_brush_bake_reach.value};
@@ -584,7 +605,7 @@ void rebakeNear(const Entry& e, const glm::vec3& lo, const glm::vec3& hi)
         Entry* other = id <= static_cast<int>(registry.entries.size())
                            ? registry.entries[static_cast<za::SizeT>(id - 1)].get()
                            : nullptr;
-        if (other && other != &e && other->built && !other->built->surfaces.empty())
+        if (other && other != e && other->built && !other->built->surfaces.empty())
         {
             const glm::vec3 olo = other->built->origin + other->built->mins, ohi = other->built->origin + other->built->maxs;
             if (glm::all(glm::lessThan(olo, hi + reach)) && glm::all(glm::greaterThan(ohi, lo - reach)))
@@ -641,7 +662,7 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
             lo = lo.x <= hi.x ? glm::min(lo, nlo) : nlo;
             hi = oldLo.x <= oldHi.x ? glm::max(hi, nhi) : nhi;
         }
-        rebakeNear(e, lo, hi);
+        rebakeNear(&e, lo, hi);
     }
     e.dirty    = true;
     e.uploaded = 0; // (apply drew it from nothing: its slot written before it is drawn again)
@@ -1041,6 +1062,84 @@ void placeGroupModel(Group& g, int k)
     bindGroupDraw(g);
 }
 
+// geomoddraw: node `n` of the group's parts tree over partOrder[first, first + count): its box, then split at the
+// median of the parts' centres along the widest spread of them, down to a few parts a leaf.
+void buildPartNode(Group& g, za::Vector<glm::vec3>& L, za::Vector<glm::vec3>& H, int n, int first, int count)
+{
+    constexpr int leafParts = 4;
+    glm::vec3     blo{1e30f}, bhi{-1e30f}, clo{1e30f}, chi{-1e30f};
+    for (int i = first; i < first + count; i++)
+    {
+        const za::SizeT j = static_cast<za::SizeT>(i);
+        blo               = glm::min(blo, L[j]);
+        bhi               = glm::max(bhi, H[j]);
+        clo               = glm::min(clo, (L[j] + H[j]) * 0.5f);
+        chi               = glm::max(chi, (L[j] + H[j]) * 0.5f);
+    }
+    g.partNodes[static_cast<za::SizeT>(n)].lo    = blo;
+    g.partNodes[static_cast<za::SizeT>(n)].hi    = bhi;
+    g.partNodes[static_cast<za::SizeT>(n)].first = first;
+    g.partNodes[static_cast<za::SizeT>(n)].count = count;
+    const glm::vec3 spread                       = chi - clo;
+    const int       axis = spread.x >= spread.y && spread.x >= spread.z ? 0 : spread.y >= spread.z ? 1 : 2;
+    if (count <= leafParts || spread[axis] < 1.f)
+    {
+        return;
+    }
+    // (partition by centre about the middle of their spread: a few dozen a level, a handful of levels)
+    const float mid = (clo[axis] + chi[axis]) * 0.5f;
+    int         a = first, b = first + count - 1;
+    while (a <= b)
+    {
+        const za::SizeT ja = static_cast<za::SizeT>(a);
+        if ((L[ja][axis] + H[ja][axis]) * 0.5f < mid)
+        {
+            a++;
+            continue;
+        }
+        const za::SizeT jb = static_cast<za::SizeT>(b);
+        za::genericSwap(L[ja], L[jb]);
+        za::genericSwap(H[ja], H[jb]);
+        za::genericSwap(g.partOrder[ja], g.partOrder[jb]);
+        b--;
+    }
+    const int left = a - first;
+    if (left == 0 || left == count)
+    {
+        return;
+    }
+    const int c0 = static_cast<int>(g.partNodes.size());
+    g.partNodes.pushBack(Group::PartNode{});
+    g.partNodes.pushBack(Group::PartNode{});
+    g.partNodes[static_cast<za::SizeT>(n)].child[0] = c0;
+    g.partNodes[static_cast<za::SizeT>(n)].child[1] = c0 + 1;
+    buildPartNode(g, L, H, c0, first, left);
+    buildPartNode(g, L, H, c0 + 1, first + left, count - left);
+}
+
+void buildPartTree(Group& g)
+{
+    g.partNodes.clear();
+    g.partOrder.clear();
+    za::Vector<glm::vec3> lo, hi;
+    for (const int id : g.parts)
+    {
+        const Entry* e = entryOf(id);
+        if (e && e->built && !e->built->clipnodes[1].empty())
+        {
+            g.partOrder.pushBack(id);
+            lo.pushBack(e->built->origin + e->built->mins);
+            hi.pushBack(e->built->origin + e->built->maxs);
+        }
+    }
+    if (g.partOrder.empty())
+    {
+        return;
+    }
+    g.partNodes.pushBack(Group::PartNode{});
+    buildPartNode(g, lo, hi, 0, 0, static_cast<int>(g.partOrder.size()));
+}
+
 // Group `k`'s model made again from its shown members (none left: the group, its entity and its run let go).
 void remakeGroup(int k)
 {
@@ -1079,6 +1178,7 @@ void remakeGroup(int k)
             g.parts.pushBack(id);
         }
     }
+    buildPartTree(g);
     auto built = za::makeUnique<Built>();
     merge(parts, *built);
     g.retired  = ZA_MOVE(g.built);
@@ -2885,7 +2985,7 @@ int install(za::UniquePtr<Entry> ep)
     placeInCells(id, e.built.get());
     if (!e.built->surfaces.empty())
     {
-        rebakeNear(e, e.built->origin + e.built->mins, e.built->origin + e.built->maxs);
+        rebakeNear(&e, e.built->origin + e.built->mins, e.built->origin + e.built->maxs);
     }
     if (!placeEntity(e))
     {
@@ -3597,6 +3697,11 @@ bool isRuntime(const qmodel_t* model)
     return model && model->name[0] == '*' && isBrushName(model->name);
 }
 
+bool isGroup(const qmodel_t* model)
+{
+    return groupOf(model) != nullptr;
+}
+
 za::U32 revision(const qmodel_t* model)
 {
     if (!isRuntime(model))
@@ -3734,26 +3839,70 @@ bool clipBox(const qmodel_t*  model,
     clearTrace(end, trace);
     if (const Group* g = groupOf(model)) // (geomodcap2: its pieces' each, the nearest hit kept)
     {
-        for (const int id : g->parts)
+        // geomoddraw: only the parts whose box the swept box meets (the parts tree: a crater's hundreds of pieces
+        // were each clipped by every trace near the cell)
+        if (g->partNodes.empty())
         {
-            const Entry* e = entryOf(id);
-            if (!e || !e->built || e->built->clipnodes[1].empty())
+            return true;
+        }
+        const glm::vec3 d = end - start;
+        int             stack[64];
+        int             top = 0;
+        stack[top++]        = 0;
+        while (top > 0)
+        {
+            const Group::PartNode& n = g->partNodes[static_cast<za::SizeT>(stack[--top])];
+            // (the node's box grown by the moving box and a unit, against the segment: slabs)
+            const glm::vec3 lo = n.lo - maxs - 1.f, hi = n.hi - mins + 1.f;
+            float           t0 = 0.f, t1 = 1.f;
+            bool            meets = true;
+            for (int k = 0; k < 3 && meets; k++)
+            {
+                if (d[k] > -1e-6f && d[k] < 1e-6f)
+                {
+                    meets = start[k] >= lo[k] && start[k] <= hi[k];
+                    continue;
+                }
+                float a = (lo[k] - start[k]) / d[k], b = (hi[k] - start[k]) / d[k];
+                if (a > b)
+                {
+                    za::genericSwap(a, b);
+                }
+                t0    = za::max(t0, a);
+                t1    = za::min(t1, b);
+                meets = t0 <= t1;
+            }
+            if (!meets)
             {
                 continue;
             }
-            trace_t t;
-            (void)clipConvex(e->built->clipPlanes, start, mins, maxs, end, t);
-            if (t.allsolid)
+            if (n.child[0] >= 0 && top + 2 <= 64)
             {
-                trace = t;
-                return true;
+                stack[top++] = n.child[0];
+                stack[top++] = n.child[1];
+                continue;
             }
-            const bool startsolid = trace.startsolid || t.startsolid;
-            if (t.fraction < trace.fraction)
+            for (int i = n.first; i < n.first + n.count; i++)
             {
-                trace = t;
+                const Entry* e = entryOf(g->partOrder[static_cast<za::SizeT>(i)]);
+                if (!e || !e->built || e->built->clipnodes[1].empty())
+                {
+                    continue;
+                }
+                trace_t t;
+                (void)clipConvex(e->built->clipPlanes, start, mins, maxs, end, t);
+                if (t.allsolid)
+                {
+                    trace = t;
+                    return true;
+                }
+                const bool startsolid = trace.startsolid || t.startsolid;
+                if (t.fraction < trace.fraction)
+                {
+                    trace = t;
+                }
+                trace.startsolid = startsolid;
             }
-            trace.startsolid = startsolid;
         }
         return true;
     }
@@ -3774,6 +3923,10 @@ GroupBatch::~GroupBatch()
 {
     if (--registry.batch == 0)
     {
+        const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
+        registry.rebakeLo = glm::vec3{1.f};
+        registry.rebakeHi = glm::vec3{0.f};
+        rebakeNear(nullptr, lo, hi);
         syncGroups();
     }
 }

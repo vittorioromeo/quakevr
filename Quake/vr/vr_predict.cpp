@@ -49,6 +49,8 @@
 #include "cvars/vr_cvars_net.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "vr_hull.hpp"
+#include "vr_brushes.hpp"
+#include "vr_geom.hpp"
 #include "vr_netsnap.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
@@ -727,8 +729,18 @@ struct ClientBody final : pmove::Body
         tr.fraction = 1.f;
         tr.allsolid = true;
         VectorCopy(end, tr.endpos);
-        if (!narrow ||
-            !hull::clientPlayerTrace(cl.worldmodel, e.model, seatPredict().cp.hullWidth, seatPredict().cp.rules.boxHeight, s, t, tr))
+        if (brushes::isGroup(e.model))
+        {
+            // geomoddraw: a crater group's pieces met by hull 1's box (its model keeps no hull 1: brushes::merge)
+            const hull_t& h1 = e.model->hulls[1];
+            (void)brushes::clipBox(e.model, geom::vec(s), geom::vec(h1.clip_mins), geom::vec(h1.clip_maxs), geom::vec(t), tr);
+            if (tr.fraction == 1.f)
+            {
+                VectorCopy(end, tr.endpos);
+            }
+        }
+        else if (!narrow ||
+                 !hull::clientPlayerTrace(cl.worldmodel, e.model, seatPredict().cp.hullWidth, seatPredict().cp.rules.boxHeight, s, t, tr))
         {
             hull_t* h = &e.model->hulls[1];
             SV_RecursiveHullCheck(h, h->firstclipnode, 0.f, 1.f, s, t, &tr);

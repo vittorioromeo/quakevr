@@ -1895,6 +1895,71 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
 
+## geomodsquares: craters, not squares -- the wall a room faces is never bedrock, a promoted face keeps its surface's texture (branch agent/geomodsquares, 2026-12-11)
+
+His notes 2026-12-11 (start 00-39-09, 00-44-57, 00-38-25; e2m1 00-46-51): rocket craters came out as whole
+brush-sized squares. Reproduced at his setpos/view with `vr_geomodx_test blastview [yaw] [pitch]` (a real rocket
+from the eye along the view).
+
+- **Bedrock square (start, by the hall's south wall).** The wall's solid leaf is one 3000 x 80 x 1360 slab shared
+  with the void (qbsp's outside fill). The classification looked for open space with ~13 points on each face (its
+  middle, toward its corners and edge middles): on a face that big none landed in the hall, so the wall was taken for
+  the void's bedrock, and a rocket's box of it was promoted as rock (every face the rock texture, never cut): a square
+  of rock. Now each face's polygon, pushed a quarter unit out and clipped to the world box, is split down the world's
+  tree (`hull::worldLeavesOn`, new; `geomod::outsideOf`): its open area, the brushes it meets. Open = at least 1 unit²
+  of open space. The same helper replaces the protected cores' samples (`openFaces`, `coreLook`; the thin test starts
+  from the open part's middle). On start every brush now faces a room or is beyond the map box (0 classified bedrock,
+  was 13: they were such slabs); the map's edge stays rock through geomodvoid's outside slabs, so the crater there is
+  round and shows the rock behind a 16-unit wall.
+- **Retextured square (e2m1 floor; start's door wall).** A promoted face took the world surface whose bounding box
+  overlapped its own most -- but on an axis-aligned plane both boxes are flat, the overlap's flat axis is 0 and
+  `o <= 0` threw the surface out: every axis-aligned face failed (only rounding let some through) and took the brush's
+  fallback texture, the surface nearest its middle (e2m1: the slanted tech04_1 trim over the sfloor4_2 plate). Now
+  `sharedArea` clips the face's polygon by the surface's edges and the largest shared area wins; `splitByLooks` uses
+  the same test instead of boxes (a slanted surface's box no longer forces splits). `vr_geomod_dump pieces` prints each
+  piece face's texture against the world surface under its middle: all equal after.
+- **The door wall's blue square (start 00-44-57):** with the textures right, what is left is the world behind a door
+  panel: the carve beside the episode door promotes the pillars of the door's pocket (m5_5 blue metal, the map's own
+  faces, never seen) once the panel in front of them is gone. Not a core (0 core pieces there). Left as is.
+- **Dark square (e2m1 floor, and his pillar):** NOT fixed. After a blast the promoted floor pieces draw about half as
+  bright as the world round them (`r_lightmap 1` shows it; persists 400 frames, with `r_dynamic 0`, with
+  `vr_brush_bake_world 0`, with `vr_brush_bake 0` and after `vr_brush_rebake all`). Their light texels are right
+  (`vr_brush_light`: top face 103-123; `vr_geomod_dump lightat`: the world's lightmap there 124), and the same floor
+  carved with `vr_test_carve_world` (the non-staged path) draws as the world does. So it is in the staged blast path's
+  drawing of the pieces' lightmaps (groups/slots), which geomoddraw owns; handed over with these repro steps:
+  `vr_geomod 1;map e2m1;setpos 1542 154 -8 34 90 0;vr_geomodx_test blastview;vr_geomodx_test settle;r_lightmap 1`.
+- **Test:** geomodrender_check.py adds a shape check on the lit and fullbright pairs (the changed region joined to
+  the frame's middle on a 96-wide grid: fill of its box under 0.88, no edge band over 0.9). Calibrated only on the
+  contact sheets' halves, where it does not tell the old squares apart (a dark rock square on a dark wall changes too
+  little; the floor square merges with the glow): a weak guard, kept as a check, not proof. Debug:
+  `vr_geomod_dump pieces|brushat <x y z>|surfs <x y z r>|lightat <x y z nx ny nz>`.
+- **Reruns (before next's merge):** geomodx 26/0, geomodsave 37/0, worldrelight 8/0, mp_geomod 30/0; FAILING:
+  geomodrender 16/2 (flat: after the blast the view is lower -- the player is not where the before shot stood --, dark
+  0.43 and the new shape check on that pair), geomodprotect e1m2 lift 14/1 (the hole 20 deep, at most 14: the cores'
+  open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
+  geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
+  it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
+- **Second pass (the three reruns fixed; "faces a room" kept: walls breakable down to the map-edge rock):**
+  - *geomodprotect lift (protect bug):* the lift shaft's back brush (e1m2 brush 967, 720 long) is open only in two
+    strips beside the 8-deep front brush; pushing its whole plane in by the depth took the core from behind the front
+    brush too (20 deep). Now a face more than half open is a whole plane as before, and a face open only in part
+    gets its layer only behind each open part (the part's box grown by the depth, `depth` deep): the core piece less
+    those layers (`lessLayers`). The lift hole stops at 8 (the front brush), the cap 12; e1m1's walls keep their
+    11.8-deep layer; key door 12.
+  - *geomodvoid dig_down (the test's lookup):* the dig did reach the map-edge rock (outsidePieces' slab under the map
+    box); the piece "the line ends in" was looked up on the hit face itself and found a rim piece touching it. Now a
+    unit inside what it hit: "ends on bedrock", 9/0.
+  - *geomodrender's lower view:* `view 0`'s spot (e1m1 wall 0, 150 out) was half inside a pillar brush (384..408 x,
+    y from -352): the physics' unstick put the player back at the start (480 -352), so the before shot was from the
+    start and the after one (the blast cleared part of the pillar) from 14 units off, standing lower. `view` now takes
+    the first spot clear of the world (back from the wall, then either side); `viewcheck` proves both shots are taken
+    from it.
+  - *no square, by the pieces:* `vr_geomod_test squares` checks every carved piece's face lying on the map's own
+    surface has that surface's texture (the old squares were exactly this: bedrock's rock on the start wall, tech04_1
+    on e2m1's sfloor4_2) and checks itself (one surface face given bedrock's rock is found). In geomodrender (flat and
+    VR) and passing in the start-wall and e2m1-floor repros (11 and 32 surface faces, 0 wrong). The image shape check
+    keeps only its fill test (its 1/8 edge band was one cell row on a small crater and misfired).
+
 ## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
 
 His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
@@ -1955,3 +2020,151 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   the intact wall 104 aside stops at it: svmove, toolgun, teleport (a 32-unit box), cllines (world, worldOnly, line),
   clcarved (VR_ClientCarvedLine), chase (TraceLine), contents. It checks the old case is met too (an entity's box holds
   the hole's inside). 21/0 on both maps.
+## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
+
+- **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
+  vanished (the bayonet mounts and the ammo screen stayed); in the hub with the skill gates behind, two shapes floated
+  ahead (the body's shoulders). The mock headset shows the shoulders' half too.
+- **Cause:** `VR_PortalAlias` (vr_portals.cpp) picks, for a model straddling gate planes, the side nearest its middle.
+  start's skill gates (y 1384, facing the start) stand 64 units in front of the hub's gate (y 1448, facing the hub). A
+  flat gun's box reaches ~60 units ahead of the eye (its middle at y 1439 from 1377), so the hub gate's plane was nearer
+  and the gun was carried through it, from behind, to where that gate leads: drawn out of sight. The shoulder piece's
+  box (`vrbody_bare.mdl#shoulder`, posed: its box far larger than its faces) reached back past a skill gate's plane from
+  the hub: carried through it into the hub, in front of the eye. Not teleport2's: the pick dates from the slipgate reach
+  (2026-10-05); the flat guns' long boxes made it show.
+- **Fix:** the player's own models (view entities, what the hands hold) go through a gate only from its front: a side
+  whose plane the body (`hands::State::playerOrigin`) is more than `kOwnRootSlack` (8 units: a crossing's frame)
+  behind is skipped for them. Map entities are unchanged.
+- **Debug:** `vr_portals_debug_split` also logs the own models' cuts (`portal split: own body R middle M ...`: the
+  distances to the cutting plane first). New `vr_portals_debug_hide_own` (Debug > Teleporters, "Hide Your Own
+  Models"): the own models and their shadows not drawn (a test aid: the mask of where they are drawn).
+- **Test:** `Misc/quakevr/teleporters/teleportrender_test.sh <agent> [flat|vr|both]` (scene `teleportrender`: his
+  spots, a rocket launcher in each hand): every own model's cut from a gate's front, none carried off in the hub (flat
+  and the mock), and flat pixels (own models with and without): the guns cover >= 3.5% of the lower middle at both
+  gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
+  checks fail.
+- **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+## geomoddraw: a destroyed map's craters cost a frame and a hitch no more (branch agent/geomoddraw, 2026-12-11)
+
+- **What he sees**: his destroyed e1m1 quicksave (4106 pieces, 4079 of them in groups), flat, at his view, on
+  interleaved LTO runs (A, B, A, B):
+  - Frame time: A 15.0-16.1 ms, B 6.6-7.0 ms. The clean map at the same view is 1.6-1.9 ms.
+  - A rocket into a hole: the worst frame was 122-618 ms on A, 24-28 ms on B.
+  - Of B's carve frame, about 13 ms is the cut and the group made again. The rest is the bake's main-thread slice
+    (12-20 ms, the same on A).
+- **Traces were the steady cost.** A group's merged hull chains its pieces in each leaf. A long trace through a leaf
+  of a dense crater split at every plane of every piece. The hands' traces alone took 6.5 ms a frame.
+  - Server traces at a group's entity now go through `VR_HullClipGroup` (vr_hull.cpp,
+    world_clipqvr.c's SV_ClipMoveToEntityQVR). The prediction's moverTrace does too.
+  - Both meet the pieces through `brushes::clipBox`. The box is the one hull 0, 1 or 2 stands for, so a move meets
+    the pieces as it met the hull.
+  - clipBox walks a box tree of the group's parts (`Group::partNodes`, made in remakeGroup), not every part.
+- **The group's hull was the carve's cost.** Hulls 1 and 2, merged from hundreds of pieces grown by the player's box,
+  had 300 000 to 400 000 clipnodes each. That is 30 times the pieces' own, and took 80 ms to make at every carve near
+  the group.
+  - A group's model now keeps hull 0 only (`merge`). Nothing reads its hulls 1 and 2 any more: SV_HullForEntity's
+    one caller and the prediction go through clipBox.
+- **Box3D**: a group's body was made again from every piece at each carve: 30-40 ms.
+  - It now clones the hulls of the pieces it kept (`World::partHulls`, by a hash of the piece's planes; let go past
+    32768).
+  - It makes its mass once (`updateBodyMass = false`, then `b3Body_ApplyMassFromShapes`), not once per shape. That
+    per-shape mass was the O(n^2) part.
+- **rebakeNear**: in a GroupBatch, the boxes it is given become one box, walked once at the batch's end. Before, each
+  piece made or removed walked every brush within the bake's reach: 10-20 ms a carve.
+- **Test aids**:
+  - `vr_geomodx_test blastaim`: one rocket at what the crosshair is on.
+  - `settle` now prints the worst frame's CPU time and the worst carve frame's steps since the rocket.
+- **Tests**: geomodrender 14/0 (one run of four failed one check, then 14/0 again; not reproduced), geomodx 26/0,
+  geomodsave 37/0, geomodvoid 9/0, mp_geomod 30/0 dedicated and 30/0 listen/flat. mp_predict 31/0 (the first run
+  29/2, real-time; passed on the rerun).
+- **Left**:
+  - The steady frame is still 3.5 times the clean one. The cost is spread out: hand walls 1.0 ms, the view body's
+    IK 0.7, shadow selection, the world's light shadows on the GPU (1.1 ms).
+  - The bake's main-thread slice, 12-20 ms, is now the worst frame after a carve.
+  - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
+    draw about half as bright as the world. They are still dark 900 frames later, and still dark after
+    `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
+
+### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
+
+| (vrstart, 100 rockets, fixed frames) | before | after |
+|---|---|---|
+| carve frames over 8 ms (counted by their biggest step) | 188-208 (bake/relight 154-197 of them) | 21-25 (cut 8-9, merge 4-5, bake 3-4) |
+| world relight's worst frame (gather) | 12-19 ms (queue of 1-1.5 million sorted whole) | 3.8-5.5 ms (queue ~32 thousand) |
+| rubble's worst frame | 50-620 ms in some runs (0.4-0.9 in others) | 0.42 ms; the models made at the load (e1m1: 79 in 17.5 ms) |
+| geomodsoak (99th percentile, steady) | 0/2 (also on origin/next 913df5b7fe) | 2/2 |
+
+- **Changed:** the world relight's gather (vr_worldrelight.cpp) drops the queue's stale requests (a surface asked for
+  again keeps only its newest) and merges the new ones, sorted, into the sorted rest: the queue had grown past a
+  million entries and was stable-sorted whole at every carve. The order of the live requests is the same. Rubble
+  (vr_rubble.cpp prepare): each world texture's model made at the map load when carving is on (not at a texture's
+  first crater). The soak counts the carve frames over 8 ms by their biggest step; vr_brush_bake_world_info prints
+  the relight's main-thread parts at their worst.
+- **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
+  bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
+  busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
+
+
+## vrarms: measured shoulders past 0.25 m ignored (agent/vrarms, 2026-12-11)
+
+- **His report (PCVR, Full Body):** "I can only see my hands in VR, I cannot see my arms nor the wrist gadget."
+- **Cause: his config, not a render change.** His `ironwail.cfg` had `vr_bodycal_shoulders_back "10"`: the measured
+  shoulders 10 m behind his neck (his Body Calibration history, `vr_bodycal_undo`, has -0.027; the 2026-12-04 pose
+  recordings 0.004 and -0.031). The arms reached from there, so the arms, the torso and the wrist gadget on the forearm
+  were drawn far behind him and only the hands were in front. On the mock, his other bodycal values alone draw the arms,
+  and adding `shoulders_back 10` leaves only the hands. Unlike the arm lengths (10-60 cm), the value was never
+  range-checked. Nothing found in code or tests writes a 10 there. The Apply writes `%.3f` ("10.000"), so a whole "10"
+  came from a typed line or the legacy-cvar migration (`vr_body_shoulders_back`, which Body > Placement's "Shoulders
+  Offset" row still writes: see Open).
+- **Fix (`vr_bodycal.cpp`):** `shoulderOffset()` takes the measured place a component at a time. A value past 0.25 m
+  (the fit's are within a few cm; NaN too) gives the default body's for that component. The sum with the tweaks is
+  clamped to +-0.5 m (what multiplayer sends). So the fit's start, the pose and the MP state all use the clean value.
+  A console line ("Body: the measured shoulders (...) are past 0.25 m ...") is printed once per bad value, from
+  `migrate()` (each frame and at config load). Body Calibration's readout prints "... out: unused;". His config is not
+  rewritten: calibrating again replaces the value.
+- **Test:** `Misc/quakevr/vrarms_test.sh <agent>` + `vrarms_check.py`. Mock headset in e1m1, looking down, the left
+  wrist turned up (`vr_mock_hand off -0.1 1.25 -0.3 0 30 -90`), both eyes saved (`vr_eyeshot`). Pixel pairs per eye:
+  the arms (body mode 3 vs 0) cover about 20% of the lower view with both the default body and his calibration, and
+  the wrist gadget (scale 1.3 vs 0.01) about 2.5% of the view. Unfixed, his calibration gives arms 2% and gadget 0%:
+  5 of 10 checks fail.
+- **Open:** Body > Placement's "Shoulders Offset" row (`vr_body_shoulders_back`) is round 21's legacy cvar.
+  `bodycal::migrate()` moves every change into `vr_bodycal_shoulders_back` (calibrated) or the tweak, and resets the
+  row to "". The slider always shows 0 and each step sets an absolute measured value. It should become
+  `vr_body_tweak_shoulders_back` or be removed (a menu change: `vr_menu_path_check`).
+- **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
+  with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
+  same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
+
+## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
+
+- **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
+  value. `bodycal::migrate()` (each frame and at config load) copied each step into the measured
+  `vr_bodycal_shoulders_back`, wiping his calibration's value, and reset the row to "", so it always showed 0. The row
+  is now `vr_body_tweak_shoulders_back` ("Shoulders Back", metres on top of the measured or default shoulders), the
+  same row the arms page has, so it shows its real value. The legacy row (`QVR_SLIDER(vr_body_shoulders_back)`) is gone.
+  The legacy cvars stay as console/config aliases.
+- **The alias (`split`, vr_bodycal.cpp):** the shoulder values count as measurements only when the line carries round
+  21's Apply, i.e. both arm lengths given with them; the measured place is then capped at 0.25 m. A shoulder value
+  given alone (typed, or an old row's) is where the shoulders should be: a tweak on what is there now (the measurement
+  kept if usable, else the default body's), the sum within 0.5 m. A legacy place past 0.5 m can only be centimetres
+  (10 -> 0.1 m) and is read as such. Rise and swing are unchanged (degrees).
+- **Where his 10 came from:** still unknown. The legacy row's step (0.01) and extent (0.5) can't reach 10, and the
+  legacy setting was always metres (round 6 on). The likeliest source is a typed line. Either way it can no longer
+  land in the measured place, and vrarms' clamp ignores one already there.
+- **vr_menu_path_check:** it found "0 found, 0 missing" on the calibration map because since calibpanels no board
+  names a `{menu:...}`; the room's panels name pages by func_vr_worldui's `"page"` key. It now checks those keys too,
+  by title as the panel looks them up (`menu::pageByTitle`; the panel pages aren't linked from the menus, so they have
+  no path). Now: `menu paths: 2 found, 0 missing`; a renamed panel page makes it report missing.
+  `Misc/quakevr/menu_paths.txt` was regenerated (`vr_menu_dump_paths`); it also picked up other rounds' rows that were
+  missing from it.
+- **The forearm's history (vrarms' "seen, not chased"):** by design. With the off hand at yaw 30, roll -60, the hand is
+  turned past any wrist's reach: both elbow solutions bend the wrist absurdly (flex -141 / dev 54, or flex -12 /
+  dev 114). The wrist-ease cost has two near-equal minima: swivel +68 (elbow out at shoulder height, cost 17.1) and -21
+  (elbow down, 17.8). `easeWrist` keeps the nearby swing unless another is clearly better (< 0.8x), so the arm keeps
+  whichever it came from: the mock's hand jumping from its rest pose lands in one, a body-mode toggle or a roll round
+  trip in the other. At roll -90 (a reachable watch check) the solution is the same at start, after a toggle and after
+  a roll round trip (`vr_debug_arm 1`: swivel -25.3 each). The IK is unchanged. Making the cost tell the two apart
+  would be an IK tuning task for him.
+- **Test:** `Misc/quakevr/vrarms_migrate_test.sh <agent>` covers: typed 0.05 -> tweak 0.046 with the measurement kept;
+  typed 10 -> 0.1 m; an Apply line -> measured; an Apply's 30 -> measured 0.25; uncalibrated 0.02 -> tweak 0.06; the
+  legacy cvar emptied each time.

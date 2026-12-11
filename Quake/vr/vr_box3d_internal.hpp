@@ -856,6 +856,9 @@ struct World
         b3HullData*     hull;
     };
     za::Vector<RetiredHull> retiredHulls;
+    // geomoddraw: a crater group's pieces' hulls by their planes (a hash of them), the master copies: a group made
+    // again (each carve near it) clones the hulls of the pieces it kept, makes only the new ones' (buildMoverHulls).
+    ankerl::unordered_dense::map<za::U64, b3HullData*> partHulls;
     // The guns' convex pieces (gunPieces; empty: one hull), by model and frame (a held gun's: frame -2, -3 mirrored).
     ankerl::unordered_dense::map<PropHullKey, za::Vector<b3HullData*>, PropHullKeyHash> gunPieces;
     ankerl::unordered_dense::map<PropHullKey, convex::Report, PropHullKeyHash> gunReports; // (vr_physics_shapes)

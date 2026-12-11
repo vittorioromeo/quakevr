@@ -46,6 +46,13 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 			return trace;
 		}
 	}
+	// A crater's group (geomoddraw): its pieces' boxes met, not its merged hull
+	if (ent != qcvm->edicts && ent->v.solid == SOLID_BSP)
+	{
+		memset (&trace, 0, sizeof(trace_t));
+		if (VR_HullClipGroup (ent, start, mins, maxs, end, &trace))
+			return trace;
+	}
 	return SV_ClipMoveToEntity (ent, start, mins, maxs, end);
 }
 

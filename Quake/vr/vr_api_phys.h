@@ -179,6 +179,14 @@ extern "C"
                        const float*    boxmaxs,
                        const float*    end,
                        trace_t* trace); // SV_ClipMoveToEntity for SOLID_BSP: nonzero if it traced (else the hull)
+    // geomoddraw: SV_ClipMoveToEntity for a crater group's entity (its pieces' boxes, not its merged hull): nonzero if
+    // it traced
+    int VR_HullClipGroup(struct edict_s* ent,
+                         const float*    start,
+                         const float*    mins,
+                         const float*    maxs,
+                         const float*    end,
+                         trace_t*        trace);
     // The carved world (Path 3, vr_geomod.cpp): a world trace whose box reaches a promoted box meets the world's
     // brushes less the promoted ones (the promoted runtime brushes meet it as entities): nonzero if it traced
     // (SV_Move's world clip, its zero-length moves too); 0: the compiled hull, as ever. Main thread.
