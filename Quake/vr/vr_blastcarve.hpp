@@ -77,8 +77,8 @@ struct Source
 Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Source& from = {});
 
 // The world pieces meeting lo..hi merged where two make one convex brush with the same looks (the originals removed,
-// the merged made); how many brushes fewer. A crater's step before and after its cut; a remote client's replay of it
-// (vr_geomod_net.cpp).
+// the merged made); how many brushes fewer. A crater's step before its cut (carvefast6: the merge after it is the
+// cut's own, cutMergeIn); a remote client's replay of it (vr_geomod_net.cpp).
 int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 
 // carvefast6: a crater's cut and the merge of its pieces as one edit: the chunks `s` reaches cut by `facets`
