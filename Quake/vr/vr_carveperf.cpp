@@ -25,7 +25,7 @@ constexpr int    kept   = 256;  // frames with carve work kept
 constexpr double idleMs = 0.02; // a frame whose scopes took less: no work (the per-frame upload and bake checks)
 
 // clang-format off
-constexpr const char* names[static_cast<int>(Step::Count)]      = {"promote", "merge", "cut", "create", "upload", "light", "lightmap", "bake", "rubble", "blast", "classify", "relight", "wait"};
+constexpr const char* names[static_cast<int>(Step::Count)]      = {"promote", "merge", "cut", "create", "upload", "light", "lightmap", "bake", "rubble", "blast", "classify", "relight", "wait", "body"};
 constexpr const char* scopeNames[static_cast<int>(Step::Count)] = {"carve promote", "carve merge", "carve cut", "carve create",
                                                                    "carve upload", "carve light", "carve lightmap", "carve bake", "carve rubble", "carve blast", "carve classify", "carve relight", "carve wait"};
 // clang-format on

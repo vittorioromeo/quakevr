@@ -25,6 +25,7 @@ enum class Step : za::U8
     Classify, // the map's world brushes sorted: breakable, bedrock, sky (vr_geomod.cpp classify, once a map)
     Relight,  // the world's own light round a carve: jobs handed over and started, faces faded in (vr_worldrelight.cpp)
     Wait, // geomodperf4: the main thread waiting for the pool's light work (bake, world relight, surface index) to stop
+    Body, // carvefast3: a brush mover's Box3D body made again (a group a carve changed: vr_box3d_props.cpp sync)
     Count
 };
 
