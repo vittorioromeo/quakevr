@@ -463,6 +463,7 @@ QVR_DEBUG_CMD void test_f()
                    rs.remoteBoring,
                    rs.remoteDebris);
         t.check(rs.remoteBoring > 0, name, "another player's drill seen boring");
+        t.check(rs.remoteDebris > 0, name, "its debris thrown here");
         t.verdict(name);
         return;
     }
