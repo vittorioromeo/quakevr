@@ -14,6 +14,7 @@
 #include "gview/vr_chainsaw.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/cvars/vr_cvars_misc_d.hpp"
 #include "../vr/tunables/vr_tunables_misc_d.hpp"
 #include "../vr/vr_drill.hpp"
 
@@ -37,6 +38,20 @@ bool drillCutHand = false; // VR_Chainsaw_Cut's hand holds the drill (its damage
 	const float w = xHand == 0.0f ? self->weapon2 : self->weapon;
 	const float f = xHand == 0.0f ? self->weaponflags2 : self->weaponflags;
 	return w == 14.0f && ((int)f & drillFlag) != 0;
+}
+// The drill's recorded set (drillsound, ROUND28 "drillsound"; Misc/quakevr/make_drill_recorded.py): the game plays its
+// one-shots (start, bind, stop) and the loop of the bit in a body; the client (Quake/vr/vr_drillsound.cpp) plays the
+// motor and the wall's layers, their rates following the bit. vr_drill_sound_old 1: the synthesised set
+// (make_drill_sounds.py), every loop played here as before (an A/B).
+[[nodiscard]] bool drillOldSounds ()
+{
+	return qvr::vr_drill_sound_old.value != 0.f;
+}
+// The drill's sound of the recorded set (`fresh`, under vr/drill/), or of the old one (string literals: the engine
+// keeps the pointer).
+[[nodiscard]] Str drillSound (const char* fresh, const char* old)
+{
+	return Str::engine (drillOldSounds () ? old : fresh);
 }
 namespace fld
 {
@@ -160,6 +175,13 @@ void VR_Chainsaw_Precache ()
 	     "vr/drill_bore_metal.wav",
 	     "vr/drill_bind.wav"};
 	for (const char* s : drillSounds)
+	{
+		bi::precache_sound (Str::engine (s));
+	}
+	// The recorded set's (drillsound): the game's one-shots and loops; the client precaches its own layers.
+	constexpr const char* drillRecorded[] =
+	    {"vr/drill/start.wav", "vr/drill/stop.wav", "vr/drill/bind.wav", "vr/drill/flesh.wav", "vr/drill/idle.wav"};
+	for (const char* s : drillRecorded)
 	{
 		bi::precache_sound (Str::engine (s));
 	}
@@ -330,7 +352,14 @@ void VR_Saw_PropRuns (Ent xProp)
 	// xProp.vr_saw_kicks = 0;
 	xProp.set (&qfields::vr_saw_kicks, 0.0f);
 	// sound(xProp, CHAN_WEAPON, "vr/saw_idle.wav", 1, ATTN_NORM);
-	qc::sound (xProp, G->TRUE_, qstr::vr_saw_idle_wav, 1.0f, G->TRUE_);
+	// (a drill let go running idles with its own motor: drillsound)
+	qc::sound (xProp,
+	           G->TRUE_,
+	           ((int)E (xProp)->weaponflags & drillFlag) != 0 // (a chainsaw's prop: the drill by its flag)
+	               ? drillSound ("vr/drill/idle.wav", "vr/drill_idle.wav")
+	               : qstr::vr_saw_idle_wav,
+	           1.0f,
+	           G->TRUE_);
 	// VR_Saw_Debug(sprintf("chainsaw: let go running: runs on %g s, fuel %g\n", cvar_hget(cvarh_vr_chainsaw_drop_run),
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
 	// xProp.weaponinst.wi_clip));
@@ -575,7 +604,13 @@ void VR_Saw_PropThink (Ent self)
 	// VR_Saw_PropSettle(self, TRUE);
 	qc::VR_Saw_PropSettle (self, G->TRUE_);
 	// sound(self, CHAN_WEAPON, "vr/saw_stall.wav", 1, ATTN_NORM); // (the engine dying: replaces the idle's loop)
-	qc::sound (self, G->TRUE_, qstr::vr_saw_stall_wav, 1.0f, G->TRUE_);
+	qc::sound (self,
+	           G->TRUE_,
+	           ((int)E (self)->weaponflags & drillFlag) != 0 && !drillOldSounds ()
+	               ? Str::engine ("vr/drill/stop.wav")
+	               : qstr::vr_saw_stall_wav,
+	           1.0f,
+	           G->TRUE_);
 	// VR_Saw_Debug(sprintf("chainsaw: let go: its engine stopped, fuel %g\n", self.weaponinst.wi_clip));
 	qc::VR_Saw_Debug (
 	    Str (QI (bi::sprintf (qstr::chainsaw_let_go_its_engine_stopped, E (self->weaponinst)->wi_clip).bits ())));
@@ -1110,7 +1145,7 @@ void VR_Chainsaw_Frame (float xHand)
 	flags = (E (G->self)->weaponflags * (xHand != G->cVR_OffHand)) +
 	        (E (G->self)->weaponflags2 * (xHand == G->cVR_OffHand));
 	const bool drill = ((int)flags & drillFlag) != 0; // (the chainsaw's id: the drill by its flag)
-	const Str startSound = drill ? Str::engine ("vr/drill_start.wav") : qstr::vr_saw_start_wav;
+	const Str startSound = drill ? drillSound ("vr/drill/start.wav", "vr/drill_start.wav") : qstr::vr_saw_start_wav;
 	// float fuel = max(0, VRGetWeaponClip(xHand));
 	fuel = qbi::max_ (0.0f, qc::VRGetWeaponClip (game::self (), xHand));
 	// float running = !!(flags & QVR_WPNFLAG_SAW_RUNNING);
@@ -1270,7 +1305,11 @@ void VR_Chainsaw_Frame (float xHand)
 			// chain = FALSE;
 			chain = G->cVR_OffHand;
 			// sound(self, chan, "vr/saw_stall.wav", 1, ATTN_NORM);
-			qc::sound (G->self, chan, qstr::vr_saw_stall_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self,
+			           chan,
+			           drill && !drillOldSounds () ? Str::engine ("vr/drill/stop.wav") : qstr::vr_saw_stall_wav,
+			           1.0f,
+			           G->TRUE_);
 			// VR_Saw_SetLoop(xHand, VR_SAW_LOOP_NONE);
 			qc::VR_Saw_SetLoop (game::self (), xHand, G->cVR_OffHand);
 			// loop = VR_SAW_LOOP_NONE;
@@ -1334,7 +1373,7 @@ void VR_Chainsaw_Frame (float xHand)
 				qc::sound (G->self,
 				           (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
 				               (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
-				           Str::engine ("vr/drill_bind.wav"),
+				           drillSound ("vr/drill/bind.wav", "vr/drill_bind.wav"),
 				           1.0f,
 				           G->TRUE_);
 				qc::VRGunHaptic (game::self (), xHand, drillBind, 30.0f, 1.0f);
@@ -1414,8 +1453,11 @@ void VR_Chainsaw_Frame (float xHand)
 			if (want == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
 				// sound(self, chan, "vr/saw_cut.wav", 1, ATTN_NORM);
-				const Str cutSound = !drill                          ? qstr::vr_saw_cut_wav
-				                     : !boring                       ? Str::engine ("vr/drill_grind.wav")
+				// (the drill's recorded set: a body's loop here; a wall's the client's, this channel silent)
+				const bool old = drillOldSounds ();
+				const Str cutSound = !drill    ? qstr::vr_saw_cut_wav
+				                     : !old    ? (boring ? qstr::misc_null_wav : Str::engine ("vr/drill/flesh.wav"))
+				                     : !boring ? Str::engine ("vr/drill_grind.wav")
 				                     : ((int)flags & drillMetalFlag) ? Str::engine ("vr/drill_bore_metal.wav")
 				                                                     : Str::engine ("vr/drill_bore.wav");
 				qc::sound (G->self, chan, cutSound, 1.0f, G->TRUE_);
@@ -1424,13 +1466,22 @@ void VR_Chainsaw_Frame (float xHand)
 			else if (want == G->VR_ATT_DAGGER_)
 			{
 				// sound(self, chan, "vr/saw_run.wav", 1, ATTN_NORM);
-				qc::sound (G->self, chan, drill ? Str::engine ("vr/drill_run.wav") : qstr::vr_saw_run_wav, 1.0f, G->TRUE_);
+				// (the drill's recorded set: the motor is the client's, this channel silent)
+				qc::sound (G->self,
+				           chan,
+				           !drill ? qstr::vr_saw_run_wav : drillSound ("misc/null.wav", "vr/drill_run.wav"),
+				           1.0f,
+				           G->TRUE_);
 				// else
 				// sound(self, chan, "vr/saw_idle.wav", 1, ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, chan, drill ? Str::engine ("vr/drill_idle.wav") : qstr::vr_saw_idle_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self,
+				           chan,
+				           !drill ? qstr::vr_saw_idle_wav : drillSound ("misc/null.wav", "vr/drill_idle.wav"),
+				           1.0f,
+				           G->TRUE_);
 				// VR_Saw_SetLoop(xHand, want);
 			}
 			qc::VR_Saw_SetLoop (game::self (), xHand, want);
@@ -1670,7 +1721,8 @@ void VR_Chainsaw_StartAll (Ent self)
 				// sound(self, VRGetGunChannel(hand), "vr/saw_start.wav", 1, ATTN_NORM);
 				qc::sound (self,
 				           (hand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (hand == G->cVR_OffHand)),
-				           qstr::vr_saw_start_wav,
+				           ((int)flags & drillFlag) != 0 ? drillSound ("vr/drill/start.wav", "vr/drill_start.wav")
+				                                         : qstr::vr_saw_start_wav,
 				           1.0f,
 				           G->TRUE_);
 				// VR_Saw_SetLoop(hand, VR_SAW_LOOP_START);

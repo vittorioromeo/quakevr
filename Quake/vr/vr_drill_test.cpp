@@ -43,6 +43,7 @@
 #include "vr_backend.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_drill.hpp"
+#include "vr_drillsound.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
@@ -497,6 +498,67 @@ QVR_DEBUG_CMD void test_f()
                    rs.remoteDebris);
         t.check(rs.remoteBoring > 0, name, "another player's drill seen boring");
         t.check(rs.remoteDebris > 0, name, "its debris thrown here");
+        // drillsound: his drill's motor and grind heard from him (its layers up, here)
+        const drillsound::Probe ds = drillsound::probe(HAND_MAIN);
+        Con_Printf("drill_remote: %d frames another player's drill's layers up, %d grinding\n",
+                   ds.remoteFrames,
+                   ds.remoteGrind);
+        t.check(ds.remoteFrames > 0, name, "another player's drill's motor heard here");
+        t.check(ds.remoteGrind > 0, name, "... and its grind on the wall");
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "sound"))
+    {
+        // drillsound: the main hand's drill's layers (vr_drillsound.cpp). `sound spin`: running, the trigger held: the
+        // motor up, flat out over its idle (then the peaks reset); `sound bore`: since then the bit ground a wall
+        // (a material's layer up) and was pushed into it (a load); `sound old`: vr_drill_sound_old 1: none of it.
+        const char*             what       = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const drillsound::Probe ds         = drillsound::probe(HAND_MAIN);
+        constexpr const char*   surfaces[] = {"idle", "run", "stone", "metal", "wood"};
+        Con_Printf(
+            "drill_sound: %s: motor %.2f spin %.2f load %.2f (peak %.2f), surface %s, layers %.2f %.2f %.2f %.2f %.2f "
+            "(peaks %.2f %.2f %.2f %.2f %.2f), %d playing\n",
+            what,
+            ds.motor,
+            ds.spin,
+            ds.load,
+            ds.peakLoad,
+            surfaces[ds.surface],
+            ds.level[0],
+            ds.level[1],
+            ds.level[2],
+            ds.level[3],
+            ds.level[4],
+            ds.peakLevel[0],
+            ds.peakLevel[1],
+            ds.peakLevel[2],
+            ds.peakLevel[3],
+            ds.peakLevel[4],
+            ds.playing);
+        if (!strcmp(what, "spin"))
+        {
+            t.check(ds.motor > 0.9f, name, "the motor running (its loops in)");
+            t.check(ds.spin > 0.9f, name, "the bit spun up");
+            t.check(ds.level[drillsound::Run] > ds.level[drillsound::Idle], name, "the flat-out loop over the idle");
+            t.check(ds.playing >= 1 || !ds.mixer, name, "a layer playing (a sound device)");
+            drillsound::resetProbe();
+        }
+        else if (!strcmp(what, "bore"))
+        {
+            const float grind = za::max(ds.peakLevel[drillsound::Stone],
+                                        za::max(ds.peakLevel[drillsound::Metal], ds.peakLevel[drillsound::Wood]));
+            t.check(grind > 0.1f, name, "a wall's grind layer up");
+            t.check(ds.peakLoad > 0.05f, name, "the bit pushed into the wall (a load)");
+        }
+        else if (!strcmp(what, "old"))
+        {
+            t.check(ds.playing == 0 && ds.motor <= 0.f, name, "vr_drill_sound_old 1: no layer of the client's");
+        }
+        else
+        {
+            t.check(false, name, "sound spin, bore or old");
+        }
         t.verdict(name);
         return;
     }

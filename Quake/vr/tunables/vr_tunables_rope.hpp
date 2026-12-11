@@ -42,7 +42,7 @@ inline constexpr Tunable vr_rope_braid_colour{"vr_rope_braid_colour", "0.5", tun
 inline constexpr Tunable vr_rope_top_band{"vr_rope_top_band", "25", tunableValue("25")};
 inline constexpr Tunable vr_rope_top_soft{"vr_rope_top_soft", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3620]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3635]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_rope_thumb_wrap = tunables[3106];
 inline constexpr Tunable& vr_rope_hand_yaw = tunables[3107];
 inline constexpr Tunable& vr_rope_hand_pitch = tunables[3108];

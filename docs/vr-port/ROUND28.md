@@ -4051,3 +4051,49 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+
+## drillsound: the drill's sounds recorded, layered and following the bit (branch agent/drillsound, 2026-12-11)
+
+His words (2026-12-11): "Complete sound rework. The sounds are weak and do not convey the power of the drill. Find good
+candidates online and download them."
+
+- **Sources** (all Freesound, each page CC0; downloaded as the high-quality OGG previews, no login): a petrol cut-off
+  saw's motor (637387, kyles: idle, spin up, flat out, spin down), a chainsaw's cord and catch (453260, kyles), a large
+  hammer drill in cinder block (870687, CHallSmith), an angle grinder on concrete (339147), a big Flex grinder on metal
+  (512992) and a small one (501172), a corded drill in wood (501175), a chainsaw in a log (185579). URLs, authors and
+  SHA-256s: docs/vr-port/CREDITS.md "Drill sounds". Picked from the loudness, brightness and engine rate of each
+  recording's windows (a scan, not by ear: he should listen). Other candidates looked at: 717556 (a concrete saw on a
+  street, too distant), 431741 (a small electric saw), 104817 / 386095 / 386179 / 347446 / 383446 / 501176
+  (downloaded, unused); BigSoundBank's drills (0184, 0791) too small.
+- **Assets** (`Misc/quakevr/make_drill_recorded.py <downloads>`, reproducible; the downloads' SHA-256s checked) into
+  `quakevr/sound/vr/drill/`: `start` (the cord, the catch, a race, settling into the idle), `idle` and `run` (the
+  motor's loops, slowed to 0.85 for a bigger motor, weight under 150 Hz), `grind_stone` (the hammer drill's pounding
+  over the grinder's grit), `grind_metal`, `grind_wood`, `flesh` (a chainsaw's chew muffled), `bind` (the motor bogged
+  to 0.45 and catching, over a thump), `stop` (spinning down and dying). 22050 Hz mono 16-bit, loops crossfaded with
+  cue points, RMS -13 (run) .. -18 dB (idle), soft-limited under -1 dBFS (the saw's run is -11).
+- **The game** (Quake/game/vr_chainsaw.cpp; functions touched: `drillOldSounds`/`drillSound` (new), the precache,
+  `VR_Saw_PropRuns`, the prop's engine stop, `VR_Saw_Frame`'s start, out-of-fuel stall, bind and loop switch, the test
+  start): plays the one-shots (start, bind, stop) and the body's loop (`flesh`); the idle/run/wall loops are silent on
+  its channel (misc/null.wav) and played by the client. A drill let go running idles with the drill's motor (it played
+  the saw's).
+- **The client** (new `Quake/vr/vr_drillsound.cpp`, `drillsound::frame` from vr_view.cpp beside `drill::viewFrame`):
+  per drill (yours in each hand; in multiplayer each other player's from his avatar's flags, heard at his drill with
+  `vr_drillsnd_attn`) five loops on channels 1020-1029 of the player's entity: the motor's idle and flat-out loops
+  crossfaded (equal power) by the bit's spin (the trigger; `spinup`/`spindown`), the idle's rate rising to
+  `idle_top`, the flat-out's from `run_low` to 1; the wall's layer by the geomod material of the texture under the tip
+  (`blastcarve::materialOf`: Texture Marks overrides included; the server's metal flag wins; stone/brick/rock/dirt/plain
+  -> stone), crossfaded on a change (`attack`), in and out with the bit's contact (`attack`/`release`). The load is
+  the larger of the tip's depth past the face (`load_depth`) and how fast the bit goes on into the wall
+  (`load_speed`: the bore's sphere is carved round the tip, so the face is soon ahead again): it bogs the motor down
+  (`bog`), drives the grind harder and the motor ducks under the grind (`duck`). The motor's loops come in
+  `start_delay` after the start (or at once, the trigger pulled). In VR your layers play from the hand
+  (vr_audio.cpp's weapon channels include them). Tunables: Debug > Tunables > Weapons > Drill Sound (vr_drillsnd_*).
+- **A/B:** `vr_drill_sound_old 1` (Debug > Tools > Drill Sounds: Recorded / Old) plays the synthesised set as before,
+  all of it the game's; the client's layers silent.
+- **How to listen:** scene `drill_range` (or `give Drill`); pull the cord, idle a few seconds, squeeze and let go a
+  few times (the spin up and down), then drill a stone wall, a metal one (e1m1's tech walls) and wood (a crate or a
+  marked texture), pushing harder and easing off; grind a shambler for the bind. Then Debug > Tools > Drill Sounds:
+  Old and the same again.
+- **Tests:** drill_test now checks `vr_drill_test sound spin` (the motor in, spun up, flat-out over idle; a channel
+  when there is a sound device), `sound bore` (a wall's layer up, a load) in vr, flat and save, and `sound old` (flat);
+  mp_drill's `drill_remote` also checks B hears A's motor and grind (the layers up).
