@@ -2415,7 +2415,8 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
     {"explosion debris", explosiondebris::prepare},
-    {"crater rubble", rubble::prepare}, // (the last map's rubble gone)
+    {"crater rubble", rubble::prepare},   // (the last map's rubble gone)
+    {"carved rock", geomod::prepareRock}, // (the bedrock and core textures: 8-15 ms of a promote's frame, geomodcutpool)
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
     {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)

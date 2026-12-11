@@ -1672,9 +1672,12 @@ void writeSlots(bool all, bool settle)
     const double t0       = Sys_DoubleTime();
     const double budget   = all || settle ? 1e30 : za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0);
     int          budgeted = 0;
-    forEachLive([&](Entry& e)
+    // geomodcutpool: the pieces not shown yet first (a crater's hidden ones, a swap's staged ones: a carve waits for
+    // them), then the shown ones (mostly a bake's new light). In the registry's order a carve's few hundred came after
+    // thousands of bakes' light in a destroyed map, waited 72 frames, then wrote every slot at once (6-12 ms on vrstart).
+    const auto pass = [&](bool pending, Entry& e)
     {
-        if (!e.dirty && !all)
+        if ((!e.dirty && !all) || shown(e) == pending)
         {
             return;
         }
@@ -1690,8 +1693,59 @@ void writeSlots(bool all, bool settle)
         budgeted += urgent ? 0 : 1;
         e.dirty = false;
         upload(e.slot, &e);
-    });
+    };
+    forEachLive([&](Entry& e) { pass(true, e); });
+    forEachLive([&](Entry& e) { pass(false, e); });
     syncGroups(true); // (geomodcap2: the groups whose members' slots were written: their commands, this frame)
+}
+
+// geomodcutpool: the slots of `list` alone written now (writeSlots' settle for these: their light laid out here, the
+// pool's layouts taken if done but not waited for), the other brushes' left to the frames' budget.
+void writeNow(const za::Vector<Entry*>& list)
+{
+    {
+        QVR_CARVE_PERF(Light);
+        (void)takeLayouts(false);
+        za::Vector<Entry*> now;
+        for (Entry* e : list)
+        {
+            if (e->dirty && needsLight(*e) && !layFromWorld(*e))
+            {
+                now.pushBack(e); // (one posted to the pool too: its result dropped when taken, layKey 0 below)
+            }
+        }
+        if (!now.empty())
+        {
+            brushlight::prepare();
+            za::Vector<LaidLight> laid(now.size());
+            jobs::parallelFor(laySite,
+                              now.size(),
+                              1,
+                              [&](za::SizeT begin, za::SizeT end)
+            {
+                for (za::SizeT k = begin; k < end; ++k)
+                {
+                    layOut(*now[k], laid[k]);
+                }
+            });
+            for (za::SizeT k = 0; k < now.size(); ++k)
+            {
+                now[k]->layKey = 0;
+                applyLight(*now[k], ZA_MOVE(laid[k]));
+            }
+        }
+    }
+    for (Entry* e : list)
+    {
+        if (!e->dirty ||
+            (e->built && !e->built->surfaces.empty() && (!e->lightReady || e->maps.size() != e->built->surfaces.size())))
+        {
+            continue;
+        }
+        e->dirty = false;
+        upload(e->slot, e);
+    }
+    syncGroups(true);
 }
 
 // A brush made ready to be made (a swap's, its id `id` then): its model built, a slot taken (its light and slot
@@ -2947,6 +3001,24 @@ void settle()
     writeSlots(false, true);
 }
 
+void settle(const za::Vector<int>& ids)
+{
+    if (!drawing())
+    {
+        return;
+    }
+    brushlight::sync();
+    za::Vector<Entry*> list;
+    for (const int id : ids)
+    {
+        if (Entry* e = entryOf(id))
+        {
+            list.pushBack(e);
+        }
+    }
+    writeNow(list);
+}
+
 namespace
 {
 // The lowest free id (create's for wantId 0), 0: none.
@@ -3030,8 +3102,9 @@ void swapDrop(Swap& s)
     }
     s.keys.clear();
     s.ids.clear();
-    s.next   = 0;
-    s.waited = 0;
+    s.next     = 0;
+    s.waited   = 0;
+    s.waitFrom = 0.0;
 }
 
 void swapBegin(Swap& s)
@@ -3106,9 +3179,29 @@ bool swapPrepare(Swap& s, double budgetMs)
         return true;
     }
     // (a save's flush, or no frames drawn to write them: now; a second at 72 Hz at most, then now)
-    if (budgetMs >= 1e9 || !drawing() || ++s.waited > 72)
+    if (budgetMs >= 1e9 || !drawing())
     {
         settle();
+        return true;
+    }
+    // (geomodcutpool: a second at 72 Hz at most, and a second of the clock: a fast uncapped frame no shorter a wait;
+    // then its own pieces written now, not every brush's)
+    if (s.waitFrom <= 0.0)
+    {
+        s.waitFrom = Sys_DoubleTime();
+    }
+    if (++s.waited > 72 && Sys_DoubleTime() - s.waitFrom >= 1.0)
+    {
+        brushlight::sync();
+        za::Vector<Entry*> list;
+        for (const za::U32 key : s.keys)
+        {
+            if (Entry* e = key ? stagedOf(key) : nullptr)
+            {
+                list.pushBack(e);
+            }
+        }
+        writeNow(list);
         return true;
     }
     return false;

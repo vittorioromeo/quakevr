@@ -151,6 +151,8 @@ void show(int id);
 [[nodiscard]] bool ready(int id);
 // Every brush's light and slot made now (the pool's layouts waited for): a save's flush, a wait that went on too long.
 void settle();
+// ... only these brushes' (geomodcutpool: a crater's pieces waited for too long; the others' left to the frames).
+void settle(const za::Vector<int>& ids);
 
 // geomodquest: removes then creates (a cut's, a merge's) made in one frame, the made brushes prepared before over the
 // frames: their models built (a budget a frame), their light laid out on the pool and their slots written (free slots:
@@ -166,6 +168,7 @@ struct Swap
     za::SizeT           next{0};
     za::U32             serial{0};
     int                 waited{0};
+    double              waitFrom{0.0}; // (Sys_DoubleTime at its first wait: geomodcutpool)
     Swap() = default;
     ~Swap();
     Swap(const Swap&)            = delete;
