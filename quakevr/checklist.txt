@@ -21,6 +21,7 @@ Flat-screen or VR: Texture Marks > Resistance 4 on a wall's texture: a grenade b
 VR: Swimming off the bottom (drawn body tilted forward), the ammo pouch, the grenade pouch and the hip and chest holsters stay on your real upright belt and chest, where your hand finds them on land; settling on the bottom and swimming up again they never jump (Options > Holster Calibration "Gear Upright Under Water" off for the old way, the pouch behind your hips) {tags:vr,weapons} {test:vr_swim_pouch}
 Flat-screen or VR: the drill sounds like a heavy petrol drill: the cord pull and the motor catching, a deep idle, and squeezing the trigger revs it up to a howl (letting go spins it back down) {tags:vr,flatscreen,weapons} {test:drill_range}
 VR: while the drill cuts, both controllers buzz, the one on the bar more strongly; Settings > Weapons > Weapon Effects > Drill Grinding Effects turns all of this off {tags:vr,weapons} {test:e1m1}
+Flat-screen or VR: In start's hall of flickering lights (past the arched door), blow holes in the floor and walls: the pieces round the holes are lit like the room, with no rainbow squares and no overbright patches. {tags:flatscreen,vr,weapons} {test:start}
 
 # Session: Flat-screen
 
