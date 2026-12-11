@@ -85,9 +85,9 @@ struct DrillTestState
     float     foeFront{-1000.f}; // its body's front before its centre along the bit (hitmodel; -1000: missed)
     bool      foeTold{false};    // ... said
     float     drawnDeepest{0.f}; // press: the deepest the drawn pilot's tip went past the faced wall's face
-    float     drawnOver{
-        0.f}; // ... the farthest it went into solid (past the hole's bottom; the bit's axis from 40 model units back)
-    Stats foeStats; // the grinds' counts then
+    float     drawnPast{0.f};    // ... the farthest past the hole's bottom (that less the hole's depth then)
+    float     drawnOver{0.f}; // ... the most of its axis in solid (40 model units back to the tip: a graze on the side)
+    Stats     foeStats;       // the grinds' counts then
 };
 DrillTestState dts; // seat-shared: the test's state (one local game)
 
@@ -515,8 +515,10 @@ QVR_DEBUG_CMD void test_f()
         if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN); ve && dts.faced)
         {
             // The drawn bit: how deep its pilot's tip went past the wall's face (a line beside the hole, along the bit:
-            // the bit drawn in its hole, not held out at its mouth), and how far it went into solid (the line from the
-            // drawn grip to it blocked short of it: through the hole's bottom).
+            // the bit drawn in its hole, not held out at its mouth), how far past the hole's bottom (that depth less
+            // the hole's), and how much of its axis meets solid (the line from 40 model units back to the tip blocked
+            // short of it: the bit grazing the hole's side, a narrower step's ring, as it sits a little off the
+            // hole's axis; at bore scale 1 the hole's steps are the bit's own).
             const glm::vec3 g = view::modelPoint(*ve, glm::vec3{pilotTip.x - 40.f, 0.f, pilotTip.z}); // (on the bit's axis)
             const glm::vec3 d    = view::modelPoint(*ve, pilotTip);
             const float     len  = glm::distance(g, d);
@@ -526,12 +528,22 @@ QVR_DEBUG_CMD void test_f()
             const trace_t   bit  = worldtrace::serverLine(g, d, p, MOVE_NOMONSTERS);
             const float     in   = face.fraction < 1.f ? len - face.fraction * (len + 32.f) : 0.f;
             const float     over = bit.fraction < 1.f ? (1.f - bit.fraction) * len : 0.f;
+            const float     past = in - stats().deepest;
             dts.drawnDeepest     = approach ? in : za::max(dts.drawnDeepest, in);
             dts.drawnOver        = approach ? over : za::max(dts.drawnOver, over);
-            Con_Printf("drill_press: drawn %.1f past the face, %.1f into solid; held out %.1f\n",
-                       in,
-                       over,
-                       glm::length(handpose::wallPush(HAND_MAIN)));
+            dts.drawnPast        = approach ? past : za::max(dts.drawnPast, past);
+            glm::vec3  sh, st;
+            const bool known = serverBit(p, sh, st);
+            Con_Printf(
+                "drill_press: drawn %.1f past the face (%.1f past the bottom), its axis %.1f in solid; held out "
+                "%.1f; the game's tip %.1f %.1f %.1f\n",
+                in,
+                past,
+                over,
+                glm::length(handpose::wallPush(HAND_MAIN)),
+                known ? st.x : 0.f,
+                known ? st.y : 0.f,
+                known ? st.z : 0.f);
         }
         if (approach)
         {
@@ -620,17 +632,19 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.refused == 0, name, "no carve refused");
         t.check(s.deepest >= wantDeep, name, "bored deep enough for the widest step");
         t.check(za::abs(s.widest - widest) < 0.05f, name, "its mouth the bit's widest step");
-        Con_Printf("drill_bore: the drawn bit's tip went %.1f units past the wall's face (the hole %.1f deep), %.1f into solid\n",
-                   dts.drawnDeepest,
-                   s.deepest,
-                   dts.drawnOver);
+        Con_Printf(
+            "drill_bore: the drawn bit's tip went %.1f units past the wall's face (the hole %.1f deep; %.1f past its "
+            "bottom at most), its axis grazed the hole's side %.1f\n",
+            dts.drawnDeepest,
+            s.deepest,
+            dts.drawnPast,
+            dts.drawnOver);
         t.check(dts.drawnDeepest >= s.deepest - 3.f, name, "the bit drawn in its hole (its tip within 3 of the bottom)");
-        if (!flatplay::active()) // (flat: the drawn drill goes 13 units through the wall beside its hole as the test presses on: open)
-        {
-            t.check(dts.drawnOver <= 2.5f,
-                    name,
-                    "the drawn bit not through the hole's bottom (2.5 units at most: the graze as a hole starts)");
-        }
+        // (Past the bottom, not the axis in solid: a bit a unit off the hole's axis grazes a narrower step's ring with
+        // its axis, its tip still short of the bottom: 3.0 at bore scale 1, 2026-12-11.)
+        t.check(dts.drawnPast <= 2.5f,
+                name,
+                "the drawn bit not through the hole's bottom (2.5 units at most: pressed on as a hole starts)");
         if (dts.holeSet)
         {
             // A round hole, not a slot: the wall still there 2 units past the widest step's ring, above, below and to

@@ -24,7 +24,7 @@ HOLD=""; for _ in $(seq 1 60); do HOLD="$HOLD;wait3;$T foe"; done
 # (the bit raised to the chest and level for the wall: held low it dips into the floor before most walls)
 LEVEL="vr_mock_hand main 0.2 1.4 -0.3 83 0 0;wait20"
 BORE="$LEVEL;$T face;wait30;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait10;vr_debug_chainsaw 0;$T bore"
-FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash"
+FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
 for mode in ${@:-vr flat save}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
@@ -44,13 +44,13 @@ for mode in ${@:-vr flat save}; do
 		names="held measure lying grind face back bore"
 		;;
 	flat)
-		S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
+		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
 			-Timeout 300 >"$LOG" 2>&1
 		names="held running face approach bore"
 		;;
 	save)
-		S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
+		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
 		S="$S;load drill_test;wait30;$T held;$T running spin;-attack;wait5;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
 		names="held running face approach bore"
