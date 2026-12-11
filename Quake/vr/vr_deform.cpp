@@ -543,8 +543,9 @@ void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w)
         for (za::SizeT k = begin; k < end; ++k)
         {
             const brushes::Brush& chunk = w.chunks[k];
-            const char*           tex   = chunk.faces.empty() ? w.fallback : chunk.faces[0].texture;
-            w.pieces[k]                 = decomposeChunk(chunk, facets, tex);
+            // (geomodinsides: the cut faces the wall's inside, by its main texture -- faces[0])
+            const char* tex = geomod::insideTexture(chunk.faces.empty() ? w.fallback : chunk.faces[0].texture);
+            w.pieces[k]     = decomposeChunk(chunk, facets, tex);
             for (brushes::Brush& p : w.pieces[k])
             {
                 p.group = chunk.group;

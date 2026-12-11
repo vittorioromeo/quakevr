@@ -39,6 +39,7 @@
         row(opt::vr_geomod_roughness).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_insides).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_protect).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_protect_radius).unavailableBecause(geomodProtectOffWhy()),

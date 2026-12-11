@@ -70,6 +70,7 @@ extern cvar_t vr_geomod_roughness;
 extern cvar_t vr_geomod_rubble;
 extern cvar_t vr_geomod_rubble_amount;
 extern cvar_t vr_geomod_doors;
+extern cvar_t vr_geomod_insides;
 extern cvar_t vr_geomod_protect;
 extern cvar_t vr_geomod_protect_radius;
 extern cvar_t vr_geomod_protect_depth;

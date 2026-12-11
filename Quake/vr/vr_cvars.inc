@@ -1502,6 +1502,7 @@ QVR_CVAR(vr_body_interactions, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_notes, "0", CVAR_ARCHIVE)                  // voice notes: off hand at the mouth, hold Y to talk; flat screen: hold M (+voicenote) (vr_voicenotes.cpp); off in a new install (a playtesting tool: a saved config keeps its own, no migration)
 QVR_CVAR(vr_note_keys, "0", CVAR_ARCHIVE)              // the keyboard's voice note key (M: +voicenote) bound once where unbound (vr_voicenotes.cpp defaultKey); 1 once done
 QVR_CVAR(vr_test_note_tone, "0", CVAR_NONE)            // test: a voice note records a tone of this many Hz in place of the microphone, one game frame of it a frame (0: the microphone; vr_note_test)
+QVR_CVAR(vr_test_note_silent, "0", CVAR_NONE)          // test: with vr_test_note_tone, the test source gives only zero samples (a silent microphone; vr_note_test silent)
 QVR_CVAR(vr_note_device, "", CVAR_ARCHIVE) // (default empty = Default (system), his call 2026-11-30) the microphone: part of its name (none such, or empty: the default; vr_note_devices lists them)
 // The motion recorder (vr_motion.cpp, docs/vr-port/MOTIONS.md): takes of the player's motions for tuning the melee.
 QVR_CVAR(vr_motion_armed, "0", CVAR_NONE)          // 1: the record button (vr_motion_button) starts and ends takes of the chosen category
@@ -2542,6 +2543,10 @@ QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
 // 0: doors are never blown off.
 QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
+// geomodinsides (vr_geomod.hpp, "The walls' insides"): a crater's own faces show the wall's inside by its material --
+// torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
+// 0: they take the wall's own texture, as before.
+QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0: every wall carves as anywhere else.
