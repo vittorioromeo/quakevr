@@ -1116,6 +1116,39 @@ QVR_TUNABLE(vr_agrunt_thrust_step_draw, "0.5") // units it steps in each tenth o
 QVR_TUNABLE(vr_agrunt_thrust_step_drive, "5") // ... and while driving out (its lunge)
 QVR_TUNABLE(vr_agrunt_thrust_keep, "34") // units (its middle to its target's, flat) its step stops at
 
+// Combat > Armed Grunts - Readable Swings (meleetell: vr_meleetell.cpp; vr_agrunt_meleetell 0 is the old swing)
+QVR_TUNABLE(vr_agrunt_tell_windup_sword, "0.42") // s a sword's wind-up moves into its chamber (on its swing's side)
+QVR_TUNABLE(vr_agrunt_tell_windup_axe, "0.48") // s ... an axe's
+QVR_TUNABLE(vr_agrunt_tell_windup_hammer, "0.5") // s ... a hammer's or mace's
+QVR_TUNABLE(vr_agrunt_tell_hold_sword, "0.14") // s a sword's held still in its chamber before the strike
+QVR_TUNABLE(vr_agrunt_tell_hold_axe, "0.16") // s ... an axe's
+QVR_TUNABLE(vr_agrunt_tell_hold_hammer, "0.18") // s ... a hammer's
+QVR_TUNABLE(vr_agrunt_tell_strike_sword, "0.2") // s a sword's strike at least (longer when the tip cap needs it)
+QVR_TUNABLE(vr_agrunt_tell_strike_axe, "0.22") // s ... an axe's
+QVR_TUNABLE(vr_agrunt_tell_strike_hammer, "0.24") // s ... a hammer's
+QVR_TUNABLE(vr_agrunt_tell_tipcap_sword, "28") // m/s a sword's blade tip at most in the strike (estimated from its keys; 0 no cap)
+QVR_TUNABLE(vr_agrunt_tell_tipcap_axe, "24") // m/s ... an axe's
+QVR_TUNABLE(vr_agrunt_tell_tipcap_hammer, "24") // m/s ... a hammer's
+QVR_TUNABLE(vr_agrunt_tell_tipcap_est, "1.3") // the cap's estimate from the keys times this (the torso's turn and the model's fit it leaves out; measured with Log Armed Swings)
+QVR_TUNABLE(vr_agrunt_tell_reach_sword, "34") // units from the hand to a sword's tip (the cap's estimate)
+QVR_TUNABLE(vr_agrunt_tell_reach_axe, "24") // units ... an axe's head
+QVR_TUNABLE(vr_agrunt_tell_reach_hammer, "44") // units ... a hammer's head
+QVR_TUNABLE(vr_agrunt_tell_chamber, "3") // units the chamber (the wind-up key) is drawn further back (x1.15 for the heavy ones)
+QVR_TUNABLE(vr_agrunt_tell_twist, "1.3") // the wind-up's torso twist times this (its shoulders turned to the chamber's side)
+QVR_TUNABLE(vr_agrunt_tell_guard_sword, "1") // share of a sword's natural guard (its point forward at your chest) over the old upright one
+QVR_TUNABLE(vr_agrunt_tell_guard_axe, "1") // ... an axe's (cocked at its shoulder)
+QVR_TUNABLE(vr_agrunt_tell_guard_hammer, "1") // ... a hammer's (up by its shoulder)
+QVR_TUNABLE(vr_agrunt_tell_stance_yaw, "16") // degrees its torso turns sideways near its enemy (its weapon's shoulder back)
+QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within this of its enemy
+QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this
+QVR_TUNABLE(vr_agrunt_tell_plant, "1") // 1: its feet planted (no step, its stand frame held) from the end of the wind-up's motion to the end of the strike
+QVR_TUNABLE(vr_agrunt_tell_step, "5") // units it steps in over the wind-up's motion (one short committed step; before: about 1 a tenth of a second all the wind-up and 3 in the strike)
+QVR_TUNABLE(vr_agrunt_tell_ab_period, "3") // s between the A/B's synced swings (vr_agrunt_meleetell_ab)
+QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // the wind-up and hold times this on Easy
+QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // ... on Normal
+QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.9") // ... on Hard
+QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.78") // ... on Nightmare (quicker: a shorter tell)
+
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)

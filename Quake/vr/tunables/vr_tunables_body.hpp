@@ -41,38 +41,38 @@ inline constexpr Tunable vr_body_gait_hip_turn{"vr_body_gait_hip_turn", "25", tu
 inline constexpr Tunable vr_body_gait_heel{"vr_body_gait_heel", "15", tunableValue("15")};
 inline constexpr Tunable vr_body_gait_toe{"vr_body_gait_toe", "25", tunableValue("25")};
 #else
-extern Tunable tunables[3589]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3620]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_body_arm_soft = tunables[222];
-inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2759];
-inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3518];
-inline constexpr Tunable& vr_body_shoulderjoin_soft = tunables[3519];
-inline constexpr Tunable& vr_body_shoulderjoin_reach = tunables[3520];
-inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3521];
-inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3522];
-inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3523];
-inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3524];
-inline constexpr Tunable& vr_body_motion_lean = tunables[3525];
-inline constexpr Tunable& vr_body_motion_curve = tunables[3526];
-inline constexpr Tunable& vr_body_motion_accel = tunables[3527];
-inline constexpr Tunable& vr_body_motion_most = tunables[3528];
-inline constexpr Tunable& vr_body_motion_spring = tunables[3529];
-inline constexpr Tunable& vr_body_motion_hip_sway = tunables[3530];
-inline constexpr Tunable& vr_body_motion_hip_roll = tunables[3531];
-inline constexpr Tunable& vr_body_motion_bob = tunables[3532];
-inline constexpr Tunable& vr_body_motion_look_down = tunables[3533];
-inline constexpr Tunable& vr_body_motion_knee = tunables[3534];
-inline constexpr Tunable& vr_body_gait = tunables[3535];
-inline constexpr Tunable& vr_body_gait_reach = tunables[3536];
-inline constexpr Tunable& vr_body_gait_drop = tunables[3537];
-inline constexpr Tunable& vr_body_gait_cadence = tunables[3538];
-inline constexpr Tunable& vr_body_gait_duty_walk = tunables[3539];
-inline constexpr Tunable& vr_body_gait_duty_run = tunables[3540];
-inline constexpr Tunable& vr_body_gait_run_speed = tunables[3541];
-inline constexpr Tunable& vr_body_gait_knee_walk = tunables[3542];
-inline constexpr Tunable& vr_body_gait_knee_run = tunables[3543];
-inline constexpr Tunable& vr_body_gait_hip_turn = tunables[3544];
-inline constexpr Tunable& vr_body_gait_heel = tunables[3545];
-inline constexpr Tunable& vr_body_gait_toe = tunables[3546];
+inline constexpr Tunable& vr_body_crouch_lean_most = tunables[2790];
+inline constexpr Tunable& vr_body_shoulderjoin_size = tunables[3549];
+inline constexpr Tunable& vr_body_shoulderjoin_soft = tunables[3550];
+inline constexpr Tunable& vr_body_shoulderjoin_reach = tunables[3551];
+inline constexpr Tunable& vr_body_shoulderjoin_rise = tunables[3552];
+inline constexpr Tunable& vr_body_shoulderjoin_inset = tunables[3553];
+inline constexpr Tunable& vr_body_shoulderjoin_follow = tunables[3554];
+inline constexpr Tunable& vr_body_shoulderjoin_standoff = tunables[3555];
+inline constexpr Tunable& vr_body_motion_lean = tunables[3556];
+inline constexpr Tunable& vr_body_motion_curve = tunables[3557];
+inline constexpr Tunable& vr_body_motion_accel = tunables[3558];
+inline constexpr Tunable& vr_body_motion_most = tunables[3559];
+inline constexpr Tunable& vr_body_motion_spring = tunables[3560];
+inline constexpr Tunable& vr_body_motion_hip_sway = tunables[3561];
+inline constexpr Tunable& vr_body_motion_hip_roll = tunables[3562];
+inline constexpr Tunable& vr_body_motion_bob = tunables[3563];
+inline constexpr Tunable& vr_body_motion_look_down = tunables[3564];
+inline constexpr Tunable& vr_body_motion_knee = tunables[3565];
+inline constexpr Tunable& vr_body_gait = tunables[3566];
+inline constexpr Tunable& vr_body_gait_reach = tunables[3567];
+inline constexpr Tunable& vr_body_gait_drop = tunables[3568];
+inline constexpr Tunable& vr_body_gait_cadence = tunables[3569];
+inline constexpr Tunable& vr_body_gait_duty_walk = tunables[3570];
+inline constexpr Tunable& vr_body_gait_duty_run = tunables[3571];
+inline constexpr Tunable& vr_body_gait_run_speed = tunables[3572];
+inline constexpr Tunable& vr_body_gait_knee_walk = tunables[3573];
+inline constexpr Tunable& vr_body_gait_knee_run = tunables[3574];
+inline constexpr Tunable& vr_body_gait_hip_turn = tunables[3575];
+inline constexpr Tunable& vr_body_gait_heel = tunables[3576];
+inline constexpr Tunable& vr_body_gait_toe = tunables[3577];
 #endif
 
 } // namespace qvr
