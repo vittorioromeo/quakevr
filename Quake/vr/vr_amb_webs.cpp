@@ -88,10 +88,10 @@ constexpr float HAND_RADIUS = 4.f;   // a hand's size as a mover
 // the one its size needs at vr_amb_webs_texels pixels a unit (the same in both directions: not one small picture
 // stretched over a long beam gap or a wide corner), its threads as far apart in the world whatever its size.
 // clang-format off
-constexpr int HUB_R[]   = {16, 23, 32, 45, 64, 90, 128};   // a full web, its hub in the middle (corners): its spokes, px
-constexpr int FAN_L[]   = {12, 17, 24, 34, 48, 68, 96}; // a quarter web fanning from the cell's corner (door frames)
-constexpr int SHEET_W[] = {16, 24, 34, 48, 68, 96, 136}; // threads strung across (between beams): across, px
-constexpr int SHEET_H[] = {8, 12, 17, 24, 34, 48};       // and down
+constexpr int HUB_R[]   = {23, 32, 45, 64, 90, 128, 180}; // a full web, its hub in the middle (corners): its spokes, px
+constexpr int FAN_L[]   = {17, 24, 34, 48, 68, 96};     // a quarter web fanning from the cell's corner (door frames)
+constexpr int SHEET_W[] = {34, 48, 68, 96, 136, 192};     // threads strung across (between beams): across, px
+constexpr int SHEET_H[] = {12, 17, 24, 34, 48, 68};      // and down
 // clang-format on
 constexpr int HUB_N       = static_cast<int>(sizeof(HUB_R) / sizeof(HUB_R[0]));
 constexpr int FAN_N       = static_cast<int>(sizeof(FAN_L) / sizeof(FAN_L[0]));
@@ -102,7 +102,7 @@ constexpr int CELL_HUB0   = 1;
 constexpr int CELL_FAN0   = CELL_HUB0 + HUB_N;
 constexpr int CELL_SHEET0 = CELL_FAN0 + FAN_N;
 constexpr int CELL_COUNT  = CELL_SHEET0 + SHEET_WN * SHEET_HN;
-constexpr int ATLAS_W     = 512;
+constexpr int ATLAS_W     = 1024;
 constexpr int CELL_GAP    = 2; // clear pixels between cells (and each cell's own clear border: no bleeding)
 static_assert(CELL_SPECK == 0 && CELL_COUNT <= 255);
 
@@ -1453,7 +1453,7 @@ void paintSheet(Painter& pt, const int cell, const int wid, const int hgt, const
                 0.45f,
                 0.1f);
     }
-    pt.dust(cell, 60.f, 0.2f);
+    pt.dust(cell, 30.f, 0.2f);
 }
 
 // Every cell drawn, the webs' at `t` pixels a unit.
