@@ -52,8 +52,11 @@ enum class Material : int
 };
 [[nodiscard]] const char* materialName(Material m);
 
-// The material a texture is (its name matched against the patterns, an animation's "+0" or "-0" prefix skipped).
+// The material a texture is: its destruction mark's (texmarksmat, vr_geomodtex.hpp: Debug > Grass > Texture Marks) if
+// it has one, else namedMaterial's.
 [[nodiscard]] Material materialOf(const char* texture);
+// ... its name matched against the patterns (an animation's "+0" or "-0" prefix skipped).
+[[nodiscard]] Material namedMaterial(const char* texture);
 
 // The material's multiplier (its cvar, never below 0; Unknown, or vr_blastmat 0: 1).
 [[nodiscard]] float materialScale(Material m);
