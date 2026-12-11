@@ -16,11 +16,14 @@
 #include "host.h"
 #include "sys.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_drill.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
+#include "vr_mem.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_brushes.hpp"
@@ -102,14 +105,35 @@ double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands'
     return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
 }
 
-// One carve of the hole: a cylinder along its axis from `z0` to `z1` units deep, `radius` round.
-void carveSpan(const Bore& b, float z0, float z1, float radius, int hand, const char* tex)
+// A bore step's work, one a server frame (drill5, 2026-12-11: a step's six rings and its merge in one frame took
+// 39.8 ms on the PC): a ring's carve, or the step's merge after its last ring. Queued in the order the grinds ran
+// (players, then hands) and done first in, first out, one a frame while the world runs: the same carves in the same
+// order and frames on the host, and on the clients that replay its records (vr_geomod_net). A new map or a load
+// drops what is left (as the bores themselves).
+struct Job
 {
-    deform::Carve s;
-    s.kind   = deform::ShapeKind::Cylinder;
-    s.a      = glm::dvec3{b.entry + b.dir * z0};
-    s.b      = glm::dvec3{b.entry + b.dir * z1};
-    s.radius = radius;
+    deform::Carve shape;            // the ring (merge: the step's whole hole, for its bounds)
+    bool          merge{false};     // the step's merge, not a ring
+    int           owner{0};         // the bore's player * 2 + hand (its jobs counted in `queued`)
+    float         z0{0.f}, z1{0.f}; // the ring's span, units deep (the debug line's)
+    char          tex[16]{};        // the wall's texture (the debug line's)
+};
+struct JobQueue
+{
+    za::Vector<Job> jobs;
+    za::SizeT       head{0};
+    auto            members()
+    {
+        return qvr::mem::list(jobs, head);
+    }
+};
+mem::Cache<JobQueue> jobQueue{"drill", mem::MapChange}; // seat-shared: the bores' work to do (a map change drops it)
+int queued[maxPlayers * 2]{}; // seat-shared: each bore's jobs not yet done (a bore goes deeper only once it has none)
+
+// One carve of the hole: the ring `s` (a cylinder along its axis from `z0` to `z1` units deep).
+void carveSpan(const deform::Carve& s, float z0, float z1, int hand, const char* tex)
+{
+    const float             radius = static_cast<float>(s.radius);
     deform::WorldCarveStats st;
     const double            t0 = Sys_DoubleTime();
     const bool              ok = deform::carveWorld(s, radius > 3.f ? 3 : 2, st) && st.made >= 0;
@@ -132,8 +156,45 @@ void carveSpan(const Bore& b, float z0, float z1, float radius, int hand, const 
     }
 }
 
-// One hand's running drill against the world: its flags' bore bits (in `flags`), and the hole bored deeper.
-void grind(edict_t* ent, int hand, Bore& b, int& flags)
+// The next job of the queue done (one a server frame): a ring carved, or a step's slivers merged back.
+void runJob()
+{
+    JobQueue& q = jobQueue;
+    if (q.head >= q.jobs.size())
+    {
+        q.jobs.clear();
+        q.head = 0;
+        for (int& n : queued)
+        {
+            n = 0; // (none left: a map change's release took any a bore still counted)
+        }
+        return;
+    }
+    const Job& j    = q.jobs[q.head++];
+    queued[j.owner] = za::max(0, queued[j.owner] - 1);
+    if (j.merge)
+    {
+        // The cut's slivers merged back (as a crater's are after its cut, vr_blastcarve.cpp): a round cut leaves the
+        // wall round it in long thin wedges, whose faces on the wall were not drawn (2026-12-11: a slot the hole's
+        // width up and down the wall in the eye shot, the collision whole). The remote clients replay the merge.
+        glm::dvec3 lo, hi;
+        deform::shapeBounds(j.shape, lo, hi);
+        counts.merged += blastcarve::mergeIn(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
+    }
+    else
+    {
+        carveSpan(j.shape, j.z0, j.z1, j.owner % 2, j.tex);
+    }
+    if (q.head >= q.jobs.size())
+    {
+        q.jobs.clear();
+        q.head = 0;
+    }
+}
+
+// One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and the hole
+// bored deeper (its rings and merge queued: runJob).
+void grind(edict_t* ent, int player, int hand, Bore& b, int& flags)
 {
     const auto&     f    = progs::fields();
     const glm::vec3 from = progs::fieldVec(ent, hand == 0 ? f.handpos : f.offhandpos);
@@ -231,14 +292,16 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.dir    = dir;
     }
     b.acc += za::max(0.f, vr_drill_bore_rate.value) * static_cast<float>(host_frametime);
-    const float step = za::max(0.5f, vr_drill_bore_step.value);
-    if (b.acc < step || geomod::staging() || blastcarve::pending() > 0)
+    const float step  = za::max(0.5f, vr_drill_bore_step.value);
+    const int   owner = player * 2 + hand;
+    if (b.acc < step || geomod::staging() || blastcarve::pending() > 0 || queued[owner] > 0)
     {
         if (vr_debug_chainsaw.value && b.acc >= step)
         {
-            Con_Printf("drill: the hole waits (staging %d, %d blasts pending)\n",
+            Con_Printf("drill: the hole waits (staging %d, %d blasts pending, %d of its jobs queued)\n",
                        geomod::staging() ? 1 : 0,
-                       blastcarve::pending());
+                       blastcarve::pending(),
+                       queued[owner]);
         }
         return;
     }
@@ -254,7 +317,9 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     b.depth        = depth;
     counts.deepest = za::max(counts.deepest, depth);
     // Each step of the bit cuts its own ring as its front edge goes deeper (the narrower ones ahead of it): the hole
-    // is the bit's own stepped shape, the pilot's at the bottom, the widest step's at the mouth.
+    // is the bit's own stepped shape, the pilot's at the bottom, the widest step's at the mouth. Queued, one a frame
+    // (runJob), the pilot's first; then the step's merge.
+    JobQueue& q = jobQueue;
     for (int i = 0; i < stepCount; i++)
     {
         const float front = depth - steps[i].from * k; // this step's front edge, units deep
@@ -262,20 +327,27 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         {
             break; // (not in the hole yet, nor any wider one)
         }
-        const float z0 = za::max(-holeMouthBehind, za::min(was - steps[i].from * k, front - step) - 0.25f);
-        carveSpan(b, z0, front, steps[i].radius * k * scale, hand, tex);
+        Job j;
+        j.z0           = za::max(-holeMouthBehind, za::min(was - steps[i].from * k, front - step) - 0.25f);
+        j.z1           = front;
+        j.shape.kind   = deform::ShapeKind::Cylinder;
+        j.shape.a      = glm::dvec3{b.entry + b.dir * j.z0};
+        j.shape.b      = glm::dvec3{b.entry + b.dir * j.z1};
+        j.shape.radius = steps[i].radius * k * scale;
+        j.owner        = owner;
+        q_strlcpy(j.tex, tex, sizeof(j.tex));
+        q.jobs.pushBack(j);
+        queued[owner]++;
     }
-    // The cut's slivers merged back (as a crater's are after its cut, vr_blastcarve.cpp): a round cut leaves the wall
-    // round it in long thin wedges, whose faces on the wall were not drawn (2026-12-11: a slot the hole's width up and
-    // down the wall in the eye shot, the collision whole). The remote clients replay the merge (vr_geomod_net).
-    deform::Carve hole;
-    hole.kind   = deform::ShapeKind::Cylinder;
-    hole.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
-    hole.b      = glm::dvec3{b.entry + b.dir * depth};
-    hole.radius = steps[stepCount - 1].radius * k * scale;
-    glm::dvec3 lo, hi;
-    deform::shapeBounds(hole, lo, hi);
-    counts.merged += blastcarve::mergeIn(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
+    Job m;
+    m.merge        = true;
+    m.owner        = owner;
+    m.shape.kind   = deform::ShapeKind::Cylinder;
+    m.shape.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
+    m.shape.b      = glm::dvec3{b.entry + b.dir * depth};
+    m.shape.radius = steps[stepCount - 1].radius * k * scale;
+    q.jobs.pushBack(m);
+    queued[owner]++;
 }
 
 // Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;
@@ -392,6 +464,12 @@ void serverFrame(bool ran)
             p[1] = Bore{};
         }
         counts = Stats{};
+        jobQueue.jobs.clear(); // (a map's or a load's world: the queued rings were the old one's)
+        jobQueue.head = 0;
+        for (int& n : queued)
+        {
+            n = 0;
+        }
     }
     lastServerTime = qcvm->time;
     const progs::ServerVm vm;
@@ -422,13 +500,17 @@ void serverFrame(bool ran)
             int flags = was & ~(flagBore | flagMetal);
             if (ran && (was & flagChain) && ent->v.health > 0.f)
             {
-                grind(ent, hand, b, flags);
+                grind(ent, i, hand, b, flags);
             }
             if (flags != was)
             {
                 field = static_cast<float>(flags);
             }
         }
+    }
+    if (ran)
+    {
+        runJob(); // (one a frame: a ring, or a step's merge)
     }
 }
 
