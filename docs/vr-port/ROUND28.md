@@ -4548,3 +4548,36 @@ Continues carvefast2 (the review's items, each its own commit and A B B A; numbe
   geomodbatch 5/0, geomodx 26/0, worldrelight 11/0, lightfixtures 11/0, drill_test vr/flat/save 35/0
   (vr_drill_bore_interval 0.25 for the runs only), mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5),
   xplat_hash_check 9/0, relcheck passed.
+
+## carvefast4: a carve's commit frame from 3.5 to 1.3 ms (the group's model merged ahead on the pool); the waits found (branch agent/carvefast4, 2026-12-11)
+
+Continues carvefast3 on the review's items 3, 6, 4b, 1b (numbers and tables in `CARVE_PERF_REVIEW.md`, "carvefast4").
+
+- **s3 (17ab0e9790), item 3: a swap's commit finds its groups' models made.** The worst carve frame was the cut's
+  commit; half of it was the cell's group merged again from every member (1.3-2.0 ms at ~650 parts), 0.6 ms the nav
+  note's bounds built again from each installed piece's faces. Now, once a swap's pieces are staged
+  (`brushes::swapPrepare`), the groups its commit will change are foreseen (`aheadStart`: members less the removes,
+  plus the made pieces by cell, in install's order) and merged on the job pool (`detail::mergeBody`; pool job `group`
+  in `vr_geomod_perf sum`); `remakeGroup` takes the model if the group's parts are exactly the ones foreseen
+  (`aheadTake`: the same models in the same order, the swap still fresh) and copies the surfaces in then
+  (`mergeSurfaces`: the upload writes into them), else merges as before. One flip still: removes, installs and the
+  group's model in the commit's frame. `brushes::Swap::ahead` owns the work; a model is never freed or made again
+  under a running merge (`aheadWait` in `rebuild` and `reset`). `install` gives `nav::addBrushObstacle` the model's
+  bounds (the same floats). Sweep e1m1, A B B A: cut's worst frame 3.41, 3.49 -> 1.30, 1.31 ms; merge's 2.40, 2.43
+  -> 1.42, 1.36; carve work p99 2.42, 2.57 -> 1.88, 1.83; sum 521, 513 -> 394, 404 ms; same pieces' hash in every
+  run, the hole after the same 11 server frames.
+- **Check:** `vr_geomodx_test ahead on` (each model taken from the pool also merged the plain way and compared; each
+  installed piece's bounds compared) then `vr_geomodx_test ahead` (the counts and the verdict `geomodx_ahead`);
+  worldrelight_test.sh's vrstart sweep runs it. `vr_geomod_perf sum` also prints `carveperf_worst`: the worst carve
+  frame's own steps.
+- **The worst carve frame is now a wait**, not a commit: the main thread stopping the pool's light work
+  (`brushlight::sync`), 3-4 ms on e1m1 and 6-14 ms on vrstart, there before and after. Timed: the slice itself takes
+  that long to stop (the main thread wakes within 0.2 ms of its return). Making the bake's luxel resumable between
+  lights and the relight's slice stop between faces changed nothing (dropped: kit
+  `scratch/carvefast4_s3w_dropped.diff`); what is left unbroken is the bake's `beginFace` (the face's fill,
+  `residualFor`) and `carveDelta`'s set-up. Not fixed.
+- **Items 6, 4b, 1b: not reached.**
+- **Tests** (s3): geomodsmall 18/0, geomodrender 31/0 (styles in it), geomodsave 37/0, geomodbatch 5/0, geomodx 26/0,
+  worldrelight 12/0 (the new `geomodx_ahead` verdict in it), lightfixtures 11/0, drill_test vr/flat/save 35/0
+  (vr_drill_bore_interval 0.25 for the runs only), mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5),
+  xplat_hash_check 9/0, relcheck passed.

@@ -157,6 +157,12 @@ the directions once, time-capped), its GLES half (one write a frame for all piec
 hulls and dropped (no gain: the hulls are a small share of a body's remake), the in-place update left; 3, 6, 1 and
 8-14 left.
 
+**State after carvefast4 (2026-12-11; details under "carvefast4" at the end):** 3 done another way than spread over
+frames: the commit's two biggest parts taken out of its frame (the group's model merged ahead on the pool, the nav
+note's bounds from the model): the cut's commit 3.4-3.5 -> 1.3 ms, carve p99 -26%. The worst carve frame is now a
+wait for the pool's light work to stop (3-4 ms on e1m1, 6-14 on vrstart: a slice that takes that long to stop); one
+fix tried and dropped. 6, 4b (the body in place), 1b and 8-14 left.
+
 ## Quest estimate (from the PC numbers; 4-5x the PC's main thread, ROUND28 drill6/questnight)
 
 Per sphere, main thread, carving a wall already carved: before ~40 ms on the PC -> **160-200 ms on the Quest**, over
@@ -322,3 +328,63 @@ figures above).
 whole-rectangle `glTexSubImage2D` a frame (8 KB each; ~1 ms a call was measured there earlier, ROUND28), now the changed part only
 (often a few rows) and at most `vr_brush_upload_ms` of them a frame. Still one call a piece a step: the GLES band
 write, item 3 (the commit frame, 14-17 ms there) and the body's in-place update are what is left for the headset.
+
+
+## carvefast4 (2026-12-11): item 3 done as the group's model merged ahead; the waits looked at; 6, 4b, 1b not reached
+
+Branch `agent/carvefast4`. Harness: `scratch/cf4/` (`prof.sh`, `ab.sh`, `ab_sum.py`, `tests.sh`: carvefast2's, plus
+the `ahead` counts and the tool's new `carveperf_worst` line: the worst carve frame's own steps). A B B A as before:
+PC, ThinLTO, exclusive, real time, both runs shown; every run's `vr_geomod_net hash` equal (sweep e1m1 8b576f57 / 551,
+ten rockets 459a5c34 / 219, sweep vrstart b88f78fb / 487); the hole comes after 11 server frames at most on both sides.
+
+**What the commit frame was** (lap timers inside `swapCommit`, sweep e1m1; the worst one: 170 removes, 331 pieces
+made, the cell's group 658 parts, 3.55 ms):
+
+| part | ms | |
+|---|---|---|
+| the group's model merged again from every member (`merge`) | 1.76 (1.3-2.0 in every late commit) | grows with the cell's parts, not with the swap |
+| the nav note of each installed piece (`nav::addBrushObstacle` -> `brushes::bounds`: its polygons built again) | 0.58 | |
+| the installed pieces' bakes queued (`litFaces`, `brushlight::queue`) | 0.39 | |
+| the removes (empty rebuild, slot, group leave) | 0.41 | |
+| cells, entity, slot bind, undo, the rest | 0.4 | |
+
+| # | outcome |
+|---|---|
+| 3 | **Done (s3, 17ab0e9790): the cut's commit 3.4-3.5 -> 1.3 ms, the merges' 2.4 -> 1.4 ms; carve p99 -26%.** Not spread over frames (the flip stays one frame: removes, installs and the group's model together, as before): the two biggest parts are taken out of the frame instead. (a) Once a swap's pieces are staged, the groups its commit will change are foreseen on the main thread (each group's members less the swap's removes, then the made pieces by cell in install's order: `aheadStart`) and their models merged on the job pool while the pieces' light and slots are written (`mergeBody`: everything but the surfaces; pool job `group`, 1.7 ms each). At the commit `remakeGroup` takes the model only if the group's parts are exactly the ones foreseen (the same `Built` pointers in the same order, and no brush changed since: the swap's serial), sets its surfaces from the parts as they are then (`mergeSurfaces`: the upload writes `vbo_firstvert` into a piece's surfaces, so they are copied on the main thread, at the commit), else merges as before. `merge` is now those two halves in turn: the same model either way. A `Built` is never freed or made again while a merge reads it (`aheadWait` in `rebuild` and `reset`, as `brushlight::sync`). (b) `install` hands the nav note the piece's bounds from its model (built in world space from the same polygons: the same floats), not built again from its faces. |
+| the waits | **Looked at, one fix tried and dropped (no gain).** With the commit down, the worst carve frame is a wait: the main thread stopping the pool's light work (`brushlight::sync`). Timed: the main thread wakes 0.01-0.17 ms after the slice returns, so it is the slice that takes long to stop, not the scheduler: 7 waits over 1 ms in a sweep of e1m1 (the bake's slices up to 3.0 ms, the relight's up to 3.3), 38 in vrstart's (bake up to 6.7, relight up to 4.9). Tried: the bake's luxel resumable between its lights, and the relight's slice looking at its stop between faces (`scratch/cf4/s3w_dropped.diff`; kit `scratch/carvefast4_s3w_dropped.diff`): wait worst 4.19, 2.15 -> 5.63, 3.30 ms (sweep), 6.12, 8.97 -> 6.42, 6.10 (vrstart): no gain, dropped. So the long stretch is neither; what is left unbroken in a slice is the bake's `beginFace` (`residualFor`: the face's fill, read and traced in one go) and `carveDelta`'s set-up for a face. The next step is a timer round those two, then making the one that shows resumable. |
+| 6, 4b, 1b | **Not reached** (the budget went on 3 and the waits). 4b's finding, for whoever takes it: a group's Box3D pieces are keyed by their planes (`planesKey`), and a chunk the cut does not touch is made again with the same planes, so an in-place update that matches old and new pieces by key would keep nearly all of a body's shapes (a cut's 170 removes and 331 makes are mostly such chunks), not just halve the work. |
+
+**Item 3, A B B A** (A = origin/next 9da02225db, B = s3):
+
+| sweep e1m1, 40 spheres | A | B | |
+|---|---|---|---|
+| main-thread carve work, sum | 521, 513 ms | 394, 404 ms | **-23%** (12.9 -> 10.0 ms a sphere) |
+| carve work in a frame: p99 | 2.42, 2.57 ms | 1.88, 1.83 ms | **-26%** |
+| carve work in a frame: worst | 3.57, 3.49 ms | 3.24, 3.22 ms | -9%: no longer the commit but a wait (3.3-4.3 ms in three later runs of B), or a merge commit 1.4 + a body 1.9: **the worst frame is not down until the waits are** |
+| ... cut (sum / worst frame) | 94.6 / 3.41, 95.3 / 3.49 | 54.4 / 1.30, 54.0 / 1.31 | **worst -62%** |
+| ... merge | 135 / 2.40, 138 / 2.43 | 77.0 / 1.42, 78.4 / 1.36 | **worst -43%** |
+| ... create | 13.8 / 1.38, 14.2 / 1.11 | 13.9 / 0.81, 13.1 / 0.98 | |
+| ... wait | 69.0 / 3.32, 60.9 / 3.22 | 44.1 / 2.58, 49.3 / 2.54 | varies run to run (worst 2.2-4.2 ms in later runs of B) |
+| those frames' CPU: p99 / worst | 4.22, 4.21 / 11.2, 10.5 ms | 3.70, 3.59 / 10.3, 9.95 ms | p99 -13% |
+| pool: group / total | - / 6399, 6279 ms | 160, 165 / 6291, 6453 ms | 95 merges, 1.7 ms each |
+| ten rockets: merge / cut / create (worst frame) | 2.35, 0.31 / 0.45, 0.50 / 2.15, 0.42 ms | 0.11, 0.10 / 0.31, 0.34 / 0.29, 0.35 ms | |
+| sweep vrstart: merge / cut (sum / worst) | 7.0 / 0.49, 6.3 / 0.38; 7.1 / 0.71, 6.0 / 0.61 | 4.8 / 0.23, 4.9 / 0.28; 4.5 / 0.34, 4.7 / 0.34 | its worst frames are the waits (6-14 ms either side) |
+
+The first half alone ((a), before the nav bounds): cut worst 3.34, 3.52 -> 1.73, 1.73 ms; merge 2.43, 2.55 -> 1.25,
+1.25; p99 2.43, 2.51 -> 2.01, 1.94.
+
+**Same result:** `vr_geomodx_test ahead on` ... `ahead` (the check: each model taken from the pool is also merged the
+plain way and compared, array by array; each installed piece's bounds from its model against its faces'): sweep e1m1
+95 models taken, 0 merged at the commit, 95 checked, 0 differed; 6681 bounds, 0 differed. worldrelight_test.sh runs
+it in its vrstart sweep.
+
+**What is left in the commit frame** (1.3 ms): the removes (0.4), the bakes queued for the installed pieces (0.2-0.4;
+they could go through the frame's requeue loop under a budget), cells and entity (0.2), the surfaces' copy and the
+group's entity. And outside it: the promote's last frame (1.7-1.9 ms: `geomod::stage`'s whole-map scans, and its
+show's group remake, which could take a model merged ahead the same way), the body (1.9 ms: 4b), the waits.
+
+**Quest estimate, updated.** The commit frame was the dropped frame of each commit (3.4-3.5 ms on the PC, 14-17 ms
+there); at 1.3-1.4 ms on the PC it is **5-7 ms on the Quest**: inside a 72 Hz frame's slack, 4 times a crater. The
+merge on the pool is 1.7 ms of one PC worker (7-9 ms of a Quest one) while the pieces' slots are written, and did not
+delay the hole on the PC (11 server frames either way). What is left for the headset, in order: the waits (the PC's
+3-7 ms are 12-30 ms there), the body's in-place update, the GLES band write.
