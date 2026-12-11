@@ -106,6 +106,19 @@ double           flashUntil   = 0.0;     // seat-shared: the window's
 constexpr double flashSeconds = 2.0;
 char             indicatorText[48]; // seat-shared: VR_VoiceNoteIndicator's
 
+// Silent microphones (a virtual device that is not streaming gives only zeros; notesilence). One note at a time.
+za::String noteDevice;          // seat-shared: the capture device actually opened ("a test tone" for the test source)
+bool       heardAny    = false; // seat-shared: any non-zero sample in the whole note
+bool       heardDevice = false; // seat-shared: ... from the device open now
+size_t     scanned     = 0;     // seat-shared: samples already looked at
+size_t     deviceStart = 0; // seat-shared: samples when the device now open was opened (its probe window starts here)
+bool autoSearch = false; // seat-shared: the default device was asked for: all-zero for ~1 s, the others are tried in order
+int searchNext = 0;      // seat-shared: the next device index to try
+bool silentWarn = false; // seat-shared: the "microphone is silent" warning is up (flat HUD and headset), refreshed while it lasts
+char             silentFlash[320];         // seat-shared: its text, and the end flash's ("Voice note SILENT ...")
+constexpr double silentWarnSeconds  = 2.0; // all zero this long into the note: the warning
+constexpr double silentProbeSeconds = 1.0; // all zero this long on the default device: try the next one
+
 SDL_AudioDeviceID meter            = 0; // the level meter's own capture device (wantMicLevel)
 int               meterRate        = wantedRate;
 double            meterUntil       = 0.0; // realtime it closes at, unless wanted again
@@ -165,6 +178,23 @@ constexpr float  meterSmooth = 0.06f; // seconds, the level's smoothing
         Con_Printf("VR notes: no microphone named like \"%s\"; using the default (vr_note_devices lists them)\n", wanted);
     }
     return nullptr;
+}
+
+// The name of SDL's default capture device, for the note's .txt and the warning (empty if the driver won't say).
+[[nodiscard]] za::String defaultDeviceName()
+{
+    char*         name = nullptr;
+    SDL_AudioSpec spec{};
+    za::String    result;
+    if (SDL_GetDefaultAudioInfo(&name, &spec, 1) == 0 && name)
+    {
+        result = name;
+    }
+    if (name)
+    {
+        SDL_free(name);
+    }
+    return result;
 }
 
 void writeLE(FILE* f, za::U32 v, int bytes)
@@ -444,7 +474,9 @@ void voicenotesStart(bool fromButton)
         want.channels = 1;
         want.samples  = 1024;
         name          = deviceName();
-        device        = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        autoSearch = !name && !(vr_note_device.string && vr_note_device.string[0]); // (never away from a named device)
+        searchNext = 0;
+        device     = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
         if (!device)
         {
             Con_Printf("VR notes: can't open the microphone (%s)\n", SDL_GetError());
@@ -457,6 +489,13 @@ void voicenotesStart(bool fromButton)
     }
     viaTone = tone;
     samples.clear();
+    heardAny = heardDevice = silentWarn = false;
+    scanned = deviceStart = 0;
+    noteDevice            = tone ? za::String{"a test tone"} : name ? za::String{name} : defaultDeviceName();
+    if (noteDevice.empty())
+    {
+        noteDevice = "the default microphone";
+    }
 
     za::String when;
     newBase(when);
@@ -471,11 +510,7 @@ void voicenotesStart(bool fromButton)
     shotPending  = true;
     shotFrames   = 0;
     flashText    = nullptr;
-    startMessage = va("VR notes: recording from %s (%s)\n",
-                      tone   ? "a test tone"
-                      : name ? name
-                             : "the default microphone",
-                      modeName());
+    startMessage = va("VR notes: recording from %s (%s)\n", noteDevice.cStr(), modeName());
 }
 
 // The note's screenshot taken (or given up on): the indicator may show, the "recording" line printed.
@@ -502,18 +537,93 @@ void take()
         for (int i = 0; i < n; i++, toneAt++)
         {
             const double phase = 2.0 * za::piDouble * vr_test_note_tone.value * static_cast<double>(toneAt) / rate;
-            samples.pushBack(static_cast<za::I16>(8192.0 * za::sin(phase)));
+            samples.pushBack(vr_test_note_silent.value != 0.f ? za::I16{0} : static_cast<za::I16>(8192.0 * za::sin(phase)));
         }
-        return;
     }
-    if (!device)
+    else if (device)
+    {
+        za::I16 buffer[4096];
+        for (Uint32 got; (got = SDL_DequeueAudio(device, buffer, sizeof(buffer))) > 0;)
+        {
+            samples.emplaceBackRange(buffer, got / sizeof(za::I16));
+        }
+    }
+    else
     {
         return;
     }
-    za::I16 buffer[4096];
-    for (Uint32 got; (got = SDL_DequeueAudio(device, buffer, sizeof(buffer))) > 0;)
+    for (; scanned < samples.size(); ++scanned)
     {
-        samples.emplaceBackRange(buffer, got / sizeof(za::I16));
+        if (samples[scanned] != 0)
+        {
+            heardAny = heardDevice = true;
+            scanned                = samples.size();
+            break;
+        }
+    }
+    const double seconds = static_cast<double>(samples.size()) / rate;
+    if (heardAny)
+    {
+        silentWarn = false; // (it came alive: the warning goes)
+        return;
+    }
+    // The default device reads all zero: try the others in order, keep the first that is not (never a device he named).
+    if (autoSearch && device && !heardDevice &&
+        static_cast<double>(samples.size() - deviceStart) / rate >= silentProbeSeconds)
+    {
+        SDL_CloseAudioDevice(device);
+        device                   = 0;
+        const int        count   = SDL_GetNumAudioDevices(1);
+        const za::String current = noteDevice;
+        const za::String def     = defaultDeviceName();
+        SDL_AudioSpec    want{}, have{};
+        want.freq     = wantedRate;
+        want.format   = AUDIO_S16SYS;
+        want.channels = 1;
+        want.samples  = 1024;
+        while (!device && searchNext < count)
+        {
+            const char* other = SDL_GetAudioDeviceName(searchNext++, 1);
+            if (!other || current == other || def == other)
+            {
+                continue;
+            }
+            device = SDL_OpenAudioDevice(other, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+            if (device)
+            {
+                Con_Printf("VR notes: microphone \"%s\" is silent; trying \"%s\"\n", noteDevice.cStr(), other);
+                noteDevice = other;
+                rate       = have.freq;
+                SDL_PauseAudioDevice(device, 0);
+            }
+        }
+        if (!device) // (none left, or none opens: the default again, and no more searching)
+        {
+            autoSearch = false;
+            device     = SDL_OpenAudioDevice(nullptr, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+            if (device)
+            {
+                rate = have.freq;
+                SDL_PauseAudioDevice(device, 0);
+            }
+            noteDevice = def.empty() ? za::String{"the default microphone"} : def;
+            Con_Printf("VR notes: no microphone gives sound; back on \"%s\"\n", noteDevice.cStr());
+        }
+        heardDevice = false;
+        deviceStart = samples.size();
+    }
+    if (seconds >= silentWarnSeconds)
+    {
+        if (!silentWarn)
+        {
+            Con_Printf("VR notes: microphone \"%s\" is silent (all zero samples) -- check vr_note_device\n",
+                       noteDevice.cStr());
+        }
+        silentWarn = true;
+        q_snprintf(silentFlash,
+                   sizeof(silentFlash),
+                   "Voice note: microphone %s is silent -- check vr_note_device",
+                   noteDevice.cStr());
     }
 }
 
@@ -546,6 +656,32 @@ void stop()
         return;
     }
     flashText = "Voice note saved";
+    {
+        // The note's .txt gets the device actually opened, and the silence if the whole note was zeros (the context was
+        // written at the note's start on the pool: waited for, then appended to).
+        pollFiles(true);
+        FILE* f = fopen((baseName + ".txt").cStr(), "ab");
+        if (f)
+        {
+            const za::String line = heardAny ? va("audio device: %s\n", noteDevice.cStr())
+                                             : va("audio device: %s\naudio: silent (all zero) from %s\n",
+                                                  noteDevice.cStr(),
+                                                  noteDevice.cStr());
+            fwrite(line.cStr(), 1, line.size(), f);
+            fclose(f);
+        }
+        if (!heardAny)
+        {
+            q_snprintf(silentFlash,
+                       sizeof(silentFlash),
+                       "Voice note SILENT: microphone %s gave only zeros -- check vr_note_device",
+                       noteDevice.cStr());
+            flashText = silentFlash;
+            Con_Printf("VR notes: the whole note is digital silence (microphone \"%s\"): check vr_note_device\n",
+                       noteDevice.cStr());
+        }
+        silentWarn = false;
+    }
     // Saved on the pool (a 3-minute note is 5.8 MB): its message when written (pollFiles).
     saveFile(baseName + ".wav",
              {},
@@ -750,6 +886,10 @@ void replayStats_f()
     {
         return nullptr;
     }
+    if (recording && silentWarn)
+    {
+        return silentFlash;
+    }
     if (recording)
     {
         const int seconds = static_cast<int>(
@@ -781,7 +921,10 @@ struct NoteTest
     za::String     oldBind; // the key's binding, put back after
     float          notes = 0.f, tone = 0.f;
     glm::vec3      origin{0.f};
-    int            ammo    = 0;
+    int            ammo       = 0;
+    bool           silent     = false; // vr_note_test silent: the source gives zeros (vr_test_note_silent)
+    float          keptSilent = 0.f;
+    bool           warned     = false; // the silence warning came up while recording
     bool           started = false, fired = false, moved = false, shownEarly = false, shownRec = false;
     za::String     base;
 };
@@ -809,6 +952,7 @@ void noteTestEnd()
     Key_SetBinding(noteTestKey, noteTest.oldBind.empty() ? nullptr : noteTest.oldBind.cStr());
     Cvar_SetValueQuick(&vr_notes, noteTest.notes);
     Cvar_SetValueQuick(&vr_test_note_tone, noteTest.tone);
+    Cvar_SetValueQuick(&vr_test_note_silent, noteTest.keptSilent);
     if (noteTest.menu && key_dest == key_menu)
     {
         M_ToggleMenu_f(); // (the main menu: closed)
@@ -847,7 +991,8 @@ void noteTestFrame()
         {
             t.shownRec = true;
         }
-        if (t.frames >= noteTestHold)
+        t.warned = t.warned || silentWarn;
+        if (t.frames >= (t.silent ? noteTestHold * 2 : noteTestHold))
         {
             Key_Event(noteTestKey, false);
             t.step   = 2;
@@ -884,14 +1029,20 @@ void noteTestFrame()
     tally.check(fileExists(t.base + ".wav", &wav) && wav > 44 + static_cast<long>(minSeconds * wantedRate * 2),
                 noteTestName,
                 "the .wav saved, longer than the shortest note");
+    tally.check(text.contains("\naudio device: a test tone\n"), noteTestName, "the .txt: the audio device opened");
+    tally.check(text.contains("\naudio: silent (all zero) from a test tone\n") == t.silent,
+                noteTestName,
+                t.silent ? "silent source: the .txt says audio: silent" : "a tone: the .txt has no silence line");
+    tally.check(t.warned == t.silent, noteTestName, t.silent ? "silent source: the warning came up" : "a tone: no warning");
     tally.check(!lastShot.empty() && fileExists(za::String{com_gamedir} + "/" + lastShot), noteTestName, "the screenshot saved");
     tally.check(!t.shownEarly, noteTestName, "no indicator before the screenshot was taken");
     if (!vr)
     {
         tally.check(t.shownRec, noteTestName, "flat: REC shown while recording");
-        tally.check(indicator() && !ZA_STRCMP(indicator(), "Voice note saved"),
+        tally.check(indicator() && (t.silent ? !ZA_STRNCMP(indicator(), "Voice note SILENT", 17)
+                                             : !ZA_STRCMP(indicator(), "Voice note saved")),
                     noteTestName,
-                    "flat: \"Voice note saved\" after");
+                    "flat: the confirmation after (\"saved\", or the silence said)");
     }
     noteTestEnd();
 }
@@ -910,8 +1061,11 @@ void noteTest_f()
         testkit::verdict(noteTestName, 0, 1);
         return;
     }
-    t         = NoteTest{};
-    t.menu    = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "menu");
+    t            = NoteTest{};
+    t.menu       = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "menu");
+    t.silent     = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "silent");
+    t.keptSilent = vr_test_note_silent.value;
+    Cvar_SetValueQuick(&vr_test_note_silent, t.silent ? 1.f : 0.f);
     t.notes   = vr_notes.value;
     t.tone    = vr_test_note_tone.value;
     t.oldBind = Key_Seat()->bindings[noteTestKey] ? Key_Seat()->bindings[noteTestKey] : "";
@@ -1012,6 +1166,14 @@ void frame()
         const glm::vec3 fwd = hands::forward(glm::vec3{0.f, s.headAngles.y, 0.f});
         const glm::vec3 at  = s.head + fwd * (0.7f * m2u) - glm::vec3{0.f, 0.f, 0.28f * m2u};
         text3d::queue(text, at, glm::vec3{0.f, s.headAngles.y, 0.f}, text3d::Align::Centre, 0.07f);
+        if (silentWarn)
+        {
+            text3d::queue(silentFlash,
+                          at - glm::vec3{0.f, 0.f, 0.06f * m2u},
+                          glm::vec3{0.f, s.headAngles.y, 0.f},
+                          text3d::Align::Centre,
+                          0.035f);
+        }
     }
 }
 
