@@ -84,7 +84,7 @@ inline constexpr Tunable vr_drill_bind_time{"vr_drill_bind_time", "0.35", tunabl
 inline constexpr Tunable vr_drill_reach{"vr_drill_reach", "2", tunableValue("2")};
 inline constexpr Tunable vr_drill_bore_rate{"vr_drill_bore_rate", "14", tunableValue("14")};
 inline constexpr Tunable vr_drill_bore_step{"vr_drill_bore_step", "3", tunableValue("3")};
-inline constexpr Tunable vr_drill_bore_scale{"vr_drill_bore_scale", "1", tunableValue("1")};
+inline constexpr Tunable vr_drill_bore_scale{"vr_drill_bore_scale", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_drill_spin_fps{"vr_drill_spin_fps", "60", tunableValue("60")};
 inline constexpr Tunable vr_drill_bore_shake{"vr_drill_bore_shake", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_drill_debris{"vr_drill_debris", "8", tunableValue("8")};

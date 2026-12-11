@@ -3914,7 +3914,7 @@ QVR_TUNABLE_SLIDER(vr_drill_bind_time, "Bind Time", 0.0f, 2.0f, 0.05f, "%.2f s",
 QVR_TUNABLE_SLIDER(vr_drill_reach, "Bite Reach", 0.0f, 16.0f, 0.5f, "%.1f units", 0.0f, 32.0f, "Units past the bit's tip a wall is ground (the tip pressed on it). (vr_drill_reach)")
 QVR_TUNABLE_SLIDER(vr_drill_bore_rate, "Bore Rate", 0.0f, 100.0f, 1.0f, "%.0f units/s", 0.0f, 200.0f, "Units a second the bit bores into a wall (vr_geomod on). (vr_drill_bore_rate)")
 QVR_TUNABLE_SLIDER(vr_drill_bore_step, "Bore Step", 1.0f, 16.0f, 0.5f, "%.1f units", 1.0f, 32.0f, "Each carve bores this much deeper (bigger: fewer, coarser carves). (vr_drill_bore_step)")
-QVR_TUNABLE_SLIDER(vr_drill_bore_scale, "Hole Scale", 0.5f, 4.0f, 0.1f, "%.1fx", 0.5f, 8.0f, "The holes' radius times the bit's steps' own (1: the bit's size, as the model has it, drawn). (vr_drill_bore_scale)")
+QVR_TUNABLE_SLIDER(vr_drill_bore_scale, "Hole Scale", 0.5f, 4.0f, 0.1f, "%.1fx", 0.5f, 8.0f, "The holes' radius times the bit's steps' own (1: the bit's size as drawn; 1.5: a little larger, for destruction). (vr_drill_bore_scale)")
 QVR_TUNABLE_SLIDER(vr_drill_spin_fps, "Spin Frames", 0.0f, 200.0f, 5.0f, "%.0f/s", 0.0f, 400.0f, "The bit's spin frames a second while the trigger runs it (12 frames a half turn). (vr_drill_spin_fps)")
 QVR_TUNABLE_SLIDER(vr_drill_bore_shake, "Bore Shake", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 8.0f, "The drill's shake in the hands times this while its bit grinds a wall. (vr_drill_bore_shake)")
 QVR_TUNABLE_SLIDER(vr_drill_debris, "Debris", 0.0f, 40.0f, 1.0f, "%.0f/s", 0.0f, 80.0f, "Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks). (vr_drill_debris)")

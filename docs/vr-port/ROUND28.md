@@ -3429,3 +3429,37 @@ vrstart's planks.
 - **After merging geomodslot (origin/next):** a full bore leaves 595 world pieces (575 merged), and the eye shot after the
   bore (scratch/drill_bore_eye.png) shows the wall round the hole not drawn (black) from 24 units; the drawn bit's
   check now meets solid 4.4 into the hole: drill_test vr 8/1 (that check). For the geomod owner.
+
+## geomodslot2: repeated small carves no longer spike black slabs across the wall (branch agent/geomodslot2, 2026-12-11)
+
+**What he saw.** With geomodslot merged into the drill, a full drill bore left 595 world pieces and the eye shot from
+24 units showed the wall round the hole black, worse than the old slot.
+
+**Origin/next too.** Not only the drill: any carve repeated at the same spot does it (geomodsmall's bores, 15 steps,
+on e1m1 and vrstart): 315 pieces refused as "outside the world's bounds" in one run, and more made that spike hundreds of
+units across the map (e1m1's drill hole: 29 pieces spanning 550 x 950 units).
+
+**Cause.** The same cylinder carved again from another point of its axis (the drill carves each step from where it
+was to where it is) has its facet planes rebuilt from the new end points: the same planes, rounded 1e-4 apart
+(`d 431.4089` and `431.4092`). `deform::clipKeepInside` cut on a 1e-6 tolerance, so the second carve split every hole
+wall piece along a plane 1e-4 from its own face: a slab 1e-4 thick, its polygons open (planes that nearly coincide do not
+close a brush), spiking out to the world's edge. Its bounds passed the volume test (an oblique slab's box is not thin),
+so it was kept: refused at `brushes::create` when it reached past 16384 units (a hole), made and drawn when it did not
+(the black spikes across the view: a face a thousand units long, a lightmap it cannot have). Each re-cut also shattered
+the wall round the hole again: the 595 pieces. geomodslot made it show: the old 1-unit rule had dropped most of these
+slabs (with the wall's face, the slot).
+
+**Fix.** `clipKeepInside` snaps: a plane within `deform::cutSnap` (1/256 unit) of a brush's side (grazing it, or past
+it by less) leaves it whole or empty, never a slab. And a cut's piece must lie within the chunk it was cut from
+(`hasVolumeWithin`, half a unit): a cut never grows a brush, so one past it is rounding, dropped, not drawn.
+
+**Numbers** (drill_test vr's e1m1 hole, 15 carves, 10.3 deep): pieces 595 -> 110 (bore scale 1) and 149 (scale 1.5,
+radius 3.7); refused 0; no piece spiking out of the reach; worst carve 3.7 ms (scale 1; 4.5-4.9 before), 5.7 ms (1.5).
+The hole draws as the wall round it, lit and fullbright (scratch/geomodslot2_eyeshots.png: the wall before | the bore on
+origin/next | fixed, scale 1 | fixed, scale 1.5).
+
+**Test.** geomodsmall's drills now bore 15 steps (vrstart at scale 1, e1m1 at radius 3.7, the scale 1.5 bit), and each
+bore checks no piece spikes 64 units out of its reach (counted before and after) and says its pieces.
+
+**Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
+in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
