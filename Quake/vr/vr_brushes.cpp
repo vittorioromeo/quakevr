@@ -1437,7 +1437,8 @@ void layOut(const Entry& e, LaidLight& out)
 {
     litFaces(e, out.faces);
     brushlight::layout(out.faces, out.maps);
-    brushlight::seed(out.faces,
+    brushlight::seed(cl.worldmodel, // (the main thread's, or the pool's while it waits in writeSlots)
+                     out.faces,
                      out.maps,
                      brushlight::styleLevels(),
                      static_cast<double>(vr_brush_shade.value),
@@ -1500,6 +1501,7 @@ struct LayJob
     za::Vector<LayItem>     items;
     brushlight::StyleLevels styles;
     double                  shade{0.0};
+    const qmodel_t*         world{nullptr}; // (the client's, taken at the post: modellight2)
     jobs::Future<void>      job;
     za::U32                 nextKey{0};
 };
@@ -1559,6 +1561,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
     brushlight::prepare();
     layJob.items.resize(lay.size());
     layJob.styles = brushlight::styleLevels();
+    layJob.world  = cl.worldmodel;
     layJob.shade  = static_cast<double>(vr_brush_shade.value);
     for (za::SizeT k = 0; k < lay.size(); ++k)
     {
@@ -1582,7 +1585,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
             {
                 LaidLight& out = layJob.items[k].laid;
                 brushlight::layout(out.faces, out.maps);
-                brushlight::seed(out.faces, out.maps, layJob.styles, layJob.shade, layJob.items[k].shade, out.texels);
+                brushlight::seed(layJob.world, out.faces, out.maps, layJob.styles, layJob.shade, layJob.items[k].shade, out.texels);
             }
         });
     });
