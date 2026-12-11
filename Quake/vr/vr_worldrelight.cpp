@@ -15,6 +15,7 @@
 #include "gl_model.h"
 #include "host.h"
 #include "vr_api_render.h"
+#include "vr_ambient.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
@@ -145,6 +146,7 @@ void dropAll()
     state.rebakeAfter.clear();
     state.world = nullptr;
     lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
+    ambient::gridRelightDrop();
 }
 // (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
 mem::Reset serverWorldReset{"world relight", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
@@ -434,6 +436,7 @@ void apply(int item, const za::Vector<float>& delta)
         s->samples[i] = state.samples[i];
     }
     state.stats.changed++;
+    ambient::gridRelit(item); // (modellight: the light probes round it gathered again, the models' light faded in too)
     state.stats.lastChangeAt    = realtime;
     state.stats.lastChangeFrame = host_framecount;
     const int texels            = R_WorldSurfaceLightmap(s, nullptr, nullptr, 0, r.rect);
@@ -512,8 +515,11 @@ namespace
 // The slices stopped and waited for: `how` stopFrame (the frame's own: the first slice's minimum luxels still done, so
 // the relight moves on when no worker was free) or stopNow (anything else, a carve's: no minimum, a luxel left between
 // its lights -- geomodperf4: a carve waited up to 12.7 ms on vrstart for the minimum run on the main thread).
+// modellight: the light grid's probes gathered again on the pool (ambient::gridRelightFrame) read the samples too:
+// stopped with these.
 void stopSlices(int how)
 {
+    ambient::gridRelightStop();
     if (state.running.empty())
     {
         return;
@@ -535,7 +541,25 @@ void sync()
     stopSlices(stopNow);
 }
 
+namespace
+{
+
+void frameBody();
+
+} // namespace
+
 void frame()
+{
+    frameBody();
+    // modellight: then the light grid's probes round the surfaces relit (their jobs wait while surfaces are queued or
+    // being lit: the samples they read stay as they are)
+    ambient::gridRelightFrame(!state.queue.empty() || !state.batches.empty());
+}
+
+namespace
+{
+
+void frameBody()
 {
     const double t0   = Sys_DoubleTime();
     double       mark = t0;
@@ -691,6 +715,8 @@ void frame()
     state.stats.frames++;
     state.stats.overBudget += state.stats.mainMsLast > 0.5 ? 1 : 0;
 }
+
+} // namespace
 
 const Stats& stats()
 {
@@ -871,6 +897,17 @@ void info_f()
         s.partMsWorst[2],
         s.partMsWorst[3],
         s.partMsWorst[4]);
+    const ambient::GridRelightStats& g = ambient::gridRelightStats();
+    Con_Printf(
+        "world relight: models' light probes gathered again: %d rounds, %d probes (%d changed), %d fading, pool "
+        "%.1f ms, main thread %.3f ms worst%s\n",
+        g.rounds,
+        g.probes,
+        g.changed,
+        g.fading,
+        g.poolMs,
+        g.mainMsWorst,
+        ambient::gridRelightIdle() ? "" : " (working)");
     if (Cmd_Argc() >= 7) // (geomoddraw: vr_brush_bake_world_info x y z nx ny nz -- the world face's light there)
     {
         const glm::vec3 p{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
@@ -891,6 +928,13 @@ void info_f()
                    shown.x,
                    shown.y,
                    shown.z);
+        // (modellight: what a model standing 24 units out from it is lit by, the light grid's probes)
+        glm::vec3 model{-1.f};
+        if (!ambient::gridOn() || !ambient::gridLightAt(p + n * 24.f, model))
+        {
+            model = glm::vec3{-1.f};
+        }
+        Con_Printf("world relight model light %.0f %.0f %.0f: %.1f %.1f %.1f\n", p.x, p.y, p.z, model.x, model.y, model.z);
     }
 }
 

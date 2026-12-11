@@ -3,7 +3,10 @@
 # (geomodlights, 2026-12-11; vr_lightfixtures.cpp; the self-test's phases: vr_lightfixtures_test.cpp), headless on e1m1,
 # one run:
 #   find     a light held by a fixture and a surface it lights, away from the fixture;
+#   models before  (modellight) a monster in the lamp's pool of light; its light, the view model's and your own entity's;
+#            (light styles held at their averages, r_flatlightstyles 1, until models: a flickering light near the lamp)
 #   blast    the fixture blasted until the light is out;
+#   models   (modellight) the models darker as the wall is, none before the wall's lightmap changed;
 #   check    the surface's light its compiled light less the lights out's compiled share (15%), shown, <= 0.5 ms a frame
 #            (screenshots before and after: out.png);
 #   loaded   saved and loaded: the light out again, the same light (and hash);
@@ -19,7 +22,7 @@
 AGENT=$1; OUT=${2:-lightfixtures.png}; PERF=$3; ROUNDS=${4:-2}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_lightfixtures_test
-S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T view;wait5;screenshot;$T blast;$T check;$T view;wait5;screenshot"
+S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;map e1m1;wait15;god;notarget;$T find;$T view;wait5;r_flatlightstyles 1;$T models before;screenshot;$T blast;$T models;$T models verify;r_flatlightstyles 0;$T check;$T view;wait5;screenshot"
 S="$S;save qvr_lightfixtures;load qvr_lightfixtures;wait15;$T loaded;$T minlight"
 ABBA=""
 for ((r = 0; r < ROUNDS; r++)); do ABBA="$ABBA;$T again noskip;$T again skip;$T again skip;$T again noskip"; done
@@ -35,7 +38,10 @@ log=$(bash $KIT/run.sh "${EXTRA[@]}" $AGENT -Script "$S" -Filter "^lightfixtures
 	-QuitOn "lightfixtures: done|^Host_Error:" -Timeout 900 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^lightfixtures: \|FAIL"
 expect_verdict "$log" "lightfixtures_find" "a light held by a fixture, lighting a surface away from it"
+expect_verdict "$log" "lightfixtures_models_before" "a monster under the light, lit by the light grid"
 expect_verdict "$log" "lightfixtures_blast" "the fixture blasted: its light out"
+expect_verdict "$log" "lightfixtures_models" "the models near the light darker as the wall, not before it"
+expect_verdict "$log" "lightfixtures_models_verify" "the models lit as by a grid built anew from the relit world"
 expect_verdict "$log" "lightfixtures_check" "the surface darker by the expected factor, shown, <= 0.5 ms a frame"
 expect_verdict "$log" "lightfixtures_loaded" "saved and loaded: the light out, the same light"
 expect_verdict "$log" "lightfixtures_minlight" "a map minimum: the relit surface held at it"

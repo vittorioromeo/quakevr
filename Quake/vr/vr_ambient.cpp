@@ -26,6 +26,7 @@
 #include "vr_main.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_misc_m.hpp"
+#include "tunables/vr_tunables_misc_b.hpp"
 #include "vr_aliasprep.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_mem.hpp"
@@ -42,6 +43,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -554,6 +556,7 @@ constexpr float GRID_POWER = 2.5f;
 
 constexpr unsigned GRID_CACHE_VERSION = 3u;  // a build's: bumped when gridProbe's values change
 constexpr double   GRID_CACHE_SECONDS = 0.1; // a grid that took this long is kept on disk (the smaller read no faster)
+bool gridBuildNoCache = false; // seat-shared: modellight's check (gridRelightVerify): a grid built from the relit samples, no file read or written
 bool writeEveryGrid = false; // seat-shared: the shipped cache's writer (one game folder); setWriteEveryGrid: every grid
                              // kept, however quick (the shipped cache's)
 constexpr float GRID_AIR       = 256.f; // a probe has a surface within this straight below it
@@ -832,7 +835,9 @@ void gridGlow(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& ou
 // first), then its lit liquids' (gridGlow). The sky is brighter than the walls round it, on the cube as in shade(), but
 // it isn't baked light: what lights the model (`level`) takes it as the rest of the surfaces, as it does the rays that
 // hit nothing or lava (whose light is its own entry).
-void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& out, unsigned& cellValue)
+// A probe's light styles' entries (its first ones; the lit liquids' follow: gridGlow), appended to `out`: their count.
+// Reads the world's samples (any thread: modellight's gathering again, gridRelight, runs on the pool).
+int gridProbeStyles(const glm::vec3& p, za::Vector<GridEntry>& out)
 {
     const Rays&   r = rays();
     Hit           hits[NUM_RAYS];
@@ -889,7 +894,6 @@ void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& o
     { return glm::pow(glm::max(c, glm::vec3{0.f}) / 128.f, glm::vec3{GRID_POWER}); };
     const auto spread = [](const glm::vec3& c) { return glm::pow(c, glm::vec3{1.f / GRID_POWER}) * 128.f; };
 
-    const unsigned first = static_cast<unsigned>(out.size());
     for (int s = 0; s < numStyles; s++)
     {
         const glm::vec3 mean     = surfaces ? sum[s] / static_cast<float>(surfaces) : glm::vec3{s == 0 ? 96.f : 0.f};
@@ -954,7 +958,13 @@ void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& o
         }
         out.pushBack(entry);
     }
-    int entries = numStyles;
+    return numStyles;
+}
+
+void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& out, unsigned& cellValue)
+{
+    const unsigned first   = static_cast<unsigned>(out.size());
+    int            entries = gridProbeStyles(p, out);
     gridGlow(p, x, y, z, out, entries);
     cellValue = first | (static_cast<unsigned>(entries - 1) << GRID_COUNT_SHIFT);
 }
@@ -1038,9 +1048,12 @@ void gridFinish(double start)
     return za::clamp(vr_model_light_grid_cell.value, 16.f, 256.f);
 }
 
+void gridRelightClear();
+
 // The grid of the current map: built when it loads, on the job threads (there are no rays left to trace after this).
 void gridBuild()
 {
+    gridRelightClear(); // (modellight: its jobs read the grid's lattice; the new grid reads the samples as they are)
     const double start = Sys_DoubleTime();
     // The last build's, kept aside: the same map loaded again (a restart, a level change back) reuses them below when its
     // key (the disk cache's: the lightmaps, the planes, the settings) is the same (archive/ROUND24.md, "Tracy session 11-07").
@@ -1098,7 +1111,8 @@ void gridBuild()
     const za::String cacheBuild = diskcache::buildOf(&GRID_CACHE_VERSION, 1);
     za::Vector<char> cached;
     unsigned         cachedCells = 0u, cachedEntries = 0u;
-    const bool       hit = diskcache::read(diskcache::Product::LightGrid,
+    const bool       hit = !gridBuildNoCache &&
+                           diskcache::read(diskcache::Product::LightGrid,
                                            cacheBuild.cStr(),
                                            cacheKey,
                                            "mlg",
@@ -1244,7 +1258,7 @@ void gridBuild()
 
     const za::SizeT cellBytes  = grid.cells.size() * sizeof(unsigned);
     const za::SizeT entryBytes = grid.entries.size() * sizeof(GridEntry);
-    if (Sys_DoubleTime() - start >= GRID_CACHE_SECONDS || writeEveryGrid)
+    if (!gridBuildNoCache && (Sys_DoubleTime() - start >= GRID_CACHE_SECONDS || writeEveryGrid))
     {
         za::Vector<char> bytes;
         bytes.resize(cellBytes + entryBytes);
@@ -1272,6 +1286,318 @@ void gridBuild()
         gridBuild(); // (on switching the setting on or moving vr_model_light_grid_near or _cell: a map's load has built it otherwise)
     }
     return grid.probes != 0;
+}
+
+// modellight: the probes round a world surface the game relit (vr_worldrelight.cpp apply: a crater's light, a light
+// out) gathered again from its new samples, so that models follow the walls (the grid was the map's compiled light
+// until then: a monster under a lamp blasted out stayed lit). Which probes: those within
+// vr_model_light_grid_relight_reach of a changed surface's box, in front of its plane, nearest the view first. A round:
+// the surfaces changed meanwhile made into its probes (a few at a time on the main thread), then their styles' entries
+// gathered on the pool (vr_brush_bake_workers jobs of vr_brush_bake_ms a frame, as the relight's own; the lit liquids'
+// entries kept: no sample of theirs changes), each handed over and faded from what it read to its new light over
+// vr_brush_bake_world_fade (the walls' fade; begun when its surfaces' new light was, at most half a fade back, so the
+// model goes with the wall and never ahead of it). The pool's jobs run only while the relight has nothing queued or
+// running (the samples stay as they are); a surface changed during a round sends the round's probes round again, so
+// every probe ends gathered from the last samples, whatever the timing (every side the same light). Nothing runs when
+// nothing was relit.
+struct GridFade
+{
+    za::Vector<GridEntry> from,
+        to; // its styles' entries (grid.entries from the cell's first): what it read, what it reads at the end
+    double start{0.0}; // realtime
+};
+
+struct GridRelight
+{
+    za::Vector<int>                   surfaces;        // relit world surfaces (worldmodel items) for the next round
+    za::SizeT                         expanded{0};     // ... those made into `work` so far
+    double                            surfacesAt{0.0}; // ... the latest one's change (realtime)
+    za::Vector<za::U32>               carry;           // probe cells of an interrupted round, in the next one
+    za::Vector<za::U8>                marked;          // per grid cell: in `work` (the round being made)
+    za::Vector<za::U32>               work;            // the round's probe cells
+    za::Vector<za::Vector<GridEntry>> results;         // ... each one's styles' entries (the pool's)
+    bool                              ready{false};    // the round made: its probes gathered
+    double                            roundAt{0.0};    // ... its surfaces' latest change
+    za::SizeT                         handed{0};       // ... those handed over
+    za::Atomic<int>                   next{0}, stop{0};
+    za::Vector<jobs::Future<double>>  running;
+    ankerl::unordered_dense::map<za::U32, GridFade> fades; // by probe cell
+    za::Vector<za::U32>                             gone;  // (gridRelightFades' scratch)
+    unsigned                  revision{0}; // bumped when grid.entries change (gridReadKey: the models read again)
+    ambient::GridRelightStats stats;
+};
+GridRelight relight; // seat-shared: the one world's grid
+
+[[nodiscard]] bool gridRelightLive()
+{
+    return vr_model_light_grid.value != 0.f && cl.worldmodel && grid.world == cl.worldmodel &&
+           grid.generation == worldGeneration() && grid.probes != 0;
+}
+
+// A worker's share of the round (any thread): the next probes in turn until `ms` or a stop; its milliseconds.
+double gridRelightWork(double ms)
+{
+    const double t0    = Sys_DoubleTime();
+    const double until = t0 + ms * 0.001;
+    const int    n     = static_cast<int>(relight.work.size());
+    while (relight.stop.loadRelaxed() == 0)
+    {
+        const int i = relight.next.fetchAddRelaxed(1);
+        if (i >= n)
+        {
+            break;
+        }
+        const za::U32 cell = relight.work[static_cast<za::SizeT>(i)];
+        const za::U32 sx   = static_cast<za::U32>(grid.size[0]);
+        const za::U32 sxy  = sx * static_cast<za::U32>(grid.size[1]);
+        auto&         out  = relight.results[static_cast<za::SizeT>(i)];
+        const int     x    = static_cast<int>(cell % sx);
+        const int     y    = static_cast<int>((cell % sxy) / sx);
+        const int     z    = static_cast<int>(cell / sxy);
+        out.clear();
+        (void)gridProbeStyles(grid.point(x, y, z), out);
+        if (Sys_DoubleTime() >= until)
+        {
+            break;
+        }
+    }
+    return (Sys_DoubleTime() - t0) * 1000.0;
+}
+
+// The round's probe cells: the surfaces' (and the interrupted round's) until `until`; true once all are in.
+bool gridRelightExpand(double until)
+{
+    GridRelight& g = relight;
+    if (g.marked.size() != grid.cells.size())
+    {
+        g.marked.assign(grid.cells.size(), 0);
+    }
+    const auto add = [](za::U32 c)
+    {
+        if (!relight.marked[c])
+        {
+            relight.marked[c] = 1;
+            relight.work.pushBack(c);
+        }
+    };
+    for (const za::U32 c : g.carry)
+    {
+        add(c);
+    }
+    g.carry.clear();
+    const float reach = za::clamp(vr_model_light_grid_relight_reach.value, 0.f, RAY_LENGTH);
+    while (g.expanded < g.surfaces.size())
+    {
+        const int         item = g.surfaces[g.expanded++];
+        const msurface_t& s    = cl.worldmodel->surfaces[cl.worldmodel->firstmodelsurface + item];
+        const mplane_t*   pl   = s.plane;
+        const float       side = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
+        const glm::vec3   n    = glm::vec3{pl->normal[0], pl->normal[1], pl->normal[2]} * side;
+        const float       dist = pl->dist * side;
+        int               lo[3], hi[3];
+        for (int k = 0; k < 3; k++)
+        {
+            lo[k] = za::max(static_cast<int>(glm::ceil((s.mins[k] - reach - grid.origin[k]) / grid.cell)), 0);
+            hi[k] = za::min(static_cast<int>(glm::floor((s.maxs[k] + reach - grid.origin[k]) / grid.cell)),
+                            grid.size[k] - 1);
+        }
+        for (int z = lo[2]; z <= hi[2]; z++)
+        {
+            for (int y = lo[1]; y <= hi[1]; y++)
+            {
+                for (int x = lo[0]; x <= hi[0]; x++)
+                {
+                    const za::SizeT c = grid.index(x, y, z);
+                    if ((grid.cells[c] & GRID_FIRST) != GRID_FIRST && !g.marked[c] &&
+                        glm::dot(n, grid.point(x, y, z)) - dist > 0.f)
+                    {
+                        add(static_cast<za::U32>(c));
+                    }
+                }
+            }
+        }
+        if (Sys_DoubleTime() >= until && g.expanded < g.surfaces.size())
+        {
+            return false;
+        }
+    }
+    for (const za::U32 c : g.work)
+    {
+        g.marked[c] = 0;
+    }
+    // (nearest the view first: what is in sight follows first; the order changes when, never what)
+    const glm::vec3 view = geom::vec(r_refdef.vieworg);
+    za::quickSort(g.work.begin(),
+                  g.work.end(),
+                  [&view](za::U32 a, za::U32 b)
+    {
+        const za::U32 sx  = static_cast<za::U32>(grid.size[0]);
+        const za::U32 sxy = sx * static_cast<za::U32>(grid.size[1]);
+        const auto    at  = [&](za::U32 c)
+        { return grid.point(static_cast<int>(c % sx), static_cast<int>((c % sxy) / sx), static_cast<int>(c / sxy)); };
+        const float da = glm::distance(at(a), view), db = glm::distance(at(b), view);
+        return da < db || (da == db && a < b);
+    });
+    g.results.clear();
+    g.results.resize(g.work.size());
+    g.roundAt = g.surfacesAt;
+    g.surfaces.clear();
+    g.expanded = 0;
+    g.handed   = 0;
+    g.next.storeRelaxed(0);
+    g.ready = true;
+    g.stats.rounds++;
+    g.stats.roundProbes = static_cast<int>(g.work.size());
+    return true;
+}
+
+// Probe `cell` gathered again (`styles`: its styles' entries): faded to them from what it reads now.
+void gridRelightHandOver(za::U32 cell, const za::Vector<GridEntry>& styles)
+{
+    GridRelight&     g     = relight;
+    const unsigned   value = grid.cells[cell];
+    const unsigned   first = value & GRID_FIRST;
+    const unsigned   count = ((value >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) + 1u;
+    const GridEntry* e     = &grid.entries[first];
+    unsigned         had   = 0; // its styles' entries now (the lit liquids' follow)
+    while (had < count && !(e[had].style & GRID_GLOW))
+    {
+        had++;
+    }
+    g.stats.probes++;
+    if (styles.size() == had)
+    {
+        bool same = true;
+        for (unsigned k = 0; k < had && same; k++)
+        {
+            same = ZA_MEMCMP(&e[k], &styles[k], sizeof(GridEntry)) == 0;
+        }
+        const auto it = g.fades.find(cell);
+        if (same && it == g.fades.end())
+        {
+            return;
+        }
+        if (it != g.fades.end() && it->second.to.size() == styles.size() && !same)
+        {
+            bool sameEnd = true;
+            for (unsigned k = 0; k < had && sameEnd; k++)
+            {
+                sameEnd = ZA_MEMCMP(&it->second.to[k], &styles[k], sizeof(GridEntry)) == 0;
+            }
+            if (sameEnd)
+            {
+                return; // (fading to it already)
+            }
+        }
+        g.stats.changed++;
+        GridFade& f = g.fades[cell];
+        f.from.clear();
+        for (unsigned k = 0; k < had; k++)
+        {
+            f.from.pushBack(e[k]);
+        }
+        f.to = styles;
+        f.start = za::max(g.roundAt, realtime - 0.5 * za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0));
+        return;
+    }
+    // (another set of styles: never from a relight, its traces the compiled world's; in at once, at the list's end)
+    const za::SizeT at    = grid.entries.size();
+    const unsigned  total = static_cast<unsigned>(styles.size()) + (count - had);
+    if (styles.empty() || total - 1u > GRID_COUNT_MASK || at + total >= GRID_FIRST)
+    {
+        return;
+    }
+    for (const GridEntry& s : styles)
+    {
+        grid.entries.pushBack(s);
+    }
+    for (unsigned k = had; k < count; k++)
+    {
+        const GridEntry glow = grid.entries[first + k]; // (a copy: the list may have moved)
+        grid.entries.pushBack(glow);
+    }
+    grid.cells[cell] = (value & GRID_CLEAR) | static_cast<unsigned>(at) | ((total - 1u) << GRID_COUNT_SHIFT);
+    g.fades.erase(cell);
+    g.stats.changed++;
+    g.revision++;
+    grid.builtKey = 0ull;
+}
+
+// The pool's jobs stopped and waited for (their milliseconds counted).
+void gridRelightStopJobs()
+{
+    GridRelight& g = relight;
+    if (g.running.empty())
+    {
+        return;
+    }
+    g.stop.storeRelaxed(1);
+    for (jobs::Future<double>& f : g.running)
+    {
+        g.stats.poolMs += f.get();
+    }
+    g.running.clear();
+    g.stop.storeRelaxed(0);
+}
+
+// Everything dropped (another grid, another world): the entries as they are.
+void gridRelightClear()
+{
+    gridRelightStopJobs();
+    GridRelight& g = relight;
+    g.surfaces.clear();
+    g.expanded = 0;
+    g.carry.clear();
+    g.marked.clear();
+    g.work.clear();
+    g.results.clear();
+    g.ready  = false;
+    g.handed = 0;
+    g.fades.clear();
+    g.revision++;
+}
+
+// The fades a frame: each probe's styles' entries at their step (from -> to); those ended dropped.
+void gridRelightFades()
+{
+    GridRelight& g = relight;
+    if (g.fades.empty())
+    {
+        return;
+    }
+    const double fade = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
+    g.gone.clear();
+    for (auto& [cell, f] : g.fades)
+    {
+        const double t = fade > 0.0 ? za::clamp((realtime - f.start) / fade, 0.0, 1.0) : 1.0;
+        GridEntry*   e = &grid.entries[grid.cells[cell] & GRID_FIRST];
+        const float  a = static_cast<float>(t);
+        for (za::SizeT k = 0; k < f.to.size(); k++)
+        {
+            e[k].style = f.to[k].style;
+            for (int c = 0; c < 3; c++)
+            {
+                e[k].level[c] = static_cast<unsigned short>(
+                    glm::mix(static_cast<float>(f.from[k].level[c]), static_cast<float>(f.to[k].level[c]), a) + 0.5f);
+                for (int s = 0; s < 6; s++)
+                {
+                    e[k].faces[s][c] = static_cast<unsigned short>(
+                        glm::mix(static_cast<float>(f.from[k].faces[s][c]), static_cast<float>(f.to[k].faces[s][c]), a) +
+                        0.5f);
+                }
+            }
+        }
+        if (t >= 1.0)
+        {
+            g.gone.pushBack(cell);
+        }
+    }
+    for (const za::U32 cell : g.gone)
+    {
+        g.fades.erase(cell);
+    }
+    g.revision++;
+    grid.builtKey = 0ull; // (no longer the compiled light's: a load of the same map builds it again)
 }
 
 // The light of a grid's probes at their styles' current values.
@@ -1449,8 +1775,9 @@ struct GridCached
 ankerl::unordered_dense::map<const entity_t*, GridCached> gridCache;
 
 // questopt5-9: what an unstyled grid read depends on besides its spot and the corners seen (gridRead): light style 0's
-// value, the lit liquids' knobs and the intensity, as one key, taken once a frame (as gridLight reads once a frame). (A
-// read of other styles is made each frame: Ironwail lerps the styles, so they move every frame.)
+// value, the lit liquids' knobs, the intensity and the probes' revision (modellight), as one key, taken once a frame
+// (as gridLight reads once a frame). (A read of other styles is made each frame: Ironwail lerps the styles, so they
+// move every frame.)
 unsigned gridReadKeyValue = 0u; // seat-shared: the frame's light styles, one world
 int      gridReadKeyFrame = -1; // seat-shared: the host frame it was taken in
 int      gridAgainChecked = 0;  // seat-shared: r_perf_off 4096's reads compared (vr_model_light_grid_check prints them)
@@ -1472,6 +1799,7 @@ int      gridAgainBad     = 0;  // seat-shared: and those that differed
         }
         unsigned bits;
         ZA_MEMCPY(&bits, &vr_model_light_grid_intensity.value, sizeof(bits));
+        h                = (h ^ relight.revision) * 16777619u; // (modellight: the probes gathered again, fading)
         gridReadKeyValue = (h ^ bits) * 16777619u;
         gridReadKeyFrame = host_framecount;
     }
@@ -2879,8 +3207,165 @@ void ambient::prepareGrid()
     }
 }
 
+void ambient::gridRelit(int item)
+{
+    GridRelight& g = relight;
+    if (!gridRelightLive() || vr_model_light_grid_relight_reach.value <= 0.f || item < 0 ||
+        item >= cl.worldmodel->nummodelsurfaces)
+    {
+        return;
+    }
+    g.surfaces.pushBack(item);
+    g.surfacesAt = realtime;
+    if (g.ready) // (its samples changed under the round: its probes again in the next, gathered from these)
+    {
+        for (const za::U32 c : g.work)
+        {
+            g.carry.pushBack(c);
+        }
+        g.work.clear();
+        g.results.clear();
+        g.ready  = false;
+        g.handed = 0;
+        g.stats.interrupted++;
+    }
+}
+
+void ambient::gridRelightStop()
+{
+    gridRelightStopJobs();
+}
+
+void ambient::gridRelightDrop()
+{
+    gridRelightClear();
+}
+
+void ambient::gridRelightFrame(bool relightBusy)
+{
+    GridRelight& g = relight;
+    gridRelightStopJobs();
+    if (g.surfaces.empty() && g.carry.empty() && !g.ready && g.fades.empty())
+    {
+        return; // (nothing relit: no cost)
+    }
+    if (!gridRelightLive())
+    {
+        gridRelightClear();
+        return;
+    }
+    const double t0   = Sys_DoubleTime();
+    double       mark = t0;
+    const auto   part = [&mark](int k)
+    {
+        const double t               = Sys_DoubleTime();
+        relight.stats.partMsWorst[k] = za::max(relight.stats.partMsWorst[k], (t - mark) * 1000.0);
+        mark                         = t;
+    };
+    if (g.ready)
+    {
+        const za::SizeT done = za::min(static_cast<za::SizeT>(za::max(g.next.loadRelaxed(), 0)), g.work.size());
+        for (za::SizeT i = g.handed; i < done; i++)
+        {
+            gridRelightHandOver(g.work[i], g.results[i]);
+        }
+        g.handed = done;
+        if (g.handed == g.work.size())
+        {
+            g.work.clear();
+            g.results.clear();
+            g.ready           = false;
+            g.stats.doneFrame = host_framecount;
+        }
+    }
+    part(0);
+    gridRelightFades();
+    part(1);
+    if (!g.ready && (!g.surfaces.empty() || !g.carry.empty()))
+    {
+        (void)gridRelightExpand(t0 + 0.25e-3); // (a few surfaces a frame: a light out changes hundreds)
+    }
+    part(2);
+    if (g.ready && !relightBusy && g.handed < g.work.size())
+    {
+        const int    workers = za::max(static_cast<int>(vr_brush_bake_workers.value), 1);
+        const double ms      = za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1);
+        for (int k = 0; k < workers; k++)
+        {
+            g.running.pushBack(jobs::async([ms] { return gridRelightWork(ms); }));
+        }
+    }
+    part(3);
+    const double mainMs = (Sys_DoubleTime() - t0) * 1000.0;
+    g.stats.mainMsWorst = za::max(g.stats.mainMsWorst, mainMs);
+    g.stats.fading      = static_cast<int>(g.fades.size());
+}
+
+bool ambient::gridRelightIdle()
+{
+    const GridRelight& g = relight;
+    return g.surfaces.empty() && g.carry.empty() && !g.ready && g.fades.empty();
+}
+
+const ambient::GridRelightStats& ambient::gridRelightStats()
+{
+    relight.stats.fading = static_cast<int>(relight.fades.size());
+    return relight.stats;
+}
+
+void ambient::gridRelightResetStats()
+{
+    relight.stats = GridRelightStats{};
+}
+
+ambient::GridRelightCheck ambient::gridRelightVerify()
+{
+    GridRelightCheck out;
+    if (!gridOn())
+    {
+        return out;
+    }
+    const za::Vector<unsigned>  cells   = grid.cells;
+    const za::Vector<GridEntry> entries = grid.entries;
+    gridBuildNoCache                    = true;
+    gridBuild();
+    gridBuildNoCache = false;
+    if (grid.cells.size() != cells.size())
+    {
+        return out;
+    }
+    out.ok = true;
+    for (za::SizeT i = 0; i < cells.size(); i++)
+    {
+        const unsigned a = cells[i], b = grid.cells[i];
+        if ((a & GRID_FIRST) == GRID_FIRST || (b & GRID_FIRST) == GRID_FIRST)
+        {
+            continue;
+        }
+        const GridEntry* ea = &entries[a & GRID_FIRST];
+        const GridEntry* eb = &grid.entries[b & GRID_FIRST];
+        const unsigned   na = ((a >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) + 1u;
+        const unsigned   nb = ((b >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) + 1u;
+        out.probes++;
+        float worst = na == nb ? 0.f : 2.f;
+        for (unsigned k = 0; k < za::min(na, nb); k++)
+        {
+            for (int c = 0; c < 3; c++)
+            {
+                const float va = static_cast<float>(ea[k].level[c]), vb = static_cast<float>(eb[k].level[c]);
+                // (a lightmap unit, or 2% of it)
+                worst = za::max(worst, glm::abs(va - vb) / za::max(0.02f * vb, GRID_FIXED));
+            }
+        }
+        out.differ += worst > 1.f ? 1 : 0;
+        out.exact += worst == 0.f ? 1 : 0;
+    }
+    return out;
+}
+
 void ambient::onGameDirChanged()
 {
+    gridRelightClear();
     gridCache.clear();
     gridEviction        = {};
     gridCacheWorld      = nullptr;

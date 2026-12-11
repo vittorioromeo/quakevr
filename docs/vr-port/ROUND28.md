@@ -4051,6 +4051,51 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+## modellight: models follow the relit world (a lamp blasted out, a crater's light), faded with the walls (branch agent/modellight, 2026-12-11)
+
+His report: the relighting after a light fixture is destroyed works for the level geometry, but models still look lit
+by the pre-destruction lightmap.
+
+- **Cause.** Models (monsters, items, gibs, ragdolls, your view model, hands and body) are lit by the model light grid
+  (vr_ambient.cpp, "The light grid"; `vr_model_light_grid` 1, the default): probes on a 32-unit lattice, each 26 rays
+  gathering the lightmaps round it, built once at the map's load (or read from the disk cache). The world relight
+  (vr_worldrelight.cpp apply) writes the relit samples to `surf->samples` (and fades the lightmap texture), so
+  R_LightPoint (the fallback with the grid off, or no probe in sight) already read the new light; but no probe was
+  ever gathered again, so with the grid on every model kept the compiled light. The same for a crater's relight.
+- **Fix (vr_ambient.cpp, "modellight").** Each surface apply() changes (`ambient::gridRelit`) queues the probes within
+  `vr_model_light_grid_relight_reach` (tunable, 256) of its box, in front of its plane. A round: those surfaces made
+  into their probe cells on the main thread (0.25 ms a frame at most), sorted nearest the view first; then their light
+  styles' entries gathered again on the pool (`gridProbeStyles`, gridProbe's own code split out: the same values a
+  build gives; the lit liquids' entries kept), `vr_brush_bake_workers` jobs of `vr_brush_bake_ms` a frame, only while
+  the relight has nothing queued or running (so the samples they read never change under them; a surface changed
+  during a round sends the round's probes round again: every probe ends gathered from the last samples on every side,
+  whatever the timing). Each probe gathered is handed over and its entries faded from what it read to its new light
+  over `vr_brush_bake_world_fade` (the walls' fade), begun when its surfaces' light was (at most half a fade back): a
+  model never changes before the wall does. The probes' revision is in the grid's read key, so a model standing still
+  reads again while they fade. Nothing runs when nothing was relit (one empty check a frame). A grid built again
+  (another map, a setting) drops it all; a grid changed this way is never reused as the compiled one on a reload.
+  `vr_brush_bake_world_info` prints the probes' rounds and times, and with a point the light a model there reads.
+- **Numbers (e1m1, the lightfixtures case, PC, fixed frames):** one round of 1776 probes, 1211 changed, 17 ms of pool
+  time (~10 us a probe), handed over 6 frames after the wall's lightmap began to fade, faded with it; main thread worst
+  0.30-0.36 ms (the round's making). A grid built anew afterwards from the relit samples: 26713 probes, 0 differ by over a
+  lightmap unit and 2% (the reach covers every probe that changed), the models' light the same to the tenth.
+- **What he sees:** the wall's factor is 0.33 (156 -> 51); a monster in the lamp's pool goes 258 -> 182 (0.71), the view
+  model and your body 0.73 / 0.72. Not 0.33: a model is lit by everything round it (floor, ceiling, far walls the lamp
+  never lit) and a grid built from scratch on the relit world gives the same. Eye shots before | after (GL and the ES
+  profile): `scratch/modellight_eye.png`, `scratch/modellight_eye_gles.png` (the monster's patch 11.7 -> 5.2 mean).
+- **MP:** each side relights its own world and gathers its own probes; `mp_geomodlights` now checks that a model in
+  front of the relit surface on remote B goes darker as on the host (305 -> 200.3, host 199.7).
+- **Tests:** lightfixtures_test 9/0 (new phases `models before`, `models`, `models verify`: a monster moved into the
+  lamp's pool and frozen, your view model and your entity; each darker, none changed before the wall's lightmap did,
+  and each as a grid built anew gives; light styles held at their averages for these, a flickering light reaches the
+  spot), worldrelight 8/0, geomodrender 29/0, geomodsave 37/0 (one run 36/1 on geomodx_savehidden, passed again),
+  tunables_test PASS, mp_geomodlights 12/0, gles_render 16/5 (the known 5), xplat_hash_check PC (against this tree's
+  earlier pc log) 6/0, release check.
+- **Left:** R_LightPoint's fallback (grid off, or a point with no probe in sight) follows the samples at once, not
+  faded. Probes are gathered through the compiled world: a crater opening a line of sight doesn't change which surfaces
+  a probe sees (only their light). A whole-map relight (every lamp out) waits for the relight to finish before its
+  probes are gathered.
+
 
 ## swingstudio: the readable swing's keys posed in the Rig Studio (branch agent/swingstudio, 2026-12-11)
 
