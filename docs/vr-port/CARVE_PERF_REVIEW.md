@@ -442,7 +442,7 @@ commit 1.3 + body 1.6); ten rockets 6.8-25.8 (a wait) -> 2.0 (the blast's plan 1
 fixed pseudo-random order) through vrstart's sweep in worldrelight_test.sh: 886 of 1727 stops put off, the same
 pieces' hash as the sweep without, every brush's light as a full rebake gives it (0 of 496 differ), the groups'
 models merged ahead the same. s2: `vr_geomodx_test body on` ... `body` in the same sweeps: each updated body's shapes
-are as many as its model's pieces made the plain way and each has its piece's hull (33 bodies, 0 wrong). What is not
+are as many as its model's pieces made the plain way and each has its piece's hull (49 bodies in vrstart's sweep, 0 wrong). What is not
 the same as a body made anew: the order of the shapes in the body (kept ones first), so the order contacts are made
 in, and a prop resting on a kept piece keeps its contact (it lost and remade it before).
 
