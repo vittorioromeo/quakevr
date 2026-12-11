@@ -28,10 +28,10 @@ inline constexpr Tunable vr_revolver_lineup_turn_time{"vr_revolver_lineup_turn_t
 inline constexpr Tunable vr_revolver_spin_max{"vr_revolver_spin_max", "900", tunableValue("900")};
 inline constexpr Tunable vr_revolver_hand_reach{"vr_revolver_hand_reach", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_revolver_twirl{"vr_revolver_twirl", "1", tunableValue("1")};
-inline constexpr Tunable vr_revolver_twirl_flick_speed{"vr_revolver_twirl_flick_speed", "1300", tunableValue("1300")};
+inline constexpr Tunable vr_revolver_twirl_flick_speed{"vr_revolver_twirl_flick_speed", "1275", tunableValue("1275")};
 inline constexpr Tunable vr_revolver_twirl_flick_cone{"vr_revolver_twirl_flick_cone", "45", tunableValue("45")};
-inline constexpr Tunable vr_revolver_twirl_still_speed{"vr_revolver_twirl_still_speed", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_revolver_twirl_wrist_lever{"vr_revolver_twirl_wrist_lever", "0.1", tunableValue("0.1")};
+inline constexpr Tunable vr_revolver_twirl_still_speed{"vr_revolver_twirl_still_speed", "0.55", tunableValue("0.55")};
+inline constexpr Tunable vr_revolver_twirl_wrist_lever{"vr_revolver_twirl_wrist_lever", "0.125", tunableValue("0.125")};
 inline constexpr Tunable vr_revolver_twirl_recoil_lockout{"vr_revolver_twirl_recoil_lockout", "0.4", tunableValue("0.4")};
 inline constexpr Tunable vr_revolver_twirl_return_time{"vr_revolver_twirl_return_time", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_revolver_twirl_flick_add{"vr_revolver_twirl_flick_add", "1080", tunableValue("1080")};
@@ -56,10 +56,10 @@ inline constexpr Tunable vr_revolver_twirl_stop_speed{"vr_revolver_twirl_stop_sp
 inline constexpr Tunable vr_revolver_twirl_return_speed{"vr_revolver_twirl_return_speed", "1080", tunableValue("1080")};
 inline constexpr Tunable vr_revolver_twirl_flick_lateral{"vr_revolver_twirl_flick_lateral", "25", tunableValue("25")};
 inline constexpr Tunable vr_revolver_twirl_close_lockout{"vr_revolver_twirl_close_lockout", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_revolver_twirl_flick_speed_up{"vr_revolver_twirl_flick_speed_up", "1000", tunableValue("1000")};
-inline constexpr Tunable vr_revolver_twirl_flick_lateral_up{"vr_revolver_twirl_flick_lateral_up", "35", tunableValue("35")};
+inline constexpr Tunable vr_revolver_twirl_flick_speed_up{"vr_revolver_twirl_flick_speed_up", "800", tunableValue("800")};
+inline constexpr Tunable vr_revolver_twirl_flick_lateral_up{"vr_revolver_twirl_flick_lateral_up", "45", tunableValue("45")};
 inline constexpr Tunable vr_revolver_twirl_pistols{"vr_revolver_twirl_pistols", "1", tunableValue("1")};
-inline constexpr Tunable vr_revolver_twirl_npistol_pivot_x{"vr_revolver_twirl_npistol_pivot_x", "0.9", tunableValue("0.9")};
+inline constexpr Tunable vr_revolver_twirl_npistol_pivot_x{"vr_revolver_twirl_npistol_pivot_x", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_revolver_twirl_npistol_pivot_y{"vr_revolver_twirl_npistol_pivot_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_revolver_twirl_npistol_pivot_z{"vr_revolver_twirl_npistol_pivot_z", "-1.2", tunableValue("-1.2")};
 inline constexpr Tunable vr_revolver_twirl_flaregun_pivot_x{"vr_revolver_twirl_flaregun_pivot_x", "0.4", tunableValue("0.4")};

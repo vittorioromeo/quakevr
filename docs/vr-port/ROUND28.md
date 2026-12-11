@@ -1895,6 +1895,71 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
 
+## geomodsquares: craters, not squares -- the wall a room faces is never bedrock, a promoted face keeps its surface's texture (branch agent/geomodsquares, 2026-12-11)
+
+His notes 2026-12-11 (start 00-39-09, 00-44-57, 00-38-25; e2m1 00-46-51): rocket craters came out as whole
+brush-sized squares. Reproduced at his setpos/view with `vr_geomodx_test blastview [yaw] [pitch]` (a real rocket
+from the eye along the view).
+
+- **Bedrock square (start, by the hall's south wall).** The wall's solid leaf is one 3000 x 80 x 1360 slab shared
+  with the void (qbsp's outside fill). The classification looked for open space with ~13 points on each face (its
+  middle, toward its corners and edge middles): on a face that big none landed in the hall, so the wall was taken for
+  the void's bedrock, and a rocket's box of it was promoted as rock (every face the rock texture, never cut): a square
+  of rock. Now each face's polygon, pushed a quarter unit out and clipped to the world box, is split down the world's
+  tree (`hull::worldLeavesOn`, new; `geomod::outsideOf`): its open area, the brushes it meets. Open = at least 1 unit²
+  of open space. The same helper replaces the protected cores' samples (`openFaces`, `coreLook`; the thin test starts
+  from the open part's middle). On start every brush now faces a room or is beyond the map box (0 classified bedrock,
+  was 13: they were such slabs); the map's edge stays rock through geomodvoid's outside slabs, so the crater there is
+  round and shows the rock behind a 16-unit wall.
+- **Retextured square (e2m1 floor; start's door wall).** A promoted face took the world surface whose bounding box
+  overlapped its own most -- but on an axis-aligned plane both boxes are flat, the overlap's flat axis is 0 and
+  `o <= 0` threw the surface out: every axis-aligned face failed (only rounding let some through) and took the brush's
+  fallback texture, the surface nearest its middle (e2m1: the slanted tech04_1 trim over the sfloor4_2 plate). Now
+  `sharedArea` clips the face's polygon by the surface's edges and the largest shared area wins; `splitByLooks` uses
+  the same test instead of boxes (a slanted surface's box no longer forces splits). `vr_geomod_dump pieces` prints each
+  piece face's texture against the world surface under its middle: all equal after.
+- **The door wall's blue square (start 00-44-57):** with the textures right, what is left is the world behind a door
+  panel: the carve beside the episode door promotes the pillars of the door's pocket (m5_5 blue metal, the map's own
+  faces, never seen) once the panel in front of them is gone. Not a core (0 core pieces there). Left as is.
+- **Dark square (e2m1 floor, and his pillar):** NOT fixed. After a blast the promoted floor pieces draw about half as
+  bright as the world round them (`r_lightmap 1` shows it; persists 400 frames, with `r_dynamic 0`, with
+  `vr_brush_bake_world 0`, with `vr_brush_bake 0` and after `vr_brush_rebake all`). Their light texels are right
+  (`vr_brush_light`: top face 103-123; `vr_geomod_dump lightat`: the world's lightmap there 124), and the same floor
+  carved with `vr_test_carve_world` (the non-staged path) draws as the world does. So it is in the staged blast path's
+  drawing of the pieces' lightmaps (groups/slots), which geomoddraw owns; handed over with these repro steps:
+  `vr_geomod 1;map e2m1;setpos 1542 154 -8 34 90 0;vr_geomodx_test blastview;vr_geomodx_test settle;r_lightmap 1`.
+- **Test:** geomodrender_check.py adds a shape check on the lit and fullbright pairs (the changed region joined to
+  the frame's middle on a 96-wide grid: fill of its box under 0.88, no edge band over 0.9). Calibrated only on the
+  contact sheets' halves, where it does not tell the old squares apart (a dark rock square on a dark wall changes too
+  little; the floor square merges with the glow): a weak guard, kept as a check, not proof. Debug:
+  `vr_geomod_dump pieces|brushat <x y z>|surfs <x y z r>|lightat <x y z nx ny nz>`.
+- **Reruns (before next's merge):** geomodx 26/0, geomodsave 37/0, worldrelight 8/0, mp_geomod 30/0; FAILING:
+  geomodrender 16/2 (flat: after the blast the view is lower -- the player is not where the before shot stood --, dark
+  0.43 and the new shape check on that pair), geomodprotect e1m2 lift 14/1 (the hole 20 deep, at most 14: the cores'
+  open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
+  geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
+  it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
+- **Second pass (the three reruns fixed; "faces a room" kept: walls breakable down to the map-edge rock):**
+  - *geomodprotect lift (protect bug):* the lift shaft's back brush (e1m2 brush 967, 720 long) is open only in two
+    strips beside the 8-deep front brush; pushing its whole plane in by the depth took the core from behind the front
+    brush too (20 deep). Now a face more than half open is a whole plane as before, and a face open only in part
+    gets its layer only behind each open part (the part's box grown by the depth, `depth` deep): the core piece less
+    those layers (`lessLayers`). The lift hole stops at 8 (the front brush), the cap 12; e1m1's walls keep their
+    11.8-deep layer; key door 12.
+  - *geomodvoid dig_down (the test's lookup):* the dig did reach the map-edge rock (outsidePieces' slab under the map
+    box); the piece "the line ends in" was looked up on the hit face itself and found a rim piece touching it. Now a
+    unit inside what it hit: "ends on bedrock", 9/0.
+  - *geomodrender's lower view:* `view 0`'s spot (e1m1 wall 0, 150 out) was half inside a pillar brush (384..408 x,
+    y from -352): the physics' unstick put the player back at the start (480 -352), so the before shot was from the
+    start and the after one (the blast cleared part of the pillar) from 14 units off, standing lower. `view` now takes
+    the first spot clear of the world (back from the wall, then either side); `viewcheck` proves both shots are taken
+    from it.
+  - *no square, by the pieces:* `vr_geomod_test squares` checks every carved piece's face lying on the map's own
+    surface has that surface's texture (the old squares were exactly this: bedrock's rock on the start wall, tech04_1
+    on e2m1's sfloor4_2) and checks itself (one surface face given bedrock's rock is found). In geomodrender (flat and
+    VR) and passing in the start-wall and e2m1-floor repros (11 and 32 surface faces, 0 wrong). The image shape check
+    keeps only its fill test (its 1/8 edge band was one cell row on a small crater and misfired).
+
 ## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
 
 His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
@@ -1925,6 +1990,36 @@ surface, no waves; he could fall through into the water.
 
 Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
 
+## geomodtraces: the world's traces through a carve's holes (branch agent/geomodtraces, 2026-12-11)
+
+- **What he saw:** (start, flat, toolgun) spawning something inside a hole he had carved: the ghost stopped where the
+  wall had been. SV_Move already met the carved world; the toolgun's thing pick did not: `pickTarget` (vr_toolgun.cpp)
+  took every entity by its box, and the carve's pieces are func_qvr_brush entities grouped by cell (geomodcap2), one
+  entity's box the whole cell's, across the hole. The ghost took that box's face as the thing it aimed at.
+- **Fix:** the toolgun's pick meets a game-made brush model (the carve's pieces, a brush tool's brush) by its shape
+  (`brushes::clipBox`: a group's pieces each) and a carved static brush entity (func_wall) by its brushes less the
+  boxes (`VR_GeomodClipEntity`); other things by their boxes as before. A remote client's aim (`remoteAim`) the same
+  for its entities' runtime models. `toolgun::testAimReach` runs the aim's trace for a test.
+- **The other sites** (audited; the sweep's table in the report):
+  - fixed: chase.c's `TraceLine` (chase camera, the `tracepos` command, armed monsters' leg IK `vr_aglegs.cpp`
+    floorAt) through `VR_ClientCarvedLine` (vr_trace.cpp: worldtrace's carved world, main thread only); the tips'
+    sight lines (vr_tips.cpp clearTo) and the world panels' (vr_worldui.cpp clearLine) too; `PF_pvsvisible`
+    (vr_stealth.cpp) opens its PVS row through the boxes (`VR_GeomodFatPVS`, as PF_checkclient); the remote client's
+    ledge friction probe (vr_predict.cpp overDropoff: `geomodnet::clientTrace`, as its `line` already did); the bubble
+    trail's surface search (vr_particles_trails.cpp, main thread).
+  - already fine: SV_Move/QC traceline (AI sight, autoaim, shot lines, grapple, grab providers), the VR teleport
+    (worldtrace::move), the flat wall search and hand-wall stops, laser sights and dots, the flashlight, decals, coop
+    markers, the third-person cameras (ballClearAlong), client prediction's contents and lines, Box3D (its level chunks
+    rebuilt per carve), the navmesh (tiles rebuilt), climbing (compiled wall then the carved line), ledges (carvedAway).
+  - not done: the Steam Audio scene (vr_audio.cpp: built from cl.worldmodel at a map's load; a sound through a blown
+    wall stays occluded, the reverb the old room's: needs the scene rebuilt per carve, as vr_box3d_carve.cpp does) and
+    its first-frame occlusion guess (runs on the mixer's worker: the carved world is main-thread only). SV_Move past a
+    teleporter gate (clip->portalplane) skips the carve as before.
+- **Test:** `vr_geomodtrace_test [site]` (Misc/quakevr/geomodtrace_test.sh: e1m1 and start): a flat wall before the
+  player carved (sphere r 56, 16 in); per site a line through the hole reaches over 24 past the old surface, one through
+  the intact wall 104 aside stops at it: svmove, toolgun, teleport (a 32-unit box), cllines (world, worldOnly, line),
+  clcarved (VR_ClientCarvedLine), chase (TraceLine), contents. It checks the old case is met too (an entity's box holds
+  the hole's inside). 21/0 on both maps.
 ## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
 
 - **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns
@@ -2008,3 +2103,106 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
 - **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
   bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
   busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
+
+
+## vrarms: measured shoulders past 0.25 m ignored (agent/vrarms, 2026-12-11)
+
+- **His report (PCVR, Full Body):** "I can only see my hands in VR, I cannot see my arms nor the wrist gadget."
+- **Cause: his config, not a render change.** His `ironwail.cfg` had `vr_bodycal_shoulders_back "10"`: the measured
+  shoulders 10 m behind his neck (his Body Calibration history, `vr_bodycal_undo`, has -0.027; the 2026-12-04 pose
+  recordings 0.004 and -0.031). The arms reached from there, so the arms, the torso and the wrist gadget on the forearm
+  were drawn far behind him and only the hands were in front. On the mock, his other bodycal values alone draw the arms,
+  and adding `shoulders_back 10` leaves only the hands. Unlike the arm lengths (10-60 cm), the value was never
+  range-checked. Nothing found in code or tests writes a 10 there. The Apply writes `%.3f` ("10.000"), so a whole "10"
+  came from a typed line or the legacy-cvar migration (`vr_body_shoulders_back`, which Body > Placement's "Shoulders
+  Offset" row still writes: see Open).
+- **Fix (`vr_bodycal.cpp`):** `shoulderOffset()` takes the measured place a component at a time. A value past 0.25 m
+  (the fit's are within a few cm; NaN too) gives the default body's for that component. The sum with the tweaks is
+  clamped to +-0.5 m (what multiplayer sends). So the fit's start, the pose and the MP state all use the clean value.
+  A console line ("Body: the measured shoulders (...) are past 0.25 m ...") is printed once per bad value, from
+  `migrate()` (each frame and at config load). Body Calibration's readout prints "... out: unused;". His config is not
+  rewritten: calibrating again replaces the value.
+- **Test:** `Misc/quakevr/vrarms_test.sh <agent>` + `vrarms_check.py`. Mock headset in e1m1, looking down, the left
+  wrist turned up (`vr_mock_hand off -0.1 1.25 -0.3 0 30 -90`), both eyes saved (`vr_eyeshot`). Pixel pairs per eye:
+  the arms (body mode 3 vs 0) cover about 20% of the lower view with both the default body and his calibration, and
+  the wrist gadget (scale 1.3 vs 0.01) about 2.5% of the view. Unfixed, his calibration gives arms 2% and gadget 0%:
+  5 of 10 checks fail.
+- **Open:** Body > Placement's "Shoulders Offset" row (`vr_body_shoulders_back`) is round 21's legacy cvar.
+  `bodycal::migrate()` moves every change into `vr_bodycal_shoulders_back` (calibrated) or the tweak, and resets the
+  row to "". The slider always shows 0 and each step sets an absolute measured value. It should become
+  `vr_body_tweak_shoulders_back` or be removed (a menu change: `vr_menu_path_check`).
+- **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
+  with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
+  same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
+
+## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
+
+- **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
+  value. `bodycal::migrate()` (each frame and at config load) copied each step into the measured
+  `vr_bodycal_shoulders_back`, wiping his calibration's value, and reset the row to "", so it always showed 0. The row
+  is now `vr_body_tweak_shoulders_back` ("Shoulders Back", metres on top of the measured or default shoulders), the
+  same row the arms page has, so it shows its real value. The legacy row (`QVR_SLIDER(vr_body_shoulders_back)`) is gone.
+  The legacy cvars stay as console/config aliases.
+- **The alias (`split`, vr_bodycal.cpp):** the shoulder values count as measurements only when the line carries round
+  21's Apply, i.e. both arm lengths given with them; the measured place is then capped at 0.25 m. A shoulder value
+  given alone (typed, or an old row's) is where the shoulders should be: a tweak on what is there now (the measurement
+  kept if usable, else the default body's), the sum within 0.5 m. A legacy place past 0.5 m can only be centimetres
+  (10 -> 0.1 m) and is read as such. Rise and swing are unchanged (degrees).
+- **Where his 10 came from:** still unknown. The legacy row's step (0.01) and extent (0.5) can't reach 10, and the
+  legacy setting was always metres (round 6 on). The likeliest source is a typed line. Either way it can no longer
+  land in the measured place, and vrarms' clamp ignores one already there.
+- **vr_menu_path_check:** it found "0 found, 0 missing" on the calibration map because since calibpanels no board
+  names a `{menu:...}`; the room's panels name pages by func_vr_worldui's `"page"` key. It now checks those keys too,
+  by title as the panel looks them up (`menu::pageByTitle`; the panel pages aren't linked from the menus, so they have
+  no path). Now: `menu paths: 2 found, 0 missing`; a renamed panel page makes it report missing.
+  `Misc/quakevr/menu_paths.txt` was regenerated (`vr_menu_dump_paths`); it also picked up other rounds' rows that were
+  missing from it.
+- **The forearm's history (vrarms' "seen, not chased"):** by design. With the off hand at yaw 30, roll -60, the hand is
+  turned past any wrist's reach: both elbow solutions bend the wrist absurdly (flex -141 / dev 54, or flex -12 /
+  dev 114). The wrist-ease cost has two near-equal minima: swivel +68 (elbow out at shoulder height, cost 17.1) and -21
+  (elbow down, 17.8). `easeWrist` keeps the nearby swing unless another is clearly better (< 0.8x), so the arm keeps
+  whichever it came from: the mock's hand jumping from its rest pose lands in one, a body-mode toggle or a roll round
+  trip in the other. At roll -90 (a reachable watch check) the solution is the same at start, after a toggle and after
+  a roll round trip (`vr_debug_arm 1`: swivel -25.3 each). The IK is unchanged. Making the cost tell the two apart
+  would be an IK tuning task for him.
+- **Test:** `Misc/quakevr/vrarms_migrate_test.sh <agent>` covers: typed 0.05 -> tweak 0.046 with the measurement kept;
+  typed 10 -> 0.1 m; an Apply line -> measured; an Apply's 30 -> measured 0.25; uncalibrated 0.02 -> tweak 0.06; the
+  legacy cvar emptied each time.
+
+## geomodaudio: sound through blown walls, reverb of the opened room (branch agent/geomodaudio, 2026-12-11)
+
+His ask (coordinator): Steam Audio's scene follows the carves, rebuilding only what a carve touched, on a worker,
+committed at frame start; the cost per carve measured.
+
+- **Before:** the acoustics' scene was the map's compiled faces (one static mesh, made at load) plus the brush models'
+  instances. A carve's pieces (runtime brushes) were never in it and the carved faces stayed: a hole in a wall still
+  hid every sound behind it, and the room's response was the closed room's.
+- **CarvedWorld** (vr_audiocarve.hpp/.cpp, one in `Live`, `frame` each audio update after the scene check): from a
+  map's first carve on, the world is in 256-unit cells. A cell touched by a box (`geomod::boxList`, new boxes found by
+  prefix) or whose pieces changed (a hash of the world/bedrock/core groups' pieces per cell, `brushes::editSerial`)
+  is *carved*: its part is the map's triangles clipped to the cell less the carve boxes plus the pieces' faces in it
+  (Sutherland-Hodgman in double: `vr_polyclip.hpp`, shared with Box3D's carved level, whose copies it replaces).
+  The rest is the *base*: the map's triangles kept whole (its BVH as the map's own) except those through a carved cell,
+  which keep their parts in uncarved cells. Base regions are 64^3 cells (one on most maps).
+- **Parts** (vr_audiosim `buildParts`, `applyParts`): made on the job pool (the polygon work and Steam Audio's BVHs:
+  `iplStaticMeshCreate` against the live scene, not added), put in at the next audio update with no simulation
+  running (`iplStaticMeshRemove/Add`, one `iplSceneCommit`; the map's own mesh out the first time), the reverb
+  re-simulated at once. One build at a time; a scene epoch drops a build for an older scene; `releaseScene` waits for
+  a pending build first. Each cell's made faces are cached on the pool's side: a carve re-clips only its cells, then
+  all carved cells go in one mesh (key 1). A carve that carves new cells also remakes the base (on the pool).
+- **Meshes:** Phonon's scene tests every mesh per ray: 40 base regions cost the room's response 10x, instanced
+  sub-scenes per cell (the first try) 3-9x; static meshes in the scene, 2 in all, cost ~10% more than one merged mesh
+  (e1m1, exclusive, interleaved: 6.4/6.3 ms vs 5.8/5.7 ms) while keeping the base untouched by a carve in carved
+  cells. `CarvedWorld::oneMesh` (test-only switch, `vr_geomodaudio_test 1`) is the merged variant.
+- **Cost per carve (e1m1, r56 sphere through a 34-unit wall):** main thread 0.5-1.0 ms (boxes, piece hashes, piece
+  faces gathered); pool 3-5 ms clipping + 11-14 ms BVHs (15-18k triangles, base included); 0.01-0.2 ms put in. With
+  the holes, direct 0.12 -> 0.15 ms (32 sources x 16 samples) and the room's response 3.9 -> 6.3 ms next to the crater
+  (more, smaller faces there: 13.4k -> 18.2k triangles).
+- **vr_snd_info** prints a "carved world" line (cells apart, parts, the last change's costs).
+- **Test:** `vr_geomodaudio_test` (vr_audiocarve_test.cpp; `Misc/quakevr/geomodaudio_test.sh`, e1m1, with sound):
+  a thin wall found from the player, its own Simulation from the map; hole spot and intact spot both occluded
+  (0.00) before; after a blast the hole is heard (1.00), the intact wall still hides (0.00); a second blast remakes only
+  its cells; then the live scene's "carved world" line. 16/0.
+- **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
+  submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
+  build failed without it).

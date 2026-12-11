@@ -278,8 +278,171 @@ void Simulation::finishTasks()
     }
 }
 
+void Simulation::releaseBuilt(Built& b)
+{
+    if (b.mesh)
+    {
+        sa->iplStaticMeshRelease(&b.mesh);
+    }
+    if (b.scene)
+    {
+        sa->iplSceneRelease(&b.scene);
+    }
+    b.mesh  = nullptr;
+    b.scene = nullptr;
+}
+
+void Simulation::releaseParts()
+{
+    for (WorldPart& p : worldParts)
+    {
+        if (p.mesh && scene)
+        {
+            sa->iplStaticMeshRemove(p.mesh, scene);
+        }
+        Built b{nullptr, p.mesh, 0, 0.0};
+        releaseBuilt(b);
+    }
+    worldParts.clear();
+}
+
+void Simulation::waitParts()
+{
+    if (!partsBuilding.valid())
+    {
+        return;
+    }
+    PartsBuilt p = partsBuilding.get();
+    for (Built& b : p.built)
+    {
+        releaseBuilt(b);
+    }
+}
+
+void Simulation::partsNow()
+{
+    if (!partsBuilding.valid())
+    {
+        return;
+    }
+    finishTasks();
+    applyParts(partsBuilding.get());
+}
+
+bool Simulation::buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user, za::Vector<int>&& keep)
+{
+    if (!simulator || !scene || partsBuilding.valid())
+    {
+        return false;
+    }
+    // (the scene outlives the build: releaseScene waits for it first)
+    partsBuilding = jobs::async([api = sa, target = scene, make, user, keep = ZA_MOVE(keep), epoch = sceneEpoch]() mutable
+    {
+        PartsBuilt out;
+        out.keep           = ZA_MOVE(keep);
+        out.epoch          = epoch;
+        const double     a = Sys_DoubleTime();
+        za::Vector<Part> parts;
+        make(user, parts);
+        const double b = Sys_DoubleTime();
+        for (Part& p : parts)
+        {
+            out.keys.pushBack(p.key);
+            out.built.pushBack(buildMesh(api, target, ZA_MOVE(p.mesh)));
+        }
+        out.makeMs  = (b - a) * 1000.0;
+        out.buildMs = (Sys_DoubleTime() - b) * 1000.0;
+        return out;
+    });
+    return true;
+}
+
+void Simulation::applyParts(PartsBuilt&& p)
+{
+    if (p.epoch != sceneEpoch || !scene)
+    {
+        for (Built& b : p.built)
+        {
+            releaseBuilt(b); // (made for an older scene: a map since)
+        }
+        return;
+    }
+    const double start    = Sys_DoubleTime();
+    const auto   contains = [](const za::Vector<int>& v, int key)
+    {
+        for (const int k : v)
+        {
+            if (k == key)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    // The parts made again and those no longer kept, out.
+    for (za::SizeT i = worldParts.size(); i-- > 0;)
+    {
+        WorldPart& w = worldParts[i];
+        if (contains(p.keep, w.key) && !contains(p.keys, w.key))
+        {
+            continue;
+        }
+        if (w.mesh)
+        {
+            sa->iplStaticMeshRemove(w.mesh, scene);
+        }
+        Built b{nullptr, w.mesh, 0, 0.0};
+        releaseBuilt(b);
+        worldParts.erase(worldParts.begin() + static_cast<za::PtrDiffT>(i));
+    }
+    // The new ones in (an empty one: none).
+    int builtTris = 0;
+    for (za::SizeT i = 0; i < p.built.size(); i++)
+    {
+        Built& b = p.built[i];
+        if (!b.mesh || !contains(p.keep, p.keys[i]))
+        {
+            releaseBuilt(b);
+            continue;
+        }
+        WorldPart w;
+        w.key       = p.keys[i];
+        w.mesh      = b.mesh;
+        w.triangles = b.triangles;
+        sa->iplStaticMeshAdd(w.mesh, scene);
+        builtTris += w.triangles;
+        worldParts.pushBack(w);
+    }
+    // The map's own world out: the parts stand in for it from now on.
+    if (worldInScene && worldMesh)
+    {
+        sa->iplStaticMeshRemove(worldMesh, scene);
+    }
+    worldInScene = false;
+    sa->iplSceneCommit(scene);
+    lastReflections = -1e9; // (the room changed: its response again at once)
+    PartStats& st   = partStatsNow;
+    st.parts        = static_cast<int>(worldParts.size());
+    st.triangles    = 0;
+    for (const WorldPart& w : worldParts)
+    {
+        st.triangles += w.triangles;
+    }
+    st.built     = static_cast<int>(p.built.size());
+    st.builtTris = builtTris;
+    st.makeMs    = p.makeMs;
+    st.buildMs   = p.buildMs;
+    st.applyMs   = (Sys_DoubleTime() - start) * 1000.0;
+    st.builds++;
+}
+
 void Simulation::releaseScene()
 {
+    waitParts(); // (its meshes are the scene's)
+    releaseParts();
+    worldInScene = true;
+    partStatsNow = PartStats{};
+    ++sceneEpoch;
     for (Instance& in : instances)
     {
         if (scene)
@@ -335,6 +498,7 @@ void Simulation::destroy()
         return;
     }
     finishTasks();
+    waitParts();
     releaseScene();
     for (IPLSource& src : sources)
     {
@@ -393,6 +557,33 @@ Simulation::Built Simulation::build(const steamaudio::Api* sa, IPLContext contex
         }
     }
     sa->iplSceneCommit(b.scene);
+    b.ms = (Sys_DoubleTime() - start) * 1000.0;
+    return b;
+}
+
+Simulation::Built Simulation::buildMesh(const steamaudio::Api* sa, IPLScene scene, Mesh&& mesh)
+{
+    Built        b;
+    const double start = Sys_DoubleTime();
+    if (!mesh.triangles.empty())
+    {
+        IPLStaticMeshSettings ms{};
+        ms.numVertices     = static_cast<IPLint32>(mesh.vertices.size());
+        ms.numTriangles    = static_cast<IPLint32>(mesh.triangles.size());
+        ms.numMaterials    = static_cast<IPLint32>(SurfaceMaterial::Count);
+        ms.vertices        = mesh.vertices.data();
+        ms.triangles       = mesh.triangles.data();
+        ms.materialIndices = mesh.materials.data();
+        ms.materials       = const_cast<IPLMaterial*>(materials);
+        if (sa->iplStaticMeshCreate(scene, &ms, &b.mesh) == IPL_STATUS_SUCCESS)
+        {
+            b.triangles = ms.numTriangles;
+        }
+        else
+        {
+            b.mesh = nullptr;
+        }
+    }
     b.ms = (Sys_DoubleTime() - start) * 1000.0;
     return b;
 }
@@ -750,6 +941,10 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         if (building.valid() && building.ready())
         {
             useBuilt(building.get());
+        }
+        if (partsBuilding.valid() && partsBuilding.ready())
+        {
+            applyParts(partsBuilding.get()); // (geomodaudio: the carved world's parts)
         }
         applyInstances();
     }

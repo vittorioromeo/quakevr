@@ -3544,6 +3544,52 @@ constexpr glm::vec3 defaultShoulders{-0.04f, 0.f, 0.f};
 constexpr float     defaultRise  = 25.f;
 constexpr float     defaultSwing = 20.f;
 
+// A measured shoulder place (vr_bodycal_shoulders_*, metres from the model's) past this either way is no measurement
+// (the fit's lie within a few cm): the default body's is used for it. His config had vr_bodycal_shoulders_back 10, the
+// shoulders 10 m behind him: in the headset only the hands were drawn, the arms, torso and wrist gadget far behind
+// (ROUND28 "vrarms").
+constexpr float measuredShoulderLimit = 0.25f;
+// The shoulders' place with the tweaks on top, at most this either way (multiplayer sends it within 0.5 m).
+constexpr float shoulderOffsetLimit = 0.5f;
+
+[[nodiscard]] bool measuredShoulderOk(float v)
+{
+    return za::fabs(v) <= measuredShoulderLimit; // (NaN: not)
+}
+
+// The measured shoulder place, a value past measuredShoulderLimit replaced by the default body's.
+[[nodiscard]] glm::vec3 measuredShoulders()
+{
+    const float m[3]{vr_bodycal_shoulders_back.value, vr_bodycal_shoulders_up.value, vr_bodycal_shoulders_out.value};
+    glm::vec3   out;
+    for (int c = 0; c < 3; c++)
+    {
+        out[c] = measuredShoulderOk(m[c]) ? m[c] : defaultShoulders[c];
+    }
+    return out;
+}
+
+// The measured place last warned about (a console line once each time it goes out of range).
+// seat-shared: the warning is about the config's settings (one for the whole game), not a seat's
+glm::vec3 warnedShoulders{0.f};
+
+void warnMeasuredShoulders()
+{
+    const glm::vec3 m{vr_bodycal_shoulders_back.value, vr_bodycal_shoulders_up.value, vr_bodycal_shoulders_out.value};
+    if ((measuredShoulderOk(m.x) && measuredShoulderOk(m.y) && measuredShoulderOk(m.z)) || m == warnedShoulders)
+    {
+        return;
+    }
+    warnedShoulders = m;
+    Con_Printf(
+        "Body: the measured shoulders (vr_bodycal_shoulders_back %g, _up %g, _out %g) are past %g m: the default "
+        "body's used there. Calibrate the body again to measure them.\n",
+        static_cast<double>(m.x),
+        static_cast<double>(m.y),
+        static_cast<double>(m.z),
+        static_cast<double>(measuredShoulderLimit));
+}
+
 // Round 21's settings, their measurements and their tweaks, in the same order: the upper arm, the forearm, the
 // shoulders' back, up and out, their rise and their swing.
 struct Split
@@ -3579,11 +3625,22 @@ constexpr za::Array<Split, 7>            splitList{{
     return va("%.6g", v);
 }
 
-// Round 21's values (`old`, NaN: not given) as measurements and tweaks with the same look: a length set is measured,
-// and with both lengths measured the shoulders' values are too (Apply wrote them); else they are tweaks on the default
-// body. `measured` and `tweak` come in as the settings are and go out changed where `old` gives a value.
+// A round 21 shoulder place (vr_body_shoulders_*, metres): past shoulderOffsetLimit it can only have been typed in
+// centimetres (10: 0.1 m; vrarms2, his vr_bodycal_shoulders_back 10), so it is read as those; then at most the limit.
+[[nodiscard]] float oldShoulderMetres(float v)
+{
+    const float m = za::fabs(v) > shoulderOffsetLimit ? v * 0.01f : v;
+    return CLAMP(-shoulderOffsetLimit, m, shoulderOffsetLimit);
+}
+
+// Round 21's values (`old`, NaN: not given) as measurements and tweaks with the same look: a length set is measured.
+// The shoulders' values are measured only from round 21's Apply, which wrote every one of them, the lengths among them
+// (a config's lines, both lengths given); one given alone (typed, or an old menu row's) is where the shoulders are to
+// be: a tweak on what is there now (the measurement kept, or the default body), the sum within the limits. `measured`
+// and `tweak` come in as the settings are and go out changed where `old` gives a value.
 void split(const float (&old)[7], float (&measured)[7], float (&tweak)[7])
 {
+    const bool applied = !ZA_ISNAN(old[0]) && !ZA_ISNAN(old[1]) && old[0] > 0.f && old[1] > 0.f;
     for (int i = 0; i < 2; i++)
     {
         if (!ZA_ISNAN(old[i]))
@@ -3595,11 +3652,21 @@ void split(const float (&old)[7], float (&measured)[7], float (&tweak)[7])
     const bool cal = measured[0] > 0.f && measured[1] > 0.f;
     for (int i = 2; i < 7; i++)
     {
-        if (!ZA_ISNAN(old[i]))
+        if (ZA_ISNAN(old[i]))
         {
-            measured[i] = cal ? old[i] : 0.f;
-            tweak[i]    = cal ? 0.f : old[i] - defaultOf(i);
+            continue;
         }
+        const bool  place = i <= 4;
+        const float v     = place ? oldShoulderMetres(old[i]) : old[i];
+        if (applied)
+        {
+            measured[i] = place ? CLAMP(-measuredShoulderLimit, v, measuredShoulderLimit) : v;
+            tweak[i]    = 0.f;
+            continue;
+        }
+        // The base under the tweak, as shoulderOffset and shoulderRise/Swing take it.
+        const float base = cal && (!place || measuredShoulderOk(measured[i])) ? measured[i] : defaultOf(i);
+        tweak[i]         = v - base;
     }
 }
 
@@ -3642,12 +3709,11 @@ glm::vec3 shoulderOffset()
     {
         return defaultShoulders;
     }
-    const glm::vec3 base = posedCalibrated() ? glm::vec3{vr_bodycal_shoulders_back.value,
-                                                         vr_bodycal_shoulders_up.value,
-                                                         vr_bodycal_shoulders_out.value}
-                                             : defaultShoulders;
-    return base +
-           glm::vec3{vr_body_tweak_shoulders_back.value, vr_body_tweak_shoulders_up.value, vr_body_tweak_shoulders_out.value};
+    const glm::vec3 base = posedCalibrated() ? measuredShoulders() : defaultShoulders;
+    const glm::vec3 sum  = base + glm::vec3{vr_body_tweak_shoulders_back.value,
+                                            vr_body_tweak_shoulders_up.value,
+                                            vr_body_tweak_shoulders_out.value};
+    return glm::clamp(sum, glm::vec3{-shoulderOffsetLimit}, glm::vec3{shoulderOffsetLimit});
 }
 
 float shoulderRise()
@@ -3735,9 +3801,12 @@ const char* measuredLine(int i)
     }
     else
     {
-        lines[n++] = va("Measured: upper arm %.1f cm,", settingArmCm(0));
-        lines[n++] = va("forearm %.1f cm; shoulders (m)", settingArmCm(1));
-        lines[n++] = va("%.3f back, %.3f up, %.3f out;",
+        lines[n++]             = va("Measured: upper arm %.1f cm,", settingArmCm(0));
+        lines[n++]             = va("forearm %.1f cm; shoulders (m)", settingArmCm(1));
+        const bool shouldersOk = measuredShoulderOk(vr_bodycal_shoulders_back.value) &&
+                                 measuredShoulderOk(vr_bodycal_shoulders_up.value) &&
+                                 measuredShoulderOk(vr_bodycal_shoulders_out.value);
+        lines[n++] = va(shouldersOk ? "%.3f back, %.3f up, %.3f out;" : "%.2f back, %.2f up, %.2f out: unused;",
                         vr_bodycal_shoulders_back.value,
                         vr_bodycal_shoulders_up.value,
                         vr_bodycal_shoulders_out.value);
@@ -3750,6 +3819,7 @@ const char* measuredLine(int i)
 
 void migrate()
 {
+    warnMeasuredShoulders(); // (each frame and at the config's load, as the round 21 settings below)
     bool  any = false;
     float old[7], measured[7], tweak[7];
     for (int i = 0; i < 7; i++)

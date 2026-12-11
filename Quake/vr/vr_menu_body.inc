@@ -72,7 +72,9 @@ const char* bodytrackAvailability(int)
         header("Placement"),
         row(opt::vr_body_torso_back),
         row(opt::vr_body_legs_back),
-        row(opt::vr_body_shoulders_back),
+        // (Round 21's absolute vr_body_shoulders_back was here: each step went into the measured shoulders, the row
+        // always showing 0; vrarms2. The tweak on the measured or default shoulders, as the arms' page has it.)
+        row(opt::vr_body_tweak_shoulders_back),
         row(opt::vr_body_eye_forward),
         row(opt::vr_body_eye_up),
         row(opt::vr_body_crouch_tilt),
