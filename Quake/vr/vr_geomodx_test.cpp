@@ -1620,7 +1620,8 @@ QVR_DEBUG_CMD void test_f()
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
-        strcmp(phase, "settle") && strcmp(phase, "startoff") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        strcmp(phase, "settle") && strcmp(phase, "startoff") && strcmp(phase, "blastview") &&
+        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -1959,6 +1960,33 @@ QVR_DEBUG_CMD void test_f()
         {
             const Spot& s = spots[static_cast<za::SizeT>(i)];
             place(rocket, s.hit + s.normal * 64.0, -s.normal * 1000.0);
+        }
+    }
+    else if (!strcmp(phase, "blastview"))
+    {
+        // geomodsquares: one real rocket from the player's eye along the view, turned by [yaw] [pitch] degrees (his
+        // notes' setpos and view: the crater where he shot it).
+        blastcarve::resetStats();
+        settleState     = Settle{};
+        edict_t* rocket = fireMissile(player, "W_FireRocket");
+        t.check(rocket != nullptr, name, "a rocket fired");
+        if (rocket)
+        {
+            vec3_t ang{player->v.v_angle[0], player->v.v_angle[1], 0.f};
+            ang[1] += Cmd_Argc() > 2 ? float(Q_atof(Cmd_Argv(2))) : 0.f;
+            ang[0] += Cmd_Argc() > 3 ? float(Q_atof(Cmd_Argv(3))) : 0.f;
+            vec3_t f, r, u;
+            AngleVectors(ang, f, r, u);
+            const glm::dvec3 dir{f[0], f[1], f[2]};
+            const glm::dvec3 eye{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
+            place(rocket, eye + dir * 16.0, dir * 1000.0);
+            Con_Printf("geomodx: blastview from (%.0f %.0f %.0f) along (%.2f %.2f %.2f)\n",
+                       eye.x,
+                       eye.y,
+                       eye.z,
+                       dir.x,
+                       dir.y,
+                       dir.z);
         }
     }
     else if (!strcmp(phase, "settle"))

@@ -2091,6 +2091,72 @@ int worldSolidAt(const glm::dvec3& p, int& contents)
     return br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
 }
 
+void worldLeavesOn(const glm::dvec3*                                                                pts,
+                   int                                                                              count,
+                   za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f)
+{
+    const Brushes* b = serverBrushes();
+    if (!b || count < 3)
+    {
+        return;
+    }
+    const mplane_t* planes = carvedWorldModel()->hulls[0].planes;
+    struct Part
+    {
+        int     num, key;
+        Winding w;
+    };
+    za::Vector<Part> stack;
+    Part             first{b->subs[0].head, -1, {}};
+    for (int k = 0; k < count; ++k)
+    {
+        first.w.pushBack(pts[k]);
+    }
+    stack.pushBack(ZA_MOVE(first));
+    za::SmallVector<double, 64> dists;
+    while (!stack.empty())
+    {
+        Part p = ZA_MOVE(stack.back());
+        stack.popBack();
+        if (p.num < 0)
+        {
+            int br = -1;
+            if (p.key >= 0)
+            {
+                br = b->leafBrush[static_cast<za::SizeT>(p.key)] - static_cast<int>(carved.firstBrush);
+                br = br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
+            }
+            f(p.num, br, p.w.data(), static_cast<int>(p.w.size()));
+            continue;
+        }
+        const mclipnode_t& node  = b->clipnodes[p.num];
+        const mplane_t&    plane = planes[node.planenum];
+        const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
+        dists.resize(p.w.size());
+        bool on = true;
+        for (za::SizeT k = 0; k < p.w.size(); ++k)
+        {
+            dists[k] = glm::dot(n, p.w[k]) - static_cast<double>(plane.dist);
+            on       = on && za::abs(dists[k]) <= onEpsilon;
+        }
+        Winding front, back;
+        splitWinding(p.w, dists.data(), front, back);
+        if (on)
+        {
+            back.clear(); // (on the plane: leafAt's side, the front)
+        }
+        // (back pushed first: the front's leaves come first, in the tree's order)
+        if (!back.empty())
+        {
+            stack.pushBack(Part{node.children[1], p.num * 2 + 1, ZA_MOVE(back)});
+        }
+        if (!front.empty())
+        {
+            stack.pushBack(Part{node.children[0], p.num * 2, ZA_MOVE(front)});
+        }
+    }
+}
+
 void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
 {
     lo = hi               = glm::dvec3{0.0};

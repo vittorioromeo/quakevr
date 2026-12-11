@@ -20,6 +20,7 @@
 #include "world.h"
 #include "gl_model.h"
 #include "strl_fn.h"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -30,6 +31,7 @@
 #include "vr_api_content.h"
 #include "vr_api_phys.h"
 #include "vr_brushes.hpp"
+#include "vr_brushes_internal.hpp" // (geomodsquares: Winding, clipWinding: a face's area shared with a world surface)
 #include "vr_carveperf.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
@@ -155,6 +157,87 @@ mem::Reset clientStateReset{"geomod replica", mem::ResetEvent::ClientState, mem:
 {
     return alo.x < bhi.x && alo.y < bhi.y && alo.z < bhi.z && ahi.x > blo.x && ahi.y > blo.y && ahi.z > blo.z;
 }
+
+// A convex polygon's area.
+[[nodiscard]] double polygonArea(const glm::dvec3* pts, int cnt)
+{
+    glm::dvec3 sum{0.0};
+    for (int k = 2; k < cnt; ++k)
+    {
+        sum += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
+    }
+    return 0.5 * glm::length(sum);
+}
+
+// geomodsquares: what lies just outside a world brush's face (its polygon, outward normal n), pushed a quarter unit out
+// and split down the world's tree (hull::worldLeavesOn): the area of it in open space (not solid, not sky), the middle
+// of its largest open part, whether a corner of it is past the box blo..bhi (the map's outside), and each solid brush
+// it meets (neighbour(j), j may repeat). Exact however large the face: the old samples (its middle, points toward its
+// corners) missed a room in front of part of a big leaf's face (start's hall: a 3000-unit slab), so the wall a rocket
+// hit was taken for the void's bedrock -- promoted whole as a box of rock -- and a protected wall's surface for core.
+struct Outside
+{
+    double     open{0.0}, area{0.0};
+    glm::dvec3 openMid{0.0};
+    bool       beyond{false};
+};
+
+template <typename Neighbour>
+[[nodiscard]] Outside outsideOf(const glm::dvec3& n,
+                                const glm::dvec3* pts,
+                                int               cnt,
+                                const glm::dvec3& blo,
+                                const glm::dvec3& bhi,
+                                Neighbour&&       neighbour)
+{
+    Outside                  o;
+    brushes::detail::Winding out;
+    for (int k = 0; k < cnt; ++k)
+    {
+        const glm::dvec3 p = pts[k] + n * 0.25;
+        o.beyond = o.beyond || p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z;
+        out.pushBack(p);
+    }
+    o.area = polygonArea(out.data(), cnt);
+    for (int a = 0; a < 3 && o.beyond; ++a)
+    {
+        // (only its part inside the box looked at: past it the rebuilt tree is not the map's)
+        glm::dvec3 axis{0.0};
+        axis[a] = 1.0;
+        brushes::detail::clipWinding(out, axis, bhi[a]);
+        brushes::detail::clipWinding(out, -axis, -blo[a]);
+    }
+    if (out.size() < 3)
+    {
+        return o;
+    }
+    double best = 0.0;
+    hull::worldLeavesOn(out.data(),
+                        static_cast<int>(out.size()),
+                        [&](int contents, int brush, const glm::dvec3* part, int count)
+    {
+        if (solidOrSky(contents))
+        {
+            neighbour(brush);
+            return;
+        }
+        const double a = polygonArea(part, count);
+        o.open += a;
+        if (a > best)
+        {
+            best = a;
+            glm::dvec3 c{0.0};
+            for (int k = 0; k < count; ++k)
+            {
+                c += part[k];
+            }
+            o.openMid = c / static_cast<double>(count) - n * 0.25;
+        }
+    });
+    return o;
+}
+
+constexpr double openAreaMin = 1.0; // (square units: a face with less open space outside it is not open)
 
 [[nodiscard]] bool serverReady()
 {
@@ -451,8 +534,8 @@ void ensureClassified(); // (below: prepare's job makes the surfaces too)
 // Seeds: the sky's brushes and those reaching the map's bounds (the void's own) that touch no open space. From them the
 // void is flood-filled through neighbouring brushes that touch no open space (a wall's face toward a room stops it).
 // Bedrock: the flooded brushes (not the sky's): every wall a room faces stays breakable, and a carve through one ends
-// on the bedrock behind it. Neighbours and open space are found by sampling just outside each face (its middle, and
-// points toward its corners and edges).
+// on the bedrock behind it. Neighbours and open space are found from each face's whole polygon pushed just outside it
+// and split down the world's tree (outsideOf; geomodsquares: points sampled on it missed rooms before a big face).
 //
 // geomodperf: 0.8 s on vrstart, once a map -- the map's first blast's hitch. Now made on the pool as the map starts
 // (prepare: the server's first frames) with the brushes' samples split between the workers, its result taken on the
@@ -504,20 +587,8 @@ constexpr za::SizeT classifyChunk = 32; // brushes a chunk (fixed: the neighbour
                 const za::SizeT mine     = out.list.size();
                 int             contents = 0;
                 glm::dvec3      lo{}, hi{};
-                const auto      sample = [&](const glm::dvec3& p)
+                const auto      neighbour = [&](int j)
                 {
-                    if (p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
-                    {
-                        seed[static_cast<za::SizeT>(i)] = 1;
-                        return;
-                    }
-                    int       cc = 0;
-                    const int j  = hull::worldSolidAt(p, cc);
-                    if (!solidOrSky(cc))
-                    {
-                        open[static_cast<za::SizeT>(i)] = 1;
-                        return;
-                    }
                     if (j < 0 || j == i)
                     {
                         return;
@@ -537,20 +608,14 @@ constexpr za::SizeT classifyChunk = 32; // brushes a chunk (fixed: the neighbour
                                        hi,
                                        [&](const glm::dvec3& nrm, double, const glm::dvec3* pts, int cnt)
                 {
-                    glm::dvec3 ctr{0.0};
-                    for (int k = 0; k < cnt; ++k)
+                    const Outside o = outsideOf(nrm, pts, cnt, blo, bhi, neighbour);
+                    if (o.beyond)
                     {
-                        ctr += pts[k];
+                        seed[static_cast<za::SizeT>(i)] = 1;
                     }
-                    ctr /= static_cast<double>(cnt);
-                    const glm::dvec3 off = nrm * 0.25;
-                    sample(ctr + off);
-                    for (int k = 0; k < cnt; ++k)
+                    if (o.open >= openAreaMin)
                     {
-                        const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
-                        sample(ctr + (pts[k] - ctr) * 0.9 + off);
-                        sample(ctr + (pts[k] - ctr) * 0.5 + off);
-                        sample(ctr + (mid - ctr) * 0.9 + off);
+                        open[static_cast<za::SizeT>(i)] = 1;
                     }
                 });
                 out.count.pushBack(static_cast<int>(out.list.size() - mine));
@@ -729,31 +794,75 @@ void nearUnscope()
     return nearSurfaces.set ? nearSurfaces.list : usableSurfaces();
 }
 
-// (model: the surfaces of that model alone, Surf::model)
-[[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3& flo, const glm::dvec3& fhi, int model)
+// geomodsquares: the area a face's polygon (pts, cnt) shares with world surface u (on the same plane, convex): the face
+// clipped by each of the surface's edges. The bounding boxes compared before were wrong twice: on an axis-aligned
+// plane a box is flat, so the overlap's `o <= 0` threw every axis-aligned surface out (the face then took the brush's
+// one fallback texture: e2m1's floor plate square), and a slanted surface's box covers faces it never touches.
+[[nodiscard]] double sharedArea(const glm::dvec3* pts, int cnt, const Surf& u)
+{
+    glm::dvec3 flo{1e30}, fhi{-1e30};
+    for (int k = 0; k < cnt; ++k)
+    {
+        flo = glm::min(flo, pts[k]);
+        fhi = glm::max(fhi, pts[k]);
+    }
+    for (int a = 0; a < 3; ++a)
+    {
+        if (fhi[a] < u.mins[a] - 0.5 || flo[a] > u.maxs[a] + 0.5)
+        {
+            return 0.0;
+        }
+    }
+    const qmodel_t*                 m = world();
+    const msurface_t&               s = *u.s;
+    za::SmallVector<glm::dvec3, 16> poly;
+    for (int k = 0; k < s.numedges; ++k)
+    {
+        const int    e = m->surfedges[s.firstedge + k];
+        const float* v = m->vertexes[e >= 0 ? m->edges[e].v[0] : m->edges[-e].v[1]].position;
+        poly.pushBack(glm::dvec3{v[0], v[1], v[2]});
+    }
+    glm::dvec3 turn{0.0}; // (the winding's own normal: its edges' inside is to its left about it)
+    for (za::SizeT k = 2; k < poly.size(); ++k)
+    {
+        turn += glm::cross(poly[k - 1] - poly[0], poly[k] - poly[0]);
+    }
+    brushes::detail::Winding w;
+    for (int k = 0; k < cnt; ++k)
+    {
+        w.pushBack(pts[k]);
+    }
+    for (za::SizeT k = 0; k < poly.size() && w.size() >= 3; ++k)
+    {
+        const glm::dvec3 a = poly[k], b = poly[(k + 1) % poly.size()];
+        glm::dvec3       out = glm::cross(b - a, turn); // (outward from the surface's edge)
+        const double     len = glm::length(out);
+        if (len < 1e-9)
+        {
+            continue;
+        }
+        out /= len;
+        brushes::detail::clipWinding(w, out, glm::dot(out, a));
+    }
+    return w.size() >= 3 ? polygonArea(w.data(), static_cast<int>(w.size())) : 0.0;
+}
+
+// The world surface a face (plane n, d; its polygon pts, cnt) lies on: the one on its plane it shares most area with;
+// null: none (a face inside the solid). (model: the surfaces of that model alone, Surf::model)
+[[nodiscard]] const msurface_t* surfaceOn(const glm::dvec3& n, double d, const glm::dvec3* pts, int cnt, int model)
 {
     const msurface_t* best = nullptr;
-    double            most = 0.0;
+    double            most = 0.01; // (a face touching a surface along an edge shares none)
     for (const Surf& u : lookupSurfaces())
     {
         if (u.model != model || glm::dot(u.normal, n) < 0.999 || za::abs(u.dist - d) > 0.1)
         {
             continue;
         }
-        double overlap = 1.0;
-        for (int a = 0; a < 3; ++a)
+        const double area = sharedArea(pts, cnt, u);
+        if (area > most)
         {
-            const double o = za::min(fhi[a], u.maxs[a] + 0.5) - za::max(flo[a], u.mins[a] - 0.5);
-            if (o <= 0.0)
-            {
-                overlap = 0.0;
-                break;
-            }
-            overlap *= za::max(o, 1.0);
-        }
-        if (overlap > most)
-        {
-            most = overlap;
+            most = area;
             best = u.s;
         }
     }
@@ -812,25 +921,16 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
                           [&](const glm::dvec3& n, double d, const glm::dvec3* pts, int cnt)
     {
         brushes::Face f;
-        f.normal = n;
-        f.dist   = d;
-        glm::dvec3 flo{1e30}, fhi{-1e30}, area{0.0};
-        for (int k = 0; k < cnt; ++k)
-        {
-            flo = glm::min(flo, pts[k]);
-            fhi = glm::max(fhi, pts[k]);
-            if (k >= 2)
-            {
-                area += glm::cross(pts[k - 1] - pts[0], pts[k] - pts[0]);
-            }
-        }
-        const msurface_t* s = surfaceOn(n, d, flo, fhi, model);
+        f.normal            = n;
+        f.dist              = d;
+        const msurface_t* s = surfaceOn(n, d, pts, cnt, model);
         if (s)
         {
             alignTo(f, *s);
-            if (glm::length(area) > mainArea)
+            const double area = polygonArea(pts, cnt);
+            if (area > mainArea)
             {
-                mainArea = glm::length(area);
+                mainArea = area;
                 q_strlcpy(tex, f.texture, sizeof(tex));
             }
         }
@@ -893,13 +993,7 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
         {
             return;
         }
-        const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
-        glm::dvec3           flo{1e30}, fhi{-1e30};
-        for (int k = 0; k < cnt; ++k)
-        {
-            flo = glm::min(flo, pts[k]);
-            fhi = glm::max(fhi, pts[k]);
-        }
+        const brushes::Face&    f     = b.faces[static_cast<za::SizeT>(face)];
         const msurface_t*       first = nullptr;
         const za::Vector<Surf>& near  = lookupSurfaces(); // (a piece within the promote's box: its near ones)
         for (za::SizeT i = 0; i < near.size() && !split; ++i)
@@ -909,15 +1003,10 @@ void splitByLooks(const brushes::Brush& b, const char* tex, za::Vector<brushes::
             {
                 continue;
             }
-            const msurface_t& s     = *u.s;
-            bool              apart = false;
-            for (int a = 0; a < 3; ++a)
+            const msurface_t& s = *u.s;
+            if (sharedArea(pts, cnt, u) < 0.25)
             {
-                apart = apart || za::min(fhi[a], u.maxs[a]) - za::max(flo[a], u.mins[a]) < -0.5;
-            }
-            if (apart)
-            {
-                continue;
+                continue; // (not over this face: geomodsquares, its polygon's, not its box's)
             }
             if (!first)
             {
@@ -979,14 +1068,8 @@ void textureFaces(brushes::Brush& b, int model)
     brushes::forEachPolygon(b,
                             [&](int face, const glm::dvec3* pts, int cnt)
     {
-        glm::dvec3 flo{1e30}, fhi{-1e30};
-        for (int k = 0; k < cnt; ++k)
-        {
-            flo = glm::min(flo, pts[k]);
-            fhi = glm::max(fhi, pts[k]);
-        }
         brushes::Face& f = faces[static_cast<za::SizeT>(face)];
-        if (const msurface_t* s = surfaceOn(f.normal, f.dist, flo, fhi, model))
+        if (const msurface_t* s = surfaceOn(f.normal, f.dist, pts, cnt, model))
         {
             alignTo(f, *s);
         }
@@ -1216,9 +1299,8 @@ void addPromoted(int i)
 // geomodprotect (vr_geomod.hpp, "Protected progression"): a breakable brush's part in a zone split into its surface
 // layer (breakable) and its reinforced core (coreGroup).
 
-// World brush i's faces toward open space (sampled just outside each as classifyWorld samples: its middle and points
-// toward its corners and edges) as planes, and whether the wall is thin (open space again within twice `depth` straight
-// in from one's middle). Pure data.
+// World brush i's faces toward open space (outsideOf, as classifyWorld finds them) as planes, and whether the wall is
+// thin (open space again within twice `depth` straight in from the middle of one's open part). Pure data.
 void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& thin)
 {
     out.clear();
@@ -1233,33 +1315,8 @@ void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& t
                            hi,
                            [&](const glm::dvec3& nrm, double d, const glm::dvec3* pts, int cnt)
     {
-        glm::dvec3 ctr{0.0};
-        for (int k = 0; k < cnt; ++k)
-        {
-            ctr += pts[k];
-        }
-        ctr /= static_cast<double>(cnt);
-        const glm::dvec3 off    = nrm * 0.25;
-        bool             open   = false;
-        const auto       sample = [&](const glm::dvec3& p)
-        {
-            if (open || p.x <= blo.x || p.y <= blo.y || p.z <= blo.z || p.x >= bhi.x || p.y >= bhi.y || p.z >= bhi.z)
-            {
-                return;
-            }
-            int cc = 0;
-            (void)hull::worldSolidAt(p, cc);
-            open = !solidOrSky(cc);
-        };
-        sample(ctr + off);
-        for (int k = 0; k < cnt; ++k)
-        {
-            const glm::dvec3 mid = (pts[k] + pts[(k + 1) % cnt]) * 0.5;
-            sample(ctr + (pts[k] - ctr) * 0.9 + off);
-            sample(ctr + (pts[k] - ctr) * 0.5 + off);
-            sample(ctr + (mid - ctr) * 0.9 + off);
-        }
-        if (!open)
+        const Outside o = outsideOf(nrm, pts, cnt, blo, bhi, [](int) {});
+        if (o.open < openAreaMin)
         {
             return;
         }
@@ -1267,11 +1324,11 @@ void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& t
         f.n = nrm;
         f.d = d;
         out.pushBack(f);
-        // Thin: from its middle straight in, open space again within twice the depth (the wall's other side, whatever
-        // leaves the wall is split into).
+        // Thin: from the middle of its open part straight in, open space again within twice the depth (the wall's other
+        // side, whatever leaves the wall is split into).
         for (double s = 1.0; !thin && s <= 2.0 * depth + 1.0; s += 1.0)
         {
-            const glm::dvec3 p  = ctr - nrm * s;
+            const glm::dvec3 p  = o.openMid - nrm * s;
             int              cc = 0;
             (void)hull::worldSolidAt(p, cc);
             thin = !solidOrSky(cc);
@@ -1421,10 +1478,12 @@ void splitCores(int                             i,
 }
 
 // A core piece's look: every face the core's (world-aligned), but one that is the map's surface as it was -- on the
-// brush's own open face (a wall too thin for a layer), or with open space just outside it (a face only partly open,
-// which the brush's samples missed: sampled again over the piece's own, smaller face).
+// brush's own open face (a wall too thin for a layer), or with open space outside most of it (a face on no open face's
+// plane: outsideOf over the piece's own face).
 void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
 {
+    glm::dvec3 blo{}, bhi{};
+    hull::worldSolidBox(blo, bhi);
     za::Vector<za::U8> surface(piece.faces.size(), 0);
     for (za::SizeT k = 0; k < piece.faces.size(); ++k)
     {
@@ -1442,26 +1501,8 @@ void coreLook(brushes::Brush& piece, const za::Vector<deform::FacetPlane>& open)
         {
             return;
         }
-        glm::dvec3 ctr{0.0};
-        for (int k = 0; k < cnt; ++k)
-        {
-            ctr += pts[k];
-        }
-        ctr /= static_cast<double>(cnt);
-        const glm::dvec3 off   = piece.faces[static_cast<za::SizeT>(face)].normal * 0.25;
-        int              opens = 0;
-        const auto       at    = [&](const glm::dvec3& p)
-        {
-            int c = 0;
-            (void)hull::worldSolidAt(p + off, c);
-            opens += solidOrSky(c) ? 0 : 1;
-        };
-        at(ctr);
-        for (int k = 0; k < cnt; ++k)
-        {
-            at(ctr + (pts[k] - ctr) * 0.5);
-        }
-        s = 2 * opens > cnt + 1 ? 1 : 0; // (most of it open: a face touching the open along an edge is not)
+        const Outside o = outsideOf(piece.faces[static_cast<za::SizeT>(face)].normal, pts, cnt, blo, bhi, [](int) {});
+        s = o.open >= openAreaMin && 2.0 * o.open > o.area ? 1 : 0; // (most of it open: not one touching it at an edge)
     });
     for (za::SizeT k = 0; k < piece.faces.size(); ++k)
     {

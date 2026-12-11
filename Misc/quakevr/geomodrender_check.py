@@ -39,6 +39,71 @@ def stats(box):
     return float(lum.mean()), float(lum.std()), dark
 
 
+def left_eye(path):
+    img = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+    h, w = img.shape[:2]
+    return img[:, : w // 2] if w > 2 * h else img
+
+
+def crater_shape(before_img, after_img, grid=96):
+    """geomodsquares: the changed region round the frame's middle (the crater), on a coarse grid: its fill of its own
+    bounding box and its fullest edge band. A crater is roundish (fill well under 1, no edge band full); a box-sized
+    square (a promoted brush retextured, relit or cut whole) fills its box, its edges straight rows of change.
+    Returns (fill, band, cells, box w, box h) or None when nothing changed there."""
+    h, w = before_img.shape[:2]
+    gh = max(8, grid * h // w)
+    lum = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+    def small(img):
+        im = Image.fromarray(np.clip(img @ lum, 0, 255).astype(np.uint8))
+        return np.asarray(im.resize((grid, gh), Image.BOX)).astype(np.float32)
+
+    changed = np.abs(small(after_img) - small(before_img)) > 18.0
+    # (the HUD's corners and the hands at the bottom are not the wall's: the middle 70% x 72% only)
+    keep = np.zeros_like(changed)
+    keep[int(gh * 0.08) : int(gh * 0.80), int(grid * 0.15) : int(grid * 0.85)] = True
+    changed &= keep
+    ys, xs = np.nonzero(changed)
+    if len(ys) == 0:
+        return None
+    # the changed cells joined (4-neighbours) to the changed cell nearest the middle
+    k = int(np.argmin((ys - gh // 2) ** 2 + (xs - grid // 2) ** 2))
+    seen = np.zeros_like(changed)
+    stack = [(int(ys[k]), int(xs[k]))]
+    seen[stack[0]] = True
+    while stack:
+        y, x = stack.pop()
+        for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= ny < gh and 0 <= nx < grid and changed[ny, nx] and not seen[ny, nx]:
+                seen[ny, nx] = True
+                stack.append((ny, nx))
+    ys, xs = np.nonzero(seen)
+    box = seen[ys.min() : ys.max() + 1, xs.min() : xs.max() + 1]
+    bh, bw = box.shape
+    t, s = max(1, bh // 8), max(1, bw // 8)
+    band = max(float(box[:t].mean()), float(box[-t:].mean()), float(box[:, :s].mean()), float(box[:, -s:].mean()))
+    return float(box.mean()), band, int(seen.sum()), bw, bh
+
+
+def judge_shape(what, before_img, after_img):
+    r = crater_shape(before_img, after_img)
+    if r is None:
+        say(False, "%s: the crater changed the frame's middle" % what)
+        return
+    fill, band, cells, bw, bh = r
+    say(cells < 12 or (fill < 0.88 and band < 0.9),
+        "%s: the crater is round, not a box-sized square (%d cells in %dx%d, fill %.2f, fullest edge band %.2f)"
+        % (what, cells, bw, bh, fill, band))
+
+
+if len(sys.argv) > 4 and sys.argv[4] == "--pairs":
+    # (calibration: each named image a before|after pair side by side, as scratch contact sheets)
+    for p in sys.argv[5:]:
+        img = np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
+        half = img.shape[1] // 2
+        judge_shape(os.path.basename(p), img[:, :half], img[:, half : 2 * half])
+    sys.exit(0)
+
 before, before_fb, after, after_fb = (stats(middle(p)) for p in shots)
 print("%s: middle box -- before mean %.1f std %.1f dark %.2f; fullbright mean %.1f std %.1f dark %.2f" % ((label,) + before + before_fb))
 print("%s: middle box -- after  mean %.1f std %.1f dark %.2f; fullbright mean %.1f std %.1f dark %.2f" % ((label,) + after + after_fb))
@@ -46,5 +111,7 @@ say(after[2] < before[2] + 0.2,
     "the crater is not a black void (dark pixels %.2f, the wall's before %.2f)" % (after[2], before[2]))
 say(after[0] >= 0.4 * before[0], "the crater is lit (mean %.1f, the wall's %.1f)" % (after[0], before[0]))
 say(after_fb[2] < 0.1, "fullbright: the crater's faces drawn (dark pixels %.2f)" % after_fb[2])
+judge_shape("lit", left_eye(shots[0]), left_eye(shots[2]))
+judge_shape("fullbright", left_eye(shots[1]), left_eye(shots[3]))
 say(after_fb[1] >= 0.5 * before_fb[1] and after_fb[1] >= 6.0,
     "fullbright: the crater shows texture (luminance spread %.1f, the wall's %.1f)" % (after_fb[1], before_fb[1]))
