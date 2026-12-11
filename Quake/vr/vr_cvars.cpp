@@ -508,8 +508,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // is gone: the window's own render scale draws it. A config's r_scale N (2 and up) becomes vr_flat_render_scale 1/N
 // (0.25 at least) with the Nearest upscaling, the same look. 228 (bayonet7): a held object's shipped slot that another
 // model claimed while it was free moves that model away, every slot (props::takeShippedSlots; his config's axe sat in
-// the loose bayonet's, which then had no handle and no tip).
-constexpr int configVersion = 228;
+// the loose bayonet's, which then had no handle and no tip). 229 (hutpanels, his words 2026-12-11: "we basically
+// committed to using the holster system"): the Quick Slots weapon mode is gone from every menu and no longer saved
+// (vr_holster_mode, a test switch now): a config's Quick Slots (vr_holster_mode 1) becomes Immersive, the holsters.
+constexpr int configVersion = 229;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
 za::String retiredStruggleClasses;
@@ -1137,6 +1139,11 @@ void migrateConfig()
         }
     }
     retiredRScale = 0.f;
+    if (from < 229 && vr_holster_mode.value != 0.f)
+    {
+        Cvar_SetValueQuick(&vr_holster_mode, 0.f);
+        Con_DPrintf("VR: Weapon Mode Quick Slots retired: now Immersive (the holsters)\n");
+    }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
