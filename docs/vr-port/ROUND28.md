@@ -3369,3 +3369,37 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+## insidesgrunge: the craters' wall insides darker, grungier, with deep relief of their own (branch agent/insidesgrunge, 2026-12-11)
+
+His words: the insides "are all too bright and clean, I would like them to be darker, grungier, with stronger reliefs
+(bumps/parallax)". Look change: his OK first (sheet `scratch/isg_contact_sheet.png` in the branch's tree).
+
+- **The art (vr_geomod_rock.cpp, still made at load, reproducible: hashes and noise only):** each inside now makes its
+  colour and its height together (`metalInside` ... `concreteInside`: `h` 0 the deepest, 1 the top). About 0.65-0.75 of
+  the old brightness, and grime over every one (`grimed`: dirt and soot settle in the hollows, blotches, `runs` stains
+  down the face -- its rows go down a wall). Metal: neutral grey steel (the palette's greys, browns and orange-browns;
+  the blue-grey row dropped), bowed and dented plates, deep seams, lips worn bare, rivets domed (12% gone: holes), rust
+  in pitted blotches and run down from the seams and the rivets, gouges. Wood: darker timber, splits deep, splinters
+  lifted, charred patches (alligatored), damp runs. Stone: fragments each a face slanted its own way, deep cracks,
+  chips, grey-green damp, rusty mineral runs. Brick: courses proud of deep mortar, broken rounded edges, fresh-clay
+  chips, soot, salt bloom on the joints. Concrete: aggregate standing out, spalls, hairline cracks, pores, rust and damp.
+  The bedrock and the core are as they were.
+- **The relief (the existing world normal-map path):** a built-in with heights gets its own normal map
+  (`makeRelief`: Sobel of `h` x the material's depth -- metal 4, wood 4, stone 7, brick 6, concrete 4 units -- height in
+  alpha, 255 the top), not one made from its paint's luminance (which gave ~1-2 units of noise, the seams and rivets
+  flat). Uploaded by `VR_LoadMadeReliefMap` (vr_normalmaps.cpp: NORMALMAP_AUTHORED | NORMALMAP_HEIGHTS, no FILE: drawn as
+  the world's made maps, vr_normalmap_strength and vr_parallax_depth -- one depth for the whole world, 2.5 by default;
+  a per-texture parallax depth would need a shader change: not done). No shader change: no GPU cost to measure (the same
+  RGBA8 128x128 map a made one is). GLES/Quest: the same path; the Standalone preset has vr_normalmaps 0 and vr_parallax 0
+  (Low's rows), so there the darker, grimier paint is what shows (its painted bevels and shadows kept for that).
+  A map loaded with normal maps off and then on gets the insides' maps at the next map's prepareRock.
+- **gl_texmgr.c:** an in-memory RGBA source (`source_file` "" with an offset) is copied before its reload: the upload
+  mipmaps RGBA in place, which would have spoiled the kept relief at the second vid_restart (checked: vid_restart keeps
+  the plates and rivets).
+- **Test aids:** `vr_geomodx_test insidesdump <file>` writes every built-in (colour, lit by its relief two ways,
+  heights) to a PNG in the game folder; tunable `vr_geomod_insides_force <inside>` (Debug tunables, "Geomod Insides
+  Force"; read at each map's load) makes every wall's inside that one -- the contact sheet's views (scratch
+  `isg_sheet.py`: e1m1 find spot 1, the same blast, far and close, flat, lit as in game, plus a mock-headset eye; the
+  "before" built from origin/next's art with the same tunable, `isg_mkbefore.py`).
+- **Tests:** geomodrender 29/0, geomodx 26/0 (menu path check 0 missing), geomodbatch 5/0, gles_render 16/5 (the known 5).
