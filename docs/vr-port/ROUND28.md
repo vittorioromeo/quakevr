@@ -3761,3 +3761,9 @@ hang block's byte has bit 7 for a push's hold, then which hands' and how high ea
 takes hold there and is drawn on it, so the pass-through is gone exactly where it mattered. A hand lowered more slowly,
 or one reaching over a lip, still goes into the top (handpose `reachedOver`, vr_hand_over_ledge). Blocking those too is
 a client-side drawn-hand change with no gameplay effect. Left for his A/B.
+
+**Tests.** `bash Misc/quakevr/climb/climbmomentum_test.sh <agent> [case ...]` (the cases above, each on and off:
+10/0). Also passing: flush_mantle_test, prop_climb_test, tunables_test, mp_predict 31/0 (the take, hang and water
+climb replayed), menu paths regenerated (0 missing). modladder's AD flat ladder "down from its top" and climbhands'
+case 3 (flat, the spear onto a rope: 5.5 units a frame against 4) fail the same before and after the merge. Neither
+is pushed to (flat play never pushes or uses the new fling). Not checked against an origin/next build.
