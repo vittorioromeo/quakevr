@@ -510,6 +510,8 @@ struct SoakFrame
     float              gpu{-1.f};
     float              carve{0.f};
 };
+constexpr double soakCarveBudgetMs = 8.0; // a carve frame's work the soak counts over (geomodperf4: the target on vrstart)
+
 struct Soak
 {
     int                   total{0};
@@ -523,8 +525,10 @@ struct Soak
     double                gpuBefore{0.0};
     int                   brushesBefore{0};
     za::Vector<SoakFrame> frames;
-    carveperf::Frame      worstCarve; // the frame with the most carve work
-    carveperf::Frame      stepWorst;  // each step's worst frame (ms only)
+    carveperf::Frame      worstCarve;    // the frame with the most carve work
+    carveperf::Frame      stepWorst;     // each step's worst frame (ms only)
+    int                   overBudget{0}; // the frames whose carve work passed soakCarveBudgetMs
+    carveperf::Frame      overTop;       // ... how many had each step as their biggest (in ms[])
 };
 Soak soakState; // seat-shared: the self-test's
 
@@ -586,9 +590,23 @@ void soakHarvest(bool all)
                 {
                     soakState.worstCarve = c; // (its steps printed at the end)
                 }
+                // (the biggest step by its own time: the world relight runs inside the bake's scope)
+                double own[static_cast<int>(carveperf::Step::Count)];
+                int    top = 0;
                 for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
                 {
                     soakState.stepWorst.ms[i] = za::max(soakState.stepWorst.ms[i], c.ms[i]);
+                    own[i]                    = c.ms[i];
+                }
+                own[static_cast<int>(carveperf::Step::Bake)] -= own[static_cast<int>(carveperf::Step::Relight)];
+                for (int i = 0; i < static_cast<int>(carveperf::Step::Count); ++i)
+                {
+                    top = own[i] > own[top] ? i : top;
+                }
+                if (c.totalMs >= soakCarveBudgetMs) // (each frame over it counted under its biggest step)
+                {
+                    ++soakState.overBudget;
+                    soakState.overTop.ms[top] += 1.0;
                 }
             }
         }
@@ -745,6 +763,11 @@ bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
     };
     printSteps("worst carve frame", soakState.worstCarve);
     printSteps("each step's worst frame (wait: the pool's light work stopped)", soakState.stepWorst);
+    Con_Printf("geomodx: soak %s -- %d carve frames over %.0f ms (counted by their biggest step below)\n",
+               label,
+               soakState.overBudget,
+               soakCarveBudgetMs);
+    printSteps("carve frames over the budget by their biggest step (counts)", soakState.overTop);
     t.check(soakState.fired == soakState.total && blasts >= soakState.total * 9 / 10, name, "the rockets fired and blew");
     t.check(p99 <= budget, name, va("the 99th percentile frame's CPU over the clean frames' by at most %.1f ms", budget));
     t.check(soakState.cpuBefore <= 0.0 || cpuAfter <= soakState.cpuBefore * (1.0 + steady / 100.0),

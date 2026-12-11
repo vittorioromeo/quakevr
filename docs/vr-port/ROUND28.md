@@ -1949,3 +1949,22 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
   checks fail.
 - **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+
+### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
+
+| (vrstart, 100 rockets, fixed frames) | before | after |
+|---|---|---|
+| carve frames over 8 ms (counted by their biggest step) | 188-208 (bake/relight 154-197 of them) | 21-25 (cut 8-9, merge 4-5, bake 3-4) |
+| world relight's worst frame (gather) | 12-19 ms (queue of 1-1.5 million sorted whole) | 3.8-5.5 ms (queue ~32 thousand) |
+| rubble's worst frame | 50-620 ms in some runs (0.4-0.9 in others) | 0.42 ms; the models made at the load (e1m1: 79 in 17.5 ms) |
+| geomodsoak (99th percentile, steady) | 0/2 (also on origin/next 913df5b7fe) | 2/2 |
+
+- **Changed:** the world relight's gather (vr_worldrelight.cpp) drops the queue's stale requests (a surface asked for
+  again keeps only its newest) and merges the new ones, sorted, into the sorted rest: the queue had grown past a
+  million entries and was stable-sorted whole at every carve. The order of the live requests is the same. Rubble
+  (vr_rubble.cpp prepare): each world texture's model made at the map load when carving is on (not at a texture's
+  first crater). The soak counts the carve frames over 8 ms by their biggest step; vr_brush_bake_world_info prints
+  the relight's main-thread parts at their worst.
+- **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
+  bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
+  busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
