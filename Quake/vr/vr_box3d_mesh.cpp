@@ -666,6 +666,8 @@ struct PartHull
     return h;
 }
 
+jobs::Site moverPartSite{"box3d mover parts"}; // seat-shared: the call site's counters (vr_jobs_sites)
+
 // `fresh`: the group pieces' hulls made here (not in partHulls: read only, so the pool may run several at once), for
 // storeMoverHulls to keep.
 [[nodiscard]] za::Vector<b3HullData*> buildMoverHulls(const qmodel_t* model, za::Vector<PartHull>& fresh)
@@ -673,30 +675,77 @@ struct PartHull
     za::Vector<b3HullData*> hulls;
     // geomodcap2: a group of world pieces (vr_brushes.cpp): each piece a convex part (its hull is their union, a leaf's
     // pieces chained: its solid leaves would be many more)
-    const bool                        group = brushes::forEachPart(model,
-                                                                   [&](const za::Vector<glm::dvec4>& planes)
+    // carvefast3: the pieces' planes taken first, then each piece's hull cloned (geomoddraw: a piece the group kept)
+    // or made, split over the job pool (a group a carve changed is made again on the main thread, hundreds of pieces a
+    // body: its caller takes chunks too and waits), then kept in the pieces' order: the same hulls as one by one.
+    struct Part
     {
-        const za::U64 key = planesKey(planes);
-        if (const auto it = world->partHulls.find(key); it != world->partHulls.end())
+        za::U64     key{0};
+        za::SizeT   first{0}, count{0}; // its planes in `planesOf`
+        b3HullData* hull{nullptr};
+        b3HullData* master{nullptr}; // (made here: partHulls' copy, for storeMoverHulls)
+    };
+    za::Vector<Part>       parts;
+    za::Vector<glm::dvec4> planesOf;
+    const bool             group = brushes::forEachPart(model,
+                                                        [&](const za::Vector<glm::dvec4>& planes)
+    {
+        Part part;
+        part.key   = planesKey(planes);
+        part.first = planesOf.size();
+        part.count = planes.size();
+        for (const glm::dvec4& pl : planes)
         {
-            hulls.pushBack(b3CloneHull(it->second)); // (geomoddraw: a piece the group kept)
-            return;
+            planesOf.pushBack(pl);
         }
-        za::Vector<HalfSpace> path;
-        for (const glm::dvec4& p : planes)
+        parts.pushBack(part);
+    });
+    const auto             make  = [&](za::SizeT i0, za::SizeT i1)
+    {
+        for (za::SizeT i = i0; i < i1; i++)
         {
-            path.pushBack({glm::dvec3{p}, p.w});
-        }
-        const za::Vector<b3Vec3> points = corners(path, world->m2u);
-        if (points.size() >= 4)
-        {
-            if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+            Part& part = parts[i];
+            if (const auto it = world->partHulls.find(part.key); it != world->partHulls.end())
             {
-                hulls.pushBack(h);
-                fresh.pushBack({key, b3CloneHull(h)});
+                part.hull = b3CloneHull(it->second);
+                continue;
+            }
+            za::Vector<HalfSpace> path;
+            for (za::SizeT k = 0; k < part.count; k++)
+            {
+                const glm::dvec4& pl = planesOf[part.first + k];
+                path.pushBack({glm::dvec3{pl}, pl.w});
+            }
+            const za::Vector<b3Vec3> points = corners(path, world->m2u);
+            if (points.size() >= 4)
+            {
+                if (b3HullData* h = b3CreateHull(points.data(), static_cast<int>(points.size()), 64))
+                {
+                    part.hull   = h;
+                    part.master = b3CloneHull(h);
+                }
             }
         }
-    });
+    };
+    if (parts.size() >= 32)
+    {
+        jobs::parallelFor(moverPartSite, parts.size(), 16, make);
+    }
+    else
+    {
+        make(0, parts.size());
+    }
+    for (const Part& part : parts)
+    {
+        if (part.hull)
+        {
+            hulls.pushBack(part.hull);
+            if (part.master)
+            {
+                fresh.pushBack({part.key, part.master});
+            }
+        }
+    }
     za::Vector<za::Vector<HalfSpace>> leaves;
     if (!group)
     {
