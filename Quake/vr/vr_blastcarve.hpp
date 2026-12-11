@@ -81,6 +81,13 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
 // (vr_geomod_net.cpp).
 int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 
+// carvefast6: a crater's cut and the merge of its pieces as one edit: the chunks `s` reaches cut by `facets`
+// (deform's cut), their pieces merged in memory with the world pieces round them (mergeIn's rule, the box `s`'s
+// bounds and 16 units), then the chunks and the pieces merged away removed and the pieces left made, at once. How
+// many chunks were cut; `made` the brushes made (-1: refused, they would not fit). A crater's cut step; a remote
+// client's replay of it (vr_geomod_net.cpp).
+int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made);
+
 // The drill's round hole (vr_drill.cpp, drill6): a polyhedron of even facets tangent to the sphere of `radius` round
 // `centre` (turned by a seed of the place: deterministic), `normal` the wall's (out of it). Queued and carved as a
 // blast's crater, over frames (promote, merge, cut, merge), without its rubble (the drill throws its own chips).
