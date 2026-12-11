@@ -52,7 +52,9 @@ struct FacetPlane
 // The shape's bounds (world space).
 void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi);
 // The convex brush b cut by the plane (n, d), the part where dot(x, n) <= d kept: its faces that still meet that side,
-// plus the cut face (texture `tex`, the world's alignment) when the plane passed through. Empty if none is left.
+// plus the cut face (texture `tex`, the world's alignment) when the plane passed through. Empty if none is left. A
+// plane within cutSnap of b's side (grazing it, or past it by less) leaves b whole (or empty): no slab of no volume.
+constexpr double             cutSnap = 1.0 / 256.0;
 [[nodiscard]] brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex);
 // "chunk \ shape" (the convex shape's facets) as disjoint convex brushes (each within maxFaces; the naive, overlapping
 // cut where the sequential one would overflow a brush's planes). Cut faces get `tex`.
