@@ -3625,11 +3625,22 @@ constexpr za::Array<Split, 7>            splitList{{
     return va("%.6g", v);
 }
 
-// Round 21's values (`old`, NaN: not given) as measurements and tweaks with the same look: a length set is measured,
-// and with both lengths measured the shoulders' values are too (Apply wrote them); else they are tweaks on the default
-// body. `measured` and `tweak` come in as the settings are and go out changed where `old` gives a value.
+// A round 21 shoulder place (vr_body_shoulders_*, metres): past shoulderOffsetLimit it can only have been typed in
+// centimetres (10: 0.1 m; vrarms2, his vr_bodycal_shoulders_back 10), so it is read as those; then at most the limit.
+[[nodiscard]] float oldShoulderMetres(float v)
+{
+    const float m = za::fabs(v) > shoulderOffsetLimit ? v * 0.01f : v;
+    return CLAMP(-shoulderOffsetLimit, m, shoulderOffsetLimit);
+}
+
+// Round 21's values (`old`, NaN: not given) as measurements and tweaks with the same look: a length set is measured.
+// The shoulders' values are measured only from round 21's Apply, which wrote every one of them, the lengths among them
+// (a config's lines, both lengths given); one given alone (typed, or an old menu row's) is where the shoulders are to
+// be: a tweak on what is there now (the measurement kept, or the default body), the sum within the limits. `measured`
+// and `tweak` come in as the settings are and go out changed where `old` gives a value.
 void split(const float (&old)[7], float (&measured)[7], float (&tweak)[7])
 {
+    const bool applied = !ZA_ISNAN(old[0]) && !ZA_ISNAN(old[1]) && old[0] > 0.f && old[1] > 0.f;
     for (int i = 0; i < 2; i++)
     {
         if (!ZA_ISNAN(old[i]))
@@ -3641,11 +3652,21 @@ void split(const float (&old)[7], float (&measured)[7], float (&tweak)[7])
     const bool cal = measured[0] > 0.f && measured[1] > 0.f;
     for (int i = 2; i < 7; i++)
     {
-        if (!ZA_ISNAN(old[i]))
+        if (ZA_ISNAN(old[i]))
         {
-            measured[i] = cal ? old[i] : 0.f;
-            tweak[i]    = cal ? 0.f : old[i] - defaultOf(i);
+            continue;
         }
+        const bool  place = i <= 4;
+        const float v     = place ? oldShoulderMetres(old[i]) : old[i];
+        if (applied)
+        {
+            measured[i] = place ? CLAMP(-measuredShoulderLimit, v, measuredShoulderLimit) : v;
+            tweak[i]    = 0.f;
+            continue;
+        }
+        // The base under the tweak, as shoulderOffset and shoulderRise/Swing take it.
+        const float base = cal && (!place || measuredShoulderOk(measured[i])) ? measured[i] : defaultOf(i);
+        tweak[i]         = v - base;
     }
 }
 

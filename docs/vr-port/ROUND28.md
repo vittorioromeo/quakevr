@@ -2104,3 +2104,37 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
 - **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
   with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
   same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
+
+## vrarms2: Body > Placement's shoulders row is the tweak; round 21's shoulder settings move once (agent/vrarms2, 2026-12-11)
+
+- **The row:** Body > Placement's "Shoulders Offset" used round 21's legacy `vr_body_shoulders_back`, an absolute
+  value. `bodycal::migrate()` (each frame and at config load) copied each step into the measured
+  `vr_bodycal_shoulders_back`, wiping his calibration's value, and reset the row to "", so it always showed 0. The row
+  is now `vr_body_tweak_shoulders_back` ("Shoulders Back", metres on top of the measured or default shoulders), the
+  same row the arms page has, so it shows its real value. The legacy row (`QVR_SLIDER(vr_body_shoulders_back)`) is gone.
+  The legacy cvars stay as console/config aliases.
+- **The alias (`split`, vr_bodycal.cpp):** the shoulder values count as measurements only when the line carries round
+  21's Apply, i.e. both arm lengths given with them; the measured place is then capped at 0.25 m. A shoulder value
+  given alone (typed, or an old row's) is where the shoulders should be: a tweak on what is there now (the measurement
+  kept if usable, else the default body's), the sum within 0.5 m. A legacy place past 0.5 m can only be centimetres
+  (10 -> 0.1 m) and is read as such. Rise and swing are unchanged (degrees).
+- **Where his 10 came from:** still unknown. The legacy row's step (0.01) and extent (0.5) can't reach 10, and the
+  legacy setting was always metres (round 6 on). The likeliest source is a typed line. Either way it can no longer
+  land in the measured place, and vrarms' clamp ignores one already there.
+- **vr_menu_path_check:** it found "0 found, 0 missing" on the calibration map because since calibpanels no board
+  names a `{menu:...}`; the room's panels name pages by func_vr_worldui's `"page"` key. It now checks those keys too,
+  by title as the panel looks them up (`menu::pageByTitle`; the panel pages aren't linked from the menus, so they have
+  no path). Now: `menu paths: 2 found, 0 missing`; a renamed panel page makes it report missing.
+  `Misc/quakevr/menu_paths.txt` was regenerated (`vr_menu_dump_paths`); it also picked up other rounds' rows that were
+  missing from it.
+- **The forearm's history (vrarms' "seen, not chased"):** by design. With the off hand at yaw 30, roll -60, the hand is
+  turned past any wrist's reach: both elbow solutions bend the wrist absurdly (flex -141 / dev 54, or flex -12 /
+  dev 114). The wrist-ease cost has two near-equal minima: swivel +68 (elbow out at shoulder height, cost 17.1) and -21
+  (elbow down, 17.8). `easeWrist` keeps the nearby swing unless another is clearly better (< 0.8x), so the arm keeps
+  whichever it came from: the mock's hand jumping from its rest pose lands in one, a body-mode toggle or a roll round
+  trip in the other. At roll -90 (a reachable watch check) the solution is the same at start, after a toggle and after
+  a roll round trip (`vr_debug_arm 1`: swivel -25.3 each). The IK is unchanged. Making the cost tell the two apart
+  would be an IK tuning task for him.
+- **Test:** `Misc/quakevr/vrarms_migrate_test.sh <agent>` covers: typed 0.05 -> tweak 0.046 with the measurement kept;
+  typed 10 -> 0.1 m; an Apply line -> measured; an Apply's 30 -> measured 0.25; uncalibrated 0.02 -> tweak 0.06; the
+  legacy cvar emptied each time.

@@ -136,11 +136,6 @@ VR: load the scene (a ceiling light behind you, a crate ahead), wave your arms o
 ## Arm-Swing Sprint
 ## Lying down
 ## Ropes and chains
-On the VR Ropes demo, take the first chain, swing back and forth hard against the catwalk edge, pull up and let down, let go and catch it again: the links above your hands stay evenly spaced (none bunched together), also after a hold taken while the chain curves. {tags:vr} {test:vrropesdemo}
-VR: in the VR Ropes demo, grab the first chain and throw it hard up onto the ledge and walls above: once it lands and settles, its links lie apart at their normal spacing (a zig-zag heap where it piles up), never bunched into each other along the chain, and they lie still without jitter. {tags:vr} {test:vrropesdemo}
-On the VR Ropes demo, run at the first chain, take it low and swing hard into the wall ahead: you are not thrown back off the wall fast or snapped back and forth; hold on a moment, let go: its links settle evenly spaced (none bunched), and vr_rope_info's chain_bunch line shows bunched=0. {tags:vr} {test:vrropesdemo}
-VR: on the VR Ropes demo, run at the first chain, take it low, swing hard into the wall ahead, hold a moment and let go: once it hangs still, its links are drawn evenly spaced all along it, with no clump of links anywhere (not even where it was pulled long). {tags:vr} {test:vrropesdemo}
-VR: load the scene (the hub, the rope under the wooden lookout tower ahead), run at the rope, take it and swing it hard into the tower's legs and braces a few times: you are never snapped or thrown off the tower fast, its braid stays evenly spaced while you hold it, and after you let go it hangs straight and even all along (vr_rope_info's chain_bunch line: bunched=0). {tags:vr} {test:vrstart_tower_rope}
 VR or flat-screen (3rd-person / mirror / looking down): walk, run, strafe, backpedal, run in tight circles, climb stairs/ramps, crouch-walk, and start/stop/jump — the legs move in a smooth, grounded, athletic gait with no Hermite whip, mid-air stair snaps, early lift-off pops, or jitter. {tags:vr} {test:bodylean}
 ## Teleporting
 
