@@ -32,7 +32,7 @@ inline constexpr Tunable vr_moss_burn_flame{"vr_moss_burn_flame", "28", tunableV
 inline constexpr Tunable vr_moss_budget{"vr_moss_budget", "1", tunableValue("1")};
 inline constexpr Tunable vr_moss_chunk_max{"vr_moss_chunk_max", "6000", tunableValue("6000")};
 #else
-extern Tunable tunables[3542]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3554]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_moss_density = tunables[3474];
 inline constexpr Tunable& vr_moss_length = tunables[3475];
 inline constexpr Tunable& vr_moss_distance = tunables[3476];

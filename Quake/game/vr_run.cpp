@@ -162,6 +162,7 @@ float VR_Run_MonsterSpawning (Ent self)
 	self.set (&qfields::vr_run_mapclass, self->classname);
 	// VR_RunEnemyRandom_Swap();
 	qc::VR_RunEnemyRandom_Swap (self);
+	qc::VR_RunPromote_Roll (self); // (runpreset2: Promote Humanoids, of the swapped kind)
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
 	// self.vr_run_kindflags = self.spawnflags;
@@ -191,6 +192,7 @@ float VR_Run_MonsterCopy (Ent self, float k)
 		// VR_RunEnemyRandom_Become(orig.vr_run_kind, orig.vr_run_kindflags); // (its monster's swap, on the same keys)
 		qc::VR_RunEnemyRandom_Become (self, E (orig)->vr_run_kind, E (orig)->vr_run_kindflags);
 	}
+	self.set (&qfields::vr_run_promo, E (orig)->vr_run_promo); // (a promoted monster's copies keep its old kind's gun)
 	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
 	// return VR_RunEnemyCount_Place(k, orig);

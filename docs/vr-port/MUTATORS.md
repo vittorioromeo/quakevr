@@ -127,6 +127,7 @@ choices themselves are the engine's line.
 | `rangedknights` | Off, On | knights and death knights spawn with and take up guns (`vr_armedrepl.qc` `VR_AKN_Pick`; below); held Off while Armed Humanoids is off |
 | `wildweapons` | Off, On | armed humanoids' rolled weapons ignore what you own and the rare tier's map (`VR_AGR_Eligible`, `VR_AGR_RareOk`); held Off likewise |
 | `armoredfoes` | Off, On | armed humanoids armoured far more often (`vr_agarmor.qc` `VR_AgArmor_Roll`); held Off likewise |
+| `promote` | Off, Rare, Common, Extreme | a map's humanoids stepped up the ladder grunt, enforcer, knight, death knight as the map loads, keeping their guns (`vr_run_promote.cpp`; below) |
 | `allelites` | Off, On | every armed humanoid spawns an elite (`vr_run_allelites.qc`): the map's, replacements', copies, swaps, the arena's waves; never the tools' or deathmatch's. Not held by Armed Humanoids (Arena Mode shows it and always has them; without them it changes nothing) |
 
 ### Randomized Pickups
@@ -210,6 +211,36 @@ choices themselves are the engine's line.
 - **Armored Foes** (`vr_run_armoredfoes`): the skill's armour chance c becomes 1 - (1 - c)(1 - `vr_armoredfoes_chance`)
   (0.75: Easy 75%, Normal 80%, Hard 84%, Nightmare 90%); the type and pieces stay the skill's. Every armed kind,
   knights included; the Survival Arena's waves keep their own roll.
+
+### Promote Humanoids (runpreset2)
+
+- **What:** a map's grunt may become an enforcer, a knight or a death knight, an enforcer a knight or a death knight, a
+  knight a death knight. In `VR_Run_MonsterSpawning` after Randomized Enemies' swap (a swapped-in humanoid may be
+  promoted too) and before Enemy Count's copies (they take their monster's kind and its `vr_run_promo`). Not on AD's
+  placed-for-its-kind ones (AD class bits 2, 4), never onto a statue (a knight's spawnflag 2). Not in the arena (not in
+  `arenaRows`). id's maps and the expansions' and AD's maps alike (the four id classnames: each map's own spawn
+  functions spawn them).
+- **The rolls:** one a rung, chained while they come up (a grunt may climb three times), each at
+  `vr_promote_<rare|common|extreme>_<easy|normal|hard|nightmare>` (tunables: Rare 4-12%, Common 12-32%, Extreme
+  35-65% a step by the skill). Seeded as Randomized Enemies' swap (`VR_RunEnemyRandom_Seed`, salt 53: the place, the
+  map, its content seed): the same map the same all through a run, on every machine.
+- **The gun:** an armed humanoid keeps the gun its old kind would have spawned with: `vr_run_promo` (its old kind + 1)
+  makes `VR_AGR_Replace`, `VR_AKN_Replace` and `VR_AGR_Resolve` roll its loadout as that kind on its place's seed
+  (`VR_RunPromote_RollKind`): a grunt's shotgun or burst rifle, or with the variety (and Randomized Enemy Guns, the
+  ownership rules) whatever the grunt there would roll; a knight's sword (or Ranged Knights' pool) for a knight made a
+  death knight. An armed one never climbs onto a rung whose replacements are off (a knight with `vr_agknight 0` would
+  drop its gun). Without Armed Humanoids it is Quake's own enforcer or knight (`vr_run_promo` negative: nothing to
+  keep). A knight's gun is never marked native (`VR_AGR_MarkNative`: a native gun fires with a grunt's own frames).
+- **Test:** `vr_run_promote_check <promote>` / `verdict` ("runpromote: N passed"; QC `VR_Run_PromoteCheck`,
+  `vr_run_promote_test.cpp`): none promoted with it off; some on, each a step or more up from its old kind, armed as
+  marked, holding the gun its old kind rolls at its seed (`VR_AGR_Pick`); the same promotions on the same map, choice
+  and seed (a restart, a save's load). ROUND28 "runpreset2" has the script.
+
+### Destruction (the Run Setup's World row; not a run choice)
+
+`vr_geomod` itself (0 Off, 1 Normal, 2 Extreme: geomodprotect2), the World > Destructible World setting, shown after the
+World group's rows on the Run Setup screen and vrstart's Next Run panel (`runSetupDestructionRow`, vr_menu_runsetup.inc).
+Not in the registry: no `vr_run_` cvar, no save line from here, kept as set.
 
 ### Arena Mode (the arena's own run)
 

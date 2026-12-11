@@ -3118,3 +3118,49 @@ GPU into 2304-row textures), buffers 6-7.
 Open: the texture copy is now the growth's cost on the Quest (55-58 ms); a texture made at the load for the most
 slots' rows would take it away at the memory's cost (vrstart's lightmap is already 99 MB). The GPU buffers are still
 made anew and copied at a growth (6-7 ms).
+
+
+## runpreset2: a roomier Next Run panel; Promote Humanoids; Destruction on the Run Setup (branch agent/runpreset2, 2026-12-11)
+
+His words (flat session 2026-12-11): the Next Run panel "very, very crowded": the Starting gun, melee weapon and Enemy
+Count cards "a few pixels up and down" lower without losing the text or the icon; then two new rows.
+
+- **Cards** (vr_menu_icons.inc, every icon picker: the Run Setup screen and the panel): the title a pixel from the row's
+  top (was 2), the plate a pixel above the picture and under the title (was 2), the names 2 under the picture (was 3), a
+  pixel under them (was 2): 46 menu pixels a card (was 50), pictures 24 and names 8 as before. The panel (a fit panel)
+  stays 105.9 units tall with two more rows, its rows 1.46 apart over Quake's as before (runpanel_test prints both now).
+- **Promote Humanoids** (Run Setup > Enemies; `vr_runpick_promote` / `vr_run_promote`: Off, Rare, Common, Extreme;
+  Quake/game/vr_run_promote.cpp; MUTATORS.md "Promote Humanoids"): as a map spawns (VR_Run_MonsterSpawning, after
+  Randomized Enemies' swap, before Enemy Count's copies, which take their monster's promotion) a grunt, enforcer or
+  knight climbs grunt -> enforcer -> knight -> death knight one rung a roll while the rolls come up (a grunt can climb
+  three times). Chances: tunables `vr_promote_<rare|common|extreme>_<easy..nightmare>` (Rare 4/6/9/12%, Common
+  12/18/25/32%, Extreme 35/45/55/65% a step; Debug > Tunables "Combat > Run Mutators: Promote Humanoids"). Rolls seeded
+  as the swap's (place, map, content seed from the run seed): the same map the same all run, xplat-safe, the server's
+  in MP; saves keep the entities and `vr_run_promo`.
+- **The gun kept:** `vr_run_promo` (a new field: the old kind + 1; negative for an unarmed one) makes the armed
+  replacements (VR_AGR_Replace, VR_AKN_Replace, VR_AGR_Resolve) roll the loadout as the old kind on its place's seed: a
+  death knight made of a grunt holds exactly the burst rifle, shotgun, nail pistol... that grunt would have had,
+  Randomized Enemy Guns and the ownership rules included; a knight made a death knight keeps his sword (or Ranged
+  Knights' roll). An armed one never climbs onto a rung whose armed replacement is off (it would drop the gun). Without
+  Armed Humanoids: Quake's own enforcer or knight. A knight's gun never gets the native mark (VR_AGR_MarkNative: a
+  native gun fires with a grunt's own frames).
+- **Destruction** (Run Setup > World, after Randomized Pickups; runSetupDestructionRow): Off, Normal, Extreme on
+  `vr_geomod` 0/1/2 itself (geomodprotect2 implements 2): the World > Destructible World setting, not a run choice (no
+  save line from here). Not on Arena Mode's screen.
+- **Test** `vr_run_promote_check <promote>` / `verdict` ("runpromote"; game VR_Run_PromoteCheck): none promoted off;
+  some on (with 6+ humanoids), each a step or more up, armed as marked, holding the gun its old kind rolls at its seed;
+  the same promotions on a restart and on a save's load. Script (-QuitOn "runpromote: [0-9]+ passed"): `skill 2;
+  sv_random_seed 777;vr_runpick_armed 2;vr_runpick_promote 3;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  map e1m1;wait90;vr_run_promote_check 3;vr_runpick_wildweapons 1;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  save rp2_a;changelevel e1m2;wait90;vr_run_promote_check 3;load rp2_a;wait60;vr_run_promote_check 3;
+  vr_runpick_promote 0;vr_runpick_wildweapons 0;vr_runpick_enemycount 1;vr_run start;map e1m1;wait90;
+  vr_run_promote_check 0;vr_runpick_enemycount 0;vr_runpick_armed 1;vr_runpick_promote 2;vr_run start;map e1m2;wait90;
+  vr_run_promote_check 2;vr_run_promote_check verdict`. e1m1 on Hard, Extreme: 7 of 18 humanoids promoted (four grunts
+  to death knights holding burst rifles and shotguns); e1m2: a knight made a death knight with his sword. With
+  Randomized Enemies and Enemy Count on too: vr_run_enemies_check 1 1 passes. Scene `run_promote`.
+- **Tests:** runpromote 19/0 (the script above, plus Randomized Enemies and Enemy Count with it: runenemies 7/0);
+  vr_runsetup_test 94/0; vr_runpanel_test VR 18/0, flat 18/0 (the panel 105.9 units tall, rows 1.46 apart, as before);
+  vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0; vr_menu_path_check 0 missing; tutorial_skill 7/0; the
+  targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
+  same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
+- **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).

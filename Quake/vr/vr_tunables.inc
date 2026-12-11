@@ -3970,3 +3970,18 @@ QVR_TUNABLE(vr_magholster_float_still_time, "0.5") // issue87: seconds it must s
 QVR_TUNABLE(vr_flat_hdr_emissive, "0") // flathdr: HDR output's emissive boost: the brightest of the scene (lamps, fullbrights past the knee, flashes, explosions) brightened by up to this share (0: none, the SDR picture's colours; 0.5 washed lit textures out: ROUND28 "flathdr2"; the HUD and menus never)
 QVR_TUNABLE(vr_flat_hdr_gamma, "2.2") // flathdr: HDR output's decoding of Quake's gamma-encoded colours into linear light (the SDR screen's own gamma)
 QVR_TUNABLE(vr_flat_hdr_whiten, "0") // flathdr: HDR output: the brightest turned whiter as they near the screen's peak, up to this share of the way to white, on top of the tone curve's own whitening past the peak (the SDR curve's) (0: none; 0.5 washed lit textures out: ROUND28 "flathdr2")
+// Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
+// a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
+// by the run's setting (rare, common, extreme) and the skill (easy .. nightmare). Quake/game/vr_run_promote.cpp.
+QVR_TUNABLE(vr_promote_rare_easy, "0.04")
+QVR_TUNABLE(vr_promote_rare_normal, "0.06")
+QVR_TUNABLE(vr_promote_rare_hard, "0.09")
+QVR_TUNABLE(vr_promote_rare_nightmare, "0.12")
+QVR_TUNABLE(vr_promote_common_easy, "0.12")
+QVR_TUNABLE(vr_promote_common_normal, "0.18")
+QVR_TUNABLE(vr_promote_common_hard, "0.25")
+QVR_TUNABLE(vr_promote_common_nightmare, "0.32")
+QVR_TUNABLE(vr_promote_extreme_easy, "0.35")
+QVR_TUNABLE(vr_promote_extreme_normal, "0.45")
+QVR_TUNABLE(vr_promote_extreme_hard, "0.55")
+QVR_TUNABLE(vr_promote_extreme_nightmare, "0.65")
