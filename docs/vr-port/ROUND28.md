@@ -2206,3 +2206,22 @@ committed at frame start; the cost per carve measured.
 - **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
   submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
   build failed without it).
+
+## vrmessages: Recording Mode left on hid every message in VR; it now shows a reminder in the headset (agent/vrmessages, 2026-12-11)
+
+- **His notes** start/vrarena_2026-12-11_01-56: no hologram on the wrist gadget, no centre messages in VR. This was not a
+  code regression: origin/next shows both in the mock (a print on the wrist's hologram, a centre print on the centre
+  panel, with vr_window_view 0 and 2). His `ironwail.cfg` had `vr_recording_clean "1"`. That is Recording Mode, which by
+  design hides the tips, the hologram, the wrist log and the head-locked text, in the headset too. It was probably set by
+  the spectator preview's **Clean** quick button (`vr_menuui.cpp` `pressSpecButton`, added by specthird on 12-05). No
+  voice note ever listed the change, because it was made before their time window.
+- **Reminder:** while the player's switch is on (not the map's `vr_recording_clean_map`, nor the hide set from OBS), the
+  headset's own eye shows a pale line "RECORDING MODE: no messages or tips". It shows for 4 s after a game message is
+  left out (`gadget::noteHiddenMessages` in `collectMessages`: a queued centre print or a new game notify line) and
+  during a map's first 6 s (`gadget::recordingModeReminder`). `takes::drawInEye` draws it under the takes' light lines
+  (placed by `vr_takes_light_*`), so it never reaches the window or OBS. Voice notes add a line "recording mode: on
+  (...)" while it is on.
+- **Test:** `bash Misc/quakevr/vrmessages_test.sh <agent>` (`vrmessages_check.py`) takes eye images (vr_eyeshot 3)
+  before and after `vr_message_test print` with the wrist in view, and before and after `vr_message_test center`
+  looking ahead (hologram_only 0), with vr_window_view 0 and 2. It then turns Recording Mode on and checks for no
+  hologram and for the reminder. Pixels are counted in each message's own region. 6/0.
