@@ -141,14 +141,34 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.active = false;
         return;
     }
-    const glm::vec3 dir  = (tip - from) / len;
-    const float     k    = unitsPerModelUnit(len);
-    const float     bit  = za::min(steps[stepCount - 1].to * k, len); // the bit's length (the widest step's back)
-    const glm::vec3 root = tip - dir * bit;
-    const glm::vec3 end  = tip + dir * za::max(0.f, vr_drill_reach.value);
-    const trace_t   tr   = worldtrace::serverLine(root, end, ent, MOVE_NOMONSTERS);
+    const glm::vec3 dir   = (tip - from) / len;
+    const float     k     = unitsPerModelUnit(len);
+    const float     bit   = za::min(steps[stepCount - 1].to * k, len); // the bit's length (the widest step's back)
+    const glm::vec3 root  = tip - dir * bit;
+    float           reach = za::max(0.f, vr_drill_reach.value);
+    if (b.active && glm::dot(dir, b.dir) >= newBoreDot)
+    {
+        // Held at its own hole: the level holds a held weapon out of the walls (vr_gun_wall_max), so the drawn tip
+        // stays at the mouth as the hand presses on; the bit is in the hole, its tip at the bottom (2026-12-11: the
+        // holes stopped 6 units deep, the tip held 1.5 short of the mouth).
+        const glm::vec3 rel   = tip - b.entry;
+        const float     along = glm::dot(rel, b.dir);
+        const float     off   = glm::length(rel - b.dir * along);
+        if (along > -2.f * reach - 1.f && off < steps[stepCount - 1].radius * k * za::max(0.1f, vr_drill_bore_scale.value))
+        {
+            reach = za::max(reach, b.depth - along + reach);
+        }
+    }
+    const glm::vec3 end = tip + dir * reach;
+    const trace_t   tr  = worldtrace::serverLine(root, end, ent, MOVE_NOMONSTERS);
     if (tr.fraction >= 1.f || tr.allsolid)
     {
+        if (vr_debug_chainsaw.value && b.active)
+        {
+            Con_Printf("drill: the bit meets nothing (%s; the tip %.1f deep in the hole)\n",
+                       tr.allsolid ? "all solid" : "clear",
+                       glm::dot(tip - b.entry, b.dir));
+        }
         return; // (in the air, or back in its hole short of the bottom: the hole kept, the bit going on in it)
     }
     edict_t*   hit    = tr.ent;
@@ -166,6 +186,12 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     flags |= flagBore | (metalAt(at, normal, tex) ? flagMetal : 0);
     if (!world || !geomod::enabled())
     {
+        if (vr_debug_chainsaw.value)
+        {
+            Con_Printf("drill: grinds %s, no hole (%s)\n",
+                       hit ? PR_GetString(hit->v.classname) : "the world",
+                       world ? "the destructible world off" : "not the world");
+        }
         b.active = false; // (a door, a lift; or the world whole: ground, sparks, no hole)
         return;
     }
@@ -176,6 +202,17 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const glm::vec3 offAxis = b.active ? (at - b.entry) - b.dir * along : glm::vec3{0.f};
     if (!b.active || glm::dot(dir, b.dir) < newBoreDot || glm::length(offAxis) > widest + 2.f || along < -2.f)
     {
+        if (vr_debug_chainsaw.value)
+        {
+            Con_Printf("drill: %s hand starts a hole at %.1f %.1f %.1f (was %s: along %.1f, off its axis %.1f)\n",
+                       hand == 0 ? "main" : "off",
+                       at.x,
+                       at.y,
+                       at.z,
+                       b.active ? "boring" : "idle",
+                       along,
+                       glm::length(offAxis));
+        }
         b        = Bore{};
         b.active = true;
         b.entry  = at;
@@ -185,13 +222,25 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const float step = za::max(0.5f, vr_drill_bore_step.value);
     if (b.acc < step || geomod::staging() || blastcarve::pending() > 0)
     {
+        if (vr_debug_chainsaw.value && b.acc >= step)
+        {
+            Con_Printf("drill: the hole waits (staging %d, %d blasts pending)\n",
+                       geomod::staging() ? 1 : 0,
+                       blastcarve::pending());
+        }
         return;
     }
-    b.acc             = 0.f;
+    // (no deeper than the bit is long, to the widest step's back: the collar and the housing stop at the wall)
     const float was   = b.depth;
-    const float depth = za::max(was, za::max(0.f, glm::dot(at - b.entry, b.dir))) + step;
-    b.depth           = depth;
-    counts.deepest    = za::max(counts.deepest, depth);
+    const float most  = steps[stepCount - 1].to * k;
+    const float depth = za::min(most, za::max(was, za::max(0.f, glm::dot(at - b.entry, b.dir))) + step);
+    b.acc             = 0.f;
+    if (depth <= was + 0.01f)
+    {
+        return; // (bored as deep as the bit goes: it only grinds)
+    }
+    b.depth        = depth;
+    counts.deepest = za::max(counts.deepest, depth);
     // Each step of the bit cuts its own ring as its front edge goes deeper (the narrower ones ahead of it): the hole
     // is the bit's own stepped shape, the pilot's at the bottom, the widest step's at the mouth.
     for (int i = 0; i < stepCount; i++)
@@ -204,6 +253,17 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         const float z0 = za::max(-holeMouthBehind, za::min(was - steps[i].from * k, front - step) - 0.25f);
         carveSpan(b, z0, front, steps[i].radius * k * scale, hand, tex);
     }
+    // The cut's slivers merged back (as a crater's are after its cut, vr_blastcarve.cpp): a round cut leaves the wall
+    // round it in long thin wedges, whose faces on the wall were not drawn (2026-12-11: a slot the hole's width up and
+    // down the wall in the eye shot, the collision whole). The remote clients replay the merge (vr_geomod_net).
+    deform::Carve hole;
+    hole.kind   = deform::ShapeKind::Cylinder;
+    hole.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
+    hole.b      = glm::dvec3{b.entry + b.dir * depth};
+    hole.radius = steps[stepCount - 1].radius * k * scale;
+    glm::dvec3 lo, hi;
+    deform::shapeBounds(hole, lo, hi);
+    counts.merged += blastcarve::mergeIn(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
 }
 
 // Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;

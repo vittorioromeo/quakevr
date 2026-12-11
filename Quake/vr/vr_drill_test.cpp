@@ -5,10 +5,11 @@
 //            and not the chainsaw; its names ("drill" in the holsters, "Drill" lying and in the obituaries)
 //   measure  the drawn drill against its model: the units a model unit is drawn (the client's and the server's alike),
 //            the bit's steps in world units, the muzzle at the pilot's tip, each hotspot on the handlebar's tube
-//   face     the nearest broad, upright wall of the world in reach turned to, stood back from
+//   face     the player moved (not turned: the mock hand keeps its way) so the bit's line meets a broad wall of the
+//            world head-on, the tip 48 units short of it
 //   approach the pilot's tip moved to the wall (the player moved along the bit)
 //   press    the bit pressed on: the tip at the hole's bottom (called again and again as it bores)
-//   back     stood back at the face's spot looking at the hole (the eye shot)
+//   back     stood back at the face's spot; the mock headset's eyes on the hole's mouth, square on (the eye shot)
 //   bore     the hole's carves: made, deep, its mouth the bit's widest step (its radius in world units), none refused
 //   foe      the nearest living monster put on the bit's tip, its health kept
 //   grind    the drill ground it: hurt (or killed), bled; `grind bind`: a tough one bound the bit
@@ -36,6 +37,7 @@
 #include "world.h"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "vr_backend.hpp"
 #include "vr_drill.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
@@ -62,7 +64,9 @@ namespace
 constexpr glm::vec3 barLeft{26.8f, 5.4f, 14.2f};
 constexpr glm::vec3 barRight{31.2f, -5.4f, 14.2f};
 constexpr glm::vec3 pilotTip{69.4f, 0.f, -3.f};
-constexpr float     faceReach = 1000.f; // the farthest wall face turns to
+constexpr int       faceSideSteps = 20;     // face: the bit's line slid up to this many 24-unit steps either side
+constexpr float     faceReach     = 1000.f; // the farthest wall face looks for
+constexpr float     faceStandOff  = 48.f;   // face: the tip this far short of the wall along the bit
 
 struct DrillTestState
 {
@@ -70,6 +74,9 @@ struct DrillTestState
     glm::vec3 wallAt{0.f};     // where the faced wall was met
     glm::vec3 wallNormal{0.f}; // its normal (horizontal)
     glm::vec3 standAt{0.f};    // the face's spot
+    bool      rough{false};    // face: the wall found is not flat round the hole (none flat in reach)
+    bool      holeSet{false};  // back: the hole's mouth found (the bit's line from the approach's spot)
+    glm::vec3 holeAt{0.f};     // ... there
     int       foe{0};          // the foe put on the bit (edict number)
     float     foeHealth{0.f};  // its health then
     Stats     foeStats;        // the grinds' counts then
@@ -151,8 +158,36 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     return true;
 }
 
-// The nearest broad upright wall of the world (24 ways from the player at the bit's height, up to faceReach away): the
-// player stood 72 units off it, turned to it (vr_mock_turn_to).
+// A wall of the world the bit can bore: 0 not (no texture, or sky); 1 rough (a ledge or a block's edge within 12
+// units of `at`); 2 about flat (3 units) for 12 units round it (the widest step's hole is 5 across: a clean eye shot).
+[[nodiscard]] int wallKind(edict_t* p, const glm::vec3& at, const glm::vec3& n)
+{
+    char tex[16];
+    if (!geomod::textureAt(glm::dvec3{at}, glm::dvec3{n}, tex) || !q_strncasecmp(tex, "sky", 3))
+    {
+        return 0;
+    }
+    const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
+    bool            flat = true;
+    for (const glm::vec3 off : {side * 12.f, side * -12.f, glm::vec3{0.f, 0.f, 12.f}, glm::vec3{0.f, 0.f, -12.f}})
+    {
+        const glm::vec3 s  = at + n * 48.f + off;
+        const trace_t   t2 = worldtrace::serverLine(s, s - n * 64.f, p, MOVE_NOMONSTERS);
+        if (t2.ent && t2.ent != qcvm->edicts)
+        {
+            return 0; // (a button, a door by it: the bit would grind that, not bore the world)
+        }
+        flat = flat && t2.fraction < 1.f && za::abs(t2.fraction * 64.f - 48.f) < 3.f &&
+               glm::dot(geom::vec(t2.plane.normal), n) > 0.95f;
+    }
+    return flat ? 2 : 1;
+}
+
+// A wall the bit can be put to, the bit's way as it is now (the mock hand keeps its own way in the play space: turning
+// the player does not aim it, 2026-12-11): the bit's line, slid sideways up to 480 units either way (faceReach
+// long), meets a wall that faces it head-on (its normal within 14 degrees of against it); for each, the player moved (his height
+// kept) so the bit's tip is faceStandOff units short of it along the bit, then the bit's own line traced from the hand
+// there: it must meet that wall's broad, textured face, the player's box free. The nearest such spot taken.
 [[nodiscard]] bool face(edict_t* p, testkit::Tally& t, const char* name)
 {
     glm::vec3 hand, tip;
@@ -160,94 +195,146 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     {
         return false;
     }
-    const glm::vec3 from{p->v.origin[0], p->v.origin[1], tip.z};
-    glm::vec3       bitWay{tip.x - hand.x, tip.y - hand.y, 0.f};
-    const bool      level = glm::length(bitWay) > 0.7f * glm::distance(hand, tip);
-    bitWay                = level ? glm::normalize(bitWay) : glm::vec3{1.f, 0.f, 0.f};
-    float best            = 1e9f;
-    bool  ahead           = false; // the wall found is the one the bit points at (no turn)
-    int   rejected[4]{};
-    for (int i = -1; i < 24 && !ahead; i++)
+    const glm::vec3 dir    = glm::normalize(tip - hand);
+    const glm::vec3 origin = geom::vec(p->v.origin);
+    glm::vec3       bitWay{dir.x, dir.y, 0.f};
+    if (!t.check(glm::length(bitWay) > 0.7f, name, "the bit held about level"))
     {
-        const float     ang = glm::radians(static_cast<float>(i) * 15.f);
-        const glm::vec3 ray = i < 0 ? bitWay : glm::vec3{glm::cos(ang), glm::sin(ang), 0.f};
-        if (i < 0 && !level)
-        {
-            continue;
-        }
-        const trace_t   tr   = worldtrace::serverLine(from, from + ray * faceReach, p, MOVE_NOMONSTERS);
-        const float     dist = tr.fraction * faceReach;
-        const glm::vec3 n    = geom::vec(tr.plane.normal);
-        if (tr.fraction >= 1.f || tr.allsolid || dist < 64.f || dist >= best || za::abs(n.z) > 0.1f ||
-            (tr.ent && tr.ent != qcvm->edicts))
+        return false;
+    }
+    bitWay               = glm::normalize(bitWay);
+    const glm::vec3 side = glm::normalize(glm::cross(bitWay, glm::vec3{0.f, 0.f, 1.f}));
+    float           best = 1e9f;
+    int             rejected[4]{};
+    for (int i = 0; i < 2 * faceSideSteps + 1; i++)
+    {
+        // The bit's line slid sideways (0, then 24 units either side, 48, ...: the player's room crossed, not a wall).
+        const float     sideways = static_cast<float>((i + 1) / 2 * (i % 2 ? 1 : -1)) * 24.f;
+        const glm::vec3 slide    = side * sideways;
+        const glm::vec3 from{origin.x, origin.y, tip.z};
+        if (worldtrace::serverLine(from, from + slide, p, MOVE_NOMONSTERS).fraction < 1.f)
         {
             rejected[0]++;
             continue;
         }
-        const glm::vec3 at = geom::vec(tr.endpos);
-        char            tex[16];
-        if (!geomod::textureAt(glm::dvec3{at}, glm::dvec3{n}, tex) || !q_strncasecmp(tex, "sky", 3))
+        // (level from the tip: the bit itself dips a little, and over faceReach its line would meet the floor)
+        const trace_t   tr = worldtrace::serverLine(tip + slide, tip + slide + bitWay * faceReach, p, MOVE_NOMONSTERS);
+        const glm::vec3 n  = geom::vec(tr.plane.normal);
+        if (tr.fraction >= 1.f || tr.allsolid || tr.startsolid || za::abs(n.z) > 0.1f || glm::dot(n, bitWay) > -0.97f ||
+            (tr.ent && tr.ent != qcvm->edicts))
         {
-            rejected[1]++;
+            rejected[0]++;
+            if (i < 3)
+            {
+                Con_Printf("drill_face: slid %.0f: the bit's line %.3f%s%s, normal %.2f %.2f %.2f, %s\n",
+                           sideways,
+                           tr.fraction,
+                           tr.startsolid ? " started solid" : "",
+                           tr.allsolid ? " all solid" : "",
+                           n.x,
+                           n.y,
+                           n.z,
+                           tr.ent ? PR_GetString(tr.ent->v.classname) : "nothing");
+            }
             continue;
         }
-        // Broad: lines 20 units to either side and 12 up and down meet the same plane.
-        const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
-        bool            flat = true;
-        for (const glm::vec3 off : {side * 20.f, side * -20.f, glm::vec3{0.f, 0.f, 12.f}, glm::vec3{0.f, 0.f, -12.f}})
+        // The player moved so the tip is faceStandOff short of the wall along the bit (his height kept).
+        const glm::vec3 wall  = geom::vec(tr.endpos);
+        const float     along = glm::dot(wall - tip - slide, n) / glm::dot(dir, n) - faceStandOff; // the tip's move
+        glm::vec3       shift = slide + glm::vec3{dir.x * along, dir.y * along, 0.f};
+        const float     moved = za::abs(sideways) + za::abs(along);
+        if (moved >= best)
         {
-            const glm::vec3 s  = at + n * 48.f + off;
-            const trace_t   t2 = worldtrace::serverLine(s, s - n * 64.f, p, MOVE_NOMONSTERS);
-            flat               = flat && t2.fraction < 1.f && za::abs(t2.fraction * 64.f - 48.f) < 0.5f &&
-                                 glm::dot(geom::vec(t2.plane.normal), n) > 0.99f;
+            continue;
         }
-        // Room to stand back off it (the line to the wall clear, the player's box free there).
-        const glm::vec3 stand{at.x + n.x * 72.f, at.y + n.y * 72.f, p->v.origin[2]};
-        const trace_t   line = worldtrace::serverLine(at + n * 96.f, at + n * 1.f, p, MOVE_NOMONSTERS);
-        vec3_t          s{stand.x, stand.y, stand.z};
+        // The bit's own line (it dips: where it meets the wall may be a step of it nearer or farther): the player moved
+        // on along it till the tip is faceStandOff short of what it meets (a few tries).
+        trace_t bit{};
+        for (int k = 0; k < 4; k++)
+        {
+            bit = worldtrace::serverLine(hand + shift, tip + shift + dir * (faceStandOff + 64.f), p, MOVE_NOMONSTERS);
+            const float off = glm::distance(geom::vec(bit.endpos), tip + shift) - faceStandOff;
+            if (bit.fraction >= 1.f || bit.startsolid || za::abs(off) < 1.f)
+            {
+                break;
+            }
+            shift += glm::vec3{dir.x, dir.y, 0.f} * off;
+        }
+        const glm::vec3 at = origin + shift;
+        vec3_t          s{at.x, at.y, at.z};
         const trace_t   box = SV_Move(s, p->v.mins, p->v.maxs, s, MOVE_NOMONSTERS, p);
-        if (!flat || line.fraction < 1.f || box.startsolid || box.allsolid)
+        const glm::vec3 hit = geom::vec(bit.endpos);
+        if (box.startsolid || box.allsolid || bit.fraction >= 1.f || bit.startsolid ||
+            glm::dot(geom::vec(bit.plane.normal), n) < 0.99f || (bit.ent && bit.ent != qcvm->edicts) ||
+            za::abs(glm::distance(hit, tip + shift) - faceStandOff) > 4.f)
         {
-            rejected[flat ? 3 : 2]++;
+            rejected[2]++;
+            Con_Printf(
+                "drill_face: ray %d: the wall at %.0f %.0f %.0f; the player to %.0f %.0f %.0f: box %s, the bit's "
+                "line %.2f (%s) to %.0f %.0f %.0f, %.1f past the tip\n",
+                i,
+                wall.x,
+                wall.y,
+                wall.z,
+                at.x,
+                at.y,
+                at.z,
+                box.startsolid || box.allsolid ? "stuck" : "free",
+                bit.fraction,
+                bit.startsolid ? "started solid" : "clear",
+                hit.x,
+                hit.y,
+                hit.z,
+                glm::distance(hit, tip + shift));
             continue;
         }
-        best           = dist;
-        ahead          = i < 0;
-        dts.wallAt     = at;
+        // (a flat wall wanted; the nearest rough one only when no flat one is in reach)
+        const int   kind = wallKind(p, hit, n);
+        const float cost = moved + (kind == 2 ? 0.f : 1e5f);
+        if (kind == 0 || cost >= best)
+        {
+            rejected[1] += kind == 0 ? 1 : 0;
+            continue;
+        }
+        best           = cost;
+        dts.rough      = kind != 2;
+        dts.wallAt     = hit;
         dts.wallNormal = n;
-        dts.standAt    = ahead ? glm::vec3{at.x - bitWay.x * 72.f, at.y - bitWay.y * 72.f, p->v.origin[2]} : stand;
+        dts.standAt    = at;
     }
-    if (!t.check(best < 1e9f, name, "a broad upright wall of the world in reach"))
+    if (!t.check(best < 1e9f, name, "a wall of the world facing the bit, room before it"))
     {
-        Con_Printf("drill_face: from %.0f %.0f %.0f: %d none or too near, %d no texture or sky, %d not broad, %d no room\n",
-                   from.x,
-                   from.y,
-                   from.z,
-                   rejected[0],
-                   rejected[1],
-                   rejected[2],
-                   rejected[3]);
+        Con_Printf(
+            "drill_face: from %.0f %.0f %.0f, the bit's way %.2f %.2f: %d none or not facing it, %d not textured "
+            "or sky, %d no room or the bit's line misses\n",
+            origin.x,
+            origin.y,
+            origin.z,
+            bitWay.x,
+            bitWay.y,
+            rejected[0],
+            rejected[1],
+            rejected[2]);
         return false;
     }
     dts.faced = true;
-    // Stood there, turned to it the headset's way (the turning stick: the body, the head and the hands with it; the
-    // script holds the bit level ahead: vr_mock_hand main ... 75 0 0).
-    const float yaw = glm::degrees(glm::atan(-dts.wallNormal.y, -dts.wallNormal.x));
     placePlayer(p, dts.standAt, p->v.v_angle[1], p->v.v_angle[0]);
-    if (!ahead)
-    {
-        Cbuf_AddText(va("vr_mock_turn_to %.1f\n", yaw));
-    }
     char tex[16];
     (void)geomod::textureAt(glm::dvec3{dts.wallAt}, glm::dvec3{dts.wallNormal}, tex);
-    Con_Printf("drill_face: the wall at %.0f %.0f %.0f (normal %.2f %.2f, %s), %.0f units off\n",
-               dts.wallAt.x,
-               dts.wallAt.y,
-               dts.wallAt.z,
-               dts.wallNormal.x,
-               dts.wallNormal.y,
-               tex,
-               best);
+    Con_Printf(
+        "drill_face: the wall at %.0f %.0f %.0f (normal %.2f %.2f, %s, %s); the player moved %.0f units to %.0f %.0f "
+        "%.0f\n",
+        dts.wallAt.x,
+        dts.wallAt.y,
+        dts.wallAt.z,
+        dts.wallNormal.x,
+        dts.wallNormal.y,
+        tex,
+        dts.rough ? "rough" : "flat",
+        dts.rough ? best - 1e5f : best,
+        dts.standAt.x,
+        dts.standAt.y,
+        dts.standAt.z);
     return true;
 }
 
@@ -406,12 +493,15 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "face"))
     {
+        dts.holeSet = false;
+        setMockEyeCameras(false);
         (void)face(p, t, name);
     }
     else if (!strcmp(phase, "approach") || !strcmp(phase, "press"))
     {
         float      moved    = 0.f;
         const bool approach = !strcmp(phase, "approach");
+        setMockEyeCameras(false);
         t.check(moveTipTo(p, approach ? 1.f : 0.5f, moved), name, "the bit's line meets a wall ahead");
         if (approach)
         {
@@ -447,10 +537,35 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "back"))
     {
-        if (t.check(dts.faced, name, "a wall faced"))
+        // The eye shot: the player back at the face's spot (the bit off the wall); the hole's mouth (the bit's line
+        // from the approach's spot, found once: before and after shot alike) seen square on from `back <units>` (24)
+        // off the wall (the mock headset's eyes both put there; flat: the player's own view).
+        glm::vec3 hand, tip;
+        if (t.check(dts.faced, name, "a wall faced") && !dts.holeSet && t.check(serverBit(p, hand, tip), name, "the bit"))
         {
-            // Looking at the hole: back at the face's spot, the view as it was (the hole ahead of it).
+            const glm::vec3 dir = glm::normalize(tip - hand);
+            const trace_t   tr  = worldtrace::serverLine(hand, tip + dir * 64.f, p, MOVE_NOMONSTERS);
+            dts.holeSet         = t.check(tr.fraction < 1.f && !tr.startsolid, name, "the bit's line meets the wall");
+            dts.holeAt          = geom::vec(tr.endpos);
+        }
+        if (dts.faced)
+        {
             placePlayer(p, dts.standAt, p->v.v_angle[1], p->v.v_angle[0]);
+        }
+        if (dts.holeSet)
+        {
+            const float     off   = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 24.f;
+            const glm::vec3 eyes  = dts.holeAt + dts.wallNormal * off;
+            const glm::vec3 at[2] = {eyes, eyes};
+            const float     yaw   = glm::degrees(glm::atan(-dts.wallNormal.y, -dts.wallNormal.x));
+            const float     yaws[2]{yaw, yaw};
+            const float     pitch[2]{0.f, 0.f};
+            setMockEyeCameras(true, at, pitch, yaws);
+            Con_Printf("drill_back: the hole at %.1f %.1f %.1f, seen from %.0f units\n",
+                       dts.holeAt.x,
+                       dts.holeAt.y,
+                       dts.holeAt.z,
+                       off);
         }
     }
     else if (!strcmp(phase, "bore"))
@@ -461,10 +576,11 @@ QVR_DEBUG_CMD void test_f()
         const float    k      = unitsPerModelUnit(serverBit(p, hand, tip) ? glm::distance(hand, tip) : 0.f);
         const float    widest = st[n - 1].radius * k * vr_drill_bore_scale.value;
         Con_Printf(
-            "drill_bore: %d carves (%d refused), %.1f deep, widest ring %.2f (the bit's widest step %.2f), worst "
+            "drill_bore: %d carves (%d refused, %d merged), %.1f deep, widest ring %.2f (the bit's widest step %.2f), worst "
             "carve %.2f ms\n",
             s.carves,
             s.refused,
+            s.merged,
             s.deepest,
             s.widest,
             widest,
@@ -474,6 +590,33 @@ QVR_DEBUG_CMD void test_f()
         t.check(s.refused == 0, name, "no carve refused");
         t.check(s.deepest >= wantDeep, name, "bored deep enough for the widest step");
         t.check(za::abs(s.widest - widest) < 0.05f, name, "its mouth the bit's widest step");
+        if (dts.holeSet)
+        {
+            // A round hole, not a slot: the wall still there 2 units past the widest step's ring, above, below and to
+            // either side of the mouth (lines in from 8 units out); the mouth itself open.
+            const glm::vec3 n     = dts.wallNormal;
+            const glm::vec3 side  = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
+            const float     r     = widest + 2.f;
+            int             whole = 0;
+            for (const glm::vec3 off : {side * r, side * -r, glm::vec3{0.f, 0.f, r}, glm::vec3{0.f, 0.f, -r}})
+            {
+                const glm::vec3 a  = dts.holeAt + n * 8.f + off;
+                const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+                whole += tr.fraction < 1.f && tr.fraction * 12.f < 8.25f ? 1 : 0;
+                Con_Printf("drill_bore: %.1f %.1f %.1f off the hole's axis: the wall %.2f units in\n",
+                           off.x,
+                           off.y,
+                           off.z,
+                           tr.fraction * 12.f - 8.f);
+            }
+            const glm::vec3 a     = dts.holeAt + n * 8.f;
+            const trace_t   mouth = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+            Con_Printf("drill_bore: the wall whole round the hole on %d of 4 sides; the mouth open %.1f units in\n",
+                       whole,
+                       mouth.fraction * 12.f - 8.f);
+            t.check(whole == 4, name, "the wall whole round the hole (a round hole, not a slot)");
+            t.check(mouth.fraction * 12.f > 9.f, name, "the mouth open");
+        }
     }
     else if (!strcmp(phase, "running"))
     {

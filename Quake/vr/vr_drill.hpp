@@ -38,6 +38,7 @@ struct Stats
 {
     int    carves{0};  // the holes' carves made
     int    refused{0}; // ... refused (bedrock, the core, too many pieces)
+    int    merged{0};  // the brushes fewer by merging the cuts' slivers back
     float  deepest{0.f};
     float  widest{0.f}; // the widest ring carved (its radius, units)
     double worstMs{0.0};
