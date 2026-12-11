@@ -23,6 +23,11 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
 // The chunks a crater of `radius` in `texture` throws: about a third of its radius, times vr_geomod_rubble_amount and
 // the texture's debris mark (vr_geomodtex.hpp), at most 32.
 [[nodiscard]] int countFor(const char* texture, float radius);
+// drillfx: one small chunk of `texture` flung from `at` going `vel`, its entity's scale `size` (a block of 8 units at
+// 1), its tumble from `seed`; no dust. Half a crater chunk's life. Nothing with vr_geomod_rubble 0 or no map.
+void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float size, za::U32 seed);
+// drillfx: `texture`'s average colour (0..1, the map's palette; worked out once a map): false, no such texture.
+bool colourOf(const char* texture, glm::vec3& out);
 
 void frame();   // each frame (the view's effects): moved, settled, faded, added to the scene
 void prepare(); // a map's load: the last one's gone

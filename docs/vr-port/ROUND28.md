@@ -4215,6 +4215,55 @@ candidates online and download them."
   round the hole") and mp_drill's remote debris fail, the sound checks still pass: origin/next's e64833fd66 ("promote
   his values") set vr_drill_bore_radius 18, vr_drill_bore_move 2 and vr_drill_bore_interval "n" (not a number: 0, a
   carve every frame). Left for main: not this task's.
+## drillfx: the drill grinds: sparks, dust, chips, smoke, shake, buzz and a hot bit (branch agent/drillfx, 2026-12-11)
+
+His words: the drill "needs a lot more oomph": sparks, particles, debris, smoke; no friction seen, the holes appear
+out of nowhere; it should shake much more when cutting, a little camera shake flat, the bit heating up as barrels do.
+(The drill's sounds are drillsound's; nothing here touches sounds or adds a sound hook.)
+
+- **Where:** `vr_drillfx.cpp/.hpp` (new): `drillfx::grind` per grinder each view frame (your two hands and every
+  remote avatar's drill, called from `drill::viewFrame` in place of the old debris), `drillfx::endFrame` (budget,
+  ramps, haptics), `drillfx::carved` (a carve's burst), `drillfx::handShake` (the drill model's shake, from
+  `vr_chainsaw.cpp` `shake()`), `drillfx::flatView` (flat view angles, from `VR_FlatViewLean`'s kick).
+- **Contact:** the bit's line (model root 40.4 to tip 69.4 along the drill's forward, radius 5.8) traced against the
+  world; grinding while the chain spins (gun flag 8) and the line is in or against solid. Press = how deep the tip is
+  in (`vr_drill_fx_press_depth`, from `_press_min`; flat play at least `_press_flat`); strength = material hardness
+  (`_metal 1.3`, `_stone 1`, `_wood 0.7`, `_dirt 0.55`) times press; every rate is per second times strength.
+- **Material:** `blastcarve::materialOf` of the face's texture (`geomod::textureAt`, looked up every 0.15 s or 6
+  units moved), so Texture Marks overrides count; brick/rock/unknown read as stone; no texture: the server's metal
+  flag. `vr_drill_fx_force` (-1 off; 0 metal, 1 stone, 2 wood, 3 dirt) is a test aid for the sheet and tests.
+- **Particles (gunfx kinds):** sparks (metal 80/s white-gold, stone 16/s orange, wood/dirt none), dust (30/s, the
+  texture's average colour from `rubble::colourOf` mixed with the material's tint), chips (36/s, flung tangentially
+  off the bit's spin), smoke (5/s, `_smoke_life` 2.5 s, rising), a grinding glow at the contact (40/s), and alias
+  rubble chunks (`rubble::fling`, `vr_drill_debris` 5/s, half a crater's life). All shaded by the light there.
+- **Carve burst:** at the bore's Rubble step (`blastcarve` Step::Rubble, one frame after the cut; bores still throw no
+  crater rubble): 36 dense dust puffs over the sphere's mouth, 20 chips, sparks (metal 24, stone 6), 3 smoke, 5
+  chunks (`vr_drill_fx_burst` scales). It hides the pop. Remote players: `geomodnet::noteRubble` now carries a drill
+  bit (u8 2 = a drill's carve), and the replica's `throwRubble` calls `drillfx::carved`.
+- **Cap:** a token bucket of `vr_drill_fx_cap` 500 particles a second for all grinders together (bursts may borrow
+  half a second more); `Stats::capped` counts what was refused. Typical metal hold: ~280 particles/s.
+- **Shake:** the drill model's buzz `vr_drill_shake_mm` 5 mm at `_hz` 23 (three harmonics) plus a slower `_wobble`,
+  turned `_turn` deg/mm, ramped in `_in` 0.12 s, out `_out` 0.3 s, times strength; two-handed (the bar held) times
+  `_2h` 0.65. Flat: the view turns by up to `vr_drill_shake_flat_deg` 0.3 deg (never in VR; cvar
+  `vr_drill_shake_flat`).
+- **Haptics (VR):** both hands every 0.05 s: the drill hand `vr_drill_haptic` 0.5, the bar hand `_haptic_bar` 0.85
+  (when held), `_haptic_hz` 110 times the material's (metal higher, wood lower). The game's own saw-hand buzz stays.
+- **Heat:** `gunfx::frictionHeat`/`otherFrictionHeat` add `dt / vr_drill_heat_time (5 s) * press * heat_metal (2.5)
+  or heat_soft (0.5)`; the shot clock is set 0.1 s ahead so grinding is not cooled each frame, and a weapon with no
+  shot kind now cools by `heatCool` instead of snapping to 0. `weapons.txt` slot 60: `fx_gfx_barrel 0.42` so the glow
+  sits over the bit. Remote drills heat the same way (mp_drill: his bit's heat 0.19 after the bore).
+- **Settings:** Weapons > Weapon Effects > Drill: `vr_drill_fx` (master, 1) and `vr_drill_shake_flat` (1). Every
+  number: Debug > Tunables > Weapons > Drill (`tunables/vr_tunables_drill.hpp`, a new area).
+- **Cost (PC, low-impact runs, not --lto: the sheet's metal hold, 10 s, vr_profile):** frame CPU 1.37 ms vs 1.35 with
+  `vr_drill_fx 0`, GPU 0.81 vs 0.80, "vr particles" 0.02 ms; with carving on 2.12 vs 1.43 CPU (the carve itself;
+  bursts in the noise). Quest estimate: under 0.1 ms CPU, the particles a few hundred quads at most (the cap).
+- **Tests:** `drill_test.sh` phases `fxreset`, `fx [carved]`, `fxcool` (vr/flat/save: a metal or stone hold on an
+  untouched wall right after the pierce: material sparks/dust/chips, glow and smoke, heat >= 0.15 and glowing, shake,
+  flat view only flat, haptics only VR, within budget; then cooling); `remote` checks remote fx, bursts and heat.
+  `vr_drill_test fxcam [units]` puts the mock eyes off to the side of the bite (the contact sheet).
+- **Sheet:** `scratch/drillfx_sheet.sh vr|flat` + `drillfx_compose.py` (frames every 100 ms; rows fx off, metal,
+  stone, wood; each row on e1m1 loaded afresh).
+
 
 
 ## carvefast: the carve pipeline reviewed stage by stage; a sphere's main-thread work halved (branch agent/carvefast, 2026-12-11)

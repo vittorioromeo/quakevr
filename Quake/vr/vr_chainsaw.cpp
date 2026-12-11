@@ -37,7 +37,8 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "tunables/vr_tunables_chainsaw.hpp"
-#include "tunables/vr_tunables_misc_d.hpp"
+#include "tunables/vr_tunables_drill.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_gfx.hpp"
 #include "vr_grip.hpp"
@@ -812,14 +813,22 @@ void shake(int hand, glm::vec3& pos, glm::vec3& angles)
     }
     // A pull's kick (it may just have caught: the stronger).
     mm = za::max(mm, pullShakeMm(hand));
+    // The drill's bit biting a wall: its grinding shake on top (vr_drillfx.cpp: ramped, by the material and the push).
+    glm::vec3 grindPos{0.f}, grindAngles{0.f};
+    if (isDrill(sawIn(hand)->ent.model))
+    {
+        drillfx::handShake(hand, two, grindPos, grindAngles);
+    }
     if (mm <= 0.f)
     {
+        pos    = grindPos;
+        angles = grindAngles;
         return;
     }
     const float t      = static_cast<float>(za::fmod(vr_gametime, 1000.0));
     const float amount = mm * 0.001f * units::metresToUnits();
-    pos                = glm::vec3{buzz(t, hand, 0), buzz(t, hand, 1), buzz(t, hand, 2)} * amount;
-    angles             = glm::vec3{buzz(t, hand, 3), buzz(t, hand, 4), buzz(t, hand, 5)} * (mm * shakeDegPerMm);
+    pos                = glm::vec3{buzz(t, hand, 0), buzz(t, hand, 1), buzz(t, hand, 2)} * amount + grindPos;
+    angles = glm::vec3{buzz(t, hand, 3), buzz(t, hand, 4), buzz(t, hand, 5)} * (mm * shakeDegPerMm) + grindAngles;
     if (vr_debug_chainsaw.value && vr_gametime - st.shakePrinted >= 0.5)
     {
         st.shakePrinted = vr_gametime;

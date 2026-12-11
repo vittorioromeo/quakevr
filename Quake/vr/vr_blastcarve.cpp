@@ -27,6 +27,7 @@
 #include "vr_brushes.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_deform.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomoddoors.hpp"
@@ -728,6 +729,16 @@ bool step(Pending& job)
                                       static_cast<float>(job.p.radius),
                                       job.p.seed);
             }
+            else if (!job.rubble)
+            {
+                // (drillfx: the drill's hole's burst, each remote client's own as the crater's rubble)
+                geomodnet::noteRubble(job.rubbleTexture,
+                                      glm::vec3{job.p.centre},
+                                      glm::vec3{job.p.normal},
+                                      static_cast<float>(job.p.radius),
+                                      job.p.seed,
+                                      true);
+            }
             // The rubble thrown the next frame (geomodperf2: its model of a texture made the first time, a frame of its own).
             job.step = Step::Rubble;
             return false;
@@ -746,6 +757,15 @@ bool step(Pending& job)
                               static_cast<float>(job.p.radius),
                               count,
                               job.p.seed);
+            }
+            else if (!job.rubble && cls.state == ca_connected && !cls.demoplayback)
+            {
+                // drillfx: the drill's hole's piece gone in a burst of the wall's dust, chips and chunks (vr_drillfx.cpp)
+                drillfx::carved(glm::vec3{job.p.centre},
+                                glm::vec3{job.p.normal},
+                                static_cast<float>(job.p.radius),
+                                job.rubbleTexture,
+                                job.p.seed);
             }
             // The cut's pieces merged where they make one (slivers of two leaves on one facet).
             startMerge(job);

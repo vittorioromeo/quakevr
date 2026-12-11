@@ -24,6 +24,7 @@
 #include "vr_trace.hpp"
 #include "vr_view.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
+#include "tunables/vr_tunables_drill.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 
 #include "Zancle/Math/Cos.hpp"

@@ -46,6 +46,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_rubble.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_worldrelight.hpp"
@@ -83,6 +84,7 @@ constexpr int maxSlots    = 16;    // (MAX_SCOREBOARD)
 struct Rubble
 {
     bool      on{false};
+    bool      drill{false}; // drillfx: a drill's hole's piece: its burst (vr_drillfx.cpp), not a crater's rubble
     char      texture[16]{};
     glm::vec3 at{0.f}, normal{0.f, 0.f, 1.f};
     float     radius{0.f};
@@ -622,7 +624,7 @@ void readEdit(Op& op)
 
 void writeRubble(Writer& w, const Rubble& r)
 {
-    w.u8(r.on ? 1 : 0);
+    w.u8(r.on ? (r.drill ? 2 : 1) : 0); // (2: the drill's burst, drillfx)
     if (r.on)
     {
         w.str(r.texture);
@@ -639,7 +641,9 @@ void writeRubble(Writer& w, const Rubble& r)
 
 void readRubble(Rubble& r)
 {
-    r.on = MSG_ReadByte() != 0;
+    const int on = MSG_ReadByte();
+    r.on         = on != 0;
+    r.drill      = on == 2;
     if (r.on)
     {
         q_strlcpy(r.texture, MSG_ReadString(), sizeof(r.texture));
@@ -831,6 +835,11 @@ void undo(const brushes::Journal& j, const za::Vector<glm::dvec3>& boxesBefore)
 
 void throwRubble(const Rubble& r)
 {
+    if (r.on && r.drill)
+    {
+        drillfx::carved(r.at, r.normal, r.radius, r.texture, r.seed); // (its own settings: vr_drill_fx)
+        return;
+    }
     if (!r.on || vr_geomod_rubble.value == 0.f)
     {
         return;
@@ -1260,14 +1269,15 @@ void Recorder::merge(const glm::dvec3& lo, const glm::dvec3& hi)
     commit(static_cast<Op&&>(op));
 }
 
-void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed)
+void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed, bool drill)
 {
     if (!recordsHere() || lastCut >= server.history.size())
     {
         return;
     }
-    Record& r      = server.history[lastCut];
-    r.op.rubble.on = true;
+    Record& r         = server.history[lastCut];
+    r.op.rubble.on    = true;
+    r.op.rubble.drill = drill;
     q_strlcpy(r.op.rubble.texture, texture, sizeof(r.op.rubble.texture));
     r.op.rubble.at     = at;
     r.op.rubble.normal = normal;
