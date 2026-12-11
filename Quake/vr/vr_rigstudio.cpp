@@ -3402,6 +3402,15 @@ bool swapExternal(Snapshot& s, Snapshot& back)
     {
         return true; // (the Range of Motion's joints and pose)
     }
+    if (s.swingEntry)
+    {
+        back.swingEntry   = true; // (the readable swing's keys: Swing Keys, vr_rigstudio_swing.cpp)
+        back.swingSet     = meleetell::data();
+        back.what         = s.what;
+        meleetell::data() = s.swingSet;
+        meleetell::touched();
+        return true;
+    }
     if (s.aimEntry)
     {
         back.aimEntry   = true;
@@ -3653,6 +3662,7 @@ void touchedSeq(int seq)
 
 void save()
 {
+    swingSaved(); // (the readable swing's keys when edited: quakevr/data/meleetell_keys.txt)
     if (!st.rig || !st.model)
     {
         say("nothing to save");
@@ -3867,7 +3877,8 @@ void close()
     {
         return;
     }
-    st.open    = false;
+    st.open = false;
+    swingClose(); // (Swing Keys: the subject's forced OLD / NEW let go)
     st.playing = false;
     if (st.dragging && (st.dragKind == 11 || st.dragKind == 12))
     {
@@ -4650,6 +4661,7 @@ void init()
     romInit();     // the Range of Motion's (vr_rigstudio_rom.cpp)
     aimLineInit(); // the aim lines' and Align's (vr_rigstudio_aimline.cpp)
     strikeInit();  // the strike timeline's and the ghosts' (vr_rigstudio_strike.cpp)
+    swingInit();   // the Swing Keys' test (vr_rigstudio_swing.cpp)
     qolInit();     // the posing helpers' (vr_rigstudio_qol.cpp)
     rigseq::registerCommands();
 }
@@ -4767,6 +4779,7 @@ void serverFrame()
     }
     qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
+    swingServerFrame(); // (Swing Keys: Play OLD / NEW, Alternate, the tip's trail)
 }
 
 void clientFrame()
@@ -4902,6 +4915,7 @@ void clientFrame()
     typingTestTick();
     animTestTick();
     strikeTestTick();
+    swingTestTick();
     aimLineFrame(); // (Align to Target's steps and its test's)
     qolFrame();     // (the posing helpers: rigqol)
 }

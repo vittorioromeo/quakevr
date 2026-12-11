@@ -1,0 +1,24 @@
+// quakevr/data/meleetell_keys.txt -- the armed humanoids' readable swing (vr_agrunt_meleetell's NEW; ROUND28
+// "meleetell", "swingstudio"): per weapon class (sword, axe, hammer) its guard and, per direction, the
+// wind-up key and its blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the
+// strike's arc point, its end and blade. Local frames: x forward, y left, z up (units, the humanoid's own).
+// Written by the Rig Studio (Pose Studio Data > Swing Keys; vr_meleetell_keys save). A missing line: the
+// built-in keys (vr_meleetell.cpp). OLD (vr_agrunt_meleetell 0) never reads this file.
+
+guard sword  at 9 -6 1  fw 0.8 0.25 0.55
+swing sword overhead  wind 0 -7 24  wind_fw -0.55 0.05 0.83  arc 16 -6 22  end 17 -3 2  end_fw 0.6 0 -0.8
+swing sword diagonal  wind 1 -14 21  wind_fw -0.4 -0.55 0.73  arc 17 -10 16  end 14 7 0  end_fw 0.5 0.55 -0.67
+swing sword flat  wind 3 -17 12  wind_fw -0.45 -0.85 0.25  arc 20 -6 12  end 9 13 10  end_fw 0.25 0.95 0.1
+swing sword rising  wind 8 12 6  wind_fw 0.1 0.8 -0.55  arc 19 2 12  end 10 -14 20  end_fw 0.3 -0.7 0.65
+
+guard axe  at 4 -11 6  fw -0.3 -0.1 0.95
+swing axe overhead  wind 0 -7 24  wind_fw -0.55 0.05 0.83  arc 16 -6 22  end 17 -3 2  end_fw 0.6 0 -0.8
+swing axe diagonal  wind 1 -14 21  wind_fw -0.4 -0.55 0.73  arc 17 -10 16  end 14 7 0  end_fw 0.5 0.55 -0.67
+swing axe flat  wind 3 -17 12  wind_fw -0.45 -0.85 0.25  arc 20 -6 12  end 9 13 10  end_fw 0.25 0.95 0.1
+swing axe rising  wind 8 12 6  wind_fw 0.1 0.8 -0.55  arc 19 2 12  end 10 -14 20  end_fw 0.3 -0.7 0.65
+
+guard hammer  at 5 -9 4  fw -0.15 0.1 0.98
+swing hammer overhead  wind 0 -7 24  wind_fw -0.55 0.05 0.83  arc 16 -6 22  end 17 -3 2  end_fw 0.6 0 -0.8
+swing hammer diagonal  wind 1 -14 21  wind_fw -0.4 -0.55 0.73  arc 17 -10 16  end 14 7 0  end_fw 0.5 0.55 -0.67
+swing hammer flat  wind 3 -17 12  wind_fw -0.45 -0.85 0.25  arc 20 -6 12  end 9 13 10  end_fw 0.25 0.95 0.1
+swing hammer rising  wind 8 12 6  wind_fw 0.1 0.8 -0.55  arc 19 2 12  end 10 -14 20  end_fw 0.3 -0.7 0.65

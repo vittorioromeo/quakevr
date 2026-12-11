@@ -15,6 +15,7 @@
 #include "vr_rigdata.hpp"
 #include "vr_rigpose.hpp"
 #include "vr_rig2.hpp"
+#include "vr_meleetell.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -104,6 +105,9 @@ struct Snapshot
     // The aim target's place (studio-session state, never in a file): its place before
     bool      aimEntry{false};
     glm::vec3 aimAt{0.f};
+    // The readable swing's keys (Swing Keys: vr_rigstudio_swing.cpp; meleetell::data, its data file): all of them before
+    bool           swingEntry{false};
+    meleetell::Set swingSet{};
     // Range of Motion (vr_rigstudio_rom.cpp): the authored rig's joints (pivots, limits) and the pose before
     bool       romEntry{false};
     int        romNumBones{0};
@@ -531,6 +535,24 @@ void                qolPickKind(int kind);   // ... its Kind: the subject made t
 void                qolClose();
 void                qolBeforeLoad();
 void                qolInit();
+
+// vr_rigstudio_swing.cpp (ROUND28 "swingstudio"): the readable swing's keys (meleetell: per weapon class and direction
+// the guard, the chamber, the arc and the end) posed on the subject by handles, played OLD / NEW / alternating.
+void               pushSwingUndo(const char* what); // the swing keys about to change
+void               swingKeysUi();                   // the Pose Studio Data window's Swing Keys (a swing picked)
+void               swingServerFrame();              // Play OLD / NEW forced, Alternate, the trail's samples
+void               swingDraw(ImDrawList* dl);       // the keys' markers, the swing's arc, the blade tip's trails
+bool               swingClick(const glm::vec2& m);  // a key's marker clicked: picked (true)
+[[nodiscard]] bool swingHandle(glm::vec3& centre, bool& turns); // the picked key's handle (false: none shown)
+void               swingDragBegin();
+void               swingDragMove(const glm::vec3& world); // moved by this from where the drag began (world)
+void               swingDragTurn(const glm::vec3& axisWorld, float radians); // its blade turned by this, about it
+void               swingDragEnd();
+void               swingUnpick(); // no key picked (another part picked)
+void               swingSaved();  // the studio's Save: the swing keys' file too when edited
+void               swingClose();  // the studio closing: the subject's forced side let go
+void               swingTestTick();
+void               swingInit();
 
 // vr_rigstudio_ui.cpp
 void                    windows();
