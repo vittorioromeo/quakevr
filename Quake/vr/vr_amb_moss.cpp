@@ -1755,17 +1755,7 @@ void aimFrame()
 // Where marks are written: quakevr/ in the last base folder that has one (as the grass's).
 void marksWritePath(char* out, const za::SizeT size)
 {
-    for (int i = com_numbasedirs - 1; i >= 0; i--)
-    {
-        char dir[MAX_OSPATH];
-        q_snprintf(dir, sizeof(dir), "%s/quakevr", com_basedirs[i]);
-        if (files::isDirectory(dir) || i == 0)
-        {
-            q_snprintf(out, size, "%s/%s", dir, MARKS_FILE);
-            return;
-        }
-    }
-    q_snprintf(out, size, "quakevr/%s", MARKS_FILE);
+    (void)files::quakevrWritePath(MARKS_FILE, out, size);
 }
 
 // The file rewritten: its comment lines kept, the aimed texture's line replaced (or added, or removed for auto).

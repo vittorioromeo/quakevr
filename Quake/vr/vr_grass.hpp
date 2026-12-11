@@ -34,6 +34,13 @@ void draw();
 // Debug > Grass > Texture Marks (grassmarks): its status lines (0 the texture aimed at, 1 its kind now and why, 2 its
 // blades and mask, 3 the marks file). Showing them starts the aim's picking (each frame with the menu closed).
 [[nodiscard]] const char* marksPageLine(int line);
+// The page's aim (with the grass on or off): the face under it picked, once a frame (the view's effects; the grass's
+// draw too), once the page was shown.
+void aimFrame();
+// The texture aimed at (texmarksmat: the page's Destruction rows), nullptr none yet; asking starts the aim's picking.
+[[nodiscard]] const char* aimedTexture();
+// A test's own aim (from `from` along `dir`) instead of the hand's or the crosshair's; `on` false: back to those.
+void setAimTestRay(bool on, const glm::vec3& from, const glm::vec3& dir);
 
 // How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.

@@ -3300,6 +3300,31 @@ His request: "Delete the leftover quick-slot code and its tests." (hutpanels had
   command"; the old save magfill_t.sav loads. Release check passes. dwcoexist (vr_ad_test 226) not run: this machine's
   base has no Dwell data.
 
+## Melee audit: enemy swings, slashes that lodge, the pouch when swimming (branch agent/meleeaudit, 2026-12-11)
+
+This is measurement only; gameplay is unchanged. The numbers, code references and fix options are in
+`MELEE_AUDIT_1211.md`.
+
+**Enemy swings.** Armed humanoids (knights and death knights through `vr_agknight` / `vr_agdknight`) all swing on
+keyframes.
+- The direction is picked at random when the act starts, and every direction starts from the same upright guard.
+- The blow lands 380-480 ms after the act starts, and the blade tip peaks at 36-89 m/s.
+- Swings chain about once a second.
+
+**Slashes that lodge.** A sword slash with `along >= 0.4` is read as a stab, and the stab gates are wide open.
+- Once the blade sticks, the 1 cm arm-gap let-go drops the hand and leaves the blade in the body: 3 disarms out of 14
+  sticks in a 160-slash sweep.
+- The chainsaw's "yank" is the weight drop: a one-handed turn faster than 1267 deg/s.
+
+**The pouch when swimming.** The 45-degree swim tilt carries the pelvis-anchored pouch 0.71 m behind the real belt.
+
+**Tools** (debug only):
+- `vr_meleeaudit_log` and `vr_meleeaudit_shots` in `vr_meleeaudit.cpp`. Debug > Tests has rows "Log Armed Swings" and
+  "Stop Logging Armed Swings".
+- Scenes `meleeaudit_<kind>` and `meleeaudit_slash_<weapon>_<target>`.
+- Scripts `Misc/quakevr/meleeaudit/swings.py` (the timing table and contact sheets) and `slash_sweep.py` (generates and
+  grades the slash sweep).
+
 ## geomodslot: small round carves keep a closed wall round their hole (branch agent/geomodslot, 2026-12-11)
 
 Found by the drill worker (agent/drillgun): a small cylinder, capsule or sphere carved through deform::carveWorld (radius
@@ -3369,3 +3394,51 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+## texmarksmat: Texture Marks set a texture's destruction material and multipliers (branch agent/texmarksmat, 2026-12-11)
+
+His request: "expand the functionality of the current "Texture Marks" menu so that we can also tweak per-texture
+material and multipliers related to destruction."
+
+- **Where it was:** Debug > Grass > Texture Marks (vr_menu_debug.inc pageGrassMarks): the texture under your aim (VR the
+  main hand's laser, flat the crosshair, picked with the menu closed: vr_grass.cpp aimPick), its grass mark rows,
+  written to quakevr/grass_textures.txt. The aim only ran inside the grass's draw (grass off: no aim) and only read
+  floors for the grass; it now also runs from the view's effects each frame (`grass::aimFrame`, grass on or off) and the
+  page's first line names walls too ("(a wall: no grass)", "(grass off)").
+- **What geomod scaled per material before (found):** the crater's radius (blastcarve::materialScale, the
+  vr_blastmat_<material> cvars, Materials Matter), the inside a crater shows (geomod_insides.txt's `material` rules), a
+  blown-off door's density (geomoddoors materialDensity). The rubble's amount was one global (vr_geomod_rubble_amount);
+  no carve sound depends on the material (rubble is silent; door pieces sound by physsound's own table); no separate
+  "resistance" existed (the radius is linear in damage).
+- **New: the page's Destruction section** (vr_geomodtex.cpp): Material (Auto = its name's / Plain / Metal / Stone /
+  Brick / Rock / Wood / Dirt), Crater Size, Resistance, Rubble, Door Weight (each x1 by default, on top of its
+  material's), Destruction Back to Its Material's, Reload the Destruction File, and three lines of effective values:
+  "Breaks as wood (marked; name: metal)", "Crater x1.50 = wood 1.00 x 1.50 / 1.00" (the same blast's crater: the
+  material's multiplier x size / resistance), "Inside wood, rubble x0.50, door x2.00" (rubble: Rubble Amount x the
+  mark; door: its density multiple), then the file. A row changed is applied and written at once; the next carve uses it.
+- **How each applies:** the material is `blastcarve::materialOf` (a mark wins over the name patterns: crater size,
+  inside, door weight all follow; `namedMaterial` is the old pattern read). An explicit material also skips
+  geomod_insides.txt's texture globs (the marked material's rule applies). Resistance divides the damage before the
+  minimum-radius test (a weak blast may carve nothing), size scales the crater after it (vr_blastcarve.cpp blast; both
+  only with Materials Matter on, as every material multiplier). Rubble: `rubble::countFor` (one helper for the host's
+  and the remote client's throw). Door weight: `geomoddoors::textureDensity`.
+- **The file:** quakevr/data/geomod_textures.txt (vr_geomod_tex_file), shipped with only its header comment: one line a
+  texture, sorted, only what is set, LF, e.g. `tech08_1 material wood size 1.50 debris 0.50`. Read at each map's load
+  (geomod::prepareRock) and by vr_geomod_tex_reload; console: `vr_geomod_tex <texture> [material m|auto] [size x]
+  [resist x] [debris x] [weight x]` (no keys: prints), `vr_geomod_tex_reset [texture]`. The table is fixed (512) and
+  append-only in play, so a carve's worker reading a texture's material never sees an entry move.
+- **MP:** the file ships, so host and clients read the same marks. A crater's radius is the host's (in the cut's record),
+  so size/resistance edits are live for everyone; rubble and insides are each client's own reading: a host's live edit
+  reaches a client at its next map (or vr_geomod_tex_reload); meanwhile a carve whose inside differs is taken as the
+  host made it (geomodnet's checksum fallback, as any mismatch). Not replicated live (a debug tool; noted, not built).
+- **Also:** `files::quakevrWritePath` (vr_files.hpp): the one "quakevr/ in the last base folder that has one" path,
+  replacing five copies (grass marks, moss marks, humlook, armour data, reloads).
+- **Tests:** `Misc/quakevr/geomodtex_test.sh` (vr_geomodx_test texmat / texmatrows / texmatcheck, its own file
+  data/geomod_textures_test.txt): the page's rows on wall A (aimed by a test ray) set it to wood (or stone), size 1.5,
+  rubble 0, door weight 2: the file has the line, the page says "marked", a rocket's crater is the material's x1.5
+  (tech08_1: 60.00), no rubble from A, its inside wood, a door twice wood's weight; B (console) resistance 2: a 60
+  damage blast carves nothing, a 240 one half its crater (comp1_3 metal: 20.00); read back; reset drops A's line, keeps
+  B's; the rows on "Grass - Texture Marks", vr_menu_path_check vrcalibration 0 missing. 8/0 (texmatcheck 15/0).
+  geomodx 26/0, geomodsave 37/0, geomodrender 29/0, mp_geomod* 30+16+10+7+11 /0, targeted run_baseline 131 cases (agrunt_276
+  failed once: the known batched flake), ship_relcheck passed. menu_paths.txt regenerated. Flat screenshot:
+  qvr-kit/scratch/texmarksmat_menu.png.

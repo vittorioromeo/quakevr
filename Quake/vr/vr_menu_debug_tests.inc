@@ -1157,6 +1157,11 @@ za::Vector<Item> pageDebugTests()
                   "your head (level; below 0 your head was inside it), the same while it attacked in melee, and how far "
                   "Melee Space pushed it back."),
         command("Clear Melee Approach Log", "vr_enemy_melee_space_status reset").help("Starts the closest-approach log above again."),
+        command("Log Armed Swings", "vr_meleeaudit_log 1")
+            .help("vr_meleeaudit_log 1 (melee audit, MELEE_AUDIT_1211.md): each frame an MA| console line per armed "
+                  "humanoid: its act and swing kind, when it began, its blade's hand and tip, the gap to you. "
+                  "Misc/quakevr/meleeaudit/swings.py makes the timing table from them."),
+        command("Stop Logging Armed Swings", "vr_meleeaudit_log 0;vr_meleeaudit_shots 0"),
         row(opt::vr_enemy_melee_arc_debug),
         toggle("Show Melee Arcs", vr_enemy_melee_arc_show)
             .help("Each melee monster after you draws its blows' rule on the floor: its arc and reach (an armed one's from "

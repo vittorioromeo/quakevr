@@ -21,6 +21,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_brushes.hpp"
@@ -29,6 +30,7 @@
 #include "vr_geomod.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomoddoors.hpp"
+#include "vr_geomodtex.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
 #include "vr_mem.hpp"
@@ -682,9 +684,8 @@ bool step(Pending& job)
         {
             if (vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected && !cls.demoplayback)
             {
-                const int count = static_cast<int>(
-                    za::clamp(job.p.radius / 3.3 * static_cast<double>(vr_geomod_rubble_amount.value), 0.0, 32.0) + 0.5);
-                const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
+                const int        count = rubble::countFor(job.rubbleTexture, static_cast<float>(job.p.radius));
+                const glm::dvec3 open  = job.p.centre - job.p.normal * (job.p.radius * standOff);
                 QVR_CARVE_PERF(Rubble);
                 rubble::spawn(job.rubbleTexture,
                               glm::vec3{open},
@@ -880,11 +881,20 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     // geomodkinds: the wall's material (its texture's name) scales the crater: metal gives less, dirt more.
     Stats& st = state.stats;
     (void)geomod::textureAt(glm::dvec3{hit}, glm::dvec3{normal}, st.lastTexture);
-    st.lastKind         = kind;
-    st.lastHit          = hit;
-    st.lastMaterial     = materialOf(st.lastTexture);
-    const double radius = radiusFor(damage, kind, st.lastMaterial);
-    st.lastRadius       = radius;
+    st.lastKind     = kind;
+    st.lastHit      = hit;
+    st.lastMaterial = materialOf(st.lastTexture);
+    // texmarksmat: the texture's own marks on its material's (Materials Matter on): its resistance takes from the
+    // damage (a weak blast may carve nothing), its size scales the crater that carves.
+    const geomodtex::Marks tm     = geomodtex::marksOf(st.lastTexture);
+    const bool             marked = vr_blastmat.value != 0.f;
+    double radius = radiusFor(marked ? damage / za::max(tm.resist, 0.05f) : damage, kind, st.lastMaterial);
+    if (marked && radius > 0.0)
+    {
+        radius = za::min(radius * static_cast<double>(za::max(tm.size, 0.f)),
+                         static_cast<double>(vr_geomod_blast_radius_max.value));
+    }
+    st.lastRadius = radius;
     if (radius <= 0.0)
     {
         return done(Outcome::Small);
