@@ -333,6 +333,7 @@ struct BrushBuild
     za::Vector<glm::dvec4> faces;  // the faces with area, model space: hull 0's planes
     za::Vector<int>        faceOf; // and each one's face of the brush
     za::Vector<FaceDraw>   draws;
+    const TextureTable*    table{nullptr}; // carvefast2: off the main thread: the textures from it only
 };
 
 // The faces with area, model space: hull 0's planes. Hulls 1 and 2: the planes pushed out by the box (its support
@@ -445,7 +446,7 @@ void buildEdges(BrushBuild& bb, Built& out)
 }
 
 // The textures (the world's; a name it lacks: its first usable one), the used ones by their type.
-void buildTextures(const BrushBuild& bb, Built& out)
+bool buildTextures(const BrushBuild& bb, Built& out)
 {
     const Brush*           b        = bb.b;
     const glm::dvec3&      origin   = bb.origin;
@@ -454,14 +455,34 @@ void buildTextures(const BrushBuild& bb, Built& out)
     for (int k = 0; k < numFaces; k++)
     {
         const Face& f = b->faces[static_cast<za::SizeT>(faceOf[k])];
-        texture_t*  t = worldTexture(f.texture);
-        if (!t || !usableTexture(t))
+        texture_t*  t = nullptr;
+        if (bb.table)
         {
-            t = worldTexture(currentTexture());
+            // (carvefast2: the pool's: what worldTexture gave the main thread for the name, a usable one; else none)
+            for (const TextureTable::Item& it : bb.table->items)
+            {
+                if (!q_strcasecmp(it.name, f.texture))
+                {
+                    t = it.texture;
+                    break;
+                }
+            }
+            if (!t)
+            {
+                return false;
+            }
         }
-        if (!t)
+        else
         {
-            t = textureCount() > 0 ? textureAt(0) : nullptr;
+            t = worldTexture(f.texture);
+            if (!t || !usableTexture(t))
+            {
+                t = worldTexture(currentTexture());
+            }
+            if (!t)
+            {
+                t = textureCount() > 0 ? textureAt(0) : nullptr;
+            }
         }
         int index = -1;
         for (za::SizeT i = 0; i < out.textures.size(); i++)
@@ -516,6 +537,7 @@ void buildTextures(const BrushBuild& bb, Built& out)
         const int ty                                 = out.textures[i] ? out.textures[i]->type : TEXTYPE_DEFAULT;
         out.used[static_cast<za::SizeT>(fill[ty]++)] = static_cast<int>(i);
     }
+    return true;
 }
 
 // The surfaces (their plane hull 0's: the first numFaces planes) and hull 0's nodes over them.
@@ -616,7 +638,29 @@ void buildSurfaces(const BrushBuild& bb, Built& out)
 
 // Made from the brush (null: an empty model: nothing solid, nothing drawn). `quakeHulls`: the world's hull 1 and 2
 // boxes.
+namespace
+{
+bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table);
+}
+
 void build(const Brush* b, Built& out, bool worldSpace)
+{
+    (void)buildWith(b, out, worldSpace, nullptr);
+}
+
+bool buildPooled(const Brush& b, Built& out, bool worldSpace, const TextureTable& table)
+{
+    if (buildWith(&b, out, worldSpace, &table))
+    {
+        return true;
+    }
+    out = Built{};
+    return false;
+}
+
+namespace
+{
+bool buildWith(const Brush* b, Built& out, bool worldSpace, const TextureTable* table)
 {
     out                   = Built{};
     out.leafs[0].contents = CONTENTS_SOLID;
@@ -630,10 +674,11 @@ void build(const Brush* b, Built& out, bool worldSpace)
     }
     BrushBuild bb;
     bb.b                       = b;
+    bb.table                   = table;
     za::Vector<Winding>& polys = bb.polys;
     if (!b || !polygons(*b, polys))
     {
-        return;
+        return !table; // (the pool's: an empty model is the main thread's to make)
     }
     glm::dvec3 &lo = bb.lo, &hi = bb.hi;
     for (const Winding& w : polys)
@@ -653,9 +698,14 @@ void build(const Brush* b, Built& out, bool worldSpace)
 
     buildHulls(bb, out);
     buildEdges(bb, out);
-    buildTextures(bb, out);
+    if (!buildTextures(bb, out))
+    {
+        return false;
+    }
     buildSurfaces(bb, out);
+    return true;
 }
+} // namespace
 
 namespace
 {

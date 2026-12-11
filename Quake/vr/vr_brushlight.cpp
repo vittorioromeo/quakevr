@@ -25,6 +25,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -1443,6 +1444,60 @@ void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned
         }
         out[i] = o;
     }
+}
+
+bool drawnDiffers(const za::Vector<Map>& maps)
+{
+    for (const Map& m : maps)
+    {
+        if (m.numStyles >= 3)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out)
+{
+    ZA_MEMCPY(out, light, static_cast<za::SizeT>(rectWidth * rectHeight) * sizeof(unsigned));
+    for (const Map& m : maps)
+    {
+        if (m.numStyles < 3 || m.x < 0 || m.y < 0 || m.x + 3 * m.w > rectWidth || m.y + m.h > rectHeight)
+        {
+            continue;
+        }
+        for (int k = 0; k < m.h; k++)
+        {
+            for (int i = 0; i < m.w; i++)
+            {
+                unsigned rgb[3]{0u, 0u, 0u};
+                for (int st = 0; st < m.numStyles && m.x + st * m.w + i < rectWidth; st++)
+                {
+                    const unsigned c = light[(m.y + k) * rectWidth + m.x + st * m.w + i];
+                    for (int ch = 0; ch < 3; ch++)
+                    {
+                        rgb[ch] |= ((c >> (8 * ch)) & 255u) << (8 * st);
+                    }
+                }
+                for (int ch = 0; ch < 3; ch++)
+                {
+                    out[(m.y + k) * rectWidth + m.x + ch * m.w + i] = rgb[ch];
+                }
+            }
+        }
+    }
+}
+
+unsigned drawnStyle(const Map& m, const unsigned* drawn, int i, int k, int st)
+{
+    const unsigned* row = drawn + (m.y + k) * rectWidth + m.x + i;
+    if (m.numStyles < 3)
+    {
+        return row[st * m.w] & 0xffffffu;
+    }
+    return ((row[0] >> (8 * st)) & 255u) | (((row[m.w] >> (8 * st)) & 255u) << 8) |
+           (((row[2 * m.w] >> (8 * st)) & 255u) << 16);
 }
 
 bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, double tol)

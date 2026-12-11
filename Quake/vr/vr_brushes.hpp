@@ -162,10 +162,50 @@ void settle(const za::Vector<int>& ids);
 // frames: their models built (a budget a frame), their light laid out on the pool and their slots written (free slots:
 // beside the brushes they replace). The ids are remove-all-then-create-each's: each made the lowest free id in order.
 // A swap whose brushes changed meanwhile (editSerial), or that could not prepare one, makes them the plain way.
+//
+// carvefast2: a made brush's model built ahead on the job pool (the solve's job; the main thread's swapPrepare then
+// only takes a slot for it). A build looks its faces' textures up; some are made at their first use (the bedrock's and
+// the insides' built-ins, the ladders'): the main thread resolves the names the job can meet before it is posted
+// (noteTextures: the gathered brushes' faces'; noteTexture: a cut's inside), and the job reads only that table. A name
+// the table lacks: no model (empty), and the main thread builds it as before.
+struct TextureTable
+{
+    struct Item
+    {
+        char       name[16]{};
+        texture_s* texture{nullptr};
+    };
+    za::Vector<Item> items;
+};
+void noteTexture(const char* name, TextureTable& t); // (main thread)
+void noteTextures(const Brush& b, TextureTable& t);  // (main thread)
+namespace detail
+{
+struct Built;
+}
+class Prebuilt
+{
+public:
+    Prebuilt() = default;
+    ~Prebuilt();
+    Prebuilt(Prebuilt&& o) noexcept : built{o.built}
+    {
+        o.built = nullptr;
+    }
+    Prebuilt& operator=(Prebuilt&& o) noexcept;
+    Prebuilt(const Prebuilt&)                 = delete;
+    Prebuilt&      operator=(const Prebuilt&) = delete;
+    detail::Built* built{nullptr}; // (owned; null: none)
+};
+// The brush's model, as the main thread would build it (any thread: pure data and the table).
+[[nodiscard]] Prebuilt prebuild(const Brush& b, const TextureTable& t);
+
 struct Swap
 {
     za::Vector<int>   remove; // removed first, in order
     za::Vector<Brush> made;   // then made, in order
+    // (carvefast2: each made's model built ahead, or empty; used only when there is one for each made)
+    za::Vector<Prebuilt> built;
     // (swapBegin's: each made's id to be, 0 refused; its prepared brush's key, 0 none: made the plain way)
     za::Vector<int>     ids;
     za::Vector<za::U32> keys;
@@ -219,6 +259,14 @@ bool faceLight(int id, int face, double& mean, bool& baked);
 void rebakeIn(const glm::vec3& lo, const glm::vec3& hi);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
+// lmcolour: the slots' light as drawn (the lightmap's copy, read back as the shader reads it: a map of 3+ styles in
+// three channel taps) against each brush's own light, every style of every luxel; brushes written and settled (no
+// fade under way). `slots` checked, `maps3` maps of 3+ styles among them, `bad` maps drawn otherwise.
+struct SlotLightCheck
+{
+    int slots{0}, maps{0}, maps3{0}, bad{0};
+};
+SlotLightCheck checkSlotLight(bool print);
 
 // The carved world's replication (vr_geomod_net.cpp). While a journal is set, each brush made is added to `made` (as
 // made: its id in), each removed to `removed` (as it was), and the next made take `ids` in order (a remote client's
