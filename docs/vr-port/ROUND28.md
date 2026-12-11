@@ -2120,3 +2120,36 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
 - **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
   with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
   same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
+
+## geomoddraw 3: the dark square was map-light shadows; finger traces near pieces only (branch agent/geomoddraw, 2026-12-11)
+
+- **Dark square (e2m1, his repro):** under r_lightmap 1 the crater's cell went about 30% darker than the floor it
+  replaced, and got darker over time. The cause was the map lights' real shadows (`vr_shadow_maplights`).
+  `collectBrushes` lets runtime brush models cast for map lights, and a carved world's group (`*qvrgroup/<n>`) is one,
+  so the cell's pieces shadowed their own crater floor and tops.
+  - The fix: for a map light (`itemsOnly`), a group does not cast. The pieces are the world, and their shadows from the
+    map's lights are already in their baked light.
+  - Dynamic lights still cast them (the world's casters too).
+  - The map light shadows' GPU cost on his 300-blast save fell from about 1.1 ms to 0.03 ms.
+- **How it was found:** a single in-engine A/B, `vr_shadow_maplights 0` (216 against 88).
+  - A RenderDoc GL replay with Pixel History was under way when the PC blue-screened (0xBE, about 02:28). RenderDoc
+    was not used after that.
+  - qrenderdoc's Android plugin also runs adb against a connected Quest when it starts.
+  - `vr_renderdoc_capture` now captures the GL context explicitly: Start/EndFrameCapture between two of the window's
+    presents. TriggerCapture had taken the frame NVIDIA's "OpenGL present method: layered on DXGI" presents through
+    D3D12, which held only a copy and a present.
+- **geomodrender floor case:** e2m1 from his view under r_lightmap 1, before the blast and 600 frames after it settled.
+  It compares the cell's box mean luminance with the same box before the blast and requires x0.85 to x1.25.
+  - Before the fix: x0.72 (fail). After: x1.02.
+  - `MODES="" bash Misc/quakevr/geomodrender_test.sh <agent>` runs the floor case alone.
+  - `RUNARGS=--lto` runs it on the LTO slot.
+- **Bake:** the worldOn test (a piece face on the world's surface takes its compiled light) now tests and reads on the
+  face. The luxel point is a unit off the face, so the old unit tolerance passed or failed by rounding.
+  `vr_brush_bake_report` now also counts the faces on the world's surfaces and the luxels taken from it.
+  - Seen: the crater's new floor (8-16 units down, no world surface) gets direct light plus `vr_brush_bake_fill`'s
+    carved fill. Without the fill it is x0.55-0.8 of the old floor, with it x1.05-1.22. Left as it is.
+- **Steady cost:** `geomodnet::worldTrace` (every client line that reaches a carve: the finger walls, IK, the
+  crosshair) visited every brush in the registry for each line. It now visits the ids from the brush cells' index
+  (`cells::listIn`, registry order, so the same results), and every brush only when the index is not this world's.
+  - His save, flat, profile on single runs: hand walls 1.22 to 0.02 ms, frame CPU 7.3 to 4.5 ms (clean e1m1 1.7).
+  - Left: avatar IK 0.57 ms (0.03 on the clean map's start).
