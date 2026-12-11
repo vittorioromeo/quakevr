@@ -2911,3 +2911,44 @@ but it is untested in MP. `worldrelight::probe` gained an optional first-style o
 
 Limits: a light's minimum (`_minlight`) is not re-applied under the subtraction, so a surface can go darker than the
 map's minimum. Torches (models) stay lit. A lamp's own glowing texture still glows (it is fullbright).
+
+## geomodlights2: MP and xplat checked, the relight skips lines blocked outside the boxes, the map's minimum kept (branch agent/geomodlights, 2026-12-11)
+
+Part 2 of geomodlights (above): before it ships.
+
+- **Multiplayer.** New `mp_test.py geomodlights` (in the suite): a listen host blasts a light's fixture
+  (`vr_lightfixtures_test find`, `blast`); remote B replays the carve and works the light's state out from his own
+  carved world. B has the host's lights out (1 / 1) and the surface the light lit goes from 156 (compiled) to 51 on
+  his screen as on the host's (`vr_brush_bake_world_info x y z nx ny nz`, the point from the find's new
+  `lightfixtures_probe:` line). 11/0. mp_geomod 30/0.
+- **xplat_hash_check:** no origin/next baseline of today's next was at hand (this tree's xplat_next.log is from 02:54,
+  before the crater texture change; gemrev_rope_next's is another next). PC vs PC on this branch, fixed frames against
+  real time: every hash equal, the dumps 0 differ, the relight (with the lamp out) the same hash. The change touches
+  no carve geometry (the relight and its lights only).
+- **The skip (vr_brushlight.cpp carveDelta, firstOutside).** A luxel's line to a light that crosses a carve box was
+  traced twice (the compiled world, the carved world). Where the compiled world blocks it outside every box, the carved
+  world blocks it as well (outside the boxes they are the same; pieces only add), so the carved trace is skipped.
+  Only the line's two ends are checked (from the luxel to its first box, from its last box to the light): between two
+  boxes the compiled hull's solid can be a sealed hollow the compiler filled, which the carved world (brushes) has
+  open. The sun's line: the near end only, and only solid (a box further on may hold sky). crossesBox now hands back
+  the line's spans in the boxes (sorted, merged).
+- **A/B** (LTO, `--exclusive`, pcprof lock; `lightfixtures_test.sh <tree> x.png bench 3`: A,B,B,A three times in one
+  game, A = `again noskip`): the room (one fixture's craters, 487 surfaces): traces 7244 -> 6190 (-15%), pool ms median
+  5.9 -> 5.15 (-13%). The whole map (every fixture blasted, 42 boxes, 4345 surfaces): traces 165.6k -> 159.7k (-4%), pool
+  ms median 113.6 -> 107.9 (noisy, the first runs warm; the last ABBA pair 107.7/106.8 vs 102.6/102.5: -4%). Less than
+  hoped in geomodlights' notes: most lines that cross a box are clear in the compiled world (they must be traced: a
+  piece may block them now), and only the blocked ones can be skipped.
+- **Not the same hash, by one luxel.** Each mode gives one hash per box set every run; A against B differs in 1 surface
+  in each set. Found by sampling the line: q (447.5 80.5 191) to light (560 -32 72) — the compiled hull's
+  firstContents says solid on the part past the box, yet no point of it is solid at 0.01-unit steps: the line passes
+  exactly through a BSP edge. A's carved trace then "opened" that line (light added to a luxel lit already); B leaves
+  it as compiled. B is the right answer. The bench's check: each mode one hash per set, a switch changes at most 2
+  surfaces.
+- **The map's minimum** (vr_worldrelight.cpp apply). A relit style-0 luxel is never under the map's `_minlight` (or
+  worldspawn's "light", times `_minlight_color`: `brushlight::minlightBytes()`, the bake's own `m.minlight`), as the
+  compiler's floor (ericw LightFace_Min); where the compiled light was already under it, never under the compiled
+  light (not raised). e1m1 has none; the test sets one: new phase `vr_lightfixtures_test minlight` (a minimum between the
+  surface's light out and its compiled light: 17 -> 35 at a minimum of 34, compiled 52), in lightfixtures_test.sh.
+- **Tests:** lightfixtures_test 6/0 (bench 7/0), mp_geomodlights 11/0, mp_geomod 30/0, worldrelight 8/0, permdecal PASS,
+  xplat PC vs PC equal.
+- **Left:** a light's lamp texture still glows (fullbright); torches (models) stay lit.

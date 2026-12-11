@@ -9,6 +9,10 @@
 //              light out's compiled share there (as the bake computes it, unshadowed through the compiled world): the
 //              expected factor within 15% of the compiled light; the lightmap shows it; the main thread <= 0.5 ms a frame.
 //   loaded  -- after a save and its load: the light out again, the surface the same (and the relight's hash).
+//   minlight -- (geomodlights2) a map minimum set between the surface's light and its compiled light: the surface
+//              relit at it (the relight never goes under the map's "_minlight"), not over its compiled light.
+//   again [noskip] -- (a bench) every surface round the boxes relit again: its time and hash; noskip: carveDelta's
+//              skip of lines blocked outside the boxes off (the A of its A/B, the same hash).
 //   perf <room|map> -- the lights within 384 units of the surface (room) or every light (map) forced out, then (again
 //              each frame until idle) the relight's time: surfaces, traces, the pool's milliseconds, frames, seconds.
 
@@ -54,7 +58,8 @@ struct Case
     bool       found{false};
     int        light{-1};
     glm::dvec3 origin{0.0}, fixture{0.0}, fixtureNormal{0.0}, at{0.0}, atNormal{0.0};
-    glm::vec3  compiled{0.f}, now{0.f};
+    glm::vec3  compiled{0.f}, now{0.f}, minimum{0.f}; // (minimum: the minlight phase's, lightmap bytes)
+    glm::dvec3 mapMinlight{0.0};
     za::U64    hash{0};
     int        tries{0}, blasts{0}, lastBlastFrame{0};
     double     wallStart{0.0};
@@ -168,6 +173,16 @@ void find(testkit::Tally& t)
         }
     }
     t.check(kase.found, "lightfixtures_find", "a light held by a fixture, lighting a surface away from it");
+    if (kase.found) // (mp_test geomodlights: the point a remote client probes, vr_brush_bake_world_info)
+    {
+        Con_Printf("lightfixtures_probe: %.3f %.3f %.3f %.4f %.4f %.4f\n",
+                   kase.at.x,
+                   kase.at.y,
+                   kase.at.z,
+                   kase.atNormal.x,
+                   kase.atNormal.y,
+                   kase.atNormal.z);
+    }
 }
 
 void view()
@@ -253,7 +268,8 @@ QVR_DEBUG_CMD void test_f()
 {
     if (Cmd_Argc() < 2 || !sv.active)
     {
-        Con_Printf("vr_lightfixtures_test <find|view|blast|check|loaded|perf room|perf map> (a map running)\n");
+        Con_Printf(
+            "vr_lightfixtures_test <find|view|blast|check|loaded|minlight|again [noskip]|perf room|perf map> (a map running)\n");
         return;
     }
     const progs::ServerVm vm;
@@ -377,6 +393,7 @@ QVR_DEBUG_CMD void test_f()
         if (!strcmp(phase, "again"))
         {
             worldrelight::sync();
+            brushlight::setOutsideSkip(strcmp(cull, "noskip") != 0); // (geomodlights2's A/B)
             worldrelight::resetStats();
             cells::changedAll();
             kase.tries      = 0;
@@ -393,6 +410,59 @@ QVR_DEBUG_CMD void test_f()
         report(name);
         Con_Printf("lightfixtures: %s -- hash %016llx\n", name, static_cast<unsigned long long>(worldrelight::hash()));
         t.check(true, name, "relit");
+        kase.tries = 0;
+        worldrelight::sync();
+        brushlight::setOutsideSkip(true);
+    }
+    else if (!strcmp(phase, "minlight") || !strcmp(phase, "minlightwait"))
+    {
+        // geomodlights2: a map minimum between the surface's light now and its compiled light: the relit surface held
+        // at it (never under the map's minimum), the compiled light not raised.
+        if (!strcmp(phase, "minlight"))
+        {
+            glm::vec3 now, compiled, shown;
+            (void)worldrelight::probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
+            worldrelight::sync();
+            kase.minimum     = (now + compiled) * 0.5f;
+            kase.mapMinlight = brushlight::minlightBytes() * 2.0;
+            kase.mapMinlight = brushlight::minlightBytes() * 2.0;
+            brushlight::setMinlight(glm::dvec3{kase.minimum} * 2.0); // (lightmap bytes to light units: rangeScale)
+            worldrelight::resetStats();
+            cells::changedAll();
+            kase.tries = 0;
+            Cbuf_InsertText("wait\nvr_lightfixtures_test minlightwait\n");
+            return;
+        }
+        name = "lightfixtures_minlight";
+        if (!settle(phase))
+        {
+            return;
+        }
+        glm::vec3 now, compiled, shown;
+        (void)worldrelight::probe(glm::vec3{kase.at}, glm::vec3{kase.atNormal}, now, compiled, shown);
+        Con_Printf(
+            "lightfixtures: minlight -- minimum %.0f %.0f %.0f: surface %.0f %.0f %.0f (compiled %.0f %.0f %.0f, "
+            "before %.0f %.0f %.0f)\n",
+            static_cast<double>(kase.minimum.x),
+            static_cast<double>(kase.minimum.y),
+            static_cast<double>(kase.minimum.z),
+            static_cast<double>(now.x),
+            static_cast<double>(now.y),
+            static_cast<double>(now.z),
+            static_cast<double>(compiled.x),
+            static_cast<double>(compiled.y),
+            static_cast<double>(compiled.z),
+            static_cast<double>(kase.now.x),
+            static_cast<double>(kase.now.y),
+            static_cast<double>(kase.now.z));
+        const glm::vec3 least = glm::min(kase.minimum, compiled);
+        t.check(now.x >= least.x - 1.5f && now.y >= least.y - 1.5f && now.z >= least.z - 1.5f,
+                name,
+                "the surface at the map's minimum at least");
+        t.check(sum(now) <= sum(compiled) + 3.f, name, "not over its compiled light");
+        t.check(sum(now) > sum(kase.now) + 3.f, name, "brighter than without the minimum");
+        worldrelight::sync();
+        brushlight::setMinlight(kase.mapMinlight);
         kase.tries = 0;
     }
     else if (!strcmp(phase, "perf") || !strcmp(phase, "perfwait"))

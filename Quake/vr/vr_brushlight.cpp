@@ -1498,9 +1498,24 @@ bool worldSurfacesReady()
 namespace
 {
 
-// Whether the segment a..b crosses one of `boxes` (lo, hi pairs) grown by `grow` (slabs).
-[[nodiscard]] bool crossesBox(const glm::dvec3& a, const glm::dvec3& b, const za::Vector<glm::dvec3>& boxes, double grow)
+// The skip of geomodlights2 (firstOutside below) on; off: the bench's A (setOutsideSkip).
+bool outsideSkip = true; // seat-shared: the world relight's (one world, one relight)
+
+// A part of a segment (its fractions).
+struct Span
 {
+    double t0, t1;
+};
+
+// Whether the segment a..b crosses one of `boxes` (lo, hi pairs) grown by `grow` (slabs); if so, the parts of it inside
+// them, sorted and merged, into `spans`.
+[[nodiscard]] bool crossesBox(const glm::dvec3&             a,
+                              const glm::dvec3&             b,
+                              const za::Vector<glm::dvec3>& boxes,
+                              double                        grow,
+                              za::Vector<Span>&             spans)
+{
+    spans.clear();
     const glm::dvec3 d = b - a;
     for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
     {
@@ -1527,13 +1542,81 @@ namespace
         }
         if (in)
         {
-            return true;
+            if (!outsideSkip)
+            {
+                return true; // (the bench's A: as before geomodlights2)
+            }
+            // (kept sorted by t0: a line crosses a few boxes)
+            za::SizeT at = spans.size();
+            spans.pushBack(Span{t0, t1});
+            for (; at > 0 && spans[at - 1].t0 > t0; at--)
+            {
+                spans[at] = spans[at - 1];
+            }
+            spans[at] = Span{t0, t1};
         }
     }
-    return false;
+    if (spans.size() > 1)
+    {
+        za::SizeT n = 1;
+        for (za::SizeT i = 1; i < spans.size(); i++)
+        {
+            if (spans[i].t0 <= spans[n - 1].t1)
+            {
+                spans[n - 1].t1 = za::max(spans[n - 1].t1, spans[i].t1);
+            }
+            else
+            {
+                spans[n++] = spans[i];
+            }
+        }
+        spans.resize(n);
+    }
+    return !spans.empty();
+}
+
+// geomodlights2: the first contents light doesn't cross (firstContents) on a..b from `a` to its first box (`spans`:
+// crossesBox's), then (`farEnd`) from its last box to `b`; CONTENTS_EMPTY if none. Outside every box the carved world
+// is the compiled one (a carve takes solid away only inside its boxes; its pieces only add), so a line the compiled
+// world blocks there is blocked now as well: its carved-world trace can be skipped (the same result). Only the ends:
+// between two boxes the compiled world's solid may be a sealed hollow (filled by the compiler, no brush of the carved
+// world), opened by the boxes on either side. The sun's line: the near end alone (a box further on may hold a sky the
+// line reaches first now; its far end lies past the map).
+[[nodiscard]] int firstOutside(const hull_t* h, const glm::dvec3& a, const glm::dvec3& b, const za::Vector<Span>& spans, bool farEnd)
+{
+    if (spans.empty())
+    {
+        return CONTENTS_EMPTY;
+    }
+    const glm::dvec3 d = b - a;
+    if (spans.front().t0 > 0.0)
+    {
+        const int c = firstContents(h, h->firstclipnode, a, a + d * spans.front().t0);
+        if (c != CONTENTS_EMPTY)
+        {
+            return c;
+        }
+    }
+    return farEnd && spans.back().t1 < 1.0 ? firstContents(h, h->firstclipnode, a + d * spans.back().t1, b) : CONTENTS_EMPTY;
 }
 
 } // namespace
+
+void setOutsideSkip(bool on)
+{
+    outsideSkip = on;
+}
+
+glm::dvec3 minlightBytes()
+{
+    return lights().minlight * rangeScale;
+}
+
+void setMinlight(const glm::dvec3& light)
+{
+    (void)lights();
+    mapLights.minlight = light;
+}
 
 bool carveDelta(const void*                   surf,
                 const za::Vector<glm::dvec3>& boxes,
@@ -1665,8 +1748,9 @@ bool carveDelta(const void*                   surf,
         row = tmax;
         return true;
     }
-    const hull_t* h0 = &w->hulls[0];
-    glm::dvec3    way;
+    const hull_t*    h0 = &w->hulls[0];
+    glm::dvec3       way;
+    za::Vector<Span> spans; // (a line's parts in the boxes: crossesBox)
     // (a luxel at a time from `row`, the luxels' index: a stop waits for one luxel's traces at most)
     for (; row < tmax * smax; row++)
     {
@@ -1707,12 +1791,17 @@ bool carveDelta(const void*                   surf,
                     }
                     continue;
                 }
-                if (!crossesBox(q, l.origin, crossed, 1.0))
+                if (!crossesBox(q, l.origin, crossed, 1.0, spans))
                 {
                     continue;
                 }
-                traces += 2;
+                traces++;
                 const bool was = firstContents(h0, h0->firstclipnode, q, l.origin) == CONTENTS_EMPTY;
+                if (!was && outsideSkip && firstOutside(h0, q, l.origin, spans, true) != CONTENTS_EMPTY)
+                {
+                    continue; // (geomodlights2: blocked outside the boxes -- so now as well)
+                }
+                traces++;
                 const bool now = clearLine(q, l.origin, -1);
                 if (was != now)
                 {
@@ -1722,11 +1811,13 @@ bool carveDelta(const void*                   surf,
             if (sunSlot)
             {
                 const glm::dvec3 farPoint = q + toSun * 16384.0;
-                if (crossesBox(q, farPoint, crossed, 1.0))
+                if (crossesBox(q, farPoint, crossed, 1.0, spans))
                 {
-                    traces += 2;
+                    traces++;
                     const bool was = firstContents(h0, h0->firstclipnode, q, farPoint) == CONTENTS_SKY;
-                    const bool now = worldFirst(q, farPoint) == CONTENTS_SKY &&
+                    const bool skip = !was && outsideSkip && firstOutside(h0, q, farPoint, spans, false) == CONTENTS_SOLID;
+                    traces += skip ? 0 : 1;
+                    const bool now = !skip && worldFirst(q, farPoint) == CONTENTS_SKY &&
                                      !brushes::blocks(glm::vec3{q}, glm::vec3{farPoint}, -1);
                     if (was != now)
                     {

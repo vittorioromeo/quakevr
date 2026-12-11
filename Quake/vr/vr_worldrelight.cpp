@@ -396,9 +396,23 @@ void apply(int item, const za::Vector<float>& delta)
     }
     Relit& r = it->second;
     state.samples.resize(n);
+    // geomodlights2: never under the map's minimum (the compiler's floor of its style-0 luxels, ericw's LightFace_Min),
+    // nor raised over the compiled light where that was under it.
+    int styles = 0;
+    while (styles < MAXLIGHTMAPS && s->styles[styles] != 255)
+    {
+        styles++;
+    }
+    const glm::vec3 least  = glm::vec3{brushlight::minlightBytes()};
+    const za::SizeT floors = any && s->styles[0] == 0 && styles > 0 ? n / static_cast<za::SizeT>(styles) : 0;
     for (za::SizeT i = 0; i < n; i++)
     {
-        const float v    = static_cast<float>(r.base[i]) + (any ? delta[i] : 0.f);
+        const float base = static_cast<float>(r.base[i]);
+        float       v    = base + (any ? delta[i] : 0.f);
+        if (i < floors)
+        {
+            v = za::max(v, za::min(base, least[static_cast<int>(i % 3)]));
+        }
         state.samples[i] = static_cast<za::U8>(za::clamp(v + 0.5f, 0.f, 255.f));
     }
     bool same = true;

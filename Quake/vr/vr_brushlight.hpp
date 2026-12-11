@@ -135,6 +135,14 @@ bool carveDelta(
     int&                          traces,
     za::FunctionRef<bool()>       stop,
     za::FunctionRef<bool()> abort); // (geomodperf4: asked between a luxel's lights: true, the luxel left undone at once)
+// geomodlights2: carveDelta skips a line's carved-world trace where the compiled world blocks it outside every box (the
+// same result); off: traced as before (the lightfixtures bench's A). Main thread, the relight stopped.
+void setOutsideSkip(bool on);
+// The map's minimum light (worldspawn "_minlight" / "light", its colour) in lightmap bytes: the compiler's floor of
+// every style-0 luxel, which the world relight keeps (0: none). Main thread.
+[[nodiscard]] glm::dvec3 minlightBytes();
+// ... set (light units; tests), until the next map.
+void setMinlight(const glm::dvec3& light);
 void cancel(int id);
 void clear(); // (a new world)
 // The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
