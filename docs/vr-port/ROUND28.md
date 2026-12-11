@@ -3460,4 +3460,5 @@ Headset anchor's place), ON / OFF:
 
 **Left.** Under water, the drawn pouch and holsters now hang at the real belt, off the tilted drawn trunk: looking
 down while swimming you see them under your chest, not on the drawn hips. The audit's option 2 (hide them under water)
-is not done; it can be added if that looks wrong in the headset.
+is not done; it can be added if that looks wrong in the headset. scratch/swimpouch_side.png: third person, swimming level, on (the
+guns and pouch under the chest, off the tilted trunk) | off (on the drawn hips, behind the real ones).
