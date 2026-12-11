@@ -153,12 +153,32 @@ inline constexpr const char* rockName = "qvrbedrock";
 inline constexpr const char* coreName = "qvrconcretecore";
 [[nodiscard]] const char*    bedrockTexture();
 [[nodiscard]] ::texture_s*   rockTexture(const char* name);
-// geomodcutpool: both built-ins made and uploaded at the map's load when carving is on (VR_NewMap's prewarm), not by
-// the first piece that takes one: 8-15 ms of that piece's build, the promote's frame on vrstart.
+
+// The walls' insides (geomodinsides, his words 2026-12-11: "a dedicated texture for the wall's insides ... on a
+// per-material basis"): a face a cut makes inside a wall (a crater's, the promote's box and splits: vr_deform.cpp
+// cutSolve, vr_geomod.cpp piecesOf) takes insideTexture(the wall's texture), world-aligned; the wall's own faces keep
+// theirs. The mapping is data: quakevr/data/geomod_insides.txt, read at each map's load (prepareRock) -- `texture
+// <glob> <inside>` and `material <name> <inside>` rules (the wall's material: blastcarve::materialOf), the first
+// that matches wins; an inside is a built-in below (metal: dark brushed steel plates with rivets; wood: raw splintered
+// timber; stone: a broken stone core; brick: broken brick courses; concrete: grey aggregate), `rock` (the bedrock's),
+// `wall` (the wall's own: as before) or a texture of the map's. Each built-in tiles at 128, a texel a unit, made at
+// load in the Quake palette (no id asset; rockTexture gives them; mipmapped, the heights' normal map).
+// vr_geomod_insides 0 (World > Destructible World, a rule: a client replays the host's carves): every cut face the
+// wall's texture, as before. An inside's own name (and the bedrock's, the core's) maps to itself: cut again, the same.
+inline constexpr int insideCount = 5;
+inline constexpr const char* insideNames[insideCount] = {"qvrinmetal", "qvrinwood", "qvrinstone", "qvrinbrick", "qvrinconcrete"};
+inline constexpr int builtinTextureMax = 2 + insideCount; // the bedrock, the core, the insides
+// `wall` itself when no rule gives another (or it is null or empty). Pure: any thread (the carves' pool).
+[[nodiscard]] const char* insideTexture(const char* wall);
+
+// geomodcutpool: the built-ins (the bedrock, the core, the insides the rules use) made and uploaded at the map's load
+// when carving is on (VR_NewMap's prewarm), not by the first piece that takes one: 8-15 ms of that piece's build, the
+// promote's frame on vrstart. The insides' rules read again first.
 void prepareRock();
-// geomodbatch: the built-ins made so far (their texture loaded), into `out` (2 at most): the world's texture arrays
-// take them too (vr_worldarrays.cpp), so that the pieces' cut faces merge into the world's draws on the bound path.
-[[nodiscard]] int madeRockTextures(::texture_s* out[2]);
+// geomodbatch: the built-ins made so far (their texture loaded), into `out` (builtinTextureMax at most): the world's
+// texture arrays take them too (vr_worldarrays.cpp), so that the pieces' cut faces merge into the world's draws on the
+// bound path.
+[[nodiscard]] int madeRockTextures(::texture_s* out[builtinTextureMax]);
 
 // Protected progression (geomodprotect, his words 2026-12-10: "geometry within distance of those elements ... has a
 // destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";

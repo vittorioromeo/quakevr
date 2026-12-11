@@ -2094,6 +2094,12 @@ QVR_DEBUG_CMD void test_f()
             const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 4096.0}, player);
             viewHit             = ViewHit{tr.fraction < 1.f, glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}, dir};
             place(rocket, eye + dir * 16.0, dir * 1000.0);
+            char tex[16]{};
+            (void)geomod::textureAt(viewHit.at, glm::dvec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, tex);
+            Con_Printf("geomodx: blastview meets %s (%s -> %s)\n",
+                       tex,
+                       blastcarve::materialName(blastcarve::materialOf(tex)),
+                       geomod::insideTexture(tex));
             Con_Printf("geomodx: blastview from (%.0f %.0f %.0f) along (%.2f %.2f %.2f), the view meets (%.0f %.0f %.0f)\n",
                        eye.x,
                        eye.y,
@@ -2363,6 +2369,28 @@ QVR_DEBUG_CMD void test_f()
                        at.y);
             t.check(dx * dx + dy * dy < 1.0, name, "the player where the view put him");
         }
+    }
+    else if (!strcmp(phase, "spots"))
+    {
+        // geomodinsides: find's walls, each with its texture, material and the inside a cut there shows (a spot to
+        // shoot a given material at: `view N` then `blastat N`).
+        for (za::SizeT i = 0; i < spots.size(); ++i)
+        {
+            char tex[16]{};
+            (void)geomod::textureAt(spots[i].hit, spots[i].normal, tex);
+            Con_Printf("geomodx: spot %d at (%.0f %.0f %.0f) normal (%.2f %.2f %.2f): %s, %s -> %s\n",
+                       static_cast<int>(i),
+                       spots[i].hit.x,
+                       spots[i].hit.y,
+                       spots[i].hit.z,
+                       spots[i].normal.x,
+                       spots[i].normal.y,
+                       spots[i].normal.z,
+                       tex,
+                       blastcarve::materialName(blastcarve::materialOf(tex)),
+                       geomod::insideTexture(tex));
+        }
+        t.check(!spots.empty(), name, "find's walls listed");
     }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
     {

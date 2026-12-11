@@ -1,0 +1,35 @@
+// quakevr/data/geomod_insides.txt -- what a crater shows inside a wall (geomodinsides; Quake/vr/vr_geomod.hpp, "The
+// walls' insides"): the faces a cut makes inside a wall take the inside its texture maps to here; the wall's own faces
+// keep its texture. Read at each map's load: an edit takes at the next map (or `restart`). Off: World > Destructible
+// World > Show Wall Insides (vr_geomod_insides 0).
+//
+// One rule a line, the first that matches a wall wins:
+//   texture <glob> <inside>     the wall's texture name matched by the glob (* any run, ? any one; either case)
+//   material <name> <inside>    the wall's material, read off its texture's name as the craters' sizes read it
+//                               (vr_blastkinds.cpp's patterns): unknown metal stone brick rock wood dirt
+// An inside: metal (dark brushed steel plates, rivets, scratches), wood (raw splintered timber), stone (a broken stone
+// core), brick (broken brick courses in mortar), concrete (grey aggregate), rock (the bedrock's dark stone), wall (the
+// wall's own texture: as before), or the name of a texture of the map's.
+
+// Names the materials' patterns read as stone but that are poured: concrete.
+texture "*concrete*" concrete
+texture "*cement*" concrete
+texture "*plaster*" concrete
+// id1's names the materials' patterns miss or misread: dressed and rough stone blocks (the wizard walls, the swamp
+// walls the patterns read as dirt, the fieldstone), metal panels and fittings.
+texture "wiz1_*" stone
+texture "wswamp*" stone
+texture "wall14_*" stone
+texture "city4_*" stone
+texture "wmet*" metal
+texture "ecop*" metal
+texture "tlight*" metal
+texture "switch*" metal
+
+material metal metal
+material wood wood
+material stone stone
+material brick brick
+material rock rock
+material dirt rock
+material unknown concrete
