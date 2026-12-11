@@ -3738,3 +3738,81 @@ down while swimming you see them under your chest, not on the drawn hips. The au
 is not done; it can be added if that looks wrong in the headset. scratch/swimpouch_side.png: third
 person, swimming level, on (the guns and pouch under the chest, off the tilted trunk) | off (on the drawn
 hips, behind the real ones).
+
+## climbmomentum: climbing keeps your momentum; hands and weapons push up onto ledges and out of the water (branch agent/climbmomentum, 2026-12-11)
+
+A player's feedback (2026-12-11): out of water or up a ledge you have to grab it exactly or the hands pass through;
+pulling yourself up carries no momentum (Boneworks lets you sling yourself up and over); he wants to put weapon-filled
+hands out over a ledge and launch up. Two fixes, each behind its own switch (both on by default, Options > Climbing and
+Debug > Tests > Climbing):
+
+**How it was (step 0).** Only a pressed grip with an empty hand takes a hold (vr_climb.cpp `takeTry`, which runs in
+single player's frame, on the server for a remote client's moves, and in his replay). While holding, the body follows the
+hands' pull (pmove's hang). A mantle starts once a hand has pulled 8 units and the head is Mantle Height over the top. It
+ends with the velocity zeroed. A release mid-pull (`fallFlung`) flung the body by the hands' throw estimate
+(`-throwVel x Ledge Fling`), capped at 150 units/s up and 200 overall: a hard pull let go gave 126 up and rose 9 units.
+Out of the water (pmove `waterClimbHand`) also needed the grip, an empty hand pulled down at 0.3 m/s or more over a top.
+Without a grip, a hand or weapon on a top is only drawn out of it (handpose's wall push; an empty hand reaching over a
+lip not even that). Nothing pushes the body.
+
+**Climbing Momentum (`vr_climb_momentum`, rule).** Each frame of a hang keeps the body's place. A release flings the body
+by its own fastest pull up within `vr_climbfling_window` (0.15 s) before the release, rather than the hands' throw
+estimate, so a pull slowing as the hands open still flings at its speed. Up is kept
+`vr_climbfling_up` (2x), sideways and down `vr_climbfling_scale` (1x), all times Ledge Fling. It is capped at
+`vr_climbfling_max_up` (300) and `vr_climbfling_max` (360). Ropes, poles and flat-screen play keep their own fling.
+Off: the old fling, its 150/200 caps unchanged.
+
+**Push Up onto Ledges (`vr_climb_push`, rule).** A hand coming down at `vr_climbpush_speed` (0.3 m/s) or faster onto a
+ledge's top (a ledge-map lip, found `vr_climbpush_reach` units further than a grip finds one) takes a hold there without
+the grip, provided:
+- the controller is over the top, at or in it, or what the hand holds is stopped on it (the drawn hand held up);
+- the top is no more than `vr_climbpush_low` (36) under the eyes and no more than `vr_climbpush_high` (2) over them;
+- the hand holds what `vr_climbpush_items` lets push (1 nothing, 2 a weapon, 4 anything else; 3 by default).
+From then on it is a hang as any: pushing down lifts the body, and the usual mantle takes him over once high enough. The
+hold (`Grip::support`, `pmove::HangGrip::support`) lets go once the controller rises `vr_climbpush_lift` (3) units over
+where it was on the top. Pressing the grip on it with an empty hand turns it into a gripped hold. The QC keeps seeing the
+grip (a weapon's hand may hold it), and a weapon's hand is not drawn on the hold (the stat's serial bit 32).
+Swimming, the push is the water climb's: `waterClimbHand` also lifts a hand of `pushHands` pushed down at the push speed
+onto the edge's top, the top found from `vr_climbpush_water_touch` (6) units over the hand. Multiplayer: the take, the
+let-go and the water climb run in the moves as before. The take block's byte carries the push hands (bits 5-6), and the
+hang block's byte has bit 7 for a push's hold, then which hands' and how high each lets go.
+
+**How to A/B, and what each knob does.**
+- Momentum: Debug > Tests > Climbing > Ledge Too High to Push (vrmantle's 96 block). Grab its lip, pull down hard and let
+  go mid-pull, with Climbing Momentum on, then off. `vr_climb_debug 1` prints `flung at` and `fling apex`.
+  - Window: how far back the peak is looked for. Longer forgives a late release; too long keeps a pull you already
+    stopped.
+  - Up Share: the sling. Higher launches higher.
+  - Sideways Share: drift along the pull.
+  - Most Up / Most: the caps.
+- Push: Debug > Tests > Climbing > Chest-High Ledge (Push Up). Reach over its top with the gun or an empty hand and push
+  down, on, then off.
+  - Hand Speed Down: how deliberate the push must be. Lower lets a hand resting on a table take hold.
+  - Lowest Top / Highest Top: which ledges count as chest high.
+  - Reach: how far over the top a weapon may hold the hand.
+  - Lift Off: how far the hand must rise to let go.
+  - What Hands May Hold: e.g. 1 for empty hands only.
+  - Water Edge Touch: how near the edge a swimming hand must be.
+
+**Numbers** (`climbmomentum_test.sh`, fixed frames).
+- Pull-and-release on e1m1's ledge (both hands, 0.6 m in 0.15 s, released at the pull's end, 10 units back from the face:
+  no mantle): on, flung 252 up, apex 37.9 units over the release; off, 126 up, apex 9.0.
+- vrmantle's 48-high block (chest high), the same push-down play:
+  - on: both hands (main holding the shotgun) or the shotgun hand alone take the push and mantle, over the top 0.61 s
+    after the hands reach it;
+  - off: nothing, the hands go into the top;
+  - the old gripped climb with the same motion: over 0.68 s after the press.
+- The 96 block takes no push.
+- The start map's pool: the shotgun hand pushed down on the edge, no grip, climbs out (on: "climbed out by hand", the
+  top 34.8 over the feet, rising 256); off: no.
+
+**Step 3 (hands blocked by ledge tops): not built.** With the push a hand that comes down onto a top at 0.3 m/s or more
+takes hold there and is drawn on it, so the pass-through is gone exactly where it mattered. A hand lowered more slowly,
+or one reaching over a lip, still goes into the top (handpose `reachedOver`, vr_hand_over_ledge). Blocking those too is
+a client-side drawn-hand change with no gameplay effect. Left for his A/B.
+
+**Tests.** `bash Misc/quakevr/climb/climbmomentum_test.sh <agent> [case ...]` (the cases above, each on and off:
+10/0). Also passing: flush_mantle_test, prop_climb_test, tunables_test, mp_predict 31/0 (the take, hang and water
+climb replayed), menu paths regenerated (0 missing). modladder's AD flat ladder "down from its top" and climbhands'
+case 3 (flat, the spear onto a rope: 5.5 units a frame against 4) fail the same before and after the merge. Neither
+is pushed to (flat play never pushes or uses the new fling). Not checked against an origin/next build.

@@ -89,7 +89,7 @@ inline constexpr Tunable vr_drill_spin_fps{"vr_drill_spin_fps", "60", tunableVal
 inline constexpr Tunable vr_drill_bore_shake{"vr_drill_bore_shake", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_drill_debris{"vr_drill_debris", "8", tunableValue("8")};
 #else
-extern Tunable tunables[3573]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3585]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[45];
 inline constexpr Tunable& vr_doom_attenuation = tunables[46];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[47];

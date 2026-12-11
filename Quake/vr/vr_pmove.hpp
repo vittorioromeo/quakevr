@@ -77,6 +77,9 @@ struct Rules
     bool waterClimb{false};    // the hands' climb out of the water (waterClimbTry: vr_water_jump 0) runs in each move
                                // (its .vr_movewaterclimb), not once a frame
     int   climbHands{0};       // ... the hands that may climb (empty: bit 0 the off hand, 1 the main), the frame's
+    int   pushHands{0};        // ... (climbmomentum, vr_climb_push) and those that may push down on the edge, no grip
+    float pushSpeed{0.3f};     // ... down at least this fast (m/s: vr_climbpush_speed)
+    float pushTouch{6.f};      // ... at most this far over the edge's top (vr_climbpush_water_touch)
     float minsZ{-24.f};        // his box's bottom under his origin (.mins_z: the climb's rise over the top)
     bool  crawl{false};        // lying down, crawling with his arms (VR_AfterCrawlMove: vr_prone_crawl, tracked hands)
     float crawlTop{0.f};       // ... the stick's crawl speed at most (sv_maxspeed, vr_prone_speed_scale, _stick_scale)
@@ -165,6 +168,10 @@ struct HangGrip
     float hold[3]{0.f, 0.f, 0.f};    // where the hand holds now (world)
     float lastRel[3]{0.f, 0.f, 0.f}; // the hand relative to the body at the last step
     float top{0.f};                  // the ledge's top at the hold now
+    // (climbmomentum, vr_climb_push) taken by a hand pushed down onto the top, not the grip: held until the controller
+    // (in.tracked) rises `pushZ` over the top (where it was as it took hold, and vr_climbpush_lift)
+    bool  support{false};
+    float pushZ{0.f};
     // The mantle's test (B8j): the ledge, the pull down, the last search that found no room.
     float out[2]{0.f, 0.f};                       // the ledge's way out from the face (level)
     float relAtGrabZ{0.f};                        // the hand's height relative to the body when it took hold
