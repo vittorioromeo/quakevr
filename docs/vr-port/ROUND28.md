@@ -4051,3 +4051,36 @@ a sphere", and big; the tip should go into solid geometry while the drill runs.
   sphere hole).
 - **Merge fix:** origin/next's vr_body.cpp (swimpouch's test) used snprintf without <stdio.h>. In this tree's unity
   groups it did not build, so it now includes it.
+
+## carvefast: the carve pipeline reviewed stage by stage; a sphere's main-thread work halved (branch agent/carvefast, 2026-12-11)
+
+His words: the worst and the average frame timing for carving spheres still seem quite high; review every detail and
+make it much faster. The review, the per-stage costs, the ranked list of what is left and the Quest estimate are in
+`CARVE_PERF_REVIEW.md`; this is the short of it.
+
+- **Measured** (PC, ThinLTO, exclusive, real time): `vr_geomod_perf reset` / `sum <label>` (vr_carveperf.cpp: the
+  window's carve frames, every step's sum and worst, the pool's time by job through `carveperf::PoolScope`), with
+  `vr_bench` and the hitch log. New test loads: `vr_geomodx_test perf ten` (ten rockets at ten walls) and
+  `vr_geomodx_test sweep <wall> <count> <step>` (the drill's bore swept over a wall without the drill: 40 spheres, one
+  each 0.25 s, never while a crater is under way). Harness: `scratch/carvefast_prof.sh`, `_ab.sh`, `_chain.sh`,
+  `_sum.py`.
+- **Found:** carving a wall already carved, a sphere cost 30-40 ms of main-thread time spread over ~150 frames, and
+  0.2-0.3 s of pool time. Half of the main thread's share was lightmap writes: every brush within 512 units is baked
+  again at every change, nearly all come out the same, and each still faded in over 8 writes. The bake was begun again
+  at each of a crater's four changes. The merge's solve built both pieces' polygons for every facing pair (24-50 ms a
+  solve, twice a crater: what holds the drill under 3 spheres a second).
+- **Done (three commits, the pieces and their hashes unchanged):** s1 a rebake that lands with the light the piece has
+  writes nothing; s2 a crater's rebake marks held to its end (`brushes::holdRebakes`); s3 the merge's solve keeps
+  each piece's corners and volume.
+- **A/B (A B B A, medians of two):** sweep on e1m1, 40 spheres: main-thread carve work 1181 -> 584 ms (-51%, 29.5 ->
+  14.6 ms a sphere; lightmap 564 -> 141, bake 238 -> 70); pool 7816 -> 4253 ms (-45%; bake 5744 -> 2804, merge
+  1698 -> 1074). Sweep on vrstart -21%, ten rockets on e1m1 -32%, one rocket on a fresh map the same.
+- **Not fixed: the worst frame and the p99.** A crater's longest slices are as before (the cut's commit 3.4-4.8 ms,
+  the merges 2.2-2.5, the promote's stage 1.7, a group's Box3D body 1.7), and the ~10 ms frames of the sweep are the
+  GPU's swap and fence waits and the reserve's growth, not carve scopes. What shortens them (models built on the pool,
+  a budgeted commit or an incremental group remake, the mover bodies prebuilt, no main-thread re-solve on a stale
+  serial) is ranked in the review, with the bake's reach (only the brushes a light reaches through the box) as the
+  biggest remaining mean cost. A budget as a share of the frame was tried and dropped: no measurable change.
+- **Quest (estimated, not run):** a sphere 160-200 ms -> 60-75 ms of main-thread time over its ~30 frames; the
+  lightmap and buffer writes and the commit frame matter most there.
+- **Tests:** @@TESTS@@
