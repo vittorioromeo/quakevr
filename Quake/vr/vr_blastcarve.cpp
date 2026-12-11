@@ -74,8 +74,12 @@ struct MergeWork
     za::Vector<int>       gone;
     int                   fewer{0};
     za::U32               serial{0}; // brushes::editSerial() at the gather
-    brushes::Swap         swap;      // its removes and creates (mergeLists'), prepared over frames (geomodquest)
-    bool                  swapSet{false};
+    // carvefast2: the gathered faces' textures (the main thread's), and each grown piece's model built on the pool
+    // (mergeBuild: [near], empty where none)
+    brushes::TextureTable         textures;
+    za::Vector<brushes::Prebuilt> built;
+    brushes::Swap                 swap; // its removes and creates (mergeLists'), prepared over frames (geomodquest)
+    bool                          swapSet{false};
 };
 
 // A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
@@ -409,6 +413,8 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
     w.hi = hi;
     w.near.clear();
     w.gone.clear();
+    w.built.clear();
+    w.textures.items.clear();
     w.fewer  = 0;
     w.serial = brushes::editSerial();
     // (worldcells: the brushes in the cells the box meets, in the registry's order: not every brush's polygons)
@@ -422,6 +428,7 @@ void mergeGather(const glm::dvec3& lo, const glm::dvec3& hi, MergeWork& w)
             it.hi.x >= lo.x && it.lo.y <= hi.y && it.hi.y >= lo.y && it.lo.z <= hi.z && it.hi.z >= lo.z)
         {
             it.b = *b;
+            brushes::noteTextures(*b, w.textures);
             w.near.pushBack(it);
         }
     }
@@ -466,6 +473,20 @@ void mergeSolve(MergeWork& w)
     }
 }
 
+// carvefast2: each grown piece's model built (the pool's, after the solve: the main thread's stage only takes it).
+void mergeBuild(MergeWork& w)
+{
+    w.built.clear();
+    w.built.resize(w.near.size());
+    for (za::SizeT i = 0; i < w.near.size(); ++i)
+    {
+        if (w.near[i].alive && w.near[i].changed)
+        {
+            w.built[i] = brushes::prebuild(w.near[i].b, w.textures);
+        }
+    }
+}
+
 // The merge's removes and creates set in its swap (gathered and solved again first if a brush changed since the
 // gather): the merged ones removed, then each grown one made.
 void mergeSwap(MergeWork& w)
@@ -479,14 +500,22 @@ void mergeSwap(MergeWork& w)
     brushes::swapDrop(w.swap);
     w.swap.remove = w.gone;
     w.swap.made.clear();
-    for (MergeItem& it : w.near)
+    w.swap.built.clear();
+    const bool pre = w.built.size() == w.near.size();
+    for (za::SizeT i = 0; i < w.near.size(); ++i)
     {
+        MergeItem& it = w.near[i];
         if (it.alive && it.changed)
         {
             it.b.id = 0;
             w.swap.made.pushBack(it.b);
+            if (pre)
+            {
+                w.swap.built.pushBack(ZA_MOVE(w.built[i]));
+            }
         }
     }
+    w.built.clear();
     w.swapSet = true;
 }
 
@@ -505,6 +534,7 @@ int mergeCommit(MergeWork& w)
     w.gone.clear();
     w.swap.remove.clear();
     w.swap.made.clear();
+    w.swap.built.clear();
     w.swapSet = false;
     return fewer;
 }
@@ -577,6 +607,7 @@ void startMerge(Pending& job)
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
         mergeSolve(*w);
+        mergeBuild(*w);
     });
 }
 
@@ -590,7 +621,7 @@ void startCut(Pending& job)
     job.job                                      = jobs::async([w, facets]
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
-        deform::cutSolve(*facets, *w);
+        deform::cutSolve(*facets, *w, true);
     });
 }
 
