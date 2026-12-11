@@ -2549,3 +2549,30 @@ on `tracy-csvexport -u`). No player-facing change in this pass.
   `SV client predicted walk` 9-14 ms, `sv end: hit model poses` 31 ms, `VR_WP_Think` up to 6.6 ms.
 - **Not done:** item 3 (QuakeC, alias CPU, armed arms, grass bends, Box3D step) and item 5 (the growth's remaining
   steps): out of budget after 2 and 4.
+
+## cpuhot: the armed arms' solve a third cheaper; where the rest of item 3's CPU goes (branch agent/cpuhot, 2026-12-11)
+
+Release Tracy captures of combat_48 (`scratch/ch_tracy.sh`, self times with `tracy-csvexport -e`), then release
+ThinLTO ABBA with `vr_profile_detail 3` (`scratch/ch_bench.sh`, `PN_EXES`, `PN_DETAIL`; `ch_cmpl.py` reads the scopes
+from each run's dump). No look or gameplay change.
+
+- **Fixed: the arms' body checks** (vr_agbody.cpp `depthIn`, vr_agarms.cpp). The armed humanoids' arm solve (36 elbow
+  places round its circle, each asking `agbody::depth` 5 times whether the elbow, forearm and upper arm are inside the
+  torso, pelvis or head) spent half its time there (a stub depth halved `armed pose: arms solve`). Its callers there use
+  only an inside depth, so `depthIn` returns depth's value and push whenever it is > 0 and 0 outside, skipping the
+  proxies whose bounding sphere (2% + 0.01 over, float's error) the point is outside; `Posed` keeps each proxy's
+  inverse turn, middle and reach (depth's one formula shared, `proxyDepth`). Proof: depthIn against depth on 8 M calls
+  in combat_48, 0 differ. combat_48 (Tracy): a solve 76 -> 53 us (the job threads' 0.95 -> 0.65 ms a frame); the main
+  thread's `relink: armed arms` 0.41 -> 0.36 ms (Tracy), 0.450 -> 0.425 ms (ThinLTO, ABBA medians, 2 reps each).
+- **Measured, not changed** (combat_48 per frame, main thread unless said): QuakeC's biggest are `VR_AG_PropThink`
+  0.19 ms (20 calls; almost all in `VR_AG_PlaceProp` -> `agpose`, the server's pose) and `PlayerPostThink` 0.14 ms (one
+  call: `PlayerVRMelee` 0.068, `W_Frame` 0.057; the other 22 calls under 0.005 each). Grass bends 0.36 ms: the bands'
+  splat 0.22 (already split in 4-row bands over the job threads), uploads 0.03, the resolve's pull pass 0.01 -- the
+  per-texel splat, no single waste. Alias CPU ~0.9 ms is spread over ~490 model draws a frame at 0.5-1.5 us each (eye
+  and shadow caches already share the transform and light). Box3D step 0.13-0.18.
+- **Also fixed:** two latent unity-build breaks that a changed grouping exposed: vr_geomod_rock.cpp lacked its cvar
+  header (`vr_geomod`); vr_armrun.hpp's `const struct edict_s*` declared a type of its own inside its namespace when
+  included before the engine headers (a global `struct edict_s;` first).
+- **Tests:** targeted agrunt 126/0 (run_baseline), saveload_test 30/0, xplat_hash_check 9/0 (A origin/next vs B).
+- **Next leads:** `agpose` under `VR_AG_PlaceProp` (server, 7 us a prop); the arm solve's remaining 53 us (its
+  bisection's repeated whole-arm solves); `PlayerVRMelee` and `W_Frame` (0.06 ms each, one call).
