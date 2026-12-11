@@ -1573,6 +1573,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
     }
     layJob.job = jobs::async([]
     {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Layout};
         jobs::parallelFor(laySite,
                           layJob.items.size(),
                           1,

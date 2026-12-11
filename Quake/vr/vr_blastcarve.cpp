@@ -549,7 +549,11 @@ void startMerge(Pending& job)
     deform::shapeBounds(job.p.shape, lo, hi);
     mergeGather(lo - 16.0, hi + 16.0, job.merge);
     MergeWork* w = &job.merge;
-    job.job      = jobs::async([w] { mergeSolve(*w); });
+    job.job      = jobs::async([w]
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
+        mergeSolve(*w);
+    });
 }
 
 void startCut(Pending& job)
@@ -559,7 +563,11 @@ void startCut(Pending& job)
     deform::cutGather(job.p.shape, job.cut);
     deform::CutWork*                      w      = &job.cut;
     const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
-    job.job                                      = jobs::async([w, facets] { deform::cutSolve(*facets, *w); });
+    job.job                                      = jobs::async([w, facets]
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
+        deform::cutSolve(*facets, *w);
+    });
 }
 
 void noteMs(double& stat, double ms)

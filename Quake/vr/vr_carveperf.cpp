@@ -5,11 +5,16 @@
 #include "cmd.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Chrono/Clock.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_carveperf.hpp"
+
+#include <string.h>
 
 namespace qvr::carveperf
 {
@@ -34,11 +39,54 @@ struct State
 };
 State state; // seat-shared: the host's frames (one host)
 
+// carvefast: a window's sums (`vr_geomod_perf reset` to `vr_geomod_perf sum`): every frame with carve work folded in
+// when the next one begins; the pool's time summed as its jobs end.
+constexpr const char* poolNames[static_cast<int>(Pool::Count)] =
+    {"promote", "merge", "cut", "layout", "bake", "relight", "hull", "box3d"};
+struct Window
+{
+    double             sum[static_cast<int>(Step::Count)]{};
+    double             worst[static_cast<int>(Step::Count)]{};
+    za::Vector<float>  totals; // each carve frame's total
+    za::Vector<float>  cpus;   // and that frame's own CPU time (the profiler's), where kept
+    unsigned long long foldedSerial{0};
+    unsigned long long sinceSerial{0};
+};
+Window              window;                                     // seat-shared: the host's
+za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
+za::Atomic<za::I64> poolCalls[static_cast<int>(Pool::Count)]{}; // seat-shared: any thread's jobs
+
+[[nodiscard]] double frameCpuMs(unsigned long long serial);
+
+void fold(const Frame& f)
+{
+    if (f.serial < window.sinceSerial || (window.foldedSerial && f.serial <= window.foldedSerial))
+    {
+        return;
+    }
+    window.foldedSerial = f.serial;
+    for (int i = 0; i < static_cast<int>(Step::Count); ++i)
+    {
+        window.sum[i] += f.ms[i];
+        window.worst[i] = za::max(window.worst[i], f.ms[i]);
+    }
+    window.totals.pushBack(static_cast<float>(f.totalMs));
+    const double cpu = frameCpuMs(f.serial);
+    if (cpu >= 0.0)
+    {
+        window.cpus.pushBack(static_cast<float>(cpu));
+    }
+}
+
 Frame& current()
 {
     const unsigned long long serial = profile::nextFrameSerial();
     if (state.newest < 0 || state.ring[state.newest].serial != serial)
     {
+        if (state.newest >= 0)
+        {
+            fold(state.ring[state.newest]);
+        }
         state.newest                    = (state.newest + 1) % kept;
         state.ring[state.newest]        = Frame{};
         state.ring[state.newest].serial = serial;
@@ -60,8 +108,86 @@ Frame& current()
     return static_cast<double>(s.cpuMs);
 }
 
+[[nodiscard]] float at(za::Vector<float>& v, double q)
+{
+    if (v.empty())
+    {
+        return 0.f;
+    }
+    za::quickSort(v.begin(), v.end());
+    return v[za::min(v.size() - 1, static_cast<za::SizeT>(q * static_cast<double>(v.size())))];
+}
+
+// vr_geomod_perf reset | sum [label]: the window's carve frames (count, their carve work's sum, mean, p50, p99 and
+// worst, their own CPU's p50, p99 and worst), each step's sum and worst frame, the pool's time by job.
+void windowReset()
+{
+    window             = Window{};
+    window.sinceSerial = profile::nextFrameSerial();
+    for (int i = 0; i < static_cast<int>(Pool::Count); ++i)
+    {
+        poolNs[i].storeRelaxed(0);
+        poolCalls[i].storeRelaxed(0);
+    }
+}
+
+void windowSum(const char* label)
+{
+    if (state.newest >= 0 && state.ring[state.newest].serial < profile::nextFrameSerial())
+    {
+        fold(state.ring[state.newest]);
+    }
+    double total = 0.0;
+    for (const float v : window.totals)
+    {
+        total += static_cast<double>(v);
+    }
+    const int n = static_cast<int>(window.totals.size());
+    Con_Printf(
+        "carveperf_sum %s: frames %llu, carve frames %d, carve ms sum %.2f mean %.3f p50 %.3f p99 %.3f worst "
+        "%.3f; those frames' cpu p50 %.3f p99 %.3f worst %.3f\n",
+        label,
+        profile::nextFrameSerial() - window.sinceSerial,
+        n,
+        total,
+        n ? total / n : 0.0,
+        static_cast<double>(at(window.totals, 0.5)),
+        static_cast<double>(at(window.totals, 0.99)),
+        static_cast<double>(at(window.totals, 1.0)),
+        static_cast<double>(at(window.cpus, 0.5)),
+        static_cast<double>(at(window.cpus, 0.99)),
+        static_cast<double>(at(window.cpus, 1.0)));
+    Con_Printf("carveperf_steps %s (sum/worst ms):", label);
+    for (int i = 0; i < static_cast<int>(Step::Count); ++i)
+    {
+        if (window.sum[i] > 0.0)
+        {
+            Con_Printf(" %s %.2f/%.2f", names[i], window.sum[i], window.worst[i]);
+        }
+    }
+    Con_Printf("\ncarveperf_pool %s (ms/calls):", label);
+    double pool = 0.0;
+    for (int i = 0; i < static_cast<int>(Pool::Count); ++i)
+    {
+        const double ms = static_cast<double>(poolNs[i].loadRelaxed()) / 1e6;
+        pool += ms;
+        Con_Printf(" %s %.2f/%lld", poolNames[i], ms, static_cast<long long>(poolCalls[i].loadRelaxed()));
+    }
+    Con_Printf(" total %.2f\n", pool);
+}
+
 QVR_DEBUG_CMD void perf_f()
 {
+    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "reset"))
+    {
+        windowReset();
+        return;
+    }
+    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "sum"))
+    {
+        windowSum(Cmd_Argc() > 2 ? Cmd_Argv(2) : "window");
+        return;
+    }
     const int want  = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 16;
     int       shown = 0;
     Frame     f;
@@ -111,6 +237,16 @@ Scope::~Scope()
     {
         f.totalMs += ms;
     }
+}
+
+PoolScope::PoolScope(Pool pool) : start_{za::Clock::nowNanoseconds()}, pool_{pool}
+{
+}
+
+PoolScope::~PoolScope()
+{
+    (void)poolNs[static_cast<int>(pool_)].fetchAddRelaxed(za::Clock::nowNanoseconds() - start_);
+    (void)poolCalls[static_cast<int>(pool_)].fetchAddRelaxed(1);
 }
 
 const char* stepName(Step step)

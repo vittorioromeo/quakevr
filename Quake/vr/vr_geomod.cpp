@@ -1850,7 +1850,8 @@ bool stage(const glm::dvec3& lo, const glm::dvec3& hi)
     // the whole of it a job of its own, the frames going on meanwhile (advance polls it).
     g.job = jobs::async([]
     {
-        Staged& j = staged;
+        const carveperf::PoolScope poolTime{carveperf::Pool::Promote};
+        Staged&                    j = staged;
         jobs::parallelFor(promoteSite,
                           j.met.size(),
                           1,

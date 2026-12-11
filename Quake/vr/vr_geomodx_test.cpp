@@ -364,6 +364,15 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
         ok          = rocketAt(player, 0);
         perf.blasts = 1;
     }
+    else if (ok && !strcmp(kind, "ten"))
+    {
+        // (carvefast: ten rockets at ten walls at once; the craters carved one after the other, the queue's way)
+        for (int k = 0; k < 10; ++k)
+        {
+            ok = rocketAt(player, k) && ok;
+        }
+        perf.blasts = 10;
+    }
     else if (ok && !strcmp(kind, "triple"))
     {
         for (int k = 0; k < 3; ++k)
@@ -413,6 +422,49 @@ void perfStart(edict_t* player, testkit::Tally& t, const char* name)
     }
     t.check(ok, name, "the blasts fired at the walls");
     Con_Printf("geomodx: perf %s -- %d blasts, frames before: CPU median %.2f ms\n", kind, perf.blasts, perf.cpuBefore);
+}
+
+// carvefast: the drill's bore swept over a wall, without the drill (vr_geomodx_test sweep <wall> <count> <step>):
+// `count` spheres of the drill's size (radius 12), one each 0.25 s of the server's clock and never while a crater is
+// under way (the drill's own rule, vr_drill.cpp grind), `step` units apart in rows of 10 across wall `i` (each row
+// back the other way, a step lower), half a radius into the wall. False: again next frame.
+struct Sweep
+{
+    int    done{0};
+    int    refused{0};
+    double next{0.0};
+};
+Sweep sweep; // seat-shared: the self-test's
+
+bool sweepStep(testkit::Tally& t, const char* name)
+{
+    constexpr double radius = 12.0, interval = 0.25;
+    const int        i     = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+    const int        count = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 40;
+    const double     step  = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 6.0;
+    const bool       busy  = geomod::staging() || blastcarve::pending() > 0;
+    if (!spots.empty() && sweep.done < count && !busy && qcvm->time >= sweep.next)
+    {
+        const Spot&      s = spots[static_cast<za::SizeT>(i) % spots.size()];
+        const glm::dvec3 up{0.0, 0.0, 1.0};
+        const glm::dvec3 side = glm::normalize(glm::cross(s.normal, up));
+        const int        col = sweep.done % 10, row = sweep.done / 10;
+        const double     dx     = ((row & 1) ? 9 - col : col) * step - 4.5 * step;
+        const glm::dvec3 centre = s.hit + side * dx - up * (row * step) - s.normal * (radius * 0.5);
+        geomod::prepare();
+        sweep.refused += blastcarve::bore(centre, s.normal, radius) != blastcarve::Outcome::Queued ? 1 : 0;
+        ++sweep.done;
+        sweep.next = qcvm->time + interval;
+    }
+    if (!spots.empty() && (sweep.done < count || busy))
+    {
+        Cbuf_InsertText(va("wait\nvr_geomodx_test sweep %d %d %g\n", i, count, step));
+        return false;
+    }
+    Con_Printf("geomodx: sweep -- %d spheres bored, %d refused\n", sweep.done, sweep.refused);
+    t.check(sweep.done == count && sweep.refused == 0, name, "every sphere of the sweep queued");
+    sweep = Sweep{};
+    return true;
 }
 
 // True once the blasts' work is done (each blast's outcome in, its crater carved, 30 frames with no carve work) and
@@ -2239,6 +2291,13 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "perfcheck"))
     {
         if (!perfCheck(t))
+        {
+            return; // (not done: again next frame, no verdict yet)
+        }
+    }
+    else if (!strcmp(phase, "sweep"))
+    {
+        if (!sweepStep(t, name))
         {
             return; // (not done: again next frame, no verdict yet)
         }
