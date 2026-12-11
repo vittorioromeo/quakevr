@@ -1,0 +1,8 @@
+# geomoddoors: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: doors blown off their hinges
+map e1m1
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Rocket the first double door: both leaves fly off as physics bodies.
