@@ -238,6 +238,15 @@ struct AwakeKinds
     int otherAwake{0};                      // the rest (held, actors, players: kinematic ones Box3D counts awake)
 };
 void profileAwakeKinds(AwakeKinds& out);
+// carvefast5 (4b): the group movers' bodies updated in place since the world was made (a carve made their model
+// again: the shapes of the pieces kept stay): bodies, shapes kept / made / destroyed; and with the check on
+// (moverUpdateCheck: each updated body's shapes compared with its model's pieces), how many checked and how many wrong.
+struct MoverUpdates
+{
+    int bodies{0}, kept{0}, made{0}, gone{0}, checked{0}, wrong{0};
+};
+[[nodiscard]] MoverUpdates moverUpdates();
+void                       moverUpdateCheck(bool on);
 
 // The grappling hook's rope (vr_ropesim.cpp) against what it can't pass through: the world's mesh, the doors and lifts,
 // the props (not the entities `skipA` and `skipB`, 0: none; the rope's ends). A sphere of `radius` cast from `from` to

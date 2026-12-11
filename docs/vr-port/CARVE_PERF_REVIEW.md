@@ -163,6 +163,13 @@ note's bounds from the model): the cut's commit 3.4-3.5 -> 1.3 ms, carve p99 -26
 wait for the pool's light work to stop (3-4 ms on e1m1, 6-14 on vrstart: a slice that takes that long to stop); one
 fix tried and dropped. 6, 4b (the body in place), 1b and 8-14 left.
 
+**State after carvefast5 (2026-12-12; details under "carvefast5" at the end):** the waits were the OS not running a
+slice's worker thread (1-8 ms off its CPU mid-trace), not the slice's work: the stop is now bounded
+(`brushlight::trySync`, `vr_brush_sync_ms` 0.3) and the frame's light step or the crater's step waits a frame instead
+of the main thread: wait worst 3-12 ms -> 0.3-0.4, vrstart's carve p99 -43%. 4b done: a group's Box3D body updated in
+place (the `body` step -47% on e1m1, carve p99 and worst -12%). The worst carve frame is now 2.8-2.9 ms on e1m1 (a
+merge commit and a body), 2.5-3.2 on vrstart (the relight's own main-thread step). 6, 1b and 8-14 left.
+
 ## Quest estimate (from the PC numbers; 4-5x the PC's main thread, ROUND28 drill6/questnight)
 
 Per sphere, main thread, carving a wall already carved: before ~40 ms on the PC -> **160-200 ms on the Quest**, over
@@ -388,3 +395,64 @@ there); at 1.3-1.4 ms on the PC it is **5-7 ms on the Quest**: inside a 72 Hz fr
 merge on the pool is 1.7 ms of one PC worker (7-9 ms of a Quest one) while the pieces' slots are written, and did not
 delay the hole on the PC (11 server frames either way). What is left for the headset, in order: the waits (the PC's
 3-7 ms are 12-30 ms there), the body's in-place update, the GLES band write.
+
+
+## carvefast5 (2026-12-12): the waits were the OS, not the slice -- bounded; 4b done (the body in place); 6, 1b not reached
+
+Branch `agent/carvefast5`. Harness: `scratch/cf5/` (`prof.sh`, `ab.sh`, `ab_lines.sh`: carvefast4's, plus the
+`carveperf_put_off` line and `vr_geomodx_test body`; `diag*_edit.py`: the timers below, never committed). A B B A as
+before: PC, ThinLTO, exclusive, real time, both runs shown; every run's `vr_geomod_net hash` equal (sweep e1m1
+8b576f57 / 551, ten rockets 459a5c34 / 219, sweep vrstart b88f78fb / 487).
+
+**Item A, what the wait was.** The two suspects were timed first (a mark at the end of each part of a slice; the time
+a part ran on after the stop was asked, kept per part): neither. The part that ran past the stop was a different one
+every time -- a luxel's point, one light's line, the sun's line, `candidates` (pure arithmetic, 1.2 ms) -- and often
+two or three slices at once by the same amount. With the thread's cycle count read at each mark
+(`QueryThreadCycleTime`): **every gap over 1 ms in a slice (193 in a sweep of vrstart, all 193) had 0.02-0.3 million
+cycles in it: the worker thread was off its CPU for 1-8 ms in the middle of a trace**, usually coming back on another
+core. The pool was not full (2-22 of 31 workers busy; the water mesh's parallelFor wakes up to 31 at once, a likely
+cause of the preemptions). So no stop check inside a slice can shorten the wait -- which is why carvefast4's finer
+stops changed nothing -- and the same will happen on any OS (the Quest's fewer cores more so).
+
+| # | outcome |
+|---|---|
+| A | **Done (s1, b0ce0a7d8b + 93c9d49899): the main thread no longer waits for a slice that is not running.** `brushlight::trySync`: the bake's, the world relight's and the light grid's slices are asked to stop and given `vr_brush_sync_ms` (0.3 ms, a tunable) to; a job no worker has taken is run on the spot (it sees the stop), a running one is looked at until the bound (`jobs::doneBy`, `Future::readyOrRun`: never a blocking wait). If one is still running its stop stays asked and the caller leaves its change for the next frame: (a) the frame's light step (`brushes::frame`: slots, fades, rebakes queued, the relight's hand-over, the next slices) is skipped, unless a shown brush's slot is due this frame (then the old wait); (b) a crater's step that changes the brushes (`blastcarve::step`: stage, promote, and the merge / cut / settle once their pool job is done) waits a frame (`lightStopped`; a save's flush waits as before). The other `brushlight::sync` callers (tools, a client's replay, resets) wait as before. `vr_geomod_perf sum` prints `carveperf_put_off`: 28-48 light steps and 0-4 carve steps a sweep. |
+| 4b | **Done (s2): a group's Box3D body is updated in place when a carve makes its model again; the `body` step -47% on e1m1.** The body is kept; the shapes of the pieces the model still has (matched by their planes' key, duplicates in order) stay with their contacts, the others' are destroyed (what rested on them woken), and a hull is asked for and a shape made only for a piece the body does not have (`updateMoverBody`, `forEachMoverPart`, `partHull`). Sweep e1m1: 115 bodies updated, 31698 shapes kept, 6078 made, 5557 destroyed. Two findings on the way: (1) with the keys taken from the model's parts and the hulls from `moverHulls`, one sliver without a hull put the two lists out of step and the body was made whole again -- all but 15 of the sweep's remakes, -5% only; the keys are now kept beside the hulls (`moverHullKeys`); (2) in place but still asking for the model's whole hull list (a clone a kept piece) the list was 33.7 of the update's 46.5 ms a sweep (the shapes: 6.7 made, 1.3 destroyed, 1.7 matching, 3.1 the mass) -- carvefast3 was right that the hulls matter, wrong that they were a small share. A Box3D shape copies its hull into the world's own database, so nothing here owns hulls by revision. |
+| 6, 1b | **Not reached** (the budget went on A's diagnosis and 4b's two findings). |
+
+| A B B A | A | B | |
+|---|---|---|---|
+| **s1** (A = origin/next de8a23ce8f), sweep e1m1: wait, sum / worst | 48.1 / 3.10, 71.5 / 4.76 ms | 25.3 / 0.36, 22.3 / 0.34 ms | **worst -91%** |
+| ... carve work in a frame: p99 / worst | 1.93, 1.95 / 3.16, 4.81 ms | 1.84, 1.79 / 3.32, 3.01 ms | worst: no longer a wait but a merge commit 1.4 + a body 1.8 |
+| ... main-thread carve work, sum | 398, 398 ms | 376, 343 ms | -10% |
+| ten rockets: wait worst; carve p99 / worst | 6.76, 25.70; 1.54, 1.72 / 6.81, 25.76 ms | 0.30, 0.30; 0.57, 0.50 / 1.95, 1.95 ms | **worst -71% / -92%** (now the blast's plan, 1.7) |
+| sweep vrstart: wait, sum / worst | 176 / 6.66, 182 / 12.02 ms | 61.8 / 0.38, 62.6 / 0.34 ms | **worst -95%** |
+| ... carve p99 / worst; sum | 2.98, 2.58 / 6.69, 12.05; 482, 453 ms | 1.56, 1.59 / 2.84, 2.54; 334, 339 ms | **p99 -43%, worst -60%, sum -28%** |
+| ... the hole, server frames at most (sweep / ten / vrstart) | 10, 11 / 75, 75 / 8, 7 | 12, 11 / 76, 74 / 8, 8 | a frame later at most |
+| **s2** (A = s1), sweep e1m1: body, sum / worst | 74.6 / 1.94 ms | 39.6 / 1.56, 39.3 / 1.62 ms | **-47% / -18%** |
+| ... carve p99 / worst; sum | 1.80, 1.82 / 3.31, 3.22; 384, 372 ms | 1.58, 1.60 / 2.92, 2.82; 336, 340 ms | **-12% / -12% / -11%** |
+| ten rockets: body sum; carve worst | 2.32, 2.76; 1.96, 1.94 ms | 1.90, 2.16; 1.97, 2.03 ms | the same (the blast's plan) |
+| sweep vrstart: body sum; carve p99 / worst | 4.98, 4.69; 1.69, 1.60 / 2.53, 3.10 ms | 3.98, 3.88; 1.74, 1.75 / 3.16, 2.69 ms | body -20%; the rest the same |
+
+**origin/next to s2, the worst carve frame (`carveperf_worst`):** sweep e1m1 3.2-4.8 ms (a wait) -> 2.8-2.9 (merge
+commit 1.3 + body 1.6); ten rockets 6.8-25.8 (a wait) -> 2.0 (the blast's plan 1.75); vrstart 6.7-12.1 (a wait) ->
+2.5-3.2 (the relight's own main-thread step: `worldrelight::frame` inside the bake step, there before).
+
+**Same result.** s1: the hashes; and `vr_geomodx_test late 1` (half of `trySync`'s answers made "still running", in a
+fixed pseudo-random order) through vrstart's sweep in worldrelight_test.sh: 886 of 1727 stops put off, the same
+pieces' hash as the sweep without, every brush's light as a full rebake gives it (0 of 496 differ), the groups'
+models merged ahead the same. s2: `vr_geomodx_test body on` ... `body` in the same sweeps: each updated body's shapes
+are as many as its model's pieces made the plain way and each has its piece's hull (49 bodies in vrstart's sweep, 0 wrong). What is not
+the same as a body made anew: the order of the shapes in the body (kept ones first), so the order contacts are made
+in, and a prop resting on a kept piece keeps its contact (it lost and remade it before).
+
+**What is left** (PC, ms): on e1m1 the merge commit (1.3) and the body (1.6: `forEachPart` over a 650-piece group and
+the keys' matching; the next step is to hand `updateMoverBody` the swap's removed and made pieces, not the whole
+group) in one frame; on vrstart the relight's main-thread step (2.5-3.2: `worldrelight::frame`'s hand-over and
+`apply` of a crater's surfaces in one frame, not budgeted); the blast's plan (1.75); the promote's last frame
+(1.7-2.0). Then 6, 1b, 8-14 as before.
+
+**Quest estimate, updated.** The waits were the largest hitch left: 3-12 ms on the PC at the OS's whim, and on the
+Quest (fewer, slower cores, the same scheduler behaviour) likely whole dropped frames; they are now bounded at
+`vr_brush_sync_ms` (0.3 ms) a stop, at the price of the light or the hole a frame later now and then. The body's
+update: 1.9 -> 1.6 ms worst on the PC, **~6-8 ms on the Quest**, half the sum. Not measured on the headset.

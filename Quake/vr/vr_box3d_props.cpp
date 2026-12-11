@@ -638,6 +638,113 @@ float liftOutOfFloor(edict_t* ent, Slot& s, const char* when)
 
 void solidBox(edict_t* ent, const Slot& s);
 
+// carvefast5 (4b): a group mover whose model was made again (a carve changed the group: its revision) -- its body
+// kept: the shapes of the pieces the model still has (the same planes: moverPartKeys; a chunk the cut does not touch
+// is made again with the same planes) stay, with their contacts; the others' are destroyed (what rested on them
+// woken) and the new pieces' made. Was: the body destroyed and made again, hundreds of shapes for a few new pieces
+// (up to 1.9 ms a carve's commit, 2-4 times a crater). The same shapes in the end as a body made anew (the check:
+// box3d::moverUpdateCheck). False: not such a body (no parts noted, another model): made the plain way.
+[[nodiscard]] bool updateMoverBody(edict_t* ent, int num, Slot& s)
+{
+    qmodel_t*  model = modelOf(ent);
+    const auto it    = world->moverParts.find(num);
+    if (!model || s.model != model || it == world->moverParts.end() || B3_IS_NULL(s.body) ||
+        !B3_ID_EQUALS(it->second.body, s.body) || !b3Body_IsValid(s.body))
+    {
+        return false;
+    }
+    World::MoverParts& old = it->second;
+    if (old.shapes.size() != old.keys.size())
+    {
+        return false;
+    }
+    // (the old pieces of each key, in their order: head[key] the first not taken yet, next[i] the one after i)
+    ankerl::unordered_dense::map<za::U64, int> head;
+    za::Vector<int>                            next(old.keys.size(), -1);
+    for (za::SizeT i = old.keys.size(); i-- > 0;)
+    {
+        const auto h = head.find(old.keys[i]);
+        if (h != head.end())
+        {
+            next[i]   = h->second;
+            h->second = static_cast<int>(i);
+        }
+        else
+        {
+            head.emplace(old.keys[i], static_cast<int>(i));
+        }
+    }
+    b3ShapeDef def2     = shapeDef(num, catMover, catProp | catCorpse | catGun);
+    def2.updateBodyMass = false;
+    za::Vector<b3ShapeId> shapes;
+    za::Vector<za::U64>   keys;
+    za::Vector<za::U8>    taken(old.keys.size(), 0);
+    shapes.reserve(old.shapes.size());
+    keys.reserve(old.keys.size());
+    int kept = 0, made = 0, gone = 0;
+    // (the model's pieces in their order: one the body has keeps its shape; a hull is asked for only for one it has
+    // not -- the model's whole list of hulls, a clone a kept piece, was three quarters of this)
+    const bool group = forEachMoverPart(model,
+                                        [&](za::U64 key, const za::Vector<glm::dvec4>& planes)
+    {
+        const auto h = head.find(key);
+        if (h != head.end() && h->second >= 0)
+        {
+            const za::SizeT j = static_cast<za::SizeT>(h->second);
+            h->second         = next[j];
+            taken[j]          = 1;
+            shapes.pushBack(old.shapes[j]);
+            keys.pushBack(key);
+            kept++;
+            return;
+        }
+        if (const b3HullData* hull = partHull(key, planes))
+        {
+            const b3ShapeId shape = b3CreateHullShape(s.body, &def2, hull);
+            if (B3_IS_NON_NULL(shape))
+            {
+                shapes.pushBack(shape);
+                keys.pushBack(key);
+                made++;
+            }
+        }
+    });
+    if (!group)
+    {
+        return false; // (its model no group's now: nothing changed above)
+    }
+    for (za::SizeT j = 0; j < old.shapes.size(); j++)
+    {
+        if (!taken[j])
+        {
+            b3DestroyShape(old.shapes[j], false);
+            gone++;
+        }
+    }
+    b3Body_ApplyMassFromShapes(s.body);
+    old.shapes = ZA_MOVE(shapes);
+    old.keys   = ZA_MOVE(keys);
+    s.modelRev = brushes::revision(model);
+    world->moverUpdated++;
+    world->moverKept += kept;
+    world->moverMade += made;
+    world->moverGone += gone;
+    if (world->moverCheck)
+    {
+        // (the body's shapes: as many as the model's pieces made the plain way, each its piece's hull)
+        const za::Vector<b3HullData*>& hulls = moverHulls(model);
+        bool same = b3Body_GetShapeCount(s.body) == static_cast<int>(hulls.size()) && old.shapes.size() == hulls.size();
+        for (za::SizeT i = 0; same && i < hulls.size(); i++)
+        {
+            const b3HullData* h = b3Shape_GetHull(old.shapes[i]);
+            same                = h && h->hash == hulls[i]->hash;
+        }
+        world->moverChecked++;
+        world->moverWrong += same ? 0 : 1;
+    }
+    return true;
+}
+
 // resized: a prop made again for its new Size (Held Object Offsets), woken to settle at it (a smaller one resting
 // would hang in the air).
 void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
@@ -764,11 +871,26 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
             // geomoddraw: its mass made once, from all its shapes (each shape's own update walked all those before it:
             // a crater group's hundreds of pieces, 30 ms a group made again)
             def2.updateBodyMass = false;
+            // carvefast5 (4b): a group's pieces' shapes and keys kept, for its model made again (updateMoverBody)
+            World::MoverParts parts;
+            const bool        group = moverPartKeys(model, parts.keys);
+            bool              whole = true;
             for (b3HullData* hull : moverHulls(model))
             {
-                b3CreateHullShape(s.body, &def2, hull);
+                const b3ShapeId shape = b3CreateHullShape(s.body, &def2, hull);
+                whole                 = whole && B3_IS_NON_NULL(shape);
+                parts.shapes.pushBack(shape);
             }
             b3Body_ApplyMassFromShapes(s.body);
+            if (group && whole)
+            {
+                parts.body             = s.body;
+                world->moverParts[num] = ZA_MOVE(parts);
+            }
+            else
+            {
+                world->moverParts.erase(num);
+            }
             break;
         }
         case Kind::Actor:
@@ -1329,6 +1451,14 @@ void syncEntities(float dt)
                 continue; // (vr_box3d_new_props_ms: its body made a later frame; Quake moves it meanwhile)
             }
             newProps += newProp ? 1 : 0;
+            if (want == Kind::Mover && s.kind == Kind::Mover)
+            {
+                QVR_CARVE_PERF(Body); // (carvefast5: a group made again by a carve: its body updated in place)
+                if (updateMoverBody(ent, num, s))
+                {
+                    continue;
+                }
+            }
             const double made0 = Sys_DoubleTime();
             const bool resized = want == Kind::Prop && s.kind == Kind::Prop && s.size != props::drawnSize(modelOf(ent));
             {

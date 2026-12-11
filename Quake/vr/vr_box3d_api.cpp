@@ -1677,6 +1677,29 @@ void printMemory(const char* tag)
         static_cast<int>(world->retiredHulls.size()));
 }
 
+MoverUpdates moverUpdates()
+{
+    MoverUpdates u;
+    if (world)
+    {
+        u = MoverUpdates{world->moverUpdated,
+                         world->moverKept,
+                         world->moverMade,
+                         world->moverGone,
+                         world->moverChecked,
+                         world->moverWrong};
+    }
+    return u;
+}
+
+void moverUpdateCheck(bool on)
+{
+    if (world)
+    {
+        world->moverCheck = on;
+    }
+}
+
 void profileAwakeKinds(AwakeKinds& out)
 {
     out = {};
