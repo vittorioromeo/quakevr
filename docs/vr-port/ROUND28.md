@@ -3442,3 +3442,52 @@ material and multipliers related to destruction."
   geomodx 26/0, geomodsave 37/0, geomodrender 29/0, mp_geomod* 30+16+10+7+11 /0, targeted run_baseline 131 cases (agrunt_276
   failed once: the known batched flake), ship_relcheck passed. menu_paths.txt regenerated. Flat screenshot:
   qvr-kit/scratch/texmarksmat_menu.png.
+
+## piececost: where a carved map's steady frame goes; a texture's brush call made once a draw (branch agent/piececost, 2026-12-11)
+
+- **The finding behind the brief was mostly not the pieces.** geomodsimplify's "steady CPU 2.80 ms after 30 rockets
+  against 1.02 ms clean" is the soak's own number: `soakcheck`'s last 60 frames, 0.8 s of game time after the last
+  carve. Measured with vr_profile in windows after the soak (fixed frames, LTO), the frame then still holds the
+  blasts' aftermath, and it decays over about 8 s (2.6 -> 2.5 -> 2.1 -> 2.0 -> 1.8 -> 1.6 ms, then flat at about 1.65):
+  - lying dust particles (both eyes), the gibs' and rubble's models (alias, translucent alias), rubble's Box3D bodies
+    settling (box3d step, water and hits), the client's parse of their updates, gore decals.
+  - The world relight was already done by then (`vr_brush_bake_world_info`: 0 queued, 0 fading).
+- **Taken apart, 1200 frames after a 900-frame settle**, standing at geomodx's view 0, three rounds each, medians:
+
+| scene | frame CPU (ms) | of it |
+|---|---|---|
+| clean e1m1 | 1.33 | |
+| 30 rockets, carving off (`vr_geomod 0`) | 1.56 | +0.23: the monsters the rockets woke (stealth, quakec, ropes, Box3D corpses) |
+| 30 rockets, carving on (383 pieces) | 1.86 | +0.30 over carving off: world+brush 0.1 (both eyes), the grass bend map 0.04, the opened PVS (armed grunts' arms, send entities 0.05), noise |
+| + 9 drill bores (987 pieces) | 1.61 | at another view; at the same view as the soak it is the soak's within noise |
+
+  - So the carved world's own steady CPU is 0.1-0.3 ms, about a third of it the brush draw calls of the group
+    models; it does not grow with the piece count (bores' 987 pieces: the same as the soak's 383 at one view).
+  - VTune (user-mode sampling, the profiled window only, `vr_profiler_collect`): the main thread's CPU time grew
+    0.41 ms soak against clean; R_AddBModelCall +0.07 of it (VR_RetroCall's override lookup with a string compare,
+    R_BModelTextures' ext/normal map lookups), the grass bend map's drawCircle +0.04 (rubble props re-splatted at each
+    REFRESH, as designed), group thinks (VR_AG_PropThink) +0.03.
+  - GPU: +0.1 ms soak against carving off; the world's hole discard is already a hashed lookup.
+- **The fix (r_world.c `R_BModelCallCache`):** a texture's call data (its maps, the external maps' numbers and flags,
+  its detail, whether retro leaves it plain) is made once per R_DrawBrushModels_Real / water draw and reused by every
+  call of that texture in it. Each carved group is a model of its own, so before each group's textures were looked
+  up again in every pass (depth pre-pass and shading, each split by relief: 4 times a texture an eye). The retro set
+  is still asked of VR_RetroCall per call for a texture that is a liquid or overridden (`VR_RetroTexturePlain`, the
+  rest need only their size). Both the bindless and the bound (GLES) path. No setting: strictly the same output.
+  - Proof of the same output: a temporary build compared every call's cached data with the uncached one: 3 932 160
+    calls (the soaked map, 1500 frames), 0 differ. Screenshots A/B differ only as A/A and B/B do (the scene's own
+    run-to-run noise: 18-5161 pixels, max 3-18 of 255).
+- **A/B** (ThinLTO, exclusive, the PC timing lock, A = origin/next dcee1c4643, B = this; A,B,B,A,A,B,B,A, 4 runs each;
+  medians; scratch/pc_ab.sh): world+brush CPU both eyes, soak 0.050 -> 0.033 ms, bores 0.060 -> 0.035 ms (every run
+  lower); the clean map 0.016 / 0.018 (unchanged); frame CPU clean 1.14 / 1.12, soak 1.57 / 1.48, bores 1.68 / 1.43
+  (A had outliers: the frame gain is within the machine's noise, the honest gain is world+brush's 0.02-0.03 ms).
+  The soak's own 60-frame "steady" stays 2.8 / 2.9 (it is the aftermath above).
+- **Quest estimate:** not run on the headset. The bound path runs the same cache; its CPU is 3-4x the PC's, so about
+  0.06-0.1 ms a frame on a destroyed e1m1. The Quest's carved-world cost was its draws (geomodbatch fixed those).
+- **Test aids (scratch, not committed):** chaincap_next `scratch/pc_prof.sh` (clean/soak0/soak/bore scenes, the profile
+  window), `pc_decay.sh` (the aftermath's windows), `pc_median.py`, `vt_prof.py` + `vt_diff.py` (VTune over the
+  profiled window only, via `vr_profiler_collect`).
+- **Left / leads:** the aftermath (dust lying, gibs, rubble settling) is the 1-2 ms the soak's check sees; the grass
+  bend map's still-rubble refresh (0.04 ms); the opened PVS costs what the rooms behind it cost.
+- **Kit bug (not fixed here):** run.ps1's `AuthorGame` matches `quakevr-iw\Windows`, but his game now runs from
+  `quakevr-iw\build\win-release`: timing runs no longer wait for his game and other runs are not low-impact beside it.
