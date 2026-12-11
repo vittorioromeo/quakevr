@@ -527,7 +527,10 @@ int mergeCommit(MergeWork& w)
         mergeSwap(w);
     }
     geomodnet::Recorder rec; // (the remote clients merge them again: vr_geomod_net.cpp)
-    (void)brushes::swapCommit(w.swap);
+    {
+        const brushes::SolidChange same; // (carvefast2: the same solid in fewer pieces: no brush near baked again)
+        (void)brushes::swapCommit(w.swap);
+    }
     rec.merge(w.lo, w.hi);
     const int fewer = w.fewer;
     w.near.clear();
@@ -643,6 +646,7 @@ bool step(Pending& job)
             QVR_CARVE_PERF(Promote);
             glm::dvec3 lo{}, hi{};
             deform::promoteBox(job.p.shape, lo, hi);
+            const brushes::SolidChange same; // (carvefast2: the world's solid as pieces: the same solid)
             if (!hull::carvedWorldModel() || !geomod::stage(lo, hi))
             {
                 ++state.stats.refused; // (said on the console)
@@ -659,6 +663,7 @@ bool step(Pending& job)
             bool                 ok = false;
             {
                 QVR_CARVE_PERF(Promote);
+                const brushes::SolidChange same; // (carvefast2: the world's solid as pieces: the same solid)
                 const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
                 if (!geomod::advance(budget, ps, ok))
                 {

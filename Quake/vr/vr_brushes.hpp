@@ -226,6 +226,22 @@ bool swapPrepare(Swap& s, double budgetMs);
 int swapCommit(Swap& s);
 // What it prepared let go (a swap given up).
 void swapDrop(Swap& s);
+// carvefast2: while one lives (main thread; nested: the innermost), the brushes made, changed and removed change the
+// world's solid only as it says, and the rebakes of the brushes near them follow that, not the brushes' own bounds:
+// nowhere (a merge, a promote: the same solid in other pieces -- no brush near is baked again for it; the pieces made
+// are baked as any new brush), or only inside a box (a cut: its shape's, however large the chunks it cut were).
+struct SolidChange
+{
+    SolidChange(); // nowhere
+    SolidChange(const glm::dvec3& lo, const glm::dvec3& hi);
+    ~SolidChange();
+    SolidChange(const SolidChange&)            = delete;
+    SolidChange& operator=(const SolidChange&) = delete;
+
+private:
+    int       was;
+    glm::vec3 wasLo, wasHi;
+};
 // The last create, change or removal undone (this map's, up to 64 back); false: nothing to undo. Said on the console.
 bool undo();
 // Changed (its model made again in place, its entity moved to it); false if there is no such brush or it can't be made.

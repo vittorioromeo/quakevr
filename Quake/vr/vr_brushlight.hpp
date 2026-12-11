@@ -63,9 +63,18 @@ struct Map
 };
 
 // A rectangle's texels: the lightmap's (rectWidth x rectHeight, RGBA) and the light directions' (the lux's).
+// carvefast2: where a bake's fill looked from its brush (residualFor: the compiled world's own lines, so the same at
+// every bake of the brush): the points off its faces with carvedFill's lines from them, and the box round the floor
+// points under its faces (where its lines to the lights and the sun start). changeReaches'.
+struct BakeReach
+{
+    za::Vector<glm::dvec3> lines; // (pairs: a point off a face, the end of one of carvedFill's lines from it or itself)
+    glm::dvec3             floorLo{1e30}, floorHi{-1e30};
+};
 struct Texels
 {
     za::Vector<unsigned> light, lux;
+    BakeReach            reach;
 };
 
 // The faces' maps laid out in the rectangle: their luxels vr_brush_luxel texture units apart (doubled until they all
@@ -157,8 +166,8 @@ void              sync();
 // shade: those one of the bake's lines from the brush can cross the box on -- a luxel's to a light in reach or to the
 // sun, the fill's (carvedFill's six, the floor under a face to the lights and the sun) -- or that the box touches.
 // Conservative: the lines' hulls (the brush's box drawn towards the light, or moved towards the sun), every light
-// that is on whatever its style or the faces' sides. changeReach: the box's (the lights it is in reach of);
-// changeReaches: whether a brush with these bounds is to be baked again. Main thread.
+// that is on whatever its style or the faces' sides; the fill's lines as the brush's last bake made them (BakeReach).
+// changeReach: the box's (the lights it is in reach of); changeReaches: whether a brush with these bounds is to be baked again. Main thread.
 struct ChangeReach
 {
     glm::dvec3      lo{0.0}, hi{0.0}; // the box, grown a unit
@@ -167,8 +176,16 @@ struct ChangeReach
     glm::dvec3      toSun{0.0};
     double          floor{0.0}; // (fill: how low the floor under a face can be)
 };
-void               changeReach(const glm::dvec3& lo, const glm::dvec3& hi, ChangeReach& out);
-[[nodiscard]] bool changeReaches(const ChangeReach& c, const glm::dvec3& lo, const glm::dvec3& hi);
+void changeReach(const glm::dvec3& lo, const glm::dvec3& hi, ChangeReach& out);
+// (`planes`: the brush's faces, outward, world space: the box wholly outside one is apart from the brush, and from
+// the brush's hull with a light behind that plane; `reach`: the brush's last bake's, null if it has none yet: then as
+// far as a fill can look)
+[[nodiscard]] bool changeReaches(const ChangeReach& c,
+                                 const glm::dvec3&  lo,
+                                 const glm::dvec3&  hi,
+                                 const glm::dvec4*  planes,
+                                 int                numPlanes,
+                                 const BakeReach*   reach);
 // The map's lights as the bake has them (vr_brush_lights): how many, the sun, the minimum; with a point, the nearest
 // few; `styled`: every one of a lightstyle.
 void listLights(const glm::vec3* nearPoint, bool styled);

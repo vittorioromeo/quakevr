@@ -670,7 +670,13 @@ int cutCommit(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, 
     }
     geomodnet::Recorder rec; // (the world pieces it cuts: the remote clients cut them again, vr_geomod_net.cpp)
     const int           cut = static_cast<int>(w.swap.remove.size());
-    piecesOut               = brushes::swapCommit(w.swap);
+    {
+        // (carvefast2: the solid changes inside the shape only, however large the chunks: the rebakes' box)
+        glm::dvec3 slo{}, shi{};
+        shapeBounds(s, slo, shi);
+        const brushes::SolidChange inside{slo, shi};
+        piecesOut = brushes::swapCommit(w.swap);
+    }
     rec.cut(s, facets);
     w.swap.remove.clear();
     w.swap.made.clear();
