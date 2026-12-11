@@ -4636,7 +4636,9 @@ extern "C" int VR_RuntimeBrushSlots(void)
     {
         need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
     }
-    const int start = za::max(static_cast<int>(qvr::vr_brush_slots_start.value), (need + 63) / 64 * 64);
+    // (perfnight_quest: with the destructible world on, vr_brush_slots_start_carving: its first growths out of play)
+    const float first = qvr::geomod::enabled() ? qvr::vr_brush_slots_start_carving.value : qvr::vr_brush_slots_start.value;
+    const int start = za::max(static_cast<int>(first), (need + 63) / 64 * 64);
     return za::min(start, maxSlots());
 }
 

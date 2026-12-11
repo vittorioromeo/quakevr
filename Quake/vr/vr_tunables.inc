@@ -245,6 +245,7 @@ QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds such debris lies before
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
 QVR_TUNABLE(vr_brush_slots_start, "256") // ... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)
+QVR_TUNABLE(vr_brush_slots_start_carving, "1024") // ... the same with the destructible world on (vr_geomod): a run of blasts fills 256 in seconds, and each growth is a 55-110 ms frame on a Quest 3 (perfnight_quest)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)
