@@ -201,10 +201,10 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 }
 
 // Whether `hand`'s press of the stick (else the lower face button) is the bind button's, at a holster that has a
-// weapon in it or one bound, or an empty one while that hand holds a weapon (Weapon Mode Immersive).
+// weapon in it or one bound, or an empty one while that hand holds a weapon.
 [[nodiscard]] bool wants(int hand, bool stick)
 {
-    if (!inGame() || key_dest != key_game || vr_holster_mode.value != 0.f)
+    if (!inGame() || key_dest != key_game)
     {
         return false;
     }

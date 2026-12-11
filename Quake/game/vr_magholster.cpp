@@ -66,7 +66,6 @@ constexpr game::StrImm magholster_weapon_g_drawn_from_holster {
 constexpr game::StrImm magholster_weapon_g_is_gone_holster {58472}; // "magholster: weapon %g is gone: holster %g unbound\n"
 constexpr game::StrImm magholster_weapon_g_s_flies_home {58464}; // "magholster: weapon %g (%s) flies home to holster %g (%s),..."
 constexpr game::StrImm magholster_weapon_g_s_home_in {58463}; // "magholster: weapon %g (%s) home in holster %g after %.2f ..."
-constexpr game::StrImm magnetic_holsters_need_weapon_mode {58466}; // "Magnetic holsters need Weapon Mode Immersive.\n"
 constexpr game::StrImm main {53500}; // "main"
 constexpr game::StrImm off {53501}; // "off"
 constexpr game::StrImm the_main_hand {58470}; // "the main hand"
@@ -699,15 +698,6 @@ void VR_MagHolster_Press (Ent self, float xHand)
 		// return;
 		return;
 	}
-	// if(getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
-	F (OFS_RETURN) = qc::getWeaponMode ();
-	if (F (OFS_RETURN) != G->cVR_OffHand)
-	{
-		// sprint(self, "Magnetic holsters need Weapon Mode Immersive.\n");
-		qc::sprint (self, qstr::magnetic_holsters_need_weapon_mode);
-		// return;
-		return;
-	}
 	// float s = VRHolsterToIndex(hs);
 	s = (hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - (hs > G->AID_PLASMA_);
 	// float uid = VR_MagHolster_Bound(self, s);
@@ -989,14 +979,8 @@ void VR_MagHolster_Frame (Ent self)
 	float press, s, t0;
 	// float press = magholsterpoll(self);
 	press = bi::magholsterpoll (self);
-	// if(!cvar_hget(cvarh_vr_magholster) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE || self.health <= 0)
+	// if(!cvar_hget(cvarh_vr_magholster) || self.health <= 0)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_magholster);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::getWeaponMode ();
-		t1 = F (OFS_RETURN) != G->cVR_OffHand;
-	}
-	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		t1 = self->health <= 0.0f;

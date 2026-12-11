@@ -12,11 +12,14 @@
 //             (its heft) less (B Dual 6)
 //   flatswitch  flat play's weapon switch with a part-empty nailgun: in Immersive reloading it comes back with its clip,
 //             the reserve untouched; in the hip holsters' mode it comes back full (B top 4)
+//   gremsteal a gremlin's weapon steal takes a holstered gun: the holster empty, the gremlin holding it (quickslotrm)
 // Ends on its verdict line ("sysweap: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests
 // (QVR_TESTS).
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/vr_reload.h"
+#include "decls/hip.h"
+#include "decls/vr_wpnholster.h"
 #include "gview/vr_sysweap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -219,9 +222,8 @@ void flatSwitch (const Ent p)
 	constexpr float clip0 = 5.0f, nails0 = 100.0f;
 	const Arms arms (p);
 	const float flat0 = p->vr_flatscreen, nailsHad = p->ammo_nails;
-	const float reload0 = Cvar_VariableValue ("vr_reload_mode"), holster0 = Cvar_VariableValue ("vr_holster_mode");
+	const float reload0 = Cvar_VariableValue ("vr_reload_mode");
 	const float flatReload0 = Cvar_VariableValue ("vr_flat_reload");
-	Cvar_SetValue ("vr_holster_mode", 0.0f); // (the immersive weapon mode: reloading on)
 	Cvar_SetValue ("vr_flat_reload", 1.0f);
 	p.set (&qfields::vr_flatscreen, 1.0f);
 	if (p->weapon != nailgunWid)
@@ -235,7 +237,6 @@ void flatSwitch (const Ent p)
 	const float size = qc::VR_ClipSizeIn (p, handMain);
 	cycled (p, modeHip, clip0, nails0, hipClip, hipNails);
 	Cvar_SetValue ("vr_reload_mode", reload0);
-	Cvar_SetValue ("vr_holster_mode", holster0);
 	Cvar_SetValue ("vr_flat_reload", flatReload0);
 	p.set (&qfields::vr_flatscreen, flat0);
 	p.set (&qfields::ammo_nails, nailsHad);
@@ -253,6 +254,99 @@ void flatSwitch (const Ent p)
 	check (hipClip == size && hipNails == nails0 + clip0 - size,
 	       "flatswitch: the hip holsters' mode: switched away and back it reloads (that mode's rule, control)");
 }
+// gremsteal (quickslotrm): a gremlin's weapon steal with the holsters, the one weapon mode (Quick Slots removed with
+// their branch here): the nailgun alone in the left hip holster, the gremlin beside the player tries until it steals
+// (its own dice: 40% refused, a random slot); the holster is empty after, the hands untouched, the gremlin holds the
+// nailgun. Every field it touches put back (the holsters, hands, ammo, flags); the gremlin removed.
+void gremSteal (const Ent p)
+{
+	QCPP_VM ();
+	constexpr float widNail = 6.0f, hsLeftHip = 5.0f; // WID_NAILGUN, QVR_HS_LEFT_HIP_HOLSTER (victimWeapons[2])
+	constexpr float notarget = 128.0f; // FL_NOTARGET: GremlinFindVictim's next victim not the player
+	constexpr float qfields::* wids[] = {&qfields::holsterweapon0,
+	                                     &qfields::holsterweapon1,
+	                                     &qfields::holsterweapon2,
+	                                     &qfields::holsterweapon3,
+	                                     &qfields::holsterweapon4,
+	                                     &qfields::holsterweapon5};
+	constexpr float qfields::* wflags[] = {&qfields::holsterweaponflags0,
+	                                       &qfields::holsterweaponflags1,
+	                                       &qfields::holsterweaponflags2,
+	                                       &qfields::holsterweaponflags3,
+	                                       &qfields::holsterweaponflags4,
+	                                       &qfields::holsterweaponflags5};
+	constexpr Str qfields::* models[] = {&qfields::holsterweaponmodel0,
+	                                     &qfields::holsterweaponmodel1,
+	                                     &qfields::holsterweaponmodel2,
+	                                     &qfields::holsterweaponmodel3,
+	                                     &qfields::holsterweaponmodel4,
+	                                     &qfields::holsterweaponmodel5};
+	constexpr Ent qfields::* insts[] = {&qfields::holsterweaponinst0,
+	                                    &qfields::holsterweaponinst1,
+	                                    &qfields::holsterweaponinst2,
+	                                    &qfields::holsterweaponinst3,
+	                                    &qfields::holsterweaponinst4,
+	                                    &qfields::holsterweaponinst5};
+	const Arms arms (p);
+	float wid0[6], flags0[6];
+	Str model0[6] {};
+	Ent inst0[6] {};
+	for (int i = 0; i < 6; i++)
+	{
+		wid0[i] = E (p.ofs ())->*wids[i];
+		flags0[i] = E (p.ofs ())->*wflags[i];
+		model0[i] = p.str (models[i]);
+		inst0[i] = p.ent (insts[i]);
+		p.set (wids[i], i == 2 ? widNail : 0.0f);
+		p.set (wflags[i], 0.0f);
+		p.set (insts[i], Ent ()); // (the steal frees the holster's record: none here, the player's own kept)
+	}
+	const float shells = p->ammo_shells, nails = p->ammo_nails, rockets = p->ammo_rockets, cells = p->ammo_cells;
+	const float items = p->items, flags = p->flags;
+	p.set (&qfields::weapon, 0.0f);
+	p.set (&qfields::weapon2, 0.0f);
+	p.set (&qfields::ammo_nails, 50.0f);
+	p.set (&qfields::flags, (float)((int)flags | (int)notarget));
+	const Ent g = bi::spawn ();
+	g.set (&qfields::origin, p->origin);
+	g.set (&qfields::enemy, p);
+	float stole = 0.0f;
+	int tries = 0;
+	for (; tries < 200 && stole == 0.0f; tries++)
+	{
+		g.set (&qfields::stoleweapon, 0.0f);
+		const game::SelfScope as {g};
+		stole = qc::GremlinAttemptWeaponSteal ();
+	}
+	const float left = qc::getHolsterWeapon (p, hsLeftHip);
+	check (stole != 0.0f && left == 0.0f && g->weapon == widNail && p->weapon == 0.0f && p->weapon2 == 0.0f &&
+	           p->ammo_nails < 50.0f,
+	       va ("gremsteal: a gremlin's steal takes the holstered nailgun (stole %g after %d tries; the holster %g, the "
+	           "gremlin's weapon %g, the hands %g %g, nails %g of 50)",
+	           stole,
+	           tries,
+	           left,
+	           g->weapon,
+	           p->weapon,
+	           p->weapon2,
+	           p->ammo_nails));
+	bi::remove (g);
+	for (int i = 0; i < 6; i++)
+	{
+		p.set (wids[i], wid0[i]);
+		p.set (wflags[i], flags0[i]);
+		p.set (models[i], model0[i]);
+		p.set (insts[i], inst0[i]);
+	}
+	p.set (&qfields::ammo_shells, shells);
+	p.set (&qfields::ammo_nails, nails);
+	p.set (&qfields::ammo_rockets, rockets);
+	p.set (&qfields::ammo_cells, cells);
+	p.set (&qfields::items, items);
+	p.set (&qfields::flags, flags);
+	arms.restore (p);
+}
+
 } // namespace
 
 namespace qc
@@ -273,6 +367,7 @@ void VR_SysWeapTest_Start ()
 	ammo ();
 	hold (p);
 	flatSwitch (p);
+	gremSteal (p);
 	qc::VR_Test_Verdict ();
 }
 } // namespace qc

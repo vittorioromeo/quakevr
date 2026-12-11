@@ -17,7 +17,7 @@ CASES=${*:-item full auto handle}
 fail=0
 check() { if [ "$1" = "1" ]; then echo "PASS $2"; else echo "FAIL $2"; fail=1; fi; }
 run() { bash $KIT/run.sh $AGENT -Script "$1;toggleconsole;quit" -Filter "$2"; }
-P="map e1m1;wait60;developer 1;god;notarget;vr_reload_mode 3;vr_holster_mode 0;vr_debug_collect_fx 1;vr_holster_weapons_draw_shoulder 1"
+P="map e1m1;wait60;developer 1;god;notarget;vr_reload_mode 3;vr_debug_collect_fx 1;vr_holster_weapons_draw_shoulder 1"
 HOLD="vr_test_spawn_dist 48;vr_test_spawn_hold 1;vr_mock_hand main 0.25 1.1 -0.3 0 0 0;wait5;+grabmain;vr_mock_button main grip 1;wait2;vr_test_spawn 101;impulse 241;wait10"
 REL="vr_mock_button main grip 0;-grabmain;wait20"
 F="^zone hand main:|carry:|You got|collect fx: maps|rror"

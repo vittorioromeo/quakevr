@@ -8,7 +8,7 @@
 # Cancel: every setting back. The panel: the hand at Undo and at Done, the trigger: undone, left. "shot": the mode from
 # the eyes looking down and from a camera in front (scratch/holstersetup.png). Prints PASS/FAIL; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
-P="developer 1;map e1m1;wait60;god;notarget;vr_reload_mode 3;vr_holster_mode 0;vr_handgrenade 1;wait10;"
+P="developer 1;map e1m1;wait60;god;notarget;vr_reload_mode 3;vr_handgrenade 1;wait10;"
 GRAB="vr_mock_hand_to main zonebox 3;wait3;vr_mock_hand_to main zonebox 3;wait3;vr_mock_button main grip 1;wait5;"
 DRAG="vr_holstersetup;wait5;${GRAB}vr_mock_hand_to main zonebox 3 8 0 0;wait20;vr_mock_button main grip 0;wait5;"
 # (The draw: wait25 at the end, 0.35 s, past the draw blend's ease (vr_weapon_draw_blend 0.3 s): vr_mock_hand_to zonegrip

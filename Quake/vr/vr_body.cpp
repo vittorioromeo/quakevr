@@ -839,7 +839,7 @@ bool gearHiddenForDeath()
 
 bool ammoPouchEnabled()
 {
-    // The server's mode as it applies (STAT_QVR_RELOADMODE: Immersive, with Weapon Mode Immersive), not this client's
+    // The server's mode as it applies (STAT_QVR_RELOADMODE: Immersive), not this client's
     // own setting: in multiplayer the server's rules are the ones that hold. Flat-screen play shows it for its
     // procedural reload while the server says it is on (vr_flatprocreload.cpp).
     return cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 || flatprocreload::pouchShown();

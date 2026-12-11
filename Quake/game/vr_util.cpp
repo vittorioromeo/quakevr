@@ -918,32 +918,14 @@ float VRIsWeaponReloadingEnabled (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRIsWeaponReloadingEnabled);
-	float t1 = F (77909); // (read before written on a path: the VM's slot)
-	float t0;
 	// if(VR_FlatPlay(ent))
-	t0 = qc::VR_FlatPlay (ent) != 0.0f;
-	if (QI (t0))
+	if (qc::VR_FlatPlay (ent) != 0.0f)
 	{
-		// return cvar_hget(cvarh_vr_flat_reload) && getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE;
-		t0 = qbi::cvar_hget (G->cvarh_vr_flat_reload);
-		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			F (OFS_RETURN) = qc::getWeaponMode ();
-			t1 = F (OFS_RETURN) == G->cVR_OffHand;
-		}
-		return t0 && t1;
+		// return cvar_hget(cvarh_vr_flat_reload) != 0;
+		return qbi::cvar_hget (G->cvarh_vr_flat_reload) != 0.0f;
 	}
-	// return (VR_Reload_BestMode() != QVR_RELOADMODE_NONE) &&
-	F (OFS_RETURN) = qc::VR_Reload_BestMode ();
-	t0 = F (OFS_RETURN) != G->cVR_OffHand;
-	if (QI (t0))
-	{
-		// (getWeaponMode() == QVR_WEAPONMODE_IMMERSIVE);
-		F (OFS_RETURN) = qc::getWeaponMode ();
-		t1 = F (OFS_RETURN) == G->cVR_OffHand;
-	}
-	return t0 && t1;
+	// return VR_Reload_BestMode() != QVR_RELOADMODE_NONE;
+	return qc::VR_Reload_BestMode () != G->cVR_OffHand;
 }
 
 // vr_util.qc:662

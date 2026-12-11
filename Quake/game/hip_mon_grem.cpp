@@ -24,7 +24,7 @@ namespace g
 constexpr int self = 28;
 constexpr int parm0 = 4;
 constexpr int FL_CLIENT_ = 620;
-constexpr int QVR_WEAPONMODE_CYCLEQUICKSLOT_ = 617;
+constexpr int TRUE_ = 617;
 constexpr int parm1 = 7;
 constexpr int QVR_HS_LEFT_SHOULDER_HOLSTER_ = 633;
 constexpr int QVR_HS_RIGHT_SHOULDER_HOLSTER_ = 619;
@@ -604,16 +604,6 @@ float GremlinAttemptWeaponSteal ()
 		QCPP_RETURN (616, 371045);
 		return F (OFS_RETURN);
 	}
-	// if(getWeaponMode() == QVR_WEAPONMODE_CYCLEQUICKSLOT)
-	QCPP_CALL (371046, 0, qct::getWeaponMode);
-	F (86278) = F (l_return) == F (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
-	if (I (86278))
-	{
-		// VR_WeaponUtil_EntDelWeapon(victim, best);
-		I (g::parm0) = I (l_victim);
-		I (g::parm1) = I (l_best);
-		QCPP_CALL (371051, 2, qct::VR_WeaponUtil_EntDelWeapon);
-	}
 	// hotspot = -1;
 	F (l_hotspot) = -1.0f;
 	// if(idx == 0)           { hotspot = QVR_HS_LEFT_SHOULDER_HOLSTER; }
@@ -704,7 +694,7 @@ float GremlinAttemptWeaponSteal ()
 		F (86278) = F (l_idx) == 6.0f;
 		if (I (86278))
 		{
-			I (l_hand) = I (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
+			I (l_hand) = I (g::TRUE_);
 			// else { ASSERT(idx == 7); hand = cVR_OffHand; }
 		}
 		else
@@ -737,7 +727,7 @@ float GremlinAttemptWeaponSteal ()
 	I (g::parm1) = I (g::QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	I (g::parm2) = qstr::knight_sword2_wav.id ();
 	F (g::parm3) = 0.699999988f;
-	I (g::parm4) = I (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
+	I (g::parm4) = I (g::TRUE_);
 	QCPP_CALL (371119, 5, qct::VR_SoundVaried);
 	// VR_WeaponUtil_EntAddWeapon(self, best);
 	I (g::parm0) = I (g::self);
@@ -791,7 +781,7 @@ float GremlinAttemptWeaponSteal ()
 			I (g::parm0) = I (l_victim);
 			I (g::parm1) = I (g::self);
 			F (g::parm2) = 4.0f;
-			I (g::parm3) = I (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
+			I (g::parm3) = I (g::TRUE_);
 			F (g::parm4) = 10.0f;
 			QCPP_CALL (371158, 5, qct::GremlinDoAmmoAndWeaponSteal);
 			// else if(best == WID_SUPER_SHOTGUN)
@@ -805,7 +795,7 @@ float GremlinAttemptWeaponSteal ()
 				I (g::parm0) = I (l_victim);
 				I (g::parm1) = I (g::self);
 				F (g::parm2) = 5.0f;
-				I (g::parm3) = I (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_);
+				I (g::parm3) = I (g::TRUE_);
 				F (g::parm4) = 20.0f;
 				QCPP_CALL (371167, 5, qct::GremlinDoAmmoAndWeaponSteal);
 				// else if(best == WID_NAILGUN)
@@ -918,7 +908,7 @@ float GremlinAttemptWeaponSteal ()
 		}
 	}
 	I (86278) = QCPP_ADDRESS (I (g::self), fld::stoleweapon, 371231);
-	QCPP_STOREP (I (86278), I (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_));
+	QCPP_STOREP (I (86278), I (g::TRUE_));
 	// self.attack_finished = time;
 	I (86278) = QCPP_ADDRESS (I (g::self), fld::attack_finished, 371233);
 	QCPP_STOREP (I (86278), I (g::time));
@@ -959,7 +949,7 @@ float GremlinAttemptWeaponSteal ()
 		QCPP_STOREP (I (86279), I (86278));
 	}
 	// return TRUE;
-	QCPP_RETURN (g::QVR_WEAPONMODE_CYCLEQUICKSLOT_, 371255);
+	QCPP_RETURN (g::TRUE_, 371255);
 	return F (OFS_RETURN);
 }
 

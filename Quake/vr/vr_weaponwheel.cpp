@@ -202,9 +202,8 @@ int listGrenades(Choice* out, int max, int gren)
 
 int listHolsters(int hand, Choice* out, int max)
 {
-    const flatholster::HolsterSlot held      = flatholster::handSlot(hand);
-    const bool                     handFull  = held.name[0] != 0;
-    const bool                     immersive = vr_holster_mode.value == 0.f;
+    const flatholster::HolsterSlot held     = flatholster::handSlot(hand);
+    const bool                     handFull = held.name[0] != 0;
     // (grenhold: a hand grenade in the hand isn't a carried prop: EMPTY HAND puts it back in the pouch, a holster's weapon
     // comes into the hand after it, BACK POUCH swaps its kind; armed, lit all the same: the server's refusal says why.)
     const int gren = flatholster::handGrenade(hand);
@@ -259,9 +258,8 @@ int listHolsters(int hand, Choice* out, int max)
         c.ammoType = s.ammoType;
         c.reserve  = s.reserve;
         c.attach   = s.attach;
-        // An empty holster takes the hand's weapon (a quick slot's copy); a full one gives its own (immersive: the same
-        // weapon already in the hand is a quick slot's copy only).
-        c.usable = s.name[0] ? (immersive || q_strcasecmp(s.model, held.model) != 0) : handFull;
+        // An empty holster takes the hand's weapon; a full one gives its own.
+        c.usable = s.name[0] != 0 || handFull;
     }
     return n;
 }

@@ -509,8 +509,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // (0.25 at least) with the Nearest upscaling, the same look. 228 (bayonet7): a held object's shipped slot that another
 // model claimed while it was free moves that model away, every slot (props::takeShippedSlots; his config's axe sat in
 // the loose bayonet's, which then had no handle and no tip). 229 (hutpanels, his words 2026-12-11: "we basically
-// committed to using the holster system"): the Quick Slots weapon mode is gone from every menu and no longer saved
-// (vr_holster_mode, a test switch now): a config's Quick Slots (vr_holster_mode 1) becomes Immersive, the holsters.
+// committed to using the holster system"): the Quick Slots weapon mode is gone from every menu and no longer saved: a
+// config's Quick Slots (vr_holster_mode 1) became Immersive, the holsters. Since quickslotrm (2026-12-11) the mode and
+// vr_holster_mode are removed (retiredCvars drops an old config's line), so every config loads with the holsters.
 constexpr int configVersion = 229;
 // 190: vr_struggle_classes retired for the monster groups' Struggle settings: the value of its line in the config just
 // executed (VR_RetiredCvar keeps it), moved into the groups by mgroups::migrateStruggleClasses if it was custom.
@@ -1139,11 +1140,8 @@ void migrateConfig()
         }
     }
     retiredRScale = 0.f;
-    if (from < 229 && vr_holster_mode.value != 0.f)
-    {
-        Cvar_SetValueQuick(&vr_holster_mode, 0.f);
-        Con_DPrintf("VR: Weapon Mode Quick Slots retired: now Immersive (the holsters)\n");
-    }
+    // (229: nothing left to set: vr_holster_mode is gone (quickslotrm), its config line dropped quietly by
+    // retiredCvars; the holsters are the one weapon mode.)
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -1398,6 +1396,9 @@ void registerCvars()
 // "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
 // before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
+    // 2026-12-11 (quickslotrm): the weapon mode's switch, Quick Slots removed (configVersion 229 had moved its 1 to the
+    // holsters' 0); an old config's or test script's line sets nothing
+    "vr_holster_mode",
     // 2026-12-10 (geomodprotect): the core's look choice, his pick made (concrete and rebar; the steel plates gone)
     "vr_geomod_protect_look",
     // 2026-12-10 (geomodflag): the world holes (Path 2, the blast-carved spheres) removed for the carved world (Path 3,
