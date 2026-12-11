@@ -464,7 +464,8 @@ struct NavState
     za::Vector<int>           movers; // brush entities left out of the mesh: doors, lifts, trains (edict numbers)
     za::Vector<Agent>         agents;
     double                    moversAt = 0.0;
-    bool                      ready    = false; // a map's geometry gathered
+    za::Vector<char>          deferredSeen;   // the edicts classForDeferred classed this map (each once)
+    bool                      ready  = false; // a map's geometry gathered
     int                       steers = 0, paths = 0, fallbacks = 0;
     int                       drops = 0, rides = 0, linkFails = 0; // links taken to their end, given up
     int                       teles = 0, telesBegun = 0;           // teleporters gone through, teleporter links begun
@@ -2349,6 +2350,54 @@ bool walker(const edict_t* e)
     return (flags & FL_MONSTER) && !(flags & (FL_FLY | FL_SWIM)) && static_cast<int>(e->v.solid) == SOLID_SLIDEBOX;
 }
 
+// A map's walker waiting unseen for its trigger (MG_deferred: the native rulesets' delayed monsters, AD's on
+// ad_sepulcher): its class made as the map loads, posed for the lookup with the box, solid and model it takes when it
+// comes (set back after). Made at its trigger instead, the class's build took every worker of the pool for 300 ms
+// (carryspike2: the main thread's own parallel work then ran alone, a 21 ms frame). The load's scan and refreshMovers'
+// (the monsters defer a frame or two in: their start) ask it; each edict classed once a map.
+void classForDeferred(edict_t* e)
+{
+    const progs::FieldOffsets& f = progs::fields();
+    if (e->free || f.MG_deferred < 0 || f.MG_monster_mins < 0 || f.MG_monster_maxs < 0 || f.MG_monster_solid < 0 ||
+        f.MG_monster_model < 0 || progs::fieldFloatOr(e, f.MG_deferred, 0.f) == 0.f)
+    {
+        return;
+    }
+    const za::SizeT num = static_cast<za::SizeT>(NUM_FOR_EDICT(e));
+    if (navState.deferredSeen.size() <= num)
+    {
+        navState.deferredSeen.resize(static_cast<za::SizeT>(za::max(qcvm->max_edicts, static_cast<int>(num) + 1)), 0);
+    }
+    if (navState.deferredSeen[num])
+    {
+        return;
+    }
+    navState.deferredSeen[num] = 1;
+    const entvars_t saved      = e->v;
+    const glm::vec3 mins = progs::fieldVec(e, f.MG_monster_mins), maxs = progs::fieldVec(e, f.MG_monster_maxs);
+    for (int k = 0; k < 3; k++)
+    {
+        e->v.mins[k] = mins[k];
+        e->v.maxs[k] = maxs[k];
+        e->v.size[k] = maxs[k] - mins[k];
+    }
+    e->v.solid       = progs::fieldFloat(e, f.MG_monster_solid);
+    const char* name = PR_GetString(progs::fieldInt(e, f.MG_monster_model));
+    for (int i = 1; name[0] && i < MAX_MODELS && sv.model_precache[i]; i++)
+    {
+        if (!ZA_STRCMP(sv.model_precache[i], name))
+        {
+            e->v.modelindex = static_cast<float>(i);
+            break;
+        }
+    }
+    if (walker(e))
+    {
+        (void)classFor(e, true);
+    }
+    e->v = saved;
+}
+
 // A class ready to answer (its build joined on its frame: landsNow).
 NavClass* readyClass(int index)
 {
@@ -2395,6 +2444,10 @@ void refreshMovers()
         if (walker(e) && e->v.health > 0.f)
         {
             (void)classFor(e, true);
+        }
+        else
+        {
+            classForDeferred(e); // (and those waiting for their trigger: built now, not at it)
         }
     });
     refreshProps(now); // (and the props come to rest or moved on: props as obstacles)
@@ -4396,6 +4449,7 @@ void afterLoad()
     g.ms              = msSince(t0);
     navState.ready    = !g.walkable.empty();
     navState.moversAt = 0.0;
+    navState.deferredSeen.clear();
     navState.classes.reserve(maxClasses);
     if (!navState.ready)
     {
@@ -4408,6 +4462,10 @@ void afterLoad()
         if (walker(e))
         {
             (void)classFor(e, true);
+        }
+        else
+        {
+            classForDeferred(e); // (and those waiting for their trigger)
         }
     });
     Con_DPrintf("nav: %s: %d triangles from %d brushes in %.1f ms, %d size classes\n",
