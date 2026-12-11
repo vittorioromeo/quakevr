@@ -2720,3 +2720,46 @@ geometry" where it hit.
 - Tests: geomodrender 29/0 (with the bridge case), geomodx 26/0, geomodsave 37/0, geomodwater 13/0, geomodprotect 4/0,
   mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
   its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
+
+## geomodinsides: a crater shows the wall's inside by its material -- steel plates, timber, stone, brick, concrete (branch agent/geomodinsides, 2026-12-11)
+
+His request: the hole in a metal wall "looks weird because we're applying the same texture as the wall ... Could we do
+something like that [a dedicated texture for the wall's insides], on a per-material basis?"
+
+- **What changes:** only the faces a cut makes inside a wall. The carve's cut faces (vr_deform.cpp `cutSolve`: the
+  chunk's faces[0] texture, its main one) and the promote's own cuts inside a world brush (vr_geomod.cpp `piecesOf`:
+  the carve box's faces, the looks' and fit's splits, the earlier boxes', the protected layer's) take
+  `geomod::insideTexture(the wall's texture)`, world-aligned as before. Faces on the map's own surfaces keep their
+  texture and alignment (geomod_squares still 0 of another texture); a brush's unmatched original faces (worldBrush) keep
+  the main texture as before (conservative: one could be visible). Bedrock and the protected core keep their looks; an
+  inside's own name maps to itself (cut again: the same).
+- **The insides (vr_geomod_rock.cpp):** five built-in 128x128 textures made at the map's load like the bedrock rock and
+  the core (no asset; the palette's rows, no fullbright; mipmapped; the heights' normal map; a texel a unit, tiling):
+  metal `qvrinmetal` (dark brushed steel plates 64x32 in staggered rows, bevelled seams, rivet rows, slanted scratches,
+  gouges), wood `qvrinwood` (raw torn timber: wavy fibres, latewood lines, splits with a lit lip), stone `qvrinstone`
+  (angular fragments each lit along its own slant, fractures, chips), brick `qvrinbrick` (32x16 courses in ragged
+  mortar, broken-off corners, pits, cracks), concrete `qvrinconcrete` (grey cement, sparse aggregate, sand, pores; no
+  rebar: that is the core's). `builtins[]` is one table for all seven built-ins (`builtinTextureMax`); `prepareRock`
+  makes the bedrock, the core and the insides the rules use; `madeRockTextures` gives them all to the world's texture
+  arrays (geomodbatch: 0 calls on the bound path).
+- **The mapping is data: `quakevr/data/geomod_insides.txt`**, read at each map's load. `texture <glob> <inside>` and
+  `material <name> <inside>` rules (the wall's material: blastcarve::materialOf, the craters' size patterns), first
+  match wins; an inside is metal/wood/stone/brick/concrete, `rock` (the bedrock's), `wall` (the old look) or a map
+  texture's name. Shipped: concrete/cement/plaster names -> concrete; id1 names the patterns miss or misread (wiz1_*,
+  wswamp*, wall14_*, city4_* -> stone; wmet*, ecop*, tlight*, switch* -> metal); then metal, wood, stone, brick by
+  material, rock and dirt -> rock, unknown -> concrete. A bad line is reported (`\x02` console line) and skipped.
+- **Switch:** `vr_geomod_insides` (1; World > Destructible World > Show Wall Insides; a rule: a remote client replays the
+  host's carves, the textures are in the carve checksum). 0: every cut face the wall's texture, as before.
+- **Rubble:** a blast into a crater's own faces picks their texture (pickTexture); rubble's findTexture now falls back
+  to `geomod::rockTexture`, so it throws chunks of the inside (and of the bedrock) instead of none.
+- **Test aids:** `vr_geomodx_test spots` lists find's walls with texture, material and inside; `blastview` prints the
+  texture its view meets and its inside. Contact sheet (before/after, the same blast, insides 0 and 1):
+  `scratch/gmi_sheet.py <tree> <out.png>` (metal e1m1 tech08_1, stone e2m2 wiz1_4, brick e2m2 wbrick1_5, concrete
+  e4m1 sfloor4_6, wood vrstart's bridge lit and fullbright).
+- **Tests:** geomodrender 29/0 (dark-square and bridge cases included), geomodx 26/0 (menu path check 0 missing),
+  geomodbatch 5/0 (0 calls on the bound path: the insides are in the arrays), geomodsave 37/0, gles_render 15/6 (the
+  eye-mean-under-8 ones plus the arrays scene's 13 bound-path calls and its scrap hash: vr_geomod is off in that scene,
+  no built-in of the carving's is made there), xplat_hash_check pc: with vr_geomod_insides 0 e1m1 and e1m6 hash as
+  origin/next (world fa8b7bf3, b9fd3573); with 1 (0bcb0649, 7d1588fe) every brush's planes and alignment are the same
+  (scratch/gmi_dumpcmp.py), only textures and the face order of 4 brushes (faces[0] the main texture's) differ;
+  worldrelight_check 5/2 as on origin/next. Not run: the Quest half of xplat (no headset in this task), mp_geomod.
