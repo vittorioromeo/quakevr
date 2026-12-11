@@ -1055,7 +1055,7 @@ def summarize(root):
     print("\n".join(md))
 
 
-GPU_PASSES = ["shadow maps", "world+brush", "alias", "particles", "vr particles", "decals", "sky", "water", "translucent",
+GPU_PASSES = ["shadow maps", "world+brush", "alias", "particles", "vr particles", "vr scene effects", "decals", "sky", "water", "translucent",
               "lights", "view model", "heat haze", "blob shadows", "env cube", "bloom", "postprocess", "upscale", "ui",
               "hidden area", "mirror", "spectator", "window view", "eye L", "eye R"]
 
