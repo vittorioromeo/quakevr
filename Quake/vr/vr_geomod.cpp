@@ -931,8 +931,11 @@ void alignTo(brushes::Face& f, const msurface_t& s)
 }
 
 // A world brush as a runtime brush (its faces with area, textured as the world's); `tex` set to its main texture.
-// False: it has no faces.
-bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
+// False: it has no faces, or it is a sliver (geomodbridge: a leaf of no volume, or one under 4 faces with area -- the
+// rest dropped as areas of nothing -- bounds nothing: clipped to the carve's box it became the whole box below its one
+// face; vrstart's bridge, a flat leaf under a plank, grew a cube of planks where the rocket hit).
+constexpr double minExtent = 1.0 / 32.0; // (units: a brush thinner than this on any axis is a sliver)
+bool             worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
 {
     out                      = brushes::Brush{};
     const int          model = modelOfBrush(i);
@@ -963,9 +966,9 @@ bool worldBrush(int i, brushes::Brush& out, int& contents, char (&tex)[16])
         matched.pushBack(s ? 1 : 0);
         out.faces.pushBack(f);
     }) ||
-        out.faces.empty())
+        out.faces.size() < 4 || hi.x - lo.x < minExtent || hi.y - lo.y < minExtent || hi.z - lo.z < minExtent)
     {
-        return false;
+        return false; // (no faces; or a sliver: geomodbridge, above)
     }
     if (!tex[0])
     {
@@ -1660,6 +1663,11 @@ int piecesOf(int i, const glm::dvec3& lo, const glm::dvec3& hi, const char* rock
     {
         clo = glm::max(clo, mlo);
         chi = glm::min(chi, mhi);
+    }
+    if (hull::worldSolidBounds(i, mlo, mhi)) // (geomodbridge: and to the brush's own bounds, a unit out -- a brush open
+    {                                        // on a side, a face of it lost, never grows to the carve's box)
+        clo = glm::max(clo, mlo - glm::dvec3{1.0});
+        chi = glm::min(chi, mhi + glm::dvec3{1.0});
     }
     if (clo.x >= chi.x || clo.y >= chi.y || clo.z >= chi.z)
     {
