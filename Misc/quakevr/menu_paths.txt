@@ -11738,6 +11738,13 @@ vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug
 |2|Grass - Texture Marks|Back to Auto|Advanced Settings > Debug > Grass > Texture Marks > Back to Auto
 |2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
 |2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
+vr_geomod_tex_material|2|Grass - Texture Marks|Material|Advanced Settings > Debug > Grass > Texture Marks > Material
+vr_geomod_tex_size|2|Grass - Texture Marks|Crater Size|Advanced Settings > Debug > Grass > Texture Marks > Crater Size
+vr_geomod_tex_resist|2|Grass - Texture Marks|Resistance|Advanced Settings > Debug > Grass > Texture Marks > Resistance
+vr_geomod_tex_debris|2|Grass - Texture Marks|Rubble|Advanced Settings > Debug > Grass > Texture Marks > Rubble
+vr_geomod_tex_weight|2|Grass - Texture Marks|Door Weight|Advanced Settings > Debug > Grass > Texture Marks > Door Weight
+|2|Grass - Texture Marks|Destruction Back to Its Material's|Advanced Settings > Debug > Grass > Texture Marks > Destruction Back to Its Material's
+|2|Grass - Texture Marks|Reload the Destruction File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Destruction File
 |2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Ambient - Light Shafts||Advanced Settings > Debug > Ambient > Light Shafts
 |2|Ambient - Light Shafts|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sun Shaft

@@ -80,6 +80,12 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
 // the merged made); how many brushes fewer. A crater's step before and after its cut; a remote client's replay of it
 // (vr_geomod_net.cpp).
 int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
+// mergeIn over two server frames (the drill's bore steps, vr_drill.cpp): mergeBegin gathers the pieces and solves them
+// on the job pool; mergeFinish (the next frame) waits for that and makes the merge (gathered and solved again if a
+// brush changed since): how many brushes fewer (0: none begun). One at a time (a second begin finishes the first).
+void mergeBegin(const glm::dvec3& lo, const glm::dvec3& hi);
+int  mergeFinish();
+void mergeCancel(); // (the begun one dropped: a new map or a load)
 
 // Once a server frame (VR_ServerFrameEnd): the queued craters' next step (one step a frame).
 void serverFrame();

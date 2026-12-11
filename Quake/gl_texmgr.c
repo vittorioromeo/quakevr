@@ -2027,6 +2027,13 @@ void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
 	}
 	else if (!glt->source_file[0] && glt->source_offset) {
 		data = (byte *) glt->source_offset; //image in memory
+		// QVR BEGIN: a copy (the upload mipmaps RGBA in place; the source must stay whole: vr/vr_geomod_rock.cpp's relief maps)
+		if (glt->source_format == SRC_RGBA)
+		{
+			size = glt->source_width * glt->source_height * 4;
+			data = (byte *) memcpy (Hunk_Alloc (size), data, size);
+		}
+		// QVR END
 	}
 	if (!data && shirt > -1 && pants > -1) {
 invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);

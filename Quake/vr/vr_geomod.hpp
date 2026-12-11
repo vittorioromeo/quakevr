@@ -186,6 +186,9 @@ void prepareRock();
 // texture arrays take them too (vr_worldarrays.cpp), so that the pieces' cut faces merge into the world's draws on the
 // bound path.
 [[nodiscard]] int madeRockTextures(::texture_s* out[builtinTextureMax]);
+// insidesgrunge: every built-in written to a PNG at `path` (a row each: its colours, lit by its relief two ways, its
+// heights; vr_geomodx_test insidesdump), made if not yet. Main thread.
+bool dumpBuiltins(const char* path);
 
 // Protected progression (geomodprotect, his words 2026-12-10: "geometry within distance of those elements ... has a
 // destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";

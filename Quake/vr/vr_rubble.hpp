@@ -20,6 +20,9 @@ namespace qvr::rubble
 // `count` chunks of `texture` (one of the map's) thrown out of a crater whose opening is at `at`, its surface facing
 // `normal`, `radius` its size; dust over it. The stream from `seed`. Nothing with vr_geomod_rubble 0 or no map.
 void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, int count, za::U32 seed);
+// The chunks a crater of `radius` in `texture` throws: about a third of its radius, times vr_geomod_rubble_amount and
+// the texture's debris mark (vr_geomodtex.hpp), at most 32.
+[[nodiscard]] int countFor(const char* texture, float radius);
 
 void frame();   // each frame (the view's effects): moved, settled, faded, added to the scene
 void prepare(); // a map's load: the last one's gone
