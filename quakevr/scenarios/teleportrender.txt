@@ -1,0 +1,8 @@
+title Teleporter: weapons near a gate, no body in front
+map start
+start 544 1377 24 91
+god
+notarget
+give "Rocket Launcher" main
+give "Rocket Launcher" off
+hint Walk up to the skill gates and back onto the hub gate: both weapons stay drawn, nothing floats in front of you.
