@@ -2,12 +2,14 @@
 
 Quake VR's two-handed drill: a huge Quake-styled step drill that destroys geometry and can be used to fight, held like a
 chainsaw. Made after Vittorio's mockup (`qvr-kit/scratch/his_drill_mockup_1211.webp`, 2026-12-11: "try to be as
-faithful to ChatGPT's mockup as possible"): a stepped bit (five steps narrowing to a pointed pilot tip, bright worn steel
-edges, dark grooves between, two flutes) on a riveted octagonal collar and chuck sleeve; a bulky rusty brown-grey
-housing with louvred vents, a round (octagonal) bolted side cover on each side, a yellow/black hazard-striped panel, an
-amber light, a knurled brass fuel cap on a raised top block, a bent exhaust pipe on the top rear (its outlet facing
-back); an angled deflector plate on each side in front of the handlebar; a leather-wrapped tubular handlebar arching
-over the top from a foot on each side (the other hand's grip, as the chainsaw's front handle loop); a rear D-handle with
+faithful to ChatGPT's mockup as possible"): a round stepped bit (five steps, each a short cylinder with a bright
+bevelled front edge and a dark groove behind, narrowing to a faceted pointed pilot; two shallow flutes, painted dark) on a
+chuck sleeve, a chunky round riveted collar and a smaller riveted ring; a bulky rusty brown-grey housing in two blocks
+(the front motor block with the louvred vents, the deflector plates and a round (octagonal) bolted cover low on each
+side; the smaller rear block with the yellow/black hazard-striped panel and the amber light, whose lens is fullbright:
+it glows), a riveted strap at their seam, a knurled brass fuel cap on a raised top block, a bent exhaust pipe on the top
+rear (its outlet facing back); a tubular handlebar leather-wrapped all along, arching over the top from a clamp on each
+side (the other hand's grip, as the chainsaw's front handle loop); a rear D-handle with
 a red throttle trigger; a pull-start ripcord with a wooden T-handle hanging on the left side near the rear handle (the
 chainsaw's ripcord system); a flat skid plate underneath. Everything is made by our scripts: no third-party assets.
 
@@ -20,7 +22,7 @@ chainsaw's ripcord system); a flat skid plate underneath. Everything is made by 
 | `build_drill.py` | Makes the .blend from nothing (shapes, UVs, a procedurally painted skin) and exports. It **overwrites** the .blend and the skin (`-- --from-scratch` required): once they are edited by hand, don't run it. |
 | `render_previews.py` | Renders the exported MDL into `renders/` (below). |
 
-Triangles: 1709 in the MDL (`Body` 1068, `Bit` 586: 14 sides, `Ripcord` 56); 3271 vertices. Skin 512x512, one skin.
+Triangles: 2006 in the MDL (`Body` 1284, `Bit` 666: 16 sides, the pilot 8, `Ripcord` 56); 3776 vertices. Skin 512x512, one skin.
 No baked normal map (as the other `models_src` guns loaded under their own names).
 
 ## Axes, origin, frames
@@ -34,16 +36,18 @@ From the grip's back (x -1.78) to the pilot tip (x 69.4): 71.2 units (the chains
 | 0 0 0 | the rear grip's middle (the grip bar from 0.45 0 4.4 to -0.45 0 -4.4, radius 1.4) |
 | 29.0 0 14.2 | the handlebar's top middle (the tube's axis; radius 1.15): the other hand's grip |
 | 26.8 5.4 14.2 / 31.2 -5.4 14.2 | the handlebar's top bar's two ends (its left and right upper bends) |
-| 24.6 6.0 -3.6 / 33.4 -6.0 -1.6 | the handlebar's feet (left side, right side) |
+| 24.6 6.5 -3.6 / 33.4 -6.5 -1.6 | the handlebar's feet (left side, right side: the front block's sides) |
 | 69.4 0 -3.0 | the pilot tip (muzzle) |
 | 12.8 6.45 -3.6 | the cord's hole (the brass boss's face, left side) |
 | 11.8 7.7 -9.0 | the T-handle's middle (it runs along x, 8.6..15.0, radius 0.85) |
 | 8.3 -2.6 14.2 | the exhaust's outlet (facing -x, back) |
 
-The bit's axis: y 0, z -3.0 (`export_mdl.BIT_Z`), along x. The collar x 35.5..40.0 (an octagon, apothem 7.4; a lip to
-40.5); the chuck sleeve 40.2..44.2, radius 6.0; the steps (groove start to edge end, radius): 44.8..48.8 5.2,
-48.8..52.6 4.45, 52.6..56.2 3.7, 56.2..59.6 2.95, 59.6..62.8 2.2; the pilot 62.8..65.2 radius 1.45, then its cone to
-the tip at 69.4. Two flutes (at the top and bottom at rest): the bit looks the same every 180 degrees.
+The housing: the rear block x 8.0..17.6 (half width 6.0, z -10.5..5.5), the front block x 17.2..35.5 (half width
+6.5, z -11.5..6.2). The bit's axis: y 0, z -3.0 (`export_mdl.BIT_Z`), along x. The collar x 35.3..38.8 (round, radius
+8.0), the riveted ring 38.7..40.6 (radius 7.0); the chuck sleeve 40.4..44.3, radius 6.3; the steps (groove start to edge
+end, radius): 44.8..48.8 5.8, 48.8..52.6 5.0, 52.6..56.2 4.2, 56.2..59.6 3.4, 59.6..62.8 2.6; the pilot 62.8..65.0 radius
+1.5, its 8-sided cone to the tip at 69.4. Two flutes (at the top and bottom at rest): the bit looks the same every 180
+degrees.
 
 `v_drill.mdl`'s 23 frames: `vr0`..`vr8` at rest (the weapon animations' frame numbers); `pulled` frame 0 with only the
 Ripcord's vertices collapsed onto the cord's hole (the engine finds the handle as the vertices that differ between frames
