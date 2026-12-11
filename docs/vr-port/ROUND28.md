@@ -2894,3 +2894,36 @@ much anything, even locked doors. There will be no reinforced concrete".
   world f56d9cde; the PC half only), vr_menu_path_check vrcalibration 0 missing. geomodwater: blast lip fails "the wall
   blasted (no surface)" -- the same on origin/next 078c2d700e (built and run), not this branch's.
 - Screenshot (his rebar hole, then the same wall after, opened): qvr-kit/scratch/geomodprotect2_armourwall.png.
+
+## bodysink: the body no longer sinks into the cracks between planks (branch agent/bodysink, 2026-12-11)
+
+- His flat note vrstart_2026-12-11_13-45-59 (full body, looking down on the bridge, also in the hut): "the player's body
+  sink[s] down and the head float[s] up". Cause: the legs' ground rays (vr_avatar_legs.cpp `sampleGround`: the body's
+  middle and each foot) are single vertical lines. vrstart's decks are planks 1 to 1.5 units apart; a ray through a crack
+  found the abutment or a beam under the deck (18 units down by the bridge's east end), the foot's ground went there
+  (clamped to 0.38 of the leg) and the pelvis solver (`gait.terrainDrop`) lowered the trunk about 12 units to reach it.
+  Flat-screen the eye rides that drop (`terrainDropZ`, VR_FlatViewDrop), so the view sat in the chest over folded legs
+  (knees 120-170 degrees, a foot 9 units into the crack); in a headset the eye stays and the trunk sat 12 units under it.
+- Now: when the middle ray finds nothing, or lands more than 1.5 units under the floor it is checked against (the box's
+  floor for the middle, the feet's reference for a foot), `sampleGround` also casts rays 4 units either side along x and
+  along y (half a foot's length). If both rays of a pair find floors within 3 units of each other and both higher than the
+  middle ray's by 1.5, that floor is the ground (a crack is narrower than a foot). A step's edge (the two sides at
+  different heights), a slope (one side lower) and holes wider than 8 units keep the middle ray's hit. Level floors cost no
+  extra rays. Constants `crackSpan`, `crackLevel`, `crackDepth` beside it.
+- Test: `vr_body_plank_test [verbose]` (vr_avatar_planktest.cpp; `Misc/quakevr/body_plank_test.sh <tree> [verbose]`,
+  flat and the VR mock) on vrstart. It stands still at 44 spots: the terrace's flat stone (the control), the bridge's east
+  end where he stood, the bridge's middle facing along and across the planks, and the hut. Spots are 0.9-1.4 units apart so
+  some land on cracks. Each group is held to the control: the drop (terrainDropZ), the feet over the box's floor, the knee
+  bend (+20 deg) and the eye over the pelvis (+2). The box is set where a hull trace lands it on the deck: a box placed
+  even a unit above the floor stays hovering after setpos, and the body then drops to reach the floor. Before (drawn
+  through the cracks): flat 8/9 (drop -13.7, feet 8.9 off, knees 168, eye 48 over the pelvis vs 26), VR 10/7. After: 17/0
+  in both, every group drop 0.
+- Two smaller sinks found by the same test, also fixed (updateGait):
+  - The bridge's arched planks step about 1.1 units each. On a level middle (`flatCenter`), the pelvis now ignores a foot
+    or middle less than `flatStepIgnore` (2 units) under the box's floor. Before, it dropped 2.6 (the 1.1 plus `rawDrop`'s
+    0.06 leg), which bent the knees 80 deg standing at his spot. Stairs (risers 8+) still drop as before.
+  - In a headset, cl.onground is 0 while standing still, so `vrFloorOff` (the calibrated floor's up to 2 units over the
+    plane) never applied. That gap read as a drop on every level floor: the pelvis sat 3.5 units low with the knees bent.
+    The offset now also applies while `gait.ikGrounded` (from the last frame).
+- Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
+  it in a group without <initializer_list>.
