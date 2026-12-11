@@ -1,0 +1,9 @@
+# geomodropes: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: rope anchors
+map e1m1
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+give "Toolgun" off
+hint String a rope with the toolgun (Spawn > Props > Ropes) and blow a crater where it is tied: it drops and swings.
