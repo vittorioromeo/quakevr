@@ -2821,3 +2821,65 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   (SDL_GetDefaultAudioInfo names the default).
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
+
+## geomodlights: a blasted light fixture puts its lights out, the room relit darker in-process (branch agent/geomodlights, 2026-12-11)
+
+His question: can a destroyed light fixture make the room go dark without hurting performance; does relighting run in
+or out of process?
+
+**What runs where (part 1).** ericw-tools' light.exe runs out of process only for Graphics > Relighting
+(vr_relight*.cpp: the whole map, in the background, minutes); a carve never uses it. Everything a carve changes is lit in
+process, on the job pool, with our C++ copy of id's and ericw's formulas: (a) the brush bake (vr_brushlight.cpp: the
+crater's runtime pieces, 2 workers x 3 ms a frame); (b) the world relight (vr_worldrelight.cpp + brushlight::carveDelta:
+the world surfaces within 512 units of a carved box, nearest first). Per luxel it computes each light's and the sun's
+direct light "now minus compiled", tracing only lines that cross a carve box, 2 traces each. One thin-wall blast on e1m1:
+456 surfaces, 24 changed, 7384 traces, 17.8 ms of pool time; the new light was computed 3 frames after the blast and
+shown whole after 0.25 s, almost all of it the 0.2 s fade. The main thread's worst frame was 0.11 ms.
+
+**Lights out (part 2).** `vr_lightfixtures.cpp` (new) finds the fixtures at a world's first use: world surfaces with a
+light texture (the name contains "light" or "lite"; liquids and sky excluded). A light entity belongs to each such
+surface it faces within `vr_geomod_lights_reach` (64) units. An ericw `_surface` template now makes one generated light
+per surface of its texture, at the surface's middle plus `_surface_offset`, and that light belongs to its own surface.
+Generated lights are never added by the bake (its fill already holds them); they only matter once they go out. The
+check: a few points of each fixture (its middle, and 60% of the way to its corners) against the carved world. A point in
+no promoted box is still the world's surface; a point inside a box needs a runtime piece's face lying there. A light goes
+out once `vr_geomod_lights_broken` (0.5) of its fixtures' points are gone. This runs in the relight's frame (pool
+stopped) whenever geomod::version() or brushes::editSerial() changes, and not while a carve is staging.
+
+The light's state is derived from the boxes and pieces alone, so loads, remote replicas and the server all agree, and
+nothing new is saved or sent. `worldrelight::dropAll` resets it and every light out is relit after a load. A light out
+gets `Light::off`: share() returns 0, so the brush bake, the seed and the fill sum drop it. carveDelta subtracts its
+compiled share on every luxel it reached through the compiled world (1 trace, no box test). gather() queues the
+surfaces in its reach (lightView's reach: value over half a lightmap byte), nearest first, and keeps them relit. The
+existing fade shows it. The brushes in its reach are re-baked at once, and again once the world's relight is idle,
+because the bake's fill reads the world's light. e1m1: 99 fixture surfaces, 46 of 198 lights held by one.
+`vr_geomod_lights` 0 switches the feature off (tunable).
+
+**Speed (part 3).** On e1m1 (PC, fixed frames), the room case forces the lights within 384 units out: 400 surfaces,
+221 changed, 21k traces, 7 ms of pool time, computed in 4 frames and shown after 21 frames (the fade). The whole map
+with every light out: 4345 surfaces, 4241 changed, 367k traces, 153 ms of pool time, computed in 44 frames and shown in
+105. At that size the 3 ms x 2 workers frame budget and the 48 uploads a frame bound the latency; compute does not.
+Quest estimate: roughly 3-4x the pool time per core, so about 25 ms for a room (still a handful of frames) and about
+0.5 s of pool time for the whole map (about 1-1.5 s to show at 2 x 3 ms).
+
+The slow part was in carves, not lights: every luxel tested every carved box for every light. carveDelta now keeps only
+the boxes that meet the box spanning the surface and its lights (and the sun's way), and drops a light that none of them
+meets. A/B in one run (LTO, --exclusive, pcprof lock): e1m1 with all 46 fixture spots blasted (42 boxes), every cell
+changed again, 4345 surfaces. Interleaved runs: cull off 420/386/383/387 ms, median 386; cull on 300/306/299 ms,
+median 300. That is 22% less pool time and 68 -> 62 frames. Every run gave the same hash (64028ee5a724efc9), so the
+result is exact. The gain grows with the box count; his destroyed maps have hundreds. Next step, not done here:
+skip the carved-world trace when the compiled line is blocked outside every box (it cannot have opened). That is also
+exact and would save most of the "now" traces.
+
+Tests: new `Misc/quakevr/lightfixtures_test.sh` (vr_lightfixtures_test). On e1m1 it finds a light with a fixture and a
+style-0 surface it lights 35-80% of. It blasts the fixture (the light goes out after 1 blast) and checks that the
+surface ends at its compiled light minus the out lights' compiled share. Result 17 of 52 a channel, factor 0.33 against
+0.33 expected; shown; main thread worst 0.25 ms. After a save and load: the same light and hash. `perf` adds the room
+and map timings; the `blastall` and `again` phases are the bench. worldrelight_test and geomodrender's e1m1 crater
+case now set `vr_geomod_lights 0`: their blasts take the lamp of the light they test (light 16's fixture, 24 units
+above it), and with it lamps-out the surface stays dark by design. worldrelight 8/0, geomodrender 29/0 (lamps lit),
+geomodsave 37/0. Not run: mp_geomod, xplat_hash_check (budget). The light state is derived the same way on every side,
+but it is untested in MP. `worldrelight::probe` gained an optional first-style output.
+
+Limits: a light's minimum (`_minlight`) is not re-applied under the subtraction, so a surface can go darker than the
+map's minimum. Torches (models) stay lit. A lamp's own glowing texture still glows (it is fullbright).

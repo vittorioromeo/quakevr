@@ -56,8 +56,9 @@ int fadingRects(int* rects, int cap);
 // A hash of the changed surfaces' samples (the tests: the same light after a load, on another side).
 [[nodiscard]] za::U64 hash();
 // The world surface holding p (within 1 unit, facing `normal`): its first style's light there now and as compiled
-// (lightmap bytes, its nearest luxel) and what the lightmap texture shows there; false: none.
-bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec3& compiled, glm::vec3& shown);
+// (lightmap bytes, its nearest luxel) and what the lightmap texture shows there (`style`, given: that first style);
+// false: none.
+bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec3& compiled, glm::vec3& shown, int* style = nullptr);
 
 // vr_brush_bake_world_info, vr_worldrelight_test (vr_worldrelight_test.cpp: registerTestCommands).
 void registerCommands();

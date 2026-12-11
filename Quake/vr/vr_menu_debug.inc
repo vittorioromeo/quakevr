@@ -3425,6 +3425,10 @@ za::Vector<Item> pageDebugTools()
         command("World Relight Status", "vr_brush_bake_world_info")
             .help("vr_brush_bake_world_info: the world's relight round the craters: surfaces queued, relit, fading, the "
                   "pool's time, the main thread's worst frame."),
+        command("Light Fixtures", "vr_light_fixtures")
+            .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
+                  "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "
+                  "room relit (console)."),
         command("Bake Every Brush Again", "vr_brush_rebake all")
             .help("vr_brush_rebake [id | all]: the brushes' light laid out and baked again (after changing the bake's settings)."),
         command("Bake a Map Copy with Its Brushes", "vr_brush_bake_map")

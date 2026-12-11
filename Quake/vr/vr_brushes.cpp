@@ -4578,6 +4578,27 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_bake_write", bakeWrite_f);
 }
 
+void rebakeIn(const glm::vec3& lo, const glm::vec3& hi)
+{
+    cells::forEachIn(cells::brushIndex(),
+                     lo,
+                     hi,
+                     [&](int id)
+    {
+        Entry* e = id >= 1 && id <= static_cast<int>(registry.entries.size())
+                       ? registry.entries[static_cast<za::SizeT>(id - 1)].get()
+                       : nullptr;
+        if (e && e->built && !e->built->surfaces.empty())
+        {
+            const glm::vec3 elo = e->built->origin + e->built->mins, ehi = e->built->origin + e->built->maxs;
+            if (glm::all(glm::lessThan(elo, hi)) && glm::all(glm::greaterThan(ehi, lo)))
+            {
+                e->rebake = true;
+            }
+        }
+    });
+}
+
 bool faceLight(int id, int face, double& mean, bool& baked)
 {
     const Entry* e = entryOf(id);

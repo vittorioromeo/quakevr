@@ -86,6 +86,11 @@ struct Light
     glm::dvec3 spotDir{0.0, 0.0, -1.0};
     double     cosOuter{1.0}, cosInner{1.0};
     char       target[64]{};
+    // geomodlights: switched off (its fixture destroyed, vr_lightfixtures.cpp: its share 0, its compiled light taken
+    // off the world's surfaces by carveDelta); made by an ericw "_surface" template at one of the world's surfaces (its
+    // surface item: the light's compiled share is in the lightmap, but the bake never adds it -- its fill has it).
+    bool off{false}, generated{false};
+    int  surface{-1};
 };
 
 struct MapLights
@@ -202,8 +207,16 @@ const MapLights& lights()
         glm::dvec3 origin;
     };
     za::Vector<Named> targets;
-    const char*       data  = w->entities;
-    bool              first = true;
+    // ericw's "_surface" templates: a light at each world surface of that texture, "_surface_offset" off it
+    struct Template
+    {
+        char   texture[32];
+        Light  light;
+        double offset;
+    };
+    za::Vector<Template> templates;
+    const char*          data  = w->entities;
+    bool                 first = true;
     while ((data = COM_Parse(data)) && com_token[0] == '{')
     {
         char       classname[64] = "", targetname[64] = "";
@@ -211,7 +224,8 @@ const MapLights& lights()
         bool       hasOrigin = false, surface = false, sunEntity = false, haveAngle = false, haveMangle = false;
         double     angle = 40.0, softAngle = 0.0;
         glm::dvec3 mangle{0.0};
-        double     sunlight = 0.0, minlight = -1.0, anglescale = -1.0;
+        double     sunlight = 0.0, minlight = -1.0, anglescale = -1.0, surfaceOffset = 2.0;
+        char       surfaceTexture[32] = "";
         glm::dvec3 sunMangle{0.0, -90.0, 0.0}, sunColour{1.0}, minColour{1.0};
         while ((data = COM_Parse(data)) && com_token[0] != '}')
         {
@@ -281,6 +295,11 @@ const MapLights& lights()
             else if (!ZA_STRCMP(key, "_surface"))
             {
                 surface = v[0] != '\0';
+                q_strlcpy(surfaceTexture, v, sizeof(surfaceTexture));
+            }
+            else if (!ZA_STRCMP(key, "_surface_offset"))
+            {
+                surfaceOffset = atof(v);
             }
             else if (!ZA_STRCMP(key, "_sun"))
             {
@@ -340,13 +359,23 @@ const MapLights& lights()
             n.origin = l.origin;
             targets.pushBack(n);
         }
-        if (ZA_STRNCMP(classname, "light", 5) != 0 || surface || sunEntity || !hasOrigin || l.value <= 0.0 || l.delay == 4)
+        if (ZA_STRNCMP(classname, "light", 5) != 0 || sunEntity || (!hasOrigin && !surface) || l.value <= 0.0 ||
+            l.delay == 4)
         {
             continue;
         }
         l.atten      = l.atten > 0.0 ? l.atten : 1.0;
         l.angleScale = anglescale >= 0.0 ? anglescale : m.sunAngleScale;
         l.style      = za::clamp(l.style, 0, 254);
+        if (surface)
+        {
+            Template t{};
+            q_strlcpy(t.texture, surfaceTexture, sizeof(t.texture));
+            t.light  = l;
+            t.offset = surfaceOffset;
+            templates.pushBack(t);
+            continue;
+        }
         if (haveMangle)
         {
             l.spot    = true;
@@ -374,6 +403,34 @@ const MapLights& lights()
                 l.spotDir = glm::normalize(n.origin - l.origin);
                 break;
             }
+        }
+    }
+    // geomodlights: the "_surface" templates' lights, one at the middle of each world surface of the texture, off it by
+    // the offset (ericw's own split its faces at -surflight_subdivide first: an estimate of where they are)
+    for (const Template& t : templates)
+    {
+        for (int i = 0; i < w->nummodelsurfaces; i++)
+        {
+            const msurface_t& s = w->surfaces[w->firstmodelsurface + i];
+            if (!s.texinfo || s.texinfo->texnum < 0 || s.texinfo->texnum >= w->numtextures ||
+                !w->textures[s.texinfo->texnum] || !s.plane || s.numedges < 3 ||
+                q_strcasecmp(w->textures[s.texinfo->texnum]->name, t.texture) != 0)
+            {
+                continue;
+            }
+            glm::dvec3 c{0.0};
+            for (int k = 0; k < s.numedges; k++)
+            {
+                const int    e = w->surfedges[s.firstedge + k];
+                const float* v = w->vertexes[e >= 0 ? w->edges[e].v[0] : w->edges[-e].v[1]].position;
+                c += glm::dvec3{v[0], v[1], v[2]} / static_cast<double>(s.numedges);
+            }
+            const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+            Light        l    = t.light;
+            l.origin = c + glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * (side * t.offset);
+            l.generated = true;
+            l.surface   = i;
+            m.lights.pushBack(l);
         }
     }
     return m;
@@ -513,8 +570,9 @@ const MapLights& lights()
     return true;
 }
 
-// Light `l`'s share at `p` (off a face whose normal is `n`), light units, unshadowed; 0: none.
-[[nodiscard]] double share(const Light& l, const glm::dvec3& p, const glm::dvec3& n, glm::dvec3& way)
+// Light `l`'s share at `p` (off a face whose normal is `n`), light units, unshadowed, as compiled (switched off or
+// not); 0: none.
+[[nodiscard]] double compiledShare(const Light& l, const glm::dvec3& p, const glm::dvec3& n, glm::dvec3& way)
 {
     const glm::dvec3 d    = l.origin - p;
     const double     dist = glm::length(d);
@@ -544,6 +602,12 @@ const MapLights& lights()
     return angle > 0.0 ? v * angle : 0.0;
 }
 
+// ... as it is now: 0 for a light switched off or one the bake never adds (geomodlights).
+[[nodiscard]] double share(const Light& l, const glm::dvec3& p, const glm::dvec3& n, glm::dvec3& way)
+{
+    return l.off || l.generated ? 0.0 : compiledShare(l, p, n, way);
+}
+
 // The lights that may reach a face (in front of its plane, in reach of its polygon's sphere): their indices; and its
 // styles (0 first, up to four: a light of a fifth is left out).
 void candidates(const Face& f, const MapLights& m, za::Vector<int>& out, za::U8 (&styles)[4], int& numStyles)
@@ -565,9 +629,9 @@ void candidates(const Face& f, const MapLights& m, za::Vector<int>& out, za::U8 
     for (za::SizeT i = 0; i < m.lights.size(); i++)
     {
         const Light& l = m.lights[i];
-        if (glm::dot(f.normal, l.origin) - f.dist <= 0.0)
+        if (l.generated || glm::dot(f.normal, l.origin) - f.dist <= 0.0)
         {
-            continue; // (behind the face: id's light skips it)
+            continue; // (behind the face: id's light skips it; a "_surface" light: the bake's fill has it)
         }
         const double nearest = za::max(glm::length(l.origin - c) - r, 1.0);
         if (lightValue(l, nearest) * rangeScale < 0.5)
@@ -1528,7 +1592,34 @@ bool carveDelta(const void*                   surf,
     {
         r = za::max(r, glm::length(p - j.centre));
     }
-    za::Vector<int>& lit = j.lights;
+    // geomodlights: only the boxes a luxel's line can cross (those meeting the box round the surface and the light) are
+    // tested, and a light none meets is left out (its light unchanged): each luxel tested every box of the map for
+    // every light before, in a map carved all over hundreds a line.
+    glm::dvec3 plo{1e30}, phi{-1e30};
+    for (const glm::dvec3& p : f.poly)
+    {
+        plo = glm::min(plo, p);
+        phi = glm::max(phi, p);
+    }
+    plo -= 2.0; // (a luxel's point: in its polygon, a unit off it)
+    phi += 2.0;
+    const auto meets = [&](const glm::dvec3& lo, const glm::dvec3& hi)
+    {
+        for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+        {
+            if (glm::all(glm::lessThanEqual(boxes[i] - 1.0, hi)) && glm::all(glm::greaterThanEqual(boxes[i + 1] + 1.0, lo)))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const glm::dvec3 toSun = -m.sunDir;
+    glm::dvec3       allLo = glm::min(plo, plo + toSun * 16384.0), allHi = glm::max(phi, phi + toSun * 16384.0);
+    const bool       sunBox = meets(allLo, allHi);
+    allLo                   = plo;
+    allHi                   = phi;
+    za::Vector<int>& lit    = j.lights;
     za::Vector<int>  slots;
     for (za::SizeT i = 0; i < m.lights.size(); i++)
     {
@@ -1538,15 +1629,37 @@ bool carveDelta(const void*                   surf,
         {
             slot++;
         }
-        if (slot == nsty || glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
-            lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5)
+        if (slot == nsty || (l.generated && !l.off) || glm::dot(f.normal, l.origin) - f.dist <= 0.0 ||
+            lightValue(l, za::max(glm::length(l.origin - j.centre) - r, 1.0)) * rangeScale < 0.5 ||
+            (!l.off && !meets(glm::min(plo, l.origin), glm::max(phi, l.origin))))
         {
             continue;
+        }
+        if (!l.off)
+        {
+            allLo = glm::min(allLo, l.origin);
+            allHi = glm::max(allHi, l.origin);
         }
         lit.pushBack(static_cast<int>(i));
         slots.pushBack(slot);
     }
-    const bool sunSlot = m.sun && s.styles[0] == 0 && glm::dot(f.normal, -m.sunDir) > 0.0;
+    const bool sunSlot = m.sun && s.styles[0] == 0 && glm::dot(f.normal, -m.sunDir) > 0.0 && sunBox;
+    if (sunSlot)
+    {
+        allLo = glm::min(allLo, plo + toSun * 16384.0);
+        allHi = glm::max(allHi, phi + toSun * 16384.0);
+    }
+    za::Vector<glm::dvec3> nearBoxes;
+    for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
+    {
+        if (glm::all(glm::lessThanEqual(boxes[i] - 1.0, allHi)) &&
+            glm::all(glm::greaterThanEqual(boxes[i + 1] + 1.0, allLo)))
+        {
+            nearBoxes.pushBack(boxes[i]);
+            nearBoxes.pushBack(boxes[i + 1]);
+        }
+    }
+    const za::Vector<glm::dvec3>& crossed = nearBoxes;
     if (lit.empty() && !sunSlot)
     {
         row = tmax;
@@ -1579,8 +1692,22 @@ bool carveDelta(const void*                   surf,
                     return false;
                 }
                 const Light& l = m.lights[static_cast<za::SizeT>(lit[li])];
-                const double v = share(l, q, f.normal, way);
-                if (v * rangeScale < 0.25 || !crossesBox(q, l.origin, boxes, 1.0))
+                const double v = compiledShare(l, q, f.normal, way);
+                if (v * rangeScale < 0.25)
+                {
+                    continue;
+                }
+                if (l.off)
+                {
+                    // geomodlights: switched off -- its compiled light here taken off (every line: none is lit now)
+                    traces++;
+                    if (firstContents(h0, h0->firstclipnode, q, l.origin) == CONTENTS_EMPTY)
+                    {
+                        add(slots[li], l.colour * -(v * rangeScale));
+                    }
+                    continue;
+                }
+                if (!crossesBox(q, l.origin, crossed, 1.0))
                 {
                     continue;
                 }
@@ -1594,8 +1721,8 @@ bool carveDelta(const void*                   surf,
             }
             if (sunSlot)
             {
-                const glm::dvec3 toSun = -m.sunDir, farPoint = q + toSun * 16384.0;
-                if (crossesBox(q, farPoint, boxes, 1.0))
+                const glm::dvec3 farPoint = q + toSun * 16384.0;
+                if (crossesBox(q, farPoint, crossed, 1.0))
                 {
                     traces += 2;
                     const bool was = firstContents(h0, h0->firstclipnode, q, farPoint) == CONTENTS_SKY;
@@ -1865,6 +1992,56 @@ bool lightInfo(int i, glm::dvec3& origin, double& value, int& style)
     value          = l.value;
     style          = l.style;
     return true;
+}
+
+int lightCount()
+{
+    return static_cast<int>(lights().lights.size());
+}
+
+bool lightView(int i, LightView& out)
+{
+    const MapLights& m = lights();
+    if (i < 0 || i >= static_cast<int>(m.lights.size()))
+    {
+        return false;
+    }
+    const Light& l = m.lights[static_cast<za::SizeT>(i)];
+    out.origin     = l.origin;
+    out.value      = l.value;
+    out.style      = l.style;
+    out.surface    = l.surface;
+    out.off        = l.off;
+    out.generated  = l.generated;
+    out.colour     = l.colour;
+    // (its reach: where its value falls under half a lightmap byte, as candidates' test; doubled out to the most)
+    double r = 8.0;
+    while (r < 8192.0 && lightValue(l, r) * rangeScale >= 0.5)
+    {
+        r *= 1.25;
+    }
+    out.reach = r;
+    return true;
+}
+
+double lightShareAt(int i, const glm::dvec3& p, const glm::dvec3& n)
+{
+    const MapLights& m = lights();
+    if (i < 0 || i >= static_cast<int>(m.lights.size()))
+    {
+        return 0.0;
+    }
+    glm::dvec3 way;
+    return compiledShare(m.lights[static_cast<za::SizeT>(i)], p, n, way) * rangeScale;
+}
+
+void setLightOff(int i, bool off)
+{
+    (void)lights();
+    if (i >= 0 && i < static_cast<int>(mapLights.lights.size()))
+    {
+        mapLights.lights[static_cast<za::SizeT>(i)].off = off;
+    }
 }
 
 void listLights(const glm::vec3* nearPoint, bool onlyStyled)

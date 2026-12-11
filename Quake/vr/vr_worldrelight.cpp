@@ -18,7 +18,9 @@
 #include "vr_brushlight.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
+#include "vr_brushes.hpp"
 #include "vr_jobs.hpp"
+#include "vr_lightfixtures.hpp"
 #include "vr_mem.hpp"
 #include "vr_worldcells.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -99,6 +101,8 @@ struct State
     cells::Taken           taken;
     Stats                  stats;
     bool                   wasOn{true};
+    za::Vector<int>        switched;   // geomodlights: the lights switched this frame (vr_lightfixtures.hpp)
+    za::Vector<glm::vec3> rebakeAfter; // ... their reach (lo, hi): the brushes there baked again once the world's relit
 };
 State state; // seat-shared: the one world's (the listen server's, or a remote client's replica)
 
@@ -138,7 +142,9 @@ void dropAll()
     state.queue.clear();
     state.batches.clear();
     state.boxes.clear();
+    state.rebakeAfter.clear();
     state.world = nullptr;
+    lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
 }
 // (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
 mem::Reset serverWorldReset{"world relight", mem::ResetEvent::ServerWorld, mem::ResetPhase::World, &dropAll}; // seat-shared: a registration
@@ -158,15 +164,18 @@ mem::Reset clientStateReset{"world relight", mem::ResetEvent::ClientState, mem::
 
 // The surfaces the taken cells hold (and every changed one, at a change of every cell), queued by their distance to
 // the nearest box; those out of reach of every box only when changed now (back to compiled).
-void gather(const cells::Taken& taken, bool on)
+// geomodlights: and those in reach of a light switched now (`switched`), or of one out (vr_lightfixtures.hpp), by their
+// distance to it when nearer.
+void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
 {
     const qmodel_t* w = currentWorld();
     if (!w)
     {
         return;
     }
-    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
-    if (boxes.empty() && state.relit.empty())
+    const za::Vector<glm::dvec3>&         boxes = geomod::boxList();
+    const za::Vector<lightfixtures::Off>& out   = lightfixtures::offLights();
+    if (boxes.empty() && state.relit.empty() && out.empty())
     {
         return;
     }
@@ -191,14 +200,24 @@ void gather(const cells::Taken& taken, bool on)
         {
             return;
         }
-        const glm::dvec3 c = (glm::dvec3{s->mins[0], s->mins[1], s->mins[2]} +
-                              glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]}) *
-                             0.5;
-        const glm::dvec3 e = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
-                              glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
-                             0.5;
-        const double     d = za::max(boxDistance(c, boxes) - glm::length(e), 0.0);
-        if (!had && (!on || d > reach))
+        const glm::dvec3 c    = (glm::dvec3{s->mins[0], s->mins[1], s->mins[2]} +
+                                 glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]}) *
+                                0.5;
+        const glm::dvec3 e    = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
+                                 glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
+                                0.5;
+        double           d    = za::max(boxDistance(c, boxes) - glm::length(e), 0.0);
+        bool             near = d <= reach;
+        for (const lightfixtures::Off& o : out)
+        {
+            const double dl = za::max(glm::length(c - o.origin) - glm::length(e), 0.0);
+            if (dl <= o.reach)
+            {
+                d    = near ? za::min(d, dl) : dl;
+                near = true;
+            }
+        }
+        if (!had && (!on || !near))
         {
             return;
         }
@@ -211,6 +230,10 @@ void gather(const cells::Taken& taken, bool on)
         for (za::SizeT i = 0; i + 1 < boxes.size(); i += 2)
         {
             cells::forEachIn(idx, glm::vec3{boxes[i] - reach}, glm::vec3{boxes[i + 1] + reach}, consider);
+        }
+        for (const lightfixtures::Off& o : out)
+        {
+            cells::forEachIn(idx, glm::vec3{o.origin - o.reach}, glm::vec3{o.origin + o.reach}, consider);
         }
         for (const auto& [item, r] : state.relit)
         {
@@ -237,6 +260,15 @@ void gather(const cells::Taken& taken, bool on)
                                                           static_cast<float>(g.n[2])} *
                                                     g.size;
             cells::forEachIn(idx, glm::clamp(lo, g.origin, gHi), glm::clamp(hi, g.origin, gHi), consider);
+        }
+    }
+    for (const int j : switched)
+    {
+        // (a light out now: the surfaces in its reach darkened; on again: those it lit back to their light)
+        brushlight::LightView l;
+        if (brushlight::lightView(j, l))
+        {
+            cells::forEachIn(idx, glm::vec3{l.origin - l.reach}, glm::vec3{l.origin + l.reach}, consider);
         }
     }
     if (state.queue.size() != before)
@@ -514,7 +546,8 @@ void frame()
     }
     const bool on     = vr_brush_bake_world.value != 0.f;
     carveCells.margin = za::max(static_cast<float>(vr_brush_bake_reach.value), 0.f);
-    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty())
+    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty() &&
+        !lightfixtures::busy())
     {
         (void)cells::take(carveCells, state.taken);
         state.wasOn = on;
@@ -527,16 +560,36 @@ void frame()
     const bool changed = cells::take(carveCells, state.taken);
     const bool turned  = on != state.wasOn;
     state.wasOn        = on;
-    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty())
+    if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty() &&
+        !lightfixtures::busy())
     {
         return; // (no carve: no cost)
     }
     QVR_CARVE_PERF(Relight);
-    if (changed || turned)
+    // geomodlights: the lights whose fixtures the carve took (or gave back) switched, the surfaces in their reach
+    // queued, the brushes there baked again now and once more when the world's light is done (their fill reads it)
+    state.switched.clear();
+    if (on)
     {
-        cells::Taken all;
+        brushlight::prepare();
+        (void)lightfixtures::update(state.switched);
+    }
+    if (changed || turned || !state.switched.empty())
+    {
+        cells::Taken all, none;
         all.all = true;
-        gather(turned ? all : state.taken, on);
+        gather(turned ? all : (changed ? state.taken : none), on, state.switched);
+    }
+    for (const int j : state.switched)
+    {
+        brushlight::LightView l;
+        if (brushlight::lightView(j, l))
+        {
+            const glm::vec3 lo{l.origin - l.reach}, hi{l.origin + l.reach};
+            brushes::rebakeIn(lo, hi);
+            state.rebakeAfter.pushBack(lo);
+            state.rebakeAfter.pushBack(hi);
+        }
     }
     part(1);
     // The finished jobs handed over, in order (a surface asked for again meanwhile: its newer request wins).
@@ -606,6 +659,14 @@ void frame()
             const bool first = k == 0;
             state.running.pushBack(jobs::async([ms, first] { work(ms, first); }));
         }
+    }
+    if (!state.rebakeAfter.empty() && state.queue.empty() && state.batches.empty())
+    {
+        for (za::SizeT i = 0; i + 1 < state.rebakeAfter.size(); i += 2)
+        {
+            brushes::rebakeIn(state.rebakeAfter[i], state.rebakeAfter[i + 1]);
+        }
+        state.rebakeAfter.clear();
     }
     part(4);
     state.stats.queued      = static_cast<int>(state.queue.size());
@@ -685,7 +746,7 @@ za::U64 hash()
     return h;
 }
 
-bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec3& compiled, glm::vec3& shown)
+bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec3& compiled, glm::vec3& shown, int* style)
 {
     const qmodel_t* w = currentWorld();
     if (!w)
@@ -723,6 +784,10 @@ bool probe(const glm::vec3& p, const glm::vec3& normal, glm::vec3& now, glm::vec
     {
         const float t = p.x * v[a][0] + p.y * v[a][1] + p.z * v[a][2] + v[a][3] - static_cast<float>(s->texturemins[a]);
         c[a]          = za::clamp(static_cast<int>(t / 16.f + 0.5f), 0, (a ? tmax : smax) - 1);
+    }
+    if (style)
+    {
+        *style = s->styles[0];
     }
     const za::SizeT at = static_cast<za::SizeT>((c[1] * smax + c[0]) * 3);
     now                = glm::vec3{s->samples[at], s->samples[at + 1], s->samples[at + 2]};

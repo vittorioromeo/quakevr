@@ -149,5 +149,22 @@ void              sync();
 void listLights(const glm::vec3* nearPoint, bool styled);
 // The map's light `i` as the bake reads it (tests): its origin, its value ("light"), its style; false: no such light.
 bool lightInfo(int i, glm::dvec3& origin, double& value, int& style);
+// geomodlights (vr_lightfixtures.cpp): the map's lights (with the ones ericw's "_surface" templates made, `generated`,
+// at world surface item `surface`; -1 for a light entity), whether switched off, how far each reaches (its value over
+// half a lightmap byte, a little past).
+struct LightView
+{
+    glm::dvec3 origin{0.0}, colour{1.0};
+    double     value{0.0}, reach{0.0};
+    int        style{0}, surface{-1};
+    bool       off{false}, generated{false};
+};
+[[nodiscard]] int lightCount();
+bool              lightView(int i, LightView& out);
+// Light `i`'s compiled share at p facing n, unshadowed (lightmap bytes, at its style's 'm'); 0: none (tests).
+[[nodiscard]] double lightShareAt(int i, const glm::dvec3& p, const glm::dvec3& n);
+// Light `i` switched off or on: its share 0 in the bakes from now, its compiled light taken off the world surfaces
+// carveDelta relights. Main thread, the bake and the relight stopped (sync), the map's lights read (prepare).
+void setLightOff(int i, bool off);
 
 } // namespace qvr::brushlight
