@@ -12,6 +12,7 @@
 
 [New: not yet sorted]
 VR: Turn on Advanced Settings > Body and Display > Recording (Window View) > Recording Mode, then pick up some shells: nothing shows on the wrist gadget, and a small pale line up and to the left of your view says "RECORDING MODE: no messages or tips" for a few seconds (only in the headset, not in the desktop window). Turn it off: pickups show on the wrist gadget's hologram again. {tags:vr,recording} {test:vrmessages_test}
+VR: the Quest keeps its frame rate after heavy carving: the carved pieces draw in the world's batches (2400 -> ~250 draw calls on PC -glescompat) {tags:quest,vr} {test:e1m1,}
 
 # Session: Flat-screen
 
