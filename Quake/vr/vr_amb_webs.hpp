@@ -11,7 +11,8 @@
 // - Drawn in the translucent pass (after the particles: VR_DrawSceneTranslucent) as one draw: every web near enough
 //   built on the CPU once a frame as a few triangles (a small grid: they sag, sway and flutter), lit per vertex by
 //   the baked light at its light styles' levels and the dynamic lights (a spot's cone: your torch lights only what is
-//   in its beam), from a 256 x 64 atlas of webs drawn at start from the Quake palette's greys.
+//   in its beam), from an atlas of webs drawn at start from the Quake palette's greys: each kind at several sizes, a
+//   web given the one its size needs at vr_amb_webs_texels pixels a unit, the same along and across (cobwebres).
 // - Torn by what passes through (you, your hands, monsters, shots, impacts): a hole where it went, the pieces round it
 //   flutter (vr_amb_webs_flutter) then hang; burnt by explosions and flames (a quick glow, then gone). Client state,
 //   from what this client sees (MP: the same on every client that saw the same things); a new map starts whole.
