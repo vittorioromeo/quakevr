@@ -182,7 +182,9 @@ struct Outside
     bool       beyond{false};
 };
 
-// One open part's box (on the face, a quarter unit in front of it).
+// One open part's box, on the face (geomodwater4: it was the quarter unit in front of it, so a partly open face's layer
+// (its box grown by the depth) stopped a quarter unit short of the depth: e1m1's pool wall's crater 11.75 deep, the
+// 16-wide player no longer fit in it).
 struct OpenBox
 {
     glm::dvec3 lo{0.0}, hi{0.0};
@@ -244,6 +246,8 @@ template <typename Neighbour, typename Parts = NoOpenParts>
             ob.lo = glm::min(ob.lo, part[k]);
             ob.hi = glm::max(ob.hi, part[k]);
         }
+        ob.lo -= n * 0.25; // (back on the face)
+        ob.hi -= n * 0.25;
         parts(ob);
         if (a > best)
         {

@@ -1923,11 +1923,20 @@ QVR_DEBUG_CMD void dump_f()
                 if (contents != CONTENTS_SOLID && contents != CONTENTS_SKY)
                 {
                     ++open;
-                    Con_Printf("geomod dump:     open part, contents %d, first (%.1f %.1f %.1f), %d points\n",
+                    glm::dvec3 qlo = q[0], qhi = q[0];
+                    for (int k = 1; k < qc; ++k)
+                    {
+                        qlo = glm::min(qlo, q[k]);
+                        qhi = glm::max(qhi, q[k]);
+                    }
+                    Con_Printf("geomod dump:     open part, contents %d, (%.1f %.1f %.1f)..(%.1f %.1f %.1f), %d points\n",
                                contents,
-                               q[0].x,
-                               q[0].y,
-                               q[0].z,
+                               qlo.x,
+                               qlo.y,
+                               qlo.z,
+                               qhi.x,
+                               qhi.y,
+                               qhi.z,
                                qc);
                 }
             });
