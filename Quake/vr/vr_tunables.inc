@@ -263,6 +263,7 @@ QVR_TUNABLE(vr_brush_bake_world_steps, "8") // ... in this many steps (each an u
 QVR_TUNABLE(vr_brush_bake_world_uploads, "48") // ... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)
 QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
+QVR_TUNABLE(vr_geomod_insides_force, "") // ... every wall's inside this one (metal wood stone brick concrete rock, or a map texture's name; empty: the rules, quakevr/data/geomod_insides.txt); read at each map's load: a test aid (insidesgrunge's contact sheets)
 
 // Body > Body
 QVR_TUNABLE(vr_death_view_turn_speed, "30") // ... at most this fast (degrees a second)

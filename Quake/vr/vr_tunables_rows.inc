@@ -266,6 +266,7 @@ QVR_TUNABLE_SLIDER(vr_brush_bake_world_steps, "World Relight Steps", 1.0f, 32.0f
 QVR_TUNABLE_SLIDER(vr_brush_bake_world_uploads, "World Relight Uploads", 1.0f, 256.0f, 8.0f, "%.0f", 1.0f, 4096.0f, "... at most this many surfaces' rectangles uploaded a frame (the rest the next frame)")
 QVR_TUNABLE_SLIDER(vr_brush_bedrock_shade,"Brush Bedrock Shade", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "... a carved world's bedrock (the void behind the outer walls, vr_geomod.cpp) baked this dark (its rock texture dark already): a carve into an outer wall ends on it")
 QVR_TUNABLE_TEXT(vr_geomod_bedrock_texture, "Geomod Bedrock Texture", "... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve")
+QVR_TUNABLE_TEXT(vr_geomod_insides_force, "Geomod Insides Force", "... every wall's inside this one (metal wood stone brick concrete rock, or a map texture's name; empty: the rules, quakevr/data/geomod_insides.txt); read at each map's load: a test aid (insidesgrunge's contact sheets)")
 
 QVR_TUNABLE_GROUP("Body > Body")
 QVR_TUNABLE_SLIDER(vr_death_view_turn_speed, "Immersive: Turn Speed", 10.0f, 180.0f, 10.0f, "%.0f deg/s", 10.0f, 180.0f, "The fastest the Immersive Death View turns with your body's head.")

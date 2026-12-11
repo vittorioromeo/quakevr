@@ -14,6 +14,7 @@
 #include "mathlib.h"
 #include "gl_model.h"
 #include "gl_texmgr.h"
+#include "image.h"
 #include "strl_fn.h"
 #include "console.h"
 #include "Zancle/Container/Vector.hpp"
@@ -48,6 +49,7 @@ constexpr int rockCells = 4;   // blocks across it (Worley's grid)
 struct Rock
 {
     za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out: vr_ladders.cpp's)
+    za::Vector<za::U8> relief;  // its own normal map's texels, RGBA (makeRelief; none: made from its shading)
 };
 
 [[nodiscard]] za::U32 rockHash(int x, int y, za::U32 seed)
@@ -321,7 +323,11 @@ void concreteColour(int x, int y, double rgb[3])
 
 // ---- The walls' insides (geomodinsides, his words 2026-12-11: "a dedicated texture for the wall's insides ... on a
 // per-material basis"): what a cut through a wall shows, by the wall's material (insideTexture). Each tiles at 128, a
-// texel a unit as the world's, lit from the top left like the rock and the core.
+// texel a unit as the world's, lit from the top left like the rock and the core. Each makes its colour and its height
+// together (`h`: 0 the deepest, 1 the top), so that its relief is its shapes' (makeRelief: the normal map and the
+// parallax heights), not its paint's. insidesgrunge (his words 2026-12-11: "darker, grungier, with stronger reliefs
+// (bumps/parallax)"): darker paint, dirt and soot settled in the hollows, rust, char, damp and salt stains, chipped and
+// worn edges, and the shapes several units deep.
 
 [[nodiscard]] double smooth(double e0, double e1, double x)
 {
@@ -342,17 +348,64 @@ void scaled(double rgb[3], double k)
     rgb[2] *= k;
 }
 
-// Metal: dark brushed steel plates (64 x 32, staggered rows, each its own tone and a sheen across it) behind bevelled
-// seams, a row of rivets along each plate's top and bottom, slanted scratches and small gouges where it tore.
-void metalInsideColour(int x, int y, double rgb[3])
+// `rgb` toward `to` by `t` (0..1).
+void mixed(double rgb[3], const double to[3], double t)
+{
+    t = za::clamp(t, 0.0, 1.0);
+    for (int k = 0; k < 3; ++k)
+    {
+        rgb[k] += (to[k] - rgb[k]) * t;
+    }
+}
+
+// Large blotches over an inside, 0..1 (fBm between `lo` and `hi`): where dirt, soot, rust or damp lie.
+[[nodiscard]] double blotch(double u, double v, za::U32 seed, double lo, double hi)
+{
+    return smooth(lo, hi, rockFbm(u, v, 2, 32, seed));
+}
+
+// Stains run down the face (its rows go down a wall: Quake's axes), 0..1: thin streaks, in patches.
+[[nodiscard]] double runs(double u, double v, za::U32 seed)
+{
+    return smooth(0.60, 0.85, valueNoise2(u, v, 40, 4, seed)) * smooth(0.40, 0.65, valueNoise(u, v, 4, seed + 1u)) *
+           (0.4 + 0.6 * valueNoise2(u, v, 40, 8, seed + 2u));
+}
+
+// The grime every inside wears: `rgb` toward a dark sooty brown by `dirt`, darkened by `soot`, both more in the
+// hollows (`h` low: dust and smoke settle where the light doesn't reach).
+void grimed(double rgb[3], double dirt, double soot, double h)
+{
+    const double hollow   = 1.0 - smooth(0.2, 0.7, h);
+    const double l        = (rgb[0] + rgb[1] + rgb[2]) / 3.0;
+    const double brown[3] = {l * 0.80, l * 0.62, l * 0.44};
+    mixed(rgb, brown, dirt + 0.5 * hollow);
+    scaled(rgb, (1.0 - 0.6 * za::clamp(soot, 0.0, 1.0)) * (1.0 - 0.4 * hollow));
+}
+
+// Metal: dark brushed steel plates (64 x 32, staggered rows, each its own tone, bowed and dented) behind deep seams
+// with bevelled lips worn bare, a row of rivets along each plate's top and bottom (a few gone: their holes), scratches,
+// gouges torn in, rust in pitted blotches and run down from the seams and rivets, oily soot.
+void metalInside(int x, int y, double rgb[3], double& h)
 {
     const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
     const int    row = y / 32, xs = (x + (row % 2 ? 16 : 0)) % rockSize, col = xs / 64, px = xs % 64, py = y % 32;
-    const double tone = 0.80 + 0.40 * rockRand(col, row, 5u);
+    const double tone = 0.70 + 0.45 * rockRand(col, row, 5u);
     const double sheen = ((px - 32) * (rockRand(col, row, 7u) - 0.5) + (py - 16) * (rockRand(col, row, 9u) - 0.5)) / 24.0;
-    double val = 56.0 * tone * (1.0 + 0.35 * sheen);
-    val += (valueNoise2(u, v, 4, 128, 31u) - 0.5) * 30.0 + (valueNoise2(u, v, 16, 64, 37u) - 0.5) * 14.0; // brushed
-    val += (rockFbm(u, v, 4, 16, 41u) - 0.5) * 30.0;                                                      // stains
+    double val = 50.0 * tone * (1.0 + 0.25 * sheen);
+    val += (valueNoise2(u, v, 4, 128, 31u) - 0.5) * 22.0 + (valueNoise2(u, v, 16, 64, 37u) - 0.5) * 10.0; // brushed
+    h          = 0.74 + 0.14 * (rockFbm(u, v, 4, 16, 41u) - 0.5);                                         // bowed
+    double  f1 = 0.0, f2 = 0.0;
+    za::U32 id = 0;
+    worley(u, v, f1, f2, id, 6, 221u, 223u);
+    const double dentR = rockRand(static_cast<int>(id), 0, 225u) < 0.45
+                             ? 0.2 + 0.2 * rockRand(static_cast<int>(id), 1, 227u)
+                             : 0.0;
+    if (f1 < dentR) // a dent where something hit it
+    {
+        const double t = 1.0 - (f1 / dentR) * (f1 / dentR);
+        h -= 0.22 * t;
+        val *= 1.0 - 0.2 * t;
+    }
     // Scratches: two slants (v - u and v + 2u: whole turns, so they tile), each only in patches.
     constexpr int slants[2] = {-1, 2};
     for (int k = 0; k < 2; ++k)
@@ -361,43 +414,83 @@ void metalInsideColour(int x, int y, double rgb[3])
         const double  r    = ridged(valueNoise2(u, wrap01(v + slants[k] * u), 3, 24, seed));
         if (r > 0.965 && valueNoise2(u, v, 4, 4, seed + 1u) > 0.45)
         {
-            val += 40.0 * (r - 0.965) / 0.035;
+            val += 26.0 * (r - 0.965) / 0.035;
+            h -= 0.05;
         }
     }
-    val -= 45.0 * smooth(0.70, 0.76, rockFbm(u, v, 16, 64, 61u)); // gouges
+    const double gouge = smooth(0.68, 0.75, rockFbm(u, v, 16, 64, 61u)); // torn in, rough bottomed
+    h -= gouge * (0.36 + 0.08 * rockRand(x, y, 63u));
+    val -= 16.0 * gouge;
+    double rust = smooth(0.52, 0.68, rockFbm(u, v, 4, 32, 231u)); // pitted blotches
+    h -= 0.10 * rust * rockRand(x, y, 233u);
+    if (py > 1)
+    {
+        rust = za::max(rust, runs(u, v, 243u) * (1.0 - py / 32.0)); // run down from the seam above
+    }
     const int d = za::min(za::min(px, 63 - px), za::min(py, 31 - py));
     if (d < 1)
     {
-        val = 22.0; // the seam
+        h   = 0.0; // the seam: a gap to the plate behind
+        val = 9.0;
+        rust *= 0.5;
     }
     else if (d < 2)
     {
-        val += py == 1 || px == 1 ? 34.0 : -26.0; // the plate's bevel: lit on its top and left
+        h = za::min(h, 0.42); // the bevel: lit on its top and left
+        val += py == 1 || px == 1 ? 16.0 : -18.0;
     }
+    else if (d < 4 && valueNoise(u, v, 32, 237u) > 0.58)
+    {
+        val += 20.0; // a lip worn to the bare steel
+        h -= 0.05;
+        rust *= 0.3;
+    }
+    const double wob = 1.6 * (valueNoise(u, v, 16, 245u) - 0.5);
     for (const int ry : {4, 27})
     {
         for (int rx = 4; rx < 64; rx += 8)
         {
             const double dx = px - rx, dy = py - ry, dd = za::sqrt(dx * dx + dy * dy);
-            if (dd < 1.8)
+            const int    which = col * 64 + rx + row * 1000 + ry;
+            const bool   gone  = rockRand(which, 0, 239u) < 0.12;
+            if (dd < 1.9)
             {
-                val = 80.0 * tone - 40.0 * (dx + dy) / 2.6; // a rivet's dome
+                if (gone)
+                {
+                    h   = 0.12; // the hole it left
+                    val = 10.0;
+                }
+                else
+                {
+                    h   = 0.74 + 0.26 * za::sqrt(1.0 - (dd / 1.9) * (dd / 1.9)); // its dome
+                    val = 72.0 * tone - 36.0 * (dx + dy) / 2.6;
+                }
             }
-            else if (dd < 2.8 && dx + dy > 0.0)
+            else if (dd < 2.9 && dx + dy > 0.0)
             {
-                val -= 30.0; // its shadow
+                val -= 26.0; // its shadow
+            }
+            if (!gone && dy > 1.5 && dy < 18.0 && rockRand(which, 1, 241u) < 0.55 && za::fabs(dx + wob) < 0.8 + dy * 0.05)
+            {
+                rust = za::max(rust, 0.9 * (1.0 - dy / 18.0)); // rust run down from it
             }
         }
     }
-    val    = za::clamp(val, 8.0, 170.0);
-    rgb[0] = val * 0.96; // (a cold steel)
-    rgb[1] = val * 0.98;
-    rgb[2] = val * 1.07;
+    val                   = za::clamp(val, 6.0, 130.0);
+    rgb[0]                = val * 0.97; // (a cold steel)
+    rgb[1]                = val * 0.98;
+    rgb[2]                = val * 1.02;
+    const double rl       = za::max(val, 30.0) * (0.75 + 0.5 * rockFbm(u, v, 16, 64, 247u));
+    const double rustC[3] = {rl * 1.18, rl * 0.74, rl * 0.44}; // an orange-brown, its own grain
+    mixed(rgb, rustC, rust);
+    grimed(rgb, 0.55 * blotch(u, v, 249u, 0.45, 0.7), 0.55 * blotch(u, v, 251u, 0.55, 0.75), h);
+    h = za::clamp(h, 0.0, 1.0);
 }
 
-// Wood: raw torn timber -- lighter than a weathered plank's face -- its fibres along u (wavy growth lines, latewood
-// darker), long dark splits between them with a lit splinter's lip beside each.
-void woodInsideColour(int x, int y, double rgb[3])
+// Wood: raw torn timber, darkened with age -- its fibres along u (wavy growth lines, the latewood darker and harder:
+// standing proud), long splits deep between them with a splinter's lip torn up beside each; charred in patches (the
+// char cracked in small blocks), damp stains run down.
+void woodInside(int x, int y, double rgb[3], double& h)
 {
     const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
     const double warp = (valueNoise2(u, v, 2, 4, 71u) - 0.5) * 0.08 + (valueNoise2(u, v, 4, 8, 73u) - 0.5) * 0.03;
@@ -405,29 +498,46 @@ void woodInsideColour(int x, int y, double rgb[3])
     const double ring = 0.5 + 0.5 * za::cos(2.0 * za::piDouble * w * 18.0); // 18 growth lines a tile
     const double late = smooth(0.72, 0.95, ring);
     const double fib = valueNoise2(u, w, 3, 96, 79u) - 0.5, fib2 = valueNoise2(u, w, 8, 128, 83u) - 0.5;
-    const double tone = 1.0 + (rockFbm(u, v, 2, 8, 89u) - 0.5) * 0.35;
-    rgb[0]            = 132.0 * tone;
-    rgb[1]            = 94.0 * tone;
-    rgb[2]            = 56.0 * tone;
-    scaled(rgb, 1.0 - 0.32 * late + 0.30 * fib + 0.18 * fib2);
+    const double tone = 1.0 + (rockFbm(u, v, 2, 8, 89u) - 0.5) * 0.4;
+    rgb[0]            = 94.0 * tone;
+    rgb[1]            = 64.0 * tone;
+    rgb[2]            = 38.0 * tone;
+    scaled(rgb, 1.0 - 0.36 * late + 0.30 * fib + 0.18 * fib2);
+    h                 = 0.66 + 0.12 * late + 0.20 * fib + 0.10 * fib2 + 0.12 * (rockFbm(u, v, 2, 8, 91u) - 0.5);
     const double s    = ridged(valueNoise2(u, w, 3, 40, 97u));
-    const bool   gate = valueNoise2(u, v, 8, 4, 101u) > 0.45;
+    const bool   gate = valueNoise2(u, v, 8, 4, 101u) > 0.42;
     if (gate && s > 0.95)
     {
         const double f = smooth(0.95, 0.99, s);
-        rgb[0] *= 1.0 - 0.70 * f; // a split
-        rgb[1] *= 1.0 - 0.73 * f;
-        rgb[2] *= 1.0 - 0.75 * f;
+        rgb[0] *= 1.0 - 0.78 * f; // a split
+        rgb[1] *= 1.0 - 0.80 * f;
+        rgb[2] *= 1.0 - 0.82 * f;
+        h -= 0.62 * f;
     }
-    else if (gate && s > 0.90)
+    else if (gate && s > 0.89)
     {
-        scaled(rgb, 1.11); // the splinter's lit lip
+        scaled(rgb, 1.08); // the splinter's lip, torn up
+        h += 0.14;
     }
+    const double charred = blotch(u, v, 253u, 0.60, 0.65);
+    if (charred > 0.0)
+    {
+        double  c1 = 0.0, c2 = 0.0;
+        za::U32 cid = 0;
+        worley(u, v, c1, c2, cid, 16, 255u, 257u);
+        const double crack   = 1.0 - smooth(0.0, 0.09, c2 - c1); // the char's cracks (alligatored)
+        const double coal[3] = {20.0 * (1.0 - 0.5 * crack), 15.0 * (1.0 - 0.5 * crack), 11.0 * (1.0 - 0.5 * crack)};
+        mixed(rgb, coal, charred);
+        h -= 0.28 * charred * crack;
+    }
+    grimed(rgb, 0.6 * runs(u, v, 259u), 0.35 * blotch(u, v, 261u, 0.5, 0.72), h);
+    h = za::clamp(h, 0.0, 1.0);
 }
 
-// Stone: the broken core of a stone wall -- angular fragments (Worley cells, warped), each its own tone and lit across
-// its own slant, dark fractures between them and through them, chips.
-void stoneInsideColour(int x, int y, double rgb[3])
+// Stone: the broken core of a stone wall -- angular fragments (Worley cells, warped), each its own tone, each a face
+// slanted its own way and rough, deep cracks between them and fractures through them, chips; dirt in the cracks, soot,
+// rusty mineral stains run down, damp grey-green patches.
+void stoneInside(int x, int y, double rgb[3], double& h)
 {
     const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
     const double wu = u + 0.10 * (rockFbm(u, v, 4, 16, 111u) - 0.5), wv = v + 0.10 * (rockFbm(u, v, 4, 16, 113u) - 0.5);
@@ -435,42 +545,65 @@ void stoneInsideColour(int x, int y, double rgb[3])
     za::U32      id = 0;
     worley(wrap01(wu), wrap01(wv), f1, f2, id, 5, 117u, 129u, off);
     const int    cell  = static_cast<int>(id);
-    const double tone  = 0.72 + 0.45 * rockRand(cell, 0, 121u);
+    const double tone  = 0.66 + 0.45 * rockRand(cell, 0, 121u);
     const double ang   = 2.0 * za::piDouble * rockRand(cell, 1, 123u);
-    const double slope = za::clamp(0.5 + 0.8 * (za::cos(ang) * off[0] + za::sin(ang) * off[1]), 0.0, 1.0);
-    double       val   = 86.0 * tone * (0.80 + 0.40 * rockFbm(u, v, 8, 64, 119u)) * (0.80 + 0.40 * slope);
+    const double plane = za::cos(ang) * off[0] + za::sin(ang) * off[1]; // along its slant, in cells
+    const double slope = za::clamp(0.5 + 0.8 * plane, 0.0, 1.0);
+    const double rough = rockFbm(u, v, 8, 64, 119u);
+    double       val   = 62.0 * tone * (0.75 + 0.5 * rough) * (0.80 + 0.40 * slope);
+    h                  = 0.66 + 0.45 * plane + 0.22 * (rough - 0.5);
     const double edge  = f2 - f1;
-    if (edge < 0.06)
+    if (edge < 0.08)
     {
-        val *= 0.30 + 0.70 * smooth(0.0, 0.06, edge); // between fragments
+        const double t = smooth(0.0, 0.08, edge); // between fragments: deep
+        val *= 0.25 + 0.75 * t;
+        h *= t;
     }
     if (ridged(valueNoise(wrap01(wu), wrap01(wv), 10, 127u)) > 0.97)
     {
-        val *= 0.6; // a fracture through one
+        val *= 0.55; // a fracture through one
+        h -= 0.25;
     }
+    const double chip = smooth(0.70, 0.76, rockFbm(u, v, 16, 64, 133u));
+    h -= 0.22 * chip;
+    val *= 1.0 + 0.12 * chip; // (fresh broken: a little lighter)
     const double sp = rockRand(x, y, 131u);
-    val *= sp > 0.97 ? 0.7 : sp < 0.02 ? 1.15 : 1.0;
-    rgb[0] = val * 1.02;
-    rgb[1] = val * 0.99;
-    rgb[2] = val * 0.93;
+    val *= sp > 0.97 ? 0.7 : sp < 0.02 ? 1.12 : 1.0;
+    rgb[0]                = val * 1.02;
+    rgb[1]                = val * 0.99;
+    rgb[2]                = val * 0.93;
+    const double l        = val;
+    const double damp[3]  = {l * 0.72, l * 0.86, l * 0.76}; // grey-green
+    const double stain[3] = {l * 1.12, l * 0.86, l * 0.60}; // rusty
+    mixed(rgb, damp, 0.6 * blotch(u, v, 135u, 0.55, 0.72));
+    mixed(rgb, stain, 0.5 * runs(u, v, 137u));
+    grimed(rgb, 0.4 * blotch(u, v, 139u, 0.45, 0.7), 0.6 * blotch(u, v, 141u, 0.56, 0.74), h);
+    h = za::clamp(h, 0.0, 1.0);
 }
 
-// Brick: the broken core of a brick wall -- courses of fired clay (32 x 16, running bond, each its own tone) in ragged
-// mortar joints, their broken edges in shadow, corners broken off to the hollow behind, pits and cracks.
-void brickInsideColour(int x, int y, double rgb[3])
+// Brick: the broken core of a brick wall -- courses of fired clay (32 x 16, running bond, each its own tone) standing
+// out of deep ragged mortar joints, their edges broken and rounded, corners broken off to the hollow behind, chips
+// (fresh clay), pits and cracks; soot-blackened patches, salt bloom along the joints.
+void brickInside(int x, int y, double rgb[3], double& h)
 {
     const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
     const int    course = y / 16, xs = (x + (course % 2 ? 16 : 0)) % rockSize, bi = xs / 32, bx = xs % 32, by = y % 16;
-    const double tone  = 0.80 + 0.38 * rockRand(bi, course, 137u);
+    const double tone  = 0.75 + 0.40 * rockRand(bi, course, 137u);
     const double grain = rockFbm(u, v, 8, 64, 139u);
     const double jag   = (valueNoise(u, v, 32, 149u) - 0.5) * 2.2; // a broken joint's ragged edge
     const double d     = za::min(za::min(bx, 31 - bx), za::min(by, 15 - by)) + jag;
+    const double soot  = 0.75 * blotch(u, v, 155u, 0.5, 0.7);
+    const double salt  = blotch(u, v, 159u, 0.55, 0.7);
     if (d < 1.6)
     {
-        const double m = 0.75 + 0.5 * grain; // the mortar
-        rgb[0]         = 86.0 * m;
-        rgb[1]         = 80.0 * m;
-        rgb[2]         = 70.0 * m;
+        const double m        = 0.70 + 0.5 * grain; // the mortar, deep
+        rgb[0]                = 66.0 * m;
+        rgb[1]                = 60.0 * m;
+        rgb[2]                = 52.0 * m;
+        h                     = 0.10 + 0.16 * grain;
+        const double white[3] = {104.0, 100.0, 92.0};
+        mixed(rgb, white, 0.5 * salt);
+        grimed(rgb, 0.3, soot, h);
         return;
     }
     if (rockRand(bi, course, 141u) < 0.3) // a corner broken off: the hollow behind it
@@ -479,37 +612,55 @@ void brickInsideColour(int x, int y, double rgb[3])
         const double r = 6.0 + 6.0 * rockRand(bi, course, 147u) + jag * 1.5;
         if (za::sqrt((bx - cx) * (bx - cx) + (by - cy) * (by - cy) * 1.96) < r)
         {
-            const double m = 0.45 + 0.3 * grain;
-            rgb[0]         = 95.0 * m;
-            rgb[1]         = 80.0 * m;
-            rgb[2]         = 66.0 * m;
+            const double m = 0.40 + 0.3 * grain;
+            rgb[0]         = 78.0 * m;
+            rgb[1]         = 62.0 * m;
+            rgb[2]         = 50.0 * m;
+            h              = 0.04 + 0.10 * grain;
+            grimed(rgb, 0.4, soot, h);
             return;
         }
     }
-    rgb[0] = 114.0 * tone;
-    rgb[1] = 62.0 * tone;
-    rgb[2] = 44.0 * tone;
-    scaled(rgb, 0.78 + 0.44 * grain);
-    if (d < 2.6)
+    rgb[0] = 86.0 * tone;
+    rgb[1] = 45.0 * tone;
+    rgb[2] = 32.0 * tone;
+    scaled(rgb, 0.74 + 0.5 * grain);
+    h = 0.84 + 0.14 * (grain - 0.5) + 0.06 * (rockRand(bi, course, 151u) - 0.5);
+    if (d < 3.6)
     {
-        scaled(rgb, 0.72); // the brick's broken edge in shadow
+        const double t = 1.0 - (d - 1.6) / 2.0; // its edge broken and rounded off
+        h -= 0.32 * t;
+        scaled(rgb, 1.0 - 0.3 * t);
+        const double white[3] = {110.0, 104.0, 96.0};
+        mixed(rgb, white, 0.35 * salt * t);
     }
-    scaled(rgb, 1.0 - 0.5 * smooth(0.68, 0.76, rockFbm(u, v, 16, 64, 151u))); // pits
+    const double chip = smooth(0.66, 0.72, rockFbm(u, v, 8, 32, 153u)) * (d < 7.0 ? 1.0 : 0.0);
+    h -= 0.28 * chip;
+    scaled(rgb, 1.0 + 0.18 * chip); // (fresh clay)
+    const double pit = smooth(0.68, 0.76, rockFbm(u, v, 16, 64, 151u));
+    h -= 0.3 * pit;
+    scaled(rgb, 1.0 - 0.5 * pit);
     if (ridged(valueNoise(u, v, 12, 157u)) > 0.965)
     {
         scaled(rgb, 0.45); // a crack
+        h -= 0.4;
     }
+    grimed(rgb, 0.3 * blotch(u, v, 161u, 0.45, 0.7), soot, h);
+    h = za::clamp(h, 0.0, 1.0);
 }
 
-// Concrete (and plaster): grey cement with a soft mottle, aggregate stones (some Worley cells: rounded, lit in the
-// middle, each its own grey-brown, a shadow round its socket), sand and pores. No rebar: that is the protected core's.
-void concreteInsideColour(int x, int y, double rgb[3])
+// Concrete (and plaster): grey cement with a soft mottle, aggregate stones standing out of it (some Worley cells:
+// rounded, each its own grey-brown, a groove round its socket), sand, pores, spalled patches, hairline cracks; rust
+// and water stains run down, damp and soot. No rebar: that is the protected core's.
+void concreteInside(int x, int y, double rgb[3], double& h)
 {
     const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
-    const double val = 90.0 + (rockFbm(u, v, 4, 32, 161u) - 0.5) * 40.0;
-    rgb[0]           = val;
-    rgb[1]           = val * 0.98;
-    rgb[2]           = val * 0.94;
+    const double mottle = rockFbm(u, v, 4, 32, 161u);
+    const double val    = 62.0 + (mottle - 0.5) * 30.0;
+    rgb[0]              = val;
+    rgb[1]              = val * 0.98;
+    rgb[2]              = val * 0.93;
+    h                   = 0.72 + 0.12 * (mottle - 0.5) + 0.05 * (rockRand(x, y, 177u) - 0.5);
     double  f1 = 0.0, f2 = 0.0;
     za::U32 id = 0;
     worley(u, v, f1, f2, id, 16, 163u, 175u);
@@ -517,18 +668,43 @@ void concreteInsideColour(int x, int y, double rgb[3])
     const double size = rockRand(cell, 2, 169u) < 0.45 ? 0.12 + 0.26 * rockRand(cell, 0, 167u) : 0.0;
     if (f1 < size)
     {
-        const double t = (0.55 + 0.6 * rockRand(cell, 3, 171u)) * (1.0 - 0.35 * f1 / size);
-        const double h = rockRand(cell, 1, 173u);
-        rgb[0]         = 96.0 * t;
-        rgb[1]         = (91.0 - 6.0 * h) * t;
-        rgb[2]         = (85.0 - 13.0 * h) * t;
+        const double t  = (0.62 + 0.45 * rockRand(cell, 3, 171u)) * (1.0 - 0.35 * f1 / size);
+        const double hu = rockRand(cell, 1, 173u);
+        rgb[0]          = 76.0 * t;
+        rgb[1]          = (72.0 - 6.0 * hu) * t;
+        rgb[2]          = (67.0 - 13.0 * hu) * t;
+        h               = 0.74 + 0.20 * za::sqrt(1.0 - (f1 / size) * (f1 / size)); // standing out
     }
     else if (size > 0.0 && f1 < size + 0.06)
     {
-        scaled(rgb, 0.82); // its socket's shadow
+        scaled(rgb, 0.93); // its socket's groove
+        h -= 0.10;
+    }
+    const double spall = blotch(u, v, 181u, 0.62, 0.70);
+    h -= spall * (0.22 + 0.10 * (rockFbm(u, v, 16, 64, 183u) - 0.5));
+    scaled(rgb, 1.0 + 0.10 * spall);
+    if (ridged(valueNoise(u, v, 6, 185u)) > 0.978)
+    {
+        scaled(rgb, 0.5); // a hairline crack
+        h -= 0.45;
     }
     const double sp = rockRand(x, y, 179u);
-    scaled(rgb, sp > 0.985 ? 0.45 : sp > 0.9 ? 1.08 : 1.0); // pores, sand
+    if (sp > 0.985)
+    {
+        scaled(rgb, 0.4); // a pore
+        h = 0.15;
+    }
+    else if (sp > 0.9)
+    {
+        scaled(rgb, 1.08); // sand
+    }
+    const double l       = (rgb[0] + rgb[1] + rgb[2]) / 3.0;
+    const double rust[3] = {l * 1.25, l * 0.80, l * 0.48};
+    const double damp[3] = {l * 0.70, l * 0.80, l * 0.74};
+    mixed(rgb, rust, 0.45 * runs(u, v, 187u));
+    mixed(rgb, damp, 0.3 * blotch(u, v, 189u, 0.55, 0.72));
+    grimed(rgb, 0.4 * blotch(u, v, 191u, 0.45, 0.7), 0.6 * blotch(u, v, 193u, 0.56, 0.74), h);
+    h = za::clamp(h, 0.0, 1.0);
 }
 
 // The palette's nearest colour among its rows `rows` (no fullbright: every row below 14).
@@ -553,64 +729,125 @@ void concreteInsideColour(int x, int y, double rgb[3])
     return static_cast<za::U8>(best);
 }
 
-// A built-in texture made: `name`, each texel colour(x, y) put in the palette's `rows`.
-void makeTexture(Rock& r, const char* name, void (*colour)(int, int, double[3]), const int* rows, int rowCount)
+// A built-in's own relief (insidesgrunge): its heights `h` (0..1 a texel, rockSize a side) made the normal map's
+// texels into r.relief (RGBA: the normal, x along s and y up the rows as TexMgr_ShadingToNormals makes them; the height
+// in alpha, 255 the top), `depth` units from 0 to 1 (the bumps; the parallax walks vr_parallax_depth as on every world
+// texture). Sobel, wrapped: it tiles.
+void makeRelief(Rock& r, const double* h, double depth)
 {
-    r.storage.resize(sizeof(texture_t) + rockSize * rockSize);
-    texture_t* tx = reinterpret_cast<texture_t*>(r.storage.data());
-    *tx           = texture_t{};
-    q_strlcpy(tx->name, name, sizeof(tx->name));
-    tx->width   = rockSize;
-    tx->height  = rockSize;
-    tx->type    = TEXTYPE_DEFAULT;
-    za::U8* out = reinterpret_cast<za::U8*>(tx + 1);
+    r.relief.resize(rockSize * rockSize * 4);
+    const auto at = [&](int x, int y) { return h[wrapCell(y, rockSize) * rockSize + wrapCell(x, rockSize)] * depth; };
     for (int y = 0; y < rockSize; ++y)
     {
         for (int x = 0; x < rockSize; ++x)
         {
-            double rgb[3];
-            colour(x, y, rgb);
-            out[y * rockSize + x] = nearestIndex(rgb, rows, rowCount);
+            const double gx  = (at(x + 1, y - 1) + 2.0 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) -
+                                2.0 * at(x - 1, y) - at(x - 1, y + 1)) /
+                               8.0;
+            const double gy  = (at(x - 1, y + 1) + 2.0 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) -
+                                2.0 * at(x, y - 1) - at(x + 1, y - 1)) /
+                               8.0;
+            const double len = za::sqrt(gx * gx + gy * gy + 1.0);
+            za::U8*      out = r.relief.data() + (y * rockSize + x) * 4;
+            out[0]           = static_cast<za::U8>(za::clamp((-gx / len * 0.5 + 0.5) * 255.0 + 0.5, 0.0, 255.0));
+            out[1]           = static_cast<za::U8>(za::clamp((gy / len * 0.5 + 0.5) * 255.0 + 0.5, 0.0, 255.0));
+            out[2]           = static_cast<za::U8>(za::clamp((1.0 / len * 0.5 + 0.5) * 255.0 + 0.5, 0.0, 255.0));
+            out[3]           = static_cast<za::U8>(za::clamp(h[y * rockSize + x] * 255.0 + 0.5, 0.0, 255.0));
         }
     }
 }
 
-constexpr int rockRows[4]     = {0, 1, 7, 10};        // greys and browns: no hue speckle
-constexpr int concreteRows[6] = {0, 1, 5, 7, 10, 11}; // greys, browns and orange-browns (the rust)
-constexpr int metalRows[2]    = {0, 2};               // greys and blue-greys: steel
-constexpr int woodRows[4]     = {1, 5, 7, 10};        // browns and tans
-constexpr int stoneRows[3]    = {0, 1, 10};           // greys and grey-browns
-constexpr int brickRows[5]    = {0, 1, 6, 7, 10};     // brick reds and browns, the mortar's greys
-constexpr int cementRows[3]   = {0, 1, 10};           // greys and grey-browns
-
-// A built-in texture: its name (the faces'), the texture manager's, how it is made.
+// A built-in texture: its name (the faces'), the texture manager's, how it is made: `colour` (its relief made from its
+// shading, as a map texture's) or `texel` (its colour and height: its own relief, `depth` units deep), in the palette's
+// `rows`.
 struct Builtin
 {
     const char* name;
     const char* glName;
     void (*colour)(int, int, double[3]);
+    void (*texel)(int, int, double[3], double&);
+    double     depth;
     const int* rows;
     int        rowCount;
 };
+
+// A built-in texture made: `b.name`, each texel's colour put in the palette's `b.rows`; its relief if it has heights.
+void makeTexture(Rock& r, const Builtin& b)
+{
+    r.storage.resize(sizeof(texture_t) + rockSize * rockSize);
+    texture_t* tx = reinterpret_cast<texture_t*>(r.storage.data());
+    *tx           = texture_t{};
+    q_strlcpy(tx->name, b.name, sizeof(tx->name));
+    tx->width              = rockSize;
+    tx->height             = rockSize;
+    tx->type               = TEXTYPE_DEFAULT;
+    za::U8*            out = reinterpret_cast<za::U8*>(tx + 1);
+    za::Vector<double> heights;
+    heights.resize(b.texel ? rockSize * rockSize : 0);
+    for (int y = 0; y < rockSize; ++y)
+    {
+        for (int x = 0; x < rockSize; ++x)
+        {
+            double rgb[3];
+            if (b.texel)
+            {
+                b.texel(x, y, rgb, heights[y * rockSize + x]);
+            }
+            else
+            {
+                b.colour(x, y, rgb);
+            }
+            out[y * rockSize + x] = nearestIndex(rgb, b.rows, b.rowCount);
+        }
+    }
+    if (b.texel)
+    {
+        makeRelief(r, heights.data(), b.depth);
+    }
+}
+
+constexpr int rockRows[4]     = {0, 1, 7, 10};        // greys and browns: no hue speckle
+constexpr int concreteRows[6] = {0, 1, 5, 7, 10, 11}; // greys, browns and orange-browns (the rust)
+constexpr int metalRows[4]    = {0, 1, 2, 5};         // greys and blue-greys: steel; browns and orange-browns: rust
+constexpr int woodRows[4]     = {1, 5, 7, 10};        // browns and tans
+constexpr int stoneRows[4]    = {0, 1, 10, 11};       // greys and grey-browns, grey-greens (damp)
+constexpr int brickRows[5]    = {0, 1, 6, 7, 10};     // brick reds and browns, the mortar's greys
+constexpr int cementRows[5]   = {0, 1, 5, 10, 11};    // greys and grey-browns, orange-browns (rust), grey-greens (damp)
+
 // clang-format off
 constexpr Builtin builtins[builtinTextureMax] = {
-    {rockName,       "qvrgeomod:bedrock",    rockColour,           rockRows,     4},
-    {coreName,       "qvrgeomod:concrete",   concreteColour,       concreteRows, 6}, // (geomodprotect)
-    {insideNames[0], "qvrgeomod:inmetal",    metalInsideColour,    metalRows,    2}, // (geomodinsides)
-    {insideNames[1], "qvrgeomod:inwood",     woodInsideColour,     woodRows,     4},
-    {insideNames[2], "qvrgeomod:instone",    stoneInsideColour,    stoneRows,    3},
-    {insideNames[3], "qvrgeomod:inbrick",    brickInsideColour,    brickRows,    5},
-    {insideNames[4], "qvrgeomod:inconcrete", concreteInsideColour, cementRows,   3},
+    {rockName,       "qvrgeomod:bedrock",    rockColour,     nullptr,        0.0, rockRows,     4},
+    {coreName,       "qvrgeomod:concrete",   concreteColour, nullptr,        0.0, concreteRows, 6}, // (geomodprotect)
+    {insideNames[0], "qvrgeomod:inmetal",    nullptr,        metalInside,    4.0, metalRows,    4}, // (geomodinsides)
+    {insideNames[1], "qvrgeomod:inwood",     nullptr,        woodInside,     4.0, woodRows,     4},
+    {insideNames[2], "qvrgeomod:instone",    nullptr,        stoneInside,    7.0, stoneRows,    4},
+    {insideNames[3], "qvrgeomod:inbrick",    nullptr,        brickInside,    6.0, brickRows,    5},
+    {insideNames[4], "qvrgeomod:inconcrete", nullptr,        concreteInside, 4.0, cementRows,   5},
 };
 // clang-format on
 Rock made[builtinTextureMax]; // seat-shared: the renderer's textures (one for every seat)
+
+// The built-in `r`'s normal map: its own relief, or one made from its shading (none while normal maps are off: a
+// later map load gives it one, prepareRock).
+void builtinNormalMap(Rock& r, gltexture_t* glt)
+{
+    if (!r.relief.empty())
+    {
+        VR_LoadMadeReliefMap(glt, r.relief.data(), rockSize);
+    }
+    else
+    {
+        byte* texels = r.storage.data() + sizeof(texture_t);
+        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+    }
+}
 
 // The built-in `r` (made at its first use: makeTexture's) as the texture manager's `b.glName`.
 [[nodiscard]] texture_t* builtin(Rock& r, const Builtin& b)
 {
     if (r.storage.empty())
     {
-        makeTexture(r, b.name, b.colour, b.rows, b.rowCount);
+        makeTexture(r, b);
     }
     texture_t*   tx     = reinterpret_cast<texture_t*>(r.storage.data());
     const char*  glName = b.glName;
@@ -627,7 +864,7 @@ Rock made[builtinTextureMax]; // seat-shared: the renderer's textures (one for e
                                         "",
                                         reinterpret_cast<src_offset_t>(texels),
                                         TEXPREF_MIPMAP | TEXPREF_BINDLESS);
-        VR_LoadNormalMap(glt, nullptr, nullptr, texels, SRC_INDEXED, rockSize, NORMALMAP_HEIGHTS);
+        builtinNormalMap(r, glt);
     }
     tx->gltexture = glt;
     return glt ? tx : nullptr;
@@ -720,6 +957,16 @@ constexpr const char* insideWords[insideCount] = {"metal", "wood", "stone", "bri
 void loadInsides()
 {
     insideRules.clear();
+    const char* force = vr_geomod_insides_force.string; // (a test aid: every wall's inside the one named, first)
+    if (force && force[0])
+    {
+        InsideRule r;
+        q_strlcpy(r.glob, "*", sizeof(r.glob));
+        if (insideLook(force, r.look))
+        {
+            insideRules.pushBack(r);
+        }
+    }
     byte* file = COM_LoadMallocFile(insidesPath, nullptr);
     if (!file)
     {
@@ -820,9 +1067,70 @@ void prepareRock()
         }
         if (used)
         {
-            (void)builtin(made[i], builtins[i]);
+            const texture_t* tx = builtin(made[i], builtins[i]);
+            if (tx && tx->gltexture)
+            {
+                builtinNormalMap(made[i], tx->gltexture); // (normal maps turned on since it was made)
+            }
         }
     }
+}
+
+bool dumpBuiltins(const char* path)
+{
+    // Each row a built-in: its colours, lit by its relief from the top left and grazing from the right, its heights.
+    constexpr int      cols = 4, w = rockSize * cols, hgt = rockSize * builtinTextureMax;
+    za::Vector<za::U8> img;
+    img.resize(w * hgt * 3);
+    for (int i = 0; i < builtinTextureMax; ++i)
+    {
+        Rock& r = made[i];
+        if (r.storage.empty())
+        {
+            makeTexture(r, builtins[i]);
+        }
+        const za::U8* texels = r.storage.data() + sizeof(texture_t);
+        for (int y = 0; y < rockSize; ++y)
+        {
+            for (int x = 0; x < rockSize; ++x)
+            {
+                const unsigned c      = d_8to24table[texels[y * rockSize + x]];
+                const double   rgb[3] = {static_cast<double>(c & 0xff),
+                                         static_cast<double>((c >> 8) & 0xff),
+                                         static_cast<double>((c >> 16) & 0xff)};
+                double         n[3] = {0.0, 0.0, 1.0}, ht = 1.0;
+                if (!r.relief.empty())
+                {
+                    const za::U8* p = r.relief.data() + (y * rockSize + x) * 4;
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        n[k] = p[k] / 127.5 - 1.0;
+                    }
+                    ht = p[3] / 255.0;
+                }
+                constexpr double lights[2][3] = {{-0.45, 0.45, 0.77}, {0.85, 0.0, 0.53}}; // (x along s, y up)
+                for (int col = 0; col < cols; ++col)
+                {
+                    za::U8* o = img.data() + ((i * rockSize + y) * w + col * rockSize + x) * 3;
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        double v = rgb[k];
+                        if (col == 1 || col == 2)
+                        {
+                            const double* l = lights[col - 1];
+                            v *= 0.3 + 0.9 * za::max(0.0, n[0] * l[0] + n[1] * l[1] + n[2] * l[2]);
+                        }
+                        else if (col == 3)
+                        {
+                            v = ht * 255.0;
+                        }
+                        o[k] = static_cast<za::U8>(za::clamp(v, 0.0, 255.0));
+                    }
+                }
+            }
+        }
+    }
+    return Image_WritePNGPath(path, img.data(), w, hgt, 24, true); // (top row first)
 }
 
 int madeRockTextures(texture_t* out[builtinTextureMax])
