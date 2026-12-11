@@ -704,6 +704,55 @@ static void R_FlushBModelCalls (void)
 
 #include "vr/iw/r_world_calltextures.c" // QVR: C4v's segments (R_BModelCallsSegment); a call's maps (R_BModelTextures, R_BModelCallTextures) (moved out as it was)
 
+// QVR BEGIN: piececost -- a texture's call data (its maps, external numbers, detail, whether retro leaves it plain) made
+// once per R_DrawBrushModels_Real / R_DrawBrushModels_Water, not at each of its calls: the carved world's groups
+// (vr_brushes.cpp) are one model each, so every group's textures were looked up again in every pass of every eye
+// (depth pre-pass and shading, each split by relief: 4 a texture an eye). Direct-mapped by the texture's address;
+// a generation, never reset (a new map's textures at old addresses are never taken for the old ones).
+typedef struct
+{
+	const texture_t	*t;
+	unsigned		gen;
+	unsigned		extflags;
+	gltexture_t		*tx, *fb, *nm, *spec;
+	float			extmat[4];
+	float			detail[4];
+	int				retroplain; // VR_RetroTexturePlain: VR_RetroCall's set 0 for every entity
+} bmodel_callcache_t;
+#define BMODEL_CALLCACHE_SIZE 1024 // (a power of two; a group's model holds at most a few dozen textures)
+// seat-shared: a draw's scratch, made again at each draw (one GL context draws every seat)
+static bmodel_callcache_t	bmodel_callcache[BMODEL_CALLCACHE_SIZE];
+// seat-shared: the draws' count (one GL context draws every seat)
+static unsigned				bmodel_callcache_gen = 1;
+
+static const bmodel_callcache_t *R_BModelCallCache (texture_t *t)
+{
+	bmodel_callcache_t *c = &bmodel_callcache[((uintptr_t)t >> 4) & (BMODEL_CALLCACHE_SIZE - 1)];
+	if (c->gen != bmodel_callcache_gen || c->t != t)
+	{
+		c->t = t;
+		c->gen = bmodel_callcache_gen;
+		c->extflags = R_BModelTextures (t, &c->tx, &c->fb, &c->nm, &c->spec, c->extmat);
+		VR_DetailCall (c->tx ? t : NULL, c->detail);
+		c->retroplain = VR_RetroTexturePlain (c->tx ? t : NULL);
+	}
+	return c;
+}
+
+// The call's retro numbers (VR_RetroCall's): a texture retro leaves plain needs only its size.
+static void R_BModelCallRetro (const bmodel_callcache_t *c, entity_t *ent, texture_t *t, float out[4])
+{
+	if (!c->retroplain)
+	{
+		VR_RetroCall (ent, t, out);
+		return;
+	}
+	out[0] = t ? (float)t->width : 0.f;
+	out[1] = t ? (float)t->height : 0.f;
+	out[2] = out[3] = 0.f;
+}
+// QVR END
+
 
 /*
 =============
@@ -718,8 +767,9 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 	gltexture_t	*tx, *fb;
 	// QVR BEGIN: an empty batch draws nothing (its remap's instance would underflow)
 	gltexture_t	*nm, *spec; // QVR
-	float		extmat[4]; // QVR
+	const float	*extmat; // QVR
 	unsigned	extflags; // QVR
+	const bmodel_callcache_t *cc; // QVR: piececost (R_BModelCallCache)
 
 	SDL_assert (num_instances > 0);
 	if (num_instances <= 0) // QVR: an empty batch draws nothing (its remap's instance would underflow)
@@ -734,7 +784,8 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		zfix = 0;
 
 	// QVR BEGIN: the call's maps (R_BModelTextures); the depth write's split; the liquid's kind
-	extflags = R_BModelTextures (t, &tx, &fb, &nm, &spec, extmat); // QVR: (shared with the arrays' making)
+	cc = R_BModelCallCache (t); // QVR: piececost: R_BModelTextures (shared with the arrays' making), once a texture a draw
+	tx = cc->tx; fb = cc->fb; nm = cc->nm; spec = cc->spec; extmat = cc->extmat; extflags = cc->extflags;
 	if (bmodel_relief_filter && (extmat[3] > 0.f) != (bmodel_relief_filter == 1)) // QVR: the depth write's split (R_DrawSolidSplit): extmat[3] the relief's height (the shader's in_pdepth: 0 none)
 		return;
 	flags = zfix | ((fb != NULL) << 1) | ((r_fullbright_cheatsafe != false) << 2) | extflags;
@@ -755,9 +806,9 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		call->specmap = (spec ? spec : whitetexture)->bindless_handle; // QVR
 		call->padding = 0;
 		memcpy (call->uvclamp, t ? t->uvclamp : noclamp, sizeof (call->uvclamp)); // QVR
-		VR_DetailCall (tx ? t : NULL, call->detail); // QVR
+		memcpy (call->detail, cc->detail, sizeof (call->detail)); // QVR: (VR_DetailCall, cached)
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
-		VR_RetroCall (ent, tx ? t : NULL, call->retro); // QVR
+		R_BModelCallRetro (cc, ent, tx ? t : NULL, call->retro); // QVR
 		// QVR END
 	}
 	else
@@ -778,9 +829,9 @@ static void R_AddBModelCall (int index, int first_instance, int num_instances, t
 		bmodel_calls.bound.cmd[num_bmodel_calls] = index;
 		bmodel_calls.bound.numinst[num_bmodel_calls] = num_instances;
 		memcpy (call->uvclamp, t ? t->uvclamp : noclamp, sizeof (call->uvclamp)); // QVR
-		VR_DetailCall (tx ? t : NULL, call->detail); // QVR
+		memcpy (call->detail, cc->detail, sizeof (call->detail)); // QVR: (VR_DetailCall, cached)
 		memcpy (call->extmat, extmat, sizeof (call->extmat)); // QVR
-		VR_RetroCall (ent, tx ? t : NULL, call->retro); // QVR
+		R_BModelCallRetro (cc, ent, tx ? t : NULL, call->retro); // QVR
 		// QVR END
 	}
 
@@ -1024,6 +1075,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 		count = countof(bmodel_instances);
 	}
 
+	++bmodel_callcache_gen; // QVR: piececost: the textures' call data made again for this draw (R_BModelCallCache)
 	VR_TracyBegin ("brush program and instance fill", 0); // QVR: (profiling builds)
 	oit = translucent && R_GetEffectiveAlphaMode () == ALPHAMODE_OIT;
 	if (oit) // QVR: the OIT targets cleared at their first draw
@@ -1314,6 +1366,7 @@ void R_DrawBrushModels_Water (entity_t **ents, int count, qboolean translucent)
 	else
 		program = GL_WaterProgram (oit, softemu == SOFTEMU_COARSE); // QVR: was glprogs.water[...]: made when first asked for under ES
 
+	++bmodel_callcache_gen; // QVR: piececost (R_BModelCallCache)
 	R_ResetBModelCalls (program);
 	GL_SetState (state);
 	GL_Bind (GL_TEXTURE2, r_fullbright_cheatsafe ? greytexture : lightmap_texture);

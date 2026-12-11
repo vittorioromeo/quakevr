@@ -1609,6 +1609,18 @@ extern "C" void VR_RetroCall(entity_t* e, const texture_t* t, float out[4])
     }
 }
 
+// R_BModelCallCache (piececost): whether VR_RetroCall gives texture t no set of its own on any entity (retro off, or
+// neither a liquid nor overridden): its calls then need only its size, not VR_RetroCall's lookups each.
+extern "C" int VR_RetroTexturePlain(const texture_t* t)
+{
+    if (!t || !on())
+    {
+        return 1;
+    }
+    const bool liquid = t->name[0] == '*' && ZA_STRNCMP(t->name, "*teleport", 9) != 0;
+    return liquid || overrideFor(t, true, t->name) ? 0 : 1;
+}
+
 // R_InitBModelInstance: the entity's set (0 none).
 extern "C" void VR_RetroInstance(entity_t* e, float out[4])
 {

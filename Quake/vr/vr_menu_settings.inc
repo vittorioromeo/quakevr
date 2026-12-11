@@ -217,6 +217,7 @@ constexpr const char* flatHeightWhy =
                   "not the torch. Symmetry moves the other one of the pair mirrored. Done keeps it, Cancel puts "
                   "everything back. Seated, it sets the seated places. Single player only."),
         row(opt::vr_gear_anchor),
+        row(opt::vr_gear_swim_upright),
         row(opt::vr_menu_holster_hip_x).help(holsterHelp),
         row(opt::vr_menu_holster_hip_y).help(holsterHelp),
         row(opt::vr_menu_holster_hip_z).help(holsterHelp),
@@ -288,6 +289,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_foegrab_ragdoll),
         row(opt::vr_embed),
         row(opt::vr_embed_hold_strength),
+        row(opt::vr_embed_keepblade),
         header("Melee and Parry"),
         row(opt::vr_parry),
         row(opt::vr_bash),
@@ -1592,6 +1594,7 @@ za::Vector<Item> pageEmbeddedBlades()
     return {
         row(opt::vr_embed),
         row(opt::vr_embed_hold_strength),
+        row(opt::vr_embed_keepblade),
     };
 }
 
