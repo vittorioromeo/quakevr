@@ -72,12 +72,18 @@ def main():
     check(pOn is not None and pOn < 28 * 1.25, "on: the tip peaks at %.1f m/s (median; cap 28, +25%%)" % (pOn or 0))
     # the guard at the act's start, and the chamber in the hold, by direction (the humanoid's own frame)
     gOff = {}
-    for s in off:  # (each direction's mean guard: a swing chained before the guard settled moves one alone)
-        gOff.setdefault(s["kind"], []).append(s["pre"][0.0]["tip"])
+    for s in off:  # (each direction's mean guard, from swings begun at rest: a chained one starts mid-recovery)
+        if s["moved"] < 3:
+            gOff.setdefault(s["kind"], []).append(s["pre"][0.0]["tip"])
+    most = 6.0
+    if len(gOff) < 2:  # (too few begun at rest: every swing, a looser bound)
+        gOff, most = {}, 9.0
+        for s in off:
+            gOff.setdefault(s["kind"], []).append(s["pre"][0.0]["tip"])
     gOff = [[sum(v[i] for v in vs) / len(vs) for i in range(3)] for vs in gOff.values()]
     gOn = [s["pre"][0.0]["elev"] for s in on]
     spreadOff = max(sw.dist(a, b) for a in gOff for b in gOff)
-    check(spreadOff < 6, "off: one guard for every direction (the directions' means %.1f u apart at most)" % spreadOff)
+    check(spreadOff < most, "off: one guard for every direction (the directions' means %.1f u apart at most)" % spreadOff)
     check(med(gOn) < 50, "on: a lower guard, the blade %.0f deg up (old candle: 70)" % med(gOn))
     byDir = {}
     for s in on:

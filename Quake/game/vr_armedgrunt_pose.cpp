@@ -3305,7 +3305,7 @@ float VR_AGP_TorsoNow (Ent g_)
 	// agTorsoNow too; 0 off)
 	float stance = 0.0f;
 	if (qvr::meleetell::on () && qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) > 0.0f && E (g_)->health > 0.0f &&
-	    (act == 0.0f || act == qk::VR_AGP_SWING))
+	    !E (g_)->vr_ag_tug_pl && (act == 0.0f || act == qk::VR_AGP_SWING))
 	{
 		const Ent prop = E (g_)->vr_ag_prop;
 		if (prop && qc::VR_AG_Class (E (prop)->weapon) == 1.0f &&
@@ -3314,7 +3314,7 @@ float VR_AGP_TorsoNow (Ent g_)
 			const glm::vec3 tl = qc::VR_AGP_TargetLocal (game::self (), g_);
 			stance = qvr::meleetell::stanceYaw (qc::VR_Smooth (E (g_)->vr_agp_rdy),
 			                                    qbi::vlen (glm::vec3 (tl.x, tl.y, 0.0f))) *
-			         qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso);
+			         qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) * (1.0f - qbi::min_ (1.0f, E (g_)->vr_agk_tugw));
 		}
 	}
 	// if(act != VR_AGP_PUNCH && act != VR_AGP_SWING && act != VR_AGP_SAW)

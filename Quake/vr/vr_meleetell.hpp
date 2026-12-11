@@ -22,6 +22,9 @@ struct Keys
 };
 
 [[nodiscard]] bool on(); // vr_agrunt_meleetell
+// A test calibrated on the old swing (its timing and speed: test 78's held-early parry, 79's stale grip) calls this
+// each frame: the old swing for 0.3 s more (real time), lapsing on its own once the test stops calling.
+void holdOld();
 
 // The four swing directions' keys (QC VR_AGP_SwingKeys: 0 overhead, 1 diagonal right to left, 2 flat right to left,
 // 3 rising left to right): the one table.

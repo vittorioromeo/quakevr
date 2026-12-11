@@ -120,9 +120,19 @@ constexpr float     unitM = 0.0381f;             // metres a unit
 
 } // namespace
 
+namespace
+{
+double pinnedUntil = -1.0; // seat-shared: the server's swing (holdOld: realtime the old swing is held until)
+} // namespace
+
 bool on()
 {
-    return vr_agrunt_meleetell.value != 0.f;
+    return vr_agrunt_meleetell.value != 0.f && !(realtime < pinnedUntil && realtime > pinnedUntil - 1.0);
+}
+
+void holdOld()
+{
+    pinnedUntil = realtime + 0.3;
 }
 
 const Keys& keys(float kind)

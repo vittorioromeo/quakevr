@@ -3394,3 +3394,90 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+## meleetell: enemy melee swings you can read (branch agent/meleetell, 2026-12-11)
+
+From the melee audit's point 1 (MELEE_AUDIT_1211.md) and the player's follow-up ("the placement of the feet and the
+lower body in general, is the literal foundation of ALL melee combat"). Master toggle `vr_agrunt_meleetell` (default 1;
+Gameplay > Combat beside Enemy Melee Speed, and Debug): 0 is the old swing exactly.
+
+**What changes (swings of the knights, death knights and armed grunts with a sword, axe or hammer; the chainsaw, punches,
+shoves and the bayonet thrust are as before).**
+- The direction is still picked when the act starts, and the wind-up now shows it. The blade is drawn into its
+  chamber on that side (overhead, right shoulder, right hip, low left), pulled 3 u further back (`vr_agrunt_tell_chamber`).
+  The torso and shoulders turn 1.3 times as far toward it (`_twist`). The wind-up then holds still at the chamber
+  (`_hold_*`) before the strike.
+- Times per weapon class (sword: swords, crowbar, daggers; axe: the axes; hammer: Mjolnir, AD's hammer and mace):
+  wind-up 0.42 / 0.48 / 0.50 s, hold 0.14 / 0.16 / 0.18 s, strike at least 0.20 / 0.22 / 0.24 s.
+  - The strike is lengthened until the blade tip's estimated peak is within its cap: 28 / 24 / 24 m/s (`_tipcap_*`).
+  - The estimate samples the keys' Bezier (hand and blade, eased by VR_Smooth, the tip `_reach_*` units out) times
+    `_tipcap_est` 1.3, which stands for the torso's turn and the model's fit.
+  - The hammer's reach is set to 44 so the measured tip meets its cap.
+  - Strikes come out at 0.34-0.60 s for a sword (the flat swing sweeps the widest), against 0.15 s before.
+- Difficulty: the wind-up and the hold are scaled by `_skill_easy/normal/hard/nightmare` (1.15 / 1 / 0.9 / 0.78). A sword's
+  tell is 0.56 s on Normal and 0.44 s on Nightmare; the strike keeps its cap.
+- Guard per class (`_guard_*` = the share of it, 0 the old upright candle):
+  - sword: point forward at your chest (a middle guard)
+  - axe: cocked at the shoulder
+  - hammer: up by the shoulder
+- Combat stance: near you, the torso turns 16 degrees sideways with the weapon's shoulder back (`_stance_yaw`).
+  - It is full within 120 u and gone at 300 u (`_stance_near`, `_far`).
+  - It gives way to the swing's own turn during the act. The hips take Hips in the Twist of it, and the legs stay put.
+- Feet (`_plant`, `_step`; VR_AGP_Frame):
+  - One short step in, 5 u eased over the wind-up's motion (it used to slide in 1 u per tenth of a second, then 3 in the
+    strike).
+  - It is planted through the hold and the strike: no step, and its stand frame is held at frame 0 so the feet don't
+    shuffle.
+  - The legs are still frame-driven, so the step is the planted stance sliding 5 u, not a foot lifted. A real lead-foot
+    step needs vr_aglegs' IK (open).
+- One table for the four directions' keys: `meleetell::keys` is now read by both the engine's agSwingKeys and the
+  game's VR_AGP_SwingKeys. The same helpers (vr_meleetell.cpp) drive both pose paths: the engine's agpose and the game's
+  fallback VR_AGP_PoseQC, which is also the act's timing via VR_AGP_Times.
+
+**Measured** (melee audit logger, scenes meleeaudit_*, 12 s each, ON vs OFF; time from the act's start to the blow; tip
+peak median (max)):
+
+| kind | blow OFF | blow ON | tip OFF m/s | tip ON m/s | strike frames at 72 Hz OFF / ON |
+|---|---|---|---|---|---|
+| knight (sword) | 384 | 840 | 57 (89) | 17 (36) | 11 / 24-43 |
+| death knight (sword) | 380 | 802 | 75 (83) | 36 (56) | 11 / 24-43 |
+| grunt, sword | 384 | 781 | 55 (81) | 25 (27) | 11 / 24-43 |
+| grunt, axe | 474 | 846 | 35 (38) | 21 (23) | 13 / 22-38 |
+| grunt, hammer | 483 | 982 | 68 (86) | 21 (27) | 13 / longer |
+
+- OFF reproduces the audit's numbers: blows at 384 ms with an 11 ms spread, and one guard for every direction.
+- ON, in the hold, the chambers of the four directions are 29 u or more apart (the tip in its own frame), and the
+  origin moves 0.00 u from the hold to the end of the strike.
+- The death knight's sword runs about 25% over the sword's cap: its model's fit is bigger than the knight's, and the
+  estimate is per class, not per kind.
+- A swing act is now about 1.3 s instead of 0.73 s, so swings come less often and the damage per second drops; the
+  attack interval was not retuned.
+- Contact sheets: `<kit>/scratch/meleetell_sheet_<knight|hknight|agsword|agaxe|aghammer>.png`. Each direction is shown
+  OFF then ON, every 50 ms from -250 to +1000 ms, with the blow frame boxed red. Tools:
+  `Misc/quakevr/meleeaudit/meleetell_sheet.py` and `swings.py`.
+
+**How to A/B and tune.**
+- Toggle Gameplay > Combat "Readable Enemy Swings" (or Debug), then fight a knight (scene `meleeaudit_knight`).
+- The knobs are in Debug > Tunables, Combat > Armed Grunts - Readable Swings:
+
+| knob | what it does |
+|---|---|
+| Wind-Up / Hold per class | the tell's length |
+| Strike at Least | the floor under the strike |
+| Tip Speed Cap | the strike's speed |
+| Cap: Reach / Estimate Scale | the calibration: raise it if Log Armed Swings measures tips over the cap |
+| Wider Chamber, Wind-Up Twist | how plain the side is |
+| Guard per class | 0 gives the old candle |
+| Stance Sideways Turn, Full Within, None Beyond | the stance |
+| Plant the Feet, Step In | the feet |
+| Difficulty Easy..Nightmare | the tell's scale |
+
+- Enemy Melee Speed still scales everything on top.
+
+**Test:** `meleetell_test.sh`.
+- `vr_meleetell_selftest`, 72 checks.
+  - OFF: the old keys, times and progress exactly, and no chamber, guard, twist, stance or step.
+  - ON: the times, the hold, the chamber, the guards, the estimated tip within its cap, the stance, the step, and
+    Nightmare's shorter tell.
+- A knight's swings ON and OFF graded by `meleeaudit/meleetell_check.py`, 9 checks: OFF blow 386 ms and one guard; ON
+  blow 784 ms, tip 22 m/s, the chambers per direction, a lower guard, planted.

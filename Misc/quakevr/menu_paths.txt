@@ -986,6 +986,7 @@ vr_parry_unarmed|1|Parry and Bash|Unarmed Parry|Advanced Settings > Combat > Par
 vr_parry_cooldown_attack|1|Parry and Bash|Parry Cooldown: Whole Attack|Advanced Settings > Combat > Parry and Bash > Parry Cooldown: Whole Attack
 vr_dirparry_debug|1|Parry and Bash|Show Directional Parry|Advanced Settings > Combat > Parry and Bash > Show Directional Parry
 vr_agrunt_melee_speed|1|Parry and Bash|Enemy Melee Speed|Advanced Settings > Combat > Parry and Bash > Enemy Melee Speed
+vr_agrunt_meleetell|1|Parry and Bash|Readable Enemy Swings|Advanced Settings > Combat > Parry and Bash > Readable Enemy Swings
 vr_parry_balance|1|Parry and Bash|Parry Balance|Advanced Settings > Combat > Parry and Bash > Parry Balance
 vr_parry_stagger_min|1|Parry and Bash|Stagger at 1|Advanced Settings > Combat > Parry and Bash > Stagger at 1
 vr_parry_stagger_max|1|Parry and Bash|Stagger at 2|Advanced Settings > Combat > Parry and Bash > Stagger at 2
@@ -3050,6 +3051,9 @@ vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunable
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
 vr_geomod_door_damage|2|Tunables|Door Blow-Off Damage|Advanced Settings > Debug > Tunables > Door Blow-Off Damage
 vr_geomod_door_frame|2|Tunables|Door Frame Gone|Advanced Settings > Debug > Tunables > Door Frame Gone
+vr_geomod_lights|2|Tunables|Fixtures Put Lights Out|Advanced Settings > Debug > Tunables > Fixtures Put Lights Out
+vr_geomod_lights_reach|2|Tunables|Fixture Light Reach|Advanced Settings > Debug > Tunables > Fixture Light Reach
+vr_geomod_lights_broken|2|Tunables|Fixture Broken Share|Advanced Settings > Debug > Tunables > Fixture Broken Share
 vr_geomod_door_throw|2|Tunables|Door Throw Speed|Advanced Settings > Debug > Tunables > Door Throw Speed
 vr_geomod_door_spin|2|Tunables|Door Throw Spin|Advanced Settings > Debug > Tunables > Door Throw Spin
 vr_geomod_door_density|2|Tunables|Door Density|Advanced Settings > Debug > Tunables > Door Density
@@ -3064,6 +3068,7 @@ vr_geomod_door_bit_small|2|Tunables|Door Debris Size|Advanced Settings > Debug >
 vr_geomod_door_bit_fade|2|Tunables|Door Debris Life|Advanced Settings > Debug > Tunables > Door Debris Life
 vr_brush_budget_mb|2|Tunables|Brush Budget|Advanced Settings > Debug > Tunables > Brush Budget
 vr_brush_slots_start|2|Tunables|Brush Slots Start|Advanced Settings > Debug > Tunables > Brush Slots Start
+vr_brush_slots_start_carving|2|Tunables|Brush Slots Start (Carving)|Advanced Settings > Debug > Tunables > Brush Slots Start (Carving)
 vr_brush_bake_ms|2|Tunables|Brush Bake Ms|Advanced Settings > Debug > Tunables > Brush Bake Ms
 vr_brush_bake_workers|2|Tunables|Brush Bake Workers|Advanced Settings > Debug > Tunables > Brush Bake Workers
 vr_brush_upload_ms|2|Tunables|Brush Upload Ms|Advanced Settings > Debug > Tunables > Brush Upload Ms
@@ -3823,6 +3828,36 @@ vr_agrunt_thrust_hit|2|Tunables|Blow Lands At|Advanced Settings > Debug > Tunabl
 vr_agrunt_thrust_step_draw|2|Tunables|Step While Drawing|Advanced Settings > Debug > Tunables > Step While Drawing
 vr_agrunt_thrust_step_drive|2|Tunables|Lunge Step|Advanced Settings > Debug > Tunables > Lunge Step
 vr_agrunt_thrust_keep|2|Tunables|Lunge Stops At|Advanced Settings > Debug > Tunables > Lunge Stops At
+vr_agrunt_tell_windup_sword|2|Tunables|Wind-Up: Sword|Advanced Settings > Debug > Tunables > Wind-Up: Sword
+vr_agrunt_tell_windup_axe|2|Tunables|Wind-Up: Axe|Advanced Settings > Debug > Tunables > Wind-Up: Axe
+vr_agrunt_tell_windup_hammer|2|Tunables|Wind-Up: Hammer|Advanced Settings > Debug > Tunables > Wind-Up: Hammer
+vr_agrunt_tell_hold_sword|2|Tunables|Hold: Sword|Advanced Settings > Debug > Tunables > Hold: Sword
+vr_agrunt_tell_hold_axe|2|Tunables|Hold: Axe|Advanced Settings > Debug > Tunables > Hold: Axe
+vr_agrunt_tell_hold_hammer|2|Tunables|Hold: Hammer|Advanced Settings > Debug > Tunables > Hold: Hammer
+vr_agrunt_tell_strike_sword|2|Tunables|Strike at Least: Sword|Advanced Settings > Debug > Tunables > Strike at Least: Sword
+vr_agrunt_tell_strike_axe|2|Tunables|Strike at Least: Axe|Advanced Settings > Debug > Tunables > Strike at Least: Axe
+vr_agrunt_tell_strike_hammer|2|Tunables|Strike at Least: Hammer|Advanced Settings > Debug > Tunables > Strike at Least: Hammer
+vr_agrunt_tell_tipcap_sword|2|Tunables|Tip Speed Cap: Sword|Advanced Settings > Debug > Tunables > Tip Speed Cap: Sword
+vr_agrunt_tell_tipcap_axe|2|Tunables|Tip Speed Cap: Axe|Advanced Settings > Debug > Tunables > Tip Speed Cap: Axe
+vr_agrunt_tell_tipcap_hammer|2|Tunables|Tip Speed Cap: Hammer|Advanced Settings > Debug > Tunables > Tip Speed Cap: Hammer
+vr_agrunt_tell_tipcap_est|2|Tunables|Cap: Estimate Scale|Advanced Settings > Debug > Tunables > Cap: Estimate Scale
+vr_agrunt_tell_reach_sword|2|Tunables|Cap: Sword's Reach|Advanced Settings > Debug > Tunables > Cap: Sword's Reach
+vr_agrunt_tell_reach_axe|2|Tunables|Cap: Axe's Reach|Advanced Settings > Debug > Tunables > Cap: Axe's Reach
+vr_agrunt_tell_reach_hammer|2|Tunables|Cap: Hammer's Reach|Advanced Settings > Debug > Tunables > Cap: Hammer's Reach
+vr_agrunt_tell_chamber|2|Tunables|Wider Chamber|Advanced Settings > Debug > Tunables > Wider Chamber
+vr_agrunt_tell_twist|2|Tunables|Wind-Up Twist|Advanced Settings > Debug > Tunables > Wind-Up Twist
+vr_agrunt_tell_guard_sword|2|Tunables|Guard: Sword|Advanced Settings > Debug > Tunables > Guard: Sword
+vr_agrunt_tell_guard_axe|2|Tunables|Guard: Axe|Advanced Settings > Debug > Tunables > Guard: Axe
+vr_agrunt_tell_guard_hammer|2|Tunables|Guard: Hammer|Advanced Settings > Debug > Tunables > Guard: Hammer
+vr_agrunt_tell_stance_yaw|2|Tunables|Stance: Sideways Turn|Advanced Settings > Debug > Tunables > Stance: Sideways Turn
+vr_agrunt_tell_stance_near|2|Tunables|Stance: Full Within|Advanced Settings > Debug > Tunables > Stance: Full Within
+vr_agrunt_tell_stance_far|2|Tunables|Stance: None Beyond|Advanced Settings > Debug > Tunables > Stance: None Beyond
+vr_agrunt_tell_plant|2|Tunables|Plant the Feet|Advanced Settings > Debug > Tunables > Plant the Feet
+vr_agrunt_tell_step|2|Tunables|Step In|Advanced Settings > Debug > Tunables > Step In
+vr_agrunt_tell_skill_easy|2|Tunables|Difficulty: Easy|Advanced Settings > Debug > Tunables > Difficulty: Easy
+vr_agrunt_tell_skill_normal|2|Tunables|Difficulty: Normal|Advanced Settings > Debug > Tunables > Difficulty: Normal
+vr_agrunt_tell_skill_hard|2|Tunables|Difficulty: Hard|Advanced Settings > Debug > Tunables > Difficulty: Hard
+vr_agrunt_tell_skill_nightmare|2|Tunables|Difficulty: Nightmare|Advanced Settings > Debug > Tunables > Difficulty: Nightmare
 vr_agrunt_parry_damage|2|Tunables|Parry: Damage Kept|Advanced Settings > Debug > Tunables > Parry: Damage Kept
 vr_agrunt_parry_cost|2|Tunables|Parry: Stamina Per Parry|Advanced Settings > Debug > Tunables > Parry: Stamina Per Parry
 vr_agrunt_parry_count|2|Tunables|Parry: Parries Before Disarm|Advanced Settings > Debug > Tunables > Parry: Parries Before Disarm
@@ -6193,6 +6228,8 @@ vr_grass_grout_width|2|Tunables|Grout: Width|Advanced Settings > Debug > Tunable
 vr_grass_grout_band|2|Tunables|Grout: Band|Advanced Settings > Debug > Tunables > Grout: Band
 vr_grass_grout_cross|2|Tunables|Grout: At Crossings|Advanced Settings > Debug > Tunables > Grout: At Crossings
 vr_grass_grout_auto|2|Tunables|Grout: Auto Score|Advanced Settings > Debug > Tunables > Grout: Auto Score
+vr_grass_cover|2|Tunables|Cover: Room Over Blades|Advanced Settings > Debug > Tunables > Cover: Room Over Blades
+vr_grass_cover_lean|2|Tunables|Cover: Splay Room|Advanced Settings > Debug > Tunables > Cover: Splay Room
 vr_grass_texel|2|Tunables|Texture: Pixel Size|Advanced Settings > Debug > Tunables > Texture: Pixel Size
 vr_grass_burn_blast|2|Tunables|Burn: Blast Radius|Advanced Settings > Debug > Tunables > Burn: Blast Radius
 vr_grass_burn_flame|2|Tunables|Burn: Flame Radius|Advanced Settings > Debug > Tunables > Burn: Flame Radius
@@ -6282,6 +6319,7 @@ vr_amb_wind|2|Tunables|Wind|Advanced Settings > Debug > Tunables > Wind
 vr_amb_budget|2|Tunables|Particles a Frame|Advanced Settings > Debug > Tunables > Particles a Frame
 vr_amb_webs_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_amb_webs_size|2|Tunables|Size|Advanced Settings > Debug > Tunables > Size
+vr_amb_webs_texels|2|Tunables|Texture Detail|Advanced Settings > Debug > Tunables > Texture Detail
 vr_amb_webs_alpha|2|Tunables|Opacity|Advanced Settings > Debug > Tunables > Opacity
 vr_amb_webs_bright|2|Tunables|Strand Brightness|Advanced Settings > Debug > Tunables > Strand Brightness
 vr_amb_webs_dark|2|Tunables|Darkness Needed|Advanced Settings > Debug > Tunables > Darkness Needed
@@ -6420,6 +6458,18 @@ vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > 
 vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
 vr_flat_hdr_gamma|2|Tunables|Decode Gamma|Advanced Settings > Debug > Tunables > Decode Gamma
 vr_flat_hdr_whiten|2|Tunables|Highlight Whitening|Advanced Settings > Debug > Tunables > Highlight Whitening
+vr_promote_rare_easy|2|Tunables|Rare: Easy|Advanced Settings > Debug > Tunables > Rare: Easy
+vr_promote_rare_normal|2|Tunables|Rare: Normal|Advanced Settings > Debug > Tunables > Rare: Normal
+vr_promote_rare_hard|2|Tunables|Rare: Hard|Advanced Settings > Debug > Tunables > Rare: Hard
+vr_promote_rare_nightmare|2|Tunables|Rare: Nightmare|Advanced Settings > Debug > Tunables > Rare: Nightmare
+vr_promote_common_easy|2|Tunables|Common: Easy|Advanced Settings > Debug > Tunables > Common: Easy
+vr_promote_common_normal|2|Tunables|Common: Normal|Advanced Settings > Debug > Tunables > Common: Normal
+vr_promote_common_hard|2|Tunables|Common: Hard|Advanced Settings > Debug > Tunables > Common: Hard
+vr_promote_common_nightmare|2|Tunables|Common: Nightmare|Advanced Settings > Debug > Tunables > Common: Nightmare
+vr_promote_extreme_easy|2|Tunables|Extreme: Easy|Advanced Settings > Debug > Tunables > Extreme: Easy
+vr_promote_extreme_normal|2|Tunables|Extreme: Normal|Advanced Settings > Debug > Tunables > Extreme: Normal
+vr_promote_extreme_hard|2|Tunables|Extreme: Hard|Advanced Settings > Debug > Tunables > Extreme: Hard
+vr_promote_extreme_nightmare|2|Tunables|Extreme: Nightmare|Advanced Settings > Debug > Tunables > Extreme: Nightmare
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -6491,6 +6541,7 @@ vr_debug_disarm|2|Debug - Views|Show Disarm Volumes|Advanced Settings > Debug > 
 vr_knockdown_ledge_show|2|Debug - Views|Show Ledge Shove Zones|Advanced Settings > Debug > Views > Show Ledge Shove Zones
 vr_dirparry_debug|2|Debug - Views|Show Directional Parry|Advanced Settings > Debug > Views > Show Directional Parry
 vr_agrunt_melee_speed|2|Debug - Views|Enemy Melee Speed|Advanced Settings > Debug > Views > Enemy Melee Speed
+vr_agrunt_meleetell|2|Debug - Views|Readable Enemy Swings|Advanced Settings > Debug > Views > Readable Enemy Swings
 vr_debug_hitzones_xray|2|Debug - Views|Hit Zones Through Walls|Advanced Settings > Debug > Views > Hit Zones Through Walls
 |2|Debug - Views|Lay Bots Down|Advanced Settings > Debug > Views > Lay Bots Down
 |2|Debug - Views|Stand Bots Up|Advanced Settings > Debug > Views > Stand Bots Up
@@ -7274,6 +7325,7 @@ vr_worldui_cull|2|Debug - Reports|World Panels Culled Out of View|Advanced Setti
 |2|Debug - Reports|World Menu Panels|Advanced Settings > Debug > Reports > World Menu Panels
 |2|Debug - Reports|Test This Map's Menu Panels|Advanced Settings > Debug > Reports > Test This Map's Menu Panels
 |2|Debug - Reports|Test the Next Run Panel (vrstart)|Advanced Settings > Debug > Reports > Test the Next Run Panel (vrstart)
+|2|Debug - Reports|Check This Map's Promoted Humanoids|Advanced Settings > Debug > Reports > Check This Map's Promoted Humanoids
 |2|Debug - Reports|Test This Map's Supplies|Advanced Settings > Debug > Reports > Test This Map's Supplies
 |2|Debug - Reports|Test the Underwater View|Advanced Settings > Debug > Reports > Test the Underwater View
 |2|Debug - Reports|Test the Menu Under Water|Advanced Settings > Debug > Reports > Test the Menu Under Water
@@ -7501,10 +7553,12 @@ vr_brush_autoload|2|Debug - Tools|Load Brushes with the Map|Advanced Settings > 
 vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug > Tools > Bake the Brushes' Light
 vr_brush_bake_world|2|Debug - Tools|Relight the World Round Craters|Advanced Settings > Debug > Tools > Relight the World Round Craters
 |2|Debug - Tools|World Relight Status|Advanced Settings > Debug > Tools > World Relight Status
+|2|Debug - Tools|Light Fixtures|Advanced Settings > Debug > Tools > Light Fixtures
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes
 |2|Debug - Tools|The Lights the Bake Sees|Advanced Settings > Debug > Tools > The Lights the Bake Sees
 |2|Debug - Tools|List the Boxes|Advanced Settings > Debug > Tools > List the Boxes
+|2|Debug - Tools|Grow the Brush Reserve|Advanced Settings > Debug > Tools > Grow the Brush Reserve
 |2|Debug - Tools|Remove Every Box|Advanced Settings > Debug > Tools > Remove Every Box
 |2|Debug - Tools|Brush Tool Status|Advanced Settings > Debug > Tools > Brush Tool Status
 vr_brush_shade|2|Debug - Tools|Shade the Boxes' Faces|Advanced Settings > Debug > Tools > Shade the Boxes' Faces
@@ -7752,6 +7806,8 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Nearest Body Contact|Advanced Settings > Debug > Tests > Nearest Body Contact
 |2|Debug - Tests|Closest Melee Approach|Advanced Settings > Debug > Tests > Closest Melee Approach
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
+|2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
+|2|Debug - Tests|Stop Logging Armed Swings|Advanced Settings > Debug > Tests > Stop Logging Armed Swings
 vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
@@ -11733,6 +11789,7 @@ vr_amb_webs_show|2|Ambient - Cobwebs and Flies|Cobwebs: Show Them|Advanced Setti
 |2|Ambient - Cobwebs and Flies|Cobwebs: Info|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Info
 |2|Ambient - Cobwebs and Flies|Cobwebs: Cut Bench|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Cut Bench
 |2|Ambient - Cobwebs and Flies|Cobwebs: Loose Ends|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Loose Ends
+|2|Ambient - Cobwebs and Flies|Cobwebs: Write the Texture|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs: Write the Texture
 |2|Ambient - Cobwebs and Flies|Cobwebs Test|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Cobwebs Test
 vr_amb_flies_show|2|Ambient - Cobwebs and Flies|Flies: Show Them|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Show Them
 |2|Ambient - Cobwebs and Flies|Flies: Grunt Corpse Ahead|Advanced Settings > Debug > Ambient > Cobwebs and Flies > Flies: Grunt Corpse Ahead

@@ -1425,14 +1425,15 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     const float act = AF(g, vr_ag_act);
     // (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; 0 off)
     float stance = 0.f;
-    if (meleetell::on() && ACV(vr_agrunt_strike_torso) > 0 && g->v.health > 0 && (act == 0.f || act == agSwing))
+    if (meleetell::on() && ACV(vr_agrunt_strike_torso) > 0 && g->v.health > 0 && !agHas(AFE(g, vr_ag_tug_pl)) &&
+        (act == 0.f || act == agSwing))
     {
         edict_t* prop = AFE(g, vr_ag_prop);
         if (agHas(prop) && agClass(prop->v.weapon) == VR_AG_CLASS_MELEE && prop->v.weapon != WID_CHAINSAW)
         {
             const AgV tl = agTargetLocal(g);
             stance       = meleetell::stanceYaw(agSmooth(AF(g, vr_agp_rdy)), agVlen(AgV{tl.x, tl.y, 0.f})) *
-                           ACV(vr_agrunt_strike_torso);
+                           ACV(vr_agrunt_strike_torso) * (1.f - agMin(1.f, AF(g, vr_agk_tugw))); // (none in a tug)
         }
     }
     if (act != agPunch && act != agSwing && act != agSaw)
