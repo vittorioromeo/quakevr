@@ -460,12 +460,8 @@ struct GroundHit
     glm::vec3 normal{0.f, 0.f, 1.f};
 };
 
-[[nodiscard]] GroundHit sampleGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ = 0.40f)
+[[nodiscard]] GroundHit rayGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ)
 {
-    if (!cl.worldmodel)
-    {
-        return {};
-    }
     trace_t tr = worldtrace::world({xy.x, xy.y, topZ}, {xy.x, xy.y, botZ}, true);
     if (tr.startsolid && topZ > botZ + 52.f)
     {
@@ -478,9 +474,54 @@ struct GroundHit
     return GroundHit{true, tr.endpos[2], safeNormalize({tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, UP)};
 }
 
+// bodysink (his flat note vrstart_2026-12-11_13-45-59: "standing ... inside the hut or on top of the bridge, can make
+// the player's body sink down and the head float up"): a ray dropped through a crack between two planks (vrstart's
+// decks: 1 to 1.5 units apart) and found the abutment or a beam under the deck (18 units under the bridge's): the feet
+// went down into the crack and the pelvis with them (terrainDrop's 12 units, the most a foot's drop may take), the knees
+// folded, and the flat-screen eye rode it down into the chest; in a headset the head stayed and the neck fell off it. A
+// foot is longer than a crack is wide: when the rays crackSpan either side (along x, then along y) both find a floor
+// level with each other and higher than the middle ray's, that floor is the ground. A step's edge (one side higher than
+// the other) and a hole wider than a foot keep the middle ray's. Only probed when the middle ray finds nothing or less
+// than crackDepth under `floorZ` (the floor the box stands on, or the feet's reference): level floors cost no more rays.
+constexpr float crackSpan  = 4.f;  // units either side of the ray: half a foot's length (~0.13 m)
+constexpr float crackLevel = 3.f;  // the two sides' floors within this of each other (the bridge's arched planks: ~1.2)
+constexpr float crackDepth = 1.5f; // the middle ray at least this under them, and under `floorZ`, to look
+// (bodysink) A foot's ground less than this under the box's on a level floor drops the pelvis none (updateGait).
+constexpr float flatStepIgnore = 2.f;
+
+[[nodiscard]] GroundHit sampleGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ = 0.40f, float floorZ = -1e9f)
+{
+    if (!cl.worldmodel)
+    {
+        return {};
+    }
+    const GroundHit hit = rayGround(xy, topZ, botZ, minNormalZ);
+    if (hit.valid && hit.z >= floorZ - crackDepth)
+    {
+        return hit;
+    }
+    GroundHit       bridged{};
+    const glm::vec2 axes[2] = {{crackSpan, 0.f}, {0.f, crackSpan}};
+    for (const glm::vec2& axis : axes)
+    {
+        const GroundHit a = rayGround(xy + axis, topZ, botZ, minNormalZ);
+        const GroundHit c = rayGround(xy - axis, topZ, botZ, minNormalZ);
+        if (!a.valid || !c.valid || za::abs(a.z - c.z) > crackLevel)
+        {
+            continue;
+        }
+        const GroundHit& top = a.z >= c.z ? a : c;
+        if ((!hit.valid || hit.z < za::min(a.z, c.z) - crackDepth) && (!bridged.valid || top.z > bridged.z))
+        {
+            bridged = top;
+        }
+    }
+    return bridged.valid ? bridged : hit;
+}
+
 [[nodiscard]] GroundHit sampleFootGround(const Body& b, const glm::vec2& xy, float hipZ, float refZ)
 {
-    const GroundHit hit = sampleGround(xy, za::max(hipZ, refZ + 28.f), refZ - 48.f, 0.40f);
+    const GroundHit hit = sampleGround(xy, za::max(hipZ, refZ + 28.f), refZ - 48.f, 0.40f, refZ);
     if (!hit.valid)
     {
         return {};
@@ -513,14 +554,18 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     const GroundHit centerHit  = sampleGround({stand.x, stand.y},
                                               za::max(b.bones[Pelvis].pos.z, b.footFloorZ + 24.f),
                                               b.footFloorZ - 52.f,
-                                              0.40f);
+                                              0.40f,
+                                              b.footFloorZ);
     const bool      physGround = onGround();
     // (vrlegsfix) In VR mode, the calibrated room floor (b.footFloorZ = head.z - headHeight) can sit slightly above
     // the raw BSP plane on flat ground; preserve that calibration offset on level floors while decaying to 0 on slopes
     // so planted feet stay flush with b.footFloorZ on flat ground and flush with the BSP surface on slopes.
+    // (bodysink: standing still in a headset cl.onground is 0 -- the box is moved under the head, not walked -- so the
+    // offset never applied and the floor's 2 units over the plane read as a drop: the pelvis 3.5 under the box's,
+    // the knees bent, on any level floor; the gait's own grounded state from the last frame counts too)
     const bool  flatBody  = posingOther() ? subject->flat : localFlat();
-    const float wantVrOff = (!flatBody && physGround && centerHit.valid && centerHit.normal.z > 0.96f &&
-                             za::abs(b.footFloorZ - centerHit.z) < 4.f)
+    const float wantVrOff = (!flatBody && (physGround || gait.ikGrounded) && centerHit.valid &&
+                             centerHit.normal.z > 0.96f && za::abs(b.footFloorZ - centerHit.z) < 4.f)
                                 ? za::clamp(b.footFloorZ - centerHit.z, -2.0f, 2.0f)
                                 : 0.f;
     if (!gait.smoothFloorValid || za::abs(b.footFloorZ - gait.smoothFloorZ) > 48.f)
@@ -662,6 +707,13 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
                 }
             }
             float rawDrop = za::min(0.f, lowZ - gait.smoothFloorZ);
+            // (bodysink) On a level floor a foot a hair lower (vrstart's bridge: its arched planks step about 1.1 units
+            // each) is left to the ankle: the pelvis dropped 2.6 units for it (with the 0.06 leg below) and the knees
+            // bent 80 degrees standing still. A real step (a stair's riser) is deeper than this.
+            if (flatCenter && rawDrop > -flatStepIgnore)
+            {
+                rawDrop = 0.f;
+            }
             if (rawDrop < -0.5f)
             {
                 rawDrop -= 0.06f * legWorld;

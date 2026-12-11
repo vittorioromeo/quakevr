@@ -3045,6 +3045,7 @@ vr_geomod_blast_radius_min|2|Tunables|Crater Radius Min|Advanced Settings > Debu
 vr_geomod_blast_radius_max|2|Tunables|Crater Radius Max|Advanced Settings > Debug > Tunables > Crater Radius Max
 vr_geomod_blast_reserve|2|Tunables|Crater Brush Reserve|Advanced Settings > Debug > Tunables > Crater Brush Reserve
 vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tunables > Crater Build Budget
+vr_geomod_protect_across|2|Tunables|Protection Through Wall|Advanced Settings > Debug > Tunables > Protection Through Wall
 vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
 vr_geomod_door_damage|2|Tunables|Door Blow-Off Damage|Advanced Settings > Debug > Tunables > Door Blow-Off Damage
@@ -8030,6 +8031,8 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test a Strung Rope Cut Ahead (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Strung Rope Cut Ahead (vrropesdemo)
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
 |2|Debug - Tests|Test Blasted Rope Anchors (vrmantle)|Advanced Settings > Debug > Tests > Test Blasted Rope Anchors (vrmantle)
+|2|Debug - Tests|Test Protection Hugs Its Door (e1m1)|Advanced Settings > Debug > Tests > Test Protection Hugs Its Door (e1m1)
+|2|Debug - Tests|Test Extreme Destruction (e1m2)|Advanced Settings > Debug > Tests > Test Extreme Destruction (e1m2)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)
