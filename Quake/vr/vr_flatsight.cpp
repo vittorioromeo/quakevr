@@ -1369,8 +1369,8 @@ void wallSearch(const hands::State& s,
     st().slideAtOnce[h] = false;
     // (Kept vr_flat_wall_margin off the wall, the hand on it too, in hipfire: sighted, the rear sight's place is
     // vr_flat_ads_wall_keep's.)
-    // (None for a drill boring: its housing comes to the wall as its bit goes into its hole, drill::bitInHole.)
-    const bool  boring = drill::bitInHole(h, glm::distance(s.pos[h], s.muzzle[h])) > 0.f;
+    // (None for a drill whose bit is let in: its housing comes to the wall as its bit goes in, drill::bitFree.)
+    const bool  boring = drill::bitFree(h, glm::distance(s.pos[h], s.muzzle[h])) > 0.f;
     const float margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax) * (1.f - sight);
     // Walking into a wall the state comes on ahead of it, and the turn that the wall will need starts: where the
     // player's level speed takes him in one vr_flat_wall_tilt_time, the weapon pushed back as far as the wall state

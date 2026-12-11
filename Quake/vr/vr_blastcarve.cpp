@@ -48,11 +48,12 @@ namespace qvr::blastcarve
 namespace
 {
 
-constexpr int    maxQueued  = 8;         // craters waiting (more in a frame: the latest dropped)
-constexpr double squash     = 0.8;       // the crater's depth along the surface's normal, of its radius
-constexpr double standOff   = 0.2;       // its centre this share of the radius out of the surface (a bowl, not a ball)
-constexpr double damageToR  = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
-constexpr double reachShare = 0.8;       // a surface this share of the radius away is near enough to crater
+constexpr int    maxQueued    = 8;   // craters waiting (more in a frame: the latest dropped)
+constexpr double squash       = 0.8; // the crater's depth along the surface's normal, of its radius
+constexpr double standOff     = 0.2; // its centre this share of the radius out of the surface (a bowl, not a ball)
+constexpr double damageToR    = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit crater
+constexpr double reachShare   = 0.8;       // a surface this share of the radius away is near enough to crater
+constexpr int    sphereFacets = 18;        // sphere: the drill's round hole's facets (rounder: more pieces a carve)
 
 // A merge in parts (geomodperf3): gathered on the main thread, solved on the pool, applied on the main thread.
 struct MergeItem
@@ -89,6 +90,7 @@ struct Pending
     Plan               p;
     Step               step{Step::Stage};
     char               rubbleTexture[16]{}; // (the cut's: the rubble's look)
+    bool               rubble{true};        // (false: the drill's bore, which throws its own chips)
     int                queuedAt{0};         // the server frame it was queued in (State::frame)
     MergeWork          merge;
     deform::CutWork    cut;
@@ -272,6 +274,25 @@ void pickTexture(const Plan& p, char (&out)[16])
 // would pass the brush's planes.
 [[nodiscard]] bool merged(const brushes::Brush& a, const brushes::Brush& b, brushes::Brush& c)
 {
+    // Two pieces whose union is convex meet on a plane that is a face of each, facing each other (their common part
+    // has area: within a face of each). Without one, no merge -- found before their polygons are built (drill6: the
+    // merge's solve, every touching pair's polygons built, took up to 350 ms by a drilled hole's slivers).
+    bool facing = false;
+    for (za::SizeT i = 0; i < a.faces.size() && !facing; ++i)
+    {
+        for (const brushes::Face& g : b.faces)
+        {
+            if (glm::dot(a.faces[i].normal, g.normal) < -1.0 + 1e-6 && glm::abs(a.faces[i].dist + g.dist) < 0.02)
+            {
+                facing = true;
+                break;
+            }
+        }
+    }
+    if (!facing)
+    {
+        return false;
+    }
     za::Vector<glm::dvec3> ca, cb;
     const double           va = shapeOf(a, &ca), vb = shapeOf(b, &cb);
     const auto             holds = [](const brushes::Face& f, const za::Vector<glm::dvec3>& pts)
@@ -502,58 +523,6 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
 
 namespace
 {
-struct StagedMerge
-{
-    MergeWork          work;
-    jobs::Future<void> job;
-    bool               begun{false};
-};
-StagedMerge staged; // seat-shared: the listen server's merge begun (mergeBegin; one at a time)
-} // namespace
-
-void mergeBegin(const glm::dvec3& lo, const glm::dvec3& hi)
-{
-    if (staged.begun)
-    {
-        (void)mergeFinish(); // (one at a time: an earlier one made first)
-    }
-    QVR_CARVE_PERF(Merge);
-    mergeGather(lo, hi, staged.work);
-    MergeWork* w = &staged.work;
-    staged.job   = jobs::async([w] { mergeSolve(*w); });
-    staged.begun = true;
-}
-
-int mergeFinish()
-{
-    if (!staged.begun)
-    {
-        return 0;
-    }
-    QVR_CARVE_PERF(Merge);
-    if (staged.job.valid())
-    {
-        staged.job.wait();
-        staged.job = jobs::Future<void>{};
-    }
-    staged.begun = false;
-    return mergeApply(staged.work);
-}
-
-void mergeCancel()
-{
-    if (staged.job.valid())
-    {
-        staged.job.wait();
-        staged.job = jobs::Future<void>{};
-    }
-    staged.begun = false;
-    staged.work.near.clear();
-    staged.work.gone.clear();
-}
-
-namespace
-{
 
 // Whether the step's pool work is done (flush: waited for).
 [[nodiscard]] bool poolDone(Pending& job)
@@ -718,7 +687,7 @@ bool step(Pending& job)
             state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
             state.last                 = job.p;
             state.hasLast              = true;
-            if (job.rubbleTexture[0])
+            if (job.rubble && job.rubbleTexture[0])
             {
                 // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
                 const glm::dvec3 open = job.p.centre - job.p.normal * (job.p.radius * standOff);
@@ -734,7 +703,8 @@ bool step(Pending& job)
         }
         case Step::Rubble:
         {
-            if (vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected && !cls.demoplayback)
+            if (job.rubble && vr_geomod_rubble.value != 0.f && job.rubbleTexture[0] && cls.state == ca_connected &&
+                !cls.demoplayback)
             {
                 const int        count = rubble::countFor(job.rubbleTexture, static_cast<float>(job.p.radius));
                 const glm::dvec3 open  = job.p.centre - job.p.normal * (job.p.radius * standOff);
@@ -771,6 +741,50 @@ bool step(Pending& job)
         }
     }
     return true;
+}
+
+// The sphere that holds a plan's polyhedron (what the carve reaches, the promoted box): its corners' farthest.
+void holdFacets(Plan& p)
+{
+    brushes::Brush poly;
+    for (const deform::FacetPlane& f : p.facets)
+    {
+        brushes::Face face;
+        face.normal = f.n;
+        face.dist   = f.d;
+        poly.faces.pushBack(face);
+    }
+    double far = p.radius;
+    brushes::forEachPolygon(poly,
+                            [&](int, const glm::dvec3* pts, int cnt)
+    {
+        for (int i = 0; i < cnt; ++i)
+        {
+            far = za::max(far, glm::length(pts[i] - p.centre));
+        }
+    });
+    p.shape.kind   = deform::ShapeKind::Sphere;
+    p.shape.a      = p.centre;
+    p.shape.b      = p.centre;
+    p.shape.radius = far + 0.5;
+}
+
+// A crater queued (its checks passed): `rubble` false for the drill's bore (it throws its own chips).
+void enqueue(Plan&& p, bool rubble)
+{
+    za::UniquePtr<Pending> job = za::makeUnique<Pending>();
+    job->p                     = static_cast<Plan&&>(p);
+    job->rubble                = rubble;
+    job->queuedAt              = state.frame;
+    state.queue.pushBack(ZA_MOVE(job));
+}
+
+// Whether a crater has room: its brush slots free (vr_geomod_blast_reserve), a carved box left, a queue slot.
+[[nodiscard]] bool roomFor()
+{
+    const int reserve = za::max(0, static_cast<int>(vr_geomod_blast_reserve.value));
+    return brushes::capacity() - brushes::count() >= reserve && geomod::boxCount() < geomod::maxBoxes &&
+           static_cast<int>(state.queue.size()) < maxQueued;
 }
 
 } // namespace
@@ -818,28 +832,37 @@ Plan plan(const glm::dvec3& hit, const glm::dvec3& normal, double radius, double
         f.d = glm::dot(d, p.centre) + radius * sp * (1.0 + roughness * jitter);
         p.facets.pushBack(f);
     }
-    // The sphere that holds it (what the carve reaches, the promoted box): its corners' farthest.
-    brushes::Brush poly;
-    for (const deform::FacetPlane& f : p.facets)
+    holdFacets(p);
+    return p;
+}
+
+Plan sphere(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
+{
+    Plan p;
+    p.normal = glm::length(normal) > 1e-6 ? glm::normalize(normal) : glm::dvec3{0.0, 0.0, 1.0};
+    p.radius = radius;
+    p.centre = centre;
+    // The seed: the place (quarter units) and the size; its facets an even Fibonacci sphere's, turned by it.
+    const int key[4]      = {static_cast<int>(glm::floor(centre.x * 4.0 + 0.5)),
+                             static_cast<int>(glm::floor(centre.y * 4.0 + 0.5)),
+                             static_cast<int>(glm::floor(centre.z * 4.0 + 0.5)),
+                             static_cast<int>(glm::floor(radius * 4.0 + 0.5))};
+    p.seed                = hashInts(key, 4);
+    za::U32          s    = p.seed;
+    const glm::dmat3 turn = randomTurn(s);
+    const double     gold = 2.39996322972865332; // the golden angle
+    for (int i = 0; i < sphereFacets; ++i)
     {
-        brushes::Face face;
-        face.normal = f.n;
-        face.dist   = f.d;
-        poly.faces.pushBack(face);
+        const double z  = 1.0 - 2.0 * (i + 0.5) / sphereFacets;
+        const double r  = glm::sqrt(za::max(0.0, 1.0 - z * z));
+        double       sg = 0.0, cg = 0.0;
+        geom::portableSinCos(gold * i, sg, cg);
+        deform::FacetPlane f;
+        f.n = turn * glm::dvec3{r * cg, r * sg, z};
+        f.d = glm::dot(f.n, centre) + radius;
+        p.facets.pushBack(f);
     }
-    double far = radius;
-    brushes::forEachPolygon(poly,
-                            [&](int, const glm::dvec3* pts, int cnt)
-    {
-        for (int i = 0; i < cnt; ++i)
-        {
-            far = za::max(far, glm::length(pts[i] - p.centre));
-        }
-    });
-    p.shape.kind   = deform::ShapeKind::Sphere;
-    p.shape.a      = p.centre;
-    p.shape.b      = p.centre;
-    p.shape.radius = far + 0.5;
+    holdFacets(p);
     return p;
 }
 
@@ -958,17 +981,34 @@ Outcome blast(edict_t* inflictor, float damage, const edict_t* ignore, const Sou
     {
         return done(Outcome::Sky);
     }
-    const int reserve = za::max(0, static_cast<int>(vr_geomod_blast_reserve.value));
-    if (brushes::capacity() - brushes::count() < reserve || geomod::boxCount() >= geomod::maxBoxes ||
-        static_cast<int>(state.queue.size()) >= maxQueued)
+    if (!roomFor())
     {
         return done(Outcome::Full);
     }
-    za::UniquePtr<Pending> job = za::makeUnique<Pending>();
-    job->p                     = static_cast<Plan&&>(p);
-    job->queuedAt              = state.frame;
-    state.queue.pushBack(ZA_MOVE(job));
+    enqueue(static_cast<Plan&&>(p), true);
     return done(Outcome::Queued);
+}
+
+Outcome bore(const glm::dvec3& centre, const glm::dvec3& normal, double radius)
+{
+    if (!geomod::enabled() || !sv.active || !sv.worldmodel || radius <= 0.0)
+    {
+        return Outcome::Off;
+    }
+    QVR_CARVE_PERF(Blast);
+    Plan       p = sphere(centre, normal, radius);
+    glm::dvec3 lo{}, hi{};
+    deform::shapeBounds(p.shape, lo, hi);
+    if (geomod::skyIn(lo - 8.0, hi + 8.0))
+    {
+        return Outcome::Sky;
+    }
+    if (!roomFor())
+    {
+        return Outcome::Full;
+    }
+    enqueue(static_cast<Plan&&>(p), false);
+    return Outcome::Queued;
 }
 
 void serverFrame()

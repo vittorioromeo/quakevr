@@ -3,6 +3,7 @@
 
 #include "vr_body.hpp"
 #include "vr_proneroll.hpp"
+#include <stdio.h>
 #include "cvar_type.h"
 #include "vr_hand.hpp"
 #include "vr_bodyclone.hpp"

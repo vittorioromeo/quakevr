@@ -14,20 +14,15 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
-#include "sys.h"
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_drill.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
-#include "vr_mem.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_brushes.hpp"
-#include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
@@ -47,24 +42,22 @@ namespace qvr::drill
 namespace
 {
 
-constexpr int   widChainsaw     = 14;    // QC WID_CHAINSAW: the drill is it with ...
-constexpr int   flagDrill       = 1;     // ... QVR_WPNFLAG_USE_SECONDARY_AMMO
-constexpr int   flagChain       = 8;     // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
-constexpr int   flagBore        = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grinds a wall (Quake/game/vr_chainsaw.cpp)
-constexpr int   flagMetal       = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
-constexpr int   maxPlayers      = 64;    // the bores kept (players past it grind, never bore)
-constexpr float lineMostMetres  = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
-constexpr float newBoreDot      = 0.94f; // the bit turned further than this off a hole's axis: a new hole
-constexpr float holeMouthBehind = 1.f;   // units the carve starts out of the wall (a clean mouth)
-constexpr float rimSlack = 0.5f; // units past the hole's widest ring a bit's line still meets its rim (else: a new hole)
-constexpr float boreLatch = 0.5f; // bitInHole: seconds the bit stays let into its hole after it last bored (a let-up)
+constexpr int   widChainsaw    = 14;    // QC WID_CHAINSAW: the drill is it with ...
+constexpr int   flagDrill      = 1;     // ... QVR_WPNFLAG_USE_SECONDARY_AMMO
+constexpr int   flagChain      = 8;     // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
+constexpr int   flagBore       = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grinds a wall (Quake/game/vr_chainsaw.cpp)
+constexpr int   flagMetal      = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
+constexpr int   maxPlayers     = 64;    // the bores kept (players past it grind, never bore)
+constexpr float lineMostMetres = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
+constexpr float boreLatch = 0.5f; // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
 // The bit's steps as the model has them, back from the pilot's tip (x 69.4), in the model's units: measured from
 // progs/v_drill.mdl by Misc/quakevr/models_src/drill/drill_measure.py (--check holds this table to the model). The
 // pilot (its cone and its round shank), then the five steps narrowest first: each from its round face's front ring
-// (its bevel and the next one's groove ahead of it) back to the next step's.
+// (its bevel and the next one's groove ahead of it) back to the next step's. The bit's length and its widest radius
+// (a foe's grind, the walls' hold letting it in); the hole itself is a sphere (drill6).
 // clang-format off
 constexpr BitStep steps[] = {
     {0.00f,  7.54f,  1.53f}, // the pilot: x 61.86 .. 69.4
@@ -78,13 +71,17 @@ constexpr BitStep steps[] = {
 constexpr int   stepCount   = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
 constexpr float modelTipLen = 69.47f; // the model's grip (its origin) to the pilot's tip (69.4, 0, -3)
 
+// A hand's bore (drill6, 2026-12-11: one sphere a carve round the bit's tip, as big as vr_drill_bore_radius; his
+// words: the stepped hole was overthought, and too small to cut anything useful). The carve itself is a blast's
+// (blastcarve::bore: promoted, solved on the job pool and made over frames).
 struct Bore
 {
-    bool      active{false};
-    glm::vec3 entry{0.f}; // where the bit first met the wall
-    glm::vec3 dir{0.f};   // the hole's axis
-    float     acc{0.f};   // units bored since the last carve
-    float     depth{0.f}; // how deep it is bored (the pilot's tip's deepest, from the entry along the axis)
+    bool      hasEntry{false}; // the bit met the wall since its trigger last ran it
+    glm::vec3 entry{0.f};      // ... where (the depth's zero)
+    glm::vec3 way{0.f};        // ... the bit's way then
+    bool      hasLast{false};  // a carve made (its centre: `last`)
+    glm::vec3 last{0.f};
+    double    next{0.0}; // the server time the next carve may be made (vr_drill_bore_interval)
 };
 Bore   bores[maxPlayers][2];          // seat-shared: the server's, per player and hand (0 main, 1 off)
 double lastServerTime = 0.0;          // seat-shared: the server's clock (a new map or a load: the bores forgotten)
@@ -93,7 +90,7 @@ float  remoteDue[maxPlayers][2]{};    // seat-shared: the other players' drills'
 double debrisTime          = -1.0;    // seat-shared: the client time of the last debris frame
 const qmodel_t* drillModel = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
 Stats           counts;               // seat-shared: the bores' and grinds' counts (vr_drill_test)
-double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands' drills were last seen boring (bitInHole)
+double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands' drills were last seen boring (bitFree)
 
 [[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
 {
@@ -105,109 +102,9 @@ double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands'
     return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
 }
 
-// A bore step's work, one a server frame (drill5, 2026-12-11: a step's six rings and its merge in one frame took
-// 39.8 ms on the PC): a ring's carve, or the step's merge after its last ring, itself over mergeFrames frames (its
-// pieces gathered and solved on the job pool, then made: blastcarve::mergeBegin / mergeFinish; in one frame it took
-// 19 ms, its solve alone 23 ms on the pool). Queued in the order the grinds ran (players, then hands) and done first
-// in, first out, one a frame while the world runs: the same carves in the same order and frames on the host, and on
-// the clients that replay its records (vr_geomod_net). A new map or a load drops what is left (as the bores themselves).
-enum class JobKind : za::U8
-{
-    Ring,        // a ring carved
-    MergeBegin,  // the step's slivers gathered, their merge solved on the pool
-    MergeSettle, // ... a frame its solve has (nothing else carved meanwhile: it would be solved again)
-    MergeFinish  // ... and made (waited for if not done)
-};
-constexpr int mergeSettles = 3; // the frames between a merge's begin and its finish (72 Hz: 42 ms for the pool's solve)
-struct Job
-{
-    deform::Carve shape; // the ring (merge: the step's whole hole, for its bounds)
-    JobKind       kind{JobKind::Ring};
-    int           owner{0};         // the bore's player * 2 + hand (its jobs counted in `queued`)
-    float         z0{0.f}, z1{0.f}; // the ring's span, units deep (the debug line's)
-    char          tex[16]{};        // the wall's texture (the debug line's)
-};
-struct JobQueue
-{
-    za::Vector<Job> jobs;
-    za::SizeT       head{0};
-    auto            members()
-    {
-        return qvr::mem::list(jobs, head);
-    }
-};
-mem::Cache<JobQueue> jobQueue{"drill", mem::MapChange}; // seat-shared: the bores' work to do (a map change drops it)
-int queued[maxPlayers * 2]{}; // seat-shared: each bore's jobs not yet done (a bore goes deeper only once it has none)
-
-// One carve of the hole: the ring `s` (a cylinder along its axis from `z0` to `z1` units deep).
-void carveSpan(const deform::Carve& s, float z0, float z1, int hand, const char* tex)
-{
-    const float             radius = static_cast<float>(s.radius);
-    deform::WorldCarveStats st;
-    const double            t0 = Sys_DoubleTime();
-    const bool              ok = deform::carveWorld(s, radius > 3.f ? 3 : 2, st) && st.made >= 0;
-    const double            ms = (Sys_DoubleTime() - t0) * 1000.0;
-    (ok ? counts.carves : counts.refused)++;
-    counts.worstMs = za::max(counts.worstMs, ms);
-    counts.widest  = za::max(counts.widest, radius);
-    if (vr_debug_chainsaw.value)
-    {
-        Con_Printf("drill: %s hand bores %s: %.1f..%.1f deep, radius %.2f: %s (%d cut, %d made, %.2f ms)\n",
-                   hand == 0 ? "main" : "off",
-                   tex[0] ? tex : "?",
-                   z0,
-                   z1,
-                   radius,
-                   ok ? "carved" : "refused",
-                   st.cut,
-                   st.made,
-                   ms);
-    }
-}
-
-// The next job of the queue done (one a server frame): a ring carved, or a step's slivers merged back.
-void runJob()
-{
-    JobQueue& q = jobQueue;
-    if (q.head >= q.jobs.size())
-    {
-        q.jobs.clear();
-        q.head = 0;
-        for (int& n : queued)
-        {
-            n = 0; // (none left: a map change's release took any a bore still counted)
-        }
-        return;
-    }
-    const Job& j    = q.jobs[q.head++];
-    queued[j.owner] = za::max(0, queued[j.owner] - 1);
-    if (j.kind == JobKind::MergeBegin)
-    {
-        // The cut's slivers merged back (as a crater's are after its cut, vr_blastcarve.cpp): a round cut leaves the
-        // wall round it in long thin wedges, whose faces on the wall were not drawn (2026-12-11: a slot the hole's
-        // width up and down the wall in the eye shot, the collision whole). The remote clients replay the merge.
-        glm::dvec3 lo, hi;
-        deform::shapeBounds(j.shape, lo, hi);
-        blastcarve::mergeBegin(lo - glm::dvec3{1.0}, hi + glm::dvec3{1.0});
-    }
-    else if (j.kind == JobKind::MergeFinish)
-    {
-        counts.merged += blastcarve::mergeFinish();
-    }
-    else if (j.kind == JobKind::Ring)
-    {
-        carveSpan(j.shape, j.z0, j.z1, j.owner % 2, j.tex);
-    }
-    if (q.head >= q.jobs.size())
-    {
-        q.jobs.clear();
-        q.head = 0;
-    }
-}
-
-// One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and the hole
-// bored deeper (its rings and merge queued: runJob).
-void grind(edict_t* ent, int player, int hand, Bore& b, int& flags)
+// One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and a sphere
+// carved round its tip when it may (blastcarve::bore).
+void grind(edict_t* ent, int hand, Bore& b, int& flags)
 {
     const auto&     f    = progs::fields();
     const glm::vec3 from = progs::fieldVec(ent, hand == 0 ? f.handpos : f.offhandpos);
@@ -215,38 +112,18 @@ void grind(edict_t* ent, int player, int hand, Bore& b, int& flags)
     const float     len  = glm::distance(from, tip);
     if (len < 1.f || len > lineMostMetres * units::metresToUnits())
     {
-        b.active = false;
         return;
     }
     const glm::vec3 dir   = (tip - from) / len;
-    const float     k     = unitsPerModelUnit(len);
-    const float     bit   = za::min(steps[stepCount - 1].to * k, len); // the bit's length (the widest step's back)
+    const float     bit   = za::min(steps[stepCount - 1].to * unitsPerModelUnit(len), len); // (to the widest's back)
     const glm::vec3 root  = tip - dir * bit;
-    float           reach = za::max(0.f, vr_drill_reach.value);
-    if (b.active && glm::dot(dir, b.dir) >= newBoreDot)
-    {
-        // Held at its own hole: the level holds a held weapon out of the walls (vr_gun_wall_max), so the drawn tip
-        // stays at the mouth as the hand presses on; the bit is in the hole, its tip at the bottom (2026-12-11: the
-        // holes stopped 6 units deep, the tip held 1.5 short of the mouth).
-        const glm::vec3 rel   = tip - b.entry;
-        const float     along = glm::dot(rel, b.dir);
-        const float     off   = glm::length(rel - b.dir * along);
-        if (along > -2.f * reach - 1.f && off < steps[stepCount - 1].radius * k * za::max(0.1f, vr_drill_bore_scale.value))
-        {
-            reach = za::max(reach, b.depth - along + reach);
-        }
-    }
-    const glm::vec3 end = tip + dir * reach;
-    const trace_t   tr  = worldtrace::serverLine(root, end, ent, MOVE_NOMONSTERS);
+    const float     reach = za::max(0.f, vr_drill_reach.value);
+    // (From the bit's back, which the walls' hold keeps out of them with the housing, past the tip: the tip may be in
+    // the wall, vr_drill_penetrate.)
+    const trace_t tr = worldtrace::serverLine(root, tip + dir * reach, ent, MOVE_NOMONSTERS);
     if (tr.fraction >= 1.f || tr.allsolid)
     {
-        if (vr_debug_chainsaw.value && b.active)
-        {
-            Con_Printf("drill: the bit meets nothing (%s; the tip %.1f deep in the hole)\n",
-                       tr.allsolid ? "all solid" : "clear",
-                       glm::dot(tip - b.entry, b.dir));
-        }
-        return; // (in the air, or back in its hole short of the bottom: the hole kept, the bit going on in it)
+        return; // (in the air, or in its hole short of the walls)
     }
     edict_t*   hit    = tr.ent;
     const int  mi     = hit ? static_cast<int>(hit->v.modelindex) : 0;
@@ -269,105 +146,50 @@ void grind(edict_t* ent, int player, int hand, Bore& b, int& flags)
                        hit ? PR_GetString(hit->v.classname) : "the world",
                        world ? "the destructible world off" : "not the world");
         }
-        b.active = false; // (a door, a lift; or the world whole: ground, sparks, no hole)
-        return;
+        return; // (a door, a lift; or the world whole: ground, sparks, no hole)
+    }
+    if (!b.hasEntry)
+    {
+        b.hasEntry = true;
+        b.entry    = at;
+        b.way      = dir;
+    }
+    // The sphere's centre: the tip, where it is in the wall; else the wall's face it is pressed on (within reach).
+    const glm::vec3 centre = root + dir * za::max(glm::dot(at - root, dir), bit);
+    const double    now    = qcvm->time;
+    if (now < b.next || (b.hasLast && glm::distance(centre, b.last) < za::max(0.f, vr_drill_bore_move.value)))
+    {
+        return; // (too soon, or held where it last carved)
+    }
+    if (geomod::staging() || blastcarve::pending() > 0)
+    {
+        return; // (a carve under way: the next one after it)
     }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
-    const float     scale   = za::max(0.1f, vr_drill_bore_scale.value);
-    const float     widest  = steps[stepCount - 1].radius * k * scale;
-    const float     along   = b.active ? glm::dot(at - b.entry, b.dir) : 0.f;
-    const glm::vec3 offAxis = b.active ? (at - b.entry) - b.dir * along : glm::vec3{0.f};
-    // (Off the axis past the widest ring, the line meets the wall beside the hole, not in it: a new hole where the bit
-    // is. With 2 units of slack, a flat drill eased 5 units aside as it neared the wall bored the hole beside it
-    // deeper and deeper, never in it, 2026-12-11. While only the pilot has cut, the hole follows the bit off the
-    // pilot's ring: a flat drill settling as it bores (the walls' hold let go, bitInHole) left its hole's axis 2.7
-    // units off the bit, which went through the narrower steps' wall.)
-    const float pilot   = steps[0].radius * k * scale;
-    const bool  shallow = b.depth < steps[1].from * k;
-    const float off     = glm::length(offAxis);
-    if (!b.active || glm::dot(dir, b.dir) < newBoreDot || off > widest + rimSlack ||
-        (shallow && off > pilot + rimSlack) || along < -2.f)
+    const float               radius = za::max(1.f, vr_drill_bore_radius.value);
+    const blastcarve::Outcome o      = blastcarve::bore(glm::dvec3{centre}, glm::dvec3{normal}, radius);
+    const bool                ok     = o == blastcarve::Outcome::Queued;
+    (ok ? counts.carves : counts.refused)++;
+    b.next = now + za::max(0.f, vr_drill_bore_interval.value);
+    if (ok)
     {
-        if (vr_debug_chainsaw.value)
-        {
-            Con_Printf("drill: %s hand starts a hole at %.1f %.1f %.1f (was %s: along %.1f, off its axis %.1f)\n",
-                       hand == 0 ? "main" : "off",
-                       at.x,
-                       at.y,
-                       at.z,
-                       b.active ? "boring" : "idle",
-                       along,
-                       glm::length(offAxis));
-        }
-        b        = Bore{};
-        b.active = true;
-        b.entry  = at;
-        b.dir    = dir;
+        b.hasLast      = true;
+        b.last         = centre;
+        counts.widest  = za::max(counts.widest, radius);
+        counts.deepest = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
     }
-    b.acc += za::max(0.f, vr_drill_bore_rate.value) * static_cast<float>(host_frametime);
-    const float step  = za::max(0.5f, vr_drill_bore_step.value);
-    const int   owner = player * 2 + hand;
-    if (b.acc < step || geomod::staging() || blastcarve::pending() > 0 || queued[owner] > 0)
+    if (vr_debug_chainsaw.value)
     {
-        if (vr_debug_chainsaw.value && b.acc >= step)
-        {
-            Con_Printf("drill: the hole waits (staging %d, %d blasts pending, %d of its jobs queued)\n",
-                       geomod::staging() ? 1 : 0,
-                       blastcarve::pending(),
-                       queued[owner]);
-        }
-        return;
+        Con_Printf("drill: %s hand bores %s at %.1f %.1f %.1f, %.1f past where it met the wall, radius %.1f: %s\n",
+                   hand == 0 ? "main" : "off",
+                   tex[0] ? tex : "?",
+                   centre.x,
+                   centre.y,
+                   centre.z,
+                   glm::dot(centre - b.entry, b.way),
+                   radius,
+                   blastcarve::outcomeName(o));
     }
-    // (no deeper than the bit is long, to the widest step's back: the collar and the housing stop at the wall)
-    const float was   = b.depth;
-    const float most  = steps[stepCount - 1].to * k;
-    const float depth = za::min(most, za::max(was, za::max(0.f, glm::dot(at - b.entry, b.dir))) + step);
-    b.acc             = 0.f;
-    if (depth <= was + 0.01f)
-    {
-        return; // (bored as deep as the bit goes: it only grinds)
-    }
-    b.depth        = depth;
-    counts.deepest = za::max(counts.deepest, depth);
-    // Each step of the bit cuts its own ring as its front edge goes deeper (the narrower ones ahead of it): the hole
-    // is the bit's own stepped shape, the pilot's at the bottom, the widest step's at the mouth. Queued, one a frame
-    // (runJob), the pilot's first; then the step's merge.
-    JobQueue& q = jobQueue;
-    for (int i = 0; i < stepCount; i++)
-    {
-        const float front = depth - steps[i].from * k; // this step's front edge, units deep
-        if (front <= 0.f)
-        {
-            break; // (not in the hole yet, nor any wider one)
-        }
-        Job j;
-        j.z0           = za::max(-holeMouthBehind, za::min(was - steps[i].from * k, front - step) - 0.25f);
-        j.z1           = front;
-        j.shape.kind   = deform::ShapeKind::Cylinder;
-        j.shape.a      = glm::dvec3{b.entry + b.dir * j.z0};
-        j.shape.b      = glm::dvec3{b.entry + b.dir * j.z1};
-        j.shape.radius = steps[i].radius * k * scale;
-        j.owner        = owner;
-        q_strlcpy(j.tex, tex, sizeof(j.tex));
-        q.jobs.pushBack(j);
-        queued[owner]++;
-    }
-    Job m;
-    m.kind         = JobKind::MergeBegin;
-    m.owner        = owner;
-    m.shape.kind   = deform::ShapeKind::Cylinder;
-    m.shape.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
-    m.shape.b      = glm::dvec3{b.entry + b.dir * depth};
-    m.shape.radius = steps[stepCount - 1].radius * k * scale;
-    q.jobs.pushBack(m);
-    m.kind = JobKind::MergeSettle; // (its pair after it in the queue, mergeSettles frames on)
-    for (int i = 0; i < mergeSettles; i++)
-    {
-        q.jobs.pushBack(m);
-    }
-    m.kind = JobKind::MergeFinish;
-    q.jobs.pushBack(m);
-    queued[owner] += mergeSettles + 2;
 }
 
 // Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;
@@ -431,7 +253,7 @@ float bitRadius(float handToTip)
     return steps[stepCount - 1].radius * unitsPerModelUnit(handToTip);
 }
 
-float bitInHole(int hand, float handToTip)
+float bitFree(int hand, float handToTip)
 {
     if (hand < 0 || hand > 1)
     {
@@ -445,7 +267,12 @@ float bitInHole(int hand, float handToTip)
     }
     const double now   = cl.time;
     const int    flags = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-    if (flags & flagBore)
+    if (vr_drill_penetrate.value == 0.f)
+    {
+        boreSeen[hand] = -1e9;
+        return 0.f; // (held out of the walls as any weapon)
+    }
+    if (flags & (flagChain | flagBore))
     {
         boreSeen[hand] = now;
     }
@@ -484,13 +311,6 @@ void serverFrame(bool ran)
             p[1] = Bore{};
         }
         counts = Stats{};
-        jobQueue.jobs.clear(); // (a map's or a load's world: the queued rings were the old one's)
-        jobQueue.head = 0;
-        blastcarve::mergeCancel(); // (a merge begun: the old world's)
-        for (int& n : queued)
-        {
-            n = 0;
-        }
     }
     lastServerTime = qcvm->time;
     const progs::ServerVm vm;
@@ -513,25 +333,25 @@ void serverFrame(bool ran)
             float&      field = progs::fieldFloat(ent, hand == 0 ? f.weaponflags : f.weaponflags2);
             const int   was   = static_cast<int>(field);
             Bore&       b     = bores[i][hand];
+            const bool  runs  = static_cast<int>(w) == widChainsaw && (was & flagDrill) && (was & flagChain);
+            if (!runs || !ran || ent->v.health <= 0.f)
+            {
+                b.hasEntry = false; // (a new press starts a new hole's depth; its last carve kept: held still, none)
+            }
             if (static_cast<int>(w) != widChainsaw || !(was & flagDrill))
             {
-                b.active = false;
                 continue;
             }
             int flags = was & ~(flagBore | flagMetal);
-            if (ran && (was & flagChain) && ent->v.health > 0.f)
+            if (ran && runs && ent->v.health > 0.f)
             {
-                grind(ent, i, hand, b, flags);
+                grind(ent, hand, b, flags);
             }
             if (flags != was)
             {
                 field = static_cast<float>(flags);
             }
         }
-    }
-    if (ran)
-    {
-        runJob(); // (one a frame: a ring, or a step's merge)
     }
 }
 
