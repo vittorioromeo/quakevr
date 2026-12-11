@@ -17,6 +17,7 @@
 // Debug: vr_debug_box3d prints each carve's chunks made again, their triangles and time.
 #include "vr_box3d_internal.hpp"
 #include "vr_geomod.hpp"
+#include "vr_polyclip.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -28,73 +29,12 @@ namespace box3d::detail
 {
 namespace
 {
-// (units) a triangle this near a box meets it; the clipped parts thinner than this are dropped
-constexpr double touch = 1e-3;
-
-struct Poly
-{
-    za::Array<glm::dvec3, 16> p{};
-    int                       n{0};
-};
-
-[[nodiscard]] bool meets(const Poly& poly, const glm::dvec3& lo, const glm::dvec3& hi)
-{
-    glm::dvec3 a{1e30}, b{-1e30};
-    for (int i = 0; i < poly.n; i++)
-    {
-        a = glm::min(a, poly.p[static_cast<za::SizeT>(i)]);
-        b = glm::max(b, poly.p[static_cast<za::SizeT>(i)]);
-    }
-    return a.x < hi.x - touch && b.x > lo.x + touch && a.y < hi.y - touch && b.y > lo.y + touch && a.z < hi.z - touch &&
-           b.z > lo.z + touch;
-}
-
-// `in` split by the plane axis = at: the part on the side `sign` (+1: above) into `out` (Sutherland-Hodgman; the
-// vertices' order kept, so the winding is).
-void clipSide(const Poly& in, int axis, double at, double sign, Poly& out)
-{
-    out.n = 0;
-    for (int i = 0; i < in.n; i++)
-    {
-        const glm::dvec3& a  = in.p[static_cast<za::SizeT>(i)];
-        const glm::dvec3& b  = in.p[static_cast<za::SizeT>((i + 1) % in.n)];
-        const double      da = (a[axis] - at) * sign, db = (b[axis] - at) * sign;
-        if (da >= 0.0 && out.n < 16)
-        {
-            out.p[static_cast<za::SizeT>(out.n++)] = a;
-        }
-        if (((da > 0.0 && db < 0.0) || (da < 0.0 && db > 0.0)) && out.n < 16)
-        {
-            // (the same point from either triangle sharing the edge: from its lower end, by the coordinates)
-            const bool        ab = a.x < b.x || (a.x == b.x && (a.y < b.y || (a.y == b.y && a.z < b.z)));
-            const glm::dvec3& p  = ab ? a : b;
-            const glm::dvec3& q  = ab ? b : a;
-            const double      t  = (at - p[axis]) / (q[axis] - p[axis]);
-            glm::dvec3        x  = p + (q - p) * t;
-            x[axis]              = at;
-            out.p[static_cast<za::SizeT>(out.n++)] = x;
-        }
-    }
-}
-
-// The parts of `in` outside the box lo..hi appended to `out` (at most six: each side's slab peeled off in turn).
-void subtractBox(const Poly& in, const glm::dvec3& lo, const glm::dvec3& hi, za::Vector<Poly>& out)
-{
-    Poly rest = in, part, inner;
-    for (int side = 0; side < 6 && rest.n >= 3; side++)
-    {
-        const int    axis = side / 2;
-        const bool   high = side & 1;
-        const double at   = high ? hi[axis] : lo[axis];
-        clipSide(rest, axis, at, high ? 1.0 : -1.0, part); // outside this side
-        if (part.n >= 3)
-        {
-            out.pushBack(part);
-        }
-        clipSide(rest, axis, at, high ? -1.0 : 1.0, inner); // inside it: on to the next side
-        rest = inner;
-    }
-}
+// (the polygons' clipping: vr_polyclip.hpp, shared with the acoustics' carved scene)
+using qvr::polyclip::clipSide;
+using qvr::polyclip::meets;
+using qvr::polyclip::Poly;
+using qvr::polyclip::subtractBox;
+using qvr::polyclip::touch;
 } // namespace
 
 // The parts of `base` outside every box (each triangle meeting one clipped to its parts outside all of them), its

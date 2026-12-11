@@ -1949,3 +1949,41 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   gates (after ~6%, before 1-2%), nothing of them in the view's middle in the hub (before 1%). Before the fix 7 of 13
   checks fail.
 - **Not a bug:** the patterned patch on the hub's floor under the guns is the map's (there with the gates off).
+
+## geomodaudio: sound through blown walls, reverb of the opened room (branch agent/geomodaudio, 2026-12-11)
+
+His ask (coordinator): Steam Audio's scene follows the carves, rebuilding only what a carve touched, on a worker,
+committed at frame start; the cost per carve measured.
+
+- **Before:** the acoustics' scene was the map's compiled faces (one static mesh, made at load) plus the brush models'
+  instances. A carve's pieces (runtime brushes) were never in it and the carved faces stayed: a hole in a wall still
+  hid every sound behind it, and the room's response was the closed room's.
+- **CarvedWorld** (vr_audiocarve.hpp/.cpp, one in `Live`, `frame` each audio update after the scene check): from a
+  map's first carve on, the world is in 256-unit cells. A cell touched by a box (`geomod::boxList`, new boxes found by
+  prefix) or whose pieces changed (a hash of the world/bedrock/core groups' pieces per cell, `brushes::editSerial`)
+  is *carved*: its part is the map's triangles clipped to the cell less the carve boxes plus the pieces' faces in it
+  (Sutherland-Hodgman in double: `vr_polyclip.hpp`, shared with Box3D's carved level, whose copies it replaces).
+  The rest is the *base*: the map's triangles kept whole (its BVH as the map's own) except those through a carved cell,
+  which keep their parts in uncarved cells. Base regions are 64^3 cells (one on most maps).
+- **Parts** (vr_audiosim `buildParts`, `applyParts`): made on the job pool (the polygon work and Steam Audio's BVHs:
+  `iplStaticMeshCreate` against the live scene, not added), put in at the next audio update with no simulation
+  running (`iplStaticMeshRemove/Add`, one `iplSceneCommit`; the map's own mesh out the first time), the reverb
+  re-simulated at once. One build at a time; a scene epoch drops a build for an older scene; `releaseScene` waits for
+  a pending build first. Each cell's made faces are cached on the pool's side: a carve re-clips only its cells, then
+  all carved cells go in one mesh (key 1). A carve that carves new cells also remakes the base (on the pool).
+- **Meshes:** Phonon's scene tests every mesh per ray: 40 base regions cost the room's response 10x, instanced
+  sub-scenes per cell (the first try) 3-9x; static meshes in the scene, 2 in all, cost ~10% more than one merged mesh
+  (e1m1, exclusive, interleaved: 6.4/6.3 ms vs 5.8/5.7 ms) while keeping the base untouched by a carve in carved
+  cells. `CarvedWorld::oneMesh` (test-only switch, `vr_geomodaudio_test 1`) is the merged variant.
+- **Cost per carve (e1m1, r56 sphere through a 34-unit wall):** main thread 0.5-1.0 ms (boxes, piece hashes, piece
+  faces gathered); pool 3-5 ms clipping + 11-14 ms BVHs (15-18k triangles, base included); 0.01-0.2 ms put in. With
+  the holes, direct 0.12 -> 0.15 ms (32 sources x 16 samples) and the room's response 3.9 -> 6.3 ms next to the crater
+  (more, smaller faces there: 13.4k -> 18.2k triangles).
+- **vr_snd_info** prints a "carved world" line (cells apart, parts, the last change's costs).
+- **Test:** `vr_geomodaudio_test` (vr_audiocarve_test.cpp; `Misc/quakevr/geomodaudio_test.sh`, e1m1, with sound):
+  a thin wall found from the player, its own Simulation from the map; hole spot and intact spot both occluded
+  (0.00) before; after a blast the hole is heard (1.00), the intact wall still hides (0.00); a second blast remakes only
+  its cells; then the live scene's "carved world" line. 16/0.
+- **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
+  submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
+  build failed without it).
