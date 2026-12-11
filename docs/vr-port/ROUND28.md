@@ -2667,3 +2667,33 @@ prewarm) measured the same, 2.7/2.9 s against A's 2.5/2.6, so I kept the load's 
 nav builds on fewer workers than the pool has. The limbs+hulls step is unchanged (25.9 / 26.0 ms).
 
 Tests: targeted baseline 19/19 PASS, geomodnav_test.sh 6/0, limbs_test.sh (diagnostic, ran clean).
+
+## particlegpu: "vr particles" was the sun volume; its dust noise 40% cheaper, the same image (branch agent/particlegpu, 2026-12-11)
+
+modeldiscard's lead (`vr particles` 1.9 ms of GPU a frame in combat_48) followed up. Setup as modeldiscard (release
+ThinLTO, exclusive, 90 Hz paced, real clock, VR eyes 2688x2880, ABBA 2 reps, 600 frames, GPU scopes on;
+`scratch/pg_bench.sh`, results `scratch/pg_res/`).
+
+- **What the scope held:** the particles themselves cost ~0.07 ms an eye (combat_48; `half size` 0.05, sprites 0.02).
+  The rest, 0.87 of its 0.95 ms an eye, was **the sun volume's march** (`amb sun volume`, vr_amb_sunvol.cpp), drawn by
+  `ambshafts::drawTranslucent` inside the `vr particles` scope. Its cost (cvars, one run): Dust Noise off 0.15 ms an
+  eye, 32 -> 16 steps 0.45, 4 steps 0.12: **the dust noise (two octaves of value noise, 16 hashes, on every lit
+  sample) was 0.72 of the 0.87.**
+- **Fixed: the noise's corner hashes kept while a ray stays in a cell** (gl_shaders.h `SunNoise`): each octave keeps the
+  8 hashes of the cell its last sample was in and makes them again only when a sample lands in another cell (each
+  axis' first hash step shared). The same arithmetic on the same values: the image is the same (vrfiringrange, entities
+  off, the shafts 4x brighter so the dust shows on 7.3 M of 7.7 M pixels: outside the few distant particles that differ
+  between two runs of the same exe, 130 pixels differ against origin/next, as many as a third run of origin/next: 237).
+  **combat_48: sun volume 0.87 -> 0.55 ms an eye, GPU 3D 6.16 -> 5.57 ms; vrstart walk: 0.88 -> 0.73, GPU 3D 4.51 ->
+  4.19; gore_blast_crowd_32: 0.88 -> 0.66, GPU 3D 5.81 -> 5.36** (ABBA, 2 reps each, the same to 0.02 in both).
+- **Tried, dropped** (each exact, ABBA 2 reps, ms an eye in combat_48 / vrstart against the kept 0.55 / 0.73): the
+  hashes shared without the cache 0.84 / 0.85 (the cache is the win); the cache for the coarse octave only 0.63 / 0.73;
+  a move into the next cell keeping the shared face's 4 hashes (4 new, not 8) 0.68 / 0.91 (lanes of a warp take
+  different axes' branches: `scratch/pg_incremental_dropped.patch`).
+- **The profile:** the scene's translucent effects drawn there (the sun volume, shafts, texts, beams, tracers, arcs) now
+  have their own scope and phase, `vr scene effects` (vr_particles.cpp `VR_DrawSceneTranslucent`, split into
+  `prepareScene`/`drawScene`, the same draw order); `vr particles` holds the particles and soft sprites only (combat_48:
+  0.08 ms an eye). qvrbench's GPU passes and BENCHMARKS.md list it.
+- **Left (his call, they change the dust's look):** the noise from a 3D texture or at half resolution (perfnight_pc's
+  proposals); with the noise off the march is 0.15 ms an eye.
+- ES/Quest: the same shader (no `#ifdef`); gles_render 16/5 (the 5 known failures; ES compiled every program).
