@@ -39,6 +39,7 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
 #include "vr_mem.hpp"
@@ -1566,6 +1567,8 @@ bool clientTrace(const float* start, const float* mins, const float* maxs, const
     return !sv.active && worldTrace(start, mins, maxs, end, trace);
 }
 
+za::Vector<int> nearBrushes; // seat-shared: worldTrace's scratch (main thread, as the brush cells' index)
+
 bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace)
 {
     if (geomod::boxCount() == 0 || (predictOff && !sv.active))
@@ -1582,7 +1585,7 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
     const glm::vec3 s{start[0], start[1], start[2]}, e{end[0], end[1], end[2]};
     const glm::vec3 mn{mins[0], mins[1], mins[2]}, mx{maxs[0], maxs[1], maxs[2]};
     const glm::vec3 lo = glm::min(s, e) + mn - 1.f, hi = glm::max(s, e) + mx + 1.f;
-    brushes::forEach([&](const brushes::Brush& b)
+    const auto      piece = [&](const brushes::Brush& b)
     {
         qmodel_t* m = nullptr;
         glm::vec3 o{0.f};
@@ -1616,7 +1619,26 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
         {
             t.startsolid = true;
         }
-    });
+    };
+    // (geomoddraw: the brushes whose cells meet the line's box, in the registry's order -- every brush's, as before,
+    // when the index is not this world's. His 300-blast e1m1: each of the hands' finger lines went through every
+    // piece, 1.2 ms a frame of "hand walls")
+    const cells::DynIndex& index = cells::brushIndex();
+    if (index.world && index.world == cells::grid().world)
+    {
+        cells::listIn(index, lo, hi, nearBrushes);
+        for (const int id : nearBrushes)
+        {
+            if (const brushes::Brush* b = brushes::find(id))
+            {
+                piece(*b);
+            }
+        }
+    }
+    else
+    {
+        brushes::forEach(piece);
+    }
     trace = t;
     return true;
 }

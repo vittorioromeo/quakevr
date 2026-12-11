@@ -556,10 +556,13 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
     {
         entity_t& e = *candidate;
         // (the boxes made in the game are not in the baked light either: vr_brushes.cpp)
+        // Nor, for a map light, a carved world's group of pieces (geomodcap2): it is the world, whose shadows from the
+        // map's lights are in its light already (its pieces' baked by vr_brushlight). Cast, the pieces shadowed their
+        // own coplanar tops: the crater's cell went dark under r_lightmap 1 (the "dark square", geomoddraw).
         if (!e.model || e.model->type != mod_brush || e.model == cl.worldmodel || e.msgtime != cl.mtime[0] ||
             (itemsOnly && qvr::modelmeta::has(e.model, qvr::modelmeta::Trait::Submodel) &&
              !qvr::brushes::isRuntime(e.model)) ||
-            !touches(&e, light, radius))
+            (itemsOnly && qvr::brushes::isGroup(e.model)) || !touches(&e, light, radius))
         {
             continue;
         }

@@ -2351,11 +2351,12 @@ void light_f()
             }
         }
         const Face& f = e->brush.faces[static_cast<za::SizeT>(e->built->surfaceFace[k])];
-        Con_Printf("  face %d (%.2f %.2f %.2f): %dx%d luxels %.0f apart, styles %d %d %d %d, light %.0f %.0f %.0f, styles' means %.0f %.0f %.0f\n",
+        Con_Printf("  face %d (%.2f %.2f %.2f) at %.1f: %dx%d luxels %.0f apart, styles %d %d %d %d, light %.0f %.0f %.0f, styles' means %.0f %.0f %.0f\n",
                    static_cast<int>(k),
                    f.normal.x,
                    f.normal.y,
                    f.normal.z,
+                   f.dist,
                    m.w,
                    m.h,
                    m.step,
@@ -2369,6 +2370,32 @@ void light_f()
                    means[1],
                    means[2],
                    means[3]);
+    }
+    // (geomoddraw: the lightmap's copy of its slot's rectangle, as drawn, against its own texels: the same unless the
+    // slot was written from other light)
+    const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
+    if (e->slot >= 0 && e->slot < r->slots && r->lmxy &&
+        e->texels.light.size() == static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
+    {
+        za::Vector<unsigned> drawn(e->texels.light.size(), 0u);
+        const int rect[4]{r->lmxy[e->slot * 2], r->lmxy[e->slot * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
+        if (R_WorldLightmapRead(rect, drawn.data()))
+        {
+            double own = 0.0, shown = 0.0;
+            int    differ = 0;
+            for (za::SizeT i = 0; i < drawn.size(); i++)
+            {
+                const unsigned a = e->texels.light[i], b = drawn[i];
+                own += ((a & 0xff) + ((a >> 8) & 0xff) + ((a >> 16) & 0xff)) / 3.0;
+                shown += ((b & 0xff) + ((b >> 8) & 0xff) + ((b >> 16) & 0xff)) / 3.0;
+                differ += (a & 0xffffffu) != (b & 0xffffffu) ? 1 : 0;
+            }
+            Con_Printf("  slot %d: its texels' mean %.1f, the lightmap's %.1f, %d texels differ\n",
+                       e->slot,
+                       own / static_cast<double>(drawn.size()),
+                       shown / static_cast<double>(drawn.size()),
+                       differ);
+        }
     }
 }
 

@@ -438,6 +438,8 @@ static bmodel_gpu_call_remap_t		bmodel_call_remap[MAX_BMODEL_DRAWS];
 // QVR BEGIN: qfov3, a flush's draws without the gather (R_BModelCallsOnePass): each call's indirect command,
 // in the cull's buffer (one instance) or in the commands made here for its instances (bmodel_onepass_cmds, uploaded)
 static bmodel_draw_indirect_t		bmodel_onepass_cmds[MAX_BMODEL_DRAWS];
+// seat-shared: the renderer's last flush, a debug count's (one GL context draws every seat)
+static int							bmodel_onepass_why; // why the last flush gathered: 1 a call of many instances on a culled command, 2 on one past gl_bmodel_cmds (questnight)
 static GLuint						bmodel_call_cmdbuf[MAX_BMODEL_DRAWS];
 static size_t						bmodel_call_cmdofs[MAX_BMODEL_DRAWS];
 // QVR END
@@ -595,6 +597,7 @@ static void R_FlushBModelCalls (void)
 
 	// QVR BEGIN: qfov3, no gather (no compute between the eye's draws)
 	onepass = R_BModelCallsOnePass (); // QVR: qfov3, no gather (no compute between the eye's draws)
+	VR_WorldArraysFlush (onepass ? 0 : bmodel_onepass_why ? bmodel_onepass_why : 3); // QVR: questnight, the gathers counted (vr_world_texarrays_report)
 	if (onepass)
 	{
 		cmdbuf = 0;

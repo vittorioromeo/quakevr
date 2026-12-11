@@ -333,6 +333,7 @@ static qboolean R_BModelCallsOnePass (void)
 	GLuint	buf = 0;
 	GLbyte	*ofs = NULL;
 
+	bmodel_onepass_why = 0;
 	if (gl_bindless_able || !VR_GLOnePass ())
 		return false;
 	for (i = 0; i < num_bmodel_calls; i++)
@@ -343,7 +344,10 @@ static qboolean R_BModelCallsOnePass (void)
 		if (bmodel_calls.bound.numinst[i] == 1)
 			continue;
 		if (culled || cmd < 0 || cmd >= gl_bmodel_cmds_count)
+		{
+			bmodel_onepass_why = culled ? 1 : 2; // (questnight: vr_world_texarrays_report counts each)
 			return false;
+		}
 		bmodel_onepass_cmds[n] = gl_bmodel_cmds[cmd];
 		bmodel_onepass_cmds[n].instanceCount = bmodel_onepass_cmds[n].count ? (GLuint) bmodel_calls.bound.numinst[i] : 0u;
 		bmodel_onepass_cmds[n].baseInstance = 0;

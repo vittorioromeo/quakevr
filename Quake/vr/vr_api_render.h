@@ -138,6 +138,7 @@ extern "C"
                               int*                      layer); // R_AddBModelCall: its set (-1: none) and layer
     void VR_WorldArraysBind(int set); // R_FlushBModelCalls: a set's four arrays on units 0, 1, 3, 11
     void VR_WorldArraysCount(int manydraws, int callsinmany, int alone, int bound); // ... its draws (vr_world_texarrays_report)
+    void  VR_WorldArraysFlush(int gathered); // ... a flush, and whether it ran the gather's compute (the same report)
     float VR_LightstyleLevel(int   style,
                              int   step,
                              int   next,

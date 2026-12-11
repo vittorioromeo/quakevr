@@ -18,8 +18,9 @@ def say(ok, what):
     print("%s: %s %s" % (label, "PASS" if ok else "FAIL", what))
 
 
-if len(shots) < 4:
-    say(False, "four screenshots taken (found %d in %s)" % (len(shots), shots_dir))
+need = 2 if sys.argv[4:5] == ["--floor"] else 4
+if len(shots) < need:
+    say(False, "%d screenshots taken (found %d in %s)" % (need, len(shots), shots_dir))
     sys.exit(0)
 
 
@@ -105,6 +106,22 @@ if len(sys.argv) > 4 and sys.argv[4] == "--pairs":
         img = np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
         half = img.shape[1] // 2
         judge_shape(os.path.basename(p), img[:, :half], img[:, half : 2 * half])
+    sys.exit(0)
+
+if len(sys.argv) > 4 and sys.argv[4] == "--floor":
+    # geomoddraw: the e2m1 floor case, its last two shots under r_lightmap 1 from one place (his view: the rocket into
+    # the floor at his feet): before the blast, then 600 frames after it settled. The crater's cell -- the box round the
+    # frame's middle and below it, where the blast's pieces lie from there -- as light as the floor it replaced was:
+    # its mean luminance against the same box's before. The "dark square": the map lights' shadows of the cell's own
+    # group of pieces fell on the pieces (x0.72 of before at 600 frames, darker with time). Too bright is wrong too (the bake's fill).
+    a, b = (left_eye(p) @ np.array([0.299, 0.587, 0.114], dtype=np.float32) for p in shots[-2:])
+    h, w = a.shape
+    box = (slice(int(h * 0.36), int(h * 0.84)), slice(int(w * 0.33), int(w * 0.67)))
+    ma, mb = float(a[box].mean()), float(b[box].mean())
+    ratio = mb / max(ma, 1.0)
+    print("%s: floor -- the crater's cell: before %.1f, after %.1f (x%.2f)" % (label, ma, mb, ratio))
+    say(ratio >= 0.85, "r_lightmap 1: the crater's cell no darker than the floor was (x%.2f; the dark square: x0.72)" % ratio)
+    say(ratio <= 1.25, "r_lightmap 1: the crater's cell no brighter than the floor was by a quarter (x%.2f)" % ratio)
     sys.exit(0)
 
 before, before_fb, after, after_fb = (stats(middle(p)) for p in shots)
