@@ -106,6 +106,15 @@ void seed(const qmodel_t*         world,
 [[nodiscard]] double groupShade(int group);
 // Texels `from` faded towards `to` by a/256, byte by byte, into `out` (n each): the relight's and the bake's fades.
 void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned a, unsigned* out);
+// lmcolour: the rectangle's texels as the world's shader reads them (GL_FillSurfaceLightmap's layout): a map of one
+// or two styles each style's RGB side by side, as the bake writes them (`light`); of three or four, three taps of
+// `w` luxels: the styles' red, green and blue, a style a byte. `light` and `out`: rectWidth x rectHeight, apart.
+// (Written as the bake has them, a map of 3+ styles drew its styles' colours as red, green and blue: rainbow squares.)
+void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out);
+// Whether a map of `maps` reads otherwise than the bake writes (3+ styles): drawnTexels needed.
+[[nodiscard]] bool drawnDiffers(const za::Vector<Map>& maps);
+// Style `st`'s RGB (0x00bbggrr) at luxel (i, k) of map `m` read from `drawn` (drawnTexels' layout), as the shader does.
+[[nodiscard]] unsigned drawnStyle(const Map& m, const unsigned* drawn, int i, int k, int st);
 
 // The bakes (the main thread; the listen server's world and the client's light).
 // Brush `id` baked (again): its faces and maps as they are now, `serial` handed back with the result (a stale one is

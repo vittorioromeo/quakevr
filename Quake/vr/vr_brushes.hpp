@@ -219,6 +219,14 @@ bool faceLight(int id, int face, double& mean, bool& baked);
 void rebakeIn(const glm::vec3& lo, const glm::vec3& hi);
 // Each brush, in id order.
 void forEach(za::FunctionRef<void(const Brush&)> f);
+// lmcolour: the slots' light as drawn (the lightmap's copy, read back as the shader reads it: a map of 3+ styles in
+// three channel taps) against each brush's own light, every style of every luxel; brushes written and settled (no
+// fade under way). `slots` checked, `maps3` maps of 3+ styles among them, `bad` maps drawn otherwise.
+struct SlotLightCheck
+{
+    int slots{0}, maps{0}, maps3{0}, bad{0};
+};
+SlotLightCheck checkSlotLight(bool print);
 
 // The carved world's replication (vr_geomod_net.cpp). While a journal is set, each brush made is added to `made` (as
 // made: its id in), each removed to `removed` (as it was), and the next made take `ids` in order (a remote client's

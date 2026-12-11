@@ -1299,6 +1299,20 @@ QVR_DEBUG_CMD void test_f()
         t.verdict(name);
         return;
     }
+    if (!strcmp(phase, "slotlight")) // lmcolour: [min3] the pieces' light drawn as baked (min3: maps of 3+ styles wanted)
+    {
+        const int                     min3 = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+        const brushes::SlotLightCheck c    = brushes::checkSlotLight(true);
+        Con_Printf("geomod: slotlight -- %d slots, %d maps (%d of 3+ styles), %d drawn otherwise\n",
+                   c.slots,
+                   c.maps,
+                   c.maps3,
+                   c.bad);
+        t.check(c.slots > 0 && c.maps3 >= min3, name, "pieces written and settled, enough maps of 3+ styles among them");
+        t.check(c.bad == 0, name, "every piece's light drawn as baked, every style (no map's styles read as colours)");
+        t.verdict(name);
+        return;
+    }
 
     if (!strcmp(phase, "aim"))
     {
