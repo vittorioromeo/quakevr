@@ -157,6 +157,12 @@ VR: Walk and run into a grunt with a sword held still at neck height: it may hit
 ## Survival Arena
 Load the scene (a fresh Survival Arena run from wave 1) and play three or four waves: expect each new wave to start without a hitch (no stall or frame drop as it spawns); say how it feels and anything to improve. {tags:vr,enemies,arena} {test:arena_run}
 Debug > Tools > Arena Wave Editor: build a wave with an armed grunt, dual axes, red armour and infected with shambler, save it, assign it to Normal and play from wave 1: the panel is readable, laser, stick scrolling and panel keys work. {tags:vr,enemies,arena,tools} {test:vrarena_calm}
+Grab a shooting grunt by the arm and yank it toward you: it staggers after your hand and falls over if you pull hard; it no longer stands rooted while you hold it {tags:vr,enemies} {test:raggrab_limbs}
+Grab a grunt's arm and let go at once (or barely move): it catches itself within about half a second and goes back to shooting; a small shove or pull as you let go makes it stagger a few steps {tags:vr,enemies} {test:raggrab_limbs}
+Grab a grunt below the knee with one hand or both and swing: you drag it off its feet and can throw it by the leg {tags:vr,enemies} {test:raggrab_limbs}
+Grab a grunt's torso or hips with both hands: lift it and throw it (into a pit or down stairs) {tags:vr,enemies} {test:raggrab_limbs}
+Grab a knight and a hell knight by the arm the same way as a grunt: they are heavier, lean less and catch themselves sooner; hold any of them too long and they still flail and break free {tags:vr,enemies} {test:raggrab_limbs}
+VR Settings > Gameplay > Hands On > Grab Limbs as Ragdolls off: grabbing grunts and enforcers works as before (they stand in your grip, judo throw and leg grab as before) {tags:vr,enemies} {test:raggrab_limbs}
 
 [13. VR: Multiplayer and splitscreen]
 ## With a second VR player
