@@ -55,7 +55,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 024193d84035614c: 768 keys, 71 IK stretch rows
+// pose_golden 32b9098b20f4215e: 769 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -131,31 +131,31 @@ constexpr ShippedRow shipped[] = {
     // grunt, a one-handed melee weapon, Overhead, follow-through
     {2142, {0.04f, -2.43f, -14.73f, 11.3f, -18.8f, -40.f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Diagonal, wind-up
-    {2150, {7.11f, -13.04f, 0.19f, 4.8f, 2.1f, 24.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.08f, -0.32f, -0.34f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2150, {7.11f, -13.04f, 0.19f, 4.8f, 2.1f, 24.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.08f, -0.32f, -0.34f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 1.f, 0.f}},
     // grunt, a one-handed melee weapon, Diagonal, blow
-    {2151, {1.88f, 1.76f, -2.75f, -5.f, -3.8f, 6.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.09f, -0.98f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2151, {5.14f, 1.78f, -2.78f, -5.f, -3.8f, 6.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.09f, -0.98f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Diagonal, follow-through
     {2152, {0.39f, 3.68f, -12.26f, -0.4f, -4.2f, -4.1f, 0.3f, -1.68f, -0.29f, 0.f, 0.f, 0.f, 0.81f, -0.5f, 0.31f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, wind-up
-    {2160, {9.94f, -12.14f, -4.43f, 53.9f, 89.8f, 13.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.74f, 0.33f, -1.15f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2160, {5.42f, -15.28f, -4.43f, 65.5f, 81.3f, 2.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.74f, 0.33f, -1.15f, 0.f, 0.f, 0.f, -3.9f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, blow
-    {2161, {0.91f, -0.25f, -8.23f, -7.8f, 8.6f, -3.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2161, {2.94f, 1.17f, -8.24f, -7.8f, 8.6f, -3.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, follow-through
-    {2162, {0.55f, 0.11f, -13.8f, -54.4f, 98.6f, 1.8f, -0.42f, 5.91f, -0.14f, 0.f, 0.f, 0.f, 0.55f, -0.83f, 0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2162, {0.55f, 5.f, -13.87f, -55.f, 99.f, 1.2f, -0.42f, 5.91f, -0.14f, 0.f, 0.f, 0.f, 0.55f, -0.83f, 0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, in-between
     {2163, {9.39f, -9.74f, -5.58f, 14.9f, 8.6f, -5.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.64f, 0.29f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.272f, 1.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, in-between
     {2164, {9.9f, -11.94f, -4.53f, 41.6f, 48.5f, 25.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.73f, 0.33f, -1.14f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.138f, 1.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, in-between
-    {2165, {0.67f, -0.08f, -12.f, -24.f, 17.f, 4.9f, -0.28f, 3.99f, -0.09f, 0.f, 0.f, 0.f, 0.37f, -0.56f, 0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.683f, 1.f, 0.f}},
+    {2165, {2.02f, 2.63f, -12.02f, -24.f, 17.f, 4.9f, -0.28f, 3.99f, -0.09f, 0.f, 0.f, 0.f, 0.37f, -0.56f, 0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.683f, 1.f, 0.f}},
     // grunt, a one-handed melee weapon, Horizontal, in-between
-    {2166, {0.56f, 0.07f, -13.7f, -42.2f, 55.6f, 2.6f, -0.41f, 5.79f, -0.14f, 0.f, 0.f, 0.f, 0.54f, -0.81f, 0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.853f, 1.f, 0.f}},
+    {2166, {0.55f, 3.96f, -13.72f, -42.2f, 55.6f, 2.6f, -0.41f, 5.79f, -0.14f, 0.f, 0.f, 0.f, 0.54f, -0.81f, 0.09f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.853f, 1.f, 0.f}},
     // grunt, a one-handed melee weapon, Backhand, wind-up
-    {2170, {2.05f, 4.67f, -3.55f, 8.1f, 9.7f, -17.2f, -9.79f, 3.67f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 15.4f, 0.f, 0.f}},
+    {2170, {1.14f, 5.63f, -3.55f, 3.f, 16.1f, -18.3f, -9.79f, 3.67f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 24.4f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Backhand, blow
-    {2171, {2.58f, -7.75f, -13.54f, 7.4f, 34.8f, 3.5f, 1.35f, 3.85f, -2.93f, 0.f, 0.f, 0.f, 0.21f, -0.97f, 0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2171, {5.44f, -7.71f, -13.56f, 6.8f, 19.6f, 4.4f, 1.35f, 3.85f, -2.93f, 0.f, 0.f, 0.f, -0.16f, -1.1f, -1.05f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Backhand, follow-through
-    {2172, {-2.46f, -10.94f, -24.85f, 18.5f, 17.9f, 27.3f, 0.f, -4.47f, 3.19f, 0.f, 0.f, 0.f, -0.62f, -0.77f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {2172, {-4.91f, -13.7f, -24.91f, 14.8f, 18.5f, 23.6f, 0.f, -4.47f, 3.19f, 0.f, 0.f, 0.f, -0.62f, -0.77f, -0.16f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a one-handed melee weapon, Shove, wind-up
     {2200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.11f, -2.77f, 12.34f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.53f, -0.06f, -0.34f, 8.f, -3.f, 0.f}},
     // grunt, a one-handed melee weapon, Shove, push
@@ -165,27 +165,27 @@ constexpr ShippedRow shipped[] = {
     // grunt, a two-handed melee weapon, Port Arms
     {3000, {8.07f, 6.34f, 10.58f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Ready
-    {3010, {3.29f, 12.83f, 13.04f, -20.4f, 0.f, 2.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {3010, {5.89f, 12.83f, 13.04f, -20.4f, 0.f, 2.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Run
     {3020, {-2.71f, 2.55f, 2.56f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Overhead, wind-up
-    {3140, {7.37f, -7.73f, -1.54f, 21.2f, 14.1f, -34.f, -6.18f, -4.03f, 32.08f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {3140, {7.37f, -7.73f, -1.54f, 21.2f, 14.1f, -34.f, -7.94f, -1.04f, 32.08f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Overhead, blow
     {3141, {3.46f, -9.05f, -27.86f, 27.9f, 50.5f, -2.4f, 12.21f, -11.02f, 0.88f, 0.f, 0.f, 0.f, 0.11f, -0.91f, -0.39f, 0.12f, 0.8f, -0.59f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Overhead, follow-through
     {3142, {-4.92f, -13.89f, -25.53f, 53.8f, 8.2f, -59.7f, 5.29f, -13.15f, -6.69f, 0.f, 0.f, 0.f, -0.66f, -0.58f, -0.48f, 0.f, 0.f, 0.f, -0.6f, -24.8f, -5.9f}},
     // grunt, a two-handed melee weapon, Diagonal, wind-up
-    {3150, {7.84f, -26.98f, -10.35f, 45.f, 0.f, 0.f, -5.56f, -24.23f, 18.53f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {3150, {7.84f, -26.98f, -10.35f, 45.f, 0.f, 0.f, -5.4f, -16.73f, 18.29f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Diagonal, blow
     {3151, {-2.42f, -0.43f, -23.35f, 52.6f, 28.9f, 26.f, 4.15f, -3.62f, 0.32f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 15.8f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Diagonal, follow-through
     {3152, {-8.54f, -7.89f, -13.77f, 46.3f, 36.1f, -26.1f, 2.18f, -0.79f, 0.54f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.6f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Horizontal, wind-up
-    {3160, {11.81f, -18.77f, -12.17f, 139.8f, 21.8f, -36.3f, -3.71f, -25.41f, 8.58f, 0.f, 0.f, 0.f, 0.63f, 1.29f, -0.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {3160, {11.81f, -18.77f, -12.17f, 139.8f, 21.8f, -36.3f, -1.74f, -15.71f, 11.49f, 0.f, 0.f, 0.f, 0.63f, 1.29f, -0.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Horizontal, blow
     {3161, {5.37f, -7.71f, -14.92f, 30.6f, 17.2f, -4.4f, 11.92f, -7.74f, 8.25f, 0.f, 0.f, 0.f, 0.38f, -0.86f, -0.34f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Horizontal, follow-through
-    {3162, {2.3f, -5.75f, -17.32f, 0.f, 118.8f, 0.f, 8.66f, 2.83f, 7.44f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f}},
+    {3162, {2.3f, -5.75f, -17.32f, 0.f, 118.8f, 0.f, 12.49f, 5.34f, 6.76f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 5.8f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Backhand, wind-up
     {3170, {0.38f, -5.09f, -11.32f, 51.8f, 27.1f, -13.5f, 6.07f, 2.88f, 5.76f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 13.3f, 0.f, 0.f}},
     // grunt, a two-handed melee weapon, Backhand, blow
@@ -515,9 +515,9 @@ constexpr ShippedRow shipped[] = {
     // enforcer, a one-handed melee weapon, Overhead, wind-up
     {102140, {-5.7f, -7.34f, 7.78f, 47.4f, -6.3f, -36.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Overhead, blow
-    {102141, {8.81f, 1.36f, -4.96f, 25.7f, -18.2f, -1.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.09f, -0.8f, 0.59f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {102141, {9.44f, -0.46f, -5.66f, 23.9f, -20.6f, -11.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.09f, -0.8f, 0.59f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Overhead, follow-through
-    {102142, {1.89f, -1.48f, -7.79f, 60.4f, -58.8f, -29.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.94f, -0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {102142, {3.7f, -4.67f, -8.36f, 47.9f, -72.f, -49.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.18f, -0.94f, -0.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Diagonal, wind-up
     {102150, {10.54f, -17.52f, 1.83f, 29.7f, 28.8f, 21.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -12.1f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Diagonal, blow
@@ -525,23 +525,23 @@ constexpr ShippedRow shipped[] = {
     // enforcer, a one-handed melee weapon, Diagonal, follow-through
     {102152, {4.59f, 6.38f, -8.87f, 23.4f, -6.8f, -29.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.16f, -0.91f, -0.37f, 0.f, 0.f, 0.f, 12.2f, 1.6f, 1.4f}},
     // enforcer, a one-handed melee weapon, Horizontal, wind-up
-    {102160, {5.12f, -12.77f, -6.03f, 75.7f, 83.3f, -13.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -13.3f, 0.f, 0.f}},
+    {102160, {1.89f, -16.88f, -6.17f, 111.1f, 61.f, -5.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -13.3f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Horizontal, blow
-    {102161, {2.31f, -0.06f, -7.4f, 9.3f, -1.3f, -13.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.13f, -0.87f, -0.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {102161, {5.97f, -1.17f, -7.48f, 9.3f, -1.3f, -13.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.13f, -0.87f, -0.48f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Horizontal, follow-through
-    {102162, {-6.45f, 4.27f, -13.24f, -39.8f, 88.1f, 18.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.35f, -0.67f, -0.66f, 0.f, 0.f, 0.f, 17.f, 0.f, 0.f}},
+    {102162, {-7.59f, 5.54f, -13.52f, -73.8f, 57.8f, 12.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.35f, -0.67f, -0.66f, 0.f, 0.f, 0.f, 17.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Horizontal, in-between
-    {102163, {14.01f, -2.52f, -6.71f, 12.3f, 22.9f, 24.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.83f, 1.3f, -0.02f, 0.f, 0.f, 0.f, 2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.263f, 1.f, 0.f}},
+    {102163, {14.97f, -11.77f, -6.7f, 22.8f, -4.5f, 24.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.83f, 1.3f, -0.02f, 0.f, 0.f, 0.f, 2.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.263f, 1.f, 0.f}},
     // enforcer, a one-handed melee weapon, Horizontal, in-between
-    {102164, {6.97f, -9.29f, -6.03f, 37.f, 44.5f, 31.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.57f, 0.1f, -0.64f, 0.f, 0.f, 0.f, -10.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.167f, 1.f, 0.f}},
+    {102164, {10.38f, -19.69f, -5.88f, 42.1f, 26.5f, 42.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.57f, 0.1f, -0.64f, 0.f, 0.f, 0.f, -10.4f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.167f, 1.f, 0.f}},
     // enforcer, a one-handed melee weapon, Horizontal, in-between
-    {102165, {-2.8f, 5.47f, -8.76f, 9.2f, 5.3f, 5.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.69f, -0.64f, 0.f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.767f, 1.f, 0.f}},
+    {102165, {-3.11f, 5.36f, -8.93f, -8.8f, 5.2f, 17.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.69f, -0.64f, 0.f, 0.f, 0.f, 3.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.767f, 1.f, 0.f}},
     // enforcer, a one-handed melee weapon, Backhand, wind-up
-    {102170, {2.2f, 6.84f, -9.95f, 7.8f, -17.f, -18.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, -0.29f, -0.91f, 0.f, 0.f, 0.f, 21.7f, 0.f, 0.f}},
+    {102170, {-2.71f, 11.17f, -10.15f, 21.5f, 25.6f, -15.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.02f, -0.29f, -0.91f, 0.f, 0.f, 0.f, 21.7f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Backhand, blow
-    {102171, {1.76f, -11.07f, -6.84f, 8.6f, 6.7f, -6.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.23f, -0.97f, -0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {102171, {4.04f, -10.72f, -12.62f, 42.7f, 8.4f, -4.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.23f, -0.97f, -0.06f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Backhand, follow-through
-    {102172, {-7.85f, -4.49f, -6.92f, 3.1f, -2.2f, -20.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.62f, -0.58f, 0.53f, 0.f, 0.f, 0.f, -11.2f, 0.f, 0.f}},
+    {102172, {-7.74f, -16.08f, -17.94f, 46.6f, -18.2f, -15.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.13f, 0.07f, -0.94f, 0.f, 0.f, 0.f, -11.2f, 0.f, 0.f}},
     // enforcer, a one-handed melee weapon, Shove, wind-up
     {102200, {-1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 2.f, 0.f, 6.6f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 8.f, -3.f, 0.f}},
     // enforcer, a one-handed melee weapon, Shove, push
@@ -747,15 +747,17 @@ constexpr ShippedRow shipped[] = {
     // knight, a one-handed melee weapon, Dazzle Shield
     {202050, {6.49f, -0.57f, -0.92f, -3.8f, 0.5f, 14.4f, -0.96f, -6.03f, -1.95f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, -0.03f, 0.53f, 0.f, 0.f, 0.f, 0.f, 0.15f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Overhead, wind-up
-    {202140, {5.84f, -4.57f, -0.07f, 11.1f, 15.5f, -1.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.998f, 1.f, 0.f}},
+    {202140, {5.67f, -7.35f, 4.11f, 17.2f, 15.6f, -0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.33f, -0.34f, -0.02f, 0.f, 0.f, 0.f, -0.9f, -12.3f, 3.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.998f, 1.f, 0.f}},
     // knight, a one-handed melee weapon, Overhead, blow
-    {202141, {7.9f, -0.26f, -13.8f, -1.8f, 7.4f, -5.f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.469f, 1.f, 0.f}},
+    {202141, {9.91f, -1.03f, -15.52f, -2.f, 11.7f, -4.9f, 2.78f, 0.f, 3.25f, 0.f, 0.f, 0.f, -0.17f, -0.94f, 0.29f, 0.09f, 0.14f, -0.02f, 0.f, 6.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.469f, 1.f, 0.f}},
     // knight, a one-handed melee weapon, Overhead, follow-through
-    {202142, {-2.4f, -4.75f, -13.13f, 16.8f, -44.1f, -28.7f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f}},
+    {202142, {0.85f, -9.71f, -15.55f, 12.4f, -46.f, -39.6f, 5.74f, 0.f, 5.54f, 0.f, 0.f, 0.f, -0.26f, -0.86f, -0.43f, 0.63f, 0.44f, -0.06f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Diagonal, wind-up
-    {202150, {6.51f, -13.36f, -2.7f, 7.3f, 13.4f, 24.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.32f, 0.37f, 0.27f, 0.f, 0.f, 0.f, -8.8f, 0.f, 0.f}},
+    {202150, {6.f, -22.09f, -2.61f, 17.5f, 11.2f, 25.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.03f, 0.14f, -0.53f, 0.f, 0.f, 0.f, -14.7f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Diagonal, blow
-    {202151, {2.04f, 2.94f, -11.29f, 13.8f, 1.6f, 14.7f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.09f, -0.98f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202151, {6.1f, 2.82f, -12.25f, 22.9f, 0.4f, 14.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.09f, -0.98f, -0.17f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // knight, a one-handed melee weapon, Diagonal, follow-through
+    {202152, {-3.92f, 5.57f, -11.47f, 0.f, 3.8f, 2.4f, 0.3f, -1.78f, -0.29f, 0.f, 0.f, 0.f, 0.81f, -0.5f, 0.31f, 0.f, 0.f, 0.f, 4.5f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Horizontal, wind-up
     {202160, {4.38f, -21.35f, -6.2f, 87.1f, 69.9f, 2.2f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.5f, 0.34f, -0.29f, 0.f, 0.f, 0.f, -21.8f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Horizontal, blow
@@ -767,11 +769,11 @@ constexpr ShippedRow shipped[] = {
     // knight, a one-handed melee weapon, Horizontal, in-between
     {202164, {5.09f, 0.25f, -11.89f, -20.9f, 18.3f, -24.7f, -0.35f, 5.22f, -0.12f, 0.f, 0.f, 0.f, 0.46f, -0.69f, 0.08f, 0.f, 0.f, 0.f, 7.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.74f, 1.f, 0.f}},
     // knight, a one-handed melee weapon, Backhand, wind-up
-    {202170, {4.67f, 0.5f, -7.77f, 3.8f, 9.f, -17.5f, -9.79f, 3.89f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202170, {2.41f, 1.77f, -6.23f, 13.8f, 20.2f, -17.9f, -9.79f, 3.89f, -4.63f, 0.f, 0.f, 0.f, 0.36f, -0.18f, -0.35f, 0.f, 0.f, 0.f, 8.1f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Backhand, blow
-    {202171, {1.73f, -9.4f, -7.62f, 8.4f, 30.5f, 25.4f, 1.35f, 4.08f, -2.93f, 0.f, 0.f, 0.f, 0.26f, -1.03f, -0.25f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202171, {4.9f, -9.91f, -11.1f, 13.7f, 29.3f, 26.9f, 1.35f, 4.08f, -2.93f, 0.f, 0.f, 0.f, 0.26f, -1.03f, -0.25f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Backhand, follow-through
-    {202172, {4.79f, -10.16f, -22.66f, 12.1f, 32.6f, 78.9f, 0.f, -4.74f, 3.19f, 0.f, 0.f, 0.f, -0.66f, -0.42f, -0.72f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {202172, {4.51f, -14.07f, -22.67f, 26.f, 23.8f, 57.1f, 0.f, -4.74f, 3.19f, 0.f, 0.f, 0.f, -0.66f, -0.42f, -0.72f, 0.f, 0.f, 0.f, -16.3f, 0.f, 0.f}},
     // knight, a one-handed melee weapon, Shove, push
     {202201, {-3.03f, -1.62f, -4.17f, 0.f, 0.f, 0.f, 14.2f, -2.35f, 14.71f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.55f, 0.37f, -0.12f, -37.6f, 10.f, 0.f}},
     // knight, a two-handed melee weapon, Port Arms

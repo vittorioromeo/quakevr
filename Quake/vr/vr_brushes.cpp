@@ -1794,7 +1794,7 @@ void writeNow(const za::Vector<Entry*>& list)
 
 // A brush made ready to be made (a swap's, its id `id` then): its model built, a slot taken (its light and slot
 // written by writeSlots over the frames); 0 when no slot is free (made the plain way then).
-[[nodiscard]] za::U32 stage(const Brush& b, int id)
+[[nodiscard]] za::U32 stage(const Brush& b, int id, Prebuilt* pre = nullptr)
 {
     QVR_CARVE_PERF(Create);
     const int slot = takeSlot();
@@ -1808,10 +1808,18 @@ void writeNow(const za::Vector<Entry*>& list)
     e->brush.rev           = b.rev > 0 ? b.rev : 1;
     e->staged              = true;
     e->slot                = slot;
-    e->built               = za::makeUnique<Built>();
-    build(&e->brush, *e->built, groupable(e->brush)); // (geomodfix: a world piece in world space, as rebuild's: its
-                                                      // group draws its slot's vertices at the origin)
-    e->revision = ++registry.stagedRevisions;         // (editSerial unchanged: nothing made yet)
+    if (pre && pre->built)
+    {
+        e->built   = za::UniquePtr<Built>{pre->built}; // (carvefast2: built on the pool, the same model)
+        pre->built = nullptr;
+    }
+    else
+    {
+        e->built = za::makeUnique<Built>();
+        build(&e->brush, *e->built, groupable(e->brush)); // (geomodfix: a world piece in world space, as rebuild's:
+                                                          // its group draws its slot's vertices at the origin)
+    }
+    e->revision = ++registry.stagedRevisions; // (editSerial unchanged: nothing made yet)
     e->dirty    = true;
     za::U32 key = ++registry.nextStagedKey;
     if (key == 0)
@@ -3214,6 +3222,64 @@ Swap::~Swap()
     swapDrop(*this);
 }
 
+Prebuilt::~Prebuilt()
+{
+    const za::UniquePtr<Built> gone{built};
+}
+
+Prebuilt& Prebuilt::operator=(Prebuilt&& o) noexcept
+{
+    if (this != &o)
+    {
+        const za::UniquePtr<Built> gone{built};
+        built   = o.built;
+        o.built = nullptr;
+    }
+    return *this;
+}
+
+void noteTexture(const char* name, TextureTable& t)
+{
+    if (!name || !name[0])
+    {
+        return;
+    }
+    for (const TextureTable::Item& it : t.items)
+    {
+        if (!q_strcasecmp(it.name, name))
+        {
+            return;
+        }
+    }
+    texture_t* tex = worldTexture(name);
+    if (tex && usableTexture(tex)) // (else the build's fallbacks: the main thread's)
+    {
+        TextureTable::Item it;
+        q_strlcpy(it.name, name, sizeof(it.name));
+        it.texture = tex;
+        t.items.pushBack(it);
+    }
+}
+
+void noteTextures(const Brush& b, TextureTable& t)
+{
+    for (const Face& f : b.faces)
+    {
+        noteTexture(f.texture, t);
+    }
+}
+
+Prebuilt prebuild(const Brush& b, const TextureTable& t)
+{
+    Prebuilt             p;
+    za::UniquePtr<Built> built = za::makeUnique<Built>();
+    if (buildPooled(b, *built, groupable(b), t))
+    {
+        p.built = built.release();
+    }
+    return p;
+}
+
 void swapDrop(Swap& s)
 {
     for (const za::U32 key : s.keys)
@@ -3287,7 +3353,7 @@ bool swapPrepare(Swap& s, double budgetMs)
     {
         if (s.ids[s.next])
         {
-            s.keys[s.next] = stage(s.made[s.next], s.ids[s.next]);
+            s.keys[s.next] = stage(s.made[s.next], s.ids[s.next], s.built.size() == s.made.size() ? &s.built[s.next] : nullptr);
         }
         ++s.next;
         if (s.next < s.made.size() && (Sys_DoubleTime() - t0) * 1000.0 >= budgetMs)

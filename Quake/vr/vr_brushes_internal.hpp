@@ -91,6 +91,9 @@ struct Built
 
 // Made from the brush (null: an empty model). `worldSpace`: its model space the world's (origin 0: a group's member).
 void build(const Brush* b, Built& out, bool worldSpace = false);
+// carvefast2: the same off the main thread: its textures from `table` only (brushes::noteTextures); false, `out`
+// empty: a face's texture is not in it (built on the main thread then).
+[[nodiscard]] bool buildPooled(const Brush& b, Built& out, bool worldSpace, const TextureTable& table);
 // geomodcap2: a group's model made from its members' (each built in world space): their planes, vertices, edges,
 // textures and surfaces one after another (texofs and used left to the group's draw commands), and each hull a tree of
 // axial splits over the members' bounds (grown by the hull's box) down to a few members a leaf, a leaf's members'

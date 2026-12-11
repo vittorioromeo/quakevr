@@ -539,6 +539,8 @@ void cutGather(const Carve& s, CutWork& w)
     // The chunks to work on, collected first (copies: the solve may run on the pool, the frames going on).
     w.chunks.clear();
     w.pieces.clear();
+    w.built.clear();
+    w.textures.items.clear();
     w.serial = brushes::editSerial();
     q_strlcpy(w.fallback, brushes::currentTexture(), sizeof(w.fallback));
     // (worldcells: the brushes in the cells the shape's box meets, in the registry's order: not every brush's
@@ -554,16 +556,21 @@ void cutGather(const Carve& s, CutWork& w)
         if (b && !geomod::isUncarvable(b->group) && brushes::bounds(*b, lo, hi) && reaches(s, lo, hi))
         {
             w.chunks.pushBack(*b);
+            // (carvefast2: its pieces' textures: its faces', and its inside's -- cutSolve's `tex`)
+            brushes::noteTextures(*b, w.textures);
+            brushes::noteTexture(geomod::insideTexture(b->faces.empty() ? w.fallback : b->faces[0].texture), w.textures);
         }
     }
 }
 
 jobs::Site cutSite{"deform cut"}; // seat-shared: a parallelFor site (vr_jobs_sites)
 
-void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w)
+void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild)
 {
     w.pieces.clear();
     w.pieces.resize(w.chunks.size());
+    w.built.clear();
+    w.built.resize(prebuild ? w.chunks.size() : 0);
     jobs::parallelFor(cutSite,
                       w.chunks.size(),
                       1,
@@ -578,6 +585,10 @@ void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w)
             for (brushes::Brush& p : w.pieces[k])
             {
                 p.group = chunk.group;
+                if (prebuild)
+                {
+                    w.built[k].pushBack(brushes::prebuild(p, w.textures));
+                }
             }
         }
     });
@@ -602,15 +613,22 @@ bool cutLists(CutWork& w)
     brushes::swapDrop(w.swap);
     w.swap.remove.clear();
     w.swap.made.clear();
+    w.swap.built.clear();
+    const bool pre = w.built.size() == w.chunks.size();
     for (za::SizeT k = 0; k < w.chunks.size(); ++k)
     {
-        for (brushes::Brush& p : w.pieces[k])
+        for (za::SizeT j = 0; j < w.pieces[k].size(); ++j)
         {
-            w.swap.made.pushBack(ZA_MOVE(p));
+            w.swap.made.pushBack(ZA_MOVE(w.pieces[k][j]));
+            if (pre && j < w.built[k].size())
+            {
+                w.swap.built.pushBack(ZA_MOVE(w.built[k][j]));
+            }
         }
         w.swap.remove.pushBack(w.chunks[k].id); // the chunk goes either way: contained (no pieces) or cut
     }
     w.pieces.clear();
+    w.built.clear();
     w.swapSet = true;
     if (brushes::count() - static_cast<int>(w.swap.remove.size()) + static_cast<int>(w.swap.made.size()) >
         brushes::capacity())
@@ -656,6 +674,7 @@ int cutCommit(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, 
     rec.cut(s, facets);
     w.swap.remove.clear();
     w.swap.made.clear();
+    w.swap.built.clear();
     w.swapSet = false;
     return cut;
 }
