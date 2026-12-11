@@ -182,7 +182,8 @@ void noteTextures(const Brush& b, TextureTable& t);  // (main thread)
 namespace detail
 {
 struct Built;
-}
+struct GroupsAhead;
+} // namespace detail
 class Prebuilt
 {
 public:
@@ -213,6 +214,10 @@ struct Swap
     za::U32             serial{0};
     int                 waited{0};
     double              waitFrom{0.0}; // (Sys_DoubleTime at its first wait: geomodcutpool)
+    // carvefast4: the models of the groups its commit changes, merged on the job pool while its pieces are prepared
+    // (owned; null: none, the commit merges them itself); aheadTried: asked for once its pieces were staged
+    detail::GroupsAhead* ahead{nullptr};
+    bool                 aheadTried{false};
     Swap() = default;
     ~Swap();
     Swap(const Swap&)            = delete;
@@ -226,6 +231,16 @@ bool swapPrepare(Swap& s, double budgetMs);
 int swapCommit(Swap& s);
 // What it prepared let go (a swap given up).
 void swapDrop(Swap& s);
+// carvefast4: the groups' models a swap's commit took ready-made from the pool (used), those it had to merge itself
+// though one was made ahead (missed: the group's parts were not the ones foreseen), and, while checking (aheadCheck:
+// a test's; each taken model also merged the plain way and compared), the ones that differed.
+struct AheadStats
+{
+    int used{0}, missed{0}, checked{0}, differed{0};
+    int bounds{0}, boundsDiffered{0}; // (checking: the installed pieces whose bounds were taken from their model)
+};
+[[nodiscard]] AheadStats aheadStats();
+void                     aheadCheck(bool on); // (also zeroes the stats)
 // The last create, change or removal undone (this map's, up to 64 back); false: nothing to undo. Said on the console.
 bool undo();
 // Changed (its model made again in place, its entity moved to it); false if there is no such brush or it can't be made.

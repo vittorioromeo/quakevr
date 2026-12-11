@@ -1980,7 +1980,7 @@ QVR_DEBUG_CMD void test_f()
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
-        strcmp(phase, "settle") && strcmp(phase, "startoff") && strcmp(phase, "blastview") &&
+        strcmp(phase, "ahead") && strcmp(phase, "settle") && strcmp(phase, "startoff") && strcmp(phase, "blastview") &&
         strcmp(phase, "inworld") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
@@ -2294,6 +2294,31 @@ QVR_DEBUG_CMD void test_f()
         {
             return; // (not done: again next frame, no verdict yet)
         }
+    }
+    else if (!strcmp(phase, "ahead"))
+    {
+        // carvefast4: the groups' models a swap's commit takes ready-made from the pool (brushes::aheadStats).
+        // `ahead on`: from here each one taken is also merged the plain way and compared; `ahead`: the counts since.
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "on"))
+        {
+            brushes::aheadCheck(true);
+            return; // (no verdict: the later `ahead` gives it)
+        }
+        const brushes::AheadStats a = brushes::aheadStats();
+        Con_Printf(
+            "geomodx: ahead -- %d group models taken from the pool, %d merged at the commit, %d checked, %d differed; "
+            "%d pieces' bounds from their models checked, %d differed\n",
+            a.used,
+            a.missed,
+            a.checked,
+            a.differed,
+            a.bounds,
+            a.boundsDiffered);
+        t.check(a.used > 0, name, "a commit took a group's model merged ahead");
+        t.check(a.checked == 0 || a.checked == a.used, name, "every one taken checked");
+        t.check(a.differed == 0, name, "each the same model as the plain merge");
+        t.check(a.boundsDiffered == 0, name, "each installed piece's bounds from its model the same as from its faces");
+        brushes::aheadCheck(false);
     }
     else if (!strcmp(phase, "sweep"))
     {

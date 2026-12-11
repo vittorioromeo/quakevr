@@ -2846,7 +2846,7 @@ void dirtyCarve(const glm::vec2& lo, const glm::vec2& hi)
 // A world piece (a runtime brush of the carved world: vr_geomod.hpp) made, changed (`b` its new shape) or removed (`b`
 // null): its old place's tiles and its new one's flagged. A hidden one (a crater's promote over frames) is only noted:
 // it is shown with its box, whose version flags its tiles (refreshCarve).
-void notePiece(int id, const brushes::Brush* b)
+void notePiece(int id, const brushes::Brush* b, const glm::vec3* knownLo = nullptr, const glm::vec3* knownHi = nullptr)
 {
     if (id <= 0)
     {
@@ -2870,7 +2870,12 @@ void notePiece(int id, const brushes::Brush* b)
         ++navState.carveGen;
     }
     glm::dvec3 lo, hi;
-    if (b && brushes::bounds(*b, lo, hi))
+    if (b && knownLo && knownHi)
+    {
+        lo = glm::dvec3{*knownLo}; // (carvefast4: its model's: the floats the faces' bounds round to)
+        hi = glm::dvec3{*knownHi};
+    }
+    if (b && ((knownLo && knownHi) || brushes::bounds(*b, lo, hi)))
     {
         pb[i] = glm::vec4{lo.x, lo.y, hi.x, hi.y};
         if (!brushes::hidden(id))
@@ -4349,7 +4354,7 @@ void init()
 // when it is removed. Its mark's tiles are flagged -- the class's next batch rebuilds them, or gives them back as they
 // were when no obstacle reaches them -- so a carve's hole opens the mesh and a chunk put back closes it. The mesh never
 // holds the brush itself (its model is not the world's): the obstacle's cut is the whole of it.
-void addBrushObstacle(const brushes::Brush& b)
+void addBrushObstacle(const brushes::Brush& b, const glm::vec3* lo, const glm::vec3* hi)
 {
     if (b.id <= 0)
     {
@@ -4359,7 +4364,7 @@ void addBrushObstacle(const brushes::Brush& b)
     // they reach are built again from the carved world, geomodnav.)
     if (geomod::isWorldPiece(b.group))
     {
-        notePiece(b.id, &b);
+        notePiece(b.id, &b, lo, hi);
         return;
     }
     Obstacle o;

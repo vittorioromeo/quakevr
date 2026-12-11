@@ -99,7 +99,17 @@ void build(const Brush* b, Built& out, bool worldSpace = false);
 // axial splits over the members' bounds (grown by the hull's box) down to a few members a leaf, a leaf's members'
 // chains in turn (a member's outside leading into the next one's: the leaf's solid is their union). No nodes (hull 0's
 // clipnodes do its traces), no clip planes (clipBox walks the members).
-void               merge(const za::Vector<const Built*>& parts, Built& out); // (hull 0's clipnodes only: geomoddraw)
+void merge(const za::Vector<const Built*>& parts, Built& out); // (hull 0's clipnodes only: geomoddraw)
+// carvefast4: merge in its two halves, so a swap's commit finds its groups' models made (the job pool's, while the
+// swap's pieces are prepared). mergeBody: all but the surfaces (any thread: it reads only what a Built never changes
+// once built -- not its surfaces, whose vbo_firstvert the upload writes); mergeSurfaces: the surfaces as they are now
+// (the main thread's, at the commit). merge is the two in turn: the same model either way.
+struct MergeLinks
+{
+    za::Vector<int> planeBase, surfedgeBase, texinfoBase; // each part's first plane, surfedge and texinfo in the model
+};
+void               mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& links);
+void               mergeSurfaces(const za::Vector<const Built*>& parts, Built& out, const MergeLinks& links);
 void               apply(qmodel_t* mod, Built* b, int sortId);
 bool               parseVec(int first, glm::dvec3& v);
 [[nodiscard]] bool serverReady();

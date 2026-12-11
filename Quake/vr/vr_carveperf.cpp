@@ -42,7 +42,7 @@ State state; // seat-shared: the host's frames (one host)
 // carvefast: a window's sums (`vr_geomod_perf reset` to `vr_geomod_perf sum`): every frame with carve work folded in
 // when the next one begins; the pool's time summed as its jobs end.
 constexpr const char* poolNames[static_cast<int>(Pool::Count)] =
-    {"promote", "merge", "cut", "layout", "bake", "relight", "hull", "box3d"};
+    {"promote", "merge", "cut", "layout", "bake", "relight", "hull", "box3d", "group"};
 struct Window
 {
     double             sum[static_cast<int>(Step::Count)]{};
@@ -51,6 +51,7 @@ struct Window
     za::Vector<float>  cpus;   // and that frame's own CPU time (the profiler's), where kept
     unsigned long long foldedSerial{0};
     unsigned long long sinceSerial{0};
+    Frame worstFrame{}; // carvefast4: the carve frame with the most work (its steps: what a worst frame is)
 };
 Window              window;                                     // seat-shared: the host's
 za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
@@ -71,6 +72,10 @@ void fold(const Frame& f)
         window.worst[i] = za::max(window.worst[i], f.ms[i]);
     }
     window.totals.pushBack(static_cast<float>(f.totalMs));
+    if (f.totalMs > window.worstFrame.totalMs)
+    {
+        window.worstFrame = f;
+    }
     const double cpu = frameCpuMs(f.serial);
     if (cpu >= 0.0)
     {
@@ -163,6 +168,14 @@ void windowSum(const char* label)
         if (window.sum[i] > 0.0)
         {
             Con_Printf(" %s %.2f/%.2f", names[i], window.sum[i], window.worst[i]);
+        }
+    }
+    Con_Printf("\ncarveperf_worst %s (the worst carve frame's steps, ms):", label);
+    for (int i = 0; i < static_cast<int>(Step::Count); ++i)
+    {
+        if (window.worstFrame.ms[i] >= 0.005)
+        {
+            Con_Printf(" %s %.2f", names[i], window.worstFrame.ms[i]);
         }
     }
     Con_Printf("\ncarveperf_pool %s (ms/calls):", label);
