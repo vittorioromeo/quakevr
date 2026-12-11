@@ -634,6 +634,8 @@
     return {
         row(opt::vr_climb_min_height),
         row(opt::vr_climb_fling),
+        row(opt::vr_climb_momentum),
+        row(opt::vr_climb_push),
         row(opt::vr_climb_blast_letgo),
         row(opt::vr_climb_leniency),
         row(opt::vr_climb_leniency_air),

@@ -18,6 +18,7 @@
 #include "../vr/vr_axestick.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/tunables/vr_tunables_embed.hpp"
+#include "../vr/cvars/vr_cvars_embed.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "../vr/vr_mem.hpp"
@@ -434,6 +435,17 @@ bool collapseUnder (const Ent e, const Ent m, const glm::vec3 xDir, const float 
 		return false;
 	collapsePush (m, way, momentum);
 	return true;
+}
+
+// meleedisarm (MELEE_AUDIT_1211.md part 2): the arm's-reach let-go of a hand that took the blade at `takenAt` (its stick)
+// gives the blade back to the hand rather than leaving it in the body when it comes within vr_embed_followthrough_time
+// of the stick (vr_embed_keepblade 1): that is the blow's follow-through carrying the hand on, or the struck body
+// staggering off, not the player leaving it there. Later (walking away from it) it still lets go, as before.
+bool followThrough (const float takenAt)
+{
+	QCPP_VM ();
+	const float window = qvr::vr_embed_followthrough_time.value;
+	return qvr::vr_embed_keepblade.value != 0.0f && window > 0.0f && G->time - takenAt <= window;
 }
 } // namespace
 
@@ -3015,6 +3027,11 @@ float VR_Embed_HoldThink ()
 	}
 	if ((t0 && t1) && E (p)->vr_embed_armgap.x > (E (e)->vr_hold_gapoff + letgo))
 	{
+		if (followThrough (E (e)->vr_hold_gapat.x)) // meleedisarm: the follow-through brings it out into the hand
+		{
+			qc::VR_Embed_Free (Ent (e), Str::engine ("the follow-through pulled the arm past its reach"));
+			return G->TRUE_;
+		}
 		// VR_Embed_Say(VR_Embed_Why("the arm can't reach the hand on it: it lets go", p.vr_embed_armgap_x - e.vr_hold_gapoff, letgo, "cm"));
 		qc::VR_Embed_Say (Str (QI (
 		    qc::VR_Embed_Why (qstr::the_arm_can_t_reach_the, E (p)->vr_embed_armgap.x - E (e)->vr_hold_gapoff, letgo, qstr::cm)
@@ -3037,6 +3054,11 @@ float VR_Embed_HoldThink ()
 	}
 	if (t0 && t1)
 	{
+		if (followThrough (E (e)->vr_hold_gapat.y)) // meleedisarm: as the off hand's above
+		{
+			qc::VR_Embed_Free (Ent (e), Str::engine ("the follow-through pulled the arm past its reach"));
+			return G->TRUE_;
+		}
 		// VR_Embed_Say(VR_Embed_Why("the arm can't reach the hand on it: it lets go", p.vr_embed_armgap_y - e.vr_hold_gapmain, letgo, "cm"));
 		qc::VR_Embed_Say (Str (QI (
 		    qc::VR_Embed_Why (qstr::the_arm_can_t_reach_the, E (p)->vr_embed_armgap.y - E (e)->vr_hold_gapmain, letgo, qstr::cm)

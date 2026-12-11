@@ -64,7 +64,7 @@ inline constexpr Tunable vr_monster_lean_react{"vr_monster_lean_react", "0.4", t
 inline constexpr Tunable vr_magholster_float_still{"vr_magholster_float_still", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_magholster_float_still_time{"vr_magholster_float_still_time", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3604]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3619]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_mirror_unfocused_hz = tunables[40];
 inline constexpr Tunable& vr_melee_carried_blade_stab = tunables[108];
 inline constexpr Tunable& vr_maps_fetch = tunables[149];
@@ -108,17 +108,17 @@ inline constexpr Tunable& vr_model_light_slime = tunables[1830];
 inline constexpr Tunable& vr_model_light_slime_range = tunables[1831];
 inline constexpr Tunable& vr_model_light_teleport = tunables[1832];
 inline constexpr Tunable& vr_model_light_teleport_range = tunables[1833];
-inline constexpr Tunable& vr_melee_body_speed = tunables[2937];
-inline constexpr Tunable& vr_melee_body_damage = tunables[2938];
-inline constexpr Tunable& vr_melee_body_min_part = tunables[2939];
-inline constexpr Tunable& vr_melee_momentum_floor = tunables[2940];
-inline constexpr Tunable& vr_menu_render_scale = tunables[3095];
-inline constexpr Tunable& vr_menu_native = tunables[3096];
-inline constexpr Tunable& vr_monster_lean = tunables[3136];
-inline constexpr Tunable& vr_monster_lean_spread = tunables[3137];
-inline constexpr Tunable& vr_monster_lean_react = tunables[3138];
-inline constexpr Tunable& vr_magholster_float_still = tunables[3576];
-inline constexpr Tunable& vr_magholster_float_still_time = tunables[3577];
+inline constexpr Tunable& vr_melee_body_speed = tunables[2939];
+inline constexpr Tunable& vr_melee_body_damage = tunables[2940];
+inline constexpr Tunable& vr_melee_body_min_part = tunables[2941];
+inline constexpr Tunable& vr_melee_momentum_floor = tunables[2942];
+inline constexpr Tunable& vr_menu_render_scale = tunables[3098];
+inline constexpr Tunable& vr_menu_native = tunables[3099];
+inline constexpr Tunable& vr_monster_lean = tunables[3139];
+inline constexpr Tunable& vr_monster_lean_spread = tunables[3140];
+inline constexpr Tunable& vr_monster_lean_react = tunables[3141];
+inline constexpr Tunable& vr_magholster_float_still = tunables[3579];
+inline constexpr Tunable& vr_magholster_float_still_time = tunables[3580];
 #endif
 
 } // namespace qvr

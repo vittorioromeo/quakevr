@@ -3256,6 +3256,8 @@ QVR_TUNABLE(vr_embed_sag_most, "18") // degrees at most it sags
 QVR_TUNABLE(vr_embed_stab_speed, "2.5") // m/s the hand must drive a held sword or pointed blade at (a stab's own need is 2.4)
 QVR_TUNABLE(vr_embed_stab_angle, "90") // degrees at most between the way its tip goes and the blade's line
 QVR_TUNABLE(vr_embed_stab_tip, "100") // % of the blade from its tip that may be what strikes first
+QVR_TUNABLE(vr_embed_stab_along, "0.7") // meleedisarm (vr_embed_keepblade 1): least share of the tip's speed along the blade for a tip blow to be a stab (VR_MELEE_STAB_ALONG's 0.4 when off)
+QVR_TUNABLE(vr_embed_stab_thrust, "0.6") // meleedisarm: least share of the tip's speed that the hand (the grip) drives along the blade for a stab: a thrust drives both, a slash swings the tip round the hand; 0 no check
 QVR_TUNABLE(vr_embed_sword_depth_min, "30") // % of the blade in at the least speed
 QVR_TUNABLE(vr_embed_sword_depth_max, "80") // % of the blade in at vr_embed_sword_depth_speed
 QVR_TUNABLE(vr_embed_sword_depth_speed, "7") // m/s
@@ -3368,6 +3370,7 @@ QVR_TUNABLE(vr_embed_ragdoll_smooth_max_deg, "6") // degrees the smoothed blade 
 QVR_TUNABLE(vr_embed_arm_stretch, "1.3") // how far the arm may stretch to a hand held on a blade in a body (vr_body_arm_stretch elsewhere; eased back)
 QVR_TUNABLE(vr_embed_arm_stretch_ease, "0.2") // s it takes to come in and to go back to normal
 QVR_TUNABLE(vr_embed_arm_letgo, "1") // cm past that stretch the drawn hand may be off its arm before the hand lets go of the blade
+QVR_TUNABLE(vr_embed_followthrough_time, "1") // meleedisarm (vr_embed_keepblade 1): s after a blade sticks in which that let-go (the follow-through, the body staggering off) brings it out into the hand rather than leaving it in the body; 0 never
 QVR_TUNABLE(vr_embed_handle_free, "1") // 1: a handle stuck in the body's model is turned out of it about the wound (checked 4 times a second), so a hand can take it
 QVR_TUNABLE(vr_embed_tether_far, "10") // cm further from a dead body's wound than the hand held it, for that body to count: dragging it
 QVR_TUNABLE(vr_drips_rate, "3") // water drops a second off a soaked thing out of its liquid (a monster's size; times the wetness on vr_drips_curve)
@@ -4037,3 +4040,18 @@ QVR_TUNABLE(vr_promote_extreme_easy, "0.35")
 QVR_TUNABLE(vr_promote_extreme_normal, "0.45")
 QVR_TUNABLE(vr_promote_extreme_hard, "0.55")
 QVR_TUNABLE(vr_promote_extreme_nightmare, "0.65")
+
+// Movement > Climbing: Momentum and Push (climbmomentum, a player's note 2026-12-11: "pulling yourself up doesn't
+// transfer momentum"; "stick weapon-filled hands out over a ledge and launch up"; vr_climb_momentum, vr_climb_push)
+QVR_TUNABLE(vr_climbfling_window, "0.15") // seconds: letting go of a ledge keeps the body's fastest pull up within this long before (its peak: a pull slowing as the hands open still flings at its speed)
+QVR_TUNABLE(vr_climbfling_scale, "1") // that pull's share kept sideways and down (1: the body's own speed)
+QVR_TUNABLE(vr_climbfling_up, "2") // and its share kept up (a sling: more than the body speed; 2 of a 4 m/s pull flings about 210 units/s, 27 units up)
+QVR_TUNABLE(vr_climbfling_max_up, "300") // units/s: the fling up at most (a jump's 270; the old fling's 150)
+QVR_TUNABLE(vr_climbfling_max, "360") // units/s: the fling at most, all ways (the old fling's 200)
+QVR_TUNABLE(vr_climbpush_speed, "0.3") // m/s: a hand (or its weapon) coming down at least this fast onto a ledge's top, or the water's edge, pushes on it (slower: resting on it does nothing)
+QVR_TUNABLE(vr_climbpush_low, "36") // units: a top pushed on is at most this far under the eyes (the waist's height; lower, the arms can't lift him)
+QVR_TUNABLE(vr_climbpush_high, "2") // units: and at most this far over them (higher: no push down, only a grip)
+QVR_TUNABLE(vr_climbpush_reach, "6") // units: a pushing hand finds the top this much further than a grip does (Grab Leniency's reach and this: a weapon held over it by its own shape)
+QVR_TUNABLE(vr_climbpush_lift, "3") // units: the hand (the controller) risen this far over the top it pushes on lets go of it
+QVR_TUNABLE(vr_climbpush_items, "3") // what a pushing hand may hold: 1 nothing, 2 a weapon, 4 anything else (a carried thing, a force grab), added up
+QVR_TUNABLE(vr_climbpush_water_touch, "6") // units: swimming, a hand at most this far over the edge's top (or in it) pushes on it to climb out

@@ -3587,6 +3587,55 @@ material and multipliers related to destruction."
   geomodx 26/0, geomodsave 37/0, geomodrender 29/0, mp_geomod* 30+16+10+7+11 /0, targeted run_baseline 131 cases (agrunt_276
   failed once: the known batched flake), ship_relcheck passed. menu_paths.txt regenerated. Flat screenshot:
   qvr-kit/scratch/texmarksmat_menu.png.
+
+## piececost: where a carved map's steady frame goes; a texture's brush call made once a draw (branch agent/piececost, 2026-12-11)
+
+- **The finding behind the brief was mostly not the pieces.** geomodsimplify's "steady CPU 2.80 ms after 30 rockets
+  against 1.02 ms clean" is the soak's own number: `soakcheck`'s last 60 frames, 0.8 s of game time after the last
+  carve. Measured with vr_profile in windows after the soak (fixed frames, LTO), the frame then still holds the
+  blasts' aftermath, and it decays over about 8 s (2.6 -> 2.5 -> 2.1 -> 2.0 -> 1.8 -> 1.6 ms, then flat at about 1.65):
+  - lying dust particles (both eyes), the gibs' and rubble's models (alias, translucent alias), rubble's Box3D bodies
+    settling (box3d step, water and hits), the client's parse of their updates, gore decals.
+  - The world relight was already done by then (`vr_brush_bake_world_info`: 0 queued, 0 fading).
+- **Taken apart, 1200 frames after a 900-frame settle**, standing at geomodx's view 0, three rounds each, medians:
+
+| scene | frame CPU (ms) | of it |
+|---|---|---|
+| clean e1m1 | 1.33 | |
+| 30 rockets, carving off (`vr_geomod 0`) | 1.56 | +0.23: the monsters the rockets woke (stealth, quakec, ropes, Box3D corpses) |
+| 30 rockets, carving on (383 pieces) | 1.86 | +0.30 over carving off: world+brush 0.1 (both eyes), the grass bend map 0.04, the opened PVS (armed grunts' arms, send entities 0.05), noise |
+| + 9 drill bores (987 pieces) | 1.61 | at another view; at the same view as the soak it is the soak's within noise |
+
+  - So the carved world's own steady CPU is 0.1-0.3 ms, about a third of it the brush draw calls of the group
+    models; it does not grow with the piece count (bores' 987 pieces: the same as the soak's 383 at one view).
+  - VTune (user-mode sampling, the profiled window only, `vr_profiler_collect`): the main thread's CPU time grew
+    0.41 ms soak against clean; R_AddBModelCall +0.07 of it (VR_RetroCall's override lookup with a string compare,
+    R_BModelTextures' ext/normal map lookups), the grass bend map's drawCircle +0.04 (rubble props re-splatted at each
+    REFRESH, as designed), group thinks (VR_AG_PropThink) +0.03.
+  - GPU: +0.1 ms soak against carving off; the world's hole discard is already a hashed lookup.
+- **The fix (r_world.c `R_BModelCallCache`):** a texture's call data (its maps, the external maps' numbers and flags,
+  its detail, whether retro leaves it plain) is made once per R_DrawBrushModels_Real / water draw and reused by every
+  call of that texture in it. Each carved group is a model of its own, so before each group's textures were looked
+  up again in every pass (depth pre-pass and shading, each split by relief: 4 times a texture an eye). The retro set
+  is still asked of VR_RetroCall per call for a texture that is a liquid or overridden (`VR_RetroTexturePlain`, the
+  rest need only their size). Both the bindless and the bound (GLES) path. No setting: strictly the same output.
+  - Proof of the same output: a temporary build compared every call's cached data with the uncached one: 3 932 160
+    calls (the soaked map, 1500 frames), 0 differ. Screenshots A/B differ only as A/A and B/B do (the scene's own
+    run-to-run noise: 18-5161 pixels, max 3-18 of 255).
+- **A/B** (ThinLTO, exclusive, the PC timing lock, A = origin/next dcee1c4643, B = this; A,B,B,A,A,B,B,A, 4 runs each;
+  medians; scratch/pc_ab.sh): world+brush CPU both eyes, soak 0.050 -> 0.033 ms, bores 0.060 -> 0.035 ms (every run
+  lower); the clean map 0.016 / 0.018 (unchanged); frame CPU clean 1.14 / 1.12, soak 1.57 / 1.48, bores 1.68 / 1.43
+  (A had outliers: the frame gain is within the machine's noise, the honest gain is world+brush's 0.02-0.03 ms).
+  The soak's own 60-frame "steady" stays 2.8 / 2.9 (it is the aftermath above).
+- **Quest estimate:** not run on the headset. The bound path runs the same cache; its CPU is 3-4x the PC's, so about
+  0.06-0.1 ms a frame on a destroyed e1m1. The Quest's carved-world cost was its draws (geomodbatch fixed those).
+- **Test aids (scratch, not committed):** chaincap_next `scratch/pc_prof.sh` (clean/soak0/soak/bore scenes, the profile
+  window), `pc_decay.sh` (the aftermath's windows), `pc_median.py`, `vt_prof.py` + `vt_diff.py` (VTune over the
+  profiled window only, via `vr_profiler_collect`).
+- **Left / leads:** the aftermath (dust lying, gibs, rubble settling) is the 1-2 ms the soak's check sees; the grass
+  bend map's still-rubble refresh (0.04 ms); the opened PVS costs what the rooms behind it cost.
+- **Kit bug (not fixed here):** run.ps1's `AuthorGame` matches `quakevr-iw\Windows`, but his game now runs from
+  `quakevr-iw\build\win-release`: timing runs no longer wait for his game and other runs are not low-impact beside it.
 ## insidesgrunge: the craters' wall insides darker, grungier, with deep relief of their own (branch agent/insidesgrunge, 2026-12-11)
 
 His words: the insides "are all too bright and clean, I would like them to be darker, grungier, with stronger reliefs
@@ -3689,6 +3738,146 @@ down while swimming you see them under your chest, not on the drawn hips. The au
 is not done; it can be added if that looks wrong in the headset. scratch/swimpouch_side.png: third
 person, swimming level, on (the guns and pouch under the chest, off the tilted trunk) | off (on the drawn
 hips, behind the real ones).
+
+## climbmomentum: climbing keeps your momentum; hands and weapons push up onto ledges and out of the water (branch agent/climbmomentum, 2026-12-11)
+
+A player's feedback (2026-12-11): out of water or up a ledge you have to grab it exactly or the hands pass through;
+pulling yourself up carries no momentum (Boneworks lets you sling yourself up and over); he wants to put weapon-filled
+hands out over a ledge and launch up. Two fixes, each behind its own switch (both on by default, Options > Climbing and
+Debug > Tests > Climbing):
+
+**How it was (step 0).** Only a pressed grip with an empty hand takes a hold (vr_climb.cpp `takeTry`, which runs in
+single player's frame, on the server for a remote client's moves, and in his replay). While holding, the body follows the
+hands' pull (pmove's hang). A mantle starts once a hand has pulled 8 units and the head is Mantle Height over the top. It
+ends with the velocity zeroed. A release mid-pull (`fallFlung`) flung the body by the hands' throw estimate
+(`-throwVel x Ledge Fling`), capped at 150 units/s up and 200 overall: a hard pull let go gave 126 up and rose 9 units.
+Out of the water (pmove `waterClimbHand`) also needed the grip, an empty hand pulled down at 0.3 m/s or more over a top.
+Without a grip, a hand or weapon on a top is only drawn out of it (handpose's wall push; an empty hand reaching over a
+lip not even that). Nothing pushes the body.
+
+**Climbing Momentum (`vr_climb_momentum`, rule).** Each frame of a hang keeps the body's place. A release flings the body
+by its own fastest pull up within `vr_climbfling_window` (0.15 s) before the release, rather than the hands' throw
+estimate, so a pull slowing as the hands open still flings at its speed. Up is kept
+`vr_climbfling_up` (2x), sideways and down `vr_climbfling_scale` (1x), all times Ledge Fling. It is capped at
+`vr_climbfling_max_up` (300) and `vr_climbfling_max` (360). Ropes, poles and flat-screen play keep their own fling.
+Off: the old fling, its 150/200 caps unchanged.
+
+**Push Up onto Ledges (`vr_climb_push`, rule).** A hand coming down at `vr_climbpush_speed` (0.3 m/s) or faster onto a
+ledge's top (a ledge-map lip, found `vr_climbpush_reach` units further than a grip finds one) takes a hold there without
+the grip, provided:
+- the controller is over the top, at or in it, or what the hand holds is stopped on it (the drawn hand held up);
+- the top is no more than `vr_climbpush_low` (36) under the eyes and no more than `vr_climbpush_high` (2) over them;
+- the hand holds what `vr_climbpush_items` lets push (1 nothing, 2 a weapon, 4 anything else; 3 by default).
+From then on it is a hang as any: pushing down lifts the body, and the usual mantle takes him over once high enough. The
+hold (`Grip::support`, `pmove::HangGrip::support`) lets go once the controller rises `vr_climbpush_lift` (3) units over
+where it was on the top. Pressing the grip on it with an empty hand turns it into a gripped hold. The QC keeps seeing the
+grip (a weapon's hand may hold it), and a weapon's hand is not drawn on the hold (the stat's serial bit 32).
+Swimming, the push is the water climb's: `waterClimbHand` also lifts a hand of `pushHands` pushed down at the push speed
+onto the edge's top, the top found from `vr_climbpush_water_touch` (6) units over the hand. Multiplayer: the take, the
+let-go and the water climb run in the moves as before. The take block's byte carries the push hands (bits 5-6), and the
+hang block's byte has bit 7 for a push's hold, then which hands' and how high each lets go.
+
+**How to A/B, and what each knob does.**
+- Momentum: Debug > Tests > Climbing > Ledge Too High to Push (vrmantle's 96 block). Grab its lip, pull down hard and let
+  go mid-pull, with Climbing Momentum on, then off. `vr_climb_debug 1` prints `flung at` and `fling apex`.
+  - Window: how far back the peak is looked for. Longer forgives a late release; too long keeps a pull you already
+    stopped.
+  - Up Share: the sling. Higher launches higher.
+  - Sideways Share: drift along the pull.
+  - Most Up / Most: the caps.
+- Push: Debug > Tests > Climbing > Chest-High Ledge (Push Up). Reach over its top with the gun or an empty hand and push
+  down, on, then off.
+  - Hand Speed Down: how deliberate the push must be. Lower lets a hand resting on a table take hold.
+  - Lowest Top / Highest Top: which ledges count as chest high.
+  - Reach: how far over the top a weapon may hold the hand.
+  - Lift Off: how far the hand must rise to let go.
+  - What Hands May Hold: e.g. 1 for empty hands only.
+  - Water Edge Touch: how near the edge a swimming hand must be.
+
+**Numbers** (`climbmomentum_test.sh`, fixed frames).
+- Pull-and-release on e1m1's ledge (both hands, 0.6 m in 0.15 s, released at the pull's end, 10 units back from the face:
+  no mantle): on, flung 252 up, apex 37.9 units over the release; off, 126 up, apex 9.0.
+- vrmantle's 48-high block (chest high), the same push-down play:
+  - on: both hands (main holding the shotgun) or the shotgun hand alone take the push and mantle, over the top 0.61 s
+    after the hands reach it;
+  - off: nothing, the hands go into the top;
+  - the old gripped climb with the same motion: over 0.68 s after the press.
+- The 96 block takes no push.
+- The start map's pool: the shotgun hand pushed down on the edge, no grip, climbs out (on: "climbed out by hand", the
+  top 34.8 over the feet, rising 256); off: no.
+
+**Step 3 (hands blocked by ledge tops): not built.** With the push a hand that comes down onto a top at 0.3 m/s or more
+takes hold there and is drawn on it, so the pass-through is gone exactly where it mattered. A hand lowered more slowly,
+or one reaching over a lip, still goes into the top (handpose `reachedOver`, vr_hand_over_ledge). Blocking those too is
+a client-side drawn-hand change with no gameplay effect. Left for his A/B.
+
+**Tests.** `bash Misc/quakevr/climb/climbmomentum_test.sh <agent> [case ...]` (the cases above, each on and off:
+10/0). Also passing: flush_mantle_test, prop_climb_test, tunables_test, mp_predict 31/0 (the take, hang and water
+climb replayed), menu paths regenerated (0 missing). modladder's AD flat ladder "down from its top" and climbhands'
+case 3 (flat, the spear onto a rope: 5.5 units a frame against 4) fail the same before and after the merge. Neither
+is pushed to (flat play never pushes or uses the new fling). Not checked against an origin/next build.
+
+## meleedisarm: a slash never leaves the sword in a body; a follow-through gives a stuck blade back (branch agent/meleedisarm, 2026-12-11)
+
+A player's feedback (MELEE_AUDIT_1211.md, part 2): a slashed weapon lodged in the enemy and was yanked out of the
+hand. Two causes, two fixes, one switch: **`vr_embed_keepblade`** (Slashes Never Lodge; default 1, 0 is the old
+behaviour exactly). Rows: Options > Gameplay (Hands On), Advanced Settings > Combat > Embedded Blades, and Debug > Tests (with the
+"Log Armed Swings" rows) beside two scene buttons for the A/B.
+
+**1. A slash is no longer read as a stab.** `VR_Melee_Decide` (vr_melee.cpp) called a blow by a pointed blade's tip
+a stab whenever its tip moved at least 0.4 along the blade (`VR_MELEE_STAB_ALONG`, 66 degrees off square): a slash
+with the tip leading or the arm pushing out crossed it, and only a stab lodges. `stabByTip` now needs both:
+- the tip's speed along the blade at least **`vr_embed_stab_along`** (0.7, within 45 degrees of its line), and
+- the hand itself driving the blade along its line: the grip's speed along the blade at least
+  **`vr_embed_stab_thrust`** (0.6) of the tip's speed. A thrust moves the grip with the tip; a slash swings the tip
+  round the hand, its speed several times the grip's and mostly across.
+- Measured (vr_debug_axestick 1 prints `meleedisarm: tip along A, hand thrust T: a stab|no stab`): the test's thrusts
+  0.73-0.94 / 0.72-0.94; its slashes with the tip along 0.7 or more at most 0.49 hand thrust.
+- A blow the old gate read as a stab and the new one does not is a slash by the tip that **lands as that stab did**
+  (`landAsStab`: the stab's speed need, the sword tip's stab need, checked as a stab not a swing), so whether a cut
+  hits is unchanged; only what it is (a slash: its damage, it never lodges) changes. Off: `stabByTip` is
+  `along >= 0.4`, `landAsStab` always false.
+- Three sites: the hilt/shaft read as the tip at along >= 0.7 (sword or pole), the edge's outer half, the near tip.
+
+**2. The follow-through gives a stuck blade back.** When a blade sticks the hand is emptied and holds it as
+`VR_HOLD_EMBED`; `VR_Embed_HoldThink`'s arm check let go of it (`VR_Embed_DropHand`: the hand empty, the blade left in
+the body) once the drawn arm was `vr_embed_arm_letgo` (1 cm) past its stretch. A slash's follow-through, or the struck
+body staggering off, tripped it first. Now (on) that let-go within **`vr_embed_followthrough_time`** (1 s) of the hand
+taking the blade calls `VR_Embed_Free` ("the follow-through pulled the arm past its reach"): the blade comes out into
+the hand. Later (walking away from a body you left a blade in) it lets go as before. The arm gap is only measured
+from the hold's settle (`vr_embed_arm_stretch_ease` / `vr_embed_free_ease` + 0.1 s, about 0.35 s), so the window
+covers about 0.35-1 s after the stick.
+
+Not changed: the intentional stab-lodge (a thrust still sticks), the wrench-out, the axe's tug, the grip-release
+let-go, the chainsaw's weight drop (`vr_weight_drop_*`, a separate yank; not touched here).
+
+**How to A/B.** Debug > Tests: "Slashes Never Lodge" (the switch), "Scene: Slash a Knight (Sword)" (the audit's
+passive knight), "Scene: Thrust at a Grunt (Sword)" (a grunt: the knight's chest plate turns every thrust, "an
+unbroken plate"). Slash across with the tip leading: off it can stick and stay; on it never sticks. Thrust along the
+blade: it sticks either way; lean or pull back hard right away: on it comes back to the hand, off it stays in.
+The knobs (Debug > Tunables > Combat > Embedded Blades):
+- Stab: Tip Along Blade (`vr_embed_stab_along`, 0.7): lower lets more angled thrusts count (and more slashes);
+- Stab: Hand Thrust (`vr_embed_stab_thrust`, 0.6): lower if real thrusts stop sticking, higher if a slash still
+  sticks; 0 turns the hand check off;
+- Hold: Follow-Through Gives Back (`vr_embed_followthrough_time`, 1 s): longer keeps giving the blade back for
+  longer after a stick; 0 never (the old let-go).
+
+**Measured.** The audit's 160-slash sword sweep (`slash_sweep.py gen` / `report`; knight and grunt, 1.5-8 m/s, lead -30
+to 50, roll 0/90, grip held or not), each set run with the switch on and off:
+
+| vr_embed_keepblade | blows | read as stabs | stuck | came back | left in the body (disarmed) |
+| --- | --- | --- | --- | --- | --- |
+| 0 (as origin/next; the audit: 78 / 45 / 14 / 7 / 3) | 77 | 43 | 12 | 7 | 3 (all "out of the arm's reach") |
+| 1 | 78 | 0 | 0 | 0 | 0 |
+
+The slashes land as often either way (77 and 78 of 160: the 1.5 m/s row and the trailing-tip column land in
+neither). `meleedisarm_test.py`: on, 9 of 9 slashes land, none a stab, none sticks; both thrusts (3 and 5 m/s)
+stick; the thrust leaned back from comes back to the hand. Off: the same thrust leaned back from is left in the grunt
+("out of the arm's reach"), and the audit's repro case (5 m/s, lead 35, roll 90) disarms as before.
+
+**Tools.** `Misc/quakevr/meleedisarm_test.py <agent>` (on and off, 15 checks; `--raw` the lines, `--only` a case);
+scene `meleedisarm_thrust_grunt`; `axestick::say` (the Embedded Blades panel's lines, vr_debug_embed 1) now also goes
+to the console as `embedsay:` (developer 1).
 
 ## meleetell: enemy melee swings you can read (branch agent/meleetell, 2026-12-11)
 

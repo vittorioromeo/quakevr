@@ -1175,6 +1175,13 @@ za::Vector<Item> pageDebugTests()
                   "humanoid: its act and swing kind, when it began, its blade's hand and tip, the gap to you. "
                   "Misc/quakevr/meleeaudit/swings.py makes the timing table from them."),
         command("Stop Logging Armed Swings", "vr_meleeaudit_log 0;vr_meleeaudit_shots 0"),
+        row(opt::vr_embed_keepblade), // meleedisarm's A/B (Misc/quakevr/meleedisarm_test.py; ROUND28 "meleedisarm")
+        command("Scene: Slash a Knight (Sword)", "developer 1;vr_debug_axestick 1;vr_scenario meleeaudit_slash_sword_knight")
+            .help("meleedisarm's A/B: a passive knight ahead, the Knight's Sword in hand, the blade's hold logged (embedhold: lines). "
+                  "Slash across it with Slashes Never Lodge on and off."),
+        command("Scene: Thrust at a Grunt (Sword)", "developer 1;vr_debug_axestick 1;vr_scenario meleedisarm_thrust_grunt")
+            .help("meleedisarm's A/B: thrust along the blade (it lodges), or thrust and pull away at once (on: it comes back to "
+                  "your hand; off: the arm's reach lets go of it)."),
         row(opt::vr_enemy_melee_arc_debug),
         toggle("Show Melee Arcs", vr_enemy_melee_arc_show)
             .help("Each melee monster after you draws its blows' rule on the floor: its arc and reach (an armed one's from "
@@ -1510,6 +1517,15 @@ za::Vector<Item> pageDebugTests()
         command("A Large Crate on Its Side Ahead", "vr_test_spawn_dist 40; vr_test_spawn 122; impulse 241")
             .help("vr_test_spawn 122: a large crate lying on its side (40 high), 40 units ahead."),
         row(opt::vr_climb_prop_mass),
+        row(opt::vr_climb_momentum),
+        row(opt::vr_climb_push),
+        command("Chest-High Ledge (Push Up)", "map vrmantle; wait60; setpos 48 -18 24 0 90 0")
+            .help("map vrmantle: you facing its 48-high block (vrmantle's blocks: 48, 64, 80, 96, 128, 160 high, 160 "
+                  "apart along x): push down on its top with a hand or a weapon to climb it (Push Up onto Ledges). "
+                  "vr_climb_debug 1 logs the holds (\", pushing down on it\") and a fling's height (\"fling apex\")."),
+        command("Ledge Too High to Push", "map vrmantle; wait60; setpos 528 -18 24 0 90 0")
+            .help("map vrmantle: its 96-high block: too high to push down on, only a grip climbs it (A/B Climbing "
+                  "Momentum: pull hard and let go)."),
         header("Weapon Pickups (pickuptest: ... in the console)"),
         command("Every Weapon Pickup Ahead", "vr_pickup_test 1")
             .help("vr_pickup_test 1: every weapon pickup (the mission pack's when loaded) in rows ahead of you, each with "
