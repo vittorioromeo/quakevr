@@ -422,30 +422,63 @@ void R_RuntimeGroupCommands (int first, const void *cmds, int numcmds)
 		numcmds * sizeof (bmodel_draw_indirect_t), cmds);
 }
 
-void R_RuntimeBrushLightmap (int slot, const unsigned *texels, const unsigned *lux)
-{
-	int x, y, r;
+// QVR (carvefast3): texels `part` (x, y, w, h in the slot's rectangle; NULL: all of it) of `texels` (the whole
+// rectangle's, QVR_BRUSH_SLOT_LMW a row) into the texture's copy `data` and the texture. A part narrower than the
+// rectangle goes through a packed copy (no unpack state changed).
+static unsigned brush_lightmap_part[QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH]; // seat-shared: a write's scratch (the one lightmap's)
 
-	if (slot < 0 || slot >= brush_reserve.slots || !lightmap_texture || !lightmap_data || !brush_reserve_lmxy || !texels)
+static void R_RuntimeBrushLightmapWrite (gltexture_t *texture, unsigned *data, int x, int y, const unsigned *texels, const int *part)
+{
+	int r, px = 0, py = 0, pw = QVR_BRUSH_SLOT_LMW, ph = QVR_BRUSH_SLOT_LMH;
+	const unsigned *src;
+
+	if (part)
+	{
+		px = part[0];
+		py = part[1];
+		pw = part[2];
+		ph = part[3];
+		if (px < 0 || py < 0 || pw <= 0 || ph <= 0 || px + pw > QVR_BRUSH_SLOT_LMW || py + ph > QVR_BRUSH_SLOT_LMH)
+			return;
+	}
+	for (r = 0; r < ph; r++)
+		memcpy (data + (y + py + r) * lightmap_width + x + px, texels + (py + r) * QVR_BRUSH_SLOT_LMW + px, pw * sizeof (unsigned));
+	src = texels + py * QVR_BRUSH_SLOT_LMW;
+	if (pw != QVR_BRUSH_SLOT_LMW)
+	{
+		for (r = 0; r < ph; r++)
+			memcpy (brush_lightmap_part + r * pw, texels + (py + r) * QVR_BRUSH_SLOT_LMW + px, pw * sizeof (unsigned));
+		src = brush_lightmap_part;
+	}
+	// (GL_Bind skips a texture already bound there, unit and all: the null texture first makes it select unit 0)
+	GL_Bind (GL_TEXTURE0, NULL);
+	GL_Bind (GL_TEXTURE0, texture);
+	glTexSubImage2D (GL_TEXTURE_2D, 0, x + px, y + py, pw, ph, GL_RGBA, GL_UNSIGNED_BYTE, src);
+}
+
+// QVR (carvefast3): R_RuntimeBrushLightmap's, a part of each (x, y, w, h in the slot's rectangle; NULL: all of it; an
+// empty one: not written): a fade's steps write only the texels the new light changed (vr_brushes.cpp bakeFades).
+void R_RuntimeBrushLightmapPart (int slot, const unsigned *texels, const int *lightpart, const unsigned *lux, const int *luxpart)
+{
+	int x, y;
+
+	if (slot < 0 || slot >= brush_reserve.slots || !lightmap_texture || !lightmap_data || !brush_reserve_lmxy)
 		return;
 	x = brush_reserve_lmxy[slot * 2];
 	y = brush_reserve_lmxy[slot * 2 + 1];
-	for (r = 0; r < QVR_BRUSH_SLOT_LMH; r++)
-		memcpy (lightmap_data + (y + r) * lightmap_width + x, texels + r * QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMW * sizeof (unsigned));
-	// (GL_Bind skips a texture already bound there, unit and all: the null texture first makes it select unit 0)
-	GL_Bind (GL_TEXTURE0, NULL);
-	GL_Bind (GL_TEXTURE0, lightmap_texture);
-	glTexSubImage2D (GL_TEXTURE_2D, 0, x, y, QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, texels);
+	if (texels)
+		R_RuntimeBrushLightmapWrite (lightmap_texture, lightmap_data, x, y, texels, lightpart);
 	if (lux && lux_texture && lux_data)
-	{
-		for (r = 0; r < QVR_BRUSH_SLOT_LMH; r++)
-			memcpy (lux_data + (y + r) * lightmap_width + x, lux + r * QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMW * sizeof (unsigned));
-		GL_Bind (GL_TEXTURE0, NULL);
-		GL_Bind (GL_TEXTURE0, lux_texture);
-		glTexSubImage2D (GL_TEXTURE_2D, 0, x, y, QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH, GL_RGBA, GL_UNSIGNED_BYTE, lux);
-	}
+		R_RuntimeBrushLightmapWrite (lux_texture, lux_data, x, y, lux, luxpart);
 	if (vr_perf_recording) // QVR: the perf recorder (its time is the driver's, later: a count)
 		VR_PerfEvent (VR_PERF_LIGHTMAP, 0.0, "runtime brush");
+}
+
+void R_RuntimeBrushLightmap (int slot, const unsigned *texels, const unsigned *lux)
+{
+	if (!texels)
+		return;
+	R_RuntimeBrushLightmapPart (slot, texels, NULL, lux, NULL);
 }
 
 /*

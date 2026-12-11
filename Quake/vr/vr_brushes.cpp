@@ -98,6 +98,70 @@ namespace
 // ---------------------------------------------------------------------------------------------------------------------
 // The brushes of the map.
 
+// carvefast3: a part of a slot's lightmap rectangle (x, y, w, h in it; w 0: none): where a bake changed a brush's
+// light, which is all its fade writes (R_RuntimeBrushLightmapPart).
+struct SlotPart
+{
+    int rect[4]{0, 0, 0, 0};
+
+    [[nodiscard]] bool empty() const
+    {
+        return rect[2] <= 0 || rect[3] <= 0;
+    }
+
+    void grow(const SlotPart& o)
+    {
+        if (o.empty())
+        {
+            return;
+        }
+        if (empty())
+        {
+            *this = o;
+            return;
+        }
+        const int x0 = za::min(rect[0], o.rect[0]), y0 = za::min(rect[1], o.rect[1]);
+        const int x1 = za::max(rect[0] + rect[2], o.rect[0] + o.rect[2]);
+        const int y1 = za::max(rect[1] + rect[3], o.rect[1] + o.rect[3]);
+        rect[0]      = x0;
+        rect[1]      = y0;
+        rect[2]      = x1 - x0;
+        rect[3]      = y1 - y0;
+    }
+};
+
+constexpr SlotPart wholeSlot{{0, 0, brushlight::rectWidth, brushlight::rectHeight}};
+
+// ... the smallest part outside which rectangles `a` and `b` are equal (empty: equal all over).
+[[nodiscard]] SlotPart differing(const unsigned* a, const unsigned* b)
+{
+    const int w = brushlight::rectWidth, h = brushlight::rectHeight;
+    int       x0 = w, x1 = -1, y0 = h, y1 = -1;
+    for (int r = 0; r < h; r++)
+    {
+        const unsigned* pa = a + r * w;
+        const unsigned* pb = b + r * w;
+        if (!ZA_MEMCMP(pa, pb, static_cast<za::SizeT>(w) * sizeof(unsigned)))
+        {
+            continue;
+        }
+        int i = 0, k = w - 1;
+        while (pa[i] == pb[i])
+        {
+            i++;
+        }
+        while (pa[k] == pb[k])
+        {
+            k--;
+        }
+        x0 = za::min(x0, i);
+        x1 = za::max(x1, k);
+        y0 = za::min(y0, r);
+        y1 = r;
+    }
+    return x1 < 0 ? SlotPart{} : SlotPart{{x0, y0, x1 - x0 + 1, y1 - y0 + 1}};
+}
+
 struct Entry
 {
     Brush                brush;
@@ -126,6 +190,10 @@ struct Entry
     za::Vector<unsigned> fadeFrom;
     double               fadeStart{0.0};
     int                  fadeStep{-1};
+    // carvefast3: ... the parts of its rectangle the fade's bakes changed (the texels', the light directions'): all a
+    // step writes; and the directions written for this fade already (once: they do not fade)
+    SlotPart fadeLight, fadeLux;
+    bool     fadeLuxDone{false};
     // geomodquest: its slot in the brush buffers (any free one, not its id's: a swap's brushes are written beside the
     // ones they replace), the revision written there (ready: the slot holds its model), the key of its light's layout
     // on the job pool (0: none under way), and staged: a swap's brush prepared before it is made (Swap; no model, no
@@ -4619,6 +4687,7 @@ void bakeFades()
     const double fade  = za::max(static_cast<double>(vr_brush_bake_world_fade.value), 0.0);
     const int    steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
     int          cap   = za::max(static_cast<int>(vr_brush_bake_world_uploads.value), 1);
+    const double until = Sys_DoubleTime() + za::max(static_cast<double>(vr_brush_upload_ms.value), 0.0) * 0.001;
     za::SizeT    keep  = 0;
     for (za::SizeT i = 0; i < registry.fading.size(); i++)
     {
@@ -4642,25 +4711,44 @@ void bakeFades()
         }
         cap--;
         e->fadeStep = step;
+        // (carvefast3: the part the bake changed only; the directions once a fade; the frame's writes within
+        // vr_brush_upload_ms, one at least)
+        const unsigned* lux = !e->fadeLuxDone && (step == 0 || step >= steps) ? e->texels.lux.data() : nullptr;
+        e->fadeLuxDone      = e->fadeLuxDone || lux != nullptr;
         if (step >= steps)
         {
-            R_RuntimeBrushLightmap(e->slot,
-                                   drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
-                                   e->texels.lux.data());
+            R_RuntimeBrushLightmapPart(e->slot,
+                                       drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
+                                       e->fadeLight.rect,
+                                       lux,
+                                       e->fadeLux.rect);
             e->fadeFrom.clear();
             keep--;
-            continue;
         }
-        za::Vector<unsigned>& blend = bakeScratch.blend;
-        blend.resize(e->texels.light.size());
-        brushlight::blendTexels(e->fadeFrom.data(),
-                                e->texels.light.data(),
-                                blend.size(),
-                                static_cast<unsigned>(step * 256 / steps),
-                                blend.data());
-        R_RuntimeBrushLightmap(e->slot,
-                               drawnLight(e->maps, blend.data(), blend.size()),
-                               step == 0 ? e->texels.lux.data() : nullptr);
+        else
+        {
+            za::Vector<unsigned>& blend = bakeScratch.blend;
+            blend.resize(e->texels.light.size());
+            const SlotPart& part = e->fadeLight;
+            for (int r = part.rect[1]; r < part.rect[1] + part.rect[3]; r++)
+            {
+                const za::SizeT at = static_cast<za::SizeT>(r * brushlight::rectWidth + part.rect[0]);
+                brushlight::blendTexels(e->fadeFrom.data() + at,
+                                        e->texels.light.data() + at,
+                                        static_cast<za::SizeT>(part.rect[2]),
+                                        static_cast<unsigned>(step * 256 / steps),
+                                        blend.data() + at);
+            }
+            R_RuntimeBrushLightmapPart(e->slot,
+                                       part.empty() ? nullptr : drawnLight(e->maps, blend.data(), blend.size()),
+                                       part.rect,
+                                       lux,
+                                       e->fadeLux.rect);
+        }
+        if (Sys_DoubleTime() >= until)
+        {
+            cap = 0;
+        }
     }
     registry.fading.resize(keep);
 }
@@ -4761,35 +4849,54 @@ void frame()
     {
         Entry* e = entryOf(id);
         registry.bakeLanded += e && e->lightSerial == serial && e->lightReady ? 1 : 0;
+        if (!e || e->lightSerial != serial || !e->lightReady)
+        {
+            return;
+        }
         // carvefast: a rebake that came out as the light the piece has (a carve near it that neither lit nor shaded
         // it: most of the pieces within vr_brush_bake_reach) changes nothing: no fade (8 writes of its lightmap
         // rectangle), no slot written again. (One fading towards these texels goes on.)
-        if (e && e->lightSerial == serial && e->lightReady && e->texels.light.size() == texels.light.size() &&
-            e->texels.lux.size() == texels.lux.size() &&
-            !ZA_MEMCMP(e->texels.light.data(), texels.light.data(), texels.light.size() * sizeof(unsigned)) &&
-            !ZA_MEMCMP(e->texels.lux.data(), texels.lux.data(), texels.lux.size() * sizeof(unsigned)))
+        // carvefast3: ... and one that changed it fades in where it changed only (the part of the 64x32 rectangle
+        // outside which the old and the new texels are equal: the slot holds those already); a brush with a map of 3+
+        // styles is drawn from another layout of its texels (drawnLight): its whole rectangle.
+        const za::SizeT slotTexels = static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight);
+        SlotPart        light = wholeSlot, lux = wholeSlot;
+        if (e->texels.light.size() == slotTexels && texels.light.size() == slotTexels &&
+            e->texels.lux.size() == slotTexels && texels.lux.size() == slotTexels)
         {
-            e->baked                 = true;
-            e->texels.worldReads     = texels.worldReads;
-            e->texels.worldStamp     = texels.worldStamp;
-            registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
-            return;
-        }
-        if (e && e->lightSerial == serial && e->lightReady)
-        {
-            registry.bakeChanged += e->baked ? 1 : 0; // (a baked one's light changed: the check's count)
-            // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
-            // slot written with it)
-            const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&
-                              e->uploaded == e->revision && e->slot >= 0 && e->texels.light.size() == texels.light.size();
-            if (fade)
+            light = differing(e->texels.light.data(), texels.light.data());
+            lux   = differing(e->texels.lux.data(), texels.lux.data());
+            if (light.empty() && lux.empty())
             {
-                if (e->fadeFrom.empty())
-                {
-                    registry.fading.pushBack(id);
-                    e->fadeFrom = ZA_MOVE(e->texels.light);
-                }
-                else if (e->fadeStep >= 0 && e->fadeFrom.size() == e->texels.light.size())
+                e->baked                 = true;
+                e->texels.worldReads     = texels.worldReads;
+                e->texels.worldStamp     = texels.worldStamp;
+                registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
+                return;
+            }
+            if (!light.empty() && brushlight::drawnDiffers(e->maps))
+            {
+                light = wholeSlot;
+            }
+        }
+        registry.bakeChanged += e->baked ? 1 : 0; // (a baked one's light changed: the check's count)
+        // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
+        // slot written with it)
+        const bool fade = vr_brush_bake_world_fade.value > 0.f && shown(*e) && !e->dirty &&
+                          e->uploaded == e->revision && e->slot >= 0 && e->texels.light.size() == texels.light.size();
+        if (fade)
+        {
+            if (e->fadeFrom.empty())
+            {
+                registry.fading.pushBack(id);
+                e->fadeFrom    = ZA_MOVE(e->texels.light);
+                e->fadeLight   = light;
+                e->fadeLux     = lux;
+                e->fadeLuxDone = false;
+            }
+            else
+            {
+                if (e->fadeStep >= 0 && e->fadeFrom.size() == e->texels.light.size())
                 {
                     // (one under way: from the step it shows)
                     const int steps = za::max(static_cast<int>(vr_brush_bake_world_steps.value), 1);
@@ -4799,14 +4906,18 @@ void frame()
                                             static_cast<unsigned>(za::min(e->fadeStep, steps) * 256 / steps),
                                             e->fadeFrom.data());
                 }
-                e->fadeStart = realtime;
-                e->fadeStep  = -1;
+                // (the slot differs from the new light where the fade under way wrote, and where this bake changed)
+                e->fadeLight.grow(light);
+                e->fadeLux.grow(lux);
+                e->fadeLuxDone = e->fadeLuxDone && lux.empty(); // (new directions: written again)
             }
-            e->texels                = texels;
-            e->baked                 = true;
-            e->dirty                 = e->dirty || !fade;
-            registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
+            e->fadeStart = realtime;
+            e->fadeStep  = -1;
         }
+        e->texels                = texels;
+        e->baked                 = true;
+        e->dirty                 = e->dirty || !fade;
+        registry.worldLightStale = registry.worldLightStale || worldLightOvertook(*e);
     });
     // carvefast3: a brush's bake reads the world's light (its fill; a carved world's piece, the surfaces it lies on),
     // and the world's relight after a carve lands later than the bakes the carve queued: the brushes whose bake read a

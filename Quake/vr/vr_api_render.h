@@ -970,6 +970,8 @@ extern "C"
                               const void*     cmds,
                               int             numcmds);
     void R_RuntimeBrushLightmap(int slot, const unsigned* texels, const unsigned* lux);
+    // (carvefast3) ... a part of each written (x, y, w, h in the slot's rectangle; null: all of it; empty: none)
+    void R_RuntimeBrushLightmapPart(int slot, const unsigned* texels, const int* lightpart, const unsigned* lux, const int* luxpart);
 
     // geomodrelight (vr_worldrelight.cpp): world surface `surf`'s (an msurface_t of cl.worldmodel) lightmap rectangle
     // in lightmap_texture (rect: x, y, w, h; w counts its taps: Ironwail's packed styles); with `from` and `to` (`cap`
