@@ -82,6 +82,10 @@ struct BarrelHeat
     glm::vec3 color{0.f}; // a dull red deepening to orange as it heats
 };
 [[nodiscard]] BarrelHeat barrelHeat(int hand, int slot);
+// drillfx: heat `add` (0..1 of full) put into your hand `hand`'s bit by grinding (vr_drillfx.cpp), its weapon settings
+// `slot`; it cools from then as a barrel after its last shot. Another player's drill's bit the same (otherBarrelHeat).
+void frictionHeat(int hand, int slot, float add);
+void otherFrictionHeat(int ent, int hand, int slot, float add);
 // Once a frame after both hands' handFrame: the guns that left a hand still smoking (thrown, dropped, holstered), their
 // wisps following them on the prop or in the holster (vr_muzzlewisps.hpp release).
 void looseFrame();

@@ -1,0 +1,748 @@
+// vr_drillfx.cpp -- the drill's bit grinding a wall, as the client shows it (vr_drillfx.hpp; ROUND28 "drillfx").
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/constants.hpp>
+#include "mathlib.h"
+#include "client.h"
+#include "render.h"
+#include "gl_model.h"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fmod.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Random/FastNonCryptoRng.hpp"
+#include "cvars/vr_cvars_misc_d.hpp"
+#include "tunables/vr_tunables_drill.hpp"
+#include "vr_ambient.hpp"
+#include "vr_backend.hpp"
+#include "vr_blastkinds.hpp"
+#include "vr_drillfx.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_geomod.hpp"
+#include "vr_gunfx.hpp"
+#include "vr_particles.hpp"
+#include "vr_random.hpp"
+#include "vr_rubble.hpp"
+#include "vr_trace.hpp"
+#include "vr_twohand.hpp"
+#include "vr_units.hpp"
+#include "vr_view.hpp"
+#include "vr_weapons.hpp"
+
+namespace qvr::drillfx
+{
+namespace
+{
+
+// The model's bit (models_src/drill/README.md, vr_drill.cpp): its axis at z -3 from the sleeve (x 40.4) to the pilot's
+// tip (69.4); its widest step's radius.
+constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
+constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
+constexpr float     modelBitLength = 29.f;
+constexpr float     modelBitRadius = 5.82f;
+constexpr int       maxGrinders    = 2 + 2 * 65; // your hands, then the other players' (2 + entity x 2 + hand)
+constexpr double    lookupEvery    = 0.15;       // seconds between a grind's looks at the wall's texture and light
+constexpr float     lookupMove     = 6.f;        // ... or once it moved this far
+constexpr double    buzzEvery      = 0.05;       // seconds between the controllers' buzzes
+constexpr float     hotFrom        = 0.3f;       // the bit's heat from which it smokes (as a barrel's: vr_gunfx.cpp)
+
+// The effects' materials (blastkinds' folded: brick, rock and the unknown grind as stone).
+enum class Mat : int
+{
+    Metal,
+    Stone,
+    Wood,
+    Dirt,
+    Count
+};
+
+// A material's character (its colours and shares; the amounts are the tunables).
+struct Look
+{
+    glm::vec3 tint;      // its dust's colour mixed into the wall's texture's
+    float     tintShare; // ... this much
+    float     dust;      // times vr_drill_fx_dust
+    float     chips;     // times vr_drill_fx_chips
+    float     chunks;    // times vr_drill_debris
+    glm::vec3 smoke;     // its smoke's colour (0: its dust's)
+    glm::vec3 glow;      // the grinding glow's colour
+    float     glowShare; // ... its brightness
+    float     hz;        // the controllers' buzz, times vr_drill_haptic_hz
+};
+// clang-format off
+constexpr Look looks[] = {
+    // metal: a little grey dust, bright swarf, no chunks; hot grey-blue smoke; a white-hot bite; a high buzz
+    {{0.45f, 0.45f, 0.48f}, 0.6f,  0.25f, 0.7f, 0.f,  {0.55f, 0.57f, 0.62f}, {1.f, 0.8f, 0.5f},   1.f,  1.6f},
+    // stone (brick, rock): pale dust of the wall
+    {{0.72f, 0.7f, 0.66f},  0.3f,  1.f,   1.f,  1.f,  {0.f, 0.f, 0.f},       {1.f, 0.48f, 0.16f}, 0.7f, 1.f},
+    // wood: pale sawdust, many chips; dark smoke (it scorches)
+    {{0.86f, 0.72f, 0.5f},  0.45f, 0.9f,  1.4f, 0.7f, {0.32f, 0.28f, 0.25f}, {1.f, 0.36f, 0.08f}, 0.45f, 0.7f},
+    // dirt: brown, more dust, crumbs
+    {{0.5f, 0.4f, 0.3f},    0.2f,  1.4f,  0.8f, 1.2f, {0.f, 0.f, 0.f},       {0.8f, 0.35f, 0.1f}, 0.25f, 0.6f},
+};
+// clang-format on
+static_assert(sizeof(looks) / sizeof(looks[0]) == static_cast<int>(Mat::Count));
+
+// What each grind owes (fractions carried from frame to frame).
+enum Owed : int
+{
+    Sparks,
+    Dust,
+    Chips,
+    Smoke,
+    Glow,
+    Chunks,
+    Wisps,
+    OwedCount
+};
+
+// One drill's grinding, by its key (Grinder::key).
+struct Grind
+{
+    double    texTime{-1e9}; // cl.time its wall was last looked at
+    glm::vec3 texAt{0.f};    // ... where
+    char      tex[16]{};
+    Mat       mat{Mat::Stone};
+    glm::vec3 colour{0.5f};  // its dust's colour, lit by the place
+    float     shade{0.7f};   // the place's light on what is drawn as its colour (dust, chips, smoke)
+    float     ramp{0.f};     // 0..1: the shake and the buzz coming up as it bites, dying away after
+    float     strength{0.f}; // the material times the push (its last grinding)
+    float     owed[OwedCount]{};
+    double    buzzNext{0.0};
+    bool      grinding{false}; // this frame
+};
+
+Grind                grinds[maxGrinders];        // seat-shared: the drills seen in the one world (yours by hand)
+float                budget    = 0.f;            // seat-shared: the particles' budget left (vr_drill_fx_cap)
+double               lastFrame = -1.0;           // seat-shared: the client time of the last endFrame
+Stats                counts;                     // seat-shared: the self-test's counts
+za::FastNonCryptoRng rng{0x2545F4914F6CDD1Dull}; // seat-shared: visual only
+lightcache_t         lightCache;                 // seat-shared: the grinds' places' light lookups
+za::U32              chunkSeed = 0x9E3779B9u;    // seat-shared: the chunks' tumbles
+
+[[nodiscard]] bool fxOn()
+{
+    return vr_drill_fx.value != 0.f;
+}
+
+[[nodiscard]] Mat matOf(const char* tex, bool metalFlag)
+{
+    const int forced = static_cast<int>(vr_drill_fx_force.value);
+    if (forced >= 0 && forced < static_cast<int>(Mat::Count))
+    {
+        return static_cast<Mat>(forced);
+    }
+    if (!tex || !tex[0])
+    {
+        return metalFlag ? Mat::Metal : Mat::Stone;
+    }
+    switch (blastcarve::materialOf(tex))
+    {
+        case blastcarve::Material::Metal:
+            return Mat::Metal;
+        case blastcarve::Material::Wood:
+            return Mat::Wood;
+        case blastcarve::Material::Dirt:
+            return Mat::Dirt;
+        default:
+            return Mat::Stone; // stone, brick, rock, the unknown
+    }
+}
+
+[[nodiscard]] float hardness(Mat m)
+{
+    switch (m)
+    {
+        case Mat::Metal:
+            return za::max(0.f, vr_drill_fx_metal.value);
+        case Mat::Wood:
+            return za::max(0.f, vr_drill_fx_wood.value);
+        case Mat::Dirt:
+            return za::max(0.f, vr_drill_fx_dirt.value);
+        default:
+            return za::max(0.f, vr_drill_fx_stone.value);
+    }
+}
+
+[[nodiscard]] float heatOf(Mat m)
+{
+    switch (m)
+    {
+        case Mat::Metal:
+            return za::max(0.f, vr_drill_heat_metal.value);
+        case Mat::Wood:
+        case Mat::Dirt:
+            return za::max(0.f, vr_drill_heat_soft.value);
+        default:
+            return 1.f;
+    }
+}
+
+[[nodiscard]] const Look& lookOf(Mat m)
+{
+    return looks[static_cast<int>(m)];
+}
+
+// The place's light on what is drawn as its colour (as the bullets' dust: vr_impacts.cpp): dim in the dark, never black.
+[[nodiscard]] float shadeAt(const glm::vec3& p)
+{
+    const float light = za::clamp(static_cast<float>(ambient::lightPoint(p, lightCache)) / 128.f, 0.f, 1.6f);
+    return 0.35f + 0.5f * za::min(light, 1.3f);
+}
+
+// The wall's dust's colour (unlit): its texture's average with the material's tint.
+[[nodiscard]] glm::vec3 dustColour(const char* tex, Mat m)
+{
+    const Look& l = lookOf(m);
+    glm::vec3   c = l.tint;
+    if (tex && tex[0] && rubble::colourOf(tex, c))
+    {
+        c = glm::mix(c, l.tint, l.tintShare);
+    }
+    return c;
+}
+
+// Particles of the budget: `want` asked, the ones given (`burst`: a carve's, which may borrow ahead).
+[[nodiscard]] int take(int want, bool burst)
+{
+    if (want <= 0)
+    {
+        return 0;
+    }
+    const float cap  = za::max(0.f, vr_drill_fx_cap.value);
+    const float most = burst ? budget + cap * 0.5f : budget;
+    const int   got  = za::clamp(static_cast<int>(most), 0, want);
+    budget -= static_cast<float>(got);
+    counts.capped += want - got;
+    return got;
+}
+
+// The whole number due of `owed` after `rate` a second for `dt` (its fraction kept).
+[[nodiscard]] int due(float& owed, float rate, float dt)
+{
+    owed += za::max(0.f, rate) * dt;
+    const int n = static_cast<int>(owed);
+    owed -= static_cast<float>(n);
+    return n;
+}
+
+[[nodiscard]] glm::vec3 inBall()
+{
+    return glm::vec3{vrand::range(rng, -1.f, 1.f), vrand::range(rng, -1.f, 1.f), vrand::range(rng, -1.f, 1.f)};
+}
+
+[[nodiscard]] int put(const particles::GunParticle& g)
+{
+    return particles::gunParticle(g) ? 1 : 0;
+}
+
+// Two unit vectors square to `n` and to each other.
+void basis(const glm::vec3& n, glm::vec3& a, glm::vec3& b)
+{
+    const glm::vec3 ref = glm::abs(n.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f};
+    a                   = glm::normalize(glm::cross(n, ref));
+    b                   = glm::cross(n, a);
+}
+
+// Where the bit bites: `at` on the wall's face, `nrm` out of it, the bit's way `dir`, its radius there `radius`.
+struct Bite
+{
+    glm::vec3 at{0.f}, nrm{0.f}, dir{0.f}, u{0.f}, v{0.f};
+    float     radius{1.f};
+};
+
+// A point on the bit's rim at the face (`out`: its way out from the axis) and the way it turns there.
+[[nodiscard]] glm::vec3 rim(const Bite& b, glm::vec3& out, glm::vec3& turn, float from)
+{
+    const float a = vrand::range(rng, 0.f, glm::two_pi<float>());
+    out           = b.u * za::cos(a) + b.v * za::sin(a);
+    turn          = glm::cross(b.dir, out); // (the bit turns right-handed about its way)
+    return b.at + b.nrm * 0.75f + out * (b.radius * vrand::range(rng, from, 1.f));
+}
+
+void sparks(const Bite& b, Mat m, int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        glm::vec3              out, turn;
+        particles::GunParticle g;
+        g.kind = particles::GunParticle::Spark;
+        g.org  = rim(b, out, turn, 0.6f);
+        if (m == Mat::Metal)
+        {
+            g.vel   = turn * vrand::range(rng, 150.f, 380.f) + b.nrm * vrand::range(rng, 60.f, 200.f) +
+                      out * vrand::range(rng, 20.f, 80.f);
+            g.color = glm::vec4{1.f, vrand::range(rng, 0.8f, 0.95f), vrand::range(rng, 0.45f, 0.7f), 1.f};
+            g.scale = vrand::range(rng, 0.6f, 1.f);
+            g.life  = vrand::range(rng, 0.12f, 0.35f);
+        }
+        else
+        {
+            g.vel   = turn * vrand::range(rng, 100.f, 260.f) + b.nrm * vrand::range(rng, 40.f, 140.f) +
+                      out * vrand::range(rng, 10.f, 50.f);
+            g.color = glm::vec4{1.f, vrand::range(rng, 0.45f, 0.6f), vrand::range(rng, 0.12f, 0.22f), 1.f};
+            g.scale = vrand::range(rng, 0.5f, 0.8f);
+            g.life  = vrand::range(rng, 0.1f, 0.25f);
+        }
+        g.drag    = 1.5f;
+        g.gravity = 1.f;
+        g.streak  = 0.03f;
+        counts.sparks += put(g);
+    }
+}
+
+void dust(const Bite& b, const glm::vec3& colour, int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        glm::vec3              out, turn;
+        particles::GunParticle g;
+        g.kind        = particles::GunParticle::Smoke;
+        g.org         = rim(b, out, turn, 0.3f) + b.nrm * 0.75f;
+        g.vel         = b.nrm * vrand::range(rng, 20.f, 60.f) + turn * vrand::range(rng, 20.f, 60.f) + inBall() * 10.f;
+        const float k = vrand::range(rng, 0.9f, 1.1f);
+        g.color       = glm::vec4{colour * k, vrand::range(rng, 0.35f, 0.55f)};
+        g.scale       = vrand::range(rng, 1.5f, 3.f);
+        g.grow        = vrand::range(rng, 10.f, 16.f);
+        g.life        = vrand::range(rng, 0.5f, 1.f);
+        g.drag        = 3.5f;
+        g.gravity     = 0.04f;
+        g.turb        = 15.f;
+        counts.dust += put(g);
+    }
+}
+
+void chips(const Bite& b, Mat m, const glm::vec3& colour, float shade, int n)
+{
+    for (int i = 0; i < n; i++)
+    {
+        glm::vec3              out, turn;
+        particles::GunParticle g;
+        g.kind = particles::GunParticle::Chip;
+        g.org  = rim(b, out, turn, 0.7f);
+        g.vel  = turn * vrand::range(rng, 90.f, 200.f) + b.nrm * vrand::range(rng, 30.f, 110.f) +
+                 glm::vec3{0.f, 0.f, vrand::range(rng, 10.f, 50.f)};
+        // (metal: bright swarf; the rest: bits of the wall, some darker)
+        const glm::vec3 c = m == Mat::Metal ? glm::vec3{0.78f, 0.78f, 0.8f} * (shade + 0.25f)
+                                            : colour * vrand::range(rng, 0.7f, 1.1f);
+        g.color           = glm::vec4{c, 1.f};
+        g.scale           = vrand::range(rng, 0.5f, 1.1f);
+        g.life            = vrand::range(rng, 0.4f, 0.8f);
+        g.drag            = 1.f;
+        g.gravity         = 1.f;
+        counts.chips += put(g);
+    }
+}
+
+void smoke(const glm::vec3& at, const glm::vec3& nrm, const glm::vec3& colour, int n, float spread)
+{
+    for (int i = 0; i < n; i++)
+    {
+        particles::GunParticle g;
+        g.kind    = particles::GunParticle::Smoke;
+        g.org     = at + nrm * vrand::range(rng, 2.f, 5.f) + inBall() * spread;
+        g.vel     = nrm * vrand::range(rng, 5.f, 15.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 3.f, 8.f)};
+        g.color   = glm::vec4{colour * vrand::range(rng, 0.9f, 1.1f), vrand::range(rng, 0.14f, 0.24f)};
+        g.scale   = vrand::range(rng, 3.f, 5.f);
+        g.grow    = vrand::range(rng, 5.f, 9.f);
+        g.life    = za::max(0.1f, vr_drill_fx_smoke_life.value) * vrand::range(rng, 0.7f, 1.3f);
+        g.drag    = 1.5f;
+        g.gravity = -0.03f;
+        g.turb    = 20.f;
+        g.fadeIn  = 0.2f;
+        counts.smoke += put(g);
+    }
+}
+
+void glow(const Bite& b, Mat m, float strength, int n)
+{
+    const Look& l = lookOf(m);
+    for (int i = 0; i < n; i++)
+    {
+        particles::GunParticle g;
+        g.kind  = particles::GunParticle::Glow;
+        g.org   = b.at + b.nrm * 0.6f + inBall() * (b.radius * 0.3f);
+        g.color = glm::vec4{l.glow * l.glowShare, za::clamp(0.35f + 0.4f * strength, 0.f, 1.f)};
+        g.scale = vrand::range(rng, 2.2f, 3.2f) * za::max(0.f, vr_drill_fx_glow.value) *
+                  (0.6f + 0.4f * za::min(strength, 1.5f));
+        g.life  = vrand::range(rng, 0.06f, 0.1f);
+        counts.glow += put(g);
+    }
+}
+
+int chunks(const Bite& b, const char* tex, int n)
+{
+    int made = 0;
+    for (int i = 0; i < n && tex[0]; i++)
+    {
+        glm::vec3       out, turn;
+        const glm::vec3 at  = rim(b, out, turn, 0.5f) + b.nrm * 0.75f;
+        const glm::vec3 vel = turn * vrand::range(rng, 60.f, 140.f) + b.nrm * vrand::range(rng, 50.f, 130.f) +
+                              glm::vec3{0.f, 0.f, vrand::range(rng, 20.f, 70.f)};
+        rubble::fling(tex, at, vel, vrand::range(rng, 0.1f, 0.22f), chunkSeed += 0x9E3779B9u);
+        made++;
+    }
+    counts.chunks += made;
+    return made;
+}
+
+// A hot bit's thin wisps (its heat over hotFrom), off the bit from `root` to `tip`.
+int wisps(Grind& s, const glm::vec3& root, const glm::vec3& tip, float heat, float dt)
+{
+    if (heat <= hotFrom)
+    {
+        s.owed[Wisps] = 0.f;
+        return 0;
+    }
+    const int n = take(due(s.owed[Wisps], 14.f * (heat - hotFrom) / (1.f - hotFrom), dt), false);
+    for (int i = 0; i < n; i++)
+    {
+        particles::GunParticle g;
+        g.kind = particles::GunParticle::Smoke;
+        g.org  = glm::mix(root, tip, vrand::range(rng, 0.2f, 1.f)) + glm::vec3{0.f, 0.f, vrand::range(rng, 0.f, 0.6f)};
+        g.vel  = glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 14.f)};
+        const float grey = vrand::range(rng, 0.42f, 0.52f);
+        g.color          = glm::vec4{grey, grey, grey, 0.12f};
+        g.scale          = vrand::range(rng, 0.7f, 1.1f);
+        g.grow           = vrand::range(rng, 3.f, 5.f);
+        g.life           = vrand::range(rng, 0.8f, 1.2f);
+        g.drag           = 1.5f;
+        g.gravity        = -0.06f;
+        counts.smoke += put(g);
+    }
+    return n;
+}
+
+// An engine's buzz on one axis (-1..1) at `hz`: three sines out of step on each axis and hand (as the chainsaw's).
+[[nodiscard]] float buzz(float t, float hz, int hand, int axis)
+{
+    constexpr float mult[3]{1.f, 1.53f, 2.26f};
+    constexpr float share[3]{0.5f, 0.3f, 0.2f};
+    float           n = 0.f;
+    for (int k = 0; k < 3; k++)
+    {
+        const float f = hz * mult[k] * (1.f + 0.047f * static_cast<float>(axis) + 0.089f * static_cast<float>(hand));
+        const float phase = 1.7f * static_cast<float>(hand) + 2.3f * static_cast<float>(axis) +
+                            0.9f * static_cast<float>(k);
+        n += share[k] * za::sin(glm::two_pi<float>() * f * t + phase);
+    }
+    return n;
+}
+
+// ... with the slow grinding wobble (`wobble` its share), kept within -1..1.
+[[nodiscard]] float shakeAt(float t, int hand, int axis)
+{
+    const float wobble = za::clamp(vr_drill_shake_wobble.value, 0.f, 2.f);
+    const float slow   = za::sin(glm::two_pi<float>() * (5.3f + 0.7f * static_cast<float>(axis)) * t +
+                                 1.1f * static_cast<float>(axis) + 2.9f * static_cast<float>(hand));
+    return (buzz(t, za::max(1.f, vr_drill_shake_hz.value), hand, axis) + wobble * slow) / (1.f + wobble);
+}
+
+[[nodiscard]] float clock()
+{
+    return static_cast<float>(za::fmod(cl.time, 1000.0));
+}
+
+// Your hand `hand`'s controllers buzzing as its drill grinds (both: the bar's hand the stronger).
+void buzzHands(Grind& s, int hand)
+{
+    if (hand < 0 || hand > 1 || s.ramp <= 0.02f || cl.time < s.buzzNext)
+    {
+        return;
+    }
+    s.buzzNext     = cl.time + buzzEvery;
+    const float k  = s.ramp * za::min(s.strength, 1.5f) * vrand::range(rng, 0.85f, 1.15f);
+    const float hz = za::max(1.f, vr_drill_haptic_hz.value) * lookOf(s.mat).hz;
+    haptics::pulse(hand, 0.07f, za::clamp(vr_drill_haptic.value * k, 0.f, 1.f), hz);
+    counts.haptics++;
+    const float two = za::clamp(twohand::transition(hand), 0.f, 1.f);
+    if (two > 0.f)
+    {
+        haptics::pulse(1 - hand, 0.07f, za::clamp(vr_drill_haptic_bar.value * k * two, 0.f, 1.f), hz);
+        counts.haptics++;
+    }
+}
+
+} // namespace
+
+int grind(const Grinder& g, bool grinding, float dt)
+{
+    if (g.key < 0 || g.key >= maxGrinders || !g.ve || !g.ve->ent.model || !cl.worldmodel)
+    {
+        return 0;
+    }
+    Grind&          s     = grinds[g.key];
+    const bool      yours = g.key < 2;
+    const glm::vec3 root  = view::modelPoint(*g.ve, modelBitRoot);
+    const glm::vec3 tip   = view::modelPoint(*g.ve, modelBitTip);
+    const float     len   = glm::distance(root, tip);
+    const int       slot  = weapons::slotForModel(g.ve->ent.model);
+    const float     heat  = yours ? gunfx::barrelHeat(g.hand, weapons::heldSlot(g.hand)).heat
+                                  : gunfx::otherBarrelHeat(g.player, g.hand, slot).heat;
+    int             made  = fxOn() ? wisps(s, root, tip, heat, dt) : 0;
+    if (!grinding || !fxOn() || len < 0.01f)
+    {
+        return made;
+    }
+    // Where the drawn bit meets the wall: from its sleeve along it, past its tip as far as the server grinds.
+    Bite b;
+    b.dir               = (tip - root) / len;
+    b.radius            = modelBitRadius * len / modelBitLength;
+    const float   reach = za::max(0.f, vr_drill_reach.value) + 1.f;
+    const trace_t tr    = worldtrace::world(root, tip + b.dir * reach);
+    float         depth = 0.f; // the tip past the face it met
+    if (tr.startsolid || tr.allsolid)
+    {
+        b.at  = root;
+        b.nrm = -b.dir;
+        depth = len;
+    }
+    else if (tr.fraction < 1.f)
+    {
+        b.at  = worldtrace::endPos(tr);
+        b.nrm = worldtrace::normal(tr);
+        depth = len - tr.fraction * (len + reach);
+    }
+    else
+    {
+        b.at  = tip; // (in its hole, the server's line meeting its bottom: at the tip)
+        b.nrm = -b.dir;
+    }
+    basis(b.dir, b.u, b.v);
+    // The wall's material, colour and light (a look now and then, or once the bite moved).
+    if (cl.time - s.texTime > lookupEvery || cl.time < s.texTime || glm::distance(b.at, s.texAt) > lookupMove)
+    {
+        s.texTime = cl.time;
+        s.texAt   = b.at;
+        if (!geomod::textureAt(glm::dvec3{b.at}, glm::dvec3{b.nrm}, s.tex))
+        {
+            s.tex[0] = 0;
+        }
+        s.mat    = matOf(s.tex, (g.flags & 32768) != 0); // (QVR_WPNFLAG_DRILL_METAL: the server's word)
+        s.shade  = shadeAt(b.at + b.nrm * 2.f);
+        s.colour = dustColour(s.tex, s.mat) * s.shade;
+    }
+    // How hard it is pushed: the tip past the face (flat: at least Press, Flat).
+    const float pmin  = za::clamp(vr_drill_fx_press_min.value, 0.f, 1.f);
+    float       press = pmin + (1.f - pmin) * za::clamp(depth / za::max(0.1f, vr_drill_fx_press_depth.value), 0.f, 1.f);
+    if (yours && flatplay::active())
+    {
+        press = za::max(press, za::clamp(vr_drill_fx_press_flat.value, 0.f, 1.f));
+    }
+    const Look& l   = lookOf(s.mat);
+    const float k   = hardness(s.mat) * press;
+    s.strength      = k;
+    s.grinding      = true;
+    counts.strength = k;
+    counts.material = static_cast<int>(s.mat);
+    counts.frames++;
+    counts.remoteFrames += yours ? 0 : 1;
+
+    const float sparkRate = s.mat == Mat::Metal   ? vr_drill_fx_sparks_metal.value
+                            : s.mat == Mat::Stone ? vr_drill_fx_sparks_stone.value
+                                                  : 0.f;
+    const int   nSparks   = take(due(s.owed[Sparks], sparkRate * press, dt), false);
+    const int   nDust     = take(due(s.owed[Dust], vr_drill_fx_dust.value * l.dust * k, dt), false);
+    const int   nChips    = take(due(s.owed[Chips], vr_drill_fx_chips.value * l.chips * k, dt), false);
+    const int   nSmoke    = take(due(s.owed[Smoke], vr_drill_fx_smoke.value * k, dt), false);
+    const int   nGlow     = vr_drill_fx_glow.value > 0.f ? take(due(s.owed[Glow], 40.f, dt), false) : 0;
+    const int   nChunks   = due(s.owed[Chunks], vr_drill_debris.value * l.chunks * k, dt);
+    sparks(b, s.mat, nSparks);
+    dust(b, s.colour, nDust);
+    chips(b, s.mat, s.colour, s.shade, nChips);
+    const glm::vec3 smokeColour = glm::dot(l.smoke, l.smoke) > 0.f ? l.smoke * s.shade : s.colour;
+    smoke(b.at, b.nrm, smokeColour, nSmoke, b.radius);
+    glow(b, s.mat, k, nGlow);
+    made += nSparks + nDust + nChips + nSmoke + nGlow + chunks(b, s.tex, nChunks);
+    if (!yours)
+    {
+        counts.remoteMade += made;
+    }
+
+    // The bit heats (the guns' barrel heat: it glows, lights and smokes, cooling once it stops).
+    const float add = dt / za::max(0.1f, vr_drill_heat_time.value) * press * heatOf(s.mat);
+    if (yours)
+    {
+        gunfx::frictionHeat(g.hand, weapons::heldSlot(g.hand), add);
+        counts.peakHeat = za::max(counts.peakHeat, heat);
+    }
+    else
+    {
+        gunfx::otherFrictionHeat(g.player, g.hand, slot, add);
+        counts.peakRemoteHeat = za::max(counts.peakRemoteHeat, heat);
+    }
+    return made;
+}
+
+void endFrame(float dt)
+{
+    if (cl.time < lastFrame)
+    {
+        clear(); // (a new map or a load: the clock went back)
+    }
+    lastFrame       = cl.time;
+    const float cap = za::max(0.f, vr_drill_fx_cap.value);
+    budget          = za::min(budget + cap * dt, cap * 0.25f);
+    const float in = za::max(0.001f, vr_drill_shake_in.value), out = za::max(0.001f, vr_drill_shake_out.value);
+    for (int key = 0; key < maxGrinders; key++)
+    {
+        Grind& s = grinds[key];
+        s.ramp   = s.grinding ? za::min(1.f, s.ramp + dt / in) : za::max(0.f, s.ramp - dt / out);
+        if (key < 2 && fxOn())
+        {
+            buzzHands(s, key);
+        }
+        s.grinding = false;
+    }
+}
+
+void carved(const glm::vec3& centre, const glm::vec3& normal, float radius, const char* texture, za::U32 seed)
+{
+    const float amount = za::max(0.f, vr_drill_fx_burst.value);
+    if (!fxOn() || amount <= 0.f || !cl.worldmodel || radius <= 0.f)
+    {
+        return;
+    }
+    const char*     tex    = texture ? texture : "";
+    const Mat       m      = matOf(tex, false);
+    const Look&     l      = lookOf(m);
+    const glm::vec3 n      = glm::length(normal) > 1e-4f ? glm::normalize(normal) : glm::vec3{0.f, 0.f, 1.f};
+    const float     shade  = shadeAt(centre + n * radius);
+    const glm::vec3 colour = dustColour(tex, m) * shade;
+    za::U32         s      = seed | 1u;
+    int             made   = 0;
+    // A dense cloud of the wall's dust filling the hole and rolling out of its mouth (the hole appears behind it).
+    const int nDust = take(static_cast<int>(36.f * amount * za::max(l.dust, 0.4f) + 0.5f), true);
+    for (int i = 0; i < nDust; i++)
+    {
+        particles::GunParticle g;
+        g.kind        = particles::GunParticle::Smoke;
+        g.org         = centre + n * (radius * 0.3f) + inBall() * (radius * 0.5f);
+        g.vel         = n * vrand::range(rng, 30.f, 90.f) + inBall() * 25.f;
+        const float k = vrand::range(rng, 0.85f, 1.1f);
+        g.color       = glm::vec4{colour * k, vrand::range(rng, 0.6f, 0.8f)};
+        g.scale       = vrand::range(rng, 4.f, 7.f);
+        g.grow        = vrand::range(rng, 16.f, 24.f);
+        g.life        = vrand::range(rng, 0.5f, 0.9f);
+        g.drag        = 3.f;
+        g.gravity     = 0.05f;
+        g.turb        = 15.f;
+        made += put(g);
+    }
+    glm::vec3 t1, t2;
+    basis(n, t1, t2);
+    const int nChips = take(static_cast<int>(20.f * amount * l.chips + 0.5f), true);
+    for (int i = 0; i < nChips; i++)
+    {
+        particles::GunParticle g;
+        g.kind               = particles::GunParticle::Chip;
+        const float     a    = vrand::range(rng, 0.f, glm::two_pi<float>());
+        const glm::vec3 side = t1 * za::cos(a) + t2 * za::sin(a);
+        g.org                = centre + n * (radius * 0.3f) + side * (radius * vrand::range(rng, 0.f, 0.6f));
+        g.vel                = n * vrand::range(rng, 80.f, 200.f) + side * vrand::range(rng, 30.f, 120.f) +
+                               glm::vec3{0.f, 0.f, vrand::range(rng, 20.f, 80.f)};
+        const glm::vec3 c    = m == Mat::Metal ? glm::vec3{0.78f, 0.78f, 0.8f} * (shade + 0.25f)
+                                               : colour * vrand::range(rng, 0.7f, 1.1f);
+        g.color              = glm::vec4{c, 1.f};
+        g.scale              = vrand::range(rng, 0.7f, 1.4f);
+        g.life               = vrand::range(rng, 0.5f, 0.9f);
+        g.drag               = 1.f;
+        g.gravity            = 1.f;
+        made += put(g);
+    }
+    Bite b;
+    b.at     = centre + n * (radius * 0.3f);
+    b.nrm    = n;
+    b.dir    = -n;
+    b.radius = radius * 0.6f;
+    basis(b.dir, b.u, b.v);
+    const int nSparks = take(static_cast<int>((m == Mat::Metal   ? 24.f
+                                               : m == Mat::Stone ? 6.f
+                                                                 : 0.f) *
+                                                  amount +
+                                              0.5f),
+                             true);
+    sparks(b, m, nSparks);
+    const glm::vec3 smokeColour = glm::dot(l.smoke, l.smoke) > 0.f ? l.smoke * shade : colour;
+    const int       nSmoke      = take(static_cast<int>(3.f * amount + 0.5f), true);
+    smoke(b.at, n, smokeColour, nSmoke, radius * 0.4f);
+    made += nSparks + nSmoke;
+    const int nChunks = static_cast<int>(5.f * amount * l.chunks + 0.5f);
+    for (int i = 0; i < nChunks && tex[0]; i++)
+    {
+        const float     a    = vrand::xorshiftRange(s, 0.f, glm::two_pi<float>());
+        const glm::vec3 side = t1 * za::cos(a) + t2 * za::sin(a);
+        const glm::vec3 vel  = n * vrand::xorshiftRange(s, 90.f, 220.f) + side * vrand::xorshiftRange(s, 20.f, 110.f) +
+                               glm::vec3{0.f, 0.f, vrand::xorshiftRange(s, 30.f, 110.f)};
+        rubble::fling(tex, centre + n * (radius * 0.4f) + side * (radius * 0.3f), vel, vrand::xorshiftRange(s, 0.15f, 0.35f), s);
+        made++;
+    }
+    counts.bursts++;
+    counts.burstMade += made;
+}
+
+void handShake(int hand, float two, glm::vec3& pos, glm::vec3& angles)
+{
+    pos    = glm::vec3{0.f};
+    angles = glm::vec3{0.f};
+    if (hand < 0 || hand > 1 || !fxOn())
+    {
+        return;
+    }
+    const Grind& s  = grinds[hand];
+    const float  k  = s.ramp * s.strength;
+    const float  mm = za::max(0.f, vr_drill_shake_mm.value) * k *
+                      (1.f - za::clamp(two, 0.f, 1.f) * (1.f - za::clamp(vr_drill_shake_2h.value, 0.f, 1.f)));
+    if (mm <= 0.f)
+    {
+        return;
+    }
+    const float t = clock();
+    pos = glm::vec3{shakeAt(t, hand, 0), shakeAt(t, hand, 1), shakeAt(t, hand, 2)} * (mm * 0.001f * units::metresToUnits());
+    angles           = glm::vec3{shakeAt(t, hand, 3), shakeAt(t, hand, 4), shakeAt(t, hand, 5)} *
+                       (mm * za::max(0.f, vr_drill_shake_turn.value));
+    counts.peakShake = za::max(counts.peakShake, mm);
+}
+
+void flatView(glm::vec3& angles)
+{
+    if (!fxOn() || vr_drill_shake_flat.value == 0.f || !flatplay::active())
+    {
+        return;
+    }
+    const float k   = za::min(za::max(grinds[0].ramp * grinds[0].strength, grinds[1].ramp * grinds[1].strength), 1.5f);
+    const float deg = za::max(0.f, vr_drill_shake_flat_deg.value) * k;
+    if (deg <= 0.f)
+    {
+        return;
+    }
+    const float t = clock() * 0.5f; // (the view's slower than the hands')
+    angles.x += deg * shakeAt(t, 2, 0);
+    angles.y += deg * 0.6f * shakeAt(t, 2, 1);
+    angles.z += deg * 0.5f * shakeAt(t, 2, 2);
+    counts.peakFlat = za::max(counts.peakFlat, deg);
+}
+
+Stats& stats()
+{
+    return counts;
+}
+
+void clear()
+{
+    for (Grind& g : grinds)
+    {
+        g = Grind{};
+    }
+    budget    = 0.f;
+    lastFrame = -1.0;
+    counts    = Stats{};
+}
+
+} // namespace qvr::drillfx

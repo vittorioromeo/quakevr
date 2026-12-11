@@ -77,18 +77,6 @@ inline constexpr Tunable vr_dw_lance_shake_time{"vr_dw_lance_shake_time", "0.35"
 inline constexpr Tunable vr_dw_lance_haptic_charge{"vr_dw_lance_haptic_charge", "0.15", tunableValue("0.15")};
 inline constexpr Tunable vr_dw_lance_haptic_fire{"vr_dw_lance_haptic_fire", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_dither_in_scene{"vr_dither_in_scene", "1", tunableValue("1")};
-inline constexpr Tunable vr_drill_damage{"vr_drill_damage", "160", tunableValue("160")};
-inline constexpr Tunable vr_drill_push{"vr_drill_push", "220", tunableValue("220")};
-inline constexpr Tunable vr_drill_bind_health{"vr_drill_bind_health", "200", tunableValue("200")};
-inline constexpr Tunable vr_drill_bind_time{"vr_drill_bind_time", "0.35", tunableValue("0.35")};
-inline constexpr Tunable vr_drill_reach{"vr_drill_reach", "2", tunableValue("2")};
-inline constexpr Tunable vr_drill_bore_radius{"vr_drill_bore_radius", "18", tunableValue("18")};
-inline constexpr Tunable vr_drill_bore_interval{"vr_drill_bore_interval", "n", tunableValue("n")};
-inline constexpr Tunable vr_drill_bore_move{"vr_drill_bore_move", "2", tunableValue("2")};
-inline constexpr Tunable vr_drill_penetrate{"vr_drill_penetrate", "1", tunableValue("1")};
-inline constexpr Tunable vr_drill_spin_fps{"vr_drill_spin_fps", "60", tunableValue("60")};
-inline constexpr Tunable vr_drill_bore_shake{"vr_drill_bore_shake", "1.6", tunableValue("1.6")};
-inline constexpr Tunable vr_drill_debris{"vr_drill_debris", "8", tunableValue("8")};
 inline constexpr Tunable vr_drillsnd_volume{"vr_drillsnd_volume", "1", tunableValue("1")};
 inline constexpr Tunable vr_drillsnd_motor{"vr_drillsnd_motor", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_drillsnd_grind{"vr_drillsnd_grind", "1", tunableValue("1")};
@@ -105,7 +93,7 @@ inline constexpr Tunable vr_drillsnd_release{"vr_drillsnd_release", "0.3", tunab
 inline constexpr Tunable vr_drillsnd_start_delay{"vr_drillsnd_start_delay", "5.2", tunableValue("5.2")};
 inline constexpr Tunable vr_drillsnd_attn{"vr_drillsnd_attn", "0.8", tunableValue("0.8")};
 #else
-extern Tunable tunables[3636]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3667]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[45];
 inline constexpr Tunable& vr_doom_attenuation = tunables[46];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[47];
@@ -174,33 +162,21 @@ inline constexpr Tunable& vr_dw_lance_shake_time = tunables[1563];
 inline constexpr Tunable& vr_dw_lance_haptic_charge = tunables[1564];
 inline constexpr Tunable& vr_dw_lance_haptic_fire = tunables[1565];
 inline constexpr Tunable& vr_dither_in_scene = tunables[3079];
-inline constexpr Tunable& vr_drill_damage = tunables[3585];
-inline constexpr Tunable& vr_drill_push = tunables[3586];
-inline constexpr Tunable& vr_drill_bind_health = tunables[3587];
-inline constexpr Tunable& vr_drill_bind_time = tunables[3588];
-inline constexpr Tunable& vr_drill_reach = tunables[3589];
-inline constexpr Tunable& vr_drill_bore_radius = tunables[3590];
-inline constexpr Tunable& vr_drill_bore_interval = tunables[3591];
-inline constexpr Tunable& vr_drill_bore_move = tunables[3592];
-inline constexpr Tunable& vr_drill_penetrate = tunables[3593];
-inline constexpr Tunable& vr_drill_spin_fps = tunables[3594];
-inline constexpr Tunable& vr_drill_bore_shake = tunables[3595];
-inline constexpr Tunable& vr_drill_debris = tunables[3596];
-inline constexpr Tunable& vr_drillsnd_volume = tunables[3597];
-inline constexpr Tunable& vr_drillsnd_motor = tunables[3598];
-inline constexpr Tunable& vr_drillsnd_grind = tunables[3599];
-inline constexpr Tunable& vr_drillsnd_duck = tunables[3600];
-inline constexpr Tunable& vr_drillsnd_idle_top = tunables[3601];
-inline constexpr Tunable& vr_drillsnd_run_low = tunables[3602];
-inline constexpr Tunable& vr_drillsnd_bog = tunables[3603];
-inline constexpr Tunable& vr_drillsnd_load_depth = tunables[3604];
-inline constexpr Tunable& vr_drillsnd_load_speed = tunables[3605];
-inline constexpr Tunable& vr_drillsnd_spinup = tunables[3606];
-inline constexpr Tunable& vr_drillsnd_spindown = tunables[3607];
-inline constexpr Tunable& vr_drillsnd_attack = tunables[3608];
-inline constexpr Tunable& vr_drillsnd_release = tunables[3609];
-inline constexpr Tunable& vr_drillsnd_start_delay = tunables[3610];
-inline constexpr Tunable& vr_drillsnd_attn = tunables[3611];
+inline constexpr Tunable& vr_drillsnd_volume = tunables[3628];
+inline constexpr Tunable& vr_drillsnd_motor = tunables[3629];
+inline constexpr Tunable& vr_drillsnd_grind = tunables[3630];
+inline constexpr Tunable& vr_drillsnd_duck = tunables[3631];
+inline constexpr Tunable& vr_drillsnd_idle_top = tunables[3632];
+inline constexpr Tunable& vr_drillsnd_run_low = tunables[3633];
+inline constexpr Tunable& vr_drillsnd_bog = tunables[3634];
+inline constexpr Tunable& vr_drillsnd_load_depth = tunables[3635];
+inline constexpr Tunable& vr_drillsnd_load_speed = tunables[3636];
+inline constexpr Tunable& vr_drillsnd_spinup = tunables[3637];
+inline constexpr Tunable& vr_drillsnd_spindown = tunables[3638];
+inline constexpr Tunable& vr_drillsnd_attack = tunables[3639];
+inline constexpr Tunable& vr_drillsnd_release = tunables[3640];
+inline constexpr Tunable& vr_drillsnd_start_delay = tunables[3641];
+inline constexpr Tunable& vr_drillsnd_attn = tunables[3642];
 #endif
 
 } // namespace qvr

@@ -18,6 +18,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_drill.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
 #include "vr_blastcarve.hpp"
@@ -26,16 +27,15 @@
 #include "vr_geomod.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
-#include "vr_particles.hpp"
+#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
-#include "vr_rubble.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "cvars/vr_cvars_debug.hpp"
-#include "tunables/vr_tunables_misc_d.hpp"
+#include "tunables/vr_tunables_drill.hpp"
 
 namespace qvr::drill
 {
@@ -83,13 +83,11 @@ struct Bore
     glm::vec3 last{0.f};
     double    next{0.0}; // the server time the next carve may be made (vr_drill_bore_interval)
 };
-Bore   bores[maxPlayers][2];          // seat-shared: the server's, per player and hand (0 main, 1 off)
-double lastServerTime = 0.0;          // seat-shared: the server's clock (a new map or a load: the bores forgotten)
-float  debrisDue[2]{0.f, 0.f};        // seat-shared: the local player's hands' debris owed (fractions carried)
-float  remoteDue[maxPlayers][2]{};    // seat-shared: the other players' drills' debris owed (multiplayer: their copies)
-double debrisTime          = -1.0;    // seat-shared: the client time of the last debris frame
-const qmodel_t* drillModel = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
-Stats           counts;               // seat-shared: the bores' and grinds' counts (vr_drill_test)
+Bore            bores[maxPlayers][2];     // seat-shared: the server's, per player and hand (0 main, 1 off)
+double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
+double          debrisTime     = -1.0;    // seat-shared: the client time of the last effects frame (drillfx)
+const qmodel_t* drillModel     = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
+Stats           counts;                   // seat-shared: the bores' and grinds' counts (vr_drill_test)
 double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands' drills were last seen boring (bitFree)
 
 [[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
@@ -190,40 +188,6 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
                    radius,
                    blastcarve::outcomeName(o));
     }
-}
-
-// Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;
-// the pieces thrown.
-int debrisOf(const view::ViewEntity& ve, int flags, float& due, float dt, za::U32 salt)
-{
-    due += vr_drill_debris.value * dt;
-    const int n = static_cast<int>(due);
-    if (n <= 0)
-    {
-        return 0;
-    }
-    due -= static_cast<float>(n);
-    const glm::vec3 root = view::modelPoint(ve, modelBitRoot);
-    const glm::vec3 tip  = view::modelPoint(ve, modelBitTip);
-    const glm::vec3 axis = tip - root;
-    const float     len  = glm::length(axis);
-    if (len < 0.01f)
-    {
-        return 0;
-    }
-    const glm::vec3 dir = axis / len;
-    const trace_t   tr  = worldtrace::world(root, tip + dir * (za::max(0.f, vr_drill_reach.value) + 1.f));
-    const glm::vec3 at  = tr.fraction < 1.f ? geom::vec(tr.endpos) : tip;
-    const glm::vec3 nrm = tr.fraction < 1.f ? geom::vec(tr.plane.normal) : -dir;
-    char            tex[16];
-    if ((flags & flagMetal) || (!metalAt(at, nrm, tex) && !tex[0]))
-    {
-        particles::contactSparks(at + nrm * 0.5f, 4 * n); // metal (or no texture known): sparks off the bit
-        return n;
-    }
-    const auto seed = static_cast<za::U32>(cl.time * 1000.0) * 2u + salt;
-    rubble::spawn(tex, at + nrm * 0.5f, nrm, 1.5f, n, seed); // chips of the wall and dust out of the hole
-    return n;
 }
 
 } // namespace
@@ -357,23 +321,22 @@ void serverFrame(bool ran)
 
 void viewFrame()
 {
+    QVR_PROFILE("drill fx");
     const double now = cl.time;
-    const float  dt  = debrisTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
-    debrisTime       = now;
+    const float dt = debrisTime < 0.0 || now < debrisTime ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
+    debrisTime = now;
+    // Your hands' drills: their grinding's effects, their bits' heat and smoke (vr_drillfx.cpp).
     for (int h = 0; h < 2; h++)
     {
         const view::ViewEntity* ve = view::heldWeapon(h);
         const int flags = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-        if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) || !(flags & flagBore) ||
-            vr_drill_debris.value <= 0.f)
+        if (ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
         {
-            debrisDue[h] = 0.f;
-            continue;
+            (void)drillfx::grind(drillfx::Grinder{ve, flags, h, 0, h}, (flags & flagBore) != 0, dt);
         }
-        (void)debrisOf(*ve, flags, debrisDue[h], dt, static_cast<za::U32>(h));
     }
     // The other players' drills (multiplayer): their copies' bits, their flags as the server sends them (his avatar's
-    // guns' looks), so the chips and sparks fly out of the holes they bore here too.
+    // guns' looks), so the sparks, dust and chips fly out of the holes they bore here too, and their bits heat.
     for (int e = 1; e <= cl.maxclients && e <= maxPlayers; e++)
     {
         const mpavatar::Avatar* av = e != cl.viewentity ? mpavatar::of(e) : nullptr;
@@ -381,19 +344,19 @@ void viewFrame()
         {
             const view::ViewEntity* ve    = av && av->valid ? mpavatar::drawnWeapon(e, h) : nullptr;
             const int               flags = av ? static_cast<int>(av->look[h].flags) : 0;
-            if (av && av->valid && av->look[h].has(VrGunLook::gunBit) && (flags & flagDrill) && (flags & flagBore))
+            const bool              bores = (flags & flagDrill) && (flags & flagBore);
+            if (av && av->valid && av->look[h].has(VrGunLook::gunBit) && bores)
             {
                 counts.remoteBoring++; // (vr_drill_test remote)
             }
-            if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) || !(flags & flagBore) ||
-                vr_drill_debris.value <= 0.f)
+            if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
             {
-                remoteDue[e - 1][h] = 0.f;
                 continue;
             }
-            counts.remoteDebris += debrisOf(*ve, flags, remoteDue[e - 1][h], dt, static_cast<za::U32>(e * 2 + h + 2));
+            counts.remoteDebris += drillfx::grind(drillfx::Grinder{ve, flags, 2 + e * 2 + h, e, h}, bores, dt);
         }
     }
+    drillfx::endFrame(dt);
 }
 
 } // namespace qvr::drill

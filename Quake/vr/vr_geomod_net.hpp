@@ -44,8 +44,9 @@ private:
 };
 
 // The rubble a crater's cut throws (vr_rubble.cpp's spawn's), kept with the last cut recorded: each remote client
-// throws it (its own settings: amount, on or off).
-void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed);
+// throws it (its own settings: amount, on or off). `drill`: a drill's hole's piece (drillfx): its burst instead
+// (vr_drillfx.hpp carved, at the sphere's centre `at`).
+void noteRubble(const char* texture, const glm::vec3& at, const glm::vec3& normal, float radius, za::U32 seed, bool drill = false);
 // A saved game's carved world back (vr_geomod.cpp restoreAfterLoad): its boxes and pieces recorded as they are.
 void noteLoaded();
 

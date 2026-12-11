@@ -43,9 +43,11 @@
 #include "vr_backend.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_drill.hpp"
+#include "vr_drillfx.hpp"
 #include "vr_drillsound.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
+#include "vr_gunfx.hpp"
 #include "vr_hand.hpp"
 #include "vr_hands.hpp"
 #include "vr_flatplay.hpp"
@@ -60,7 +62,7 @@
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
-#include "tunables/vr_tunables_misc_d.hpp"
+#include "tunables/vr_tunables_drill.hpp"
 
 namespace qvr::drill
 {
@@ -469,7 +471,7 @@ void measure(testkit::Tally& t, const char* name)
 
 // The wall's depth (units in from its face's plane; 4 at most) right, left, above and below the hole's mouth, sideOff
 // off its axis (lines in from 8 units out).
-void sideDepths(edict_t* p, float (&out)[4])
+void sideDepths(edict_t* p, float (&out)[4], bool say = false)
 {
     const glm::vec3 n    = dts.wallNormal;
     const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
@@ -480,6 +482,15 @@ void sideDepths(edict_t* p, float (&out)[4])
         const glm::vec3 a  = dts.holeAt + n * 8.f + offs[i];
         const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
         out[i]             = tr.fraction * 12.f - 8.f;
+        if (say)
+        {
+            Con_Printf("drill_side: %d hit %s at %.1f %.1f %.1f\n",
+                       i,
+                       tr.ent ? PR_GetString(tr.ent->v.classname) : "nothing",
+                       tr.endpos[0],
+                       tr.endpos[1],
+                       tr.endpos[2]);
+        }
     }
 }
 
@@ -498,6 +509,17 @@ QVR_DEBUG_CMD void test_f()
                    rs.remoteDebris);
         t.check(rs.remoteBoring > 0, name, "another player's drill seen boring");
         t.check(rs.remoteDebris > 0, name, "its debris thrown here");
+        // drillfx: his drill's grinding effects, the hole's carves' bursts and his bit's heat, here.
+        const drillfx::Stats& f = drillfx::stats();
+        Con_Printf("drill_remote: fx %d frames, %d made, %d bursts (%d made), his bit's heat %.2f\n",
+                   f.remoteFrames,
+                   f.remoteMade,
+                   f.bursts,
+                   f.burstMade,
+                   f.peakRemoteHeat);
+        t.check(f.remoteFrames > 0 && f.remoteMade > 0, name, "his drill's grinding effects made here");
+        t.check(f.bursts > 0 && f.burstMade > 0, name, "his hole's carves burst here");
+        t.check(f.peakRemoteHeat > 0.f, name, "his drill's bit heated here");
         // drillsound: his drill's motor and grind heard from him (its layers up, here)
         const drillsound::Probe ds = drillsound::probe(HAND_MAIN);
         Con_Printf("drill_remote: %d frames another player's drill's layers up, %d grinding\n",
@@ -505,6 +527,88 @@ QVR_DEBUG_CMD void test_f()
                    ds.remoteGrind);
         t.check(ds.remoteFrames > 0, name, "another player's drill's motor heard here");
         t.check(ds.remoteGrind > 0, name, "... and its grind on the wall");
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "fxreset") || !strcmp(phase, "fx") || !strcmp(phase, "fxcool"))
+    {
+        // drillfx: the drill's grinding effects (vr_drillfx.cpp), your main hand's.
+        drillfx::Stats& f = drillfx::stats();
+        if (!strcmp(phase, "fxreset"))
+        {
+            f = drillfx::Stats{};
+            t.check(true, name, "the drill's effects' counts reset");
+            t.verdict(name);
+            return;
+        }
+        const gunfx::BarrelHeat h = gunfx::barrelHeat(HAND_MAIN, weapons::heldSlot(HAND_MAIN));
+        if (!strcmp(phase, "fxcool"))
+        {
+            Con_Printf("drill_fxcool: heat %.3f (peak %.3f)\n", h.heat, f.peakHeat);
+            t.check(f.peakHeat > 0.f && h.heat < f.peakHeat * 0.8f, name, "the bit cooled once it stopped grinding");
+            t.verdict(name);
+            return;
+        }
+        const bool  carved = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "carved");
+        const bool  flat   = flatplay::active();
+        const float secs   = static_cast<float>(f.frames) / 72.f;
+        const int   made   = f.sparks + f.dust + f.chips + f.smoke + f.glow;
+        Con_Printf(
+            "drill_fx: %d frames grinding (material %d, strength %.2f): sparks %d dust %d chips %d smoke %d glow %d "
+            "chunks %d; bursts %d (%d made); heat %.2f (now %.2f, glow %.2f); shake %.2f mm; flat view %.2f deg; "
+            "buzzes %d; capped %d\n",
+            f.frames,
+            f.material,
+            f.strength,
+            f.sparks,
+            f.dust,
+            f.chips,
+            f.smoke,
+            f.glow,
+            f.chunks,
+            f.bursts,
+            f.burstMade,
+            f.peakHeat,
+            h.heat,
+            h.glow,
+            f.peakShake,
+            f.peakFlat,
+            f.haptics,
+            f.capped);
+        t.check(f.frames > 0, name, "the bit seen grinding a wall");
+        if (carved)
+        {
+            // (the bore's own run: its carves' bursts; the rest is the held grind's, `fx`)
+            t.check(f.bursts > 0 && f.burstMade > 0, name, "each carve burst out of the hole");
+            t.verdict(name);
+            return;
+        }
+        if (f.material == 0)
+        {
+            t.check(f.sparks > f.frames / 4, name, "metal: many sparks");
+        }
+        else if (f.material == 1)
+        {
+            t.check(f.sparks > 0 && f.dust > 0 && f.chips > 0, name, "stone: sparks, dust and chips");
+        }
+        else
+        {
+            t.check(f.sparks == 0 && f.chips > 0, name, "wood or dirt: chips, no sparks");
+        }
+        t.check(f.glow > 0 && f.smoke > 0, name, "the grinding glow and smoke");
+        t.check(f.peakHeat >= 0.15f && h.glow > 0.f, name, "the bit heated, glowing");
+        t.check(f.peakShake >= za::max(0.f, vr_drill_shake_mm.value) * 0.2f, name, "the drill shook as it ground");
+        if (flat)
+        {
+            t.check(f.peakFlat > 0.f, name, "flat: the view shook a little");
+        }
+        else
+        {
+            t.check(f.peakFlat == 0.f, name, "in a headset the view never shakes");
+            t.check(f.haptics > 0, name, "the controllers buzzed");
+        }
+        const float cap = za::max(0.f, vr_drill_fx_cap.value);
+        t.check(static_cast<float>(made) <= cap * secs + cap, name, "within the particle budget");
         t.verdict(name);
         return;
     }
@@ -698,6 +802,39 @@ QVR_DEBUG_CMD void test_f()
                        off);
         }
     }
+    else if (!strcmp(phase, "fxcam"))
+    {
+        // drillfx's contact sheet (a test aid): the mock headset's eyes put `fxcam <units>` (40) off the faced wall and
+        // to its side, looking at where the bit's line meets it; `fxcam off`: from the head again.
+        glm::vec3 hand, tip;
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "off"))
+        {
+            setMockEyeCameras(false);
+            t.check(true, name, "the eyes back on the head");
+        }
+        else if (t.check(dts.faced, name, "a wall faced") && t.check(serverBit(p, hand, tip), name, "the bit"))
+        {
+            const glm::vec3 dir = glm::normalize(tip - hand);
+            const trace_t   tr  = worldtrace::serverLine(hand, tip + dir * 64.f, p, MOVE_NOMONSTERS);
+            if (t.check(tr.fraction < 1.f && !tr.startsolid, name, "the bit's line meets the wall"))
+            {
+                const glm::vec3 bite = geom::vec(tr.endpos);
+                const float     off  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 40.f;
+                const glm::vec3 up{0.f, 0.f, 1.f};
+                const glm::vec3 side  = glm::normalize(glm::cross(dts.wallNormal, up));
+                const glm::vec3 eyes  = bite + dts.wallNormal * off + side * (off * 0.5f) + up * (off * 0.25f);
+                const glm::vec3 look  = bite - eyes;
+                const float     flatL = glm::length(glm::vec2{look.x, look.y});
+                const float     yaw   = glm::degrees(glm::atan(look.y, look.x));
+                const float     pitch = -glm::degrees(glm::atan(look.z, flatL));
+                const glm::vec3 at[2] = {eyes, eyes};
+                const float     yaws[2]{yaw, yaw};
+                const float     pitches[2]{pitch, pitch};
+                setMockEyeCameras(true, at, pitches, yaws);
+                Con_Printf("drill_fxcam: the bite at %.1f %.1f %.1f seen from %.0f units\n", bite.x, bite.y, bite.z, off);
+            }
+        }
+    }
     else if (!strcmp(phase, "bore"))
     {
         // drill6: spheres of vr_drill_bore_radius round the bit's tip, carved as blasts' craters (blastcarve::bore).
@@ -730,13 +867,15 @@ QVR_DEBUG_CMD void test_f()
         if (dts.holeSet)
         {
             // A round hole, not a slot: the wall as it was before (the back phase's lines) 2 units past the spheres'
-            // facets, above, below and to either side of the mouth; the mouth itself open.
+            // facets (vr_drill_bore_radius * 1.3 + 2: they scale with the live radius), above, below and to either side
+            // of the mouth, not carved deeper there; the mouth itself open. (A loose piece of the wall the carve broke
+            // off may lie in front of a side, nearer than its face was: a side not carved, so whole.)
             float after[4];
-            sideDepths(p, after);
+            sideDepths(p, after, true);
             int whole = 0;
             for (int i = 0; i < 4; i++)
             {
-                whole += za::abs(after[i] - dts.sideBefore[i]) < 0.25f ? 1 : 0;
+                whole += after[i] < dts.sideBefore[i] + 0.25f ? 1 : 0;
                 Con_Printf("drill_bore: side %d, %.1f off the hole's axis: the wall %.2f units in (%.2f before)\n",
                            i,
                            sideOff(),

@@ -5857,4 +5857,7 @@ weapon 60
     w_com "32"
     w_len "100"
     w_heft "0.75" // drill: heavier than the chainsaw (0.6), slower to swing
+    // drillfx: the bit heats as it grinds (vr_drillfx.cpp, the guns' barrel heat): its glow from the pilot's tip back
+    // over the bit to the sleeve (x 40.4 of 69.4: 0.42 of the grip-to-muzzle length).
+    fx_gfx_barrel "0.42"
 }
