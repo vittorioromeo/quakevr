@@ -598,6 +598,15 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   in 0.3-1 ms but in some runs 50-620 ms in one frame. With carving on, rubble::prepare now makes every world
   texture's model at the load (e1m1: 79 in 17.5 ms). What is left over 8 ms is the cut and create (up to 20 ms on
   vrstart) and the bake's own work (~11 ms in a few frames).
+- **Pass 5e (2026-12-11, geomodcutpool):** with geomoddraw-s1's groups, a swap's commit is 3-5 ms and the cut's worst
+  frame on his destroyed e1m1 is 2.7 ms; the frames over 8 ms there were the bake step. A carve near thousands of
+  pieces queued ~3500 bakes again in one frame, each queue walking the whole queue to cancel the old job and filling a
+  new job's 64x32 arrays (8-19 ms). The queue now finds a brush's job by id (`bakes.byId`) and begins it afresh in its
+  place, and a worker makes its arrays when it begins it: 3.7 ms at worst. The bedrock and core textures are made at
+  the load (geomod::prepareRock), not by the first piece that takes one (7-15 ms). writeSlots writes the pieces not
+  shown yet before the shown ones' new light, and a swap or promote that waited too long (72 frames and a second) has
+  only its own pieces written (writeNow), not every dirty slot. Left: the reserve's grow writes every slot in one frame
+  (~12 ms at ~3000 pieces, once per doubling).
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
