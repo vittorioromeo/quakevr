@@ -112,6 +112,7 @@ void reset()
 {
     state.queue.clear(); // (their pool jobs joined: a Future waits)
     state.hasLast = false;
+    brushes::holdRebakes(false);
 }
 mem::Reset serverWorldReset{"blastcarve", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset}; // seat-shared: a registration
 
@@ -1034,12 +1035,15 @@ void serverFrame()
     {
         state.queue.clear();
         geomod::cancelStaged();
+        brushes::holdRebakes(false);
         return;
     }
     ++state.frame;
+    brushes::holdRebakes(true); // (carvefast: the brushes near it baked again once, at its end)
     if (step(*state.queue[0]))
     {
         state.queue.erase(state.queue.begin());
+        brushes::holdRebakes(false);
     }
 }
 

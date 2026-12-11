@@ -240,6 +240,7 @@ struct Registry
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
     glm::vec3       rebakeLo{1.f}, rebakeHi{0.f};
+    bool            rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
     int             brushNames{0};
     za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
     // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
@@ -611,7 +612,7 @@ void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
     {
         return;
     }
-    if (registry.batch > 0) // (geomoddraw: the batch's boxes as one, at its end)
+    if (registry.batch > 0 || registry.rebakeHeld) // (geomoddraw: the batch's boxes as one, at its end)
     {
         const bool any    = registry.rebakeLo.x <= registry.rebakeHi.x;
         registry.rebakeLo = any ? glm::min(registry.rebakeLo, lo) : lo;
@@ -4111,6 +4112,20 @@ bool clipBox(const qmodel_t*  model,
     return clipConvex(e->built->clipPlanes, start, mins, maxs, end, trace);
 }
 
+namespace
+{
+
+// The boxes rebakeNear was given in a batch (or a crater's hold), as one.
+void flushRebake()
+{
+    const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
+    registry.rebakeLo = glm::vec3{1.f};
+    registry.rebakeHi = glm::vec3{0.f};
+    rebakeNear(nullptr, lo, hi);
+}
+
+} // namespace
+
 GroupBatch::GroupBatch()
 {
     registry.batch++;
@@ -4120,11 +4135,24 @@ GroupBatch::~GroupBatch()
 {
     if (--registry.batch == 0)
     {
-        const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
-        registry.rebakeLo = glm::vec3{1.f};
-        registry.rebakeHi = glm::vec3{0.f};
-        rebakeNear(nullptr, lo, hi);
+        if (!registry.rebakeHeld)
+        {
+            flushRebake();
+        }
         syncGroups();
+    }
+}
+
+void holdRebakes(bool on)
+{
+    if (registry.rebakeHeld == on)
+    {
+        return;
+    }
+    registry.rebakeHeld = on;
+    if (!on && registry.batch == 0)
+    {
+        flushRebake();
     }
 }
 
