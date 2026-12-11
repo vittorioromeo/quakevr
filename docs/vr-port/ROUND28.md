@@ -2306,3 +2306,29 @@ committed at frame start; the cost per carve measured.
   mp_geomod passed, geomodsoak 2/2, xplat_hash_check 6/0 against origin/next's build (and 6/0 against 0421c34e96
   before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
   and the edits.
+
+## geomodwater4: the pool wall's crater is the protected layer's full depth again (branch agent/geomodwater4, 2026-12-11)
+
+geomodwater_test failed on origin/next (meshcheck 6/1, swim 0/1, swimcheck 0/1). Bisected over the first-parent
+merges: passing at 637ba020b0 (vrarms), failing from 18861020ec (geomodsquares) on; geomodcutpool's "13/0" was not
+reproduced at 14a5063c6c or at its own tree (56399a3497, the same tree as its tip).
+
+- **Cause.** e1m1's pool wall (brush 972, in secret door *21's zone) is open to the water over only ~17% of its face (a
+  staircase of 7 BSP parts: steps stand in front of the rest). geomodsquares gives such a face its layer only behind
+  each open part: the part's box grown by the depth, cut at the depth. But `outsideOf` reported each part's box on the
+  face pushed a quarter unit out (where it walks the tree), so the box ended at 1019.75 while the layer's back plane is
+  at 1020: the crater 11.75 deep. The player's 16-wide box (vr_hull_width), half in the pool and half in the crater,
+  met the core by that quarter unit: no room to swim in it. (The geomodsquares rule itself is right here: the wall
+  behind the steps, over 12 units from the water, stays core.)
+- **Fix.** `OpenBox` is on the face (the part's box moved back by the quarter unit): a partly open face's layer is
+  `depth` deep, as a mostly open face's plane is. e1m2's lift behaviour is the same (the box is only longer along the
+  normal, where the back plane cuts it).
+- **Test.** The census of the crater's carved points (`vr_geomodwater_test`) now skips a point that is solid 0.05 away
+  along an axis: a point on a piece's face reads open (it is outside the piece), so the seams the layers cut through
+  the core (y 940) and the layer's back face (x 1020), on the census's 6-unit grid, counted as carved space no flood
+  can fill. Dry points are printed (the first 12), the swim phase prints where it put the player, and
+  `vr_geomod_dump brushat` prints each open part's box.
+- **Tests** (origin/next c5f3a4cdd4): geomodwater 13/0 three times (crater 473 points under the surface, 0 dry; the
+  player put at 1012 880 -303 as before geomodsquares), geomodx 26/0, geomodsave 37/0, geomodprotect 4/0, mp_geomod
+  30/0, geomodrender 26/0 (a first run 25/1: e2m1 floor's `r_lightmap 1` dark-square check x0.85, nothing near this
+  change; passed on the rerun).
