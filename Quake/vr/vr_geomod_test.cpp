@@ -51,6 +51,7 @@
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 #include "vr_hull.hpp"
+#include "vr_worldrelight.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomod.hpp"
@@ -427,6 +428,119 @@ void printWall()
 
 // The hole at `centre` (offset along the wall) is open: walkable both ways with both boxes, its middle empty, a shot
 // passes; no brush in the crater.
+// geomodsquares: the texture of the map's own surface (the world model's) whose polygon holds point c, on the plane
+// (n, dist) facing its way; "-" when none does.
+[[nodiscard]] const char* surfaceTextureAt(const glm::dvec3& c, const glm::dvec3& normal, double dist)
+{
+    const qmodel_t* m     = sv.worldmodel;
+    const char*     under = "-";
+    for (int s = m->firstmodelsurface; s < m->firstmodelsurface + m->nummodelsurfaces; ++s)
+    {
+        const msurface_t& sf = m->surfaces[s];
+        const double      sg = (sf.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+        const glm::dvec3  n{sg * sf.plane->normal[0], sg * sf.plane->normal[1], sg * sf.plane->normal[2]};
+        if (glm::dot(n, normal) < 0.999 || za::abs(sg * sf.plane->dist - dist) > 0.1)
+        {
+            continue;
+        }
+        bool in = true;
+        for (int k = 0; k < sf.numedges && in; ++k)
+        {
+            const int        e0 = m->surfedges[sf.firstedge + k];
+            const int        e1 = m->surfedges[sf.firstedge + (k + 1) % sf.numedges];
+            const float*     va = m->vertexes[e0 >= 0 ? m->edges[e0].v[0] : m->edges[-e0].v[1]].position;
+            const float*     vb = m->vertexes[e1 >= 0 ? m->edges[e1].v[0] : m->edges[-e1].v[1]].position;
+            const glm::dvec3 a{va[0], va[1], va[2]}, bb{vb[0], vb[1], vb[2]};
+            in = glm::dot(glm::cross(bb - a, c - a), n) <= 0.01; // (Quake's windings: clockwise)
+        }
+        if (in)
+        {
+            const int t = sf.texinfo->texnum;
+            under       = t >= 0 && t < m->numtextures && m->textures[t] ? m->textures[t]->name : "?";
+        }
+    }
+    return under;
+}
+
+// geomodsquares: the faces of piece b lying on the map's own surfaces with another texture than the surface's (a
+// square: the wall's face of a promoted piece retextured -- bedrock's rock, the core's, a neighbour's look).
+[[nodiscard]] int squareFaces(const brushes::Brush& b, bool print)
+{
+    int bad = 0;
+    brushes::forEachPolygon(b,
+                            [&](int face, const glm::dvec3* pts, int cnt)
+    {
+        const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+        glm::dvec3           c{0.0};
+        for (int k = 0; k < cnt; ++k)
+        {
+            c += pts[k];
+        }
+        c /= double(za::max(cnt, 1));
+        const char* under = surfaceTextureAt(c, f.normal, f.dist);
+        if (strcmp(under, "-") && q_strcasecmp(under, f.texture))
+        {
+            ++bad;
+            if (print)
+            {
+                Con_Printf("geomod: square: piece #%d's face at (%.0f %.0f %.0f) is %s on the map's %s\n",
+                           b.id,
+                           c.x,
+                           c.y,
+                           c.z,
+                           f.texture,
+                           under);
+            }
+        }
+    });
+    return bad;
+}
+
+// geomodsquares (squares): the carved world's pieces' faces on the map's surfaces each the surface's own texture -- and
+// the check itself sees a square (one piece's surface face given bedrock's rock is found).
+void squaresPhase(testkit::Tally& t, const char* name)
+{
+    int            pieces = 0, onSurface = 0, bad = 0;
+    brushes::Brush probe;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        if (b.group != worldGroup && b.group != bedrockGroup && b.group != coreGroup)
+        {
+            return;
+        }
+        ++pieces;
+        bad += squareFaces(b, true);
+        brushes::forEachPolygon(b,
+                                [&](int face, const glm::dvec3* pts, int cnt)
+        {
+            const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+            glm::dvec3           c{0.0};
+            for (int k = 0; k < cnt; ++k)
+            {
+                c += pts[k];
+            }
+            c /= double(za::max(cnt, 1));
+            if (strcmp(surfaceTextureAt(c, f.normal, f.dist), "-"))
+            {
+                ++onSurface;
+                if (probe.faces.empty())
+                {
+                    probe = b;
+                    q_strlcpy(probe.faces[static_cast<za::SizeT>(face)].texture,
+                              bedrockTexture(),
+                              sizeof(probe.faces[static_cast<za::SizeT>(face)].texture));
+                }
+            }
+        });
+    });
+    Con_Printf("geomod: squares -- %d pieces, %d faces on the map's surfaces, %d of another texture\n", pieces, onSurface, bad);
+    t.check(pieces > 0 && onSurface > 0, name, "a crater's pieces, faces of them on the map's surfaces");
+    t.check(bad == 0, name, "no square: every piece's face on the map's surface has the surface's texture");
+    t.check(!probe.faces.empty() && squareFaces(probe, false) > 0,
+            name,
+            "the check finds a square (a piece's surface face given bedrock's rock)");
+}
+
 void holeOpen(testkit::Tally& t, const char* name, const glm::dvec3& offset, edict_t* player)
 {
     const float q1mins[3]{-16.f, -16.f, -24.f}, q1maxs[3]{16.f, 16.f, 32.f};
@@ -1179,6 +1293,12 @@ QVR_DEBUG_CMD void test_f()
     char           name[64];
     testkit::Tally t;
     q_snprintf(name, sizeof(name), "geomod_%s", phase);
+    if (!strcmp(phase, "squares")) // (any crater's: no wall of find's needed)
+    {
+        squaresPhase(t, name);
+        t.verdict(name);
+        return;
+    }
 
     if (!strcmp(phase, "aim"))
     {
@@ -1766,6 +1886,164 @@ QVR_DEBUG_CMD void dump_f()
                world,
                locked,
                cores);
+    if (Cmd_Argc() > 4 && !strcmp(Cmd_Argv(1), "brushat"))
+    {
+        // geomodsquares: the world brush at a point, its kind, its faces and what lies just outside each face's middle
+        const glm::dvec3 p{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
+        int              cc = 0;
+        const int        i  = hull::worldSolidAt(p, cc);
+        glm::dvec3       lo{}, hi{};
+        int              contents = 0;
+        Con_Printf("geomod dump: brush at (%.0f %.0f %.0f): %d, contents %d, kind %d\n", p.x, p.y, p.z, i, cc, kindOf(i));
+        (void)hull::worldSolid(i,
+                               contents,
+                               lo,
+                               hi,
+                               [&](const glm::dvec3& n, double d, const glm::dvec3* pts, int cnt)
+        {
+            glm::dvec3 ctr{0.0};
+            for (int k = 0; k < cnt; ++k)
+            {
+                ctr += pts[k];
+            }
+            ctr /= static_cast<double>(cnt);
+            int                    c2 = 0;
+            const int              j  = hull::worldSolidAt(ctr + n * 0.25, c2);
+            za::Vector<glm::dvec3> off;
+            for (int k = 0; k < cnt; ++k)
+            {
+                off.pushBack(pts[k] + n * 0.25);
+            }
+            int parts = 0, open = 0;
+            hull::worldLeavesOn(off.data(),
+                                cnt,
+                                [&](int contents, int, const glm::dvec3* q, int qc)
+            {
+                ++parts;
+                if (contents != CONTENTS_SOLID && contents != CONTENTS_SKY)
+                {
+                    ++open;
+                    Con_Printf("geomod dump:     open part, contents %d, first (%.1f %.1f %.1f), %d points\n",
+                               contents,
+                               q[0].x,
+                               q[0].y,
+                               q[0].z,
+                               qc);
+                }
+            });
+            Con_Printf("geomod dump:   walk: %d parts, %d open\n", parts, open);
+            Con_Printf("geomod dump:   face (%.2f %.2f %.2f) %.1f, %d points, middle (%.0f %.0f %.0f): out %d contents %d\n",
+                       n.x,
+                       n.y,
+                       n.z,
+                       d,
+                       cnt,
+                       ctr.x,
+                       ctr.y,
+                       ctr.z,
+                       j,
+                       c2);
+        });
+        Con_Printf("geomod dump:   bounds (%.0f %.0f %.0f)..(%.0f %.0f %.0f)\n", lo.x, lo.y, lo.z, hi.x, hi.y, hi.z);
+    }
+    if (Cmd_Argc() > 7 && !strcmp(Cmd_Argv(1), "lightat"))
+    {
+        // geomodsquares: the world's lightmap at a point (now, as compiled, as shown)
+        const glm::vec3 p{float(Q_atof(Cmd_Argv(2))), float(Q_atof(Cmd_Argv(3))), float(Q_atof(Cmd_Argv(4)))};
+        const glm::vec3 n{float(Q_atof(Cmd_Argv(5))), float(Q_atof(Cmd_Argv(6))), float(Q_atof(Cmd_Argv(7)))};
+        glm::vec3       now{}, compiled{}, shown{};
+        const bool      ok = worldrelight::probe(p, n, now, compiled, shown);
+        Con_Printf("geomod dump: light at (%.0f %.0f %.0f): %s now %.0f %.0f %.0f, compiled %.0f %.0f %.0f, shown %.0f %.0f %.0f\n",
+                   p.x,
+                   p.y,
+                   p.z,
+                   ok ? "found" : "none",
+                   now.x,
+                   now.y,
+                   now.z,
+                   compiled.x,
+                   compiled.y,
+                   compiled.z,
+                   shown.x,
+                   shown.y,
+                   shown.z);
+    }
+    if (Cmd_Argc() > 5 && !strcmp(Cmd_Argv(1), "surfs") && sv.worldmodel)
+    {
+        // geomodsquares: the world's surfaces near a point (within r): texture, plane, box
+        const glm::dvec3 p{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))};
+        const double     r = Q_atof(Cmd_Argv(5));
+        const qmodel_t*  m = sv.worldmodel;
+        for (int k = 0; k < m->numsurfaces; ++k)
+        {
+            const msurface_t& s = m->surfaces[k];
+            const glm::dvec3  lo{s.mins[0], s.mins[1], s.mins[2]}, hi{s.maxs[0], s.maxs[1], s.maxs[2]};
+            if (glm::length(glm::clamp(p, lo, hi) - p) > r)
+            {
+                continue;
+            }
+            const float sg = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
+            Con_Printf("geomod dump: surf %d %s n(%.0f %.0f %.0f) d %.0f (%.0f %.0f %.0f)..(%.0f %.0f %.0f) flags %x\n",
+                       k,
+                       (s.texinfo->texnum >= 0 && s.texinfo->texnum < m->numtextures && m->textures[s.texinfo->texnum])
+                           ? m->textures[s.texinfo->texnum]->name
+                           : "?",
+                       sg * s.plane->normal[0],
+                       sg * s.plane->normal[1],
+                       sg * s.plane->normal[2],
+                       sg * s.plane->dist,
+                       lo.x,
+                       lo.y,
+                       lo.z,
+                       hi.x,
+                       hi.y,
+                       hi.z,
+                       s.flags);
+        }
+    }
+    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "pieces"))
+    {
+        // geomodsquares: each world piece, its group, box and faces' textures (and normals)
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            glm::dvec3 lo{}, hi{};
+            if (b.group != worldGroup && b.group != bedrockGroup && b.group != coreGroup && !isEntityPiece(b.group))
+            {
+                return;
+            }
+            (void)brushes::bounds(b, lo, hi);
+            Con_Printf("geomod dump: piece #%d %s (%.0f %.0f %.0f)..(%.0f %.0f %.0f):",
+                       b.id,
+                       b.group == worldGroup     ? "world"
+                       : b.group == coreGroup    ? "core"
+                       : b.group == bedrockGroup ? "rock"
+                                                 : "entity",
+                       lo.x,
+                       lo.y,
+                       lo.z,
+                       hi.x,
+                       hi.y,
+                       hi.z);
+            brushes::forEachPolygon(b,
+                                    [&](int face, const glm::dvec3* pts, int cnt)
+            {
+                const brushes::Face& f = b.faces[static_cast<za::SizeT>(face)];
+                glm::dvec3           c{0.0};
+                for (int k = 0; k < cnt; ++k)
+                {
+                    c += pts[k];
+                }
+                c /= double(za::max(cnt, 1));
+                Con_Printf(" %s/%s(%.0f %.0f %.0f)",
+                           f.texture,
+                           surfaceTextureAt(c, f.normal, f.dist),
+                           f.normal.x,
+                           f.normal.y,
+                           f.normal.z);
+            });
+            Con_Printf("\n");
+        });
+    }
     for (const ProtectZone& z : protectedZones())
     {
         Con_Printf("geomod dump: protected %s *%d = (%.0f %.0f %.0f) .. (%.0f %.0f %.0f)\n",
