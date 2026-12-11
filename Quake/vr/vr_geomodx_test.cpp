@@ -56,6 +56,7 @@
 #include "vr_crosshair.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
+#include "vr_hull.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_rubble.hpp"
@@ -577,6 +578,14 @@ struct Settle
     unsigned long long since{0}; // (geomoddraw: the frames from the rocket on: their worst carve and CPU)
 };
 Settle settleState; // seat-shared: the self-test's
+
+// geomodbridge: where blastview's line from the eye met the world before the rocket (inworld: it opened there).
+struct ViewHit
+{
+    bool       hit{false};
+    glm::dvec3 at{0.0}, dir{0.0};
+};
+ViewHit viewHit; // seat-shared: the self-test's
 
 [[nodiscard]] double medianOf(za::Vector<double>& v)
 {
@@ -1723,7 +1732,7 @@ QVR_DEBUG_CMD void test_f()
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
         strcmp(phase, "settle") && strcmp(phase, "startoff") && strcmp(phase, "blastview") &&
-        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        strcmp(phase, "inworld") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -2082,15 +2091,76 @@ QVR_DEBUG_CMD void test_f()
             AngleVectors(ang, f, r, u);
             const glm::dvec3 dir{f[0], f[1], f[2]};
             const glm::dvec3 eye{player->v.origin[0], player->v.origin[1], player->v.origin[2] + player->v.view_ofs[2]};
+            const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 4096.0}, player);
+            viewHit             = ViewHit{tr.fraction < 1.f, glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]}, dir};
             place(rocket, eye + dir * 16.0, dir * 1000.0);
-            Con_Printf("geomodx: blastview from (%.0f %.0f %.0f) along (%.2f %.2f %.2f)\n",
+            Con_Printf("geomodx: blastview from (%.0f %.0f %.0f) along (%.2f %.2f %.2f), the view meets (%.0f %.0f %.0f)\n",
                        eye.x,
                        eye.y,
                        eye.z,
                        dir.x,
                        dir.y,
-                       dir.z);
+                       dir.z,
+                       viewHit.at.x,
+                       viewHit.at.y,
+                       viewHit.at.z);
         }
+    }
+    else if (!strcmp(phase, "inworld"))
+    {
+        // geomodbridge (after blastview and settle): every piece promoted from the world's own brushes lies in the
+        // compiled world's solid (its vertices' middle in a solid leaf, past the map's box aside: bedrock made there),
+        // and what the view met opened. vrstart's bridge: a flat leaf under a plank became the carve's whole box (a
+        // cube of planks in the air under the bridge, the bridge left whole).
+        const qmodel_t* w      = sv.worldmodel;
+        int             pieces = 0, outside = 0;
+        glm::dvec3      first{0.0};
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (!geomod::isWorldPiece(b.group) || geomod::isEntityPiece(b.group))
+            {
+                return;
+            }
+            glm::dvec3 sum{0.0};
+            int        n = 0;
+            brushes::forEachPolygon(b,
+                                    [&](int, const glm::dvec3* pts, int cnt)
+            {
+                for (int k = 0; k < cnt; ++k)
+                {
+                    sum += pts[k];
+                    ++n;
+                }
+            });
+            if (n == 0 || !w)
+            {
+                return;
+            }
+            const glm::dvec3 mid = sum / static_cast<double>(n);
+            if (mid.x < w->mins[0] || mid.y < w->mins[1] || mid.z < w->mins[2] || mid.x > w->maxs[0] ||
+                mid.y > w->maxs[1] || mid.z > w->maxs[2])
+            {
+                return; // (bedrock past the map's box)
+            }
+            ++pieces;
+            int contents = CONTENTS_EMPTY;
+            (void)hull::worldSolidAt(mid, contents);
+            if (contents != CONTENTS_SOLID && contents != CONTENTS_SKY)
+            {
+                first = outside++ == 0 ? mid : first;
+            }
+        });
+        Con_Printf(
+            "geomodx: inworld -- %d world pieces, %d with their middle out of the world's solid (first at %.0f %.0f "
+            "%.0f)\n",
+            pieces,
+            outside,
+            first.x,
+            first.y,
+            first.z);
+        t.check(pieces > 0, name, "the blast promoted world pieces");
+        t.check(outside == 0, name, "every world piece in the compiled world's solid (none made in the air)");
+        t.check(viewHit.hit && open(viewHit.at + viewHit.dir * 4.0), name, "it broke where the view met it (open 4 in)");
     }
     else if (!strcmp(phase, "blastaim"))
     {

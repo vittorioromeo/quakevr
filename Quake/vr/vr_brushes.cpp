@@ -2236,9 +2236,10 @@ void list_f()
         const bool   ok    = bounds(b, lo, hi);
         const Entry* e     = entryOf(b.id);
         const int    marks = decals::countOn(b.id, glm::vec3{lo} - glm::vec3{2.f}, glm::vec3{hi} + glm::vec3{2.f});
-        Con_Printf("  %d: entity %d, rev %u, %d faces, %s, %.0f %.0f %.0f .. %.0f %.0f %.0f, %d decals%s\n",
+        Con_Printf("  %d: entity %d, group %x, rev %u, %d faces, %s, %.0f %.0f %.0f .. %.0f %.0f %.0f, %d decals%s\n",
                    b.id,
                    e ? e->edict : 0,
+                   b.group,
                    b.rev,
                    static_cast<int>(b.faces.size()),
                    b.faces.empty() ? "-" : b.faces[0].texture,
