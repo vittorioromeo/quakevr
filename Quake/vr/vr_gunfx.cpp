@@ -1565,6 +1565,9 @@ BarrelHeat otherBarrelHeat(int ent, int hand, int slot)
     return b;
 }
 
+// drillfx: a grinding bit cools from this long after its last grind (a frame's grind keeps it from cooling meanwhile).
+constexpr double kFrictionGrace = 0.1;
+
 void frictionHeat(int hand, int slot, float add)
 {
     if (hand < 0 || hand >= 2 || slot < 0 || add <= 0.f)
@@ -1578,7 +1581,7 @@ void frictionHeat(int hand, int slot, float add)
     }
     h.heat     = za::min(h.heat + add, 1.f);
     h.peak     = h.heat;
-    h.lastShot = cl.time;
+    h.lastShot = cl.time + kFrictionGrace; // (cools only once it stops grinding)
 }
 
 void otherFrictionHeat(int ent, int hand, int slot, float add)
@@ -1596,7 +1599,7 @@ void otherFrictionHeat(int ent, int hand, int slot, float add)
     }
     o.kind     = GunfxKind::None;
     o.heat     = za::min(o.heat + add, 1.f);
-    o.lastShot = cl.time;
+    o.lastShot = cl.time + kFrictionGrace;
     o.lastCool = cl.time;
 }
 

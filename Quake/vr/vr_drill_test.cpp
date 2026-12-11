@@ -731,6 +731,39 @@ QVR_DEBUG_CMD void test_f()
                        off);
         }
     }
+    else if (!strcmp(phase, "fxcam"))
+    {
+        // drillfx's contact sheet (a test aid): the mock headset's eyes put `fxcam <units>` (40) off the faced wall and
+        // to its side, looking at where the bit's line meets it; `fxcam off`: from the head again.
+        glm::vec3 hand, tip;
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "off"))
+        {
+            setMockEyeCameras(false);
+            t.check(true, name, "the eyes back on the head");
+        }
+        else if (t.check(dts.faced, name, "a wall faced") && t.check(serverBit(p, hand, tip), name, "the bit"))
+        {
+            const glm::vec3 dir = glm::normalize(tip - hand);
+            const trace_t   tr  = worldtrace::serverLine(hand, tip + dir * 64.f, p, MOVE_NOMONSTERS);
+            if (t.check(tr.fraction < 1.f && !tr.startsolid, name, "the bit's line meets the wall"))
+            {
+                const glm::vec3 bite = geom::vec(tr.endpos);
+                const float     off  = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 40.f;
+                const glm::vec3 up{0.f, 0.f, 1.f};
+                const glm::vec3 side  = glm::normalize(glm::cross(dts.wallNormal, up));
+                const glm::vec3 eyes  = bite + dts.wallNormal * off + side * (off * 0.5f) + up * (off * 0.25f);
+                const glm::vec3 look  = bite - eyes;
+                const float     flatL = glm::length(glm::vec2{look.x, look.y});
+                const float     yaw   = glm::degrees(glm::atan(look.y, look.x));
+                const float     pitch = -glm::degrees(glm::atan(look.z, flatL));
+                const glm::vec3 at[2] = {eyes, eyes};
+                const float     yaws[2]{yaw, yaw};
+                const float     pitches[2]{pitch, pitch};
+                setMockEyeCameras(true, at, pitches, yaws);
+                Con_Printf("drill_fxcam: the bite at %.1f %.1f %.1f seen from %.0f units\n", bite.x, bite.y, bite.z, off);
+            }
+        }
+    }
     else if (!strcmp(phase, "bore"))
     {
         // drill6: spheres of vr_drill_bore_radius round the bit's tip, carved as blasts' craters (blastcarve::bore).

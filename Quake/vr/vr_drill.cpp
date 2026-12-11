@@ -27,6 +27,7 @@
 #include "vr_geomod.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_trace.hpp"
@@ -320,6 +321,7 @@ void serverFrame(bool ran)
 
 void viewFrame()
 {
+    QVR_PROFILE("drill fx");
     const double now = cl.time;
     const float dt = debrisTime < 0.0 || now < debrisTime ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
     debrisTime = now;
