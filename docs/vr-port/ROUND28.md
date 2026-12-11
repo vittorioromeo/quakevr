@@ -2850,3 +2850,39 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+
+## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
+
+His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
+one "immersion" panel, the freed space for graphics, the weapon mode gone.
+
+- The pavilion's four panels (vrstart_gen.py SETTINGS_PANELS; pages in vr_menu_settings.inc; the BSP's entity lump
+  edited with bsp_set_entities.py, no recompile): north **Moving and Turning** (pageStartMoving: the headset's turning,
+  comfort, move-towards, teleport, Movement Speed, arm-run rows; a flat screen's Mouse Speed, Invert Mouse, Field of
+  View; Run or Walk both) and **Graphics Quality** (pageStartGraphics: the presets' state line and buttons Off .. Ultra,
+  Standalone in a headset only, My Settings, Brightness: Headset Gamma / Ironwail's gamma). South **Body and Immersion**
+  (pageStartImmersion: Body Type, Weapon Grip, Gadget Arm, Flashlight Side, Tips, Two-Handed Aim and Swimming
+  (Vanilla / Immersive) in a headset only; HUD and Crosshair per mode; Reloading: the headset's Off / Simple / Immersive
+  (hutReloadChoices; Simple (all holsters) shown only while set), the flat screen's checkbox) and **Advanced Graphics**
+  (pageStartGraphicsAdvanced: Render Scale and Upscaling per mode, DLSS Mode, Frame Generation and HDR Output flat only,
+  Antialiasing, Bloom per mode, Grass, Light Shafts). Banners: MOVING AND GRAPHICS / IMMERSION AND GRAPHICS. The titles
+  are unique (pageByTitle: "Graphics" and "Immersion" were taken). vrtutorial's own panels keep their pages; its Moving
+  panel's forward speed is the headset's only too, its Weapon Settings panel lost Weapon Mode.
+- Flat play's body is the full body always: `body::mode()` (vr_body.hpp) returns 3 in flat play, else vr_body_mode; every
+  read of vr_body_mode goes through it (body, avatar, self-collision, view, the drawn body, MP's sent "body" field). The
+  Body Type rows (Options > Body, Advanced > Body and Display) are vrOnly.
+- **Weapon Mode (Quick Slots) retired from every menu** (Advanced > Weapons > Immersion, the tutorial's and the hut's
+  panels, the vr_setup_option "holsters" button no map used). Nothing a player meets needs it; the game code still has
+  the quick-slot branches (getWeaponMode in vr_wpnholster.cpp; vr_flatholster, vr_magholster, vr_reload, vr_toolgun,
+  vr_util, hip_mon_grem's gremlin steal; the engine's vr_drawblend, vr_magholster, vr_server, vr_view, vr_weaponwheel,
+  vr_box3d_mesh) and their tests (vr_holsterammo_test's Quick Slots case, dw_test's quick-slot draw) set it: vr_holster_mode
+  stays as a non-saved test switch. configVersion 229 moves a saved Quick Slots (1) to Immersive (0). Removing the dead
+  branches and those two cases is a follow-up once he agrees.
+- Test: `vr_worldui_map_test nobuttons "Moving and Turning" "Graphics Quality" "Body and Immersion" "Advanced Graphics"` on
+  vrstart: each panel drawn, its rows this mode's alone, the layout sweep, a click; then (hutChecks) a headset shows Body
+  Type, Tips, Movement Speed, Swimming, Reloading, Turning, Render Scale, Grass, Gamma; a flat screen shows its Reloading,
+  crosshair, Upscaling, Grass, Brightness, Run or Walk and hides the headset's; Weapon Mode in neither. Flat 47/0, VR 41/0.
+  Also: vrtutorial's vr_worldui_panels_test 30/0 (VR), 28/0 (flat), vr_worldui_test 12/0; vr_menu_path_check
+  maps/vrcalibration.map 0 missing, menu_paths.txt regenerated (current); the targeted batch 37/38 (agrunt 71: the known
+  flaky one); mp_body, mp_avatarcal passed. Before/after of every panel, flat and VR: the kit's scratch
+  hutpanels_contact_sheet.png.
