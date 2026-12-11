@@ -151,6 +151,12 @@ building on, so only the main-thread scopes (CPU time inside the game) are compa
 stale serial in any load); 1 tried in full and dropped (exact where it gains nothing, not the same light where it
 gains); 3, 4, 6, 7 and 8-14 left.
 
+**State after carvefast3 (2026-12-11; details under "carvefast3" at the end):** the light bug found by carvefast2
+fixed (a carve's rebakes now end as a full rebake: 0 brushes differing); 7 done for the fades (the part changed only,
+the directions once, time-capped), its GLES half (one write a frame for all pieces) not done; 4 tried as pool-built
+hulls and dropped (no gain: the hulls are a small share of a body's remake), the in-place update left; 3, 6, 1 and
+8-14 left.
+
 ## Quest estimate (from the PC numbers; 4-5x the PC's main thread, ROUND28 drill6/questnight)
 
 Per sphere, main thread, carving a wall already carved: before ~40 ms on the PC -> **160-200 ms on the Quest**, over
@@ -278,3 +284,41 @@ the Quest, 1.7-2 ms a frame** over its ~30 frames (was 60-75). The commit frame 
 **14-17 ms on the Quest, a dropped frame per commit, up to 4 a crater** -- item 3 is the one that matters most there
 now, then the lightmap writes (item 7: 140 ms of the sweep's 490 on the PC, more on GLES) and the mover bodies
 (item 4).
+
+
+## carvefast3 (2026-12-11): the light bug, item 7, item 4 measured; 3, 6 and 1 not reached
+
+Branch `agent/carvefast2` (continued). Harness as carvefast2's (`scratch/cf2/`), plus `scratch/cf3_shot.sh` (a
+scenario, then `vr_geomod_test slotlight` and the wall shot), `scratch/cf3_lc.sh` (`vr_brush_rebake check`). All
+A B B A below: PC, ThinLTO, exclusive, real time, both runs shown; every run's `vr_geomod_net hash` equal (sweep e1m1
+8b576f57 / 551, ten rockets 459a5c34 / 219, sweep vrstart b88f78fb / 487).
+
+| # | outcome |
+|---|---|
+| 0 | **Fixed (s2, 551761be2e): a carve's rebakes end as a full rebake.** A brush's bake reads the world's light in two places: its fill (`residualFor`, `carvedFill`: the lightmap under points near the face) and, for a carved world's piece, the luxels on the world surfaces it lies on (`worldOn`). The world relight changes those samples after the bakes the carve queued. With the relight off the check gave 0 differing; with the fill off, 59 of 496 still differed (the `worldOn` luxels). Now each bake notes the surfaces it read (`Texels::worldReads`) and the relight's change count when it was queued (`worldStamp`); `worldrelight::apply` stamps each surface it changes; once the relight has nothing queued, the brushes whose bake a change overtook are baked again (vr_brushes.cpp `frame`). vrstart sweep: 79 of 496 -> 0; e1m1: 0 -> 0. Check: `vr_brush_rebake check` (`brushes::rebakeCheck`), and worldrelight_test's `same` phase (one crater on e1m1, the 17-crater sweep on vrstart). |
+| 7 | **Done for the fades (s3, c64916acb8).** A bake landing on a shown brush fades in over 8 writes, each the slot's whole 64x32 rectangle. Now the landing finds the part outside which old and new texels are equal (`differing`; the slot holds those already), the fade blends and writes that part only (`R_RuntimeBrushLightmapPart`), the light directions go in once a fade (their own part), and a frame's fade writes stop after `vr_brush_upload_ms` (one at least). A brush with a 3+-style map keeps its whole rectangle (drawn from another layout). Every write through `drawnLight`. **Not done: one write a frame for all pieces on GLES** (a band or PBO): it cannot be measured without the headset, and a band over scattered slots can be megabytes a frame. |
+| 4 | **Tried as pool-built hulls, dropped (no gain); the in-place update left.** New perf step `body` (a brush mover's Box3D body made again: destroy, hulls, shapes): 71, 72 ms of a sweep (worst 1.7 ms), 2.3 ms of ten rockets, 4.7 ms of vrstart's sweep. With a group's pieces' hulls cloned or made in chunks over the pool (`buildMoverHulls`): sweep 66.5, 69.4 ms (-5%, worst 1.2-1.4 ms), ten rockets 2.68, 2.50 (+13%), vrstart 5.2, 5.8 (+17%); main-thread carve work 491, 513 -> 480, 530 ms (the same). The hulls are a small share of the remake: the rest is destroying and creating hundreds of shapes, which only keeping the body and changing the pieces that changed would remove (the hulls' ownership by model revision, `moverHulls` / `retiredHulls`, has to become per piece first). Reverted; the `body` step stays. |
+| 3, 6, 1 | **Not reached** (the budget went on 0, 7 and 4). |
+
+| A B B A | A | B | |
+|---|---|---|---|
+| item 0, sweep e1m1: main-thread carve work | 710 (first run, noisy), 585 ms | 580, 588 ms | the same |
+| ... ten rockets: pool bake / main bake step | 219, 217 / 25.5, 24.5 ms | 423, 422 / 28.5, 26.6 ms | the rebakes after each relight |
+| ... sweep vrstart: pool bake | 1364, 1375 ms | 1426, 1431 ms | +4% |
+| item 7, sweep e1m1: main-thread carve work | 621, 587 ms | 448, 462 ms | **-25%** (11.4 ms a sphere) |
+| ... lightmap step (sum / worst) | 161 / 0.75, 156 / 0.85 ms | 18.2 / 0.68, 18.5 / 0.71 ms | **-88%** |
+| ... carve work in a frame, p99 / worst | 2.12, 2.09 / 3.9, 6.5 ms | 2.44, 2.48 / 3.9, 6.1 ms | worst the same (the cut's commit); p99 of fewer, heavier frames |
+| ... ten rockets / sweep vrstart: lightmap step | 9.2, 9.6 / 23.8, 18.9 ms | 0.81, 0.74 / 4.2, 6.9 ms | -92% / -74% |
+
+**Same picture (item 7):** `vr_geomod_test slotlight` after each sweep, before and after: every slot's texels in the
+lightmap's copy as its brush's light (e1m1 572 slots / 3608 maps, vrstart 496 / 3196: 0 drawn otherwise); the texture
+is written from the same part as the copy. The wall shots are not a proof on these maps: two runs of one exe differ
+(vrstart 70637 of 259200 pixels, e1m1 ~12000: animated surfaces), s2 against s3 within that (68055; 7413).
+
+**Note for later numbers:** the `body` step is now part of "main-thread carve work" (+~70 ms a sweep against the
+figures above).
+
+**Quest estimate, updated.** The fades' lightmap writes were the largest GL cost left after the commits: up to 48
+whole-rectangle `glTexSubImage2D` a frame (8 KB each; ~1 ms a call was measured there earlier, ROUND28), now the changed part only
+(often a few rows) and at most `vr_brush_upload_ms` of them a frame. Still one call a piece a step: the GLES band
+write, item 3 (the commit frame, 14-17 ms there) and the body's in-place update are what is left for the headset.

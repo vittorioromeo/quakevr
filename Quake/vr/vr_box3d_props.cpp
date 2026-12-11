@@ -26,6 +26,7 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_physsound.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
@@ -758,6 +759,7 @@ void createBody(edict_t* ent, int num, Slot& s, Kind kind, bool resized = false)
         }
         case Kind::Mover:
         {
+            QVR_CARVE_PERF(Body); // (carvefast3: ... and its new one's pieces and shapes)
             b3ShapeDef def2 = shapeDef(num, catMover, catProp | catCorpse | catGun); // (catGun: gunLevelMask)
             // geomoddraw: its mass made once, from all its shapes (each shape's own update walked all those before it:
             // a crater group's hundreds of pieces, 30 ms a group made again)
@@ -1331,7 +1333,15 @@ void syncEntities(float dt)
             const bool resized = want == Kind::Prop && s.kind == Kind::Prop && s.size != props::drawnSize(modelOf(ent));
             {
                 QVR_PROFILE("box3d destroy body"); // (questspikes2: a burst's shares of the sync, for the hitch log)
-                destroyBody(s);
+                if (s.kind == Kind::Mover)
+                {
+                    QVR_CARVE_PERF(Body); // (carvefast3: a group made again by a carve: its old body's shapes)
+                    destroyBody(s);
+                }
+                else
+                {
+                    destroyBody(s);
+                }
             }
             if (want == Kind::Corpse && wantsRagdoll(ent, num))
             {

@@ -4520,3 +4520,31 @@ Swings. They apply to every armed swing (swords, axes, hammers and pole thrusts;
   `vr_drpt_posed` now keeps the time it was posed (still nonzero). The keys and the parry check are unchanged.
 - agrunt 78: 47 passed, 1 failed. The one left, "overhead (a diagonal cut) vs your sword upright", fails on
   origin/next too. meleetell_test 3/0.
+
+## carvefast3: a carve's light as a full rebake's; the fades write only what changed; items 4, 3, 6, 1 (branch agent/carvefast2, 2026-12-11)
+
+Continues carvefast2 (the review's items, each its own commit and A B B A; numbers in `CARVE_PERF_REVIEW.md`,
+"carvefast3").
+
+- **s2 (551761be2e), the light bug: a brush whose bake read a world surface's light is baked again when the relight
+  changes it.** A bake reads the world's samples for its fill and, for a carved world's piece, at the luxels on the
+  world surfaces it lies on; the world relight lands after the bakes a carve queued, so 79 of 496 brushes of a sweep of
+  vrstart kept a light a full rebake changed. Each bake notes the surfaces it read and the relight's change count when
+  queued (`brushlight::Texels::worldReads`, `worldStamp`; `worldrelight::changes`, `changedAt`, `settled`); once the
+  relight has nothing queued, `brushes::frame` bakes again the brushes a change overtook. 0 differing now. Check:
+  `vr_brush_rebake check` (`brushes::rebakeCheck`: every brush baked again, the bakes that changed counted);
+  worldrelight_test.sh's `same` phase runs it after its crater and after a 17-crater sweep of vrstart (11 checks now).
+  Cost: ten rockets' pool bake 218 -> 422 ms (a second bake after each relight); the main thread the same.
+- **s3 (c64916acb8), item 7: a fade writes only the texels its bake changed.** The landing compares old and new
+  texels (`differing`), the fade blends and writes that part (`R_RuntimeBrushLightmapPart`, r_brush_runtime.c), the
+  directions once a fade, a frame's fade writes within `vr_brush_upload_ms`. Sweep e1m1: lightmap step 161, 156 ->
+  18.2, 18.5 ms, main-thread carve work 621, 587 -> 448, 462 ms (-25%). slotlight 0 drawn otherwise after both sweeps.
+  Not done: one write a frame for all pieces on GLES (needs the headset to measure).
+- **Item 4, measured and dropped as pool-built hulls.** New `vr_geomod_perf` step `body` (a brush mover's Box3D body
+  made again): 71 ms of a sweep, worst 1.7 ms. The pieces' hulls built over the pool gained 5% of it on the sweep and
+  lost 13-17% on the small loads: reverted. The cost is the shapes' destroy and create; the in-place update is left.
+- **Items 3, 6, 1: not reached.**
+- **Tests** (each of s2, s3 and the end state): geomodsmall 18/0, geomodrender 31/0 (styles in it), geomodsave 37/0,
+  geomodbatch 5/0, geomodx 26/0, worldrelight 11/0, lightfixtures 11/0, drill_test vr/flat/save 35/0
+  (vr_drill_bore_interval 0.25 for the runs only), mp_geomod 30/0, mp_drill 12/0, gles_render 16/5 (the known 5),
+  xplat_hash_check 9/0, relcheck passed.
