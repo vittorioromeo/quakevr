@@ -2520,6 +2520,11 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
 // craters are restored either way (its pieces are in the save; the world as it was saved).
 QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE)
+// questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
+// what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
+// other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES
+// profile) the groups in the depth pre-pass as before questbugs (they are left out of it there)
+QVR_CVAR(vr_debug_group_draw, "0", CVAR_NONE)
 // The carved world's explosions (vr_blastcarve.cpp; DEFORMATION.md "Path 3 stage C"), under vr_geomod: every
 // T_RadiusDamage blast next to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough
 // crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush

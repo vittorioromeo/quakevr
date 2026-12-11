@@ -67,6 +67,9 @@ bool clientTrace(const float* start, const float* mins, const float* maxs, const
 // the server's on the host, a remote client's replica (not with `vr_geomod_net predict 0`: the test's red run). One
 // test without a carve. Main thread, or the pool while the main thread waits (a parallelFor's lines).
 bool worldTrace(const float* start, const float* mins, const float* maxs, const float* end, trace_t& trace);
+// (questbugs) Whether worldTrace meets the world's pieces (their groups' entities need no trace of their own): not with
+// `vr_geomod_net predict 0` on a remote client.
+[[nodiscard]] bool worldTraceMeetsPieces();
 
 void registerCommands(); // vr_geomod_net (hash, stats, mismatch: the multiplayer test's), vr_geomod_replica, vr_geomod_resend
 

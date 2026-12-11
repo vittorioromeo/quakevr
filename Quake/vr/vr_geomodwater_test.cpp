@@ -4,6 +4,8 @@
 //   liquids        -- the map's liquid leaves by kind (water, slime, lava), said on the console.
 //   blast <kind>   -- a wall under a liquid's surface (kind: water, slime, lava) found, blasted (a real crater,
 //                     blastcarve, twice a rocket's) so that its crater crosses the surface.
+//   busy [seconds] -- (questbugs) every worker of the job pool kept busy that long (30 s; settle lets them go): the
+//                     next flood must come anyway (its working out run on the main thread once none took it).
 //   settle         -- once the flood has risen: the crater's carved points below the surface are the liquid's, those
 //                     over it empty; the surface's polygons made; the hash kept (loadcheck's).
 //   swim           -- the player put in the crater under the surface; swimcheck: he is in it (waterlevel 2 or more,
@@ -35,8 +37,12 @@
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_hull.hpp"
+#include "vr_jobs.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "sys.h"
+#include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include "vr_trace.hpp"
 #include "vr_water.hpp"
 
@@ -61,8 +67,11 @@ struct TestState
     int        boxes  = 0;
     int        builds = 0; // the floods worked out before the blast (settle waits for another)
     float      health = 0.f;
+    // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
+    za::Vector<qvr::jobs::Future<void>> busy;
 };
-TestState ts; // seat-shared: the self-test's (one server); kept across a save's load (loadcheck)
+TestState        ts;              // seat-shared: the self-test's (one server); kept across a save's load (loadcheck)
+za::Atomic<bool> busyStop{false}; // seat-shared: `busy`'s workers let go (settle, once the flood came)
 
 [[nodiscard]] int compiled(const glm::dvec3& p)
 {
@@ -592,6 +601,24 @@ QVR_DEBUG_CMD void test_f()
         ts.frames = 0;
         ts.builds = stats().builds;
     }
+    else if (!strcmp(phase, "busy"))
+    {
+        // (questbugs) every worker kept busy for <seconds> (real time): a flood's working out must not wait for them
+        const double until = Sys_DoubleTime() + (Cmd_Argc() > 2 ? atof(Cmd_Argv(2)) : 30.0);
+        busyStop.storeSeqCst(false);
+        for (int i = 0; i < za::max(jobs::workers(), 1); ++i)
+        {
+            ts.busy.pushBack(jobs::async([until]
+            {
+                while (Sys_DoubleTime() < until && !busyStop.loadSeqCst())
+                {
+                }
+            }));
+        }
+        Con_Printf("geomodwater: %d workers busy\n", jobs::workers());
+        t.verdict(name);
+        return;
+    }
     else if (!strcmp(phase, "settle"))
     {
         const Stats s = stats();
@@ -599,6 +626,8 @@ QVR_DEBUG_CMD void test_f()
         {
             return;
         }
+        busyStop.storeSeqCst(true);
+        ts.busy.clear(); // (a busy worker's job waited for)
         const Census c = census();
         Con_Printf(
             "geomodwater: settled floods=%d cells=%d polys=%d models=%d ms=%.2f hash=%08x; crater under the "
