@@ -111,6 +111,13 @@ void prepare();
 // game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
 // driven by the boxes alone, so with none they cost nothing; a saved game's boxes are restored either way.
 [[nodiscard]] bool enabled();
+// Extreme (vr_geomod 2, geomodprotect2; his words 2026-12-11: "destroy pretty much anything, even locked doors. There
+// will be no reinforced concrete"): no protection zones (protectedZones empty whatever vr_geomod_protect says), and
+// doors that need a key and secret doors come off as the others (vr_geomoddoors.cpp). What stays: the bedrock round
+// the void (a carve never opens the map to the outside), the sky's walls, the lifts', trains' and buttons' own brush
+// models (movers, never carved), doors too small, too big or no upright panel (geomoddoors' rules). A rule (QVR_RULE):
+// a remote client replays the host's carves with the host's mode.
+[[nodiscard]] bool extreme();
 // Whether the map's classification is made or on its way (prepare; the self-test's "nothing at map start" check).
 [[nodiscard]] bool classified();
 
@@ -184,17 +191,18 @@ void prepareRock();
 // destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";
 // vr_geomod_protect, on by default; World > Destructible World). The map's progression elements (protectZones: key
 // doors, secret doors, lifts and trains with the whole of the way they go, buttons, the episode and boss gates) each
-// make a zone: its box grown by vr_geomod_protect_radius. A breakable world brush's part inside a zone carves only to
-// vr_geomod_protect_depth under the brush's ORIGINAL faces toward open space (sampled as the classification samples);
-// past that is the reinforced core: its own pieces (coreGroup, coreName's look), never cut, saved and sent as the
-// others. A wall thinner than twice the depth keeps a core at a smaller depth (halved until one is left; a wall too
+// make a zone: its box grown by vr_geomod_protect_radius (an upright panel's -- a door, button, gate -- only by
+// vr_geomod_protect_across through its own wall: geomodprotect2). A breakable world brush's part inside a zone carves
+// only to vr_geomod_protect_depth under the brush's ORIGINAL faces toward open space (sampled as the classification
+// samples); past that is the reinforced core: its own pieces (coreGroup, coreName's look), never cut, saved and sent as
+// the others. A wall thinner than twice the depth keeps a core at a smaller depth (halved until one is left; a wall too
 // thin even for that is all core, its faces as they were). So a blast strips the surface layer and never opens a hole
 // there. The zones come from the world model's entity lump (its classnames and keys, the submodels' boxes): the same on
 // a server and on a remote client replaying the carve. The movers themselves are brush models, never carved.
 enum class ProtectKind : int
 {
     KeyDoor,    // func_door with a key (spawnflags 8 gold, 16 silver; AD's customkey), its slide included
-    SecretDoor, // func_door_secret, grown by its size (its slide back and aside)
+    SecretDoor, // func_door_secret, its way (aside or down, then along)
     Lift,       // func_plat, its way down ("height", else its height less 8)
     Train,      // func_train, every path corner it stops at
     Button,     // func_button, its press included

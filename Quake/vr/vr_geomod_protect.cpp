@@ -3,7 +3,7 @@
 // carves find the same ones. The list (id1, the mission packs and Arcane Dimensions share these classnames and keys):
 //   func_door with a key   -- spawnflags 8 (gold) or 16 (silver), or AD's "customkey"; the box and its slide (its
 //                             "angle": -1 up, -2 down, else that yaw; as far as its size that way, less its "lip").
-//   func_door_secret       -- the box grown by its size each way (it slides back, then aside or down).
+//   func_door_secret       -- the box and its way (fd_secret_use: aside or down by t_width, then along by t_length).
 //   func_plat              -- the box and its way down ("height", else its height less 8): the shaft.
 //   func_train             -- the box at every path corner it goes to (its absmin at each, as Quake's train_next puts
 //                             it): its whole way, a lift's shaft included.
@@ -12,6 +12,9 @@
 //   func_bossgate          -- the box.
 // Not on the list: plain doors (no gate: blasting round one skips nothing), triggers (trigger_changelevel, teleporters:
 // volumes, no wall of theirs; a wall round one is protected only when an element above is near).
+// A door's, button's or gate's zone (an upright panel: thinAxis) is grown by the radius along its wall and only
+// vr_geomod_protect_across through it (geomodprotect2): its frame, not the walls facing it across a room. Lifts and
+// trains take the radius all round (their shafts).
 
 #include "q_types.h"
 #include <glm/vec3.hpp>
@@ -30,6 +33,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geom.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 
 namespace qvr::geomod
 {
@@ -44,6 +48,7 @@ struct LumpEnt
     int        flags     = 0;
     int        customkey = 0;
     double     angle = 0.0, lip = -1.0, height = 0.0;
+    double     tWidth = 0.0, tLength = 0.0; // a secret door's own moves (0: its size)
     bool       hasAngle = false;
     bool       alpha    = false; // an "alpha" key under 1 (geomodents: drawn see-through)
     glm::dvec3 origin{0.0};
@@ -105,6 +110,14 @@ void readLump(const char* data, za::Vector<LumpEnt>& out)
             {
                 e.lip = atof(v);
             }
+            else if (!strcmp(key, "t_width"))
+            {
+                e.tWidth = atof(v);
+            }
+            else if (!strcmp(key, "t_length"))
+            {
+                e.tLength = atof(v);
+            }
             else if (!strcmp(key, "height"))
             {
                 e.height = atof(v);
@@ -151,6 +164,38 @@ void slide(glm::dvec3& lo, glm::dvec3& hi, const glm::dvec3& dir, double lip)
     const glm::dvec3 move = dir * far;
     lo                    = glm::min(lo, lo + move);
     hi                    = glm::max(hi, hi + move);
+}
+
+// A secret door's way (Quake's fd_secret_use, makevectors of its "angle" yaw): aside by t_width (its size along v_right,
+// to the left with spawnflags 2; down along v_up with 4), then along v_forward by t_length; the box over all three.
+void secretSweep(glm::dvec3& lo, glm::dvec3& hi, const LumpEnt& e)
+{
+    double s = 0.0, c = 0.0;
+    geom::portableSinCos(glm::radians(e.hasAngle ? e.angle : 0.0), s, c);
+    const glm::dvec3 size = hi - lo;
+    const glm::dvec3 fwd{za::abs(c) < 1e-6 ? 0.0 : c, za::abs(s) < 1e-6 ? 0.0 : s, 0.0};
+    const glm::dvec3 right{fwd.y, -fwd.x, 0.0}, up{0.0, 0.0, 1.0};
+    const bool       down  = (e.flags & 4) != 0;
+    const double     width = e.tWidth > 0.0 ? e.tWidth : za::abs(glm::dot(down ? up : right, size));
+    const double     len   = e.tLength > 0.0 ? e.tLength : za::abs(glm::dot(fwd, size));
+    const glm::dvec3 d1    = down ? -up * width : right * (width * ((e.flags & 2) ? -1.0 : 1.0));
+    const glm::dvec3 d2    = d1 + fwd * len;
+    lo                     = glm::min(lo, glm::min(lo + d1, lo + d2));
+    hi                     = glm::max(hi, glm::max(hi + d1, hi + d2));
+}
+
+// The axis an upright panel (a door, a button, a gate) is thin across: 0 x, 1 y; -1 none (a block, a lift). Its zone
+// spreads the radius along its wall (the frame round it) and only vr_geomod_protect_across through it, so a wall facing
+// it across a room is not reinforced (geomodprotect2: e1m1's green armour's wall, 130 units from the secret door *23,
+// was inside the door's box grown by its own size and the radius).
+[[nodiscard]] int thinAxis(const glm::dvec3& size)
+{
+    const double thin = za::min(size.x, size.y), face = za::max(za::max(size.x, size.y), size.z);
+    if (thin > 64.0 || thin > 0.5 * face)
+    {
+        return -1;
+    }
+    return size.x <= size.y ? 0 : 1;
 }
 
 } // namespace
@@ -213,6 +258,7 @@ void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone
         glm::dvec3       lo{m.mins[0], m.mins[1], m.mins[2]}, hi{m.maxs[0], m.maxs[1], m.maxs[2]};
         const glm::dvec3 size = hi - lo;
         ProtectKind      kind = ProtectKind::Count;
+        const int        thin = thinAxis(size); // (its panel as it stands, before its way is added)
         if (!strcmp(e.classname, "func_door") && ((e.flags & (8 | 16)) || e.customkey > 0))
         {
             kind = ProtectKind::KeyDoor;
@@ -220,11 +266,8 @@ void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone
         }
         else if (!strcmp(e.classname, "func_door_secret"))
         {
-            kind                 = ProtectKind::SecretDoor;
-            const double     h   = za::max(size.x, size.y);
-            const glm::dvec3 pad = {h, h, size.z};
-            lo -= pad;
-            hi += pad;
+            kind = ProtectKind::SecretDoor;
+            secretSweep(lo, hi, e);
         }
         else if (!strcmp(e.classname, "func_plat"))
         {
@@ -262,9 +305,14 @@ void protectZones(const ::qmodel_s* world, double radius, za::Vector<ProtectZone
         {
             continue;
         }
+        glm::dvec3 pad{radius};
+        if (thin >= 0 && kind != ProtectKind::Lift && kind != ProtectKind::Train)
+        {
+            pad[thin] = za::min(radius, za::max(0.0, static_cast<double>(vr_geomod_protect_across.value)));
+        }
         ProtectZone z;
-        z.lo    = lo - glm::dvec3{radius};
-        z.hi    = hi + glm::dvec3{radius};
+        z.lo    = lo - pad;
+        z.hi    = hi + pad;
         z.kind  = kind;
         z.model = e.model;
         out.pushBack(z);

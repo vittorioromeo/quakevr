@@ -3209,6 +3209,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             gaitTestFrame(b, s);
             legsTestFrame(b, s);
             leanTestFrame(b, s);
+            plankTestFrame(b);
         }
     }
 
