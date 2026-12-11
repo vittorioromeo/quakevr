@@ -589,6 +589,15 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   the bake looks at its stop at every luxel: relight waits 42 over 1 ms (102 ms in all, max 8.7), the bake's 3 (5.8
   ms). The rest is a worker on its luxel's traces or not yet scheduled on the busy machine; a carve that never waits
   needs the bake and the relight to read a copy of the carved world (they trace the runtime brushes), not done.
+- **Pass 5d (2026-12-11):** the world relight's queue and the rubble's models. The soak counts each carve frame over
+  8 ms under its biggest step: on vrstart 188-208 of them, mostly the bake step's world relight, whose gather
+  stable-sorted the whole queue at each carve. Stale requests (a surface asked for again) stayed in it until taken, so
+  it grew past a million entries (17-19 ms a sort). Now the gather drops the stale ones and merges the new, sorted,
+  into the sorted rest (the live order unchanged): 21-25 frames over 8 ms, relight worst 3.8-5.5 ms. The rubble's
+  model of a texture (Mod_ForName of `progs/vr_rubble.mdl#<texture>`) was made at the texture's first crater, usually
+  in 0.3-1 ms but in some runs 50-620 ms in one frame. With carving on, rubble::prepare now makes every world
+  texture's model at the load (e1m1: 79 in 17.5 ms). What is left over 8 ms is the cut and create (up to 20 ms on
+  vrstart) and the bake's own work (~11 ms in a few frames).
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
