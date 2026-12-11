@@ -4210,4 +4210,8 @@ candidates online and download them."
   Old and the same again.
 - **Tests:** drill_test now checks `vr_drill_test sound spin` (the motor in, spun up, flat-out over idle; a channel
   when there is a sound device), `sound bore` (a wall's layer up, a load) in vr, flat and save, and `sound old` (flat);
-  mp_drill's `drill_remote` also checks B hears A's motor and grind (the layers up).
+  mp_drill's `drill_remote` also checks B hears A's motor and grind (the layers up). Before the merge of origin/next
+  1d30bc270f all passed (drill vr/flat/save 26/0, mp_drill 12/0); after it drill vr's `drill_bore` ("the wall whole
+  round the hole") and mp_drill's remote debris fail, the sound checks still pass: origin/next's e64833fd66 ("promote
+  his values") set vr_drill_bore_radius 18, vr_drill_bore_move 2 and vr_drill_bore_interval "n" (not a number: 0, a
+  carve every frame). Left for main: not this task's.
