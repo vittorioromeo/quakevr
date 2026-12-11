@@ -1,6 +1,7 @@
 // vr_run_promote_test.cpp -- Promote Humanoids' check (runpreset2; the engine's vr_run_promote_check, vr_runsetup.cpp):
 // the running map's humanoids as the run's Promote Humanoids spawned them.
 #include "game_rt.h"
+#include "game_bi.h"
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "gview/vr_run_promote_test.h"
@@ -43,7 +44,7 @@ float VR_Run_PromoteCheck (float setting, float, float)
 	QCPP_VM ();
 	int humanoids = 0, promoted = 0, steps = 0, armedKept = 0, bad = 0;
 	float hash = 0.0f;
-	for (game::Ent e = bi::nextent (G->world); e; e = bi::nextent (e))
+	for (game::Ent e = game::bi::nextent (G->world); e; e = game::bi::nextent (e))
 	{
 		if (e->vr_run_mapclass.empty () || e->vr_run_copy != 0.0f || e->health <= 0.0f)
 		{
