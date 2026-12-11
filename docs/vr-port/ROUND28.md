@@ -2773,6 +2773,12 @@ up to 9.7 ms a frame. (5) ad_tears' sound 3.8 ms a frame (Steam Audio). (6) the 
   either way, the same memory at the end (1024 slots: 24.1 + 18.0 MB; it grew there anyway). vrstart (41 KB a slot,
   a 99 MB lightmap at 2048): 3 growths -> 1, but that one (1024 -> 2048) is a 500-570 ms frame against B's worst
   343-361: the growth's cost there is the lightmap rebuild, perfnight_pc's lead (a GPU-side copy) is the fix for it.
+  **Not to ship alone** (vrstart's worst frame is worse): it waits for the growth made cheap. Where a growth goes (PC,
+  vrstart, developer 1): 1024 -> 2048 58.9 ms = rebuild 51.6 (R_RuntimeBrushRebuild: the lightmap texture and the
+  world's and the reserve's buffers made again) + slots 7.3; 2048 -> 4096 94.6 = 76.6 + 17.9. The rebuild is 80-85%:
+  the next step is a reserve whose growth leaves the world's lightmap and vertices alone (the lightmap's height sized
+  for the slot cap at the load, or the reserve's luxels in a texture of their own; the world's lightmap coordinates
+  are divided by the texture's height today, so they must stop depending on it).
 - **Leads, not done:** the destroyed map's GPU (next: toggle the pieces' kinds apart -- groups, rubble, bedrock -- and
   count their triangles); blob shadows 2.2 ms in his save (each blob's line traces every group entity's hull after the
   carved world's own trace already met them: worldtrace::withBrushEntities); ad_tears' flood on the Quest (the crater
