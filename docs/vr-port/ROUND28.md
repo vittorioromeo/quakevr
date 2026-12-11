@@ -2054,6 +2054,22 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
     draw about half as bright as the world. They are still dark 900 frames later, and still dark after
     `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
+    - What was measured: the r_lightmap 1 frame's mean luminance in the square's box.
+    - The cause is not the stored light: pieces' floor tops (`vr_brush_light`, which now prints each face's plane)
+      hold 95-123, and the world's face under them holds 104 (`vr_brush_bake_world_info x y z nx ny nz`, the new
+      probe), unchanged by the carve. Each slot's rectangle in the lightmap is the same as the piece's texels
+      (`vr_brush_light`'s new slot line: 0 texels differ).
+    - Ruled out (still dark with each turned off): vr_brush_bake, vr_brush_bake_world, vr_lighting, vr_decals,
+      vr_permdecal_show, gl_overbright.
+    - The draw is what changes it:
+      - The square is 222 before the blast. After it, 184 a few frames after settle and 133-147 later, so it darkens
+        over time.
+      - With `r_drawworld 0` the same pieces show 224.
+      - With `r_drawentities 0` it is 31: the world's own faces are discarded there, as they should be.
+      - So the pieces darken only while the world entity is drawn in the same pass.
+    - Next: what the world's presence in R_DrawBrushModels' batch changes for the group's calls (the lightmap
+      binding, the style uniforms, a write over the slots' part of the lightmap texture on the GPU side), and why
+      vr_test_carve_world's pieces don't show it.
 
 ### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
 
