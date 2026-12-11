@@ -341,14 +341,79 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
 
 // vrstart's settings pavilion: menu panels in place of its two walls of setting buttons and its Classic Quake button (his
 // words 2026-11-30, vrstart_2026-11-30_17-01-41: "the hut containing all the buttons should be completely replaced by a
-// series of new world UI panels"). The north side is vrtutorial's two (Turning and Looking, Moving: vr_menu_pages.inc);
-// these three are the south side's and the east one's. Each row the old buttons stepped (vr_setup.cpp's options), the
-// active mode's alone (worldPanelPage: byMode rows, the headset's own tagged), and a few more worth trying before a
-// campaign: the desktop screen's HUD, crosshair and reloading, the gameplay presets beside Classic Quake, the difficulty.
-[[nodiscard]] za::Vector<Item> pageStartBody()
+// series of new world UI panels"). Four panels (hutpanels, his words 2026-12-11: Moving folded into Turning and Looking,
+// Body and Hands with Weapons and Play as Immersion, the two panels freed for graphics): each shows the active mode's
+// rows alone (worldPanelPage: byMode rows, the headset's own tagged vrOnly), so the same panel suits both.
+// North: Moving and Turning (a headset's turning, moving and arm-run rows; a flat screen's mouse, field of view and Run or
+// Walk: the forward speed is the headset's alone), Graphics (the presets).
+[[nodiscard]] za::Vector<Item> pageStartMoving()
 {
     return {
-        row(opt::vr_body_mode),
+        row(opt::vr_snap_turn).vrOnly(),
+        row(opt::vr_turn_speed).vrOnly(),
+        row(opt::vr_stick_swap).vrOnly(),
+        row(opt::vr_bodycal_seated).vrOnly(),
+        row(opt::vr_world_scale).vrOnly(),
+        classic("OPT_MOUSESPEED").flatOnly().help("The mouse's look speed (sensitivity)."),
+        classic("OPT_INVMOUSE").flatOnly().help("Moving the mouse forward looks down."),
+        classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
+        row(opt::vr_comfort_preset).vrOnly(),
+        row(opt::vr_movement_mode).vrOnly(),
+        row(opt::vr_teleport_enabled).vrOnly(),
+        row(opt::cl_alwaysrun),
+        row(opt::cl_forwardspeed).vrOnly(), // (his words 2026-12-11: "We don't want to change that for flat screen")
+        row(opt::vr_armrun).vrOnly(),
+        row(opt::vr_armrun_leniency).vrOnly(),
+    };
+}
+
+// The graphics presets (Options > Graphics Presets' buttons, vr_gfxpresets.cpp) and the brightness. Standalone is the
+// headset's (a standalone headset's look).
+[[nodiscard]] za::Vector<Item> pageStartGraphics()
+{
+    return {
+        info(gfxpresets::menuStateLine),
+        action("Off (Quake)", []() { gfxpresets::menuApply(0); })
+            .help("Quake's own look: flat dynamic lights, no shadows, bumps, ambient occlusion, bloom or tone mapping. "
+                  "The least GPU time."),
+        action("Low",
+               []()
+    {
+        gfxpresets::menuApply(1);
+    }).help("For weaker graphics cards: Quake VR's lighting and look with few shadows. About a third of High's GPU time."),
+        action("Medium", []() { gfxpresets::menuApply(2); })
+            .help("Most of it at about half High's GPU time, with fewer and smaller shadows."),
+        action("High (as shipped)", []() { gfxpresets::menuApply(3); }).help("The game's defaults: everything on."),
+        action("Ultra", []() { gfxpresets::menuApply(4); })
+            .help("Past the defaults, for fast graphics cards: more shadowed lights, farther, finer."),
+        action("Standalone", gfxpresets::menuApplyStandalone)
+            .vrOnly()
+            .help("The best settings for a standalone headset (the Quest 3): Low, then a steady 72 frames a second first."),
+        action("My Settings", gfxpresets::menuRestoreMine)
+            .help("Your own graphics settings back, exactly as they were before you first picked a preset."),
+        byMode(row(opt::vr_gamma), classic("OPT_GAMMA").help("The desktop screen's brightness."), "Brightness"),
+    };
+}
+
+// The headset's Reloading choices as his words have them (2026-12-11: "a combo box between off, simple, and immersive";
+// the menus' reloadChoices, ordered so): Simple (all holsters) only while it is the setting.
+[[nodiscard]] za::Vector<Choice> hutReloadChoices()
+{
+    za::Vector<Choice> out{{0.f, "Off"}, {2.f, "Simple"}};
+    if (static_cast<int>(vr_reload_mode.value) == 1)
+    {
+        out.pushBack({1.f, "Simple (all holsters)"});
+    }
+    out.pushBack({3.f, "Immersive"});
+    return out;
+}
+
+// South: Immersion (the body, HUD and hands; reloading, two-handed aim, swimming: a flat screen has a full body always,
+// no wrist gadget for the tips, always swims Quake's way, and reloads or not), Advanced Graphics.
+[[nodiscard]] za::Vector<Item> pageStartImmersion()
+{
+    return {
+        row(opt::vr_body_mode).vrOnly(), // (flat play: the full body always, body::mode)
         byMode(row(opt::vr_hud_mode),
                cycle("HUD", vr_flat_visor, {{1.f, "Visor"}, {0.f, "Status Bar"}})
                    .help("Visor: the HUD as a helmet's visor, small panels on the screen's edges. Status Bar: Quake's status "
@@ -360,25 +425,54 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_weapon_grip_mode).vrOnly(),
         row(opt::vr_gadget_arm).vrOnly(),
         row(opt::vr_flashlight_side).vrOnly(),
-        row(opt::vr_tips),
-    };
-}
-
-[[nodiscard]] za::Vector<Item> pageStartWeapons()
-{
-    return {
-        row(opt::vr_holster_mode),
-        byMode(cycle("Reloading", vr_reload_mode, reloadChoices())
+        row(opt::vr_tips).vrOnly(),
+        byMode(cycle("Reloading", vr_reload_mode, hutReloadChoices())
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Disabled: no reloading. Only with the Immersive weapon mode."),
+                         "Off: no reloading."),
                row(opt::vr_flat_reload),
                "Reloading"),
         cycle("Two-Handed Aim", vr_2h_mode, {{0.f, "Off"}, {1.f, "Basic"}, {2.f, "Virtual Stock"}})
             .vrOnly()
             .help("Hold a gun with both hands to steady it. Virtual Stock: a gun brought near your shoulder also aims "
                   "from it, as against a real stock."),
-        row(opt::vr_swim),
+        cycle("Swimming", vr_swim, {{0.f, "Vanilla"}, {1.f, "Immersive"}})
+            .vrOnly()
+            .help("Immersive: stroke with your arms, as a breaststroke, to swim (the stick is slowed in water). "
+                  "Vanilla: the stick swims you where you look, as in Quake."),
+    };
+}
+
+// The image's size and upscaler, antialiasing, bloom and the ambient life; a flat screen's DLSS, frame generation and
+// HDR output (the rows as Advanced Settings > Graphics and the Display page have them).
+[[nodiscard]] const char*      dlssModeOff(); // (below: the Scaling page's)
+[[nodiscard]] za::Vector<Item> pageStartGraphicsAdvanced()
+{
+    const bool dlssOn = flatDlssOn();
+    return {
+        byMode(row(opt::vr_render_scale),
+               row(opt::vr_flat_render_scale).unavailableBecause(dlssOn ? "Set by DLSS Mode while Upscaling is DLSS." : nullptr)),
+        byMode(row(opt::vr_upscale), row(opt::vr_flat_upscale)),
+        row(opt::vr_flat_dlss_mode).flatOnly().unavailableBecause(dlssModeOff()),
+        row(opt::vr_flat_dlss_fg).flatOnly().unavailableBecause(dlssfg::unavailableReason()),
+        cycle("HDR Output", "vr_flat_hdr", {{1.f, "Auto"}, {0.f, "Off"}})
+            .flatOnly()
+            .help("Auto: on a screen with Windows HDR on, lamps, lava, flashes and explosions shine brighter than the HUD "
+                  "and menus, up to the screen's peak. Off: the SDR picture.")
+            .unavailableBecause(flathdr::unavailableReason()),
+        cycle("Antialiasing", "vid_fsaa", {{0.f, "Off"}, {2.f, "2x"}, {4.f, "4x"}, {8.f, "8x"}})
+            .help("Smoother edges: thin lines such as the gaps between planks stop crawling as your head moves.")
+            .unavailableBecause(msaaRowsOff()),
+        byMode(slider("Bloom", "vr_bloom", 0.f, 1.5f, 0.02f, "%.2f")
+                   .extend()
+                   .help("A glow around lamps, glowing panels, flashes and explosions (0: off)."),
+               row(opt::vr_flat_bloom),
+               "Bloom"),
+        grassRow(),
+        cycle("Light Shafts", vr_amb_shafts, {{0.f, "Off"}, {1.f, "Low"}, {2.f, "Medium"}, {3.f, "High"}})
+            .help("Visible beams of light in the air under skylights and windows; Medium and High: round torches, "
+                  "flames and explosions too.")
+            .unavailableBecause(ambshafts::allowed() ? nullptr : "Not on the Quest: they cost its graphics too much."),
     };
 }
 
@@ -693,7 +787,7 @@ void resetBodyEquipment()
         byMode(cycle("Reloading Mode", vr_reload_mode, reloadChoices())
                    .help("Guns have magazines. Immersive: the shotgun is loaded a shell at a time from the ammo pouch on "
                          "your belt, the other guns at the hip holsters. Simple: a gun held at a hip holster reloads. "
-                         "Disabled: no reloading. Only with the Immersive weapon mode."),
+                         "Disabled: no reloading."),
                row(opt::vr_flat_reload),
                "Reloading"),
         row(opt::vr_selfshot).vrOnly(), // (its damage: Advanced Settings > Combat > Damage and Knockback)
@@ -720,7 +814,7 @@ void resetBodyEquipment()
 [[nodiscard]] za::Vector<Item> pageVrsBody()
 {
     return {
-        row(opt::vr_body_mode),
+        row(opt::vr_body_mode).vrOnly(),  // (flat play: the full body always, body::mode)
         row(opt::vr_gadget_arm).vrOnly(), // (the gadget is never drawn without a headset: gadget::active)
         cycle("Leaning Detection", vr_lean_detect, {{1.f, "On"}, {0.f, "Off"}})
             .help("On: leaning over (your head lower and tilted, your hands by your hips) leaves your feet where they "
@@ -1376,6 +1470,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
                   "or off; press the grip to take it. B or Y clips it on a gun or on your head. Always on Head: no torch on the "
                   "belt, one worn at your temple, on from the start: the trigger with an open hand at it switches it."),
         cycle("Body", vr_body_mode, {{0.f, "Only Hands"}, {2.f, "Torso and Arms"}, {3.f, "Full Body"}})
+            .vrOnly() // (flat play: the full body always, body::mode)
             .help("How much of your body you see: only the hands; the torso and arms; or all of it, legs and all."),
         open("Build: Player Appearance", pageIndex(pageVrsAppearance))
             .help("The body's build, skin tone, bracers, gloves and pauldrons are on Options > Player Appearance."),
