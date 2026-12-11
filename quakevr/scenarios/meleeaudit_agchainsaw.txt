@@ -1,0 +1,6 @@
+# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md. It walks up and swings; log with vr_meleeaudit_log 1
+title Melee audit: an armed grunt's chainsaw, its swings timed
+map vrtesthall
+god
+spawn "Armed Grunt: Chainsaw" 260 0 0 180
+hint Its swings: watch its guard and wind-up

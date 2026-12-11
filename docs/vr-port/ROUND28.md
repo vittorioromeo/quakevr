@@ -3370,6 +3370,31 @@ His request: "Delete the leftover quick-slot code and its tests." (hutpanels had
   command"; the old save magfill_t.sav loads. Release check passes. dwcoexist (vr_ad_test 226) not run: this machine's
   base has no Dwell data.
 
+## Melee audit: enemy swings, slashes that lodge, the pouch when swimming (branch agent/meleeaudit, 2026-12-11)
+
+This is measurement only; gameplay is unchanged. The numbers, code references and fix options are in
+`MELEE_AUDIT_1211.md`.
+
+**Enemy swings.** Armed humanoids (knights and death knights through `vr_agknight` / `vr_agdknight`) all swing on
+keyframes.
+- The direction is picked at random when the act starts, and every direction starts from the same upright guard.
+- The blow lands 380-480 ms after the act starts, and the blade tip peaks at 36-89 m/s.
+- Swings chain about once a second.
+
+**Slashes that lodge.** A sword slash with `along >= 0.4` is read as a stab, and the stab gates are wide open.
+- Once the blade sticks, the 1 cm arm-gap let-go drops the hand and leaves the blade in the body: 3 disarms out of 14
+  sticks in a 160-slash sweep.
+- The chainsaw's "yank" is the weight drop: a one-handed turn faster than 1267 deg/s.
+
+**The pouch when swimming.** The 45-degree swim tilt carries the pelvis-anchored pouch 0.71 m behind the real belt.
+
+**Tools** (debug only):
+- `vr_meleeaudit_log` and `vr_meleeaudit_shots` in `vr_meleeaudit.cpp`. Debug > Tests has rows "Log Armed Swings" and
+  "Stop Logging Armed Swings".
+- Scenes `meleeaudit_<kind>` and `meleeaudit_slash_<weapon>_<target>`.
+- Scripts `Misc/quakevr/meleeaudit/swings.py` (the timing table and contact sheets) and `slash_sweep.py` (generates and
+  grades the slash sweep).
+
 ## geomodslot: small round carves keep a closed wall round their hole (branch agent/geomodslot, 2026-12-11)
 
 Found by the drill worker (agent/drillgun): a small cylinder, capsule or sphere carved through deform::carveWorld (radius
