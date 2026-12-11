@@ -6189,6 +6189,15 @@ QVR_SLIDER_BYNAME(vr_roomscale_jump_threshold, "Jump Threshold", 0.3f, 2.f, 0.05
 // vr_menu_pages.inc: pageClimbing
 QVR_SLIDER_BYNAME(vr_climb_min_height, "Lowest Ledge", 0.f, 64.f, 2.f, "%.0f units", ext(), "How far above your feet a ledge must be to grab it.")
 QVR_SLIDER_BYNAME(vr_climb_fling, "Ledge Fling", 0.f, 2.f, 0.1f, "%.1f", ext(), "How much letting go of a ledge flings you with your hands' motion.")
+QVR_TOGGLE_BYNAME(vr_climb_momentum,
+                  "Climbing Momentum",
+                  "Letting go of a ledge mid-pull keeps your pull's speed: pull hard and let go to sling yourself up "
+                  "(Debug > Tunables > Movement > Climbing - Momentum and Push). Off: the old, gentle fling.")
+QVR_TOGGLE_BYNAME(vr_climb_push,
+                  "Push Up onto Ledges",
+                  "A hand, or a weapon in it, pushed down onto a ledge's top near your chest holds it without the grip: "
+                  "push down to lift yourself and climb over. Pushed down on the water's edge, it climbs you out. Off: "
+                  "only an empty gripping hand climbs.")
 QVR_SLIDER_BYNAME(
     vr_climb_blast_letgo,
     "Blasts Knock You Off",
@@ -10102,6 +10111,13 @@ QVR_TOGGLE(vr_embed,
            "Swords thrown point first stick in walls and bodies, Super Axes stick as axes do, a stuck blade stays in a dead "
            "body until you tug it out. Off: only thrown axes stick, and they fall out when the body dies. Its numbers: "
            "Debug > Tunables > Combat > Embedded Blades.")
+QVR_TOGGLE(vr_embed_keepblade,
+           "Slashes Never Lodge",
+           "A slash never leaves your blade stuck in a body: only a real thrust (the tip and your hand driving along the "
+           "blade) lodges it, and a blade that sticks comes back to your hand if your follow-through pulls your arm away "
+           "at once. Off: a slash with the tip leading can lodge, and the follow-through can leave it in the body. Its "
+           "numbers: Debug > Tunables > Combat > Embedded Blades (Stab: Tip Along Blade, Stab: Hand Thrust, Hold: "
+           "Follow-Through Gives Back).")
 QVR_TOGGLE(vr_embed_fire,
            "Stuck Weapons Fire",
            "A weapon with a ranged attack stuck in an enemy (the Crystal Lance) still fires while you hold it: charge it in "

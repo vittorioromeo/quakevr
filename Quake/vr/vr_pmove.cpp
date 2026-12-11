@@ -735,7 +735,11 @@ void waterJumpTry(Body& b, const Input& in, const Rules& r)
 // One hand's try (QC VR_WaterClimb_HandPull, moved here: MP_PLAN B8j part 3).
 bool waterClimbHand(Body& b, const Input& in, const Rules& r, int h)
 {
-    if (!(r.climbHands & (1 << h)) || !(in.grabs & (1 << h)) || !(in.handVel[h][2] <= -waterClimbPull))
+    // (climbmomentum, vr_climb_push) Or a hand of r.pushHands pushed down onto the edge, gripping or not, whatever it
+    // holds that may push: the edge's top found from r.pushTouch over the hand.
+    const bool grips  = (r.climbHands & (1 << h)) && (in.grabs & (1 << h)) && in.handVel[h][2] <= -waterClimbPull;
+    const bool pushes = !grips && (r.pushHands & (1 << h)) && in.handVel[h][2] <= -r.pushSpeed;
+    if (!grips && !pushes)
     {
         return false;
     }
@@ -746,7 +750,7 @@ bool waterClimbHand(Body& b, const Input& in, const Rules& r, int h)
         return false; // a hand by the body
     }
     const vec3_t  p{b.origin[0] + in.hands[h][0], b.origin[1] + in.hands[h][1], b.origin[2] + in.hands[h][2]};
-    const vec3_t  from{p[0], p[1], p[2] + 4.f}, to{p[0], p[1], p[2] - 16.f};
+    const vec3_t  from{p[0], p[1], p[2] + (pushes ? r.pushTouch : 4.f)}, to{p[0], p[1], p[2] - 16.f};
     const trace_t under = b.line(from, to);
     if (under.fraction >= 1.f || under.startsolid || under.plane.normal[2] < 0.7f)
     {
@@ -1664,8 +1668,11 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
         bool any = false;
         for (int k = 0; k < 2; k++)
         {
-            b.hang.grips[k].active = b.hang.grips[k].active && (in.grabs & (1 << k)) != 0;
-            any                    = any || b.hang.grips[k].active;
+            // (climbmomentum: a push's hold, as long as the hand stays down on its top)
+            HangGrip& g = b.hang.grips[k];
+            g.active    = g.active &&
+                          (g.support ? b.origin[2] + in.tracked[k][2] <= g.top + g.pushZ : (in.grabs & (1 << k)) != 0);
+            any         = any || b.hang.grips[k].active;
         }
         b.hang.on = any;
     }

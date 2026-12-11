@@ -289,6 +289,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         row(opt::vr_foegrab_ragdoll),
         row(opt::vr_embed),
         row(opt::vr_embed_hold_strength),
+        row(opt::vr_embed_keepblade),
         header("Melee and Parry"),
         row(opt::vr_parry),
         row(opt::vr_bash),
@@ -1593,6 +1594,7 @@ za::Vector<Item> pageEmbeddedBlades()
     return {
         row(opt::vr_embed),
         row(opt::vr_embed_hold_strength),
+        row(opt::vr_embed_keepblade),
     };
 }
 

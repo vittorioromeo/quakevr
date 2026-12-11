@@ -32,6 +32,7 @@
 #include "vr_deathstudio.hpp"
 #include "vr_dazzletest.hpp"
 #include "vr_meleeaudit.hpp"
+#include "vr_meleetell.hpp"
 #include "vr_restocktest.hpp"
 #include "vr_menupause.hpp"
 #include "vr_humlook.hpp"
@@ -2646,6 +2647,7 @@ extern "C" void VR_Init()
     menupause::init();   // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
     dazzletest::init(); // the Rig Studio's Dazzle Shield tests (vr_dazzletest.cpp): vr_rigstudio_test_dazzle, _dazzlesweep
     meleeaudit::init(); // the melee audit's logger (vr_meleeaudit.cpp): vr_meleeaudit_log, vr_meleeaudit_shots
+    meleetell::init();  // the readable enemy swing's self-test (vr_meleetell.cpp): vr_meleetell_selftest
     VR_RegisterPackStatus();
     VR_RegisterContinue();
     Cmd_AddCommand("vr_adgun_models", adguns::info_f); // AD support: the AD soldiers' gun models (vr_adguns.cpp)

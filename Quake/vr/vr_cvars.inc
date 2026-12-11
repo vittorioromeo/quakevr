@@ -234,6 +234,10 @@ QVR_CVAR(vr_embed_fire, "1", CVAR_ARCHIVE | QVR_RULE)           // embedfire (hi
 // force and lift (QC VR_Embed_Spring), the stance's give, and the spring's stiffness (its Hz by the square root: its N per
 // m times this).
 QVR_CVAR(vr_embed_hold_strength, "1", CVAR_ARCHIVE | QVR_RULE)
+// meleedisarm (a player's feedback 2026-12-11, MELEE_AUDIT_1211.md part 2): 1 a blow by the tip is a stab only with the tip
+// moving along the blade and the hand driving it (vr_embed_stab_along, vr_embed_stab_thrust), so a slash never lodges; a
+// blade stuck by a blow that the arm pulls past its reach within vr_embed_followthrough_time comes back to the hand. 0 as before.
+QVR_CVAR(vr_embed_keepblade, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_embed_test, "0", CVAR_NONE)              // 1 the embedded blades' test (QC/vr_embed_test.qc; 2, 3, 4 its scenes)
 QVR_CVAR(vr_embed_bone_anchor, "1", CVAR_NONE)      // embedfix3: a blade stuck in a model with a rig follows the body bone nearest its point (three of its vertices; never a loose bone, a dropped gun), re-anchored if its part collapses; 0 the one triangle, as before (vr_embed_test 47: 12/0, 11/1 with 0)
 // Aim assist (QC; on, the author's values, NOTES.md vrfiringrange_2026-09-30_11-25-52): bends a throw by up to vr_throw_assist_strength onto a monster or
@@ -3173,6 +3177,8 @@ QVR_CVAR(vr_hit_head_priority, "1", CVAR_ARCHIVE | QVR_RULE)      // where the c
 QVR_CVAR(vr_headshot_sound, "1", CVAR_ARCHIVE | QVR_OWN)      // volume of the tick on a headshot (0 off)
 QVR_CVAR(vr_climb_min_height, "30", CVAR_ARCHIVE | QVR_RULE)     // units above the feet a ledge must be to take hold of
 QVR_CVAR(vr_climb_fling, "1", CVAR_ARCHIVE | QVR_RULE)           // how much letting go flings you with the hands' motion (capped; 0 none)
+QVR_CVAR(vr_climb_momentum, "1", CVAR_ARCHIVE | QVR_RULE)        // (climbmomentum, a player's note 2026-12-11) letting go of a ledge mid-pull keeps the body's own pull at its peak (vr_climbfling_*: its window, scale, lift and caps); 0: the old fling (the hands' throw speed, 200 units/s at most, 150 up)
+QVR_CVAR(vr_climb_push, "1", CVAR_ARCHIVE | QVR_RULE)            // (climbmomentum) a hand or a held weapon pushed down onto a ledge's top near the chest holds it without the grip (pushing down lifts you, mantles you over), and one pushed down on the water's edge climbs out (vr_climbpush_*); 0: only a gripping empty hand climbs
 QVR_CVAR(vr_climb_blast_letgo, "30", CVAR_ARCHIVE | QVR_RULE)   // a blast this strong (damage) or more knocks you off a hold: you let go and it throws you (0: never); an enemy shove always does
 QVR_CVAR(vr_climb_leniency, "2.5", CVAR_ARCHIVE | QVR_RULE)       // cm: how far from a hold a grip still takes it (the nearest one this close; 0: the hand touching it, vr_climb_touch)
 QVR_CVAR(vr_climb_ladders, "1", CVAR_ARCHIVE | QVR_RULE)          // AD support: a ladder's volume (Arcane Dimensions' trigger_ladder: QC .vr_climb_ladder) is climbed hand over hand by its real rungs, or anywhere in it with no rung within reach (vr_climb.cpp ladderHold); with this off, AD's own jump-to-climb (vr_ad_player.qc VR_AD_LadderManual)
@@ -4378,6 +4384,8 @@ QVR_CVAR(vr_parry_drop_chance, "0", CVAR_ARCHIVE | QVR_RULE)   // chance a one-h
 QVR_CVAR(vr_parry_unarmed, "1", CVAR_ARCHIVE | QVR_RULE)          // parry unarmed with the arms crossed in an X in front
 QVR_CVAR(vr_dirparry_debug, "0", CVAR_NONE)             // debug: Show Directional Parry: each armed humanoid's swing's reading drawn (its blade, its way, your line, the ideal, the numbers), the last strike's held 3 s (vr_dirparryviz.cpp)
 QVR_CVAR(vr_agrunt_melee_speed, "1", CVAR_NONE)         // debug (parry practice): armed humanoids' melee swings and punches at this speed (0.1..1: their wind-up, strike, blow and recovery slowed together)
+QVR_CVAR(vr_agrunt_meleetell, "0", CVAR_ARCHIVE | QVR_RULE) // armed humanoids' readable swings (meleetell): a slower, wider wind-up on the swing's side, a hold, a capped tip speed, a guard per weapon, a stance, planted feet; 0 the old swing
+QVR_CVAR(vr_agrunt_meleetell_ab, "0", CVAR_NONE) // debug: the readable swing compared (scenes meleetell_ab, meleetell_alt): 1 side by side (each armed humanoid OLD on your left, NEW on your right, as first seen), 2 one after another (every humanoid OLD then NEW in turn); the strike demo synced to vr_agrunt_tell_ab_period, the directions in turn, OLD/NEW labels over them
 QVR_CVAR(vr_bash, "1", CVAR_ARCHIVE | QVR_RULE)                   // hold a guard (a weapon across, both hands together), then push it forward to bash; or shove with one open palm
 QVR_CVAR(vr_bash_speed, "3", CVAR_ARCHIVE | QVR_RULE)             // m/s the parry stance (a weapon across) must be pushed forward to bash (the author's pushes: 3-6 m/s; his held poses settle at up to 1.6)
 QVR_CVAR(vr_shove_push_onehand, "0.7", CVAR_ARCHIVE | QVR_RULE)   // ... times this for one hand (a shove or a bash)

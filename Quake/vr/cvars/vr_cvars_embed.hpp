@@ -11,6 +11,7 @@ namespace qvr
 extern cvar_t vr_embed;
 extern cvar_t vr_embed_fire;
 extern cvar_t vr_embed_hold_strength;
+extern cvar_t vr_embed_keepblade;
 extern cvar_t vr_embed_test;
 extern cvar_t vr_embed_bone_anchor;
 extern cvar_t vr_embed_probe;
