@@ -16,6 +16,7 @@
 //
 // Debug: vr_debug_box3d prints each carve's chunks made again, their triangles and time.
 #include "vr_box3d_internal.hpp"
+#include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
 #include "vr_polyclip.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -752,6 +753,7 @@ void carveFrame()
     }
     world->carveJob = jobs::async([todo = ZA_MOVE(todo), bases = ZA_MOVE(bases), m2u = world->m2u]() mutable
     {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Box3d};
         jobs::parallelFor(carveSite,
                           todo.size(),
                           1,

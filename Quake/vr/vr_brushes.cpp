@@ -59,6 +59,7 @@
 #include "vr_geomod_water.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -239,6 +240,7 @@ struct Registry
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
     glm::vec3       rebakeLo{1.f}, rebakeHi{0.f};
+    bool            rebakeHeld{false}; // carvefast: ... and a crater's batches' as one, at its end (holdRebakes)
     int             brushNames{0};
     za::Vector<int> fading; // geomodrelight2: the brushes whose bake is fading in (bakeFades)
     // geomodperf4: each edict's brush id (ofEntity, run on every edict freed), made again from the entries when stale
@@ -610,7 +612,7 @@ void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
     {
         return;
     }
-    if (registry.batch > 0) // (geomoddraw: the batch's boxes as one, at its end)
+    if (registry.batch > 0 || registry.rebakeHeld) // (geomoddraw: the batch's boxes as one, at its end)
     {
         const bool any    = registry.rebakeLo.x <= registry.rebakeHi.x;
         registry.rebakeLo = any ? glm::min(registry.rebakeLo, lo) : lo;
@@ -1576,6 +1578,7 @@ void postLayouts(const za::Vector<Entry*>& lay)
     }
     layJob.job = jobs::async([]
     {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Layout};
         jobs::parallelFor(laySite,
                           layJob.items.size(),
                           1,
@@ -4112,6 +4115,20 @@ bool clipBox(const qmodel_t*  model,
     return clipConvex(e->built->clipPlanes, start, mins, maxs, end, trace);
 }
 
+namespace
+{
+
+// The boxes rebakeNear was given in a batch (or a crater's hold), as one.
+void flushRebake()
+{
+    const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
+    registry.rebakeLo = glm::vec3{1.f};
+    registry.rebakeHi = glm::vec3{0.f};
+    rebakeNear(nullptr, lo, hi);
+}
+
+} // namespace
+
 GroupBatch::GroupBatch()
 {
     registry.batch++;
@@ -4121,11 +4138,24 @@ GroupBatch::~GroupBatch()
 {
     if (--registry.batch == 0)
     {
-        const glm::vec3 lo = registry.rebakeLo, hi = registry.rebakeHi;
-        registry.rebakeLo = glm::vec3{1.f};
-        registry.rebakeHi = glm::vec3{0.f};
-        rebakeNear(nullptr, lo, hi);
+        if (!registry.rebakeHeld)
+        {
+            flushRebake();
+        }
         syncGroups();
+    }
+}
+
+void holdRebakes(bool on)
+{
+    if (registry.rebakeHeld == on)
+    {
+        return;
+    }
+    registry.rebakeHeld = on;
+    if (!on && registry.batch == 0)
+    {
+        flushRebake();
     }
 }
 
@@ -4541,6 +4571,17 @@ void frame()
                     [](int id, za::U32 serial, const brushlight::Texels& texels)
     {
         Entry* e = entryOf(id);
+        // carvefast: a rebake that came out as the light the piece has (a carve near it that neither lit nor shaded
+        // it: most of the pieces within vr_brush_bake_reach) changes nothing: no fade (8 writes of its lightmap
+        // rectangle), no slot written again. (One fading towards these texels goes on.)
+        if (e && e->lightSerial == serial && e->lightReady && e->texels.light.size() == texels.light.size() &&
+            e->texels.lux.size() == texels.lux.size() &&
+            !ZA_MEMCMP(e->texels.light.data(), texels.light.data(), texels.light.size() * sizeof(unsigned)) &&
+            !ZA_MEMCMP(e->texels.lux.data(), texels.lux.data(), texels.lux.size() * sizeof(unsigned)))
+        {
+            e->baked = true;
+            return;
+        }
         if (e && e->lightSerial == serial && e->lightReady)
         {
             // (geomodrelight2: shown and written as it is, it fades from its seed or older bake to this one; else its
