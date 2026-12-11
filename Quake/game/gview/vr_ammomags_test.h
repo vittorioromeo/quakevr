@@ -21,9 +21,7 @@ struct qgv_vr_ammomags_test
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2151];
-	float cvarh_vr_holster_mode; // 2787
-	int _2788[459];
+	int _636[2611];
 	float cvarh_vr_reload_front; // 3247
 	int _3248[23];
 	float cvarh_vr_reload_mode; // 3271
@@ -33,7 +31,7 @@ struct qgv_vr_ammomags_test
 	float vr_reload_mixed; // 8341
 	int _8342[6124];
 	float vr_amt_mode; // 14466
-	float vr_amt_holster; // 14467
+	int _14467[1];
 	float vr_amt_front; // 14468
 	float vr_amt_flat; // 14469
 	float vr_amt_spikes; // 14470

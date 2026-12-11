@@ -318,15 +318,13 @@ void holster(const hands::State& s, int holster, entity_t* e, bool live)
         st.blend.on  = false;
     }
 
-    // A gun let go of at this holster a moment ago, and in it now (as it changed: in Quick Slots the holster shows its
-    // gun throughout): eased in from where the hand held it.
-    const float time       = vr_weapon_holster_blend.value;
-    const bool  quickSlots = vr_holster_mode.value != 0.f;
+    // A gun let go of at this holster a moment ago, and in it now (as it changed): eased in from where the hand held it.
+    const float time = vr_weapon_holster_blend.value;
     for (int hand = 0; hand < 2 && model && time > 0.f && !st.blend.on; hand++)
     {
         HandState& h = blends().handStates[hand];
         if (h.lostHolster == holster && sameGun(h.lost, model) && vr_gametime - h.lostAt <= pairing &&
-            (quickSlots || vr_gametime - st.changedAt <= pairing))
+            vr_gametime - st.changedAt <= pairing)
         {
             start(st.blend, h.lostPose, poseOf(*e), time);
             h.lost = nullptr; // once

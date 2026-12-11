@@ -67,9 +67,7 @@ struct qgv_vr_attach_test
 	float cvarh_vr_flat_attach_slide_time; // 2524
 	int _2525[249];
 	float cvarh_vr_hit_stagger; // 2774
-	int _2775[12];
-	float cvarh_vr_holster_mode; // 2787
-	int _2788[102];
+	int _2775[115];
 	float cvarh_vr_knockdown; // 2890
 	int _2891[98];
 	float cvarh_vr_melee_push; // 2989
@@ -127,7 +125,7 @@ struct qgv_vr_attach_test
 	game::Ent vr_at_rec; // 17223
 	game::Ent vr_at_w; // 17224
 	glm::vec3 vr_at_aim; // 17225
-	float vr_at_mode; // 17228
+	int _17228[1];
 	float vr_at_push; // 17229
 	int _17230[2];
 	float vr_at_guns; // 17232

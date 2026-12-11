@@ -79,7 +79,6 @@ struct State
 	char pendingWhat[96];
 	int finalIdent[kSlots];
 	int finalPhase; // 0: the first six weapons in the holsters; 1: the last six
-	float holsterMode;
 	char msg[512];
 };
 State st;
@@ -346,7 +345,6 @@ void runRound (qcvm_t* vm, QG_VIEW* G, int p, int r)
 void finish (QG_VIEW* G)
 {
 	st.running = false;
-	Cvar_SetValue ("vr_holster_mode", st.holsterMode);
 	(void)G;
 	qc::VR_Test_Verdict ();
 }
@@ -446,8 +444,6 @@ void WeaponIdentTest (int p)
 		st.running = true;
 		st.step = Step::Rounds;
 		qc::VR_Test_BeginFlags (game::Str (PR_SetEngineString ("weaponident")), G->TRUE_);
-		st.holsterMode = Cvar_VariableValue ("vr_holster_mode");
-		Cvar_SetValue ("vr_holster_mode", 0.0f); // (QVR_WEAPONMODE_IMMERSIVE: the holsters keep records)
 		buildWeapons (vm, G, p);
 		st.rounds = 0;
 		for (int i = 0; i < st.count; ++i)

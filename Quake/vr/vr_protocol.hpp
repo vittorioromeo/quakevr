@@ -280,7 +280,7 @@ enum Stat : int
     STAT_QVR_HOLSTERWEAPONUID0, // 6: each holster's weapon's id (0 none): its blood goes with it, drawn holstered too
     STAT_QVR_AMMOTYPE = STAT_QVR_HOLSTERWEAPONUID0 + 6, // the main hand's ammo type (.currentammo: QC's AID_*; the off
                                                         // hand's: STAT_QVR_AMMO2): the wrist gadget's MAIN tile
-    // The server's reloading mode as it applies (vr_reload_mode; 0 without Weapon Mode Immersive): the client draws the
+    // The server's reloading mode as it applies (vr_reload_mode): the client draws the
     // ammo pouch, the guns' magazines and the clip on the ammo screens by it, not by its own setting (multiplayer).
     STAT_QVR_RELOADMODE,
     STAT_QVR_POUCHKIND, // what the ammo pouch gives and shows (QC .vr_pouch_kind: 1 shells, 2 nailgun magazines, 3 super nailgun's, 4 cells)

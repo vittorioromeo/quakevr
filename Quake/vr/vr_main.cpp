@@ -279,6 +279,7 @@
 #include "vr_geomoddoors_test.hpp"
 #include "vr_geomodprotect_test.hpp"
 #include "vr_geomodtrace_test.hpp"
+#include "vr_geomodsmall_test.hpp"
 #include "vr_geomodents_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
@@ -2727,6 +2728,7 @@ extern "C" void VR_Init()
     ladders::registerCommands();
     geomodprotect::registerCommands();
     geomodtrace::registerCommands(); // (the world's traces through a carve's holes: vr_geomodtrace_test)
+    geomodsmall::registerCommands(); // (small round carves draw a closed wall: vr_geomodsmall_test)
     geomodents::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);

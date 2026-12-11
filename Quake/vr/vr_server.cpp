@@ -2582,9 +2582,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     // A flat-screen player (.vr_flatscreen) reloads at the hip holsters whatever the headset's mode (vr_flat_reload; QC
     // VRIsWeaponReloadingEnabled): 2, so his ammo screens show the clip and no pouch or magazine is drawn for him.
     const bool flatPlayer       = fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
-    statsi[STAT_QVR_RELOADMODE] = vr_holster_mode.value != 0.f ? 0
-                                  : flatPlayer                 ? (vr_flat_reload.value != 0.f ? 2 : 0)
-                                                               : reloadModeBest();
+    statsi[STAT_QVR_RELOADMODE] = flatPlayer ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
     stat(STAT_QVR_FLATRELOAD, f.vr_flatrl);
     if (fieldFloatOr(ent, f.vr_fdrl_step, 0.f) != 0.f)
     {
@@ -2968,7 +2966,7 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
     const bool          vrProgs = bindings().isVrProgs;
     const bool          flat    = vrProgs && fieldFloatOr(ent, f.vr_flatscreen, 0.f) != 0.f;
     // (as VR_CalcStats' STAT_QVR_RELOADMODE for him, and the client's magazinesShown, ssgBreaks)
-    const int mode = vr_holster_mode.value != 0.f ? 0 : flat ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
+    const int mode   = flat ? (vr_flat_reload.value != 0.f ? 2 : 0) : reloadModeBest();
     const int magOut = static_cast<int>(fieldFloatOr(ent, f.vr_mag_out, 0.f));
     const int ammoMag = static_cast<int>(fieldFloatOr(ent, f.vr_ammomag, 0.f)); // (ammomags: QC VR_Reload_AmmoByMag's hands)
     const auto clipOf = [&](edict_t* r)

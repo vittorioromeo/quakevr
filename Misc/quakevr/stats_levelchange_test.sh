@@ -9,7 +9,7 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fail=0
 source "$(dirname "$0")/qvrtest.sh"
 POUCH="vr_mock_hand_to main ammopouch;wait3"
-log=$(bash $KIT/run.sh $AGENT -Script "vr_holster_mode 0;vr_reload_mode 3;map e1m1;wait60;$POUCH;changelevel e1m2;wait90;$POUCH;save qvr_stats_test;wait5;load qvr_stats_test;wait90;$POUCH;toggleconsole;quit" -Filter "vr_mock_hand_to: (the|no) ammo|rror" 2>&1)
+log=$(bash $KIT/run.sh $AGENT -Script "vr_reload_mode 3;map e1m1;wait60;$POUCH;changelevel e1m2;wait90;$POUCH;save qvr_stats_test;wait5;load qvr_stats_test;wait90;$POUCH;toggleconsole;quit" -Filter "vr_mock_hand_to: (the|no) ammo|rror" 2>&1)
 lines=$(echo "$log" | grep -E "vr_mock_hand_to: (the|no) ammo")
 check $(echo "$lines" | sed -n 1p | grep -q "the ammo pouch" && echo 1 || echo 0) "e1m1: the ammo pouch"
 check $(echo "$lines" | sed -n 2p | grep -q "the ammo pouch" && echo 1 || echo 0) "changelevel e1m2: the ammo pouch still there"

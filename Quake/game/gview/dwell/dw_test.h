@@ -49,9 +49,7 @@ struct qgv_dwell_dw_test
 	float cvarh_vr_ad_widowmaker_tube; // 1487
 	int _1488[810];
 	float cvarh_vr_dw_lance_charge; // 2298
-	int _2299[488];
-	float cvarh_vr_holster_mode; // 2787
-	int _2788[1481];
+	int _2299[1970];
 	float vr_ad_data; // 4269
 	int _4270[122];
 	float dw_variant_shots; // 4392

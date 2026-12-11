@@ -717,7 +717,7 @@ bool ammoFollowsRoundsHere(const qmodel_t* model)
                          : gun == AmmoGun::Light     ? vr_reload_mode_light
                                                      : vr_reload_mode_npistol;
     const float   mode = own.value >= 0.f ? own.value : vr_reload_mode.value;
-    return vr_holster_mode.value == 0.f && static_cast<int>(mode) == 3;
+    return static_cast<int>(mode) == 3;
 }
 
 bool ammoButtonHidden(const qmodel_t* model, const VrGunLook* look)

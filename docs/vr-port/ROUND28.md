@@ -3337,3 +3337,71 @@ Count cards "a few pixels up and down" lower without losing the text or the icon
   bit) is pushed out or out of the bit's reach for the shambler's size; open.
 - Not run this part: mp_drill (its face now wants the level hand; not updated), tests_for.py, vr_menu_path_check and
   the tunables row check (no menu rows or tunables changed), xplat_hash_check; no drill_range scene.
+
+## quickslotrm: the Quick Slots weapon mode removed; the holsters the one mode (branch agent/quickslotrm, 2026-12-11)
+
+His request: "Delete the leftover quick-slot code and its tests." (hutpanels had taken Quick Slots out of every menu.)
+
+- **Game code:** every quick-slot branch gone: VRDrawHolsterWeapon always empties the holster into the hand (no clone
+  left behind), VRLetGoAtHolster always holsters into an empty holster (a refused weapon drops; a full holster buzzes),
+  VRLetGoDropsAt, VR_FlatHolsters, VR_Wheel_Pick (the quick-slot draw path), VR_MagHolster_Cmd/Frame (the "Magnetic
+  holsters need Weapon Mode Immersive" refusal), VR_Reload_Immersive/For/ForInst, VRIsWeaponReloadingEnabled,
+  VR_Toolgun_SpawnInHolster, and the gremlin's steal (GremlinAttemptWeaponSteal's VR_WeaponUtil_EntDelWeapon for a
+  quick slot's copy; its holster/hand emptying is the one path). `getWeaponMode` stays only as a stub returning 0 for
+  its game_table.cpp line (function numbers are append only); nothing calls it. hip_mon_grem.cpp's alias for the
+  constant 1 was named QVR_WEAPONMODE_CYCLEQUICKSLOT_: renamed TRUE_.
+- **Engine:** the six `vr_holster_mode` checks (box3d seated magazine, drawblend's holster blend, magholster's button,
+  server STAT_QVR_RELOADMODE and the gun looks, view's ammo button) and the weapon wheel's quick-slot usability rule.
+- **The cvar:** `vr_holster_mode` removed (vr_cvars.inc, vr_prefs: QVR_NET_VERSION 61) and listed in retiredCvars: an
+  old config's or script's line is dropped quietly (developer 1: "a removed Quake VR setting, ignored"). configVersion
+  stays 229 (its step now has nothing to set). Saves: the global `cvarh_vr_holster_mode` keeps its definition (QSAVE)
+  so an old save's line loads without "is not a global"; no handle is made for it any more. Four string immediates
+  only the removed code used dropped from game_defs.cpp.
+- **Tests:** the Quick Slots phases removed (holsterammo_test's last check, dwowned's "a holster's draw (quick slot)",
+  pickup_test.ps1's holsters=1 case and column); every test's save/set/restore of the mode removed (ammomags, attach,
+  ammoswitch, dwcoexist, sysweap, weaponident) and `vr_holster_mode 0;` from the test scripts. New: sysweap's
+  `gremsteal` (vr_systems_test 58): the nailgun alone in the left hip holster, a gremlin beside the player tries until
+  it steals: the holster empty, the hands untouched, the gremlin holding the nailgun, nails taken; every field put back.
+- **Ran:** sysweap 12/0; holsterammo VR 27/0, flat 27/0; ammoswitch 36/0; dwowned 23/0; weaponident 6/0; ammomags, holsteritems,
+  holstersetup 13/0, flatholster 76/0, attach_holster 2/0, weaponwheel 26/0, pickup_mag, pouchkinds 16/0, mapgun_pickup
+  15/0, magchain; vr_worldui_map_test nobuttons 36/0; vr_menu_path_check 0 missing; mp netsafe/coop/version/prefs/
+  weaponwheel pass; mp_holstersync 15/1 ("B's copy ... within 7 cm": 0.085 m) fails the same on origin/next 0dc5c32521;
+  the targeted batch 62/63 (agrunt_71, BACKLOG's flaky). An old config with `vr_holster_mode 1` loads with no "Unknown
+  command"; the old save magfill_t.sav loads. Release check passes. dwcoexist (vr_ad_test 226) not run: this machine's
+  base has no Dwell data.
+
+## geomodslot: small round carves keep a closed wall round their hole (branch agent/geomodslot, 2026-12-11)
+
+Found by the drill worker (agent/drillgun): a small cylinder, capsule or sphere carved through deform::carveWorld (radius
+0.65-2.5, a few carves each deeper: the drill's bore) left a slot the hole's width up and down the wall, see-through on
+vrstart's planks.
+
+- **Cause:** not the draw. The cut (decomposeChunk's walk over the shape's facets) asks hasVolume = brushes::bounds,
+  which held a brush with a side under a unit to have no volume: a piece of the wall round the hole thinner than that
+  was dropped, and a region (the part inside the facets so far) thinner than that ended the walk, its parts outside the
+  later facets lost with it. Concentric carves (the drill's steps, 0.3-0.5 apart) and axis-aligned facets leave such
+  strips (e.g. u -1.12..-0.66, the promoted box high: 0.46 wide). The world's own face there is discarded (the promoted
+  box), so the slot showed what lies behind; the drill's lines 4.5 off the axis happened to miss the strips. A drill
+  step lost ~200 units^3 of wall (the pieces' volume measured before and after each carve).
+- **Fix:** `brushes::minExtent` (vr_brushes.hpp) = 1/32 unit, the one sliver measure: bounds/invalid (a brush can be
+  made down to it), the cut's hasVolume, and the promotion's worldBrush (its own 1/32 before: a world brush between 1/32
+  and a unit thick was promoted, then refused at create). Slanted slivers far thinner were already made (the test is on
+  the bounding box), so the model, hulls and slots take them.
+- **Merges** (blastcarve::merged: craters' and the drill's): two pieces were merged when their planes' brush held their
+  volume within 0.1% + 0.5 units^3: small slivers round a hole made one filling the space between them (a pinwheel of
+  spikes into the hole once the slivers were kept). Now every corner of the merged brush must be a corner of one of the
+  two (within 0.02) and the volume within 0.1% + 0.001.
+- **Pieces:** a drill bore (2.5, 4 steps, merged) leaves ~100-150 world pieces; the cut makes as many as before (the
+  old rule dropped some after). Multi-step spheres and capsules unmerged make hundreds (the naive cut's overlapping
+  pieces, cut again): the same before. Fewer facets for small radii would be the drill's lever.
+- **Test** `geomodsmall_test.sh` (`vr_geomodsmall_test aim | reach <bore> | bore <shape> <r> [depth] [steps] [tiltU]
+  [tiltV] [merge] | settle`): e1m1 walls 0, 1, 2, 9 (cylinder 2.5; capsule 1.5 tilted 15; sphere 2; the drill's stepped
+  bit 2.5 tilted and merged) and vrstart's planks (drill 2.5, cylinder 0.8, sphere 1.5). Each: the carves made, the hole
+  open, the 80 lines round it (1.5-10 past the radius, across its width) that stopped on the wall before still do; shots
+  before (two, 30 frames apart: water moving on its own left out) and after, fullbright, from the same place, the reach
+  promoted first; geomodsmall_check.py: changes outside 1.6 hole radii next to none. 18/0; with the old unit rule 12/6
+  (slots on the planks and on e1m1, lines through the strips). Eye shots: scratch/geomodslot_eyeshots.png (old | new).
+- **Tests:** geomodsmall 18/0; geomodrender 29/0; geomodsave 37/0; geomodbatch 5/0; geomodx 26/0; worldrelight 8/0;
+  lightfixtures 6/0; gles_render 16/5 (the known 5); mp_geomod 30/0; xplat_hash_check pc: its verdicts as on next
+  (worldrelight_check 5/2 there too), e1m1 save round trip the same, 366 world pieces (350 before: slivers kept), the
+  hashes new (the Quest's APK must be of this build to compare).

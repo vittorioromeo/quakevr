@@ -375,7 +375,7 @@ void shapeBounds(const Carve& s, glm::dvec3& lo, glm::dvec3& hi)
 namespace
 {
 
-// Whether a brush encloses some volume (the brush system's own test: four faces with area, no side under a unit).
+// Whether a brush encloses some volume (the brush system's own test: four faces with area, no side under minExtent).
 [[nodiscard]] bool hasVolume(const brushes::Brush& b)
 {
     glm::dvec3 lo{}, hi{};

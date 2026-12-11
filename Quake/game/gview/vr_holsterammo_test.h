@@ -31,9 +31,7 @@ struct qgv_vr_holsterammo_test
 	float cvarh_vr_flat_mag_eject; // 2568
 	int _2569[9];
 	float cvarh_vr_flat_reload; // 2578
-	int _2579[208];
-	float cvarh_vr_holster_mode; // 2787
-	int _2788[483];
+	int _2579[692];
 	float cvarh_vr_reload_mode; // 3271
 	int _3272[2];
 	float cvarh_vr_reload_mode_light; // 3274

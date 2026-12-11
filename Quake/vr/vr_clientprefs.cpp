@@ -59,7 +59,6 @@ constexpr const char* prefNames[] = {
     // grips, holsters, two hands
     "vr_weapon_grip_mode",
     "vr_weapon_cycle_mode",
-    "vr_holster_mode",
     "vr_holster_haptics",
     "vr_2h_handoff",
     "vr_ammo_switch_empty_hand",

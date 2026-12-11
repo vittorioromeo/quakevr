@@ -288,14 +288,9 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 	float t1 = F (82973); // (read before written on a path: the VM's slot)
 	float order0, order1, order2, order3, order4, order5, empty, i, hs, ternary, ternary_77509, ternary_77510,
 	    ternary_77511, ternary_77512, w, t0;
-	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun) || getWeaponMode() != QVR_WEAPONMODE_IMMERSIVE)
+	// if(!cvar_hget(cvarh_vr_debug_spawn_toolgun))
 	t0 = !qbi::cvar_hget (G->cvarh_vr_debug_spawn_toolgun);
-	if (!QI (t0))
-	{
-		F (OFS_RETURN) = qc::getWeaponMode ();
-		t1 = F (OFS_RETURN) != G->cVR_OffHand;
-	}
-	if (t0 || t1)
+	if (QI (t0))
 	{
 		// return;
 		return;

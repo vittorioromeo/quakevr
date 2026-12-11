@@ -389,8 +389,7 @@ void rollFrame(const Body& b, const hands::State& s)
             g.pouchOn = body::ammoPouchEnabled();
             if (!g.pouchOn)
             {
-                Con_Printf("%s: the ammo pouch is off (vr_reload_mode 3 with the immersive weapon mode): its hotspot not tried\n",
-                           NAME);
+                Con_Printf("%s: the ammo pouch is off (vr_reload_mode 3): its hotspot not tried\n", NAME);
                 g.phase  = ++g.pose < POSES ? SetPose : Sweep;
                 g.frames = 0;
                 break;

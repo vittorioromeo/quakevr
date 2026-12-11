@@ -255,7 +255,6 @@ constexpr game::StrImm vr_flatattach_report_nl {60132}; // "vr_flatattach_report
 constexpr game::StrImm vr_flathud_report_nl {60061}; // "vr_flathud_report\n"
 constexpr game::StrImm vr_held_report_nl {60063}; // "vr_held_report\n"
 constexpr game::StrImm vr_hit_stagger {52436}; // "vr_hit_stagger"
-constexpr game::StrImm vr_holster_mode {52449}; // "vr_holster_mode"
 constexpr game::StrImm vr_knockdown {52552}; // "vr_knockdown"
 constexpr game::StrImm vr_melee_push {52651}; // "vr_melee_push"
 constexpr game::StrImm vr_mock_button_main_secondary_0 {60097}; // "vr_mock_button main secondary 0\n"
@@ -651,8 +650,6 @@ void VR_AT_Finish ()
 	}
 	// cvar_set("vr_attach_probe", "0");
 	bi::cvar_set (qstr::vr_attach_probe, qstr::n0);
-	// cvar_set("vr_holster_mode", ftos(vr_at_mode));
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->vr_at_mode).bits ())));
 	// VR_PE_Finish();
 	qc::VR_PE_Finish ();
 	// };
@@ -972,10 +969,6 @@ void VR_AT_Begin (float xAsk)
 	bi::cvar_set (qstr::vr_embed, qstr::n1);
 	// cvar_set("vr_embed_fire", "1");
 	bi::cvar_set (qstr::vr_embed_fire, qstr::n1);
-	// vr_at_mode = cvar_hget(cvarh_vr_holster_mode);
-	G->vr_at_mode = qbi::cvar_hget (G->cvarh_vr_holster_mode);
-	// cvar_set("vr_holster_mode", ftos(QVR_WEAPONMODE_IMMERSIVE)); // (holstered: the hand's record itself, not a quick slot's copy)
-	bi::cvar_set (qstr::vr_holster_mode, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// if(!vr_at_flat)
 	if (!QI (G->vr_at_flat))
 	{

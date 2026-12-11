@@ -12,7 +12,7 @@ run() {
     bash "$KIT/run.sh" "$AGENT" -Script "$2;wait2;toggleconsole;quit" -ExtraArgs "-nomapindex" -Filter "$3|Host_Error|ENGINE|ERROR|Fatal error" > "$LOG"
     check $(grep -Eq 'Host_Error|ENGINE|ERROR|Fatal error' "$LOG" && echo 0 || echo 1) "$1 no engine errors"
 }
-BASE="vr_holster_mode 0;vr_reload_mode 3;map e1m1;wait60;god;notarget;developer 1"
+BASE="vr_reload_mode 3;map e1m1;wait60;god;notarget;developer 1"
 run boundaries "vr_weapon_grip_mode 1;$BASE;vr_reload_test 28;impulse 125;wait3;vr_menu_path_check maps/vrcalibration.map" "reload reinsertion|reload: FAIL|menu paths"
 check $(grep -q '21 passed, 0 failed' "$LOG" && echo 1 || echo 0) "21 reinsertion checks (18 boundaries, 3 Reinsertion Delay)"
 check $(grep -q '0 missing' "$LOG" && echo 1 || echo 0) "calibration paths"

@@ -3466,7 +3466,6 @@ void hutChecks()
             mt.tally.check(both || !was(n), "worldui_map_test", va("vrstart's pavilion hides %s on a flat screen", n));
         }
     }
-    mt.tally.check(!was("vr_holster_mode"), "worldui_map_test", "vrstart's pavilion has no Weapon Mode row (retired)");
 }
 
 void mapTestEnd()
