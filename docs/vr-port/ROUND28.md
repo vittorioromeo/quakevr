@@ -3143,3 +3143,20 @@ GPU into 2304-row textures), buffers 6-7.
 Open: the texture copy is now the growth's cost on the Quest (55-58 ms); a texture made at the load for the most
 slots' rows would take it away at the memory's cost (vrstart's lightmap is already 99 MB). The GPU buffers are still
 made anew and copied at a growth (6-7 ms).
+
+### drill (part 2, agent/drillgun): name, grip, hole size, tests (partly proven)
+
+- **Name:** the held and lying drill is "Drill" (WeaponNameOf: wid 14 + flag 1), the holsters/notes say "drill".
+- **Grip:** slot 60 in weapons.txt now owns its offsets, hotspots, mass/balance/span/heft (QVR_WEAPON_OWN in
+  vr_weapons.inc; before, inheritance silently took the chainsaw's). `vr_drill_test measure`: hs1/hs2 0.01 off the
+  front bar's axis, the fist 0.09 off the D-handle's grip axis, the muzzle 0.08 off the drawn pilot tip.
+- **Hole:** vr_drill.cpp bores a stepped funnel: each bit step (pilot r 1.53 .. widest r 5.82 model units, measured by
+  `Misc/quakevr/models_src/drill/drill_measure.py`, `--check` compares the table) carves at its own front edge, scaled
+  by the drawn model's scale (0.4256 world/model unit: 0.65 .. 2.48 world units radius) x `vr_drill_bore_scale` (1).
+  The old bore_tip/bore_max/bore_tiers/bit_from tunables are gone.
+- **Tests:** `bash Misc/quakevr/drill_test.sh <tree> vr|flat|save`, `mp_test.py drill` (mp_drill). Proven on the mock:
+  held is the drill (not the chainsaw), measure, lying name, grunt ground (cuts, damage, bled; usually also the
+  shambler bind, flaky). NOT proven: the bored hole (the mock's hand way vs. the wall placement in `vr_drill_test
+  face` still misses: 0 carves), flat, save/load, MP; no eye shot yet.
+- **Try it:** `give` Drill from the toolgun Weapons page or the firing range; vr_geomod 1; hold the trigger to a wall.
+  Not placed in vrstart (needs a map recompile; no spawn hook used).
