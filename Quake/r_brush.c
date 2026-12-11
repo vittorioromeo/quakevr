@@ -492,8 +492,26 @@ void GL_BuildLightmaps (void)
 {
 	int			i, j, xblocks, yblocks, lmsize;
 	lightmap_t	*lm;
+	// QVR BEGIN (perfnight_pc): a growth keeps the texels it had (the same row of blocks: the old rows are the new ones'
+	// first, the map's blocks and the slots there before where they were) instead of filling every lit surface again
+	// (35-67 ms of each growth on vrstart). Its slots' rectangles are written again after (writeSlots).
+	unsigned	*kept_data = NULL, *kept_lux = NULL;
+	int			kept_w = 0, kept_h = 0;
+	// QVR END
 
 	r_framecount = 1; // no dlightcache
+
+	// QVR BEGIN (perfnight_pc): the growth's texels taken before they are freed
+	if (brush_reserve_growing && lightmap_data)
+	{
+		kept_data = lightmap_data;
+		kept_lux = lux_data;
+		kept_w = lightmap_width;
+		kept_h = lightmap_height;
+		lightmap_data = NULL;
+		lux_data = NULL;
+	}
+	// QVR END
 
 	//Spike -- wipe out all the lightmap data (johnfitz -- the gltexture objects were already freed by Mod_ClearAll)
 	GL_FreeLightmapData ();
@@ -591,8 +609,18 @@ void GL_BuildLightmaps (void)
 			lightmap_data[i] = 0xff808080u;
 
 	// fill lightmap samples
-	for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
-		GL_FillSurfaceLightmap (lit_surfs[i]);
+	// QVR (perfnight_pc): a growth's kept rows copied (developer 2: filled as before, then compared, below)
+	if (kept_data && (kept_w != lightmap_width || kept_h > lightmap_height))
+	{
+		VR_HeapFree (kept_data); // (not a prefix: filled as at a load)
+		VR_HeapFree (kept_lux);
+		kept_data = kept_lux = NULL;
+	}
+	if (kept_data && developer.value < 2)
+		memcpy (lightmap_data, kept_data, (size_t) kept_w * kept_h * sizeof (*lightmap_data));
+	else
+		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
+			GL_FillSurfaceLightmap (lit_surfs[i]);
 
 	// QVR BEGIN: the runtime brushes' rectangles, grey until a brush's light is written there
 	if (brush_reserve.slots > 0)
@@ -611,6 +639,18 @@ void GL_BuildLightmaps (void)
 					lightmap_data[(brush_reserve_lmxy[s * 2 + 1] + y) * lightmap_width + brush_reserve_lmxy[s * 2] + x] = 0xff808080u;
 		}
 	}
+	if (kept_data && developer.value >= 2) // QVR (perfnight_pc): the copy's proof: the kept rows against the fill's
+	{
+		int s, x, y, differ = 0;
+		for (s = 0; s < brush_reserve.slots; s++)
+			if (brush_reserve_lmxy[s * 2 + 1] + QVR_BRUSH_SLOT_LMH <= kept_h)
+				for (y = 0; y < QVR_BRUSH_SLOT_LMH; y++)
+					for (x = 0; x < QVR_BRUSH_SLOT_LMW; x++)
+						kept_data[(brush_reserve_lmxy[s * 2 + 1] + y) * kept_w + brush_reserve_lmxy[s * 2] + x] = 0xff808080u;
+		for (i = 0; i < kept_w * kept_h; i++)
+			differ += kept_data[i] != lightmap_data[i];
+		Con_Printf ("brushes: growth's kept lightmap rows: %d of %d texels differ from a fill\n", differ, kept_w * kept_h);
+	}
 
 	// QVR: the light's directions (deluxemaps: the world's .lux), in a texture laid out as the lightmap's
 	if (cl.worldmodel->luxdata)
@@ -618,8 +658,11 @@ void GL_BuildLightmaps (void)
 		lux_data = (unsigned *) VR_HeapCalloc (lmsize, sizeof (*lux_data));
 		if (!lux_data)
 			Sys_Error ("GL_BuildLightmaps: out of memory on %" SDL_PRIu64 " bytes", (uint64_t)(lmsize * sizeof (*lux_data)));
-		for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
-			VR_FillSurfaceLux (lit_surfs[i], lux_data, lightmap_width);
+		if (kept_lux && developer.value < 2) // QVR (perfnight_pc): a growth's kept rows (as the lightmap's)
+			memcpy (lux_data, kept_lux, (size_t) kept_w * kept_h * sizeof (*lux_data));
+		else
+			for (i = 0, j = VEC_SIZE (lit_surfs); i < j; i++)
+				VR_FillSurfaceLux (lit_surfs[i], lux_data, lightmap_width);
 		if (brush_reserve.slots > 0) // QVR: the runtime brushes' rectangles: the light straight on, until theirs is written
 		{
 			int s, x, y;
@@ -632,6 +675,8 @@ void GL_BuildLightmaps (void)
 			SRC_LIGHTMAP, (byte *)lux_data, "", (src_offset_t)lux_data,
 			TEXPREF_ALPHA | TEXPREF_LINEAR | TEXPREF_NOPICMIP);
 	}
+	VR_HeapFree (kept_data); // QVR (perfnight_pc)
+	VR_HeapFree (kept_lux);
 	// QVR END
 
 	lightmap_texture =

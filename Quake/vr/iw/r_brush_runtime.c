@@ -36,15 +36,21 @@ void R_RuntimeBrushRebuild (void)
 		TexMgr_FreeTexture (lux_texture);
 	lightmap_texture = NULL;
 	lux_texture = NULL;
+	const double t0 = Sys_DoubleTime (); // (perfnight_pc: each step's time, developer 1)
 	brush_reserve_growing = true;
 	GL_BuildLightmaps ();
 	brush_reserve_growing = false;
+	const double t1 = Sys_DoubleTime ();
 	GL_DeleteBModelBuffers ();
 	GL_BuildBModelVertexBuffer ();
+	const double t2 = Sys_DoubleTime ();
 	GL_BuildBModelMarkBuffers ();
 	GL_ClearBindings ();
+	const double t3 = Sys_DoubleTime ();
 	VR_RuntimeBrushesUpload ();
 	r_framecount = framecount; // (GL_BuildLightmaps' 1: no dlight cache at a load)
+	Con_DPrintf ("brushes: rebuilt %dx%d lightmap %.1f ms, vertices %.1f, marks %.1f, upload %.1f\n", lightmap_width,
+		lightmap_height, (t1 - t0) * 1000.0, (t2 - t1) * 1000.0, (t3 - t2) * 1000.0, (Sys_DoubleTime () - t3) * 1000.0);
 }
 
 // QVR (geomodcap): a slot's bytes: its share of the brush buffers (vertices, indices, the draw commands and their

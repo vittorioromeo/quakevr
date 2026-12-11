@@ -607,6 +607,13 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   shown yet before the shown ones' new light, and a swap or promote that waited too long (72 frames and a second) has
   only its own pieces written (writeNow), not every dirty slot. Left: the reserve's grow writes every slot in one frame
   (~12 ms at ~3000 pieces, once per doubling).
+- **Pass 5f (2026-12-11, perfnight_pc):** the grow was larger than that: on vrstart (300 rockets) each of its 5
+  growths is one frame of 56-148 ms (developer 1 prints each step: lightmap 35-72 ms, vertices 9-21, marks 10-22, the
+  slots 2-38). A growth now keeps the lightmap's and lux's rows it had (the same row of blocks: they are the new
+  texture's first rows) instead of filling every lit surface again: the 5 growths 403 -> 281 ms (ABBA medians).
+  Batching the slots' writes into one write a buffer measured no faster (dropped). Left: the lightmap's whole upload,
+  GL_PackLitSurfaces, the vertex and mark buffers made again (a GPU-side copy needs the world's lightmap coordinates
+  independent of the texture's height). `vr_brush_list` prints the last growth's rebuild and slot times.
 
 ## Path 3 stage D: the carved world in multiplayer (2026-12-10, branch agent/geomodD)
 
