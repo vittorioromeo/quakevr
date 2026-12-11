@@ -3521,3 +3521,21 @@ in those test bores); the craters merge theirs. The simplify question (coalescin
   grind; origin/next's "promote: his pose keys" changed vr_agpose.cpp, not rerun on next); xplat_hash_check pc: e1m1
   366 pieces as part geomodslot's, its verdicts all passing but worldrelight_check 5/2 (as on next).
   drill_test.sh: DRILL_PRE now also in flat and save, DRILL_FLT (more log lines), DRILL_POST (after the vr bore).
+
+### drill (part 5b, agent/drillgun): a bore step spread over frames; agshot not the drill's
+
+- **One ring a frame:** a bore step's rings and its merge are queued (vr_drill.cpp Job, a FIFO in the grinds' order:
+  players, then hands) and done one a server frame while the world runs; a bore goes deeper only once its jobs are done.
+  The merge itself is staged: `blastcarve::mergeBegin` gathers the pieces and solves them on the job pool,
+  `mergeFinish` makes it 4 frames later (3 settle frames in the queue, nothing carved meanwhile, so it is never solved
+  again; waited for if not done). Measured the merge alone was 19-27 ms on the main thread (its solve 23 ms). The same
+  world as before: 147 pieces, 317 merged, hash cef1b1f8 equal to one-frame steps. A new map or a load drops the queue
+  and any merge begun (`mergeCancel`); a save mid-step keeps the rings carved so far, the load forgets the rest (as the
+  bore). Remote clients replay each record as it comes (the merge's when it is made).
+- **Cost (PC, ThinLTO, exclusive, pcprof lock):** the worst bore frame 14.6 ms CPU (was 39.8): a merge's finish (in
+  the uncapped test frames its solve has ~20 ms, not 4 x 13.9: it still waits ~4 ms there), then the widest ring's carve
+  14.2. Open: a remote client still merges a step in one frame on its replay (the record is mergeIn's).
+- **agshot (agrunt_51, agrunt_53):** on origin/next af93128f7f alone, 10/0 each; on this branch alone, 10/0 each. The
+  batch's 9/1 ("hand only, the forearm: over 0.2") did not reproduce on either: a batch-only flake, not the drill's.
+- **Tests:** drill_test vr/flat/save 20/0, mp_drill 12/0, relcheck passed. drill_test.sh: DRILL_RUN (run.sh options:
+  `--exclusive`, `--lto`).
