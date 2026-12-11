@@ -2720,3 +2720,29 @@ geometry" where it hit.
 - Tests: geomodrender 29/0 (with the bridge case), geomodx 26/0, geomodsave 37/0, geomodwater 13/0, geomodprotect 4/0,
   mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
   its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
+
+## drill: a huge two-handed step drill (branch agent/drillgun, 2026-12-11; NOT DONE: first playable pass)
+
+- **Model** (`Misc/quakevr/models_src/drill`: build_drill.py makes the .blend from nothing with a painted skin, then
+  exports and renders; `renders/compare_mockup.png` sits beside his mockup): 2006 triangles, 512x512 skin. Frames:
+  vr0..vr8, `pulled` and `handle` (the chainsaw's cord contract: the T-handle hangs on the left by the rear handle),
+  spin0..spin11 (the bit a half turn in 15-degree steps).
+- **The weapon** is the chainsaw's id (14) with `QVR_WPNFLAG_USE_SECONDARY_AMMO`, the way the hell knight's sword is the
+  knight's (VR_WEAPONS[14].model2 = progs/v_drill.mdl). Holsters, throws, saves and multiplayer already carry it. It
+  gets the chainsaw's cord, fuel, idle/run states, two-hand hold, one-hand penalty, cut, gore and flat autostart.
+  Game code (Quake/game/vr_chainsaw.cpp) adds:
+  - its own sounds (make_drill_sounds.py, synthesised);
+  - damage (vr_drill_damage, 160 a second);
+  - a shove along the bit (vr_drill_push);
+  - a bind in tough foes (max_health >= vr_drill_bind_health): the bit stalls for vr_drill_bind_time, with a jolt and
+    drill_bind.wav.
+  Also: `weapon_drill`; the toolgun's Weapons > Drill (`give Drill`); the firing range's prop area (south of the
+  chainsaw, labelled); weapon slot 60 (inherits slot 20's offsets and hotspots).
+- **Boring** (Quake/vr/vr_drill.cpp, server): a running bit that meets the world sets `QVR_WPNFLAG_DRILL_BORE` (16384)
+  on its flags, plus `_METAL` (32768) on metal. The game then plays drill_bore or drill_bore_metal and buzzes; the
+  client shakes the drill harder and throws chips and dust, or sparks on metal. With vr_geomod on, it carves cylinders
+  along the bit (deform::carveWorld) at vr_drill_bore_rate units a second; the radius is the bit's step at the hole's
+  mouth. Client: the spin frames play while the trigger runs the bit.
+- Tunables: Debug > Tunables > Weapons > Drill (vr_drill_*).
+- Not done: the hole test (vrstart wall, eye shot), the grunt grind, MP and save/load tests, the vrstart placement,
+  two-hand hotspots measured for its handlebar, and its own name in pickups (it says "Ogre's Chainsaw").
