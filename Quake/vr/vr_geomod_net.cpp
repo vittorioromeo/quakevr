@@ -65,7 +65,10 @@ enum class Kind : za::U8
     Promote = 1,
     Cut     = 2,
     Merge   = 3,
-    Loaded  = 4 // a saved game's boxes and pieces
+    Loaded  = 4, // a saved game's boxes and pieces
+    // carvefast6: a crater's cut with its pieces merged where they make one, as one edit (blastcarve::cutMergeIn; a
+    // Cut's parameters)
+    CutMerge = 5
 };
 // The messages (QVR_SVC_GEOMOD's first byte).
 enum class Msg : za::U8
@@ -574,6 +577,7 @@ void writeEdit(Writer& w, const Op& op)
             w.vec(op.hi);
             break;
         case Kind::Cut:
+        case Kind::CutMerge:
             w.u8(static_cast<int>(op.shape.kind));
             w.vec(op.shape.a);
             w.vec(op.shape.b);
@@ -602,6 +606,7 @@ void readEdit(Op& op)
             op.hi = readVec();
             break;
         case Kind::Cut:
+        case Kind::CutMerge:
         {
             op.shape.kind   = static_cast<deform::ShapeKind>(MSG_ReadByte());
             op.shape.a      = readVec();
@@ -927,6 +932,18 @@ void replay(const Op& op)
         case Kind::Merge:
             (void)blastcarve::mergeIn(op.lo, op.hi);
             break;
+        case Kind::CutMerge:
+        {
+            const progs::ServerVm vm; // (as carveWorld's cut)
+            int                   made = 0;
+            ok                         = hull::carvedWorldModel() != nullptr;
+            if (ok)
+            {
+                (void)blastcarve::cutMergeIn(op.shape, op.facets, made);
+                ok = made >= 0;
+            }
+            break;
+        }
         case Kind::Loaded:
             break;
     }
@@ -1240,6 +1257,25 @@ void Recorder::cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>&
     }
     Op op;
     op.kind   = Kind::Cut;
+    op.shape  = s;
+    op.facets = facets;
+    keep(op, j);
+    if (op.made.empty() && op.removed.empty())
+    {
+        return; // (Path 1's chunks alone: no world piece)
+    }
+    commit(static_cast<Op&&>(op));
+    lastCut = server.history.size() - 1;
+}
+
+void Recorder::cutMerge(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets)
+{
+    if (!on)
+    {
+        return;
+    }
+    Op op;
+    op.kind   = Kind::CutMerge;
     op.shape  = s;
     op.facets = facets;
     keep(op, j);

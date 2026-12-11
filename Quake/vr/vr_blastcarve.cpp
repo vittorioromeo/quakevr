@@ -63,6 +63,7 @@ struct MergeItem
     brushes::Brush b;
     glm::dvec3     lo{0.0}, hi{0.0};
     bool           alive{true}, changed{false};
+    bool           cutPiece{false}; // carvefast6: a piece of the cut under way (no brush yet: made grown or not)
     // carvefast: its corners and volume (shapeOf), made at its first pair with a facing plane and kept until it grows
     bool                   shaped{false};
     double                 vol{0.0};
@@ -81,6 +82,12 @@ struct MergeWork
     za::Vector<brushes::Prebuilt> built;
     brushes::Swap                 swap; // its removes and creates (mergeLists'), prepared over frames (geomodquest)
     bool                          swapSet{false};
+    // carvefast6: a cut settled in memory (settleSolve): the chunks and the pieces merged away, the pieces made in their
+    // place (the list's cut and grown pieces in its order, then the cut's pieces that are no world's) and their models
+    za::Vector<int>               outRemove;
+    za::Vector<brushes::Brush>    outMade;
+    za::Vector<brushes::Prebuilt> outBuilt;
+    int                           chunks{0};
 };
 
 // A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
@@ -90,20 +97,22 @@ enum class Step : int
     Stage,   // the promote's pieces started on the pool (geomod::stage)
     Promote, // its brushes made, then shown with the box (geomod::advance); the merge gathered and started
     Merge,   // the merge applied; the cut gathered and started
-    Cut,     // the cut applied: the hole
-    Rubble,  // the rubble thrown; the merge of the cut gathered and started
-    Settle   // that merge applied: done
+    Cut,     // the cut's pieces merged in memory where they make one (carvefast6), then the cut applied: the hole
+    Rubble   // the rubble thrown: done
 };
 
 struct Pending
 {
-    Plan               p;
-    Step               step{Step::Stage};
-    char               rubbleTexture[16]{}; // (the cut's: the rubble's look)
-    bool               rubble{true};        // (false: the drill's bore, which throws its own chips)
-    int                queuedAt{0};         // the server frame it was queued in (State::frame)
-    MergeWork          merge;
-    deform::CutWork    cut;
+    Plan            p;
+    Step            step{Step::Stage};
+    char            rubbleTexture[16]{}; // (the cut's: the rubble's look)
+    bool            rubble{true};        // (false: the drill's bore, which throws its own chips)
+    int             queuedAt{0};         // the server frame it was queued in (State::frame)
+    MergeWork       merge;
+    deform::CutWork cut;
+    // carvefast6, the cut's step: 0 the pieces round the cut not gathered yet, 1 gathered (the cut's solve under way),
+    // 2 their merge with the cut's pieces started (the pool's, after the cut's solve)
+    int                settle{0};
     jobs::Future<void> job; // the pool's part of the step under way (it holds pointers into this: never moved)
 };
 
@@ -546,6 +555,202 @@ int mergeApply(MergeWork& w)
     return mergeCommit(w);
 }
 
+// carvefast6: a crater's cut and the merge of its pieces as one swap (one commit where the cut and the merge after it
+// were two: a piece merged away is never made, and what follows a commit -- the group's model, its body, the cells,
+// the light's marks -- runs once). The world pieces round the cut are gathered as a merge's (settleGather); on the
+// pool the cut's pieces take their chunks' place at the list's end and the list is merged (settleSolve); the swap
+// removes the chunks and the pieces merged away and makes the cut's pieces left, the grown ones, and the cut's pieces
+// that are no world's (settleSwap, settleCommit). A remote client makes it again from the cut's record (cutMergeIn:
+// the same lists in the same order, the server's ids).
+void settleGather(const deform::Carve& s, const deform::CutWork& c, MergeWork& m)
+{
+    glm::dvec3 lo{}, hi{};
+    deform::shapeBounds(s, lo, hi);
+    mergeGather(lo - 16.0, hi + 16.0, m);
+    m.outRemove.clear();
+    m.outMade.clear();
+    m.outBuilt.clear();
+    m.chunks = 0;
+    // (a grown piece's faces are its two pieces': the cut's textures -- its chunks' and their insides' -- in this table too)
+    for (const brushes::TextureTable::Item& it : c.textures.items)
+    {
+        brushes::noteTexture(it.name, m.textures);
+    }
+}
+
+jobs::Site settleSite{"blast carve settled pieces' models"}; // seat-shared: a parallelFor site (vr_jobs_sites)
+
+// Pure data (the pool's): `c` solved (deform::cutSolve) and `m` gathered at the same serial. Nothing is cut (no
+// chunk): nothing out.
+void settleSolve(const deform::CutWork& c, MergeWork& m)
+{
+    m.outRemove.clear();
+    m.outMade.clear();
+    m.outBuilt.clear();
+    m.chunks = static_cast<int>(c.chunks.size());
+    m.fewer  = 0;
+    m.gone.clear();
+    if (c.chunks.empty() || c.pieces.size() != c.chunks.size())
+    {
+        m.near.clear();
+        return;
+    }
+    // The chunks leave the list (each is removed either way: contained, or cut) ...
+    za::Vector<int> chunkIds;
+    for (const brushes::Brush& chunk : c.chunks)
+    {
+        chunkIds.pushBack(chunk.id);
+        m.outRemove.pushBack(chunk.id);
+    }
+    const auto isChunk = [&chunkIds](int id)
+    {
+        for (const int k : chunkIds)
+        {
+            if (k == id)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    za::SizeT kept = 0;
+    for (za::SizeT i = 0; i < m.near.size(); ++i)
+    {
+        if (!isChunk(m.near[i].b.id))
+        {
+            if (kept != i)
+            {
+                m.near[kept] = ZA_MOVE(m.near[i]);
+            }
+            ++kept;
+        }
+    }
+    m.near.resize(kept);
+    // ... and their pieces come after the pieces left, chunk by chunk (a piece of no world's group, or without a
+    // volume, merges with nothing: made as it is, after the others).
+    za::Vector<brushes::Brush> loose;
+    for (const za::Vector<brushes::Brush>& pieces : c.pieces)
+    {
+        for (const brushes::Brush& p : pieces)
+        {
+            MergeItem it;
+            if (geomod::isWorldPiece(p.group) && brushes::bounds(p, it.lo, it.hi))
+            {
+                it.b        = p;
+                it.b.id     = 0;
+                it.cutPiece = true;
+                m.near.pushBack(ZA_MOVE(it));
+            }
+            else
+            {
+                loose.pushBack(p);
+            }
+        }
+    }
+    mergeSolve(m);
+    for (const int id : m.gone)
+    {
+        m.outRemove.pushBack(id);
+    }
+    for (MergeItem& it : m.near)
+    {
+        if (it.alive && (it.cutPiece || it.changed))
+        {
+            it.b.id = 0;
+            m.outMade.pushBack(ZA_MOVE(it.b));
+        }
+    }
+    for (brushes::Brush& p : loose)
+    {
+        p.id = 0;
+        m.outMade.pushBack(ZA_MOVE(p));
+    }
+    m.near.clear();
+    // Each made piece's model (carvefast2: the pool's; the main thread's stage only takes it).
+    m.outBuilt.resize(m.outMade.size());
+    jobs::parallelFor(settleSite,
+                      m.outMade.size(),
+                      4,
+                      [&m](za::SizeT begin, za::SizeT end)
+    {
+        for (za::SizeT i = begin; i < end; ++i)
+        {
+            m.outBuilt[i] = brushes::prebuild(m.outMade[i], m.textures);
+        }
+    });
+}
+
+// The settled cut's lists set in the cut's swap (gathered and solved again first, here, if a brush changed since the
+// gather); false: refused, the pieces would not fit (said).
+bool settleSwap(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, deform::CutWork& c, MergeWork& m)
+{
+    if (m.serial != brushes::editSerial() || c.serial != m.serial)
+    {
+        ++state.stats.redone;
+        deform::cutGather(s, c);
+        settleGather(s, c, m);
+        deform::cutSolve(facets, c);
+        settleSolve(c, m);
+    }
+    brushes::swapDrop(c.swap);
+    c.swap.remove = m.outRemove;
+    c.swap.made   = ZA_MOVE(m.outMade);
+    c.swap.built  = ZA_MOVE(m.outBuilt);
+    m.outMade.clear();
+    m.outBuilt.clear();
+    c.pieces.clear();
+    c.built.clear();
+    c.swapSet = true;
+    // (all of the cut or none: a chunk removed whose pieces found no room left a hole into what is behind it -- deform's cutLists)
+    if (brushes::count() - static_cast<int>(c.swap.remove.size()) + static_cast<int>(c.swap.made.size()) >
+        brushes::capacity())
+    {
+        Con_Printf("deform: not cut: its %d pieces do not fit (room for %d brushes: vr_brush_budget_mb)\n",
+                   static_cast<int>(c.swap.made.size()),
+                   brushes::capacity());
+        c.swapSet = false;
+        return false;
+    }
+    return true;
+}
+
+// The settled cut made (its swap: set again first if a brush changed since); how many chunks were cut, `made` the
+// brushes made in their place (-1: refused), `fewer` the brushes fewer by the merge.
+int settleCommit(const deform::Carve&                  s,
+                 const za::Vector<deform::FacetPlane>& facets,
+                 deform::CutWork&                      c,
+                 MergeWork&                            m,
+                 int&                                  made,
+                 int&                                  fewer)
+{
+    made  = 0;
+    fewer = 0;
+    if ((!c.swapSet || m.serial != brushes::editSerial()) && !settleSwap(s, facets, c, m))
+    {
+        made = -1;
+        return 0;
+    }
+    const int cut = m.chunks;
+    fewer         = m.fewer;
+    if (cut > 0)
+    {
+        geomodnet::Recorder rec; // (the remote clients cut and merge them again: vr_geomod_net.cpp)
+        made = brushes::swapCommit(c.swap);
+        rec.cutMerge(s, facets);
+    }
+    else
+    {
+        brushes::swapDrop(c.swap); // (nothing breakable reached: nothing staged, nothing made)
+    }
+    c.swap.remove.clear();
+    c.swap.made.clear();
+    c.swap.built.clear();
+    c.swapSet = false;
+    m.outRemove.clear();
+    m.gone.clear();
+    return cut;
+}
+
 // geomodquest: the swap's brushes prepared over the frames (a budget a frame: vr_geomod_blast_ms; a save's flush: now);
 // false: again next frame.
 template <typename Set>
@@ -574,6 +779,18 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi)
     mergeGather(lo, hi, w);
     mergeSolve(w);
     return mergeApply(w);
+}
+
+int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made)
+{
+    deform::CutWork c;
+    MergeWork       m;
+    deform::cutGather(s, c);
+    settleGather(s, c, m);
+    deform::cutSolve(facets, c);
+    settleSolve(c, m);
+    int fewer = 0;
+    return settleCommit(s, facets, c, m, made, fewer);
 }
 
 namespace
@@ -633,10 +850,11 @@ void startCut(Pending& job)
     deform::cutGather(job.p.shape, job.cut);
     deform::CutWork*                      w      = &job.cut;
     const za::Vector<deform::FacetPlane>* facets = &job.p.facets;
+    job.settle                                   = 0;
     job.job                                      = jobs::async([w, facets]
     {
         const carveperf::PoolScope poolTime{carveperf::Pool::Cut};
-        deform::cutSolve(*facets, *w, true);
+        deform::cutSolve(*facets, *w); // (carvefast6: its pieces' models built once they are merged: settleSolve)
     });
 }
 
@@ -723,22 +941,47 @@ bool step(Pending& job)
         }
         case Step::Cut:
         {
+            if (job.settle < 2)
+            {
+                // carvefast6: while the pool solves the cut, the pieces round it are gathered (a frame after the cut's
+                // own gather: not in the merge's commit frame); once the cut is solved, their merge with its pieces
+                // starts.
+                if (job.settle == 0)
+                {
+                    QVR_CARVE_PERF(Merge);
+                    settleGather(job.p.shape, job.cut, job.merge);
+                    job.settle = 1;
+                }
+                if (!state.flush && !job.job.ready())
+                {
+                    return false;
+                }
+                job.job.wait();
+                const deform::CutWork* c = &job.cut;
+                MergeWork*             m = &job.merge;
+                job.job                  = jobs::async([c, m]
+                {
+                    const carveperf::PoolScope poolTime{carveperf::Pool::Merge};
+                    settleSolve(*c, *m);
+                });
+                job.settle               = 2;
+            }
             if (!poolDone(job))
             {
                 return false;
             }
-            int made = 0, cut = 0;
+            int made = 0, cut = 0, fewer = 0;
             {
                 QVR_CARVE_PERF(Cut);
                 const progs::ServerVm vm;
-                const za::U32         serial  = job.cut.serial;
                 bool                  refused = false;
-                // (geomodquest: its pieces prepared over the frames, then the chunks removed and the pieces made at once)
+                // (geomodquest: its pieces prepared over the frames, then the chunks and the pieces merged away removed
+                // and the pieces made at once)
                 if (!swapReady(job.cut.swap,
                                job.cut.swapSet,
                                [&]
                 {
-                    refused = !deform::cutSwap(job.p.shape, job.p.facets, job.cut);
+                    refused = !settleSwap(job.p.shape, job.p.facets, job.cut, job.merge);
                     return !refused;
                 }))
                 {
@@ -751,10 +994,10 @@ bool step(Pending& job)
                 }
                 else
                 {
-                    cut = deform::cutCommit(job.p.shape, job.p.facets, job.cut, made);
+                    cut = settleCommit(job.p.shape, job.p.facets, job.cut, job.merge, made, fewer);
                 }
-                state.stats.redone += serial != job.cut.serial ? 1 : 0;
             }
+            job.settle = 0;
             noteMs(state.stats.cutMs, took());
             if (made < 0)
             {
@@ -769,6 +1012,7 @@ bool step(Pending& job)
             state.stats.pieces += made - cut;
             state.stats.cut += cut;
             state.stats.made += made;
+            state.stats.merged += fewer; // (the cut's pieces merged where they make one: slivers of two leaves on one facet)
             state.stats.lastHoleFrames = state.frame - job.queuedAt;
             state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
             state.last                 = job.p;
@@ -821,28 +1065,7 @@ bool step(Pending& job)
                                 job.rubbleTexture,
                                 job.p.seed);
             }
-            // The cut's pieces merged where they make one (slivers of two leaves on one facet).
-            startMerge(job);
-            job.step = Step::Settle;
-            return false;
-        }
-        case Step::Settle:
-        {
-            if (!poolDone(job))
-            {
-                return false;
-            }
-            {
-                QVR_CARVE_PERF(Merge);
-                if (!swapReady(job.merge.swap, job.merge.swapSet, [&] { return mergeSwap(job.merge), true; }))
-                {
-                    noteMs(state.stats.mergeMs, took());
-                    return false;
-                }
-                state.stats.merged += mergeCommit(job.merge);
-            }
-            noteMs(state.stats.mergeMs, took());
-            return true;
+            return true; // (carvefast6: the cut's pieces were merged with it: no merge after)
         }
     }
     return true;

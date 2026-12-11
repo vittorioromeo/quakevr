@@ -36,6 +36,8 @@ public:
     // ... its brushes made before, over frames (geomodperf3: geomod::advance), in `made`.
     void promote(const glm::dvec3& lo, const glm::dvec3& hi, const brushes::Journal& made);
     void cut(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets);
+    // carvefast6: a crater's cut whose pieces were merged with it (blastcarve's settled cut): one record, one replay.
+    void cutMerge(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets);
     void merge(const glm::dvec3& lo, const glm::dvec3& hi);
 
 private:
