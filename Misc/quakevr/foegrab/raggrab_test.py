@@ -14,8 +14,8 @@ gripped, then a vr_mock_play motion moves them (tracking space: x right, y up, -
   leg2     both hands on its legs, the same: held by 2 hands.
   lift     both hands at its torso, lifted 0.45 m up and swung aside, let go: held by 2, its pelvis up 15+ units while
            held, then thrown 40+ units aside.
-  knight   the arm pull's motion, slower (1 m/s, 0.4 m) on a grunt and a knight: the knight's pelvis led less far than
-           the grunt's while held (its Limb Grab Weight), the grunt's 1.3+ times the knight's.
+  knight   one hand on the belly of a grunt, then of a knight (vr_test_spawn 5; RAGGRAB_KNIGHT), the same firm pull (0.7 m in
+           0.4 s): the grunt goes over, the knight (its Limb Grab Weight and Balance) catches itself and recovers.
   free     taken by the arm and held still: it breaks free (vr_foegrab_raggrab_free 1.5: "breaks free after 1.5 s held by
            a limb") and recovers.
   off      vr_foegrab_ragdoll 0: the take is the standing hold (no limb grab line, no stagger).
@@ -39,7 +39,7 @@ TREE = f"C:/OHWorkspace/qvr-agents/{AGENT}"
 CASES = sys.argv[2:] or ["arm", "weak", "leg1", "leg2", "lift", "knight", "free", "off", "save"]
 MOTIONS = os.path.join(TREE, "quakevr", "motions")
 SCRATCH = os.path.join(TREE, "scratch")
-GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "6"))
+GRUNT, KNIGHT = 0, int(os.environ.get("RAGGRAB_KNIGHT", "5"))
 
 
 def pre(mon=GRUNT, notarget=True, extra=""):
@@ -166,7 +166,7 @@ def case_leg(hands):
 
 def case_lift():
     keys = [at(0, "main", TORSO), at(0, "off", TORSO2), (0.3, "cmd +grabmain"), (0.3, "cmd +graboff")]
-    up = (0.0, 0.45, 0.1)
+    up = (0.0, 0.8, 0.1)  # (a lift to his chest)
     keys += status(0.5)
     keys += [at(0.8, "main", TORSO), at(0.8, "off", TORSO2), at(1.1, "main", add(TORSO, up)), at(1.1, "off", add(TORSO2, up))]
     keys += status(1.5)
@@ -176,7 +176,7 @@ def case_lift():
              (1.95, "cmd -grabmain"), (1.95, "cmd -graboff")]
     keys += status(4.0)
     path = motion("raggrab_lift", keys)
-    flat = run("lift", pre() + f";vr_mock_play {path};wait500;toggleconsole;quit")
+    flat = run("lift", pre(extra=os.environ.get("RAGGRAB_LIFT_EXTRA", "")) + f";vr_mock_play {path};wait500;toggleconsole;quit")
     cls, num = taken(flat)
     held = most_hands(flat)
     pm = pelvis_moves(flat)
@@ -188,9 +188,10 @@ def case_lift():
 
 
 def led(mon, name):
-    keys = [at(0, "main", ARM), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", ARM),
-            at(2.0, "main", add(ARM, (0.7, 0.0, 0.0)))]
-    keys += status(0.75) + status(2.1)
+    arm = TORSO  # (its belly: the same part on both, a knight's forearm is not where a grunt's is)
+    keys = [at(0, "main", arm), at(0, "off", REST), (0.3, "cmd +grabmain"), at(0.8, "main", arm),
+            at(1.2, "main", add(arm, (0.7, 0.0, 0.0)))]  # (a firm pull: 0.7 m in 0.4 s)
+    keys += status(0.75) + status(1.3)
     path = motion("raggrab_" + name, keys)
     flat = run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10") + f";vr_mock_play {path};wait200;-grabmain;wait5;"
                "toggleconsole;quit")
@@ -202,9 +203,15 @@ def led(mon, name):
 def case_knight():
     g_cls, g_flat, g_st = led(GRUNT, "knight_grunt")
     k_cls, k_flat, k_st = led(KNIGHT, "knight_knight")
+    # (Its belly held, its pelvis follows the hand on both; the knight's footing (its Balance) and weight hold it up:
+    # the same firm pull topples the grunt, the knight catches itself.)
+    g_fell = bool(re.search(r"stagger: \d+ fell", g_flat))
+    k_fell = bool(re.search(r"stagger: \d+ fell", k_flat))
+    k_up = "it recovers" in k_flat or bool(re.search(r"stagger: \d+ recovered", k_flat))
     ok = g_cls == "monster_army" and k_cls in ("monster_knight", "monster_hell_knight") and \
-        g_st >= 1.3 * max(k_st, 0.5) and not bad(g_flat) and not bad(k_flat)
-    verdict(ok, f"same pull: the grunt's pelvis led {g_st:.1f} units, the {k_cls}'s {k_st:.1f}")
+        g_fell and not k_fell and k_up and not bad(g_flat) and not bad(k_flat)
+    verdict(ok, f"same pull: the grunt fell {g_fell} (led {g_st:.1f} units), the {k_cls} fell {k_fell}, "
+                f"recovered {k_up} (led {k_st:.1f})")
 
 
 def case_free():

@@ -1517,8 +1517,14 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
     g.grabForce           = za::max(force, 0.f);
     g.grabHertz           = za::clamp(hertz, 0.5f, 30.f);
     g.heldLean            = za::clamp(lean, 0.2f, 1.f);
+    g.yanked              = false;
+    g.holdPart            = {-1, -1};
     return true;
 }
+
+// The hand holding a leg gone this far (m) from where it took it: off its feet (a torso held by both hands hangs from
+// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of).
+constexpr float limbYank = 0.25f;
 
 bool ragdollLimbHeld(edict_t* ent, float give, float pin)
 {
@@ -1532,20 +1538,48 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
     g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
     g.heldLegs            = 0;
     const int num         = NUM_FOR_EDICT(ent);
+    int       torso       = 0; // hands on its pelvis, spine or chest
     for (const World::RagdollGrab& h : world->ragdollGrabs)
     {
-        for (int leg = 2; leg < 4 && h.num == num; leg++)
+        if (h.num != num || h.part < 0 || h.part >= rp->count || h.hand < 0 || h.hand > 1)
         {
-            const auto& ch = rp->active.chain[static_cast<za::SizeT>(leg)];
-            g.heldLegs |= (h.part >= 0 && (h.part == ch[0] || h.part == ch[1])) ? (1 << leg) : 0;
+            continue;
         }
+        bool onLeg = false, onLimb = false;
+        for (int limb = 0; limb < ragactive::limbCount; limb++)
+        {
+            const auto& ch = rp->active.chain[static_cast<za::SizeT>(limb)];
+            const bool  on = h.part == ch[0] || h.part == ch[1];
+            onLimb         = onLimb || on;
+            onLeg          = onLeg || (on && limb >= 2 && limb < 4);
+            g.heldLegs |= on && limb >= 2 && limb < 4 ? (1 << limb) : 0;
+        }
+        const bool onTorso = !onLimb && h.part != rp->rig->head;
+        torso += onTorso ? 1 : 0;
+        // (Where the hand took its leg; the hand gone on from there, dragging it: off its feet. The hand's, not the
+        // leg's: a hell knight set down onto the floor as its stagger began moved its held thigh that far.)
+        const auto hi = static_cast<za::SizeT>(h.hand);
+        if (B3_IS_NULL(h.anchor) || !b3Body_IsValid(h.anchor))
+        {
+            continue;
+        }
+        const glm::vec3 at = glmv(b3Body_GetPosition(h.anchor));
+        if (g.holdPart[hi] != h.part)
+        {
+            g.holdPart[hi] = h.part;
+            g.holdFrom[hi] = at;
+        }
+        const glm::vec3 moved = at - g.holdFrom[hi];
+        g.yanked              = g.yanked || (onLeg && glm::length(moved) > limbYank);
     }
-    // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of.)
+    // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of. Both hands on
+    // its torso: let go of it all, it hangs from the hands.)
     g.pinFree = g.pinFree < 0.f ? rp->active.pin.force : g.pinFree;
     if (g.pinFree > 0.f)
     {
-        rp->active.pin.force = g.pinFree * za::clamp(pin, 0.05f, 1.f);
+        rp->active.pin.force = torso >= 2 ? 0.f : g.pinFree * za::clamp(pin, 0.05f, 1.f);
     }
+    g.heldTorso = torso >= 2;
     return true;
 }
 

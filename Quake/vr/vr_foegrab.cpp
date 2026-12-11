@@ -1505,9 +1505,10 @@ void carryStep(int c)
             }
             else
             {
-                // (Standing: its stance follows the hands; fallen, a knockdown held as any, struggling.)
+                // (Standing: its stance follows the hands; fallen, a knockdown held as any, struggling. Its footing by its
+                // Balance, not its Weight: its pin times its mass would cancel the give over it, a knight led as far as a grunt.)
                 const float give = za::max(vr_foegrab_raggrab_give.value, 0.f) / limbGroupOf(m).weight;
-                const float pin  = za::clamp(vr_foegrab_raggrab_pin.value * limbGroupOf(m).weight, 0.05f, 1.f);
+                const float pin = za::clamp(vr_foegrab_raggrab_pin.value * (0.5f + limbGroupOf(m).balance), 0.05f, 1.f);
                 (void)box3d::ragdollLimbHeld(m, give, pin);
             }
             break;

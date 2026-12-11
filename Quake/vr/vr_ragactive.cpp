@@ -1720,7 +1720,8 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             footUp          = gap > staggerHeldFootUp * g.height;
         }
         g.footUpSince   = footUp ? (g.footUpSince < 0.f ? t : g.footUpSince) : -1.f;
-        const bool tips = tips0 || (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime);
+        const bool tips = tips0 || (g.footUpSince >= 0.f && t - g.footUpSince >= staggerHeldFootTime) ||
+                          (g.grabbed && g.yanked);
         // No floor under it (backpedalled off a ledge, the top of stairs; archive/ROUND22.md, "No backpedalling on
         // air"): the floor under its pelvis vr_ragdoll_active_stagger_drop lower than where it stood, a moment: it goes
         // over, sure- footed or not (its pin would carry it on level, its feet stepping on air).
@@ -2012,9 +2013,9 @@ void staggerFeet(StaggerWork& w, State& s, const Parts& p, const Context& c)
             g.hipAt[i]        = glm::vec3{hip.x, hip.y, footZ + g.hipOver[i] - w.dip - g.drop};
             g.hipSet[i]       = true;
         }
-        // (Not the leg a hand holds (raggrab): its foot anchored by its motion, a leg's yank could never take it
-        // off the floor.)
-        if (leg != g.stepLeg && !(g.grabbed && c.now < g.heldUntil && (g.heldLegs & (1 << leg)) != 0))
+        // (Not the leg a hand holds (raggrab), nor any while both hands hold its torso: its foot anchored down onto
+        // the floor, a leg's yank or a lift could never take it off.)
+        if (leg != g.stepLeg && !(g.grabbed && c.now < g.heldUntil && ((g.heldLegs & (1 << leg)) != 0 || g.heldTorso)))
         {
             // (Its foot held where it was put down, its level motion worked off, while it is down and its leg reaches
             // it: the pin's carry swings the leg out over it till it steps (staggerReachStep), no glide. Past its

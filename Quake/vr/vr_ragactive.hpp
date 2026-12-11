@@ -510,9 +510,13 @@ struct Stagger
     float  heldLean{1.f};     // held, it goes over at its lean limit times this (a pull unbalances it sooner)
     int    heldLegs{0};       // held by a limb: bit `leg` set, a hand holds that leg (its foot not anchored)
     float  footUpSince{-1.f}; // s (its drive's clock): held, one foot lifted off the floor by the hold since (-1 not)
-    float  pinFree{-1.f};     // its pin's force before a hold eased it (body weights; < 0 not eased)
-    float  pace{1.f};         // its StaggerInfo's (an elite's): its settle time divided by it too
-    bool   ledge{false};      // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
+    za::Array<glm::vec3, 2> holdFrom{};       // m: each hand's held part where it was taken (ragdollLimbHeld)
+    za::Array<int, 2>       holdPart{-1, -1}; // each hand's held part (-1 none yet)
+    bool                    heldTorso{false}; // held by both hands at its torso: no foot anchored (lifted)
+    bool                    yanked{false};    // held: a leg yanked off its feet: it goes over
+    float                   pinFree{-1.f};    // its pin's force before a hold eased it (body weights; < 0 not eased)
+    float                   pace{1.f};        // its StaggerInfo's (an elite's): its settle time divided by it too
+    bool ledge{false};     // a backpedal over a ledge (ragdollBackpedal): gone over, it is carried on past the lip
     float stopShare{-1.f}; // a wall stopped its carry: its pin's anchor goes no further than this share of travel (-1 none)
     // A dying one's (deaths2: Death::staggered): beaten, it gives way into its death (staggerDies) after giveAfter steps,
     // by `dieBy` (s, its drive's clock) at the latest, never recovers; its arms are its death's (no wheeling, no goals).
