@@ -3324,6 +3324,7 @@ keyframes.
 - Scenes `meleeaudit_<kind>` and `meleeaudit_slash_<weapon>_<target>`.
 - Scripts `Misc/quakevr/meleeaudit/swings.py` (the timing table and contact sheets) and `slash_sweep.py` (generates and
   grades the slash sweep).
+
 ## geomodslot: small round carves keep a closed wall round their hole (branch agent/geomodslot, 2026-12-11)
 
 Found by the drill worker (agent/drillgun): a small cylinder, capsule or sphere carved through deform::carveWorld (radius
