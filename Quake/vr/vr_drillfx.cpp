@@ -582,9 +582,9 @@ int grind(const Grinder& g, bool grinding, float dt)
 
 void endFrame(float dt)
 {
-    if (cl.time < lastFrame)
+    if (cl.time < lastFrame - 1.0)
     {
-        clear(); // (a new map or a load: the clock went back)
+        clear(); // (a new map or a load: the clock went back; a client's clock steps back a little with the net)
     }
     lastFrame       = cl.time;
     const float cap = za::max(0.f, vr_drill_fx_cap.value);
