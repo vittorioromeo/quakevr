@@ -4717,6 +4717,7 @@ vr_gore_sound_vol_drip|2|Tunables|Gore Sounds: Drips|Advanced Settings > Debug >
 vr_model_light_grid_intensity|2|Tunables|Probe Intensity|Advanced Settings > Debug > Tunables > Probe Intensity
 vr_model_light_grid_cell|2|Tunables|Probe Spacing|Advanced Settings > Debug > Tunables > Probe Spacing
 vr_model_light_grid_near|2|Tunables|Near Surfaces Weigh|Advanced Settings > Debug > Tunables > Near Surfaces Weigh
+vr_model_light_grid_relight_reach|2|Tunables|Relit Probes Reach|Advanced Settings > Debug > Tunables > Relit Probes Reach
 vr_model_light_grid_mix|2|Tunables|Ambient or Directional|Advanced Settings > Debug > Tunables > Ambient or Directional
 vr_model_light_lava|2|Tunables|Lava Light|Advanced Settings > Debug > Tunables > Lava Light
 vr_model_light_lava_range|2|Tunables|Lava Light Range|Advanced Settings > Debug > Tunables > Lava Light Range
@@ -6476,12 +6477,28 @@ vr_drill_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
 vr_drill_bind_health|2|Tunables|Binds From Health|Advanced Settings > Debug > Tunables > Binds From Health
 vr_drill_bind_time|2|Tunables|Bind Time|Advanced Settings > Debug > Tunables > Bind Time
 vr_drill_reach|2|Tunables|Bite Reach|Advanced Settings > Debug > Tunables > Bite Reach
-vr_drill_bore_rate|2|Tunables|Bore Rate|Advanced Settings > Debug > Tunables > Bore Rate
-vr_drill_bore_step|2|Tunables|Bore Step|Advanced Settings > Debug > Tunables > Bore Step
-vr_drill_bore_scale|2|Tunables|Hole Scale|Advanced Settings > Debug > Tunables > Hole Scale
+vr_drill_bore_radius|2|Tunables|Hole Radius|Advanced Settings > Debug > Tunables > Hole Radius
+vr_drill_bore_interval|2|Tunables|Carve Interval|Advanced Settings > Debug > Tunables > Carve Interval
+vr_drill_bore_move|2|Tunables|Carve After Moving|Advanced Settings > Debug > Tunables > Carve After Moving
+vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
 vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
 vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
 vr_drill_debris|2|Tunables|Debris|Advanced Settings > Debug > Tunables > Debris
+vr_drillsnd_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
+vr_drillsnd_motor|2|Tunables|Motor|Advanced Settings > Debug > Tunables > Motor
+vr_drillsnd_grind|2|Tunables|Grind|Advanced Settings > Debug > Tunables > Grind
+vr_drillsnd_duck|2|Tunables|Motor Ducked by Grind|Advanced Settings > Debug > Tunables > Motor Ducked by Grind
+vr_drillsnd_idle_top|2|Tunables|Idle Rate at Full Spin|Advanced Settings > Debug > Tunables > Idle Rate at Full Spin
+vr_drillsnd_run_low|2|Tunables|Flat-Out Rate at No Spin|Advanced Settings > Debug > Tunables > Flat-Out Rate at No Spin
+vr_drillsnd_bog|2|Tunables|Bog at Full Load|Advanced Settings > Debug > Tunables > Bog at Full Load
+vr_drillsnd_load_depth|2|Tunables|Full Load Depth|Advanced Settings > Debug > Tunables > Full Load Depth
+vr_drillsnd_load_speed|2|Tunables|Full Load Push|Advanced Settings > Debug > Tunables > Full Load Push
+vr_drillsnd_spinup|2|Tunables|Spin Up|Advanced Settings > Debug > Tunables > Spin Up
+vr_drillsnd_spindown|2|Tunables|Spin Down|Advanced Settings > Debug > Tunables > Spin Down
+vr_drillsnd_attack|2|Tunables|Grind In|Advanced Settings > Debug > Tunables > Grind In
+vr_drillsnd_release|2|Tunables|Grind Out|Advanced Settings > Debug > Tunables > Grind Out
+vr_drillsnd_start_delay|2|Tunables|Idle After Start|Advanced Settings > Debug > Tunables > Idle After Start
+vr_drillsnd_attn|2|Tunables|Others' Attenuation|Advanced Settings > Debug > Tunables > Others' Attenuation
 vr_promote_rare_easy|2|Tunables|Rare: Easy|Advanced Settings > Debug > Tunables > Rare: Easy
 vr_promote_rare_normal|2|Tunables|Rare: Normal|Advanced Settings > Debug > Tunables > Rare: Normal
 vr_promote_rare_hard|2|Tunables|Rare: Hard|Advanced Settings > Debug > Tunables > Rare: Hard
@@ -7382,6 +7399,7 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Reports|Main Menu Lettering|Advanced Settings > Debug > Reports > Main Menu Lettering
 |2|Debug - Reports|Reset This Page|Advanced Settings > Debug > Reports > Reset This Page
 @page|2|Debug - Tools||Advanced Settings > Debug > Tools
+vr_drill_sound_old|2|Debug - Tools|Drill Sounds|Advanced Settings > Debug > Tools > Drill Sounds
 |2|Debug - Tools|Rig Studio: Dazzle Shield (Flat Screen)|Advanced Settings > Debug > Tools > Rig Studio: Dazzle Shield (Flat Screen)
 |2|Debug - Tools|Make the Nearest Monster Elite|Advanced Settings > Debug > Tools > Make the Nearest Monster Elite
 |2|Debug - Tools|Make the Nearest Monster Ordinary|Advanced Settings > Debug > Tools > Make the Nearest Monster Ordinary

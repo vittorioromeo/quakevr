@@ -7114,7 +7114,7 @@ def drill(s):
         pressed += 1 if ok else 0
         time.sleep(0.06)
     ok, seen = geomod_verdict(s, b, "vr_drill_test remote", "drill_remote")
-    s.check("B sees A's drill boring (his avatar's gun flags) and its debris", ok, seen)
+    s.check("B sees A's drill boring (his avatar's gun flags), its debris, and hears its motor and grind (drillsound)", ok, seen)
     a.cmd("-attack")
     time.sleep(0.5)
     ok, line = geomod_verdict(s, a, "vr_drill_test bore", "drill_bore")

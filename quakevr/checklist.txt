@@ -32,6 +32,9 @@ Flat-screen or VR: Armed grunts with an axe or a hammer hold it cocked at the sh
 Flat-screen or VR: Debug > Tests "Melee Tell A/B: Side by Side": pairs of knights, death knights, axe and hammer grunts swing together every 3 s, the old swing (OLD, left) beside the readable one (NEW, right), blade tips trailed; "One After Another" alternates OLD and NEW on the same humanoids {tags:enemies} {test:meleetell_ab}
 Flat-screen or VR: give Drill, start it and hold the trigger against a wall with the destructible world on: it carves a big round hole (about two feet across) every quarter second as you push it in or sweep it, the frame rate steady while it bores (no 20 fps drops) {tags:vr,flatscreen,weapons} {test:e1m1}
 Flat-screen or VR: the spinning drill's bit goes into the wall where you push it (not shoved back), while your hand and the drill's body stay out of the wall; release the trigger and it is held out again {tags:vr,flatscreen,weapons} {test:e1m1}
+Flat-screen or VR: the drill sounds like a heavy petrol drill: the cord pull and the motor catching, a deep idle, and squeezing the trigger revs it up to a howl (letting go spins it back down) {tags:vr,flatscreen,weapons} {test:drill_range}
+Flat-screen or VR: drilling a wall grinds by its material: a pounding, gritty grind on stone and brick, a screeching grinder on metal, a biting chew on wood; pushing the drill on into the wall makes the motor bog down and strain {tags:vr,flatscreen,weapons} {test:drill_range}
+Flat-screen or VR: Debug > Tools > Drill Sounds switches back to the old synthesised drill sounds to compare {tags:vr,flatscreen,weapons} {test:drill_range}
 
 # Session: Flat-screen
 
