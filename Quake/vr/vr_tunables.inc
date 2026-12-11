@@ -246,6 +246,7 @@ QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds such debris lies before
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
 QVR_TUNABLE(vr_brush_slots_start, "256") // ... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)
+QVR_TUNABLE(vr_brush_slots_start_carving, "1024") // ... the same with the destructible world on (vr_geomod): a run of blasts fills 256 in seconds, and each growth is a 55-110 ms frame on a Quest 3 (perfnight_quest)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)
@@ -3824,6 +3825,7 @@ QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and st
 QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
 QVR_TUNABLE(vr_amb_webs_density, "0.5") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
+QVR_TUNABLE(vr_amb_webs_texels, "3") // cobwebs (cobwebres): texture pixels a unit, whatever a web's size (a size's own web drawn, not one stretched: the world's textures 1)
 QVR_TUNABLE(vr_amb_webs_alpha, "0.55") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
 QVR_TUNABLE(vr_amb_webs_bright, "1.1") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
 QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it

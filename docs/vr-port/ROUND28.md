@@ -2851,6 +2851,45 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
 
+## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
+
+His words (flat session 2026-12-11): "some cobwebs are a bit too stretched and they look ... pixelated ... slightly more
+high res, like less pixelated... especially the stretched ones, like the horizontal cobwebs".
+
+- **Cause:** every web mapped one 64 x 64 picture of its kind over its whole shape, whatever its size. A corner web
+  (60..95 units across) came out at about 0.6..0.8 texels a unit across but 1..3.5 down, so its pixels were wide and flat.
+  A beam-gap sheet (10..66 units wide, 6..20 deep) had 64 texels squeezed into its depth (about 1 a unit across, 3..10
+  down), so its threads looked smeared sideways. Door-frame fans (12..28 units) were the finest, at 2..5 a unit.
+- **Now** (`vr_amb_webs.cpp`, `mapUv`, `paintAtlas`): the atlas holds each kind drawn at several sizes. That is 7 full
+  webs (spokes 23..180 px), one 64 x 64 door-frame fan and 6 x 6 sheets (34..192 px across, 12..68 down) plus the fly
+  speck, shelf-packed at compile time (`layAtlas`, 1024 x 592). A web gets the picture its size needs at
+  `vr_amb_webs_texels` (3) texels a unit, mapped with the same scale in both directions:
+  - corners: a piece of the smallest full web that reaches its corners, round its centroid (the walls and the ceiling
+    cut its spokes, as before);
+  - door frames: unchanged (his verdict on the first before/after: their old look kept). The old 64 x 64 fan, drawn
+    pixel for pixel as before (`paintOldFan` replays the old atlas's random stream), over the whole web with the old
+    uvs (2..5 texels a unit);
+  - sheets: the width nearest its own and the depth nearest its own at that scale, whole, so the threads still end on
+    both beams (the error is at most ~19% per axis).
+  The pictures are drawn in world terms: spiral turns 3..4.5 units apart, sheet threads about 3,
+  so a big web has more turns, not fatter ones. A web bigger than the largest picture covers uses it at a lower
+  density. Loose cut pieces take their scrap at the same scale (`Piece::du`).
+- **Why 3, not the world's 1:** at 1..1.5 the door webs (the finest before) turned into a few blocks and the beam
+  sheets into a smeared band. At 3 the corners are about 4x finer than before and the beam sheets 3x finer across.
+  The texels are square on corners and beam gaps. A tunable (Debug > Tunables > Graphics >
+  Ambient - Cobwebs > Texture Detail, 0.5..4); a change redraws the atlas and rebuilds the webs (placementKey).
+- **Cost:** VRAM 3.19 MB for the webs in all (the atlas 1024 x 592 RGBA8 with mips, about 3.2 MB; before 256 x 64,
+  85 KB). Still one draw, the same vertices (e1m2: 8 drawn, 480 vertices, CPU 0.014 ms a frame).
+  Possible saving: RG8 with a swizzle (grey, alpha) would halve it (not done: GLES's
+  RGBA-only upload path in gl_texmgr.c would need checking on the Quest).
+- **Debug:** `vr_amb_webs_atlas` (Debug > Ambient > Cobwebs: Write the Texture) writes webs_atlas.png to the game
+  folder. `CELL_SPECK` is now 0 (vr_amb_flies.cpp reads it by name).
+- **Before/after:** `scratch/cobwebres_before_after2.png` in the tree (the first round's: `..._after.png`) (flat, fov 60, brightened 2.2x: an e1m2 corner web,
+  vrstart's beam gap, vrstart's door frame; `scratch/cobweb_shots.sh <tag>` takes them).
+- **Tests:** vr_amb_webs_test 31/1, the same one failing on origin/next 078c2d700e too (the hand's crowbar swung
+  through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
+  vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
+  build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
 ## hutpanels: vrstart's hut panels per mode; Moving and Turning, Body and Immersion, two graphics panels; Weapon Mode retired (branch agent/hutpanels, 2026-12-11)
 
 His words 2026-12-11 (vrstart notes 13:43-14:14): flat-only/VR-only rows, Moving folded into Turning, the south pair as
@@ -2963,6 +3002,122 @@ much anything, even locked doors. There will be no reinforced concrete".
     The offset now also applies while `gait.ikGrounded` (from the last frame).
 - Also: vr_flatkick_jump.cpp's loop over `{&g, &j, &h}` became an array; the new file regrouped the unity build and left
   it in a group without <initializer_list>.
+
+## perfnight_quest: the Quest 3 measured in 12 scenes; the carved world's draws fixed; the reserve's first growths out of play (branch agent/perfnight_quest, 2026-12-11)
+
+Release APKs, Quest 3 worn-equivalent (prox_close; boundary off in developer settings: no Guardian dialog), 72 Hz,
+clocks 2361/690 MHz (CPU4/GPU level 4-8/5-7), 27-38 C, his Custom preset; `vr_profile_report` over each scene's
+window, VrApi's per-second lines beside it. One adb (the installer's, 1.0.41) throughout. Scripts `scratch/pq_*.sh`
+(pq_session: prox_close / automation_disable round every session; pq_ab2: APKs interleaved), scenes `scratch/pq_cfgs.py`
+(qvrbench scenarios converted: the mock's lines dropped, `vr_profile_report` over the window), parsers `pq_parse.py`,
+`pq_cmp.py`, `pq_full.py`, `pq_hitches.py`.
+
+**geomodbatch on the Quest** (A = 70ffe0dc65, the commit before it; B = origin/next 4b14bd7ddf; A,B,A,B):
+
+| e1m1 | A | B |
+|---|---|---|
+| clean | 72 fps, GPU 7.1-9.2 ms, 128-133 draws | 72 fps, GPU 9.9-10.6, 126-128 draws |
+| after `capfill 30` | **22.3-23.4 fps, GPU 41.6-44.1, 2416-2423 draws** (1072 alone) | **72 fps (0 missed), GPU 11.1-11.4, 204-211 draws** (0 alone) |
+| after the 60-rocket soak | 20.1-20.4 fps, GPU 48.3-48.5, 2740-2804 draws | 72 fps (0-1 missed), GPU 10.0-10.6, 201-217 draws |
+
+**The scenes on origin/next** (B; the window's frame period, frames that missed a refresh, CPU busy = less the runtime's
+waits, GPU = the frame's timer):
+
+| scene | fps (period ms, worst) | missed | CPU busy | GPU | draws | top CPU (ms a frame) |
+|---|---|---|---|---|---|---|
+| vrstart (stood at the spawn) | 71.8 (13.93, 19.8) | 2 of 700 | 7.5 | 13.1 | 205 | models 1.86, ui/hud 0.93, view setup 0.86 |
+| e1m1 computer room fight | **65.7** (15.23, 28.0) | 119 of 576 | 11.3 | 14.0 (max 23.8) | 230 | models 2.2, view setup 1.6, quakec 1.4, light setup 0.95; wound paint GPU max 9.7 |
+| ad_sepulcher fight (3 places) | 71.6 (13.97, 27.0) | 16 | 11.0 | 10.4 | 158 | models 1.84, view setup 1.2, quakec 1.0 |
+| combat_48 | 72.0 (13.88, 17.6) | 1 | 11.4 | 11.2 | 272 | models 2.8, quakec 1.6, cl entities 1.25 |
+| gore_blast_crowd_32 | **58.8-65.2** (15.3-17.0) | 44-174 | 14.7-16.4 | 10.0-13.0 | 277-313 | models 3.6-3.9, quakec 1.8-2.6, cl entities 1.8, box3d 0.4-2.0; detail: relink armed arms 1.58, alias flush 1.36, hit model 0.77 |
+| his destroyed e1m1 save (4085 brushes, full budget) | **31 fps** (32.3) | all | 16.1 | **31.5** | 310 | models 4.3, world 2.4, blob shadows 2.2 |
+| ... 10 rockets more in it | 31 fps, no carve (budget full: 0 carved) | | 15.7 | 31.6 | | worst frame 63.8 |
+| vrstart, 60 rockets | 55 fps after (1043 brushes) | 1641 of 1656 over 13.9 | 9.9 | 17.2-17.4 | 262 | 3 growths, 572 ms; the worst a 340 ms frame |
+| e1m1 flood (`blast water`) | flood made and risen (settle 5/0) | | | | | meshcheck 4/3: the wave mesh is off in his preset |
+| ad_tears flood | **no flood on the Quest** (settle 1/4, also after 20 s); the PC floods it (5/0) | | 20.0 | 15.7 | 312 | 45.9-47.8 fps after the blast; sound 3.8 ms (Steam Audio's mix) |
+| Steam Audio's carve rebuild (e1m1) | 16/0; a blast 1.2-1.8 ms on the main thread, 18-22 ms on the pool | | | | | |
+
+MP client of a PC host: not measured (it needs a PC game hosting beside the APK runs; out of this round's time).
+
+**Ranked (Quest):** (1) a destroyed map's GPU: his save 31.5 ms, `r_drawentities 0` -> 11.8 (the carved pieces are
+the group entities), `r_drawworld 0` -> 25.0, `vr_render_scale 0.5` -> 25.4, `r_fullbright 1` / `vr_world_texarrays 0`
+no change: not the draw count (310 draws; 6866 merged calls, and the arrays off draw them another way at the same
+cost), mostly the pieces' geometry and their passes; the Quest's GPU scopes cannot place it (the tiler puts the frame
+in "scene setup"). (2) the reserve's growth hitch: 55-110 ms on e1m1, 340-570 ms on vrstart (fixed in part below).
+(3) CPU in fights (CPU-bound at 59-66 fps): models (alias draw prep) 2-4 ms, quakec 1.4-2.6, armed arms' relink up
+to 1.6 on the main thread, cl entities 1.2-1.9, vr view setup 1.1-1.6. (4) the e1m1 fight's GPU spikes: wound paint
+up to 9.7 ms a frame. (5) ad_tears' sound 3.8 ms a frame (Steam Audio). (6) the soak's net parse hitches 20-47 ms
+(the client's parse of a carve's new models).
+
+- **Fixed: the reserve's first growths** (vr_brushes.cpp `VR_RuntimeBrushSlots`): with the destructible world on at
+  the map's load, the reserve starts at `vr_brush_slots_start_carving` (1024, a new tunable) instead of 256 (off: as
+  before). e1m1, 60-rocket soak, B,C,B,C: **growths 2 -> 0, the worst frame 221/171 -> 75/96 ms**, the load 1.14-1.24 s
+  either way, the same memory at the end (1024 slots: 24.1 + 18.0 MB; it grew there anyway). vrstart (41 KB a slot,
+  a 99 MB lightmap at 2048): 3 growths -> 1, but that one (1024 -> 2048) is a 500-570 ms frame against B's worst
+  343-361: the growth's cost there is the lightmap rebuild, perfnight_pc's lead (a GPU-side copy) is the fix for it.
+  **Not to ship alone** (vrstart's worst frame is worse): it waits for the growth made cheap. Where a growth goes (PC,
+  vrstart, developer 1): 1024 -> 2048 58.9 ms = rebuild 51.6 (R_RuntimeBrushRebuild: the lightmap texture and the
+  world's and the reserve's buffers made again) + slots 7.3; 2048 -> 4096 94.6 = 76.6 + 17.9. The rebuild is 80-85%:
+  the next step is a reserve whose growth leaves the world's lightmap and vertices alone (the lightmap's height sized
+  for the slot cap at the load, or the reserve's luxels in a texture of their own; the world's lightmap coordinates
+  are divided by the texture's height today, so they must stop depending on it).
+- **Leads, not done:** the destroyed map's GPU (next: toggle the pieces' kinds apart -- groups, rubble, bedrock -- and
+  count their triangles); blob shadows 2.2 ms in his save (each blob's line traces every group entity's hull after the
+  carved world's own trace already met them: worldtrace::withBrushEntities); ad_tears' flood on the Quest (the crater
+  carved, no flood started: Quest-only); wound paint's GPU spike.
+- **Tests (PC, merged with origin/next):** tunables 38/0, geomodrender 26/0, geomodbatch 5/0, worldrelight 8/0.
+- **Headset:** his APK (md5 4c7d22cd), data (39 files back, 1147 new parked), cache (7b5c28b1) back; his three e1m1
+  autosaves rewritten by the launches put back (the test's copies and a new ad_tears autosave parked); 1081 save/config
+  md5s equal except the app's own log rotation (five old log folders replaced). 65 profile CSVs of these runs moved out
+  of his `profile/`. Parked: `/data/local/tmp/perfnight_quest_parked`. Lock released; automation_disable sent.
+
+## brushgrow: the brush reserve grows in place; a growth is no longer a third of a second on the Quest (branch agent/perfnight_quest, 2026-12-11)
+
+perfnight_quest's start at 1024 slots took e1m1's growths away but left vrstart (BSP2, 41 KB slots) with one
+1024 -> 2048 growth, a 501-569 ms frame on the Quest: a growth rebuilt the whole lightmap (texture and copy), the world's
+vertex and mark buffers, then wrote every brush's slot again.
+
+- **Grown in place** (`R_RuntimeBrushGrow`, `vr/iw/r_brush_runtime.c`, tried first by `R_RuntimeBrushRebuild`): the
+  new slots' lightmap rectangles taken after the old ones (AllocBlock goes on where the load's packing stopped: the
+  places a rebuild gives them); the texture made taller only when they need more rows (`TexMgr_GrowLightmap`,
+  `gl_texmgr.c`: a new texture, the old rows copied with glCopyImageSubData, the new rows uploaded; the lux texture the
+  same). The brush buffers made larger with glCopyBufferSubData: the world's vertices, indices, commands and vertex
+  commands **and the old slots'** copied, the new slots' and the groups' commands empty after them, C4v's lit commands
+  moved past. The brushes and floods stay in their slots as written; only the groups' commands are written again
+  (`VR_RuntimeBrushGroupsMoved`, then `syncGroups(true)` in `grow()`). Not possible (no reserve, the row of blocks
+  would widen, past the most rows, no GPU copy): the old rebuild, every slot written again.
+- **World lightmap coordinates decoupled from the texture's height:** the world's vertices keep v divided by
+  `lightmap_vheight` (the height when they were built); the world shader multiplies by the frame data's
+  `LightmapScale.y` (`R_LightmapVScale` = vheight / height; the envmap pass a uniform). No vertex rebuilt on growth.
+- **CPU copies without a realloc:** `lightmap_data` / `lux_data` are calloc'd at the load with rows for the map's most
+  slots (`lightmap_caprows`; untouched pages cost nothing), so a growth writes only the new slots' texels.
+- **Debug menu:** Debug > "Grow the Brush Reserve" (`vr_brush_grow`): grows once now, prints the time and v scale.
+- **Test:** `Misc/quakevr/brushgrow_test.sh` (e1m1 PC path, e1m1 under the Quest's ES profile, vrstart BSP2): two
+  growths, both in place, the frame across each growth no more changed than two frames without one (lit and
+  `r_lightmap 1`), not black. Its shots come from one run; under heavy machine load they once composed out of order
+  (63% "changed" with the lightmap and lit shots swapped); a rerun passed.
+
+**Quest 3** (release APKs; B = origin/next 4b14bd7ddf before perfnight_quest; D = this branch's first version, slots
+written again; E = this one; vrstart = the 60-rocket soak, e1m1 = the batch soak; B,E,B,E after B,D,B,D):
+
+| | vrstart worst frame | growths (time) | e1m1 soak worst | growths |
+|---|---|---|---|---|
+| B (x4) | 351-395 ms | 3 (590-632 ms) | 194-204 ms | 2 (137-143 ms) |
+| D (x2) | 364, 401 ms | 1 (257-278 ms) | 71, 89 ms | 0 |
+| **E (x2)** | **184, 187 ms** (a carve's frame, not the growth) | 1 (**72 ms**) | 75, 77 ms | 0 |
+
+E's growth on the Quest: rectangles 0.1 ms, texels 8-12, **texture 55-58** (the 2816x1536 lightmap and lux copied on the
+GPU into 2304-row textures), buffers 6-7.
+
+**PC** (ThinLTO, exclusive, fixed frames; A = 4b14bd7ddf, D = this branch; A,D,D,A; vrstart 300 rockets, e1m1 60):
+| | vrstart worst frame | growths (their time) | e1m1 worst frame | growths |
+|---|---|---|---|---|
+| A | 376.5, 135.8 ms | 5 (287, 303 ms) | 31.1, 30.9 ms | 3 (51, 50 ms) |
+| **D** | **86.7, 38.2 ms** | 3 (36, 36 ms) | **12.0, 14.0 ms** | 0-1 (0, 7 ms) |
+
+Open: the texture copy is now the growth's cost on the Quest (55-58 ms); a texture made at the load for the most
+slots' rows would take it away at the memory's cost (vrstart's lightmap is already 99 MB). The GPU buffers are still
+made anew and copied at a growth (6-7 ms).
 
 
 ## runpreset2: a roomier Next Run panel; Promote Humanoids; Destruction on the Run Setup (branch agent/runpreset2, 2026-12-11)

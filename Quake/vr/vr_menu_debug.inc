@@ -696,6 +696,9 @@ za::Vector<Item> pageDebugWebs()
         command("Cobwebs: Loose Ends", "vr_amb_webs_anchors")
             .help("vr_amb_webs_anchors [n]: how many of the map's webs hang loose at an end (off the wall or the "
                   "ceiling over it), and where the first n are."),
+        command("Cobwebs: Write the Texture", "vr_amb_webs_atlas")
+            .help("vr_amb_webs_atlas: the webs' pictures (each kind at several sizes, at Texture Detail's pixels a "
+                  "unit) written to webs_atlas.png in the game folder."),
         command("Cobwebs Test", "vr_amb_webs_test")
             .help("vr_amb_webs_test [map]: loads e1m2; webs placed in the open; a shot and your body tear them (it "
                   "stretches first); a blade cuts only the threads it crosses; Cut Off cuts nothing; the damage kept "
@@ -3439,6 +3442,9 @@ za::Vector<Item> pageDebugTools()
         command("List the Boxes", "vr_brush_list")
             .help("vr_brush_list: the boxes made in this map: their entity, revision, texture, bounds and the marks on them "
                   "(console). vr_brush_text <id>: one's .map text."),
+        command("Grow the Brush Reserve", "vr_brush_grow")
+            .help("vr_brush_grow: the room for boxes and carved pieces doubled now, as a carve that fills it does; its time "
+                  "and how it was made (console). The world must look the same after it."),
         command("Remove Every Box", "vr_brush_delete all").help("vr_brush_delete all: every box made in this map, gone."),
         command("Brush Tool Status", "vr_toolgun_brush_status")
             .help("vr_toolgun_brush_status: the Brush tool's mode, grid and texture, what it holds and its ghost (console)."),

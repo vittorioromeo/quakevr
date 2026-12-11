@@ -167,6 +167,7 @@ gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, i
 			       byte *data, const char *source_file, src_offset_t source_offset, unsigned flags);
 void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants);
 void TexMgr_ReloadImages (void);
+qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data); // QVR (brushgrow): taller, its rows kept on the GPU
 void TexMgr_ReloadNobrightImages (void);
 
 int TexMgr_Pad(int s);
