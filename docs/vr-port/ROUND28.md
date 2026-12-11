@@ -1895,6 +1895,71 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
 
+## geomodsquares: craters, not squares -- the wall a room faces is never bedrock, a promoted face keeps its surface's texture (branch agent/geomodsquares, 2026-12-11)
+
+His notes 2026-12-11 (start 00-39-09, 00-44-57, 00-38-25; e2m1 00-46-51): rocket craters came out as whole
+brush-sized squares. Reproduced at his setpos/view with `vr_geomodx_test blastview [yaw] [pitch]` (a real rocket
+from the eye along the view).
+
+- **Bedrock square (start, by the hall's south wall).** The wall's solid leaf is one 3000 x 80 x 1360 slab shared
+  with the void (qbsp's outside fill). The classification looked for open space with ~13 points on each face (its
+  middle, toward its corners and edge middles): on a face that big none landed in the hall, so the wall was taken for
+  the void's bedrock, and a rocket's box of it was promoted as rock (every face the rock texture, never cut): a square
+  of rock. Now each face's polygon, pushed a quarter unit out and clipped to the world box, is split down the world's
+  tree (`hull::worldLeavesOn`, new; `geomod::outsideOf`): its open area, the brushes it meets. Open = at least 1 unit²
+  of open space. The same helper replaces the protected cores' samples (`openFaces`, `coreLook`; the thin test starts
+  from the open part's middle). On start every brush now faces a room or is beyond the map box (0 classified bedrock,
+  was 13: they were such slabs); the map's edge stays rock through geomodvoid's outside slabs, so the crater there is
+  round and shows the rock behind a 16-unit wall.
+- **Retextured square (e2m1 floor; start's door wall).** A promoted face took the world surface whose bounding box
+  overlapped its own most -- but on an axis-aligned plane both boxes are flat, the overlap's flat axis is 0 and
+  `o <= 0` threw the surface out: every axis-aligned face failed (only rounding let some through) and took the brush's
+  fallback texture, the surface nearest its middle (e2m1: the slanted tech04_1 trim over the sfloor4_2 plate). Now
+  `sharedArea` clips the face's polygon by the surface's edges and the largest shared area wins; `splitByLooks` uses
+  the same test instead of boxes (a slanted surface's box no longer forces splits). `vr_geomod_dump pieces` prints each
+  piece face's texture against the world surface under its middle: all equal after.
+- **The door wall's blue square (start 00-44-57):** with the textures right, what is left is the world behind a door
+  panel: the carve beside the episode door promotes the pillars of the door's pocket (m5_5 blue metal, the map's own
+  faces, never seen) once the panel in front of them is gone. Not a core (0 core pieces there). Left as is.
+- **Dark square (e2m1 floor, and his pillar):** NOT fixed. After a blast the promoted floor pieces draw about half as
+  bright as the world round them (`r_lightmap 1` shows it; persists 400 frames, with `r_dynamic 0`, with
+  `vr_brush_bake_world 0`, with `vr_brush_bake 0` and after `vr_brush_rebake all`). Their light texels are right
+  (`vr_brush_light`: top face 103-123; `vr_geomod_dump lightat`: the world's lightmap there 124), and the same floor
+  carved with `vr_test_carve_world` (the non-staged path) draws as the world does. So it is in the staged blast path's
+  drawing of the pieces' lightmaps (groups/slots), which geomoddraw owns; handed over with these repro steps:
+  `vr_geomod 1;map e2m1;setpos 1542 154 -8 34 90 0;vr_geomodx_test blastview;vr_geomodx_test settle;r_lightmap 1`.
+- **Test:** geomodrender_check.py adds a shape check on the lit and fullbright pairs (the changed region joined to
+  the frame's middle on a 96-wide grid: fill of its box under 0.88, no edge band over 0.9). Calibrated only on the
+  contact sheets' halves, where it does not tell the old squares apart (a dark rock square on a dark wall changes too
+  little; the floor square merges with the glow): a weak guard, kept as a check, not proof. Debug:
+  `vr_geomod_dump pieces|brushat <x y z>|surfs <x y z r>|lightat <x y z nx ny nz>`.
+- **Reruns (before next's merge):** geomodx 26/0, geomodsave 37/0, worldrelight 8/0, mp_geomod 30/0; FAILING:
+  geomodrender 16/2 (flat: after the blast the view is lower -- the player is not where the before shot stood --, dark
+  0.43 and the new shape check on that pair), geomodprotect e1m2 lift 14/1 (the hole 20 deep, at most 14: the cores'
+  open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
+  geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
+  it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
+- **Second pass (the three reruns fixed; "faces a room" kept: walls breakable down to the map-edge rock):**
+  - *geomodprotect lift (protect bug):* the lift shaft's back brush (e1m2 brush 967, 720 long) is open only in two
+    strips beside the 8-deep front brush; pushing its whole plane in by the depth took the core from behind the front
+    brush too (20 deep). Now a face more than half open is a whole plane as before, and a face open only in part
+    gets its layer only behind each open part (the part's box grown by the depth, `depth` deep): the core piece less
+    those layers (`lessLayers`). The lift hole stops at 8 (the front brush), the cap 12; e1m1's walls keep their
+    11.8-deep layer; key door 12.
+  - *geomodvoid dig_down (the test's lookup):* the dig did reach the map-edge rock (outsidePieces' slab under the map
+    box); the piece "the line ends in" was looked up on the hit face itself and found a rim piece touching it. Now a
+    unit inside what it hit: "ends on bedrock", 9/0.
+  - *geomodrender's lower view:* `view 0`'s spot (e1m1 wall 0, 150 out) was half inside a pillar brush (384..408 x,
+    y from -352): the physics' unstick put the player back at the start (480 -352), so the before shot was from the
+    start and the after one (the blast cleared part of the pillar) from 14 units off, standing lower. `view` now takes
+    the first spot clear of the world (back from the wall, then either side); `viewcheck` proves both shots are taken
+    from it.
+  - *no square, by the pieces:* `vr_geomod_test squares` checks every carved piece's face lying on the map's own
+    surface has that surface's texture (the old squares were exactly this: bedrock's rock on the start wall, tech04_1
+    on e2m1's sfloor4_2) and checks itself (one surface face given bedrock's rock is found). In geomodrender (flat and
+    VR) and passing in the start-wall and e2m1-floor repros (11 and 32 surface faces, 0 wrong). The image shape check
+    keeps only its fill test (its 1/8 edge band was one cell row on a small crater and misfired).
+
 ## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
 
 His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
