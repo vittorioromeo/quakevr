@@ -29,7 +29,7 @@ for mode in ${@:-vr flat save}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
-		S="sv_random_seed 7;vr_particle_seed 7;vr_taa 0;r_fullbright 1"
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;vr_taa 0;r_fullbright 1"
 		S="$S;vr_geomod 1;vr_geomod_protect 0;map vrstart;wait15;$GIVE;$T held;$T measure"
 		S="$S;vr_physics_spawn weapon_drill reach;wait40;$T lying"
 		S="$S;vr_test_spawn 0;impulse 241;wait10;$T foe;+attack$HOLD;-attack;wait5;$T grind"
