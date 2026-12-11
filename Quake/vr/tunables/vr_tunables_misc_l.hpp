@@ -43,7 +43,7 @@ inline constexpr Tunable vr_lava_foam_particle_size{"vr_lava_foam_particle_size"
 inline constexpr Tunable vr_lava_foam_particle_shore{"vr_lava_foam_particle_shore", "0", tunableValue("0")};
 inline constexpr Tunable vr_lava_foam_edge{"vr_lava_foam_edge", "3", tunableValue("3")};
 #else
-extern Tunable tunables[3527]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3537]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_liquid_fall_cushion = tunables[267];
 inline constexpr Tunable& vr_lg_water_self_damage = tunables[629];
 inline constexpr Tunable& vr_lg_water_damage = tunables[630];
@@ -55,28 +55,28 @@ inline constexpr Tunable& vr_lightning_burn_gap = tunables[635];
 inline constexpr Tunable& vr_lightning_burn_stack = tunables[636];
 inline constexpr Tunable& vr_lg_water_arcs = tunables[637];
 inline constexpr Tunable& vr_lg_water_flash = tunables[640];
-inline constexpr Tunable& vr_legsweep_min_length = tunables[1290];
-inline constexpr Tunable& vr_legsweep_min_slender = tunables[1291];
-inline constexpr Tunable& vr_legsweep_speed = tunables[1292];
-inline constexpr Tunable& vr_legsweep_heavy = tunables[1293];
-inline constexpr Tunable& vr_legsweep_damage = tunables[1294];
-inline constexpr Tunable& vr_legsweep_topple = tunables[1295];
-inline constexpr Tunable& vr_legsweep_feet = tunables[1296];
-inline constexpr Tunable& vr_legsweep_align = tunables[1297];
-inline constexpr Tunable& vr_legsweep_legs = tunables[1298];
-inline constexpr Tunable& vr_lava_foam_frequency = tunables[1546];
-inline constexpr Tunable& vr_lava_foam_strength = tunables[1547];
-inline constexpr Tunable& vr_lava_foam_breathe = tunables[1548];
-inline constexpr Tunable& vr_lava_foam_breathe_speed = tunables[1549];
-inline constexpr Tunable& vr_lava_foam_breathe_irregularity = tunables[1550];
-inline constexpr Tunable& vr_lava_foam_red = tunables[1551];
-inline constexpr Tunable& vr_lava_foam_green = tunables[1552];
-inline constexpr Tunable& vr_lava_foam_blue = tunables[1553];
-inline constexpr Tunable& vr_lava_foam_particle_life = tunables[1554];
-inline constexpr Tunable& vr_lava_foam_particle_opacity = tunables[1555];
-inline constexpr Tunable& vr_lava_foam_particle_size = tunables[1556];
-inline constexpr Tunable& vr_lava_foam_particle_shore = tunables[1557];
-inline constexpr Tunable& vr_lava_foam_edge = tunables[1558];
+inline constexpr Tunable& vr_legsweep_min_length = tunables[1300];
+inline constexpr Tunable& vr_legsweep_min_slender = tunables[1301];
+inline constexpr Tunable& vr_legsweep_speed = tunables[1302];
+inline constexpr Tunable& vr_legsweep_heavy = tunables[1303];
+inline constexpr Tunable& vr_legsweep_damage = tunables[1304];
+inline constexpr Tunable& vr_legsweep_topple = tunables[1305];
+inline constexpr Tunable& vr_legsweep_feet = tunables[1306];
+inline constexpr Tunable& vr_legsweep_align = tunables[1307];
+inline constexpr Tunable& vr_legsweep_legs = tunables[1308];
+inline constexpr Tunable& vr_lava_foam_frequency = tunables[1556];
+inline constexpr Tunable& vr_lava_foam_strength = tunables[1557];
+inline constexpr Tunable& vr_lava_foam_breathe = tunables[1558];
+inline constexpr Tunable& vr_lava_foam_breathe_speed = tunables[1559];
+inline constexpr Tunable& vr_lava_foam_breathe_irregularity = tunables[1560];
+inline constexpr Tunable& vr_lava_foam_red = tunables[1561];
+inline constexpr Tunable& vr_lava_foam_green = tunables[1562];
+inline constexpr Tunable& vr_lava_foam_blue = tunables[1563];
+inline constexpr Tunable& vr_lava_foam_particle_life = tunables[1564];
+inline constexpr Tunable& vr_lava_foam_particle_opacity = tunables[1565];
+inline constexpr Tunable& vr_lava_foam_particle_size = tunables[1566];
+inline constexpr Tunable& vr_lava_foam_particle_shore = tunables[1567];
+inline constexpr Tunable& vr_lava_foam_edge = tunables[1568];
 #endif
 
 } // namespace qvr

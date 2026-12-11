@@ -1,0 +1,10 @@
+# raggrab_limbs: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Grab humanoids by a limb: they become active ragdolls held there.
+title Grunts, an enforcer and knights to grab by an arm, a leg or the torso (they fight back)
+map vrtesthall
+god
+spawn "Grunt" 70 30
+spawn "Grunt" 70 -40
+spawn "Enforcer" 120 60
+spawn "Knight" 120 -70
+spawn "Hell Knight" 200 0
+hint Grab a shooting grunt's arm and yank it: it staggers after your hand and falls if you pull hard. Let go at once: it catches itself and shoots again. Grab a leg (one or both hands) and swing it to throw; two hands on the torso lift it. A knight holds its ground longer than a grunt.

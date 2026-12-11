@@ -1,6 +1,7 @@
 // vr_ragimpact.cpp -- the game code of QuakeC's vr_ragimpact.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -400,6 +401,50 @@ float VR_FoeGrab_Manhandle (Ent m, float xHand, float xHold)
 	}
 	// return why;
 	return why;
+}
+
+// Limb grabs (raggrab; the engine's vr_foegrab.cpp limbGrab, vr_foegrab_ragdoll): hand `xHand` of self (a player)
+// just took `m` (a living humanoid of a group whose Limb Grab is on, standing) by a limb: its knockdown's ragdoll made
+// from the pose it is drawn in and a stagger begun where it stands (no carry, its balance `xBalance`), as the weapon
+// tug's begins (VR_AG_TugBegin). 1: staggering (the engine hands its hold over to the ragdoll); 2: down instead (no
+// stagger: held as any knockdown); 0: it can't be one now (held standing).
+float VR_FoeGrab_RagGrab (Ent m, float xHand, float xBalance)
+{
+	QCPP_VM ();
+	if (E (m)->health <= 0.0f || E (m)->vr_knockdown != 0.0f || E (m)->vr_kd_chance_h == 0.0f ||
+	    ((int)E (m)->flags & 3) != 0 || ((int)E (m)->flags & (int)G->FL_MONSTER_) == 0 || qc::VR_IsDummy (m) != 0.0f ||
+	    bi::canragdoll (m) == 0.0f || qc::VR_Knockdown_MakeRoom (m) == 0.0f)
+	{
+		return 0.0f;
+	}
+	glm::vec3 way = E (m)->origin - E (G->self)->origin;
+	way.z = 0.0f;
+	if (qbi::vlen (way) < 1.0f)
+	{
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (m)->angles.y);
+		way = G->v_forward * -1.0f;
+	}
+	way = qbi::normalize (way);
+	const glm::vec3 wasVel = E (m)->velocity;
+	const float wasFlags = E (m)->flags;
+	m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+	m.set (&qfields::flags, (float)((int)E (m)->flags | (int)qk::FL_ONGROUND));
+	if (qc::VR_Knockdown_Start (m) == 0.0f)
+	{
+		m.set (&qfields::velocity, wasVel);
+		m.set (&qfields::flags, wasFlags);
+		return 0.0f;
+	}
+	bi::haptic (xHand, 0.0f, 0.1f, 60.0f, 0.6f);
+	if (bi::ragdollstagger (m, way, 0.0f, qbi::min_ (1.0f, qbi::max_ (0.0f, xBalance)), 0.0f, -1.0f, 0.0f) == 0.0f)
+	{
+		return 2.0f;
+	}
+	m.set (&qfields::vr_kd_stagger, 1.0f);
+	m.set (&qfields::vr_kd_balance, xBalance);
+	m.set (&qfields::vr_kd_dir, way);
+	m.set (&qfields::nextthink, G->time + 0.0500000007f);
+	return 1.0f;
 }
 
 // vr_ragimpact.qc:97
@@ -1832,6 +1877,11 @@ void VR_FoeGrab_Manhandle ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::VR_FoeGrab_Manhandle (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_FoeGrab_RagGrab ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_RagGrab (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_RagImpact_By ()
 {

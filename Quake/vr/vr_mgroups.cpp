@@ -225,7 +225,12 @@ constexpr const char* paramKeys[paramCount] =
      "struggle_speed",
      "struggle_arms",
      "struggle_hurt",
-     "skewer"};
+     "skewer",
+     "raggrab",
+     "raggrab_weight",
+     "raggrab_balance",
+     "raggrab_recover",
+     "raggrab_free"};
 
 cvar_t                                   standIns[groupCount * paramCount]{};
 DataTable<Param, groupCount, paramCount> values{standIns};

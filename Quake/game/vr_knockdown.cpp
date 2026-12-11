@@ -962,6 +962,11 @@ void VR_Knockdown_Think ()
 				t2 = QI (E (G->self)->vr_ag_tug_pl != G->world);
 			}
 			t1 = t1 || QF (t2);
+			// (A limb grab's (raggrab): as long as a hand holds it; the hold's own break-free ends it.)
+			if (!QI (t1))
+			{
+				t1 = qc::VR_Knockdown_Held (G->self) != 0.0f;
+			}
 		}
 		if (t0 && t1)
 		{

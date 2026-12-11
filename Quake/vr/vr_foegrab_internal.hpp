@@ -93,12 +93,13 @@ enum class Carry : za::U8
     Lifted,
     Snapped,
     LegDrag,
+    Limb, // a limb grab's (raggrab, vr_foegrab_ragdoll): standing, a stagger led by the hands; it breaks free at breakAt
 };
 
 // The carry's name in the log and the status ("thrown": thrown, pulled down, a body held).
 [[nodiscard]] inline const char* carryName(Carry k)
 {
-    return k == Carry::Lifted ? "lifted" : k == Carry::Snapped ? "snapped" : "thrown";
+    return k == Carry::Lifted ? "lifted" : k == Carry::Snapped ? "snapped" : k == Carry::Limb ? "limb" : "thrown";
 }
 
 struct Holder

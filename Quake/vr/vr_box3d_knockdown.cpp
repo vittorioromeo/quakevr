@@ -1489,6 +1489,146 @@ int ragdollStaggered(edict_t* ent, const glm::vec3& mins, const glm::vec3& maxs)
     return 1;
 }
 
+namespace
+{
+// `ent`'s limb grab's stagger (raggrab), going; null: none.
+[[nodiscard]] RagdollBodies* limbGrabbed(edict_t* ent)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !rp->rig || !activeLiving(ent))
+    {
+        return nullptr;
+    }
+    const ragactive::State& a = rp->active;
+    return a.on && a.stagger.on && a.stagger.grabbed && a.stagger.outcome == ragactive::Outcome::Going ? rp : nullptr;
+}
+} // namespace
+
+bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
+{
+    RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;
+    if (!rp || !rp->active.on || !rp->active.stagger.on || rp->active.stagger.outcome != ragactive::Outcome::Going)
+    {
+        return false;
+    }
+    ragactive::Stagger& g = rp->active.stagger;
+    g.grabbed             = true;
+    g.heldUntil           = qcvm->time + 0.2;
+    g.grabForce           = za::max(force, 0.f);
+    g.grabHertz           = za::clamp(hertz, 0.5f, 30.f);
+    g.heldLean            = za::clamp(lean, 0.2f, 1.f);
+    g.yanked              = false;
+    g.holdPart            = {-1, -1};
+    return true;
+}
+
+// The hand holding a leg gone this far (m) from where it took it: off its feet (a torso held by both hands hangs from
+// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of).
+constexpr float limbYank = 0.25f;
+
+bool ragdollLimbHeld(edict_t* ent, float give, float pin)
+{
+    RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return false;
+    }
+    ragactive::Stagger& g = rp->active.stagger;
+    g.heldUntil           = qcvm->time + 0.2; // (a frame or two's slack: renewed each frame it is held)
+    g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
+    g.heldLegs            = 0;
+    const int num         = NUM_FOR_EDICT(ent);
+    int       torso       = 0; // hands on its pelvis, spine or chest
+    for (const World::RagdollGrab& h : world->ragdollGrabs)
+    {
+        if (h.num != num || h.part < 0 || h.part >= rp->count || h.hand < 0 || h.hand > 1)
+        {
+            continue;
+        }
+        bool onLeg = false, onLimb = false;
+        for (int limb = 0; limb < ragactive::limbCount; limb++)
+        {
+            const auto& ch = rp->active.chain[static_cast<za::SizeT>(limb)];
+            const bool  on = h.part == ch[0] || h.part == ch[1];
+            onLimb         = onLimb || on;
+            onLeg          = onLeg || (on && limb >= 2 && limb < 4);
+            g.heldLegs |= on && limb >= 2 && limb < 4 ? (1 << limb) : 0;
+        }
+        const bool onTorso = !onLimb && h.part != rp->rig->head;
+        torso += onTorso ? 1 : 0;
+        // (Where the hand took its leg; the hand gone on from there, dragging it: off its feet. The hand's, not the
+        // leg's: a hell knight set down onto the floor as its stagger began moved its held thigh that far.)
+        const auto hi = static_cast<za::SizeT>(h.hand);
+        if (B3_IS_NULL(h.anchor) || !b3Body_IsValid(h.anchor))
+        {
+            continue;
+        }
+        const glm::vec3 at = glmv(b3Body_GetPosition(h.anchor));
+        if (g.holdPart[hi] != h.part)
+        {
+            g.holdPart[hi] = h.part;
+            g.holdFrom[hi] = at;
+        }
+        const glm::vec3 moved = at - g.holdFrom[hi];
+        g.yanked              = g.yanked || (onLeg && glm::length(moved) > limbYank);
+    }
+    // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of. Both hands on
+    // its torso: let go of it all, it hangs from the hands.)
+    g.pinFree = g.pinFree < 0.f ? rp->active.pin.force : g.pinFree;
+    if (g.pinFree > 0.f)
+    {
+        rp->active.pin.force = torso >= 2 ? 0.f : g.pinFree * za::clamp(pin, 0.05f, 1.f);
+    }
+    g.heldTorso = torso >= 2;
+    return true;
+}
+
+int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed)
+{
+    speed             = 0.f;
+    RagdollBodies* rp = limbGrabbed(ent);
+    if (!rp)
+    {
+        return 0;
+    }
+    RagdollBodies&    r = *rp;
+    ragactive::State& a = r.active;
+    // Its body's motion (level, m/s): its parts' momentum over its mass.
+    glm::vec3 momentum{0.f};
+    float     mass = 0.f;
+    for (int b = 0; b < r.count; b++)
+    {
+        if (partCut(r, b))
+        {
+            continue;
+        }
+        const b3BodyId body = r.body[static_cast<za::SizeT>(b)];
+        const float    m    = b3Body_GetMass(body);
+        momentum += glmv(b3Body_GetLinearVelocity(body)) * m;
+        mass += m;
+    }
+    const glm::vec3 vel{mass > 0.f ? momentum.x / mass : 0.f, mass > 0.f ? momentum.y / mass : 0.f, 0.f};
+    speed               = glm::length(vel);
+    a.stagger.heldUntil = -1.0;
+    if (a.stagger.pinFree > 0.f)
+    {
+        a.pin.force = a.stagger.pinFree;
+    }
+    a.stagger.pinFree = -1.f;
+    if (speed < za::max(p.weak, 0.f))
+    {
+        // (Let go gently: back into its animation in a moment, however it stands: its stagger's hand-back blends it.)
+        a.stagger.recoverAt = static_cast<float>(qcvm->time - a.begun) + za::max(p.quick, 0.f);
+        return 1;
+    }
+    const glm::vec3 dir     = vel / speed;
+    const bool      over    = speed >= za::max(p.topple, p.weak);
+    const float     push    = za::clamp(speed * za::max(p.push, 0.f), 0.1f, 2.f);
+    const float     reach   = speed * 0.25f * world->m2u; // (a quarter of a second's motion carried on: units)
+    const int       outcome = ragdollRestagger(ent, dir, push, za::clamp(p.balance, 0.f, 1.f), reach, 1.f, over);
+    return outcome == 1 ? 3 : outcome == 2 ? 2 : 0;
+}
+
 bool ragdollThrown(edict_t* ent, const glm::vec3& dir, const glm::vec3* palms, int count, float legsHold)
 {
     RagdollBodies* rp = ent && world ? ragdollOf(NUM_FOR_EDICT(ent)) : nullptr;

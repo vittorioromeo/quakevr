@@ -462,6 +462,11 @@ inline constexpr Page pages[] = {
     {"Monster Groups - Struggle Arm Drive", pageMonsterParam<30>, pageMonsterGroups},
     {"Monster Groups - Struggle Weaker When Hurt", pageMonsterParam<31>, pageMonsterGroups},
     {"Monster Groups - Blade: Skewer", pageMonsterParam<32>, pageMonsterGroups},
+    {"Monster Groups - Limb Grab", pageMonsterParam<33>, pageMonsterGroups},
+    {"Monster Groups - Limb Grab: Weight", pageMonsterParam<34>, pageMonsterGroups},
+    {"Monster Groups - Limb Grab: Balance", pageMonsterParam<35>, pageMonsterGroups},
+    {"Monster Groups - Limb Grab: Recover", pageMonsterParam<36>, pageMonsterGroups},
+    {"Monster Groups - Limb Grab: Break Free", pageMonsterParam<37>, pageMonsterGroups},
     {"Monster Health", pageMonsterHealth, pageCombat}, // (vr_menu_mgroups.inc)
     {"Ragdoll Tool", pageRagtool, pageDebug},          // (vr_menu_ragtool.inc; vr_ragtool.cpp)
     {"Ragdoll Tool - Motors", pageRagtoolParams<0>, pageRagtool},

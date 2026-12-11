@@ -4546,6 +4546,9 @@ QVR_CVAR(vr_foegrab_legpull_onehand, "1", CVAR_ARCHIVE | QVR_RULE)    // one han
 // goes down (box3d grabRagdoll).
 QVR_CVAR(vr_foegrab_manhandle_stagger, "1.5", CVAR_ARCHIVE | QVR_RULE) // s: staggered this recently it can be manhandled (0: never)
 QVR_CVAR(vr_foegrab_manhandle_health, "0.25", CVAR_ARCHIVE | QVR_RULE) // at or under this share of its full health it can be manhandled (0: never)
+// Limb grabs (vr_foegrab.cpp limbGrab; ROUND28.md "grabragdoll"): a hand taking a humanoid of a group whose Limb
+// Grab is on (grunts, enforcers, knights, death knights) by any limb makes it an active ragdoll held there.
+QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (0: the standing hold, its throw, lift and leg grabs)
 // The neck snap (vr_foegrab.cpp neckCheck, ragdollNeckCheck; QC VR_FoeGrab_NeckSnap): both hands holding a humanoid's head
 // (standing, staggering, knocked down, lifted: alive) twist it round: its neck snaps, it dies, its body limp in your hands.
 QVR_CVAR(vr_foegrab_necksnap, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: the neck snap on
