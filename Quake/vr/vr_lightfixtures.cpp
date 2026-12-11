@@ -223,6 +223,11 @@ bool ensure()
 
 } // namespace
 
+void prepare()
+{
+    (void)ensure();
+}
+
 bool busy()
 {
     return !state.off.empty() || state.forcedChanged;

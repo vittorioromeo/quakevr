@@ -102,7 +102,8 @@ struct State
     cells::Taken           taken;
     Stats                  stats;
     bool                   wasOn{true};
-    za::Vector<int>        switched;   // geomodlights: the lights switched this frame (vr_lightfixtures.hpp)
+    bool                   warmed{false}; // carvefast6: this world's lights and fixtures read (frameBody, its start)
+    za::Vector<int>        switched;      // geomodlights: the lights switched this frame (vr_lightfixtures.hpp)
     za::Vector<glm::vec3> rebakeAfter; // ... their reach (lo, hi): the brushes there baked again once the world's relit
     // carvefast3: the samples' changes counted (never reset: a bake's stamp is held against it), and each surface
     // item's count at its last change (changedAt)
@@ -155,7 +156,8 @@ void dropAll()
     state.boxes.clear();
     state.rebakeAfter.clear();
     state.changedAt.clear();
-    state.world = nullptr;
+    state.world  = nullptr;
+    state.warmed = false;
     lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
     ambient::gridRelightDrop();
 }
@@ -623,6 +625,15 @@ void frameBody()
     }
     const bool on     = vr_brush_bake_world.value != 0.f;
     carveCells.margin = za::max(static_cast<float>(vr_brush_bake_reach.value), 0.f);
+    // carvefast6: a world that can be carved has its lights read (brushlight::prepare: the map's entities parsed) and
+    // its light fixtures found (lightfixtures::prepare) in its first frame here, the map's start. They were made in
+    // the first carve's frame: 2.1 ms of vrstart's worst carve frame (2.6-2.9 ms). The same lists either way.
+    if (on && !state.warmed && geomod::enabled())
+    {
+        state.warmed = true;
+        brushlight::prepare();
+        lightfixtures::prepare();
+    }
     if (state.relit.empty() && state.queue.empty() && state.batches.empty() && geomod::boxList().empty() &&
         !lightfixtures::busy())
     {
