@@ -518,7 +518,6 @@ float VR_AGP_Speed (Ent g_)
 // vr_armedgrunt_pose.qc:253
 void VR_AGP_Times (Ent g_)
 {
-	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Times);
 	float k, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, heavy, ternary_77507, ternary_77508,
@@ -663,7 +662,7 @@ void VR_AGP_Times (Ent g_)
 			ternary_77509 = 0.300000012f;
 		}
 		G->vr_agp_tr = ternary_77509;
-		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING) // (meleetell: the readable swing's times; off: as above)
+		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING) // (meleetell: the swing's times; its recovery from above)
 		{
 			qvr::meleetell::swingTimes (VR_AGP_TellClass (g_), E (g_)->vr_ag_act_kind, G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_tr);
 		}
@@ -1547,7 +1546,6 @@ glm::vec3 VR_AGP_PoleAim (glm::vec3 tl)
 // vr_armedgrunt_pose.qc:660
 void VR_AGP_Melee (Ent g_, Ent p)
 {
-	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Melee);
 	float saw, pole, ternary_77515, rk, two, s, pts, pu, pu1, pu2, kind, tStrike, u, u1, u3, u2, span, t0;
@@ -1628,7 +1626,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 	}
 	else
 	{
-		qvr::meleetell::guard (VR_AGP_TellClass (g_), ready, readyFw); // (meleetell: its class's natural guard; off: none)
+		qvr::meleetell::guard (VR_AGP_TellClass (g_), ready, readyFw); // (meleetell: its class's natural guard)
 		if (two != 0.0f)
 		{
 			ternary_77524 = G->VR_AGP_PORT_;
@@ -1696,13 +1694,13 @@ void VR_AGP_Melee (Ent g_, Ent p)
 		else if (s < pts)
 		{
 			// float pu1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
-			pu1 = qc::VR_Smooth ((s - G->vr_agp_tw) / G->vr_agp_ts);
+			pu1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
 			// pos = VR_Lerp(pback, pout, pu1);
 			pos = pback + ((pout - pback) * pu1);
 			// fw = pfw;
 			fw = pfw;
 			// if(!g.vr_ag_act_hit && pu1 >= 0.55)
-			if ((!E (g_)->vr_ag_act_hit) && (pu1 >= 0.550000012f))
+			if ((!E (g_)->vr_ag_act_hit) && (pu1 >= qvr::meleetell::blowEased))
 			{
 				// g.vr_ag_act_hit = 1;
 				g_.set (&qfields::vr_ag_act_hit, 1.0f);
@@ -1778,10 +1776,10 @@ void VR_AGP_Melee (Ent g_, Ent p)
 				// if(!saw)
 			}
 			const int tellCls = VR_AGP_TellClass (g_);
-			const bool tell = E (g_)->vr_ag_act == qk::VR_AGP_SWING && !QI (saw) && qvr::meleetell::on ();
+			const bool tell = E (g_)->vr_ag_act == qk::VR_AGP_SWING && !QI (saw);
 			if (tell)
 			{
-				qvr::meleetell::chamber (tellCls, w, c); // (meleetell: drawn further back)
+				w = qvr::meleetell::chamberOf (tellCls, w, c); // (meleetell: drawn further back)
 			}
 			if (!QI (saw))
 			{
@@ -1814,13 +1812,15 @@ void VR_AGP_Melee (Ent g_, Ent p)
 			else if (s < tStrike)
 			{
 				// float u1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
-				u1 = qc::VR_Smooth ((s - G->vr_agp_tw) / G->vr_agp_ts);
+				// (meleetell: a swing's strike and follow-through each by its multiplier; the blow at the strike's end)
+				u1 = (s - G->vr_agp_tw) / G->vr_agp_ts;
+				u1 = qc::VR_Smooth (tell ? qvr::meleetell::strikeFrac (u1) : u1);
 				// pos = VR_AGP_Bezier(w, c, e, u1);
 				pos = qc::VR_AGP_Bezier (w, c, e, u1);
 				// fw = normalize(VR_AGP_Bezier(wfw, cfw, efw, u1));
 				fw = qbi::normalize (qc::VR_AGP_Bezier (wfw, cfw, efw, u1));
 				// if(!g.vr_ag_act_hit && u1 >= 0.55 && !saw)
-				t0 = (!E (g_)->vr_ag_act_hit) && (u1 >= 0.550000012f);
+				t0 = (!E (g_)->vr_ag_act_hit) && (u1 >= qvr::meleetell::blowEased);
 				if (t0 && (!saw))
 				{
 					// g.vr_ag_act_hit = 1;
@@ -1949,7 +1949,6 @@ void VR_AGP_Melee (Ent g_, Ent p)
 // vr_armedgrunt_pose.qc:848
 void VR_AGP_MeleeLeft (Ent g_, Ent p)
 {
-	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_MeleeLeft);
 	float t4 = F (87048); // (read before written on a path: the VM's slot)
@@ -1997,7 +1996,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		// vector c = VR_AGP_Mirror(vr_agp_kc);
 		c = qc::VR_AGP_Mirror (G->vr_agp_kc);
 		const int tellCls = VR_AGP_TellClass (g_);
-		qvr::meleetell::chamber (tellCls, w, c); // (meleetell: drawn further back; off: nothing)
+		w = qvr::meleetell::chamberOf (tellCls, w, c); // (meleetell: drawn further back)
 		// vector e = VR_AGP_Mirror(vr_agp_ke);
 		e = qc::VR_AGP_Mirror (G->vr_agp_ke);
 		// vector efw = normalize(VR_AGP_Mirror(vr_agp_kefw));
@@ -2016,7 +2015,7 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		if (s < G->vr_agp_tw)
 		{
 			// float u = VR_Smooth(s / vr_agp_tw);
-			u = qc::VR_Smooth (qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls)); // (off: s / tw)
+			u = qc::VR_Smooth (qvr::meleetell::windFrac (s, G->vr_agp_tw, tellCls)); // (then its hold)
 			// pos = VR_Lerp(ready, w, u);
 			pos = ready + ((w - ready) * u);
 			// fw = VR_AGP_Nlerp(readyFw, wfw, u);
@@ -2026,14 +2025,14 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 		else if (s < tStrike)
 		{
 			// float u1 = VR_Smooth((s - vr_agp_tw) / vr_agp_ts);
-			u1 = qc::VR_Smooth ((s - G->vr_agp_tw) / G->vr_agp_ts);
+			u1 = qc::VR_Smooth (qvr::meleetell::strikeFrac ((s - G->vr_agp_tw) / G->vr_agp_ts));
 			// pos = VR_AGP_Bezier(w, c, e, u1);
 			pos = qc::VR_AGP_Bezier (w, c, e, u1);
 			// fw = normalize(VR_AGP_Bezier(wfw, cfw, efw, u1));
 			fw = qbi::normalize (qc::VR_AGP_Bezier (wfw, cfw, efw, u1));
 			// if(!g.vr_ag_act_hitl && g.vr_ag_act_hit != 2 && u1 >= 0.55)
 			t3 = !E (g_)->vr_ag_act_hitl && E (g_)->vr_ag_act_hit != 2.0f;
-			if (t3 && (u1 >= 0.550000012f))
+			if (t3 && (u1 >= qvr::meleetell::blowEased))
 			{
 				// g.vr_ag_act_hitl = 1;
 				g_.set (&qfields::vr_ag_act_hitl, 1.0f);
@@ -3202,7 +3201,6 @@ void VR_AGP_WriteShorts (glm::vec3 v, float per)
 // vr_armedgrunt_pose.qc:1416
 void VR_AGP_Phase (Ent g_)
 {
-	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Phase);
 	float s, tS, punch, follow, ternary, h, ternary_77506, u, ternary_77508, ternary_77509, t0;
@@ -3253,6 +3251,10 @@ void VR_AGP_Phase (Ent g_)
 	{
 		// float u = (s - vr_agp_tw) / vr_agp_ts;
 		u = (s - G->vr_agp_tw) / G->vr_agp_ts;
+		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
+		{
+			u = qvr::meleetell::strikeFrac (u); // (meleetell: its strike and follow-through each by its multiplier)
+		}
 		// if(!punch)
 		if (!QI (punch))
 		{
@@ -3307,7 +3309,6 @@ void VR_AGP_Phase (Ent g_)
 // vr_armedgrunt_pose.qc:1458
 float VR_AGP_TorsoNow (Ent g_)
 {
-	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TorsoNow);
 	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, ternary, twist, ternary_77525, t0;
@@ -3327,8 +3328,8 @@ float VR_AGP_TorsoNow (Ent g_)
 	// (meleetell: its sideways stance near its enemy, a melee weapon held, the weapon's shoulder back; the engine's
 	// agTorsoNow too; 0 off)
 	float stance = 0.0f;
-	if (qvr::meleetell::on () && qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) > 0.0f && E (g_)->health > 0.0f &&
-	    !E (g_)->vr_ag_tug_pl && (act == 0.0f || act == qk::VR_AGP_SWING))
+	if (qbi::cvar_hget (G->cvarh_vr_agrunt_strike_torso) > 0.0f && E (g_)->health > 0.0f && !E (g_)->vr_ag_tug_pl &&
+	    (act == 0.0f || act == qk::VR_AGP_SWING))
 	{
 		const Ent prop = E (g_)->vr_ag_prop;
 		if (prop && qc::VR_AG_Class (E (prop)->weapon) == 1.0f &&
@@ -3463,10 +3464,7 @@ float VR_AGP_TorsoNow (Ent g_)
 			// f = f * 1.15;
 			f = f * 1.14999998f;
 		}
-		if (qvr::meleetell::on ())
-		{
-			w = w * qvr::meleetell::twist (); // (meleetell: its shoulders turned plainer to the chamber's side)
-		}
+		w = w * qvr::meleetell::twist (); // (meleetell: its shoulders turned plainer to the chamber's side)
 		// if(g.vr_ag_prop2)
 		if (E (g_)->vr_ag_prop2)
 		{
@@ -7386,7 +7384,6 @@ void VR_AGP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Frame);
-	qvr::meleetell::focus (PROG_TO_EDICT (G->self.ofs ())); // (the A/B's answer is this humanoid's)
 	float demo, s, sp, step, ternary, ternary_77504, keep, ternary_77506, ternary_77507, was, t1;
 	int t0;
 	glm::vec3 to;
@@ -7442,7 +7439,7 @@ void VR_AGP_Frame ()
 	F (OFS_RETURN) = qbi::floor ((s * sp) * 10.0f);
 	// (meleetell: a swing's feet planted, its stand frame held, from the act's start to the end of its strike; then on
 	// from there)
-	const bool tellSwing = E (G->self)->vr_ag_act == qk::VR_AGP_SWING && qvr::meleetell::on ();
+	const bool tellSwing = E (G->self)->vr_ag_act == qk::VR_AGP_SWING;
 	if (tellSwing && qvr::meleetell::plant ())
 	{
 		F (OFS_RETURN) = s < G->vr_agp_tw + G->vr_agp_ts ? 0.0f
@@ -7699,28 +7696,6 @@ void VR_AGP_Demo (Ent g_, float c)
 		return;
 	}
 	// if(g.vr_ag_demo_next <= 0 || g.vr_ag_demo_next > time + 4)
-	{
-		// (meleetell's A/B, vr_agrunt_meleetell_ab: every humanoid swings together, the directions in turn)
-		float next = E (g_)->vr_ag_demo_next, kind = -1.0f;
-		if (qvr::meleetell::abDemo (G->time, next, kind))
-		{
-			g_.set (&qfields::vr_ag_demo_next, next);
-			if (kind < 0.0f)
-			{
-				return;
-			}
-			const SelfScope selfScope (g_);
-			game::self ().set (&qfields::vr_ag_demo, 1.0f);
-			qc::VR_AGP_Attack ();
-			if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
-			{
-				game::self ().set (&qfields::vr_ag_act_kind, kind);
-			}
-			game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
-			game::self ().set (&qfields::vr_ag_act_hitl, 1.0f);
-			return;
-		}
-	}
 	t0 = E (g_)->vr_ag_demo_next <= 0.0f;
 	if (!QI (t0))
 	{

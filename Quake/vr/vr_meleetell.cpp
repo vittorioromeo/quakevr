@@ -1,4 +1,4 @@
-// vr_meleetell.cpp -- the armed humanoids' readable melee swing (vr_meleetell.hpp; ROUND28 "meleetell").
+// vr_meleetell.cpp -- the armed humanoids' readable melee swing (vr_meleetell.hpp; ROUND28 "meleetell", "meleeonly").
 
 #include "vr_meleetell.hpp"
 
@@ -6,17 +6,13 @@
 #include "quakedef.h"
 #include "vr_weapon_ids.h"
 #include "vr_testkit.hpp"
-#include "vr_progs.hpp"
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
 #include "strl_fn.h"
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
-#include "Zancle/Math/Sin.hpp"
-#include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Floor.hpp"
-#include "cvars/vr_cvars_agrunt.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
+#include "vr_tunables_api.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -30,22 +26,11 @@ namespace
 constexpr float adHammer = 5.f;
 constexpr float adMace   = 6.f;
 
-// (QC's float literals, as VR_AGP_SwingKeys wrote them: the same values)
+// A missing file's or line's stand-in (with a warning): a plain overhead swing and a middle guard, never a degenerate
+// key (a zero blade).
 // clang-format off
-constexpr Keys swingKeys[4] = {
-    {{0.f, -7.f, 24.f},  {-0.55f, 0.05f, 0.83f},  {16.f, -6.f, 22.f},  {17.f, -3.f, 2.f},  {0.6f, 0.f, -0.8f}},
-    {{1.f, -14.f, 21.f}, {-0.4f, -0.55f, 0.73f},  {17.f, -10.f, 16.f}, {14.f, 7.f, 0.f},   {0.5f, 0.55f, -0.67f}},
-    {{3.f, -17.f, 12.f}, {-0.45f, -0.85f, 0.25f}, {20.f, -6.f, 12.f},  {9.f, 13.f, 10.f},  {0.25f, 0.95f, 0.1f}},
-    {{8.f, 12.f, 6.f},   {0.1f, 0.8f, -0.55f},    {19.f, 2.f, 12.f},   {10.f, -14.f, 20.f}, {0.3f, -0.7f, 0.65f}},
-};
-
-// The natural guards (the right hand; its blade's way): a sword's point forward at the chest (a middle guard), an
-// axe cocked at the shoulder, a hammer up by the shoulder, its head over the hand.
-constexpr Guard guards[3] = {
-    {{9.f, -6.f, 1.f},  {0.8f, 0.25f, 0.55f}},
-    {{4.f, -11.f, 6.f}, {-0.3f, -0.1f, 0.95f}},
-    {{5.f, -9.f, 4.f},  {-0.15f, 0.1f, 0.98f}},
-};
+constexpr Keys  missingKey{{0.f, -7.f, 24.f}, {-0.55f, 0.05f, 0.83f}, {16.f, -6.f, 22.f}, {17.f, -3.f, 2.f}, {0.6f, 0.f, -0.8f}};
+constexpr Guard missingGuard{{9.f, -6.f, 1.f}, {0.8f, 0.25f, 0.55f}};
 // clang-format on
 
 constexpr glm::vec3 shoulderR{0.f, -9.7f, 12.f}; // VR_AGP_SHOULDER_R
@@ -56,32 +41,33 @@ constexpr float     unitM = 0.0381f;             // metres a unit
     return za::clamp(wc, 0, 2);
 }
 
-[[nodiscard]] Set makeBuiltIn()
+[[nodiscard]] Set placeholders()
 {
     Set s{};
     for (int c = 0; c < numClasses; c++)
     {
         for (int k = 0; k < numKinds; k++)
         {
-            s.swing[c][k] = swingKeys[k];
+            s.swing[c][k] = missingKey;
         }
-        s.guard[c] = guards[c];
+        s.guard[c] = missingGuard;
     }
     return s;
 }
 
 // The keys (swingstudio). seat-shared: the server's swings (one game's tuning), as reloads.txt's table.
-const Set builtInSet = makeBuiltIn();
-Set       table      = makeBuiltIn(); // seat-shared: the keys in play (data())
-int       gen        = 0;             // seat-shared: generation()
-Set       savedSet   = makeBuiltIn(); // seat-shared: the keys as last loaded or saved (dirty())
-bool      found      = false;         // seat-shared: fileFound()
-char      pathText[MAX_OSPATH];       // seat-shared: filePath()'s
+Set  table    = placeholders(); // seat-shared: the keys in play (data())
+int  gen      = 0;              // seat-shared: generation()
+Set  savedSet = placeholders(); // seat-shared: the keys as last loaded or saved (saved(), dirty())
+bool found    = false;          // seat-shared: fileFound()
+int  lacking  = 0;              // seat-shared: missing()
+char pathText[MAX_OSPATH];      // seat-shared: filePath()'s
 
+constexpr int         numEntries             = numClasses * (numKinds + 1);
 constexpr const char* classNames[numClasses] = {"sword", "axe", "hammer"};
 constexpr const char* kindNames[numKinds]    = {"overhead", "diagonal", "flat", "rising"};
 
-// The studio's: the forced humanoid and side (force), each humanoid's noted fit (note), by edict number.
+// The studio's: each humanoid's noted fit (note), by edict number.
 constexpr int maxNoted = 256;
 struct Noted
 {
@@ -91,9 +77,10 @@ struct Noted
     int       wc{0};
     bool      has{false};
 };
-int   forcedEnt  = -1; // seat-shared: the Rig Studio's subject (one, flat-only)
-int   forcedWhat = -1; // seat-shared: ... its side
 Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's probe)
+
+double quickUntil = -1.0; // seat-shared: the server's swing (quicken: realtime its pace holds until)
+float  quickBy    = 1.f;  // seat-shared: ... every phase multiplier times this
 
 [[nodiscard]] float byClass(int wc, float sword, float axe, float hammer)
 {
@@ -101,13 +88,15 @@ Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's prob
     return c == classSword ? sword : c == classAxe ? axe : hammer;
 }
 
+// The class's tuned wind-up motion and hold (before the skill), each times its multiplier
 [[nodiscard]] float windup(int wc)
 {
     return za::max(0.01f,
                    byClass(wc,
                            vr_agrunt_tell_windup_sword.value,
                            vr_agrunt_tell_windup_axe.value,
-                           vr_agrunt_tell_windup_hammer.value));
+                           vr_agrunt_tell_windup_hammer.value)) *
+           mul(PhaseWindup);
 }
 
 [[nodiscard]] float hold(int wc)
@@ -116,7 +105,8 @@ Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's prob
                    byClass(wc,
                            vr_agrunt_tell_hold_sword.value,
                            vr_agrunt_tell_hold_axe.value,
-                           vr_agrunt_tell_hold_hammer.value));
+                           vr_agrunt_tell_hold_hammer.value)) *
+           mul(PhaseHold);
 }
 
 [[nodiscard]] float skillScale()
@@ -129,11 +119,24 @@ Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's prob
     return za::clamp(k[s], 0.1f, 5.f);
 }
 
-[[nodiscard]] float smooth(float t) // VR_Smooth
+[[nodiscard]] constexpr float smooth(float t) // VR_Smooth
 {
-    t = za::clamp(t, 0.f, 1.f);
+    t = t < 0.f ? 0.f : t > 1.f ? 1.f : t;
     return t * t * (3.f - 2.f * t);
 }
+
+// The blow's share of the strike's time before the multipliers: VR_Smooth's inverse of blowEased (0.5334)
+[[nodiscard]] constexpr float smoothInverse(float y)
+{
+    float lo = 0.f, hi = 1.f;
+    for (int i = 0; i < 40; i++)
+    {
+        const float m             = (lo + hi) * 0.5f;
+        (smooth(m) < y ? lo : hi) = m;
+    }
+    return (lo + hi) * 0.5f;
+}
+constexpr float blowShareValue = smoothInverse(blowEased);
 
 [[nodiscard]] glm::vec3 bezier(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, float u)
 {
@@ -145,8 +148,8 @@ Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's prob
 // w -> c -> e, its blade on wfw -> cfw -> efw, both eased by VR_Smooth; the tip `reach` units out along the blade.
 [[nodiscard]] float tipPeak(int wc, float kind, float reach)
 {
-    Keys k = keys(wc, kind);
-    chamber(wc, k.w, k.c);
+    Keys k              = keys(wc, kind);
+    k.w                 = chamberOf(wc, k.w, k.c);
     const glm::vec3 wfw = glm::normalize(k.wfw), efw = glm::normalize(k.efw);
     const glm::vec3 cfw = glm::normalize(k.c - shoulderR) * 2.f;
     constexpr int   n   = 48;
@@ -162,131 +165,57 @@ Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's prob
     return most;
 }
 
+// The strike's length before its multipliers: the class's least, longer for the tip cap
+[[nodiscard]] float strikeBase(int wc, float kind)
+{
+    const float reach = za::max(0.f,
+                                byClass(wc,
+                                        vr_agrunt_tell_reach_sword.value,
+                                        vr_agrunt_tell_reach_axe.value,
+                                        vr_agrunt_tell_reach_hammer.value));
+    const float cap   = byClass(wc,
+                                vr_agrunt_tell_tipcap_sword.value,
+                                vr_agrunt_tell_tipcap_axe.value,
+                                vr_agrunt_tell_tipcap_hammer.value);
+    const float least = za::max(0.03f,
+                                byClass(wc,
+                                        vr_agrunt_tell_strike_sword.value,
+                                        vr_agrunt_tell_strike_axe.value,
+                                        vr_agrunt_tell_strike_hammer.value));
+    return cap > 0.f
+               ? za::max(least, tipPeak(wc, kind, reach) * za::max(0.1f, vr_agrunt_tell_tipcap_est.value) * unitM / cap)
+               : least;
+}
+
+// The blow's share of the scaled strike's time
+[[nodiscard]] float blowTimeShare()
+{
+    const float a = blowShareValue * mul(PhaseStrike), b = (1.f - blowShareValue) * mul(PhaseFollow);
+    return a / (a + b);
+}
+
 } // namespace
 
-namespace
+float mul(int phase)
 {
-double pinnedUntil = -1.0; // seat-shared: the server's swing (holdOld: realtime the old swing is held until)
-// The A/B comparison (vr_agrunt_meleetell_ab): each humanoid's side, by edict number (0 not yet seen, 1 OLD, 2 NEW).
-// seat-shared: the server's humanoids.
-constexpr int maxAb = 4096;
-signed char   abSide[maxAb]{}; // seat-shared: the server's humanoids
-double        abStamp  = -1.0; // seat-shared: sv.qcvm.time last seen (a new map clears the sides)
-int           focusEnt = -1;   // seat-shared: the humanoid the pose or timing now asks about (focus)
-
-[[nodiscard]] float abPeriod()
-{
-    // (slowed with the swings themselves: Enemy Melee Speed, so a slowed swing still fits in its slot)
-    return za::max(1.f, vr_agrunt_tell_ab_period.value) / za::clamp(vr_agrunt_melee_speed.value, 0.1f, 1.f);
+    const Tunable* t[NumPhaseMuls] = {&vr_agrunt_tell_mul_windup,
+                                      &vr_agrunt_tell_mul_hold,
+                                      &vr_agrunt_tell_mul_strike,
+                                      &vr_agrunt_tell_mul_follow,
+                                      &vr_agrunt_tell_mul_recover};
+    const float    q               = realtime < quickUntil && realtime > quickUntil - 1.0 ? quickBy : 1.f;
+    return za::clamp(t[za::clamp(phase, 0, NumPhaseMuls - 1)]->value * q, mulLeast, mulMost);
 }
 
-// The A/B's answer for edict `n` (-1: no A/B, the cvar's; 0 OLD; 1 NEW).
-[[nodiscard]] int abFor(int n)
+void quicken(float k)
 {
-    const int mode = static_cast<int>(vr_agrunt_meleetell_ab.value);
-    if (mode <= 0 || !sv.active || n < 1 || n >= maxAb || n >= sv.qcvm.num_edicts)
-    {
-        return -1;
-    }
-    if (sv.qcvm.time < abStamp)
-    {
-        for (signed char& s : abSide)
-        {
-            s = 0;
-        }
-    }
-    abStamp = sv.qcvm.time;
-    if (mode == 2) // (one after another: every humanoid OLD then NEW, by its act's slot)
-    {
-        edict_t*    e    = EDICT_NUM(n);
-        const auto& f    = progs::fields();
-        const float act  = f.vr_ag_act >= 0 ? progs::fieldFloat(e, f.vr_ag_act) : 0.f;
-        const float at   = act != 0.f ? progs::fieldFloatOr(e, f.vr_ag_act_at, 0.f) : static_cast<float>(sv.qcvm.time);
-        const int   slot = static_cast<int>(at / abPeriod() + 0.001f);
-        return slot & 1;
-    }
-    if (abSide[n] == 0) // (side by side: OLD on the player's left, NEW on the right, as first seen)
-    {
-        const edict_t* pl = progs::localPlayer();
-        const edict_t* e  = EDICT_NUM(n);
-        if (!pl)
-        {
-            return -1;
-        }
-        const float     yaw = pl->v.v_angle[1] * (3.14159265f / 180.f);
-        const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
-        const glm::vec3 d{e->v.origin[0] - pl->v.origin[0], e->v.origin[1] - pl->v.origin[1], 0.f};
-        abSide[n] = glm::dot(d, left) > 0.f ? 1 : 2;
-    }
-    return abSide[n] == 2 ? 1 : 0;
-}
-} // namespace
-
-void focus(const edict_t* e)
-{
-    focusEnt = (e && sv.active) ? NUM_FOR_EDICT(const_cast<edict_t*>(e)) : -1;
+    quickUntil = realtime + 0.3;
+    quickBy    = k;
 }
 
-int abState(int n)
+float blowShare()
 {
-    return abFor(n);
-}
-
-bool abDemo(float time, float& next, float& kind)
-{
-    if (vr_agrunt_meleetell_ab.value <= 0.f)
-    {
-        return false;
-    }
-    const float p    = abPeriod();
-    const float slot = za::floor(time / p + 0.001f);
-    // (not yet set, set for another period, or a slot missed while its humanoid still swung: the next slot, in step)
-    if (next <= 0.f || next > time + p + 1.f || time > next + 0.1f)
-    {
-        next = (slot + 1.f) * p;
-        kind = -1.f;
-        return true;
-    }
-    if (time < next)
-    {
-        kind = -1.f;
-        return true;
-    }
-    next = (slot + 1.f) * p;
-    // (the directions in turn: overhead, diagonal, flat, rising; one after another: each twice, OLD then NEW)
-    const int s = static_cast<int>(slot);
-    kind        = static_cast<float>((vr_agrunt_meleetell_ab.value >= 2.f ? s / 2 : s) & 3);
-    return true;
-}
-
-bool on()
-{
-    if (realtime < pinnedUntil && realtime > pinnedUntil - 1.0)
-    {
-        return false;
-    }
-    if (focusEnt >= 0 && focusEnt == forcedEnt && forcedWhat >= 0)
-    {
-        return forcedWhat == 1; // (the Rig Studio's Play OLD / NEW)
-    }
-    const int ab = abFor(focusEnt);
-    return ab >= 0 ? ab == 1 : vr_agrunt_meleetell.value != 0.f;
-}
-
-void holdOld()
-{
-    pinnedUntil = realtime + 0.3;
-}
-
-void force(int edictNum, int side)
-{
-    forcedEnt  = side >= 0 ? edictNum : -1;
-    forcedWhat = side >= 0 ? (side != 0 ? 1 : 0) : -1;
-}
-
-int forcedSide(int edictNum)
-{
-    return edictNum >= 0 && edictNum == forcedEnt ? forcedWhat : -1;
+    return blowShareValue;
 }
 
 void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand)
@@ -319,18 +248,17 @@ int kindIndex(float kind)
 
 const Keys& keys(int wc, float kind)
 {
-    const int k = kindIndex(kind);
-    return on() ? table.swing[clampClass(wc)][k] : swingKeys[k];
-}
-
-const Set& builtIn()
-{
-    return builtInSet;
+    return table.swing[clampClass(wc)][kindIndex(kind)];
 }
 
 Set& data()
 {
     return table;
+}
+
+const Set& saved()
+{
+    return savedSet;
 }
 
 void touched()
@@ -351,6 +279,11 @@ bool dirty()
 bool fileFound()
 {
     return found;
+}
+
+int missing()
+{
+    return lacking;
 }
 
 const char* className(int wc)
@@ -394,12 +327,11 @@ za::String fileText(const Set& s)
 {
     za::String out;
     out +=
-        "// quakevr/data/meleetell_keys.txt -- the armed humanoids' readable swing (vr_agrunt_meleetell's NEW; ROUND28\n"
-        "// \"meleetell\", \"swingstudio\"): per weapon class (sword, axe, hammer) its guard and, per direction, the\n"
-        "// wind-up key and its blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the\n"
-        "// strike's arc point, its end and blade. Local frames: x forward, y left, z up (units, the humanoid's own).\n"
-        "// Written by the Rig Studio (Pose Studio Data > Swing Keys; vr_meleetell_keys save). A missing line: the\n"
-        "// built-in keys (vr_meleetell.cpp). OLD (vr_agrunt_meleetell 0) never reads this file.\n";
+        "// quakevr/data/meleetell_keys.txt -- the armed humanoids' swing keys (ROUND28 \"meleetell\", \"swingstudio\",\n"
+        "// \"meleeonly\"): per weapon class (sword, axe, hammer) its guard and, per direction, the wind-up key and its\n"
+        "// blade (the chamber is it drawn vr_agrunt_tell_chamber further back from the arc), the strike's arc point, its\n"
+        "// end and blade. Local frames: x forward, y left, z up (units, the humanoid's own). Written by the Rig Studio\n"
+        "// (Pose Studio Data > Swing Keys; vr_meleetell_keys save). Shipped: a missing file or line is an error.\n";
     const auto v = [&](const char* name, const glm::vec3& x)
     { strings::appendf(out, "  %s %g %g %g", name, x.x, x.y, x.z); };
     for (int c = 0; c < numClasses; c++)
@@ -423,7 +355,7 @@ za::String fileText(const Set& s)
     return out;
 }
 
-void parse(const char* text, Set& into)
+int parse(const char* text, Set& into)
 {
     const auto index = [](za::StringView w, const char* const* names, int n)
     {
@@ -436,6 +368,8 @@ void parse(const char* text, Set& into)
         }
         return -1;
     };
+    bool seen[numEntries]{};
+    int  count = 0;
     files::forLines(za::StringView{text},
                     [&](za::StringView line)
     {
@@ -500,17 +434,32 @@ void parse(const char* text, Set& into)
         {
             into.guard[c] = g;
         }
+        const int entry = c * (numKinds + 1) + (isSwing ? k : numKinds);
+        count += seen[entry] ? 0 : 1;
+        seen[entry] = true;
     });
+    return count;
 }
 
 bool load()
 {
-    table = builtInSet;
+    table = placeholders();
     za::String text;
-    found = files::readText(filePath(), text);
-    if (found)
+    found   = files::readText(filePath(), text);
+    lacking = numEntries - (found ? parse(text.cStr(), table) : 0);
+    if (!found)
     {
-        parse(text.cStr(), table);
+        Con_Warning(
+            "meleetell: %s not found (it ships with the game): the armed humanoids' swings use a plain "
+            "placeholder key\n",
+            filePath());
+    }
+    else if (lacking > 0)
+    {
+        Con_Warning("meleetell: %s lacks %d of its %d swing and guard lines: a plain placeholder in their place\n",
+                    filePath(),
+                    lacking,
+                    numEntries);
     }
     gen++;
     savedSet = table;
@@ -532,6 +481,7 @@ bool save()
     {
         savedSet = table;
         found    = true;
+        lacking  = 0;
     }
     return ok;
 }
@@ -549,48 +499,38 @@ int weaponClass(bool heavy, float wid, float swordKind)
 
 void swingTimes(int wc, float kind, float& tw, float& ts, float& tr)
 {
-    if (!on())
-    {
-        return;
-    }
-    tw                = (windup(wc) + hold(wc)) * skillScale();
-    const float reach = za::max(0.f,
-                                byClass(wc,
-                                        vr_agrunt_tell_reach_sword.value,
-                                        vr_agrunt_tell_reach_axe.value,
-                                        vr_agrunt_tell_reach_hammer.value));
-    const float cap   = byClass(wc,
-                                vr_agrunt_tell_tipcap_sword.value,
-                                vr_agrunt_tell_tipcap_axe.value,
-                                vr_agrunt_tell_tipcap_hammer.value);
-    const float least = za::max(0.03f,
-                                byClass(wc,
-                                        vr_agrunt_tell_strike_sword.value,
-                                        vr_agrunt_tell_strike_axe.value,
-                                        vr_agrunt_tell_strike_hammer.value));
-    ts = cap > 0.f
-             ? za::max(least, tipPeak(wc, kind, reach) * za::max(0.1f, vr_agrunt_tell_tipcap_est.value) * unitM / cap)
-             : least;
-    (void)tr; // (the recovery as before)
+    tw               = (windup(wc) + hold(wc)) * skillScale();
+    const float base = strikeBase(wc, kind);
+    const float ms = mul(PhaseStrike), mf = mul(PhaseFollow);
+    // (equal multipliers: the strike scaled as one, exactly; else its two parts each by its own)
+    ts = ms == mf ? base * ms : base * (blowShareValue * ms + (1.f - blowShareValue) * mf);
+    tr = tr * mul(PhaseRecover);
 }
 
 float windFrac(float s, float tw, int wc)
 {
-    if (!on())
-    {
-        return s / tw;
-    }
     const float share = windup(wc) / (windup(wc) + hold(wc));
     return za::min(1.f, s / za::max(0.001f, tw * share));
 }
 
-void chamber(int wc, glm::vec3& w, const glm::vec3& c)
+float strikeFrac(float x)
 {
-    if (!on())
+    if (mul(PhaseStrike) == mul(PhaseFollow))
     {
-        return;
+        return x;
     }
-    w = chamberOf(wc, w, c);
+    const float a = blowTimeShare(), h = blowShareValue;
+    return x < a ? x * (h / a) : h + (x - a) * ((1.f - h) / (1.f - a));
+}
+
+float strikeTime(float progress)
+{
+    if (mul(PhaseStrike) == mul(PhaseFollow))
+    {
+        return progress;
+    }
+    const float a = blowTimeShare(), h = blowShareValue;
+    return progress < h ? progress * (a / h) : a + (progress - h) * ((1.f - a) / (1.f - h));
 }
 
 glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c)
@@ -611,10 +551,6 @@ glm::vec3 unchamber(int wc, const glm::vec3& held, const glm::vec3& c)
 
 void guard(int wc, glm::vec3& ready, glm::vec3& readyFw)
 {
-    if (!on())
-    {
-        return;
-    }
     const Guard& g    = table.guard[clampClass(wc)];
     const float  k    = za::clamp(byClass(wc,
                                           vr_agrunt_tell_guard_sword.value,
@@ -629,15 +565,11 @@ void guard(int wc, glm::vec3& ready, glm::vec3& readyFw)
 
 float twist()
 {
-    return on() ? vr_agrunt_tell_twist.value : 1.f;
+    return vr_agrunt_tell_twist.value;
 }
 
 float stanceYaw(float rdy, float dist)
 {
-    if (!on())
-    {
-        return 0.f;
-    }
     const float nearU = vr_agrunt_tell_stance_near.value, farU = vr_agrunt_tell_stance_far.value;
     const float k = farU > nearU ? smooth((farU - dist) / (farU - nearU)) : (dist <= nearU ? 1.f : 0.f);
     return vr_agrunt_tell_stance_yaw.value * k * za::clamp(rdy, 0.f, 1.f);
@@ -645,12 +577,12 @@ float stanceYaw(float rdy, float dist)
 
 bool plant()
 {
-    return on() && vr_agrunt_tell_plant.value != 0.f;
+    return vr_agrunt_tell_plant.value != 0.f;
 }
 
 float step()
 {
-    return on() ? za::max(0.f, vr_agrunt_tell_step.value) : 0.f;
+    return za::max(0.f, vr_agrunt_tell_step.value);
 }
 
 float stepAt(float s, float tw, int wc)
@@ -670,107 +602,169 @@ struct Check
     }
 };
 
-[[nodiscard]] bool same(const glm::vec3& a, const glm::vec3& b)
+void setTun(const Tunable& t, float v) // (a development build's live value; the test's pins)
 {
-    return a.x == b.x && a.y == b.y && a.z == b.z;
+    tunableSet(tunableIndex(t.name), va("%g", static_cast<double>(v)));
 }
 
-// The old swing's numbers (VR_AGP_SwingKeys, VR_AGP_Times, VR_AGP_READY before meleetell), checked against with it off.
-// clang-format off
-constexpr Keys oldKeys[4] = {
-    {{0, -7, 24},  {-0.55f, 0.05f, 0.83f},  {16, -6, 22},  {17, -3, 2},   {0.6f, 0, -0.8f}},
-    {{1, -14, 21}, {-0.4f, -0.55f, 0.73f},  {17, -10, 16}, {14, 7, 0},    {0.5f, 0.55f, -0.67f}},
-    {{3, -17, 12}, {-0.45f, -0.85f, 0.25f}, {20, -6, 12},  {9, 13, 10},   {0.25f, 0.95f, 0.1f}},
-    {{8, 12, 6},   {0.1f, 0.8f, -0.55f},    {19, 2, 12},   {10, -14, 20}, {0.3f, -0.7f, 0.65f}},
-};
-// clang-format on
+[[nodiscard]] bool near(float a, float b, float tol = 1e-4f)
+{
+    return za::fabs(a - b) <= tol * za::max(1.f, za::fabs(b));
+}
 
-// vr_meleetell_selftest: off, every helper leaves the old swing exactly; on, the times, the hold, the chamber, the
-// guards, the stance, the step and the difficulty as tuned.
+// A swing's five phases' lengths as the pose sees them: the wind-up's motion (where windFrac reaches 1) and hold, the
+// strike to the blow (where the eased strike reaches blowEased) and the follow-through, the recovery.
+struct Lengths
+{
+    float l[NumPhaseMuls];
+};
+[[nodiscard]] Lengths lengthsOf(int wc, float kind)
+{
+    float tw = 0.f, ts = 0.f, tr = 0.3f;
+    swingTimes(wc, kind, tw, ts, tr);
+    float lo = 0.f, hi = tw;
+    for (int i = 0; i < 40; i++)
+    {
+        const float m                         = (lo + hi) * 0.5f;
+        (windFrac(m, tw, wc) < 1.f ? lo : hi) = m;
+    }
+    const float motion = hi;
+    lo = 0.f, hi = 1.f;
+    for (int i = 0; i < 40; i++)
+    {
+        const float m                                 = (lo + hi) * 0.5f;
+        (smooth(strikeFrac(m)) < blowEased ? lo : hi) = m;
+    }
+    const float blow = hi * ts;
+    return {{motion, tw - motion, blow, ts - blow, tr}};
+}
+
+// vr_meleetell_selftest: the times, the phase multipliers (1: the tuned swing exactly; each at 0.5 and 2 its own phase
+// alone that much longer, the blow moved with it, clamped to 0.25..4), the hold, the chamber, the guards, the stance,
+// the step and the difficulty as tuned.
 void selftest_f()
 {
-    Check       ck;
-    const float wasOn = vr_agrunt_meleetell.value, wasSkill = skill.value;
-    Cvar_SetValueQuick(&vr_agrunt_meleetell, 0.f);
+    Check          ck;
+    const float    wasSkill           = skill.value;
+    const Tunable* muls[NumPhaseMuls] = {&vr_agrunt_tell_mul_windup,
+                                         &vr_agrunt_tell_mul_hold,
+                                         &vr_agrunt_tell_mul_strike,
+                                         &vr_agrunt_tell_mul_follow,
+                                         &vr_agrunt_tell_mul_recover};
+    float          wasMul[NumPhaseMuls];
+    for (int p = 0; p < NumPhaseMuls; p++)
     {
-        // (the data file's keys edited: OLD still the old table, every class)
-        const Set kept = table;
-        for (int c = 0; c < numClasses; c++)
-        {
-            for (int k = 0; k < numKinds; k++)
-            {
-                table.swing[c][k].w.z += 5.f;
-                table.swing[c][k].e.x -= 3.f;
-            }
-        }
-        for (int c = 0; c < numClasses; c++)
-        {
-            for (int k = 0; k < 4; k++)
-            {
-                const Keys& a = keys(c, static_cast<float>(k));
-                ck(same(a.w, oldKeys[k].w) && same(a.wfw, oldKeys[k].wfw) && same(a.c, oldKeys[k].c) &&
-                       same(a.e, oldKeys[k].e) && same(a.efw, oldKeys[k].efw),
-                   "off: the keys are the old ones (the file's edited)");
-            }
-        }
-        table = kept;
+        wasMul[p] = muls[p]->value;
+        setTun(*muls[p], 1.f);
     }
-    ck(&keys(0, 7.f) == &keys(0, 3.f), "off: any other kind is the rising one (as QC)");
+    Cvar_SetValueQuick(&skill, 1.f);
+    constexpr const char* phaseNames[NumPhaseMuls] = {"wind-up", "hold", "strike", "follow-through", "recovery"};
+
+    // The multipliers at 1: the tuned swing exactly (the times as their tunables give them, the progress unscaled)
     for (int c = 0; c < 3; c++)
     {
+        const float rawW = byClass(c,
+                                   vr_agrunt_tell_windup_sword.value,
+                                   vr_agrunt_tell_windup_axe.value,
+                                   vr_agrunt_tell_windup_hammer.value);
+        const float rawH = byClass(c,
+                                   vr_agrunt_tell_hold_sword.value,
+                                   vr_agrunt_tell_hold_axe.value,
+                                   vr_agrunt_tell_hold_hammer.value);
         for (int k = 0; k < 4; k++)
         {
-            float tw = 0.28f, ts = 0.15f, tr = 0.3f;
+            float tw = 0.f, ts = 0.f, tr = 0.3f;
             swingTimes(c, static_cast<float>(k), tw, ts, tr);
-            ck(tw == 0.28f && ts == 0.15f && tr == 0.3f, "off: the light swing's times unchanged");
-            float hw = 0.36f, hs = 0.18f, hr = 0.36f;
-            swingTimes(c, static_cast<float>(k), hw, hs, hr);
-            ck(hw == 0.36f && hs == 0.18f && hr == 0.36f, "off: the heavy swing's times unchanged");
+            ck(tw == (rawW + rawH) * skillScale() && ts == strikeBase(c, static_cast<float>(k)) && tr == 0.3f,
+               "x1: the times the tunables' exactly");
         }
         bool exact = true;
-        for (float s = 0.f; s < 0.36f; s += 0.0137f)
+        for (float x = 0.f; x <= 1.f; x += 0.0137f)
         {
-            exact = exact && windFrac(s, 0.28f, c) == s / 0.28f && windFrac(s, 0.36f, c) == s / 0.36f;
+            exact = exact && strikeFrac(x) == x && strikeTime(x) == x &&
+                    windFrac(x, 0.56f, c) == za::min(1.f, x / za::max(0.001f, 0.56f * (rawW / (rawW + rawH))));
         }
-        ck(exact, "off: the wind-up's progress is s / tw exactly");
-        glm::vec3       w = oldKeys[1].w, r{10.f, -7.f, 4.f}, rf = glm::normalize(glm::vec3{0.3f, 0.1f, 0.95f});
-        const glm::vec3 rf0 = rf;
-        chamber(c, w, oldKeys[1].c);
-        guard(c, r, rf);
-        ck(same(w, oldKeys[1].w) && same(r, {10.f, -7.f, 4.f}) && same(rf, rf0), "off: the chamber and guard unchanged");
-        ck(stepAt(0.2f, 0.28f, c) == 0.f, "off: no step of its own");
+        ck(exact, "x1: the wind-up's and the strike's progress unscaled");
     }
-    ck(twist() == 1.f && stanceYaw(1.f, 10.f) == 0.f && !plant() && step() == 0.f, "off: no twist, stance or plant");
+    ck(&keys(0, 7.f) == &keys(0, 3.f), "any other kind is the rising one (as QC)");
 
-    Cvar_SetValueQuick(&vr_agrunt_meleetell, 1.f);
-    Cvar_SetValueQuick(&skill, 1.f);
+    // Each multiplier at 0.5 and 2: its own phase alone that much longer
+    for (int c = 0; c < 3; c++)
+    {
+        for (int k = 0; k < 4; k += 3)
+        {
+            const Lengths base = lengthsOf(c, static_cast<float>(k));
+            for (int p = 0; p < NumPhaseMuls; p++)
+            {
+                for (const float m : {0.5f, 2.f})
+                {
+                    setTun(*muls[p], m);
+                    const Lengths got = lengthsOf(c, static_cast<float>(k));
+                    setTun(*muls[p], 1.f);
+                    bool ok = true;
+                    for (int q = 0; q < NumPhaseMuls; q++)
+                    {
+                        ok = ok && near(got.l[q], base.l[q] * (q == p ? m : 1.f), 2e-4f);
+                    }
+                    ck(ok,
+                       va("x%.1f %s: only its phase scaled (class %d kind %d: %.3f -> %.3f s)",
+                          m,
+                          phaseNames[p],
+                          c,
+                          k,
+                          base.l[p],
+                          got.l[p]));
+                }
+            }
+        }
+    }
+    // The blow lands at the scaled strike's time (where the pose's eased strike reaches 0.55), and the inverse holds
+    {
+        setTun(vr_agrunt_tell_mul_strike, 2.f);
+        setTun(vr_agrunt_tell_mul_follow, 0.5f);
+        float tw = 0.f, ts = 0.f, tr = 0.3f;
+        swingTimes(0, 0.f, tw, ts, tr);
+        const float base   = strikeBase(0, 0.f);
+        const float blowAt = tw + strikeTime(blowShare()) * ts;
+        ck(near(blowAt - tw, base * blowShare() * 2.f, 1e-4f) &&
+               near(ts - (blowAt - tw), base * (1.f - blowShare()) * 0.5f, 1e-4f),
+           va("strike x2, follow-through x0.5: the blow at %.3f s into the strike (%.3f unscaled)",
+              blowAt - tw,
+              base * blowShare()));
+        ck(smooth(strikeFrac((blowAt - tw) / ts + 1e-4f)) >= blowEased &&
+               smooth(strikeFrac((blowAt - tw) / ts - 1e-4f)) < blowEased,
+           "the pose's blow there");
+        bool inv = true;
+        for (float x = 0.f; x <= 1.f; x += 0.05f)
+        {
+            inv = inv && za::fabs(strikeFrac(strikeTime(x)) - x) < 1e-5f;
+        }
+        ck(inv && strikeFrac(0.f) == 0.f && za::fabs(strikeFrac(1.f) - 1.f) < 1e-5f, "strikeTime is strikeFrac's inverse");
+        setTun(vr_agrunt_tell_mul_strike, 10.f);
+        setTun(vr_agrunt_tell_mul_follow, 0.01f);
+        ck(mul(PhaseStrike) == mulMost && mul(PhaseFollow) == mulLeast, "clamped to 0.25..4");
+        setTun(vr_agrunt_tell_mul_strike, 1.f);
+        setTun(vr_agrunt_tell_mul_follow, 1.f);
+    }
+
     for (int c = 0; c < 3; c++)
     {
         float tw = 0.28f, ts = 0.15f, tr = 0.3f;
         swingTimes(c, 2.f, tw, ts, tr);
-        const float wantTw = (windup(c) + hold(c)) * skillScale();
-        ck(za::fabs(tw - wantTw) < 1e-5f, "on: the wind-up is the class's wind-up and hold");
-        ck(ts >= byClass(c,
-                         vr_agrunt_tell_strike_sword.value,
-                         vr_agrunt_tell_strike_axe.value,
-                         vr_agrunt_tell_strike_hammer.value) -
-                       1e-6f &&
-               ts < 2.f && tr == 0.3f,
-           "on: the strike at least its least, the recovery as before");
         const float motion = tw * windup(c) / (windup(c) + hold(c));
         ck(windFrac(motion * 0.5f, tw, c) > 0.45f && windFrac(motion * 0.5f, tw, c) < 0.55f,
-           "on: half way through the motion at half its time");
-        ck(windFrac(motion + 0.001f, tw, c) == 1.f && windFrac(tw - 0.001f, tw, c) == 1.f, "on: held at the chamber");
-        glm::vec3 w = oldKeys[1].w;
-        chamber(c, w, oldKeys[1].c);
-        ck(glm::length(w - oldKeys[1].c) > glm::length(oldKeys[1].w - oldKeys[1].c) + 0.5f * vr_agrunt_tell_chamber.value,
-           "on: the chamber drawn further back");
+           "half way through the motion at half its time");
+        ck(windFrac(motion + 0.001f, tw, c) == 1.f && windFrac(tw - 0.001f, tw, c) == 1.f, "held at the chamber");
+        const Keys&     k1 = keys(c, 1.f);
+        const glm::vec3 w  = chamberOf(c, k1.w, k1.c);
+        ck(glm::length(w - k1.c) > glm::length(k1.w - k1.c) + 0.5f * vr_agrunt_tell_chamber.value,
+           "the chamber drawn further back");
         glm::vec3 r{10.f, -7.f, 4.f}, rf = glm::normalize(glm::vec3{0.3f, 0.1f, 0.95f});
         guard(c, r, rf);
         ck(glm::length(r - table.guard[c].at) < 0.01f ||
                byClass(c, vr_agrunt_tell_guard_sword.value, vr_agrunt_tell_guard_axe.value, vr_agrunt_tell_guard_hammer.value) <
                    1.f,
-           "on: the class's guard");
+           "the class's guard");
         // (the tip's estimated peak within its cap: the strike long enough)
         for (int k = 0; k < 4; k++)
         {
@@ -785,7 +779,7 @@ void selftest_f()
                                         vr_agrunt_tell_tipcap_axe.value,
                                         vr_agrunt_tell_tipcap_hammer.value);
             const float est = tipPeak(c, static_cast<float>(k), reach) * vr_agrunt_tell_tipcap_est.value * unitM / ts2;
-            ck(cap <= 0.f || est <= cap * 1.001f, "on: the estimated tip within its cap");
+            ck(cap <= 0.f || est <= cap * 1.001f, "the estimated tip within its cap");
             Con_Printf("meleetell_selftest: class %d kind %d: wind-up %.3f s, strike %.3f s, tip est %.1f m/s\n",
                        c,
                        k,
@@ -796,54 +790,32 @@ void selftest_f()
     }
     ck(stanceYaw(1.f, 10.f) == vr_agrunt_tell_stance_yaw.value && stanceYaw(1.f, 5000.f) == 0.f &&
            stanceYaw(0.f, 10.f) == 0.f,
-       "on: the stance near, none far or out of guard");
-    ck(za::fabs(stepAt(0.29f, 0.29f, 0) - step()) < 1e-4f && stepAt(0.f, 0.29f, 0) == 0.f, "on: one step over the wind-up");
+       "the stance near, none far or out of guard");
+    ck(za::fabs(stepAt(0.29f, 0.29f, 0) - step()) < 1e-4f && stepAt(0.f, 0.29f, 0) == 0.f, "one step over the wind-up");
     float twN = 0.f, tsN = 0.f, trN = 0.f, twX = 0.f, tsX = 0.f, trX = 0.f;
     swingTimes(0, 1.f, twN, tsN, trN);
     Cvar_SetValueQuick(&skill, 3.f);
     swingTimes(0, 1.f, twX, tsX, trX);
-    ck(twX == twN * skillScale() / za::clamp(vr_agrunt_tell_skill_normal.value, 0.1f, 5.f) ||
-           za::fabs(twX - twN * vr_agrunt_tell_skill_nightmare.value / vr_agrunt_tell_skill_normal.value) < 1e-4f,
-       "on: Nightmare's wind-up by its scale");
+    ck(za::fabs(twX - twN * vr_agrunt_tell_skill_nightmare.value / vr_agrunt_tell_skill_normal.value) < 1e-4f,
+       "Nightmare's wind-up by its scale");
     Con_Printf("meleetell_selftest: sword wind-up %.3f s on Normal, %.3f s on Nightmare\n", twN, twX);
     Cvar_SetValueQuick(&skill, wasSkill);
-    Cvar_SetValueQuick(&vr_agrunt_meleetell, wasOn);
-
-    // The A/B's synced demo (vr_agrunt_meleetell_ab): off, no say; on, every humanoid on the period's slots, the
-    // directions in turn (one after another: each twice), a missed slot skipped (never a swing out of step).
+    for (int p = 0; p < NumPhaseMuls; p++)
     {
-        const float wasAb = vr_agrunt_meleetell_ab.value, wasSpeed = vr_agrunt_melee_speed.value;
-        const float p = vr_agrunt_tell_ab_period.value;
-        Cvar_SetValueQuick(&vr_agrunt_melee_speed, 1.f);
-        float next = 0.f, kind = 0.f;
-        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 0.f);
-        ck(!abDemo(p * 0.5f, next, kind), "ab off: the demo's own timing");
-        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 1.f);
-        ck(abDemo(p * 0.5f, next, kind) && kind < 0.f && za::fabs(next - p) < 0.01f, "ab: first swing at the next slot");
-        ck(abDemo(p * 0.9f, next, kind) && kind < 0.f, "ab: none before the slot");
-        ck(abDemo(p * 1.02f, next, kind) && kind == 1.f && za::fabs(next - 2.f * p) < 0.01f, "ab: slot 1 swings kind 1");
-        ck(abDemo(p * 2.f + 0.5f, next, kind) && kind < 0.f && za::fabs(next - 3.f * p) < 0.01f,
-           "ab: a missed slot skipped, in step");
-        ck(abDemo(p * 3.f + 0.01f, next, kind) && kind == 3.f, "ab: slot 3 swings kind 3");
-        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 2.f);
-        next = 3.f * p;
-        ck(abDemo(p * 3.f + 0.01f, next, kind) && kind == 1.f, "ab one after another: slots 2, 3 the same kind");
-        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, wasAb);
-        Cvar_SetValueQuick(&vr_agrunt_melee_speed, wasSpeed);
+        setTun(*muls[p], wasMul[p]);
     }
     ck.t.verdict("meleetell_selftest");
 }
 
-// vr_meleetell_keys [load | save | print | check]: the swing keys' data file (quakevr/data/meleetell_keys.txt). check
-// (swingstudio): the built-ins are the old table for every class, the shipped file loaded is the built-ins bit for bit
-// (nothing changes in play), its text read back is the same, a load after an edit puts the file's keys back, and OLD
-// never reads it. Ends `meleetell_keys: N passed, M failed`.
+// vr_meleetell_keys [load | save | print | check]: the swing keys' data file (quakevr/data/meleetell_keys.txt). check:
+// the shipped file found with every swing and guard line, its text read back the same, an edited set's too, dirty after
+// an edit, and a load puts the file's keys back. Ends `meleetell_keys: N passed, M failed`.
 void keys_f()
 {
     const char* what = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
     if (!q_strcasecmp(what, "load"))
     {
-        Con_Printf("meleetell_keys: %s %s\n", load() ? "loaded" : "no file (the built-in keys):", filePath());
+        Con_Printf("meleetell_keys: %s %s\n", load() ? "loaded" : "no file (placeholders):", filePath());
         return;
     }
     if (!q_strcasecmp(what, "save"))
@@ -860,45 +832,48 @@ void keys_f()
     {
         Con_Printf("vr_meleetell_keys load | save | print | check  (%s; %s%s)\n",
                    filePath(),
-                   found ? "loaded" : "not found: the built-ins",
+                   found ? (lacking > 0 ? "loaded, lines missing" : "loaded") : "NOT FOUND: placeholders",
                    dirty() ? ", edited" : "");
         return;
     }
     testkit::Tally t;
     const char*    name = "meleetell_keys";
-    bool           old  = true;
-    for (int c = 0; c < numClasses; c++)
-    {
-        for (int k = 0; k < numKinds; k++)
-        {
-            const Keys& a = builtInSet.swing[c][k];
-            old           = old && same(a.w, oldKeys[k].w) && same(a.wfw, oldKeys[k].wfw) && same(a.c, oldKeys[k].c) &&
-                            same(a.e, oldKeys[k].e) && same(a.efw, oldKeys[k].efw);
-        }
-    }
-    t.check(old, name, "the built-in keys are the old table (every class)");
-    const Set kept = table;
+    const Set      kept = table;
     t.check(load(), name, va("the shipped file found: %s", filePath()));
-    t.check(meleetell::same(table, builtInSet), name, "the shipped file's keys are the built-ins bit for bit");
-    Set back = builtInSet;
+    t.check(missing() == 0, name, va("every swing and guard line there (%d missing)", missing()));
+    const Set shipped = table;
+    Set       back    = placeholders();
     for (int c = 0; c < numClasses; c++)
     {
         back.swing[c][1].w = glm::vec3{99.f}; // (overwritten by the text: every line read)
         back.guard[c].fw   = glm::vec3{-9.f};
     }
-    parse(fileText(table).cStr(), back);
-    t.check(meleetell::same(back, table), name, "its text read back: the same keys");
+    t.check(parse(fileText(table).cStr(), back) == numEntries && meleetell::same(back, table),
+            name,
+            "its text read back: the same keys");
     Set edited = table;
     edited.swing[2][3].c += glm::vec3{0.125f, -0.5f, 2.25f};
     edited.guard[1].at.x = 3.5f;
-    Set edBack           = builtInSet;
-    parse(fileText(edited).cStr(), edBack);
+    Set edBack           = placeholders();
+    (void)parse(fileText(edited).cStr(), edBack);
     t.check(meleetell::same(edBack, edited), name, "an edited set's text read back: the same keys");
     table.swing[0][0].w.z += 4.f;
     touched();
     t.check(dirty(), name, "an edit: dirty");
     (void)load();
-    t.check(meleetell::same(table, builtInSet) && !dirty(), name, "a load after an edit: the file's keys back, clean");
+    t.check(meleetell::same(table, shipped) && !dirty(), name, "a load after an edit: the file's keys back, clean");
+    Set partial = placeholders();
+    t.check(parse("guard axe at 1 2 3 fw 0 0 1\nswing hammer flat wind 1 1 1\nswing hammer flat arc 2 2 2\n", partial) == 2 &&
+                meleetell::same(placeholders(),
+                                [&]
+    {
+        Set p         = partial;
+        p.guard[1]    = missingGuard;
+        p.swing[2][2] = missingKey;
+        return p;
+    }()),
+            name,
+            "a partial file: its two entries read once each, the rest placeholders");
     table = kept;
     t.verdict(name);
 }
@@ -909,7 +884,7 @@ void init()
 {
     Cmd_AddCommand("vr_meleetell_selftest", selftest_f);
     Cmd_AddCommand("vr_meleetell_keys", keys_f);
-    (void)load(); // (the swing keys' file: the built-ins when missing)
+    (void)load(); // (the swing keys' file: shipped; missing, a warning and placeholders)
 }
 
 } // namespace qvr::meleetell

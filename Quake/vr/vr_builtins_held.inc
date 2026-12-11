@@ -866,14 +866,15 @@ void PF_agposekey()
 }
 
 // A strike's act's phases' lengths from QC (VR_AGP_Times: '<wind-up> <strike> <hold>' and the recovery).
-static agpose::ActTimes actTimesParm(int vecParm, int recParm)
+static agpose::ActTimes actTimesParm(int vecParm, int recParm, int code)
 {
     agpose::ActTimes a;
-    const float*     v = G_VECTOR(vecParm);
-    a.t[0]             = v[0];
-    a.t[1]             = v[1];
-    a.t[2]             = v[2];
-    a.t[3]             = G_FLOAT(recParm);
+    a.swing        = agpose::isSwing(agpose::poseOf(code));
+    const float* v = G_VECTOR(vecParm);
+    a.t[0]         = v[0];
+    a.t[1]         = v[1];
+    a.t[2]         = v[2];
+    a.t[3]         = G_FLOAT(recParm);
     return a;
 }
 
@@ -886,7 +887,7 @@ void PF_agstrikeblend()
     const agpose::ActBlend b = agpose::actBlend(agpose::kindOf(c),
                                                 agpose::classOf(c),
                                                 agpose::poseOf(c),
-                                                actTimesParm(OFS_PARM2, OFS_PARM3),
+                                                actTimesParm(OFS_PARM2, OFS_PARM3, c),
                                                 G_FLOAT(OFS_PARM1));
     progs::returnVec({static_cast<float>(b.a), static_cast<float>(b.b), b.f});
 }
@@ -895,7 +896,8 @@ void PF_agstrikeblend()
 // place, the Cast's past its raise; QC VR_AGK_KeyTime).
 void PF_agkeytime()
 {
-    G_FLOAT(OFS_RETURN) = agpose::keyTime(static_cast<int>(G_FLOAT(OFS_PARM0)), actTimesParm(OFS_PARM1, OFS_PARM2));
+    const int c         = static_cast<int>(G_FLOAT(OFS_PARM0));
+    G_FLOAT(OFS_RETURN) = agpose::keyTime(c, actTimesParm(OFS_PARM1, OFS_PARM2, c));
 }
 
 // float(entity p) agdrawnframe: armed humanoid's held weapon `p` as drawn lately (weapondrawnpose(p, 0, 30..32)): TRUE

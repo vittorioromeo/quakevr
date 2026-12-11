@@ -16,6 +16,8 @@
 #include "gview/vr_dirparry_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_consts.h"
+#include "decls/vr_melee.h"
 
 #ifdef QVR_TESTS
 
@@ -1637,7 +1639,7 @@ void VR_DRPT_BFrame ()
 				G->vr_drpt_b_aside = qbi::normalize (qc::VR_Cross (ahead, glm::vec3 (0.0f, 0.0f, 1.0f))) * 30.0f;
 			}
 			// vr_drpt_posed = TRUE;
-			G->vr_drpt_posed = G->TRUE_;
+			G->vr_drpt_posed = G->time; // (meleeonly: when, for step 2's wait for your sword still; never 0)
 			// VR_DRPT_Apply(p);
 			qc::VR_DRPT_Apply (Ent (p));
 		}
@@ -1838,6 +1840,19 @@ void VR_DRPT_BFrame ()
 		{
 			// VR_AGST_Hold(g, 0);
 			qc::VR_AGST_Hold (Ent (g_), 0.0f);
+			// meleeonly: its swing starts once your blade's record has read your posed sword still. The test turns
+			// your sword into its pose in one frame, and the record's next reading took that turn for a 40 m/s blow
+			// (kept for its few frames): on its blade at rest, which the readable swing's ready pose holds right where
+			// your held sword is ("held early" in test 78 staggered it before its wind-up). A player raising a sword
+			// early is never that fast; held still, the block works (the parry below).
+			if (G->vr_drpt_posed != 0.0f && G->time <= G->vr_drpt_until)
+			{
+				const Ent bl = qc::VR_Blow (Ent (p), G->TRUE_);
+				if (E (bl)->mh_thing == qk::VR_MTHING_NONE || E (bl)->mh_time <= G->vr_drpt_posed || E (bl)->mh_fast >= 0.5f)
+				{
+					return;
+				}
+			}
 		}
 		// vr_drpt_b_pin = g.origin;
 		G->vr_drpt_b_pin = E (g_)->origin;

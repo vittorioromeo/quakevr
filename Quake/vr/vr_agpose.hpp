@@ -222,6 +222,13 @@ inline constexpr int        kindStride = VR_AGK_KIND;
     return pose >= Jab && pose < NumPoses;
 }
 
+// An armed swing's pose (QC VR_AGP_SWING: the four directions, a pole's Thrust, two at once): its strike and
+// follow-through timed by the readable swing's multipliers (meleetell::strikeFrac).
+[[nodiscard]] constexpr bool isSwing(int pose)
+{
+    return (pose >= Overhead && pose <= Backhand) || pose == Dual;
+}
+
 // A strike's keys (2026-11-02, agent/posekeys; archive/ROUND23.md, "Strike keys: their times and in-betweens"): its phase digits.
 // 0..2 its named keys (the wind-up's, the blow's, the follow-through's; the shove's push and recover), always there (all
 // zero: QC's pose as it is); 3..9 in-between keys added in the Pose Studio Data window (a key there only while its Time
@@ -235,7 +242,8 @@ inline constexpr float placeGap      = 0.01f; // (keys kept at least this far ap
 // The act's phases' lengths (s): the wind-up, the strike, the hold (a chainsaw's cut; the shove's recover), the recovery.
 struct ActTimes
 {
-    float               t[4]{};
+    float t[4]{};
+    bool  swing{false}; // an armed swing's (isSwing): the strike's place and progress by meleetell::strikeFrac
     [[nodiscard]] float length() const
     {
         return t[0] + t[1] + t[2] + t[3];

@@ -9,9 +9,6 @@
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_progs.hpp"
-#include "vr_meleetell.hpp"
-#include "vr_text3d.hpp"
-#include "cvars/vr_cvars_agrunt.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_geom.hpp"
@@ -83,8 +80,8 @@ void shots_f()
 }
 } // namespace
 
-// vr_meleeaudit_trail 0|1: each armed humanoid's blade tip leaves a short trail (the meleetell A/B scenes: the arc's
-// shape and speed: dots spaced by its speed).
+// vr_meleeaudit_trail 0|1: each armed humanoid's blade tip leaves a short trail (scene meleeswings: the arc's shape
+// and speed: dots spaced by its speed).
 void trail_f()
 {
     if (Cmd_Argc() > 1)
@@ -133,8 +130,7 @@ bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand)
 
 void frame()
 {
-    const bool ab = vr_agrunt_meleetell_ab.value > 0.f;
-    if ((st.logMode == 0 && !st.trail && !ab) || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
+    if ((st.logMode == 0 && !st.trail) || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
     {
         return;
     }
@@ -166,27 +162,6 @@ void frame()
         if (!blade(i, a, b, &at))
         {
             continue;
-        }
-        if (ab)
-        {
-            const int s = meleetell::abState(i);
-            if (s >= 0)
-            {
-                // (at its feet, toward the player: never over the swing nor under a hint line)
-                const glm::vec3 toPl = glm::normalize(
-                    glm::vec3{player->v.origin[0] - e->v.origin[0], player->v.origin[1] - e->v.origin[1], 0.001f});
-                const glm::vec3 over = glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2] + e->v.mins[2] + 4.f} +
-                                       toPl * 24.f;
-                const glm::vec3 tint = s == 1 ? glm::vec3{0.4f, 1.f, 0.4f} : glm::vec3{1.f, 0.6f, 0.3f};
-                // (facing the player's view, flat and VR: about 12 units tall)
-                text3d::queue(s == 1 ? "NEW" : "OLD",
-                              over,
-                              glm::vec3{0.f, player->v.v_angle[1], 0.f},
-                              text3d::Align::Centre,
-                              1.5f,
-                              false,
-                              &tint);
-            }
         }
         if (st.trail && i < 256)
         {
