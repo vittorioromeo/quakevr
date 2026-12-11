@@ -1,0 +1,8 @@
+# geomodlamp: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: light through a blasted wall
+map e1m1
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint Blast a hole through a thin wall beside a lamp: the wall behind lights up, fading in from the crater outwards.

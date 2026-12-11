@@ -1,0 +1,5 @@
+# vr_teleport_snap: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Teleport ghost and snapping
+map e1m1
+god
+hint Hold Teleport and aim: a see-through ghost of you shows where you land (amber: nearest spot you fit; red: nowhere).

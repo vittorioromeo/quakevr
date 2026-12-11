@@ -1,0 +1,6 @@
+# ssg_teacup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Super shotgun teacup grip
+map e1m1
+god
+give "Super Shotgun" main
+hint Cup the pistol grip with the off hand, then move the off hand away: the gun stays shut; pushing down on the foregrip breaks it open.

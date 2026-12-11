@@ -53,6 +53,8 @@ struct TestState
     glm::dvec3 under{0.0};                      // a carved point under the surface (liquid once settled)
     glm::dvec3 air{0.0};                        // (lip) the map's own air behind the wall, under the surface
     double     behind = 0.0;                    // (lip) how far into the wall that air is
+    double     roof   = 0.0;                    // (floor) the liquid's top under the floor (its underside)
+    bool       flush  = false;                  // (floor) ... the liquid's surface (nothing under it to flood)
     int        frames = 0;
     int        cells  = 0;
     za::U32    hash   = 0;
@@ -265,6 +267,111 @@ bool findLiquidEdge(int kind)
     return false;
 }
 
+// (geomodwater3) His 2026-12-11 note (e2m1_00-47-30): standing at (1531 205 -8), looking pitch 51 yaw 74, he shot the
+// walkway; the water under it (a pool's, its surface 8 over the walkway's underside) never showed in the hole. ts.hit:
+// where that look meets the walkway (ts.normal its face's), ts.roof: the water's top under the crater, ts.level: the
+// pool's surface (the test's own estimate: the nearest column of that water open to the air, out from under the floor).
+// `which`: floor (his e2m1 spot), sunk or flush (vrgeomodwater's slabs, make_vrgeomodwater_map.py: one sunk 8 into
+// the pool as e2m1's walkway, one whose underside is the water's top), hit from straight over their middles.
+bool findRoofedFloor(const char* which)
+{
+    const bool his = !strcmp(which, "floor");
+    if (strcmp(sv.name, his ? "e2m1" : "vrgeomodwater") != 0)
+    {
+        return false;
+    }
+    const glm::dvec3 eye   = his ? glm::dvec3{1531.0, 205.0, -8.0 + 22.0}
+                                 : glm::dvec3{0.0, !strcmp(which, "sunk") ? 96.0 : -96.0, 64.0};
+    const double     pitch = glm::radians(his ? 51.0 : 90.0), yaw = glm::radians(his ? 74.0 : 90.0);
+    const glm::dvec3 dir{glm::cos(pitch) * glm::cos(yaw), glm::cos(pitch) * glm::sin(yaw), -glm::sin(pitch)};
+    const trace_t    tr = worldtrace::serverLine(glm::vec3{eye}, glm::vec3{eye + dir * 256.0});
+    if (tr.fraction >= 1.f || tr.ent != qcvm->edicts)
+    {
+        return false;
+    }
+    ts.hit    = glm::dvec3{tr.endpos[0], tr.endpos[1], tr.endpos[2]};
+    ts.normal = glm::dvec3{tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]};
+    ts.kind   = CONTENTS_WATER;
+    // The water under the floor round the hit (the nearest column with water under the floor within 48).
+    for (double r = 0.0; r <= 48.0; r += 8.0)
+    {
+        for (int k = 0; k < 8; ++k)
+        {
+            const glm::dvec3 c = ts.hit + glm::dvec3{glm::cos(k * 0.785398), glm::sin(k * 0.785398), 0.0} * r;
+            double           z = ts.hit.z - 1.0;
+            while (z > ts.hit.z - 64.0 && compiled(glm::dvec3{c.x, c.y, z}) == CONTENTS_SOLID)
+            {
+                z -= 1.0;
+            }
+            if (compiled(glm::dvec3{c.x, c.y, z}) != CONTENTS_WATER)
+            {
+                continue;
+            }
+            ts.roof = z + 1.0;
+            // Out from under the floor along the 8 ways: the first column of the water open to the air.
+            for (int w = 0; w < 8; ++w)
+            {
+                const glm::dvec3 d{glm::cos(w * 0.785398), glm::sin(w * 0.785398), 0.0};
+                for (double s = 8.0; s <= 512.0; s += 4.0)
+                {
+                    const glm::dvec3 q = glm::dvec3{c.x, c.y, ts.roof - 4.0} + d * s;
+                    if (compiled(q) != CONTENTS_WATER)
+                    {
+                        break;
+                    }
+                    const double l = levelOver(q, CONTENTS_WATER);
+                    if (compiled(glm::dvec3{q.x, q.y, l + 1.0}) == CONTENTS_EMPTY)
+                    {
+                        ts.level = l;
+                        ts.flush = za::fabs(ts.level - ts.roof) < 1.0;
+                        return ts.level >= ts.roof - 0.5;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
+// (geomodwater3) Whether q is on the edge of the map's own open space (as compiled, within 0.5 across): the crater
+// met the pool's side there, the pool's own surface (the map's face) is what covers that line.
+[[nodiscard]] bool onMapEdge(const glm::dvec3& q)
+{
+    for (int k = 0; k < 4; ++k)
+    {
+        const glm::dvec3 d{k == 0 ? 0.5 : k == 1 ? -0.5 : 0.0, k == 2 ? 0.5 : k == 3 ? -0.5 : 0.0, 0.0};
+        if (compiled(q + d) != CONTENTS_SOLID)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Whether q lies under (or over) one of the flood's mesh faces (seen from above; 0.3 of slack at their edges).
+[[nodiscard]] bool underFace(const za::Vector<MeshFace>& faces, const glm::dvec3& q)
+{
+    for (const MeshFace& f : faces)
+    {
+        bool      pos = true, neg = true;
+        const int n = static_cast<int>(f.poly.size());
+        for (int i = 0; i < n; ++i)
+        {
+            const glm::dvec3 a{f.poly[static_cast<za::SizeT>(i)]}, b{f.poly[static_cast<za::SizeT>((i + 1) % n)]};
+            const double     len   = glm::length(glm::dvec2{b - a});
+            const double     cross = (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
+            pos &= cross >= -0.3 * len;
+            neg &= cross <= 0.3 * len;
+        }
+        if (pos || neg)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 // The crater's carved points (solid as compiled, open now) round the last blast's centre, by where they are.
 struct Census
 {
@@ -361,15 +468,57 @@ QVR_DEBUG_CMD void test_f()
         }
         Con_Printf("geomodwater: %s liquids water=%d slime=%d lava=%d\n", sv.name, n[0], n[1], n[2]);
     }
+    else if (!strcmp(phase, "column") && Cmd_Argc() > 5)
+    {
+        // `column x y z0 z1`: the compiled contents' runs up the column (debug: what lies under a floor).
+        const double x = atof(Cmd_Argv(2)), y = atof(Cmd_Argv(3)), z0 = atof(Cmd_Argv(4)), z1 = atof(Cmd_Argv(5));
+        char         line[512] = "";
+        int          last      = 1;
+        for (double z = z0; z <= z1; z += 1.0)
+        {
+            const int c = compiled(glm::dvec3{x, y, z});
+            if (c != last)
+            {
+                q_strlcat(line, va(" %.0f:%d", z, c), sizeof(line));
+                last = c;
+            }
+        }
+        Con_Printf("geomodwater: column %.0f %.0f%s\n", x, y, line);
+        return;
+    }
     else if (!strcmp(phase, "blast"))
     {
         const char* k    = Cmd_Argc() > 2 ? Cmd_Argv(2) : "water";
         const int   kind = !strcmp(k, "slime") ? CONTENTS_SLIME : !strcmp(k, "lava") ? CONTENTS_LAVA : CONTENTS_WATER;
         ts.under         = glm::dvec3{0.0};
+        ts.flush         = false;
         // (`blast <kind> lip`: through a wall with air behind it, under the surface: a lower room)
         const bool lip = Cmd_Argc() > 3 && !strcmp(Cmd_Argv(3), "lip");
         // (`blast <kind> edge`: the floor at a pool's edge hit from above, his shot's: the crater through the rim)
         const bool edge = Cmd_Argc() > 3 && !strcmp(Cmd_Argv(3), "edge");
+        // (geomodwater3, `blast water floor`: his 2026-12-11 note's shot, e2m1's walkway over the pool hit from where
+        // he stood; the walkway sinks 8 into the pool: the water under it ends at its underside, under the surface;
+        // `sunk`, `flush`: vrgeomodwater's slabs over its pool)
+        const char* which = Cmd_Argc() > 3 ? Cmd_Argv(3) : "";
+        if (!strcmp(which, "floor") || !strcmp(which, "sunk") || !strcmp(which, "flush"))
+        {
+            ts.under = glm::dvec3{0.0};
+            if (t.check(findRoofedFloor(which), name, va("a floor over a pool (%s, %s)", which, sv.name)))
+            {
+                Con_Printf("geomodwater: floor at (%.0f %.0f %.0f) over water roofed at %.1f, the pool's surface %.1f\n",
+                           ts.hit.x,
+                           ts.hit.y,
+                           ts.hit.z,
+                           ts.roof,
+                           ts.level);
+                const blastcarve::Outcome out = blastAt(ts.hit, ts.normal, 240.f);
+                t.check(out == blastcarve::Outcome::Queued, name, va("the floor blasted (%s)", blastcarve::outcomeName(out)));
+            }
+            ts.frames = 0;
+            ts.builds = stats().builds;
+            t.verdict(name);
+            return;
+        }
         if (edge)
         {
             if (t.check(findLiquidEdge(kind), name, va("a %s pool's edge with the floor over the surface", k)))
@@ -443,7 +592,8 @@ QVR_DEBUG_CMD void test_f()
             c.aboveLiquid,
             c.aboveEmpty);
         t.check(s.cells > 0 && s.rising == 0, name, "a flood made and risen");
-        t.check(c.belowLiquid >= 3, name, va("the crater under the surface is %s", kindName(ts.kind)));
+        // (a flush floor's crater has nothing under the surface: the liquid was there, its surface only drawn)
+        t.check(ts.flush || c.belowLiquid >= 3, name, va("the crater under the surface is %s", kindName(ts.kind)));
         t.check(c.belowEmpty * 20 <= c.belowLiquid, name, "(almost) none of it under the surface dry");
         t.check(c.aboveEmpty >= 1 && c.aboveLiquid == 0, name, "the crater over the surface is air");
         t.check(s.polys > 0, name, "its surface's polygons made");
@@ -649,28 +799,8 @@ QVR_DEBUG_CMD void test_f()
             }
         }
         // the carved points just under the surface that are the liquid's, open over it: each under a flood face
-        const auto covered = [&faces](const glm::dvec3& q)
-        {
-            for (const MeshFace& f : faces)
-            {
-                bool      pos = true, neg = true;
-                const int n = static_cast<int>(f.poly.size());
-                for (int i = 0; i < n; ++i)
-                {
-                    const glm::dvec3 a{f.poly[static_cast<za::SizeT>(i)]}, b{f.poly[static_cast<za::SizeT>((i + 1) % n)]};
-                    const double len   = glm::length(glm::dvec2{b - a});
-                    const double cross = (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
-                    pos &= cross >= -0.3 * len;
-                    neg &= cross <= 0.3 * len;
-                }
-                if (pos || neg)
-                {
-                    return true;
-                }
-            }
-            return false;
-        };
-        int wet = 0, bare = 0, seams = 0;
+        const auto covered = [&faces](const glm::dvec3& q) { return underFace(faces, q); };
+        int        wet = 0, bare = 0, seams = 0;
         // (the flood's own level: its faces' nearest the test's estimate, which is to the unit only)
         double level = ts.level;
         for (const MeshFace& f : faces)
@@ -696,7 +826,7 @@ QVR_DEBUG_CMD void test_f()
                 }
                 const auto rock = [](const glm::dvec3& p) { return now(p) == CONTENTS_SOLID; };
                 if ((rock(q + glm::dvec3{0.1, 0.0, 0.0}) && rock(q - glm::dvec3{0.1, 0.0, 0.0})) ||
-                    (rock(q + glm::dvec3{0.0, 0.1, 0.0}) && rock(q - glm::dvec3{0.0, 0.1, 0.0})))
+                    (rock(q + glm::dvec3{0.0, 0.1, 0.0}) && rock(q - glm::dvec3{0.0, 0.1, 0.0})) || onMapEdge(q))
                 {
                     ++seams;
                     continue;
@@ -738,7 +868,7 @@ QVR_DEBUG_CMD void test_f()
         t.check(ms.staleShore == 0, name, "no shore (foam) left where the wall was");
         t.check(ms.shoreOnFloods > 0, name, "a shore (foam) at the crater's walls");
         t.check(held, name, "the flood's models left out (drawn as the pool's liquid)");
-        t.check(wet > 0 && bare == 0,
+        t.check((wet > 0 || ts.flush) && bare == 0,
                 name,
                 va("a surface over all the crater's liquid open to the air (%d of %d bare; %d on a zero-width seam)",
                    bare,
@@ -749,6 +879,76 @@ QVR_DEBUG_CMD void test_f()
                    ms.buildMs,
                    ms.swapMs);
         t.check(c.belowEmpty == 0, name, "no carved point under the surface dry");
+    }
+    else if (!strcmp(phase, "floorcheck"))
+    {
+        // (geomodwater3) The floor's crater over the roofed water: its flood at the pool's surface, not at the
+        // walkway's underside (the water's top under it, as compiled).
+        za::Vector<MeshFace> faces;
+        meshFaces(faces);
+        double level = -1e9;
+        for (const MeshFace& f : faces)
+        {
+            if (za::fabs(f.poly[0].z - ts.level) < za::fabs(level - ts.level))
+            {
+                level = f.poly[0].z;
+            }
+        }
+        Con_Printf("geomodwater: floor flood's surface %.2f (the pool's %.1f, the water's top under the floor %.1f)\n",
+                   level,
+                   ts.level,
+                   ts.roof);
+        t.check(za::fabs(level - ts.level) <= 1.0, name, "the crater's surface at the pool's own");
+        if (ts.flush)
+        {
+            t.check(za::fabs(level - ts.roof) <= 1.0, name, "at the floor's underside (the water's top there)");
+        }
+        else
+        {
+            t.check(level > ts.roof + 1.0, name, "over the walkway's underside (the roofed water's top)");
+            const glm::dvec3 mid{ts.hit.x, ts.hit.y, (ts.roof + level) * 0.5};
+            t.check(now(mid) != CONTENTS_EMPTY, name, va("the crater between the two not dry (%d)", now(mid)));
+        }
+        // What he sees: the crater's open points just over the surface with the liquid under them, each under a face.
+        blastcarve::Plan plan;
+        const bool       have = blastcarve::lastPlan(plan);
+        const glm::dvec3 ctr  = have ? plan.centre : ts.hit;
+        const double     r    = have ? plan.radius : 48.0;
+        int              seen = 0, bare = 0;
+        for (double x = -r; x <= r; x += 2.0)
+        {
+            for (double y = -r; y <= r; y += 2.0)
+            {
+                const glm::dvec3 q{ctr.x + x, ctr.y + y, level + 1.5};
+                if (compiled(q) != CONTENTS_SOLID || now(q) != CONTENTS_EMPTY ||
+                    now(q - glm::dvec3{0.0, 0.0, 3.0}) != ts.kind || onMapEdge(q) ||
+                    now(glm::dvec3{q.x, q.y, level + 0.05}) != CONTENTS_EMPTY) // (a sliver of the floor left over it)
+                {
+                    continue;
+                }
+                ++seen;
+                if (!underFace(faces, q) && bare++ < 3)
+                {
+                    Con_Printf("geomodwater: no surface under (%.0f %.0f %.1f)\n", q.x, q.y, q.z);
+                }
+            }
+        }
+        Con_Printf("geomodwater: the hole over the water: %d points, %d with no surface under them\n", seen, bare);
+        t.check(seen > 0 && bare == 0, name, va("the hole shows the water's surface (%d of %d bare)", bare, seen));
+    }
+    else if (!strcmp(phase, "floorview"))
+    {
+        // (geomodwater3) Where he stood in his note's shot, his look (e2m1); vrgeomodwater: over the slab's crater.
+        player->v.movetype = MOVETYPE_NOCLIP;
+        if (!strcmp(sv.name, "e2m1"))
+        {
+            placePlayer(player, glm::dvec3{1531.0, 205.0, -8.0}, ts.hit);
+        }
+        else
+        {
+            // (the crater over the view's middle: the flat-screen hands hide the middle's bottom)
+            placePlayer(player, ts.hit + glm::dvec3{0.0, -120.0, 80.0}, ts.hit + glm::dvec3{0.0, -56.0, -16.0});
+        }
     }
     else if (!strcmp(phase, "edgeview"))
     {
