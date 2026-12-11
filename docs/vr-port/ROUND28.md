@@ -2763,3 +2763,14 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   origin/next (world fa8b7bf3, b9fd3573); with 1 (0bcb0649, 7d1588fe) every brush's planes and alignment are the same
   (scratch/gmi_dumpcmp.py), only textures and the face order of 4 brushes (faces[0] the main texture's) differ;
   worldrelight_check 5/2 as on origin/next. Not run: the Quest half of xplat (no headset in this task), mp_geomod.
+## notesilence (voice notes that were pure silence)
+
+- His 16 flat-screen notes of 2026-12-11 were all-zero WAVs (the default capture device, likely Virtual Desktop Audio, not
+  streaming). Now: all-zero samples 2 s into a note put "Voice note: microphone <device> is silent -- check
+  vr_note_device" on the flat HUD (in place of REC) and under the headset's REC, with a console line. The default device
+  reading all zero for 1 s makes the note try the other capture devices in order and keep the first that gives sound
+  (printed; never away from a device vr_note_device names). A note that stays all zero ends with "Voice note SILENT: ..."
+  and `audio: silent (all zero) from <device>` in its .txt. Every note's .txt now has `audio device: <name>`
+  (SDL_GetDefaultAudioInfo names the default).
+- Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
+  the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
