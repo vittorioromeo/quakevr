@@ -854,10 +854,15 @@ void info_f()
 namespace
 {
 
-// The precached alias model a monster's `mdl` names (0: none, or not a monster's classname).
+// The precached alias model a monster's `mdl` names (0: none, or not a monster's classname). A monster waiting for its
+// trigger unseen (MG_deferred: the native rulesets' delayed monsters, AD's on ad_sepulcher) names it in
+// MG_monster_model instead: an armed replacement's (vrknight, vrdguard: VR_AM_Spawn) is known only there (carryspike2:
+// their limbs were made at the trigger, 17 ms).
 [[nodiscard]] int mdlModel(edict_t* ent)
 {
-    const int mdl = progs::fields().mdl;
+    const progs::FieldOffsets& f = progs::fields();
+    const bool deferred          = f.MG_monster_model >= 0 && progs::fieldFloatOr(ent, f.MG_deferred, 0.f) != 0.f;
+    const int  mdl               = deferred ? f.MG_monster_model : f.mdl;
     if (mdl < 0 || ZA_STRNCMP(PR_GetString(ent->v.classname), "monster_", 8) != 0)
     {
         return 0;

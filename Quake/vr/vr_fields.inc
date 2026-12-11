@@ -349,6 +349,11 @@ QVR_FIELD(vr_headless) // its head cut off (QC vr_decap.qc): its ragdoll is made
 QVR_FIELD(vr_necksnapped) // its ragdoll's neck snapped (vr_box3d_knockdown.cpp ragdollNeckSnapped): a saved game's made loose again
 QVR_FIELD(vr_limbcut) // the ragdoll bones cut off (bits; QC vr_limbs.qc, archive/ROUND21.md "Limb gore"): made so again in a saved game (vr_box3d.cpp)
 QVR_FIELD(mdl) // the model an Arcane Dimensions monster takes as it appears (QC defs.qc, ad_monsters.qc): its kind's limbs made as the map loads (vr_limbmodel.cpp prebuild)
+QVR_FIELD(MG_deferred) // a map's monster waiting for its trigger, unseen (vr_rules_monsters.cpp, vr_mg_activation.cpp): ...
+QVR_FIELD(MG_monster_model) // ... the model it takes when it comes (an armed replacement's: VR_AM_Spawn): its kind's limbs made as the map loads (vr_limbmodel.cpp prebuild)
+QVR_FIELD(MG_monster_mins) // ... its box then: its navigation class built as the map loads (vr_nav.cpp)
+QVR_FIELD(MG_monster_maxs) // ...
+QVR_FIELD(MG_monster_solid) // ... and its solid then
 QVR_FIELD(vr_death_hit) // where the blow that killed a monster struck it (QC combat.qc VR_Ragdoll_NoteDeathHit: 1 head, 2 limb, 3 leg, 0 body, -1 unknown): an active death's collapse or held wound (vr_box3d.cpp, vr_ragactive.cpp)
 QVR_FIELD(vr_death_hitpos) // ... and the point, from its origin as it died ('0 0 0' unknown)
 QVR_FIELD(vr_death_kind) // the killing blow's kind (combat.cpp VR_Ragdoll_NoteDeathBlow: 1 shots, 2 nails, 3 explosions, 5/6/9/11 blunt, 7/8 blades, 10 fire, 12 poison, 13 the world's): an active death's procedural reel (vr_ragactive_death.cpp)

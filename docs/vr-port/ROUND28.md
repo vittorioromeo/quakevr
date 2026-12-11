@@ -2633,3 +2633,37 @@ from each run's dump). No look or gameplay change.
 - **Tests:** targeted agrunt 126/0 (run_baseline), saveload_test 30/0, xplat_hash_check 9/0 (A origin/next vs B).
 - **Next leads:** `agpose` under `VR_AG_PlaceProp` (server, 7 us a prop); the arm solve's remaining 53 us (its
   bisection's repeated whole-arm solves); `PlayerVRMelee` and `W_Frame` (0.06 ms each, one call).
+
+## carryspike2: a trigger's monsters cost nothing extra when they come; their limbs and nav class made at the load (branch agent/carryspike2, 2026-12-11)
+
+ad_sepulcher's flat fly-through had a 33-43 ms frame about 9.7 s in. That is where the "Shortcut unlocked" trigger
+brings out the map's waiting monsters. Release-Tracy (`scratch/cs_tracy.sh`) put the frame in two first-spawn costs:
+
+- **Limb models 17.4 ms** (`sv end: limb models`): `progs/vrknight.mdl` and `vrdguard.mdl` were "first spawned after the
+  load". A monster waiting unseen for its trigger (`MG_deferred`: the native rulesets' delayed monsters,
+  vr_rules_monsters.cpp) has no model until it comes. Its model is in `MG_monster_model`, and an armed replacement's is
+  known only there (VR_AM_Spawn). `limbmodel::prebuild` read only the model and AD's `mdl`. Now `mdlModel` reads
+  `MG_monster_model` for a deferred monster, so those kinds' limbs (and their rigs: warmRigs) are made with the map's.
+- **Nav class build, about 300 ms on every worker** (vr_nav.cpp `startClass` async, posted at the trigger: a new
+  size class, the knights' r12 h56). The main thread's own parallel work in those frames ran alone: `box3d before step`
+  21 ms, `send entities` 29 ms, and `hit model poses` 31 ms in perfnight_pc2's capture. Now `classForDeferred` gives a
+  deferred walker its class at the load's scan and in refreshMovers' scan. The monster is posed with its
+  `MG_monster_mins/maxs/solid/model` and FL_MONSTER, which it gets with its start. Each edict is posed once a map. On
+  ad_sepulcher the load now makes 3 classes (knight, swampling, demon) instead of 1.
+- **VR_WP_Think** (the armed knights' worn packs) went from 11.5 to 6.7 ms once their rigs were warm. The rest of it is
+  not fixed: no zone under it. Next lead: zone VR_WP_Place / VR_WP_Model on a first spawn.
+
+**A/B** (ABBAABBA, exclusive, ThinLTO, 90 Hz real time, flat 2560x1440; A = origin/next 63b23edfcc, B = this branch;
+`scratch/cs2_ab.sh` + `cs2_ab_sum.py`). Medians:
+
+| | the hitch's window (mark f480) worst frame | its busy | frames over 14 ms | ad_sepulcher's load |
+|---|---|---|---|---|
+| A | 35.5 ms (33.8-42.8) | 35.4 | 3 | 2.5 s |
+| B | 16.9 ms (16.3-17.2) | 16.8 | 1 | 2.7 s |
+
+**The load is 0.2 s longer** (2.5 -> 2.7 s on all 8 runs). Tracy shows why: the two extra class builds share the pool
+with the client's prewarm (cobwebs 385 -> 578 ms). Starting them in refreshMovers' first scan instead (after the
+prewarm) measured the same, 2.7/2.9 s against A's 2.5/2.6, so I kept the load's scan. A lead to win it back: run the
+nav builds on fewer workers than the pool has. The limbs+hulls step is unchanged (25.9 / 26.0 ms).
+
+Tests: targeted baseline 19/19 PASS, geomodnav_test.sh 6/0, limbs_test.sh (diagnostic, ran clean).
