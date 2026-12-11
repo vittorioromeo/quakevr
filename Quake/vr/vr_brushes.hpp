@@ -230,9 +230,18 @@ void swapDrop(Swap& s);
 // world's solid only as it says, and the rebakes of the brushes near them follow that, not the brushes' own bounds:
 // nowhere (a merge, a promote: the same solid in other pieces -- no brush near is baked again for it; the pieces made
 // are baked as any new brush), or only inside a box (a cut: its shape's, however large the chunks it cut were).
+//
+// A promote is neither: the solid is the same, but the bake's lines that reach its box are traced another way from
+// then on (the compiled world's hull there replaced by the pieces: brushlight's worldFirst), and come out a little
+// different at grazing angles. Kind::Traced says so: every brush in reach is baked again, as before carvefast2.
 struct SolidChange
 {
-    SolidChange(); // nowhere
+    enum class Kind
+    {
+        Same,
+        Traced,
+    };
+    explicit SolidChange(Kind kind = Kind::Same);
     SolidChange(const glm::dvec3& lo, const glm::dvec3& hi);
     ~SolidChange();
     SolidChange(const SolidChange&)            = delete;

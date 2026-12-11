@@ -249,7 +249,9 @@ struct Registry
     // carvefast2: the brushes within reach of the changes, and those of them marked (vr_brush_rebake check's counts);
     // the bakes landed and those that changed their brush's light; the check under way
     int rebakeNear{0}, rebakeMarked{0}, bakeLanded{0}, bakeChanged{0};
-    // (SolidChange: 0 none -- a change's own bounds; 1 nowhere; 2 inside solidLo..solidHi)
+    // (SolidChange: 0 none -- a change's own bounds; 1 nowhere; 2 inside solidLo..solidHi; 3 traced another way:
+    // its own bounds, and every brush in reach baked again -- rebakeWide: a held one's, until its flush)
+    bool            rebakeWide{false};
     int             solidChange{0};
     za::U32         solidEpoch{1}; // (counts the solid's changes: a cut's commit one, any other brush change one)
     int             rebakeNew{0}, rebakeUnknown{0}; // (the check's counts: made since the change; no bake landed yet)
@@ -626,9 +628,18 @@ void rebakeNear(const Entry* e, const glm::vec3& changedLo, const glm::vec3& cha
     {
         return;
     }
-    if (!flush && registry.solidChange == 0)
+    if (!flush && (registry.solidChange == 0 || registry.solidChange == 3))
     {
         registry.solidEpoch++; // (a change of its own; a cut's: one for its commit, SolidChange's)
+    }
+    const bool wide = flush ? registry.rebakeWide : registry.solidChange == 3;
+    if (flush)
+    {
+        registry.rebakeWide = false;
+    }
+    else if (registry.solidChange == 3 && (registry.batch > 0 || registry.rebakeHeld))
+    {
+        registry.rebakeWide = true; // (held: its flush's)
     }
     // (carvefast2: a cut's: the solid changed inside its shape only, not all over the chunks it cut; `flush`: the
     // held changes' box, as they gave it)
@@ -674,7 +685,7 @@ void rebakeNear(const Entry* e, const glm::vec3& changedLo, const glm::vec3& cha
                 {
                     planes.pushBack(glm::dvec4{f.normal, f.dist});
                 }
-                if (other->rebake ||
+                if (wide || other->rebake ||
                     brushlight::changeReaches(change,
                                               glm::dvec3{olo},
                                               glm::dvec3{ohi},
@@ -3309,9 +3320,9 @@ Swap::~Swap()
     swapDrop(*this);
 }
 
-SolidChange::SolidChange() : was{registry.solidChange}, wasLo{registry.solidLo}, wasHi{registry.solidHi}
+SolidChange::SolidChange(Kind kind) : was{registry.solidChange}, wasLo{registry.solidLo}, wasHi{registry.solidHi}
 {
-    registry.solidChange = 1;
+    registry.solidChange = kind == Kind::Same ? 1 : 3;
 }
 
 SolidChange::SolidChange(const glm::dvec3& lo, const glm::dvec3& hi) :

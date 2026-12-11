@@ -646,7 +646,8 @@ bool step(Pending& job)
             QVR_CARVE_PERF(Promote);
             glm::dvec3 lo{}, hi{};
             deform::promoteBox(job.p.shape, lo, hi);
-            const brushes::SolidChange same; // (carvefast2: the world's solid as pieces: the same solid)
+            // (carvefast2: the world's solid as pieces: the same solid, traced another way from now on)
+            const brushes::SolidChange traced{brushes::SolidChange::Kind::Traced};
             if (!hull::carvedWorldModel() || !geomod::stage(lo, hi))
             {
                 ++state.stats.refused; // (said on the console)
@@ -663,7 +664,7 @@ bool step(Pending& job)
             bool                 ok = false;
             {
                 QVR_CARVE_PERF(Promote);
-                const brushes::SolidChange same; // (carvefast2: the world's solid as pieces: the same solid)
+                const brushes::SolidChange traced{brushes::SolidChange::Kind::Traced};
                 const double budget = state.flush ? 1e30 : za::max(static_cast<double>(vr_geomod_blast_ms.value), 0.05);
                 if (!geomod::advance(budget, ps, ok))
                 {
