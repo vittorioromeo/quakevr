@@ -14,6 +14,7 @@
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
+#include "sys.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -26,6 +27,7 @@
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_modelmetadata.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_particles.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
@@ -33,6 +35,7 @@
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
+#include "vr_weapons.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 
@@ -53,6 +56,22 @@ constexpr float holeMouthBehind = 1.f;   // units the carve starts out of the wa
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
+// The bit's steps as the model has them, back from the pilot's tip (x 69.4), in the model's units: measured from
+// progs/v_drill.mdl by Misc/quakevr/models_src/drill/drill_measure.py (--check holds this table to the model). The
+// pilot (its cone and its round shank), then the five steps narrowest first: each from its round face's front ring
+// (its bevel and the next one's groove ahead of it) back to the next step's.
+// clang-format off
+constexpr BitStep steps[] = {
+    {0.00f,  7.54f,  1.53f}, // the pilot: x 61.86 .. 69.4
+    {7.54f,  10.61f, 2.61f}, // x 58.79 .. 61.86
+    {10.61f, 14.24f, 3.46f}, // x 55.16 .. 58.79
+    {14.24f, 17.59f, 4.23f}, // x 51.81 .. 55.16
+    {17.59f, 21.49f, 5.03f}, // x 47.91 .. 51.81
+    {21.49f, 24.28f, 5.82f}, // x 45.12 .. 47.91 (the widest)
+};
+// clang-format on
+constexpr int   stepCount   = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
+constexpr float modelTipLen = 69.47f; // the model's grip (its origin) to the pilot's tip (69.4, 0, -3)
 
 struct Bore
 {
@@ -60,12 +79,15 @@ struct Bore
     glm::vec3 entry{0.f}; // where the bit first met the wall
     glm::vec3 dir{0.f};   // the hole's axis
     float     acc{0.f};   // units bored since the last carve
+    float     depth{0.f}; // how deep it is bored (the pilot's tip's deepest, from the entry along the axis)
 };
-Bore   bores[maxPlayers][2];   // seat-shared: the server's, per player and hand (0 main, 1 off)
-double lastServerTime = 0.0;   // seat-shared: the server's clock (a new map or a load: the bores forgotten)
-float  debrisDue[2]{0.f, 0.f}; // seat-shared: the local player's hands' debris owed (fractions carried)
-double debrisTime = -1.0;      // seat-shared: the client time of the last debris frame
-
+Bore   bores[maxPlayers][2];          // seat-shared: the server's, per player and hand (0 main, 1 off)
+double lastServerTime = 0.0;          // seat-shared: the server's clock (a new map or a load: the bores forgotten)
+float  debrisDue[2]{0.f, 0.f};        // seat-shared: the local player's hands' debris owed (fractions carried)
+float  remoteDue[maxPlayers][2]{};    // seat-shared: the other players' drills' debris owed (multiplayer: their copies)
+double debrisTime          = -1.0;    // seat-shared: the client time of the last debris frame
+const qmodel_t* drillModel = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
+Stats           counts;               // seat-shared: the bores' and grinds' counts (vr_drill_test)
 
 [[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
 {
@@ -77,14 +99,34 @@ double debrisTime = -1.0;      // seat-shared: the client time of the last debri
     return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
 }
 
-// The hole's radius with `depth` units of the bit in it: the step at its mouth.
-[[nodiscard]] float holeRadius(float depth, float bitLength)
+// One carve of the hole: a cylinder along its axis from `z0` to `z1` units deep, `radius` round.
+void carveSpan(const Bore& b, float z0, float z1, float radius, int hand, const char* tex)
 {
-    const int tiers = za::max(1, static_cast<int>(vr_drill_bore_tiers.value));
-    const int tier = za::clamp(static_cast<int>(depth / za::max(bitLength, 1.f) * static_cast<float>(tiers)), 0, tiers - 1);
-    const float k = tiers > 1 ? static_cast<float>(tier) / static_cast<float>(tiers - 1) : 1.f;
-    return (vr_drill_bore_tip.value + (vr_drill_bore_max.value - vr_drill_bore_tip.value) * k) *
-           za::max(0.1f, vr_drill_bore_scale.value);
+    deform::Carve s;
+    s.kind   = deform::ShapeKind::Cylinder;
+    s.a      = glm::dvec3{b.entry + b.dir * z0};
+    s.b      = glm::dvec3{b.entry + b.dir * z1};
+    s.radius = radius;
+    deform::WorldCarveStats st;
+    const double            t0 = Sys_DoubleTime();
+    const bool              ok = deform::carveWorld(s, radius > 3.f ? 3 : 2, st) && st.made >= 0;
+    const double            ms = (Sys_DoubleTime() - t0) * 1000.0;
+    (ok ? counts.carves : counts.refused)++;
+    counts.worstMs = za::max(counts.worstMs, ms);
+    counts.widest  = za::max(counts.widest, radius);
+    if (vr_debug_chainsaw.value)
+    {
+        Con_Printf("drill: %s hand bores %s: %.1f..%.1f deep, radius %.2f: %s (%d cut, %d made, %.2f ms)\n",
+                   hand == 0 ? "main" : "off",
+                   tex[0] ? tex : "?",
+                   z0,
+                   z1,
+                   radius,
+                   ok ? "carved" : "refused",
+                   st.cut,
+                   st.made,
+                   ms);
+    }
 }
 
 // One hand's running drill against the world: its flags' bore bits (in `flags`), and the hole bored deeper.
@@ -100,13 +142,14 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         return;
     }
     const glm::vec3 dir  = (tip - from) / len;
-    const glm::vec3 root = from + (tip - from) * za::clamp(vr_drill_bit_from.value, 0.f, 1.f);
+    const float     k    = unitsPerModelUnit(len);
+    const float     bit  = za::min(steps[stepCount - 1].to * k, len); // the bit's length (the widest step's back)
+    const glm::vec3 root = tip - dir * bit;
     const glm::vec3 end  = tip + dir * za::max(0.f, vr_drill_reach.value);
     const trace_t   tr   = worldtrace::serverLine(root, end, ent, MOVE_NOMONSTERS);
     if (tr.fraction >= 1.f || tr.allsolid)
     {
-        b.active = false;
-        return;
+        return; // (in the air, or back in its hole short of the bottom: the hole kept, the bit going on in it)
     }
     edict_t*   hit    = tr.ent;
     const int  mi     = hit ? static_cast<int>(hit->v.modelindex) : 0;
@@ -115,8 +158,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const bool brushy = world || (hit && static_cast<int>(hit->v.solid) == SOLID_BSP);
     if (!brushy)
     {
-        b.active = false; // (a thing, not a wall: the game's grind)
-        return;
+        return; // (a thing, not a wall: the game's grind)
     }
     const glm::vec3 at     = geom::vec(tr.endpos);
     const glm::vec3 normal = geom::vec(tr.plane.normal);
@@ -128,16 +170,16 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         return;
     }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
-    const float     bitLength = len * (1.f - za::clamp(vr_drill_bit_from.value, 0.f, 1.f));
-    const float     reachOff  = za::max(bitLength, holeRadius(bitLength, bitLength)) + 2.f;
-    const float     along     = b.active ? glm::dot(at - b.entry, b.dir) : 0.f;
-    const glm::vec3 offAxis   = b.active ? (at - b.entry) - b.dir * along : glm::vec3{0.f};
-    if (!b.active || glm::dot(dir, b.dir) < newBoreDot || glm::length(offAxis) > reachOff || along < -2.f)
+    const float     scale   = za::max(0.1f, vr_drill_bore_scale.value);
+    const float     widest  = steps[stepCount - 1].radius * k * scale;
+    const float     along   = b.active ? glm::dot(at - b.entry, b.dir) : 0.f;
+    const glm::vec3 offAxis = b.active ? (at - b.entry) - b.dir * along : glm::vec3{0.f};
+    if (!b.active || glm::dot(dir, b.dir) < newBoreDot || glm::length(offAxis) > widest + 2.f || along < -2.f)
     {
+        b        = Bore{};
         b.active = true;
         b.entry  = at;
         b.dir    = dir;
-        b.acc    = 0.f;
     }
     b.acc += za::max(0.f, vr_drill_bore_rate.value) * static_cast<float>(host_frametime);
     const float step = za::max(0.5f, vr_drill_bore_step.value);
@@ -145,32 +187,93 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     {
         return;
     }
-    b.acc               = 0.f;
-    const float   depth = za::max(0.f, glm::dot(at - b.entry, b.dir)) + step;
-    deform::Carve s;
-    s.kind   = deform::ShapeKind::Cylinder;
-    s.a      = glm::dvec3{b.entry - b.dir * holeMouthBehind};
-    s.b      = glm::dvec3{b.entry + b.dir * depth};
-    s.radius = holeRadius(depth, bitLength);
-    deform::WorldCarveStats st;
-    const bool              ok = deform::carveWorld(s, 2, st) && st.made >= 0;
-    if (vr_debug_chainsaw.value)
+    b.acc             = 0.f;
+    const float was   = b.depth;
+    const float depth = za::max(was, za::max(0.f, glm::dot(at - b.entry, b.dir))) + step;
+    b.depth           = depth;
+    counts.deepest    = za::max(counts.deepest, depth);
+    // Each step of the bit cuts its own ring as its front edge goes deeper (the narrower ones ahead of it): the hole
+    // is the bit's own stepped shape, the pilot's at the bottom, the widest step's at the mouth.
+    for (int i = 0; i < stepCount; i++)
     {
-        Con_Printf("drill: %s hand bores %s: depth %.1f radius %.2f at %.0f %.0f %.0f: %s (%d cut, %d made)\n",
-                   hand == 0 ? "main" : "off",
-                   tex[0] ? tex : "?",
-                   depth,
-                   s.radius,
-                   at.x,
-                   at.y,
-                   at.z,
-                   ok ? "carved" : "refused",
-                   st.cut,
-                   st.made);
+        const float front = depth - steps[i].from * k; // this step's front edge, units deep
+        if (front <= 0.f)
+        {
+            break; // (not in the hole yet, nor any wider one)
+        }
+        const float z0 = za::max(-holeMouthBehind, za::min(was - steps[i].from * k, front - step) - 0.25f);
+        carveSpan(b, z0, front, steps[i].radius * k * scale, hand, tex);
     }
 }
 
+// Debris out of a hole a drill drawn as `ve` grinds (its weapon flags `flags`): `due` the fraction owed;
+// the pieces thrown.
+int debrisOf(const view::ViewEntity& ve, int flags, float& due, float dt, za::U32 salt)
+{
+    due += vr_drill_debris.value * dt;
+    const int n = static_cast<int>(due);
+    if (n <= 0)
+    {
+        return 0;
+    }
+    due -= static_cast<float>(n);
+    const glm::vec3 root = view::modelPoint(ve, modelBitRoot);
+    const glm::vec3 tip  = view::modelPoint(ve, modelBitTip);
+    const glm::vec3 axis = tip - root;
+    const float     len  = glm::length(axis);
+    if (len < 0.01f)
+    {
+        return 0;
+    }
+    const glm::vec3 dir = axis / len;
+    const trace_t   tr  = worldtrace::world(root, tip + dir * (za::max(0.f, vr_drill_reach.value) + 1.f));
+    const glm::vec3 at  = tr.fraction < 1.f ? geom::vec(tr.endpos) : tip;
+    const glm::vec3 nrm = tr.fraction < 1.f ? geom::vec(tr.plane.normal) : -dir;
+    char            tex[16];
+    if ((flags & flagMetal) || (!metalAt(at, nrm, tex) && !tex[0]))
+    {
+        particles::contactSparks(at + nrm * 0.5f, 4 * n); // metal (or no texture known): sparks off the bit
+        return n;
+    }
+    const auto seed = static_cast<za::U32>(cl.time * 1000.0) * 2u + salt;
+    rubble::spawn(tex, at + nrm * 0.5f, nrm, 1.5f, n, seed); // chips of the wall and dust out of the hole
+    return n;
+}
+
 } // namespace
+
+const BitStep* bitSteps(int& count)
+{
+    count = stepCount;
+    return steps;
+}
+
+float unitsPerModelUnit(float handToTip)
+{
+    if (!drillModel)
+    {
+        drillModel = Mod_ForName("progs/v_drill.mdl", false);
+    }
+    const weapons::ModelTransform t = drillModel ? weapons::modelTransform(drillModel) : weapons::ModelTransform{};
+    if (t.active && t.scale.x > 0.f && t.k > 0.f)
+    {
+        return t.scale.x * t.k; // (the drawn drill's: its Scale times the guns' scale, as the client draws it)
+    }
+    return handToTip > 0.f ? handToTip / modelTipLen : 0.38f; // (no slot: the hand to the tip as the model's)
+}
+
+Stats& stats()
+{
+    return counts;
+}
+
+void noteGrind(float hurt, bool bled, bool bound)
+{
+    counts.grinds++;
+    counts.damage += hurt;
+    counts.bled += bled ? 1 : 0;
+    counts.binds += bound ? 1 : 0;
+}
 
 void serverFrame(bool ran)
 {
@@ -185,6 +288,7 @@ void serverFrame(bool ran)
             p[0] = Bore{};
             p[1] = Bore{};
         }
+        counts = Stats{};
     }
     lastServerTime = qcvm->time;
     const progs::ServerVm vm;
@@ -217,10 +321,6 @@ void serverFrame(bool ran)
             {
                 grind(ent, hand, b, flags);
             }
-            else
-            {
-                b.active = false;
-            }
             if (flags != was)
             {
                 field = static_cast<float>(flags);
@@ -244,33 +344,29 @@ void viewFrame()
             debrisDue[h] = 0.f;
             continue;
         }
-        debrisDue[h] += vr_drill_debris.value * dt;
-        const int n = static_cast<int>(debrisDue[h]);
-        if (n <= 0)
+        (void)debrisOf(*ve, flags, debrisDue[h], dt, static_cast<za::U32>(h));
+    }
+    // The other players' drills (multiplayer): their copies' bits, their flags as the server sends them (his avatar's
+    // guns' looks), so the chips and sparks fly out of the holes they bore here too.
+    for (int e = 1; e <= cl.maxclients && e <= maxPlayers; e++)
+    {
+        const mpavatar::Avatar* av = e != cl.viewentity ? mpavatar::of(e) : nullptr;
+        for (int h = 0; h < 2; h++)
         {
-            continue;
+            const view::ViewEntity* ve    = av && av->valid ? mpavatar::drawnWeapon(e, h) : nullptr;
+            const int               flags = av ? static_cast<int>(av->look[h].flags) : 0;
+            if (av && av->valid && av->look[h].has(VrGunLook::gunBit) && (flags & flagDrill) && (flags & flagBore))
+            {
+                counts.remoteBoring++; // (vr_drill_test remote)
+            }
+            if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) || !(flags & flagBore) ||
+                vr_drill_debris.value <= 0.f)
+            {
+                remoteDue[e - 1][h] = 0.f;
+                continue;
+            }
+            counts.remoteDebris += debrisOf(*ve, flags, remoteDue[e - 1][h], dt, static_cast<za::U32>(e * 2 + h + 2));
         }
-        debrisDue[h] -= static_cast<float>(n);
-        const glm::vec3 root = view::modelPoint(*ve, modelBitRoot);
-        const glm::vec3 tip  = view::modelPoint(*ve, modelBitTip);
-        const glm::vec3 axis = tip - root;
-        const float     len  = glm::length(axis);
-        if (len < 0.01f)
-        {
-            continue;
-        }
-        const glm::vec3 dir = axis / len;
-        const trace_t   tr  = worldtrace::world(root, tip + dir * (za::max(0.f, vr_drill_reach.value) + 1.f));
-        const glm::vec3 at  = tr.fraction < 1.f ? geom::vec(tr.endpos) : tip;
-        const glm::vec3 nrm = tr.fraction < 1.f ? geom::vec(tr.plane.normal) : -dir;
-        char            tex[16];
-        if ((flags & flagMetal) || (!metalAt(at, nrm, tex) && !tex[0]))
-        {
-            particles::contactSparks(at + nrm * 0.5f, 4 * n); // metal (or no texture known): sparks off the bit
-            continue;
-        }
-        const auto seed = static_cast<za::U32>(now * 1000.0) * 2u + static_cast<za::U32>(h);
-        rubble::spawn(tex, at + nrm * 0.5f, nrm, 1.5f, n, seed); // chips of the wall and dust out of the hole
     }
 }
 

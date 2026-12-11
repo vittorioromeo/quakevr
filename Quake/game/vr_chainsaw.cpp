@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_misc_d.hpp"
+#include "../vr/vr_drill.hpp"
 
 namespace
 {
@@ -955,6 +956,11 @@ float VR_Chainsaw_Cut (float xHand)
 		}
 		// VR_Saw_HitFx(e, m, at, dmg, bleed);
 		qc::VR_Saw_HitFx (Ent (e), m, at, dmg, bleed);
+		if (drillCutHand)
+		{
+			// (the drill's self-test's counts: vr_drill_test grind)
+			qvr::drill::noteGrind (hurt, bleed > 0.0f && qc::VR_Material_Fleshy (m) != 0.0f, drillBind > 0.f);
+		}
 		// if(cvar_hget(cvarh_vr_debug_chainsaw))
 		t2 = qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f;
 		if (!QI (t2))

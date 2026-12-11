@@ -3969,14 +3969,10 @@ QVR_TUNABLE(vr_drill_damage, "160") // drillgun: Damage a second the drill's spi
 QVR_TUNABLE(vr_drill_push, "220") // drillgun: Units a second of speed a second the spinning bit shoves what it grinds along its axis.
 QVR_TUNABLE(vr_drill_bind_health, "200") // drillgun: A foe of this much full health or more binds the bit a moment (the shambler, the fiend; 0: every foe).
 QVR_TUNABLE(vr_drill_bind_time, "0.35") // drillgun: Seconds the bit stalls bound in a tough foe (no damage, a jolt, the motor straining).
-QVR_TUNABLE(vr_drill_bit_from, "0.56") // drillgun: Where the bit starts along the hand-to-tip line (0 the hand, 1 the tip): the part that bores.
 QVR_TUNABLE(vr_drill_reach, "2") // drillgun: Units past the bit's tip a wall is ground (the tip pressed on it).
 QVR_TUNABLE(vr_drill_bore_rate, "14") // drillgun: Units a second the bit bores into a wall (vr_geomod on).
 QVR_TUNABLE(vr_drill_bore_step, "3") // drillgun: Each carve bores this much deeper (bigger: fewer, coarser carves).
-QVR_TUNABLE(vr_drill_bore_tip, "0.6") // drillgun: The hole's radius at the bit's pilot tip, before Hole Scale (the model's pilot at the weapon's scale).
-QVR_TUNABLE(vr_drill_bore_max, "2.2") // drillgun: The hole's radius at the bit's widest step, before Hole Scale.
-QVR_TUNABLE(vr_drill_bore_tiers, "6") // drillgun: The bit's steps: the hole widens a step at a time as the bit goes in.
-QVR_TUNABLE(vr_drill_bore_scale, "1.6") // drillgun: The holes' radius times this (1: the bit's own size).
+QVR_TUNABLE(vr_drill_bore_scale, "1") // drillgun: The holes' radius times the bit's steps' own (1: the bit's size, as the model has it, drawn).
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "8") // drillgun: Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks).

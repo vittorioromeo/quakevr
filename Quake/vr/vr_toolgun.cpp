@@ -289,7 +289,6 @@ constexpr Spawnable spawnables[] = {
     {"Weapons", "Enforcer's Rifle", "weapon_enfrifle", "progs/v_enfrifle.mdl", 8.f, nullptr, 0.f, 0, false},
     {"Weapons", "Chainsaw", "weapon_chainsaw", "progs/v_chainsaw.mdl", 8.f, nullptr, 0.f, 0, false},
     {"Weapons", "Drill", "weapon_drill", "progs/v_drill.mdl", 8.f, nullptr, 0.f, 0, false}, // (drillgun: vr_drill.cpp)
-    {"Weapons", "Drill", "weapon_drill", "progs/v_drill.mdl", 8.f, nullptr, 0.f, 0, false}, // (drillgun)
     {"Weapons", "Toolgun", "func_weapon_grabbable", "progs/v_toolgun.mdl", 8.f, "weapon", 19.f, 0, false},
     {"Items", "Health", "item_health", "maps/b_bh25.bsp", 0.f, nullptr, 0.f, 0, false},
     {"Items", "Megahealth", "item_health", "maps/b_bh100.bsp", 0.f, "spawnflags", 2.f, 0, false},

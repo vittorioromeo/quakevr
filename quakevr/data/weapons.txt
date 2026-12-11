@@ -5830,6 +5830,29 @@ weapon 60
     inherit "21"
     id "progs/v_drill.mdl"
     muzzle_av "69.4 0.0 -3.0"
+    // Its own anchors (model units, models_src/drill/README.md), not the chainsaw's points: the hand on the rear
+    // D-handle's grip (the model's origin), the other hand on the handlebar's top bar.
+    hand_av "0.0 0.0 0.0"
+    2h_hand_av "29.0 0.0 14.2"
+    wpnbtn_av "0.0 0.0 0.0"
+    wpntxt_av "0.0 0.0 0.0"
+    // The fist on the rear D-handle (drillgrip, measured with vr_drill_test measure / vr_chainsaw_fit: the fist's grip
+    // channel on the grip bar's axis, x 0 y 0; the chainsaw's Offset had it 3.2 ahead of it and 2.6 to its right).
+    x "-0.363"
+    y "5.716"
+    z "5.6"
+    // The other hand's two grips on the handlebar's top bar (measured: vr_drill_test measure prints each in the
+    // model's space, on the tube's axis): its middle (29.0 0 14.2) and its left part (27.9 2.7 14.2), the chainsaw's
+    // turns of the hand (a bar across, as its loop's).
+    hs1_x "9.914"
+    hs1_y "-5.673"
+    hs1_z "-2.972"
+    hs2_x "9.496"
+    hs2_y "-4.647"
+    hs2_z "-2.972"
+    hs2_pitch "-27.16128"
+    hs2_yaw "-3.926062"
+    hs2_roll "86.177124"
     w_mass "20"
     w_com "32"
     w_len "100"

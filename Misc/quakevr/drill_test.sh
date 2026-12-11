@@ -1,0 +1,63 @@
+#!/bin/bash
+# drill_test.sh <agent> [vr|flat|save ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
+#      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
+#      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
+#      fist on the rear D-handle); a grunt ground (hurt, bled) and a shambler (a foe of 200 health or more binds the bit); then a
+#      wall faced, the eye shot before, the bit pressed on it with vr_geomod 1 as it bores, the hole's carves (made,
+#      deep, its mouth the bit's widest step, none refused) and the eye shot after (scratch/drill_hole.png).
+# flat (-flatscreenmode, e1m1): the drill held and started, its trigger runs the bit, a wall bored.
+# save (the mock headset, e1m1): the drill running and spinning saved and loaded: still the drill, its engine running,
+#      its bit spinning (the trigger still held), and a wall bored after the load.
+# Prints PASS/FAIL per check and "drill: N passed, M failed".
+AGENT=$1; shift; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
+source "$(dirname "$0")/qvrtest.sh"
+HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
+T=vr_drill_test
+# (the mock hand's pose: the bit level ahead, pitch 75 in its tracking frame)
+GIVE="god;notarget;vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait20;vr_test_give_wid 14;vr_test_give_flags 1;impulse 149;wait15;impulse 230;wait20"
+# The bit pressed on as it bores: the tip put at the hole's bottom every 6 frames (14 units a second: ~1 unit a press).
+PRESS=""; for _ in $(seq 1 ${PRESSES:-48}); do PRESS="$PRESS;wait6;$T press"; done
+HOLD=""; for _ in $(seq 1 60); do HOLD="$HOLD;wait3;$T foe"; done
+BORE="$T face;wait150;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait10;vr_debug_chainsaw 0;$T bore"
+FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done"
+for mode in ${@:-vr flat save}; do
+	LOG="$HERE/../../scratch/drill_$mode.log"
+	case $mode in
+	vr)
+		S="vr_geomod 1;vr_geomod_protect 0;map vrstart;wait15;$GIVE;$T held;$T measure"
+		S="$S;vr_physics_spawn weapon_drill reach;wait40;$T lying"
+		S="$S;vr_test_spawn 0;impulse 241;wait10;$T foe;+attack$HOLD;-attack;wait5;$T grind"
+		S="$S;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack$HOLD;-attack;wait5;$T grind bind"
+		S="$S;$T face;wait150;$T back;wait10;r_drawviewmodel 0;wait10;screenshot;r_drawviewmodel 1;wait5"
+		S="$S;$T approach;wait10;vr_debug_chainsaw 1;+attack$PRESS;-attack;wait10;vr_debug_chainsaw 0;$T bore"
+		S="$S;$T back;r_drawviewmodel 0;wait10;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
+			-Out "drill_hole.png" >"$LOG" 2>&1
+		names="held measure lying grind face back bore"
+		;;
+	flat)
+		S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
+			-Timeout 300 >"$LOG" 2>&1
+		names="held running face approach bore"
+		;;
+	save)
+		S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
+		S="$S;load drill_test;wait30;$T held;$T running spin;-attack;wait5;$BORE;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
+		names="held running face approach bore"
+		;;
+	esac
+	log=$(tr -d '\r' <"$LOG")
+	grep -a -E "ENGINE|TIMEOUT|^drill_(measure|bore|grind|foe|face|lying|held|running): [a-z]" <<<"$log" | grep -av "passed," | cut -c1-170
+	for n in $names; do
+		# (each phase's every verdict line: a phase run twice (grind, running) must pass both times)
+		bad=$(grep -aE "^drill_$n: [0-9]+ passed, [0-9]+ failed" <<<"$log" | grep -cv ", 0 failed")
+		cnt=$(grep -acE "^drill_$n: [0-9]+ passed, [0-9]+ failed" <<<"$log")
+		check $([ "$cnt" -gt 0 ] && [ "$bad" = 0 ] && echo 1 || echo 0) "$mode: drill_$n ($cnt verdicts, $bad failing)"
+	done
+	press_bad=$(grep -aE "^drill_press: [0-9]+ passed, [0-9]+ failed" <<<"$log" | grep -cv ", 0 failed")
+	check $([ "$press_bad" = 0 ] && echo 1 || echo 0) "$mode: every press met the wall ($press_bad did not)"
+done
+verdict; exit $fail
