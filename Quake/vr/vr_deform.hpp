@@ -95,11 +95,15 @@ struct CutWork
     za::Vector<za::Vector<brushes::Brush>> pieces;       // [chunk]: its pieces (cutSolve's)
     char                                   fallback[16]; // (a chunk without faces: the current texture)
     za::U32                                serial{0};    // brushes::editSerial() at the gather
-    brushes::Swap                          swap;         // the chunks removed, the pieces made (cutSwap's)
-    bool                                   swapSet{false};
+    // carvefast2: the textures the pieces can take (the gather's, main thread), and each piece's model built on the
+    // pool (cutSolve's with `prebuild`: [chunk][piece]; empty: built on the main thread)
+    brushes::TextureTable                     textures;
+    za::Vector<za::Vector<brushes::Prebuilt>> built;
+    brushes::Swap                             swap; // the chunks removed, the pieces made (cutSwap's)
+    bool                                      swapSet{false};
 };
 void cutGather(const Carve& s, CutWork& w);
-void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w);
+void cutSolve(const za::Vector<FacetPlane>& facets, CutWork& w, bool prebuild = false);
 int  cutApply(const Carve& s, const za::Vector<FacetPlane>& facets, CutWork& w, int& piecesOut);
 // geomodquest: cutApply in two parts, the pieces prepared between them (brushes::swapBegin, swapPrepare): cutSwap sets
 // the swap (false: refused, the pieces would not fit: said), cutCommit makes it (gathered, solved and set again first
