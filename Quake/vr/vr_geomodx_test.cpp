@@ -54,6 +54,8 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_brushes.hpp"
+#include "vr_brushlight.hpp" // (carvefast5: late)
+#include "vr_box3d.hpp"      // (carvefast5: body)
 #include "vr_carveperf.hpp"
 #include "vr_crosshair.hpp"
 #include "vr_geom.hpp"
@@ -1980,8 +1982,9 @@ QVR_DEBUG_CMD void test_f()
     }
     // (geomodperf2: also when they are another map's: geomodperf_test's second vrstart round fired at e1m1's walls)
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
-        strcmp(phase, "ahead") && strcmp(phase, "settle") && strcmp(phase, "startoff") && strcmp(phase, "blastview") &&
-        strcmp(phase, "inworld") && (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        strcmp(phase, "ahead") && strcmp(phase, "late") && strcmp(phase, "body") && strcmp(phase, "settle") &&
+        strcmp(phase, "startoff") && strcmp(phase, "blastview") && strcmp(phase, "inworld") &&
+        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -2319,6 +2322,49 @@ QVR_DEBUG_CMD void test_f()
         t.check(a.differed == 0, name, "each the same model as the plain merge");
         t.check(a.boundsDiffered == 0, name, "each installed piece's bounds from its model the same as from its faces");
         brushes::aheadCheck(false);
+    }
+    else if (!strcmp(phase, "body"))
+    {
+        // carvefast5 (4b): a group's Box3D body updated in place when a carve makes its model again (the shapes of the
+        // pieces kept stay). `body on`: from here each updated body's shapes are compared with its model's pieces;
+        // `body`: the counts.
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "on"))
+        {
+            box3d::moverUpdateCheck(true);
+            return; // (no verdict: the later `body` gives it)
+        }
+        const box3d::MoverUpdates u = box3d::moverUpdates();
+        Con_Printf(
+            "geomodx: body -- %d group bodies updated in place: %d shapes kept, %d made, %d destroyed; %d checked, "
+            "%d wrong\n",
+            u.bodies,
+            u.kept,
+            u.made,
+            u.gone,
+            u.checked,
+            u.wrong);
+        t.check(u.bodies > 0, name, "a group's body was updated in place");
+        t.check(u.kept > u.made, name, "most of its shapes kept");
+        t.check(u.wrong == 0, name, "each updated body's shapes its model's pieces");
+        box3d::moverUpdateCheck(false);
+    }
+    else if (!strcmp(phase, "late"))
+    {
+        // carvefast5: the light's slices "still running" when asked to stop (brushlight::trySync: a worker the OS has
+        // not scheduled) -- the frame's light step and a crater's steps left for the next frame. `late N`: from here N
+        // of every N + 1 tries are made to say so; `late`: the counts since, and none made to from here. What the
+        // carve must come out as (the same pieces, the same light) is the caller's check (worldrelight_test.sh).
+        if (Cmd_Argc() > 2)
+        {
+            brushlight::setLate(Q_atoi(Cmd_Argv(2)));
+            return; // (no verdict: the later `late` gives it)
+        }
+        int tries = 0, late = 0;
+        brushlight::lateCounts(tries, late);
+        Con_Printf("geomodx: late -- %d of %d stops of the light's slices said still running (put off a frame)\n", late, tries);
+        t.check(late > 0, name, "a step was put off");
+        t.check(late < tries, name, "and went on");
+        brushlight::setLate(0);
     }
     else if (!strcmp(phase, "sweep"))
     {
