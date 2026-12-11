@@ -643,6 +643,27 @@ bool idle()
     return true;
 }
 
+int fadingRects(int* rects, int cap)
+{
+    int n = 0;
+    for (const auto& [item, r] : state.relit)
+    {
+        if (r.to.empty())
+        {
+            continue;
+        }
+        if (n < cap)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                rects[n * 4 + k] = r.rect[k];
+            }
+        }
+        n++;
+    }
+    return n;
+}
+
 za::U64 hash()
 {
     za::U64 h = 0;
@@ -803,3 +824,8 @@ void registerCommands()
 }
 
 } // namespace qvr::worldrelight
+
+extern "C" int VR_WorldRelightFading(int* rects, int cap)
+{
+    return qvr::worldrelight::fadingRects(rects, cap);
+}

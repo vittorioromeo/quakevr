@@ -641,7 +641,10 @@ void GL_BuildLightmaps (void)
 	}
 	if (kept_data && developer.value >= 2) // QVR (perfnight_pc): the copy's proof: the kept rows against the fill's
 	{
-		int s, x, y, differ = 0;
+		// perfnight_pc2: and the differing texels outside the surfaces whose relight is fading in (vr_worldrelight.cpp:
+		// the kept rows have the fade's step, the shown one; a fill has its end, which the fade then writes) counted apart
+		int s, x, y, differ = 0, unexplained = 0, fading, f;
+		int *rects;
 		for (s = 0; s < brush_reserve.slots; s++)
 			if (brush_reserve_lmxy[s * 2 + 1] + QVR_BRUSH_SLOT_LMH <= kept_h)
 				for (y = 0; y < QVR_BRUSH_SLOT_LMH; y++)
@@ -649,7 +652,21 @@ void GL_BuildLightmaps (void)
 						kept_data[(brush_reserve_lmxy[s * 2 + 1] + y) * kept_w + brush_reserve_lmxy[s * 2] + x] = 0xff808080u;
 		for (i = 0; i < kept_w * kept_h; i++)
 			differ += kept_data[i] != lightmap_data[i];
-		Con_Printf ("brushes: growth's kept lightmap rows: %d of %d texels differ from a fill\n", differ, kept_w * kept_h);
+		fading = VR_WorldRelightFading (NULL, 0);
+		rects = (int *) VR_HeapCalloc (q_max (fading, 1) * 4, sizeof (int));
+		if (rects)
+		{
+			VR_WorldRelightFading (rects, fading);
+			for (f = 0; f < fading; f++) // (a fading rectangle's texels made equal: what is left is unexplained)
+				for (y = rects[f * 4 + 1]; y < rects[f * 4 + 1] + rects[f * 4 + 3] && y < kept_h; y++)
+					for (x = rects[f * 4]; x < rects[f * 4] + rects[f * 4 + 2] && x < kept_w; x++)
+						kept_data[y * kept_w + x] = lightmap_data[y * lightmap_width + x];
+			for (i = 0; i < kept_w * kept_h; i++)
+				unexplained += kept_data[i] != lightmap_data[i];
+			VR_HeapFree (rects);
+		}
+		Con_Printf ("brushes: growth's kept lightmap rows: %d of %d texels differ from a fill; %d outside the %d fading "
+			"relit surfaces\n", differ, kept_w * kept_h, unexplained, fading);
 	}
 
 	// QVR: the light's directions (deluxemaps: the world's .lux), in a texture laid out as the lightmap's

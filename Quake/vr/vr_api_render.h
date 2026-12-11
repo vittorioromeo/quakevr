@@ -969,6 +969,8 @@ extern "C"
     void R_WorldLightmapWrite(const int rect[4], const unsigned* texels);
     // The copy's texels at rect (what the texture shows there); 0: none.
     int R_WorldLightmapRead(const int rect[4], unsigned* texels);
+    // perfnight_pc2: the surfaces whose relight is fading in (their rects as above, up to `cap`): their count.
+    int VR_WorldRelightFading(int* rects, int cap);
 
 #ifdef __cplusplus
 }
