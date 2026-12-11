@@ -182,13 +182,28 @@ struct Outside
     bool       beyond{false};
 };
 
-template <typename Neighbour>
-[[nodiscard]] Outside outsideOf(const glm::dvec3& n,
-                                const glm::dvec3* pts,
-                                int               cnt,
-                                const glm::dvec3& blo,
-                                const glm::dvec3& bhi,
-                                Neighbour&&       neighbour)
+// One open part's box (on the face, a quarter unit in front of it).
+struct OpenBox
+{
+    glm::dvec3 lo{0.0}, hi{0.0};
+};
+
+struct NoOpenParts
+{
+    void operator()(const OpenBox&) const
+    {
+    }
+};
+
+template <typename Neighbour, typename Parts = NoOpenParts>
+[[nodiscard]] Outside outsideOf(
+    const glm::dvec3& n,
+    const glm::dvec3* pts,
+    int               cnt,
+    const glm::dvec3& blo,
+    const glm::dvec3& bhi,
+    Neighbour&&       neighbour,
+    Parts&&           parts = {})
 {
     Outside                  o;
     brushes::detail::Winding out;
@@ -223,6 +238,13 @@ template <typename Neighbour>
         }
         const double a = polygonArea(part, count);
         o.open += a;
+        OpenBox ob{part[0], part[0]};
+        for (int k = 1; k < count; ++k)
+        {
+            ob.lo = glm::min(ob.lo, part[k]);
+            ob.hi = glm::max(ob.hi, part[k]);
+        }
+        parts(ob);
         if (a > best)
         {
             best = a;
@@ -1299,12 +1321,25 @@ void addPromoted(int i)
 // geomodprotect (vr_geomod.hpp, "Protected progression"): a breakable brush's part in a zone split into its surface
 // layer (breakable) and its reinforced core (coreGroup).
 
-// World brush i's faces toward open space (outsideOf, as classifyWorld finds them) as planes, and whether the wall is
-// thin (open space again within twice `depth` straight in from the middle of one's open part). Pure data.
-void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& thin)
+// A face's layer where only part of it is open: behind each open part (its box grown by the depth), the depth deep.
+struct PartLayer
+{
+    glm::dvec3 n{0.0};
+    double     d{0.0};
+    glm::dvec3 lo{0.0}, hi{0.0};
+};
+
+// World brush i's faces mostly toward open space (outsideOf: more than half of each open) as planes, the faces open
+// only in part as their open parts' layers (`partial`, when given), and whether the wall is thin (open space again
+// within twice `depth` straight in from the middle of one's open part). Pure data.
+void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& thin, za::Vector<PartLayer>* partial = nullptr)
 {
     out.clear();
     thin = false;
+    if (partial)
+    {
+        partial->clear();
+    }
     glm::dvec3 blo{}, bhi{};
     hull::worldSolidBox(blo, bhi);
     int        contents = 0;
@@ -1315,15 +1350,29 @@ void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& t
                            hi,
                            [&](const glm::dvec3& nrm, double d, const glm::dvec3* pts, int cnt)
     {
-        const Outside o = outsideOf(nrm, pts, cnt, blo, bhi, [](int) {});
+        // (geomodsquares: a face open only in part, its layer only behind its open parts: e1m2's lift shaft, its wall's
+        // back brush open in strips either side of the front one, pushed in as a whole plane took the core away behind
+        // the front brush too -- the hole 20 deep where the depth is 12)
+        za::Vector<OpenBox> boxes;
+        const Outside o = outsideOf(nrm, pts, cnt, blo, bhi, [](int) {}, [&](const OpenBox& b) { boxes.pushBack(b); });
         if (o.open < openAreaMin)
         {
             return;
         }
-        deform::FacetPlane f;
-        f.n = nrm;
-        f.d = d;
-        out.pushBack(f);
+        if (2.0 * o.open > o.area)
+        {
+            deform::FacetPlane f;
+            f.n = nrm;
+            f.d = d;
+            out.pushBack(f);
+        }
+        else if (partial)
+        {
+            for (const OpenBox& b : boxes)
+            {
+                partial->pushBack(PartLayer{nrm, d, b.lo - depth, b.hi + depth});
+            }
+        }
         // Thin: from the middle of its open part straight in, open space again within twice the depth (the wall's other
         // side, whatever leaves the wall is split into).
         for (double s = 1.0; !thin && s <= 2.0 * depth + 1.0; s += 1.0)
@@ -1376,6 +1425,77 @@ void openFaces(int i, double depth, za::Vector<deform::FacetPlane>& out, bool& t
     return 0.0;
 }
 
+// Core piece `c` less the partly open faces' layers (`dep` deep behind each open part): the layers' parts breakable,
+// the rest core, appended to `out`/`outCore`. A split the numbers broke keeps the piece whole, core.
+void lessLayers(brushes::Brush               c,
+                const za::Vector<PartLayer>& partial,
+                double                       dep,
+                const char*                  tex,
+                za::Vector<brushes::Brush>&  out,
+                za::Vector<za::U8>&          outCore)
+{
+    za::Vector<brushes::Brush> cores, next;
+    cores.pushBack(ZA_MOVE(c));
+    for (const PartLayer& l : partial)
+    {
+        za::Vector<deform::FacetPlane> facets = boxFacets(l.lo, l.hi);
+        deform::FacetPlane             back;
+        back.n = -l.n;
+        back.d = -(l.d - dep);
+        facets.pushBack(back);
+        next.clear();
+        for (brushes::Brush& k : cores)
+        {
+            glm::dvec3 klo{}, khi{};
+            if (!brushes::bounds(k, klo, khi) || !overlaps(klo, khi, l.lo, l.hi))
+            {
+                next.pushBack(ZA_MOVE(k));
+                continue;
+            }
+            brushes::Brush in = k;
+            for (const deform::FacetPlane& f : facets)
+            {
+                in = deform::clipKeepInside(in, f.n, f.d, tex);
+                if (in.faces.empty())
+                {
+                    break;
+                }
+            }
+            if (!solidPiece(in))
+            {
+                next.pushBack(ZA_MOVE(k));
+                continue;
+            }
+            za::Vector<brushes::Brush> rests  = deform::decomposeChunk(k, facets, tex);
+            bool                       broken = brushes::invalid(in) != nullptr;
+            for (const brushes::Brush& rest : rests)
+            {
+                broken = broken || brushes::invalid(rest) != nullptr;
+            }
+            if (broken)
+            {
+                next.pushBack(ZA_MOVE(k));
+                continue;
+            }
+            out.pushBack(ZA_MOVE(in));
+            outCore.pushBack(0);
+            for (brushes::Brush& rest : rests)
+            {
+                if (solidPiece(rest))
+                {
+                    next.pushBack(ZA_MOVE(rest));
+                }
+            }
+        }
+        cores.swap(next);
+    }
+    for (brushes::Brush& k : cores)
+    {
+        out.pushBack(ZA_MOVE(k));
+        outCore.pushBack(1);
+    }
+}
+
 // The parts of world brush i (`whole`, its pieces so far `parts`) split where the zones reach: each part's core
 // (inside a zone and deeper than the depth under the brush's open faces) apart from the rest; `core[k]` says which.
 void splitCores(int                             i,
@@ -1402,8 +1522,9 @@ void splitCores(int                             i,
     {
         return;
     }
-    bool thin = false;
-    openFaces(i, state.coreDepth, open, thin);
+    bool                  thin = false;
+    za::Vector<PartLayer> partial;
+    openFaces(i, state.coreDepth, open, thin, &partial);
     const double dep = coreDepthOf(whole, open, thin, state.coreDepth, tex);
     if (dep < 0.0)
     {
@@ -1469,8 +1590,7 @@ void splitCores(int                             i,
                 next.pushBack(ZA_MOVE(rest));
                 nextCore.pushBack(0);
             }
-            next.pushBack(ZA_MOVE(c));
-            nextCore.pushBack(1);
+            lessLayers(c, partial, dep, tex, next, nextCore);
         }
         parts = next;
         core  = nextCore;

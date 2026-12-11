@@ -91,7 +91,10 @@ def judge_shape(what, before_img, after_img):
         say(False, "%s: the crater changed the frame's middle" % what)
         return
     fill, band, cells, bw, bh = r
-    say(cells < 12 or (fill < 0.88 and band < 0.9),
+    # (the fill only: a small crater's 1/8 edge band is one row of cells, easily full. The pieces' check in the engine
+    # -- vr_geomod_test squares: every face on the wall the wall's texture -- is what tells a square from a crater; this
+    # one only a whole box-sized patch filled)
+    say(cells < 12 or fill < 0.88,
         "%s: the crater is round, not a box-sized square (%d cells in %dx%d, fill %.2f, fullest edge band %.2f)"
         % (what, cells, bw, bh, fill, band))
 

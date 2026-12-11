@@ -258,12 +258,46 @@ void place(edict_t* e, const glm::dvec3& at, const glm::dvec3& vel)
     SV_LinkEdict(e, false);
 }
 
+glm::dvec3 viewAt{0.0}; // seat-shared: the last view's spot (viewcheck's)
+
+// A standing player's box at p clear of the world (not in a wall: the physics' unstick would move him back).
+[[nodiscard]] bool clearAt(edict_t* player, const glm::dvec3& p)
+{
+    vec3_t        o{float(p.x), float(p.y), float(p.z)};
+    vec3_t        mins{-16.f, -16.f, -24.f}, maxs{16.f, 16.f, 32.f};
+    const trace_t t = SV_Move(o, mins, maxs, o, MOVE_NOMONSTERS, player);
+    return !t.startsolid && !t.allsolid;
+}
+
 void view(edict_t* player, int i, bool down)
 {
-    const Spot&      s    = spots[static_cast<za::SizeT>(i)];
-    bool             ok   = false;
-    const glm::dvec3 at   = s.hit + s.normal * (down ? 140.0 : 150.0);
-    const double     F    = floorUnder(at, player, ok);
+    const Spot& s  = spots[static_cast<za::SizeT>(i)];
+    bool        ok = false;
+    // (geomodsquares: the first spot clear of the world, back from the wall then to either side -- e1m1's wall 0's
+    // was half in a pillar: the physics put the player back where he started, the shots from the map's start)
+    const glm::dvec3 side = glm::normalize(
+        glm::abs(s.normal.z) > 0.9 ? glm::dvec3{1.0, 0.0, 0.0} : glm::cross(s.normal, glm::dvec3{0.0, 0.0, 1.0}));
+    constexpr double sides[5] = {0.0, 24.0, -24.0, 48.0, -48.0};
+    glm::dvec3       at       = s.hit + s.normal * (down ? 140.0 : 150.0);
+    double           F        = floorUnder(at, player, ok);
+    bool             clear    = false;
+    for (int back = 0; back < 6 && !clear; ++back)
+    {
+        for (int k = 0; k < 5 && !clear; ++k)
+        {
+            const glm::dvec3 a   = s.hit + s.normal * ((down ? 140.0 : 150.0) + back * 16.0) + side * sides[k];
+            bool             aok = false;
+            const double     aF  = floorUnder(a, player, aok);
+            if (clearAt(player, glm::dvec3{a.x, a.y, (aok ? aF : a.z - 46.0) + 25.0}))
+            {
+                at    = a;
+                F     = aF;
+                ok    = aok;
+                clear = true;
+            }
+        }
+    }
+    viewAt                = at;
     player->v.origin[0]   = float(at.x);
     player->v.origin[1]   = float(at.y);
     player->v.origin[2]   = float((ok ? F : at.z - 46.0) + 25.0);
@@ -1034,13 +1068,14 @@ void digCase(edict_t* player, testkit::Tally& t, const char* name, const char* d
         }
         ++blasts;
     }
-    const brushes::Brush* hit = last.ent && last.ent != qcvm->edicts
-                                    ? brushes::find(
-                                          brushes::ofEntityAt(NUM_FOR_EDICT(last.ent),
-                                                              glm::vec3{last.endpos[0], last.endpos[1], last.endpos[2]}))
-                                    : nullptr;
-    rock                      = hit && hit->group == geomod::bedrockGroup && !hit->faces.empty() &&
-                                !q_strcasecmp(hit->faces[0].texture, geomod::bedrockTexture());
+    // (the piece the line ends in: a unit past its end, inside what it hit -- on the face itself a neighbouring piece
+    // touching the hole's bottom at its rim could be found instead: geomodsquares, e1m1's dig down to the map's floor)
+    const glm::dvec3      into = glm::dvec3{last.endpos[0], last.endpos[1], last.endpos[2]} + d;
+    const brushes::Brush* hit  = last.ent && last.ent != qcvm->edicts
+                                     ? brushes::find(brushes::ofEntityAt(NUM_FOR_EDICT(last.ent), glm::vec3{into}))
+                                     : nullptr;
+    rock                       = hit && hit->group == geomod::bedrockGroup && !hit->faces.empty() &&
+                                 !q_strcasecmp(hit->faces[0].texture, geomod::bedrockTexture());
     // A player's box down the hole from its mouth (a standing box's, else a crouched one's: a box started in solid goes
     // through everything), on the hole's axis or a little off it (down to its floor).
     constexpr double offs[7] = {0.0, 8.0, -8.0, 16.0, -16.0, -24.0, -32.0};
@@ -2129,6 +2164,25 @@ QVR_DEBUG_CMD void test_f()
             player->v.movetype                         = MOVETYPE_NOCLIP; // (held there: no fall down the hole)
             SV_LinkEdict(player, false);
             Con_Printf("geomodx: digview from (%.0f %.0f %.0f), %.0f deep\n", at.x, at.y, at.z, dig.depth);
+        }
+    }
+    else if (!strcmp(phase, "viewcheck"))
+    {
+        // geomodsquares: the player still where `view i` put him (geomodrender's before shot was taken from the map's
+        // start: a view issued in the client's first frames is undone by its spawn)
+        const int i = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
+        if (t.check(i >= 0 && i < static_cast<int>(spots.size()), name, "a wall of find's"))
+        {
+            const glm::dvec3 at = viewAt;
+            const double     dx = player->v.origin[0] - at.x, dy = player->v.origin[1] - at.y;
+            Con_Printf("geomodx: viewcheck %d -- the player at (%.0f %.0f %.0f), the view's (%.0f %.0f)\n",
+                       i,
+                       player->v.origin[0],
+                       player->v.origin[1],
+                       player->v.origin[2],
+                       at.x,
+                       at.y);
+            t.check(dx * dx + dy * dy < 1.0, name, "the player where the view put him");
         }
     }
     else if (!strcmp(phase, "view") || !strcmp(phase, "viewdown"))
