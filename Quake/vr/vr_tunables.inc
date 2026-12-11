@@ -230,6 +230,9 @@ QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then f
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
 QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
+QVR_TUNABLE(vr_geomod_lights, "1") // geomodlights: blasting away a light fixture (a world surface with a light texture, or an ericw "_surface" light's) switches its lights off, the room round it relit darker (vr_lightfixtures.cpp; 0: lights never go out)
+QVR_TUNABLE(vr_geomod_lights_reach, "64") // ... a light entity belongs to the light-textured surfaces it faces within this many units (at load)
+QVR_TUNABLE(vr_geomod_lights_broken, "0.5") // ... it goes out once this share of its fixtures' faces is blasted away
 QVR_TUNABLE(vr_geomod_door_throw, "240") // ... a blast throws it at this speed (units/s) at its threshold (0.5x to 2x by how far over it the blast was)
 QVR_TUNABLE(vr_geomod_door_spin, "2") // ... and turns it over at this many radians a second
 QVR_TUNABLE(vr_geomod_door_density, "500") // ... its pieces' density (kg/m^3) for wood, times its material's (its main texture's: unknown 1.5x, metal 3x, stone 4.4x)
@@ -3981,3 +3984,18 @@ QVR_TUNABLE(vr_drill_bore_scale, "1") // drillgun: The holes' radius times the b
 QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "8") // drillgun: Chips of the wall a second thrown out of the hole while the bit grinds it (metal: sparks).
+// Promote Humanoids (runpreset2, his words 2026-12-11: "the chance of promotion should depend on the difficulty level"):
+// a map's humanoid's chance to step up one rung (grunt -> enforcer -> knight -> death knight), each step its own roll,
+// by the run's setting (rare, common, extreme) and the skill (easy .. nightmare). Quake/game/vr_run_promote.cpp.
+QVR_TUNABLE(vr_promote_rare_easy, "0.04")
+QVR_TUNABLE(vr_promote_rare_normal, "0.06")
+QVR_TUNABLE(vr_promote_rare_hard, "0.09")
+QVR_TUNABLE(vr_promote_rare_nightmare, "0.12")
+QVR_TUNABLE(vr_promote_common_easy, "0.12")
+QVR_TUNABLE(vr_promote_common_normal, "0.18")
+QVR_TUNABLE(vr_promote_common_hard, "0.25")
+QVR_TUNABLE(vr_promote_common_nightmare, "0.32")
+QVR_TUNABLE(vr_promote_extreme_easy, "0.35")
+QVR_TUNABLE(vr_promote_extreme_normal, "0.45")
+QVR_TUNABLE(vr_promote_extreme_hard, "0.55")
+QVR_TUNABLE(vr_promote_extreme_nightmare, "0.65")

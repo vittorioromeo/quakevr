@@ -5034,6 +5034,8 @@ QVR_CVAR(vr_run_wildweapons, "0", CVAR_NONE)          // the run's Wild Weaponry
 QVR_CVAR(vr_run_armoredfoes, "0", CVAR_NONE)          // the run's Armored Foes: armed humanoids spawn armoured far more often (QC vr_agarmor.qc VR_AgArmor_Roll, vr_armoredfoes_chance)
 QVR_CVAR(vr_runpick_allelites, "0", CVAR_ARCHIVE)     // Run Setup: All Elites (the campaigns' and Arena Mode's)
 QVR_CVAR(vr_run_allelites, "0", CVAR_NONE)            // the run's All Elites: every armed humanoid spawns an elite (QC vr_run_allelites.qc, through vr_run.qc VR_Run_ForcesElite)
+QVR_CVAR(vr_runpick_promote, "0", CVAR_ARCHIVE)       // Run Setup: Promote Humanoids: 0 off, 1 rare, 2 common, 3 extreme
+QVR_CVAR(vr_run_promote, "0", CVAR_NONE)              // the run's Promote Humanoids: a map's grunt may become an enforcer, knight or death knight (a roll a step, vr_promote_* by the skill), keeping its gun (Quake/game/vr_run_promote.cpp)
 QVR_CVAR(vr_rangedknights_w_sword, "6", CVAR_ARCHIVE | QVR_RULE)    // Ranged Knights' pool weights (0: never): his own sword
 QVR_CVAR(vr_rangedknights_dual, "0.2", CVAR_ARCHIVE | QVR_RULE)     // 0..1: ... the chance a sword knight holds a second sword
 QVR_CVAR(vr_rangedknights_w_crossbow, "2.5", CVAR_ARCHIVE | QVR_RULE) // ... AD's crossbow (only with Arcane Dimensions' rules on: AD mounted)

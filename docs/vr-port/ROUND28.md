@@ -2875,6 +2875,109 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   start leaves out a few more (308 of 315; the check allows down to 90%). marks 15/0, stream 7/0, style 4/0.
 - Before/after (flat, `-flatscreenmode`, same view, cover 0 then 1): `scratch/grassunder_shots.png` (left before, right
   after: hut floor twice, bridge end), `scratch/grassunder_bridge.png` (the bridge's planks, close).
+## geomodlights: a blasted light fixture puts its lights out, the room relit darker in-process (branch agent/geomodlights, 2026-12-11)
+
+His question: can a destroyed light fixture make the room go dark without hurting performance; does relighting run in
+or out of process?
+
+**What runs where (part 1).** ericw-tools' light.exe runs out of process only for Graphics > Relighting
+(vr_relight*.cpp: the whole map, in the background, minutes); a carve never uses it. Everything a carve changes is lit in
+process, on the job pool, with our C++ copy of id's and ericw's formulas: (a) the brush bake (vr_brushlight.cpp: the
+crater's runtime pieces, 2 workers x 3 ms a frame); (b) the world relight (vr_worldrelight.cpp + brushlight::carveDelta:
+the world surfaces within 512 units of a carved box, nearest first). Per luxel it computes each light's and the sun's
+direct light "now minus compiled", tracing only lines that cross a carve box, 2 traces each. One thin-wall blast on e1m1:
+456 surfaces, 24 changed, 7384 traces, 17.8 ms of pool time; the new light was computed 3 frames after the blast and
+shown whole after 0.25 s, almost all of it the 0.2 s fade. The main thread's worst frame was 0.11 ms.
+
+**Lights out (part 2).** `vr_lightfixtures.cpp` (new) finds the fixtures at a world's first use: world surfaces with a
+light texture (the name contains "light" or "lite"; liquids and sky excluded). A light entity belongs to each such
+surface it faces within `vr_geomod_lights_reach` (64) units. An ericw `_surface` template now makes one generated light
+per surface of its texture, at the surface's middle plus `_surface_offset`, and that light belongs to its own surface.
+Generated lights are never added by the bake (its fill already holds them); they only matter once they go out. The
+check: a few points of each fixture (its middle, and 60% of the way to its corners) against the carved world. A point in
+no promoted box is still the world's surface; a point inside a box needs a runtime piece's face lying there. A light goes
+out once `vr_geomod_lights_broken` (0.5) of its fixtures' points are gone. This runs in the relight's frame (pool
+stopped) whenever geomod::version() or brushes::editSerial() changes, and not while a carve is staging.
+
+The light's state is derived from the boxes and pieces alone, so loads, remote replicas and the server all agree, and
+nothing new is saved or sent. `worldrelight::dropAll` resets it and every light out is relit after a load. A light out
+gets `Light::off`: share() returns 0, so the brush bake, the seed and the fill sum drop it. carveDelta subtracts its
+compiled share on every luxel it reached through the compiled world (1 trace, no box test). gather() queues the
+surfaces in its reach (lightView's reach: value over half a lightmap byte), nearest first, and keeps them relit. The
+existing fade shows it. The brushes in its reach are re-baked at once, and again once the world's relight is idle,
+because the bake's fill reads the world's light. e1m1: 99 fixture surfaces, 46 of 198 lights held by one.
+`vr_geomod_lights` 0 switches the feature off (tunable).
+
+**Speed (part 3).** On e1m1 (PC, fixed frames), the room case forces the lights within 384 units out: 400 surfaces,
+221 changed, 21k traces, 7 ms of pool time, computed in 4 frames and shown after 21 frames (the fade). The whole map
+with every light out: 4345 surfaces, 4241 changed, 367k traces, 153 ms of pool time, computed in 44 frames and shown in
+105. At that size the 3 ms x 2 workers frame budget and the 48 uploads a frame bound the latency; compute does not.
+Quest estimate: roughly 3-4x the pool time per core, so about 25 ms for a room (still a handful of frames) and about
+0.5 s of pool time for the whole map (about 1-1.5 s to show at 2 x 3 ms).
+
+The slow part was in carves, not lights: every luxel tested every carved box for every light. carveDelta now keeps only
+the boxes that meet the box spanning the surface and its lights (and the sun's way), and drops a light that none of them
+meets. A/B in one run (LTO, --exclusive, pcprof lock): e1m1 with all 46 fixture spots blasted (42 boxes), every cell
+changed again, 4345 surfaces. Interleaved runs: cull off 420/386/383/387 ms, median 386; cull on 300/306/299 ms,
+median 300. That is 22% less pool time and 68 -> 62 frames. Every run gave the same hash (64028ee5a724efc9), so the
+result is exact. The gain grows with the box count; his destroyed maps have hundreds. Next step, not done here:
+skip the carved-world trace when the compiled line is blocked outside every box (it cannot have opened). That is also
+exact and would save most of the "now" traces.
+
+Tests: new `Misc/quakevr/lightfixtures_test.sh` (vr_lightfixtures_test). On e1m1 it finds a light with a fixture and a
+style-0 surface it lights 35-80% of. It blasts the fixture (the light goes out after 1 blast) and checks that the
+surface ends at its compiled light minus the out lights' compiled share. Result 17 of 52 a channel, factor 0.33 against
+0.33 expected; shown; main thread worst 0.25 ms. After a save and load: the same light and hash. `perf` adds the room
+and map timings; the `blastall` and `again` phases are the bench. worldrelight_test and geomodrender's e1m1 crater
+case now set `vr_geomod_lights 0`: their blasts take the lamp of the light they test (light 16's fixture, 24 units
+above it), and with it lamps-out the surface stays dark by design. worldrelight 8/0, geomodrender 29/0 (lamps lit),
+geomodsave 37/0. Not run: mp_geomod, xplat_hash_check (budget). The light state is derived the same way on every side,
+but it is untested in MP. `worldrelight::probe` gained an optional first-style output.
+
+Limits: a light's minimum (`_minlight`) is not re-applied under the subtraction, so a surface can go darker than the
+map's minimum. Torches (models) stay lit. A lamp's own glowing texture still glows (it is fullbright).
+
+## geomodlights2: MP and xplat checked, the relight skips lines blocked outside the boxes, the map's minimum kept (branch agent/geomodlights, 2026-12-11)
+
+Part 2 of geomodlights (above): before it ships.
+
+- **Multiplayer.** New `mp_test.py geomodlights` (in the suite): a listen host blasts a light's fixture
+  (`vr_lightfixtures_test find`, `blast`); remote B replays the carve and works the light's state out from his own
+  carved world. B has the host's lights out (1 / 1) and the surface the light lit goes from 156 (compiled) to 51 on
+  his screen as on the host's (`vr_brush_bake_world_info x y z nx ny nz`, the point from the find's new
+  `lightfixtures_probe:` line). 11/0. mp_geomod 30/0.
+- **xplat_hash_check:** no origin/next baseline of today's next was at hand (this tree's xplat_next.log is from 02:54,
+  before the crater texture change; gemrev_rope_next's is another next). PC vs PC on this branch, fixed frames against
+  real time: every hash equal, the dumps 0 differ, the relight (with the lamp out) the same hash. The change touches
+  no carve geometry (the relight and its lights only).
+- **The skip (vr_brushlight.cpp carveDelta, firstOutside).** A luxel's line to a light that crosses a carve box was
+  traced twice (the compiled world, the carved world). Where the compiled world blocks it outside every box, the carved
+  world blocks it as well (outside the boxes they are the same; pieces only add), so the carved trace is skipped.
+  Only the line's two ends are checked (from the luxel to its first box, from its last box to the light): between two
+  boxes the compiled hull's solid can be a sealed hollow the compiler filled, which the carved world (brushes) has
+  open. The sun's line: the near end only, and only solid (a box further on may hold sky). crossesBox now hands back
+  the line's spans in the boxes (sorted, merged).
+- **A/B** (LTO, `--exclusive`, pcprof lock; `lightfixtures_test.sh <tree> x.png bench 3`: A,B,B,A three times in one
+  game, A = `again noskip`): the room (one fixture's craters, 487 surfaces): traces 7244 -> 6190 (-15%), pool ms median
+  5.9 -> 5.15 (-13%). The whole map (every fixture blasted, 42 boxes, 4345 surfaces): traces 165.6k -> 159.7k (-4%), pool
+  ms median 113.6 -> 107.9 (noisy, the first runs warm; the last ABBA pair 107.7/106.8 vs 102.6/102.5: -4%). Less than
+  hoped in geomodlights' notes: most lines that cross a box are clear in the compiled world (they must be traced: a
+  piece may block them now), and only the blocked ones can be skipped.
+- **Not the same hash, by one luxel.** Each mode gives one hash per box set every run; A against B differs in 1 surface
+  in each set. Found by sampling the line: q (447.5 80.5 191) to light (560 -32 72) — the compiled hull's
+  firstContents says solid on the part past the box, yet no point of it is solid at 0.01-unit steps: the line passes
+  exactly through a BSP edge. A's carved trace then "opened" that line (light added to a luxel lit already); B leaves
+  it as compiled. B is the right answer. The bench's check: each mode one hash per set, a switch changes at most 2
+  surfaces.
+- **The map's minimum** (vr_worldrelight.cpp apply). A relit style-0 luxel is never under the map's `_minlight` (or
+  worldspawn's "light", times `_minlight_color`: `brushlight::minlightBytes()`, the bake's own `m.minlight`), as the
+  compiler's floor (ericw LightFace_Min); where the compiled light was already under it, never under the compiled
+  light (not raised). e1m1 has none; the test sets one: new phase `vr_lightfixtures_test minlight` (a minimum between the
+  surface's light out and its compiled light: 17 -> 35 at a minimum of 34, compiled 52), in lightfixtures_test.sh.
+- **Tests:** lightfixtures_test 6/0 (bench 7/0), mp_geomodlights 11/0, mp_geomod 30/0, worldrelight 8/0, permdecal PASS,
+  xplat PC vs PC equal.
+- **Left:** a light's lamp texture still glows (fullbright); torches (models) stay lit.
+
 
 ## cobwebres: cobwebs drawn at one pixel size whatever their size, none stretched (branch agent/cobwebres, 2026-12-11)
 
@@ -3160,3 +3263,77 @@ made anew and copied at a growth (6-7 ms).
   face` still misses: 0 carves), flat, save/load, MP; no eye shot yet.
 - **Try it:** `give` Drill from the toolgun Weapons page or the firing range; vr_geomod 1; hold the trigger to a wall.
   Not placed in vrstart (needs a map recompile; no spawn hook used).
+
+## runpreset2: a roomier Next Run panel; Promote Humanoids; Destruction on the Run Setup (branch agent/runpreset2, 2026-12-11)
+
+His words (flat session 2026-12-11): the Next Run panel "very, very crowded": the Starting gun, melee weapon and Enemy
+Count cards "a few pixels up and down" lower without losing the text or the icon; then two new rows.
+
+- **Cards** (vr_menu_icons.inc, every icon picker: the Run Setup screen and the panel): the title a pixel from the row's
+  top (was 2), the plate a pixel above the picture and under the title (was 2), the names 2 under the picture (was 3), a
+  pixel under them (was 2): 46 menu pixels a card (was 50), pictures 24 and names 8 as before. The panel (a fit panel)
+  stays 105.9 units tall with two more rows, its rows 1.46 apart over Quake's as before (runpanel_test prints both now).
+- **Promote Humanoids** (Run Setup > Enemies; `vr_runpick_promote` / `vr_run_promote`: Off, Rare, Common, Extreme;
+  Quake/game/vr_run_promote.cpp; MUTATORS.md "Promote Humanoids"): as a map spawns (VR_Run_MonsterSpawning, after
+  Randomized Enemies' swap, before Enemy Count's copies, which take their monster's promotion) a grunt, enforcer or
+  knight climbs grunt -> enforcer -> knight -> death knight one rung a roll while the rolls come up (a grunt can climb
+  three times). Chances: tunables `vr_promote_<rare|common|extreme>_<easy..nightmare>` (Rare 4/6/9/12%, Common
+  12/18/25/32%, Extreme 35/45/55/65% a step; Debug > Tunables "Combat > Run Mutators: Promote Humanoids"). Rolls seeded
+  as the swap's (place, map, content seed from the run seed): the same map the same all run, xplat-safe, the server's
+  in MP; saves keep the entities and `vr_run_promo`.
+- **The gun kept:** `vr_run_promo` (a new field: the old kind + 1; negative for an unarmed one) makes the armed
+  replacements (VR_AGR_Replace, VR_AKN_Replace, VR_AGR_Resolve) roll the loadout as the old kind on its place's seed: a
+  death knight made of a grunt holds exactly the burst rifle, shotgun, nail pistol... that grunt would have had,
+  Randomized Enemy Guns and the ownership rules included; a knight made a death knight keeps his sword (or Ranged
+  Knights' roll). An armed one never climbs onto a rung whose armed replacement is off (it would drop the gun). Without
+  Armed Humanoids: Quake's own enforcer or knight. A knight's gun never gets the native mark (VR_AGR_MarkNative: a
+  native gun fires with a grunt's own frames).
+- **Destruction** (Run Setup > World, after Randomized Pickups; runSetupDestructionRow): Off, Normal, Extreme on
+  `vr_geomod` 0/1/2 itself (geomodprotect2 implements 2): the World > Destructible World setting, not a run choice (no
+  save line from here). Not on Arena Mode's screen.
+- **Test** `vr_run_promote_check <promote>` / `verdict` ("runpromote"; game VR_Run_PromoteCheck): none promoted off;
+  some on (with 6+ humanoids), each a step or more up, armed as marked, holding the gun its old kind rolls at its seed;
+  the same promotions on a restart and on a save's load. Script (-QuitOn "runpromote: [0-9]+ passed"): `skill 2;
+  sv_random_seed 777;vr_runpick_armed 2;vr_runpick_promote 3;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  map e1m1;wait90;vr_run_promote_check 3;vr_runpick_wildweapons 1;vr_run start;map e1m1;wait90;vr_run_promote_check 3;
+  save rp2_a;changelevel e1m2;wait90;vr_run_promote_check 3;load rp2_a;wait60;vr_run_promote_check 3;
+  vr_runpick_promote 0;vr_runpick_wildweapons 0;vr_runpick_enemycount 1;vr_run start;map e1m1;wait90;
+  vr_run_promote_check 0;vr_runpick_enemycount 0;vr_runpick_armed 1;vr_runpick_promote 2;vr_run start;map e1m2;wait90;
+  vr_run_promote_check 2;vr_run_promote_check verdict`. e1m1 on Hard, Extreme: 7 of 18 humanoids promoted (four grunts
+  to death knights holding burst rifles and shotguns); e1m2: a knight made a death knight with his sword. With
+  Randomized Enemies and Enemy Count on too: vr_run_enemies_check 1 1 passes. Scene `run_promote`.
+- **Tests:** runpromote 19/0 (the script above, plus Randomized Enemies and Enemy Count with it: runenemies 7/0);
+  vr_runsetup_test 94/0; vr_runpanel_test VR 18/0, flat 18/0 (the panel 105.9 units tall, rows 1.46 apart, as before);
+  vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0; vr_menu_path_check 0 missing; tutorial_skill 7/0; the
+  targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
+  same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
+- **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).
+
+### drill (part 3, agent/drillgun): the bore proved; a geomod draw bug found
+
+- **Bore fix (gameplay):** the level holds a held weapon out of walls (vr_gun_wall_max), so the drill's drawn tip stayed
+  at the hole's mouth and holes stopped about 6 units deep. Now, once a hole is started, the bit's line reaches its
+  bottom while the tip is held at the mouth on its axis (vr_drill.cpp grind), and a hole goes no deeper than the bit is
+  long (the widest step's back: 10.3 units). After each bore step the cut's slivers are merged back (blastcarve::mergeIn,
+  as a crater's; replayed on remote clients).
+- **Test:** `vr_drill_test face` no longer turns the player (the mock hand keeps its way): it slides the bit's own line
+  sideways up to 480 units, finds a world wall facing it head-on (flat preferred; buttons and doors refused), and
+  moves the player so the tip is 48 short of it. drill_test.sh vr bores in e1m1 (vrstart's walls by the start are thin
+  planks, a button or rock), with the bit raised and level (`vr_mock_hand main 0.2 1.4 -0.3 83 0 0`). New checks: the
+  wall whole 2 units past the widest ring on 4 sides, the mouth open. `back` puts the mock headset's eyes 24 units off
+  the hole's mouth, square on.
+- **Results:** vr 7/1 (bore: 15 carves, 0 refused, 10.3 deep, mouth ring 2.48 = the bit's widest step), flat 6/0,
+  save 6/0. Two seeded fullbright runs give the same pixels (before 017f364e6a05, after 53613c6fa1e7; carve counts equal).
+  Eye shot: scratch/drill_bore_eye.png (left before, right after).
+- **Size:** the hole is the bit as drawn: model step radii 1.53..5.82 x the drawn scale 0.4256 = 0.65..2.48 units
+  (the widest step 4.96 units across); measure checks the client's and server's scales agree. vr_drill_bore_scale left 1.
+- **Found, not fixed (geomod draw):** a small round carve through carveWorld (cylinder, capsule or sphere alike) leaves
+  the wall round it as long thin wedge pieces whose faces on the wall are not drawn: in the eye shot a slot the hole's
+  width runs up and down the wall (vrstart's plank wall: see-through), while the collision is whole (traces 4.5 units
+  off the axis meet the wall's face). Merging the slivers did not change it. Rockets' craters (blastcarve's staged path)
+  look right. Needs a geomod owner: why a thin piece's coplanar front face is dropped from the draw.
+- **Shambler bind:** not a flake on this branch: 3 of 3 runs the shambler took 0 cuts though the bit spun (flags 13);
+  the grunt before it was ground (3 cuts, killed). Likely the foe put at the tip (`foe`: 4 units into its box along the
+  bit) is pushed out or out of the bit's reach for the shambler's size; open.
+- Not run this part: mp_drill (its face now wants the level hand; not updated), tests_for.py, vr_menu_path_check and
+  the tunables row check (no menu rows or tunables changed), xplat_hash_check; no drill_range scene.

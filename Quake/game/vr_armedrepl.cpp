@@ -10,6 +10,7 @@
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_mg3.h"
+#include "decls/vr_run.h"
 #include "gview/vr_armedrepl.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -1353,6 +1354,10 @@ void VR_AGR_MarkNative (Ent g_)
 	float native;
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	int t0;
+	if (qc::VR_AKN_IsKnight (E (g_)->vr_ag_kind) != 0.0f)
+	{
+		return; // (runpreset2: a knight's never a native gun's, whose firing is a grunt's or an enforcer's own frames)
+	}
 	// float native = VR_AGR_NativeOf(g.vr_ag_kind);
 	native = qc::VR_AGR_NativeOf (E (g_)->vr_ag_kind);
 	// if(g.vr_ag_prop && g.vr_ag_prop.weapon == native)
@@ -1425,11 +1430,13 @@ float VR_AGR_Replace (float kind)
 	}
 	// self.vr_agr = 1;
 	game::self ().set (&qfields::vr_agr, 1.0f);
+	// (runpreset2: an enforcer Promote Humanoids made of a grunt rolls the grunt's gun: its loadout as that kind)
+	const float rollKind = qc::VR_RunPromote_RollKind (G->self, kind);
 	// self.vr_agr_seed = VR_AGR_SeedOf(self, kind);
-	QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, kind));
+	QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, rollKind));
 	QSETV3 (G->self, fld::vr_agr_seed, 687340, QV (OFS_RETURN));
 	// self.weapon = VR_AGR_NativeOf(kind);
-	F (OFS_RETURN) = qc::VR_AGR_NativeOf (kind);
+	F (OFS_RETURN) = qc::VR_AGR_NativeOf (rollKind);
 	game::self ().set (&qfields::weapon, F (OFS_RETURN));
 	// self.weaponflags = 0;
 	game::self ().set (&qfields::weaponflags, 0.0f);
@@ -1446,7 +1453,7 @@ float VR_AGR_Replace (float kind)
 		if (QI (t0))
 		{
 			// VR_AGR_Pick(kind, self.vr_agr_seed); // (a spawner's, a player in: rolled now)
-			qc::VR_AGR_Pick (kind, E (G->self)->vr_agr_seed);
+			qc::VR_AGR_Pick (rollKind, E (G->self)->vr_agr_seed);
 			// self.weapon = vr_agr_code;
 			game::self ().set (&qfields::weapon, G->vr_agr_code);
 			// self.weapon2 = vr_agr_code2;
@@ -1548,8 +1555,35 @@ float VR_AKN_Replace ()
 		// return FALSE; // (a campaign switched off, as the grunts; AD's own variants never)
 		return 0.0f;
 	}
+	// (runpreset2: one Promote Humanoids made of a grunt or an enforcer holds its old kind's gun, rolled as
+	// VR_AGR_Replace rolls it for that kind; of a knight, the knight's roll)
+	const float rollKind = qc::VR_RunPromote_RollKind (G->self, kind);
+	if (rollKind != kind && !QI (qc::VR_AKN_IsKnight (rollKind)))
+	{
+		QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, rollKind));
+		QSETV3 (G->self, fld::vr_agr_seed, 687443, QV (OFS_RETURN));
+		game::self ().set (&qfields::weapon, qc::VR_AGR_NativeOf (rollKind));
+		game::self ().set (&qfields::weaponflags, 0.0f);
+		game::self ().set (&qfields::weapon2, 0.0f);
+		game::self ().set (&qfields::weaponflags2, 0.0f);
+		if (qc::VR_AGR_Varied () != 0.0f)
+		{
+			if (bi::find (G->world, fld::classname, qstr::player))
+			{
+				qc::VR_AGR_Pick (rollKind, E (G->self)->vr_agr_seed);
+				game::self ().set (&qfields::weapon, G->vr_agr_code);
+				game::self ().set (&qfields::weapon2, G->vr_agr_code2);
+				game::self ().set (&qfields::vr_ag_gunaxe, G->vr_agr_gunaxe);
+			}
+			else
+			{
+				game::self ().set (&qfields::vr_agr_pending, 1.0f);
+				G->vr_agr_npending = G->vr_agr_npending + 1.0f;
+			}
+		}
+	}
 	// if(!self.weapon)
-	if (!QI (E (G->self)->weapon))
+	else if (!QI (E (G->self)->weapon))
 	{
 		// self.weapon = WID_SWORD;
 		game::self ().set (&qfields::weapon, 13.0f);
@@ -1558,14 +1592,14 @@ float VR_AKN_Replace ()
 		if (t0)
 		{
 			// self.vr_agr_seed = VR_AGR_SeedOf(self, kind);
-			QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, kind));
+			QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, rollKind));
 			QSETV3 (G->self, fld::vr_agr_seed, 687443, QV (OFS_RETURN));
 			// if(VR_Player())
 			t0 = QI (bi::find (G->world, fld::classname, qstr::player).bits ());
 			if (t0)
 			{
 				// VR_AKN_Pick(kind, self.vr_agr_seed);
-				qc::VR_AKN_Pick (kind, E (G->self)->vr_agr_seed);
+				qc::VR_AKN_Pick (rollKind, E (G->self)->vr_agr_seed);
 				// self.weapon = vr_agr_code;
 				game::self ().set (&qfields::weapon, G->vr_agr_code);
 				// self.weapon2 = vr_agr_code2;
@@ -1622,17 +1656,19 @@ void VR_AGR_Resolve (Ent g_)
 	int inst, ternary_77506, ternary_77507, ternary_77508, t0;
 	// g.vr_agr_pending = 0;
 	g_.set (&qfields::vr_agr_pending, 0.0f);
+	// (runpreset2: a promoted one rolls as the kind it was: VR_RunPromote_RollKind)
+	const float rollKind = qc::VR_RunPromote_RollKind (g_, E (g_)->vr_ag_kind);
 	// VR_AGR_Pick(g.vr_ag_kind, g.vr_agr_seed);
-	qc::VR_AGR_Pick (E (g_)->vr_ag_kind, E (g_)->vr_agr_seed);
+	qc::VR_AGR_Pick (rollKind, E (g_)->vr_agr_seed);
 	// if(vr_agr_code == (VR_AKN_IsKnight(g.vr_ag_kind) ? WID_SWORD : VR_AGR_NativeOf(g.vr_ag_kind)) && vr_agr_code2 == 0)
-	t0 = QI (qc::VR_AKN_IsKnight (E (g_)->vr_ag_kind) != 0.0f);
+	t0 = QI (qc::VR_AKN_IsKnight (rollKind) != 0.0f);
 	if (t0)
 	{
 		ternary = 13.0f;
 	}
 	else
 	{
-		ternary = qc::VR_AGR_NativeOf (E (g_)->vr_ag_kind);
+		ternary = qc::VR_AGR_NativeOf (rollKind);
 	}
 	if ((G->vr_agr_code == ternary) && (G->vr_agr_code2 == 0.0f))
 	{

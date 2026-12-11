@@ -66,6 +66,13 @@ IconPictures iconPictures; // (its pictures' textures kept for the session)
     return CLAMP(4.f, vr_menu_icon_name_pitch.value, 10.f);
 }
 
+// A card's spacing up and down (runpreset2, his words 2026-12-11: the Next Run panel "very, very crowded": the cards "a
+// few pixels up and down" lower, the text and the pictures as they were): the title a pixel under the row's top (was
+// 2), the plate a pixel above the picture (was 2) and a pixel under the title, the names 2 under the picture (was 3), a
+// pixel under them (was 2): 46 high with the pictures 24 across (was 50).
+constexpr int   iconTitleY    = 1;
+constexpr float iconPlateLift = 1.f;
+
 // Where its cells go: `n` side by side across the middle, each `cell` wide from `x0`; a card's plate is the cell less
 // `gap` (vr_menu_icon_gap), half of it each side.
 struct IconRowLayout
@@ -134,8 +141,8 @@ struct IconName
     l.cell                         = za::fmin(card + gapWant, 320.f / static_cast<float>(q_max(l.n, iconRowMostCards)));
     l.gap                          = za::fmax(l.cell - card, 0.f);
     l.x0                           = 160.f - l.cell * n * 0.5f;
-    l.iconTop                      = static_cast<float>(iconTitleSize(item) + 5);
-    l.namesTop                     = l.iconTop + l.size + 3.f;
+    l.iconTop  = static_cast<float>(iconTitleY + iconTitleSize(item) + 2); // (the plate a pixel under the title)
+    l.namesTop = l.iconTop + l.size + 2.f;
     for (const Choice& c : item.choices)
     {
         l.lines = q_max(l.lines, iconName(c.label, l.nameCell()).split > 0 ? 2 : 1);
@@ -151,7 +158,7 @@ int iconRowLeft(const Item& item)
 int iconRowHeight(const Item& item)
 {
     const IconRowLayout l = iconRowLayout(item);
-    return static_cast<int>(za::ceil(l.namesTop + 8.f + iconNameLine() * static_cast<float>(l.lines - 1))) + 2;
+    return static_cast<int>(za::ceil(l.namesTop + 8.f + iconNameLine() * static_cast<float>(l.lines - 1))) + 1;
 }
 
 // The picture under (cx, menu x) and (relY, below the row's top), or -1: its cell's width, from the picture's top to
@@ -159,7 +166,7 @@ int iconRowHeight(const Item& item)
 [[nodiscard]] int iconAt(const Item& item, float cx, float relY)
 {
     const IconRowLayout l = iconRowLayout(item);
-    if (relY < l.iconTop - 2.f || relY >= static_cast<float>(iconRowHeight(item)) || cx < l.x0)
+    if (relY < l.iconTop - iconPlateLift || relY >= static_cast<float>(iconRowHeight(item)) || cx < l.x0)
     {
         return -1;
     }
@@ -462,7 +469,7 @@ void drawIconRow(const Item& item, int y, bool selected)
     const int           titleDim = iconTitleSize(item);
     const int           len      = static_cast<int>(strlen(item.label));
     const int           tx       = 160 - titleDim * len / 2;
-    const int           ty       = y + 2;
+    const int           ty       = y + iconTitleY;
     if (selected && !drawRowBar(static_cast<float>(tx - 6), static_cast<float>(tx + titleDim * len + 6), ty, titleDim))
     {
         M_DrawArrowCursor(tx - 20, ty + (titleDim - 8) / 2);
@@ -492,12 +499,17 @@ void drawIconRow(const Item& item, int y, bool selected)
         {
             // The picked one on a plate (brighter while the row is selected), framed.
             const float rgb[3] = {0.55f, 0.42f, 0.25f};
-            Draw_FillEx(px0, top - 2.f, l.plate(), rowH - l.iconTop, rgb, (selected ? 0.34f : 0.22f) * rowFade);
-            iconFrame(px0, px0 + l.plate(), top - 2.f, static_cast<float>(y) + rowH, selected ? 0.9f : 0.55f);
+            Draw_FillEx(px0,
+                        top - iconPlateLift,
+                        l.plate(),
+                        rowH - l.iconTop + iconPlateLift,
+                        rgb,
+                        (selected ? 0.34f : 0.22f) * rowFade);
+            iconFrame(px0, px0 + l.plate(), top - iconPlateLift, static_cast<float>(y) + rowH, selected ? 0.9f : 0.55f);
         }
         else if (hover)
         {
-            iconFrame(px0, px0 + l.plate(), top - 2.f, static_cast<float>(y) + rowH, 0.45f);
+            iconFrame(px0, px0 + l.plate(), top - iconPlateLift, static_cast<float>(y) + rowH, 0.45f);
         }
         const float fade = on || hover ? 1.f : 1.f - dim;
         if (icon.figures > 0)

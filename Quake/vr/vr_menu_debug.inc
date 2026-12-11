@@ -2580,6 +2580,8 @@ za::Vector<Item> pageDebugReports()
             .help("vr_worldui_map_test [nobuttons] [page ...]: each of this map's menu panels in turn (you are moved in front of each): drawn (a page with none of this mode's rows: not shown), its rows this mode's alone, its layout the same through every value of every row (put back after), a click on a setting changes it (put back at once); the named pages on panels, and with nobuttons no setting buttons left (vrstart's pavilion). Ends \"worldui_map_test: N passed, M failed\"."),
         command("Test the Next Run Panel (vrstart)", "vr_runpanel_test")
             .help("vr_runpanel_test (in vrstart; a headset or a flat screen): the Next Run panel shown on the platform before the teleporter, left of it (placed, the way in clear, taller than wide, reached by a laser from the teleporter's step), every Run Setup choice's row on it, a click on Glass Cannon (flat: the view's middle and attack) changes the Run Setup's own pick, its rows spaced out (no recap lines); vr_worldui 0: the Run Setup screen instead; then you are put in the teleporter: the start map with that run, no screen. The pick put back. Ends \"runpanel_test: N passed, M failed\"."),
+        command("Check This Map's Promoted Humanoids", "vr_run_promote_check;vr_run_promote_check verdict")
+            .help("vr_run_promote_check [promote] (runpreset2): this map's humanoids as the run's Promote Humanoids spawned them: each promoted one listed on the console (its old kind, its kind, the gun it holds and the one its old kind rolls there); none with it off. Ends \"runpromote: N passed, M failed\"."),
         command("Test This Map's Supplies", "vr_restock_test")
             .help("vr_restock_test [seconds, 60]: lets the game run, then each of the map's restocks (func_vr_restock: vrtutorial's blades table, ammo, rocks) has no more near it than half way, and a weapon's its own one (vrtutorial's daggers piled up before). Ends \"restock_test: N passed, M failed\"."),
         command("Test the Underwater View", "vr_water_view_test")
@@ -3428,6 +3430,10 @@ za::Vector<Item> pageDebugTools()
         command("World Relight Status", "vr_brush_bake_world_info")
             .help("vr_brush_bake_world_info: the world's relight round the craters: surfaces queued, relit, fading, the "
                   "pool's time, the main thread's worst frame."),
+        command("Light Fixtures", "vr_light_fixtures")
+            .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
+                  "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "
+                  "room relit (console)."),
         command("Bake Every Brush Again", "vr_brush_rebake all")
             .help("vr_brush_rebake [id | all]: the brushes' light laid out and baked again (after changing the bake's settings)."),
         command("Bake a Map Copy with Its Brushes", "vr_brush_bake_map")

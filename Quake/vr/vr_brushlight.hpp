@@ -135,6 +135,14 @@ bool carveDelta(
     int&                          traces,
     za::FunctionRef<bool()>       stop,
     za::FunctionRef<bool()> abort); // (geomodperf4: asked between a luxel's lights: true, the luxel left undone at once)
+// geomodlights2: carveDelta skips a line's carved-world trace where the compiled world blocks it outside every box (the
+// same result); off: traced as before (the lightfixtures bench's A). Main thread, the relight stopped.
+void setOutsideSkip(bool on);
+// The map's minimum light (worldspawn "_minlight" / "light", its colour) in lightmap bytes: the compiler's floor of
+// every style-0 luxel, which the world relight keeps (0: none). Main thread.
+[[nodiscard]] glm::dvec3 minlightBytes();
+// ... set (light units; tests), until the next map.
+void setMinlight(const glm::dvec3& light);
 void cancel(int id);
 void clear(); // (a new world)
 // The bakes done since the last call handed to `done` (in the queue's order), then the queued work started on the job
@@ -149,5 +157,22 @@ void              sync();
 void listLights(const glm::vec3* nearPoint, bool styled);
 // The map's light `i` as the bake reads it (tests): its origin, its value ("light"), its style; false: no such light.
 bool lightInfo(int i, glm::dvec3& origin, double& value, int& style);
+// geomodlights (vr_lightfixtures.cpp): the map's lights (with the ones ericw's "_surface" templates made, `generated`,
+// at world surface item `surface`; -1 for a light entity), whether switched off, how far each reaches (its value over
+// half a lightmap byte, a little past).
+struct LightView
+{
+    glm::dvec3 origin{0.0}, colour{1.0};
+    double     value{0.0}, reach{0.0};
+    int        style{0}, surface{-1};
+    bool       off{false}, generated{false};
+};
+[[nodiscard]] int lightCount();
+bool              lightView(int i, LightView& out);
+// Light `i`'s compiled share at p facing n, unshadowed (lightmap bytes, at its style's 'm'); 0: none (tests).
+[[nodiscard]] double lightShareAt(int i, const glm::dvec3& p, const glm::dvec3& n);
+// Light `i` switched off or on: its share 0 in the bakes from now, its compiled light taken off the world surfaces
+// carveDelta relights. Main thread, the bake and the relight stopped (sync), the map's lights read (prepare).
+void setLightOff(int i, bool off);
 
 } // namespace qvr::brushlight

@@ -12,7 +12,7 @@ HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
 T=vr_geomodx_test
 # (geomodsquares: view 0 now stands clear of the wall's pillar -- the physics had put the player back at the start:
 # the shots from there --; viewcheck proves each shot is from the view's spot; squares: no square, by the pieces)
-S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;$T find;$T view 0;wait30"
+S="vr_geomod 1;vr_geomod_protect 0;vr_geomod_lights 0;map e1m1;wait15;god;notarget;impulse 9;$T find;$T view 0;wait30"
 S="$S;$T viewcheck 0;screenshot;r_fullbright 1;wait3;screenshot;r_fullbright 0;$T blastat 0;$T settle;$T view 0;wait30"
 S="$S;$T viewcheck 0;screenshot;vr_geomod_test squares"
 S="$S;r_fullbright 1;wait3;screenshot;r_fullbright 0;vr_brush_groups;echo geomodrender: shots done;toggleconsole;quit"
