@@ -57,6 +57,7 @@
 #include "keys_seat.h"
 #include "vr_hand.hpp"
 #include "vr_climb.hpp"
+#include "vr_drill.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_flathand.hpp"
@@ -1368,7 +1369,9 @@ void wallSearch(const hands::State& s,
     st().slideAtOnce[h] = false;
     // (Kept vr_flat_wall_margin off the wall, the hand on it too, in hipfire: sighted, the rear sight's place is
     // vr_flat_ads_wall_keep's.)
-    const float margin = za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax) * (1.f - sight);
+    // (None for a drill boring: its housing comes to the wall as its bit goes into its hole, drill::bitInHole.)
+    const bool  boring = drill::bitInHole(h, glm::distance(s.pos[h], s.muzzle[h])) > 0.f;
+    const float margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax) * (1.f - sight);
     // Walking into a wall the state comes on ahead of it, and the turn that the wall will need starts: where the
     // player's level speed takes him in one vr_flat_wall_tilt_time, the weapon pushed back as far as the wall state
     // lets it. (After it: the gun went up to 44 cm into the wall while the state and the tilt eased in.) Walking

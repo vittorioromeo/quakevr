@@ -111,6 +111,10 @@ constexpr const char* swordKindNames[] =
             return swordKindNames[kind];
         }
     }
+    if (wid == WID_CHAINSAW && (flags & 1))
+    {
+        return "drill"; // (drillgun: the chainsaw's id with QVR_WPNFLAG_USE_SECONDARY_AMMO, vr_drill.hpp)
+    }
     return weaponName(wid);
 }
 

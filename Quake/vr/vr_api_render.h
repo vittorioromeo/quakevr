@@ -668,6 +668,9 @@ extern "C"
         enum srcformat      format,
         int                 worldwidth,
         int flags); // Mod_LoadTextures, skins: a texture's normal map (authored beside `image` or `shared`, or made from `data`)
+    // A built-in world texture's normal map that its maker computed itself (`rgba`: tangent-space normal, height in
+    // alpha; kept alive by the maker for reloads): vr_geomod_rock.cpp's wall insides.
+    void           VR_LoadMadeReliefMap(struct gltexture_s* glt, unsigned char* rgba, int worldwidth);
     unsigned char* VR_NormalMapSource(unsigned char* data,
                                       enum srcformat fmt,
                                       int            width,

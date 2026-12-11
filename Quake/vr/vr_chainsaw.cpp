@@ -37,6 +37,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "tunables/vr_tunables_chainsaw.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_gfx.hpp"
 #include "vr_grip.hpp"
@@ -89,13 +90,21 @@ constexpr int         wpnFlagSawChain   = 8;                      // QC QVR_WPNF
 // and the way its smoke leaves it (out to the right, a little up).
 constexpr glm::vec3 exhaustPoint{25.f, -9.f, 2.f};
 constexpr glm::vec3 exhaustOut{0.f, -1.f, 0.4f};
-constexpr float     shakeDegPerMm = 0.2f; // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
-constexpr float     shakeChain    = 1.6f; // harder with the chain running
-constexpr float     weakPullShare = 0.5f; // a weak pull's feedback (shake, smoke, sparks) against a good one's
-constexpr za::U8    bitOffHolds   = 1;    // QC VR_SAWCORD_OFF_HOLDS: the off hand holds the main hand's chainsaw's cord
-constexpr za::U8    bitMainHolds  = 2;    // VR_SAWCORD_MAIN_HOLDS
-constexpr za::U8    bitOffPulled  = 4;    // VR_SAWCORD_OFF_PULLED: that cord pulled
-constexpr za::U8    bitMainPulled = 8;
+// The drill's (progs/v_drill.mdl, Misc/quakevr/models_src/drill/README.md): its bent pipe's outlet on the rear block's
+// top, smoke going back and up; its spin frames (spin0..spin11: the bit a half turn in 15-degree steps) from frame 11.
+constexpr glm::vec3 drillExhaustPoint{8.3f, -2.6f, 14.2f};
+constexpr glm::vec3 drillExhaustOut{-1.f, 0.f, 0.3f};
+constexpr int       drillSpinFirst   = 11;
+constexpr int       drillSpinFrames  = 12;
+constexpr int       wpnFlagDrill     = 1;     // QC QVR_WPNFLAG_USE_SECONDARY_AMMO on the chainsaw's id: the drill
+constexpr int       wpnFlagDrillBore = 16384; // vr_drill.cpp: its bit grinds a wall
+constexpr float     shakeDegPerMm    = 0.2f;  // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
+constexpr float     shakeChain       = 1.6f;  // harder with the chain running
+constexpr float     weakPullShare    = 0.5f;  // a weak pull's feedback (shake, smoke, sparks) against a good one's
+constexpr za::U8    bitOffHolds      = 1; // QC VR_SAWCORD_OFF_HOLDS: the off hand holds the main hand's chainsaw's cord
+constexpr za::U8    bitMainHolds     = 2; // VR_SAWCORD_MAIN_HOLDS
+constexpr za::U8    bitOffPulled     = 4; // VR_SAWCORD_OFF_PULLED: that cord pulled
+constexpr za::U8    bitMainPulled    = 8;
 
 // The handle, read from the model (model space).
 struct Handle
@@ -185,7 +194,12 @@ mem::Scratch<Scratch> chainsawScratch{"chainsaw"};
 
 [[nodiscard]] bool isChainsaw(const qmodel_t* m)
 {
-    return m && modelmeta::is(m, modelmeta::Id::VChainsaw);
+    return m && (modelmeta::is(m, modelmeta::Id::VChainsaw) || modelmeta::is(m, modelmeta::Id::VDrill));
+}
+
+[[nodiscard]] bool isDrill(const qmodel_t* m)
+{
+    return m && modelmeta::is(m, modelmeta::Id::VDrill);
 }
 
 // The handle from the model: its vertices moving between frames 0 and 9.
@@ -274,10 +288,12 @@ const Handle& handleOf(const qmodel_t* model)
 // The exhaust of the chainsaw drawn as `ve` (world) and the way its smoke leaves it (a unit vector).
 void exhaustOf(const view::ViewEntity& ve, glm::vec3& at, glm::vec3& dir)
 {
-    at                  = view::modelPoint(ve, exhaustPoint);
-    const glm::vec3 out = view::modelPoint(ve, exhaustPoint + exhaustOut) - at;
-    const float     len = glm::length(out);
-    dir                 = len > 1e-4f ? out / len : glm::vec3{0.f, 0.f, 1.f};
+    const bool      drill = isDrill(ve.ent.model);
+    const glm::vec3 point = drill ? drillExhaustPoint : exhaustPoint;
+    at                    = view::modelPoint(ve, point);
+    const glm::vec3 out   = view::modelPoint(ve, point + (drill ? drillExhaustOut : exhaustOut)) - at;
+    const float     len   = glm::length(out);
+    dir                   = len > 1e-4f ? out / len : glm::vec3{0.f, 0.f, 1.f};
 }
 
 // An engine's buzz on one axis (-1..1): three fast sines, out of step on each axis and hand (a running engine's
@@ -789,6 +805,10 @@ void shake(int hand, glm::vec3& pos, glm::vec3& angles)
         {
             mm *= shakeChain;
         }
+        if ((flagsOf(hand) & wpnFlagDrillBore) && isDrill(sawIn(hand)->ent.model))
+        {
+            mm *= za::max(0.f, vr_drill_bore_shake.value); // its bit grinding a wall
+        }
     }
     // A pull's kick (it may just have caught: the stronger).
     mm = za::max(mm, pullShakeMm(hand));
@@ -950,6 +970,28 @@ void setupView(const hands::State& s)
     {
         lines::line(st.seatWorld[sawHand], hole, 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 0.5f, 0.f, 1.f});
     }
+}
+
+bool spinFrame(int hand, int& frame)
+{
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
+    const view::ViewEntity* ve = sawIn(hand);
+    const int               f  = flagsOf(hand);
+    if (!ve || !isDrill(ve->ent.model) || !(f & wpnFlagDrill) || !(f & wpnFlagSawChain) || vr_drill_spin_fps.value <= 0.f)
+    {
+        return false;
+    }
+    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(ve->ent.model)));
+    if (!hdr || hdr->numframes < drillSpinFirst + drillSpinFrames)
+    {
+        return false;
+    }
+    const double steps = za::fmod(vr_gametime * static_cast<double>(vr_drill_spin_fps.value), 1e6);
+    frame              = drillSpinFirst + static_cast<int>(steps) % drillSpinFrames;
+    return true;
 }
 
 bool handleOff(int hand, int& frame)

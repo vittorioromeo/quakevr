@@ -525,7 +525,10 @@ constexpr float GEAR_OVER_FLOOR = 0.1f;
 class Carrier
 {
 public:
-    explicit Carrier(const hands::State& s) : follow(s), onHead(s.gearOnHead)
+    // (swimpouch) Body: swimming, the trunk carries the gear upright by avatar::gearSwimUntilt (vr_gear_swim_upright).
+    explicit Carrier(const hands::State& s) :
+        follow(s, s.gearOnHead ? 0.f : avatar::gearSwimUntilt(), s.gearOnHead ? 0.f : avatar::gearSwimLegsOff()),
+        onHead(s.gearOnHead)
     {
         if (!onHead)
         {
@@ -1396,7 +1399,160 @@ void gearStill(const hands::State& live)
     gearCheck(bodyTurn > 4.f, "Body mode: the hips' turn moves them", bodyTurn, 4.f);
 }
 
+// (swimpouch) Your real belt and chest: the gear as Equipment Anchor Headset places it, facing the body's yaw (its
+// offset from the headset as the standing body has it), against which the body's gear is measured.
+[[nodiscard]] hands::State realBelt(const hands::State& s)
+{
+    hands::State h = s;
+    h.gearOnHead   = true;
+    h.gearYaw      = s.bodyYaw;
+    return h;
+}
+
+constexpr const char* GEAR_NAMES[GEAR_COUNT] = {"lshoulder", "rshoulder", "lhip", "rhip", "lupper", "rupper", "grenade", "ammo"};
+
 } // namespace
+
+void gearSwimReport_f()
+{
+    const hands::State& cur = hands::current();
+    if (!cur.valid)
+    {
+        Con_Printf("gear_swim: no hands yet\n");
+        return;
+    }
+    hands::State s                                = cur;
+    s.gearOnHead                                  = false;
+    const za::Array<glm::vec3, GEAR_COUNT> body   = gearPlaces(s, false);
+    const za::Array<glm::vec3, GEAR_COUNT> real   = gearPlaces(realBelt(s), false);
+    const float                            angle  = avatar::ownPitchAngle();
+    const float                            untilt = avatar::gearSwimUntilt();
+    // Short lines (the console wraps long ones; the tests grep them): u the setting, a the pitch, x the degrees of it
+    // the gear ignores, h the head's height (m); then units from the real belt: am the ammo pouch, gr the grenade
+    // pouch, lh rh the hips, lu ru the chest, ls rs the shoulders.
+    const auto off = [&](int i)
+    { return glm::distance(body[static_cast<za::SizeT>(i)], real[static_cast<za::SizeT>(i)]); };
+    const char* tag = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "-";
+    Con_Printf("gear_swim: %s u %g a %.1f x %.1f h %.2f am %.2f gr %.2f lh %.2f rh %.2f lu %.2f ru %.2f ls %.2f rs %.2f\n",
+               tag,
+               vr_gear_swim_upright.value,
+               angle,
+               untilt,
+               s.headHeight,
+               off(HolsterCount + 1),
+               off(HolsterCount),
+               off(LeftHip),
+               off(RightHip),
+               off(LeftUpper),
+               off(RightUpper),
+               off(LeftShoulder),
+               off(RightShoulder));
+    glm::vec3 fwd, right, up;
+    hands::angleVectors({0.f, s.bodyYaw, 0.f}, fwd, right, up);
+    const glm::vec3 d = body[HolsterCount + 1] - s.head;
+    Con_Printf("gear_swim_eye: %s ammo from the eye fwd %.2f up %.2f\n", tag, glm::dot(d, fwd), d.z);
+}
+
+// vr_gear_swim_test (swimpouch): your body's pitch set as swimming's (avatar::SwimTiltProbe) where you stand: with
+// vr_gear_swim_upright on, every holster and pouch stays where the upright body has it (your real belt and chest); off,
+// exactly as with no upright share (the old placement), the ammo pouch well off; half the share about half the move;
+// Equipment Anchor Headset the same either way; the share's ease in and out. Prints "vr_gear_swim_test: N passed, M failed".
+void gearSwimTest_f()
+{
+    constexpr const char* NAME = "vr_gear_swim_test";
+    testkit::Tally        t;
+    char                  what[256];
+    const auto            check = [&](bool ok, const char* fmt, auto... args)
+    {
+        snprintf(what, sizeof(what), fmt, args...);
+        if (t.check(ok, NAME, what))
+        {
+            Con_Printf("%s: PASS %s\n", NAME, what);
+        }
+    };
+    const hands::State& cur = hands::current();
+    if (!cur.valid || flatplay::active() || cur.headHeight < 0.5f)
+    {
+        check(false, "%s", "a headset's hands, standing (VR only)");
+        t.verdict(NAME);
+        return;
+    }
+    hands::State s    = cur;
+    s.gearOnHead      = false;
+    const float wasOn = vr_gear_swim_upright.value;
+    const auto  at    = [&](float angle, float upright, bool on, const hands::State& st)
+    {
+        Cvar_SetValueQuick(&vr_gear_swim_upright, on ? 1.f : 0.f);
+        const avatar::SwimTiltProbe probe(angle, upright);
+        return gearPlaces(st, false);
+    };
+    constexpr float ANGLE    = 45.f;
+    const auto      upright0 = at(0.f, 1.f, true, s);
+    const auto      on       = at(ANGLE, 1.f, true, s);
+    const auto      off      = at(ANGLE, 1.f, false, s);
+    const auto      share0   = at(ANGLE, 0.f, true, s);
+    const auto      half     = at(ANGLE, 0.5f, true, s);
+    const auto      real     = gearPlaces(realBelt(s), false);
+    constexpr int   AMMO     = HolsterCount + 1;
+
+    for (int i = 0; i < GEAR_COUNT; i++)
+    {
+        const auto  k = static_cast<za::SizeT>(i);
+        const float d = glm::distance(on[k], upright0[k]);
+        check(d <= 0.5f, "on, tilted %.0f: %s %.2f units from the upright body's (<= 0.5)", ANGLE, GEAR_NAMES[i], d);
+    }
+    const float onReal = glm::distance(on[AMMO], real[AMMO]), uprightReal = glm::distance(upright0[AMMO], real[AMMO]);
+    check(onReal <= uprightReal + 0.5f, "on: the ammo pouch %.2f units from the real belt (upright %.2f)", onReal, uprightReal);
+    const float offMove = glm::distance(off[AMMO], upright0[AMMO]);
+    check(offMove >= 6.f, "off: the ammo pouch rides the tilt, %.2f units off the upright place (>= 6)", offMove);
+    check(gearMostOff(off, share0) == 0.f,
+          "off: exactly the old placement (no upright share), most off %g",
+          gearMostOff(off, share0));
+    const float halfMove = glm::distance(half[AMMO], upright0[AMMO]);
+    check(halfMove >= 0.35f * offMove && halfMove <= 0.65f * offMove,
+          "upright share 0.5: the pouch %.2f units off (about half of %.2f)",
+          halfMove,
+          offMove);
+
+    // Equipment Anchor Headset: the same on, off and upright.
+    const hands::State head    = realBelt(s);
+    const float        headOn  = gearMostOff(at(ANGLE, 1.f, true, head), at(0.f, 1.f, true, head));
+    const float        headOff = gearMostOff(at(ANGLE, 1.f, false, head), at(0.f, 1.f, true, head));
+    check(headOn == 0.f && headOff == 0.f, "Equipment Anchor Headset: untouched (most off %g on, %g off)", headOn, headOff);
+    Cvar_SetValueQuick(&vr_gear_swim_upright, wasOn);
+
+    // The share's ease, at 72 frames a second: in over vr_gear_swim_upright_in, out over _out, smooth, within 0 .. 1.
+    constexpr float DT   = 1.f / 72.f;
+    const auto      ease = [&](bool in, float seconds, float& share, float& rate, float& first, bool& within)
+    {
+        const int frames = static_cast<int>(seconds * 72.f + 0.5f);
+        for (int f = 0; f < frames; f++)
+        {
+            const float before = share;
+            avatar::gearUprightEase(share, rate, in, DT);
+            within = within && share >= 0.f && share <= 1.f && (in ? share >= before : share <= before);
+            if (f == 0)
+            {
+                first = za::abs(share - before);
+            }
+        }
+    };
+    float share = 0.f, rate = 0.f, first = 0.f;
+    bool  within = true;
+    ease(true, vr_gear_swim_upright_in.value, share, rate, first, within);
+    check(share >= 0.94f && within,
+          "in: after %.2f s the share %.3f (>= 0.94, never past 1, never back)",
+          vr_gear_swim_upright_in.value,
+          share);
+    check(vr_gear_swim_upright_in.value <= 0.f || first < 0.1f, "in: the first frame %.3f (a smooth start, < 0.1)", first);
+    ease(true, 1.f, share, rate, first, within);
+    check(share == 1.f, "in: settled at %g (1)", share);
+    ease(false, vr_gear_swim_upright_out.value, share, rate, first, within);
+    check(share <= 0.06f && within, "out: after %.2f s the share %.3f (<= 0.06)", vr_gear_swim_upright_out.value, share);
+    ease(false, 1.f, share, rate, first, within);
+    check(share == 0.f, "out: settled at %g (0)", share);
+    t.verdict(NAME);
+}
 
 void gearAnchorTest_f()
 {

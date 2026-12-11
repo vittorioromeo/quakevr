@@ -105,6 +105,7 @@
 #include "vr_cellcord.hpp"
 #include "vr_pouchitems.hpp"
 #include "vr_chainsaw.hpp"
+#include "vr_drill.hpp"
 #include "vr_magholster.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_ropeshadow.hpp"
@@ -2820,6 +2821,7 @@ extern "C" void VR_Init()
     revspin::init(); // vr_revolver_twirl_now, vr_revolver_twirl_test (vr_revspin.cpp)
     gearlights::init();
     chainsaw::init();
+    drill::initTest(); // vr_drill_test (vr_drill_test.cpp)
     cellcord::init();
     pouchitems::init();
     magholster::init();
@@ -2929,6 +2931,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_body_neck_report", avatar::neckReport_f);
     Cmd_AddCommand("vr_flat_holster_bob_report", body::flatHolsterBobReport_f);
     Cmd_AddCommand("vr_gear_anchor_test", body::gearAnchorTest_f);
+    Cmd_AddCommand("vr_gear_swim_report", body::gearSwimReport_f);
+    Cmd_AddCommand("vr_gear_swim_test", body::gearSwimTest_f);
     Cmd_AddCommand("vr_holster_zones_report", zones::report_f);
     Cmd_AddCommand("vr_decal_count", decals::count_f);
     Cmd_AddCommand("vr_decal_stress", decals::stress_f);

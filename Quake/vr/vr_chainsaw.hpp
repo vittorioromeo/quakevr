@@ -50,6 +50,10 @@ void drawOpaque();
 // vr_chainsaw_cord_info prints it; vr_chainsaw_cord_pulled 0|1 sets whether a cord has been pulled (as a pull does).
 [[nodiscard]] bool handleOff(int hand, int& frame);
 
+// The drill (progs/v_drill.mdl: the chainsaw's cord and engine, vr_drill.cpp) in `hand` with its trigger running its
+// bit: the spin frame to draw it with now (vr_drill_spin_fps). False otherwise.
+[[nodiscard]] bool spinFrame(int hand, int& frame);
+
 // The grip of `hand` pressed or released (vr_input.cpp): true when the cord takes it (the game does not see it). A
 // press it takes, it also takes the release of.
 [[nodiscard]] bool grip(int hand, bool pressed);

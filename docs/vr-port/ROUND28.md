@@ -2821,6 +2821,31 @@ something like that [a dedicated texture for the wall's insides], on a per-mater
   (SDL_GetDefaultAudioInfo names the default).
 - Test hook: `vr_test_note_silent 1` (with the tone source), `vr_note_test silent`. vr_note_test 14/0 and silent 14/0 (flat;
   the script must end on the test call: a trailing `wait` holds the +voicenote behind it), vr_menu_note_test 19/0.
+## drill: a huge two-handed step drill (branch agent/drillgun, 2026-12-11; NOT DONE: first playable pass)
+
+- **Model** (`Misc/quakevr/models_src/drill`: build_drill.py makes the .blend from nothing with a painted skin, then
+  exports and renders; `renders/compare_mockup.png` sits beside his mockup): 2006 triangles, 512x512 skin. Frames:
+  vr0..vr8, `pulled` and `handle` (the chainsaw's cord contract: the T-handle hangs on the left by the rear handle),
+  spin0..spin11 (the bit a half turn in 15-degree steps).
+- **The weapon** is the chainsaw's id (14) with `QVR_WPNFLAG_USE_SECONDARY_AMMO`, the way the hell knight's sword is the
+  knight's (VR_WEAPONS[14].model2 = progs/v_drill.mdl). Holsters, throws, saves and multiplayer already carry it. It
+  gets the chainsaw's cord, fuel, idle/run states, two-hand hold, one-hand penalty, cut, gore and flat autostart.
+  Game code (Quake/game/vr_chainsaw.cpp) adds:
+  - its own sounds (make_drill_sounds.py, synthesised);
+  - damage (vr_drill_damage, 160 a second);
+  - a shove along the bit (vr_drill_push);
+  - a bind in tough foes (max_health >= vr_drill_bind_health): the bit stalls for vr_drill_bind_time, with a jolt and
+    drill_bind.wav.
+  Also: `weapon_drill`; the toolgun's Weapons > Drill (`give Drill`); the firing range's prop area (south of the
+  chainsaw, labelled); weapon slot 60 (inherits slot 20's offsets and hotspots).
+- **Boring** (Quake/vr/vr_drill.cpp, server): a running bit that meets the world sets `QVR_WPNFLAG_DRILL_BORE` (16384)
+  on its flags, plus `_METAL` (32768) on metal. The game then plays drill_bore or drill_bore_metal and buzzes; the
+  client shakes the drill harder and throws chips and dust, or sparks on metal. With vr_geomod on, it carves cylinders
+  along the bit (deform::carveWorld) at vr_drill_bore_rate units a second; the radius is the bit's step at the hole's
+  mouth. Client: the spin frames play while the trigger runs the bit.
+- Tunables: Debug > Tunables > Weapons > Drill (vr_drill_*).
+- Not done: the hole test (vrstart wall, eye shot), the grunt grind, MP and save/load tests, the vrstart placement,
+  two-hand hotspots measured for its handlebar, and its own name in pickups (it says "Ogre's Chainsaw").
 
 ## grassunder: no grass blades poking up through floors, bridges or walls over the turf (branch agent/grassunder, 2026-12-11)
 
@@ -3222,6 +3247,22 @@ Open: the texture copy is now the growth's cost on the Quest (55-58 ms); a textu
 slots' rows would take it away at the memory's cost (vrstart's lightmap is already 99 MB). The GPU buffers are still
 made anew and copied at a growth (6-7 ms).
 
+### drill (part 2, agent/drillgun): name, grip, hole size, tests (partly proven)
+
+- **Name:** the held and lying drill is "Drill" (WeaponNameOf: wid 14 + flag 1), the holsters/notes say "drill".
+- **Grip:** slot 60 in weapons.txt now owns its offsets, hotspots, mass/balance/span/heft (QVR_WEAPON_OWN in
+  vr_weapons.inc; before, inheritance silently took the chainsaw's). `vr_drill_test measure`: hs1/hs2 0.01 off the
+  front bar's axis, the fist 0.09 off the D-handle's grip axis, the muzzle 0.08 off the drawn pilot tip.
+- **Hole:** vr_drill.cpp bores a stepped funnel: each bit step (pilot r 1.53 .. widest r 5.82 model units, measured by
+  `Misc/quakevr/models_src/drill/drill_measure.py`, `--check` compares the table) carves at its own front edge, scaled
+  by the drawn model's scale (0.4256 world/model unit: 0.65 .. 2.48 world units radius) x `vr_drill_bore_scale` (1).
+  The old bore_tip/bore_max/bore_tiers/bit_from tunables are gone.
+- **Tests:** `bash Misc/quakevr/drill_test.sh <tree> vr|flat|save`, `mp_test.py drill` (mp_drill). Proven on the mock:
+  held is the drill (not the chainsaw), measure, lying name, grunt ground (cuts, damage, bled; usually also the
+  shambler bind, flaky). NOT proven: the bored hole (the mock's hand way vs. the wall placement in `vr_drill_test
+  face` still misses: 0 carves), flat, save/load, MP; no eye shot yet.
+- **Try it:** `give` Drill from the toolgun Weapons page or the firing range; vr_geomod 1; hold the trigger to a wall.
+  Not placed in vrstart (needs a map recompile; no spawn hook used).
 
 ## runpreset2: a roomier Next Run panel; Promote Humanoids; Destruction on the Run Setup (branch agent/runpreset2, 2026-12-11)
 
@@ -3267,6 +3308,35 @@ Count cards "a few pixels up and down" lower without losing the text or the icon
   targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
   same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
 - **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).
+
+### drill (part 3, agent/drillgun): the bore proved; a geomod draw bug found
+
+- **Bore fix (gameplay):** the level holds a held weapon out of walls (vr_gun_wall_max), so the drill's drawn tip stayed
+  at the hole's mouth and holes stopped about 6 units deep. Now, once a hole is started, the bit's line reaches its
+  bottom while the tip is held at the mouth on its axis (vr_drill.cpp grind), and a hole goes no deeper than the bit is
+  long (the widest step's back: 10.3 units). After each bore step the cut's slivers are merged back (blastcarve::mergeIn,
+  as a crater's; replayed on remote clients).
+- **Test:** `vr_drill_test face` no longer turns the player (the mock hand keeps its way): it slides the bit's own line
+  sideways up to 480 units, finds a world wall facing it head-on (flat preferred; buttons and doors refused), and
+  moves the player so the tip is 48 short of it. drill_test.sh vr bores in e1m1 (vrstart's walls by the start are thin
+  planks, a button or rock), with the bit raised and level (`vr_mock_hand main 0.2 1.4 -0.3 83 0 0`). New checks: the
+  wall whole 2 units past the widest ring on 4 sides, the mouth open. `back` puts the mock headset's eyes 24 units off
+  the hole's mouth, square on.
+- **Results:** vr 7/1 (bore: 15 carves, 0 refused, 10.3 deep, mouth ring 2.48 = the bit's widest step), flat 6/0,
+  save 6/0. Two seeded fullbright runs give the same pixels (before 017f364e6a05, after 53613c6fa1e7; carve counts equal).
+  Eye shot: scratch/drill_bore_eye.png (left before, right after).
+- **Size:** the hole is the bit as drawn: model step radii 1.53..5.82 x the drawn scale 0.4256 = 0.65..2.48 units
+  (the widest step 4.96 units across); measure checks the client's and server's scales agree. vr_drill_bore_scale left 1.
+- **Found, not fixed (geomod draw):** a small round carve through carveWorld (cylinder, capsule or sphere alike) leaves
+  the wall round it as long thin wedge pieces whose faces on the wall are not drawn: in the eye shot a slot the hole's
+  width runs up and down the wall (vrstart's plank wall: see-through), while the collision is whole (traces 4.5 units
+  off the axis meet the wall's face). Merging the slivers did not change it. Rockets' craters (blastcarve's staged path)
+  look right. Needs a geomod owner: why a thin piece's coplanar front face is dropped from the draw.
+- **Shambler bind:** not a flake on this branch: 3 of 3 runs the shambler took 0 cuts though the bit spun (flags 13);
+  the grunt before it was ground (3 cuts, killed). Likely the foe put at the tip (`foe`: 4 units into its box along the
+  bit) is pushed out or out of the bit's reach for the shambler's size; open.
+- Not run this part: mp_drill (its face now wants the level hand; not updated), tests_for.py, vr_menu_path_check and
+  the tunables row check (no menu rows or tunables changed), xplat_hash_check; no drill_range scene.
 
 ## quickslotrm: the Quick Slots weapon mode removed; the holsters the one mode (branch agent/quickslotrm, 2026-12-11)
 
@@ -3361,6 +3431,30 @@ vrstart's planks.
   (worldrelight_check 5/2 there too), e1m1 save round trip the same, 366 world pieces (350 before: slivers kept), the
   hashes new (the Quest's APK must be of this build to compare).
 
+### drill (part 4, agent/drillgun): the shambler binds, mp_drill, how to try it
+
+- **Try it:** scene `drill_range` (the firing range, the drill in the main hand, vr_geomod 1, god); or `give Drill` /
+  the toolgun's Weapons > Drill. Pull its cord (left side, as the chainsaw's), hold the front bar, hold the trigger with
+  the bit on a wall: a stepped hole the bit's shape (vr_geomod on; off: sparks and grinding). Grind a grunt; spawn a
+  shambler (toolgun) and grind its chest: the bit binds a moment (a jolt, drill_bind.wav).
+- **Shambler bind:** the test's bit was at hip height, where its line ran between the shambler's legs (its body 25-30
+  units inside its 32-unit box there). `vr_drill_test foe` now measures the foe's body along the bit (hitmodel, as the
+  grind sees it) and puts it 3 units onto the tip; drill_test.sh raises the bit to the chest for it. The grind now sweeps
+  the bit's widest step (2.48 units, `drill::bitRadius`) instead of the chainsaw's 1. Shambler: 7 cuts, 7 binds. In play:
+  standing against a shambler the mock's near hand reaches 23.8 past his box vs its chest 25.5 inside its own: reach out.
+- **mp_drill 12/0:** its face step uses the level hand (as drill_test.sh); impulse 230 (start the saws/drills, test
+  builds) now allowed in coop; B's check also wants A's debris thrown on B (37). mp_test.py's `test` argument was
+  declared twice after a merge (every mp_test.py run failed with "the following arguments are required"): fixed.
+- **The bit in its hole (step 3, not changed):** measured: the drawn pilot's tip went 10.2 units into a 10.3-deep hole
+  (VR), 2 units into solid as a hole starts. Dropping the bit's own points from the level's hold (makeShape) changed
+  nothing (A/B identical, also at vr_gun_wall_max 80, where the drill sits 2.8 into the hole): what holds it there is not
+  the bit's rays; open (the slide from last frame, gunSlide, suspected). The attempt is in
+  scratch/drill4_old_vr_drill_bitinhole.cpp / _hpp and drill4_old_vr_handpose_bitinhole.cpp. Flat: the drawn drill goes
+  12.9 units through the wall beside its hole as the test presses on (as before this part): open.
+- **After merging geomodslot (origin/next):** a full bore leaves 595 world pieces (575 merged), and the eye shot after the
+  bore (scratch/drill_bore_eye.png) shows the wall round the hole not drawn (black) from 24 units; the drawn bit's
+  check now meets solid 4.4 into the hole: drill_test vr 8/1 (that check). For the geomod owner.
+
 ## geomodslot2: repeated small carves no longer spike black slabs across the wall (branch agent/geomodslot2, 2026-12-11)
 
 **What he saw.** With geomodslot merged into the drill, a full drill bore left 595 world pieces and the eye shot from
@@ -3394,6 +3488,57 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+### drill (part 5, agent/drillgun): a larger hole, the bit in it flat too, the checks fixed
+
+- **Hole size:** `vr_drill_bore_scale` now 1.5 (his ask: a slightly larger hole for destruction): the widest ring 3.72
+  units (7.4 across), the pilot's 0.98; still 10.3 deep (the bit's length). With geomodslot2 merged a full bore leaves
+  147 world pieces (15 carves, 317 merged), no black slab; eye shot scratch/drill_bore_eye.png (left before, right
+  after, scale 1.5, fullbright, seeded: before 017f364e6a05 as part 3's): a round stepped hole, the wall whole round it.
+- **"The drawn bit not through the hole's bottom" (the check was wrong):** it counted any of the bit's axis in solid,
+  but at scale 1 the hole's steps are exactly the bit's, so a bit a unit off the hole's axis (the level's hold moves it
+  that much) grazes a narrower step's ring with its axis while its tip stays short of the bottom (scale 1: the tip
+  10.2 into a 10.3 hole, the axis 3.0 in solid). The check now measures the tip past the hole's bottom (its depth past
+  the face less the hole's: 2.5 at most, the press as a hole starts) and prints the graze. Scale 1: vr 8/0.
+- **Flat, the bit in its hole (step 3):** the flat walls' hold (flatsight's push back: handpose::gunBack, rays from the
+  eyes to the drill's points, vr_flat_wall_margin 4 off) did apply: it held the drill off the wall and eased it back
+  along its way, so as the player came in the tip moved 6 units aside, and the bore (2 units of slack round the hole's
+  widest ring, and `depth = was + step` wherever the line met) bored the hole beside the bit deeper and deeper: at 1.5 the
+  drawn tip stayed at the face, at 1 it went 6.6 in and 2.5 into the side (12.9 in part 4, before geomodslot2's pieces).
+  Now: (1) `drill::bitInHole` (the client's: the drill's bore flag, or 0.5 s after it) drops the bit's points from the
+  hold's shape (handpose makeShape; flat the muzzle's too: the eyes' rays can't see down a narrow hole), and flat's
+  margin is 0 for it (the housing comes to the wall); (2) the grind starts a new hole when the bit's line meets the wall
+  past the widest ring (0.5 slack, was 2), and while only the pilot has cut, past the pilot's ring: the hole follows the
+  bit as it settles. Flat 6/0: the drawn tip 10.0 into the 10.3 hole, 2.4 past the bottom at most (the press as a hole
+  restarts), the axis graze 2.9 at most as it settles (0 after). Headset unchanged: vr 8/0 (tip 10.3, graze 0.2).
+- **Cost (PC, release build, not exclusive):** a full bore's worst frame 39.8 ms CPU (`vr_geomod_perf` after the bore,
+  DRILL_POST): the fifth step, all six rings in one frame (brushes' create 15.0 ms; the cut and the merge are not in
+  carveperf's steps); the step before 29.6 ms, the third 13.9; the drill's own worst ring cut 6.7 ms. Every other bore
+  frame under 4 ms. Open: one ring a frame would spread it (a Quest hitch as it is).
+- **Tests:** drill_test vr 8/0, flat 6/0, save 6/0 (scale 1.5); vr 8/0 at scale 1; mp_drill 12/0; relcheck passed;
+  targeted batch (run_baseline --targeted) 48 of 51 passed: agrunt_276 (known, BACKLOG 1) and agrunt_51/53 ("agshot:
+  hand only, the forearm: over 0.2"; not the drill's: every change here is gated on a held v_drill boring or on its
+  grind; origin/next's "promote: his pose keys" changed vr_agpose.cpp, not rerun on next); xplat_hash_check pc: e1m1
+  366 pieces as part geomodslot's, its verdicts all passing but worldrelight_check 5/2 (as on next).
+  drill_test.sh: DRILL_PRE now also in flat and save, DRILL_FLT (more log lines), DRILL_POST (after the vr bore).
+
+### drill (part 5b, agent/drillgun): a bore step spread over frames; agshot not the drill's
+
+- **One ring a frame:** a bore step's rings and its merge are queued (vr_drill.cpp Job, a FIFO in the grinds' order:
+  players, then hands) and done one a server frame while the world runs; a bore goes deeper only once its jobs are done.
+  The merge itself is staged: `blastcarve::mergeBegin` gathers the pieces and solves them on the job pool,
+  `mergeFinish` makes it 4 frames later (3 settle frames in the queue, nothing carved meanwhile, so it is never solved
+  again; waited for if not done). Measured the merge alone was 19-27 ms on the main thread (its solve 23 ms). The same
+  world as before: 147 pieces, 317 merged, hash cef1b1f8 equal to one-frame steps. A new map or a load drops the queue
+  and any merge begun (`mergeCancel`); a save mid-step keeps the rings carved so far, the load forgets the rest (as the
+  bore). Remote clients replay each record as it comes (the merge's when it is made).
+- **Cost (PC, ThinLTO, exclusive, pcprof lock):** the worst bore frame 14.6 ms CPU (was 39.8): a merge's finish (in
+  the uncapped test frames its solve has ~20 ms, not 4 x 13.9: it still waits ~4 ms there), then the widest ring's carve
+  14.2. Open: a remote client still merges a step in one frame on its replay (the record is mergeIn's).
+- **agshot (agrunt_51, agrunt_53):** on origin/next af93128f7f alone, 10/0 each; on this branch alone, 10/0 each. The
+  batch's 9/1 ("hand only, the forearm: over 0.2") did not reproduce on either: a batch-only flake, not the drill's.
+- **Tests:** drill_test vr/flat/save 20/0, mp_drill 12/0, relcheck passed. drill_test.sh: DRILL_RUN (run.sh options:
+  `--exclusive`, `--lto`).
 
 ## texmarksmat: Texture Marks set a texture's destruction material and multipliers (branch agent/texmarksmat, 2026-12-11)
 
@@ -3491,3 +3636,105 @@ material and multipliers related to destruction."
   bend map's still-rubble refresh (0.04 ms); the opened PVS costs what the rooms behind it cost.
 - **Kit bug (not fixed here):** run.ps1's `AuthorGame` matches `quakevr-iw\Windows`, but his game now runs from
   `quakevr-iw\build\win-release`: timing runs no longer wait for his game and other runs are not low-impact beside it.
+## insidesgrunge: the craters' wall insides darker, grungier, with deep relief of their own (branch agent/insidesgrunge, 2026-12-11)
+
+His words: the insides "are all too bright and clean, I would like them to be darker, grungier, with stronger reliefs
+(bumps/parallax)". Look change: his OK first (sheet `scratch/isg_contact_sheet.png` in the branch's tree).
+
+- **The art (vr_geomod_rock.cpp, still made at load, reproducible: hashes and noise only):** each inside now makes its
+  colour and its height together (`metalInside` ... `concreteInside`: `h` 0 the deepest, 1 the top). About 0.65-0.75 of
+  the old brightness, and grime over every one (`grimed`: dirt and soot settle in the hollows, blotches, `runs` stains
+  down the face -- its rows go down a wall). Metal: neutral grey steel (the palette's greys, browns and orange-browns;
+  the blue-grey row dropped), bowed and dented plates, deep seams, lips worn bare, rivets domed (12% gone: holes), rust
+  in pitted blotches and run down from the seams and the rivets, gouges. Wood: darker timber, splits deep, splinters
+  lifted, charred patches (alligatored), damp runs. Stone: fragments each a face slanted its own way, deep cracks,
+  chips, grey-green damp, rusty mineral runs. Brick: courses proud of deep mortar, broken rounded edges, fresh-clay
+  chips, soot, salt bloom on the joints. Concrete: aggregate standing out, spalls, hairline cracks, pores, rust and damp.
+  The bedrock and the core are as they were.
+- **The relief (the existing world normal-map path):** a built-in with heights gets its own normal map
+  (`makeRelief`: Sobel of `h` x the material's depth -- metal 4, wood 4, stone 7, brick 6, concrete 4 units -- height in
+  alpha, 255 the top), not one made from its paint's luminance (which gave ~1-2 units of noise, the seams and rivets
+  flat). Uploaded by `VR_LoadMadeReliefMap` (vr_normalmaps.cpp: NORMALMAP_AUTHORED | NORMALMAP_HEIGHTS, no FILE: drawn as
+  the world's made maps, vr_normalmap_strength and vr_parallax_depth -- one depth for the whole world, 2.5 by default;
+  a per-texture parallax depth would need a shader change: not done). No shader change: no GPU cost to measure (the same
+  RGBA8 128x128 map a made one is). GLES/Quest: the same path; the Standalone preset has vr_normalmaps 0 and vr_parallax 0
+  (Low's rows), so there the darker, grimier paint is what shows (its painted bevels and shadows kept for that).
+  A map loaded with normal maps off and then on gets the insides' maps at the next map's prepareRock.
+- **gl_texmgr.c:** an in-memory RGBA source (`source_file` "" with an offset) is copied before its reload: the upload
+  mipmaps RGBA in place, which would have spoiled the kept relief at the second vid_restart (checked: vid_restart keeps
+  the plates and rivets).
+- **Test aids:** `vr_geomodx_test insidesdump <file>` writes every built-in (colour, lit by its relief two ways,
+  heights) to a PNG in the game folder; tunable `vr_geomod_insides_force <inside>` (Debug tunables, "Geomod Insides
+  Force"; read at each map's load) makes every wall's inside that one -- the contact sheet's views (scratch
+  `isg_sheet.py`: e1m1 find spot 1, the same blast, far and close, flat, lit as in game, plus a mock-headset eye; the
+  "before" built from origin/next's art with the same tunable, `isg_mkbefore.py`).
+- **Tests:** geomodrender 29/0, geomodx 26/0 (menu path check 0 missing), geomodbatch 5/0, gles_render 16/5 (the known 5).
+
+## swimpouch: swimming, the gear stays on the real belt (branch agent/swimpouch, 2026-12-11)
+
+**Problem** (player feedback; MELEE_AUDIT_1211.md point 3). Swimming off the bottom tilts the drawn trunk 45 degrees
+about the neck (`vr_body_swim_tilt`). The holsters and pouches ride the drawn pelvis and chest (`body::Carrier`'s
+`avatar::Follower`), so the ammo pouch went 17-18 units (0.7 m) back, behind the real hips and out of its +-3 unit grab
+box. It came back whenever you touched the bottom, so it felt random.
+
+**Fix.** With `vr_gear_swim_upright 1` (the default), the gear's Follower solves the trunk with the swimming tilt taken
+out (`avatar::gearSwimUntilt`: the pitch times the gear's upright share, times `vr_gear_swim_upright_share`). The
+holsters and pouches stay where your real, upright belt and chest are. The drawn body still swims tilted. While upright,
+the swimming legs' kick is also left out of the hip holsters' and the pouch's leg follow (`avatar::gearSwimLegsOff`).
+- `BodyPitch::swimFrom` marks the angle as swimming's, like `lyingFrom`. It is set while swimming, kept while the tilt
+  eases back, and cleared when lying down, a slide or a mantle takes over, or the trunk settles upright.
+- `BodyPitch::gearUpright` is the gear's own spring, like sliding's. It eases towards 1 while `swimFrom` is set and back
+  to 0 afterwards.
+- Only the Body anchor, in VR, for your own body. Equipment Anchor Headset, flat-screen play and other players' bodies
+  are unchanged.
+- Off is the old code path, bit for bit: an untilt of 0 solves `torso(s)` as before, and a legs share of 0 leaves the
+  thigh's turn as before.
+
+**How to A/B and what each knob does.**
+- Toggle: Options > Holster Calibration > "Gear Upright Under Water" (`vr_gear_swim_upright`, archived), also on the
+  Debug page beside "Check Equipment Anchor Headset". The scene is `vr_swim_pouch`: hold jump to swim off the bottom,
+  then reach for the pouch.
+- Debug > Tunables (search "Swim Gear"):
+  - `vr_gear_swim_upright_share` 1: how much of the tilt the gear ignores. 1 keeps it on the real belt, 0 rides the
+    drawn body, 0.5 is halfway (the pouch about 9 units back).
+  - `vr_gear_swim_upright_in` 0.25 s: how fast the gear comes upright as the tilt starts. The tilt itself takes
+    `vr_body_swim_tilt_time` 0.8 s, so the gear is never more than a fraction of a unit off on the way in.
+  - `vr_gear_swim_upright_out` 0.25 s: how fast it goes back onto the drawn trunk once the tilt has settled, or once
+    another pose (mantle, lying down, slide) takes the pitch.
+  - `vr_gear_swim_upright_legs` 1: how much of the swimming legs' kick is left out of the leg follow while upright.
+- Debug > "Print Swim Gear" (`vr_gear_swim_report [tag]`): the pitch, the degrees ignored, and each piece of gear's
+  distance from where Equipment Anchor Headset puts it (the real belt and chest), in units.
+- Debug > "Check Gear Upright Under Water" (`vr_gear_swim_test`).
+
+**Measured** (`Misc/quakevr/swimpouch_test.sh`, VR mock, vrtesthall's pool). Units from the real belt and chest (the
+Headset anchor's place), ON / OFF:
+
+| state | wl | ground | pitch | ammo pouch | grenade pouch | hips (l/r) | chest (l/r) |
+|---|---|---|---|---|---|---|---|
+| land | 0 | 1 | 0 | 0.05 / 0.05 | 0.04 / 0.04 | 0.02 / 0.02 | 0.04 / 0.04 |
+| level, off the bottom | 3 | 0 | 43 | **0.00 / 17.22** | 0.00 / 14.97 | 0.00 / 18.5 | 0.00 / 7.57 |
+| diving (+movedown) | 3 | 0 | 44.5 | **0.00 / 18.00** | 0.00 / 15.45 | 0.00 / 20.1, 19.0 | 0.00 / 7.81 |
+| on the bottom | 3 | 1 | 0 | 0.00 / 1.05 | 0.00 / 0.00 | 0.00 / 2.2, 2.6 | 0.00 / 0.00 |
+| surfacing (14 reports, 6 frames apart) | 3-1 | 0 | 4-42 | at most 0.03 / up to 16.9 | at most 0.02 / up to 14.7 | at most 0.01 / up to 18.4 | at most 0.02 / up to 7.4 |
+| at the surface | 1 | 0 | 0.2 | 0.05 / 0.62 | 0.04 / 0.11 | 0.02 / 2.0, 1.0 | 0.04 / 0.08 |
+
+- OFF reproduces the audit's 18.7 units.
+- ON, the ammo pouch is within 0.05 units of where it is on land in every state.
+- On the bottom, OFF's 1-2.6 units are the walking legs' follow. ON leaves the kick out while the share is in, and lets
+  it back in over `_out` after the tilt has settled.
+
+**Tests.**
+- `vr_gear_swim_test`, 18 checks: probes the tilt where you stand (`avatar::SwimTiltProbe`).
+  - On: every holster and pouch within 0.5 units of the upright body's place (measured 0.00).
+  - Off: the ammo pouch 9.3 units off at a probed 45 degrees, exactly the no-share placement.
+  - Half share: about half the move.
+  - Headset anchor: unchanged on and off.
+  - The ease in and out: within 0..1, monotonic, a smooth first frame, settled exactly.
+- `swimpouch_test.sh` runs the test and the pool sequence on and off. It checks ON within 1.5 units of land in all 18
+  reports, and OFF at least 6 units off (so the measure sees the problem).
+
+**Left.** Under water, the drawn pouch and holsters now hang at the real belt, off the tilted drawn trunk: looking
+down while swimming you see them under your chest, not on the drawn hips. The audit's option 2 (hide them under water)
+is not done; it can be added if that looks wrong in the headset. scratch/swimpouch_side.png: third
+person, swimming level, on (the guns and pouch under the chest, off the tilted trunk) | off (on the drawn
+hips, behind the real ones).

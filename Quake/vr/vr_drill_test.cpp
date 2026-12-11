@@ -1,0 +1,802 @@
+// vr_drill_test.cpp -- the drill's self-test (drillgun, docs/vr-port/ROUND28.md "drill"; Misc/quakevr/drill_test.sh).
+//
+// vr_drill_test <phase>, each ending on "drill_<phase>: N passed, M failed":
+//   held     the main hand holds the drill (the chainsaw's id with its second-ammo flag), drawn as progs/v_drill.mdl
+//            and not the chainsaw; its names ("drill" in the holsters, "Drill" lying and in the obituaries)
+//   measure  the drawn drill against its model: the units a model unit is drawn (the client's and the server's alike),
+//            the bit's steps in world units, the muzzle at the pilot's tip, each hotspot on the handlebar's tube
+//   face     the player moved (not turned: the mock hand keeps its way) so the bit's line meets a broad wall of the
+//            world head-on, the tip 48 units short of it
+//   approach the pilot's tip moved to the wall (the player moved along the bit)
+//   press    the bit pressed on: the tip at the hole's bottom (called again and again as it bores)
+//   back     stood back at the face's spot; the mock headset's eyes on the hole's mouth, square on (the eye shot)
+//   bore     the hole's carves: made, deep, its mouth the bit's widest step (its radius in world units), none refused
+//   foe      the nearest living monster put on the bit's tip, its health kept
+//   grind    the drill ground it: hurt (or killed), bled; `grind bind`: a tough one bound the bit
+//   lying    a lying drill (weapon_drill) is named "Drill"
+
+#include "q_types.h"
+#include <string.h>
+#include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/mat4x4.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/common.hpp>
+#include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/matrix.hpp>
+#include "common.h"
+#include "mathlib.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "client.h"
+#include "render.h"
+#include "console.h"
+#include "world.h"
+#include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "vr_backend.hpp"
+#include "vr_drill.hpp"
+#include "vr_geom.hpp"
+#include "vr_geomod.hpp"
+#include "vr_hand.hpp"
+#include "vr_hands.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_handpose.hpp"
+#include "vr_hitmodel.hpp"
+#include "vr_modelmetadata.hpp"
+#include "vr_notectx.hpp"
+#include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_trace.hpp"
+#include "vr_units.hpp"
+#include "vr_view.hpp"
+#include "vr_weapon_ids.h"
+#include "vr_weapons.hpp"
+#include "tunables/vr_tunables_misc_d.hpp"
+
+namespace qvr::drill
+{
+namespace
+{
+
+// The model's points (models_src/drill/README.md): the handlebar's top bar (its tube's axis, radius 1.15), from its
+// left end to its right; the pilot's tip.
+constexpr glm::vec3 barLeft{26.8f, 5.4f, 14.2f};
+constexpr glm::vec3 barRight{31.2f, -5.4f, 14.2f};
+constexpr glm::vec3 pilotTip{69.4f, 0.f, -3.f};
+constexpr int       faceSideSteps = 20;     // face: the bit's line slid up to this many 24-unit steps either side
+constexpr float     faceReach     = 1000.f; // the farthest wall face looks for
+constexpr float     faceStandOff  = 48.f;   // face: the tip this far short of the wall along the bit
+
+struct DrillTestState
+{
+    bool      faced{false};
+    glm::vec3 wallAt{0.f};       // where the faced wall was met
+    glm::vec3 wallNormal{0.f};   // its normal (horizontal)
+    glm::vec3 standAt{0.f};      // the face's spot
+    bool      rough{false};      // face: the wall found is not flat round the hole (none flat in reach)
+    bool      holeSet{false};    // back: the hole's mouth found (the bit's line from the approach's spot)
+    glm::vec3 holeAt{0.f};       // ... there
+    int       foe{0};            // the foe put on the bit (edict number)
+    float     foeHealth{0.f};    // its health then
+    float     foeFront{-1000.f}; // its body's front before its centre along the bit (hitmodel; -1000: missed)
+    bool      foeTold{false};    // ... said
+    float     drawnDeepest{0.f}; // press: the deepest the drawn pilot's tip went past the faced wall's face
+    float     drawnPast{0.f};    // ... the farthest past the hole's bottom (that less the hole's depth then)
+    float     drawnOver{0.f}; // ... the most of its axis in solid (40 model units back to the tip: a graze on the side)
+    Stats     foeStats;       // the grinds' counts then
+};
+DrillTestState dts; // seat-shared: the test's state (one local game)
+
+[[nodiscard]] edict_t* testPlayer()
+{
+    return sv.active ? progs::localPlayer() : nullptr;
+}
+
+[[nodiscard]] float distToSegment(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
+{
+    const glm::vec3 ab = b - a;
+    const float     t  = glm::clamp(glm::dot(p - a, ab) / za::max(glm::dot(ab, ab), 1e-6f), 0.f, 1.f);
+    return glm::distance(p, a + ab * t);
+}
+
+// The player stood at `at` (his origin), facing `yaw`, still.
+void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
+{
+    p->v.origin[0]   = at.x;
+    p->v.origin[1]   = at.y;
+    p->v.origin[2]   = at.z;
+    p->v.velocity[0] = p->v.velocity[1] = p->v.velocity[2] = 0.f;
+    p->v.angles[0] = p->v.v_angle[0] = pitch;
+    p->v.angles[1] = p->v.v_angle[1] = yaw;
+    p->v.angles[2] = p->v.v_angle[2] = 0.f;
+    p->v.fixangle                    = 1.f;
+    SV_LinkEdict(p, false);
+}
+
+// The main hand's drill on the server: its hand and its tip.
+[[nodiscard]] bool serverBit(edict_t* p, glm::vec3& hand, glm::vec3& tip)
+{
+    const auto& f = progs::fields();
+    if (f.handpos < 0 || f.muzzlepos < 0)
+    {
+        return false;
+    }
+    hand = progs::fieldVec(p, f.handpos);
+    tip  = progs::fieldVec(p, f.muzzlepos);
+    return glm::distance(hand, tip) > 1.f;
+}
+
+// A wall the bit's line meets ahead of the player's tip along `fwd` (horizontal): the distance from the tip.
+// (From the hand: a tip already in the wall meets its face, behind the tip: a negative distance.)
+[[nodiscard]] bool wallAhead(edict_t* p, const glm::vec3& hand, const glm::vec3& tip, const glm::vec3& dir, float& dist)
+{
+    const glm::vec3 end = tip + dir * 256.f;
+    const trace_t   tr  = worldtrace::serverLine(hand, end, p, MOVE_NOMONSTERS);
+    if (tr.fraction >= 1.f || tr.allsolid || tr.startsolid)
+    {
+        return false;
+    }
+    dist = glm::dot(geom::vec(tr.endpos) - tip, dir);
+    return true;
+}
+
+// The player moved along his facing so the main hand's tip ends `gap` units short of what the bit's line meets.
+[[nodiscard]] bool moveTipTo(edict_t* p, float gap, float& moved)
+{
+    glm::vec3 hand, tip;
+    float     dist = 0.f;
+    if (!serverBit(p, hand, tip))
+    {
+        return false;
+    }
+    const glm::vec3 dir = glm::normalize(tip - hand);
+    glm::vec3       fwd{dir.x, dir.y, 0.f};
+    if (glm::length(fwd) < 0.3f || !wallAhead(p, hand, tip, dir, dist))
+    {
+        return false;
+    }
+    fwd                    = glm::normalize(fwd);
+    moved                  = (dist - gap) / glm::dot(dir, fwd);
+    const glm::vec3 origin = geom::vec(p->v.origin) + fwd * moved;
+    placePlayer(p, origin, p->v.v_angle[1], p->v.v_angle[0]);
+    return true;
+}
+
+// A wall of the world the bit can bore: 0 not (no texture, or sky); 1 rough (a ledge or a block's edge within 12
+// units of `at`); 2 about flat (3 units) for 12 units round it (the widest step's hole is 5 across: a clean eye shot).
+[[nodiscard]] int wallKind(edict_t* p, const glm::vec3& at, const glm::vec3& n)
+{
+    char tex[16];
+    if (!geomod::textureAt(glm::dvec3{at}, glm::dvec3{n}, tex) || !q_strncasecmp(tex, "sky", 3))
+    {
+        return 0;
+    }
+    const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
+    bool            flat = true;
+    for (const glm::vec3 off : {side * 12.f, side * -12.f, glm::vec3{0.f, 0.f, 12.f}, glm::vec3{0.f, 0.f, -12.f}})
+    {
+        const glm::vec3 s  = at + n * 48.f + off;
+        const trace_t   t2 = worldtrace::serverLine(s, s - n * 64.f, p, MOVE_NOMONSTERS);
+        if (t2.ent && t2.ent != qcvm->edicts)
+        {
+            return 0; // (a button, a door by it: the bit would grind that, not bore the world)
+        }
+        flat = flat && t2.fraction < 1.f && za::abs(t2.fraction * 64.f - 48.f) < 3.f &&
+               glm::dot(geom::vec(t2.plane.normal), n) > 0.95f;
+    }
+    return flat ? 2 : 1;
+}
+
+// A wall the bit can be put to, the bit's way as it is now (the mock hand keeps its own way in the play space: turning
+// the player does not aim it, 2026-12-11): the bit's line, slid sideways up to 480 units either way (faceReach
+// long), meets a wall that faces it head-on (its normal within 14 degrees of against it); for each, the player moved (his height
+// kept) so the bit's tip is faceStandOff units short of it along the bit, then the bit's own line traced from the hand
+// there: it must meet that wall's broad, textured face, the player's box free. The nearest such spot taken.
+[[nodiscard]] bool face(edict_t* p, testkit::Tally& t, const char* name)
+{
+    glm::vec3 hand, tip;
+    if (!t.check(serverBit(p, hand, tip), name, "the main hand's tip on the server"))
+    {
+        return false;
+    }
+    const glm::vec3 dir    = glm::normalize(tip - hand);
+    const glm::vec3 origin = geom::vec(p->v.origin);
+    glm::vec3       bitWay{dir.x, dir.y, 0.f};
+    if (!t.check(glm::length(bitWay) > 0.7f, name, "the bit held about level"))
+    {
+        return false;
+    }
+    bitWay               = glm::normalize(bitWay);
+    const glm::vec3 side = glm::normalize(glm::cross(bitWay, glm::vec3{0.f, 0.f, 1.f}));
+    float           best = 1e9f;
+    int             rejected[4]{};
+    for (int i = 0; i < 2 * faceSideSteps + 1; i++)
+    {
+        // The bit's line slid sideways (0, then 24 units either side, 48, ...: the player's room crossed, not a wall).
+        const float     sideways = static_cast<float>((i + 1) / 2 * (i % 2 ? 1 : -1)) * 24.f;
+        const glm::vec3 slide    = side * sideways;
+        const glm::vec3 from{origin.x, origin.y, tip.z};
+        if (worldtrace::serverLine(from, from + slide, p, MOVE_NOMONSTERS).fraction < 1.f)
+        {
+            rejected[0]++;
+            continue;
+        }
+        // (level from the tip: the bit itself dips a little, and over faceReach its line would meet the floor)
+        const trace_t   tr = worldtrace::serverLine(tip + slide, tip + slide + bitWay * faceReach, p, MOVE_NOMONSTERS);
+        const glm::vec3 n  = geom::vec(tr.plane.normal);
+        if (tr.fraction >= 1.f || tr.allsolid || tr.startsolid || za::abs(n.z) > 0.1f || glm::dot(n, bitWay) > -0.97f ||
+            (tr.ent && tr.ent != qcvm->edicts))
+        {
+            rejected[0]++;
+            if (i < 3)
+            {
+                Con_Printf("drill_face: slid %.0f: the bit's line %.3f%s%s, normal %.2f %.2f %.2f, %s\n",
+                           sideways,
+                           tr.fraction,
+                           tr.startsolid ? " started solid" : "",
+                           tr.allsolid ? " all solid" : "",
+                           n.x,
+                           n.y,
+                           n.z,
+                           tr.ent ? PR_GetString(tr.ent->v.classname) : "nothing");
+            }
+            continue;
+        }
+        // The player moved so the tip is faceStandOff short of the wall along the bit (his height kept).
+        const glm::vec3 wall  = geom::vec(tr.endpos);
+        const float     along = glm::dot(wall - tip - slide, n) / glm::dot(dir, n) - faceStandOff; // the tip's move
+        glm::vec3       shift = slide + glm::vec3{dir.x * along, dir.y * along, 0.f};
+        const float     moved = za::abs(sideways) + za::abs(along);
+        if (moved >= best)
+        {
+            continue;
+        }
+        // The bit's own line (it dips: where it meets the wall may be a step of it nearer or farther): the player moved
+        // on along it till the tip is faceStandOff short of what it meets (a few tries).
+        trace_t bit{};
+        for (int k = 0; k < 4; k++)
+        {
+            bit = worldtrace::serverLine(hand + shift, tip + shift + dir * (faceStandOff + 64.f), p, MOVE_NOMONSTERS);
+            const float off = glm::distance(geom::vec(bit.endpos), tip + shift) - faceStandOff;
+            if (bit.fraction >= 1.f || bit.startsolid || za::abs(off) < 1.f)
+            {
+                break;
+            }
+            shift += glm::vec3{dir.x, dir.y, 0.f} * off;
+        }
+        const glm::vec3 at = origin + shift;
+        vec3_t          s{at.x, at.y, at.z};
+        const trace_t   box = SV_Move(s, p->v.mins, p->v.maxs, s, MOVE_NOMONSTERS, p);
+        const glm::vec3 hit = geom::vec(bit.endpos);
+        if (box.startsolid || box.allsolid || bit.fraction >= 1.f || bit.startsolid ||
+            glm::dot(geom::vec(bit.plane.normal), n) < 0.99f || (bit.ent && bit.ent != qcvm->edicts) ||
+            za::abs(glm::distance(hit, tip + shift) - faceStandOff) > 4.f)
+        {
+            rejected[2]++;
+            Con_Printf(
+                "drill_face: ray %d: the wall at %.0f %.0f %.0f; the player to %.0f %.0f %.0f: box %s, the bit's "
+                "line %.2f (%s) to %.0f %.0f %.0f, %.1f past the tip\n",
+                i,
+                wall.x,
+                wall.y,
+                wall.z,
+                at.x,
+                at.y,
+                at.z,
+                box.startsolid || box.allsolid ? "stuck" : "free",
+                bit.fraction,
+                bit.startsolid ? "started solid" : "clear",
+                hit.x,
+                hit.y,
+                hit.z,
+                glm::distance(hit, tip + shift));
+            continue;
+        }
+        // (a flat wall wanted; the nearest rough one only when no flat one is in reach)
+        const int   kind = wallKind(p, hit, n);
+        const float cost = moved + (kind == 2 ? 0.f : 1e5f);
+        if (kind == 0 || cost >= best)
+        {
+            rejected[1] += kind == 0 ? 1 : 0;
+            continue;
+        }
+        best           = cost;
+        dts.rough      = kind != 2;
+        dts.wallAt     = hit;
+        dts.wallNormal = n;
+        dts.standAt    = at;
+    }
+    if (!t.check(best < 1e9f, name, "a wall of the world facing the bit, room before it"))
+    {
+        Con_Printf(
+            "drill_face: from %.0f %.0f %.0f, the bit's way %.2f %.2f: %d none or not facing it, %d not textured "
+            "or sky, %d no room or the bit's line misses\n",
+            origin.x,
+            origin.y,
+            origin.z,
+            bitWay.x,
+            bitWay.y,
+            rejected[0],
+            rejected[1],
+            rejected[2]);
+        return false;
+    }
+    dts.faced = true;
+    placePlayer(p, dts.standAt, p->v.v_angle[1], p->v.v_angle[0]);
+    char tex[16];
+    (void)geomod::textureAt(glm::dvec3{dts.wallAt}, glm::dvec3{dts.wallNormal}, tex);
+    Con_Printf(
+        "drill_face: the wall at %.0f %.0f %.0f (normal %.2f %.2f, %s, %s); the player moved %.0f units to %.0f %.0f "
+        "%.0f\n",
+        dts.wallAt.x,
+        dts.wallAt.y,
+        dts.wallAt.z,
+        dts.wallNormal.x,
+        dts.wallNormal.y,
+        tex,
+        dts.rough ? "rough" : "flat",
+        dts.rough ? best - 1e5f : best,
+        dts.standAt.x,
+        dts.standAt.y,
+        dts.standAt.z);
+    return true;
+}
+
+// The held drill as drawn: its model point `p` in the world, and back.
+struct DrawnFrame
+{
+    glm::vec3 o{0.f};
+    glm::mat3 m{1.f};
+};
+[[nodiscard]] DrawnFrame drawnFrame(const view::ViewEntity& ve)
+{
+    DrawnFrame f;
+    f.o = view::modelPoint(ve, glm::vec3{0.f});
+    f.m = glm::mat3{view::modelPoint(ve, {1.f, 0.f, 0.f}) - f.o,
+                    view::modelPoint(ve, {0.f, 1.f, 0.f}) - f.o,
+                    view::modelPoint(ve, {0.f, 0.f, 1.f}) - f.o};
+    return f;
+}
+
+void measure(testkit::Tally& t, const char* name)
+{
+    const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
+    if (!t.check(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill), name, "the drill drawn"))
+    {
+        return;
+    }
+    const DrawnFrame df = drawnFrame(*ve);
+    const float      kc = glm::length(df.m[0]);
+    edict_t*         p  = testPlayer();
+    glm::vec3        hand, tip;
+    const bool       sb = p && serverBit(p, hand, tip);
+    const float      ks = unitsPerModelUnit(sb ? glm::distance(hand, tip) : 0.f);
+    Con_Printf("drill_measure: a model unit is drawn %.4f units (the client), %.4f (the server's bore)\n", kc, ks);
+    t.check(za::abs(kc - ks) < 0.02f * kc, name, "the server's scale the drawn drill's");
+    int            n  = 0;
+    const BitStep* st = bitSteps(n);
+    for (int i = 0; i < n; i++)
+    {
+        Con_Printf(
+            "drill_measure: step %d: %.1f..%.1f back from the tip, radius %.2f (model) = %.2f units, %.1f cm "
+            "across\n",
+            i,
+            st[i].from,
+            st[i].to,
+            st[i].radius,
+            st[i].radius * ks,
+            st[i].radius * ks * 2.f / units::metresToUnits() * 100.f);
+    }
+    if (sb)
+    {
+        const float off = glm::distance(tip, view::modelPoint(*ve, pilotTip));
+        Con_Printf("drill_measure: the server's muzzle %.2f units from the drawn pilot's tip\n", off);
+        t.check(off < 1.5f, name, "the muzzle at the drawn pilot's tip");
+    }
+    // The hotspots: in the model's space, on the handlebar's top bar (within its tube's radius and a little).
+    const glm::mat3 inv   = glm::inverse(df.m);
+    int             grips = 0;
+    for (int i = 0; i < weapons::maxHotspots; i++)
+    {
+        const view::WeaponHotspot h = view::weaponHotspot(HAND_MAIN, i);
+        if (!h.type)
+        {
+            continue;
+        }
+        const glm::vec3 pm  = inv * (h.pos - df.o);
+        const float     off = distToSegment(pm, barLeft, barRight);
+        Con_Printf("drill_measure: hotspot %d (type %d) at %.2f %.2f %.2f (model), %.2f off the handlebar's axis\n",
+                   i + 1,
+                   h.type,
+                   pm.x,
+                   pm.y,
+                   pm.z,
+                   off);
+        t.check(off < 1.6f, name, "a hotspot on the handlebar's top bar");
+        grips++;
+    }
+    t.check(grips >= 1, name, "a hotspot on the drill");
+    // The holding fist on the rear D-handle: its drawn fist on the grip bar's axis (x 0, y 0 in the model, the bar
+    // radius 1.4), between its ends (z -4.4 .. 4.4).
+    view::WeaponFrame   wf;
+    const hands::State& hs = hands::current();
+    if (t.check(hs.valid && view::weaponFrame(hs, HAND_MAIN, wf), name, "the main hand's weapon frame"))
+    {
+        const glm::vec3 fm{glm::inverse(wf.modelToWorld) * glm::vec4{wf.fist, 1.f}};
+        const float     off = glm::length(glm::vec2{fm.x, fm.y});
+        Con_Printf("drill_measure: the fist at %.2f %.2f %.2f (model), %.2f off the rear grip's axis\n", fm.x, fm.y, fm.z, off);
+        t.check(off < 1.4f && za::abs(fm.z) < 4.4f, name, "the fist on the rear D-handle's grip");
+    }
+}
+
+[[nodiscard]] edict_t* nearestFoe(edict_t* p)
+{
+    edict_t* best  = nullptr;
+    float    bestD = 1e9f;
+    for (int i = 1; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e->free || !(static_cast<int>(e->v.flags) & FL_MONSTER) || e->v.health <= 0.f)
+        {
+            continue;
+        }
+        const float d = glm::distance(geom::vec(e->v.origin), geom::vec(p->v.origin));
+        if (d < bestD)
+        {
+            bestD = d;
+            best  = e;
+        }
+    }
+    return best;
+}
+
+QVR_DEBUG_CMD void test_f()
+{
+    const char*    phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    char           name[48];
+    testkit::Tally t;
+    q_snprintf(name, sizeof(name), "drill_%s", phase);
+    if (!strcmp(phase, "remote"))
+    {
+        // Multiplayer, on a remote client: another player's drill seen boring (his avatar's gun's flags), its debris.
+        const Stats& rs = stats();
+        Con_Printf("drill_remote: %d frames another player's drill bored, %d of its debris thrown here\n",
+                   rs.remoteBoring,
+                   rs.remoteDebris);
+        t.check(rs.remoteBoring > 0, name, "another player's drill seen boring");
+        t.check(rs.remoteDebris > 0, name, "its debris thrown here");
+        t.verdict(name);
+        return;
+    }
+    edict_t* p = testPlayer();
+    if (!t.check(p != nullptr, name, "a local game"))
+    {
+        t.verdict(name);
+        return;
+    }
+    const progs::ServerVm vm;
+    const Stats&          s = stats();
+    if (!strcmp(phase, "held"))
+    {
+        const int flags = static_cast<int>(progs::fieldFloat(p, progs::fields().weaponflags));
+        t.check(static_cast<int>(p->v.weapon) == WID_CHAINSAW && (flags & 1), name, "the main hand's weapon the drill");
+        const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
+        t.check(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill), name, "drawn as progs/v_drill.mdl");
+        t.check(!(ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VChainsaw)), name, "not the chainsaw");
+        t.check(!strcmp(notectx::weaponName(WID_CHAINSAW, flags), "drill") &&
+                    !strcmp(notectx::weaponName(WID_CHAINSAW, 0), "chainsaw"),
+                name,
+                "named the drill in the holsters (the chainsaw still the chainsaw)");
+        Con_Printf("drill_held: weapon %.0f flags %d, drawn %s\n",
+                   p->v.weapon,
+                   flags,
+                   ve && ve->ent.model ? ve->ent.model->name : "nothing");
+    }
+    else if (!strcmp(phase, "measure"))
+    {
+        measure(t, name);
+    }
+    else if (!strcmp(phase, "face"))
+    {
+        dts.holeSet = false;
+        setMockEyeCameras(false);
+        (void)face(p, t, name);
+    }
+    else if (!strcmp(phase, "approach") || !strcmp(phase, "press"))
+    {
+        float      moved    = 0.f;
+        const bool approach = !strcmp(phase, "approach");
+        setMockEyeCameras(false);
+        t.check(moveTipTo(p, approach ? 1.f : 0.5f, moved), name, "the bit's line meets a wall ahead");
+        if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN); ve && dts.faced)
+        {
+            // The drawn bit: how deep its pilot's tip went past the wall's face (a line beside the hole, along the bit:
+            // the bit drawn in its hole, not held out at its mouth), how far past the hole's bottom (that depth less
+            // the hole's), and how much of its axis meets solid (the line from 40 model units back to the tip blocked
+            // short of it: the bit grazing the hole's side, a narrower step's ring, as it sits a little off the
+            // hole's axis; at bore scale 1 the hole's steps are the bit's own).
+            const glm::vec3 g = view::modelPoint(*ve, glm::vec3{pilotTip.x - 40.f, 0.f, pilotTip.z}); // (on the bit's axis)
+            const glm::vec3 d    = view::modelPoint(*ve, pilotTip);
+            const float     len  = glm::distance(g, d);
+            const glm::vec3 axis = (d - g) / za::max(len, 1e-3f);
+            const glm::vec3 side = glm::normalize(glm::cross(axis, glm::vec3{0.f, 0.f, 1.f})) * 6.f;
+            const trace_t   face = worldtrace::serverLine(g + side, d + side + axis * 32.f, p, MOVE_NOMONSTERS);
+            const trace_t   bit  = worldtrace::serverLine(g, d, p, MOVE_NOMONSTERS);
+            const float     in   = face.fraction < 1.f ? len - face.fraction * (len + 32.f) : 0.f;
+            const float     over = bit.fraction < 1.f ? (1.f - bit.fraction) * len : 0.f;
+            const float     past = in - stats().deepest;
+            dts.drawnDeepest     = approach ? in : za::max(dts.drawnDeepest, in);
+            dts.drawnOver        = approach ? over : za::max(dts.drawnOver, over);
+            dts.drawnPast        = approach ? past : za::max(dts.drawnPast, past);
+            glm::vec3  sh, st;
+            const bool known = serverBit(p, sh, st);
+            Con_Printf(
+                "drill_press: drawn %.1f past the face (%.1f past the bottom), its axis %.1f in solid; held out "
+                "%.1f; the game's tip %.1f %.1f %.1f\n",
+                in,
+                past,
+                over,
+                glm::length(handpose::wallPush(HAND_MAIN)),
+                known ? st.x : 0.f,
+                known ? st.y : 0.f,
+                known ? st.z : 0.f);
+        }
+        if (approach)
+        {
+            glm::vec3  hand, tip;
+            const bool bit = serverBit(p, hand, tip);
+            Con_Printf(
+                "drill_approach: moved %.1f units; the player at %.0f %.0f %.0f, the hand %.0f %.0f %.0f, the tip "
+                "%.0f %.0f %.0f (%s)\n",
+                moved,
+                p->v.origin[0],
+                p->v.origin[1],
+                p->v.origin[2],
+                hand.x,
+                hand.y,
+                hand.z,
+                tip.x,
+                tip.y,
+                tip.z,
+                bit ? "the bit" : "no bit");
+            if (const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN))
+            {
+                const glm::vec3 g = view::modelPoint(*ve, glm::vec3{0.f});
+                const glm::vec3 d = view::modelPoint(*ve, pilotTip);
+                Con_Printf("drill_approach: drawn: the grip %.0f %.0f %.0f, the tip %.0f %.0f %.0f\n",
+                           g.x,
+                           g.y,
+                           g.z,
+                           d.x,
+                           d.y,
+                           d.z);
+            }
+        }
+    }
+    else if (!strcmp(phase, "back"))
+    {
+        // The eye shot: the player back at the face's spot (the bit off the wall); the hole's mouth (the bit's line
+        // from the approach's spot, found once: before and after shot alike) seen square on from `back <units>` (24)
+        // off the wall (the mock headset's eyes both put there; flat: the player's own view).
+        glm::vec3 hand, tip;
+        if (t.check(dts.faced, name, "a wall faced") && !dts.holeSet && t.check(serverBit(p, hand, tip), name, "the bit"))
+        {
+            const glm::vec3 dir = glm::normalize(tip - hand);
+            const trace_t   tr  = worldtrace::serverLine(hand, tip + dir * 64.f, p, MOVE_NOMONSTERS);
+            dts.holeSet         = t.check(tr.fraction < 1.f && !tr.startsolid, name, "the bit's line meets the wall");
+            dts.holeAt          = geom::vec(tr.endpos);
+        }
+        if (dts.faced)
+        {
+            placePlayer(p, dts.standAt, p->v.v_angle[1], p->v.v_angle[0]);
+        }
+        if (dts.holeSet)
+        {
+            const float     off   = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : 24.f;
+            const glm::vec3 eyes  = dts.holeAt + dts.wallNormal * off;
+            const glm::vec3 at[2] = {eyes, eyes};
+            const float     yaw   = glm::degrees(glm::atan(-dts.wallNormal.y, -dts.wallNormal.x));
+            const float     yaws[2]{yaw, yaw};
+            const float     pitch[2]{0.f, 0.f};
+            setMockEyeCameras(true, at, pitch, yaws);
+            Con_Printf("drill_back: the hole at %.1f %.1f %.1f, seen from %.0f units\n",
+                       dts.holeAt.x,
+                       dts.holeAt.y,
+                       dts.holeAt.z,
+                       off);
+        }
+    }
+    else if (!strcmp(phase, "bore"))
+    {
+        int            n  = 0;
+        const BitStep* st = bitSteps(n);
+        glm::vec3      hand, tip;
+        const float    k      = unitsPerModelUnit(serverBit(p, hand, tip) ? glm::distance(hand, tip) : 0.f);
+        const float    widest = st[n - 1].radius * k * vr_drill_bore_scale.value;
+        Con_Printf(
+            "drill_bore: %d carves (%d refused, %d merged), %.1f deep, widest ring %.2f (the bit's widest step %.2f), worst "
+            "carve %.2f ms\n",
+            s.carves,
+            s.refused,
+            s.merged,
+            s.deepest,
+            s.widest,
+            widest,
+            s.worstMs);
+        const float wantDeep = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2))) : st[n - 1].from * k;
+        t.check(s.carves >= 6, name, "the hole carved (6 carves or more)");
+        t.check(s.refused == 0, name, "no carve refused");
+        t.check(s.deepest >= wantDeep, name, "bored deep enough for the widest step");
+        t.check(za::abs(s.widest - widest) < 0.05f, name, "its mouth the bit's widest step");
+        Con_Printf(
+            "drill_bore: the drawn bit's tip went %.1f units past the wall's face (the hole %.1f deep; %.1f past its "
+            "bottom at most), its axis grazed the hole's side %.1f\n",
+            dts.drawnDeepest,
+            s.deepest,
+            dts.drawnPast,
+            dts.drawnOver);
+        t.check(dts.drawnDeepest >= s.deepest - 3.f, name, "the bit drawn in its hole (its tip within 3 of the bottom)");
+        // (Past the bottom, not the axis in solid: a bit a unit off the hole's axis grazes a narrower step's ring with
+        // its axis, its tip still short of the bottom: 3.0 at bore scale 1, 2026-12-11.)
+        t.check(dts.drawnPast <= 2.5f,
+                name,
+                "the drawn bit not through the hole's bottom (2.5 units at most: pressed on as a hole starts)");
+        if (dts.holeSet)
+        {
+            // A round hole, not a slot: the wall still there 2 units past the widest step's ring, above, below and to
+            // either side of the mouth (lines in from 8 units out); the mouth itself open.
+            const glm::vec3 n     = dts.wallNormal;
+            const glm::vec3 side  = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
+            const float     r     = widest + 2.f;
+            int             whole = 0;
+            for (const glm::vec3 off : {side * r, side * -r, glm::vec3{0.f, 0.f, r}, glm::vec3{0.f, 0.f, -r}})
+            {
+                const glm::vec3 a  = dts.holeAt + n * 8.f + off;
+                const trace_t   tr = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+                whole += tr.fraction < 1.f && tr.fraction * 12.f < 8.25f ? 1 : 0;
+                Con_Printf("drill_bore: %.1f %.1f %.1f off the hole's axis: the wall %.2f units in\n",
+                           off.x,
+                           off.y,
+                           off.z,
+                           tr.fraction * 12.f - 8.f);
+            }
+            const glm::vec3 a     = dts.holeAt + n * 8.f;
+            const trace_t   mouth = worldtrace::serverLine(a, a - n * 12.f, p, MOVE_NOMONSTERS);
+            Con_Printf("drill_bore: the wall whole round the hole on %d of 4 sides; the mouth open %.1f units in\n",
+                       whole,
+                       mouth.fraction * 12.f - 8.f);
+            t.check(whole == 4, name, "the wall whole round the hole (a round hole, not a slot)");
+            t.check(mouth.fraction * 12.f > 9.f, name, "the mouth open");
+        }
+    }
+    else if (!strcmp(phase, "running"))
+    {
+        // The drill's engine running (QVR_WPNFLAG_SAW_RUNNING, 4); `running spin`: its bit spinning (the chain, 8).
+        const int flags = static_cast<int>(progs::fieldFloat(p, progs::fields().weaponflags));
+        Con_Printf("drill_running: weapon %.0f flags %d\n", p->v.weapon, flags);
+        t.check(static_cast<int>(p->v.weapon) == WID_CHAINSAW && (flags & 1), name, "the drill in the main hand");
+        t.check((flags & 4) != 0, name, "its engine running");
+        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "spin"))
+        {
+            t.check((flags & 8) != 0, name, "its bit spinning");
+        }
+    }
+    else if (!strcmp(phase, "foe"))
+    {
+        glm::vec3 hand, tip;
+        edict_t*  last = dts.foe > 0 && dts.foe < qcvm->num_edicts ? EDICT_NUM(dts.foe) : nullptr;
+        edict_t*  e    = last ? last : nearestFoe(p);
+        if (last && (last->free || last->v.health <= 0.f))
+        {
+            // (the foe put on the bit already killed: nothing left to hold there)
+        }
+        else if (t.check(e != nullptr, name, "a living monster") && t.check(serverBit(p, hand, tip), name, "the bit"))
+        {
+            const glm::vec3 dir    = glm::normalize(tip - hand);
+            const int       foeNum = NUM_FOR_EDICT(e);
+            const float     half   = za::max(e->v.maxs[0], 8.f);
+            if (dts.foe != foeNum)
+            {
+                dts.foeFront = -1000.f;
+                dts.foeTold  = false;
+            }
+            // A big foe's body lies well inside its box (the shambler's, at the bit's height, ~14 units in): the grind
+            // meets its model (hitmodel, as drawn), so the body's front is measured along the bit where the foe stands
+            // (as drawn: before it is moved this frame) and the foe put with its body 3 units onto the tip; till then
+            // (the first call, or a line that misses it) its box 4 units onto it.
+            if (hitmodel::target(e))
+            {
+                const glm::vec3 c{e->v.origin[0], e->v.origin[1], tip.z};
+                const float     along = glm::dot(c - tip, dir); // (its centre along the bit, from the tip)
+                const float     len   = half * 2.f + 16.f;      // (from well before its box to its far side)
+                const glm::vec3 a     = tip + dir * (along - len);
+                hitmodel::Hit   h;
+                dts.foeFront = hitmodel::segment(e, a, a + dir * (len + half), 1.f, 1.f, hitmodel::Class::Melee, h)
+                                   ? len - h.t * (len + half)
+                                   : -1000.f;
+            }
+            const float onto = dts.foeFront > -999.f ? dts.foeFront - 3.f : half - 4.f;
+            glm::vec3   at   = tip + dir * onto;
+            at.z             = e->v.origin[2];
+            e->v.origin[0]   = at.x;
+            e->v.origin[1]   = at.y;
+            e->v.velocity[0] = e->v.velocity[1] = 0.f;
+            SV_LinkEdict(e, false);
+            if (dts.foe == foeNum && !dts.foeTold && dts.foeFront > -999.f)
+            {
+                // (how far its body is inside its box along the bit, and how far the tip reaches past the player's box:
+                // standing against the foe, he reaches its body if the second is the larger)
+                dts.foeTold = true;
+                Con_Printf("drill_foe: its body %.1f units inside its box along the bit; the tip %.1f past his box\n",
+                           half - dts.foeFront,
+                           glm::dot(tip - geom::vec(p->v.origin), dir) - p->v.maxs[0]);
+            }
+            if (!dts.foe || dts.foe != foeNum)
+            {
+                dts.foe       = NUM_FOR_EDICT(e);
+                dts.foeHealth = e->v.health;
+                dts.foeStats  = s;
+                Con_Printf("drill_foe: %s (%.0f health of %.0f)\n", PR_GetString(e->v.classname), e->v.health, e->v.max_health);
+            }
+        }
+    }
+    else if (!strcmp(phase, "grind"))
+    {
+        const bool  bind   = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "bind");
+        edict_t*    e      = dts.foe > 0 && dts.foe < qcvm->num_edicts ? EDICT_NUM(dts.foe) : nullptr;
+        const float health = e && !e->free ? e->v.health : 0.f;
+        Con_Printf("drill_grind: %d cuts, %.0f damage, %d bled, %d bound; the foe %.0f health (was %.0f)\n",
+                   s.grinds - dts.foeStats.grinds,
+                   s.damage - dts.foeStats.damage,
+                   s.bled - dts.foeStats.bled,
+                   s.binds - dts.foeStats.binds,
+                   health,
+                   dts.foeHealth);
+        t.check(s.grinds > dts.foeStats.grinds && s.damage > dts.foeStats.damage, name, "the bit ground it");
+        t.check(health < dts.foeHealth, name, "it was hurt");
+        t.check(s.bled > dts.foeStats.bled, name, "it bled");
+        if (bind)
+        {
+            t.check(s.binds > dts.foeStats.binds, name, "it bound the bit");
+        }
+        dts.foe = 0;
+    }
+    else if (!strcmp(phase, "lying"))
+    {
+        int found = 0, named = 0;
+        for (int i = 1; i < qcvm->num_edicts; i++)
+        {
+            edict_t*    e = EDICT_NUM(i);
+            const auto& f = progs::fields();
+            if (e->free || static_cast<int>(e->v.weapon) != WID_CHAINSAW || f.weaponflags < 0 ||
+                !(static_cast<int>(progs::fieldFloat(e, f.weaponflags)) & 1) || e == p ||
+                (static_cast<int>(e->v.flags) & FL_CLIENT) || !strcmp(PR_GetString(e->v.classname), "weapon_drill"))
+            {
+                continue;
+            }
+            found++;
+            named += !strcmp(PR_GetString(e->v.netname), "Drill") ? 1 : 0;
+            Con_Printf("drill_lying: %s named \"%s\"\n", PR_GetString(e->v.classname), PR_GetString(e->v.netname));
+        }
+        t.check(found > 0, name, "a drill lying about");
+        t.check(found > 0 && named == found, name, "named Drill");
+    }
+    else
+    {
+        t.check(false, name, "a known phase");
+    }
+    t.verdict(name);
+}
+
+} // namespace
+
+void initTest()
+{
+    Cmd_AddCommand("vr_drill_test", test_f);
+}
+
+} // namespace qvr::drill

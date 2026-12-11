@@ -44,6 +44,7 @@ vr_ammo_pouch_mags_max|0|Options - Body and Equipment|Magazines Shown in the Pou
 @page|0|Holster Calibration||Options > Holster Calibration
 |0|Holster Calibration|Holster Setup (drag and drop)|Options > Holster Calibration > Holster Setup (drag and drop)
 vr_gear_anchor|0|Holster Calibration|Equipment Anchor|Options > Holster Calibration > Equipment Anchor
+vr_gear_swim_upright|0|Holster Calibration|Gear Upright Under Water|Options > Holster Calibration > Gear Upright Under Water
 vr_menu_holster_hip_x|0|Holster Calibration|Hip Holsters Forward|Options > Holster Calibration > Hip Holsters Forward
 vr_menu_holster_hip_y|0|Holster Calibration|Hip Holsters Inward|Options > Holster Calibration > Hip Holsters Inward
 vr_menu_holster_hip_z|0|Holster Calibration|Hip Holsters Up|Options > Holster Calibration > Hip Holsters Up
@@ -3103,6 +3104,10 @@ vr_torso_deadzone|2|Tunables|Turn Deadzone|Advanced Settings > Debug > Tunables 
 vr_torso_speed|2|Tunables|Turn Speed|Advanced Settings > Debug > Tunables > Turn Speed
 vr_gear_anchor_deadzone|2|Tunables|Headset Gear Deadzone|Advanced Settings > Debug > Tunables > Headset Gear Deadzone
 vr_gear_anchor_speed|2|Tunables|Headset Gear Follow Speed|Advanced Settings > Debug > Tunables > Headset Gear Follow Speed
+vr_gear_swim_upright_share|2|Tunables|Swim Gear Upright Share|Advanced Settings > Debug > Tunables > Swim Gear Upright Share
+vr_gear_swim_upright_in|2|Tunables|Swim Gear Upright In|Advanced Settings > Debug > Tunables > Swim Gear Upright In
+vr_gear_swim_upright_out|2|Tunables|Swim Gear Upright Out|Advanced Settings > Debug > Tunables > Swim Gear Upright Out
+vr_gear_swim_upright_legs|2|Tunables|Swim Gear Ignores Kick|Advanced Settings > Debug > Tunables > Swim Gear Ignores Kick
 vr_torso_neck_max|2|Tunables|Neck Turn|Advanced Settings > Debug > Tunables > Neck Turn
 vr_arm_catchup_time|2|Tunables|Elbow Catch-Up Time|Advanced Settings > Debug > Tunables > Elbow Catch-Up Time
 vr_arm_free_speed|2|Tunables|Elbow Free Speed|Advanced Settings > Debug > Tunables > Elbow Free Speed
@@ -6427,6 +6432,17 @@ vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > 
 vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
 vr_flat_hdr_gamma|2|Tunables|Decode Gamma|Advanced Settings > Debug > Tunables > Decode Gamma
 vr_flat_hdr_whiten|2|Tunables|Highlight Whitening|Advanced Settings > Debug > Tunables > Highlight Whitening
+vr_drill_damage|2|Tunables|Damage|Advanced Settings > Debug > Tunables > Damage
+vr_drill_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
+vr_drill_bind_health|2|Tunables|Binds From Health|Advanced Settings > Debug > Tunables > Binds From Health
+vr_drill_bind_time|2|Tunables|Bind Time|Advanced Settings > Debug > Tunables > Bind Time
+vr_drill_reach|2|Tunables|Bite Reach|Advanced Settings > Debug > Tunables > Bite Reach
+vr_drill_bore_rate|2|Tunables|Bore Rate|Advanced Settings > Debug > Tunables > Bore Rate
+vr_drill_bore_step|2|Tunables|Bore Step|Advanced Settings > Debug > Tunables > Bore Step
+vr_drill_bore_scale|2|Tunables|Hole Scale|Advanced Settings > Debug > Tunables > Hole Scale
+vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
+vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
+vr_drill_debris|2|Tunables|Debris|Advanced Settings > Debug > Tunables > Debris
 vr_promote_rare_easy|2|Tunables|Rare: Easy|Advanced Settings > Debug > Tunables > Rare: Easy
 vr_promote_rare_normal|2|Tunables|Rare: Normal|Advanced Settings > Debug > Tunables > Rare: Normal
 vr_promote_rare_hard|2|Tunables|Rare: Hard|Advanced Settings > Debug > Tunables > Rare: Hard
@@ -6504,6 +6520,9 @@ vr_holster_zones_show|2|Debug - Views|Show Holster Zones|Advanced Settings > Deb
 vr_holster_zones_show_items|2|Debug - Views|Show Holster Item Boxes|Advanced Settings > Debug > Views > Show Holster Item Boxes
 |2|Debug - Views|Print Holster Zones|Advanced Settings > Debug > Views > Print Holster Zones
 |2|Debug - Views|Check Equipment Anchor Headset|Advanced Settings > Debug > Views > Check Equipment Anchor Headset
+vr_gear_swim_upright|2|Debug - Views|Gear Upright Under Water|Advanced Settings > Debug > Views > Gear Upright Under Water
+|2|Debug - Views|Print Swim Gear|Advanced Settings > Debug > Views > Print Swim Gear
+|2|Debug - Views|Check Gear Upright Under Water|Advanced Settings > Debug > Views > Check Gear Upright Under Water
 |2|Debug - Views|Print Holster Setup|Advanced Settings > Debug > Views > Print Holster Setup
 vr_debug_hitzones|2|Debug - Views|Show Hit Zones|Advanced Settings > Debug > Views > Show Hit Zones
 vr_debug_disarm|2|Debug - Views|Show Disarm Volumes|Advanced Settings > Debug > Views > Show Disarm Volumes
@@ -7774,6 +7793,8 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Nearest Body Contact|Advanced Settings > Debug > Tests > Nearest Body Contact
 |2|Debug - Tests|Closest Melee Approach|Advanced Settings > Debug > Tests > Closest Melee Approach
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
+|2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
+|2|Debug - Tests|Stop Logging Armed Swings|Advanced Settings > Debug > Tests > Stop Logging Armed Swings
 vr_enemy_melee_arc_debug|2|Debug - Tests|Log Melee Arc|Advanced Settings > Debug > Tests > Log Melee Arc
 vr_enemy_melee_arc_show|2|Debug - Tests|Show Melee Arcs|Advanced Settings > Debug > Tests > Show Melee Arcs
 |2|Debug - Tests|Melee Arcs Drawn|Advanced Settings > Debug > Tests > Melee Arcs Drawn
