@@ -544,8 +544,10 @@ struct SoakFrame
     float              cpu{0.f};
     float              gpu{-1.f};
     float              carve{0.f};
+    float              period{0.f}; // (questnight: the frame's period, the 72 Hz budget's misses)
 };
 constexpr double soakCarveBudgetMs = 8.0; // a carve frame's work the soak counts over (geomodperf4: the target on vrstart)
+constexpr double soakFrameBudgetMs = 13.9; // questnight: a frame at 72 Hz (the Quest's); the soak counts those over it
 
 struct Soak
 {
@@ -615,7 +617,7 @@ void soakHarvest(bool all)
         {
             continue;
         }
-        SoakFrame        f{serial, s.cpuMs, s.gpuMs, 0.f};
+        SoakFrame        f{serial, s.cpuMs, s.gpuMs, 0.f, s.periodMs};
         carveperf::Frame c;
         for (int back = 0; carveperf::frame(back, c) && c.serial >= serial; ++back)
         {
@@ -653,13 +655,14 @@ void soakHarvest(bool all)
 
 void soakStart(testkit::Tally& t, const char* name)
 {
-    za::Vector<double> cpu, gpu;
+    za::Vector<double> cpu, gpu, period;
     for (int k = 8; k < 128; ++k)
     {
         profile::FrameSample s;
         if (profile::frameSample(k, s))
         {
             cpu.pushBack(static_cast<double>(s.cpuMs));
+            period.pushBack(static_cast<double>(s.periodMs)); // (questnight: the 72 Hz check)
             if (s.gpuMs >= 0.f)
             {
                 gpu.pushBack(static_cast<double>(s.gpuMs));
@@ -677,11 +680,14 @@ void soakStart(testkit::Tally& t, const char* name)
     soakState.nextAt        = qcvm->time;
     blastcarve::resetStats();
     t.check(!spots.empty(), name, "walls to blast");
-    Con_Printf("geomodx: soak -- %d rockets, one every %.2f s; clean frames: CPU median %.2f ms, GPU %.2f ms\n",
-               soakState.total,
-               soakState.every,
-               soakState.cpuBefore,
-               soakState.gpuBefore);
+    Con_Printf(
+        "geomodx: soak -- %d rockets, one every %.2f s; clean frames: CPU median %.2f ms, GPU %.2f ms, period "
+        "%.2f ms\n",
+        soakState.total,
+        soakState.every,
+        soakState.cpuBefore,
+        soakState.gpuBefore,
+        medianOf(period));
 }
 
 // True once the soak is done and judged; false: again next frame.
@@ -746,6 +752,31 @@ bool soakCheck(edict_t* player, testkit::Tally& t, const char* name)
     }
     za::quickSort(cpus.begin(), cpus.end());
     const double p99 = cpus.empty() ? 0.0 : cpus[za::min(cpus.size() - 1, cpus.size() * 99 / 100)];
+    // questnight: against the 72 Hz frame (the Quest's): the frames whose CPU or period passed it, the worst period,
+    // and the steady period after.
+    int                cpuOverFrame = 0, periodOverFrame = 0;
+    double             worstPeriod = 0.0;
+    za::Vector<double> lastPeriod;
+    for (za::SizeT i = 0; i < fr.size(); ++i)
+    {
+        cpuOverFrame += static_cast<double>(fr[i].cpu) > soakFrameBudgetMs ? 1 : 0;
+        periodOverFrame += static_cast<double>(fr[i].period) > soakFrameBudgetMs ? 1 : 0;
+        worstPeriod = za::max(worstPeriod, static_cast<double>(fr[i].period));
+        if (i + 60 >= fr.size())
+        {
+            lastPeriod.pushBack(static_cast<double>(fr[i].period));
+        }
+    }
+    Con_Printf(
+        "geomodx: soak %s -- over %.1f ms: CPU %d frames, period %d of %d; worst period %.1f ms, steady period "
+        "%.2f ms\n",
+        label,
+        soakFrameBudgetMs,
+        cpuOverFrame,
+        periodOverFrame,
+        static_cast<int>(fr.size()),
+        worstPeriod,
+        medianOf(lastPeriod));
     Con_Printf(
         "geomodx: soak %s -- %d rockets: %d blasts, %d carved, %d refused (full %d); brushes %d -> %d; %d frames "
         "(%d with carve work)\n",
