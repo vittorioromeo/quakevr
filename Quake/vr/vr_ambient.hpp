@@ -63,6 +63,8 @@ void gridRelightFrame(bool relightBusy);
 void gridRelightDrop();
 // Nothing waiting, gathering or fading.
 [[nodiscard]] bool gridRelightIdle();
+// Its jobs posted on the pool this frame (the self-test's: a world change made while they run).
+[[nodiscard]] bool gridRelightJobsRunning();
 struct GridRelightStats
 {
     int    rounds{0}, roundProbes{0}, interrupted{0}; // rounds made, the last one's probes, rounds sent round again

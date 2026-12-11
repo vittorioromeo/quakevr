@@ -4301,3 +4301,39 @@ make it much faster. The review, the per-stage costs, the ranked list of what is
 - **After the merge with origin/next de63fed2f5:** geomodsmall 18/0, geomodrender 29/0, geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 9/0, mp_geomod 30/0, gles_render 16/5 (the known 5), relcheck passed. drill_test 25/1: the bore's "wall whole round the hole" fails in vr, and fails the same on origin/next's own sources (radius 18, side 1 at -2.52: not this branch's). mp_drill 11/1 twice: "its debris thrown here" is 0 on B; origin/next's own run passed it with 1 chip in 327 boring frames, so the check is marginal there too (the remote drill's chips, vr_drill.cpp debrisOf: nothing this branch touches); before the merge mp_drill was 12/0 with the same three commits.
 - **Second merge (origin/next 8efd350095, drillfx in), the drill failures settled:** with vr_drill_bore_interval 0.25 set for the runs only (next's default is "n", so 0: not committed), drill_test vr/flat/save 35/0 on this branch and 35/0 on origin/next's own sources. mp_drill 11/1 three times on this branch and 11/1 three times on origin/next's sources, the same three checks of drill_remote each time ("his drill's bit heated here", "his drill's grinding effects made here", "his hole's carves burst here": drillfx's); "its debris thrown here" passes on both (66-77 chips): the earlier 0 and 1 were the zero interval, not this branch. geomodsmall 18/0, geomodrender 29/0, geomodbatch 5/0, geomodx 26/0, worldrelight 8/0, lightfixtures 9/0; geomodsave 37/0 on its third run (the first two ended without their last verdict lines, 5/32 and 35/2, no check failing: its run cut short on a busy machine).
 - **geomodsave's short runs are a crash on origin/next, not this branch:** 3 runs each on this branch and on origin/next's own sources (8efd350095): branch 5/32, 37/0, 37/0; next 37/0, 35/2, 37/0. Both short runs are the same access violation on a pool thread, one in each build's exe: gridRelightWork (vr_ambient.cpp:1358, posted by ambient::gridRelightFrame at :3295) -> gridProbeStyles (:868) -> trace reading cl.worldmodel's nodes while the test loads a save or a map (the modellight relight's jobs are still running when the world changes). Where it hits decides the shape (5/32: at the first mid-crater save's load; 35/2: later in the script). Not fixed here (modellight's). relcheck passed.
+
+## modellight2: the pool's world readers never read `cl` (agent/modellight2, 2026-12-11)
+
+- **Crash:** an access violation on a pool thread at a map change or load (`gridRelightWork` -> `gridProbeStyles` ->
+  `trace`, and the same in the brush light's bake: `R_LightPointStyles` -> `RecursiveLightPoint`), ~1 in 3 geomodsave
+  runs. Cause: the jobs read `cl.worldmodel`, and `cl` is the *current seat's* client (`cl_seat`). The main thread makes
+  other seats current while pool jobs run, also in a one-seat game (`Key_ClearStates` goes through all four seats at the
+  input grab of a map change: ~16 switches per map change, measured). A seat without a game has `cl.worldmodel` NULL.
+  The world was still alive (the joins in `VR_OnShutdownServer`/`VR_OnClearMemory` ran before any free); the pointer read
+  through the switched seat was wrong.
+- **Fix (the rule in `joinWorldReaders`: a pool job reads the world pointer taken at its post):**
+  - light grid relight (vr_ambient.cpp): `trace()` and `gridProbeStyles()` take the world model; the round keeps
+    `world`/`worldGeneration` (the grid's) from when it was made, and the jobs read only that. `gridRelightClear` (every
+    world change: the World-phase resets, gridBuild, a game-dir change) waits for the jobs and bumps an atomic
+    `generation`; a job stops at a generation that isn't its post's, and a round made for another grid is dropped
+    whole, never handed over.
+  - brush bake (vr_brushlight.cpp): the bake's jobs (`run`'s posts: `carvedFill`, `residualFor`) read
+    `bakeRenderWorld`, taken at the post; `worldLight` takes the world. gl_rlight.c's `RecursiveLightPoint` and
+    `R_LightPointStyles` take the world; `R_SurfaceHoldsPointOf` is `R_SurfaceHoldsPoint` of a given world. `seed` and
+    `flatLight` take the world: vr_brushes.cpp's async layouts (`layJob.world`, taken at the post) and `layOut` (its
+    `parallelFor`, the main thread waiting there: `cl.worldmodel`). (A first try that read the bake's world in them
+    crashed: stale outside a bake.)
+  - mp_test.py geomodlights: B's model light before the blast read until two reads agree (the read right after
+    `r_flatlightstyles 1` could catch a flickering style low: "B before 170.4", then 180 after, a false fail).
+  - world relight (vr_worldrelight.cpp): the slices read surfaces through `state.world` (set at the frame's start), not
+    `cl` (a switched seat skipped surfaces silently there: no crash, a surface not relit).
+  - Not changed: `brushlight::currentWorld()` is `sv.worldmodel` on a listen server (seat-independent); a remote
+    client's splitscreen still reads `cl.worldmodel` there on the pool (seats of one connection share the world).
+- **Test:** `lightfixtures_test.sh` ends with stress rounds: the lights round the surface forced out until the light
+  grid's probe jobs are on the pool (`vr_lightfixtures_test stress`, `ambient::gridRelightJobsRunning`), then at once a
+  load, a map or a changelevel (in turn); 3 rounds by default, `lightfixtures_test.sh <tree> <png> stress 20` for 20.
+  Checks: every round saw the jobs running, and the run reached its end. Before the fix: a crash in round 6 (trace,
+  `cl.worldmodel` NULL, main thread in `Host_Map_f`); with the probes fixed alone, the bake's `RecursiveLightPoint`
+  crashed the same way at a run's last map change; after both: 20/20 rounds in five runs, geomodsave 37/0 ten times,
+  no crash file. (The lightfixtures "main thread <= 0.5 ms" checks failed in some of those runs with other games
+  running on the PC: the world relight's own worst frame 0.88 ms; timings there are not judged.)

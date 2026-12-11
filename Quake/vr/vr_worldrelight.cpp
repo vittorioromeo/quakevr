@@ -114,10 +114,16 @@ cells::Subscriber carveCells{"world relight", cells::KindBox | cells::KindBrush,
     return cl.worldmodel; // (the client's lightmap: a listen server's world is the same model)
 }
 
+[[nodiscard]] msurface_t* surfaceIn(const qmodel_t* w, int item)
+{
+    return w && item >= 0 && item < w->nummodelsurfaces ? &w->surfaces[w->firstmodelsurface + item] : nullptr;
+}
+
+// (main thread: the pool's slices read state.world, never cl, which is the seat the main thread has current;
+// modellight2)
 [[nodiscard]] msurface_t* surfaceOf(int item)
 {
-    qmodel_t* w = cl.worldmodel;
-    return w && item >= 0 && item < w->nummodelsurfaces ? &w->surfaces[w->firstmodelsurface + item] : nullptr;
+    return surfaceIn(cl.worldmodel, item);
 }
 
 [[nodiscard]] int styleCount(const msurface_t& s)
@@ -324,7 +330,7 @@ void slice(Batch& b, double until, int minimum)
     while (b.next < static_cast<int>(b.faces.size()))
     {
         const za::SizeT   k = static_cast<za::SizeT>(b.next);
-        const msurface_t* s = surfaceOf(b.faces[k]);
+        const msurface_t* s = surfaceIn(state.world, b.faces[k]); // (on the pool: the world of the frame's start)
         if (b.off || !s || brushlight::carveDelta(s, state.boxes, b.deltas[k], b.row, b.traces, stop, abort))
         {
             b.next++;

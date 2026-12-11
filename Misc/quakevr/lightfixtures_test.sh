@@ -18,6 +18,9 @@
 # blasted fixture's boxes (a room) made again A,B,B,A `rounds` times (default 2), then every fixture blasted (the whole
 # map) and the same; A: carveDelta's skip of lines blocked outside the boxes off ("again noskip"), B: on. Every run's
 # pool ms and hash on the lightfixtures_again_* lines (each mode one hash per box set; A and B within 2 surfaces: see the check).
+# Stress (modellight2): rounds of the lights round the surface forced out and, while the light grid's probe jobs run
+# on the pool, a world change at once: the save loaded, the map started again, the level changed (in turn). 3 rounds;
+# "stress" (third argument): `rounds` (fourth, default 20). Each round's lightfixtures_stress verdict, and the run's end.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; OUT=${2:-lightfixtures.png}; PERF=$3; ROUNDS=${4:-2}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -31,6 +34,11 @@ if [ "$PERF" = "perf" ]; then
 elif [ "$PERF" = "bench" ]; then
 	S="$S$ABBA;$T blastall$ABBA"
 fi
+STRESS=3; [ "$PERF" = "stress" ] && STRESS=${4:-20}
+WORLD=("load qvr_lightfixtures_stress" "map e1m1" "changelevel e1m1")
+S="$S;map e1m1;wait15;god;notarget;save qvr_lightfixtures_stress"
+for ((r = 0; r < STRESS; r++)); do S="$S;$T stress;${WORLD[$((r % 3))]};wait15;god;notarget"; done
+S="$S;echo lightfixtures: stress end"
 S="$S;echo lightfixtures: done;toggleconsole;quit"
 EXTRA=()
 [ "$PERF" = "bench" ] && EXTRA=(--exclusive)
@@ -64,6 +72,10 @@ if [ "$PERF" = "bench" ]; then
 	check $([ "$runs" -ge 8 ] && [ "$bad" -eq 0 ] && [ "$worst" -le 2 ] && echo 1 || echo 0) \
 		"each mode one light per box set, A and B within 2 surfaces ($runs runs, $bad unlike, $worst changed)"
 fi
+stressed=$(grep -acE "lightfixtures_stress: 1 passed, 0 failed" <<<"$log")
+check $([ "$stressed" -eq "$STRESS" ] && echo 1 || echo 0) \
+	"the probe jobs running as the world changed, $stressed of $STRESS rounds (a load, a map, a level change)"
+check $(grep -q "^lightfixtures: stress end" <<<"$log" && echo 1 || echo 0) "the run reached its end (no crash)"
 check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 verdict
 exit $fail
