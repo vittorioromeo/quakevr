@@ -2178,6 +2178,10 @@ namespace
 {
 // An exit with no gate of its own is only an aperture to what comes out of it: an entity drawn cut there must be moving
 // out (its last two messages' places), not resting where the gate leads.
+// How far the body (VR_PortalAlias's root) may stand behind a gate's plane and still reach its own models through it:
+// the frame a crossing is carried, the body the hands are placed from may be just past the plane.
+constexpr float kOwnRootSlack = 8.f;
+
 [[nodiscard]] bool movingOut(const entity_t* e, const Side& exit)
 {
     if (e < cl_entities || e >= cl_entities + cl_max_edicts)
@@ -2247,6 +2251,16 @@ extern "C" int VR_PortalAlias(const entity_t* e,
             {
                 continue;
             }
+            // The player's own models reach through a gate only from its front, where his body stands: from behind its
+            // plane what lies past it is in his own room (start's skill gates stand back to back with the hub's gate,
+            // 64 units apart: a flat gun reaching 60 units ahead from in front of one crossed the other's plane and was
+            // carried off through it, and the body's shoulders in the hub, their box reaching back past a skill gate's
+            // plane, were drawn where that gate leads, floating in front of the eye; teleportrender, ROUND28).
+            const float rootSide = glm::dot(sd.normal, root) - sd.dist;
+            if (own && rootSide < -kOwnRootSlack)
+            {
+                continue;
+            }
             float lo = 1e9f, hi = -1e9f;
             for (const glm::vec3& p : corners)
             {
@@ -2255,8 +2269,7 @@ extern "C" int VR_PortalAlias(const entity_t* e,
                 hi            = za::max(hi, d);
             }
             const float d        = glm::dot(sd.normal, centre) - sd.dist;
-            const bool  reaching = own && !reverse && glm::dot(sd.normal, root) >= sd.dist &&
-                                   glm::distance(root, centre) < 160.f;
+            const bool  reaching = own && !reverse && rootSide >= 0.f && glm::distance(root, centre) < 160.f;
             if (lo >= 0.f || (hi <= 0.f && !reaching) || za::fabs(d) >= nearest)
             {
                 continue;
@@ -2309,6 +2322,29 @@ extern "C" int VR_PortalAlias(const entity_t* e,
         }
     }
     logSplit(e, found ? &picked : nullptr, centre, corners);
+    // (logSplit covers the map's entities; the player's own view models are not among them: each eye's cut logged here.)
+    if (vr_portals_debug_split.value != 0.f && own && found && !viewing() &&
+        (e < cl_entities || e >= cl_entities + cl_max_edicts))
+    {
+        // (Its distances first: a test reads them, and a long line wraps in the run's log.)
+        Con_Printf(
+            "portal split: own body %.1f middle %.1f from the plane %.2f %.2f %.2f %.1f: %s (draw group %d) "
+            "middle at %.1f %.1f %.1f, body at %.1f %.1f %.1f\n",
+            glm::dot(picked.normal, root) - picked.dist,
+            glm::dot(picked.normal, centre) - picked.dist,
+            picked.normal.x,
+            picked.normal.y,
+            picked.normal.z,
+            picked.dist,
+            e->model->name,
+            qvr::view::drawGroup(e),
+            centre.x,
+            centre.y,
+            centre.z,
+            root.x,
+            root.y,
+            root.z);
+    }
     if (selfView.on && own)
     {
         selfView.ownDrawn++;
@@ -2327,6 +2363,17 @@ extern "C" int VR_PortalAlias(const entity_t* e,
     ZA_MEMCPY(sourceClip, glm::value_ptr(a), 4 * sizeof(float));
     ZA_MEMCPY(destinationClip, glm::value_ptr(b), 4 * sizeof(float));
     return 1;
+}
+
+extern "C" int VR_PortalDebugHideOwn(const entity_t* e)
+{
+    if (vr_portals_debug_hide_own.value == 0.f || !e)
+    {
+        return 0;
+    }
+    // (VR_PortalAlias's `own`: the view entities, and what the hands hold.)
+    return qvr::view::find(e) != nullptr || (e >= cl_entities && e < cl_entities + cl_max_edicts &&
+                                             qvr::held::drawnInHands(static_cast<int>(e - cl_entities)));
 }
 
 extern "C" void VR_PortalCarry(edict_t* box, edict_t* player, int hand, int begin)

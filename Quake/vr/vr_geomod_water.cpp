@@ -90,6 +90,9 @@ struct Cell
 {
     za::U16 source = 0;
     za::U16 rise   = 0;
+    // (geomodwater3) A lid: a carved cell over the liquid's top that is its surface (a floor whose underside was the
+    // liquid's top, opened from above): nothing in it the liquid's (over the surface), only the surface drawn there.
+    bool lid = false;
 };
 
 // A surface's model: the polygons of one rise, both ways up, in one runtime brush slot.
@@ -498,6 +501,73 @@ void gatherPieces(Pieces& out)
     return za::fabs(l - za::round(l)) < 0.05 ? za::round(l) : l;
 }
 
+// (geomodwater3) A roofed liquid's surface: the level its compiled contents reach straight up from p -- or, where that
+// top is solid (a floor sunk into a pool, e2m1's walkways: the water under it ends at the floor's underside, 8 under
+// the pool's surface), the level of the same liquid's nearest open surface: its contents walked on the cells' grid
+// from p (not below p's cell's floor: the surface is up), the first column whose top is open air. A crater through
+// that floor fills to the pool's own surface, drawn as the pool's. `at`: where the level was found (the look's: the
+// surface's own faces are there). Nothing open within maxRoofProbe cells (a sealed tunnel): the roof's height, as before.
+constexpr int maxRoofProbe = 24000;
+
+[[nodiscard]] double liquidLevel(const qmodel_t* world, const glm::dvec3& p, int kind, glm::dvec3& at)
+{
+    at                    = p;
+    const double straight = levelAbove(world, p, kind);
+    if (compiledAt(world, glm::dvec3{p.x, p.y, straight + 1.0}) != CONTENTS_SOLID)
+    {
+        return straight; // (open over p, or sky, or another liquid: as it is)
+    }
+    const glm::ivec3 c0 = cellOf(p);
+    // A cell met: 1 not the liquid, 2 the liquid, 3 the liquid and walked (queued).
+    ankerl::unordered_dense::map<za::U64, za::U8> seen;
+    const auto                                    test = [&](const glm::ivec3& c) -> za::U8&
+    {
+        za::U8& s = seen[keyOf(c.x, c.y, c.z)];
+        if (s == 0)
+        {
+            s = compiledAt(world, middleOf(c)) == kind ? 2 : 1;
+        }
+        return s;
+    };
+    za::Vector<glm::ivec3> todo;
+    todo.pushBack(c0);
+    seen[keyOf(c0.x, c0.y, c0.z)] = 3;
+    for (za::SizeT qi = 0; qi < todo.size() && qi < static_cast<za::SizeT>(maxRoofProbe); ++qi)
+    {
+        const glm::ivec3 c = todo[qi];
+        if (test(c + glm::ivec3{0, 0, 1}) == 1)
+        {
+            const glm::dvec3 m = middleOf(c);
+            const double     l = levelAbove(world, m, kind);
+            if (compiledAt(world, glm::dvec3{m.x, m.y, l + 1.0}) == CONTENTS_EMPTY)
+            {
+                if (l > straight)
+                {
+                    at = glm::dvec3{m.x, m.y, l};
+                    return l;
+                }
+                return straight;
+            }
+        }
+        for (int n = 0; n < 6; ++n)
+        {
+            glm::ivec3 d = c;
+            d[n >> 1] += (n & 1) ? -1 : 1;
+            if (d.z < c0.z)
+            {
+                continue;
+            }
+            za::U8& s = test(d);
+            if (s == 2)
+            {
+                s = 3;
+                todo.pushBack(d);
+            }
+        }
+    }
+    return straight;
+}
+
 [[nodiscard]] int textypeOf(int contents)
 {
     return contents == CONTENTS_SLIME ? TEXTYPE_SLIME : contents == CONTENTS_LAVA ? TEXTYPE_LAVA : TEXTYPE_WATER;
@@ -660,8 +730,8 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
 // (geomodwater2) A flooded cell for a surface at `level` that the fragment `w` (at z, just under it) lies over: one of
 // the cells its outline crosses, at its height or the one below -- the carved outline filled, not the cells' middles
 // (a sliver along a crater's slanted wall, a fragment whose middle is over solid, was left out). The first found (the
-// cells in order), else none.
-[[nodiscard]] bool floodedUnder(const Job& j, const Winding& w, double z, double level, za::U64& key)
+// cells in order), else none. (geomodwater3) `lid`: a lid cell's instead (z just over the surface: the cell's height).
+[[nodiscard]] bool floodedUnder(const Job& j, const Winding& w, double z, double level, za::U64& key, bool lid = false)
 {
     glm::dvec3 lo{1e30}, hi{-1e30};
     for (const glm::dvec3& q : w)
@@ -670,14 +740,15 @@ void subtract(za::Vector<Winding>& frags, const za::Vector<glm::dvec4>& planes)
         hi = glm::max(hi, q);
     }
     const glm::ivec3 a = cellOf(glm::dvec3{lo.x, lo.y, z}), b = cellOf(glm::dvec3{hi.x, hi.y, z});
-    for (int dz = 0; dz >= -1; --dz)
+    for (int dz = 0; dz >= (lid ? 0 : -1); --dz)
     {
         for (int x = a.x; x <= b.x; ++x)
         {
             for (int y = a.y; y <= b.y; ++y)
             {
                 const auto it = j.cells.find(keyOf(x, y, a.z + dz));
-                if (it == j.cells.end() || za::fabs(j.sources[it->second.source].level - level) >= 0.01)
+                if (it == j.cells.end() || it->second.lid != lid ||
+                    za::fabs(j.sources[it->second.source].level - level) >= 0.01)
                 {
                     continue;
                 }
@@ -732,195 +803,206 @@ void makeSurfaces(Job& j)
     const za::Vector<glm::dvec3>& boxes = j.boxes;
     for (za::SizeT si = 0; si < j.sources.size(); ++si)
     {
-        bool used = false;
+        bool used[2]{};
         for (const auto& kv : j.cells)
         {
-            used |= kv.second.source == si;
+            used[kv.second.lid ? 1 : 0] |= kv.second.source == si;
         }
-        if (!used)
+        // The flooded cells' surface (the carved section just under it), then (geomodwater3) the lids' (the carved
+        // section just over it: a floor's crater down to the liquid's top).
+        for (int pass = 0; pass < 2; ++pass)
         {
-            continue;
-        }
-        const double level = j.sources[si].level, z = level - below;
-        // The boxes at that height as disjoint rectangles (an earlier box's part taken out of a later one).
-        za::Vector<glm::dvec4> rects; // x0 y0 x1 y1
-        for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
-        {
-            const glm::dvec3 &lo = boxes[k], &hi = boxes[k + 1];
-            if (z <= lo.z || z >= hi.z || hi.x < j.lo.x || hi.y < j.lo.y || lo.x > j.hi.x || lo.y > j.hi.y)
+            if (!used[pass])
             {
                 continue;
             }
-            za::Vector<glm::dvec4> parts;
-            parts.pushBack(glm::dvec4{lo.x, lo.y, hi.x, hi.y});
-            for (const glm::dvec4& e : rects)
+            const bool   lid   = pass == 1;
+            const double level = j.sources[si].level, z = lid ? level + below : level - below;
+            // The boxes at that height as disjoint rectangles (an earlier box's part taken out of a later one).
+            za::Vector<glm::dvec4> rects; // x0 y0 x1 y1
+            for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
             {
-                za::Vector<glm::dvec4> next;
-                for (const glm::dvec4& r : parts)
-                {
-                    if (r.x >= e.z || r.z <= e.x || r.y >= e.w || r.w <= e.y)
-                    {
-                        next.pushBack(r);
-                        continue;
-                    }
-                    if (r.x < e.x)
-                    {
-                        next.pushBack(glm::dvec4{r.x, r.y, e.x, r.w});
-                    }
-                    if (r.z > e.z)
-                    {
-                        next.pushBack(glm::dvec4{e.z, r.y, r.z, r.w});
-                    }
-                    const double x0 = za::max(r.x, e.x), x1 = za::min(r.z, e.z);
-                    if (r.y < e.y)
-                    {
-                        next.pushBack(glm::dvec4{x0, r.y, x1, e.y});
-                    }
-                    if (r.w > e.w)
-                    {
-                        next.pushBack(glm::dvec4{x0, e.w, x1, r.w});
-                    }
-                }
-                parts = ZA_MOVE(next);
-            }
-            for (const glm::dvec4& r : parts)
-            {
-                rects.pushBack(r);
-            }
-        }
-        if (rects.empty())
-        {
-            continue;
-        }
-        za::Vector<Winding> cands; // the carved section's fragments at that height
-        for (const Piece* const pbp : j.promo.all)
-        {
-            const Piece&      pb  = *pbp;
-            const glm::dvec3 &blo = pb.lo, &bhi = pb.hi;
-            if (z <= blo.z || z >= bhi.z)
-            {
-                continue;
-            }
-            for (const glm::dvec4& r : rects)
-            {
-                if (r.x >= bhi.x || r.z <= blo.x || r.y >= bhi.y || r.w <= blo.y)
+                const glm::dvec3 &lo = boxes[k], &hi = boxes[k + 1];
+                if (z <= lo.z || z >= hi.z || hi.x < j.lo.x || hi.y < j.lo.y || lo.x > j.hi.x || lo.y > j.hi.y)
                 {
                     continue;
                 }
-                za::Vector<Winding> frags;
-                frags.pushBack(rect(r.x, r.y, r.z, r.w, z));
-                for (const glm::dvec4& f : pb.planes)
+                za::Vector<glm::dvec4> parts;
+                parts.pushBack(glm::dvec4{lo.x, lo.y, hi.x, hi.y});
+                for (const glm::dvec4& e : rects)
                 {
-                    brushes::detail::clipWinding(frags[0], glm::dvec3{f}, f.w);
-                    if (frags[0].size() < 3)
+                    za::Vector<glm::dvec4> next;
+                    for (const glm::dvec4& r : parts)
                     {
-                        break;
-                    }
-                }
-                if (frags[0].size() < 3 || area(frags[0]) < 0.01)
-                {
-                    continue;
-                }
-                glm::dvec3 flo{1e30}, fhi{-1e30};
-                for (const glm::dvec3& q : frags[0])
-                {
-                    flo = glm::min(flo, q);
-                    fhi = glm::max(fhi, q);
-                }
-                // The pieces it meets (each once: a piece in several buckets).
-                za::Vector<int> near;
-                const auto      meet = [&](int i)
-                {
-                    const Piece& pc = *j.pieces.all[static_cast<za::SizeT>(i)];
-                    if (pc.lo.z < z && pc.hi.z > z && pc.lo.x < fhi.x && pc.hi.x > flo.x && pc.lo.y < fhi.y &&
-                        pc.hi.y > flo.y)
-                    {
-                        bool seen = false;
-                        for (const int k : near)
+                        if (r.x >= e.z || r.z <= e.x || r.y >= e.w || r.w <= e.y)
                         {
-                            seen |= k == i;
-                        }
-                        if (!seen)
-                        {
-                            near.pushBack(i);
-                        }
-                    }
-                };
-                for (const int i : j.pieces.big)
-                {
-                    meet(i);
-                }
-                const glm::ivec3 a = glm::ivec3{glm::floor(flo / bucket)}, b = glm::ivec3{glm::floor(fhi / bucket)};
-                for (int x = a.x; x <= b.x; ++x)
-                {
-                    for (int y = a.y; y <= b.y; ++y)
-                    {
-                        const auto it = j.pieces.grid.find(keyOf(x, y, a.z));
-                        if (it == j.pieces.grid.end())
-                        {
+                            next.pushBack(r);
                             continue;
                         }
-                        for (const int i : it->second)
+                        if (r.x < e.x)
                         {
-                            meet(i);
+                            next.pushBack(glm::dvec4{r.x, r.y, e.x, r.w});
+                        }
+                        if (r.z > e.z)
+                        {
+                            next.pushBack(glm::dvec4{e.z, r.y, r.z, r.w});
+                        }
+                        const double x0 = za::max(r.x, e.x), x1 = za::min(r.z, e.z);
+                        if (r.y < e.y)
+                        {
+                            next.pushBack(glm::dvec4{x0, r.y, x1, e.y});
+                        }
+                        if (r.w > e.w)
+                        {
+                            next.pushBack(glm::dvec4{x0, e.w, x1, r.w});
                         }
                     }
+                    parts = ZA_MOVE(next);
                 }
-                for (const int i : near)
+                for (const glm::dvec4& r : parts)
                 {
-                    subtract(frags, j.pieces.all[static_cast<za::SizeT>(i)]->planes);
-                    if (frags.empty())
-                    {
-                        break;
-                    }
-                }
-                for (Winding& w : frags)
-                {
-                    if (w.size() >= 3 && w.size() <= 64 && area(w) >= 0.05)
-                    {
-                        cands.pushBack(ZA_MOVE(w));
-                    }
+                    rects.pushBack(r);
                 }
             }
-        }
-        // (geomodwater2) Kept: the fragments over a flooded cell, and those sharing an edge with a kept one (the
-        // carved section at that height joined to the flood: one sheet, no gap where a crater's wall slants).
-        za::Vector<za::U64> keys(cands.size(), 0);
-        za::Vector<char>    kept(cands.size(), 0);
-        for (za::SizeT c = 0; c < cands.size(); ++c)
-        {
-            kept[c] = floodedUnder(j, cands[c], z, level, keys[c]) ? 1 : 0;
-        }
-        for (bool grew = true; grew;)
-        {
-            grew = false;
-            for (za::SizeT c = 0; c < cands.size(); ++c)
-            {
-                for (za::SizeT o = 0; o < cands.size() && !kept[c]; ++o)
-                {
-                    if (kept[o] && shareEdge(cands[c], cands[o]))
-                    {
-                        kept[c] = 1;
-                        keys[c] = keys[o];
-                        grew    = true;
-                    }
-                }
-            }
-        }
-        for (za::SizeT c = 0; c < cands.size(); ++c)
-        {
-            if (!kept[c])
+            if (rects.empty())
             {
                 continue;
             }
-            Surface s;
-            s.w = ZA_MOVE(cands[c]);
-            for (glm::dvec3& q : s.w)
+            za::Vector<Winding> cands; // the carved section's fragments at that height
+            for (const Piece* const pbp : j.promo.all)
             {
-                q.z = level; // (drawn at the surface itself)
+                const Piece&      pb  = *pbp;
+                const glm::dvec3 &blo = pb.lo, &bhi = pb.hi;
+                if (z <= blo.z || z >= bhi.z)
+                {
+                    continue;
+                }
+                for (const glm::dvec4& r : rects)
+                {
+                    if (r.x >= bhi.x || r.z <= blo.x || r.y >= bhi.y || r.w <= blo.y)
+                    {
+                        continue;
+                    }
+                    za::Vector<Winding> frags;
+                    frags.pushBack(rect(r.x, r.y, r.z, r.w, z));
+                    for (const glm::dvec4& f : pb.planes)
+                    {
+                        brushes::detail::clipWinding(frags[0], glm::dvec3{f}, f.w);
+                        if (frags[0].size() < 3)
+                        {
+                            break;
+                        }
+                    }
+                    if (frags[0].size() < 3 || area(frags[0]) < 0.01)
+                    {
+                        continue;
+                    }
+                    glm::dvec3 flo{1e30}, fhi{-1e30};
+                    for (const glm::dvec3& q : frags[0])
+                    {
+                        flo = glm::min(flo, q);
+                        fhi = glm::max(fhi, q);
+                    }
+                    // The pieces it meets (each once: a piece in several buckets).
+                    za::Vector<int> near;
+                    const auto      meet = [&](int i)
+                    {
+                        const Piece& pc = *j.pieces.all[static_cast<za::SizeT>(i)];
+                        if (pc.lo.z < z && pc.hi.z > z && pc.lo.x < fhi.x && pc.hi.x > flo.x && pc.lo.y < fhi.y &&
+                            pc.hi.y > flo.y)
+                        {
+                            bool seen = false;
+                            for (const int k : near)
+                            {
+                                seen |= k == i;
+                            }
+                            if (!seen)
+                            {
+                                near.pushBack(i);
+                            }
+                        }
+                    };
+                    for (const int i : j.pieces.big)
+                    {
+                        meet(i);
+                    }
+                    const glm::ivec3 a = glm::ivec3{glm::floor(flo / bucket)}, b = glm::ivec3{glm::floor(fhi / bucket)};
+                    for (int x = a.x; x <= b.x; ++x)
+                    {
+                        for (int y = a.y; y <= b.y; ++y)
+                        {
+                            const auto it = j.pieces.grid.find(keyOf(x, y, a.z));
+                            if (it == j.pieces.grid.end())
+                            {
+                                continue;
+                            }
+                            for (const int i : it->second)
+                            {
+                                meet(i);
+                            }
+                        }
+                    }
+                    for (const int i : near)
+                    {
+                        subtract(frags, j.pieces.all[static_cast<za::SizeT>(i)]->planes);
+                        if (frags.empty())
+                        {
+                            break;
+                        }
+                    }
+                    for (Winding& w : frags)
+                    {
+                        if (w.size() >= 3 && w.size() <= 64 && area(w) >= 0.05)
+                        {
+                            cands.pushBack(ZA_MOVE(w));
+                        }
+                    }
+                }
             }
-            s.key = keys[c];
-            j.surfaces.pushBack(ZA_MOVE(s));
+            // (geomodwater2) Kept: the fragments over a flooded cell, and those sharing an edge with a kept one (the
+            // carved section at that height joined to the flood: one sheet, no gap where a crater's wall slants).
+            za::Vector<za::U64> keys(cands.size(), 0);
+            za::Vector<char>    kept(cands.size(), 0);
+            for (za::SizeT c = 0; c < cands.size(); ++c)
+            {
+                kept[c]       = floodedUnder(j, cands[c], z, level, keys[c], lid) ? 1 : 0;
+                za::U64 under = 0;
+                if (lid && !kept[c] && floodedUnder(j, cands[c], z, level, under))
+                {
+                    kept[c] = 2; // (over a flood's own surface: the first pass's; never the lids' sheet)
+                }
+            }
+            for (bool grew = true; grew;)
+            {
+                grew = false;
+                for (za::SizeT c = 0; c < cands.size(); ++c)
+                {
+                    for (za::SizeT o = 0; o < cands.size() && !kept[c]; ++o)
+                    {
+                        if (kept[o] == 1 && shareEdge(cands[c], cands[o]))
+                        {
+                            kept[c] = 1;
+                            keys[c] = keys[o];
+                            grew    = true;
+                        }
+                    }
+                }
+            }
+            for (za::SizeT c = 0; c < cands.size(); ++c)
+            {
+                if (kept[c] != 1)
+                {
+                    continue;
+                }
+                Surface s;
+                s.w = ZA_MOVE(cands[c]);
+                for (glm::dvec3& q : s.w)
+                {
+                    q.z = level; // (drawn at the surface itself)
+                }
+                s.key = keys[c];
+                j.surfaces.pushBack(ZA_MOVE(s));
+            }
         }
     }
 }
@@ -972,7 +1054,7 @@ void solve(Job& j)
         glm::ivec3 c{0};
         int        source = 0;
     };
-    za::Vector<Seed> seeds;
+    za::Vector<Seed> seeds, lids; // (lids: carved cells on a liquid's top, its surface their floor: geomodwater3)
     // 1: closed (solid, liquid, sky); 2: flooded (or a flood's, past its lip); 3: the map's own air; 4: a breach
     ankerl::unordered_dense::map<za::U64, za::U8> tested;
     if (!wet.empty())
@@ -1044,12 +1126,25 @@ void solve(Job& j)
                             vec3_t qf{static_cast<float>(q.x), static_cast<float>(q.y), static_cast<float>(q.z)};
                             const mleaf_t* leaf = Mod_PointInLeaf(qf, const_cast<qmodel_t*>(world));
                             const auto     li   = leafSource.find(leaf);
-                            const int      src  = li != leafSource.end()
-                                                      ? li->second
-                                                      : sourceAt(j, q, kind, levelAbove(world, q, kind), nullptr);
-                            leafSource[leaf]    = src;
-                            if (m.z >= j.sources[static_cast<za::SizeT>(src)].level)
+                            int            src  = 0;
+                            if (li != leafSource.end())
                             {
+                                src = li->second;
+                            }
+                            else
+                            {
+                                glm::dvec3   at{0.0};
+                                const double level = liquidLevel(world, q, kind, at);
+                                src                = sourceAt(j, at, kind, level, nullptr);
+                            }
+                            leafSource[leaf]   = src;
+                            const double level = j.sources[static_cast<za::SizeT>(src)].level;
+                            if (m.z >= level)
+                            {
+                                if (n == 5 && z * cell <= level + below)
+                                {
+                                    lids.pushBack(Seed{key, glm::ivec3{x, y, z}, src}); // (the liquid under it, its top)
+                                }
                                 continue;
                             }
                             tested[key] = 4;
@@ -1182,11 +1277,27 @@ void solve(Job& j)
             j.breach.pushBack(k);
         }
     }
+    // (geomodwater3) The lids no flood took: the liquid's surface drawn in them, at its top (makeSurfaces).
+    for (const Seed& s : lids)
+    {
+        if (j.cells.find(s.key) != j.cells.end())
+        {
+            continue;
+        }
+        Cell fc;
+        fc.source      = static_cast<za::U16>(s.source);
+        fc.lid         = true;
+        j.cells[s.key] = fc;
+        j.lo           = glm::min(j.lo, glm::dvec3{s.c} * cell);
+        j.hi           = glm::max(j.hi, (glm::dvec3{s.c} + 1.0) * cell);
+        j.breach.pushBack(s.key);
+    }
     za::U32 h = 0;
     for (const auto& kv : j.cells)
     {
         const Source& s = j.sources[kv.second.source];
-        h += mix(kv.first ^ (static_cast<za::U64>(static_cast<za::U32>(s.contents) & 0xff) << 56) ^
+        h += mix(kv.first ^ (kv.second.lid ? 1ull << 62 : 0ull) ^
+                 (static_cast<za::U64>(static_cast<za::U32>(s.contents) & 0xff) << 56) ^
                  (static_cast<za::U64>(static_cast<za::U32>(static_cast<int>(za::round(s.level * 8.0)))) << 24));
     }
     j.hash = h;

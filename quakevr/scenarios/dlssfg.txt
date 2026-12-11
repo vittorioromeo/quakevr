@@ -1,0 +1,5 @@
+# dlssfg: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title DLSS Frame Generation with HDR
+map e1m1
+god
+hint Turn on DLSS Frame Generation (Options > Display and Graphics > Upscaling: DLSS): the frame counter shows generated frames; HDR stays on.

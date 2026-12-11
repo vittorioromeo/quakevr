@@ -1,0 +1,6 @@
+# chain_water: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Chained weapon dropped in water
+map e1m1
+god
+give "Shotgun" main
+hint Chain the weapon to a holster (stick click at the holster), drop it in the water: it floats, then flies home after 2-3 s.

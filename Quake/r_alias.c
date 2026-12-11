@@ -1485,6 +1485,8 @@ static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
 	// setup pose/lerp data -- do it first so we don't miss updates due to culling // QVR: the cull and the transform below and in R_AliasTransform (the diff's alignment)
 	//
 	// QVR BEGIN: the VR set-up: the depth and eye caches, the posed boxes, the shared transform, Tracy
+	if (VR_PortalDebugHideOwn (e)) // (vr_portals_debug_hide_own: a test aid; their shadows too)
+		return;
 	paliashdr = (aliashdr_t *)Mod_Extradata (e->model);
 
 	eye = mode == ALIAS_STANDARD && !aliasfaces ? R_AliasEyeSlot (e, &eyefound) : NULL;
