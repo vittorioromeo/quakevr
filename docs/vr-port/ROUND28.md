@@ -1990,6 +1990,36 @@ surface, no waves; he could fall through into the water.
 
 Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (markers right after the prefix); cl_ship_insert.py kept lines that already had tags as written, and the menu parser (vr_checklist.cpp, withoutTag) only read markers at the END of a line, so they showed as text with no tag and no Test button, in "[New: not yet sorted]". **Fix:** the parser now also cuts markers found mid-line (id = first word); Misc/quakevr/cl_normalize.py moves them to the end; the kit's cl_ship_insert.py normalizes every incoming line (drops ".sh" and trailing words in an id); cl_format_note.txt, HANDOFF.md and the checklist head carry the exact shape `<Prefix:> <text> {tags:a,b} {test:<id>}`. **Data:** the 23 unsorted lines sorted (destructible world into section 3, teleport into 9, chained weapons and the teacup into 10, HDR and DLSS Frame Generation under a new section 2 sub-heading, the flat reload-tap into 3), the two bedrock lines merged, the removed "Carve the World Ahead" wording dropped, HDR/DLSS lines tagged graphics, 13 missing scenes written (geomodvoid, geomodwater, geomodprotect, geomoddoors, geomodlamp, geomodents, geomodropes, vr_teleport_snap, chain_water, chain_floor, ssg_teacup, flathdr, dlssfg; not run in a game), bad ids fixed. His 3 live marks still match; no tick lost. **Test:** checklist_tests_check now fails an item with no section or with misplaced markup, and self-tests the normalizer (811/0); checklist_fold_check 45/0.
 
+## geomodtraces: the world's traces through a carve's holes (branch agent/geomodtraces, 2026-12-11)
+
+- **What he saw:** (start, flat, toolgun) spawning something inside a hole he had carved: the ghost stopped where the
+  wall had been. SV_Move already met the carved world; the toolgun's thing pick did not: `pickTarget` (vr_toolgun.cpp)
+  took every entity by its box, and the carve's pieces are func_qvr_brush entities grouped by cell (geomodcap2), one
+  entity's box the whole cell's, across the hole. The ghost took that box's face as the thing it aimed at.
+- **Fix:** the toolgun's pick meets a game-made brush model (the carve's pieces, a brush tool's brush) by its shape
+  (`brushes::clipBox`: a group's pieces each) and a carved static brush entity (func_wall) by its brushes less the
+  boxes (`VR_GeomodClipEntity`); other things by their boxes as before. A remote client's aim (`remoteAim`) the same
+  for its entities' runtime models. `toolgun::testAimReach` runs the aim's trace for a test.
+- **The other sites** (audited; the sweep's table in the report):
+  - fixed: chase.c's `TraceLine` (chase camera, the `tracepos` command, armed monsters' leg IK `vr_aglegs.cpp`
+    floorAt) through `VR_ClientCarvedLine` (vr_trace.cpp: worldtrace's carved world, main thread only); the tips'
+    sight lines (vr_tips.cpp clearTo) and the world panels' (vr_worldui.cpp clearLine) too; `PF_pvsvisible`
+    (vr_stealth.cpp) opens its PVS row through the boxes (`VR_GeomodFatPVS`, as PF_checkclient); the remote client's
+    ledge friction probe (vr_predict.cpp overDropoff: `geomodnet::clientTrace`, as its `line` already did); the bubble
+    trail's surface search (vr_particles_trails.cpp, main thread).
+  - already fine: SV_Move/QC traceline (AI sight, autoaim, shot lines, grapple, grab providers), the VR teleport
+    (worldtrace::move), the flat wall search and hand-wall stops, laser sights and dots, the flashlight, decals, coop
+    markers, the third-person cameras (ballClearAlong), client prediction's contents and lines, Box3D (its level chunks
+    rebuilt per carve), the navmesh (tiles rebuilt), climbing (compiled wall then the carved line), ledges (carvedAway).
+  - not done: the Steam Audio scene (vr_audio.cpp: built from cl.worldmodel at a map's load; a sound through a blown
+    wall stays occluded, the reverb the old room's: needs the scene rebuilt per carve, as vr_box3d_carve.cpp does) and
+    its first-frame occlusion guess (runs on the mixer's worker: the carved world is main-thread only). SV_Move past a
+    teleporter gate (clip->portalplane) skips the carve as before.
+- **Test:** `vr_geomodtrace_test [site]` (Misc/quakevr/geomodtrace_test.sh: e1m1 and start): a flat wall before the
+  player carved (sphere r 56, 16 in); per site a line through the hole reaches over 24 past the old surface, one through
+  the intact wall 104 aside stops at it: svmove, toolgun, teleport (a 32-unit box), cllines (world, worldOnly, line),
+  clcarved (VR_ClientCarvedLine), chase (TraceLine), contents. It checks the old case is met too (an entity's box holds
+  the hole's inside). 21/0 on both maps.
 ## teleportrender: own models near back-to-back teleporters (branch agent/teleportrender, 2026-12-11)
 
 - **Seen (his notes, start, flat):** 7 units from a skill gate facing it, or 16 from the hub's gate facing it, both guns

@@ -916,6 +916,8 @@ struct ClientBody final : pmove::Body
         VectorCopy(stop, tr.endpos);
         hull_t* hull = &cl.worldmodel->hulls[0];
         SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.f, 1.f, start, stop, &tr);
+        const float point[3]{0.f, 0.f, 0.f};
+        (void)geomodnet::clientTrace(start, point, point, stop, tr); // (geomodtraces: a crater's rim, as the server's)
         bool  solid    = tr.startsolid;
         float fraction = tr.fraction;
         // (and the brush models: MOVE_NOMONSTERS meets them -- the lift or door he walks on, B8d)
