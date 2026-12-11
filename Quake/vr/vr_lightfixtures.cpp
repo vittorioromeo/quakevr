@@ -41,6 +41,9 @@ struct Fixture
     glm::dvec3             centre{0.0}, normal{0.0, 0.0, 1.0};
     za::Vector<glm::dvec3> points;  // on its plane
     int                    gone{0}; // (update's: its points gone now)
+    // carvefast6: its points' box and 5 units (present reads the boxes at a point and the brushes within 4 of it: a
+    // change whose cells do not meet this leaves `gone` as it is)
+    glm::vec3 lo{0.f}, hi{0.f};
 };
 
 struct State
@@ -56,8 +59,16 @@ struct State
     bool                        forcedChanged{false};
     za::Vector<Off>             off;
     za::Vector<int>             near; // (present's scratch)
+    // carvefast6: the cells changed since the last update (fixtureCells), and the settings that update decided by
+    cells::Taken taken;
+    bool         enabled{false};
+    double       broken{0.0};
 };
 State state; // seat-shared: the one world's (as the relight's)
+// carvefast6: the boxes made and the brushes made, changed or removed since the last update: only the fixtures there
+// are looked at again (every fixture's every point at each change was 2.1 ms a frame on vrstart, at each of a
+// crater's commits and each frame of its promote)
+cells::Subscriber fixtureCells{"light fixtures", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: as `state`
 
 [[nodiscard]] bool lightTexture(const char* name)
 {
@@ -88,6 +99,14 @@ State state; // seat-shared: the one world's (as the relight's)
     {
         f.points.pushBack(f.centre + (poly[static_cast<za::SizeT>(k)] - f.centre) * 0.6);
     }
+    glm::dvec3 lo{1e30}, hi{-1e30};
+    for (const glm::dvec3& p : f.points)
+    {
+        lo = glm::min(lo, p);
+        hi = glm::max(hi, p);
+    }
+    f.lo = glm::vec3{lo - 5.0};
+    f.hi = glm::vec3{hi + 5.0};
     return f;
 }
 
@@ -245,22 +264,43 @@ bool update(za::Vector<int>& changed)
     {
         return false; // (a carve's pieces made on the pool, which may read the lights: the next frame)
     }
-    state.version                       = version;
-    state.serial                        = serial;
-    state.forcedChanged                 = false;
-    const bool fresh                    = state.fresh;
-    state.fresh                         = false;
-    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    state.version                         = version;
+    state.serial                          = serial;
+    const bool forced                     = state.forcedChanged;
+    state.forcedChanged                   = false;
+    const bool fresh                      = state.fresh;
+    state.fresh                           = false;
+    const za::Vector<glm::dvec3>& boxes   = geomod::boxList();
+    const bool                    enabled = vr_geomod_lights.value != 0.f;
+    const double                  broken  = static_cast<double>(vr_geomod_lights_broken.value);
+    // carvefast6: a fixture's points are looked at again only where a box was made or a brush changed (the cells
+    // taken); the lights decided again only if a fixture's count changed, or what they are decided by did.
+    (void)cells::take(fixtureCells, state.taken);
+    const bool all = fresh || forced || state.taken.all || enabled != state.enabled || broken != state.broken;
+    state.enabled  = enabled;
+    state.broken   = broken;
+    bool any       = all;
+    int  looked    = 0;
     for (Fixture& f : state.fixtures)
     {
-        f.gone = 0;
+        if (!all && !state.taken.meets(f.lo, f.hi))
+        {
+            continue;
+        }
+        const int was = f.gone;
+        f.gone        = 0;
         for (const glm::dvec3& p : f.points)
         {
             f.gone += present(p, f.normal, boxes) ? 0 : 1;
         }
+        any = any || f.gone != was;
+        looked++;
     }
-    const bool   enabled = vr_geomod_lights.value != 0.f;
-    const double broken  = static_cast<double>(vr_geomod_lights_broken.value);
+    cells::noteRebuilt(fixtureCells, looked);
+    if (!any)
+    {
+        return false; // (every fixture as it was: every light as it was decided)
+    }
     state.off.clear();
     for (za::SizeT j = 0; j < state.byLight.size(); j++)
     {
