@@ -1,0 +1,76 @@
+# Drill: art source
+
+Quake VR's two-handed drill: a huge Quake-styled step drill that destroys geometry and can be used to fight, held like a
+chainsaw. Made after Vittorio's mockup (`qvr-kit/scratch/his_drill_mockup_1211.webp`, 2026-12-11: "try to be as
+faithful to ChatGPT's mockup as possible"): a stepped bit (five steps narrowing to a pointed pilot tip, bright worn steel
+edges, dark grooves between, two flutes) on a riveted octagonal collar and chuck sleeve; a bulky rusty brown-grey
+housing with louvred vents, a round (octagonal) bolted side cover on each side, a yellow/black hazard-striped panel, an
+amber light, a knurled brass fuel cap on a raised top block, a bent exhaust pipe on the top rear (its outlet facing
+back); an angled deflector plate on each side in front of the handlebar; a leather-wrapped tubular handlebar arching
+over the top from a foot on each side (the other hand's grip, as the chainsaw's front handle loop); a rear D-handle with
+a red throttle trigger; a pull-start ripcord with a wooden T-handle hanging on the left side near the rear handle (the
+chainsaw's ripcord system); a flat skid plate underneath. Everything is made by our scripts: no third-party assets.
+
+| File | What |
+| --- | --- |
+| `drill.blend` | The source: objects `Body` (everything still), `Bit` (what turns: the chuck sleeve, the steps, the pilot tip), `Ripcord` (the T-handle and its stub of cord), one material `DrillSkin` (the skin, nearest filtering), one UV atlas. Empties `_Muzzle`, `_RearGrip`, `_BarTop`, `_BarEndL`, `_BarEndR`, `_BarFootL`, `_BarFootR`, `_CordHole`, `_HandleMid`, `_Exhaust`, `_ExhaustDir` (children of Body, not exported) mark the points below; `export_mdl.py` reads `_CordHole` and `_HandleMid` for the ripcord's frames. |
+| `drill_skin.png` | The skin, 512x512 RGB, already in Quake's palette: paint this one. |
+| `drill_skin_pal.png` | The skin as palette indices (8-bit), written by every export. |
+| `export_mdl.py` | Writes `quakevr/progs/v_drill.mdl` from the .blend (below). |
+| `build_drill.py` | Makes the .blend from nothing (shapes, UVs, a procedurally painted skin) and exports. It **overwrites** the .blend and the skin (`-- --from-scratch` required): once they are edited by hand, don't run it. |
+| `render_previews.py` | Renders the exported MDL into `renders/` (below). |
+
+Triangles: 1709 in the MDL (`Body` 1068, `Bit` 586: 14 sides, `Ripcord` 56); 3271 vertices. Skin 512x512, one skin.
+No baked normal map (as the other `models_src` guns loaded under their own names).
+
+## Axes, origin, frames
+
+Quake's view weapon axes, **+X forward (along the bit, towards its tip), +Y left, +Z up**. The origin is the middle of
+the rear D-handle's grip bar (the main hand holds it like a pistol grip, the red throttle in front of its fingers).
+From the grip's back (x -1.78) to the pilot tip (x 69.4): 71.2 units (the chainsaw's rear handle to bar tip: 68).
+
+| Point (model units) | Where |
+| --- | --- |
+| 0 0 0 | the rear grip's middle (the grip bar from 0.45 0 4.4 to -0.45 0 -4.4, radius 1.4) |
+| 29.0 0 14.2 | the handlebar's top middle (the tube's axis; radius 1.15): the other hand's grip |
+| 26.8 5.4 14.2 / 31.2 -5.4 14.2 | the handlebar's top bar's two ends (its left and right upper bends) |
+| 24.6 6.0 -3.6 / 33.4 -6.0 -1.6 | the handlebar's feet (left side, right side) |
+| 69.4 0 -3.0 | the pilot tip (muzzle) |
+| 12.8 6.45 -3.6 | the cord's hole (the brass boss's face, left side) |
+| 11.8 7.7 -9.0 | the T-handle's middle (it runs along x, 8.6..15.0, radius 0.85) |
+| 8.3 -2.6 14.2 | the exhaust's outlet (facing -x, back) |
+
+The bit's axis: y 0, z -3.0 (`export_mdl.BIT_Z`), along x. The collar x 35.5..40.0 (an octagon, apothem 7.4; a lip to
+40.5); the chuck sleeve 40.2..44.2, radius 6.0; the steps (groove start to edge end, radius): 44.8..48.8 5.2,
+48.8..52.6 4.45, 52.6..56.2 3.7, 56.2..59.6 2.95, 59.6..62.8 2.2; the pilot 62.8..65.2 radius 1.45, then its cone to
+the tip at 69.4. Two flutes (at the top and bottom at rest): the bit looks the same every 180 degrees.
+
+`v_drill.mdl`'s 23 frames: `vr0`..`vr8` at rest (the weapon animations' frame numbers); `pulled` frame 0 with only the
+Ripcord's vertices collapsed onto the cord's hole (the engine finds the handle as the vertices that differ between frames
+0 and 9, the hole as where they collapse); `handle` the T-handle alone (every other vertex collapsed onto its middle:
+drawn in the fist); `spin0`..`spin11` the Bit turned about its axis through 180 degrees in 12 steps of 15, clockwise
+seen from behind (the top goes towards -y). The cord's stub is part of the Ripcord (it goes into the hole with the
+handle, and is drawn in the fist with it).
+
+## Editing in Blender
+
+Open `drill.blend` (Blender 5.2). Keep the objects, their origins and the Bit centred on its axis (anything parented to
+`Bit` turns with it; anything parented to `Ripcord` is the T-handle). A new face needs UVs in the atlas. Paint on
+`drill_skin.png` (any colour: the export takes the nearest of Quake's 224 ordinary colours, never the fullbright ones).
+The face attribute `dr_part` only tells `build_drill.py` what to paint where. An object whose name starts with `_` is
+left out of the export.
+
+## Exporting
+
+From the repository root:
+
+    "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b Misc/quakevr/models_src/drill/drill.blend -P Misc/quakevr/models_src/drill/export_mdl.py
+
+It uses `Misc/quakevr/mdlgen.py` and the flare gun's exporter's palette and triangle helpers, and prints the points
+above as the markers stand.
+
+Renders: `blender -b --factory-startup -P Misc/quakevr/models_src/drill/render_previews.py [-- <view> ...]` writes
+`renders/`: `three_quarter` (the left side from the front and above, as the mockup's top half), `first_person` (from
+behind and above, over the handlebar, as its bottom half), `side`, `side_r`, `top`, `front`, `back`, `spin` (frame
+spin3), `pulled`, `handle`, `compare_mockup` (the mockup's halves on the left, ours on the right), `sheet` (side, side_r,
+top, pulled, front, back, spin, handle on one page).

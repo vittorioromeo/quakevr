@@ -515,6 +515,10 @@
   "by": "v_dagger.blend",
   "source": "Misc/quakevr/src_models/blend/v_dagger/v_dagger.blend"
  },
+ "quakevr/progs/v_drill.mdl": {
+  "by": "drill.blend",
+  "source": "Misc/quakevr/models_src/drill/drill.blend"
+ },
  "quakevr/progs/v_enfrifle.mdl": {
   "by": "v_enfrifle.blend",
   "source": "Misc/quakevr/src_models/blend/v_enfrifle/v_enfrifle.blend"
