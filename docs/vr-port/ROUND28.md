@@ -2418,6 +2418,48 @@ shadow alias draws, 0.5-1.0. (7) heat haze 0.26-0.57 GPU. (8) relink: armed arms
   rockets (impulse 9 + soakcheck); its baseline row above ran before that fix.
 - **Tests** (merged with origin/next): worldrelight 8/0, geomodrender 26/0, permdecal PASS.
 
+## geomodbatch: the carved world's pieces drawn in the world's draws on the Quest's path (branch agent/geomodbatch, 2026-12-11)
+
+questnight's cause fixed: on the bound path (the Quest's OpenGL ES; PC `-glescompat`) every carved piece's texture was
+a draw of its own. Now the pieces merge into the world's texture-array draws (vr/vr_worldarrays.cpp, C2f) like the
+map's faces. Desktop with bindless textures (the PC's default) was one multi-draw already and is unchanged.
+
+- **Capacity:** r_brush.c gives the runtime brushes' slot and group commands `gl_bmodel_cmdcap` -1: their count is
+  the bound path's CPU copy's (`gl_bmodel_cmds`, written with the GPU's by R_RuntimeBrushUpload and
+  R_RuntimeGroupCommands), not the cull's.
+- **Vertex commands:** R_RuntimeBrushUpload writes each slot vertex's command (the slot's texture command) into
+  `gl_bmodel_vertcmd_buffer`; a group command's vertices are its piece's, so the merge points the slot command it
+  copies (`R_RuntimeVertexCmd`: the same first index) at the group's call too (CmdCall), and the piece's own call, if
+  also drawn, goes alone.
+- **The merge** (vr/iw/r_world_arrays.c, `world_arrays_merge_compute_shader`): a group's culled commands first (their
+  offsets summed on the GPU as before), the runtime ones after, at offsets known when planned (`x | 0x80000000`; `w`
+  holds the group in 12 bits and the planned count above). The shader's prefix loop stops at the first runtime item
+  (no O(n^2) over 2000 pieces), and a runtime count is clamped to the planned one (qfov3's plan dispatched a frame
+  later never writes past its room; that plan differs then and is not drawn from). Draw order changes only between
+  commands, as the merge's draw before the calls alone already did.
+- **The built-in rock and concrete** (vr_geomod_rock.cpp `madeRockTextures`) are in the arrays beside the map's
+  textures: every cut face was a bound-path call. Made after the arrays (carving turned on later): made again once.
+- **Measured** (PC, e1m1, fixed frames, `scratch/gmb_ab.sh` A = origin/next bae0e811, B = this; vr_profile, per frame,
+  both eyes; interleaved A,B / A,B,A,B):
+
+| e1m1 `-glescompat` | A draws | B draws | A GPU ms | B GPU ms |
+|---|---|---|---|---|
+| clean | 165 | 143-145 | 0.75-0.81 | 0.75-0.81 |
+| after `capfill 30` | 2465 | 253 | 0.94 | 0.82 |
+| after the 60-rocket soak | 3887-3895 | 319-320 | 1.40-1.56 | 1.02-1.04 |
+
+  World+brush per eye: 1176 -> 70 (capfill), 1856 -> 68 (soak); `vr_world_texarrays_report` after the soak: 1722
+  calls alone -> 0, bound-path calls 92 -> 26. Without `-glescompat` (bindless): 174 vs 178 draws, GPU equal.
+- **Test:** `geomodbatch_test.sh` (-glescompat, capfill 30, the first blasted wall seen from 112 units): calls alone at
+  most 5%, bound path at most 40, the eye with the arrays the same as with `vr_world_texarrays 0` (measured identical).
+  origin/next fails it (230 alone).
+- **Quest A/B recipe** (perfnight_quest; headset rules of `brief_questhead.md`): build both APKs (`Android/release_apk.sh
+  build` on origin/next and on this branch), then for each `QN_NOBUILD=1 bash scratch/qn_round.sh <A|B> batch_capfill
+  batch_soak` (the cfgs `scratch/qn_batch_capfill.cfg` and `qn_batch_soak.cfg`: questnight's capfill and soak with
+  `vr_world_texarrays_report` after each `vr_profile_report`), A,B,A,B; compare the draws (OVR metrics), GPU ms and the
+  report's "alone" count. Expected: about 2400 -> 250 draws after capfill, GPU back near the clean map's 6.7-9.2 ms.
+- **Not done:** the reserve's growth hitch (perfnight_pc's).
+
 ## grabragdoll: grabbing a humanoid by a limb makes it an active ragdoll held there (branch agent/grabragdoll, 2026-12-11)
 
 **What he gets.** VR Settings > Gameplay > Hands On (and Gameplay > Holding Enemies) > "Grab Limbs as Ragdolls" (cvar
