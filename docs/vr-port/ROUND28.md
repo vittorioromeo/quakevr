@@ -2206,3 +2206,37 @@ committed at frame start; the cost per carve measured.
 - **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
   submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
   build failed without it).
+
+## geomodcutpool: a carve's frame in a destroyed map (branch agent/geomodcutpool, 2026-12-11)
+
+| (fixed frames; his save: flat, 60 rockets; maps: 100) | before (0421c34e96) | after |
+|---|---|---|
+| his destroyed e1m1: carve frames over 8 ms, worst | 35 (all the bake step), 20.5 ms | 0, 4.9 ms |
+| vrstart: carve frames over 8 ms | 4 (promote 9-11 ms, upload, relight) | 2-5: the reserve grow (upload 11.7, lightmap 8.6) and bake 10.5 |
+| e1m1: carve frames over 8 ms, worst | 2 (promote) | 0, 3.2 ms |
+| geomodsoak, his save steady | 2/2; +28% | 2/2; -6% (noise) |
+
+- **Measured first** (on 0421c34e96, geomoddraw-s1 in): the cut, merge and create are no longer the cost. A swap's
+  commit is 3-5 ms (removes 0.5, installs 1.5-2.2, the group's merge 1-2); on his destroyed e1m1 save the cut's worst
+  frame is 2.7 ms. Every frame over 8 ms there (35 of 60 rockets) was the bake step, so the brief's move of the cut to
+  the pool was not done; the coordinator gave this branch the bake's main-thread slice, the promote and the uploads.
+- **The bake's queue** (vr_brushlight.cpp): a carve near thousands of pieces queues ~3500 of them again in one frame
+  (rebakeNear). Each queue walked the whole queue to cancel the old job and filled a new job's 64x32 light and lux
+  arrays: 8-19 ms. Now a brush's job is found by id and begun afresh in its place, and its arrays are made when a
+  worker begins it; the finished jobs are taken out in one pass. His save: the bake step's worst 18.8 -> 3.7 ms.
+- **The rock textures** (vr_geomod_rock.cpp prepareRock, VR_NewMap's prewarm): the bedrock and core built-ins were
+  made (generated, uploaded with mips and a normal map) by the first piece that took one: 7-15 ms of a promote's frame
+  on vrstart. Made at the load now when carving is on (a save's load makes them while restoring its pieces).
+- **The uploads** (vr_brushes.cpp writeSlots): the pieces not shown yet (a crater's hidden ones, a swap's staged
+  ones) are written before the shown ones. In the registry's order a carve's pieces came after thousands of bakes'
+  new light, waited 72 frames, and then `settle` wrote every slot at once (5-12 ms). That wait's end now writes only
+  the carve's own pieces (writeNow: their light laid out there, the pool's layout job not waited for), and needs a
+  second of the clock as well as 72 frames (uncapped fixed frames passed 72 in a fraction of a second).
+- **Left**: the reserve's grow (vr_brushes.cpp grow: at three quarters of the slots, the lightmaps and the buffers
+  made again and every slot written: ~12 ms at ~3000 pieces, once per doubling) is still one long frame; keeping the
+  slots' light and vertices through R_RuntimeBrushRebuild would end it (renderer work, not done).
+- **Tests** (merged with origin/next 14a5063c6c): geomodrender 22/0 (one earlier run 13/1, then 14/0 three times, as
+  geomoddraw saw), geomodx 26/0, geomodsave 37/0, worldrelight 8/0, geomodwater 13/0, geomodnav 6/0, permdecal PASS,
+  mp_geomod passed, geomodsoak 2/2, xplat_hash_check 6/0 against origin/next's build (and 6/0 against 0421c34e96
+  before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
+  and the edits.

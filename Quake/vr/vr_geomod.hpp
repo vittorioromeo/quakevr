@@ -153,6 +153,9 @@ inline constexpr const char* rockName = "qvrbedrock";
 inline constexpr const char* coreName = "qvrconcretecore";
 [[nodiscard]] const char*    bedrockTexture();
 [[nodiscard]] ::texture_s*   rockTexture(const char* name);
+// geomodcutpool: both built-ins made and uploaded at the map's load when carving is on (VR_NewMap's prewarm), not by
+// the first piece that takes one: 8-15 ms of that piece's build, the promote's frame on vrstart.
+void prepareRock();
 
 // Protected progression (geomodprotect, his words 2026-12-10: "geometry within distance of those elements ... has a
 // destructible surface layer, but an indestructible unique-looking reinforced concrete or steel texture underneath";
