@@ -1894,3 +1894,48 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   bake and relight to trace a copy of the carved world. The worst carve frames are now the carve's own work (cut,
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
+
+## geomodsquares: craters, not squares -- the wall a room faces is never bedrock, a promoted face keeps its surface's texture (branch agent/geomodsquares, 2026-12-11)
+
+His notes 2026-12-11 (start 00-39-09, 00-44-57, 00-38-25; e2m1 00-46-51): rocket craters came out as whole
+brush-sized squares. Reproduced at his setpos/view with `vr_geomodx_test blastview [yaw] [pitch]` (a real rocket
+from the eye along the view).
+
+- **Bedrock square (start, by the hall's south wall).** The wall's solid leaf is one 3000 x 80 x 1360 slab shared
+  with the void (qbsp's outside fill). The classification looked for open space with ~13 points on each face (its
+  middle, toward its corners and edge middles): on a face that big none landed in the hall, so the wall was taken for
+  the void's bedrock, and a rocket's box of it was promoted as rock (every face the rock texture, never cut): a square
+  of rock. Now each face's polygon, pushed a quarter unit out and clipped to the world box, is split down the world's
+  tree (`hull::worldLeavesOn`, new; `geomod::outsideOf`): its open area, the brushes it meets. Open = at least 1 unit²
+  of open space. The same helper replaces the protected cores' samples (`openFaces`, `coreLook`; the thin test starts
+  from the open part's middle). On start every brush now faces a room or is beyond the map box (0 classified bedrock,
+  was 13: they were such slabs); the map's edge stays rock through geomodvoid's outside slabs, so the crater there is
+  round and shows the rock behind a 16-unit wall.
+- **Retextured square (e2m1 floor; start's door wall).** A promoted face took the world surface whose bounding box
+  overlapped its own most -- but on an axis-aligned plane both boxes are flat, the overlap's flat axis is 0 and
+  `o <= 0` threw the surface out: every axis-aligned face failed (only rounding let some through) and took the brush's
+  fallback texture, the surface nearest its middle (e2m1: the slanted tech04_1 trim over the sfloor4_2 plate). Now
+  `sharedArea` clips the face's polygon by the surface's edges and the largest shared area wins; `splitByLooks` uses
+  the same test instead of boxes (a slanted surface's box no longer forces splits). `vr_geomod_dump pieces` prints each
+  piece face's texture against the world surface under its middle: all equal after.
+- **The door wall's blue square (start 00-44-57):** with the textures right, what is left is the world behind a door
+  panel: the carve beside the episode door promotes the pillars of the door's pocket (m5_5 blue metal, the map's own
+  faces, never seen) once the panel in front of them is gone. Not a core (0 core pieces there). Left as is.
+- **Dark square (e2m1 floor, and his pillar):** NOT fixed. After a blast the promoted floor pieces draw about half as
+  bright as the world round them (`r_lightmap 1` shows it; persists 400 frames, with `r_dynamic 0`, with
+  `vr_brush_bake_world 0`, with `vr_brush_bake 0` and after `vr_brush_rebake all`). Their light texels are right
+  (`vr_brush_light`: top face 103-123; `vr_geomod_dump lightat`: the world's lightmap there 124), and the same floor
+  carved with `vr_test_carve_world` (the non-staged path) draws as the world does. So it is in the staged blast path's
+  drawing of the pieces' lightmaps (groups/slots), which geomoddraw owns; handed over with these repro steps:
+  `vr_geomod 1;map e2m1;setpos 1542 154 -8 34 90 0;vr_geomodx_test blastview;vr_geomodx_test settle;r_lightmap 1`.
+- **Test:** geomodrender_check.py adds a shape check on the lit and fullbright pairs (the changed region joined to
+  the frame's middle on a 96-wide grid: fill of its box under 0.88, no edge band over 0.9). Calibrated only on the
+  contact sheets' halves, where it does not tell the old squares apart (a dark rock square on a dark wall changes too
+  little; the floor square merges with the glow): a weak guard, kept as a check, not proof. Debug:
+  `vr_geomod_dump pieces|brushat <x y z>|surfs <x y z r>|lightat <x y z nx ny nz>`.
+- **Reruns (before next's merge):** geomodx 26/0, geomodsave 37/0, worldrelight 8/0, mp_geomod 30/0; FAILING:
+  geomodrender 16/2 (flat: after the blast the view is lower -- the player is not where the before shot stood --, dark
+  0.43 and the new shape check on that pair), geomodprotect e1m2 lift 14/1 (the hole 20 deep, at most 14: the cores'
+  open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
+  geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
+  it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
