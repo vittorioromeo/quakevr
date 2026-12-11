@@ -225,6 +225,7 @@ QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never sm
 QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
 QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
+QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
