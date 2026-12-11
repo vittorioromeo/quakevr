@@ -1894,3 +1894,29 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   bake and relight to trace a copy of the carved world. The worst carve frames are now the carve's own work (cut,
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
+
+## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
+
+His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
+surface, no waves; he could fall through into the water.
+
+- **Cause:** the walkway sinks 8 into the pool (the water's top under it is the walkway's underside, -48; the pool's
+  surface is -40). A flood's level was the compiled liquid's top straight up from the breach (`levelAbove`): -48, so no
+  carved cell was under it, nothing flooded, nothing drawn (the BSP has no water face under the walkway).
+- **Roofed liquids** (vr_geomod_water.cpp `liquidLevel`): where that top is solid, the level is the same liquid's
+  nearest open surface: its contents walked on the 8-unit grid from the breach (not below it, at most 24000 cells), the
+  first column open to the air; the look (texture, alignment) taken there. The crater then floods to -40 as a wall
+  breach does: the pool's wave mesh, ripples, foam at the crater's rim, swimming, the underwater view. Unroofed liquids
+  are as before (same hashes). Once per liquid leaf per working out (job pool; e2m1's job 23 ms).
+- **Lids** (a floor whose underside is exactly the water's top, its top face culled in the BSP): a carved cell over the
+  liquid with its floor at the surface is a lid (`Cell::lid`): nothing in it is the liquid (it is over the surface);
+  `makeSurfaces`'s second pass takes the carved section just over the surface, the parts over lids (never over a
+  flood's own sheet), drawn as the pool's surface the same way.
+- **Test map:** `quakevr/maps/vrgeomodwater` (Misc/quakevr/make_vrgeomodwater_map.py --compile): a pool crossed by a slab
+  sunk 8 into it and one flush with its top.
+- **Tests:** geomodwater_test.sh adds `blast water floor` (e2m1, his spot and look), `blast water sunk` and `flush`
+  (vrgeomodwater), each with settle, meshcheck and the new `floorcheck` (the surface at the pool's level; every open
+  point of the hole over the water under a surface face). meshcheck and floorcheck count a point on the map's own pool
+  edge (compiled open within 0.5) as covered by the map's face. `vr_geomodwater_test column x y z0 z1` prints the
+  compiled contents up a column; `floorview` frames the crater. Before/after (flat, real window):
+  scratch/gmw3_before_after.jpg in the grassslide tree.
