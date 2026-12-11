@@ -88,6 +88,10 @@ enum Phase : int
     NumPhaseMuls
 };
 [[nodiscard]] float mul(int phase);
+// A test calibrated on a quicker swing (agrunt 79's stale drawn grip: timed on the old
+// 0.28 / 0.15 s swing) calls this each frame: every phase multiplier times `k` for 0.3 s more (real time), lapsing on
+// its own once the test stops calling.
+void quicken(float k);
 
 // The strike's eased progress at which the blow lands (VR_AGP_Melee's u1 >= 0.55) and its share of the strike's time
 // before the multipliers (VR_Smooth's inverse of it).

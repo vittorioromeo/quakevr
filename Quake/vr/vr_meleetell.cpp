@@ -79,6 +79,9 @@ struct Noted
 };
 Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's probe)
 
+double quickUntil = -1.0; // seat-shared: the server's swing (quicken: realtime its pace holds until)
+float  quickBy    = 1.f;  // seat-shared: ... every phase multiplier times this
+
 [[nodiscard]] float byClass(int wc, float sword, float axe, float hammer)
 {
     const int c = clampClass(wc);
@@ -200,7 +203,14 @@ float mul(int phase)
                                       &vr_agrunt_tell_mul_strike,
                                       &vr_agrunt_tell_mul_follow,
                                       &vr_agrunt_tell_mul_recover};
-    return za::clamp(t[za::clamp(phase, 0, NumPhaseMuls - 1)]->value, mulLeast, mulMost);
+    const float    q               = realtime < quickUntil && realtime > quickUntil - 1.0 ? quickBy : 1.f;
+    return za::clamp(t[za::clamp(phase, 0, NumPhaseMuls - 1)]->value * q, mulLeast, mulMost);
+}
+
+void quicken(float k)
+{
+    quickUntil = realtime + 0.3;
+    quickBy    = k;
 }
 
 float blowShare()

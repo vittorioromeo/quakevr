@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr/vr_meleetell.hpp" // (meleeonly: test 79 quickens the swing)
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -5083,6 +5084,7 @@ void VR_AGTest_Frame ()
 	// else if(t == 79) { VR_SPT_Frame(); } // (shots and grip spheres from the drawn pose: vr_stalepose_test.qc)
 	if (t == 79.0f)
 	{
+		qvr::meleetell::quicken (0.4f); // (meleeonly: a stale drawn grip needs a quick swing)
 		qc::VR_SPT_Frame ();
 		// };
 		return;

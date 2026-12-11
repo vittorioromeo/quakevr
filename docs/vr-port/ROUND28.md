@@ -4357,8 +4357,9 @@ exactly; only the file's header comment changed.
   (vr_meleeaudit.cpp), the tunable `vr_agrunt_tell_ab_period`, and the scenes meleetell_ab / meleetell_alt. Their
   menu commands are gone. One scene stays: `meleeswings` (Debug > Tests "Armed Swings at the Air": a knight, a death
   knight, an axe and a hammer swinging at the air, their tips trailed).
-- `meleetell::holdOld` (agrunt tests 78 and 79 held the old swing with it; they run on the readable one now), `force`,
-  `focus`, `abState`, `on`, `builtIn`.
+- `meleetell::holdOld`, `force`, `focus`, `abState`, `on`, `builtIn`. Agrunt test 79 (a stale drawn grip, timed on
+  the old 0.28 / 0.15 s swing) calls `meleetell::quicken(0.4)` each frame instead, which multiplies every phase by
+  0.4 for 0.3 s of real time. Test 78 runs the readable swing as it is.
 - The C++ fallback table (the old keys for every class). The data file ships and is the only source. A missing file
   or line prints a warning naming the file and how many lines are missing. The missing entries get one plain
   placeholder key (an overhead swing, a middle guard), never a zero blade. `vr_meleetell_keys` says "NOT FOUND", and
@@ -4412,6 +4413,13 @@ Swings. They apply to every armed swing (swords, axes, hammers and pole thrusts;
   - The knight in `meleeaudit_knight`, graded by meleetell_check.py. At x1: blow 788 ms (784 before), tip 26.9 m/s,
     chambers per direction, planted. With Wind-Up x0.5 and Strike x2, each direction's blow lands at 2·base − 1.5·W −
     H, within 30 ms (one 72 Hz frame of detection each run).
+- agrunt 79 38/0 (quickened). agrunt 21 7/0 (6/1 in one batched run: the free hand's stir 3.62 against its 3 bound,
+  passed alone). agrunt 78 46/2:
+  - "overhead vs your sword upright" fails on origin/next too (ROUND28 "meleetell").
+  - "an armed grunt's overhead vs your sword across it, held early" is new. It was timed on the old swing
+    (`holdOld`), and with the readable one the held sword is never met (hurt 0, no parry). quicken (0.4) on its
+    group did not bring it back and broke "moved in", so the case needs its held pose measured again (open).
+  - agarmor 5 (a corpse's right thigh) fails on origin/next too.
 - `vr_rigstudio_test_swing` 10/0. The timeline's times are meleetell's, the chamber edit and undo work, and with
   Strike x2 the timeline's blow is twice as far into the strike while the rest stays the same. Play loops with its
   trail.
