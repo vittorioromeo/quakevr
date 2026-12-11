@@ -3,7 +3,7 @@
 # (geomodlights, 2026-12-11; vr_lightfixtures.cpp; the self-test's phases: vr_lightfixtures_test.cpp), headless on e1m1,
 # one run:
 #   find     a light held by a fixture and a surface it lights, away from the fixture;
-#   models before  (modellight) a monster under the light; its light, the view model's and your own entity's;
+#   models before  (modellight) a monster in the lamp's pool of light; its light, the view model's and your own entity's;
 #            (light styles held at their averages, r_flatlightstyles 1, until models: a flickering light near the lamp)
 #   blast    the fixture blasted until the light is out;
 #   models   (modellight) the models darker as the wall is, none before the wall's lightmap changed;

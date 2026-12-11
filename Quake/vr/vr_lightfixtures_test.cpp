@@ -4,7 +4,7 @@
 //   find    -- a light (style 0) held by a fixture, and a world surface it lights (most of that surface's light its own),
 //              away from the fixture: the light, the fixture, the surface's point, its compiled light.
 //   view    -- the player looking at the surface from near the light (screenshots: before, after).
-//   models before -- (modellight) a monster moved under the light and frozen; its light, your view model's and your
+//   models before -- (modellight) a monster moved near the light (in its pool) and frozen; its light, your view model's and your
 //              own entity's (the light grid's reading, what R_AliasLightPoint gives them).
 //   blast   -- (again each frame) the fixture blasted from the light's side until the light is out (4 blasts at most).
 //   models  -- (after blast; again each frame until the relight and the light grid's probes are done) the models
@@ -191,8 +191,7 @@ void find(testkit::Tally& t)
     }
 }
 
-// (`monster`: modellight's, the edict looked at instead of the surface; 0 none)
-void view(int monster = 0)
+void view()
 {
     edict_t* player = progs::localPlayer();
     if (!player)
@@ -209,13 +208,7 @@ void view(int monster = 0)
         player->v.velocity[i] = 0.f;
     }
     player->v.origin[2] -= 22.f;
-    glm::dvec3 look = kase.at;
-    if (monster > 0 && monster < qcvm->num_edicts)
-    {
-        const edict_t* m = EDICT_NUM(monster);
-        look             = glm::dvec3{m->v.origin[0], m->v.origin[1], m->v.origin[2]};
-    }
-    const glm::dvec3 to = look - cam;
+    const glm::dvec3 to = kase.at - cam;
     player->v.angles[0] = player->v.v_angle[0] = static_cast<float>(
         -glm::degrees(glm::atan(to.z, glm::length(glm::dvec2{to.x, to.y}))));
     player->v.angles[1] = player->v.v_angle[1] = static_cast<float>(glm::degrees(glm::atan(to.y, to.x)));
@@ -330,10 +323,12 @@ Models models; // seat-shared: the self-test's
     return true;
 }
 
-// A live monster moved to the floor under the light, frozen there (no think): its edict number, -1 none.
+// A live monster moved to the floor near the light (40% of the way from under it to the surface: in its pool of light
+// and in view's sight), frozen there (no think): its edict number, -1 none.
 [[nodiscard]] int placeMonster()
 {
-    const trace_t floor = line(kase.origin, kase.origin - glm::dvec3{0.0, 0.0, 512.0});
+    const glm::dvec3 above = kase.origin + glm::dvec3{kase.at.x - kase.origin.x, kase.at.y - kase.origin.y, 0.0} * 0.4;
+    const trace_t    floor = line(above, above - glm::dvec3{0.0, 0.0, 512.0});
     for (int i = svs.maxclients + 1; i < qcvm->num_edicts && floor.fraction < 1.f; i++)
     {
         edict_t* e = EDICT_NUM(i);
@@ -532,7 +527,7 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "view"))
     {
-        view(Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "monster") ? models.monster : 0);
+        view();
         return;
     }
     else if (!strcmp(phase, "blast"))
