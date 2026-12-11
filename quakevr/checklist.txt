@@ -24,6 +24,8 @@ Flat-screen or VR: cobwebs keep the same fine pixel size whatever their size -- 
 Flat-screen or VR: The Next Run panel by the hub's teleporter is less crowded: the Starting gun, Starting melee weapon and Enemy Count cards are a few pixels shorter (pictures and names as big as before), and it has two new rows, Promote Humanoids (Enemies) and Destruction (World). {tags:vr,flatscreen} {test:vrstart_runpanel}
 Flat-screen or VR: Run Setup > Enemies > Promote Humanoids (Off, Rare, Common, Extreme): a map's grunts may come as enforcers, knights or death knights (a grunt can be promoted more than once), enforcers as knights or death knights, knights as death knights, more often on harder difficulties; an armed one still holds the gun it would have had (a death knight with a grunt's burst rifle or shotgun). {tags:enemies,weapons} {test:run_promote}
 Flat-screen or VR: Run Setup > World > Destruction (Off, Normal, Extreme) sets the destructible world from the Run Setup screen and the Next Run panel (the same setting as World > Destructible World). {tags:mods} {test:vrstart_runpanel}
+Flat-screen or VR: Debug > Grass > Texture Marks: aim at a wall (menu closed), reopen: the Destruction section says what it breaks as, its crater, inside, rubble and door weight; set Material to Wood and Crater Size to 1.5: the next rocket at that texture makes a bigger crater with a timber inside, and quakevr/data/geomod_textures.txt gets its line {tags:vr,flatscreen} {test:e1m1}
+Flat-screen or VR: Texture Marks > Resistance 4 on a wall's texture: a grenade barely dents it (or carves nothing); Rubble 0: its craters throw no chunks; Destruction Back to Its Material's undoes it {tags:vr,flatscreen} {test:e1m1}
 
 # Session: Flat-screen
 
