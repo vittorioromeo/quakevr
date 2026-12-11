@@ -931,8 +931,9 @@ extern "C"
         int        firstindex;        // gl_bmodel_ibo's index of slot 0
         int        firstcmd;          // gl_bmodel_indirect_buffer's command of slot 0
         const int* lmxy;              // lightmap_texture's texel of each slot's rectangle (x, y: 2 a slot)
-        int        lmwidth, lmheight; // the lightmap texture's size (for texel coordinates)
-        int        firstgroupcmd;     // geomodcap2: the groups' commands (their members' copied: slots x CMDS of room)
+        int        lmwidth, lmheight; // the vertices' lightmap divisors: the texture's width, its height when the
+                                      // world's vertices were made (brushgrow: R_LightmapVScale scales v to it now)
+        int firstgroupcmd;            // geomodcap2: the groups' commands (their members' copied: slots x CMDS of room)
     } qvr_brush_reserve_t;
     // geomodcap2: `numcmds` commands written at the groups' command `first` (relative to firstgroupcmd).
     void R_RuntimeGroupCommands(int first, const void* cmds, int numcmds);
@@ -945,6 +946,7 @@ extern "C"
     void R_RuntimeBrushRebuild(void); // the reserve made again with VR_RuntimeBrushSlots's count (the brushes re-sent)
     int  R_RuntimeBrushSlotBytes(void); // a slot's bytes (buffers, lightmap and their copies; the map's lux)
     double R_LightmapBytes(void);       // the lightmap's (texture and copy, the lux's too)
+    float  R_LightmapVScale(void); // brushgrow: the vertices' lightmap v times this (the frame data's LightmapScale.y)
     void VR_RuntimeBrushesUpload(void); // R_NewMap, after the brush buffers: the brushes there are into their slots again
     int VR_IsRuntimeBrushModel(const struct qmodel_s* mod); // the load-time brush buffers leave it out (its slot has it)
     const qvr_brush_reserve_t* R_RuntimeBrushReserve(void);

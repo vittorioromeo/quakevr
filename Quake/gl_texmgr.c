@@ -52,6 +52,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_alloccount.h"
 #include "SDL_assert.h"
+#include "SDL_video.h" // QVR (brushgrow): SDL_GL_GetProcAddress (TexMgr_GrowLightmap)
 #include "q_gl.h"
 #include "vr/vr_tracy.h"
 // QVR END
@@ -1805,6 +1806,55 @@ static void TexMgr_LoadLightmap (gltexture_t *glt, byte *data)
 	// set filter modes
 	TexMgr_SetFilterModes (glt);
 }
+
+// QVR BEGIN (brushgrow): a lightmap made taller in place
+typedef void (APIENTRY *texmgr_copyimage_t) (GLuint, GLenum, GLint, GLint, GLint, GLint, GLuint, GLenum, GLint, GLint,
+	GLint, GLint, GLsizei, GLsizei, GLsizei);
+static texmgr_copyimage_t	texmgr_copyimage;			// seat-shared: the one GL context's glCopyImageSubData
+static qboolean				texmgr_copyimage_looked;	// seat-shared: ... looked up
+
+/*
+================
+TexMgr_GrowLightmap -- QVR (brushgrow): a lightmap texture (SRC_LIGHTMAP) made `height` rows tall, its width kept:
+the rows it had copied on the GPU (glCopyImageSubData: OpenGL 4.3, ES 3.2) into a new texture, only the new rows
+uploaded, from `data` (the new size's texels, its copy from now on: reloads read it). false: not done (no GPU copy,
+not a lightmap, not taller): the caller makes it again whole.
+================
+*/
+qboolean TexMgr_GrowLightmap (gltexture_t *glt, int height, byte *data)
+{
+	GLuint	fresh = 0, old;
+	int		oldh;
+
+	if (!texmgr_copyimage_looked)
+	{
+		texmgr_copyimage = (texmgr_copyimage_t) SDL_GL_GetProcAddress ("glCopyImageSubData");
+		texmgr_copyimage_looked = true;
+	}
+	if (!glt || !texmgr_copyimage || glt->source_format != SRC_LIGHTMAP || glt->target != GL_TEXTURE_2D ||
+		height <= glt->height || !glt->texnum || !data)
+		return false;
+	old = glt->texnum;
+	oldh = glt->height;
+	glGenTextures (1, &fresh);
+	glt->texnum = fresh;
+	glt->height = height;
+	glt->source_height = height;
+	glt->source_offset = (src_offset_t) data;
+	GL_Bind (GL_TEXTURE0, NULL); // (GL_Bind skips a texture already bound there: the null texture first)
+	GL_Bind (GL_TEXTURE0, glt);
+	glTexImage2D (GL_TEXTURE_2D, 0, GL_RGBA8, glt->width, height, 0, gl_lightmap_format, GL_UNSIGNED_BYTE, NULL);
+	TexMgr_SetFilterModes (glt);
+	texmgr_copyimage (old, GL_TEXTURE_2D, 0, 0, 0, 0, fresh, GL_TEXTURE_2D, 0, 0, 0, 0, glt->width, oldh, 1);
+	glTexSubImage2D (GL_TEXTURE_2D, 0, 0, oldh, glt->width, height - oldh, gl_lightmap_format, GL_UNSIGNED_BYTE,
+		data + (size_t) oldh * glt->width * 4);
+	glt->texnum = old; // (the old name freed as a texture's: its bindless handle, the bindings that named it)
+	GL_DeleteTexture (glt);
+	glt->texnum = fresh;
+	GL_Bind (GL_TEXTURE0, NULL);
+	return true;
+}
+// QVR END
 
 /*
 ================

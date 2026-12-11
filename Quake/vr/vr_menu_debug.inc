@@ -3437,6 +3437,9 @@ za::Vector<Item> pageDebugTools()
         command("List the Boxes", "vr_brush_list")
             .help("vr_brush_list: the boxes made in this map: their entity, revision, texture, bounds and the marks on them "
                   "(console). vr_brush_text <id>: one's .map text."),
+        command("Grow the Brush Reserve", "vr_brush_grow")
+            .help("vr_brush_grow: the room for boxes and carved pieces doubled now, as a carve that fills it does; its time "
+                  "and how it was made (console). The world must look the same after it."),
         command("Remove Every Box", "vr_brush_delete all").help("vr_brush_delete all: every box made in this map, gone."),
         command("Brush Tool Status", "vr_toolgun_brush_status")
             .help("vr_toolgun_brush_status: the Brush tool's mode, grid and texture, what it holds and its ghost (console)."),

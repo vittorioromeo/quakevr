@@ -2213,6 +2213,22 @@ void duplicate_f()
     }
 }
 
+// brushgrow: the reserve grown once now, as a brush that finds no free slot grows it (doubled, up to the budget's): its
+// time and the lightmap's scale after (under 1: grown in place, the texture taller than the world's vertices know).
+void grow_f()
+{
+    const int  had = R_RuntimeBrushReserve()->slots;
+    const bool ok  = grow();
+    Con_Printf("brushes: grow %s: slots %d -> %d, %.1f ms (rebuild %.1f, slots %.1f), lightmap v scale %.4f\n",
+               ok ? "done" : "not done (none to grow, or at the budget)",
+               had,
+               R_RuntimeBrushReserve()->slots,
+               registry.grownRebuildMs + registry.grownSlotsMs,
+               registry.grownRebuildMs,
+               registry.grownSlotsMs,
+               static_cast<double>(R_LightmapVScale()));
+}
+
 void list_f()
 {
     ReserveStats rs;
@@ -4526,6 +4542,7 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_delete", delete_f);
     Cmd_AddCommand("vr_brush_duplicate", duplicate_f);
     Cmd_AddCommand("vr_brush_list", list_f);
+    Cmd_AddCommand("vr_brush_grow", grow_f);
     Cmd_AddCommand("vr_brush_groups", groups_f);
     Cmd_AddCommand("vr_brush_text", text_f);
     Cmd_AddCommand("vr_brush_textures", textures_f);
