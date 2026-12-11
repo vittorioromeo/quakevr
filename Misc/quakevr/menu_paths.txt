@@ -6432,6 +6432,17 @@ vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > 
 vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
 vr_flat_hdr_gamma|2|Tunables|Decode Gamma|Advanced Settings > Debug > Tunables > Decode Gamma
 vr_flat_hdr_whiten|2|Tunables|Highlight Whitening|Advanced Settings > Debug > Tunables > Highlight Whitening
+vr_drill_damage|2|Tunables|Damage|Advanced Settings > Debug > Tunables > Damage
+vr_drill_push|2|Tunables|Push|Advanced Settings > Debug > Tunables > Push
+vr_drill_bind_health|2|Tunables|Binds From Health|Advanced Settings > Debug > Tunables > Binds From Health
+vr_drill_bind_time|2|Tunables|Bind Time|Advanced Settings > Debug > Tunables > Bind Time
+vr_drill_reach|2|Tunables|Bite Reach|Advanced Settings > Debug > Tunables > Bite Reach
+vr_drill_bore_rate|2|Tunables|Bore Rate|Advanced Settings > Debug > Tunables > Bore Rate
+vr_drill_bore_step|2|Tunables|Bore Step|Advanced Settings > Debug > Tunables > Bore Step
+vr_drill_bore_scale|2|Tunables|Hole Scale|Advanced Settings > Debug > Tunables > Hole Scale
+vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
+vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
+vr_drill_debris|2|Tunables|Debris|Advanced Settings > Debug > Tunables > Debris
 vr_promote_rare_easy|2|Tunables|Rare: Easy|Advanced Settings > Debug > Tunables > Rare: Easy
 vr_promote_rare_normal|2|Tunables|Rare: Normal|Advanced Settings > Debug > Tunables > Rare: Normal
 vr_promote_rare_hard|2|Tunables|Rare: Hard|Advanced Settings > Debug > Tunables > Rare: Hard
