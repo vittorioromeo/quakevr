@@ -2697,3 +2697,26 @@ ThinLTO, exclusive, 90 Hz paced, real clock, VR eyes 2688x2880, ABBA 2 reps, 600
 - **Left (his call, they change the dust's look):** the noise from a 3D texture or at half resolution (perfnight_pc's
   proposals); with the noise off the march is 0.15 ms an eye.
 - ES/Quest: the same shader (no `#ifdef`); gles_render 16/5 (the 5 known failures; ES compiled every program).
+
+## geomodbridge: a rocket at vrstart's wooden bridge breaks it, no cube of planks under it (branch agent/geomodbridge, 2026-12-11)
+
+His report: a rocket at the vrstart bridge (his quicksave) left the bridge whole and added "a cubical-shaped chunk of
+geometry" where it hit.
+
+- **Why:** the carve promotes hull 0's solid leaves as brushes (vr_hull `worldSolid`: each leaf's planes, the faces
+  with no area dropped). The bridge's planks (func_detail) leave a flat solid leaf under a plank (bounds -652 -197.5 123
+  .. -649.5 -193 123: no height). Its side faces had no area, so the brush was one face; `piecesOf` clipped it to the
+  carve's box, and the box below that face (120 x 120 x 64 units, the plank's texture) became a piece: the cube, solid
+  and drawn, in the open air under the bridge. The other planks were cut as they should be, hidden behind it.
+- **Fix (vr_geomod.cpp):** `worldBrush` refuses a sliver (under 4 faces with area, or thinner than 1/32 unit on an axis:
+  it bounds nothing); `piecesOf` also clips a brush to its own bounds a unit out, so a brush that lost a face can never
+  grow to the carve's box. 107 -> 82 pieces for his shot; every piece now lies in the compiled world's solid.
+- **Test:** `vr_geomodx_test inworld` (after `blastview` and `settle`): every world piece's vertex middle in a solid leaf
+  of the compiled world (the bedrock past the map's box aside) and the point the view met open 4 units in. The bridge
+  case in geomodrender_test.sh: `map vrstart`, his save's spot and view (setpos), the rocket along the view, shots before
+  and after from 100 units off the bridge (`scratch/geomodrender_bridge.png`). The old build fails it (11 pieces with
+  their middle in the air), the fixed one passes.
+- `vr_brush_list` prints each brush's group (the carve's world / bedrock / core / entity groups in hex).
+- Tests: geomodrender 29/0 (with the bridge case), geomodx 26/0, geomodsave 37/0, geomodwater 13/0, geomodprotect 4/0,
+  mp_geomod 30/0; xplat_hash_check pc: e1m1 and e1m6 hash as before (world fa8b7bf3, b9fd3573: no other carve changed;
+  its worldrelight_check 5/2 as on origin/next). Not run: the Quest half of xplat (no headset in this task).
