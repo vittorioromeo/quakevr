@@ -20,6 +20,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "vr_avatar.hpp"
+#include "vr_body.hpp"
 #include "vr_bloodprints.hpp"
 #include "vr_bodyblood.hpp"
 #include "vr_gadget.hpp"
@@ -290,7 +291,7 @@ void noteUnder(const entity_t* body, unsigned under)
 // top of the upper arm, which they follow): view::drawBody, as every other player's copy is drawn, from the live rig.
 void setupBody(const hands::State& s)
 {
-    const int mode = static_cast<int>(vr_body_mode.value);
+    const int mode = qvr::body::mode();
     avatar::hide();
     view::BodyDraw b;
     platesNow(b.plates);

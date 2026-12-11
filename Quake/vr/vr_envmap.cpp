@@ -146,6 +146,7 @@ layout(location = 4) in vec4 in_albedo;
 layout(location = 5) in vec4 in_emissive;
 layout(location = 0) uniform mat4 ViewProj;
 layout(location = 2) uniform float Styles[NSTYLES];
+layout(location = 95) uniform vec2 LightmapScale; // brushgrow: the vertices' lightmap coordinates to the texture now (R_LightmapVScale)
 layout(location = 0) out vec2 out_lmuv;
 layout(location = 1) flat out vec4 out_albedo;
 layout(location = 2) flat out vec3 out_emissive;
@@ -160,7 +161,7 @@ float Style(int i)
 void main()
 {
     gl_Position = ViewProj * vec4(in_pos, 1.0);
-    out_lmuv = in_uv.zw;
+    out_lmuv = in_uv.zw * LightmapScale;
     out_pos = in_pos;
     out_uv = in_uv.xy;
     out_albedo = in_albedo;
@@ -686,6 +687,7 @@ void bindWorld()
     {
         GL_Uniform1fFunc(2 + i, r_lightbuffer.lightstyles[i]);
     }
+    GL_Uniform2fFunc(95, 1.f, R_LightmapVScale()); // (a growth in place made the lightmap taller since the vertices)
     GL_Bind(GL_TEXTURE0, lightmap_texture);
 
     GL_BindBuffer(GL_ELEMENT_ARRAY_BUFFER, indexBuffer);

@@ -570,7 +570,7 @@ void addCap(Caps& out, const glm::vec3& a, const glm::vec3& b, float r)
 
 [[nodiscard]] bool bodyDrawn()
 {
-    return vr_body_mode.value >= 1.f && cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
+    return qvr::body::mode() >= 1 && cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
 }
 
 // A hand whose drawn place is another's (a prop's grip in both hands, a ledge, a gun carried by its foregrip, the
@@ -831,7 +831,7 @@ void buildScene(const hands::State& s)
         addCap(sc.part[Head][0], top - hu * (0.09f * k), top, 0.05f * t * k);
         addCap(sc.part[Head][0], top + hu * (0.08f * k), top + hu * (0.08f * k), 0.095f * k);
         // The legs (the full body): thighs and calves.
-        if (rec.legs && vr_body_mode.value >= 3.f)
+        if (rec.legs && qvr::body::mode() >= 3)
         {
             for (int side = 0; side < 2; side++)
             {

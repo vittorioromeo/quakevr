@@ -492,6 +492,9 @@ void initLeanTest();
 // flatfeel: vr_flatfeel_test's frame (vr_avatar_feeltest.cpp), from pose() on the local body; its command.
 void feelTestFrame(const hands::State& s);
 void initFeelTest();
+// bodysink: vr_body_plank_test's frame (vr_avatar_planktest.cpp), from pose() on the local body; its command.
+void plankTestFrame(const Body& b);
+void initPlankTest();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).

@@ -525,6 +525,7 @@ typedef struct gpuframedata_s {
 	float	bloodat[16][4];	// QVR: ... each's centre (xy), surface height (z), radius now (w)
 	float	bloodamp[4][4];	// QVR: ... each's strength now
 	float	sceneviewport[4];	// QVR: the scene's viewport in its targets' pixels (R_SceneViewport; vr/vr_water.cpp VR_WaterView): the refraction's and the scene distances' reads kept in it
+	float	lightmapscale[4];	// QVR (brushgrow): the world vertices' lightmap coordinates' scale to the texture now (R_LightmapVScale: y, after a growth in place), unused zw
 	// QVR END
 } gpuframedata_t;
 

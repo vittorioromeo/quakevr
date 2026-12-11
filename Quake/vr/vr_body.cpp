@@ -64,6 +64,12 @@
 
 namespace qvr::body
 {
+
+int mode()
+{
+    return flatplay::active() ? 3 : static_cast<int>(vr_body_mode.value);
+}
+
 namespace
 {
 
@@ -586,8 +592,8 @@ float onTheThigh(const avatar::Follower& follow, Holster holster, glm::vec3& pos
     const float         amount = CLAMP(0.f, vr_holster_leg_follow.value, 1.f);
     const float         on     = flatHolsterOnThigh();
     avatar::ThighMotion m;
-    if ((holster != LeftHip && holster != RightHip) || (amount <= 0.f && on <= 0.f) || vr_body_mode.value < 3.f ||
-        legsMoveOff || !follow.thigh(holster == LeftHip ? 0 : 1, m))
+    if ((holster != LeftHip && holster != RightHip) || (amount <= 0.f && on <= 0.f) || mode() < 3 || legsMoveOff ||
+        !follow.thigh(holster == LeftHip ? 0 : 1, m))
     {
         return 0.f;
     }
@@ -619,7 +625,7 @@ float onTheThigh(const avatar::Follower& follow, Holster holster, glm::vec3& pos
 void onBothThighs(const avatar::Follower& follow, glm::vec3& pos)
 {
     const float amount = CLAMP(0.f, vr_ammo_pouch_leg_follow.value, 1.f);
-    if (amount <= 0.f || vr_body_mode.value < 3.f || legsMoveOff)
+    if (amount <= 0.f || mode() < 3 || legsMoveOff)
     {
         return;
     }
@@ -900,7 +906,7 @@ glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
 float flatHolsterOnThigh()
 {
     // (Only where onTheThigh carries them: the body's anchors on, not vr_flat_holster_bob_report's legless pass.)
-    return flatplay::active() && vr_body_mode.value >= 3.f && vr_body_anchors.value && !legsMoveOff
+    return flatplay::active() && mode() >= 3 && vr_body_anchors.value && !legsMoveOff
                ? CLAMP(0.f, vr_flat_holster_on_thigh.value, 1.f)
                : 0.f;
 }
@@ -1209,7 +1215,7 @@ void crouchReport_f()
         return za::sqrt((x / r.x) * (x / r.x) + (y / r.y) * (y / r.y));
     };
     Con_Printf("gear ring: body %d lhip %.2f rhip %.2f lupper %.2f rupper %.2f ammo %.2f grenade %.2f\n",
-               static_cast<int>(vr_body_mode.value),
+               mode(),
                ring(true, h[LeftHip]),
                ring(true, h[RightHip]),
                ring(false, h[LeftUpper]),

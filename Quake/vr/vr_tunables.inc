@@ -225,6 +225,7 @@ QVR_TUNABLE(vr_geomod_blast_radius_min, "16") // an explosion's crater: never sm
 QVR_TUNABLE(vr_geomod_blast_radius_max, "72") // ... nor bigger than this
 QVR_TUNABLE(vr_geomod_blast_reserve, "160") // ... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made
 QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)
+QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
@@ -245,6 +246,7 @@ QVR_TUNABLE(vr_geomod_door_bit_fade, "4") // ... seconds such debris lies before
 // Graphics > Other
 QVR_TUNABLE(vr_brush_budget_mb, "0") // how many megabytes a map's brushes may use at once (their slots in the brush buffers and the lightmap, grown as they come; 0: the platform's, 256 on a PC, 96 on the Quest; geomodcap)
 QVR_TUNABLE(vr_brush_slots_start, "256") // ... how many slots a map's load makes for them (then doubled as needed, the lightmaps and brush buffers made again: a hitch)
+QVR_TUNABLE(vr_brush_slots_start_carving, "1024") // ... the same with the destructible world on (vr_geomod): a run of blasts fills 256 in seconds, and each growth is a 55-110 ms frame on a Quest 3 (perfnight_quest)
 QVR_TUNABLE(vr_brush_bake_ms, "3") // ... how many milliseconds a frame the bake takes at most (each of its workers, on the job pool)
 QVR_TUNABLE(vr_brush_bake_workers, "2") // ... how many brushes it bakes at once (each on a worker of the job pool; geomodperf2)
 QVR_TUNABLE(vr_brush_upload_ms, "1") // ... how many milliseconds a frame the slots of brushes not shown yet (a crater's) are written at most (one at least; geomodquest)
@@ -3731,6 +3733,8 @@ QVR_TUNABLE(vr_grass_grout_width, "1.3") // units: a grout weed's blade width at
 QVR_TUNABLE(vr_grass_grout_band, "0.275") // the height band counted as grout: 0 the deepest .. 1 the surface (the relief's lowest band, or lines that much darker than across them)
 QVR_TUNABLE(vr_grass_grout_cross, "3") // weeds near where grout lines cross, times (more at the corners of tiles)
 QVR_TUNABLE(vr_grass_grout_auto, "0.55") // a texture's grout grid score (0..1: long straight lines both ways) from which it grows grout weeds unmarked (above 1: only marked ones)
+QVR_TUNABLE(vr_grass_cover, "1") // grassunder: the room a blade needs over it, times its height: one whose line up that far meets the world's geometry or a static brush model's (a hut's floor, a bridge) is not grown (0: grass under them, as before)
+QVR_TUNABLE(vr_grass_cover_lean, "0.25") // grassunder: that line's top this far out the way the blade splays, times its height (a blade that would poke through a wall beside it is not grown)
 QVR_TUNABLE(vr_grass_texel, "0.4") // units: a blade texture's texel (bigger: chunkier pixels; 0 smooth)
 QVR_TUNABLE(vr_grass_burn_blast, "72") // units: the circle of grass a rocket's or grenade's explosion burns (smaller the higher over the floor it was; 0 none)
 QVR_TUNABLE(vr_grass_burn_flame, "14") // units: the circle a flame on the floor burns (a burning body's, a fireball's; times its size; 0 none)
@@ -3821,6 +3825,7 @@ QVR_TUNABLE(vr_amb_wind, "8") // units/s: the air's drift carrying embers and st
 QVR_TUNABLE(vr_amb_budget, "64") // an effect's particles made a frame at most
 QVR_TUNABLE(vr_amb_webs_density, "0.5") // cobwebs (ambwebs, vr_amb_webs.cpp): how many of the dark corners, door frames and beam gaps found get a web, times (the Low/Medium/High row scales it too)
 QVR_TUNABLE(vr_amb_webs_size, "1") // cobwebs: their size, times (a corner web about 20..44 units along each wall)
+QVR_TUNABLE(vr_amb_webs_texels, "3") // cobwebs (cobwebres): texture pixels a unit, whatever a web's size (a size's own web drawn, not one stretched: the world's textures 1)
 QVR_TUNABLE(vr_amb_webs_alpha, "0.55") // cobwebs: how opaque a web's strands are (they stay faint: dusty grey threads)
 QVR_TUNABLE(vr_amb_webs_bright, "1.1") // cobwebs: the strands' grey (times the light on them: dim in the dark, catching your torch)
 QVR_TUNABLE(vr_amb_webs_dark, "0.55") // cobwebs: the brightest a spot's baked light may be (1: Quake's normal full light) for a web on a clean metal or tech wall; old stone, wood and brick take up to twice it

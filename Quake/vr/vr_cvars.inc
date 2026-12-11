@@ -2519,7 +2519,10 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0 (default):
 // as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
 // craters are restored either way (its pieces are in the save; the world as it was saved).
-QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE)
+// 2: Extreme (geomodprotect2, 2026-12-11): as 1, and no reinforced core anywhere (vr_geomod_protect ignored), doors that
+// need a key and secret doors blown off as the others (vr_geomod.hpp extreme). A rule: a remote client replays the
+// host's carves with the host's mode (his own value kept and put back as he leaves).
+QVR_CVAR(vr_geomod, "0", CVAR_ARCHIVE | QVR_RULE)
 // questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
 // what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
 // other one, 8 the shading pass; 16 the world's texture arrays off (vr_world_texarrays 0 on a release build); 32 (ES
@@ -2541,7 +2544,7 @@ QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
 // geomoddoors (vr_geomoddoors.cpp), under vr_geomod: an unlocked door (no key, not a secret door) hit hard enough by a
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
-// 0: doors are never blown off.
+// 0: doors are never blown off. (vr_geomod 2, Extreme: keyed and secret doors too.)
 QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 // geomodinsides (vr_geomod.hpp, "The walls' insides"): a crater's own faces show the wall's inside by its material --
 // torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
@@ -2549,7 +2552,9 @@ QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
-// depth under their own surface; past it a reinforced steel core no blast cuts. 0: every wall carves as anywhere else.
+// depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Extreme): every
+// wall carves as anywhere else. (geomodprotect2: a door's, button's or gate's zone reaches only
+// vr_geomod_protect_across through its own wall: the radius runs along it, its frame.)
 QVR_CVAR(vr_geomod_protect, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves with the host's zones)
 QVR_CVAR(vr_geomod_protect_radius, "80", CVAR_ARCHIVE | QVR_RULE) // units round each element's box (a metre is ~40)
 QVR_CVAR(vr_geomod_protect_depth, "12", CVAR_ARCHIVE | QVR_RULE)  // the surface layer a blast can strip there, in units
@@ -4415,7 +4420,10 @@ QVR_CVAR(vr_leg_holster_model_scale, "0.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_x_offset, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_y_offset, "1.25", CVAR_ARCHIVE)
 QVR_CVAR(vr_leg_holster_model_z_offset, "2.25", CVAR_ARCHIVE)
-QVR_CVAR(vr_holster_mode, "0", CVAR_ARCHIVE | QVR_PREF)
+// The weapon mode (game code's getWeaponMode): 0 Immersive, the holsters (each holds one weapon; taking it out empties
+// it); 1 Quick Slots (holsters never empty), retired from the menus and not saved (hutpanels, his words 2026-12-11:
+// "we basically committed to using the holster system"; configVersion 229 moves a saved 1 to 0): its tests' switch.
+QVR_CVAR(vr_holster_mode, "0", QVR_PREF)
 // 0: a weapon is dropped (thrown) as soon as its grip is let go; 1: it stays in the hand, and
 // is thrown (or holstered) when the grip is let go after gripping it again.
 QVR_CVAR(vr_weapon_grip_mode, "0", CVAR_ARCHIVE | QVR_PREF)

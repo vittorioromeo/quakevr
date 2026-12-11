@@ -1789,6 +1789,11 @@ bool enabled()
     return vr_geomod.value != 0.f;
 }
 
+bool extreme()
+{
+    return vr_geomod.value >= 2.f;
+}
+
 bool classified()
 {
     return preparing.job.valid() || !state.kind.empty();
@@ -2045,7 +2050,7 @@ void protectProbe(const glm::dvec3& p)
 const za::Vector<ProtectZone>& protectedZones()
 {
     const qmodel_t* w      = world();
-    const double    radius = vr_geomod_protect.value != 0.f
+    const double    radius = vr_geomod_protect.value != 0.f && !extreme() // (Extreme, vr_geomod 2: none)
                                  ? za::max(0.0, static_cast<double>(vr_geomod_protect_radius.value))
                                  : -2.0; // (off: none)
     if (w != state.zonesWorld || radius != state.zonesRadius)

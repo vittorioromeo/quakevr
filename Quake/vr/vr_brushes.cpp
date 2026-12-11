@@ -333,6 +333,7 @@ constexpr int roomMargin = 128;
 
 [[nodiscard]] bool drawing();                         // (below)
 void               writeSlots(bool all, bool settle); // (below)
+void               syncGroups(bool commands = false); // (below)
 // Whether the reserve drawn from here is this map's (made at its load: R_NewMap), so it can grow.
 [[nodiscard]] bool reserveHere();
 // geomodcap: the reserve grown (doubled, up to maxSlots); false: it can't. Below.
@@ -494,11 +495,17 @@ bool grow()
     brushlight::sync(); // (the bake on the pool reads the slots)
     const double t1    = Sys_DoubleTime();
     registry.wantSlots = want;
-    R_RuntimeBrushRebuild();
-    const double t2 = Sys_DoubleTime();
-    // Every brush written into its slot again now (not drawn until then: no frame without them).
-    registry.uploadAll = false;
-    writeSlots(true, false);
+    const bool   kept  = R_RuntimeBrushRebuild() != 0;
+    const double t2    = Sys_DoubleTime();
+    if (kept) // brushgrow: grown in place, the slots as they were: the groups' commands written again now
+    {
+        syncGroups(true);
+    }
+    else // Every brush written into its slot again now (not drawn until then: no frame without them).
+    {
+        registry.uploadAll = false;
+        writeSlots(true, false);
+    }
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
     registry.grown++;
     registry.grownMs += ms;
@@ -1217,7 +1224,7 @@ void remakeGroup(int k)
 
 // The groups changed made again now (in a batch: at its end); `commands`: their draw commands written too (once a
 // frame, after the slots: writeSlots; till then a group draws its last ones, its removed pieces' slots resting).
-void syncGroups(bool commands = false)
+void syncGroups(bool commands)
 {
     if (registry.batch > 0)
     {
@@ -2213,6 +2220,22 @@ void duplicate_f()
     {
         Con_Printf("brush: %d copied as %d (entity %d)\n", id, made, entityOf(made));
     }
+}
+
+// brushgrow: the reserve grown once now, as a brush that finds no free slot grows it (doubled, up to the budget's): its
+// time and the lightmap's scale after (under 1: grown in place, the texture taller than the world's vertices know).
+void grow_f()
+{
+    const int  had = R_RuntimeBrushReserve()->slots;
+    const bool ok  = grow();
+    Con_Printf("brushes: grow %s: slots %d -> %d, %.1f ms (rebuild %.1f, slots %.1f), lightmap v scale %.4f\n",
+               ok ? "done" : "not done (none to grow, or at the budget)",
+               had,
+               R_RuntimeBrushReserve()->slots,
+               registry.grownRebuildMs + registry.grownSlotsMs,
+               registry.grownRebuildMs,
+               registry.grownSlotsMs,
+               static_cast<double>(R_LightmapVScale()));
 }
 
 void list_f()
@@ -4560,6 +4583,7 @@ void registerCommands()
     Cmd_AddCommand("vr_brush_delete", delete_f);
     Cmd_AddCommand("vr_brush_duplicate", duplicate_f);
     Cmd_AddCommand("vr_brush_list", list_f);
+    Cmd_AddCommand("vr_brush_grow", grow_f);
     Cmd_AddCommand("vr_brush_groups", groups_f);
     Cmd_AddCommand("vr_brush_text", text_f);
     Cmd_AddCommand("vr_brush_textures", textures_f);
@@ -4728,7 +4752,9 @@ extern "C" int VR_RuntimeBrushSlots(void)
     {
         need = registry.slotUsed[i] ? static_cast<int>(i) + 1 : need;
     }
-    const int start = za::max(static_cast<int>(qvr::vr_brush_slots_start.value), (need + 63) / 64 * 64);
+    // (perfnight_quest: with the destructible world on, vr_brush_slots_start_carving: its first growths out of play)
+    const float first = qvr::geomod::enabled() ? qvr::vr_brush_slots_start_carving.value : qvr::vr_brush_slots_start.value;
+    const int start = za::max(static_cast<int>(first), (need + 63) / 64 * 64);
     return za::min(start, maxSlots());
 }
 
@@ -4737,20 +4763,11 @@ extern "C" int VR_RuntimeBrushSlotsMax(void)
     return qvr::brushes::maxSlots();
 }
 
-extern "C" void VR_RuntimeBrushesUpload(void)
+extern "C" void VR_RuntimeBrushGroupsMoved(void)
 {
-    // The map's buffers made again: every brush's slot written again (its model not drawn until then).
-    for (auto& e : qvr::brushes::registry.entries)
-    {
-        if (e && e->model)
-        {
-            for (int i = 0; i <= TEXTYPE_COUNT; i++)
-            {
-                e->model->texofs[i] = 0;
-            }
-        }
-    }
-    for (auto& g : qvr::brushes::registry.groups) // (geomodcap2: the groups' commands written again with them)
+    // The groups' commands' room made again (a load's, a rebuild's, brushgrow's growth in place): every group's
+    // commands written again (not drawn until then: syncGroups), the runs they had forgotten.
+    for (auto& g : qvr::brushes::registry.groups)
     {
         if (g)
         {
@@ -4767,6 +4784,22 @@ extern "C" void VR_RuntimeBrushesUpload(void)
         }
     }
     qvr::brushes::registry.freedRuns.clear();
+}
+
+extern "C" void VR_RuntimeBrushesUpload(void)
+{
+    // The map's buffers made again: every brush's slot written again (its model not drawn until then).
+    for (auto& e : qvr::brushes::registry.entries)
+    {
+        if (e && e->model)
+        {
+            for (int i = 0; i <= TEXTYPE_COUNT; i++)
+            {
+                e->model->texofs[i] = 0;
+            }
+        }
+    }
+    VR_RuntimeBrushGroupsMoved(); // (geomodcap2: the groups' commands written again with them)
     qvr::brushes::registry.uploadAll    = true;
     qvr::brushes::registry.reserveWorld = cl.worldmodel;
     qvr::geomodwater::reupload(); // (the floods' surfaces' slots: vr_geomod_water.cpp)

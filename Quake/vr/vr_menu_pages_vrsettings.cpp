@@ -14,6 +14,7 @@
 #include "vr_temporal.hpp"   // (the Antialiasing rows dimmed: msaaRowsOff)
 #include "vr_main.hpp"       // (vrActive: msaaRowsOff, flatDlssOn)
 #include "vr_amb_shafts.hpp" // (the Light Shafts row greyed where not allowed: ambshafts::allowed)
+#include "vr_gfxpresets.hpp" // (vrstart's Graphics panel: the presets' buttons)
 #include "vr_menu_internal.hpp"
 #include "vr_cvars.hpp"
 #include "vr_api.h" // (VR_Android: the Scaling page's foveation rows)
