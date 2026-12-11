@@ -2306,3 +2306,40 @@ committed at frame start; the cost per carve measured.
   mp_geomod passed, geomodsoak 2/2, xplat_hash_check 6/0 against origin/next's build (and 6/0 against 0421c34e96
   before the merge). The PC blue-screened at 02:22 mid-work and zeroed three uncommitted files: made again from HEAD
   and the edits.
+
+## questnight: the carved world on the Quest 3 -- the pieces' draw calls make it GPU-bound (branch agent/questnight, 2026-12-11)
+
+Release APK of origin/next 14a5063c6c (+ test aids), vr_geomod 1, headset worn-equivalent (prox_close), e1m1.
+Interrupted by the PC's blue screen (02:22) and, from 03:23, by the Guardian dialog over the app (the room's tracking:
+a launch then never gets a frame); budget, vrstart, his save, floods and Steam Audio were not measured.
+
+| e1m1 | PC (ROUND28) | Quest 3 |
+|---|---|---|
+| clean frame | 1.3-1.9 ms | period 13.86 ms (72 Hz), CPU 5.6 ms, GPU 6.7-9.2 ms, 138 draw calls |
+| after 30 blasts (`capfill 30`: 22 boxes, 421 brushes) | steady +21% GPU | **2415 draw calls, GPU 44 ms, 22 fps**, never recovers |
+| ... `r_drawentities 0` / `r_drawworld 0` / `r_fullbright 1` / `r_novis 1` | | GPU 5.2 / 39.5 / 45.0 / 45.9 ms |
+| rockets, no carve (`vr_geomod 0`, 60 rockets) | | 70 fps, GPU 7.3 -> 6.0 ms; worst carve-step frame 8.5 ms (classify) |
+| 60-rocket soak (geomodsoak's) | worst carve frame 7.7 ms, 99th +9-15 ms | 22 fps from the 5th second, 15 min later still (soak never settled) |
+| `capfill 30` in one frame | | 396 ms (worst blast 116 ms); next frames 472 ms (promote/light 92, cut/create/upload 62) and 127 ms (upload 23, light 21) |
+| reserve growth (256 -> 512 -> 1024 slots) | 15-65 ms each | 106 ms, 55 ms |
+| brushes' memory at 1024 slots | 39 MB at 1024 | 24.1 MB slots (24640 B each) + 18 MB lightmap; budget 96 MB = 4085 slots; system free 2.1-2.7 GB |
+
+- **Cause (Quest-only):** each runtime brush's call is drawn alone. The bound path's array merge needs the command's
+  capacity (`gl_bmodel_cmdcap`), which r_brush.c (GL_BuildBModelMarkBuffers) fills only below
+  `brush_reserve.firstcmd`: the reserve's slot and group commands stay 0, so every piece's texture is one draw
+  (PC under `-glescompat`: 1078 calls "alone" after the same carve). An Adreno tiler pays per draw and per bin: 2300
+  draws are ~35 ms of GPU. The gathers' compute is not it (PC `-glescompat`, the same ES path: 0 of 4 flushes with
+  the gather, `vr_world_texarrays_report`'s new count; the Quest's own count was cut off by the Guardian).
+- **Not fixed here** (group draw is geomoddraw's today): the reserve's commands need their capacity and each runtime
+  vertex its command (`vertcmd`, the merge's CmdCall) written when a slot or group is written (r_brush_runtime.c
+  R_RuntimeBrushWrite / R_RuntimeGroupCommands), so the pieces merge per texture set like the world's faces.
+- **Budget:** `vr_brush_budget_mb` left at 96 on the Quest: the draw calls make the carved world unplayable long
+  before memory matters (421 brushes); the 300-rocket runs need the fix first. Growths cost 55-106 ms on the Quest:
+  a bigger `vr_brush_slots_start` there (1024: 24 MB) would take the first two out of play.
+- **Test aids:** the soak prints the frame period (clean and steady) and the frames over 13.9 ms, and `soakcheck
+  <label> <budget> <steady> [settle s]` stops waiting for quiet carve work that long past the last rocket;
+  `vr_world_texarrays_report` counts the flushes that ran the gather's compute and why.
+- **Headset:** his APK (md5 4c7d22cd), data (1184 files) and cache back; his three e1m1 autosaves rewritten by the
+  launches put back from the backup (md5-equal, 1081 save/config files); the app's own log rotation replaced five old
+  log folders (2026-12-10) with this night's. Parked: `/data/local/tmp/questnight_parked`. Scripts:
+  `scratch/qn_*.sh` (qn_session: prox_close / automation_disable round every run).
