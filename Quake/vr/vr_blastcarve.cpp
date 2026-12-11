@@ -326,8 +326,30 @@ void pickTexture(const Plan& p, char (&out)[16])
     {
         return false;
     }
-    const double vc = shapeOf(c, nullptr);
-    return glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 0.5;
+    // geomodslot: every corner of the one a corner of A or B (two of a small carve's slivers round its hole, their
+    // union not convex, made one whose planes met past them: a spike into the hole), and the volumes the same -- the
+    // slack relative, and a hair (it was half a unit cubed, more than such slivers hold).
+    za::Vector<glm::dvec3> cc;
+    const double           vc       = shapeOf(c, &cc);
+    const auto             isCorner = [](const glm::dvec3& p, const za::Vector<glm::dvec3>& pts)
+    {
+        for (const glm::dvec3& q : pts)
+        {
+            if (glm::length(p - q) <= 0.02)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    for (const glm::dvec3& p : cc)
+    {
+        if (!isCorner(p, ca) && !isCorner(p, cb))
+        {
+            return false;
+        }
+    }
+    return glm::abs(vc - (va + vb)) <= 1e-3 * (va + vb) + 1e-3;
 }
 
 } // namespace

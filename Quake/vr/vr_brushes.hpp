@@ -41,6 +41,10 @@ constexpr const char* className   = "func_qvr_brush";
 constexpr const char* modelPrefix = "*qvrbrush/"; // + the id
 constexpr const char* groupPrefix = "*qvrgroup/"; // + the group's index + 1 (geomodcap2: a cell's world pieces)
 constexpr int         maxFaces    = 16;           // a brush's planes (its lightmap strip has a texel each)
+// A brush thinner than this on an axis is a sliver, of no volume (bounds, invalid). geomodslot: it was a unit, and a
+// small carve's pieces round its hole thinner than that were dropped -- the wall's face gone in a slot the hole's width
+// up and down it (the drill's bores); the pieces are made down to this (the world's own slivers' measure, geomod).
+constexpr double minExtent = 1.0 / 32.0;
 
 // One plane of a convex brush: its outward normal and distance (dot(p, normal) <= dist inside), world space; the
 // texture by name (one of the map's), and its alignment as a Valve 220 .map writes it: the texture's s and t axes
@@ -114,7 +118,7 @@ void forEachPolygon(const Brush& b, za::FunctionRef<void(int face, const glm::dv
 [[nodiscard]] bool axial(const Brush& b);
 // A face's Valve axes as Quake's default for its plane (the world's axis nearest its normal), offsets 0, scale 1.
 void defaultAlignment(Face& f);
-// Its polyhedron's bounds; false if it has no volume (fewer than four faces with area, or a side under a unit).
+// Its polyhedron's bounds; false if it has no volume (fewer than four faces with area, or a side under minExtent).
 [[nodiscard]] bool bounds(const Brush& b, glm::dvec3& lo, glm::dvec3& hi);
 // Null if it is a brush that can be made, else why not.
 [[nodiscard]] const char* invalid(const Brush& b);
