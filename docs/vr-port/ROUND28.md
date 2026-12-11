@@ -4337,3 +4337,32 @@ make it much faster. The review, the per-stage costs, the ranked list of what is
   crashed the same way at a run's last map change; after both: 20/20 rounds in five runs, geomodsave 37/0 ten times,
   no crash file. (The lightfixtures "main thread <= 0.5 ms" checks failed in some of those runs with other games
   running on the PC: the world relight's own worst frame 0.88 ms; timings there are not judged.)
+
+## lmcolour: carved pieces lit by 3 or 4 light styles drawn as rainbow squares (branch agent/lmcolour, 2026-12-11)
+
+His report: after he destroyed geometry near start's door, coloured squares appeared on the textures and the lighting
+looked wrong (scratch/bug_lmcolour_1211.webp in the kit: blue/green/orange walls, tiles of one hue each, bright
+pink/white crater insides).
+
+Cause: a lightmap layout mismatch in the carved pieces' slots, older than today's merges. Ironwail's world shader reads
+a face of 1 or 2 light styles as each style's RGB side by side, and a face of 3 or 4 styles as three taps: red, green
+and blue, with one style per byte (`GL_FillSurfaceLightmap`; the shader's `dot(in_styles, lm0..2)`). The brush bake
+(`vr_brushlight.cpp` luxels and seed, `vr_brushbake.cpp`'s compiled copy) always writes each style's RGB side by side,
+and `R_RuntimeBrushLightmap` uploaded that as it was. A piece with 3+ styles therefore drew style 0's red, green and
+blue as the red of styles 0, 1 and 2, and so on. The result was rainbow luxels, overbright wherever a flicker style
+was high. Start's hall past the arched door (x -150..90, y 2186..2550) alternates style 1 and 6 lights, so almost
+every piece there has 3 styles (1213 of 2858 maps after sixteen rockets). Pieces elsewhere usually have 1-2 styles,
+which is why it showed up only in some places. The world's own relight (`vr_worldrelight.cpp`) was not involved: it
+fills through `GL_FillSurfaceLightmap`.
+
+Fix: the bake's own layout is kept (the fade, the no-op rebake compare and `vr_brush_light` read it per style), and
+converted only where a slot is written. The canonical helpers are `brushlight::drawnTexels` / `drawnDiffers` /
+`drawnStyle` (`vr_brushlight.cpp`). `drawnLight()` in `vr_brushes.cpp` applies them at all three
+`R_RuntimeBrushLightmap` calls (the slot write, the fade's end, each fade step). A rect with no 3+ style map is passed
+through as it was. `vr_brush_light`'s "texels differ" now compares against the drawn layout.
+
+Test: `vr_geomod_test slotlight [min3]` reads every settled piece's slot back from the lightmap's copy as the shader
+reads it, and compares every luxel's every style with the bake. geomodrender_test.sh has a new "styles" case: six
+rockets into start's hall, then `slotlight 20`. With the conversion bypassed, 556 maps were drawn otherwise and the
+case fails. With the fix, 0 are drawn otherwise. Before/after (lit and r_lightmap 1, same view):
+`scratch/lmcolour_eye.png` in the worktree.
