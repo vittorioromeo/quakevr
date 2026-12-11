@@ -33,12 +33,15 @@ check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error"
 # carvefast3: the sweep on vrstart (where the brushes' fill and the pieces on the world's surfaces read light the
 # relight changed after their bake)
 S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;vr_geomod_rubble 0;r_particles 0;map vrstart;wait15;god;notarget"
-S="$S;vr_geomodx_test find;wait30;vr_geomodx_test sweep 0 40 6;vr_geomodx_test perfcheck same 99;$T same"
+# carvefast4: ... and each group's model a commit takes from the pool the same as merged at the commit (ahead)
+S="$S;vr_geomodx_test find;wait30;vr_geomodx_test ahead on;vr_geomodx_test sweep 0 40 6"
+S="$S;vr_geomodx_test perfcheck same 99;vr_geomodx_test ahead;$T same"
 S="$S;echo worldrelight: done;toggleconsole;quit"
-log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: sweep|Host_Error" -Clean \
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: (sweep|ahead)|^geomodx_ahead|Host_Error" -Clean \
 	-QuitOn "worldrelight: done|^Host_Error:" -Timeout 400 2>&1 | tr -d '\r')
-echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|FAIL"
+echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|^geomodx: ahead\|FAIL"
 expect_verdict "$log" "worldrelight_same" "a sweep of vrstart: every brush's light as a full rebake gives it"
+expect_verdict "$log" "geomodx_ahead" "the groups' models merged ahead: taken, and the same as merged at the commit"
 check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error (vrstart)"
 verdict
 exit $fail

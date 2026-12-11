@@ -248,6 +248,17 @@ struct Group
     za::Vector<int>      partOrder; // brush ids
 };
 
+// carvefast4: a group's model as a swap's commit will leave it, merged ahead on the job pool (mergeBody): its cell,
+// the parts foreseen in their order (the group's members less the swap's removes, then its made pieces: remakeGroup
+// takes the model only if its parts are exactly these), the model less its surfaces, and what mergeSurfaces needs.
+struct GroupAhead
+{
+    glm::ivec3               cell{0};
+    za::Vector<const Built*> parts;
+    za::UniquePtr<Built>     built;
+    MergeLinks               links;
+};
+
 // A run of the groups' commands let go (taken again slotRest frames later: the frames in flight may draw from it).
 struct CmdRun
 {
@@ -323,6 +334,12 @@ struct Registry
     // (an entry given an edict marks it; a name the entry no longer holds is found stale at the lookup)
     za::Vector<int> byEdict;
     bool            byEdictStale{true};
+    // carvefast4: the swaps whose groups are being merged on the pool (waited for before any Built is freed:
+    // aheadWait), the one being committed (remakeGroup takes its models), the counts, and a test's check
+    za::Vector<GroupsAhead*> aheadRunning;
+    GroupsAhead*             aheadReady{nullptr};
+    AheadStats               aheadStats;
+    bool                     aheadChecking{false};
 };
 Registry registry;
 
@@ -377,6 +394,34 @@ mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
     d.resize(n);
     brushlight::drawnTexels(maps, light, d.data());
     return d.data();
+}
+
+} // namespace
+
+namespace detail
+{
+struct GroupsAhead
+{
+    za::Vector<GroupAhead> items;
+    jobs::Future<void>     job;
+};
+} // namespace detail
+
+namespace
+{
+
+// carvefast4: the pool's merges of groups ahead waited for (they read the brushes' models: before one is freed or made
+// again, as brushlight::sync for the bake). Nothing running: nothing.
+void aheadWait()
+{
+    for (GroupsAhead* a : registry.aheadRunning)
+    {
+        if (a->job.valid())
+        {
+            a->job.wait();
+        }
+    }
+    registry.aheadRunning.clear();
 }
 
 void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
@@ -753,6 +798,7 @@ void rebakeNear(const Entry* e, const glm::vec3& lo, const glm::vec3& hi)
 void rebuild(Entry& e, bool empty, bool texturesOnly = false)
 {
     brushlight::sync(); // (the bake on the pool reads the brushes' models: stopped first)
+    aheadWait();        // (carvefast4: ... and a swap's groups being merged there)
     glm::vec3 oldLo{1.f}, oldHi{0.f};
     if (e.built && !e.built->surfaces.empty())
     {
@@ -1271,6 +1317,92 @@ void buildPartTree(Group& g)
     buildPartNode(g, lo, hi, 0, 0, static_cast<int>(g.partOrder.size()));
 }
 
+// carvefast4: whether two models are the same (a merge ahead against the plain one: the check's).
+[[nodiscard]] bool sameBuilt(const Built& a, const Built& b)
+{
+    const auto same = [](const auto& x, const auto& y)
+    { return x.size() == y.size() && (x.empty() || !ZA_MEMCMP(x.data(), y.data(), x.size() * sizeof(x[0]))); };
+    if (!same(a.planes, b.planes) || !same(a.clipnodes[0], b.clipnodes[0]) || !same(a.clipnodes[1], b.clipnodes[1]) ||
+        !same(a.clipnodes[2], b.clipnodes[2]) || !same(a.vertexes, b.vertexes) || !same(a.edges, b.edges) ||
+        !same(a.surfedges, b.surfedges) || !same(a.surfaceFace, b.surfaceFace) || !same(a.textures, b.textures) ||
+        !same(a.partTextures, b.partTextures) || !same(a.used, b.used) || a.texinfo.size() != b.texinfo.size() ||
+        a.surfaces.size() != b.surfaces.size() || a.nodes.size() != b.nodes.size() || a.mins != b.mins ||
+        a.maxs != b.maxs || a.origin != b.origin || a.worldSpace != b.worldSpace)
+    {
+        return false;
+    }
+    for (za::SizeT i = 0; i < a.texinfo.size(); i++)
+    {
+        const mtexinfo_t &x = a.texinfo[i], &y = b.texinfo[i];
+        if (ZA_MEMCMP(x.vecs, y.vecs, sizeof(x.vecs)) || x.texnum != y.texnum || x.flags != y.flags)
+        {
+            return false;
+        }
+    }
+    for (za::SizeT i = 0; i < a.surfaces.size(); i++)
+    {
+        msurface_t x = a.surfaces[i], y = b.surfaces[i];
+        if (x.plane - a.planes.data() != y.plane - b.planes.data() ||
+            x.texinfo - a.texinfo.data() != y.texinfo - b.texinfo.data())
+        {
+            return false;
+        }
+        x.plane = y.plane = nullptr;
+        x.texinfo = y.texinfo = nullptr;
+        if (ZA_MEMCMP(&x, &y, sizeof(x)))
+        {
+            return false;
+        }
+    }
+    for (int i = 0; i < 2; i++)
+    {
+        if (a.leafs[i].contents != b.leafs[i].contents ||
+            ZA_MEMCMP(a.leafs[i].minmaxs, b.leafs[i].minmaxs, sizeof(a.leafs[i].minmaxs)))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// carvefast4: the model of the group of `cell` made ahead by the swap being committed, if its parts were foreseen
+// (the same models in the same order: merge's input); its surfaces set now. Null: none (merged the plain way).
+[[nodiscard]] za::UniquePtr<Built> aheadTake(const glm::ivec3& cell, const za::Vector<const Built*>& parts)
+{
+    if (!registry.aheadReady)
+    {
+        return nullptr;
+    }
+    for (GroupAhead& it : registry.aheadReady->items)
+    {
+        if (it.cell != cell || !it.built)
+        {
+            continue;
+        }
+        bool same = it.parts.size() == parts.size();
+        for (za::SizeT i = 0; same && i < parts.size(); i++)
+        {
+            same = it.parts[i] == parts[i];
+        }
+        if (!same)
+        {
+            break;
+        }
+        mergeSurfaces(parts, *it.built, it.links);
+        ++registry.aheadStats.used;
+        if (registry.aheadChecking)
+        {
+            Built plain;
+            merge(parts, plain);
+            ++registry.aheadStats.checked;
+            registry.aheadStats.differed += sameBuilt(*it.built, plain) ? 0 : 1;
+        }
+        return ZA_MOVE(it.built);
+    }
+    ++registry.aheadStats.missed;
+    return nullptr;
+}
+
 // Group `k`'s model made again from its shown members (none left: the group, its entity and its run let go).
 void remakeGroup(int k)
 {
@@ -1310,8 +1442,12 @@ void remakeGroup(int k)
         }
     }
     buildPartTree(g);
-    auto built = za::makeUnique<Built>();
-    merge(parts, *built);
+    za::UniquePtr<Built> built = aheadTake(g.cell, parts); // (carvefast4: the swap's, merged on the pool)
+    if (!built)
+    {
+        built = za::makeUnique<Built>();
+        merge(parts, *built);
+    }
     g.retired  = ZA_MOVE(g.built);
     g.built    = ZA_MOVE(built);
     g.revision = ++registry.revisions;
@@ -3315,7 +3451,16 @@ int install(za::UniquePtr<Entry> ep)
         brushlight::queue(id, e.lightSerial, bakeScratch.faces, e.maps);
     }
     recordUndo(UndoStep::Kind::Made, id, nullptr);
-    nav::addBrushObstacle(e.brush);
+    // (carvefast4: a world piece's bounds from its model, built in world space from the same polygons: not built again)
+    const bool bounded = e.built->worldSpace && !e.built->surfaces.empty();
+    if (bounded && registry.aheadChecking) // (a test's: the same numbers as worked out from its faces)
+    {
+        glm::dvec3 lo{}, hi{};
+        const bool same = bounds(e.brush, lo, hi) && glm::vec3{lo} == e.built->mins && glm::vec3{hi} == e.built->maxs;
+        ++registry.aheadStats.bounds;
+        registry.aheadStats.boundsDiffered += same ? 0 : 1;
+    }
+    nav::addBrushObstacle(e.brush, bounded ? &e.built->mins : nullptr, bounded ? &e.built->maxs : nullptr);
     if (journal)
     {
         journal->made.pushBack(e.brush);
@@ -3387,8 +3532,148 @@ Prebuilt prebuild(const Brush& b, const TextureTable& t)
     return p;
 }
 
+namespace
+{
+// carvefast4: the swap's groups ahead let go (its job waited for first: it reads the staged pieces' models).
+void aheadDrop(Swap& s)
+{
+    if (s.ahead)
+    {
+        if (s.ahead->job.valid())
+        {
+            s.ahead->job.wait();
+        }
+        for (za::SizeT i = 0; i < registry.aheadRunning.size(); i++)
+        {
+            if (registry.aheadRunning[i] == s.ahead)
+            {
+                registry.aheadRunning.erase(registry.aheadRunning.begin() + i);
+                break;
+            }
+        }
+        const za::UniquePtr<GroupsAhead> gone{s.ahead};
+        s.ahead = nullptr;
+    }
+    s.aheadTried = false;
+}
+
+// carvefast4: the groups the swap's commit will change, as it will leave them (every made piece staged: its removes
+// taken out of their groups, its pieces put into their cells' in order, as remove's leaveGroup and install's joinGroup
+// will), their models merged on the pool from now. A piece not staged, or no group changed: none.
+void aheadStart(Swap& s)
+{
+    if (registry.batch > 0 || s.keys.size() != s.made.size())
+    {
+        return;
+    }
+    struct Sim
+    {
+        int                      group{-1}; // (-1: a group the commit makes, of `cell`)
+        glm::ivec3               cell{0};
+        za::Vector<const Entry*> members;
+    };
+    za::Vector<Sim> sims;
+    const auto      simOf = [&](int k, const glm::ivec3& cell) -> Sim&
+    {
+        for (Sim& m : sims)
+        {
+            if (k >= 0 ? m.group == k : m.group < 0 && m.cell == cell)
+            {
+                return m;
+            }
+        }
+        Sim m;
+        m.group = k;
+        m.cell  = cell;
+        if (const Group* g = groupAt(k))
+        {
+            m.cell = g->cell;
+            for (const int id : g->members)
+            {
+                m.members.pushBack(entryOf(id));
+            }
+        }
+        sims.pushBack(ZA_MOVE(m));
+        return sims.back();
+    };
+    for (const int id : s.remove)
+    {
+        const Entry* e = entryOf(id);
+        if (!e || !groupAt(e->group))
+        {
+            continue;
+        }
+        Sim& m = simOf(e->group, glm::ivec3{0});
+        for (za::SizeT i = 0; i < m.members.size(); i++)
+        {
+            if (m.members[i] == e)
+            {
+                m.members.erase(m.members.begin() + i);
+                break;
+            }
+        }
+    }
+    for (const za::U32 key : s.keys)
+    {
+        const Entry* e = key ? stagedOf(key) : nullptr;
+        if (!e || !e->built)
+        {
+            return; // (made the plain way: its model is not made yet)
+        }
+        if (!groupable(e->brush))
+        {
+            continue;
+        }
+        const glm::ivec3 cell = !e->built->surfaces.empty() ? cellOf(*e->built) : glm::ivec3{0};
+        int              k    = -1;
+        for (za::SizeT i = 0; i < registry.groups.size() && k < 0; i++)
+        {
+            if (registry.groups[i] && registry.groups[i]->cell == cell)
+            {
+                k = static_cast<int>(i);
+            }
+        }
+        simOf(k, cell).members.pushBack(e);
+    }
+    za::UniquePtr<GroupsAhead> a = za::makeUnique<GroupsAhead>();
+    for (const Sim& m : sims)
+    {
+        GroupAhead it;
+        it.cell = m.cell;
+        for (const Entry* e : m.members)
+        {
+            if (e && e->built && (e->staged || !e->hidden) && !e->built->surfaces.empty())
+            {
+                it.parts.pushBack(e->built.get());
+            }
+        }
+        if (!it.parts.empty())
+        {
+            a->items.pushBack(ZA_MOVE(it));
+        }
+    }
+    if (a->items.empty())
+    {
+        return;
+    }
+    s.ahead        = a.release();
+    GroupsAhead* w = s.ahead;
+    registry.aheadRunning.pushBack(w);
+    w->job = jobs::async([w]
+    {
+        const carveperf::PoolScope poolTime{carveperf::Pool::Group};
+        for (GroupAhead& it : w->items)
+        {
+            it.built = za::makeUnique<Built>();
+            mergeBody(it.parts, *it.built, it.links);
+        }
+    });
+}
+} // namespace
+
 void swapDrop(Swap& s)
 {
+    aheadDrop(s);
     for (const za::U32 key : s.keys)
     {
         if (key)
@@ -3468,18 +3753,25 @@ bool swapPrepare(Swap& s, double budgetMs)
             return false;
         }
     }
+    if (!s.aheadTried)
+    {
+        s.aheadTried = true;
+        aheadStart(s); // (carvefast4: its groups' models merged on the pool from here)
+    }
     bool done = true;
     for (const za::U32 key : s.keys)
     {
         const Entry* e = key ? stagedOf(key) : nullptr;
         done           = done && (!e || e->slot < 0 || e->uploaded == e->revision);
     }
+    // (a save's flush, or no frames drawn to write them: now; a second at 72 Hz at most, then now)
+    const bool now = budgetMs >= 1e9 || !drawing();
     if (done)
     {
-        return true;
+        // (carvefast4: ... and its groups merged: a frame more at most in practice, the merge began frames ago)
+        return now || !s.ahead || !s.ahead->job.valid() || s.ahead->job.ready();
     }
-    // (a save's flush, or no frames drawn to write them: now; a second at 72 Hz at most, then now)
-    if (budgetMs >= 1e9 || !drawing())
+    if (now)
     {
         settle();
         return true;
@@ -3507,10 +3799,37 @@ bool swapPrepare(Swap& s, double budgetMs)
     return false;
 }
 
+namespace
+{
+// carvefast4: a commit's hold on its swap's groups ahead: the job waited for, the models offered to remakeGroup while
+// the commit's batch ends (fresh only: no brush changed since they were foreseen), then let go.
+struct AheadUse
+{
+    za::UniquePtr<GroupsAhead> ahead;
+    AheadUse(Swap& s, bool fresh)
+    {
+        aheadWait();
+        ahead   = za::UniquePtr<GroupsAhead>{s.ahead};
+        s.ahead = nullptr;
+        if (ahead && fresh && registry.batch == 0)
+        {
+            registry.aheadReady = ahead.get();
+        }
+    }
+    ~AheadUse()
+    {
+        registry.aheadReady = nullptr;
+    }
+    AheadUse(const AheadUse&)            = delete;
+    AheadUse& operator=(const AheadUse&) = delete;
+};
+} // namespace
+
 int swapCommit(Swap& s)
 {
-    const GroupBatch batch; // (geomodcap2: the groups its removes and makes touch made again once, at its end)
     const bool       fresh = s.serial == editSerial() && !s.ids.empty();
+    const AheadUse   use{s, fresh}; // (carvefast4: declared first: let go after the batch's end)
+    const GroupBatch batch;         // (geomodcap2: the groups its removes and makes touch made again once, at its end)
     for (const int id : s.remove)
     {
         (void)remove(id);
@@ -3533,6 +3852,17 @@ int swapCommit(Swap& s)
     }
     swapDrop(s); // (any left staged: a stale swap's)
     return made;
+}
+
+AheadStats aheadStats()
+{
+    return registry.aheadStats;
+}
+
+void aheadCheck(bool on)
+{
+    registry.aheadChecking = on;
+    registry.aheadStats    = AheadStats{};
 }
 
 const Brush* find(int id)
@@ -4592,6 +4922,7 @@ bool traceLine(const glm::vec3& start, const glm::vec3& end, glm::vec3& where, g
 void reset()
 {
     brushlight::sync(); // (the bake on the pool reads the registry)
+    aheadWait();        // (carvefast4: ... and a swap's groups being merged there: the staged pieces' models)
     dropLayouts();      // (the layouts on the pool read the map's lights, cleared below)
     registry.staged.clear();
     registry.stagedKeys.clear();

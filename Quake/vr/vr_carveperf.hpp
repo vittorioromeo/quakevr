@@ -61,6 +61,7 @@ enum class Pool : za::U8
     Relight, // vr_worldrelight.cpp work
     Hull,    // vr_hull.cpp makeCarved
     Box3d,   // vr_box3d_carve.cpp's chunks
+    Group,   // carvefast4: a swap's groups' models merged ahead (vr_brushes.cpp aheadStart)
     Count
 };
 

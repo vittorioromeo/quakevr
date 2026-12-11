@@ -99,7 +99,9 @@ void countFrame();
 // for a brush with no usable footprint, and until a class's mesh is up (the marks are seeded when it is). A carved
 // world's piece (vr_geomod.hpp) is no obstacle: the tiles it reaches are flagged and rebuilt from the carved world, its
 // pieces as real geometry (geomodnav, NAVMESH.md 26).
-void addBrushObstacle(const brushes::Brush& b);
+// carvefast4: `lo`, `hi`: its bounds when the caller has them (a world piece's model built in world space holds the
+// very numbers: brushes' install, hundreds a commit), null: worked out here from its faces.
+void addBrushObstacle(const brushes::Brush& b, const glm::vec3* lo = nullptr, const glm::vec3* hi = nullptr);
 void removeBrushObstacle(int id);
 
 // The view's debug draws (vr_nav_debug): the navmesh round `view`, and with 2 the monsters' paths.

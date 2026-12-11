@@ -813,20 +813,24 @@ int splits(const za::Vector<const Built*>& parts,
 }
 } // namespace
 
-void merge(const za::Vector<const Built*>& parts, Built& out)
+void mergeBody(const za::Vector<const Built*>& parts, Built& out, MergeLinks& links)
 {
-    out                   = Built{};
-    out.worldSpace        = true;
-    out.leafs[0].contents = CONTENTS_SOLID;
-    out.leafs[1].contents = CONTENTS_EMPTY;
-    za::Vector<int> planeBase, planeOf, texinfoOf;
-    glm::vec3       mins{1e30f}, maxs{-1e30f};
+    out                        = Built{};
+    out.worldSpace             = true;
+    out.leafs[0].contents      = CONTENTS_SOLID;
+    out.leafs[1].contents      = CONTENTS_EMPTY;
+    links                      = MergeLinks{};
+    za::Vector<int>& planeBase = links.planeBase;
+    glm::vec3        mins{1e30f}, maxs{-1e30f};
+    za::SizeT        surfaces = 0;
     for (const Built* p : parts)
     {
         const int pb = static_cast<int>(out.planes.size()), vb = static_cast<int>(out.vertexes.size()),
                   eb = static_cast<int>(out.edges.size()), sb = static_cast<int>(out.surfedges.size()),
                   tb = static_cast<int>(out.texinfo.size()), xb = static_cast<int>(out.textures.size());
         planeBase.pushBack(pb);
+        links.surfedgeBase.pushBack(sb);
+        links.texinfoBase.pushBack(tb);
         out.partTextures.pushBack(xb);
         for (const mplane_t& pl : p->planes)
         {
@@ -855,13 +859,10 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
             ti.texnum += xb;
             out.texinfo.pushBack(ti);
         }
+        // (the surfaces themselves are mergeSurfaces': only how many, and their faces, here)
+        surfaces += p->surfaces.size();
         for (za::SizeT k = 0; k < p->surfaces.size(); k++)
         {
-            msurface_t s = p->surfaces[k];
-            s.firstedge += sb;
-            planeOf.pushBack(pb + static_cast<int>(s.plane - p->planes.data()));
-            texinfoOf.pushBack(tb + static_cast<int>(s.texinfo - p->texinfo.data()));
-            out.surfaces.pushBack(s);
             out.surfaceFace.pushBack(p->surfaceFace[k]);
         }
         if (!p->surfaces.empty())
@@ -870,13 +871,13 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
             maxs = glm::max(maxs, p->origin + p->maxs);
         }
     }
-    if (out.surfaces.empty())
+    if (surfaces == 0)
     {
         return;
     }
-    out.mins              = mins;
-    out.maxs              = maxs;
-    const qmodel_t* world = sv.worldmodel ? sv.worldmodel : cl.worldmodel;
+    out.surfaces.resize(surfaces);
+    out.mins = mins;
+    out.maxs = maxs;
     za::Vector<int> items;
     for (za::SizeT i = 0; i < parts.size(); i++)
     {
@@ -888,13 +889,8 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
     for (int h = 0; h < 1; h++)
     {
         za::Vector<glm::vec3> lo, hi;
-        glm::vec3             cmins{0.f}, cmaxs{0.f};
-        if (h > 0 && world)
-        {
-            cmins = geom::vec(world->hulls[h].clip_mins);
-            cmaxs = geom::vec(world->hulls[h].clip_maxs);
-        }
-        za::Vector<int> solid;
+        const glm::vec3       cmins{0.f}, cmaxs{0.f}; // (hull 0: a point; carvefast4: no world read, any thread)
+        za::Vector<int>       solid;
         for (za::SizeT i = 0; i < parts.size(); i++)
         {
             lo.pushBack(parts[i]->origin + parts[i]->mins - cmaxs - glm::vec3{1.f});
@@ -905,12 +901,6 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
             }
         }
         (void)splits(parts, planeBase, h, solid, lo, hi, out, 0);
-    }
-    // (the pointers last: the planes and texinfo arrays are whole now)
-    for (za::SizeT k = 0; k < out.surfaces.size(); k++)
-    {
-        out.surfaces[k].plane   = &out.planes[static_cast<za::SizeT>(planeOf[k])];
-        out.surfaces[k].texinfo = &out.texinfo[static_cast<za::SizeT>(texinfoOf[k])];
     }
     for (mleaf_t& l : out.leafs)
     {
@@ -924,6 +914,36 @@ void merge(const za::Vector<const Built*>& parts, Built& out)
             l.minmaxs[3 + i] = out.maxs[i];
         }
     }
+}
+
+void mergeSurfaces(const za::Vector<const Built*>& parts, Built& out, const MergeLinks& links)
+{
+    if (out.surfaces.empty())
+    {
+        return;
+    }
+    za::SizeT n = 0;
+    for (za::SizeT i = 0; i < parts.size(); i++)
+    {
+        const Built* p  = parts[i];
+        const int    pb = links.planeBase[i], sb = links.surfedgeBase[i], tb = links.texinfoBase[i];
+        for (const msurface_t& from : p->surfaces)
+        {
+            msurface_t s = from;
+            s.firstedge += sb;
+            // (the pointers: the planes and texinfo arrays are whole now)
+            s.plane   = &out.planes[static_cast<za::SizeT>(pb + static_cast<int>(from.plane - p->planes.data()))];
+            s.texinfo = &out.texinfo[static_cast<za::SizeT>(tb + static_cast<int>(from.texinfo - p->texinfo.data()))];
+            out.surfaces[n++] = s;
+        }
+    }
+}
+
+void merge(const za::Vector<const Built*>& parts, Built& out)
+{
+    MergeLinks links;
+    mergeBody(parts, out, links);
+    mergeSurfaces(parts, out, links);
 }
 
 // The empty model (a name whose brush is gone, or a save's: nothing solid, nothing drawn). Never freed.
