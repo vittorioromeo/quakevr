@@ -629,6 +629,7 @@ constexpr float agfAnchor = 64.f, agfReach = 128.f;
 }
 void agTimes(edict_t* g) // VR_AGP_Times
 {
+    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     float       tw, ts, th = 0.f, tr;
     const float act = AF(g, vr_ag_act);
     AG(vr_agp_th)   = 0.f;
@@ -934,6 +935,7 @@ void agBladeHand(edict_t* p, AgV fw, AgV edge) // VR_AGP_BladeHand
 
 void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 {
+    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const bool saw      = p->v.weapon == WID_CHAINSAW;
     AF(g, vr_ag_readyw) = agEase(AF(g, vr_ag_readyw), 0.7f, 3.f);
     AgV ready           = saw ? AgV{9.f, -7.f, 1.f} : AgV{10.f, -7.f, 4.f}; // VR_AGP_SAW_READY, VR_AGP_READY
@@ -1074,6 +1076,7 @@ void agMelee(edict_t* g, edict_t* p) // VR_AGP_Melee
 
 void agMeleeLeft(edict_t* g, edict_t* p) // VR_AGP_MeleeLeft
 {
+    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const float r       = agSmooth(AF(g, vr_agp_rdy));
     const AgV   carry   = agMirror({6.f, -9.f, 3.f});
     const AgV   carryFw = agMirror({0.95f, -0.1f, 0.15f});
@@ -1375,6 +1378,7 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
 
 void agPhase(edict_t* g) // VR_AGP_Phase
 {
+    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     agTimes(g);
     const float tw = AG(vr_agp_tw), ts = AG(vr_agp_ts), th = AG(vr_agp_th), tr = AG(vr_agp_tr);
     const float s      = agTime() - AF(g, vr_ag_act_at);
@@ -1416,6 +1420,7 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] bool agTorsoNow(edict_t* g) // VR_AGP_TorsoNow
 {
+    meleetell::focus(g); // (the A/B's answer is this humanoid's)
     const AgV zero{0.f, 0.f, 0.f};
     AGSET(vr_agp_tq, zero);
     AGSET(vr_agp_drawr, zero);

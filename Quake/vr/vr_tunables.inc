@@ -1143,6 +1143,7 @@ QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within 
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this
 QVR_TUNABLE(vr_agrunt_tell_plant, "1") // 1: its feet planted (no step, its stand frame held) from the end of the wind-up's motion to the end of the strike
 QVR_TUNABLE(vr_agrunt_tell_step, "5") // units it steps in over the wind-up's motion (one short committed step; before: about 1 a tenth of a second all the wind-up and 3 in the strike)
+QVR_TUNABLE(vr_agrunt_tell_ab_period, "3") // s between the A/B's synced swings (vr_agrunt_meleetell_ab)
 QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // the wind-up and hold times this on Easy
 QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // ... on Normal
 QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.9") // ... on Hard

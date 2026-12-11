@@ -3693,7 +3693,7 @@ hips, behind the real ones).
 ## meleetell: enemy melee swings you can read (branch agent/meleetell, 2026-12-11)
 
 From the melee audit's point 1 (MELEE_AUDIT_1211.md) and the player's follow-up ("the placement of the feet and the
-lower body in general, is the literal foundation of ALL melee combat"). Master toggle `vr_agrunt_meleetell` (default 1;
+lower body in general, is the literal foundation of ALL melee combat"). Master toggle `vr_agrunt_meleetell` (default 0 since the A/B follow-up: shipped off until he picks it;
 Gameplay > Combat beside Enemy Melee Speed, and Debug): 0 is the old swing exactly.
 
 **What changes (swings of the knights, death knights and armed grunts with a sword, axe or hammer; the chainsaw, punches,
@@ -3782,3 +3782,28 @@ peak median (max)):
   They call `meleetell::holdOld()` each frame, which gives the old swing for 0.3 s and lapses on its own in a batched
   game.
 - agrunt 71 (enforcer drops) and 78's "overhead vs your sword upright" fail with it off too: not this change.
+
+### meleetell A/B (follow-up: shipped OFF, compared side by side or in turn)
+
+- **Default off.** `vr_agrunt_meleetell` defaults to 0 (he wants to compare before it is on). Turn it on in Gameplay >
+  Combat "Readable Enemy Swings" (or Debug). Off is the old swing exactly (meleetell_test's OFF run, selftest).
+- **Per-humanoid A/B** without touching the cvar: `vr_agrunt_meleetell_ab` (Debug > Tests "Melee Tell A/B Mode"):
+  1 side by side (each armed humanoid OLD on the player's left, NEW on the right, decided once per humanoid when first
+  seen, cleared on a new map), 2 one after another (every humanoid OLD then NEW, by its act's start slot). The pose and
+  timing entry points (agTimes, agMelee, agMeleeLeft, agPhase, agTorsoNow and the game's VR_AGP_* twins, VR_AGP_Frame)
+  set `meleetell::focus(edict)`; `on()` answers for the focused humanoid. With the A/B on, the strike demo
+  (`vr_agrunt_strike_demo`, VR_AGP_Demo) is synced to slots of `vr_agrunt_tell_ab_period` (3 s, divided by Enemy Melee
+  Speed so a slowed swing still fits), directions in turn (overhead, diagonal, flat, rising; mode 2 each twice, OLD
+  then NEW); a missed slot is skipped, never swung out of step. Labels "OLD" (orange) / "NEW" (green) at each one's
+  feet, facing the player (text3d, flat and VR); `vr_meleeaudit_trail 1` trails every blade tip (rocket-trail dots,
+  spaced by speed).
+- **Scenes** (Debug > Tests "Melee Tell A/B: Side by Side" / "One After Another", or `vr_scenario`):
+  `meleetell_ab` (knight, death knight, axe grunt, hammer grunt; mirrored pairs, OLD left, NEW right) and
+  `meleetell_alt` (one of each in a row, all switching OLD/NEW together). God, notarget; they strike the air.
+  Slow motion: Debug "Enemy Melee Speed" (0.25x, 0.5x; the whole act, both sides alike).
+- **Rig Studio not extended.** The armed-swing preview there (class, direction, Play OLD/NEW/Alternate, slow-mo, tip
+  trail) would need a pose-driving path for a puppet without a server humanoid; not cheap. The scenes carry Alternate
+  (`meleetell_alt`), slow-mo (Enemy Melee Speed) and the tip trail instead.
+- Sheets (flat, a shot every 0.25 s for 3 s): `qvr-kit/scratch/meleetell_ab_side.png`, `meleetell_ab_alt.png`.
+- Tests: `vr_meleetell_selftest` gains 7 A/B checks (slots, kinds, a missed slot, off); meleetell_test 2/0.
+

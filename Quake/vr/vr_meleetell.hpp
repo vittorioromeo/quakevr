@@ -9,6 +9,9 @@
 
 #include <glm/vec3.hpp>
 
+struct edict_s;
+using edict_t = edict_s;
+
 namespace qvr::meleetell
 {
 // The weapon classes (the tunables' _sword, _axe, _hammer).
@@ -25,6 +28,15 @@ struct Keys
 // A test calibrated on the old swing (its timing and speed: test 78's held-early parry, 79's stale grip) calls this
 // each frame: the old swing for 0.3 s more (real time), lapsing on its own once the test stops calling.
 void holdOld();
+
+// The humanoid the pose or the act's timing now asks about (each entry point: agTimes, agMelee, VR_AGP_Times...): with
+// vr_agrunt_meleetell_ab on, on() answers for it (its A/B side or turn) instead of the cvar.
+void focus(const edict_t* e);
+// Its A/B state: -1 none (the cvar's), 0 OLD, 1 NEW (the labels).
+[[nodiscard]] int abState(int edictNum);
+// The strike demo synced for the A/B (VR_AGP_Demo): false when it is off. `next` its next swing's time (kept in
+// vr_ag_demo_next); `kind` the direction to swing now, or -1 not yet.
+[[nodiscard]] bool abDemo(float time, float& next, float& kind);
 
 // The four swing directions' keys (QC VR_AGP_SwingKeys: 0 overhead, 1 diagonal right to left, 2 flat right to left,
 // 3 rising left to right): the one table.

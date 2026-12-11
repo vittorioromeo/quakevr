@@ -506,6 +506,7 @@ float VR_AGP_Speed (Ent g_)
 // vr_armedgrunt_pose.qc:253
 void VR_AGP_Times (Ent g_)
 {
+	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Times);
 	float k, ternary, ternary_77502, ternary_77503, ternary_77504, ternary_77505, heavy, ternary_77507, ternary_77508,
@@ -1533,6 +1534,7 @@ glm::vec3 VR_AGP_PoleAim (glm::vec3 tl)
 // vr_armedgrunt_pose.qc:660
 void VR_AGP_Melee (Ent g_, Ent p)
 {
+	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Melee);
 	float saw, pole, ternary_77515, rk, two, s, pts, pu, pu1, pu2, dz, kind, tStrike, u, u1, u3, u2, span, t0;
@@ -1929,6 +1931,7 @@ void VR_AGP_Melee (Ent g_, Ent p)
 // vr_armedgrunt_pose.qc:848
 void VR_AGP_MeleeLeft (Ent g_, Ent p)
 {
+	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_MeleeLeft);
 	float t4 = F (87048); // (read before written on a path: the VM's slot)
@@ -3181,6 +3184,7 @@ void VR_AGP_WriteShorts (glm::vec3 v, float per)
 // vr_armedgrunt_pose.qc:1416
 void VR_AGP_Phase (Ent g_)
 {
+	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Phase);
 	float s, tS, punch, follow, ternary, h, ternary_77506, u, ternary_77508, ternary_77509, t0;
@@ -3285,6 +3289,7 @@ void VR_AGP_Phase (Ent g_)
 // vr_armedgrunt_pose.qc:1458
 float VR_AGP_TorsoNow (Ent g_)
 {
+	qvr::meleetell::focus (PROG_TO_EDICT (g_.ofs ())); // (the A/B's answer is this humanoid's)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_TorsoNow);
 	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, ternary, twist, ternary_77525, t0;
@@ -7363,6 +7368,7 @@ void VR_AGP_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGP_Frame);
+	qvr::meleetell::focus (PROG_TO_EDICT (G->self.ofs ())); // (the A/B's answer is this humanoid's)
 	float demo, s, sp, step, ternary, ternary_77504, keep, ternary_77506, ternary_77507, was, t1;
 	int t0;
 	glm::vec3 to;
@@ -7675,6 +7681,28 @@ void VR_AGP_Demo (Ent g_, float c)
 		return;
 	}
 	// if(g.vr_ag_demo_next <= 0 || g.vr_ag_demo_next > time + 4)
+	{
+		// (meleetell's A/B, vr_agrunt_meleetell_ab: every humanoid swings together, the directions in turn)
+		float next = E (g_)->vr_ag_demo_next, kind = -1.0f;
+		if (qvr::meleetell::abDemo (G->time, next, kind))
+		{
+			g_.set (&qfields::vr_ag_demo_next, next);
+			if (kind < 0.0f)
+			{
+				return;
+			}
+			const SelfScope selfScope (g_);
+			game::self ().set (&qfields::vr_ag_demo, 1.0f);
+			qc::VR_AGP_Attack ();
+			if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
+			{
+				game::self ().set (&qfields::vr_ag_act_kind, kind);
+			}
+			game::self ().set (&qfields::vr_ag_act_hit, 2.0f);
+			game::self ().set (&qfields::vr_ag_act_hitl, 1.0f);
+			return;
+		}
+	}
 	t0 = E (g_)->vr_ag_demo_next <= 0.0f;
 	if (!QI (t0))
 	{

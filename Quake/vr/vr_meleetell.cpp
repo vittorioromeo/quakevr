@@ -6,6 +6,10 @@
 #include "quakedef.h"
 #include "vr_weapon_ids.h"
 #include "vr_testkit.hpp"
+#include "vr_progs.hpp"
+#include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -123,11 +127,106 @@ constexpr float     unitM = 0.0381f;             // metres a unit
 namespace
 {
 double pinnedUntil = -1.0; // seat-shared: the server's swing (holdOld: realtime the old swing is held until)
+// The A/B comparison (vr_agrunt_meleetell_ab): each humanoid's side, by edict number (0 not yet seen, 1 OLD, 2 NEW).
+// seat-shared: the server's humanoids.
+constexpr int maxAb = 4096;
+signed char   abSide[maxAb]{}; // seat-shared: the server's humanoids
+double        abStamp  = -1.0; // seat-shared: sv.qcvm.time last seen (a new map clears the sides)
+int           focusEnt = -1;   // seat-shared: the humanoid the pose or timing now asks about (focus)
+
+[[nodiscard]] float abPeriod()
+{
+    // (slowed with the swings themselves: Enemy Melee Speed, so a slowed swing still fits in its slot)
+    return za::max(1.f, vr_agrunt_tell_ab_period.value) / za::clamp(vr_agrunt_melee_speed.value, 0.1f, 1.f);
+}
+
+// The A/B's answer for edict `n` (-1: no A/B, the cvar's; 0 OLD; 1 NEW).
+[[nodiscard]] int abFor(int n)
+{
+    const int mode = static_cast<int>(vr_agrunt_meleetell_ab.value);
+    if (mode <= 0 || !sv.active || n < 1 || n >= maxAb || n >= sv.qcvm.num_edicts)
+    {
+        return -1;
+    }
+    if (sv.qcvm.time < abStamp)
+    {
+        for (signed char& s : abSide)
+        {
+            s = 0;
+        }
+    }
+    abStamp = sv.qcvm.time;
+    if (mode == 2) // (one after another: every humanoid OLD then NEW, by its act's slot)
+    {
+        edict_t*    e    = EDICT_NUM(n);
+        const auto& f    = progs::fields();
+        const float act  = f.vr_ag_act >= 0 ? progs::fieldFloat(e, f.vr_ag_act) : 0.f;
+        const float at   = act != 0.f ? progs::fieldFloatOr(e, f.vr_ag_act_at, 0.f) : static_cast<float>(sv.qcvm.time);
+        const int   slot = static_cast<int>(at / abPeriod() + 0.001f);
+        return slot & 1;
+    }
+    if (abSide[n] == 0) // (side by side: OLD on the player's left, NEW on the right, as first seen)
+    {
+        const edict_t* pl = progs::localPlayer();
+        const edict_t* e  = EDICT_NUM(n);
+        if (!pl)
+        {
+            return -1;
+        }
+        const float     yaw = pl->v.v_angle[1] * (3.14159265f / 180.f);
+        const glm::vec3 left{-za::sin(yaw), za::cos(yaw), 0.f};
+        const glm::vec3 d{e->v.origin[0] - pl->v.origin[0], e->v.origin[1] - pl->v.origin[1], 0.f};
+        abSide[n] = glm::dot(d, left) > 0.f ? 1 : 2;
+    }
+    return abSide[n] == 2 ? 1 : 0;
+}
 } // namespace
+
+void focus(const edict_t* e)
+{
+    focusEnt = (e && sv.active) ? NUM_FOR_EDICT(const_cast<edict_t*>(e)) : -1;
+}
+
+int abState(int n)
+{
+    return abFor(n);
+}
+
+bool abDemo(float time, float& next, float& kind)
+{
+    if (vr_agrunt_meleetell_ab.value <= 0.f)
+    {
+        return false;
+    }
+    const float p    = abPeriod();
+    const float slot = za::floor(time / p + 0.001f);
+    // (not yet set, set for another period, or a slot missed while its humanoid still swung: the next slot, in step)
+    if (next <= 0.f || next > time + p + 1.f || time > next + 0.1f)
+    {
+        next = (slot + 1.f) * p;
+        kind = -1.f;
+        return true;
+    }
+    if (time < next)
+    {
+        kind = -1.f;
+        return true;
+    }
+    next = (slot + 1.f) * p;
+    // (the directions in turn: overhead, diagonal, flat, rising; one after another: each twice, OLD then NEW)
+    const int s = static_cast<int>(slot);
+    kind        = static_cast<float>((vr_agrunt_meleetell_ab.value >= 2.f ? s / 2 : s) & 3);
+    return true;
+}
 
 bool on()
 {
-    return vr_agrunt_meleetell.value != 0.f && !(realtime < pinnedUntil && realtime > pinnedUntil - 1.0);
+    if (realtime < pinnedUntil && realtime > pinnedUntil - 1.0)
+    {
+        return false;
+    }
+    const int ab = abFor(focusEnt);
+    return ab >= 0 ? ab == 1 : vr_agrunt_meleetell.value != 0.f;
 }
 
 void holdOld()
@@ -386,6 +485,29 @@ void selftest_f()
     Con_Printf("meleetell_selftest: sword wind-up %.3f s on Normal, %.3f s on Nightmare\n", twN, twX);
     Cvar_SetValueQuick(&skill, wasSkill);
     Cvar_SetValueQuick(&vr_agrunt_meleetell, wasOn);
+
+    // The A/B's synced demo (vr_agrunt_meleetell_ab): off, no say; on, every humanoid on the period's slots, the
+    // directions in turn (one after another: each twice), a missed slot skipped (never a swing out of step).
+    {
+        const float wasAb = vr_agrunt_meleetell_ab.value, wasSpeed = vr_agrunt_melee_speed.value;
+        const float p = vr_agrunt_tell_ab_period.value;
+        Cvar_SetValueQuick(&vr_agrunt_melee_speed, 1.f);
+        float next = 0.f, kind = 0.f;
+        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 0.f);
+        ck(!abDemo(p * 0.5f, next, kind), "ab off: the demo's own timing");
+        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 1.f);
+        ck(abDemo(p * 0.5f, next, kind) && kind < 0.f && za::fabs(next - p) < 0.01f, "ab: first swing at the next slot");
+        ck(abDemo(p * 0.9f, next, kind) && kind < 0.f, "ab: none before the slot");
+        ck(abDemo(p * 1.02f, next, kind) && kind == 1.f && za::fabs(next - 2.f * p) < 0.01f, "ab: slot 1 swings kind 1");
+        ck(abDemo(p * 2.f + 0.5f, next, kind) && kind < 0.f && za::fabs(next - 3.f * p) < 0.01f,
+           "ab: a missed slot skipped, in step");
+        ck(abDemo(p * 3.f + 0.01f, next, kind) && kind == 3.f, "ab: slot 3 swings kind 3");
+        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, 2.f);
+        next = 3.f * p;
+        ck(abDemo(p * 3.f + 0.01f, next, kind) && kind == 1.f, "ab one after another: slots 2, 3 the same kind");
+        Cvar_SetValueQuick(&vr_agrunt_meleetell_ab, wasAb);
+        Cvar_SetValueQuick(&vr_agrunt_melee_speed, wasSpeed);
+    }
     ck.t.verdict("meleetell_selftest");
 }
 
