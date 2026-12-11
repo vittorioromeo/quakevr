@@ -422,6 +422,14 @@ struct BodyPitch
     float slidingShare{0.f};
     float slidingRate{0.f};
     float slidingAngle{45.f};
+    // (swimpouch) 1 once swimming set the angle (and while it eases back from it), 0 once another source did or the
+    // trunk settled upright: the angle's share that is the swimming tilt's.
+    float swimFrom{0.f};
+    // (swimpouch) The gear's upright share (vr_gear_swim_upright): eased towards 1 while the angle is swimming's
+    // (vr_gear_swim_upright_in), back to 0 after (vr_gear_swim_upright_out); the gear ignores the tilt by it
+    // (gearSwimUntilt). Its own spring, as sliding's.
+    float gearUpright{0.f};
+    float gearUprightRate{0.f};
     // Swimming's inputs, as last seen (vr_body_pitch prints them).
     int      waterlevel{0};
     bool     onGround{false};
@@ -442,6 +450,9 @@ struct SwimPitchIn
     float climb{0.f};       // Climbing::weight: holding on takes the tilt out
 };
 [[nodiscard]] float swimPitchTarget(const SwimPitchIn& in);
+// (swimpouch) One frame of the gear's upright share (BodyPitch::gearUpright): towards `on` (1: the angle is swimming's
+// and vr_gear_swim_upright is on) over vr_gear_swim_upright_in, back over vr_gear_swim_upright_out.
+void easeGearUpright(BodyPitch& p, bool on, float dt);
 // Lying down's target: the turn (degrees) that puts the pelvis `drop` units under the neck's top (the neck's top over
 // where the hips rest on the floor: vr_prone_hip_floor), the straight trunk `torso` long (the pelvis to the neck's top)
 // with the pelvis `torsoBack` behind the neck; never past `most` (vr_prone_body_angle).

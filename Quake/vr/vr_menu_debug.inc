@@ -214,6 +214,17 @@ za::Vector<Item> pageDebugViews()
             .help("vr_gear_anchor_test still (Equipment Anchor, on Holster Calibration): with Headset, every holster and "
                   "pouch from where you stand now, leant, the hips turned and walked: each stays as far off your head "
                   "(passes: within 1 unit); the console shows each check."),
+        toggle("Gear Upright Under Water", vr_gear_swim_upright)
+            .help("vr_gear_swim_upright (also on Holster Calibration), for A/B: swimming, the holsters and pouches stay on "
+                  "your real upright belt (on) or ride the tilted drawn body (off, as before). Knobs: Debug > Tunables, "
+                  "\"Swim Gear\"."),
+        command("Print Swim Gear", "vr_gear_swim_report")
+            .help("vr_gear_swim_report: the body's pitch and its swimming share, the gear's upright share, and how far "
+                  "the ammo pouch, the grenade pouch and each holster are from where Equipment Anchor Headset (your real "
+                  "belt and chest) would put them, in units (about 3 cm)."),
+        command("Check Gear Upright Under Water", "vr_gear_swim_test")
+            .help("vr_gear_swim_test: the gear against your real belt with the body tilted as swimming, on and off, the "
+                  "ease in and out, and Equipment Anchor Headset untouched; the console shows each check."),
         command("Print Holster Setup", "vr_holstersetup_report")
             .help("vr_holstersetup_report: whether Holster Setup runs (Options > Holster Calibration), "
                   "what is held, and each holster's and pouch's reach point (units from the eyes: forward, right, up) and size."),

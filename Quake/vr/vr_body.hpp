@@ -156,5 +156,9 @@ void flatHolsterBobReport_f();
 // <tol> of <yaw> (the play space's degrees) now. "verdict": "vr_gear_anchor_test: N passed, M failed" (Body mode:
 // vr_seated_status's lines against the placement before, by the script).
 void gearAnchorTest_f();
+// (swimpouch) vr_gear_swim_report [tag]: each holster's and pouch's distance from your real belt and chest
+// (Equipment Anchor Headset's place) now, with the body's pitch; vr_gear_swim_test: the swimming tilt's checks.
+void gearSwimReport_f();
+void gearSwimTest_f();
 
 } // namespace qvr::body

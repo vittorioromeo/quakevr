@@ -3394,3 +3394,70 @@ bore checks no piece spikes 64 units out of its reach (counted before and after)
 
 **Left.** A sphere's or capsule's few carves still make many pieces (icosphere facets: 400-1000 in the reach, no merge
 in those test bores); the craters merge theirs. The simplify question (coalescing holes over time) is its own step.
+
+## swimpouch: swimming, the gear stays on the real belt (branch agent/swimpouch, 2026-12-11)
+
+**Problem** (player feedback; MELEE_AUDIT_1211.md point 3). Swimming off the bottom tilts the drawn trunk 45 degrees
+about the neck (`vr_body_swim_tilt`). The holsters and pouches ride the drawn pelvis and chest (`body::Carrier`'s
+`avatar::Follower`), so the ammo pouch went 17-18 units (0.7 m) back, behind the real hips and out of its +-3 unit grab
+box. It came back whenever you touched the bottom, so it felt random.
+
+**Fix.** With `vr_gear_swim_upright 1` (the default), the gear's Follower solves the trunk with the swimming tilt taken
+out (`avatar::gearSwimUntilt`: the pitch times the gear's upright share, times `vr_gear_swim_upright_share`). The
+holsters and pouches stay where your real, upright belt and chest are. The drawn body still swims tilted. While upright,
+the swimming legs' kick is also left out of the hip holsters' and the pouch's leg follow (`avatar::gearSwimLegsOff`).
+- `BodyPitch::swimFrom` marks the angle as swimming's, like `lyingFrom`. It is set while swimming, kept while the tilt
+  eases back, and cleared when lying down, a slide or a mantle takes over, or the trunk settles upright.
+- `BodyPitch::gearUpright` is the gear's own spring, like sliding's. It eases towards 1 while `swimFrom` is set and back
+  to 0 afterwards.
+- Only the Body anchor, in VR, for your own body. Equipment Anchor Headset, flat-screen play and other players' bodies
+  are unchanged.
+- Off is the old code path, bit for bit: an untilt of 0 solves `torso(s)` as before, and a legs share of 0 leaves the
+  thigh's turn as before.
+
+**How to A/B and what each knob does.**
+- Toggle: Options > Holster Calibration > "Gear Upright Under Water" (`vr_gear_swim_upright`, archived), also on the
+  Debug page beside "Check Equipment Anchor Headset". The scene is `vr_swim_pouch`: hold jump to swim off the bottom,
+  then reach for the pouch.
+- Debug > Tunables (search "Swim Gear"):
+  - `vr_gear_swim_upright_share` 1: how much of the tilt the gear ignores. 1 keeps it on the real belt, 0 rides the
+    drawn body, 0.5 is halfway (the pouch about 9 units back).
+  - `vr_gear_swim_upright_in` 0.25 s: how fast the gear comes upright as the tilt starts. The tilt itself takes
+    `vr_body_swim_tilt_time` 0.8 s, so the gear is never more than a fraction of a unit off on the way in.
+  - `vr_gear_swim_upright_out` 0.25 s: how fast it goes back onto the drawn trunk once the tilt has settled, or once
+    another pose (mantle, lying down, slide) takes the pitch.
+  - `vr_gear_swim_upright_legs` 1: how much of the swimming legs' kick is left out of the leg follow while upright.
+- Debug > "Print Swim Gear" (`vr_gear_swim_report [tag]`): the pitch, the degrees ignored, and each piece of gear's
+  distance from where Equipment Anchor Headset puts it (the real belt and chest), in units.
+- Debug > "Check Gear Upright Under Water" (`vr_gear_swim_test`).
+
+**Measured** (`Misc/quakevr/swimpouch_test.sh`, VR mock, vrtesthall's pool). Units from the real belt and chest (the
+Headset anchor's place), ON / OFF:
+
+| state | wl | ground | pitch | ammo pouch | grenade pouch | hips (l/r) | chest (l/r) |
+|---|---|---|---|---|---|---|---|
+| land | 0 | 1 | 0 | 0.05 / 0.05 | 0.04 / 0.04 | 0.02 / 0.02 | 0.04 / 0.04 |
+| level, off the bottom | 3 | 0 | 43 | **0.00 / 17.22** | 0.00 / 14.97 | 0.00 / 18.5 | 0.00 / 7.57 |
+| diving (+movedown) | 3 | 0 | 44.5 | **0.00 / 18.00** | 0.00 / 15.45 | 0.00 / 20.1, 19.0 | 0.00 / 7.81 |
+| on the bottom | 3 | 1 | 0 | 0.00 / 1.05 | 0.00 / 0.00 | 0.00 / 2.2, 2.6 | 0.00 / 0.00 |
+| surfacing (14 reports, 6 frames apart) | 3-1 | 0 | 4-42 | at most 0.03 / up to 16.9 | at most 0.02 / up to 14.7 | at most 0.01 / up to 18.4 | at most 0.02 / up to 7.4 |
+| at the surface | 1 | 0 | 0.2 | 0.05 / 0.62 | 0.04 / 0.11 | 0.02 / 2.0, 1.0 | 0.04 / 0.08 |
+
+- OFF reproduces the audit's 18.7 units.
+- ON, the ammo pouch is within 0.05 units of where it is on land in every state.
+- On the bottom, OFF's 1-2.6 units are the walking legs' follow. ON leaves the kick out while the share is in, and lets
+  it back in over `_out` after the tilt has settled.
+
+**Tests.**
+- `vr_gear_swim_test`, 18 checks: probes the tilt where you stand (`avatar::SwimTiltProbe`).
+  - On: every holster and pouch within 0.5 units of the upright body's place (measured 0.00).
+  - Off: the ammo pouch 9.3 units off at a probed 45 degrees, exactly the no-share placement.
+  - Half share: about half the move.
+  - Headset anchor: unchanged on and off.
+  - The ease in and out: within 0..1, monotonic, a smooth first frame, settled exactly.
+- `swimpouch_test.sh` runs the test and the pool sequence on and off. It checks ON within 1.5 units of land in all 18
+  reports, and OFF at least 6 units off (so the measure sees the problem).
+
+**Left.** Under water, the drawn pouch and holsters now hang at the real belt, off the tilted drawn trunk: looking
+down while swimming you see them under your chest, not on the drawn hips. The audit's option 2 (hide them under water)
+is not done; it can be added if that looks wrong in the headset.

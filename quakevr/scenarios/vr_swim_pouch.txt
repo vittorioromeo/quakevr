@@ -1,0 +1,10 @@
+# vr_swim_pouch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Headset: swimming off the bottom
+# of vrtesthall's pool, the ammo pouch and the holsters stay on the real belt (swimpouch: vr_gear_swim_upright;
+# Misc/quakevr/swimpouch_test.sh measures it).
+title VR: swimming, the ammo pouch and holsters on your real belt
+map vrtesthall
+god
+notarget
+cmd impulse 2
+start 384 -256 -40 90
+hint You are under water in the pool with a nail gun. Swim off the bottom (hold jump) so your drawn body tilts forward, and reach down to your belt the way you do on land: the ammo pouch is right there, reload from it; draw and holster a gun at the hips and the chest. Settle on the bottom and swim up again: the gear never jumps. A/B: Options > Holster Calibration > Gear Upright Under Water (Off: the old way, the pouch rides the tilted body behind your hips). Knobs: Debug > Tunables, search "Swim Gear".
