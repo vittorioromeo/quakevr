@@ -2091,6 +2091,72 @@ int worldSolidAt(const glm::dvec3& p, int& contents)
     return br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
 }
 
+void worldLeavesOn(const glm::dvec3*                                                                pts,
+                   int                                                                              count,
+                   za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f)
+{
+    const Brushes* b = serverBrushes();
+    if (!b || count < 3)
+    {
+        return;
+    }
+    const mplane_t* planes = carvedWorldModel()->hulls[0].planes;
+    struct Part
+    {
+        int     num, key;
+        Winding w;
+    };
+    za::Vector<Part> stack;
+    Part             first{b->subs[0].head, -1, {}};
+    for (int k = 0; k < count; ++k)
+    {
+        first.w.pushBack(pts[k]);
+    }
+    stack.pushBack(ZA_MOVE(first));
+    za::SmallVector<double, 64> dists;
+    while (!stack.empty())
+    {
+        Part p = ZA_MOVE(stack.back());
+        stack.popBack();
+        if (p.num < 0)
+        {
+            int br = -1;
+            if (p.key >= 0)
+            {
+                br = b->leafBrush[static_cast<za::SizeT>(p.key)] - static_cast<int>(carved.firstBrush);
+                br = br >= 0 && br < static_cast<int>(carved.numBrushes) ? br : -1;
+            }
+            f(p.num, br, p.w.data(), static_cast<int>(p.w.size()));
+            continue;
+        }
+        const mclipnode_t& node  = b->clipnodes[p.num];
+        const mplane_t&    plane = planes[node.planenum];
+        const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
+        dists.resize(p.w.size());
+        bool on = true;
+        for (za::SizeT k = 0; k < p.w.size(); ++k)
+        {
+            dists[k] = glm::dot(n, p.w[k]) - static_cast<double>(plane.dist);
+            on       = on && za::abs(dists[k]) <= onEpsilon;
+        }
+        Winding front, back;
+        splitWinding(p.w, dists.data(), front, back);
+        if (on)
+        {
+            back.clear(); // (on the plane: leafAt's side, the front)
+        }
+        // (back pushed first: the front's leaves come first, in the tree's order)
+        if (!back.empty())
+        {
+            stack.pushBack(Part{node.children[1], p.num * 2 + 1, ZA_MOVE(back)});
+        }
+        if (!front.empty())
+        {
+            stack.pushBack(Part{node.children[0], p.num * 2, ZA_MOVE(front)});
+        }
+    }
+}
+
 void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi)
 {
     lo = hi               = glm::dvec3{0.0};
@@ -7600,6 +7666,38 @@ extern "C" int VR_HullClipBSP(edict_t*     ent,
                               trace_t*     trace)
 {
     return qvr::hull::clipBSP(ent, start, boxmins, boxmaxs, end, *trace);
+}
+
+extern "C" int VR_HullClipGroup(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
+{
+    // geomoddraw: a group's pieces met through their boxes (brushes::clipBox's parts tree), not its merged hull, whose
+    // chained pieces split a long trace at each plane of each (a crater's hundreds: milliseconds a trace). The box is the
+    // hull's own (hull 0, 1 or 2 for the move's size, as SV_HullForEntity picks), so the pieces meet it as the hull did.
+    const int index = static_cast<int>(ent->v.modelindex);
+    qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    if (!model || !qvr::brushes::isGroup(model) || ent->v.angles[0] != 0.f || ent->v.angles[1] != 0.f ||
+        ent->v.angles[2] != 0.f)
+    {
+        return 0;
+    }
+    const float     width = maxs[0] - mins[0];
+    const hull_t&   h     = model->hulls[width < 3.f ? 0 : width <= 32.f ? 1 : 2];
+    const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
+    const glm::vec3 lo = qvr::geom::vec(mins);
+    const glm::vec3 hi = lo + (qvr::geom::vec(h.clip_maxs) - qvr::geom::vec(h.clip_mins));
+    if (!qvr::brushes::clipBox(model, qvr::geom::vec(start) - origin, lo, hi, qvr::geom::vec(end) - origin, *trace))
+    {
+        return 0;
+    }
+    for (int i = 0; i < 3; ++i)
+    {
+        trace->endpos[i] += origin[i];
+    }
+    if (trace->fraction < 1.f || trace->startsolid)
+    {
+        trace->ent = ent;
+    }
+    return 1;
 }
 
 extern "C" int VR_HullEntBox(edict_t* passedict, const float* mins, const float* maxs, float* boxmins, float* boxmaxs)

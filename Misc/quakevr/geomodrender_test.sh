@@ -10,19 +10,25 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
 T=vr_geomodx_test
-S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;$T find;$T view 0;wait30;screenshot"
-S="$S;r_fullbright 1;wait3;screenshot;r_fullbright 0;$T blastat 0;$T settle;$T view 0;wait30;screenshot"
+# (geomodsquares: view 0 now stands clear of the wall's pillar -- the physics had put the player back at the start:
+# the shots from there --; viewcheck proves each shot is from the view's spot; squares: no square, by the pieces)
+S="vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;god;notarget;impulse 9;$T find;$T view 0;wait30"
+S="$S;$T viewcheck 0;screenshot;r_fullbright 1;wait3;screenshot;r_fullbright 0;$T blastat 0;$T settle;$T view 0;wait30"
+S="$S;$T viewcheck 0;screenshot;vr_geomod_test squares"
 S="$S;r_fullbright 1;wait3;screenshot;r_fullbright 0;vr_brush_groups;echo geomodrender: shots done;toggleconsole;quit"
 for mode in flat vr; do
 	EXTRA=(); [ $mode = flat ] && EXTRA=(-ExtraArgs "-flatscreenmode")
 	LOG="$HERE/../../scratch/geomodrender_$mode.log"
 	bash "$KIT/run.sh" "$AGENT" "${EXTRA[@]}" -Clean -Script "$S" -QuitOn "geomodrender: shots done" \
-		-Filter "^geomodx|^brush groups|geomodrender|ENGINE|TIMEOUT|composed|exit=" -Timeout 300 \
+		-Filter "^geomodx|^geomod_squares|^geomod: square|^brush groups|geomodrender|ENGINE|TIMEOUT|composed|exit=" -Timeout 300 \
 		-Out "geomodrender_$mode.png" >"$LOG" 2>&1
 	log=$(tr -d '\r' <"$LOG")
 	grep -a -E "ENGINE|TIMEOUT|^geomodx: settle|^brush groups" <<<"$log" | cut -c1-160
 	expect_verdict "$log" "geomodx_blastat" "$mode: the rocket fired at wall 0"
 	expect_verdict "$log" "geomodx_settle" "$mode: the blast carved and settled"
+	expect_verdict "$log" "geomod_squares" "$mode: no square (the crater's faces on the wall each the wall's texture)"
+	n=$(grep -acE "^geomodx_viewcheck: [0-9]+ passed, 0 failed" <<<"$log")
+	check $([ "$n" = 2 ] && echo 1 || echo 0) "$mode: both shots from the view's spot ($n of 2 viewchecks passed)"
 	g=$(grep -a "^brush groups:" <<<"$log" | tail -1)
 	check $(grep -qE "[1-9][0-9]* in groups" <<<"$g" && grep -q ", 0 not in world space" <<<"$g" && echo 1 || echo 0) \
 		"$mode: the crater's pieces in groups, all in world space (${g:-no vr_brush_groups line})"

@@ -523,6 +523,23 @@ void prepare()
     clear();
     state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
     state.modelKeys.clear();
+    // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
+    // crater made it on the frame its rubble flew (0.3-1 ms each, but 50-620 ms frames seen on vrstart in the soak).
+    // The textures a crater can take (vr_blastcarve.cpp pickTexture): not liquids or sky. Carving turned on later:
+    // each made at its first crater, as before. (e1m1: 79 models in 17.5 ms of the load)
+    const qmodel_t* w = cl.worldmodel;
+    if (vr_geomod.value == 0.f || vr_geomod_rubble.value == 0.f || !w || !w->textures)
+    {
+        return;
+    }
+    for (int i = 0; i < w->numtextures; ++i)
+    {
+        const texture_t* t = w->textures[i];
+        if (t && t->width > 0 && t->height > 0 && t->name[0] && t->name[0] != '*' && q_strncasecmp(t->name, "sky", 3))
+        {
+            (void)modelFor(t->name);
+        }
+    }
 }
 
 void clear()

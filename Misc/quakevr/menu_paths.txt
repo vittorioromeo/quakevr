@@ -250,6 +250,9 @@ vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics
 host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
 fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
 vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
+vr_flat_hdr|0|Options - Display and Graphics|HDR Output|Options > Display and Graphics > HDR Output
+vr_flat_hdr_paperwhite|0|Options - Display and Graphics|HDR Paper White|Options > Display and Graphics > HDR Paper White
+vr_flat_hdr_peak|0|Options - Display and Graphics|HDR Peak Brightness|Options > Display and Graphics > HDR Peak Brightness
 cl_bob|0|Options - Display and Graphics|View Bob|Options > Display and Graphics > View Bob
 v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics > Recoil
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
@@ -625,7 +628,7 @@ vr_bodytrack_legs_walk|1|Body|Walk Over Tracked Legs|Advanced Settings > Body > 
 vr_bodytrack_auto_restart|1|Body|Restart When Broken at Start|Advanced Settings > Body > Restart When Broken at Start
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
-vr_body_shoulders_back|1|Body|Shoulders Offset|Advanced Settings > Body > Shoulders Offset
+vr_body_tweak_shoulders_back|1|Body|Shoulders Back|Advanced Settings > Body > Shoulders Back
 vr_body_eye_forward|1|Body|Eyes Forward|Advanced Settings > Body > Eyes Forward
 vr_body_eye_up|1|Body|Eyes Up|Advanced Settings > Body > Eyes Up
 vr_body_crouch_tilt|1|Body|Crouch Tilt|Advanced Settings > Body > Crouch Tilt
@@ -3048,6 +3051,14 @@ vr_geomod_door_throw|2|Tunables|Door Throw Speed|Advanced Settings > Debug > Tun
 vr_geomod_door_spin|2|Tunables|Door Throw Spin|Advanced Settings > Debug > Tunables > Door Throw Spin
 vr_geomod_door_density|2|Tunables|Door Density|Advanced Settings > Debug > Tunables > Door Density
 vr_geomod_door_size_max|2|Tunables|Door Size Max|Advanced Settings > Debug > Tunables > Door Size Max
+vr_geomod_door_bits_min|2|Tunables|Door Pieces Min|Advanced Settings > Debug > Tunables > Door Pieces Min
+vr_geomod_door_bits_max|2|Tunables|Door Pieces Max|Advanced Settings > Debug > Tunables > Door Pieces Max
+vr_geomod_door_rebreak_min|2|Tunables|Door Rebreak Pieces Min|Advanced Settings > Debug > Tunables > Door Rebreak Pieces Min
+vr_geomod_door_rebreak_max|2|Tunables|Door Rebreak Pieces Max|Advanced Settings > Debug > Tunables > Door Rebreak Pieces Max
+vr_geomod_door_levels|2|Tunables|Door Break Levels|Advanced Settings > Debug > Tunables > Door Break Levels
+vr_geomod_door_bit_damage|2|Tunables|Door Piece Break Damage|Advanced Settings > Debug > Tunables > Door Piece Break Damage
+vr_geomod_door_bit_small|2|Tunables|Door Debris Size|Advanced Settings > Debug > Tunables > Door Debris Size
+vr_geomod_door_bit_fade|2|Tunables|Door Debris Life|Advanced Settings > Debug > Tunables > Door Debris Life
 vr_brush_budget_mb|2|Tunables|Brush Budget|Advanced Settings > Debug > Tunables > Brush Budget
 vr_brush_slots_start|2|Tunables|Brush Slots Start|Advanced Settings > Debug > Tunables > Brush Slots Start
 vr_brush_bake_ms|2|Tunables|Brush Bake Ms|Advanced Settings > Debug > Tunables > Brush Bake Ms
@@ -6393,6 +6404,9 @@ vr_body_gait_toe|2|Tunables|Legs: Toe-Off|Advanced Settings > Debug > Tunables >
 vr_flat_body_quake_bob|2|Tunables|Body Rides Walk Bob|Advanced Settings > Debug > Tunables > Body Rides Walk Bob
 vr_magholster_float_still|2|Tunables|Afloat: Still Within|Advanced Settings > Debug > Tunables > Afloat: Still Within
 vr_magholster_float_still_time|2|Tunables|Afloat: Still For|Advanced Settings > Debug > Tunables > Afloat: Still For
+vr_flat_hdr_emissive|2|Tunables|Emissive Boost|Advanced Settings > Debug > Tunables > Emissive Boost
+vr_flat_hdr_gamma|2|Tunables|Decode Gamma|Advanced Settings > Debug > Tunables > Decode Gamma
+vr_flat_hdr_whiten|2|Tunables|Highlight Whitening|Advanced Settings > Debug > Tunables > Highlight Whitening
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7313,6 +7327,9 @@ vr_obsrec_as_if|2|Debug - Reports|Clean Recording: Act As If OBS Records|Advance
 |2|Debug - Tools|Arena Director Test|Advanced Settings > Debug > Tools > Arena Director Test
 |2|Debug - Tools|Arena Director Reload|Advanced Settings > Debug > Tools > Arena Director Reload
 |2|Debug - Tools|Arena Banner|Advanced Settings > Debug > Tools > Arena Banner
+vr_flat_hdr_force|2|Debug - Tools|Flat HDR: Pretend an HDR Screen|Advanced Settings > Debug > Tools > Flat HDR: Pretend an HDR Screen
+|2|Debug - Tools|Flat HDR Info|Advanced Settings > Debug > Tools > Flat HDR Info
+|2|Debug - Tools|Flat HDR Test|Advanced Settings > Debug > Tools > Flat HDR Test
 |2|Debug - Tools|Eye Images (with the UI)|Advanced Settings > Debug > Tools > Eye Images (with the UI)
 |2|Debug - Tools|Texture Checksums|Advanced Settings > Debug > Tools > Texture Checksums
 |2|Debug - Tools|Reflection Map|Advanced Settings > Debug > Tools > Reflection Map
@@ -8052,6 +8069,7 @@ vr_load_panel_shot|2|Debug - Tests|Save the Loading Panel|Advanced Settings > De
 |2|Debug - Tests|Into the Loop|Advanced Settings > Debug > Tests > Into the Loop
 |2|Debug - Tests|To the Heights and Water|Advanced Settings > Debug > Tests > To the Heights and Water
 vr_portals_debug_split|2|Debug - Tests|Print Gate Cuts|Advanced Settings > Debug > Tests > Print Gate Cuts
+vr_portals_debug_hide_own|2|Debug - Tests|Hide Your Own Models|Advanced Settings > Debug > Tests > Hide Your Own Models
 |2|Debug - Tests|Into the Loop, Lightning Gun|Advanced Settings > Debug > Tests > Into the Loop, Lightning Gun
 |2|Debug - Tests|Stuck in a Teleporter's Wall?|Advanced Settings > Debug > Tests > Stuck in a Teleporter's Wall?
 vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Settings > Debug > Tests > Get Out of a Teleporter's Wall

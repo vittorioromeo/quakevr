@@ -222,6 +222,12 @@ bool worldSolidPlanes(int i, glm::dvec3& lo, glm::dvec3& hi, za::Vector<glm::dve
 // The world solid brush whose leaf holds p (-1: that leaf is not solid, or lost its brush as a sliver), and the leaf's
 // contents.
 [[nodiscard]] int worldSolidAt(const glm::dvec3& p, int& contents);
+// geomodsquares: a convex polygon (pts, count) split down the world's tree into the leaves it lies in: f(the leaf's
+// contents, its world solid brush or -1, the polygon's part in it). The leaves a brush face meets just outside it (its
+// neighbours, open space), however large the face: worldSolidAt's points sample it.
+void worldLeavesOn(const glm::dvec3*                                                                pts,
+                   int                                                                              count,
+                   za::FunctionRef<void(int contents, int brush, const glm::dvec3* pts, int count)> f);
 // The box the brushes were cut to (the world's bounds and a 64-unit margin): a brush reaching it is the map's outside.
 void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi);
 // The carve: `brushes` (world solid brushes) taken away inside `boxes` (lo, hi pairs) -- each met as its pieces outside

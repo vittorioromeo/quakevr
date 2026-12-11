@@ -216,6 +216,36 @@ void qvr::menu::pathCheck_f()
         }
         at = end + 1;
     }
+    // The world panels' pages (func_vr_worldui's "page" key: since calibpanels the calibration room's side boards are
+    // menu pages, no board names a {menu:...}; vrarms2: the check found 0 there and passed whatever the menus were).
+    // A panel's page is found by its title as the panel finds it (worldui: menu::pageByTitle; not every one is linked
+    // from the menus, so no path from the main menu: its title shown), the binding screen's by its name.
+    constexpr za::StringView pageKey{"\"page\" \""};
+    for (za::SizeT at = 0; (at = text.find(pageKey, at)) != za::StringView::nPos;)
+    {
+        const za::SizeT from = at + pageKey.size();
+        const za::SizeT end  = text.find('"', from);
+        if (end == za::StringView::nPos)
+        {
+            break;
+        }
+        const za::StringView spec = text.substrByPosLen(from, end - from);
+        za::String           path;
+        if (resolvePath(spec, path) || pageByTitle(spec) >= 0 || spec == za::StringView{"Controller Bindings"})
+        {
+            found++;
+            Con_Printf("menu path (panel): %.*s -> %s\n",
+                       static_cast<int>(spec.size()),
+                       spec.data(),
+                       path.empty() ? "a panel's page" : path.cStr());
+        }
+        else
+        {
+            missing++;
+            Con_Printf("MENU PATH MISSING (panel page): %.*s\n", static_cast<int>(spec.size()), spec.data());
+        }
+        at = end + 1;
+    }
     Con_Printf("menu paths: %d found, %d missing\n", found, missing);
     VR_HeapFree(file);
 }

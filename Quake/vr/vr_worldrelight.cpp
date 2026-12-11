@@ -82,9 +82,10 @@ struct Queued
 struct State
 {
     const qmodel_t*                            world{nullptr};
-    ankerl::unordered_dense::map<int, Relit>   relit; // by surface item
-    ankerl::unordered_dense::map<int, za::U32> want;  // a surface's latest request
-    za::Vector<Queued>                         queue; // nearest first
+    ankerl::unordered_dense::map<int, Relit>   relit;  // by surface item
+    ankerl::unordered_dense::map<int, za::U32> want;   // a surface's latest request
+    za::Vector<Queued>                         queue;  // nearest first
+    za::Vector<Queued>                         merged; // (gather's: the queue made again, geomodperf4)
     za::U32                                    serial{0};
     za::Vector<za::UniquePtr<Batch>>           batches;
     za::Vector<jobs::Future<void>>             running;
@@ -246,10 +247,31 @@ void gather(const cells::Taken& taken, bool on)
             state.stats.firstFrame = host_framecount;
         }
         state.stats.requests += static_cast<za::U32>(state.queue.size() - before);
-        // (stale entries stay where they are: skipped when taken)
-        za::stableSort(state.queue.begin(), state.queue.end(), [](const Queued& a, const Queued& b) {
-            return a.dist < b.dist;
-        });
+        // geomodperf4: the stale entries (a surface asked for again: only its newest request is live) dropped from the
+        // queue's sorted part, the new ones sorted, then the two merged (the old first on a tie: as the stable sort of
+        // the whole queue gave). The taking skipped the stale anyway, so the order of the live ones is unchanged; kept,
+        // they grew the queue past a million entries on vrstart, sorted whole at each gather (17-19 ms a carve frame).
+        za::SizeT kept = 0;
+        for (za::SizeT i = 0; i < before; i++)
+        {
+            const Queued& q  = state.queue[i];
+            const auto    it = state.want.find(q.face);
+            if (it != state.want.end() && it->second == q.serial)
+            {
+                state.queue[kept++] = q;
+            }
+        }
+        const auto byDist = [](const Queued& a, const Queued& b) { return a.dist < b.dist; };
+        za::stableSort(state.queue.begin() + static_cast<za::PtrDiffT>(before), state.queue.end(), byDist);
+        state.merged.clear();
+        state.merged.reserve(kept + (state.queue.size() - before));
+        za::SizeT a = 0, b = before;
+        while (a < kept || b < state.queue.size())
+        {
+            const bool old = b >= state.queue.size() || (a < kept && !byDist(state.queue[b], state.queue[a]));
+            state.merged.pushBack(old ? state.queue[a++] : state.queue[b++]);
+        }
+        state.queue = ZA_MOVE(state.merged);
     }
 }
 
@@ -741,6 +763,14 @@ void info_f()
         s.mainMsLast,
         s.mainMsWorst,
         static_cast<unsigned long long>(hash()));
+    Con_Printf(
+        "world relight: main thread's parts at their worst: stop %.2f, gather %.2f, hand-over %.2f, fades %.2f, "
+        "starts %.2f ms\n",
+        s.partMsWorst[0],
+        s.partMsWorst[1],
+        s.partMsWorst[2],
+        s.partMsWorst[3],
+        s.partMsWorst[4]);
 }
 
 } // namespace
