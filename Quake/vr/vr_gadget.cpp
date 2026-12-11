@@ -1571,6 +1571,21 @@ bool arenaMessage(za::StringView text, float seconds)
     return true;
 }
 
+const char* recordingModeReminder()
+{
+    constexpr double afterHidden = 4.0; // seconds after a message left out
+    constexpr double mapStart    = 6.0; // the first seconds of a map
+    if (vr_recording_clean.value == 0.f || cls.state != ca_connected || cl.intermission)
+    {
+        return nullptr;
+    }
+    if (realtime - hiddenAt >= afterHidden && (cl.time <= 0.0 || cl.time >= mapStart))
+    {
+        return nullptr;
+    }
+    return "RECORDING MODE: no messages or tips";
+}
+
 bool testMessage()
 {
     if (!hologramOn())

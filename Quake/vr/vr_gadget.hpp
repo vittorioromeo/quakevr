@@ -380,6 +380,12 @@ bool notice(za::StringView text, float seconds);
 // hologram (the HUD not the gadget, vr_messages_hologram off, recording mode): it shows in view then.
 bool arenaMessage(za::StringView text, float seconds);
 
+// The player's Recording Mode (vr_recording_clean) hides the game's messages, the tips and the centre prints in the
+// headset too (his note start_2026-12-11_01-56-01: "no messages anymore", the switch left on): the headset's own
+// reminder line (vr_takes.cpp draws it beside the takes' light; never in the window, so never recorded) for a few
+// seconds after it left one out and at a map's start. nullptr: none now.
+[[nodiscard]] const char* recordingModeReminder();
+
 // QVR round 21 (the Screens page's Show a Test Message): the next of a few of the game's own messages (a key needed,
 // maps' texts, a secret, a powerup running out), sent as the game sends them, so that pressing again stacks them; with
 // a menu open too. False when there is no hologram (no game, or it is off).
