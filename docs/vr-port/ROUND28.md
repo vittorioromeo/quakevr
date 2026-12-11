@@ -1895,6 +1895,71 @@ The isVrProgs guard on VR_LatePrecacheModel stays: it only concerns foreign prog
   promote, create: 7-25 ms). agrunt_71 fails on origin/next too (3 of 3, menuvis at 6d3ade5c59). The black crater
   void he saw reproduces at d346f6f49d (geomodfix's).
 
+## geomodsquares: craters, not squares -- the wall a room faces is never bedrock, a promoted face keeps its surface's texture (branch agent/geomodsquares, 2026-12-11)
+
+His notes 2026-12-11 (start 00-39-09, 00-44-57, 00-38-25; e2m1 00-46-51): rocket craters came out as whole
+brush-sized squares. Reproduced at his setpos/view with `vr_geomodx_test blastview [yaw] [pitch]` (a real rocket
+from the eye along the view).
+
+- **Bedrock square (start, by the hall's south wall).** The wall's solid leaf is one 3000 x 80 x 1360 slab shared
+  with the void (qbsp's outside fill). The classification looked for open space with ~13 points on each face (its
+  middle, toward its corners and edge middles): on a face that big none landed in the hall, so the wall was taken for
+  the void's bedrock, and a rocket's box of it was promoted as rock (every face the rock texture, never cut): a square
+  of rock. Now each face's polygon, pushed a quarter unit out and clipped to the world box, is split down the world's
+  tree (`hull::worldLeavesOn`, new; `geomod::outsideOf`): its open area, the brushes it meets. Open = at least 1 unit²
+  of open space. The same helper replaces the protected cores' samples (`openFaces`, `coreLook`; the thin test starts
+  from the open part's middle). On start every brush now faces a room or is beyond the map box (0 classified bedrock,
+  was 13: they were such slabs); the map's edge stays rock through geomodvoid's outside slabs, so the crater there is
+  round and shows the rock behind a 16-unit wall.
+- **Retextured square (e2m1 floor; start's door wall).** A promoted face took the world surface whose bounding box
+  overlapped its own most -- but on an axis-aligned plane both boxes are flat, the overlap's flat axis is 0 and
+  `o <= 0` threw the surface out: every axis-aligned face failed (only rounding let some through) and took the brush's
+  fallback texture, the surface nearest its middle (e2m1: the slanted tech04_1 trim over the sfloor4_2 plate). Now
+  `sharedArea` clips the face's polygon by the surface's edges and the largest shared area wins; `splitByLooks` uses
+  the same test instead of boxes (a slanted surface's box no longer forces splits). `vr_geomod_dump pieces` prints each
+  piece face's texture against the world surface under its middle: all equal after.
+- **The door wall's blue square (start 00-44-57):** with the textures right, what is left is the world behind a door
+  panel: the carve beside the episode door promotes the pillars of the door's pocket (m5_5 blue metal, the map's own
+  faces, never seen) once the panel in front of them is gone. Not a core (0 core pieces there). Left as is.
+- **Dark square (e2m1 floor, and his pillar):** NOT fixed. After a blast the promoted floor pieces draw about half as
+  bright as the world round them (`r_lightmap 1` shows it; persists 400 frames, with `r_dynamic 0`, with
+  `vr_brush_bake_world 0`, with `vr_brush_bake 0` and after `vr_brush_rebake all`). Their light texels are right
+  (`vr_brush_light`: top face 103-123; `vr_geomod_dump lightat`: the world's lightmap there 124), and the same floor
+  carved with `vr_test_carve_world` (the non-staged path) draws as the world does. So it is in the staged blast path's
+  drawing of the pieces' lightmaps (groups/slots), which geomoddraw owns; handed over with these repro steps:
+  `vr_geomod 1;map e2m1;setpos 1542 154 -8 34 90 0;vr_geomodx_test blastview;vr_geomodx_test settle;r_lightmap 1`.
+- **Test:** geomodrender_check.py adds a shape check on the lit and fullbright pairs (the changed region joined to
+  the frame's middle on a 96-wide grid: fill of its box under 0.88, no edge band over 0.9). Calibrated only on the
+  contact sheets' halves, where it does not tell the old squares apart (a dark rock square on a dark wall changes too
+  little; the floor square merges with the glow): a weak guard, kept as a check, not proof. Debug:
+  `vr_geomod_dump pieces|brushat <x y z>|surfs <x y z r>|lightat <x y z nx ny nz>`.
+- **Reruns (before next's merge):** geomodx 26/0, geomodsave 37/0, worldrelight 8/0, mp_geomod 30/0; FAILING:
+  geomodrender 16/2 (flat: after the blast the view is lower -- the player is not where the before shot stood --, dark
+  0.43 and the new shape check on that pair), geomodprotect e1m2 lift 14/1 (the hole 20 deep, at most 14: the cores'
+  open faces are now every face with open space outside any part of it, so the layer under a partly open face changed),
+  geomodvoid e1m1 dig_down 4/1 (the hole does not end on drawn bedrock: the floor's leaf, shared with the void below
+  it, is breakable now, so the dig runs on into it). These follow from the classification change and are open.
+- **Second pass (the three reruns fixed; "faces a room" kept: walls breakable down to the map-edge rock):**
+  - *geomodprotect lift (protect bug):* the lift shaft's back brush (e1m2 brush 967, 720 long) is open only in two
+    strips beside the 8-deep front brush; pushing its whole plane in by the depth took the core from behind the front
+    brush too (20 deep). Now a face more than half open is a whole plane as before, and a face open only in part
+    gets its layer only behind each open part (the part's box grown by the depth, `depth` deep): the core piece less
+    those layers (`lessLayers`). The lift hole stops at 8 (the front brush), the cap 12; e1m1's walls keep their
+    11.8-deep layer; key door 12.
+  - *geomodvoid dig_down (the test's lookup):* the dig did reach the map-edge rock (outsidePieces' slab under the map
+    box); the piece "the line ends in" was looked up on the hit face itself and found a rim piece touching it. Now a
+    unit inside what it hit: "ends on bedrock", 9/0.
+  - *geomodrender's lower view:* `view 0`'s spot (e1m1 wall 0, 150 out) was half inside a pillar brush (384..408 x,
+    y from -352): the physics' unstick put the player back at the start (480 -352), so the before shot was from the
+    start and the after one (the blast cleared part of the pillar) from 14 units off, standing lower. `view` now takes
+    the first spot clear of the world (back from the wall, then either side); `viewcheck` proves both shots are taken
+    from it.
+  - *no square, by the pieces:* `vr_geomod_test squares` checks every carved piece's face lying on the map's own
+    surface has that surface's texture (the old squares were exactly this: bedrock's rock on the start wall, tech04_1
+    on e2m1's sfloor4_2) and checks itself (one surface face given bedrock's rock is found). In geomodrender (flat and
+    VR) and passing in the start-wall and e2m1-floor repros (11 and 32 surface faces, 0 wrong). The image shape check
+    keeps only its fill test (its 1/8 edge band was one cell row on a small crater and misfired).
+
 ## geomodwater3: a floor over water blasted open shows the water (branch agent/geomodwater3, 2026-12-11)
 
 His note (e2m1_00-47-30, flat): a rocket through e2m1's walkway over the pool showed the pool's bottom, no water
@@ -1989,3 +2054,53 @@ Cause: workers wrote their cl_lines as `Prefix: {tags:..} {test:..} text` (marke
   - The dark square on e2m1 after a real rocket: under r_lightmap 1, the uncarved floor pieces of the promoted box
     draw about half as bright as the world. They are still dark 900 frames later, and still dark after
     `vr_brush_bake 0; vr_brush_rebake all`. The crater's own walls are bright. Not fixed here.
+
+### geomodperf4, pass 4: the world relight's queue, the rubble's models at the load
+
+| (vrstart, 100 rockets, fixed frames) | before | after |
+|---|---|---|
+| carve frames over 8 ms (counted by their biggest step) | 188-208 (bake/relight 154-197 of them) | 21-25 (cut 8-9, merge 4-5, bake 3-4) |
+| world relight's worst frame (gather) | 12-19 ms (queue of 1-1.5 million sorted whole) | 3.8-5.5 ms (queue ~32 thousand) |
+| rubble's worst frame | 50-620 ms in some runs (0.4-0.9 in others) | 0.42 ms; the models made at the load (e1m1: 79 in 17.5 ms) |
+| geomodsoak (99th percentile, steady) | 0/2 (also on origin/next 913df5b7fe) | 2/2 |
+
+- **Changed:** the world relight's gather (vr_worldrelight.cpp) drops the queue's stale requests (a surface asked for
+  again keeps only its newest) and merges the new ones, sorted, into the sorted rest: the queue had grown past a
+  million entries and was stable-sorted whole at every carve. The order of the live requests is the same. Rubble
+  (vr_rubble.cpp prepare): each world texture's model made at the map load when carving is on (not at a texture's
+  first crater). The soak counts the carve frames over 8 ms by their biggest step; vr_brush_bake_world_info prints
+  the relight's main-thread parts at their worst.
+- **Left:** the worst carve frame on vrstart is 20 ms of cut/create (the brushes' own CSG on the main thread), and the
+  bake step reaches ~11 ms in a few frames. Both need the cut on the pool, not done. One full soak run hung once on a
+  busy machine (no verdict in 1200 s), which I could not reproduce in two runs after it.
+
+
+## vrarms: measured shoulders past 0.25 m ignored (agent/vrarms, 2026-12-11)
+
+- **His report (PCVR, Full Body):** "I can only see my hands in VR, I cannot see my arms nor the wrist gadget."
+- **Cause: his config, not a render change.** His `ironwail.cfg` had `vr_bodycal_shoulders_back "10"`: the measured
+  shoulders 10 m behind his neck (his Body Calibration history, `vr_bodycal_undo`, has -0.027; the 2026-12-04 pose
+  recordings 0.004 and -0.031). The arms reached from there, so the arms, the torso and the wrist gadget on the forearm
+  were drawn far behind him and only the hands were in front. On the mock, his other bodycal values alone draw the arms,
+  and adding `shoulders_back 10` leaves only the hands. Unlike the arm lengths (10-60 cm), the value was never
+  range-checked. Nothing found in code or tests writes a 10 there. The Apply writes `%.3f` ("10.000"), so a whole "10"
+  came from a typed line or the legacy-cvar migration (`vr_body_shoulders_back`, which Body > Placement's "Shoulders
+  Offset" row still writes: see Open).
+- **Fix (`vr_bodycal.cpp`):** `shoulderOffset()` takes the measured place a component at a time. A value past 0.25 m
+  (the fit's are within a few cm; NaN too) gives the default body's for that component. The sum with the tweaks is
+  clamped to +-0.5 m (what multiplayer sends). So the fit's start, the pose and the MP state all use the clean value.
+  A console line ("Body: the measured shoulders (...) are past 0.25 m ...") is printed once per bad value, from
+  `migrate()` (each frame and at config load). Body Calibration's readout prints "... out: unused;". His config is not
+  rewritten: calibrating again replaces the value.
+- **Test:** `Misc/quakevr/vrarms_test.sh <agent>` + `vrarms_check.py`. Mock headset in e1m1, looking down, the left
+  wrist turned up (`vr_mock_hand off -0.1 1.25 -0.3 0 30 -90`), both eyes saved (`vr_eyeshot`). Pixel pairs per eye:
+  the arms (body mode 3 vs 0) cover about 20% of the lower view with both the default body and his calibration, and
+  the wrist gadget (scale 1.3 vs 0.01) about 2.5% of the view. Unfixed, his calibration gives arms 2% and gadget 0%:
+  5 of 10 checks fail.
+- **Open:** Body > Placement's "Shoulders Offset" row (`vr_body_shoulders_back`) is round 21's legacy cvar.
+  `bodycal::migrate()` moves every change into `vr_bodycal_shoulders_back` (calibrated) or the tweak, and resets the
+  row to "". The slider always shows 0 and each step sets an absolute measured value. It should become
+  `vr_body_tweak_shoulders_back` or be removed (a menu change: `vr_menu_path_check`).
+- **Seen, not chased:** with the default (uncalibrated) body and the off hand at roll -60, the forearm lay sideways
+  with the gadget edge-on at the start, but stood upright after the body had been toggled and recalibrated with the
+  same hand pose. The elbow's history may be what differs. The test uses roll -90 and compares only adjacent shots.
