@@ -579,7 +579,7 @@ struct PromoteCheck
     struct Base
     {
         char  map[64];
-        int   setting;
+        int   setting; // (with Randomized Enemies' and Enemy Count's values: another swap, other humanoids)
         float hash;
     };
     Base bases[8]{};
@@ -602,7 +602,8 @@ void promoteCheckCmd()
     char      what[96];
     q_snprintf(what, sizeof(what), "%s: promote %d", sv.name, p);
     s.tally.check(activeValue(find("promote")) == p, name, va("%s: the run's cvar (%s)", what, summary(false)));
-    float hash = -1.f;
+    const int key  = p + 10 * activeValue(find("enemyrandom")) + 100 * activeValue(find("enemycount"));
+    float     hash = -1.f;
     if (sv.active)
     {
         const progs::ServerVm vm;
@@ -614,7 +615,7 @@ void promoteCheckCmd()
     s.tally.check(hash >= 0.f, name, va("%s: the map's humanoids as promoted (hash %.0f)", what, hash));
     for (int i = 0; i < s.baseCount && hash >= 0.f; i++)
     {
-        if (!ZA_STRCMP(s.bases[i].map, sv.name) && s.bases[i].setting == p)
+        if (!ZA_STRCMP(s.bases[i].map, sv.name) && s.bases[i].setting == key)
         {
             s.tally.check(hash == s.bases[i].hash,
                           name,
@@ -625,7 +626,7 @@ void promoteCheckCmd()
     if (hash >= 0.f && s.baseCount < 8)
     {
         q_strlcpy(s.bases[s.baseCount].map, sv.name, sizeof(s.bases[0].map));
-        s.bases[s.baseCount].setting = p;
+        s.bases[s.baseCount].setting = key;
         s.bases[s.baseCount++].hash  = hash;
     }
 }

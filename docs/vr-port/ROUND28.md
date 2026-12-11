@@ -2860,3 +2860,9 @@ Count cards "a few pixels up and down" lower without losing the text or the icon
   vr_run_promote_check 2;vr_run_promote_check verdict`. e1m1 on Hard, Extreme: 7 of 18 humanoids promoted (four grunts
   to death knights holding burst rifles and shotguns); e1m2: a knight made a death knight with his sword. With
   Randomized Enemies and Enemy Count on too: vr_run_enemies_check 1 1 passes. Scene `run_promote`.
+- **Tests:** runpromote 19/0 (the script above, plus Randomized Enemies and Enemy Count with it: runenemies 7/0);
+  vr_runsetup_test 94/0; vr_runpanel_test VR 18/0, flat 18/0 (the panel 105.9 units tall, rows 1.46 apart, as before);
+  vr_worldui_map_test nobuttons on vrstart VR 27/0, flat 27/0; vr_menu_path_check 0 missing; tutorial_skill 7/0; the
+  targeted batch (agrunt, arena, flash_grab: 177 cases) passes but agrunt_71 ("drops enforcer: a gun from each, the
+  same backpacks": FAIL 9/1 in the fleet's earlier runs too) and agrunt_276 (BACKLOG's known humscheme flake).
+- **Debug menu:** Tools "Check This Map's Promoted Humanoids" (`vr_run_promote_check` with the run's own choice).
