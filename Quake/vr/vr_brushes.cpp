@@ -76,6 +76,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_api_runtime.h"
+#include "vr_api_fs.h"
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
 #include "progdefs.h"
@@ -4678,13 +4679,18 @@ namespace
 extern "C" int VR_GroupDrawSkip(const entity_t* e, int stage)
 {
     const int bits = static_cast<int>(qvr::vr_debug_group_draw.value);
-    if (bits == 0 || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
+    // (questbugs) Under the ES profile the groups stay out of the depth pre-pass: their shading pass writes the same
+    // depth (opaque, depth test and writes on), so the image is the same; his destroyed e1m1 on the Quest 3 went from
+    // 31.5 to 18.1 ms of GPU a frame (31 -> 53 fps; half the groups left out of both passes cost the same as all:
+    // the groups' cost there is the pre-pass's, not their triangles'). 32: in the pre-pass as before (the A/B).
+    const bool es = VR_GLESCompat() || VR_Android();
+    if ((bits == 0 && !es) || !e || !e->model || !qvr::brushes::isGroup(e->model) || !cl.worldmodel)
     {
         return 0;
     }
     if (stage == 1)
     {
-        return bits & 1;
+        return (bits & 1) != 0 || (es && (bits & 32) == 0) ? 1 : 0;
     }
     if (stage == 2)
     {
