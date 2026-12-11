@@ -13,13 +13,16 @@
 //              drill (the drill's stepped bit, its widest `radius`); carved into the spot `steps` times, each deeper
 //              (to `depth`), its axis tilted off the normal by the two angles (degrees); merge 1: the pieces merged
 //              after each step (the drill's, as a crater's after its cut). Then: every carve made; the hole open along
-//              its axis; every line round it that stopped on the old surface before (reach) still does.
+//              its axis; every line round it that stopped on the old surface before (reach) still does; no piece
+//              spiking out of its reach (geomodslot2: a carve repeated at a spot cut slabs 1e-4 thick, open, across
+//              the map).
 //   settle  -- frames until 30 quiet ones passed, every brush's light and slot made (the screenshot after).
 
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
@@ -64,6 +67,7 @@ struct Spot
 };
 Spot               spot;            // seat-shared: the self-test's (the server's wall)
 za::Vector<za::U8> wasSolid;        // seat-shared: the self-test's (reach's: each line round the hole stopped on it)
+int                spikesWere  = 0; // seat-shared: the self-test's (reach's: brushes spiking out of the reach)
 int                settleQuiet = 0; // seat-shared: the self-test's (settle's quiet frames)
 int                settleTries = 0; // seat-shared: the self-test's
 
@@ -111,6 +115,28 @@ struct Bore
     s.a      = spot.hit - b.in * mouth;
     s.b      = spot.hit + b.in * b.depth;
     return s;
+}
+
+// The brushes meeting the bore's reach that spike far out of it (geomodslot2: the slabs a carve cut between its facets
+// and the last one's, 1e-4 apart, spiked hundreds of units across the map, drawn black across the wall); `inReach`:
+// how many meet it.
+[[nodiscard]] int spikes(const Bore& b, int& inReach)
+{
+    glm::dvec3 lo{}, hi{};
+    deform::promoteBox(wholeReach(b), lo, hi);
+    int n   = 0;
+    inReach = 0;
+    brushes::forEach([&](const brushes::Brush& br)
+    {
+        glm::dvec3 a{}, c{};
+        if (!brushes::bounds(br, a, c) || glm::any(glm::greaterThan(a, hi)) || glm::any(glm::lessThan(c, lo)))
+        {
+            return;
+        }
+        ++inReach;
+        n += glm::any(glm::lessThan(a, lo - 64.0)) || glm::any(glm::greaterThan(c, hi + 64.0)) ? 1 : 0;
+    });
+    return n;
 }
 
 // How far a server line from `from` along `dir` got (`len`: nothing met).
@@ -194,6 +220,8 @@ QVR_DEBUG_CMD void promote(testkit::Tally& t)
         wasSolid.pushBack(on ? 1 : 0);
         solid += on ? 1 : 0;
     }
+    int inReach = 0;
+    spikesWere  = spikes(b, inReach);
     Con_Printf("geomodsmall: reach %s r %.2f: %d world brushes promoted into %d; %d of %d lines round it on the wall\n",
                b.name,
                b.radius,
@@ -313,14 +341,25 @@ QVR_DEBUG_CMD void bore(testkit::Tally& t)
                glm::dot(worst, b.u),
                glm::dot(worst, b.v));
     t.check(kept == was, testName, what);
-    Con_Printf("geomodsmall: bore %s r %.2f: %d carves, %d cut, %d made, %d merged away; %d brushes\n",
+    // No piece spiking out of the reach (the slabs between a carve's facets and the last one's, geomodslot2).
+    int       inReach = 0;
+    const int spiked  = spikes(b, inReach);
+    q_snprintf(what,
+               sizeof(what),
+               "no piece spiking 64 units out of the bore's reach: %d (were %d); %d pieces in it",
+               spiked,
+               spikesWere,
+               inReach);
+    t.check(spiked <= spikesWere, testName, what);
+    Con_Printf("geomodsmall: bore %s r %.2f: %d carves, %d cut, %d made, %d merged away; %d brushes, %d in its reach\n",
                b.name,
                b.radius,
                carves,
                cut,
                made,
                merged,
-               brushes::count());
+               brushes::count(),
+               inReach);
 }
 
 QVR_DEBUG_CMD void test_f()

@@ -11,6 +11,7 @@
 #include <glm/mat3x3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "mathlib.h"
@@ -382,6 +383,15 @@ namespace
     return brushes::bounds(b, lo, hi);
 }
 
+// A piece cut from a chunk with volume, and within the chunk (a cut never grows it: one past it is the rounding of
+// planes all but parallel, an open slab spiking across the map, geomodslot2).
+[[nodiscard]] bool hasVolumeWithin(const brushes::Brush& b, const glm::dvec3& chunkLo, const glm::dvec3& chunkHi)
+{
+    glm::dvec3 lo{}, hi{};
+    return brushes::bounds(b, lo, hi) && glm::all(glm::greaterThanEqual(lo, chunkLo - 0.5)) &&
+           glm::all(glm::lessThanEqual(hi, chunkHi + 0.5));
+}
+
 } // namespace
 
 // The convex brush b cut by the plane (n, d), keeping the part where dot(x, n) <= d: b's faces that still meet that
@@ -390,8 +400,9 @@ namespace
 brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, double d, const char* tex)
 {
     brushes::Brush out;
-    bool           anyInside = false; // a kept face meets the inside side
-    bool           anyCut    = false; // a face straddles the plane: it passed through
+    bool           anyInside = false;    // a kept face meets the inside side
+    bool           anyCut    = false;    // a face straddles the plane: it passed through
+    double         sLo = 0.0, sHi = 0.0; // how far b's corners lie inside (-) and past (+) the plane
     brushes::forEachPolygon(b,
                             [&](int face, const glm::dvec3* pts, int cnt)
     {
@@ -399,6 +410,8 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
         for (int i = 0; i < cnt; ++i)
         {
             const double s = glm::dot(pts[i], n) - d;
+            sLo            = za::min(sLo, s);
+            sHi            = za::max(sHi, s);
             if (s <= 1e-6)
             {
                 faceIn = true;
@@ -419,6 +432,18 @@ brushes::Brush clipKeepInside(const brushes::Brush& b, const glm::dvec3& n, doub
             anyCut = true;
         }
     });
+    // A plane that only grazes b (past it, or into it, by under cutSnap) does not cut it: the slab it would take is no
+    // volume, only the rounding of a plane met again (geomodslot2: the drill's carves, the same cylinder from another
+    // point of its axis, its facets 1e-4 off the last one's, cut the hole's wall into slabs that thin and a few
+    // thousand long -- 600 pieces a bore, their spikes past the world drawn black across the wall).
+    if (sHi <= cutSnap)
+    {
+        return b; // all of it inside (or the plane only grazing it)
+    }
+    if (sLo >= -cutSnap)
+    {
+        return {}; // all of it past the plane
+    }
     if (!anyInside || !anyCut)
     {
         return out; // empty, or the plane only touched: no cut face
@@ -442,10 +467,12 @@ namespace
 za::Vector<brushes::Brush> decomposeNaive(const brushes::Brush& chunk, const za::Vector<FacetPlane>& facets, const char* tex)
 {
     za::Vector<brushes::Brush> pieces;
+    glm::dvec3                 lo{-1e9}, hi{1e9};
+    (void)brushes::bounds(chunk, lo, hi);
     for (const FacetPlane& f : facets)
     {
         brushes::Brush piece = clipKeepInside(chunk, -f.n, -f.d, tex); // keep dot(x, n) >= d
-        if (hasVolume(piece) && piece.faces.size() <= brushes::maxFaces)
+        if (hasVolumeWithin(piece, lo, hi) && piece.faces.size() <= brushes::maxFaces)
         {
             pieces.pushBack(piece);
         }
@@ -462,10 +489,12 @@ za::Vector<brushes::Brush> decomposeChunk(const brushes::Brush& chunk, const za:
 {
     za::Vector<brushes::Brush> pieces;
     brushes::Brush             region = chunk;
+    glm::dvec3                 lo{-1e9}, hi{1e9};
+    (void)brushes::bounds(chunk, lo, hi);
     for (const FacetPlane& f : facets)
     {
         brushes::Brush outside = clipKeepInside(region, -f.n, -f.d, tex); // the part past this facet: outside the shape
-        if (hasVolume(outside))
+        if (hasVolumeWithin(outside, lo, hi))
         {
             if (outside.faces.size() > brushes::maxFaces)
             {
