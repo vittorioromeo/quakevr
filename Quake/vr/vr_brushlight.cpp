@@ -111,6 +111,11 @@ MapLights mapLights;
     return sv.active ? sv.worldmodel : cl.worldmodel; // (a remote client: its own map, the carved world's replica)
 }
 
+// The client's world (the lightmaps, the render BSP) the bake's jobs read (modellight2): taken as they are posted
+// (run), never cl on the pool, which is whichever seat's client the main thread has current meanwhile
+// (Key_ClearStates goes through all four, a seat without a game's NULL).
+const qmodel_t* bakeRenderWorld = nullptr; // seat-shared: the one world's
+
 // worldcells: the world's surfaces in the cells (vr_worldcells.hpp; item i: the model's surface firstmodelsurface + i),
 // made on the main thread before the bakes start (run), read by them (beginFace: a face's coplanar world surfaces near
 // it, not every surface of the map for every face). seat-shared: the bake's (one world).
@@ -674,16 +679,16 @@ namespace
 
 // The world's light at `p` (R_LightPoint: the lightmap under it), every style at its average; lightmap units as a
 // style at 'm' draws them. Reads only the world (any thread).
-[[nodiscard]] glm::dvec3 worldLight(const glm::dvec3& p, const StyleLevels& styles)
+[[nodiscard]] glm::dvec3 worldLight(const qmodel_t* w, const glm::dvec3& p, const StyleLevels& styles)
 {
-    if (!cl.worldmodel)
+    if (!w)
     {
         return glm::dvec3{0.0};
     }
     vec3_t       q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     vec3_t       colour{0.f, 0.f, 0.f};
     lightcache_t cache{};
-    const int    level = R_LightPointStyles(q, 0.f, &cache, colour, styles.level);
+    const int    level = R_LightPointStyles(w, q, 0.f, &cache, colour, styles.level);
     if (level <= 0 && colour[0] <= 0.f && colour[1] <= 0.f && colour[2] <= 0.f)
     {
         return glm::dvec3{-1.0}; // (over nothing lit: the void, the sky)
@@ -789,7 +794,7 @@ mem::Reset clientStateStop{"brush light bake",
             }
             if (clearLine(p, o, brush))
             {
-                const glm::dvec3 l = worldLight(o, bakes.styles);
+                const glm::dvec3 l = worldLight(bakeRenderWorld, o, bakes.styles);
                 if (l.x >= 0.0)
                 {
                     sum += l * (256.0 / (256.0 + s));
@@ -818,7 +823,7 @@ mem::Reset clientStateStop{"brush light bake",
             return carvedFill(p, brush) * static_cast<double>(vr_brush_bake_fill.value);
         }
     }
-    const glm::dvec3 have = worldLight(p, bakes.styles);
+    const glm::dvec3 have = worldLight(bakeRenderWorld, p, bakes.styles);
     if (have.x < 0.0)
     {
         return glm::dvec3{0.0};
@@ -1208,9 +1213,9 @@ bool pack(za::Vector<Map>& maps)
     return true;
 }
 
-glm::vec3 flatLight(const Face& f, const StyleLevels& styles, double shadeShare)
+glm::vec3 flatLight(const qmodel_t* world, const Face& f, const StyleLevels& styles, double shadeShare)
 {
-    glm::dvec3 c = worldLight(centreOf(f) + f.normal * 4.0, styles);
+    glm::dvec3 c = worldLight(world, centreOf(f) + f.normal * 4.0, styles);
     if (c.x < 0.0)
     {
         c = glm::dvec3{24.0};
@@ -1273,7 +1278,8 @@ bool firstLitSurface(const qmodel_t& w, const mnode_t* node, glm::dvec3 a, const
 
 } // namespace
 
-void seed(const za::Vector<Face>& faces,
+void seed(const qmodel_t*         world,
+          const za::Vector<Face>& faces,
           const za::Vector<Map>&  maps,
           const StyleLevels&      styles,
           double                  shadeShare,
@@ -1284,7 +1290,7 @@ void seed(const za::Vector<Face>& faces,
     out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
     out.lux.clear();
     out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
-    const qmodel_t*  w   = cl.worldmodel;  // (the lightmaps and the render BSP: R_LightPoint's)
+    const qmodel_t*  w   = world;          // (the lightmaps and the render BSP: R_LightPoint's)
     const qmodel_t*  hw  = currentWorld(); // (the compiled hull: what the map had solid)
     const bool       lit = w && w->lightdata && w->nodes;
     const MapLights& m   = lights(); // (read before: prepare)
@@ -1401,7 +1407,7 @@ void seed(const za::Vector<Face>& faces,
                 {
                     if (!haveFlat)
                     {
-                        flat     = glm::dvec3{flatLight(f, styles, shadeShare)};
+                        flat     = glm::dvec3{flatLight(w, f, styles, shadeShare)};
                         haveFlat = true;
                     }
                     light[0] = flat;
@@ -2052,7 +2058,8 @@ void run(double ms, za::FunctionRef<void(int id, za::U32 serial, const Texels& t
     }
     // What the slices read that is made on first use or kept by the client: made and taken here.
     (void)lights();
-    bakes.styles = styleLevels();
+    bakes.styles    = styleLevels();
+    bakeRenderWorld = cl.worldmodel; // (what the jobs read for it: renderWorld)
     ensureWorldSurfaceCells();
     // The jobs in order on up to vr_brush_bake_workers workers, each taking the next one when its own ends, for up to
     // `ms` (without a pool, here one after the other: the old slice). geomodrelight2: a worker took one job a frame

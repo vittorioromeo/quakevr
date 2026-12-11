@@ -723,6 +723,31 @@ QVR_DEBUG_CMD void test_f()
             return;
         }
     }
+    else if (!strcmp(phase, "stress") || !strcmp(phase, "stresswait"))
+    {
+        // modellight2: the lights round the surface forced out, then (again each frame) until the light grid's probe
+        // jobs are on the pool; the script loads a save or a map at once after it, while they run
+        name = "lightfixtures_stress";
+        if (!strcmp(phase, "stress"))
+        {
+            kase.tries = 0;
+            Cbuf_InsertText(va("vr_light_fixtures off near %.0f %.0f %.0f 384\nwait\nvr_lightfixtures_test stresswait\n",
+                               kase.at.x,
+                               kase.at.y,
+                               kase.at.z));
+            return;
+        }
+        if (!ambient::gridRelightJobsRunning() && ++kase.tries < 900)
+        {
+            Cbuf_InsertText("wait\nvr_lightfixtures_test stresswait\n");
+            return;
+        }
+        Con_Printf("lightfixtures: stress -- probe jobs %s after %d frames\n",
+                   ambient::gridRelightJobsRunning() ? "running" : "never running",
+                   kase.tries);
+        t.check(ambient::gridRelightJobsRunning(), name, "the light grid's probe jobs running as the world changes");
+        kase.tries = 0;
+    }
     else if (!strcmp(phase, "perf") || !strcmp(phase, "perfwait"))
     {
         const char* what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "room";

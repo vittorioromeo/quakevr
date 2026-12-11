@@ -185,7 +185,15 @@ glm::vec3 lightmapAt(const msurface_t* surf, int ds, int dt)
 // faces it, where the crossing is on the surface (its texture's extents are only the box round it: a thin diagonal
 // band's box is half a room, of luxels outside it that are dark). Liquids other than `stopAt`'s are seen through (the
 // floor under them is lit); surfaces without a lightmap are passed.
-bool trace(const mnode_t* node, const glm::vec3& dir, glm::vec3 start, const glm::vec3& end, Hit& hit, int stopAt = SURF_DRAWLAVA)
+// `world`: the model whose tree `node` is in (passed, never cl.worldmodel read here: gridRelight's probes run on the
+// pool across the main thread's frame, which may make another seat's client current meanwhile; modellight2).
+bool trace(const qmodel_t*  world,
+           const mnode_t*   node,
+           const glm::vec3& dir,
+           glm::vec3        start,
+           const glm::vec3& end,
+           Hit&             hit,
+           int              stopAt = SURF_DRAWLAVA)
 {
     while (node->contents >= 0)
     {
@@ -209,12 +217,12 @@ bool trace(const mnode_t* node, const glm::vec3& dir, glm::vec3 start, const glm
         }
 
         const glm::vec3 mid = start + (end - start) * (front / (front - back));
-        if (trace(node->children[front < 0.f], dir, start, mid, hit, stopAt))
+        if (trace(world, node->children[front < 0.f], dir, start, mid, hit, stopAt))
         {
             return true;
         }
 
-        const msurface_t* surf = cl.worldmodel->surfaces + node->firstsurface;
+        const msurface_t* surf = world->surfaces + node->firstsurface;
         for (unsigned i = 0; i < node->numsurfaces; i++, surf++)
         {
             const float* pn     = surf->plane->normal;
@@ -239,7 +247,7 @@ bool trace(const mnode_t* node, const glm::vec3& dir, glm::vec3 start, const glm
             }
             ds -= surf->texturemins[0];
             dt -= surf->texturemins[1];
-            if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPoint(surf, &mid.x))
+            if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPointOf(world, surf, &mid.x))
             {
                 continue;
             }
@@ -300,7 +308,7 @@ void traceProbe(const glm::vec3& p, Probe& out)
     for (int i = 0; i < NUM_RAYS; i++)
     {
         out.hits[i] = Hit{};
-        trace(cl.worldmodel->nodes, r.dir[i], p, p + r.dir[i] * RAY_LENGTH, out.hits[i]);
+        trace(cl.worldmodel, cl.worldmodel->nodes, r.dir[i], p, p + r.dir[i] * RAY_LENGTH, out.hits[i]);
         if (out.hits[i].kind == HitKind::Surface)
         {
             for (int m = 0; m < MAXLIGHTMAPS && out.hits[i].surf->styles[m] != 255; m++)
@@ -789,7 +797,7 @@ void gridGlow(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& ou
     {
         const glm::vec3& dir = glowRays.dir[i];
         Hit              hit;
-        trace(cl.worldmodel->nodes, dir, p, p + dir * GLOW_REACH, hit, GLOW_STOP);
+        trace(cl.worldmodel, cl.worldmodel->nodes, dir, p, p + dir * GLOW_REACH, hit, GLOW_STOP);
         if ((hit.kind != HitKind::Lava && hit.kind != HitKind::Liquid) || !hit.surf)
         {
             continue;
@@ -837,7 +845,7 @@ void gridGlow(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& ou
 // hit nothing or lava (whose light is its own entry).
 // A probe's light styles' entries (its first ones; the lit liquids' follow: gridGlow), appended to `out`: their count.
 // Reads the world's samples (any thread: modellight's gathering again, gridRelight, runs on the pool).
-int gridProbeStyles(const glm::vec3& p, za::Vector<GridEntry>& out)
+int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, za::Vector<GridEntry>& out)
 {
     const Rays&   r = rays();
     Hit           hits[NUM_RAYS];
@@ -865,7 +873,7 @@ int gridProbeStyles(const glm::vec3& p, za::Vector<GridEntry>& out)
     int       layerStyle[NUM_RAYS][MAXLIGHTMAPS];
     for (int i = 0; i < NUM_RAYS; i++)
     {
-        trace(cl.worldmodel->nodes, r.dir[i], p, p + r.dir[i] * RAY_LENGTH, hits[i]);
+        trace(world, world->nodes, r.dir[i], p, p + r.dir[i] * RAY_LENGTH, hits[i]);
         if (hits[i].kind != HitKind::Surface)
         {
             continue;
@@ -964,7 +972,7 @@ int gridProbeStyles(const glm::vec3& p, za::Vector<GridEntry>& out)
 void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& out, unsigned& cellValue)
 {
     const unsigned first   = static_cast<unsigned>(out.size());
-    int            entries = gridProbeStyles(p, out);
+    int            entries = gridProbeStyles(cl.worldmodel, p, out);
     gridGlow(p, x, y, z, out, entries);
     cellValue = first | (static_cast<unsigned>(entries - 1) << GRID_COUNT_SHIFT);
 }
@@ -1166,7 +1174,7 @@ void gridBuild()
                     // Not in the open air, where nothing stands (an outdoor map's sky is nearly all of its cells).
                     Hit                 below;
                     constexpr glm::vec3 DOWN{0.f, 0.f, -1.f};
-                    trace(cl.worldmodel->nodes, DOWN, p, p + DOWN * GRID_AIR, below);
+                    trace(cl.worldmodel, cl.worldmodel->nodes, DOWN, p, p + DOWN * GRID_AIR, below);
                     if (below.kind == HitKind::Surface || below.kind == HitKind::Lava)
                     {
                         gridProbe(p, x, y, z, out, grid.cells[grid.index(x, y, z)]);
@@ -1321,6 +1329,13 @@ struct GridRelight
     za::SizeT                         handed{0};       // ... those handed over
     za::Atomic<int>                   next{0}, stop{0};
     za::Vector<jobs::Future<double>>  running;
+    // The world the jobs on the pool read (modellight2): captured at their post, never cl.worldmodel (the pool's jobs
+    // run across the main thread's frame, which makes other seats' clients current, and a load's frames clear it),
+    // with its grid's generation. Bumped `generation` (gridRelightClear: any world change, the jobs waited for
+    // first) and a round made of another world's grid dropped whole, never handed over.
+    const qmodel_t*                                 world{nullptr};
+    int                                             worldGeneration{-1};
+    za::Atomic<int>                                 generation{0};
     ankerl::unordered_dense::map<za::U32, GridFade> fades; // by probe cell
     za::Vector<za::U32>                             gone;  // (gridRelightFades' scratch)
     unsigned                  revision{0}; // bumped when grid.entries change (gridReadKey: the models read again)
@@ -1335,12 +1350,12 @@ GridRelight relight; // seat-shared: the one world's grid
 }
 
 // A worker's share of the round (any thread): the next probes in turn until `ms` or a stop; its milliseconds.
-double gridRelightWork(double ms)
+double gridRelightWork(double ms, int posted)
 {
     const double t0    = Sys_DoubleTime();
     const double until = t0 + ms * 0.001;
     const int    n     = static_cast<int>(relight.work.size());
-    while (relight.stop.loadRelaxed() == 0)
+    while (relight.stop.loadRelaxed() == 0 && relight.generation.loadRelaxed() == posted)
     {
         const int i = relight.next.fetchAddRelaxed(1);
         if (i >= n)
@@ -1355,7 +1370,7 @@ double gridRelightWork(double ms)
         const int     y    = static_cast<int>((cell % sxy) / sx);
         const int     z    = static_cast<int>(cell / sxy);
         out.clear();
-        (void)gridProbeStyles(grid.point(x, y, z), out);
+        (void)gridProbeStyles(relight.world, grid.point(x, y, z), out);
         if (Sys_DoubleTime() >= until)
         {
             break;
@@ -1445,7 +1460,9 @@ bool gridRelightExpand(double until)
     g.expanded = 0;
     g.handed   = 0;
     g.next.storeRelaxed(0);
-    g.ready = true;
+    g.ready           = true;
+    g.world           = grid.world; // (what the jobs read: live, gridRelightFrame)
+    g.worldGeneration = grid.generation;
     g.stats.rounds++;
     g.stats.roundProbes = static_cast<int>(g.work.size());
     return true;
@@ -1554,6 +1571,9 @@ void gridRelightClear()
     g.ready  = false;
     g.handed = 0;
     g.fades.clear();
+    g.world           = nullptr;
+    g.worldGeneration = -1;
+    g.generation.fetchAddRelaxed(1);
     g.revision++;
 }
 
@@ -3140,7 +3160,7 @@ void gridTest_f()
                         {
                             const glm::vec3& dir = glowRays.dir[i];
                             Hit              hit;
-                            trace(cl.worldmodel->nodes, dir, p, p + dir * GLOW_REACH, hit, GLOW_STOP);
+                            trace(cl.worldmodel, cl.worldmodel->nodes, dir, p, p + dir * GLOW_REACH, hit, GLOW_STOP);
                             if ((hit.kind == HitKind::Lava || hit.kind == HitKind::Liquid) && hit.surf &&
                                 glowKindOf(hit.surf->flags) == kind)
                             {
@@ -3262,6 +3282,11 @@ void ambient::gridRelightFrame(bool relightBusy)
         relight.stats.partMsWorst[k] = za::max(relight.stats.partMsWorst[k], (t - mark) * 1000.0);
         mark                         = t;
     };
+    if (g.ready && (g.world != grid.world || g.worldGeneration != grid.generation))
+    {
+        gridRelightClear(); // (a round of another world's grid: dropped, never handed over)
+        return;
+    }
     if (g.ready)
     {
         const za::SizeT done = za::min(static_cast<za::SizeT>(za::max(g.next.loadRelaxed(), 0)), g.work.size());
@@ -3290,9 +3315,10 @@ void ambient::gridRelightFrame(bool relightBusy)
     {
         const int    workers = za::max(static_cast<int>(vr_brush_bake_workers.value), 1);
         const double ms      = za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1);
+        const int    posted  = g.generation.loadRelaxed();
         for (int k = 0; k < workers; k++)
         {
-            g.running.pushBack(jobs::async([ms] { return gridRelightWork(ms); }));
+            g.running.pushBack(jobs::async([ms, posted] { return gridRelightWork(ms, posted); }));
         }
     }
     part(3);
@@ -3305,6 +3331,11 @@ bool ambient::gridRelightIdle()
 {
     const GridRelight& g = relight;
     return g.surfaces.empty() && g.carry.empty() && !g.ready && g.fades.empty();
+}
+
+bool ambient::gridRelightJobsRunning()
+{
+    return !relight.running.empty();
 }
 
 const ambient::GridRelightStats& ambient::gridRelightStats()

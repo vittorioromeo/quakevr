@@ -321,7 +321,9 @@ static void InterpolateLightmap (vec3_t color, msurface_t *surf, int ds, int dt,
 RecursiveLightPoint -- johnfitz -- replaced entire function for lit support via lordhavoc
 =============
 */
-int RecursiveLightPoint (lightcache_t *cache, mnode_t *node, vec3_t rayorg, vec3_t start, vec3_t end, float *maxdist)
+// QVR: `world` given (modellight2: the brush light's bake calls this on the job pool, where cl.worldmodel is
+// whichever seat's client the main thread has current: a seat without a game's NULL)
+int RecursiveLightPoint (const qmodel_t *world, lightcache_t *cache, mnode_t *node, vec3_t rayorg, vec3_t start, vec3_t end, float *maxdist) // QVR: world
 {
 	float		front, back, frac;
 	vec3_t		mid;
@@ -356,7 +358,7 @@ loc0:
 	mid[2] = start[2] + (end[2] - start[2])*frac;
 
 // go down front side
-	if (RecursiveLightPoint (cache, node->children[front < 0], rayorg, start, mid, maxdist))
+	if (RecursiveLightPoint (world, cache, node->children[front < 0], rayorg, start, mid, maxdist)) // QVR: world
 		return true;	// hit something
 	else
 	{
@@ -365,7 +367,7 @@ loc0:
 		msurface_t *surf;
 	// check for impact on this node
 
-		surf = cl.worldmodel->surfaces + node->firstsurface;
+		surf = world->surfaces + node->firstsurface; // QVR: world
 		for (i = 0;i < node->numsurfaces;i++, surf++)
 		{
 			float sfront, sback, dist;
@@ -386,7 +388,7 @@ loc0:
 			ds -= surf->texturemins[0];
 			dt -= surf->texturemins[1];
 
-			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPoint (surf, mid)) // QVR: the point on the surface itself (R_SurfaceHoldsPoint)
+			if (ds > surf->extents[0] || dt > surf->extents[1] || !R_SurfaceHoldsPointOf (world, surf, mid)) // QVR: the point on the surface itself (R_SurfaceHoldsPoint)
 				continue;
 
 			if (surf->plane->type < 3)
@@ -416,7 +418,7 @@ loc0:
 
 			if (dist < *maxdist)
 			{
-				cache->surfidx = surf - cl.worldmodel->surfaces + 1;
+				cache->surfidx = surf - world->surfaces + 1; // QVR: world
 				cache->ds = ds;
 				cache->dt = dt;
 			}
@@ -429,7 +431,7 @@ loc0:
 		}
 
 	// go down back side
-		return RecursiveLightPoint (cache, node->children[front >= 0], rayorg, mid, end, maxdist);
+		return RecursiveLightPoint (world, cache, node->children[front >= 0], rayorg, mid, end, maxdist); // QVR: world
 	}
 }
 
@@ -448,17 +450,17 @@ int R_LightPoint (vec3_t p, float ofs, lightcache_t *cache)
 
 int R_LightPointColor (vec3_t p, float ofs, lightcache_t *cache, vec3_t color)
 {
-	return R_LightPointStyles (p, ofs, cache, color, d_lightstylevalue);
+	return R_LightPointStyles (cl.worldmodel, p, ofs, cache, color, d_lightstylevalue);
 }
 
 // geomodperf2: R_LightPointColor with the light styles' levels given (`stylevalues`, d_lightstylevalue's units): reads
 // only the world (the brush light's bake on the job pool, its styles at their averages).
-int R_LightPointStyles (vec3_t p, float ofs, lightcache_t *cache, vec3_t color, const int *stylevalues)
+int R_LightPointStyles (const qmodel_t *world, vec3_t p, float ofs, lightcache_t *cache, vec3_t color, const int *stylevalues)
 {
 	vec3_t		start, end;
 	float		maxdist = 8192.f; //johnfitz -- was 2048
 
-	if (!cl.worldmodel->lightdata)
+	if (!world->lightdata)
 	{
 		color[0] = color[1] = color[2] = 255;
 		return 255;
@@ -474,18 +476,18 @@ int R_LightPointStyles (vec3_t p, float ofs, lightcache_t *cache, vec3_t color, 
 	color[0] = color[1] = color[2] = 0;
 
 	if (cache->surfidx <= 0 // no cache or pitch black
-		|| cache->surfidx > cl.worldmodel->numsurfaces
+		|| cache->surfidx > world->numsurfaces
 		|| fabsf (cache->pos[0] - p[0]) >= 1.f
 		|| fabsf (cache->pos[1] - p[1]) >= 1.f
 		|| fabsf (cache->pos[2] - p[2]) >= 1.f)
 	{
 		cache->surfidx = 0;
 		VectorCopy (p, cache->pos);
-		RecursiveLightPoint (cache, cl.worldmodel->nodes, start, start, end, &maxdist);
+		RecursiveLightPoint (world, cache, world->nodes, start, start, end, &maxdist);
 	}
 
 	if (cache->surfidx > 0)
-		InterpolateLightmap (color, cl.worldmodel->surfaces + cache->surfidx - 1, cache->ds, cache->dt, stylevalues);
+		InterpolateLightmap (color, world->surfaces + cache->surfidx - 1, cache->ds, cache->dt, stylevalues);
 
 	return ((color[0] + color[1] + color[2]) * (1.0f / 3.0f));
 }
