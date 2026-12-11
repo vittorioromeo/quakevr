@@ -2886,4 +2886,5 @@ high res, like less pixelated... especially the stretched ones, like the horizon
   vrstart's beam gap, vrstart's door frame; `scratch/cobweb_shots.sh <tag>` takes them).
 - **Tests:** vr_amb_webs_test 31/1, the same one failing on origin/next 078c2d700e too (the hand's crowbar swung
   through a web: its ends 34..40 units off the web's plane, so the swing misses), vr_amb_flies_test 14/0,
-  vr_savefx_test 11/0, tunables_test 15/0, menu path check 0 missing.
+  vr_savefx_test 11/0 before the merge; after merging origin/next 74d601f 10/1 ("a save without the lines (an older
+  build's) loads fresh"), the same on origin/next 74d601f itself; tunables_test 15/0, menu path check 0 missing.
