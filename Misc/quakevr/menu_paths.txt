@@ -1691,6 +1691,8 @@ vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Move
 @page|1|Climbing||Advanced Settings > Movement > Climbing
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
+vr_climb_momentum|1|Climbing|Climbing Momentum|Advanced Settings > Movement > Climbing > Climbing Momentum
+vr_climb_push|1|Climbing|Push Up onto Ledges|Advanced Settings > Movement > Climbing > Push Up onto Ledges
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
 vr_climb_leniency|1|Climbing|Grab Leniency|Advanced Settings > Movement > Climbing > Grab Leniency
 vr_climb_leniency_air|1|Climbing|Mid-Air Leniency|Advanced Settings > Movement > Climbing > Mid-Air Leniency
@@ -6455,6 +6457,18 @@ vr_promote_extreme_easy|2|Tunables|Extreme: Easy|Advanced Settings > Debug > Tun
 vr_promote_extreme_normal|2|Tunables|Extreme: Normal|Advanced Settings > Debug > Tunables > Extreme: Normal
 vr_promote_extreme_hard|2|Tunables|Extreme: Hard|Advanced Settings > Debug > Tunables > Extreme: Hard
 vr_promote_extreme_nightmare|2|Tunables|Extreme: Nightmare|Advanced Settings > Debug > Tunables > Extreme: Nightmare
+vr_climbfling_window|2|Tunables|Fling: Pull Window|Advanced Settings > Debug > Tunables > Fling: Pull Window
+vr_climbfling_scale|2|Tunables|Fling: Sideways Share|Advanced Settings > Debug > Tunables > Fling: Sideways Share
+vr_climbfling_up|2|Tunables|Fling: Up Share|Advanced Settings > Debug > Tunables > Fling: Up Share
+vr_climbfling_max_up|2|Tunables|Fling: Most Up|Advanced Settings > Debug > Tunables > Fling: Most Up
+vr_climbfling_max|2|Tunables|Fling: Most|Advanced Settings > Debug > Tunables > Fling: Most
+vr_climbpush_speed|2|Tunables|Push: Hand Speed Down|Advanced Settings > Debug > Tunables > Push: Hand Speed Down
+vr_climbpush_low|2|Tunables|Push: Lowest Top|Advanced Settings > Debug > Tunables > Push: Lowest Top
+vr_climbpush_high|2|Tunables|Push: Highest Top|Advanced Settings > Debug > Tunables > Push: Highest Top
+vr_climbpush_reach|2|Tunables|Push: Reach|Advanced Settings > Debug > Tunables > Push: Reach
+vr_climbpush_lift|2|Tunables|Push: Lift Off|Advanced Settings > Debug > Tunables > Push: Lift Off
+vr_climbpush_items|2|Tunables|Push: What Hands May Hold|Advanced Settings > Debug > Tunables > Push: What Hands May Hold
+vr_climbpush_water_touch|2|Tunables|Push: Water Edge Touch|Advanced Settings > Debug > Tunables > Push: Water Edge Touch
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7912,6 +7926,10 @@ vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tes
 |2|Debug - Tests|Two Large Crates Stacked Ahead|Advanced Settings > Debug > Tests > Two Large Crates Stacked Ahead
 |2|Debug - Tests|A Large Crate on Its Side Ahead|Advanced Settings > Debug > Tests > A Large Crate on Its Side Ahead
 vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
+vr_climb_momentum|2|Debug - Tests|Climbing Momentum|Advanced Settings > Debug > Tests > Climbing Momentum
+vr_climb_push|2|Debug - Tests|Push Up onto Ledges|Advanced Settings > Debug > Tests > Push Up onto Ledges
+|2|Debug - Tests|Chest-High Ledge (Push Up)|Advanced Settings > Debug > Tests > Chest-High Ledge (Push Up)
+|2|Debug - Tests|Ledge Too High to Push|Advanced Settings > Debug > Tests > Ledge Too High to Push
 |2|Debug - Tests|Every Weapon Pickup Ahead|Advanced Settings > Debug > Tests > Every Weapon Pickup Ahead
 |2|Debug - Tests|Next Pair Before You|Advanced Settings > Debug > Tests > Next Pair Before You
 |2|Debug - Tests|Every Enemy Weapon Dropped Ahead|Advanced Settings > Debug > Tests > Every Enemy Weapon Dropped Ahead
