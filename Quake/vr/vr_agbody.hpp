@@ -59,6 +59,11 @@ struct Posed
     glm::vec3 a[maxProxies], b[maxProxies];
     glm::quat rot[maxProxies];
     glm::vec3 radii[maxProxies], back[maxProxies];
+    // (cpuhot: depth's per-call work done once a pose: the turn's inverse; the segment's middle and how far from it a
+    // point inside can be, the margin aside: half the segment plus the widest radius)
+    glm::quat inv[maxProxies];
+    glm::vec3 mid[maxProxies];
+    float     reach[maxProxies]{};
 };
 [[nodiscard]] Posed pose(const Proxies& px, const rigpose::Rigid* posed, const rigpose::Rigid* kick);
 
@@ -66,6 +71,11 @@ struct Posed
 // line from the axis; <= 0 outside), `margin` added to every radius. `push` (if given): the move that takes it out
 // (zero when outside); `part` the deepest's.
 float depth(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push = nullptr, int* part = nullptr);
+
+// depth for callers that use only how far inside (the arms' solve, hot: cpuhot): depth's value and push when `p` is
+// inside a proxy (> 0); 0 and no push when outside every one (its distance outside not worked out: the proxies it is
+// surely outside skipped by their bounding spheres).
+float depthIn(const Posed& q, const glm::vec3& p, float margin, glm::vec3* push = nullptr);
 
 // ... with the segment from `p0` to `p1` sampled (its `steps` + 1 points): the deepest.
 float segmentDepth(const Posed& q, const glm::vec3& p0, const glm::vec3& p1, int steps, float margin);
