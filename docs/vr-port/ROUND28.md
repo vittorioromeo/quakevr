@@ -2206,3 +2206,51 @@ committed at frame start; the cost per carve measured.
 - **Not done:** carved static brush entities (func_wall, geomodents pieces in entity groups) stay as their compiled
   submodels' instances acoustically. Fixed also: vr_flathdr.cpp includes vr_gfx.hpp (`gfx::glProgram`: the unity
   build failed without it).
+
+## grabragdoll: grabbing a humanoid by a limb makes it an active ragdoll held there (branch agent/grabragdoll, 2026-12-11)
+
+**What he gets.** VR Settings > Gameplay > Hands On (and Gameplay > Holding Enemies) > "Grab Limbs as Ragdolls" (cvar
+`vr_foegrab_ragdoll`, on; the Light preset turns it off; a server rule). On, a hand that takes hold of a living
+humanoid of a group with Monster Groups > Limb Grab on (grunts, enforcers, knights, hell knights, elite knights; not
+minibosses) by any limb hands it to the physics at once: it becomes an active ragdoll in a standing stagger (no pop: it
+starts from its animated pose, a knockdown's start) and the hand holds the limb it took (a soft hold, a hand's share of
+its weight: `vr_foegrab_raggrab_hold` body weights a hand over its group's Weight). It fights for its balance against
+the hand: its stance follows a hold's pull (`_give`), its pelvis pin eased while held (`_pin`), so a yank unbalances it;
+held, it goes over at a smaller lean (`_lean` of the stagger's lean limit, times 0.4 + its Balance). A held leg's foot
+is not anchored (a leg's yank takes it off the floor), and a foot lifted well over the other for 0.12 s tips it. The
+other hand joins the hold on the limb nearest it (`limbJoin`: two-hand leg throws, a two-hand torso lift). Its flail
+and break-free stay: it breaks free after `vr_foegrab_raggrab_free` s times its group's Break Free (then a release as
+below).
+
+**Release** (`limbRelease`, box3d `ragdollLimbRelease`): its body's level speed decides. Under `_weak` m/s (times its
+Recover) it recovers `_quick` s later (back in its animation, shooting again). Over `_topple` m/s it goes over (a full
+ragdoll, his to drag or throw). Between, a shove's restagger along its motion (a front kick or a shove: a balance
+fight).
+
+**Per class** (quakevr/data/groups.txt, Monster Groups > a group > Limb Grab rows): `raggrab` on/off,
+`raggrab_weight` (heavier: less of it per hand, less give), `raggrab_balance`, `raggrab_recover` (times the release
+speeds), `raggrab_free` (times the break-free time). Knights 1.6x heavy, 0.8 balance, 1.6x recover; hell knights 2.2x,
+0.9, 2.2x; elite knights 2.4x, 0.95, 2.5x; grunts 1x, 0.6; enforcers 1.15x, 0.65.
+
+**Folded in / kept.** With the option on, the judo throw, leg grab, lift and manhandle of a limb-grab group are the
+physics' (the hold is a ragdoll hold from the first frame); the neck snap works on the held ragdoll (two hands at the
+head). The old paths stay with the option off and for other groups (ogres, fiends...). A hand on an armed weapon (the
+gun's forearm) is still the tug.
+
+**Code.** vr_foegrab.cpp `limbGrab`/`limbJoin`/`limbRelease`, Carry::Limb in carryStep and breakFree; QC
+`VR_FoeGrab_RagGrab` (vr_ragimpact.cpp: knockdown start, `ragdollstagger`, vr_kd_stagger 1) and VR_Knockdown_Think
+keeps the stagger while `VR_Knockdown_Held`; box3d `ragdollLimbGrab/Held/Release` (vr_box3d_knockdown.cpp);
+ragactive Stagger `grabbed/heldUntil/grabForce/grabHertz/heldLean/heldLegs/footUpSince/pinFree` (held: no outcome, the
+lean limit eased, a held leg's foot free). grabRagdoll's manhandleStagger skips a limb-grabbed one and a second hand
+gets its hold's force. Tunables: Debug > Tunables > Combat > Holding Enemies > Limb Grab rows (`vr_foegrab_raggrab_*`).
+
+**Test.** `python Misc/quakevr/foegrab/raggrab_test.py <tree> [cases]` (vrtesthall's floor): arm, weak, leg1, leg2,
+lift, knight, free, off, save (2026-12-11: arm, weak, leg2, knight, free, off, save pass; leg1 (one hand drags it but does not
+take it off its feet) and lift (two hands on the torso hold it but lift its pelvis only ~5 units: the hold force a
+hand is about its own weight, its legs still stand) fail: open). judo_test and ragimpact_test run with `vr_foegrab_ragdoll 0` (they test the old hold).
+Scene: raggrab_limbs.
+
+**How to try.** Load the raggrab_limbs scene (Checklist). Grab a shooting grunt's forearm and yank toward you; let go at
+once; give a small push as you let go; grab below a knee and swing; two hands on its belly, lift and throw; the same
+yank on the knight and the hell knight. Settings to tune: Debug > Tunables > Combat > Holding Enemies (Limb Grab rows)
+and Monster Groups > <group> > Limb Grab.
