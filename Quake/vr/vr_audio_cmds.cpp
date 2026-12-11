@@ -85,6 +85,25 @@ void info_f()
                    L.brushSeen,
                    L.sim.directMs(),
                    L.sim.reflectionsMs());
+        if (const CarvedWorld::Stats& cs = L.carved.stats(); cs.changes > 0)
+        {
+            // (geomodaudio) the carved world's cells
+            const Simulation::PartStats ps = L.sim.partStats();
+            Con_Printf(
+                "  carved world: %d of %d cells apart, %d parts (%d triangles); last change %d cells and %d base regions: %.2f ms "
+                "here, %.1f + %.1f ms on the pool (%d triangles), %.2f ms to put in\n",
+                cs.detached,
+                cs.cells,
+                ps.parts,
+                ps.triangles,
+                cs.lastCells,
+                cs.lastRegions,
+                cs.gatherMs,
+                ps.makeMs,
+                ps.buildMs,
+                ps.builtTris,
+                ps.applyMs);
+        }
         if (L.haveReverb && L.reverb.type == IPL_REFLECTIONEFFECTTYPE_CONVOLUTION)
         {
             Con_Printf("  reverb: convolution, %d-sample response (%d channels) at %d Hz\n",

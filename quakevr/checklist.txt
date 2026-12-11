@@ -149,7 +149,6 @@ VR or flat-screen (3rd-person / mirror / looking down): walk, run, strafe, backp
 VR: Hold a sword or axe still with the edge out and rocket jump (or swing on a rope) past a grunt or an ogre so the blade passes through his neck or a limb without swinging your arm: it should cut like a fast swing (beheads or takes the limb off, full damage). {tags:vr,weapons,enemies} {test:agrunt_melee_arcs}
 VR: Walk and run into a grunt with a sword held still at neck height: it may hit and stick as before, but it must never behead him or cut a limb off; snap turning or teleporting next to him with the sword out must not hit him. {tags:vr,weapons,enemies} {test:agrunt_melee_arcs}
 ## Stabbing and sticking
-VR: Load the scene (a sword in your hand at the test hall platform's lip, a tough grunt below), hold the sword point down and step off onto him without pushing your hand down: expect the blade to stab in and stick and you to land beside him (never inside him), and he collapses at once onto his back or side, no stagger upright; keep hold as he goes down (crouch with him), then pull straight back along the blade: it slides out and he stays down; the hilt never goes into the floor. {tags:vr,weapons,enemies} {test:fall_stab}
 ## Hot blades
 
 [12. VR: Enemies, props and gore]

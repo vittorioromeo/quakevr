@@ -16,6 +16,7 @@
 #include "vr_jobs.hpp"
 #include "vr_steamaudio.hpp"
 
+#include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Concurrency/AtomicMutex.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -161,6 +162,45 @@ public:
         return static_cast<int>(instances.size());
     }
 
+    // geomodaudio: the world in parts (the carved world: vr_audiocarve.hpp), each its own sub-scene placed in the scene
+    // as it is (no transform) under its `key`; from the first parts on they stand in for the map's own world mesh.
+    // buildParts runs `make` on the pool (it fills the parts' meshes: its `user` must live until partsPending() is
+    // false), makes their sub-scenes there too, and at the first update after with no task running puts them in (a
+    // part's older one of the same key out) and takes out every part whose key is not in `keep`; the room's response
+    // then runs again at once. One at a time: a call while one is pending is ignored (false).
+    struct Part
+    {
+        int  key{0};
+        Mesh mesh;
+    };
+    bool               buildParts(void (*make)(void* user, za::Vector<Part>& out), void* user, za::Vector<int>&& keep);
+    [[nodiscard]] bool partsPending() const
+    {
+        return partsBuilding.valid();
+    }
+    // A count that changes with every scene made or dropped (the parts' owner starts again from the map's world).
+    [[nodiscard]] unsigned epoch() const
+    {
+        return sceneEpoch;
+    }
+    void waitParts(); // the pending parts' build waited for and dropped (the caller's data going away)
+    void partsNow();  // tests: the pending parts waited for and put in at once (the running tasks waited for first)
+    struct PartStats
+    {
+        int    parts{0};     // in the scene now
+        int    triangles{0}; // theirs
+        int    built{0};     // the last build's parts
+        int    builtTris{0}; // ... and their triangles
+        double makeMs{0.0};  // the last build: its meshes made (`make`, on the pool)
+        double buildMs{0.0}; // ... their sub-scenes made (on the pool)
+        double applyMs{0.0}; // ... put in the scene (the main thread, at the frame's update)
+        int    builds{0};    // the builds applied since the scene was made
+    };
+    [[nodiscard]] PartStats partStats() const
+    {
+        return partStatsNow;
+    }
+
     // The main thread, each frame: results collected, the scene changed if nothing runs, the tasks started when due.
     void update(const IPLCoordinateSpace3& listener, const Source* sources, int count, const SimSettings& s, double now);
 
@@ -225,6 +265,8 @@ private:
     };
 
     static Built build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh);
+    // (geomodaudio) a mesh of the scene's own, made (not in it yet: added at a frame's update). Any thread.
+    static Built buildMesh(const steamaudio::Api* sa, IPLScene scene, Mesh&& mesh);
     void         runDirect(const DirectJob& job);
     void         runReflections(const ReflectionsJob& job);
     void         finishTasks(); // waits
@@ -251,6 +293,31 @@ private:
     za::Vector<int> instanceAt;
     void            indexInstances();
     bool            dirty{false};
+
+    // geomodaudio: the world's parts (buildParts)
+    struct WorldPart
+    {
+        int           key{0};
+        IPLStaticMesh mesh{nullptr}; // the scene's own (a static mesh of its own: Phonon's scene tests each of
+                                     // its meshes in turn, an instanced sub-scene's rays moved besides)
+        int triangles{0};
+    };
+    struct PartsBuilt
+    {
+        za::Vector<int>   keys;
+        za::Vector<Built> built;
+        za::Vector<int>   keep;
+        unsigned          epoch{0};
+        double            makeMs{0.0}, buildMs{0.0};
+    };
+    za::Vector<WorldPart>    worldParts;
+    jobs::Future<PartsBuilt> partsBuilding;
+    unsigned                 sceneEpoch{0};      // a new scene each: parts built for an older one are dropped
+    bool                     worldInScene{true}; // the map's own world mesh still in the scene (no parts yet)
+    PartStats                partStatsNow;
+    void                     applyParts(PartsBuilt&& p);
+    void                     releaseBuilt(Built& b);
+    void                     releaseParts();
 
     jobs::Future<void> directTask;
     jobs::Future<void> reflectionsTask;

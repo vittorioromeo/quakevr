@@ -3,6 +3,7 @@
 #include "vr_flathdr.hpp"
 #include "vr_d3dbridge.hpp"
 #include "vr_flatlook.hpp"
+#include "vr_gfx.hpp" // (gfx::glProgram)
 #include "vr_glutil.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tonemap.h"
