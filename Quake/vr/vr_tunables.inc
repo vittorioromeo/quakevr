@@ -3218,6 +3218,8 @@ QVR_TUNABLE(vr_embed_sag_most, "18") // degrees at most it sags
 QVR_TUNABLE(vr_embed_stab_speed, "2.5") // m/s the hand must drive a held sword or pointed blade at (a stab's own need is 2.4)
 QVR_TUNABLE(vr_embed_stab_angle, "90") // degrees at most between the way its tip goes and the blade's line
 QVR_TUNABLE(vr_embed_stab_tip, "100") // % of the blade from its tip that may be what strikes first
+QVR_TUNABLE(vr_embed_stab_along, "0.7") // meleedisarm (vr_embed_keepblade 1): least share of the tip's speed along the blade for a tip blow to be a stab (VR_MELEE_STAB_ALONG's 0.4 when off)
+QVR_TUNABLE(vr_embed_stab_thrust, "0.6") // meleedisarm: least share of the tip's speed that the hand (the grip) drives along the blade for a stab: a thrust drives both, a slash swings the tip round the hand; 0 no check
 QVR_TUNABLE(vr_embed_sword_depth_min, "30") // % of the blade in at the least speed
 QVR_TUNABLE(vr_embed_sword_depth_max, "80") // % of the blade in at vr_embed_sword_depth_speed
 QVR_TUNABLE(vr_embed_sword_depth_speed, "7") // m/s
@@ -3330,6 +3332,7 @@ QVR_TUNABLE(vr_embed_ragdoll_smooth_max_deg, "6") // degrees the smoothed blade 
 QVR_TUNABLE(vr_embed_arm_stretch, "1.3") // how far the arm may stretch to a hand held on a blade in a body (vr_body_arm_stretch elsewhere; eased back)
 QVR_TUNABLE(vr_embed_arm_stretch_ease, "0.2") // s it takes to come in and to go back to normal
 QVR_TUNABLE(vr_embed_arm_letgo, "1") // cm past that stretch the drawn hand may be off its arm before the hand lets go of the blade
+QVR_TUNABLE(vr_embed_followthrough_time, "1") // meleedisarm (vr_embed_keepblade 1): s after a blade sticks in which that let-go (the follow-through, the body staggering off) brings it out into the hand rather than leaving it in the body; 0 never
 QVR_TUNABLE(vr_embed_handle_free, "1") // 1: a handle stuck in the body's model is turned out of it about the wound (checked 4 times a second), so a hand can take it
 QVR_TUNABLE(vr_embed_tether_far, "10") // cm further from a dead body's wound than the hand held it, for that body to count: dragging it
 QVR_TUNABLE(vr_drips_rate, "3") // water drops a second off a soaked thing out of its liquid (a monster's size; times the wetness on vr_drips_curve)

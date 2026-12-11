@@ -1030,7 +1030,7 @@ inline constexpr Tunable vr_flat_hdr_emissive{"vr_flat_hdr_emissive", "0", tunab
 inline constexpr Tunable vr_flat_hdr_gamma{"vr_flat_hdr_gamma", "2.2", tunableValue("2.2")};
 inline constexpr Tunable vr_flat_hdr_whiten{"vr_flat_hdr_whiten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3557]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3560]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_flat_gun_ahead = tunables[1798];
 inline constexpr Tunable& vr_flat_gun_down = tunables[1799];
 inline constexpr Tunable& vr_flat_gun_out = tunables[1800];
@@ -2041,16 +2041,16 @@ inline constexpr Tunable& vr_flat_swim_turn_time = tunables[2806];
 inline constexpr Tunable& vr_flat_swim_cup = tunables[2807];
 inline constexpr Tunable& vr_flat_swim_sound = tunables[2808];
 inline constexpr Tunable& vr_flat_swim_bubbles = tunables[2809];
-inline constexpr Tunable& vr_flat_xhair_throw_aim = tunables[3103];
-inline constexpr Tunable& vr_flat_xhair_thrust_path = tunables[3104];
-inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3105];
-inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3106];
-inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3107];
-inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3108];
-inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3539];
-inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3542];
-inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3543];
-inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3544];
+inline constexpr Tunable& vr_flat_xhair_throw_aim = tunables[3106];
+inline constexpr Tunable& vr_flat_xhair_thrust_path = tunables[3107];
+inline constexpr Tunable& vr_flat_xhair_melee_kick = tunables[3108];
+inline constexpr Tunable& vr_flat_xhair_melee_mass = tunables[3109];
+inline constexpr Tunable& vr_flat_xhair_melee_fist = tunables[3110];
+inline constexpr Tunable& vr_flat_xhair_melee_decay = tunables[3111];
+inline constexpr Tunable& vr_flat_body_quake_bob = tunables[3542];
+inline constexpr Tunable& vr_flat_hdr_emissive = tunables[3545];
+inline constexpr Tunable& vr_flat_hdr_gamma = tunables[3546];
+inline constexpr Tunable& vr_flat_hdr_whiten = tunables[3547];
 #endif
 
 } // namespace qvr

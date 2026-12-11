@@ -2784,6 +2784,7 @@ void say(const char* fmt, ...)
     va_end(args);
     SayLine& l = sayLines[sayNext];
     q_strlcpy(l.text, text, sizeof(l.text));
+    Con_DPrintf("embedsay: %s\n", text); // (the panel's line in the log too: meleedisarm_test.py --raw)
     l.when  = realtime;
     sayNext = (sayNext + 1) % sayMost;
 }

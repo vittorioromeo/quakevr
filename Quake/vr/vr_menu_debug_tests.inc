@@ -1162,6 +1162,13 @@ za::Vector<Item> pageDebugTests()
                   "humanoid: its act and swing kind, when it began, its blade's hand and tip, the gap to you. "
                   "Misc/quakevr/meleeaudit/swings.py makes the timing table from them."),
         command("Stop Logging Armed Swings", "vr_meleeaudit_log 0;vr_meleeaudit_shots 0"),
+        row(opt::vr_embed_keepblade), // meleedisarm's A/B (Misc/quakevr/meleedisarm_test.py; ROUND28 "meleedisarm")
+        command("Scene: Slash a Knight (Sword)", "developer 1;vr_debug_axestick 1;vr_scenario meleeaudit_slash_sword_knight")
+            .help("meleedisarm's A/B: a passive knight ahead, the Knight's Sword in hand, the blade's hold logged (embedhold: lines). "
+                  "Slash across it with Slashes Never Lodge on and off."),
+        command("Scene: Thrust at a Grunt (Sword)", "developer 1;vr_debug_axestick 1;vr_scenario meleedisarm_thrust_grunt")
+            .help("meleedisarm's A/B: thrust along the blade (it lodges), or thrust and pull away at once (on: it comes back to "
+                  "your hand; off: the arm's reach lets go of it)."),
         row(opt::vr_enemy_melee_arc_debug),
         toggle("Show Melee Arcs", vr_enemy_melee_arc_show)
             .help("Each melee monster after you draws its blows' rule on the floor: its arc and reach (an armed one's from "
