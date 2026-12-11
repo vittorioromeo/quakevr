@@ -13,6 +13,8 @@
 [New: not yet sorted]
 VR: Turn on Advanced Settings > Body and Display > Recording (Window View) > Recording Mode, then pick up some shells: nothing shows on the wrist gadget, and a small pale line up and to the left of your view says "RECORDING MODE: no messages or tips" for a few seconds (only in the headset, not in the desktop window). Turn it off: pickups show on the wrist gadget's hologram again. {tags:vr,recording} {test:vrmessages_test}
 VR: the Quest keeps its frame rate after heavy carving: the carved pieces draw in the world's batches (2400 -> ~250 draw calls on PC -glescompat) {tags:quest,vr} {test:e1m1,}
+Flat-screen or VR: Blow a hole in a metal wall with a rocket: the crater's inside is dark brushed steel plates with rivets, not the wall's own panel texture repeated (World > Destructible World > Show Wall Insides off brings the old look back). {tags:vr,flatscreen} {test:e1m1}
+Flat-screen or VR: Rocket vrstart's wooden bridge: the broken plank ends show raw light timber; stone walls (e2m2) show a broken stone core, brick walls broken bricks, other walls grey concrete aggregate. {tags:vr,flatscreen} {test:vrstart}
 
 # Session: Flat-screen
 
