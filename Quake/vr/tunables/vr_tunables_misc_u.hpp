@@ -25,22 +25,22 @@ inline constexpr Tunable vr_unarmed_tell_mul_strike{"vr_unarmed_tell_mul_strike"
 inline constexpr Tunable vr_unarmed_tell_mul_follow{"vr_unarmed_tell_mul_follow", "1", tunableValue("1")};
 inline constexpr Tunable vr_unarmed_tell_mul_recover{"vr_unarmed_tell_mul_recover", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3676]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3711]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_upscale_radius = tunables[34];
 inline constexpr Tunable& vr_upscale_sharpen_native = tunables[35];
-inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[232];
-inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[233];
-inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[234];
-inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[235];
-inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[236];
-inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[237];
-inline constexpr Tunable& vr_upper_holster_pitch = tunables[605];
-inline constexpr Tunable& vr_upper_holster_yaw = tunables[606];
-inline constexpr Tunable& vr_upper_holster_roll = tunables[607];
-inline constexpr Tunable& vr_unarmed_tell_mul_windup = tunables[978];
-inline constexpr Tunable& vr_unarmed_tell_mul_strike = tunables[979];
-inline constexpr Tunable& vr_unarmed_tell_mul_follow = tunables[980];
-inline constexpr Tunable& vr_unarmed_tell_mul_recover = tunables[981];
+inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[267];
+inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[268];
+inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[269];
+inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[270];
+inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[271];
+inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[272];
+inline constexpr Tunable& vr_upper_holster_pitch = tunables[640];
+inline constexpr Tunable& vr_upper_holster_yaw = tunables[641];
+inline constexpr Tunable& vr_upper_holster_roll = tunables[642];
+inline constexpr Tunable& vr_unarmed_tell_mul_windup = tunables[1013];
+inline constexpr Tunable& vr_unarmed_tell_mul_strike = tunables[1014];
+inline constexpr Tunable& vr_unarmed_tell_mul_follow = tunables[1015];
+inline constexpr Tunable& vr_unarmed_tell_mul_recover = tunables[1016];
 #endif
 
 } // namespace qvr

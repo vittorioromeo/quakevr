@@ -4652,6 +4652,58 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is le
 - **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
   the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
 
+## carvetex: the carved insides' looks -- a soil inside for dirt, half-size bricks with deep relief, a darker concrete; every inside's look tuned live (branch agent/carvetex, 2026-12-12)
+
+His flat-screen notes 8, 10 and 11 of 2026-12-12: "the 'dirt' inner carving texture looks more like rocks than dirt,
+and way too bright, the relief strength could also be increased ... add tunables to tweak the
+brightness/contrast/saturation and other useful parameters of these textures so that I can tweak their looks ingame";
+"the inner carving brick texture should be half as big ... and the reliefs should be stronger so the bricks pop out
+more thanks to parallax; a good example ... is the city2_1 texture"; "the inner 'unknown' texture is also too bright
+and needs stronger reliefs".
+
+- **What "dirt" and "unknown" were:** the `dirt` material (ground*, grass*, mud* ...: e1m1's cave floor ground1_6)
+  showed the bedrock's rock (`material dirt rock` in quakevr/data/geomod_insides.txt): blocks of stone with cracks.
+  `unknown` shows the concrete inside.
+- **Dirt (new built-in `qvrindirt`, `dirtInside` in vr_geomod_rock.cpp, `material dirt dirt`):** dark umber soil made
+  at load like the others (128 texels, the palette's rows 7 and 10): a fine crumbly grain over broad swells, soft
+  rounded clods each its own tone, damp darker patches, a few small pebbles in their sockets, pale root hairs, grit and
+  pores; no blocks, no cracks. Its own relief (5 units), drawn 1.5 times as deep.
+- **A built-in's look, live (Debug > Tunables > World > Carve Look, 35 rows; search "Carve Look"):**
+  `vr_geomod_look_<dirt|brick|concrete|stone|metal|wood|rock>_<bright|contrast|sat|relief|scale>`. Brightness,
+  contrast (about the texture's own mean luminance: `Rock::mean`) and saturation grade its colour; relief multiplies
+  its bumps and its parallax depth; scale is its size on the faces (1: a texel a unit). Defaults: brick scale 0.5 and
+  relief 1.75 (bricks 16 x 8 units, the joints half as wide, 4.4 units deep at vr_parallax_depth 2.5); concrete
+  brightness 0.65 and relief 1.75; dirt relief 1.5; everything else 1 (as made). The reinforced core has no rows.
+  (0.4 was tried for the concrete: under r_fullbright it is near black beside the map's own textures, whose walls
+  read about 93 of 255 there; the concrete as made reads about 70, the soil about 36.)
+- **How (no texture is made again, no extra pass):** the world's call data gains one vec4, `look`
+  (`VR_GeomodCallLook`, called once a texture a draw from r_world.c's `R_BModelCallCache`: x saturation, y and z the
+  colour's scale and offset -- contrast and brightness as one multiply-add -- w the texture coordinates' scale; any
+  other texture 1 1 0 1). The world vertex shader multiplies the texture coordinates by `look.w` (the lightmap's are
+  untouched; the parallax walks in world units, so its depth is the same whatever the size) and passes xyz flat
+  (location 23); the fragment shader grades the texture's colour right after it is read, under
+  `if (in_look != vec3(1, 1, 0))` (skipped for every other texture). The relief goes on the call's existing `extmat`
+  x and w (the generated normal and height strengths: the shader was already reading them). The same source on
+  GLES/Quest (the lite world too): there the colour and the size show; the Standalone preset has normal maps and
+  parallax off, so the relief does not.
+- **Looks, before/after** (`review/carvetex/sheet.png`; `<before|after>_<scene>_<0|1>.png` far and close): `dirt`
+  (e1m1's cave floor ground1_6, a rocket straight down at 100 1530), `unknown` (e1m1's cave wall uwall1_2), `brick`
+  (e1m5's city2_1 wall: the wall's own bricks beside the inside's) -- their before from origin/next's build;
+  `unknown_lit`, `brick_lit` (the dirt scene's well-lit crater with `vr_geomod_insides_force concrete|brick`) -- their
+  before is this build with the look tunables at the old values (the concrete's and the brick's textures are made as
+  before). Shot by `scratch/ctx_shoot.py` (flat, lit as in game).
+- **Tests:** geomodrender 31/0, geomodsmall 18/0, gles_render 16/5 (the known 5; ES compiles every program, 0
+  shader errors), tunables_test 39/0 20/0 3/0 15/0, relcheck passed. Two things seen on the way, neither kept
+  failing: the first geomodrender run after the shader change failed its VR fullbright shot (the frame dark:
+  30/1; 31/0 on the next two runs -- the programs were compiling the first time, not proven); gles_render's
+  `scrap` (the 2D pics' atlas) hash differed between the pc and es runs in two runs here (14/7) and matched in
+  the third (16/5); on origin/next the same atlas has the other hash in the esw run: its GPU copy has two
+  states from run to run, on both trees.
+- **Left / seen:** the crater's floor in the dirt scene takes far more light than the ground round it (white under
+  the rocket's fire, still clearly brighter 20 s later: the lightmap there, not the texture) -- part of "way too
+  bright", not looked into here. His checkout's uncommitted geomod_textures.txt marks uwall1_2 as stone (and ecop1_1,
+  ecop1_6 as metal): with that, e1m1's cave walls show the stone inside, not the concrete. The bedrock's rock is as
+  it was (its rows are there to darken it). The mock's first-person arms are in the flat shots.
 ## meleeunarmed: a length multiplier per phase for unarmed enemy melee (branch agent/meleeunarmed, 2026-12-12)
 
 His words (flatscreen feedback, item 12): "Can you also add a speed multiplier for unarmed enemy melee attack phases?"
