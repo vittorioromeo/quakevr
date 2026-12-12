@@ -5744,3 +5744,35 @@ Headset A/B only; no code changed. Scripts and logs' tables: `review/mixworkers/
   join 0.02 / 0.06 / 0.02 against 0.00 / 0.02 / 0.01). e1m1's `sound` max of about 2 ms is still there in every variant.
 - **Headset.** The Quest 3 only (serial 2G0YC1ZF7L01NQ, its model checked by every script; -s on every adb command
   from the second session on, when the Quest Pro came into use for PC VR; before that it was the only device adb listed). Given back as it was: see the report.
+
+## highlights: the main menu's Update highlights panel (branch agent/highlights, 2026-12-12)
+
+His ask (2026-12-12, a mockup): a closable panel on the main menu that shows what the last version added, a card each
+with a button into a test map.
+
+- **The panel** (`vr_updatepanel.cpp`; `vr_highlights.cpp` is the trailers' moment log, another thing): "Update
+  highlights (1.2.0)", the version the build's without its prerelease tag. Only on the main menu's own page, of the first
+  menu panel, with one seat. Its X closes it until the game starts again: kept in memory, no setting.
+- **The next version's cards:** the `cards` table at the top of `vr_updatepanel.cpp`, a line a card: title, text, scenario.
+  A card whose scenario or map is not installed is left out (`scenario::available`); no card, no panel.
+- **Its place:** over the content column's right edge, between the status box and the zoom buttons, left of the logo,
+  right of the widest row (`M_Main_PanelRoom`, from the layout, so it stays put while the rows scroll), clear of
+  Continue's card: under it, over it or beside it, whichever leaves the panel larger. Less room: scaled down to 0.7, then
+  left out. 16:9 and wider and the headset's panel: full size. 4:3: left out (the logo takes the room; it would need 0.6).
+- **Keys:** the menu opens as before. Right on a row with nothing to unfold goes to the nearest card, up and down through
+  the buttons and the X, Enter or A presses, Left, B or Escape goes back to the same row. The mouse and the laser press
+  directly; a click elsewhere on the panel does nothing.
+- **TRY IT OUT** starts the card's scenario at once from no game, the hub, or another highlight's scene; over any other game
+  it asks first (Try It / Cancel), the arena and the tutorial too, which have no autosave.
+- **Settings:** the scenario system puts them back, and config writes hold the player's own meanwhile.
+  `highlights_test.sh` proves it: the config written before, inside each scene, and by the game's quit inside the last one
+  are the same.
+- **Scenes:** `highlight_melee` (vrarena, a Knight's Sword, the waves of `arena_waves/highlight_melee/parry.txt`: one
+  unarmed grunt at a time, then sword and axe, then two foes at once, over again; no countdown, no perk cards) and
+  `highlight_ropes` (vrropesdemo). `highlight_destruction` is destructmap's: its card appears once that file and its map
+  are there (tried here with a stand-in on vrtesthall, not committed).
+- **A scene's hint on a flat screen** is a centre print: it now comes back after another one took its place, for the rest of
+  `vr_scenario_hint_time` (the arena's wave text hid the parry hint after 5 s).
+- **Tests:** `highlights_test.sh` (`vr_menu_highlights_test`, flat and headset; Debug > Tests). Pictures:
+  review/highlights. Known: `vr_mock_key` garbles the queued script when the key's action starts a scenario (it moves the
+  end of the queue to the front, the scenario queued at the front); the test presses by Key_Event. Real keys are fine.

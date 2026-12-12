@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # highlights_test.sh [agent] -- the main menu's "Update highlights" panel (vr_updatepanel.cpp; ROUND28.md, "highlights"):
-#  - from the hub (a first map sets the player's colour: in the config before too), the panel closed, then each card's scene started, the config written in each, and the game quit inside the last one:
-#    the configs are the one written before any scene (a scene's vr_geomod, hint time... never saved);
+#  - the panel closed, then from the hub (a first map sets the player's colour: in the config before too) each card's
+#    scene started, the config written in each, and the game quit inside the last one: the configs are the one written
+#    before any scene (a scene's vr_geomod, hint time... never saved);
 #  - a new start of the game shows the panel again, and vr_menu_highlights_test: on a flat screen, then in the headset
 #    (the mock).
 # The quit's own config is read from a lane's game folder (QVR_LANE=1: run.ps1 leaves it as the game wrote it).
