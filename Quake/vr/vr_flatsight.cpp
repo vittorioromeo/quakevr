@@ -76,6 +76,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "tunables/vr_tunables_drill.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
@@ -128,6 +129,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Tan.hpp"
 
@@ -204,6 +206,12 @@ struct Sight
     float offAsked{0.f}; // ... which the sight's place asks to be this (the bore under the sights, the travel's share)
     glm::vec3 muzzleLocal[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each muzzle in its hand's frame (forward, right, up), as
     bool      muzzleKnown[2]{false, false};                   // the view last placed it (notePlaced)
+    glm::vec3 drillAxis[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // (drillflat) a held drill's bit's way in its hand's frame
+    bool      drillAxisKnown[2]{false, false};              // (forward, right, up), as last drawn (noteDrawn)
+    float     drillPushNeed[2]{0.f, 0.f}; // ... pushed out along its line onto the crosshair's point (drillHold): the
+    float     drillPush[2]{0.f, 0.f};     // way this pose asks, and eased (frame)
+    float     drillDepthNeed[2]{-1.f, -1.f}; // ... how far along the crosshair's ray its point is (-1: no drill
+    float     drillDepth[2]{-1.f, -1.f};     // aimed), and eased (frame): the point its line is put on
     glm::vec3 gripLocal[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each weapon's two-handed grip in its hand's frame, as the
     bool      gripKnown[2]{false, false};                   // view last placed it, and the thrust's other-hand slide
     float     gripSlide[2]{0.f, 0.f};                       // then (notePlaced; gripPull)
@@ -526,7 +534,8 @@ constexpr float floorMarginMax = 6.f;  // vr_flat_prone_floor_margin's range (un
     return za::clamp(vr_flat_prone_floor_margin.value, 0.f, floorMarginMax);
 }
 
-// handpose::gunDepth, and lying down the floor's depth too (floorCounts).
+// handpose::gunDepth, and lying down the floor's depth too (floorCounts). `stopPast`: gunDepth's (a search's step that
+// only asks whether the weapon is deeper than it: the first point that is answers).
 [[nodiscard]] float gunDepthFloor(
     int              h,
     const glm::vec3& from,
@@ -534,10 +543,15 @@ constexpr float floorMarginMax = 6.f;  // vr_flat_prone_floor_margin's range (un
     const glm::vec3& rot,
     const glm::vec3& muzzle,
     float            margin,
-    float            handMargin)
+    float            handMargin,
+    float            stopPast = handpose::gunDepthWhole)
 {
-    const float wall = handpose::gunDepth(h, from, pos, rot, muzzle, margin, handMargin);
-    return floorCounts() ? za::max(wall, handpose::gunFloorDepth(h, from, pos, rot, muzzle, floorMargin())) : wall;
+    const float wall = handpose::gunDepth(h, from, pos, rot, muzzle, margin, handMargin, nullptr, stopPast);
+    if (wall > stopPast || !floorCounts())
+    {
+        return wall;
+    }
+    return za::max(wall, handpose::gunFloorDepth(h, from, pos, rot, muzzle, floorMargin(), nullptr, stopPast));
 }
 
 // The view's frame as a matrix: forward, right, up (a point in that frame times this is that point in the world).
@@ -827,6 +841,154 @@ void keepMuzzle(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& p
            !flatplay::holdsThing(h); // (a prop, an item: the other hand's gun is held one-handed, his note 2026-11-10)
 }
 
+// (drillflat, his flat note 2026-12-12: "Using the drill in flatscreen is very difficult: the drill tip almost never
+// matches the crosshair target, as the drill is pushed up due to IK resolution, and the player often loses grip on the
+// 2H grip hotspot as a consequence.") The drill held in flat play: its bit's own line (the drawn model's: noteDrawn) is
+// put on what the crosshair is on, from the hand where the pose has it -- turned at most vr_drill_flat_turn off the
+// crosshair's ray, the hand moved across for the rest (a wall in his face) -- and at a wall it comes back along that
+// line (pushBack: drillHold), never up or round. No wall state: its other hand stays on its bar (wallLetGo).
+constexpr int   drillAimSteps = 3; // the turn's rounds (the line stands a unit or two off the hand: it settles at once)
+constexpr float drillAimNear  = 4.f;   // units: a point nearer the hand than this has no way to it (the ray's taken)
+constexpr float drillPushEase = 8.f;   // the push out's ease, both ways (1/s)
+constexpr float drillDepthEase = 12.f; // the aimed point's ease along the ray (1/s): a hole just bored takes the
+                                       // crosshair's point a sphere deeper at once, and the drill swung to it
+constexpr float drillPushIn = 1.f; // units the pushed tip goes past the face (the server's line meets it: vr_drill_reach)
+
+[[nodiscard]] bool drillAimed(const hands::State& s, int h)
+{
+    return flatplay::heldIn(h) >= 0 && s.muzzleValid[h] && st().muzzleKnown[h] && st().drillAxisKnown[h] &&
+           drill::held(h) && !flatplay::punching(h) && !flatplay::shoving(h) && flatplay::parryShare(h) <= 0.f;
+}
+
+struct DrillAim
+{
+    glm::vec3 rot{0.f};   // the hand's angles
+    glm::vec3 way{0.f};   // the bit's way with them
+    glm::vec3 shift{0.f}; // the hand's move across its line that puts the line on the point
+};
+
+// The drill in hand `h` turned from the pose's angles so its bit's line goes through `point`, at most `most` degrees
+// off the crosshair's ray `dir`.
+[[nodiscard]] DrillAim drillAim(const hands::State& s, int h, const glm::vec3& point, const glm::vec3& dir, float most)
+{
+    DrillAim out;
+    out.rot             = s.rot[h];
+    const float cosMost = za::cos(glm::radians(most)), sinMost = za::sin(glm::radians(most));
+    glm::vec3   foot = s.pos[h];
+    for (int i = 0; i <= drillAimSteps; i++)
+    {
+        glm::vec3 fwd, right, up;
+        hands::angleVectors(out.rot, fwd, right, up);
+        const glm::vec3& l  = st().drillAxis[h];
+        out.way             = glm::normalize(fwd * l.x + right * l.y + up * l.z);
+        const glm::vec3 tip = muzzleOff(s, h, out.rot);
+        foot                = s.pos[h] + tip - out.way * glm::dot(tip, out.way); // the line's point nearest the hand
+        if (i == drillAimSteps)
+        {
+            break;
+        }
+        glm::vec3   want = point - foot;
+        const float far  = glm::length(want);
+        want             = far > drillAimNear ? want / far : dir;
+        if (const float c = glm::dot(want, dir); c < cosMost)
+        {
+            const glm::vec3 across = want - dir * c;
+            const float     n      = glm::length(across);
+            want                   = n > 1e-4f ? dir * cosMost + across * (sinMost / n) : dir;
+        }
+        const glm::vec3 round = glm::cross(out.way, want);
+        const float     sine  = glm::length(round);
+        if (sine < 1e-6f)
+        {
+            continue;
+        }
+        const glm::quat q = glm::angleAxis(za::atan2(sine, glm::dot(out.way, want)), round / sine);
+        out.rot           = hands::anglesFromVectors(q * fwd, q * up);
+    }
+    const glm::vec3 to = point - foot;
+    out.shift          = to - out.way * glm::dot(to, out.way);
+    return out;
+}
+
+// pushBack's for the drill: turned onto the point, moved across by what the turn left; its trigger running the bit,
+// pushed out along its line till its tip is on the point (vr_drill_flat_push at most, and no farther than its arm
+// reaches: so it bores what the crosshair is on from where he stands, the floor at his feet too, and follows its hole
+// in); and back along its line as far
+// as keeps what the walls hold of it off them (handpose::makeShape: all of it idle; its bit spinning, what
+// drill::bitFree leaves, the hand's end) -- at most vr_drill_flat_back and no farther than its arm reaches behind
+// the shoulder; eased as every way back (st().back). Its other hand and its grip go round and back with it.
+[[nodiscard]] glm::vec3 drillPoint(const hands::State& s, int h, const glm::vec3& aim, const glm::vec3& org, const glm::vec3& dir)
+{
+    // (On the crosshair's ray, as far along it as what the crosshair is on, eased: drillDepthEase. The third-person
+    // camera's point is off the eye's ray: as it is.)
+    const glm::vec3 point = crosshairPoint(s, aim);
+    return st().drillDepth[h] >= 0.f && !flattp::on() ? org + dir * st().drillDepth[h] : point;
+}
+
+void drillHold(hands::State& s, int h, const glm::vec3& aim, const glm::vec3& org, const glm::vec3& dir)
+{
+    st().drillDepthNeed[h] = za::max(0.f, glm::dot(crosshairPoint(s, aim) - org, dir));
+    const glm::vec3 point  = drillPoint(s, h, aim, org, dir);
+    const DrillAim  a      = drillAim(s, h, point, dir, za::clamp(vr_drill_flat_turn.value, 0.f, 90.f));
+    const glm::vec3 muzzle = muzzleOff(s, h, a.rot);
+    const bool      boring = drill::bitFree(h, glm::length(muzzle)) > 0.f;
+    const float     margin = boring ? 0.f : za::clamp(vr_flat_wall_margin.value, 0.f, wallMarginMax);
+    // (The arm's reach along the line, from the shoulder: out ahead, and back behind it.)
+    const glm::vec3 arm   = s.pos[h] + a.shift - flatplay::shoulderOf(s, h);
+    const float     along = glm::dot(arm, a.way);
+    const float     disc  = along * along - (glm::dot(arm, arm) - flatplay::armReach() * flatplay::armReach());
+    const float     root  = disc > 0.f ? za::sqrt(disc) : 0.f;
+    const float     tipTo = glm::dot(point - (s.pos[h] + a.shift + muzzle), a.way);
+    st().drillPushNeed[h] = boring ? za::clamp(tipTo + drillPushIn,
+                                               0.f,
+                                               za::min(za::max(0.f, vr_drill_flat_push.value), za::max(0.f, root - along)))
+                                   : 0.f;
+    const glm::vec3 from  = s.pos[h] + a.shift + a.way * st().drillPush[h];
+    const float     most  = za::min(za::max(0.f, vr_drill_flat_back.value),
+                                    disc > 0.f ? za::max(0.f, along + st().drillPush[h] + root) : 0.f);
+    st().backNeed[h]      = handpose::gunBack(h, s.head, from, a.rot, muzzle, -a.way, most, margin);
+    const glm::vec3 moved = from - s.pos[h] - a.way * za::min(st().back[h], most);
+    if (st().pinned && h == st().holding)
+    {
+        const glm::mat3 turn   = axesOf(a.rot) * glm::transpose(axesOf(s.rot[h]));
+        glm::vec3&      helper = s.pos[st().helping];
+        helper += (s.pos[h] + turn * (helper - s.pos[h]) + moved - helper) * st().pinShare;
+        s.grip2H[h] = s.pos[h] + turn * (s.grip2H[h] - s.pos[h]) + moved;
+    }
+    s.pos[h] += moved;
+    s.rot[h] = a.rot;
+    if (vr_debug_chainsaw.value >= 2.f)
+    {
+        Con_Printf("drillhold %d: at %.1f/%.1f turn %.1f across %.2f push %.2f/%.2f back %.2f/%.2f most %.1f tip %.2f %s\n",
+                   h,
+                   st().drillDepth[h],
+                   st().drillDepthNeed[h],
+                   glm::degrees(za::acos(za::clamp(glm::dot(a.way, dir), -1.f, 1.f))),
+                   glm::length(a.shift),
+                   st().drillPush[h],
+                   st().drillPushNeed[h],
+                   st().back[h],
+                   st().backNeed[h],
+                   most,
+                   tipTo,
+                   boring ? "spinning" : "idle");
+    }
+}
+
+// ... and last (aimAtPoint's place: the pose's other moves of the hand done): the turn again, from where they left it.
+void drillAimLast(hands::State& s, const glm::vec3& aim)
+{
+    glm::vec3 org, dir;
+    flatplay::crosshairRay(s, aim, org, dir);
+    for (int h = 0; h < HAND_COUNT; h++)
+    {
+        if (drillAimed(s, h))
+        {
+            s.rot[h] = drillAim(s, h, drillPoint(s, h, aim, org, dir), dir, 180.f).rot;
+        }
+    }
+}
+
 // Each gun pointed from its muzzle at what the crosshair is on (the comment at the top). The sight's muzzle stays where
 // centreOnCrosshair put it, by the same travel; a muzzle not on a sight goes where the hand's turn takes it.
 void aimAtPoint(hands::State& s, const glm::vec3& aim)
@@ -1085,7 +1247,7 @@ void slideFor(const hands::State& s, int h, const glm::vec3& head, const glm::ve
     {
         const Turned t = turnedAt(s, h, at, flatTurn(deg * side));
         st().probes++;
-        return handpose::gunDepth(h, head, t.pos, t.rot, t.muzzle, margin, za::min(margin, wallHandRoom));
+        return handpose::gunDepth(h, head, t.pos, t.rot, t.muzzle, margin, za::min(margin, wallHandRoom), nullptr, tiltFrom);
     };
     float lo = 0.f, hi = most;
     bool  out = false;
@@ -1177,12 +1339,21 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     }
     st().tiltWanted[h] = true;
     st().tiltShare[h]  = sightFade;
-    const auto depthAt = [&](float deg)
+    // (`stopPast`: gunDepth's. A step still in the wall only says so; the depth left (tiltLeft) is a clear step's or
+    // the last one's, the whole weapon's.)
+    const auto depthAt = [&](float deg, float stopPast = handpose::gunDepthWhole)
     {
         const glm::mat3 r      = flat * tiltTurn(h, view, deg, sightFade);
         const glm::mat3 turned = r * hand;
         st().probes++;
-        return gunDepthFloor(h, s.head, at + pivot - r * pivot, hands::anglesFromVectors(turned[0], turned[2]), r * muzzle, margin, 0.f);
+        return gunDepthFloor(h,
+                             s.head,
+                             at + pivot - r * pivot,
+                             hands::anglesFromVectors(turned[0], turned[2]),
+                             r * muzzle,
+                             margin,
+                             0.f,
+                             stopPast);
     };
     // Fixed (vr_flat_wall_tilt_fixed): all of it, however little would clear.
     if (vr_flat_wall_tilt_fixed.value != 0.f)
@@ -1197,7 +1368,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     for (float a = tiltStep;; a += tiltStep)
     {
         const float t = za::min(a, most);
-        const float d = depthAt(t);
+        const float d = depthAt(t, t >= most ? handpose::gunDepthWhole : tiltFrom);
         left          = d;
         if (d <= tiltFrom)
         {
@@ -1214,7 +1385,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     for (int i = 0; out && i < tiltHalvings; i++)
     {
         const float mid = 0.5f * (lo + hi);
-        const float d   = depthAt(mid);
+        const float d   = depthAt(mid, tiltFrom);
         if (d <= tiltFrom)
         {
             hi   = mid;
@@ -1260,7 +1431,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     const auto depthAt = [&](float d)
     {
         st().probes++;
-        return gunDepthFloor(h, s.head, pos + way * d, rot, muzzle, margin, za::min(margin, wallHandRoom));
+        return gunDepthFloor(h, s.head, pos + way * d, rot, muzzle, margin, za::min(margin, wallHandRoom), tiltFrom);
     };
     float need = 0.f;
     if (depthAt(0.f) > tiltFrom)
@@ -1662,13 +1833,22 @@ void pushBack(hands::State& s, const glm::vec3& aim)
     const glm::mat3 view = axesOf(aim);
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        st().backNeed[h] = st().raiseNeed[h] = 0.f;
-        st().tiltNeed[h]                     = 0.f;
+        st().backNeed[h] = st().raiseNeed[h] = st().drillPushNeed[h] = 0.f;
+        st().drillDepthNeed[h]                                       = -1.f;
+        st().tiltNeed[h]                                             = 0.f;
         st().tiltWanted[h] = st().wallWanted[h] = false;
         st().slideMet[h]                        = false;
         st().flatYawNeed[h]                     = 0.f;
         if (flatplay::heldIn(h) < 0 || !s.muzzleValid[h] || !st().muzzleKnown[h] || vr_flat_gun_collide.value == 0.f)
         {
+            continue;
+        }
+        if (drillAimed(s, h))
+        {
+            // (drillflat: the drill's own hold, along its bit's line: no wall state, no turn up, no raise, no slide.)
+            st().slideWanted[h] = st().swingStop[h] = st().bend[h] = 0.f;
+            st().swingValid[h]                                     = false;
+            drillHold(s, h, aim, org, dir);
             continue;
         }
         const glm::vec3 hand     = glm::transpose(view) * (s.pos[h] - org);
@@ -2465,6 +2645,11 @@ void frame()
     for (int h = 0; h < HAND_COUNT; h++)
     {
         st().back[h] += (st().backNeed[h] - st().back[h]) * ease(st().backNeed[h] > st().back[h] ? backIn : backOut, dt);
+        st().drillPush[h] += (st().drillPushNeed[h] - st().drillPush[h]) * ease(drillPushEase, dt);
+        st().drillDepth[h] = st().drillDepthNeed[h] < 0.f || st().drillDepth[h] < 0.f
+                                 ? st().drillDepthNeed[h]
+                                 : st().drillDepth[h] +
+                                       (st().drillDepthNeed[h] - st().drillDepth[h]) * ease(drillDepthEase, dt);
         st().raise[h] += (st().raiseNeed[h] - st().raise[h]) *
                          ease(st().raiseNeed[h] > st().raise[h] ? backIn : backOut, dt);
         // The tilted pose eases in, and back out off the wall, over vr_flat_wall_tilt_time (0: at once). In it, its
@@ -2726,6 +2911,7 @@ void apply(hands::State& s, const glm::vec3& aim, const glm::vec3& reach)
 
     // The muzzle may have moved through the frame's other poses' turns: this is the pose's, handed on to the shot.
     QVR_TRACY_CALL("flatsight: aim at point", aimAtPoint(s, aim));
+    drillAimLast(s, aim); // (drillflat: the drill's bit's line on the crosshair's point)
     QVR_TRACY_SCOPE(zoneKeep, "flatsight: shot point, keep muzzle");
     const glm::vec3 shotPoint = crosshairPoint(s, aim);
     for (int h = 0; h < HAND_COUNT; h++)
@@ -2837,11 +3023,21 @@ void noteDrawn(const hands::State& s)
         }
         st().spot[h] = spot;
         view::WeaponFrame wf;
-        st().sightModel[h] = nullptr;
-        st().stockModel[h] = nullptr;
+        st().sightModel[h]     = nullptr;
+        st().stockModel[h]     = nullptr;
+        st().drillAxisKnown[h] = false;
         if (!view::weaponFrame(s, h, wf) || !wf.model)
         {
             continue;
+        }
+        // (drillflat) A drill's bit's way in its hand's frame (drillAim): the drawn model's own +x.
+        if (drill::held(h))
+        {
+            glm::vec3 fwd, right, up;
+            hands::angleVectors(s.visualRot[h], fwd, right, up);
+            const glm::vec3 x      = glm::normalize(glm::vec3{wf.modelToWorld * glm::vec4{1.f, 0.f, 0.f, 0.f}});
+            st().drillAxis[h]      = {glm::dot(x, fwd), glm::dot(x, right), glm::dot(x, up)};
+            st().drillAxisKnown[h] = true;
         }
         {
             const float     cy = 0.5f * (wf.model->mins[1] + wf.model->maxs[1]),

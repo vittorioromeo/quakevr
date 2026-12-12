@@ -4102,9 +4102,13 @@ QVR_TUNABLE(vr_drill_shake_flat_deg, "0.3") // drillfx: Flat play: degrees the v
 QVR_TUNABLE(vr_drill_haptic, "0.5") // drillfx: The controller holding the drill buzzes this strong while it grinds hard.
 QVR_TUNABLE(vr_drill_haptic_bar, "0.85") // drillfx: The other hand's, on the handlebar (the stronger).
 QVR_TUNABLE(vr_drill_haptic_hz, "110") // drillfx: The buzz's frequency on stone (metal higher, wood and dirt lower).
-QVR_TUNABLE(vr_drill_heat_time, "5") // drillfx: Seconds of grinding stone pushed in hard that take the bit to full heat (it glows as a hot barrel, cools once it stops: Weapon Effects' Cool-Down Time).
+QVR_TUNABLE(vr_drill_heat_time, "2") // drillfx: Seconds of grinding stone pushed in hard that take the bit to full heat (it glows as a hot barrel, cools once it stops: Weapon Effects' Cool-Down Time).
 QVR_TUNABLE(vr_drill_heat_metal, "2.5") // drillfx: Grinding metal heats the bit this many times faster.
 QVR_TUNABLE(vr_drill_heat_soft, "0.5") // drillfx: ... wood and dirt this many times.
+QVR_TUNABLE(vr_drill_flat_penetrate, "0.8") // drillflat: Flat play: this share of the drill (its hand to its tip) goes into walls while its bit spins (the bit at least; the hand stays out).
+QVR_TUNABLE(vr_drill_flat_turn, "20") // drillflat: Flat play: the drill turns at most this many degrees off the crosshair's ray to put its bit's line on what the crosshair is on (past it the hand moves across instead).
+QVR_TUNABLE(vr_drill_flat_push, "14") // drillflat: Flat play: units at most the drill is pushed out along its bit's line, its tip onto what the crosshair is on, while its trigger runs the bit (as far as its arm reaches).
+QVR_TUNABLE(vr_drill_flat_back, "16") // drillflat: Flat play: units at most the drill comes back along its bit's line at a wall (it never tilts up; what is left of it goes in).
 QVR_TUNABLE(vr_drillsnd_volume, "1") // drillsound: The drill's motor and the bit's grind on a wall (the client's layers): their volume.
 QVR_TUNABLE(vr_drillsnd_motor, "0.9") // drillsound: The motor's loudness (its idle and flat-out loops).
 QVR_TUNABLE(vr_drillsnd_grind, "1") // drillsound: The bit's grind on a wall's loudness (stone, metal, wood layers).
