@@ -13,13 +13,15 @@
 # moves a frame, not times) standing before the carve and crouched in the hole:
 # - the carve was made and he stands lower in it than he stood;
 # - crouched in the pit the frame's moves stay under MOST (before crouchfps: 1,181 a frame with this one gun;
-#   after: 597; standing free: 183).
+#   after its first stage: 733; with a search's lines asked once, s2: 641);
+# - standing free the frame's moves stay under FREE (s2's line memo: 88; 183 without it).
 # Fast mode; the run ends on its own echo (-QuitOn).
 AGENT=${1:-quest}
 source "$(dirname "$0")/qvrtest.sh"
 export QVR_AUTHOR_WAIT_ALWAYS=1
 HERE=$(dirname "$0"); mkdir -p "$HERE/scratch"
 MOST=${MOST:-900}        # moves a frame crouched in the hole, at most
+FREE=${FREE:-120}        # moves a frame standing free with the gun, at most
 LOOK=${LOOK:-75}         # looking this far down (degrees) at the floor at his feet
 CARVE=${CARVE:-cylinder 26 80} # vr_test_carve_world's shape there: a pit
 RUNFLAGS=${RUNFLAGS:-}   # (run.sh's: --lto to count another build's exe)
@@ -42,5 +44,6 @@ t1=$(awk '/^crouchfps inhole/ { on = 1 } on && /^counts a frame/ { split($6, a, 
 check $(awk -v a="${z0:-x}" -v b="${z1:-x}" 'BEGIN { print (a != "x" && b != "x" && b + 8 < a) ? 1 : 0 }') "he stands in the hole (his origin's height ${z0:-?} -> ${z1:-?})"
 check $(awk -v a="${t0:-0}" -v b="${t1:-0}" 'BEGIN { print (a > 0 && b > a) ? 1 : 0 }') "the gun meets the hole's walls (moves a frame standing ${t0:-?}, crouched in the hole ${t1:-?})"
 check $(awk -v b="${t1:-0}" -v m="$MOST" 'BEGIN { print (b > 0 && b <= m) ? 1 : 0 }') "crouched in the hole the frame's moves stay under $MOST (${t1:-?})"
+check $(awk -v b="${t0:-0}" -v m="$FREE" 'BEGIN { print (b > 0 && b <= m) ? 1 : 0 }') "standing free the frame's moves stay under $FREE (${t0:-?}: the search asks a line once)"
 
 verdict; exit $fail
