@@ -423,12 +423,26 @@ constexpr ClassWeapons classWeapons[] = {
     {agpose::LaserCannon, {12}, 1, false},
     {agpose::Widowmaker, {102}, 1, false},
     {agpose::TwoGuns, {29, 31, 30, 4}, 4, true},
-    {agpose::Melee, {2, 13, 17, 101}, 4, false},
+    {agpose::Sword, {13, 17}, 2, false},       // (rigsplit: the sword, the crowbar)
+    {agpose::Axe, {2, 101}, 2, false},         // (the axe, AD's shadow axe)
+    {agpose::Hammer, {3, 115, 116}, 3, false}, // (Mjolnir, AD's hammer and mace: where its Weapon Hold is one hand)
     {agpose::Melee2, {18, 3, 115, 116, 117}, 5, false},
     {agpose::Saw, {WID_CHAINSAW}, 1, false},
     {agpose::TwoMelee, {2, 13, 17, 101}, 4, true},
     {agpose::Pole, {106}, 1, false}, // (the spear: QC VR_AG_CODE_SPEAR; rigspear)
 };
+
+// Melee weapon `code`'s one-handed class (rigsplit: QC VR_AGP_TellClass on the toolgun's codes: 101 AD's shadow axe,
+// 110 + k AD's melee kinds, its hammer 5, its mace 6, the phantom's sword 7; else the weapon's id): Sword, Axe, Hammer.
+[[nodiscard]] int oneHandedOfCode(int code)
+{
+    const int  wid   = code >= 110 ? WID_SWORD : code == 101 ? WID_AXE : code;
+    const int  kind  = code >= 110 ? code - 110 : 0;
+    const bool heavy = wid == WID_SWORD
+                           ? (kind == 5 || kind == 6 || kind == 7)
+                           : (wid == WID_AXE || wid == WID_MJOLNIR || wid == WID_CHAINSAW || wid == WID_SUPERAXE);
+    return agpose::oneHandedClass(meleetell::weaponClass(heavy, static_cast<float>(wid), static_cast<float>(kind)));
+}
 
 // The class kind `tk` (the spawn list's) holds weapon `code` alone in, as QC's VR_AGK_Class finds it (-1: it does not
 // hold it): a melee weapon a pole weapon by its model's slot (Other Hand Anywhere 3), the chainsaw, or held in one hand
@@ -452,7 +466,7 @@ constexpr ClassWeapons classWeapons[] = {
     {
         return agpose::Pole;
     }
-    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? agpose::Melee2 : agpose::Melee;
+    return agholds::hands(za::min(tk, 1), code, nullptr) == 2 ? static_cast<int>(agpose::Melee2) : oneHandedOfCode(code);
 }
 
 // Weapon `code` held in each hand by kind `tk` makes class `klass` (two guns, or two melee weapons).

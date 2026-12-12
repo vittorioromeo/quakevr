@@ -254,23 +254,25 @@ def ledge_checks():
 
 def g3_jump_climb():
     mark("jump", "start")
-    # (vrmantle) the fence across the court (2432..2464), chest high (52) on the lessons' line: an empty hand grips its
+    # (yardmaps: the two barriers first, then the fence)
+    walk(2362, 704, 12, 150)
+    jump_to(2540, 704, 10)          # the 32 barrier at 2448
+    pos("barrier1")
+    jump_to(2720, 704, 8)           # the 40 barrier at 2608
+    pos("barrier2")
+    # (vrmantle) the fence across the court (2784..2816), chest high (52) on the lessons' line: an empty hand grips its
     # top and pulls down: mantled onto it (the shipped options: no weapon here, so no push of a hand), then off it
-    walk(2408, 704, 4, 150)
+    walk(2760, 704, 4, 150)
     c("vr_mock_turn_to 0")
     w(40)
-    grab("main", 2434, 696, 50)
+    grab("main", 2786, 696, 50)
     pull("main", 50, 25)
     w(40)
     let_go("main")
     c("vr_mock_hand main")
     w(30)
     pos("fence")
-    walk(2490, 704, 12, 150)
-    jump_to(2700, 704, 10)          # the 32 barrier at 2576
-    pos("barrier1")
-    jump_to(2900, 704, 8)           # the 40 barrier at 2768
-    pos("barrier2")
+    walk(2850, 704, 12, 150)
     # the ladder (rungs every 20 from 16 at x 2953): hand over hand, then the block's lip at 156
     walk(2918, 704, 4, 100)
     c("vr_mock_turn_to 0")
@@ -1152,9 +1154,9 @@ CHECKS = [
     ("locomotion", "walked room 1 and round the bending hall", lambda p: p[0] > 1150 and 640 < p[1] < 768),
     ("button", "the button opened the door", lambda p: p[0] > 1470),
     ("settings", "through the settings room to room 3", lambda p: p[0] > 2200),
-    ("fence", "gripped the chest-high fence's top and pulled: mantled over it", lambda p: p[0] > 2420 and (p[2] > 60 or p[0] > 2464)),
-    ("barrier1", "jumped the 32 barrier", lambda p: p[0] > 2600),
-    ("barrier2", "jumped the 40 barrier", lambda p: p[0] > 2810),
+    ("barrier1", "jumped the 32 barrier", lambda p: p[0] > 2470),
+    ("barrier2", "jumped the 40 barrier", lambda p: p[0] > 2650),
+    ("fence", "gripped the chest-high fence's top and pulled: mantled over it", lambda p: p[0] > 2772 and (p[2] > 60 or p[0] > 2816)),
     ("ladder", "climbed the ladder onto the block", lambda p: p[2] > 150),
     ("nojump", "the high ledge: a jump alone stays on the block", lambda p: p[2] < UP),
     ("noreach", "the high ledge: a reach to 2.2 m without a jump holds nothing", lambda p: p[2] < UP),

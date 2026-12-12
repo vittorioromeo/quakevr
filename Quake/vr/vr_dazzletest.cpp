@@ -413,8 +413,8 @@ void removeSubject()
 // A melee pose class (the native pose's melee flag, vr_builtins_agpose.inc, alike).
 [[nodiscard]] bool isMeleeClass(int klass)
 {
-    return klass == agpose::Melee || klass == agpose::Melee2 || klass == agpose::TwoMelee || klass == agpose::Pole ||
-           klass == agpose::Saw;
+    return klass == agpose::Melee || agpose::isOneHanded(klass) || klass == agpose::Melee2 ||
+           klass == agpose::TwoMelee || klass == agpose::Pole || klass == agpose::Saw;
 }
 
 // The Dazzle Shield key that moves the subject's shielding arm now (`gun` false) or its gun hand (true), as the runtime

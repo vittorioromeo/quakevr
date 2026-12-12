@@ -119,6 +119,8 @@ void watch(bool on);
 [[nodiscard]] bool  bitCosmetic(const edict_t* ent);
 [[nodiscard]] float bitDensity(const edict_t* ent);
 [[nodiscard]] int   leafOf(const edict_t* ent);
+// The main texture (its leaf's biggest face's) of the door `ent` is the body or a piece of; false: no door's body.
+[[nodiscard]] bool bodyTexture(const edict_t* ent, char (&out)[16]);
 // A door of `texture`'s density multiple (bitDensity's): its material's (as above) times its weight mark
 // (texmarksmat, vr_geomodtex.hpp).
 [[nodiscard]] float textureDensity(const char* texture);

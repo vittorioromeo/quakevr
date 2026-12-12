@@ -51,6 +51,7 @@
 #include "vr_geomoddoors.hpp"
 #include "vr_geomoddoors_frac.hpp"
 #include "vr_geomodx_test.hpp"
+#include "vr_physsound.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomoddoors_test.hpp"
@@ -454,7 +455,7 @@ QVR_DEBUG_CMD void test_f()
     // (any map: keyreal; adbreak and the phases after it, on an Arcane Dimensions map under -game ad -game quakevr)
     const bool anyMap = !strcmp(phase, "keyreal") || !strcmp(phase, "adbreak") || !strcmp(phase, "rest") ||
                         !strcmp(phase, "block") || !strcmp(phase, "rebreak") || !strcmp(phase, "fade") ||
-                        !strcmp(phase, "count") || !strcmp(phase, "loaded");
+                        !strcmp(phase, "count") || !strcmp(phase, "loaded") || !strcmp(phase, "bitsound");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
@@ -732,6 +733,36 @@ QVR_DEBUG_CMD void test_f()
         carry.savedBits = bitsOf(0).count;
         Con_Printf("geomoddoors: %d pieces before the save\n", carry.savedBits);
         t.check(carry.savedBits > 0, name, "pieces there");
+    }
+    else if (!strcmp(phase, "bitsound"))
+    {
+        // (yardmaps) vr_geomoddoors_test bitsound [material]: every piece lying about sounds as its door's texture
+        // reads (physsound::materialOfTexture), and as `material` if given
+        const Bits  all  = bitsOf(0);
+        const char* want = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        int         same = 0, asked = 0;
+        char        tex[16]{};
+        const char* heardName = "none";
+        for (edict_t* e : all.all)
+        {
+            const bool has = bodyTexture(e, tex);
+            const int  mi  = static_cast<int>(e->v.modelindex);
+            const physsound::Material heard = physsound::materialOf(e, mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr);
+            heardName = physsound::materialName(heard);
+            same += has && heard == physsound::materialOfTexture(tex) ? 1 : 0;
+            asked += !strcmp(heardName, want) ? 1 : 0;
+        }
+        Con_Printf("geomoddoors: %d pieces, the last of %s: it sounds %s; %d as their texture reads\n",
+                   all.count,
+                   tex[0] ? tex : "?",
+                   heardName,
+                   same);
+        t.check(all.count > 0, name, "pieces there");
+        t.check(same == all.count, name, "each piece sounds as its door's texture reads");
+        if (want[0])
+        {
+            t.check(asked == all.count, name, "they sound as asked");
+        }
     }
     else if (!strcmp(phase, "keyreal"))
     {
