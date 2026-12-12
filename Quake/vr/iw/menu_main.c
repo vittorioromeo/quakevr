@@ -818,6 +818,21 @@ qboolean M_Main_ContinueRows (float *top, float *nextTop)
 	return true;
 }
 
+// QVR (highlights): what the Update highlights panel keeps clear of (vr_updatepanel.cpp): the rows' right end (menu x: the
+// longest's, their rules' and highlight's, the scrollbar's), and Continue's card (its right end, its top and bottom;
+// right -1e9 without one). From the layout, not what is in view: the panel stays put while the rows scroll.
+void M_Main_PanelRoom (float *rowsRight, float *cardRight, float *cardTop, float *cardBottom)
+{
+	const int continueTop = m_main_top + MAIN_TITLE_SPACE + m_main_lay.y[MAIN_CONTINUE];
+
+	*rowsRight = (float) (72 + m_main_shift) + m_main_widest + 8.f;
+	if (m_main_lay.content > m_main_lay.view)
+		*rowsRight = q_max (*rowsRight, (float) (m_main_scrollbar_x + 12));
+	*cardRight = m_main_row_right[MAIN_CONTINUE];
+	*cardTop = (float) continueTop;
+	*cardBottom = (float) (continueTop + MAIN_ROW_HEIGHT);
+}
+
 // QVR: the cursor to the next item shown up (-1) or down (1), round the ends; scrolled into view.
 static void M_Main_MoveCursor (int dir)
 {
@@ -946,6 +961,9 @@ void M_Main_Key (int key)
 		break;
 
 	case K_RIGHTARROW:
+		if (!M_Main_Folded (m_main_section[m_main_cursor]) && // QVR (highlights): nothing to open: to the panel's cards
+			VR_UpdatePanelFocus ((float) M_Main_ItemTop (m_main_cursor) + MAIN_ROW_HEIGHT * 0.5f))
+			break;
 		M_Main_Fold (m_main_section[m_main_cursor], false);
 		break;
 
