@@ -6993,3 +6993,75 @@ His words: "Once you're done, please tidy up, reorganize, and simplify the check
   sections' (the old names go at the next fold or unfold).
 - **Tests:** checklist_tests_check 576/0 (before: 895/12), checklist_fold_check 40/0, every menu path in the lines found in
   menu_paths.txt, the nine scenes and raggrab_limbs start with nothing lost. Pictures: review/cltidy/.
+
+## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
+
+His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for
+the "scan" never go away even if I restart vr_rigstudio'; 'sometimes some problems are detected in some keyframe-based
+animations but then once I press "Go" they disappear'. All in `vr_rigstudio_qol.cpp` (reference: RIGSTUDIO.md, "Scans
+and their humanoids").
+
+- **Scan This Humanoid** (Problems, beside Scan All / Scan This Class; `vr_rigstudio_qol scankind`): the subject's kind
+  alone (one humanoid of its kind beside it), every class it holds, every pose and phase. Rows of the other kinds stay
+  (only that kind's rows are dropped first). A scan shows a progress bar (kind, class, keys so far) and Stop; what was
+  measured stays listed.
+- **The humanoids go.** Why they stayed (read from the code; the old build was not run): a scan turned the Compare grid on and never off again (`q.grid`), and opening
+  the studio again while open reloaded the room with that flag still set, so the grid was spawned again in the new map.
+  Now: a scan puts the grid back as it was before it (`scanStop`), by every way out (done, Stop, the Compare box
+  unticked, the studio closed, a map change, a loaded save); closing the Compare window takes its grid away; a map
+  change or a load turns the grid off. **Saves:** the grid's humanoids could get into a save (and the subject always
+  does). `VR_RigStudioBeforeSave` (host_cmd.c, before the save's snapshot) removes the grid, which stands again on the
+  next frame; a scan begins its class again. **Strays:** `sweepStrays` removes every studio stand-in that is neither the
+  subject nor the grid's (a monster never hurt whose `vr_rs_aim` / `vr_rs_aimon` is set: the studio sets them every
+  frame, and they are saved), when the subject is staged and on the first frame after a loaded save (the studio open or
+  not: an old save's subject and grid go too).
+- **The scan and Go judge the same thing.** Reproduced with his archived keys (a copy of `ironwail_after_vr.cfg`'s
+  vr_agrunt_poses, _grips, _ik_stretch), `vr_rigstudio_qol gocheck`: every listed row of a Scan All opened as Go does,
+  the subject's flags against the scan's (the aim off target left out: only the subject is measured for it).
+
+  | | rows listed | same | vanished | changed |
+  |---|---|---|---|---|
+  | before | 242 | 147 | 60 | 35 |
+  | after | 205 | 204 | 1 | 0 |
+
+  The causes, and which side was right:
+  1. *The scan measured once, 24 frames in* (longer only while a second grip eased): arms still easing, and the run's
+     bob caught at any point of its swing. Artefacts of the scan. Now one rule for both (`judgeFeed`): the measure once
+     it stands still for 12 frames, else (the run's bob) the worst over 62 frames; the subject's live row uses it too.
+  2. *The grid's humanoids aimed at the subject's own aim target from the side* (46 to 184 units off): another pose
+     than Go's. Now each aims at its own target, moved as far as it stands from the subject.
+  3. *The Dazzle Shield was never held in a scan* (its rows were the stance's measure under the shield's name). Now
+     held as on the subject, with 96 frames for its rise, and as many for the next key (its fall).
+  4. *Go left a strike's timeline as it was* (playing, or scrubbed off the key): the subject showed another moment of
+     the act and the live measure cleared the row. Now Go parks the timeline on the row's key, and the subject's row is
+     not refreshed while its timeline plays or is off the key. Nothing found that shows only in motion: the scan holds
+     keys, it never plays them.
+  5. *A reach at its band's edge sits on the 0.5 threshold* and was listed or not by its last digit: a hair (0.01) past
+     a threshold is none.
+  Left: 1 row (Death Knight, Two Melee Weapons, Diagonal wind-up: listed "hand out of reach" by the scan, 0.00 on the
+  subject); not found why. The scan now lists 205 keys with problems where it listed 242 (big 97 -> 69).
+- **Tests:** `vr_rigstudio_test_grid` (new, Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test) 13/0:
+  stand-ins counted after a scan's end, a stopped Scan This Humanoid, the Compare window closed, a save with the grid up
+  (loaded: only the old subject was in it, swept), a map change, the studio closed. rigstudio_qol 27/0,
+  rigstudio_autofix 17/0. POSE_PARITY.md: Scan This Humanoid is flat only (the VR Problems page's slots are full).
+- **Not done here, for the next worker** (the brief's s1, s2, s2b, s3; nothing of them is in the tree):
+  - *s1, what the code says.* A one-handed melee weapon's right hand is `agMelee` (vr_builtins_agpose.inc; its twin
+    VR_AGP_Melee in game/vr_armedgrunt_pose.cpp): the ready place is VR_AGP_READY blended to
+    `meleetell::guard(class)` by the three Guard sliders (1 by default; not in his config, so 1), and the Melee class's
+    Aim key is added after (`agkAdd`: place added, turn applied to the blade's frame), through the whole swing too. The
+    guard is not hidden as such: it is the Swing Keys window's "Guard" key (quakevr/data/meleetell_keys.txt, one per
+    sword / axe / hammer, every kind); the two are simply never shown as one pose. Two-handed melee and Two Melee use
+    the same guard by `agTellClass`, so they have the same layer; the off hand's ready place (VR_AGP_FREE_L) is one
+    constant, no layer. Weapons by class (`meleetell::weaponClass`): hammer = Mjolnir, AD's hammer and mace; axe = the
+    other heavy ones (axe, AD's phantom sword); sword = everything not heavy (swords, crowbar, daggers).
+  - *A design that keeps every drawn pose:* classes Sword 23, Axe 24, Hammer 25 (vr_agpose_shared.h), Melee 2 kept as
+    the key they fall back to when they have none of their own (as a gun category falls back to the Rifle: `rifleOf`,
+    `sourceCode`, `shippedOf`; unlike the categories the fallback must also hold for a kind that follows another's rows
+    and for an archived Melee key, or the knights' own Melee rows are lost). The guard folded into the Ready key at the
+    key's read (`agkAdd` and its twin): stored key = Melee key + (fitted guard place - VR_AGP_READY) and its turn
+    composed with the rotation from the READY frame to the guard's; the engine takes the guard back off, so the swing's
+    arcs stay where they are (tells, parries, the audit) and an unedited key is bit-equal (no conversion when the class
+    has no key of its own). Copying Ready from axe to hammer then gives the same visible pose. About 70 places name the
+    classes (20 files: both studios' class lists, weaponsFor, dazzleClass, the IK stretch rows, the class tests).
+  - *s3, the off-hand offsets:* his 119020 fix and the other large grip offsets are listed by
+    `C:/OHWorkspace/qvr-kit/scratch/poseodd.py`; none were touched here.
