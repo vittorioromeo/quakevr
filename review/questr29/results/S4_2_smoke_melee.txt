@@ -1,0 +1,23 @@
+verdicts: 
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . QR T melee
+  . vr_profile_report: vrtesthall, the last 10.4 s: 746 frames, 13.98 ms apart (71.5 fps; worst 22.00), budget 13.89 ms; 9 missed a refresh, 3 hitches, 0 long (over 250 ms, left out)

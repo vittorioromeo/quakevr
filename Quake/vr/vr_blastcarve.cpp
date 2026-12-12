@@ -129,6 +129,7 @@ struct Pending
     char            rubbleTexture[16]{}; // (the cut's: the rubble's look)
     bool            rubble{true};        // (false: the drill's bore, which throws its own chips)
     int             queuedAt{0};         // the server frame it was queued in (State::frame)
+    double          queuedTime{0.0};     // (questr29: the wall clock then, Sys_DoubleTime: Stats::holeMs)
     MergeWork       merge;
     deform::CutWork cut;
     // carvefast6, the cut's step: 0 the pieces round the cut not gathered yet, 1 gathered (the cut's solve under way),
@@ -1163,8 +1164,13 @@ bool step(Pending& job)
             state.stats.merged += fewer; // (the cut's pieces merged where they make one: slivers of two leaves on one facet)
             state.stats.lastHoleFrames = state.frame - job.queuedAt;
             state.stats.holeFrames     = za::max(state.stats.holeFrames, state.stats.lastHoleFrames);
-            state.last                 = job.p;
-            state.hasLast              = true;
+            state.stats.lastHoleMs     = (Sys_DoubleTime() - job.queuedTime) * 1000.0;
+            state.stats.holeMs         = za::max(state.stats.holeMs, state.stats.lastHoleMs);
+            state.stats.holeMsSum += state.stats.lastHoleMs;
+            state.stats.holeFramesSum += state.stats.lastHoleFrames;
+            ++state.stats.holes;
+            state.last    = job.p;
+            state.hasLast = true;
             if (job.rubble && job.rubbleTexture[0])
             {
                 // (each remote client throws its own: the cut's record carries it, vr_geomod_net.cpp)
@@ -1259,6 +1265,7 @@ void enqueue(Plan&& p, bool rubble)
     job->p                     = static_cast<Plan&&>(p);
     job->rubble                = rubble;
     job->queuedAt              = state.frame;
+    job->queuedTime            = Sys_DoubleTime();
     state.queue.pushBack(ZA_MOVE(job));
 }
 

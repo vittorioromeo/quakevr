@@ -1,0 +1,65 @@
+== session S1 06:01:58: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:02:00
+launch S1_1_xplat: DONE 06:02:40
+proximity: automation_disable sent 06:02:41
+== session S2 06:03:35: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:03:37
+launch S2_1_perf_vrstart: DONE 06:04:26
+launch S2_2_perf_e1m1: DONE 06:04:50
+launch S2_3_sweep_e1m1: DONE 06:05:30
+launch S2_4_sweep_vrstart: DONE 06:06:22
+proximity: automation_disable sent 06:06:23
+== session S3 06:07:44: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:07:46
+launch S3_1_perf_vrstart: DONE 06:08:34
+launch S3_2_perf_e1m1: DONE 06:08:59
+launch S3_3_sweep_e1m1: DONE 06:09:26
+launch S3_4_sweep_vrstart: DONE 06:10:16
+launch S3_5_perf_vrstart: DONE 06:11:05
+launch S3_6_sweep_e1m1: DONE 06:11:35
+proximity: automation_disable sent 06:11:35
+== session S4 06:11:35: before:       topResumedActivity=ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Awake
+proximity: prox_close sent 06:11:36
+launch S4_1_smoke_drill: DONE 06:12:03
+launch S4_2_smoke_melee: DONE 06:12:27
+launch S4_3_smoke_save: DONE 06:12:53
+proximity: automation_disable sent 06:12:53
+== session S5 06:12:53: before:       topResumedActivity=ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Awake
+proximity: prox_close sent 06:12:54
+install B: Success
+launch S5_1_B_texab: DONE 06:14:02
+install R: Success
+launch S5_2_R_texab: DONE 06:15:17
+install B: Success
+launch S5_3_B_texab: DONE 06:16:26
+install R: Success
+launch S5_4_R_texab: DONE 06:17:34
+install B: Success
+launch S5_5_B_texab: DONE 06:18:41
+install R: Success
+launch S5_6_R_texab: DONE 06:19:47
+proximity: automation_disable sent 06:19:47
+== session S6 06:20:14: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:20:16
+install B: Success
+launch S6_1_B_smoke_drill2: DONE 06:20:35
+proximity: automation_disable sent 06:20:35
+== session S7 06:21:21: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:21:23
+launch S7_1_smoke_drill2: DONE 06:21:40
+proximity: automation_disable sent 06:21:40
+== session S8 06:27:15: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+proximity: prox_close sent 06:27:17
+install P: Success
+launch S8_1_P_probe: DONE 06:30:05
+launch S8_2_probe: DONE 06:32:47
+proximity: automation_disable sent 06:32:48
+== session S9 06:33:42 (P APK, probes at the launch)
+proximity: prox_close sent 06:33:44
+launch S9_1_base_texab: DONE 06:34:49
+launch S9_2_math_texab: DONE 06:35:54
+launch S9_3_nolook_texab: DONE 06:37:00
+launch S9_4_nolook_texab: DONE 06:38:05
+launch S9_5_math_texab: DONE 06:39:10
+launch S9_6_base_texab: DONE 06:40:17
+proximity: automation_disable sent 06:40:17

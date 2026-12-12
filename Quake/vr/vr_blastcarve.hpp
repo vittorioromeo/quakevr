@@ -120,6 +120,10 @@ struct Stats
     // geomodperf3: the most server frames from a blast to its hole (the cut shown) since the reset, the last one's, and
     // the cuts and merges whose pool work was done again on the main thread (a brush changed meanwhile).
     int holeFrames = 0, lastHoleFrames = 0, redone = 0;
+    // questr29: the same on the wall clock (ms from the blast queued to its cut's commit: the most, the last), and the
+    // sums over the holes since the reset (their means: the perf test's line; a headset's frames are not 1/72 s each)
+    double holeMs = 0.0, lastHoleMs = 0.0, holeMsSum = 0.0;
+    int    holeFramesSum = 0, holes = 0;
     // carveislands: since the reset: the islands the cuts took away, their pieces, and the islands left (too big, or
     // hanging before the carve)
     int islands = 0, islandPieces = 0, islandsLeft = 0;
