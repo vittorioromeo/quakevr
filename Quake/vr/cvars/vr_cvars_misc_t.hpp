@@ -63,6 +63,7 @@ extern cvar_t vr_teleport_range;
 extern cvar_t vr_teleport_hue;
 extern cvar_t vr_tracers;
 extern cvar_t vr_tracers_enemies;
+extern cvar_t vr_textweaks_file;
 extern cvar_t vr_teeth;
 extern cvar_t vr_teeth_per_hit;
 extern cvar_t vr_teeth_per_enemy;

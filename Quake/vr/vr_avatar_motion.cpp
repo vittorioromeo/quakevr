@@ -168,7 +168,17 @@ float lookDownSway()
     return 1.f - (1.f - za::clamp(vr_body_motion_look_down.value, 0.f, 1.f)) * s * s;
 }
 
-void leanTrunk(Body& b, const glm::vec3& top, float share)
+float headsetMotion(bool flatBody)
+{
+    return flatBody ? 1.f : za::clamp(posingOther() ? subject->motionVr : vr_body_motion_vr.value, 0.f, 1.f);
+}
+
+float holsterFollow()
+{
+    return posingOther() || localFlat() ? 1.f : za::clamp(vr_body_holster_sway.value, 0.f, 1.f);
+}
+
+void leanTrunk(Body& b, const glm::vec3& top, float share, float motion)
 {
     b.leanTilt    = glm::vec3{0.f};
     b.motionShare = 0.f;
@@ -206,16 +216,16 @@ void leanTrunk(Body& b, const glm::vec3& top, float share)
         const float c2 = za::cos(2.f * (gait.phase - glm::pi<float>() * gait.duty * gait.runShare * gait.legsBlend));
         const glm::vec3 shift = (b.left * (za::clamp(vr_body_motion_hip_sway.value, 0.f, 0.1f) * s1 * lookDownSway()) -
                                  UP * (za::clamp(vr_body_motion_bob.value, 0.f, 0.08f) * (0.5f + 0.5f * c2))) *
-                                    (k * b.m2w) -
+                                    (k * motion * b.m2w) -
                                 UP * (gait.drop * share * b.m2w);
-        const float     roll  = glm::radians(za::clamp(vr_body_motion_hip_roll.value, 0.f, 15.f)) * s1 * k;
+        const float     roll  = glm::radians(za::clamp(vr_body_motion_hip_roll.value, 0.f, 15.f)) * s1 * k * motion;
         p.pos += shift;
         p.rot = glm::mat3_cast(glm::angleAxis(roll, b.fwd)) * p.rot;
         sp.pos += 0.5f * shift;
     }
 
     // The lean, about the neck's top.
-    const glm::vec3 tilt  = (b.fwd * bodyLean.tilt.x + b.left * bodyLean.tilt.y) * share; // (to the world's)
+    const glm::vec3 tilt  = (b.fwd * bodyLean.tilt.x + b.left * bodyLean.tilt.y) * (share * motion); // (to the world's)
     const float     angle = glm::length(tilt);
     if (angle > 1e-5f)
     {

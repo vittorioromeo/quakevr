@@ -43,6 +43,8 @@ Tests:
              (rvtool: a 4 s drag with his beam never still drops none of his commands; a tracking dropout keeps the hold)
     ropeclimb  (ropes4) another player's climbing pose on a rope: flat A walks into one and climbs it, B sees his hands
              on it and his feet round it, hanging still and swinging, then off it
+    geomodjoin (revmp) a save with 1331, 1332 and 4090 carved boxes loaded by the host: B and a late joiner C have them all
+             and the next carve
     ropeanchor (geomodropes) ropes whose anchors the host carves away: B has them as the host does
     drill   (drillgun) the host bores an e1m1 wall with the drill: B replays the hole (the host's hash) and sees his
              drill boring (its debris thrown on B's client too)
@@ -71,6 +73,8 @@ Tests:
              server and A have the shotgun in his right hand (QC VR_Wheel_Pick through "vr_wheel_pick").
     teleport client-side traces: B (a remote client) traces his own map down to his floor; he aims a teleport with his off
              hand (his own trace: valid) and lets go: the server moves him there, A sees him there.
+    teleport_own  (revseat) each player's Teleport setting his own, the range the host's: B on Smooth + Teleport arrives
+             standing still on a host with it off; B on the bound button teleports out of a jump on a host with it on.
     held     the held weapon's drawn pose up: B holds a shotgun still; the server places its hotspots where B's view
              draws them; B's off hand takes its grip hotspot: the server's two-handed hold of it is B's own.
     rejoin   (B15) in and out of a coop game in progress: C joins after the world changed and has B's world (each
@@ -290,20 +294,20 @@ def join(s, listen=False, flat="", lag=0.0, jitter=0.0, loss=0.0, level="e1m1", 
     else:
         srv = s.server(dedicated=True)
     srv.start()
-    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario;
-    # QVR_MP_SLOWSTART=1: once it is up, as before)
+    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario)
     def clients():
         # (B always through a proxy: with no lag it only counts B's traffic)
         return (None if listen else s.client("A", flat="A" in flat).start(),
                 s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start())
-    if not slowstart("join", s.test):
+    delayed = slowstart("join", s.test)
+    if not delayed:
         a_, b = clients()
     # (a listen host: maxplayers and listen before the map, its start-up map (vrstart, a server of 1) shut down first;
     # a dedicated server has its -dedicated 4 slots)
     srv.cmd("%s%scoop 1; deathmatch 0; skill 1; map %s; vr_mp_status" % (
         "disconnect; maxplayers 4; listen 1; " if listen else "", srv_first + "; " if srv_first else "", level))
     srv.wait(r"mp_server: map=%s" % level, 120, what="the server on %s" % level)
-    if slowstart("join", s.test):
+    if delayed:
         a_, b = clients()
     a = a_ or a
     if not listen and not a_second:
@@ -2130,8 +2134,16 @@ RULES = {
     "vr_crouch_speed_scale": ("0.5", "0.9", "0.5"),
     "vr_slope_walk": ("0", "1", "0"),
     "vr_crouch_speed": (None, "0", "1"),
+    # (revmp: the destructible world's: what a blast takes, doors, materials; where an enforcer's fuel tank, a target, is)
+    "vr_geomod_explosion_scale": ("1.5", "0.5", "1.5"),
+    "vr_geomod_doors": (None, "0", "1"),
+    "vr_blastkind_rocket": ("2", "0.5", "2"),
+    "vr_blastmat_metal": ("0.25", "1", "0.25"),
+    "vr_adgun_tank_worn_enforcer_up": ("2", "5", "2"),
 }
-NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5"}
+# (the rubble: each client's own, thrown from the host's records)
+NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
+             "vr_geomod_rubble": "0", "vr_geomod_rubble_amount": "0.5"}
 
 
 def rules_report(inst, names):
@@ -2192,8 +2204,10 @@ def rules(s):
                 hs.get("count"), h.get("count")))
     # (Review 2026-11-18, finding 14: each setting's kind written where it is declared, vr_cvars.inc's QVR_RULE, QVR_PREF,
     # QVR_OWN; every setting on a rule page has one, the old substring list only the check's guess)
-    kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound"]}
-    want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own")
+    kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
+                                                             "vr_geomod_rubble_amount"]}
+    want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
+                vr_geomod_rubble_amount="own")
     s.check("every setting on a rule page has its kind (none unset); the rules', a preference's and a sound's as written",
             hs.get("unset") == "0" and h.get("unset") == "0" and kinds == want,
             "unset: server %s, B %s; kinds %r" % (hs.get("unset"), h.get("unset"), kinds))
@@ -4171,26 +4185,12 @@ def org_of(lines, prefix, key, value):
 TELEPORT_MIN = 48  # mp_teleport: B's aim lands this far ahead of him at least (units)
 
 
-def teleport(s):
-    """Client-side traces (vr_trace.cpp: worldtrace::move on a remote client traces the client's own map) and a remote
-    client's teleport: B, a client of the dedicated server, traces down from his player to the floor his server has him
-    on (his origin 24 over it); he aims his off hand ahead and down with +teleport (vr_teleport_enabled 1): his own aim
-    lands on the floor (valid); let go, the server moves him there and A sees him there."""
-    srv, a, b, ea, eb = join(s)
-    lines = status(b)
-    own = org_of(lines, "mp_player", "ent", eb)
-    tr = [l.strip() for l in lines if l.startswith("mp_trace:")]
-    f = dict(re.findall(r"(\w+)=([-\d.]+)", tr[0])) if tr and "none" not in tr[0] else {}
-    s.check("B's own trace down (no local server: the client's map) stops on the floor 24 under his origin",
-            bool(f) and own is not None and f.get("hosted") == "0" and float(f["frac"]) < 1.0 and
-            float(f["normal"]) > 0.99 and abs(float(f["floor"]) - (own[2] - 24.0)) <= 1.0,
-            "B at %s; %s" % (own, tr))
-
+def teleport_aim(b, own):
+    """B (+teleport held, his origin `own`) aims his off hand -> (the spot or None, what was tried, his last report)."""
     # B aims: the off hand at his chest, raised from steep to level (the mock's pitch up; the hand's aim is the
     # controller's turned by his gun angle) until his aim lands on the floor at least TELEPORT_MIN units ahead.
     # (turned left and right too: from one of the two coop spawn spots straight ahead is a wall 46 units off, the aim
     # never on the floor: 1 run in 4)
-    b.cmd("vr_teleport_enabled 1; +teleport")
     got, impact, tried = [], None, []
     aims = [(pitch, yaw) for yaw in (0, 35, -35) for pitch in range(58, 72)]
     for pitch, yaw in aims:
@@ -4209,6 +4209,26 @@ def teleport(s):
         tried.append((pitch, yaw, round(dist(here[:2], own[:2]), 1) if here and own else None))
         if here and own and dist(here[:2], own[:2]) >= TELEPORT_MIN:
             impact = here
+    return impact, tried, got
+
+
+def teleport(s):
+    """Client-side traces (vr_trace.cpp: worldtrace::move on a remote client traces the client's own map) and a remote
+    client's teleport: B, a client of the dedicated server, traces down from his player to the floor his server has him
+    on (his origin 24 over it); he aims his off hand ahead and down with +teleport (vr_teleport_enabled 1): his own aim
+    lands on the floor (valid); let go, the server moves him there and A sees him there."""
+    srv, a, b, ea, eb = join(s)
+    lines = status(b)
+    own = org_of(lines, "mp_player", "ent", eb)
+    tr = [l.strip() for l in lines if l.startswith("mp_trace:")]
+    f = dict(re.findall(r"(\w+)=([-\d.]+)", tr[0])) if tr and "none" not in tr[0] else {}
+    s.check("B's own trace down (no local server: the client's map) stops on the floor 24 under his origin",
+            bool(f) and own is not None and f.get("hosted") == "0" and float(f["frac"]) < 1.0 and
+            float(f["normal"]) > 0.99 and abs(float(f["floor"]) - (own[2] - 24.0)) <= 1.0,
+            "B at %s; %s" % (own, tr))
+
+    b.cmd("vr_teleport_enabled 1; +teleport")
+    impact, tried, got = teleport_aim(b, own)
     s.check("B's teleport aim (his own trace on his client) lands on a floor %d units ahead or more" % TELEPORT_MIN,
             impact is not None, "pitch, yaw, units ahead: %s; last %s" % (tried, got[0].strip() if got else "-"))
     if impact is None:
@@ -4235,6 +4255,54 @@ def teleport(s):
             break
     s.check("A sees B where he teleported (within 4 units)", seen is not None and dist(seen, impact) <= 4.0,
             "A sees B at %s; aimed %s" % (seen, impact))
+    b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
+
+
+def teleport_own(s):
+    """A remote player's own Teleport setting (revseat: the host's was everyone's): the server goes by each player's own
+    vr_teleport_enabled (a per-player preference), and its vr_teleport_range holds for all (a rule). The host on Off, B on
+    Smooth + Teleport: let go as he walks, he arrives standing still. The host on Smooth + Teleport, B on the bound
+    button: let go in the middle of a jump, he is moved all the same (Smooth + Teleport alone is from the ground)."""
+    srv, a, b, ea, eb = join(s, srv_first="vr_teleport_enabled 0; vr_teleport_range 300",
+                             b_first="vr_teleport_enabled 2; vr_teleport_range 900")
+    names = ["vr_teleport_range", "vr_teleport_enabled"]
+    r, h, n = rules_until(s, b, names, lambda r, h: h.get("shadowed") == "1", "B plays by the server's rules")
+    s.check("the range is the host's for B too, the Teleport setting B's own",
+            same(r[names[0]]["value"], 300) and same(r[names[1]]["value"], 2), repr(r))
+    srv.cmd("developer 1")  # (the server's "teleport: ..." lines)
+
+    def let_go(mode, start, stop, axis):
+        """B aims in `mode`, `start`s moving and lets go once the server has him 6 units on (`axis` 2: up) -> (the
+        server's lines of the teleport, B's origin before, his aim)."""
+        b.cmd("vr_teleport_enabled %d; +teleport" % mode)
+        own = org_of(status(b), "mp_player", "ent", eb)
+        impact, tried, _ = teleport_aim(b, own)
+        if impact is None:
+            b.cmd("-teleport")
+            return [], own, "no aim: %s" % tried
+        since = srv.mark()
+        b.cmd(start)
+        for _ in range(200):
+            at = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if at and (at[2] - own[2] if axis == 2 else dist(at[:2], own[:2])) > 6:
+                break
+        b.cmd("-teleport; wait4; " + stop)
+        try:
+            n, _ = srv.wait(r"teleport(: arrived| refused)", 10, since, "B's teleport on the server")
+        except StepFailed:
+            n = since
+        return [l.strip() for l in srv.lines[since:n + 1] if l.startswith("teleport")], own, impact
+
+    got, own, impact = let_go(2, "vr_mock_stick off 0 1", "vr_mock_stick off 0 0", 0)
+    m = re.search(r"arrived at ([\d.]+) units a second \(([\d.]+) before\)", " ".join(got))
+    s.check("host Off, B on Smooth + Teleport: let go walking, he arrives standing still",
+            bool(m) and float(m.group(1)) < 1 and float(m.group(2)) > 50, "%r, from %s to %s" % (got, own, impact))
+    srv.cmd("vr_teleport_enabled 2")
+    got, own, impact = let_go(1, "+jump", "-jump", 2)
+    m = re.search(r"arrived at ([\d.]+) units a second", " ".join(got))
+    s.check("host on Smooth + Teleport, B on the bound button: let go in a jump, he is moved, his speed kept",
+            bool(m) and float(m.group(1)) > 50, "%r, from %s to %s" % (got, own, impact))
+    srv.cmd("developer 0; vr_teleport_enabled 0; vr_teleport_range 400")
     b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
 
 
@@ -7405,6 +7473,68 @@ def geomod(s):
     a.screenshot("geomod_host")
     b.screenshot("geomod_client")
     geomod_grass(s, srv, a, b, eb)
+
+
+GEOMODJOIN_BOXES = (1331, 1332, 4090)  # one record's boxes fitted a message to 1331; 4090: room for a live carve's
+
+
+def geomodjoin(s):
+    """geomodjoin (REVIEW_NEXT_1212 point 1): a listen host A carves e1m1, saves, and loads the save with its carved
+    boxes made up to each of GEOMODJOIN_BOXES (tiny ones in the first room's air: a much destroyed map's list, up to the
+    4096 the game allows). B, connected, loads with him each time; a late joiner C comes into the last. Each has the
+    host's every box and world piece (48 bytes a box: in one message the list stopped fitting at 1332, the records after
+    it never sent), and the host's next carve reaches them live."""
+    srv, a, b, ea, eb = join(s, listen=True)
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
+    b.cmd("god; notarget")
+    for phase in ("find", "carve"):
+        ok, line = geomod_verdict(s, a, "vr_geomod_test %s" % phase, "geomod_%s" % phase)
+        s.check("the host's %s (a cylinder through a wall)" % phase, ok, line)
+    t0, since = time.time(), a.mark()
+    a.cmd("save geomodjoin")
+    a.wait(r"Saving game to", 10, since, "the host's save")
+    path, text = saved_text(s, "geomodjoin", t0)
+    had = text.count("// qvrgeo ")
+    if not s.check("the save holds the carved boxes", path is not None and had > 0, "%s: %d boxes" % (path, had)):
+        return
+    at = text.index("// qvrgeo ")
+    joiners = [b]
+    for n in GEOMODJOIN_BOXES:
+        lines = []
+        for k in range(n - had):
+            x, y, z = OPEN_SPOT[0] + k % 16, OPEN_SPOT[1] + k // 16 % 16, OPEN_SPOT[2] + k // 256
+            lines.append("// qvrgeo %.3f %.3f %.3f %.3f %.3f %.3f\n" % (x, y, z, x + 0.5, y + 0.5, z + 0.5))
+        name = "geomodjoin%d" % n
+        with open(os.path.join(os.path.dirname(path), name + ".sav"), "w", encoding="latin-1", newline="\n") as f:
+            f.write(text[:at] + "".join(lines) + text[at:])
+        since_a, since_b = a.mark(), b.mark()
+        a.cmd("load %s" % name)
+        a.wait(r"mp_event: .*joined map=e1m1", 120, since_a, "A in the game of %d boxes" % n)
+        b.wait(r"mp_event: .*joined map=e1m1", 120, since_b, "B in the game of %d boxes" % n)
+        if n == GEOMODJOIN_BOXES[-1]:
+            c = s.client("C").start()
+            c.cmd(s.connect_cmd(c))
+            c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
+            joiners.append(c)
+        want, got = geomod_synced(s, a, joiners)
+        s.check("the host's loaded world has %d carved boxes" % n, int(want.get("boxes", 0)) == n, "%s" % want)
+        for inst, g in zip(joiners, got):
+            s.check("%d boxes: %s's carved world is the host's (records, boxes, pieces and hash)" % (n, inst.name),
+                    all(g.get(k) == want.get(k) for k in ("records", "boxes", "pieces", "hash")),
+                    "host %s, %s %s" % (want, inst.name, g))
+    ok, line = geomod_verdict(s, a, "vr_geomodx_test find", "geomodx_find")
+    s.check("the host finds e1m1's walls to blast", ok, line)
+    ok, line = geomod_verdict(s, a, "vr_geomodx_test det1", "geomodx_det1")
+    s.check("a scripted blast carves a crater on the host", ok, line)
+    before = want
+    want, got = geomod_synced(s, a, joiners)
+    s.check("the blast made new records", int(want.get("records", 0)) > int(before.get("records", 0)),
+            "%s, before %s" % (want, before))
+    for inst, g in zip(joiners, got):
+        st = (geomod_stats(inst) or [{}])[0]
+        s.check("the live carve after it reaches %s (the host's hash, no mismatch)" % inst.name,
+                all(g.get(k) == want.get(k) for k in ("records", "boxes", "pieces", "hash")) and
+                st.get("mismatches") == "0" and st.get("live") == "1", "host %s, %s %s, %s" % (want, inst.name, g, st))
 
 
 def grass_carve_check(inst):
@@ -10663,6 +10793,7 @@ def gear_until(s, inst, ent, what, tries=40):
         got = [avatar_fields(l) for l in inst.lines[since:n + 1] if l.startswith("mp_gear: ent=%d " % ent)]
         if got:
             got[-1]["pieces"] = [l.strip() for l in inst.lines[since:n + 1] if l.startswith("mp_gearpiece: ent=%d " % ent)]
+            got[-1]["parts"] = [l.strip() for l in inst.lines[since:n + 1] if l.startswith("mp_gearpart: ent=%d " % ent)]
             return got[-1]
     s.check(what, False, "not listed in %d reports" % tries)
     return None
@@ -10775,6 +10906,23 @@ def gear_pieces(g, which):
     return out
 
 
+GEARPART_RE = re.compile(r"mp_gearpart: ent=\d+ holster=(\d+) (gun|sheath) at=\(([-\d.]+) ([-\d.]+) ([-\d.]+)\) "
+                         r"own=\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)")
+
+
+def gear_parts(g, which):
+    """mp_gearpart lines of a gear_until result -> {(holster, gun|sheath): (x, y, z)}: each piece in the frame of the
+    part that carries it (the pelvis, the chest; metres of the body), where a piece on the body keeps its place as the
+    trunk moves: `which` "at" the copy's, "own" the viewer's own."""
+    out = {}
+    for p in g["parts"] if g else []:
+        m = GEARPART_RE.match(p)
+        if m:
+            v = [float(x) for x in m.groups()[2:]]
+            out[(int(m.group(1)), m.group(2))] = tuple(v[:3] if which == "at" else v[3:])
+    return out
+
+
 def holstersync_pair(s, viewer, owner, ev, eo, tries=20):
     """`viewer` draws `owner`'s copy with `owner`'s own holster places (his settings, sent in his calibration), not his
     own: each piece within 7 cm of where `owner`'s client has it on his own body (both in their bodies' frames:
@@ -10821,6 +10969,93 @@ def variantowned(s):
     srv.cmd("vr_ad_test 234")
     _, v = srv.wait(r"dwowned_mp: \d+ passed, \d+ failed", 60, since, "the variant checks' verdict")
     s.check("B's weapon key gives the Lance; a coop respawn keeps it owned", v.strip().endswith(", 0 failed"), v.strip())
+
+
+def holstersway(s):
+    """(vrbody; his VR note vrstart_2026-12-12_16-58-15) A and B both in headsets on a dedicated deathmatch server, B
+    with Body Lean and Sway in VR and Holsters and Pouches Follow the Sway both at 1, B held in front of A (vr_dm_test
+    23: every holster filled). Twice, first with both A's sliders at 1 (origin/next's motion), then at 0.5 and 0.25
+    (the defaults): A steps and stops, stands, then strafes left and right and runs forth and back, and B's copy of A's
+    holstered guns and sheaths is compared with where A's own client has them on his body (vr_mp_gearcheck's pieces on
+    the parts that carry them: mp_gearpart; the two clients' samples at different times). On origin/next's motion A's
+    own hip gear is not rigid on his drawn hips (5 to 10 cm from a copy's, moving and standing after a stop: older than
+    the sliders, by the stance his feet stop in; measured here beside the defaults', not judged). The checks: B has
+    seen A move; at the defaults the copy is within 10 cm standing and moving, that older span: A's sliders put no gap
+    of their own between his gear and what the others see (drawn at its steady spot always, 3 units more, it was)."""
+    srv = s.server(dedicated=True)
+    srv.start()
+    srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
+        DM_TIMELIMIT, DM_MAP))
+    srv.wait(r"mp_server: map=%s" % DM_MAP, 120, what="the server on %s" % DM_MAP)
+    a = s.client("A").start()
+    b = s.client("B").start()
+    a.cmd(s.connect_cmd(a))
+    _, ja = a.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="A joined %s" % DM_MAP)
+    b.cmd(s.connect_cmd(b))
+    _, jb = b.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="B joined %s" % DM_MAP)
+    ea, eb = int(fields(ja)["self"]), int(fields(jb)["self"])
+    a.cmd("name A; vr_body_motion_vr 1; vr_body_holster_sway 1")
+    b.cmd("name B; vr_body_motion_vr 1; vr_body_holster_sway 1")
+    since_a = a.mark()
+    srv.cmd("vr_dm_test_who 1; vr_dm_test 23")
+    _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "player B held in front of A")
+    s.check("player B held in front of A (vr_dm_test 23)", "FAIL" not in ready, ready.strip())
+
+    def sample(label, n):
+        worst, pieces = None, 0
+        for _ in range(n):
+            gv = gear_until(s, b, ea, "%s: B draws A's copy" % label)
+            go = gear_until(s, a, eb, "%s: A's own pieces" % label)
+            if gv is None or go is None:
+                return None, 0
+            copy, own = gear_parts(gv, "at"), gear_parts(go, "own")  # (on the carrying part: the samples' times apart)
+            keys = sorted(set(copy) & set(own))
+            pieces = max(pieces, len(keys))
+            far = max((math.dist(copy[k], own[k]) for k in keys), default=None)
+            if far is not None and (worst is None or far > worst):
+                worst = far
+        return worst, pieces
+
+    most, rest = {}, {}
+    for sliders, cmd in (("both A's sliders at 1 (origin/next's motion)", "vr_body_motion_vr 1; vr_body_holster_sway 1"),
+                         ("A's sliders at 0.5 and 0.25", "vr_body_motion_vr 0.5; vr_body_holster_sway 0.25")):
+        a.cmd(cmd)
+        # (a step and a stop first: each pass's standing sample is of a body that has walked and stopped, its feet as
+        # they came to rest, the same in both)
+        since_b = b.mark()
+        a.cmd("vr_mock_stick off 0 1")
+        wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A step off")
+        a.cmd("vr_mock_stick off 0 0")
+        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+        still, pieces = None, 0
+        for _ in range(20):  # (A's calibration at B, B's copy posed at A, A at rest: a definite end)
+            still, pieces = sample("standing", 1)
+            if still is not None and pieces >= 4 and still <= 0.01:
+                break
+        rest[sliders] = still if still is not None and pieces >= 4 else 9.0
+        s.note("%s, standing after a stop: %d pieces, farthest %.3f m" % (sliders, pieces, rest[sliders]))
+        most[sliders], moved, notes = 0.0, 0, []
+        for label, go in (("strafing left", "vr_mock_stick off -1 0"), ("strafing right", "vr_mock_stick off 1 0"),
+                          ("running", "vr_mock_stick off 0 1"), ("running back", "vr_mock_stick off 0 -1")):
+            since_b = b.mark()
+            a.cmd(go)
+            moved += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A %s" % label) else 0
+            worst, pieces = sample(label, 4)
+            a.cmd("vr_mock_stick off 0 0")
+            wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+            notes.append("%s %s" % (label, "none" if worst is None else "%.3f" % worst))
+            most[sliders] = max(most[sliders], worst if worst is not None and pieces >= 4 else 9.0)
+        s.check("%s: B has seen A move off each time (strafing left and right, running forth and back)" % sliders,
+                moved == 4, "%d of 4" % moved)
+        s.note("%s, moving: farthest m: %s" % (sliders, ", ".join(notes)))
+    (nxt, now), (rest_nxt, rest_now) = list(most.values()), list(rest.values())
+    s.check("A's sliders at the defaults, standing after a stop: B draws A's holstered guns and sheaths where A's own "
+            "client has them (within 10 cm: origin/next's motion's own span)", rest_now <= 0.10,
+            "%.3f m; on origin/next's motion %.3f m" % (rest_now, rest_nxt))
+    s.check("A's sliders at the defaults, strafing and running: the same (within 10 cm)", now <= 0.10,
+            "%.3f m; on origin/next's motion %.3f m" % (now, nxt))
+    s.metric("holstersway_farthest_m", {"next": nxt, "defaults": now, "next_standing": rest_nxt,
+                                         "defaults_standing": rest_now})
 
 
 def holstersync(s):
@@ -13417,8 +13652,7 @@ def syncaudit(s, flat):
 
 def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     # (testspeed) the games start without the hub (mp_harness: -nostartmap; its clients select Quake's campaign as the
-    # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since). QVR_MP_STARTMAP=1 in the
-    # environment: the hub for every scenario.
+    # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since).
     # (mpopen) the scenario's block of ports free first: a game left over (or another run's) holding its server port made
     # the next scenarios' servers exit at start; the next free block then, said
     port, busy = free_base_port(args.port)
@@ -13485,6 +13719,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             botnavdebug(s, listen=True)
         elif test == "mp_teleport":
             teleport(s)
+        elif test == "mp_teleport_own":
+            teleport_own(s)
         elif test == "mp_held":
             held(s)
         elif test == "mp_wpnsync":
@@ -13605,6 +13841,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             variantowned(s)
         elif test == "mp_holstersync":
             holstersync(s)
+        elif test == "mp_holstersway":
+            holstersway(s)
         elif test == "mp_attach":
             attach(s)
         elif test == "mp_dualreload":
@@ -13627,6 +13865,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomodwater(s)
         elif test == "mp_geomodents":
             geomodents(s)
+        elif test == "mp_geomodjoin":
+            geomodjoin(s)
         elif test == "mp_drill":
             drill(s)
         elif test == "mp_geomodlights":
@@ -13708,6 +13948,7 @@ SUITE = [
     ("mp_grab", ()),
     ("mp_guard", ()),
     ("mp_teleport", ()),
+    ("mp_teleport_own", ()),
     ("mp_held", ()),
     ("mp_wpnsync", ()),
     ("mp_wpnsync_flat", ()),
@@ -13753,6 +13994,7 @@ SUITE = [
     ("mp_botgrab", ()),
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
+    ("mp_holstersway", ()),
     ("mp_attach", ()),
     ("mp_dualreload", ()),
     ("mp_hitflinch", ()),
@@ -13764,6 +14006,7 @@ SUITE = [
     ("mp_geomoddoors_ad", ()),
     ("mp_geomodwater", ()),
     ("mp_geomodents", ()),
+    ("mp_geomodjoin", ()),
     ("mp_drill", ()),
     ("mp_geomodlights", ()),
     ("mp_ropeanchor", ()),
@@ -13808,7 +14051,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodlights", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -13882,8 +14125,8 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
-                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodlights", "ropeanchor", "drill"):
+    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
+                       "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":
         ok = run(args, "mp_voice", args.lag, args.jitter, args.loss)

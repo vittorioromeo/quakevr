@@ -197,8 +197,7 @@ void carveTest_f()
                w.thick);
     const float upm = featuresFromCvars().unitsPerMetre;
     CarvedWorld carved; // (before sim: the sim, waiting for its parts' build, goes first)
-    carved.oneMesh = Cmd_Argc() > 1 && Q_atoi(Cmd_Argv(1)) != 0; // (vr_geomodaudio_test 1: the cells in the base's mesh)
-    Simulation sim;
+    Simulation  sim;
     if (!t.check(sim.create(48000, 1024, IPL_REFLECTIONEFFECTTYPE_PARAMETRIC, 1, 1.f, 1024), name, "Steam Audio's simulator made"))
     {
         t.verdict(name);

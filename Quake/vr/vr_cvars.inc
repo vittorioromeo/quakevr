@@ -1578,8 +1578,8 @@ QVR_CVAR(vr_lean_turn, "2", CVAR_ARCHIVE)            // a stick turn while leani
 QVR_CVAR(vr_roomscale_jump, "1", CVAR_ARCHIVE)          // jumping in the room jumps in the game: the head rising faster than
 QVR_CVAR(vr_roomscale_jump_threshold, "0.8", CVAR_ARCHIVE) // this (m/s) above the standing height
 QVR_CVAR(vr_roomscale_move_mult, "1.0", CVAR_ARCHIVE)
-QVR_CVAR(vr_teleport_enabled, "0", CVAR_ARCHIVE)     // 0 off; 1 Bound Button (+teleport held: the off hand aims); 2 Smooth + Teleport (vr_teleport.cpp: the moving stick walks, the turning stick's push forward aims with its hand, +teleport too; from the ground only, arriving still)
-QVR_CVAR(vr_teleport_range, "400", CVAR_ARCHIVE)
+QVR_CVAR(vr_teleport_enabled, "0", CVAR_ARCHIVE | QVR_PREF) // 0 off; 1 Bound Button (+teleport held: the off hand aims); 2 Smooth + Teleport (vr_teleport.cpp: the moving stick walks, the turning stick's push forward aims with its hand, +teleport too; from the ground only, arriving still)
+QVR_CVAR(vr_teleport_range, "400", CVAR_ARCHIVE | QVR_RULE) // units a teleport reaches at most (the server holds each player to it: VR_ClientTeleport)
 QVR_CVAR(vr_teleport_hue, "-1", CVAR_ARCHIVE | QVR_OWN)         // the aiming arc's colour where it can land: hue (degrees; 220 blue; -1 vr_player_hue; red where it can't)
 QVR_CVAR(vr_2h_mode, "2", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_2h_angle_threshold, "0.65", CVAR_ARCHIVE)
@@ -2139,6 +2139,8 @@ QVR_CVAR(vr_player_plates_morph_time, "0.6", CVAR_ARCHIVE) // a plate gained com
 QVR_CVAR(vr_pp_test, "0", CVAR_NONE)                  // the player's plates' test (QC/vr_playerplates_test.qc): 1 counts, hits, morphs, damage, helmet; 2 and 3 a save and a level change kept; 5-7 full, half and torso only, for the eyes
 QVR_CVAR(vr_body_pauldrons, "1", CVAR_ARCHIVE)        // pauldrons on the body's shoulders, after the Quake ranger's (make_pauldron.py)
 QVR_CVAR(vr_body_motion, "1", CVAR_ARCHIVE)           // bodylean: the body leans into its movement and curves and its hips move with the stride (vr_avatar_motion.cpp; every body you see; the view never moves); 0 off
+QVR_CVAR(vr_body_motion_vr, "0.5", CVAR_ARCHIVE)      // vrbody: Body Lean and Sway in VR: the share of the body's motion (vr_body_motion: the lean, the curve, speeding up and braking, the hips' sway, roll and bob, the walk's trunk turn) a body hung from a headset takes, 0 .. 1; each player's own, sent with his calibration (every copy of his body and the hit shape on it)
+QVR_CVAR(vr_body_holster_sway, "0.25", CVAR_ARCHIVE)  // vrbody: Holsters and Pouches Follow the Sway: the share of that (already reduced) motion a headset player's holster and pouch spots move with, 0 .. 1 (the rest stays with the still body under the head; his spots travel as he has them)
 QVR_CVAR(vr_body_head_strafe_roll, "1", CVAR_ARCHIVE) // terrainik5: coherent head roll tilt matching strafe/curve camera roll (0 off .. 2)
 QVR_CVAR(vr_body_shoulders, "1", CVAR_ARCHIVE)        // the vest's fabric over each shoulder joining the arm to the torso (vr_shoulderjoin.cpp; every body you see); 0 off
 QVR_CVAR(vr_body_pauldron_style, "1", CVAR_ARCHIVE)   // 0 the ranger's brown leather, 1 the colour of the armour worn (leather without), 2 steel
@@ -2542,32 +2544,30 @@ QVR_CVAR(vr_debug_group_draw, "0", CVAR_NONE)
 // T_RadiusDamage blast next to a wall, floor or ceiling of the map's own (or the destructible chunks) carves a rough
 // crater there, its radius from the blast's damage; never in a wall with sky in it, nor on doors, lifts or other brush
 // models. 0: none.
-QVR_CVAR(vr_geomod_explosions, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_explosions, "1", CVAR_ARCHIVE | QVR_RULE)
 // The craters' size: their radius (a rocket's 120 damage: 40 units) times this.
-QVR_CVAR(vr_geomod_explosion_scale, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_explosion_scale, "1", CVAR_ARCHIVE | QVR_RULE)
 // How broken a crater's edge is: 0 a smooth faceted bowl, 1 rough rock (its facets pushed in and out, a few cut deeper).
-QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_roughness, "0.6", CVAR_ARCHIVE | QVR_RULE)
 // Rubble thrown out of a crater (vr_rubble.cpp): chunks with the carved wall's own texture that bounce, settle and
 // fade, and a puff of dust. 0: none.
-QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE | QVR_OWN)
 // How much rubble: the chunks a crater throws (about a third of its radius) times this.
-QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE | QVR_OWN)
 // geomoddoors (vr_geomoddoors.cpp), under vr_geomod: an unlocked door (no key, not a secret door) hit hard enough by a
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
 // 0: doors are never blown off. (vr_geomod 2, Extreme: keyed and secret doors too.)
-QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE | QVR_RULE)
 // geomodinsides (vr_geomod.hpp, "The walls' insides"): a crater's own faces show the wall's inside by its material --
 // torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
 // 0: they take the wall's own texture, as before.
 QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
+// textweaks (vr_textweaks.hpp): each map texture's brightness, contrast, saturation and relief strength, in this file
+// under quakevr/ (the Texture Tweaks window, vr_texstudio; tests use their own).
+QVR_CVAR(vr_textweaks_file, "data/texture_tweaks.txt", CVAR_NONE)
 // texmarksmat (vr_geomodtex.hpp): each texture's destruction marks -- its material and its crater size, resistance,
-// rubble and door weight multipliers -- in this file under quakevr/ (Debug > Grass > Texture Marks; tests use their own).
+// rubble and door weight multipliers -- in this file under quakevr/ (the Texture Tweaks window, vr_texstudio; tests use their own).
 QVR_CVAR(vr_geomod_tex_file, "data/geomod_textures.txt", CVAR_NONE)
-QVR_CVAR(vr_geomod_tex_material, "-1", CVAR_NONE) // Texture Marks: the aimed texture's material (-1 auto: its name; 0 plain, 1 metal, 2 stone, 3 brick, 4 rock, 5 wood, 6 dirt); set: its mark changed and saved
-QVR_CVAR(vr_geomod_tex_size, "1", CVAR_NONE)      // Texture Marks: the aimed texture's craters this many times as big (on its material's)
-QVR_CVAR(vr_geomod_tex_resist, "1", CVAR_NONE)    // Texture Marks: the aimed texture takes this many times the damage for the same crater
-QVR_CVAR(vr_geomod_tex_debris, "1", CVAR_NONE)    // Texture Marks: the aimed texture's craters throw this many times the rubble
-QVR_CVAR(vr_geomod_tex_weight, "1", CVAR_NONE)    // Texture Marks: a blown-off door of the aimed texture this many times as heavy (on its material's)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Extreme): every
@@ -2579,28 +2579,28 @@ QVR_CVAR(vr_geomod_protect_depth, "12", CVAR_ARCHIVE | QVR_RULE)  // the surface
 // geomodkinds (vr_blastkinds.hpp; World > Destructible World > Explosion Strength): each kind of explosion's crater
 // radius times this (on top of Crater Size; the radius from the blast's damage: a rocket's 120, 40 units). 0: that
 // kind carves nothing. The ogre's and the vore's 40-damage blasts start at 1.5 so they carve at all (16 units the least).
-QVR_CVAR(vr_blastkind_rocket, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_grenade, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_ogre_grenade, "1.5", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_barrel, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE) // AD support
-QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE) // AD support
-QVR_CVAR(vr_blastkind_ad_plasma, "1", CVAR_ARCHIVE) // AD support
-QVR_CVAR(vr_blastkind_ad_other, "1", CVAR_ARCHIVE) // AD support
-QVR_CVAR(vr_blastkind_other, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastkind_rocket, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_grenade, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_ogre_grenade, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_barrel, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
+QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
+QVR_CVAR(vr_blastkind_ad_plasma, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
+QVR_CVAR(vr_blastkind_ad_other, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
+QVR_CVAR(vr_blastkind_other, "1", CVAR_ARCHIVE | QVR_RULE)
 // geomodkinds (World > Destructible World > Materials): the wall's material, read off its texture's name
 // (vr_blastkinds.cpp materialPatterns), times the crater's radius: metal walls give less, dirt more. A texture no
 // pattern names: 1x. 0 (vr_blastmat): every wall alike.
-QVR_CVAR(vr_blastmat, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_metal, "0.5", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_stone, "0.8", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_brick, "0.9", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_rock, "0.7", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_wood, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_blastmat_dirt, "1.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_blastmat, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_metal, "0.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_stone, "0.8", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_brick, "0.9", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_rock, "0.7", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_wood, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastmat_dirt, "1.5", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_rig_lights_world, "1", CVAR_ARCHIVE) // (C4v, QUEST_OPTIMISATIONS.md 6zb; a cvar: the Quest preset sets it) 1: the rig's small lights (the guns' screen lights, the wrist gadget's two) light the walls as well as the hands and gear. 0 (the Quest preset's choice; his look call, so 1 there for now): they light the player's own models only, the world's shader skipping them (under the ES profile's plain lights' loop: vr_gl_lights_plain, QVR_LITE_RIGNOWORLD) and the world's unlit test ignoring them (vr_gl_world_unlit). No effect elsewhere (the PC's shaders).
 // Debug > Profiling and Memory > Fast Lit Textures' Walk (Quest): (questperf) 1: R_WorldLitTextures' answer kept and
 // given again while the view's PVS and the lights' spheres are the same (the second eye; lights that stay put), else
@@ -3013,7 +3013,7 @@ QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_up
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS; DLSS: RCAS on its output), 0 none .. 1 most
 // NVIDIA Reflex in flat-screen play (vr_reflex.cpp, vr_d3dbridge.cpp; TEMPORAL.md 9a): 0 off, 1 on, 2 on + boost (the GPU's clocks kept up). On: the window presents through a D3D12 flip swapchain (to the session's end; vr_d3dbridge.cpp), NVAPI's sleep mode limits the frames (host_maxfps's interval) and its markers measure the latency (vr_reflex_stats). Not in VR.
 QVR_CVAR(vr_flat_reflex, "0", CVAR_ARCHIVE)
-// HDR output in flat-screen play (vr_flathdr.cpp; flathdr): 1 Auto (on while Windows HDR is on for the window's screen: the window presents scRGB through the D3D12 bridge's flip swapchain), 0 Off (the SDR present as before). Needs Tone Mapping (vr_flat_tonemap) and an NVIDIA card (the bridge); not with DLSS frame generation.
+// HDR output in flat-screen play (vr_flathdr.cpp; flathdr): 1 Auto (on while Windows HDR is on for the window's screen: the window presents scRGB through the D3D12 bridge's flip swapchain), 0 Off (the SDR present as before). Needs Tone Mapping (vr_flat_tonemap) and an NVIDIA card (the bridge). Compatible with DLSS frame generation.
 QVR_CVAR(vr_flat_hdr, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_hdr_paperwhite, "200", CVAR_ARCHIVE)   // ... paper white in nits: the scene's 1.0 and the HUD, menus and console (scRGB 1.0 is 80 nits)
 QVR_CVAR(vr_flat_hdr_peak, "0", CVAR_ARCHIVE)           // ... the brightest the picture's shoulder rolls up to, in nits (0: the screen's own peak, from Windows)
@@ -3145,11 +3145,6 @@ QVR_CVAR(vr_grass_map_show, "0", CVAR_NONE)              // Debug > Grass: Show 
 QVR_CVAR(vr_grass_burn_show, "0", CVAR_NONE)             // Debug > Grass: Show the Burn Map: the blades dimmed, orange where burnt (vr_grassburn.cpp)
 QVR_CVAR(vr_grass_grout_show, "0", CVAR_NONE)            // Debug > Grass: Grout Mask: a short magenta stub on every grout-line texel within 160 u of the player (the mask the weeds grow on; rebuilt when set)
 QVR_CVAR(vr_grass_marks_file, "grass_textures.txt", CVAR_NONE) // the texture marks file in quakevr/ (Debug > Grass; tests use their own)
-QVR_CVAR(vr_grass_mark_kind, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's mark (0 auto, 1 grass, 2 grout, 3 never); set: its mark changed and saved
-QVR_CVAR(vr_grass_mark_band, "0.3", CVAR_NONE)               // Debug > Grass: the aimed texture's height band (0 deepest .. 1 the surface) counted as grout or growing grass
-QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > Texture Marks: a Grass mark's band floor (turf only on texels between this and the band)
-QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
-QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
 // Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable ... highly efficient and performant like
 // we did for the grass"): Options > Display and Graphics > Ambient, each 0 Off, 1 Low, 2 Medium, 3 High. Low on the Quest.
 #ifdef __ANDROID__
@@ -3724,12 +3719,12 @@ QVR_CVAR(vr_adgun_tank_rope, "0.9", CVAR_ARCHIVE | QVR_RULE) // ... the rope's m
 QVR_CVAR(vr_adgun_tank_worn, "1", CVAR_ARCHIVE | QVR_RULE) // ... armed monsters holding a flamethrower or poison sprayer wear its tank on their back, hosed to it, shootable (QC vr_adtankworn.qc); 0 none
 QVR_CVAR(vr_adgun_tank_worn_side, "7", CVAR_ARCHIVE) // ... that worn tank moved this many units to the wearer's right of its back's middle (beside the worn backpack, the weapon hand's side; 0: in the middle, through the pack)
 QVR_CVAR(vr_adgun_tank_worn_back, "0", CVAR_ARCHIVE) // ... and this many units farther out from the back (in: negative)
-QVR_CVAR(vr_adgun_tank_worn_enforcer_back, "0", CVAR_ARCHIVE) // the enforcer's worn tank (its own, in place of the two above: enftank): this many units farther out (in: negative), from its closed back, or from its worn pack's back while it wears one
-QVR_CVAR(vr_adgun_tank_worn_enforcer_side, "4", CVAR_ARCHIVE) // ... this many units to its right (the weapon hand's side)
-QVR_CVAR(vr_adgun_tank_worn_enforcer_up, "0", CVAR_ARCHIVE) // ... this many units up along its back
-QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE) // ... tipped (degrees, its top back: positive)
-QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE) // ... turned (degrees)
-QVR_CVAR(vr_adgun_tank_worn_enforcer_roll, "0", CVAR_ARCHIVE) // ... rolled (degrees)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_back, "0", CVAR_ARCHIVE | QVR_RULE) // the enforcer's worn tank (its own, in place of the two above: enftank): this many units farther out (in: negative), from its closed back, or from its worn pack's back while it wears one
+QVR_CVAR(vr_adgun_tank_worn_enforcer_side, "4", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_up, "0", CVAR_ARCHIVE | QVR_RULE) // ... this many units up along its back
+QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
+QVR_CVAR(vr_adgun_tank_worn_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // ... rolled (degrees)
 QVR_CVAR(vr_adgun_hosecut, "1", CVAR_ARCHIVE | QVR_RULE) // ... a blade (a sword's, an axe's, a knife's, the chainsaw's) swung across the hose between a gun and its tank lying about cuts it: the gun spent, the tank a prop of its own (QC vr_ad_enemyguns.qc "Cutting the hose"); 0 never
 QVR_CVAR(vr_adgun_hose_holstered, "1", CVAR_ARCHIVE | QVR_RULE) // ... a holstered one's hose to the back tank too (one tank for every fuelled gun carried: the last held one's); 0 none, and no tank for holstered ones alone
 QVR_CVAR(vr_adgun_fumigator_poison, "6", CVAR_ARCHIVE | QVR_RULE) // ... the poison it leaves: damage a second (0: none)
@@ -3746,7 +3741,7 @@ QVR_CVAR(vr_adgun_plasma_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: the pl
 QVR_CVAR(vr_adgun_fx_scorch, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: scorch marks where the flamethrowers' fire licks a wall or floor: one where every flame is spent on one (under 1: that share of them; over: a little bigger), and now and then as the stream flies by close (0..3; 0 none). Cheap: baked straight into the permanent layer, never live (vr_decals.cpp MarkOptions::bakeNow; archive/ROUND22.md, "Cheap scorch marks")
 QVR_CVAR(vr_adgun_bolt_fx, "1", CVAR_ARCHIVE | QVR_RULE) // AD support: AD's plasma rifles' bolts electric: a faint smoke, arcs and sparks along them, at the muzzle and the hit (0: AD's grenade smoke trail)
 QVR_CVAR(vr_debug_chainsaw, "0", CVAR_NONE)           // 1: print the chainsaws' pulls, starts, stalls and cuts; 2: also draw the cord's reach
-QVR_CVAR(vr_drill_sound_old, "0", CVAR_NONE)         // drillsound: 1: the drill's old synthesised sounds (make_drill_sounds.py), every loop the game's: an A/B with the recorded set (0)
+QVR_CVAR(vr_drill_sound_old, "0", CVAR_NONE | QVR_RULE) // drillsound: 1: the drill's old synthesised sounds (make_drill_sounds.py), every loop the game's: an A/B with the recorded set (0)
 QVR_CVAR(vr_wofs_version, "0", CVAR_ARCHIVE)          // the weapon settings changes the config has taken (vr_weapons.cpp)
 QVR_CVAR(vr_carry_take, "0", CVAR_ARCHIVE | QVR_RULE)            // taking a carried box: 0 let go of it at a holster, 1 the trigger, 2 either
 QVR_CVAR(vr_carry_autocollect, "0", CVAR_ARCHIVE | QVR_RULE)     // an ammo or health box taken in a hand (a grip, a force grab's catch) is taken at once, drawn shrinking into the hand (full up: the "full" cue, still held); 2 a backpack too; 0 off

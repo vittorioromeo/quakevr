@@ -453,8 +453,8 @@ bool sweepStep(testkit::Tally& t, const char* name)
     const int        i     = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
     const int        count = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 40;
     const double     step  = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 6.0;
-    const bool       busy  = geomod::staging() || blastcarve::pending() > 0;
-    if (!spots.empty() && sweep.done < count && !busy && qcvm->time >= sweep.next)
+    const auto       busy  = [] { return geomod::staging() || blastcarve::pending() > 0; };
+    if (!spots.empty() && sweep.done < count && !busy() && qcvm->time >= sweep.next)
     {
         const Spot&      s = spots[static_cast<za::SizeT>(i) % spots.size()];
         const glm::dvec3 up{0.0, 0.0, 1.0};
@@ -467,12 +467,16 @@ bool sweepStep(testkit::Tally& t, const char* name)
         ++sweep.done;
         sweep.next = qcvm->time + interval;
     }
-    if (!spots.empty() && (sweep.done < count || busy))
+    if (!spots.empty() && (sweep.done < count || busy()))
     {
         Cbuf_InsertText(va("wait\nvr_geomodx_test sweep %d %d %g\n", i, count, step));
         return false;
     }
-    Con_Printf("geomodx: sweep -- %d spheres bored, %d refused\n", sweep.done, sweep.refused);
+    Con_Printf("geomodx: sweep -- %d of %d spheres bored, %d refused (%d walls)\n",
+               sweep.done,
+               count,
+               sweep.refused,
+               static_cast<int>(spots.size()));
     t.check(sweep.done == count && sweep.refused == 0, name, "every sphere of the sweep queued");
     sweep = Sweep{};
     return true;
@@ -1674,9 +1678,8 @@ bool kindsCase(const char* phase, edict_t* player, testkit::Tally& t, const char
     return true;
 }
 
-// texmarksmat (vr_geomodtex.hpp): wall A's texture marked through Debug > Grass > Texture Marks' Destruction rows (the
-// aim a test ray at it), wall B's from the console, in a test file; then carved. Its phases a frame or more apart (the
-// rows apply in the view's frame): texmat (A and B found, the aim on A), texmatrows (A's rows loaded; set), texmatcheck.
+// texmarksmat (vr_geomodtex.hpp): wall A's texture marked as the Texture Tweaks window marks it, wall B's from the
+// console, in a test file; then carved. Its phases: texmat (A and B found), texmatrows (A marked), texmatcheck.
 struct TexmatState
 {
     int                  a{-1}, b{-1};
@@ -1740,10 +1743,7 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
         }
         (void)geomodtex::set(texmat.texA, geomodtex::Marks{}); // (a last run's marks gone)
         (void)geomodtex::set(texmat.texB, geomodtex::Marks{});
-        texmat.mat    = blastcarve::namedMaterial(texmat.texA) == Material::Wood ? Material::Stone : Material::Wood;
-        const Spot& a = spots[static_cast<za::SizeT>(texmat.a)];
-        (void)geomodtex::pageLine(0); // (the page shown: its rows follow the aim)
-        grass::setAimTestRay(true, glm::vec3{a.hit + a.normal * 24.0}, glm::vec3{-a.normal});
+        texmat.mat = blastcarve::namedMaterial(texmat.texA) == Material::Wood ? Material::Stone : Material::Wood;
         Con_Printf("geomodx: texmat -- wall A %d \"%s\" (%s), wall B %d \"%s\" (%s); A to be %s\n",
                    texmat.a,
                    texmat.texA,
@@ -1755,14 +1755,13 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
     }
     else if (!strcmp(phase, "texmatrows"))
     {
-        const char* aimed = grass::aimedTexture();
-        t.check(aimed && !q_strcasecmp(aimed, texmat.texA), name, "the aim on wall A's texture");
-        t.check(vr_geomod_tex_material.value == -1.f && vr_geomod_tex_size.value == 1.f, name, "its rows loaded: Auto, x1");
-        // (as the menu's rows set them)
-        Cvar_SetValueQuick(&vr_geomod_tex_material, static_cast<float>(texmat.mat));
-        Cvar_SetValueQuick(&vr_geomod_tex_size, 1.5f);
-        Cvar_SetValueQuick(&vr_geomod_tex_debris, 0.f);
-        Cvar_SetValueQuick(&vr_geomod_tex_weight, 2.f);
+        geomodtex::Marks m = geomodtex::marksOf(texmat.texA);
+        t.check(m.material == -1 && m.size == 1.f, name, "its marks: Auto, x1");
+        m.material = static_cast<int>(texmat.mat);
+        m.size     = 1.5f;
+        m.debris   = 0.f;
+        m.weight   = 2.f;
+        t.check(geomodtex::set(texmat.texA, m), name, "marked and written");
     }
     else if (!strcmp(phase, "texmatcheck"))
     {
@@ -1775,7 +1774,7 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
         t.check(m.material == static_cast<int>(texmat.mat) && about(m.size, 1.5) && about(m.debris, 0.0) &&
                     about(m.weight, 2.0) && about(m.resist, 1.0),
                 name,
-                "the rows marked A's texture");
+                "A's texture marked");
         char want[96];
         q_snprintf(want,
                    sizeof(want),
@@ -1783,9 +1782,9 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
                    texmat.texA,
                    blastcarve::materialName(texmat.mat));
         t.check(fileHasLine(want), name, va("the test file has \"%s\"", want));
-        t.check(strstr(geomodtex::pageLine(0), "marked") != nullptr,
+        t.check(strstr(geomodtex::statusLine(texmat.texA, 0), "marked") != nullptr,
                 name,
-                va("the page says it is marked (%s)", geomodtex::pageLine(0)));
+                va("its status says it is marked (%s)", geomodtex::statusLine(texmat.texA, 0)));
         // Carved: the marked material and the size on it.
         const Spot&  a               = spots[static_cast<za::SizeT>(texmat.a)];
         const double wantA           = za::min(40.0 * static_cast<double>(blastcarve::materialScale(texmat.mat)) * 1.5,
@@ -1832,18 +1831,17 @@ bool texmatCase(const char* phase, edict_t* player, testkit::Tally& t, const cha
         t.check(strong == blastcarve::Outcome::Queued && about(st.lastRadius, 40.0 * scaleB),
                 name,
                 "a strong blast at B half its crater");
-        // The file read back; reset through the page's command (the aimed texture).
+        // The file read back; reset by its command.
         geomodtex::load();
         const geomodtex::Marks back = geomodtex::marksOf(texmat.texA);
         t.check(back.material == m.material && about(back.size, m.size) &&
                     about(geomodtex::marksOf(texmat.texB).resist, 2.0),
                 name,
                 "the marks read back from the file");
-        Cmd_ExecuteString("vr_geomod_tex_reset", src_command);
+        Cmd_ExecuteString(va("vr_geomod_tex_reset %s", texmat.texA), src_command);
         t.check(geomodtex::marksOf(texmat.texA).material < 0 && !fileHasLine(want) && geomodtex::count() == 1,
                 name,
                 "Back to Its Material's: A's line gone, B's kept");
-        grass::setAimTestRay(false, glm::vec3{0.f}, glm::vec3{0.f});
         Cvar_Set("vr_geomod_tex_file", texmat.savedFile.cStr());
         geomodtex::load();
     }
@@ -2001,7 +1999,7 @@ QVR_DEBUG_CMD void test_f()
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
         strcmp(phase, "ahead") && strcmp(phase, "late") && strcmp(phase, "body") && strcmp(phase, "settle") &&
         strcmp(phase, "startoff") && strcmp(phase, "blastview") && strcmp(phase, "inworld") &&
-        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        (spots.empty() || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -2064,9 +2062,11 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "find"))
     {
+        // (`find <n>`: a map with fewer walls than e1m1's 34: vrstart's 12)
+        const int want = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 34;
         findSpots(player);
         Con_Printf("geomodx: %d walls to blast\n", static_cast<int>(spots.size()));
-        t.check(spots.size() >= 34, name, "34 walls 160 apart, no sky near");
+        t.check(static_cast<int>(spots.size()) >= want, name, va("%d walls 160 apart, no sky near", want));
     }
     else if (!strcmp(phase, "plan"))
     {

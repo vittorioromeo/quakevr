@@ -61,11 +61,13 @@ struct Stats
     int   binds{0};        // ... that bound the bit in a tough foe
     int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
     int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
-    // drillflat (vr_drill_test flataim): the last sphere's centre; flat play's client frames with your drill held and
+    // drillflat (vr_drill_test flataim): flat play's client frames with your drill held and
     // the crosshair's point where it was for half a second (the aim eases onto a new one), how far that point stood
     // off the drawn bit's line in them (units: their mean, the running drill shakes about its pose; flatOff the
     // mean's length); the frames its other hand was off its bar after it first held it.
-    float lastCentre[3]{0.f, 0.f, 0.f};
+    // The spheres bored with that point at rest; the last one's centre off the crosshair's ray, and along it, then.
+    int   raySpheres{0};
+    float rayOff{0.f}, rayAlong{0.f};
     float flatPoint[3]{0.f, 0.f, 0.f};
     int   flatSteady{0};
     int   flatFrames{0};
@@ -73,10 +75,12 @@ struct Stats
     float flatOff{0.f};
     int   flatGripLost{0};
     bool  flatGripSeen{false};
+    bool  measureFlatAim{false}; // vr_drill_test flataim reset, until the map changes
     // drillfeel (vr_drill_test arms; any weapon, flat play): the arms as drawn since `arms reset`, the main hand's and
     // the other's: their most stretch (1: the bones' own length) and the view's pitch there, the widest gap between a
     // drawn hand's wrist and its arm's end (units), the frames one stood open; the frames the other hand was off the
     // grip after it took it; the crosshair's point at most this far off the drawn drill's bit's line.
+    bool  measureFlatArms{false};
     int   armFrames{0};
     int   armSkip{0}; // frames still left out (a view snapped round: its eases)
     float armStretch[2]{0.f, 0.f};

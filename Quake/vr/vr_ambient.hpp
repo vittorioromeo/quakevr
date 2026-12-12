@@ -31,6 +31,13 @@ void onGameDirChanged();
 // model reads the eight round it instead of its own rays, and takes its brightness from them too, not from the floor
 // under it). vr_ambient.cpp, "The light grid".
 void prepareGrid();
+// The map's lit liquids (lava 0, slime 1, teleporters 2) light the models as they look (vr_textweaks.hpp, after a look
+// is baked): a tint on the grid's readings, exactly 1 without a look. For the tests: the kinds that light a probe (a
+// bit each) and the key the grid is kept on disk under.
+void                             glowLooks();
+[[nodiscard]] glm::vec3          glowTint(int kind);
+[[nodiscard]] int                glowKinds();
+[[nodiscard]] unsigned long long gridKey();
 // The shipped cache's generation run (vr_prepare.cpp, -preparemaps): every grid built is written to the disk cache, not
 // only one that took GRID_CACHE_SECONDS on this PC (a Quest takes 5-15x the PC's time; a faster exe skipped the file).
 void setWriteEveryGrid(bool on);

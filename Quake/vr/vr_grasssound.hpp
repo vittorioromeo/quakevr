@@ -27,6 +27,9 @@ namespace qvr::grasssound
 // Once a frame (vr_view.cpp, the view's effects), the hands posed: the rustles and crushes, and vr_grass_sound_test.
 void frame(const hands::State& s);
 
+// Rustles played so far this map by your hands (`hands`) or your feet (vr_grass_hand_test).
+[[nodiscard]] int rustles(bool hands);
+
 // vr_grass_sound_test (once at client init).
 void registerCommands();
 

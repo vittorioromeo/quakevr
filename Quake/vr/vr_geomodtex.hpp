@@ -3,8 +3,8 @@
 // on top of its material's: crater size, resistance (the damage a crater of a size takes), rubble, a blown-off door's
 // weight. Kept in quakevr/data/geomod_textures.txt (vr_geomod_tex_file), one line a texture, sorted, only what is set:
 //   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]
-// Read at each map's load (geomod::prepareRock) and by vr_geomod_tex_reload; written by Debug > Grass > Texture Marks
-// (the texture you aim at: its Destruction rows) and vr_geomod_tex. A change takes at the next carve.
+// Read at each map's load (geomod::prepareRock) and by vr_geomod_tex_reload; written by the Texture Tweaks window
+// (vr_texstudio) and vr_geomod_tex. A change takes at the next carve.
 //
 // Multiplayer: the file ships with the game, so host and clients read the same marks. A crater's size is the host's
 // (its record carries it); a client's own rubble and insides read its own copy: a host's live edit reaches a client at
@@ -38,12 +38,9 @@ void load(); // the file read again (each map's load)
 [[nodiscard]] const char* fileName(); // relative to quakevr/
 [[nodiscard]] bool        saved();    // the last change was written
 
-// Debug > Grass > Texture Marks' Destruction rows (vr_geomod_tex_*): once a frame (the view's effects), after the
-// grass's aim: the aimed texture's marks load into them, a row changed marks it.
-void rowsFrame();
-// ... their status lines (0 the material, 1 the crater, 2 the inside, rubble and door weight, 3 the file). Showing them
-// starts the aim's picking.
-[[nodiscard]] const char* pageLine(int line);
+// How `texture` breaks, in words (the Texture Tweaks window's): 0 the material, 1 the crater, 2 the inside, rubble and
+// door weight.
+[[nodiscard]] const char* statusLine(const char* texture, int line);
 
 void registerCommands(); // vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset
 

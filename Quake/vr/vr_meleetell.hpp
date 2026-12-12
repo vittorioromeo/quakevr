@@ -68,9 +68,10 @@ int                       parse(const char* text, Set& into);
 // 3 rising left to right) for class `wc`: data()'s.
 [[nodiscard]] const Keys& keys(int wc, float kind);
 
-// The studio's probe: the body fit (VR_AM_Fit's scale and shift) and the target's height shift (dz) that the last
-// right-hand melee pose of each humanoid used, and the hand's place it set (the swing's frame, before the fit); false:
-// none yet for it.
+// The studio's probe of its subject, the humanoid of edict `edictNum` (watch; 0: none): the body fit (VR_AM_Fit's scale
+// and shift) and the target's height shift (dz) that its last right-hand melee pose used, and the hand's place it set
+// (the swing's frame, before the fit); noted false: none yet since it is watched, or another humanoid.
+void watch(int edictNum);
 void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand);
 bool noted(int edictNum, int& wc, glm::vec3& fitScale, glm::vec3& fitShift, float& dz, glm::vec3& hand);
 

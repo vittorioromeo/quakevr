@@ -69,17 +69,17 @@ constexpr int         numEntries             = numClasses * (numKinds + 1);
 constexpr const char* classNames[numClasses] = {"sword", "axe", "hammer"};
 constexpr const char* kindNames[numKinds]    = {"overhead", "diagonal", "flat", "rising"};
 
-// The studio's: each humanoid's noted fit (note), by edict number.
-constexpr int maxNoted = 256;
+// The studio's: its subject's noted fit (watch, note).
 struct Noted
 {
+    int       ent{0}; // the watched humanoid's edict number (0: none)
     glm::vec3 scale{1.f}, shift{0.f};
     float     dz{0.f};
     glm::vec3 hand{0.f};
     int       wc{0};
     bool      has{false};
 };
-Noted notes[maxNoted]; // seat-shared: the server's humanoids (the studio's probe)
+Noted watched; // seat-shared: the server's humanoid the studio shows (one studio)
 
 double quickUntil = -1.0; // seat-shared: the server's swing (quicken: realtime its pace holds until)
 float  quickBy    = 1.f;  // seat-shared: ... every phase multiplier times this
@@ -218,7 +218,6 @@ constexpr float blowShareValue = smoothInverse(blowEased);
     const float a = splitBlowShare(h, before, after);
     return progress < h ? progress * (a / h) : a + (progress - h) * ((1.f - a) / (1.f - h));
 }
-
 } // namespace
 
 float mul(int phase)
@@ -267,24 +266,32 @@ void skillTimes(float& tw, float& tr)
 
 void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand)
 {
-    const int n = (g && sv.active) ? NUM_FOR_EDICT(const_cast<edict_t*>(g)) : -1;
-    if (n >= 0 && n < maxNoted)
+    if (watched.ent > 0 && g && sv.active && NUM_FOR_EDICT(const_cast<edict_t*>(g)) == watched.ent)
     {
-        notes[n] = Noted{fitScale, fitShift, dz, hand, wc, true};
+        watched = Noted{watched.ent, fitScale, fitShift, dz, hand, wc, true};
+    }
+}
+
+void watch(int edictNum)
+{
+    if (edictNum != watched.ent)
+    {
+        watched     = Noted{};
+        watched.ent = edictNum;
     }
 }
 
 bool noted(int edictNum, int& wc, glm::vec3& fitScale, glm::vec3& fitShift, float& dz, glm::vec3& hand)
 {
-    if (edictNum < 0 || edictNum >= maxNoted || !notes[edictNum].has)
+    if (edictNum != watched.ent || !watched.has)
     {
         return false;
     }
-    fitScale = notes[edictNum].scale;
-    fitShift = notes[edictNum].shift;
-    dz       = notes[edictNum].dz;
-    hand     = notes[edictNum].hand;
-    wc       = notes[edictNum].wc;
+    fitScale = watched.scale;
+    fitShift = watched.shift;
+    dz       = watched.dz;
+    hand     = watched.hand;
+    wc       = watched.wc;
     return true;
 }
 

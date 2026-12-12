@@ -8,6 +8,7 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/quaternion.hpp>
+#include <stdio.h> // sscanf
 #include "client.h"
 #include "cmd.h"
 #include "console.h"

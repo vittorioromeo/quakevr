@@ -6154,10 +6154,63 @@ stay up ... my shoulders go much lower than they're supposed to be and it doesn'
 
   The mock's hands hang close to the body, so the arms reached them before and after (the wrists at the hands, the
   arms their length); his "arms and hands in the wrong position" is the shoulders' 13 units.
-- **Left / to decide:** on a slope a headset's feet now hang over the ramp by what the box's middle stands over it
-  (the box's corner holds it up) instead of the body sinking off the head; lowering the headset's view with the body
-  (as flat-screen play does) would plant them, at the cost of the camera moving by itself. A foot over a deeper step
-  could look for the step's edge instead of hanging.
+- **Ramps (headset; the coordinator's follow-up: s1 left the feet 8 units over a 30-degree ramp):** the view is not
+  lowered. On a slope only (`Gait::onSlope`: the floor under the box's middle tilted, eased; 0 on a step's level tread,
+  so stairs keep zero detachment) the trunk gives `headsetSlopeGive` 0.1 of the leg (2.76 units measured: the neck's
+  and the spine's slack, the head bone goes with the chest, the shoulders stay in the hands' reach); a headset body's
+  leg stretches up to `headsetLegReach` 0.1 of its length towards a foot's place past its reach (as a kick's leg
+  does; `solveLeg`), on slopes and over a lower step; and a standing foot still short of its ground points its toes
+  down to it (`headsetToeDown` 40 degrees at most, past 0.75 units of slack). Not done: feet placed up the slope.
+
+  | 30-degree ramp, vrragtriggers, headset: planted feet's ankles over the ramp, mean / worst units | next | s1 | after |
+  |---|---|---|---|
+  | walking up | 0.52 / -0.26 | 7.83 / 8.52 | 2.10 / 2.27 |
+  | walking down (the box hops down it: on the ground 32% of the frames) | 1.26 / 3.44 | 3.31 / 18.20 | 2.44 / 13.19 |
+  | standing (the test's stand_slope stage) | 1.11 / 2.91 | 1.11 / 2.91 | 0.87 / 2.91 |
+
+  `vr_terrainik_test`'s limit is 3.0 again for every body (s1 had raised a headset's to 10.5). 15 and 45 degrees: no
+  test map has them, not measured; the box's hover over the ramp under its middle is 16 tan: 4.3 and 16 units against
+  9.2 at 30, of which the give and the reach take about 5.3: nothing left at 15, about 10 left at 45 (the toes down
+  on top). Side pictures (the mock's spectator camera, `vr_terrainik_test shots`), next / s1 / after, up and down
+  the slope and the stairs: `review/vrbody/ramp30_next_s1_after.png`. Stairs after: a foot over the lower step hangs
+  15.2 units (s1: 18.0), the head and the shoulders as on level ground.
+- **Left / to decide:** walking down a ramp one planted foot in a few is still far over it (worst 13 units; next 3.4):
+  the box is in the air there. Lowering the headset's view with the body on slopes (as flat-screen play does) would
+  plant every foot, at the cost of the camera moving by itself. His replay csv could not be used as a walk replay
+  (`vr_motion_play` places the player for a melee take: he fell out of the map); the test's lines pass through his
+  two spots instead. The new numbers are `constexpr` beside their neighbours (legs.cpp, avatar.cpp), not tunables.
+
+### vrbody part 2: Body Lean and Sway in VR, Holsters and Pouches Follow the Sway
+
+His VR note vrstart_2026-12-12_16-58-15: the lean and sway "makes it hard for the player to consistently grab things
+from the ammo pouch and from the holsters ... massively reduced or disabled"; his decision: not off, and the others
+must see the body that is hit.
+
+- **Body Lean and Sway in VR** (`vr_body_motion_vr`, 0..1, default 0.5; VR Settings > Appearance, under Motion, VR only): the share of the
+  body's motion a body hung from a headset takes: the lean (with the speed, speeding up and braking, into a curve),
+  the hips' sway, bob and roll (`leanTrunk`'s new `motion`), and the walk's trunk turn, sway and bob (`gaitTrunk`).
+  `headsetMotion(flatBody)`: 1 for flat-screen bodies (first and third person, other flat players: unchanged). The
+  hips' sink for the planted leg's reach and the knees' walk stay whole (the walk's own).
+- **Holsters and Pouches Follow the Sway** (`vr_body_holster_sway`, 0..1, default 0.25; same place): the share of
+  that already reduced motion your holster and pouch spots move with: the `Follower` solves its trunk with that
+  share of the walk's motion (`solveTorso`'s `walkMotion` is now a share; `holsterFollow()`), so the spots the hands
+  grab and the gear drawn on them stay near the still body under the head. 1 flat-screen.
+- **How they travel (each player's own value):** `vr_body_motion_vr` is a new field of the avatar calibration
+  (`"sway"`, hundredths; `numCalFields` 87 with the holster share below, `calCommandVersion` 7) -> `Subject::motionVr`, read by `headsetMotion`
+  when another's body is posed. So every client and the listen server pose his body with his value, and the hit
+  shape (laid on the drawn skeleton: vr_playerhit) is the body they see. Chosen over a server rule because the
+  setting is about one player's own reach for his own holsters, and the calibration already carries every other
+  per-player body setting. The holster share travels the same way (`"hsway"`, `Subject::holsterSway`): another
+  client hangs his holstered guns on his trunk with his share (the skeleton's gear frames, `pose`), as his own
+  client's `Follower` does. That part has no moving two-client test: mp_holstersync's players stand still, and it is
+  15/1 on this branch and on origin/next alike (B's copy at A 8.5 cm off, limit 7: not from this branch). His
+  holster points already travel as his client has them (`view::netHolsters`: the server's `holsterpos`).
+- **The gap** (`vr_bodylean_test`, headset: a hip holster's spot as the gear is carried against the same spot on the
+  drawn hips, the worst over standing, turning, starting, running, braking, strafing and a circle): 3.00 units at the
+  defaults (0.5, 0.25); 5.18 units at full sway (1, 0.25); 0.37 at (1, 1): the gear on the drawn body (the gear's
+  solve is a frame ahead). The hands are on the controllers and the arms solve to them from the drawn shoulders: no
+  gap there. The test's leans a headset must reach scale with its share; its gap limit is 0.5 + 8 x sway x (1 -
+  follow) units.
 
 ## meleeskill: enemy melee's wind-up, pause and recovery by difficulty (branch agent/meleeskill, 2026-12-12)
 
@@ -6226,6 +6279,53 @@ Nightmare too. agrunt 84 (shove) 15/5: its length's bound (0.65 s) is older than
 on Normal); its landing and push pass. agrunt 21 (a flake) and 238 fail as before ("meleeunarmed"). tunables_test passes;
 vr_rigstudio_test_swing 10/0 (its Strike check took the tuned multiplier for 1: fixed); vr_menu_path_check 0 missing;
 relcheck passed.
+
+## grassvr: the VR grass bugs were real (your body's shoulder joins took the bend map), and a mixed build adds its own (branch agent/grassvr, 2026-12-12)
+
+His notes vrstart_17-00-52, 17-01-40, 17-02-43: in VR hands no longer bend grass, stepping on it no longer crushes it, a
+jump crushes it and it snaps back with a flicker, no rustles. His question: real bugs, or his exe (linked 16:54:35 while
+a fast-forward at 16:54:09 renumbered the tunables under the build)? **Both, each proven on its own:**
+
+| build (mock headset, two eyes, vrstart) | feet crush | blades beside a swept hand | in a jump, 32 u from you | hand rustles | tests |
+|---|---|---|---|---|---|
+| 3506915326, clean (+ these tests, no fix) | 0 deg | 0 and 0 deg | crushed 61 deg | 2 (sound test 27/0) | hand 7/6 (real-time 8/4), vr_grass_test e1m3 89/6 |
+| next 1bcdf0b0a0, clean (no fix) | 0 deg | 0 and 0 deg | crushed 61 deg | 2 | hand 7/9 before the test's own repairs, vr_grass_test 89/6 |
+| the fix | 75 deg | 37 and 29 deg | 0 deg | 2 | hand vrstart 13/0, e1m3 15/0, sound 27/0, vr_grass_test 95/0 |
+| the fix, grass readers stale by one index (mixed) | (Flatness reads 1 deg) | 1 and 1 deg, push 0.00 | 20 deg | 0 | hand 7/6, sound 21/6, vr_grass_test 91/3 |
+
+- **The real bug** (since shoulderjoin, 2026-12-06; the 6 "known" fails of `vr_grass_test` on e1m3): the bend map's
+  entity pass (vr_grass.cpp, updateFrameUbo) took every drawn entity for a body. Your VR body's shoulder joins
+  (`progs/vrbody_bare.mdl#shoulder`, vr_shoulderjoin.cpp) are an entity the client makes, with a made-up model box of 128
+  units each way: a "walker" 128 wide whose bottom is 94 units under your feet. The "yours" exclusion looked at that
+  bottom (not at or above your feet), so it splatted a push within 55 units and a full crush within 40, at a height 94
+  under you. A texel keeps the bottom of its strongest crush (at a tie the lower): every texel round you belonged to
+  that height, so the shader's height test left the blades at your feet untouched by your feet and by your hands; in a
+  jump the box rose to the floor and crushed the ring round you for a few frames. Not the teleporter's camera
+  (`vr_portals 0` changed nothing; portals::cameraOrigin() already handles that).
+- **The fix**: only the server's entities and the map's static ones are bodies; an entity the client made to draw a part
+  (your body's limbs and shoulder joins, armour shells, a ragdoll's skin, a bolt's segments) is skipped: its owner, or
+  its limbs' physics bodies, bend the grass. One pass a frame for both eyes, splitscreen seats and flat play.
+- **The mixed build** (tested in this tree: `scratch/grassvr_mix.sh 1`, every reader of vr_tunables_grass.hpp compiled
+  against indices off by one, the table against the real ones, linked): each grass constant reads its neighbour
+  (vr_grass_hand_radius 1, vr_grass_crush 1 deg, vr_grass_recover 0.1 s, vr_grass_sound_gap 4 s, vr_grass_sound_max 0):
+  no hand bend, no crush, abrupt jolts (21 deg a frame), no hand rustle. So his "no rustle" is the mixed exe's (a clean
+  build rustles: sound test 27/0, the sweep's rustle counted); the bends were broken in a clean build too.
+- **The guard**: gen_tunable_areas.py writes `#pragma detect_mismatch("qvr_tunables_table", "<hash of the names in
+  order>")` into every tunables area header. Objects that disagree on the table no longer link:
+  `lld-link: error: /failifmismatch: mismatch detected for 'qvr_tunables_table'` (proven with the same mixed build).
+  MSVC-style linkers only; the Quest's build is a release (constants, no table).
+- **Tools**: `vr_grass_bend_info` (Debug > Grass: Print Bend Under Feet): the bend map against you, its texel under
+  your feet, the blade's angle, and every shape of the last frame over it (how the shoulder join was found);
+  `vr_grass_test` prints the same when a bend check fails. `vr_grass_hand_test [map] [gate | at x y z]` now checks
+  what is drawn (grass::bladeLean: the shader's read of the map): feet crushed, blades beside a swept hand bent, the
+  sweep's rustle, a jump crushing nothing round you, crushed again on landing; a check whose premise the mock cannot
+  meet (a hand it cannot put that low on vrstart) prints "(not checked)".
+- **Real time** (`-RealTime`, vrstart): the fix 12/1, the one fail the wake's age check (0.14 s against a fixed 0.15: the
+  test's own fixed-frame figure; the blades there bent 0.82), 3506915326 clean 8/4 (the same feet and hand fails).
+- **Left**: `vr_grass_hand_test e2m2 gate` (a spot in front of a teleporter, its view counted in the eye's frame) picks
+  a spot whose floor the player does not stand on (14/4): the spot's choice needs work, the grass is not at fault. The
+  moss's pushers (vr_amb_moss.cpp) take client-made parts as bodies the same way (burnfx's file). Two benders one over
+  the other on different floors still share a texel (the lower wins a tie).
 
 ## weaponslots: an edit of a weapon lands where that weapon reads it; the drill and the multi-grenade launcher fully their own (branch agent/weaponslots, 2026-12-12)
 
@@ -6312,6 +6412,444 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
   10/0, mp_cosmetics 32/0, mp_drill 12/0; mp_rules 15/1 ("every setting on a rule page has its kind": 31 unset,
   vr_movement_mode, vr_move_curve, ...): the same on the base's build.
 
+## revcore, code review through 7a8bd41912 (2026-12-12)
+
+- Each lighting worker traces the carved world with its own brush list. The network writer moves completed byte buffers. Removed an unused recorder overload, write-only counter and unreachable collision branch.
+- Skipping a batch in the ES depth pass still advances the instance offset. Disabled texture arrays report zero merged calls on the next frame.
+- Local drill penetration, heat and shake follow the seat. The sound trace refreshes after a clock rewind. Flat aim and arm measurements start with their test commands.
+- Voice notes retain one sample rate across fallback microphones. Silence checking stops at the first audible sample. Finishing a note waits only for its own context before appending metadata.
+- Removed the obsolete one-mesh audio experiment and multiplayer test startup comparison switches. Kept the clock-sensitive startup paths. Cross-platform comparison rejects mismatched IDs, missing hash fields, broken face records and duplicate brushes. The sweep waits for the last queued cut.
+- Navigation compares the common leading pairs once before checking the tails against both complete sets. The isolated clang-cl /O2 append benchmark used the extracted loops, GLM and vector storage, nine interleaved pairs per size. Median microseconds at 64 / 512 / 2048 / 4096 boxes went from 1.74 / 81.92 / 1244.9 / 4939.74 to 0.15 / 1.11 / 4.40 / 8.78. 10,000 randomized comparisons agreed. These are CPU loop times only.
+- Targeted checks include geomodnav 6/6, geomodbatch 6/6, geomodaudio 16/16, multiplayer geomod 30/30, mixed VR/flat co-op 12/12 on repeat, multiplayer drill 12/12, voice notes with tone and silence, and all four dump pairs matching the unmodified PC build. Water and cross-platform fixture failures reproduced on the pinned base. See [the review](REVIEW_NEXT_1212.md) for all remaining findings.
+## grassvr, second round: other players' feet, the bodies test, the teleporter run, the wake's limit (branch agent/grassvr, 2026-12-12)
+
+- **Only the client's made-up parts are left out** (`vr_grass_bodies_test [map]`, Debug > Grass: Bodies Test; vrstart by
+  default): each body held against the last frame's bend map (shapes at its bottom, `bendmap::shapesAt`) and the blade
+  drawn under it. A grunt standing on the grass, a crate resting on it, the crate thrown (where it came down), the
+  grunt killed (its ragdoll's 12 limb bodies), a second grunt gibbed (12 of 12 gibs with a bend under them), and
+  another player when the game has one: mock headset 9/0, flat splitscreen (2 seats) 10/0. The held weapon is the
+  hand test's gun drag.
+- **A real bug found by it: another player's body never crushed the grass.** A player drawn as an avatar is not among
+  the visible entities, only his client-made parts were: before grassvr they bent the grass at their own heights and
+  his shoulder joins' box took the crush 100 units under him (the splitscreen run without the fix: 60 shapes at his
+  place, the blade under him 0 degrees); with the first round's fix he had no shape at all. Now every other player
+  in the last message is splatted at his feet as you are (vr_grass.cpp, the players' pass: `vr_grass_bend_player`,
+  the same footprint and gait), and the entities' pass leaves players to it.
+- **Seen, not changed**: a monster is splatted at its model's box bottom, not at its feet (the grunt's: 40 units under
+  them). Within the blades' reach (60) it crushes all the same, as before; a model whose box reaches more than 60
+  under its feet would bend nothing.
+- **The teleporter run** is `vr_grass_hand_test e2m3 gate`. The spot is now blades on one level floor under you and
+  under each of the hands' places, either side of a gate, and the test goes down the spots (nearest the gate first)
+  until one shows a view through the gate in the eye's frame (a gate in an alcove is not seen from every floor by it;
+  e2m3's first spot does, e2m1's 21st). You stand on it walking (setpos left noclip on: you hung a unit over the
+  floor). 14/0 stepped: gate view 1, feet crushed, the sweep's push, blades drawn bent, rustle, wake, the jump and
+  the landing. The gun's drag is "(not checked)" there: on e2m3 (and e1m4, e2m1) the mock holds the gun 34 units
+  over the floor, over the blades' tops (24); it is checked on vrstart and e1m3.
+- **e1m3's sample spot moves a walking player** 330 units away and 120 up (what the first round took for a jump onto
+  a ledge): the hand test now notices, stands there in noclip as before and prints its jump as not checked. The jump
+  is checked for real on vrstart (45 units) and e2m3.
+- **The wake's limit.** It was "the texel's age over 0.15 s": a figure of the fixed-frame grid (the sweep takes 0.67 s
+  there; at real-time pacing under 0.2 s, where a right wake read 0.14 s). What the check protects: the blades
+  behind the hand are the hand's own past, last written while its bend still reached them, and still bent; a texel
+  something rewrites every frame (the shoulder joins' crush) has no wake, and one written long before is not the
+  hand's. So the test now times when the sweeping hand's radius last covered those blades and wants the texel's age
+  within that time: no less than three quarters of it less two 72 Hz frames (the bend's weak last edge may not be
+  taken over the stronger one there), no more than 0.1 s over it (the radius crossed at 108 u/s is 0.05 s, and a
+  frame), and still bent (over 0.05). Stepped: left 0.40 s ago, written 0.42 s ago; real time 13/0 on vrstart.
+- **Runs** (after merging origin/next 1bf5d22616): see the report's numbers. The same on origin/next's own build,
+  run the same way: `vr_grass_cut_test` 19/3 (a shot's nick, the screen samples, step 16 timed out),
+  `vr_grass_slide_test` from a plain `map e1m3` in flat 1/4 (no slide happens), climbhands_test 5/1,
+  geomodsmall_test 17/1 (bore 3's pixels). relcheck passed; tunables_test 15/0; menu_quick 2/0; melee phase 7 of 7.
+- **The sweep and the drag go by the clock** (`moveFrames`, vr_grasshands.cpp): 108 units a second whatever the frame
+  rate, a frame adding one 72 Hz step at most (identical at fixed frames). Counted in frames, real-time pacing on a
+  light map made the 48-frame sweep a flick the mock's hand does not follow. The hand test also turns notarget on and
+  keeps the main hand behind you during the off hand's sweep (resting by its line it pushed the blades its own way).
+- **Real time, last build**: vrstart 13/0 (stable: every real-time run of this round but one of a discarded variant).
+  The gate run on e2m3 in real time is not stable: 15/0, 13/0, then 12/4 (the sweep's push, a crush of 0.21, no
+  rustle, the press's texels 1.12 s old) on three builds that differ only in the sweep's pacing. It is not the gate:
+  the same spot without the gate mode and with `vr_portals 0` failed the same way in real time. Stepped (the suite's
+  mode) it is 14/0 every run. Left open: what moves the mock's hand off its places in real time on that map.
+## burnfx: burning grass, moss and cobwebs seen and heard (2026-12-12)
+
+Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns grass; moss "doesn't seem to react" to one.
+
+- **The moss, what was found.** A held torch does burn moss on a clean build. 1bcdf0b0a0 (before this work), built clean,
+  a torch held at his note's spot (213 -417, its flame's foot at z 145, as in the note's entities file): 0 strands burnt
+  before, 58 after; 46 with the flame 20 units lower. So the code had no held-torch fault there. His session's exe was a
+  mixed build (tunables past index 63 perhaps read one off): `vr_moss_burn_flame` (28 units) read as its neighbour
+  `vr_moss_budget` (1) would burn nothing, which fits, but that was not reproduced. His replay proves nothing either way:
+  the replayed hand does not take the wall torch. On any build there was little to notice: a strand went to a dark stub
+  in one frame, in the dark, with no sound or smoke. One real gap was found: only strands over the flame's tip burnt, so
+  a torch held up beside a lip, the flame's foot by the strands' roots, burnt nothing (`vr_moss_test`'s new case: 0.06
+  without the fix, 1.00 with it).
+- **Moss now** burns over 1.8 s: the fire climbs the strand, which glows, shortens and chars with it (`gl_shaders.h`
+  moss; no CPU cost). The whole flame burns what it touches, foot to tip (`burnHot`, FLAME_BODY).
+- **A taken torch is one fire**, its drawn flame's foot and tip (`walltorch::flame`); the flame drawn on it (a temporary
+  entity) is no longer a second source (`walltorch::isTakenFlame`). Cobwebs test the flame's nearest point to them.
+- **Sound, smoke, embers** (`vr_burnfx.cpp`): grass, moss and webs tell it what catches (`burnfx::lit`); at most two
+  fires are followed, each with one looping crackle that moves with its front, a little smoke and a few embers; a whoosh
+  when a lot catches at once. A map's own standing flames are not told. No smoke or embers with Particles off or past 900
+  units. Rows: Tunables > Graphics > Ambient > Burning Grass, Moss and Webs (sound 0.6, full fire 15 cells, smoke,
+  embers). Sounds synthesised (`make_burn_sounds.py`).
+- **Moss pushers:** a part of a body the client made (the shoulder joins' 128-unit made-up box) pushes no moss, as in the
+  grass (grassvr); `vr_moss_test` adds one and counts the pushers (fails without the fix). The cobwebs took only the
+  server's entities already.
+- **Cost** (`vr_burnfx_test`'s field: 40 burns a frame for a second): 0.005 ms a frame at most for the sound and
+  particles' step, 2 voices, 54 puffs and 68 embers in all. Nothing is done while nothing burns. Not measured: the GPU,
+  the Quest, and the flamethrower weapon itself over a field (its burning of the grass is as it was).
+- **Tests:** vr_burnfx_test 20/0 in VR, flat and -glescompat; vr_moss_test 38/0, vr_amb_webs_test 36/0 (the flamethrower's
+  flame, a torch, a flare each light a web, a nail doesn't), vr_grass_burn_test 20/0, vr_savefx_test 11/0. vr_grass_test
+  89/6: the same six e1m3 bend checks as on origin/next (fixed on agent/grassvr).
+- **Saved games and multiplayer:** as before: each client burns its own from the flames and explosions it sees, nothing is
+  sent; the burns are in the saved game (vr_savefx). The sound and smoke are each client's own, from the same burns.
+- **Test:** `vr_burnfx_test [map]` (Debug menu): takes a wall torch, holds it to moss, a web and grass, then a small
+  patch and a whole field. `vr_burnfx_info`, `vr_moss_near` for looking.
+- **Second pass (after the review).**
+  - *The fire dies sooner:* a front starts to die 0.6 s after something last caught and is silent at 2.5 s (it was 7 to 11
+    s); the test fails past 3 s.
+  - *A burning cobweb could not be seen:* its glow was added to the torch's light, already white. Its threads now turn
+    orange as the fire reaches them, and it burns across in about 0.7 s (it was 0.4). A web catches within 14 units of a
+    taken torch's flame (and half its own size), not 40: webs near you burnt before the torch came near them. A flame
+    that has stood since the map began clears webs as far as before.
+  - *Smoke:* the big square blocks are the torch's own flame and smoke passing close to the eye (a picture taken with all
+    burning off has them). Both use the same sprite; ours are now 0.55 of a smouldering body's wisps, and none is made
+    within 18 units of the eye.
+  - *Levels* (the wavs: loop peak -4.6 dB, RMS -23.1; whoosh peak -6.8, RMS -21.6). RMS of the final mix, the music off,
+    each 40 units off: super shotgun -10.5, shotgun -12.3, the whoosh -26.6, the crackle at a whole field's level -30.0
+    (a small patch less), a wall torch's fire1.wav -34.9 (0.5, ATTN_STATIC). No map ambience played at the place measured
+    (e1m1's start), so it was not compared. The loop's seam steps 0.015 where its samples step 0.011 (median) to 0.136
+    (99%): no click.
+  - *The flamethrower over vrstart's grass* (flat, LTO, RTX 4090, five passes each interleaved, about 1200 told a pass;
+    three other workers' games were running): smoke, embers and sound on 2.63 ms of CPU a frame and 0.82 of GPU, off 2.71
+    and 0.83: under the noise. The step's worst frame 0.089 ms. Not measured on the Quest or in stereo.
+  - *Pictures:* review/burnfx/strip_moss, strip_grass, strip_web (before, catching, mid-burn, after), held_view. Made by
+    `vr_burnfx_scene <moss|web|grass>` (Debug menu); moss and grass with r_fullbright 1, the rest in the map's light.
+
+## revmp: the review of next, points 1, 5, 9, 12 (branch agent/revmp, 2026-12-12)
+
+- **Point 1, late joins to a much destroyed saved game: true, fixed.** A loaded save's pieces go to a client "as they
+  are", and the first message held every carved box, 48 bytes each. At 1,332 boxes it was longer than a whole reliable
+  message (64,000 bytes less 64), so it was never written, nor any record after it: the client had the map as compiled,
+  and every later crater was missing too. The game allows 4,096 boxes. They now go in messages of 25 (`Msg::Boxes`, vr_geomod_net.cpp),
+  paced by the same 8,000 bytes a frame as the pieces: 4,096 take 25 frames. `QVR_NET_VERSION` 65. Saves are unchanged.
+  - *Test:* `mp_geomodjoin`: the host's save with its list made up to 1,331, 1,332 and 4,090 boxes; a client connected
+    through the loads, one joining late, then a blast. 16/5 before (1,331 right, the others with 0 boxes, the blast never
+    had), 21/0 after. 4,090 and not 4,096: a new crater adds a box of its own.
+- **Point 5, destruction settings without an owner: true, fixed.** 31 settings on the menu's rule pages said no kind. Now
+  the host's rules (`QVR_RULE`): whether and how big explosions carve, the craters' roughness, doors off their hinges, the
+  12 explosion strengths, the 7 material settings, and where an enforcer wears his fuel tank (6: the server places it, and
+  it can be shot). Each player's own (`QVR_OWN`): the rubble and its amount, which each client throws itself from the
+  host's records, also when the host has his off. Only the server carves, so no crater was ever different; a joined player
+  saw his own values in the menu and could change them to no effect. Now he sees the host's, dimmed, and gets his own back
+  when he leaves.
+  - *Sent:* as the other rules, only what is off its default, in messages of 1,000 bytes at most: no new message, no
+    version change.
+  - *Test:* mp_rules 15/1 before (31 without a kind), 16/0 after, five destruction rules and the rubble added to its join,
+    live change and leaving.
+- **Point 9, every world trace looked at every carved box: true, fixed.** `hull::carvedReach` now keeps the boxes in the
+  order of a curve through the map and asks the bounds of 16 at a time (vr_hull.cpp `placeBoxes`). Median ns a call,
+  ABBA in one run, 100,000 lines each, the same answers (the test's own generator is in it, about 20 ns):
+
+  | boxes | lines of 32 units: before, after | 256 | 2048 |
+  |---|---|---|---|
+  | 45 | 43, 37 | 41, 37 | 37, 35 |
+  | 250 | 127, 48 | 111, 46 | 98, 53 |
+  | 1,000 | 469, 93 | 376, 79 | 217, 78 |
+  | 4,096 | 2,015, 228 | 1,108, 148 | 674, 143 |
+
+  Placing them, once a carve: 1 us at 45 boxes, 164 at 4,096. His saves have about 45 boxes and ask 300 times a frame
+  standing still, 5,000 in a busy one: nothing to feel there; at 4,096 the old way was 0.6 ms and 10 ms. The map's
+  existing index (vr_worldcells) was not used: it belongs to the main thread and the lights' bake asks from the pool.
+  Other programs were running on the PC. Not timed on the Quest.
+  - *Test:* vr_cells_test hull: 20,000 lines of three lengths against a look at every one of 700 boxes: none differ.
+- **Point 12, the carved sound world's allocations: partly true, left alone.** Timed over 80 rockets on e1m1 (163 builds),
+  in turns with its buffers kept and the joined mesh's room made first. Past the 100th build: the main thread's part 0.18
+  ms either way; the pool's joining of the meshes 1.08 ms against 0.38, in a build of 28 ms that is Steam Audio's own mesh
+  (26.8 and 27.5 ms). Nothing outside the noise on the whole, so no change. That 28 ms, all the carved cells' mesh made
+  again at each carve, is what a later pass could look at.
+- **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
+  geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
+  bedrock), the same two on origin/next.
+
+## grassflake: the hand test's real-time failures were the test's pacing; one real fault beside them, a hand's rustle lost to one slow-reading frame (branch agent/grassflake, 2026-12-12)
+
+The question: `vr_grass_hand_test e2m3 gate` in real time gave 15/0, 13/0, then 12/4. The test, or something he could
+see (late or missing bends, the map recentring, time going back)?
+
+- **Reproduced** on origin/next 3206b88e0e, unchanged: 4 green of 10 in real time. All six red runs failed the same two
+  checks, "a hand swept through the blades: pushed away from its line" (-0.22 one side, 0.00 the other) and "the blades
+  beside its line drawn bent" (31 and 0 degrees), and all six stood on the second spot tried (1012 1776 -264); the
+  four green ones on the first (1232 1776 -264). The same second spot at fixed frames: 13/0.
+- **A failing frame against a good one** (the test now records every frame of the sweep: `vr_grass_hand_test <map>
+  trace` prints them). Failing: the sweep began with the hand 66 units from its line's start (asked 989 1812 -254, the
+  hand at 1055 1802 -224), its 192 frames took 0.24 s (800 a second), the hand was up to 13 units across the line and 48
+  over it, and its way crossed the line (y 1812.9, 1815.2 at the middle, 1809.7): the blades read 3 units to one side
+  lay under the hand's own way and those on the other outside its reach. Good: the hand within 2.6 units of the line.
+  In both: the bend map's centre did not move (0.0 units; you 0.0), the clock never went back, and the map was written
+  round the hand one frame before each frame read (0.011 to 0.014 s old). So the grass, the map and the gates' views
+  were right; the hand was not where the test thought.
+- **Why (the test's own, all five from counting frames where real time has no fixed frame):**
+  1. Its waits were frames: "30 frames" is 0.42 s stepped, 0.04 to 0.18 s in real time. The gate's view was not yet
+     counted on the first spot, so it went on to the next, and the hand was sent to the sweep's start before the
+     server's setpos had moved you. The waits now run on a 72 Hz tick of the game's clock; a spot is left only after a
+     second without a view; the sweep starts when the hand is within 6 units of its start.
+  2. `vr_mock_look` turns the head in the tracking space; on e2m3 the play space is turned 180 degrees, so the head
+     faced away from the gate in the runs that skipped the first spot (asked 180, faced 0). The test now takes the play
+     space's yaw off, and looks again once it stands on the spot.
+  3. The mock's `vr_mock_hand_to` corrects from the hand's last known place, a frame or two old: at 300 to 800 frames a
+     second the hand went in bursts (13 to 2000 units/s for a 72 units/s sweep) and wandered 2.6 units either side.
+     The sweep now uses the mock's absolute placing (`vr_mock_hand_to_absolute`, set for the sweep and put back).
+  4. The sweep advanced one 72 Hz step a frame at most: on vrstart's uneven frames it took 1.28 s instead of 0.67 and
+     the wake had sprung back (push 0.04). It follows the clock now (six steps a frame at most).
+  5. The blades read beside the line were whichever texel 3 units off happened to be: the bend map's texels are 4
+     units, and on a spot off that grid (e1m3's, y -1262.7) one side's texel had its middle 4.7 units from the line, at
+     the edge of the hand's 5. Hidden until the hand kept to its line. The line now lies on a texel boundary. On e1m3
+     something solid also stops the hand 22 units short of the line's end: the blades beside the middle of the way it
+     really went are read, with a note.
+- **The one real fault: a hand's rustle could go missing.** `vr_grasssound.cpp` started a thing's stride again whenever
+  one frame's speed read under its slowest (a hand: 40 units/s). A frame's speed is the move between two poses over
+  that frame's time; the 72 units/s sweep read 15 to 390 units/s frame to frame in real time, and in 2 runs of 10 (then
+  4 of 5 with the steadier hand) the whole sweep made no sound. He could hear this as a slow sweep of a hand through
+  grass sometimes silent, mostly on a PC at uneven frame times. Now the speed is followed over 0.1 s
+  (`vr_grass_sound_slow_time`, a tunable; 0 = each frame's own reading) before it is held against the slowest speed,
+  and a rustle's loudness is from its stride's mean speed, not the last frame's reading. Two checks in
+  `vr_grass_sound_test`: a hand at 72 units/s read unevenly (14 and 101) rustles as one read evenly (3 and 3, the same
+  loudness); one at 30 units/s read unevenly (6 and 42) stays silent.
+- **The new check in the hand test**, for what he would see: "each frame of the sweep: the bend map written round the
+  hand the frame before, the clock never back, the bend map's centre still". Late = older than two frames and 30 ms,
+  read from the newest write within the hand's bend (the texel under the hand's very middle is as old as its leading
+  edge: 0.07 s at this speed, by design). Also printed each run: the sweep's frames and time, the hand's distance from
+  where it was asked, its speed frame to frame, the play space's yaw. The sweep's speed in the check's words was wrong
+  (108 units/s): it is 48 units in 2/3 s, 72.
+- **Not checked:** "two eyes a frame apart". The checks above are per frame (the map's writes, its centre, the clock),
+  not per eye, and nothing in the failing runs pointed at the eyes; a check of each eye's own uniforms was not written.
+  Whether the play space's turn on e2m3 is the same in every load was not followed further: with the look corrected it
+  no longer matters to the test. Seen on the way, not changed: with 4-unit texels and a 5-unit hand, the blades 3 to 5
+  units to one side of a hand's way bend or not by where the way lies on the texel grid (e1m3: 0.02 one side, 0.54 the
+  other, read at the nearest texel).
+- **Tests** (after merging origin/next 208ae4135d): in real time `vr_grass_hand_test e2m3 gate` 10 green of 10 (17/0
+  each) and `vr_grass_hand_test vrstart` 10 of 10 (16/0 each), the same in the two full rounds before the merge;
+  stepped e2m3 gate 17/0, vrstart 16/0, e1m3 14/0; `vr_grass_sound_test` 29/0, `vr_grass_test e1m3` 95/0,
+  `vr_grass_bodies_test` 9/0, `vr_grass_burn_test` 20/0, tunables_test 15/0 stages, relcheck passed.
+  `vr_grass_cut_test` 19/3, the three it failed on origin/next in grassvr's second round (not run again on the newest
+  origin/next).
+## vrbody s3: the holstered gear is drawn on the body, steady where a hand reaches (branch agent/vrbody, 2026-12-12)
+
+The coordinator's review of s2 (2227accb0e), from `review/vrbody/ramp30_next_s1_after.png`: the holstered shotgun hung
+in front of the hip. Which it was: the follow share, not the ramps' trunk give (`groundDrop` is in every trunk solve,
+the gear's too; standing still the steady spot is 0.00 units off the body's). s2 drew the gear at its steady spot
+always (the trunk with 0.25 of the motion), so walking, with the drawn hips moved by the motion's other share, the gun
+stood up to 3 units off them (5.2 at full sway). This supersedes the part 2 notes above where they say the gear is
+drawn off the hips and give that gap.
+
+- **Now** (`avatar::gearPoint`, vr_avatar.cpp): a headset body's gear point is on the body as drawn while no hand is
+  near; within 10 units of a drawn hand's palm it eases to its steady spot and is there from 5 (a holster's handle
+  zone is 3: `vr_holster_zone_handle_radius`). The drawn gear and the grabbed spot are the one point
+  (`Follower::operator()`: body::Carrier's holsters and pouches), so what is drawn is what is grabbed, and the spot a
+  hand reaches for holds still. The Follower solves both trunks for a headset (`now` the steady one, `onBody` the
+  drawn one).
+- **Other clients:** the same function with his share (`"hsway"` in his calibration) and his copy's drawn hands:
+  `Skeleton::pelvisSteady/chestSteady/gearHand` (pose) and vr_mpavatar.cpp where his holsters are placed. The hands are
+  the drawn hands' palms on both sides (`posed.palm`: a copy's state carries no hand positions).
+- **Grab proof** (`vr_bodylean_test`, the real carrier with a hand put at the hip holster's rest place, the place it
+  has with the body standing still under the head; success: the spot within the handle zone's 3 units of that hand;
+  starting, running, braking, strafing, a circle and their stops, 610 frames):
+
+  | | has it | spot from the rest place, mean / most |
+  |---|---|---|
+  | origin/next's motion (both sliders at 1 on this build: the same code path, no blend; not a build of next) | 328 of 610 (53.8%); running 38%, strafing 50%, on the circle 10% | 3.00 / 6.34 units |
+  | the defaults (0.5, 0.25) | 610 of 610 (100%) | 1.41 / 1.70 |
+  | sway 1, follow 0.25 | 610 of 610 (100%) | 1.56 / 2.10 |
+
+  (About 1.2 units of that is in every row at the stops too: the test's spot against the stance the feet stop in.)
+  With no hand near, the gear as drawn is 0.22 units off the drawn hips at the defaults (0.37 at 1 and 1: the gear's
+  solve is a frame ahead); the test fails over 1 unit, and at the defaults unless every frame's grab has it. The
+  mock's hands are never nearer than 18 units to the test's hip spot (its hands are by the chest holsters): the
+  pictures show the no-hand case at the hips. A real player's hanging hands may be within 10 units of his hip
+  holsters: his gear then stands part of the way to the steady spot (up to 3 units at the defaults) while he runs.
+  To judge in the headset; the two distances are `constexpr` in `gearPoint`.
+- **Moving two-client check** (`mp_test.py` `mp_holstersway`, new; `vr_mp_gearcheck <ent> 1` now also prints each
+  piece on the part that carries it, `mp_gearpart`): A and B in headsets, B at 1 and 1, B held in front of A; twice,
+  A's sliders at 1 and 1 (next's motion), then at 0.5 and 0.25: A steps and stops, stands, strafes left and right and
+  runs forth and back; B's copy of A's gear against A's own, on the carrying part. What it found on next's motion: A's
+  own hip gear is not rigid on his drawn hips: 2.0 to 7.7 cm from a copy's standing after a stop (by the stance the
+  feet stop in), 5.9 to 9.9 cm at most moving (five runs). At the defaults: 0.7 to 5.4 cm standing, 4.7 to 6.4 cm
+  moving. The check: at the defaults within 10 cm, that older span, standing and moving (a comparison with next's pass
+  flipped with the stance: left out). So the sliders add no gap between his gear and what the others see; where the
+  older one comes from (the own client's hip gear against its drawn pelvis after the legs' solve) was not looked into.
+- **A body without a calibration** (a bot, a player whose calibration has not arrived) keeps all of the motion and
+  its gear on the body: `Subject::motionVr` and `holsterSway` default to 1 (s2 had 0.5 and 0.25 there: bots swayed
+  by half).
+- **Pictures** (review/vrbody/): `ramp30_next_s1_after.png` (rows: next, s1, s2, now; slope and stairs: the gun on the
+  hip again), `lean_run_strafe_circle.png` (the defaults, running, strafing, on the circle), `menu_sway_rows.png` (the
+  two rows, VR Settings > Options - Player Appearance > Motion). The second row's help says what it now does.
+- **Failing the same on origin/next** (run there the same way, 1bf5d22616 and 5f1807efe6): `bodytrack_solve_test.sh`
+  0 of 240 frames (worst 3.45 units, the neck's top, frame 229: with both sliders at 1 too), `mp_debugviz` 8/1 (the
+  bot's disarm volumes 17.5 units off the weapon he draws), `mp_holstersync` 15/1 (B's copy at A 8.5 cm, limit 7).
+  `mp_bodysync` 28/2 or 29/1 (walljump, stomp: the leg's frame-by-frame bound; BACKLOG, not run on next).
+- **Run and passing:** the single-player holster and pouch scripts (swimpouch, pouchbody, pouch_slider, pouchcatch,
+  holsteritems, holsterammo, magchain_sway, flatholster), tests_for.py's others (vrarms, vrarms_migrate,
+  bodytrack_elbow, flat_feet, prone, lowceil, crawl), run_baseline's targeted cases (settings_page, judo, selfchecks,
+  xr_runtime, flash_grab), the body tests, relcheck, the menu path check.
+
+## revtest: the review of 12 December, points 8, 10, 11, 13, 14, 15 (branch agent/revtest, 2026-12-12)
+
+The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); each point's verdict is in that file.
+
+- **8, the Rig Studio past entity 255 (fixed).** The studio kept each humanoid's last pose in a table of 256 by entity
+  number. It now watches its one subject (`mt::watch`, `noted`). `vr_rigstudio_test_swing 300` fills the numbers under 300
+  first: 11/0 with the subject at 301; with the old limit put back it times out. `vr_meleeaudit_trail` (a debug drawing)
+  still keeps 256.
+- **10, the Quest's unused draw entries (prepared only).** The array holds 24 entries a brush slot and the merged draws
+  read the first 8 at most: at 1024 slots 64 KB of 96 are never read. `<kit>/scratch/revtest_point10.patch` uploads up to
+  the highest vertex command of the merge. It builds and draws on the PC with `-nobindless` (the Quest's path), seen
+  from e1m1's start only. To do on the headset: frame and GPU times A,B,B,A on a carved map, both eyes and a portal view
+  compared; apply it only if the gain is outside the noise.
+- **11, the strike's peak speed sampled again and again (left alone).** 16 swordsmen on the player (vrtesthall, ThinLTO,
+  399 frames, the PC busy with other builds): 7 samplings a frame on average, 16 at most, 0.43 us each: 3.1 us a frame,
+  6.9 at most. A cache with its invalidation is not worth that.
+- **13, the flood suite (the tests fixed, 14/0).**
+  - *Swimming* was fine. The wall is metal, and since blasts go by the material one blast's crater has a radius of 40, not
+    72: he does not fit. The test blasts twice, as its slime part did.
+  - *The stale shore:* a sliver of the wall under a unit thick really stands between the pool and the crater, so its foam
+    is right. The test now asks the carved world whether rock is left there. With the floods left out of the shore's
+    search on purpose, it fails.
+  - The water wall is in no protection zone since geomodprotect2: a flood meeting a zone's core is no longer tested here.
+- **14, the cross-platform hash scenario (fixed).** `xplat_hash_check.py` gives each log's own verdict (`xplat_scenario`:
+  each phase of the script reached, none failed) beside the hashes', and fails without it. 14/0 on two PC runs, hashes
+  equal.
+  - vrstart has 12 walls: `vr_geomodx_test find 12`. The sweep looked for walls again at each sphere when there were under
+    34, and ended early when its own crater left none: all 20 spheres are bored now.
+  - The relight's blast took its light's lamp with it, or fell in a protection zone: `vr_worldrelight_test find` passes
+    such walls over.
+  - `worldrelight_test.sh` had the same short sweep (17 of 40, never checked). It now asserts the sweeps, and bores two
+    more walls: 456 crater faces compared, 2 far darker than those beside them. 21/0.
+  - The archived Quest log (`review/questr29/results/xplat_quest_reference.txt`) is of the old script: capture it again.
+- **15, the checks that failed now and then.**
+  - *The drill's aim at the floor* (3.13 against 3): the hole's second sphere was measured while the aim still eased onto
+    the hole's bottom. How far it had come depends on the carve's time on the pool: 0.06 to 1.7 units as the spheres are
+    spaced. The test measures the spheres bored with the crosshair's point at rest (half a second): 1.93 at the floor, 2.63
+    at the wall, the same in 3 runs free and 3 with every core busy. The limit stays 3. The 3.13 itself was not seen again.
+  - *The shutdown over 20 s:* not seen in 12 runs of co-op and the carved entities (6 free, 6 with 20 busy workers): every
+    quit under 0.15 s. Each stage of a quit is now printed as it ends, not all at the end, and the harness names the last
+    one when it has to kill a game. The timeout stays.
+
+
+## revseat: two players' teleports, drills and a waiting shot kept apart (branch agent/revseat, 2026-12-12)
+
+Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failing check), then fixed; all four were true.
+
+- **Teleport aim between seats (2).** vr_teleport.cpp's aim, button and stick state was one for the machine, and every
+  seat's move runs `teleport::update`. With the headset player and the desk player: player 1's let-go landed where player
+  2 aimed, and player 2's let-go teleported player 1. The state is now the seat's (`seat::Part::Teleport`, `Gesture`);
+  the tests' forced landings act for seat 1 only.
+- **Remote teleports (3).** The server judged everyone by the host's `vr_teleport_enabled`. A player on Smooth + Teleport
+  joining a host with it off arrived at 200 units a second (his walk carried through), one on the bound button joining a
+  host on Smooth + Teleport was refused in a jump. `vr_teleport_enabled` is now a per-player preference (QVR_PREF, in
+  vr_prefs; the server asks `clientprefs::of`). `vr_teleport_range` is the host's rule (QVR_RULE): how far one can jump is
+  the game's, and the client then never aims further than the server takes. Net version 66.
+- **Drill loops (4).** vr_drillsound.cpp kept two voices for "your hands", stepped by each seat's view in turn under that
+  seat's entity: a drill put away beside another player's, or a player leaving, left its loops playing. One voice per
+  player and hand now (`voices`), each with its own clock. A seat's view drives its own player's, and any other player's
+  it draws that no view has driven this frame; one nobody drove last frame falls silent. With another local player, your
+  drill is heard by him as another player's (`vr_drillsnd_attn`).
+- **`vr_drill_sound_old` stays.** He has used the drill since the recorded sounds shipped but said nothing about them, so
+  the old set is kept for his A/B. It is the host's rule now: a host and client on different settings played the loops
+  twice or not at all.
+- **A waiting shot after a gun change (6).** A tap of fire during a procedural reload waits up to 0.25 s for the gun to
+  come back to its pose (`HeldShot`). Switching weapon in that time fired the new gun (a grenade from the launcher). The
+  shot now remembers its gun and is dropped with it. With the button still down the new gun fires, as holding fire over
+  any switch does. The swap and drop keys were right already: they wait for the shot. Two guns of the same kind are not
+  told apart (the shot goes from the second).
+- **Tests.** New `vr_seat_gesture_test` (seat_gesture_test.sh: mixed 14/10 before, 24/0 after; flat 8/2 before, 10/0
+  after; Debug menu), mp_test `mp_teleport_own` (7/2 with the host's setting judged, 9/0 after), flatprocreload_test's
+  `shot_change` and `shot_changeheld`.
+
+## textweaks: the Texture Tweaks window: any map texture's look baked in, and all its marks in one place (branch agent/textweaks, 2026-12-12)
+
+His request (VR test hall notes, 2026-12-12): the carve insides' brightness, saturation, contrast and relief for any
+texture he looks at, baked in so that it is free; out of the grass menu; a picture of the texture; copy and paste;
+related textures shown together and changed as a family; an ImGui window like the armour and rig studios'.
+
+- **The window** (`vr_texstudio [open|close|toggle|test|<texture>]`, Debug > Texture Tweaks; vr_texstudio_window.cpp).
+  It shows the texture under the crosshair until one is picked from the list or clicked in the view (Lock). The right
+  mouse button held turns the view, W A S D walk. The list: this map's textures or every known one, search by name,
+  pictures, Only Changed. For the texture: its picture and its relief map, its family, Look (Brightness, Contrast,
+  Saturation, Relief), Destruction, Grass and Moss, each value with its Reset. Copy and Paste by group; Edit the Whole
+  Family sends every change to its relatives (only the value changed); Undo and Redo (Ctrl+Z, Ctrl+Y). Each change is
+  written as it ends. Flat screen only, as the other studios: it refuses in a headset session.
+- **Families** (textweaks::stemOf): Same Set leaves out what follows the last `_` with a number, or the last number
+  (city2_1, city2_2); Same Word everything from the first digit (city2_1, city4_7). `+0`/`+a`, `*` and `{` do not count.
+  An animation's frames are one look.
+- **How it is baked** (vr_textweaks.cpp; iw/gl_texmgr_tweaks.c). A texture made while Mod_LoadTextures loads a map
+  texture is tagged with that texture's number; its upload applies the number's look: the colours before the mipmaps,
+  the relief to the normal map's slopes and heights. No shader, call or uniform knows of it, and a texture without a
+  look takes the upload it always took. The same two places serve replacement images, vid_restart and the Quest's
+  OpenGL ES; the disk caches hold what comes before the bake, so none goes stale.
+  - Live: the changed texture alone is uploaded again into its own storage (same GL name and bindless handle), the bound
+    path's array layer copied after it, at most 6 ms of it a frame.
+  - Fullbright texels and glow images take the brightness and the saturation, not the contrast (its offset would make
+    black glow).
+  - What the game colours from a texture's texels follows (transformOf, paletteOf): grass, rubble, door pieces and the
+    debris's floor match once a look is saved and baked (`settledGeneration`), not while it is dragged; the light
+    of lava, slime and teleporters on the models as a tint where the light grid is read (ambient::glowLooks; the grid
+    and its disk cache keep the liquids' own colours). The rubble and door pieces are models made at the map's load and kept for the session:
+    `remakeCopies` lets go of a changed texture's, and the next use makes them again (before this a look changed in play
+    never reached them).
+- **The file**: quakevr/data/texture_tweaks.txt (`vr_textweaks_file`), one line a texture, only what is set; `vr_textweak`
+  sets one from the console, `vr_textweaks_reload` reads it again. The marks keep their files and formats.
+- **No size.** A wall's texture is laid out by the map (its panels, doors, buttons and trims meet the edges they were
+  drawn for); another size would shift them all. The window says so.
+- **Carve insides** are not map textures: their look stays the Carve Look tunables'. Where a crater shows the wall's own
+  texture inside, the Carve Look works on top of the baked look.
+- **Gone**: Debug > Grass > Texture Marks, its ten row cvars (vr_grass_mark_kind/band/low/density/height,
+  vr_geomod_tex_material/size/resist/debris/weight) and vr_grass_mark_reset (`vr_grass_mark <texture> auto`).
+  vr_geomod_tex_reset now takes the texture's name. In the headset the marks can be set from the console only.
+- **Two old bugs of one kind, fixed** (Mod_LoadTextures, gl_model.c): a map texture keeps the file and the offset it is
+  read again from (vid_restart, a live look), and either could be wrong.
+  - Relit maps: the file was `loadmodel->name` (maps/e1m1.bsp) while the bytes came from the relit copy
+    (relit/<game>/maps/e1m1.bsp) whose lumps lie elsewhere. The file is now VR_ModelFile's, the one really read.
+  - Quake 64 maps: their texture header is longer (miptex64_t), and the offset was counted with the ordinary one: every
+    texture was read again a few bytes early. The texels' address is now worked out once and used for the copy, the
+    end-of-lump check and the offset.
+  - The check: vr_textweaks_test reads every texture of the map again from its recorded file and offset and compares the
+    bytes with those loaded ("sources"): e1m1 (relit) 80 of 80 right; a Quake 64 copy of our vrcalibration map
+    (tw2_q64.py makes it) had 16 of 16 wrong before the fix and none after.
+- **Tests**: vr_textweaks_test (the maths, the file, the families, the sources above, a texture of the map baked and put
+  back with its texels read from the GPU); vr_textweaks_reach_test (on vrstart: a look set, changed and reset reaches the
+  grass blades, the rubble, a door piece and the debris colour, and reset gives back exactly what was made first);
+  vr_texstudio test (the window by a mock mouse and keys: the list, the sliders, Undo, a wall clicked in the view, the
+  right button's look, W A S D, the Hanging Moss row, his moss file unchanged); vr_grass_marks_test and
+  geomodtex_test.sh turned to set the marks by name. Pictures and scripts: review/textweaks/.
+- **Nothing tweaked, against next 53454444f0** (tw2_cmp.sh: two runs of each build, 960x540, fixed frames; flames,
+  particles and foam dots off, as they differ from run to run in one build too). e1m1 and e1m1 with replacement textures
+  (qrp), four turned flat views and the headset's: 0 pixels differ, but for one pixel off by 1 in one of e1m1's two pairs;
+  one such pixel differs between two runs of the same build too. vrstart: 12 to 127 pixels off by 1 or 2 and one distant
+  patch (under 10 x 10 pixels, off by up to 131); next against itself gives 10 to 119 pixels and the same patch. What
+  moves there was not looked into.
+- **Cost** (Quest: next 1bf5d22616 against the branch's 53c3dc3ac7; PC: 2c01ad8142 against 528c895346; none, 12 and all 95 textures of e1m1 and vrstart tweaked; medians, the
+  spread of the launches in brackets). Within noise: no frame cost, with or without tweaks.
+  - Quest 3, dynres off, render scale 1, 4 launches each, mirrored (X N0 NS NA NA NS N0 X, twice). GPU timer, ms a frame:
+    e1m1 next 9.54 [0.23], none 9.53 [0.84], 12 9.85 [0.48], all 9.80 [0.31]; vrstart 21.90 [0.04], 22.06 [0.76],
+    22.07 [0.26], 21.65 [0.50]. Main thread, ms: e1m1 5.96, 5.91, 5.93, 5.90; vrstart 8.77, 8.83, 8.81, 8.78. Map load
+    from the command to the first frame, ms: e1m1 3954, 3991, 3982, 4005; vrstart 2578, 2596, 2620, 2610.
+  - e1m1's +0.26 ms GPU with all tweaked was measured again, one build, 4 launches each: none 9.25 [0.56], all 9.45
+    [0.74], all but the relief 8.84 [0.50]; VrApi's own GPU time 8.75, 8.70, 8.30. Noise.
+  - PC, mock headset, ThinLTO, real time, 4 launches each: GPU e1m1 0.713 next, 0.721 none, 0.713, 0.724 all; vrstart
+    1.390, 1.387, 1.389, 1.384. Main thread: vrstart 1.635, 1.639, 1.640, 1.634; e1m1 0.752 against 0.811 (none), so
+    measured again with 8 launches each: 0.778 against 0.793 [0.744 to 1.265 in one build].
+- **Found by the Quest runs and fixed: a tweaked liquid made one map load take 36.9 s** (vrstart; 2.4 s on the PC). Its
+  glow colour was part of the light grid's cache key, so each new look built the grid again, and the shipped cache missed.
+  Now the tint above; a look never seen loads vrstart with 144 ms of light grid on the Quest. The reach test checks the
+  tint, the reset to exactly 1 and the unchanged key (slime and teleporters on e1m1).
+- The glow's tint came after those runs and after the image compare; only e1m1's second Quest run has it (a40bd3cb6b).
+- worldrelight_test gave 18/1 once in 7 runs (2719af1073 merged; the failed check's name was not kept). With next
+  bfe050b4ee merged, interleaved: the branch 12 x 21/0, clean next 12 x 21/0, every light and piece hash the same in all
+  24. Only the relight's frame times vary: up to 2 frames over 0.5 ms in both builds, and the check fails at 3. So
+  likely a busy machine, not proven.
+- In the targeted batch (before that merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
+  agrunt 71 failed (the known one).
+- Not this branch's: `vr_model_light_grid_test` fails "walls block it" on e1m5 and e2m1, on next too, same numbers.
 ## vrmantle, second pass: out of a pool by the hands (single player and multiplayer), strokes at a wall, the fence across the way, review point 7 (branch agent/vrmantle, 2026-12-12)
 
 After the coordinator's list on 053c2d8d52. The first pass is the section "vrmantle" above.

@@ -165,6 +165,10 @@ enum class Part
     PouchWobble, // vr_pouchitems.cpp: the rounds' wobble springs in the seat's own ammo pouch
     PlayerGore,  // vr_playergore.cpp: the seat's own player's wounds' spots and drips, his capsules this frame
     WoundsSeat,  // vr_wounds.cpp: the blood thrown onto the seat's own player this frame, the gibs flying round him
+    Drill,       // vr_drill.cpp: the hands' bore latches and the view effects clock
+    DrillFx,     // vr_drillfx.cpp: the hands' grinding, shake and buzz
+    // revseat:
+    Teleport, // vr_teleport.cpp: the aim held, where it lands
     Count
 };
 
@@ -247,6 +251,8 @@ void deskFrame();     // (vr_seatplay.cpp) once a host frame: the desk seat join
 [[nodiscard]] int serverSlot(int s);         // (vr_seatplay.cpp) the server slot seat s's loopback has (-1: none)
 void              registerMixedCommands();   // (vr_seatmixed_test.cpp) vr_seat_mixed_test
 void              mixedTestFrame();          // its per-frame step (CL_SeatFrame's)
+void              registerGestureCommands(); // (vr_seatgesture_test.cpp) vr_seat_gesture_test (revseat)
+void              gestureTestFrame();        // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 void              registerBloodTest();       // (vr_seatblood_test.cpp) vr_seat_blood_test (sysseat)
 void              bloodTestFrame();          // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 void              registerSplitShadowTest(); // (vr_splitshadow_test.cpp) vr_split_shadow_test (splitshadow)

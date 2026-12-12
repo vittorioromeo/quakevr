@@ -100,6 +100,8 @@
 #include "vr_imgcache.hpp"
 #include "vr_modelkeep.hpp"
 #include "vr_imgprefetch.hpp"
+#include "vr_textweaks.hpp"
+#include "vr_texstudio.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -295,6 +297,7 @@
 #include "vr_magholster_test.hpp"
 #include "vr_handreach_test.hpp"
 #include "vr_amb_webs.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_savefx.hpp"
@@ -2418,11 +2421,12 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
     {"auto pump", autopump::prepare},
-    {"AD crossbow", adcrossbow::prepare},        // AD support: its next bolt's sound
-    {"Widowmaker", adweapons::prepare},          // AD support: its barrels' motor
-    {"slide sound", slidesound::prepare},        // flat-screen play's slide scrape (vr_slidesound.cpp)
-    {"drill sounds", drillsound::prepare},       // the drill's motor and grind layers (vr_drillsound.cpp)
-    {"swim sounds", flatswim::prepare},          // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
+    {"AD crossbow", adcrossbow::prepare},  // AD support: its next bolt's sound
+    {"Widowmaker", adweapons::prepare},    // AD support: its barrels' motor
+    {"slide sound", slidesound::prepare},  // flat-screen play's slide scrape (vr_slidesound.cpp)
+    {"burning growth", burnfx::prepare},   // burning grass, moss and cobwebs: their crackle and whoosh (vr_burnfx.cpp)
+    {"drill sounds", drillsound::prepare}, // the drill's motor and grind layers (vr_drillsound.cpp)
+    {"swim sounds", flatswim::prepare},    // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
     {"explosion debris", explosiondebris::prepare},
@@ -2648,6 +2652,7 @@ extern "C" void VR_Init()
     shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
     agarmor::init(); // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     armourdata::init(); // the armour's hand tweaks, quakevr/data/armour.txt (vr_armourdata.cpp): read; vr_armour_reload, _print
+    texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
     armourstudio::init(); // the Armour Studio (vr_armourstudio.cpp): vr_armourstudio, _close, _save, _undo, _reset_*; vr_armour_test
     restocktest::init(); // vr_restock_test: a map's supplies stay bounded (vr_restocktest.cpp)
     menupause::init();   // vr_menupause_test: the menu holds the player's animations (vr_menupause.cpp)
@@ -2732,6 +2737,7 @@ extern "C" void VR_Init()
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     carvesupport::registerCommands(); // (attachfall: torches and flames whose support a carve took: vr_carve_support, its test)
     geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    textweaks::registerCommands();       // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
     geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
     geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
@@ -2863,6 +2869,7 @@ extern "C" void VR_Init()
     ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
+    burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     server::init();
@@ -2939,6 +2946,7 @@ extern "C" void VR_Init()
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
     seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
+    seat::registerGestureCommands();  // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
     seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
     seat::registerJoinCommands();     // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);
@@ -3041,6 +3049,7 @@ extern "C" void VR_StopDownloads()
 extern "C" void VR_Shutdown()
 {
     waveeditor::shutdown();
+    texstudio::shutdown();          // (the Texture Tweaks window: likewise)
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
@@ -3241,10 +3250,12 @@ extern "C" void VR_BeginFrame()
                 flatplay::seatFrame();
             }
         }
-        ragtool::clientFrame();      // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
+        ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
+        texstudio::frame();     // vr_texstudio: the Texture Tweaks window (before the others: it closes when one opens)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
+        textweaks::frame();   // a map texture's look changed: its texels baked again (vr_textweaks.cpp)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)
@@ -3866,6 +3877,8 @@ extern "C" void VR_HostFrameEnd()
     qvr::handreach::testFrame();      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
     qvr::ambmoss::testFrame();        // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::savefx::testFrame();         // vr_savefx_test's steps (vr_savefx.cpp)
+    qvr::burnfx::frame();             // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
+    qvr::burnfx::testFrame();         // vr_burnfx_test's steps (vr_burnfx_test.cpp)
     qvr::mapinstall::poll();          // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame(); // vr_propose_defaults's review file, once the menu pages are built (a few frames)

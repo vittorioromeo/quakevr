@@ -31,6 +31,7 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_debris.hpp"
+#include "vr_textweaks.hpp"
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -508,7 +509,12 @@ mem::Scratch<DebrisScratch> debrisScratch{"debris"};
     {
         sum += paletteRgb(px[i]);
     }
-    const glm::vec3 lab = okLab(count ? sum / static_cast<float>(count) : glm::vec3{80.f});
+    glm::vec3 mean = count ? sum / static_cast<float>(count) : glm::vec3{80.f};
+    if (textweaks::Transform look; textweaks::transformOf(t, look)) // (the floor as it looks)
+    {
+        mean = textweaks::apply(look, mean / 255.f) * 255.f;
+    }
+    const glm::vec3 lab = okLab(mean);
     cache.textureLab.emplace(t, lab);
     return lab;
 }
@@ -1004,6 +1010,16 @@ void PlanKey::add(const void* data, za::SizeT bytes)
     }
 }
 
+glm::vec3 colourOf(const texture_s* t)
+{
+    return textureLab(t);
+}
+
+void forgetColours()
+{
+    cache.textureLab.clear();
+}
+
 void PlanKey::add(const char* s)
 {
     add(s, s ? ZA_STRLEN(s) + 1 : 0);
@@ -1054,6 +1070,7 @@ PlanKey planKey(const za::Vector<Obstacle>& obstacles)
             k.add(t ? static_cast<int>(t->width) : 0);
             k.add(t ? static_cast<int>(t->height) : 0);
         }
+        k.add(static_cast<int>(textweaks::settledGeneration())); // (their looks: the pieces' skins match them)
         k.add(map->numsurfaces);
         for (int i = 0; i < map->numsurfaces; i++)
         {

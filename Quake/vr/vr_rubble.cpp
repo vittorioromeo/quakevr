@@ -38,6 +38,7 @@
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_rubble.hpp"
+#include "vr_textweaks.hpp"
 
 namespace qvr::rubble
 {
@@ -244,11 +245,14 @@ constexpr int faceCorners[6][4] = {
     // The skin: the texture's own texels (its top-left corner when bigger).
     put(f, 0); // ALIAS_SKIN_SINGLE
     const byte* px = reinterpret_cast<const byte*>(tex + 1);
+    za::U8      look[256]; // (textweaks: the wall's look, in the palette's nearest colours)
+    const bool  tweaked = textweaks::paletteOf(tex, look);
     for (int y = 0; y < h; ++y)
     {
         for (int x = 0; x < w; ++x)
         {
-            f.pushBack(px[y * tex->width + x]);
+            const byte c = px[y * tex->width + x];
+            f.pushBack(tweaked ? look[c] : c);
         }
     }
     // The texture coordinates: each face a patch of the skin at a texel a unit (the block's 8 units: 8 texels).
@@ -569,9 +573,19 @@ bool colourOf(const char* texture, glm::vec3& out)
         }
     }
     out = n > 0 ? sum / (255.f * static_cast<float>(n)) : glm::vec3{0.5f};
+    if (textweaks::Transform t; textweaks::transformOf(tex, t)) // (the wall as it looks)
+    {
+        out = textweaks::apply(t, out);
+    }
     state.colourKeys.pushBack(key);
     state.colours.pushBack(out);
     return true;
+}
+
+void forgetColours()
+{
+    state.colourKeys.clear();
+    state.colours.clear();
 }
 
 void frame()
@@ -612,8 +626,7 @@ void prepare()
     clear();
     state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
     state.modelKeys.clear();
-    state.colourKeys.clear();
-    state.colours.clear();
+    forgetColours();
     // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
     // crater made it on the frame its rubble flew (0.3-1 ms each, but 50-620 ms frames seen on vrstart in the soak).
     // The textures a crater can take (vr_blastcarve.cpp pickTexture): not liquids or sky. Carving turned on later:
@@ -661,7 +674,13 @@ int thrownCount()
 
 bool isModel(const char* name)
 {
-    return name && ZA_STRNCMP(name, prefix, ZA_STRLEN(prefix)) == 0;
+    return textureOf(name) != nullptr;
+}
+
+const char* textureOf(const char* name)
+{
+    const za::SizeT n = ZA_STRLEN(prefix);
+    return name && ZA_STRNCMP(name, prefix, n) == 0 ? name + n : nullptr;
 }
 
 byte* derivedFile(const char* name, unsigned int* path_id)

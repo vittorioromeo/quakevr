@@ -34,6 +34,7 @@
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -88,10 +89,18 @@ struct Bore
 };
 Bore            bores[maxPlayers][2];     // seat-shared: the server's, per player and hand (0 main, 1 off)
 double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
-double          debrisTime     = -1.0;    // seat-shared: the client time of the last effects frame (drillfx)
 const qmodel_t* drillModel     = nullptr; // seat-shared: progs/v_drill.mdl, looked up once (the model table keeps it)
 Stats           counts;                   // seat-shared: the bores' and grinds' counts (vr_drill_test)
-double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands' drills were last seen boring (bitFree)
+struct DrillSeat
+{
+    double boreSeen[2]{-1e9, -1e9};
+    double debrisTime{-1.0};
+};
+
+[[nodiscard]] DrillSeat& local()
+{
+    return seat::part<DrillSeat>(seat::current(), seat::Part::Drill);
+}
 
 [[nodiscard]] bool metalAt(const glm::vec3& at, const glm::vec3& normal, char (&tex)[16])
 {
@@ -102,6 +111,8 @@ double boreSeen[2]{-1e9, -1e9}; // seat-shared: the client time the local hands'
     }
     return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
 }
+
+constexpr int flatRestFrames = 36; // (Stats: the crosshair's point at rest this many client frames, half a second)
 
 // One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and a sphere
 // carved round its tip when it may (blastcarve::bore).
@@ -180,13 +191,20 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     b.next = now + za::max(0.f, vr_drill_bore_interval.value);
     if (ok)
     {
-        b.hasLast            = true;
-        b.last               = centre;
-        counts.lastCentre[0] = centre.x;
-        counts.lastCentre[1] = centre.y;
-        counts.lastCentre[2] = centre.z;
-        counts.widest        = za::max(counts.widest, radius);
-        counts.deepest       = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
+        b.hasLast = true;
+        b.last    = centre;
+        // (the crosshair's point at rest: on a new one, his fresh hole's bottom, the aim still eases, and how far it
+        // has come by the next sphere is the carve's time on the pool: 0.1 to 1.7 units off at the floor, 3.1 once)
+        if (counts.measureFlatAim && flatplay::active() && counts.flatSteady > flatRestFrames)
+        {
+            glm::vec3 org, ray;
+            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, ray);
+            counts.rayAlong = glm::dot(centre - org, ray);
+            counts.rayOff   = glm::length((centre - org) - ray * counts.rayAlong);
+            counts.raySpheres++;
+        }
+        counts.widest  = za::max(counts.widest, radius);
+        counts.deepest = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
     }
     if (vr_debug_chainsaw.value)
     {
@@ -235,7 +253,8 @@ float bitFree(int hand, float handToTip)
     {
         return 0.f;
     }
-    const view::ViewEntity* ve = view::heldWeapon(hand);
+    auto&                   boreSeen = local().boreSeen;
+    const view::ViewEntity* ve       = view::heldWeapon(hand);
     if (!ve || !ve->ent.model || !modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
     {
         boreSeen[hand] = -1e9;
@@ -393,10 +412,11 @@ void measureArms()
 void viewFrame()
 {
     QVR_PROFILE("drill fx");
-    const double now = cl.time;
+    double&      debrisTime = local().debrisTime;
+    const double now        = cl.time;
     const float dt = debrisTime < 0.0 || now < debrisTime ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
     debrisTime = now;
-    if (flatplay::active() && dt > 0.f)
+    if (counts.measureFlatArms && flatplay::active() && dt > 0.f)
     {
         measureArms();
     }
@@ -409,7 +429,7 @@ void viewFrame()
         {
             (void)drillfx::grind(drillfx::Grinder{ve, flags, h, 0, h}, (flags & flagBore) != 0, dt);
             // drillflat (vr_drill_test flataim): flat play's drill against the crosshair, its other hand on its bar.
-            if (flatplay::active() && dt > 0.f)
+            if (counts.measureFlatAim && flatplay::active() && dt > 0.f)
             {
                 const glm::vec3 a = view::modelPoint(*ve, modelBitRoot), b = view::modelPoint(*ve, modelBitTip);
                 const glm::vec3 p   = flatsight::crosshairHit(hands::current(), geom::vec(cl.viewangles));
@@ -419,7 +439,7 @@ void viewFrame()
                 counts.flatPoint[0] = p.x;
                 counts.flatPoint[1] = p.y;
                 counts.flatPoint[2] = p.z;
-                if (counts.flatSteady > 36)
+                if (counts.flatSteady > flatRestFrames)
                 {
                     counts.flatFrames++;
                     const glm::vec3 off = (p - a) - way * glm::dot(p - a, way);
@@ -438,9 +458,10 @@ void viewFrame()
     }
     // The other players' drills (multiplayer): their copies' bits, their flags as the server sends them (his avatar's
     // guns' looks), so the sparks, dust and chips fly out of the holes they bore here too, and their bits heat.
-    for (int e = 1; e <= cl.maxclients && e <= maxPlayers; e++)
+    // Each seat runs its own hands. Only the first view drives the shared remote copies and debris.
+    for (int e = 1; seat::current().index == 0 && e <= cl.maxclients && e <= maxPlayers; e++)
     {
-        const mpavatar::Avatar* av = e != cl.viewentity ? mpavatar::of(e) : nullptr;
+        const mpavatar::Avatar* av = e != cl.viewentity && seat::localSeatOf(e) < 0 ? mpavatar::of(e) : nullptr;
         for (int h = 0; h < 2; h++)
         {
             const view::ViewEntity* ve    = av && av->valid ? mpavatar::drawnWeapon(e, h) : nullptr;

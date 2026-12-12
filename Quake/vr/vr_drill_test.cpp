@@ -60,6 +60,7 @@
 #include "vr_notectx.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -664,6 +665,14 @@ QVR_DEBUG_CMD void test_f()
             t.check(f.peakFlat == 0.f, name, "in a headset the view never shakes");
             t.check(f.haptics > 0, name, "the controllers buzzed");
         }
+        // A second idle seat must never inherit the first one's shake.
+        if (seat::inPlay() == 1 && seat::current().index == 0)
+        {
+            const seat::Scope other(seat::at(1));
+            glm::vec3         pos, angles;
+            drillfx::handShake(HAND_MAIN, 0.f, pos, angles);
+            t.check(pos == glm::vec3{0.f} && angles == glm::vec3{0.f}, name, "no shake in the other seat");
+        }
         const float cap = za::max(0.f, vr_drill_fx_cap.value);
         t.check(static_cast<float>(made) <= cap * secs + cap, name, "within the particle budget");
         t.verdict(name);
@@ -957,13 +966,15 @@ QVR_DEBUG_CMD void test_f()
         // drillflat: flat play's drill on the crosshair. `flataim reset`: the measure from here; `flataim look
         // <pitch>`: the view pitched (down positive); `flataim [carved] [units]`: since the reset the crosshair's point
         // never stood more than `units` (1.5) off the drawn bit's line, the other hand never left the bar since it
-        // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray.
+        // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray (that point at rest).
         Stats&      ds  = stats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         if (!strcmp(arg, "reset"))
         {
-            ds.flatFrames    = 0;
-            ds.flatOff       = 0.f;
+            ds.measureFlatAim = true;
+            ds.flatFrames     = 0;
+            ds.flatOff        = 0.f;
+            ds.raySpheres     = 0;
             ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
             t.check(true, name, "the measure reset");
         }
@@ -1007,27 +1018,24 @@ QVR_DEBUG_CMD void test_f()
             const bool  carved = !strcmp(arg, "carved");
             const int   at     = carved ? 3 : 2;
             const float tol    = Cmd_Argc() > at ? static_cast<float>(Q_atof(Cmd_Argv(at))) : 1.5f;
-            glm::vec3   org, dir;
-            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, dir);
-            const glm::vec3 c{ds.lastCentre[0], ds.lastCentre[1], ds.lastCentre[2]};
-            const float     off = glm::length((c - org) - dir * glm::dot(c - org, dir));
             Con_Printf(
                 "drill_flataim: %d frames, the crosshair's point %.2f units off the bit's line (the mean); the bar's "
-                "hand %s, off it %d frames; %d spheres, the last one's centre %.2f off the crosshair's ray, %.1f "
-                "along it\n",
+                "hand %s, off it %d frames; %d spheres, %d with that point at rest, the last of those %.2f off the "
+                "crosshair's ray, %.1f along it\n",
                 ds.flatFrames,
                 ds.flatOff,
                 ds.flatGripSeen ? "took it" : "never on it",
                 ds.flatGripLost,
                 ds.carves,
-                off,
-                glm::dot(c - org, dir));
+                ds.raySpheres,
+                ds.rayOff,
+                ds.rayAlong);
             t.check(flatplay::active() && ds.flatFrames > 0, name, "flat play's drill seen");
             t.check(ds.flatOff <= tol, name, "the bit's line on what the crosshair is on");
             t.check(ds.flatGripSeen && ds.flatGripLost == 0, name, "the other hand never left the bar");
             if (carved)
             {
-                t.check(ds.carves > 0 && off <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
+                t.check(ds.raySpheres > 0 && ds.rayOff <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
             }
         }
     }
@@ -1043,6 +1051,7 @@ QVR_DEBUG_CMD void test_f()
         { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : other; };
         if (!strcmp(arg, "reset"))
         {
+            ds.measureFlatArms = true;
             ds.armFrames = ds.armLost = ds.armOpen[0] = ds.armOpen[1] = 0;
             ds.armSkip                                                = static_cast<int>(num(3, 0.f));
             ds.armOn                                                  = false;
@@ -1055,10 +1064,11 @@ QVR_DEBUG_CMD void test_f()
         }
         if (!strcmp(arg, "sweep"))
         {
-            ds.sweepFrom   = num(3, 0.f);
-            ds.sweepTo     = num(4, 0.f);
-            ds.sweepFrames = static_cast<int>(num(5, 72.f));
-            ds.sweepAt     = 0;
+            ds.measureFlatArms = true;
+            ds.sweepFrom       = num(3, 0.f);
+            ds.sweepTo         = num(4, 0.f);
+            ds.sweepFrames     = static_cast<int>(num(5, 72.f));
+            ds.sweepAt         = 0;
             return;
         }
         const float n    = static_cast<float>(za::max(1, ds.armFrames));

@@ -85,6 +85,10 @@ done
 run shot_end "^fprl_test: shot_end done" "$BASE; $SG; +attack; wait50; -attack; wait30; $R; wait35; $TAP; echo fprl_test: shot_end done"
 run shot_hold "^fprl_test: shot_hold done" "$BASE; $SG; $FIRE6; $R; wait24; +attack; wait30; -attack; wait60; vr_flatprocreload_report; echo fprl_test: shot_hold done"
 run shot_forced "^fprl_test: shot_forced done" "$BASE; vr_flat_prl_shot_rush 1; vr_flat_prl_shot_wait 0.03; $SG; $FIRE6; $R; wait24; $TAP; echo fprl_test: shot_forced done"
+# revseat: the gun changed (the grenade launcher given into the same hand) while the tap's shot waits: dropped, the launcher
+# not fired; the button still down over the change: the launcher fires once, as holding fire over any switch does.
+run shot_change "^fprl_test: shot_change done" "$BASE; $SG; $FIRE6; $R; wait24; +attack; wait2; -attack; impulse 158; wait60; vr_flatprocreload_report; echo fprl_test: shot_change done"
+run shot_changeheld "^fprl_test: shot_changeheld done" "$BASE; $SG; $FIRE6; $R; wait24; +attack; wait2; impulse 158; wait40; -attack; wait30; vr_flatprocreload_report; echo fprl_test: shot_changeheld done"
 ;; esac
 
 case "$MODE" in matrix*|muzzle|shot) ;; *)

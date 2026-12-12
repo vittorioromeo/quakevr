@@ -5,6 +5,11 @@
 
 #include "../vr_tunable_type.hpp"
 
+// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
+#ifdef _MSC_VER
+#pragma detect_mismatch("qvr_tunables_table", "61f1d46f9f821530")
+#endif
+
 namespace qvr
 {
 
@@ -88,7 +93,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3732]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3737]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[14];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[79];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[80];

@@ -55,6 +55,30 @@ static void TexMgr_UploadBegin (gltexture_t *glt, GLint internalformat)
 
 	u->mode = glt->target == GL_TEXTURE_2D && sized ? 1 : 0;
 	u->gl = 0.0;
+	// textweaks: the same texels' shape again: into the storage it has (its handle, its filtering and whoever holds it
+	// stay). Any other (a compressed or an unsized one, another size): a new texture, as a reload's.
+	if (texmgr_inplace)
+	{
+		GLint have[3] = {0, 0, 0};
+		if (u->mode)
+			glGetTexParameteriv (GL_TEXTURE_2D, GL_TEXTURE_IMMUTABLE_FORMAT, &immutable);
+		if (immutable)
+		{
+			glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &have[0]);
+			glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &have[1]);
+			glGetTexLevelParameteriv (GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &have[2]);
+		}
+		if (immutable && have[0] == (GLint) glt->width && have[1] == (GLint) glt->height && (GLenum) have[2] == sized)
+		{
+			u->gl += Sys_DoubleTime () - t;
+			return;
+		}
+		texmgr_inplace = false;
+		immutable = 0;
+		GL_DeleteTexture (glt);
+		glGenTextures (1, &glt->texnum);
+		GL_Bind (GL_TEXTURE0, glt);
+	}
 	// A name met again (TEXPREF_OVERWRITE's reuse: the scrap, a changed CRC) already made immutable: a new one (re-
 	// specifying an immutable texture fails; ROUND26 "tqcheck"). Callers make its bindless handle after. Asked only once
 	// a texture was made immutable.

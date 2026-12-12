@@ -3873,6 +3873,7 @@ QVR_TUNABLE(vr_grass_sound_max, "4") // at most this many grass sounds at once (
 QVR_TUNABLE(vr_grass_sound_hand_vol, "0.1") // a hand's rustle at its full speed (times how much grass is there)
 QVR_TUNABLE(vr_grass_sound_hand_speed, "40") // units/s: a hand slower than this through the blades is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the blades for one rustle
+QVR_TUNABLE(vr_grass_sound_slow_time, "0.1") // s: a thing's speed through the grass is followed over this long before it is held against its slowest speed (grassflake: one frame reading slow, a hand's speed between two poses on an uneven frame, started the stride again and dropped the rustle); 0: each frame's own reading
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)
@@ -4017,6 +4018,10 @@ QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands 
 QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
 QVR_TUNABLE(vr_moss_budget, "1") // ms a frame the strands may take to grow round you as you move (the chunks nearest you at once)
 QVR_TUNABLE(vr_moss_chunk_max, "6000") // strands a 256-unit chunk holds at most
+QVR_TUNABLE(vr_burnfx_sound, "0.6") // burning grass, moss and cobwebs (vr_burnfx.cpp): their crackle and whoosh at a full fire, 0..1 (0 silent)
+QVR_TUNABLE(vr_burnfx_full, "15") // how much must burn for a full fire: burnt grass cells (8 units square; a moss strand half of one, a web ten); less: louder small fires
+QVR_TUNABLE(vr_burnfx_smoke, "1") // their thin smoke, times (0 none)
+QVR_TUNABLE(vr_burnfx_embers, "1") // their embers, times (0 none)
 
 // Graphics > Recording - Spectator Camera (specthird, his note vrtesthall_2026-12-05_02-56-57)
 QVR_TUNABLE(vr_spectator_third_probe, "8") // units: third person: the spectator camera keeps this far off walls (its sweep's ball)

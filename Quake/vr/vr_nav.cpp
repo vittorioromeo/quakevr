@@ -2911,8 +2911,16 @@ void refreshCarve()
         }
         return false;
     };
+    // Matching leading pairs already occur in both sets. For the tails keep checking against the
+    // whole opposite set, including that prefix, so duplicates and reordered saves behave as before.
+    za::SizeT common = 0;
+    while (common + 1 < now.size() && common + 1 < last.size() && now[common] == last[common] &&
+           now[common + 1] == last[common + 1])
+    {
+        common += 2;
+    }
     bool changed = false;
-    for (za::SizeT k = 0; k + 1 < now.size(); k += 2)
+    for (za::SizeT k = common; k + 1 < now.size(); k += 2)
     {
         if (!has(last, now[k], now[k + 1]))
         {
@@ -2921,7 +2929,7 @@ void refreshCarve()
             changed = true;
         }
     }
-    for (za::SizeT k = 0; k + 1 < last.size(); k += 2)
+    for (za::SizeT k = common; k + 1 < last.size(); k += 2)
     {
         if (!has(now, last[k], last[k + 1]))
         {

@@ -594,6 +594,15 @@ QVR_DEBUG_CMD void test_f()
                 const blastcarve::Outcome out = blastAt(ts.hit - ts.normal * (24.0 * i), ts.normal, 240.f);
                 t.check(out == blastcarve::Outcome::Queued, name, va("the wall blasted (%s)", blastcarve::outcomeName(out)));
             }
+            int zones = 0;
+            for (const geomod::ProtectZone& z : geomod::protectedZones())
+            {
+                zones += glm::all(glm::greaterThanEqual(ts.hit, z.lo)) && glm::all(glm::lessThanEqual(ts.hit, z.hi)) ? 1 : 0;
+            }
+            blastcarve::Plan plan;
+            Con_Printf("geomodwater: in %d protection zones, the crater's radius %.1f\n",
+                       zones,
+                       blastcarve::lastPlan(plan) ? plan.radius : 0.0);
             t.check(compiled(ts.hit - ts.normal * 8.0) == CONTENTS_SOLID && now(ts.hit - ts.normal * 8.0) != CONTENTS_SOLID,
                     name,
                     "the crater open in the wall");
@@ -910,14 +919,32 @@ QVR_DEBUG_CMD void test_f()
             ms.verts,
             ms.stOff,
             ms.shoreOnFloods,
-            ms.staleShore,
+            static_cast<int>(ms.stale.size()),
             held ? 1 : 0,
             wet,
             bare,
             c.belowEmpty);
         t.check(ms.current && ms.faces > 0, name, "the wave mesh holds the flood's surface");
         t.check(ms.stOff == 0, name, "its texture's coordinates the pool's own (its template's texinfo)");
-        t.check(ms.staleShore == 0, name, "no shore (foam) left where the wall was");
+        // (a flood's face a unit past the map's shore: the wall there is gone, or a sliver of it under a unit thick
+        // still stands between the pool and the crater, foam on both its sides)
+        int gone = 0;
+        for (const water::FloodMeshStats::Stale& f : ms.stale)
+        {
+            bool rock = false;
+            for (int i = 1; i < 20 && !rock; ++i)
+            {
+                const glm::vec3 q = glm::mix(f.mid, f.past, static_cast<float>(i) / 20.f) - glm::vec3{0.f, 0.f, 0.5f};
+                rock              = now(glm::dvec3{q}) == CONTENTS_SOLID;
+            }
+            gone += rock ? 0 : 1;
+            Con_Printf("geomodwater: the map's shore at (%.2f %.2f %.1f), a flood's face past it: %s\n",
+                       f.mid.x,
+                       f.mid.y,
+                       f.mid.z,
+                       rock ? "a sliver of the wall between" : "no wall there");
+        }
+        t.check(gone == 0, name, "no shore (foam) left where the wall was");
         t.check(ms.shoreOnFloods > 0, name, "a shore (foam) at the crater's walls");
         t.check(held, name, "the flood's models left out (drawn as the pool's liquid)");
         t.check((wet > 0 || ts.flush) && bare == 0,
