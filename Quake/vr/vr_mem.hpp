@@ -296,8 +296,10 @@ enum class ResetEvent
     ServerWorld, // the server's world gone (VR_OnClearMemory, VR_OnSpawnServerBeforeLoad: a map, a changelevel, a
                  // loaded game): what it kept by entity number would name another entity of the next world
     ClientState, // the client's state cleared (VR_OnClientClearState: CL_ParseServerInfo, and VR_OnClearMemory but on a
-                 // dedicated server): cl_entities and cl.time start over
-    Test,        // vr_resets test's own registrations alone (made and gone inside the test)
+                 // dedicated server: there once for each seat, in its scope): cl_entities and cl.time start over
+    // (VR_OnClearMemory runs both before Host_ClearMemory frees the old world, so a reset may read its models and
+    // edicts; at VR_OnSpawnServerBeforeLoad there is no world, sv and the current cl zeroed. Never run one in between.)
+    Test, // vr_resets test's own registrations alone (made and gone inside the test)
     Count,
 };
 

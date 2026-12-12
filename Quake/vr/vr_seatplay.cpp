@@ -912,6 +912,7 @@ extern "C" void CL_SeatFrame()
     menuPadTestFrame();   // splitmenu2
     syncTestFrame();      // splitsync
     localTestFrame();     // seatlocal
+    mapsTestFrame();      // splitcrash
     toolsyncTestFrame();  // toolsync2
     mixedTestFrame();     // mixedseats
     gestureTestFrame();   // revseat

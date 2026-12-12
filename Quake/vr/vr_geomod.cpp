@@ -127,7 +127,7 @@ void reset()
     state.worldCount = 0;
     state.owned.clear();
     ++state.version;
-    hull::setCarved(state.promoted, state.boxes); // (the collision's carve emptied too)
+    hull::clearCarved(); // (the collision's carve emptied too: it needs no world, which may be gone)
     cells::clear(cells::boxIndex());
     cellBoxes = 0;
     cells::changedAll();
@@ -2013,7 +2013,7 @@ void cancelStaged(bool removePieces)
             (void)brushes::remove(id);
         }
     }
-    g = Staged{}; // (the posted carve is dropped by the next setCarved)
+    g = Staged{}; // (the posted carve is dropped by the next setCarved or clearCarved)
 }
 
 void protectProbe(const glm::dvec3& p)

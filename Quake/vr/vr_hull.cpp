@@ -2417,6 +2417,28 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     carvedReused          = made->reused;
 }
 
+void clearCarved()
+{
+    brushlight::sync(); // (as setCarved)
+    joinCarved();
+    nextCarve = NextCarve{};
+    // (the index of the brushes it was made for stays: serverBrushes makes another world's when one is asked for)
+    for (int& first : carved.pieceFirst)
+    {
+        first = -1;
+    }
+    for (int& count : carved.pieceCount)
+    {
+        count = 0;
+    }
+    carved.pieces.planes.clear();
+    carved.pieces.brushes.clear();
+    carved.boxes.clear();
+    carved.blocks.clear();
+    carvedParts  = CarvedParts{};
+    carvedReused = 0;
+}
+
 int carvedPartsReused()
 {
     return carvedReused;

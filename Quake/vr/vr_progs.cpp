@@ -75,6 +75,7 @@
 #include "vr_runsetup.hpp"
 #include "vr_weaponstudio.hpp"
 #include "vr_scenario.hpp"
+#include "vr_seat.hpp"
 #include "vr_tips.hpp"
 #include "vr_melee_shared.h"
 
@@ -802,9 +803,21 @@ extern "C" void VR_OnClearMemory()
     // VR_OnClientClearState; the server's at VR_OnSpawnServerBeforeLoad).
     resetServerWorld();
     qvr::diskcache::setInPlay(false); // a load from here (the cache's misses aren't "in play" until it ends)
-    if (cls.state != ca_dedicated)
+    // Every seat's client (splitscreen), each in its own scope: the other seats' were reset after the free, reading the
+    // freed world through their cl.worldmodel (the crash of 2026-12-12 at a changelevel: ROUND28.md, "splitcrash").
+    // A seat that has had no world since the last clear has nothing of it to forget (an unused seat's client is made too).
+    const int current = CL_SeatIndex();
+    for (int s = 0; s < qvr::seat::maxSeats; ++s)
     {
-        VR_OnClientClearState();
+        if (!CL_SeatNetIfMade(s))
+        {
+            continue;
+        }
+        const qvr::seat::Scope in(qvr::seat::at(s));
+        if (cls.state != ca_dedicated && (s == current || cl.worldmodel || cl_entities))
+        {
+            VR_OnClientClearState();
+        }
     }
     // The map load's builds still on the pool (a load that failed half-way) finished first: they read the old world.
     joinWorldReaders();
