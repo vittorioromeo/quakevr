@@ -57,6 +57,7 @@
 #include "vr_notectx.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -608,6 +609,14 @@ QVR_DEBUG_CMD void test_f()
         {
             t.check(f.peakFlat == 0.f, name, "in a headset the view never shakes");
             t.check(f.haptics > 0, name, "the controllers buzzed");
+        }
+        // A second idle seat must never inherit the first one's shake.
+        if (seat::inPlay() == 1 && seat::current().index == 0)
+        {
+            const seat::Scope other(seat::at(1));
+            glm::vec3         pos, angles;
+            drillfx::handShake(HAND_MAIN, 0.f, pos, angles);
+            t.check(pos == glm::vec3{0.f} && angles == glm::vec3{0.f}, name, "no shake in the other seat");
         }
         const float cap = za::max(0.f, vr_drill_fx_cap.value);
         t.check(static_cast<float>(made) <= cap * secs + cap, name, "within the particle budget");
