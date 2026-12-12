@@ -902,11 +902,16 @@ float VR_AGPC_Want (float code)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_Want);
 	bool t0;
-	// if(code == WID_AXE || code == WID_SWORD || code == WID_CROWBAR) { return VR_AGK_MELEE; }
-	t0 = (code == 2.0f) || (code == 13.0f);
-	if (t0 || (code == 17.0f))
+	// (rigsplit: one-handed melee by weapon)
+	// if(code == WID_AXE) { return VR_AGK_AXE; }
+	if (code == 2.0f)
 	{
-		return 2.0f;
+		return 24.0f;
+	}
+	// if(code == WID_SWORD || code == WID_CROWBAR) { return VR_AGK_SWORD; }
+	if ((code == 13.0f) || (code == 17.0f))
+	{
+		return 23.0f;
 	}
 	// if(code == WID_MJOLNIR || code == WID_SUPERAXE) { return VR_AGK_MELEE2; }
 	if ((code == 3.0f) || (code == 18.0f))

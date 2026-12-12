@@ -636,13 +636,10 @@ glm::vec3 unchamber(int wc, const glm::vec3& held, const glm::vec3& c)
 
 void guard(int wc, glm::vec3& ready, glm::vec3& readyFw)
 {
+    // (rigsplit: the Guard sliders went, their share 1 as it shipped: the same float steps as with them, so every
+    // drawn pose is bit for bit the same)
     const Guard& g    = table.guard[clampClass(wc)];
-    const float  k    = za::clamp(byClass(wc,
-                                          vr_agrunt_tell_guard_sword.value,
-                                          vr_agrunt_tell_guard_axe.value,
-                                          vr_agrunt_tell_guard_hammer.value),
-                                  0.f,
-                                  1.f);
+    const float  k    = 1.f;
     ready             = ready + (g.at - ready) * k;
     const glm::vec3 f = readyFw + (glm::normalize(g.fw) - readyFw) * k;
     readyFw           = glm::length(f) > 0.001f ? glm::normalize(f) : readyFw;
@@ -1046,10 +1043,7 @@ void selftest_f()
            "the chamber drawn further back");
         glm::vec3 r{10.f, -7.f, 4.f}, rf = glm::normalize(glm::vec3{0.3f, 0.1f, 0.95f});
         guard(c, r, rf);
-        ck(glm::length(r - table.guard[c].at) < 0.01f ||
-               byClass(c, vr_agrunt_tell_guard_sword.value, vr_agrunt_tell_guard_axe.value, vr_agrunt_tell_guard_hammer.value) <
-                   1.f,
-           "the class's guard");
+        ck(glm::length(r - table.guard[c].at) < 0.01f, "the class's guard");
         // (the tip's estimated peak within its cap: the strike long enough)
         for (int k = 0; k < 4; k++)
         {

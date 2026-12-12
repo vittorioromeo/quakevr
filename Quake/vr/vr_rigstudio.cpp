@@ -1730,7 +1730,7 @@ void posekey_f()
         }
         else if (!ZA_STRCMP(w, "class"))
         {
-            st.pdClass = agpose::isClass(v) ? v : st.pdClass;
+            st.pdClass = agpose::isClass(v) ? agpose::heldClass(v) : st.pdClass; // (an old Melee: Sword)
         }
         else if (!ZA_STRCMP(w, "pose"))
         {

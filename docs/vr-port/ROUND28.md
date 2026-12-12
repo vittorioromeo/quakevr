@@ -7329,6 +7329,74 @@ changelevel, and all but one dead on arrival.
 - **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
   left, the fourth before the start (the places two right and two left are over the water).
 
+## rigsplit: Sword, Axe and Hammer apart; the guard in the Ready key (branch agent/rigsplit, 2026-12-13)
+
+Part s1 of brief_rigposes.md (his words: "what you place is what you get"). Reference: RIGSTUDIO.md, "Sword, Axe,
+Hammer".
+
+- **Three classes.** One-Handed Melee (pose class 2) is now Sword 23, Axe 24, Hammer 25 (`vr_agpose_shared.h`,
+  `agpose::Sword` ...): the class is the weapon's readable-swing class (`meleetell::weaponClass`, the one that already
+  picked its guard, swing keys and times), so pose, guard and swing agree. The game's class (`VR_AGK_Class`, both twins:
+  `vr_builtins_agpose.inc` agkClass, `game/vr_armedgrunt_pose.cpp`) returns 23 + that class for a melee weapon in one
+  hand. **Where each weapon goes** (held in one hand; held in two it is Two-Handed Melee as before, the chainsaw Saw,
+  the spear Pole Weapon):
+  - Sword (every blade that is not heavy): the knight's sword, the crowbar, the daggers, AD's light swords.
+  - Axe (heavy blades): the axe, AD's shadow axe; the super axe and the phantom's sword where a Weapon Hold is one hand.
+  - Hammer (heavy heads): Mjolnir, AD's hammer and mace, where a Weapon Hold is one hand.
+- **Nothing moved: the old keys read on.** Class 2 stays a key class no window lists. A code of Sword, Axe or Hammer
+  with no key of its own (no archived key, no shipped row in its kind's chain) reads the Melee code of the same kind,
+  pose and phase (`agpose::meleeOf`): the shipped rows, his archived keys (47 in his config of 2026-12-13), a
+  snapshot's or preset's, a kind that follows another's rows (the knights' own Melee rows before the grunt's), a
+  strike's in-between keys and times, the Pickup and Cast overrides and their "no override" marks, the Dazzle Shield
+  (one key for every one-handed melee class, as before), the IK stretch (`agpose::stretch`; a Melee row survives a
+  write). An edit makes that one key the class's own; Reset drops it (the Melee key again). No rows were copied.
+- **The guard is in the Ready key.** Before, a one-handed weapon stood at `meleetell::guard(class)` (the Swing Keys'
+  Guard, blended by three Guard sliders at 1) and the Melee class's Ready key was added to that: the key's numbers were
+  not the pose, and one key could not fit three guards. Now `agpose::get` (the studios' numbers, handles, copies, dumps)
+  gives a one-handed class's Ready key with the guard folded in (`agpose::guardFold`): Right Hand Place + the guard's
+  place from the plain ready place (QC VR_AGP_READY, by the kind's base fit scale), Right Hand Turn composed with the
+  turn from the plain ready blade to the guard's. All three classes are measured from that one plain place, so a Ready
+  key copied from one class to another is the same drawn hand and blade (test: 0.00 units, under 0.1 degrees; the
+  rounding of the keys). The game still lays the guard itself and adds the key: its read (`agpose::engineKey`: the
+  agposekey builtin, weapondrawnpose 11-18, the Live mode's sums) takes the guard off a key of the class's own, and
+  hands an unedited class the Melee key untouched, bit for bit. So the swings start and end at the edited Ready as
+  they did at the old one (the Ready key is added through the whole swing, as always), and their arcs, tells, parries
+  and the audit are where they were.
+- **The sliders went**: Guard: Sword / Axe / Hammer (`vr_agrunt_tell_guard_*`, Debug > Tunables; 1 as shipped, not in
+  his config). `meleetell::guard` keeps the same float steps with the share 1.
+- **Proof that every drawn pose is the same** (his config's vr_agrunt_poses, _grips, _ik_stretch, a copy;
+  `sv_random_seed 1`, fixed frames):
+  - `vr_agrunt_pose_split_test` (new; Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test): for 6 kinds x
+    Sword, Axe, Hammer x every pose x every phase (2700 codes, 444 with a key) the key the game adds, the keys' times and
+    blends, the overrides, the poses listed and the IK stretch equal One-Handed Melee's, float for float (the Melee
+    code's lookup is the old one, untouched). Then the edits, per kind: a Ready kept as it reads makes no key; the off
+    hand moved 1 unit leaves the right hand and blade within the keys' rounding and the other two classes and the old
+    key untouched; Sword's Ready copied to Hammer is the same hand and blade; Reset is the old floats; an old Melee
+    key still moves all three, an Axe key of its own only the Axe. 49/0 with his keys, 49/0 with the shipped ones.
+  - Before and after, two builds: test 282's pose digest (`agposerec`: every answer of the pose builtin over a grunt
+    with a shotgun, an axe, a launcher, a nailgun through idle, hunt, blows, pain, pickup, death) `124ea6a28d7e445a`
+    both; the knight's sword swings (`vr_meleeaudit_log`, scene meleeaudit_knight, 864 frames of hand and tip): the
+    same lines. (Without `sv_random_seed 1` neither run repeats, same build or not.)
+- **Both studios.** The flat Rig Studio's Class picker, steps, scans, Compare grid and Problems rows list Sword, Axe,
+  Hammer (`agpose::classOrder`, 15 classes; `classWeapons`: the sword and the crowbar, the axe and the shadow axe,
+  Mjolnir and AD's hammer and mace; a kind that holds none of a class one-handed is skipped as before); an old
+  `class 2` argument gives Sword. The VR Pose Studio takes its class from the subject, so it shows the three too. The
+  IK stretch page (Gameplay) has a row per class. The Swing Keys window still has its Guard dot (see Open).
+- **Open / his call.**
+  1. *Two-Handed Melee and Two Melee Weapons keep the layer*: one class each, standing on the guard of the weapon held
+     (Two Melee always the sword's). Their Ready key is still added to it. Folding it needs Two-Handed Sword / Axe /
+     Hammer classes too (and one fold for Two Melee): not done, the brief named the one-handed class.
+  2. *The Swing Keys' Guard dot* still moves the Ready pose of a class that has no Ready key of its own (as before);
+     once the class has one, the pose stays and the Guard only shifts the swing against it. The clean end would be to
+     drop the Guard dot for one-handed classes once every kind has its own Ready keys.
+  3. *The crowbar is a Sword, the phantom's sword an Axe* (the readable swing's rule: light blade / heavy blade).
+     Moving a weapon to another class would also change its swing timing unless the two are separated.
+- **Tests:** agpose_split 49/0 (his keys and shipped); rigstudio_classes 90/0 (his keys too); rigstudio swing 11/0,
+  qol 27/0, autofix 17/0, posekeys 14/0; vr_agrunt_test 83 (pose categories) 63/0 after its expectations (axe 24,
+  sword and crowbar 23); meleetell_test.sh (selftest, keys, the knight's swings graded, unarmedtell); the pose parity
+  source check (the build); `vr_menu_path_check`: 0 missing; run_baseline --targeted: 161 pass; failing before the
+  split too, on the saved old exe or in other trees' runs: agrunt 78 (dirparry), 84 (shove's length), 276
+  (humscheme), agarmor 5.
 ## vrfeel s1: "baby steps" in VR were the legs fitted to a look down, not the sway's share (branch agent/vrfeel, 2026-12-13)
 
 His VR note start_2026-12-12_23-24-21: "the player barely raises their feet and their knees ... It looks like baby

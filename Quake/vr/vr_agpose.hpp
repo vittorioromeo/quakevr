@@ -40,9 +40,12 @@ inline constexpr int      numRowKinds = 4;     // (the kinds that are their own 
 // unused; 10..16 never a class: a code whose class digits are 10..16 is an old-format enforcer key (codeFromOld).
 enum Class : int
 {
-    Fists    = VR_AGK_FISTS,
-    Gun      = VR_AGK_GUN,   // a rifle: one long gun (the shotguns, the nailguns, the laser rifle, the plasma guns ...)
-    Melee    = VR_AGK_MELEE, // a one-handed melee weapon
+    Fists = VR_AGK_FISTS,
+    Gun   = VR_AGK_GUN, // a rifle: one long gun (the shotguns, the nailguns, the laser rifle, the plasma guns ...)
+    // One-handed melee before the split (rigsplit, 2026-12-13; ROUND28 "rigsplit"): a key class still (shipped rows,
+    // archived keys, snapshots: each read on by Sword, Axe and Hammer where the class has no key of its own:
+    // meleeOf), no longer a class a humanoid holds or a window lists.
+    Melee    = VR_AGK_MELEE,
     Melee2   = VR_AGK_MELEE2,   // a two-handed one (the left hand on its second grip)
     Saw      = VR_AGK_SAW,      // a chainsaw
     TwoMelee = VR_AGK_TWOMELEE, // a melee weapon in each hand
@@ -55,12 +58,43 @@ enum Class : int
     // A pole weapon (2026-11-25, agent/agspearpose; archive/ROUND26.md, "agspearpose"): the spear (any slot with Other Hand
     // Anywhere 3: QC VR_AGP_Pole), both hands on its shaft, its head at the target, thrust. Its keys lie on QC's pole pose
     // (VR_AGP_Melee: VR_AGP_POLE_READY ...); none ship, so it starts as spearfix posed it. Its strike the Thrust (Overhead's number).
-    Pole       = VR_AGK_POLE,
+    Pole = VR_AGK_POLE,
+    // One-handed melee by weapon (rigsplit): the readable swing's classes (meleetell::weaponClass: Sword + it). Each
+    // starts as the Melee keys (meleeOf); a key of its own is the pose as it is drawn: its Ready (Aim) key holds the
+    // class's guard (meleetell::guard) too, see guardFold.
+    Sword      = VR_AGK_SWORD,      // a light blade: the swords, the crowbar, the daggers
+    Axe        = VR_AGK_AXE,        // a heavy blade: the axes
+    Hammer     = VR_AGK_HAMMER,     // a heavy head: Mjolnir, AD's hammer and mace
     NumClasses = VR_AGK_NUM_CLASSES // (the numbers' bound: isClass says which are classes)
 };
 [[nodiscard]] constexpr bool isClass(int klass)
 {
-    return (klass >= Fists && klass <= TwoGuns) || (klass >= Pistol && klass <= Widowmaker) || klass == Pole;
+    return (klass >= Fists && klass <= TwoGuns) || (klass >= Pistol && klass <= Widowmaker) || klass == Pole ||
+           (klass >= Sword && klass <= Hammer);
+}
+// One-handed melee by weapon (Sword, Axe, Hammer), its readable swing's class (meleetell's: 0 sword, 1 axe, 2 hammer)
+// and the class of one.
+[[nodiscard]] constexpr bool isOneHanded(int klass)
+{
+    return klass >= Sword && klass <= Hammer;
+}
+[[nodiscard]] constexpr int tellClassOf(int klass)
+{
+    return klass - Sword;
+}
+[[nodiscard]] constexpr int oneHandedClass(int tellClass)
+{
+    return Sword + (tellClass < 0 ? 0 : tellClass > 2 ? 2 : tellClass);
+}
+// A class a humanoid holds and the windows list (every class but Melee, whose keys Sword, Axe and Hammer read).
+[[nodiscard]] constexpr bool isHeldClass(int klass)
+{
+    return isClass(klass) && klass != Melee;
+}
+// The class the windows show for `klass` (an old Melee: Sword).
+[[nodiscard]] constexpr int heldClass(int klass)
+{
+    return klass == Melee ? Sword : klass;
 }
 // A single gun's class (the categories, Gun first).
 [[nodiscard]] constexpr bool isGunCategory(int klass)
@@ -77,8 +111,8 @@ inline constexpr int gunCategories[]  = {Gun, Pistol, Launcher, Sprayer, LaserCa
 inline constexpr int numGunCategories = 6;
 // The classes in the windows' order (the guns, the melee weapons, the fists).
 inline constexpr int classOrder[] =
-    {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker, TwoGuns, Melee, Melee2, Pole, Saw, TwoMelee, Fists};
-inline constexpr int numClassOrder = 13;
+    {Gun, Pistol, Launcher, Sprayer, LaserCannon, Widowmaker, TwoGuns, Sword, Axe, Hammer, Melee2, Pole, Saw, TwoMelee, Fists};
+inline constexpr int numClassOrder = 15;
 
 // The poses (QC VR_AGK_*: both from vr_agpose_shared.h); a strike's keys are its phases, a stance's phase 0 only.
 enum Pose : int
@@ -153,11 +187,12 @@ inline constexpr int   DazzleExtra       = GripPos;
 inline constexpr float dazzleStretchMost = 0.5f; // (the shield's extra IK stretch's most; the sum at most stretchMost)
 // The class whose Dazzle Shield key class `klass` uses (dazzle6's gun classes: the classes held alike share one): the
 // rifle, the pistol, the heavy guns (the launcher's: launchers, sprayers, the laser cannon, the Widowmaker), a melee
-// weapon in one hand (Melee's: Melee, Melee2, Saw, Pole), the fists, two guns, two melee weapons.
+// weapon in one hand (Melee's: Sword, Axe, Hammer, Melee2, Saw, Pole), the fists, two guns, two melee weapons.
 [[nodiscard]] constexpr int dazzleClass(int klass)
 {
     return klass == VR_AGK_SPRAYER || klass == VR_AGK_LASERCANNON || klass == VR_AGK_WIDOWMAKER ? VR_AGK_LAUNCHER
-           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE
+           : klass == VR_AGK_MELEE2 || klass == VR_AGK_SAW || klass == VR_AGK_POLE ||
+                   (klass >= VR_AGK_SWORD && klass <= VR_AGK_HAMMER)
                ? VR_AGK_MELEE
                : klass;
 }
@@ -215,6 +250,13 @@ inline constexpr int        kindStride = VR_AGK_KIND;
 [[nodiscard]] constexpr int codeFromOld(int c)
 {
     return c >= 10000 && c < kindStride && classOf(c) >= 10 && classOf(c) <= 16 ? (c / 10000) * kindStride + c % 10000 : c;
+}
+
+// The Melee code (the same kind, pose and phase) a one-handed class's code reads where the class has no key of its
+// own; -1 for any other class's.
+[[nodiscard]] constexpr int meleeOf(int c)
+{
+    return c >= 0 && isOneHanded(classOf(c)) ? code(kindOf(c), Melee, poseOf(c), phaseOf(c)) : -1;
 }
 
 [[nodiscard]] constexpr bool isStrike(int pose)
@@ -371,9 +413,30 @@ void removeOverride(int kind, int klass, int pose);
 // (unsharead2: a change of the knight's rows moves neither).
 [[nodiscard]] int shippedBorrowed(int kind);
 
-// Key `code` now (the studio's preview, else the archived change, else the shipped key); false: none (all zero).
-bool              get(int code, Key& out);
-[[nodiscard]] Key value(int code);
+// Key `code` now (the studio's preview, else the archived change, else the shipped key); false: none (all zero). A
+// one-handed class (Sword, Axe, Hammer) with no key of its own for `code`: the Melee key as it is now (meleeOf), its
+// Ready key with the class's guard folded in (guardFold): the pose as it is drawn, as a key of its own says it.
+bool get(int code, Key& out);
+// Key `code` as the game adds it to its procedural pose (the pose builtins' agposekey): get()'s, but a one-handed
+// class's Ready key without its guard (the game lays the guard itself: VR_AGP_Melee, meleetell::guard). A class with
+// no key of its own: the Melee key, bit for bit as before the split.
+bool engineKey(int code, Key& out);
+// The guard in a one-handed class's Ready key (rigsplit; its Aim, phase 0). The game's ready pose is the guard
+// (meleetell::guard: its place fitted to the kind, its blade's frame) with the old Melee key laid on it (the place
+// added, the turn applied to the blade). guardFold makes that one key on the plain ready place (QC VR_AGP_READY,
+// its blade VR_AGP_READY_FW), which the three classes share: RPos + the guard's place from the ready place, RTurn
+// composed with the turn from the ready blade to the guard's. guardUnfold takes it off again (engineKey). One
+// class's Ready key copied to another is then the same drawn pose.
+[[nodiscard]] constexpr bool hasGuardFold(int code)
+{
+    return code >= 0 && isOneHanded(classOf(code)) && poseOf(code) == Aim && phaseOf(code) == 0;
+}
+void guardFold(int code, Key& k);
+void guardUnfold(int code, Key& k);
+// Whether one-handed class code `code` has a key of its own (an archived key, a shipped row of its kind's chain);
+// false: it reads the Melee key.
+[[nodiscard]] bool hasOwnKey(int code);
+[[nodiscard]] Key  value(int code);
 // Key `code` as shipped (the archived change and the preview left out; rigqol: the Rig Studio's ghost).
 [[nodiscard]] Key shippedValue(int code);
 
