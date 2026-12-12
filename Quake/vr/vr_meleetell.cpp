@@ -35,7 +35,8 @@ constexpr Guard missingGuard{{9.f, -6.f, 1.f}, {0.8f, 0.25f, 0.55f}};
 // clang-format on
 
 constexpr glm::vec3 shoulderR{0.f, -9.7f, 12.f}; // VR_AGP_SHOULDER_R
-constexpr float     unitM = 0.0381f;             // metres a unit
+constexpr float     unitM     = 0.0381f;         // metres a unit
+constexpr int       numSkills = 4;               // Easy, Normal, Hard, Nightmare
 
 [[nodiscard]] int clampClass(int wc)
 {
@@ -110,14 +111,10 @@ float  quickBy    = 1.f;  // seat-shared: ... every phase multiplier times this
            mul(PhaseHold);
 }
 
-[[nodiscard]] float skillScale()
+[[nodiscard]] float bySkill(const Tunable& easy, const Tunable& normal, const Tunable& hard, const Tunable& nightmare)
 {
-    const int   s    = za::clamp(static_cast<int>(skill.value + 0.5f), 0, 3);
-    const float k[4] = {vr_agrunt_tell_skill_easy.value,
-                        vr_agrunt_tell_skill_normal.value,
-                        vr_agrunt_tell_skill_hard.value,
-                        vr_agrunt_tell_skill_nightmare.value};
-    return za::clamp(k[s], 0.1f, 5.f);
+    const Tunable* t[numSkills] = {&easy, &normal, &hard, &nightmare};
+    return za::clamp(t[za::clamp(static_cast<int>(skill.value + 0.5f), 0, numSkills - 1)]->value, 0.1f, 5.f);
 }
 
 [[nodiscard]] constexpr float smooth(float t) // VR_Smooth
@@ -244,6 +241,28 @@ void quicken(float k)
 float blowShare()
 {
     return blowShareValue;
+}
+
+float skillWindup()
+{
+    return bySkill(vr_agrunt_tell_skill_easy,
+                   vr_agrunt_tell_skill_normal,
+                   vr_agrunt_tell_skill_hard,
+                   vr_agrunt_tell_skill_nightmare);
+}
+
+float skillRecover()
+{
+    return bySkill(vr_agrunt_tell_skill_recover_easy,
+                   vr_agrunt_tell_skill_recover_normal,
+                   vr_agrunt_tell_skill_recover_hard,
+                   vr_agrunt_tell_skill_recover_nightmare);
+}
+
+void skillTimes(float& tw, float& tr)
+{
+    tw = tw * skillWindup();
+    tr = tr * skillRecover();
 }
 
 void note(const edict_t* g, int wc, const glm::vec3& fitScale, const glm::vec3& fitShift, float dz, const glm::vec3& hand)
@@ -527,10 +546,11 @@ int weaponClass(bool heavy, float wid, float swordKind)
 
 void swingTimes(int wc, float kind, float& tw, float& ts, float& tr)
 {
-    tw = (windup(wc) + hold(wc)) * skillScale();
+    tw = windup(wc) + hold(wc);
     // (equal multipliers: the strike scaled as one, exactly; else its two parts each by its own)
     ts = strikeBase(wc, kind) * splitScale(blowShareValue, mul(PhaseStrike), mul(PhaseFollow));
     tr = tr * mul(PhaseRecover);
+    skillTimes(tw, tr);
 }
 
 float windFrac(float s, float tw, int wc)
@@ -563,6 +583,7 @@ void punchTimes(float& tw, float& ts, float& tr)
     tw = tw * unarmedMul(UnarmedWindup);
     ts = ts * splitScale(punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow));
     tr = tr * unarmedMul(UnarmedRecover);
+    skillTimes(tw, tr);
 }
 
 void shoveTimes(float& tw, float& ts, float& th, float& tr)
@@ -571,6 +592,7 @@ void shoveTimes(float& tw, float& ts, float& th, float& tr)
     ts = ts * unarmedMul(UnarmedStrike);
     th = th * unarmedMul(UnarmedFollow);
     tr = tr * unarmedMul(UnarmedRecover);
+    skillTimes(tw, tr);
 }
 
 float punchFrac(float x)
@@ -586,7 +608,7 @@ float punchTime(float progress)
 float punchStride(bool striking)
 {
     return 1.f / (striking ? splitScale(punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow))
-                           : unarmedMul(UnarmedWindup));
+                           : unarmedMul(UnarmedWindup) * skillWindup());
 }
 
 glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c)
@@ -822,9 +844,79 @@ void unarmedSelftest(Check& ck)
     }
 }
 
+// vr_meleetell_selftest's difficulty part (meleeskill), the phase multipliers as tuned: on each difficulty every
+// attack's wind-up (its hold in it) and recovery times its two scales, its strike and follow-through the same bit for
+// bit, a puncher's step in as far in all. (The x1 parts above: at scale 1 the times are the tuned ones exactly.) Prints
+// every attack's tell in seconds on each difficulty: its wind-up with its hold, and its blow.
+void skillSelftest(Check& ck)
+{
+    constexpr const char* skillNames[numSkills] = {"Easy", "Normal", "Hard", "Nightmare"};
+    constexpr int         numAttacks            = numClasses + 4;
+    constexpr const char* attackNames[numAttacks] = {"sword", "axe", "hammer", "jab", "cross", "hook/uppercut", "shove"};
+    struct Times
+    {
+        float tw{0.f}, ts{0.f}, th{0.f}, tr{0.f}, blow{0.f};
+    };
+    const auto timesOf = [](int a)
+    {
+        Times t;
+        if (a < numClasses)
+        {
+            t.tr = a == classSword ? 0.3f : 0.36f; // (VR_AGP_Times: its weight's recovery)
+            swingTimes(a, 1.f, t.tw, t.ts, t.tr);
+            t.blow = t.tw + strikeTime(blowShare()) * t.ts;
+            return t;
+        }
+        const int k = a - numClasses;
+        if (k == 3) // (VR_AGP_SHOVE_*)
+        {
+            t.tw = 0.18f, t.ts = 0.12f, t.th = 0.1f, t.tr = 0.16f;
+            shoveTimes(t.tw, t.ts, t.th, t.tr);
+            t.blow = t.tw + t.ts;
+            return t;
+        }
+        t.tw = k == 0 ? 0.08f : k == 1 ? 0.12f : 0.14f; // (VR_AGP_Times' punches)
+        t.ts = k == 0 ? 0.1f : k == 1 ? 0.11f : 0.13f;
+        t.tr = k == 0 ? 0.18f : 0.24f;
+        punchTimes(t.tw, t.ts, t.tr);
+        t.blow = t.tw + punchTime(punchBlow) * t.ts;
+        return t;
+    };
+    Cvar_SetValueQuick(&skill, 1.f);
+    const float wNormal = skillWindup(), rNormal = skillRecover();
+    Times       normal[numAttacks];
+    for (int a = 0; a < numAttacks; a++)
+    {
+        normal[a] = timesOf(a);
+    }
+    const float stride = punchStride(false), strideStrike = punchStride(true);
+    for (int s = 0; s < numSkills; s++)
+    {
+        Cvar_SetValueQuick(&skill, static_cast<float>(s));
+        const float w = skillWindup() / wNormal, r = skillRecover() / rNormal;
+        for (int a = 0; a < numAttacks; a++)
+        {
+            const Times &n = normal[a], t = timesOf(a);
+            ck(near(t.tw, n.tw * w) && near(t.tr, n.tr * r) && t.ts == n.ts && t.th == n.th &&
+                   (s != 1 || (t.tw == n.tw && t.tr == n.tr)) && near(t.blow - t.tw, n.blow - n.tw),
+               va("%s, %s: its wind-up and recovery by the difficulty, its strike and follow-through the same",
+                  skillNames[s],
+                  attackNames[a]));
+            Con_Printf("meleetell_tell: %-9s %-13s wind-up and hold %.3f s, blow at %.3f s, recovery %.3f s, whole %.3f s\n",
+                       skillNames[s],
+                       attackNames[a],
+                       t.tw,
+                       t.blow,
+                       t.tr,
+                       t.tw + t.ts + t.th + t.tr);
+        }
+        ck(near(punchStride(false) * w, stride) && punchStride(true) == strideStrike, "a puncher's step in as far in all");
+    }
+}
+
 // vr_meleetell_selftest: the times, the phase multipliers (1: the tuned swing exactly; each at 0.5 and 2 its own phase
 // alone that much longer, the blow moved with it, clamped to 0.25..4), the hold, the chamber, the guards, the stance,
-// the step and the difficulty as tuned; then the unarmed attacks' (unarmedSelftest).
+// the step as tuned; then the unarmed attacks' (unarmedSelftest) and the difficulty's (skillSelftest).
 void selftest_f()
 {
     Check          ck;
@@ -841,6 +933,9 @@ void selftest_f()
         setTun(*muls[p], 1.f);
     }
     Cvar_SetValueQuick(&skill, 1.f);
+    const float wasNormal[2] = {vr_agrunt_tell_skill_normal.value, vr_agrunt_tell_skill_recover_normal.value};
+    setTun(vr_agrunt_tell_skill_normal, 1.f);
+    setTun(vr_agrunt_tell_skill_recover_normal, 1.f);
     constexpr const char* phaseNames[NumPhaseMuls] = {"wind-up", "hold", "strike", "follow-through", "recovery"};
 
     // The multipliers at 1: the tuned swing exactly (the times as their tunables give them, the progress unscaled)
@@ -858,7 +953,7 @@ void selftest_f()
         {
             float tw = 0.f, ts = 0.f, tr = 0.3f;
             swingTimes(c, static_cast<float>(k), tw, ts, tr);
-            ck(tw == (rawW + rawH) * skillScale() && ts == strikeBase(c, static_cast<float>(k)) && tr == 0.3f,
+            ck(tw == rawW + rawH && ts == strikeBase(c, static_cast<float>(k)) && tr == 0.3f,
                "x1: the times the tunables' exactly");
         }
         bool exact = true;
@@ -975,19 +1070,15 @@ void selftest_f()
            stanceYaw(0.f, 10.f) == 0.f,
        "the stance near, none far or out of guard");
     ck(za::fabs(stepAt(0.29f, 0.29f, 0) - step()) < 1e-4f && stepAt(0.f, 0.29f, 0) == 0.f, "one step over the wind-up");
-    float twN = 0.f, tsN = 0.f, trN = 0.f, twX = 0.f, tsX = 0.f, trX = 0.f;
-    swingTimes(0, 1.f, twN, tsN, trN);
-    Cvar_SetValueQuick(&skill, 3.f);
-    swingTimes(0, 1.f, twX, tsX, trX);
-    ck(za::fabs(twX - twN * vr_agrunt_tell_skill_nightmare.value / vr_agrunt_tell_skill_normal.value) < 1e-4f,
-       "Nightmare's wind-up by its scale");
-    Con_Printf("meleetell_selftest: sword wind-up %.3f s on Normal, %.3f s on Nightmare\n", twN, twX);
-    Cvar_SetValueQuick(&skill, wasSkill);
     for (int p = 0; p < NumPhaseMuls; p++)
     {
         setTun(*muls[p], wasMul[p]);
     }
     unarmedSelftest(ck);
+    setTun(vr_agrunt_tell_skill_normal, wasNormal[0]);
+    setTun(vr_agrunt_tell_skill_recover_normal, wasNormal[1]);
+    skillSelftest(ck);
+    Cvar_SetValueQuick(&skill, wasSkill);
     ck.t.verdict("meleetell_selftest");
 }
 
