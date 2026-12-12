@@ -9,7 +9,7 @@
 //   by the last seat; a save (the coop autosave's name: the one splitscreen keeps) and its load; disconnect, some
 //   frames in the menu, map; a demo played and stopped, map; the game folders mounted again (a campaign switch's way),
 //   map;
-// and after it: every seat signed on in the map asked for, its player in a slot (alive, but on the hub), nothing carved
+// and after it: every seat signed on in the map asked for, its player in a slot and alive, nothing carved
 // (a loaded game: as many boxes as it was saved with), no seat's client on another world than the server's in any
 // frame. Verdict "seat_maps_test: N passed, M failed", then it quits the game with the seats in and the world carved.
 // Misc/quakevr/seat_maps_test.sh runs it with every freed block unreadable (QVR_MEMGUARD): a read of the old world by
@@ -200,13 +200,11 @@ void judge()
     }
     const WayInfo& w    = ways[t.way];
     int            live = 0;
-    // (the hub has one start and no coop ones: three players arriving in one frame telefrag there, a spawning fault of
-    // its own -- ROUND28.md, "splitcrash" --, so only their slots are judged on it)
-    const bool coopStarts = ZA_STRCMP(w.map, "vrstart") != 0;
+    // (alive on the hub too, which has one start and no coop ones: spawnspread, ROUND28.md)
     for (int s = 0; s < t.seats; s++)
     {
         const edict_t* p  = playerOf(s);
-        const bool     ok = p && (p->v.health > 0.f || !coopStarts);
+        const bool     ok = p && p->v.health > 0.f;
         live += ok ? 1 : 0;
         if (!ok)
         {

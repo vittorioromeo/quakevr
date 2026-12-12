@@ -4582,6 +4582,11 @@ QVR_CVAR(vr_foegrab_manhandle_health, "0.25", CVAR_ARCHIVE | QVR_RULE) // at or 
 // Limb grabs (vr_foegrab.cpp limbGrab; ROUND28.md "grabragdoll"): a hand taking a humanoid of a group whose Limb
 // Grab is on (grunts, enforcers, knights, death knights) by any limb makes it an active ragdoll held there.
 QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (0: the standing hold, its throw, lift and leg grabs)
+// A hold that slips (foelimbs s1; vr_box3d_ragparts.cpp syncRagdollGrabs): a hand holding an enemy's ragdoll (by a limb,
+// thrown, lifted, dragged, its body) lets go once the drawn hand is visibly off the limb it holds.
+QVR_CVAR(vr_foegrab_slip, "30", CVAR_ARCHIVE | QVR_RULE)        // cm: the hand this far from the point it holds for vr_foegrab_slip_time: it slips
+QVR_CVAR(vr_foegrab_slip_far, "80", CVAR_ARCHIVE | QVR_RULE)    // cm: this far: it slips at once
+QVR_CVAR(vr_foegrab_slip_time, "0.3", CVAR_ARCHIVE | QVR_RULE)  // s: the grace past vr_foegrab_slip (a sharp yank's limb comes back within it)
 // The neck snap (vr_foegrab.cpp neckCheck, ragdollNeckCheck; QC VR_FoeGrab_NeckSnap): both hands holding a humanoid's head
 // (standing, staggering, knocked down, lifted: alive) twist it round: its neck snaps, it dies, its body limp in your hands.
 QVR_CVAR(vr_foegrab_necksnap, "1", CVAR_ARCHIVE | QVR_RULE)           // 1: the neck snap on

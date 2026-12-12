@@ -24,12 +24,29 @@ enum class Material : za::U8
     Brick, // bricks
     Soft,  // backpacks
     Flesh, // gibs and heads
+    Dirt,  // earth: a clod off a carved bank, a piece of a door of earth (the soft thuds)
     Count
 };
 
 // The material of the prop `ent` drawn with `model` (by its model and class).
 [[nodiscard]] Material    materialOf(edict_t* ent, const qmodel_t* model);
 [[nodiscard]] const char* materialName(Material m);
+
+// What a loose piece of the level with `texture` sounds like (a broken door's pieces, a crater's chunks): its
+// destruction material (vr_blastkinds.hpp materialOf: its mark, else its name) -- wood, metal, brick and dirt their
+// own, stone and rock stone -- and, for a texture that has none, what a hand or a foot on it hears (vr_debris.hpp
+// materialOf: grab's and wallKick's wood and metal; bricks; earth), stone when that knows no better. Never None.
+[[nodiscard]] Material materialOfTexture(const char* texture);
+
+// A door, or a piece of one, broke into pieces at `at` (the server's: vr_geomoddoors.cpp): its material's heavy
+// knock, `volume` loud (before vr_physsound). The recording's name ("" none sent).
+const char* breakSound(Material material, const glm::vec3& at, float volume);
+
+// The client's own impacts (no entity, no network: a crater's rubble, vr_rubble.cpp): `material`'s knock of `weight`
+// (0 light, 1 medium, 2 heavy) at `at`, `volume` loud (before vr_physsound), at playback rate `pitch`. localPrecache:
+// the recordings found (a map's load: none loads in the middle of a blast).
+void localImpact(Material material, int weight, const glm::vec3& at, float volume, float pitch);
+void localPrecache();
 
 // A new map, loading (VR_OnSpawnServerBeforeLoad): the sounds precached (with Quake VR's progs), the bodies' state
 // forgotten.

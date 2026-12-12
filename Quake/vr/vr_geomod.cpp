@@ -458,12 +458,17 @@ void noteOwners()
 // plane whose bounds overlap the face's most); faces with none (inside the solid: the leaf's splits, the box's cuts)
 // take the brush's main texture (its largest matched face's, else the nearest surface's) aligned to the world.
 
+// A surface of model m's: its texture (null: none) (from any thread: reads the model alone).
+[[nodiscard]] texture_t* texOf(const qmodel_t& m, const msurface_t& s)
+{
+    const int t = s.texinfo->texnum;
+    return t >= 0 && t < m.numtextures ? m.textures[t] : nullptr;
+}
+
 // A world surface's texture (null: none).
 [[nodiscard]] texture_t* texOf(const msurface_t& s)
 {
-    const int       t = s.texinfo->texnum;
-    const qmodel_t* m = world();
-    return t >= 0 && t < m->numtextures ? m->textures[t] : nullptr;
+    return texOf(*world(), s);
 }
 
 [[nodiscard]] glm::dvec3 surfNormal(const msurface_t& s, double& dist)
@@ -478,9 +483,9 @@ void noteOwners()
     return n;
 }
 
-[[nodiscard]] bool surfaceUsable(const msurface_t& s)
+[[nodiscard]] bool surfaceUsable(const qmodel_t& m, const msurface_t& s)
 {
-    return !(s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && s.texinfo && texOf(s) && brushes::usableTexture(texOf(s));
+    return !(s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) && s.texinfo && texOf(m, s) && brushes::usableTexture(texOf(m, s));
 }
 
 // The world's usable surfaces, packed (geomodperf: the promote's lookups walked the model's surfaces, the usable test's
@@ -519,7 +524,7 @@ mem::Cache<SurfTable> surfTable{"geomod surfaces", mem::MapChange}; // seat-shar
                 break;
             }
             const msurface_t& s = m->surfaces[first + i];
-            if (!surfaceUsable(s))
+            if (!surfaceUsable(*m, s))
             {
                 continue;
             }
@@ -1784,6 +1789,14 @@ Staged staged; // seat-shared: the server's promote (one world)
 void prepare()
 {
     startClassify();
+}
+
+void finishLoads()
+{
+    if (preparing.job.valid())
+    {
+        preparing.job.wait(); // (its result stays for adopt, or the reset drops it)
+    }
 }
 
 bool enabled()

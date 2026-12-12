@@ -33,6 +33,7 @@
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_particles.hpp"
+#include "vr_physsound.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
 #include "vr_trace.hpp"
@@ -65,6 +66,8 @@ struct Chunk
     int       shape{0};
     int       model{0}; // index into State::models
     bool      resting{false};
+    bool      heard{false}; // (yardmaps) its landing played
+    za::U8    sound{0};     // a physsound::Material: what it is made of
     entity_t  ent{};
 };
 
@@ -74,6 +77,7 @@ struct State
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
     za::Vector<za::U32>   modelKeys;
     double                lastTime{-1.0};
+    double                lastLanding{-1.0}; // (yardmaps) the last landing heard, cl.time
     int                   thrown{0};
     // drillfx: the textures' average colours met (colourOf), by name key; forgotten with the map's models.
     za::Vector<za::U32>   colourKeys;
@@ -347,6 +351,28 @@ constexpr int faceCorners[6][4] = {
     return za::clamp(static_cast<int>(vr_geomod_rubble_max.value), 0, capacity);
 }
 
+// (yardmaps) A chunk's first hard landing heard as what it is made of (physsound's knocks, the client's own: no entity,
+// no network): the light ones for the crumbs, the medium for the blocks, higher the smaller it is. At most one every
+// landGap seconds: a crater's thirty chunks patter, they don't roar (one that lands in another's gap may be heard at
+// its next bounce).
+constexpr float  landSpeed = 140.f; // into the surface, units a second: slower lands unheard
+constexpr double landGap   = 0.07;  // seconds between two landings heard
+void             landed(Chunk& c, float into)
+{
+    const float volume = static_cast<float>(vr_geomod_rubble_sound.value);
+    if (c.heard || into < landSpeed || volume <= 0.f || cl.time - state.lastLanding < landGap)
+    {
+        return;
+    }
+    c.heard           = true;
+    state.lastLanding = cl.time;
+    physsound::localImpact(static_cast<physsound::Material>(c.sound),
+                           c.size >= 1.f ? 1 : 0,
+                           c.pos,
+                           volume * za::clamp(into / 500.f, 0.25f, 1.f) * za::clamp(c.size, 0.4f, 1.f),
+                           za::clamp(1.25f - 0.25f * c.size, 0.8f, 1.3f));
+}
+
 void step(Chunk& c, float dt)
 {
     if (c.resting)
@@ -385,8 +411,9 @@ void step(Chunk& c, float dt)
     {
         const trace_t&  t = tr.value();
         const glm::vec3 n{t.plane.normal[0], t.plane.normal[1], t.plane.normal[2]};
-        c.pos               = glm::vec3{t.endpos[0], t.endpos[1], t.endpos[2]} + n * za::min(r, 1.f);
-        const float     vn  = glm::dot(c.vel, n);
+        c.pos          = glm::vec3{t.endpos[0], t.endpos[1], t.endpos[2]} + n * za::min(r, 1.f);
+        const float vn = glm::dot(c.vel, n);
+        landed(c, -vn);
         const glm::vec3 tan = c.vel - n * vn;
         c.vel               = tan * slide - n * (vn * bounce);
         c.spin *= 0.6f;
@@ -494,6 +521,7 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
         c.size  = vrand::xorshiftRange(s, 0.3f, 1.0f) * za::clamp(radius / 40.f, 0.6f, 1.6f);
         c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
         c.model = model;
+        c.sound = static_cast<za::U8>(physsound::materialOfTexture(texture));
         c.born  = cl.time;
         c.die   = cl.time + life * vrand::xorshiftRange(s, 0.8f, 1.2f) + fadeTime;
         state.chunks.pushBack(c);
@@ -528,6 +556,7 @@ void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float
     c.size  = size;
     c.shape = static_cast<int>(vrand::xorshiftRange(s, 0.f, static_cast<float>(shapes) - 0.01f));
     c.model = model;
+    c.sound = static_cast<za::U8>(physsound::materialOfTexture(texture));
     c.born  = cl.time;
     // (a drill's crumbs: half a crater's chunks' life)
     c.die = cl.time +
@@ -624,7 +653,8 @@ void frame()
 void prepare()
 {
     clear();
-    state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
+    physsound::localPrecache(); // (yardmaps: the landings' recordings)
+    state.models.clear();       // (Mod_ForName finds them again: a new map's textures)
     state.modelKeys.clear();
     forgetColours();
     // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
@@ -649,7 +679,8 @@ void prepare()
 void clear()
 {
     state.chunks.clear();
-    state.lastTime = -1.0;
+    state.lastTime    = -1.0;
+    state.lastLanding = -1.0;
 }
 
 int liveCount()
