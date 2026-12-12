@@ -6418,5 +6418,5 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
   (26.8 and 27.5 ms). Nothing outside the noise on the whole, so no change. That 28 ms, all the carved cells' mesh made
   again at each carve, is what a later pass could look at.
 - **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
-  geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light` on vrstart's
+  geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
   bedrock), the same two on origin/next.
