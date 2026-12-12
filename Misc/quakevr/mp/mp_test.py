@@ -2130,8 +2130,16 @@ RULES = {
     "vr_crouch_speed_scale": ("0.5", "0.9", "0.5"),
     "vr_slope_walk": ("0", "1", "0"),
     "vr_crouch_speed": (None, "0", "1"),
+    # (revmp: the destructible world's: what a blast takes, doors, materials; where an enforcer's fuel tank, a target, is)
+    "vr_geomod_explosion_scale": ("1.5", "0.5", "1.5"),
+    "vr_geomod_doors": (None, "0", "1"),
+    "vr_blastkind_rocket": ("2", "0.5", "2"),
+    "vr_blastmat_metal": ("0.25", "1", "0.25"),
+    "vr_adgun_tank_worn_enforcer_up": ("2", "5", "2"),
 }
-NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5"}
+# (the rubble: each client's own, thrown from the host's records)
+NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
+             "vr_geomod_rubble": "0", "vr_geomod_rubble_amount": "0.5"}
 
 
 def rules_report(inst, names):
@@ -2192,8 +2200,10 @@ def rules(s):
                 hs.get("count"), h.get("count")))
     # (Review 2026-11-18, finding 14: each setting's kind written where it is declared, vr_cvars.inc's QVR_RULE, QVR_PREF,
     # QVR_OWN; every setting on a rule page has one, the old substring list only the check's guess)
-    kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound"]}
-    want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own")
+    kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
+                                                             "vr_geomod_rubble_amount"]}
+    want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
+                vr_geomod_rubble_amount="own")
     s.check("every setting on a rule page has its kind (none unset); the rules', a preference's and a sound's as written",
             hs.get("unset") == "0" and h.get("unset") == "0" and kinds == want,
             "unset: server %s, B %s; kinds %r" % (hs.get("unset"), h.get("unset"), kinds))
