@@ -11,6 +11,7 @@
 # Tags: installer quest vr flatscreen menus graphics weapons enemies physics body mods ad dwell quoth arena multiplayer splitscreen recording tools audio
 
 [New: not yet sorted]
+Flat-screen or VR: With a second player, drill a few holes each, then type "changelevel vrstart" in the console: you both arrive in the hub and the game doesn't crash. {tags:splitscreen,multiplayer,vr,flatscreen} {test:mp_coop_flatseat}
 
 # Session: VR
 
