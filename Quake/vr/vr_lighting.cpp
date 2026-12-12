@@ -1518,13 +1518,31 @@ struct MapSlot
 {
     int       light = -1; // index in modellight::mapLights()
     MapShade  shade[seat::maxSeats];
-    bool      cached     = false; // world depth rendered in staticAtlas
-    za::U32   groups     = 0;     // ... with the carved world's pieces as they were (groupsStamp)
+    bool      cached = false; // world depth rendered in staticAtlas
+    za::U32   groups = 0;     // ... with the carved world's pieces as they were (groupsStamp)
+    bool      stale  = false; // a carve since (its boxes): drawn again once the pieces are in (carveSettled)
+    za::U32   seen   = 0;     // ... the pieces' stamp at the last pass, the passes it has held, and those waited
+    int       held = 0, waited = 0;
     bool      hasCasters = false;
     unsigned  faceMask   = 0x3fu; // the faces its moving casters were drawn in this frame (bit 0 +x .. bit 5 -z)
     glm::vec2 staticOrigin{0.f};
     glm::vec2 origin{0.f}; // this frame's moving casters, in the atlas
 };
+// Whether a cached slot's world depth is to be drawn again now: a carve near its light since (its boxes, or the pieces'
+// stamp `groups`), and its pieces in -- their vertices are written over a few frames after the boxes: until the stamp
+// has held for 4 passes (16 at most: a drill never lets it) the depth from before stays, so a carve is one redraw.
+[[nodiscard]] bool carveSettled(MapSlot& s, za::U32 groups)
+{
+    if (!s.stale && groups == s.groups)
+    {
+        return false;
+    }
+    s.held = groups == s.seen ? s.held + 1 : 0;
+    s.seen = groups;
+    s.waited++;
+    return s.held >= 4 || s.waited >= 16;
+}
+
 za::Vector<MapSlot> mapSlots;
 float               mapSlotSize     = 0.f;
 const qmodel_t*     slotsWorld      = nullptr;
@@ -2750,8 +2768,7 @@ extern "C" void VR_RenderShadowMaps(void)
                 const float     r = lights[s.light].value / lights[s.light].scale;
                 if (slotsCarveTaken.meets(p - r, p + r) && holesNear(p, r))
                 {
-                    s.cached = false;
-                    holesRedraws++;
+                    s.stale = true;
                     redrawn++;
                 }
             }
@@ -2767,12 +2784,14 @@ extern "C" void VR_RenderShadowMaps(void)
             }
             const auto&   l      = lights[s.light];
             const za::U32 groups = groupsStamp(l.pos, l.value / l.scale);
-            if (s.cached && s.groups == groups)
+            if (s.cached && !carveSettled(s, groups))
             {
                 continue;
             }
             holesRedraws += s.cached ? 1 : 0;
-            s.groups = groups;
+            s.groups = s.seen = groups;
+            s.stale           = false;
+            s.held = s.waited = 0;
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, staticAtlas.fbo);
             glScissor(static_cast<int>(s.staticOrigin.x),
                       static_cast<int>(s.staticOrigin.y),
