@@ -319,7 +319,9 @@ void poseHands(hands::State& s, const glm::vec3& aim);
 // The body pose's two asks of the avatar (vr_avatar.cpp solveTorso), both nothing with vr_flat_body_pose 0: how far the
 // chest bends for this look's pitch (degrees, + forward: vr_flat_chest_down, _up), and the neck's move off the eye a
 // full crouch makes, `levelFwd` being the level look's forward (world units: vr_flat_crouch_shoulder_down, _fwd).
-[[nodiscard]] float chestPitch(float pitch);
+// `trunkPitch`: degrees that body's trunk is pitched forward (its swimming or lying turn and its crouch's tip): a look
+// up bends the chest back by what that leaves of it (none from vr_flat_eye_pitched_body on), as it carries the eye.
+[[nodiscard]] float chestPitch(float pitch, float trunkPitch);
 // The slide's turn of the chest back to the view (degrees about the trunk, + left): with vr_flat_slide_legs the hips and legs
 // face the slide's way (the body's yaw, poseHands) and the chest turns back towards the view, at most
 // vr_flat_slide_legs_twist. 0 outside a slide and the mode.

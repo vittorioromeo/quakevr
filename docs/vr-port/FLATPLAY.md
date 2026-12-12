@@ -877,9 +877,18 @@ stood. So nothing changes at a level look, whatever the yaw: no height, no move,
 so the gun stays where it is on the screen and the muzzle where the ray is read) and `vr_flat_gun_near`'s measure (the eye's own moves
 are put back first) all read one eye. The body doesn't move: `solveTorso` stands the neck under a level look's eye. His box is 16 from
 its middle to its side: the eye's most is 5.5 at the defaults, and 15.3 at the 8 and 8 `eyeOffMax` allows. With the trunk pitched
-forward (swimming's tilt, lying down: `avatar::ownPitchAngle`) a look up's neck turn and chest lean fade, gone at
+forward (swimming's tilt, lying down: `avatar::ownPitchAngle`; the crouch's tip of the trunk over the hips:
+`avatar::ownCrouchTip`, 67 degrees in a full crouch) a look up's neck turn and chest lean fade, gone at
 `vr_flat_eye_pitched_body` (30) degrees of it (his note 2026-11-23: looking up under water the eye stood among his own
-shoulders and saw them from below). `vr_flat_eye_pivot 0` is the eye
+shoulders and saw them from below; his note 2026-12-12, crouchview: crouched and looking straight up, the eye carried
+8.4 units back and 3.2 down stood 1.4 units inside the upper back, and the walk's bob took it in and out of the
+body's bounds, where its inside was drawn over the whole view). So crouched, a look up turns the eye about itself and
+leaves the shoulders where they are (`flatplay::crouchNeck` moves them only for a look down); and your own body is
+never drawn from inside (`VR_AliasNearEye`: the two-sided drawing is a held item's, not the body's).
+`vr_flat_bodyview_test` (`Misc/quakevr/flat_bodyview_test.sh`): the drawn view's rays against the posed trunk every
+drawn frame, looking up 30 to 90 degrees, crouched, standing and through the crouch's ease, still, walking and
+strafing: no trunk triangle in the view, the eye at least 0.25 units off its skin (crouched 2.0, standing 0.7 and
+more). `vr_flat_eye_pivot 0` is the eye
 turning about itself, measured the same to the last digit (`flatsweep_test.sh`, archive/ROUND24.md). The numbers were chosen on the sweep's
 rows: see archive/ROUND24.md, "Flat pose, phase 1".
 

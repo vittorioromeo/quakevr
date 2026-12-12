@@ -627,21 +627,29 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
 // bobbing up and down"): the crouch tips the trunk forward the same way, so the eye carried 8.4 units back and 3.2 down
 // by a look 85 up stood inside the upper back, 1.4 units under its skin, and the walk's bob took it in and out of the
 // body's bounds, where a view entity's inside was drawn (VR_AliasNearEye). vr_flat_bodyview_test.
-[[nodiscard]] float lookUpShare(float pitch)
+// `trunkPitch`: degrees the trunk it is asked for is pitched forward (his own, for his eye: ownTrunkPitch; solveTorso
+// gives the body's it poses).
+[[nodiscard]] float lookUpShare(float pitch, float trunkPitch)
 {
     const float full = za::clamp(vr_flat_eye_pitched_body.value, 0.f, 90.f);
     if (pitch >= 0.f || full <= 0.f)
     {
         return 1.f;
     }
-    return 1.f - za::clamp((avatar::ownPitchAngle() + za::max(0.f, avatar::ownCrouchTip())) / full, 0.f, 1.f);
+    return 1.f - za::clamp(trunkPitch / full, 0.f, 1.f);
+}
+
+// His own trunk's pitch forward, as last posed: the body's turn and the crouch's tip.
+[[nodiscard]] float ownTrunkPitch()
+{
+    return avatar::ownPitchAngle() + za::max(0.f, avatar::ownCrouchTip());
 }
 
 // How far the chest's share of the look carries the neck, and the head on it, off where a level look has them: a turn about the
 // spine (vr_flat_eye_lean: how far under the neck it stands; flatplay::chestPitch, the chest's own turn, in solveTorso).
 [[nodiscard]] glm::vec3 chestCarry(const glm::vec3& viewAngles)
 {
-    const float lean = glm::radians(chestPitch(viewAngles.x));
+    const float lean = glm::radians(chestPitch(viewAngles.x, ownTrunkPitch()));
     glm::vec3   levelFwd{}, right{}, levelUp{};
     hands::angleVectors({0.f, viewAngles.y, 0.f}, levelFwd, right, levelUp);
     const float lever = za::clamp(vr_flat_eye_lean.value, 0.f, eyeLeanMax);
@@ -658,7 +666,7 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     {
         return glm::vec3{0.f, 0.f, 0.f};
     }
-    return neckTurn(viewAngles) * lookUpShare(viewAngles.x) + chestCarry(viewAngles);
+    return neckTurn(viewAngles) * lookUpShare(viewAngles.x, ownTrunkPitch()) + chestCarry(viewAngles);
 }
 
 // The eye's whole move in the world: the neck's turn, and the nudge along the axes of the view it is drawn with (the
@@ -5578,7 +5586,7 @@ float proneNeckDrop()
     return active() && bodyPose() ? za::clamp(vr_flat_prone_neck_drop.value, 0.f, 10.f) : 0.f;
 }
 
-float chestPitch(float pitch)
+float chestPitch(float pitch, float trunkPitch)
 {
     if (!bodyPose())
     {
@@ -5586,7 +5594,7 @@ float chestPitch(float pitch)
     }
     // (A look up's share fades with the trunk pitched forward: lookUpShare.)
     return pitch * za::clamp(pitch > 0.f ? vr_flat_chest_down.value : vr_flat_chest_up.value, 0.f, 1.f) *
-               lookUpShare(pitch) +
+               lookUpShare(pitch, trunkPitch) +
            meleeLean().chest;
 }
 
