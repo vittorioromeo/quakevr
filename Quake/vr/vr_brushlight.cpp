@@ -1214,8 +1214,7 @@ void bakeLuxel(Job& j)
             const int x = map.x + st * map.w + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
             {
-                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
-                    worldLuxel(*s, own, map.styles[st]));
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(worldLuxel(*s, own, map.styles[st]));
             }
         }
         j.lit[static_cast<za::SizeT>(j.luxel)] = 1;
