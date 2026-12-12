@@ -123,7 +123,7 @@ SwingTest stw; // seat-shared: the Rig Studio's test
     {
         return -1;
     }
-    if (st.pdClass != agpose::Melee && st.pdClass != agpose::Melee2 && st.pdClass != agpose::TwoMelee)
+    if (!agpose::isOneHanded(st.pdClass) && st.pdClass != agpose::Melee2 && st.pdClass != agpose::TwoMelee)
     {
         return -1;
     }

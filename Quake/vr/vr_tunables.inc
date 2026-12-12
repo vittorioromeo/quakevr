@@ -1178,9 +1178,6 @@ QVR_TUNABLE(vr_agrunt_tell_reach_axe, "24") // units ... an axe's head
 QVR_TUNABLE(vr_agrunt_tell_reach_hammer, "44") // units ... a hammer's head
 QVR_TUNABLE(vr_agrunt_tell_chamber, "3") // units the chamber (the wind-up key) is drawn further back (x1.15 for the heavy ones)
 QVR_TUNABLE(vr_agrunt_tell_twist, "1.3") // the wind-up's torso twist times this (its shoulders turned to the chamber's side)
-QVR_TUNABLE(vr_agrunt_tell_guard_sword, "1") // share of a sword's natural guard (its point forward at your chest) over the old upright one
-QVR_TUNABLE(vr_agrunt_tell_guard_axe, "1") // ... an axe's (cocked at its shoulder)
-QVR_TUNABLE(vr_agrunt_tell_guard_hammer, "1") // ... a hammer's (up by its shoulder)
 QVR_TUNABLE(vr_agrunt_tell_stance_yaw, "16") // degrees its torso turns sideways near its enemy (its weapon's shoulder back)
 QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within this of its enemy
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this

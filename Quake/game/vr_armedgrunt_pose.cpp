@@ -3741,7 +3741,8 @@ float VR_AGK_Class (Ent g_, Ent p)
 			// return VR_AGK_POLE; // (a pole weapon: its own keys on VR_AGP_Melee's pole pose)
 			return 22.0f;
 		}
-		// return p.weapon == WID_CHAINSAW ? VR_AGK_SAW : (VR_AGP_TwoHanded(p) ? VR_AGK_MELEE2 : VR_AGK_MELEE);
+		// return p.weapon == WID_CHAINSAW ? VR_AGK_SAW : (VR_AGP_TwoHanded(p) ? VR_AGK_MELEE2 : VR_AGK_SWORD + VR_AGP_TellClass(g));
+		// (rigsplit: one-handed its readable swing's class: VR_AGK_SWORD 23, VR_AGK_AXE 24, VR_AGK_HAMMER 25)
 		if (E (p)->weapon == 14.0f)
 		{
 			ternary_77503 = 4.0f;
@@ -3754,7 +3755,7 @@ float VR_AGK_Class (Ent g_, Ent p)
 		}
 		else
 		{
-			ternary_77504 = 2.0f;
+			ternary_77504 = 23.0f + (float)VR_AGP_TellClass (g_);
 		}
 		ternary_77503 = ternary_77504;
 		return ternary_77503;

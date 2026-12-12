@@ -1630,7 +1630,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
         {
             return VR_AGK_POLE; // (QC's: a pole weapon's own keys; its holder posed by QuakeC, agPose)
         }
-        return p->v.weapon == WID_CHAINSAW ? VR_AGK_SAW : (agTwoHanded(p) ? VR_AGK_MELEE2 : VR_AGK_MELEE);
+        // (rigsplit: one-handed its readable swing's class: VR_AGK_SWORD, VR_AGK_AXE, VR_AGK_HAMMER)
+        return p->v.weapon == WID_CHAINSAW
+                   ? VR_AGK_SAW
+                   : (agTwoHanded(p) ? VR_AGK_MELEE2 : static_cast<float>(VR_AGK_SWORD + agTellClass(g)));
     }
     const AgV h = agWdp(agWorld(), agPoseKind(AF(g, vr_ag_kind)) * 1000.f + agHoldCode(p), 24.f);
     return h.z != 0.f ? h.z : static_cast<float>(VR_AGK_GUN);
@@ -2682,7 +2685,7 @@ void PF_agpose()
     edict_t* p = G_EDICT(OFS_PARM1);
     // (the dazzle shield's set for this pose, the engine's or QuakeC's: a melee weapon its kind's melee set,
     // dazzletweak; ROUND26.md "dazzle4"; PF_agposesend puts it back. Its right weapon a melee one: its pose class
-    // Melee, Melee2, Pole, Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
+    // Sword, Axe, Hammer, Melee2, Pole, Saw or Two Melee, agkClass, as the Dazzle Studio picks the set it edits)
     dazzledata::setMeleeHint(agHas(g) && agHas(p) && agClass(p->v.weapon) == VR_AG_CLASS_MELEE);
     // (and its gun hand's tweak its weapon class's: dazzle6)
     dazzledata::setGunClassHint(agHas(g) && agpBound() ? static_cast<int>(agkClass(g, p)) : -1);
