@@ -493,15 +493,16 @@ def bunker():
 
 def container():
     out = mw.detail("container")
-    x0, y0, x1, y1, h, t = -112, 584, 80, 680, 92, 5
+    x0, y0, x1, y1, h, t = -112, 584, 80, 680, 92, 8
     m = Tex(CORR)
-    out.append(box(x0, y0, 4, x1, y0 + t, h, m))
-    out.append(box(x0, y1 - t, 4, x1, y1, h, m))
-    out.append(box(x0, y0 + t, 4, x0 + t, y1 - t, h, m))
+    # (its sides end at the corner posts)
+    out.append(box(x0 + 4, y0, 4, x1 - 4, y0 + t, h, m))
+    out.append(box(x0 + 4, y1 - t, 4, x1 - 4, y1, h, m))
+    out.append(box(x0, y0 + 4, 4, x0 + t, y1 - 4, h, m))
     out.append(box(x0, y0, h, x1, y1, h + 4, Tex(PANEL)))
     out.append(box(x0, y0, 0, x1, y1, 4, Tex(MFLOOR)))
-    out.append(box(x1 - t, y0 + t, 4, x1, y0 + 44, h, Tex(PANEL)))  # one of its doors shut, the other open
-    out.append(box(x1 - t, y1 - t, 4, x1 + 40, y1, h, Tex(PANEL)))
+    out.append(box(x1 - t, y0 + 4, 4, x1, y0 + 44, h, Tex(PANEL)))  # one of its doors shut, the other open
+    out.append(box(x1 + 2, y1 - 5, 4, x1 + 42, y1, h, Tex(PANEL)))
     for x in (x0 - 2, x1 - 4):
         for y in (y0 - 2, y1 - 4):
             out.append(box(x, y, 0, x + 6, y + 6, h + 6, Tex(MTRIM)))
@@ -511,7 +512,7 @@ def container():
     # a steel wall of plates beside it, to drill
     for k in range(3):
         a = 136 + 64 * k
-        out.append(box(a, 640, -8, a + 63, 652, 112, Tex(PANEL)))
+        out.append(box(a + 4, 640, -8, a + 60, 652, 112, Tex(PANEL)))
         out.append(box(a - 4, 636, -8, a + 4, 656, 118, Tex(MTRIM)))
     out.append(box(324, 636, -8, 332, 656, 118, Tex(MTRIM)))
 
