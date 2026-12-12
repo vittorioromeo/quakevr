@@ -461,6 +461,14 @@ One implementation each; new code uses these, a local copy is a review finding. 
 `qvr_checks canonical` (run by the kit's build.sh) fails the build on a new copy of the main families
 (ARCHITECTURE.md, "Checks the build runs"; today's left sites: `Misc/quakevr/canonical_allowlist.txt`).
 
+### Weapon settings (`Quake/vr/vr_weapons.hpp`, namespace `qvr::weapons`)
+
+- Reads: `weapons::value(slot, key)` (and `hotspot`, `vec`, `anchor`). Edits of a weapon's setting: `weapons::editCvar(slot,
+  key)` (a menu row's stand-in), `weapons::setValue`, `weapons::edit(slot, key, write)` (with an undo record), `setHotspot`,
+  `resetSlotToDefaults`: each writes where `slot` reads the key (its own value, or the one a look of the same mesh shares
+  with its parent). Never `Cvar_Set*` on `weapons::cvar(slot, key)` or on the parent's slot to edit a held weapon:
+  `weapons::cvar` is the slot's own stand-in (migrations, listings, the ID). `vr_wofs_test` proves every path.
+
 ### Geometry and math (`Quake/vr/vr_geom.hpp`, namespace `qvr::geom`)
 
 - `geom::vec(const float*)` and `geom::store(vec3, float*)`: Quake `vec3_t` to/from `glm::vec3` (a file may write

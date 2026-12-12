@@ -100,6 +100,8 @@ struct Candidate
 };
 
 void init(); // the commands
+// vr_wofs_test (vr_weapons_test.cpp): the mode's own write of a posed setting (where the weapon reads it), no undo kept.
+void writeForTest(int slot, weapons::Key key, float value);
 
 [[nodiscard]] bool       active();
 [[nodiscard]] Session&   session();
