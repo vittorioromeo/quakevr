@@ -57,6 +57,7 @@ Window              window;                                     // seat-shared: 
 za::Atomic<za::I64> poolNs[static_cast<int>(Pool::Count)]{};    // seat-shared: any thread's jobs
 za::Atomic<za::I64> poolCalls[static_cast<int>(Pool::Count)]{}; // seat-shared: any thread's jobs
 int                 putOffs[static_cast<int>(PutOff::Count)]{}; // seat-shared: the one world's carve (main thread)
+int                 islandCounts[3]{}; // seat-shared: the one world's carve (main thread): taken, pieces, left
 
 [[nodiscard]] double frameCpuMs(unsigned long long serial);
 
@@ -139,6 +140,10 @@ void windowReset()
     {
         n = 0;
     }
+    for (int& n : islandCounts)
+    {
+        n = 0;
+    }
 }
 
 void windowSum(const char* label)
@@ -198,6 +203,11 @@ void windowSum(const char* label)
         label,
         putOffs[static_cast<int>(PutOff::Light)],
         putOffs[static_cast<int>(PutOff::Carve)]);
+    Con_Printf("carveperf_islands %s (pieces a cut left hanging in the air): taken %d pieces %d left %d\n",
+               label,
+               islandCounts[0],
+               islandCounts[1],
+               islandCounts[2]);
 }
 
 QVR_DEBUG_CMD void perf_f()
@@ -243,6 +253,13 @@ QVR_DEBUG_CMD void perf_f()
 void putOff(PutOff what)
 {
     putOffs[static_cast<int>(what)]++;
+}
+
+void islands(int taken, int pieces, int left)
+{
+    islandCounts[0] += taken;
+    islandCounts[1] += pieces;
+    islandCounts[2] += left;
 }
 
 Scope::Scope(Step step) : start_{za::Clock::nowNanoseconds()}, step_{step}

@@ -283,6 +283,7 @@
 #include "vr_geomodprotect_test.hpp"
 #include "vr_geomodtrace_test.hpp"
 #include "vr_geomodsmall_test.hpp"
+#include "vr_carveislands_test.hpp"
 #include "vr_geomodents_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
@@ -2737,8 +2738,9 @@ extern "C" void VR_Init()
     carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
     geomodprotect::registerCommands();
-    geomodtrace::registerCommands(); // (the world's traces through a carve's holes: vr_geomodtrace_test)
-    geomodsmall::registerCommands(); // (small round carves draw a closed wall: vr_geomodsmall_test)
+    geomodtrace::registerCommands();      // (the world's traces through a carve's holes: vr_geomodtrace_test)
+    geomodsmall::registerCommands();      // (small round carves draw a closed wall: vr_geomodsmall_test)
+    carveislandstest::registerCommands(); // (a carve takes what it leaves hanging in the air: vr_carveislands_test)
     geomodents::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);

@@ -5044,6 +5044,82 @@ torso blocking the camera view completely, seems related to the torso bobbing up
   (never in the view; as before). A look up's bob is along the view (as a look down's was before flatfeel's
   `vr_flat_bob_look_down`): not changed, he did not ask.
 
+## carveislands: a carve takes the pieces it leaves hanging in the air with it (branch agent/carveislands, 2026-12-12)
+
+His flat test item 6: "Destroying geometry can sometimes leave tiny floating brushes, especially when drilling ...
+detected and destroyed or turned into physical debris, within reason -- it needs to be efficient and performant."
+
+- **Where:** a crater's or a bore's settled cut (vr_blastcarve.cpp `settleSolve`, the pool's job; a remote client's
+  `cutMergeIn`), after its pieces are merged and before they are made: `dropIslands` -> `carveislands::find`
+  (vr_carveislands.hpp / .cpp, new). Nothing of the map is read beyond the merge's own list (every world piece meeting
+  the cut's bounds and 16 units), the promoted boxes near it and the map as compiled (`carveislands::snapshot`, the
+  main thread's at the gather).
+- **The search:** from each piece the cut made, the pieces are followed through face contact (two faces on one plane,
+  facing, their common part over 0.01 units squared) until one is held: a piece not the breakable world's (bedrock,
+  core, a static brush entity's), one at the list's box's border (the budget: nothing wider than the cut and 32 units
+  is an island), or one against the world not promoted (points just out of its axial faces solid as compiled and in no
+  promoted box). A group that ends without is an island.
+- **Only what the carve made hang:** the world before the cut is the pieces and the parts the cut took (each chunk's
+  part inside the shape: a node each; a cut piece is one with its chunk's part whatever its faces' area, merged pieces
+  carry their chunks: `MergeItem::chunk`, `MergeWork::chunkPairs`). An island goes only if through those parts it
+  reached something held, or an island too big to go. A block that hung in the air as the map has it stays (unit test).
+- **Sizes (tunables, Debug > Tunables):** `vr_geomod_island_max` 32768 units cubed (a block of 32; bigger islands are
+  left; 0: the search off), `vr_geomod_island_small` 64 (an island under it just goes; a bigger one falls as rubble
+  chunks, one a piece of its size and texture, 12 a cut at most: `throwIslands` -> `rubble::fling`, the client's own
+  as a crater's rubble -- the server's in the crater's Rubble step, a remote client's after its replay).
+- **One commit, no record of its own:** an island's pieces that are the cut's are never made, the others go in the
+  cut's removes: the same swap, the same geomod record (kind 5). A remote client finds the same islands in its replay
+  (the same list, boxes and map; a replay that came out otherwise takes the server's pieces as before).
+  `QVR_NET_VERSION` 63 (the same record, another result). Saves keep the pieces as they are.
+- **Counts:** `blastcarve::Stats::islands / islandPieces / islandsLeft`; `vr_geomod_perf sum` prints
+  `carveperf_islands <label>: taken N pieces M left K`; `developer 1` says each island at its commit.
+- **Check:** `Misc/quakevr/carveislands_test.sh` (`vr_carveislands_test unit | left | taken`, e1m1): unit 4/0 (a
+  hanging block cut at a corner stays; a block cut off its arm goes with the arm's stub, 14075 units cubed); a ring of
+  eight bores round a column and a ninth under its foot: with the max at 100 the column (50 pieces, 375 units cubed)
+  hangs there (the look before), at the default it goes (6 islands, 48 pieces: the column and five slivers under a
+  unit cubed), nothing left. Shots: `review/carveislands/left_then_taken.png`.
+- **Not in:** a static brush entity's pieces are never islands (held); an island is debris as rubble chunks, not a
+  body of its own shape; a piece of no volume the cut sets aside (`loose`) is made as before. vrstart's bridge boards
+  were taken whole by the first rule tried (any held group at the hole): hence the parts.
+
+### carveislands, second pass (2026-12-12): the measured A/B, the boards, a sliver rule
+
+- **A sliver goes whatever held it** (`sliverVolume`, 1 unit cubed, vr_carveislands.cpp): a drill sweep over an e1m1
+  wall left two flakes of under 0.05 units cubed "hanging before the carve" (their hold on the removed part was under
+  the contact area, so nothing showed the carve made them hang). No author's board is that small. The same sweep now:
+  19 islands taken (19 pieces), none left.
+- **The test's sweep** (`vr_carveislands_test sweep [radius cols rows spacing depth]`, in `carveislands_test.sh`'s
+  second game): rows of bores over the surface the view looks at; counts the islands and the surface's solid points
+  (a grid of 4 units) gone past the bores' own reach and past an island's. vrstart's bridge boards (the map author's
+  planks, hanging as built; 12 bores of radius 12, 22 apart): 16 islands taken (35 pieces, the biggest 145 units
+  cubed: the bits between the bores), 153 of 434 points gone against 152 with the search off, 0 past the bores' reach:
+  every board stays. With the drill's own bore (18, 14 apart): 7 islands (8 pieces), 204 points gone, search on or
+  off. e1m1's wall (32 bores of 18): 19 islands, 0 points past the bores. Shots (before | after):
+  `review/carveislands/boards_before_after.png`, `..._search_off.png`.
+- **Perf, measured** (ThinLTO, real time, exclusive, the cf harness's three scenarios; A = origin/next bcd480b789's
+  exe, B = the branch's, C = B with `tune vr_geomod_island_max 0`; A B B A rounds in four windows, all runs pooled:
+  median (range), ms):
+
+  | scenario (runs A/B) | carve main sum | carve p99 | carve worst | pool merge job |
+  |---|---|---|---|---|
+  | sweep e1m1 (4/4) | 229.7 -> 222.6 | 1.103 -> 1.087 | 2.61 -> 2.56 | 996 -> 1015 (+2%) |
+  | ten rockets (16/16) | 30.7 -> 31.4 | 0.63 -> 0.69 | 1.98 -> 1.99 | 7.3 -> 9.1 (+25%) |
+  | vrstart sweep (6/6) | 294.8 -> 288.6 | 1.73 -> 1.67 | 5.3 -> 6.0 (2.6-7.1 / 3.5-10.5) | 18.7 -> 24.4 (+31%) |
+
+  The search runs in the cut's pool job (the merge job): +0.2 ms a rocket there, nothing measurable on the main
+  thread (each main-thread step's median within 0.1 ms over ten rockets; bake and relight +0.7 and +0.6 ms in all:
+  the faces a taken island uncovers). Islands in those runs: sweep 20 taken (20 pieces), ten 1, vrstart 3, none left;
+  the worlds differ from next's there only (sweep 500 pieces against 506, ten 218 / 219, vrstart 484 / 487), and C's
+  hash is next's (9239b61b, ten). One thing not explained: ten's whole-frame CPU (the carve frames', everything in
+  them) reads higher on the branch's exe with the search on and off alike: p99 5.2 -> 6.2 (C 5.9), worst 12.6 -> 14.0
+  (C 14.1), the ranges on top of each other (8.8-19.3 / 10.8-20.2 / 10.5-25.4), the carve's own part of those frames
+  equal: the exe or the noise, not the search. Sweep and vrstart show nothing of it (cpu p99 3.09 -> 3.11, 8.70 ->
+  8.79). The logs: `scratch/ci/ab_*.log`, pooled by `scratch/ci_pool.py`.
+- **xplat_hash_check**: next's exe, the branch's, the branch's with the search off: the same hashes and dumps on e1m1
+  and e1m6 (no cut of that script leaves an island: 0 taken). `vr_menu_path_check maps/vrcalibration.map`: 0 missing.
+- **Tests on the last commit**: carveislands 4/0 (unit, left, taken, sweep), geomodsmall 18/0, geomodrender 31/0,
+  geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 19/0, drill vr flat save 35/0, mp_geomod 30/0,
+  mp_drill 12/0, relcheck passed.
 ## crouchfps s2: the wall search asks a line once, a crater's clip stops at a miss (branch agent/crouchfps, 2026-12-12)
 
 Stage 1 (above) cut the search's steps. This stage takes the two exact leads it left (2 and 3); lead 1 (three searches

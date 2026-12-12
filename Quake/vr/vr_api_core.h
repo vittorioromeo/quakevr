@@ -43,7 +43,9 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    62 // (62: carvefast6: a crater's cut and the merge of its pieces one geomod record, kind 5; 61: quickslotrm:
+    63 // (63: carveislands: a geomod record of kind 5 replayed takes the islands the cut leaves away with it
+       // (vr_carveislands.hpp: the same record, another result); 62: carvefast6: a crater's cut and the merge of its
+       // pieces one geomod record, kind 5; 61: quickslotrm:
        // vr_holster_mode out of vr_prefs (Quick Slots removed); 60: mpjitter: QVR_SVC_EVENTS 70, the span of a
        // datagram's one-shot events, read from one overtaken on the way; 59: flatpressmp: the button reach for every
        // player -- the server's detection of a joining client's hand reach in QVR_SVC_FLATPRESS 68, and each player's
