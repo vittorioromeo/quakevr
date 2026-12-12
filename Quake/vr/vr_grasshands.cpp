@@ -214,6 +214,9 @@ constexpr float testPlayerFeet = 24.f;
 struct GrassHandTest
 {
     double     wakeLeft{-1.0}; // cl.time as the sweeping hand's bend last reached the wake's blades
+    double     moveFrom{0.0};  // cl.time as the sweep or the drag began (moveFrames)
+    float      moveF{0.f};     // the sweep's or the drag's frames so far, at 72 a second (moveFrames)
+    bool       gunMid{false};  // the drag's halfway reading taken
     int        placedAt{0};   // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
     int        walkAt{0};     // Place: the frame you were set walking (0: not yet)
     bool       noWalk{false}; // walking, you are moved off this spot: the test stays in noclip
@@ -427,6 +430,26 @@ void launchPlayer(const float up = 270.f)
     return false;
 }
 
+// A sweep or a drag goes by the clock, 108 units a second, whatever the frame rate: the frames since it began at 72 a
+// second (the step's own count at fixed frames), a frame adding one at most (under 72 frames a second the move takes its
+// 48 frames as before: the mock's hand follows a frame's step of it, not two; a hitch does not skip it). Counted
+// in frames it was a 48-frame move: at real-time pacing on a light map (e2m3: 48 frames in 0.05 s) a flick of 1000
+// units a second, which the mock's hand does not follow.
+[[nodiscard]] float moveFrames()
+{
+    if (test.frames <= 1)
+    {
+        test.moveF  = 1.f;
+        test.gunMid = false;
+    }
+    else
+    {
+        test.moveF += za::clamp(static_cast<float>((cl.time - test.moveFrom) * 72.0), 0.f, 1.f);
+    }
+    test.moveFrom = cl.time;
+    return test.moveF;
+}
+
 void checkSweep()
 {
     // Along the line it went (behind it, its wake: the hand's past), the blades on either side pushed away from it.
@@ -531,7 +554,8 @@ void testStep()
                 }
             }
             test.floorZ = test.spot.z;
-            Cbuf_AddText(va("god\nsetpos %.1f %.1f %.1f\n", test.spot.x, test.spot.y, test.spot.z + testPlayerFeet + 1.f));
+            Cbuf_AddText(
+                va("god\nnotarget\nsetpos %.1f %.1f %.1f\n", test.spot.x, test.spot.y, test.spot.z + testPlayerFeet + 1.f));
             // (looking down at the hands' places; `gate`: at the teleporter, level)
             const glm::vec3 to = test.gateAt - test.spot;
             Cbuf_AddText(test.gate ? va("vr_mock_look 0 %.1f\nvr_grass_map_show 1\n", za::atan2(to.y, to.x) * 57.29578f)
@@ -652,10 +676,10 @@ void testStep()
         }
         case TestStep::Sweep:
         {
-            if (test.frames <= testMoveFrames)
+            if (const float f = moveFrames(); f <= static_cast<float>(testMoveFrames) + 0.5f)
             {
-                handTo("off", sweepAt(static_cast<float>(test.frames) / static_cast<float>(testMoveFrames)));
-                if (test.frames > 2)
+                handTo("off", sweepAt(za::min(f / static_cast<float>(testMoveFrames), 1.f)));
+                if (f > 2.f)
                 {
                     const glm::vec3 at = st.hand[0].pts[0].at;
                     test.sweepLow      = za::min(test.sweepLow, at.z - floorAt(at));
@@ -736,11 +760,12 @@ void testStep()
         }
         case TestStep::Gun:
         {
-            if (test.frames <= testMoveFrames)
+            if (const float f = moveFrames(); f <= static_cast<float>(testMoveFrames) + 0.5f)
             {
-                handTo("main", gunAt(static_cast<float>(test.frames) / static_cast<float>(testMoveFrames)));
-                if (test.frames == testMoveFrames / 2)
+                handTo("main", gunAt(za::min(f / static_cast<float>(testMoveFrames), 1.f)));
+                if (!test.gunMid && f >= static_cast<float>(testMoveFrames / 2) - 0.5f)
                 {
+                    test.gunMid  = true;
                     test.gunFar  = gunFarEnd();
                     test.gunHand = st.hand[1].pts[0].at;
                 }

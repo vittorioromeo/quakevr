@@ -952,21 +952,13 @@ constexpr Key keys[14] =
 // Sets what `slot` uses for `key` (its own value, or the one it inherits: as the page edits), recording what it wrote.
 void setEffective(int slot, Key key, float v)
 {
-    for (int tries = 0; tries < 3; tries++)
+    weapons::edit(slot,
+                  key,
+                  [&](cvar_t& c)
     {
-        cvar_t* c = weapons::cvar(weapons::ownerSlot(slot, key), key);
-        if (!c)
-        {
-            return;
-        }
-        undoList.pushBack({c, c->string});
-        Cvar_Set(c->name, va("%.7g", v));
-        // Written into a slot's own key as its default value, it may inherit again: then it is written where it inherits.
-        if (za::fabs(weapons::value(slot, key) - v) <= 1e-5f * za::fmax(1.f, za::fabs(v)))
-        {
-            return;
-        }
-    }
+        undoList.pushBack({&c, c.string});
+        Cvar_Set(c.name, va("%.7g", v));
+    });
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
