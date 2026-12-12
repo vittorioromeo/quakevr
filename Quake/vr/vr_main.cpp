@@ -283,6 +283,7 @@
 #include "vr_geomodprotect_test.hpp"
 #include "vr_geomodtrace_test.hpp"
 #include "vr_geomodsmall_test.hpp"
+#include "vr_carveislands_test.hpp"
 #include "vr_geomodents_test.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_carveperf.hpp"
@@ -317,6 +318,7 @@
 #include "vr_worldcells.hpp"
 #include "vr_worldrelight.hpp"
 #include "vr_lightfixtures.hpp"
+#include "vr_carvesupport.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_geomoddoors.hpp"
@@ -2724,6 +2726,7 @@ extern "C" void VR_Init()
     cells::registerCommands();        // (the world's cells: vr_cells_dump, vr_cells_test)
     worldrelight::registerCommands(); // (the world's light round the craters: vr_brush_bake_world_info, its test)
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
+    carvesupport::registerCommands(); // (attachfall: torches and flames whose support a carve took: vr_carve_support, its test)
     geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
     geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
     geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
@@ -2735,8 +2738,9 @@ extern "C" void VR_Init()
     carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
     geomodprotect::registerCommands();
-    geomodtrace::registerCommands(); // (the world's traces through a carve's holes: vr_geomodtrace_test)
-    geomodsmall::registerCommands(); // (small round carves draw a closed wall: vr_geomodsmall_test)
+    geomodtrace::registerCommands();      // (the world's traces through a carve's holes: vr_geomodtrace_test)
+    geomodsmall::registerCommands();      // (small round carves draw a closed wall: vr_geomodsmall_test)
+    carveislandstest::registerCommands(); // (a carve takes what it leaves hanging in the air: vr_carveislands_test)
     geomodents::registerCommands();
     box3d::init(); // (the physics' commands: vr_physics_spawn ... known before any map, for vr_scenario validate)
     Cmd_AddCommand("vr_menu_search", menu::search_f);
@@ -3262,6 +3266,7 @@ extern "C" void VR_BeginFrame()
         waveeditor::frame(hands::current());  // the Arena Wave Editor's panel and lasers, in a headset
         worldui::frame(hands::current());     // the maps' menu panels: pointed at, their mouse (vr_worldui.cpp)
         brushes::frame();                     // the boxes made in the game: their slots written (vr_brushes.cpp)
+        carvesupport::clientFrame();          // the flames whose pedestal a carve took put out (vr_carvesupport.cpp)
         ladders::frame(); // the toolgun's ladders: their brushes made where they stand (vr_ladders.cpp)
         permanent::frame(); // the permanent entities the physgun moved: their entries rewritten once still (vr_permanent.cpp)
     }

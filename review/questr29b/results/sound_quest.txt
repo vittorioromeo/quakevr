@@ -1,0 +1,31 @@
+label | apk | blast block: the largest `sound` in a hitch line, ms (its scope) | the report's sound max (mean) | longest frame | hitch lines
+vrstart_rocket | B | 16.0 (sound/spatial audio) | 16.05 (0.093) | 37.2 | 7
+vrstart_rocket | B | 17.8 (sound/spatial audio) | 17.84 (0.099) | 37.5 | 6
+vrstart_rocket | B | 16.2 (sound/spatial audio) | 16.19 (0.093) | 34.1 | 5
+vrstart_rocket | N | - | 2.23 (0.076) | 29.0 | 6
+vrstart_rocket | N | - | 2.38 (0.057) | 27.5 | 6
+vrstart_rocket | N | - | 3.56 (0.081) | 26.6 | 7
+vrstart_rocket2 | B | - | 16.05 (0.096) | 29.7 | 1
+vrstart_rocket2 | B | - | 17.84 (0.098) | 31.7 | 1
+vrstart_rocket2 | B | - | 16.19 (0.090) | 32.4 | 4
+vrstart_rocket2 | N | - | 0.45 (0.056) | 30.9 | 1
+vrstart_rocket2 | N | - | 2.38 (0.057) | 34.6 | 1
+vrstart_rocket2 | N | - | 1.01 (0.059) | 30.8 | 1
+vrstart_grenade | B | 15.6 ((not in the top scopes)) | 15.62 (0.135) | 41.9 | 12
+vrstart_grenade | B | 19.8 ((not in the top scopes)) | 19.75 (0.155) | 32.7 | 10
+vrstart_grenade | B | 12.9 (sound/spatial audio mix) | 12.92 (0.122) | 32.9 | 9
+vrstart_grenade | N | 4.1 (sound/spatial audio mix) | 4.13 (0.076) | 32.5 | 10
+vrstart_grenade | N | 6.9 (sound/spatial audio mix) | 6.88 (0.100) | 29.7 | 13
+vrstart_grenade | N | 19.3 ((not in the top scopes)) | 19.29 (0.127) | 35.9 | 10
+e1m1_rocket | B | - | 4.95 (0.101) | 26.1 | 1
+e1m1_rocket | B | - | 5.42 (0.109) | 26.8 | 2
+e1m1_rocket | B | - | 3.54 (0.108) | 0.0 | 0
+e1m1_rocket | N | - | 4.40 (0.103) | 26.8 | 2
+e1m1_rocket | N | - | 2.34 (0.104) | 22.3 | 1
+e1m1_rocket | N | - | 1.57 (0.105) | 31.0 | 1
+
+label | B: report's sound max, launches (median) | N: report's sound max, launches (median)
+vrstart_rocket | 16.05 17.84 16.19 (16.19) | 2.23 2.38 3.56 (2.38)
+vrstart_rocket2 | 16.05 17.84 16.19 (16.19) | 0.45 2.38 1.01 (1.01)
+vrstart_grenade | 15.62 19.75 12.92 (15.62) | 4.13 6.88 19.29 (6.88)
+e1m1_rocket | 4.95 5.42 3.54 (4.95) | 4.40 2.34 1.57 (2.34)

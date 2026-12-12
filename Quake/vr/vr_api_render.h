@@ -678,13 +678,20 @@ extern "C"
     void VR_PBRStrength(const struct gltexture_s* normalmap,
                         float*                    normal,
                         float* height); // selected map's verified generated components only; unknown provenance stays authored
-    int VR_PBRNormal(struct gltexture_s*  base,
-                     const char*          image,
-                     const char*          shared,
-                     const unsigned char* data,
-                     enum srcformat       fmt,
-                     int                  worldwidth,
-                     int                  flags); // content-addressed world companions; authored components first
+    // R_BModelCallCache: a call's look (carvetex, vr_geomod_rock.cpp): the call's flag bits naming a carved
+    // inside's row in the frame data's CarveLook (QVR_CF_LOOK; 0: none), its relief strength on extmat's x and w.
+    // Any other texture: 0, extmat as it is. VR_GeomodLooksFrame (R_SetupView): the rows -- x the saturation, y and
+    // z the colour's scale and offset (its brightness and contrast), w the texture coordinates' scale.
+#define QVR_GEOMOD_LOOKS 8 // CarveLook's rows: one a built-in (vr_geomod.hpp builtinTextureMax)
+    unsigned VR_GeomodCallLook(const struct texture_s* t, float extmat[4]);
+    void     VR_GeomodLooksFrame(float out[QVR_GEOMOD_LOOKS][4]);
+    int      VR_PBRNormal(struct gltexture_s*  base,
+                          const char*          image,
+                          const char*          shared,
+                          const unsigned char* data,
+                          enum srcformat       fmt,
+                          int                  worldwidth,
+                          int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
     int  VR_PBRGeneratedFlags(

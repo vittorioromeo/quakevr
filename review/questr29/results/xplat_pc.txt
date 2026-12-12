@@ -1,0 +1,16 @@
+geomodnet_xplat: label=e1m1 pieces=315 world=133807c4 brushes=315 all=133807c4 boxes=10 boxhash=68090acb
+geomodnet_xplat: floods=1 cells=982 water=dfcbdd33
+geomodnet_xplat: relit=8 relight=aa55a7c5759ff580 relight_idle=1 doors=1 door_body=e2ba14a5
+geomodnet_xplat: libm=ce26cebc portable=f8036ce6 libm_vs_portable=190
+geomodnet_xplat: label=e1m1_loaded pieces=315 world=133807c4 brushes=315 all=133807c4 boxes=10 boxhash=68090acb
+geomodnet_xplat: floods=1 cells=982 water=dfcbdd33
+geomodnet_xplat: relit=8 relight=aa55a7c5759ff580 relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=ce26cebc portable=f8036ce6 libm_vs_portable=190
+geomodnet_xplat: label=e1m6 pieces=15 world=7d1588fe brushes=15 all=7d1588fe boxes=1 boxhash=dfacb9ae
+geomodnet_xplat: floods=0 cells=0 water=00000000
+geomodnet_xplat: relit=1 relight=81612e22a3d3bb13 relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=ce26cebc portable=f8036ce6 libm_vs_portable=190
+geomodnet_xplat: label=vrstart pieces=446 world=f1cfe6f3 brushes=446 all=f1cfe6f3 boxes=17 boxhash=a88b5fed
+geomodnet_xplat: floods=0 cells=0 water=00000000
+geomodnet_xplat: relit=685 relight=00aeb98357e37025 relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=ce26cebc portable=f8036ce6 libm_vs_portable=190

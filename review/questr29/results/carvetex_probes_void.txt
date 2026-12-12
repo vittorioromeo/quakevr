@@ -1,0 +1,10 @@
+base 1 T38.0 scale 1: e1m1_start gpu 10.78/10.77/10.80 fps 72.0 app 9.79 busy 5.4; e1m1_crater gpu 11.82/11.78/11.84 fps 72.0 app 10.98 busy 5.6; vrstart_start gpu 22.33/22.37/22.35 fps 43.6 app 20.57 busy 8.5
+math 2 T38.0 scale 1: e1m1_start gpu 10.36/10.45/10.34 fps 72.0 app 9.40 busy 5.6; e1m1_crater gpu 11.90/11.76/11.73 fps 72.0 app 11.06 busy 5.5; vrstart_start gpu 22.35/22.36/22.31 fps 43.6 app 20.51 busy 8.5
+nolook 3 T38.0 scale 1: e1m1_start gpu 10.30/10.20/10.23 fps 72.0 app 9.38 busy 5.6; e1m1_crater gpu 11.88/11.79/11.78 fps 72.0 app 11.29 busy 5.7; vrstart_start gpu 23.30/23.29/23.30 fps 41.9 app 21.37 busy 8.6
+nolook 4 T39.0 scale 1: e1m1_start gpu 10.97/10.93/10.93 fps 72.0 app 9.94 busy 5.6; e1m1_crater gpu 11.94/11.79/11.72 fps 72.0 app 10.99 busy 5.7; vrstart_start gpu 22.20/22.29/22.28 fps 43.8 app 18.30 busy 8.6
+math 5 T39.0 scale 1: e1m1_start gpu 10.74/10.76/10.79 fps 72.0 app 9.80 busy 5.5; e1m1_crater gpu 11.84/11.82/11.89 fps 72.0 app 11.45 busy 5.6; vrstart_start gpu 22.33/22.31/22.26 fps 43.7 app 20.52 busy 8.4
+base 6 T40.0 scale 1: e1m1_start gpu 10.90/10.84/10.88 fps 72.0 app 9.89 busy 5.6; e1m1_crater gpu 11.96/11.80/11.74 fps 72.0 app 14.60 busy 5.7; vrstart_start gpu 23.29/23.30/23.42 fps 41.9 app 21.42 busy 8.6
+view | base GPU timer (launches) mean; VrApi App | math GPU timer (launches) mean; VrApi App | nolook GPU timer (launches) mean; VrApi App
+e1m1_start | 10.79 10.87 = 10.83; 9.84 | 10.38 10.76 = 10.57; 9.60 | 10.25 10.94 = 10.59; 9.66
+e1m1_crater | 11.81 11.83 = 11.82; 12.79 | 11.80 11.85 = 11.82; 11.25 | 11.82 11.82 = 11.82; 11.14
+vrstart_start | 22.35 23.33 = 22.84; 21.00 | 22.34 22.30 = 22.32; 20.52 | 23.30 22.26 = 22.78; 19.84

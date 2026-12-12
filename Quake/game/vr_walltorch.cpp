@@ -73,6 +73,7 @@ constexpr int VR_WallTorch_LiveCrackle = 1691;
 constexpr int VR_FlameProp_Setup = 1692;
 constexpr int VR_WallTorch_Melee = 1693;
 constexpr int VR_WallTorch_Setup = 1694;
+constexpr int VR_Fire_SupportGone = 25223;
 } // namespace fnum
 // the string immediates, named (GAME_CPP_IDIOMS.md step 8: Misc/quakevr/game_strs.py)
 namespace qstr
@@ -6895,6 +6896,16 @@ void VR_WallTorch_MountOff (Ent self, Ent xBy, glm::vec3 xDir)
 	const FnFrame frame (fnum::VR_WallTorch_MountOff);
 	glm::vec3 ternary;
 	bool t0;
+	// attachfall: by the world, its wall was carved away at its mount (VR_Fire_SupportGone): nothing struck it, so it
+	// comes off still lit and drops as a prop, eased off what is left of the wall (xDir: the way off it)
+	if (xBy == G->world)
+	{
+		qc::VR_WallTorch_Take (self);
+		self.set (&qfields::velocity, xDir * 30.0f);
+		self.set (&qfields::vr_spin, qbi::normalize (xDir + glm::vec3 (0.0f, 0.0f, 0.5f)) * 2.0f);
+		bi::setorigin (self, self->origin);
+		return;
+	}
 	// VR_WallTorch_KnockOff(self, xBy, VR_Grenade_Is(xBy) ? xDir : VR_WallTorch_HitDir(self, xBy));
 	t0 = qc::VR_Grenade_Is (xBy) != 0.0f;
 	if (t0)
@@ -7503,6 +7514,39 @@ void VR_AD_FireSpot (Ent self, float xLarge)
 		qc::VR_FireSpot (self, xLarge);
 	}
 	// };
+}
+
+// attachfall: the solid a map's torch or flame at xAt was mounted on is gone, carved away (the engine's
+// vr_carvesupport.cpp, once for each). A wall torch still on its wall there comes off it (its mount's detach rule, by
+// the world: VR_WallTorch_MountOff drops it, xAway the way off its wall); a static flame there burns nothing from now:
+// its fire spot's kind is -1, out (vr_burning's loops over the spots pass it; the client puts its flame out from the
+// same carve). The spots are made anew by every load's spawns (a save keeps only their count), so nothing of this is
+// saved: the engine tells it again after a load, from the carved world the save restores. Returns the fire spots that
+// still burn (the engine's report and test).
+float VR_Fire_SupportGone (glm::vec3 xAt, glm::vec3 xAway)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Fire_SupportGone);
+	for (Ent t = bi::find (G->world, fld::classname, qstr::light_torch_small_walltorch); t != G->world;
+	     t = bi::find (t, fld::classname, qstr::light_torch_small_walltorch))
+	{
+		frame.loop ();
+		if (E (t)->vr_mount != 0.0f && qbi::vlen (E (t)->origin - xAt) < 1.0f)
+		{
+			qc::VR_Mount_Detach (t.ofs (), G->world.ofs (), xAway);
+		}
+	}
+	const int spots = static_cast<int> (G->vr_fire_spots);
+	float burning = 0.0f;
+	for (int i = 0; i < spots; i++)
+	{
+		if (qbi::vlen (G->vr_fire_spot[i] - xAt) < 1.0f)
+		{
+			G->vr_fire_spot_large[i] = -1.0f;
+		}
+		burning += G->vr_fire_spot_large[i] >= 0.0f ? 1.0f : 0.0f;
+	}
+	return burning;
 }
 
 // vr_walltorch.qc:506
@@ -8517,6 +8561,11 @@ void VR_AD_FireSpot ()
 	float* const qg = qcvm->globals;
 	qc::VR_AD_FireSpot (game::self (), F (OFS_PARM0));
 	QCPP_DONEG ();
+}
+void VR_Fire_SupportGone ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Fire_SupportGone (QV (OFS_PARM0), QV (OFS_PARM1));
 }
 void VR_FlameProp_Hot ()
 {

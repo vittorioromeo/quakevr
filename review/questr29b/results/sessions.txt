@@ -1,0 +1,88 @@
+== session S1 07:12:46: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by questr29b until 07:52 (foreground: com.oculus.vrshell, power: Asleep)
+install N: Success
+proximity: prox_close sent 07:12:49
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_data.cfg: 1 file pushed, 0 skipped. 10.4 MB/s (3122 bytes in 0.000s)
+launch S1_1_data: DONE 07:13:18
+proximity: automation_disable sent 07:13:19
+QR SESSION DONE S1
+== session S2 07:13:19: before:       topResumedActivity=ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Awake
+ACQUIRED by questr29b until 07:53 (foreground: com.oculus.vrshell, power: Awake)
+proximity: prox_close sent 07:13:21
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 42.7 MB/s (15934 bytes in 0.000s)
+launch S2_1_B_texab: DONE 07:14:29
+install R: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 77.2 MB/s (15934 bytes in 0.000s)
+launch S2_2_R_texab: DONE 07:15:35
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 75.4 MB/s (15934 bytes in 0.000s)
+launch S2_3_N_texab: DONE 07:16:41
+install R: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 85.8 MB/s (15934 bytes in 0.000s)
+launch S2_4_R_texab: DONE 07:17:47
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 70.5 MB/s (15934 bytes in 0.000s)
+launch S2_5_N_texab: DONE 07:18:53
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 87.7 MB/s (15934 bytes in 0.000s)
+launch S2_6_B_texab: DONE 07:19:59
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 89.1 MB/s (15934 bytes in 0.000s)
+launch S2_7_N_texab: DONE 07:21:05
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 90.6 MB/s (15934 bytes in 0.000s)
+launch S2_8_B_texab: DONE 07:22:11
+install R: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 88.0 MB/s (15934 bytes in 0.000s)
+launch S2_9_R_texab: DONE 07:23:16
+proximity: automation_disable sent 07:23:16
+QR SESSION DONE S2
+== session S3 07:23:17: before:   ResumedActivity: ActivityRecord{edc1d3c u0 com.oculus.vrshell/.FocusPlaceholderActivity t20042} / mWakefulness=Asleep
+ACQUIRED by questr29b until 08:03 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 07:23:18
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 15.0 MB/s (5105 bytes in 0.000s)
+launch S3_1_B_sound: DONE 07:24:00
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 30.2 MB/s (5105 bytes in 0.000s)
+launch S3_2_N_sound: DONE 07:24:39
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 26.1 MB/s (5105 bytes in 0.000s)
+launch S3_3_B_sound: DONE 07:25:19
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 29.9 MB/s (5105 bytes in 0.000s)
+launch S3_4_N_sound: DONE 07:25:59
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 30.0 MB/s (5105 bytes in 0.000s)
+launch S3_5_B_sound: DONE 07:26:39
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_sound.cfg: 1 file pushed, 0 skipped. 29.1 MB/s (5105 bytes in 0.000s)
+launch S3_6_N_sound: DONE 07:27:18
+proximity: automation_disable sent 07:27:18
+QR SESSION DONE S3
+QR CHAIN DONE
+== session S4 07:28:25: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by questr29b until 08:08 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 07:28:27
+install R: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 84.6 MB/s (15934 bytes in 0.000s)
+launch S4_1_R_texab: DONE 07:29:32
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 90.4 MB/s (15934 bytes in 0.000s)
+launch S4_2_N_texab: DONE 07:30:38
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 91.5 MB/s (15934 bytes in 0.000s)
+launch S4_3_B_texab: DONE 07:31:46
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 85.9 MB/s (15934 bytes in 0.000s)
+launch S4_4_N_texab: DONE 07:32:51
+install B: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 90.3 MB/s (15934 bytes in 0.000s)
+launch S4_5_B_texab: DONE 07:33:59
+install R: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/qb29_texab.cfg: 1 file pushed, 0 skipped. 91.9 MB/s (15934 bytes in 0.000s)
+launch S4_6_R_texab: DONE 07:35:04
+proximity: automation_disable sent 07:35:04
+QR SESSION DONE S4
+QR S4 END

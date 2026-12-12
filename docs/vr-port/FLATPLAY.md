@@ -879,7 +879,21 @@ are put back first) all read one eye. The body doesn't move: `solveTorso` stands
 its middle to its side: the eye's most is 5.5 at the defaults, and 15.3 at the 8 and 8 `eyeOffMax` allows. With the trunk pitched
 forward (swimming's tilt, lying down: `avatar::ownPitchAngle`) a look up's neck turn and chest lean fade, gone at
 `vr_flat_eye_pitched_body` (30) degrees of it (his note 2026-11-23: looking up under water the eye stood among his own
-shoulders and saw them from below). `vr_flat_eye_pivot 0` is the eye
+shoulders and saw them from below). **Crouched, the trunk goes with the eye** (crouchview, his note 2026-12-12:
+crouched and looking straight up the torso covered the whole view, on and off with the walk's bob): the crouch folds
+the trunk 67 degrees forward over the hips, and the eye a look 85 up carries 8.4 units back and 3.2 down stood 1.4
+units inside its upper back. `flatplay::lookUpCarry` gives `solveTorso` the eye's own move for a look up, by the
+trunk's tip (all of it from the same 30 degrees), and the posed trunk is moved whole by it, last: the eye is over the
+shoulders as at a level look (3.1 units off the skin still, 2.0 at the walk's bob's lowest), the view where it was.
+`crouchNeck` is the level look's again (forward fades with a look down only; avatarikfix's 2.5 back and 2 down for a
+look up are out: they were 3.9 and 1.2 short). The hipfire gun hangs off the shoulders, so crouched and looking
+steeply up it sits with them (1.9 further back and 1.2 lower than before at 85 up), and through a crouch's ease it
+moves 0.15 units a frame against the view at 10 up (0.13 before), 0.29 at 30, 0.69 at 85 (0.18, 0.31 before). And
+your own body is never drawn from inside (`VR_AliasNearEye`: both sides are a held item's, not the body's), whatever
+pose lets the eye into it. `vr_flat_bodyview_test` (`Misc/quakevr/flat_bodyview_test.sh`): the drawn view's rays
+against the posed trunk every drawn frame, looking up 30 to 90 degrees, crouched, standing and through the crouch's
+ease, still, walking and strafing: no trunk triangle in the view, the eye at least 0.25 units off its skin.
+`vr_flat_eye_pivot 0` is the eye
 turning about itself, measured the same to the last digit (`flatsweep_test.sh`, archive/ROUND24.md). The numbers were chosen on the sweep's
 rows: see archive/ROUND24.md, "Flat pose, phase 1".
 

@@ -1,0 +1,79 @@
+verdicts: drill_held 5/0, drill_measure 9/0, drill_foe 3/0 x61, drill_grind 1/3, drill_face 2/1, drill_approach 1/1 x2, drill_fxreset 1/0 x2, drill_press 1/1 x17, drill_fx 2/6, drill_fxcool 0/1, drill_sound 0/4, drill_bore 3/4, drill_sound 0/2, drill_fx 0/2
+  drill_grind: FAIL the bit ground it
+  drill_grind: FAIL it was hurt
+  drill_grind: FAIL it bled
+  drill_face: FAIL the bit held about level
+  drill_approach: FAIL the bit's line meets a wall ahead x2
+  drill_press: FAIL the bit's line meets a wall ahead x17
+  drill_fx: FAIL the bit seen grinding a wall x2
+  drill_fx: FAIL wood or dirt: chips, no sparks
+  drill_fx: FAIL the grinding glow and smoke
+  drill_fx: FAIL the bit heated, glowing
+  drill_fx: FAIL the drill shook as it ground
+  drill_fx: FAIL the controllers buzzed
+  drill_fxcool: FAIL the bit cooled once it stopped grinding
+  drill_sound: FAIL the motor running (its loops in)
+  drill_sound: FAIL the bit spun up
+  drill_sound: FAIL the flat-out loop over the idle
+  drill_sound: FAIL a layer playing (a sound device)
+  drill_bore: FAIL the hole carved (2 spheres or more)
+  drill_bore: FAIL bored at least a sphere's radius deep
+  drill_bore: FAIL its spheres vr_drill_bore_radius
+  drill_bore: FAIL the bit drawn in its hole
+  drill_sound: FAIL a wall's grind layer up
+  drill_sound: FAIL the bit pushed into the wall (a load)
+  drill_fx: FAIL each carve burst out of the hole
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . QR T drill_e1m1
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . Saving game to autosave/e1m1.sav...
+  . drill_approach: moved 0.0 units; the player at 480 -352 88, the hand 486 -342 100, the tip 486 -345 72 (the bit)
+  . drill_approach: drawn: the grip 486 -343 101, the tip 486 -344 72
+  . drill_fx: 0 frames grinding (material -1, strength 0.00): sparks 0 dust 0 chips 0 smoke 0 glow 0 chunks 0; bursts 0 (0 made); heat 0.00 (now 0.00, glow 0.00); shake 0.00 mm; flat view 0.00 deg; buzzes 0; capped 0
+  . drill_fxcool: heat 0.000 (peak 0.000)
+  . drill_approach: moved 0.0 units; the player at 480 -352 88, the hand 486 -342 100, the tip 486 -345 72 (the bit)
+  . drill_approach: drawn: the grip 486 -343 101, the tip 486 -344 72
+  . geomodnet_hash: side=server pieces=0 boxes=0 hash=811c9dc5 records=0
+  . drill_sound: spin: motor 0.00 spin 0.00 load 0.00 (peak 0.00), surface stone, layers 0.00 0.00 0.00 0.00 0.00 (peaks 0.00 0.00 0.00 0.00 0.00), 0 playing
+  . drill_bore: 0 spheres queued (0 not), the carves 0 made, 0 refused (0 pending), 0.0 deep, the largest radius 0.00 (vr_drill_bore_radius 18.00, its facets within 18.00)
+  . drill_bore: the drawn bit's tip went 0.0 units past the wall's face (the hole 0.0 deep)
+  . drill_sound: bore: motor 0.00 spin 0.00 load 0.00 (peak 0.00), surface stone, layers 0.00 0.00 0.00 0.00 0.00 (peaks 0.00 0.00 0.00 0.00 0.00), 0 playing
+  . drill_fx: 0 frames grinding (material -1, strength 0.00): sparks 0 dust 0 chips 0 smoke 0 glow 0 chunks 0; bursts 0 (0 made); heat 0.00 (now 0.00, glow 0.00); shake 0.00 mm; flat view 0.00 deg; buzzes 0; capped 0
+  . geomodnet_hash: side=server pieces=0 boxes=0 hash=811c9dc5 records=0
+  . vr_profile_report: e1m1, the last 2.8 s: 200 frames, 13.96 ms apart (71.6 fps; worst 26.00), budget 13.89 ms; 1 missed a refresh, 1 hitches, 0 long (over 250 ms, left out)

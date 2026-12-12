@@ -87,6 +87,9 @@ enum class PutOff : za::U8
     Count
 };
 void putOff(PutOff what);
+// carveislands: a cut's islands (vr_carveislands.hpp): those it took away, their pieces, those it left, counted for
+// the window (vr_geomod_perf sum: carveperf_islands).
+void islands(int taken, int pieces, int left);
 
 [[nodiscard]] const char* stepName(Step step);
 // The `back`th newest frame with carve work (0 the newest); false past the oldest kept.

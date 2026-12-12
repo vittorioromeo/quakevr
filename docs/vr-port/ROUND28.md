@@ -4651,3 +4651,721 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is le
   rockets 39-42 -> 31 ms; vrstart 333-359 -> 285-306 ms, its worst carve frame 2.6-2.8 -> 2.0-2.2 (the lights).
 - **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
   the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
+
+## carvetex: the carved insides' looks -- a soil inside for dirt, half-size bricks with deep relief, a darker concrete; every inside's look tuned live (branch agent/carvetex, 2026-12-12)
+
+His flat-screen notes 8, 10 and 11 of 2026-12-12: "the 'dirt' inner carving texture looks more like rocks than dirt,
+and way too bright, the relief strength could also be increased ... add tunables to tweak the
+brightness/contrast/saturation and other useful parameters of these textures so that I can tweak their looks ingame";
+"the inner carving brick texture should be half as big ... and the reliefs should be stronger so the bricks pop out
+more thanks to parallax; a good example ... is the city2_1 texture"; "the inner 'unknown' texture is also too bright
+and needs stronger reliefs".
+
+- **What "dirt" and "unknown" were:** the `dirt` material (ground*, grass*, mud* ...: e1m1's cave floor ground1_6)
+  showed the bedrock's rock (`material dirt rock` in quakevr/data/geomod_insides.txt): blocks of stone with cracks.
+  `unknown` shows the concrete inside.
+- **Dirt (new built-in `qvrindirt`, `dirtInside` in vr_geomod_rock.cpp, `material dirt dirt`):** dark umber soil made
+  at load like the others (128 texels, the palette's rows 7 and 10): a fine crumbly grain over broad swells, soft
+  rounded clods each its own tone, damp darker patches, a few small pebbles in their sockets, pale root hairs, grit and
+  pores; no blocks, no cracks. Its own relief (5 units), drawn 1.5 times as deep.
+- **A built-in's look, live (Debug > Tunables > World > Carve Look, 35 rows; search "Carve Look"):**
+  `vr_geomod_look_<dirt|brick|concrete|stone|metal|wood|rock>_<bright|contrast|sat|relief|scale>`. Brightness,
+  contrast (about the texture's own mean luminance: `Rock::mean`) and saturation grade its colour; relief multiplies
+  its bumps and its parallax depth; scale is its size on the faces (1: a texel a unit). Defaults: brick scale 0.5 and
+  relief 1.75 (bricks 16 x 8 units, the joints half as wide, 4.4 units deep at vr_parallax_depth 2.5); concrete
+  brightness 0.65 and relief 1.75; dirt relief 1.5; everything else 1 (as made). The reinforced core has no rows.
+  (0.4 was tried for the concrete: under r_fullbright it is near black beside the map's own textures, whose walls
+  read about 93 of 255 there; the concrete as made reads about 70, the soil about 36.)
+- **How (no texture is made again, no extra pass):** the world's call data gains one vec4, `look`
+  (`VR_GeomodCallLook`, called once a texture a draw from r_world.c's `R_BModelCallCache`: x saturation, y and z the
+  colour's scale and offset -- contrast and brightness as one multiply-add -- w the texture coordinates' scale; any
+  other texture 1 1 0 1). The world vertex shader multiplies the texture coordinates by `look.w` (the lightmap's are
+  untouched; the parallax walks in world units, so its depth is the same whatever the size) and passes xyz flat
+  (location 23); the fragment shader grades the texture's colour right after it is read, under
+  `if (in_look != vec3(1, 1, 0))` (skipped for every other texture). The relief goes on the call's existing `extmat`
+  x and w (the generated normal and height strengths: the shader was already reading them). The same source on
+  GLES/Quest (the lite world too): there the colour and the size show; the Standalone preset has normal maps and
+  parallax off, so the relief does not.
+- **Looks, before/after** (`review/carvetex/sheet.png`; `<before|after>_<scene>_<0|1>.png` far and close): `dirt`
+  (e1m1's cave floor ground1_6, a rocket straight down at 100 1530), `unknown` (e1m1's cave wall uwall1_2), `brick`
+  (e1m5's city2_1 wall: the wall's own bricks beside the inside's) -- their before from origin/next's build;
+  `unknown_lit`, `brick_lit` (the dirt scene's well-lit crater with `vr_geomod_insides_force concrete|brick`) -- their
+  before is this build with the look tunables at the old values (the concrete's and the brick's textures are made as
+  before). Shot by `scratch/ctx_shoot.py` (flat, lit as in game).
+- **Tests:** geomodrender 31/0, geomodsmall 18/0, gles_render 16/5 (the known 5; ES compiles every program, 0
+  shader errors), tunables_test 39/0 20/0 3/0 15/0, relcheck passed. Two things seen on the way, neither kept
+  failing: the first geomodrender run after the shader change failed its VR fullbright shot (the frame dark:
+  30/1; 31/0 on the next two runs -- the programs were compiling the first time, not proven); gles_render's
+  `scrap` (the 2D pics' atlas) hash differed between the pc and es runs in two runs here (14/7) and matched in
+  the third (16/5); on origin/next the same atlas has the other hash in the esw run: its GPU copy has two
+  states from run to run, on both trees.
+- **Left / seen:** the crater's floor in the dirt scene takes far more light than the ground round it (white under
+  the rocket's fire, still clearly brighter 20 s later: the lightmap there, not the texture) -- part of "way too
+  bright", not looked into here. His checkout's uncommitted geomod_textures.txt marks uwall1_2 as stone (and ecop1_1,
+  ecop1_6 as metal): with that, e1m1's cave walls show the stone inside, not the concrete. The bedrock's rock is as
+  it was (its rows are there to darken it). The mock's first-person arms are in the flat shots.
+## meleeunarmed: a length multiplier per phase for unarmed enemy melee (branch agent/meleeunarmed, 2026-12-12)
+
+His words (flatscreen feedback, item 12): "Can you also add a speed multiplier for unarmed enemy melee attack phases?"
+"meleeonly" above gave the armed swings theirs and left the punches out. This adds them.
+
+**Which unarmed attacks have phases.** Only the armed humanoids' acts (`vr_ag_act`, timed by VR_AGP_Times) do:
+
+| attack | who | its phases (s, as tuned) | multiplied |
+|---|---|---|---|
+| punch: jab, cross, two hooks, uppercut | a humanoid with no weapon: "Armed Grunt / Enforcer: Fists", the arena's early fist waves, one whose weapon was knocked away | wind-up 0.08-0.14, strike 0.10-0.13 (the blow at 80% of it), recovery 0.18-0.24 | yes |
+| shove | an armed humanoid you crowd (`vr_enemy_shove`; guns only by default, every weapon and fists with `vr_agrunt_shove 2`) | wind 0.18, push 0.12 (it lands at the push's end), arms held out 0.10, back 0.16 | yes |
+| a gun's butt (`vr_ag_swing1`...) | a humanoid holding a gun, in melee | the model's shove frames at 10 Hz, no phases | no |
+| bites, claws, the id monsters' melee, the vore's and plain soldiers' shove (`th_vrshove`) | dog, fiend, ogre, shambler, zombie, a knight not armed | their model's frames at 10 Hz (think chains), no phases | no |
+
+The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`), as before.
+
+**The multipliers (how to tune).** Debug > Tunables, Combat > Armed Grunts - Unarmed Attacks:
+
+| row | tunable | a punch | the shove |
+|---|---|---|---|
+| Phase x: Wind-Up | `vr_unarmed_tell_mul_windup` | the fist drawn back | the arms drawn in |
+| Phase x: Strike | `vr_unarmed_tell_mul_strike` | the drawn fist to the blow | the push (it lands at its end) |
+| Phase x: Follow-Through | `vr_unarmed_tell_mul_follow` | the blow to the fist's full reach | the arms held out after the push |
+| Phase x: Recovery | `vr_unarmed_tell_mul_recover` | back to the guard | back to the stance |
+
+- 1 is today's attack exactly (the times, the pose's progress and the step in are bit for bit the same). 2 makes that
+  phase twice as long, 0.5 half. Clamped to 0.25..4, as the armed ones.
+- There is no Wind-Up Hold row: neither attack holds before its strike, so there is nothing to multiply. A hold would
+  be a new animation.
+- They go on top of Enemy Melee Speed and an elite's speed, and are separate from the armed swing's
+  `vr_agrunt_tell_mul_*`.
+- Tunables: frozen in release builds, so tune in a development build (cvars if he wants them on the Quest).
+- To watch: Debug > Tests, "Unarmed Attacks at You" (scene `unarmed_phases`: a fist grunt punches and shoves you, no
+  damage).
+
+**In code.** All in `vr_meleetell.cpp` (`meleetell::punchTimes`, `shoveTimes`, `punchFrac`, `punchTime`,
+`punchStride`, `unarmedMul`); the server's VR_AGP_Times and the engine's agTimes call the two `Times`.
+- A punch's strike has no blow phase of its own: the blow lands at 80% of its time (`meleetell::punchBlow`). So, as
+  the armed swing's, the strike's time splits there. The part before scales by Strike, the part after by
+  Follow-Through, and `punchFrac` maps the scaled time back onto the punch's curve. Its readers follow: the fist
+  (VR_AGP_Fists, agFists), the torso's wind and follow (VR_AGP_Phase, agPhase) and the Pose Keys (`agpose::ActTimes`
+  has `punch` beside `swing`; the blow's key stays at place 1.8). The strike/follow split helpers are shared with the
+  swing (`splitFrac`, `splitTime`, `splitScale`).
+- The shove's four times each scale by one multiplier. Its landing (`s >= tw + ts`) and its Pose Keys read the scaled
+  times.
+- A puncher's step in (1 unit a tenth of a second winding up, 3 striking) is divided by its phase's scale
+  (`punchStride`), so it comes as far in all, as a slowed one does.
+- **A punch's blow can no longer be stepped over.** The blow was dealt only in a frame inside the strike's last 20%
+  (20-26 ms). With Follow-Through under about 0.7, or a server frame over 20 ms, no frame fell in it and the punch
+  did nothing. Now a punch that reaches its recovery with its blow undealt deals it there, from its full reach
+  (`VR_AGP_PunchBlow`, `agPunchBlow`). The test's second stage (Follow-Through 0.5) found it: a punch ended with no
+  blow dealt.
+
+**Tests.**
+- `meleetell_test.sh` 4/0:
+  - `vr_meleetell_selftest` 122/0 (107 before). New: at x1 a punch's and the shove's times, progress and step are
+    exactly as tuned; each multiplier at 0.5 and 2 changes only its own phase, for both; with Wind-Up 2, Strike 2,
+    Follow-Through 0.5 a cross's blow lands twice as late (0.416 s, 0.208 unscaled) and the pose's blow is there;
+    `punchTime` inverts `punchFrac`; the clamp; the unarmed multipliers leave an armed swing alone.
+  - `vr_unarmedtell_test` 56/0 (new; vr_meleeaudit.cpp; Debug > Tests "Unarmed Attacks: Phase Multipliers Test"), in a
+    running game, scene `unarmed_phases`. Each punch and shove is probed at its start: the game's own VR_AGP_Length
+    with every multiplier at 1, then each at 2 alone. Each must add exactly its own phase, the four phases must be
+    the whole act, and a punch's strike must be four times its follow-through. Then it is watched: its blow
+    (`vr_ag_act_hit`) lands at the stage's wind-up and strike, and the act ends at its length. Stage 0 runs at 1,
+    stage 1 at Wind-Up 2, Strike 2, Follow-Through 0.5, Recovery 2. Measured: a cross's blow 0.208 -> 0.416 s, its
+    act 0.470 -> 0.907 s; the shove's landing 0.300 -> 0.600 s, its act 0.560 -> 0.970 s.
+  - The knight's swings (meleetell_check 7/0) and the keys (7/0) as before.
+- agrunt (247 cases): 235 pass. 55, 58, 59, 91, 209, 258 failed in the batched run and pass alone. 71, 78, 276 are
+  known flakes. 212 (meleerules: a side-step out of a sword's swing), 238 (elite3: stagger to its feet) and 264
+  (ragspring: grunt rifle step) fail the same way on origin/next 3ac0833445, run alone on both.
+- The targeted suite (arena 1-15, pickup_mag) 16/16; `tunables_test.sh` passed (39, 20, 3, 15 stages);
+  `vr_rigstudio_test_swing` 10/0; `vr_menu_path_check` 0 missing; relcheck passed (both release flavours).
+  (`vr_unarmedtell_test`'s count varies with the punches it sees: 46, 56 and 54 in three runs, 0 failed.)
+
+**Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
+them phases would mean new animations.
+## attachfall: a torch falls with its wall, a flame goes out with its pedestal (branch agent/attachfall, 2026-12-12)
+
+His flat-screen feedback of 2026-12-12, items 1 and 9: "drilling (or blasting) the wall behind a wall torch doesn't
+make the torch fall"; a pedestal destroyed "leaves the flame floating in midair".
+
+- **What existed:** `vr_lightfixtures` (a light-textured surface blasted away puts its lights out), `vr_carvedecor`
+  (`supportGone`: grass, moss, webs ask whether the solid under a root is gone), the cells' subscribers
+  (`vr_worldcells.hpp`: what changed where), and the wall torch's mount (`vr_mount`: a detach rule, `VR_Mount_Detach`).
+  Nothing tied a torch or a flame to the solid it is on.
+- **One support check** (`Quake/vr/vr_carvesupport.{hpp,cpp}`): the map's mounted lights with a model, from its entity
+  lump (the same on a server and on a remote client): a classname beginning `light_torch` hangs on a wall (the nearest
+  compiled solid sideways within 24 units, 16 ways; none: what is under it), one beginning `light_flame` stands on the
+  first solid under it (64 units). Each keeps up to 4 points inside that solid, 1 and 5 units deep (a torch: behind its
+  flame and behind its stick's foot, 8 lower). Gone: any point open in the carved world (`carvedecor::supportGone`).
+  Looked at only when the carved world changes (`cells::serial`), and only the items the changed cells reach (a
+  `cells::Subscriber`): no scan a frame, nothing with no carve. vrstart: 41 items, 31 on a wall, 10 standing.
+- **The server** (`carvesupport::serverFrame`, VR_ServerFrameEnd): the game's `VR_Fire_SupportGone(at, away)`, once an
+  item. A wall torch still on its wall there is detached by the world (`VR_Mount_Detach`): `VR_WallTorch_MountOff`
+  takes it as a hand does (still lit, a prop: MOVETYPE_TOSS, its crackle with it) and eases it 30 u/s off the wall; it
+  drops, can be picked up, and dies as any torch let go of. A static flame's fire spot gets kind -1, out
+  (vr_burning.cpp's three loops over the spots pass it): it burns nothing.
+- **The client** (`carvesupport::clientFrame`, every seat): the static entity at the item is drawn no more
+  (`ENTALPHA_ZERO`, which the fire particles, the flame wobble, the ambient embers and now the torch lights'
+  `torchKind` all skip); seat 0 silences the static sound there (the flame's `ambientsound` crackle) and, when it goes
+  out in play, lets a puff of smoke and `vr/torch_out.wav` out.
+- **The light:** `lightfixtures` holds each map light by the item at its origin too (`carvesupport::itemAt`): gone,
+  the light is switched off and the room relit (the same path as a blasted fixture; `vr_geomod_lights 0`: never).
+- **Saves and multiplayer:** nothing new is saved or sent. Each side works it out from the carved world it already
+  has (a save's boxes and pieces, a remote client's replica): after a load the engine tells the game again (the fire
+  spots are made anew by a load's spawns: a save keeps only their count, so a spot taken off the list was the wrong
+  one after a load: found by the test, hence the kind -1 mark); the fallen torch is an edict, saved as any.
+- **Debug > World > Carved Supports** (`vr_carve_support`): the items, what each is mounted on, which lost it, the fire
+  spots still burning.
+- **Test:** `Misc/quakevr/carvesupport_test.sh <agent> [out.png]` (vrstart, flat-screen, sound on at volume 0;
+  `vr_carvesupport_test find|torch|flame|loaded|view`): the wall bored at a torch's mount with the drill's hole -> the
+  torch off its wall, a taken one, still lit, fallen, its map light out; the campfire's stones bored -> its static
+  flame not drawn, its crackle silenced, its light out, 9 of 10 fire spots burning; saved and loaded -> the same.
+  Screens: `review/attachfall/before_after.png` (torch before/after, flame before/after).
+- **Left:** a carve reset (a debug command) gives the flames' looks and lights back, not the fallen torches nor the
+  fire spots (until the map starts again). A torch mounted on a carvable func_wall (not the world) has no support
+  found: it never falls. Arcane Dimensions' own flames match by the same prefixes when static (a brazier's whole model
+  goes with its flame); its switched (non-static) flames are not handled. No support check for a point 2 units of
+  crust still hold up (a thin shell over a tunnel keeps its flame). The entity lump is walked by a third small reader
+  here (brushlight and geomod_protect have their own): one shared reader would be a cleanup.
+- **Runs (2026-12-12, mock):** carvesupport 6/0 (find 3/0, torch 6/0, flame 6/0, loaded 7/0); geomodsave 37/0; drill
+  35/0; mapflameburn 16/0; mp_geomod, mp_drill 12/0, mp_geomodlights 12/0 (mp_suite: passed); relcheck passed.
+  lightfixtures 10/1 once (`lightfixtures_check`, the one with the 0.5 ms a frame limit), 11/0 the run after.
+- **worldrelight's "the same pieces as the sweep without" failed 2 runs of 4 with this branch** (origin/next: 6 of 6
+  clean), and it was the test's walls, not the carve: on a map with fewer than 34 walls (vrstart) `vr_geomodx_test`
+  finds its walls again at every step of a sweep (`findSpots`), looking from every live entity named `light*`,
+  `item_*`, `weapon_*` where it is that frame. The sweep bores the wall behind two wall torches; a torch now falls,
+  and a find some frames later looked from wherever it had fallen to: other walls (24 boxes and 647 pieces without the
+  late steps, 19 boxes and 492-503 with, against origin/next's 17 and 487, hash 521c2024), by how many frames a crater
+  took. Shown by switching the module's parts off one at a time: only the server's pass (the torch) moved the hash.
+  Fixed in the test: `findSpots` keeps the places it looks from as they were at the map's first find (`spotsFrom`).
+  Now 17 boxes, 487 pieces, 521c2024 with and without the late steps, as origin/next, the two torches fallen.
+- vr_flatsight.cpp gained its missing `Zancle/Math/Cos.hpp` (it compiled only by its unity group's order).
+
+## crouchfps: crouched in a carved hole with a gun, the wall search's steps stop at the first point in the wall (branch agent/crouchfps, 2026-12-12)
+
+His note (flatscreen, 2026-12-12): "Crouching and walking towards a carved hole or while inside a carved hole in the
+ground makes the FPS drop massively ... from over 250 to below 100. Only seems to happen with a weapon equipped."
+**Partly fixed: 40% of the frame's extra time is gone, the rest is named below.**
+
+- **Where the time went** (his quicksave, `vr_profile_detail 2`, then counters put in for the hunt and taken out):
+  all of it is `flatsight::apply`'s wall search (`wallSearch`: the weapon held out of the walls), in its world lines
+  (`handpose::lineTrace` -> `SV_Move`). Standing free a hand's search is three looks at the weapon's 26 points (155
+  lines). In a hole the gun stands in the hole's walls whatever the pose does, so the tilt's steps (`tiltNeedFor`: 10
+  degrees a step up to 85, then halvings) and the room's (`roomFor`: 2 units a step, and again for each halving of
+  the raise) all ran to their ends, and every step traced every point: 1,150 lines a hand a pose (tilt 550, room 545,
+  slide 35, back 35), he holds a gun in each hand, and walking the pose is made three times a frame with other reads
+  (the frame's start; the move's, whose eased tilt differs; the view's, after the server moved him): 2,300 lines a
+  frame standing in the hole, up to 7,100 walking. Each line near a carve costs 1.3 us (ThinLTO, 64 lines from his
+  eye in the hole: the carved world's sweep 0.33 where Quake's own hull check is 0.15, the crater's group
+  `VR_HullClipGroup` 0.60, the links and the rest 0.33). Not IK, not the body, not the piece count as such (588
+  pieces, 61 in the largest brush: the per-piece box test rejects all but 5%).
+- **The fix** (exact: the same poses, bit for bit): a step that only asks "still deeper than `tiltFrom`?" stops at
+  the first weapon point that is. `handpose::gunDepth` / `gunFloorDepth` take `stopPast` (default
+  `gunDepthWhole`: every point, as before); with it the point that was past it at the last such step is tried first
+  (`PoseSeat::deepLead`), and the depth returned is the deepest's whenever it is no deeper than `stopPast`. Used by
+  `slideFor`'s yaw steps, `tiltNeedFor`'s steps short of the last (the last one's depth is `tiltLeft`: whole) and
+  its halvings, and every step of `roomFor` (`gunDepthFloor` passes it on). A hand's search in his hole: 1,150 ->
+  400-440 lines (tilt 155, room 170-220). The same poses: `vr_flat_crouch_trace 320` through the repro (the drawn
+  gun's place a frame, crouching, walking in, in the hole) prints the same 646 lines with origin/next's exe and the
+  branch's (`scratch/cf_exact.sh`).
+- **A B B A** (PC ThinLTO, his quicksave, fixed 1/72 s frames run unpaced, other workers building: medians of 4,
+  ms a frame; `scratch/cf_ab.sh`): standing by the hole 4.30 -> 4.16 (232 -> 240 fps: the same); crouch-walking in
+  13.82 -> 8.15 (72 -> 123 fps); crouched in the hole, still 8.51 -> 5.13 (117 -> 195 fps); moving in it 14.74 ->
+  9.25 (68 -> 108 fps).
+- **Test:** `Misc/quakevr/crouchfps_test.sh` (e1m1, flatscreen: a pit carved at his feet with
+  `vr_test_carve_world cylinder 26 80`, a shotgun, crouched and walked in; the profiler's moves a frame, a count not
+  a time): 597 a frame in the pit where origin/next has 1,181 (the check: under 900), 183 standing free.
+- **Tried and not in:** each part of a crater's group tested by its own box before its planes
+  (`brushes::clipBox`'s leaves hold up to 4 parts): exact, no gain measured (0.60 -> 0.57 us in noise), reverted.
+- **What is left** (the frame in the hole is still 1 ms over standing, 5 ms moving), in the order I would take it:
+  1. the pose's three wall searches a frame while moving. The move's pose differs from the frame's start only by the
+     eased tilt (only `roomFor` / `raiseFor` read it: the slide, the way back and the tilt's search could be kept),
+     and the next frame's start reads what the last view read (kept across the frame when the server has not run);
+  2. the whole looks that are left (a clear look traces two lines a point: the line and the margin's level line; the
+     slide's first look, `gunBack`'s first round and the tilt's `before` are the same lines when nothing is drawn
+     yet: a memo of a search's lines would take 2 of 3 of a free hand's 155 too);
+  3. a line's cost near a carve: the crater's group (0.60 us: the parts tree's leaves, each part's planes its own
+     allocation) and the carved world's sweep (0.33 against 0.15).
+- **Suites** (crouchfps): crouchfps 5/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0,
+  flat_feet 16/0, drill 35/0, reload_magcollide 11/0, relcheck passed. Failing the same way on origin/next 3ac0833445
+  (the same lines and numbers, run the same way in this tree): flatwall 16/1 (tilted, the shots through the
+  crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
+  punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
+  52/2 (the sums before and after a switch).
+## drillflat: flat play's drill on the crosshair; its bit heats as it bores (branch agent/drillflat, 2026-12-12)
+
+His flat notes of 2026-12-12, items 4 and 5.
+
+**Item 4, the bit's heat ("I would like the drill tip to heat up with the same effect as the barrel glow when shooting
+weapons as I use the drill").** drillfx already heated the bit through the guns' barrel heat (`gunfx::frictionHeat`, the
+glow on the metal by `vr_hotblade.cpp`'s barrel path, `fx_gfx_barrel 0.42`): that path is right and unchanged (side
+shot: review/drillflat/bit_glow_cold_boring_hot.png, cold, boring, 1.5 s after). What he saw was a bit that never got
+hot: it heated only on the frames its line met the wall, and each sphere it carves (radius 18) leaves the bit in the air
+till it reaches the hole's bottom. Walked into a wall for 5 s with the trigger held it ground 23 frames and peaked at
+0.146, under the glow's 0.15 (`drillflat_probe.sh`, before). Now:
+- it heats on through those let-ups: while its bit spins and it ground within the last second (`workLatch`,
+  vr_drillfx.cpp), at the rate it last ground (the push times the material's share);
+- `vr_drill_heat_time` 5 -> 2 s to full heat on stone (metal 2.5 x, wood and dirt 0.5 x as before); cooling is the
+  guns' (Weapon Effects' Cool-Down Time, the slot's `fx_gfx_cool`).
+The same walk-in now peaks at 1.00 (glow 1.43 of 3 while still boring), cold again 1.5 s after it stops and cools.
+
+**Item 5, flat play's drill ("the drill tip almost never matches the crosshair target, as the drill is pushed up due
+to IK resolution, and the player often loses grip on the 2H grip hotspot").** The drill is a melee weapon to the flat
+pose: it never aimed at the crosshair's point (its bit ran parallel to the view, 5 right and 9 under the eye), and at
+a wall it went back towards its shoulder (up) and up into the view, the wall state taking the other hand off the bar
+(`wallLetGo`). Now the drill has its own hold in flat play (vr_flatsight.cpp `drillAim`, `drillHold`, `drillAimLast`;
+VR is untouched):
+- **Aim**: the bit's own line (the drawn model's +x through its muzzle, measured in `noteDrawn`) is put on the
+  crosshair's point: the hand turned at most `vr_drill_flat_turn` (20 degrees) off the crosshair's ray, and moved
+  across for the rest (a wall in his face: the drill comes towards the middle). The point's depth along the ray is
+  eased (12/s): a sphere just bored takes the crosshair's point 18 units deeper at once.
+- **At a wall**: back along that line only (`handpose::gunBack`, eased as every way back), at most
+  `vr_drill_flat_back` (16 units) and no farther than the arm reaches; never up, never round, no raise, no slide, no
+  wall state: the other hand stays on the bar, carried round and back with the drill.
+- **Pushed out**: while the trigger runs the bit the drill goes out along its line till its tip is on the point
+  (`vr_drill_flat_push`, 14 units at most, as far as the arm reaches), so he bores what the crosshair is on from where
+  he stands, the floor at his feet too, and the bit follows its hole in.
+- **Deeper**: `drill::bitFree` in flat play lets `vr_drill_flat_penetrate` (0.8) of the hand-to-tip length into walls
+  while the bit spins (before: the bit alone, 9.2 of 26 units); the server's bore line starts at the hand when the
+  bit's back is in the wall (before: no bore), the effects' line at the rear handle.
+
+Numbers (`drill_test.sh aim`, flat, e1m1, `vr_drill_test flataim`): the crosshair's point off the drawn bit's line
+(the mean over the steady frames; the running drill shakes about its pose): idle 0.09, walking into the wall boring
+0.09, the floor 0.10, up 0.08 units. The last sphere's centre off the crosshair's ray: the wall 2.54, the floor 2.22,
+up 0.14 units. The other hand off the bar: 0 frames in each (counted from its first take; the test's own 70 degree
+view snaps start the count again: a view turned that far in one frame drops any two-handed hold, as before).
+
+New tunables (Debug > Tunables > Weapons > Drill): `vr_drill_flat_penetrate`, `vr_drill_flat_turn`,
+`vr_drill_flat_push`, `vr_drill_flat_back`. Test aids: `vr_drill_test flataim reset|look <pitch> [turn]|stand
+<units>|[carved] [units] [hole units]`, `vr_drill_test face <units>`, `vr_debug_chainsaw 2` (drillHold's line each
+pose). Shots: review/drillflat/flat_walkin_before.png, flat_aim_after.png (idle, boring the wall, the floor, up),
+flat_boring_zoom.png, bit_glow_cold_boring_hot.png.
+
+What is left: the walls that meet the bit's line beside the crosshair (the drill at the hip, a pillar's edge nearer
+than what the crosshair is on) are still bored where the bit meets them; an idle drill walked right up to a wall goes
+into it by what `vr_drill_flat_back` cannot take back (it does not tilt: his ask); a loose piece of the wall in the
+hole is bored where the tip meets it (off the ray by the turn's sine).
+
+## carvelight: a crater's faces lit alike, none black beside a bright one (branch agent/carvelight, 2026-12-12)
+
+His flat test, item 7: "some triangles in the holes are much much darker than others" (drilled holes in e1m1's
+ground; `review/carvelight/his_report_1212.webp`). Also: crater insides whitish, too bright (start's spawn floor).
+
+- **Not stale light:** on his save `vr_brush_rebake check` changes 0 of 1148 brushes: the carves' own rebakes are a
+  full rebake's. The bake's model was the cause, in three places (vr_brushlight.cpp):
+  1. **The fill was one value a face, all or nothing.** A cut face's fill (`carvedFill`) tried the six axes from a
+     point off its middle and averaged the ones that saw the compiled world's open space: one seen = the whole face
+     as bright as the floor outside, none = black. In a drilled hole one face's middle sees straight up and the
+     next one's does not.
+  2. **It was added to the lights' own light**, though it is the floor's whole compiled light (the same lights):
+     a face that saw both was about twice as bright as the ground round the hole (the "whitish" insides: up to 150
+     of 255 where the ground has 70).
+  3. **Luxels under a neighbouring piece were baked black** (their point inside the other brush: every line from it
+     blocked) and the lightmap's filter drew the lit luxels beside them darkened; a small face's luxels all lie on
+     its edges, so a neighbour at a sharp corner blackened the whole face.
+- **Now** (one path, no setting):
+  - `craterFill`, a luxel's: along 26 ways (a cube's faces, edges, corners; those leaving the face or along it), the
+    point where the solid the map had ends within 256 units (the clip hull: `firstOpen`), the lit world surface there
+    (`firstLitSurface` over 2 units), if the luxel sees it through the carved world and the other brushes: its
+    compiled light there (every style at its average). The fill = those lights by each way's cosine to the face over
+    every way's, plus what the crater's own faces throw back into the rest of the face's view: half (`craterBounce`)
+    of the openings' mean light, by how open the place is (half its ways open: fully). A way that sees no opening
+    counts as dark: a face is as dark as its view of the openings is small, its neighbours nearly as dark. A rim
+    luxel just outside the map's solid: the light of the surface it left.
+  - Made at every other luxel each way (a quarter of them); the rest take the mean of those beside them when the
+    face's luxels are done (`fillFace`), where each luxel's first style is written: the fill **where the lights' own
+    light is less** (`max`, the other styles' average share taken off first), never their sum. A face in the open
+    (not in the map's solid) keeps the old fill (`residualFor`).
+  - A luxel's point in solid, the world's or another brush's (`inSolid`), is moved towards the face's middle if the
+    middle is open; one still in solid is not lit (no traces) and takes the mean of the lit luxels beside it, ring by
+    ring (`spreadFace`).
+  - `craterFill` returns between two ways when the bake is asked to stop (the luxel made again in the next slice): a
+    way's lines through a crowd of pieces take up to 0.1 ms, and the main thread's stop waited for the luxel.
+- **His save** (119 cut faces round his holes, a face's lit luxels): before 90% of the faces at 0 with a few at
+  110-150; after: 5% / median / 95% = 31 / 70 / 108, none under 12, none over 120. Shots (same viewpoints, before
+  left, after right): `review/carvelight/his_e1m1_holes_before_after.png`.
+- **Cost:** A B B A (PC ThinLTO, real time; A = carvefast6's final exe): sweep e1m1 main-thread carve work 243, 251 -> 223, 293 ms, carve p99 1.09, 1.25 -> 1.09, 1.35, worst 2.57, 2.57 -> 2.54, 12.4 (B's second run was disturbed:
+  9206 frames for 10134-11086, its worst frame the body step's 12.3 ms, which this does not touch), the stop's
+  wait 4.5, 5.6 -> 4.7, 7.3 ms a sweep (worst 0.18, 0.68 -> 0.23, 0.82), the bake's pool time 2596, 2632 -> 2565,
+  3100 ms; vrstart 267, 262 -> 251, 248 ms, p99 1.60, 1.60 -> 1.44, 1.47, worst 4.6, 2.5 -> 4.6, 5.5, pool bake
+  1001, 1024 -> 486, 489 ms (the luxels under a neighbour -- most of a carved world's: the faces between its
+  pieces -- no longer trace to the lights). On the way: the fill at every luxel with the render BSP walked 256
+  units a way took 2.2 times the sweep's pool time and a stop waited up to 6.9 ms for a luxel (hence every other
+  luxel, the clip hull's walk, the stop between ways, no moving of luxels on a buried face). Fixed frames, the
+  sweep's bakes counted: 10546 -> 10472 jobs, 292605 -> 132185 light traces.
+- **Test:** `vr_geomodx_test lighteven` (worldrelight_test.sh, after vrstart's sweep): each cut face that shows (a
+  point 2 off its middle open, in the map's solid; 1 off it in no other brush) against the ones within 48 units: at
+  most one in 25 under a quarter of their median or over 2.5 times it. vrstart 3 of 120 (before 5), e1m1's sweep 10
+  of 699 (before 34).
+- **Left:** the faces still dark among lit ones are in slits between pieces or under slivers (probed: every way
+  blocked by a brush within a few units). A deep hole's end is dark as a whole (no opening in view: only the map's
+  minimum light): by design; a floor for it would be a look to choose. `craterBounce` (0.5) and the reach (256) are
+  constants. The seed (the light shown until the bake lands) still weighs the six axes' surfaces a luxel; its test
+  (within 50% a face, 25% in all) passes.
+## crouchview: flat play, crouched and looking up, the torso over the whole view (branch agent/crouchview, 2026-12-12)
+
+His note (flatscreen feedback 2026-12-12, item 2): "Crouching and looking straight up sometimes results in the player's
+torso blocking the camera view completely, seems related to the torso bobbing up and down."
+
+- **What it was.** Two things together. (1) A look up turns the flat eye about a point in the neck and carries it with
+  the chest's lean (`flatplay::neckPivotShift`: 8.4 units back and 3.2 down at 85 degrees), both made for an upright
+  trunk. The crouch folds the trunk 67 degrees forward over the hips, so that eye stood inside the upper back, 1.4
+  units under its skin (crouched, still, 85 up: every ray of the view met the trunk's inside first). (2) A view entity
+  whose bounds hold the eye is drawn two-sided with the depth clamped (`VR_AliasNearEye`, vr_nearclip_held 2: made for
+  a gun pushed into the face), and the body is a view entity: with the eye in the trunk and inside those bounds, the
+  trunk's inside covered the view. The walk's bob (the camera's only: the body is posed off the eye without it,
+  flatbob) took the eye in and out: "sometimes". Measured before: the trunk over the view's middle in 91 of 144 frames
+  walking, 144 of 144 still; 6 of 12 screenshots through a walk dark (review/crouchview/before_crouch_walk_85up.png;
+  after: none, after_crouch_walk_85up.png).
+- **The pose.** `flatplay::lookUpCarry(lookAngles, trunkTip)`: the eye's own move for a look up, by how far the trunk
+  is tipped forward (all of it from `vr_flat_eye_pitched_body`, 30 degrees: the number that keeps the eye off a
+  swimming or lying trunk; there the eye stays, here the trunk goes). `solveTorso` measures the tip (the chest's line
+  off upright in the body's facing, before the look's lean and the walk's motion) and moves the posed pelvis, spine
+  and chest whole by it, last; his own body from his own eye only. The view is where it was. `crouchNeck` is the
+  level look's again: avatarikfix's shoulders 2.5 back and 2 down for a look up (3.9 and 1.2 short) are out; its
+  `pitchFade` of the crouched chest's lean stays.
+- **Tried first, not in:** fading the eye's move in the crouch (`lookUpShare` by the crouch's tip, as under water).
+  It cleared the eye too, but the hipfire gun hangs off the shoulders: through a crouch it stepped 2.15 units a frame
+  against the view at 85 up (flatadscrouch 28/8 at 10 up, 32/4 with the fade eased by the crouch's share).
+- **The render rule.** `VR_AliasNearEye` gives your own body (`VR_DRAW_BODY`) the depth clamp only, never both sides:
+  an eye that gets into the trunk in any pose sees past it, not its inside. Headset and flat (the rule is shared; no
+  headset pose was changed). Alone it already clears the view (the old pose, 12 of 12 shots clear).
+- **Test.** `vr_flat_bodyview_test [trace]` (vr_flatfeet.cpp; `Misc/quakevr/flat_bodyview_test.sh`; Debug > Tests,
+  "Flatscreen: Body Out Of The View Test"): on vrtesthall, each drawn frame (`VR_FlatFeetSeatDrawn`, now also the one
+  seat's pass in gl_screen.c) 21 x 13 rays through the view as drawn against the torso-and-leg triangles as posed
+  (`avatar::posedMesh`). Ten cases of 144 frames: crouched still, walking, strafing at 85 up; walking at 90, 60, 30
+  up; standing up and crouching in turn at 85 up; standing and running at 85 and 90 up; and crouched 70 down, where
+  the rays must find the trunk. Before 3 of 9; now 10/0: the trunk in 0 frames of every look up, the eye 2.0 to 3.1
+  units off the skin crouched, 2.9 through the crouch's ease, 0.7 to 1.3 standing at a run (0.25 asked: the near
+  plane's corners are 0.19). flatsweep: 44 failing rows -> 18, none new (the eye inside the mesh at -85 crouched:
+  gone; the gun in the torso crouched on the sights 4.47 -> 2.59).
+- **The gun.** A hipfire gun hangs off the shoulders, so crouched and looking steeply up it sits with the moved trunk
+  (at 85 up 1.9 further back and 1.2 lower than before), and through a crouch's ease it moves against the view 0.13,
+  0.15, 0.29, 0.63, 0.69 units a frame at 0, 10, 30, 60, 85 up (before 0.13, 0.13, 0.18, 0.31, 0.31; flatadscrouch,
+  which asks 0.25 at 0 and 10 up: 36/0).
+- **Left.** Standing at a run and looking 85-90 up the eye passes 0.7 units over the upper back at the bob's lowest
+  (never in the view; as before). A look up's bob is along the view (as a look down's was before flatfeel's
+  `vr_flat_bob_look_down`): not changed, he did not ask.
+
+## carveislands: a carve takes the pieces it leaves hanging in the air with it (branch agent/carveislands, 2026-12-12)
+
+His flat test item 6: "Destroying geometry can sometimes leave tiny floating brushes, especially when drilling ...
+detected and destroyed or turned into physical debris, within reason -- it needs to be efficient and performant."
+
+- **Where:** a crater's or a bore's settled cut (vr_blastcarve.cpp `settleSolve`, the pool's job; a remote client's
+  `cutMergeIn`), after its pieces are merged and before they are made: `dropIslands` -> `carveislands::find`
+  (vr_carveislands.hpp / .cpp, new). Nothing of the map is read beyond the merge's own list (every world piece meeting
+  the cut's bounds and 16 units), the promoted boxes near it and the map as compiled (`carveislands::snapshot`, the
+  main thread's at the gather).
+- **The search:** from each piece the cut made, the pieces are followed through face contact (two faces on one plane,
+  facing, their common part over 0.01 units squared) until one is held: a piece not the breakable world's (bedrock,
+  core, a static brush entity's), one at the list's box's border (the budget: nothing wider than the cut and 32 units
+  is an island), or one against the world not promoted (points just out of its axial faces solid as compiled and in no
+  promoted box). A group that ends without is an island.
+- **Only what the carve made hang:** the world before the cut is the pieces and the parts the cut took (each chunk's
+  part inside the shape: a node each; a cut piece is one with its chunk's part whatever its faces' area, merged pieces
+  carry their chunks: `MergeItem::chunk`, `MergeWork::chunkPairs`). An island goes only if through those parts it
+  reached something held, or an island too big to go. A block that hung in the air as the map has it stays (unit test).
+- **Sizes (tunables, Debug > Tunables):** `vr_geomod_island_max` 32768 units cubed (a block of 32; bigger islands are
+  left; 0: the search off), `vr_geomod_island_small` 64 (an island under it just goes; a bigger one falls as rubble
+  chunks, one a piece of its size and texture, 12 a cut at most: `throwIslands` -> `rubble::fling`, the client's own
+  as a crater's rubble -- the server's in the crater's Rubble step, a remote client's after its replay).
+- **One commit, no record of its own:** an island's pieces that are the cut's are never made, the others go in the
+  cut's removes: the same swap, the same geomod record (kind 5). A remote client finds the same islands in its replay
+  (the same list, boxes and map; a replay that came out otherwise takes the server's pieces as before).
+  `QVR_NET_VERSION` 63 (the same record, another result). Saves keep the pieces as they are.
+- **Counts:** `blastcarve::Stats::islands / islandPieces / islandsLeft`; `vr_geomod_perf sum` prints
+  `carveperf_islands <label>: taken N pieces M left K`; `developer 1` says each island at its commit.
+- **Check:** `Misc/quakevr/carveislands_test.sh` (`vr_carveislands_test unit | left | taken`, e1m1): unit 4/0 (a
+  hanging block cut at a corner stays; a block cut off its arm goes with the arm's stub, 14075 units cubed); a ring of
+  eight bores round a column and a ninth under its foot: with the max at 100 the column (50 pieces, 375 units cubed)
+  hangs there (the look before), at the default it goes (6 islands, 48 pieces: the column and five slivers under a
+  unit cubed), nothing left. Shots: `review/carveislands/left_then_taken.png`.
+- **Not in:** a static brush entity's pieces are never islands (held); an island is debris as rubble chunks, not a
+  body of its own shape; a piece of no volume the cut sets aside (`loose`) is made as before. vrstart's bridge boards
+  were taken whole by the first rule tried (any held group at the hole): hence the parts.
+
+### carveislands, second pass (2026-12-12): the measured A/B, the boards, a sliver rule
+
+- **A sliver goes whatever held it** (`sliverVolume`, 1 unit cubed, vr_carveislands.cpp): a drill sweep over an e1m1
+  wall left two flakes of under 0.05 units cubed "hanging before the carve" (their hold on the removed part was under
+  the contact area, so nothing showed the carve made them hang). No author's board is that small. The same sweep now:
+  19 islands taken (19 pieces), none left.
+- **The test's sweep** (`vr_carveislands_test sweep [radius cols rows spacing depth]`, in `carveislands_test.sh`'s
+  second game): rows of bores over the surface the view looks at; counts the islands and the surface's solid points
+  (a grid of 4 units) gone past the bores' own reach and past an island's. vrstart's bridge boards (the map author's
+  planks, hanging as built; 12 bores of radius 12, 22 apart): 16 islands taken (35 pieces, the biggest 145 units
+  cubed: the bits between the bores), 153 of 434 points gone against 152 with the search off, 0 past the bores' reach:
+  every board stays. With the drill's own bore (18, 14 apart): 7 islands (8 pieces), 204 points gone, search on or
+  off. e1m1's wall (32 bores of 18): 19 islands, 0 points past the bores. Shots (before | after):
+  `review/carveislands/boards_before_after.png`, `..._search_off.png`.
+- **Perf, measured** (ThinLTO, real time, exclusive, the cf harness's three scenarios; A = origin/next bcd480b789's
+  exe, B = the branch's, C = B with `tune vr_geomod_island_max 0`; A B B A rounds in four windows, all runs pooled:
+  median (range), ms):
+
+  | scenario (runs A/B) | carve main sum | carve p99 | carve worst | pool merge job |
+  |---|---|---|---|---|
+  | sweep e1m1 (4/4) | 229.7 -> 222.6 | 1.103 -> 1.087 | 2.61 -> 2.56 | 996 -> 1015 (+2%) |
+  | ten rockets (16/16) | 30.7 -> 31.4 | 0.63 -> 0.69 | 1.98 -> 1.99 | 7.3 -> 9.1 (+25%) |
+  | vrstart sweep (6/6) | 294.8 -> 288.6 | 1.73 -> 1.67 | 5.3 -> 6.0 (2.6-7.1 / 3.5-10.5) | 18.7 -> 24.4 (+31%) |
+
+  The search runs in the cut's pool job (the merge job): +0.2 ms a rocket there, nothing measurable on the main
+  thread (each main-thread step's median within 0.1 ms over ten rockets; bake and relight +0.7 and +0.6 ms in all:
+  the faces a taken island uncovers). Islands in those runs: sweep 20 taken (20 pieces), ten 1, vrstart 3, none left;
+  the worlds differ from next's there only (sweep 500 pieces against 506, ten 218 / 219, vrstart 484 / 487), and C's
+  hash is next's (9239b61b, ten). One thing not explained: ten's whole-frame CPU (the carve frames', everything in
+  them) reads higher on the branch's exe with the search on and off alike: p99 5.2 -> 6.2 (C 5.9), worst 12.6 -> 14.0
+  (C 14.1), the ranges on top of each other (8.8-19.3 / 10.8-20.2 / 10.5-25.4), the carve's own part of those frames
+  equal: the exe or the noise, not the search. Sweep and vrstart show nothing of it (cpu p99 3.09 -> 3.11, 8.70 ->
+  8.79). The logs: `scratch/ci/ab_*.log`, pooled by `scratch/ci_pool.py`.
+- **xplat_hash_check**: next's exe, the branch's, the branch's with the search off: the same hashes and dumps on e1m1
+  and e1m6 (no cut of that script leaves an island: 0 taken). `vr_menu_path_check maps/vrcalibration.map`: 0 missing.
+- **Tests on the last commit**: carveislands 4/0 (unit, left, taken, sweep), geomodsmall 18/0, geomodrender 31/0,
+  geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 19/0, drill vr flat save 35/0, mp_geomod 30/0,
+  mp_drill 12/0, relcheck passed.
+## crouchfps s2: the wall search asks a line once, a crater's clip stops at a miss (branch agent/crouchfps, 2026-12-12)
+
+Stage 1 (above) cut the search's steps. This stage takes the two exact leads it left (2 and 3); lead 1 (three searches
+a frame while moving) is left alone on purpose, it changes the poses. Nothing here does: the 646 lines of
+`vr_flat_crouch_trace 320` through his save's repro are the same before and after each change (A against A 0, A
+against B 0).
+
+- **A search's lines are kept while it runs** (`handpose::LineMemo`, vr_handpose.cpp `lineTrace`; opened by
+  `flatsight::wallSearch`). The slide's look, the way back's first round and the tilt's look before it turns ask for
+  the weapon's depth where it stands, from the same head: the same 26 points' lines three times over, and the steps of
+  the tilt and the raise come back to places already asked. A line is its two ends bit for bit (1,024 slots by their
+  hash, a slot taken by the last line that hashed there); what it met the first time is what it meets again. The memo
+  lives for one hand's search and no longer, so nothing in the world moves under it. A free gun standing: 183 -> 88
+  moves a frame; in the test's pit 733 -> 641.
+- **A crater's group clip** (`brushes::clipConvex`, vr_brushes.cpp): a line near his hole met the boxes of a dozen of
+  the crater's 45 parts and read every plane of each, 250 planes a line, to find it met one or none. The planes are
+  now left as soon as the move is known to miss the part (it starts outside, and its way in is already past its way
+  out: the one only grows and the other only shrinks, so no later plane changes the answer), and a line (no box)
+  takes each plane's distance as it is instead of summing the box's share of it (0). `clipBox` looks its group up
+  once. The group clip 0.60 -> 0.24 us a line (ThinLTO, 64 lines from the eye in his hole, A,B,A,B). Every move at a
+  crater gets it, a player's box too.
+- **A carved brush's pieces** (`hull::clipCarved`, vr_hull.cpp): a line there walks some 31 pieces of the carved
+  brushes it passes and meets the box of almost none; that test is now in the walk itself, not a call a piece. The
+  world's clip 0.69 -> 0.64 us a line (same bench, a busy machine: 0.33 quiet in stage 1). Small, kept because it is
+  free; the sweep's 45 tree nodes a line (Quake 3's unit of slop, in doubles) are the rest of that cost and are what
+  the sweep is.
+
+Frame times, his save (`his_quick_1212.sav`, flat, ThinLTO, ABBAABBA, medians of 4, a quiet machine; the game's own
+cap is 250 fps = 4.0 ms):
+
+| phase | origin/next before s1 | s1 (next cc16eb64da) | s1 + line memo | s2 (all three) |
+|---|---|---|---|---|
+| standing beside the hole | 4.30 ms, 232 fps (*) | 4.01 ms, 249 fps | 4.02, 249 | 4.02 ms, 249 fps |
+| crouched, walking in | 13.82 ms, 72 fps (*) | 7.32 ms, 137 fps | 6.88, 145 | 5.90 ms, 169 fps |
+| crouched in the hole | 8.51 ms, 117 fps (*) | 4.33 ms, 231 fps | 4.28, 234 | 4.11 ms, 244 fps |
+| crouched, moving in it | 14.74 ms, 68 fps (*) | 7.88 ms, 127 fps | 7.40, 135 | 6.16 ms, 162 fps |
+
+(*) stage 1's own run, a busier machine (its s1 column there: 240 / 123 / 195 / 108 fps); the other three columns are
+this stage's two runs (s1 against s2, s1 + memo against s2; the memo alone against s1 on a busy machine: walking in
+9.12 -> 7.08 ms, in the hole 5.23 -> 4.70, moving 8.38 -> 7.87).
+
+- **Tried, not in**: the group's lookup moved wholly into `clipBox` (`VR_HullClipGroup` would then ask
+  `SV_HullForEntity` for every brush model, a Host_Error for one that is SOLID_BSP and not MOVETYPE_PUSH): not worth a
+  risk for a name compare. A tree over a carved brush's pieces: at most 0.03 us of a line's 1.1, not built.
+- **What is left**: lead 1. Moving, the hands are posed three times a frame and each pose that differs searches again
+  (the second differs from the first only by the eased tilt; the third by the view's own move). One search a frame
+  would take the moving frame from 6.2 ms to about 4.7 (the search's lines are 2.1 ms of it, two thirds of them the
+  second and third pose's), but the drawn pose would then be a frame's part behind the view, or the search's reads
+  would have to be proven not to depend on what differs: his call. Standing in the hole is at the cap's edge (244 of
+  250 fps).
+- **The test** (`Misc/quakevr/crouchfps_test.sh`) also holds the memo now: a free gun's frame stays under 120 moves
+  (88; 183 without the memo).
+- **Suites**: crouchfps 6/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0, flat_feet 16/0, drill
+  42/0, magcollide 11/0, geomodtrace 2/0, geomodphys 21/0, geomodents 7/0, geomoddoors 22/0, geomodledge 5/0,
+  geomodnav 6/0, geomodsmall 18/0, geomodsave 37/0, geomodvoid 9/0, vrslide 2/0, prone 32/0, crawl 18/0, lowceil
+  16/0, relcheck passed. Failing as on origin/next: flatwall 16/1, flatads 12/1, flatplay 30/1, flatslide 30/3,
+  flatreload 52/2 (stage 1's five, the same lines), and geomod 12/2 (the outer wall with bedrock behind it not found,
+  so its light unchecked) and geomodwater 13/1 (the swim phase's room in the crater), both run the same way on a
+  build of next cc16eb64da's sources in this tree: the same lines fail.
+
+## questr29: round 29's carve on the Quest 3 -- the same pieces as the PC, what a hole waits for, carvetex's GPU cost (branch agent/questr29, 2026-12-12)
+
+His item 13 ("The Quest is yours"). Release APK of origin/next 6d9fa23f5e + this branch's test aids (7b220d64df),
+Quest 3 reporting worn (prox_close at each session's start, automation_disable at its end), 72 Hz, clocks 2361/690
+MHz, 25-39 C, his preset (dynres on) but for item 5. Scripts, cfgs' maker, parsers and every table as printed:
+`review/questr29/` (`scripts/qr29_*`, `results/*.txt`); the launches' logcats stay in the tree's scratch.
+
+**1. Cross-platform reference: equal.** `xplat_hash_check.py` now carves vrstart too (a scripted blast, then the
+drill's bore swept over a wall). PC (fixed frames) against PC (real time) 10/0; **PC against the Quest 11/0**: e1m1
+315 pieces `133807c4` (boxes 10 `68090acb`, flood 982 cells `dfcbdd33`), e1m1 after a save's load the same, e1m6 15
+pieces `7d1588fe`, vrstart 446 pieces `f1cfe6f3` (boxes 17 `a88b5fed`); the four brush dumps equal to the bit (0
+numbers differ). Reported only, as before: the relit light's hash differs on e1m1 and e1m6 (equal on vrstart), libm's
+sin/cos differ (why the shapes use the portable ones). The Quest's reference: `review/questr29/results/
+xplat_quest_reference.txt`. Inside the script, both machines alike: `worldrelight_check` 5/2 (lit through the hole,
+faded in) and on vrstart the test's `find` (fewer than 34 walls) -- not looked into.
+
+**2. Carve cost on the Quest** (3 vrstart + 2 e1m1 launches, each kind on the map loaded fresh; 3 + 2 sweep launches;
+`vr_geomod_perf sum`'s carve work on the main thread, the frame period over every frame from the blast to 30 idle
+frames; geomodquest3's column is its "now"):
+
+| case | carve p99 / worst ms a frame | frame period worst, median (max) | geomodquest3 | frames over 27.8 ms a launch | geomodquest3 |
+|---|---|---|---|---|---|
+| vrstart rocket | 3.3-4.6 / 7.7-8.6 | 40.6 (44.0) | 57.0 (57.6) | 2, 2, 1 | (unworn) |
+| vrstart grenade | 4.4-6.3 / 6.5-12.6 | 33.2 (41.2) | 34.9 (56.0) | 3, 3, 1 | 10, 3, 0 |
+| vrstart triple | 5.2-7.6 / 6.9-20.7 | 46.8 (50.4) | 195.5 (197.6) | 8, 7, 10 | 5, 12, 14 |
+| e1m1 rocket | 1.2 / 1.2 | 26.6 (28.3) | 31.7 (35.2) | 1, 0 | 1, 1 |
+| e1m1 grenade | 1.0 / 1.0 | 19.0 (20.6) | 21.7 (22.1) | 0, 0 | 0, 0 |
+| e1m1 triple | 2.1-3.9 / 2.1-3.9 | 34.2 (34.5) | 336.1 (542.4) | 2, 1 | 2, 10 |
+| e1m1 drill sweep (40 bores, ~14 s) | 6.0-6.9 / 8.5-9.2 | 30.4 (30.8) | -- | 10 in the 3 sweeps | -- |
+| ... a rocket into the swept wall | -- / 13.3-15.3 | 38.5 (46.0) | -- | 3, 4, 4 | -- |
+| vrstart drill sweep (17 bores) | 6.9 / 10.0-11.2 | 38.9 (44.1) | -- | 8, 8 | -- |
+
+  No compositor fence timeout in any launch (geomodquest3's stalls stay gone); no frame over 51 ms where the triples
+  had 195-540. What the frames over 27.8 ms are (`vr_profile`'s hitch lines, `results/carve_quest_long_frames.txt`):
+  on e1m1 the runtime's wait (GPU-bound, 28-39 ms: all 10 of the sweeps', 5 of 8 after the rocket into the swept
+  wall); on vrstart mostly the main thread: **`sound` 9-20 ms in the blast's frame in every rocket and grenade launch
+  there** (not on e1m1), `quakec` 11-19 ms (the grenade's), `light setup` 15-16 ms (the triple, 5 of its 13), the
+  triple's promote 9.5-12.6 ms once in two of three launches, and the rocket into a swept wall's cut 13-14 ms (its
+  pieces' `create` on the main thread). vrstart idles at 68-72 fps with the GPU at 13.2-14.2 ms and drops to 62-64
+  fps (GPU 15.1-15.7) once carved: it has no room. Worst carve step over all runs: bake 10.6 ms (vrstart grenade).
+
+**3. The hole's delay** (a blast queued to its cut's commit, drawn in that frame; new: `Stats::holeMs`, the perf
+test's "hole after N ms" line; the PC is this branch's build run the same way in real time):
+
+| case | Quest: server frames (ms) | PC: frames (ms) |
+|---|---|---|
+| e1m1 rocket, a fresh wall | 12, 13, 12 (158, 171, 160) | 8 (94) |
+| e1m1 grenade | 9, 9 (103, 120) | 7 (79) |
+| vrstart rocket | 16, 17, 16 (219, 239, 220) | 8 (96) |
+| vrstart grenade | 31, 33, 30 (410, 442, 401) | 9 (109) |
+| e1m1 drill sweep, the 40 bores' mean | 20.7, 20.7, 19.8 (274, 275, 263) | 9.0 (120) |
+| ... their longest | 34, 32, 29 (445, 418, 406) | 11 (148) |
+| e1m1 rocket into the swept wall (slivers) | 36, 36, 34 (491, 502, 460) | 10 (125) |
+| vrstart drill sweep, mean / longest | 16-17 (215-230) / 22-25 (295-343) | 7.6 (102) / 8 (111) |
+| three rockets at once, the last hole | vrstart 68-72 (932-975), e1m1 43-46 (560-597) | 23 (308), 32 (421) |
+
+  Item 6's extra server frame is 14 of these ms. What the Quest waits for is the pool: over a sweep **the merge's
+  solve is 34.9 ms a call (two a carve) against 12.6 on the PC**, the promote 3.6 against 1.2, the cut 4.2 against
+  0.5, with the bore before's bake (1.9 s over 1465 jobs a sweep) on the same workers. A slivered wall more than
+  doubles a fresh one (36 against 12 frames). The drill bores a sphere each 0.25 s at most and never while one is
+  under way: on the Quest it is the 263-275 ms a hole that sets its pace. Not changed here.
+
+**4. Smoke** (no crash, no abort, no low-memory kill in any of the 30 launches):
+- **A map's load, a carve, a save, another map, the load, a second save and load**: the carved world's hash the
+  same each time (`77f6051f`, 10 pieces), 71 fps.
+- **A melee fight** (`vr_scenario meleeaudit_knight`, 12 s, 878 audit lines): 71.5 fps, worst frame 22 ms.
+- **The drill**: given, held and drawn as the drill (5/0), its measures against the model (9/0); its sounds load.
+  **Its grind, sparks, heat and bore could not be driven unattended**: the test's mock hand is the PC's, the
+  controllers lie on the desk (the bit points at the floor) and `+attack` never ran the motor there (`motor 0.00`
+  with the bit lowered onto the floor). To check worn: the motor, the grind's sound, sparks, the hot bit.
+- **Kit: `quest_data_sync.py` never pushes a file whose folder the headset lacks** (44 tracked files in 9 folders:
+  `sound/vr/drill`, `sound/vr/grass`, `sound/vr/ambient`, `sound/vr/amb`, `xr_layers`, `permanent/quakevr`,
+  `poserec`, `anims/vrdcrossbow`, `scenarios/retired`): the first launches said "Couldn't load
+  sound/vr/drill/*.wav". Every Quest test since those folders were added ran without them. Pushed by hand for the
+  drill's launch (`qr29_newdirs.py`; a folder made by adb's shell is 770: chmod 777 or the game cannot read it) and
+  parked again. The installer's data has them.
+
+**5. carvetex's world shader on the Quest's GPU: measurable, +0.4 to +0.9 ms.** B = the branch, R = the same with
+the look's varying, its write and the fragment's branch taken out (`qr29_revert_tex.py`, not committed); APKs
+interleaved B,R,B,R,B,R, `vr_dynres 0`, render scale 1, three 3 s windows a view; the GPU timer's frame average (ms),
+each launch's mean:
+
+| view | B | R | B - R (medians) | VrApi App B - R |
+|---|---|---|---|---|
+| e1m1 start | 8.72, 9.31, 8.43 | 8.08, 7.98, 8.37 | +0.63 | +0.46 |
+| e1m1, a crater in view | 11.17, 11.32, 11.07 | 10.77, 10.80, 10.82 | +0.38 | +0.44 |
+| vrstart start | 21.98, 22.18, 22.05 | 21.13, 21.20, 20.02 | +0.92 | +0.89 |
+
+  B is slower in every pairing, the ranges apart in the last two views (a session warms up: R always ran after its
+  B, which works against R). About 4% of the world's GPU time for a look only carved insides use; vrstart is
+  GPU-bound already. **Which part costs (the flat vec3 varying or the per-fragment compare and branch) is not
+  known**: two `vr_gles_define` probes built into a third APK gave identical times (11.82 / 11.82 / 11.82), because
+  they never took effect -- set from a running console file the shaders are not made again (`GL_WorldLiteCheck`
+  returns while the command buffer runs), and given at the launch every program still came from the program cache
+  ("110 from the program cache, 0 compiled": the cache does not see the define). The probes were taken out again.
+  Next: the look packed into a flat varying the shader already has, or the call's look read in the fragment shader
+  by its call index, measured the same way (two APKs).
+
+**Changed in the code:** `blastcarve::Stats` holeMs / lastHoleMs and the holes' sums, printed by `vr_geomodx_test
+perfcheck`; the xplat script's vrstart part. Nothing a player sees.
+
+**Headset:** his APK back (md5 4c7d22cd, 1.2.0-beta9), data (44 files put back, 1176 new ones parked) and cache
+(7b5c28b1) back; **his 39 saves md5-identical to before** (every `*.sav` under the app's files pulled to the PC first;
+the launches rewrote his three e1m1 autosaves: put back from that backup, the test's copies parked); of the 1097
+save/config/text files listed, the only ones that differ are the app's own (its log rotation: five old log folders
+replaced by this night's; `qvr_openxr.txt`, `qvr_openxr_loader.txt`, written at every launch). automation_disable
+sent at each session's end and once more at the end; the lock released; the boundary setting untouched. Parked:
+`/data/local/tmp/questr29_parked` (`mine`, `test_saves`, `newdirs`, `data_20261212_060036`, the tree's cache).
+
+## questr29b: carvetex's look off the world's fragments; the first blast's sound hitch; the data sync's missing folders (branch agent/questr29b, 2026-12-12)
+
+Follow-up of questr29 on the Quest 3 (his release-signed APKs installed over the top, `-unattended -noconfigwrite`,
+dynres off, 72 Hz). Scripts, tables and shots: `review/questr29b/`.
+
+- **0, the kit's data sync** (`qvr-kit/scratch/quest_data_sync.py`, a kit file: `.bak` beside it). It skipped every
+  file whose folder the headset lacked. Now `plan` lists them (kind `newdir`), `push` makes the folders (`mkdir -p`,
+  each new level `chmod 777`) and pushes the files, `restore` moves each made folder whole to the park folder, and
+  `verify` after a push checks every tracked file's md5, not only the pushed ones. On the headset: "plan: 4789
+  tracked, 3569 on the headset, 44 changed, 1220 missing (44 of them in 9 folders the headset lacks)"; "push: 1264
+  pushed, 0 failed; 9 folders made" (anims/vrdcrossbow, permanent/quakevr, poserec, scenarios/retired, sound/vr/amb,
+  sound/vr/ambient, sound/vr/drill, sound/vr/grass, xr_layers); "verify: all 4789 tracked files present on the headset
+  and equal to the tree's". A launch after it (vrstart, e1m1): 0 "Couldn't load sound/..." lines (the only two
+  "Couldn't load" are `localization/loc_english.txt`, not a tracked file), 72/72 fps. After the restore the made
+  folders are gone from the app's data again (parked).
+- **1, carvetex's look** (85c493fea5). The look was a vec4 in every world call's data, passed to every world fragment
+  as a flat varying and compared against (1, 1, 0). Now the call's flags carry it: bits 8-11 (`QVR_CF_LOOK`) = 1 + the
+  built-in inside's index, 0 for every map surface and every plain look; the numbers are a table of 8 rows in the
+  frame data (`CarveLook[8]`: saturation, colour scale, colour offset, uv scale), filled once a frame from the same
+  tunables (`VR_GeomodLooksFrame`, vr_geomod_rock.cpp), so they stay live. The fragment shader tests flag bits it
+  already has; no varying, no vector compare; the call data is back to its old size. `VR_GeomodCallLook` returns the
+  flag bits (and still writes the relief into the call's material).
+  - Same look: old against new, the crater of vrstart (rules and a forced brick inside; PC GL and the ES profile),
+    960x540: 0 pixels differ in all four. Still live: brick brightness 0.3 and scale 1 change the crater (mean colour
+    34 19 13 -> 25 15 10). Shots: `review/questr29b/shots/`.
+  - Quest A/B, B = origin/next, R = the world shader's carvetex part reverted, N = this branch; 5 launches each,
+    interleaved (B R N R N B N B R R N B N B R), 31 -> 40 C, GPU level 5-7 at 690 MHz throughout, three 3 s windows
+    a view. GPU timer's frame average, ms, each launch's mean:
+
+    | view | B | R | N | medians B / R / N | N - R | B - R |
+    |---|---|---|---|---|---|---|
+    | e1m1 start | 9.27 8.33 8.91 8.34 8.42 | 8.58 8.59 8.29 7.73 8.33 | 8.14 8.48 8.61 7.69 7.80 | 8.42 / 8.33 / 8.14 | -0.19 | +0.09 |
+    | e1m1 crater | 11.01 10.97 10.89 10.96 11.00 | 11.00 10.71 10.69 10.66 10.52 | 10.87 10.75 10.76 10.76 10.66 | 10.97 / 10.69 / 10.76 | +0.06 | +0.27 |
+    | vrstart start | 21.89 20.70 20.68 21.58 21.57 | 19.99 20.81 20.74 20.58 19.63 | 20.94 20.85 20.86 20.69 20.63 | 21.57 / 20.58 / 20.85 | +0.27 | +0.99 |
+
+    VrApi's App GPU ms says the same (N - R: -0.16, +0.05, +0.18; B - R: -0.02, +0.35, +0.83). vrstart's fps (it is
+    GPU-bound there): B 45.6, R 47.7, N 46.7.
+  - Reading: on e1m1 N is at R (the start view's launches spread 0.9 ms, more than any difference; this time even
+    B - R is only +0.09 there, questr29 had +0.63). On vrstart N took back 0.72 of B's 0.99 ms; the +0.27 left is
+    inside R's own launches (19.63-20.81) but the medians do not show zero: a residual of up to ~0.3 ms (1.3%) on
+    vrstart is not excluded. What N still has that R has not: the flag test in the fragment shader (bits of a flat
+    input it already reads) and one in the vertex shader.
+  - PC: geomodrender 31 passed 0 failed; gles_render 16 passed 5 failed (the known 5; 0 shader errors).
+- **2, the blast frame's `sound`** (642bacc03e). Cause: the carved world's acoustics (`CarvedWorld`, vr_audiocarve)
+  copied the map's faces on the first carve, in that frame: vrstart's 147456 triangles, 6.1 ms on the PC, 16-18 ms on
+  the Quest (profile path `sound/spatial audio/audio carved world/audio carve world copy`; the scopes are new:
+  "audio carved world", "audio brush models", "audio sim update", "audio parts apply", "audio instances apply"). Now
+  `CarvedWorld::prepare` copies them where the listener builds the map's scene (the map's start, with the 321 ms
+  scene build), when vr_geomod is on; a map change, a changed units-per-metre or carving turned on later still copy
+  on demand (`copyOnce`).
+  - Quest, B against N interleaved (B N B N B N), the blast block's `sound` max, ms:
+
+    | block | B | N |
+    |---|---|---|
+    | vrstart, first rocket | 16.05 17.84 16.19 (hitch lines: `sound/spatial audio` 16.0-17.8) | 2.23 2.38 3.56 (no hitch line names sound) |
+    | vrstart, second rocket | no hitch line names sound | the same |
+    | vrstart again, first grenade | 15.62 19.75 12.92 | 4.13 6.88 19.29 |
+    | e1m1, first rocket | 4.95 5.42 3.54 | 4.40 2.34 1.57 |
+
+    PC (vrstart, `-Sound`): the blast window's `sound` max 6.11-6.19 -> 0.73 ms.
+  - **Not fixed: the grenade's second cause.** The grenade block has one mix job of 21-23 ms on the pool and the
+    frame's join waiting for it (snd_mixstats: "the worst: a mix 23.248 ms, a join's wait 19.163 ms", joined at
+    bgmusic.c:507; B the same: 21.2 / 19.7 ms); the hitch lines name `sound` alone (the join) or
+    `sound/spatial audio mix` (4-13 ms). N had it in 1 of 3 launches at 19.3 ms, B in 3 of 3 at 12.9-19.8. It is the
+    mix's length, not the copy; why that one mix is 20 ms (many spatial voices starting at once, or the catch-up
+    after the blast's long frames) was not measured. Its fix is the mix's (the join not waiting, or the mix cut in
+    pieces): for a sound task.
+  - Tests (PC, `-Sound`): geomodaudio_test 16 passed 0 failed; also with carving turned on after the map's start,
+    after a carve on another map, and with spatial audio turned off and on: 16/0 each.
+- Relcheck passed. Seen on the way, not touched: the PC's first blast frame on vrstart also spends 12.2 ms in
+  `grass stream/grass carved` (eye L).
+- **Headset, given back.** His APK (1.2.0-beta9) pulled first and reinstalled over the top: md5
+  4c7d22cdc30ea23212a224ea8b3c7a74 before and after. His data files put back (44 changed ones restored, 1220 new ones
+  parked) and his shader cache (index 7b5c28b1). **His 39 saves: pulled again and compared byte for byte with the
+  backup, 0 differ** (the launches had rewritten his three e1m1 autosaves; put back from the backup). Of the 1097
+  listed save/config/text files the only ones that differ are the app's own: its log rotation and
+  `qvr_openxr.txt`, `qvr_openxr_loader.txt` (written at every launch). prox_close at each session's start,
+  automation_disable at each session's end and once more at the end; the lock released; the headset asleep in Home;
+  the boundary setting untouched. Parked: `/data/local/tmp/questr29b_parked` (`mine`, `test_saves`,
+  `data_20261212_071121` with the 9 made folders, the tree's cache); PC: `F:/QVR-Work/questr29b` (the APKs, the backup).

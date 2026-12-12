@@ -1,0 +1,38 @@
+xplat_hash_check: PASS both runs reached each map's hashes -- 4 / 4
+xplat_hash_check: PASS map 1's hashes equal -- pieces=315/315 world=133807c4/133807c4 brushes=315/315 all=133807c4/133807c4 boxes=10/10 boxhash=68090acb/68090acb floods=1/1 cells=982/982 water=dfcbdd33/dfcbdd33 doors=1/1
+  (reported) map 1 relit: 8 / 8
+  (reported) map 1 relight: aa55a7c5759ff580 / a1fa4b6d492a5b80  DIFFERENT
+  (reported) map 1 door_body: e2ba14a5 / e2ba14a5
+  (reported) map 1 libm: ce26cebc / 5d4bd2b0  DIFFERENT
+  (reported) map 1 libm_vs_portable: 190 / 182  DIFFERENT
+  (reported) map 1 portable: f8036ce6 / f8036ce6
+xplat_hash_check: PASS map 2's hashes equal -- pieces=315/315 world=133807c4/133807c4 brushes=315/315 all=133807c4/133807c4 boxes=10/10 boxhash=68090acb/68090acb floods=1/1 cells=982/982 water=dfcbdd33/dfcbdd33 doors=0/0
+  (reported) map 2 relit: 8 / 8
+  (reported) map 2 relight: aa55a7c5759ff580 / a1fa4b6d492a5b80  DIFFERENT
+  (reported) map 2 door_body: 811c9dc5 / 811c9dc5
+  (reported) map 2 libm: ce26cebc / 5d4bd2b0  DIFFERENT
+  (reported) map 2 libm_vs_portable: 190 / 182  DIFFERENT
+  (reported) map 2 portable: f8036ce6 / f8036ce6
+xplat_hash_check: PASS map 3's hashes equal -- pieces=15/15 world=7d1588fe/7d1588fe brushes=15/15 all=7d1588fe/7d1588fe boxes=1/1 boxhash=dfacb9ae/dfacb9ae floods=0/0 cells=0/0 water=00000000/00000000 doors=0/0
+  (reported) map 3 relit: 1 / 1
+  (reported) map 3 relight: 81612e22a3d3bb13 / 884624c354a8dcba  DIFFERENT
+  (reported) map 3 door_body: 811c9dc5 / 811c9dc5
+  (reported) map 3 libm: ce26cebc / 5d4bd2b0  DIFFERENT
+  (reported) map 3 libm_vs_portable: 190 / 182  DIFFERENT
+  (reported) map 3 portable: f8036ce6 / f8036ce6
+xplat_hash_check: PASS map 4's hashes equal -- pieces=446/446 world=f1cfe6f3/f1cfe6f3 brushes=446/446 all=f1cfe6f3/f1cfe6f3 boxes=17/17 boxhash=a88b5fed/a88b5fed floods=0/0 cells=0/0 water=00000000/00000000 doors=0/0
+  (reported) map 4 relit: 685 / 685
+  (reported) map 4 relight: 00aeb98357e37025 / 00aeb98357e37025
+  (reported) map 4 door_body: 811c9dc5 / 811c9dc5
+  (reported) map 4 libm: ce26cebc / 5d4bd2b0  DIFFERENT
+  (reported) map 4 libm_vs_portable: 190 / 182  DIFFERENT
+  (reported) map 4 portable: f8036ce6 / f8036ce6
+xplat_hash_check: PASS A: e1m1 after a save's load as before it -- pieces=315/315 world=133807c4/133807c4 brushes=315/315 all=133807c4/133807c4 boxes=10/10 boxhash=68090acb/68090acb
+  (reported) A's load: water dfcbdd33/dfcbdd33, relight aa55a7c5759ff580/aa55a7c5759ff580
+xplat_hash_check: PASS B: e1m1 after a save's load as before it -- pieces=315/315 world=133807c4/133807c4 brushes=315/315 all=133807c4/133807c4 boxes=10/10 boxhash=68090acb/68090acb
+  (reported) B's load: water dfcbdd33/dfcbdd33, relight a1fa4b6d492a5b80/a1fa4b6d492a5b80
+xplat_hash_check: PASS dumps xplat_pc29_xplat_e1m1.txt / xplat_q29_xplat_e1m1.txt -- 315 / 315 brushes, 0 differ, 0 numbers (most by 0)
+xplat_hash_check: PASS dumps xplat_pc29_xplat_e1m1_loaded.txt / xplat_q29_xplat_e1m1_loaded.txt -- 315 / 315 brushes, 0 differ, 0 numbers (most by 0)
+xplat_hash_check: PASS dumps xplat_pc29_xplat_e1m6.txt / xplat_q29_xplat_e1m6.txt -- 15 / 15 brushes, 0 differ, 0 numbers (most by 0)
+xplat_hash_check: PASS dumps xplat_pc29_xplat_vrstart.txt / xplat_q29_xplat_vrstart.txt -- 446 / 446 brushes, 0 differ, 0 numbers (most by 0)
+xplat_hash_check: 11 passed, 0 failed

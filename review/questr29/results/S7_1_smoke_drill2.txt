@@ -1,0 +1,36 @@
+verdicts: drill_held 5/0, drill_approach 1/1, drill_fxreset 1/0, drill_sound 0/4, drill_fx 2/6, drill_sound 0/2, drill_bore 3/4 x2, drill_press 1/1 x6, drill_fx 0/2, drill_fxcool 0/1
+  drill_approach: FAIL the bit's line meets a wall ahead
+  drill_sound: FAIL the motor running (its loops in)
+  drill_sound: FAIL the bit spun up
+  drill_sound: FAIL the flat-out loop over the idle
+  drill_sound: FAIL a layer playing (a sound device)
+  drill_fx: FAIL the bit seen grinding a wall x2
+  drill_fx: FAIL wood or dirt: chips, no sparks
+  drill_fx: FAIL the grinding glow and smoke
+  drill_fx: FAIL the bit heated, glowing
+  drill_fx: FAIL the drill shook as it ground
+  drill_fx: FAIL the controllers buzzed
+  drill_sound: FAIL a wall's grind layer up
+  drill_sound: FAIL the bit pushed into the wall (a load)
+  drill_bore: FAIL the hole carved (2 spheres or more) x2
+  drill_bore: FAIL bored at least a sphere's radius deep x2
+  drill_bore: FAIL its spheres vr_drill_bore_radius x2
+  drill_bore: FAIL the bit drawn in its hole x2
+  drill_press: FAIL the bit's line meets a wall ahead x6
+  drill_fx: FAIL each carve burst out of the hole
+  drill_fxcool: FAIL the bit cooled once it stopped grinding
+  . Saving game to autosave/e1m1.sav...
+  . noclip ON
+  . drill_approach: moved 0.0 units; the player at 480 -352 74, the hand 486 -342 92, the tip 486 -345 64 (the bit)
+  . drill_approach: drawn: the grip 486 -344 94, the tip 486 -344 64
+  . drill_sound: spin: motor 0.00 spin 0.00 load 0.00 (peak 0.00), surface stone, layers 0.00 0.00 0.00 0.00 0.00 (peaks 0.00 0.00 0.00 0.00 0.00), 0 playing
+  . drill_fx: 0 frames grinding (material -1, strength 0.00): sparks 0 dust 0 chips 0 smoke 0 glow 0 chunks 0; bursts 0 (0 made); heat 0.00 (now 0.00, glow 0.00); shake 0.00 mm; flat view 0.00 deg; buzzes 0; capped 0
+  . drill_sound: bore: motor 0.00 spin 0.00 load 0.00 (peak 0.00), surface stone, layers 0.00 0.00 0.00 0.00 0.00 (peaks 0.00 0.00 0.00 0.00 0.00), 0 playing
+  . drill_bore: 0 spheres queued (0 not), the carves 0 made, 0 refused (0 pending), 0.0 deep, the largest radius 0.00 (vr_drill_bore_radius 18.00, its facets within 18.00)
+  . drill_bore: the drawn bit's tip went 0.0 units past the wall's face (the hole 0.0 deep)
+  . drill_fx: 0 frames grinding (material -1, strength 0.00): sparks 0 dust 0 chips 0 smoke 0 glow 0 chunks 0; bursts 0 (0 made); heat 0.00 (now 0.00, glow 0.00); shake 0.00 mm; flat view 0.00 deg; buzzes 0; capped 0
+  . drill_bore: 0 spheres queued (0 not), the carves 0 made, 0 refused (0 pending), 0.0 deep, the largest radius 0.00 (vr_drill_bore_radius 18.00, its facets within 18.00)
+  . drill_bore: the drawn bit's tip went 0.0 units past the wall's face (the hole 0.0 deep)
+  . geomodnet_hash: side=server pieces=0 boxes=0 hash=811c9dc5 records=0
+  . drill_fxcool: heat 0.000 (peak 0.000)
+  . vr_profile_report: e1m1, the last 4.0 s: 289 frames, 13.88 ms apart (72.1 fps; worst 16.91), budget 13.89 ms; 0 missed a refresh, 0 hitches, 0 long (over 250 ms, left out)

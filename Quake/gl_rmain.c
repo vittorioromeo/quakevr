@@ -1136,8 +1136,12 @@ void R_UploadFrameData (void)
 	GL_Upload (GL_SHADER_STORAGE_BUFFER, &r_lightbuffer, size, &buf, &ofs);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 0, buf, (GLintptr)ofs, size);
 
+	// QVR BEGIN: the frame data's lightmap scale (brushgrow) and the carved insides' looks (carvetex)
 	r_framedata.lightmapscale[0] = 1.f; // QVR (brushgrow): the world vertices' lightmap v to the texture's height now
 	r_framedata.lightmapscale[1] = R_LightmapVScale ();
+	COMPILE_TIME_ASSERT (carvelook_rows, Q_COUNTOF (r_framedata.carvelook) == QVR_GEOMOD_LOOKS);
+	VR_GeomodLooksFrame (r_framedata.carvelook); // QVR: carvetex, the carved insides' tuned looks
+	// QVR END
 	GL_Upload (GL_UNIFORM_BUFFER, &r_framedata, sizeof (r_framedata), &buf, &ofs);
 	GL_BindBufferRange (GL_UNIFORM_BUFFER, 0, buf, (GLintptr)ofs, sizeof (r_framedata));
 	VR_GLProbeUpload ("frame data", buf, (size_t)ofs, &r_framedata, sizeof (r_framedata)); // QVR: vr_gl_probe

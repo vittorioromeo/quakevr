@@ -734,6 +734,7 @@ static const bmodel_callcache_t *R_BModelCallCache (texture_t *t)
 		c->gen = bmodel_callcache_gen;
 		c->extflags = R_BModelTextures (t, &c->tx, &c->fb, &c->nm, &c->spec, c->extmat);
 		VR_DetailCall (c->tx ? t : NULL, c->detail);
+		c->extflags |= VR_GeomodCallLook (c->tx ? t : NULL, c->extmat); // carvetex: a carved inside's tuned look (QVR_CF_LOOK), its relief
 		c->retroplain = VR_RetroTexturePlain (c->tx ? t : NULL);
 	}
 	return c;

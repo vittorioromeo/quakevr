@@ -84,12 +84,13 @@ struct Spot
 };
 
 // The test's own (kept across a map's load: det2 and the later phases read find's).
-za::Vector<Spot>   spots;                               // seat-shared: the self-test's (the server's walls)
-char               spotsMap[64]{};                      // seat-shared: ... the map they are on (another's: found again)
-unsigned long long detHash      = 0;                    // seat-shared: the self-test's
-int                detCount     = 0;                    // seat-shared: the self-test's
-int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
-glm::dvec3         nadeAt{0.0};                         // seat-shared: the self-test's
+za::Vector<Spot>       spots;            // seat-shared: the self-test's (the server's walls)
+char                   spotsMap[64]{};   // seat-shared: ... the map they are on (another's: found again)
+za::Vector<glm::dvec3> spotsFrom;        // seat-shared: ... the places they are looked for from (findSpots)
+unsigned long long     detHash      = 0; // seat-shared: the self-test's
+int                    detCount     = 0; // seat-shared: the self-test's
+int                    thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
+glm::dvec3             nadeAt{0.0};                         // seat-shared: the self-test's
 
 // geomodsave: the craters carved over their frames on a fresh map (savegold): one blast's [0], three's [1].
 struct SaveGold
@@ -117,34 +118,42 @@ constexpr int saveSpot  = 1; // the save phases' first wall (more: the next ones
 
 void findSpots(edict_t* player)
 {
+    const bool sameMap = !strcmp(spotsMap, sv.name);
     spots.clear();
     q_strlcpy(spotsMap, sv.name, sizeof(spotsMap));
-    za::Vector<glm::dvec3> from;
-    // (first where the player starts, not where he stands: a worn headset's tracking moves him, and the walls must be
-    // the same on every run and machine: xplat_hash_check.py)
-    const edict_t* start = nullptr;
-    for (int i = 1; i < qcvm->num_edicts && !start; ++i)
+    // Where the walls are looked for from: the map's starts, lights and items where they were at the map's first find,
+    // kept for the later ones (attachfall: a sweep on a map with few walls finds them again at every step, and a wall
+    // torch whose wall it bored falls: looked for from where the torch is that frame, the walls, and so the pieces,
+    // came out by how many frames a crater took).
+    if (!sameMap || spotsFrom.empty())
     {
-        const edict_t* e = EDICT_NUM(i);
-        start            = !e->free && !strcmp(PR_GetString(e->v.classname), "info_player_start") ? e : nullptr;
-    }
-    const edict_t* first = start ? start : player;
-    from.pushBack(glm::dvec3{first->v.origin[0], first->v.origin[1], first->v.origin[2]});
-    for (int i = 1; i < qcvm->num_edicts; ++i)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free)
+        spotsFrom.clear();
+        // (first where the player starts, not where he stands: a worn headset's tracking moves him, and the walls must
+        // be the same on every run and machine: xplat_hash_check.py)
+        const edict_t* start = nullptr;
+        for (int i = 1; i < qcvm->num_edicts && !start; ++i)
         {
-            continue;
+            const edict_t* e = EDICT_NUM(i);
+            start            = !e->free && !strcmp(PR_GetString(e->v.classname), "info_player_start") ? e : nullptr;
         }
-        const char* k = PR_GetString(e->v.classname);
-        if (!strncmp(k, "light", 5) || !strncmp(k, "item_", 5) || !strncmp(k, "weapon_", 7) ||
-            !strncmp(k, "info_player", 11))
+        const edict_t* first = start ? start : player;
+        spotsFrom.pushBack(glm::dvec3{first->v.origin[0], first->v.origin[1], first->v.origin[2]});
+        for (int i = 1; i < qcvm->num_edicts; ++i)
         {
-            from.pushBack(glm::dvec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]});
+            edict_t* e = EDICT_NUM(i);
+            if (e->free)
+            {
+                continue;
+            }
+            const char* k = PR_GetString(e->v.classname);
+            if (!strncmp(k, "light", 5) || !strncmp(k, "item_", 5) || !strncmp(k, "weapon_", 7) ||
+                !strncmp(k, "info_player", 11))
+            {
+                spotsFrom.pushBack(glm::dvec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]});
+            }
         }
     }
-    for (const glm::dvec3& o : from)
+    for (const glm::dvec3& o : spotsFrom)
     {
         bool         ok = false;
         const double F  = floorUnder(o, player, ok);
@@ -566,6 +575,14 @@ bool perfCheck(testkit::Tally& t)
                st.holeFrames,
                st.lastHoleFrames,
                st.redone);
+    // (questr29: the same on the wall clock, and the holes' means -- the commit's frame is drawn with the hole)
+    Con_Printf("geomodx: perf %s -- hole after %.1f ms at most (the last %.1f); %d holes, mean %.1f frames %.1f ms\n",
+               label,
+               st.holeMs,
+               st.lastHoleMs,
+               st.holes,
+               st.holes ? static_cast<double>(st.holeFramesSum) / st.holes : 0.0,
+               st.holes ? st.holeMsSum / st.holes : 0.0);
     // geomodquest3: every frame since the blasts (not only those with carve work): the worst frame period (the
     // headset's: a GPU-bound frame's wait in it) and how many took over two 72 Hz budgets (27.8 ms)
     {
@@ -2365,6 +2382,101 @@ QVR_DEBUG_CMD void test_f()
         t.check(late > 0, name, "a step was put off");
         t.check(late < tries, name, "and went on");
         brushlight::setLate(0);
+    }
+    else if (!strcmp(phase, "lighteven"))
+    {
+        // carvelight (after a sweep, its light baked): the craters' cut faces that show -- a point 2 off their middle
+        // open now, in the solid the map had, and a point 1 off it in no other brush (a sliver lying on a face hides
+        // it) -- are lit as the ones beside them (their middles within 48 units): none
+        // black among lit ones, none far brighter than the rest (the bake's fill of a crater: brushlight's
+        // craterFill; a deep hole's end is dark as a whole). A face's light: its luxels' mean.
+        struct Shown
+        {
+            glm::dvec3 at{0.0};
+            double     light{0.0};
+        };
+        za::Vector<Shown> shown;
+        int               unbaked = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            if (!geomod::isWorldPiece(b.group) || geomod::isEntityPiece(b.group) || b.group == geomod::bedrockGroup)
+            {
+                return;
+            }
+            brushes::forEachPolygon(b,
+                                    [&](int face, const glm::dvec3* pts, int cnt)
+            {
+                glm::dvec3 c{0.0};
+                for (int k = 0; k < cnt; ++k)
+                {
+                    c += pts[k] / static_cast<double>(cnt);
+                }
+                const glm::dvec3 n = b.faces[static_cast<za::SizeT>(face)].normal, o = c + n * 2.0;
+                const glm::vec3  q{c + n};
+                vec3_t           v{static_cast<float>(o.x), static_cast<float>(o.y), static_cast<float>(o.z)};
+                int              compiled = CONTENTS_EMPTY;
+                (void)hull::worldSolidAt(o, compiled);
+                double mean  = 0.0;
+                bool   baked = false;
+                if (SV_PointContents(v) != CONTENTS_EMPTY || compiled != CONTENTS_SOLID ||
+                    brushes::blocks(q, q, b.id) || !brushes::faceLight(b.id, face, mean, baked))
+                {
+                    return;
+                }
+                unbaked += baked ? 0 : 1;
+                shown.pushBack(Shown{c, mean});
+            });
+        });
+        za::Vector<double> beside;
+        double             sum      = 0.0;
+        int                compared = 0, dark = 0, bright = 0;
+        for (const Shown& f : shown)
+        {
+            sum += f.light;
+            beside.clear();
+            for (const Shown& g : shown)
+            {
+                if (&g != &f && glm::length(g.at - f.at) <= 48.0)
+                {
+                    beside.pushBack(g.light);
+                }
+            }
+            if (beside.size() < 3)
+            {
+                continue;
+            }
+            za::quickSort(beside.begin(), beside.end());
+            const double median   = beside[beside.size() / 2];
+            const bool   isDark   = median >= 16.0 && f.light < median * 0.25,
+                         isBright = f.light >= 32.0 && f.light > median * 2.5;
+            ++compared;
+            dark += isDark ? 1 : 0;
+            bright += isBright ? 1 : 0;
+            if ((isDark || isBright) && dark + bright <= 8)
+            {
+                Con_Printf("geomodx: lighteven -- the face at %.0f %.0f %.0f: light %.1f, the %d beside it %.1f\n",
+                           f.at.x,
+                           f.at.y,
+                           f.at.z,
+                           f.light,
+                           static_cast<int>(beside.size()),
+                           median);
+            }
+        }
+        const double mean = shown.empty() ? 0.0 : sum / static_cast<double>(shown.size());
+        Con_Printf(
+            "geomodx: lighteven -- %d crater faces shown (light %.1f), %d with 3 or more beside them: %d under a "
+            "quarter of those, %d over 2.5 times them\n",
+            static_cast<int>(shown.size()),
+            mean,
+            compared,
+            dark,
+            bright);
+        t.check(compared >= 20, name, "the sweep's craters show cut faces beside each other");
+        t.check(unbaked == 0, name, "every one baked");
+        t.check(mean >= 8.0, name, "they are lit");
+        t.check(dark * 25 <= compared, name, "at most one in 25 under a quarter of the faces beside it");
+        t.check(bright * 25 <= compared, name, "at most one in 25 over 2.5 times them");
     }
     else if (!strcmp(phase, "sweep"))
     {

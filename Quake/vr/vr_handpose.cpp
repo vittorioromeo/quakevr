@@ -98,6 +98,7 @@ struct PoseSeat
     float      frameDt  = 0.f;
     bool       newFrame = false; // the hands may be recomputed within a frame: the weight's spring advances once
     StrikePass strikePasses[HAND_COUNT];
+    za::SizeT  deepLead[HAND_COUNT]{0, 0}; // gunDepth's stopPast: the point past it at the last step (tried first)
 };
 [[nodiscard]] PoseSeat& ps()
 {
@@ -164,8 +165,24 @@ bool stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
     return across;
 }
 
-// A line from `from` to `to` through the level (and the things lying in it); monsters don't stop it (stopAtWall).
-[[nodiscard]] za::Optional<trace_t> lineTrace(const glm::vec3& from, const glm::vec3& to)
+// crouchfps: a wall search's lines kept while a LineMemo lives (vr_handpose.hpp): the line's two ends bit for bit,
+// what it met. A slot a line (its ends' hash): another line there takes the slot.
+struct LineKept
+{
+    float                 ends[6]{};
+    za::U32               stamp{0}; // LineMemos::stamp when kept (another search's: not kept)
+    za::Optional<trace_t> met;
+};
+constexpr za::SizeT lineSlots = 1024; // a hand's search in a wall: some 400 lines
+struct LineMemos
+{
+    LineKept kept[lineSlots];
+    za::U32  stamp{0};
+    int      live{0}; // LineMemos alive (nested: one memo)
+};
+LineMemos lineMemos; // seat-shared: a search's own, made and dropped within one pose (LineMemo)
+
+[[nodiscard]] za::Optional<trace_t> lineTraced(const glm::vec3& from, const glm::vec3& to)
 {
     const glm::vec3 zero{0.f};
     auto            tr = worldtrace::move(from, zero, zero, to, MOVE_NORMAL | MOVE_PORTALS);
@@ -175,6 +192,33 @@ bool stopAtWall(glm::vec3& pos, const glm::vec3 from, const glm::vec3 to, bool x
         tr = worldtrace::move(from, zero, zero, to, MOVE_NOMONSTERS | MOVE_PORTALS);
     }
     return tr;
+}
+
+// A line from `from` to `to` through the level (and the things lying in it); monsters don't stop it (stopAtWall).
+// Within a LineMemo, the same line asked again is what it met the first time.
+[[nodiscard]] za::Optional<trace_t> lineTrace(const glm::vec3& from, const glm::vec3& to)
+{
+    if (lineMemos.live <= 0)
+    {
+        return lineTraced(from, to);
+    }
+    const float ends[6]{from.x, from.y, from.z, to.x, to.y, to.z};
+    za::U32     bits[6];
+    ZA_MEMCPY(bits, ends, sizeof(bits));
+    za::U32 h = 2166136261u;
+    for (const za::U32 b : bits)
+    {
+        h = (h ^ b) * 16777619u;
+        h ^= h >> 15;
+    }
+    LineKept& k = lineMemos.kept[h % lineSlots];
+    if (k.stamp != lineMemos.stamp || ZA_MEMCMP(k.ends, ends, sizeof(ends)) != 0)
+    {
+        ZA_MEMCPY(k.ends, ends, sizeof(ends));
+        k.stamp = lineMemos.stamp;
+        k.met   = lineTraced(from, to);
+    }
+    return k.met;
 }
 
 constexpr float gunMargin      = 0.4f; // units the weapon is kept off a surface
@@ -537,6 +581,19 @@ struct MarginHit
 
 } // namespace
 
+LineMemo::LineMemo()
+{
+    if (lineMemos.live++ == 0)
+    {
+        ++lineMemos.stamp; // (the lines kept before: another search's)
+    }
+}
+
+LineMemo::~LineMemo()
+{
+    --lineMemos.live;
+}
+
 float gunBack(int              hand,
               const glm::vec3& from,
               const glm::vec3& pos,
@@ -581,12 +638,19 @@ float gunDepth(int              hand,
                const glm::vec3& muzzle,
                float            margin,
                float            handMargin,
-               glm::vec3*       normal)
+               glm::vec3*       normal,
+               float            stopPast)
 {
     makeShape(hand, rot, muzzle);
-    float deepest = 0.f;
-    for (za::SizeT i = 0; i < shape[hand].size(); i++)
+    // (stopPast: from the point that was past it at the last such step, then the rest in their order -- in a wall it
+    // mostly still is, and its line alone answers. The whole depth: the points in their order, as ever.)
+    za::SizeT&      lead    = ps().deepLead[hand];
+    const za::SizeT count   = shape[hand].size();
+    const za::SizeT first   = stopPast < gunDepthWhole && lead < count ? lead : 0;
+    float           deepest = 0.f;
+    for (za::SizeT k = 0; k < count; k++)
     {
+        const za::SizeT i = k == 0 ? first : k <= first ? k - 1 : k;
         // (Walls only: a floor or a ceiling, steeper than wallSteep, is not counted -- looking down, the gun's end in the
         // floor stays hidden there as before, and the gun doesn't tilt up at the ground. The hand's own point is first.)
         const auto hit = marginTrace(from, pos + shape[hand][i], za::max(i == 0 ? handMargin : margin, 0.f));
@@ -596,6 +660,11 @@ float gunDepth(int              hand,
             if (normal)
             {
                 *normal = hit->n;
+            }
+            if (deepest > stopPast)
+            {
+                lead = i;
+                break;
             }
         }
     }
@@ -608,7 +677,8 @@ float gunFloorDepth(int              hand,
                     const glm::vec3& rot,
                     const glm::vec3& muzzle,
                     float            margin,
-                    glm::vec3*       deepestAt)
+                    glm::vec3*       deepestAt,
+                    float            stopPast)
 {
     makeShape(hand, rot, muzzle);
     const glm::vec3 drop{0.f, 0.f, za::max(margin, 0.f)};
@@ -628,6 +698,10 @@ float gunFloorDepth(int              hand,
             if (deepestAt)
             {
                 *deepestAt = o;
+            }
+            if (deepest > stopPast)
+            {
+                break;
             }
         }
     }

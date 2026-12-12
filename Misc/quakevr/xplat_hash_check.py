@@ -3,7 +3,8 @@ platform math"): the same carve script run on each (a PC build, the Quest's APK)
 
   python Misc/quakevr/xplat_hash_check.py script [--quest] [--out FILE]
       the console script: e1m1 (a cylinder cut through a wall, a scripted blast, the relight's blast, a flood, a door
-      blown off, the protected walls stripped) then e1m6 (a static func_wall carved); after each map `vr_geomod_net
+      blown off, the protected walls stripped), e1m6 (a static func_wall carved), then vrstart (a blast, the drill's
+      bore swept over a wall); after each map `vr_geomod_net
       xplat` (the hashes: world pieces, every brush, boxes, floods, relit light, the doors' last body) and `vr_geomod_net
       dump xplat_<map>.txt` (every brush's numbers as their bits). --quest: a cfg for `+exec` (the release build has no
       waitN: each wait on its own line), ending on "XPLAT DONE"; otherwise one line for run.sh -Script.
@@ -89,6 +90,16 @@ def steps(host=False):
     add("vr_geomodents_test carve 55", 30)  # a static func_wall carved
     add("vr_geomod_net xplat e1m6")
     add("vr_geomod_net dump xplat_e1m6.txt")
+    # questr29: vrstart (big brushes, many surfaces): a scripted blast, then the drill's bore swept over a wall (20
+    # spheres, each after the one before is whole: carvefast6's cut-and-merge commits, carveislands' islands)
+    add("map vrstart", 30)
+    add("god")
+    add("notarget", 5)
+    add("vr_geomodx_test find")
+    add("vr_geomodx_test det1", 30)
+    add("vr_geomodx_test sweep 0 20 6")  # (asks itself again each frame until its last sphere is carved)
+    add("vr_geomod_net xplat vrstart")
+    add("vr_geomod_net dump xplat_vrstart.txt")
     add("vr_geomod_protect 1")
     add("vr_toolgun_permanent_dir permanent")
     add("echo XPLAT DONE")

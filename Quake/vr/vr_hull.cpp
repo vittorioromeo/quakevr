@@ -1036,12 +1036,18 @@ QVR_NOINLINE bool clipToTurnedFaces(Sweep& s, const Brush& br, double& enter, do
     return true;
 }
 
-void clipToBrush(Sweep& s, const Brush& br)
+// The sweep's box misses the brush's: nothing of it to meet.
+[[nodiscard]] inline bool sweepMisses(const Sweep& s, const Brush& br)
 {
     const glm::vec3& lo = br.clip ? s.centreMins : s.sweepMins;
     const glm::vec3& hi = br.clip ? s.centreMaxs : s.sweepMaxs;
-    if (br.mins.x > hi.x || br.mins.y > hi.y || br.mins.z > hi.z || br.maxs.x < lo.x || br.maxs.y < lo.y ||
-        br.maxs.z < lo.z)
+    return br.mins.x > hi.x || br.mins.y > hi.y || br.mins.z > hi.z || br.maxs.x < lo.x || br.maxs.y < lo.y ||
+           br.maxs.z < lo.z;
+}
+
+void clipToBrush(Sweep& s, const Brush& br)
+{
+    if (sweepMisses(s, br))
     {
         return;
     }
@@ -1921,9 +1927,14 @@ bool clipCarved(Sweep& s, int brush)
     const Carved&  c     = *s.over;
     const Brushes* saved = s.b;
     s.b                  = &c.pieces; // (clipToBrush reads its planes from the sweep's brushes)
+    // (crouchfps: a line near a carve walks some 30 pieces and meets none's box: those left here, not a call each)
     for (int k = c.pieceFirst[i], e = c.pieceFirst[i] + c.pieceCount[i]; k < e; ++k)
     {
-        clipToBrush(s, c.pieces.brushes[static_cast<za::SizeT>(k)]);
+        const Brush& piece = c.pieces.brushes[static_cast<za::SizeT>(k)];
+        if (!sweepMisses(s, piece))
+        {
+            clipToBrush(s, piece);
+        }
     }
     s.b = saved;
     return true;

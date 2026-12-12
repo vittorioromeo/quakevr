@@ -86,7 +86,10 @@ int mergeIn(const glm::dvec3& lo, const glm::dvec3& hi);
 // bounds and 16 units), then the chunks and the pieces merged away removed and the pieces left made, at once. How
 // many chunks were cut; `made` the brushes made (-1: refused, they would not fit). A crater's cut step; a remote
 // client's replay of it (vr_geomod_net.cpp).
-int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made);
+// carveislands: the pieces the cut leaves hanging in the air (vr_carveislands.hpp: islands the carve made, within
+// vr_geomod_island_max) go in the same edit -- never made, or removed with the chunks; `debris`: they fall as rubble
+// chunks here (a remote client's own, as the crater's rubble; the server's are thrown in the crater's last step).
+int cutMergeIn(const deform::Carve& s, const za::Vector<deform::FacetPlane>& facets, int& made, bool debris = false);
 
 // The drill's round hole (vr_drill.cpp, drill6): a polyhedron of even facets tangent to the sphere of `radius` round
 // `centre` (turned by a seed of the place: deterministic), `normal` the wall's (out of it). Queued and carved as a
@@ -117,6 +120,13 @@ struct Stats
     // geomodperf3: the most server frames from a blast to its hole (the cut shown) since the reset, the last one's, and
     // the cuts and merges whose pool work was done again on the main thread (a brush changed meanwhile).
     int holeFrames = 0, lastHoleFrames = 0, redone = 0;
+    // questr29: the same on the wall clock (ms from the blast queued to its cut's commit: the most, the last), and the
+    // sums over the holes since the reset (their means: the perf test's line; a headset's frames are not 1/72 s each)
+    double holeMs = 0.0, lastHoleMs = 0.0, holeMsSum = 0.0;
+    int    holeFramesSum = 0, holes = 0;
+    // carveislands: since the reset: the islands the cuts took away, their pieces, and the islands left (too big, or
+    // hanging before the carve)
+    int islands = 0, islandPieces = 0, islandsLeft = 0;
     // geomodkinds: the last blast that found its surface -- its kind, its wall's texture and material, its radius.
     Kind      lastKind{Kind::Other};
     Material  lastMaterial{Material::Unknown};

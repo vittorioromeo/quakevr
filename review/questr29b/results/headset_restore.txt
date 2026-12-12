@@ -1,0 +1,29 @@
+Success
+/data/app/~~fL1_etFU7oPui-lw2Fd1uQ==/com.vittorioromeo.quakevr-YvlEhi5kwW3mnVGOqxX01Q==/base.apk: 1 file pulled, 0 skipped. 331.4 MB/s (40338107 bytes in 0.116s)
+4c7d22cdc30ea23212a224ea8b3c7a74 *F:/QVR-Work/questr29b/installed_after.apk
+4c7d22cdc30ea23212a224ea8b3c7a74 *F:/QVR-Work/questr29b/backup/installed_before.apk
+restore: 44 put back, 0 failed, 1220 new files moved to /data/local/tmp/questr29b_parked/data_20261212_071121
+cache: the tree's moved to /data/local/tmp/questr29b_parked/tree_cache_shipped_642bacc03e4c (ok); his put back (ok): index 7b5c28b1, his
+verify (restored): 1264 planned: 0 as the tree's, 1264 as before the push; cache_shipped index 7b5c28b1 = his (tree f0440194, his 7b5c28b1, swapped)
+1
+before 1097 files, now 1097
+MD5 DIFFER: 30 lines
+< 1b7c02d9acf428798d12395f1dd66a53  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1.sav
+< 806ba48536ca84a7f26d6156d9d29bf7  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@2.sav
+< 878c2f26316140a7da04dccf06b8c828  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@3.sav
+> b3aeaf2ecee9a3315b3036cf6ce3bae9  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1.sav
+> 384032965bdebccfa0e786961edc470b  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@2.sav
+> bb0a78f2d4375004cbffd256669bb50f  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@3.sav
+F:/QVR-Work/questr29b/backup/saves/quakevr/autosave/e1m1.sav: 1 file pushed, 0 skipped. 291.6 MB/s (778588 bytes in 0.003s)
+restored quakevr/autosave/e1m1.sav
+F:/QVR-Work/questr29b/backup/saves/quakevr/autosave/e1m1@2.sav: 1 file pushed, 0 skipped. 290.4 MB/s (724228 bytes in 0.002s)
+restored quakevr/autosave/e1m1@2.sav
+F:/QVR-Work/questr29b/backup/saves/quakevr/autosave/e1m1@3.sav: 1 file pushed, 0 skipped. 308.8 MB/s (560276 bytes in 0.002s)
+restored quakevr/autosave/e1m1@3.sav
+before 1097 files, now 1097
+MD5 DIFFER: 24 lines
+left differing (not logs): 0
+saves differing: 0
+Broadcast completed: result=0
+RELEASED by questr29b (was questr29b since 07:35); what was installed before (APK + data files) restored unless told to leave next installed?
+RESTORE DONE

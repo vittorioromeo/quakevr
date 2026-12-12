@@ -1,0 +1,100 @@
+verdicts: geomodx_perf 1/0, geomodx_perf_save_rocket 2/0
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . Saving game to autosave/e1m1.sav...
+  . geomodx: perf save_rocket -- 1 blasts: 1 carved, 0 refused (queued 1, no surface 0, full 0), 58 tries
+  . geomodx: perf save_rocket -- 25 frames, 11.85 ms in all; worst 1.66 ms:
+  . geomodx: perf save_rocket -- worst frame's steps: bake 1.66 relight 0.11
+  . geomodx: perf save_rocket -- each step's worst (1/2): promote 1.02 merge 0.16 cut 0.26 create 0.22
+  . geomodx: perf save_rocket -- each step's worst (2/2): upload 0.57 light 0.59 lightmap 0.45 bake 1.66 rubble 0.03 blast 0.18 relight 0.83 wait 0.03 body 0.17
+  . geomodx: perf save_rocket -- frame CPU worst 15.02 ms (before 5.71); 10 brushes, hash 1409ae16fa042c15
+  . geomodx: perf save_rocket -- hole after 12 server frames at most (the last 12), 0 redone on the main thread
+  . geomodx: perf save_rocket -- hole after 160.3 ms at most (the last 160.3); 1 holes, mean 12.0 frames 160.3 ms
+  . geomodx: perf save_rocket -- frame period worst 26.50 ms, 0 of 58 frames over 27.8 ms
+  . QR T saved
+  . geomodnet_hash: side=server pieces=10 boxes=1 hash=77f6051f records=0
+  . Saving game to qr29_smoke.sav...
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . QR T e1m2
+  . geomodnet_hash: side=server pieces=0 boxes=0 hash=811c9dc5 records=0
+  . Loading game from qr29_smoke.sav...
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . QR T loaded
+  . geomodnet_hash: side=server pieces=10 boxes=1 hash=77f6051f records=0
+  . Saving game to qr29_smoke2.sav...
+  . Loading game from qr29_smoke2.sav...
+  . Couldn't load sound/vr/drill/start.wav
+  . Couldn't load sound/vr/drill/stop.wav
+  . Couldn't load sound/vr/drill/bind.wav
+  . Couldn't load sound/vr/drill/flesh.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/ambient/plink1.wav
+  . Couldn't load sound/vr/ambient/plink2.wav
+  . Couldn't load sound/vr/ambient/plink3.wav
+  . Couldn't load sound/vr/ambient/plink4.wav
+  . Couldn't load sound/vr/ambient/tap1.wav
+  . Couldn't load sound/vr/ambient/tap2.wav
+  . Couldn't load sound/vr/ambient/tap3.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/amb/flies.wav
+  . Couldn't load sound/vr/drill/idle.wav
+  . Couldn't load sound/vr/drill/run.wav
+  . Couldn't load sound/vr/drill/grind_stone.wav
+  . Couldn't load sound/vr/drill/grind_metal.wav
+  . Couldn't load sound/vr/drill/grind_wood.wav
+  . QR T loaded2
+  . geomodnet_hash: side=server pieces=10 boxes=1 hash=77f6051f records=0
+  . vr_profile_report: e1m1, the last 2.5 s: 179 frames, 14.02 ms apart (71.3 fps; worst 25.02), budget 13.89 ms; 2 missed a refresh, 1 hitches, 0 long (over 250 ms, left out)

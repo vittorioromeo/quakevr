@@ -1,0 +1,10 @@
+qr29 e1m1_sweep | carve p99 - worst - (-) | cpu p99 - worst - | hole 11 fr 147.5 ms (mean 9.0 fr 119.6 ms, 31) | period worst 4.14, 0/1024 over | fps -->- gpu -->- | fence 0 | 40 bored 0 refused
+qr29 e1m1_sliverrocket | carve p99 - worst - (-) | cpu p99 - worst - | hole 10 fr 124.8 ms (mean 10.0 fr 124.8 ms, 1) | period worst 6.53, 0/364 over | fps -->- gpu -->- | fence 0 | 7dfde54b/78
+qr29 e1m1_rocket | carve p99 - worst - (-) | cpu p99 - worst - | hole 8 fr 93.9 ms (mean 8.0 fr 93.9 ms, 1) | period worst 4.16, 0/202 over | fps -->- gpu -->- | fence 0
+qr29 e1m1_grenade | carve p99 - worst - (-) | cpu p99 - worst - | hole 7 fr 78.8 ms (mean 7.0 fr 78.8 ms, 1) | period worst 3.51, 0/1024 over | fps -->- gpu -->- | fence 0
+qr29 e1m1_triple | carve p99 - worst - (-) | cpu p99 - worst - | hole 32 fr 420.5 ms (mean 20.0 fr 258.7 ms, 4) | period worst 8.20, 0/476 over | fps -->- gpu -->- | fence 0
+qr29 vrstart_sweep | carve p99 - worst - (-) | cpu p99 - worst - | hole 8 fr 111.0 ms (mean 7.6 fr 102.2 ms, 16) | period worst 13.01, 0/1024 over | fps -->- gpu -->- | fence 0 | 17 bored 0 refused
+qr29 vrstart_sliverrocket | carve p99 - worst - (-) | cpu p99 - worst - | hole 0 fr 0.0 ms (mean 0.0 fr 0.0 ms, 0) | period worst 3.74, 0/102 over | fps -->- gpu -->- | fence 0 | 5d666cf9/484
+qr29 vrstart_rocket | carve p99 - worst - (-) | cpu p99 - worst - | hole 8 fr 95.9 ms (mean 8.0 fr 95.9 ms, 1) | period worst 12.04, 0/294 over | fps -->- gpu -->- | fence 0
+qr29 vrstart_grenade | carve p99 - worst - (-) | cpu p99 - worst - | hole 9 fr 109.3 ms (mean 9.0 fr 109.3 ms, 1) | period worst 8.47, 0/1024 over | fps -->- gpu -->- | fence 0
+qr29 vrstart_triple | carve p99 - worst - (-) | cpu p99 - worst - | hole 23 fr 307.7 ms (mean 14.3 fr 185.4 ms, 3) | period worst 10.59, 0/459 over | fps -->- gpu -->- | fence 0

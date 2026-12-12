@@ -1,0 +1,12 @@
+C:\OHWorkspace\qvr-agents\docroll\scratch\qb_shotcmp.py:25: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+old vs new rules pc: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+old vs new rules es: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+old vs new brick pc: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+old vs new brick es: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+new vs new2 rules pc: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+new vs new2 rules es: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+new vs new2 brick pc: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+new vs new2 brick es: 960 x 540, 0 pixels differ (0 by more than 2), largest 0
+qb_shotcmp: done, 0 missing
+crater box (362, 112, 428, 218), pc: 1323 of 6996 pixels differ by more than 12; mean colour default 34 19 13, changed 25 15 10
+crater box (362, 112, 428, 218), es: 1322 of 6996 pixels differ by more than 12; mean colour default 34 19 13, changed 25 15 10

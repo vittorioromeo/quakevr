@@ -25249,6 +25249,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_FoeGrab_RagGrab", &qct::VR_FoeGrab_RagGrab}, // (raggrab: the engine's limbGrab asks it)
 	{"weapon_drill", &qct::weapon_drill}, // (drillgun)
 	QVR_TEST_FN("VR_Run_PromoteCheck", qct::VR_Run_PromoteCheck), // (runpreset2: vr_run_promote_check)
+	{"VR_Fire_SupportGone", &qct::VR_Fire_SupportGone}, // (attachfall: the engine's vr_carvesupport.cpp calls it)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

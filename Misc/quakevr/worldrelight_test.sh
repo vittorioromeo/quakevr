@@ -11,6 +11,7 @@
 #   loaded   saved and loaded: the same light again on the loaded map;
 #   same     (carvefast3; after the check, and in a second run after a sweep of 17 craters on vrstart) every brush
 #            baked again: none comes out with another light than the carves' own rebakes left it.
+#   lighteven (carvelight; after that sweep) the craters' cut faces that show are lit alike.
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; OUT=${2:-worldrelight.png}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -36,14 +37,16 @@ S="vr_geomod 1;vr_geomod_protect 0;vr_blastmat 0;vr_geomod_rubble 0;r_particles 
 # carvefast4: ... and each group's model a commit takes from the pool the same as merged at the commit (ahead)
 # carvefast5: ... and each group's Box3D body updated in place the same shapes as its model's pieces (body)
 S="$S;vr_geomodx_test find;wait30;vr_geomodx_test ahead on;vr_geomodx_test body on;vr_geomodx_test sweep 0 40 6"
-S="$S;vr_geomodx_test perfcheck same 99;vr_geomodx_test ahead;vr_geomodx_test body;$T same"
+S="$S;vr_geomodx_test perfcheck same 99;vr_geomodx_test ahead;vr_geomodx_test body;$T same;vr_geomodx_test lighteven"
 S="$S;vr_geomod_net hash;echo worldrelight: done;toggleconsole;quit"
-log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: (sweep|ahead|body)|^geomodx_(ahead|body)|^geomodnet_hash|Host_Error" -Clean \
+log=$(bash $KIT/run.sh $AGENT -Script "$S" -Filter "^worldrelight|^geomodx: (sweep|ahead|body|lighteven)|^geomodx_(ahead|body|lighteven)|^geomodnet_hash|Host_Error" -Clean \
 	-QuitOn "worldrelight: done|^Host_Error:" -Timeout 400 2>&1 | tr -d '\r')
-echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|^geomodx: ahead\|FAIL"
+echo "$log" | grep -a "^worldrelight: \|^geomodx: sweep\|^geomodx: ahead\|^geomodx: lighteven\|FAIL"
 expect_verdict "$log" "worldrelight_same" "a sweep of vrstart: every brush's light as a full rebake gives it"
 expect_verdict "$log" "geomodx_ahead" "the groups' models merged ahead: taken, and the same as merged at the commit"
 expect_verdict "$log" "geomodx_body" "the groups' Box3D bodies updated in place: the shapes their models' pieces"
+# carvelight: ... and the craters' cut faces that show lit alike (none black beside the others, none far brighter)
+expect_verdict "$log" "geomodx_lighteven" "the sweep's crater faces lit alike"
 echo "$log" | grep -a "^geomodx: body"
 check $(grep -q "^Host_Error:" <<<"$log" && echo 0 || echo 1) "no Host_Error (vrstart)"
 # carvefast5: the same sweep with the light's slices "still running" at half of the stops (brushlight::trySync made to
