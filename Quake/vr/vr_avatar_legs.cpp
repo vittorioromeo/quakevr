@@ -690,7 +690,11 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
         float       targetDrop   = 0.f;
         if (!movingStairs)
         {
-            float lowZ = za::min(gait.smoothFloorZ, refCenterZ);
+            // (vrbody) On level floors the feet hold the body: with both feet's ground found, the pelvis goes down to
+            // the lower foot's, not to the floor under the box's middle (stopped with the middle past a stair step's
+            // edge and both feet still on the step, it squatted the step's height, the feet pressed into the step).
+            const bool feetHold = flatCenter && gait.feet[0].groundValid && gait.feet[1].groundValid;
+            float      lowZ     = feetHold ? gait.smoothFloorZ : za::min(gait.smoothFloorZ, refCenterZ);
             for (int side = 0; side < 2; side++)
             {
                 if (gait.feet[side].groundValid)

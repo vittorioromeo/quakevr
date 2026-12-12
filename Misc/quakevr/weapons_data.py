@@ -71,6 +71,9 @@ HEADER = """\
 // `defaults { key "value" ... }`: every slot's value of a key (a key not listed: "0"). Then `weapon <slot> { ... }`: a
 // slot's own values. Slots from 0 (as vr_wofs_dump numbers them); the config's and the console's names number them from
 // 1 (vr_wofs_<key>_NN, NN = slot + 1). A slot inherits another's values with `inherit` (that slot's NN).
+// Only a look of the SAME mesh inherits (a gun variant, vr_gunvariants.inc, or MG3's glowing Super Axe): its block lists
+// only what is its own, and every value listed there IS its own (never the parent's). A weapon with a model of its own
+// has a full block and no `inherit` (vr_wofs_check fails otherwise; weaponslots, 2026-12-12).
 """
 
 

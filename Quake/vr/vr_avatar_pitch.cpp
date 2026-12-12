@@ -432,6 +432,7 @@ void init()
     initLeanTest();
     initFeelTest();
     initPlankTest();
+    initStairsTest();
     proneroll::init();
 }
 

@@ -430,7 +430,7 @@ bool matches(const Entry& e, const char* filter)
 
 bool writeValue(const Entry& e, const int slot, const float value)
 {
-    cvar_t* c = weapons::cvar(slot, e.key);
+    cvar_t* c = weapons::editCvar(slot, e.key);
     if (!c)
         return false;
     const float was = c->value;
@@ -441,7 +441,7 @@ bool writeValue(const Entry& e, const int slot, const float value)
 
 bool writeText(const Entry& e, const int slot, const char* text)
 {
-    cvar_t* c = weapons::cvar(slot, e.key);
+    cvar_t* c = weapons::editCvar(slot, e.key);
     if (!c || !text)
         return false;
     Cvar_SetQuick(c, text);
@@ -717,7 +717,7 @@ void printChanges(const int slot)
         const detail::Entry& e = detail::tableEntries[i];
         if (!detail::touched(slot, e.key))
             continue;
-        const cvar_t* c = weapons::cvar(slot, e.key);
+        const cvar_t* c = weapons::editCvar(slot, e.key);
         if (!c)
             continue;
         if (e.kind == detail::Kind::Anchor)
