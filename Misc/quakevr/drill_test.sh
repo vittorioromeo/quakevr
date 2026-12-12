@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|arms ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -10,6 +10,7 @@
 #      vr_drill_bore_radius, none refused, the wall whole round it) and the eye shot after (scratch/drill_hole.png,
 #      fullbright, seeded: the same pixels each run).
 # flat (-flatscreenmode, e1m1): the drill held and started, its trigger runs the bit, pressed into a wall, a wall bored.
+# spin (drillfeel, in the three's bore): the spiral bit turning as drawn, slowed by the wall, at rest after.
 # save (the mock headset, e1m1): the drill running and spinning saved and loaded: still the drill, its engine running,
 #      its bit spinning (the trigger still held), and a wall bored after the load.
 # fx (drillfx, all three): the bore's carves burst; vr and flat: the bit held pressed into a wall (metal in vr, stone in
@@ -19,6 +20,10 @@
 #      crosshair's point (idle; then walked into the wall with its trigger held: the hole's centre on the crosshair's
 #      ray, the bit heated and glowing, the other hand never off the bar); the view pitched 70 down (the floor at his
 #      feet bored on the crosshair) and 60 up. Shots: scratch/drill_aim.png (idle, boring the wall, the floor, up).
+# arms (drillfeel; -flatscreenmode, e1m1): the view swept from 80 up to 80 down over 3 s, the bit idle and boring, stood
+#      and crouched (the floor bored: stood in its hole); three walls bored from where he stands, then walked into; swept in
+#      the hole; strafed: neither arm drawn stretched past ARMS_MOST (main, other; what the other two-handed weapons take),
+#      no hand off its wrist, the other hand never off the bar. ARMS_WID, ARMS_FLAGS: another weapon's numbers.
 # Prints PASS/FAIL per check and "drill: N passed, M failed".
 AGENT=$1; shift; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -43,9 +48,9 @@ PIERCEVR="$PIERCEVR;vr_drill_penetrate 1;-attack;wait45;vr_geomod 1"
 # the view's shake (flat), the bit hot and glowing; 1.5 s after, cooler.
 FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
-BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;+attack;wait45;$T sound spin$PRESS;$T press -4;wait10;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved"
+BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim}; do
+for mode in ${@:-vr flat save aim arms}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -57,23 +62,24 @@ for mode in ${@:-vr flat save aim}; do
 		S="$S;vr_mock_hand main 0.2 1.6 -0.3 83 0 0;wait20;vr_test_spawn 3;impulse 241;wait10;$T foe;+attack;wait20;$T running spin;$T foe$HOLD;-attack;wait5;$T grind bind"
 		# (the hole in e1m1: vrstart's walls by the start are thin planks, a button, rock: bored through or rough)
 		S="$S;map e1m1;wait15;$GIVE;$LEVEL;$T face;wait30;$PIERCEVR;$(fxrun 0);$T approach;wait10;$T back;wait10;r_drawviewmodel 0;wait5"
-		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;$T fxreset;+attack;wait45;$T sound spin$PRESS;$T press -4;wait10;-attack;wait30;$T bore;$T sound bore;$T fx carved;${DRILL_POST:-}vr_geomod_net hash"
+		S="$S;screenshot;r_drawviewmodel 1;wait10;vr_geomod_net hash;$T approach;wait10;$T fxreset;$T spin reset;+attack;wait45;$T sound spin;$T spin run$PRESS;$T press -4;wait10;$T spin bore;-attack;wait30;$T bore;$T sound bore;$T fx carved;wait150;$T spin rest;${DRILL_POST:-}vr_geomod_net hash"
 		S="$S;$T back;wait60;r_drawviewmodel 0;wait5;screenshot;r_drawviewmodel 1;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" ${DRILL_RUN:-} "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 \
 			-Out "drill_hole.png" >"$LOG" 2>&1
-		names="held measure lying grind face pierced back bore sound fxreset fx fxcool"
+		names="held measure lying grind face pierced back bore sound spin fxreset fx fxcool"
 		;;
 	flat)
-		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;$BORE;vr_drill_sound_old 1;+attack;wait45;$T sound old;-attack;vr_drill_sound_old 0;echo drill: done;toggleconsole;quit"
+		# (turned a little to the right: the faced wall ends 2 units left of the level bit, which the trigger swings it over)
+		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;$T held;$T running;${BORE/face;wait30/face;wait30;$T flataim look 0 -8;wait30};vr_drill_sound_old 1;+attack;wait45;$T sound old;-attack;vr_drill_sound_old 0;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
 			-Timeout 300 >"$LOG" 2>&1
-		names="held running face approach pierced bore sound fxreset fx fxcool"
+		names="held running face approach pierced bore sound spin fxreset fx fxcool"
 		;;
 	save)
 		S="${DRILL_PRE:-}vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15;$GIVE;+attack;wait20;$T running spin;save drill_test;wait5"
 		S="$S;load drill_test;wait30;$T held;$T running spin;-attack;wait5;$BORE;echo drill: done;toggleconsole;quit"
 		bash "$KIT/run.sh" "$AGENT" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" -Timeout 300 >"$LOG" 2>&1
-		names="held running face approach pierced bore sound fxreset fx fxcool"
+		names="held running face approach pierced bore sound spin fxreset fx fxcool"
 		;;
 	aim)
 		# (the wall behind the faced one: the crosshair's ray passes over the faced one, a low wall under the eye)
@@ -89,9 +95,26 @@ for mode in ${@:-vr flat save aim}; do
 		grep -a -E "^drill_(flataim|fx|fxcool): [a-z0-9]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-240
 		names="held face flataim fxreset fx fxcool"
 		;;
+	arms)
+		MOST="${ARMS_MOST:-1.1 1.27}"
+		sweep() { echo "$T flataim look -80;wait60;$T arms reset;$T arms sweep -80 80 216;wait220;$T arms $1 $MOST;$T flataim look 0;wait30"; }
+		bore() { echo "$T flataim stand $1;wait45;$T arms reset;+attack;wait200;$T arms wall$1 $MOST;-attack;wait60"; }
+		CROUCH="vr_mock_key ctrl down;wait60"; UP="vr_mock_key ctrl up;wait60"
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;r_fullbright 1;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15"
+		S="$S;god;notarget;vr_test_give_wid ${ARMS_WID:-14};vr_test_give_flags ${ARMS_FLAGS:-1};impulse 149;wait15;impulse 230;wait60"
+		S="$S;$(sweep stand);$CROUCH;$(sweep crouch);$UP;+attack;wait30;$(sweep stand_bore);$CROUCH;$(sweep crouch_bore);$UP;-attack;wait60"
+		S="$S;$T face;wait30;$T face;wait20;$T flataim look 0 90;wait30;$(bore 80);$(bore 60);$(bore 40)"
+		S="$S;$T arms reset;+attack;+forward;wait300;$T arms walkin $MOST;-forward;wait60;$(sweep hole);$CROUCH;$(sweep hole_crouch);$UP"
+		S="$S;$T arms reset;+moveleft;$T arms sweep 0 40 72;wait80;-moveleft;+moveright;$T arms sweep 40 -40 144;wait150;-moveright;$T arms strafe $MOST;-attack"
+		S="$S;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
+			-Timeout 300 >"$LOG" 2>&1
+		grep -a -E "^drill_arms: [a-z0-9_]+: " <"$LOG" | tr -d '\r' | grep -av "passed,"
+		names="arms"
+		;;
 	esac
 	log=$(tr -d '\r' <"$LOG")
-	grep -a -E "ENGINE|TIMEOUT|^drill_(measure|bore|grind|foe|face|lying|held|running|sound): [a-z]" <<<"$log" | grep -av "passed," | cut -c1-170
+	grep -a -E "ENGINE|TIMEOUT|^drill_(measure|bore|grind|foe|face|lying|held|running|sound|spin): [a-z]" <<<"$log" | grep -av "passed," | cut -c1-170
 	for n in $names; do
 		# (each phase's every verdict line: a phase run twice (grind, running) must pass both times)
 		bad=$(grep -aE "^drill_$n: [0-9]+ passed, [0-9]+ failed" <<<"$log" | grep -cv ", 0 failed")

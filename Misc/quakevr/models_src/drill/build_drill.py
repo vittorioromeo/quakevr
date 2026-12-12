@@ -13,8 +13,8 @@
 # rear D-handle's grip bar (the main hand's grip, the red throttle in front of its fingers). From the grip's back to the
 # pilot tip 71.2 units (the chainsaw's rear handle to bar tip: 68).
 #
-# Objects: Body (everything still), Bit (what turns: the chuck sleeve, five steps and the faceted pilot, two flutes: a turn of
-# 180 degrees looks the same), Ripcord (the pull-start's T-handle and its stub of cord, on the left side near the rear
+# Objects: Body (everything still), Bit (what turns: the chuck sleeve and the spiral bit, two lands and two flutes winding
+# right-handed to its point, so that turned clockwise seen from behind it bites), Ripcord (the pull-start's T-handle and its stub of cord, on the left side near the rear
 # handle: export_mdl.py collapses it onto the cord's hole in the "pulled" frame and shows it alone in the "handle" one).
 
 import math
@@ -58,14 +58,51 @@ def housing_poly(w, z0, z1, ct=CH_TOP, cb=CH_BOT):
 
 
 # The collar (still): a chunky round ring on the front block, a smaller riveted ring in front of it. The bit (turns): a
-# chuck sleeve, five steps (x from, x to, radius), the pilot (its own faceted lathe).
+# chuck sleeve, then the spiral bit: a cone (its radius along x) with two flutes cut in it, winding to its point.
 COLLAR_X0, COLLAR_X1, COLLAR_R = 35.3, 38.8, 8.0
 RING_X1, RING_R = 40.6, 7.0
 SLEEVE_X0, SLEEVE_X1, SLEEVE_R = 40.4, 44.0, 6.3
-TIERS = [(44.8, 48.8, 5.8), (48.8, 52.6, 5.0), (52.6, 56.2, 4.2), (56.2, 59.6, 3.4), (59.6, 62.8, 2.6)]
-PILOT_X0, PILOT_R, PILOT_X1, PILOT_CONE, TIP_X, PILOT_SIDES = 62.8, 1.5, 65.0, 66.8, 69.4, 8
-GROOVE_D, STEP_RISE, EDGE_LEN = 0.5, 0.4, 0.9
-BIT_SIDES, FLUTE_K = 16, 0.84  # two shallow flutes (painted dark too): the vertices at 90 and 270 degrees pulled in
+BIT_SIDES = 16
+BIT_R = 5.82  # the bit's widest radius (vr_drill.cpp, vr_drillfx.cpp: drill_measure.py --check)
+BIT_X0, BIT_X1, TIP_X = 43.8, 67.4, 69.4  # its back (inside the sleeve), where its last cone starts, its point
+BIT_RADII = [(BIT_X0, BIT_R), (45.6, BIT_R), (51.0, 5.0), (57.0, 3.75), (62.8, 2.35), (65.8, 1.5), (BIT_X1, 0.95)]
+# A land and a flute (half a turn; the other half the same), as (degrees, share of the radius there), the degrees going
+# the way it turns: the land from its heel to its cutting edge, the flute's steep wall ahead of that, its floor, its rise
+# to the next heel. The whole section turns with x (bit_twist): right-handed.
+SECTION = [(0.0, 0.96), (36.0, 1.0), (72.0, 1.0), (80.0, 0.64), (112.0, 0.54), (150.0, 0.68)]
+CUT_EDGE, LAND_END = 72.0, 80.0
+BIT_WIND = 2.3      # the lands' slant: the tangent of their angle off the axis, the same all along (tighter to the point)
+BIT_WIND_R = 1.3    # ... but no tighter than on this radius
+RING_TURN = 30.0    # degrees the section turns from one ring of vertices to the next
+
+
+def bit_radius(x):
+    for (xa, ra), (xb, rb) in zip(BIT_RADII, BIT_RADII[1:]):
+        if x <= xb:
+            return ra + (rb - ra) * max(0.0, (x - xa) / (xb - xa))
+    return BIT_RADII[-1][1] * max(0.0, (TIP_X - x) / (TIP_X - BIT_X1))
+
+
+def bit_twists():
+    """(x, degrees the section is turned there) in small steps from the bit's back to its point."""
+    out, a, n = [(BIT_X0, 0.0)], 0.0, 1024
+    dx = (TIP_X - BIT_X0) / n
+    for i in range(n):
+        x = BIT_X0 + (i + 0.5) * dx
+        a += math.degrees(dx * BIT_WIND / max(BIT_WIND_R, bit_radius(x)))
+        out.append((BIT_X0 + (i + 1) * dx, a))
+    return out
+
+
+BIT_TWISTS = bit_twists()
+
+
+def bit_twist(x):
+    k = max(0.0, min(1.0, (x - BIT_X0) / (TIP_X - BIT_X0))) * (len(BIT_TWISTS) - 1)
+    i = min(int(k), len(BIT_TWISTS) - 2)
+    return BIT_TWISTS[i][1] + (BIT_TWISTS[i + 1][1] - BIT_TWISTS[i][1]) * (k - i)
+
+
 # The rear D-handle: a round bar from the housing's back over the top, down the grip (its middle the origin), forward
 # under it back into the housing.
 DHANDLE = [(9.0, 4.6), (1.4, 6.2), (0.45, 4.4), (-0.45, -4.4), (0.6, -6.2), (9.0, -6.0)]
@@ -308,25 +345,45 @@ def build_body():
 
 def build_bit():
     bm = bmesh.new()
-    rings = [(SLEEVE_X0, SLEEVE_R), (SLEEVE_X1, SLEEVE_R), (SLEEVE_X1 + 0.3, SLEEVE_R - 0.4)]
-    parts = [COLLAR, COLLAR + CHAMFER]
-    radii = [r for _, _, r in TIERS] + [PILOT_R]
-    rings.append((TIERS[0][0], radii[0] - GROOVE_D))
-    parts.append(GROOVE)
-    for k, (xa, xb, r) in enumerate(TIERS):
-        rings += [(xa + STEP_RISE, r), (xb - EDGE_LEN, r), (xb, radii[k + 1] - GROOVE_D)]
-        parts += [GROOVE, STEEL, EDGE]
-    first_fluted = 3  # the flutes run from the first groove to the pilot
-
-    def pinch(k, i):
-        return FLUTE_K if k >= first_fluted and i % (BIT_SIDES // 2) == 0 else 1.0
     axis = Vector((0, 0, BIT_Z))
-    lathe(bm, rings, BIT_SIDES, axis, parts, rot=math.pi / 2, caps=(COLLAR, GROOVE), pinch=pinch)
-    # The pilot: a faceted point (fewer sides), from the last step's groove.
-    lathe(bm, [(PILOT_X0 - 0.2, PILOT_R - GROOVE_D), (PILOT_X0 + STEP_RISE, PILOT_R), (PILOT_X1, PILOT_R),
-               (PILOT_CONE, PILOT_R * 0.62)], PILOT_SIDES, axis, [GROOVE, STEEL, EDGE], rot=math.pi / 2,
-          caps=(GROOVE, EDGE), tip=TIP_X)
-    return finish(bm, "Bit")
+    lathe(bm, [(SLEEVE_X0, SLEEVE_R), (SLEEVE_X1, SLEEVE_R), (SLEEVE_X1 + 0.3, SLEEVE_R - 0.4)], BIT_SIDES, axis,
+          [COLLAR, COLLAR + CHAMFER], rot=math.pi / 2, caps=(COLLAR, COLLAR))
+    # The spiral: rings of the section a RING_TURN apart, its flutes shallower to the point.
+    count = round(bit_twist(BIT_X1) / RING_TURN)
+    xs = [next(x for x, a in BIT_TWISTS if a >= bit_twist(BIT_X1) * k / count - 1e-6) for k in range(count + 1)]
+    section_ = [(d + half, r) for half in (0.0, 180.0) for d, r in SECTION]
+    n = len(section_)
+    rings = []
+    for x in xs:
+        shallow = smooth(60.0, BIT_X1, x) * 0.45
+        ring = []
+        for d, r in section_:
+            a, rr = math.radians(d + bit_twist(x)), bit_radius(x) * mix(r, 1.0, shallow)
+            ring.append(bm.verts.new(axis + Vector((x, rr * math.cos(a), rr * math.sin(a)))))
+        rings.append(ring)
+    parts = [STEEL if SECTION[i % len(SECTION)][0] < CUT_EDGE else GROOVE for i in range(n)]
+    for ra, rb in zip(rings, rings[1:]):
+        for i in range(n):
+            j = (i + 1) % n
+            for tri in ((ra[i], ra[j], rb[i]), (ra[j], rb[j], rb[i])):  # (cut across the short way)
+                bm.faces.new(tri).material_index = parts[i]
+    apex = bm.verts.new(axis + Vector((TIP_X, 0.0, 0.0)))
+    for i in range(n):
+        bm.faces.new((rings[-1][i], rings[-1][(i + 1) % n], apex)).material_index = EDGE
+    ob = finish(bm, "Bit")
+    # Smooth along the lands and the flutes, sharp across their edges (export_mdl.py keeps the Bit's corner normals).
+    me = ob.data
+    spiral = [me.attributes["dr_part"].data[p.index].value in (STEEL, GROOVE) for p in me.polygons]
+    faces_of = {}
+    for p in me.polygons:
+        p.use_smooth = spiral[p.index]
+        for key in p.edge_keys:
+            faces_of.setdefault(key, []).append(p)
+    for e in me.edges:
+        fs = faces_of.get(e.key, [])
+        e.use_edge_sharp = len(fs) != 2 or not all(spiral[p.index] for p in fs) or fs[0].normal.angle(
+            fs[1].normal, 0.0) > math.radians(38)
+    return ob
 
 
 def build_ripcord():
@@ -481,10 +538,11 @@ def paint_texel(p, n, part, chamfer, edges, rvts, ao, rnd):
     fine = noise.noise(p * 3.0 + Vector((9.2, 1.4, 5.5)))
     speck = (rnd[0] - 0.5) * 0.34
     region = PART_NAMES[part]
-    flute = 0.0
-    if part in (STEEL, EDGE, GROOVE):
-        a = math.atan2(p.z - BIT_Z, p.y)
-        flute = smooth(0.5, 0.2, min(abs(a - math.pi / 2), abs(a + math.pi / 2)))
+    along = 0.0  # the bit: degrees round its half section from a land's heel (SECTION), the twist undone
+    if part in (STEEL, GROOVE):
+        along = (math.degrees(math.atan2(p.z - BIT_Z, p.y)) - bit_twist(p.x)) % 180.0
+        # (streaks along the spiral: its turning scratched them)
+        streak = noise.noise(Vector((along * 0.16, p.x * 0.12, 3.0 if part == STEEL else 8.0)))
     if part == HOUSING:
         col = rusty_metal(p, HOUSING_C, HOUSING_DARK, HOUSING_GREY, mid, fine, big)
         if n.z > 0.3 and abs(n.y) > 0.3 and STRIPE_X0 < p.x < STRIPE_X1 and p.z < TOP_Z - 0.2:
@@ -502,12 +560,19 @@ def paint_texel(p, n, part, chamfer, edges, rvts, ao, rnd):
         col = mix(IRON_DARK, HOUSING_GREY * 0.85, 0.55 + 0.4 * mid + 0.3 * fine)
         col = mix(col, RUST, 0.4 * smooth(0.25, 0.55, big + 0.3 * fine))
     elif part == STEEL:
-        col = mix(STEEL_DARK, STEEL_C, 0.6 + 0.6 * mid + 0.3 * fine)
-        col = mix(col, RUST_DARK, 0.45 * smooth(0.2, 0.6, big + 0.4 * fine))
+        col = mix(STEEL_DARK, STEEL_C * 1.15, 0.65 + 0.35 * mid + 0.6 * streak + 0.2 * fine)
+        col = mix(col, RUST_DARK, 0.28 * smooth(0.2, 0.6, big + 0.4 * fine))
+        # The cutting edge, ground bright (a strip as wide all along); a thin worn line at the heel.
+        off = math.radians(CUT_EDGE - along) * max(1.0, bit_radius(p.x))
+        col = mix(STEEL_LIGHT * (0.9 + 0.15 * fine), col, smooth(0.75, 1.15, off))
+        col = mix(STEEL_LIGHT * 0.85, col, smooth(0.1, 0.35, math.radians(along) * max(1.0, bit_radius(p.x))))
     elif part == EDGE:
         col = mix(STEEL_C, STEEL_LIGHT, 0.8 + 0.3 * fine)
     elif part == GROOVE:
-        col = GROOVE_C * (0.9 + 0.3 * fine)
+        # (the flute: dark at its wall and its floor, lighter as it rises to the next heel, streaked along the spiral)
+        rise = smooth(105.0, 178.0, along)
+        col = mix(GROOVE_C * 1.3, STEEL_DARK * 1.6, rise) * (1.0 + 0.45 * streak + 0.2 * fine)
+        col = mix(col, RUST_DARK, 0.35 * smooth(0.1, 0.5, mid + 0.3 * fine))
     elif part == LEATHER:
         t = bar_param(p)
         f = (t / 0.7) % 1.0
@@ -542,8 +607,6 @@ def paint_texel(p, n, part, chamfer, edges, rvts, ao, rnd):
         col = ROPE_C * (0.8 + 0.3 * ((p.z * 3.0 + p.x) % 1.0))
     elif part == DARK:
         col = DARK_C * (0.9 + 0.2 * fine)
-    if flute > 0.0:
-        col = mix(col, GROOVE_C * 1.4, 0.7 * flute)
     if part not in (DARK, LIGHT):
         col *= 1.0 + speck
     # Worn, brighter convex edges; darker concave ones.
@@ -611,6 +674,8 @@ def bake(objs, w, h):
         for f in bm.faces:
             es = []
             for e in f.edges:
+                if f[part_layer] in (STEEL, GROOVE) and all(o[part_layer] == f[part_layer] for o in e.link_faces):
+                    continue  # (the spiral's own bends: shaded smooth, no worn edges across it)
                 if len(e.link_faces) == 2 and e.calc_face_angle(0.0) > math.radians(25):
                     es.append((e.verts[0].co.copy(), e.verts[1].co.copy(), e.is_convex))
             face_edges[f.index] = es
