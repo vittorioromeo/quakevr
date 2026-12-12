@@ -586,7 +586,7 @@ void torchSmoke(const glm::vec3& org, const glm::vec3& drift, int count, float a
     });
 }
 
-void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha)
+void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float alpha, float size)
 {
     alpha = za::clamp(alpha, 0.f, 1.f);
     if (!vr_particles.value || alpha <= 0.f || count <= 0 || !ensureAtlas())
@@ -603,10 +603,10 @@ void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float 
         p.color          = glm::vec4{g * 1.03f, g, g * 0.96f, alpha * vrand::range(rng, 0.6f, 1.1f)};
         const float life = vrand::range(rng, 1.6f, 2.6f);
         p.die            = cl.time + life;
-        p.scale          = vrand::range(rng, 1.2f, 2.f);
+        p.scale          = vrand::range(rng, 1.2f, 2.f) * size;
         p.type           = Custom;
         p.fade           = -p.color.a / life;
-        p.grow           = vrand::range(rng, 3.f, 4.5f);
+        p.grow           = vrand::range(rng, 3.f, 4.5f) * size;
         p.drag           = 1.2f;
         p.spin           = vrand::range(rng, -0.6f, 0.6f);
         p.acc            = gravity(-0.01f) + inBox(2.5f);

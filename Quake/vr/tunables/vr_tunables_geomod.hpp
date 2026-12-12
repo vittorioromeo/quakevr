@@ -78,7 +78,7 @@ inline constexpr Tunable vr_geomod_look_rock_sat{"vr_geomod_look_rock_sat", "1",
 inline constexpr Tunable vr_geomod_look_rock_relief{"vr_geomod_look_rock_relief", "3", tunableValue("3")};
 inline constexpr Tunable vr_geomod_look_rock_scale{"vr_geomod_look_rock_scale", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[149];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[150];
 inline constexpr Tunable& vr_geomod_blast_reserve = tunables[151];

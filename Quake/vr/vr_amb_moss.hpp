@@ -41,6 +41,11 @@ int                   shotLine(const glm::vec3& from, const glm::vec3& to);
 // ... the live chunks' strands rooted within `r` of `p`: `all`, `shown` (not cut away; `first`: the first's root).
 void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* first = nullptr);
 
+// vr_burnfx_test: the live strand nearest `from` that is whole, unburnt, over 10 units long and whose middle `ok`
+// takes: its root and length (false: none); and how burnt the strand at `root` is (0..1).
+[[nodiscard]] bool  pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& root, float& length);
+[[nodiscard]] float strandBurn(const glm::vec3& root);
+
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);
 

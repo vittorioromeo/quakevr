@@ -58,6 +58,7 @@ struct Track
     glm::vec3 pos{0.f};
     double    seen{-1.0};       // cl.time last seen
     double    stillSince{-1.0}; // cl.time it came to rest (moved under 1 u since)
+    bool      moved{false};     // it has moved since it was first seen
 };
 
 struct TestThing
@@ -111,17 +112,17 @@ void add(const qmodel_t*  model,
     s.top                = origin.z + maxs.z * scale;
     if (kind == Kind::Torch)
     {
-        // (its fire, where vr_walltorch.cpp drew it; the stick's own place for a test's)
-        glm::vec3 fire{0.f};
-        float     level = 0.f;
-        s.at            = origin;
-        if (ent > 0 && walltorch::fire(ent, fire, level))
+        // (its flame from foot to tip, where vr_walltorch.cpp drew it; round the stick's own place for a test's)
+        glm::vec3 foot = origin - glm::vec3{0.f, 0.f, 6.f};
+        glm::vec3 tip  = origin + glm::vec3{0.f, 0.f, 10.f};
+        if (ent > 0)
         {
-            s.at = fire;
+            (void)walltorch::flame(ent, foot, tip);
         }
+        s.at     = (foot + tip) * 0.5f;
         s.size   = 6.f * (0.5f + 0.5f * static_cast<float>(frame) / TORCH_LIT_MOST);
-        s.bottom = s.at.z - 6.f;
-        s.top    = s.at.z + 10.f;
+        s.bottom = za::min(foot.z, tip.z);
+        s.top    = za::max(foot.z, tip.z);
     }
     else if (kind == Kind::Flare || kind == Kind::Nail)
     {
@@ -134,6 +135,8 @@ void add(const qmodel_t*  model,
     s.moving           = dt > 0.0 && dt < 0.5 && moved / static_cast<float>(dt) > MOVING;
     const bool fresh   = track.seen < 0.0 || dt > 2.0 || dt < 0.0;
     track.stillSince   = fresh || moved > 1.f ? now : track.stillSince;
+    track.moved        = !fresh && (track.moved || moved > 1.f);
+    s.standing         = kind == Kind::Flame && !track.moved;
     track.pos          = origin;
     track.seen         = now;
     if (kind == Kind::Torch || kind == Kind::Flare)
@@ -159,9 +162,9 @@ void gather(const double now)
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || (e->model->type != mod_alias && e->model->type != mod_sprite))
+        if (!e || !e->model || (e->model->type != mod_alias && e->model->type != mod_sprite) || walltorch::isTakenFlame(e))
         {
-            continue;
+            continue; // (a taken torch's flame: its stick is the one fire, with its place and size)
         }
         const bool  isEnt = e >= cl_entities && e < cl_entities + cl_max_edicts;
         const int   num   = isEnt ? static_cast<int>(e - cl_entities) : -1;
