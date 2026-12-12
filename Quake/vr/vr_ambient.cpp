@@ -664,9 +664,11 @@ struct Grid
     ankerl::unordered_dense::map<const texture_t*, glm::vec3> glowColours; // the map's lit liquids' textures
     za::Vector<unsigned char> glowBlocks; // 1: a liquid within reach of the block (GLOW_BLOCK)
     int                       blocks[3]{0, 0, 0};
-    unsigned long long        glowKey{0};  // the colours, for the disk cache's key
-    unsigned long long        builtKey{0}; // the disk cache's key of what cells/entries hold (0: unknown)
-    za::SizeT                 glowProbes[GLOW_KINDS]{};
+    unsigned long long        glowKey{0}; // the colours, for the disk cache's key
+    glm::vec3 glowTint[GLOW_KINDS]{glm::vec3{1.f}, glm::vec3{1.f}, glm::vec3{1.f}}; // their looks' (glowLooks): 1 as made
+    unsigned           glowLooks{0}; // how many times those were worked out
+    unsigned long long builtKey{0};  // the disk cache's key of what cells/entries hold (0: unknown)
+    za::SizeT          glowProbes[GLOW_KINDS]{};
 
     [[nodiscard]] za::SizeT index(int x, int y, int z) const
     {
@@ -707,27 +709,25 @@ jobs::Site gridClearSite{"model light grid cells"};
 }
 
 // A lit liquid's colour: its texture's mean, its brighter texels counting more (what glows; the dark cracks don't), as
-// bright as GLOW_BRIGHTEST (a map's green lava lights green).
-[[nodiscard]] glm::vec3 glowColourOf(const texture_t* tx, int kind)
+// bright as GLOW_BRIGHTEST (a map's green lava lights green). With a look (vr_textweaks.hpp): the liquid as it looks.
+[[nodiscard]] glm::vec3 glowColourOf(const texture_t* tx, int kind, const textweaks::Transform* look = nullptr)
 {
     const za::SizeT pixels = tx ? static_cast<za::SizeT>(tx->width) * static_cast<za::SizeT>(tx->height) : 0u;
     if (pixels == 0u || cl.worldmodel->bspversion == BSPVERSION_QUAKE64)
     {
         return GLOW_COLOURS[kind];
     }
-    const byte*          in = reinterpret_cast<const byte*>(tx + 1);
-    glm::vec3            sum{0.f};
-    textweaks::Transform look;
-    const bool           tweaked = textweaks::transformOf(tx, look); // (the liquid as it looks)
+    const byte* in = reinterpret_cast<const byte*>(tx + 1);
+    glm::vec3   sum{0.f};
     for (za::SizeT i = 0; i < pixels; i++)
     {
         const unsigned rgba = d_8to24table[in[i]];
         glm::vec3      texel{static_cast<float>(rgba & 255u),
                              static_cast<float>((rgba >> 8) & 255u),
                              static_cast<float>((rgba >> 16) & 255u)};
-        if (tweaked)
+        if (look)
         {
-            texel = textweaks::apply(look, texel / 255.f) * 255.f;
+            texel = textweaks::apply(*look, texel / 255.f) * 255.f;
         }
         const float top = za::max(texel.r, za::max(texel.g, texel.b));
         sum += texel * top * top;
@@ -782,6 +782,7 @@ void glowPrepare()
             }
         }
     }
+    ambient::glowLooks();
 }
 
 // A probe's lit liquids: an entry for each kind its rays reach (walls stop them, as any ray). Water is seen through.
@@ -1734,10 +1735,13 @@ struct GridSpot
             {
                 *styled = true;
             }
-            const float scale = w *
-                                ((entry->style & GRID_GLOW) ? glowScale(entry->style)
-                                                            : static_cast<float>(d_lightstylevalue[entry->style]) / 256.f) /
-                                GRID_FIXED;
+            const bool      glow  = (entry->style & GRID_GLOW) != 0;
+            const float     value = w *
+                                    (glow ? glowScale(entry->style)
+                                          : static_cast<float>(d_lightstylevalue[entry->style]) / 256.f) /
+                                    GRID_FIXED;
+            const glm::vec3 scale = glow ? grid.glowTint[(entry->style >> GRID_GLOW_KIND_SHIFT) & 7] * value
+                                         : glm::vec3{value};
             out.level += glm::vec3{entry->level[0], entry->level[1], entry->level[2]} * scale;
             for (int f = 0; withFaces && f < 6; f++)
             {
@@ -1842,6 +1846,7 @@ int      gridAgainBad     = 0;  // seat-shared: and those that differed
                 h = (h ^ bits) * 16777619u;
             }
         }
+        h = (h ^ grid.glowLooks) * 16777619u; // (the liquids' looks)
         unsigned bits;
         ZA_MEMCPY(&bits, &vr_model_light_grid_intensity.value, sizeof(bits));
         h                = (h ^ relight.revision) * 16777619u; // (modellight: the probes gathered again, fading)
@@ -3235,6 +3240,49 @@ void gridTest_f()
 void ambient::setWriteEveryGrid(bool on)
 {
     writeEveryGrid = on;
+}
+
+// The grid and its file hold the liquids' light in their own colours; a look only tints it where it is read (gridRead):
+// a tweak neither builds the grid again (36 s on the Quest for vrstart) nor drops the cache shipped for it. A kind's
+// tint: its looked colour over its own, over the map's textures of the kind (one, nearly always).
+void ambient::glowLooks()
+{
+    glm::vec3 own[GLOW_KINDS]{}, looked[GLOW_KINDS]{};
+    bool      tweaked[GLOW_KINDS]{};
+    for (const auto& [tx, colour] : grid.glowColours)
+    {
+        const int            kind = !tx || tx->type == TEXTYPE_TELE ? 2 : tx->type == TEXTYPE_SLIME ? 1 : 0;
+        textweaks::Transform look;
+        const bool           has = tx && textweaks::transformOf(tx, look);
+        own[kind] += colour;
+        looked[kind] += has ? glowColourOf(tx, kind, &look) : colour;
+        tweaked[kind] = tweaked[kind] || has;
+    }
+    for (int k = 0; k < GLOW_KINDS; k++)
+    {
+        grid.glowTint[k] = tweaked[k] ? looked[k] / glm::max(own[k], glm::vec3{1.f}) : glm::vec3{1.f};
+    }
+    grid.glowLooks++;
+}
+
+glm::vec3 ambient::glowTint(const int kind)
+{
+    return grid.glowTint[za::clamp(kind, 0, GLOW_KINDS - 1)];
+}
+
+unsigned long long ambient::gridKey()
+{
+    return grid.builtKey;
+}
+
+int ambient::glowKinds()
+{
+    int kinds = 0;
+    for (int k = 0; k < GLOW_KINDS; k++)
+    {
+        kinds |= grid.glowProbes[k] > 0u ? 1 << k : 0;
+    }
+    return kinds;
 }
 
 // VR_NewMap (prewarm): the grid is built with the map's load, not at its first frame.

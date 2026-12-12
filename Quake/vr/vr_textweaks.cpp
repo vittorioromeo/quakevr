@@ -17,6 +17,7 @@
 #include "glquake.h"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "server.h"
+#include "vr_ambient.hpp"
 #include "vr_api_render.h"
 #include "vr_debris.hpp"
 #include "vr_engine_render.hpp"
@@ -240,6 +241,7 @@ void remakeCopies()
     QVR_PROFILE("texture tweaks' copies made again");
     rubble::forgetColours();
     debris::forgetColours();
+    ambient::glowLooks();
     const int made = Mod_ReloadAliasModels(copiesTexels, nullptr);
     Con_DPrintf("textweaks: %d rubble and door piece models made again\n", made);
     for (int i = 1; i <= n; ++i)

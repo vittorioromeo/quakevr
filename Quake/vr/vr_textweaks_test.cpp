@@ -16,6 +16,7 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "cvars/vr_cvars_misc_t.hpp"
+#include "vr_ambient.hpp"
 #include "vr_api_fs.h"
 #include "server.h"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -351,13 +352,14 @@ struct Seen // what is made from the textures' texels now
 
 struct Reach
 {
-    int            step{0}, frames{0}, settled{0}, buildsBefore{0};
-    za::U32        lookBefore{0};
-    za::String     lookFile, grass;
-    char           ground[nameSize]{}, wall[nameSize]{};
-    qmodel_t *     chunk{nullptr}, *piece{nullptr};
-    Seen           made{};
-    testkit::Tally tally;
+    int                step{0}, frames{0}, settled{0}, buildsBefore{0};
+    za::U32            lookBefore{0};
+    unsigned long long gridKey{0}; // the models' light grid's (vr_ambient.hpp)
+    za::String         lookFile, grass;
+    char               ground[nameSize]{}, wall[nameSize]{};
+    qmodel_t *         chunk{nullptr}, *piece{nullptr};
+    Seen               made{};
+    testkit::Tally     tally;
 };
 Reach reach; // seat-shared: one test at a time, the local game's
 
@@ -444,6 +446,19 @@ void lookAll(const Look& l)
     return b > 0.f && za::abs(a / b - want) <= by;
 }
 
+// Whether any kind of lit liquid here lights the models in another colour than its own.
+[[nodiscard]] bool glowTinted()
+{
+    for (int k = 0; k < 3; ++k)
+    {
+        if ((ambient::glowKinds() & (1 << k)) && ambient::glowTint(k) != glm::vec3{1.f})
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] bool isGrey(const glm::vec3& c)
 {
     return za::max(c.r, za::max(c.g, c.b)) - za::min(c.r, za::min(c.g, c.b)) <= 0.04f;
@@ -487,13 +502,15 @@ void reachStep()
             reachEnd();
             return;
         }
-        reach.made = look();
-        Con_Printf("%s: %d blades on %s, rubble of %s, %s\n",
+        reach.made    = look();
+        reach.gridKey = ambient::gridKey();
+        Con_Printf("%s: %d blades on %s, rubble of %s, %s, lit liquids' kinds %d\n",
                    reachName,
                    reach.made.blades,
                    reach.ground,
                    reach.wall,
-                   reach.piece->name);
+                   reach.piece->name,
+                   ambient::glowKinds());
         lookAll(Look{.bright = 0.5f});
         return;
     }
@@ -524,9 +541,12 @@ void reachStep()
         t.check(isGrey(s.dust) && isGrey(s.chunk), reachName, "rubble: grey");
         t.check(isGrey(s.piece), reachName, "a door's piece: grey");
         t.check(za::abs(s.debris.y) < 0.01f && za::abs(s.debris.z) < 0.01f, reachName, "debris: grey");
+        t.check(ambient::glowKinds() == 0 || glowTinted(), reachName, "lit liquids: their light on the models grey");
+        t.check(ambient::gridKey() == reach.gridKey, reachName, "lit liquids: the models' light grid built again");
         lookAll(Look{});
         return;
     }
+    t.check(!glowTinted(), reachName, "reset: the liquids' light as made");
     t.check(s.blades == was.blades && s.grass == was.grass, reachName, "reset: the grass as made");
     t.check(s.dust == was.dust && s.chunkTexels == was.chunkTexels, reachName, "reset: the rubble as made");
     t.check(s.pieceTexels == was.pieceTexels, reachName, "reset: the door's piece as made");
