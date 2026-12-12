@@ -3873,6 +3873,7 @@ QVR_TUNABLE(vr_grass_sound_max, "4") // at most this many grass sounds at once (
 QVR_TUNABLE(vr_grass_sound_hand_vol, "0.1") // a hand's rustle at its full speed (times how much grass is there)
 QVR_TUNABLE(vr_grass_sound_hand_speed, "40") // units/s: a hand slower than this through the blades is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_hand_stride, "20") // units a hand moves through the blades for one rustle
+QVR_TUNABLE(vr_grass_sound_slow_time, "0.1") // s: a thing's speed through the grass is followed over this long before it is held against its slowest speed (grassflake: one frame reading slow, a hand's speed between two poses on an uneven frame, started the stride again and dropped the rustle); 0: each frame's own reading
 QVR_TUNABLE(vr_grass_sound_crush_vol, "0.3") // a crush's volume at its full speed, for a body's weight (a gib's less, a crate's about this)
 QVR_TUNABLE(vr_grass_sound_crush_speed, "120") // units/s: a fall slower than this onto the grass is silent; at four times this, full
 QVR_TUNABLE(vr_grass_sound_lie_height, "22") // units: your eyes this low over your feet on grass is lying down on it (one crush; again after you rise past it)

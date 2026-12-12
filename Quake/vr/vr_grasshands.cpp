@@ -3,6 +3,7 @@
 #include "vr_grasshands.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_grass.hpp"
+#include "cvars/vr_cvars_mock.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_grass.hpp"
 #include "vr_geom.hpp"
@@ -11,6 +12,7 @@
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
 #include "vr_hands.hpp"
+
 #include "vr_held.hpp"
 #include "vr_render.hpp"
 #include "vr_testkit.hpp"
@@ -44,6 +46,8 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
+
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -213,18 +217,35 @@ constexpr float testPlayerFeet = 24.f;
 
 struct GrassHandTest
 {
-    double     wakeLeft{-1.0}; // cl.time as the sweeping hand's bend last reached the wake's blades
-    double     moveFrom{0.0};  // cl.time as the sweep or the drag began (moveFrames)
-    float      moveF{0.f};     // the sweep's or the drag's frames so far, at 72 a second (moveFrames)
-    bool       gunMid{false};  // the drag's halfway reading taken
-    int        placedAt{0};   // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
-    int        walkAt{0};     // Place: the frame you were set walking (0: not yet)
-    bool       noWalk{false}; // walking, you are moved off this spot: the test stays in noclip
-    float      gateRank{-1.f}; // gate mode: the rank of the spot tried (gateSpot)
-    int        gateTries{0};   // gate mode: spots given up for showing no view through their gate
-    TestStep   step{TestStep::Off};
-    za::String map;
-    int        frames{0};
+    double wakeLeft{-1.0};   // cl.time as the sweeping hand's bend last reached the wake's blades
+    double moveFrom{0.0};    // cl.time as the sweep or the drag began (moveFrames)
+    float  moveF{0.f};       // the sweep's or the drag's frames so far, at 72 a second (moveFrames)
+    bool   gunMid{false};    // the drag's halfway reading taken
+    int    placedAt{0};      // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
+    int    walkAt{0};        // Place: the frame you were set walking (0: not yet)
+    bool   noWalk{false};    // walking, you are moved off this spot: the test stays in noclip
+    float  gateRank{-1.f};   // gate mode: the rank of the spot tried (gateSpot)
+    int    gateTries{0};     // gate mode: spots given up for showing no view through their gate
+    float  absoluteWas{0.f}; // vr_mock_hand_to_absolute before the sweep
+    double tickAt{-1.0};     // cl.time of the test's last step (testStep: 72 a second of the game at most)
+    double placedTime{0.0};  // cl.time and the wall clock as you were first seen on the spot
+    double placedReal{0.0};
+    int    viewAt{-1}; // gate mode: the frame the gate's view was first counted (-1: not yet)
+    // The sweep as it went, a frame each: where the hand was asked to be and where it was (grassflake).
+    struct Sample
+    {
+        double    time;
+        glm::vec3 asked, at, feet;
+        int       shapes;
+        float     age;    // the bend map's newest write round the hand: seconds ago (< 0: none; freshestBy)
+        glm::vec2 centre; // the bend map's centre
+    };
+    Sample         trace[192];
+    int            traceCount{0};
+    bool           traceAll{false}; // `trace`: every frame of it printed
+    TestStep       step{TestStep::Off};
+    za::String     map;
+    int            frames{0};
     testkit::Tally tally;
     glm::vec3      spot{0.f}; // the grassy floor's middle (grass::landSpot)
     float          floorZ{0.f};
@@ -285,9 +306,14 @@ void handTo(const char* hand, const glm::vec3& p)
 
 // The sweep's line (the off hand, 10 over the floor, its bottom 7.5: in the blades, no crush), the press's spot and the
 // gun's drag line, all on the +y side of the player standing on the spot.
+// (The line lies on a boundary of the bend map's texels, 4 units each: the blades read 3 units either side of it are
+// then the texels whose middles are 2 from it, inside the hand's full push whatever the spot. A spot off that grid,
+// e1m3's at y -1262.7, had the middle of one side's texel 4.7 from the line, at the edge of the hand's 5: nearly no
+// push there, and the check failed once the hand kept to its line.)
 [[nodiscard]] glm::vec3 sweepAt(const float t)
 {
-    return overTurf(glm::vec3{-24.f + 48.f * t, 36.f, 10.f});
+    const float y = za::floor((test.spot.y + 36.f) / bendmap::TEXEL + 0.5f) * bendmap::TEXEL - test.spot.y;
+    return overTurf(glm::vec3{-24.f + 48.f * t, y, 10.f});
 }
 [[nodiscard]] glm::vec3 pressAt()
 {
@@ -444,20 +470,205 @@ void launchPlayer(const float up = 270.f)
     }
     else
     {
-        test.moveF += za::clamp(static_cast<float>((cl.time - test.moveFrom) * 72.0), 0.f, 1.f);
+        test.moveF += za::clamp(static_cast<float>((cl.time - test.moveFrom) * 72.0), 0.f, 6.f);
     }
     test.moveFrom = cl.time;
     return test.moveF;
 }
 
+// The sweep as it went: how far the hand was from where it was asked to be (across its line, along it, up), how long it
+// took and how far you moved meanwhile. `all`: every frame of it too.
+void printSweep(const bool all)
+{
+    float dyLo = 1e9f, dyHi = -1e9f, dxLo = 1e9f, dxHi = -1e9f, dzLo = 1e9f, dzHi = -1e9f, moved = 0.f;
+    int   shapes = 0;
+    for (int i = 0; i < test.traceCount; ++i)
+    {
+        const GrassHandTest::Sample& m = test.trace[i];
+        if (all)
+        {
+            Con_Printf(
+                "vr_grass_hand_test: (trace) %3d t %.3f asked %.1f %.1f %.1f the hand %.1f %.1f %.1f you %.1f %.1f %.1f "
+                "shapes %d\n",
+                i,
+                m.time - test.trace[0].time,
+                m.asked.x,
+                m.asked.y,
+                m.asked.z,
+                m.at.x,
+                m.at.y,
+                m.at.z,
+                m.feet.x,
+                m.feet.y,
+                m.feet.z,
+                m.shapes);
+        }
+        if (i < 3)
+        {
+            continue; // (the hand on its way to the line's start)
+        }
+        dyLo  = za::min(dyLo, m.at.y - m.asked.y);
+        dyHi  = za::max(dyHi, m.at.y - m.asked.y);
+        dxLo  = za::min(dxLo, m.at.x - m.asked.x);
+        dxHi  = za::max(dxHi, m.at.x - m.asked.x);
+        dzLo  = za::min(dzLo, m.at.z - m.asked.z);
+        dzHi  = za::max(dzHi, m.at.z - m.asked.z);
+        moved = za::max(moved, glm::length(glm::vec2{m.feet} - glm::vec2{test.trace[0].feet}));
+        shapes += m.shapes > 0 ? 1 : 0;
+    }
+    int   still   = 0;
+    float slowest = 1e9f, fastest = 0.f, thinnest = 1e9f;
+    for (int i = 4; i < test.traceCount; ++i)
+    {
+        const GrassHandTest::Sample& m    = test.trace[i];
+        const GrassHandTest::Sample& prev = test.trace[i - 1];
+        const float                  dt   = static_cast<float>(m.time - prev.time);
+        const float                  v    = dt > 0.f ? glm::length(m.at - prev.at) / dt : 0.f;
+        still += glm::length(m.at - prev.at) < 0.001f ? 1 : 0;
+        slowest  = za::min(slowest, v);
+        fastest  = za::max(fastest, v);
+        thinnest = za::min(thinnest, grass::densityAt(m.at, burnmap::cutSpan()));
+    }
+    Con_Printf(
+        "vr_grass_hand_test: (seen) the sweep's hand frame to frame: %.0f .. %.0f units/s, %d frames not moved; the "
+        "grass at it %.2f at the thinnest; rustles so far %d\n",
+        slowest,
+        fastest,
+        still,
+        thinnest,
+        grasssound::rustles(true) - test.rustles);
+    Con_Printf(
+        "vr_grass_hand_test: (seen) the sweep: %d frames in %.3f s; the hand from where it was asked: across the line "
+        "%.1f .. %.1f, along it %.1f .. %.1f, up %.1f .. %.1f; splatted in %d frames; you moved %.1f units\n",
+        test.traceCount,
+        test.traceCount > 0 ? test.trace[test.traceCount - 1].time - test.trace[0].time : 0.0,
+        dyLo,
+        dyHi,
+        dxLo,
+        dxHi,
+        dzLo,
+        dzHi,
+        shapes,
+        moved);
+}
+
+// The mock's head turned for the test: down at the hands' places, or (gate mode) level at the teleporter. Sent as the
+// test places you and again once you are seen on the spot: the first is lost when the spawn's own facing arrives after
+// it (grassflake: in real time 3 runs of 4 stood on the first spot facing away from its gate, saw no view through it
+// and went on to the next spot).
+void lookForTest()
+{
+    const glm::vec3 to = test.gateAt - test.spot;
+    // (vr_mock_look turns the head in the tracking space: the play space's own yaw comes off the world's. On e2m3 that
+    // yaw is 0 in some real-time runs and 180 in others, and the head then faced straight away from the gate.)
+    const float space = hands::playSpaceYaw();
+    Cbuf_AddText(test.gate ? va("vr_mock_look 0 %.1f\n", za::atan2(to.y, to.x) * 57.29578f - space)
+                           : va("vr_mock_look 45 %.1f\n", 90.f - space));
+}
+
+// The newest write of the bend map within the hand's bend round `hand` (seconds ago; < 0: none): the middle and eight
+// places at 0.6 of its radius. (Not the texel under its middle alone: a texel keeps the stronger push it has, and the
+// hand's own middle pushes nothing, so that one is as old as the hand's leading edge passing it, 0.07 s at 108 u/s.)
+[[nodiscard]] float freshestBy(const glm::vec3& hand)
+{
+    const float r    = za::clamp(vr_grass_hand_radius.value, 0.f, 48.f) * 0.6f;
+    const float z    = floorAt(hand);
+    float       best = -1.f;
+    for (int i = 0; i < 9; ++i)
+    {
+        const float ox = i == 0 ? 0.f : za::cos(static_cast<float>(i) * 0.7853982f) * r;
+        const float oy = i == 0 ? 0.f : za::sin(static_cast<float>(i) * 0.7853982f) * r;
+        const float a  = texelAt(glm::vec3{hand.x + ox, hand.y + oy, z}).age;
+        if (a >= 0.f && (best < 0.f || a < best))
+        {
+            best = a;
+        }
+    }
+    return best;
+}
+
 void checkSweep()
 {
+    printSweep(test.traceAll);
+    // What a player would see go wrong in real time, frame by frame of the sweep (grassflake): the blades under the
+    // hand written in the frame before each one it moved and was splatted in (not late: within two frames and 30 ms),
+    // the game's clock never going back, and the bend map's centre staying where you are (no recentring under a hand).
+    {
+        int   splatted = 0, late = 0, back = 0;
+        float oldest = 0.f, centreMoved = 0.f, youMoved = 0.f;
+        for (int i = 4; i < test.traceCount; ++i)
+        {
+            const GrassHandTest::Sample& m    = test.trace[i];
+            const GrassHandTest::Sample& prev = test.trace[i - 1];
+            const float                  dt   = static_cast<float>(m.time - prev.time);
+            back += dt < 0.f ? 1 : 0;
+            centreMoved = za::max(centreMoved, glm::length(m.centre - test.trace[4].centre));
+            youMoved    = za::max(youMoved, glm::length(glm::vec2{m.feet} - glm::vec2{test.trace[4].feet}));
+            // (a moving hand's: one held still is written again at its own slower pace, checked by the press)
+            if (m.shapes > 0 && prev.shapes > 0 && glm::length(m.at - prev.at) > 0.01f)
+            {
+                ++splatted;
+                late += m.age < 0.f || m.age > 2.f * za::max(dt, 0.f) + 0.03f ? 1 : 0;
+                oldest = za::max(oldest, m.age);
+            }
+        }
+        check(splatted > 8 && late == 0 && back == 0 && centreMoved <= youMoved + 8.f,
+              va("each frame of the sweep (%d): the bend map written round the hand the frame before (%d late, the oldest "
+                 "%.3f s), the clock never back (%d), the bend map's centre still (moved %.1f, you %.1f)",
+                 splatted,
+                 late,
+                 oldest,
+                 back,
+                 centreMoved,
+                 youMoved));
+    }
     // Along the line it went (behind it, its wake: the hand's past), the blades on either side pushed away from it.
-    const glm::vec3      a = sweepAt(0.5f), b = sweepAt(0.25f);
+    // (The middle of the way the hand really went: on e1m3's spot something solid stops the hand 22 units short of its
+    // line's end, 2 past the line's own middle, and the blades there are a resting hand's, not a passing one's.)
+    glm::vec3 a = sweepAt(0.5f);
+    if (test.traceCount > 8)
+    {
+        const glm::vec3 from = test.trace[4].at, to = test.trace[test.traceCount - 1].at;
+        const float     shortOf = glm::length(glm::vec2{sweepAt(1.f)} - glm::vec2{to});
+        if (shortOf > 8.f)
+        {
+            Con_Printf(
+                "vr_grass_hand_test: (note) the hand stopped %.0f units short of its line's end (something solid in "
+                "its way): the blades beside the middle of the way it went are read\n",
+                shortOf);
+            a = sweepAt(za::clamp(((from.x + to.x) * 0.5f - sweepAt(0.f).x) / 48.f, 0.f, 1.f));
+        }
+    }
+    const glm::vec3      b = sweepAt(0.25f);
     const glm::vec3      left{a.x, a.y + 3.f, test.floorZ}, right{a.x, a.y - 3.f, test.floorZ};
     const bendmap::Texel l = texelAt(left), r = texelAt(right), w = texelAt(glm::vec3{b.x, b.y, test.floorZ});
-    check(l.age >= 0.f && r.age >= 0.f && l.push.y > 0.1f && r.push.y < -0.1f,
-          va("a hand swept through the blades (10 over the floor, 108 u/s): pushed away from its line (%.2f each side, "
+    // Blades each side at all: grass on the spot's own floor under the place read (a wall or a step beside the line
+    // has none, and nothing to bend). A side without is noted and not held against the hand; one side at least.
+    float      zl = test.floorZ, zr = test.floorZ;
+    const bool turfL = grass::turfBelow(glm::vec3{left.x, left.y, test.floorZ + 48.f}, 96.f, zl) &&
+                       za::fabs(zl - test.floorZ) < 4.f &&
+                       grass::densityAt(glm::vec3{left.x, left.y, test.floorZ + 1.f}, 8.f) > 0.f;
+    const bool turfR = grass::turfBelow(glm::vec3{right.x, right.y, test.floorZ + 48.f}, 96.f, zr) &&
+                       za::fabs(zr - test.floorZ) < 4.f &&
+                       grass::densityAt(glm::vec3{right.x, right.y, test.floorZ + 1.f}, 8.f) > 0.f;
+    if (!turfL || !turfR)
+    {
+        Con_Printf(
+            "vr_grass_hand_test: (note) 3 units beside the hand's line no grass on this floor at %.0f %.0f (%s: its "
+            "floor %.1f) %s%.0f %.0f (%s: its floor %.1f): that side's blades not read\n",
+            left.x,
+            left.y,
+            turfL ? "grass" : "none",
+            zl,
+            "and ",
+            right.x,
+            right.y,
+            turfR ? "grass" : "none",
+            zr);
+    }
+    check((turfL || turfR) && (!turfL || (l.age >= 0.f && l.push.y > 0.1f)) &&
+              (!turfR || (r.age >= 0.f && r.push.y < -0.1f)),
+          va("a hand swept through the blades (10 over the floor, 72 u/s): pushed away from its line (%.2f each side, "
              "%.2f the other)",
              l.push.y,
              r.push.y));
@@ -480,9 +691,9 @@ void checkSweep()
               va("a hand moving in the blades crushes nothing (%.2f)", za::max(l.crush, r.crush)));
     // (what is drawn: the shader's read of the map there, through the frame's uniforms)
     const float leanL = grass::bladeLean(left), leanR = grass::bladeLean(right);
-    check(leanL > 5.f && leanR > 5.f,
+    check((turfL || turfR) && (!turfL || leanL > 5.f) && (!turfR || leanR > 5.f),
           va("the blades beside its line drawn bent (%.0f and %.0f degrees from upright)", leanL, leanR));
-    if (leanL <= 5.f || leanR <= 5.f)
+    if ((turfL && leanL <= 5.f) || (turfR && leanR <= 5.f))
     {
         grass::bendInfoAt("vr_grass_hand_test: (why)", left);
     }
@@ -499,6 +710,21 @@ void testStep()
     if (test.step == TestStep::Off)
     {
         return;
+    }
+    // The test's steps and waits are counted in frames of 1/72 s of the game: at fixed frames every frame is one, and
+    // in real time a step is taken once that much game time has passed (grassflake: uncapped, e2m3 draws 300 to 800
+    // frames a second, so "30 frames looking at the gate" was 0.04 to 0.1 s, "the hand sent to the sweep's start in
+    // frame 2" went out before the server had moved you there, and "40 frames standing" was over before the hand
+    // arrived: the sweep then began with the hand up to 48 units off its line). A sweep and a drag move every frame
+    // drawn, by the clock (moveFrames).
+    const bool moving = test.step == TestStep::Sweep || test.step == TestStep::Gun;
+    if (!moving)
+    {
+        if (cl.time >= test.tickAt && cl.time - test.tickAt < 0.9 / 72.0)
+        {
+            return;
+        }
+        test.tickAt = cl.time;
     }
     if (++test.frames > testGiveUp)
     {
@@ -568,7 +794,19 @@ void testStep()
         }
         case TestStep::Place:
         {
-            test.gateViews     = za::max(test.gateViews, portals::viewCount(0));
+            test.gateViews = za::max(test.gateViews, portals::viewCount(0));
+            if (test.gate && test.gateViews > 0 && test.viewAt < 0)
+            {
+                test.viewAt = test.frames;
+                Con_Printf("vr_grass_hand_test: (seen) the gate's view comes %.3f s into the map\n", cl.time);
+                Con_Printf(
+                    "vr_grass_hand_test: (seen) the gate's view first counted in frame %d of this spot, %d frames, "
+                    "%.3f s of the game and %.3f s of the wall clock after you were on it\n",
+                    test.frames,
+                    test.placedAt > 0 ? test.frames - test.placedAt : -1,
+                    test.placedAt > 0 ? cl.time - test.placedTime : -1.0,
+                    test.placedAt > 0 ? realtime - test.placedReal : -1.0);
+            }
             const entity_t* pe = ready ? &cl_entities[cl.viewentity] : nullptr; // (gemrev low: checked first)
             const bool onSpot = pe && glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) <= 4.f;
             if (test.frames == 2)
@@ -580,8 +818,24 @@ void testStep()
             }
             if (onSpot && test.placedAt == 0)
             {
-                test.placedAt = test.frames;
+                test.placedAt   = test.frames;
+                test.placedTime = cl.time;
+                test.placedReal = realtime;
+                lookForTest();
+                Con_Printf("vr_grass_hand_test: (seen) on the spot %.3f s into the map: the play space's yaw %.1f, the view's %.1f\n",
+                           cl.time,
+                           hands::playSpaceYaw(),
+                           cl.viewangles[YAW]);
             }
+            // The off hand at the sweep's start before the sweep begins: sent again while it is not there (a move is a
+            // correction from where the hand was last seen, a frame or two old, and the first went out before you
+            // were on the spot).
+            const bool handThere = glm::length(st.hand[0].pts[0].at - sweepAt(0.f)) < 6.f;
+            if (onSpot && test.placedAt != 0 && !handThere && test.frames > test.placedAt + 2 && (test.frames & 3) == 0)
+            {
+                handTo("off", sweepAt(0.f));
+            }
+
             // You really stand on the spot: walking, once the server's setpos has put you there (it left noclip on,
             // hanging you a unit over the floor, touching nothing). A spot that moves a walking player off it (on
             // e1m3's sample something carries you 330 units away and 120 up) is stood on in noclip as before, its jump
@@ -606,12 +860,32 @@ void testStep()
             }
             // `gate`: no view through the gate from here in 30 frames of looking at it (it faces the other way, or is
             // round a corner): the next spot by a gate, up to 24 of them.
-            if (test.gate && onSpot && test.gateViews == 0 && test.frames >= test.placedAt + 30 && test.gateTries < 24)
+            if (test.gate && onSpot && test.gateViews == 0 && test.frames >= test.placedAt + 30 &&
+                cl.time - test.placedTime >= 1.0 && test.gateTries < 24)
             {
                 glm::vec3 spot{0.f}, gateAt{0.f};
                 if (gateSpot(spot, gateAt, test.gateRank))
                 {
+                    const hands::State& hs = hands::current();
+                    Con_Printf(
+                        "vr_grass_hand_test: (note) no view through the gate from %.0f %.0f %.0f in %d frames, "
+                        "%.3f s of the game, %.3f s of the wall clock on it (the head %.0f %.0f %.0f, facing "
+                        "%.0f; the gate %.0f %.0f %.0f): the next spot\n",
+                        test.spot.x,
+                        test.spot.y,
+                        test.spot.z,
+                        test.frames - test.placedAt,
+                        cl.time - test.placedTime,
+                        realtime - test.placedReal,
+                        hs.head.x,
+                        hs.head.y,
+                        hs.head.z,
+                        hs.headAngles[YAW],
+                        test.gateAt.x,
+                        test.gateAt.y,
+                        test.gateAt.z);
                     ++test.gateTries;
+                    test.viewAt   = -1;
                     test.spot     = spot;
                     test.gateAt   = gateAt;
                     test.floorZ   = spot.z;
@@ -636,6 +910,13 @@ void testStep()
             {
                 return;
             }
+            // (the gate's view, or every spot tried; the hand at the sweep's start, or 2 s of sending it there)
+            if ((test.gate && test.gateViews == 0 && test.gateTries < 24) ||
+                (!handThere && test.frames < test.placedAt + 144))
+            {
+                return;
+            }
+
             if (test.gate)
             {
                 Con_Printf("vr_grass_hand_test: (seen) the spot %.0f %.0f %.0f by the gate at %.0f %.0f %.0f, the %d. tried\n",
@@ -669,6 +950,11 @@ void testStep()
                 grass::bendInfoAt("vr_grass_hand_test: (why)", glm::vec3{test.spot.x, test.spot.y, floorAt(test.spot)});
             }
             test.rustles = grasssound::rustles(true);
+            // (the sweep's hand put at its place each frame from the play space's own, not corrected from where it
+            // was last seen: that correction lags a frame or two, and at 300 to 800 frames a second the hand went in
+            // bursts of 13 to 2000 units a second about the line)
+            test.absoluteWas = vr_mock_hand_to_absolute.value;
+            Cvar_SetValueQuick(&vr_mock_hand_to_absolute, 1.f);
             Cbuf_AddText("screenshot\n"); // (before: nothing bent by the hands)
             test.step   = TestStep::Sweep;
             test.frames = 0;
@@ -679,6 +965,18 @@ void testStep()
             if (const float f = moveFrames(); f <= static_cast<float>(testMoveFrames) + 0.5f)
             {
                 handTo("off", sweepAt(za::min(f / static_cast<float>(testMoveFrames), 1.f)));
+                if (test.traceCount < 192 && ready)
+                {
+                    const entity_t& me            = cl_entities[cl.viewentity];
+                    test.trace[test.traceCount++] = GrassHandTest::
+                        Sample{cl.time,
+                               sweepAt(za::min(f / static_cast<float>(testMoveFrames), 1.f)),
+                               st.hand[0].pts[0].at,
+                               glm::vec3{me.origin[0], me.origin[1], me.origin[2]},
+                               st.hand[0].lastShapes,
+                               freshestBy(st.hand[0].pts[0].at),
+                               glm::vec2{grass::bendCentre()}};
+                }
                 if (f > 2.f)
                 {
                     const glm::vec3 at = st.hand[0].pts[0].at;
@@ -691,6 +989,7 @@ void testStep()
                 }
                 return;
             }
+            Cvar_SetValueQuick(&vr_mock_hand_to_absolute, test.absoluteWas);
             checkSweep();
             handTo("off", pressAt());
             test.step   = TestStep::Press;
@@ -901,7 +1200,9 @@ void test_f()
     test      = GrassHandTest{};
     test.map  = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
     test.gate = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "gate"); // vr_grass_hand_test <map> gate
-    if (Cmd_Argc() > 5 && !q_strcasecmp(Cmd_Argv(2), "at"))           // vr_grass_hand_test <map> at <x> <y> <z>
+    // (a last word `trace`: every frame of the sweep printed, the asked place against the hand's)
+    test.traceAll = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(Cmd_Argc() - 1), "trace");
+    if (Cmd_Argc() > 5 && !q_strcasecmp(Cmd_Argv(2), "at")) // vr_grass_hand_test <map> at <x> <y> <z>
     {
         test.given = true;
         test.spot  = glm::vec3{Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5))};
