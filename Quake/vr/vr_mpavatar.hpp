@@ -178,7 +178,7 @@ void clear();
 // The client sends his up when it changes (a "vr_avatarcal" client command, reliable, at most every
 // vr_net_avatarcal_interval); the server keeps one per client slot and passes it on to every client (QVR_SVC_AVATARCAL,
 // reliable), and all of them to a joining client. Multiplayer only.
-inline constexpr int numCalFields = 85;
+inline constexpr int numCalFields = 86;
 struct Calibration
 {
     int                v[numCalFields]{};

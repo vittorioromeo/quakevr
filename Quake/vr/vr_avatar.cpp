@@ -520,7 +520,8 @@ NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body pose
 }
 
 // `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
-void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, bool walkMotion = true)
+// (`walkMotion`: the share of the walk's trunk motion and the lean taken, 0 .. 1: the Follower's gear takes less.)
+void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, float walkMotion = 1.f)
 {
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
@@ -886,13 +887,17 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     {
         // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
         const float unslid    = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
-        const float walkShare = walkMotion ? (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
-                                                 leanKeep * (1.f - ads.w)
-                                           : 0.f;
-        gaitTrunk(b, top, walkShare, flatBody);
+        const float walkShare = walkMotion * (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
+                                leanKeep * (1.f - ads.w);
+        // (vrbody: hung from a headset, its player's share of the motion: Body Lean and Sway in VR)
+        const float motion = headsetMotion(flatBody);
+        gaitTrunk(b, top, walkShare * motion, flatBody);
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
-        leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
+        leanTrunk(b,
+                  top,
+                  walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f),
+                  motion);
         // (terrainik6) Apply terrainDrop + landDip (clamped to leg reach). Stair step-up smoothing is already handled
         // identically by view.c's sv->stepz and vr_hands.cpp's rig().stairSmoothZ (never double-subtracted).
         const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
@@ -2814,10 +2819,10 @@ void seatSwitched(seat::Seat& from, seat::Seat& to)
     swapOther(seat::part<Other>(to, seat::Part::AvatarSelf));   // and the next seat's in
 }
 
-Torso torso(const hands::State& s, bool crouchPose)
+Torso torso(const hands::State& s, bool crouchPose, float walkMotion)
 {
     Body b;
-    solveTorso(s, b, 0.f, crouchPose);
+    solveTorso(s, b, 0.f, crouchPose, walkMotion);
     return {{b.bones[Pelvis].pos, b.bones[Pelvis].rot}, {b.bones[Chest].pos, b.bones[Chest].rot}, b.crouchPose};
 }
 
@@ -2971,22 +2976,23 @@ namespace
 }
 
 // (swimpouch) The trunk solved with `untilt` degrees of the body's pitch taken out (0: as drawn).
-[[nodiscard]] Torso untiltedTorso(const hands::State& s, float untilt)
+// (vrbody) `walkMotion`: the share of the body's motion taken (holsterFollow).
+[[nodiscard]] Torso untiltedTorso(const hands::State& s, float untilt, float walkMotion)
 {
     if (untilt == 0.f)
     {
-        return torso(s);
+        return torso(s, true, walkMotion);
     }
     const float angle = bodyPitch.angle;
     bodyPitch.angle   = angle - untilt;
-    const Torso t     = torso(s);
+    const Torso t     = torso(s, true, walkMotion);
     bodyPitch.angle   = angle;
     return t;
 }
 } // namespace
 
 Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
-    now(untiltedTorso(drawnLean(s), untilt)),
+    now(untiltedTorso(drawnLean(s), untilt, holsterFollow())),
     ref(torso(standing(s), false)),
     legsOff(za::clamp(legsLeftOut, 0.f, 1.f))
 {
@@ -3014,7 +3020,7 @@ Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
     if (now.crouchPose > 0.f)
     {
         Body b;
-        solveTorso(drawnLean(s), b, 0.f, true, false);
+        solveTorso(drawnLean(s), b, 0.f, true, 0.f);
         walk[0] = now.pelvis.rot * glm::transpose(b.bones[Pelvis].rot);
         walk[1] = now.chest.rot * glm::transpose(b.bones[Chest].rot);
     }

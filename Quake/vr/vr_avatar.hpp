@@ -49,7 +49,7 @@ struct Torso
 
 // The spine's pose from the head alone (usable before the hands are placed). `crouchPose`: with the crouched pose's
 // offsets (vr_body_crouch_*) as deep as the body crouches; off for a reference pose (standing(), the calibration's).
-[[nodiscard]] Torso torso(const hands::State& s, bool crouchPose = true);
+[[nodiscard]] Torso torso(const hands::State& s, bool crouchPose = true, float walkMotion = 1.f);
 // Where each arm's shoulder joint stands from the head alone, before a hand lifts it (usable before the hands are placed: the
 // flatscreen pose stands the hands on these). out[side]: 0 the off hand's, 1 the main hand's, as Skeleton::shoulder.
 void restShoulders(const hands::State& s, glm::vec3 out[2]);
@@ -376,20 +376,21 @@ struct DollPose
 // easing) kept per player. What pose() reads of the local player is his instead:
 struct Subject
 {
-    float           metresToUnits{units::perMetre};   // his world scale's (units::metresToUnits)
-    float           eyeHeight{units::modelEyeHeight}; // metres (units::eyeHeight: his Height)
-    float           armLength{1.f};                   // his vr_body_arm_length
-    bodycal::Arms   arms{bodycal::defaultArms()}; // his arms' measurements, tweaks and shoulders (his calibration's)
-    glm::vec3       velocity{0.f};                // his entity's, world units a second
-    bool            onGround{true};
-    bool            lying{false};   // the server has him lying down (his lying box: vr_prone)
-    bool            sliding{false}; // the server has him sliding (slide::onServer: the slide pose)
-    int             waterlevel{0};  // Quake's, the server's (3: under; swimming off the ground)
-    bool            holds[2]{};     // [0] off hand, [1] main: holds a ledge (the server's: climb::serverHold)
-    glm::vec3       holdAt[2]{};    // ... where (world), and the way out from its face (horizontal)
-    glm::vec3       holdOut[2]{};
-    int             player{0};     // his entity (a listen host's foothold traces pass his own box by)
-    bool            seated{false}; // he plays seated (posed as his own seated body: no leg fit; B6b)
+    float         metresToUnits{units::perMetre};   // his world scale's (units::metresToUnits)
+    float         eyeHeight{units::modelEyeHeight}; // metres (units::eyeHeight: his Height)
+    float         armLength{1.f};                   // his vr_body_arm_length
+    bodycal::Arms arms{bodycal::defaultArms()};     // his arms' measurements, tweaks and shoulders (his calibration's)
+    glm::vec3     velocity{0.f};                    // his entity's, world units a second
+    bool          onGround{true};
+    bool          lying{false};   // the server has him lying down (his lying box: vr_prone)
+    bool          sliding{false}; // the server has him sliding (slide::onServer: the slide pose)
+    int           waterlevel{0};  // Quake's, the server's (3: under; swimming off the ground)
+    bool          holds[2]{};     // [0] off hand, [1] main: holds a ledge (the server's: climb::serverHold)
+    glm::vec3     holdAt[2]{};    // ... where (world), and the way out from its face (horizontal)
+    glm::vec3     holdOut[2]{};
+    int           player{0};     // his entity (a listen host's foothold traces pass his own box by)
+    bool          seated{false}; // he plays seated (posed as his own seated body: no leg fit; B6b)
+    float motionVr{0.5f}; // his Body Lean and Sway in VR (vr_body_motion_vr: a headset body's share of the motion)
     const DollPose* doll{nullptr}; // his dead body: the trunk, head and legs the doll's, the arms to the hands
     // adspose: a flat-screen player's gun with a sight line as drawn here (world): its rear and front sights and the
     // hand holding it (HAND_OFF: the left). solveTorso puts his drawn eyes behind the rear sight while he is on it, the
