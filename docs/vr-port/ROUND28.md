@@ -5660,3 +5660,46 @@ traces: `review/mixstall/`.
   app's log rotation differs. prox_close at each session's start, automation_disable at each end, the lock released,
   asleep in Home, the boundary untouched. Parked: `/data/local/tmp/mixstall_parked2`; PC: `F:/QVR-Work/mixstall`
   (P.apk, R.apk, backup2, data_backup2).
+
+## textweaks: the Texture Tweaks window: any map texture's look baked in, and all its marks in one place (branch agent/textweaks, 2026-12-12)
+
+His request (VR test hall notes, 2026-12-12): the carve insides' brightness, saturation, contrast and relief for any
+texture he looks at, baked in so that it is free; out of the grass menu; a picture of the texture; copy and paste;
+related textures shown together and changed as a family; an ImGui window like the armour and rig studios'.
+
+- **The window** (`vr_texstudio [open|close|toggle|test|<texture>]`, Debug > Texture Tweaks; vr_texstudio_window.cpp).
+  It shows the texture under the crosshair until one is picked from the list or clicked in the view (Lock). The right
+  mouse button held turns the view, W A S D walk. The list: this map's textures or every known one, search by name,
+  pictures, Only Changed. For the texture: its picture and its relief map, its family, Look (Brightness, Contrast,
+  Saturation, Relief), Destruction, Grass and Moss, each value with its Reset. Copy and Paste by group; Edit the Whole
+  Family sends every change to its relatives (only the value changed); Undo and Redo (Ctrl+Z, Ctrl+Y). Each change is
+  written as it ends. Flat screen only, as the other studios: it refuses in a headset session.
+- **Families** (textweaks::stemOf): Same Set leaves out what follows the last `_` with a number, or the last number
+  (city2_1, city2_2); Same Word everything from the first digit (city2_1, city4_7). `+0`/`+a`, `*` and `{` do not count.
+  An animation's frames are one look.
+- **How it is baked** (vr_textweaks.cpp; iw/gl_texmgr_tweaks.c). A texture made while Mod_LoadTextures loads a map
+  texture is tagged with that texture's number; its upload applies the number's look: the colours before the mipmaps,
+  the relief to the normal map's slopes and heights. No shader, call or uniform knows of it, and a texture without a
+  look takes the upload it always took. The same two places serve replacement images, vid_restart and the Quest's
+  OpenGL ES; the disk caches hold what comes before the bake, so none goes stale.
+  - Live: the changed texture alone is uploaded again into its own storage (same GL name and bindless handle), the bound
+    path's array layer copied after it, at most 6 ms of it a frame.
+  - Fullbright texels and glow images take the brightness and the saturation, not the contrast (its offset would make
+    black glow).
+  - What the game colours from a texture's texels follows: grass, rubble, door pieces, the debris's floor match, the
+    liquids' glow (transformOf, paletteOf). The grass regrows when a look is saved, not while it is dragged.
+- **The file**: quakevr/data/texture_tweaks.txt (`vr_textweaks_file`), one line a texture, only what is set; `vr_textweak`
+  sets one from the console, `vr_textweaks_reload` reads it again. The marks keep their files and formats.
+- **No size.** A wall's texture is laid out by the map (its panels, doors, buttons and trims meet the edges they were
+  drawn for); another size would shift them all. The window says so.
+- **Carve insides** are not map textures: their look stays the Carve Look tunables'. Where a crater shows the wall's own
+  texture inside, the Carve Look works on top of the baked look.
+- **Gone**: Debug > Grass > Texture Marks, its ten row cvars (vr_grass_mark_kind/band/low/density/height,
+  vr_geomod_tex_material/size/resist/debris/weight) and vr_grass_mark_reset (`vr_grass_mark <texture> auto`).
+  vr_geomod_tex_reset now takes the texture's name. In the headset the marks can be set from the console only.
+- **An old bug found on the way**: a map loaded from its relit copy (relit/, relit_custom/) gave its textures the
+  original map's name with the relit file's offsets, so any reload of one (vid_restart) read other bytes. They now keep
+  the file they came from.
+- **Tests**: vr_textweaks_test (the maths, the file, the families, a texture of the map baked and put back with its
+  texels read from the GPU), vr_texstudio test (the window by a mock mouse), vr_grass_marks_test and geomodtex_test.sh
+  turned to set the marks by name. Pictures: review/textweaks/.

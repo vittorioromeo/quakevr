@@ -6,7 +6,7 @@
 // - sparks (metal: many, bright; stone: fewer, orange; wood and dirt: none), dust and chips in the wall's own colours
 //   (its texture's average, the material's tint), chips and small chunks of the wall (vr_rubble.hpp fling) flung off
 //   the bit's turn, smoke that lingers, and a grinding glow where it bites;
-// - all of it scaled by the wall's material (blastcarve::materialOf: its name, or its Texture Marks override) and how
+// - all of it scaled by the wall's material (blastcarve::materialOf: its name, or its mark, vr_geomodtex.hpp) and how
 //   hard the bit is pushed (how far its tip is past the face it met; flat: at least Press, Flat);
 // - each carve of its hole (blastcarve::bore's sphere: vr_blastcarve.cpp, a remote client's replay through the cut's
 //   record, vr_geomod_net.cpp) a burst of dust, chips and chunks that hides the hole's appearing;

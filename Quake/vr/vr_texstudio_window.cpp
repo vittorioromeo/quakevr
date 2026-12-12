@@ -1,6 +1,6 @@
 // vr_texstudio_window.cpp -- the Texture Tweaks window (vr_texstudio; textweaks): everything a map texture keeps by hand,
 // in one floating ImGui window over play: its look (vr_textweaks.hpp, baked live), how it breaks (vr_geomodtex.hpp),
-// what grows on it (vr_grassmarks.hpp) and what hangs from it (vr_ambmoss.hpp). It replaced Debug > Grass > Texture Marks.
+// what grows on it (vr_grassmarks.hpp) and what hangs from it (vr_amb_moss.hpp). It replaced Debug > Grass > Texture Marks.
 //
 // The texture shown is the one under the crosshair, until one is picked from the list or clicked in the view (Lock). A
 // look changes as its slider is dragged (that texture alone is baked again); the marks change as a slider is let go (the

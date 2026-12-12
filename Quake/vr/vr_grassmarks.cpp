@@ -75,7 +75,7 @@ constexpr int CROSS_REACH = 2;
 
 constexpr const char* MARKS_HEAD =
     "# grass_textures.txt: textures marked for the grass (Quake VR; Quake/vr/vr_grassmarks.cpp, docs/vr-port/archive/ROUND26.md\n"
-    "# \"grassgrout\"). Written by Debug > Grass > Texture Marks (the texture you aim at); read at each map's start,\n"
+    "# \"grassgrout\"). Written by the Texture Tweaks window (vr_texstudio) and vr_grass_mark; read at each map's start,\n"
     "# over the name rules. One line a texture:\n"
     "#   <texture> <grass | grout | never | auto> [band <0..1>] [low <0..1>] [density <times>] [height <times>]\n"
     "# grass: turf on its up-facing faces (only texels in its height band, low..band, when it has one); grout: small weeds in its grout\n"

@@ -51,9 +51,13 @@
         header("Debug"),
         open("Views", pageIndex(pageDebugViews))
             .help("Drawn in the world: physics shapes, hand bones, ledges, grab tests, the skeleton, collisions, foveation, entity boxes."),
+        command("Texture Tweaks (Flat Screen)", "vr_texstudio")
+            .help("vr_texstudio: the Texture Tweaks window over play (flat screen): the wall texture under the crosshair, or "
+                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
+                  "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
+                  "vr_texstudio to toggle it; Escape or its X closes it."),
         open("Grass", pageIndex(pageDebugGrass))
-            .help("The grass's tools: Texture Marks (the texture you aim at: grass, grout weeds or nothing, and how it "
-                  "breaks), go to it, its mask, info, traces and tests."),
+            .help("The grass's tools: its mask, info, go to it, traces and tests. What grows on a texture: Texture Tweaks."),
         open("Ambient", pageIndex(pageDebugAmbient))
             .help("The ambient effects' tools: hanging moss (info, go to, texture marks, tests); cobwebs and flies "
                   "(where they are, go to one, tear or burn it, tests)."),
@@ -1724,11 +1728,6 @@ za::Vector<Item> pageDebugReports()
             .help("vr_reloadstudio strip: with a gun in one hand and the other empty, a screenshot from the Reload Studio's orbit "
                   "camera of its lock on each key, then of a real reload held at each key's end: the same keys side by side "
                   "(Misc/quakevr/reloadstudio_strip.sh lays them out). Ends on reloadstudio_strip: N passed, M failed."),
-        command("Texture Tweaks (Flat Screen)", "vr_texstudio")
-            .help("vr_texstudio: the Texture Tweaks window over play (flat screen): the wall texture under the crosshair, or "
-                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
-                  "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
-                  "vr_texstudio to toggle it; Escape or its X closes it."),
         command("Texture Tweaks: Window Test", "vr_texstudio test")
             .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste and the family edit "
                   "clicked with a mock mouse, in marks files of its own. Ends on \"texstudio: N passed, M failed\"."),
