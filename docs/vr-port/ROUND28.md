@@ -6134,12 +6134,15 @@ relcheck passed.
 
 Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns grass; moss "doesn't seem to react" to one.
 
-- **The moss, what was found.** At his note's spot (the torch's path in the note's entities file, the moss at 213 -417)
-  the code before this did burn strands with a held torch: 18 within 60 units of it, the nearest fully. So the held torch
-  was in the hot query. What was missing was anything to notice: a strand went to a dark stub in one frame, in the dark,
-  with no sound and no smoke. His replay could not be used to prove it: the replayed hand does not take the wall torch.
-  One real gap was found too: only strands over the flame's tip burnt, so a torch held up beside a lip, the flame's foot
-  by the strands' roots, burnt nothing (`vr_moss_test`'s new case: 0.06 without the fix, 1.00 with it).
+- **The moss, what was found.** A held torch does burn moss on a clean build. 1bcdf0b0a0 (before this work), built clean,
+  a torch held at his note's spot (213 -417, its flame's foot at z 145, as in the note's entities file): 0 strands burnt
+  before, 58 after; 46 with the flame 20 units lower. So the code had no held-torch fault there. His session's exe was a
+  mixed build (tunables past index 63 perhaps read one off): `vr_moss_burn_flame` (28 units) read as its neighbour
+  `vr_moss_budget` (1) would burn nothing, which fits, but that was not reproduced. His replay proves nothing either way:
+  the replayed hand does not take the wall torch. On any build there was little to notice: a strand went to a dark stub
+  in one frame, in the dark, with no sound or smoke. One real gap was found: only strands over the flame's tip burnt, so
+  a torch held up beside a lip, the flame's foot by the strands' roots, burnt nothing (`vr_moss_test`'s new case: 0.06
+  without the fix, 1.00 with it).
 - **Moss now** burns over 1.8 s: the fire climbs the strand, which glows, shortens and chars with it (`gl_shaders.h`
   moss; no CPU cost). The whole flame burns what it touches, foot to tip (`burnHot`, FLAME_BODY).
 - **A taken torch is one fire**, its drawn flame's foot and tip (`walltorch::flame`); the flame drawn on it (a temporary
@@ -6149,6 +6152,15 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
   when a lot catches at once. A map's own standing flames are not told. No smoke or embers with Particles off or past 900
   units. Rows: Tunables > Graphics > Ambient > Burning Grass, Moss and Webs (sound 0.6, full fire 15 cells, smoke,
   embers). Sounds synthesised (`make_burn_sounds.py`).
+- **Moss pushers:** a part of a body the client made (the shoulder joins' 128-unit made-up box) pushes no moss, as in the
+  grass (grassvr); `vr_moss_test` adds one and counts the pushers (fails without the fix). The cobwebs took only the
+  server's entities already.
+- **Cost** (`vr_burnfx_test`'s field: 40 burns a frame for a second): 0.005 ms a frame at most for the sound and
+  particles' step, 2 voices, 54 puffs and 68 embers in all. Nothing is done while nothing burns. Not measured: the GPU,
+  the Quest, and the flamethrower weapon itself over a field (its burning of the grass is as it was).
+- **Tests:** vr_burnfx_test 20/0 in VR, flat and -glescompat; vr_moss_test 38/0, vr_amb_webs_test 36/0 (the flamethrower's
+  flame, a torch, a flare each light a web, a nail doesn't), vr_grass_burn_test 20/0, vr_savefx_test 11/0. vr_grass_test
+  89/6: the same six e1m3 bend checks as on origin/next (fixed on agent/grassvr).
 - **Saved games and multiplayer:** as before: each client burns its own from the flames and explosions it sees, nothing is
   sent; the burns are in the saved game (vr_savefx). The sound and smoke are each client's own, from the same burns.
 - **Test:** `vr_burnfx_test [map]` (Debug menu): takes a wall torch, holds it to moss, a web and grass, then a small
