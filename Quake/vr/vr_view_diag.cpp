@@ -210,7 +210,7 @@ struct ReloadMatch
     za::Vector<za::String> done;
 };
 
-qboolean reloadMatch(const char* name, void* ctx)
+int reloadMatch(const char* name, void* ctx)
 {
     auto& m   = *static_cast<ReloadMatch*>(ctx);
     bool  yes = false;
@@ -236,7 +236,7 @@ qboolean reloadMatch(const char* name, void* ctx)
     {
         m.done.emplaceBack(name);
     }
-    return yes;
+    return yes ? 1 : 0;
 }
 
 } // namespace

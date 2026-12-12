@@ -1,5 +1,7 @@
 // vr_textweaks_test.cpp -- vr_textweaks_test: the looks' bake, file, families and textures checked (vr_textweaks.hpp),
 // on whatever map is loaded, with a file of its own. All in one frame; the looks are put back.
+// vr_textweaks_reach_test: a look given, changed and taken back on the map played reaches what the game makes from the
+// textures' texels (the grass, the rubble, the door pieces, the debris). Over frames: a map with grass and a door.
 
 #include "q_stdinc.h"
 #include "q_types.h"
@@ -15,15 +17,26 @@
 #include "glquake.h"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_api_fs.h"
+#include "server.h"
+#include "cvars/vr_cvars_misc_g.hpp"
+#include "vr_debris.hpp"
 #include "vr_files.hpp"
+#include "vr_geomoddoors_frac.hpp"
+#include "vr_grass.hpp"
+#include "vr_grassmarks.hpp"
+#include "vr_rubble.hpp"
 #include "vr_testkit.hpp"
 #include "vr_textweaks.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/glm.hpp>
+
+#include <stdio.h>
 #include <string.h>
 
 namespace qvr::textweaks
@@ -266,6 +279,42 @@ void textures(testkit::Tally& t)
     Con_Printf("%s: %s (%s%s)\n", testName, name, tx->gltexture->name, bumpy ? ", with a normal map" : "");
 }
 
+// Every texture of the map taken from its BSP: the file and place it would be read from again (vid_restart, gamma, a bake)
+// hold the very texels it was loaded with (a relit map's file is not its name's; a Quake 64 map's texels start later).
+void sources(testkit::Tally& t)
+{
+    int                wrong = 0, n = 0;
+    char               first[128]{};
+    za::Vector<za::U8> texels;
+    for (int i = 0; cl.worldmodel && i < cl.worldmodel->numtextures - 2; ++i)
+    {
+        const texture_t*   tx = cl.worldmodel->textures[i];
+        const gltexture_t* g  = tx ? tx->gltexture : nullptr;
+        if (!g || !g->source_file[0] || !g->source_offset || g->source_format != SRC_INDEXED)
+        {
+            continue;
+        }
+        ++n;
+        const za::SizeT size = static_cast<za::SizeT>(tx->width) * static_cast<za::SizeT>(tx->height);
+        texels.clear();
+        texels.resize(size, static_cast<za::U8>(0));
+        FILE* f = nullptr;
+        (void)COM_FOpenFile(g->source_file, &f, nullptr);
+        const bool same = f && !fseek(f, static_cast<long>(g->source_offset), SEEK_CUR) &&
+                          fread(texels.data(), 1, size, f) == size && !memcmp(texels.data(), tx + 1, size);
+        if (f)
+        {
+            fclose(f);
+        }
+        if (!same && wrong++ == 0)
+        {
+            q_snprintf(first, sizeof(first), "%.16s in %s", tx->name, g->source_file);
+        }
+    }
+    t.check(wrong == 0, testName, va("%d of %d textures would be read again as other bytes (%s)", wrong, n, first));
+    Con_Printf("%s: %d textures' bytes in their file checked\n", testName, n);
+}
+
 void test_f()
 {
     testkit::Tally   t;
@@ -280,17 +329,265 @@ void test_f()
     families(t);
     fileTrip(t);
     textures(t);
+    sources(t);
     Cvar_Set("vr_textweaks_file", was.cStr());
     load();
     bakeNow();
     t.verdict(testName);
 }
 
+// ---- vr_textweaks_reach_test -----------------------------------------------------------------------------------------
+
+constexpr const char* reachName    = "textweaks_reach";
+constexpr int         reachGiveUp  = 2000; // frames a step may take
+constexpr int         reachSettled = 3;
+
+struct Seen // what is made from the textures' texels now
+{
+    glm::vec3 grass{0.f}, dust{0.f}, chunk{0.f}, piece{0.f}, debris{0.f};
+    int       blades{0};
+    za::U64   chunkTexels{0}, pieceTexels{0}, plan{0};
+};
+
+struct Reach
+{
+    int            step{0}, frames{0}, settled{0}, buildsBefore{0};
+    za::U32        lookBefore{0};
+    za::String     lookFile, grass;
+    char           ground[nameSize]{}, wall[nameSize]{};
+    qmodel_t *     chunk{nullptr}, *piece{nullptr};
+    Seen           made{};
+    testkit::Tally tally;
+};
+Reach reach; // seat-shared: one test at a time, the local game's
+
+// A model's skin as the GL has it: its mean colour and its hash.
+[[nodiscard]] glm::vec3 skinOf(qmodel_t* m, za::U64& hash)
+{
+    const aliashdr_t* hdr = m && m->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(m)) : nullptr;
+    const Texels      px  = read(hdr ? hdr->gltextures[0][0] : nullptr);
+    glm::dvec3        sum{0.0};
+    for (za::SizeT i = 0; i + 3 < px.level0.size(); i += 4)
+    {
+        sum += glm::dvec3{px.level0[i], px.level0[i + 1], px.level0[i + 2]};
+    }
+    hash = px.hash;
+    return px.level0.empty() ? glm::vec3{0.f} : glm::vec3{sum / (255.0 * static_cast<double>(px.level0.size() / 4))};
+}
+
+[[nodiscard]] Seen look()
+{
+    Seen s;
+    s.blades = grass::bladeColour(reach.ground, s.grass);
+    (void)rubble::colourOf(reach.wall, s.dust);
+    s.chunk  = skinOf(reach.chunk, s.chunkTexels);
+    s.piece  = skinOf(reach.piece, s.pieceTexels);
+    s.debris = debris::colourOf(plainTexture());
+    PR_SwitchQCVM(&sv.qcvm);
+    s.plan = debris::planKey({}).h;
+    PR_SwitchQCVM(nullptr);
+    return s;
+}
+
+// The first piece of the map's first door (or other brush model) that breaks.
+[[nodiscard]] qmodel_t* anyPiece()
+{
+    using namespace geomoddoors;
+    for (int sub = 1; sub < cl.worldmodel->numsubmodels; ++sub)
+    {
+        const frac::Recipe whole{.sub = sub, .seed = frac::seedFor(sv.name, sub)};
+        frac::Info         info[frac::maxCount];
+        bool               ok[frac::maxCount]{};
+        constexpr int      pieces = 6;
+        if (!frac::children(whole, pieces, info, ok))
+        {
+            continue;
+        }
+        for (int i = 0; i < pieces; ++i)
+        {
+            char nm[MAX_QPATH];
+            if (ok[i] && frac::name(frac::child(whole, i, pieces), nm))
+            {
+                qmodel_t* m = Mod_ForName(nm, false);
+                if (m && m->type == mod_alias)
+                {
+                    return m;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
+// Every texture of the map given `l`, as the window's save does; the next step waits for what follows.
+void lookAll(const Look& l)
+{
+    for (int i = 0; i < cl.worldmodel->numtextures - 2; ++i)
+    {
+        if (const texture_t* tx = cl.worldmodel->textures[i])
+        {
+            char name[nameSize]{};
+            memcpy(name, tx->name, sizeof(tx->name));
+            set(name, l);
+        }
+    }
+    reach.buildsBefore = grass::builds();
+    reach.lookBefore   = settledGeneration();
+    reach.frames = reach.settled = 0;
+    reach.tally.check(save(), reachName, "the looks' file not written");
+    ++reach.step;
+}
+
+[[nodiscard]] bool ratio(const glm::vec3& now, const glm::vec3& was, const float want, const float by)
+{
+    const float a = now.r + now.g + now.b, b = was.r + was.g + was.b;
+    return b > 0.f && za::abs(a / b - want) <= by;
+}
+
+[[nodiscard]] bool isGrey(const glm::vec3& c)
+{
+    return za::max(c.r, za::max(c.g, c.b)) - za::min(c.r, za::min(c.g, c.b)) <= 0.04f;
+}
+
+void reachEnd()
+{
+    Cvar_Set("vr_textweaks_file", reach.lookFile.cStr());
+    load();
+    Cvar_Set("vr_grass", reach.grass.cStr());
+    grass::keepBlades(false);
+    reach.step = 0;
+    reach.tally.verdict(reachName);
+}
+
+void reachStep()
+{
+    testkit::Tally& t = reach.tally;
+    if (reach.step == 1) // the grass grown with its blades kept
+    {
+        for (int i = 0, most = 0; i < cl.worldmodel->numtextures - 2; ++i)
+        {
+            const texture_t* tx = cl.worldmodel->textures[i];
+            glm::vec3        c{0.f};
+            const int        n = tx ? grass::bladeColour(tx->name, c) : 0;
+            if (n > most)
+            {
+                most = n;
+                q_strlcpy(reach.ground, tx->name, sizeof(reach.ground));
+            }
+        }
+        const texture_t* wall = plainTexture();
+        reach.piece           = anyPiece();
+        if (wall)
+        {
+            q_strlcpy(reach.wall, wall->name, sizeof(reach.wall));
+            reach.chunk = Mod_ForName(va("progs/vr_rubble.mdl#%s", reach.wall), false);
+        }
+        if (!t.check(reach.ground[0] && reach.chunk && reach.piece, reachName, "a map with grass, a wall and a door first"))
+        {
+            reachEnd();
+            return;
+        }
+        reach.made = look();
+        Con_Printf("%s: %d blades on %s, rubble of %s, %s\n",
+                   reachName,
+                   reach.made.blades,
+                   reach.ground,
+                   reach.wall,
+                   reach.piece->name);
+        lookAll(Look{.bright = 0.5f});
+        return;
+    }
+    const Seen& was = reach.made;
+    const Seen  s   = look();
+    if (reach.step == 2)
+    {
+        t.check(s.blades > 0 && ratio(s.grass, was.grass, 0.5f, 0.08f),
+                reachName,
+                va("grass: half as bright (%.3f of %.3f)", s.grass.g, was.grass.g));
+        t.check(ratio(s.dust, was.dust, 0.5f, 0.01f),
+                reachName,
+                va("a crater's crumbs: half as bright (%.3f of %.3f)", s.dust.g, was.dust.g));
+        t.check(ratio(s.chunk, was.chunk, 0.5f, 0.08f),
+                reachName,
+                va("a crater's chunks: half as bright (%.3f of %.3f)", s.chunk.g, was.chunk.g));
+        t.check(ratio(s.piece, was.piece, 0.5f, 0.08f),
+                reachName,
+                va("a door's piece: half as bright (%.3f of %.3f)", s.piece.g, was.piece.g));
+        t.check(s.debris.x < was.debris.x * 0.9f, reachName, va("debris: darker (%.3f of %.3f)", s.debris.x, was.debris.x));
+        t.check(s.plan != was.plan, reachName, "debris: the plan kept for the map's restart is the old looks'");
+        lookAll(Look{.contrast = 0.5f, .sat = 0.f});
+        return;
+    }
+    if (reach.step == 3) // (a second change, on what the first made)
+    {
+        t.check(isGrey(s.grass) && ratio(s.grass, was.grass, 1.f, 0.35f), reachName, "grass: grey");
+        t.check(isGrey(s.dust) && isGrey(s.chunk), reachName, "rubble: grey");
+        t.check(isGrey(s.piece), reachName, "a door's piece: grey");
+        t.check(za::abs(s.debris.y) < 0.01f && za::abs(s.debris.z) < 0.01f, reachName, "debris: grey");
+        lookAll(Look{});
+        return;
+    }
+    t.check(s.blades == was.blades && s.grass == was.grass, reachName, "reset: the grass as made");
+    t.check(s.dust == was.dust && s.chunkTexels == was.chunkTexels, reachName, "reset: the rubble as made");
+    t.check(s.pieceTexels == was.pieceTexels, reachName, "reset: the door's piece as made");
+    t.check(s.debris == was.debris, reachName, "reset: the debris as made");
+    reachEnd();
+}
+
+void reach_f()
+{
+    if (reach.step != 0)
+    {
+        Con_Printf("%s: already running\n", reachName);
+        return;
+    }
+    if (!cl.worldmodel || !sv.active)
+    {
+        Con_Printf("%s: a map first\n", reachName);
+        return;
+    }
+    reach          = Reach{};
+    reach.lookFile = za::String{vr_textweaks_file.string};
+    reach.grass    = za::String{vr_grass.string};
+    char path[MAX_OSPATH];
+    Cvar_Set("vr_textweaks_file", testFile);
+    (void)files::writeBytes(files::quakevrWritePath(testFile, path, sizeof(path)), "", 0);
+    load();
+    Cvar_Set("vr_grass", "1");
+    grass::keepBlades(true);
+    reach.buildsBefore = grass::builds();
+    reach.lookBefore   = settledGeneration() - 1u; // (none to wait for yet)
+    grass::reloadMarks();
+    reach.step = 1;
+}
+
 } // namespace
+
+void testFrame()
+{
+    if (reach.step == 0)
+    {
+        return;
+    }
+    if (++reach.frames > reachGiveUp || !cl.worldmodel || !sv.active)
+    {
+        reach.tally.check(false, reachName, va("step %d timed out", reach.step));
+        reachEnd();
+        return;
+    }
+    const bool done = !baking() && grass::builds() > reach.buildsBefore && settledGeneration() != reach.lookBefore;
+    reach.settled   = done ? reach.settled + 1 : 0;
+    if (reach.settled >= reachSettled)
+    {
+        reach.frames = reach.settled = 0;
+        reachStep();
+    }
+}
 
 void registerTestCommand()
 {
     Cmd_AddCommand("vr_textweaks_test", test_f);
+    Cmd_AddCommand("vr_textweaks_reach_test", reach_f);
 }
 
 } // namespace qvr::textweaks

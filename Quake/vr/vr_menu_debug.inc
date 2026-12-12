@@ -1729,11 +1729,16 @@ za::Vector<Item> pageDebugReports()
                   "camera of its lock on each key, then of a real reload held at each key's end: the same keys side by side "
                   "(Misc/quakevr/reloadstudio_strip.sh lays them out). Ends on reloadstudio_strip: N passed, M failed."),
         command("Texture Tweaks: Window Test", "vr_texstudio test")
-            .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste and the family edit "
-                  "clicked with a mock mouse, in marks files of its own. Ends on \"texstudio: N passed, M failed\"."),
+            .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste, the family edit and "
+                  "Hanging Moss clicked with a mock mouse, in marks files of its own; a wall clicked in the view, the view "
+                  "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
         command("Texture Tweaks: Bake Test", "vr_textweaks_test")
             .help("vr_textweaks_test: the looks' maths, file and families, and a texture of this map baked and put back, its "
-                  "texels read from the GPU. Ends on \"textweaks: N passed, M failed\"."),
+                  "texels read from the GPU; every texture's place in its file checked. Ends on \"textweaks: N passed, M failed\"."),
+        command("Texture Tweaks: Reach Test", "vr_textweaks_reach_test")
+            .help("vr_textweaks_reach_test: every texture of this map darkened, greyed and put back: the grass, the rubble, "
+                  "a door's pieces and the debris's match follow. On a map with grass and a door (vrstart). Ends on "
+                  "\"textweaks_reach: N passed, M failed\"."),
         command("Death Studio", "vr_deathstudio")
             .help("vr_deathstudio: the humanoids' active-ragdoll deaths in an ImGui window over play (flat screen; it "
                   "loads the test hall): pick a humanoid, a place and a cause, Play / Replay, slow motion, pause and step, "

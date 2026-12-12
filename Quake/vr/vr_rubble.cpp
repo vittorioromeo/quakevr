@@ -582,6 +582,12 @@ bool colourOf(const char* texture, glm::vec3& out)
     return true;
 }
 
+void forgetColours()
+{
+    state.colourKeys.clear();
+    state.colours.clear();
+}
+
 void frame()
 {
     if (!cl.worldmodel || state.chunks.empty())
@@ -620,8 +626,7 @@ void prepare()
     clear();
     state.models.clear(); // (Mod_ForName finds them again: a new map's textures)
     state.modelKeys.clear();
-    state.colourKeys.clear();
-    state.colours.clear();
+    forgetColours();
     // geomodperf4: each world texture's model made now, behind the loading screen, with carving on: a texture's first
     // crater made it on the frame its rubble flew (0.3-1 ms each, but 50-620 ms frames seen on vrstart in the soak).
     // The textures a crater can take (vr_blastcarve.cpp pickTexture): not liquids or sky. Carving turned on later:
@@ -669,7 +674,13 @@ int thrownCount()
 
 bool isModel(const char* name)
 {
-    return name && ZA_STRNCMP(name, prefix, ZA_STRLEN(prefix)) == 0;
+    return textureOf(name) != nullptr;
+}
+
+const char* textureOf(const char* name)
+{
+    const za::SizeT n = ZA_STRLEN(prefix);
+    return name && ZA_STRNCMP(name, prefix, n) == 0 ? name + n : nullptr;
 }
 
 byte* derivedFile(const char* name, unsigned int* path_id)

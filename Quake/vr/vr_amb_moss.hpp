@@ -52,6 +52,8 @@ struct TextureMoss
 };
 [[nodiscard]] TextureMoss mossOf(const char* texture);
 bool setMoss(const char* texture, const TextureMoss& m); // ... written (auto: removed); false: not written
+// A test's own marks file under quakevr/ read and written from now on (a literal: kept by its pointer); null: the game's.
+void useMarksFile(const char* file);
 
 } // namespace qvr::ambmoss
 

@@ -16,10 +16,14 @@
 #include "gl_texmgr.h"
 #include "glquake.h"
 #include "cvars/vr_cvars_misc_t.hpp"
+#include "server.h"
 #include "vr_api_render.h"
+#include "vr_debris.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_files.hpp"
+#include "vr_geomoddoors_frac.hpp"
 #include "vr_profile.hpp"
+#include "vr_rubble.hpp"
 #include "vr_textweaks.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
@@ -55,6 +59,7 @@ struct Texture
     Look  look{};
     float mean{-1.f};                    // its texels' mean grey, met at its bake (< 0: never baked with a look)
     bool  colours{false}, relief{false}; // ... to bake again
+    bool  copies{false};                 // ... what is made from its texels to be made again (remakeCopies)
 };
 
 // The textures by number (its index + 1), appended in place: a worker that colours the grass may read a look while the
@@ -63,8 +68,10 @@ struct Table
 {
     za::Array<Texture, maxTextures> textures{};
     za::Atomic<int>                 count{0};
-    za::Atomic<int>                 looks{0}; // textures with a look of their own (0: nothing to apply)
-    za::U32                         generation{0}, savedGeneration{0};
+    za::Atomic<int>                 looks{0};                // textures with a look of their own (0: nothing to apply)
+    za::U32                         generation{0}, saved{0}; // `saved`: the generation last written or read
+    za::U32                         settled{0};              // ... and baked (settledGeneration)
+    za::U32                         copied{0};               // ... and the copies made again
     bool                            loaded{false}, unsaved{false}, full{false};
     bool                            pending{false}; // some are to be baked again
     char                            path[MAX_OSPATH]{};
@@ -82,6 +89,16 @@ struct Image
     za::Vector<unsigned char> texels;
 };
 za::Vector<Image> images; // seat-shared: the texture manager's sources
+
+// paletteOf's, the last few looks'.
+struct Palette
+{
+    Transform look{};
+    float     bright{1.f};
+    za::U8    map[256]{};
+};
+constexpr za::SizeT palettesKept = 16;
+za::Vector<Palette> palettes; // seat-shared: the world's textures
 
 constexpr const char* fileHead =
     "// quakevr/data/texture_tweaks.txt -- map textures' looks changed by hand (textweaks; Quake/vr/vr_textweaks.hpp).\n"
@@ -174,9 +191,61 @@ void change(Texture& t, const Look& look)
     t.look    = look;
     t.colours = t.colours || was.bright != look.bright || was.contrast != look.contrast || was.sat != look.sat;
     t.relief  = t.relief || was.relief != look.relief;
+    t.copies  = t.copies || t.colours;
     table.looks.fetchAddAcqRel(static_cast<int>(isDefault(was)) - static_cast<int>(isDefault(look)));
     table.pending = true;
     ++table.generation;
+}
+
+// The looks saved or read while no map is loaded need no settling: its textures are baked as they load.
+void savedNow()
+{
+    table.saved = table.generation;
+    if (!cl.worldmodel)
+    {
+        table.settled = table.saved;
+    }
+}
+
+// The models whose skins copy a map texture's texels (1: made again now, 2: when next asked for).
+int copiesTexels(const char* model, void*)
+{
+    if (const char* texture = rubble::textureOf(model))
+    {
+        const int id = find(texture);
+        return id && at(id).copies ? 1 : 0; // (one not on this map: no file made for it, so only let go)
+    }
+    geomoddoors::frac::Recipe r;
+    if (geomoddoors::frac::parse(model, r)) // (any of its textures may be the one: all of this map's)
+    {
+        return r.seed == geomoddoors::frac::seedFor(sv.active ? sv.name : cl.mapname, r.sub) ? 1 : 2;
+    }
+    return 0;
+}
+
+// Looks changed, saved and baked: what the game keeps made from those textures' texels is made again (the grass asks
+// settledGeneration itself).
+void remakeCopies()
+{
+    const int n    = table.count.loadAcquire();
+    bool      some = false;
+    for (int i = 1; i <= n; ++i)
+    {
+        some = some || at(i).copies;
+    }
+    if (!some)
+    {
+        return;
+    }
+    QVR_PROFILE("texture tweaks' copies made again");
+    rubble::forgetColours();
+    debris::forgetColours();
+    const int made = Mod_ReloadAliasModels(copiesTexels, nullptr);
+    Con_DPrintf("textweaks: %d rubble and door piece models made again\n", made);
+    for (int i = 1; i <= n; ++i)
+    {
+        at(i).copies = false;
+    }
 }
 
 [[nodiscard]] bool parseKey(const char* key, const float v, Look& l)
@@ -343,11 +412,11 @@ bool save()
         out += "\n";
     }
     // (LF only, as committed: his edits from play diff line by line against the shipped file)
-    const bool ok         = files::writeBytes(files::quakevrWritePath(fileName(), table.path, sizeof(table.path)),
-                                              out.cStr(),
-                                              out.size());
-    table.unsaved         = !ok;
-    table.savedGeneration = table.generation;
+    const bool ok = files::writeBytes(files::quakevrWritePath(fileName(), table.path, sizeof(table.path)),
+                                      out.cStr(),
+                                      out.size());
+    table.unsaved = !ok;
+    savedNow();
     return ok;
 }
 
@@ -397,10 +466,10 @@ void load()
         change(at(i), looks[static_cast<za::SizeT>(i - 1)]);
         if (i > before) // (met first here: no texture of it is loaded)
         {
-            at(i).colours = at(i).relief = false;
+            at(i).colours = at(i).relief = at(i).copies = false;
         }
     }
-    table.savedGeneration = table.generation;
+    savedNow();
     Con_DPrintf("textweaks: %d textures' looks from %s\n", count(), fileName());
 }
 
@@ -420,15 +489,17 @@ const char* fileName()
     return vr_textweaks_file.string && vr_textweaks_file.string[0] ? vr_textweaks_file.string : "data/texture_tweaks.txt";
 }
 
-za::U32 savedGeneration()
+za::U32 settledGeneration()
 {
-    return table.savedGeneration;
+    return table.settled;
 }
 
 const char* knownName(const int i)
 {
     return i >= 0 && i < table.count.loadAcquire() ? at(i + 1).name : "";
 }
+
+void testFrame(); // vr_textweaks_test.cpp
 
 void frame()
 {
@@ -444,8 +515,19 @@ void frame()
             images.clear();
         }
     }
-    if (!baking() || !cl.worldmodel) // (no map: a sky's source went with it)
+    testFrame();
+    if (!cl.worldmodel) // (a sky's source went with it)
     {
+        return;
+    }
+    if (!baking())
+    {
+        table.settled = table.saved;
+        if (table.copied != table.settled)
+        {
+            table.copied = table.settled;
+            remakeCopies();
+        }
         return;
     }
     QVR_PROFILE("texture tweaks baked");
@@ -509,26 +591,36 @@ bool paletteOf(const texture_s* tx, za::U8 out[256])
     {
         return false;
     }
+    // (a door's pieces ask for the same few textures' again and again as they are made)
+    const Look& look = at(TexMgr_TweakOf(tx->gltexture)).look;
+    for (const Palette& p : palettes)
+    {
+        if (p.bright == look.bright && p.look.sat == t.sat && p.look.scale == t.scale && p.look.offset == t.offset)
+        {
+            ZA_MEMCPY(out, p.map, sizeof(p.map));
+            return true;
+        }
+    }
     constexpr int firstBright = 224, transparent = 255;
-    const auto    rgbOf = [](const int i)
+    glm::vec3     colours[256];
+    for (int i = 0; i < 256; ++i)
     {
         const unsigned c = d_8to24table[i];
-        return glm::vec3{static_cast<float>(c & 255u),
-                         static_cast<float>((c >> 8) & 255u),
-                         static_cast<float>((c >> 16) & 255u)} /
-               255.f;
-    };
+        colours[i]       = glm::vec3{static_cast<float>(c & 255u),
+                                     static_cast<float>((c >> 8) & 255u),
+                                     static_cast<float>((c >> 16) & 255u)} /
+                           255.f;
+    }
     // (the contrast taken back out for a fullbright: BakeKind)
-    const Look&     look = at(TexMgr_TweakOf(tx->gltexture)).look;
     const Transform glow{look.sat, look.bright, 0.f};
     for (int i = 0; i < transparent; ++i)
     {
         const bool      bright = i >= firstBright;
-        const glm::vec3 want   = apply(bright ? glow : t, rgbOf(i));
+        const glm::vec3 want   = apply(bright ? glow : t, colours[i]);
         float           best   = 1e9f;
         for (int k = bright ? firstBright : 0; k < (bright ? transparent : firstBright); ++k)
         {
-            const glm::vec3 d    = rgbOf(k) - want;
+            const glm::vec3 d    = colours[k] - want;
             const float     dist = glm::dot(d, d);
             if (dist < best)
             {
@@ -538,6 +630,14 @@ bool paletteOf(const texture_s* tx, za::U8 out[256])
         }
     }
     out[transparent] = transparent;
+    if (palettes.size() >= palettesKept)
+    {
+        palettes.erase(palettes.begin());
+    }
+    Palette& made = palettes.emplaceBack();
+    made.look     = t;
+    made.bright   = look.bright;
+    ZA_MEMCPY(made.map, out, sizeof(made.map));
     return true;
 }
 

@@ -354,16 +354,17 @@ State state;
 // ---- the marks file (quakevr/ambient_moss.txt) ------------------------------------------------------------------
 
 constexpr const char* MARKS_FILE = "ambient_moss.txt";
+const char*           marksFile  = MARKS_FILE; // seat-shared: the world's (a test's own meanwhile: useMarksFile)
 
 void marksLoad()
 {
     state.marks.clear();
     state.marksLoaded = true;
     ++state.marksGen;
-    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(MARKS_FILE, nullptr));
+    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr));
     if (!data)
     {
-        Con_DPrintf("moss: no %s (Auto for every texture)\n", MARKS_FILE);
+        Con_DPrintf("moss: no %s (Auto for every texture)\n", marksFile);
         return;
     }
     int lineNo = 0;
@@ -390,7 +391,7 @@ void marksLoad()
         }
         if (!known)
         {
-            Con_Warning("%s:%d: %s is not auto, moss, roots, both or never\n", MARKS_FILE, lineNo, kind.cStr());
+            Con_Warning("%s:%d: %s is not auto, moss, roots, both or never\n", marksFile, lineNo, kind.cStr());
             return;
         }
         za::String key;
@@ -409,7 +410,7 @@ void marksLoad()
         state.marks.pushBack(m);
     });
     free(data);
-    Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(state.marks.size()), MARKS_FILE);
+    Con_DPrintf("moss: %d texture marks from %s\n", static_cast<int>(state.marks.size()), marksFile);
 }
 
 [[nodiscard]] const Mark* markFor(const char* tex)
@@ -1755,7 +1756,7 @@ void aimFrame()
 // Where marks are written: quakevr/ in the last base folder that has one (as the grass's).
 void marksWritePath(char* out, const za::SizeT size)
 {
-    (void)files::quakevrWritePath(MARKS_FILE, out, size);
+    (void)files::quakevrWritePath(marksFile, out, size);
 }
 
 // The file rewritten: its comment lines kept, the texture's line replaced (or added, or removed for auto).
@@ -1780,7 +1781,7 @@ bool marksWrite(const char* tex, const TextureMoss& m)
     };
     za::String out;
     bool       done = false;
-    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(MARKS_FILE, nullptr)))
+    if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(marksFile, nullptr)))
     {
         files::forLines(za::StringView{data},
                         [&](const za::StringView line)
@@ -1816,7 +1817,7 @@ void mark_f()
 {
     if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", MARKS_FILE);
+        Con_Printf("vr_moss_mark <auto | moss | roots | both | never>: the texture aimed at marked (%s)\n", marksFile);
         return;
     }
     if (!state.aim.valid)
@@ -2958,7 +2959,7 @@ const char* pageLine(const int line)
         }
         return va("Texture: %s (no face of it looks down here)", state.aim.name);
     }
-    return va("File: quakevr/%s, %d marks", MARKS_FILE, static_cast<int>(state.marks.size()));
+    return va("File: quakevr/%s, %d marks", marksFile, static_cast<int>(state.marks.size()));
 }
 
 TextureMoss mossOf(const char* texture)
@@ -2972,6 +2973,12 @@ TextureMoss mossOf(const char* texture)
 bool setMoss(const char* texture, const TextureMoss& m)
 {
     return marksWrite(texture, m);
+}
+
+void useMarksFile(const char* file)
+{
+    marksFile = file ? file : MARKS_FILE;
+    marksLoad();
 }
 
 } // namespace qvr::ambmoss

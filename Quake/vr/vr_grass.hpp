@@ -80,6 +80,11 @@ void addImpulse(const glm::vec3& pos, float radius, float strength);
 // whole map grown once), the next `draws` grass draws counted on the GPU and their samples kept once done.
 [[nodiscard]] bool ready();
 [[nodiscard]] bool landSample(glm::vec3& out);
+// For vr_textweaks_reach_test: the blades kept to be read from the next build on; the builds so far; and the mean
+// ground colour the blades on `texture` took, and how many they are.
+void               keepBlades(bool keep);
+[[nodiscard]] int  builds();
+[[nodiscard]] int  bladeColour(const char* texture, glm::vec3& mean);
 void               probeStart(int draws);
 [[nodiscard]] bool probeResult(unsigned long long& samples);
 

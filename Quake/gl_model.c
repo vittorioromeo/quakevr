@@ -719,6 +719,7 @@ static void Mod_LoadTextures (lump_t *l)
 	char		filename[MAX_OSPATH], mapname[MAX_OSPATH];
 	byte		*data;
 	enum srcformat fmt;
+	const byte	*texels; // QVR: where its pixels are in the file (a Quake 64 map's miptex is longer)
 //johnfitz
 
 	//johnfitz -- don't return early if no textures; still need to create dummy texture
@@ -815,10 +816,11 @@ static void Mod_LoadTextures (lump_t *l)
 		// appears in the wild; e.g. jam2_tronyn.bsp (func_mapjam2),
 		// kellbase1.bsp (quoth), and can lead to a segfault if we read past
 		// the end of the .bsp file buffer
-		if (((byte*)(mt+1) + pixels) > (mod_base + l->fileofs + l->filelen))
+		texels = loadmodel->bspversion == BSPVERSION_QUAKE64 ? (const byte *)((miptex64_t *)mt + 1) : (const byte *)(mt+1); // QVR: was mt+1 for both
+		if ((texels + pixels) > (mod_base + l->fileofs + l->filelen)) // QVR
 		{
 			Con_DPrintf("Texture %s extends past end of lump\n", mt->name);
-			pixels = q_max(0L, (long)((mod_base + l->fileofs + l->filelen) - (byte*)(mt+1)));
+			pixels = q_max(0L, (long)((mod_base + l->fileofs + l->filelen) - texels)); // QVR
 		}
 
 		tx->fullbright = NULL; //johnfitz
@@ -827,13 +829,13 @@ static void Mod_LoadTextures (lump_t *l)
 
 		if (loadmodel->bspversion != BSPVERSION_QUAKE64)
 		{
-			memcpy ( tx+1, mt+1, pixels);
+			memcpy ( tx+1, texels, pixels); // QVR
 		}
 		else
 		{ // Q64 bsp
 			miptex64_t *mt64 = (miptex64_t *)mt;
 			tx->shift = LittleLong (mt64->shift);
-			memcpy ( tx+1, mt64+1, pixels);
+			memcpy ( tx+1, texels, pixels); // QVR
 		}
 
 		if (!isDedicated) //no texture uploading for dedicated server
@@ -869,7 +871,7 @@ static void Mod_LoadTextures (lump_t *l)
 				else //use the texture from the bsp file
 				{
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					offset = (src_offset_t)(mt+1) - (src_offset_t)mod_base;
+					offset = (src_offset_t)texels - (src_offset_t)mod_base; // QVR: was mt+1 (a Quake 64 map's textures were read again 4 bytes early)
 					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
 						SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS); // QVR: source
 				}
@@ -923,7 +925,7 @@ static void Mod_LoadTextures (lump_t *l)
 					qboolean fullbrights = Mod_CheckFullbrights ((byte *)(tx+1), pixels); // QVR: kept for the external maps
 					int extmaps; MOD_STEP ("texture: external pack's maps found", extmaps = VR_ExtMapsPrepare (loadmodel, tx->name, (byte *)(tx+1), SRC_INDEXED, tx->width, tx->height)); // QVR: before the normal map (vr_pbr asks whether the pack's is complete)
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
-					offset = (src_offset_t)(mt+1) - (src_offset_t)mod_base;
+					offset = (src_offset_t)texels - (src_offset_t)mod_base; // QVR: was mt+1 (a Quake 64 map's textures were read again 4 bytes early)
 					if (fullbrights) // QVR: was Mod_CheckFullbrights ((byte *)(tx+1), pixels): computed above, kept for the external maps
 					{
 						if (tx->type != TEXTYPE_CUTOUT)

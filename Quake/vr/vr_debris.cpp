@@ -1010,6 +1010,16 @@ void PlanKey::add(const void* data, za::SizeT bytes)
     }
 }
 
+glm::vec3 colourOf(const texture_s* t)
+{
+    return textureLab(t);
+}
+
+void forgetColours()
+{
+    cache.textureLab.clear();
+}
+
 void PlanKey::add(const char* s)
 {
     add(s, s ? ZA_STRLEN(s) + 1 : 0);
@@ -1060,6 +1070,7 @@ PlanKey planKey(const za::Vector<Obstacle>& obstacles)
             k.add(t ? static_cast<int>(t->width) : 0);
             k.add(t ? static_cast<int>(t->height) : 0);
         }
+        k.add(static_cast<int>(textweaks::settledGeneration())); // (their looks: the pieces' skins match them)
         k.add(map->numsurfaces);
         for (int i = 0; i < map->numsurfaces; i++)
         {

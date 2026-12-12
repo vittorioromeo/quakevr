@@ -80,7 +80,7 @@ using textweaks::nameSize;
 
 constexpr const char* testName = "texstudio";
 constexpr float       winMinW = 640.f, winMinH = 420.f;
-constexpr int         maxSpots       = 64;
+constexpr int         maxSpots       = 96;
 constexpr int         testStepFrames = 400;
 constexpr float       reach          = 8192.f;
 constexpr za::SizeT   undoKept       = 100;
@@ -157,6 +157,10 @@ struct Window
     float          clickX{0.f}, clickY{0.f};
     char           testTex[nameSize]{}, testOther[nameSize]{};
     float          testBright{0.f};
+    char           testWall[nameSize]{};      // the wall clicked in the view
+    int            dragFrames{0}, walkKey{0}; // (the mock's: the right button held, a key held: 1 W, 2 A, 3 S, 4 D)
+    vec3_t         testAngles{}, testFrom{};
+    za::String     mossWas; // his ambient_moss.txt, never touched
     za::String     lookFile, geoFile, grassFile;
     testkit::Tally tally;
 };
@@ -892,11 +896,32 @@ void drawGrowth()
     constexpr const char*      hangs[] = {"Auto", "Moss", "Roots", "Both", "Never"};
     int                        hang    = moss.kind;
     ImGui::SetNextItemWidth(230.f);
-    if (ImGui::Combo("Hanging Moss", &hang, hangs, IM_ARRAYSIZE(hangs)))
+    const bool hangOpen = ImGui::BeginCombo("Hanging Moss", hangs[hang]);
+    if (!hangOpen)
+    {
+        noteSpot("moss");
+        tip("What hangs from its ceilings and ledges. Auto: by its name.");
+    }
+    else
+    {
+        for (int i = 0; i < IM_ARRAYSIZE(hangs); ++i)
+        {
+            if (ImGui::Selectable(hangs[i], i == moss.kind))
+            {
+                hang = i;
+            }
+            noteSpot(va("moss_%d", i));
+            if (i == moss.kind)
+            {
+                ImGui::SetItemDefaultFocus();
+            }
+        }
+        ImGui::EndCombo();
+    }
+    if (hang != moss.kind)
     {
         editOnce(GroupMoss, "Hanging Moss", [&](Settings& s) { s.moss.kind = hang; });
     }
-    tip("What hangs from its ceilings and ledges. Auto: by its name.");
     if (button("Reset Grass and Moss",
                "reset_growth",
                "Both back to Auto (their lines in grass_textures.txt and ambient_moss.txt removed)."))
@@ -1191,11 +1216,67 @@ void testVerdict()
     textweaks::load();
     geomodtex::load();
     grass::reloadMarks();
+    ambmoss::useMarksFile(nullptr);
     win.undo.clear();
     win.redo.clear();
+    win.walkKey = win.dragFrames = 0;
     win.family = win.lock = win.copied = false;
     win.step                           = 0;
     win.tally.verdict(testName);
+}
+
+constexpr const char* mossTestFile = "ambient_moss_test.txt";
+constexpr ImGuiKey    walkKeys[4]  = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
+
+[[nodiscard]] za::String hisMoss()
+{
+    char       path[MAX_OSPATH];
+    za::String all;
+    (void)files::readText(files::quakevrWritePath("ambient_moss.txt", path, sizeof(path)), all);
+    return all;
+}
+
+// A wall of another texture in the view beside the window, its middle pressed as the mouse would.
+[[nodiscard]] bool clickWall()
+{
+    const ImVec2 ds = ImGui::GetIO().DisplaySize;
+    for (float y = 0.2f; y < 0.8f; y += 0.05f)
+    {
+        for (float x = 0.03f; x * ds.x < win.x - 24.f; x += 0.03f)
+        {
+            const texture_t* tx = textureOnScreen(x, y);
+            if (tx && q_strcasecmp(textweaks::keyOf(tx->name), win.name) != 0)
+            {
+                q_strlcpy(win.testWall, textweaks::keyOf(tx->name), sizeof(win.testWall));
+                win.clickX = x * ds.x;
+                win.clickY = y * ds.y;
+                imgui::feedMouse(win.clickX, win.clickY, false, 0.f);
+                win.clickPhase = 2;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// How far you went since the key was pressed, along the way it should take you (+ that way), units.
+[[nodiscard]] float walked(const int key)
+{
+    vec3_t f, r, u;
+    vec3_t level = {0.f, win.testAngles[YAW], 0.f};
+    AngleVectors(level, f, r, u);
+    const float* dir  = key == 1 || key == 3 ? f : r;
+    const float* at   = cl_entities[cl.viewentity].origin;
+    const float  gone = (at[0] - win.testFrom[0]) * dir[0] + (at[1] - win.testFrom[1]) * dir[1];
+    return key == 1 || key == 4 ? gone : -gone;
+}
+
+void walk(const int key)
+{
+    VectorCopy(cl_entities[cl.viewentity].origin, win.testFrom);
+    VectorCopy(cl.viewangles, win.testAngles);
+    win.walkKey = key;
+    ImGui::GetIO().AddKeyEvent(walkKeys[key - 1], true);
 }
 
 void click(const char* name)
@@ -1212,6 +1293,14 @@ void feedMock()
     {
         ImGui::GetIO().AddKeyEvent(ImGuiKey_Escape, win.keyPhase == 1);
         win.keyPhase = win.keyPhase == 1 ? 2 : 0;
+    }
+    if (win.dragFrames > 0) // (the right button held in the view: 6 pixels right and 3 down a frame, then let go)
+    {
+        --win.dragFrames;
+        win.clickX += 6.f;
+        win.clickY += 3.f;
+        imgui::feedMouse(win.clickX, win.clickY, false, 0.f, win.dragFrames > 0);
+        return;
     }
     if (win.clickPhase == 1 && --win.clickWait <= 0)
     {
@@ -1247,7 +1336,7 @@ void feedMock()
 // One step a frame, each on its own condition; a step that waits too long fails as timed out.
 void testFrame()
 {
-    if (win.step == 0 || win.clickPhase != 0 || win.keyPhase != 0)
+    if (win.step == 0 || win.clickPhase != 0 || win.keyPhase != 0 || win.dragFrames != 0)
     {
         return;
     }
@@ -1375,10 +1464,96 @@ void testFrame()
                 t.check(geomodtex::count() == 0 && grass::markCount() == 0 && textweaks::count() == 0,
                         testName,
                         "all reset: no line left");
-                win.keyPhase = 1;
+                win.family = false;
+                click("moss");
             }
             return;
         }
+        case 11: // (its list open: Never)
+        {
+            bool listed = false;
+            for (int i = 0; i < win.spotCount; ++i)
+            {
+                listed = listed || !strcmp(win.spots[i].name, "moss_4");
+            }
+            if (after(listed, "Hanging Moss's list opens"))
+            {
+                click("moss_4");
+            }
+            return;
+        }
+        case 12:
+        {
+            char      own[nameSize];
+            const int kind = ambmoss::mossOf(markName(win.testTex, own)).kind;
+            if (after(kind == 4 && fileHas(mossTestFile, va("%s never", own)), "Hanging Moss: Never set and written"))
+            {
+                click("undo");
+            }
+            return;
+        }
+        case 13:
+        {
+            char own[nameSize];
+            if (after(ambmoss::mossOf(markName(win.testTex, own)).kind == 0 && !fileHas(mossTestFile, own),
+                      "Hanging Moss: Undo"))
+            {
+                t.check(clickWall(), testName, "no wall of another texture beside the window");
+            }
+            return;
+        }
+        case 14:
+            if (after(win.lock && !q_strcasecmp(win.name, win.testWall),
+                      va("a wall clicked: %s shown and locked", win.testWall)))
+            {
+                Con_Printf("%s: %s picked by a click on its wall\n", testName, win.testWall);
+                VectorCopy(cl.viewangles, win.testAngles);
+                win.dragFrames = 12; // (from the wall just clicked)
+            }
+            return;
+        case 15:
+        {
+            const float yaw   = anglemod(win.testAngles[YAW] - cl.viewangles[YAW]);
+            const float pitch = cl.viewangles[PITCH] - win.testAngles[PITCH];
+            if (after(yaw > 0.5f && yaw < 90.f && pitch > 0.2f && pitch < 45.f && !ImGui::IsMouseDown(ImGuiMouseButton_Right),
+                      va("the right button held turns the view (%.1f right, %.1f down)", yaw, pitch)))
+            {
+                t.check(!q_strcasecmp(win.name, win.testWall), testName, "looking round changed the texture shown");
+                VectorCopy(win.testAngles, cl.viewangles);
+                walk(1);
+            }
+            return;
+        }
+        case 16: // W, then S, A, D: each walks its way while held
+        case 18:
+        case 20:
+        case 22:
+            if (after(walked(win.walkKey) > 6.f,
+                      va("key %d held walks (%.1f units its way)", win.walkKey, walked(win.walkKey))))
+            {
+                ImGui::GetIO().AddKeyEvent(walkKeys[win.walkKey - 1], false);
+            }
+            return;
+        case 17: // ... and let go stands still
+        case 19:
+        case 21:
+        case 23:
+            if (after(!win.walking[win.walkKey - 1] && za::fabs(cl.velocity[0]) + za::fabs(cl.velocity[1]) < 1.f,
+                      va("key %d let go stops", win.walkKey)))
+            {
+                constexpr int next[4] = {3, 4, 2, 0}; // (W S A D: back where it began)
+                const int     key     = next[win.walkKey - 1];
+                if (key)
+                {
+                    walk(key);
+                }
+                else
+                {
+                    t.check(hisMoss() == win.mossWas, testName, "ambient_moss.txt was written");
+                    win.keyPhase = 1;
+                }
+            }
+            return;
         default: // Escape: closed, the mouse given back
             if (after(!win.open && !imgui::wanted(), "Escape closes it"))
             {
@@ -1415,6 +1590,9 @@ void startTest()
     {
         (void)files::writeBytes(files::quakevrWritePath(file, path, sizeof(path)), "", 0);
     }
+    (void)files::writeBytes(files::quakevrWritePath(mossTestFile, path, sizeof(path)), "", 0);
+    win.mossWas = hisMoss();
+    ambmoss::useMarksFile(mossTestFile);
     textweaks::load();
     geomodtex::load();
     grass::reloadMarks();

@@ -543,7 +543,7 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
         za::clamp(vr_grass_cover.value, 0.f, 4.f),
         za::clamp(vr_grass_cover_lean.value, 0.f, 2.f),
         // textweaks: the blades take the ground's colours (last: the build reads the others by their place)
-        static_cast<float>(textweaks::savedGeneration()),
+        static_cast<float>(textweaks::settledGeneration()),
     }};
 }
 
@@ -7418,6 +7418,36 @@ const char* statusLine(const char* texture, const int line)
 bool ready()
 {
     return vr_grass.value != 0.f && cl.worldmodel && state.builtModel == cl.worldmodel && state.liveBlades > 0;
+}
+
+void keepBlades(const bool keep)
+{
+    state.keepCpuCopy = keep;
+}
+
+int builds()
+{
+    return state.builds;
+}
+
+int bladeColour(const char* texture, glm::vec3& mean)
+{
+    glm::dvec3 sum{0.0};
+    int        n = 0;
+    for (za::SizeT i = 0; i < state.cpuInstances.size() && i < state.cpuSurfaces.size(); ++i)
+    {
+        const int        s  = state.cpuSurfaces[i];
+        const texture_t* tx = s >= 0 && s < cl.worldmodel->numsurfaces
+                                  ? surfaceTexture(cl.worldmodel, &cl.worldmodel->surfaces[s])
+                                  : nullptr;
+        if (tx && !q_strcasecmp(tx->name, texture))
+        {
+            sum += glm::dvec3{state.cpuInstances[i].floorSeed};
+            ++n;
+        }
+    }
+    mean = n ? glm::vec3{sum / static_cast<double>(n)} : glm::vec3{0.f};
+    return n;
 }
 
 bool landSample(glm::vec3& out)

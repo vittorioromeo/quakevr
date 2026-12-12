@@ -52,9 +52,9 @@ void                      load(); // the file read again: the looks that changed
 [[nodiscard]] bool        unsaved();
 [[nodiscard]] int         count(); // textures with a look of their own
 [[nodiscard]] const char* fileName();
-// Bumped as changed looks are saved or the file is read, not while a slider is dragged (what is made from the texels is
-// made again then: the grass).
-[[nodiscard]] za::U32 savedGeneration();
+// Bumped once changed looks are saved (or the file is read) and baked, not while a slider is dragged: what is made from
+// the texels is made again then (the grass asks this; the rubble's, the door pieces' and the debris's copies: frame()).
+[[nodiscard]] za::U32 settledGeneration();
 
 // Every texture name met this session or in the file (the window's list): its i-th ("" past the end).
 [[nodiscard]] const char* knownName(int i);
