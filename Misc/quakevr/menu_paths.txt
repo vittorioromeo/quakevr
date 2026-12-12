@@ -6479,6 +6479,10 @@ vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > 
 vr_moss_burn_flame|2|Tunables|Burn: Flame Reach|Advanced Settings > Debug > Tunables > Burn: Flame Reach
 vr_moss_budget|2|Tunables|Streaming Budget|Advanced Settings > Debug > Tunables > Streaming Budget
 vr_moss_chunk_max|2|Tunables|Most a Chunk|Advanced Settings > Debug > Tunables > Most a Chunk
+vr_burnfx_sound|2|Tunables|Fire Volume|Advanced Settings > Debug > Tunables > Fire Volume
+vr_burnfx_full|2|Tunables|Full Fire|Advanced Settings > Debug > Tunables > Full Fire
+vr_burnfx_smoke|2|Tunables|Smoke|Advanced Settings > Debug > Tunables > Smoke
+vr_burnfx_embers|2|Tunables|Embers|Advanced Settings > Debug > Tunables > Embers
 vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
 vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
 vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
@@ -6782,6 +6786,8 @@ vr_debug_hand_offset|2|Debug - Views|Log Hand Offsets|Advanced Settings > Debug 
 |2|Debug - Views|Wall Torch Flame Trace|Advanced Settings > Debug > Views > Wall Torch Flame Trace
 |2|Debug - Views|Cell Cord Info|Advanced Settings > Debug > Views > Cell Cord Info
 |2|Debug - Views|Weapon Settings Inheritance|Advanced Settings > Debug > Views > Weapon Settings Inheritance
+|2|Debug - Views|Weapon Settings Check|Advanced Settings > Debug > Views > Weapon Settings Check
+|2|Debug - Views|Weapon Settings Edit Test|Advanced Settings > Debug > Views > Weapon Settings Edit Test
 |2|Debug - Views|Held Object Slots|Advanced Settings > Debug > Views > Held Object Slots
 |2|Debug - Views|Monster Values|Advanced Settings > Debug > Views > Monster Values
 |2|Debug - Views|Monster Group Values|Advanced Settings > Debug > Views > Monster Group Values
@@ -6802,6 +6808,7 @@ r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views
 vr_grass_grout_show|2|Debug - Grass|Grout Mask|Advanced Settings > Debug > Grass > Grout Mask
 |2|Debug - Grass|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Test Texture Marks (start)
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
+|2|Debug - Grass|Grass: Print Bend Under Feet|Advanced Settings > Debug > Grass > Grass: Print Bend Under Feet
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
@@ -6828,6 +6835,7 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: Lift Trace (Jump)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Jump)
 |2|Debug - Grass|Grass: Lift Trace (Crate)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Crate)
 |2|Debug - Grass|Grass: Walk-Away Trace|Advanced Settings > Debug > Grass > Grass: Walk-Away Trace
+|2|Debug - Grass|Grass: Bodies Test|Advanced Settings > Debug > Grass > Grass: Bodies Test
 |2|Debug - Grass|Grass: Slide Test|Advanced Settings > Debug > Grass > Grass: Slide Test
 |2|Debug - Grass|Grass: Watch a Player's Slide|Advanced Settings > Debug > Grass > Grass: Watch a Player's Slide
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
@@ -7193,6 +7201,7 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
 |2|Debug - Reports|Texture Tweaks: Bake Test|Advanced Settings > Debug > Reports > Texture Tweaks: Bake Test
+|2|Debug - Reports|Texture Tweaks: Reach Test|Advanced Settings > Debug > Reports > Texture Tweaks: Reach Test
 |2|Debug - Reports|Death Studio|Advanced Settings > Debug > Reports > Death Studio
 |2|Debug - Reports|Reload Studio|Advanced Settings > Debug > Reports > Reload Studio
 vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
@@ -7920,6 +7929,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Body Lean and Stride Test|Advanced Settings > Debug > Tests > Body Lean and Stride Test
+|2|Debug - Tests|Body on Stairs Test|Advanced Settings > Debug > Tests > Body on Stairs Test
 |2|Debug - Tests|Legs Walk and Run Test|Advanced Settings > Debug > Tests > Legs Walk and Run Test
 |2|Debug - Tests|Legs Every Way Test|Advanced Settings > Debug > Tests > Legs Every Way Test
 |2|Debug - Tests|Legs Stopping Test|Advanced Settings > Debug > Tests > Legs Stopping Test
@@ -11969,8 +11979,12 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Mark Aimed Texture: Never|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Never
 |2|Ambient - Moss|Mark Aimed Texture: Auto|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Auto
 |2|Ambient - Moss|Reload the Marks File|Advanced Settings > Debug > Ambient > Moss > Reload the Marks File
+|2|Ambient - Moss|Moss: Near You|Advanced Settings > Debug > Ambient > Moss > Moss: Near You
 |2|Ambient - Moss|Moss: Burn Here|Advanced Settings > Debug > Ambient > Moss > Moss: Burn Here
 |2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
+|2|Ambient - Moss|Burning Growth: Info|Advanced Settings > Debug > Ambient > Moss > Burning Growth: Info
+|2|Ambient - Moss|Burning Growth: Scene|Advanced Settings > Debug > Ambient > Moss > Burning Growth: Scene
+|2|Ambient - Moss|Burning Growth Test|Advanced Settings > Debug > Ambient > Moss > Burning Growth Test
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
 |2|Ambient - Moss|Saved Marks: Info|Advanced Settings > Debug > Ambient > Moss > Saved Marks: Info
 |2|Ambient - Moss|Saved Marks Test|Advanced Settings > Debug > Ambient > Moss > Saved Marks Test
