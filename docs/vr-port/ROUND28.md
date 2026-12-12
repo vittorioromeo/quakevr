@@ -6129,3 +6129,50 @@ Nightmare too. agrunt 84 (shove) 15/5: its length's bound (0.65 s) is older than
 on Normal); its landing and push pass. agrunt 21 (a flake) and 238 fail as before ("meleeunarmed"). tunables_test passes;
 vr_rigstudio_test_swing 10/0 (its Strike check took the tuned multiplier for 1: fixed); vr_menu_path_check 0 missing;
 relcheck passed.
+
+## grassvr: the VR grass bugs were real (your body's shoulder joins took the bend map), and a mixed build adds its own (branch agent/grassvr, 2026-12-12)
+
+His notes vrstart_17-00-52, 17-01-40, 17-02-43: in VR hands no longer bend grass, stepping on it no longer crushes it, a
+jump crushes it and it snaps back with a flicker, no rustles. His question: real bugs, or his exe (linked 16:54:35 while
+a fast-forward at 16:54:09 renumbered the tunables under the build)? **Both, each proven on its own:**
+
+| build (mock headset, two eyes, vrstart) | feet crush | blades beside a swept hand | in a jump, 32 u from you | hand rustles | tests |
+|---|---|---|---|---|---|
+| 3506915326, clean (+ these tests, no fix) | 0 deg | 0 and 0 deg | crushed 61 deg | 2 (sound test 27/0) | hand 7/6 (real-time 8/4), vr_grass_test e1m3 89/6 |
+| next 1bcdf0b0a0, clean (no fix) | 0 deg | 0 and 0 deg | crushed 61 deg | 2 | hand 7/9 before the test's own repairs, vr_grass_test 89/6 |
+| the fix | 75 deg | 37 and 29 deg | 0 deg | 2 | hand vrstart 13/0, e1m3 15/0, sound 27/0, vr_grass_test 95/0 |
+| the fix, grass readers stale by one index (mixed) | (Flatness reads 1 deg) | 1 and 1 deg, push 0.00 | 20 deg | 0 | hand 7/6, sound 21/6, vr_grass_test 91/3 |
+
+- **The real bug** (since shoulderjoin, 2026-12-06; the 6 "known" fails of `vr_grass_test` on e1m3): the bend map's
+  entity pass (vr_grass.cpp, updateFrameUbo) took every drawn entity for a body. Your VR body's shoulder joins
+  (`progs/vrbody_bare.mdl#shoulder`, vr_shoulderjoin.cpp) are an entity the client makes, with a made-up model box of 128
+  units each way: a "walker" 128 wide whose bottom is 94 units under your feet. The "yours" exclusion looked at that
+  bottom (not at or above your feet), so it splatted a push within 55 units and a full crush within 40, at a height 94
+  under you. A texel keeps the bottom of its strongest crush (at a tie the lower): every texel round you belonged to
+  that height, so the shader's height test left the blades at your feet untouched by your feet and by your hands; in a
+  jump the box rose to the floor and crushed the ring round you for a few frames. Not the teleporter's camera
+  (`vr_portals 0` changed nothing; portals::cameraOrigin() already handles that).
+- **The fix**: only the server's entities and the map's static ones are bodies; an entity the client made to draw a part
+  (your body's limbs and shoulder joins, armour shells, a ragdoll's skin, a bolt's segments) is skipped: its owner, or
+  its limbs' physics bodies, bend the grass. One pass a frame for both eyes, splitscreen seats and flat play.
+- **The mixed build** (tested in this tree: `scratch/grassvr_mix.sh 1`, every reader of vr_tunables_grass.hpp compiled
+  against indices off by one, the table against the real ones, linked): each grass constant reads its neighbour
+  (vr_grass_hand_radius 1, vr_grass_crush 1 deg, vr_grass_recover 0.1 s, vr_grass_sound_gap 4 s, vr_grass_sound_max 0):
+  no hand bend, no crush, abrupt jolts (21 deg a frame), no hand rustle. So his "no rustle" is the mixed exe's (a clean
+  build rustles: sound test 27/0, the sweep's rustle counted); the bends were broken in a clean build too.
+- **The guard**: gen_tunable_areas.py writes `#pragma detect_mismatch("qvr_tunables_table", "<hash of the names in
+  order>")` into every tunables area header. Objects that disagree on the table no longer link:
+  `lld-link: error: /failifmismatch: mismatch detected for 'qvr_tunables_table'` (proven with the same mixed build).
+  MSVC-style linkers only; the Quest's build is a release (constants, no table).
+- **Tools**: `vr_grass_bend_info` (Debug > Grass: Print Bend Under Feet): the bend map against you, its texel under
+  your feet, the blade's angle, and every shape of the last frame over it (how the shoulder join was found);
+  `vr_grass_test` prints the same when a bend check fails. `vr_grass_hand_test [map] [gate | at x y z]` now checks
+  what is drawn (grass::bladeLean: the shader's read of the map): feet crushed, blades beside a swept hand bent, the
+  sweep's rustle, a jump crushing nothing round you, crushed again on landing; a check whose premise the mock cannot
+  meet (a hand it cannot put that low on vrstart) prints "(not checked)".
+- **Real time** (`-RealTime`, vrstart): the fix 12/1, the one fail the wake's age check (0.14 s against a fixed 0.15: the
+  test's own fixed-frame figure; the blades there bent 0.82), 3506915326 clean 8/4 (the same feet and hand fails).
+- **Left**: `vr_grass_hand_test e2m2 gate` (a spot in front of a teleporter, its view counted in the eye's frame) picks
+  a spot whose floor the player does not stand on (14/4): the spot's choice needs work, the grass is not at fault. The
+  moss's pushers (vr_amb_moss.cpp) take client-made parts as bodies the same way (burnfx's file). Two benders one over
+  the other on different floors still share a texel (the lower wins a tie).
