@@ -526,6 +526,7 @@ typedef struct gpuframedata_s {
 	float	bloodamp[4][4];	// QVR: ... each's strength now
 	float	sceneviewport[4];	// QVR: the scene's viewport in its targets' pixels (R_SceneViewport; vr/vr_water.cpp VR_WaterView): the refraction's and the scene distances' reads kept in it
 	float	lightmapscale[4];	// QVR (brushgrow): the world vertices' lightmap coordinates' scale to the texture now (R_LightmapVScale: y, after a growth in place), unused zw
+	float	carvelook[8][4];	// QVR: carvetex (8: QVR_GEOMOD_LOOKS, asserted in R_SetupView), the carved insides' tuned looks (vr/vr_geomod_rock.cpp VR_GeomodLooksFrame): saturation, colour scale, colour offset, uv scale; a call's QVR_CF_LOOK names its row
 	// QVR END
 } gpuframedata_t;
 
