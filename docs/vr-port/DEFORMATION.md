@@ -342,6 +342,8 @@ the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carv
   back by the crater's own faces; made at every other luxel each way; taken where the lights' own light is less,
   never added to it). A luxel under a
   neighbouring piece takes its lit neighbours' light (`spreadFace`). ROUND28.md "carvelight".
+  A face on the map's own surface copies that surface's luxels and light directions, each at its own place, also past the
+  piece's edges; the map lights' cached world depth holds the pieces (ROUND28.md "darksquare").
 - `vr_brush_max` (256) bounds the pieces a map holds; big or detailed carves spend it fast.
 - A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.
 

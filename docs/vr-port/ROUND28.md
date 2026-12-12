@@ -5794,7 +5794,7 @@ on Recording beside Window Frame Rate.
   drops a sliver of the cliffs (bsp_holes.py found up to 465 hits of a million; this one has 0).
 - **Size.** 5748 faces (vrstart 68689, vrropesdemo 23678, vrtutorial 14088), 622 brushes (82 structural), 83 entities,
   1.2 MB.
-- **Found, not fixed (engine).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
+- **Found (engine; fixed since: "darksquare" below).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
   carved piece is flat dark where the wall was lit before. The same class as geomoddraw's "dark square". It isn't the
   wall's thickness (5 and 10 units the same) nor the corner post over it (the wall ended at the post: the same). To see
   it: `vr_scenario highlight_destruction`, `setpos 60 -480 38 0 270 0`, `vr_geomodx_test blastview`.
@@ -5845,3 +5845,44 @@ with a button into a test map.
 - **Tests:** `highlights_test.sh` 27/0 (`vr_menu_highlights_test` 37/0 flat and headset; Debug > Tests). Pictures:
   review/highlights. Known: `vr_mock_key` garbles the queued script when the key's action starts a scenario (it moves the
   end of the queue to the front, the scenario queued at the front); the test presses by Key_Event. Real keys are fine.
+
+## darksquare: a carved wall keeps its light beside the hole (branch agent/darksquare, 2026-12-12)
+
+- **The dark rectangle** (vrdestruct, the container's south side) was not in the lightmap: the piece's stored light was the
+  wall's. It was a shadow. The lamp inside the container is one of the map lights that cast moving things' shadows
+  (`vr_shadow_maplights`), and the rectangle is the shadow of an explosive box inside, thrown on the wall's OUTSIDE.
+  - A map light takes its share away only where the world itself does not block it, by its cached picture of the world's
+    depth. A carve draws that again with the carved boxes cut out of the world (geomodphys), and the pieces that fill the
+    rest of the box were not in it. So the whole cell, not just the hole, let the lamp through.
+  - Fix (vr_lighting.cpp): the carved world's pieces are drawn into that depth too (`collectGroups`, from the registry: an
+    entity may not be sent), and it is drawn again when they change (`groupsStamp`, `brushes::groupDrawSerial`), once they
+    have settled (`carveSettled`: one redraw a carve and light, as before; without it three).
+  - geomoddraw's dark square was the other half: there the pieces themselves cast as moving things.
+- **The fainter square**, the whole carved box a little lighter or darker than the wall round it (the bunker's shot too),
+  had three causes, all in how a piece's face on the map's own surface copies that surface's light (vr_brushlight.cpp):
+  1. The light's direction (the .lux) was not copied: the pieces' bumps were shaded by a light straight on. On a map
+     without a .lux the shader guesses the direction, and the pieces must be left to the same guess. `worldLux`.
+  2. A luxel past the piece's edge had the light at the edge instead of the map's own luxel there, so the light was bent
+     within a luxel (16 units) of every cut. It is read at its own place now.
+  3. A luxel covered by another brush, or over a cut, was lit by the bake (black, or too bright) and blended into the
+     untouched part beside it. If the surface beside it has that luxel in its lightmap, that one is used.
+- **`vr_brush_light check [list]`** compares every piece's face on a map surface with that surface, each 4 units, through
+  the lightmap's filter: points over 2 of 255 apart, over 8 ("visibly"), and with another light direction.
+
+  | after the last carve | points | differ before | visibly | differ now | visibly |
+  |---|---|---|---|---|---|
+  | vrdestruct, container, store, chapel (4) | 3939 / 3777 | 523 | 46 | 1 | 0 |
+  | e1m1 (5) | 2196 | 405 | 28 | 3 | 0 |
+  | e2m1 (5) | 1909 | 182 | 4 | 0 | 0 |
+  | e4m7 (5) | 6026 | 544 | 20 | 0 | 0 |
+  | e1m5 (5) | 3918 | 456 | 57 | 23 | 5 |
+  | vrstart (5) | 9201 | 2096 | 572 | 422 | 200 |
+
+  The light directions were wrong at every point of a map with a .lux. (They are not in the table's "before".)
+- **Left:** one face of a piece can lie on two or three of the map's surfaces (a brush the compiler split) whose lightmaps
+  disagree where they meet; the piece has one lightmap, so within a luxel of that line it can't match both. That is all
+  of what is left on vrstart (2% of the points) and on vrdestruct's bridge and cave mouth (55 of 9271). No seam is seen there. Finer luxels on such faces would do it.
+- **Cost.** The same five carves and a full rebake on e1m1 and vrstart: 26400 luxels either way, 10828 traces before,
+  10487 now. Timing is outstanding: his game was running.
+- Tests: geomodrender_test's "thin wall" (the container: every piece as the wall was, and the place of the rectangle as light
+  as before the carve under r_lightmap 1; it was x0.66). Pictures: `review/darksquare/` (before the carve, the old build after it, now).
