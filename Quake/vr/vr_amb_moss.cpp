@@ -36,7 +36,7 @@
 #include "zone.h"
 #include "render.h"
 #include "sys.h"
-#include "cvars/vr_cvars_grass.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "tunables/vr_tunables_moss.hpp"
@@ -1758,9 +1758,26 @@ void marksWritePath(char* out, const za::SizeT size)
     (void)files::quakevrWritePath(MARKS_FILE, out, size);
 }
 
-// The file rewritten: its comment lines kept, the aimed texture's line replaced (or added, or removed for auto).
-bool marksWrite(const char* tex, const Kind kind)
+// The file rewritten: its comment lines kept, the texture's line replaced (or added, or removed for auto).
+bool marksWrite(const char* tex, const TextureMoss& m)
 {
+    const auto add = [&](za::String& out)
+    {
+        if (m.kind == static_cast<int>(Kind::Auto))
+        {
+            return;
+        }
+        out += va("%s %s", tex, KIND_NAMES[m.kind]);
+        if (m.density != 1.f)
+        {
+            out += va(" density %.2f", static_cast<double>(m.density));
+        }
+        if (m.length != 1.f)
+        {
+            out += va(" length %.2f", static_cast<double>(m.length));
+        }
+        out += "\n";
+    };
     za::String out;
     bool       done = false;
     if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(MARKS_FILE, nullptr)))
@@ -1772,9 +1789,9 @@ bool marksWrite(const char* tex, const Kind kind)
             za::String   name;
             if (words.next(name) && name.cStr()[0] != '#' && !q_strcasecmp(name.cStr(), tex))
             {
-                if (kind != Kind::Auto && !done)
+                if (!done)
                 {
-                    out += va("%s %s\n", tex, KIND_NAMES[static_cast<int>(kind)]);
+                    add(out);
                 }
                 done = true;
                 return;
@@ -1784,9 +1801,9 @@ bool marksWrite(const char* tex, const Kind kind)
         });
         free(data);
     }
-    if (!done && kind != Kind::Auto)
+    if (!done)
     {
-        out += va("%s %s\n", tex, KIND_NAMES[static_cast<int>(kind)]);
+        add(out);
     }
     char path[MAX_OSPATH];
     marksWritePath(path, sizeof(path));
@@ -1811,7 +1828,9 @@ void mark_f()
     {
         if (!q_strcasecmp(Cmd_Argv(1), KIND_NAMES[k]))
         {
-            const bool ok = marksWrite(state.aim.name, static_cast<Kind>(k));
+            TextureMoss m = mossOf(state.aim.name); // (its density and length kept)
+            m.kind        = k;
+            const bool ok = setMoss(state.aim.name, m);
             Con_Printf("vr_moss_mark: %s %s%s\n", state.aim.name, KIND_NAMES[k], ok ? "" : " (NOT written)");
             return;
         }
@@ -2940,6 +2959,19 @@ const char* pageLine(const int line)
         return va("Texture: %s (no face of it looks down here)", state.aim.name);
     }
     return va("File: quakevr/%s, %d marks", MARKS_FILE, static_cast<int>(state.marks.size()));
+}
+
+TextureMoss mossOf(const char* texture)
+{
+    const Mark* m = markFor(texture);
+    return m && !q_strcasecmp(m->pattern, texture)
+               ? TextureMoss{static_cast<int>(m->kind), m->density, m->length}
+               : TextureMoss{};
+}
+
+bool setMoss(const char* texture, const TextureMoss& m)
+{
+    return marksWrite(texture, m);
 }
 
 } // namespace qvr::ambmoss

@@ -553,16 +553,17 @@ za::Vector<Item> pageDebugAmbientFx()
     };
 }
 
-// Debug > Grass (grassmarks): the grass's tools, and Texture Marks: the texture you aim at marked to grow grass, weeds
-// in its grout lines or nothing (quakevr/grass_textures.txt).
+// Debug > Grass (grassmarks): the grass's tools (what grows on a texture: the Texture Tweaks window, vr_texstudio).
 za::Vector<Item> pageDebugGrass()
 {
     return {
-        open("Texture Marks", pageIndex(pageGrassMarks))
-            .help("The texture you aim at (VR: your main hand's laser; flat: the crosshair) with the menu closed: what grows "
-                  "on it and why, and its mark: Auto, Grass, Grout or Never, its relief band, density and height (written "
-                  "to quakevr/grass_textures.txt, the grass rebuilt at once); and how it breaks: its destruction material, "
-                  "crater size, resistance, rubble and door weight (quakevr/data/geomod_textures.txt, the next carve)."),
+        toggle("Grout Mask", "vr_grass_grout_show")
+            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you, a green one "
+                  "on each texel in a Grass mark's band (built where you stand as you turn it on)."),
+        command("Test Texture Marks (start)", "vr_grass_marks_test")
+            .help("vr_grass_marks_test: loads start and marks its grout floor, step by step (its own marks file, emptied "
+                  "first): Never, Grout x2 density and height, Grass and its bands. Then vr_grass_marks_test verify after a "
+                  "restart."),
         command("Grass: Info", "vr_grass_info")
             .help("vr_grass_info: this map's grass (Options > Display and Graphics > Grass): the chunks grown round you now "
                   "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
@@ -833,77 +834,6 @@ za::Vector<Item> pageDebugAmbMotes()
             .help("vr_amb_shafts_goto torch [n]: dust and grey ash rising round a torch."),
         command("Go to Lava", "vr_amb_shafts_goto lava").help("vr_amb_shafts_goto lava [n]: ash rising off lava."),
         command("Test", "vr_amb_shafts_test").help("vr_amb_shafts_test [map]: the shafts' and the motes' test (Light Shafts' page)."),
-    };
-}
-
-// Debug > Grass > Texture Marks (grassmarks; vr_grass.cpp aimFrame): the rows are the aimed texture's mark; a change
-// is written to quakevr/grass_textures.txt and the grass rebuilt.
-za::Vector<Item> pageGrassMarks()
-{
-    return {
-        infoLine(qvr::grass::marksPageLine, 0),
-        infoLine(qvr::grass::marksPageLine, 1),
-        infoLine(qvr::grass::marksPageLine, 2),
-        cycle("Kind", vr_grass_mark_kind, {{0.f, "Auto"}, {1.f, "Grass"}, {2.f, "Grout"}, {3.f, "Never"}})
-            .help("vr_grass_mark_kind: what grows on the texture aimed at. Auto: the name rules (grass, moss, swamp... "
-                  "turf; seabed names kelp), then a tile or brick grid's score (grout weeds). Grass: turf on its floors. "
-                  "Grout: small weeds in its grout lines (Advanced Settings > Graphics > Grass: Grout Weeds on). Never: "
-                  "nothing."),
-        slider("Relief Band", vr_grass_mark_band, 0.f, 1.f, 0.05f, "%.2f")
-            .help("vr_grass_mark_band: the relief's height (0 the deepest, 1 the surface: its PBR relief, else its thin "
-                  "dark lines) counted as grout lines (Grout), or the top of the band where turf grows (Grass: 1 "
-                  "everywhere). Grass > Grout Mask shows it: magenta the grout lines, green a Grass band's texels."),
-        slider("Relief Band Floor (Grass)", vr_grass_mark_low, 0.f, 1.f, 0.05f, "%.2f")
-            .help("vr_grass_mark_low: Grass only: turf grows on texels between this and the band (0: from the deepest; "
-                  "e.g. 0.5 to 1: on the raised parts, not in the cracks)."),
-        slider("Density", vr_grass_mark_density, 0.f, 4.f, 0.1f, "x%.1f")
-            .help("vr_grass_mark_density: its turf or grout weeds this many times as many."),
-        slider("Height", vr_grass_mark_height, 0.25f, 3.f, 0.05f, "x%.2f")
-            .help("vr_grass_mark_height: its blades this many times as tall."),
-        toggle("Grout Mask", "vr_grass_grout_show")
-            .help("vr_grass_grout_show: a short magenta stub on every grout-line texel within 160 units of you, a green one "
-                  "on each texel in a Grass mark's band (built where you stand as you turn it on)."),
-        command("Back to Auto", "vr_grass_mark_reset")
-            .help("vr_grass_mark_reset: the aimed texture's mark removed (its line in quakevr/grass_textures.txt)."),
-        command("Reload the Marks File", "vr_grass_marks_reload")
-            .help("vr_grass_marks_reload: quakevr/grass_textures.txt read again (edited by hand). Each map's start reads it "
-                  "too."),
-        infoLine(qvr::grass::marksPageLine, 3),
-        command("Test Texture Marks (start)", "vr_grass_marks_test")
-            .help("vr_grass_marks_test: loads start and marks its grout floor through these rows, step by step (its own "
-                  "marks file, emptied first): Never, Grout x2 density and height, Grass and its bands. Then vr_grass_marks_test "
-                  "verify after a restart."),
-        // texmarksmat (vr_geomodtex.cpp rowsFrame): the aimed texture's destruction marks, on its material's
-        header("Destruction"),
-        infoLine(qvr::geomodtex::pageLine, 0),
-        infoLine(qvr::geomodtex::pageLine, 1),
-        infoLine(qvr::geomodtex::pageLine, 2),
-        cycle("Material",
-              vr_geomod_tex_material,
-              {{-1.f, "Auto"}, {0.f, "Plain"}, {1.f, "Metal"}, {2.f, "Stone"}, {3.f, "Brick"}, {4.f, "Rock"}, {5.f, "Wood"}, {6.f, "Dirt"}})
-            .help("vr_geomod_tex_material: what the texture aimed at breaks as. Auto: what its name reads as (World > "
-                  "Destructible World > Materials). Its material sizes its craters (Materials' multipliers), picks the "
-                  "inside a crater shows (quakevr/data/geomod_insides.txt's material rules, past its name rules) and a "
-                  "blown-off door's weight. Plain: 1x, the concrete inside."),
-        slider("Crater Size", vr_geomod_tex_size, 0.f, 3.f, 0.05f, "x%.2f")
-            .help("vr_geomod_tex_size: its craters this many times as wide, on its material's (Materials Matter on). 0: "
-                  "it never carves."),
-        slider("Resistance", vr_geomod_tex_resist, 0.25f, 8.f, 0.05f, "x%.2f")
-            .help("vr_geomod_tex_resist: the damage it takes for the same crater, times (Materials Matter on): a blast "
-                  "carves it as one of damage / this, so a weak one may carve nothing."),
-        slider("Rubble", vr_geomod_tex_debris, 0.f, 4.f, 0.1f, "x%.1f")
-            .help("vr_geomod_tex_debris: its craters throw this many times the rubble (on Rubble Amount's)."),
-        slider("Door Weight", vr_geomod_tex_weight, 0.25f, 4.f, 0.05f, "x%.2f")
-            .help("vr_geomod_tex_weight: a door of it blown off this many times as heavy, on its material's (wood 1, "
-                  "metal 3, stone 4.4)."),
-        command("Destruction Back to Its Material's", "vr_geomod_tex_reset")
-            .help("vr_geomod_tex_reset: the aimed texture's destruction marks removed (its line in "
-                  "quakevr/data/geomod_textures.txt)."),
-        command("Reload the Destruction File", "vr_geomod_tex_reload")
-            .help("vr_geomod_tex_reload: quakevr/data/geomod_textures.txt read again (edited by hand). Each map's load "
-                  "reads it too. In multiplayer each player reads his own copy: a host's change reaches the others at "
-                  "the next map."),
-        infoLine(qvr::geomodtex::pageLine, 3),
     };
 }
 
@@ -1794,6 +1724,17 @@ za::Vector<Item> pageDebugReports()
             .help("vr_reloadstudio strip: with a gun in one hand and the other empty, a screenshot from the Reload Studio's orbit "
                   "camera of its lock on each key, then of a real reload held at each key's end: the same keys side by side "
                   "(Misc/quakevr/reloadstudio_strip.sh lays them out). Ends on reloadstudio_strip: N passed, M failed."),
+        command("Texture Tweaks (Flat Screen)", "vr_texstudio")
+            .help("vr_texstudio: the Texture Tweaks window over play (flat screen): the wall texture under the crosshair, or "
+                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
+                  "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
+                  "vr_texstudio to toggle it; Escape or its X closes it."),
+        command("Texture Tweaks: Window Test", "vr_texstudio test")
+            .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste and the family edit "
+                  "clicked with a mock mouse, in marks files of its own. Ends on \"texstudio: N passed, M failed\"."),
+        command("Texture Tweaks: Bake Test", "vr_textweaks_test")
+            .help("vr_textweaks_test: the looks' maths, file and families, and a texture of this map baked and put back, its "
+                  "texels read from the GPU. Ends on \"textweaks: N passed, M failed\"."),
         command("Death Studio", "vr_deathstudio")
             .help("vr_deathstudio: the humanoids' active-ragdoll deaths in an ImGui window over play (flat screen; it "
                   "loads the test hall): pick a humanoid, a place and a cause, Play / Replay, slow motion, pause and step, "

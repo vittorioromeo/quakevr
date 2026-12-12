@@ -7,6 +7,7 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "client.h"
 #include "sys.h"
 #include "host.h"
 #include "zone.h"
@@ -63,7 +64,7 @@ struct Table
     za::Array<Texture, maxTextures> textures{};
     za::Atomic<int>                 count{0};
     za::Atomic<int>                 looks{0}; // textures with a look of their own (0: nothing to apply)
-    za::U32                         generation{1};
+    za::U32                         generation{0}, savedGeneration{0};
     bool                            loaded{false}, unsaved{false}, full{false};
     bool                            pending{false}; // some are to be baked again
     char                            path[MAX_OSPATH]{};
@@ -342,10 +343,11 @@ bool save()
         out += "\n";
     }
     // (LF only, as committed: his edits from play diff line by line against the shipped file)
-    const bool ok = files::writeBytes(files::quakevrWritePath(fileName(), table.path, sizeof(table.path)),
-                                      out.cStr(),
-                                      out.size());
-    table.unsaved = !ok;
+    const bool ok         = files::writeBytes(files::quakevrWritePath(fileName(), table.path, sizeof(table.path)),
+                                              out.cStr(),
+                                              out.size());
+    table.unsaved         = !ok;
+    table.savedGeneration = table.generation;
     return ok;
 }
 
@@ -398,6 +400,7 @@ void load()
             at(i).colours = at(i).relief = false;
         }
     }
+    table.savedGeneration = table.generation;
     Con_DPrintf("textweaks: %d textures' looks from %s\n", count(), fileName());
 }
 
@@ -417,9 +420,9 @@ const char* fileName()
     return vr_textweaks_file.string && vr_textweaks_file.string[0] ? vr_textweaks_file.string : "data/texture_tweaks.txt";
 }
 
-za::U32 generation()
+za::U32 savedGeneration()
 {
-    return table.generation;
+    return table.savedGeneration;
 }
 
 const char* knownName(const int i)
@@ -441,7 +444,7 @@ void frame()
             images.clear();
         }
     }
-    if (!baking())
+    if (!baking() || !cl.worldmodel) // (no map: a sky's source went with it)
     {
         return;
     }

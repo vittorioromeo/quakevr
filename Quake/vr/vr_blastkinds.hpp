@@ -52,7 +52,7 @@ enum class Material : int
 };
 [[nodiscard]] const char* materialName(Material m);
 
-// The material a texture is: its destruction mark's (texmarksmat, vr_geomodtex.hpp: Debug > Grass > Texture Marks) if
+// The material a texture is: its destruction mark's (texmarksmat, vr_geomodtex.hpp: the Texture Tweaks window) if
 // it has one, else namedMaterial's.
 [[nodiscard]] Material materialOf(const char* texture);
 // ... its name matched against the patterns (an animation's "+0" or "-0" prefix skipped).

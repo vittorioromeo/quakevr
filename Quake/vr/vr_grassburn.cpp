@@ -28,7 +28,6 @@
 #include "sys.h"
 #include "world.h"
 
-#include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #ifndef QVR_RELEASE

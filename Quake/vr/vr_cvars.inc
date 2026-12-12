@@ -2561,13 +2561,8 @@ QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote cl
 // under quakevr/ (the Texture Tweaks window, vr_texstudio; tests use their own).
 QVR_CVAR(vr_textweaks_file, "data/texture_tweaks.txt", CVAR_NONE)
 // texmarksmat (vr_geomodtex.hpp): each texture's destruction marks -- its material and its crater size, resistance,
-// rubble and door weight multipliers -- in this file under quakevr/ (Debug > Grass > Texture Marks; tests use their own).
+// rubble and door weight multipliers -- in this file under quakevr/ (the Texture Tweaks window, vr_texstudio; tests use their own).
 QVR_CVAR(vr_geomod_tex_file, "data/geomod_textures.txt", CVAR_NONE)
-QVR_CVAR(vr_geomod_tex_material, "-1", CVAR_NONE) // Texture Marks: the aimed texture's material (-1 auto: its name; 0 plain, 1 metal, 2 stone, 3 brick, 4 rock, 5 wood, 6 dirt); set: its mark changed and saved
-QVR_CVAR(vr_geomod_tex_size, "1", CVAR_NONE)      // Texture Marks: the aimed texture's craters this many times as big (on its material's)
-QVR_CVAR(vr_geomod_tex_resist, "1", CVAR_NONE)    // Texture Marks: the aimed texture takes this many times the damage for the same crater
-QVR_CVAR(vr_geomod_tex_debris, "1", CVAR_NONE)    // Texture Marks: the aimed texture's craters throw this many times the rubble
-QVR_CVAR(vr_geomod_tex_weight, "1", CVAR_NONE)    // Texture Marks: a blown-off door of the aimed texture this many times as heavy (on its material's)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
 // depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Extreme): every
@@ -3145,11 +3140,6 @@ QVR_CVAR(vr_grass_map_show, "0", CVAR_NONE)              // Debug > Grass: Show 
 QVR_CVAR(vr_grass_burn_show, "0", CVAR_NONE)             // Debug > Grass: Show the Burn Map: the blades dimmed, orange where burnt (vr_grassburn.cpp)
 QVR_CVAR(vr_grass_grout_show, "0", CVAR_NONE)            // Debug > Grass: Grout Mask: a short magenta stub on every grout-line texel within 160 u of the player (the mask the weeds grow on; rebuilt when set)
 QVR_CVAR(vr_grass_marks_file, "grass_textures.txt", CVAR_NONE) // the texture marks file in quakevr/ (Debug > Grass; tests use their own)
-QVR_CVAR(vr_grass_mark_kind, "0", CVAR_NONE)                 // Debug > Grass: the aimed texture's mark (0 auto, 1 grass, 2 grout, 3 never); set: its mark changed and saved
-QVR_CVAR(vr_grass_mark_band, "0.3", CVAR_NONE)               // Debug > Grass: the aimed texture's height band (0 deepest .. 1 the surface) counted as grout or growing grass
-QVR_CVAR(vr_grass_mark_low, "0", CVAR_NONE)                 // Debug > Grass > Texture Marks: a Grass mark's band floor (turf only on texels between this and the band)
-QVR_CVAR(vr_grass_mark_density, "1", CVAR_NONE)             // Debug > Grass: the aimed texture's density, times
-QVR_CVAR(vr_grass_mark_height, "1", CVAR_NONE)               // Debug > Grass: the aimed texture's blade height, times
 // Ambient life (ambwebs, his words 2026-12-05: "highly customizable and toggleable ... highly efficient and performant like
 // we did for the grass"): Options > Display and Graphics > Ambient, each 0 Off, 1 Low, 2 Medium, 3 High. Low on the Quest.
 #ifdef __ANDROID__

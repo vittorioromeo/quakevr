@@ -20,7 +20,7 @@
 #include "host.h"
 #include "sys.h"
 
-#include "cvars/vr_cvars_grass.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "tunables/vr_tunables_amb.hpp"
 #include "vr_gfx.hpp"
