@@ -31,6 +31,9 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 5. **Destruction settings have no multiplayer owner.** Startup warnings cover `vr_cvars.inc:2542–2600`.
    Classify gameplay settings for explosions, doors and materials as host rules, rubble visuals as local.
    Check the rule payload size, late joins and restoration of personal settings after disconnect.
+   *Verdict (revmp): TRUE, fixed.* 31 settings had no kind: 29 are the host's rules now, the rubble's two each player's
+   own. The carving itself was already the host's alone; what was wrong was a joined player's menu (his own values,
+   changeable, doing nothing).
 
 ## Reproduce before changing gameplay
 
@@ -50,6 +53,9 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 9. **Collision scales with all carved boxes.** `vr_hull.cpp:2477` scans up to 4,096 boxes. Try the
    existing spatial index in `vr_geomod.cpp:1279` with conservative bounds. Compare boundary hits,
    saved games and PC/Quest timings against the scan.
+   *Verdict (revmp): TRUE, fixed.* The boxes are asked by blocks of 16 near ones: 2,000 ns to 230 at 4,096 boxes, 470 to
+   90 at 1,000, 43 to 37 at 45 (as in his saves). Not the spatial index: it is the main thread's, the lights' bake asks
+   from the pool. Not timed on the Quest.
 10. **Quest uploads unused draw entries.** `iw/r_world_arrays.c:307` uploads the group tail reserved
     in `r_brush.c:1022`. At 1,024 slots and eight commands per slot that is 64 KiB per flush.
     Bound uploads by the highest referenced vertex command and verify both eyes and portal views on Quest.
@@ -59,6 +65,8 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 12. **Carved audio rebuilds allocate repeatedly.** `vr_audiocarve.cpp:343,440–640` replaces request
     buffers and concatenates all detached meshes. Measure allocations and worker time across a sustained
     sweep. Reuse scratch capacity only after the previous build completes and cap retention on map changes.
+    *Verdict (revmp): PARTLY, left alone.* It allocates as said, but keeping the buffers gained nothing on the main
+    thread (0.18 ms either way) and 0.7 ms of a 28 ms build on the pool, under that build's own noise.
 
 ## Test gaps
 

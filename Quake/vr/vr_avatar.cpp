@@ -514,13 +514,25 @@ NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body pose
 // where the player's head is, so the trunk hung from it stays fitted to it (the head on the neck, the shoulders and
 // the arms where the hands expect them) and the foot over the lower step hangs as far as the leg goes. Every copy of
 // the body the same: its owner's, another client's, another seat's (Subject::flat).
+// On a slope (Gait::onSlope; never on a step's level tread) the headset's trunk gives headsetSlopeGive of the leg (2.5
+// units: the neck's and the spine's own slack, the shoulders still in the hands' reach), so the feet hang less over a
+// ramp the box's corner holds the body up from.
+constexpr float headsetSlopeGive = 0.1f;
+// (vrbody) A drawn hand's palm (gearPoint's hand: a copy's state carries no hands, its drawn ones do).
+[[nodiscard]] glm::vec3 palmOf(const HandPose& h)
+{
+    return h.wrist + h.forward * 3.5f;
+}
+
 [[nodiscard]] float groundDrop(float leg, float share, bool flatBody)
 {
-    return flatBody ? za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * share, -0.55f * leg, 0.28f * leg) : 0.f;
+    return flatBody ? za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * share, -0.55f * leg, 0.28f * leg)
+                    : za::clamp(detail::gait.terrainDrop * share * detail::gait.onSlope, -headsetSlopeGive * leg, 0.f);
 }
 
 // `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
-void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, bool walkMotion = true)
+// (`walkMotion`: the share of the walk's trunk motion and the lean taken, 0 .. 1: the Follower's gear takes less.)
+void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, float walkMotion = 1.f)
 {
     const Bind& bd = bind();
     b.m2w          = detail::metresToUnits() * (scale > 0.f ? scale : detail::bodyScale());
@@ -886,13 +898,17 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     {
         // (Gone within the first fifth of a slide's ease: its pelvis on the floor bobbed 1.8 units with it, vr_body_lie_test.)
         const float unslid    = za::max(0.f, 1.f - 5.f * bodyPitch.sliding);
-        const float walkShare = walkMotion ? (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
-                                                 leanKeep * (1.f - ads.w)
-                                           : 0.f;
-        gaitTrunk(b, top, walkShare, flatBody);
+        const float walkShare = walkMotion * (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
+                                leanKeep * (1.f - ads.w);
+        // (vrbody: hung from a headset, its player's share of the motion: Body Lean and Sway in VR)
+        const float motion = headsetMotion(flatBody);
+        gaitTrunk(b, top, walkShare * motion, flatBody);
         // bodylean (vr_avatar_motion.cpp): the trunk leant into the movement about the neck's top (the head stays at the
         // eyes, the hips and the feet go out) and the hips' stride; none climbing, seated or on a body tracker's trunk.
-        leanTrunk(b, top, walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f));
+        leanTrunk(b,
+                  top,
+                  walkShare * (1.f - detail::climbing.weight) * (1.f - tracked.weight) * (posedSeated() ? 0.f : 1.f),
+                  motion);
         // (terrainik6) Apply terrainDrop + landDip (clamped to leg reach). Stair step-up smoothing is already handled
         // identically by view.c's sv->stepz and vr_hands.cpp's rig().stairSmoothZ (never double-subtracted).
         const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
@@ -2598,6 +2614,8 @@ struct Posed
     glm::mat3                         thighStill[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     float climb{0.f}; // (ropes8b) the climbing pose's weight as posed (climbHang): Follower::thigh's gear on the hips
     int   frame{-1};  // (mantleelbow) host_framecount when posed (shoulderLastPosed: kept by hide())
+    // (vrbody) The drawn hands' palms as posed: the hands gearPoint goes by, the same on his own client and on a copy.
+    glm::vec3 palm[2]{};
     // (beltgear) The state it was posed from, besides its head (Skeleton::head): which state the Follower may carry
     // the gear on this pose's trunk for (a flat-screen body's own).
     float     bodyYaw{0.f};
@@ -2814,10 +2832,10 @@ void seatSwitched(seat::Seat& from, seat::Seat& to)
     swapOther(seat::part<Other>(to, seat::Part::AvatarSelf));   // and the next seat's in
 }
 
-Torso torso(const hands::State& s, bool crouchPose)
+Torso torso(const hands::State& s, bool crouchPose, float walkMotion)
 {
     Body b;
-    solveTorso(s, b, 0.f, crouchPose);
+    solveTorso(s, b, 0.f, crouchPose, walkMotion);
     return {{b.bones[Pelvis].pos, b.bones[Pelvis].rot}, {b.bones[Chest].pos, b.bones[Chest].rot}, b.crouchPose};
 }
 
@@ -2971,25 +2989,35 @@ namespace
 }
 
 // (swimpouch) The trunk solved with `untilt` degrees of the body's pitch taken out (0: as drawn).
-[[nodiscard]] Torso untiltedTorso(const hands::State& s, float untilt)
+// (vrbody) `walkMotion`: the share of the body's motion taken (holsterFollow).
+[[nodiscard]] Torso untiltedTorso(const hands::State& s, float untilt, float walkMotion)
 {
     if (untilt == 0.f)
     {
-        return torso(s);
+        return torso(s, true, walkMotion);
     }
     const float angle = bodyPitch.angle;
     bodyPitch.angle   = angle - untilt;
-    const Torso t     = torso(s);
+    const Torso t     = torso(s, true, walkMotion);
     bodyPitch.angle   = angle;
     return t;
 }
 } // namespace
 
 Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
-    now(untiltedTorso(drawnLean(s), untilt)),
+    now(untiltedTorso(drawnLean(s), untilt, holsterFollow())),
     ref(torso(standing(s), false)),
     legsOff(za::clamp(legsLeftOut, 0.f, 1.f))
 {
+    // (vrbody) A headset's own gear: on the trunk as drawn while no hand is near, on the steady one (`now`) as one
+    // comes close (gearPoint).
+    if (holsterFollow() < 0.999f)
+    {
+        onBody  = untiltedTorso(drawnLean(s), untilt, 1.f);
+        hand[0] = posed.ent ? posed.palm[0] : s.pos[0]; // (the drawn hands' palms; no body drawn: the hands')
+        hand[1] = posed.ent ? posed.palm[1] : s.pos[1];
+        steady  = true;
+    }
     // (beltgear, his decision 2026-12-07: in flat-screen play the pouch and the chest holsters stay on the belt and follow
     // its motions) Once your flat-screen body is posed from this state, the trunk as drawn: pose() eases the walk's trunk
     // motion, the lean and the pitch for the next frame after posing (updateGait, updateLean, updateBodyPitch), so solving
@@ -3014,7 +3042,7 @@ Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
     if (now.crouchPose > 0.f)
     {
         Body b;
-        solveTorso(drawnLean(s), b, 0.f, true, false);
+        solveTorso(drawnLean(s), b, 0.f, true, 0.f);
         walk[0] = now.pelvis.rot * glm::transpose(b.bones[Pelvis].rot);
         walk[1] = now.chest.rot * glm::transpose(b.bones[Chest].rot);
     }
@@ -3022,9 +3050,25 @@ Follower::Follower(const hands::State& s, float untilt, float legsLeftOut) :
 
 glm::vec3 Follower::operator()(Part part, const glm::vec3& standingPoint) const
 {
-    const Frame& f = part == Part::Pelvis ? now.pelvis : now.chest;
+    const glm::vec3 at = carried(part, standingPoint, true);
+    return steady ? gearPoint(carried(part, standingPoint, false), at, hand) : at;
+}
+
+glm::vec3 Follower::carried(Part part, const glm::vec3& standingPoint, bool steadySpot) const
+{
+    const Torso& t = steadySpot || !steady ? now : onBody;
+    const Frame& f = part == Part::Pelvis ? t.pelvis : t.chest;
     const Frame& r = part == Part::Pelvis ? ref.pelvis : ref.chest;
     return f.pos + f.rot * (glm::transpose(r.rot) * (standingPoint - r.pos));
+}
+
+glm::vec3 gearPoint(const glm::vec3& onBody, const glm::vec3& steady, const glm::vec3 hand[2])
+{
+    // (a holster's handle zone is 3 units round the gun's grip, vr_holster_zone_handle_radius: steady well before it)
+    constexpr float headsetGearNear = 5.f, headsetGearFar = 10.f;
+    const float     d = za::min(glm::distance(hand[0], steady), glm::distance(hand[1], steady));
+    const float     w = za::clamp((headsetGearFar - d) / (headsetGearFar - headsetGearNear), 0.f, 1.f);
+    return glm::mix(onBody, steady, w * w * (3.f - 2.f * w));
 }
 
 bool Follower::thigh(int side, ThighMotion& out) const
@@ -3284,8 +3328,23 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         k.pelvis      = b.bones[Pelvis].pos;
         k.pelvisFrame = {b.bones[Pelvis].pos, b.bones[Pelvis].rot};
         k.chestFrame  = {b.bones[Chest].pos, b.bones[Chest].rot};
-        k.headFrame   = {b.bones[Head].pos, b.bones[Head].rot};
-        k.legs        = legs;
+        // (vrbody) Another headset player's gear hangs on those (vr_mpavatar.cpp solveBotGear), and as one of his
+        // hands comes to it goes to its steady spot as on his own client (gearPoint): his trunk with his Holsters and
+        // Pouches Follow the Sway share of the motion, his Follower's.
+        posed.palm[0] = palmOf(handPoses[0]);
+        posed.palm[1] = palmOf(handPoses[1]);
+        k.gearSteady  = false;
+        if (posingOther() && !doll && !subject->flat && subject->holsterSway < 0.999f)
+        {
+            const Torso gear = torso(s, true, za::clamp(subject->holsterSway, 0.f, 1.f));
+            k.pelvisSteady   = gear.pelvis;
+            k.chestSteady    = gear.chest;
+            k.gearHand[0]    = posed.palm[0];
+            k.gearHand[1]    = posed.palm[1];
+            k.gearSteady     = true;
+        }
+        k.headFrame = {b.bones[Head].pos, b.bones[Head].rot};
+        k.legs      = legs;
         for (int side = 0; side < 2; side++)
         {
             const int clav   = side == 0 ? ClavicleL : ClavicleR;
@@ -3401,7 +3460,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
                  (posingOther()
                       ? glm::vec3{0.f}
                       : flatplay::eyeNudge(s.headAngles) +
-                            (localFlat() ? glm::vec3{0.f, 0.f, terrainDropZ()}
+                            (localFlat() ? glm::vec3{0.f, 0.f, b.groundDrop}
                                          : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 

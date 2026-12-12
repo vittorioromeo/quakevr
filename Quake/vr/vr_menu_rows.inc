@@ -11855,6 +11855,26 @@ QVR_TOGGLE(vr_body_motion,
            "Body Motion",
            "The body leans into its movement, into curves and into speeding up and braking, and its hips sway and its knees "
            "bend with the stride. Seen in third person, mirrors and by other players; your view never moves with it.")
+QVR_SLIDER(vr_body_motion_vr,
+           "Body Lean and Sway in VR",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2fx",
+           noExt,
+           "In a headset, how much of Body Motion your body takes: its lean into movement and curves and its hips' sway "
+           "and bob. Lower keeps the body, and the holsters and pouches on it, steadier under your head. Other players "
+           "see your body with your value, and shots hit it there.")
+QVR_SLIDER(vr_body_holster_sway,
+           "Holsters and Pouches Follow the Sway",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2fx",
+           noExt,
+           "In a headset, how much of the body's remaining lean and sway a holster or the ammo pouch moves with while "
+           "your hand is near it. Lower keeps it where your hand expects it while you move. With no hand near, they "
+           "are drawn on the body.")
 QVR_CYCLE(vr_body_pauldron_style,
           "Pauldron Style",
           "Armour colour: green, yellow or red as the armour you wear (leather without).",
