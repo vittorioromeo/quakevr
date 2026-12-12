@@ -73,6 +73,26 @@ struct Stats
     float flatOff{0.f};
     int   flatGripLost{0};
     bool  flatGripSeen{false};
+    // drillfeel (vr_drill_test arms; any weapon, flat play): the arms as drawn since `arms reset`, the main hand's and
+    // the other's: their most stretch (1: the bones' own length) and the view's pitch there, the widest gap between a
+    // drawn hand's wrist and its arm's end (units), the frames one stood open; the frames the other hand was off the
+    // grip after it took it; the crosshair's point at most this far off the drawn drill's bit's line.
+    int   armFrames{0};
+    int   armSkip{0}; // frames still left out (a view snapped round: its eases)
+    float armStretch[2]{0.f, 0.f};
+    float armPitch[2]{0.f, 0.f};
+    float armSum[2]{0.f, 0.f};
+    float armGap[2]{0.f, 0.f};
+    int   armOpen[2]{0, 0};
+    int   armLost{0};
+    bool  armOn{false};
+    float armAimOff{0.f};
+    float armAimSum{0.f};
+    float armTip{0.f}; // ... and how far from the eye the bit's tip stood at most, and that point at the last frame
+    float armPoint{0.f};
+    // `arms sweep <from> <to> <frames>`: the view pitched so far each frame.
+    float sweepFrom{0.f}, sweepTo{0.f};
+    int   sweepFrames{0}, sweepAt{0};
 };
 [[nodiscard]] Stats& stats();
 // The game's: a drill's bit cut a thing (`hurt` its damage; it bled; it bound the bit).
