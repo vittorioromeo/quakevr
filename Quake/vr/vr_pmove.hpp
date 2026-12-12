@@ -77,9 +77,6 @@ struct Rules
     bool waterClimb{false};    // the hands' climb out of the water (waterClimbTry: vr_water_jump 0) runs in each move
                                // (its .vr_movewaterclimb), not once a frame
     int   climbHands{0};       // ... the hands that may climb (empty: bit 0 the off hand, 1 the main), the frame's
-    int   pushHands{0};        // ... (climbmomentum, vr_climb_push) and those that may push down on the edge, no grip
-    float pushSpeed{0.3f};     // ... down at least this fast (m/s: vr_climbpush_speed)
-    float pushTouch{6.f};      // ... at most this far over the edge's top (vr_climbpush_water_touch)
     float minsZ{-24.f};        // his box's bottom under his origin (.mins_z: the climb's rise over the top)
     bool  crawl{false};        // lying down, crawling with his arms (VR_AfterCrawlMove: vr_prone_crawl, tracked hands)
     float crawlTop{0.f};       // ... the stick's crawl speed at most (sv_maxspeed, vr_prone_speed_scale, _stick_scale)

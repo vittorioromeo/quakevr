@@ -6016,3 +6016,82 @@ cut blades "hover and float above the destroyed geometry").
   one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
   held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
   lanterns: their hooks are func_detail_illusionary).
+
+## vrmantle: Automatic Mantling, strict and with options; no scripted lift out of water; the tutorial's fence (branch agent/vrmantle, 2026-12-12)
+
+His VR notes of 2026-12-12 17:22 and 17:25 (vrtesthall): Push Up onto Ledges (climbmomentum) took hold with empty hands
+by accident, left the hand open, never worked with a weapon, and in pools "the player now automatically jumps outside
+water pools". Three parts.
+
+**What was wrong (reproduced first).**
+- Weapons: in the hold grip mode (the default) a weapon's hand always has its grip pressed, and a pressed hand never
+  pushed (`pushComing`). climbmomentum's own test never had a weapon in the hand (the map gives none).
+- Accidents: a hand over a top coming down at 0.3 m/s was enough, whatever its angle, 6 units further than a grip
+  reaches. The sweep below: 14 unwanted holds in 30 goes.
+- Water: his replay (17:25:50, t 26.84 s) shows the main hand's grip pressed, the hand going down at 0.6 m/s, and his
+  speed up going from 41 to 299 units/s in one frame: pmove's `waterClimbHand` (round 21's "climb out by hand"), a
+  scripted launch of 225 units/s or more from any gripping (or, since climbmomentum, pushing) hand's down stroke near an
+  edge. `vr_water_jump` was 0 all along.
+
+**Automatic Mantling** (Advanced Settings > Movement > Climbing; was Push Up onto Ledges; `vr_climb_push`, old configs
+keep their value). A hand, or the weapon in it, pushed down on a real ledge's top near the chest holds it without the
+grip; pushing on lifts and mantles. New rows, all rules (the host's):
+- Only With Weapons (`vr_climb_push_weapons`, on): an empty hand has to grip.
+- Only in Water (`vr_climb_push_water`, off): only while in water (waist deep, or afloat with the feet in it: a swimmer
+  at the surface bobs between water levels 1 and 2). Both ticked: both must hold (the help says so).
+- Strictness (`vr_climb_push_strict`, 1; lower is easier): one multiplier over every condition below. It is sent with
+  the take's rules (the take block's last float), so a client's replay judges as the server does.
+
+The conditions (Debug > Tunables, "Push: ..."; `takeTry`'s push branch, `pushComing`, `pushesOn`, `pushHand`):
+| | tunable | default | with Strictness s |
+|---|---|---|---|
+| the hand's speed down at least | `vr_climbpush_speed` | 0.5 m/s (was 0.3) | x s |
+| and its speed at most (a strike is no push) | `vr_climbpush_speed_max` | 3 m/s | / s |
+| the share of its speed that goes straight down | `vr_climbpush_down` | 0.75 | 1 - (1 - d) / s |
+| an empty hand's palm off straight down at most | `vr_climbpush_palm` | 50 degrees | / s |
+| a weapon's line off level at most | `vr_climbpush_weapon` | 50 degrees | / s |
+| the controller in over the top from the hold | `vr_climbpush_over` | 1 unit | x s |
+| how much further than a grip a weapon's hand finds the top | `vr_climbpush_reach` | 6 units | / s |
+| the top's depth from its lip (a real ledge) | `vr_climbpush_depth` | 16 units | - |
+| the top under / over the eyes | `vr_climbpush_low`, `_high` | 36, 2 units | - |
+| in water, further over the eyes | `vr_climbpush_water_high` | 20 units | - |
+An empty hand never finds a top further than a grip does (Grab Leniency, less with a Strictness over 1). A hand holding
+something is never "pressed" for the push (every grip mode). Never a rope, a ladder volume's rung, a rung, a bar or a
+thin trim (the depth). The palm's and the weapon's angles are the frame's (the server's hand fields), part of the
+state's push hands; a hold once taken is kept by what the hand holds alone (`pushKeeps`), not by the water or the angle.
+`vr_climb_debug 2` prints each try's top (`climbpush:`), 3 each frame's hands (may or may not push, degrees off).
+
+**The look.** An empty hand on a push's hold is drawn closed round the lip (vr_view.cpp: the hold's share as the grip,
+as flat play's climbing hands; `climb::pushHolding`). A weapon's hand keeps the stop it had as it took hold (handpose),
+so the weapon stays on the top, not in it. Not looked at in a headset.
+
+**Water.** The game no longer asks for the scripted climb (client.cpp `CheckWaterJump`, `PlayerPreThink`): with Jump Out
+of Water off (VR's default) nothing lifts him by itself. A stroke down still pushes him up (the swim strokes). To get
+out: grip the edge and pull (a hold, a hang, the mantle), or push down on it (Automatic Mantling, by its options). A
+grip pressed too early keeps looking for the edge while it stays pressed and he is afloat
+(`vr_climb_water_grab_time`, 1.5 s; the air's window is 0.325 s), so a hand pulled down to the edge takes it as it
+comes. Jump Out of Water on: Quake's jump, as before. Flat play: unchanged (its own jump out and mantle).
+pmove's `waterClimbHand` lost its push branch; what is left of it (`waterClimbTry`, the builtin `waterclimb`,
+`VR_WaterClimb_*`, `.vr_movewaterclimb`, the state's climb bits) is no longer reached: left for a cleanup.
+
+**Numbers** (`bash Misc/quakevr/climb/vrmantle_test.sh <agent>`, fixed frames, map vrmantle: its 48 block, a second row
+with a 32 block, a brush ladder and a 4-deep trim, five pools; 36/0).
+- The super shotgun's hand pushed down on the 48 block: holds and mantles in the hold grip mode (grip held) and the
+  toggle mode; over the top 0.63 s after the hold.
+- Empty hands: nothing by default; with Only With Weapons off, palms down hold, are drawn closed (curls 5 of 5, grip
+  0) and mantle; palms up, nothing. Only in Water on land, the main switch off: nothing.
+- 0.3 m/s: nothing (holds with Strictness 0.5); 5 m/s: nothing; swung forward and down: nothing; a rung, a trim: nothing;
+  the 32 block: holds and mantles.
+- Pools, edges 8, 16, 24 and 32 units over the water (96 deep) and 16 over a 40-deep one: an empty hand gripping and
+  pulling gets out of each; the shotgun's hand pushed down on the edge gets out of each; three strokes down at the
+  edge with no grip stay in the pool; Jump Out of Water on jumps him out.
+- False-grab sweep beside the waist-high block, 6 goes each (walking arms, hands rested on it, a reach to the hip,
+  weapon chops, punches): the old rules (set through the tunables: an approximation of round 28's) 0, 12, 0, 1, 1; the
+  defaults 0 of 30; Only With Weapons off 0 of 30.
+
+**The tutorial** (vrtutorial_gen.py, room 3): a fence to mantle over beside the lessons' line, before the first
+barrier: three stretches 84, 52 and 36 high (over the head, chest, waist), 24 deep, a pocket behind it. A board on the
+north wall over it (flat wording: the flat mantle), a tip, and a ninth world panel on the south wall across the way
+(page "Mantling", `pageTutorialMantling`: the four rows; flat: Mantle, its reach and height). The pool's panel
+(Swimming Style) gained Automatic Mantling, Only With Weapons and Only in Water under Jump Out of Water. The fence is
+beside the line, not across it: the playtest's path is as it was.

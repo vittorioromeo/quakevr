@@ -1696,7 +1696,10 @@ vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Move
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
 vr_climb_momentum|1|Climbing|Climbing Momentum|Advanced Settings > Movement > Climbing > Climbing Momentum
-vr_climb_push|1|Climbing|Push Up onto Ledges|Advanced Settings > Movement > Climbing > Push Up onto Ledges
+vr_climb_push|1|Climbing|Automatic Mantling|Advanced Settings > Movement > Climbing > Automatic Mantling
+vr_climb_push_weapons|1|Climbing|Only With Weapons|Advanced Settings > Movement > Climbing > Only With Weapons
+vr_climb_push_water|1|Climbing|Only in Water|Advanced Settings > Movement > Climbing > Only in Water
+vr_climb_push_strict|1|Climbing|Strictness|Advanced Settings > Movement > Climbing > Strictness
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
 vr_climb_leniency|1|Climbing|Grab Leniency|Advanced Settings > Movement > Climbing > Grab Leniency
 vr_climb_leniency_air|1|Climbing|Mid-Air Leniency|Advanced Settings > Movement > Climbing > Mid-Air Leniency
@@ -6529,7 +6532,8 @@ vr_drill_bore_radius|2|Tunables|Hole Radius|Advanced Settings > Debug > Tunables
 vr_drill_bore_interval|2|Tunables|Carve Interval|Advanced Settings > Debug > Tunables > Carve Interval
 vr_drill_bore_move|2|Tunables|Carve After Moving|Advanced Settings > Debug > Tunables > Carve After Moving
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
-vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
+vr_drill_spin_rate|2|Tunables|Bit Spin Speed|Advanced Settings > Debug > Tunables > Bit Spin Speed
+vr_drill_spin_load|2|Tunables|Bit Spin Under Load|Advanced Settings > Debug > Tunables > Bit Spin Under Load
 vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
 vr_drill_debris|2|Tunables|FX: Chunks|Advanced Settings > Debug > Tunables > FX: Chunks
 vr_drill_fx_sparks_metal|2|Tunables|FX: Sparks (Metal)|Advanced Settings > Debug > Tunables > FX: Sparks (Metal)
@@ -6566,6 +6570,8 @@ vr_drill_heat_soft|2|Tunables|Heat: Wood and Dirt|Advanced Settings > Debug > Tu
 vr_drill_flat_penetrate|2|Tunables|Flat: Drill Goes In|Advanced Settings > Debug > Tunables > Flat: Drill Goes In
 vr_drill_flat_turn|2|Tunables|Flat: Turn to Crosshair|Advanced Settings > Debug > Tunables > Flat: Turn to Crosshair
 vr_drill_flat_push|2|Tunables|Flat: Push onto Crosshair|Advanced Settings > Debug > Tunables > Flat: Push onto Crosshair
+vr_drill_flat_arm|2|Tunables|Flat: Arms' Reach|Advanced Settings > Debug > Tunables > Flat: Arms' Reach
+vr_drill_flat_lean|2|Tunables|Flat: Torso into It|Advanced Settings > Debug > Tunables > Flat: Torso into It
 vr_drill_flat_back|2|Tunables|Flat: Back at a Wall|Advanced Settings > Debug > Tunables > Flat: Back at a Wall
 vr_drillsnd_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_drillsnd_motor|2|Tunables|Motor|Advanced Settings > Debug > Tunables > Motor
@@ -6600,12 +6606,19 @@ vr_climbfling_up|2|Tunables|Fling: Up Share|Advanced Settings > Debug > Tunables
 vr_climbfling_max_up|2|Tunables|Fling: Most Up|Advanced Settings > Debug > Tunables > Fling: Most Up
 vr_climbfling_max|2|Tunables|Fling: Most|Advanced Settings > Debug > Tunables > Fling: Most
 vr_climbpush_speed|2|Tunables|Push: Hand Speed Down|Advanced Settings > Debug > Tunables > Push: Hand Speed Down
+vr_climbpush_speed_max|2|Tunables|Push: Hand Speed Most|Advanced Settings > Debug > Tunables > Push: Hand Speed Most
+vr_climbpush_down|2|Tunables|Push: Straight Down Share|Advanced Settings > Debug > Tunables > Push: Straight Down Share
+vr_climbpush_palm|2|Tunables|Push: Palm Angle|Advanced Settings > Debug > Tunables > Push: Palm Angle
+vr_climbpush_weapon|2|Tunables|Push: Weapon Angle|Advanced Settings > Debug > Tunables > Push: Weapon Angle
+vr_climbpush_over|2|Tunables|Push: Over the Lip|Advanced Settings > Debug > Tunables > Push: Over the Lip
+vr_climbpush_depth|2|Tunables|Push: Ledge Depth|Advanced Settings > Debug > Tunables > Push: Ledge Depth
 vr_climbpush_low|2|Tunables|Push: Lowest Top|Advanced Settings > Debug > Tunables > Push: Lowest Top
 vr_climbpush_high|2|Tunables|Push: Highest Top|Advanced Settings > Debug > Tunables > Push: Highest Top
-vr_climbpush_reach|2|Tunables|Push: Reach|Advanced Settings > Debug > Tunables > Push: Reach
+vr_climbpush_reach|2|Tunables|Push: Weapon Reach|Advanced Settings > Debug > Tunables > Push: Weapon Reach
 vr_climbpush_lift|2|Tunables|Push: Lift Off|Advanced Settings > Debug > Tunables > Push: Lift Off
 vr_climbpush_items|2|Tunables|Push: What Hands May Hold|Advanced Settings > Debug > Tunables > Push: What Hands May Hold
-vr_climbpush_water_touch|2|Tunables|Push: Water Edge Touch|Advanced Settings > Debug > Tunables > Push: Water Edge Touch
+vr_climb_water_grab_time|2|Tunables|Water: Grab Window|Advanced Settings > Debug > Tunables > Water: Grab Window
+vr_climbpush_water_high|2|Tunables|Push: Water Edge Over Eyes|Advanced Settings > Debug > Tunables > Push: Water Edge Over Eyes
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7578,6 +7591,8 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Console Page Test|Advanced Settings > Debug > Tools > Console Page Test
 |2|Debug - Tools|VR Bindings Reminder Test|Advanced Settings > Debug > Tools > VR Bindings Reminder Test
 |2|Debug - Tools|Laser Fingertip Test|Advanced Settings > Debug > Tools > Laser Fingertip Test
+|2|Debug - Tools|Update Highlights Test|Advanced Settings > Debug > Tools > Update Highlights Test
+|2|Debug - Tools|Show Update Highlights Again|Advanced Settings > Debug > Tools > Show Update Highlights Again
 |2|Debug - Tools|Menu Layout Test|Advanced Settings > Debug > Tools > Menu Layout Test
 |2|Debug - Tools|Menu Stops Walking Test|Advanced Settings > Debug > Tools > Menu Stops Walking Test
 |2|Debug - Tools|Continue Rows Test|Advanced Settings > Debug > Tools > Continue Rows Test
@@ -8077,7 +8092,10 @@ vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tes
 |2|Debug - Tests|A Large Crate on Its Side Ahead|Advanced Settings > Debug > Tests > A Large Crate on Its Side Ahead
 vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
 vr_climb_momentum|2|Debug - Tests|Climbing Momentum|Advanced Settings > Debug > Tests > Climbing Momentum
-vr_climb_push|2|Debug - Tests|Push Up onto Ledges|Advanced Settings > Debug > Tests > Push Up onto Ledges
+vr_climb_push|2|Debug - Tests|Automatic Mantling|Advanced Settings > Debug > Tests > Automatic Mantling
+vr_climb_push_weapons|2|Debug - Tests|Only With Weapons|Advanced Settings > Debug > Tests > Only With Weapons
+vr_climb_push_water|2|Debug - Tests|Only in Water|Advanced Settings > Debug > Tests > Only in Water
+vr_climb_push_strict|2|Debug - Tests|Strictness|Advanced Settings > Debug > Tests > Strictness
 |2|Debug - Tests|Chest-High Ledge (Push Up)|Advanced Settings > Debug > Tests > Chest-High Ledge (Push Up)
 |2|Debug - Tests|Ledge Too High to Push|Advanced Settings > Debug > Tests > Ledge Too High to Push
 |2|Debug - Tests|Every Weapon Pickup Ahead|Advanced Settings > Debug > Tests > Every Weapon Pickup Ahead

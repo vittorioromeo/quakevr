@@ -560,6 +560,7 @@ FLAT_TIPS = {
     "t2_button": "Walk into the button" + N + "to press it.",
     "t2_jump": "Press " + JUMP + " to jump." + N + "Jump over the yellow barriers.",
     "t2_climb": "Walk into the rungs to climb them;" + N + "back (or look down) climbs down.",
+    "t2_mantle": "Jump at the fence and keep the jump" + N + "held, looking up a little, to mantle over.",
     "t2_catch": "Jump, hold " + JUMP + " and look up at the" + N + "edge: you pull yourself up onto it.",
     "t2_swim": "Swim where you look with the move" + N + "keys; hold " + JUMP + " to rise.",
     "t2_out": "Climb out: swim at the edge" + N + "and jump, or swim to the steps.",
@@ -611,6 +612,8 @@ FLAT_BANNERS = {
                           "with what you hold."],
     "LESSON 3: JUMPING AND CLIMBING": ["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press " + JUMP + ".",
                                        "Jump the low barriers."],
+    "MANTLE: push a hand, or your": ["MANTLE: jump at a ledge and keep", "the jump held, looking up a",
+                                     "little: you pull yourself up and", "over. Try the fence's three heights."],
     "CLIMB: {btn:grip}grip a rung or a": ["CLIMB: walk into the rungs: forward", "climbs, back climbs down.",
                                           "At the top you climb onto it."],
     "TOO HIGH TO REACH?": ["TOO HIGH TO REACH?", "Jump, hold " + JUMP + " and look", "up: you pull yourself up."],
@@ -678,7 +681,8 @@ def with_flat(text, flat):
 # The world menu panels the tutorial may have: the engine draws each in a menu instance of its own and has 12
 # (Quake/vr/vr_menu.hpp menu::worldInstances; more are left out); the world UI tests add one here (vr_worldui.cpp
 # testPanel). tutbinds: it has 8 (Turning, Moving, the two keys panels, Controller Bindings, the pool's, the range's, the
-# darkness lesson's): at most 11, so the tests' panel still fits; raise worldInstances before going past that.
+# darkness lesson's), vrmantle a ninth (room 3's Mantling): at most 11, so the tests' panel still fits; raise
+# worldInstances before going past that.
 WORLDUI_MAX_PANELS = 11
 
 
@@ -1255,6 +1259,7 @@ WORLDUI_KEYS_MENUHEIGHT = 360  # (its page laid out taller: every row shown, non
 # The pool's, the firing range's and the darkness lesson's panels (tutpanels; his VR notes 2026-11-30 16:46, 16:51, 16:51):
 # bespoke pages (vr_menu_pages.inc pageTutorialSwimming / _Weapons / _Flashlight), each mode's own rows, fitted.
 WORLDUI_SWIM = "Swimming Style"
+WORLDUI_MANTLE = "Mantling"   # (vrmantle: room 3's, vr_menu_pages.inc pageTutorialMantling)
 WORLDUI_WEAPONS = "Weapon Settings"
 WORLDUI_TORCH = "Flashlight and Darkness"
 WORLDUI_PANEL_WIDTH = 112
@@ -1314,6 +1319,11 @@ R3 = dict(x0=2256, y0=640, x1=3408, y1=896)
 R3_B1, R3_B2 = 2576, 2768     # the barriers' west faces
 R3_PLAT, R3_WALL = 2960, 3168  # the ladder block's west face, the jump wall's
 R3_PLAT_Z = 156                # its top (the author, 2026-10-08: the jump wall over it 12 lower, 100 high)
+# (vrmantle, his VR note 2026-12-12 17:25: "extra obstacles there that you need to be mantling over") A fence to mantle
+# over, beside the lessons' line (north of it, before the first barrier): three stretches, over the head, chest high
+# and waist high, 24 deep; behind it a pocket closed at its west end (the way back: over the fence again, or the first
+# barrier). Its board on the north wall over it, its settings panel on the south wall across the way.
+R3_FENCE = dict(x0=2320, x1=2560, y0=800, y1=824, tops=(84, 52, 36))
 COURT = Style(TX["court_floor"], None, [(0, 16, TX["skirting"]), (16, 144, TX["panel4"]), (144, 160, TX["rail"]),
                                          (160, None, TX["court"])], sky=True)
 
@@ -1328,6 +1338,18 @@ def build_room3():
     # the barriers (detail: hazard stripes): 32 and 40 high, across the court
     dbox(out, (R3_B1, r["y0"], 0), (R3_B1 + 16, r["y1"], 32), TX["hazard"])
     dbox(out, (R3_B2, r["y0"], 0), (R3_B2 + 32, r["y1"], 40), TX["hazard"])
+    f = R3_FENCE
+    seg = (f["x1"] - f["x0"]) // len(f["tops"])
+    for i, top in enumerate(f["tops"]):
+        dbox(out, (f["x0"] + i * seg, f["y0"], 0), (f["x0"] + (i + 1) * seg, f["y1"], top), TX["hazard"])
+    dbox(out, (f["x0"], f["y1"], 0), (f["x0"] + 24, r["y1"], f["tops"][0]), TX["hazard"])
+    banner(N.join(["MANTLE: push a hand, or your", "weapon, down on top of a ledge", "and keep pushing: up and over.",
+                   "Too high? {btn:grip}Grip its edge, pull up."]),
+           2424, r["y1"] - 4, 176, 270, "0.4")
+    with late():   # (the map's other panels keep their numbers)
+        ent("func_vr_worldui", 2400, r["y0"] + 1, 64, angle=90, page=WORLDUI_MANTLE, clip="fit", width=WORLDUI_PANEL_WIDTH)
+    tip("t2_mantle", "Push a hand or your weapon down on the" + N + "fence's top and keep pushing to go over.",
+        2440, 776, 56, 110)
     # the ladder block (structural: its faces in the court's bands) and the jump wall's block, hazard stripes on their
     # lips (flush with the faces: hazard_lip)
     hazard_lip(out, (R3_PLAT, r["y0"], 0), (R3_WALL, r["y1"], R3_PLAT_Z), "-x")

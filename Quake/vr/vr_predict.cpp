@@ -74,15 +74,6 @@ namespace qvr::predict
 namespace
 {
 
-// (climbmomentum, vr_climb_push) The water climb's push rules: the hands that may push down on the edge (`hands`, bit 0
-// the off hand; 0: off) and how (the server's tuning, the replay's alike).
-void pushRules(pmove::Rules& r, int hands)
-{
-    r.pushHands = hands & 3;
-    r.pushSpeed = za::max(0.f, vr_climbpush_speed.value);
-    r.pushTouch = za::max(0.f, vr_climbpush_water_touch.value);
-}
-
 constexpr int   maxQueued  = 32;    // moves a server frame runs at most (a burst after a stall: the oldest dropped)
 constexpr float moveMost   = 0.1f;  // a move's time at most, seconds
 constexpr float creditMost = 0.25f; // the server's time a client's moves may use up ahead of its frames, seconds
@@ -1673,7 +1664,8 @@ void parseState()
               &take.maxsY,
               &take.mantleTime,
               &take.mantleHeight,
-              &take.mantleSlope})
+              &take.mantleSlope,
+              &take.pushStrict})
         {
             *f = MSG_ReadFloat();
         }
@@ -1763,9 +1755,8 @@ void parseState()
     seatPredict().cp.staminaLeft = wjStamina;
     seatPredict().cp.walkLeft    = walkLeft;
     seatPredict().cp.slideN += sl.on ? 1 : 0;
-    r.waterClimb = (climbBits & 1) != 0;
-    r.climbHands = (climbBits >> 1) & 3;
-    pushRules(r, take.enabled ? (take.pushHands[0] ? 1 : 0) | (take.pushHands[1] ? 2 : 0) : 0);
+    r.waterClimb              = (climbBits & 1) != 0;
+    r.climbHands              = (climbBits >> 1) & 3;
     seatPredict().cp.have     = true;
     seatPredict().cp.crawl[0] = crawl[0];
     seatPredict().cp.crawl[1] = crawl[1];
@@ -2008,7 +1999,6 @@ int waterClimbFrame(edict_t* ent, int hands)
     r.minsZ         = ent->v.mins[2];
     r.waterClimb    = true;
     r.climbHands    = hands & 3;
-    pushRules(r, climb::pushHands(ent));
     EdictBody b{ent};
     if (!pmove::waterClimbTry(b, in, r))
     {
@@ -2256,7 +2246,6 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
     const int wc = static_cast<int>(progs::fieldFloatOr(ent, progs::fields().vr_movewaterclimb, 0.f));
     r.waterClimb = (wc & 1) != 0;
     r.climbHands = r.waterClimb ? (wc >> 1) & 3 : 0;
-    qvr::predict::pushRules(r, r.waterClimb ? qvr::climb::pushHands(const_cast<edict_t*>(ent)) : 0); // (his replay: the take block's)
     pmove::Mantle mantle;
     const bool    mantling = climb::mantlePath(ent, mantle); // (B8h: the mantle's way, run by his moves)
     pmove::Hang   hang;
@@ -2839,7 +2828,8 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
               take.maxsY,
               take.mantleTime,
               take.mantleHeight,
-              take.mantleSlope})
+              take.mantleSlope,
+              take.pushStrict})
         {
             MSG_WriteFloat(msg, f);
         }

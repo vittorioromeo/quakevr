@@ -4151,10 +4151,17 @@ QVR_TUNABLE(vr_climbfling_scale, "1") // that pull's share kept sideways and dow
 QVR_TUNABLE(vr_climbfling_up, "2") // and its share kept up (a sling: more than the body speed; 2 of a 4 m/s pull flings about 210 units/s, 27 units up)
 QVR_TUNABLE(vr_climbfling_max_up, "300") // units/s: the fling up at most (a jump's 270; the old fling's 150)
 QVR_TUNABLE(vr_climbfling_max, "360") // units/s: the fling at most, all ways (the old fling's 200)
-QVR_TUNABLE(vr_climbpush_speed, "0.3") // m/s: a hand (or its weapon) coming down at least this fast onto a ledge's top, or the water's edge, pushes on it (slower: resting on it does nothing)
+QVR_TUNABLE(vr_climbpush_speed, "0.5") // m/s: a hand (or its weapon) coming down at least this fast onto a ledge's top pushes on it (slower: resting on it does nothing); times Strictness
+QVR_TUNABLE(vr_climbpush_speed_max, "3") // m/s: and at most this fast (faster is a strike or a throw, not a push); over Strictness; 0: no limit
+QVR_TUNABLE(vr_climbpush_down, "0.75") // the share of the hand's speed that must go straight down (1: only straight down; a swing across a top is none); what is left of 1 over Strictness
+QVR_TUNABLE(vr_climbpush_palm, "50") // degrees: an empty hand's palm off straight down at most; over Strictness
+QVR_TUNABLE(vr_climbpush_weapon, "50") // degrees: a weapon's line off level at most (not pointed up or stabbed down); over Strictness
+QVR_TUNABLE(vr_climbpush_over, "1") // units: the controller at least this far in over the top from where a grip would hold the lip; times Strictness
+QVR_TUNABLE(vr_climbpush_depth, "16") // units: the top goes at least this far in from its lip (a real ledge: no rung, no bar, no thin trim)
 QVR_TUNABLE(vr_climbpush_low, "36") // units: a top pushed on is at most this far under the eyes (the waist's height; lower, the arms can't lift him)
 QVR_TUNABLE(vr_climbpush_high, "2") // units: and at most this far over them (higher: no push down, only a grip)
-QVR_TUNABLE(vr_climbpush_reach, "6") // units: a pushing hand finds the top this much further than a grip does (Grab Leniency's reach and this: a weapon held over it by its own shape)
+QVR_TUNABLE(vr_climbpush_reach, "6") // units: a weapon's hand finds the top this much further than a grip does (the weapon holds the hand over it by its own shape; an empty hand never further than a grip); over Strictness
 QVR_TUNABLE(vr_climbpush_lift, "3") // units: the hand (the controller) risen this far over the top it pushes on lets go of it
 QVR_TUNABLE(vr_climbpush_items, "3") // what a pushing hand may hold: 1 nothing, 2 a weapon, 4 anything else (a carried thing, a force grab), added up
-QVR_TUNABLE(vr_climbpush_water_touch, "6") // units: swimming, a hand at most this far over the edge's top (or in it) pushes on it to climb out
+QVR_TUNABLE(vr_climb_water_grab_time, "1.5") // s: afloat in water, a grip pressed at no hold keeps looking for one this long while it stays pressed (a hand pulled down to a pool's edge takes it as it comes; in the air: vr_climb_air_grab_time)
+QVR_TUNABLE(vr_climbpush_water_high, "20") // units: in water (waist deep or more) the top may be this much further over the eyes (a pool's edge over a swimmer's head)

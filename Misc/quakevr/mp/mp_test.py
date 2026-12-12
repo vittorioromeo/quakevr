@@ -9564,7 +9564,7 @@ def predict_waterclimb(s, srv, a, b, eb, first=True):
     at rest he stands where the server has him."""
     if first:
         since_a, since_b = a.mark(), b.mark()
-        srv.cmd("changelevel start; vr_water_jump 0; developer 1")
+        srv.cmd("changelevel start; vr_water_jump 0; developer 1; vr_climb_debug 1")
         a.wait(r"mp_event: .*joined map=start", 120, since_a, "A on start")
         b.wait(r"mp_event: .*joined map=start", 120, since_b, "B on start")
     b.cmd("notarget; god; vr_mock_play; -graboff; -grabmain; vr_mock_hand head")
@@ -9581,17 +9581,15 @@ def predict_waterclimb(s, srv, a, b, eb, first=True):
     play(s, b, "waterclimb", waterclimb_play())
     pr = predict_segment(s, b, "climbing out of the water by hand", "", 72, ("", "", "", "", "", "", ""), reset=False)
     s.metric("b_predict_waterclimb", pr)
-    climbed = wait_quietly(srv, r"waterjump: climbed out by hand", 1, since, "the server's climb out")
+    # (vrmantle, his VR note 2026-12-12: no scripted lift out of the water by a hand's stroke any more; the grip held
+    # as the hand comes down takes the edge as a hold, the pull lifts him and the mantle puts him on its top)
+    climbed = wait_quietly(srv, r"climb: mantled onto", 3, since, "the server's mantle out of the pool")
     sv = org_of(status(srv), "mp_client", "slot", eb - 1)
-    s.check("B climbed out of the water by hand (the server's climb; his moves' rules carry it: wclimb on; the server "
-            "has him on the edge's top)", bool(climbed) and int(pr.get("wclimb", 0)) >= 1 and bool(sv) and
+    s.check("B pulled himself out of the water (the grip held as the hand came down took the edge, the pull and the "
+            "mantle put him on its top: no scripted lift)", bool(climbed) and int(pr.get("wclimb", 0)) == 0 and bool(sv) and
             sv[2] >= WATERJUMP_SPOT[2] + 24.0,
-            "%s; wclimb %s; the server has him at %s" % (climbed[1].strip() if climbed else "no climb line",
+            "%s; wclimb %s; the server has him at %s" % (climbed[1].strip() if climbed else "no mantle line",
                                                        pr.get("wclimb"), sv))
-    replayed = wait_quietly(b, r"mp_predict_wclimb: replay", 1, since_b, "B's replay's climb out")
-    s.check("B's replay climbed him out too (pmove::waterClimbTry in his moves)",
-            bool(replayed) and int(pr.get("wclimb_n", 0)) >= 1,
-            "%s (%s replays)" % (replayed[1].strip() if replayed else "no climb in his replay", pr.get("wclimb_n")))
     predict_corr_check(s, "climbing out of the water by hand", pr)
     own = org_of(status(b), "mp_player", "self", 1)
     gap = dist(own, sv) if own and sv else 99.0

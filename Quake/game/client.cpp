@@ -4599,7 +4599,7 @@ void CheckWaterJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckWaterJump);
-	float grips, ternary, ternary_77501, t0, t3, t8;
+	float t0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// v_forward_z = 0;
@@ -4608,33 +4608,8 @@ void CheckWaterJump (Ent self)
 	t0 = qc::VR_WaterJumpByHand (self) != 0.0f;
 	if (QI (t0))
 	{
-		// if(!self.vr_movewaterclimb) // (a remote client's moves try it, each: MP_PLAN B8j part 3)
-		if (!QI (self->vr_movewaterclimb))
-		{
-			// float grips = (VR_HandGrabUtil_IsHandGrabbing(self, cVR_OffHand) ? 1 : 0) |
-			t8 = !(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_));
-			if ((((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * 0.0f) + t8) != 0.0f)
-			{
-				ternary = 1.0f;
-			}
-			else
-			{
-				ternary = 0.0f;
-				// (VR_HandGrabUtil_IsHandGrabbing(self, cVR_MainHand) ? 2 : 0);
-			}
-			t3 = !(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_));
-			if ((t3 + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f)) != 0.0f)
-			{
-				ternary_77501 = 2.0f;
-			}
-			else
-			{
-				ternary_77501 = 0.0f;
-			}
-			grips = (float)((int)ternary | (int)ternary_77501);
-			// waterclimb(grips & VR_WaterClimb_FreeHands());
-			bi::waterclimb ((float)((int)grips & (int)qc::VR_WaterClimb_FreeHands (self)));
-		}
+		// (vrmantle, his VR note 2026-12-12: no scripted lift out by a hand's stroke; a stroke's own push, then a
+		// hold on the edge by the grip or Automatic Mantling: vr_climb.cpp)
 		// return;
 		return;
 	}
@@ -4837,24 +4812,6 @@ void PlayerPreThink ()
 	game::self ().set (&qfields::vr_movewaterjump, t0);
 	// self.vr_movewaterclimb = 0;
 	game::self ().set (&qfields::vr_movewaterclimb, 0.0f);
-	// if(self.vr_moveswim && VR_WaterJumpByHand() && (self.vr_movetakes & 1))
-	t0 = E (G->self)->vr_moveswim;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		F (OFS_RETURN) = qc::VR_WaterJumpByHand (game::self ());
-	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->vr_movetakes & (int)1.0f);
-	}
-	if (t0 && t1)
-	{
-		// self.vr_movewaterclimb = 1 + 2 * VR_WaterClimb_FreeHands();
-		t0 = 2.0f * qc::VR_WaterClimb_FreeHands (game::self ());
-		game::self ().set (&qfields::vr_movewaterclimb, 1.0f + t0);
-	}
 	// doWetsuit();
 	qc::doWetsuit (game::self ());
 	// if(self.waterlevel == 2)

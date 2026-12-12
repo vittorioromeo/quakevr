@@ -1521,9 +1521,12 @@ za::Vector<Item> pageDebugTests()
         row(opt::vr_climb_prop_mass),
         row(opt::vr_climb_momentum),
         row(opt::vr_climb_push),
+        row(opt::vr_climb_push_weapons),
+        row(opt::vr_climb_push_water),
+        row(opt::vr_climb_push_strict),
         command("Chest-High Ledge (Push Up)", "map vrmantle; wait60; setpos 48 -18 24 0 90 0")
             .help("map vrmantle: you facing its 48-high block (vrmantle's blocks: 48, 64, 80, 96, 128, 160 high, 160 "
-                  "apart along x): push down on its top with a hand or a weapon to climb it (Push Up onto Ledges). "
+                  "apart along x): push down on its top with a hand or a weapon to climb it (Automatic Mantling; a weapon in the hand, or Only With Weapons off). "
                   "vr_climb_debug 1 logs the holds (\", pushing down on it\") and a fling's height (\"fling apex\")."),
         command("Ledge Too High to Push", "map vrmantle; wait60; setpos 528 -18 24 0 90 0")
             .help("map vrmantle: its 96-high block: too high to push down on, only a grip climbs it (A/B Climbing "

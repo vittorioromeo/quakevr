@@ -59,6 +59,10 @@ bool tryHold(edict_t* ent, const glm::vec3& hand, bool lenient, TryHold& out);
 // (a weapon's second grip, a hotspot).
 [[nodiscard]] bool holding(int hand);
 
+// Client: whether `hand` holds a ledge it pushed down on, no grip pressed (Automatic Mantling, vr_climb_push: the
+// hold's serial's push bit): an empty hand is drawn closed round the lip (vr_view.cpp).
+[[nodiscard]] bool pushHolding(int hand);
+
 // Client: whether the player mantles now (the server's mantle phase, STAT_QVR_CLIMB's bit 30): flat play's mantle FOV.
 [[nodiscard]] bool mantling();
 
@@ -163,10 +167,9 @@ struct TakeRules
     float minsZ{-24.f}, maxsX{16.f}, maxsY{16.f}, mantleTime{0.f}, mantleHeight{0.f}, mantleSlope{0.f};
     // (climbmomentum, vr_climb_push) the hands that may push down onto a top to hold it (by what they hold; none: off)
     bool pushHands[2]{false, false};
+    // (vrmantle) ... and Automatic Mantling's Strictness (vr_climb_push_strict): every condition of a push scaled by it
+    float pushStrict{1.f};
 };
-// (climbmomentum) Server: the hands of `ent` that may push down on a top or the water's edge (vr_climb_push, by what
-// they hold: vr_climbpush_items): bit 0 the off hand, 1 the main; 0 off.
-[[nodiscard]] int pushHands(edict_t* ent);
 // The regrab delay (seconds without new holds after letting go of everything or a mantle's end).
 inline constexpr float regrabDelay = 0.4f;
 // Server: whether `ent`'s holds are taken in his moves (a remote client's moves one by one: VR_PredictWalks; not while

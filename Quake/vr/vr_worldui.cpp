@@ -2289,6 +2289,7 @@ struct TutPanelCheck
 // (flatWant none: the panel is not shown on a flat screen, none of its rows applying: tutfix3.)
 constexpr TutPanelCheck tutPanelChecks[]{
     {"Swimming Style", "vr_swim", nullptr},
+    {"Mantling", "vr_climb_push", "vr_flat_mantle"}, // (vrmantle)
     {"Weapon Settings", "vr_reload_mode", "vr_flat_xhair_static"},
     {"Flashlight and Darkness", "vr_flashlight_side", "vr_flat_key_flashlight"},
 };
@@ -2297,13 +2298,18 @@ constexpr int tutPanelCount = static_cast<int>(sizeof(tutPanelChecks) / sizeof(t
 constexpr const char* tutVrRows[]{"vr_swim",
                                   "vr_swim_stick_speed",
                                   "vr_water_jump",
+                                  "vr_climb_push",
+                                  "vr_climb_push_weapons",
+                                  "vr_climb_push_water",
+                                  "vr_climb_push_strict",
                                   "vr_reload_mode",
                                   "vr_2h_mode",
                                   "vr_weapon_grip_mode",
                                   "vr_magholster",
                                   "vr_crosshair",
                                   "vr_flashlight_side"};
-constexpr const char* tutFlatRows[]{"vr_flat_reload",
+constexpr const char* tutFlatRows[]{"vr_flat_mantle",
+                                    "vr_flat_reload",
                                     "vr_flat_autoreload",
                                     "vr_flat_aim_mode",
                                     "vr_menu_flat_crosshair",

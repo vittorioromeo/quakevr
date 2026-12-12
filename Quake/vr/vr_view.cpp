@@ -359,13 +359,14 @@ namespace
         // hand on a climbing hold, by its drawn share on it: closed as a headset's hand climbs with its grip held,
         // whatever its rest's guard (the other hand holding a weapon: the relaxed rest's open hand; flatspear's pin let
         // go of the pole for the rope, where its grip had kept it closed).
-        HandInput   fist      = input.hands[hand];
-        const float climbGrip = flatplay::active() && !holder && !flatGrips ? climb::drawnShare(hand) : 0.f;
-        const float fistShare = flatplay::active() && !holder && !flatGrips
-                                    ? za::fmax(flatplay::fistShare(hand), climbGrip)
-                                    : 0.f;
-        fist.gripValue        = za::fmax(fist.gripValue, fistShare);
-        fist.triggerValue     = za::fmax(fist.triggerValue, fistShare);
+        HandInput fist = input.hands[hand];
+        // (vrmantle, his VR note 2026-12-12: "the hand model stays open ... close the hand around the ledge") A headset's
+        // empty hand holding a ledge by Automatic Mantling's push, its grip not pressed: closed round the lip as a grab.
+        const bool ownGrip = !holder && !flatGrips;
+        const float climbGrip = ownGrip && (flatplay::active() || climb::pushHolding(hand)) ? climb::drawnShare(hand) : 0.f;
+        const float fistShare = ownGrip ? za::fmax(flatplay::active() ? flatplay::fistShare(hand) : 0.f, climbGrip) : 0.f;
+        fist.gripValue    = za::fmax(fist.gripValue, fistShare);
+        fist.triggerValue = za::fmax(fist.triggerValue, fistShare);
         // (Flat-screen play's procedural reload, prlmove: its free hand holding the round grips it as a headset's hand does,
         // the grip squeezed (blended in by its share), the index closing with it: vr_flatprocreload.cpp gripShare.)
         const float roundShare = flatplay::active() && !holder && !flatGrips ? flatprocreload::gripShare(hand) : 0.f;

@@ -6194,10 +6194,29 @@ QVR_TOGGLE_BYNAME(vr_climb_momentum,
                   "Letting go of a ledge mid-pull keeps your pull's speed: pull hard and let go to sling yourself up "
                   "(Debug > Tunables > Movement > Climbing - Momentum and Push). Off: the old, gentle fling.")
 QVR_TOGGLE_BYNAME(vr_climb_push,
-                  "Push Up onto Ledges",
-                  "A hand, or a weapon in it, pushed down onto a ledge's top near your chest holds it without the grip: "
-                  "push down to lift yourself and climb over. Pushed down on the water's edge, it climbs you out. Off: "
-                  "only an empty gripping hand climbs.")
+                  "Automatic Mantling",
+                  "Push a hand, or the weapon in it, down onto the top of a ledge near your chest and it holds on by itself: "
+                  "keep pushing down to lift yourself up and over, no grip needed. Real ledges only, never ladders or ropes. "
+                  "Off: only an empty hand gripping a ledge climbs.")
+QVR_TOGGLE_BYNAME(vr_climb_push_weapons,
+                  "Only With Weapons",
+                  "Automatic Mantling only for a hand that holds a weapon: an empty hand has to grip the ledge. With Only in "
+                  "Water ticked too, both must hold: a weapon in the hand and you in the water.")
+QVR_TOGGLE_BYNAME(vr_climb_push_water,
+                  "Only in Water",
+                  "Automatic Mantling only while you are in water, to climb out of it: everywhere else you have to grip the "
+                  "ledge. With Only With Weapons ticked too, both must hold: you in the water and a weapon in the hand.")
+QVR_SLIDER_BYNAME(
+    vr_climb_push_strict,
+    "Strictness",
+    0.25f,
+    3.f,
+    0.05f,
+    "%.2fx",
+    ext(0.1f, 5.f),
+    "How deliberate the push of Automatic Mantling must be. At 1: a clear push straight down, the palm down (or the "
+    "weapon level), the hand over the top. Lower is easier (and holds on by accident more often), higher "
+    "stricter.")
 QVR_SLIDER_BYNAME(
     vr_climb_blast_letgo,
     "Blasts Knock You Off",
@@ -6438,7 +6457,7 @@ QVR_SLIDER_BYNAME(
 QVR_TOGGLE_BYNAME(
     vr_water_jump,
     "Jump Out of Water",
-    "On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your hands, grabbing the edge.")
+    "On (Quake's): swimming against an edge with room above it jumps you out by itself. Off: you get out yourself: grab the edge and pull up, or push down on it (Automatic Mantling); a stroke down still lifts you.")
 QVR_SLIDER_BYNAME(vr_swim_stroke, "Stroke Strength", 0.f, 30.f, 1.f, "%.0f", ext(), "How far a stroke of your hand moves you.")
 QVR_SLIDER_BYNAME(
     vr_swim_speed_exp,
