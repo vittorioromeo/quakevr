@@ -1827,11 +1827,6 @@ inline float walkmove (float yaw, float dist)
 	detail::setRet (r);
 	return r;
 }
-inline float waterclimb (float a0)
-{
-	qcpp_builtin (qcvm, 310, a0);
-	return detail::retF ();
-}
 inline void watershock (float a0, const glm::vec3 &a1, float a2, float a3)
 {
 	qcpp_builtin (qcvm, 78, a0, a1, a2, a3);

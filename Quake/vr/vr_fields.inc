@@ -94,7 +94,6 @@ QVR_FIELD(vr_prone) // the player lies down (vr_prone: vr_hull.cpp isProne; vr_s
 QVR_FIELD(vr_movejump) // a remote client's jump runs in his moves (vr_predict.cpp): QC PlayerPreThink leaves it (0 there: QC's)
 QVR_FIELD(vr_moveswim) // ... and the water's drag (vr_predict.cpp): QC WaterMove leaves it (0 there: QC's)
 QVR_FIELD(vr_movewaterjump) // ... and Quake's jump out of the water (QC sets it: CheckWaterJump leaves it to the moves)
-QVR_FIELD(vr_movewaterclimb) // ... or the hands' climb out (QC sets it: bit 0 on, bits 1-2 the empty hands; B8j part 3)
 QVR_FIELD(vr_movetakes) // what else QC leaves to his moves (vr_predict.cpp sets it: bit 0 the hands' climb out, 1 the grapple's rope)
 QVR_FIELD(vr_movegrapple) // the hook whose rope his moves hold and reel him by this frame (QC VR_Grapple_ServiceAnchor; B8j part 4)
 QVR_FIELD(vr_movegrapple_at) // ... its rope's first corner from him

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "a3a2061be3c071e9")
+#pragma detect_mismatch("qvr_tunables_table", "61f1d46f9f821530")
 #endif
 
 namespace qvr
@@ -90,7 +90,7 @@ inline constexpr Tunable vr_ragdoll_active_torque_torso{"vr_ragdoll_active_torqu
 inline constexpr Tunable vr_ragdoll_active_torque_arms{"vr_ragdoll_active_torque_arms", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_active_torque_head{"vr_ragdoll_active_torque_head", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3728]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3737]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_ragdoll_float_water = tunables[445];
 inline constexpr Tunable& vr_ragdoll_float_slime = tunables[446];
 inline constexpr Tunable& vr_ragdoll_float_lava = tunables[447];

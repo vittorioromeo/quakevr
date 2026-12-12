@@ -74,15 +74,6 @@ namespace qvr::predict
 namespace
 {
 
-// (climbmomentum, vr_climb_push) The water climb's push rules: the hands that may push down on the edge (`hands`, bit 0
-// the off hand; 0: off) and how (the server's tuning, the replay's alike).
-void pushRules(pmove::Rules& r, int hands)
-{
-    r.pushHands = hands & 3;
-    r.pushSpeed = za::max(0.f, vr_climbpush_speed.value);
-    r.pushTouch = za::max(0.f, vr_climbpush_water_touch.value);
-}
-
 constexpr int   maxQueued  = 32;    // moves a server frame runs at most (a burst after a stall: the oldest dropped)
 constexpr float moveMost   = 0.1f;  // a move's time at most, seconds
 constexpr float creditMost = 0.25f; // the server's time a client's moves may use up ahead of its frames, seconds
@@ -375,14 +366,6 @@ struct EdictBody final : pmove::Body
         VectorCopy(movedir, ent->v.movedir);
         ent->v.teleport_time = teleportSeen = static_cast<float>(qcvm->time) + holdLeft;
     }
-    bool climbedNow{false}; // (vr_mp_watch's trace)
-    void waterClimbed(int hand, float top, float rise) override
-    {
-        climbedNow = true;
-        store();
-        progs::waterClimbed(ent, hand, top, rise); // (the feel, the print)
-        after();
-    }
     edict_t* grappleHook{nullptr}; // (the hook whose rope holds him: B8j part 4)
     void     grappleTaut(int hand, float speed) override
     {
@@ -611,7 +594,6 @@ struct ClientPredict
                                                     // brush model still moving; replayed moves a mover pushed him)
     int   crawlN{0};                  // (states lying down: the lying box, B8g)
     int   slideN{0};                  // (states sliding: a headset's slide, B14)
-    int   wclimbN{0};                 // (replays climbing him out of the water by hand: B8j part 3)
     int   grappleN{0};                // (states with the grapple's rope in his moves: B8j part 4) ...
     float grappleMax{0.f};            // ... the longest correction of one
     int   grappleOffN{0};             // (corrections at the hook's coming off) ...
@@ -971,11 +953,6 @@ struct ClientBody final : pmove::Body
     {
         jumpedNow = true;
     }
-    bool climbedNow{false}; // (... and the report's: a climb out of the water by hand replayed)
-    void waterClimbed(int, float, float) override
-    {
-        climbedNow = true;
-    }
     void steppedOnto(const trace_t&) override
     {
         ground = hit;
@@ -1065,7 +1042,6 @@ bool replay(vec3_t out, vec3_t before)
         (void)moveguard::budget(walkLeft, in.roomscale, in.dt, upm);
         const bool inAir   = !(b.flags & FL_ONGROUND);
         const bool hangWas = b.hang.on;
-        b.climbedNow       = false;
         traceLog.now       = traceLog.seq != 0 && s == traceLog.seq;
         traceLog.side      = "cl";
         if (traceLog.now)
@@ -1093,18 +1069,6 @@ bool replay(vec3_t out, vec3_t before)
                        b.velocity[2]);
         }
         traceLog.now = false;
-        if (b.climbedNow && seatPredict().cp.fresh)
-        {
-            seatPredict().cp.wclimbN++;
-            if (vr_mp_watch.value != 0.f)
-            {
-                Con_Printf("mp_predict_wclimb: replay s=%u seq=%u z=%.2f vz=%.1f\n",
-                           s,
-                           seatPredict().cp.seq,
-                           b.origin[2],
-                           b.velocity[2]);
-            }
-        }
         if (take.enabled)
         {
             if ((hangWas && !b.hang.on && !b.mantle.on) || b.mantledNow)
@@ -1488,7 +1452,7 @@ void serverReset(int slot)
 void parseState()
 {
     const int     bits      = MSG_ReadShort() & 0xffff;
-    const int     climbBits = MSG_ReadByte(); // (the hands' climb out: B8j part 3)
+    const int     climbBits = MSG_ReadByte(); // (bit 3 the grapple's rope, bits 4-7 the water: below)
     const za::U32 seq       = static_cast<za::U32>(MSG_ReadLong());
     vec3_t        o, v, n;
     for (float* p : {o, v, n})
@@ -1596,6 +1560,8 @@ void parseState()
             const int sb          = MSG_ReadByte();
             hang.grips[0].support = (sb & 1) != 0;
             hang.grips[1].support = (sb & 2) != 0;
+            hang.grips[0].closes  = (sb & 4) != 0; // (vrmantle: the hand empty, a grip closed on it holds it)
+            hang.grips[1].closes  = (sb & 8) != 0;
             hang.grips[0].pushZ   = MSG_ReadFloat();
             hang.grips[1].pushZ   = MSG_ReadFloat();
         }
@@ -1673,7 +1639,8 @@ void parseState()
               &take.maxsY,
               &take.mantleTime,
               &take.mantleHeight,
-              &take.mantleSlope})
+              &take.mantleSlope,
+              &take.pushStrict})
         {
             *f = MSG_ReadFloat();
         }
@@ -1763,9 +1730,6 @@ void parseState()
     seatPredict().cp.staminaLeft = wjStamina;
     seatPredict().cp.walkLeft    = walkLeft;
     seatPredict().cp.slideN += sl.on ? 1 : 0;
-    r.waterClimb = (climbBits & 1) != 0;
-    r.climbHands = (climbBits >> 1) & 3;
-    pushRules(r, take.enabled ? (take.pushHands[0] ? 1 : 0) | (take.pushHands[1] ? 2 : 0) : 0);
     seatPredict().cp.have     = true;
     seatPredict().cp.crawl[0] = crawl[0];
     seatPredict().cp.crawl[1] = crawl[1];
@@ -1854,7 +1818,6 @@ void clientClear()
     seatPredict().cp.hangRise    = keep.hangRise;
     seatPredict().cp.transN      = keep.transN;
     seatPredict().cp.transMax    = keep.transMax;
-    seatPredict().cp.wclimbN     = keep.wclimbN;
     seatPredict().cp.grappleN    = keep.grappleN;
     seatPredict().cp.grappleMax  = keep.grappleMax;
 }
@@ -1879,7 +1842,7 @@ void report()
         "corr_max=%.3f corr_mean=%.3f flat_n=%d flat_max=%.3f air_n=%d air_max=%.3f ride_n=%d err=%.3f "
         "err_max=%.3f maxspeed=%.1f box=%.1f jump=%.0f swim_n=%d swim_max=%.3f wj_n=%d land_moving=%d "
         "lift_max=%.3f pushed=%d lying=%d arms=%d crawl_n=%d slide_n=%d mantle_n=%d hang_n=%d hang_rise=%.2f trans_n=%d trans_max=%.3f "
-        "wclimb=%d wclimb_n=%d grapple=%d grapple_n=%d grapple_max=%.3f grapple_off_n=%d grapple_off_max=%.3f "
+        "grapple=%d grapple_n=%d grapple_max=%.3f grapple_off_n=%d grapple_off_max=%.3f "
         "exact_n=%d exact_miss=%d exact_max=%.6f vel_miss=%d exact_held=%d contact_n=%d contact_max=%.3f "
         "hash_sv=%016llx hash_cl=%016llx seq=%u newest=%u view_drop_max=%.2f\n",
         vr_net_predict.value != 0.f && netmove::clientUses() ? 1 : 0,
@@ -1917,8 +1880,6 @@ void report()
         seatPredict().cp.hangRise,
         seatPredict().cp.transN,
         seatPredict().cp.transMax,
-        seatPredict().cp.rules.waterClimb ? 1 + seatPredict().cp.rules.climbHands : 0,
-        seatPredict().cp.wclimbN,
         seatPredict().cp.grapple.on ? 1 : 0,
         seatPredict().cp.grappleN,
         seatPredict().cp.grappleMax,
@@ -1942,9 +1903,11 @@ void report()
         slide::viewDropMaxReset();
         seatPredict().cp.frames = seatPredict().cp.unpredicted = seatPredict().cp.unWalked = seatPredict().cp.corrN =
             seatPredict().cp.flatN = seatPredict().cp.airN = seatPredict().cp.rideN = 0;
-        seatPredict().cp.swimN = seatPredict().cp.wjN = seatPredict().cp.landMovingN = seatPredict().cp.pushN =
-            seatPredict().cp.crawlN = seatPredict().cp.slideN = seatPredict().cp.mantleN = seatPredict().cp.hangN =
-                seatPredict().cp.wclimbN = seatPredict().cp.grappleN = seatPredict().cp.grappleOffN = 0;
+        seatPredict()
+            .cp.swimN = seatPredict().cp.wjN = seatPredict().cp.landMovingN = seatPredict().cp.pushN = seatPredict().cp.crawlN =
+            seatPredict()
+                .cp.slideN = seatPredict()
+                                 .cp.mantleN = seatPredict().cp.hangN = seatPredict().cp.grappleN = seatPredict().cp.grappleOffN = 0;
         seatPredict().cp.hangRise = seatPredict().cp.transMax = seatPredict().cp.grappleMax = seatPredict().cp.grappleOffMax = 0.f;
         seatPredict().cp.transN = seatPredict().cp.exactN = seatPredict().cp.exactMiss = seatPredict().cp.velMiss =
             seatPredict().cp.exactHeld = seatPredict().cp.contactN = 0;
@@ -1979,46 +1942,6 @@ bool ownSlide(bool& on, bool& airborne)
     on       = seatPredict().cp.slide.on;
     airborne = seatPredict().cp.slide.airborne;
     return true;
-}
-
-int waterClimbFrame(edict_t* ent, int hands)
-{
-    if (!ent || ent->free)
-    {
-        return 0;
-    }
-    // One move of the frame's hands (B9's one path: a remote client's moves run the same function each).
-    pmove::Input in;
-    in.grabs                     = hands & 3;
-    const progs::FieldOffsets& f = progs::fields();
-    for (int h = 0; h < 2; h++)
-    {
-        const glm::vec3 p = progs::fieldVec(ent, progs::handFields(h).pos);
-        const glm::vec3 v = progs::fieldVec(ent, h ? f.handvel : f.offhandvel);
-        for (int i = 0; i < 3; i++)
-        {
-            in.hands[h][i]   = p[i] - ent->v.origin[i];
-            in.handVel[h][i] = v[i];
-        }
-    }
-    pmove::Rules  r;
-    const eval_t* g = GetEdictFieldValueByName(ent, "gravity");
-    r.gravity       = (g && g->_float ? g->_float : 1.f) * sv_gravity.value;
-    r.maxsZ         = ent->v.maxs[2];
-    r.minsZ         = ent->v.mins[2];
-    r.waterClimb    = true;
-    r.climbHands    = hands & 3;
-    pushRules(r, climb::pushHands(ent));
-    EdictBody b{ent};
-    if (!pmove::waterClimbTry(b, in, r))
-    {
-        return 0;
-    }
-    if (!b.removed)
-    {
-        b.store();
-    }
-    return 1;
 }
 
 void grappleFrame(edict_t* ent, edict_t* hook, int hand, const float* at, float beyond, bool reeling, float shortest)
@@ -2070,7 +1993,6 @@ void beginFrame(int slot, edict_t* ent)
         progs::setFieldFloat(ent, progs::fields().vr_movejump, 0.f); // (QuakeC's jump until it does)
         progs::setFieldFloat(ent, progs::fields().vr_moveswim, 0.f);
         progs::setFieldFloat(ent, progs::fields().vr_movewaterjump, 0.f);
-        progs::setFieldFloat(ent, progs::fields().vr_movewaterclimb, 0.f);
     }
 }
 } // namespace qvr::predict
@@ -2252,11 +2174,6 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
     SV_CheckWater(ent); // (the frame's, for QuakeC and the water's effects; each move finds its own)
     r.jumpSpeed    = progs::fieldFloatOr(ent, progs::fields().vr_movejump, 0.f) != 0.f ? jumpSpeed : 0.f;
     r.waterJumpOut = progs::fieldFloatOr(ent, progs::fields().vr_movewaterjump, 0.f) != 0.f; // (PlayerPreThink's)
-    // (the hands' climb out, B8j part 3: PlayerPreThink's bit 0 on, bits 1-2 the empty hands)
-    const int wc = static_cast<int>(progs::fieldFloatOr(ent, progs::fields().vr_movewaterclimb, 0.f));
-    r.waterClimb = (wc & 1) != 0;
-    r.climbHands = r.waterClimb ? (wc >> 1) & 3 : 0;
-    qvr::predict::pushRules(r, r.waterClimb ? qvr::climb::pushHands(const_cast<edict_t*>(ent)) : 0); // (his replay: the take block's)
     pmove::Mantle mantle;
     const bool    mantling = climb::mantlePath(ent, mantle); // (B8h: the mantle's way, run by his moves)
     pmove::Hang   hang;
@@ -2354,7 +2271,6 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
         }
         s->credit -= in.dt;
         b.jumpedNow          = false;
-        b.climbedNow         = false;
         const za::U32 seqNow = netmove::serverLast(slot) - static_cast<za::U32>(s->n - 1 - k);
         traceLog.now         = traceLog.seq != 0 && seqNow == traceLog.seq;
         traceLog.side        = "sv";
@@ -2383,15 +2299,7 @@ extern "C" void VR_PredictPhysics(edict_t* ent)
                        b.velocity[2]);
         }
         traceLog.now = false;
-        if (b.climbedNow && vr_mp_watch.value != 0.f)
-        {
-            Con_Printf("mp_predict_wclimb: slot=%d s=%u z=%.2f vz=%.1f\n",
-                       slot,
-                       netmove::serverLast(slot) - (s->n - 1 - k),
-                       b.origin[2],
-                       b.velocity[2]);
-        }
-        int took = 0;
+        int took     = 0;
         if (takes && !b.removed)
         {
             b.store(); // (the take's search and its hold read his edict: where this move left him)
@@ -2670,9 +2578,7 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     const bool waterOwn = s.waterNext == sv.qcvm.time; // (after SV_Physics; else the next frame's start from the edict's)
     const int waterLevel = waterOwn ? s.waterLevel : static_cast<int>(ent->v.waterlevel);
     const int waterType  = waterOwn ? s.waterType : static_cast<int>(ent->v.watertype);
-    MSG_WriteByte(msg,
-                  (r.waterClimb ? 1 : 0) | (r.climbHands << 1) | (grappled ? 8 : 0) | ((waterLevel & 3) << 4) |
-                      (waterCode(waterType) << 6));
+    MSG_WriteByte(msg, (grappled ? 8 : 0) | ((waterLevel & 3) << 4) | (waterCode(waterType) << 6));
     MSG_WriteLong(msg, static_cast<int>(netmove::serverLast(slot)));
     for (const float* p : {ent->v.origin, ent->v.velocity, static_cast<const float*>(s.groundNormal)})
     {
@@ -2770,7 +2676,9 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
         MSG_WriteByte(msg, hb | (support ? 128 : 0));
         if (support)
         {
-            MSG_WriteByte(msg, (hang.grips[0].support ? 1 : 0) | (hang.grips[1].support ? 2 : 0));
+            MSG_WriteByte(msg,
+                          (hang.grips[0].support ? 1 : 0) | (hang.grips[1].support ? 2 : 0) |
+                              (hang.grips[0].closes ? 4 : 0) | (hang.grips[1].closes ? 8 : 0));
             MSG_WriteFloat(msg, hang.grips[0].pushZ);
             MSG_WriteFloat(msg, hang.grips[1].pushZ);
         }
@@ -2839,7 +2747,8 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
               take.maxsY,
               take.mantleTime,
               take.mantleHeight,
-              take.mantleSlope})
+              take.mantleSlope,
+              take.pushStrict})
         {
             MSG_WriteFloat(msg, f);
         }

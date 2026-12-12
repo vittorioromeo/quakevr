@@ -103,9 +103,9 @@ vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Com
 vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
 vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
 vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
+vr_flat_reload|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
 vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
-vr_menu_bullettime|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
+|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
 vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
 vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options > Weapons and Bullet Time > Screen Tap
 vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
@@ -192,8 +192,8 @@ vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Opti
 vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
 |0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
-vr_hud_mode|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
-vr_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
+vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
@@ -248,8 +248,8 @@ vr_death_menu_delay|0|Saves and Autosaves|Death Menu After|Options > Saves and A
 sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respawn
 |0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
 @page|0|Options - Display and Graphics||Options > Display and Graphics
-vr_gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
-vr_contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
+gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
+contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
 vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
 host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
@@ -264,14 +264,14 @@ v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
 r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
-vr_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
+vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
 vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
 vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
 vr_dynres_min|0|Options - Display and Graphics|Dynamic Lowest Scale|Options > Display and Graphics > Dynamic Lowest Scale
 vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Options > Display and Graphics > Dynamic Lowest in Fights
 vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
-vr_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
-vr_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
+vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
+vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
 vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
 vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
@@ -280,11 +280,11 @@ vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display a
 vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
 vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
 vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
-vr_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
+vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
 vr_taa_sharpen|0|Options - Display and Graphics|TAA Sharpening|Options > Display and Graphics > TAA Sharpening
 gl_texture_anisotropy|0|Options - Display and Graphics|Anisotropic Filtering|Options > Display and Graphics > Anisotropic Filtering
-vr_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
-vr_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
+vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
+vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
 vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display and Graphics > Bump Mapping
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
@@ -1699,7 +1699,10 @@ vr_roomscale_jump_threshold|1|Locomotion|Jump Threshold|Advanced Settings > Move
 vr_climb_min_height|1|Climbing|Lowest Ledge|Advanced Settings > Movement > Climbing > Lowest Ledge
 vr_climb_fling|1|Climbing|Ledge Fling|Advanced Settings > Movement > Climbing > Ledge Fling
 vr_climb_momentum|1|Climbing|Climbing Momentum|Advanced Settings > Movement > Climbing > Climbing Momentum
-vr_climb_push|1|Climbing|Push Up onto Ledges|Advanced Settings > Movement > Climbing > Push Up onto Ledges
+vr_climb_push|1|Climbing|Automatic Mantling|Advanced Settings > Movement > Climbing > Automatic Mantling
+vr_climb_push_weapons|1|Climbing|Only With Weapons|Advanced Settings > Movement > Climbing > Only With Weapons
+vr_climb_push_water|1|Climbing|Only in Water|Advanced Settings > Movement > Climbing > Only in Water
+vr_climb_push_strict|1|Climbing|Strictness|Advanced Settings > Movement > Climbing > Strictness
 vr_climb_blast_letgo|1|Climbing|Blasts Knock You Off|Advanced Settings > Movement > Climbing > Blasts Knock You Off
 vr_climb_leniency|1|Climbing|Grab Leniency|Advanced Settings > Movement > Climbing > Grab Leniency
 vr_climb_leniency_air|1|Climbing|Mid-Air Leniency|Advanced Settings > Movement > Climbing > Mid-Air Leniency
@@ -6615,12 +6618,21 @@ vr_climbfling_up|2|Tunables|Fling: Up Share|Advanced Settings > Debug > Tunables
 vr_climbfling_max_up|2|Tunables|Fling: Most Up|Advanced Settings > Debug > Tunables > Fling: Most Up
 vr_climbfling_max|2|Tunables|Fling: Most|Advanced Settings > Debug > Tunables > Fling: Most
 vr_climbpush_speed|2|Tunables|Push: Hand Speed Down|Advanced Settings > Debug > Tunables > Push: Hand Speed Down
+vr_climbpush_speed_max|2|Tunables|Push: Hand Speed Most|Advanced Settings > Debug > Tunables > Push: Hand Speed Most
+vr_climbpush_down|2|Tunables|Push: Straight Down Share|Advanced Settings > Debug > Tunables > Push: Straight Down Share
+vr_climbpush_palm|2|Tunables|Push: Palm Angle|Advanced Settings > Debug > Tunables > Push: Palm Angle
+vr_climbpush_weapon|2|Tunables|Push: Weapon Angle|Advanced Settings > Debug > Tunables > Push: Weapon Angle
+vr_climbpush_over|2|Tunables|Push: Over the Lip|Advanced Settings > Debug > Tunables > Push: Over the Lip
+vr_climbpush_depth|2|Tunables|Push: Ledge Depth|Advanced Settings > Debug > Tunables > Push: Ledge Depth
 vr_climbpush_low|2|Tunables|Push: Lowest Top|Advanced Settings > Debug > Tunables > Push: Lowest Top
 vr_climbpush_high|2|Tunables|Push: Highest Top|Advanced Settings > Debug > Tunables > Push: Highest Top
-vr_climbpush_reach|2|Tunables|Push: Reach|Advanced Settings > Debug > Tunables > Push: Reach
+vr_climbpush_reach|2|Tunables|Push: Weapon Reach|Advanced Settings > Debug > Tunables > Push: Weapon Reach
 vr_climbpush_lift|2|Tunables|Push: Lift Off|Advanced Settings > Debug > Tunables > Push: Lift Off
 vr_climbpush_items|2|Tunables|Push: What Hands May Hold|Advanced Settings > Debug > Tunables > Push: What Hands May Hold
-vr_climbpush_water_touch|2|Tunables|Push: Water Edge Touch|Advanced Settings > Debug > Tunables > Push: Water Edge Touch
+vr_climb_water_leniency|2|Tunables|Water: Extra Grab Reach|Advanced Settings > Debug > Tunables > Water: Extra Grab Reach
+vr_climb_water_min_height|2|Tunables|Water: Lowest Ledge|Advanced Settings > Debug > Tunables > Water: Lowest Ledge
+vr_climb_water_grab_time|2|Tunables|Water: Grab Window|Advanced Settings > Debug > Tunables > Water: Grab Window
+vr_climbpush_water_high|2|Tunables|Push: Water Edge Over Eyes|Advanced Settings > Debug > Tunables > Push: Water Edge Over Eyes
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -8105,7 +8117,10 @@ vr_trailer_log|2|Debug - Tests|Trailer Scene Log|Advanced Settings > Debug > Tes
 |2|Debug - Tests|A Large Crate on Its Side Ahead|Advanced Settings > Debug > Tests > A Large Crate on Its Side Ahead
 vr_climb_prop_mass|2|Debug - Tests|Props Hold Like the Level From|Advanced Settings > Debug > Tests > Props Hold Like the Level From
 vr_climb_momentum|2|Debug - Tests|Climbing Momentum|Advanced Settings > Debug > Tests > Climbing Momentum
-vr_climb_push|2|Debug - Tests|Push Up onto Ledges|Advanced Settings > Debug > Tests > Push Up onto Ledges
+vr_climb_push|2|Debug - Tests|Automatic Mantling|Advanced Settings > Debug > Tests > Automatic Mantling
+vr_climb_push_weapons|2|Debug - Tests|Only With Weapons|Advanced Settings > Debug > Tests > Only With Weapons
+vr_climb_push_water|2|Debug - Tests|Only in Water|Advanced Settings > Debug > Tests > Only in Water
+vr_climb_push_strict|2|Debug - Tests|Strictness|Advanced Settings > Debug > Tests > Strictness
 |2|Debug - Tests|Chest-High Ledge (Push Up)|Advanced Settings > Debug > Tests > Chest-High Ledge (Push Up)
 |2|Debug - Tests|Ledge Too High to Push|Advanced Settings > Debug > Tests > Ledge Too High to Push
 |2|Debug - Tests|Every Weapon Pickup Ahead|Advanced Settings > Debug > Tests > Every Weapon Pickup Ahead
@@ -8371,12 +8386,7 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
 @page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
-|2|Pose Line-up|Grunt|Advanced Settings > Debug > Pose Line-up > Grunt
-|2|Pose Line-up|Enforcer|Advanced Settings > Debug > Pose Line-up > Enforcer
-|2|Pose Line-up|Knight|Advanced Settings > Debug > Pose Line-up > Knight
-|2|Pose Line-up|Death Knight|Advanced Settings > Debug > Pose Line-up > Death Knight
-|2|Pose Line-up|Death Guard|Advanced Settings > Debug > Pose Line-up > Death Guard
-|2|Pose Line-up|Crossbow Knight|Advanced Settings > Debug > Pose Line-up > Crossbow Knight
+|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button

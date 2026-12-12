@@ -392,6 +392,26 @@
                   "Vanilla: the stick swims you where you look, as in Quake."),
         row(opt::vr_swim_stick_speed).vrOnly(),
         row(opt::vr_water_jump).vrOnly(),
+        // (vrmantle, his VR note 2026-12-12 17:25: the way out of the pool: pushing down on its edge)
+        row(opt::vr_climb_push).vrOnly(),
+        row(opt::vr_climb_push_weapons).vrOnly(),
+        row(opt::vr_climb_push_water).vrOnly(),
+    };
+}
+
+// vrtutorial's first climbing area (vrmantle, his VR note 2026-12-12 17:25: "a world UI panel for the mantling related
+// settings so that people can actually tweak them as they play around in the tutorial"): Automatic Mantling's four; a
+// flat screen: its own mantle's switch, reach and height.
+[[nodiscard]] za::Vector<Item> pageTutorialMantling()
+{
+    return {
+        row(opt::vr_climb_push).vrOnly(),
+        row(opt::vr_climb_push_weapons).vrOnly(),
+        row(opt::vr_climb_push_water).vrOnly(),
+        row(opt::vr_climb_push_strict).vrOnly(),
+        row(opt::vr_flat_mantle).flatOnly(),
+        row(opt::vr_flat_mantle_reach).flatOnly(),
+        row(opt::vr_flat_mantle_height).flatOnly(),
     };
 }
 
@@ -636,6 +656,9 @@
         row(opt::vr_climb_fling),
         row(opt::vr_climb_momentum),
         row(opt::vr_climb_push),
+        row(opt::vr_climb_push_weapons),
+        row(opt::vr_climb_push_water),
+        row(opt::vr_climb_push_strict),
         row(opt::vr_climb_blast_letgo),
         row(opt::vr_climb_leniency),
         row(opt::vr_climb_leniency_air),

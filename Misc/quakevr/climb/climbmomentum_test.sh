@@ -10,8 +10,7 @@
 #   pushmain  the same with the main hand (the shotgun) alone: on, it holds and mantles
 #   grip2     the push2 play with both grips pressed as the hands reach the top (off: the old climb's time to get over)
 #   high      vrmantle's 96-high block, the push2 play: on, no push (the top over the eyes: vr_climbpush_high)
-#   water     the start map's pool: swimming to its west edge, the main hand (the shotgun) pushed down on the edge's
-#             top, no grip: on, climbed out by hand; off, not
+# (vrmantle: Automatic Mantling's own cases, armed hands and the water's edge: vrmantle_test.sh.)
 # Prints each case's climb lines, "climbmomentum: PASS|FAIL ..." per check and "climbmomentum: N passed, M failed"; each game ends on
 # the play's own CM_DONE line.
 AGENT=${1:?agent}
@@ -22,7 +21,7 @@ W=C:/OHWorkspace/qvr-agents/$AGENT
 D=$W/scratch/climbmomentum
 mkdir -p "$D"
 python "$HERE/climbmomentum_plays.py" "$D"
-CASES=${*:-"fling_on fling_off push2_on push2_off pushmain_on grip2_off high_on water_on water_off"}
+CASES=${*:-"fling_on fling_off push2_on push2_off pushmain_on grip2_off high_on"}
 source "$HERE/../qvrtest.sh"
 num() { # num <log> <regex with one (group)>: the group's first match
   echo "$1" | sed -n "s/$2/\1/p" | head -1
@@ -32,14 +31,14 @@ for c in $CASES; do
   name=${c%_*}
   on=1
   [ "$sw" = off ] && on=0
-  set="vr_climb_momentum $on; vr_climb_push $on; vr_climb_debug 1"
+  # (vrmantle: its hands are empty: Only With Weapons off; the armed hands and the water are vrmantle_test.sh's)
+  set="vr_climb_momentum $on; vr_climb_push $on; vr_climb_push_weapons 0; vr_climb_debug 1"
   case $name in
     fling) S="map e1m1; wait15; god; notarget; $set; setpos 433 686 24 0 90 0; noclip; wait40; vr_mock_play $D/fling.txt" ;;
     push2) S="map vrmantle; wait15; god; notarget; $set; setpos 48 -18 24 0 90 0; noclip; wait40; vr_mock_play $D/push2.txt" ;;
     pushmain) S="map vrmantle; wait15; god; notarget; $set; setpos 48 -18 24 0 90 0; noclip; wait40; vr_mock_play $D/pushmain.txt" ;;
     grip2) S="map vrmantle; wait15; god; notarget; $set; setpos 48 -18 24 0 90 0; noclip; wait40; vr_mock_play $D/grip2.txt" ;;
     high) S="map vrmantle; wait15; god; notarget; $set; setpos 528 -18 24 0 90 0; noclip; wait40; vr_mock_play $D/push2.txt" ;;
-    water) S="map start; wait15; god; notarget; vr_water_jump 0; developer 1; $set; setpos 1313 1681 86 0 180 0; noclip; wait40; vr_mock_play $D/water.txt" ;;
     *) echo "unknown case $c"; continue ;;
   esac
   log=$(bash "$KIT/run.sh" "$AGENT" -Script "$S" -QuitOn CM_DONE -Timeout 240 -Filter "climb:|Player pos|waterjump|CM_DONE" 2>&1 |
@@ -68,12 +67,6 @@ for c in $CASES; do
       ;;
     high_on)
       check $(! echo "$log" | grep -q "hand pushes at" && [ "$done" -ge 1 ] && echo 1 || echo 0) "$c: a top over the eyes takes no push"
-      ;;
-    water_on)
-      check $(echo "$log" | grep -q "climbed out by hand" && echo 1 || echo 0) "$c: the hand pushed down on the pool's edge climbs out"
-      ;;
-    water_off)
-      check $(! echo "$log" | grep -q "climbed out by hand" && [ "$done" -ge 1 ] && echo 1 || echo 0) "$c: off, no grip, no climb out"
       ;;
   esac
 done

@@ -535,6 +535,7 @@ inline constexpr Page pages[] = {
     {"Keys: Hands and More", pageTutorialKeysHands, pageLocomotionSettings, LevelStandard},
     // vrtutorial's pool, firing range and darkness lesson (tutpanels): their buttons' settings and a few more.
     {"Swimming Style", pageTutorialSwimming, pageSwimSettings, LevelStandard},
+    {"Mantling", pageTutorialMantling, pageClimbing, LevelStandard}, // (vrmantle: the first climbing area's)
     {"Weapon Settings", pageTutorialWeapons, pageImmersionSettings, LevelStandard},
     {"Flashlight and Darkness", pageTutorialFlashlight, pageFlashlight, LevelStandard},
     // vrstart's settings pavilion's four panels (vr_menu_settings.inc; hutpanels): shown in the world only.
@@ -729,6 +730,7 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
          pageTutorialKeysMoving,
          pageTutorialKeysHands,
          pageTutorialSwimming,
+         pageTutorialMantling,
          pageTutorialWeapons,
          pageTutorialFlashlight,
          pageStartMoving,

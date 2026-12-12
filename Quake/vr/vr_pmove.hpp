@@ -74,12 +74,6 @@ struct Rules
     bool  waterDrag{false};    // QC WaterMove's drag runs in each move (its .vr_moveswim), not once a server frame
     bool  waterJumpOut{false}; // QC CheckWaterJump's jump out (WaterJumpTry along his facing) runs in each move
                                // (its .vr_movewaterjump: Quake's jump out, not the hands' climb out), not once a frame
-    bool waterClimb{false};    // the hands' climb out of the water (waterClimbTry: vr_water_jump 0) runs in each move
-                               // (its .vr_movewaterclimb), not once a frame
-    int   climbHands{0};       // ... the hands that may climb (empty: bit 0 the off hand, 1 the main), the frame's
-    int   pushHands{0};        // ... (climbmomentum, vr_climb_push) and those that may push down on the edge, no grip
-    float pushSpeed{0.3f};     // ... down at least this fast (m/s: vr_climbpush_speed)
-    float pushTouch{6.f};      // ... at most this far over the edge's top (vr_climbpush_water_touch)
     float minsZ{-24.f};        // his box's bottom under his origin (.mins_z: the climb's rise over the top)
     bool  crawl{false};        // lying down, crawling with his arms (VR_AfterCrawlMove: vr_prone_crawl, tracked hands)
     float crawlTop{0.f};       // ... the stick's crawl speed at most (sv_maxspeed, vr_prone_speed_scale, _stick_scale)
@@ -172,6 +166,10 @@ struct HangGrip
     // (in.tracked) rises `pushZ` over the top (where it was as it took hold, and vr_climbpush_lift)
     bool  support{false};
     float pushZ{0.f};
+    // (vrmantle) ... and its hand is empty: the grip closed on the top holds it by the grip from that move on (the
+    // frame's climb::gripHand does the same; a replay that kept it a push's let go as the hand rose, a round trip
+    // before the server's state said otherwise: REVIEW_NEXT_1212.md point 7)
+    bool closes{false};
     // The mantle's test (B8j): the ledge, the pull down, the last search that found no room.
     float out[2]{0.f, 0.f};                       // the ledge's way out from the face (level)
     float relAtGrabZ{0.f};                        // the hand's height relative to the body when it took hold
@@ -201,6 +199,10 @@ struct Hang
 };
 // The mantle's test (vr_climb.cpp, B8j): a hand that pulled down this far from where it took hold ...
 inline constexpr float mantlePull = 8.f;
+// ... (vrmantle) a push's hold in water this far: a swimmer at a low bank has its top at his waist, a hand pushed down
+// on it has little way left to go (as a remote client the shotgun's push got him out of 2 of the 5 pools: 5 to 7.6
+// units of push after the take in the others) ...
+inline constexpr float mantlePullPush = 3.f;
 // ... a search that found no room holds this long (the body and the hold still) ...
 inline constexpr float mantleRetry = 0.15f;
 // ... unless the body moved this far; the spots along the edge it tries (the depths a HangGrip carries), and the top
@@ -344,11 +346,6 @@ struct Body
     virtual void waterJumped(const float* /*movedir*/)
     {
     }
-    // ... by hand `hand` (waterClimbTry; 1 the main hand): the top under it `top` over his feet, rising at `rise` (the
-    // feel and the print: the server's QuakeC).
-    virtual void waterClimbed(int /*hand*/, float /*top*/, float /*rise*/)
-    {
-    }
     // The grapple's rope went taut (grappleStep), him going away from it at `speed` (QC VR_Grapple_Taut: the twang, the
     // jolt in hand `hand`: the server's QuakeC).
     virtual void grappleTaut(int /*hand*/, float /*speed*/)
@@ -389,15 +386,6 @@ void wallJump(Body& b, const Input& in, const Rules& r, bool onground, MoveNotes
 // SV_CheckWater's level (0-3) and type at the body's origin, as each move finds them (b.waterLevel, b.waterType: before
 // its gravity and walk).
 void checkWater(Body& b, const Rules& r);
-
-// Climbing out of the water by hand (vr_water_jump 0, climbing on; archive/ROUND21.md): a hand of r.climbHands gripping
-// (in.grabs) with ground right under it (a top that could be stood on), pulled down at waterClimbPull or faster
-// (in.handVel), lifts him as Quake's jump out would, over the edge towards that hand, high enough to clear that top;
-// the main hand tried first. True: lifted (FL_WATERJUMP, .movedir; the hooks waterJumped and waterClimbed told). Single
-// player's frame (QC CheckWaterJump's builtin vr_waterclimb, once) and a remote client's moves (each, on the server and
-// in his replay): one function.
-inline constexpr float waterClimbPull = 0.3f; // metres a second (QC's VR_WATERCLIMB_PULL)
-bool                   waterClimbTry(Body& b, const Input& in, const Rules& r);
 
 // The pieces (each as sv_user.c / sv_phys.c, the move's dt for host_frametime).
 int  clipVelocity(const float* in, const float* normal, float* out, float overbounce);

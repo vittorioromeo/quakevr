@@ -4536,44 +4536,22 @@ float WaterJumpTry (Ent self, glm::vec3 xDir)
 }
 
 // client.qc:1990
-float VR_WaterClimb_FreeHands (Ent self)
+// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
+// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
+float VR_WaterClimb_FreeHands (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterClimb_FreeHands);
-	float ternary, ternary_77500, t0;
-	// return (VR_Hand_Free(self, cVR_OffHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 1 : 0) |
-	t0 = qc::VR_Hand_Free (self, G->cVR_OffHand, 5.0f) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-		// (VR_Hand_Free(self, cVR_MainHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 2 : 0);
-	}
-	t0 = qc::VR_Hand_Free (self, G->TRUE_, 5.0f) != 0.0f;
-	if (QI (t0))
-	{
-		ternary_77500 = 2.0f;
-	}
-	else
-	{
-		ternary_77500 = 0.0f;
-	}
-	return (float)((int)ternary | (int)ternary_77500);
+	return 0.0f;
 }
 
 // client.qc:1997
-void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
+// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
+// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
+void VR_WaterClimb_Climbed (float, float, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterClimb_Climbed);
-	// dprint(sprintf("waterjump: climbed out by hand %g, the top %.1f above the feet, rising at %.0f\n", xHand, xTop, xRise));
-	bi::dprint (bi::sprintf (qstr::waterjump_climbed_out_by_hand_g, xHand, xTop, xRise));
-	// VRItemPickupHaptic(self);
-	qc::VRItemPickupHaptic (G->self);
-	// };
 }
 
 // client.qc:2006
@@ -4599,7 +4577,7 @@ void CheckWaterJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckWaterJump);
-	float grips, ternary, ternary_77501, t0, t3, t8;
+	float t0;
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// v_forward_z = 0;
@@ -4608,33 +4586,8 @@ void CheckWaterJump (Ent self)
 	t0 = qc::VR_WaterJumpByHand (self) != 0.0f;
 	if (QI (t0))
 	{
-		// if(!self.vr_movewaterclimb) // (a remote client's moves try it, each: MP_PLAN B8j part 3)
-		if (!QI (self->vr_movewaterclimb))
-		{
-			// float grips = (VR_HandGrabUtil_IsHandGrabbing(self, cVR_OffHand) ? 1 : 0) |
-			t8 = !(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_));
-			if ((((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * 0.0f) + t8) != 0.0f)
-			{
-				ternary = 1.0f;
-			}
-			else
-			{
-				ternary = 0.0f;
-				// (VR_HandGrabUtil_IsHandGrabbing(self, cVR_MainHand) ? 2 : 0);
-			}
-			t3 = !(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_));
-			if ((t3 + ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f)) != 0.0f)
-			{
-				ternary_77501 = 2.0f;
-			}
-			else
-			{
-				ternary_77501 = 0.0f;
-			}
-			grips = (float)((int)ternary | (int)ternary_77501);
-			// waterclimb(grips & VR_WaterClimb_FreeHands());
-			bi::waterclimb ((float)((int)grips & (int)qc::VR_WaterClimb_FreeHands (self)));
-		}
+		// (vrmantle, his VR note 2026-12-12: no scripted lift out by a hand's stroke; a stroke's own push, then a
+		// hold on the edge by the grip or Automatic Mantling: vr_climb.cpp)
 		// return;
 		return;
 	}
@@ -4835,26 +4788,6 @@ void PlayerPreThink ()
 	}
 	t0 = t0 && t1;
 	game::self ().set (&qfields::vr_movewaterjump, t0);
-	// self.vr_movewaterclimb = 0;
-	game::self ().set (&qfields::vr_movewaterclimb, 0.0f);
-	// if(self.vr_moveswim && VR_WaterJumpByHand() && (self.vr_movetakes & 1))
-	t0 = E (G->self)->vr_moveswim;
-	t1 = t0 != 0.0f;
-	if (QI (t1))
-	{
-		F (OFS_RETURN) = qc::VR_WaterJumpByHand (game::self ());
-	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		t1 = (float)((int)E (G->self)->vr_movetakes & (int)1.0f);
-	}
-	if (t0 && t1)
-	{
-		// self.vr_movewaterclimb = 1 + 2 * VR_WaterClimb_FreeHands();
-		t0 = 2.0f * qc::VR_WaterClimb_FreeHands (game::self ());
-		game::self ().set (&qfields::vr_movewaterclimb, 1.0f + t0);
-	}
 	// doWetsuit();
 	qc::doWetsuit (game::self ());
 	// if(self.waterlevel == 2)

@@ -6,7 +6,7 @@
 #   bash <kit>/run.sh <agent> -Timeout 900 -Script "exec vrtut2play.cfg" -Filter "<FILTER below>" > out.txt
 #   python Misc/quakevr/maps/vrtutorial_playtest.py check < out.txt                 # the gate table
 # (`script` prints the run line with the filter in full. The filter must keep the game's own lines the log checks read,
-# "pressed by", "walltorch:", "spawner"...: a filter of the positions alone fails every log gate, 31 of 52; `check`
+# "pressed by", "walltorch:", "spawner"...: a filter of the positions alone fails every log gate, 31 of 53; `check`
 # says so when the log has none of them.)
 #
 # The cfg's lines "echo PT <gate> <what>" mark each step; "viewpos" and "edict 1" (its health line) after them give the
@@ -254,6 +254,18 @@ def ledge_checks():
 
 def g3_jump_climb():
     mark("jump", "start")
+    # (vrmantle) the fence across the court (2432..2464), chest high (52) on the lessons' line: an empty hand grips its
+    # top and pulls down: mantled onto it (the shipped options: no weapon here, so no push of a hand), then off it
+    walk(2408, 704, 4, 150)
+    c("vr_mock_turn_to 0")
+    w(40)
+    grab("main", 2434, 696, 50)
+    pull("main", 50, 25)
+    w(40)
+    let_go("main")
+    c("vr_mock_hand main")
+    w(30)
+    pos("fence")
     walk(2490, 704, 12, 150)
     jump_to(2700, 704, 10)          # the 32 barrier at 2576
     pos("barrier1")
@@ -559,6 +571,15 @@ def g9_weapons():
                     loaded = 8
                 shoot_at(x, y - 2, LOW + z, 40 if k == 0 else 10)
                 loaded -= 1
+    # (vrmantle) The farthest target (709 units off and seen at an angle, 27 units wide to the gun) took one pellet a
+    # shot at its lower left corner, 2 of the 3 it needs after its three shots: the gate failed by the shots' spread
+    # in 5 runs of 8 (clean origin/next too: its run on the clock's seed). More shots at it (some aimed up and right a
+    # little) and at the two next farthest, the gun filled first.
+    load_shells((8 - loaded) // 2)
+    for i, off in ((7, 0), (7, 6), (7, 10), (7, 6), (5, 0), (5, 0), (6, 0), (6, 0)):
+        x, y, z = R8_TARGETS[i]
+        mark("weapons", "far%d" % i)
+        shoot_at(x + off, y - 2, LOW + z + off, 40)
     c("vr_reload_test 0", "impulse 125", "vr_reload_debug 0")
     c("vr_mock_hand_aim main off")
     w(60)
@@ -1131,6 +1152,7 @@ CHECKS = [
     ("locomotion", "walked room 1 and round the bending hall", lambda p: p[0] > 1150 and 640 < p[1] < 768),
     ("button", "the button opened the door", lambda p: p[0] > 1470),
     ("settings", "through the settings room to room 3", lambda p: p[0] > 2200),
+    ("fence", "gripped the chest-high fence's top and pulled: mantled over it", lambda p: p[0] > 2420 and (p[2] > 60 or p[0] > 2464)),
     ("barrier1", "jumped the 32 barrier", lambda p: p[0] > 2600),
     ("barrier2", "jumped the 40 barrier", lambda p: p[0] > 2810),
     ("ladder", "climbed the ladder onto the block", lambda p: p[2] > 150),

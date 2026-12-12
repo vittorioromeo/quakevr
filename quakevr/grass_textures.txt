@@ -1,4 +1,4 @@
-# grass_textures.txt: textures marked for the grass (Quake VR; Quake/vr/vr_grassmarks.cpp, docs/vr-port/ROUND26.md
+# grass_textures.txt: textures marked for the grass (Quake VR; Quake/vr/vr_grassmarks.cpp, docs/vr-port/archive/ROUND26.md
 # "grassgrout"). Written by the Texture Tweaks window (vr_texstudio) and vr_grass_mark; read at each map's start,
 # over the name rules. One line a texture:
 #   <texture> <grass | grout | never | auto> [band <0..1>] [low <0..1>] [density <times>] [height <times>]
@@ -37,6 +37,6 @@ qvr_floor never
 qvr_panel never
 ground1_2 grass density 0.30
 ground1_8 grout band 0.35
-azfloor1_1 grout band 0.34
+azfloor1_1 grout band 0.33
 wswamp2_1 grout band 0.25
 qd_dirtpath never

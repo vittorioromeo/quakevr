@@ -973,6 +973,7 @@ za::Vector<Item>               pageLightningWater();
 [[nodiscard]] za::Vector<Item> pageTutorialKeysMoving();
 [[nodiscard]] za::Vector<Item> pageTutorialKeysHands();
 [[nodiscard]] za::Vector<Item> pageTutorialSwimming();
+[[nodiscard]] za::Vector<Item> pageTutorialMantling();
 [[nodiscard]] za::Vector<Item> pageTutorialWeapons();
 [[nodiscard]] za::Vector<Item> pageTutorialFlashlight();
 [[nodiscard]] za::Vector<Item> pageVisorSettings();

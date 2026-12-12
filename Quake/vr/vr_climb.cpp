@@ -1415,12 +1415,13 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
            (grounded ? za::max(vr_climb_min_height.value, vr_climb_prop_min_height.value) : vr_climb_min_height.value);
 }
 
-// Mid-air: a walking player neither on the ground nor holding on (after a jump, falling; not swimming, not noclipping)
-// reaches vr_climb_leniency_air cm further (a ledge grabbed mid-jump: NOTES.md vrclimb_2026-10-01_00-32-39).
+// Mid-air: a walking player neither on the ground nor holding on (after a jump, falling; not noclipping) reaches
+// vr_climb_leniency_air cm further (a ledge grabbed mid-jump: NOTES.md vrclimb_2026-10-01_00-32-39); and afloat or
+// waist deep in water as in the air (vrmantle: takeTry's `looking`, the same rule).
 [[nodiscard]] bool midAir(const edict_t* ent, bool hanging)
 {
     return !hanging && static_cast<int>(ent->v.movetype) == MOVETYPE_WALK &&
-           !(static_cast<int>(ent->v.flags) & FL_ONGROUND) && ent->v.waterlevel < 2.f;
+           (!(static_cast<int>(ent->v.flags) & FL_ONGROUND) || ent->v.waterlevel >= 2.f);
 }
 
 [[nodiscard]] float leniencyUnits(bool airborne)
@@ -1443,20 +1444,21 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     float         propLow,
     bool&         lenient,
     bool&         tracked,
-    LenientStats* st)
+    LenientStats* st,
+    float         lower = 0.f) // (findHold's)
 {
     constexpr float   maxHeldOut = 64.f; // units: a controller's point further from the drawn hand is not believed
     const VrHandMove& m          = move.hands[h];
     tracked                      = false;
-    za::Optional<Ledge> drawn    = findHold(s, m.pos, m.throwVel, move.headPos, radius, propLow, lenient, st);
+    za::Optional<Ledge> drawn    = findHold(s, m.pos, m.throwVel, move.headPos, radius, propLow, lenient, st, lower);
     const float         heldOut  = glm::distance(m.tracked, m.pos);
     if ((drawn && !lenient) || heldOut < 0.25f || heldOut > maxHeldOut)
     {
         return drawn;
     }
-    bool                trackedLenient = false;
-    LenientStats        st2;
-    za::Optional<Ledge> own = findHold(s, m.tracked, m.throwVel, move.headPos, radius, propLow, trackedLenient, &st2);
+    bool         trackedLenient = false;
+    LenientStats st2;
+    za::Optional<Ledge> own = findHold(s, m.tracked, m.throwVel, move.headPos, radius, propLow, trackedLenient, &st2, lower);
     if (st)
     {
         st->points += st2.points;
@@ -1522,9 +1524,9 @@ struct Grip
 void supportTaken(Grip& g, bool push, float trackedZ)
 {
     g.support = push;
-    g.pushZ   = push ? za::min(trackedZ - g.ledge.top, za::max(0.f, vr_climbpush_reach.value)) +
-                           za::max(0.f, vr_climbpush_lift.value)
-                     : 0.f;
+    g.pushZ = push ? za::min(trackedZ - g.ledge.top, za::max(0.f, vr_climbpush_reach.value)) + // (a weapon's hand over it)
+                         za::max(0.f, vr_climbpush_lift.value)
+                   : 0.f;
     if (push)
     {
         g.owned = false;
@@ -1738,21 +1740,101 @@ Climber climbers[MAX_SCOREBOARD];
     return vr_climb_momentum.value != 0.f;
 }
 
-// Whether hand `h` of `ent` may push on a top by what it holds (vr_climbpush_items: 1 nothing, 2 a weapon, 4 anything
-// else). The headset's hands only (flat-screen play has its own mantle).
-[[nodiscard]] bool pushHand(edict_t* ent, int h)
+// (vrmantle, his VR note 2026-12-12) Automatic Mantling's Strictness (vr_climb_push_strict): one multiplier over every
+// condition of a push together (1: the tunables as they are; lower easier). The server's, sent with the take's rules.
+[[nodiscard]] float pushStrictness()
+{
+    return za::clamp(vr_climb_push_strict.value, 0.1f, 5.f);
+}
+
+// (vrmantle) In water, for Automatic Mantling (Only in Water, the higher edge a push takes there): waist deep or more,
+// or afloat with the feet in it (a swimmer at the surface bobs between the water levels 1 and 2).
+[[nodiscard]] bool pushInWater(int waterLevel, bool onGround)
+{
+    return waterLevel >= 2 || (waterLevel >= 1 && !onGround);
+}
+
+// (vrmantle) In water a grab reaches this much further than in mid-air (vr_climb_water_leniency cm): a swimmer cannot
+// step up to the bank, and a hand pulled down between him and the lip is after the lip (the pools' sweep: with the
+// mid-air reach alone a hand 4 units short of it found nothing).
+[[nodiscard]] float waterLeniencyUnits()
+{
+    return za::max(0.f, vr_climb_water_leniency.value) * 0.01f * units::metresToUnits();
+}
+
+// ... and a ledge's top need only be vr_climb_water_min_height over the feet of one afloat: how much under Lowest
+// Ledge that is (findHold's `lower`; takeTry's rule, for the searches that ask by the edict).
+[[nodiscard]] bool inWater(const edict_t* ent)
+{
+    return pushInWater(static_cast<int>(ent->v.waterlevel), (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0);
+}
+
+[[nodiscard]] float lowerAfloat(const edict_t* ent)
+{
+    return inWater(ent) && !(static_cast<int>(ent->v.flags) & FL_ONGROUND)
+               ? za::max(0.f, vr_climb_min_height.value - vr_climb_water_min_height.value)
+               : 0.f;
+}
+
+// The reach of `ent`'s grab now (Grab Leniency; further in mid-air, further still in water): takeTry's radius.
+[[nodiscard]] float reachUnits(const edict_t* ent, bool hanging)
+{
+    const bool loose = midAir(ent, hanging);
+    return leniencyUnits(loose) + (loose && inWater(ent) ? waterLeniencyUnits() : 0.f);
+}
+
+// Whether hand `h` of `ent` may keep pushing on a top by what it holds (vr_climbpush_items: 1 nothing, 2 a weapon, 4
+// anything else; Only With Weapons, vr_climb_push_weapons: a weapon alone). The headset's hands only (flat-screen play
+// has its own mantle).
+[[nodiscard]] bool pushKeeps(edict_t* ent, int h)
 {
     if (!pushOn() || hull::isFlat(ent))
     {
         return false;
     }
-    const int   items = static_cast<int>(vr_climbpush_items.value);
+    const int   items = static_cast<int>(vr_climbpush_items.value) & (vr_climb_push_weapons.value != 0.f ? 2 : 7);
     const char* busy  = handBusy(ent, nullptr, h);
     if (!busy)
     {
         return (items & 1) != 0;
     }
     return (items & (ZA_STRCMP(busy, "a weapon") == 0 || ZA_STRCMP(busy, "its weapon") == 0 ? 2 : 4)) != 0;
+}
+
+// How far (degrees) hand `h` of `ent` is turned off a push's pose: an empty hand's palm off straight down (the right
+// hand's palm faces its model's left, the mirrored off hand's its right: holdTurn), a hand holding something its line
+// (the weapon's) off level.
+[[nodiscard]] float pushAngleOff(edict_t* ent, int h)
+{
+    const int field = progs::handFields(h).rot;
+    if (field < 0)
+    {
+        return 0.f;
+    }
+    glm::vec3 f{0.f}, r{0.f}, u{0.f};
+    hands::angleVectors(progs::fieldVec(ent, field), f, r, u);
+    if (handBusy(ent, nullptr, h))
+    {
+        return glm::degrees(za::asin(za::clamp(za::abs(f.z), 0.f, 1.f)));
+    }
+    const float down = h == 1 ? r.z : -r.z; // (the palm's facing, the model's left, the off hand's mirrored: its share down)
+    return glm::degrees(za::acos(za::clamp(down, -1.f, 1.f)));
+}
+
+// Whether hand `h` of `ent` may take a push's hold now (Automatic Mantling, vr_climb_push): what it holds (pushKeeps),
+// Only in Water (vr_climb_push_water: pushInWater), its palm down or its weapon level (vr_climbpush_palm,
+// vr_climbpush_weapon over the Strictness). The frame's, with the take's rules (a remote client's moves and his replay
+// go by the state's).
+[[nodiscard]] bool pushHand(edict_t* ent, int h)
+{
+    if (!pushKeeps(ent, h) ||
+        (vr_climb_push_water.value != 0.f &&
+         !pushInWater(static_cast<int>(ent->v.waterlevel), (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0)))
+    {
+        return false;
+    }
+    const float most = (handBusy(ent, nullptr, h) ? vr_climbpush_weapon.value : vr_climbpush_palm.value) / pushStrictness();
+    return pushAngleOff(ent, h) <= most;
 }
 
 constexpr double noFreeHandHintEvery = 2.0; // (climbhands) seconds between two "no free hand" hints
@@ -2930,34 +3012,73 @@ struct TakeTry
     za::Optional<Ledge> ledge;
 };
 
+// (vrmantle) The highest top a push takes, over the eyes: swimming (pushInWater), vr_climbpush_water_high
+// further up (a pool's edge over a swimmer's head).
+[[nodiscard]] float pushHighest(bool swimming)
+{
+    return vr_climbpush_high.value + (swimming ? za::max(0.f, vr_climbpush_water_high.value) : 0.f);
+}
+
+// (vrmantle) How much further than a grip a pushing hand finds a top: a hand holding something, by its weapon's own
+// shape (vr_climbpush_reach over the Strictness); an empty hand, no further.
+[[nodiscard]] float pushReach(const climb::TakeRules& r, int h)
+{
+    return r.busy[h] ? za::max(0.f, vr_climbpush_reach.value) / r.pushStrict : 0.f;
+}
+
 // (climbmomentum, vr_climb_push) Whether hand `h` of `move` is coming down onto a top it may push on: not gripping, a
 // hand that may (r.pushHands), moving down at vr_climbpush_speed at least, the controller between
-// vr_climbpush_low under the eyes (and a touch more) and vr_climbpush_high over them; not swimming (the water's edge:
-// pmove's water climb).
+// vr_climbpush_low under the eyes (and a touch more) and vr_climbpush_high over them (pushHighest).
+// (vrmantle, his VR note 2026-12-12: "it has to be a very intentional sort of motion with the right angle and
+// everything") Stricter than a grip, every condition scaled by r.pushStrict: a push straight down (vr_climbpush_down of
+// the hand's speed), no strike (vr_climbpush_speed_max). A hand holding something never counts as pressed: in the hold
+// grip mode a weapon's hand always is. In water as out of it (the water's edge was pmove's scripted climb once).
 [[nodiscard]] bool pushComing(const climb::TakeRules& r, const VrMove& move, int h, bool pressed, bool swimming)
 {
-    if (pressed || swimming || !r.pushHands[h])
+    if (!r.pushHands[h] || (pressed && !r.busy[h]))
     {
         return false;
     }
     const VrHandMove& m     = move.hands[h];
     const float       eyes  = move.headPos.z;
-    const float       reach = za::max(0.f, vr_climbpush_reach.value); // (the hand or its weapon over the top or in it)
-    return m.vel.z <= -za::max(0.f, vr_climbpush_speed.value) &&
-           m.tracked.z <= eyes + vr_climbpush_high.value + reach && m.tracked.z >= eyes - vr_climbpush_low.value - reach;
+    const float       reach = pushReach(r, h);
+    const float       speed = glm::length(m.vel);
+    const float       most  = vr_climbpush_speed_max.value > 0.f ? vr_climbpush_speed_max.value / r.pushStrict : 1e9f;
+    const float       share = za::clamp(1.f - (1.f - vr_climbpush_down.value) / r.pushStrict, 0.f, 0.99f);
+    return m.vel.z <= -za::max(0.f, vr_climbpush_speed.value) * r.pushStrict && speed <= most &&
+           -m.vel.z >= share * speed && m.tracked.z <= eyes + pushHighest(swimming) + reach &&
+           m.tracked.z >= eyes - vr_climbpush_low.value - reach;
+}
+
+// How far the top of `ledge` goes in from its lip at the hold (ledges::Sample::depth); negative: not known.
+[[nodiscard]] float ledgeDepth(const Ledge& ledge)
+{
+    if (ledge.prop)
+    {
+        return ledge.propSample.depth;
+    }
+    if (!ledge.map || ledge.edge < 0 || static_cast<za::SizeT>(ledge.edge) >= ledge.map->edges.size())
+    {
+        return -1.f;
+    }
+    const ledges::Edge& e = ledge.map->edges[static_cast<za::SizeT>(ledge.edge)];
+    return ledge.map->sampleAt(e, za::clamp(ledge.t, 0.f, e.len)).depth;
 }
 
 // (climbmomentum) Whether `ledge`, found for hand `h` coming down, is one it pushes on: the controller over its top (in
-// from the hold, not in front of the face under the lip) and down at it or in it (or what it holds stopped on it: the
-// drawn hand held up out of the level, handpose's wall push), the top within the eyes' band.
-[[nodiscard]] bool pushesOn(const Ledge& ledge, const VrMove& move, int h)
+// from the hold by vr_climbpush_over, not in front of the face under the lip) and down at it or in it (or what it
+// holds stopped on it: the drawn hand held up out of the level, handpose's wall push), the top within the eyes' band.
+// (vrmantle) A real ledge only: no rope, no ladder volume's rung, its top vr_climbpush_depth deep at least (a rung, a
+// bar, a brush ladder's step and a thin trim are not).
+[[nodiscard]] bool pushesOn(const climb::TakeRules& r, const Ledge& ledge, const VrMove& move, int h, bool swimming)
 {
     const glm::vec3 own = move.hands[h].tracked;
     const float out = glm::dot(glm::vec2{own.x - ledge.hold.x, own.y - ledge.hold.y}, glm::vec2{ledge.out.x, ledge.out.y});
     const float eyes    = move.headPos.z;
     const bool  stopped = move.hands[h].pos.z - own.z >= 1.f; // (a weapon on the top: the hand held over it)
-    return !ledge.rope && out <= holdInset && (own.z <= ledge.top + 1.f || stopped) &&
-           eyes - ledge.top <= vr_climbpush_low.value && ledge.top - eyes <= vr_climbpush_high.value;
+    return !ledge.rope && !ledge.volume && ledgeDepth(ledge) >= vr_climbpush_depth.value &&
+           out <= -za::max(0.f, vr_climbpush_over.value) * r.pushStrict && (own.z <= ledge.top + 1.f || stopped) &&
+           eyes - ledge.top <= vr_climbpush_low.value && ledge.top - eyes <= pushHighest(swimming);
 }
 
 // The take of hand `h` of `move` (its places the body's at s.origin) over `dt`, on the rules `r` and the press memory
@@ -2989,12 +3110,24 @@ struct TakeTry
     const bool coming  = !active && !mantling && r.enabled && pushComing(r, move, h, pressed, swimming);
     t.edge             = pressed && !mem.pressedLast[h];
     mem.pressedLast[h] = pressed;
-    const bool inAir   = air && !otherActive; // (midAir's)
+    // (vrmantle, his VR note 2026-12-12 17:25: out of a pool "the player needs to pull themselves up") Afloat in water
+    // as in the air (midAir's): a grip held while the hand comes down to the pool's edge takes it as it comes (the
+    // scripted lift out that a gripping hand's stroke gave is gone), and it reaches as far as in the air (Grab
+    // Leniency's mid-air share: a swimmer bobs between waist deep, "in the air" to the take, and deeper, where the
+    // same hand at the same lip found nothing 3 units short of it; neither can he step closer to the bank).
+    const bool looking = (air || swimming) && !otherActive;
+    // Afloat, a bank's top need only be vr_climb_water_min_height over his feet (Lowest Ledge keeps a walker's hands
+    // off the steps at his feet; a swimmer steps onto nothing: the start map's pool, its bank level with the water,
+    // 27 over the feet of a swimmer at the surface, was never taken: the scripted lift alone got him out of it).
+    const float lower = swimming && !grounded ? za::max(0.f, r.minHeight - vr_climb_water_min_height.value) : 0.f;
     if (mem.missAge[h] >= 0.f)
     {
         mem.missAge[h] += dt;
     }
-    if (!pressed || t.edge || active || !inAir || mem.missAge[h] > r.airGrabTime)
+    // (In water at any depth: a swimmer at the surface bobs between waist deep and less, "in the air" to the take; by
+    // `air` first, the start map's pool gave single player the jump's 0.3 s and a remote client's same play 1.5 s.)
+    const float window = swimming ? za::max(r.airGrabTime, vr_climb_water_grab_time.value) : r.airGrabTime;
+    if (!pressed || t.edge || active || !looking || mem.missAge[h] > window)
     {
         mem.missAge[h] = -1.f;
     }
@@ -3011,17 +3144,29 @@ struct TakeTry
         {
             return t;
         }
-        bool                lenient = false, fromController = false;
-        const float         propLow = s.feet + r.minHeight;
-        za::Optional<Ledge> found   = gripHold(s,
-                                               move,
-                                               h,
-                                               r.leniency + za::max(0.f, vr_climbpush_reach.value),
-                                               propLow,
-                                               lenient,
-                                               fromController,
-                                               &t.st);
-        if (found && pushesOn(*found, move, h))
+        bool        lenient = false, fromController = false;
+        const float propLow = s.feet + r.minHeight - lower;
+        // (vrmantle: an empty hand never reaches further than a grip, less with a Strictness over 1)
+        const float         radius = r.leniency * za::min(1.f, 1.f / r.pushStrict) + pushReach(r, h);
+        za::Optional<Ledge> found  = gripHold(s, move, h, radius, propLow, lenient, fromController, &t.st, lower);
+        if (vr_climb_debug.value >= 2.f)
+        {
+            const glm::vec3 own = move.hands[h].tracked;
+            Con_Printf("climbpush: %s hand down at %.2f m/s, radius %.1f: %s\n",
+                       handName(h),
+                       -move.hands[h].vel.z,
+                       radius,
+                       !found ? "no top found"
+                              : va("top %.1f (%.1f under the eyes, %.1f deep%s), the hand %.1f over it, %.1f in from the hold",
+                                   found->top,
+                                   move.headPos.z - found->top,
+                                   ledgeDepth(*found),
+                                   found->rope || found->volume ? ", a rope or a ladder" : "",
+                                   own.z - found->top,
+                                   -glm::dot(glm::vec2{own.x - found->hold.x, own.y - found->hold.y},
+                                             glm::vec2{found->out.x, found->out.y})));
+        }
+        if (found && pushesOn(r, *found, move, h, swimming))
         {
             t.what    = Take::found;
             t.push    = true;
@@ -3049,14 +3194,14 @@ struct TakeTry
         t.what         = Take::tired;
         return t;
     }
-    const float radius = inAir ? r.leniencyAir : r.leniency;
+    const float radius = looking ? r.leniencyAir + (swimming ? waterLeniencyUnits() : 0.f) : r.leniency;
     if (s.player && (t.ledge = ropeHold(s, move, h, radius, s.feet + r.minHeight)))
     {
         t.what = Take::found; // (a rope in the hand comes before a ledge; the server's own: the replay has no ropes)
         return t;
     }
-    const float propLow = s.feet + (grounded && !hanging ? za::max(r.minHeight, r.propMinHeight) : r.minHeight); // (propLowest's)
-    t.ledge = gripHold(s, move, h, radius, propLow, t.lenient, t.tracked, &t.st);
+    const float propLow = s.feet + (grounded && !hanging ? za::max(r.minHeight, r.propMinHeight) : r.minHeight - lower); // (propLowest's)
+    t.ledge = gripHold(s, move, h, radius, propLow, t.lenient, t.tracked, &t.st, lower);
     if (!t.ledge)
     {
         if (t.edge)
@@ -3105,7 +3250,18 @@ struct TakeTry
     for (int h = 0; h < 2; h++)
     {
         r.pushHands[h] = pushHand(ent, h); // (climbmomentum)
+        if (vr_climb_debug.value >= 3.f && pushOn())
+        {
+            // (vrmantle: why a hand takes no push, each frame: Automatic Mantling's options, its palm's or weapon's angle)
+            Con_Printf("climbpush: %s hand %s push: %s, %.0f degrees off its pose, water level %.0f\n",
+                       handName(h),
+                       r.pushHands[h] ? "may" : "may not",
+                       handBusy(ent, nullptr, h) ? handBusy(ent, nullptr, h) : "empty",
+                       pushAngleOff(ent, h),
+                       ent->v.waterlevel);
+        }
     }
+    r.pushStrict = pushStrictness();
     return r;
 }
 
@@ -3202,7 +3358,7 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
         g.owned   = true;
     }
     // (climbmomentum) A push's hold: held while the hand stays down on the top (and may push: what it holds, the switch).
-    const bool supportKept = g.active && g.support && move && pushHand(ent, h) &&
+    const bool supportKept = g.active && g.support && move && pushKeeps(ent, h) &&
                              move->hands[h].tracked.z <= topNow(g) + g.pushZ;
     if (g.active && (g.support ? !supportKept : (!pressed || !handEmpty(ent, move, h))))
     {
@@ -3244,7 +3400,8 @@ void gripHand(edict_t* ent, Climber& c, const VrMove* move, bool enabled, double
                                     c.phase == Phase::Mantling,
                                     air,
                                     (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0,
-                                    ent->v.waterlevel >= 2.f);
+                                    pushInWater(static_cast<int>(ent->v.waterlevel),
+                                                (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0));
     (void)takeDone(ent, c, *move, h, t, time, traces0, t0);
 }
 
@@ -6306,9 +6463,11 @@ bool qvr::climb::tryHold(edict_t* ent, const glm::vec3& hand, bool lenient, TryH
                                                   hand,
                                                   glm::vec3{0.f},
                                                   head,
-                                                  lenient ? leniencyUnits(midAir(ent, hanging)) : 0.f,
-                                                  propLowest(ent, hanging),
-                                                  wasLoose);
+                                                  lenient ? reachUnits(ent, hanging) : 0.f,
+                                                  propLowest(ent, hanging) - lowerAfloat(ent),
+                                                  wasLoose,
+                                                  nullptr,
+                                                  lowerAfloat(ent));
     if (!l)
     {
         return false;
@@ -6427,10 +6586,11 @@ void try_f()
                                             hand,
                                             vel,
                                             head,
-                                            leniencyUnits(airborne),
-                                            propLowest(ent, climber && climber->hanging()),
+                                            reachUnits(ent, climber && climber->hanging()),
+                                            propLowest(ent, climber && climber->hanging()) - lowerAfloat(ent),
                                             lenient,
-                                            &st);
+                                            &st,
+                                            lowerAfloat(ent));
     const double              ms = (Sys_DoubleTime() - t0) * 1000.0;
     if (l)
     {
@@ -6461,7 +6621,10 @@ void try_f()
                    hand.z,
                    handName(h),
                    vr_climb_leniency.value,
-                   airborne ? va(", mid-air +%.1f", vr_climb_leniency_air.value) : "");
+                   !airborne ? ""
+                   : inWater(ent)
+                       ? va(", mid-air +%.1f, in water +%.1f", vr_climb_leniency_air.value, vr_climb_water_leniency.value)
+                       : va(", mid-air +%.1f", vr_climb_leniency_air.value));
     }
     Con_Printf(
         "; %d points, %d holds seen, turned down: %d low, %d below, %d far, %d behind, %d through a wall, %d covered, "
@@ -7166,6 +7329,12 @@ bool qvr::climb::hangPath(edict_t* ent, pmove::Hang& h)
         return false;
     }
     h = hangState(ent, *c);
+    // (vrmantle: a push's hold an empty hand may close on, as gripHand does at the frame: pmove::HangGrip::closes)
+    const VrMove* move = server::clientMove(ent);
+    for (int k = 0; k < 2; k++)
+    {
+        h.grips[k].closes = c->grips[k].support && handEmpty(ent, move, k);
+    }
     return true;
 }
 
@@ -7259,11 +7428,6 @@ bool qvr::climb::ropeLetGoPass(edict_t* ent, int rope)
            qcvm->time - c->ropeLeftAt < za::clamp(vr_rope_letgo_pass.value, 0.f, 3.f);
 }
 
-int qvr::climb::pushHands(edict_t* ent)
-{
-    return (pushHand(ent, 0) ? 1 : 0) | (pushHand(ent, 1) ? 2 : 0);
-}
-
 bool qvr::climb::takesInMoves(edict_t* ent)
 {
     const Climber* c = climberOf(ent);
@@ -7314,7 +7478,7 @@ int qvr::climb::moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove
                                             blocked,
                                             air,
                                             (b.flags & FL_ONGROUND) != 0,
-                                            b.waterLevel >= 2);
+                                            pushInWater(b.waterLevel, (b.flags & FL_ONGROUND) != 0));
         if (t.what == Take::found && c.grips[1 - h].active != otherActive)
         {
             continue; // (the other hand let go in a move, its climber's grip not yet: a rare re-press, the next frame's)
@@ -7368,7 +7532,7 @@ void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const p
                                             b.mantle.on,
                                             air,
                                             (b.flags & FL_ONGROUND) != 0,
-                                            b.waterLevel >= 2);
+                                            pushInWater(b.waterLevel, (b.flags & FL_ONGROUND) != 0));
         if (t.what != Take::found)
         {
             continue;
@@ -8448,6 +8612,11 @@ bool qvr::climb::gripHold(edict_t* ent, int hand, glm::vec3& at)
 bool qvr::climb::holding(int hand)
 {
     return hand >= 0 && hand <= 1 && (cl.stats[protocol::STAT_QVR_CLIMB] & (1 << hand)) != 0;
+}
+
+bool qvr::climb::pushHolding(int hand)
+{
+    return holding(hand) && ((cl.stats[protocol::STAT_QVR_CLIMB] >> (2 + 6 * hand)) & supportSerialBit) != 0;
 }
 
 bool qvr::climb::heldAt(int hand, glm::vec3& at, glm::vec3& out)

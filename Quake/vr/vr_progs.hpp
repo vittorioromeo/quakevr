@@ -119,7 +119,6 @@ struct Bindings
     func_t Stamina_Left{0};
     func_t Stamina_On{0}; // (staminaOn, staminaEffort: VR_Stamina_On, VR_Stamina_Effort)
     func_t Stamina_Effort{0};
-    func_t WaterClimb_Climbed{0}; // a player climbed out of the water by hand (QC VR_WaterClimb_Climbed: the feel, the print)
     func_t Grapple_Taut{0};     // a grapple's rope went taut holding a player (QC VR_Grapple_Taut: the twang, the jolt)
     func_t Button_Handtouch{0}; // a wall button a hand presses (QC button_handtouch: func_button without health)
     func_t Button_Pressable{0}; // whether a button may be pressed now (QC VR_Button_Pressable: at rest, enabled)
@@ -531,8 +530,6 @@ inline bool callQc(func_t fn, float a = 0.f, float b = 0.f, float c = 0.f)
 // back from now, the tiring breath as it goes low; `what` names it in the trace): the share of the cost paid, 0..1 (1
 // without the QC's). The caller's self, parameters and return are kept.
 float staminaEffort(edict_t* p, float cost, const char* what);
-// `p` climbed out of the water by hand `hand` (pmove::waterClimbTry): QC VR_WaterClimb_Climbed(hand, top, rise), self `p`.
-void waterClimbed(edict_t* p, int hand, float top, float rise);
 // `p` held by hook `h`'s rope, gone taut as he went away from it at `speed` (pmove::grappleStep): QC
 // VR_Grapple_Taut(h, hand, speed), self `p`.
 void grappleTaut(edict_t* p, edict_t* h, int hand, float speed);
