@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "340aaf4f6e81c31e")
+#pragma detect_mismatch("qvr_tunables_table", "22df4fec0dee9a25")
 #endif
 
 namespace qvr
@@ -63,8 +63,9 @@ inline constexpr Tunable vr_foegrab_raggrab_topple{"vr_foegrab_raggrab_topple", 
 inline constexpr Tunable vr_foegrab_raggrab_quick{"vr_foegrab_raggrab_quick", "0.25", tunableValue("0.25")};
 inline constexpr Tunable vr_foegrab_raggrab_push{"vr_foegrab_raggrab_push", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_foegrab_raggrab_free{"vr_foegrab_raggrab_free", "4", tunableValue("4")};
+inline constexpr Tunable vr_foegrab_slip_lean{"vr_foegrab_slip_lean", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3738]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3739]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_foegrab_drag_speed = tunables[1296];
 inline constexpr Tunable& vr_foegrab_strength_small = tunables[1297];
 inline constexpr Tunable& vr_foegrab_strength_medium = tunables[1298];
@@ -114,6 +115,7 @@ inline constexpr Tunable& vr_foegrab_raggrab_topple = tunables[1341];
 inline constexpr Tunable& vr_foegrab_raggrab_quick = tunables[1342];
 inline constexpr Tunable& vr_foegrab_raggrab_push = tunables[1343];
 inline constexpr Tunable& vr_foegrab_raggrab_free = tunables[1344];
+inline constexpr Tunable& vr_foegrab_slip_lean = tunables[1345];
 #endif
 
 } // namespace qvr

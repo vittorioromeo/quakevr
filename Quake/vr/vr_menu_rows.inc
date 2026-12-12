@@ -1268,6 +1268,34 @@ QVR_SLIDER(vr_foegrab_break,
            ext(5.f, 200.f),
            "Your hand this far from the spot it holds (the enemy ran, or you moved away) lets go: after a quarter "
            "of a second there, or at once at twice this.")
+QVR_SLIDER(vr_foegrab_slip,
+           "Held Body Slips Beyond",
+           10.f,
+           80.f,
+           1.f,
+           "%.0f cm",
+           ext(5.f, 300.f),
+           "An enemy you hold as a ragdoll (by a limb, thrown, lifted, dragged) slips out of a hand that is this far "
+           "from the limb it holds for longer than Slip Grace: it resisted and you pulled or ran away. One that "
+           "follows your hand (down and dragged, or led on its feet) stays held however fast you move. Slipped "
+           "off standing, it catches itself and fights on; leaning far over, it falls.")
+QVR_SLIDER(vr_foegrab_slip_far,
+           "Slips At Once Beyond",
+           20.f,
+           200.f,
+           5.f,
+           "%.0f cm",
+           ext(5.f, 500.f),
+           "A hand this far from the limb it holds lets go at once, no grace.")
+QVR_SLIDER(vr_foegrab_slip_time,
+           "Slip Grace",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f s",
+           ext(0.f, 5.f),
+           "How long the hand may be past Held Body Slips Beyond before it slips: a sharp yank's limb catches up "
+           "with your hand within this.")
 QVR_CYCLE_BYNAME(vr_foegrab_by_mass,
                  "Hold By",
                  "Size Class: the three holds below, by kind of enemy. Mass: from the enemy's mass, full at Light and "

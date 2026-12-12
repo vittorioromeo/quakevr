@@ -904,6 +904,7 @@ bool holdSoft(edict_t* ent, edict_t* player, int hand, float reach, float force,
     g.force = za::max(force, 0.f);
     g.hertz = za::max(hertz, 0.1f);
     g.stuck = za::max(stuck, 1.f);
+    g.slips = true;
     beginGrab(g, gs, player, hand, part);
     if (vr_debug_ragdoll.value)
     {
@@ -2384,6 +2385,41 @@ void syncRagdollGrabs(float dt)
             {
                 moved->active.stagger.ledGive = za::max(vr_embed_move_give.value * za::max(vr_embed_hold_strength.value, 0.f),
                                                         0.01f);
+            }
+        }
+        else if (g.slips)
+        {
+            // A hold that slips (foelimbs s1; his note 2026-12-12 23:43: "metres away, my hand is still applying force
+            // to the grunt"): the gap between the drawn hand and the point it holds, each hand its own. Past
+            // vr_foegrab_slip for vr_foegrab_slip_time (a sharp yank's limb comes back within that), or past
+            // vr_foegrab_slip_far at once: let go of. One that follows (down and dragged, led on its feet) stays under
+            // the gap however fast he moves.
+            const float gap  = glm::distance(held, at);
+            const float slip = za::max(vr_foegrab_slip.value, 1.f) * 0.01f * world->m2u;
+            const float far  = za::max(vr_foegrab_slip_far.value * 0.01f * world->m2u, slip);
+            g.farSince       = gap <= slip ? -1.0 : g.farSince < 0.0 ? qcvm->time : g.farSince;
+            if (gap > far || (g.farSince >= 0.0 && qcvm->time - g.farSince >= za::max(vr_foegrab_slip_time.value, 0.f)))
+            {
+                if (vr_debug_ragdoll.value || vr_knockdown_debug.value)
+                {
+                    Con_Printf(
+                        "ragdoll: %d part %d slips out of hand %d: %.0f cm off it%s (slips past %.0f cm for %.2f s, "
+                        "at once past %.0f)\n",
+                        g.num,
+                        g.part,
+                        g.hand,
+                        gap / world->m2u * 100.f,
+                        gap > far ? ", at once" : "",
+                        slip / world->m2u * 100.f,
+                        za::max(vr_foegrab_slip_time.value, 0.f),
+                        far / world->m2u * 100.f);
+                }
+                if (RagdollBodies* slipped = ragdollOf(g.num))
+                {
+                    slipped->slipAt = qcvm->time;
+                }
+                endGrab(i);
+                continue;
             }
         }
         else if (glm::distance(held, at) > (g.tug ? tugGo : g.stuck > 0.f ? g.stuck : grabStuck))
