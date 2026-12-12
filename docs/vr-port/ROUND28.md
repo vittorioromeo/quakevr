@@ -6918,3 +6918,9 @@ After the coordinator's list on 053c2d8d52. The first pass is the section "vrman
 - **Older suites after the changes** (the default hold grip mode): vrmantle_test 36/0, climbmomentum 8/0,
   flush_mantle 2/0, prop_climb 16 PASS, rope_climb 37/0 (six runs), slopes 8 PASS, ghost_climb 4/0, geomodledge 5/0,
   swimpouch 3/0, worldui_panels 33/0, mp_climb 14/0.
+- **Targeted baseline after the merge** (`run_baseline.py --groups suite,agrunt,console,scripts --targeted`): 203
+  cases, 199 pass. agrunt_78 (a directional parry) fails the same on clean origin/next 44ecc10c81 (47/1); agrunt_71
+  and agrunt_276 are BACKLOG's flaky ones (276 passed alone); agrunt_21 passed alone. After the merge: vrmantle_test
+  36/0, climbmomentum 8/0, flush_mantle 2/0, the pools' sweep 25/0, `predictclimb` 29/1 (the hang's rise, above),
+  `--part poolsweep` 30/0, `--part pushgrip` 18/0, the tutorial's playtest 52 of 53, worldui_panels 33/0, the menu
+  paths current and 0 missing, relcheck passed.
