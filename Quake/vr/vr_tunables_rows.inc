@@ -64,7 +64,6 @@ QVR_TUNABLE_SLIDER(vr_foveated_inner, "Foveated Inner", 0.0f, 1.0f, 0.1f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_foveated_outer, "Foveated Outer", 0.0f, 1.0f, 0.1f, "%.1f", 0.0f, 5.0f, "... 2x2 up to this many degrees, 4x4 beyond (0: the preset's: 60, 50, 40)")
 QVR_TUNABLE_SLIDER(vr_shadow_precision, "Shadow Precision", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 10.0f, "texels per unit of a light's radius, close by")
 QVR_TUNABLE_SLIDER(vr_extmaps_green, "Extmaps Green", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "... their normal maps' green: 0 turned to ours where their heights (alpha) say it runs the other way (Quetoo's does), 1 as it is, 2 turned (next map)")
-QVR_TUNABLE_SLIDER(vr_mirror_unfocused_hz, "Mirror Unfocused Hz", 0.0f, 8.0f, 0.5f, "%.1f", 0.0f, 40.0f, "")
 
 QVR_TUNABLE_GROUP("HUD and Menus > Doom on the Wrist Gadget")
 QVR_TUNABLE_SLIDER(vr_touch_depth, "Touch Depth", 0.0f, 8.0f, 0.5f, "%.1f", 0.0f, 40.0f, "... or this far through it")

@@ -5661,6 +5661,191 @@ traces: `review/mixstall/`.
   asleep in Home, the boundary untouched. Parked: `/data/local/tmp/mixstall_parked2`; PC: `F:/QVR-Work/mixstall`
   (P.apk, R.apk, backup2, data_backup2).
 
+## mixworkers: 5 pool workers beside the mix's own thread measured on the Quest -- 2 workers stay (branch agent/mixworkers, 2026-12-12)
+
+Headset A/B only; no code changed. Scripts and logs' tables: `review/mixworkers/`.
+
+- **The question.** mixstall's first pass blamed the pool's 5 workers on the Quest's 3 CPUs for the blast's stall, but
+  only with the mix on the pool. With the mix on its own thread (nice -16), does going back to 5 workers (nice -4)
+  bring the hole sooner at no cost?
+- **How.** One release APK of e54fb7e0d7 (next with grassblast in: the first Quest numbers of it), three scenes:
+  T2 = as it is (fitCpus: 2 workers), T5 = `vr_jobs_threads 5` (5 workers from the start, fitCpus not acting), T3 =
+  `vr_jobs_threads 3`. 6 launches each, interleaved over two sessions (T2 T5 T3 T3 T5 T2 T2 T5 T3, then T3 T5 T2 T2 T5
+  T3 T3 T5 T2). Each launch: vrstart's first grenade (the session's first crater), vrstart's first rocket, vrstart's
+  first grenade again on the map loaded again (the first-use check), e1m1's first grenade, then 360 frames of
+  ordinary play (walking, no carve) on e1m1 and on vrstart. Median / max over the 6 launches of each launch's worst, ms:
+
+  | block | measure | T2: 2 workers | T5: 5 workers | T3: 3 workers |
+  |---|---|---|---|---|
+  | vrstart, first grenade | worst join | 0.02 / 0.12 | 0.01 / 0.03 | 0.01 / 0.97 |
+  | | worst mix | 4.17 / 6.27 | 3.87 / 6.73 | 5.33 / 6.21 |
+  | | `sound` max | 0.84 / 0.97 | 0.77 / 0.92 | 0.72 / 1.01 |
+  | | hole after | 432 / 486 | 435 / 465 | 444 / 500 |
+  | | frame period worst | 28.98 / 34.42 | 31.03 / 41.60 | 28.47 / 35.15 |
+  | | main-thread frame CPU worst | 21.41 / 25.91 | 23.28 / 38.93 | 20.12 / 25.91 |
+  | vrstart, first rocket | worst join | 0.06 / 0.13 | 0.01 / 0.03 | 0.01 / 0.28 |
+  | | worst mix | 2.65 / 4.26 | 3.48 / 7.74 | 3.38 / 3.77 |
+  | | `sound` max | 0.43 / 0.72 | 0.40 / 0.45 | 0.40 / 0.66 |
+  | | hole after | 223 / 229 | 218 / 236 | 211 / 233 |
+  | | frame period worst | 24.68 / 28.79 | 27.89 / 37.27 | 27.59 / 29.78 |
+  | | main-thread frame CPU worst | 12.13 / 12.42 | 12.47 / 14.63 | 12.18 / 12.73 |
+  | vrstart, first grenade again | worst join | 0.01 / 0.03 | 0.03 / 0.61 | 0.02 / 0.03 |
+  | | worst mix | 3.99 / 5.77 | 3.79 / 5.79 | 3.67 / 7.65 |
+  | | `sound` max | 0.79 / 0.87 | 0.76 / 1.00 | 0.71 / 0.95 |
+  | | hole after | 438 / 477 | 422 / 469 | 379 / 446 |
+  | | frame period worst | 26.86 / 32.86 | 27.95 / 34.00 | 27.78 / 30.44 |
+  | | main-thread frame CPU worst | 19.07 / 21.88 | 18.93 / 23.77 | 19.84 / 21.91 |
+  | e1m1, first grenade | worst join | 0.02 / 0.04 | 0.01 / 2.38 | 0.01 / 0.08 |
+  | | worst mix | 2.40 / 2.78 | 2.56 / 5.75 | 2.38 / 2.88 |
+  | | `sound` max | 2.07 / 2.21 | 2.54 / 8.56 | 2.17 / 2.35 |
+  | | hole after | 123 / 144 | 117 / 141 | 122 / 134 |
+  | | frame period worst | 19.49 / 30.56 | 20.40 / 27.84 | 21.07 / 23.24 |
+  | | main-thread frame CPU worst | 10.04 / 11.51 | 11.45 / 12.86 | 9.73 / 10.35 |
+
+  Underruns: 0 in every block of all 18 launches.
+- **Ordinary play, no carve** (the profile's report over the 360 frames; median / max over the 6 launches):
+
+  | block | measure | T2 | T5 | T3 |
+  |---|---|---|---|---|
+  | e1m1 | ms between frames | 13.88 / 13.88 | 13.88 / 13.89 | 13.88 / 13.89 |
+  | | worst frame | 18.49 / 19.40 | 17.95 / 20.74 | 18.36 / 19.23 |
+  | | refreshes missed | 3 / 4 | 1 / 8 | 1 / 3 |
+  | | main thread's work a frame (frame - waiting) | 6.66 / 6.89 | 6.79 / 6.87 | 6.75 / 7.02 |
+  | | worst join | 0.02 / 0.06 | 0.06 / 0.34 | 0.02 / 0.07 |
+  | vrstart | ms between frames | 13.89 / 13.89 | 13.89 / 13.91 | 13.89 / 13.89 |
+  | | worst frame | 17.24 / 19.58 | 18.16 / 19.65 | 18.05 / 19.29 |
+  | | refreshes missed | 0 / 3 | 2 / 4 | 0 / 2 |
+  | | main thread's work a frame | 7.99 / 8.03 | 8.12 / 8.29 | 7.97 / 8.07 |
+  | | worst join | 0.01 / 0.07 | 0.06 / 2.33 | 0.04 / 1.10 |
+
+  No hitch (a frame over 1.5 budgets) in any play block of any variant.
+- **The rule, applied to T5.** Join under 1.5 ms median: yes (0.01-0.06), but with a tail the 2 workers do not have
+  (2.38 ms in an e1m1 blast, 2.33 ms in ordinary play; T2's largest of all 36 blocks: 0.13). Underruns 0: yes. The
+  hole sooner than T2 beyond the spread: **no** (435 / 218 / 422 / 117 against 432 / 223 / 438 / 123 ms: 3-16 ms apart
+  where one variant's own median and max are 6-54 ms apart). Frame period and CPU no worse beyond the spread: **no** (worst
+  frame period's median 31.0 against 29.0 and 27.9 against 24.7 ms on vrstart, its max 41.6 against 34.4 and 37.3
+  against 28.8; main-thread frame CPU's max 38.9 against 25.9 ms; e1m1's `sound` max 8.56 against 2.21). **T2 stays:
+  no code change.** So the 5 workers were not what brought the hole sooner in the earlier base numbers; the hole's
+  time is the same with 2, 3 or 5 workers on these 3 CPUs, and the extra workers only take time from the frame.
+- **T3** is not better either: hole 444 / 211 / 379 / 122 (sooner in one block of four, the repeat grenade, max 446
+  against 477), frame period 28.5 / 27.6 / 27.8 / 21.1 against 29.0 / 24.7 / 26.9 / 19.5, a join of 0.97 and 1.10 ms
+  once each.
+- **grassblast's warm frame on the Quest: no first-use wait at the first crater.** The session's first crater against
+  the same blast on the map loaded again, same launch (T2, 6 launches; T3 and T5 agree): the `carved world` row's
+  max 7.54 / 8.19 against 7.21 / 8.29 ms, `world` 1.22 against 1.11, the worst hitch in the block 29.0 against 26.9
+  ms, the worst frame period 28.98 against 26.86; no hitch line of a first crater names more than 8.1 ms of
+  `carved world` (the repeat's: 7.2). A cold first crater for comparison (TW, 2 launches: vr_geomod off at the load,
+  turned on in play): `carved world` 25.7-31.7 ms in one frame, a 48.6-50.7 ms frame, `sound` 16.6-17.9 ms, the hole
+  at 540-545 ms. That control switches off everything the load prepares with vr_geomod on, not the warm frame
+  alone, so it shows what a cold first crater costs, not the warm frame's share of it. (Turning vr_geomod on in play
+  is itself a 109-113 ms frame on the Quest, `box3d` 90-92 ms.)
+- **Against the pass before grassblast** (mixstall's R, 3 launches): T2's blast blocks are the same within the
+  spread (hole 432 / 223 / 123 against 484 / 233 / 121, frame period 29.0 / 24.7 / 19.5 against 28.9 / 25.9 / 18.8,
+  join 0.02 / 0.06 / 0.02 against 0.00 / 0.02 / 0.01). e1m1's `sound` max of about 2 ms is still there in every variant.
+- **Headset.** The Quest 3 only (serial 2G0YC1ZF7L01NQ, its model checked by every script; -s on every adb command
+  from the second session on, when the Quest Pro came into use for PC VR; before that it was the only device adb listed). Given back as it was: see the report.
+
+## unfocusedfps (posebake): the game window's frame rate when it isn't focused, a setting
+
+A streamer asked for it; his go 2026-12-12. `vr_window_unfocused_rate` (archived, 0): "Window Frame Rate When Not
+Focused", on Options > Display and Graphics (Desktop Screen, under Frame Rate Limit; Standard detail, both modes) and
+on Recording beside Window Frame Rate.
+
+- **0, Reduced** (default): as before. VR: 4 presents a second (`mirrorUnfocusedHz`, vr_main.cpp VR_SkipSwap; the
+  constant replaces the tunable `vr_mirror_unfocused_hz`). Flat: `SDL_Delay(16)` a frame (main_sdl.c).
+- **1, Same as When Focused**: VR: the focused rule (`vr_mirror_hz`). Flat: no sleep for a lost focus, only
+  host_maxfps. Kept in both: the sleep while paused and while minimized (flat), the blocked sound on a flat screen, the
+  menus' "not focused" warning.
+- No middle choice (30 fps): on a flat screen Reduced already runs at up to about 60 fps, so 30 would be slower than it,
+  and it would need a second frame limit there.
+- The risk the help text names: a driver's cap on background windows (NVIDIA's Background Application Max Frame Rate)
+  makes the present wait, which holds the headset's frames: then back to Reduced.
+- The warning "Game window not focused" is drawn with the menus (VR_MenuDrawStatus, M_Draw): never in plain play, but a
+  stream of the window shows it while a menu is open (in VR on the menu panel the mirror sees). Left as it is.
+- Test: `Misc/quakevr/unfocused_rate_test.sh` (real time, vr_debug_clock). VR with vr_mirror_hz 30: focused 28.5
+  presents a second, Reduced 4.0, Same 28.6, the headset's frames 3.4-3.6 ms in all. Flat at host_maxfps 250: 4.0 ms a
+  frame, 19.9, 4.0. The setting written to a config and read back.
+
+## destructmap: the destruction yard, vrdestruct (branch agent/destructmap, 2026-12-12)
+
+- **What it is.** A sandbox map for the destructible world (his notes start_16-15-07, vrstart_15-57-11), opened by the
+  scenario `highlight_destruction`: an old yard in a rocky hollow by day, each place of one material and each asking to
+  be broken its own way. The shelter he starts in (timber; three drills, a rocket launcher, a grenade launcher, rockets
+  that come back and feed the hand grenades too), the store (brick; an unlocked double door, a room behind thin boards
+  with light in their gaps), the chapel (stone; torches, a flame on a pedestal, short columns, a thin floor over a
+  cellar with stairs out), the stream (earth banks, a board bridge and a stone one), the bunker (concrete; a locked
+  steel door, rockets and a launcher inside), the container (steel, two explosive boxes in it), the outcrop (rock; a
+  cave behind a thin cracked face, the silver key inside) and the ground (grass over earth). Six short boards.
+- **Files.** `Misc/quakevr/make_vrdestruct_map.py` (`--compile [--fast] [--check rays]`) writes and builds the map;
+  `Misc/quakevr/make_vrdestruct_textures.py` draws its 21 textures into `quakevr/wads/qvr_destruct.wad`. All of them are
+  made from noise and shapes by that script; the buttons' face is quakevr_dev.wad's; the sky box is qvrday, as the
+  tutorial's. Nothing of id's. The map is in the release's shipped cache list (make_shipped_cache.py).
+- **Start over.** The two buttons run `vr_scenario highlight_destruction` and `highlight_destruction_extreme`: the map
+  loads again whole, and the settings stay the scenario's, so his own come back when he leaves (tested: vr_geomod 0
+  before, 1 or 2 in the yard, 0 after). The game's own restart would end the scenario and turn the destruction off.
+- **What the engine does that shaped it.** (1) Only small things come loose: under a 32 cube and within about 32 units
+  of the crater. A 124-unit column cut at its foot left its top in the air, so the columns are 72-84 high and the
+  bridge is of separate boards. A roof stays up whatever is cut under it. (2) An unlocked door flies to bits, or falls
+  out once half its frame is gone; a key door holds and its wall strips to the reinforced core (Extreme: it breaks).
+  (3) A drill never holes a door, it grinds and sparks. The boards say so where it matters. (4) A button protects the
+  wall round it, so the buttons have a stand of their own.
+- **Turned by half.** The yard is drawn with the start in the south and turned at the end (`turn()`): the sky's sun is
+  in the north-east, and the fronts he walks up to were all in shade. The rocks' seed is chosen: with some others qbsp
+  drops a sliver of the cliffs (bsp_holes.py found up to 465 hits of a million; this one has 0).
+- **Size.** 5748 faces (vrstart 68689, vrropesdemo 23678, vrtutorial 14088), 622 brushes (82 structural), 83 entities,
+  1.2 MB.
+- **Found, not fixed (engine).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
+  carved piece is flat dark where the wall was lit before. The same class as geomoddraw's "dark square". It isn't the
+  wall's thickness (5 and 10 units the same) nor the corner post over it (the wall ended at the post: the same). To see
+  it: `vr_scenario highlight_destruction`, `setpos 60 -480 38 0 270 0`, `vr_geomodx_test blastview`.
+- **Tests.** `Misc/quakevr/vrdestruct_test.sh <agent>`: 26/0 (each material's texture, material and inside, and that it
+  carves; both doors, also in Extreme; a torch, the flame, a lamp, the water; the settings back after).
+  On the merged tree: geomoddoors_test 22/0, relcheck passed; before the merge lightfixtures_test 11/0,
+  carvesupport_test 6/0, `vr_scenario validate` and `runall` fine for both scenarios. **geomodwater_test 13/1, the same
+  before and after the merge:** on its own map (vrgeomodwater) the player doesn't get into the water's crater (swim,
+  swimcheck) and foam is left at the old wall (meshcheck). This branch changes no engine code, so it is taken to be
+  origin/next's; a plain origin/next was not run beside it. The targeted baseline picks 0 cases for these files.
+- **Not measured: frame times** before and after heavy destruction, PC or Quest. The author was playing on the machine
+  the whole time. To do: `MAPS=vrdestruct bash Misc/quakevr/geomodsoak_test.sh <agent>` (200 rockets).
+- **Pictures**, before and after each area: `review/destructmap/` (13).
+
+## highlights: the main menu's Update highlights panel (branch agent/highlights, 2026-12-12)
+
+His ask (2026-12-12, a mockup): a closable panel on the main menu that shows what the last version added, a card each
+with a button into a test map.
+
+- **The panel** (`vr_updatepanel.cpp`; `vr_highlights.cpp` is the trailers' moment log, another thing): "Update
+  highlights (1.2.0)", the version the build's without its prerelease tag. Only on the main menu's own page, of the first
+  menu panel, with one seat. Its X closes it until the game starts again: kept in memory, no setting.
+- **The next version's cards:** the `cards` table at the top of `vr_updatepanel.cpp`, a line a card: title, text, scenario.
+  A card whose scenario or map is not installed is left out (`scenario::available`); no card, no panel.
+- **Its place:** over the content column's right edge, between the status box and the zoom buttons, left of the logo,
+  right of the widest row (`M_Main_PanelRoom`, from the layout, so it stays put while the rows scroll), clear of
+  Continue's card: under it, over it or beside it, whichever leaves the panel larger. Less room: scaled down to 0.7, then
+  left out. 16:9 and wider and the headset's panel: full size. 4:3: left out (the logo takes the room; it would need 0.6).
+- **Keys:** the menu opens as before. Right on a row with nothing to unfold goes to the nearest card, up and down through
+  the buttons and the X, Enter or A presses, Left, B or Escape goes back to the same row. The mouse and the laser press
+  directly; a click elsewhere on the panel does nothing.
+- **TRY IT OUT** starts the card's scenario at once from no game, the hub, or another highlight's scene; over any other game
+  it asks first (Try It / Cancel), the arena and the tutorial too, which have no autosave.
+- **Settings:** the scenario system puts them back, and config writes hold the player's own meanwhile.
+  `highlights_test.sh` proves it: the config written before, inside each scene, and by the game's quit inside the last one
+  are the same.
+- **Scenes:** `highlight_melee` (vrarena, a Knight's Sword, the waves of `arena_waves/highlight_melee/parry.txt`: one
+  unarmed grunt at a time, then sword and axe, then two foes at once, over again; no countdown, no perk cards) and
+  `highlight_ropes` (vrropesdemo); `highlight_destruction` is destructmap's yard (vrdestruct).
+- **The yard:** pressed from the hub with vr_geomod 0, the setting is on before the map loads, in the same frame, so it
+  is never switched on in play (a 110 ms frame on a Quest). Nothing hangs on the cvar's change, so a scene following a
+  scene (START OVER, EXTREME: his value back, then the next scene's, then the load) costs nothing either. With all five
+  vr_geomod settings his own (0), both buttons pressed by flat play's hand: 1 1 1 1 1 in the yard and after START OVER,
+  2 1 1 0 1 after EXTREME, 0 0 0 0 0 after leaving; the config the same in it, after it, and after quitting in it.
+  A scenario whose name starts with `highlight_` counts as a highlight's: another card from EXTREME does not ask.
+- **A scene's hint on a flat screen** is a centre print: it now comes back after another one took its place, for the rest of
+  `vr_scenario_hint_time` (the arena's wave text hid the parry hint after 5 s).
+- **Tests:** `highlights_test.sh` 27/0 (`vr_menu_highlights_test` 37/0 flat and headset; Debug > Tests). Pictures:
+  review/highlights. Known: `vr_mock_key` garbles the queued script when the key's action starts a scenario (it moves the
+  end of the queue to the front, the scenario queued at the front); the test presses by Key_Event. Real keys are fine.
+
 ## drillfeel: flat play's arms within their reach with the drill; its bit a real spiral (branch agent/drillfeel, 2026-12-12)
 
 His notes of 2026-12-12: the flat one (start_15-52-48: the arms stretch too much with the drill, "sometimes even so much

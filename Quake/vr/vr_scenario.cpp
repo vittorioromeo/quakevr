@@ -1646,6 +1646,12 @@ bool startText(const char* id, const char* text, const char* hint)
     return start(id, hint);
 }
 
+bool available(const char* id)
+{
+    Scenario s;
+    return read(id, s);
+}
+
 bool reset()
 {
     if (state.run.id.empty())
@@ -1960,6 +1966,12 @@ void frame()
     if (realtime < hintUntil && !state.hint.empty() && vrActive() && key_dest == key_game)
     {
         setup::drawViewText(state.hint, 0.35f); // below the eyes' line: the scene stays in view
+    }
+    else if (realtime < hintUntil && !state.hint.empty() && !vrActive() && key_dest == key_game &&
+             SCR_SeatHud()->centertime_off <= 0.f)
+    {
+        // A flat screen's is a centre print: again once the one that took its place (an arena's wave) is gone.
+        SCR_CenterPrintFor(state.hint.cStr(), static_cast<float>(hintUntil - realtime));
     }
 }
 

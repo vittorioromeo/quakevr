@@ -738,7 +738,7 @@ QVR_CVAR(vr_xr_exit_quits, "1", CVAR_ARCHIVE)
 // mock's too); 0 only the runtime says.
 QVR_CVAR(vr_debug_runtime_menu, "0", CVAR_NONE)
 // Debug: 1 the game acts as if its desktop window had lost the keyboard's focus (another program's window in front):
-// the menus' warning, the flat screen's background sleep, the mirror's presents (vr_mirror_unfocused_hz); 0 the window says.
+// the menus' warning, the window's reduced frame rate (vr_window_unfocused_rate), VR's and the flat screen's; 0 the window says.
 QVR_CVAR(vr_debug_window_unfocused, "0", CVAR_NONE)
 // Debug: 1 the game acts as if its desktop window were minimized (nothing of it visible: the spectator camera skipped,
 // vr_spectator_skip_hidden); 0 the window says. For tests and benchmarks in a hidden test run (vr_debug_window
@@ -747,9 +747,12 @@ QVR_CVAR(vr_debug_window_hidden, "0", CVAR_NONE)
 // Debug: each VR frame's end waits this many ms inside the timed end call (OpenXR's xrEndFrame, the mock's), as a runtime
 // holding the frames would (vr_xr_stall.cpp's held-frames lines: the test of them); 0 never.
 QVR_CVAR(vr_debug_frame_stall_ms, "0", CVAR_NONE)
-// While VR runs and the desktop window lacks the focus: the mirror presented at most this many times a second (0: every
-// frame). The GPU driver may cap an unfocused window's presents (NVIDIA's Background Application Max Frame Rate), and
-// the wait for it held the headset's frames to that rate (10 fps, then Virtual Desktop stopped the session).
+// The desktop window's frame rate while another program's window has the focus: 0 reduced (in VR 4 presents a second,
+// vr_main.cpp mirrorUnfocusedHz; on a flat screen 16 ms of sleep a frame, main_sdl.c), 1 as when focused (vr_mirror_hz;
+// host_maxfps), for streaming or recording it. Reduced, as the GPU driver may cap an unfocused window's presents
+// (NVIDIA's Background Application Max Frame Rate), and the wait for it held the headset's frames to that rate (10 fps,
+// then Virtual Desktop stopped the session).
+QVR_CVAR(vr_window_unfocused_rate, "0", CVAR_ARCHIVE)
 // While VR runs and the desktop window has the focus: -1 the mirror presented at most once each refresh of the window's
 // display (a monitor slower than the headset: every 2nd headset frame or so), 0 every frame, more than 0 at most this
 // many times a second. A present the display paces (the driver forcing vsync, G-SYNC's or the compositor's flip of the

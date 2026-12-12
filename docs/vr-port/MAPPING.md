@@ -175,6 +175,11 @@ textures, so a committed `.bsp` must only use textures we may distribute. Hence 
 textures drawn by `Misc/trenchbroom/make_assets.py` (grids at Quake VR's scale, trim, panel, a glowing strip, a
 button, water, the calibration spot `qvrc_pad`, and qbsp's clip, skip, trigger, hint and origin), mapped to Quake's palette read from your
 `id1/pak0.pak` (the palette itself is not committed; the WAD holds indices). `vrexample.bsp` embeds only these.
+A second one, `quakevr/wads/qvr_destruct.wad`, holds the destruction yard's 21 (brick, stone, concrete, steel, wood,
+rock, grass, earth, a lamp): drawn by `Misc/quakevr/make_vrdestruct_textures.py` from noise and shapes, none from a game,
+so `vrdestruct.bsp` (`Misc/quakevr/make_vrdestruct_map.py --compile`) is committed and shipped. Their names carry the
+material the destructible world reads off them (`*brick*`, `*stone*`, `*concrete*`, `*metal*`, `*wood*`, `*rock*`,
+`*dirt*`, `*grass*`): use them for a map that is to be broken.
 For your own maps you may add id's textures (a WAD of your own, as `C:\OHWorkspace\TrenchBroom\Q.wad`): then the
 `.bsp` carries id's textures and should not be committed or shipped. **The one exception** (the author's decision,
 round 21): the VR Calibration room, `vrcalibration.bsp`, is built from id's base textures and committed with them.

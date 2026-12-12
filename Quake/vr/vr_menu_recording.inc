@@ -17,6 +17,7 @@
         row(opt::vr_spectator_hide_hud_text),
         row(opt::vr_recording_clean),
         row(opt::vr_mirror_hz),
+        row(opt::vr_window_unfocused_rate).bothModes(),
         header("OBS"),
         row(opt::vr_obs),
         info(qvr::obs::statusLine),
