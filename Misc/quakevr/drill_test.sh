@@ -94,7 +94,7 @@ for mode in ${@:-vr flat save aim arms}; do
 		names="held face flataim fxreset fx fxcool"
 		;;
 	arms)
-		MOST="${ARMS_MOST:-1.1 1.25}"
+		MOST="${ARMS_MOST:-1.1 1.27}"
 		sweep() { echo "$T flataim look -80;wait60;$T arms reset;$T arms sweep -80 80 216;wait220;$T arms $1 $MOST;$T flataim look 0;wait30"; }
 		bore() { echo "$T flataim stand $1;wait45;$T arms reset;+attack;wait200;$T arms wall$1 $MOST;-attack;wait60"; }
 		CROUCH="vr_mock_key ctrl down;wait60"; UP="vr_mock_key ctrl up;wait60"
