@@ -1727,6 +1727,10 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                 va_end(ap);
                 tit.tally.check(ok, "terrainik", line);
             };
+            // (vrbody) A flat-screen body rides down onto a slope with its view (the gait's terrainDrop) and plants its
+            // feet. A headset's trunk stays fitted to the head (groundDrop), so over a 30-degree slope its feet hang by
+            // what the box's middle stands over the slope: the box's corner holds it up, 16 tan 30 = 9.2 units at most.
+            const float slopeFloat = localFlat() ? 3.0f : 10.5f;
             // UP 30-deg slope
             {
                 const TerrainStageAcc& a = tit.acc[1];
@@ -1738,7 +1742,7 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                       a.kneeHi,
                       a.hingeLo);
                 const float fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 99.f;
-                check(fltMean <= 3.0f, "up_slope planted feet on slope (mean |float| %.2f u; <= 3.0)", fltMean);
+                check(fltMean <= slopeFloat, "up_slope planted feet on slope (mean |float| %.2f u; <= %.1f)", fltMean, slopeFloat);
             }
             // DOWN 30-deg slope
             {
@@ -1751,7 +1755,10 @@ void terrainIkTestFrame(const Body& b, const hands::State& s)
                       a.kneeJumpHi,
                       a.hingeLo);
                 const float fltMean = a.floatSamples ? a.floatSum / a.floatSamples : 99.f;
-                check(fltMean <= 3.0f, "down_slope planted feet on slope (mean |float| %.2f u; <= 3.0)", fltMean);
+                check(fltMean <= slopeFloat,
+                      "down_slope planted feet on slope (mean |float| %.2f u; <= %.1f)",
+                      fltMean,
+                      slopeFloat);
             }
             // UP stairs
             {
