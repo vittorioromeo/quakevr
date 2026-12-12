@@ -7213,3 +7213,5 @@ changelevel, and all but one dead on arrival.
   run the same.
 - **Picture:** review/spawnspread/four_on_vrstart.png (four flat seats after `changelevel vrstart`; seat 4, the row's
   far end, stepped out before the row and looks back at the other three).
+- **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
+  left, the fourth before the start (the places two right and two left are over the water).
