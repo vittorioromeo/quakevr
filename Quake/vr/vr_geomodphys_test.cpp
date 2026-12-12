@@ -20,6 +20,8 @@
 //                 the strands at the root left out, those 200 units away as they were.
 //   webs       -- (e1m3, vr_amb_webs 3) a web near the player, the world round it carved (a sphere); webscheck: it is
 //                 left out (its anchor's surface gone), the webs 200..400 away as they were.
+//   grassclips -- before the blast, a strip of the grass there cut each time; grassclipscheck: its clippings that lay
+//                 over the hole fell into it, none lies on the air (carvebits).
 //   viewgrass  -- the player looking down at the grass's crater (screenshots).
 //   geomodoff  -- (e1m1, vr_geomod 0) the level's Box3D shape whole, one shape.
 //   seam       -- (e1m1, geomodbox3d) a flat floor near the start, the level's chunks set so that a seam crosses it
@@ -49,6 +51,7 @@
 #include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_grass.hpp"
+#include "vr_grasscut.hpp"
 #include "vr_lighting.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -617,8 +620,34 @@ QVR_DEBUG_CMD void test_f()
         }
         st.frames = 0;
     }
+    else if (!strcmp(phase, "grassclips"))
+    {
+        // (carvebits: a blade swept through the grass over the blast's place, a strip each time: its clippings)
+        const glm::vec3 a = glm::vec3{st.grassAt} + glm::vec3{-28.f, static_cast<float>(st.frames % 6) * 10.f - 25.f, 4.f};
+        const glm::vec3 b = a + glm::vec3{56.f, 0.f, 0.f}, step{0.f, 8.f, 0.f};
+        (void)grass::cut::sweep(a, b, a + step, b + step, glm::vec3{0.f, 60.f, 0.f});
+        ++st.frames;
+        return;
+    }
+    else if (!strcmp(phase, "grassclipscheck"))
+    {
+        int near = 0, lying = 0, over = 0;
+        grass::cut::hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
+        const int sunk = static_cast<int>(grass::cut::stats().refloored);
+        Con_Printf("geomodphys: grass clippings -- %d at the crater, %d lying, %d of them over nothing; %d fell into it\n",
+                   near,
+                   lying,
+                   over,
+                   sunk);
+        t.check(near > 4 && lying == near, name, "clippings at the crater, all come down");
+        t.check(sunk > 2, name, "those over the hole fell into it");
+        t.check(over == 0, name, "none lies on the air");
+    }
     else if (!strcmp(phase, "grassblast"))
     {
+        int near = 0, lying = 0, over = 0;
+        grass::cut::hovering(glm::vec3{st.grassAt}, 60.f, near, lying, over);
+        t.check(lying > 4 && over == 0, name, va("clippings lie on the grass before the blast (%d)", lying));
         int all = 0, shown = 0;
         grass::carvedBlades(glm::vec3{st.grassAt}, 0.f, 400.f, all, shown);
         t.check(all == 0, name, "no chunk carved before the blast");

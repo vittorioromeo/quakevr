@@ -5894,3 +5894,82 @@ circles", he wants it to look "like it's spinning and drilling like an actual sp
   save; `remote` asks for another player's bit turning (mp_drill). drill_test.sh's flat bore was moved 8 degrees to the
   right: the wall it found ends 2 units left of the bit, and the lean now swings the bit over that edge.
 - **Pictures:** review/drillfeel/ (arms_before_after.png, bit_before_after.png, bit_in_game.png).
+
+## carvebits: no crumb of a carve hangs in the air, and cut grass falls into the holes (branch agent/carvebits, 2026-12-12)
+
+His notes of 2026-12-12 (vrstart_15-51-26: "small floating bits of geometry ... still floating"; vrstart_16-17-01: the
+cut blades "hover and float above the destroyed geometry").
+
+- **What his save held** (`vr_carveislands_test audit`, new: every carved piece of the world, each contact's area
+  measured, no cut's box): 3 groups of 1309 pieces with no contact to anything -- 8 pieces, 29 units cubed
+  (the yellowish sliver in his screenshot, beside the drill); 3 pieces, 15.6; 1 piece, 0.03. All breakable brushwork, far
+  under `vr_geomod_island_max`, none the map author's.
+- **Why carveislands' search left such pieces** (three holes in it, found by random drilling; which of them made each
+  of his three cannot be told from a save):
+  1. *Not asked.* The search began only at the cut's own pieces. A piece whose neighbour a cut took whole touches none of
+     them: 18 of 237 islands (8%) in one set of sweeps over three maps. And once missed, "it hung before this carve"
+     made it the author's for every later cut: it could never go.
+  2. *Taken for held at the box's edge.* A piece reaching out of the cut's bounds and 16 units counted as held.
+  3. *Held by a hair.* Any contact over 0.01 square units held a piece of any size.
+- **The rule now** (vr_carveislands.hpp / .cpp):
+  - What stands is followed from what is held (bedrock, cores, entities' pieces, the world not promoted) through the
+    contacts; every piece of the list not reached is loose, whoever made it.
+  - A contact of a square unit carries whatever is on it. Less carries a piece only if it is a twentieth of a cube's
+    face of the same volume (up to 1024 units cubed; past that any contact carries, so a lamp on a thin chain stays).
+  - The author's floating things are told by the map as compiled, not by the cut's history (`hungAsBuilt`): the
+    compiled solid at the island, followed through its brushes, under four times the island's volume in all is
+    something he hung there, and stays. It stops at the first brush or two as a rule, and runs only for an island. The
+    parts the cut took (`chunk`, `chunkPairs`) are no longer needed: removed.
+  - `shellGather` (vr_blastcarve.cpp): the world pieces up to 32 units past the cut's listed box are copied for this
+    search too (never merged), so a crumb at the box's edge is judged by its real neighbours. Only a piece reaching out
+    of that shell counts as held without being asked.
+- **Saved games:** `carveislands::dropLoaded`, at the end of the load (geomod::restoreAfterLoad), runs the same search
+  over the whole carved world: his save loses its 3 groups (12 pieces) in 12-15 ms (his game running beside it). In
+  multiplayer it is the server's, before any client has the pieces: a client gets the pieces as they are then.
+  `vr_geomod_island_max 0` turns it off with the rest.
+- **In step:** nothing new is sent. A client replaying a cut has the same lists and map, so it finds the same islands;
+  the rule changed, so `QVR_NET_VERSION` is 64.
+- **Random sweeps** (`vr_carveislands_test sweeps [strokes seed]`, new: the drill's strokes and dug holes, and craters,
+  from the map's things toward its surfaces; then the audit's search over the whole map):
+  12 runs of 50 strokes (200-290 cuts each, until the map's brushes were full), seeds 5, 23, 37, 61, on vrstart (3),
+  vrfiringrange, e1m1, e1m2, e1m4, e2m1, e2m2, e3m1, e3m2, e4m1: 65 to 121 islands taken a run (1,192 in all), **0 left
+  hanging, not even dust**. The narrower lists tried first, the same test: the cut's box alone still left 1 or 2 on
+  several maps; the small edge pieces' neighbours listed too: 1 or 2 left in 5 of 9 runs (under 0.2 units cubed, one of
+  1.2); the chunks' neighbours too: now and then one (11 units cubed, 0.4). Hence the whole shell.
+- **Cut grass** (vr_grasscut.cpp): a clipping whose floor a carve took falls straight into the hole and lies on its
+  floor. Cheap: only a clipping in a carved box is asked, when the cells it lies in change (a cells::Subscriber) or as
+  it comes to lie, and it costs one world line then. With nothing under it, it goes. A blade swept over a hole cuts
+  nothing there (the turf's height map does not know holes: it dropped clippings from blades long gone).
+- **Checks:** carveislands_test.sh: `unit` made again (flakes holding each other, a hair, a stalk that carries, an edge,
+  a ledge with a plank and a lamp on a chain), the hanging column saved and loaded (gone), `sweeps` on three maps;
+  geomodphys_test.sh: `grassclips` / `grassclipscheck` (31 clippings lying on the turf, a crater under them: 31 fell
+  in, 0 over nothing).
+- **Shots:** `review/carvebits/his_save_before_after_0.png` (from where he stood) and `_1.png`: search off | on.
+- **Tests:** carveislands 7/0, geomodphys 25/0, geomodsave 37/0, geomodx 26/0, geomodsmall 18/0, geomodents 7/0, drill 42/0,
+  geomodprotect 6/0, worldrelight 19/0, mp_geomod, mp_geomodents 7/0, mp_drill 12/0 and mp_geomodwater passed. Failing
+  the same way on a build of the base's sources (e54fb7e0d7) in this tree: geomod 12/2 (the outer wall with bedrock
+  behind it), geomodwater 13/1 (the swim phase's room), vr_grass_cut_test 17/1 (a shot's path nicks 16 of 16 cells).
+  geomodwater's lipcheck failed once on the flood's main-thread cost (0.70 ms of 0.5, the PC loaded), 6/0 run again.
+- **Cost** (`review/carvebits/cb_ab.sh`: origin/next 53454444f0's sources | the branch's, ThinLTO, real time, his game
+  closed, A B B A A B B A, medians of 4 (range)). Level within the runs' spread:
+
+  | | next | carvebits |
+  |---|---|---|
+  | drill sweep, e1m1: main thread, the merge step's sum, ms | 47.8 (46.9-49.2) | 48.9 (48.8-51.7) |
+  | ... its worst frame | 0.97 (0.93-1.08) | 1.05 (0.97-1.26) |
+  | ... pool, the 80 merge jobs' sum, ms | 1020 (1005-1050) | 1034 (1000-1129) |
+  | ... all carve work, p99 of its frames, ms | 1.07 (1.05-1.11) | 1.11 (1.09-1.28) |
+  | drill sweep, vrstart: main thread, merge sum | 2.45 (2.42-2.96) | 2.44 (2.32-2.97) |
+  | ... pool, 34 merge jobs | 24.8 (24.1-25.7) | 21.7 (21.4-22.2) |
+  | ten craters, vrstart: main thread, merge sum | 2.05 (1.94-2.18) | 2.07 (2.05-2.16) |
+  | ... pool, 16 merge jobs | 18.6 (18.1-19.2) | 18.1 (16.2-24.4) |
+
+  The worst single carve frame read higher on the branch (vrstart sweep 5.9 -> 6.8 ms, ten craters 3.1 -> 3.7), the
+  ranges overlapping and the merge and cut steps' own worst level: not traced further. Not measured on the Quest.
+- **After the merge of origin/next** (its vrdestruct too: a sweep of 50 strokes, 122 islands taken, 0 left): the same
+  results, relcheck passed; his save: 12 pieces taken, 0 left hanging (what is left touches its wall: crumbs of at most
+  0.6 units cubed).
+- **Left:** something much wider than the cut can still hang (a piece reaching 48 units past the cut counts as held:
+  one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
+  held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
+  lanterns: their hooks are func_detail_illusionary).

@@ -26,11 +26,11 @@ log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 0;map e1m1;wait15;$T geomodoff;
 map e1m1;wait15;god;notarget;$T seamwhole;$T seamgo;$T seamcheck;vr_box3d_level_chunk 1024;\
 map e1m1;wait15;god;notarget;vr_flashlight 2;$T floor;$T floorwait;\
 $T floorcheck;$T lightstart;$T viewfloor;wait10;$T light;${SHOT}$T wall;$T wallwait;$T wallcheck;$T viewwall;wait10;\
-${SHOT}map e1m3;wait15;god;notarget;$T grass;wait30;$T grassblast;wait10;$T grasscheck;$T viewgrass;wait10;${SHOT}$T grassundo;wait10;$T grassundoback;wait10;$T grassundocheck;\
+${SHOT}map e1m3;wait15;god;notarget;$T grass;wait30;$T grassclips;wait;$T grassclips;wait;$T grassclips;wait;$T grassclips;wait;$T grassclips;wait;$T grassclips;wait90;$T grassblast;wait10;$T grasscheck;wait90;$T grassclipscheck;$T viewgrass;wait10;${SHOT}$T grassundo;wait10;$T grassundoback;wait10;$T grassundocheck;\
 $T moss;wait10;$T mosscheck;vr_amb_webs 3;wait30;$T webs;wait10;$T webscheck;toggleconsole;quit" "${OUT[@]}" \
 	-Filter "^geomodphys" -QuitOn "geomodphys_webscheck: \d+ passed" -Timeout 300 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomodphys: \|FAIL"
-for p in geomodoff seam seamgo seamcheck seamwhole seamgo_whole seamcheck_whole floor floorwait floorcheck light wall wallwait wallcheck grass grassblast grasscheck grassundo grassundoback grassundocheck moss mosscheck webs webscheck; do
+for p in geomodoff seam seamgo seamcheck seamwhole seamgo_whole seamcheck_whole floor floorwait floorcheck light wall wallwait wallcheck grass grassblast grasscheck grassclipscheck grassundo grassundoback grassundocheck moss mosscheck webs webscheck; do
 	expect_verdict "$log" "geomodphys_$p" "vr_geomodphys_test $p"
 done
 verdict

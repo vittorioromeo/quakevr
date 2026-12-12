@@ -10,6 +10,7 @@
 //   in front of you (vr_grass_cut_flat 1: at vr_grass_cut_flat_height where the blade passed over the blades).
 // - Clippings: some cut cells drop a piece of blade (at most vr_grass_cut_clippings): it tumbles and flutters down,
 //   lies vr_grass_cut_clip_life seconds and shrinks away; drawn with the blades (grass_vertex_shader: its seed + 2).
+//   Over a hole a carve made it falls to the hole's floor, one that lay there before the carve too (carvebits).
 // - A soft swish (the grass's rustle, pitched up; vr_grass_cut_sound) at most every 0.15 s.
 // - Client side, the local player's blades only: another client sees your cuts only where its own copy of your swing
 //   cut too (the flat swing: never; nothing is sent).
@@ -47,6 +48,7 @@ struct Stats
     za::U32 clippings{0};   // clippings now
     za::U32 falling{0};     // of those, still falling
     za::U32 spawned{0};     // clippings dropped (since the map's start)
+    za::U32 refloored{0};   // clippings whose floor a carve took: they fell on into the hole
     float   lastSpeed{0.f}; // the fastest held blade seen last frame (units/s; 0 none)
     double  lastMs{0.0};    // the last frame's work
 };
@@ -67,6 +69,9 @@ int shotLine(const glm::vec3& from, const glm::vec3& to);
 [[nodiscard]] const Blade* clippings(int& count);
 
 [[nodiscard]] const Stats& stats();
+
+// The test's: the clippings within `radius` of `at` (across), those lying, and of these how many lie on nothing solid.
+void hovering(const glm::vec3& at, float radius, int& near, int& lying, int& over);
 
 void init();      // its commands (vr_grass_cut_test, _here, _clear, _info, _bench)
 void testFrame(); // vr_grass_cut_test's steps, once a host frame
