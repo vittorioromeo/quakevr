@@ -7,21 +7,13 @@
 #         second; Same: as when focused.
 #         The headset's frames keep their pace in all three.
 #   flat: focused: near 4 ms a frame; unfocused, Reduced: 16 ms more sleep a frame; Same: as when focused.
-# The bounds are wide (another job may be running). Ends on the verdict line "unfocused_rate_test: N passed, M failed";
+# The bounds are wide (another job may be running). Ends on the verdict line "unfocused_rate: N passed, M failed";
 # exits 1 on a failure. Writes quakevr/cfgtest_unfocused.cfg (git-ignored).
 AGENT=${1:?worktree name}
-KIT=${KIT:-C:/OHWorkspace/qvr-kit}
-PASS=0
-FAIL=0
+source "$(dirname "$0")/qvrtest.sh"
 
-# check <what> <awk condition>
-check() {
-    if awk "BEGIN { exit !($2) }"; then
-        PASS=$((PASS + 1)); echo "PASS $1 ($2)"
-    else
-        FAIL=$((FAIL + 1)); echo "FAIL $1 ($2)"
-    fi
-}
+# holds <what> <awk condition>: a check that the numbers satisfy it
+holds() { check $(awk "BEGIN { print ($2) ? 1 : 0 }") "$1 ($2)"; }
 
 # measure <frames> <extra args> <script before>: FRAMES, PERIOD (ms) and PRESENTS of focused, Reduced, Same, in arrays
 measure() {
@@ -41,26 +33,25 @@ field() { echo "${ROWS[$1]}" | awk -v c="$2" '{ gsub(/[(),;]/, "", $c); print $c
 
 measure 288 "" "vr_mirror_hz 30"
 echo "VR rows (frames, ms a frame, VR, window, presents): ${#ROWS[@]}"
-check "VR: three measures" "${#ROWS[@]} == 3"
+holds "VR: three measures" "${#ROWS[@]} == 3"
 if [ ${#ROWS[@]} = 3 ]; then
     persec() { awk "BEGIN { print $(field "$1" 5) * 1000 / ($(field "$1" 1) * $(field "$1" 2)) }"; }
-    check "VR focused: vr_mirror_hz 30's presents a second" "$(persec 0) >= 18 && $(persec 0) <= 31"
+    holds "VR focused: vr_mirror_hz 30's presents a second" "$(persec 0) >= 18 && $(persec 0) <= 31"
     secs=$(awk "BEGIN { print $(field 1 1) * $(field 1 2) / 1000 }")
-    check "VR unfocused, Reduced: 4 presents a second" "$(field 1 5) >= 3 * $secs && $(field 1 5) <= 4 * $secs + 1.5"
-    check "VR unfocused, Same: the focused window's presents a second" "$(persec 2) >= 0.85 * $(persec 0) && $(persec 2) <= 1.15 * $(persec 0)"
-    check "VR unfocused, Reduced: the headset's pace as focused" "$(field 1 2) <= 1.5 * $(field 0 2)"
-    check "VR unfocused, Same: the headset's pace as focused" "$(field 2 2) <= 1.5 * $(field 0 2)"
+    holds "VR unfocused, Reduced: 4 presents a second" "$(field 1 5) >= 3 * $secs && $(field 1 5) <= 4 * $secs + 1.5"
+    holds "VR unfocused, Same: the focused window's presents a second" "$(persec 2) >= 0.85 * $(persec 0) && $(persec 2) <= 1.15 * $(persec 0)"
+    holds "VR unfocused, Reduced: the headset's pace as focused" "$(field 1 2) <= 1.5 * $(field 0 2)"
+    holds "VR unfocused, Same: the headset's pace as focused" "$(field 2 2) <= 1.5 * $(field 0 2)"
 fi
-echo "$OUT" | grep -qE "vr_window_unfocused_rate\"? is \"1"
-check "VR: the setting read back from a config" "$? == 0"
+check $(grep -qE "vr_window_unfocused_rate\"? is \"1" <<<"$OUT" && echo 1 || echo 0) "VR: the setting read back from a config"
 
 measure 250 "-flatscreenmode" "vid_vsync 0;host_maxfps 250"
 echo "flat rows: ${#ROWS[@]}"
-check "flat: three measures" "${#ROWS[@]} == 3"
+holds "flat: three measures" "${#ROWS[@]} == 3"
 if [ ${#ROWS[@]} = 3 ]; then
-    check "flat focused: no sleep" "$(field 0 2) < 12"
-    check "flat unfocused, Reduced: 16 ms of sleep a frame" "$(field 1 2) >= 15.5"
-    check "flat unfocused, Same: no sleep" "$(field 2 2) < 12"
+    holds "flat focused: no sleep" "$(field 0 2) < 12"
+    holds "flat unfocused, Reduced: 16 ms of sleep a frame" "$(field 1 2) >= 15.5"
+    holds "flat unfocused, Same: no sleep" "$(field 2 2) < 12"
 fi
-echo "unfocused_rate_test: $PASS passed, $FAIL failed"
-[ "$FAIL" = 0 ]
+verdict
+exit $fail
