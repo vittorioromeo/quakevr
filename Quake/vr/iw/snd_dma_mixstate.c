@@ -78,3 +78,31 @@ typedef struct
 } sndjoinsite_t;
 #define SND_JOINSITES	32
 static sndjoinsite_t	snd_joinsites[SND_JOINSITES];
+// QVR: snd_mixtrace <ms> (mixstall, 2026-12-12): every mix (S_Update_) and every join's wait of at least that many
+// milliseconds printed with what it was made of -- the sound it painted, its stages, the voices' render and who ran
+// its parallel loops, its thread's CPU time against its wall time (the rest: waiting or not scheduled), what the pool
+// ran as it began. snd_mixstats lists the worst one since its reset. 0: off, nothing measured.
+cvar_t		snd_mixtrace = {"snd_mixtrace", "0", CVAR_NONE};
+typedef struct
+{
+	int		seq;		// which paint (snd_mixstats.paints)
+	int		thread;		// 0 a pool worker, 1 the main thread at a join (the job still queued: run there), 2 the main thread's own paint
+	double		ms, queuedms, lockms, clockms, paintms, submitms; // all of it; in the pool's queue before; its stages
+	int		samples;	// sample pairs painted
+	int		lead;		// ... painted ahead of the device as it began (under 0: an underrun)
+	int		moved;		// ... the device played since the mix before
+	int		channels;	// channels playing
+	vrsndmixnote_t	vr;		// the voices' part, the thread's (VR_SndMixNote)
+} sndmixrec_t;
+#define SND_MIXRECS	16
+// seat-shared: the mix's (one mix): snd_mixtrace's lines for the next join to print (the mix may be the pool's)
+static sndmixrec_t	snd_mixrecs[SND_MIXRECS];
+// seat-shared: (the same)
+static int		snd_mixreccount;
+// seat-shared: (the same) the longest mix since `snd_mixstats reset`
+static sndmixrec_t	snd_mixrecworst;
+// seat-shared: (the same) the pool's job's time in the queue for its S_Update_'s line (under 0: not the job)
+static double		snd_mixjobqueued = -1.0;
+// seat-shared: (the same) the device's place at the mix before
+static int		snd_mixlastsoundtime;
+static void S_MixTracePrint (const char *what, const sndmixrec_t *r);

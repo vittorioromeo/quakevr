@@ -152,6 +152,21 @@ extern "C"
     int VR_SndJobPost(void (*fn)(void*)); // S_MixKick: fn on the game's thread pool (one at a time); 0 without a pool (not posted)
     void VR_SndJobWait(void);             // S_MixJoin: the posted fn done (run here if no worker has started it)
     void VR_SndPrecacheStress(int playing); // S_MixKick: a mix just posted (vr_snd_precache_test, vr_audio_cmds.cpp)
+    // snd_mixtrace: one mix's (S_Update_'s) part in the voices and on its thread
+    typedef struct vrsndmixnote_s
+    {
+        double spatialMs, selectMs, renderMs; // VR_SndPaint: all of it, the voices' choice, their render
+        int    voices, blocks, started, held; // the voices rendered, the frames, the new voices started and held back
+        // the render's parallel loops (the voices' sources, the ears' lanes): chunks run by the mix's thread and by
+        // the pool's helpers, and the mix's thread idle at their joins (a helper's last chunk)
+        int    srcCaller, srcHelpers, laneCaller, laneHelpers;
+        double srcWaitMs, laneWaitMs;
+        double cpuMs;                     // the mix's thread's CPU time (< 0: not known)
+        int    preempted, waited, faults; // ... taken off its core, gave it up, its page faults (0 where not known)
+        char   pool[200];                 // the pool as the mix began (what its workers ran)
+    } vrsndmixnote_t;
+    void VR_SndMixNote(int end,
+                       vrsndmixnote_t* note); // S_Update_ with snd_mixtrace on: 0 as it begins, 1 at its end (the note filled)
     void VR_SndMixRace(
         const char* file,
         int         line); // S_MixCheckAt (development builds): the channels read at file:line

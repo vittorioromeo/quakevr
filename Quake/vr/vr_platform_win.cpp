@@ -161,6 +161,17 @@ za::U64 threadCycles()
     return QueryThreadCycleTime(GetCurrentThread(), &cycles) ? static_cast<za::U64>(cycles) : 0u;
 }
 
+ThreadUsage threadUsage()
+{
+    ThreadUsage u;
+    FILETIME    created, exited, kernel, user;
+    if (GetThreadTimes(GetCurrentThread(), &created, &exited, &kernel, &user))
+    {
+        u.cpuSeconds = static_cast<double>(fileTime(kernel) + fileTime(user)) * 1e-7;
+    }
+    return u;
+}
+
 void comInitThread()
 {
     (void)CoInitializeEx(nullptr, COINIT_MULTITHREADED);

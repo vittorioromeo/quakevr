@@ -214,6 +214,7 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_mixasync_lead); // QVR
 	Cvar_RegisterVariable(&snd_deferstarts); // QVR
 	Cvar_RegisterVariable(&snd_precachenowait); // QVR
+	Cvar_RegisterVariable(&snd_mixtrace); // QVR
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	// QVR END
@@ -1258,16 +1259,42 @@ static void S_Update_ (void)
 {
 	unsigned int	endtime;
 	int		samps;
+	// QVR BEGIN: snd_mixtrace: this mix's record
+	const qboolean	trace = snd_mixtrace.value > 0.f;
+	sndmixrec_t	rec;
+	double		t0 = 0.0, t1 = 0.0, t2 = 0.0, t3 = 0.0;
+	int		i;
+	// QVR END
 
 	if (!sound_started || (snd_blocked > 0))
 		return;
 
+	// QVR BEGIN: snd_mixtrace
+	if (trace)
+	{
+		memset (&rec, 0, sizeof (rec));
+		VR_SndMixNote (0, NULL);
+		t0 = Sys_DoubleTime ();
+	}
+	// QVR END
 	SNDDMA_LockBuffer ();
 	if (! shm->buffer)
 		return;
+	if (trace) // QVR
+		t1 = Sys_DoubleTime ();
 
 // Updates DMA time
 	GetSoundtime();
+	// QVR BEGIN: snd_mixtrace
+	if (trace)
+	{
+		rec.lead = paintedtime - soundtime;
+		rec.moved = soundtime - snd_mixlastsoundtime;
+		snd_mixlastsoundtime = soundtime;
+		for (i = 0; i < total_channels; i++)
+			rec.channels += snd_channels[i].sfx != NULL;
+	}
+	// QVR END
 
 // check to make sure that we haven't overshot
 	snd_mixstats.paints++; // QVR: snd_mixstats
@@ -1285,10 +1312,21 @@ static void S_Update_ (void)
 	samps = shm->samples >> (shm->channels - 1);
 	endtime = q_min(endtime, (unsigned int)(soundtime + samps));
 	endtime = VR_SndMixEnd (paintedtime, endtime); // QVR: whole frames of the spatial audio's voices
+	// QVR BEGIN: snd_mixtrace
+	if (trace)
+	{
+		rec.samples = q_max ((int) endtime - paintedtime, 0);
+		t2 = Sys_DoubleTime ();
+	}
+	// QVR END
 
 	S_PaintChannels (endtime);
+	if (trace) // QVR
+		t3 = Sys_DoubleTime ();
 
 	SNDDMA_Submit ();
+	if (trace) // QVR
+		S_MixTraceNote (&rec, t0, t1, t2, t3);
 }
 
 void S_BlockSound (void)

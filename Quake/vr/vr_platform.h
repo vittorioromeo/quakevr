@@ -25,7 +25,16 @@ void                libClose(void* lib);
 [[nodiscard]] double  processCpuSeconds(); // the process's CPU time, all its threads (user + kernel); 0 if not known
 [[nodiscard]] double  processAgeSeconds(); // since the process was created (the wall clock); < 0 if not known
 [[nodiscard]] za::U64 threadCycles();      // the calling thread's CPU cycles so far; 0 if not known
-void                  comInitThread();     // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
+// The calling thread so far (snd_mixtrace: was a long mix running, waiting or not scheduled): its CPU time (< 0 if not
+// known), the times it was taken off its core (preempted) and gave it up (a wait), its page faults (Linux/Android:
+// getrusage's; Windows: the CPU time only, in the scheduler's ticks).
+struct ThreadUsage
+{
+    double    cpuSeconds{-1.0};
+    long long preempted{0}, waited{0}, faults{0};
+};
+[[nodiscard]] ThreadUsage threadUsage();
+void                      comInitThread(); // COM on this worker thread (multithreaded; WASAPI's devices), else nothing
 // Sleeps about `seconds` on a high-resolution waitable timer (Windows 10 1803 and later; made on the first call):
 // false without one (and elsewhere). 0 seconds: whether there is one. (vr_sleep.cpp's frame cap)
 [[nodiscard]] bool hiResSleep(double seconds);
