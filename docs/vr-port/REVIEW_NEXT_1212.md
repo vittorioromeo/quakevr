@@ -65,7 +65,10 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 10. **Quest uploads unused draw entries.** `iw/r_world_arrays.c:307` uploads the group tail reserved
     in `r_brush.c:1022`. At 1,024 slots and eight commands per slot that is 64 KiB per flush.
     Bound uploads by the highest referenced vertex command and verify both eyes and portal views on Quest.
-    *Verdict (revtest): TRUE by the code; a patch is prepared, not applied (no headset time to measure it).*
+    *Verdict (revquest): TRUE, fixed. Quest 3, 4 launches a scene, next -> patch: uploads 397 -> 1.7 KB a frame on e1m1,
+    395 -> 0.7 on vrstart, 790 -> 66 on a heavily carved e1m1; the world's CPU time 0.04-0.07 ms a frame less in every
+    launch (all of the render thread's work 0.08-0.11 less on average). The GPU's time and the frame rate do not change.
+    Both eyes, a portal's view, carved walls and a half-open door: no difference beyond the picture's own noise.*
 11. **Repeated melee pose evaluation.** `vr_meleetell.cpp:150–187,532` samples a curve 48 times
     per timing calculation. Profile a crowd, then cache the peak by pose revision if material.
     Invalidate on editing the keys, chamber or reach.
