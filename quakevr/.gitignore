@@ -116,3 +116,5 @@
 /blender_request.txt
 # vr_grass_marks_test's own marks file (grassmarks)
 /grass_textures_test.txt
+# vr_texstudio test's own moss file (textweaks)
+/ambient_moss_test.txt

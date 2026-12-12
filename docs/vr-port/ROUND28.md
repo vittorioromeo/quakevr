@@ -5871,8 +5871,11 @@ related textures shown together and changed as a family; an ImGui window like th
     path's array layer copied after it, at most 6 ms of it a frame.
   - Fullbright texels and glow images take the brightness and the saturation, not the contrast (its offset would make
     black glow).
-  - What the game colours from a texture's texels follows: grass, rubble, door pieces, the debris's floor match, the
-    liquids' glow (transformOf, paletteOf). The grass regrows when a look is saved, not while it is dragged.
+  - What the game colours from a texture's texels follows (transformOf, paletteOf): grass, rubble, door pieces and the
+    debris's floor match once a look is saved and baked (`settledGeneration`), not while it is dragged; the liquids'
+    glow at the next map load. The rubble and door pieces are models made at the map's load and kept for the session:
+    `remakeCopies` lets go of a changed texture's, and the next use makes them again (before this a look changed in play
+    never reached them).
 - **The file**: quakevr/data/texture_tweaks.txt (`vr_textweaks_file`), one line a texture, only what is set; `vr_textweak`
   sets one from the console, `vr_textweaks_reload` reads it again. The marks keep their files and formats.
 - **No size.** A wall's texture is laid out by the map (its panels, doors, buttons and trims meet the edges they were
@@ -5882,9 +5885,28 @@ related textures shown together and changed as a family; an ImGui window like th
 - **Gone**: Debug > Grass > Texture Marks, its ten row cvars (vr_grass_mark_kind/band/low/density/height,
   vr_geomod_tex_material/size/resist/debris/weight) and vr_grass_mark_reset (`vr_grass_mark <texture> auto`).
   vr_geomod_tex_reset now takes the texture's name. In the headset the marks can be set from the console only.
-- **An old bug found on the way**: a map loaded from its relit copy (relit/, relit_custom/) gave its textures the
-  original map's name with the relit file's offsets, so any reload of one (vid_restart) read other bytes. They now keep
-  the file they came from.
-- **Tests**: vr_textweaks_test (the maths, the file, the families, a texture of the map baked and put back with its
-  texels read from the GPU), vr_texstudio test (the window by a mock mouse), vr_grass_marks_test and geomodtex_test.sh
-  turned to set the marks by name. Pictures: review/textweaks/.
+- **Two old bugs of one kind, fixed** (Mod_LoadTextures, gl_model.c): a map texture keeps the file and the offset it is
+  read again from (vid_restart, a live look), and either could be wrong.
+  - Relit maps: the file was `loadmodel->name` (maps/e1m1.bsp) while the bytes came from the relit copy
+    (relit/<game>/maps/e1m1.bsp) whose lumps lie elsewhere. The file is now VR_ModelFile's, the one really read.
+  - Quake 64 maps: their texture header is longer (miptex64_t), and the offset was counted with the ordinary one: every
+    texture was read again a few bytes early. The texels' address is now worked out once and used for the copy, the
+    end-of-lump check and the offset.
+  - The check: vr_textweaks_test reads every texture of the map again from its recorded file and offset and compares the
+    bytes with those loaded ("sources"): e1m1 (relit) 80 of 80 right; a Quake 64 copy of our vrcalibration map
+    (tw2_q64.py makes it) had 16 of 16 wrong before the fix and none after.
+- **Tests**: vr_textweaks_test (the maths, the file, the families, the sources above, a texture of the map baked and put
+  back with its texels read from the GPU); vr_textweaks_reach_test (on vrstart: a look set, changed and reset reaches the
+  grass blades, the rubble, a door piece and the debris colour, and reset gives back exactly what was made first);
+  vr_texstudio test (the window by a mock mouse and keys: the list, the sliders, Undo, a wall clicked in the view, the
+  right button's look, W A S D, the Hanging Moss row, his moss file unchanged); vr_grass_marks_test and
+  geomodtex_test.sh turned to set the marks by name. Pictures and scripts: review/textweaks/.
+- **Nothing tweaked, against next 53454444f0** (tw2_cmp.sh: two runs of each build, 960x540, fixed frames; flames,
+  particles and foam dots off, as they differ from run to run in one build too). e1m1 and e1m1 with replacement textures
+  (qrp), four turned flat views and the headset's: 0 pixels differ, but for one pixel off by 1 in one of e1m1's two pairs;
+  one such pixel differs between two runs of the same build too. vrstart: 12 to 127 pixels off by 1 or 2 and one distant
+  patch (under 10 x 10 pixels, off by up to 131); next against itself gives 10 to 119 pixels and the same patch. What
+  moves there was not looked into.
+- **Cost on the Quest 3: NOT MEASURED.** The headset's storage was full and refused the branch's APK (2026-12-12). The
+  scripts are ready (review/textweaks/scripts, twq_*.sh, twq_table.py): next against none, 12 and all 95 textures of
+  e1m1 and vrstart tweaked.
