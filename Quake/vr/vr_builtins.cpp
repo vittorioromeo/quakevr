@@ -1246,7 +1246,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"findflagsinview", PF_findflagsinview},
     {"liquidentry", PF_liquidentry},
     {"watersplash", PF_watersplash},
-    {"waterclimb", PF_waterclimb},
     {"grapplehold", PF_grapplehold},
     {"grapplereel", PF_grapplereel},
     {"botmovethink", PF_botmovethink},

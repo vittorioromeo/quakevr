@@ -289,7 +289,6 @@ Ent findflagsinview = 306 (Ent a0, int a1, float a2, vec3 a3, float a4, float a5
 float propthink = 307 (float a0)
 vec3 liquidentry = 308 (vec3 a0, vec3 a1)
 void watersplash = 309 (vec3 a0, vec3 a1, float a2, float a3)
-float waterclimb = 310 (float a0)
 void grapplehold = 311 (Ent a0, float a1, vec3 a2, float a3, float a4, float a5)
 float grapplereel = 312 (Ent a0, float a1, float a2)
 float botmovethink = 313 (vec3 a0)

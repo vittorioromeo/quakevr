@@ -748,6 +748,8 @@ constexpr float strokeHeardPast = 0.92f;
 constexpr float reverseWeakRange = 0.3f;
 // Faster than this (m/s), a hand is taken for a tracking jump, not a stroke.
 constexpr float glitchSpeed = 8.f;
+// Units back towards the body the water is looked for, for a hand the level holds at a wall's face (a hand's breadth).
+constexpr float wallStrokeBack = 4.f;
 // Stroke Against Palm (vr_swim_against_palm): a hand moving within 60 degrees of where its palm faces (the palm
 // leading) pushes fully, one moving within 60 degrees of where the back of the hand faces pushes by the setting, and
 // between (the edge leading) it blends smoothly: over the cosine from this to minus this.
@@ -1032,7 +1034,25 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         {
             continue;
         }
-        if (!worldtrace::isLiquid(SV_PointContents(p)) || !(speedMs > minSpeed)) // out of the water (or slime, lava); still
+        // In the water: the hand's point, or (vrmantle: "a fast hand motion going downwards in water should still give
+        // the player upwards momentum", at a pool's edge as in open water) the water beside it when the level holds the
+        // drawn hand at a wall's face (an arm reaching past the bank he swims against: its point on the face is in the
+        // wall as often as in the water, a stroke there pushed 17 where the same stroke a hand's breadth back pushed
+        // 115): a hand's breadth back towards the body, at the hand's height.
+        bool wet = worldtrace::isLiquid(SV_PointContents(p));
+        if (!wet && speedMs > minSpeed)
+        {
+            const glm::vec2 back{ent->v.origin[0] - hand.pos.x, ent->v.origin[1] - hand.pos.y};
+            const float     far = glm::length(back);
+            if (far > wallStrokeBack)
+            {
+                vec3_t q{hand.pos.x + back.x / far * wallStrokeBack,
+                         hand.pos.y + back.y / far * wallStrokeBack,
+                         hand.pos.z};
+                wet = worldtrace::isLiquid(SV_PointContents(q));
+            }
+        }
+        if (!wet || !(speedMs > minSpeed)) // out of the water (or slime, lava); still
         {
             endStroke(ent, state, h, now);
             continue;

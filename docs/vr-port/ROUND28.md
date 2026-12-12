@@ -6311,3 +6311,64 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
   the base's build. mp (tests_for.py's list and mp_drill): mp_netsafe 14/0, mp_avatarcal 10/0, mp_body 13/0, mp_pickup
   10/0, mp_cosmetics 32/0, mp_drill 12/0; mp_rules 15/1 ("every setting on a rule page has its kind": 31 unset,
   vr_movement_mode, vr_move_curve, ...): the same on the base's build.
+
+## vrmantle, second pass: out of a pool by the hands (single player and multiplayer), strokes at a wall, the fence across the way, review point 7 (branch agent/vrmantle, 2026-12-12)
+
+After the coordinator's list on 053c2d8d52. The first pass is the section "vrmantle" above.
+
+- **Out of a pool by a grip: single player as multiplayer.** Two causes made the start map's pool work as a remote
+  client and not in single player (`climb::takeTry`): (1) the time a grip pressed at no hold keeps looking went by
+  "in the air", and a swimmer at the surface bobs between water levels 1 and 2: single player's press fell on the
+  level-1 moment (the jump's 0.325 s), the remote client's on level 2 (the water's 1.5 s); now by `swimming` first.
+  (2) that pool's bank is level with the water, 27 units over a surface swimmer's feet, under Lowest Ledge (30):
+  afloat a top need only be `vr_climb_water_min_height` (18) over the feet (`lower`, into `findHold`). And a grab
+  reaches `vr_climb_water_leniency` (8 cm) further in water than in mid-air (a hand 4 units short of a lip found
+  nothing: the mid-air reach is 4.3). `midAir()` counts one waist deep; the console's `vr_climb_try`/`vr_climb_probe`
+  search by the same reach and lowest ledge (`reachUnits`, `lowerAfloat`). Tunables: Climbing > "Water: Extra Grab
+  Reach", "Water: Lowest Ledge".
+- **The sweep** (`Misc/quakevr/climb/vrmantle_poolsweep.py`, single player, map vrmantle's 5 pools, edges 8, 16, 24,
+  32 over the water and the shallow one; the hand's place probed: a swimmer against the wall floats with his middle
+  8.9 units from the lip): an empty hand's grip pressed early (13 units over the bank, then pulled down) or late (at
+  the lip, then pulled), 6 past the lip, at it, 2 and 4 short of it: out, all 5 pools, both ways (40 of 40; 4 short
+  was "in" everywhere before the reach); 8 short (a hand beside his head): in, by design. The shotgun's hand pushed
+  down: out 6, 4, 3 and 2 past the lip, in at 1 and at the lip (a push wants the hand over the top). 25 judged, 25/0.
+  Multiplayer (`mp_test.py predictclimb --part poolsweep`, B 150 ms behind each way): the 20 grips out, where his own
+  view has him; the push out of 4 pools (the 32 edge is not judged there: one hand's push lifts him 14.6 units, the
+  head 2.4 over the top, no mantle unless the take catches him high in his bob).
+- **A push's hold mantles after 3 units of push** (`pmove::mantlePullPush`; a grip's 8 stay): a swimmer at a low bank
+  has its top at his waist, the hand pushed down on it has little way left (as a remote client 5 to 7.6 units after
+  the take: he hung there, 3 pools of 5).
+- **Strokes** (`Misc/quakevr/climb/vrmantle_strokes.py`, pool 1, both hands palm down 0.7 m, the body sinking at
+  42 units/s, no jump key): slow 0.8 m/s nothing, medium 1.5 m/s 19 units/s a hand (he stops sinking), fast 2.5 m/s
+  115 a hand: -42 -> +71 in the stroke, +86 at its peak, 16 to 17 units of rise. The same numbers on origin/next and
+  here under water, in open water and at an edge. With the arms past the bank's face or the hands coming down over
+  the bank, origin/next gave 17 a hand (fast) and 3 to 4 (medium): the drawn hand is held out of the wall, its point
+  is in the wall, not in water. Now the point 4 units back towards the body counts too
+  (`vr_physics_water.cpp` `wallStrokeBack`): 115 and 19 there as in open water.
+- **Review point 7** (REVIEW_NEXT_1212.md, "Predicted climbing may release early"): TRUE, fixed. A push's hold
+  (an empty hand: Only With Weapons off) closed into a grip was flipped by the server's frame (`gripHand`) and not in
+  the moves: his replay, on a state from before the server knew of the grip, let go when the hand rose over the
+  push's let-go height (2 to 4 units over the top). `predictclimb --part pushgrip` (B 150 ms each way, the hand
+  closed at 1.8 s, lifted 0.5 m 0.1 s or 0.6 s later, in 0.25 s or 0.04 s): with the body back on the floor a let-go
+  moves nothing (corrections 0.000 to 0.033, 185 to 189 hanging states); with the walking stick held back his view
+  walked off and snapped back: corr_max 13.617 units. Now `pmove::HangGrip::closes` (the hand empty, set by
+  `climb::hangPath`, two bits of the state's support byte) and the flip in `pmove::playerMoveOne`, the server's moves
+  and the replay alike: 0.000 (258 states), 18/0.
+- **Dead code removed:** pmove's scripted water climb (`waterClimbHand`, `waterClimbTry`, `Rules.waterClimb`,
+  `climbHands`, `Body::waterClimbed`, `waterClimbPull`), the prediction's `waterClimbFrame` and its report fields,
+  the builtin `waterclimb`, `vr_movewaterclimb`'s reads. Kept, the tables being append-only: function slots 2347/2348
+  (`VR_WaterClimb_FreeHands`, `VR_WaterClimb_Climbed`: stubs), field 165, builtin slot 310 (null).
+- **Tutorial room 3:** the fence stands across the court before the first barrier (x 2432..2464): chest-high (52) on
+  the arrows' line, waist-high (36) beside it, over the head (84) at the north wall; the MANTLE board on the north
+  wall at 0.6 (the lesson's own is 0.7), its lamp over it; the Mantling panel on the south wall. The playtest's new
+  gate `fence` (grips the chest-high top, pulls, is over it).
+- **The tutorial playtest's failures** were not mantling's: its `weapons` gate needs 3 pellets on the farthest
+  target (709 units off, seen at an angle) in three shots and gets 1 to 3 by the spread: target 7's hits in nine
+  logs, clean origin/next 2 (clock seed: 34/52) and 3 (`--seed 1`: 51/52), this branch 1, 2, 1, 2, 2 (fail), 3
+  (pass). The door then stays shut and every later gate fails at 4772 291. (The first report's stuck autopilot at
+  2172 -504 was room 12b's door: the axe had fallen off its table before the mock's grab, no throw.) The gate now
+  shoots the three farthest targets again (8 shots, four at the farthest): `--god --seed 1` 52 of 53, the one `rope`
+  ("across: not yet by the mock"), as on origin/next.
+- **Multiplayer's water part** runs on map vrmantle (pool 1 in the full run): the old `--part waterclimb` put B at
+  the start map's pool, which is not in the map the harness's games find as "start": he fell out of the world (the
+  2026-12-10 runs in this tree too).

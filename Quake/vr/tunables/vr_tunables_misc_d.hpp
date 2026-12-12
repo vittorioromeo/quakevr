@@ -93,7 +93,7 @@ inline constexpr Tunable vr_drillsnd_release{"vr_drillsnd_release", "0.3", tunab
 inline constexpr Tunable vr_drillsnd_start_delay{"vr_drillsnd_start_delay", "5.2", tunableValue("5.2")};
 inline constexpr Tunable vr_drillsnd_attn{"vr_drillsnd_attn", "0.8", tunableValue("0.8")};
 #else
-extern Tunable tunables[3730]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3732]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_doom_args = tunables[44];
 inline constexpr Tunable& vr_doom_attenuation = tunables[45];
 inline constexpr Tunable& vr_doom_focus_angle = tunables[46];

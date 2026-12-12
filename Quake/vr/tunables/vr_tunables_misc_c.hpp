@@ -99,10 +99,12 @@ inline constexpr Tunable vr_climbpush_high{"vr_climbpush_high", "2", tunableValu
 inline constexpr Tunable vr_climbpush_reach{"vr_climbpush_reach", "6", tunableValue("6")};
 inline constexpr Tunable vr_climbpush_lift{"vr_climbpush_lift", "3", tunableValue("3")};
 inline constexpr Tunable vr_climbpush_items{"vr_climbpush_items", "3", tunableValue("3")};
+inline constexpr Tunable vr_climb_water_leniency{"vr_climb_water_leniency", "8", tunableValue("8")};
+inline constexpr Tunable vr_climb_water_min_height{"vr_climb_water_min_height", "18", tunableValue("18")};
 inline constexpr Tunable vr_climb_water_grab_time{"vr_climb_water_grab_time", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_climbpush_water_high{"vr_climbpush_water_high", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3730]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3732]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_compat_muzzle = tunables[0];
 inline constexpr Tunable& vr_crates_exclude = tunables[57];
 inline constexpr Tunable& vr_carry_two_hands_detach = tunables[95];
@@ -193,8 +195,10 @@ inline constexpr Tunable& vr_climbpush_high = tunables[3724];
 inline constexpr Tunable& vr_climbpush_reach = tunables[3725];
 inline constexpr Tunable& vr_climbpush_lift = tunables[3726];
 inline constexpr Tunable& vr_climbpush_items = tunables[3727];
-inline constexpr Tunable& vr_climb_water_grab_time = tunables[3728];
-inline constexpr Tunable& vr_climbpush_water_high = tunables[3729];
+inline constexpr Tunable& vr_climb_water_leniency = tunables[3728];
+inline constexpr Tunable& vr_climb_water_min_height = tunables[3729];
+inline constexpr Tunable& vr_climb_water_grab_time = tunables[3730];
+inline constexpr Tunable& vr_climbpush_water_high = tunables[3731];
 #endif
 
 } // namespace qvr

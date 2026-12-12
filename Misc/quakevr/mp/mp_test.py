@@ -110,9 +110,11 @@ Tests:
     predictclimb  (B8h, B8i, B8j) on vrclimb, B 150 ms behind each way hangs from the ledge, pulls himself up and lets
              go, then mantles onto it: the hang's steps, the mantle's test and the mantle run in his moves, his replay's
              corrections under a unit (the hold's take and the mantle's start too); at rest he is where the server has
-             him; a hold taken in the air (B8j part 2); the hands' climb out of the start map's pool (B8j part 3); the
-             grapple's reel and hang from vrclimb's ceiling (B8j part 4). --part hang|mantle|airgrab|waterclimb|grapple:
-             one alone.
+             him; a hold taken in the air (B8j part 2); the grapple's reel and hang from vrclimb's ceiling (B8j part
+             4); the hands' way out of a pool of map vrmantle (grips early and late, at the lip and short of it, the
+             shotgun's hand pushed down on the bank). --part hang|mantle|airgrab|waterclimb|grapple: one alone;
+             --part poolsweep: the five pools; --part pushgrip: a push's hold closed into a grip, then lifted
+             (REVIEW_NEXT_1212.md point 7).
     predictslide (B14) on e1m1, B 150 ms behind each way and 5% lost slides (vr_slide: the turning stick pulled
              down) running north: the slide in his moves, his corrections under a unit; twice, the second ended by a
              jump; at rest where the server has him.
@@ -9369,9 +9371,15 @@ def predict_climb(s):
         if PART in ("", "airgrab"):
             predict_airgrab(s, srv, a, b, ea, eb)
         if PART in ("", "grapple"):
-            predict_grapple(s, srv, a, b, eb)  # (on vrclimb: before waterclimb's start map)
+            predict_grapple(s, srv, a, b, eb)  # (on vrclimb: before the pools' map)
+        # (the way out of the water by the hands: pool 1 of map vrmantle; the start map's pool of the old waterclimb
+        # part is not in the map the harness's games find as "start": B fell out of the world there)
         if PART in ("", "waterclimb"):
-            predict_waterclimb(s, srv, a, b, eb, first=k == 0)
+            predict_poolsweep(s, srv, a, b, eb, pools=(1,))
+        if PART == "poolsweep":  # (its own run: 25 plays, the five pools)
+            predict_poolsweep(s, srv, a, b, eb)
+        if PART == "pushgrip":  # (its own run, on map vrmantle)
+            predict_pushgrip(s, srv, a, b, eb)
 
 
 SLIDE_LOSS = 0.05  # mp_predictslide: B's game packets lost, each way (with PREDICT_LAG)
@@ -9545,57 +9553,136 @@ def predict_airgrab(s, srv, a, b, ea, eb):
     b.cmd("vr_mock_play; -graboff; -grabmain")
 
 
-def waterclimb_play():
-    """At the start map's pool, swimming west to its edge (the stick forward, the jump key held at the surface), the
-    main hand raised over the edge's top 0.4 m ahead and gripping at 2.5 s, pulled down 0.9 m in a second (0.9 m/s:
-    the climb wants 0.3) -- lifted out as the hand passes over the top; let go, the stick let go at 3.6 s."""
-    hand = "main 0.15 %.2f -0.40 70 0 0"
-    return ["0.000 head 0 1.646 0", "0.000 off -0.30 1.1 -0.2 70 0 0", "0.000 " + hand % 1.5, "2.500 " + hand % 1.5,
-            "3.500 " + hand % 0.6, "6.000 " + hand % 0.6, "0.000 cmd +jump", "0.000 cmd vr_mock_stick off 0 1",
-            "2.500 cmd +grabmain", "3.600 cmd -grabmain", "3.600 cmd -jump", "3.600 cmd vr_mock_stick off 0 0"]
+PUSHGRIP_SPOT = (48.0, -18.0, 24.0)  # map vrmantle: before its 48 block's south face (the mantle tests' spot)
 
 
-def predict_waterclimb(s, srv, a, b, eb, first=True):
-    """MP_PLAN B8j part 3: the hands' climb out of the water predicted (VR's default, vr_water_jump 0; climbing on).
-    On the start map's pool B swims to its west edge (no ledge of the ledge map there: a bank the climb's hold does not
-    take), grips over the top and pulls his hand down: the climb (pmove::waterClimbTry, the function single player's
-    frame calls through QC's builtin) runs in each move on the server and in his replay (the empty hands in the
-    state), so the lift out is no correction (it was the water jump's whole rise, a round trip late); out on the top
-    at rest he stands where the server has him."""
-    if first:
-        since_a, since_b = a.mark(), b.mark()
-        srv.cmd("changelevel start; vr_water_jump 0; developer 1; vr_climb_debug 1")
-        a.wait(r"mp_event: .*joined map=start", 120, since_a, "A on start")
-        b.wait(r"mp_event: .*joined map=start", 120, since_b, "B on start")
-    b.cmd("notarget; god; vr_mock_play; -graboff; -grabmain; vr_mock_hand head")
-    put_at(srv, b, eb, WATERJUMP_SPOT, WATERJUMP_YAW)
-    own = None
-    for _ in range(100):
-        own = org_of(status(b), "mp_player", "self", 1)
-        if own and math.hypot(own[0] - WATERJUMP_SPOT[0], own[1] - WATERJUMP_SPOT[1]) <= 4:
-            break
-    else:
-        raise StepFailed("B's prediction never put in the pool (he draws himself at %s)" % own)
-    since, since_b = srv.mark(), b.mark()
-    b.cmd("vr_mp_predict_report reset")
-    play(s, b, "waterclimb", waterclimb_play())
-    pr = predict_segment(s, b, "climbing out of the water by hand", "", 72, ("", "", "", "", "", "", ""), reset=False)
-    s.metric("b_predict_waterclimb", pr)
-    # (vrmantle, his VR note 2026-12-12: no scripted lift out of the water by a hand's stroke any more; the grip held
-    # as the hand comes down takes the edge as a hold, the pull lifts him and the mantle puts him on its top)
-    climbed = wait_quietly(srv, r"climb: mantled onto", 3, since, "the server's mantle out of the pool")
-    sv = org_of(status(srv), "mp_client", "slot", eb - 1)
-    s.check("B pulled himself out of the water (the grip held as the hand came down took the edge, the pull and the "
-            "mantle put him on its top: no scripted lift)", bool(climbed) and int(pr.get("wclimb", 0)) == 0 and bool(sv) and
-            sv[2] >= WATERJUMP_SPOT[2] + 24.0,
-            "%s; wclimb %s; the server has him at %s" % (climbed[1].strip() if climbed else "no mantle line",
-                                                       pr.get("wclimb"), sv))
-    predict_corr_check(s, "climbing out of the water by hand", pr)
-    own = org_of(status(b), "mp_player", "self", 1)
-    gap = dist(own, sv) if own and sv else 99.0
-    s.check("out of the water at rest B stands where the server has him (within 1 unit)", gap <= 1.0,
-            "B draws himself at %s, the server has him at %s" % (own, sv))
-    b.cmd("vr_mock_play; -graboff; -grabmain; -jump; vr_mock_stick off 0 0")
+def pushgrip_play(gap, dur=0.25, back=False):
+    """An empty main hand, palm down, pushed down on the 48 block's top by 0.3 m at 1 m/s (a push's hold: the body
+    rises with it), held; at 1.8 s the hand closes on it (the grip pressed: a hold as any from now), `gap` seconds later
+    it is lifted 0.5 m in `dur` s, 0.2 m over the top (over where a push's hold lets go), and held there; the grip let
+    go 3 s after the lift. `back`: the walking stick held back from the lift on (a hold kept: he stays; a hold let go,
+    his body back on the floor by then: he walks off backwards)."""
+    hand = "main 0.15 %.3f -0.9 0 0 90"
+    lift = 1.8 + gap
+    return ["0.000 head 0 1.646 0", "0.000 off -0.30 1.0 -0.1 0 0 0", "0.000 main 0.15 1.2 -0.3 0 0 90",
+            "0.600 " + hand % 1.55, "1.000 " + hand % 1.55, "1.300 " + hand % 1.25, "%.3f " % lift + hand % 1.25,
+            "%.3f " % (lift + dur) + hand % 1.75, "%.3f " % (lift + 6.0) + hand % 1.75, "1.800 cmd +grabmain",
+            "%.3f cmd -grabmain" % (lift + 3.0)] + (["%.3f cmd vr_mock_stick off 0 -1" % lift] if back else [])
+
+
+def predict_pushgrip(s, srv, a, b, eb):
+    """REVIEW_NEXT_1212.md point 7 ("Predicted climbing may release early"): a push's hold (Automatic Mantling, empty
+    hands allowed here) turned into a grip by closing the hand on it, then the hand lifted over where a push's hold
+    lets go, as a remote client 150 ms behind each way: lifted 0.1 s after the hand closed (inside the round trip: his
+    replay still runs on a state from before the server knew of the grip) and 0.6 s after it (outside). The server
+    keeps the hold until the grip lets go; his replay must too (no fall and snap back: corrections under a unit)."""
+    since_a, since_b = a.mark(), b.mark()
+    srv.cmd("changelevel vrmantle; developer 1; vr_climb_debug 1; vr_climb_push 1; vr_climb_push_weapons 0; "
+            "vr_climb_push_water 0; vr_climb_push_strict 1")
+    a.wait(r"mp_event: .*joined map=vrmantle", 120, since_a, "A on vrmantle")
+    b.wait(r"mp_event: .*joined map=vrmantle", 120, since_b, "B on vrmantle")
+    # (the third: flung up, 6.5 units a move: more in one move than a push's hold lets go over its top; the last: the
+    # stick held back from the lift on: the lift lowers him to the floor, where a let-go alone moves nothing)
+    for gap, dur, back in ((0.1, 0.25, False), (0.6, 0.25, False), (0.1, 0.04, False), (0.1, 0.25, True)):
+        b.cmd("notarget; god; vr_mock_play; vr_mock_stick off 0 0; -graboff; -grabmain; vr_mock_hand head")
+        put_at(srv, b, eb, PUSHGRIP_SPOT, 90)
+        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled before the block")
+        since = srv.mark()
+        b.cmd("vr_mp_predict_report reset")
+        tag = "%d_%d%s" % (round(gap * 1000), round(dur * 1000), "_back" if back else "")
+        play(s, b, "pushgrip_" + tag, pushgrip_play(gap, dur, back))
+        # (to a second and a half after the lift: the grip still held)
+        pr = predict_segment(s, b, "a push's hold closed into a grip, lifted %.1f s later in %.2f s%s" % (
+                                 gap, dur, ", the stick held back" if back else ""), "", 72,
+                             ("",) * int(1.8 + gap + 1.5 + 0.99), reset=False)
+        s.metric("b_predict_pushgrip_" + tag, pr)
+        pushed = wait_quietly(srv, r"climb: main hand pushes at", 0.5, since, "the server's push hold")
+        let_go = wait_quietly(srv, r"climb: main hand (lets go|out of reach)", 0.5, since, "a let-go (none wanted yet)")
+        s.check("hand closed on a pushed top, lifted %.1f s later in %.2f s%s: the server keeps the hold while the grip "
+                "is held" % (gap, dur, ", the stick held back" if back else ""),
+                bool(pushed) and not let_go,
+                "%s; %s" % (pushed[1].strip() if pushed else "no push line", let_go[1].strip() if let_go else "no let-go"))
+        s.check("... and B's replay keeps it too (his corrections under 1.0 unit: no fall and snap back)",
+                float(pr.get("corr_max", 99)) < 1.0 and int(pr.get("hang_n", 0)) >= 60,
+                "corr_n %s corr_max %s trans_n %s trans_max %s hang_n %s" % (
+                    pr.get("corr_n"), pr.get("corr_max"), pr.get("trans_n"), pr.get("trans_max"), pr.get("hang_n")))
+        gone = wait_quietly(srv, r"climb: main hand lets go", 6, since, "the let-go as the grip opens")
+        s.check("... the grip let go, the hold is let go", bool(gone), gone[1].strip() if gone else "no let-go line")
+        b.cmd("vr_mock_play; vr_mock_stick off 0 0; -graboff; -grabmain")
+
+
+POOL_SURF = (8, 16, 24, 32, 16)  # map vrmantle's pools: their edges over the water (make_vrmantle_map.py POOLS)
+
+
+def pool_play(n, how, short):
+    """Swimming against pool `n`'s north edge (the jump held, the stick forward), the main hand `short` units short of
+    the lip: 'early' the grip pressed 13 units over the bank and the hand pulled down past the lip, 'late' pressed at
+    the lip and pulled, 'push' (a weapon in it) pushed down on the bank's top with no grip of the ledge."""
+    top = (POOL_SURF[n] + 32.2) / 37.8
+    # (probed: a swimmer against the wall floats with his middle 8.93 units from the lip; a metre ahead of the mock's
+    # head is 31.5 units: vrmantle_poolsweep.py)
+    hand = "main 0.15 %.3f -" + "%.3f 0 0 90" % ((8.93 - short) / 31.5)
+    lines = ["0.000 head 0 1.646 0", "0.000 off -0.30 %.3f -0.2 0 0 0" % (top - 0.5), "0.000 cmd +jump",
+             "0.000 cmd vr_mock_stick off 0 1", "0.000 " + hand % (top + 0.35), "2.500 " + hand % (top + 0.35)]
+    if how == "early":
+        return lines + ["2.600 cmd +grabmain", "2.700 " + hand % (top + 0.35), "3.900 " + hand % (top - 0.9),
+                        "9.000 " + hand % (top - 0.9), "3.000 cmd -jump", "3.000 cmd vr_mock_stick off 0 0"]
+    if how == "late":
+        return lines + ["2.900 " + hand % top, "3.100 " + hand % top, "4.100 " + hand % (top - 0.9),
+                        "9.000 " + hand % (top - 0.9), "3.000 cmd +grabmain", "3.050 cmd -jump",
+                        "3.050 cmd vr_mock_stick off 0 0"]
+    return lines + ["2.900 " + hand % (top + 0.25), "3.100 " + hand % (top + 0.25), "4.100 " + hand % (top - 0.75),
+                    "9.000 " + hand % (top - 0.75), "3.600 cmd -jump", "3.600 cmd vr_mock_stick off 0 0"]
+
+
+def predict_poolsweep(s, srv, a, b, eb, pools=(0, 1, 2, 3, 4)):
+    """vrmantle (2026-12-12): the way out of a pool by the hands, as a remote client (B, 150 ms behind each way), on
+    map vrmantle's five pools (edges 8, 16, 24, 32 over the water; the last shallow): an empty hand's grip pressed
+    early or late, at the lip and 4 units short of it (over the water), and the shotgun's hand pushed down on the bank
+    6 units past the lip (Automatic Mantling's defaults: only with weapons): each puts him on the floor (the server's place), where his own view has
+    him. (Single player's sweep of the same plays: Misc/quakevr/climb/vrmantle_poolsweep.py.)"""
+    since_a, since_b = a.mark(), b.mark()
+    srv.cmd("changelevel vrmantle; vr_water_jump 0; developer 1; vr_climb_debug 1; vr_climb_push 1; "
+            "vr_climb_push_weapons 1; vr_climb_push_water 0; vr_climb_push_strict 1")
+    a.wait(r"mp_event: .*joined map=vrmantle", 120, since_a, "A on vrmantle")
+    b.wait(r"mp_event: .*joined map=vrmantle", 120, since_b, "B on vrmantle")
+    ways = [("early", 0), ("early", 4), ("late", 0), ("late", 4), ("push", -6)]
+    for n in pools:
+        spot = (n * 192 + 64.0, -548.0, -POOL_SURF[n] - 10.0)
+        for how, short in ways:
+            if how == "push" and POOL_SURF[n] >= 32:
+                # (the highest edge, 32 over the water: one hand's push, 0.75 m after the take, lifts him 14.6 units,
+                # his head 2.4 over the top: no mantle unless the take catches him high in his bob, 1 run of 3 here;
+                # single player's sweep, its frames fixed, has the case)
+                continue
+            b.cmd("notarget; god; vr_mock_play; vr_mock_button main grip 0; -graboff; -grabmain; -jump; "
+                  "vr_mock_stick off 0 0; vr_mock_hand head")
+            if how == "push":
+                # (the super shotgun, held by its grip, the default grip mode: given a second after the grip, the server
+                # has the grip by then; grip_then_give's wait for the server's "grip: ... pressed" line timed out here)
+                # (half a second first: the last play's grip let go and this press in one of his frames are no press
+                # to the server, the gun then falls out of a hand that never gripped)
+                b.quiet(r"mp_predict_corr: ", 0.5, 20, "B's grip let go")
+                b.cmd("vr_mock_hand main 0.15 1.2 -0.3 0 0 90; vr_mock_button main grip 1")
+                b.quiet(r"mp_predict_corr: ", 1.0, 20, "B's grip held a second")
+                b.cmd("impulse %d" % (150 + 5))
+                b.quiet(r"mp_predict_corr: ", 0.5, 20, "the gun given")
+            put_at(srv, b, eb, spot, 90)
+            since = srv.mark()
+            play(s, b, "pool%d_%s_%d" % (n, how, short), pool_play(n, how, short))
+            climbed = wait_quietly(srv, r"climb: mantled onto", 8, since, "the server's mantle out of pool %d" % n)
+            b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled")
+            sv = org_of(status(srv), "mp_client", "slot", eb - 1)
+            own = org_of(status(b), "mp_player", "self", 1)
+            gap = dist(own, sv) if own and sv else 99.0
+            s.check("pool %d (its edge %d over the water), %s: out of the pool, where his own view has him (within 1 "
+                    "unit)" % (n, POOL_SURF[n], "the shotgun's hand pushed down on the bank, 6 past the lip" if how == "push" else
+                               "an empty hand's grip pressed %s, %d short of the lip" % (how, short)),
+                    bool(climbed) and bool(sv) and sv[2] >= 20.0 and gap <= 1.0,
+                    "%s; the server has him at %s, he draws himself at %s" % (
+                        climbed[1].strip() if climbed else "no mantle line", sv, own))
+            # (the grip let go drops the push's weapon, the hold grip mode: the hand empty for the next pool)
+            b.cmd("vr_mock_play; vr_mock_button main grip 0; -graboff; -grabmain; -jump; vr_mock_stick off 0 0")
 
 
 GRAPPLE_AT = (CLIMB_SPOT[0] - 8.0, CLIMB_SPOT[1], 500.0)  # (vrclimb's ceiling, 512, over the climb spot: a hook in the
@@ -13739,7 +13826,7 @@ def main():
     ap.add_argument("--permove-skip", type=int, default=0,
                     help="predictclimb: the server's vr_net_permove_skip (1 the hands' climb out, 2 the grapple: left to "
                          "QuakeC once a frame; its part should then fail)")
-    ap.add_argument("--part", default="", choices=["", "lift", "waterjump", "swim", "crawl", "hang", "mantle", "airgrab", "waterclimb", "grapple", "give", "use", "samename", "signon", "inject", "injectup"],
+    ap.add_argument("--part", default="", choices=["", "lift", "waterjump", "swim", "crawl", "hang", "mantle", "airgrab", "waterclimb", "poolsweep", "pushgrip", "grapple", "give", "use", "samename", "signon", "inject", "injectup"],
                     help="predict: only this segment (traced with vr_mp_watch 1; --watch 2); predictclimb: hang, mantle, airgrab, waterclimb or grapple; disarm: give or use, the rounds alone")
     ap.add_argument("--seed", type=int, default=0, help="fuzz: the proxy's corruptions from this seed (0: a new one, printed)")
     ap.add_argument("--b-maxfps", type=int, default=0, help="loss: B's host_maxfps while tracing A (0: as launched)")

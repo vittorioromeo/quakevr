@@ -732,54 +732,6 @@ void waterJumpTry(Body& b, const Input& in, const Rules& r)
     }
 }
 
-// One hand's try (QC VR_WaterClimb_HandPull, moved here: MP_PLAN B8j part 3).
-bool waterClimbHand(Body& b, const Input& in, const Rules& r, int h)
-{
-    if (!((r.climbHands & (1 << h)) && (in.grabs & (1 << h)) && in.handVel[h][2] <= -waterClimbPull))
-    {
-        return false;
-    }
-    float       d[2] = {in.hands[h][0], in.hands[h][1]};
-    const float len  = ZA_MATH_SQRTF(d[0] * d[0] + d[1] * d[1]);
-    if (!(len >= 8.f))
-    {
-        return false; // a hand by the body
-    }
-    const vec3_t  p{b.origin[0] + in.hands[h][0], b.origin[1] + in.hands[h][1], b.origin[2] + in.hands[h][2]};
-    const vec3_t  from{p[0], p[1], p[2] + 4.f}, to{p[0], p[1], p[2] - 16.f};
-    const trace_t under = b.line(from, to);
-    if (under.fraction >= 1.f || under.startsolid || under.plane.normal[2] < 0.7f)
-    {
-        return false; // no ground under the hand (a top that could be stood on) to push on
-    }
-    const float top = under.endpos[2];
-    d[0] /= len;
-    d[1] /= len;
-    vec3_t movedir;
-    if (!waterJumpAlong(b, d, r, movedir))
-    {
-        return false;
-    }
-    // Lifted high enough to clear the top under the hand (Quake's 225 units/s rise reaches about 31 units: a bank's top
-    // higher than the waist is not climbed so), and carried over the edge a little faster than Quake's.
-    const float rise = top - (b.origin[2] + r.minsZ) + 6.f;
-    if (rise > 0.f && r.gravity > 0.f)
-    {
-        b.velocity[2] = za::max(225.f, ZA_MATH_SQRTF(2.f * r.gravity * rise));
-    }
-    VectorScale(movedir, 1.6f, movedir); // (Quake's: away from the edge's face, 50 units/s)
-    b.jumpDir[0] = movedir[0];
-    b.jumpDir[1] = movedir[1];
-    b.waterJumped(movedir);
-    b.waterClimbed(h, rise - 6.f, b.velocity[2]);
-    return true;
-}
-
-bool waterClimbTry(Body& b, const Input& in, const Rules& r)
-{
-    return waterClimbHand(b, in, r, 1) || waterClimbHand(b, in, r, 0);
-}
-
 float grappleReel(float& len, float full, float age, float dist, float shortest, float dt)
 {
     const float speed = full * za::min(1.f, 0.2f + 0.8f * age / grappleRamp);
@@ -1415,7 +1367,7 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
         // (The head's height over the top: under it, he can lean up and down over the ledge without mantling.)
         const float pulledDown = g.relAtGrabZ - rel[k][2];
         const float headAbove  = headZ + now.z - g.top;
-        if (pulledDown < mantlePull || headAbove < h.mantleHeight - mantleFlushEase)
+        if (pulledDown < (g.support ? mantlePullPush : mantlePull) || headAbove < h.mantleHeight - mantleFlushEase)
         {
             continue;
         }
@@ -1666,9 +1618,13 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
         {
             // (climbmomentum: a push's hold, as long as the hand stays down on its top)
             HangGrip& g = b.hang.grips[k];
-            g.active    = g.active &&
-                          (g.support ? b.origin[2] + in.tracked[k][2] <= g.top + g.pushZ : (in.grabs & (1 << k)) != 0);
-            any         = any || b.hang.grips[k].active;
+            if (g.active && g.support && g.closes && (in.grabs & (1 << k)) != 0)
+            {
+                g.support = false; // (vrmantle: an empty hand closed on the top it pushed on: a grip from now)
+            }
+            g.active = g.active &&
+                       (g.support ? b.origin[2] + in.tracked[k][2] <= g.top + g.pushZ : (in.grabs & (1 << k)) != 0);
+            any      = any || b.hang.grips[k].active;
         }
         b.hang.on = any;
     }
@@ -1767,12 +1723,6 @@ void playerMoveOne(Body& b, const Input& in, const Rules& r, MoveNotes* notes)
         {
             notes->swim = true;
         }
-    }
-    // ... or the hands' climb out (its .vr_movewaterclimb: vr_water_jump 0, climbing on; B8j part 3), waist deep (in a
-    // water jump too, as QC's CheckWaterJump: a hand still pulling down lifts him again).
-    if (r.waterClimb && b.waterLevel == 2 && waterClimbTry(b, in, r) && notes)
-    {
-        notes->swim = true;
     }
     if (r.jumpSpeed > 0.f)
     {

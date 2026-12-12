@@ -4169,5 +4169,7 @@ QVR_TUNABLE(vr_climbpush_high, "2") // units: and at most this far over them (hi
 QVR_TUNABLE(vr_climbpush_reach, "6") // units: a weapon's hand finds the top this much further than a grip does (the weapon holds the hand over it by its own shape; an empty hand never further than a grip); over Strictness
 QVR_TUNABLE(vr_climbpush_lift, "3") // units: the hand (the controller) risen this far over the top it pushes on lets go of it
 QVR_TUNABLE(vr_climbpush_items, "3") // what a pushing hand may hold: 1 nothing, 2 a weapon, 4 anything else (a carried thing, a force grab), added up
+QVR_TUNABLE(vr_climb_water_leniency, "8") // cm: in water a grab reaches this much further than in mid-air (Grab Leniency and its mid-air share: 7 cm; a swimmer cannot step up to the bank: a hand pulled down up to 5 units short of a pool's lip takes it)
+QVR_TUNABLE(vr_climb_water_min_height, "18") // units: afloat in water, a ledge's top need only be this high over the feet to be taken (a bank level with the water is 27 to 34 over a swimmer's feet; on land: vr_climb_min_height, 30)
 QVR_TUNABLE(vr_climb_water_grab_time, "1.5") // s: afloat in water, a grip pressed at no hold keeps looking for one this long while it stays pressed (a hand pulled down to a pool's edge takes it as it comes; in the air: vr_climb_air_grab_time)
 QVR_TUNABLE(vr_climbpush_water_high, "20") // units: in water (waist deep or more) the top may be this much further over the eyes (a pool's edge over a swimmer's head)

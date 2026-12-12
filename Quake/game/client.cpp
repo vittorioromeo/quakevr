@@ -4536,44 +4536,22 @@ float WaterJumpTry (Ent self, glm::vec3 xDir)
 }
 
 // client.qc:1990
-float VR_WaterClimb_FreeHands (Ent self)
+// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
+// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
+float VR_WaterClimb_FreeHands (Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterClimb_FreeHands);
-	float ternary, ternary_77500, t0;
-	// return (VR_Hand_Free(self, cVR_OffHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 1 : 0) |
-	t0 = qc::VR_Hand_Free (self, G->cVR_OffHand, 5.0f) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-		// (VR_Hand_Free(self, cVR_MainHand, VR_HANDFREE_BUSY | VR_HANDFREE_LOCKED) ? 2 : 0);
-	}
-	t0 = qc::VR_Hand_Free (self, G->TRUE_, 5.0f) != 0.0f;
-	if (QI (t0))
-	{
-		ternary_77500 = 2.0f;
-	}
-	else
-	{
-		ternary_77500 = 0.0f;
-	}
-	return (float)((int)ternary | (int)ternary_77500);
+	return 0.0f;
 }
 
 // client.qc:1997
-void VR_WaterClimb_Climbed (float xHand, float xTop, float xRise)
+// (retired with the hands' scripted climb out of the water, vrmantle 2026-12-12: nothing calls it; its slot in the
+// function table stays, the tables being append-only: QUAKEC_MIGRATION.md "never renumber")
+void VR_WaterClimb_Climbed (float, float, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_WaterClimb_Climbed);
-	// dprint(sprintf("waterjump: climbed out by hand %g, the top %.1f above the feet, rising at %.0f\n", xHand, xTop, xRise));
-	bi::dprint (bi::sprintf (qstr::waterjump_climbed_out_by_hand_g, xHand, xTop, xRise));
-	// VRItemPickupHaptic(self);
-	qc::VRItemPickupHaptic (G->self);
-	// };
 }
 
 // client.qc:2006
@@ -4810,8 +4788,6 @@ void PlayerPreThink ()
 	}
 	t0 = t0 && t1;
 	game::self ().set (&qfields::vr_movewaterjump, t0);
-	// self.vr_movewaterclimb = 0;
-	game::self ().set (&qfields::vr_movewaterclimb, 0.0f);
 	// doWetsuit();
 	qc::doWetsuit (game::self ());
 	// if(self.waterlevel == 2)
