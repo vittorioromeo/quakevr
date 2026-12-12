@@ -2945,6 +2945,7 @@ extern "C" void VR_Init()
     seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
+    seat::registerMapsCommands();     // vr_seat_maps_test (splitcrash: the level changes with a carved world)
     seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
     seat::registerGestureCommands();  // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
     seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)

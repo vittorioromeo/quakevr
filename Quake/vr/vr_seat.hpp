@@ -385,6 +385,8 @@ void registerSyncCommands();
 void syncTestFrame();
 void registerLocalCommands(); // seatlocal: vr_seat_local_test (vr_seatlocal.cpp)
 void localTestFrame();
+void registerMapsCommands(); // splitcrash: vr_seat_maps_test (vr_seatmaps_test.cpp)
+void mapsTestFrame();
 void registerToolsyncCommands(); // toolsync2: vr_toolsync_split_test (vr_toolsync_test.cpp)
 void toolsyncTestFrame();
 
