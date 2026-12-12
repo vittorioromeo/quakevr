@@ -4781,6 +4781,111 @@ The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`
 **Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
 them phases would mean new animations.
 
+## crouchfps: crouched in a carved hole with a gun, the wall search's steps stop at the first point in the wall (branch agent/crouchfps, 2026-12-12)
+
+His note (flatscreen, 2026-12-12): "Crouching and walking towards a carved hole or while inside a carved hole in the
+ground makes the FPS drop massively ... from over 250 to below 100. Only seems to happen with a weapon equipped."
+**Partly fixed: 40% of the frame's extra time is gone, the rest is named below.**
+
+- **Where the time went** (his quicksave, `vr_profile_detail 2`, then counters put in for the hunt and taken out):
+  all of it is `flatsight::apply`'s wall search (`wallSearch`: the weapon held out of the walls), in its world lines
+  (`handpose::lineTrace` -> `SV_Move`). Standing free a hand's search is three looks at the weapon's 26 points (155
+  lines). In a hole the gun stands in the hole's walls whatever the pose does, so the tilt's steps (`tiltNeedFor`: 10
+  degrees a step up to 85, then halvings) and the room's (`roomFor`: 2 units a step, and again for each halving of
+  the raise) all ran to their ends, and every step traced every point: 1,150 lines a hand a pose (tilt 550, room 545,
+  slide 35, back 35), he holds a gun in each hand, and walking the pose is made three times a frame with other reads
+  (the frame's start; the move's, whose eased tilt differs; the view's, after the server moved him): 2,300 lines a
+  frame standing in the hole, up to 7,100 walking. Each line near a carve costs 1.3 us (ThinLTO, 64 lines from his
+  eye in the hole: the carved world's sweep 0.33 where Quake's own hull check is 0.15, the crater's group
+  `VR_HullClipGroup` 0.60, the links and the rest 0.33). Not IK, not the body, not the piece count as such (588
+  pieces, 61 in the largest brush: the per-piece box test rejects all but 5%).
+- **The fix** (exact: the same poses, bit for bit): a step that only asks "still deeper than `tiltFrom`?" stops at
+  the first weapon point that is. `handpose::gunDepth` / `gunFloorDepth` take `stopPast` (default
+  `gunDepthWhole`: every point, as before); with it the point that was past it at the last such step is tried first
+  (`PoseSeat::deepLead`), and the depth returned is the deepest's whenever it is no deeper than `stopPast`. Used by
+  `slideFor`'s yaw steps, `tiltNeedFor`'s steps short of the last (the last one's depth is `tiltLeft`: whole) and
+  its halvings, and every step of `roomFor` (`gunDepthFloor` passes it on). A hand's search in his hole: 1,150 ->
+  400-440 lines (tilt 155, room 170-220). The same poses: `vr_flat_crouch_trace 320` through the repro (the drawn
+  gun's place a frame, crouching, walking in, in the hole) prints the same 646 lines with origin/next's exe and the
+  branch's (`scratch/cf_exact.sh`).
+- **A B B A** (PC ThinLTO, his quicksave, fixed 1/72 s frames run unpaced, other workers building: medians of 4,
+  ms a frame; `scratch/cf_ab.sh`): standing by the hole 4.30 -> 4.16 (232 -> 240 fps: the same); crouch-walking in
+  13.82 -> 8.15 (72 -> 123 fps); crouched in the hole, still 8.51 -> 5.13 (117 -> 195 fps); moving in it 14.74 ->
+  9.25 (68 -> 108 fps).
+- **Test:** `Misc/quakevr/crouchfps_test.sh` (e1m1, flatscreen: a pit carved at his feet with
+  `vr_test_carve_world cylinder 26 80`, a shotgun, crouched and walked in; the profiler's moves a frame, a count not
+  a time): 597 a frame in the pit where origin/next has 1,181 (the check: under 900), 183 standing free.
+- **Tried and not in:** each part of a crater's group tested by its own box before its planes
+  (`brushes::clipBox`'s leaves hold up to 4 parts): exact, no gain measured (0.60 -> 0.57 us in noise), reverted.
+- **What is left** (the frame in the hole is still 1 ms over standing, 5 ms moving), in the order I would take it:
+  1. the pose's three wall searches a frame while moving. The move's pose differs from the frame's start only by the
+     eased tilt (only `roomFor` / `raiseFor` read it: the slide, the way back and the tilt's search could be kept),
+     and the next frame's start reads what the last view read (kept across the frame when the server has not run);
+  2. the whole looks that are left (a clear look traces two lines a point: the line and the margin's level line; the
+     slide's first look, `gunBack`'s first round and the tilt's `before` are the same lines when nothing is drawn
+     yet: a memo of a search's lines would take 2 of 3 of a free hand's 155 too);
+  3. a line's cost near a carve: the crater's group (0.60 us: the parts tree's leaves, each part's planes its own
+     allocation) and the carved world's sweep (0.33 against 0.15).
+- **Suites** (crouchfps): crouchfps 5/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0,
+  flat_feet 16/0, drill 35/0, reload_magcollide 11/0, relcheck passed. Failing the same way on origin/next 3ac0833445
+  (the same lines and numbers, run the same way in this tree): flatwall 16/1 (tilted, the shots through the
+  crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
+  punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
+  52/2 (the sums before and after a switch).
+## drillflat: flat play's drill on the crosshair; its bit heats as it bores (branch agent/drillflat, 2026-12-12)
+
+His flat notes of 2026-12-12, items 4 and 5.
+
+**Item 4, the bit's heat ("I would like the drill tip to heat up with the same effect as the barrel glow when shooting
+weapons as I use the drill").** drillfx already heated the bit through the guns' barrel heat (`gunfx::frictionHeat`, the
+glow on the metal by `vr_hotblade.cpp`'s barrel path, `fx_gfx_barrel 0.42`): that path is right and unchanged (side
+shot: review/drillflat/bit_glow_cold_boring_hot.png, cold, boring, 1.5 s after). What he saw was a bit that never got
+hot: it heated only on the frames its line met the wall, and each sphere it carves (radius 18) leaves the bit in the air
+till it reaches the hole's bottom. Walked into a wall for 5 s with the trigger held it ground 23 frames and peaked at
+0.146, under the glow's 0.15 (`drillflat_probe.sh`, before). Now:
+- it heats on through those let-ups: while its bit spins and it ground within the last second (`workLatch`,
+  vr_drillfx.cpp), at the rate it last ground (the push times the material's share);
+- `vr_drill_heat_time` 5 -> 2 s to full heat on stone (metal 2.5 x, wood and dirt 0.5 x as before); cooling is the
+  guns' (Weapon Effects' Cool-Down Time, the slot's `fx_gfx_cool`).
+The same walk-in now peaks at 1.00 (glow 1.43 of 3 while still boring), cold again 1.5 s after it stops and cools.
+
+**Item 5, flat play's drill ("the drill tip almost never matches the crosshair target, as the drill is pushed up due
+to IK resolution, and the player often loses grip on the 2H grip hotspot").** The drill is a melee weapon to the flat
+pose: it never aimed at the crosshair's point (its bit ran parallel to the view, 5 right and 9 under the eye), and at
+a wall it went back towards its shoulder (up) and up into the view, the wall state taking the other hand off the bar
+(`wallLetGo`). Now the drill has its own hold in flat play (vr_flatsight.cpp `drillAim`, `drillHold`, `drillAimLast`;
+VR is untouched):
+- **Aim**: the bit's own line (the drawn model's +x through its muzzle, measured in `noteDrawn`) is put on the
+  crosshair's point: the hand turned at most `vr_drill_flat_turn` (20 degrees) off the crosshair's ray, and moved
+  across for the rest (a wall in his face: the drill comes towards the middle). The point's depth along the ray is
+  eased (12/s): a sphere just bored takes the crosshair's point 18 units deeper at once.
+- **At a wall**: back along that line only (`handpose::gunBack`, eased as every way back), at most
+  `vr_drill_flat_back` (16 units) and no farther than the arm reaches; never up, never round, no raise, no slide, no
+  wall state: the other hand stays on the bar, carried round and back with the drill.
+- **Pushed out**: while the trigger runs the bit the drill goes out along its line till its tip is on the point
+  (`vr_drill_flat_push`, 14 units at most, as far as the arm reaches), so he bores what the crosshair is on from where
+  he stands, the floor at his feet too, and the bit follows its hole in.
+- **Deeper**: `drill::bitFree` in flat play lets `vr_drill_flat_penetrate` (0.8) of the hand-to-tip length into walls
+  while the bit spins (before: the bit alone, 9.2 of 26 units); the server's bore line starts at the hand when the
+  bit's back is in the wall (before: no bore), the effects' line at the rear handle.
+
+Numbers (`drill_test.sh aim`, flat, e1m1, `vr_drill_test flataim`): the crosshair's point off the drawn bit's line
+(the mean over the steady frames; the running drill shakes about its pose): idle 0.09, walking into the wall boring
+0.09, the floor 0.10, up 0.08 units. The last sphere's centre off the crosshair's ray: the wall 2.54, the floor 2.22,
+up 0.14 units. The other hand off the bar: 0 frames in each (counted from its first take; the test's own 70 degree
+view snaps start the count again: a view turned that far in one frame drops any two-handed hold, as before).
+
+New tunables (Debug > Tunables > Weapons > Drill): `vr_drill_flat_penetrate`, `vr_drill_flat_turn`,
+`vr_drill_flat_push`, `vr_drill_flat_back`. Test aids: `vr_drill_test flataim reset|look <pitch> [turn]|stand
+<units>|[carved] [units] [hole units]`, `vr_drill_test face <units>`, `vr_debug_chainsaw 2` (drillHold's line each
+pose). Shots: review/drillflat/flat_walkin_before.png, flat_aim_after.png (idle, boring the wall, the floor, up),
+flat_boring_zoom.png, bit_glow_cold_boring_hot.png.
+
+What is left: the walls that meet the bit's line beside the crosshair (the drill at the hip, a pillar's edge nearer
+than what the crosshair is on) are still bored where the bit meets them; an idle drill walked right up to a wall goes
+into it by what `vr_drill_flat_back` cannot take back (it does not tilt: his ask); a loose piece of the wall in the
+hole is bored where the tip meets it (off the ray by the turn's sine).
+
 ## crouchview: flat play, crouched and looking up, the torso over the whole view (branch agent/crouchview, 2026-12-12)
 
 His note (flatscreen feedback 2026-12-12, item 2): "Crouching and looking straight up sometimes results in the player's
