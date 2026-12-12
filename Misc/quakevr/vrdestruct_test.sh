@@ -14,15 +14,15 @@ HERE=$(dirname "$0"); mkdir -p "$HERE/../../scratch"
 T=vr_geomodx_test
 
 # <name> <setpos's six numbers> <texture> <material> <inside>: the spots, each facing what is blasted
-SPOTS="brick;560 560 38 0 270 0;qd_brickred;brick;qvrinbrick
-stone;-270 170 38 0 180 0;qd_stonewall;stone;qvrinstone
+SPOTS="brick;560 560 38 0 270 0;city2_1;brick;qvrinbrick
+stone;-270 170 38 0 180 0;wiz1_4;stone;qvrinstone
 concrete;190 -580 38 0 0 0;qd_concrete;stone;qvrinconcrete
-metal;16 -480 28 0 270 0;qd_metalcorr;metal;qvrinmetal
-wood;0 -20 38 18 270 0;qd_woodplank;wood;qvrinwood
-rock;-668 -330 28 0 270 0;qd_rockcliff;rock;qvrbedrock
-dirt;150 380 48 60 270 0;qd_grass;dirt;qvrindirt"
+metal;16 -480 28 0 270 0;wizmet1_3;metal;qvrinmetal
+wood;0 -20 38 18 270 0;wood1_1;wood;qvrinwood
+rock;-668 -330 28 0 270 0;rock1_2;rock;qvrbedrock
+dirt;150 380 48 60 270 0;ground1_6;dirt;qvrindirt"
 
-S="vr_geomod 0;vr_scenario highlight_destruction;wait60;noclip;echo vrdestruct: the yard has;vr_geomod"
+S="vr_geomod 0;vr_scenario highlight_destruction;wait60;noclip;echo vrdestruct: the yard has;vr_geomod;vr_maptex"
 while IFS=';' read -r name pos tex mat inside; do
 	S="$S;echo vrdestruct: spot $name;setpos $pos;wait6;$T blastview;$T settle"
 done <<<"$SPOTS"
@@ -36,12 +36,14 @@ S="$S;echo vrdestruct: water;setpos -60 -176 -168 0 270 0;wait6;$T blastview;$T 
 S="$S;map start;wait30;echo vrdestruct: after it;vr_geomod;echo vrdestruct: run over;toggleconsole;quit"
 LOG="$HERE/../../scratch/vrdestruct_test.log"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "vrdestruct: run over" -Timeout 280 \
-	-Filter "^geomod|^vr_carve|^vr_light|still burning|\) OUT:|^vrdestruct|\"vr_geomod\"|ENGINE|TIMEOUT|exit=|ouldn't" >"$LOG" 2>&1
+	-Filter "^geomod|^maptex|^vr_carve|^vr_light|still burning|\) OUT:|^vrdestruct|\"vr_geomod\"|ENGINE|TIMEOUT|exit=|ouldn't" >"$LOG" 2>&1
 log=$(tr -d '\r' <"$LOG")
 part() { sed -n "/^vrdestruct: $1 *\$/,/^vrdestruct: /p" <<<"$log" | sed '1d;$d'; } # what the run printed after a mark
 has() { grep -qE "$2" <<<"$1" && echo 1 || echo 0; }
 
 check $(has "$(part 'the yard has')" '"vr_geomod" is "1"') "the scenario turns the destructible world on"
+check $(has "$(part 'the yard has')" "^maptex: maps/vrdestruct.bsp: 1[0-9] textures filled from your Quake maps, 0 not found") \
+	"id's textures are filled in by name, none missing ($(grep -a -m1 '^maptex' <<<"$(part 'the yard has')"))"
 while IFS=';' read -r name pos tex mat inside; do
 	p=$(part "spot $name")
 	check $(has "$p" "blastview meets $tex \($mat -> $inside\)") \

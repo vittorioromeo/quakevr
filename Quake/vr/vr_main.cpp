@@ -326,6 +326,7 @@
 #include "vr_geomod_net.hpp"
 #include "vr_geomodtex.hpp"
 #include "vr_geomoddoors.hpp"
+#include "vr_maptex.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_ladders.hpp"
 #include "vr_permanent.hpp"
@@ -2744,6 +2745,7 @@ extern "C" void VR_Init()
     geomodwater::registerCommands();     // (the carved world's floods: vr_geomod_water, vr_geomodwater_test)
     geomodledge::registerCommands();     // (blasted ledges and ladders: vr_geomodledge_test)
     geomoddoors::registerCommands();     // (doors blown off their hinges: vr_geomoddoors, vr_geomod_doors_cl)
+    maptex::registerCommands();          // (a map's textures filled from the player's Quake maps by name: vr_maptex)
     geomoddoors::registerTestCommands(); // (... their self-test: vr_geomoddoors_test)
     carveperf::registerCommands();       // (the carved world's cost a frame: vr_geomod_perf)
     ladders::registerCommands();
