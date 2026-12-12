@@ -116,6 +116,9 @@ static byte			normalmap_kind[MAX_GLTEXTURES];
 static unsigned short	normalmap_worldwidth[MAX_GLTEXTURES];
 static byte			normalmap_generated[MAX_GLTEXTURES]; // QVR: its verified generated components (VR_PBRGeneratedFlags), for the draw's strengths
 static gltexture_t	*flatnormaltexture;
+static unsigned short	texmgr_tweak[MAX_GLTEXTURES]; // seat-shared: the textures are (textweaks: the map texture each was made for, its look's number, 0 none; vr/iw/gl_texmgr_tweaks.c)
+static int			texmgr_tweakscope; // seat-shared: ... the textures made now are tagged so
+static qboolean		texmgr_inplace; // seat-shared: ... a reload into the texture's own storage, its name and handle kept
 // QVR END
 
 unsigned int d_8to24table_opaque[256];			//standard palette with alpha 255 for all colors
@@ -719,9 +722,12 @@ gltexture_t *TexMgr_NewTexture (void)
 	free_gltextures = glt->next;
 	glt->next = active_gltextures;
 	active_gltextures = glt;
+	// QVR BEGIN: its normal map (none yet) and the map texture it is made for (textweaks)
 	normalmap_of[glt - gltextures_base] = NULL; // QVR
 	normalmap_kind[glt - gltextures_base] = NORMALMAP_NONE;
 	normalmap_generated[glt - gltextures_base] = 0; // QVR
+	texmgr_tweak[glt - gltextures_base] = (unsigned short) texmgr_tweakscope; // QVR (textweaks)
+	// QVR END
 
 	glGenTextures(1, &glt->texnum);
 	numgltextures++;
@@ -1515,8 +1521,13 @@ static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 		}
 	}
 
+	// QVR BEGIN: a map texture's look (textweaks); a weapon's derived relief
+	if (!normalmap && texmgr_tweak[glt - gltextures_base]) // QVR (textweaks): a map texture's own brightness, contrast and saturation, in its texels
+		VR_TexTweakColours (texmgr_tweak[glt - gltextures_base], (byte *) data, glt->width * glt->height, glt->flags, glt->name);
+
 	if (normalmap_kind[glt - gltextures_base] & NORMALMAP_RELIEF) // QVR: a derived weapon's relief, made from its skin (vr/vr_skinrelief.cpp)
 		data = (unsigned *) VR_SkinRelief (glt, (byte *) data);
+	// QVR END
 
 	// mipmap down
 	picmip = (glt->flags & TEXPREF_NOPICMIP) ? 0 : q_max((int)gl_picmip.value, 0);
@@ -1567,6 +1578,8 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	byte *coveragemip = NULL; // QVR: an alpha-tested texture's mip with its coverage kept (vr_alpha_coverage)
 	float coverage = 0.f;
 	int mark = 0;
+	if (normalmap && texmgr_tweak[glt - gltextures_base]) // QVR (textweaks): its relief's strength, in its slopes and heights
+		VR_TexTweakReliefBake (texmgr_tweak[glt - gltextures_base], (byte *) data, glt->width * glt->height, heights);
 	// QVR END
 
 	// upload
@@ -1671,12 +1684,15 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 		}
 	}
 	TexMgr_UploadEnd (); // QVR: the GL's time counted (vr_startup_times)
+	// QVR BEGIN: the filtering kept with an image baked in place (textweaks); load timing
 
 	// set filter modes
-	TexMgr_SetFilterModes (glt);
+	if (!texmgr_inplace) // QVR (textweaks): (kept with its storage)
+		TexMgr_SetFilterModes (glt);
 	VR_TimeAdd ("textures processed and uploaded (all)", Sys_DoubleTime () - t0); // QVR
 	if (vr_perf_recording) // QVR: the perf recorder (a mid-game upload is a hitch's cause)
 		VR_PerfEvent (VR_PERF_TEXTURE, (Sys_DoubleTime () - t0) * 1000.0, glt->name);
+	// QVR END
 }
 
 /*
@@ -2023,6 +2039,7 @@ void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
 		}
 	}
 	else if (glt->source_file[0] && !glt->source_offset) {
+		if (!texmgr_inplace || !(data = VR_TexTweakImage (glt->source_file, (int *)&glt->source_width, (int *)&glt->source_height, &fmt))) // QVR (textweaks): decoded once while its look is edited
 		data = Image_LoadImage (glt->source_file, (int *)&glt->source_width, (int *)&glt->source_height, &fmt); //simple file
 	}
 	else if (!glt->source_file[0] && glt->source_offset) {
@@ -2104,7 +2121,16 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 //
 // upload it
 //
-	GL_DeleteTexture (glt);
+	// QVR BEGIN: textweaks: baked in place: its storage, label and handle stay
+	if (texmgr_inplace && !data) // its source gone: it keeps its image
+	{
+		Hunk_FreeToLowMark (mark);
+		return;
+	}
+	if (!texmgr_inplace) // (TexMgr_UploadBegin keeps its storage, or makes a new texture)
+		GL_DeleteTexture (glt);
+	if (!texmgr_inplace)
+	// QVR END
 	glGenTextures (1, &glt->texnum);
 
 	switch (glt->source_format)
@@ -2120,6 +2146,13 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 		break;
 	}
 
+	// QVR BEGIN: textweaks: the same texture: its label and handle stand
+	if (texmgr_inplace)
+	{
+		Hunk_FreeToLowMark (mark);
+		return;
+	}
+	// QVR END
 	GL_ObjectLabelFunc (GL_TEXTURE, glt->texnum, -1, glt->name);
 	if (glt->flags & TEXPREF_BINDLESS && gl_bindless_able)
 	{
@@ -2130,6 +2163,7 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 	Hunk_FreeToLowMark(mark);
 }
 
+#include "vr/iw/gl_texmgr_tweaks.c" // QVR (textweaks): a map texture's look baked into its texels
 /*
 ================
 TexMgr_ReloadImages -- reloads all texture images. called only by vid_restart

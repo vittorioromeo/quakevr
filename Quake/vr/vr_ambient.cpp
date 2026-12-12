@@ -1,6 +1,7 @@
 // vr_ambient.cpp -- see vr_ambient.hpp.
 
 #include "vr_ambient.hpp"
+#include "vr_textweaks.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -714,15 +715,21 @@ jobs::Site gridClearSite{"model light grid cells"};
     {
         return GLOW_COLOURS[kind];
     }
-    const byte* in = reinterpret_cast<const byte*>(tx + 1);
-    glm::vec3   sum{0.f};
+    const byte*          in = reinterpret_cast<const byte*>(tx + 1);
+    glm::vec3            sum{0.f};
+    textweaks::Transform look;
+    const bool           tweaked = textweaks::transformOf(tx, look); // (the liquid as it looks)
     for (za::SizeT i = 0; i < pixels; i++)
     {
-        const unsigned  rgba = d_8to24table[in[i]];
-        const glm::vec3 texel{static_cast<float>(rgba & 255u),
-                              static_cast<float>((rgba >> 8) & 255u),
-                              static_cast<float>((rgba >> 16) & 255u)};
-        const float     top = za::max(texel.r, za::max(texel.g, texel.b));
+        const unsigned rgba = d_8to24table[in[i]];
+        glm::vec3      texel{static_cast<float>(rgba & 255u),
+                             static_cast<float>((rgba >> 8) & 255u),
+                             static_cast<float>((rgba >> 16) & 255u)};
+        if (tweaked)
+        {
+            texel = textweaks::apply(look, texel / 255.f) * 255.f;
+        }
+        const float top = za::max(texel.r, za::max(texel.g, texel.b));
         sum += texel * top * top;
     }
     const float top = za::max(sum.r, za::max(sum.g, sum.b));

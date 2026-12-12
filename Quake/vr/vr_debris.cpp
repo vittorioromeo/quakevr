@@ -31,6 +31,7 @@
 
 #include "vr_modelmetadata.hpp"
 #include "vr_debris.hpp"
+#include "vr_textweaks.hpp"
 
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -508,7 +509,12 @@ mem::Scratch<DebrisScratch> debrisScratch{"debris"};
     {
         sum += paletteRgb(px[i]);
     }
-    const glm::vec3 lab = okLab(count ? sum / static_cast<float>(count) : glm::vec3{80.f});
+    glm::vec3 mean = count ? sum / static_cast<float>(count) : glm::vec3{80.f};
+    if (textweaks::Transform look; textweaks::transformOf(t, look)) // (the floor as it looks)
+    {
+        mean = textweaks::apply(look, mean / 255.f) * 255.f;
+    }
+    const glm::vec3 lab = okLab(mean);
     cache.textureLab.emplace(t, lab);
     return lab;
 }

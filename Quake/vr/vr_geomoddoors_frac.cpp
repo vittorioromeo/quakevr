@@ -26,6 +26,7 @@
 #include "vr_alloccount.h"
 #include "vr_mdlbuild.hpp"
 #include "vr_random.hpp"
+#include "vr_textweaks.hpp"
 #include "vr_geomoddoors_frac.hpp"
 #include "vr_hullleaves.hpp"
 
@@ -669,6 +670,8 @@ void putf(za::Vector<byte>& out, float v)
     {
         const byte* px = reinterpret_cast<const byte*>(p.tex + 1);
         const int   tw = static_cast<int>(p.tex->width), tht = static_cast<int>(p.tex->height);
+        za::U8      look[256]; // (textweaks: the door's look, in the palette's nearest colours)
+        const bool  tweaked = textweaks::paletteOf(p.tex, look);
         for (int y = 0; y < p.h; ++y)
         {
             const double tt = p.tmin + (static_cast<double>(y - patchPad) + 0.5) / scale;
@@ -677,7 +680,8 @@ void putf(za::Vector<byte>& out, float v)
             {
                 const double ss = p.smin + (static_cast<double>(x - patchPad) + 0.5) / scale;
                 const int    tx = ((static_cast<int>(za::floor(ss)) % tw) + tw) % tw;
-                skin[static_cast<za::SizeT>((p.y + y) * width + p.x + x)] = px[ty * tw + tx];
+                const byte   c  = px[ty * tw + tx];
+                skin[static_cast<za::SizeT>((p.y + y) * width + p.x + x)] = tweaked ? look[c] : c;
             }
         }
     }

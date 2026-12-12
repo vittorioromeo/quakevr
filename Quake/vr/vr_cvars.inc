@@ -2557,6 +2557,9 @@ QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE)
 // torn steel plates, splintered timber, broken stone or brick, concrete aggregate (quakevr/data/geomod_insides.txt).
 // 0: they take the wall's own texture, as before.
 QVR_CVAR(vr_geomod_insides, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves)
+// textweaks (vr_textweaks.hpp): each map texture's brightness, contrast, saturation and relief strength, in this file
+// under quakevr/ (the Texture Tweaks window, vr_texstudio; tests use their own).
+QVR_CVAR(vr_textweaks_file, "data/texture_tweaks.txt", CVAR_NONE)
 // texmarksmat (vr_geomodtex.hpp): each texture's destruction marks -- its material and its crater size, resistance,
 // rubble and door weight multipliers -- in this file under quakevr/ (Debug > Grass > Texture Marks; tests use their own).
 QVR_CVAR(vr_geomod_tex_file, "data/geomod_textures.txt", CVAR_NONE)

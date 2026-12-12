@@ -1,6 +1,7 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
 #include "vr_grass.hpp"
+#include "vr_textweaks.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_geomod.hpp"
 #include "vr_portals.hpp"
@@ -819,6 +820,10 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     outRgb.r             = static_cast<float>(rgba & 0xffu) * (1.f / 255.f);
     outRgb.g             = static_cast<float>((rgba >> 8) & 0xffu) * (1.f / 255.f);
     outRgb.b             = static_cast<float>((rgba >> 16) & 0xffu) * (1.f / 255.f);
+    if (textweaks::Transform look; textweaks::transformOf(tx, look)) // (the ground as it looks)
+    {
+        outRgb = textweaks::apply(look, outRgb);
+    }
     return true;
 }
 

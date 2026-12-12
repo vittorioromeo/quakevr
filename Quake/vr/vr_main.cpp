@@ -100,6 +100,7 @@
 #include "vr_imgcache.hpp"
 #include "vr_modelkeep.hpp"
 #include "vr_imgprefetch.hpp"
+#include "vr_textweaks.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -2728,6 +2729,7 @@ extern "C" void VR_Init()
     lightfixtures::registerCommands(); // (geomodlights: a light fixture blasted away puts its lights out: vr_light_fixtures, its test)
     carvesupport::registerCommands(); // (attachfall: torches and flames whose support a carve took: vr_carve_support, its test)
     geomodnet::registerCommands();       // (the carved world in multiplayer: vr_geomod_net, vr_geomod_replica)
+    textweaks::registerCommands();       // (vr_textweak, vr_textweaks_reload, vr_textweaks_test)
     geomodtex::registerCommands();       // (texmarksmat: vr_geomod_tex, vr_geomod_tex_reload, vr_geomod_tex_reset)
     geomodx::registerCommands();         // (the explosions' craters: vr_geomodx_test, vr_geomodx_dump)
     geomodphys::registerCommands();      // (the carved world's physics, light, grass: vr_geomodphys_test)
@@ -3239,6 +3241,7 @@ extern "C" void VR_BeginFrame()
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
+        textweaks::frame();   // a map texture's look changed: its texels baked again (vr_textweaks.cpp)
         restocktest::frame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         menupause::frame();   // vr_menupause_test: its step (vr_menupause.cpp)
         dazzletest::frame(); // vr_rigstudio_test_dazzle, _dazzlesweep: a running Dazzle Shield test's step (vr_dazzletest.cpp; headless)

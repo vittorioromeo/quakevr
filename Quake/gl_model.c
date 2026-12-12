@@ -704,6 +704,7 @@ Mod_LoadTextures
 
 static void Mod_LoadTextures (lump_t *l)
 {
+	char		source[MAX_QPATH]; // QVR: the file its textures are read from again (a relit map's copy, not the map's name: VR_ModelFile)
 	int		i, j, pixels, num, maxanim, altmax;
 	miptex_t	*mt;
 	texture_t	*tx, *tx2;
@@ -743,7 +744,8 @@ static void Mod_LoadTextures (lump_t *l)
 		char (*names)[17] = (char (*)[17]) VR_HeapMalloc (nummiptex * sizeof (*names));
 		const char **namelist = (const char **) VR_HeapMalloc (nummiptex * sizeof (*namelist));
 		int *kinds = (int *) VR_HeapMalloc (nummiptex * sizeof (*kinds));
-		for (i=0 ; i<nummiptex ; i++)
+		q_strlcpy (source, VR_ModelFile (loadmodel->name), sizeof(source)); // QVR
+	for (i=0 ; i<nummiptex ; i++)
 		{
 			int ofs = LittleLong (m->dataofs[i]);
 			names[i][0] = 0;
@@ -836,6 +838,7 @@ static void Mod_LoadTextures (lump_t *l)
 
 		if (!isDedicated) //no texture uploading for dedicated server
 		{
+			int tweakscope = TexMgr_SetTweakScope (VR_TexTweakId (tx->name)); // QVR (textweaks): the textures made for it take its look
 			if (tx->type == TEXTYPE_SKY)
 			{
 				if (loadmodel->bspversion == BSPVERSION_QUAKE64)
@@ -868,7 +871,7 @@ static void Mod_LoadTextures (lump_t *l)
 					q_snprintf (texturename, sizeof(texturename), "%s:%s", loadmodel->name, tx->name);
 					offset = (src_offset_t)(mt+1) - (src_offset_t)mod_base;
 					tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-						SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+						SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_BINDLESS); // QVR: source
 				}
 			}
 			else //regular texture
@@ -926,21 +929,21 @@ static void Mod_LoadTextures (lump_t *l)
 						if (tx->type != TEXTYPE_CUTOUT)
 						{
 							tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | TEXPREF_ALPHABRIGHT | extraflags);
+								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_ALPHABRIGHT | extraflags); // QVR: source
 						}
 						else
 						{
 							tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | TEXPREF_NOBRIGHT | extraflags);
+								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_NOBRIGHT | extraflags); // QVR: source
 							q_snprintf (texturename, sizeof(texturename), "%s:%s_glow", loadmodel->name, tx->name);
 							tx->fullbright = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-								SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | TEXPREF_FULLBRIGHT | extraflags);
+								SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | TEXPREF_FULLBRIGHT | extraflags); // QVR: source
 						}
 					}
 					else
 					{
 						tx->gltexture = TexMgr_LoadImage (loadmodel, texturename, tx->width, tx->height,
-							SRC_INDEXED, (byte *)(tx+1), loadmodel->name, offset, TEXPREF_MIPMAP | extraflags);
+							SRC_INDEXED, (byte *)(tx+1), source, offset, TEXPREF_MIPMAP | extraflags); // QVR: source
 					}
 					// QVR BEGIN: a made map's heights only if drawn smooth (the shifts would bend its texels), but for the
 					// ammo and health boxes (the expansions' have no replacement textures), whose depth is a texel or
@@ -957,6 +960,7 @@ static void Mod_LoadTextures (lump_t *l)
 				}
 				Hunk_FreeToLowMark (mark);
 			}
+			TexMgr_SetTweakScope (tweakscope); // QVR (textweaks)
 		}
 		//johnfitz
 	}

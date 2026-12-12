@@ -38,6 +38,7 @@
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_rubble.hpp"
+#include "vr_textweaks.hpp"
 
 namespace qvr::rubble
 {
@@ -244,11 +245,14 @@ constexpr int faceCorners[6][4] = {
     // The skin: the texture's own texels (its top-left corner when bigger).
     put(f, 0); // ALIAS_SKIN_SINGLE
     const byte* px = reinterpret_cast<const byte*>(tex + 1);
+    za::U8      look[256]; // (textweaks: the wall's look, in the palette's nearest colours)
+    const bool  tweaked = textweaks::paletteOf(tex, look);
     for (int y = 0; y < h; ++y)
     {
         for (int x = 0; x < w; ++x)
         {
-            f.pushBack(px[y * tex->width + x]);
+            const byte c = px[y * tex->width + x];
+            f.pushBack(tweaked ? look[c] : c);
         }
     }
     // The texture coordinates: each face a patch of the skin at a texel a unit (the block's 8 units: 8 texels).
@@ -569,6 +573,10 @@ bool colourOf(const char* texture, glm::vec3& out)
         }
     }
     out = n > 0 ? sum / (255.f * static_cast<float>(n)) : glm::vec3{0.5f};
+    if (textweaks::Transform t; textweaks::transformOf(tex, t)) // (the wall as it looks)
+    {
+        out = textweaks::apply(t, out);
+    }
     state.colourKeys.pushBack(key);
     state.colours.pushBack(out);
     return true;
