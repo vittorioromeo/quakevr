@@ -74,12 +74,14 @@ enum class Kind : za::U8
 enum class Msg : za::U8
 {
     Op     = 1, // an edit to make again: its parameters, the ids its pieces take, its checksum, its rubble
-    Begin  = 2, // pieces as they are: the edit (and its boxes, removed ids, checksum) ...
+    Begin  = 2, // pieces as they are: the edit (and its removed ids, checksum) ...
     Pieces = 3, // ... some of its pieces ...
     End    = 4, // ... all of them sent
     Live   = 5, // the history a joining client is sent is all sent: the records after it are new (their rubble thrown)
+    Boxes  = 6, // ... some of its boxes (between Begin and Pieces: a much carved map's list is past a whole message)
 };
 constexpr int piecesBytes = 1200;  // a Pieces message's pieces, about (each a reliable message's part)
+constexpr int boxesEach   = 25;    // a Boxes message's boxes at most (48 bytes each: about piecesBytes)
 constexpr int frameBytes  = 8000;  // written to a client's reliable message in a server frame at most ...
 constexpr int messageRoom = 16000; // ... and only while it holds less than this
 constexpr int maxSlots    = 16;    // (MAX_SCOREBOARD)
@@ -670,7 +672,7 @@ void head(Writer& w, Msg m)
     w.u8(static_cast<int>(m));
 }
 
-// An edit as its messages: made again (Op), or its pieces as they are (Begin, Pieces..., End).
+// An edit as its messages: made again (Op), or its pieces as they are (Begin, Boxes..., Pieces..., End).
 void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>& out)
 {
     if (!asIs)
@@ -692,11 +694,6 @@ void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>&
     head(w, Msg::Begin);
     writeEdit(w, op);
     w.u8(reply ? 1 : 0);
-    w.i16(static_cast<int>(op.boxes.size() / 2));
-    for (const glm::dvec3& v : op.boxes)
-    {
-        w.vec(v);
-    }
     w.i16(static_cast<int>(op.removed.size()));
     for (const int id : op.removed)
     {
@@ -706,6 +703,21 @@ void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>&
     w.i32(op.sum);
     writeRubble(w, op.rubble);
     out.pushBack(ZA_MOVE(w.b));
+    const za::SizeT boxes = op.boxes.size() / 2;
+    for (za::SizeT at = 0; at < boxes;)
+    {
+        Writer          b;
+        const za::SizeT n = za::min(boxes - at, static_cast<za::SizeT>(boxesEach));
+        head(b, Msg::Boxes);
+        b.i32(op.seq);
+        b.u8(static_cast<int>(n));
+        for (za::SizeT i = at * 2; i < (at + n) * 2; ++i)
+        {
+            b.vec(op.boxes[i]);
+        }
+        out.pushBack(ZA_MOVE(b.b));
+        at += n;
+    }
     za::SizeT k = 0;
     while (k < op.made.size())
     {
@@ -1457,11 +1469,6 @@ void parse()
             readEdit(op);
             op.asIs     = true;
             op.reply    = MSG_ReadByte() != 0;
-            const int b = MSG_ReadShort();
-            for (int i = 0; i < b * 2 && !msg_badread; ++i)
-            {
-                op.boxes.pushBack(readVec());
-            }
             const int r = MSG_ReadShort();
             for (int i = 0; i < r && !msg_badread; ++i)
             {
@@ -1472,6 +1479,20 @@ void parse()
             readRubble(op.rubble);
             replica.incoming  = static_cast<Op&&>(op);
             replica.receiving = true;
+            break;
+        }
+        case Msg::Boxes:
+        {
+            const za::U32 seq = static_cast<za::U32>(MSG_ReadLong());
+            const int     n   = MSG_ReadByte();
+            for (int i = 0; i < n * 2 && !msg_badread; ++i)
+            {
+                const glm::dvec3 v = readVec();
+                if (replica.receiving && seq == replica.incoming.seq)
+                {
+                    replica.incoming.boxes.pushBack(v);
+                }
+            }
             break;
         }
         case Msg::Pieces:
