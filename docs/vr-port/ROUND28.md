@@ -6999,29 +6999,33 @@ His words: "Once you're done, please tidy up, reorganize, and simplify the check
 His crash: two seats on e1m1, both drilling, `changelevel vrstart` typed: access violation in hull splitTop, from
 Host_ClearOtherSeats' client state reset.
 
-- **Reproduced** every time with freed memory unreadable (`QVR_MEMGUARD=1`, the page guard there already was): two seats
-  and any level exit are enough, no drilling needed. Without the guard it usually read stale but still mapped memory and
-  went on, rebuilding the old map's brushes from it.
+- **Reproduced** on the unfixed build with freed memory unreadable (`QVR_MEMGUARD=1`, the page guard there already was;
+  one run, his stack from setCarved down): two flat seats at a level exit, no drilling needed. Without the guard the read
+  can find the freed memory still mapped and go on, so it crashed by luck of the heap.
 - **Why:** Host_ClearMemory reset the current seat's client state before it freed the models, the other seats' after it,
   with `sv` zeroed. "geomod replica" (a remote client's carve, emptied with its client state) then took the seat for a
   remote client: hull::carvedWorldModel() gave its cl.worldmodel, freed, and hull::setCarved built its brushes to empty
   a carve.
 - **Fixed, the order:** VR_OnClearMemory resets every seat's client state, each in its scope, before the free;
   Host_ClearOtherSeats only clears the engine's side after it. So no reset runs between the free and the next map
-  (vr_mem.hpp says so at ResetEvent).
+  (vr_mem.hpp says so at ResetEvent). A seat that holds no world is skipped: the unused seats' clients are made too, and
+  a one-seat game ran the client resets 5 times a map, not 2 (vr_resets' check failed on it; resets_test.sh is Linux's).
 - **Fixed, the carve:** hull::clearCarved() empties it without a world; geomod's reset calls it, not setCarved.
 - **The same fault elsewhere:** CL_ForgetModels (a campaign or game switch) forgot the current seat's models only: every
   seat's now. cl_numvisedicts (pointers into cl_entities) is zeroed with cl_entities, for every seat.
-- **The resets that could reach the old world** (every reset's calls and uses of a world, model or edict listed): geomod replica (the crash), brushes replica
-  and geomodwater replica (runtime models, render slots), brush light layouts and world relight (the pool's jobs that read
-  the map's lights), foegrab (edicts, only with sv.active). The rest clear their own state.
-- **A server-world reset once a seat?** The ServerWorld event runs once, not once a seat. The "replica" resets are client
+- **The resets that could reach the old world** (from reading the reset functions themselves, not all they call). Client:
+  geomod replica (the crash), brushes replica and geomodwater replica (runtime models), brush light bake and layouts, world
+  relight (the pool's jobs), deathview and view (the drawn entities), savefx (grass and web marks loaded again). Server:
+  geomod, brushes, blastcarve, geomodwater, box3d, world cells, world relight, brush light, foegrab (edicts, only with
+  sv.active). All run before the free now, or later with no world. The rest clear their own state.
+- **A server-world reset once a seat?** No such thing: the ServerWorld event runs twice a level change (before the
+  free, before the load) whatever the seats. The "replica" resets are client
   ones that skip themselves while this process has a server: on a host's level change they now do nothing; after a
   disconnect they empty what is empty already.
 - **Found by the guard:** the "notexture" placeholder had a size (32 x 32) but no texels, and rubble's models made at the
   load read past its block. It has them now (Mod_Init), for every reader of a map texture's texels.
 - **Test:** `seat_maps_test.sh <agent> [1 2 3 4 desk]` (vr_seat_maps_test), under the page guard: every seat bores a hole
   before each of changelevel, changelevel with a crater under way, map, restart (typed by the last seat), save and load,
-  disconnect, a demo, the game folders mounted again, and quit.
+  disconnect, a demo, the game folders mounted again, and quit. (On vrstart a player need only be in his slot: below.)
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
