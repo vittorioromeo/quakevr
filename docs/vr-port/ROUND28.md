@@ -6147,3 +6147,25 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
   nailgun's 1.033334 since then; left so (a comment in its block). The pages' Inherit From row stays (a player can
   still make any weapon share another's settings; edits then land where it reads). Not run end to end: the posing mode
   with mock hands (its write is the tested path).
+
+## weaponslots, second pass: the posing mode end to end with the mock's hands (branch agent/weaponslots, 2026-12-12)
+
+- **`Misc/quakevr/weaponpose_test.sh <agent> [drill|plain|skin]`** (42 checks, vrstart): each weapon held in the main
+  hand: Pose This Weapon (`vr_pose weapon`, the main hand by the floating weapon, `vr_pose_confirm`), then Pose This
+  Hotspot (`vr_pose 1`, the other hand at a known place on it, confirmed). Out of the mode, the other hand holding it
+  by the hotspot, `vr_pose_check`: the hand is where it was posed relative to the drawn weapon (0.25 units, 3 degrees
+  allowed) and, for the weapon, in the world. Then another weapon taken and this one again (the check again, and the
+  hotspot drawn at the same place: `vr_wofs_test spot 1`); the chainsaw's 401 values as before the poses; the config
+  written and the game started again with it: the hotspot drawn at the posed place.
+- **Measured** (the hand from the pose, units): the drill 0.0002 (weapon) / 0.0002 (hotspot), in the world 0.07; the
+  super shotgun 0.0003 / 0.0001; the lava nailgun 0.0008 / 0.0044 (its posed grip is the nailgun's too, shared: its
+  page says so). All the same after the weapon switch and the restart.
+- **On the base's sources (origin/next 1bcdf0b0a0, built in this tree): the drill case fails**, as his session went:
+  the mode says "set v_chainsaw", the hand is 2.82 units from the pose after Pose This Weapon and 2.53 after Pose This
+  Hotspot, and the chainsaw's values changed (weaponpose: 6 passed, 8 failed; three of the eight are the new
+  `vr_wofs_test spot` the base lacks).
+- **Also run:** the weapon studio's test (`-flatscreenmode`, `vr_weaponstudio test`): 27/1 and wsched 8/0, the one
+  failure "none of them left ungrouped" (the keys `melee`, `heatable`, `ag_reload` have no studio page): the same on
+  the base's build. mp (tests_for.py's list and mp_drill): mp_netsafe 14/0, mp_avatarcal 10/0, mp_body 13/0, mp_pickup
+  10/0, mp_cosmetics 32/0, mp_drill 12/0; mp_rules 15/1 ("every setting on a rule page has its kind": 31 unset,
+  vr_movement_mode, vr_move_curve, ...): the same on the base's build.
