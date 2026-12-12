@@ -1,0 +1,40 @@
+The mix compared sample for sample (ms_same.sh: e1m1, nine local sounds and two spatial bursts at fixed frames,
+then a walk; fixed 1/72 s frames, snd_testclock 72, vr_snd_reverb 0; 8 s of the final mix captured).
+p1 p2: the measurement build with the mix on the pool; l1 l2: the same build with the mix on its lane;
+f1 f2: the final build (the lane always). q, m: the pool's and the lane's with the occlusion off too.
+Two runs of one build part at the first spatial burst (4.904 s) or at the walk (6.449 s); the pool's, the
+lane's and the final build's runs agree with each other exactly as far as two runs of one build do, and
+f1 = p2 over the whole capture.
+
+f1 vs f2: 76900 of 705600 samples differ (lengths 705600, 705600), the first at frame 284402 (6.449 s), largest difference 2387
+f1 vs p1: 77177 of 705600 samples differ (lengths 705600, 705600), the first at frame 216266 (4.904 s), largest difference 2346
+f1 vs l1: 75457 of 705600 samples differ (lengths 705600, 705600), the first at frame 216266 (4.904 s), largest difference 2584
+p1 vs l1: 73284 of 705600 samples differ (lengths 705600, 705600), the first at frame 284412 (6.449 s), largest difference 2044
+p1 vs p2: 77177 of 705600 samples differ (lengths 705600, 705600), the first at frame 216266 (4.904 s), largest difference 2346
+l1 vs l2: 73487 of 705600 samples differ (lengths 705600, 705600), the first at frame 284401 (6.449 s), largest difference 2645
+f1 vs p2: IDENTICAL, 705600 samples (352800 frames, 8.00 s)
+f1 vs l2: 75385 of 705600 samples differ (lengths 705600, 705600), the first at frame 216266 (4.904 s), largest difference 2570
+f2 vs p2: 76900 of 705600 samples differ (lengths 705600, 705600), the first at frame 284402 (6.449 s), largest difference 2387
+f2 vs l2: 73784 of 705600 samples differ (lengths 705600, 705600), the first at frame 216266 (4.904 s), largest difference 2472
+q1 vs q2: 72502 of 705600 samples differ (lengths 705600, 705600), the first at frame 216282 (4.904 s), largest difference 2139
+m1 vs m2: 76468 of 705600 samples differ (lengths 705600, 705600), the first at frame 284385 (6.449 s), largest difference 2650
+q1 vs m1: 75194 of 705600 samples differ (lengths 705600, 705600), the first at frame 216282 (4.904 s), largest difference 2570
+q1 vs m2: 74395 of 705600 samples differ (lengths 705600, 705600), the first at frame 216282 (4.904 s), largest difference 2202
+q2 vs m1: 76823 of 705600 samples differ (lengths 705600, 705600), the first at frame 284402 (6.449 s), largest difference 2417
+
+e264aa665f7edddb0219a3c766ec7106 *bound.wav
+734e1518570a4740aa49e48793616b81 *f1.wav
+8c96d72cf52effebba7c9eb2c2860f8b *f2.wav
+d19ac28e63197ebc5e08a219b6e1a4ef *l1.wav
+94ce62f095cb1ff424beaafd6607caa5 *l2.wav
+407fa82a2b9036a6fb500f0cc67599b6 *lane.wav
+f75e38c523d1066db0aa69b505b0ac9c *laneB.wav
+734e1518570a4740aa49e48793616b81 *m1.wav
+41e1097ced5ff60d1b0b5e810f5a63e4 *m2.wav
+922d467c0a7c470d03a0f50800d2d6da *p1.wav
+734e1518570a4740aa49e48793616b81 *p2.wav
+e349e440c98ec6831b0fa7f5ec627444 *poolA.wav
+ecd731cd739a40f9fc4390e2660b468c *poolB.wav
+7c2b9eb02611c28405c7be4c3ba726f8 *q1.wav
+b590e8b877333b3a907ed160f9c671f4 *q2.wav
+5776ea21430cdbdfb27d67ea8f670e27 *sync.wav

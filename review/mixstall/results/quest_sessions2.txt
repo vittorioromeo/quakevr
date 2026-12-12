@@ -1,0 +1,65 @@
+1:== session S1 14:05:00: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+3:proximity: prox_close sent 14:05:01
+10:proximity: automation_disable sent 14:07:44
+12:== session S2 14:17:43: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+14:proximity: prox_close sent 14:17:45
+17:proximity: automation_disable sent 14:18:29
+19:== session S3 14:20:03: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+21:proximity: prox_close sent 14:20:05
+34:proximity: automation_disable sent 14:24:59
+36:== session S4 14:33:00: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+38:proximity: prox_close sent 14:33:01
+39:install N: Success
+44:install M: Success
+47:install M: Success
+50:install N: Success
+59:install M: Success
+62:proximity: automation_disable sent 14:39:16
+64:== session S5 15:17:24: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+66:proximity: prox_close sent 15:17:26
+68:launch S5_1_thrD: DONE 15:17:49
+70:launch S5_2_A: DONE 15:18:28
+72:launch S5_3_B: DONE 15:19:08
+74:launch S5_4_D: DONE 15:19:48
+76:launch S5_5_E: DONE 15:20:27
+78:launch S5_6_E: DONE 15:21:07
+80:launch S5_7_D: DONE 15:21:47
+82:launch S5_8_B: DONE 15:22:27
+84:launch S5_9_A: DONE 15:23:05
+86:launch S5_10_A: DONE 15:23:47
+88:launch S5_11_B: DONE 15:24:26
+90:launch S5_12_D: DONE 15:25:06
+92:launch S5_13_E: DONE 15:25:45
+93:proximity: automation_disable sent 15:25:46
+94:QR SESSION DONE S5
+95:== session S6 15:26:06: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+97:proximity: prox_close sent 15:26:07
+99:launch S6_1_F: DONE 15:26:47
+101:launch S6_2_D: DONE 15:27:27
+103:launch S6_3_H: DONE 15:28:08
+105:launch S6_4_C: DONE 15:28:47
+107:launch S6_5_C: DONE 15:29:27
+109:launch S6_6_H: DONE 15:30:08
+111:launch S6_7_D: DONE 15:30:48
+113:launch S6_8_F: DONE 15:31:28
+115:launch S6_9_F: DONE 15:32:09
+117:launch S6_10_D: DONE 15:32:50
+119:launch S6_11_H: DONE 15:33:30
+121:launch S6_12_C: DONE 15:34:09
+123:launch S6_13_thrH: DONE 15:34:34
+124:proximity: automation_disable sent 15:34:34
+125:QR SESSION DONE S6
+126:== session S7 15:46:28: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+128:install R: Success
+129:proximity: prox_close sent 15:46:32
+131:launch S7_1_R: DONE 15:47:12
+132:install M: Success
+134:launch S7_2_M_M: DONE 15:47:55
+136:launch S7_3_M: DONE 15:48:35
+137:install R: Success
+139:launch S7_4_R_R: DONE 15:49:22
+141:launch S7_5_R: DONE 15:50:03
+142:install M: Success
+144:launch S7_6_M_M: DONE 15:50:46
+145:proximity: automation_disable sent 15:50:46
+146:QR SESSION DONE S7

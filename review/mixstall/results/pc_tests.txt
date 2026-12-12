@@ -1,0 +1,27 @@
+agrunt   agrunt_258                   PASS         4    0     14 s
+agrunt   agrunt_280                   PASS         4    0     14 s
+agrunt   agrunt_281                   PASS         1    0     14 s
+agrunt   agrunt_283                   PASS       313    0     14 s
+suite    xr_runtime                   PASS       106    0     75 s  (lane 5)
+baseline: 7 cases in 2.9 min; C:\OHWorkspace\qvr-kit\scratch\refactor\runs\20261212-142837\results.tsv
+--- geomodaudio
+TIMEOUT after 300 s
+geomodaudio: FAIL a thin wall with room on both sides found
+geomodaudio: 0 passed, 1 failed
+--- nowait
+vr_snd_nowait_test: 12 passed, 0 failed
+--- precache
+vr_snd_precache_test: FAIL a fight's voices playing meanwhile (16 channels at most, 32 wanted)
+vr_snd_precache_test: 5 passed, 1 failed
+--- mixcheck
+vr_snd_mixcheck_test: 4 passed, 0 failed
+--- hold
+vr_snd_hold_test: 3 passed, 0 failed
+--- jobs
+vr_jobs_test: 15 passed, 0 failed (407 ms)
+--- menupath
+TIMEOUT after 300 s
+--- relcheck
+relcheck: passed (29s: release-check 24s/203 compiles; release-check-tests 5s/203 compiles; QVR_RELEASE, one game file a compile)
+MS TESTS DONE
+geomodaudio: 16 passed, 0 failed

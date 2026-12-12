@@ -1394,6 +1394,14 @@ za::Vector<Item> pageDebugProfiling()
             .help("snd_precachenowait: a precache of a sound already loaded (a monster spawned mid-game, the VR "
                   "effects' own sounds) only looks it up instead of making the frame wait for the pool's mix (4-8 ms "
                   "on the Quest in a fight). Off: every precache waits, as before. Sound Mix Stats counts them."),
+        slider("Trace Sound Mixes Over (ms)", snd_mixtrace, 0.f, 20.f, 1.f, "%.0f")
+            .help("snd_mixtrace: every sound mix and every wait for one of at least this many milliseconds printed to "
+                  "the console with what it was made of (the sound painted, the voices, who ran them, its thread's CPU "
+                  "time and preemptions, the pool's jobs). Sound Mix Stats lists the longest. 0: off."),
+        slider("Sound Clock From Frames (Hz)", snd_testclock, 0.f, 144.f, 72.f, "%.0f")
+            .help("snd_testclock: a test's clock for the sound mix, counted from the frames run instead of the sound "
+                  "device (72 with the test runs' fixed frames): the same script then paints the same samples in every "
+                  "run, so two builds' mixes can be compared sample for sample. 0, the default: the device's clock."),
         slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
             .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
                   "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),

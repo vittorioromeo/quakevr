@@ -1,0 +1,32 @@
+== S5_1_thrD
+223): vr_jobs: 2 workers
+223): vr_jobs: 2 workers (6 hardware threads), parallelFor split between threads
+223): vr_threads_info: 59 threads, CPUs allowed 3-5, main tid 4271, 2 pool workers, 2.00 s since the reset
+223):      4271 SDLThread          5   0     0  -16      1210   60.5
+223):      4437 qvr mix            3   0     0  -16       120    6.0
+223):      4291 qvr job 0          3   0     0   -4        60    3.0
+223):      4292 qvr job 1          4   0     0   -4        50    2.5
+223):      4469 SDLThread          3   0     0  -16        20    1.0
+223): vr_threads_info: 58 threads, CPUs allowed 3-5, main tid 4271, 2 pool workers, 7.78 s since the reset
+223):      4271 SDLThread          5   0     0  -16      4680   60.1
+223):      4291 qvr job 0          4   0     0   -4      1140   14.7
+223):      4292 qvr job 1          4   0     0   -4       960   12.3
+223):      4437 qvr mix            4   0     0  -16       570    7.3
+223):      4469 SDLThread          5   0     0  -16        70    0.9
+223): vr_jobs: 2 workers (3 hardware threads), parallelFor split between threads
+== S6_13_thrH
+150): vr_jobs: 5 workers (6 hardware threads), parallelFor split between threads
+150): vr_jobs: 2 workers now, 5 before (the game may run on 3 CPUs)
+150): vr_threads_info: 57 threads, CPUs allowed 3-5, main tid 14183, 2 pool workers, 2.00 s since the reset
+150):     14183 SDLThread          5   0     0  -16      1230   61.5
+150):     14283 qvr mix            3   0     0  -16       120    6.0
+150):     14341 qvr job 1          3   0     0   -4        60    3.0
+150):     14340 qvr job 0          4   0     0   -4        50    2.5
+150):     14284 SDLThread          3   0     0  -16        10    0.5
+150): vr_threads_info: 57 threads, CPUs allowed 3-5, main tid 14183, 2 pool workers, 8.43 s since the reset
+150):     14183 SDLThread          5   0     0  -16      5150   61.1
+150):     14341 qvr job 1          4   0     0   -4      1320   15.7
+150):     14340 qvr job 0          4   0     0   -4      1160   13.8
+150):     14283 qvr mix            3   0     0  -16       640    7.6
+150):     14284 SDLThread          4   0     0  -16        70    0.8
+150): vr_jobs: 2 workers (3 hardware threads), parallelFor split between threads

@@ -3158,6 +3158,7 @@ extern "C" void VR_BeginFrame()
     {
         QVR_TRACY_SCOPE(zoneCountsAndTexts, "frame setup: counts and texts"); // (profiling builds only)
         // (each step zoned in profiling builds: "frame setup: counts and texts" was 0.18 ms a frame in a big AD map)
+        jobs::fitCpus(static_cast<unsigned>(host_framecount)); // (the pool sized for the CPUs the game has now)
         {
             QVR_TRACY_SCOPE(zoneSampleCounts, "texts: sample counts");
             sampleCounts(); // vr_memstats: the last frame's, before its texts are cleared

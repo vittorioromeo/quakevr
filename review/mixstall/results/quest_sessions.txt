@@ -1,0 +1,63 @@
+== session S1 14:05:00: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by mixstall until 14:45 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 14:05:01
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 16.5 MB/s (5818 bytes in 0.000s)
+launch S1_1_M: DONE 14:05:41
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 30.9 MB/s (5818 bytes in 0.000s)
+launch S1_2_M: DONE 14:07:03
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 33.1 MB/s (5818 bytes in 0.000s)
+launch S1_3_M: DONE 14:07:44
+proximity: automation_disable sent 14:07:44
+QR SESSION DONE S1
+== session S2 14:17:43: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by mixstall until 14:57 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 14:17:45
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_threads.cfg: 1 file pushed, 0 skipped. 4.4 MB/s (2331 bytes in 0.001s)
+launch S2_1_threads: DONE 14:18:29
+proximity: automation_disable sent 14:18:29
+QR SESSION DONE S2
+== session S3 14:20:03: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by mixstall until 15:00 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 14:20:05
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 12.3 MB/s (5818 bytes in 0.000s)
+launch S3_1_M: DONE 14:20:45
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_T.cfg: 1 file pushed, 0 skipped. 17.4 MB/s (5836 bytes in 0.000s)
+launch S3_2_T: DONE 14:21:25
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_T.cfg: 1 file pushed, 0 skipped. 21.8 MB/s (5836 bytes in 0.000s)
+launch S3_3_T: DONE 14:22:07
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 32.5 MB/s (5818 bytes in 0.000s)
+launch S3_4_M: DONE 14:23:37
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 22.7 MB/s (5818 bytes in 0.000s)
+launch S3_5_M: DONE 14:24:17
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_T.cfg: 1 file pushed, 0 skipped. 28.1 MB/s (5836 bytes in 0.000s)
+launch S3_6_T: DONE 14:24:58
+proximity: automation_disable sent 14:24:59
+QR SESSION DONE S3
+== session S4 14:33:00: before:   ResumedActivity: ActivityRecord{f27613d u0 com.oculus.vrshell/.HomeActivity t18766} / mWakefulness=Asleep
+ACQUIRED by mixstall until 15:13 (foreground: com.oculus.vrshell, power: Asleep)
+proximity: prox_close sent 14:33:01
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_N.cfg: 1 file pushed, 0 skipped. 13.5 MB/s (5833 bytes in 0.000s)
+launch S4_1_N_N: DONE 14:33:45
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_W.cfg: 1 file pushed, 0 skipped. 15.9 MB/s (5835 bytes in 0.000s)
+launch S4_2_W: DONE 14:34:25
+install M: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 16.2 MB/s (5818 bytes in 0.000s)
+launch S4_3_M_M: DONE 14:35:08
+install M: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 18.7 MB/s (5818 bytes in 0.000s)
+launch S4_4_M_M: DONE 14:35:51
+install N: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_N.cfg: 1 file pushed, 0 skipped. 30.6 MB/s (5833 bytes in 0.000s)
+launch S4_5_N_N: DONE 14:36:34
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_W.cfg: 1 file pushed, 0 skipped. 29.2 MB/s (5835 bytes in 0.000s)
+launch S4_6_W: DONE 14:37:13
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_W.cfg: 1 file pushed, 0 skipped. 28.8 MB/s (5835 bytes in 0.000s)
+launch S4_7_W: DONE 14:37:54
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_N.cfg: 1 file pushed, 0 skipped. 23.3 MB/s (5833 bytes in 0.000s)
+launch S4_8_N: DONE 14:38:33
+install M: Success
+C:/OHWorkspace/qvr-agents/docroll/scratch/msq_M.cfg: 1 file pushed, 0 skipped. 30.9 MB/s (5818 bytes in 0.000s)
+launch S4_9_M_M: DONE 14:39:15
+proximity: automation_disable sent 14:39:16
+QR SESSION DONE S4
