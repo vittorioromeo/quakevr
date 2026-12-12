@@ -228,6 +228,8 @@ QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this man
 QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+QVR_TUNABLE(vr_geomod_island_max, "32768") // carveislands: a carved piece left hanging in the air (touching nothing that stands) goes with the cut that made it so, up to this volume (units cubed: 32768 a block of 32; bigger ones are left; 0: none goes)
+QVR_TUNABLE(vr_geomod_island_small, "64") // ... one under this volume just goes; a bigger one falls as rubble chunks of its pieces' size and texture
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
 QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
 QVR_TUNABLE(vr_geomod_lights, "1") // geomodlights: blasting away a light fixture (a world surface with a light texture, or an ericw "_surface" light's) switches its lights off, the room round it relit darker (vr_lightfixtures.cpp; 0: lights never go out)

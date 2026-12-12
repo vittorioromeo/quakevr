@@ -4651,3 +4651,41 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is le
   rockets 39-42 -> 31 ms; vrstart 333-359 -> 285-306 ms, its worst carve frame 2.6-2.8 -> 2.0-2.2 (the lights).
 - **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
   the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
+
+## carveislands: a carve takes the pieces it leaves hanging in the air with it (branch agent/carveislands, 2026-12-12)
+
+His flat test item 6: "Destroying geometry can sometimes leave tiny floating brushes, especially when drilling ...
+detected and destroyed or turned into physical debris, within reason -- it needs to be efficient and performant."
+
+- **Where:** a crater's or a bore's settled cut (vr_blastcarve.cpp `settleSolve`, the pool's job; a remote client's
+  `cutMergeIn`), after its pieces are merged and before they are made: `dropIslands` -> `carveislands::find`
+  (vr_carveislands.hpp / .cpp, new). Nothing of the map is read beyond the merge's own list (every world piece meeting
+  the cut's bounds and 16 units), the promoted boxes near it and the map as compiled (`carveislands::snapshot`, the
+  main thread's at the gather).
+- **The search:** from each piece the cut made, the pieces are followed through face contact (two faces on one plane,
+  facing, their common part over 0.01 units squared) until one is held: a piece not the breakable world's (bedrock,
+  core, a static brush entity's), one at the list's box's border (the budget: nothing wider than the cut and 32 units
+  is an island), or one against the world not promoted (points just out of its axial faces solid as compiled and in no
+  promoted box). A group that ends without is an island.
+- **Only what the carve made hang:** the world before the cut is the pieces and the parts the cut took (each chunk's
+  part inside the shape: a node each; a cut piece is one with its chunk's part whatever its faces' area, merged pieces
+  carry their chunks: `MergeItem::chunk`, `MergeWork::chunkPairs`). An island goes only if through those parts it
+  reached something held, or an island too big to go. A block that hung in the air as the map has it stays (unit test).
+- **Sizes (tunables, Debug > Tunables):** `vr_geomod_island_max` 32768 units cubed (a block of 32; bigger islands are
+  left; 0: the search off), `vr_geomod_island_small` 64 (an island under it just goes; a bigger one falls as rubble
+  chunks, one a piece of its size and texture, 12 a cut at most: `throwIslands` -> `rubble::fling`, the client's own
+  as a crater's rubble -- the server's in the crater's Rubble step, a remote client's after its replay).
+- **One commit, no record of its own:** an island's pieces that are the cut's are never made, the others go in the
+  cut's removes: the same swap, the same geomod record (kind 5). A remote client finds the same islands in its replay
+  (the same list, boxes and map; a replay that came out otherwise takes the server's pieces as before).
+  `QVR_NET_VERSION` 63 (the same record, another result). Saves keep the pieces as they are.
+- **Counts:** `blastcarve::Stats::islands / islandPieces / islandsLeft`; `vr_geomod_perf sum` prints
+  `carveperf_islands <label>: taken N pieces M left K`; `developer 1` says each island at its commit.
+- **Check:** `Misc/quakevr/carveislands_test.sh` (`vr_carveislands_test unit | left | taken`, e1m1): unit 4/0 (a
+  hanging block cut at a corner stays; a block cut off its arm goes with the arm's stub, 14075 units cubed); a ring of
+  eight bores round a column and a ninth under its foot: with the max at 100 the column (50 pieces, 375 units cubed)
+  hangs there (the look before), at the default it goes (6 islands, 48 pieces: the column and five slivers under a
+  unit cubed), nothing left. Shots: `review/carveislands/left_then_taken.png`.
+- **Not in:** a static brush entity's pieces are never islands (held); an island is debris as rubble chunks, not a
+  body of its own shape; a piece of no volume the cut sets aside (`loose`) is made as before. vrstart's bridge boards
+  were taken whole by the first rule tried (any held group at the hole): hence the parts.

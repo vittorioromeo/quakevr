@@ -939,7 +939,8 @@ void replay(const Op& op)
             ok                         = hull::carvedWorldModel() != nullptr;
             if (ok)
             {
-                (void)blastcarve::cutMergeIn(op.shape, op.facets, made);
+                // (carveislands: the islands the cut takes away fall as this client's own debris, as its rubble)
+                (void)blastcarve::cutMergeIn(op.shape, op.facets, made, replica.live);
                 ok = made >= 0;
             }
             break;

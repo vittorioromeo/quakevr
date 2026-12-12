@@ -16,6 +16,8 @@ inline constexpr Tunable vr_geomod_blast_ms{"vr_geomod_blast_ms", "1", tunableVa
 inline constexpr Tunable vr_geomod_protect_across{"vr_geomod_protect_across", "24", tunableValue("24")};
 inline constexpr Tunable vr_geomod_rubble_life{"vr_geomod_rubble_life", "5", tunableValue("5")};
 inline constexpr Tunable vr_geomod_rubble_max{"vr_geomod_rubble_max", "96", tunableValue("96")};
+inline constexpr Tunable vr_geomod_island_max{"vr_geomod_island_max", "32768", tunableValue("32768")};
+inline constexpr Tunable vr_geomod_island_small{"vr_geomod_island_small", "64", tunableValue("64")};
 inline constexpr Tunable vr_geomod_door_damage{"vr_geomod_door_damage", "50", tunableValue("50")};
 inline constexpr Tunable vr_geomod_door_frame{"vr_geomod_door_frame", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_geomod_lights{"vr_geomod_lights", "1", tunableValue("1")};
@@ -36,7 +38,7 @@ inline constexpr Tunable vr_geomod_door_bit_fade{"vr_geomod_door_bit_fade", "4",
 inline constexpr Tunable vr_geomod_bedrock_texture{"vr_geomod_bedrock_texture", "", tunableValue("")};
 inline constexpr Tunable vr_geomod_insides_force{"vr_geomod_insides_force", "", tunableValue("")};
 #else
-extern Tunable tunables[3672]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3674]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_geomod_blast_radius_min = tunables[150];
 inline constexpr Tunable& vr_geomod_blast_radius_max = tunables[151];
 inline constexpr Tunable& vr_geomod_blast_reserve = tunables[152];
@@ -44,25 +46,27 @@ inline constexpr Tunable& vr_geomod_blast_ms = tunables[153];
 inline constexpr Tunable& vr_geomod_protect_across = tunables[154];
 inline constexpr Tunable& vr_geomod_rubble_life = tunables[155];
 inline constexpr Tunable& vr_geomod_rubble_max = tunables[156];
-inline constexpr Tunable& vr_geomod_door_damage = tunables[157];
-inline constexpr Tunable& vr_geomod_door_frame = tunables[158];
-inline constexpr Tunable& vr_geomod_lights = tunables[159];
-inline constexpr Tunable& vr_geomod_lights_reach = tunables[160];
-inline constexpr Tunable& vr_geomod_lights_broken = tunables[161];
-inline constexpr Tunable& vr_geomod_door_throw = tunables[162];
-inline constexpr Tunable& vr_geomod_door_spin = tunables[163];
-inline constexpr Tunable& vr_geomod_door_density = tunables[164];
-inline constexpr Tunable& vr_geomod_door_size_max = tunables[165];
-inline constexpr Tunable& vr_geomod_door_bits_min = tunables[166];
-inline constexpr Tunable& vr_geomod_door_bits_max = tunables[167];
-inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[168];
-inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[169];
-inline constexpr Tunable& vr_geomod_door_levels = tunables[170];
-inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[171];
-inline constexpr Tunable& vr_geomod_door_bit_small = tunables[172];
-inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[173];
-inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[190];
-inline constexpr Tunable& vr_geomod_insides_force = tunables[191];
+inline constexpr Tunable& vr_geomod_island_max = tunables[157];
+inline constexpr Tunable& vr_geomod_island_small = tunables[158];
+inline constexpr Tunable& vr_geomod_door_damage = tunables[159];
+inline constexpr Tunable& vr_geomod_door_frame = tunables[160];
+inline constexpr Tunable& vr_geomod_lights = tunables[161];
+inline constexpr Tunable& vr_geomod_lights_reach = tunables[162];
+inline constexpr Tunable& vr_geomod_lights_broken = tunables[163];
+inline constexpr Tunable& vr_geomod_door_throw = tunables[164];
+inline constexpr Tunable& vr_geomod_door_spin = tunables[165];
+inline constexpr Tunable& vr_geomod_door_density = tunables[166];
+inline constexpr Tunable& vr_geomod_door_size_max = tunables[167];
+inline constexpr Tunable& vr_geomod_door_bits_min = tunables[168];
+inline constexpr Tunable& vr_geomod_door_bits_max = tunables[169];
+inline constexpr Tunable& vr_geomod_door_rebreak_min = tunables[170];
+inline constexpr Tunable& vr_geomod_door_rebreak_max = tunables[171];
+inline constexpr Tunable& vr_geomod_door_levels = tunables[172];
+inline constexpr Tunable& vr_geomod_door_bit_damage = tunables[173];
+inline constexpr Tunable& vr_geomod_door_bit_small = tunables[174];
+inline constexpr Tunable& vr_geomod_door_bit_fade = tunables[175];
+inline constexpr Tunable& vr_geomod_bedrock_texture = tunables[192];
+inline constexpr Tunable& vr_geomod_insides_force = tunables[193];
 #endif
 
 } // namespace qvr
