@@ -4073,7 +4073,8 @@ QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, unit
 QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
 QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
-QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
+QVR_TUNABLE(vr_drill_spin_rate, "1440") // drillfeel: Degrees a second the spiral bit turns flat out (drawn at most 60 a frame).
+QVR_TUNABLE(vr_drill_spin_load, "0.5") // drillfeel: The share of that speed a wall pushed into hard takes off it (as the motor bogs down).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "5") // drillfx: Small chunks of the wall a second flung off the bit while it grinds pushed in hard (none off metal).
 QVR_TUNABLE(vr_drill_fx_sparks_metal, "80") // drillfx: Sparks a second off a metal wall the bit grinds, pushed in hard (bright, many).

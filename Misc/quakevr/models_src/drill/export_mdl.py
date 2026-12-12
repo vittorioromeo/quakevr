@@ -6,15 +6,17 @@
 # Writes progs/v_drill.mdl from the scene's mesh objects (modifiers applied; one whose name starts with "_" is left out),
 # in the Body object's frame (+X forward along the bit, +Y left, +Z up; the origin the middle of the rear D-handle's grip
 # bar), packed from the least corner over every frame. Vertices in this order: the Bit object's (what turns), then the
-# Ripcord object's (the pull-start's T-handle and its stub of cord), then the rest. 23 frames:
+# Ripcord object's (the pull-start's T-handle and its stub of cord), then the rest. 35 frames:
 #   0..8   vr0..vr8      at rest (the weapon animations' frame numbers): the T-handle seated, the bit at 0 degrees
 #   9      pulled        frame 0 with only the Ripcord's vertices collapsed onto the cord's hole (the _CordHole marker)
 #   10     handle        frame 0 with every vertex but the Ripcord's collapsed onto the T-handle's middle (_HandleMid)
-#   11..22 spin0..spin11 frame 0 with the Bit turned about its axis (y 0, z BIT_Z, along x) through one symmetry period
-#                        (SPIN_PERIOD degrees: two flutes) in SPIN_POSES equal steps, clockwise seen from behind (from the
-#                        handle towards the tip: the top goes towards -y, the gun's right)
+#   11..34 spin0..spin23 frame 0 with the Bit turned about its axis (y 0, z BIT_Z, along x) through a whole turn in SPIN_POSES
+#                        equal steps, clockwise seen from behind (from the handle towards the tip: the top goes towards -y,
+#                        the gun's right). The game draws two of them blended (vr_drillspin.cpp), so the turn is a whole one:
+#                        the last blends into the first, each vertex its own.
 # The skin is the image of the Body's material (drill_skin.png), each texel made the nearest of Quake's 224 ordinary
-# palette colours (also saved as drill_skin_pal.png). Triangles as Blender triangulates the faces; flat shaded.
+# palette colours (also saved as drill_skin_pal.png). Triangles as Blender triangulates the faces; flat shaded
+# but the Bit (its corner normals as Blender has them: smooth along the spiral, sharp at its edges).
 
 import importlib.util
 import math
@@ -44,8 +46,8 @@ qpal = fg.qpal
 
 GUN_MDL = "v_drill.mdl"
 BIT_Z = -3.0                # the bit's axis: y 0, z BIT_Z, along x
-SPIN_PERIOD = 180.0          # the bit's symmetry: two flutes, opposite
-STILL_FRAMES, SPIN_POSES = 9, 12
+SPIN_PERIOD = 360.0          # a whole turn
+STILL_FRAMES, SPIN_POSES = 9, 24
 MARKERS = ("_Muzzle", "_RearGrip", "_BarTop", "_BarEndL", "_BarEndR", "_BarFootL", "_BarFootR", "_CordHole",
            "_HandleMid", "_Exhaust", "_ExhaustDir")
 
@@ -96,7 +98,7 @@ def export(out_dir=None, log=print):
     handle = sorted([ob for ob in meshes if under(ob, cord)], key=lambda ob: ob.name)
     still = sorted([ob for ob in meshes if ob not in turning and ob not in handle],
                    key=lambda ob: (ob is not body, ob.name))
-    tris = lambda obs: [fg.object_tris(ob, to_body, w, h, depsgraph) for ob in obs]  # noqa: E731
+    tris = lambda obs: [fg.object_tris(ob, to_body, w, h, depsgraph, smooth=under(ob, bit)) for ob in obs]  # noqa: E731
     spin_count = len(fg.build_mesh(tris(turning), w, h).verts)
     handle_end = len(fg.build_mesh(tris(turning + handle), w, h).verts)
     mesh = fg.build_mesh(tris(turning + handle + still), w, h)

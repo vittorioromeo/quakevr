@@ -17,6 +17,8 @@
 //   foe      the nearest living monster put on the bit's tip, its health kept
 //   grind    the drill ground it: hurt (or killed), bled; `grind bind`: a tough one bound the bit
 //   lying    a lying drill (weapon_drill) is named "Drill"
+//   spin     (drillfeel) the spiral bit turning as drawn: `spin reset`, `run`, `bore` (slowed by the wall), `rest`
+//   arms     (drillfeel) flat play's arms as drawn: how far stretched, the hands on their wrists
 
 #include "q_types.h"
 #include <string.h>
@@ -45,6 +47,7 @@
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_drillsound.hpp"
+#include "vr_drillspin.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_gunfx.hpp"
@@ -530,6 +533,57 @@ QVR_DEBUG_CMD void test_f()
                    ds.remoteGrind);
         t.check(ds.remoteFrames > 0, name, "another player's drill's motor heard here");
         t.check(ds.remoteGrind > 0, name, "... and its grind on the wall");
+        // drillfeel: his spiral bit seen turning here
+        float turned = 0.f;
+        for (int e = 1; e <= cl.maxclients && e <= MAX_SCOREBOARD; e++)
+        {
+            turned += e != cl.viewentity ? drillspin::probe(e, HAND_MAIN).turned + drillspin::probe(e, HAND_OFF).turned : 0.f;
+        }
+        Con_Printf("drill_remote: another player's bit turned %.0f degrees here\n", turned);
+        t.check(turned > 360.f, name, "another player's bit seen turning");
+        t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "spin"))
+    {
+        // drillfeel: the main hand's spiral bit turning as drawn (vr_drillspin.cpp). `spin reset`: from here; `spin
+        // run`: at its speed, drawn between two of its spin frames, never far in a frame; `spin bore`: a wall pushed
+        // into slowed it since; `spin rest`: let go, it ran down and stopped where its still frame has it.
+        const char*             what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const drillspin::Probe  sp   = drillspin::probe(cl.viewentity, HAND_MAIN);
+        const float             rate = vr_drill_spin_rate.value;
+        const view::ViewEntity* ve   = view::heldWeapon(HAND_MAIN);
+        Con_Printf("drill_spin: %s: %.0f degrees a second at %.0f, %.0f in %d frames, %.1f at most in one, slowest %.0f\n",
+                   what,
+                   sp.speed,
+                   sp.turn,
+                   sp.turned,
+                   sp.frames,
+                   sp.mostStep,
+                   sp.slowest < 1e8f ? sp.slowest : 0.f);
+        if (!strcmp(what, "run"))
+        {
+            t.check(sp.speed > rate * 0.45f && sp.speed < rate * 1.01f, name, "the bit turning at its speed");
+            t.check(sp.mostStep > 0.f && sp.mostStep <= 60.f, name, "never far enough in a frame to seem to turn back");
+            t.check(ve && ve->poseFrame[0] >= 11 && ve->poseFrame[1] >= 11 && ve->poseFrame[0] != ve->poseFrame[1],
+                    name,
+                    "drawn between two of its spin frames");
+        }
+        else if (!strcmp(what, "bore"))
+        {
+            t.check(sp.slowest < rate * 0.97f, name, "the wall's load slowed it");
+        }
+        else if (!strcmp(what, "rest"))
+        {
+            const float half = sp.turn / 180.f;
+            t.check(sp.speed <= 0.f, name, "let go, it stopped");
+            t.check(za::abs(half - static_cast<float>(static_cast<int>(half + 0.5f))) < 0.001f, name, "at its still frame");
+        }
+        else
+        {
+            drillspin::resetProbe(cl.viewentity, HAND_MAIN);
+            t.check(!strcmp(what, "reset"), name, "spin reset, run, bore or rest");
+        }
         t.verdict(name);
         return;
     }

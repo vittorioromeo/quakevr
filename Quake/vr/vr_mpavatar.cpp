@@ -103,6 +103,7 @@
 #include "vr_view.hpp"
 #include "vr_mem.hpp"
 #include "vr_gadget.hpp"
+#include "vr_drillspin.hpp"
 #include "vr_geom.hpp"
 #include "vr_grasp.hpp"
 #include "vr_seat.hpp"
@@ -1501,6 +1502,11 @@ void setupHands(int slot, int e, const Avatar& a, const glm::vec3& origin, const
         view::ViewEntity& w = d.weapon[side];
         const bool near     = glm::distance(glm::vec3{w.ent.origin[0], w.ent.origin[1], w.ent.origin[2]}, eye) <= reach;
         view::drawGunParts(w, a.look[side], d.gun[side], true, near, doll ? 0 : e, side);
+        if (!doll)
+        {
+            // (his drill's spiral bit turning, by his weapon's flags: drillfeel)
+            drillspin::pose(e, side, a.look[side].has(VrGunLook::gunBit) ? static_cast<int>(a.look[side].flags) : 0, w);
+        }
     }
     drawHolsteredParts(d, a, doll ? 0 : e);
     if (doll)
