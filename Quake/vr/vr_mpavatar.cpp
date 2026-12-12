@@ -122,7 +122,12 @@ constexpr int calHolsterEnd   = calHolsterPlate + 7 * holsterPlates;
 constexpr int holsterCalCount = calHolsterEnd - calHolsterAt;
 // (mpsync) After the holsters: his voice (vr_voice: 0 masculine, 1 feminine), the others' sounds of him in it.
 constexpr int calVoice = calHolsterEnd;
-static_assert(calVoice + 1 == numCalFields);
+// (vrbody) After his voice: his Body Lean and Sway in VR (vr_body_motion_vr, hundredths): his headset body's share of
+// the motion on every copy of it (avatar::Subject::motionVr), so the body the others see and hit is the one he has.
+constexpr int calSway = calVoice + 1;
+// ... and his Holsters and Pouches Follow the Sway (vr_body_holster_sway, hundredths): his copy's gear hangs as his own.
+constexpr int calHolsterSway = calSway + 1;
+static_assert(calHolsterSway + 1 == numCalFields);
 void                     fillOwnHolsters(Calibration& c);
 [[nodiscard]] const int* holsterFieldsOf(int e, bool bot);
 void                     holstersFromCal(const int* v, body::StandingHolsters& out);
@@ -1137,6 +1142,24 @@ void gearcheck_f()
                         static_cast<double>(y.at.z),
                         static_cast<double>(apart),
                         static_cast<double>(turn));
+                    // (vrbody) ... and in the frame of the part that carries it (the pelvis, the chest), where a piece
+                    // on the body keeps its place whatever the trunk's motion (mp_test.py holstersway: a moving copy).
+                    const auto inPart = [](const avatar::Skeleton& sk, int h, const glm::vec3& at)
+                    {
+                        const avatar::Frame& part = h == body::LeftHip || h == body::RightHip ? sk.pelvisFrame : sk.chestFrame;
+                        return glm::transpose(part.rot) * (at - part.pos) / za::max(sk.m2w, 1e-3f);
+                    };
+                    const glm::vec3 px = inPart(k, i, at(ve)), py = inPart(own, i, ownAt);
+                    Con_Printf("mp_gearpart: ent=%d holster=%d %s at=(%.3f %.3f %.3f) own=(%.3f %.3f %.3f)\n",
+                               e,
+                               i,
+                               &ve == &d.holster[i] ? "gun" : "sheath",
+                               static_cast<double>(px.x),
+                               static_cast<double>(px.y),
+                               static_cast<double>(px.z),
+                               static_cast<double>(py.x),
+                               static_cast<double>(py.y),
+                               static_cast<double>(py.z));
                 }
             };
             for (int i = 0; i < VrDrawnHolsters::count; i++)
@@ -1331,9 +1354,14 @@ bool solveBotGear(const Drawn& d, float yaw, bool bot, VrDrawnHolsters& hs, view
     const float             bodyYaw = trunkYaw(k, yaw);
     for (int h = 0; h < VrDrawnHolsters::count; h++)
     {
-        const bool                hip   = h == body::LeftHip || h == body::RightHip;
-        const avatar::Frame&      part  = hip ? k.pelvisFrame : k.chestFrame;
-        const glm::vec3           pos   = part.pos + part.rot * (ref.at[h] * k.m2w);
+        const bool           hip  = h == body::LeftHip || h == body::RightHip;
+        const avatar::Frame& part = hip ? k.pelvisFrame : k.chestFrame;
+        // (vrbody) ... and as one of his hands comes to it, at its steady spot, as on his own client.
+        const avatar::Frame& still = hip ? k.pelvisSteady : k.chestSteady;
+        const glm::vec3      onIt  = part.pos + part.rot * (ref.at[h] * k.m2w);
+        const glm::vec3 pos = k.gearSteady
+                                  ? avatar::gearPoint(onIt, still.pos + still.rot * (ref.at[h] * k.m2w), k.gearHand)
+                                  : onIt;
         const body::HolsterPlate& plate = ref.plate[h];
         view::GearDraw            gun;
         const int                 model = (hs.weapons & (1 << h)) ? hs.model[h] : 0;
@@ -1853,9 +1881,11 @@ const CalField calFields[numCalFields] = {
 #undef QVR_CAL_PLATE
     // (mpsync, his item 11: a voice change was only this client's, and played every player's pain with it) His voice.
     {"voice", &vr_voice, 1.f, 0, 1},
+    {"sway", &vr_body_motion_vr, 100.f, 0, 100}, // hundredths (vrbody)
+    {"hsway", &vr_body_holster_sway, 100.f, 0, 100},
 };
 // "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
-constexpr int calCommandVersion = 6;
+constexpr int calCommandVersion = 7;
 
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
@@ -1914,6 +1944,8 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     {
         who.eyeHeight     = static_cast<float>(c->v[calHeight]) / 1000.f;
         who.armLength     = static_cast<float>(c->v[calArm]) / 1000.f;
+        who.motionVr      = static_cast<float>(c->v[calSway]) / 100.f;
+        who.holsterSway   = static_cast<float>(c->v[calHolsterSway]) / 100.f;
         who.metresToUnits = units::perMetre * static_cast<float>(c->v[calScale]) / 1000.f;
         b.build           = c->v[calBuild];
         b.bare            = c->v[calBracers] == 0;
