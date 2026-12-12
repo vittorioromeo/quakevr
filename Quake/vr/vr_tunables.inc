@@ -227,6 +227,7 @@ QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this man
 QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+QVR_TUNABLE(vr_geomod_rubble_sound, "0.5") // a crater's chunks land heard as what they are made of, this loud (0: silent)
 QVR_TUNABLE(vr_geomod_island_max, "32768") // carveislands: a carved piece left hanging in the air (touching nothing that stands) goes with the cut that made it so, up to this volume (units cubed: 32768 a block of 32; bigger ones are left; 0: none goes)
 QVR_TUNABLE(vr_geomod_island_small, "64") // ... one under this volume just goes; a bigger one falls as rubble chunks of its pieces' size and texture
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
@@ -3949,7 +3950,7 @@ QVR_TUNABLE(vr_amb_webs_body_stretch, "8") // units: how far a web gives under a
 QVR_TUNABLE(vr_amb_flies_delay, "4") // flies (ambwebs, vr_amb_flies.cpp): s a corpse or gib lies still before its flies come
 QVR_TUNABLE(vr_amb_flies_count, "0.8") // flies: a swarm's flies, times (Low 5, Medium 8, High 12 on a corpse; a gib half)
 QVR_TUNABLE(vr_amb_flies_swarms, "1") // flies: the most swarms at once (the nearest you), times (Low 4, Medium 8, High 16)
-QVR_TUNABLE(vr_amb_flies_size, "0.5") // units: a fly's size (a dark speck)
+QVR_TUNABLE(vr_amb_flies_size, "0.3") // units: a fly's size (a dark speck)
 QVR_TUNABLE(vr_amb_flies_radius, "14") // units: how far round the body its flies buzz (a gib's smaller)
 QVR_TUNABLE(vr_amb_flies_height, "12") // units: the flies buzz this far above the body's top (a ragdoll's bones, a gib's box: ambfix3), landing on it now and then
 QVR_TUNABLE(vr_amb_flies_speed, "0.6") // flies: how fast they buzz about, times

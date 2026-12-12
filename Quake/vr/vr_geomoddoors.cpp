@@ -32,6 +32,7 @@
 #include "vr_geomodtex.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_held.hpp"
+#include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_api_progs.h"
 #include "vr_progs.hpp"
@@ -574,6 +575,12 @@ edict_t* breakInto(const frac::Recipe& r,
             made.pushBack(NUM_FOR_EDICT(b));
             first = first ? first : b;
         }
+    }
+    // (yardmaps) The break heard as what the door is made of (its material's heavy knock; a piece's own break quieter).
+    char texture[16];
+    if (first && frac::mainTextureOf(r.sub, texture))
+    {
+        (void)physsound::breakSound(physsound::materialOfTexture(texture), parent.origin, r.depth > 0 ? 0.6f : 1.f);
     }
     return first;
 }
@@ -1309,6 +1316,19 @@ float bitDensity(const edict_t* ent)
                          ? textureDensity(tex)
                          : 1.5f;
     return bodyDensity() * k;
+}
+
+bool bodyTexture(const edict_t* ent, char (&out)[16])
+{
+    out[0] = '\0';
+    if (!isBody(ent))
+    {
+        return false;
+    }
+    frac::Recipe r;
+    const char*  model = PR_GetString(ent->v.model);
+    const int    sub   = frac::parse(model, r) ? r.sub : (model[0] == '*' ? atoi(model + 1) : 0);
+    return sub > 0 && frac::mainTextureOf(sub, out);
 }
 
 float textureDensity(const char* texture)

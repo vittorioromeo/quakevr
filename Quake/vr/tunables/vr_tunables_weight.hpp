@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ea86ff147f567068")
+#pragma detect_mismatch("qvr_tunables_table", "753197a5fee8628f")
 #endif
 
 namespace qvr
@@ -38,30 +38,30 @@ inline constexpr Tunable vr_weight_lenient{"vr_weight_lenient", "0.515", tunable
 inline constexpr Tunable vr_weight_lenient_from{"vr_weight_lenient_from", "5", tunableValue("5")};
 inline constexpr Tunable vr_weight_lenient_min{"vr_weight_lenient_min", "0.25", tunableValue("0.25")};
 #else
-extern Tunable tunables[3745]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_weight_spring_stiffness = tunables[606];
-inline constexpr Tunable& vr_weight_spring_damping = tunables[607];
-inline constexpr Tunable& vr_weight_spring_strength = tunables[608];
-inline constexpr Tunable& vr_weight_spring_sag = tunables[609];
-inline constexpr Tunable& vr_weight_spring_inertia = tunables[610];
-inline constexpr Tunable& vr_weight_spring_2h = tunables[611];
-inline constexpr Tunable& vr_weight_spring_roll = tunables[612];
-inline constexpr Tunable& vr_weight_spring_snap = tunables[613];
-inline constexpr Tunable& vr_weight_stamina_from = tunables[614];
-inline constexpr Tunable& vr_weight_stamina_max = tunables[615];
-inline constexpr Tunable& vr_weight_stamina_curve = tunables[616];
-inline constexpr Tunable& vr_weight_stamina_add = tunables[617];
-inline constexpr Tunable& vr_weight_stamina_empty = tunables[618];
-inline constexpr Tunable& vr_weight_drop_2h = tunables[836];
-inline constexpr Tunable& vr_weight_drop_window = tunables[837];
-inline constexpr Tunable& vr_weight_damage_exp = tunables[852];
-inline constexpr Tunable& vr_weight_damage_heavy = tunables[853];
-inline constexpr Tunable& vr_weight_damage_light = tunables[854];
-inline constexpr Tunable& vr_weight_damage_min = tunables[855];
-inline constexpr Tunable& vr_weight_damage_max = tunables[856];
-inline constexpr Tunable& vr_weight_lenient = tunables[857];
-inline constexpr Tunable& vr_weight_lenient_from = tunables[858];
-inline constexpr Tunable& vr_weight_lenient_min = tunables[859];
+extern Tunable tunables[3746]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_weight_spring_stiffness = tunables[607];
+inline constexpr Tunable& vr_weight_spring_damping = tunables[608];
+inline constexpr Tunable& vr_weight_spring_strength = tunables[609];
+inline constexpr Tunable& vr_weight_spring_sag = tunables[610];
+inline constexpr Tunable& vr_weight_spring_inertia = tunables[611];
+inline constexpr Tunable& vr_weight_spring_2h = tunables[612];
+inline constexpr Tunable& vr_weight_spring_roll = tunables[613];
+inline constexpr Tunable& vr_weight_spring_snap = tunables[614];
+inline constexpr Tunable& vr_weight_stamina_from = tunables[615];
+inline constexpr Tunable& vr_weight_stamina_max = tunables[616];
+inline constexpr Tunable& vr_weight_stamina_curve = tunables[617];
+inline constexpr Tunable& vr_weight_stamina_add = tunables[618];
+inline constexpr Tunable& vr_weight_stamina_empty = tunables[619];
+inline constexpr Tunable& vr_weight_drop_2h = tunables[837];
+inline constexpr Tunable& vr_weight_drop_window = tunables[838];
+inline constexpr Tunable& vr_weight_damage_exp = tunables[853];
+inline constexpr Tunable& vr_weight_damage_heavy = tunables[854];
+inline constexpr Tunable& vr_weight_damage_light = tunables[855];
+inline constexpr Tunable& vr_weight_damage_min = tunables[856];
+inline constexpr Tunable& vr_weight_damage_max = tunables[857];
+inline constexpr Tunable& vr_weight_lenient = tunables[858];
+inline constexpr Tunable& vr_weight_lenient_from = tunables[859];
+inline constexpr Tunable& vr_weight_lenient_min = tunables[860];
 #endif
 
 } // namespace qvr

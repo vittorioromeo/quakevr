@@ -2740,6 +2740,7 @@ static void Host_SavegameRun (void)
 	save_data.file = f;
 	save_data.abort.value = 0;
 
+	VR_RigStudioBeforeSave (); // QVR: (rigposes) the Rig Studio's Compare grid never in a save
 	PR_SwitchQCVM (&sv.qcvm);
 	VR_SaveFlashlightState (); // QVR: the flashlight saved
 	VR_ClimbRopeBeforeSave (); // QVR: (ropefray) loose cut ropes saved as they lie
