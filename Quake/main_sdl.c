@@ -221,9 +221,10 @@ int main(int argc, char *argv[])
 		/* If we have no input focus at all, sleep a bit */
 		// QVR BEGIN: the frame loop's VR hooks
 		// QVR: never while VR runs (the runtime's xrWaitFrame paces the frames; the headset needs every one), nor for a
-		// test run in the background (its hidden window), unless vr_debug_window_unfocused acts out a lost focus
+		// test run in the background (its hidden window), unless vr_debug_window_unfocused acts out a lost focus; nor
+		// with Window Frame Rate When Not Focused at Same as When Focused (vr_window_unfocused_rate 1)
 		const qboolean testbg = getenv ("QVR_TEST_BACKGROUND") != NULL;
-		const qboolean unfocused = VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ());
+		const qboolean unfocused = !VR_UnfocusedFullRate () && (VR_DebugWindowUnfocused () || (!testbg && !VID_HasMouseOrInputFocus ()));
 		// QVR: profiling builds: the loop's waits outside the host frame as zones (perf 2026-11-09: hitches between frames)
 		if ((unfocused || (cl.paused && !testbg)) && !VR_HeadsetUp ())
 		// QVR END
