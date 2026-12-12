@@ -29,6 +29,7 @@
 #include "vr_attach.hpp"
 #include "vr_protocol.hpp"
 
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -150,14 +151,11 @@ void takeOldRecoil(int slot, float OldRecoil::* field, float before)
     }
 }
 
-// An inheriting slot's defaults its own (vr_weapons.inc QVR_WEAPON_OWN): at its default such a key is still the slot's,
-// never its parent's. Every other default of an inheriting slot is a placeholder that gives way to the parent's (an own
-// value is one that differs from the default: ROUND21's design).
-// seat-shared: the weapons' settings (preferences) and their caches of the shared models
-za::Array<bool, numSlots * numKeys> ownDefaults{};
-
-// Whether `slot`'s value of `key` gives way to its parent's (the slot inherits it, the value is the default, and the
-// default is not marked the slot's own).
+// Whether `slot`'s value of `key` gives way to its parent's: the slot inherits it and its value is its default, unless
+// that default is the slot's own. A slot weapons.txt itself makes inherit (a look of its parent's mesh: the variants,
+// vr_wofs_check) owns what its block lists ("only a difference of its own here": weaponslots, 2026-12-12; before, marks
+// in vr_weapons.inc, QVR_WEAPON_OWN, and every other listed value a placeholder that gave way). A slot the player makes
+// inherit (the page's Inherit From) owns only what he changed: every default of it gives way (ROUND21's design).
 [[nodiscard]] bool takesParents(int slot, Key key, int from)
 {
     if (from < 0)
@@ -165,7 +163,12 @@ za::Array<bool, numSlots * numKeys> ownDefaults{};
         return false;
     }
     const cvar_t& own = cvarAt(slot, key);
-    return !ZA_STRCMP(own.string, own.default_string) && !ownDefaults[slot * numKeys + static_cast<int>(key)];
+    if (ZA_STRCMP(own.string, own.default_string) != 0)
+    {
+        return false;
+    }
+    const cvar_t& parent = cvarAt(slot, Key::InheritFrom);
+    return !slots.listed(slot, key) || ZA_STRCMP(parent.string, parent.default_string) != 0;
 }
 
 // Model -> slot, and the fist's slot (-2: not looked up yet), found again whenever a
@@ -295,7 +298,7 @@ namespace
 // slot (59), its own model; slot 27 the plasma soldier's gun alone (takeGrenadeSlot84). 85: the rocket launcher's deep
 // magazine moved its model's points, slot 58's anchors and bayonet mount with them (takeRocketMagazine85).
 // 86: the grenade launcher's longer, thinner barrel, slot 59's muzzle and bayonet mount with it (takeGrenadeBarrel86).
-constexpr int settingsVersion = 86;
+constexpr int settingsVersion = 87;
 
 // The AD melee weapons' tips (slots 40-44) before 49.
 constexpr const char* oldAdMeleeTips[] = {"41.5783 -0.0077 82.5216",
@@ -947,7 +950,7 @@ void takeGuardSword66()
         const Key   key = static_cast<Key>(k);
         cvar_t&     var = cvarAt(guard, key);
         const char* old = key == Key::Heft ? "0.3" : var.default_string; // (the defaults before 66)
-        if (!inheritable(key) || ownDefaults[guard * numKeys + k] || ZA_STRCMP(var.string, old) != 0)
+        if (!inheritable(key) || ZA_STRCMP(var.string, old) != 0)
         {
             continue; // its own value: it showed that
         }
@@ -1537,6 +1540,95 @@ void takeGrenadeBarrel86()
     }
 }
 
+// 87 (weaponslots, 2026-12-12; his note: the drill's hotspots would not move): a weapon whose model is truly another
+// one inherits nothing (the multi-grenade launcher, slot 13, was slot 5's child; the drill, slot 60, the chainsaw's,
+// slot 20: each has every value in its own block now, the ones it resolved to). A config's change of the parent's value
+// that the child took then is made the child's (it looks as it did), unless the config made it inherit otherwise.
+// First his own stray lines: on 2026-12-12 he posed the DRILL's two grips and the pages wrote them into the chainsaw's
+// slot (the drill read its own: nothing moved). A config holding exactly that grip (hotspot 1's six numbers) gets the
+// chainsaw's shipped grips back (those lines, and the rest of that session's where still as he left them). The pose
+// is not made the drill's: on its model the point is 6.4 cm ahead of the handlebar (vr_drill_test measure: 4.74
+// model units off its axis; ROUND28 "weaponslots" has the six numbers), so the drill keeps its shipped grips for
+// him to pose again. Any other chainsaw value of a player's stays.
+void takeOwnModels87()
+{
+    constexpr OldValue hisGrip[] = {{20, Key::Hotspot1X, 12.242126f},
+                                    {20, Key::Hotspot1Y, -6.795532f},
+                                    {20, Key::Hotspot1Z, -2.476658f},
+                                    {20, Key::Hotspot1Pitch, -29.800751f},
+                                    {20, Key::Hotspot1Yaw, 10.942871f},
+                                    {20, Key::Hotspot1Roll, 86.210022f}};
+    constexpr OldValue hisRest[] =
+        {{20, Key::Hotspot1Bias, 0.f},
+         {20, Key::Hotspot1Overlap, 0.3f},
+         {20, Key::Hotspot1Sticky, 1.f},
+         {20, Key::Hotspot2Type, 0.f},
+         {20, Key::Hotspot2X, 10.204374f},
+         {20, Key::Hotspot2Y, -2.919006f},
+         {20, Key::Hotspot2Z, -3.518797f},
+         {20, Key::Hotspot2Pitch, -2.398903f},
+         {20, Key::Hotspot2Yaw, 2.925683f},
+         {20, Key::Hotspot2Roll, 0.986183f}};
+    const auto differs = [](const OldValue& o) { return ZA_MATH_FABSF(cvarAt(o.slot, o.key).value - o.value) >= 1e-5f; };
+    int        dropped = 0;
+    const auto drop    = [&](const auto& list)
+    {
+        for (const OldValue& o : list)
+        {
+            if (cvar_t& var = cvarAt(o.slot, o.key); !differs(o) && ZA_STRCMP(var.string, var.default_string) != 0)
+            {
+                Cvar_SetQuick(&var, var.default_string);
+                dropped++;
+            }
+        }
+    };
+    if (!za::anyOf(hisGrip, hisGrip + sizeof(hisGrip) / sizeof(hisGrip[0]), differs))
+    {
+        drop(hisGrip);
+        drop(hisRest);
+    }
+
+    // What each kept as its own while it inherited (vr_weapons.inc's QVR_WEAPON_OWN then): never the parent's.
+    constexpr SlotKey ownThen[] =
+        {// clang-format off
+        {13, Key::Ammo},
+        {60, Key::OffsetX}, {60, Key::OffsetY}, {60, Key::OffsetZ},
+        {60, Key::Hotspot1X}, {60, Key::Hotspot1Y}, {60, Key::Hotspot1Z},
+        {60, Key::Hotspot2X}, {60, Key::Hotspot2Y}, {60, Key::Hotspot2Z},
+        {60, Key::Hotspot2Pitch}, {60, Key::Hotspot2Yaw}, {60, Key::Hotspot2Roll},
+        {60, Key::Mass}, {60, Key::Balance}, {60, Key::Span}, {60, Key::Heft}};
+    // clang-format on
+    constexpr Uninherited split[] = {{13, 5}, {60, 20}};
+    int                   taken   = 0;
+    for (const Uninherited& u : split)
+    {
+        if (static_cast<int>(cvarAt(u.slot, Key::InheritFrom).value) != 0) // (the config's own choice of a parent)
+        {
+            continue;
+        }
+        for (int k = 0; k < numKeys; k++)
+        {
+            const Key     key    = static_cast<Key>(k);
+            cvar_t&       var    = cvarAt(u.slot, key);
+            const cvar_t& parent = cvarAt(u.from, key);
+            if (inheritable(key) && !ZA_STRCMP(var.string, var.default_string) &&
+                ZA_STRCMP(parent.string, parent.default_string) != 0 &&
+                !za::anyOf(ownThen, ownThen + sizeof(ownThen) / sizeof(ownThen[0]), [&](const SlotKey& o) {
+                return o.slot == u.slot && o.key == key;
+            }))
+            {
+                Cvar_SetQuick(&var, parent.string);
+                taken++;
+            }
+        }
+    }
+    Con_DPrintf(
+        "Weapon settings: the drill and the multi-grenade launcher inherit no more (%d of the config's values "
+        "made theirs; %d stray chainsaw grip lines dropped)\n",
+        taken,
+        dropped);
+}
+
 // The changes since 1.0.0 (vr_wofs_version 40): each runs once, for a config saved before its version.
 struct Step
 {
@@ -1590,6 +1682,7 @@ constexpr Step steps[] = {
     {84, takeGrenadeSlot84},
     {85, takeRocketMagazine85},
     {86, takeGrenadeBarrel86},
+    {87, takeOwnModels87},
 };
 static_assert(steps[sizeof(steps) / sizeof(steps[0]) - 1].version == settingsVersion);
 
@@ -1638,10 +1731,6 @@ void registerCvars()
     {
         oldRecoil[slot] = oldRecoilDefault(slot); // (the old recoil values at their old defaults)
     }
-
-#define QVR_WEAPON_OWN(slot, key) ownDefaults[(slot) * numKeys + static_cast<int>(Key::key)] = true;
-#include "vr_weapons.inc"
-#undef QVR_WEAPON_OWN
 
     // The AD weapons' defaults before vr_wofs_version 48 (takeUninherited): today's, but those 48 changed.
     for (int i = 0; i < numUninherited; i++)
@@ -1855,15 +1944,16 @@ void resetSlotToDefaults(int slot, Part part)
     }
     if (part == Part::All)
     {
-        resetSlot(slot);
-        return;
+        resetSlot(slot); // (its own values, its model and its parent)
     }
-    for (int key = 0; key < numKeys; key++)
+    // Each value back to its default where the slot reads it (edit: an inheriting weapon's own value first, then the
+    // one it shares, its parent's): the weapon is as shipped after it.
+    for (int k = 0; k < numKeys; k++)
     {
-        if (inPart(static_cast<Key>(key), part))
+        const Key key = static_cast<Key>(k);
+        if (inPart(key, part) && key != Key::ID && key != Key::InheritFrom)
         {
-            cvar_t& var = cvarAt(slot, static_cast<Key>(key));
-            Cvar_SetQuick(&var, var.default_string);
+            edit(slot, key, [](cvar_t& var) { Cvar_SetQuick(&var, var.default_string); });
         }
     }
 }
@@ -1950,32 +2040,32 @@ void setHotspot(int slot, int index, const Hotspot& h)
     {
         return;
     }
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 0)), static_cast<float>(static_cast<int>(h.type)));
+    setValue(slot, hotspotKey(index, 0), static_cast<float>(static_cast<int>(h.type)));
     for (int k = 0; k < 3; k++)
     {
-        Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 1 + k)), h.pos[k]);
+        setValue(slot, hotspotKey(index, 1 + k), h.pos[k]);
     }
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 4)), h.bias);
+    setValue(slot, hotspotKey(index, 4), h.bias);
     for (int k = 0; k < 3; k++)
     {
-        Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 5 + k)), h.angles[k]);
+        setValue(slot, hotspotKey(index, 5 + k), h.angles[k]);
     }
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 8)), static_cast<float>(static_cast<int>(h.style)));
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 9)), h.overlap);
+    setValue(slot, hotspotKey(index, 8), static_cast<float>(static_cast<int>(h.style)));
+    setValue(slot, hotspotKey(index, 9), h.overlap);
     for (int k = 0; k < 3; k++)
     {
-        Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 10 + k)), h.visualPos[k]);
-        Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 13 + k)), h.visualAngles[k]);
+        setValue(slot, hotspotKey(index, 10 + k), h.visualPos[k]);
+        setValue(slot, hotspotKey(index, 13 + k), h.visualAngles[k]);
     }
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 16)), h.manual ? 1.f : 0.f);
+    setValue(slot, hotspotKey(index, 16), h.manual ? 1.f : 0.f);
     for (int f = 0; f < 5; f++)
     {
-        Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 17 + f)), h.curl[f]);
+        setValue(slot, hotspotKey(index, 17 + f), h.curl[f]);
     }
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 22)), h.thumbAcross);
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 23)), h.sticky);
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 24)), h.cupAim ? 1.f : 0.f);
-    Cvar_SetValueQuick(&cvarAt(slot, hotspotKey(index, 25)), h.still ? 1.f : 0.f);
+    setValue(slot, hotspotKey(index, 22), h.thumbAcross);
+    setValue(slot, hotspotKey(index, 23), h.sticky);
+    setValue(slot, hotspotKey(index, 24), h.cupAim ? 1.f : 0.f);
+    setValue(slot, hotspotKey(index, 25), h.still ? 1.f : 0.f);
 }
 
 bool inherits(int slot, Key key)
@@ -2008,6 +2098,53 @@ int ownerSlot(int slot, Key key)
         slot = from;
     }
     return slot;
+}
+
+cvar_t* editCvar(int slot, Key key)
+{
+    return slot >= 0 && slot < numSlots ? &cvarAt(ownerSlot(slot, key), key) : nullptr;
+}
+
+void setValue(int slot, Key key, float value)
+{
+    edit(slot, key, [&](cvar_t& var) { Cvar_SetValueQuick(&var, value); });
+}
+
+unsigned ownership(int slot)
+{
+    if (inheritsFrom(slot) < 0)
+    {
+        return 0;
+    }
+    unsigned stamp = 2166136261u; // (FNV-1a over each key's owner)
+    for (int key = 0; key < numKeys; key++)
+    {
+        stamp = (stamp ^ static_cast<unsigned>(ownerSlot(slot, static_cast<Key>(key)) + 1)) * 16777619u;
+    }
+    return stamp | 1u;
+}
+
+namespace
+{
+// The slot at the top of `slot`'s chain of parents (itself: it inherits nothing).
+[[nodiscard]] int familyRoot(int slot)
+{
+    for (int depth = 0; depth < 4; depth++)
+    {
+        const int from = inheritsFrom(slot);
+        if (from < 0)
+        {
+            break;
+        }
+        slot = from;
+    }
+    return slot;
+}
+} // namespace
+
+bool sharesWith(int slot, int other)
+{
+    return slot >= 0 && other >= 0 && slot < numSlots && other < numSlots && familyRoot(slot) == familyRoot(other);
 }
 
 bool removedKeyLine(const char* name)
@@ -2119,12 +2256,18 @@ void printSlot(int slot, Part part)
         cvarAt(slot, Key::ID).string,
         slot + 1,
         slot);
+    // (Each value where the slot reads it: an inheriting weapon's shared ones are its parent's block's lines.)
     for (int key = 0; key < numKeys; key++)
     {
-        const cvar_t& var = cvarAt(slot, static_cast<Key>(key));
+        const int     owner = ownerSlot(slot, static_cast<Key>(key));
+        const cvar_t& var   = cvarAt(owner, static_cast<Key>(key));
         if (inPart(static_cast<Key>(key), part) && ZA_STRCMP(var.string, var.default_string) != 0)
         {
-            Con_Printf("    %s \"%s\" // was \"%s\"\n", keyNames[key], var.string, var.default_string);
+            Con_Printf("    %s \"%s\" // was \"%s\"%s\n",
+                       keyNames[key],
+                       var.string,
+                       var.default_string,
+                       owner != slot ? va(" (shared: a line of \"weapon %d\")", owner) : "");
         }
     }
 }
