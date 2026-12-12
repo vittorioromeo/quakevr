@@ -4780,6 +4780,63 @@ The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`
 
 **Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
 them phases would mean new animations.
+## attachfall: a torch falls with its wall, a flame goes out with its pedestal (branch agent/attachfall, 2026-12-12)
+
+His flat-screen feedback of 2026-12-12, items 1 and 9: "drilling (or blasting) the wall behind a wall torch doesn't
+make the torch fall"; a pedestal destroyed "leaves the flame floating in midair".
+
+- **What existed:** `vr_lightfixtures` (a light-textured surface blasted away puts its lights out), `vr_carvedecor`
+  (`supportGone`: grass, moss, webs ask whether the solid under a root is gone), the cells' subscribers
+  (`vr_worldcells.hpp`: what changed where), and the wall torch's mount (`vr_mount`: a detach rule, `VR_Mount_Detach`).
+  Nothing tied a torch or a flame to the solid it is on.
+- **One support check** (`Quake/vr/vr_carvesupport.{hpp,cpp}`): the map's mounted lights with a model, from its entity
+  lump (the same on a server and on a remote client): a classname beginning `light_torch` hangs on a wall (the nearest
+  compiled solid sideways within 24 units, 16 ways; none: what is under it), one beginning `light_flame` stands on the
+  first solid under it (64 units). Each keeps up to 4 points inside that solid, 1 and 5 units deep (a torch: behind its
+  flame and behind its stick's foot, 8 lower). Gone: any point open in the carved world (`carvedecor::supportGone`).
+  Looked at only when the carved world changes (`cells::serial`), and only the items the changed cells reach (a
+  `cells::Subscriber`): no scan a frame, nothing with no carve. vrstart: 41 items, 31 on a wall, 10 standing.
+- **The server** (`carvesupport::serverFrame`, VR_ServerFrameEnd): the game's `VR_Fire_SupportGone(at, away)`, once an
+  item. A wall torch still on its wall there is detached by the world (`VR_Mount_Detach`): `VR_WallTorch_MountOff`
+  takes it as a hand does (still lit, a prop: MOVETYPE_TOSS, its crackle with it) and eases it 30 u/s off the wall; it
+  drops, can be picked up, and dies as any torch let go of. A static flame's fire spot gets kind -1, out
+  (vr_burning.cpp's three loops over the spots pass it): it burns nothing.
+- **The client** (`carvesupport::clientFrame`, every seat): the static entity at the item is drawn no more
+  (`ENTALPHA_ZERO`, which the fire particles, the flame wobble, the ambient embers and now the torch lights'
+  `torchKind` all skip); seat 0 silences the static sound there (the flame's `ambientsound` crackle) and, when it goes
+  out in play, lets a puff of smoke and `vr/torch_out.wav` out.
+- **The light:** `lightfixtures` holds each map light by the item at its origin too (`carvesupport::itemAt`): gone,
+  the light is switched off and the room relit (the same path as a blasted fixture; `vr_geomod_lights 0`: never).
+- **Saves and multiplayer:** nothing new is saved or sent. Each side works it out from the carved world it already
+  has (a save's boxes and pieces, a remote client's replica): after a load the engine tells the game again (the fire
+  spots are made anew by a load's spawns: a save keeps only their count, so a spot taken off the list was the wrong
+  one after a load: found by the test, hence the kind -1 mark); the fallen torch is an edict, saved as any.
+- **Debug > World > Carved Supports** (`vr_carve_support`): the items, what each is mounted on, which lost it, the fire
+  spots still burning.
+- **Test:** `Misc/quakevr/carvesupport_test.sh <agent> [out.png]` (vrstart, flat-screen, sound on at volume 0;
+  `vr_carvesupport_test find|torch|flame|loaded|view`): the wall bored at a torch's mount with the drill's hole -> the
+  torch off its wall, a taken one, still lit, fallen, its map light out; the campfire's stones bored -> its static
+  flame not drawn, its crackle silenced, its light out, 9 of 10 fire spots burning; saved and loaded -> the same.
+  Screens: `review/attachfall/before_after.png` (torch before/after, flame before/after).
+- **Left:** a carve reset (a debug command) gives the flames' looks and lights back, not the fallen torches nor the
+  fire spots (until the map starts again). A torch mounted on a carvable func_wall (not the world) has no support
+  found: it never falls. Arcane Dimensions' own flames match by the same prefixes when static (a brazier's whole model
+  goes with its flame); its switched (non-static) flames are not handled. No support check for a point 2 units of
+  crust still hold up (a thin shell over a tunnel keeps its flame). The entity lump is walked by a third small reader
+  here (brushlight and geomod_protect have their own): one shared reader would be a cleanup.
+- **Runs (2026-12-12, mock):** carvesupport 6/0 (find 3/0, torch 6/0, flame 6/0, loaded 7/0); geomodsave 37/0; drill
+  35/0; mapflameburn 16/0; mp_geomod, mp_drill 12/0, mp_geomodlights 12/0 (mp_suite: passed); relcheck passed.
+  lightfixtures 10/1 once (`lightfixtures_check`, the one with the 0.5 ms a frame limit), 11/0 the run after.
+- **worldrelight's "the same pieces as the sweep without" failed 2 runs of 4 with this branch** (origin/next: 6 of 6
+  clean), and it was the test's walls, not the carve: on a map with fewer than 34 walls (vrstart) `vr_geomodx_test`
+  finds its walls again at every step of a sweep (`findSpots`), looking from every live entity named `light*`,
+  `item_*`, `weapon_*` where it is that frame. The sweep bores the wall behind two wall torches; a torch now falls,
+  and a find some frames later looked from wherever it had fallen to: other walls (24 boxes and 647 pieces without the
+  late steps, 19 boxes and 492-503 with, against origin/next's 17 and 487, hash 521c2024), by how many frames a crater
+  took. Shown by switching the module's parts off one at a time: only the server's pass (the torch) moved the hash.
+  Fixed in the test: `findSpots` keeps the places it looks from as they were at the map's first find (`spotsFrom`).
+  Now 17 boxes, 487 pieces, 521c2024 with and without the late steps, as origin/next, the two torches fallen.
+- vr_flatsight.cpp gained its missing `Zancle/Math/Cos.hpp` (it compiled only by its unity group's order).
 
 ## crouchfps: crouched in a carved hole with a gun, the wall search's steps stop at the first point in the wall (branch agent/crouchfps, 2026-12-12)
 

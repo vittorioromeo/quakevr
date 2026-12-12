@@ -488,7 +488,8 @@ constexpr TorchKind torchKinds[] = {
 
 [[nodiscard]] const TorchKind* torchKind(const entity_t& e)
 {
-    if (!e.model || e.model->type != mod_alias)
+    // (not drawn at all: no light either -- a map flame a carve put out, vr_carvesupport.cpp)
+    if (!e.model || e.model->type != mod_alias || e.alpha == ENTALPHA_ZERO)
     {
         return nullptr;
     }
