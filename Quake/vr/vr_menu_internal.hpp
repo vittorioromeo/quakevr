@@ -46,6 +46,8 @@ extern "C"
     extern cvar_t snd_deferstarts;           // snd_dma.c
     extern cvar_t snd_precachenowait;        // snd_dma.c
     extern cvar_t snd_mixasync_lead;         // snd_dma.c
+    extern cvar_t snd_mixnowait;             // snd_dma.c
+    extern cvar_t snd_mixtrace;              // snd_dma.c
     const char*   M_Main_RowLabel(void);     // menu.c: the main menu's selected row (menu_vr pos)
     const char*   M_Main_ShownRow(int item); // menu.c: its row `item`'s label, NULL when not shown (vr_menu_quick_test)
     void          M_Main_RowsExtent(float* left, float* right); // menu.c: its rows' ends as last drawn (menu_vr pos)

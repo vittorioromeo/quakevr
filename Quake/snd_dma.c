@@ -45,6 +45,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_tracy.h"
 #include "snd_codec.h"
+#include "bgmusic.h" // QVR: BGM_Update (a frame's update made at the next kick: snd_mixnowait)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_content.h"
@@ -215,6 +216,8 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_deferstarts); // QVR
 	Cvar_RegisterVariable(&snd_precachenowait); // QVR
 	Cvar_RegisterVariable(&snd_mixtrace); // QVR
+	Cvar_RegisterVariable(&snd_mixnowait); // QVR
+	Cvar_RegisterVariable(&snd_mixtest_slow); // QVR
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	// QVR END
@@ -1067,7 +1070,20 @@ Called once each time through the main loop
 */
 void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	// QVR BEGIN: the pool's mix (S_MixKick) done first; a worker still on it: this update at the next kick (snd_mixnowait)
+	if (!S_MixJoinFrame ())
+	{
+		VectorCopy (origin, snd_lateupdate.origin);
+		VectorCopy (forward, snd_lateupdate.forward);
+		VectorCopy (right, snd_lateupdate.right);
+		VectorCopy (up, snd_lateupdate.up);
+		snd_lateupdate.pending = true;
+		snd_mixstats.late++;
+		return;
+	}
+	snd_lateupdate.pending = false;
+	snd_mixstats.updates++;
+	// QVR END
 	VR_TRACY_SCOPE("Audio update");
 	int			i, j;
 	int			total;

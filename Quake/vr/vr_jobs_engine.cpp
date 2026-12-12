@@ -16,6 +16,7 @@
 #include "Zancle/Concurrency/Thread.hpp"
 #include "Zancle/Concurrency/ThreadPool.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "vr_api_runtime.h"
 
 namespace qvr::jobs
@@ -26,8 +27,11 @@ namespace
 
 // vr_jobs_threads: the pool made again with that many workers (0: the hardware's threads less one), whatever is
 // queued run first.
+int askedWorkers = 0; // seat-shared: the pool's: the count asked for by name (the command line, the cvar); 0: the CPUs'
+
 void onThreads(cvar_t* var)
 {
+    askedWorkers = za::clamp(static_cast<int>(var->value), 0, 64);
     if (pool())
     {
         restart(za::clamp(static_cast<int>(var->value), 0, 64));
@@ -70,8 +74,32 @@ void start()
 {
     mainThread = za::ThisThread::getId();
     setStallReport(printStall);
-    const int i = COM_CheckParm("+vr_jobs_threads");
-    init(i && i + 1 < com_argc ? za::clamp(Q_atoi(com_argv[i + 1]), 0, 64) : 0);
+    const int i  = COM_CheckParm("+vr_jobs_threads");
+    askedWorkers = i && i + 1 < com_argc ? za::clamp(Q_atoi(com_argv[i + 1]), 0, 64) : 0;
+    init(askedWorkers);
+}
+
+// The pool follows the CPUs the game may run on (mixstall, 2026-12-12). A Quest 3 starts the game on all six CPUs and
+// moves it to three (the `immersive` cpuset, CPUs 3-5) once its session runs: the pool, made at the start, kept 5
+// workers for 3 CPUs. In a blast the carve's jobs kept all five busy beside the main thread, the system took each
+// off its core for 4-10 ms at a time, and whoever waited for one stood still that long (the frame at the sound
+// mix's join: 13-20 ms). Now a pool sized by the CPUs (no count asked for by name) is made again when their number
+// changes: 2 workers there (audit_questcpu's measured best), each made at the main thread's priority then. Called
+// every frame from the main thread; it looks every 64th.
+void fitCpus(unsigned frame)
+{
+    if ((frame & 63u) != 0u || askedWorkers > 0 || !pool())
+    {
+        return;
+    }
+    const int want = za::min(static_cast<int>(za::ThreadPool::getOptimalWorkerCount()), 31);
+    if (want == workers())
+    {
+        return;
+    }
+    const int before = workers();
+    restart(0);
+    Con_Printf("vr_jobs: %d workers now, %d before (the game may run on %d CPUs)\n", workers(), before, hardwareThreads());
 }
 
 void registerCommands()

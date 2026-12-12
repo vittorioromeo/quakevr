@@ -1081,6 +1081,146 @@ void precacheTest_f()
     Con_Printf("vr_snd_precache_test: %d frames\n", t.framesLeft);
 }
 
+namespace
+{
+
+extern "C" cvar_t snd_mixnowait;    // snd_dma.c
+extern "C" cvar_t snd_mixtest_slow; // snd_dma.c
+
+// vr_snd_nowait_test's run: its part, the frames it took, the settings to put back.
+struct NowaitTest
+{
+    int    part{-1}; // 0 the frame leaves the mix, 1 the old wait, 2 a mix later than the limit; -1: not running
+    int    frames{0};
+    double started{0.0};
+    float  nowaitBefore{0.f}, slowBefore{0.f};
+    sfx_t* sfx{nullptr}; // the sound it starts while the mix runs
+    testkit::Tally tally;
+};
+NowaitTest nowaitTest; // seat-shared: a test's
+
+constexpr float nowaitSlowMs   = 20.f; // the mix made this long
+constexpr int   nowaitKicks[3] = {30, 10, 10};
+
+void nowaitPart(int part)
+{
+    NowaitTest& t = nowaitTest;
+    t.part        = part;
+    t.frames      = 0;
+    t.started     = Sys_DoubleTime();
+    Cvar_SetValueQuick(&snd_mixnowait, part == 0 ? 30.f : part == 1 ? 0.f : 8.f);
+    Cvar_SetValueQuick(&snd_mixtest_slow, nowaitSlowMs);
+    Cmd_ExecuteString("snd_mixstats reset", src_command);
+}
+
+} // namespace
+
+// vr_snd_nowait_test: the frame does not wait for a sound mix a worker still runs (snd_mixnowait; snd_dma.c). The
+// pool's mix is made 20 ms long (snd_mixtest_slow: its thread spinning, as a worker off its core) for 30 mixes with
+// the frame leaving it (no join waits, no mix without an update before it, the sounds started meanwhile queued and
+// started, no underrun), 10 with the old wait (the control: the joins wait for it) and 10 with a limit under the
+// mix's length (the frame waits after all). Run with sound; ends on "vr_snd_nowait_test: N passed, M failed".
+void nowaitTest_f()
+{
+    constexpr const char* N    = "vr_snd_nowait_test";
+    NowaitTest&           t    = nowaitTest;
+    const bool            step = Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "step");
+    if (!step)
+    {
+        if (!shm || !shm->buffer || !jobs::pool())
+        {
+            Con_Printf("%s: FAIL no sound or no thread pool (run with sound)\n", N);
+            testkit::verdict(N, 0, 1);
+            return;
+        }
+        if (t.part >= 0)
+        {
+            return; // (running)
+        }
+        t              = NowaitTest{};
+        t.nowaitBefore = snd_mixnowait.value;
+        t.slowBefore   = snd_mixtest_slow.value;
+        t.sfx          = S_PrecacheSound("misc/menu1.wav");
+        nowaitPart(0);
+        Cbuf_InsertText("wait\nvr_snd_nowait_test step\n");
+        return;
+    }
+    if (t.part < 0)
+    {
+        return;
+    }
+    t.frames++;
+    if (t.part == 0 && t.frames % 16 == 8 && t.sfx)
+    {
+        // (with the mix on a worker: queued for the next join, snd_deferstarts)
+        vec3_t at{};
+        S_StartSound(cl.viewentity, -1, t.sfx, at, 1.f, 1.f);
+    }
+    sndnowaitstats_t s{};
+    S_MixNoWaitStats(&s);
+    const bool timedOut = Sys_DoubleTime() - t.started > 20.0;
+    if (s.kicks < nowaitKicks[t.part] && !timedOut)
+    {
+        Cbuf_InsertText("wait\nvr_snd_nowait_test step\n");
+        return;
+    }
+    // (the last mix done and the queued sounds started: this join's own wait is not the frames', so the waits are
+    // those read before it)
+    S_MixJoin();
+    sndnowaitstats_t joined{};
+    S_MixNoWaitStats(&joined);
+    s.queued         = joined.queued;
+    s.deferred       = joined.deferred;
+    s.jobmax         = joined.jobmax;
+    const auto check = [&](bool ok, const char* what)
+    {
+        t.tally.check(ok);
+        Con_Printf("%s: %s %s\n", N, ok ? "PASS" : "FAIL", what);
+    };
+    Con_Printf(
+        "%s: part %d, %d frames: %d mixes (the longest %.1f ms), %d updates, %d left for the next kick, %d waited "
+        "after all, the longest wait %.2f ms, %d underruns, %d sounds queued (%d still)\n",
+        N,
+        t.part,
+        t.frames,
+        s.kicks,
+        s.jobmax,
+        s.updates,
+        s.late,
+        s.lateforced,
+        s.waitmax,
+        s.underruns,
+        s.deferred,
+        s.queued);
+    check(!timedOut && s.jobmax >= nowaitSlowMs * 0.9, "the mixes ran, each made long");
+    check(s.underruns == 0, "no underrun");
+    if (t.part == 0)
+    {
+        check(s.late >= 10 && s.lateforced == 0, "the frames' updates left the running mix alone");
+        check(s.waitmax < 3.0, "no join waited for the mix");
+        check(s.updates >= s.kicks - 1, "an update before every mix");
+        check(s.deferred >= 1 && s.queued == 0, "the sounds started meanwhile were queued, then started");
+    }
+    else if (t.part == 1)
+    {
+        check(s.late == 0 && s.waitmax >= nowaitSlowMs * 0.5, "snd_mixnowait 0: the frame waits for the mix, as before");
+    }
+    else
+    {
+        check(s.lateforced >= 5 && s.waitmax >= 3.0, "a mix later than the limit: the frame waits after all");
+    }
+    if (t.part < 2)
+    {
+        nowaitPart(t.part + 1);
+        Cbuf_InsertText("wait\nvr_snd_nowait_test step\n");
+        return;
+    }
+    Cvar_SetValueQuick(&snd_mixnowait, t.nowaitBefore);
+    Cvar_SetValueQuick(&snd_mixtest_slow, t.slowBefore);
+    t.part = -1;
+    t.tally.verdict(N);
+}
+
 } // namespace detail
 } // namespace qvr::audio
 

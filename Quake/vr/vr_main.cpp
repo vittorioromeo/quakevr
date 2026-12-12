@@ -1120,10 +1120,14 @@ void sampleCounts()
     {
         c.beams += b.model && b.endtime >= cl.time ? 1.0 : 0.0;
     }
-    S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    for (int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
+    // (a read of the channels on the main thread: the pool's mix done first, S_MixKick; a worker still on it and the
+    // frame not waiting, snd_mixnowait: none counted in this sample)
+    if (S_MixJoinFrame())
     {
-        c.channels += snd_channels[i].sfx ? 1.0 : 0.0;
+        for (int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
+        {
+            c.channels += snd_channels[i].sfx ? 1.0 : 0.0;
+        }
     }
     int texts = 0, boards = 0;
     text3d::counts(texts, boards);
@@ -3158,6 +3162,7 @@ extern "C" void VR_BeginFrame()
     {
         QVR_TRACY_SCOPE(zoneCountsAndTexts, "frame setup: counts and texts"); // (profiling builds only)
         // (each step zoned in profiling builds: "frame setup: counts and texts" was 0.18 ms a frame in a big AD map)
+        jobs::fitCpus(static_cast<unsigned>(host_framecount)); // (the pool sized for the CPUs the game has now)
         {
             QVR_TRACY_SCOPE(zoneSampleCounts, "texts: sample counts");
             sampleCounts(); // vr_memstats: the last frame's, before its texts are cleared

@@ -355,6 +355,9 @@ public:
 
     void post(Pool& pool, void (*fn)(void*), void* context QVR_JOBS_WHERE);
     void wait() noexcept;
+    // Whether what was posted has run (also true with nothing posted): a look, never a wait (the sound mix: a frame
+    // whose mix a worker still runs goes on without it, snd_mixnowait).
+    [[nodiscard]] bool done() const noexcept;
 
     struct Job;
 
@@ -411,9 +414,11 @@ template <typename F>
 }
 
 // The engine's side (vr_jobs_engine.cpp).
-void start();                // VR_Init: the game's pool made
-void registerCommands();     // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
-                             // vr_jobs_test
-void registerDiagCommands(); // vr_jobs_info, vr_jobs_sites, vr_jobs_bench, vr_jobs_test (vr_jobs_diag.cpp)
+void start();                 // VR_Init: the game's pool made
+void fitCpus(unsigned frame); // every frame (the main thread): the pool made again when the CPUs the game may run on
+                              // changed in number (a Quest's cpuset, set once its session runs)
+void registerCommands();      // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
+                              // vr_jobs_test
+void registerDiagCommands();  // vr_jobs_info, vr_jobs_sites, vr_jobs_bench, vr_jobs_test (vr_jobs_diag.cpp)
 
 } // namespace qvr::jobs

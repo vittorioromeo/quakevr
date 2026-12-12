@@ -67,6 +67,11 @@ typedef struct
 	double		queuems;
 	double		queuemax;
 	double		posttime;
+	// (mixstall, snd_mixnowait) the frames' updates that found a worker still mixing and were made at the next kick, and
+	// the frame joins that waited after all (the mix later than snd_mixnowait)
+	int		late;
+	int		lateforced;
+	int		updates;	// S_Update calls that ran (each frame's one: at its end or at the next kick)
 } sndmixstats_t;
 static sndmixstats_t	snd_mixstats = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
 // QVR: snd_mixstats: the joins that found a mix posted, by where (S_MixJoin's __FILE__ and __LINE__)
@@ -78,6 +83,29 @@ typedef struct
 } sndjoinsite_t;
 #define SND_JOINSITES	32
 static sndjoinsite_t	snd_joinsites[SND_JOINSITES];
+// QVR: the frame's own sound update may leave a mix a worker still runs (mixstall, 2026-12-12). The update
+// (BGM_Update, S_Update: right after the screen update the mix was posted before) joins the mix every frame; on the
+// Quest, in a blast, the mix's worker was off its core for 4-10 ms at a time (a mix of 1.2-3.3 ms of CPU lasted 5-13
+// ms, once 21) and the main thread stood waiting for it. The cause was the pool (5 workers on the game's 3 CPUs:
+// vr_jobs_engine.cpp fitCpus, fixed there). This is a guard for a mix late for any other reason, OFF by default (0:
+// the frame joins and waits, as it always did): while the mix is under way and was posted less than this many
+// milliseconds ago, the update is left for the next kick (S_MixKick, before the next screen update: the music fed,
+// the channels spatialized with the listener it was called with, then the new mix), and the sounds started
+// meanwhile stay queued (snd_deferstarts) for the same join. No mix is posted without an update before it, and no
+// update is later than this; what the mix paints is ahead of the device by the mix-ahead (0.1 s), so a mix this
+// late is still in time. Not covered: the VR code's own reads of the channels in the next frame's logic (the loop
+// sounds: drill, slide, torches) still join. snd_mixstats counts both; vr_snd_nowait_test.
+cvar_t		snd_mixnowait = {"snd_mixnowait", "0", CVAR_NONE};
+// QVR: a test's aid (vr_snd_nowait_test): the pool's mix lasts this many milliseconds longer (its thread spinning, as
+// a worker the system does not schedule). 0: off.
+cvar_t		snd_mixtest_slow = {"snd_mixtest_slow", "0", CVAR_NONE};
+typedef struct
+{
+	qboolean	pending;	// S_Update found a worker still mixing: made at the next kick
+	vec3_t		origin, forward, right, up; // ... with the listener it was called with
+} sndlateupdate_t;
+// seat-shared: the mix's (one mix): the frame's update left for the next kick (snd_mixnowait)
+static sndlateupdate_t	snd_lateupdate;
 // QVR: snd_mixtrace <ms> (mixstall, 2026-12-12): every mix (S_Update_) and every join's wait of at least that many
 // milliseconds printed with what it was made of -- the sound it painted, its stages, the voices' render and who ran
 // its parallel loops, its thread's CPU time against its wall time (the rest: waiting or not scheduled), what the pool

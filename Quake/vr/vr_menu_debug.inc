@@ -1394,6 +1394,18 @@ za::Vector<Item> pageDebugProfiling()
             .help("snd_precachenowait: a precache of a sound already loaded (a monster spawned mid-game, the VR "
                   "effects' own sounds) only looks it up instead of making the frame wait for the pool's mix (4-8 ms "
                   "on the Quest in a fight). Off: every precache waits, as before. Sound Mix Stats counts them."),
+        slider("Frame Leaves a Running Sound Mix (ms)", snd_mixnowait, 0.f, 60.f, 5.f, "%.0f")
+            .help("snd_mixnowait: while a worker still runs the sound mix and it began less than this long ago, the "
+                  "frame's sound update is made before the next screen update instead of waiting for it (a guard for "
+                  "a mix whose worker the system leaves off its core). Later than this the frame waits; 0, the "
+                  "default: it always waits. Sound Mix Stats counts both."),
+        slider("Trace Sound Mixes Over (ms)", snd_mixtrace, 0.f, 20.f, 1.f, "%.0f")
+            .help("snd_mixtrace: every sound mix and every wait for one of at least this many milliseconds printed to "
+                  "the console with what it was made of (the sound painted, the voices, who ran them, its thread's CPU "
+                  "time and preemptions, the pool's jobs). Sound Mix Stats lists the longest. 0: off."),
+        command("Sound Mix No-Wait Test", "vr_snd_nowait_test")
+            .help("vr_snd_nowait_test: the sound mix made 20 ms long on purpose: the frames must not wait for it, lose no "
+                  "update and no sample; then with the old wait and with a mix later than the limit (console)."),
         slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
             .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
                   "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),

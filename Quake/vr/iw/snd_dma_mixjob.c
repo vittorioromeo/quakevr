@@ -59,6 +59,12 @@ static void S_MixJob (void *unused)
 	double ms;
 	(void) unused;
 	snd_mixjobqueued = queued; // (snd_mixtrace)
+	if (snd_mixtest_slow.value > 0.f) // (vr_snd_nowait_test: a worker the system leaves off its core)
+	{
+		const double until = t0 + snd_mixtest_slow.value / 1000.0;
+		while (Sys_DoubleTime () < until)
+			;
+	}
 	S_Update_ ();
 	snd_mixjobqueued = -1.0;
 	ms = (Sys_DoubleTime () - t0) * 1000.0;
@@ -73,8 +79,21 @@ void S_MixKick (qboolean extra)
 	int		i, playing = 0;
 	channel_t	*ch;
 
-	if (snd_mixstats.posted || snd_noextraupdate.value)
-		return; // (one on the pool at a time: the render's call finds the screen update's posted)
+	if (snd_noextraupdate.value)
+		return;
+	if (snd_mixstats.posted)
+	{
+		// (one on the pool at a time: the render's call finds the screen update's posted; the screen update's finds
+		// the frame before's when its update left it mixing, snd_mixnowait: joined here once it is done)
+		if (extra || !S_MixJoinFrame ())
+			return;
+	}
+	if (!extra && snd_lateupdate.pending)
+	{
+		// (the update the frame before left: the music fed and the channels spatialized, then this frame's mix)
+		BGM_Update ();
+		S_Update (snd_lateupdate.origin, snd_lateupdate.forward, snd_lateupdate.right, snd_lateupdate.up);
+	}
 	if (!snd_mixasync.value || !sound_started || snd_blocked > 0)
 	{
 		if (extra)
@@ -140,6 +159,36 @@ void S_MixJoinAt (const char *file, int line)
 		break;
 	}
 	S_RunDeferred (); // QVR: the calls queued while it ran (snd_deferstarts), in order
+}
+
+// QVR: the frame's own update's join (snd_mixnowait's comment): false while a worker still runs the mix and it was
+// posted less than snd_mixnowait ms ago (nothing touched: the caller leaves its update for the next kick)
+qboolean S_MixJoinFrameAt (const char *file, int line)
+{
+	if (VR_OnMainThread () && snd_mixstats.posted && snd_mixnowait.value > 0.f && !VR_SndJobDone ())
+	{
+		if ((Sys_DoubleTime () - snd_mixstats.posttime) * 1000.0 < snd_mixnowait.value)
+			return false;
+		snd_mixstats.lateforced++;
+	}
+	S_MixJoinAt (file, line);
+	return true;
+}
+
+// QVR: snd_mixstats' counts for vr_snd_nowait_test (the main thread's; the mix's own are read as they are)
+void S_MixNoWaitStats (sndnowaitstats_t *out)
+{
+	out->kicks = snd_mixstats.kicks;
+	out->paints = snd_mixstats.paints;
+	out->underruns = snd_mixstats.underruns;
+	out->waits = snd_mixstats.waits;
+	out->late = snd_mixstats.late;
+	out->lateforced = snd_mixstats.lateforced;
+	out->updates = snd_mixstats.updates;
+	out->deferred = snd_deferredtotal;
+	out->queued = snd_deferredcount;
+	out->waitmax = snd_mixstats.waitmax;
+	out->jobmax = snd_mixstats.jobmax;
 }
 
 // QVR: q_sound.h's checked reads (development builds, the VR module's C++): on the main thread the channels and the

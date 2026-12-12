@@ -28,6 +28,8 @@ static void S_MixStats_f (void)
 		Con_Printf ("  joined at %s:%d: %d (%d waited, %.4f ms each)\n", COM_SkipPath (s->file), s->line, s->joins,
 			s->waits, s->ms / s->joins);
 	}
+	Con_Printf ("  %d frame updates left for the next kick (snd_mixnowait %g: a worker still mixing), %d waited after all\n",
+		snd_mixstats.late, snd_mixnowait.value, snd_mixstats.lateforced); // (mixstall)
 	if (snd_mixrecworst.ms > 0.0)
 		S_MixTracePrint ("longest", &snd_mixrecworst);
 	if (Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "reset"))

@@ -504,7 +504,8 @@ static void BGM_UpdateStream (void)
 
 void BGM_Update (void)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	if (!S_MixJoinFrame ()) // QVR: the pool's mix (S_MixKick) done first; a worker still on it: fed at the next kick (snd_mixnowait)
+		return;
 	if (old_volume != bgmvolume.value)
 	{
 		if (bgmvolume.value < 0)

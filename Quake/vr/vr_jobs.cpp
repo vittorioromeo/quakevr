@@ -249,6 +249,11 @@ void Task::wait() noexcept
     job->wait();
 }
 
+bool Task::done() const noexcept
+{
+    return job->phase.loadAcquire() == 2;
+}
+
 // ----------------------------------------------------------------------------
 
 namespace

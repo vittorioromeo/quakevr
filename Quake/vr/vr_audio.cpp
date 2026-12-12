@@ -2070,6 +2070,7 @@ void init()
     Cmd_AddCommand("vr_snd_wrap_test", wrapTest_f);
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
+    Cmd_AddCommand("vr_snd_nowait_test", nowaitTest_f);
     Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
     Cmd_AddCommand("vr_geomodaudio_test", carveTest_f); // (geomodaudio: vr_audiocarve_test.cpp)
     makeInterpTable();
@@ -2747,6 +2748,11 @@ extern "C" int VR_SndJobPost(void (*fn)(void*))
     mixTask.post(*p, fn, nullptr);
     mixPosted = true;
     return 1;
+}
+
+extern "C" int VR_SndJobDone(void)
+{
+    return !mixPosted || mixTask.done() ? 1 : 0;
 }
 
 extern "C" void VR_SndJobWait(void)
