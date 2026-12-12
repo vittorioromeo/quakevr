@@ -39,3 +39,4 @@ ground1_2 grass density 0.30
 ground1_8 grout band 0.35
 azfloor1_1 grout band 0.34
 wswamp2_1 grout band 0.25
+qd_dirtpath never
