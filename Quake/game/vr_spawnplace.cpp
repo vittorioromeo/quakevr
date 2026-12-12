@@ -24,6 +24,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 
+namespace bi = game::bi;
+
 namespace
 {
 namespace place

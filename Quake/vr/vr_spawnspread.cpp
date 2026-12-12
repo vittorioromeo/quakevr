@@ -1,7 +1,8 @@
 // vr_spawnspread.cpp -- spawnspread (docs/vr-port/ROUND28.md): two living players in each other pass through each
 // other until they are apart. Not in deathmatch. A player arriving where another stands and no place beside him is
 // free (a closet; Quake/game/vr_spawnplace.cpp finds the places) arrives in him: nobody is telefragged, and without
-// this both would stand stuck in each other. SV_ClipToLinks asks for a move or a shot of one that starts inside the
+// this both would stand stuck in each other. SV_ClipToLinks asks for a move of one's body (never a shot: point blank,
+// its muzzle in the other's box, it hits him as ever) that starts inside the
 // other's box (trace.startsolid, with the boxes the clip used); once apart they meet as ever.
 
 #include "q_types.h"
