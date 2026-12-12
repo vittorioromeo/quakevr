@@ -12,6 +12,9 @@
 
 [New: not yet sorted]
 Flat-screen or VR: With a second player, drill a few holes each, then type "changelevel vrstart" in the console: you both arrive in the hub and the game doesn't crash. {tags:splitscreen,multiplayer,vr,flatscreen} {test:mp_coop_flatseat}
+Flat-screen: Rig Studio, Window > Problems: "Scan This Humanoid" scans only the subject's kind (every weapon class, pose and phase), with a progress bar and Stop; the rows of the other kinds from an earlier scan stay listed. {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
+Flat-screen: Rig Studio: the extra humanoids a scan or the Compare window stands beside the subject are gone when the scan ends or is stopped, when the Compare window closes, when the studio closes, and after a map change or a loaded save; any left in a map from before go when the studio opens. {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
+Flat-screen: Rig Studio, Problems: press Go on a strike's row after a Scan All: the subject stands paused on that key and the row's problem is still shown (before, a strike left playing or scrubbed made the row vanish). {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
 
 # Session: VR
 
@@ -20,9 +23,6 @@ Flat-screen or VR: With a second player, drill a few holes each, then type "chan
 VR: Yours to pose, the drill: hold it and open Advanced Settings > Weapons > Weapon Offsets (Held Weapon). Hand and Grip moves it in the hand; Two-Handed > Pose This Hotspot sets grips 1 and 2 with your other hand: each stays where you posed it, and the chainsaw doesn't change. {tags:vr,weapons} {test:drill_range}
 ## In the headset: body, holsters and grass
 VR: Run, strafe and turn while grabbing from the hip holsters and the ammo pouch: they are where your hands expect them. To tune: Options > Player Appearance > Body Lean and Sway in VR, and Holsters and Pouches Follow the Sway. {tags:vr,body,weapons} {test:sway_holsters}
-VR: Sweep an empty hand, then the gun, through the grass: the blades part round it and spring back behind it. {tags:vr} {test:hub_grass}
-VR: Stand on grass, step off, then jump: the blades lie flat under your feet, rise when you leave, and nothing flickers round you in the air. {tags:vr} {test:hub_grass}
-VR: Brush a hand through the grass slowly and quickly, then walk through it: it rustles every time, louder the faster you go. {tags:vr,audio} {test:hub_grass}
 Flat-screen or VR: Take the torch off the wall, burn some grass and the moss hanging under the lookout: both crackle with a little smoke, a big patch louder; the moss glows, shrivels and turns black in about two seconds. {tags:vr,flatscreen,audio} {test:hub_torch}
 ## In the headset: climbing, water and melee
 VR: Push the gun down on top of the chest-high block and keep pushing: you go up and over. An empty hand does nothing until you grip the edge. {tags:vr} {test:mantle_room}
@@ -85,11 +85,7 @@ Flat-screen or VR: As a joined player take the toolgun: spawn, scale, lift, free
 # Session: VR
 
 [5. VR: Moving and fighting]
-VR: Walk, run, strafe, stop and jump, on the flat, up and down the ramps and standing on one, looking down: the legs move smoothly, the body stays under your head and the feet are on the ramp or just over it. {tags:vr,body} {test:ramps}
 VR: Hold a sword still with the edge out and rocket jump past an ogre's neck: it cuts like a fast swing. Walk, run or snap turn into a grunt with it: it may stick, but never takes his head or a limb. {tags:vr,weapons,enemies} {test:agrunt_melee_arcs}
-VR: Grab a shooting grunt's arm and yank: he staggers after your hand and falls if you pull hard. Let go at once: he catches himself in half a second and shoots again. {tags:vr,enemies,physics} {test:raggrab_limbs}
-VR: Grab a grunt below the knee, or his torso with both hands: you drag him off his feet and can throw him. {tags:vr,enemies,physics} {test:raggrab_limbs}
-VR: Grab a knight and a hell knight by the arm: they feel heavier, catch themselves sooner, and break free if you hold on too long. {tags:vr,enemies,physics} {test:raggrab_limbs}
 VR: Survival Arena: play three or four waves: no hitch as a wave starts. Say how it feels and what to improve. {tags:vr,enemies,arena} {test:arena_run}
 VR: With a Steam Frame: its own buttons do A and B, X and Y (the left d-pad's down and up) and the menu. {tags:vr,menus} {test:hub_start}
 
