@@ -7030,6 +7030,88 @@ Host_ClearOtherSeats' client state reset.
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
 
+## yardmaps: the tutorial's lesson 3 in the order jump, mantle, climb; debris sounds as what broke (branch agent/yardmaps, 2026-12-13)
+
+His notes vrtutorial_2026-12-12_22-43-15 and vrdestruct_2026-12-12_20-58-26. (s3 and s4, the yard's textures and the
+melee practice map, are in the sections that follow.)
+
+### s1 The tutorial's room 3: the barriers first, then the fence
+
+- **The order** (vrtutorial_gen.py `build_room3`): door, the LESSON 3 board on the left wall (x 2510, 35 degrees left of
+  the way in) with the 32 barrier under it (x 2448), the 40 barrier (2608), then the striped fence to mantle over (2784:
+  chest-high on the arrows' line, waist-high beside it, over the head at the left wall) with its MANTLE board on the left
+  wall beside it (2726) and the Mantling settings panel on the right wall before it (2712), then the ladder block (2960)
+  and the high ledge as they were. It was: fence (2432), barriers (2576, 2768).
+- **What followed:** the tips (`t2_jump` before the first barrier, `t2_mantle` from the landing past the second to the
+  fence), the floor arrows (a pair in each gap), the wall lamps (clear of both boards and the panel), the playtest's
+  path and gates (barrier1, barrier2, fence, ladder in that order) and the scenario `tutorial_jumpyard`. The tutorial
+  has no voice lines; the boards' flat wordings go by the board, not its place. The checkpoint is where it was.
+- **Tests:** the generator's own checks (boards, fittings, panels: none overlaps), the final compile with
+  `--check 1000000` (0 holes), the playtest 52 of 53 (the rope gate, as before this branch), flat play by keys: both
+  barriers jumped, the fence mantled looking up 35 degrees with the jump held (20 is under vr_flat_mantle_look: no
+  mantle, as designed), worldui_panels_test 33/0, tutorial_start 8/0, flatladder 7/0.
+- **Found and fixed beside it:** flatladder's "plain wall" case stood at y 490, in the half of the yard removed on
+  2026-12-06 (inside the wall: it timed out, 6/1 before this branch's first build too); now y 856.
+- **Picture** from the door: `review/yardmaps/s1_room3_from_door.png`.
+
+### s2 Debris sounds
+
+- **The cause, proven.** A broken door's pieces are alias models made in memory (class `vr_door_bit`).
+  `physsound::materialOf` knew no such model and fell through to its last line, the pickups' metal: every piece played
+  the light metal knocks (`vr/phys/metal_l*.wav`), the "glass". Before: the yard's wooden door blown
+  (`vr_geomoddoors blow 33`), 33 impacts, all "vr_door_bit impact metal"; after: 34, all "impact wood". A whole door's
+  body (AD's progs, old saves: a brush model) was a crate's wood whatever its door.
+- **The rule now** (`physsound::materialOfTexture`, one helper): a door's body and pieces sound as the door's main
+  texture: its destruction material (its mark in geomod_textures.txt, else its name: vr_blastkinds.cpp) -- wood, metal,
+  brick, dirt their own, stone and rock stone -- and a texture with no material sounds as a hand's tap on it does
+  (vr_debris.cpp's table, grab's and wallKick's), stone if that knows no better. Impacts and scrapes both (Box3D asks
+  the one function). Dirt is a new physsound material (the soft thuds and scrapes). There is no glass material and no
+  glass recording anywhere: nothing sounds as glass (id's stained-glass window textures, on 19 secret doors, are stone).
+- **The break itself** was silent under the blast: `breakInto` now plays the material's heavy knock at the door (a
+  piece broken again: 0.6 as loud).
+- **A crater's rubble and the drill's chips** (vr_rubble.cpp: the client's own, no entities) landed silently. Each
+  chunk's first hard landing (over 140 units/s into the surface) now plays its material's knock, light for crumbs and
+  medium for blocks, higher the smaller, at most one every 0.07 s; `vr_geomod_rubble_sound` (tunable, 0.5; 0 silent).
+- **Every debris source:**
+
+| source | what it is | sound |
+|---|---|---|
+| a door's pieces, a whole door's body | vr_door_bit / vr_door_body | the door's texture (was metal / wood) |
+| a crater's rubble, carved islands' pieces, the drill's chips | vr_rubble.cpp's chunks, client only | the wall's texture (was silent) |
+| an explosion's chunks | vr_explosion_debris | silent, as designed (many, short-lived) |
+| crates and their planks | vr_crate, progs/crate*.mdl | wood (unchanged) |
+| explosive boxes, ammo and health boxes | b_explob, b_exbox2, b_* | metal (unchanged) |
+| rocks and bricks lying about | vr_debris.cpp's models | stone, brick (unchanged) |
+
+- **id1's doors** (`python Misc/quakevr/door_materials.py [--packs] [--sheet scratch/x.png]`: each door's main texture
+  as the game takes it; 171 textures on 825 doors): 87 textures sound metal, 34 stone, 28 wood, 17 brick, 5 dirt. 20
+  wooden doors' textures read as metal by their name ("door*") or had no material ("adoor*"): looked at on the sheet,
+  they are marked wood in `quakevr/data/geomod_textures.txt` (their pieces weigh as wood too, a third of before).
+
+| pieces sound | breaks as | from | door textures (doors) |
+|---|---|---|---|
+| brick | brick | its name | bricka2_1 (1), bricka2_2 (2), bricka2_6 (1), city1_4 (1), city2_2 (2), city2_3 (4), city2_5 (7), city2_6 (1), city2_7 (3), city4_5 (5), city4_7 (8), city5_3 (1), city5_4 (15), city5_7 (1), city5_8 (2), city6_8 (13), wbrick1_5 (22) |
+| dirt | dirt | its name | ground1_6 (2), wswamp1_2 (2), wswamp2_1 (4), wswamp2_2 (1) |
+| dirt | no material (by touch) | its name | wgrnd1_5 (4) |
+| metal | metal | its mark | ecop1_1 (3), ecop1_6 (1), sfloor4_2 (3) |
+| metal | metal | its name | comp1_6 (1), dr01_1 (14), dr01_2 (2), dr02_1 (30), dr02_2 (5), dr03_1 (1), dr05_2 (4), dr07_1 (2), emetal1_3 (1), lgmetal4 (2), met5_1 (8), metal1_2 (6), metal1_3 (18), metal1_4 (7), metal1_5 (2), metal1_7 (1), metal2_1 (2), metal2_2 (2), metal2_5 (10), metal2_6 (1), metal2_7 (4), metal3_2 (1), metal4_2 (1), metal4_3 (4), metal4_4 (44), metal4_5 (14), metal5_4 (7), metal5_5 (1), metal5_6 (8), metal5_8 (1), metal6_2 (9), metalt1_1 (6), metalt2_1 (2), metalt2_3 (1), metalt2_7 (2), metalt2_8 (1), mmetal1_1 (14), mmetal1_2 (10), mmetal1_8 (1), nmetal2_1 (3), plat_stem (3), plat_top1 (2), plat_top2 (5), tech01_1 (1), tech02_7 (8), tech04_1 (9), tech04_3 (20), tech05_2 (6), tech06_1 (1), tech08_1 (5), tech08_2 (1), tech13_2 (1), tech14_1 (3), twall1_1 (1), twall2_2 (1), twall2_5 (1), wizmet1_2 (40), wizmet1_3 (3), wizmet1_6 (3), wizmet1_7 (1), wizmet1_8 (2) |
+| metal | no material (by touch) | its name | cop1_1 (31), cop1_3 (3), cop1_6 (3), cop1_8 (2), cop2_3 (1), cop2_5 (1), cop2_6 (3), cop3_1 (4), cop4_5 (1), ecop1_4 (1), edoor01_1 (8), light3_7 (1), tlight11 (4), uwall1_3 (1), wmet1_1 (4), wmet2_1 (14), wmet2_2 (2), wmet2_3 (1), wmet3_1 (2), wmet4_3 (2), wmet4_5 (2), wmet4_6 (3), wmet4_7 (6) |
+| stone | no material (by touch) | its name | +0floorsw (1), +0mtlsw (3), +0shoot (1), azfloor1_1 (1), carch03 (1), column01_3 (3), column01_4 (1), dem4_4 (4), dem5_3 (1), demc4_4 (9), dung01_1 (9), dung01_3 (1), key03_3 (1), rune1_7 (1), rune2_2 (1), wall11_2 (4), wall14_5 (5), wall9_3 (1), wall9_8 (2), window01_2 (12), window02_1 (1), window03 (6), wiz1_4 (1), wizwin1_2 (1), wkey02_2 (1) |
+| stone | rock | its name | rock1_2 (3), rock3_8 (2), rock4_1 (1) |
+| stone | stone | its name | altar1_1 (2), altar1_6 (1), altarb_2 (4), church1_2 (2), grave01_3 (11), stone1_7 (2) |
+| wood | wood | its mark | adoor01_2 (4), adoor02_2 (2), adoor03_2 (2), adoor03_3 (13), adoor03_4 (4), adoor03_5 (14), adoor03_6 (4), adoor09_1 (2), adoor09_2 (2), door01_2 (4), door02_1 (2), door02_2 (4), door02_7 (8), door03_2 (2), door03_3 (5), door03_4 (4), door03_5 (6), door04_1 (10), door04_2 (10), door05_2 (6) |
+| wood | wood | its name | wizwood1_2 (8), wizwood1_4 (5), wizwood1_5 (3), wizwood1_7 (7), wizwood1_8 (2), wood1_1 (4), wood1_7 (6), wwood1_5 (3) |
+
+- **The mix recorded** (`vr_snd_capture`, a real-time run: the sound thread runs in real time), the yard's wooden door
+  blown, 5 s, the loudest 1.5 s: the spectral centroid 931 Hz before, 734 Hz after; +2.8 dB under 250 Hz, within 1 dB
+  elsewhere (the yard's ambience is in both). "Before" is this branch without the one fix in materialOf (it has the
+  break's knock); the recordings: scratch/capture_ym_door_old.wav, _new.wav (not committed: the mix has id's sounds).
+- **Tests:** `vr_geomoddoors_test bitsound [material]` (every piece lying about sounds as its door's texture reads) in
+  geomoddoors_test.sh (e1m1's door: metal; 23/0) and vrdestruct_test.sh (the wooden door: wood; Extreme's steel door:
+  metal; 28/0).
+- **Left:** `wswamp2_*` (mossy stone blocks) reads as dirt by its name, for carving and so for sound (5 doors); `cop*`
+  and `wmet*` have no destruction material (they carve at 1x) but sound metal by touch. Not changed: both would change
+  how those walls carve.
 ## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
 
 His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for

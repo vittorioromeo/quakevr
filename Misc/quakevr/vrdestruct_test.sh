@@ -28,7 +28,7 @@ while IFS=';' read -r name pos tex mat inside; do
 done <<<"$SPOTS"
 # (the doors before the lamp: its rocket, inside the store, blows the store's door off as well)
 S="$S;echo vrdestruct: doors before;vr_geomoddoors list;echo vrdestruct: doors;setpos 230 272 48 0 0 0;wait6;$T blastview;wait150;setpos 512 -320 48 0 270 0;wait6"
-S="$S;$T blastview;wait150;vr_geomoddoors list"
+S="$S;$T blastview;wait150;vr_geomoddoors list;vr_geomoddoors_test bitsound wood"
 S="$S;echo vrdestruct: torch;setpos -500 600 66 0 270 0;wait6;$T blastview;$T settle;vr_carve_support"
 S="$S;echo vrdestruct: flame;setpos -650 296 8 0 180 0;wait6;$T blastview;$T settle;wait30;vr_carve_support"
 S="$S;echo vrdestruct: lamp;setpos 430 272 58 -70 0 0;wait6;$T blastview;$T settle;wait30;vr_light_fixtures"
@@ -55,15 +55,17 @@ check $(has "$(part water)" "floods=[1-9]") "a hole under the stream's water flo
 check $(has "$(part 'doors before')" "2 groups standing; off: 0 blown") "both doors stand before their own rockets"
 check $(has "$(part doors)" "1 groups standing; off: 1 blown") "the store's door is blown off, the locked one stays"
 check $(has "$(part doors)" "needs a key") "the one that stays is the key door"
+check $(has "$(part doors)" "^geomoddoors_bitsound: 3 passed, 0 failed") "the wooden door's pieces sound as wood ($(grep -a -m1 'pieces, the last of' <<<"$(part doors)"))"
 check $(has "$(part 'after it')" '"vr_geomod" is "0"') "his own setting is back after the map"
 
 S="vr_geomod 0;vr_scenario highlight_destruction_extreme;wait60;noclip;echo vrdestruct: extreme has;vr_geomod"
-S="$S;echo vrdestruct: extreme door;setpos 512 -320 48 0 270 0;wait6;$T blastview;wait150;vr_geomoddoors list"
+S="$S;echo vrdestruct: extreme door;setpos 512 -320 48 0 270 0;wait6;$T blastview;wait150;vr_geomoddoors list;vr_geomoddoors_test bitsound metal"
 S="$S;map start;wait30;echo vrdestruct: after it;vr_geomod;echo vrdestruct: run over;toggleconsole;quit"
 bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "vrdestruct: run over" -Timeout 180 \
 	-Filter "^geomod|^vrdestruct|\"vr_geomod\"|ENGINE|TIMEOUT|exit=|ouldn't" >>"$LOG" 2>&1
 log=$(tr -d '\r' <"$LOG" | sed '1,/^vrdestruct: run over/d')
 check $(has "$(part 'extreme has')" '"vr_geomod" is "2"') "the Extreme scenario protects nothing"
 check $(has "$(part 'extreme door')" "off: 1 blown") "Extreme: the locked door is blown off"
+check $(has "$(part 'extreme door')" "^geomoddoors_bitsound: 3 passed, 0 failed") "Extreme: the steel door's pieces sound as metal ($(grep -a -m1 'pieces, the last of' <<<"$(part 'extreme door')"))"
 check $(has "$(part 'after it')" '"vr_geomod" is "0"') "his own setting is back after the Extreme yard"
 verdict; exit $fail
