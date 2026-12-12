@@ -641,6 +641,9 @@ QVR_DEBUG_CMD void test_f()
         t.check(nearAll > nearShown, name, "the blades round the crater left out");
         t.check(outAll > 0 && outShown == outAll, name, "the blades 100 units out all there");
         t.check(grass::carvedDroppedBlades() > 0, name, "blades left out");
+        int chunks = 0, blades = 0, gone = 0, differ = 0;
+        grass::carveCheck(chunks, blades, gone, differ);
+        t.check(gone > 0 && differ == 0, name, "the blades left out are those a plain check of every blade leaves out");
     }
     else if (!strcmp(phase, "viewgrass"))
     {

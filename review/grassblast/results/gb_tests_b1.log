@@ -1,0 +1,60 @@
+== geomodphys
+geomodphys: PASS vr_geomodphys_test grasscheck (geomodphys_grasscheck: 5 passed, 0 failed)
+geomodphys: PASS vr_geomodphys_test moss (geomodphys_moss: 2 passed, 0 failed)
+geomodphys: PASS vr_geomodphys_test mosscheck (geomodphys_mosscheck: 2 passed, 0 failed)
+geomodphys: PASS vr_geomodphys_test webs (geomodphys_webs: 2 passed, 0 failed)
+geomodphys: PASS vr_geomodphys_test webscheck (geomodphys_webscheck: 2 passed, 0 failed)
+geomodphys: 20 passed, 1 failed
+== geomod
+geomod: PASS vr_geomod_test visclient (geomod_visclient: 3 passed, 0 failed)
+geomod: PASS vr_geomod_test place (geomod_place: 1 passed, 0 failed)
+geomod: PASS vr_geomod_test walked (geomod_walked: 1 passed, 0 failed)
+geomod: PASS vr_geomod_test check (geomod_check: 11 passed, 0 failed)
+geomod: PASS vr_geomod_test aim (geomod_aim: 5 passed, 0 failed)
+geomod: 12 passed, 2 failed
+== geomodrender
+geomodrender: PASS floor: the blast carved and settled (geomodx_settle: 2 passed, 0 failed)
+geomodrender: PASS bridge: the rocket fired along his view (geomodx_blastview: 1 passed, 0 failed)
+geomodrender: PASS bridge: the blast carved and settled (geomodx_settle: 2 passed, 0 failed)
+geomodrender: PASS bridge: it broke there, no piece in the air (geomodx_inworld: 3 passed, 0 failed)
+geomodrender: PASS styles: the pieces' light drawn as baked, maps of 3 styles among them (geomod_slotlight: 2 passed, 0 failed)
+geomodrender: 31 passed, 0 failed
+== geomodsave
+geomodsave: PASS three queued: under way when saved (geomodx_savemid3_3: 2 passed, 0 failed)
+geomodsave: PASS three queued: the save carved it, the pieces of its frames (geomodx_savelive3_3: 3 passed, 0 failed)
+geomodsave: PASS three queued: loaded whole, the same pieces (geomodx_saveload3_3: 4 passed, 0 failed)
+geomodsave: PASS a crater's hidden pieces not solid (geomodx_savehidden: 3 passed, 0 failed)
+geomodsave: PASS blasts before the player is in, behind the loading notice: all carved (geomodx_perf_notice: 2 passed, 0 failed)
+geomodsave: 37 passed, 0 failed
+== geomodx
+geomodx: PASS vr_geomodx_test rubblegone (geomodx_rubblegone: 1 passed, 0 failed)
+geomodx: PASS vr_geomodx_test classify (geomodx_classify: 27 passed, 0 failed)
+geomodx: PASS vr_geomodx_test kinds (geomodx_kinds: 24 passed, 0 failed)
+geomodx: PASS vr_geomodx_test material (geomodx_material: 6 passed, 0 failed)
+geomodx: PASS vr_geomodx_test ad (AD's radius damage carves) (geomodx_ad: 4 passed, 0 failed)
+geomodx: 26 passed, 0 failed
+== vr_grass_test
+vr_grass_test: FAIL e1m3: grass on the blast's ring bends (0.00 at 6)
+vr_grass_test: 89 passed, 6 failed
+
+
+== vr_grass_stream_test
+ms (574), liquids: the wave mesh 176 ms (1)
+vr_grass_stream_test: 7 passed, 0 failed
+
+
+== vr_cells_test
+made) 209 ms (434), textures processed and uploaded (all) 183 ms (2249)
+cells_index: 2 passed, 0 failed
+
+
+== save/load with carves, carve check
+GBS loaded 
+vr_grass_carve_check: 77 chunks, 40029 blades, 201 left out (their floor carved away), 0 differ from a plain check of 
+every blade
+GBS regrown 
+vr_grass_carve_check: 68 chunks, 30049 blades, 173 left out (their floor carved away), 0 differ from a plain check of 
+every blade
+
+
+GB TESTS DONE b1
