@@ -5901,7 +5901,26 @@ cut blades "hover and float above the destroyed geometry").
   the same way on a build of the base's sources (e54fb7e0d7) in this tree: geomod 12/2 (the outer wall with bedrock
   behind it), geomodwater 13/1 (the swim phase's room), vr_grass_cut_test 17/1 (a shot's path nicks 16 of 16 cells).
   geomodwater's lipcheck failed once on the flood's main-thread cost (0.70 ms of 0.5, the PC loaded), 6/0 run again.
-- **Left:** something much wider than the cut can still hang (a piece reaching 48 units past the cut counts
-  as held: one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume.
-  **Timing not measured:** he was playing on this PC. The search still runs in the cut's pool job; new on the main
-  thread is `shellGather`. `review/carvebits/cb_ab.sh` runs the A/B.
+- **Cost** (`review/carvebits/cb_ab.sh`: origin/next 53454444f0's sources | the branch's, ThinLTO, real time, his game
+  closed, A B B A A B B A, medians of 4 (range)). Level within the runs' spread:
+
+  | | next | carvebits |
+  |---|---|---|
+  | drill sweep, e1m1: main thread, the merge step's sum, ms | 47.8 (46.9-49.2) | 48.9 (48.8-51.7) |
+  | ... its worst frame | 0.97 (0.93-1.08) | 1.05 (0.97-1.26) |
+  | ... pool, the 80 merge jobs' sum, ms | 1020 (1005-1050) | 1034 (1000-1129) |
+  | ... all carve work, p99 of its frames, ms | 1.07 (1.05-1.11) | 1.11 (1.09-1.28) |
+  | drill sweep, vrstart: main thread, merge sum | 2.45 (2.42-2.96) | 2.44 (2.32-2.97) |
+  | ... pool, 34 merge jobs | 24.8 (24.1-25.7) | 21.7 (21.4-22.2) |
+  | ten craters, vrstart: main thread, merge sum | 2.05 (1.94-2.18) | 2.07 (2.05-2.16) |
+  | ... pool, 16 merge jobs | 18.6 (18.1-19.2) | 18.1 (16.2-24.4) |
+
+  The worst single carve frame read higher on the branch (vrstart sweep 5.9 -> 6.8 ms, ten craters 3.1 -> 3.7), the
+  ranges overlapping and the merge and cut steps' own worst level: not traced further. Not measured on the Quest.
+- **After the merge of origin/next** (its vrdestruct too: a sweep of 50 strokes, 122 islands taken, 0 left): the same
+  results, relcheck passed; his save: 12 pieces taken, 0 left hanging (what is left touches its wall: crumbs of at most
+  0.6 units cubed).
+- **Left:** something much wider than the cut can still hang (a piece reaching 48 units past the cut counts as held:
+  one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
+  held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
+  lanterns: their hooks are func_detail_illusionary).
