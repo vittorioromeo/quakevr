@@ -71,6 +71,8 @@ Tests:
              server and A have the shotgun in his right hand (QC VR_Wheel_Pick through "vr_wheel_pick").
     teleport client-side traces: B (a remote client) traces his own map down to his floor; he aims a teleport with his off
              hand (his own trace: valid) and lets go: the server moves him there, A sees him there.
+    teleport_own  (revseat) each player's Teleport setting his own, the range the host's: B on Smooth + Teleport arrives
+             standing still on a host with it off; B on the bound button teleports out of a jump on a host with it on.
     held     the held weapon's drawn pose up: B holds a shotgun still; the server places its hotspots where B's view
              draws them; B's off hand takes its grip hotspot: the server's two-handed hold of it is B's own.
     rejoin   (B15) in and out of a coop game in progress: C joins after the world changed and has B's world (each
@@ -4169,26 +4171,12 @@ def org_of(lines, prefix, key, value):
 TELEPORT_MIN = 48  # mp_teleport: B's aim lands this far ahead of him at least (units)
 
 
-def teleport(s):
-    """Client-side traces (vr_trace.cpp: worldtrace::move on a remote client traces the client's own map) and a remote
-    client's teleport: B, a client of the dedicated server, traces down from his player to the floor his server has him
-    on (his origin 24 over it); he aims his off hand ahead and down with +teleport (vr_teleport_enabled 1): his own aim
-    lands on the floor (valid); let go, the server moves him there and A sees him there."""
-    srv, a, b, ea, eb = join(s)
-    lines = status(b)
-    own = org_of(lines, "mp_player", "ent", eb)
-    tr = [l.strip() for l in lines if l.startswith("mp_trace:")]
-    f = dict(re.findall(r"(\w+)=([-\d.]+)", tr[0])) if tr and "none" not in tr[0] else {}
-    s.check("B's own trace down (no local server: the client's map) stops on the floor 24 under his origin",
-            bool(f) and own is not None and f.get("hosted") == "0" and float(f["frac"]) < 1.0 and
-            float(f["normal"]) > 0.99 and abs(float(f["floor"]) - (own[2] - 24.0)) <= 1.0,
-            "B at %s; %s" % (own, tr))
-
+def teleport_aim(b, own):
+    """B (+teleport held, his origin `own`) aims his off hand -> (the spot or None, what was tried, his last report)."""
     # B aims: the off hand at his chest, raised from steep to level (the mock's pitch up; the hand's aim is the
     # controller's turned by his gun angle) until his aim lands on the floor at least TELEPORT_MIN units ahead.
     # (turned left and right too: from one of the two coop spawn spots straight ahead is a wall 46 units off, the aim
     # never on the floor: 1 run in 4)
-    b.cmd("vr_teleport_enabled 1; +teleport")
     got, impact, tried = [], None, []
     aims = [(pitch, yaw) for yaw in (0, 35, -35) for pitch in range(58, 72)]
     for pitch, yaw in aims:
@@ -4207,6 +4195,26 @@ def teleport(s):
         tried.append((pitch, yaw, round(dist(here[:2], own[:2]), 1) if here and own else None))
         if here and own and dist(here[:2], own[:2]) >= TELEPORT_MIN:
             impact = here
+    return impact, tried, got
+
+
+def teleport(s):
+    """Client-side traces (vr_trace.cpp: worldtrace::move on a remote client traces the client's own map) and a remote
+    client's teleport: B, a client of the dedicated server, traces down from his player to the floor his server has him
+    on (his origin 24 over it); he aims his off hand ahead and down with +teleport (vr_teleport_enabled 1): his own aim
+    lands on the floor (valid); let go, the server moves him there and A sees him there."""
+    srv, a, b, ea, eb = join(s)
+    lines = status(b)
+    own = org_of(lines, "mp_player", "ent", eb)
+    tr = [l.strip() for l in lines if l.startswith("mp_trace:")]
+    f = dict(re.findall(r"(\w+)=([-\d.]+)", tr[0])) if tr and "none" not in tr[0] else {}
+    s.check("B's own trace down (no local server: the client's map) stops on the floor 24 under his origin",
+            bool(f) and own is not None and f.get("hosted") == "0" and float(f["frac"]) < 1.0 and
+            float(f["normal"]) > 0.99 and abs(float(f["floor"]) - (own[2] - 24.0)) <= 1.0,
+            "B at %s; %s" % (own, tr))
+
+    b.cmd("vr_teleport_enabled 1; +teleport")
+    impact, tried, got = teleport_aim(b, own)
     s.check("B's teleport aim (his own trace on his client) lands on a floor %d units ahead or more" % TELEPORT_MIN,
             impact is not None, "pitch, yaw, units ahead: %s; last %s" % (tried, got[0].strip() if got else "-"))
     if impact is None:
@@ -4233,6 +4241,54 @@ def teleport(s):
             break
     s.check("A sees B where he teleported (within 4 units)", seen is not None and dist(seen, impact) <= 4.0,
             "A sees B at %s; aimed %s" % (seen, impact))
+    b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
+
+
+def teleport_own(s):
+    """A remote player's own Teleport setting (revseat: the host's was everyone's): the server goes by each player's own
+    vr_teleport_enabled (a per-player preference), and its vr_teleport_range holds for all (a rule). The host on Off, B on
+    Smooth + Teleport: let go as he walks, he arrives standing still. The host on Smooth + Teleport, B on the bound
+    button: let go in the middle of a jump, he is moved all the same (Smooth + Teleport alone is from the ground)."""
+    srv, a, b, ea, eb = join(s, srv_first="vr_teleport_enabled 0; vr_teleport_range 300",
+                             b_first="vr_teleport_enabled 2; vr_teleport_range 900")
+    names = ["vr_teleport_range", "vr_teleport_enabled"]
+    r, h, n = rules_until(s, b, names, lambda r, h: h.get("shadowed") == "1", "B plays by the server's rules")
+    s.check("the range is the host's for B too, the Teleport setting B's own",
+            same(r[names[0]]["value"], 300) and same(r[names[1]]["value"], 2), repr(r))
+    srv.cmd("developer 1")  # (the server's "teleport: ..." lines)
+
+    def let_go(mode, start, stop, axis):
+        """B aims in `mode`, `start`s moving and lets go once the server has him 6 units on (`axis` 2: up) -> (the
+        server's lines of the teleport, B's origin before, his aim)."""
+        b.cmd("vr_teleport_enabled %d; +teleport" % mode)
+        own = org_of(status(b), "mp_player", "ent", eb)
+        impact, tried, _ = teleport_aim(b, own)
+        if impact is None:
+            b.cmd("-teleport")
+            return [], own, "no aim: %s" % tried
+        since = srv.mark()
+        b.cmd(start)
+        for _ in range(200):
+            at = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if at and (at[2] - own[2] if axis == 2 else dist(at[:2], own[:2])) > 6:
+                break
+        b.cmd("-teleport; wait4; " + stop)
+        try:
+            n, _ = srv.wait(r"teleport(: arrived| refused)", 10, since, "B's teleport on the server")
+        except StepFailed:
+            n = since
+        return [l.strip() for l in srv.lines[since:n + 1] if l.startswith("teleport")], own, impact
+
+    got, own, impact = let_go(2, "vr_mock_stick off 0 1", "vr_mock_stick off 0 0", 0)
+    m = re.search(r"arrived at ([\d.]+) units a second \(([\d.]+) before\)", " ".join(got))
+    s.check("host Off, B on Smooth + Teleport: let go walking, he arrives standing still",
+            bool(m) and float(m.group(1)) < 1 and float(m.group(2)) > 50, "%r, from %s to %s" % (got, own, impact))
+    srv.cmd("vr_teleport_enabled 2")
+    got, own, impact = let_go(1, "+jump", "-jump", 2)
+    m = re.search(r"arrived at ([\d.]+) units a second", " ".join(got))
+    s.check("host on Smooth + Teleport, B on the bound button: let go in a jump, he is moved, his speed kept",
+            bool(m) and float(m.group(1)) > 50, "%r, from %s to %s" % (got, own, impact))
+    srv.cmd("developer 0; vr_teleport_enabled 0; vr_teleport_range 400")
     b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
 
 
@@ -13399,6 +13455,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             botnavdebug(s, listen=True)
         elif test == "mp_teleport":
             teleport(s)
+        elif test == "mp_teleport_own":
+            teleport_own(s)
         elif test == "mp_held":
             held(s)
         elif test == "mp_wpnsync":
@@ -13622,6 +13680,7 @@ SUITE = [
     ("mp_grab", ()),
     ("mp_guard", ()),
     ("mp_teleport", ()),
+    ("mp_teleport_own", ()),
     ("mp_held", ()),
     ("mp_wpnsync", ()),
     ("mp_wpnsync_flat", ()),
@@ -13722,7 +13781,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodlights", "ropeanchor", "drill"])
+    ap.add_argument("test", choices=["coop", "smoke", "bandwidth", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodlights", "ropeanchor", "drill"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")
@@ -13796,7 +13855,7 @@ def main_run(args):
         ok = run(args, "mp_coop", args.lag, args.jitter, args.loss)
     elif args.test == "shoot_lag":  # (mpjitter: --lag/--jitter over SHOOT_LAG/SHOOT_JITTER)
         ok = run(args, "mp_shoot_lag", args.lag, args.jitter)
-    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "held", "ground",
+    elif args.test in ("bandwidth", "wpnsync", "wpnsync_flat", "armed", "retransmit", "version", "avatar", "avatarcal", "body", "prefs", "schemes", "grab", "guard", "teleport", "teleport_own", "held", "ground",
                        "campaign", "campaign_listen", "campfollow", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "geomodents", "geomodlights", "ropeanchor", "drill"):
         ok = run(args, "mp_" + args.test)
     elif args.test == "voice":

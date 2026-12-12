@@ -5,6 +5,7 @@
 // Quake VR progs; the movement works with any progs (and moves a mod's shots to the gun).
 
 #include "q_types.h"
+#include "vr_clientprefs.hpp"
 #include "vr_hand.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
@@ -1568,15 +1569,16 @@ extern "C" int VR_ClientTeleport(edict_t* ent)
         Con_DPrintf("teleport refused: no room at %.0f %.0f %.0f\n", target.x, target.y, target.z);
         return 0;
     }
-    // Smooth + Teleport (vr_teleport_enabled 2, vr_teleport.cpp): from the ground only (not in the air, swimming or
-    // hanging from a ledge, which is in the air too), arriving standing still: a walk's, a shove's or a fall's momentum
-    // never carried through. (Teleport 1 as it always was.)
-    const bool combined = static_cast<int>(vr_teleport_enabled.value) == 2;
+    // Smooth + Teleport (his own vr_teleport_enabled 2, vr_teleport.cpp): from the ground only (not in the air,
+    // swimming or hanging from a ledge, which is in the air too), arriving standing still: a walk's, a shove's or a
+    // fall's momentum never carried through. (Teleport 1 as it always was.)
+    const bool combined = static_cast<int>(clientprefs::of(vr_teleport_enabled, ent)) == 2;
     if (combined && (!(static_cast<int>(ent->v.flags) & FL_ONGROUND) || ent->v.waterlevel >= 2.f))
     {
         Con_DPrintf("teleport refused: not on the ground (Smooth + Teleport)\n");
         return 0;
     }
+    const float before = VectorLength(ent->v.velocity);
     if (combined)
     {
         VectorCopy(vec3_origin, ent->v.velocity);
@@ -1585,6 +1587,8 @@ extern "C" int VR_ClientTeleport(edict_t* ent)
             fieldFloat(ent, f().vr_eshove_speed) = 0.f; // (an enemy's shove sets the slide's velocity each frame: ended)
         }
     }
+
+    Con_DPrintf("teleport: arrived at %.0f units a second (%.0f before)\n", VectorLength(ent->v.velocity), before);
 
     ent->v.teleport_time = static_cast<float>(qcvm->time) + 0.3f;
     if (f().carry_teleported >= 0)

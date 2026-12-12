@@ -163,6 +163,7 @@ struct HeldShot
     double at{0.0};        // its press (vr_gametime)
     bool   passing{false}; // it went with the button still down: the button passes as it is until let go
     float  pressDeg{-1.f}; // the shot off the crosshair as it was pressed (degrees; -1 not measured: the report)
+    int    weapon{0};      // the gun it was pressed with
 };
 struct ShotReport // (vr_flatprocreload_report; the tests)
 {
@@ -2401,6 +2402,16 @@ bool sendFire(int h, bool fire)
     {
         return true; // (the held shot went with the button still down: an automatic gun fires on)
     }
+    if (q.on && weaponOf(h) != q.weapon)
+    {
+        // (revseat: its gun gone from the hand, switched or dropped, before it went: never the next gun's shot. The
+        // button still down fires that one, as holding fire over a switch always does.)
+        if (debugOn())
+        {
+            Con_Printf("flatprocreload: the %s hand's held shot dropped: its gun left the hand\n", handName(h));
+        }
+        q = HeldShot{};
+    }
     Trip&      t   = ps().trip;
     float      deg = 0.f, units = 0.f;
     const bool onGun = gunOff(h, deg, units) && !lk().on;
@@ -2420,7 +2431,7 @@ bool sendFire(int h, bool fire)
         {
             cancelByShot();
         }
-        q = HeldShot{true, vr_gametime, false, shotOffNow(h)};
+        q = HeldShot{true, vr_gametime, false, shotOffNow(h), weaponOf(h)};
         ps().shots.held++;
         if (debugOn())
         {
@@ -2467,7 +2478,7 @@ bool sendFire(int h, bool fire)
             r.shotDeg,
             r.pressDeg);
     }
-    q = HeldShot{false, 0.0, fire, -1.f};
+    q = HeldShot{false, 0.0, fire, -1.f, 0};
     return true;
 }
 
