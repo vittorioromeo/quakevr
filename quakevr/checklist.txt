@@ -20,6 +20,11 @@ VR: On the Quest, fire grenades and rockets at the hub's walls and floor: the bl
 VR: On the Quest, play a fight with several blasts in a row (e1m1's first rooms): the game feels no slower than before, holes open as quickly as before, and sounds start on time. {tags:quest,vr} {test:e1m1}
 VR: Options > Display and Graphics > Window Frame Rate When Not Focused at Same as When Focused: click another window (OBS, a browser): the game's window stays as smooth as while focused and the headset doesn't stutter. Back at Reduced the window drops to about 4 frames a second. {tags:vr,recording} {test:e1m1}
 Flat-screen: the same setting at Same as When Focused: with another window focused the game keeps its full frame rate (its sound still stops, as before). {tags:flatscreen,recording} {test:e1m1}
+Flat-screen or VR: Open the main menu: an "Update highlights (1.2.0)" panel stands at the right with a card for each new thing. Point at its buttons, or press Right on the keyboard or gamepad to reach it and Left to go back. The X closes it until you start the game again. {tags:flatscreen,vr}
+Flat-screen or VR: On the main menu's Update highlights panel press TRY IT OUT on a card: its test map starts at once. Do it again with a campaign map running: it asks first, and Cancel keeps your game. {tags:flatscreen,vr}
+Flat-screen or VR: The "New telegraphed melee attacks" highlight: enemies come one at a time, fists first, then swords and axes. Watch the arm go back, block with your sword (flat screen: hold the right mouse button), then strike while they stagger. {tags:flatscreen,vr,weapons,enemies} {test:highlight_melee}
+Flat-screen or VR: The "Physical ropes and chains" highlight: climb the hanging chain, swing across the lava pit, cut the ropes in your way with the dagger. {tags:flatscreen,vr} {test:highlight_ropes}
+Flat-screen or VR: The "Dynamic destruction system" highlight, from the main menu's TRY IT OUT: blast or drill the yard, press its EXTREME button, then go back to the hub. Your own destruction settings are as they were. {tags:flatscreen,vr} {test:highlight_destruction}
 
 # Session: Flat-screen
 
