@@ -191,6 +191,25 @@ namespace qc
 	return qvr::meleetell::weaponClass (qc::VR_AGP_Heavy (p) != 0.0f, E (p)->weapon, qc::VR_ADMelee_Kind (E (p)->weaponflags));
 }
 
+// A punch's blow dealt (VR_AGP_Fists; the engine's agPunchBlow): its fist at `fist`, moving along `way` (both local)
+static void VR_AGP_PunchBlow (Ent g_, glm::vec3 fist, glm::vec3 way)
+{
+	QCPP_VM ();
+	// g.vr_ag_act_hit = 1;
+	g_.set (&qfields::vr_ag_act_hit, 1.0f);
+	// VR_AGP_Body(g);
+	qc::VR_AGP_Body (g_);
+	// vector fw = VR_AGP_ToWorld(fist - wind);
+	const glm::vec3 fw = qc::VR_AGP_ToWorld (way);
+	// VR_AGP_Strike(g, world, g.origin + VR_AGP_ToWorld(fist) - normalize(fw) * 6, normalize(fw));
+	glm::vec3 from = E (g_)->origin;
+	from = from + qc::VR_AGP_ToWorld (fist);
+	from = from - qbi::normalize (fw) * 6.0f;
+	qc::VR_AGP_Strike (g_, G->world, from, qbi::normalize (fw));
+	// VR_AGP_Body(g);
+	qc::VR_AGP_Body (g_);
+}
+
 // VR_AGP_SwingKeys for humanoid g_ (swingstudio): its class's keys (meleetell::keys; the engine's agSwingKeys)
 static void VR_AGP_SwingKeysOf (Ent g_, float kind)
 {
@@ -575,6 +594,8 @@ void VR_AGP_Times (Ent g_)
 			ternary_77505 = 0.239999995f;
 		}
 		G->vr_agp_tr = ternary_77505;
+		// (meleeunarmed: each phase by its multiplier, vr_unarmed_tell_mul_*; the engine's agTimes too)
+		qvr::meleetell::punchTimes (G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_tr);
 		// else if(g.vr_ag_act == VR_AGP_SAW)
 	}
 	else if (E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -621,6 +642,8 @@ void VR_AGP_Times (Ent g_)
 		G->vr_agp_th = qk::VR_AGP_SHOVE_RECOVER;
 		// vr_agp_tr = VR_AGP_SHOVE_BACK;
 		G->vr_agp_tr = qk::VR_AGP_SHOVE_BACK;
+		// (meleeunarmed: each phase by its multiplier, as a punch's)
+		qvr::meleetell::shoveTimes (G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr);
 		// else
 		// float heavy = g.vr_ag_prop && VR_AGP_Heavy(g.vr_ag_prop); // (its weight: as before, in one hand or two)
 	}
@@ -1274,7 +1297,7 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 	float ternary, k, s, kind, left, m, u, pe, u2, kg, t2;
 	int t0;
 	glm::vec3 r, l, sh, ternary_77517, guard, ternary_77523, tl, d, hit, wind, ctl, ternary_77541, ternary_77544, fist,
-	    fw, v0, v2, v3, v4, v7;
+	    v0, v4, v7;
 	// g.vr_ag_readyw = VR_AGP_Ease(g.vr_ag_readyw, g.enemy ? 0.75 : 0, 3);
 	if (E (g_)->enemy)
 	{
@@ -1392,34 +1415,28 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 		else if (s < (G->vr_agp_tw + G->vr_agp_ts))
 		{
 			// float u = (s - vr_agp_tw) / vr_agp_ts;
-			u = (s - G->vr_agp_tw) / G->vr_agp_ts;
+			// (meleeunarmed: its strike to the blow and its follow-through each by its multiplier)
+			u = qvr::meleetell::punchFrac ((s - G->vr_agp_tw) / G->vr_agp_ts);
 			// float pe = VR_Smooth(u);
 			pe = qc::VR_Smooth (u);
 			// fist = VR_AGP_Bezier(wind, ctl, hit, pe);
 			fist = qc::VR_AGP_Bezier (wind, ctl, hit, pe);
 			// if(!g.vr_ag_act_hit && u >= 0.8)
-			if ((!E (g_)->vr_ag_act_hit) && (u >= 0.800000012f))
+			if ((!E (g_)->vr_ag_act_hit) && (u >= qvr::meleetell::punchBlow))
 			{
-				// g.vr_ag_act_hit = 1;
-				g_.set (&qfields::vr_ag_act_hit, 1.0f);
-				// VR_AGP_Body(g);
-				qc::VR_AGP_Body (g_);
-				// vector fw = VR_AGP_ToWorld(fist - wind);
-				fw = qc::VR_AGP_ToWorld (fist - wind);
-				// VR_AGP_Strike(g, world, g.origin + VR_AGP_ToWorld(fist) - normalize(fw) * 6, normalize(fw));
-				v2 = E (g_)->origin;
-				v2 = v2 + qc::VR_AGP_ToWorld (fist);
-				v3 = qbi::normalize (fw) * 6.0f;
-				v2 = v2 - v3;
-				qc::VR_AGP_Strike (g_, G->world, v2, qbi::normalize (fw));
-				// VR_AGP_Body(g);
-				qc::VR_AGP_Body (g_);
+				VR_AGP_PunchBlow (g_, fist, fist - wind);
 			}
 			// else
 			// float u2 = (s - vr_agp_tw - vr_agp_ts) / vr_agp_tr;
 		}
 		else
 		{
+			// (meleeunarmed: a blow the strike's last frames stepped over -- its follow-through shorter than a frame --
+			// lands now from its full reach, never lost)
+			if (!E (g_)->vr_ag_act_hit)
+			{
+				VR_AGP_PunchBlow (g_, hit, hit - wind);
+			}
 			u2 = ((s - G->vr_agp_tw) - G->vr_agp_ts) / G->vr_agp_tr;
 			// fist = VR_Lerp(hit, guard, VR_Smooth(u2));
 			t0 = QI (qc::VR_Smooth (u2));
@@ -3254,6 +3271,10 @@ void VR_AGP_Phase (Ent g_)
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
 		{
 			u = qvr::meleetell::strikeFrac (u); // (meleetell: its strike and follow-through each by its multiplier)
+		}
+		else if (punch != 0.0f)
+		{
+			u = qvr::meleetell::punchFrac (u); // (meleeunarmed: a punch's)
 		}
 		// if(!punch)
 		if (!QI (punch))
@@ -7498,6 +7519,11 @@ void VR_AGP_Frame ()
 					ternary_77504 = G->cvarh_vr_agrunt_thrust_step_drive;
 				}
 				step = qbi::cvar_hget (ternary_77504) * sp;
+			}
+			if (E (G->self)->vr_ag_act == qk::VR_AGP_PUNCH)
+			{
+				// (meleeunarmed: as far in all whatever its phases' multipliers, as a slowed one's)
+				step = step * qvr::meleetell::punchStride (s >= G->vr_agp_tw);
 			}
 			if (tellSwing)
 			{
