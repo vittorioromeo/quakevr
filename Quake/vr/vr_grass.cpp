@@ -538,11 +538,12 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
         za::clamp(vr_grass_grout_auto.value, 0.f, 2.f),
         groutLevel(),
         static_cast<float>(marksGeneration()),
-        static_cast<float>(textweaks::savedGeneration()), // (the blades take the ground's colours)
         vr_grass_grout_show.value != 0.f ? 1.f : 0.f,
         // grassunder: the room over a blade
         za::clamp(vr_grass_cover.value, 0.f, 4.f),
         za::clamp(vr_grass_cover_lean.value, 0.f, 2.f),
+        // textweaks: the blades take the ground's colours (last: the build reads the others by their place)
+        static_cast<float>(textweaks::savedGeneration()),
     }};
 }
 

@@ -1,15 +1,15 @@
 #pragma once
 
-// vr_drillsound.hpp -- the drill's motor and its bit's grind on a wall, played here (drillsound, docs/vr-port/ROUND28.md
-// "drillsound"; the recorded set: Misc/quakevr/make_drill_recorded.py, quakevr/sound/vr/drill/). For each running drill
-// (yours in either hand, and in multiplayer every other player's, from his avatar's flags, heard where his drill is):
-// layered loops on channels of their own -- the motor's idle and flat-out loops, crossfaded as the bit spins up and
-// down (the trigger), their rates rising with it; one grind layer per material of the wall the bit bores (stone,
-// metal, wood: the geomod material of the texture under the tip, its mark included; the server's
-// metal flag wins), crossfaded as it changes; the load (how far the tip is pushed past the wall's face) bogs the motor
-// down and drives the grind harder. The game (Quake/game/vr_chainsaw.cpp) plays the one-shots (the start, the bind, the
-// stop) and the loop of the bit in a body. Tunables: Debug > Tunables > Weapons > Drill Sound (vr_drillsnd_*);
-// vr_drill_sound_old 1: none of it (the old synthesised loops, the game's).
+// vr_drillsound.hpp -- the drill's motor and its bit's grind on a wall, played here (drillsound,
+// docs/vr-port/ROUND28.md "drillsound"; the recorded set: Misc/quakevr/make_drill_recorded.py,
+// quakevr/sound/vr/drill/). For each running drill (yours in either hand, and in multiplayer every other player's, from
+// his avatar's flags, heard where his drill is): layered loops on channels of their own -- the motor's idle and
+// flat-out loops, crossfaded as the bit spins up and down (the trigger), their rates rising with it; one grind layer
+// per material of the wall the bit bores (stone, metal, wood: the geomod material of the texture under the tip, its
+// mark included; the server's metal flag wins), crossfaded as it changes; the load (how far the tip is pushed past the
+// wall's face) bogs the motor down and drives the grind harder. The game (Quake/game/vr_chainsaw.cpp) plays the
+// one-shots (the start, the bind, the stop) and the loop of the bit in a body. Tunables: Debug > Tunables > Weapons >
+// Drill Sound (vr_drillsnd_*); vr_drill_sound_old 1: none of it (the old synthesised loops, the game's).
 
 namespace qvr::drillsound
 {
