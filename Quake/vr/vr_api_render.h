@@ -678,13 +678,17 @@ extern "C"
     void VR_PBRStrength(const struct gltexture_s* normalmap,
                         float*                    normal,
                         float* height); // selected map's verified generated components only; unknown provenance stays authored
-    int VR_PBRNormal(struct gltexture_s*  base,
-                     const char*          image,
-                     const char*          shared,
-                     const unsigned char* data,
-                     enum srcformat       fmt,
-                     int                  worldwidth,
-                     int                  flags); // content-addressed world companions; authored components first
+    // R_BModelCallCache: a call's look (carvetex, vr_geomod_rock.cpp): `look` x the saturation, y and z the colour's
+    // scale and offset (its brightness and contrast), w the texture coordinates' scale; a carved inside's relief
+    // strength on extmat's x and w. Any other texture: 1 1 0 1, extmat as it is.
+    void VR_GeomodCallLook(const struct texture_s* t, float look[4], float extmat[4]);
+    int  VR_PBRNormal(struct gltexture_s*  base,
+                      const char*          image,
+                      const char*          shared,
+                      const unsigned char* data,
+                      enum srcformat       fmt,
+                      int                  worldwidth,
+                      int                  flags); // content-addressed world companions; authored components first
     unsigned char* VR_PBRImage(const char* name, int* width, int* height, enum srcformat* fmt); // reloadable component composition
     void VR_PBRForget(struct gltexture_s* base);
     int  VR_PBRGeneratedFlags(
