@@ -139,7 +139,13 @@ void S_MixJoinAt (const char *file, int line)
 		s->ms += ms;
 		break;
 	}
-	S_RunDeferred (); // QVR: the calls queued while it ran (snd_deferstarts), in order
+	// QVR: the calls queued while it ran (snd_deferstarts), in order (snd_mixtrace: when they took that long)
+	t0 = Sys_DoubleTime ();
+	i = snd_deferredcount;
+	S_RunDeferred ();
+	ms = (Sys_DoubleTime () - t0) * 1000.0;
+	if (snd_mixtrace.value > 0.f && ms >= snd_mixtrace.value)
+		Con_Printf ("mixtrace deferred: %d calls run at %s:%d, %.3f ms\n", i, COM_SkipPath (file), line, ms);
 }
 
 // QVR: q_sound.h's checked reads (development builds, the VR module's C++): on the main thread the channels and the

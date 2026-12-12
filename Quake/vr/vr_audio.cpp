@@ -2740,8 +2740,9 @@ bool       mixPosted = false;
 // The mix's own thread (mixstall, 2026-12-12; docs/vr-port/ROUND28.md): on a Quest the pool has 2 workers, a blast's
 // carve keeps both busy for its 100-450 ms, and the mix posted to that pool waited 5-9 ms in its queue, until the
 // frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
-// posted and is done, or nearly, when the frame comes for it. Its loops over the voices still take the game pool's
-// free workers. Made with the first mix; one thread asleep but for the mix on a PC.
+// posted and is done when the frame comes for it (the join's wait there: 0.01 ms). Its loops over the voices still
+// take the game pool's free workers. Made with the first mix, at the main thread's priority (jobs::waitedNice); one
+// thread asleep but for the mix on a PC. The samples mixed are the pool's (review/mixstall/results/pc_same.txt).
 za::UniquePtr<jobs::Pool> mixLane; // seat-shared: the mix's (one mix)
 
 } // namespace
@@ -2752,25 +2753,17 @@ void qvr::audio::stopMixLane()
     mixLane.reset();
 }
 
-extern "C" cvar_t snd_mixthread;      // (measurement build: snd_dma_mixstate.c)
-extern "C" cvar_t snd_mixthread_nice; // (measurement build)
-
 extern "C" int VR_SndJobPost(void (*fn)(void*))
 {
-    jobs::Pool* p = jobs::pool();
-    if (!p || mixPosted)
+    if (!jobs::pool() || mixPosted)
     {
-        return 0;
+        return 0; // (no pool: no threads, the caller mixes itself)
     }
-    if (snd_mixthread.value != 0.f) // (measurement build)
+    if (!mixLane)
     {
-        if (!mixLane)
-        {
-            mixLane = jobs::makeLane("qvr mix", static_cast<int>(snd_mixthread_nice.value));
-        }
-        p = mixLane.get();
+        mixLane = jobs::makeLane("qvr mix", jobs::waitedNice);
     }
-    mixTask.post(*p, fn, nullptr);
+    mixTask.post(*mixLane, fn, nullptr);
     mixPosted = true;
     return 1;
 }

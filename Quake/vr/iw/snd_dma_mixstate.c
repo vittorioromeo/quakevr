@@ -89,11 +89,6 @@ cvar_t		snd_mixtrace = {"snd_mixtrace", "0", CVAR_NONE};
 cvar_t		snd_testclock = {"snd_testclock", "0", CVAR_NONE};
 static int	snd_testclock_base = -1; // seat-shared: the mix's (one mix): the samples painted when it was switched on
 static int	snd_testclock_frame; // seat-shared: the mix's (one mix): the frame it was switched on
-// (measurement build, mixstall pass 2: the Quest A/B's switches, taken out once it is measured)
-cvar_t		snd_mixthread = {"snd_mixthread", "1", CVAR_NONE};
-cvar_t		snd_mixthread_nice = {"snd_mixthread_nice", "-16", CVAR_NONE};
-cvar_t		snd_jobs_nice = {"snd_jobs_nice", "100", CVAR_NONE};
-cvar_t		snd_mixbound = {"snd_mixbound", "0", CVAR_NONE};
 typedef struct
 {
 	int		seq;		// which paint (snd_mixstats.paints)

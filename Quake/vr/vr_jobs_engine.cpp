@@ -19,8 +19,6 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_runtime.h"
 
-extern "C" cvar_t snd_jobs_nice; // (measurement build: snd_dma_mixstate.c)
-
 namespace qvr::jobs
 {
 
@@ -45,7 +43,6 @@ void onThreads(cvar_t* var)
     fit          = {};
     if (pool())
     {
-        setWorkerNice(static_cast<int>(snd_jobs_nice.value)); // (measurement build)
         restart(za::clamp(static_cast<int>(var->value), 0, 64));
         Con_Printf("vr_jobs: %d workers\n", workers());
     }
@@ -139,7 +136,6 @@ bool fitCpusLook(int usableWorkers)
     }
     const int before = workers();
     fit              = {};
-    setWorkerNice(static_cast<int>(snd_jobs_nice.value)); // (measurement build)
     restart(want);
     Con_Printf("vr_jobs: %d workers now, %d before (the game may run on %d CPUs)\n", workers(), before, hardwareThreads());
     return true;

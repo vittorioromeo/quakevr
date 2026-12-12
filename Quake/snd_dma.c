@@ -216,10 +216,6 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_precachenowait); // QVR
 	Cvar_RegisterVariable(&snd_mixtrace); // QVR
 	Cvar_RegisterVariable(&snd_testclock); // QVR
-	Cvar_RegisterVariable(&snd_mixthread); // QVR (measurement build)
-	Cvar_RegisterVariable(&snd_mixthread_nice); // QVR (measurement build)
-	Cvar_RegisterVariable(&snd_jobs_nice); // QVR (measurement build)
-	Cvar_RegisterVariable(&snd_mixbound); // QVR (measurement build)
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	// QVR END
@@ -1072,7 +1068,11 @@ Called once each time through the main loop
 */
 void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
+	// QVR BEGIN: the pool's mix (S_MixKick) done first; snd_mixtrace: this update's parts timed
+	S_MixJoin ();
+	const double	ut0 = snd_mixtrace.value > 0.f ? Sys_DoubleTime () : 0.0;
+	double		ut1 = 0.0, ut2 = 0.0;
+	// QVR END
 	VR_TRACY_SCOPE("Audio update");
 	int			i, j;
 	int			total;
@@ -1097,6 +1097,8 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	// QVR BEGIN: splitscreen (0: one listener)
 	snd_seatlisteners = CL_SeatListeners (snd_seatorg, snd_seatright, snd_seatent, snd_seatidx); // QVR: splitscreen (0: one listener)
 	VR_SndListener (listener_origin, listener_forward, listener_right, listener_up); // QVR: the head (vr/vr_audio.cpp)
+	if (ut0 > 0.0) // QVR
+		ut1 = Sys_DoubleTime ();
 	// QVR: mixedseats: the desk player's listener (none while seats share tiles: the splitscreen rule above has them)
 	snd_deskmode = snd_seatlisteners > 1 ? 0 : VR_DeskAudioMode ();
 	if (snd_deskmode && !CL_DeskListener (snd_desk.org, snd_desk.right, &snd_desk.ent))
@@ -1207,8 +1209,19 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 //	BGM_Update();	// moved to the main loop just before S_Update ()
 
 // mix some sound
+	if (ut0 > 0.0) // QVR
+		ut2 = Sys_DoubleTime ();
 	if (!S_MixLeftToPool ()) // QVR: the pool's mix paints it (snd_mixasync_lead)
 		S_Update_();
+	// QVR BEGIN: snd_mixtrace: the frame's own update (the main thread's), when it took that long
+	if (ut0 > 0.0)
+	{
+		const double ut3 = Sys_DoubleTime ();
+		if ((ut3 - ut0) * 1000.0 >= snd_mixtrace.value)
+			Con_Printf ("mixtrace update %.2f ms: listener %.2f, %d channels %.2f, paint %.2f\n", (ut3 - ut0) * 1000.0,
+				(ut1 - ut0) * 1000.0, total_channels, (ut2 - ut1) * 1000.0, (ut3 - ut2) * 1000.0);
+	}
+	// QVR END
 }
 
 #include "vr/iw/snd_dma_soundtime.c" // QVR: the sample counter rebased and the wrap test's jump (moved out as it was)
@@ -1331,10 +1344,6 @@ static void S_Update_ (void)
 	endtime = soundtime + (unsigned int)(_snd_mixahead.value * shm->speed);
 	samps = shm->samples >> (shm->channels - 1);
 	endtime = q_min(endtime, (unsigned int)(soundtime + samps));
-	// QVR BEGIN (measurement build): the kick's mix paints at most snd_mixbound samples while twice that lead is left
-	if (snd_mixbound.value > 0.f && snd_mixjobqueued >= 0.0 && paintedtime - soundtime >= 2 * (int) snd_mixbound.value)
-		endtime = q_min (endtime, (unsigned int) (paintedtime + (int) snd_mixbound.value));
-	// QVR END
 	endtime = VR_SndMixEnd (paintedtime, endtime); // QVR: whole frames of the spatial audio's voices
 	// QVR BEGIN: snd_mixtrace
 	if (trace)

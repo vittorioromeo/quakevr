@@ -389,13 +389,17 @@ const char* describeNow(char* out, za::SizeT size) noexcept;
 // main thread, it stays true until the main thread posts something itself as long as only the main thread and the
 // pools' own jobs post (an idle worker posts nothing): what fitCpus needs before it makes the pool again.
 [[nodiscard]] bool idleNow() noexcept;
-// The calling thread named and given its priority (Linux/Android: its nice value; elsewhere nothing). A pool's thread
-// is made with its maker's priority, which is whatever the system gave the main thread by then (a Quest: -4 at the
-// start, -16 once the session runs), so each sets its own: workerNice for the game pool's workers.
-void adoptThread(const char* name, int nice) noexcept;
-// (measurement build: the nice value the game pool's workers take when it is next made; noNice: their maker's)
-inline constexpr int noNice = 100;
-void                 setWorkerNice(int nice) noexcept;
+// The calling thread named and given its priority (Linux/Android: its nice value, kept as it is where the system
+// refuses; elsewhere nothing). A pool's thread is made with its maker's priority, which is whatever the system gave
+// the main thread by then (a Quest: -4 at the start, -16 once its session runs: the first pool's workers ran at -4,
+// one made again at -16), so each sets its own. Measured on the Quest 3 (ROUND28 "mixstall", pass 2):
+// - workerNice, the game pool's workers: below the main thread, so a burst of jobs (a blast's carve) never takes a
+//   core from the frame or from a lane the frame waits for (at -16 beside the mix's lane the join waited 3.2 ms
+//   again in a grenade's blast frames, at -4 0.01 ms; frame CPU 22.3 against 19.6 ms).
+// - waitedNice, a lane the main thread waits for every frame: the main thread's own once its session runs.
+inline constexpr int workerNice = -4;
+inline constexpr int waitedNice = -16;
+void                 adoptThread(const char* name, int nice) noexcept;
 // A pool of one thread for work the main thread waits for every frame (the sound's mix: vr_audio.cpp), which must not
 // queue behind a long burst of the game pool's jobs (a blast's carve): named `name` (a literal), at `nice`.
 [[nodiscard]] za::UniquePtr<Pool> makeLane(const char* name, int nice);
