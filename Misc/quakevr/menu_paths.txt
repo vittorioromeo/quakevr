@@ -3909,10 +3909,14 @@ vr_agrunt_tell_stance_near|2|Tunables|Stance: Full Within|Advanced Settings > De
 vr_agrunt_tell_stance_far|2|Tunables|Stance: None Beyond|Advanced Settings > Debug > Tunables > Stance: None Beyond
 vr_agrunt_tell_plant|2|Tunables|Plant the Feet|Advanced Settings > Debug > Tunables > Plant the Feet
 vr_agrunt_tell_step|2|Tunables|Step In|Advanced Settings > Debug > Tunables > Step In
-vr_agrunt_tell_skill_easy|2|Tunables|Difficulty: Easy|Advanced Settings > Debug > Tunables > Difficulty: Easy
-vr_agrunt_tell_skill_normal|2|Tunables|Difficulty: Normal|Advanced Settings > Debug > Tunables > Difficulty: Normal
-vr_agrunt_tell_skill_hard|2|Tunables|Difficulty: Hard|Advanced Settings > Debug > Tunables > Difficulty: Hard
-vr_agrunt_tell_skill_nightmare|2|Tunables|Difficulty: Nightmare|Advanced Settings > Debug > Tunables > Difficulty: Nightmare
+vr_agrunt_tell_skill_easy|2|Tunables|Easy: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Easy: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_easy|2|Tunables|Easy: Recovery|Advanced Settings > Debug > Tunables > Easy: Recovery
+vr_agrunt_tell_skill_normal|2|Tunables|Normal: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Normal: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_normal|2|Tunables|Normal: Recovery|Advanced Settings > Debug > Tunables > Normal: Recovery
+vr_agrunt_tell_skill_hard|2|Tunables|Hard: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Hard: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_hard|2|Tunables|Hard: Recovery|Advanced Settings > Debug > Tunables > Hard: Recovery
+vr_agrunt_tell_skill_nightmare|2|Tunables|Nightmare: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Nightmare: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_nightmare|2|Tunables|Nightmare: Recovery|Advanced Settings > Debug > Tunables > Nightmare: Recovery
 vr_unarmed_tell_mul_windup|2|Tunables|Phase x: Wind-Up|Advanced Settings > Debug > Tunables > Phase x: Wind-Up
 vr_unarmed_tell_mul_strike|2|Tunables|Phase x: Strike|Advanced Settings > Debug > Tunables > Phase x: Strike
 vr_unarmed_tell_mul_follow|2|Tunables|Phase x: Follow-Through|Advanced Settings > Debug > Tunables > Phase x: Follow-Through
@@ -6530,7 +6534,8 @@ vr_drill_bore_radius|2|Tunables|Hole Radius|Advanced Settings > Debug > Tunables
 vr_drill_bore_interval|2|Tunables|Carve Interval|Advanced Settings > Debug > Tunables > Carve Interval
 vr_drill_bore_move|2|Tunables|Carve After Moving|Advanced Settings > Debug > Tunables > Carve After Moving
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
-vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
+vr_drill_spin_rate|2|Tunables|Bit Spin Speed|Advanced Settings > Debug > Tunables > Bit Spin Speed
+vr_drill_spin_load|2|Tunables|Bit Spin Under Load|Advanced Settings > Debug > Tunables > Bit Spin Under Load
 vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
 vr_drill_debris|2|Tunables|FX: Chunks|Advanced Settings > Debug > Tunables > FX: Chunks
 vr_drill_fx_sparks_metal|2|Tunables|FX: Sparks (Metal)|Advanced Settings > Debug > Tunables > FX: Sparks (Metal)
@@ -6567,6 +6572,8 @@ vr_drill_heat_soft|2|Tunables|Heat: Wood and Dirt|Advanced Settings > Debug > Tu
 vr_drill_flat_penetrate|2|Tunables|Flat: Drill Goes In|Advanced Settings > Debug > Tunables > Flat: Drill Goes In
 vr_drill_flat_turn|2|Tunables|Flat: Turn to Crosshair|Advanced Settings > Debug > Tunables > Flat: Turn to Crosshair
 vr_drill_flat_push|2|Tunables|Flat: Push onto Crosshair|Advanced Settings > Debug > Tunables > Flat: Push onto Crosshair
+vr_drill_flat_arm|2|Tunables|Flat: Arms' Reach|Advanced Settings > Debug > Tunables > Flat: Arms' Reach
+vr_drill_flat_lean|2|Tunables|Flat: Torso into It|Advanced Settings > Debug > Tunables > Flat: Torso into It
 vr_drill_flat_back|2|Tunables|Flat: Back at a Wall|Advanced Settings > Debug > Tunables > Flat: Back at a Wall
 vr_drillsnd_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_drillsnd_motor|2|Tunables|Motor|Advanced Settings > Debug > Tunables > Motor

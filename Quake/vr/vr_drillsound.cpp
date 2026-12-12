@@ -334,6 +334,15 @@ void frame()
     }
 }
 
+float loadOf(int ent, int hand)
+{
+    if (ent <= 0 || ent > MAX_SCOREBOARD || hand < 0 || hand > 1)
+    {
+        return 0.f;
+    }
+    return ent == cl.viewentity ? own[hand].load : others[ent][hand].load;
+}
+
 Probe probe(int hand)
 {
     Probe        p;

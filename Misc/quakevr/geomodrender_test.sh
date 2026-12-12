@@ -60,6 +60,29 @@ grep -av ": PASS \|: FAIL " <<<"$res"
 while IFS= read -r line; do
 	check $(grep -q ": PASS " <<<"$line" && echo 1 || echo 0) "floor: ${line#*: [PF][AI][SI][SL] }"
 done < <(grep -a ": PASS \|: FAIL " <<<"$res")
+# darksquare: vrdestruct's container, a thin steel wall with a lamp and two boxes behind it. A rocket through the wall:
+# the boxes' shadows from the lamp must not fall on the wall's outside (the lamp's world depth had lost the whole cell:
+# a dark rectangle, x0.66), and every piece's face on the wall is lit as the wall was (vr_brush_light check).
+P="setpos 60 -480 38 0 270 0"
+S="vr_scenario highlight_destruction;wait60;noclip;$P;wait30;r_lightmap 1;wait3;screenshot;r_lightmap 0;$T blastview"
+S="$S;$T settle;$P;wait300;r_lightmap 1;wait3;screenshot;r_lightmap 0;vr_brush_light check"
+S="$S;echo geomodrender: thin wall done;toggleconsole;quit"
+LOG="$HERE/../../scratch/geomodrender_thin.log"
+bash "$KIT/run.sh" $RUNARGS "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" \
+	-QuitOn "geomodrender: thin wall done" -Filter "^geomodx|^brush light check|geomodrender|ENGINE|TIMEOUT|composed|exit=" \
+	-Timeout 300 -Out "geomodrender_thin.png" >"$LOG" 2>&1
+log=$(tr -d '\r' <"$LOG")
+grep -a -E "ENGINE|TIMEOUT|^geomodx: settle" <<<"$log" | cut -c1-160
+expect_verdict "$log" "geomodx_settle" "thin wall: the blast carved and settled"
+g=$(grep -a -m1 "^brush light check:" <<<"$log" | cut -c1-150)
+check $(grep -qE "[1-9][0-9]* points, [0-9]+ differ, 0 visibly, 0 turned" <<<"$g" && echo 1 || echo 0) \
+	"thin wall: its pieces lit as the wall was ($g)"
+SHOTS=$(grep -a -h 'full size in' <<<"$log" | sed 's/.*full size in //' | tail -1)
+res=$(python "$HERE/geomodrender_check.py" "$SHOTS" "$LOG" "thin" --same 0.36 0.42 0.42 0.65)
+grep -av ": PASS \|: FAIL " <<<"$res"
+while IFS= read -r line; do
+	check $(grep -q ": PASS " <<<"$line" && echo 1 || echo 0) "thin wall: ${line#*: [PF][AI][SI][SL] }"
+done < <(grep -a ": PASS \|: FAIL " <<<"$res")
 # geomodbridge: vrstart's wooden bridge from his quicksave's spot and view (a rocket along the view, at the bridge's
 # front): the bridge breaks there and no piece is made in the air (a flat leaf under a plank had become the carve's
 # whole box: a cube of planks under the bridge). Flat; shot before and after from 100 units off the bridge.

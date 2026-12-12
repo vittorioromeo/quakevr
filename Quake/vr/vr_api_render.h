@@ -758,6 +758,7 @@ extern "C"
     void VR_FillSurfaceLux(struct msurface_s* surf,
                            unsigned*          lux_data,
                            int lightmap_width); // GL_BuildLightmaps: a lit face's light directions (deluxemaps)
+    unsigned VR_SurfaceLuxel(const struct msurface_s* surf, int i); // ... luxel i's (a carved piece's: vr_brushlight.cpp)
     void VR_ItemTextureClamp(
         struct qmodel_s* mod); // Mod_LoadBrushModel: an item box's faces' texture ranges (maps/b_*: parallax stops at their edges)
     void VR_PrecompilePrograms(

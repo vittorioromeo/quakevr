@@ -1186,10 +1186,16 @@ QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within 
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this
 QVR_TUNABLE(vr_agrunt_tell_plant, "1") // 1: its feet planted (no step, its stand frame held) from the end of the wind-up's motion to the end of the strike
 QVR_TUNABLE(vr_agrunt_tell_step, "5") // units it steps in over the wind-up's motion (one short committed step; before: about 1 a tenth of a second all the wind-up and 3 in the strike)
-QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // the wind-up and hold times this on Easy
-QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // ... on Normal
-QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.9") // ... on Hard
-QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.78") // ... on Nightmare (quicker: a shorter tell)
+
+// Combat > Armed Grunts - Melee by Difficulty (meleeskill: vr_meleetell.cpp; every armed humanoid's melee, armed or not)
+QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // on Easy: every armed humanoid's melee attack's wind-up and the pause before its strike times this
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_easy, "1.15") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // on Normal: every armed humanoid's melee attack's wind-up and the pause before its strike times this (1: as tuned)
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_normal, "1") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.85") // on Hard: every armed humanoid's melee attack's wind-up and the pause before its strike times this
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_hard, "0.85") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.7") // on Nightmare: every armed humanoid's melee attack's wind-up and the pause before its strike times this (quicker: a shorter tell)
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_nightmare, "0.7") // ... its recovery, back to its guard
 
 // Combat > Armed Grunts - Unarmed Attacks (meleeunarmed: vr_meleetell.cpp; a humanoid's punches and its shove)
 QVR_TUNABLE(vr_unarmed_tell_mul_windup, "2.35") // every punch's and shove's wind-up times this (0.25..4; on top of the act's own times)
@@ -4072,7 +4078,8 @@ QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, unit
 QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
 QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
-QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
+QVR_TUNABLE(vr_drill_spin_rate, "1440") // drillfeel: Degrees a second the spiral bit turns flat out (drawn at most 60 a frame).
+QVR_TUNABLE(vr_drill_spin_load, "0.5") // drillfeel: The share of that speed a wall pushed into hard takes off it (as the motor bogs down).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "5") // drillfx: Small chunks of the wall a second flung off the bit while it grinds pushed in hard (none off metal).
 QVR_TUNABLE(vr_drill_fx_sparks_metal, "80") // drillfx: Sparks a second off a metal wall the bit grinds, pushed in hard (bright, many).
@@ -4109,6 +4116,8 @@ QVR_TUNABLE(vr_drill_heat_soft, "0.5") // drillfx: ... wood and dirt this many t
 QVR_TUNABLE(vr_drill_flat_penetrate, "0.8") // drillflat: Flat play: this share of the drill (its hand to its tip) goes into walls while its bit spins (the bit at least; the hand stays out).
 QVR_TUNABLE(vr_drill_flat_turn, "20") // drillflat: Flat play: the drill turns at most this many degrees off the crosshair's ray to put its bit's line on what the crosshair is on (past it the hand moves across instead).
 QVR_TUNABLE(vr_drill_flat_push, "14") // drillflat: Flat play: units at most the drill is pushed out along its bit's line, its tip onto what the crosshair is on, while its trigger runs the bit (as far as its arm reaches).
+QVR_TUNABLE(vr_drill_flat_arm, "1.46") // drillfeel: Flat play: neither hand goes farther from its shoulder than this many times its arm's length for the drill (the wrist stands nearer: 1.46 stretches an arm 1.22 times at most, as the other two-handed weapons): past it the drill gives way, not the arm.
+QVR_TUNABLE(vr_drill_flat_lean, "30") // drillfeel: Flat play: the torso turns this many degrees more into the drill while its bit spins (on top of a long gun's stance turn), the other shoulder forward.
 QVR_TUNABLE(vr_drill_flat_back, "16") // drillflat: Flat play: units at most the drill comes back along its bit's line at a wall (it never tilts up; what is left of it goes in).
 QVR_TUNABLE(vr_drillsnd_volume, "1") // drillsound: The drill's motor and the bit's grind on a wall (the client's layers): their volume.
 QVR_TUNABLE(vr_drillsnd_motor, "0.9") // drillsound: The motor's loudness (its idle and flat-out loops).

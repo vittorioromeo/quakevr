@@ -447,7 +447,8 @@ with each (archive/ROUND22.md has the numbers).
   box flickers as the walls do; the flat light before the bake (and with `vr_brush_bake 0`) reads every style at its
   average, never one frame's.
 - `vr_brush_light <id>` (each face's luxels, spacing, styles, the first style's least/mean/most and the others' means),
-  `vr_brush_lights [x y z | styled]` (the lights the bake reads; near a point the nearest five and whether the sun is
+  `vr_brush_light check [list]` (the carved world's pieces against the map's own light where they lie on it: ROUND28
+  "darksquare"), `vr_brush_lights [x y z | styled]` (the lights the bake reads; near a point the nearest five and whether the sun is
   seen), `vr_brush_rebake [id|all]`, `vr_brush_bake_report`.
 
 **Saving (plan's stage 3; no sidecar after all).**

@@ -5794,7 +5794,7 @@ on Recording beside Window Frame Rate.
   drops a sliver of the cliffs (bsp_holes.py found up to 465 hits of a million; this one has 0).
 - **Size.** 5748 faces (vrstart 68689, vrropesdemo 23678, vrtutorial 14088), 622 brushes (82 structural), 83 entities,
   1.2 MB.
-- **Found, not fixed (engine).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
+- **Found (engine; fixed since: "darksquare" below).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
   carved piece is flat dark where the wall was lit before. The same class as geomoddraw's "dark square". It isn't the
   wall's thickness (5 and 10 units the same) nor the corner post over it (the wall ended at the post: the same). To see
   it: `vr_scenario highlight_destruction`, `setpos 60 -480 38 0 270 0`, `vr_geomodx_test blastview`.
@@ -5845,6 +5845,245 @@ with a button into a test map.
 - **Tests:** `highlights_test.sh` 27/0 (`vr_menu_highlights_test` 37/0 flat and headset; Debug > Tests). Pictures:
   review/highlights. Known: `vr_mock_key` garbles the queued script when the key's action starts a scenario (it moves the
   end of the queue to the front, the scenario queued at the front); the test presses by Key_Event. Real keys are fine.
+
+## drillfeel: flat play's arms within their reach with the drill; its bit a real spiral (branch agent/drillfeel, 2026-12-12)
+
+His notes of 2026-12-12: the flat one (start_15-52-48: the arms stretch too much with the drill, "sometimes even so much
+that the hand is detached from the wrist") and the VR one (vrstart_15-54-33: the bit "looks like a bunch of stacked
+circles", he wants it to look "like it's spinning and drilling like an actual spiral drill bit").
+
+### The arms
+
+- **Measured** (`vr_drill_test arms`, `drill_test.sh arms`: the view swept 80 up to 80 down idle and boring, stood and
+  crouched; three walls bored, walked into; swept in the hole; strafed). Before: the off arm at x1.5 of its bones (the
+  most the solver stretches it) with the hand 3.7-7.4 units off the wrist on up to 190 of 200 frames; the main arm x1.27.
+- **Where it came from.** (1) drillflat's push slid the drill along its line to the crosshair's point by up to
+  vr_drill_flat_push, limited by the main arm only: the off hand on the bar, 29 model units ahead, was never asked.
+  (2) `flatplay::bodyRide` lowered the body by the terrain camera's drop, which the body's own pose had already taken: over
+  uneven ground or stood in a drilled hole the body sank up to 12.7 units under its hands, any gun's.
+- **The gun gives way** (vr_flatsight.cpp `DrillArms`, `drillHold`). Where the drill would be pushed to is taken to the
+  nearest place both arms reach (each a ball round its shoulder, `vr_drill_flat_arm` 1.46 of the bones' length: x1.22 drawn
+  at the most, as the other two-handed guns, 1.18-1.27), so the drill slides across rather than stop short;
+  `drillAimLast` then puts its line back on the crosshair's point. While it bores, the shoulders turn `vr_drill_flat_lean`
+  (30 degrees) further, the bar's arm forward, as a man leans into a drill: it gives back most of the reach the arms lost.
+  The turn fades from 25 to 60 degrees of looking down (the shoulder's gear came into the view).
+- **After:** no hand off its wrist in any frame, main arm x1.00, off arm x1.00-1.22, the bar's hand never lost; the
+  crosshair's point 0.1-0.4 units off the bit's line at walls (before 0.09-0.38); the bit's point reaches 43 units from the
+  eye looking level (47.7 before, on arms half as long again), the floor at his feet still bored. VR's poses are not touched.
+
+### The bit
+
+- **The model** (models_src/drill/build_drill.py): the five steps and the pilot are gone; a cone with two flutes cut into
+  it, winding right-handed to the point, the slant the same all along (so tighter as it narrows), the lands' cutting edges
+  ground bright, the flutes dark; smooth shaded along the spiral. 896 triangles (the old bit 666). Its point, its length,
+  its widest radius and everything behind the sleeve are where they were: reach, aim, sparks and the heat's glow the same.
+  `drill_measure.py --check` holds vr_drill.cpp's radius table to the new shape.
+- **It never turned in flat play:** the pull cord's hint (the T-handle dangling till a first pull) draws the gun in its
+  "pulled" frame, which came before the spin's; flat play starts the drill by its key, so the hint never ended. Now
+  the hint stops while the motor runs (the chainsaw's too: nothing to pull).
+- **The turning** (new vr_drillspin.cpp): an angle of its own, turned by the time passed, drawn as the two of 24 poses
+  (15 degrees apart, a whole turn) it lies between, blended; before, one of 12 poses was shown as it was, which popped
+  from frame to frame. `vr_drill_spin_rate` 1440 degrees a second (20 a frame at 72 Hz, 12 at 120; never over 60 in one, so its
+  lands, 180 apart, can't seem to stand or turn back); up and down with the motor's sound
+  (`vr_drillsnd_spinup`, `_spindown`), then a slow last part-turn to rest; half as fast against a hard push
+  (`vr_drill_spin_load`, the sound's load). Clockwise seen from behind: a right-handed spiral bites that way.
+- **Others' drills** turn the same here, from their weapons' flags (mpavatar; `VR_AliasPoseOverride` asks their copies
+  too); a splitscreen seat's drill turns once a frame however many seats see it. A lying drill shows the spiral, still.
+- **vr_drill_spin_fps is gone** (a tunable; the two above take its place).
+- **Tests:** `vr_drill_test spin` (its speed, the blend, the load's slowing, its rest) in drill_test.sh's vr, flat and
+  save; `remote` asks for another player's bit turning (mp_drill). drill_test.sh's flat bore was moved 8 degrees to the
+  right: the wall it found ends 2 units left of the bit, and the lean now swings the bit over that edge.
+- **Pictures:** review/drillfeel/ (arms_before_after.png, bit_before_after.png, bit_in_game.png).
+
+## darksquare: a carved wall keeps its light beside the hole (branch agent/darksquare, 2026-12-12)
+
+- **The dark rectangle** (vrdestruct, the container's south side) was not in the lightmap: the piece's stored light was the
+  wall's. It was a shadow. The lamp inside the container is one of the map lights that cast moving things' shadows
+  (`vr_shadow_maplights`), and the rectangle is the shadow of an explosive box inside, thrown on the wall's OUTSIDE.
+  - A map light takes its share away only where the world itself does not block it, by its cached picture of the world's
+    depth. A carve draws that again with the carved boxes cut out of the world (geomodphys), and the pieces that fill the
+    rest of the box were not in it. So the whole cell, not just the hole, let the lamp through.
+  - Fix (vr_lighting.cpp): the carved world's pieces are drawn into that depth too (`collectGroups`, from the registry: an
+    entity may not be sent), and it is drawn again when they change (`groupsStamp`, `brushes::groupDrawSerial`), once they
+    have settled (`carveSettled`: about one redraw a carve and light, as before; without it two or three).
+  - geomoddraw's dark square was the other half: there the pieces themselves cast as moving things.
+- **The fainter square**, the whole carved box a little lighter or darker than the wall round it (the bunker's shot too),
+  had three causes, all in how a piece's face on the map's own surface copies that surface's light (vr_brushlight.cpp):
+  1. The light's direction (the .lux) was not copied: the pieces' bumps were shaded by a light straight on. On a map
+     without a .lux the shader guesses the direction, and the pieces must be left to the same guess. `worldLux`.
+  2. A luxel past the piece's edge had the light at the edge instead of the map's own luxel there, so the light was bent
+     within a luxel (16 units) of every cut. It is read at its own place now.
+  3. A luxel covered by another brush, or over a cut, was lit by the bake (black, or too bright) and blended into the
+     untouched part beside it. If the surface beside it has that luxel in its lightmap, that one is used. And a luxel at
+     an edge could be read from the neighbouring surface, one the face shows nothing of: no longer.
+- **`vr_brush_light check [list]`** compares every piece's face on a map surface with that surface, each 4 units, through
+  the lightmap's filter: points over 2 of 255 apart, over 8 ("visibly"), and with another light direction.
+
+  | after the last carve | points | differ before | visibly | differ now | visibly |
+  |---|---|---|---|---|---|
+  | vrdestruct, container, store, chapel (4) | 3939 / 3777 | 523 | 46 | 1 | 0 |
+  | e1m1 (5) | 2196 | 405 | 28 | 0 | 0 |
+  | e2m1 (5) | 1909 | 182 | 4 | 0 | 0 |
+  | e4m7 (5) | 6026 | 544 | 20 | 0 | 0 |
+  | e1m5 (5) | 3918 | 456 | 57 | 22 | 5 |
+  | vrstart (5) | 9201 | 2096 | 572 | 291 | 135 |
+
+  The light directions are not in the table: before, every such luxel had the light straight on.
+- **Left:** one face of a piece can lie on two or more of the map's surfaces (a brush the compiler split) whose lightmaps
+  disagree where they meet. The piece has one lightmap, so within a luxel of that line it can't match both. Every face
+  that still differs visibly on vrstart is one of these (1.5% of the points), and so is the one looked at in vrdestruct's
+  cave mouth (the yard after all eight carves, its bridge and cave too: 55 of 9271 points; the rest of those faces and
+  e1m5's 5 points not looked at one by one). Finer luxels on such faces would do it.
+- **Cost.** The same five carves and a full rebake on e1m1 and vrstart: 26400 luxels either way, 10828 traces before,
+  10489 now. Timing is outstanding: his game was running.
+- Tests: geomodrender_test's "thin wall" (the container: every piece as the wall was, and the place of the rectangle as light
+  as before the carve under r_lightmap 1; it was x0.66). Pictures: `review/darksquare/` (before the carve, the old build after it, now).
+## carvebits: no crumb of a carve hangs in the air, and cut grass falls into the holes (branch agent/carvebits, 2026-12-12)
+
+His notes of 2026-12-12 (vrstart_15-51-26: "small floating bits of geometry ... still floating"; vrstart_16-17-01: the
+cut blades "hover and float above the destroyed geometry").
+
+- **What his save held** (`vr_carveislands_test audit`, new: every carved piece of the world, each contact's area
+  measured, no cut's box): 3 groups of 1309 pieces with no contact to anything -- 8 pieces, 29 units cubed
+  (the yellowish sliver in his screenshot, beside the drill); 3 pieces, 15.6; 1 piece, 0.03. All breakable brushwork, far
+  under `vr_geomod_island_max`, none the map author's.
+- **Why carveislands' search left such pieces** (three holes in it, found by random drilling; which of them made each
+  of his three cannot be told from a save):
+  1. *Not asked.* The search began only at the cut's own pieces. A piece whose neighbour a cut took whole touches none of
+     them: 18 of 237 islands (8%) in one set of sweeps over three maps. And once missed, "it hung before this carve"
+     made it the author's for every later cut: it could never go.
+  2. *Taken for held at the box's edge.* A piece reaching out of the cut's bounds and 16 units counted as held.
+  3. *Held by a hair.* Any contact over 0.01 square units held a piece of any size.
+- **The rule now** (vr_carveislands.hpp / .cpp):
+  - What stands is followed from what is held (bedrock, cores, entities' pieces, the world not promoted) through the
+    contacts; every piece of the list not reached is loose, whoever made it.
+  - A contact of a square unit carries whatever is on it. Less carries a piece only if it is a twentieth of a cube's
+    face of the same volume (up to 1024 units cubed; past that any contact carries, so a lamp on a thin chain stays).
+  - The author's floating things are told by the map as compiled, not by the cut's history (`hungAsBuilt`): the
+    compiled solid at the island, followed through its brushes, under four times the island's volume in all is
+    something he hung there, and stays. It stops at the first brush or two as a rule, and runs only for an island. The
+    parts the cut took (`chunk`, `chunkPairs`) are no longer needed: removed.
+  - `shellGather` (vr_blastcarve.cpp): the world pieces up to 32 units past the cut's listed box are copied for this
+    search too (never merged), so a crumb at the box's edge is judged by its real neighbours. Only a piece reaching out
+    of that shell counts as held without being asked.
+- **Saved games:** `carveislands::dropLoaded`, at the end of the load (geomod::restoreAfterLoad), runs the same search
+  over the whole carved world: his save loses its 3 groups (12 pieces) in 12-15 ms (his game running beside it). In
+  multiplayer it is the server's, before any client has the pieces: a client gets the pieces as they are then.
+  `vr_geomod_island_max 0` turns it off with the rest.
+- **In step:** nothing new is sent. A client replaying a cut has the same lists and map, so it finds the same islands;
+  the rule changed, so `QVR_NET_VERSION` is 64.
+- **Random sweeps** (`vr_carveislands_test sweeps [strokes seed]`, new: the drill's strokes and dug holes, and craters,
+  from the map's things toward its surfaces; then the audit's search over the whole map):
+  12 runs of 50 strokes (200-290 cuts each, until the map's brushes were full), seeds 5, 23, 37, 61, on vrstart (3),
+  vrfiringrange, e1m1, e1m2, e1m4, e2m1, e2m2, e3m1, e3m2, e4m1: 65 to 121 islands taken a run (1,192 in all), **0 left
+  hanging, not even dust**. The narrower lists tried first, the same test: the cut's box alone still left 1 or 2 on
+  several maps; the small edge pieces' neighbours listed too: 1 or 2 left in 5 of 9 runs (under 0.2 units cubed, one of
+  1.2); the chunks' neighbours too: now and then one (11 units cubed, 0.4). Hence the whole shell.
+- **Cut grass** (vr_grasscut.cpp): a clipping whose floor a carve took falls straight into the hole and lies on its
+  floor. Cheap: only a clipping in a carved box is asked, when the cells it lies in change (a cells::Subscriber) or as
+  it comes to lie, and it costs one world line then. With nothing under it, it goes. A blade swept over a hole cuts
+  nothing there (the turf's height map does not know holes: it dropped clippings from blades long gone).
+- **Checks:** carveislands_test.sh: `unit` made again (flakes holding each other, a hair, a stalk that carries, an edge,
+  a ledge with a plank and a lamp on a chain), the hanging column saved and loaded (gone), `sweeps` on three maps;
+  geomodphys_test.sh: `grassclips` / `grassclipscheck` (31 clippings lying on the turf, a crater under them: 31 fell
+  in, 0 over nothing).
+- **Shots:** `review/carvebits/his_save_before_after_0.png` (from where he stood) and `_1.png`: search off | on.
+- **Tests:** carveislands 7/0, geomodphys 25/0, geomodsave 37/0, geomodx 26/0, geomodsmall 18/0, geomodents 7/0, drill 42/0,
+  geomodprotect 6/0, worldrelight 19/0, mp_geomod, mp_geomodents 7/0, mp_drill 12/0 and mp_geomodwater passed. Failing
+  the same way on a build of the base's sources (e54fb7e0d7) in this tree: geomod 12/2 (the outer wall with bedrock
+  behind it), geomodwater 13/1 (the swim phase's room), vr_grass_cut_test 17/1 (a shot's path nicks 16 of 16 cells).
+  geomodwater's lipcheck failed once on the flood's main-thread cost (0.70 ms of 0.5, the PC loaded), 6/0 run again.
+- **Cost** (`review/carvebits/cb_ab.sh`: origin/next 53454444f0's sources | the branch's, ThinLTO, real time, his game
+  closed, A B B A A B B A, medians of 4 (range)). Level within the runs' spread:
+
+  | | next | carvebits |
+  |---|---|---|
+  | drill sweep, e1m1: main thread, the merge step's sum, ms | 47.8 (46.9-49.2) | 48.9 (48.8-51.7) |
+  | ... its worst frame | 0.97 (0.93-1.08) | 1.05 (0.97-1.26) |
+  | ... pool, the 80 merge jobs' sum, ms | 1020 (1005-1050) | 1034 (1000-1129) |
+  | ... all carve work, p99 of its frames, ms | 1.07 (1.05-1.11) | 1.11 (1.09-1.28) |
+  | drill sweep, vrstart: main thread, merge sum | 2.45 (2.42-2.96) | 2.44 (2.32-2.97) |
+  | ... pool, 34 merge jobs | 24.8 (24.1-25.7) | 21.7 (21.4-22.2) |
+  | ten craters, vrstart: main thread, merge sum | 2.05 (1.94-2.18) | 2.07 (2.05-2.16) |
+  | ... pool, 16 merge jobs | 18.6 (18.1-19.2) | 18.1 (16.2-24.4) |
+
+  The worst single carve frame read higher on the branch (vrstart sweep 5.9 -> 6.8 ms, ten craters 3.1 -> 3.7), the
+  ranges overlapping and the merge and cut steps' own worst level: not traced further. Not measured on the Quest.
+- **After the merge of origin/next** (its vrdestruct too: a sweep of 50 strokes, 122 islands taken, 0 left): the same
+  results, relcheck passed; his save: 12 pieces taken, 0 left hanging (what is left touches its wall: crumbs of at most
+  0.6 units cubed).
+- **Left:** something much wider than the cut can still hang (a piece reaching 48 units past the cut counts as held:
+  one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
+  held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
+  lanterns: their hooks are func_detail_illusionary).
+
+## meleeskill: enemy melee's wind-up, pause and recovery by difficulty (branch agent/meleeskill, 2026-12-12)
+
+His note (vrtesthall 17-28-22): normal's timing is good, Hard and Nightmare feel too easy; scale the wind-up, the pause
+and the recovery with the difficulty, "not the strike velocity". Before, the difficulty scaled only an armed swing's
+wind-up and hold (Easy 1.15, Hard 0.9, Nightmare 0.78); no recovery, no punch and no shove.
+
+**Now.** Debug > Tunables, Combat > Armed Grunts - Melee by Difficulty: two rows a difficulty, one set for every attack.
+
+| | Easy | Normal | Hard | Nightmare |
+|---|---|---|---|---|
+| Wind-Up and Pause (`vr_agrunt_tell_skill_*`) | 1.15 | 1 | 0.85 | 0.7 |
+| Recovery (`vr_agrunt_tell_skill_recover_*`) | 1.15 | 1 | 0.85 | 0.7 |
+
+- Scaled: every act timed by VR_AGP_Times on the armed humanoids' layer, whatever the kind (grunts, enforcers, knights,
+  death knights, AD's and Quoth's): swings and pole thrusts, the chainsaw (its revving up and its way back), the bayonet
+  thrust (its draw and its way back), the punches, the shove. Never the strike, the follow-through or the chainsaw's cut.
+- Not scaled: the death knight's fireball cast (no melee); the gun's butt and the id monsters' own melee (10 Hz model
+  frames with no phases: "meleeunarmed").
+- Code: `meleetell::skillWindup`, `skillRecover`, `skillTimes`; swingTimes, punchTimes and shoveTimes call them, the
+  chainsaw's and the bayonet's branches of VR_AGP_Times (and agTimes) too. A puncher's and a bayonet's step in is divided
+  by the wind-up's scale, so they come as far. On Normal every time is the one before, bit for bit (the scale is 1).
+- Tunables: a release build freezes them; tune in a development build.
+
+**The tell** (s, the shipped multipliers, a diagonal swing; `vr_meleetell_selftest` prints it as `meleetell_tell:`):
+the wind-up with its pause, and the time from the attack's start to its blow.
+
+| | Easy | Normal | Hard | Nightmare |
+|---|---|---|---|---|
+| sword | 0.34, blow 0.50 | 0.29, 0.46 | 0.25, 0.41 | 0.21, 0.37 |
+| axe | 0.39, 0.53 | 0.34, 0.48 | 0.29, 0.43 | 0.24, 0.38 |
+| hammer, mace | 0.42, 0.65 | 0.36, 0.60 | 0.31, 0.54 | 0.25, 0.49 |
+| jab | 0.22, 0.30 | 0.19, 0.27 | 0.16, 0.24 | 0.13, 0.21 |
+| cross | 0.32, 0.41 | 0.28, 0.37 | 0.24, 0.33 | 0.20, 0.28 |
+| hook, uppercut | 0.38, 0.48 | 0.33, 0.43 | 0.28, 0.38 | 0.23, 0.33 |
+| shove | 0.49, 0.61 | 0.42, 0.54 | 0.36, 0.48 | 0.30, 0.42 |
+
+**What reads these times.** The parry's window (vr_dirparry: from the wind-up's end to the strike's end), Show Melee
+Arcs, the blow, the planted feet, the Pose Keys and the Rig Studio's timeline all ask VR_AGP_Times or agTimes, so they
+follow. Combos (a punch's follow-up, the other hand's) start when the act ends, so they come sooner with the recovery.
+The whoosh starts with the act; no sound is timed to the blow. The server times and poses the humanoid and sends the
+pose, so every player sees what hits. Cadence, a knight at you for 20 s (start to start): 1.05 s Normal and Easy, 0.90 s
+Hard and Nightmare (an act ends on its think's tenth of a second, so it steps by 0.1 s).
+
+**Open: an elite's quicker melee is half there (older than this task, not changed).** An elite's Melee Speed
+(`vr_elite_melee` 1.35; 15% of the map's armed humanoids on Hard and Nightmare) speeds the game's times, but the
+engine's pose and blow ignore any speed over 1 (`agSpeed` in vr_builtins_agpose.inc; VR_AGP_Speed takes up to 3). So an
+elite swings at the ordinary pace and its act ends as the strike does: no recovery, the blade snaps back to the guard,
+and its parry window shuts up to 0.05 s before the blow (a parry at the blow itself still counts). Nightmare, a knight: its
+acts 0.49-0.69 s as an elite, 0.69-0.89 s if not. Making `agSpeed` the same as VR_AGP_Speed is the fix, but it also
+makes an elite's strike 1.35x quicker (a Nightmare sword's blow at 0.27 s), which he asked not to change: his call.
+
+**Running with the sword pointed forward: it is the Ready pose, not the Run pose.** Not changed (he will pose it). An
+armed humanoid with an enemy is in its Ready pose, running or standing; a melee weapon's Run pose weighs (1 - ready), so
+it shows only when it runs with no enemy. Measured (a sword grunt running at you from 700 units, the blade's angle up
+from level): 9 deg as shipped, 9 deg with the Run key turned 80 deg up, 87 deg with the Ready key's turn raised by 80.
+So Pose Studio > One-Handed Melee > Ready turns the running sword up, and the standing guard before a swing with it.
+A running-only change needs code: the Run pose given weight over Ready while it runs (a small change, if he wants it).
+
+**Tests.** vr_meleetell_selftest 153/0 (new: every attack on each difficulty: the wind-up and the recovery by their
+scales, the strike and the follow-through the same bit for bit, the step as far in all). meleetell_test.sh 4/0.
+vr_unarmedtell_test on Easy 59/0 and Nightmare 111/0. agrunt 60 (parry) 6/0 on each difficulty. agrunt 78 (the directional
+parry) 47/1 on Normal and Hard (the known upright-sword case), 46/2 on Easy and 44/4 on Nightmare, where its poses are
+timed for Normal's swing: the same counts with the old values. An overhead into a sword held across it is parried on
+Nightmare too. agrunt 84 (shove) 15/5: its length's bound (0.65 s) is older than the unarmed multipliers' tuning (0.84 s
+on Normal); its landing and push pass. agrunt 21 (a flake) and 238 fail as before ("meleeunarmed"). tunables_test passes;
+vr_rigstudio_test_swing 10/0 (its Strike check took the tuned multiplier for 1: fixed); vr_menu_path_check 0 missing;
+relcheck passed.
 
 ## textweaks: the Texture Tweaks window: any map texture's look baked in, and all its marks in one place (branch agent/textweaks, 2026-12-12)
 

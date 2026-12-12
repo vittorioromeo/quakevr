@@ -1,6 +1,7 @@
 // vr_grasscut.cpp -- cutting the grass with a blade (grasscut; vr_grasscut.hpp).
 
 #include "vr_grasscut.hpp"
+#include "vr_carvedecor.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
@@ -41,6 +42,8 @@
 #endif
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
+#include "vr_trace.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_hash.hpp"
 
 extern "C" vec3_t lightcolor; // (gl_rlight.c: R_LightPoint's result)
@@ -60,6 +63,8 @@ constexpr float       FLAT_SWATH      = 6.f;   // the flat swing: its swath, thi
 constexpr float       CLIP_HALF_WIDTH = 0.7f;  // a clipping's half width (a blade's, a little narrower)
 constexpr float       SOUND_GAP       = 0.15f; // seconds between the swishes at most
 constexpr float       HALF_PI         = 1.5707963f;
+constexpr float       LIE_OVER        = 0.3f;   // a lying clipping, this far over its floor
+constexpr float       HOLE_DEEPEST    = 1024.f; // the floor of a hole looked for this far down
 constexpr const char* SOUND           = "vr/grass/rustle2.wav";
 
 struct Clip
@@ -101,6 +106,11 @@ struct CutState
 
 // seat-shared: the local player's blades cut the one grass (one per client).
 CutState st;
+
+// carvebits: the world's cells a carve changed since the last frame (vr_worldcells.hpp): the clippings lying there ask
+// for their floor again.
+cells::Subscriber clipCells{"grass clippings", cells::KindBox | cells::KindBrush, 2.f}; // seat-shared: as st
+cells::Taken      clipTaken; // seat-shared: frame()'s scratch
 
 [[nodiscard]] bool on()
 {
@@ -182,6 +192,10 @@ bool cutPoint(const glm::vec3& p, const float span, const float minH, const floa
     if (!grass::turfBelow(p, below, floorZ))
     {
         return false;
+    }
+    if (carvedecor::supportGone(glm::vec3{p.x, p.y, floorZ}, glm::vec3{0.f, 0.f, -1.f}))
+    {
+        return false; // (a hole: the turf and its blades went with the carve)
     }
     float h = p.z - floorZ;
     if (h >= span)
@@ -273,6 +287,33 @@ int flatSwing(const int h)
     return cells;
 }
 
+// carvebits (his note 2026-12-12: the clippings "hover and float above the destroyed geometry"): whether the clipping
+// still has a floor. One whose floor a carve took falls straight down to what is under it now: a line a clipping, and
+// only where its floor went (outside the carved boxes nothing is asked). False: nothing under it.
+[[nodiscard]] bool floorUnder(Clip& c)
+{
+    const glm::vec3 at{c.bottom.x, c.bottom.y, c.floorZ};
+    if (!carvedecor::supportGone(at, glm::vec3{0.f, 0.f, -1.f}))
+    {
+        return true;
+    }
+    const trace_t tr = worldtrace::worldOnly(glm::vec3{at.x, at.y, za::max(at.z, c.bottom.z) + 1.f},
+                                             glm::vec3{at.x, at.y, at.z - HOLE_DEEPEST});
+    if (tr.startsolid || tr.fraction >= 1.f)
+    {
+        return false;
+    }
+    const float z = tr.endpos[2];
+    if (z < c.floorZ - 0.5f) // (else a floor too thin for the check: it lies there still)
+    {
+        c.floorZ = z;
+        c.vel    = glm::vec3{0.f, 0.f, za::min(c.vel.z, 0.f)};
+        c.lying  = -1.f;
+        ++st.stats.refloored;
+    }
+    return true;
+}
+
 void clipsStep(const float dt)
 {
     const float life = za::clamp(vr_grass_cut_clip_life.value, 0.f, 120.f);
@@ -281,16 +322,25 @@ void clipsStep(const float dt)
     for (int i = 0; i < st.count; ++i)
     {
         Clip& c = st.clips[i];
+        if (c.lying >= 0.f && clipTaken.any() && clipTaken.meets(c.bottom - 1.f, c.bottom + 1.f) && !floorUnder(c))
+        {
+            continue;
+        }
         if (c.lying < 0.f)
         {
             c.vel.z          = za::max(c.vel.z - 260.f * dt, -70.f); // (light: it flutters down)
-            const float sway = za::sin(c.heading * 3.f + static_cast<float>(cl.time) * 9.f) * 14.f;
+            const bool  sunk = c.vel.x == 0.f && c.vel.y == 0.f;     // (into a hole: straight down, clear of its sides)
+            const float sway = sunk ? 0.f : za::sin(c.heading * 3.f + static_cast<float>(cl.time) * 9.f) * 14.f;
             c.bottom += c.vel * dt + glm::vec3{-za::sin(c.heading), za::cos(c.heading), 0.f} * (sway * dt);
             c.tilt = za::min(c.tilt + c.tiltSpeed * dt, HALF_PI);
             c.heading += c.headingSpeed * dt;
-            if (c.bottom.z <= c.floorZ + 0.3f && c.vel.z <= 0.f)
+            if (c.bottom.z <= c.floorZ + LIE_OVER && c.vel.z <= 0.f && !floorUnder(c))
             {
-                c.bottom.z = c.floorZ + 0.3f;
+                continue; // (over a hole with no floor)
+            }
+            if (c.bottom.z <= c.floorZ + LIE_OVER && c.vel.z <= 0.f)
+            {
+                c.bottom.z = c.floorZ + LIE_OVER;
                 c.tilt     = HALF_PI; // (lying on the floor)
                 c.lying    = 0.f;
             }
@@ -592,6 +642,7 @@ void frame()
         }
     }
     benchStep();
+    (void)cells::take(clipCells, clipTaken);
     if (st.count > 0)
     {
         // (dt 0 too, paused or a first frame: st.drawn made again for this frame's clippings, a new one's included;
@@ -612,6 +663,22 @@ const Blade* clippings(int& count)
 const Stats& stats()
 {
     return st.stats;
+}
+
+void hovering(const glm::vec3& at, const float radius, int& near, int& lying, int& over)
+{
+    near = lying = over = 0;
+    for (int i = 0; i < st.count; ++i)
+    {
+        const Clip& c = st.clips[i];
+        if (glm::length(glm::vec2{c.bottom - at}) > radius)
+        {
+            continue;
+        }
+        ++near;
+        lying += c.lying >= 0.f ? 1 : 0;
+        over += c.lying >= 0.f && !worldtrace::clientSolid(c.bottom - glm::vec3{0.f, 0.f, LIE_OVER + 0.7f}) ? 1 : 0;
+    }
 }
 
 // ---- commands and vr_grass_cut_test -----------------------------------------------------------------------------------

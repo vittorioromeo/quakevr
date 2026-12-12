@@ -103,8 +103,9 @@ def quantize(img, base=None):
     return out, w, h
 
 
-def object_tris(ob, to_frame, w, h, depsgraph):
-    """ob's triangles in a frame: [(3 positions, normal, 3 texels)], clockwise seen from outside (Quake's)."""
+def object_tris(ob, to_frame, w, h, depsgraph, smooth=False):
+    """ob's triangles in a frame: [(3 positions, normal, 3 texels)], clockwise seen from outside (Quake's). smooth: the
+    normal is its three corners' (a tuple), as Blender shades them (smooth faces, sharp edges)."""
     ev = ob.evaluated_get(depsgraph)
     me = ev.to_mesh()
     me.calc_loop_triangles()
@@ -117,6 +118,9 @@ def object_tris(ob, to_frame, w, h, depsgraph):
     for lt in me.loop_triangles:
         ps = [m @ me.vertices[me.loops[li].vertex_index].co for li in lt.loops]
         n = (rot @ lt.normal).normalized()
+        if smooth:
+            c = [(rot @ me.corner_normals[li].vector).normalized() for li in lt.loops]
+            n = (c[0], c[2], c[1])
         sts = []
         for li in lt.loops:
             u, v = uv.data[li].uv
@@ -130,13 +134,15 @@ def object_tris(ob, to_frame, w, h, depsgraph):
 
 
 def build_mesh(tri_sets, w, h):
-    """mdlgen.Mesh of these triangles (vertices shared within a flat face)."""
+    """mdlgen.Mesh of these triangles (vertices shared within a flat face; a triangle's normal may be its three corners',
+    a tuple: smooth shaded, shared across its faces)."""
     mesh = mdlgen.Mesh(w, h, {})
     index = {}
     for tris in tri_sets:
-        for ps, n, sts in tris:
+        for ps, normal, sts in tris:
             corners = []
-            for p, st in zip(ps, sts):
+            ns = normal if isinstance(normal, tuple) else (normal,) * 3
+            for p, st, n in zip(ps, sts, ns):
                 key = (round(p.x, 4), round(p.y, 4), round(p.z, 4), round(n.x, 3), round(n.y, 3), round(n.z, 3), st)
                 k = index.get(key)
                 if k is None:

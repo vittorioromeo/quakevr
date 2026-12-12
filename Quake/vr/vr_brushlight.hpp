@@ -123,6 +123,21 @@ void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned
 // `w` luxels: the styles' red, green and blue, a style a byte. `light` and `out`: rectWidth x rectHeight, apart.
 // (Written as the bake has them, a map of 3+ styles drew its styles' colours as red, green and blue: rainbow squares.)
 void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out);
+// darksquare (vr_brush_light check): a carved world's piece's face against the world surfaces it lies on: at every 4
+// units of it, what its luxels (`light`, as the bake writes them) give there through the lightmap's filter and what the
+// world's give, in each of its styles. Main thread.
+struct WorldDiff
+{
+    int        faces{0};   // the faces on a world surface
+    int        points{0};  // the points compared
+    int        differ{0};  // ... more than 2 of 255 apart
+    int        visible{0}; // ... more than 8
+    int        turned{0};  // ... whose light comes from elsewhere (the light directions' texel there, by more than 8)
+    double     worst{0.0}; // the most apart, where, and the two lights there
+    glm::dvec3 at{0.0}, has{0.0}, want{0.0};
+    za::U8     styles[4]{255, 255, 255, 255}; // ... and that surface's
+};
+void compareWorld(const Face& f, const Map& map, const unsigned* light, const unsigned* lux, WorldDiff& out);
 // Whether a map of `maps` reads otherwise than the bake writes (3+ styles): drawnTexels needed.
 [[nodiscard]] bool drawnDiffers(const za::Vector<Map>& maps);
 // Style `st`'s RGB (0x00bbggrr) at luxel (i, k) of map `m` read from `drawn` (drawnTexels' layout), as the shader does.

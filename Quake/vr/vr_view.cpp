@@ -56,6 +56,7 @@
 #include "vr_chainsaw.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillsound.hpp"
+#include "vr_drillspin.hpp"
 #include "vr_client.hpp"
 #include "vr_climb.hpp"
 #include "vr_collectfx.hpp"
@@ -7713,11 +7714,6 @@ extern "C" void VR_SetupViewEntities()
                 entities().weapon[hand].ent.frame = frame;
                 entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
             }
-            else if (chainsaw::spinFrame(hand, frame)) // the drill's bit turning (vr_drill.cpp)
-            {
-                entities().weapon[hand].ent.frame = frame;
-                entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
-            }
         }
         setupPouch(s);
         setupAmmoPouch(s);
@@ -7948,6 +7944,11 @@ extern "C" void VR_SetupViewEntities()
         setupPumps();
         adcrossbow::frame(entities().weapon, entities().adBolt); // AD support: the crossbow's string and bolt
         adweapons::spinFrame(entities().weapon);                 // AD support: the Widowmaker's barrels turning
+        for (int hand = 0; hand < 2; hand++)                     // the drill's spiral bit turning (drillfeel)
+        {
+            const int stat = hand == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2;
+            drillspin::pose(cl.viewentity, hand, cl.stats[stat], entities().weapon[hand]);
+        }
         setupRevolverParts();
         setupWorldRevolvers(); // (after the hands': a stuck revolver held is drawn in the hand's parts)
         embeddedLoadPorts();

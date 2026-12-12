@@ -646,6 +646,7 @@ void agTimes(edict_t* g) // VR_AGP_Times
         ts = 0.15f;
         th = 0.7f;
         tr = 0.3f;
+        meleetell::skillTimes(tw, tr); // (meleeskill: its revving up and its way back by the difficulty)
     }
     else if (act == agCast)
     {
