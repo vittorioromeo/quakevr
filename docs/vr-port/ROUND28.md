@@ -7160,3 +7160,58 @@ lying still, unattended launches in the order ABBA ABBA: four a side. Tables, pi
 - **Tests** (PC, the same merged tree): vrdestruct 26/0, geomodx 26/0, geomodsave 37/0, worldrelight 21/0, drill 47/0,
   geomodledge 5/0, selfchecks 109/0, mp_geomod 40/0, mp_geomodjoin 21/0. No PC test makes the race happen on purpose: the
   Quest launches are the proof.
+
+## spawnspread: players arriving where another stands go beside him, side by side (branch agent/spawnspread, 2026-12-12)
+
+His words: "yes, fix it, everyone side by side." Found by splitcrash: three or four seats taken to vrstart by a
+changelevel, and all but one dead on arrival.
+
+- **Reproduced** (3 seats, `changelevel vrstart`, developer prints in the spawn code): the hub has one
+  info_player_start, no coop ones. Seat 1 took it. Seat 2 found it taken and VR_DMSpotBeside's place 96 before it. Seat
+  3 found no place: that search tried 8 directions at 48, 96 and 144 units, each needing a straight clear path and no
+  player's middle within 64: at 48 every one is within 64 of the player in the start, the place at 96 before it was
+  seat 2's, the rest are the hub's walls. With no place VR_CoopSpawnPoint gave the start back, and the two players in it
+  telefragged each other (each one's teledeath kills the other). Two seats fit, so two arrived alive; joining one by one
+  is the same search, so a third joining late died the same way on any map with one start and little room.
+- **Fixed, where a player arrives** (Quake/game/vr_spawnplace.cpp; not in deathmatch): PutClientInServer asks
+  VR_SpawnPlace_Arrive about the spot SelectSpawnPoint gave, whatever gave it (a coop start, the only start, a
+  campaign's, a checkpoint, AD's, the horde's). A living player's box in it (what the arrival's teledeath would touch):
+  the first free place beside it, 48 apart, the spot's own row first (right, left, two right, two left, three), then the
+  rows before and behind, out to 144. Free: the player's box slides there from the spot in a straight line (over a
+  step's 18 if it must), the spot's eyes see its eyes, a floor under it no lower than a step under the spot's floor (he
+  is put on it), nothing solid in it (a monster, a box, a door), no living player's box within 8, feet, middle and eyes
+  in no liquid, and no trigger touching it that doesn't touch the spot too (teleporters, changelevels, items; a trigger
+  round the whole start room doesn't count). He faces as the spot does (the old marker, VR_BesideSpotTake).
+  VR_CoopSpawnPoint no longer looks for a place itself outside deathmatch (it gives the first start, taken).
+- **No free place** (a closet): he arrives in the spot. The arrival's teledeath spares players outside deathmatch
+  (classname teledeath_arrival: VR_SpawnPlace_Tdeath, tdeath_touch; it still kills a monster in the spot, as id's), and
+  two living players in each other pass through each other until they are apart (world.c SV_ClipToLinks, a trace of
+  one starting inside the other: VR_TeammatesLetOut, Quake/vr/vr_spawnspread.cpp). Nobody dies, nobody is stuck, and
+  once apart they meet as ever.
+- **Unchanged:** deathmatch (its starts, its own place beside a start when all are taken, telefrags), id's telefrag by
+  teleporters in every mode, single player, and a map with enough coop starts (each player on a start, as before:
+  e1m1 and start with four seats).
+- **Test:** `Misc/quakevr/spawn_spread_test.sh <agent> [1 2 3 4 desk]` (vr_spawn_spread_test,
+  Quake/vr/vr_spawnspread_test.cpp): the seats join one by one, then arrive together by changelevel on vrstart, start,
+  e1m1, vrdestruct, vrtutorial, vrtesthall and vrspawntest, then are killed and respawned on vrspawntest among hazards
+  (a crucified zombie, a pit, a pillar, water, a teleporter, a changelevel trigger: each in a place the search tries
+  first) and in a closet. Each time: alive, boxes apart (the closet: all in the start, each free to move through the
+  others), on the floor, stuck in nothing; on a one-start map in the start's sight, facing as it does, dry, in no
+  trigger of their own; on a map with coop starts each on a start; and the player in the start, moved at the nearest
+  other, meets him. `vrspawntest` is `Misc/quakevr/make_vrspawntest_map.py --compile` (its closet's fourth wall is a
+  func_wall: qbsp fills a closet sealed by world brushes as outside the map, in the player's hull too).
+  seat_maps_test requires living players on vrstart now.
+- **Remote players:** the same PutClientInServer; mp_test.py's mp_coop, mp_coopbots, mp_dedicated and mp_coopspawn run
+  it with a remote client and with bots.
+- **Not done:** a test of deathmatch staying the same beyond the existing ones (the deathmatch path is not touched: the
+  three hooks all return at once in deathmatch). In the World campaign a player put beside a start takes the world's
+  fog, not the start's own (the marker carries no fog keys).
+- **Tests run** (PC mock, merged with origin/next): spawn_spread_test 1, 2, 3, 4 seats and desk; seat_maps_test 1-4
+  and desk; coop_spawn_test; the seat_* scripts; mp_coop, mp_coopbots, mp_dedicated, mp_coopspawn; the release
+  compiles. seat_sync_test's wounds, woundmatch and rope parts fail (seat 1's shot at seat 2 is never fired: shells 17 ->
+  17; seat 2's copy of seat 1 on the rope steps unevenly): the base commit 79ee468fed fails them the same way, built and
+  run the same.
+- **Picture:** review/spawnspread/four_on_vrstart.png (four flat seats after `changelevel vrstart`; seat 4, the row's
+  far end, stepped out before the row and looks back at the other three).
+- **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
+  left, the fourth before the start (the places two right and two left are over the water).
