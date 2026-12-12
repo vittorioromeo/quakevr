@@ -134,6 +134,7 @@ struct WorldDiff
     int        visible{0}; // ... more than 8
     double     worst{0.0}; // the most apart, where, and the two lights there
     glm::dvec3 at{0.0}, has{0.0}, want{0.0};
+    za::U8     styles[4]{255, 255, 255, 255}; // ... and that surface's
 };
 void compareWorld(const Face& f, const Map& map, const unsigned* light, WorldDiff& out);
 // Whether a map of `maps` reads otherwise than the bake writes (3+ styles): drawnTexels needed.

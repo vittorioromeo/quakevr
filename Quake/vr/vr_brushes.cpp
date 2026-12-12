@@ -2622,7 +2622,7 @@ void groups_f()
     }
 }
 
-// vr_brush_light check: compareWorld's counts over the carved world; <id>: its faces' lightmaps (luxels, their spacing,
+// vr_brush_light check [list]: compareWorld's counts over the carved world; <id>: its faces' lightmaps (luxels, their spacing,
 // styles) and their first style's light (the least, the mean and the most of a luxel's brightness, lightmap units: 128 full), flat or baked.
 void light_f()
 {
@@ -2633,6 +2633,7 @@ void light_f()
         brushlight::WorldDiff        d;
         za::Vector<brushlight::Face> faces;
         int                          pieces = 0;
+        const bool                   list   = Cmd_Argc() > 2; // (each face that differs visibly)
         forEachLive([&](Entry& e)
         {
             if (!geomod::isWorldPiece(e.brush.group) || !e.built || !e.lightReady ||
@@ -2644,7 +2645,51 @@ void light_f()
             litFaces(e, faces);
             for (za::SizeT k = 0; k < faces.size() && k < e.maps.size(); k++)
             {
-                brushlight::compareWorld(faces[k], e.maps[k], e.texels.light.data(), d);
+                brushlight::WorldDiff one;
+                brushlight::compareWorld(faces[k], e.maps[k], e.texels.light.data(), one);
+                d.faces += one.faces;
+                d.points += one.points;
+                d.differ += one.differ;
+                d.visible += one.visible;
+                if (one.worst > d.worst)
+                {
+                    d.worst = one.worst;
+                    d.at    = one.at;
+                    d.has   = one.has;
+                    d.want  = one.want;
+                }
+                const brushlight::Map& m = e.maps[k];
+                if (list && one.visible)
+                {
+                    Con_Printf(
+                        "  brush %d face %d (%.2f %.2f %.2f) %s: %d of %d points, worst %.0f at %.0f %.0f %.0f (has %.0f, "
+                        "the world %.0f); %dx%d luxels %.0f apart; styles %d %d %d %d, the surface's %d %d %d %d\n",
+                        e.brush.id,
+                        static_cast<int>(k),
+                        faces[k].normal.x,
+                        faces[k].normal.y,
+                        faces[k].normal.z,
+                        e.brush.faces[static_cast<za::SizeT>(e.built->surfaceFace[k])].texture,
+                        one.visible,
+                        one.points,
+                        one.worst,
+                        one.at.x,
+                        one.at.y,
+                        one.at.z,
+                        one.has.x,
+                        one.want.x,
+                        m.w,
+                        m.h,
+                        m.step,
+                        m.styles[0],
+                        m.styles[1],
+                        m.styles[2],
+                        m.styles[3],
+                        one.styles[0],
+                        one.styles[1],
+                        one.styles[2],
+                        one.styles[3]);
+                }
             }
         });
         Con_Printf(

@@ -1954,6 +1954,7 @@ void compareWorld(const Face& f, const Map& map, const unsigned* light, WorldDif
                 out.at    = p;
                 out.has   = has;
                 out.want  = want;
+                ZA_MEMCPY(out.styles, on->styles, sizeof(out.styles));
             }
         }
         out.points++;
