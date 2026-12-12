@@ -5,7 +5,8 @@
 // capped in speed, a natural guard per weapon class, a sideways stance near its enemy, and its feet planted from the
 // wind-up to the end of the strike (one short step in while it winds up). Each phase's length times its global
 // multiplier (vr_agrunt_tell_mul_*: Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Their unarmed attacks
-// (the punches, the shove) have their own phase multipliers here too (vr_unarmed_tell_mul_*, "meleeunarmed"). Both the
+// (the punches, the shove) have their own phase multipliers here too (vr_unarmed_tell_mul_*, "meleeunarmed"). The
+// difficulty scales every attack's wind-up (its hold too) and recovery, never its strike ("meleeskill"). Both the
 // engine's pose (vr_builtins_agpose.inc) and the game's (vr_armedgrunt_pose.cpp, its fallback and the act's timing)
 // call these, so they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
 
@@ -94,14 +95,22 @@ enum Phase : int
 // its own once the test stops calling.
 void quicken(float k);
 
+// The difficulty's scales ("meleeskill"; vr_agrunt_tell_skill_*, vr_agrunt_tell_skill_recover_*; Normal 1): every armed
+// humanoid's melee attack's wind-up with its hold, and its recovery. One set for the swings, the chainsaw, the
+// bayonet's thrust, the punches and the shove; no strike, follow-through or cast reads them.
+[[nodiscard]] float skillWindup();
+[[nodiscard]] float skillRecover();
+// Both on an attack's times (swingTimes, punchTimes and shoveTimes do it themselves).
+void skillTimes(float& tw, float& tr);
+
 // The strike's eased progress at which the blow lands (VR_AGP_Melee's u1 >= 0.55) and its share of the strike's time
 // before the multipliers (VR_Smooth's inverse of it).
 inline constexpr float blowEased = 0.55f;
 [[nodiscard]] float    blowShare();
 
 // A swing's wind-up (its motion and its hold together), strike (through the blow and the follow-through) and recovery,
-// before the speed scale: the class's tunables, the strike made long enough for the tip speed cap, the wind-up scaled
-// by the skill, every phase by its multiplier. `tr` comes in as the act's own recovery (its weight's).
+// before the speed scale: the class's tunables, the strike made long enough for the tip speed cap, every phase by its
+// multiplier, the wind-up and the recovery by the difficulty. `tr` comes in as the act's own recovery (its weight's).
 void swingTimes(int wc, float kind, float& tw, float& ts, float& tr);
 
 // The wind-up's progress at `s` seconds into a swing whose wind-up is `tw` (before VR_Smooth): 0..1 over the motion,
@@ -132,9 +141,10 @@ enum UnarmedPhase : int
 inline constexpr float punchBlow = 0.8f;
 
 // A punch's times (VR_AGP_Times: `tw`, `ts`, `tr` come in as the punch's own), each phase by its multiplier: the
-// strike's part before the blow by Strike, after it by Follow-Through.
+// strike's part before the blow by Strike, after it by Follow-Through; the wind-up and the recovery by the difficulty.
 void punchTimes(float& tw, float& ts, float& tr);
-// The shove's (its wind, its push, the hold after it `th`, its way back), each by its multiplier.
+// The shove's (its wind, its push, the hold after it `th`, its way back), each by its multiplier, its wind and its way
+// back by the difficulty.
 void shoveTimes(float& tw, float& ts, float& th, float& tr);
 
 // A punch's strike, as strikeFrac and strikeTime are a swing's: its progress at share `x` of its time, and the

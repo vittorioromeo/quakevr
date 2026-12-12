@@ -6016,3 +6016,116 @@ cut blades "hover and float above the destroyed geometry").
   one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
   held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
   lanterns: their hooks are func_detail_illusionary).
+
+## vrbody: a headset's body stays on its head over a stair step's edge (branch agent/vrbody, 2026-12-12)
+
+His VR note start_2026-12-12_17-11-15: standing between two stair steps "my IK body will go down a lot and my head will
+stay up ... my shoulders go much lower than they're supposed to be and it doesn't match the position of the camera".
+
+- **Cause (reproduced, mock headset, map start, his two spots 543 484 and 556 455):** the gait's terrain drop
+  (`updateGait`: the pelvis lowered to the floor under the box's middle or the lower foot, up to 0.55 of the leg) was
+  taken off the pelvis, spine and chest after the trunk was fitted to the head (`solveTorso`). Flat-screen play lowers
+  its view by the same drop (`VR_FlatViewDrop`, `terrainDropZ`); a headset's eye stays where the player's head is. Over
+  a 16-unit step's edge the head bone sat 15.5 units under the eye (17.99 against level ground's 2.49), the shoulders
+  13.4 lower (20.59 against 7.24).
+- **Fix:** one helper, `groundDrop` (vr_avatar.cpp), gives the trunk's ride down with the ground and a landing's dip:
+  a flat-screen body's only (`Subject::flat` for another's copy, so every client, seat and the hit shape laid on the
+  drawn body agree). A body hung from a headset keeps its trunk fitted to the head; the foot over the lower step hangs
+  at the upper step's height (a standing leg is straight: it has nothing left to reach down with). The landing dip is
+  off for headsets too (it was the same gap for a moment, up to 0.22 of the leg).
+- **Flat-screen sweep (first person, third person, crouched):** the view rides with the body, so no gap. Found and
+  fixed: stopped with the box's middle past a step's edge and both feet still on the step, the body squatted the
+  step's height (13.7 units, the view with it) with the feet pressed 4.6 units into the step. On level floors the feet
+  now hold the body: with both feet's ground found the pelvis goes down to the lower foot, not to the floor under the
+  middle (`feetHold`, `updateGait`). `Body::groundDrop` is the drop as posed; `posed.eyes` takes it (it took the next
+  frame's).
+- **Test:** `vr_body_stairs_test [verbose] [line x0 y0 x1 y1 topz]` (vr_avatar_stairstest.cpp; Debug > tests: Body on
+  Stairs Test; `bash Misc/quakevr/body_stairs_test.sh <agent> [verbose] ["vr flat flat3p flatcrouch"]`): the body stood
+  still every 4 units along three lines across start's stairs, facing along, across and back at each, 90 frames to
+  settle; against the same body on level ground: the eye over the head bone, over the shoulders, the wrists at the
+  hands, the arms' and the trunk's length, no foot sunk, no bob. `watch <frames>` measures the body as it is played (a
+  take's replay).
+
+  | map start, worst over the lines | before | after |
+  |---|---|---|
+  | headset: eye over the head bone (level ground 2.49) | 17.99 | 2.49 |
+  | headset: eye over the shoulders (level ground 7.24) | 20.59 | 7.24 |
+  | headset: wrist off its hand, arm's length (17.32) | 0.00, 17.32 | 0.00, 17.32 |
+  | headset: a foot hanging over its ground | 7.6 | 18.0 (the step's 16 + the floor offset's 2) |
+  | flat: a foot sunk into a step (settled) | 4.6 | 0.00 |
+  | flat: view drop, both feet on the upper step | -13.71 | 0 |
+
+  The mock's hands hang close to the body, so the arms reached them before and after (the wrists at the hands, the
+  arms their length); his "arms and hands in the wrong position" is the shoulders' 13 units.
+- **Left / to decide:** on a slope a headset's feet now hang over the ramp by what the box's middle stands over it
+  (the box's corner holds it up) instead of the body sinking off the head; lowering the headset's view with the body
+  (as flat-screen play does) would plant them, at the cost of the camera moving by itself. A foot over a deeper step
+  could look for the step's edge instead of hanging.
+
+## meleeskill: enemy melee's wind-up, pause and recovery by difficulty (branch agent/meleeskill, 2026-12-12)
+
+His note (vrtesthall 17-28-22): normal's timing is good, Hard and Nightmare feel too easy; scale the wind-up, the pause
+and the recovery with the difficulty, "not the strike velocity". Before, the difficulty scaled only an armed swing's
+wind-up and hold (Easy 1.15, Hard 0.9, Nightmare 0.78); no recovery, no punch and no shove.
+
+**Now.** Debug > Tunables, Combat > Armed Grunts - Melee by Difficulty: two rows a difficulty, one set for every attack.
+
+| | Easy | Normal | Hard | Nightmare |
+|---|---|---|---|---|
+| Wind-Up and Pause (`vr_agrunt_tell_skill_*`) | 1.15 | 1 | 0.85 | 0.7 |
+| Recovery (`vr_agrunt_tell_skill_recover_*`) | 1.15 | 1 | 0.85 | 0.7 |
+
+- Scaled: every act timed by VR_AGP_Times on the armed humanoids' layer, whatever the kind (grunts, enforcers, knights,
+  death knights, AD's and Quoth's): swings and pole thrusts, the chainsaw (its revving up and its way back), the bayonet
+  thrust (its draw and its way back), the punches, the shove. Never the strike, the follow-through or the chainsaw's cut.
+- Not scaled: the death knight's fireball cast (no melee); the gun's butt and the id monsters' own melee (10 Hz model
+  frames with no phases: "meleeunarmed").
+- Code: `meleetell::skillWindup`, `skillRecover`, `skillTimes`; swingTimes, punchTimes and shoveTimes call them, the
+  chainsaw's and the bayonet's branches of VR_AGP_Times (and agTimes) too. A puncher's and a bayonet's step in is divided
+  by the wind-up's scale, so they come as far. On Normal every time is the one before, bit for bit (the scale is 1).
+- Tunables: a release build freezes them; tune in a development build.
+
+**The tell** (s, the shipped multipliers, a diagonal swing; `vr_meleetell_selftest` prints it as `meleetell_tell:`):
+the wind-up with its pause, and the time from the attack's start to its blow.
+
+| | Easy | Normal | Hard | Nightmare |
+|---|---|---|---|---|
+| sword | 0.34, blow 0.50 | 0.29, 0.46 | 0.25, 0.41 | 0.21, 0.37 |
+| axe | 0.39, 0.53 | 0.34, 0.48 | 0.29, 0.43 | 0.24, 0.38 |
+| hammer, mace | 0.42, 0.65 | 0.36, 0.60 | 0.31, 0.54 | 0.25, 0.49 |
+| jab | 0.22, 0.30 | 0.19, 0.27 | 0.16, 0.24 | 0.13, 0.21 |
+| cross | 0.32, 0.41 | 0.28, 0.37 | 0.24, 0.33 | 0.20, 0.28 |
+| hook, uppercut | 0.38, 0.48 | 0.33, 0.43 | 0.28, 0.38 | 0.23, 0.33 |
+| shove | 0.49, 0.61 | 0.42, 0.54 | 0.36, 0.48 | 0.30, 0.42 |
+
+**What reads these times.** The parry's window (vr_dirparry: from the wind-up's end to the strike's end), Show Melee
+Arcs, the blow, the planted feet, the Pose Keys and the Rig Studio's timeline all ask VR_AGP_Times or agTimes, so they
+follow. Combos (a punch's follow-up, the other hand's) start when the act ends, so they come sooner with the recovery.
+The whoosh starts with the act; no sound is timed to the blow. The server times and poses the humanoid and sends the
+pose, so every player sees what hits. Cadence, a knight at you for 20 s (start to start): 1.05 s Normal and Easy, 0.90 s
+Hard and Nightmare (an act ends on its think's tenth of a second, so it steps by 0.1 s).
+
+**Open: an elite's quicker melee is half there (older than this task, not changed).** An elite's Melee Speed
+(`vr_elite_melee` 1.35; 15% of the map's armed humanoids on Hard and Nightmare) speeds the game's times, but the
+engine's pose and blow ignore any speed over 1 (`agSpeed` in vr_builtins_agpose.inc; VR_AGP_Speed takes up to 3). So an
+elite swings at the ordinary pace and its act ends as the strike does: no recovery, the blade snaps back to the guard,
+and its parry window shuts up to 0.05 s before the blow (a parry at the blow itself still counts). Nightmare, a knight: its
+acts 0.49-0.69 s as an elite, 0.69-0.89 s if not. Making `agSpeed` the same as VR_AGP_Speed is the fix, but it also
+makes an elite's strike 1.35x quicker (a Nightmare sword's blow at 0.27 s), which he asked not to change: his call.
+
+**Running with the sword pointed forward: it is the Ready pose, not the Run pose.** Not changed (he will pose it). An
+armed humanoid with an enemy is in its Ready pose, running or standing; a melee weapon's Run pose weighs (1 - ready), so
+it shows only when it runs with no enemy. Measured (a sword grunt running at you from 700 units, the blade's angle up
+from level): 9 deg as shipped, 9 deg with the Run key turned 80 deg up, 87 deg with the Ready key's turn raised by 80.
+So Pose Studio > One-Handed Melee > Ready turns the running sword up, and the standing guard before a swing with it.
+A running-only change needs code: the Run pose given weight over Ready while it runs (a small change, if he wants it).
+
+**Tests.** vr_meleetell_selftest 153/0 (new: every attack on each difficulty: the wind-up and the recovery by their
+scales, the strike and the follow-through the same bit for bit, the step as far in all). meleetell_test.sh 4/0.
+vr_unarmedtell_test on Easy 59/0 and Nightmare 111/0. agrunt 60 (parry) 6/0 on each difficulty. agrunt 78 (the directional
+parry) 47/1 on Normal and Hard (the known upright-sword case), 46/2 on Easy and 44/4 on Nightmare, where its poses are
+timed for Normal's swing: the same counts with the old values. An overhead into a sword held across it is parried on
+Nightmare too. agrunt 84 (shove) 15/5: its length's bound (0.65 s) is older than the unarmed multipliers' tuning (0.84 s
+on Normal); its landing and push pass. agrunt 21 (a flake) and 238 fail as before ("meleeunarmed"). tunables_test passes;
+vr_rigstudio_test_swing 10/0 (its Strike check took the tuned multiplier for 1: fixed); vr_menu_path_check 0 missing;
+relcheck passed.

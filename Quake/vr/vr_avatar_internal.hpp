@@ -93,7 +93,8 @@ struct Body
     float floorZ{0.f};
     // The floor the feet stand on (the legs' targets): floorZ, but a flat-screen body's own box's floor (flatfeet: the
     // local one's floorZ rides the view's bob and a step's easing with the drawn body, the feet stay on the floor).
-    float     footFloorZ{0.f};
+    float footFloorZ{0.f};
+    float groundDrop{0.f}; // the trunk's ride down with the ground as posed (solveTorso's groundDrop: 0 hung from a headset)
     glm::vec3 fwd{FWD};
     glm::vec3 left{0.f, 1.f, 0.f};
     float     crouchPose{0.f}; // the crouched pose's share (crouchPoseWeight; solveArm's shoulders and elbows)
@@ -506,6 +507,9 @@ void initFeelTest();
 // bodysink: vr_body_plank_test's frame (vr_avatar_planktest.cpp), from pose() on the local body; its command.
 void plankTestFrame(const Body& b);
 void initPlankTest();
+// vrbody: vr_body_stairs_test's frame (vr_avatar_stairstest.cpp), from pose() on the local body; its command.
+void stairsTestFrame(const Body& b, const hands::State& s, const HandPose handPoses[2]);
+void initStairsTest();
 
 // The legs', climbing's and the pitch's state of one body, carried from frame to frame (the globals above are the body
 // being posed): swapMotion (vr_avatar_legs.cpp) exchanges them with another body's (poseOther).
