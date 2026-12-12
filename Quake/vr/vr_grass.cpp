@@ -3073,6 +3073,10 @@ void updateFrameUbo()
                 {
                     continue;
                 }
+                if (e > cl_entities && e <= cl_entities + cl.maxclients)
+                {
+                    continue; // (a player: his feet, in the players' pass below)
+                }
                 const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
                 // (its speed between its last two updates: the same all the way between them; from the lerped origin it
                 // grew from 0 after each update, turning the push 10 times a second)
@@ -3113,6 +3117,31 @@ void updateFrameUbo()
                     continue;
                 }
                 splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
+            }
+        }
+
+        // The other players (a splitscreen seat's, a client's): each one's feet as yours, by his entity in the last
+        // message. (grassvr: a player drawn as an avatar is not among the visible entities, only his client-made parts
+        // were: they bent the grass at their own heights, and his shoulder joins' box took the crush under him as
+        // under you. vr_grass_bodies_test's other player.)
+        {
+            const float msgDt     = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+            const float playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
+            for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
+            {
+                const entity_t& e = cl_entities[p];
+                if (p == cl.viewentity || e.msgtime != cl.mtime[0] || (!e.model && !mpavatar::of(p)))
+                {
+                    continue;
+                }
+                const glm::vec3 feet{e.origin[0], e.origin[1], e.origin[2] - 24.f};
+                if (!wanted(feet, za::max(playerRad, PLAYER_FOOTPRINT)))
+                {
+                    continue;
+                }
+                const glm::vec2 v{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
+                                  (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
+                splatWalker(feet, v, e.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
             }
         }
 

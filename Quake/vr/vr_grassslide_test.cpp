@@ -4,9 +4,11 @@
 #include "vr_grassslide_test.hpp"
 
 #include "vr_grass.hpp"
+#include "vr_box3d.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_progs.hpp"
+#include "vr_server.hpp"
 #include "vr_slide.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
@@ -14,13 +16,18 @@
 #include "tunables/vr_tunables_grass.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
@@ -485,10 +492,466 @@ void watchFrame()
     }
 }
 
+// ---------------------------------------------------------------------------------------------------------------------
+// vr_grass_bodies_test [map] (grassvr, 2026-12-12; Debug > Grass): in a game you host, what bends the grass besides you
+// still does, each one held against the last frame's bend map (shapes at its bottom) and the blade drawn under it: a
+// monster standing on the grass, a prop resting on it, the prop thrown (where it came down), the monster killed (its
+// ragdoll's limbs, or its corpse), a second monster gibbed (a gib lying on it), and another player standing on it when
+// the game has one (a splitscreen seat, a client). Only the entities the client makes to draw a part of a body are
+// left out of the bend map (vr_grass.cpp, the entities' pass): this is the other side of that.
+namespace bodies
+{
+
+constexpr const char* NAME = "vr_grass_bodies_test";
+constexpr float       BENT = 20.f; // degrees from upright: a blade under a body
+constexpr float       FEET = 24.f; // a player's feet under his origin
+// A monster or a player (the entities' pass) is splatted at its model's box bottom, not its feet: the grunt's is 40
+// units under them (within the blades' reach of 60: they are crushed all the same; as before grassvr).
+constexpr float MODEL_BOX = 72.f;
+
+enum class Step : za::U8
+{
+    Off,
+    Load,
+    Place,
+    Settle,
+    Thrown,
+    Ragdoll,
+    GibSpawn,
+    Gibs,
+};
+
+struct Bodies
+{
+    Step           step{Step::Off};
+    za::String     map;
+    int            frames{0};
+    testkit::Tally tally;
+    glm::vec3      spot{0.f};
+    int            grunt{0}; // edict numbers
+    int            crate{0};
+    int            other{0};
+    int            second{0};
+    int            still{0};
+    glm::vec3      crateFrom{0.f};
+    glm::vec3      gruntAt{0.f};
+    glm::vec3      secondAt{0.f};
+    glm::vec3      places[4]{}; // level grass round the spot: the grunt's, the crate's, the second grunt's, a player's
+    int            placeCount{0};
+    float          crateTop{0.f}; // the thrown crate's highest
+};
+
+// seat-shared: the test's state.
+Bodies bt;
+
+void check(const bool ok, const char* what)
+{
+    bt.tally.check(ok);
+    Con_Printf("%s: %s %s\n", NAME, ok ? "PASS" : "FAIL", what);
+}
+
+void finish()
+{
+    bt.tally.verdict(NAME);
+    bt.step = Step::Off;
+}
+
+void next(const Step s)
+{
+    bt.step   = s;
+    bt.frames = 0;
+}
+
+[[nodiscard]] glm::vec3 originOf(const edict_t* e)
+{
+    return glm::vec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]};
+}
+
+[[nodiscard]] glm::vec3 bottomOf(const edict_t* e)
+{
+    return originOf(e) + glm::vec3{0.f, 0.f, e->v.mins[2]};
+}
+
+// The grassy floor under `p` (within 40 units under it).
+[[nodiscard]] bool turfAt(const glm::vec3& p, float& z)
+{
+    return grass::turfBelow(p + glm::vec3{0.f, 0.f, 8.f}, 48.f, z);
+}
+
+// The most lean (degrees) of the blades drawn under a body's middle and 6 units each way of it.
+[[nodiscard]] float leanUnder(const glm::vec3& bottom, const float floorZ)
+{
+    constexpr glm::vec2 OFFS[] = {{0.f, 0.f}, {6.f, 0.f}, {-6.f, 0.f}, {0.f, 6.f}, {0.f, -6.f}};
+    float               most   = 0.f;
+    for (const glm::vec2& o : OFFS)
+    {
+        most = za::max(most, grass::bladeLean(glm::vec3{bottom.x + o.x, bottom.y + o.y, floorZ}));
+    }
+    return most;
+}
+
+// Blades on a level floor at `p` and 16 units each way of it, at the spot's height.
+[[nodiscard]] bool levelGrass(const glm::vec3& p, const float floorZ)
+{
+    constexpr glm::vec2 OFFS[] = {{0.f, 0.f}, {16.f, 0.f}, {-16.f, 0.f}, {0.f, 16.f}, {0.f, -16.f}};
+    for (const glm::vec2& o : OFFS)
+    {
+        float           z = 0.f;
+        const glm::vec3 q{p.x + o.x, p.y + o.y, floorZ};
+        if (!turfAt(q, z) || za::fabs(z - floorZ) > 1.f || grass::densityAt(glm::vec3{q.x, q.y, z + 1.f}, 8.f) <= 0.f)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Up to four such places round the spot, 72 units or more from each other and 64 or more from you.
+void findPlaces()
+{
+    bt.placeCount = 0;
+    for (float r = 72.f; r <= 200.f && bt.placeCount < 4; r += 16.f)
+    {
+        for (int a = 0; a < 16 && bt.placeCount < 4; ++a)
+        {
+            const float     ang = static_cast<float>(a) * 0.3926991f;
+            const glm::vec3 p{bt.spot.x + za::cos(ang) * r, bt.spot.y + za::sin(ang) * r, bt.spot.z};
+            bool            apart = levelGrass(p, bt.spot.z);
+            for (int i = 0; i < bt.placeCount && apart; ++i)
+            {
+                apart = glm::length(glm::vec2{p} - glm::vec2{bt.places[i]}) >= 72.f;
+            }
+            if (apart)
+            {
+                bt.places[bt.placeCount++] = p;
+            }
+        }
+    }
+}
+
+// vr_physics_spawn's line for `classname` at a place: its distance ahead of the player and to his left.
+void spawnAt(const char* classname, const edict_t* pl, const glm::vec3& at)
+{
+    const float     yaw = glm::radians(pl->v.angles[1]);
+    const glm::vec2 fwd{za::cos(yaw), za::sin(yaw)};
+    const glm::vec2 right{za::sin(yaw), -za::cos(yaw)};
+    const glm::vec2 d = glm::vec2{at} - glm::vec2{originOf(pl)};
+    Cbuf_AddText(va("vr_physics_spawn %s %.1f %.1f\n", classname, glm::dot(d, fwd), -glm::dot(d, right)));
+}
+
+// The edict of `classname` nearest `to` (`alive`: with health left), not `except`; nullptr: none.
+[[nodiscard]] edict_t* nearestOf(const char* classname, const glm::vec3& to, const bool alive, const edict_t* except = nullptr)
+{
+    edict_t* best  = nullptr;
+    float    bestD = 1e30f;
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        if (e == except || ZA_STRCMP(PR_GetString(e->v.classname), classname) != 0 || (alive && e->v.health <= 0.f))
+        {
+            return;
+        }
+        const float d = glm::length(originOf(e) - to);
+        if (d < bestD)
+        {
+            bestD = d;
+            best  = e;
+        }
+    });
+    return best;
+}
+
+// QC's T_Damage on `e` from the world (as vr_hurt's on a player).
+void damage(edict_t* e, const float amount)
+{
+    const func_t fn = progs::findFunction("T_Damage");
+    if (!fn)
+    {
+        return;
+    }
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+    G_INT(OFS_PARM1)       = EDICT_TO_PROG(qcvm->edicts);
+    G_INT(OFS_PARM2)       = EDICT_TO_PROG(qcvm->edicts);
+    G_FLOAT(OFS_PARM3)     = amount;
+    server::commandBroadcastBegin();
+    PR_ExecuteProgram(fn);
+    server::commandBroadcastEnd();
+}
+
+// A body on the grass: shapes at its bottom in the last frame's bend map, and the blade drawn under it bent.
+void checkBody(const char* what, const glm::vec3& bottom, const float zReach = 24.f)
+{
+    float       z      = bottom.z;
+    const bool  turf   = turfAt(bottom, z);
+    const int   shapes = bendmap::shapesAt(glm::vec3{bottom.x, bottom.y, z}, zReach);
+    const float lean   = turf ? leanUnder(bottom, z) : 0.f;
+    const bool  ok     = turf && shapes > 0 && lean > BENT;
+    check(ok,
+          va("%s (%.0f %.0f %.0f%s): %d shapes in the bend map there, the blade under it %.0f degrees from upright",
+             what,
+             bottom.x,
+             bottom.y,
+             bottom.z,
+             turf ? "" : ", NOT over grass",
+             shapes,
+             lean));
+    if (!ok)
+    {
+        grass::bendInfoAt("vr_grass_bodies_test: (why)", glm::vec3{bottom.x, bottom.y, z});
+    }
+}
+
+void frame()
+{
+    if (bt.step == Step::Off)
+    {
+        return;
+    }
+    if (++bt.frames > 4000)
+    {
+        check(false, va("timed out in step %d", static_cast<int>(bt.step)));
+        finish();
+        return;
+    }
+    if (cls.signon != SIGNONS || !cl.worldmodel || !sv.active || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        return;
+    }
+    progs::ServerVm vm;
+    edict_t*        pl = progs::localPlayer();
+    if (!pl)
+    {
+        return;
+    }
+    switch (bt.step)
+    {
+        case Step::Load:
+        {
+            if (bt.frames < 8 || !ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", bt.map.cStr())) || !grass::landSpot(bt.spot))
+            {
+                return;
+            }
+            Cbuf_AddText(va("god\nnotarget\nsetpos %.1f %.1f %.1f\n", bt.spot.x, bt.spot.y, bt.spot.z + FEET + 1.f));
+            next(Step::Place);
+            return;
+        }
+        case Step::Place:
+        {
+            if (bt.frames < 24 || glm::length(glm::vec2{originOf(pl)} - glm::vec2{bt.spot}) > 8.f)
+            {
+                return;
+            }
+            findPlaces();
+            check(bt.placeCount >= 3, va("level grass round the spot for the bodies: %d places", bt.placeCount));
+            if (bt.placeCount < 3)
+            {
+                finish();
+                return;
+            }
+            spawnAt("monster_army", pl, bt.places[0]);
+            spawnAt("vr_crate", pl, bt.places[1]);
+            // Another player of this game (a splitscreen seat, a client), stood on the grass by you.
+            for (int i = 0; i < svs.maxclients && bt.other == 0 && bt.placeCount > 3; ++i)
+            {
+                edict_t* e = EDICT_NUM(i + 1);
+                if (!svs.clients[i].active || e == pl || e->free)
+                {
+                    continue;
+                }
+                e->v.origin[0]   = bt.places[3].x;
+                e->v.origin[1]   = bt.places[3].y;
+                e->v.origin[2]   = bt.places[3].z + FEET + 1.f;
+                e->v.velocity[0] = e->v.velocity[1] = e->v.velocity[2] = 0.f;
+                SV_LinkEdict(e, false);
+                bt.other = i + 1;
+            }
+            next(Step::Settle);
+            return;
+        }
+        case Step::Settle:
+        {
+            if (bt.frames < 90)
+            {
+                return;
+            }
+            edict_t* grunt = nearestOf("monster_army", bt.places[0], true);
+            edict_t* crate = nearestOf("vr_crate", bt.places[1], false);
+            check(grunt && crate, "a grunt and a crate spawned by you");
+            if (!grunt || !crate)
+            {
+                finish();
+                return;
+            }
+            bt.grunt = NUM_FOR_EDICT(grunt);
+            bt.crate = NUM_FOR_EDICT(crate);
+            checkBody("a monster standing on the grass", bottomOf(grunt), MODEL_BOX);
+            checkBody("a prop resting on the grass", bottomOf(crate));
+            if (bt.other != 0)
+            {
+                checkBody("another player standing on the grass", bottomOf(EDICT_NUM(bt.other)));
+            }
+            else
+            {
+                Con_Printf("%s: (not checked) another player on the grass: %s\n",
+                           NAME,
+                           bt.placeCount > 3 ? "this game has one player" : "no fourth place of level grass by the spot");
+            }
+            bt.crateFrom = originOf(crate);
+            bt.crateTop  = bt.crateFrom.z;
+            // (thrown up and a little towards you: it comes down on the grass between its place and yours)
+            const glm::vec2 home = glm::vec2{bt.spot} - glm::vec2{bt.crateFrom};
+            Cbuf_AddText(va("vr_physics_fling %d 60 %.0f 260\n", bt.crate, glm::degrees(za::atan2(home.y, home.x))));
+            next(Step::Thrown);
+            return;
+        }
+        case Step::Thrown:
+        {
+            edict_t* crate = EDICT_NUM(bt.crate);
+            const float speed = glm::length(glm::vec3{crate->v.velocity[0], crate->v.velocity[1], crate->v.velocity[2]});
+            bt.crateTop = za::max(bt.crateTop, crate->v.origin[2]);
+            bt.still    = bt.frames > 60 && speed < 2.f ? bt.still + 1 : 0;
+            if (bt.still < 30 && bt.frames < 700)
+            {
+                return;
+            }
+            const float moved = glm::length(originOf(crate) - bt.crateFrom);
+            check(bt.crateTop - bt.crateFrom.z > 16.f && moved > 8.f,
+                  va("the crate thrown: %.0f units up, it came down %.0f units away", bt.crateTop - bt.crateFrom.z, moved));
+            checkBody("a thrown prop where it came down", bottomOf(crate));
+            edict_t* grunt = EDICT_NUM(bt.grunt);
+            bt.gruntAt     = originOf(grunt);
+            damage(grunt, 45.f);
+            next(Step::Ragdoll);
+            return;
+        }
+        case Step::Ragdoll:
+        {
+            if (bt.frames < 150)
+            {
+                return;
+            }
+            // Its ragdoll's limbs (physics bodies), where there is one; else its corpse (the server's entity).
+            const glm::vec3 crateAt = originOf(EDICT_NUM(bt.crate));
+            int             limbs = 0, shapes = 0;
+            float           lean = 0.f;
+            box3d::forEachNearbyBody(bt.gruntAt,
+                                     56.f,
+                                     [&](const glm::vec3& pos, float, const glm::vec3&, float, float halfHeight)
+            {
+                const glm::vec3 bottom{pos.x, pos.y, pos.z - halfHeight};
+                float           z = 0.f;
+                if (glm::length(pos - crateAt) < 24.f || !turfAt(bottom, z))
+                {
+                    return;
+                }
+                ++limbs;
+                shapes += bendmap::shapesAt(glm::vec3{bottom.x, bottom.y, z}, 24.f);
+                lean = za::max(lean, leanUnder(bottom, z));
+            });
+            if (limbs > 0)
+            {
+                check(shapes > 0 && lean > BENT,
+                      va("the monster killed, its ragdoll on the grass: %d limb bodies over it, %d shapes in the bend map "
+                         "under them, the most bent blade %.0f degrees from upright",
+                         limbs,
+                         shapes,
+                         lean));
+            }
+            else
+            {
+                checkBody("the monster killed, its corpse on the grass (no ragdoll's bodies there)",
+                          bottomOf(EDICT_NUM(bt.grunt)));
+            }
+            spawnAt("monster_army", pl, bt.places[2]);
+            next(Step::GibSpawn);
+            return;
+        }
+        case Step::GibSpawn:
+        {
+            if (bt.frames < 40)
+            {
+                return;
+            }
+            edict_t* second = nearestOf("monster_army", bt.places[2], true, EDICT_NUM(bt.grunt));
+            check(second != nullptr, "a second grunt spawned by you");
+            if (!second)
+            {
+                finish();
+                return;
+            }
+            bt.second   = NUM_FOR_EDICT(second);
+            bt.secondAt = originOf(second);
+            damage(second, 500.f);
+            next(Step::Gibs);
+            return;
+        }
+        case Step::Gibs:
+        {
+            if (bt.frames < 200)
+            {
+                return;
+            }
+            // Its gibs come to rest: the server's entities with a gib's model (a gib, a head) lying on the grass.
+            int   gibs = 0, bent = 0;
+            float most = 0.f;
+            progs::forEachEdict(svs.maxclients + 1,
+                                [&](edict_t* e)
+            {
+                const char* m = PR_GetString(e->v.model);
+                float       z = 0.f;
+                if ((!ZA_STRSTR(m, "gib") && !ZA_STRSTR(m, "progs/h_")) ||
+                    glm::length(originOf(e) - bt.secondAt) > 400.f || !turfAt(bottomOf(e), z))
+                {
+                    return;
+                }
+                const glm::vec3 b    = bottomOf(e);
+                const float     lean = leanUnder(b, z);
+                ++gibs;
+                bent += bendmap::shapesAt(glm::vec3{b.x, b.y, z}, 24.f) > 0 && lean > 5.f ? 1 : 0;
+                most = za::max(most, lean);
+            });
+            check(gibs > 0 && bent > 0,
+                  va("a monster gibbed: %d of its %d gibs lying on the grass have a bend under them (the most bent blade %.0f "
+                     "degrees from upright)",
+                     bent,
+                     gibs,
+                     most));
+            finish();
+            return;
+        }
+        default:
+            return;
+    }
+}
+
+void cmd_f()
+{
+    if (bt.step != Step::Off)
+    {
+        Con_Printf("%s: already running\n", NAME);
+        return;
+    }
+    bt     = Bodies{};
+    bt.map = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "vrstart"};
+    next(Step::Load);
+    // (a game already on that map is kept: its other players, a splitscreen seat's, stay in it)
+    if (sv.active && cl.worldmodel && ZA_STRSTR(cl.worldmodel->name, va("/%s.bsp", bt.map.cStr())))
+    {
+        Cbuf_AddText("vr_grass 1\n");
+        return;
+    }
+    Cbuf_AddText(va("vr_grass 1\nmap %s\n", bt.map.cStr()));
+}
+
+} // namespace bodies
+
 } // namespace
 
 void frame()
 {
+    bodies::frame();
     watchFrame();
     if (test.phase == 0)
     {
@@ -648,8 +1111,9 @@ void frame()
 
 void init()
 {
-    Cmd_AddCommand(NAME, testCmd_f);   // vr_grass_slide_test [noslide]: Debug > Grass
-    Cmd_AddCommand(WATCH, watchCmd_f); // vr_grass_trail_watch [player] [old]: Debug > Grass
+    Cmd_AddCommand(NAME, testCmd_f);             // vr_grass_slide_test [noslide]: Debug > Grass
+    Cmd_AddCommand(WATCH, watchCmd_f);           // vr_grass_trail_watch [player] [old]: Debug > Grass
+    Cmd_AddCommand(bodies::NAME, bodies::cmd_f); // vr_grass_bodies_test [map]: Debug > Grass
 }
 
 } // namespace qvr::grass::slidetest

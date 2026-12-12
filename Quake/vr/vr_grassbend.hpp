@@ -91,5 +91,7 @@ void verify(int frames);
 
 // The last frame's shapes whose boxes cover `p`, a console line each (vr_grass_bend_info).
 void printShapesOver(const char* who, const glm::vec3& p);
+// How many of them have their bottom within `zReach` of `p` (vr_grass_bodies_test: a body's own splats).
+[[nodiscard]] int shapesAt(const glm::vec3& p, float zReach);
 
 } // namespace qvr::grass::bendmap

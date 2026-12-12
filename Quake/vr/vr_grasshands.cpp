@@ -43,6 +43,7 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
@@ -212,9 +213,13 @@ constexpr float testPlayerFeet = 24.f;
 
 struct GrassHandTest
 {
-    TestStep       step{TestStep::Off};
-    za::String     map;
-    int            frames{0};
+    double     wakeLeft{-1.0}; // cl.time as the sweeping hand's bend last reached the wake's blades
+    int        placedAt{0};   // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
+    int        walkAt{0};     // Place: the frame you were set walking (0: not yet)
+    bool       noWalk{false}; // walking, you are moved off this spot (a trigger there): the test stays in noclip
+    TestStep   step{TestStep::Off};
+    za::String map;
+    int        frames{0};
     testkit::Tally tally;
     glm::vec3      spot{0.f}; // the grassy floor's middle (grass::landSpot)
     float          floorZ{0.f};
@@ -333,15 +338,37 @@ void handTo(const char* hand, const glm::vec3& p)
         const glm::vec3 fwd = glm::normalize(
             glm::vec3{gates[g].normal.x, gates[g].normal.y, 0.f} + glm::vec3{1e-6f, 0.f, 0.f});
         const glm::vec3 side = glm::vec3{-fwd.y, fwd.x, 0.f};
-        for (float d = 112.f; d <= 400.f; d += 32.f)
+        for (float d = 112.f; d <= 560.f; d += 32.f)
         {
-            for (float l = -96.f; l <= 96.f; l += 48.f)
+            for (float l = -192.f; l <= 192.f; l += 32.f)
             {
                 const glm::vec3 p = gates[g].from + fwd * d + side * l;
-                float           z = 0.f, z1 = 0.f, z2 = 0.f;
-                if (!grass::turfBelow(p + glm::vec3{0.f, 0.f, 16.f}, 160.f, z) ||
-                    !grass::turfBelow(glm::vec3{p.x, p.y + 36.f, z + 8.f}, 32.f, z1) ||
-                    !grass::turfBelow(glm::vec3{p.x - 30.f, p.y - 10.f, z + 8.f}, 32.f, z2))
+                float           z = 0.f;
+                if (!grass::turfBelow(p + glm::vec3{0.f, 0.f, 16.f}, 160.f, z))
+                {
+                    continue;
+                }
+                // (blades, not only a grassy texture, under you and under each of the hands' places, on one level
+                // floor: the first choice took a bare patch a step under the hands' turf, where nothing can bend)
+                constexpr glm::vec2 PLACES[] =
+                    {{0.f, 0.f},
+                     {-24.f, 36.f},
+                     {24.f, 36.f},
+                     {40.f, 36.f},
+                     {-40.f, 36.f},
+                     {-24.f, 64.f},
+                     {24.f, 64.f},
+                     {0.f, 88.f},
+                     {-30.f, -10.f}};
+                bool level = true;
+                for (const glm::vec2& o : PLACES)
+                {
+                    float           zo = 0.f;
+                    const glm::vec3 q{p.x + o.x, p.y + o.y, z + 8.f};
+                    level = level && grass::turfBelow(q, 32.f, zo) && za::fabs(zo - z) < 1.f &&
+                            grass::densityAt(glm::vec3{q.x, q.y, zo + 1.f}, 8.f) > 0.f;
+                }
+                if (!level)
                 {
                     continue;
                 }
@@ -360,7 +387,7 @@ void handTo(const char* hand, const glm::vec3& p)
 
 // You thrown straight up as a jump throws you (270 units/s: 45 units up), walking (the test's setpos left noclip on,
 // where +jump only drifts up).
-void launchPlayer()
+void launchPlayer(const float up = 270.f)
 {
     progs::ServerVm vm;
     edict_t*        pl = sv.active ? progs::localPlayer() : nullptr;
@@ -368,8 +395,12 @@ void launchPlayer()
     {
         return;
     }
-    pl->v.movetype    = MOVETYPE_WALK;
-    pl->v.velocity[2] = 270.f;
+    pl->v.movetype = MOVETYPE_WALK;
+    if (up <= 0.f)
+    {
+        return; // (walking only: you come down on the floor and stand on it)
+    }
+    pl->v.velocity[2] = up;
     pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
 }
 
@@ -400,8 +431,20 @@ void checkSweep()
              "%.2f the other)",
              l.push.y,
              r.push.y));
-    check(glm::length(w.push) > 0.05f && w.age > 0.15f,
-          va("its wake: the blades it passed %.2f s ago still bent (%.2f) and springing back", w.age, glm::length(w.push)));
+    // The wake is the hand's own past: its blades were last written while the hand's bend still reached them, and
+    // are still bent. So the texel's age is held against the time since the hand left it (measured: wakeLeft), not
+    // against a figure of the 72 Hz frame grid (it was "over 0.15 s": the sweep is 48 frames, 0.67 s at fixed frames,
+    // but under 0.2 s at real-time pacing, where the wake read 0.14 s and failed with the grass right). What it
+    // protects: a texel something else rewrites every frame has no wake (age near 0 whatever the time since: the
+    // shoulder joins' crush, grassvr), and one written long before the hand came is not the hand's. The margins: a
+    // quarter of the time and two 72 Hz frames early (the last frames' weak edge of the bend may not be taken over
+    // the stronger one already there), 0.1 s late (the hand's radius crossed at its 108 u/s: 0.05 s, and a frame).
+    const float since = test.wakeLeft >= 0.0 ? static_cast<float>(cl.time - test.wakeLeft) : -1.f;
+    check(glm::length(w.push) > 0.05f && since > 0.f && w.age >= since * 0.75f - 0.03f && w.age <= since + 0.1f,
+          va("its wake: the blades the hand left %.2f s ago were last written %.2f s ago, still bent (%.2f) and springing back",
+             since,
+             w.age,
+             glm::length(w.push)));
     if (handPlaced("a hand moving in the blades crushes nothing", test.sweepLow, 8.5f, 64.f))
         check(l.crush < 0.05f && r.crush < 0.05f,
               va("a hand moving in the blades crushes nothing (%.2f)", za::max(l.crush, r.crush)));
@@ -429,7 +472,17 @@ void testStep()
     }
     if (++test.frames > testGiveUp)
     {
-        check(false, "timed out");
+        const entity_t* pe = cl.viewentity > 0 && cl.viewentity < cl.num_entities ? &cl_entities[cl.viewentity] : nullptr;
+        check(false,
+              va("timed out in step %d: you at %.1f %.1f %.1f (%s the ground), the spot %.1f %.1f %.1f",
+                 static_cast<int>(test.step),
+                 pe ? pe->origin[0] : 0.f,
+                 pe ? pe->origin[1] : 0.f,
+                 pe ? pe->origin[2] : 0.f,
+                 cl.onground ? "on" : "off",
+                 test.spot.x,
+                 test.spot.y,
+                 test.spot.z));
         finish();
         return;
     }
@@ -486,13 +539,39 @@ void testStep()
         {
             test.gateViews     = za::max(test.gateViews, portals::viewCount(0));
             const entity_t* pe = ready ? &cl_entities[cl.viewentity] : nullptr; // (gemrev low: checked first)
-            if (!pe || glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) > 4.f ||
-                !cl.onground || test.frames < 16)
+            const bool onSpot = pe && glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) <= 4.f;
+            if (test.frames == 2)
             {
-                if (test.frames == 2)
-                {
-                    handTo("off", sweepAt(0.f));
-                }
+                handTo("off", sweepAt(0.f));
+            }
+            if (onSpot && test.placedAt == 0)
+            {
+                test.placedAt = test.frames;
+            }
+            // You really stand on the spot: walking, once the server's setpos has put you there (it left noclip on,
+            // hanging you a unit over the floor, touching nothing). A spot that moves a walking player off it (e1m3's
+            // sample lies in a trigger that carries you 330 units away) is stood on in noclip as before, its jump
+            // not checked.
+            if (onSpot && !test.noWalk && test.walkAt == 0 && test.frames >= test.placedAt + 2)
+            {
+                launchPlayer(0.f);
+                test.walkAt = test.frames;
+            }
+            if (!onSpot && test.walkAt != 0 && !test.noWalk && test.frames > test.walkAt + 40)
+            {
+                Con_Printf(
+                    "vr_grass_hand_test: (note) walking, you are moved off this spot (to %.0f %.0f %.0f): the test "
+                    "stands on it in noclip, its jump not checked\n",
+                    pe ? pe->origin[0] : 0.f,
+                    pe ? pe->origin[1] : 0.f,
+                    pe ? pe->origin[2] : 0.f);
+                test.noWalk   = true;
+                test.placedAt = 0;
+                Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", test.spot.x, test.spot.y, test.spot.z + testPlayerFeet + 1.f));
+                return;
+            }
+            if (!onSpot || !cl.onground || test.frames < test.placedAt + 40 || (test.walkAt == 0 && !test.noWalk))
+            {
                 return;
             }
             float      z     = 0.f;
@@ -531,6 +610,11 @@ void testStep()
                 {
                     const glm::vec3 at = st.hand[0].pts[0].at;
                     test.sweepLow      = za::min(test.sweepLow, at.z - floorAt(at));
+                    if (glm::length(glm::vec2{at} - glm::vec2{sweepAt(0.25f)}) <=
+                        za::clamp(vr_grass_hand_radius.value, 0.f, 48.f))
+                    {
+                        test.wakeLeft = cl.time;
+                    }
                 }
                 return;
             }
@@ -646,6 +730,14 @@ void testStep()
             // are not benders: one whose model's box reached far under you crushed them as you rose, grassvr).
             if (test.frames < 6)
             {
+                return;
+            }
+            if (test.noWalk)
+            {
+                Con_Printf(
+                    "vr_grass_hand_test: (not checked) a jump on the grass: this spot moves a walking player off it\n");
+                test.step   = TestStep::Shot;
+                test.frames = 0;
                 return;
             }
             if (test.frames == 6)

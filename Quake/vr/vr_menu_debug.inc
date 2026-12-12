@@ -660,6 +660,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_walkaway [speed]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
                   "you walk straight away from it: the blade's angle against your distance, printed every frame till "
                   "past the bend map's fade (its crush holds to about 810 units, gone by about 1020)."),
+        command("Grass: Bodies Test", "vr_grass_bodies_test")
+            .help("vr_grass_bodies_test [map]: loads vrstart in a game you host and checks that what bends the grass besides "
+                  "you still does: a grunt standing on it, a crate resting on it and thrown, the grunt's ragdoll, a second "
+                  "grunt's gibs, and another player when the game has one. Its verdict in the console."),
         command("Grass: Slide Test", "vr_grass_slide_test")
             .help("vr_grass_slide_test [noslide]: flatscreen play on a grassy map: from the grass sample you run "
                   "along the longest grassy lane and slide; the bend map along your path is counted (crushed on its line "

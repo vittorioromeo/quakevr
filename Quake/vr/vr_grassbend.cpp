@@ -1119,6 +1119,21 @@ void printShapesOver(const char* who, const glm::vec3& p)
     }
 }
 
+int shapesAt(const glm::vec3& p, const float zReach)
+{
+    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
+    int       n  = 0;
+    for (const Shape& s : map.lastShapes)
+    {
+        n += !s.ring && cx >= s.box.x && cx <= s.box.z && cy >= s.box.y && cy <= s.box.w &&
+                     za::fabs(s.circle.bottom.z - p.z) <= zReach
+                 ? 1
+                 : 0;
+    }
+    return n;
+}
+
 Texel read(const glm::vec3& p, const float spring)
 {
     Texel     t;
