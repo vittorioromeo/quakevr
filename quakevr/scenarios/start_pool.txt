@@ -1,0 +1,8 @@
+# start_pool: vrmantle (ROUND28): the start map's pool, at its low west bank (level with the water).
+title The start map's pool: climb out at its low bank
+map start
+start 1250 1728 128 0
+god
+notarget
+give "Shotgun" main
+hint Headset: step into the pool ahead, turn round and swim back to this bank: nothing lifts you out by itself. Grip its edge with the empty hand and pull, or push the shotgun down on it, to climb out. Strokes down with both hands push you up.

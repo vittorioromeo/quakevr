@@ -1,0 +1,7 @@
+# start_stairs: vrbody (ROUND28): the stairs of his note start_2026-12-12_17-11-15, his spot on a step's edge.
+title The start map's stairs: stand with a foot on a step and the other over the one below
+map start
+start 543 484 24 115
+god
+notarget
+hint Stop with one foot on a step and the other over the step below, look down and turn: the body stays under your head. Flat screen: stop at a step's edge, then look in third person too: the body stands on the step.

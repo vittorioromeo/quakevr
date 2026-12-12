@@ -6969,3 +6969,27 @@ After the coordinator's list on 053c2d8d52. The first pass is the section "vrman
   36/0, climbmomentum 8/0, flush_mantle 2/0, the pools' sweep 25/0, `predictclimb` 29/1 (the hang's rise, above),
   `--part poolsweep` 30/0, `--part pushgrip` 18/0, the tutorial's playtest 52 of 53, worldui_panels 33/0, the menu
   paths current and 0 missing, relcheck passed.
+
+## cltidy: the checklist made short enough to walk through (branch agent/cltidy, 2026-12-12)
+
+His words: "Once you're done, please tidy up, reorganize, and simplify the checklist."
+
+- **190 lines became 110**, 173 characters on average (238 before). 172 old lines live on, merged or shortened; 18 went
+  with no line of their own: 2 he had passed, 13 a named test covers (by what each test says it checks; not
+  run again here), 3 nothing to judge by eye (two developer printouts, "loads slightly faster"). Each old line and what became of it: archive/CHECKLIST_DROPPED_1212.md.
+  checklist_ticks.txt is untouched, and no ticked line was reworded.
+- **Sections** (16 to 11, sub-headings 62 to 14, `[New: not yet sorted]` empty included): Start here: your last voice notes (in the headset,
+  his two reminders first; then at the desk); flat-screen 1 Setup and the main menu, 2 Weapons and destruction,
+  3 Multiplayer on one PC, 4 Multiplayer with a second machine; VR 5 Moving and fighting, 6 Multiplayer, 7 You in the
+  headset, a friend at the desk, 8 Pose Studio and the wave editor, 9 Quest on its own.
+- **The file's header** is what a line writer needs; the history of the sorts is in git and CHECKLIST_REORG.md.
+  `checklist_tests_check.py` allows the unnumbered `[Start here...]`, which holds both sessions' lines, each under its
+  "# Session:" line.
+- **Test buttons that did nothing:** 30 lines named scenes that did not exist (e1m1, start, vrmantle ...), 2 none, and 13
+  `vrstart`, which loads the start map and not the hub. Now nine new scenes, started and (all but the last) looked at: start_stairs, start_pool,
+  hub_grass, hub_grass_blast, hub_torch, web_burn_e1m2, mantle_room, ramps, sway_holsters. raggrab_limbs did not start
+  either: its "Hell Knight" is the toolgun's "Death Knight".
+- **Folds:** checklist_sections.txt kept the fold of every section there ever was. The game now writes only the listed
+  sections' (the old names go at the next fold or unfold).
+- **Tests:** checklist_tests_check 576/0 (before: 895/12), checklist_fold_check 40/0, every menu path in the lines found in
+  menu_paths.txt, the nine scenes and raggrab_limbs start with nothing lost. Pictures: review/cltidy/.

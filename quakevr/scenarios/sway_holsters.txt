@@ -1,0 +1,10 @@
+# sway_holsters: vrbody part 2 (ROUND28): guns in both hip holsters' reach and ammo in the pouch, room to run.
+title Run and strafe while you grab from the holsters and the pouch
+map vrtesthall
+god
+notarget
+give "Shotgun" main
+give "Nailgun" off
+cmd give s 50
+cmd give n 100
+hint Put the guns in your hip holsters, then run, strafe and turn while you draw them and take ammo from the pouch. Options > Player Appearance > Motion tunes the sway.

@@ -1,0 +1,7 @@
+# ramps: vrbody (ROUND28): vrragtriggers' ramps of 12, 20, 30 and 40 degrees, the player before the 30 degree one.
+title Ramps of 12, 20, 30 and 40 degrees to walk on
+map vrragtriggers
+start 1044 60 24 90
+god
+notarget
+hint Walk up and down the ramps and stand on them, looking down at your body and feet; there are stairs in the hall too.
