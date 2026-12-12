@@ -5660,3 +5660,108 @@ traces: `review/mixstall/`.
   app's log rotation differs. prox_close at each session's start, automation_disable at each end, the lock released,
   asleep in Home, the boundary untouched. Parked: `/data/local/tmp/mixstall_parked2`; PC: `F:/QVR-Work/mixstall`
   (P.apk, R.apk, backup2, data_backup2).
+
+## mixworkers: 5 pool workers beside the mix's own thread measured on the Quest -- 2 workers stay (branch agent/mixworkers, 2026-12-12)
+
+Headset A/B only; no code changed. Scripts and logs' tables: `review/mixworkers/`.
+
+- **The question.** mixstall's first pass blamed the pool's 5 workers on the Quest's 3 CPUs for the blast's stall, but
+  only with the mix on the pool. With the mix on its own thread (nice -16), does going back to 5 workers (nice -4)
+  bring the hole sooner at no cost?
+- **How.** One release APK of e54fb7e0d7 (next with grassblast in: the first Quest numbers of it), three scenes:
+  T2 = as it is (fitCpus: 2 workers), T5 = `vr_jobs_threads 5` (5 workers from the start, fitCpus not acting), T3 =
+  `vr_jobs_threads 3`. 6 launches each, interleaved over two sessions (T2 T5 T3 T3 T5 T2 T2 T5 T3, then T3 T5 T2 T2 T5
+  T3 T3 T5 T2). Each launch: vrstart's first grenade (the session's first crater), vrstart's first rocket, vrstart's
+  first grenade again on the map loaded again (the first-use check), e1m1's first grenade, then 360 frames of
+  ordinary play (walking, no carve) on e1m1 and on vrstart. Median / max over the 6 launches of each launch's worst, ms:
+
+  | block | measure | T2: 2 workers | T5: 5 workers | T3: 3 workers |
+  |---|---|---|---|---|
+  | vrstart, first grenade | worst join | 0.02 / 0.12 | 0.01 / 0.03 | 0.01 / 0.97 |
+  | | worst mix | 4.17 / 6.27 | 3.87 / 6.73 | 5.33 / 6.21 |
+  | | `sound` max | 0.84 / 0.97 | 0.77 / 0.92 | 0.72 / 1.01 |
+  | | hole after | 432 / 486 | 435 / 465 | 444 / 500 |
+  | | frame period worst | 28.98 / 34.42 | 31.03 / 41.60 | 28.47 / 35.15 |
+  | | main-thread frame CPU worst | 21.41 / 25.91 | 23.28 / 38.93 | 20.12 / 25.91 |
+  | vrstart, first rocket | worst join | 0.06 / 0.13 | 0.01 / 0.03 | 0.01 / 0.28 |
+  | | worst mix | 2.65 / 4.26 | 3.48 / 7.74 | 3.38 / 3.77 |
+  | | `sound` max | 0.43 / 0.72 | 0.40 / 0.45 | 0.40 / 0.66 |
+  | | hole after | 223 / 229 | 218 / 236 | 211 / 233 |
+  | | frame period worst | 24.68 / 28.79 | 27.89 / 37.27 | 27.59 / 29.78 |
+  | | main-thread frame CPU worst | 12.13 / 12.42 | 12.47 / 14.63 | 12.18 / 12.73 |
+  | vrstart, first grenade again | worst join | 0.01 / 0.03 | 0.03 / 0.61 | 0.02 / 0.03 |
+  | | worst mix | 3.99 / 5.77 | 3.79 / 5.79 | 3.67 / 7.65 |
+  | | `sound` max | 0.79 / 0.87 | 0.76 / 1.00 | 0.71 / 0.95 |
+  | | hole after | 438 / 477 | 422 / 469 | 379 / 446 |
+  | | frame period worst | 26.86 / 32.86 | 27.95 / 34.00 | 27.78 / 30.44 |
+  | | main-thread frame CPU worst | 19.07 / 21.88 | 18.93 / 23.77 | 19.84 / 21.91 |
+  | e1m1, first grenade | worst join | 0.02 / 0.04 | 0.01 / 2.38 | 0.01 / 0.08 |
+  | | worst mix | 2.40 / 2.78 | 2.56 / 5.75 | 2.38 / 2.88 |
+  | | `sound` max | 2.07 / 2.21 | 2.54 / 8.56 | 2.17 / 2.35 |
+  | | hole after | 123 / 144 | 117 / 141 | 122 / 134 |
+  | | frame period worst | 19.49 / 30.56 | 20.40 / 27.84 | 21.07 / 23.24 |
+  | | main-thread frame CPU worst | 10.04 / 11.51 | 11.45 / 12.86 | 9.73 / 10.35 |
+
+  Underruns: 0 in every block of all 18 launches.
+- **Ordinary play, no carve** (the profile's report over the 360 frames; median / max over the 6 launches):
+
+  | block | measure | T2 | T5 | T3 |
+  |---|---|---|---|---|
+  | e1m1 | ms between frames | 13.88 / 13.88 | 13.88 / 13.89 | 13.88 / 13.89 |
+  | | worst frame | 18.49 / 19.40 | 17.95 / 20.74 | 18.36 / 19.23 |
+  | | refreshes missed | 3 / 4 | 1 / 8 | 1 / 3 |
+  | | main thread's work a frame (frame - waiting) | 6.66 / 6.89 | 6.79 / 6.87 | 6.75 / 7.02 |
+  | | worst join | 0.02 / 0.06 | 0.06 / 0.34 | 0.02 / 0.07 |
+  | vrstart | ms between frames | 13.89 / 13.89 | 13.89 / 13.91 | 13.89 / 13.89 |
+  | | worst frame | 17.24 / 19.58 | 18.16 / 19.65 | 18.05 / 19.29 |
+  | | refreshes missed | 0 / 3 | 2 / 4 | 0 / 2 |
+  | | main thread's work a frame | 7.99 / 8.03 | 8.12 / 8.29 | 7.97 / 8.07 |
+  | | worst join | 0.01 / 0.07 | 0.06 / 2.33 | 0.04 / 1.10 |
+
+  No hitch (a frame over 1.5 budgets) in any play block of any variant.
+- **The rule, applied to T5.** Join under 1.5 ms median: yes (0.01-0.06), but with a tail the 2 workers do not have
+  (2.38 ms in an e1m1 blast, 2.33 ms in ordinary play; T2's largest of all 36 blocks: 0.13). Underruns 0: yes. The
+  hole sooner than T2 beyond the spread: **no** (435 / 218 / 422 / 117 against 432 / 223 / 438 / 123 ms: 3-16 ms apart
+  where one variant's own median and max are 6-54 ms apart). Frame period and CPU no worse beyond the spread: **no** (worst
+  frame period's median 31.0 against 29.0 and 27.9 against 24.7 ms on vrstart, its max 41.6 against 34.4 and 37.3
+  against 28.8; main-thread frame CPU's max 38.9 against 25.9 ms; e1m1's `sound` max 8.56 against 2.21). **T2 stays:
+  no code change.** So the 5 workers were not what brought the hole sooner in the earlier base numbers; the hole's
+  time is the same with 2, 3 or 5 workers on these 3 CPUs, and the extra workers only take time from the frame.
+- **T3** is not better either: hole 444 / 211 / 379 / 122 (sooner in one block of four, the repeat grenade, max 446
+  against 477), frame period 28.5 / 27.6 / 27.8 / 21.1 against 29.0 / 24.7 / 26.9 / 19.5, a join of 0.97 and 1.10 ms
+  once each.
+- **grassblast's warm frame on the Quest: no first-use wait at the first crater.** The session's first crater against
+  the same blast on the map loaded again, same launch (T2, 6 launches; T3 and T5 agree): the `carved world` row's
+  max 7.54 / 8.19 against 7.21 / 8.29 ms, `world` 1.22 against 1.11, the worst hitch in the block 29.0 against 26.9
+  ms, the worst frame period 28.98 against 26.86; no hitch line of a first crater names more than 8.1 ms of
+  `carved world` (the repeat's: 7.2). A cold first crater for comparison (TW, 2 launches: vr_geomod off at the load,
+  turned on in play): `carved world` 25.7-31.7 ms in one frame, a 48.6-50.7 ms frame, `sound` 16.6-17.9 ms, the hole
+  at 540-545 ms. That control switches off everything the load prepares with vr_geomod on, not the warm frame
+  alone, so it shows what a cold first crater costs, not the warm frame's share of it. (Turning vr_geomod on in play
+  is itself a 109-113 ms frame on the Quest, `box3d` 90-92 ms.)
+- **Against the pass before grassblast** (mixstall's R, 3 launches): T2's blast blocks are the same within the
+  spread (hole 432 / 223 / 123 against 484 / 233 / 121, frame period 29.0 / 24.7 / 19.5 against 28.9 / 25.9 / 18.8,
+  join 0.02 / 0.06 / 0.02 against 0.00 / 0.02 / 0.01). e1m1's `sound` max of about 2 ms is still there in every variant.
+- **Headset.** The Quest 3 only (serial 2G0YC1ZF7L01NQ, its model checked by every script; -s on every adb command
+  from the second session on, when the Quest Pro came into use for PC VR; before that it was the only device adb listed). Given back as it was: see the report.
+
+## unfocusedfps (posebake): the game window's frame rate when it isn't focused, a setting
+
+A streamer asked for it; his go 2026-12-12. `vr_window_unfocused_rate` (archived, 0): "Window Frame Rate When Not
+Focused", on Options > Display and Graphics (Desktop Screen, under Frame Rate Limit; Standard detail, both modes) and
+on Recording beside Window Frame Rate.
+
+- **0, Reduced** (default): as before. VR: 4 presents a second (`mirrorUnfocusedHz`, vr_main.cpp VR_SkipSwap; the
+  constant replaces the tunable `vr_mirror_unfocused_hz`). Flat: `SDL_Delay(16)` a frame (main_sdl.c).
+- **1, Same as When Focused**: VR: the focused rule (`vr_mirror_hz`). Flat: no sleep for a lost focus, only
+  host_maxfps. Kept in both: the sleep while paused and while minimized (flat), the blocked sound on a flat screen, the
+  menus' "not focused" warning.
+- No middle choice (30 fps): on a flat screen Reduced already runs at up to about 60 fps, so 30 would be slower than it,
+  and it would need a second frame limit there.
+- The risk the help text names: a driver's cap on background windows (NVIDIA's Background Application Max Frame Rate)
+  makes the present wait, which holds the headset's frames: then back to Reduced.
+- The warning "Game window not focused" is drawn with the menus (VR_MenuDrawStatus, M_Draw): never in plain play, but a
+  stream of the window shows it while a menu is open (in VR on the menu panel the mirror sees). Left as it is.
+- Test: `Misc/quakevr/unfocused_rate_test.sh` (real time, vr_debug_clock). VR with vr_mirror_hz 30: focused 28.5
+  presents a second, Reduced 4.0, Same 28.6, the headset's frames 3.4-3.6 ms in all. Flat at host_maxfps 250: 4.0 ms a
+  frame, 19.9, 4.0. The setting written to a config and read back.
