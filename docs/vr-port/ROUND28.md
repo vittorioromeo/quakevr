@@ -5426,3 +5426,24 @@ PC only (mock headset, ThinLTO). Scripts, the probes' patch and the logs: `revie
   blast's explosion (2 of 6 runs: a half-second frame at the first blast). The same warm frame would move it into the
   session's first load (+0.45 s there): not done. A triple's first hole waited 11.9 + 11.6 ms (pre-pass, shading)
   with no new program, shared-CPU runs only: not explained. `view effects` 5-9 ms at every blast.
+- **grassblast, the three gaps closed (2026-12-12, later; nothing in the code changed):**
+  - *The warm frame on the final build, under the probes* (applied locally, each program's first use printed):
+    vr_geomod 1 before the map: `world depth holes` is first used at frame 1 of vrstart's load (`world depth` at frame
+    2); the first crater has no first use and no pre-pass wait; e1m1 loaded after it in the same session: none at its
+    first crater either. vr_geomod 0 at the load and turned on in play: the first use is the frame it is turned on
+    (3.1-3.6 ms waited there), none at the first crater.
+  - *The waits depend on how busy the PC is.* These probe runs had the PC to themselves: the first use of `world`
+    waited 2.6 ms (434-470 ms in the earlier runs, made while other workers' games and builds ran), `world decal retro`
+    2.2 ms (was 450-508), `world depth holes` 3.1-3.6 (was 11.7-12.4). So the figures above are the busy PC's.
+  - *A carve reset* (vrstart; a save from before the carves loaded after them, then a restart; `vr_grass_carve_check`
+    each time): carved 159 left out, 0 differ; after the load 0 left out, 0 differ; a new crater 131, 0 differ; after
+    the restart 0, 0; a new crater 124, 0 differ. Both resets rebuild the grass (the refresh after them walks 0
+    chunks), so the branch that gives blades back in place when every cell changes while the chunks stay (a remote
+    client's rollback) was not run by a test.
+  - *A map with no grass* (e4m1: 0 chunks of 0; also e1m7, dm2, dm4, vrgeomodwater, vrcalibration): rocket x2,
+    grenade, triple, ten: 16 craters, no crash, 0 chunks and 0 blades kept (0.00 MB), 63 refreshes, the grass row's
+    max 0.06 ms.
+  - *The 1.60 ms grass row at rocket 3* is not the carve (0.01 ms there): the scope tree after rocket 3 has the row's
+    max all in `vr grass / grass frame / grass bends / grass bends: map (frameEnd)` (5.47 of 5.76 ms in that run on the
+    shared PC; `grass burns` 0.21; `grass stream` and `grass carved` too small to be listed): the blast's bend map,
+    code this branch does not touch.
