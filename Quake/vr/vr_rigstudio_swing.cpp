@@ -547,7 +547,9 @@ void swingKeysUi()
         "weapon's). Click a dot (Guard, Chamber: the "
         "held wind-up, Arc: the strike's curve, End: the follow-through) and drag its handle: arrows, planes and "
         "centre move it, the rings turn its blade (the line from the dot). The dots are where the game puts the weapon "
-        "hand: the Pose Keys' place is laid on. Ctrl+Z undoes; Save (Ctrl+S, or below) writes "
+        "hand: the Pose Keys' place is laid on. A Sword, Axe or Hammer held in one hand stands ready where its Pose "
+        "Keys' Ready key says (this Guard is in that key's numbers; once the key is edited, moving the Guard only "
+        "shifts the swing against it). Ctrl+Z undoes; Save (Ctrl+S, or below) writes "
         "quakevr/data/meleetell_keys.txt and reads it back.");
     // Play, the speed, the trail
     if (ImGui::Button("Play"))

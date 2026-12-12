@@ -601,7 +601,8 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
   the game drew (an authored rig's bones as vr_rig2_game.cpp drew them; else vr_animsmooth's rows with the arms' solved
   bones), not the studio's rest or animation pose (`drawnSkeleton`).
 - **Class and Kind pickers** (Pose Studio Data): choosing a class gives the subject that class's most common weapon (Rifle
-  the shotgun, Pistol the nail pistol, Shoulder Launcher the rocket launcher, Melee the axe, Two-Handed Melee the super
+  the shotgun, Pistol the nail pistol, Shoulder Launcher the rocket launcher, Sword the sword, Axe the axe, Hammer
+  Mjolnir (where the kind's Weapon Hold for it is one hand), Two-Handed Melee the super
   axe, Saw the chainsaw, Two Guns two nail pistols, Two Melee two axes, Fists none; the next one the kind holds when it
   holds no such weapon); choosing a kind respawns the subject as that kind, its class kept. The Subject menu follows.
 - **Shortcuts** (the 3D view): `[` / `]` class, Shift+`[` / `]` kind, `,` / `.` key (pose and a strike's phases); Pose
@@ -662,6 +663,19 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
 - Console: `vr_rigstudio_qol scan|autofix|ghost|ab|grid|ortho|isolate|step|class|nudge|snapshot`. Test:
   `vr_rigstudio_test_qol` (Debug > Tests > Rig Studio: Posing Helpers Test; open the studio on the shotgun grunt, flat
   screen; ends on `rigstudio_qol: N passed, M failed`).
+- **Sword, Axe, Hammer** (rigsplit, 2026-12-13; ROUND28.md "rigsplit"): one-handed melee is three classes, by the weapon's
+  readable-swing class (`meleetell::weaponClass`; `agpose::Sword` 23, `Axe` 24, `Hammer` 25). Sword: the swords, the
+  crowbar, the daggers (every blade that is not heavy). Axe: the axe, AD's shadow axe, and the heavy blades held in one
+  hand (the super axe, the phantom's sword). Hammer: Mjolnir, AD's hammer and mace. Each class reads the old One-Handed
+  Melee keys (class 2: shipped rows, archived keys, snapshots, the IK stretch, a Pickup override) wherever it has no
+  key of its own (`agpose::meleeOf`), so nothing moved; an edit makes that one key the class's own. Their **Ready** key
+  is the whole pose: its Right Hand Place and Turn hold the class's guard (the Swing Keys' Guard: `agpose::guardFold`),
+  measured from one plain ready place all three share, so a Ready copied from one class to another is the same drawn
+  hand and blade. The game still adds the key to the guard it lays itself (`agpose::engineKey` takes the guard off:
+  the swings' arcs, tells and parries are where they were). The Guard sliders are gone (they were 1). Test:
+  `vr_agrunt_pose_split_test` (Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test). Two-Handed Melee and Two
+  Melee Weapons still stand on the guard of the weapon held (one class, weapons of three guards): their Ready key is
+  added to it as before.
 - The Class picker (and `vr_rigstudio_qol class <n>`, the [ ] steps, Jump to, the Compare grid) gives the subject a weapon
   of the class by QC's own rule (VR_AGK_Class: a melee weapon is a pole weapon when its model's slot has Other Hand
   Anywhere 3, the spear by default): each class's preferred list first (Pole Weapon: the spear), then any weapon of the

@@ -1633,7 +1633,11 @@ void agPhase(edict_t* g) // VR_AGP_Phase
         // (rigsplit: one-handed its readable swing's class: VR_AGK_SWORD, VR_AGK_AXE, VR_AGK_HAMMER)
         return p->v.weapon == WID_CHAINSAW
                    ? VR_AGK_SAW
-                   : (agTwoHanded(p) ? VR_AGK_MELEE2 : static_cast<float>(VR_AGK_SWORD + agTellClass(g)));
+                   : (agTwoHanded(p)
+                          ? VR_AGK_MELEE2
+                          : static_cast<float>(
+                                VR_AGK_SWORD +
+                                meleetell::weaponClass(agHeavy(p), p->v.weapon, agMeleeKind(AF(p, weaponflags)))));
     }
     const AgV h = agWdp(agWorld(), agPoseKind(AF(g, vr_ag_kind)) * 1000.f + agHoldCode(p), 24.f);
     return h.z != 0.f ? h.z : static_cast<float>(VR_AGK_GUN);
