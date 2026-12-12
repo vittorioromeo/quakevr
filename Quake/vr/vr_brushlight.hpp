@@ -10,7 +10,14 @@
 //   "_minlight");
 // - what the map's own light has where the face is that its lights don't explain (bounce, the sky's dome, glowing
 //   textures, a relit map's extras): the world's light under a point off the face's middle less the same lights' sum at
-//   that spot of the floor, added to the face (vr_brush_bake_fill).
+//   that spot of the floor, added to the face (vr_brush_bake_fill);
+// - a crater's cut faces (inside the solid the map had: no light of the map's describes them), each luxel: the light
+//   the crater's openings let in -- along 26 ways, the lit world surface where the map's solid ends, if the luxel sees
+//   it; by each way's cosine to the face, plus a share thrown back by the crater's other faces -- where the lights'
+//   own light is less (craterFill; times vr_brush_bake_fill). A luxel sees as much of the openings as its place
+//   does, so neighbouring faces are lit alike. Made at every other luxel each way, the rest from those (fillFace);
+// - a luxel whose point is in solid (under a neighbouring brush or the world: never seen itself) takes its lit
+//   neighbours' light, so the lightmap's filter does not darken the lit ones beside it (spreadFace).
 //
 // The light directions (deluxemaps) are the lights' (weighted by what each gives), in the world shader's frame. A
 // brush's bake is dropped if it changed meanwhile (its light serial), and made again when a brush near it changes (its
