@@ -21,6 +21,20 @@ void weightDirections(hands::State& s, float turnYaw);
 // How far this frame's resolvePositions moved `hand` (out of the walls, with what it holds; vr_debug_hand_offset).
 [[nodiscard]] glm::vec3 wallPush(int hand);
 
+// crouchfps: while one lives, the lines gunBack, gunDepth, gunFloorDepth and the point depths below trace are kept,
+// and the same line (both ends bit for bit) asked again is what it met the first time, not traced again. A wall
+// search (vr_flatsight.cpp wallSearch) looks at the weapon where it stands three times over (the slide's look, the
+// way back's first round, the tilt's look before it turns: 2 of a free hand's 3 looks are the same lines) and again
+// at the same places from its steps. Nothing in the world may move while one lives: a search's own scope, no longer.
+class LineMemo
+{
+public:
+    LineMemo();
+    ~LineMemo();
+    LineMemo(const LineMemo&)            = delete;
+    LineMemo& operator=(const LineMemo&) = delete;
+};
+
 // Flatscreen play's stop (vr_flatsight.cpp): how far the weapon in `hand`, at `pos` turned to `rot` with its muzzle `muzzle`
 // from the hand, must go along `way` (a unit vector, into the body) for the lines from `from` (his head: clear) to its
 // points to meet no surface, at most `most`. The same points, traces and margin as the headset's stop, along a set way

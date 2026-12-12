@@ -1537,6 +1537,7 @@ void wallSearch(const hands::State& s,
                 glm::vec3&          way,
                 float&              roomMost)
 {
+    const handpose::LineMemo lines; // (the search's lines kept while it runs: its looks repeat them)
     way                 = backWay(h, hand, shoulder);
     st().slideAtOnce[h] = false;
     // (Kept vr_flat_wall_margin off the wall, the hand on it too, in hipfire: sighted, the rear sight's place is
