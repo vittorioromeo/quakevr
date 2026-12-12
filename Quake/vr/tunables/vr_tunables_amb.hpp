@@ -85,7 +85,7 @@ inline constexpr Tunable vr_amb_webs_body_stretch{"vr_amb_webs_body_stretch", "8
 inline constexpr Tunable vr_amb_flies_delay{"vr_amb_flies_delay", "4", tunableValue("4")};
 inline constexpr Tunable vr_amb_flies_count{"vr_amb_flies_count", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_amb_flies_swarms{"vr_amb_flies_swarms", "1", tunableValue("1")};
-inline constexpr Tunable vr_amb_flies_size{"vr_amb_flies_size", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_amb_flies_size{"vr_amb_flies_size", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_amb_flies_radius{"vr_amb_flies_radius", "14", tunableValue("14")};
 inline constexpr Tunable vr_amb_flies_height{"vr_amb_flies_height", "12", tunableValue("12")};
 inline constexpr Tunable vr_amb_flies_speed{"vr_amb_flies_speed", "0.6", tunableValue("0.6")};

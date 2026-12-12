@@ -34,6 +34,10 @@ void clientFrame();
 void serverFrame();
 // VR_OnSpawnServerBeforeLoad: a map loading (the subject gone with its edicts: staged again in the new map).
 void beforeLoad();
+// Before a save is written: the Compare grid's and a scan's humanoids gone (never in a save; rigposes).
+void beforeSave();
+// VR_OnLoadGame: a saved game loaded: the studio's stand-ins a save held are removed (rigposes).
+void afterLoad();
 // QC's hold query (weapondrawnpose 19) for entity `ent` (its kind and weapon class as QC tells them): the studio's
 // hold on its subject (x the pose, y its phase, z Play's count, as posestudio::qcHold) into `out`. False: not the
 // subject (the Pose Studio's answer stands).

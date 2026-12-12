@@ -640,6 +640,21 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
   Rig Studio: Problems Triage and Auto-Fix Test; ends on `rigstudio_autofix: N passed, M failed`).
 - **Window > Compare**: every other armed kind in a row beside the subject, each with the class's weapon, held in the same
   key, labelled with its kind and issues.
+- **Scans and their humanoids** (rigposes, 2026-12-12): **Scan This Humanoid** scans the subject's kind alone (every
+  class it holds, every pose and phase; one humanoid of its kind beside it), the other kinds' rows kept; a scan shows a
+  progress bar and **Stop** (what it measured stays listed). The humanoids a scan or the Compare window stands beside
+  the subject go when the scan ends or is stopped, the Compare window closes, the studio closes, the map changes or a
+  save is loaded; a save never holds them (they go before it is written and stand again after), and a studio's
+  stand-in found in a map (a save's subject, one left by an earlier studio) is removed when the studio stages its
+  subject or a save is loaded (`sweepStrays`: a monster never hurt with the studio's aim fields set). A scan's verdict
+  and the subject's live one are given by one rule (`judgeFeed`): the measure once it stands still for 6 frames, else
+  the worst over 62 frames (the run's bob); each grid humanoid aims at its own target (the aim target moved as far as
+  it stands from the subject); **Go** pauses a strike's timeline on the row's key, and the subject's row is not
+  refreshed while its timeline plays or is scrubbed off the key. The aim off target is measured on the subject alone
+  (never a scan's). Console: `vr_rigstudio_qol scankind | scancancel | gocheck | standins`; `gocheck` opens every
+  listed row as Go does and prints `rigqol gocheck: N rows, S same, V vanished, C changed, U never held`. Test:
+  `vr_rigstudio_test_grid` (Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test; ends on
+  `rigstudio_grid: N passed, M failed`).
 - **Window > Ghost**: Capture shows the source's key for a moment and keeps its arms as a faint skeleton over the subject
   (Shipped Default, Before Last Edit, Previous Key, Another Kind); J (or A/B) shows the ghost's key on the subject instead.
 - **Window > Undo History** (click an entry: undone or redone to there) and **Snapshots** (every key, grip and IK stretch
