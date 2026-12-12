@@ -6385,3 +6385,38 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
   - *Test:* `mp_geomodjoin`: the host's save with its list made up to 1,331, 1,332 and 4,090 boxes; a client connected
     through the loads, one joining late, then a blast. 16/5 before (1,331 right, the others with 0 boxes, the blast never
     had), 21/0 after. 4,090 and not 4,096: a new crater adds a box of its own.
+- **Point 5, destruction settings without an owner: true, fixed.** 31 settings on the menu's rule pages said no kind. Now
+  the host's rules (`QVR_RULE`): whether and how big explosions carve, the craters' roughness, doors off their hinges, the
+  12 explosion strengths, the 7 material settings, and where an enforcer wears his fuel tank (6: the server places it, and
+  it can be shot). Each player's own (`QVR_OWN`): the rubble and its amount, which each client throws itself from the
+  host's records, also when the host has his off. Only the server carves, so no crater was ever different; a joined player
+  saw his own values in the menu and could change them to no effect. Now he sees the host's, dimmed, and gets his own back
+  when he leaves.
+  - *Sent:* as the other rules, only what is off its default, in messages of 1,000 bytes at most: no new message, no
+    version change.
+  - *Test:* mp_rules 15/1 before (31 without a kind), 16/0 after, five destruction rules and the rubble added to its join,
+    live change and leaving.
+- **Point 9, every world trace looked at every carved box: true, fixed.** `hull::carvedReach` now keeps the boxes in the
+  order of a curve through the map and asks the bounds of 16 at a time (vr_hull.cpp `placeBoxes`). Median ns a call,
+  ABBA in one run, 100,000 lines each, the same answers (the test's own generator is in it, about 20 ns):
+
+  | boxes | lines of 32 units: before, after | 256 | 2048 |
+  |---|---|---|---|
+  | 45 | 43, 37 | 41, 37 | 37, 35 |
+  | 250 | 127, 48 | 111, 46 | 98, 53 |
+  | 1,000 | 469, 93 | 376, 79 | 217, 78 |
+  | 4,096 | 2,015, 228 | 1,108, 148 | 674, 143 |
+
+  Placing them, once a carve: 1 us at 45 boxes, 164 at 4,096. His saves have about 45 boxes and ask 300 times a frame
+  standing still, 5,000 in a busy one: nothing to feel there; at 4,096 the old way was 0.6 ms and 10 ms. The map's
+  existing index (vr_worldcells) was not used: it belongs to the main thread and the lights' bake asks from the pool.
+  Other programs were running on the PC. Not timed on the Quest.
+  - *Test:* vr_cells_test hull: 20,000 lines of three lengths against a look at every one of 700 boxes: none differ.
+- **Point 12, the carved sound world's allocations: partly true, left alone.** Timed over 80 rockets on e1m1 (163 builds),
+  in turns with its buffers kept and the joined mesh's room made first. Past the 100th build: the main thread's part 0.18
+  ms either way; the pool's joining of the meshes 1.08 ms against 0.38, in a build of 28 ms that is Steam Audio's own mesh
+  (26.8 and 27.5 ms). Nothing outside the noise on the whole, so no change. That 28 ms, all the carved cells' mesh made
+  again at each carve, is what a later pass could look at.
+- **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
+  geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
+  bedrock), the same two on origin/next.
