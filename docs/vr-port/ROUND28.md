@@ -4659,36 +4659,40 @@ torso blocking the camera view completely, seems related to the torso bobbing up
 
 - **What it was.** Two things together. (1) A look up turns the flat eye about a point in the neck and carries it with
   the chest's lean (`flatplay::neckPivotShift`: 8.4 units back and 3.2 down at 85 degrees), both made for an upright
-  trunk. The crouch tips the trunk 67 degrees forward over the hips, so that eye stood inside the upper back, 1.4 units
-  under its skin (crouched, still, 85 up: every ray of the view met the trunk's inside first). (2) A view entity whose
-  bounds hold the eye is drawn two-sided with the depth clamped (`VR_AliasNearEye`, vr_nearclip_held 2: made for a gun
-  pushed into the face), and the body is a view entity: wherever the eye was in the trunk and inside those bounds, the
-  trunk's inside covered the view. The walk's bob (the camera's only: the body is posed off the eye without it, flatbob)
-  took the eye in and out: "sometimes". Measured before: the trunk over the view's middle in 91 of 144 frames walking,
-  144 of 144 still; 6 of 12 screenshots a walk apart dark (review/crouchview/before_crouch_walk_85up.png).
-- **The fix, one path.** `flatplay::lookUpShare` -- the share of a look up the eye's neck turn and the chest's lean
-  take while the trunk is pitched forward, made on 2026-11-23 for the same thing under water -- counts the crouch's tip
-  of the trunk too (`avatar::ownCrouchTip`: the chest's line off upright in the body's facing, as `solveTorso` last
-  posed it, before the look's lean; kept in `BodyPitch`, so per seat). Gone at `vr_flat_eye_pitched_body` (30) degrees:
-  in a crouch a look up turns the eye about itself. Through the crouch key's ease the eye goes between the stood
-  trunk's share and the tipped trunk's by the crouch's own share (`ownLook`, as hipcrouch's body for the hands): the
-  tip reaches 30 degrees in the ease's first third, and an eye that went by it alone left a hipfire gun 0.33 units a
-  frame behind the view at a look 10 up (flatadscrouch 28/8; 36/0 with the ease). `chestPitch(pitch, trunkPitch)`
-  takes the trunk it is asked for: `solveTorso` gives the posed body's own (another player's chest by his crouch, not
-  yours).
-  avatarikfix's two attempts at this are out: `solveTorso`'s `pitchFade` (it also took a melee blow's chest lean) and
-  `crouchNeck`'s shoulders moved 2.5 back and 2 down by a look up (it is as before 2026-12-07: forward fades with a
-  look down only).
+  trunk. The crouch folds the trunk 67 degrees forward over the hips, so that eye stood inside the upper back, 1.4
+  units under its skin (crouched, still, 85 up: every ray of the view met the trunk's inside first). (2) A view entity
+  whose bounds hold the eye is drawn two-sided with the depth clamped (`VR_AliasNearEye`, vr_nearclip_held 2: made for
+  a gun pushed into the face), and the body is a view entity: with the eye in the trunk and inside those bounds, the
+  trunk's inside covered the view. The walk's bob (the camera's only: the body is posed off the eye without it,
+  flatbob) took the eye in and out: "sometimes". Measured before: the trunk over the view's middle in 91 of 144 frames
+  walking, 144 of 144 still; 6 of 12 screenshots through a walk dark (review/crouchview/before_crouch_walk_85up.png;
+  after: none, after_crouch_walk_85up.png).
+- **The pose.** `flatplay::lookUpCarry(lookAngles, trunkTip)`: the eye's own move for a look up, by how far the trunk
+  is tipped forward (all of it from `vr_flat_eye_pitched_body`, 30 degrees: the number that keeps the eye off a
+  swimming or lying trunk; there the eye stays, here the trunk goes). `solveTorso` measures the tip (the chest's line
+  off upright in the body's facing, before the look's lean and the walk's motion) and moves the posed pelvis, spine
+  and chest whole by it, last; his own body from his own eye only. The view is where it was. `crouchNeck` is the
+  level look's again: avatarikfix's shoulders 2.5 back and 2 down for a look up (3.9 and 1.2 short) are out; its
+  `pitchFade` of the crouched chest's lean stays.
+- **Tried first, not in:** fading the eye's move in the crouch (`lookUpShare` by the crouch's tip, as under water).
+  It cleared the eye too, but the hipfire gun hangs off the shoulders: through a crouch it stepped 2.15 units a frame
+  against the view at 85 up (flatadscrouch 28/8 at 10 up, 32/4 with the fade eased by the crouch's share).
 - **The render rule.** `VR_AliasNearEye` gives your own body (`VR_DRAW_BODY`) the depth clamp only, never both sides:
-  an eye that gets into the trunk in any pose sees past it, not its inside. Headset and flat (the rule is shared; in a
-  headset the eyes are the head's, and no pose was changed there).
+  an eye that gets into the trunk in any pose sees past it, not its inside. Headset and flat (the rule is shared; no
+  headset pose was changed). Alone it already clears the view (the old pose, 12 of 12 shots clear).
 - **Test.** `vr_flat_bodyview_test [trace]` (vr_flatfeet.cpp; `Misc/quakevr/flat_bodyview_test.sh`; Debug > Tests,
   "Flatscreen: Body Out Of The View Test"): on vrtesthall, each drawn frame (`VR_FlatFeetSeatDrawn`, now also the one
   seat's pass in gl_screen.c) 21 x 13 rays through the view as drawn against the torso-and-leg triangles as posed
   (`avatar::posedMesh`). Ten cases of 144 frames: crouched still, walking, strafing at 85 up; walking at 90, 60, 30
   up; standing up and crouching in turn at 85 up; standing and running at 85 and 90 up; and crouched 70 down, where
-  the rays must find the trunk. Before 3 of 9 passed; now 10/0: the trunk in 0 frames of every look up, the eye 2.0
-  to 3.1 units off the skin crouched, 0.7 to 1.3 standing at a run (0.25 asked: the near plane's corners are 0.19).
+  the rays must find the trunk. Before 3 of 9; now 10/0: the trunk in 0 frames of every look up, the eye 2.0 to 3.1
+  units off the skin crouched, 2.9 through the crouch's ease, 0.7 to 1.3 standing at a run (0.25 asked: the near
+  plane's corners are 0.19). flatsweep: 44 failing rows -> 18, none new (the eye inside the mesh at -85 crouched:
+  gone; the gun in the torso crouched on the sights 4.47 -> 2.59).
+- **The gun.** A hipfire gun hangs off the shoulders, so crouched and looking steeply up it sits with the moved trunk
+  (at 85 up 1.9 further back and 1.2 lower than before), and through a crouch's ease it moves against the view 0.13,
+  0.15, 0.29, 0.63, 0.69 units a frame at 0, 10, 30, 60, 85 up (before 0.13, 0.13, 0.18, 0.31, 0.31; flatadscrouch,
+  which asks 0.25 at 0 and 10 up: 36/0).
 - **Left.** Standing at a run and looking 85-90 up the eye passes 0.7 units over the upper back at the bob's lowest
-  (never in the view; as before this change). A look up's bob is along the view (as a look down's was before
-  flatfeel's `vr_flat_bob_look_down`): not changed, he did not ask.
+  (never in the view; as before). A look up's bob is along the view (as a look down's was before flatfeel's
+  `vr_flat_bob_look_down`): not changed, he did not ask.
