@@ -91,6 +91,7 @@ struct SwingTest
     float          times[4]{}; // (the timeline's at the strike multiplier's 1)
     float          keptMul{1.f};
     mt::Set        kept{};
+    int            past{0}; // the entity number the subject is past (a crowded map)
 };
 SwingTest stw; // seat-shared: the Rig Studio's test
 
@@ -356,6 +357,7 @@ void swingServerFrame()
     {
         return;
     }
+    mt::watch(st.subject);
     const Studio::Swing& s = st.swing;
     if (s.heldPose < 0 || !s.timed)
     {
@@ -694,9 +696,18 @@ void swingKeysUi()
 // vr_rigstudio_test_swing (the studio open on a grunt with a sword: vr_rigstudio monster_vr_grunt 13): the timeline's
 // times are meleetell's, an edit of the chamber moves the drawn hand, undo puts it back, the chamber's dot is where the
 // hand holds, the Strike multiplier at 2 lengthens the timeline's strike alone (twice to the blow), Play leaves a
-// trail. Ends `rigstudio swing: N passed, M failed`.
+// trail. Ends `rigstudio swing: N passed, M failed`. `vr_rigstudio_test_swing <entity>` (a crowded map's): the subject
+// first made again past that entity number, the numbers under it taken by empty entities.
 namespace
 {
+void crowd(int upTo)
+{
+    const progs::ServerVm vm;
+    while (upTo < qcvm->max_edicts - 64 && NUM_FOR_EDICT(ED_Alloc()) < upTo)
+    {
+    }
+}
+
 void testSwing_f()
 {
     if (!st.open)
@@ -708,6 +719,12 @@ void testSwing_f()
     stw      = SwingTest{};
     stw.on   = true;
     stw.kept = mt::data();
+    stw.past = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 0;
+    if (stw.past > 0)
+    {
+        crowd(stw.past);
+        respawn();
+    }
     Con_Printf("rigstudio swing: begun\n");
 }
 
@@ -775,6 +792,7 @@ void swingTestTick()
             Cvar_SetValueQuick(&vr_rigstudio_onion, 0.f);
             frameSelection();
             snapView(3, false);
+            t.check(st.subject > stw.past, name, va("the subject is entity %d (past %d)", st.subject, stw.past));
             t.check(pickedKind() == 0, name, va("the overhead swing picked (class %d)", st.pdClass));
             play();
             st.swing.speed = 1.f;

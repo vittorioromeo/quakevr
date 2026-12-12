@@ -47,6 +47,7 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
    Share the transition if the server corrects the predicted pose.
 8. **Rig Studio loses pose data for high entity numbers.** `vr_meleetell.cpp:72,249–263` rejects
    indices 256 and above. Record the selected subject directly and test a crowded map.
+   *Verdict (revtest): TRUE, fixed: the studio's subject is watched by itself, whatever its number.*
 
 ## Performance candidates
 
@@ -59,9 +60,11 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 10. **Quest uploads unused draw entries.** `iw/r_world_arrays.c:307` uploads the group tail reserved
     in `r_brush.c:1022`. At 1,024 slots and eight commands per slot that is 64 KiB per flush.
     Bound uploads by the highest referenced vertex command and verify both eyes and portal views on Quest.
+    *Verdict (revtest): TRUE by the code; a patch is prepared, not applied (no headset time to measure it).*
 11. **Repeated melee pose evaluation.** `vr_meleetell.cpp:150–187,532` samples a curve 48 times
     per timing calculation. Profile a crowd, then cache the peak by pose revision if material.
     Invalidate on editing the keys, chamber or reach.
+    *Verdict (revtest): PARTLY: it is sampled again and again, but 16 swordsmen cost 3 us a frame (7 at most): left.*
 12. **Carved audio rebuilds allocate repeatedly.** `vr_audiocarve.cpp:343,440–640` replaces request
     buffers and concatenates all detached meshes. Measure allocations and worker time across a sustained
     sweep. Reuse scratch capacity only after the previous build completes and cap retention on map changes.
@@ -73,10 +76,14 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 13. **Flood suite fails on both builds.** `geomodwater_test.sh` scored 13/14. Check the e1m1 swim
     placement before diagnosing swimming, then isolate the stale slime shore separately
     (`vr_geomodwater_test.cpp:707–742,920`).
+    *Verdict (revtest): TRUE, both faults in the test, not in the game; fixed, 14/0.*
 14. **Matching hashes can describe incomplete scenarios.** The PC runs agreed on all four dumps.
     Both failed two relight assertions, vrstart wall discovery and the sweep. The archived Quest log
     reports 12 walls against a 34-wall assertion and 16 of 20 spheres. Use a map-specific fixture,
     require the intended sweep count and report scenario success separately from hash equality.
+    *Verdict (revtest): TRUE, fixed; the archived Quest log needs a new capture.*
 15. **Intermittent checks need isolation.** One floor aim run measured 3.13 units against a 3-unit
     limit. Repeats passed. Co-op and entity tests each saw one shutdown timeout under load. Repeat with
     fixed seeds and log the final pose and shutdown phase before changing tolerances or timeouts.
+    *Verdict (revtest): PARTLY: the aim's spread explained and measured at rest, its 3 units kept; the shutdown did not
+    come again in 12 runs, and its stage is logged now.*

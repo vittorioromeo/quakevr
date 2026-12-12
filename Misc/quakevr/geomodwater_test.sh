@@ -1,7 +1,8 @@
 #!/bin/bash
 # geomodwater_test.sh <agent> [--shots] -- the carved world's floods (geomodwater; vr_geomod_water.cpp, DEFORMATION.md
 # "Path 3", floods), headless, one engine run of the self-test's phases (vr_geomodwater_test, vr_geomodwater_test.cpp):
-#   e1m1  blast water, settle: a wall under the water's surface blasted (a real crater); once the flood has risen, the
+#   e1m1  blast water 2, settle: a wall under the water's surface blasted (a real crater: two blasts, room for him -- the
+#         wall is metal, one's crater is 40 across its middle where it was 72); once the flood has risen, the
 #         crater's carved points under the surface are water, those over it air, its surface's polygons made;
 #         swim, swimcheck: the player in the crater under the surface swims (waterlevel 2+, watertype water);
 #         a save and its load: loadcheck: the same flood (its hash), settled, a point under the surface still water;
@@ -12,7 +13,7 @@
 #         shot); meshcheck (after the water's settle and its load too): the liquids' wave mesh holds the flood's
 #         surface as the pool's own (texture coordinates its template's, no shore left at the gone wall, a shore at
 #         the crater's, the flood's models left out), a surface over all the crater's liquid, no carved point dry.
-#         (protection on, the default: the water wall is in a zone (geomodprotect): its flood meets the core's seams)
+#         (protection on, the default; the water wall is in no zone since geomodprotect2)
 #   e2m1  busy (questbugs: every worker of the pool kept busy, as the Quest's after a blast on ad_tears: the flood comes
 #         anyway), blast water floor, settle, meshcheck, floorcheck (geomodwater3, his 2026-12-11 note): the walkway over the
 #         pool shot from where he stood (it sinks 8 into the water: the water under it ends at its underside); the
@@ -27,7 +28,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodwater_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water;$T settle;$T meshcheck;$T swim;$T swimcheck;\
+log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T blast water 2;$T settle;$T meshcheck;$T swim;$T swimcheck;\
 save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T dry;$T drycheck;\
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
 $T blast slime edge;$T settle;$T meshcheck;\

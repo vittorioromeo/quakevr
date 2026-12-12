@@ -16,6 +16,8 @@ platform math"): the same carve script run on each (a PC build, the Quest's APK)
   python Misc/quakevr/xplat_hash_check.py compare <logA> <logB> [--dumps A_e1m1.txt,B_e1m1.txt ...]
       each map's xplat line field by field, and each pair of dumps brush by brush (the first number that differs: its
       brush, face and field). Ends on "xplat_hash_check: N passed, M failed".
+Equal hashes say that two runs did the same, not that they did it all: each run's scenario (every test phase of the
+script reached, none failed) is its own verdict, "xplat_scenario <log>: N passed, M failed", beside the hashes'.
 """
 
 import argparse
@@ -95,7 +97,7 @@ def steps(host=False):
     add("map vrstart", 30)
     add("god")
     add("notarget", 5)
-    add("vr_geomodx_test find")
+    add("vr_geomodx_test find 12")  # (its walls: e1m1's have 34 at least)
     add("vr_geomodx_test det1", 30)
     add("vr_geomodx_test sweep 0 20 6")  # (asks itself again each frame until its last sphere is carved)
     add("vr_geomod_net xplat vrstart")
@@ -133,6 +135,23 @@ def xplat_lines(log):
 def verdicts(log):
     with open(log, encoding="utf-8", errors="replace") as f:
         return [m.group(0) for m in (re.search(r"\w+: \d+ passed, \d+ failed", l) for l in f) if m]
+
+
+def scenario(log, host=False):
+    """-> the verdict on `log`'s own scenario: each test phase of the script reached, and passed every time."""
+    t = qvrtest.Tally("xplat_scenario %s" % os.path.basename(log))
+    want = {}
+    for cmd, _ in steps(host):
+        m = re.match(r"vr_(\w+)_test (\w+)", cmd)
+        if m:
+            name = "%s_%s" % m.groups()
+            want[name] = want.get(name, 0) + 1
+    got = verdicts(log)
+    for name, times in want.items():
+        mine = [v for v in got if v.startswith(name + ": ")]
+        t.check(len(mine) == times and all(v.endswith(" 0 failed") for v in mine),
+                "%s x%d -- %s" % (name, times, "; ".join(v.split(": ", 1)[1] for v in mine) or "not reached"))
+    return t.verdict()
 
 
 def read_dump(path):
@@ -242,7 +261,8 @@ def compare(args):
         a, b = pair.split(",")
         ok, line = compare_dumps(a, b)
         check(ok, "dumps %s / %s" % (os.path.basename(a), os.path.basename(b)), line)
-    return t.verdict()
+    whole = [scenario(log) for log in (args.a, args.b)]
+    return t.verdict() or max(whole)
 
 
 def pc(args):
@@ -250,7 +270,7 @@ def pc(args):
     out = os.path.join(tree, "scratch", "xplat_%s.log" % args.tag)
     text = qvrtest.run_sh(os.path.basename(tree), [
         "-Script", script(False) + ";toggleconsole;quit", "-Filter",
-        r"geomodnet|passed, \d+ failed|XPLAT|ENGINE|exit=|TIMEOUT", "-QuitOn", "XPLAT DONE", "-Timeout", "600"] + (["-RealTime"] if args.realtime else []))
+        r"geomodnet|geomodx: |worldrelight: |FAIL|passed, \d+ failed|XPLAT|ENGINE|exit=|TIMEOUT", "-QuitOn", "XPLAT DONE", "-Timeout", "600"] + (["-RealTime"] if args.realtime else []))
     with open(out, "w", encoding="utf-8") as f:
         f.write(text)
     for line in text.splitlines():
@@ -261,8 +281,7 @@ def pc(args):
             with open(src, "rb") as fi, open(dst, "wb") as fo:
                 fo.write(fi.read())
             print("dump: %s" % dst)
-    for v in verdicts(out):
-        print(v)
+    whole = scenario(out)
     rows = xplat_lines(out)
     for x in rows:
         print("xplat: %s" % " ".join("%s=%s" % kv for kv in x.items()))
@@ -271,7 +290,7 @@ def pc(args):
     if [row.get("label") for row in rows] != expected or any(not row.get(k) for row in rows for k in MUST):
         print("Incomplete PC capture, expected hashes for " + ", ".join(expected))
         return 1
-    return 0
+    return whole
 
 
 def main():
