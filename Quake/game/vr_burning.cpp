@@ -3279,8 +3279,8 @@ void VR_Burn_MapFrame ()
 					o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
 					// float kind = vr_fire_spot_large[i]; // cache both: the scalar array getter clobbers vector call arguments
 					kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
-					// if(kind != 3) // (a candle: nails only)
-					if (kind != 3.0f)
+					// if(kind != 3) // (a candle: nails only) (-1: out, its support carved away: VR_Fire_SupportGone)
+					if (kind != 3.0f && kind >= 0.0f)
 					{
 						// VR_Burn_MapContact(p, world, o, kind);
 						qc::VR_Burn_MapContact (Ent (p), G->world, o, kind);
@@ -3750,7 +3750,7 @@ void VR_Burn_NailCheck (Ent n, Ent xTorches, Ent xFires, glm::vec3 a, glm::vec3 
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber vector arguments)
 		kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
 		// if(VR_Burn_NailInFire(kind, o, a, b, mid, half))
-		t0 = qc::VR_Burn_NailInFire (kind, o, a, b, mid, half) != 0.0f;
+		t0 = kind >= 0.0f && qc::VR_Burn_NailInFire (kind, o, a, b, mid, half) != 0.0f; // (-1: out: VR_Fire_SupportGone)
 		if (QI (t0))
 		{
 			// VR_Burn_NailToLava(n, o + (vr_fv_lo + vr_fv_hi) * 0.5, n); // (the fizz on the nail: a static flame has no entity)
@@ -4191,7 +4191,7 @@ void VR_Burn_MapBodyLook (Ent e)
 		// float kind = vr_fire_spot_large[i]; // (one array read a statement: the getters clobber vector arguments)
 		kind = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN));
 		// if(kind != 3) // (a candle: nails only, as for the player)
-		if (kind != 3.0f)
+		if (kind != 3.0f && kind >= 0.0f) // (-1: out: VR_Fire_SupportGone)
 		{
 			// got = VR_Burn_MapBodyFlame(e, o, kind);
 			got = qc::VR_Burn_MapBodyFlame (e, o, kind);
