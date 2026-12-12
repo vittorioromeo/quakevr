@@ -498,6 +498,44 @@ const MapLights& lights()
     return num == CONTENTS_SOLID || num == CONTENTS_SKY ? num : CONTENTS_EMPTY;
 }
 
+// Where p1..p2 first comes into the compiled world's open space (hull 0: an empty leaf), as its share of the way (f1
+// at p1, f2 at p2); false: nowhere. (firstContents' walk.)
+[[nodiscard]] bool firstOpen(const hull_t* hull, int num, const glm::dvec3& p1, const glm::dvec3& p2, double f1, double f2, double& at)
+{
+    while (num >= 0)
+    {
+        const mclipnode_t& node  = hull->clipnodes[num];
+        const mplane_t&    plane = hull->planes[node.planenum];
+        const glm::dvec3   n{plane.normal[0], plane.normal[1], plane.normal[2]};
+        const double       t1 = glm::dot(n, p1) - plane.dist, t2 = glm::dot(n, p2) - plane.dist;
+        if (t1 >= 0.0 && t2 >= 0.0)
+        {
+            num = node.children[0];
+            continue;
+        }
+        if (t1 < 0.0 && t2 < 0.0)
+        {
+            num = node.children[1];
+            continue;
+        }
+        const int        side  = t1 < 0.0 ? 1 : 0;
+        const double     share = t1 / (t1 - t2);
+        const glm::dvec3 mid   = p1 + (p2 - p1) * share;
+        const double     fm    = f1 + (f2 - f1) * share;
+        if (firstOpen(hull, node.children[side], p1, mid, f1, fm, at))
+        {
+            return true;
+        }
+        return firstOpen(hull, node.children[side ^ 1], mid, p2, fm, f2, at);
+    }
+    if (num == CONTENTS_EMPTY)
+    {
+        at = f1;
+        return true;
+    }
+    return false;
+}
+
 [[nodiscard]] int worldFirst(const glm::dvec3& a, const glm::dvec3& b)
 {
     const qmodel_t* w = currentWorld();
@@ -550,6 +588,12 @@ const MapLights& lights()
     }
     vec3_t q{static_cast<float>(p.x), static_cast<float>(p.y), static_cast<float>(p.z)};
     return SV_HullPointContents(const_cast<hull_t*>(&w->hulls[0]), w->hulls[0].firstclipnode, q);
+}
+
+// Whether `p` is in solid for brush `brush`'s light: the carved world's, or another brush's (under a neighbour).
+[[nodiscard]] bool inSolid(const glm::dvec3& p, int brush)
+{
+    return contentsAt(p) == CONTENTS_SOLID || brushes::blocks(glm::vec3{p}, glm::vec3{p}, brush);
 }
 
 // The sun at `p` (off a face whose normal is `n`): seen, its light (light units) and its way; false if not.
@@ -753,7 +797,17 @@ struct Job
     double shade{1.0};        // the brush's light times this (a carved world's bedrock: vr_brush_bedrock_shade)
     bool   worldPiece{false}; // a carved world's piece: its light the world's where a face lies on its
     bool   crater{false};     // the face is inside the compiled world's solid (a crater's cut): its fill craterFill's
+    bool   middleOpen{true};  // a unit off the face's middle is not in solid (luxelPoint moves a luxel towards it)
     za::Vector<za::U8> lit, spread; // its luxels: 1 lit at its own point, 0 in solid (spreadFace); spreadFace's scratch
+    // A crater face's luxels lit by the bake (not the world's, not in solid): the lights' light in the first style
+    // (lightmap units), the other styles' average share, the fill (craterFill: made at every other luxel each way,
+    // the rest from those when the face is done -- fillFace).
+    struct CraterLuxel
+    {
+        glm::dvec3 lights{0.0}, others{0.0}, fill{0.0};
+        bool       own{false}, filled{false};
+    };
+    za::Vector<CraterLuxel>       craterLuxels;
     za::Vector<const msurface_t*> worldOn;      // ... the world's surfaces in the face's plane (beginFace)
     za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
@@ -826,22 +880,26 @@ constexpr double craterBounce = 0.5;   // the share of the openings' light the c
 // The fill of a luxel inside a crater (its point `q`, a unit off a face of normal `n`, in the compiled world's solid:
 // no lightmap of the map's describes it): the light the crater's openings let in. Along the ways of a cube's faces,
 // edges and corners that leave the face or run along it, the world's lit surface where the solid the map had ends
-// (within craterReach), if `q` sees it through the carved world and the brushes: its light there, as the wall beside
-// the opening has it. The fill: those lights by each way's cosine to the face over every way's (the openings' light
-// on the face), and what the crater's other faces throw back into the rest of its view: craterBounce of the openings'
-// mean light, by how open the place is (half its ways open: fully). A way that sees no opening counts as dark, so
-// a face is as dark as its view of the openings is small and its neighbours, with nearly its view, nearly as dark.
-// (carvelight: the face's middle's six axes were tried and the ones that saw an opening averaged -- one seen: the
-// whole face as bright as the floor outside, none: black, beside each other all over a drilled hole)
-// A luxel just out of the solid (a crater's rim): the light of the surface it left.
-[[nodiscard]] glm::dvec3 craterFill(const glm::dvec3& q, const glm::dvec3& n, int brush, za::Vector<int>& reads)
+// (within craterReach: the clip hull's first open point, firstOpen -- the render BSP walked only there, 2 units), if
+// `q` sees it through the carved world and the brushes: its light there, as the wall beside the opening has it. The fill:
+// those lights by each way's cosine to the face over every way's (the openings' light on the face), and what the crater's
+// other faces throw back into the rest of its view: craterBounce of the openings' mean light, by how open the place is
+// (half its ways open: fully). A way that sees no opening counts as dark, so a face is as dark as its view of the openings
+// is small and its neighbours, with nearly its view, nearly as dark. (carvelight: the face's middle's six axes were tried
+// and the ones that saw an opening averaged -- one seen: the whole face as bright as the floor outside, none: black, beside
+// each other all over a drilled hole) A luxel just out of the solid (a crater's rim): the light of the surface it left.
+// `stopped` (a slice's): set, and nothing returned, if the bake is asked to stop between two ways (a way's lines
+// through a crowd of pieces take up to 0.1 ms, a luxel's 17 ways too long to wait for: the luxel is made again).
+[[nodiscard]] glm::dvec3 craterFill(const glm::dvec3& q, const glm::dvec3& n, int brush, za::Vector<int>& reads, bool* stopped)
 {
-    const qmodel_t* w = bakeRenderWorld;
-    if (!w || !w->lightdata || !w->nodes)
+    const qmodel_t* w  = bakeRenderWorld;
+    const qmodel_t* cw = currentWorld();
+    if (!w || !w->lightdata || !w->nodes || !cw)
     {
         return glm::dvec3{0.0};
     }
-    const msurface_t* s = nullptr;
+    const hull_t*     hull = &cw->hulls[0];
+    const msurface_t* s    = nullptr;
     glm::dvec3        at{0.0};
     const auto        read = [&] { noteWorldRead(reads, static_cast<int>(s - (w->surfaces + w->firstmodelsurface))); };
     if (!compiledSolid(q))
@@ -870,11 +928,22 @@ constexpr double craterBounce = 0.5;   // the share of the openings' light the c
         {
             continue;
         }
+        if (stopped && bakes.stop.loadRelaxed() != 0)
+        {
+            *stopped = true;
+            return glm::dvec3{0.0};
+        }
         ways++;
         cosines += za::max(c, 0.0);
+        double share = 0.0;
+        if (!firstOpen(hull, hull->firstclipnode, q, q + d * craterReach, 0.0, 1.0, share))
+        {
+            continue;
+        }
         // (a way into the face meets its own brush too)
-        if (!firstLitSurface(*w, w->nodes, q, q + d * craterReach, s, at) || glm::dot(facingOf(*s), d) <= 0.0 ||
-            !clearLine(q, at + d * 2.0, c >= 0.0 ? brush : 0))
+        const glm::dvec3 out = q + d * (share * craterReach);
+        if (!firstLitSurface(*w, w->nodes, out - d, out + d, s, at) || glm::dot(facingOf(*s), d) <= 0.0 ||
+            !clearLine(q, out + d * 2.0, c >= 0.0 ? brush : 0))
         {
             continue;
         }
@@ -1036,10 +1105,13 @@ void beginFace(Job& j)
     }
     j.lights.resize(keep);
     faceFrame(j, f);
-    j.crater   = vr_brush_bake_fill.value > 0.f && compiledSolid(j.centre + f.normal);
-    j.residual = j.crater ? glm::dvec3{0.0} : residualFor(f, m, j.id, j.out.worldReads);
+    j.crater     = vr_brush_bake_fill.value > 0.f && compiledSolid(j.centre + f.normal);
+    j.middleOpen = !inSolid(j.centre + f.normal, j.id);
+    j.residual   = j.crater ? glm::dvec3{0.0} : residualFor(f, m, j.id, j.out.worldReads);
     j.lit.clear();
     j.lit.resize(static_cast<za::SizeT>(map.w * map.h), 0);
+    j.craterLuxels.clear();
+    j.craterLuxels.resize(j.crater ? static_cast<za::SizeT>(map.w * map.h) : 0);
     // The lux frame (VR_FillSurfaceLux's): the texture's s axis on the face, the normal crossed with it, the normal.
     glm::dvec3 t = glm::dvec3{f.s} - f.normal * glm::dot(glm::dvec3{f.s}, f.normal);
     t            = glm::length(t) > 1e-6 ? glm::normalize(t) : glm::dvec3{1.0, 0.0, 0.0};
@@ -1048,15 +1120,10 @@ void beginFace(Job& j)
     j.luxel      = 0;
 }
 
-// Whether `p` is in solid for brush `brush`'s light: the carved world's, or another brush's (under a neighbour).
-[[nodiscard]] bool inSolid(const glm::dvec3& p, int brush)
-{
-    return contentsAt(p) == CONTENTS_SOLID || brushes::blocks(glm::vec3{p}, glm::vec3{p}, brush);
-}
-
 // The point a luxel lights: its place on the face's plane, kept inside its polygon (a luxel past an edge lit as the
 // edge is), a unit off the face; moved towards the face's middle while it is in solid (the world's or another
-// brush's: a small face's luxels lie on its edges, where a neighbour at a sharp corner covers them -- carvelight).
+// brush's: a small face's luxels lie on its edges, where a neighbour at a sharp corner covers them -- carvelight),
+// if the middle is open itself (a face wholly under a neighbour: left where it is, not lit).
 [[nodiscard]] glm::dvec3 luxelPoint(const Job& j, const Face& f, const Map& map, int i, int k)
 {
     const glm::dvec3 rhs{map.s0 + i * map.step - f.s.w, map.t0 + k * map.step - f.t.w, f.dist};
@@ -1073,7 +1140,7 @@ void beginFace(Job& j)
         }
     }
     glm::dvec3 q = p + f.normal;
-    for (int tries = 0; tries < 6 && inSolid(q, j.id); tries++)
+    for (int tries = 0; tries < 6 && j.middleOpen && inSolid(q, j.id); tries++)
     {
         p += (j.centre - p) * 0.35;
         q = p + f.normal;
@@ -1189,24 +1256,36 @@ void bakeLuxel(Job& j)
         dir += -m.sunDir * (sun.r + sun.g + sun.b);
     }
     acc[0] = glm::max(acc[0], m.minlight);
-    // A crater's luxel: the openings' light where the lights' own is less (it holds theirs: the surfaces' compiled
-    // light, every style at its average -- the other styles' share of it left to them).
-    glm::dvec3 fill{0.0};
+    // A crater's luxel: its first style is the openings' light where the lights' own is less (fillFace, when the
+    // face's luxels are done: here the lights' own), the fill made at every other luxel each way.
     if (j.crater && !solid)
     {
-        fill = craterFill(q, f.normal, j.id, j.out.worldReads) * static_cast<double>(vr_brush_bake_fill.value);
+        Job::CraterLuxel& c = j.craterLuxels[static_cast<za::SizeT>(j.luxel)];
+        if ((i & 1) == 0 && (k & 1) == 0)
+        {
+            bool stopped = false;
+            c.fill       = craterFill(q, f.normal, j.id, j.out.worldReads, &stopped);
+            if (stopped)
+            {
+                return; // (this luxel again in the next slice)
+            }
+            c.filled = true;
+        }
+        c.own    = true;
+        c.lights = acc[0] * rangeScale;
+        c.others = glm::dvec3{0.0};
         for (int s = 1; s < map.numStyles; s++)
         {
-            fill -= acc[s] *
-                    (rangeScale * bakes.styles.level[map.styles[s] < MAX_LIGHTSTYLES ? map.styles[s] : 0] / normalStyle);
+            c.others += acc[s] * (rangeScale * bakes.styles.level[map.styles[s] < MAX_LIGHTSTYLES ? map.styles[s] : 0] /
+                                  normalStyle);
         }
     }
     for (int s = 0; s < map.numStyles; s++)
     {
         glm::dvec3 bytes = acc[s] * rangeScale;
-        if (s == 0)
+        if (s == 0 && !j.crater)
         {
-            bytes = j.crater ? glm::max(bytes, fill) : bytes + j.residual;
+            bytes += j.residual;
         }
         bytes *= j.shade;
         const int x = map.x + s * map.w + i, y = map.y + k;
@@ -1232,6 +1311,60 @@ void bakeLuxel(Job& j)
     }
     j.luxels++;
     j.luxel++;
+}
+
+// A crater face's luxels are baked: the fill of those it was not made at, from the luxels beside them it was made
+// at (every other one each way: the nearer weighing more; none lit there: made at the luxel now), and each luxel's
+// first style written: the fill (times vr_brush_bake_fill, less the other styles' share of it: it holds every
+// style's light at its average) where the lights' own light is less. Never their sum: the fill is the compiled light
+// of the surfaces round the crater, the same lights' (carvelight: a face that saw both was twice as bright).
+void fillFace(Job& j)
+{
+    if (!j.crater)
+    {
+        return;
+    }
+    const Face&  f   = j.faces[static_cast<za::SizeT>(j.face)];
+    const Map&   map = j.maps[static_cast<za::SizeT>(j.face)];
+    const int    w = map.w, h = map.h;
+    const double scale = static_cast<double>(vr_brush_bake_fill.value);
+    for (int k = 0; k < h; k++)
+    {
+        for (int i = 0; i < w; i++)
+        {
+            Job::CraterLuxel& c = j.craterLuxels[static_cast<za::SizeT>(k * w + i)];
+            if (!c.own)
+            {
+                continue;
+            }
+            if (!c.filled)
+            {
+                glm::dvec3 sum{0.0};
+                double     weights = 0.0;
+                for (int dk = (k & 1) ? -1 : 0; dk <= ((k & 1) ? 1 : 0); dk += 2)
+                {
+                    for (int di = (i & 1) ? -1 : 0; di <= ((i & 1) ? 1 : 0); di += 2)
+                    {
+                        const int ni = i + di, nk = k + dk;
+                        if (ni < w && nk < h && j.craterLuxels[static_cast<za::SizeT>(nk * w + ni)].filled)
+                        {
+                            sum += j.craterLuxels[static_cast<za::SizeT>(nk * w + ni)].fill;
+                            weights += 1.0;
+                        }
+                    }
+                }
+                c.fill = weights > 0.0
+                             ? sum / weights
+                             : craterFill(luxelPoint(j, f, map, i, k), f.normal, j.id, j.out.worldReads, nullptr);
+            }
+            const int x = map.x + i, y = map.y + k;
+            if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+            {
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
+                    glm::max(c.lights, c.fill * scale - c.others) * j.shade);
+            }
+        }
+    }
 }
 
 // The face's luxels are baked: those whose point was in solid (under a neighbouring brush or the world: never seen
@@ -2177,6 +2310,7 @@ void bakeSlice(Job& j, double until)
         {
             if (j.face >= 0)
             {
+                fillFace(j);
                 spreadFace(j);
             }
             j.face++;

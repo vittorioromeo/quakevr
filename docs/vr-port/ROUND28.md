@@ -4651,3 +4651,60 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is le
   rockets 39-42 -> 31 ms; vrstart 333-359 -> 285-306 ms, its worst carve frame 2.6-2.8 -> 2.0-2.2 (the lights).
 - **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
   the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
+
+## carvelight: a crater's faces lit alike, none black beside a bright one (branch agent/carvelight, 2026-12-12)
+
+His flat test, item 7: "some triangles in the holes are much much darker than others" (drilled holes in e1m1's
+ground; `review/carvelight/his_report_1212.webp`). Also: crater insides whitish, too bright (start's spawn floor).
+
+- **Not stale light:** on his save `vr_brush_rebake check` changes 0 of 1148 brushes: the carves' own rebakes are a
+  full rebake's. The bake's model was the cause, in three places (vr_brushlight.cpp):
+  1. **The fill was one value a face, all or nothing.** A cut face's fill (`carvedFill`) tried the six axes from a
+     point off its middle and averaged the ones that saw the compiled world's open space: one seen = the whole face
+     as bright as the floor outside, none = black. In a drilled hole one face's middle sees straight up and the
+     next one's does not.
+  2. **It was added to the lights' own light**, though it is the floor's whole compiled light (the same lights):
+     a face that saw both was about twice as bright as the ground round the hole (the "whitish" insides: up to 150
+     of 255 where the ground has 70).
+  3. **Luxels under a neighbouring piece were baked black** (their point inside the other brush: every line from it
+     blocked) and the lightmap's filter drew the lit luxels beside them darkened; a small face's luxels all lie on
+     its edges, so a neighbour at a sharp corner blackened the whole face.
+- **Now** (one path, no setting):
+  - `craterFill`, a luxel's: along 26 ways (a cube's faces, edges, corners; those leaving the face or along it), the
+    point where the solid the map had ends within 256 units (the clip hull: `firstOpen`), the lit world surface there
+    (`firstLitSurface` over 2 units), if the luxel sees it through the carved world and the other brushes: its
+    compiled light there (every style at its average). The fill = those lights by each way's cosine to the face over
+    every way's, plus what the crater's own faces throw back into the rest of the face's view: half (`craterBounce`)
+    of the openings' mean light, by how open the place is (half its ways open: fully). A way that sees no opening
+    counts as dark: a face is as dark as its view of the openings is small, its neighbours nearly as dark. A rim
+    luxel just outside the map's solid: the light of the surface it left.
+  - Made at every other luxel each way (a quarter of them); the rest take the mean of those beside them when the
+    face's luxels are done (`fillFace`), where each luxel's first style is written: the fill **where the lights' own
+    light is less** (`max`, the other styles' average share taken off first), never their sum. A face in the open
+    (not in the map's solid) keeps the old fill (`residualFor`).
+  - A luxel's point in solid, the world's or another brush's (`inSolid`), is moved towards the face's middle if the
+    middle is open; one still in solid is not lit (no traces) and takes the mean of the lit luxels beside it, ring by
+    ring (`spreadFace`).
+  - `craterFill` returns between two ways when the bake is asked to stop (the luxel made again in the next slice): a
+    way's lines through a crowd of pieces take up to 0.1 ms, and the main thread's stop waited for the luxel.
+- **His save** (119 cut faces round his holes, a face's lit luxels): before 90% of the faces at 0 with a few at
+  110-150; after: 5% / median / 95% = 31 / 70 / 108, none under 12, none over 120. Shots (same viewpoints, before
+  left, after right): `review/carvelight/his_e1m1_holes_before_after.png`.
+- **Cost:** A B B A (PC ThinLTO, real time; A = carvefast6's final exe): sweep e1m1 main-thread carve work 243, 251 -> 223, 293 ms, carve p99 1.09, 1.25 -> 1.09, 1.35, worst 2.57, 2.57 -> 2.54, 12.4 (B's second run was disturbed:
+  9206 frames for 10134-11086, its worst frame the body step's 12.3 ms, which this does not touch), the stop's
+  wait 4.5, 5.6 -> 4.7, 7.3 ms a sweep (worst 0.18, 0.68 -> 0.23, 0.82), the bake's pool time 2596, 2632 -> 2565,
+  3100 ms; vrstart 267, 262 -> 251, 248 ms, p99 1.60, 1.60 -> 1.44, 1.47, worst 4.6, 2.5 -> 4.6, 5.5, pool bake
+  1001, 1024 -> 486, 489 ms (the luxels under a neighbour -- most of a carved world's: the faces between its
+  pieces -- no longer trace to the lights). On the way: the fill at every luxel with the render BSP walked 256
+  units a way took 2.2 times the sweep's pool time and a stop waited up to 6.9 ms for a luxel (hence every other
+  luxel, the clip hull's walk, the stop between ways, no moving of luxels on a buried face). Fixed frames, the
+  sweep's bakes counted: 10546 -> 10472 jobs, 292605 -> 132185 light traces.
+- **Test:** `vr_geomodx_test lighteven` (worldrelight_test.sh, after vrstart's sweep): each cut face that shows (a
+  point 2 off its middle open, in the map's solid; 1 off it in no other brush) against the ones within 48 units: at
+  most one in 25 under a quarter of their median or over 2.5 times it. vrstart 3 of 120 (before 5), e1m1's sweep 10
+  of 699 (before 34).
+- **Left:** the faces still dark among lit ones are in slits between pieces or under slivers (probed: every way
+  blocked by a brush within a few units). A deep hole's end is dark as a whole (no opening in view: only the map's
+  minimum light): by design; a floor for it would be a look to choose. `craterBounce` (0.5) and the reach (256) are
+  constants. The seed (the light shown until the bake lands) still weighs the six axes' surfaces a luxel; its test
+  (within 50% a face, 25% in all) passes.
