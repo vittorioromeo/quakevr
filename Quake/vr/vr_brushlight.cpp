@@ -809,6 +809,7 @@ struct Job
     };
     za::Vector<CraterLuxel>       craterLuxels;
     za::Vector<const msurface_t*> worldOn;      // ... the world's surfaces in the face's plane (beginFace)
+    za::Vector<const msurface_t*> worldShown;   // ... those of them the face shows a part of (darksquare)
     za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
     int                           luxels{0}, traces{0};
@@ -1040,6 +1041,50 @@ void faceFrame(Job& j, const Face& f)
     }
 }
 
+// Whether world surface `s` and face `f`, in one plane, share more than an edge (both convex: no edge of either has all
+// of the other past it).
+[[nodiscard]] bool facesMeet(const qmodel_t& w, const msurface_t& s, const Face& f)
+{
+    const auto vert = [&](int k)
+    {
+        const int    e = w.surfedges[s.firstedge + k];
+        const float* v = w.vertexes[e >= 0 ? w.edges[e].v[0] : w.edges[-e].v[1]].position;
+        return glm::dvec3{v[0], v[1], v[2]};
+    };
+    const auto corner = [&](int k) { return f.poly[static_cast<za::SizeT>(k)]; };
+    const auto parted = [&](const auto& a, int na, const auto& b, int nb)
+    {
+        glm::dvec3 middle{0.0};
+        for (int k = 0; k < na; k++)
+        {
+            middle += a(k) / static_cast<double>(na);
+        }
+        for (int k = 0; k < na; k++)
+        {
+            const glm::dvec3 from = a(k);
+            glm::dvec3       in   = glm::cross(f.normal, a((k + 1) % na) - from);
+            const double     len  = glm::length(in);
+            if (len < 1e-6)
+            {
+                continue;
+            }
+            in /= glm::dot(in, middle - from) < 0.0 ? -len : len;
+            double deepest = -1e30;
+            for (int i = 0; i < nb; i++)
+            {
+                deepest = za::max(deepest, glm::dot(in, b(i) - from));
+            }
+            if (deepest < 0.1)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const int n = static_cast<int>(f.poly.size());
+    return s.numedges >= 3 && n >= 3 && !parted(vert, s.numedges, corner, n) && !parted(corner, n, vert, s.numedges);
+}
+
 void beginFace(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -1047,6 +1092,7 @@ void beginFace(Job& j)
     const MapLights& m   = lights();
     // (a carved world's piece: the world's lit surfaces in this face's plane, whose compiled light it takes)
     j.worldOn.clear();
+    j.worldShown.clear();
     if (const qmodel_t* w = currentWorld(); w && j.worldPiece)
     {
         // (worldcells: the surfaces in the cells round the face's luxels -- its polygon grown by two luxels and the
@@ -1084,6 +1130,13 @@ void beginFace(Job& j)
             }
         }
         j.worldOnFaces += j.worldOn.empty() ? 0 : 1;
+        for (const msurface_t* s : j.worldOn)
+        {
+            if (facesMeet(*w, *s, f))
+            {
+                j.worldShown.pushBack(s);
+            }
+        }
     }
     za::U8 styles[4];
     int    numStyles = 0;
@@ -1202,19 +1255,45 @@ void bakeLuxel(Job& j)
     // darksquare: the surface holding that point, read at the luxel's own place (worldLuxel keeps it on the surface's
     // lightmap). Read at the point itself, a luxel past the piece's edge had the edge's light instead of the world's luxel
     // there, and the filter bent the light near every cut: faint patches as wide as a luxel all round an untouched wall.
-    const glm::dvec3 onFace = q - f.normal, own = gridPoint(j, f, map, i, k);
-    for (const msurface_t* s : j.worldOn)
+    const glm::dvec3  onFace = q - f.normal, own = gridPoint(j, f, map, i, k);
+    const msurface_t* world = nullptr;
+    for (za::SizeT n = 0; !world && n < j.worldOn.size(); n++)
     {
-        if (!surfaceHolds(currentWorld(), s, onFace, 0.5))
+        world = surfaceHolds(currentWorld(), j.worldOn[n], onFace, 0.5) ? j.worldOn[n] : nullptr;
+    }
+    const bool held = world != nullptr;
+    // (no surface holds it -- a part another brush covered, or a cut -- but the filter blends it into the light of a
+    // surface the face shows a part of, whose lightmap has that very luxel: that one, the nearest surface's. Lit here
+    // instead, it lay black or bright across the untouched part beside it.)
+    double nearest = 1e30;
+    for (za::SizeT n = 0; !held && n < j.worldShown.size(); n++)
+    {
+        const msurface_t* s = j.worldShown[n];
+        const double c0 = glm::dot(own, glm::dvec3{s->texinfo->vecs[0][0], s->texinfo->vecs[0][1], s->texinfo->vecs[0][2]}) +
+                          s->texinfo->vecs[0][3] - s->texturemins[0];
+        const double c1 = glm::dot(own, glm::dvec3{s->texinfo->vecs[1][0], s->texinfo->vecs[1][1], s->texinfo->vecs[1][2]}) +
+                          s->texinfo->vecs[1][3] - s->texturemins[1];
+        if (c0 < -0.1 || c0 > s->extents[0] + 0.1 || c1 < -0.1 || c1 > s->extents[1] + 0.1)
         {
             continue;
         }
+        const glm::dvec3 lo{s->mins[0], s->mins[1], s->mins[2]}, hi{s->maxs[0], s->maxs[1], s->maxs[2]};
+        const double     away = glm::length(own - glm::clamp(own, lo, hi));
+        if (away < nearest)
+        {
+            nearest = away;
+            world   = s;
+        }
+    }
+    if (world)
+    {
         for (int st = 0; st < map.numStyles; st++)
         {
             const int x = map.x + st * map.w + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
             {
-                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(worldLuxel(*s, own, map.styles[st]));
+                j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
+                    worldLuxel(*world, own, map.styles[st]));
             }
         }
         j.lit[static_cast<za::SizeT>(j.luxel)] = 1;
