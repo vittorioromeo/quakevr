@@ -7215,3 +7215,35 @@ changelevel, and all but one dead on arrival.
   far end, stepped out before the row and looks back at the other three).
 - **On the hub** the start is on the pier, three players wide: the second player arrives right of the first, the third
   left, the fourth before the start (the places two right and two left are over the water).
+
+## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
+
+seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the
+test (Quake/vr/vr_seatsync.cpp); no game code changed.
+
+- **wounds, woundmatch: "seat 1's shot hit seat 2".** The shot was fired (`vr_debug_shots 1`: six pellets, "0 on
+  player"; the shells stay 17 either way: the pellets come out of the loaded gun, not the pouch). The test put seat 2
+  112 units ahead of seat 1 and had seat 1 look level. On e1m1 seat 2's floor there is 4 units lower (origins 72.03 and
+  67.94), and a player's box is 26 over his origin: its top, his crown, is at 93.94 and seat 1's eyes are at 94.03. The
+  crosshair's ray went 0.09 units over his head onto the far wall; a flat player's guns point at what the crosshair is
+  on, so the pellets left the hand 4.4 units right of the eye, near level, and passed his ear (a line traced a unit
+  lower meets his box, two lower his model). A player who aims over another's head misses him: right. The test now aims:
+  `lookAtChest` turns seat 1's view onto seat 2's chest (three quarters up his box, 6 degrees down here) when the
+  shotguns come into the hands, 36 frames before the shot. Health 100 -> 64, the 2026-11-30 log's number.
+  Which commit moved the ray by that tenth of a unit was not searched (4300 commits since the last kept passing log,
+  each step a full rebuild).
+- **rope: "seat 2's copy of seat 1 climbs smoothly".** The check sampled each body entity's origin, which is its pelvis
+  bone (avatar::pose), and held the copy's steps to the server's line. The climber's own pelvis doesn't follow that
+  line: flat hand over hand, the lower hand stretches to 14 units under his eyes and takes the trunk a unit down and
+  back with it; when it lets go and reaches up the trunk is back in two frames (every 16 frames at this speed). In
+  seat 1's own body, as he draws it, that is 0.99 off the mean step (0.54 when the test was written, the climb then
+  1.4 units a frame, now 0.98); seat 2's copy has 0.94: the same motion. The copy is now held to his own body's step,
+  frame by frame: at most `ropeStepApart` (0.3) apart; measured 0.18. splitsync's fault (the copy stepping up the rope,
+  0.7 to 3.1 a frame against his own body's even climb) is over 1 by this measure, so the check is the stricter one for
+  what it is about (what the other player sees = what he does).
+- **Left, for the avatar's owner:** the trunk's snap back at each hand change on a rope (about a unit in two frames,
+  flat hand over hand, his own body and every copy of it) is a pose matter in vr_avatar.cpp / vr_avatar_climb.cpp;
+  not touched here.
+- **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
+  rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
+  other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
