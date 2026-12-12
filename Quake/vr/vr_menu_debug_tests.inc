@@ -1161,6 +1161,14 @@ za::Vector<Item> pageDebugTests()
             .help("A knight, a death knight, an axe and a hammer swinging at the air in turn, their blade tips trailed: "
                   "for tuning the swings' phases (Debug > Tunables, Combat > Armed Grunts - Readable Swings: Phase x "
                   "Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Slow it with Enemy Melee Speed."),
+        command("Unarmed Attacks at You", "vr_scenario unarmed_phases")
+            .help("A fist grunt walks up, punches and shoves you (you take no damage): for tuning the unarmed attacks' "
+                  "phases (Debug > Tunables, Combat > Armed Grunts - Unarmed Attacks: Phase x Wind-Up, Strike, "
+                  "Follow-Through, Recovery). Slow it with Enemy Melee Speed."),
+        command("Unarmed Attacks: Phase Multipliers Test", "vr_scenario unarmed_phases;wait200;vr_unarmedtell_test")
+            .help("vr_unarmedtell_test in that scene: each punch and shove probed and timed with the multipliers at 1, "
+                  "then with Wind-Up 2, Strike 2, Follow-Through 0.5, Recovery 2 (the blow twice as late). The console "
+                  "ends with unarmedtell_test: N passed, M failed."),
         command("Trail Blade Tips", "vr_meleeaudit_trail 1")
             .help("vr_meleeaudit_trail 1: each armed humanoid's blade tip leaves a short trail."),
         command("Stop Trailing Blade Tips", "vr_meleeaudit_trail 0"),

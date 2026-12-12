@@ -3479,6 +3479,9 @@ za::Vector<Item> pageDebugTools()
             .help("vr_light_fixtures [off|on|auto all|<light>|near x y z r]: the light fixtures the map has, the lights each "
                   "holds and which are out (a fixture blasted away puts its lights out); or lights forced off or on, the "
                   "room relit (console)."),
+        command("Carved Supports", "vr_carve_support")
+            .help("vr_carve_support: the map's wall torches and standing flames, what each is mounted on and which lost it "
+                  "to a carve (a torch whose wall is carved away falls, a flame whose pedestal is goes out; console)."),
         command("Bake Every Brush Again", "vr_brush_rebake all")
             .help("vr_brush_rebake [id | all]: the brushes' light laid out and baked again (after changing the bake's settings)."),
         command("Bake a Map Copy with Its Brushes", "vr_brush_bake_map")

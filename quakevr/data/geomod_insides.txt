@@ -8,8 +8,9 @@
 //   material <name> <inside>    the wall's material, read off its texture's name as the craters' sizes read it
 //                               (vr_blastkinds.cpp's patterns): unknown metal stone brick rock wood dirt
 // An inside: metal (dark brushed steel plates, rivets, scratches), wood (raw splintered timber), stone (a broken stone
-// core), brick (broken brick courses in mortar), concrete (grey aggregate), rock (the bedrock's dark stone), wall (the
-// wall's own texture: as before), or the name of a texture of the map's.
+// core), brick (broken brick courses in mortar), concrete (grey aggregate), dirt (dark soil: clods, pebbles, root
+// hairs), rock (the bedrock's dark stone), wall (the wall's own texture: as before), or the name of a texture of the
+// map's. Each built-in's look is tuned in Debug > Tunables, "Carve Look" (vr_geomod_look_<inside>_*).
 
 // Names the materials' patterns read as stone but that are poured: concrete.
 texture "*concrete*" concrete
@@ -31,5 +32,5 @@ material wood wood
 material stone stone
 material brick brick
 material rock rock
-material dirt rock
+material dirt dirt
 material unknown concrete

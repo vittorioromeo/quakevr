@@ -167,13 +167,19 @@ inline constexpr const char* coreName = "qvrconcretecore";
 // theirs. The mapping is data: quakevr/data/geomod_insides.txt, read at each map's load (prepareRock) -- `texture
 // <glob> <inside>` and `material <name> <inside>` rules (the wall's material: blastcarve::materialOf), the first
 // that matches wins; an inside is a built-in below (metal: dark brushed steel plates with rivets; wood: raw splintered
-// timber; stone: a broken stone core; brick: broken brick courses; concrete: grey aggregate), `rock` (the bedrock's),
+// timber; stone: a broken stone core; brick: broken brick courses; concrete: grey aggregate; dirt: soil), `rock` (the bedrock's),
 // `wall` (the wall's own: as before) or a texture of the map's. Each built-in tiles at 128, a texel a unit, made at
 // load in the Quake palette (no id asset; rockTexture gives them; mipmapped, the heights' normal map).
 // vr_geomod_insides 0 (World > Destructible World, a rule: a client replays the host's carves): every cut face the
 // wall's texture, as before. An inside's own name (and the bedrock's, the core's) maps to itself: cut again, the same.
-inline constexpr int insideCount = 5;
-inline constexpr const char* insideNames[insideCount] = {"qvrinmetal", "qvrinwood", "qvrinstone", "qvrinbrick", "qvrinconcrete"};
+// carvetex (his words 2026-12-12: "the 'dirt' inner carving texture looks more like rocks than dirt"): `dirt`, dark
+// fine-grained soil with clods, a few pebbles and root hairs -- what the ground's material shows (it was the bedrock's
+// rock). Each built-in's look is tuned live (Debug > Tunables, "Carve Look"): its brightness, contrast, saturation,
+// relief (its bumps and its parallax depth) and size on the faces -- vr_geomod_look_<inside>_*, applied by the world
+// shader's call (VR_GeomodCallLook: r_world.c's R_BModelCallCache; no texture is made again).
+inline constexpr int         insideCount = 6;
+inline constexpr const char* insideNames[insideCount] =
+    {"qvrinmetal", "qvrinwood", "qvrinstone", "qvrinbrick", "qvrinconcrete", "qvrindirt"};
 inline constexpr int builtinTextureMax = 2 + insideCount; // the bedrock, the core, the insides
 // `wall` itself when no rule gives another (or it is null or empty). Pure: any thread (the carves' pool).
 [[nodiscard]] const char* insideTexture(const char* wall);
