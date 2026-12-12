@@ -260,6 +260,9 @@ extern "C"
                              const float*    mins,
                              const float* maxs); // SV_ClipToLinks, a body's move (its own box): nonzero if a player and
                                                  // an enemy his hand holds (vr_foegrab_step_in): they don't meet
+    int VR_TeammatesLetOut(struct edict_s* mover,
+                           struct edict_s* touch); // SV_ClipToLinks, a trace starting inside touch: nonzero if both
+                                                   // are living players, not in deathmatch (vr_spawnspread.cpp)
     // Precise hit detection (vr_hitmodel.cpp): monsters' models, not their boxes, for moves with MOVE_HITMODEL (world.h).
     float VR_HitModelTolerance(int type); // SV_Move: the tolerance of the move's class; -1: not precise (the option off)
     int VR_HitModelTarget(struct edict_s* ent); // SV_ClipToLinks: nonzero if its model is what is hit
