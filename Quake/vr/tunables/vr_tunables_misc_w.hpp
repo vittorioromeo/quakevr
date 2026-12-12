@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "0a47c3609bce9cf5")
+#pragma detect_mismatch("qvr_tunables_table", "e39da8e78467aba0")
 #endif
 
 namespace qvr
