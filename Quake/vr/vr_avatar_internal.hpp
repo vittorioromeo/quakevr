@@ -198,6 +198,7 @@ struct Gait
     float landDipTimer{0.f};  // (terrainik) seconds remaining in landing dip absorption
     float landBlend{0.f};     // (terrainik) 1->0 smooth airborne-to-grounded ankle handoff
     float terrainDrop{0.f}; // (terrainik) smoothed pelvis height drop to meet the lower grounded foot (world units, <= 0)
+    float onSlope{0.f}; // (vrbody) on a slope (the floor under the box's middle tilted), eased 0 .. 1; 0 on a step's tread
     float terrainShare{1.f}; // (terrainik4) 0..1 share from lying/sliding/swim/climb/rope for unified torso & camera drop
     float     legWorld{0.f}; // (gemrev5) the leg's length solveTorso clamps the drop by (its legFit's), world units
     float     centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center
@@ -314,8 +315,20 @@ extern BodyLean bodyLean;
 // Once a frame for the body being posed, after updateGait: the lean's target from its movement, sprung.
 void updateLean(const Body& b, float dt);
 // vr_body_motion: the trunk leant about the neck's top and the hips' stride (sway, rise and fall, roll), `share` of it.
-// solveTorso, next to gaitTrunk.
-void leanTrunk(Body& b, const glm::vec3& top, float share);
+// solveTorso, next to gaitTrunk. `motion`: the share of the lean and the hips' sway, bob and roll taken (headsetMotion;
+// the hips' sink for the planted leg's reach, the walk's own, by `share` alone).
+void leanTrunk(Body& b, const glm::vec3& top, float share, float motion);
+// vrbody (his VR note vrstart_2026-12-12_16-58-15: the lean and sway "makes it hard for the player to consistently grab
+// things from the ammo pouch and from the holsters ... massively reduced"): the share of the motion (gaitTrunk,
+// leanTrunk) the body being posed takes: all of it flat-screen; hung from a headset, its player's Body Lean and Sway
+// in VR (yours: vr_body_motion_vr; another's his own, Subject::motionVr: every copy of his body, and the hit shape
+// laid on it, sways as his own does).
+[[nodiscard]] float headsetMotion(bool flatBody);
+// vrbody: the share of a headset body's (already reduced) motion your holster and pouch spots move with
+// (vr_body_holster_sway: Follower) once a hand is near one (gearPoint: with none near, the gear is on the drawn
+// body); 1 flat-screen and for another's body (his copy's gear takes his own share: Skeleton::gearSteady; his own
+// spots travel as his client has them: view::netHolsters).
+[[nodiscard]] float holsterFollow();
 // flatfeel: the share of the trunk's sideways stride (leanTrunk's hip shift, gaitTrunk's sway) his own flat-screen body
 // keeps seen from his own eyes looking down (vr_body_motion_look_down); 1 otherwise.
 [[nodiscard]] float lookDownSway();

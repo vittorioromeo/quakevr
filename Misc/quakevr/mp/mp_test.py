@@ -10652,6 +10652,7 @@ def gear_until(s, inst, ent, what, tries=40):
         got = [avatar_fields(l) for l in inst.lines[since:n + 1] if l.startswith("mp_gear: ent=%d " % ent)]
         if got:
             got[-1]["pieces"] = [l.strip() for l in inst.lines[since:n + 1] if l.startswith("mp_gearpiece: ent=%d " % ent)]
+            got[-1]["parts"] = [l.strip() for l in inst.lines[since:n + 1] if l.startswith("mp_gearpart: ent=%d " % ent)]
             return got[-1]
     s.check(what, False, "not listed in %d reports" % tries)
     return None
@@ -10764,6 +10765,23 @@ def gear_pieces(g, which):
     return out
 
 
+GEARPART_RE = re.compile(r"mp_gearpart: ent=\d+ holster=(\d+) (gun|sheath) at=\(([-\d.]+) ([-\d.]+) ([-\d.]+)\) "
+                         r"own=\(([-\d.]+) ([-\d.]+) ([-\d.]+)\)")
+
+
+def gear_parts(g, which):
+    """mp_gearpart lines of a gear_until result -> {(holster, gun|sheath): (x, y, z)}: each piece in the frame of the
+    part that carries it (the pelvis, the chest; metres of the body), where a piece on the body keeps its place as the
+    trunk moves: `which` "at" the copy's, "own" the viewer's own."""
+    out = {}
+    for p in g["parts"] if g else []:
+        m = GEARPART_RE.match(p)
+        if m:
+            v = [float(x) for x in m.groups()[2:]]
+            out[(int(m.group(1)), m.group(2))] = tuple(v[:3] if which == "at" else v[3:])
+    return out
+
+
 def holstersync_pair(s, viewer, owner, ev, eo, tries=20):
     """`viewer` draws `owner`'s copy with `owner`'s own holster places (his settings, sent in his calibration), not his
     own: each piece within 7 cm of where `owner`'s client has it on his own body (both in their bodies' frames:
@@ -10810,6 +10828,93 @@ def variantowned(s):
     srv.cmd("vr_ad_test 234")
     _, v = srv.wait(r"dwowned_mp: \d+ passed, \d+ failed", 60, since, "the variant checks' verdict")
     s.check("B's weapon key gives the Lance; a coop respawn keeps it owned", v.strip().endswith(", 0 failed"), v.strip())
+
+
+def holstersway(s):
+    """(vrbody; his VR note vrstart_2026-12-12_16-58-15) A and B both in headsets on a dedicated deathmatch server, B
+    with Body Lean and Sway in VR and Holsters and Pouches Follow the Sway both at 1, B held in front of A (vr_dm_test
+    23: every holster filled). Twice, first with both A's sliders at 1 (origin/next's motion), then at 0.5 and 0.25
+    (the defaults): A steps and stops, stands, then strafes left and right and runs forth and back, and B's copy of A's
+    holstered guns and sheaths is compared with where A's own client has them on his body (vr_mp_gearcheck's pieces on
+    the parts that carry them: mp_gearpart; the two clients' samples at different times). On origin/next's motion A's
+    own hip gear is not rigid on his drawn hips (5 to 10 cm from a copy's, moving and standing after a stop: older than
+    the sliders, by the stance his feet stop in; measured here beside the defaults', not judged). The checks: B has
+    seen A move; at the defaults the copy is within 10 cm standing and moving, that older span: A's sliders put no gap
+    of their own between his gear and what the others see (drawn at its steady spot always, 3 units more, it was)."""
+    srv = s.server(dedicated=True)
+    srv.start()
+    srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
+        DM_TIMELIMIT, DM_MAP))
+    srv.wait(r"mp_server: map=%s" % DM_MAP, 120, what="the server on %s" % DM_MAP)
+    a = s.client("A").start()
+    b = s.client("B").start()
+    a.cmd(s.connect_cmd(a))
+    _, ja = a.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="A joined %s" % DM_MAP)
+    b.cmd(s.connect_cmd(b))
+    _, jb = b.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="B joined %s" % DM_MAP)
+    ea, eb = int(fields(ja)["self"]), int(fields(jb)["self"])
+    a.cmd("name A; vr_body_motion_vr 1; vr_body_holster_sway 1")
+    b.cmd("name B; vr_body_motion_vr 1; vr_body_holster_sway 1")
+    since_a = a.mark()
+    srv.cmd("vr_dm_test_who 1; vr_dm_test 23")
+    _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "player B held in front of A")
+    s.check("player B held in front of A (vr_dm_test 23)", "FAIL" not in ready, ready.strip())
+
+    def sample(label, n):
+        worst, pieces = None, 0
+        for _ in range(n):
+            gv = gear_until(s, b, ea, "%s: B draws A's copy" % label)
+            go = gear_until(s, a, eb, "%s: A's own pieces" % label)
+            if gv is None or go is None:
+                return None, 0
+            copy, own = gear_parts(gv, "at"), gear_parts(go, "own")  # (on the carrying part: the samples' times apart)
+            keys = sorted(set(copy) & set(own))
+            pieces = max(pieces, len(keys))
+            far = max((math.dist(copy[k], own[k]) for k in keys), default=None)
+            if far is not None and (worst is None or far > worst):
+                worst = far
+        return worst, pieces
+
+    most, rest = {}, {}
+    for sliders, cmd in (("both A's sliders at 1 (origin/next's motion)", "vr_body_motion_vr 1; vr_body_holster_sway 1"),
+                         ("A's sliders at 0.5 and 0.25", "vr_body_motion_vr 0.5; vr_body_holster_sway 0.25")):
+        a.cmd(cmd)
+        # (a step and a stop first: each pass's standing sample is of a body that has walked and stopped, its feet as
+        # they came to rest, the same in both)
+        since_b = b.mark()
+        a.cmd("vr_mock_stick off 0 1")
+        wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A step off")
+        a.cmd("vr_mock_stick off 0 0")
+        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+        still, pieces = None, 0
+        for _ in range(20):  # (A's calibration at B, B's copy posed at A, A at rest: a definite end)
+            still, pieces = sample("standing", 1)
+            if still is not None and pieces >= 4 and still <= 0.01:
+                break
+        rest[sliders] = still if still is not None and pieces >= 4 else 9.0
+        s.note("%s, standing after a stop: %d pieces, farthest %.3f m" % (sliders, pieces, rest[sliders]))
+        most[sliders], moved, notes = 0.0, 0, []
+        for label, go in (("strafing left", "vr_mock_stick off -1 0"), ("strafing right", "vr_mock_stick off 1 0"),
+                          ("running", "vr_mock_stick off 0 1"), ("running back", "vr_mock_stick off 0 -1")):
+            since_b = b.mark()
+            a.cmd(go)
+            moved += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A %s" % label) else 0
+            worst, pieces = sample(label, 4)
+            a.cmd("vr_mock_stick off 0 0")
+            wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+            notes.append("%s %s" % (label, "none" if worst is None else "%.3f" % worst))
+            most[sliders] = max(most[sliders], worst if worst is not None and pieces >= 4 else 9.0)
+        s.check("%s: B has seen A move off each time (strafing left and right, running forth and back)" % sliders,
+                moved == 4, "%d of 4" % moved)
+        s.note("%s, moving: farthest m: %s" % (sliders, ", ".join(notes)))
+    (nxt, now), (rest_nxt, rest_now) = list(most.values()), list(rest.values())
+    s.check("A's sliders at the defaults, standing after a stop: B draws A's holstered guns and sheaths where A's own "
+            "client has them (within 10 cm: origin/next's motion's own span)", rest_now <= 0.10,
+            "%.3f m; on origin/next's motion %.3f m" % (rest_now, rest_nxt))
+    s.check("A's sliders at the defaults, strafing and running: the same (within 10 cm)", now <= 0.10,
+            "%.3f m; on origin/next's motion %.3f m" % (now, nxt))
+    s.metric("holstersway_farthest_m", {"next": nxt, "defaults": now, "next_standing": rest_nxt,
+                                         "defaults_standing": rest_now})
 
 
 def holstersync(s):
@@ -13593,6 +13698,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             variantowned(s)
         elif test == "mp_holstersync":
             holstersync(s)
+        elif test == "mp_holstersway":
+            holstersway(s)
         elif test == "mp_attach":
             attach(s)
         elif test == "mp_dualreload":
@@ -13743,6 +13850,7 @@ SUITE = [
     ("mp_botgrab", ()),
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
+    ("mp_holstersway", ()),
     ("mp_attach", ()),
     ("mp_dualreload", ()),
     ("mp_hitflinch", ()),

@@ -143,7 +143,7 @@ void measure(const Body& b, const hands::State& s, const HandPose handPoses[2], 
     const Bind& bd   = bind();
     const float drop = terrainDropZ();
     // The eye the body is seen from: a headset's is the tracked head; the flat view rides down with the body.
-    const float eyeZ = s.head.z + b.groundDrop;
+    const float eyeZ = s.head.z + (st.flat ? b.groundDrop : 0.f);
     w.drop           = za::min(w.drop, drop);
     w.pelvisLo       = za::min(w.pelvisLo, eyeZ - b.bones[Pelvis].pos.z);
     w.pelvisHi       = za::max(w.pelvisHi, eyeZ - b.bones[Pelvis].pos.z);
@@ -292,7 +292,7 @@ void stFrame(const Body& b, const hands::State& s, const HandPose handPoses[2])
     if (st.watch > 0)
     {
         measure(b, s, handPoses, st.here);
-        st.watchLo = za::min(st.watchLo, s.head.z + b.groundDrop - b.bones[Head].pos.z);
+        st.watchLo = za::min(st.watchLo, s.head.z + (localFlat() ? b.groundDrop : 0.f) - b.bones[Head].pos.z);
         if (++st.frame >= st.watch)
         {
             printWorst("watched", st.here);
