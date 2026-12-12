@@ -132,11 +132,12 @@ struct WorldDiff
     int        points{0};  // the points compared
     int        differ{0};  // ... more than 2 of 255 apart
     int        visible{0}; // ... more than 8
+    int        turned{0};  // ... whose light comes from elsewhere (the light directions' texel there, by more than 8)
     double     worst{0.0}; // the most apart, where, and the two lights there
     glm::dvec3 at{0.0}, has{0.0}, want{0.0};
     za::U8     styles[4]{255, 255, 255, 255}; // ... and that surface's
 };
-void compareWorld(const Face& f, const Map& map, const unsigned* light, WorldDiff& out);
+void compareWorld(const Face& f, const Map& map, const unsigned* light, const unsigned* lux, WorldDiff& out);
 // Whether a map of `maps` reads otherwise than the bake writes (3+ styles): drawnTexels needed.
 [[nodiscard]] bool drawnDiffers(const za::Vector<Map>& maps);
 // Style `st`'s RGB (0x00bbggrr) at luxel (i, k) of map `m` read from `drawn` (drawnTexels' layout), as the shader does.

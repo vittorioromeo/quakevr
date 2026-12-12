@@ -1240,6 +1240,23 @@ void beginFace(Job& j)
     return glm::dvec3{0.0};
 }
 
+// World surface `s`'s light direction at its luxel nearest p, as the world draws it (VR_FillSurfaceLux); 0: it has none
+// (no .lux: the shader guesses there, and must in a piece's face on it too).
+[[nodiscard]] unsigned worldLux(const msurface_t& s, const glm::dvec3& p)
+{
+    const int smax = (s.extents[0] >> 4) + 1, tmax = (s.extents[1] >> 4) + 1;
+    int       c[2];
+    for (int a = 0; a < 2; a++)
+    {
+        const float* v = s.texinfo->vecs[a];
+        c[a] = za::clamp(static_cast<int>(
+                             za::floor((p.x * v[0] + p.y * v[1] + p.z * v[2] + v[3] - s.texturemins[a]) / 16.0 + 0.5)),
+                         0,
+                         (a ? tmax : smax) - 1);
+    }
+    return VR_SurfaceLuxel(&s, c[1] * smax + c[0]);
+}
+
 void bakeLuxel(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -1295,6 +1312,12 @@ void bakeLuxel(Job& j)
                 j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
                     worldLuxel(*world, own, map.styles[st]));
             }
+        }
+        // darksquare: and where it comes from. Left straight on, the whole cell's bumps and their shade showed another
+        // light than the wall round it.
+        if (const int x = map.x + i, y = map.y + k; x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+        {
+            j.out.lux[static_cast<za::SizeT>(y * rectWidth + x)] = worldLux(*world, own);
         }
         j.lit[static_cast<za::SizeT>(j.luxel)] = 1;
         j.luxels++;
@@ -1385,7 +1408,11 @@ void bakeLuxel(Job& j)
     if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
     {
         unsigned luxel = straightOn;
-        if (glm::length(dir) > 1e-6)
+        if (!j.worldShown.empty() && !j.worldShown[0]->luxsamples)
+        {
+            luxel = 0u; // (the face's other luxels, the world's, have no direction: the filter can't mix the two)
+        }
+        else if (glm::length(dir) > 1e-6)
         {
             const glm::dvec3 d   = glm::normalize(dir);
             const auto       enc = [](double v)
@@ -1771,6 +1798,10 @@ void seed(const qmodel_t*         world,
                     {
                         light[st] = worldLuxel(*s, own, map.styles[st]);
                     }
+                    if (const int x = map.x + col, y = map.y + row; x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+                    {
+                        out.lux[static_cast<za::SizeT>(y * rectWidth + x)] = worldLux(*s, own);
+                    }
                     got   = true;
                     scale = 1.0;
                 }
@@ -1954,7 +1985,7 @@ bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, doub
     return s.numedges >= 3;
 }
 
-void compareWorld(const Face& f, const Map& map, const unsigned* light, WorldDiff& out)
+void compareWorld(const Face& f, const Map& map, const unsigned* light, const unsigned* lux, WorldDiff& out)
 {
     const qmodel_t* w = currentWorld();
     if (!w || f.poly.empty())
@@ -2036,6 +2067,16 @@ void compareWorld(const Face& f, const Map& map, const unsigned* light, WorldDif
                 ZA_MEMCPY(out.styles, on->styles, sizeof(out.styles));
             }
         }
+        // (the luxel nearest, if the surface's lightmap has it)
+        const int        nx = static_cast<int>(x + 0.5), ny = static_cast<int>(y + 0.5);
+        const glm::dvec3 near = gridPoint(j, f, map, nx, ny);
+        const unsigned   la = lux[(map.y + ny) * rectWidth + map.x + nx], lb = worldLux(*on, near);
+        int              turn = 0;
+        for (int b = 0; b < 32; b += 8)
+        {
+            turn = za::max(turn, za::abs(static_cast<int>((la >> b) & 0xffu) - static_cast<int>((lb >> b) & 0xffu)));
+        }
+        out.turned += turn > 8 ? 1 : 0;
         out.points++;
         out.differ += most > 2.0 ? 1 : 0;
         out.visible += most > 8.0 ? 1 : 0;

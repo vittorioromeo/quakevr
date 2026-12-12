@@ -2646,11 +2646,12 @@ void light_f()
             for (za::SizeT k = 0; k < faces.size() && k < e.maps.size(); k++)
             {
                 brushlight::WorldDiff one;
-                brushlight::compareWorld(faces[k], e.maps[k], e.texels.light.data(), one);
+                brushlight::compareWorld(faces[k], e.maps[k], e.texels.light.data(), e.texels.lux.data(), one);
                 d.faces += one.faces;
                 d.points += one.points;
                 d.differ += one.differ;
                 d.visible += one.visible;
+                d.turned += one.turned;
                 if (one.worst > d.worst)
                 {
                     d.worst = one.worst;
@@ -2693,13 +2694,14 @@ void light_f()
             }
         });
         Con_Printf(
-            "brush light check: %d pieces, %d faces on the world's surfaces, %d points, %d differ, %d visibly, worst "
-            "%.0f at %.0f %.0f %.0f (has %.0f %.0f %.0f, the world %.0f %.0f %.0f)\n",
+            "brush light check: %d pieces, %d faces on the world's surfaces, %d points, %d differ, %d visibly, %d turned, "
+            "worst %.0f at %.0f %.0f %.0f (has %.0f %.0f %.0f, the world %.0f %.0f %.0f)\n",
             pieces,
             d.faces,
             d.points,
             d.differ,
             d.visible,
+            d.turned,
             d.worst,
             d.at.x,
             d.at.y,
