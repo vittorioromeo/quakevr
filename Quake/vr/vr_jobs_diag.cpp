@@ -5,6 +5,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
+#include "cvar.h"
 #include "Zancle/Trait/Decay.hpp"
 #include "vr_jobs.hpp"
 
@@ -20,8 +21,10 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Vocabulary/Optional.hpp"
 
 #if defined(__linux__)
     #include <dirent.h> // (vr_threads_info: /proc/self/task)
@@ -723,6 +726,97 @@ void test_f()
         }
         check(g && jobs::workers() > 0 && v == 7,
               va("the game's pool: %d workers (%d hardware threads)", jobs::workers(), jobs::hardwareThreads()));
+    }
+
+    // fitCpus (mixstall): the game's pool follows the CPUs' count only once it has held and the pool is idle, and a
+    // pool sized by name is left alone. (The counts here are the test's own: fitCpusLook.)
+    if (jobs::pool() && jobs::askedWorkerCount() == 0)
+    {
+        const int  w0    = jobs::workers();
+        const int  other = w0 > 1 ? w0 - 1 : w0 + 1;
+        const int  third = other + 1 == w0 ? w0 + 1 : other + 1;
+        const auto looks = [](int usable, int times)
+        {
+            int made = 0;
+            for (int i = 0; i < times; i++)
+            {
+                made += jobs::fitCpusLook(usable) ? 1 : 0;
+            }
+            return made;
+        };
+        const auto settle = []
+        {
+            for (int i = 0; i < 500 && !jobs::idleNow(); i++)
+            {
+                sleepMs(1);
+            }
+            return jobs::idleNow();
+        };
+        const bool idle0 = settle();
+        int made = looks(other, 2) + looks(w0, 1) + looks(other, 2) + looks(w0, 1) + looks(other, 1) + looks(third, 2) +
+                   looks(w0, 1);
+        check(idle0 && made == 0 && jobs::workers() == w0,
+              va("fitCpus: a CPU count that flickers (%d, %d, %d: never the same in 3 looks) makes no new pool",
+                 w0,
+                 other,
+                 third));
+
+        {
+            za::Atomic<int>           go{0};
+            constexpr int             maxHeld = 40;
+            za::Optional<Future<int>> held[maxHeld];
+            const int                 n = za::min(w0 + 2, maxHeld);
+            for (int i = 0; i < n; i++)
+            {
+                held[i].emplace(jobs::async([&go]
+                {
+                    while (!go.loadSeqCst())
+                    {
+                        sleepMs(1);
+                    }
+                    return 1;
+                }));
+            }
+            sleepMs(5);
+            const bool busy = !jobs::idleNow();
+            made            = looks(other, 8);
+            const bool left = made == 0 && jobs::workers() == w0;
+            go.storeSeqCst(1);
+            int sum = 0;
+            for (int i = 0; i < n; i++)
+            {
+                sum += held[i]->get();
+            }
+            const bool idle = settle();
+            made            = looks(other, 1);
+            const int v     = jobs::async([] { return 7; }).get();
+            check(busy && left && sum == n && idle && made == 1 && jobs::workers() == other && v == 7,
+                  va("fitCpus: with %d jobs running and queued the pool is left as it is (8 looks); once idle it is made "
+                     "again, %d workers, and runs a job",
+                     n,
+                     other));
+        }
+
+        settle();
+        made             = looks(w0, 2);
+        const bool early = made == 0 && jobs::workers() == other;
+        made             = looks(w0, 1);
+        check(early && made == 1 && jobs::workers() == w0,
+              va("fitCpus: a count that holds for 3 looks is followed, once (%d workers again)", w0));
+
+        Cvar_SetValue("vr_jobs_threads", static_cast<float>(other));
+        const bool asked = jobs::askedWorkerCount() == other && jobs::workers() == other;
+        made             = looks(w0, 8);
+        const bool kept  = made == 0 && jobs::workers() == other;
+        Cvar_SetValue("vr_jobs_threads", 0.f);
+        check(asked && kept && jobs::askedWorkerCount() == 0 && jobs::workers() > 0,
+              va("fitCpus: a pool sized by name (vr_jobs_threads %d) is left alone (8 looks); 0 again: %d workers",
+                 other,
+                 jobs::workers()));
+    }
+    else
+    {
+        Con_Printf("vr_jobs_test: fitCpus's checks left out (the pool is sized by name: vr_jobs_threads)\n");
     }
 
     Con_Printf("vr_jobs_test: %d passed, %d failed (%.0f ms)\n",

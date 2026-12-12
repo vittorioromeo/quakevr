@@ -141,14 +141,6 @@ void S_ExtraUpdate (void);
 void S_MixKick (qboolean extra);	/* QVR: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in R_RenderScene; without the pool, extra: S_ExtraUpdate */
 void S_MixJoinAt (const char *file, int line);	/* QVR: the pool's mix done (every sound entry point, the cache's frees and moves); a no-op off the main thread */
 #define S_MixJoin() S_MixJoinAt (__FILE__, __LINE__)	/* (snd_mixstats lists the joins by where) */
-qboolean S_MixJoinFrameAt (const char *file, int line);	/* QVR: the frame's own sound update (BGM_Update, S_Update, the next kick): true with the pool's mix done (joined); false while a worker still runs it, up to snd_mixnowait ms after its kick: the update is made at the next kick instead of waiting */
-#define S_MixJoinFrame() S_MixJoinFrameAt (__FILE__, __LINE__)
-typedef struct sndnowaitstats_s	/* QVR: snd_mixstats' counts since its reset (vr_snd_nowait_test) */
-{
-	int	kicks, paints, underruns, waits, late, lateforced, updates, deferred, queued;	/* updates: S_Update calls that ran; queued: sound calls waiting for the next join now */
-	double	waitmax, jobmax;	/* the longest join's wait and mix, ms */
-} sndnowaitstats_t;
-void S_MixNoWaitStats (sndnowaitstats_t *out);
 void S_TransferTest (dma_t *fmt, const portable_samplepair_t *paint, int n);	/* QVR: the output stage alone into fmt's buffer (vr_snd_outtest) */
 const char *SNDDMA_DefaultDevice (int *rate, int *channels);	/* QVR: the system's default output device as SDL reports it (its name; rate and channels 0 when unknown) */
 

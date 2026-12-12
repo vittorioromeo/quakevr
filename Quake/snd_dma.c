@@ -45,7 +45,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "host.h"
 #include "vr/vr_tracy.h"
 #include "snd_codec.h"
-#include "bgmusic.h" // QVR: BGM_Update (a frame's update made at the next kick: snd_mixnowait)
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_content.h"
@@ -216,8 +215,11 @@ void S_Init (void)
 	Cvar_RegisterVariable(&snd_deferstarts); // QVR
 	Cvar_RegisterVariable(&snd_precachenowait); // QVR
 	Cvar_RegisterVariable(&snd_mixtrace); // QVR
-	Cvar_RegisterVariable(&snd_mixnowait); // QVR
-	Cvar_RegisterVariable(&snd_mixtest_slow); // QVR
+	Cvar_RegisterVariable(&snd_testclock); // QVR
+	Cvar_RegisterVariable(&snd_mixthread); // QVR (measurement build)
+	Cvar_RegisterVariable(&snd_mixthread_nice); // QVR (measurement build)
+	Cvar_RegisterVariable(&snd_jobs_nice); // QVR (measurement build)
+	Cvar_RegisterVariable(&snd_mixbound); // QVR (measurement build)
 	Cmd_AddCommand("snd_mixstats", S_MixStats_f); // QVR
 	Cmd_AddCommand("snd_cutoffs", S_Cutoffs_f); // QVR: the sounds cut off by others
 	// QVR END
@@ -1070,20 +1072,7 @@ Called once each time through the main loop
 */
 void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 {
-	// QVR BEGIN: the pool's mix (S_MixKick) done first; a worker still on it: this update at the next kick (snd_mixnowait)
-	if (!S_MixJoinFrame ())
-	{
-		VectorCopy (origin, snd_lateupdate.origin);
-		VectorCopy (forward, snd_lateupdate.forward);
-		VectorCopy (right, snd_lateupdate.right);
-		VectorCopy (up, snd_lateupdate.up);
-		snd_lateupdate.pending = true;
-		snd_mixstats.late++;
-		return;
-	}
-	snd_lateupdate.pending = false;
-	snd_mixstats.updates++;
-	// QVR END
+	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	VR_TRACY_SCOPE("Audio update");
 	int			i, j;
 	int			total;
@@ -1233,6 +1222,21 @@ static void GetSoundtime (void)
 
 	fullsamples = shm->samples / shm->channels;
 
+	// QVR BEGIN: snd_testclock: the frames run are the clock (a test's: the same samples painted in every run)
+	if (snd_testclock.value > 0.f)
+	{
+		if (snd_testclock_base < 0) // (switched on: from what is painted so far, so every run starts with the same lead)
+		{
+			snd_testclock_base = paintedtime;
+			snd_testclock_frame = host_framecount;
+		}
+		soundtime = snd_testclock_base
+			+ (int) ((double) (host_framecount - snd_testclock_frame) * shm->speed / snd_testclock.value);
+		return;
+	}
+	snd_testclock_base = -1;
+	// QVR END
+
 // it is possible to miscount buffers if it has wrapped twice between
 // calls to S_Update.  Oh well.
 	samplepos = SNDDMA_GetDMAPos();
@@ -1327,6 +1331,10 @@ static void S_Update_ (void)
 	endtime = soundtime + (unsigned int)(_snd_mixahead.value * shm->speed);
 	samps = shm->samples >> (shm->channels - 1);
 	endtime = q_min(endtime, (unsigned int)(soundtime + samps));
+	// QVR BEGIN (measurement build): the kick's mix paints at most snd_mixbound samples while twice that lead is left
+	if (snd_mixbound.value > 0.f && snd_mixjobqueued >= 0.0 && paintedtime - soundtime >= 2 * (int) snd_mixbound.value)
+		endtime = q_min (endtime, (unsigned int) (paintedtime + (int) snd_mixbound.value));
+	// QVR END
 	endtime = VR_SndMixEnd (paintedtime, endtime); // QVR: whole frames of the spatial audio's voices
 	// QVR BEGIN: snd_mixtrace
 	if (trace)

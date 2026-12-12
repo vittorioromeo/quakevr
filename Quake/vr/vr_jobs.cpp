@@ -27,8 +27,9 @@ za::Atomic<unsigned> tracyQueued{0};
 
 #include <stdio.h> // (snprintf: describeNow, the stall line)
 #if defined(__linux__)
-    #include <sys/prctl.h> // (noteWorkers: the workers' names)
-    #include <unistd.h>    // (gettid)
+    #include <sys/prctl.h>    // (adoptThread: the workers' names)
+    #include <sys/resource.h> // (adoptThread: setpriority)
+    #include <unistd.h>       // (gettid)
 #endif
 
 namespace qvr::jobs
@@ -61,7 +62,8 @@ Busy             busy[maxBusy];       // seat-shared: the job pool's (one proces
 za::Atomic<int>  busySlots{0};        // seat-shared: the job pool's (one process)
 thread_local int busySlot = -1;       // seat-shared: the job pool's (a worker thread's)
 za::Atomic<za::SizeT> queuedTasks{0}; // seat-shared: the job pool's (one process); posted with Pool::post and not started
-za::Atomic<void (*)(const char*)> stallReport{nullptr}; // seat-shared: the job pool's (one process)
+za::Atomic<void (*)(const char*)> stallReport{nullptr};  // seat-shared: the job pool's (one process)
+za::Atomic<int>                   workerNiceNow{noNice}; // seat-shared: the job pool's (one process): setWorkerNice
 
 // Marks this worker busy with `what` while it lives (then puts back what it was busy with: a nested call's chunk).
 class BusyScope
@@ -247,11 +249,6 @@ void Task::post(Pool& pool, void (*fn)(void*), void* context, const za::SourceLo
 void Task::wait() noexcept
 {
     job->wait();
-}
-
-bool Task::done() const noexcept
-{
-    return job->phase.loadAcquire() == 2;
 }
 
 // ----------------------------------------------------------------------------
@@ -507,7 +504,7 @@ void noteWorkers(Pool& p, int n)
             const int  k   = workerIds.arrived.fetchAddSeqCst(1);
             char       name[16];
             snprintf(name, sizeof(name), "qvr job %d", k);
-            prctl(PR_SET_NAME, name, 0, 0, 0);
+            adoptThread(name, workerNiceNow.loadRelaxed());
             const za::I64 until = za::Clock::nowNanoseconds() + 200'000'000;
             while (workerIds.arrived.loadSeqCst() < n && za::Clock::nowNanoseconds() < until)
             {
@@ -578,6 +575,52 @@ void restart(int workers)
 {
     shutdown();
     init(workers);
+}
+
+bool idleNow() noexcept
+{
+    if (queuedTasks.loadRelaxed() != 0)
+    {
+        return false;
+    }
+    const int slots = za::min(busySlots.loadRelaxed(), maxBusy);
+    for (int i = 0; i < slots; i++)
+    {
+        if (busy[i].what.loadAcquire())
+        {
+            return false;
+        }
+    }
+    const Pool* p = pool();
+    return !p || (p->helpersQueued() == 0 && p->gatesInUse() == 0);
+}
+
+void adoptThread(const char* name, int nice) noexcept
+{
+#if defined(__linux__)
+    prctl(PR_SET_NAME, name, 0, 0, 0);
+    if (nice != noNice)
+    {
+        setpriority(PRIO_PROCESS, static_cast<id_t>(gettid()), nice); // (refused: it keeps its maker's)
+    }
+#else
+    (void)name;
+    (void)nice;
+#endif
+}
+
+void setWorkerNice(int nice) noexcept
+{
+    workerNiceNow.storeRelaxed(nice);
+}
+
+za::UniquePtr<Pool> makeLane(const char* name, int nice)
+{
+    za::UniquePtr<Pool> lane = za::makeUnique<Pool>(1);
+    // (only posted: nobody waits for it, so only the lane's thread runs it, before anything posted after it)
+    auto adopt = [name, nice] { adoptThread(name, nice); };
+    lane->post(detail::JobPtr<detail::Job>{new detail::JobOf<void, decltype(adopt)>(ZA_MOVE(adopt))});
+    return lane;
 }
 
 void setHeapTidy(int milliseconds)

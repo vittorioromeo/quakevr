@@ -1120,14 +1120,10 @@ void sampleCounts()
     {
         c.beams += b.model && b.endtime >= cl.time ? 1.0 : 0.0;
     }
-    // (a read of the channels on the main thread: the pool's mix done first, S_MixKick; a worker still on it and the
-    // frame not waiting, snd_mixnowait: none counted in this sample)
-    if (S_MixJoinFrame())
+    S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
+    for (int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
     {
-        for (int i = 0; i < MAX_DYNAMIC_CHANNELS + NUM_AMBIENTS && i < total_channels; i++)
-        {
-            c.channels += snd_channels[i].sfx ? 1.0 : 0.0;
-        }
+        c.channels += snd_channels[i].sfx ? 1.0 : 0.0;
     }
     int texts = 0, boards = 0;
     text3d::counts(texts, boards);

@@ -19,6 +19,8 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_api_runtime.h"
 
+extern "C" cvar_t snd_jobs_nice; // (measurement build: snd_dma_mixstate.c)
+
 namespace qvr::jobs
 {
 
@@ -29,11 +31,21 @@ namespace
 // queued run first.
 int askedWorkers = 0; // seat-shared: the pool's: the count asked for by name (the command line, the cvar); 0: the CPUs'
 
+// fitCpus's look kept: the count the CPUs would give now when it is not the pool's, and in how many looks in a row.
+struct Fit
+{
+    int want{0};
+    int looks{0};
+};
+Fit fit; // seat-shared: the pool's (the process's one)
+
 void onThreads(cvar_t* var)
 {
     askedWorkers = za::clamp(static_cast<int>(var->value), 0, 64);
+    fit          = {};
     if (pool())
     {
+        setWorkerNice(static_cast<int>(snd_jobs_nice.value)); // (measurement build)
         restart(za::clamp(static_cast<int>(var->value), 0, 64));
         Con_Printf("vr_jobs: %d workers\n", workers());
     }
@@ -84,22 +96,67 @@ void start()
 // workers for 3 CPUs. In a blast the carve's jobs kept all five busy beside the main thread, the system took each
 // off its core for 4-10 ms at a time, and whoever waited for one stood still that long (the frame at the sound
 // mix's join: 13-20 ms). Now a pool sized by the CPUs (no count asked for by name) is made again when their number
-// changes: 2 workers there (audit_questcpu's measured best), each made at the main thread's priority then. Called
-// every frame from the main thread; it looks every 64th.
-void fitCpus(unsigned frame)
+// changes: 2 workers there (audit_questcpu's measured best). Called every frame from the main thread; it looks every
+// 64th.
+//
+// When it does, and why that is safe:
+// - A pool sized by name (vr_jobs_threads, the command line's) is never touched.
+// - The CPUs' count must differ from the pool's in fitLooks looks in a row (about 2.7 s at 72 Hz) and be the same in
+//   each: a count that flickers, or changes and comes back, makes nothing; made again, the pool waits as long for the
+//   next change, so it is made at most once in that time whatever the system does.
+// - The pool is made again only in a frame that finds it idle (jobs::idleNow: no task queued or running on any pool,
+//   no parallelFor under way), looked for every frame once the count has held. A carve, a load or the sound's mix
+//   under way puts it off; nothing is run early, moved or waited for. The main thread posts nothing between that look
+//   and the new pool, and an idle worker cannot, so no job meets the pool being destroyed. A Future or Task already
+//   run keeps its result (its job is its own, not the pool's).
+constexpr int fitLooks = 3;
+
+bool fitCpusLook(int usableWorkers)
 {
-    if ((frame & 63u) != 0u || askedWorkers > 0 || !pool())
+    if (askedWorkers > 0 || !pool())
     {
-        return;
+        fit = {};
+        return false;
     }
-    const int want = za::min(static_cast<int>(za::ThreadPool::getOptimalWorkerCount()), 31);
+    const int want = za::clamp(usableWorkers, 1, 31);
     if (want == workers())
     {
-        return;
+        fit = {};
+        return false;
+    }
+    if (want != fit.want)
+    {
+        fit = {want, 1};
+        return false;
+    }
+    if (fit.looks < fitLooks)
+    {
+        fit.looks++;
+    }
+    if (fit.looks < fitLooks || !idleNow())
+    {
+        return false;
     }
     const int before = workers();
-    restart(0);
+    fit              = {};
+    setWorkerNice(static_cast<int>(snd_jobs_nice.value)); // (measurement build)
+    restart(want);
     Con_Printf("vr_jobs: %d workers now, %d before (the game may run on %d CPUs)\n", workers(), before, hardwareThreads());
+    return true;
+}
+
+int askedWorkerCount() noexcept
+{
+    return askedWorkers;
+}
+
+void fitCpus(unsigned frame)
+{
+    if ((frame & 63u) != 0u && fit.looks < fitLooks)
+    {
+        return; // (every 64th frame; every frame once the count has held and the pool is waited for)
+    }
+    fitCpusLook(static_cast<int>(za::ThreadPool::getOptimalWorkerCount()));
 }
 
 void registerCommands()

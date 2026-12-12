@@ -2070,17 +2070,19 @@ void init()
     Cmd_AddCommand("vr_snd_wrap_test", wrapTest_f);
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
-    Cmd_AddCommand("vr_snd_nowait_test", nowaitTest_f);
     Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
     Cmd_AddCommand("vr_geomodaudio_test", carveTest_f); // (geomodaudio: vr_audiocarve_test.cpp)
     makeInterpTable();
 }
+
+void stopMixLane(); // (below: the mix done and its own thread joined)
 
 void shutdown()
 {
     if (live)
     {
         stopGameWav();
+        stopMixLane();
         live->shadow.mixer.destroy();
         live->sim.destroy();
         live->mixer.destroy();
@@ -2735,8 +2737,23 @@ namespace
 // The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; archive/ROUND22.md, "Sound mix off the render path").
 jobs::Task mixTask;
 bool       mixPosted = false;
+// The mix's own thread (mixstall, 2026-12-12; docs/vr-port/ROUND28.md): on a Quest the pool has 2 workers, a blast's
+// carve keeps both busy for its 100-450 ms, and the mix posted to that pool waited 5-9 ms in its queue, until the
+// frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
+// posted and is done, or nearly, when the frame comes for it. Its loops over the voices still take the game pool's
+// free workers. Made with the first mix; one thread asleep but for the mix on a PC.
+za::UniquePtr<jobs::Pool> mixLane; // seat-shared: the mix's (one mix)
 
 } // namespace
+
+void qvr::audio::stopMixLane()
+{
+    VR_SndJobWait();
+    mixLane.reset();
+}
+
+extern "C" cvar_t snd_mixthread;      // (measurement build: snd_dma_mixstate.c)
+extern "C" cvar_t snd_mixthread_nice; // (measurement build)
 
 extern "C" int VR_SndJobPost(void (*fn)(void*))
 {
@@ -2745,14 +2762,17 @@ extern "C" int VR_SndJobPost(void (*fn)(void*))
     {
         return 0;
     }
+    if (snd_mixthread.value != 0.f) // (measurement build)
+    {
+        if (!mixLane)
+        {
+            mixLane = jobs::makeLane("qvr mix", static_cast<int>(snd_mixthread_nice.value));
+        }
+        p = mixLane.get();
+    }
     mixTask.post(*p, fn, nullptr);
     mixPosted = true;
     return 1;
-}
-
-extern "C" int VR_SndJobDone(void)
-{
-    return !mixPosted || mixTask.done() ? 1 : 0;
 }
 
 extern "C" void VR_SndJobWait(void)

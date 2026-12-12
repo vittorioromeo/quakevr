@@ -274,7 +274,6 @@ void wavCheck_f();
 void wrapTest_f();
 void mixCheckTest_f();
 void precacheTest_f();
-void nowaitTest_f(); // (mixstall) vr_snd_nowait_test
 
 // vr_audio.cpp: the render's mix on the pool (VR_SndJobPost, not yet waited for), and S_MixCheckAt's failures
 // (VR_SndMixRace) counted instead of ending the game while vr_snd_mixcheck_test counts them. The main thread's.
