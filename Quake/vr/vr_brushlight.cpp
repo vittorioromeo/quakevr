@@ -1274,9 +1274,15 @@ void bakeLuxel(Job& j)
     // there, and the filter bent the light near every cut: faint patches as wide as a luxel all round an untouched wall.
     const glm::dvec3  onFace = q - f.normal, own = gridPoint(j, f, map, i, k);
     const msurface_t* world = nullptr;
-    for (za::SizeT n = 0; !world && n < j.worldOn.size(); n++)
+    // (a surface the face shows a part of, the one the point is on before one it is only beside: a neighbour it shows
+    // nothing of holds a point at the edge too, with other light in its luxel there)
+    const za::Vector<const msurface_t*>& on = j.worldShown.empty() ? j.worldOn : j.worldShown;
+    for (const double tol : {0.01, 0.5})
     {
-        world = surfaceHolds(currentWorld(), j.worldOn[n], onFace, 0.5) ? j.worldOn[n] : nullptr;
+        for (za::SizeT n = 0; !world && n < on.size(); n++)
+        {
+            world = surfaceHolds(currentWorld(), on[n], onFace, tol) ? on[n] : nullptr;
+        }
     }
     const bool held = world != nullptr;
     // (no surface holds it -- a part another brush covered, or a cut -- but the filter blends it into the light of a
