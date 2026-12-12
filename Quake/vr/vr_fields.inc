@@ -185,6 +185,7 @@ QVR_FIELD(model_offset)
 
 // Weapons, holsters and ammo (networked as stats).
 QVR_FIELD(weaponflags)
+QVR_FIELD(steam) // a player's team (rogue_teamplay: the team rules' same-team check)
 QVR_FIELD(weapon2)
 QVR_FIELD(weaponmodel2)
 QVR_FIELD(weaponframe2)
