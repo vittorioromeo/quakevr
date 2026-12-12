@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e39da8e78467aba0")
+#pragma detect_mismatch("qvr_tunables_table", "a3a2061be3c071e9")
 #endif
 
 namespace qvr
@@ -101,11 +101,12 @@ inline constexpr Tunable vr_grass_sound_max{"vr_grass_sound_max", "4", tunableVa
 inline constexpr Tunable vr_grass_sound_hand_vol{"vr_grass_sound_hand_vol", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_grass_sound_hand_speed{"vr_grass_sound_hand_speed", "40", tunableValue("40")};
 inline constexpr Tunable vr_grass_sound_hand_stride{"vr_grass_sound_hand_stride", "20", tunableValue("20")};
+inline constexpr Tunable vr_grass_sound_slow_time{"vr_grass_sound_slow_time", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_grass_sound_crush_vol{"vr_grass_sound_crush_vol", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_grass_sound_crush_speed{"vr_grass_sound_crush_speed", "120", tunableValue("120")};
 inline constexpr Tunable vr_grass_sound_lie_height{"vr_grass_sound_lie_height", "22", tunableValue("22")};
 #else
-extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3728]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_grass_bend = tunables[3358];
 inline constexpr Tunable& vr_grass_bend_max = tunables[3359];
 inline constexpr Tunable& vr_grass_bend_player = tunables[3360];
@@ -193,9 +194,10 @@ inline constexpr Tunable& vr_grass_sound_max = tunables[3441];
 inline constexpr Tunable& vr_grass_sound_hand_vol = tunables[3442];
 inline constexpr Tunable& vr_grass_sound_hand_speed = tunables[3443];
 inline constexpr Tunable& vr_grass_sound_hand_stride = tunables[3444];
-inline constexpr Tunable& vr_grass_sound_crush_vol = tunables[3445];
-inline constexpr Tunable& vr_grass_sound_crush_speed = tunables[3446];
-inline constexpr Tunable& vr_grass_sound_lie_height = tunables[3447];
+inline constexpr Tunable& vr_grass_sound_slow_time = tunables[3445];
+inline constexpr Tunable& vr_grass_sound_crush_vol = tunables[3446];
+inline constexpr Tunable& vr_grass_sound_crush_speed = tunables[3447];
+inline constexpr Tunable& vr_grass_sound_lie_height = tunables[3448];
 #endif
 
 } // namespace qvr
