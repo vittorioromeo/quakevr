@@ -407,7 +407,7 @@ void viewFrame()
     const double now        = cl.time;
     const float dt = debrisTime < 0.0 || now < debrisTime ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
     debrisTime = now;
-    if (flatplay::active() && dt > 0.f)
+    if (counts.measureFlatArms && flatplay::active() && dt > 0.f)
     {
         measureArms();
     }

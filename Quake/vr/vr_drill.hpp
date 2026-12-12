@@ -78,6 +78,7 @@ struct Stats
     // the other's: their most stretch (1: the bones' own length) and the view's pitch there, the widest gap between a
     // drawn hand's wrist and its arm's end (units), the frames one stood open; the frames the other hand was off the
     // grip after it took it; the crosshair's point at most this far off the drawn drill's bit's line.
+    bool  measureFlatArms{false};
     int   armFrames{0};
     int   armSkip{0}; // frames still left out (a view snapped round: its eases)
     float armStretch[2]{0.f, 0.f};

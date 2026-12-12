@@ -1053,6 +1053,7 @@ QVR_DEBUG_CMD void test_f()
         { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : other; };
         if (!strcmp(arg, "reset"))
         {
+            ds.measureFlatArms = true;
             ds.armFrames = ds.armLost = ds.armOpen[0] = ds.armOpen[1] = 0;
             ds.armSkip                                                = static_cast<int>(num(3, 0.f));
             ds.armOn                                                  = false;
@@ -1065,10 +1066,11 @@ QVR_DEBUG_CMD void test_f()
         }
         if (!strcmp(arg, "sweep"))
         {
-            ds.sweepFrom   = num(3, 0.f);
-            ds.sweepTo     = num(4, 0.f);
-            ds.sweepFrames = static_cast<int>(num(5, 72.f));
-            ds.sweepAt     = 0;
+            ds.measureFlatArms = true;
+            ds.sweepFrom       = num(3, 0.f);
+            ds.sweepTo         = num(4, 0.f);
+            ds.sweepFrames     = static_cast<int>(num(5, 72.f));
+            ds.sweepAt         = 0;
             return;
         }
         const float n    = static_cast<float>(za::max(1, ds.armFrames));

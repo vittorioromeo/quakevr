@@ -6214,3 +6214,13 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
   the base's build. mp (tests_for.py's list and mp_drill): mp_netsafe 14/0, mp_avatarcal 10/0, mp_body 13/0, mp_pickup
   10/0, mp_cosmetics 32/0, mp_drill 12/0; mp_rules 15/1 ("every setting on a rule page has its kind": 31 unset,
   vr_movement_mode, vr_move_curve, ...): the same on the base's build.
+
+## revcore, code review through 7a8bd41912 (2026-12-12)
+
+- Each lighting worker traces the carved world with its own brush list. The network writer moves completed byte buffers. Removed an unused recorder overload, write-only counter and unreachable collision branch.
+- Skipping a batch in the ES depth pass still advances the instance offset. Disabled texture arrays report zero merged calls on the next frame.
+- Local drill penetration, heat and shake follow the seat. The sound trace refreshes after a clock rewind. Flat aim and arm measurements start with their test commands.
+- Voice notes retain one sample rate across fallback microphones. Silence checking stops at the first audible sample. Finishing a note waits only for its own context before appending metadata.
+- Removed the obsolete one-mesh audio experiment and multiplayer test startup comparison switches. Kept the clock-sensitive startup paths. Cross-platform comparison rejects mismatched IDs, missing hash fields, broken face records and duplicate brushes. The sweep waits for the last queued cut.
+- Navigation compares the common leading pairs once before checking the tails against both complete sets. The isolated clang-cl /O2 append benchmark used the extracted loops, GLM and vector storage, nine interleaved pairs per size. Median microseconds at 64 / 512 / 2048 / 4096 boxes went from 1.74 / 81.92 / 1244.9 / 4939.74 to 0.15 / 1.11 / 4.40 / 8.78. 10,000 randomized comparisons agreed. These are CPU loop times only.
+- Targeted checks include geomodnav 6/6, geomodbatch 6/6, geomodaudio 16/16, multiplayer geomod 30/30, mixed VR/flat co-op 12/12 on repeat, multiplayer drill 12/12, voice notes with tone and silence, and all four dump pairs matching the unmodified PC build. Water and cross-platform fixture failures reproduced on the pinned base. See [the review](REVIEW_NEXT_1212.md) for all remaining findings.
