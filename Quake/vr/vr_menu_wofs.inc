@@ -18,8 +18,11 @@ void weaponOffsetsOtherHand()
 
 int wofsAttachKind = 1; // seat-shared: the Weapon Offsets editor's (one at a time); Weapon Offsets > Attachments: the
                         // attachment kind edited (vr_attach.hpp: 1 the bayonet)
-int weaponOffsetsHeldSlot = -1; // seat-shared: as wofsAttachKind; the weapon in the hand (weaponOffsetsSlot: the one edited: what it inherits from)
-int weaponOffsetsInherit = -1;
+int weaponOffsetsHeldSlot = -1; // seat-shared: as wofsAttachKind; the weapon in the hand (weaponOffsetsSlot: the same;
+                                // each row edits where it reads, weapons::editCvar)
+int      weaponOffsetsInherit   = -1; // seat-shared: as wofsAttachKind
+unsigned weaponOffsetsOwnership = 0;  // seat-shared: as wofsAttachKind; weapons::ownership of it as the page was built
+                                      // (a value going to or from the shared ones rebuilds it)
 
 void weaponOffsetsStopInheriting()
 {
@@ -56,7 +59,7 @@ void weaponOffsetsHolsteredReset()
 {
     for (int f = 0; f < weapons::holsteredFields; f++)
     {
-        if (cvar_t* var = weapons::cvar(weaponOffsetsSlot, weapons::holsteredKey(editedHolster(), f)))
+        if (cvar_t* var = weapons::editCvar(weaponOffsetsSlot, weapons::holsteredKey(editedHolster(), f)))
         {
             Cvar_SetQuick(var, var->default_string);
         }
@@ -84,7 +87,7 @@ int weaponOffsetsHotspotManual = -1;
 // default) would never be taken: giving one allows it (Two-Handed: Allowed).
 void allowTwoHands(int slot)
 {
-    cvar_t* mode = weapons::cvar(slot, weapons::Key::TwoHMode);
+    cvar_t* mode = weapons::editCvar(slot, weapons::Key::TwoHMode);
     if (mode && static_cast<int>(mode->value) == 2) // WPN_2H_FORBIDDEN (vr_twohand.cpp)
     {
         Cvar_SetValueQuick(mode, 0.f);
@@ -242,7 +245,7 @@ void weaponOffsetsTorchReset()
     using weapons::Key;
     for (const Key key : {Key::TorchForward, Key::TorchUp, Key::TorchOut, Key::TorchPitch, Key::TorchYaw, Key::TorchRoll})
     {
-        if (cvar_t* var = weapons::cvar(weaponOffsetsSlot, key))
+        if (cvar_t* var = weapons::editCvar(weaponOffsetsSlot, key))
         {
             Cvar_SetQuick(var, var->default_string);
         }
@@ -275,7 +278,7 @@ constexpr const char* weaponOffsetsShotHelp =
 // A slider of the page's weapon's setting (weaponOffsetsSlot's).
 [[nodiscard]] Item weaponOffsetsSlider(const char* label, weapons::Key key, float min, float max, float step, const char* format)
 {
-    return slider(label, weapons::cvar(weaponOffsetsSlot, key), min, max, step, format);
+    return slider(label, weapons::editCvar(weaponOffsetsSlot, key), min, max, step, format);
 }
 
 // Every Weapon Offsets page begins so (the main page and its parts, WeaponOffsetsPart): the weapon the hand holds now (an
@@ -306,19 +309,20 @@ constexpr const char* weaponOffsetsShotHelp =
         return -1;
     }
 
-    const char* model = weapons::cvar(slot, Key::ID)->string;
+    const char* model = weapons::editCvar(slot, Key::ID)->string;
     title = za::String(hand) + ": " + model + " (_" + (slot + 1 < 10 ? "0" : "") + za::toString(slot + 1) + ")";
 
-    // A weapon inheriting another's settings (InheritFrom: the other ammo's model): the page edits those.
-    const int heldSlot    = slot;
-    weaponOffsetsHeldSlot = heldSlot;
-    weaponOffsetsInherit  = weapons::inheritsFrom(heldSlot);
+    // A weapon inheriting another's settings (InheritFrom: another look of the same model): each row edits the value
+    // where this weapon reads it (weapons::editCvar: the other's, shared, or its own where it has one), and the page
+    // says so. (Before weaponslots the whole page edited the other's slot, also for the keys this one read as its own.)
+    const int heldSlot     = slot;
+    weaponOffsetsHeldSlot  = heldSlot;
+    weaponOffsetsInherit   = weapons::inheritsFrom(heldSlot);
+    weaponOffsetsOwnership = weapons::ownership(heldSlot);
     za::String& inheritTitle = listingSlots() ? slotListingTexts.inheritTitle : pageTexts.weaponOffsetsInheritTitle[part];
     if (weaponOffsetsInherit >= 0)
     {
-        slot              = weaponOffsetsInherit;
-        weaponOffsetsSlot = slot;
-        inheritTitle      = za::String("Settings of ") + weapons::cvar(slot, Key::ID)->string + " (inherited)";
+        inheritTitle = wofsSharedNote(weaponOffsetsInherit);
     }
     list = {
         header(title.cStr()),
@@ -352,13 +356,14 @@ constexpr const char* weaponOffsetsShotHelp =
         choices.pushBack({v, name.cStr()});
     }
     list.pushBack(cycle("Inherit From", weapons::cvar(heldSlot, Key::InheritFrom), ZA_MOVE(choices))
-                      .help("Use another weapon's settings (its placement, fingers, hotspots, muzzle, screen): the other "
-                            "ammo's model, set once for both. These pages then edit that weapon's."));
+                      .help("Use another weapon's settings (its placement, fingers, hotspots, muzzle, screen): for another "
+                            "look of the same model, set once for both. A change on these pages then changes both "
+                            "weapons, except a value this one already has as its own."));
     if (weaponOffsetsInherit >= 0)
     {
         list.pushBack(header(inheritTitle.cStr()));
         list.pushBack(action("Stop Inheriting (Copy Them Here)", weaponOffsetsStopInheriting)
-                          .help("This weapon gets its own copy of the settings it inherits, to change apart."));
+                          .help("This weapon gets its own copy of the settings it shares, to change apart."));
     }
     return slot;
 }
@@ -468,7 +473,7 @@ za::Vector<Item> pageWofsHand()
                           s("Yaw", Key::Yaw, -180.f, 180.f, 0.5f, "%.1f"),
                           s("Roll", Key::Roll, -180.f, 180.f, 0.5f, "%.1f"),
                           s("Scale", Key::Scale, 0.1f, 3.f, 0.01f, "%.2f").extend(0.02f, 10.f),
-                          cycle("Hide Hand", weapons::cvar(slot, Key::HideHand), {{0.f, "No"}, {1.f, "Yes"}}));
+                          cycle("Hide Hand", weapons::editCvar(slot, Key::HideHand), {{0.f, "No"}, {1.f, "Yes"}}));
     if (!fist)
     {
         // Round 21, third pass: the tuning offsets, applied last, and the aids to see them by.
@@ -531,7 +536,7 @@ za::Vector<Item> pageWofsHand()
                               s("Hand Roll", Key::HandOnlyRoll, -45.f, 45.f, 0.5f, "%+.1f").extend(-180.f, 180.f));
         // The reverse grip, blade down (archive/ROUND25.md "revgrip"; vr_view_weapon.cpp reverseTurn).
         list.pushBackMultiple(header("Reverse Grip (Blade Down)"),
-                              cycle("Reverse Grip", weapons::cvar(slot, Key::RevGrip), {{0.f, "No"}, {1.f, "Yes"}})
+                              cycle("Reverse Grip", weapons::editCvar(slot, Key::RevGrip), {{0.f, "No"}, {1.f, "Yes"}})
                                   .help("Yes: taken with its blade pointing to your little finger's side, it is held blade down (turned half "
                                         "round in the hand), and its eject button (B/Y) flips the grip. A force grab always takes it upright. "
                                         "Tune the reversed hold below while holding it so (Debug > Tunables > Weapons > Reverse Grip: on, "
@@ -549,7 +554,7 @@ za::Vector<Item> pageWofsHand()
                                   s("Reversed Yaw (left)", Key::RevYaw, -45.f, 45.f, 0.5f, "%+.1f").extend(-180.f, 180.f),
                                   s("Reversed Roll", Key::RevRoll, -45.f, 45.f, 0.5f, "%+.1f").extend(-180.f, 180.f),
                                   cycle("Reversed Thumb",
-                                        weapons::cvar(slot, Key::RevThumbTop),
+                                        weapons::editCvar(slot, Key::RevThumbTop),
                                         {{0.f, "Wrapped"}, {1.f, "Over the Pommel"}})
                                       .help("Held reversed: the thumb wraps the handle, or lies along the top of the fist over the pommel."),
                                   s("Reversed Thumb Curl", Key::RevThumbBias, -1.f, 1.f, 0.02f, "%+.2f")
@@ -593,7 +598,7 @@ za::Vector<Item> pageWofsFingers()
         "Closes (+) or opens (-) this finger on top of how it wraps the weapon on its own "
         "(a share of a full curl).";
     list.pushBackMultiple(header("Fingers on the Weapon"),
-                          cycle("Fingers", weapons::cvar(slot, Key::FingerManual), {{0.f, "Automatic"}, {1.f, "Manual"}})
+                          cycle("Fingers", weapons::editCvar(slot, Key::FingerManual), {{0.f, "Automatic"}, {1.f, "Manual"}})
                               .help("Automatic: the fingers wrap the weapon on their own. Manual: they take the curls set below (no "
                                     "fitting); the index finger still pulls the trigger."));
     weaponOffsetsManual = weapons::value(slot, Key::FingerManual) >= 0.5f ? 1 : 0;
@@ -687,7 +692,9 @@ za::Vector<Item> pageWofsSights()
             "muzzle turned up (degrees). 0: the sights exactly on the crosshair. Changes show at once while "
             "aiming; your shots still go to the crosshair.";
         list.pushBackMultiple(header("Flat-Screen Aim"),
-                              cycle("Right Click Aim", weapons::cvar(slot, Key::FlatAimMode), {{0.f, "Ironsight"}, {1.f, "Zoom"}})
+                              cycle("Right Click Aim",
+                                    weapons::editCvar(slot, Key::FlatAimMode),
+                                    {{0.f, "Ironsight"}, {1.f, "Zoom"}})
                                   .help("Playing on the desktop screen: Ironsight brings this gun up to your eye on its sights and fades the "
                                         "crosshair; Zoom narrows the view the same way but leaves the gun where it is, the crosshair kept "
                                         "(for guns with no sights to look down). Locomotion > Right Click Aim can set every gun's at once."),
@@ -722,17 +729,17 @@ za::Vector<Item> pageWofsTwoHanded()
     const weapons::Hotspot h     = weapons::hotspot(slot, index);
     weaponOffsetsHotspot         = index;
     weaponOffsetsHotspotType     = static_cast<int>(h.type);
-    const auto hk                = [&](int field) { return weapons::cvar(slot, weapons::hotspotKey(index, field)); };
+    const auto hk = [&](int field) { return weapons::editCvar(slot, weapons::hotspotKey(index, field)); };
     list.pushBackMultiple(
         header("Other Hand's Grips (Hotspots)"),
         cycle("Two-Handed",
-              weapons::cvar(slot, Key::TwoHMode),
+              weapons::editCvar(slot, Key::TwoHMode),
               {{0.f, "Allowed"}, {1.f, "Allowed, No Stock"}, {2.f, "Not Allowed"}, {3.f, "Sword"}})
             .help("Whether the other hand may hold this weapon. Not Allowed ignores its hotspots (giving it a "
                   "hotspot allows it). No Stock: never steadied at the shoulder. Sword: the other hand below "
                   "the holding hand or on the blade."),
         cycle("Other Hand Anywhere",
-              weapons::cvar(slot, Key::AnyGripMode),
+              weapons::editCvar(slot, Key::AnyGripMode),
               {{-1.f, "As Carrying Setting"}, {0.f, "As a Foregrip"}, {1.f, "Support Only"}, {2.f, "Rigid"}})
             .help("The other hand gripping this weapon away from its handle and hotspots (Carrying: Weapons "
                   "Anywhere): both hands aim it from there, it only bears the weight, or the weapon follows both "
@@ -875,7 +882,7 @@ za::Vector<Item> pageWofsStock()
         header("Virtual Stock: This Weapon"),
         infoLine(weaponOffsetsStockReadout, 0),
         cycle("Two-Handed",
-              weapons::cvar(slot, Key::TwoHMode),
+              weapons::editCvar(slot, Key::TwoHMode),
               {{0.f, "Allowed"}, {1.f, "Allowed, No Stock"}, {2.f, "Not Allowed"}, {3.f, "Sword"}})
             .help("Whether the other hand may hold this weapon; No Stock: never steadied at the shoulder (as on Two-Handed "
                   "and Hotspots)."),
@@ -927,7 +934,7 @@ za::Vector<Item> pageWofsScreen()
                               .extend(-2.f, 2.f)
                               .help("Moves the numbers up on the glass (down if negative), in shares of the glass's height: the glass "
                                     "stays."),
-                          cycle("Ammo Screen", weapons::cvar(slot, Key::WpnTextMode), {{1.f, "Shown"}, {0.f, "Hidden"}})
+                          cycle("Ammo Screen", weapons::editCvar(slot, Key::WpnTextMode), {{1.f, "Shown"}, {0.f, "Hidden"}})
                               .help("Whether this weapon shows its ammunition screen (every weapon's: Screens, Weapon Ammo Screen)."));
     return list;
 }
@@ -946,7 +953,7 @@ za::Vector<Item> pageWofsHolstered()
     const weapons::HolsterKind kind = editedHolster();
     weaponOffsetsHolster            = static_cast<int>(kind);
     const auto hs = [&](const char* label, int field, float min, float max, float step, const char* format)
-    { return slider(label, weapons::cvar(slot, weapons::holsteredKey(kind, field)), min, max, step, format); };
+    { return slider(label, weapons::editCvar(slot, weapons::holsteredKey(kind, field)), min, max, step, format); };
     const char* moveHelp =
         "Moves this weapon in the holster (units): X off your body (negative: into it), Y outwards, "
         "away from your middle, Z up. The left holster mirrors the right. Only how it is drawn: "
@@ -1069,12 +1076,12 @@ za::Vector<Item> pageWofsEffects()
             .help("Marks which parts of this gun are its barrel (the parts that glow when hot), pre-marked for every "
                   "gun: point your other hand at the gun, its trigger paints, its grip erases, its stick sizes the "
                   "brush; the marked parts show in cyan. A panel ahead: Undo, Clear, Pre-marked, Cancel, Done."),
-        cycle("Muzzle Flash", weapons::cvar(slot, Key::Flash), {{0.f, "Off"}, {1.f, "On"}})
+        cycle("Muzzle Flash", weapons::editCvar(slot, Key::Flash), {{0.f, "Off"}, {1.f, "On"}})
             .help("The shotgun's flash at this weapon's muzzle (its Muzzle settings) for a moment at each shot, following "
                   "the gun; gone when it leaves your hand."),
         s("Flash Size", Key::FlashSize, 0.2f, 3.f, 0.05f, "%.2fx").extend(0.f, 10.f).help("Times the shotgun's flash."),
         s("Flash Time", Key::FlashTime, 0.02f, 0.2f, 0.01f, "%.2f s").extend(0.01f, 1.f).help("How long it shows."),
-        cycle("Tracers", weapons::cvar(slot, Key::Tracers), {{0.f, "As Weapon Effects"}, {1.f, "Never"}, {2.f, "Always"}})
+        cycle("Tracers", weapons::editCvar(slot, Key::Tracers), {{0.f, "As Weapon Effects"}, {1.f, "Never"}, {2.f, "Always"}})
             .help("Bullet tracers of this weapon's hitscan shots (the shotguns, the burst rifle): as Weapon Effects' "
                   "Bullet Tracers, never, or always."),
         s("Tracer Speed", Key::TracerSpeed, 0.1f, 5.f, 0.05f, "%.2fx").extend(0.01f, 20.f).help("Times Weapon Effects'."),
@@ -1083,7 +1090,7 @@ za::Vector<Item> pageWofsEffects()
         s("Tracer Chance", Key::TracerChance, 0.f, 4.f, 0.05f, "%.2fx")
             .extend(0.f, 20.f)
             .help("Times Weapon Effects' Chance a Pellet (at most every pellet)."),
-        cycle("Tracer Colour", weapons::cvar(slot, Key::TracerOwnColour), {{0.f, "Weapon Effects'"}, {1.f, "Its Own"}})
+        cycle("Tracer Colour", weapons::editCvar(slot, Key::TracerOwnColour), {{0.f, "Weapon Effects'"}, {1.f, "Its Own"}})
             .help("Its Own: the Red, Green and Blue below."),
         s("Tracer Red", Key::TracerRed, 0.f, 1.f, 0.05f, "%.2f"),
         s("Tracer Green", Key::TracerGreen, 0.f, 1.f, 0.05f, "%.2f"),
@@ -1113,7 +1120,7 @@ za::Vector<Item> pageWofsFlashlight()
         "turns it out away from your body, Roll tips its top out (the off hand's mirrored).";
     list.pushBackMultiple(
         header("Flashlight on This Weapon"),
-        cycle("Flashlight Can Clip On", weapons::cvar(slot, Key::TorchClip), {{0.f, "No"}, {1.f, "Yes"}})
+        cycle("Flashlight Can Clip On", weapons::editCvar(slot, Key::TorchClip), {{0.f, "No"}, {1.f, "Yes"}})
             .help("Whether the flashlight clips on this weapon at all: its zone, B or Y by it, and letting go by it (Clip on Gun "
                   "When Let Go). Off by default for the melee weapons (the axe, Mjolnir, the swords, the chainsaw, the crowbar)."),
         action("Clip the Flashlight on It", weaponOffsetsClipTorch)
@@ -1155,7 +1162,7 @@ za::Vector<Item> pageWofsAttachments()
         "The bayonet and the dagger turn with it.";
     list.pushBackMultiple(
         header("Bayonet Mount"),
-        cycle("Bayonet Fits", weapons::cvar(slot, Key::Att1Ok), {{0.f, "No"}, {1.f, "Yes"}})
+        cycle("Bayonet Fits", weapons::editCvar(slot, Key::Att1Ok), {{0.f, "No"}, {1.f, "Yes"}})
             .help("Whether a bayonet can be attached to this weapon (brought to its mount in VR, the Attach key in flat "
                   "play), and its mount drawn. By default the shotguns, the nailgun, the grenade, rocket and proximity "
                   "launchers, the lightning gun, the Plasma Gun, the burst rifle, the laser rifle and the heavy revolver."),
@@ -1237,7 +1244,7 @@ za::Vector<Item> pageWofsAttachments()
     }).help("Which attachment is drawn on the weapon in your hand while this page is open: the bayonet or the dagger."),
         info([]() -> const char*
     { return wofsAttachKind == attach::Dagger ? "Previewing: the dagger" : "Previewing: the bayonet"; }),
-        cycle("Dagger Fits", weapons::cvar(slot, Key::Att2Ok), {{0.f, "No"}, {1.f, "Yes"}})
+        cycle("Dagger Fits", weapons::editCvar(slot, Key::Att2Ok), {{0.f, "No"}, {1.f, "Yes"}})
             .help("Whether a dagger can be put on this weapon as its bayonet (Daggers as Bayonets). The shotgun and the "
                   "super shotgun by default."),
         s("Dagger Forward", Key::Att2X, -5.f, 5.f, 0.05f, "%+.2f").extend(-50.f, 50.f).help(dgMoveHelp),
@@ -1364,19 +1371,120 @@ void takeSlotRows(za::Vector<SlotRow>&       rows,
     return za::String(what) + ": " + id + " (_" + (slot + 1 < 10 ? "0" : "") + za::toString(slot + 1) + ")";
 }
 
+// The weapon and prop pages' state as they were built for the hands, put back when a walk over the slots' pages
+// (slotListing: listSlotChanges, wofsRowCvars) ends; their texts are rebuilt with them (pageChanged).
+struct KeptSlotPages
+{
+    int wSlot = weaponOffsetsSlot, wHeld = weaponOffsetsHeldSlot, wInherit = weaponOffsetsInherit;
+    int wHotspot = weaponOffsetsHotspot, wHotspotType = weaponOffsetsHotspotType, wManual = weaponOffsetsManual;
+    int wPreview = weaponOffsetsPreviewOwn, wHotspotManual = weaponOffsetsHotspotManual;
+    int wHolster = weaponOffsetsHolster, wSight = weaponOffsetsSightVersion, wSightRow = weaponOffsetsSightFocusRow;
+    int wwSlot = weaponWeightsSlot, wwHand = weaponWeightsHand, hoHand = heldObjectHand, hoSlot = heldObjectSlot;
+    unsigned    wOwnership = weaponOffsetsOwnership;
+    bool        wwKeep = weaponWeightsKeepHand, hoKeep = heldObjectKeepHand, hoWeapon = heldObjectWeapon;
+    za::String  hoModel = heldObjectModel;
+    SlotListing pinned  = slotListing;
+
+    KeptSlotPages()                                = default;
+    KeptSlotPages(const KeptSlotPages&)            = delete;
+    KeptSlotPages& operator=(const KeptSlotPages&) = delete;
+
+    // The listing the pages had (a pinned slot's, or none) back: the walk's own is done.
+    void pin() const
+    {
+        slotListing = pinned;
+    }
+
+    ~KeptSlotPages()
+    {
+        pin();
+        weaponOffsetsSlot = wSlot, weaponOffsetsHeldSlot = wHeld, weaponOffsetsInherit = wInherit;
+        weaponOffsetsHotspot = wHotspot, weaponOffsetsHotspotType = wHotspotType, weaponOffsetsManual = wManual;
+        weaponOffsetsPreviewOwn = wPreview, weaponOffsetsHotspotManual = wHotspotManual;
+        weaponOffsetsHolster = wHolster, weaponOffsetsSightVersion = wSight, weaponOffsetsSightFocusRow = wSightRow;
+        weaponWeightsSlot = wwSlot, weaponWeightsHand = wwHand, heldObjectHand = hoHand, heldObjectSlot = hoSlot;
+        weaponWeightsKeepHand = wwKeep, heldObjectKeepHand = hoKeep, heldObjectWeapon = hoWeapon;
+        weaponOffsetsOwnership = wOwnership;
+        heldObjectModel        = hoModel;
+        weaponOffsetsStale = weaponWeightsStale = heldObjectStale = true; // (built for the hands again)
+    }
+};
+
+// Every page of weapon `slot`'s settings in turn, built for it (slotListing; a KeptSlotPages in the caller's scope):
+// Weapon Offsets, its parts (Two-Handed once a hotspot, Holstered once a kind of holster) and Weapon Weights.
+// `take(page, part, sub, own, ownCount)`: the page to build, its part's name, and for a hotspot's or a holster kind's
+// page its name and the stand-ins the slot reads its values from (weapons::editCvar).
+template <typename Take>
+void eachWeaponSlotPage(int slot, Take&& take)
+{
+    slotListing         = {};
+    slotListing.weapon  = slot;
+    slotListing.listing = true;
+    take(pageWeaponOffsets, "Weapon Offsets", nullptr, nullptr, 0);
+    for (const WeaponOffsetsPartPage& part : weaponOffsetsPartPages)
+    {
+        if (part.build == pageWofsTwoHanded)
+        {
+            for (int h = 0; h < weapons::maxHotspots; h++)
+            {
+                cvar_t* own[26];
+                for (int f = 0; f < 26; f++)
+                {
+                    own[f] = weapons::editCvar(slot, weapons::hotspotKey(h, f));
+                }
+                slotListing.hotspot   = h;
+                const za::String name = za::String("Hotspot ") + za::toString(h + 1); // (not va's: the pages use it)
+                take(part.build, part.link, name.cStr(), own, 26);
+            }
+            slotListing.hotspot = -1;
+        }
+        else if (part.build == pageWofsHolstered)
+        {
+            constexpr const char* kinds[weapons::holsterKinds] = {"Hip", "Upper (Chest)", "Shoulder (Back)"};
+            for (int k = 0; k < weapons::holsterKinds; k++)
+            {
+                cvar_t* own[weapons::holsteredFields];
+                for (int f = 0; f < weapons::holsteredFields; f++)
+                {
+                    own[f] = weapons::editCvar(slot, weapons::holsteredKey(static_cast<weapons::HolsterKind>(k), f));
+                }
+                slotListing.holster = k;
+                take(part.build, part.link, kinds[k], own, weapons::holsteredFields);
+            }
+            slotListing.holster = -1;
+        }
+        else
+        {
+            take(part.build, part.link, nullptr, nullptr, 0);
+        }
+    }
+    take(pageWeaponWeights, "Weight", nullptr, nullptr, 0);
+}
+
 } // namespace
+
+// vr_wofs_test (vr_weapons_test.cpp): every stand-in a row of weapon `slot`'s pages edits (Weapon Offsets, its parts
+// for each hotspot and kind of holster, Weapon Weights), once each.
+void wofsRowCvars(int slot, za::Vector<cvar_t*>& out)
+{
+    const KeptSlotPages kept;
+    eachWeaponSlotPage(slot,
+                       [&](PageRef page, const char*, const char*, cvar_t* const*, int)
+    {
+        for (const Item& item : pages[pageIndex(page)].build())
+        {
+            if (item.cvar && item.kind != Item::Action && item.kind != Item::Header && slotValue(*item.cvar) &&
+                !za::anyOf(out.begin(), out.end(), [&](const cvar_t* v) { return v == item.cvar; }))
+            {
+                out.pushBack(item.cvar);
+            }
+        }
+    });
+}
 
 void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen)
 {
-    // The pages' state as they were built for the hands (put back after; their texts rebuilt with them: pageChanged).
-    const int wSlot = weaponOffsetsSlot, wHeld = weaponOffsetsHeldSlot, wInherit = weaponOffsetsInherit;
-    const int wHotspot = weaponOffsetsHotspot, wHotspotType = weaponOffsetsHotspotType, wManual = weaponOffsetsManual;
-    const int wPreview = weaponOffsetsPreviewOwn, wHotspotManual = weaponOffsetsHotspotManual;
-    const int wHolster = weaponOffsetsHolster, wSight = weaponOffsetsSightVersion, wSightRow = weaponOffsetsSightFocusRow;
-    const int  wwSlot = weaponWeightsSlot, wwHand = weaponWeightsHand, hoHand = heldObjectHand, hoSlot = heldObjectSlot;
-    const bool wwKeep = weaponWeightsKeepHand, hoKeep = heldObjectKeepHand, hoWeapon = heldObjectWeapon;
-    const za::String  hoModel = heldObjectModel;
-    const SlotListing pinned  = slotListing;
+    const KeptSlotPages kept; // (the pages' state as built for the hands: put back when this ends)
 
     za::Vector<za::String>& texts = pageTexts.changedSlotTexts;
     texts.clear();
@@ -1393,55 +1501,17 @@ void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen)
     };
     for (int slot = 0; slot < weapons::numSlots; slot++)
     {
-        // (An inheriting weapon's pages edit the other's: listed under it.)
-        if (weapons::inheritsFrom(slot) >= 0 || !slotChanged(weaponKey, slot, static_cast<int>(weapons::Key::Count)))
+        // (An inheriting weapon's rows of a value it shares are the other's, listed under it (`seen`: its slot comes
+        // first); a changed value of its own is listed here.)
+        if (!slotChanged(weaponKey, slot, static_cast<int>(weapons::Key::Count)))
         {
             continue;
         }
-        slotListing             = {};
-        slotListing.weapon      = slot;
-        slotListing.listing     = true;
         const za::SizeT before  = rows.size();
         const cvar_t*   inherit = weapons::cvar(slot, weapons::Key::InheritFrom); // (its choices: the page's own texts)
-        takeSlotRows(rows, texts, seen, pageWeaponOffsets, "Weapon Offsets", nullptr, nullptr, 0, inherit);
-        for (const WeaponOffsetsPartPage& part : weaponOffsetsPartPages)
-        {
-            if (part.build == pageWofsTwoHanded)
-            {
-                for (int h = 0; h < weapons::maxHotspots; h++)
-                {
-                    cvar_t* own[26];
-                    for (int f = 0; f < 26; f++)
-                    {
-                        own[f] = weapons::cvar(slot, weapons::hotspotKey(h, f));
-                    }
-                    slotListing.hotspot = h;
-                    const za::String name = za::String("Hotspot ") + za::toString(h + 1); // (not va's: the pages use it)
-                    takeSlotRows(rows, texts, seen, part.build, part.link, name.cStr(), own, 26, inherit);
-                }
-                slotListing.hotspot = -1;
-            }
-            else if (part.build == pageWofsHolstered)
-            {
-                constexpr const char* kinds[weapons::holsterKinds] = {"Hip", "Upper (Chest)", "Shoulder (Back)"};
-                for (int k = 0; k < weapons::holsterKinds; k++)
-                {
-                    cvar_t* own[weapons::holsteredFields];
-                    for (int f = 0; f < weapons::holsteredFields; f++)
-                    {
-                        own[f] = weapons::cvar(slot, weapons::holsteredKey(static_cast<weapons::HolsterKind>(k), f));
-                    }
-                    slotListing.holster = k;
-                    takeSlotRows(rows, texts, seen, part.build, part.link, kinds[k], own, weapons::holsteredFields, inherit);
-                }
-                slotListing.holster = -1;
-            }
-            else
-            {
-                takeSlotRows(rows, texts, seen, part.build, part.link, nullptr, nullptr, 0, inherit);
-            }
-        }
-        takeSlotRows(rows, texts, seen, pageWeaponWeights, "Weight", nullptr, nullptr, 0, inherit);
+        eachWeaponSlotPage(slot, [&](PageRef page, const char* part, const char* sub, cvar_t* const* own, int ownCount) {
+            takeSlotRows(rows, texts, seen, page, part, sub, own, ownCount, inherit);
+        });
         headed(slotHeader("Weapon", weapons::cvar(slot, weapons::Key::ID)->string, slot), before);
     }
     for (int slot = 0; slot < props::numSlots; slot++)
@@ -1458,7 +1528,7 @@ void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen)
         takeSlotRows(rows, texts, seen, pageHeldObjectWeights, "Weight", nullptr, nullptr, 0, nullptr);
         headed(slotHeader("Prop", props::cvar(slot, props::Key::ID)->string, slot), before);
     }
-    slotListing = pinned;
+    kept.pin();
 
     // The rows, each weapon's or prop's under its header (the texts all made: their addresses kept from here).
     za::SizeT h = 0;
@@ -1471,15 +1541,6 @@ void listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen)
         rows[r].item.label = texts[static_cast<za::SizeT>(rows[r].text)].cStr();
         list.pushBack(ZA_MOVE(rows[r].item));
     }
-
-    weaponOffsetsSlot = wSlot, weaponOffsetsHeldSlot = wHeld, weaponOffsetsInherit = wInherit;
-    weaponOffsetsHotspot = wHotspot, weaponOffsetsHotspotType = wHotspotType, weaponOffsetsManual = wManual;
-    weaponOffsetsPreviewOwn = wPreview, weaponOffsetsHotspotManual = wHotspotManual;
-    weaponOffsetsHolster = wHolster, weaponOffsetsSightVersion = wSight, weaponOffsetsSightFocusRow = wSightRow;
-    weaponWeightsSlot = wwSlot, weaponWeightsHand = wwHand, heldObjectHand = hoHand, heldObjectSlot = hoSlot;
-    weaponWeightsKeepHand = wwKeep, heldObjectKeepHand = hoKeep, heldObjectWeapon = hoWeapon;
-    heldObjectModel    = hoModel;
-    weaponOffsetsStale = weaponWeightsStale = heldObjectStale = true; // (built for the hands again)
 }
 
 void pinSlotPages(int weaponSlot)

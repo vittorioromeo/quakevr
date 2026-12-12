@@ -255,6 +255,38 @@ void                  setHotspot(int slot, int index, const Hotspot& h);
 // The slot whose own value of `key` `slot` uses (itself, or what it inherits it from).
 [[nodiscard]] int ownerSlot(int slot, Key key);
 
+// One rule for reads and writes (weaponslots, 2026-12-12; his drill's hotspots went to the chainsaw's slot while the
+// drill read its own): an edit of `slot`'s `key` lands where `slot` reads it. EVERY editing path goes through these
+// (the menus' rows, the hotspot at the hand, the posing mode, the sight alignment, the resets and prints, the studio);
+// cvar() is the slot's own stand-in (the table's: migrations, the listings, the ID). editCvar: the stand-in `slot`
+// reads `key` from now (ownerSlot's; null for a bad slot). edit: `write(var)` sets it; a value written as its own
+// default gives way to the parent's again, and is then written there (where the slot reads it now). setValue: a number
+// so. ownership: a stamp of where an inheriting slot reads each key (0: it inherits nothing), for a page showing
+// editCvar rows to build itself again when one moved. vr_wofs_test proves it over every weapon, key and path.
+[[nodiscard]] cvar_t* editCvar(int slot, Key key);
+template <typename Write>
+void edit(int slot, Key key, Write&& write)
+{
+    for (int tries = 0; tries < 3; tries++)
+    {
+        cvar_t* const var = editCvar(slot, key);
+        if (!var)
+        {
+            return;
+        }
+        write(*var);
+        if (editCvar(slot, key) == var)
+        {
+            return;
+        }
+    }
+}
+void                   setValue(int slot, Key key, float value);
+[[nodiscard]] unsigned ownership(int slot);
+// The slots sharing `slot`'s value of `key` with it (they read the same stand-in): `slot`'s family (its parent, its
+// parent's other looks, its own looks), for the pages' "shared with" line and the test.
+[[nodiscard]] bool sharesWith(int slot, int other);
+
 // Round 21, second pass: the slot whose settings `slot` inherits (InheritFrom; -1 none), whether a key is inherited
 // (all but the model's name, InheritFrom and the models' vertex indices), and every inherited value made the slot's
 // own, inheriting no more.
@@ -268,6 +300,10 @@ void               stopInheriting(int slot);
 // vr_wofs_dump [slot ...] (slots as vr_weapons.inc numbers them, from 0): every key's value the game uses for each slot
 // listed, with the slot it comes from where inherited; with none, the slots that inherit and from which (Debug menu).
 void dump_f();
+// vr_wofs_check, vr_wofs_test (vr_weapons_test.cpp; Debug menu): no weapon with a model of its own inherits; every edit
+// of every weapon's settings, by each editing path, lands where that weapon reads it and on no other weapon.
+void check_f();
+void test_f();
 
 // The direction a weapon's shots go (its projectiles and beams too): the hand's aim `aimRot` (Quake angles) turned by
 // the slot's Shot Pitch (up) and Shot Yaw (left), in the aim's own frame, the yaw mirrored for a weapon held `mirrored`

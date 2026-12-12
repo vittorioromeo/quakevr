@@ -6,6 +6,9 @@
 // `defaults { key "value" ... }`: every slot's value of a key (a key not listed: "0"). Then `weapon <slot> { ... }`: a
 // slot's own values. Slots from 0 (as vr_wofs_dump numbers them); the config's and the console's names number them from
 // 1 (vr_wofs_<key>_NN, NN = slot + 1). A slot inherits another's values with `inherit` (that slot's NN).
+// Only a look of the SAME mesh inherits (a gun variant, vr_gunvariants.inc, or MG3's glowing Super Axe): its block lists
+// only what is its own, and every value listed there IS its own (never the parent's). A weapon with a model of its own
+// has a full block and no `inherit` (vr_wofs_check fails otherwise; weaponslots, 2026-12-12).
 
 defaults
 {
@@ -1584,13 +1587,13 @@ weapon 10
 // slot 11: progs/v_lava.mdl (vr_wofs_*_12): the nailgun's lava-nail look, slot 3's model (progs/v_nail.mdl) in another skin
 // (Quake/vr/vr_gunvariants.inc, one model per gun): every value slot 3's, anchors and all; only a difference
 // of its own here.
+// (hand_x "1.150001", his before one-model-per-gun, was listed here but gave way to slot 3's 1.033334 ever since: left
+// out so that nothing moves; write it back as a line to make it this look's own.)
 weapon 11
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
-    hands "3"
     id "progs/v_lava.mdl"
     inherit "4"
-    hand_x "1.150001" // (his, kept as the variant's own; slot 3's 1.033334)
 }
 
 // slot 12: progs/v_lava2.mdl (vr_wofs_*_13): the super nailgun's lava-nail look, slot 4's model (progs/v_nail2.mdl) in another skin
@@ -1599,15 +1602,39 @@ weapon 11
 weapon 12
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
-    hands "3"
     id "progs/v_lava2.mdl"
     inherit "5"
 }
 
-// slot 13: progs/v_multi.mdl (vr_wofs_*_14)
+// slot 13: progs/v_multi.mdl (vr_wofs_*_14): the multi-grenade launcher, a model of its own (787 vertices; the grenade
+// launcher's, slot 5, has 812): a full block, the values it took from slot 5 while it inherited it (until 2026-12-12).
 weapon 13
 {
+    fgr_bias_middle "0.1"
+    overlap "0.85"
+    hol_hip_x "1"
+    hol_hip_y "1"
+    hol_hip_z "-1"
+    hol_hip_yaw "10"
+    hol_upper_y "2.5"
+    hol_upper_z "-1"
+    hol_upper_pitch "15"
+    hol_upper_yaw "20"
+    hol_upper_roll "15"
+    w_mass "5"
+    w_com "12"
+    w_len "50"
     ammo "6" // multi-rockets (sysweap: the server's ammo id)
+    att1_ok "1"
+    att2_ok "1"
+    att2_x "0.75"
+    att2_z "0.15"
+    mnt_x "29.2"
+    mnt_z "0.55"
+    mnt_size "2.632"
+    w_heft "0"
+    fsight_mode "1"
+    pickup_tier "2"
     hands "3"
     2h_fxd_hp "0.0"
     2h_fxd_hr "-78.599899"
@@ -1631,7 +1658,7 @@ weapon 13
     muzzle_x "0"
     muzzle_y "0"
     muzzle_z "0.000004"
-    pitch "-8.5"
+    pitch "-7"
     roll "0.0"
     scale "0.38"
     wpnbtn_av "3.49 3.8227 2.3105"
@@ -1643,23 +1670,22 @@ weapon 13
     wpnbtn_z "1.8"
     wpnbtnmode "1"
     wpntxt_av "3.49 3.8227 2.3105"
-    wpntxt_pitch "33.34" // (the housing's plate, make_screen_housing_gl.py; vr_wofs_version 76: was 28.4)
+    wpntxt_pitch "33.58" // (the housing's plate, make_screen_housing_gl.py; vr_wofs_version 76: was 28.4)
     wpntxt_roll "0.0"
     wpntxt_scale "0.3"
-    wpntxt_x "-2.7"
-    wpntxt_y "-1.65"
+    wpntxt_x "-2.71"
+    wpntxt_y "-1.645"
     wpntxt_yaw "0.0"
     wpntxt_z "2.6"
     wpntxtmode "1"
-    x "12.144075"
-    y "2.268325"
-    yaw "0.5"
-    z "3.978901"
+    x "12.2"
+    y "2.47"
+    yaw "0"
+    z "4.2"
     hs1_type "1"
-    hs1_x "-0.9522"
-    hs1_y "-1.0302"
-    hs1_z "-6.3861"
-    inherit "6"
+    hs1_x "-1.0923"
+    hs1_y "-1.0159"
+    hs1_z "-6.3115"
     fx_kick_cm "23.85"
     fx_rise_deg "22.5"
     fx_return_s "0.315"
@@ -1671,7 +1697,6 @@ weapon 13
 weapon 14
 {
     ammo "6" // multi-rockets (sysweap: the server's ammo id)
-    hands "2"
     id "progs/v_multi2.mdl"
     inherit "7"
 }
@@ -1682,7 +1707,6 @@ weapon 14
 weapon 15
 {
     ammo "7" // plasma (sysweap: the server's ammo id)
-    hands "3"
     id "progs/v_light_plasma.mdl"
     inherit "8"
 }
@@ -2541,83 +2565,16 @@ weapon 24
 // slot 25: owned/mg3/progs/v_hammer_glow.mdl (vr_wofs_*_26)
 weapon 25
 {
-    ammo "4" // cells (sysweap: the server's ammo id)
-    hands "2"
-    melee "1"
-    embed "2"
-    em_e1a_x "21.72"
-    em_e1a_y "-0.4"
-    em_e1a_z "24.57"
-    em_e1b_x "24.54"
-    em_e1b_y "-0.39"
-    em_e1b_z "32.55"
-    em_e1o_x "0.9398"
-    em_e1o_y "0.0"
-    em_e1o_z "-0.3417"
-    em_e2a_x "-1.6"
-    em_e2a_y "0.0"
-    em_e2a_z "35.41"
-    em_e2b_x "1.13"
-    em_e2b_y "0.0"
-    em_e2b_z "42.93"
-    em_e2o_x "-0.9398"
-    em_e2o_y "0.0"
-    em_e2o_z "0.3417"
-    em_head_x "13.18"
-    em_head_y "0"
-    em_head_z "32.15"
-    em_butt_x "0.2"
-    em_butt_y "0"
-    em_butt_z "-3.55"
-    2h_fxd_hp "0.0"
-    2h_fxd_hr "0.0"
-    2h_fxd_hy "0.0"
     2h_hand_av "24.8218 -11.1909 -27.4733"
-    2h_mode "0.0"
-    2h_pitch "0.0"
-    2h_roll "0.0"
-    2h_x "0.0"
-    2h_y "0.0"
-    2h_yaw "0.0"
-    2h_z "0.0"
-    ch_mode_z "0.0"
     hand_av "24.8218 -11.1909 -27.4733"
     hand_x "0.0"
     hand_y "0.0"
     hand_z "0.0"
-    hide_hand "0.0"
     id "owned/mg3/progs/v_hammer_glow.mdl"
     muzzle_av "43.834 0.804 -16.945"
-    muzzle_x "0.0"
-    muzzle_y "0.0"
-    muzzle_z "0.0"
-    pitch "0.0"
-    roll "0.0"
-    scale "0.5"
     wpnbtn_av "24.8218 -11.1909 -27.4733"
-    wpnbtn_pitch "0.0"
-    wpnbtn_roll "0.0"
-    wpnbtn_x "0.0"
-    wpnbtn_y "0.0"
-    wpnbtn_yaw "0.0"
-    wpnbtn_z "0.0"
-    wpnbtnmode "0.0"
     wpntxt_av "24.8218 -11.1909 -27.4733"
-    wpntxt_pitch "0.0"
-    wpntxt_roll "0.0"
-    wpntxt_scale "1.0"
-    wpntxt_x "0.0"
-    wpntxt_y "0.0"
-    wpntxt_yaw "0.0"
-    wpntxt_z "0.0"
-    wpntxtmode "0.0"
-    x "1.5"
-    y "1"
-    yaw "0.0"
-    z "10"
     inherit "25"
-    torch_clip "0"
-    w_heft "0"
 }
 
 // slot 26: progs/v_toolgun.mdl (vr_wofs_*_27)
@@ -3956,7 +3913,6 @@ weapon 38
 weapon 39
 {
     ammo "5" // lava nails (sysweap: the server's ammo id)
-    hands "3"
     id "progs/v_nailpistol_lava.mdl"
     inherit "37"
 }
@@ -5823,41 +5779,96 @@ weapon 59
 
 // slot 60: progs/v_drill.mdl (vr_wofs_*_61): the drill (drillgun; Misc/quakevr/models_src/drill): the chainsaw's id with
 // QVR_WPNFLAG_USE_SECONDARY_AMMO. Built in the chainsaw's frame (the origin the rear handle's grip, +x along the bit),
-// so it starts as slot 20's values: its own model, muzzle (the bit's pilot tip) and weight; heavier and slower than the
-// chainsaw.
+// so it started as slot 20's values: its own model, muzzle (the bit's pilot tip) and weight; heavier and slower than the
+// chainsaw. A full block of its own since 2026-12-12 (weaponslots: it inherited slot 20, and his posed grips went
+// there): every value it took from the chainsaw then is written here.
 weapon 60
 {
-    inherit "21"
+    2h_fxd_hp "0"
+    2h_fxd_hr "0"
+    2h_fxd_hy "0"
+    2h_mode "1"
+    2h_pitch "0"
+    2h_roll "0"
+    2h_x "0"
+    2h_y "0"
+    2h_yaw "0"
+    2h_z "0"
+    ch_mode_z "1"
+    hide_hand "0"
     id "progs/v_drill.mdl"
     muzzle_av "69.4 0.0 -3.0"
     // Its own anchors (model units, models_src/drill/README.md), not the chainsaw's points: the hand on the rear
     // D-handle's grip (the model's origin), the other hand on the handlebar's top bar.
     hand_av "0.0 0.0 0.0"
     2h_hand_av "29.0 0.0 14.2"
+    muzzle_x "0"
+    muzzle_y "0"
+    muzzle_z "0"
+    scale "0.38"
     wpnbtn_av "0.0 0.0 0.0"
+    wpnbtn_pitch "0"
+    wpnbtn_roll "0"
+    wpnbtn_x "0"
+    wpnbtn_y "0"
+    wpnbtn_yaw "0"
+    wpnbtn_z "0"
+    wpnbtnmode "0"
     wpntxt_av "0.0 0.0 0.0"
     // The fist on the rear D-handle (drillgrip, measured with vr_drill_test measure / vr_chainsaw_fit: the fist's grip
     // channel on the grip bar's axis, x 0 y 0; the chainsaw's Offset had it 3.2 ahead of it and 2.6 to its right).
+    wpntxt_pitch "0"
+    wpntxt_roll "0"
+    wpntxt_scale "1"
+    wpntxt_x "0"
+    wpntxt_y "0"
+    wpntxt_yaw "0"
+    wpntxt_z "0"
+    wpntxtmode "0"
     x "-0.363"
     y "5.716"
     z "5.6"
     // The other hand's two grips on the handlebar's top bar (measured: vr_drill_test measure prints each in the
     // model's space, on the tube's axis): its middle (29.0 0 14.2) and its left part (27.9 2.7 14.2), the chainsaw's
     // turns of the hand (a bar across, as its loop's).
+    fgr_thumb_x "-0.05"
+    fgr_thumb_y "-0.1"
+    fgr_thumb_z "-0.1"
+    fgr_bias_thumb "-1"
+    fgr_bias_middle "0.04"
+    hs1_type "1"
     hs1_x "9.914"
     hs1_y "-5.673"
     hs1_z "-2.972"
+    hs1_bias "1"
+    hs2_type "1"
     hs2_x "9.496"
     hs2_y "-4.647"
     hs2_z "-2.972"
+    hs2_bias "1"
+    hs1_pitch "-27.1613"
+    hs1_yaw "-3.92606"
+    hs1_roll "86.1771"
     hs2_pitch "-27.16128"
     hs2_yaw "-3.926062"
     hs2_roll "86.177124"
+    overlap "0.6"
+    hs1_overlap "0.85"
     w_mass "20"
     w_com "32"
     w_len "100"
+    w_stiff "0.65"
+    w_damp "0.65"
+    w_sag "1.25"
+    hs1_sticky "1.5"
+    hs2_sticky "1.5"
+    torch_clip "0"
     w_heft "0.75" // drill: heavier than the chainsaw (0.6), slower to swing
     // drillfx: the bit heats as it grinds (vr_drillfx.cpp, the guns' barrel heat): its glow from the pilot's tip back
     // over the bit to the sleeve (x 40.4 of 69.4: 0.42 of the grip-to-muzzle length).
-    fx_gfx_barrel "0.42"
+    fx_gfx_barrel "0.5"
+    pickup_tier "-1"
+    hands "2"
+    melee "1"
+    heatable "1"
 }

@@ -1025,6 +1025,7 @@ extern int                     weaponOffsetsHotspot;
 extern int                     weaponOffsetsHotspotManual;
 extern int                     weaponOffsetsHotspotType;
 extern int                     weaponOffsetsInherit;
+extern unsigned                weaponOffsetsOwnership;
 extern int                     weaponOffsetsManual;
 extern int                     weaponOffsetsPreviewOwn;
 extern bool                    weaponOffsetsSightFocus;
@@ -1045,7 +1046,8 @@ inline constexpr int rowCvarsMax = 4; // (the most settings one row changes: Iro
 [[nodiscard]] bool rowChanged(const Item& item); // (one of them changed: the row's * mark, Reset This Page's)
 int                resetRow(const Item& item);   // (its changed settings back to their defaults: the count)
 void               listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen);
-void               slotPageReset(PageRef build);
+void wofsRowCvars(int slot, za::Vector<cvar_t*>& out); // (vr_wofs_test: the stand-ins its pages' rows edit)
+void slotPageReset(PageRef build);
 void pinSlotPages(int weaponSlot); // (menu_vr pageresettest: the weapon pages built for that slot; -1: the hands' again)
 [[nodiscard]] const char* weightReadout(int hand);
 // (the Retro Textures pages' template, below)
