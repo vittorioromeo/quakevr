@@ -61,7 +61,6 @@ QVR_TUNABLE(vr_foveated_inner, "0") // ... full-rate shading within this many de
 QVR_TUNABLE(vr_foveated_outer, "0") // ... 2x2 up to this many degrees, 4x4 beyond (0: the preset's: 60, 50, 40)
 QVR_TUNABLE(vr_shadow_precision, "1") // texels per unit of a light's radius, close by
 QVR_TUNABLE(vr_extmaps_green, "0") // ... their normal maps' green: 0 turned to ours where their heights (alpha) say it runs the other way (Quetoo's does), 1 as it is, 2 turned (next map)
-QVR_TUNABLE(vr_mirror_unfocused_hz, "4")
 
 // HUD and Menus > Doom on the Wrist Gadget
 QVR_TUNABLE(vr_touch_depth, "4") // ... or this far through it

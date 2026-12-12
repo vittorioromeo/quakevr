@@ -113,10 +113,11 @@ extern "C"
                                 // frames aren't drawn)
     void VR_HeadlessView(void); // ... and instead: the eyes' views and view entities set up (what the game reads), no GL
     int VR_DebugWindowUnfocused(void); // main loop: vr_debug_window_unfocused (the flat screen's background sleep, tests)
+    int VR_UnfocusedFullRate(void); // main loop: vr_window_unfocused_rate 1: no sleep for a lost focus on a flat screen
     int VR_NoWindow(void); // GL_EndRendering: Android with VR running: no window image nor present (vr_android_window)
     int VR_SkipSwap(void); // GL_EndRendering: nonzero to leave this frame unpresented (unpaced frames present
                            // ten a second: a present waits for the display's refresh, the bulk of such a frame;
-                           // in VR the focused mirror at most once a refresh, vr_mirror_hz; unfocused vr_mirror_unfocused_hz)
+                           // in VR the focused mirror at most once a refresh, vr_mirror_hz; unfocused vr_window_unfocused_rate)
     void VR_MirrorPresented(double swapstart);  // GL_EndRendering: the window's swap, begun then, done (its time:
                                                 // OpenXR's timing line; vr_debug_mirror_vsync's wait)
     int VR_SwapIntervalOverride(int* interval); // VID_ApplyVSync: nonzero while VR runs (or unpaced frames), *interval

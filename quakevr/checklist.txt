@@ -23,6 +23,8 @@ Flat-screen or VR: Destroy the stones under the campfire flame (or a pedestal un
 Flat-screen: Holding a gun at the hip, look steeply up and crouch, then stand: the gun glides a little lower and back in the view while crouched and returns, with no jolt; at a level look the crouch is as before. {tags:flatscreen,weapons} {test:e1m1}
 VR: On the Quest, fire grenades and rockets at the hub's walls and floor: the blast no longer freezes the picture for a moment (the long hitch on some grenade blasts is gone; a short one can remain) and the blast's sound has no crackle or dropout. {tags:quest,vr,weapons} {test:vrstart}
 VR: On the Quest, play a fight with several blasts in a row (e1m1's first rooms): the game feels no slower than before, holes open as quickly as before, and sounds start on time. {tags:quest,vr} {test:e1m1}
+VR: Options > Display and Graphics > Window Frame Rate When Not Focused at Same as When Focused: click another window (OBS, a browser): the game's window stays as smooth as while focused and the headset doesn't stutter. Back at Reduced the window drops to about 4 frames a second. {tags:vr,recording} {test:e1m1}
+Flat-screen: the same setting at Same as When Focused: with another window focused the game keeps its full frame rate (its sound still stops, as before). {tags:flatscreen,recording} {test:e1m1}
 
 # Session: Flat-screen
 
