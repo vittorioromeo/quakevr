@@ -48,6 +48,11 @@ Flat-screen or VR: Debug > Grass > "Grass: Print Bend Under Feet" prints in the 
 Flat-screen or VR: With a second player (splitscreen or online) standing on grass: the blades under his feet lie flat in your view, and rise when he steps off (another player never crushed the grass). {tags:splitscreen,multiplayer} {test:vrstart}
 Flat-screen or VR: Debug > Grass > "Grass: Bodies Test" spawns a grunt and a crate on the grass, throws the crate, kills and gibs grunts, and prints that each one bends the grass under it. {tags:vr,flatscreen,enemies} {test:vrstart}
 Flat-screen or VR: join a friend's game with Destructible World on: in Advanced Settings > World, Explosion Strength and Materials show the host's values, dimmed; your own come back when you leave. Rubble stays yours to turn off. {tags:multiplayer} {test:e1m1}
+VR: On the start map's stairs, stand with one foot on a step and the other over the step below (and at the top's edge), look down and turn: your body stays under your head, the shoulders, arms and hands where they belong; the foot over the lower step hangs in the air. {tags:vr} {test:start}
+Flat-screen: Walk to a stair step's edge and stop with your feet still on the step, in first and third person: the body stands on the step instead of squatting down with its feet in it. {tags:flatscreen} {test:start}
+VR: Walk up and down a ramp and stand on it, looking down: your body stays under your head and the feet stand on the ramp or just over it, toes down, not a hand's width in the air. {tags:vr} {test:vrragtriggers}
+VR: Run, strafe and turn while grabbing from the hip holsters and the ammo pouch: they stay where your hands expect them; with no hand near, the holstered guns sit on your body (look down while running), and one glides a little to meet your hand as it comes close. VR Settings > Options - Player Appearance > Motion has Body Lean and Sway in VR (0.5) and Holsters and Pouches Follow the Sway (0.25) to tune it. {tags:vr,weapons} {test:vrstart}
+VR: In multiplayer another headset player's body leans and sways by his own Body Lean and Sway in VR setting, and shots hit the body you see. {tags:vr,multiplayer} {test:mp_body}
 
 # Session: Flat-screen
 
