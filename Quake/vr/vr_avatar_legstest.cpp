@@ -76,6 +76,12 @@ enum Phase : int
     Ramp,
     Dirs, // (legs3) dirCases, each in turn
     Shots,
+    Watch, // (vrfeel) `watch`: whatever the body does (a take's replay, a player), sampled until `report`
+    // (vrfeel, his note 2026-12-12 "baby steps") A headset player watching his own legs: the head pitched 60 degrees
+    // down, the eyes forward and down about the neck's top as a real head's go (not turned in place, as vr_mock_look
+    // turns it), stood so for 6 s, then walked: the steps as long and the knees as high as looking ahead.
+    LookWait,
+    LookWalk,
     Done = 99
 };
 
@@ -134,6 +140,8 @@ constexpr int shotsACycle  = 8;
             return "stairs";
         case Ramp:
             return "ramp";
+        case Watch:
+            return "watch";
         default:
             return "still";
     }
@@ -145,6 +153,8 @@ constexpr int    turnFrames   = 144; // 2 s turning on the spot
 constexpr int    stopFrames   = 216; // 3 s after letting go at most (a headset game slows to a stop over a second)
 constexpr int    stoodFrames  = 36;  // ... and half a second standing once stood
 constexpr double phaseTimeout = 12.0;
+constexpr int    lookFrames   = 432;  // (vrfeel) LookWait: 6 s looking down before the walk
+constexpr float  lookPitch    = 60.f; // ... this far down (his take's: 54..63 degrees)
 
 // (gemrev4) The stops: from a run at his walk's duty (the run's, a sprint's two thirds of a jog's, short of the walk's
 // for a moment as it settles), then with vr_body_gait_duty_walk at its lowest, 0.5 (the two stances never overlapping),
@@ -220,31 +230,33 @@ struct Acc
 
 struct LegsTest
 {
-    int            phase{Off};
-    double         phaseAt{0.0};
-    int            settle{0};
-    int            frames{0};
-    bool           slopes{false};
-    bool           strip{false};
-    bool           old{false};   // vr_body_gait 0: numbers only
-    bool           stops{false}; // (gemrev4) `stops`: only the stops, each case of stopCases
-    int            stopCase{0};
-    bool           dirs{false};  // (legs3) `dirs`: the ways and speeds of dirCases
-    bool           shots{false}; // ... and a cycle of screenshots from each side
-    int            dirCase{0};
-    int            dirFirst{0}, dirLast{0}; // dirs' first and last case, plus one (0: all)
-    int            cleared{0};              // (legs4) monsters removed from the field (clearField)
-    int            shotView{0};             // Shots: 1 the side's, 2 the front's
-    int            shotFrame{-1};           // ... frames since the left foot landed (-1: waiting for it)
-    float          shotCycle{0.f};          // ... frames a cycle
-    int            shotsTaken{0};
-    char           legsCam[16]{};              // vr_body_legs_cam as it was
-    char           dutyWalk[16]{};             // vr_body_gait_duty_walk as it was
-    unsigned       stepsAt{0u};                // turning: the steps before
-    float          slidAt{0.f}, pulledAt{0.f}; // Gait::slid, Gait::pulled as the phase began
-    float          restPitch[2]{0.f, 0.f};
-    glm::vec3      start{0.f};
-    Acc            a;
+    int       phase{Off};
+    double    phaseAt{0.0};
+    int       settle{0};
+    int       frames{0};
+    bool      slopes{false};
+    bool      strip{false};
+    bool      old{false};                   // vr_body_gait 0: numbers only
+    bool      watch{false};                 // (vrfeel) `watch`: numbers only, nothing driven
+    float     walkSpan{0.f}, walkKnee{0.f}; // (vrfeel) the level walk's ankle reach along the way and swinging knee
+    bool      stops{false};                 // (gemrev4) `stops`: only the stops, each case of stopCases
+    int       stopCase{0};
+    bool      dirs{false};  // (legs3) `dirs`: the ways and speeds of dirCases
+    bool      shots{false}; // ... and a cycle of screenshots from each side
+    int       dirCase{0};
+    int       dirFirst{0}, dirLast{0}; // dirs' first and last case, plus one (0: all)
+    int       cleared{0};              // (legs4) monsters removed from the field (clearField)
+    int       shotView{0};             // Shots: 1 the side's, 2 the front's
+    int       shotFrame{-1};           // ... frames since the left foot landed (-1: waiting for it)
+    float     shotCycle{0.f};          // ... frames a cycle
+    int       shotsTaken{0};
+    char      legsCam[16]{};              // vr_body_legs_cam as it was
+    char      dutyWalk[16]{};             // vr_body_gait_duty_walk as it was
+    unsigned  stepsAt{0u};                // turning: the steps before
+    float     slidAt{0.f}, pulledAt{0.f}; // Gait::slid, Gait::pulled as the phase began
+    float     restPitch[2]{0.f, 0.f};
+    glm::vec3 start{0.f};
+    Acc       a;
     testkit::Tally tally;
     char           turnCmd[96]{};
     char           snapTurn[16]{};
@@ -259,6 +271,7 @@ struct LegsCam
     glm::vec3 pelvis{0.f};
     glm::vec3 fwd{1.f, 0.f, 0.f};
     float     floor{0.f};
+    float     headHeight{0.f}; // (vrfeel) the eyes over the floor, metres (hands::State::headHeight)
     bool      valid{false};
 };
 LegsCam legsCam; // seat-shared: the local body's (one camera)
@@ -273,9 +286,9 @@ void ltCheck(bool ok, const char* fmt, ...)
     va_start(args, fmt);
     q_vsnprintf(line, sizeof(line), fmt, args);
     va_end(args);
-    if (lt.old)
+    if (lt.old || lt.watch)
     {
-        return; // (the old cycle: its numbers only)
+        return; // (the old cycle, a watched body: the numbers only)
     }
     if (ok)
     {
@@ -457,7 +470,8 @@ void sample(const Body& b, float dt)
         const WalkState w = walkState();
         a.flight += !w.planted[0] && !w.planted[1] ? 1 : 0;
     }
-    if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs || lt.phase == Circle) && a.n % 2 == 0)
+    if (lt.strip && (lt.phase == Walk || lt.phase == Run || lt.phase == Dirs || lt.phase == Circle || lt.phase == Watch) &&
+        a.n % 2 == 0)
     {
         // The joints from where the sample began, metres of the body: hips, knees, ankles, toes (left then right); the
         // floor; (legs4) the body's yaw and the trunk's up (pelvis to chest).
@@ -712,6 +726,22 @@ void next(int p)
         case Stop:
             Cbuf_InsertText("-forward\n");
             break;
+        case LookWait:
+        {
+            // The eyes about the neck's top (vr_body_eye_forward ahead of it, vr_body_eye_up over it, the body's scale).
+            const float c = za::cos(glm::radians(lookPitch)), s = za::sin(glm::radians(lookPitch));
+            const float fwd = vr_body_eye_forward.value, up = vr_body_eye_up.value, k = units::bodyScale();
+            Cbuf_InsertText(va("-forward\ncl_alwaysrun 0\n%ssetpos %s\nnoclip\nvr_mock_hand head 0 %.4f %.4f %.1f 0 0\n",
+                               turnOff(),
+                               runAt,
+                               legsCam.headHeight + (up * (c - 1.f) - fwd * s) * k,
+                               -(fwd * (c - 1.f) + up * s) * k,
+                               -lookPitch));
+            break;
+        }
+        case LookWalk:
+            Cbuf_InsertText("+forward\n");
+            break;
         case Stairs:
             Cbuf_InsertText(va("cl_alwaysrun 0\nsetpos %s\nnoclip\n+forward\n", stairsAt));
             break;
@@ -753,6 +783,10 @@ void next(int p)
                 Cbuf_InsertText(va("-moveleft\n-flatcrouch\nvr_body_legs_cam \"%s\"\n", lt.legsCam));
             }
             Cbuf_InsertText(va("-forward\n-back\n-moveright\n%s", turnOff()));
+            if (!lt.stops && !lt.slopes && !lt.dirs && !flatplay::active())
+            {
+                Cbuf_InsertText("vr_mock_hand head\nvr_mock_look 0 0\n"); // (LookWait's head back as it stands)
+            }
             if (lt.stops)
             {
                 Cbuf_InsertText(va("vr_body_gait_duty_walk %s\n", lt.dutyWalk));
@@ -818,6 +852,46 @@ void frame(const Body& b)
     {
         return;
     }
+    if (lt.phase == Watch)
+    {
+        // (vrfeel) Only while the body walks: a take's standing lead-in and pauses are not its walk.
+        if (gait.amount > 0.5f)
+        {
+            if (lt.a.n == 0)
+            {
+                lt.start   = b.bones[Pelvis].pos;
+                lt.start.z = b.footFloorZ;
+            }
+            sample(b, gait.dt > 0.f ? gait.dt : 1.f / 72.f);
+            if (lt.strip && lt.a.n % 6 == 0)
+            {
+                // (the cycle's own state beside the strip's rows: why the legs do what the rows show)
+                Con_Printf(
+                    "legswatch %d walk %.2f air %.2f legs %.0f blend %.2f speed %.2f step %.2f contact %.2f rate %.2f "
+                    "run %.2f fwd %.2f side %.2f back %.2f hipturn %.0f stop %d ground %d planted %d %d duty %.2f\n",
+                    lt.a.n,
+                    gait.amount,
+                    gait.air,
+                    gait.legs,
+                    gait.legsBlend,
+                    gait.speed,
+                    gait.stepLen,
+                    gait.contact,
+                    gait.rate,
+                    gait.runShare,
+                    gait.forward,
+                    gait.sideways,
+                    gait.backwards,
+                    gait.hipTurn,
+                    gait.stopping ? 1 : 0,
+                    gait.ikGrounded ? 1 : 0,
+                    gait.feet[0].planted ? 1 : 0,
+                    gait.feet[1].planted ? 1 : 0,
+                    gait.duty);
+            }
+        }
+        return;
+    }
     if (lt.phase != Done)
     {
         clearField();
@@ -872,6 +946,8 @@ void frame(const Body& b)
                 }
                 if (p == Walk)
                 {
+                    lt.walkSpan = lt.a.ankleFwdHi - lt.a.ankleFwdLo; // (LookWalk compares with these)
+                    lt.walkKnee = lt.a.kneeSwingHi;
                     ltCheck(lt.a.kneeSwingHi >= 45.f,
                             "walk: the swinging knee bends (%.0f deg, at least 45)",
                             lt.a.kneeSwingHi);
@@ -1015,8 +1091,52 @@ void frame(const Body& b)
                 }
                 else
                 {
-                    next(Done);
+                    // (vrfeel) A headset's walk watched from its own eyes, after the whole run (not `stops`).
+                    next(!lt.stops && !flatplay::active() ? LookWait : Done);
                 }
+            }
+            break;
+        }
+        case LookWait:
+            // (the old standing height settled to the lowered eyes with a 4 s time: most of it by 6 s)
+            if (++lt.frames >= lookFrames)
+            {
+                next(LookWalk);
+            }
+            break;
+        case LookWalk:
+        {
+            if (!steady())
+            {
+                break;
+            }
+            if (lt.a.n == 0)
+            {
+                lt.start   = b.bones[Pelvis].pos;
+                lt.start.z = b.footFloorZ;
+            }
+            sample(b, dt);
+            if (lt.a.n >= sampleFrames)
+            {
+                report("walk looking down", true, 5.f);
+                reportJoints("walk looking down", true, false, false);
+                const float span = lt.a.ankleFwdHi - lt.a.ankleFwdLo;
+                Con_Printf(
+                    "legs: walk looking down: the ankles' reach along the way %.2f m (the level walk's %.2f m), the "
+                    "swinging knee %.0f deg (%.0f)\n",
+                    span,
+                    lt.walkSpan,
+                    lt.a.kneeSwingHi,
+                    lt.walkKnee);
+                ltCheck(span >= 0.85f * lt.walkSpan,
+                        "walk looking down: the steps as long as looking ahead (%.2f m of reach, the level walk's %.2f)",
+                        span,
+                        lt.walkSpan);
+                ltCheck(lt.a.kneeSwingHi >= lt.walkKnee - 15.f,
+                        "walk looking down: the swinging knee bends as much (%.0f deg, the level walk's %.0f)",
+                        lt.a.kneeSwingHi,
+                        lt.walkKnee);
+                next(Done);
             }
             break;
         }
@@ -1140,6 +1260,30 @@ void frame(const Body& b)
 
 void test_f()
 {
+    // (vrfeel) `vr_legs_test watch [strip]`: the body sampled as it walks, whatever moves it (vr_motion_play of one
+    // of his takes, a player in the headset), until `vr_legs_test report`: the same lines, named watch, no checks.
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "report"))
+    {
+        if (lt.phase == Watch)
+        {
+            report("watch", false, 0.f);
+            reportJoints("watch", false, false, false);
+            Con_Printf("legs: watch: %d frames walking sampled\n", lt.a.n);
+            lt.phase = Off;
+        }
+        return;
+    }
+    if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "watch"))
+    {
+        lt          = LegsTest{};
+        lt.watch    = true;
+        lt.strip    = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "strip");
+        lt.phase    = Watch;
+        lt.phaseAt  = vr_gametime;
+        lt.slidAt   = gait.slid;
+        lt.pulledAt = gait.pulled;
+        return;
+    }
     lt = LegsTest{};
     for (int i = 1; i < Cmd_Argc(); i++)
     {
@@ -1847,10 +1991,11 @@ void legsTestFrame(const Body& b, const hands::State& s)
         frame(b);
         ikTestFrame(b, s);
         terrainIkTestFrame(b, s);
-        legsCam.pelvis = b.bones[Pelvis].pos;
-        legsCam.fwd    = b.fwd;
-        legsCam.floor  = b.footFloorZ;
-        legsCam.valid  = true;
+        legsCam.pelvis     = b.bones[Pelvis].pos;
+        legsCam.fwd        = b.fwd;
+        legsCam.floor      = b.footFloorZ;
+        legsCam.headHeight = s.headHeight;
+        legsCam.valid      = true;
     }
 }
 

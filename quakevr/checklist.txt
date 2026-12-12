@@ -18,6 +18,7 @@ Flat-screen: Rig Studio, Problems: press Go on a strike's row after a Scan All: 
 VR: On the Quest, from the hub: TRY IT OUT on the highlights panel's destruction yard opens the yard (it crashed the game before). {tags:quest,vr,weapons} {test:highlight_destruction}
 Flat-screen or VR: With three or four players in splitscreen, type "changelevel vrstart" in the console: everyone arrives alive in the hub, standing side by side at the start and facing the same way. {tags:splitscreen,multiplayer,vr,flatscreen} {test:mp_coop_flatseat}
 Flat-screen or VR: In coop on a map with one start (the hub, the tutorial, the destruction map), stand on the start while another player joins or respawns: he appears beside you, not inside you, and nobody is telefragged. {tags:splitscreen,multiplayer,vr,flatscreen} {test:mp_coop_flatseat}
+VR: Run, strafe and snap-turn while looking down at your own legs for ten seconds or more: the steps stay as long and the knees as high as when you look ahead (they used to shrink to marching on the spot). {tags:vr} {test:sway_holsters}
 
 # Session: VR
 
