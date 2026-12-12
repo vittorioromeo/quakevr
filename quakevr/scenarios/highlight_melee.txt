@@ -9,5 +9,7 @@ give "Knight's Sword" main
 cvar vr_arena 1
 cvar vr_arena_waves_dir arena_waves/highlight_melee
 cvar vr_arena_perks 0
+# (On a flat screen the countdown's text would replace the hint.)
+cvar vr_arena_countdown 0
 cvar vr_scenario_hint_time 15
 hint Watch each enemy draw its arm back, then block: hold your sword across the blow (flat screen: hold the right mouse button). A parried enemy staggers: strike then.
