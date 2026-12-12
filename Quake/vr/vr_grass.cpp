@@ -1088,6 +1088,28 @@ cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f};  
 cells::Taken      carveTaken;                                                   // seat-shared: carveRefresh's scratch
 za::U64           carvedDropped = 0;                                            // seat-shared: blades left out
 
+// grassblast: what carveRefresh's last calls did and cost (vr_grass_info's "carve refresh" lines, oldest first).
+struct CarveStat
+{
+    int     frame{0};    // host_framecount
+    int     live{0};     // chunks kept
+    int     met{0};      // chunks a changed cell reached
+    int     regrown{0};  // of them grown again whole (no blades kept on the CPU)
+    int     filtered{0}; // of them checked from their kept blades
+    int     uploads{0};  // buffers written again after a check
+    za::U32 regrownBlades{0};
+    za::U32 filteredBlades{0};
+    double  filterMs{0.0}; // dropCarved over the kept blades
+    double  uploadMs{0.0}; // the buffers written again
+    double  growMs{0.0};   // the chunks grown again (the job pool's wall time)
+    double  keepMs{0.0};   // ... freed and kept (their check, their buffers)
+    double  totalMs{0.0};  // the call (the rest: the chunks walked, the cells met)
+};
+constexpr int CARVE_STATS = 64;
+CarveStat     carveStats[CARVE_STATS]; // seat-shared: a ring
+int           carveStatCount = 0;      // seat-shared: calls so far
+int           carveStatShown = 0;      // seat-shared: of them printed (vr_grass_info prints the new ones)
+
 void releaseGpuBuffers()
 {
     carvedChunks.clear();
@@ -2278,6 +2300,11 @@ void carveRefresh(const qmodel_t* model)
         return;
     }
     QVR_PROFILE("grass carved");
+    const double tStart = Sys_DoubleTime();
+    CarveStat&   st     = carveStats[carveStatCount++ % CARVE_STATS];
+    st                  = CarveStat{};
+    st.frame            = host_framecount;
+    st.live             = static_cast<int>(state.chunks.size());
     za::Vector<ChunkKey>       regrow;
     za::Vector<GrassInstance>& kept    = growScratch.packed;
     int                        rebuilt = 0;
@@ -2304,11 +2331,17 @@ void carveRefresh(const qmodel_t* model)
             }
             continue;
         }
+        const double tFilter = Sys_DoubleTime();
         dropCarved(it->second.all, kept);
+        st.filterMs += (Sys_DoubleTime() - tFilter) * 1000.0;
+        ++st.filtered;
+        st.filteredBlades += static_cast<za::U32>(it->second.all.size());
         if (kept.size() == c.count)
         {
             continue;
         }
+        const double tUpload = Sys_DoubleTime();
+        ++st.uploads;
         state.liveBlades += static_cast<za::U32>(kept.size());
         state.liveBlades -= c.count;
         c.count = static_cast<za::U32>(kept.size());
@@ -2320,6 +2353,7 @@ void carveRefresh(const qmodel_t* model)
                 c.vbo = 0;
                 --state.liveBuffers;
             }
+            st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
             continue;
         }
         if (!c.vbo)
@@ -2332,16 +2366,26 @@ void carveRefresh(const qmodel_t* model)
                           static_cast<GLsizeiptr>(kept.size() * sizeof(GrassInstance)),
                           kept.data(),
                           GL_STATIC_DRAW);
+        st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
     }
     for (const ChunkKey& key : regrow)
     {
         const auto it = grassIndex.live.find(key);
         if (it != grassIndex.live.end())
         {
+            const double t0 = Sys_DoubleTime();
             freeChunk(it->second);
-            makeChunk(model, key);
+            growChunksInPieces(model, &key, 1, growScratch.ahead, growScratch.aheadMs);
+            const double t1 = Sys_DoubleTime();
+            keepChunk(key, growScratch.ahead[0], (t1 - t0) * 1000.0);
+            ++st.regrown;
+            st.regrownBlades += static_cast<za::U32>(growScratch.ahead[0].size());
+            st.growMs += (t1 - t0) * 1000.0;
+            st.keepMs += (Sys_DoubleTime() - t1) * 1000.0;
         }
     }
+    st.met     = rebuilt;
+    st.totalMs = (Sys_DoubleTime() - tStart) * 1000.0;
     cells::noteRebuilt(carveCells, rebuilt);
 }
 
@@ -3329,6 +3373,30 @@ void info_f()
             s.lastMs,
             s.mostMs,
             s.mostChunkMs);
+    }
+    const int carveFrom = za::max(carveStatShown, carveStatCount - CARVE_STATS);
+    carveStatShown      = carveStatCount;
+    for (int i = carveFrom; i < carveStatCount; ++i)
+    {
+        const CarveStat& c = carveStats[i % CARVE_STATS];
+        Con_Printf(
+            "vr_grass_info: carve refresh %d (frame %d): %d of %d chunks met; %d grown again (%u blades, grow "
+            "%.3f ms, keep %.3f ms); %d checked (%u blades, %.3f ms), %d buffers written (%.3f ms); %.3f ms in "
+            "all\n",
+            i + 1,
+            c.frame,
+            c.met,
+            c.live,
+            c.regrown,
+            c.regrownBlades,
+            c.growMs,
+            c.keepMs,
+            c.filtered,
+            c.filteredBlades,
+            c.filterMs,
+            c.uploads,
+            c.uploadMs,
+            c.totalMs);
     }
     Con_Printf(
         "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) whole_map_bytes=%zu surfaces=%u "
