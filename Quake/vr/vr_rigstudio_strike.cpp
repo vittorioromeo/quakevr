@@ -689,6 +689,7 @@ void strikeStatus()
         a.t[i] = sw().times[i];
     }
     a.swing = agpose::isSwing(st.pdPose); // (the readable swing's strike multipliers)
+    a.punch = agpose::isPunch(st.pdPose); // (the unarmed attacks')
     return a;
 }
 

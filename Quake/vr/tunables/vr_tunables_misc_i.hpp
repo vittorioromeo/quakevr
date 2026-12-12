@@ -12,9 +12,9 @@ namespace qvr
 inline constexpr Tunable vr_item_float_height{"vr_item_float_height", "26", tunableValue("26")};
 inline constexpr Tunable vr_image_cache_mb{"vr_image_cache_mb", "512", tunableValue("512")};
 #else
-extern Tunable tunables[3674]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_item_float_height = tunables[283];
-inline constexpr Tunable& vr_image_cache_mb = tunables[1753];
+extern Tunable tunables[3717]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_item_float_height = tunables[318];
+inline constexpr Tunable& vr_image_cache_mb = tunables[1792];
 #endif
 
 } // namespace qvr

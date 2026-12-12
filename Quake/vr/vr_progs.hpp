@@ -112,6 +112,7 @@ struct Bindings
     func_t Crush_Ragdoll{0}; // a ragdoll crushed by a door (QC vr_crush.qc; vr_box3d_crush.cpp)
     func_t Flail_Hit{0}; // AD support: the death sergeant's flail's head striking (QC vr_ad_melee.qc; vr_box3d_flail.cpp)
     func_t Flail_Rattle{0}; // ... its chain rattling, the head swung fast
+    func_t FireSupportGone{0}; // QC VR_Fire_SupportGone: a map torch's or flame's support carved away (vr_carvesupport.cpp)
     func_t Monster_Fall{0};
     func_t Knockdown_MakeRoom{0};
     func_t Stamina_Max{0}; // the stamina pool's size and what a player has left (QC vr_melee.qc: staminaMax, staminaLeft)
@@ -164,7 +165,8 @@ struct Bindings
     float* musicTrack{nullptr};
     // vr_map_content_seed: the map's content seed (srvrandom::mapSeed), set at its load; saved with the game
     float* mapContentSeed{nullptr};
-    float* spawnLive{nullptr};    // vr_spawn_live: 1 round a spawn function run in a live game (box3d::spawnClass)
+    float* spawnLive{nullptr}; // vr_spawn_live: 1 round a spawn function run in a live game (box3d::spawnClass)
+    float* fireSpots{nullptr}; // vr_fire_spots: the map's static flames that burn (QC vr_walltorch; vr_carve_support's report)
     float* agrHold{nullptr};      // vr_agr_hold: > 0 while a tool spawns (no armed replacement: progs::ToolSpawn)
     float* arHoldRoll{nullptr};   // vr_ar_hold_roll: 1 while a spawn's armour is its spawner's, not the skill's roll
     float* arBeastRolls{nullptr}; // vr_ar_beast_rolls: the beasts' skill rolls so far (the toolgun's armour test)

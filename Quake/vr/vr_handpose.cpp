@@ -98,6 +98,7 @@ struct PoseSeat
     float      frameDt  = 0.f;
     bool       newFrame = false; // the hands may be recomputed within a frame: the weight's spring advances once
     StrikePass strikePasses[HAND_COUNT];
+    za::SizeT  deepLead[HAND_COUNT]{0, 0}; // gunDepth's stopPast: the point past it at the last step (tried first)
 };
 [[nodiscard]] PoseSeat& ps()
 {
@@ -581,12 +582,19 @@ float gunDepth(int              hand,
                const glm::vec3& muzzle,
                float            margin,
                float            handMargin,
-               glm::vec3*       normal)
+               glm::vec3*       normal,
+               float            stopPast)
 {
     makeShape(hand, rot, muzzle);
-    float deepest = 0.f;
-    for (za::SizeT i = 0; i < shape[hand].size(); i++)
+    // (stopPast: from the point that was past it at the last such step, then the rest in their order -- in a wall it
+    // mostly still is, and its line alone answers. The whole depth: the points in their order, as ever.)
+    za::SizeT&      lead    = ps().deepLead[hand];
+    const za::SizeT count   = shape[hand].size();
+    const za::SizeT first   = stopPast < gunDepthWhole && lead < count ? lead : 0;
+    float           deepest = 0.f;
+    for (za::SizeT k = 0; k < count; k++)
     {
+        const za::SizeT i = k == 0 ? first : k <= first ? k - 1 : k;
         // (Walls only: a floor or a ceiling, steeper than wallSteep, is not counted -- looking down, the gun's end in the
         // floor stays hidden there as before, and the gun doesn't tilt up at the ground. The hand's own point is first.)
         const auto hit = marginTrace(from, pos + shape[hand][i], za::max(i == 0 ? handMargin : margin, 0.f));
@@ -596,6 +604,11 @@ float gunDepth(int              hand,
             if (normal)
             {
                 *normal = hit->n;
+            }
+            if (deepest > stopPast)
+            {
+                lead = i;
+                break;
             }
         }
     }
@@ -608,7 +621,8 @@ float gunFloorDepth(int              hand,
                     const glm::vec3& rot,
                     const glm::vec3& muzzle,
                     float            margin,
-                    glm::vec3*       deepestAt)
+                    glm::vec3*       deepestAt,
+                    float            stopPast)
 {
     makeShape(hand, rot, muzzle);
     const glm::vec3 drop{0.f, 0.f, za::max(margin, 0.f)};
@@ -628,6 +642,10 @@ float gunFloorDepth(int              hand,
             if (deepestAt)
             {
                 *deepestAt = o;
+            }
+            if (deepest > stopPast)
+            {
+                break;
             }
         }
     }

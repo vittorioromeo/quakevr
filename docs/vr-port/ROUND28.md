@@ -4652,6 +4652,297 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is le
 - **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
   the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
 
+## carvetex: the carved insides' looks -- a soil inside for dirt, half-size bricks with deep relief, a darker concrete; every inside's look tuned live (branch agent/carvetex, 2026-12-12)
+
+His flat-screen notes 8, 10 and 11 of 2026-12-12: "the 'dirt' inner carving texture looks more like rocks than dirt,
+and way too bright, the relief strength could also be increased ... add tunables to tweak the
+brightness/contrast/saturation and other useful parameters of these textures so that I can tweak their looks ingame";
+"the inner carving brick texture should be half as big ... and the reliefs should be stronger so the bricks pop out
+more thanks to parallax; a good example ... is the city2_1 texture"; "the inner 'unknown' texture is also too bright
+and needs stronger reliefs".
+
+- **What "dirt" and "unknown" were:** the `dirt` material (ground*, grass*, mud* ...: e1m1's cave floor ground1_6)
+  showed the bedrock's rock (`material dirt rock` in quakevr/data/geomod_insides.txt): blocks of stone with cracks.
+  `unknown` shows the concrete inside.
+- **Dirt (new built-in `qvrindirt`, `dirtInside` in vr_geomod_rock.cpp, `material dirt dirt`):** dark umber soil made
+  at load like the others (128 texels, the palette's rows 7 and 10): a fine crumbly grain over broad swells, soft
+  rounded clods each its own tone, damp darker patches, a few small pebbles in their sockets, pale root hairs, grit and
+  pores; no blocks, no cracks. Its own relief (5 units), drawn 1.5 times as deep.
+- **A built-in's look, live (Debug > Tunables > World > Carve Look, 35 rows; search "Carve Look"):**
+  `vr_geomod_look_<dirt|brick|concrete|stone|metal|wood|rock>_<bright|contrast|sat|relief|scale>`. Brightness,
+  contrast (about the texture's own mean luminance: `Rock::mean`) and saturation grade its colour; relief multiplies
+  its bumps and its parallax depth; scale is its size on the faces (1: a texel a unit). Defaults: brick scale 0.5 and
+  relief 1.75 (bricks 16 x 8 units, the joints half as wide, 4.4 units deep at vr_parallax_depth 2.5); concrete
+  brightness 0.65 and relief 1.75; dirt relief 1.5; everything else 1 (as made). The reinforced core has no rows.
+  (0.4 was tried for the concrete: under r_fullbright it is near black beside the map's own textures, whose walls
+  read about 93 of 255 there; the concrete as made reads about 70, the soil about 36.)
+- **How (no texture is made again, no extra pass):** the world's call data gains one vec4, `look`
+  (`VR_GeomodCallLook`, called once a texture a draw from r_world.c's `R_BModelCallCache`: x saturation, y and z the
+  colour's scale and offset -- contrast and brightness as one multiply-add -- w the texture coordinates' scale; any
+  other texture 1 1 0 1). The world vertex shader multiplies the texture coordinates by `look.w` (the lightmap's are
+  untouched; the parallax walks in world units, so its depth is the same whatever the size) and passes xyz flat
+  (location 23); the fragment shader grades the texture's colour right after it is read, under
+  `if (in_look != vec3(1, 1, 0))` (skipped for every other texture). The relief goes on the call's existing `extmat`
+  x and w (the generated normal and height strengths: the shader was already reading them). The same source on
+  GLES/Quest (the lite world too): there the colour and the size show; the Standalone preset has normal maps and
+  parallax off, so the relief does not.
+- **Looks, before/after** (`review/carvetex/sheet.png`; `<before|after>_<scene>_<0|1>.png` far and close): `dirt`
+  (e1m1's cave floor ground1_6, a rocket straight down at 100 1530), `unknown` (e1m1's cave wall uwall1_2), `brick`
+  (e1m5's city2_1 wall: the wall's own bricks beside the inside's) -- their before from origin/next's build;
+  `unknown_lit`, `brick_lit` (the dirt scene's well-lit crater with `vr_geomod_insides_force concrete|brick`) -- their
+  before is this build with the look tunables at the old values (the concrete's and the brick's textures are made as
+  before). Shot by `scratch/ctx_shoot.py` (flat, lit as in game).
+- **Tests:** geomodrender 31/0, geomodsmall 18/0, gles_render 16/5 (the known 5; ES compiles every program, 0
+  shader errors), tunables_test 39/0 20/0 3/0 15/0, relcheck passed. Two things seen on the way, neither kept
+  failing: the first geomodrender run after the shader change failed its VR fullbright shot (the frame dark:
+  30/1; 31/0 on the next two runs -- the programs were compiling the first time, not proven); gles_render's
+  `scrap` (the 2D pics' atlas) hash differed between the pc and es runs in two runs here (14/7) and matched in
+  the third (16/5); on origin/next the same atlas has the other hash in the esw run: its GPU copy has two
+  states from run to run, on both trees.
+- **Left / seen:** the crater's floor in the dirt scene takes far more light than the ground round it (white under
+  the rocket's fire, still clearly brighter 20 s later: the lightmap there, not the texture) -- part of "way too
+  bright", not looked into here. His checkout's uncommitted geomod_textures.txt marks uwall1_2 as stone (and ecop1_1,
+  ecop1_6 as metal): with that, e1m1's cave walls show the stone inside, not the concrete. The bedrock's rock is as
+  it was (its rows are there to darken it). The mock's first-person arms are in the flat shots.
+## meleeunarmed: a length multiplier per phase for unarmed enemy melee (branch agent/meleeunarmed, 2026-12-12)
+
+His words (flatscreen feedback, item 12): "Can you also add a speed multiplier for unarmed enemy melee attack phases?"
+"meleeonly" above gave the armed swings theirs and left the punches out. This adds them.
+
+**Which unarmed attacks have phases.** Only the armed humanoids' acts (`vr_ag_act`, timed by VR_AGP_Times) do:
+
+| attack | who | its phases (s, as tuned) | multiplied |
+|---|---|---|---|
+| punch: jab, cross, two hooks, uppercut | a humanoid with no weapon: "Armed Grunt / Enforcer: Fists", the arena's early fist waves, one whose weapon was knocked away | wind-up 0.08-0.14, strike 0.10-0.13 (the blow at 80% of it), recovery 0.18-0.24 | yes |
+| shove | an armed humanoid you crowd (`vr_enemy_shove`; guns only by default, every weapon and fists with `vr_agrunt_shove 2`) | wind 0.18, push 0.12 (it lands at the push's end), arms held out 0.10, back 0.16 | yes |
+| a gun's butt (`vr_ag_swing1`...) | a humanoid holding a gun, in melee | the model's shove frames at 10 Hz, no phases | no |
+| bites, claws, the id monsters' melee, the vore's and plain soldiers' shove (`th_vrshove`) | dog, fiend, ogre, shambler, zombie, a knight not armed | their model's frames at 10 Hz (think chains), no phases | no |
+
+The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`), as before.
+
+**The multipliers (how to tune).** Debug > Tunables, Combat > Armed Grunts - Unarmed Attacks:
+
+| row | tunable | a punch | the shove |
+|---|---|---|---|
+| Phase x: Wind-Up | `vr_unarmed_tell_mul_windup` | the fist drawn back | the arms drawn in |
+| Phase x: Strike | `vr_unarmed_tell_mul_strike` | the drawn fist to the blow | the push (it lands at its end) |
+| Phase x: Follow-Through | `vr_unarmed_tell_mul_follow` | the blow to the fist's full reach | the arms held out after the push |
+| Phase x: Recovery | `vr_unarmed_tell_mul_recover` | back to the guard | back to the stance |
+
+- 1 is today's attack exactly (the times, the pose's progress and the step in are bit for bit the same). 2 makes that
+  phase twice as long, 0.5 half. Clamped to 0.25..4, as the armed ones.
+- There is no Wind-Up Hold row: neither attack holds before its strike, so there is nothing to multiply. A hold would
+  be a new animation.
+- They go on top of Enemy Melee Speed and an elite's speed, and are separate from the armed swing's
+  `vr_agrunt_tell_mul_*`.
+- Tunables: frozen in release builds, so tune in a development build (cvars if he wants them on the Quest).
+- To watch: Debug > Tests, "Unarmed Attacks at You" (scene `unarmed_phases`: a fist grunt punches and shoves you, no
+  damage).
+
+**In code.** All in `vr_meleetell.cpp` (`meleetell::punchTimes`, `shoveTimes`, `punchFrac`, `punchTime`,
+`punchStride`, `unarmedMul`); the server's VR_AGP_Times and the engine's agTimes call the two `Times`.
+- A punch's strike has no blow phase of its own: the blow lands at 80% of its time (`meleetell::punchBlow`). So, as
+  the armed swing's, the strike's time splits there. The part before scales by Strike, the part after by
+  Follow-Through, and `punchFrac` maps the scaled time back onto the punch's curve. Its readers follow: the fist
+  (VR_AGP_Fists, agFists), the torso's wind and follow (VR_AGP_Phase, agPhase) and the Pose Keys (`agpose::ActTimes`
+  has `punch` beside `swing`; the blow's key stays at place 1.8). The strike/follow split helpers are shared with the
+  swing (`splitFrac`, `splitTime`, `splitScale`).
+- The shove's four times each scale by one multiplier. Its landing (`s >= tw + ts`) and its Pose Keys read the scaled
+  times.
+- A puncher's step in (1 unit a tenth of a second winding up, 3 striking) is divided by its phase's scale
+  (`punchStride`), so it comes as far in all, as a slowed one does.
+- **A punch's blow can no longer be stepped over.** The blow was dealt only in a frame inside the strike's last 20%
+  (20-26 ms). With Follow-Through under about 0.7, or a server frame over 20 ms, no frame fell in it and the punch
+  did nothing. Now a punch that reaches its recovery with its blow undealt deals it there, from its full reach
+  (`VR_AGP_PunchBlow`, `agPunchBlow`). The test's second stage (Follow-Through 0.5) found it: a punch ended with no
+  blow dealt.
+
+**Tests.**
+- `meleetell_test.sh` 4/0:
+  - `vr_meleetell_selftest` 122/0 (107 before). New: at x1 a punch's and the shove's times, progress and step are
+    exactly as tuned; each multiplier at 0.5 and 2 changes only its own phase, for both; with Wind-Up 2, Strike 2,
+    Follow-Through 0.5 a cross's blow lands twice as late (0.416 s, 0.208 unscaled) and the pose's blow is there;
+    `punchTime` inverts `punchFrac`; the clamp; the unarmed multipliers leave an armed swing alone.
+  - `vr_unarmedtell_test` 56/0 (new; vr_meleeaudit.cpp; Debug > Tests "Unarmed Attacks: Phase Multipliers Test"), in a
+    running game, scene `unarmed_phases`. Each punch and shove is probed at its start: the game's own VR_AGP_Length
+    with every multiplier at 1, then each at 2 alone. Each must add exactly its own phase, the four phases must be
+    the whole act, and a punch's strike must be four times its follow-through. Then it is watched: its blow
+    (`vr_ag_act_hit`) lands at the stage's wind-up and strike, and the act ends at its length. Stage 0 runs at 1,
+    stage 1 at Wind-Up 2, Strike 2, Follow-Through 0.5, Recovery 2. Measured: a cross's blow 0.208 -> 0.416 s, its
+    act 0.470 -> 0.907 s; the shove's landing 0.300 -> 0.600 s, its act 0.560 -> 0.970 s.
+  - The knight's swings (meleetell_check 7/0) and the keys (7/0) as before.
+- agrunt (247 cases): 235 pass. 55, 58, 59, 91, 209, 258 failed in the batched run and pass alone. 71, 78, 276 are
+  known flakes. 212 (meleerules: a side-step out of a sword's swing), 238 (elite3: stagger to its feet) and 264
+  (ragspring: grunt rifle step) fail the same way on origin/next 3ac0833445, run alone on both.
+- The targeted suite (arena 1-15, pickup_mag) 16/16; `tunables_test.sh` passed (39, 20, 3, 15 stages);
+  `vr_rigstudio_test_swing` 10/0; `vr_menu_path_check` 0 missing; relcheck passed (both release flavours).
+  (`vr_unarmedtell_test`'s count varies with the punches it sees: 46, 56 and 54 in three runs, 0 failed.)
+
+**Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
+them phases would mean new animations.
+## attachfall: a torch falls with its wall, a flame goes out with its pedestal (branch agent/attachfall, 2026-12-12)
+
+His flat-screen feedback of 2026-12-12, items 1 and 9: "drilling (or blasting) the wall behind a wall torch doesn't
+make the torch fall"; a pedestal destroyed "leaves the flame floating in midair".
+
+- **What existed:** `vr_lightfixtures` (a light-textured surface blasted away puts its lights out), `vr_carvedecor`
+  (`supportGone`: grass, moss, webs ask whether the solid under a root is gone), the cells' subscribers
+  (`vr_worldcells.hpp`: what changed where), and the wall torch's mount (`vr_mount`: a detach rule, `VR_Mount_Detach`).
+  Nothing tied a torch or a flame to the solid it is on.
+- **One support check** (`Quake/vr/vr_carvesupport.{hpp,cpp}`): the map's mounted lights with a model, from its entity
+  lump (the same on a server and on a remote client): a classname beginning `light_torch` hangs on a wall (the nearest
+  compiled solid sideways within 24 units, 16 ways; none: what is under it), one beginning `light_flame` stands on the
+  first solid under it (64 units). Each keeps up to 4 points inside that solid, 1 and 5 units deep (a torch: behind its
+  flame and behind its stick's foot, 8 lower). Gone: any point open in the carved world (`carvedecor::supportGone`).
+  Looked at only when the carved world changes (`cells::serial`), and only the items the changed cells reach (a
+  `cells::Subscriber`): no scan a frame, nothing with no carve. vrstart: 41 items, 31 on a wall, 10 standing.
+- **The server** (`carvesupport::serverFrame`, VR_ServerFrameEnd): the game's `VR_Fire_SupportGone(at, away)`, once an
+  item. A wall torch still on its wall there is detached by the world (`VR_Mount_Detach`): `VR_WallTorch_MountOff`
+  takes it as a hand does (still lit, a prop: MOVETYPE_TOSS, its crackle with it) and eases it 30 u/s off the wall; it
+  drops, can be picked up, and dies as any torch let go of. A static flame's fire spot gets kind -1, out
+  (vr_burning.cpp's three loops over the spots pass it): it burns nothing.
+- **The client** (`carvesupport::clientFrame`, every seat): the static entity at the item is drawn no more
+  (`ENTALPHA_ZERO`, which the fire particles, the flame wobble, the ambient embers and now the torch lights'
+  `torchKind` all skip); seat 0 silences the static sound there (the flame's `ambientsound` crackle) and, when it goes
+  out in play, lets a puff of smoke and `vr/torch_out.wav` out.
+- **The light:** `lightfixtures` holds each map light by the item at its origin too (`carvesupport::itemAt`): gone,
+  the light is switched off and the room relit (the same path as a blasted fixture; `vr_geomod_lights 0`: never).
+- **Saves and multiplayer:** nothing new is saved or sent. Each side works it out from the carved world it already
+  has (a save's boxes and pieces, a remote client's replica): after a load the engine tells the game again (the fire
+  spots are made anew by a load's spawns: a save keeps only their count, so a spot taken off the list was the wrong
+  one after a load: found by the test, hence the kind -1 mark); the fallen torch is an edict, saved as any.
+- **Debug > World > Carved Supports** (`vr_carve_support`): the items, what each is mounted on, which lost it, the fire
+  spots still burning.
+- **Test:** `Misc/quakevr/carvesupport_test.sh <agent> [out.png]` (vrstart, flat-screen, sound on at volume 0;
+  `vr_carvesupport_test find|torch|flame|loaded|view`): the wall bored at a torch's mount with the drill's hole -> the
+  torch off its wall, a taken one, still lit, fallen, its map light out; the campfire's stones bored -> its static
+  flame not drawn, its crackle silenced, its light out, 9 of 10 fire spots burning; saved and loaded -> the same.
+  Screens: `review/attachfall/before_after.png` (torch before/after, flame before/after).
+- **Left:** a carve reset (a debug command) gives the flames' looks and lights back, not the fallen torches nor the
+  fire spots (until the map starts again). A torch mounted on a carvable func_wall (not the world) has no support
+  found: it never falls. Arcane Dimensions' own flames match by the same prefixes when static (a brazier's whole model
+  goes with its flame); its switched (non-static) flames are not handled. No support check for a point 2 units of
+  crust still hold up (a thin shell over a tunnel keeps its flame). The entity lump is walked by a third small reader
+  here (brushlight and geomod_protect have their own): one shared reader would be a cleanup.
+- **Runs (2026-12-12, mock):** carvesupport 6/0 (find 3/0, torch 6/0, flame 6/0, loaded 7/0); geomodsave 37/0; drill
+  35/0; mapflameburn 16/0; mp_geomod, mp_drill 12/0, mp_geomodlights 12/0 (mp_suite: passed); relcheck passed.
+  lightfixtures 10/1 once (`lightfixtures_check`, the one with the 0.5 ms a frame limit), 11/0 the run after.
+- **worldrelight's "the same pieces as the sweep without" failed 2 runs of 4 with this branch** (origin/next: 6 of 6
+  clean), and it was the test's walls, not the carve: on a map with fewer than 34 walls (vrstart) `vr_geomodx_test`
+  finds its walls again at every step of a sweep (`findSpots`), looking from every live entity named `light*`,
+  `item_*`, `weapon_*` where it is that frame. The sweep bores the wall behind two wall torches; a torch now falls,
+  and a find some frames later looked from wherever it had fallen to: other walls (24 boxes and 647 pieces without the
+  late steps, 19 boxes and 492-503 with, against origin/next's 17 and 487, hash 521c2024), by how many frames a crater
+  took. Shown by switching the module's parts off one at a time: only the server's pass (the torch) moved the hash.
+  Fixed in the test: `findSpots` keeps the places it looks from as they were at the map's first find (`spotsFrom`).
+  Now 17 boxes, 487 pieces, 521c2024 with and without the late steps, as origin/next, the two torches fallen.
+- vr_flatsight.cpp gained its missing `Zancle/Math/Cos.hpp` (it compiled only by its unity group's order).
+
+## crouchfps: crouched in a carved hole with a gun, the wall search's steps stop at the first point in the wall (branch agent/crouchfps, 2026-12-12)
+
+His note (flatscreen, 2026-12-12): "Crouching and walking towards a carved hole or while inside a carved hole in the
+ground makes the FPS drop massively ... from over 250 to below 100. Only seems to happen with a weapon equipped."
+**Partly fixed: 40% of the frame's extra time is gone, the rest is named below.**
+
+- **Where the time went** (his quicksave, `vr_profile_detail 2`, then counters put in for the hunt and taken out):
+  all of it is `flatsight::apply`'s wall search (`wallSearch`: the weapon held out of the walls), in its world lines
+  (`handpose::lineTrace` -> `SV_Move`). Standing free a hand's search is three looks at the weapon's 26 points (155
+  lines). In a hole the gun stands in the hole's walls whatever the pose does, so the tilt's steps (`tiltNeedFor`: 10
+  degrees a step up to 85, then halvings) and the room's (`roomFor`: 2 units a step, and again for each halving of
+  the raise) all ran to their ends, and every step traced every point: 1,150 lines a hand a pose (tilt 550, room 545,
+  slide 35, back 35), he holds a gun in each hand, and walking the pose is made three times a frame with other reads
+  (the frame's start; the move's, whose eased tilt differs; the view's, after the server moved him): 2,300 lines a
+  frame standing in the hole, up to 7,100 walking. Each line near a carve costs 1.3 us (ThinLTO, 64 lines from his
+  eye in the hole: the carved world's sweep 0.33 where Quake's own hull check is 0.15, the crater's group
+  `VR_HullClipGroup` 0.60, the links and the rest 0.33). Not IK, not the body, not the piece count as such (588
+  pieces, 61 in the largest brush: the per-piece box test rejects all but 5%).
+- **The fix** (exact: the same poses, bit for bit): a step that only asks "still deeper than `tiltFrom`?" stops at
+  the first weapon point that is. `handpose::gunDepth` / `gunFloorDepth` take `stopPast` (default
+  `gunDepthWhole`: every point, as before); with it the point that was past it at the last such step is tried first
+  (`PoseSeat::deepLead`), and the depth returned is the deepest's whenever it is no deeper than `stopPast`. Used by
+  `slideFor`'s yaw steps, `tiltNeedFor`'s steps short of the last (the last one's depth is `tiltLeft`: whole) and
+  its halvings, and every step of `roomFor` (`gunDepthFloor` passes it on). A hand's search in his hole: 1,150 ->
+  400-440 lines (tilt 155, room 170-220). The same poses: `vr_flat_crouch_trace 320` through the repro (the drawn
+  gun's place a frame, crouching, walking in, in the hole) prints the same 646 lines with origin/next's exe and the
+  branch's (`scratch/cf_exact.sh`).
+- **A B B A** (PC ThinLTO, his quicksave, fixed 1/72 s frames run unpaced, other workers building: medians of 4,
+  ms a frame; `scratch/cf_ab.sh`): standing by the hole 4.30 -> 4.16 (232 -> 240 fps: the same); crouch-walking in
+  13.82 -> 8.15 (72 -> 123 fps); crouched in the hole, still 8.51 -> 5.13 (117 -> 195 fps); moving in it 14.74 ->
+  9.25 (68 -> 108 fps).
+- **Test:** `Misc/quakevr/crouchfps_test.sh` (e1m1, flatscreen: a pit carved at his feet with
+  `vr_test_carve_world cylinder 26 80`, a shotgun, crouched and walked in; the profiler's moves a frame, a count not
+  a time): 597 a frame in the pit where origin/next has 1,181 (the check: under 900), 183 standing free.
+- **Tried and not in:** each part of a crater's group tested by its own box before its planes
+  (`brushes::clipBox`'s leaves hold up to 4 parts): exact, no gain measured (0.60 -> 0.57 us in noise), reverted.
+- **What is left** (the frame in the hole is still 1 ms over standing, 5 ms moving), in the order I would take it:
+  1. the pose's three wall searches a frame while moving. The move's pose differs from the frame's start only by the
+     eased tilt (only `roomFor` / `raiseFor` read it: the slide, the way back and the tilt's search could be kept),
+     and the next frame's start reads what the last view read (kept across the frame when the server has not run);
+  2. the whole looks that are left (a clear look traces two lines a point: the line and the margin's level line; the
+     slide's first look, `gunBack`'s first round and the tilt's `before` are the same lines when nothing is drawn
+     yet: a memo of a search's lines would take 2 of 3 of a free hand's 155 too);
+  3. a line's cost near a carve: the crater's group (0.60 us: the parts tree's leaves, each part's planes its own
+     allocation) and the carved world's sweep (0.33 against 0.15).
+- **Suites** (crouchfps): crouchfps 5/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0,
+  flat_feet 16/0, drill 35/0, reload_magcollide 11/0, relcheck passed. Failing the same way on origin/next 3ac0833445
+  (the same lines and numbers, run the same way in this tree): flatwall 16/1 (tilted, the shots through the
+  crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
+  punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
+  52/2 (the sums before and after a switch).
+## drillflat: flat play's drill on the crosshair; its bit heats as it bores (branch agent/drillflat, 2026-12-12)
+
+His flat notes of 2026-12-12, items 4 and 5.
+
+**Item 4, the bit's heat ("I would like the drill tip to heat up with the same effect as the barrel glow when shooting
+weapons as I use the drill").** drillfx already heated the bit through the guns' barrel heat (`gunfx::frictionHeat`, the
+glow on the metal by `vr_hotblade.cpp`'s barrel path, `fx_gfx_barrel 0.42`): that path is right and unchanged (side
+shot: review/drillflat/bit_glow_cold_boring_hot.png, cold, boring, 1.5 s after). What he saw was a bit that never got
+hot: it heated only on the frames its line met the wall, and each sphere it carves (radius 18) leaves the bit in the air
+till it reaches the hole's bottom. Walked into a wall for 5 s with the trigger held it ground 23 frames and peaked at
+0.146, under the glow's 0.15 (`drillflat_probe.sh`, before). Now:
+- it heats on through those let-ups: while its bit spins and it ground within the last second (`workLatch`,
+  vr_drillfx.cpp), at the rate it last ground (the push times the material's share);
+- `vr_drill_heat_time` 5 -> 2 s to full heat on stone (metal 2.5 x, wood and dirt 0.5 x as before); cooling is the
+  guns' (Weapon Effects' Cool-Down Time, the slot's `fx_gfx_cool`).
+The same walk-in now peaks at 1.00 (glow 1.43 of 3 while still boring), cold again 1.5 s after it stops and cools.
+
+**Item 5, flat play's drill ("the drill tip almost never matches the crosshair target, as the drill is pushed up due
+to IK resolution, and the player often loses grip on the 2H grip hotspot").** The drill is a melee weapon to the flat
+pose: it never aimed at the crosshair's point (its bit ran parallel to the view, 5 right and 9 under the eye), and at
+a wall it went back towards its shoulder (up) and up into the view, the wall state taking the other hand off the bar
+(`wallLetGo`). Now the drill has its own hold in flat play (vr_flatsight.cpp `drillAim`, `drillHold`, `drillAimLast`;
+VR is untouched):
+- **Aim**: the bit's own line (the drawn model's +x through its muzzle, measured in `noteDrawn`) is put on the
+  crosshair's point: the hand turned at most `vr_drill_flat_turn` (20 degrees) off the crosshair's ray, and moved
+  across for the rest (a wall in his face: the drill comes towards the middle). The point's depth along the ray is
+  eased (12/s): a sphere just bored takes the crosshair's point 18 units deeper at once.
+- **At a wall**: back along that line only (`handpose::gunBack`, eased as every way back), at most
+  `vr_drill_flat_back` (16 units) and no farther than the arm reaches; never up, never round, no raise, no slide, no
+  wall state: the other hand stays on the bar, carried round and back with the drill.
+- **Pushed out**: while the trigger runs the bit the drill goes out along its line till its tip is on the point
+  (`vr_drill_flat_push`, 14 units at most, as far as the arm reaches), so he bores what the crosshair is on from where
+  he stands, the floor at his feet too, and the bit follows its hole in.
+- **Deeper**: `drill::bitFree` in flat play lets `vr_drill_flat_penetrate` (0.8) of the hand-to-tip length into walls
+  while the bit spins (before: the bit alone, 9.2 of 26 units); the server's bore line starts at the hand when the
+  bit's back is in the wall (before: no bore), the effects' line at the rear handle.
+
+Numbers (`drill_test.sh aim`, flat, e1m1, `vr_drill_test flataim`): the crosshair's point off the drawn bit's line
+(the mean over the steady frames; the running drill shakes about its pose): idle 0.09, walking into the wall boring
+0.09, the floor 0.10, up 0.08 units. The last sphere's centre off the crosshair's ray: the wall 2.54, the floor 2.22,
+up 0.14 units. The other hand off the bar: 0 frames in each (counted from its first take; the test's own 70 degree
+view snaps start the count again: a view turned that far in one frame drops any two-handed hold, as before).
+
+New tunables (Debug > Tunables > Weapons > Drill): `vr_drill_flat_penetrate`, `vr_drill_flat_turn`,
+`vr_drill_flat_push`, `vr_drill_flat_back`. Test aids: `vr_drill_test flataim reset|look <pitch> [turn]|stand
+<units>|[carved] [units] [hole units]`, `vr_drill_test face <units>`, `vr_debug_chainsaw 2` (drillHold's line each
+pose). Shots: review/drillflat/flat_walkin_before.png, flat_aim_after.png (idle, boring the wall, the floor, up),
+flat_boring_zoom.png, bit_glow_cold_boring_hot.png.
+
+What is left: the walls that meet the bit's line beside the crosshair (the drill at the hip, a pillar's edge nearer
+than what the crosshair is on) are still bored where the bit meets them; an idle drill walked right up to a wall goes
+into it by what `vr_drill_flat_back` cannot take back (it does not tilt: his ask); a loose piece of the wall in the
+hole is bored where the tip meets it (off the ray by the turn's sine).
+
 ## carveislands: a carve takes the pieces it leaves hanging in the air with it (branch agent/carveislands, 2026-12-12)
 
 His flat test item 6: "Destroying geometry can sometimes leave tiny floating brushes, especially when drilling ...

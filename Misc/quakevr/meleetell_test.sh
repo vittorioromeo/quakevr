@@ -5,7 +5,8 @@
 # (vr_meleetell_keys check), then a knight's swings logged with the melee audit's logger (scene meleeaudit_knight, 12 s
 # each) with the multipliers at 1 and with Wind-Up 0.5, Strike 2, graded by meleeaudit/meleetell_check.py (base: a late
 # blow, the tip within its cap, the chamber per direction, a lower guard, planted feet; scaled: each direction's blow
-# where the multipliers put it). Ends `meleetell: N passed, M failed`.
+# where the multipliers put it), then the unarmed attacks' multipliers in a game (vr_unarmedtell_test, "meleeunarmed").
+# Ends `meleetell: N passed, M failed`.
 AGENT=${1:?agent}
 source "$(dirname "$0")/qvrtest.sh"
 out=$(bash $KIT/run.sh $AGENT -Timeout 120 -Script "map vrtesthall; wait15; vr_meleetell_selftest; wait2; vr_meleetell_keys check; wait5; toggleconsole; quit" \
@@ -23,5 +24,11 @@ done
 chk=$(python "$TREE/Misc/quakevr/meleeaudit/meleetell_check.py" "$TREE/scratch/meleetell_test_base.log" "$TREE/scratch/meleetell_test_scaled.log")
 echo "$chk"
 expect_verdict "$chk" "meleetell_check" "a knight's swings, the multipliers at 1 and scaled"
+# The unarmed attacks (ROUND28 "meleeunarmed"): a fist grunt's punches and shoves at you (scene unarmed_phases), each
+# probed (every multiplier at 2 makes the act longer by its own phase) and timed (its blow, its end) at 1 and scaled
+out=$(bash $KIT/run.sh $AGENT -Timeout 400 -Script "vr_scenario unarmed_phases; wait90; vr_unarmedtell_test" \
+    -QuitOn "^unarmedtell_test: [0-9]+ passed" -Filter "^unarmedtell_test: ([0-9]+ passed|FAIL)")
+echo "$out"
+expect_verdict "$out" "unarmedtell_test" "a fist grunt's punches and shoves, the unarmed multipliers at 1 and scaled"
 verdict
 exit $fail

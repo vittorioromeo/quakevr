@@ -46,11 +46,14 @@ constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
 constexpr float     modelBitLength = 29.f;
 constexpr float     modelBitRadius = 5.82f;
-constexpr int       maxGrinders    = 2 + 2 * 65; // your hands, then the other players' (2 + entity x 2 + hand)
-constexpr double    lookupEvery    = 0.15;       // seconds between a grind's looks at the wall's texture and light
-constexpr float     lookupMove     = 6.f;        // ... or once it moved this far
-constexpr double    buzzEvery      = 0.05;       // seconds between the controllers' buzzes
-constexpr float     hotFrom        = 0.3f;       // the bit's heat from which it smokes (as a barrel's: vr_gunfx.cpp)
+constexpr int       maxGrinders    = 2 + 2 * 65;  // your hands, then the other players' (2 + entity x 2 + hand)
+constexpr double    lookupEvery    = 0.15;        // seconds between a grind's looks at the wall's texture and light
+constexpr float     lookupMove     = 6.f;         // ... or once it moved this far
+constexpr double    buzzEvery      = 0.05;        // seconds between the controllers' buzzes
+constexpr float     hotFrom        = 0.3f;        // the bit's heat from which it smokes (as a barrel's: vr_gunfx.cpp)
+constexpr glm::vec3 modelBitRear{0.f, 0.f, -3.f}; // the bit's axis at the rear handle (the hand's end of the drill)
+constexpr int       flagSpin  = 8;                // QVR_WPNFLAG_SAW_CHAIN: the trigger runs the bit
+constexpr double    workLatch = 1.0; // seconds a spinning bit heats on after it last ground (a bore's let-ups)
 
 // The effects' materials (blastkinds' folded: brick, rock and the unknown grind as stone).
 enum class Mat : int
@@ -116,6 +119,8 @@ struct Grind
     float     owed[OwedCount]{};
     double    buzzNext{0.0};
     bool      grinding{false}; // this frame
+    double    workTime{-1e9};  // cl.time it last ground (drillflat: the bit heats on through a bore's let-ups)
+    float     workHeat{0.f};   // ... how fast it heated then (the push times the material's share)
 };
 
 Grind                grinds[maxGrinders];        // seat-shared: the drills seen in the one world (yours by hand)
@@ -486,17 +491,51 @@ int grind(const Grinder& g, bool grinding, float dt)
     const float     heat  = yours ? gunfx::barrelHeat(g.hand, weapons::heldSlot(g.hand)).heat
                                   : gunfx::otherBarrelHeat(g.player, g.hand, slot).heat;
     int             made  = fxOn() ? wisps(s, root, tip, heat, dt) : 0;
+    // The bit heats (the guns' barrel heat: it glows, lights and smokes, cooling once it stops), `rate` its share of
+    // vr_drill_heat_time's.
+    const auto heatBit = [&](float rate)
+    {
+        const float add = dt / za::max(0.1f, vr_drill_heat_time.value) * rate;
+        if (yours)
+        {
+            gunfx::frictionHeat(g.hand, weapons::heldSlot(g.hand), add);
+            counts.peakHeat = za::max(counts.peakHeat, heat);
+        }
+        else
+        {
+            gunfx::otherFrictionHeat(g.player, g.hand, slot, add);
+            counts.peakRemoteHeat = za::max(counts.peakRemoteHeat, heat);
+        }
+    };
     if (!grinding || !fxOn() || len < 0.01f)
     {
+        // (drillflat, his flat note 2026-12-12: the bit never glowed as he bored. Each sphere it carves leaves its bit
+        // in the air till it reaches the hole's bottom: walked into a wall for 5 s it ground 23 frames and peaked at
+        // 0.146, under the glow's 0.15. It heats on through those let-ups, its bit still spinning, as it last ground.)
+        if (fxOn() && (g.flags & flagSpin) && cl.time >= s.workTime && cl.time - s.workTime < workLatch)
+        {
+            heatBit(s.workHeat);
+        }
         return made;
     }
     // Where the drawn bit meets the wall: from its sleeve along it, past its tip as far as the server grinds.
     Bite b;
-    b.dir               = (tip - root) / len;
-    b.radius            = modelBitRadius * len / modelBitLength;
-    const float   reach = za::max(0.f, vr_drill_reach.value) + 1.f;
-    const trace_t tr    = worldtrace::world(root, tip + b.dir * reach);
-    float         depth = 0.f; // the tip past the face it met
+    b.dir             = (tip - root) / len;
+    b.radius          = modelBitRadius * len / modelBitLength;
+    const float reach = za::max(0.f, vr_drill_reach.value) + 1.f;
+    trace_t     tr    = worldtrace::world(root, tip + b.dir * reach);
+    float       depth = 0.f; // the tip past the face it met
+    // (drillflat: flat play's housing let into the wall behind the bit, drill::bitFree: the face from the grip's end.)
+    if (const glm::vec3 rear = view::modelPoint(*g.ve, modelBitRear); tr.startsolid && !tr.allsolid)
+    {
+        const trace_t far = worldtrace::world(rear, tip + b.dir * reach);
+        if (!far.startsolid && far.fraction < 1.f)
+        {
+            const float all = glm::distance(rear, tip);
+            tr              = far;
+            tr.fraction     = za::clamp(((all + reach) * far.fraction - (all - len)) / (len + reach), 0.f, 1.f);
+        }
+    }
     if (tr.startsolid || tr.allsolid)
     {
         b.at  = root;
@@ -565,18 +604,9 @@ int grind(const Grinder& g, bool grinding, float dt)
         counts.remoteMade += made;
     }
 
-    // The bit heats (the guns' barrel heat: it glows, lights and smokes, cooling once it stops).
-    const float add = dt / za::max(0.1f, vr_drill_heat_time.value) * press * heatOf(s.mat);
-    if (yours)
-    {
-        gunfx::frictionHeat(g.hand, weapons::heldSlot(g.hand), add);
-        counts.peakHeat = za::max(counts.peakHeat, heat);
-    }
-    else
-    {
-        gunfx::otherFrictionHeat(g.player, g.hand, slot, add);
-        counts.peakRemoteHeat = za::max(counts.peakRemoteHeat, heat);
-    }
+    s.workTime = cl.time;
+    s.workHeat = press * heatOf(s.mat);
+    heatBit(s.workHeat);
     return made;
 }
 

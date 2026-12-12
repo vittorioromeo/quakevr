@@ -19,8 +19,11 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
+#include "vr_flatplay.hpp"
+#include "vr_flatsight.hpp"
 #include "vr_geom.hpp"
 #include "vr_hand.hpp"
+#include "vr_hands.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_blastkinds.hpp"
 #include "vr_brushes.hpp"
@@ -31,6 +34,7 @@
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_trace.hpp"
+#include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
@@ -118,7 +122,13 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     const float     reach = za::max(0.f, vr_drill_reach.value);
     // (From the bit's back, which the walls' hold keeps out of them with the housing, past the tip: the tip may be in
     // the wall, vr_drill_penetrate.)
-    const trace_t tr = worldtrace::serverLine(root, tip + dir * reach, ent, MOVE_NOMONSTERS);
+    // (drillflat: flat play lets the housing in behind the bit, vr_drill_flat_penetrate: the bit's back in the wall,
+    // the line is the hand's, which stays out.)
+    trace_t tr = worldtrace::serverLine(root, tip + dir * reach, ent, MOVE_NOMONSTERS);
+    if (tr.startsolid)
+    {
+        tr = worldtrace::serverLine(from, tip + dir * reach, ent, MOVE_NOMONSTERS);
+    }
     if (tr.fraction >= 1.f || tr.allsolid)
     {
         return; // (in the air, or in its hole short of the walls)
@@ -153,7 +163,7 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.way      = dir;
     }
     // The sphere's centre: the tip, where it is in the wall; else the wall's face it is pressed on (within reach).
-    const glm::vec3 centre = root + dir * za::max(glm::dot(at - root, dir), bit);
+    const glm::vec3 centre = tip + dir * za::max(glm::dot(at - tip, dir), 0.f);
     const double    now    = qcvm->time;
     if (now < b.next || (b.hasLast && glm::distance(centre, b.last) < za::max(0.f, vr_drill_bore_move.value)))
     {
@@ -171,10 +181,13 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     b.next = now + za::max(0.f, vr_drill_bore_interval.value);
     if (ok)
     {
-        b.hasLast      = true;
-        b.last         = centre;
-        counts.widest  = za::max(counts.widest, radius);
-        counts.deepest = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
+        b.hasLast            = true;
+        b.last               = centre;
+        counts.lastCentre[0] = centre.x;
+        counts.lastCentre[1] = centre.y;
+        counts.lastCentre[2] = centre.z;
+        counts.widest        = za::max(counts.widest, radius);
+        counts.deepest       = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
     }
     if (vr_debug_chainsaw.value)
     {
@@ -245,7 +258,15 @@ float bitFree(int hand, float handToTip)
         boreSeen[hand] = -1e9; // (a map's or a load's clock gone back: forgotten)
         return 0.f;
     }
-    return za::min(steps[stepCount - 1].to * unitsPerModelUnit(handToTip), handToTip);
+    const float bit = za::min(steps[stepCount - 1].to * unitsPerModelUnit(handToTip), handToTip);
+    // (drillflat, his flat note 2026-12-12: "Maybe also allow a higher amount of drill penetration".)
+    return flatplay::active() ? za::max(bit, za::clamp(vr_drill_flat_penetrate.value, 0.f, 0.95f) * handToTip) : bit;
+}
+
+bool held(int hand)
+{
+    const qmodel_t* m = hand == 0 || hand == 1 ? weapons::heldModel(hand) : nullptr;
+    return m && modelmeta::is(m, modelmeta::Id::VDrill);
 }
 
 Stats& stats()
@@ -333,6 +354,32 @@ void viewFrame()
         if (ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
         {
             (void)drillfx::grind(drillfx::Grinder{ve, flags, h, 0, h}, (flags & flagBore) != 0, dt);
+            // drillflat (vr_drill_test flataim): flat play's drill against the crosshair, its other hand on its bar.
+            if (flatplay::active() && dt > 0.f)
+            {
+                const glm::vec3 a = view::modelPoint(*ve, modelBitRoot), b = view::modelPoint(*ve, modelBitTip);
+                const glm::vec3 p   = flatsight::crosshairHit(hands::current(), geom::vec(cl.viewangles));
+                const glm::vec3 way = glm::normalize(b - a);
+                const glm::vec3 was{counts.flatPoint[0], counts.flatPoint[1], counts.flatPoint[2]};
+                counts.flatSteady   = glm::distance(p, was) < 1.f ? counts.flatSteady + 1 : 0;
+                counts.flatPoint[0] = p.x;
+                counts.flatPoint[1] = p.y;
+                counts.flatPoint[2] = p.z;
+                if (counts.flatSteady > 36)
+                {
+                    counts.flatFrames++;
+                    const glm::vec3 off = (p - a) - way * glm::dot(p - a, way);
+                    counts.flatOffSum[0] += off.x;
+                    counts.flatOffSum[1] += off.y;
+                    counts.flatOffSum[2] += off.z;
+                    counts.flatOff = glm::length(
+                                         glm::vec3{counts.flatOffSum[0], counts.flatOffSum[1], counts.flatOffSum[2]}) /
+                                     static_cast<float>(counts.flatFrames);
+                }
+                const bool on       = twohand::helping(1 - h);
+                counts.flatGripSeen = counts.flatGripSeen || on;
+                counts.flatGripLost += counts.flatGripSeen && !on ? 1 : 0;
+            }
         }
     }
     // The other players' drills (multiplayer): their copies' bits, their flags as the server sends them (his avatar's

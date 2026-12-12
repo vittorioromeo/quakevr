@@ -12,7 +12,9 @@
 // vr_drill_bore_interval seconds and only once the tip moved vr_drill_bore_move from the last one's centre (held
 // still: none); carved as a blast's crater over frames (blastcarve::bore). Bedrock and the reinforced core are left
 // whole (the carve's own rule), a door or another brush model only ground. While the bit spins it goes into walls
-// (vr_drill_penetrate: bitFree, the walls' hold lets it in; the housing and the hand are still held out). Multiplayer:
+// (vr_drill_penetrate: bitFree, the walls' hold lets it in; the housing and the hand are still held out; flat play
+// lets more of it in, vr_drill_flat_penetrate, and aims its bit at what the crosshair is on: vr_flatsight.cpp
+// drillHold). Multiplayer:
 // the carve goes to the remote clients as every carve does (vr_geomod_net); the flags with the weapon's (the avatars'
 // guns' looks: the others' debris and sparks drawn here too).
 
@@ -40,8 +42,11 @@ struct BitStep
 // (its flags' chain or bore bit), or a moment after: its bit's length (world units; `handToTip` the hand to its
 // muzzle), else 0. The walls' hold then lets the bit in (vr_handpose.cpp makeShape: the bit's points and the muzzle
 // dropped, the housing behind it and the hand still held out of the wall; flat: vr_flatsight.cpp, no margin).
-// vr_drill_penetrate 0: 0 (held out of the walls as any weapon).
+// vr_drill_penetrate 0: 0 (held out of the walls as any weapon). Flat play (drillflat): vr_drill_flat_penetrate of
+// the hand to the tip instead when that is more (the housing goes into the hole with the bit; the hand stays out).
 [[nodiscard]] float bitFree(int hand, float handToTip);
+// The local `hand` holds the drill (its model in the hand).
+[[nodiscard]] bool held(int hand);
 
 // The bores' and grinds' counts since the map started (vr_drill_test).
 struct Stats
@@ -56,6 +61,18 @@ struct Stats
     int   binds{0};        // ... that bound the bit in a tough foe
     int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
     int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
+    // drillflat (vr_drill_test flataim): the last sphere's centre; flat play's client frames with your drill held and
+    // the crosshair's point where it was for half a second (the aim eases onto a new one), how far that point stood
+    // off the drawn bit's line in them (units: their mean, the running drill shakes about its pose; flatOff the
+    // mean's length); the frames its other hand was off its bar after it first held it.
+    float lastCentre[3]{0.f, 0.f, 0.f};
+    float flatPoint[3]{0.f, 0.f, 0.f};
+    int   flatSteady{0};
+    int   flatFrames{0};
+    float flatOffSum[3]{0.f, 0.f, 0.f};
+    float flatOff{0.f};
+    int   flatGripLost{0};
+    bool  flatGripSeen{false};
 };
 [[nodiscard]] Stats& stats();
 // The game's: a drill's bit cut a thing (`hurt` its damage; it bled; it bound the bit).
