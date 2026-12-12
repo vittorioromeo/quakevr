@@ -13,6 +13,7 @@
 #include "gl_model.h"
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
+#include "vr_carvesupport.hpp"
 #include "vr_geomod.hpp"
 #include "vr_worldcells.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
@@ -50,6 +51,7 @@ struct State
     bool                        fresh{true}; // (reset: every light lit first, all checked)
     za::Vector<Fixture>         fixtures;
     za::Vector<za::Vector<int>> byLight; // a light's fixtures
+    za::Vector<int>             mount;   // attachfall: a light's wall torch or standing flame (carvesupport's item; -1)
     za::Vector<za::U8>          forced;  // vr_light_fixtures off/on: 0 as its fixtures say, 1 off, 2 on
     unsigned                    version{0};
     za::U32                     serial{0};
@@ -99,10 +101,16 @@ void attach(const qmodel_t& w)
     const int lights = brushlight::lightCount();
     state.byLight.assign(static_cast<za::SizeT>(lights), za::Vector<int>{});
     state.forced.assign(static_cast<za::SizeT>(lights), 0);
+    state.mount.assign(static_cast<za::SizeT>(lights), -1);
     za::Vector<brushlight::LightView> views(static_cast<za::SizeT>(lights));
     for (int j = 0; j < lights; j++)
     {
-        (void)brushlight::lightView(j, views[static_cast<za::SizeT>(j)]);
+        brushlight::LightView& l = views[static_cast<za::SizeT>(j)];
+        // (attachfall: a torch's or a flame's light is held by what the torch or the flame is mounted on)
+        if (brushlight::lightView(j, l) && !l.generated)
+        {
+            state.mount[static_cast<za::SizeT>(j)] = carvesupport::itemAt(l.origin);
+        }
     }
     const double    reach = za::max(static_cast<double>(vr_geomod_lights_reach.value), 0.0);
     za::Vector<int> fixtureOfSurface(static_cast<za::SizeT>(w.nummodelsurfaces), -1);
@@ -250,11 +258,12 @@ bool update(za::Vector<int>& changed)
     {
         return false; // (a carve's pieces made on the pool, which may read the lights: the next frame)
     }
-    state.version                       = version;
-    state.serial                        = serial;
-    state.forcedChanged                 = false;
-    const bool fresh                    = state.fresh;
-    state.fresh                         = false;
+    state.version       = version;
+    state.serial        = serial;
+    state.forcedChanged = false;
+    const bool fresh    = state.fresh;
+    state.fresh         = false;
+    (void)carvesupport::refresh(); // (the torches' and flames' mounts as the carved world is now)
     const za::Vector<glm::dvec3>& boxes = geomod::boxList();
     for (Fixture& f : state.fixtures)
     {
@@ -277,6 +286,7 @@ bool update(za::Vector<int>& changed)
             gone += f.gone;
         }
         bool off = enabled && total > 0 && static_cast<double>(gone) >= broken * static_cast<double>(total) - 1e-9;
+        off      = off || (enabled && carvesupport::gone(state.mount[j])); // (its torch fell, its flame went out)
         off      = state.forced[j] == 1 ? true : (state.forced[j] == 2 ? false : off);
         brushlight::LightView l;
         if (!brushlight::lightView(static_cast<int>(j), l))

@@ -4,7 +4,9 @@
 // - Fixtures (at a world's first use): the world's surfaces with a light texture (a name with "light" or "lite" in it,
 //   no liquid, no sky). A light entity belongs to each such surface it faces within vr_geomod_lights_reach units (id's
 //   maps put a point light just off each lamp); an ericw "_surface" template's light belongs to the surface it was made
-//   at (vr_brushlight.cpp makes those, one a surface). A light with no fixture never goes out.
+//   at (vr_brushlight.cpp makes those, one a surface). A wall torch's or a standing flame's own light is held by what
+//   the torch or the flame is mounted on (attachfall, vr_carvesupport.hpp): out when a carve takes that. A light with
+//   neither never goes out.
 // - Destroyed: a few points of each fixture surface (its middle, and towards its corners) tested against the carved
 //   world: a point inside no promoted box is the world's surface still drawn; inside one, a runtime piece's face must
 //   lie there (on its plane, facing the same way). A light goes out once vr_geomod_lights_broken of its fixtures'
