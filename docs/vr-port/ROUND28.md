@@ -4704,3 +4704,79 @@ and needs stronger reliefs".
   bright", not looked into here. His checkout's uncommitted geomod_textures.txt marks uwall1_2 as stone (and ecop1_1,
   ecop1_6 as metal): with that, e1m1's cave walls show the stone inside, not the concrete. The bedrock's rock is as
   it was (its rows are there to darken it). The mock's first-person arms are in the flat shots.
+## meleeunarmed: a length multiplier per phase for unarmed enemy melee (branch agent/meleeunarmed, 2026-12-12)
+
+His words (flatscreen feedback, item 12): "Can you also add a speed multiplier for unarmed enemy melee attack phases?"
+"meleeonly" above gave the armed swings theirs and left the punches out. This adds them.
+
+**Which unarmed attacks have phases.** Only the armed humanoids' acts (`vr_ag_act`, timed by VR_AGP_Times) do:
+
+| attack | who | its phases (s, as tuned) | multiplied |
+|---|---|---|---|
+| punch: jab, cross, two hooks, uppercut | a humanoid with no weapon: "Armed Grunt / Enforcer: Fists", the arena's early fist waves, one whose weapon was knocked away | wind-up 0.08-0.14, strike 0.10-0.13 (the blow at 80% of it), recovery 0.18-0.24 | yes |
+| shove | an armed humanoid you crowd (`vr_enemy_shove`; guns only by default, every weapon and fists with `vr_agrunt_shove 2`) | wind 0.18, push 0.12 (it lands at the push's end), arms held out 0.10, back 0.16 | yes |
+| a gun's butt (`vr_ag_swing1`...) | a humanoid holding a gun, in melee | the model's shove frames at 10 Hz, no phases | no |
+| bites, claws, the id monsters' melee, the vore's and plain soldiers' shove (`th_vrshove`) | dog, fiend, ogre, shambler, zombie, a knight not armed | their model's frames at 10 Hz (think chains), no phases | no |
+
+The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`), as before.
+
+**The multipliers (how to tune).** Debug > Tunables, Combat > Armed Grunts - Unarmed Attacks:
+
+| row | tunable | a punch | the shove |
+|---|---|---|---|
+| Phase x: Wind-Up | `vr_unarmed_tell_mul_windup` | the fist drawn back | the arms drawn in |
+| Phase x: Strike | `vr_unarmed_tell_mul_strike` | the drawn fist to the blow | the push (it lands at its end) |
+| Phase x: Follow-Through | `vr_unarmed_tell_mul_follow` | the blow to the fist's full reach | the arms held out after the push |
+| Phase x: Recovery | `vr_unarmed_tell_mul_recover` | back to the guard | back to the stance |
+
+- 1 is today's attack exactly (the times, the pose's progress and the step in are bit for bit the same). 2 makes that
+  phase twice as long, 0.5 half. Clamped to 0.25..4, as the armed ones.
+- There is no Wind-Up Hold row: neither attack holds before its strike, so there is nothing to multiply. A hold would
+  be a new animation.
+- They go on top of Enemy Melee Speed and an elite's speed, and are separate from the armed swing's
+  `vr_agrunt_tell_mul_*`.
+- Tunables: frozen in release builds, so tune in a development build (cvars if he wants them on the Quest).
+- To watch: Debug > Tests, "Unarmed Attacks at You" (scene `unarmed_phases`: a fist grunt punches and shoves you, no
+  damage).
+
+**In code.** All in `vr_meleetell.cpp` (`meleetell::punchTimes`, `shoveTimes`, `punchFrac`, `punchTime`,
+`punchStride`, `unarmedMul`); the server's VR_AGP_Times and the engine's agTimes call the two `Times`.
+- A punch's strike has no blow phase of its own: the blow lands at 80% of its time (`meleetell::punchBlow`). So, as
+  the armed swing's, the strike's time splits there. The part before scales by Strike, the part after by
+  Follow-Through, and `punchFrac` maps the scaled time back onto the punch's curve. Its readers follow: the fist
+  (VR_AGP_Fists, agFists), the torso's wind and follow (VR_AGP_Phase, agPhase) and the Pose Keys (`agpose::ActTimes`
+  has `punch` beside `swing`; the blow's key stays at place 1.8). The strike/follow split helpers are shared with the
+  swing (`splitFrac`, `splitTime`, `splitScale`).
+- The shove's four times each scale by one multiplier. Its landing (`s >= tw + ts`) and its Pose Keys read the scaled
+  times.
+- A puncher's step in (1 unit a tenth of a second winding up, 3 striking) is divided by its phase's scale
+  (`punchStride`), so it comes as far in all, as a slowed one does.
+- **A punch's blow can no longer be stepped over.** The blow was dealt only in a frame inside the strike's last 20%
+  (20-26 ms). With Follow-Through under about 0.7, or a server frame over 20 ms, no frame fell in it and the punch
+  did nothing. Now a punch that reaches its recovery with its blow undealt deals it there, from its full reach
+  (`VR_AGP_PunchBlow`, `agPunchBlow`). The test's second stage (Follow-Through 0.5) found it: a punch ended with no
+  blow dealt.
+
+**Tests.**
+- `meleetell_test.sh` 4/0:
+  - `vr_meleetell_selftest` 122/0 (107 before). New: at x1 a punch's and the shove's times, progress and step are
+    exactly as tuned; each multiplier at 0.5 and 2 changes only its own phase, for both; with Wind-Up 2, Strike 2,
+    Follow-Through 0.5 a cross's blow lands twice as late (0.416 s, 0.208 unscaled) and the pose's blow is there;
+    `punchTime` inverts `punchFrac`; the clamp; the unarmed multipliers leave an armed swing alone.
+  - `vr_unarmedtell_test` 56/0 (new; vr_meleeaudit.cpp; Debug > Tests "Unarmed Attacks: Phase Multipliers Test"), in a
+    running game, scene `unarmed_phases`. Each punch and shove is probed at its start: the game's own VR_AGP_Length
+    with every multiplier at 1, then each at 2 alone. Each must add exactly its own phase, the four phases must be
+    the whole act, and a punch's strike must be four times its follow-through. Then it is watched: its blow
+    (`vr_ag_act_hit`) lands at the stage's wind-up and strike, and the act ends at its length. Stage 0 runs at 1,
+    stage 1 at Wind-Up 2, Strike 2, Follow-Through 0.5, Recovery 2. Measured: a cross's blow 0.208 -> 0.416 s, its
+    act 0.470 -> 0.907 s; the shove's landing 0.300 -> 0.600 s, its act 0.560 -> 0.970 s.
+  - The knight's swings (meleetell_check 7/0) and the keys (7/0) as before.
+- agrunt (247 cases): 235 pass. 55, 58, 59, 91, 209, 258 failed in the batched run and pass alone. 71, 78, 276 are
+  known flakes. 212 (meleerules: a side-step out of a sword's swing), 238 (elite3: stagger to its feet) and 264
+  (ragspring: grunt rifle step) fail the same way on origin/next 3ac0833445, run alone on both.
+- The targeted suite (arena 1-15, pickup_mag) 16/16; `tunables_test.sh` passed (39, 20, 3, 15 stages);
+  `vr_rigstudio_test_swing` 10/0; `vr_menu_path_check` 0 missing; relcheck passed (both release flavours).
+  (`vr_unarmedtell_test`'s count varies with the punches it sees: 46, 56 and 54 in three runs, 0 failed.)
+
+**Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
+them phases would mean new animations.

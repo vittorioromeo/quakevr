@@ -1183,6 +1183,12 @@ QVR_TUNABLE_SLIDER(vr_agrunt_tell_skill_normal, "Difficulty: Normal", 0.3f, 2.0f
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_skill_hard, "Difficulty: Hard", 0.3f, 2.0f, 0.05f, "%.2fx", 0.1f, 5.0f, "The same on Hard. (vr_agrunt_tell_skill_hard).")
 QVR_TUNABLE_SLIDER(vr_agrunt_tell_skill_nightmare, "Difficulty: Nightmare", 0.3f, 2.0f, 0.05f, "%.2fx", 0.1f, 5.0f, "The same on Nightmare: a shorter tell. (vr_agrunt_tell_skill_nightmare).")
 
+QVR_TUNABLE_GROUP("Combat > Armed Grunts - Unarmed Attacks")
+QVR_TUNABLE_SLIDER(vr_unarmed_tell_mul_windup, "Phase x: Wind-Up", 0.25f, 4.0f, 0.05f, "%.2fx", 0.25f, 4.0f, "Every unarmed enemy melee attack's wind-up (a punch's fist drawn back, the shove's arms drawn in) times this: 1 as tuned, 2 twice as long. The server's timing and the pose follow it alike. (vr_unarmed_tell_mul_windup).")
+QVR_TUNABLE_SLIDER(vr_unarmed_tell_mul_strike, "Phase x: Strike", 0.25f, 4.0f, 0.05f, "%.2fx", 0.25f, 4.0f, "A punch's strike from the drawn fist to the blow, and the shove's push, times this: the blow (its damage, the push, the parry's window) lands at its end. (vr_unarmed_tell_mul_strike).")
+QVR_TUNABLE_SLIDER(vr_unarmed_tell_mul_follow, "Phase x: Follow-Through", 0.25f, 4.0f, 0.05f, "%.2fx", 0.25f, 4.0f, "A punch's follow-through from the blow to its full reach, and the time the shove's arms stay out after the push, times this. (vr_unarmed_tell_mul_follow).")
+QVR_TUNABLE_SLIDER(vr_unarmed_tell_mul_recover, "Phase x: Recovery", 0.25f, 4.0f, 0.05f, "%.2fx", 0.25f, 4.0f, "The way back to the guard after a punch, or to the stance after the shove, times this. (vr_unarmed_tell_mul_recover).")
+
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - AI Behaviour")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_damage, "Parry: Damage Kept", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of a parried blow's damage it still takes (vr_agrunt_parry_damage).")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_cost, "Parry: Stamina Per Parry", 0.0f, 3.0f, 0.25f, "%.2f", 0.0f, 50.0f, "What each parry spends of it (vr_agrunt_parry_cost).")

@@ -88,7 +88,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3707]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3711]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[14];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[80];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[81];
@@ -143,30 +143,30 @@ inline constexpr Tunable& vr_admelee_heavy_1h = tunables[914];
 inline constexpr Tunable& vr_ad_healthvial_scale = tunables[915];
 inline constexpr Tunable& vr_admelee_heavy_stamina = tunables[916];
 inline constexpr Tunable& vr_admelee_heavy_speed = tunables[917];
-inline constexpr Tunable& vr_agarmor_player_helmet_thick = tunables[1266];
-inline constexpr Tunable& vr_adknight_bolt_scale = tunables[1283];
-inline constexpr Tunable& vr_arena_cards_distance = tunables[1553];
-inline constexpr Tunable& vr_arena_cards_width = tunables[1554];
-inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1614];
-inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1615];
-inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1618];
-inline constexpr Tunable& vr_ad_plasma_push = tunables[1619];
-inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1787];
-inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1788];
-inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1789];
-inline constexpr Tunable& vr_armour_on_drawn = tunables[1793];
-inline constexpr Tunable& vr_armrun_base = tunables[3294];
-inline constexpr Tunable& vr_armrun_sprint = tunables[3295];
-inline constexpr Tunable& vr_armrun_rampup = tunables[3296];
-inline constexpr Tunable& vr_armrun_rampdown = tunables[3297];
-inline constexpr Tunable& vr_armrun_minspeed = tunables[3298];
-inline constexpr Tunable& vr_armrun_minamp = tunables[3299];
-inline constexpr Tunable& vr_armrun_minhz = tunables[3300];
-inline constexpr Tunable& vr_armrun_maxhz = tunables[3301];
-inline constexpr Tunable& vr_armrun_alt = tunables[3302];
-inline constexpr Tunable& vr_armrun_axis = tunables[3303];
-inline constexpr Tunable& vr_armrun_swings = tunables[3304];
-inline constexpr Tunable& vr_armrun_grace = tunables[3305];
+inline constexpr Tunable& vr_agarmor_player_helmet_thick = tunables[1270];
+inline constexpr Tunable& vr_adknight_bolt_scale = tunables[1287];
+inline constexpr Tunable& vr_arena_cards_distance = tunables[1557];
+inline constexpr Tunable& vr_arena_cards_width = tunables[1558];
+inline constexpr Tunable& vr_ad_widowmaker_shot_pellets = tunables[1618];
+inline constexpr Tunable& vr_ad_widowmaker_refire = tunables[1619];
+inline constexpr Tunable& vr_ad_plasmagun_speed = tunables[1622];
+inline constexpr Tunable& vr_ad_plasma_push = tunables[1623];
+inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1791];
+inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1792];
+inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1793];
+inline constexpr Tunable& vr_armour_on_drawn = tunables[1797];
+inline constexpr Tunable& vr_armrun_base = tunables[3298];
+inline constexpr Tunable& vr_armrun_sprint = tunables[3299];
+inline constexpr Tunable& vr_armrun_rampup = tunables[3300];
+inline constexpr Tunable& vr_armrun_rampdown = tunables[3301];
+inline constexpr Tunable& vr_armrun_minspeed = tunables[3302];
+inline constexpr Tunable& vr_armrun_minamp = tunables[3303];
+inline constexpr Tunable& vr_armrun_minhz = tunables[3304];
+inline constexpr Tunable& vr_armrun_maxhz = tunables[3305];
+inline constexpr Tunable& vr_armrun_alt = tunables[3306];
+inline constexpr Tunable& vr_armrun_axis = tunables[3307];
+inline constexpr Tunable& vr_armrun_swings = tunables[3308];
+inline constexpr Tunable& vr_armrun_grace = tunables[3309];
 #endif
 
 } // namespace qvr
