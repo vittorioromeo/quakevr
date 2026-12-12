@@ -1198,7 +1198,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
 	if (pass == BP_SOLID && !translucent)
 	{
 		VR_GPUZoneBegin ("depth prepass"); // QVR: a GL debug group (vr_gl_markers); profiling builds: a GPU zone with vr_tracy_gpu_detail
-		const int  holes      = VR_GeomodBoxesCount (); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded
+		const int  holes      = VR_GeomodBoxesCount () + VR_GeomodHolesWarm (cl.worldmodel, r_framecount); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded; a world's first frame too (grassblast: the program's first draw behind the loading screen, not at the first crater)
 		GLuint       depthholes = holes > 0 ? glprogs.world_depth_holes : glprogs.world_depth;
 		GLuint       depthprog  = r_framedata.parallax2[3] > 0.f ? glprogs.world_depth_pdo : depthholes; // QVR: with pixel depth offset, as far as the parallax hits can be (vr_parallax_depth_write)
 		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);

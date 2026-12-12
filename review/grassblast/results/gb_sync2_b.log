@@ -1,0 +1,630 @@
+exit=quit-on (the log matched 'gbsync: done')
+
+VR: game code built into the engine: Quake VR's, this build's
+GBSYNC frame 0 in swap: 80.240 ms
+GBSYNC frame 0 before alias skins: 5.588 ms
+GBSYNC frame 0 in swap: 0.761 ms
+GBSYNC frame 0 before alias skins: 1.558 ms
+GBSYNC frame 0 in map spawn: 0.779 ms
+GBSYNC frame 0 before axe stick: 3.687 ms
+GBSYNC frame 0 before armour sent: 2.215 ms
+GBSYNC frame 0 before climbable ropes: 5.008 ms
+GBSYNC frame 0 before map load: 2.339 ms
+GBSYNC frame 1 before permdecal atlas grown: 7.597 ms
+GBSYNC frame 0 before decal atlas: 1.619 ms
+GBSYNC frame 0 in decal atlas: 1.705 ms
+GBSYNC frame 0 in liquids: 0.906 ms
+GBSYNC frame 0 in carved rock: 0.824 ms
+GBSYNC frame 0 in cords: 1.523 ms
+GBSYNC frame 0 in skin masks: 0.600 ms
+GBSYNC frame 0 in swap: 0.716 ms
+GBSYNC frame 1 in permdecal table: 0.868 ms
+GBSYNC frame 1 in shadow alias draw: 0.941 ms
+GBSYNC frame 1 before model ambient: 3.765 ms
+GBSYNC frame 1 before model ambient: 2.380 ms
+GBSYNC frame 1 at brush: depth prepass: 21.909 ms
+GBSYNC frame 1 at brush: shading: 470.427 ms
+GBSYNC frame 1 in climbable ropes draw: 1.370 ms
+GBSYNC frame 1 in water: 262.062 ms
+GBSYNC frame 2 in swap: 0.599 ms
+[startup +4.050s] summary: start-up 4044 ms; slowest: map load (map vrstart: vrstart) 3037 ms, first frame: configs, 
+autoexec 1153 ms, client: R_NewMap 1007 ms, server: entities spawned 800 ms, video (window, GL context, the engine's 
+shaders) 591 ms, server: monsters' limbs and hulls (VR spawned) 270 ms; work: shaders compiled and linked 
+(GL_CreateShaders) 347 ms (1), programs from their binaries (the program cache) 307 ms (115), the program cache's pack 
+read 33 ms (1), VR programs compiled and linked (VR_PrecompilePrograms) 28 ms (1) | the map load's: hull: the wait 
+ended, after the brushes 848 ms (1), alias models (.mdl) loaded 595 ms (577), their skins (textures, normal maps) 207 
+ms (574), textures processed and uploaded (all) 187 ms (2249)
+GBSYNC frame 2 before bloodstreams: 1.214 ms
+GBSYNC frame 3 in alias: 0.646 ms
+GBSYNC frame 3 in water: 27.037 ms
+GBSYNC frame 12 in swap: 0.935 ms
+GBSYNC frame 42 in swap: 0.682 ms
+GBSYNC frame 70 in swap: 0.656 ms
+GBSYNC frame 92 in alias: 0.516 ms
+GBSYNC frame 100 in swap: 1.277 ms
+GBSYNC frame 130 in swap: 0.696 ms
+GBSYNC frame 160 in swap: 0.652 ms
+GBSYNC frame 190 in swap: 0.770 ms
+GBSYNC frame 222 in swap: 0.554 ms
+GBSYNC frame 254 in swap: 0.757 ms
+GBSYNC frame 284 in swap: 0.724 ms
+GBSYNC frame 316 in swap: 1.171 ms
+GBSYNC frame 348 in swap: 0.683 ms
+GBSYNC frame 380 in swap: 0.931 ms
+GBSYNC frame 412 in swap: 0.579 ms
+GBSYNC frame 444 in swap: 1.387 ms
+GBSYNC frame 476 in swap: 0.796 ms
+GBSYNC frame 508 in swap: 0.790 ms
+GBSYNC frame 538 in swap: 0.617 ms
+GBSYNC frame 570 in swap: 0.675 ms
+GB vrstart r1 begin 
+GBSYNC frame 604 in swap: 0.961 ms
+GBSYNC frame 611 at brush: shading: 508.134 ms
+GBSYNC frame 612 in swap: 0.634 ms
+GBSYNC frame 640 in swap: 1.287 ms
+GBSYNC frame 646 before bloodstreams: 1.567 ms
+GBSYNC frame 666 in swap: 0.607 ms
+GBSYNC frame 694 in swap: 0.608 ms
+GBSYNC frame 726 in swap: 0.549 ms
+GBSYNC frame 758 in swap: 0.543 ms
+GBSYNC frame 790 in swap: 0.648 ms
+GBSYNC frame 822 in swap: 0.637 ms
+GBSYNC frame 856 in swap: 0.619 ms
+GBSYNC frame 873 in alias: 2.237 ms
+GBSYNC frame 888 in swap: 0.555 ms
+GBSYNC frame 920 in swap: 0.623 ms
+GBSYNC frame 954 in swap: 0.601 ms
+GBSYNC frame 986 in swap: 0.703 ms
+GBSYNC frame 1018 in swap: 0.732 ms
+GBSYNC frame 1052 in swap: 0.630 ms
+GBSYNC frame 1084 in swap: 0.963 ms
+GBSYNC frame 1116 in swap: 1.157 ms
+GBSYNC frame 1146 in swap: 0.748 ms
+GBSYNC frame 1176 in swap: 0.832 ms
+GBSYNC frame 1206 in swap: 0.711 ms
+GBSYNC frame 1238 in swap: 0.606 ms
+GBSYNC frame 1272 in swap: 0.971 ms
+GBSYNC frame 1304 in swap: 0.696 ms
+GBSYNC frame 1336 in swap: 0.892 ms
+GBSYNC frame 1370 in swap: 0.990 ms
+GBSYNC frame 1404 in swap: 0.663 ms
+GBSYNC frame 1440 in swap: 0.568 ms
+GBSYNC frame 1478 in swap: 0.580 ms
+GBSYNC frame 1514 in swap: 0.604 ms
+GBSYNC frame 1550 in swap: 0.656 ms
+GBSYNC frame 1584 in swap: 0.933 ms
+GBSYNC frame 1618 in swap: 0.913 ms
+GBSYNC frame 1650 in swap: 0.705 ms
+GBSYNC frame 1684 in swap: 0.810 ms
+GBSYNC frame 1720 in swap: 0.605 ms
+GBSYNC frame 1754 in swap: 0.575 ms
+GBSYNC frame 1788 in swap: 0.735 ms
+GBSYNC frame 1822 in swap: 0.834 ms
+GBSYNC frame 1856 in swap: 1.332 ms
+GBSYNC frame 1888 in swap: 0.752 ms
+GBSYNC frame 1922 in swap: 0.596 ms
+GBSYNC frame 1954 in swap: 0.839 ms
+GBSYNC frame 1986 in swap: 0.691 ms
+GBSYNC frame 2000 at brush: shading: 0.790 ms
+GBSYNC frame 2016 in swap: 0.706 ms
+GBSYNC frame 2048 in swap: 0.839 ms
+GBSYNC frame 2080 in swap: 1.038 ms
+GBSYNC frame 2114 in swap: 0.614 ms
+GBSYNC frame 2148 in swap: 0.965 ms
+GBSYNC frame 2180 in swap: 1.004 ms
+GBSYNC frame 2214 in swap: 0.930 ms
+GBSYNC frame 2248 in swap: 1.371 ms
+GBSYNC frame 2280 in swap: 0.620 ms
+GBSYNC frame 2314 in swap: 0.562 ms
+GBSYNC frame 2348 in swap: 1.019 ms
+GBSYNC frame 2380 in swap: 0.985 ms
+GBSYNC frame 2414 in swap: 1.590 ms
+GBSYNC frame 2450 in swap: 0.700 ms
+GBSYNC frame 2488 in swap: 0.610 ms
+GBSYNC frame 2526 in swap: 0.620 ms
+GBSYNC frame 2562 in swap: 0.787 ms
+GBSYNC frame 2598 in swap: 0.929 ms
+geomodx: perf r1 -- frame CPU worst 8.06 ms (before 6.26); 39 brushes, hash 2e0a6d095b8bdac7
+vr_grass_info: carve refresh 1 (frame 3): 0 of 0 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 ms); 0 
+checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 2 (frame 309): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 3 (frame 311): 1 of 77 chunks met; 1 grown again (11 blades, grow 0.085 ms, keep 0.022 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.172 ms in all
+vr_grass_info: carve refresh 4 (frame 314): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.062 ms in all
+vr_grass_info: carve refresh 5 (frame 318): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.001 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+GB vrstart r1 end 
+GBSYNC frame 2602 in swap: 0.629 ms
+GBSYNC frame 2634 in swap: 0.896 ms
+GBSYNC frame 2668 in swap: 0.683 ms
+GBSYNC frame 2704 in swap: 0.557 ms
+GBSYNC frame 2742 in swap: 0.569 ms
+GB vrstart r2 begin 
+GBSYNC frame 2767 in permdecal table: 0.842 ms
+GBSYNC frame 2767 at brush: depth prepass: 12.365 ms
+GBSYNC frame 2767 at brush: shading: 11.831 ms
+GBSYNC frame 2768 in swap: 0.549 ms
+GBSYNC frame 2769 in permdecal table: 0.929 ms
+GBSYNC frame 2790 in swap: 1.149 ms
+GBSYNC frame 2812 in swap: 0.589 ms
+GBSYNC frame 2832 in swap: 0.797 ms
+GBSYNC frame 2850 before bloodstreams: 1.794 ms
+GBSYNC frame 2852 in swap: 1.047 ms
+GBSYNC frame 2874 in swap: 0.905 ms
+GBSYNC frame 2896 in swap: 1.164 ms
+GBSYNC frame 2920 in swap: 1.057 ms
+GBSYNC frame 2944 in swap: 0.727 ms
+GBSYNC frame 2970 in swap: 0.990 ms
+GBSYNC frame 2996 in swap: 0.642 ms
+GBSYNC frame 3026 in swap: 0.637 ms
+GBSYNC frame 3056 in swap: 0.671 ms
+GBSYNC frame 3088 in swap: 0.686 ms
+GBSYNC frame 3120 in swap: 0.595 ms
+GBSYNC frame 3152 in swap: 0.831 ms
+GBSYNC frame 3180 in swap: 0.922 ms
+GBSYNC frame 3208 in swap: 0.832 ms
+GBSYNC frame 3238 in swap: 0.646 ms
+GBSYNC frame 3268 in swap: 0.753 ms
+GBSYNC frame 3298 in swap: 1.078 ms
+GBSYNC frame 3328 in swap: 0.571 ms
+GBSYNC frame 3358 in swap: 0.821 ms
+GBSYNC frame 3390 in swap: 0.786 ms
+GBSYNC frame 3424 in swap: 0.645 ms
+GBSYNC frame 3460 in swap: 0.704 ms
+GBSYNC frame 3494 in swap: 0.843 ms
+GBSYNC frame 3524 in swap: 0.967 ms
+GBSYNC frame 3556 in swap: 0.921 ms
+GBSYNC frame 3588 in swap: 0.790 ms
+GBSYNC frame 3620 in swap: 0.668 ms
+GBSYNC frame 3654 in swap: 0.839 ms
+GBSYNC frame 3684 in swap: 0.921 ms
+GBSYNC frame 3716 in swap: 0.801 ms
+GBSYNC frame 3748 in swap: 1.445 ms
+GBSYNC frame 3780 in swap: 1.014 ms
+GBSYNC frame 3814 in swap: 0.994 ms
+GBSYNC frame 3848 in swap: 0.666 ms
+GBSYNC frame 3880 in swap: 0.577 ms
+GBSYNC frame 3916 in swap: 0.575 ms
+GBSYNC frame 3950 in swap: 0.612 ms
+GBSYNC frame 3986 in swap: 0.741 ms
+GBSYNC frame 4020 in swap: 0.653 ms
+GBSYNC frame 4056 in swap: 0.670 ms
+GBSYNC frame 4090 in swap: 0.578 ms
+GBSYNC frame 4126 in swap: 0.835 ms
+GBSYNC frame 4162 in swap: 0.619 ms
+GBSYNC frame 4194 in swap: 0.632 ms
+GBSYNC frame 4226 in swap: 1.003 ms
+GBSYNC frame 4258 in swap: 0.579 ms
+GBSYNC frame 4292 in swap: 0.797 ms
+GBSYNC frame 4324 in swap: 1.255 ms
+GBSYNC frame 4358 in swap: 0.907 ms
+GBSYNC frame 4392 in swap: 0.592 ms
+GBSYNC frame 4428 in swap: 0.823 ms
+GBSYNC frame 4462 in swap: 0.583 ms
+GBSYNC frame 4492 in swap: 0.756 ms
+GBSYNC frame 4520 in swap: 0.632 ms
+GBSYNC frame 4548 in swap: 0.676 ms
+GBSYNC frame 4574 in swap: 0.927 ms
+GBSYNC frame 4604 in swap: 0.753 ms
+GBSYNC frame 4636 in swap: 1.037 ms
+GBSYNC frame 4668 in swap: 0.614 ms
+GBSYNC frame 4702 in swap: 0.755 ms
+GBSYNC frame 4736 in swap: 0.606 ms
+geomodx: perf r2 -- frame CPU worst 8.35 ms (before 5.56); 269 brushes, hash 211acc473d690390
+vr_grass_info: carve refresh 6 (frame 1379): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 7 (frame 1381): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.062 ms in all
+vr_grass_info: carve refresh 8 (frame 1384): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 9 (frame 1388): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 10 (frame 1391): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 11 (frame 1393): 2 of 77 chunks met; 2 grown again (4576 blades, grow 0.583 ms, keep 
+0.710 ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 1.353 ms in all
+vr_grass_info: carve refresh 12 (frame 1396): 2 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 2 checked (4576 blades, 0.302 ms), 0 buffers written (0.000 ms); 0.364 ms in all
+vr_grass_info: carve refresh 13 (frame 1401): 2 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 2 checked (4576 blades, 0.339 ms), 1 buffers written (0.006 ms); 0.413 ms in all
+vr_grass_info: carve refresh 14 (frame 1404): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.061 ms in all
+vr_grass_info: carve refresh 15 (frame 1405): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 16 (frame 1406): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 17 (frame 1407): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.061 ms in all
+vr_grass_info: carve refresh 18 (frame 1409): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.063 ms in all
+vr_grass_info: carve refresh 19 (frame 1413): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.073 ms in all
+vr_grass_info: carve refresh 20 (frame 1420): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.067 ms in all
+GB vrstart r2 end 
+GBSYNC frame 4742 in gadget screen: 2.034 ms
+GBSYNC frame 4742 in swap: 0.546 ms
+GBSYNC frame 0 in swap: 0.518 ms
+GBSYNC frame 1 in water: 0.763 ms
+GBSYNC frame 24 in swap: 0.932 ms
+GBSYNC frame 68 in swap: 0.738 ms
+GBSYNC frame 114 in swap: 0.589 ms
+GBSYNC frame 158 in swap: 0.765 ms
+GBSYNC frame 204 in swap: 0.698 ms
+GBSYNC frame 246 in swap: 0.739 ms
+GBSYNC frame 292 in swap: 0.635 ms
+GBSYNC frame 342 in swap: 0.718 ms
+GBSYNC frame 396 in swap: 0.569 ms
+GBSYNC frame 446 in swap: 0.582 ms
+GBSYNC frame 496 in swap: 0.571 ms
+GBSYNC frame 544 in swap: 0.511 ms
+GBSYNC frame 596 in swap: 0.593 ms
+GB e1m1 r1 begin 
+GBSYNC frame 636 in swap: 0.750 ms
+GBSYNC frame 668 in swap: 0.623 ms
+GBSYNC frame 700 in swap: 0.967 ms
+GBSYNC frame 740 in swap: 0.804 ms
+GBSYNC frame 780 in swap: 0.605 ms
+GBSYNC frame 818 in swap: 0.603 ms
+GBSYNC frame 860 in swap: 0.725 ms
+GBSYNC frame 900 in swap: 0.525 ms
+GBSYNC frame 944 in swap: 0.920 ms
+GBSYNC frame 982 in swap: 1.064 ms
+GBSYNC frame 1020 in swap: 0.543 ms
+GBSYNC frame 1064 in swap: 0.540 ms
+GBSYNC frame 1108 in swap: 0.799 ms
+GBSYNC frame 1148 in swap: 0.606 ms
+GBSYNC frame 1192 in swap: 0.621 ms
+GBSYNC frame 1236 in swap: 0.835 ms
+GBSYNC frame 1276 in swap: 0.700 ms
+GBSYNC frame 1318 in swap: 0.846 ms
+GBSYNC frame 1362 in swap: 1.020 ms
+GBSYNC frame 1396 in swap: 0.588 ms
+GBSYNC frame 1440 in swap: 0.589 ms
+GBSYNC frame 1486 in swap: 1.301 ms
+GBSYNC frame 1534 in swap: 0.595 ms
+GBSYNC frame 1582 in swap: 0.586 ms
+GBSYNC frame 1628 in swap: 0.763 ms
+GBSYNC frame 1670 in swap: 0.599 ms
+GBSYNC frame 1708 in swap: 0.597 ms
+GBSYNC frame 1754 in swap: 0.545 ms
+GBSYNC frame 1804 in swap: 0.567 ms
+GBSYNC frame 1854 in swap: 0.559 ms
+GBSYNC frame 1900 in swap: 0.826 ms
+GBSYNC frame 1944 in swap: 1.062 ms
+GBSYNC frame 1990 in swap: 0.711 ms
+GBSYNC frame 2038 in swap: 0.559 ms
+GBSYNC frame 2086 in swap: 0.572 ms
+GBSYNC frame 2132 in swap: 0.531 ms
+GBSYNC frame 2182 in swap: 0.560 ms
+GBSYNC frame 2230 in swap: 0.650 ms
+GBSYNC frame 2278 in swap: 0.651 ms
+GBSYNC frame 2326 in swap: 0.642 ms
+GBSYNC frame 2372 in swap: 0.681 ms
+GBSYNC frame 2416 in swap: 0.761 ms
+GBSYNC frame 2458 in swap: 0.544 ms
+GBSYNC frame 2506 in swap: 0.716 ms
+GBSYNC frame 2552 in swap: 0.649 ms
+GBSYNC frame 2598 in swap: 0.591 ms
+geomodx: perf r1 -- frame CPU worst 7.79 ms (before 3.96); 31 brushes, hash 6493cc7519cbb3a6
+vr_grass_info: carve refresh 21 (frame 2377): 0 of 0 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.000 ms in all
+vr_grass_info: carve refresh 22 (frame 2683): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.000 ms in all
+vr_grass_info: carve refresh 23 (frame 2685): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 24 (frame 2688): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 25 (frame 2692): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+GB e1m1 r1 end 
+GBSYNC frame 2642 in swap: 0.633 ms
+GBSYNC frame 2688 in swap: 0.633 ms
+GBSYNC frame 2736 in swap: 0.536 ms
+GB e1m1 r2 begin 
+GBSYNC frame 2768 in swap: 0.687 ms
+GBSYNC frame 2800 in swap: 0.934 ms
+GBSYNC frame 2830 in swap: 0.652 ms
+GBSYNC frame 2862 in swap: 0.564 ms
+GBSYNC frame 2894 in swap: 0.848 ms
+GBSYNC frame 2962 in swap: 0.633 ms
+GBSYNC frame 3000 in swap: 0.684 ms
+GBSYNC frame 3040 in swap: 0.510 ms
+GBSYNC frame 3082 in swap: 0.551 ms
+GBSYNC frame 3124 in swap: 0.694 ms
+GBSYNC frame 3162 in swap: 0.636 ms
+GBSYNC frame 3195 in vr opaque (text3d): 0.615 ms
+GBSYNC frame 3198 in swap: 0.748 ms
+GBSYNC frame 3234 in swap: 0.583 ms
+GBSYNC frame 3272 in swap: 0.585 ms
+GBSYNC frame 3314 in swap: 0.548 ms
+GBSYNC frame 3356 in swap: 0.563 ms
+GBSYNC frame 3400 in swap: 0.583 ms
+GBSYNC frame 3442 in swap: 0.541 ms
+GBSYNC frame 3488 in swap: 0.619 ms
+GBSYNC frame 3532 in swap: 0.553 ms
+GBSYNC frame 3572 in swap: 0.542 ms
+GBSYNC frame 3616 in swap: 0.545 ms
+GBSYNC frame 3660 in swap: 0.566 ms
+GBSYNC frame 3704 in swap: 0.540 ms
+GBSYNC frame 3752 in swap: 0.536 ms
+GBSYNC frame 3794 in swap: 0.919 ms
+GBSYNC frame 3838 in swap: 0.546 ms
+GBSYNC frame 3884 in swap: 0.551 ms
+GBSYNC frame 3932 in swap: 0.578 ms
+GBSYNC frame 3980 in swap: 0.592 ms
+GBSYNC frame 4028 in swap: 0.551 ms
+GBSYNC frame 4076 in swap: 0.511 ms
+GBSYNC frame 4124 in swap: 0.556 ms
+GBSYNC frame 4172 in swap: 0.561 ms
+GBSYNC frame 4222 in swap: 0.544 ms
+GBSYNC frame 4268 in swap: 0.556 ms
+GBSYNC frame 4316 in swap: 0.536 ms
+GBSYNC frame 4362 in swap: 0.532 ms
+GBSYNC frame 4404 in swap: 0.511 ms
+GBSYNC frame 4450 in swap: 0.710 ms
+GBSYNC frame 4492 in swap: 0.656 ms
+GBSYNC frame 4536 in swap: 0.642 ms
+GBSYNC frame 4580 in swap: 0.522 ms
+GBSYNC frame 4628 in swap: 0.552 ms
+GBSYNC frame 4674 in swap: 0.600 ms
+GBSYNC frame 4720 in swap: 0.707 ms
+geomodx: perf r2 -- frame CPU worst 5.91 ms (before 4.18); 88 brushes, hash fe38e8a6dfe50544
+vr_grass_info: carve refresh 26 (frame 3754): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 27 (frame 3756): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 28 (frame 3761): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 29 (frame 3764): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 30 (frame 3766): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 31 (frame 3771): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 32 (frame 3774): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 33 (frame 3776): 1 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 34 (frame 3779): 1 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 35 (frame 3783): 1 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.004 ms in all
+vr_grass_info: carve refresh 36 (frame 3786): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 37 (frame 3788): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.004 ms in all
+vr_grass_info: carve refresh 38 (frame 3793): 0 of 12 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.004 ms in all
+GB e1m1 r2 end 
+GBSYNC frame 4742 in swap: 1.386 ms
+GBSYNC frame 0 in liquids: 0.878 ms
+GBSYNC frame 0 in swap: 1.006 ms
+GBSYNC frame 0 in swap: 0.739 ms
+GBSYNC frame 2 in swap: 2.482 ms
+GBSYNC frame 24 in swap: 1.442 ms
+GBSYNC frame 44 before bloodstreams: 1.241 ms
+GBSYNC frame 50 in swap: 0.653 ms
+GBSYNC frame 86 in swap: 0.804 ms
+GBSYNC frame 116 in swap: 0.656 ms
+GBSYNC frame 148 in swap: 0.597 ms
+GBSYNC frame 182 in swap: 0.622 ms
+GBSYNC frame 212 in water mesh pick: 1.676 ms
+GBSYNC frame 212 before sort entities: 0.557 ms
+GBSYNC frame 212 before world lit cull: 0.617 ms
+GBSYNC frame 212 in post-process: 0.683 ms
+GBSYNC frame 214 in swap: 0.845 ms
+GBSYNC frame 221 in resolve/warp: 0.640 ms
+GBSYNC frame 240 in swap: 0.787 ms
+GBSYNC frame 272 in swap: 1.044 ms
+GBSYNC frame 289 in shadow alias draw: 0.603 ms
+GBSYNC frame 304 in swap: 0.875 ms
+GBSYNC frame 336 in swap: 0.591 ms
+GBSYNC frame 366 in swap: 0.569 ms
+GBSYNC frame 398 in swap: 0.704 ms
+GBSYNC frame 436 in swap: 0.916 ms
+GBSYNC frame 472 in swap: 0.689 ms
+GBSYNC frame 504 in swap: 0.729 ms
+GBSYNC frame 536 in swap: 0.873 ms
+GBSYNC frame 542 in hud panel: 0.588 ms
+GBSYNC frame 544 in commands: 0.746 ms
+GBSYNC frame 546 in amb shafts: 1.044 ms
+GBSYNC frame 546 before particle upload: 0.586 ms
+GBSYNC frame 551 in view frame data: 0.632 ms
+GBSYNC frame 562 in swap: 0.795 ms
+GBSYNC frame 596 in swap: 1.042 ms
+GB vrstart r1 begin 
+GBSYNC frame 614 in carve bake: 0.558 ms
+GBSYNC frame 626 in swap: 1.241 ms
+GBSYNC frame 635 in vr opaque (text3d): 2.343 ms
+GBSYNC frame 635 in copy: 1.028 ms
+GBSYNC frame 640 before bloodstreams: 0.924 ms
+GBSYNC frame 646 in swap: 0.940 ms
+GBSYNC frame 670 in swap: 0.592 ms
+GBSYNC frame 700 in swap: 0.754 ms
+GBSYNC frame 728 in swap: 0.632 ms
+GBSYNC frame 758 in swap: 0.662 ms
+GBSYNC frame 762 before frame fence wait: 0.684 ms
+GBSYNC frame 788 in swap: 0.738 ms
+GBSYNC frame 816 in swap: 1.381 ms
+GBSYNC frame 844 in swap: 0.655 ms
+GBSYNC frame 874 in swap: 0.646 ms
+GBSYNC frame 906 in swap: 0.566 ms
+GBSYNC frame 938 in swap: 0.663 ms
+GBSYNC frame 970 in swap: 0.626 ms
+GBSYNC frame 1004 in swap: 0.685 ms
+GBSYNC frame 1036 in swap: 0.676 ms
+GBSYNC frame 1072 in swap: 0.680 ms
+GBSYNC frame 1104 in swap: 0.866 ms
+GBSYNC frame 1134 in swap: 0.706 ms
+GBSYNC frame 1166 in swap: 0.704 ms
+GBSYNC frame 1200 in swap: 1.151 ms
+GBSYNC frame 1234 in swap: 0.770 ms
+GBSYNC frame 1266 in swap: 0.667 ms
+GBSYNC frame 1296 in swap: 1.133 ms
+GBSYNC frame 1328 in swap: 0.975 ms
+GBSYNC frame 1343 in sort entities: 0.597 ms
+GBSYNC frame 1343 before shadow select: 0.670 ms
+GBSYNC frame 1343 in vr grass contact: 0.796 ms
+GBSYNC frame 1345 in shadow caster faces: 0.618 ms
+GBSYNC frame 1345 before shadow alias draw: 0.645 ms
+GBSYNC frame 1354 in swap: 1.266 ms
+GBSYNC frame 1382 in swap: 0.622 ms
+GBSYNC frame 1412 in swap: 0.594 ms
+GBSYNC frame 1446 in swap: 0.797 ms
+GBSYNC frame 1476 in swap: 1.162 ms
+GBSYNC frame 1510 in swap: 0.773 ms
+GBSYNC frame 1544 in swap: 0.586 ms
+GBSYNC frame 1578 in swap: 0.594 ms
+GBSYNC frame 1616 in swap: 0.591 ms
+GBSYNC frame 1652 in swap: 0.640 ms
+GBSYNC frame 1690 in swap: 0.581 ms
+GBSYNC frame 1706 in send entities: 0.521 ms
+GBSYNC frame 1726 in swap: 0.667 ms
+GBSYNC frame 1766 in swap: 0.634 ms
+GBSYNC frame 1804 in swap: 1.047 ms
+GBSYNC frame 1838 in swap: 0.879 ms
+GBSYNC frame 1874 in swap: 0.683 ms
+GBSYNC frame 1910 in swap: 0.703 ms
+GBSYNC frame 1948 in swap: 0.707 ms
+GBSYNC frame 1988 in swap: 0.662 ms
+GBSYNC frame 2028 in swap: 0.784 ms
+GBSYNC frame 2064 in swap: 0.951 ms
+GBSYNC frame 2094 in swap: 0.634 ms
+GBSYNC frame 2124 in swap: 0.598 ms
+GBSYNC frame 2160 in swap: 0.791 ms
+GBSYNC frame 2196 in swap: 0.709 ms
+GBSYNC frame 2227 in grass burns: 0.816 ms
+GBSYNC frame 2230 in swap: 0.640 ms
+GBSYNC frame 2260 in swap: 0.751 ms
+GBSYNC frame 2290 in swap: 0.708 ms
+GBSYNC frame 2320 in swap: 0.952 ms
+GBSYNC frame 2348 in swap: 0.913 ms
+GBSYNC frame 2378 in swap: 1.016 ms
+GBSYNC frame 2408 in swap: 0.919 ms
+GBSYNC frame 2436 in swap: 0.820 ms
+GBSYNC frame 2466 in swap: 0.758 ms
+GBSYNC frame 2494 in swap: 0.673 ms
+GBSYNC frame 2526 in swap: 1.164 ms
+GBSYNC frame 2554 in swap: 0.743 ms
+GBSYNC frame 2586 in swap: 0.633 ms
+geomodx: perf r1 -- frame CPU worst 11.03 ms (before 6.30); 39 brushes, hash 2e0a6d095b8bdac7
+vr_grass_info: carve refresh 39 (frame 4751): 0 of 0 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.000 ms in all
+vr_grass_info: carve refresh 40 (frame 5057): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 41 (frame 5059): 1 of 77 chunks met; 1 grown again (11 blades, grow 0.068 ms, keep 0.038 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.166 ms in all
+vr_grass_info: carve refresh 42 (frame 5062): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.001 ms), 0 buffers written (0.000 ms); 0.063 ms in all
+vr_grass_info: carve refresh 43 (frame 5066): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+GB vrstart r1 end 
+GBSYNC frame 2602 in swap: 0.543 ms
+GBSYNC frame 2640 in swap: 0.715 ms
+GBSYNC frame 2678 in swap: 0.843 ms
+GBSYNC frame 2694 before vr grass: 0.828 ms
+GBSYNC frame 2716 in swap: 0.640 ms
+GB vrstart r2 begin 
+GBSYNC frame 2752 in swap: 0.919 ms
+GBSYNC frame 2776 in swap: 0.763 ms
+GBSYNC frame 2800 in swap: 0.619 ms
+GBSYNC frame 2820 in swap: 0.677 ms
+GBSYNC frame 2842 in swap: 0.617 ms
+GBSYNC frame 2844 before bloodstreams: 1.415 ms
+GBSYNC frame 2865 in shadow alias draw: 1.803 ms
+GBSYNC frame 2866 in swap: 1.244 ms
+GBSYNC frame 2892 in swap: 0.645 ms
+GBSYNC frame 2920 in swap: 0.715 ms
+GBSYNC frame 2944 in swap: 0.730 ms
+GBSYNC frame 2970 in swap: 0.739 ms
+GBSYNC frame 2998 in swap: 1.188 ms
+GBSYNC frame 3028 in swap: 0.570 ms
+GBSYNC frame 3058 in swap: 0.732 ms
+GBSYNC frame 3084 in swap: 0.861 ms
+GBSYNC frame 3112 in swap: 0.741 ms
+GBSYNC frame 3142 in swap: 0.848 ms
+GBSYNC frame 3172 in swap: 1.026 ms
+GBSYNC frame 3200 in swap: 1.119 ms
+GBSYNC frame 3228 in swap: 0.534 ms
+GBSYNC frame 3260 in swap: 0.581 ms
+GBSYNC frame 3292 in swap: 0.614 ms
+GBSYNC frame 3322 in swap: 0.639 ms
+GBSYNC frame 3352 in swap: 0.935 ms
+GBSYNC frame 3382 in swap: 0.560 ms
+GBSYNC frame 3416 in swap: 0.563 ms
+GBSYNC frame 3450 in swap: 0.657 ms
+GBSYNC frame 3486 in swap: 0.584 ms
+GBSYNC frame 3522 in swap: 0.778 ms
+GBSYNC frame 3554 in swap: 1.111 ms
+GBSYNC frame 3590 in swap: 0.591 ms
+GBSYNC frame 3626 in swap: 0.664 ms
+GBSYNC frame 3662 in swap: 0.811 ms
+GBSYNC frame 3698 in swap: 0.679 ms
+GBSYNC frame 3732 in swap: 1.434 ms
+GBSYNC frame 3766 in swap: 0.615 ms
+GBSYNC frame 3802 in swap: 0.614 ms
+GBSYNC frame 3834 in swap: 1.063 ms
+GBSYNC frame 3864 in swap: 0.808 ms
+GBSYNC frame 3900 in swap: 0.840 ms
+GBSYNC frame 3938 in swap: 0.771 ms
+GBSYNC frame 3972 in swap: 0.512 ms
+GBSYNC frame 4004 in swap: 0.784 ms
+GBSYNC frame 4036 in swap: 0.628 ms
+GBSYNC frame 4072 in swap: 0.681 ms
+GBSYNC frame 4106 in swap: 1.005 ms
+GBSYNC frame 4140 in swap: 0.791 ms
+GBSYNC frame 4174 in swap: 0.668 ms
+GBSYNC frame 4208 in swap: 0.919 ms
+GBSYNC frame 4240 in swap: 0.565 ms
+GBSYNC frame 4274 in swap: 0.621 ms
+GBSYNC frame 4308 in swap: 0.570 ms
+GBSYNC frame 4342 in swap: 0.844 ms
+GBSYNC frame 4376 in swap: 0.659 ms
+GBSYNC frame 4408 in swap: 0.719 ms
+GBSYNC frame 4442 in swap: 0.576 ms
+GBSYNC frame 4478 in swap: 0.864 ms
+GBSYNC frame 4510 in swap: 0.916 ms
+GBSYNC frame 4546 in swap: 0.566 ms
+GBSYNC frame 4580 in swap: 0.770 ms
+GBSYNC frame 4616 in swap: 1.126 ms
+GBSYNC frame 4648 in swap: 0.685 ms
+GBSYNC frame 4682 in swap: 0.700 ms
+GBSYNC frame 4716 in swap: 0.696 ms
+geomodx: perf r2 -- frame CPU worst 8.10 ms (before 5.22); 269 brushes, hash 211acc473d690390
+vr_grass_info: carve refresh 44 (frame 6127): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 45 (frame 6129): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 46 (frame 6132): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 47 (frame 6136): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 48 (frame 6139): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.058 ms in all
+vr_grass_info: carve refresh 49 (frame 6141): 2 of 77 chunks met; 2 grown again (4576 blades, grow 0.981 ms, keep 
+0.721 ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 1.762 ms in all
+vr_grass_info: carve refresh 50 (frame 6144): 2 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 2 checked (4576 blades, 0.301 ms), 0 buffers written (0.000 ms); 0.361 ms in all
+vr_grass_info: carve refresh 51 (frame 6148): 2 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 2 checked (4576 blades, 0.328 ms), 1 buffers written (0.006 ms); 0.394 ms in all
+vr_grass_info: carve refresh 52 (frame 6151): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 53 (frame 6152): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 54 (frame 6153): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.059 ms in all
+vr_grass_info: carve refresh 55 (frame 6154): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.062 ms in all
+vr_grass_info: carve refresh 56 (frame 6156): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+vr_grass_info: carve refresh 57 (frame 6159): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.062 ms in all
+vr_grass_info: carve refresh 58 (frame 6165): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.060 ms in all
+GB vrstart r2 end 
+gbsync: done 
+
+

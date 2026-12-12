@@ -72,6 +72,11 @@ struct BareFloorSweep
 // `shown` drawn (their floor still there); and the blades left out since the start (all chunks, each time checked).
 void                             carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& shown);
 [[nodiscard]] unsigned long long carvedDroppedBlades();
+// grassblast: the blades shown again since the start (their floor back: the brush tool's undo after a blast).
+[[nodiscard]] unsigned long long carvedBackBlades();
+// grassblast (vr_grass_carve_check, the geomodphys test): the kept chunks' blades (`chunks`, `blades`), those left
+// out of their buffers (`gone`), and how many differ from a plain check of every blade's floor (`differ`: 0).
+void carveCheck(int& chunks, int& blades, int& gone, int& differ);
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 

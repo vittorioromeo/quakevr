@@ -1,0 +1,266 @@
+exit=quit-on (the log matched 'gbblast: done')
+
+vr_walltime gbload0: 1.117 s since start, 0.000 s since the last (cpu 0.000 s)
+VR: game code built into the engine: Quake VR's, this build's
+vr_walltime gbload1: 2.250 s since start, 1.132 s since the last (cpu 3.719 s)
+[startup +3.531s] summary: start-up 3526 ms; slowest: map load (map vrstart: vrstart) 2347 ms, first frame: configs, 
+autoexec 1146 ms, client: R_NewMap 1090 ms, server: entities spawned 763 ms, video (window, GL context, the engine's 
+shaders) 709 ms, server: monsters' limbs and hulls (VR spawned) 244 ms; work: shaders compiled and linked 
+(GL_CreateShaders) 436 ms (1), programs from their binaries (the program cache) 390 ms (115), the program cache's pack 
+read 38 ms (1), VR programs compiled and linked (VR_PrecompilePrograms) 30 ms (1) | the map load's: hull: the wait 
+ended, after the brushes 810 ms (1), alias models (.mdl) loaded 576 ms (577), their normal maps (authored files or 
+made) 213 ms (434), their skins (textures, normal maps) 197 ms (574)
+vr_grass_info: streamed: 77 chunks kept of 993 (40029 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 1 (frame 3): 0 of 0 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers written 
+(0.000 ms); 0.000 ms in all
+vr_walltime gbready: 4.354 s since start, 2.104 s since the last (cpu 16.906 s)
+GB r1 begin 
+geomodx: perf rocket -- 1 blasts, frames before: CPU median 1.93 ms
+geomodx: perf r1 -- 1 blasts: 1 carved, 0 refused (queued 1, no surface 0, full 0), 278 tries
+geomodx: perf r1 -- 133 frames, 22.73 ms in all; worst 1.32 ms:
+geomodx: perf r1 -- worst frame's steps: light 0.00 bake 1.23 relight 0.03 wait 0.09
+geomodx: perf r1 -- each step's worst (1/2): promote 0.78 merge 0.10 cut 0.10 create 0.69
+geomodx: perf r1 -- each step's worst (2/2): upload 0.14 light 0.04 lightmap 0.10 bake 1.23 rubble 0.03 blast 0.20 
+relight 0.59 wait 0.30 body 0.14
+geomodx: perf r1 -- frame CPU worst 9.46 ms (before 1.93); 39 brushes, hash 2e0a6d095b8bdac7
+geomodx: perf r1 -- hole after 12 server frames at most (the last 12), 0 redone on the main thread
+geomodx: perf r1 -- hole after 38.8 ms at most (the last 38.8); 1 holes, mean 12.0 frames 38.8 ms
+geomodx: perf r1 -- frame period worst 9.52 ms, 0 of 277 frames over 27.8 ms
+vr_profile_report: vrstart, the last 0.9 s: 349 frames, 2.49 ms apart (401.6 fps; worst 9.52), budget 11.11 ms; 0 
+missed a refresh, 260 hitches, 0 long (over 250 ms, left out)
+frame                    2.490    9.52 100.0%   1.718    4.34
+  carved world           0.044    1.23   1.8%
+  render other           0.156    1.23   6.3%   0.385    1.33
+  grass                  0.127    0.39   5.1%   0.043    0.06
+vr_grass_info: streamed: 77 chunks kept of 993 (40029 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 2 (frame 309): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 3 (frame 311): 1 of 77 chunks met (11 blades, 0 floors checked, 0.001 ms), 0 buffers 
+written (0.000 ms); 0.013 ms in all
+vr_grass_info: carve refresh 4 (frame 315): 1 of 77 chunks met (11 blades, 0 floors checked, 0.001 ms), 0 buffers 
+written (0.000 ms); 0.012 ms in all
+vr_grass_info: carve refresh 5 (frame 319): 1 of 77 chunks met (11 blades, 0 floors checked, 0.001 ms), 0 buffers 
+written (0.000 ms); 0.012 ms in all
+GB r1 end 
+GB r2 begin 
+geomodx: perf rocket -- 1 blasts, frames before: CPU median 2.02 ms
+geomodx: perf r2 -- 1 blasts: 0 carved, 0 refused (queued 0, no surface 1, full 0), 1 tries
+geomodx: perf r2 -- 0 frames, 0.00 ms in all; worst 0.00 ms:
+geomodx: perf r2 -- worst frame's steps:
+geomodx: perf r2 -- each step's worst (1/2):
+geomodx: perf r2 -- each step's worst (2/2):
+geomodx: perf r2 -- frame CPU worst 0.00 ms (before 2.02); 39 brushes, hash 2e0a6d095b8bdac7
+geomodx: perf r2 -- hole after 0 server frames at most (the last 0), 0 redone on the main thread
+geomodx: perf r2 -- hole after 0.0 ms at most (the last 0.0); 0 holes, mean 0.0 frames 0.0 ms
+geomodx: perf r2 -- frame period worst 0.00 ms, 0 of 0 frames over 27.8 ms
+vr_profile_report: vrstart, the last 1.0 s: 422 frames, 2.44 ms apart (409.3 fps; worst 9.52), budget 11.11 ms; 0 
+missed a refresh, 281 hitches, 0 long (over 250 ms, left out)
+frame                    2.443    9.52 100.0%   1.680    4.34
+  carved world           0.037    1.23   1.5%
+  render other           0.159    1.42   6.5%   0.382    1.33
+  grass                  0.123    0.39   5.0%   0.043    0.06
+vr_grass_info: streamed: 77 chunks kept of 993 (40029 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+GB r2 end 
+GB r3 begin 
+geomodx: perf rocket -- 1 blasts, frames before: CPU median 3.96 ms
+geomodx: perf r3 -- 1 blasts: 1 carved, 0 refused (queued 1, no surface 0, full 0), 259 tries
+geomodx: perf r3 -- 198 frames, 28.91 ms in all; worst 0.91 ms:
+geomodx: perf r3 -- worst frame's steps: merge 0.00 cut 0.02 bake 0.71 relight 0.65 wait 0.12 body 0.05
+geomodx: perf r3 -- each step's worst (1/2): promote 0.36 merge 0.03 cut 0.04 create 0.17
+geomodx: perf r3 -- each step's worst (2/2): upload 0.00 light 0.02 lightmap 0.00 bake 0.71 rubble 0.01 blast 0.18 
+relight 0.69 wait 0.30 body 0.05
+geomodx: perf r3 -- frame CPU worst 5.97 ms (before 3.96); 51 brushes, hash 37a2680e8917e3a6
+geomodx: perf r3 -- hole after 9 server frames at most (the last 9), 0 redone on the main thread
+geomodx: perf r3 -- hole after 37.0 ms at most (the last 37.0); 1 holes, mean 9.0 frames 37.0 ms
+geomodx: perf r3 -- frame period worst 9.63 ms, 0 of 258 frames over 27.8 ms
+vr_profile_report: vrstart, the last 1.3 s: 341 frames, 3.77 ms apart (265.3 fps; worst 9.63), budget 11.11 ms; 0 
+missed a refresh, 336 hitches, 0 long (over 250 ms, left out)
+frame                    3.770    9.63 100.0%   1.742    2.93
+  carved world           0.083    0.74   2.2%
+  grass                  0.255    0.77   6.8%   0.054    0.08
+  render other           0.217    1.42   5.7%   0.381    0.69
+vr_grass_info: streamed: 77 chunks kept of 993 (40029 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 6 (frame 732): 1 of 77 chunks met (11 blades, 0 floors checked, 0.001 ms), 0 buffers 
+written (0.000 ms); 0.009 ms in all
+vr_grass_info: carve refresh 7 (frame 734): 3 of 77 chunks met (332 blades, 0 floors checked, 0.004 ms), 0 buffers 
+written (0.000 ms); 0.013 ms in all
+vr_grass_info: carve refresh 8 (frame 739): 2 of 77 chunks met (321 blades, 0 floors checked, 0.002 ms), 0 buffers 
+written (0.000 ms); 0.009 ms in all
+GB r3 end 
+GB g1 begin 
+geomodx: perf grenade on the floor at (-1092 -27 112), 256 thick, in 0 protection zones
+geomodx: perf grenade -- 1 blasts, frames before: CPU median 2.72 ms
+geomodx: perf g1 -- 1 blasts: 1 carved, 0 refused (queued 1, no surface 0, full 0), 358 tries
+geomodx: perf g1 -- 117 frames, 17.65 ms in all; worst 1.69 ms:
+geomodx: perf g1 -- worst frame's steps: merge 0.07 create 0.01 bake 1.18 relight 1.15 wait 0.08 body 0.36
+geomodx: perf g1 -- each step's worst (1/2): promote 1.02 merge 0.21 cut 0.17 create 1.01
+geomodx: perf g1 -- each step's worst (2/2): upload 0.21 light 0.08 lightmap 0.15 bake 1.18 rubble 0.01 blast 0.20 
+relight 1.15 wait 0.30 body 0.36
+geomodx: perf g1 -- frame CPU worst 9.74 ms (before 2.72); 150 brushes, hash 75622611c4fed9ca
+geomodx: perf g1 -- hole after 15 server frames at most (the last 15), 0 redone on the main thread
+geomodx: perf g1 -- hole after 53.0 ms at most (the last 53.0); 1 holes, mean 15.0 frames 53.0 ms
+geomodx: perf g1 -- frame period worst 9.80 ms, 0 of 357 frames over 27.8 ms
+vr_profile_report: vrstart, the last 1.5 s: 513 frames, 2.94 ms apart (339.9 fps; worst 9.80), budget 11.11 ms; 0 
+missed a refresh, 512 hitches, 0 long (over 250 ms, left out)
+frame                    2.942    9.80 100.0%   1.629    1.98
+  carved world           0.035    1.31   1.2%
+  render other           0.188    1.39   6.4%   0.372    0.67
+  grass                  0.141    0.77   4.8%   0.042    0.06
+vr_grass_info: streamed: 77 chunks kept of 993 (40025 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 9 (frame 1240): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.005 ms in all
+vr_grass_info: carve refresh 10 (frame 1241): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.005 ms in all
+vr_grass_info: carve refresh 11 (frame 1243): 2 of 77 chunks met (236 blades, 10 floors checked, 0.012 ms), 0 buffers 
+written (0.000 ms); 0.019 ms in all
+vr_grass_info: carve refresh 12 (frame 1246): 2 of 77 chunks met (236 blades, 10 floors checked, 0.011 ms), 0 buffers 
+written (0.000 ms); 0.018 ms in all
+vr_grass_info: carve refresh 13 (frame 1252): 2 of 77 chunks met (236 blades, 10 floors checked, 0.013 ms), 1 buffers 
+written (0.001 ms); 0.020 ms in all
+GB g1 end 
+GB t1 begin 
+geomodx: perf triple -- 3 blasts, frames before: CPU median 2.42 ms
+geomodx: perf t1 -- 3 blasts: 3 carved, 0 refused (queued 3, no surface 0, full 0), 553 tries
+geomodx: perf t1 -- 256 frames, 11.31 ms in all; worst 0.27 ms:
+geomodx: perf t1 -- worst frame's steps: bake 0.27
+geomodx: perf t1 -- each step's worst (1/2):
+geomodx: perf t1 -- each step's worst (2/2): light 0.00 lightmap 0.03 bake 0.27 relight 0.05 wait 0.11
+geomodx: perf t1 -- frame CPU worst 4.02 ms (before 2.42); 315 brushes, hash c2d0026b40546a8c
+geomodx: perf t1 -- hole after 31 server frames at most (the last 31), 0 redone on the main thread
+geomodx: perf t1 -- hole after 142.3 ms at most (the last 142.3); 3 holes, mean 19.0 frames 82.0 ms
+geomodx: perf t1 -- frame period worst 9.22 ms, 0 of 552 frames over 27.8 ms
+vr_profile_report: vrstart, the last 1.6 s: 486 frames, 3.32 ms apart (301.2 fps; worst 6.25), budget 11.11 ms; 0 
+missed a refresh, 473 hitches, 0 long (over 250 ms, left out)
+frame                    3.320    6.25 100.0%   1.672    2.46
+  carved world           0.295    1.73   8.9%
+  render other           0.169    1.51   5.1%   0.371    0.63
+  grass                  0.142    0.47   4.3%   0.046    0.25
+vr_grass_info: streamed: 77 chunks kept of 993 (40025 blades, 2.75 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 14 (frame 1489): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 15 (frame 1491): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 16 (frame 1496): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 17 (frame 1499): 2 of 77 chunks met (236 blades, 9 floors checked, 0.014 ms), 0 buffers 
+written (0.000 ms); 0.020 ms in all
+vr_grass_info: carve refresh 18 (frame 1501): 2 of 77 chunks met (236 blades, 10 floors checked, 0.014 ms), 0 buffers 
+written (0.000 ms); 0.021 ms in all
+vr_grass_info: carve refresh 19 (frame 1504): 2 of 77 chunks met (236 blades, 9 floors checked, 0.011 ms), 0 buffers 
+written (0.000 ms); 0.015 ms in all
+vr_grass_info: carve refresh 20 (frame 1508): 2 of 77 chunks met (236 blades, 0 floors checked, 0.002 ms), 0 buffers 
+written (0.000 ms); 0.006 ms in all
+vr_grass_info: carve refresh 21 (frame 1511): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.004 ms in all
+vr_grass_info: carve refresh 22 (frame 1512): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 23 (frame 1514): 1 of 77 chunks met (1108 blades, 168 floors checked, 0.067 ms), 0 
+buffers written (0.000 ms); 0.072 ms in all
+vr_grass_info: carve refresh 24 (frame 1517): 1 of 77 chunks met (1108 blades, 168 floors checked, 0.069 ms), 0 
+buffers written (0.000 ms); 0.073 ms in all
+vr_grass_info: carve refresh 25 (frame 1522): 1 of 77 chunks met (1108 blades, 168 floors checked, 0.070 ms), 0 
+buffers written (0.000 ms); 0.074 ms in all
+GB t1 end 
+GB x1 begin 
+geomodx: perf ten -- 10 blasts, frames before: CPU median 2.24 ms
+geomodx: perf x1 -- 10 blasts: 8 carved, 0 refused (queued 8, no surface 2, full 0), 847 tries
+geomodx: perf x1 -- 256 frames, 14.94 ms in all; worst 0.31 ms:
+geomodx: perf x1 -- worst frame's steps: bake 0.31
+geomodx: perf x1 -- each step's worst (1/2):
+geomodx: perf x1 -- each step's worst (2/2): light 0.01 lightmap 0.03 bake 0.31 relight 0.02 wait 0.08
+geomodx: perf x1 -- frame CPU worst 3.95 ms (before 2.24); 926 brushes, hash 827463198f7485f9
+geomodx: perf x1 -- hole after 108 server frames at most (the last 108), 0 redone on the main thread
+geomodx: perf x1 -- hole after 692.1 ms at most (the last 692.1); 8 holes, mean 59.4 frames 375.1 ms
+geomodx: perf x1 -- frame period worst 22.50 ms, 0 of 846 frames over 27.8 ms
+vr_profile_report: vrstart, the last 1.1 s: 399 frames, 2.83 ms apart (353.5 fps; worst 4.32), budget 11.11 ms; 0 
+missed a refresh, 399 hitches, 0 long (over 250 ms, left out)
+frame                    2.829    4.32 100.0%   1.744    2.16
+  carved world           0.051    0.54   1.8%
+  render other           0.172    1.34   6.1%   0.373    0.64
+  grass                  0.100    0.23   3.5%   0.041    0.28
+vr_grass_info: streamed: 77 chunks kept of 993 (39664 blades, 2.72 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_info: carve refresh 26 (frame 2115): 1 of 77 chunks met (1108 blades, 0 floors checked, 0.005 ms), 0 buffers 
+written (0.000 ms); 0.013 ms in all
+vr_grass_info: carve refresh 27 (frame 2117): 3 of 77 chunks met (5684 blades, 1253 floors checked, 0.648 ms), 0 
+buffers written (0.000 ms); 0.662 ms in all
+vr_grass_info: carve refresh 28 (frame 2120): 3 of 77 chunks met (5684 blades, 694 floors checked, 0.372 ms), 0 
+buffers written (0.000 ms); 0.385 ms in all
+vr_grass_info: carve refresh 29 (frame 2128): 3 of 77 chunks met (5684 blades, 1253 floors checked, 0.698 ms), 2 
+buffers written (0.030 ms); 0.742 ms in all
+vr_grass_info: carve refresh 30 (frame 2131): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 31 (frame 2133): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 32 (frame 2136): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 33 (frame 2140): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 34 (frame 2143): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 35 (frame 2145): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.003 ms in all
+vr_grass_info: carve refresh 36 (frame 2148): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 37 (frame 2152): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 38 (frame 2156): 1 of 77 chunks met (288 blades, 0 floors checked, 0.002 ms), 0 buffers 
+written (0.000 ms); 0.009 ms in all
+vr_grass_info: carve refresh 39 (frame 2158): 4 of 77 chunks met (4805 blades, 164 floors checked, 0.096 ms), 0 
+buffers written (0.000 ms); 0.106 ms in all
+vr_grass_info: carve refresh 40 (frame 2164): 4 of 77 chunks met (4805 blades, 164 floors checked, 0.098 ms), 0 
+buffers written (0.000 ms); 0.108 ms in all
+vr_grass_info: carve refresh 41 (frame 2167): 3 of 77 chunks met (5684 blades, 0 floors checked, 0.030 ms), 0 buffers 
+written (0.000 ms); 0.034 ms in all
+vr_grass_info: carve refresh 42 (frame 2168): 3 of 77 chunks met (5684 blades, 358 floors checked, 0.208 ms), 0 
+buffers written (0.000 ms); 0.213 ms in all
+vr_grass_info: carve refresh 43 (frame 2170): 3 of 77 chunks met (5684 blades, 759 floors checked, 0.390 ms), 0 
+buffers written (0.000 ms); 0.397 ms in all
+vr_grass_info: carve refresh 44 (frame 2173): 3 of 77 chunks met (5684 blades, 313 floors checked, 0.161 ms), 0 
+buffers written (0.000 ms); 0.166 ms in all
+vr_grass_info: carve refresh 45 (frame 2180): 3 of 77 chunks met (5684 blades, 732 floors checked, 0.384 ms), 0 
+buffers written (0.000 ms); 0.390 ms in all
+vr_grass_info: carve refresh 46 (frame 2183): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 47 (frame 2184): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 48 (frame 2185): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 49 (frame 2187): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 50 (frame 2190): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 51 (frame 2197): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.002 ms in all
+vr_grass_info: carve refresh 52 (frame 2200): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 53 (frame 2202): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 54 (frame 2205): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 55 (frame 2211): 0 of 77 chunks met (0 blades, 0 floors checked, 0.000 ms), 0 buffers 
+written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 56 (frame 2214): 2 of 77 chunks met (4576 blades, 868 floors checked, 0.517 ms), 0 
+buffers written (0.000 ms); 0.524 ms in all
+vr_grass_info: carve refresh 57 (frame 2224): 3 of 77 chunks met (5684 blades, 1097 floors checked, 0.665 ms), 1 
+buffers written (0.014 ms); 0.690 ms in all
+GB x1 end 
+vr_profile_report: vrstart, the last 1.3 s: 471 frames, 2.78 ms apart (359.8 fps; worst 4.32), budget 11.11 ms; 0 
+missed a refresh, 466 hitches, 0 long (over 250 ms, left out)
+frame                    2.779    4.32 100.0%   1.743    2.16
+  carved world           0.045    0.54   1.6%
+  render other           0.170    1.34   6.1%   0.374    0.64
+  grass                  0.099    0.23   3.6%   0.040    0.28
+GB idle end 
+vr_grass_info: streamed: 77 chunks kept of 993 (39664 blades, 2.72 MB; most 77 chunks, 103650 blades, 7.12 MB), 127 
+grown, 50 freed; last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 1.562 ms, slowest chunk 14.942 ms
+vr_grass_carve_check: 77 chunks, 40029 blades, 365 left out (their floor carved away), 0 differ from a plain check of 
+every blade
+
+
