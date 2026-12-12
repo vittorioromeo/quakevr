@@ -798,7 +798,6 @@ struct Replica
     za::Vector<Op>             held;       // records come while it waits (made after the answer)
     Op                         incoming;   // pieces as they are, coming (Begin .. End)
     bool                       receiving{false};
-    za::U32                    receivingTotal{0};
     int                        replayed{0}, mismatches{0}, answers{0}, loaded{0};
     bool                       forceMismatch{false};
     bool                       live{false}; // the history all had (a late joiner throws no rubble for the old craters)
@@ -1221,20 +1220,6 @@ Recorder::~Recorder()
     }
 }
 
-void Recorder::promote(const glm::dvec3& lo, const glm::dvec3& hi)
-{
-    if (!on)
-    {
-        return;
-    }
-    Op op;
-    op.kind = Kind::Promote;
-    op.lo   = lo;
-    op.hi   = hi;
-    keep(op, j);
-    commit(static_cast<Op&&>(op));
-}
-
 void Recorder::promote(const glm::dvec3& lo, const glm::dvec3& hi, const brushes::Journal& made)
 {
     if (!on)
@@ -1482,8 +1467,8 @@ void parse()
             {
                 op.removed.pushBack(MSG_ReadShort());
             }
-            replica.receivingTotal = static_cast<za::U32>(MSG_ReadShort());
-            op.sum                 = static_cast<za::U32>(MSG_ReadLong());
+            (void)MSG_ReadShort(); // piece count on the wire (End closes the record)
+            op.sum = static_cast<za::U32>(MSG_ReadLong());
             readRubble(op.rubble);
             replica.incoming  = static_cast<Op&&>(op);
             replica.receiving = true;
@@ -1611,7 +1596,7 @@ bool clientTrace(const float* start, const float* mins, const float* maxs, const
     return !sv.active && worldTrace(start, mins, maxs, end, trace);
 }
 
-za::Vector<int> nearBrushes; // seat-shared: worldTrace's scratch (main thread, as the brush cells' index)
+thread_local za::Vector<int> nearBrushes; // seat-shared: each grid lighting worker also traces the carved world
 
 bool worldTraceMeetsPieces()
 {
@@ -1663,10 +1648,6 @@ bool worldTrace(const float* start, const float* mins, const float* maxs, const 
             const bool was = t.startsolid;
             t              = pt;
             t.startsolid   = t.startsolid || was;
-        }
-        else if (pt.startsolid)
-        {
-            t.startsolid = true;
         }
     };
     // (geomoddraw: the brushes whose cells meet the line's box, in the registry's order -- every brush's, as before,
