@@ -81,6 +81,7 @@ constexpr float     faceStandOff  = 48.f;   // face: the tip this far short of t
 struct DrillTestState
 {
     bool      faced{false};
+    float     faceRound{12.f};   // face: the wall is flat this far round where the bit's line meets it (wallKind)
     glm::vec3 wallAt{0.f};       // where the faced wall was met
     glm::vec3 wallNormal{0.f};   // its normal (horizontal)
     glm::vec3 standAt{0.f};      // the face's spot
@@ -185,7 +186,8 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     }
     const glm::vec3 side = glm::normalize(glm::cross(n, glm::vec3{0.f, 0.f, 1.f}));
     bool            flat = true;
-    for (const glm::vec3 off : {side * 12.f, side * -12.f, glm::vec3{0.f, 0.f, 12.f}, glm::vec3{0.f, 0.f, -12.f}})
+    const float     r    = dts.faceRound; // (flataim: wider, so the crosshair's ray beside the bit meets the same face)
+    for (const glm::vec3 off : {side * r, side * -r, glm::vec3{0.f, 0.f, r}, glm::vec3{0.f, 0.f, -r}})
     {
         const glm::vec3 s  = at + n * 48.f + off;
         const trace_t   t2 = worldtrace::serverLine(s, s - n * 64.f, p, MOVE_NOMONSTERS);
@@ -696,7 +698,9 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "face"))
     {
-        dts.holeSet = false;
+        dts.holeSet   = false;
+        dts.faceRound = Cmd_Argc() > 2 ? static_cast<float>(Q_atof(Cmd_Argv(2)))
+                                       : 12.f; // (face <units>: flat that far round)
         setMockEyeCameras(false);
         (void)face(p, t, name);
     }
@@ -891,6 +895,85 @@ QVR_DEBUG_CMD void test_f()
                        mouth.fraction * in - 8.f);
             t.check(whole == 4, name, "the wall whole round the hole (a round hole, not a slot)");
             t.check(mouth.fraction * in - 8.f > radius * 0.5f, name, "the mouth open (half a radius in at least)");
+        }
+    }
+    else if (!strcmp(phase, "flataim"))
+    {
+        // drillflat: flat play's drill on the crosshair. `flataim reset`: the measure from here; `flataim look
+        // <pitch>`: the view pitched (down positive); `flataim [carved] [units]`: since the reset the crosshair's point
+        // never stood more than `units` (1.5) off the drawn bit's line, the other hand never left the bar since it
+        // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray.
+        Stats&      ds  = stats();
+        const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        if (!strcmp(arg, "reset"))
+        {
+            ds.flatFrames    = 0;
+            ds.flatOff       = 0.f;
+            ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
+            t.check(true, name, "the measure reset");
+        }
+        else if (!strcmp(arg, "look"))
+        {
+            placePlayer(p,
+                        geom::vec(p->v.origin),
+                        p->v.v_angle[1] +
+                            (Cmd_Argc() > 4 ? static_cast<float>(Q_atof(Cmd_Argv(4))) : 0.f), // (look <pitch> <turn>)
+                        Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 0.f);
+            ds.flatGripSeen = false; // (the view snapped round in a frame: the hold counted again from its next take)
+            t.check(true, name, "the view pitched");
+        }
+        else if (!strcmp(arg, "stand"))
+        {
+            // `flataim stand <units>`: the player walked (his box swept level) along his view till what the crosshair
+            // is on is `units` (48) from the eye: the wall he looks at, not the one the bit's line met (face).
+            const float gap = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 48.f;
+            glm::vec3   org, dir;
+            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, dir);
+            const trace_t   tr   = worldtrace::serverLine(org, org + dir * 1024.f, p, MOVE_NOMONSTERS);
+            const glm::vec3 fwd  = glm::normalize(glm::vec3{dir.x, dir.y, 0.f});
+            const float     far  = tr.fraction * 1024.f;
+            const glm::vec3 from = geom::vec(p->v.origin);
+            const auto      box  = worldtrace::move(from,
+                                                    geom::vec(p->v.mins),
+                                                    geom::vec(p->v.maxs),
+                                                    from + fwd * za::max(0.f, far - gap),
+                                                    MOVE_NOMONSTERS);
+            const float     went = box && !box->startsolid ? box->fraction * za::max(0.f, far - gap) : 0.f;
+            placePlayer(p, from + fwd * went, p->v.v_angle[1], p->v.v_angle[0]);
+            Con_Printf("drill_flataim: the crosshair's point %.1f from the eye, walked %.1f to it (%.1f left)\n",
+                       far,
+                       went,
+                       far - went);
+            t.check(tr.fraction < 1.f && za::abs(tr.plane.normal[2]) < 0.3f, name, "a wall under the crosshair");
+            t.check(far - went < gap + 4.f, name, "stood before it");
+        }
+        else
+        {
+            const bool  carved = !strcmp(arg, "carved");
+            const int   at     = carved ? 3 : 2;
+            const float tol    = Cmd_Argc() > at ? static_cast<float>(Q_atof(Cmd_Argv(at))) : 1.5f;
+            glm::vec3   org, dir;
+            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, dir);
+            const glm::vec3 c{ds.lastCentre[0], ds.lastCentre[1], ds.lastCentre[2]};
+            const float     off = glm::length((c - org) - dir * glm::dot(c - org, dir));
+            Con_Printf(
+                "drill_flataim: %d frames, the crosshair's point %.2f units off the bit's line (the mean); the bar's "
+                "hand %s, off it %d frames; %d spheres, the last one's centre %.2f off the crosshair's ray, %.1f "
+                "along it\n",
+                ds.flatFrames,
+                ds.flatOff,
+                ds.flatGripSeen ? "took it" : "never on it",
+                ds.flatGripLost,
+                ds.carves,
+                off,
+                glm::dot(c - org, dir));
+            t.check(flatplay::active() && ds.flatFrames > 0, name, "flat play's drill seen");
+            t.check(ds.flatOff <= tol, name, "the bit's line on what the crosshair is on");
+            t.check(ds.flatGripSeen && ds.flatGripLost == 0, name, "the other hand never left the bar");
+            if (carved)
+            {
+                t.check(ds.carves > 0 && off <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
+            }
         }
     }
     else if (!strcmp(phase, "pierced"))
