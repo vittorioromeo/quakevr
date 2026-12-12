@@ -657,3 +657,24 @@ Test fix: meleetell_test.sh (the knight) assumed the armed multipliers default t
 Both modes now set all five explicitly. unarmedtell_test (wind-up x2.35, the blow's timing) 79/0, meleetell 4/0,
 geomodrender 31/0, tunables_test 15/0, melee_phase 7/7, relcheck passed. The knight check "chamber shows the direction"
 failed once on a rerun (2 directions seen) and passed 7/0 the next: flaky by swing sample.
+
+## unfocusedfps (posebake): the game window's frame rate when it isn't focused, a setting
+
+A streamer asked for it; his go 2026-12-12. `vr_window_unfocused_rate` (archived, 0): "Window Frame Rate When Not
+Focused", on Options > Display and Graphics (Desktop Screen, under Frame Rate Limit; Standard detail, both modes) and
+on Recording beside Window Frame Rate.
+
+- **0, Reduced** (default): as before. VR: 4 presents a second (`mirrorUnfocusedHz`, vr_main.cpp VR_SkipSwap; the
+  constant replaces the tunable `vr_mirror_unfocused_hz`). Flat: `SDL_Delay(16)` a frame (main_sdl.c).
+- **1, Same as When Focused**: VR: the focused rule (`vr_mirror_hz`). Flat: no sleep for a lost focus, only
+  host_maxfps. Kept in both: the sleep while paused and while minimized (flat), the blocked sound on a flat screen, the
+  menus' "not focused" warning.
+- No middle choice (30 fps): on a flat screen Reduced already runs at up to about 60 fps, so 30 would be slower than it,
+  and it would need a second frame limit there.
+- The risk the help text names: a driver's cap on background windows (NVIDIA's Background Application Max Frame Rate)
+  makes the present wait, which holds the headset's frames: then back to Reduced.
+- The warning "Game window not focused" is drawn with the menus (VR_MenuDrawStatus, M_Draw): never in plain play, but a
+  stream of the window shows it while a menu is open (in VR on the menu panel the mirror sees). Left as it is.
+- Test: `Misc/quakevr/unfocused_rate_test.sh` (real time, vr_debug_clock). VR with vr_mirror_hz 30: focused 28.5
+  presents a second, Reduced 4.0, Same 28.6, the headset's frames 3.4-3.6 ms in all. Flat at host_maxfps 250: 4.0 ms a
+  frame, 19.9, 4.0. The setting written to a config and read back.
