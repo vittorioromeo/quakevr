@@ -7029,3 +7029,55 @@ Host_ClearOtherSeats' client state reset.
   disconnect, a demo, the game folders mounted again, and quit. (On vrstart a player need only be in his slot: below.)
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
+
+## vrfeel s1: "baby steps" in VR were the legs fitted to a look down, not the sway's share (branch agent/vrfeel, 2026-12-13)
+
+His VR note start_2026-12-12_23-24-21: "the player barely raises their feet and their knees ... It looks like baby
+steps"; he suspected vrbody's Body Lean and Sway in VR had scaled the walk.
+
+**Not the cause.** `walkLegs = b.motionShare * ...` (vr_avatar_legs.cpp) is the walk's share, never times
+`vr_body_motion_vr`: `leanTrunk` stores `share`, not `share * motion`. vrbody halved a headset's lean, hip sway, bob
+and roll only. `vr_legs_test` in the mock, headset against flat, looking ahead: walk ankle rise 0.36 / 0.35 m, swinging
+knee 114 / 118 deg, step 2.25 / 2.32 m; run 0.43 / 0.41 m, 123 / 124 deg (the same before and after this change).
+
+**The cause (reproduced on his own take).** `vr_motion_play` of the note's replay with the new `vr_legs_test watch`:
+- He was watching his own legs: the head pitched 54..63 degrees down. The eyes sit ahead of and over the neck's top
+  (`vr_body_eye_forward`, `vr_body_eye_up`, 0.08 m each), so a look down takes them 11 cm lower with nobody bending
+  (his take: 0.77 -> 0.66 m in the room at 60 degrees).
+- The lean sense (vr_hands.cpp `senseLean`) learnt the standing height from the eyes' own height: it "settled" from
+  1.54 to 1.46 m in a few seconds.
+- `legFit` (vr_avatar.cpp) fits the legs to that height: 0.83 -> 0.77 m. The trunk goes by the neck's top (`solveTorso`),
+  so it stayed up: the hips ended a leg's length over the ankles (over 0.96 of the leg in 70% of the walking frames).
+- `gaitFoot` then lifts a planted foot at once (`hip.z - lock.z > 0.96 leg`) and `keepIn` draws every landing in under
+  the hip: the feet go up and down on the spot. His take: the ankles' greatest gap a swing 0.35 m (median; a level
+  mock walk at that speed 0.89), swinging knee 95 deg, ankle rise 0.26 m.
+- vrbody's part: with the sway at 1 instead of 0.5 the same take gives 0.45 m. The bob it halved was 2 cm of margin on
+  a walk that was already failing; older than vrbody, seen now because the scene asked him to look at his hips.
+
+**The fix.** `levelEyeHeight` (vr_hands.cpp): the height the eyes would have with the head level on its neck, from
+the tracked head's own axes and the body's eye offsets. The lean sense goes by it throughout: the standing height, its
+drop and the lean's cues (a look down no longer reads as 11 cm of a lean's drop either). `solveTorso`'s lean drop takes
+the look's share off the same way. Nothing else reads it: `headHeight`, the crouch ratio and the hull are the eyes' as
+before. No setting.
+
+**Numbers** (his take replayed, before -> after): the ankles' gap 0.35 -> 0.71 m, ankle rise 0.26 -> 0.32 m, swinging
+knee 95 -> 113 deg, hip flexion 47 -> 56 deg, the drawn leg 0.77..0.83 -> 0.86 m steady, hips over 0.96 of the leg 70% ->
+0% of the frames. His level-walk stretches were right before and are unchanged.
+
+**Tests.**
+- `vr_legs_test watch [strip]` ... `vr_legs_test report`: the walk's lines for whatever moves the body (a take's
+  replay, a player in the headset), sampled while it walks, no checks; `strip` adds the `legstrip` rows and a
+  `legswatch` line of the cycle's state every 6 frames. Replaying a voice note's take on its own map: `setpos` to its
+  first `sv_org`, `noclip` (setpos turns it on), his `vr_world_scale`, `vr_height_calibration`, `vr_floor_offset`,
+  `vr_mock_hand head 0 <his head_z_m> 0`, 110 frames (the standing height is learnt from the mock's head before the
+  take; without it the mock's 1.70 m stays for the whole take and the body crouches), then `vr_motion_play <csv> map
+  <map> noplace`.
+- `vr_legs_test` in a headset ends with "walk looking down": the mock's head pitched 60 degrees down and moved about
+  the neck's top as a real head goes (`vr_mock_look` turns it in place, which a real head cannot), stood 6 s, walked:
+  the ankles' reach along the way at least 0.85 of the level walk's, the knee within 15 degrees. 73/0 (60 before);
+  without the fix 71/2 (reach 0.09 m of 0.93, knee 92 of 114).
+
+**Not done.** The comparison with the build before vrbody was made with the sway set to 1 (level floor only: vrbody's
+other changes are stairs and ramps), not by building that commit. No strip picture: `legs_strip.py` draws from the
+sample's start and a stretch from the middle of a take falls off its canvas. s2 (mantling hands) and s3 (the lying
+torch's sound) of the brief are not started; what was read for s2 is in the report.
