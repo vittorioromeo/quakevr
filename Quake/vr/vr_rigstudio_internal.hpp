@@ -534,6 +534,10 @@ void                qolPickClass(int klass); // the Pose Studio Data's Class: th
 void                qolPickKind(int kind);   // ... its Kind: the subject made that kind
 void                qolClose();
 void                qolBeforeLoad();
+void                qolBeforeSave(); // the grid's humanoids gone before a save is written (never in one)
+int                 qolSweep();      // the studio's stand-ins left behind (a save's, a lost one) removed; how many
+void                qolAfterLoad();  // a save loaded: its stand-ins swept on the next server frame
+void                qolSweepTick();
 void                qolInit();
 
 // vr_rigstudio_swing.cpp (ROUND28 "swingstudio"): the readable swing's keys (meleetell: per weapon class and direction

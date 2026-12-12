@@ -1589,10 +1589,16 @@ void rebindLoadedModels()
 
 } // namespace
 
+extern "C" void VR_RigStudioBeforeSave()
+{
+    qvr::rigstudio::beforeSave();
+}
+
 extern "C" void VR_OnLoadGame()
 {
     loadingSaveGame = false;
-    VR_EdictIndex_Reset(); // (the edicts parsed from the save)
+    qvr::rigstudio::afterLoad(); // (rigposes: a studio's stand-ins the save held, gone)
+    VR_EdictIndex_Reset();       // (the edicts parsed from the save)
 
     // parm17..parm72 were restored with the other globals and still hold the level-start
     // values (QC only rewrites them in SetNewParms/SetChangeParms), so they become the
