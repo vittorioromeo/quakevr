@@ -3292,6 +3292,20 @@ int posesOf(int klass, int* out, int max)
 
 // ---- A strike's keys: their times and in-betweens (agent/posekeys) ----
 
+namespace
+{
+// The strike's progress at share `in` of its time, and the inverse: a swing's and a punch's blow where their own
+// multipliers put it (meleetell: place 1.5334 a swing's blow, 1.8 a punch's, as always); any other act's `in` itself.
+[[nodiscard]] float strikeFracOf(const ActTimes& a, float in)
+{
+    return a.swing ? meleetell::strikeFrac(in) : a.punch ? meleetell::punchFrac(in) : in;
+}
+[[nodiscard]] float strikeTimeOf(const ActTimes& a, float in)
+{
+    return a.swing ? meleetell::strikeTime(in) : a.punch ? meleetell::punchTime(in) : in;
+}
+} // namespace
+
 float placeTime(const ActTimes& a, float place)
 {
     place         = za::clamp(place, 0.f, 4.f);
@@ -3302,8 +3316,7 @@ float placeTime(const ActTimes& a, float place)
         at += a.t[i];
     }
     const float in = place - static_cast<float>(seg);
-    // (a swing's strike: its blow where its own multipliers put it; place 1.5334 the blow, as always)
-    return at + (seg == 1 && a.swing ? meleetell::strikeTime(in) : in) * a.t[seg];
+    return at + (seg == 1 ? strikeTimeOf(a, in) : in) * a.t[seg];
 }
 
 float actPlace(const ActTimes& a, float s)
@@ -3314,7 +3327,7 @@ float actPlace(const ActTimes& a, float s)
         if (a.t[i] > 0.f && s < at + a.t[i])
         {
             const float in = za::max(0.f, s - at) / a.t[i];
-            return static_cast<float>(i) + (i == 1 && a.swing ? meleetell::strikeFrac(in) : in);
+            return static_cast<float>(i) + (i == 1 ? strikeFracOf(a, in) : in);
         }
         at += a.t[i];
     }
@@ -3327,10 +3340,6 @@ namespace
 {
     x = za::clamp(x, 0.f, 1.f);
     return x * x * (3.f - 2.f * x);
-}
-[[nodiscard]] bool isPunch(int pose)
-{
-    return pose >= Jab && pose <= Uppercut;
 }
 } // namespace
 
@@ -3360,11 +3369,8 @@ float actProgress(int pose, const ActTimes& a, float s)
     if (s < tS)
     {
         const bool punch = isPunch(pose);
-        float      u     = (s - tw) / ts;
-        if (a.swing)
-        {
-            u = meleetell::strikeFrac(u); // (its strike and follow-through each by its multiplier)
-        }
+        // (a swing's, a punch's: its strike and follow-through each by its multiplier)
+        float u = strikeFracOf(a, (s - tw) / ts);
         if (!punch)
         {
             u = smooth(u);

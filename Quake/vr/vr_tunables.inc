@@ -1154,6 +1154,12 @@ QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // ... on Normal
 QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.9") // ... on Hard
 QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.78") // ... on Nightmare (quicker: a shorter tell)
 
+// Combat > Armed Grunts - Unarmed Attacks (meleeunarmed: vr_meleetell.cpp; a humanoid's punches and its shove)
+QVR_TUNABLE(vr_unarmed_tell_mul_windup, "1") // every punch's and shove's wind-up times this (0.25..4; on top of the act's own times)
+QVR_TUNABLE(vr_unarmed_tell_mul_strike, "1") // ... a punch's strike to its blow, the shove's push (it lands at the push's end)
+QVR_TUNABLE(vr_unarmed_tell_mul_follow, "1") // ... a punch's follow-through (its blow to the strike's end), the shove's arms held out after it
+QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1") // ... the way back to its guard (a punch), to its stance (the shove)
+
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)
