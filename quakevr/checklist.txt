@@ -28,6 +28,9 @@ Flat-screen or VR: The "Dynamic destruction system" highlight, from the main men
 Flat-screen: bore walls, the floor and the ceiling with the drill, walk into the hole, crouch: the arms never stretch long and the hands stay on the wrists; the drill still goes where the crosshair is {tags:flatscreen,weapons} {test:e1m1}
 Flat-screen or VR: the drill's bit is a real spiral, two bright-edged blades winding to the point; squeeze the trigger and it spins up smoothly, slows as you push it into a wall, and winds down when you let go {tags:vr,flatscreen,weapons} {test:drill_range}
 Flat-screen or VR: in multiplayer or splitscreen, another player's drill bit spins too while he holds the trigger {tags:multiplayer,splitscreen,weapons} {test:e1m1}
+Flat-screen or VR: Load your quicksave from 12-12 15:50 (vrstart, the big drilled hole): the thin yellowish sliver and the other bits that hung in the middle of the hole are gone as soon as it loads. {tags:flatscreen,vr,weapons} {test:vrstart}
+Flat-screen or VR: With the drill, dig a wide, ragged hole in a floor or a wall, from all sides: no small pieces stay hanging in the air. Ledges, planks and the bridge's boards still stay up. {tags:flatscreen,vr,weapons} {test:vrstart}
+Flat-screen or VR: Cut some grass (or shoot low through it) and then blow up the ground there: the cut blades fall into the new hole and lie on its floor, also the ones that were already lying on the grass. {tags:flatscreen,vr,weapons} {test:vrstart}
 
 # Session: Flat-screen
 
