@@ -5096,3 +5096,10 @@ this stage's two runs (s1 against s2, s1 + memo against s2; the memo alone again
   250 fps).
 - **The test** (`Misc/quakevr/crouchfps_test.sh`) also holds the memo now: a free gun's frame stays under 120 moves
   (88; 183 without the memo).
+- **Suites**: crouchfps 6/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0, flat_feet 16/0, drill
+  42/0, magcollide 11/0, geomodtrace 2/0, geomodphys 21/0, geomodents 7/0, geomoddoors 22/0, geomodledge 5/0,
+  geomodnav 6/0, geomodsmall 18/0, geomodsave 37/0, geomodvoid 9/0, vrslide 2/0, prone 32/0, crawl 18/0, lowceil
+  16/0, relcheck passed. Failing as on origin/next: flatwall 16/1, flatads 12/1, flatplay 30/1, flatslide 30/3,
+  flatreload 52/2 (stage 1's five, the same lines), and geomod 12/2 (the outer wall with bedrock behind it not found,
+  so its light unchecked) and geomodwater 13/1 (the swim phase's room in the crater), both run the same way on a
+  build of next cc16eb64da's sources in this tree: the same lines fail.
