@@ -1,0 +1,13 @@
+# highlight_destruction: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". destructmap (ROUND28 "destructmap"): the destruction yard, opened by the main menu's highlights panel. Its START OVER button runs this again. The settings go back to the player's when he leaves the map.
+title The destruction yard: break any wall, floor or ground
+map vrdestruct
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_doors 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_insides 1
+give "Rocket Launcher" main
+cmd give r 100
+hint Shoot any wall, the ground or a door, or take a drill from the bench and bore through. Every material has its own inside. START OVER puts everything back.

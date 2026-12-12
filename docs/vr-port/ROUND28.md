@@ -5765,3 +5765,46 @@ on Recording beside Window Frame Rate.
 - Test: `Misc/quakevr/unfocused_rate_test.sh` (real time, vr_debug_clock). VR with vr_mirror_hz 30: focused 28.5
   presents a second, Reduced 4.0, Same 28.6, the headset's frames 3.4-3.6 ms in all. Flat at host_maxfps 250: 4.0 ms a
   frame, 19.9, 4.0. The setting written to a config and read back.
+
+## destructmap: the destruction yard, vrdestruct (branch agent/destructmap, 2026-12-12)
+
+- **What it is.** A sandbox map for the destructible world (his notes start_16-15-07, vrstart_15-57-11), opened by the
+  scenario `highlight_destruction`: an old yard in a rocky hollow by day, each place of one material and each asking to
+  be broken its own way. The shelter he starts in (timber; three drills, a rocket launcher, a grenade launcher, rockets
+  that come back and feed the hand grenades too), the store (brick; an unlocked double door, a room behind thin boards
+  with light in their gaps), the chapel (stone; torches, a flame on a pedestal, short columns, a thin floor over a
+  cellar with stairs out), the stream (earth banks, a board bridge and a stone one), the bunker (concrete; a locked
+  steel door, rockets and a launcher inside), the container (steel, two explosive boxes in it), the outcrop (rock; a
+  cave behind a thin cracked face, the silver key inside) and the ground (grass over earth). Six short boards.
+- **Files.** `Misc/quakevr/make_vrdestruct_map.py` (`--compile [--fast] [--check rays]`) writes and builds the map;
+  `Misc/quakevr/make_vrdestruct_textures.py` draws its 21 textures into `quakevr/wads/qvr_destruct.wad`. All of them are
+  made from noise and shapes by that script; the buttons' face is quakevr_dev.wad's; the sky box is qvrday, as the
+  tutorial's. Nothing of id's. The map is in the release's shipped cache list (make_shipped_cache.py).
+- **Start over.** The two buttons run `vr_scenario highlight_destruction` and `highlight_destruction_extreme`: the map
+  loads again whole, and the settings stay the scenario's, so his own come back when he leaves (tested: vr_geomod 0
+  before, 1 or 2 in the yard, 0 after). The game's own restart would end the scenario and turn the destruction off.
+- **What the engine does that shaped it.** (1) Only small things come loose: under a 32 cube and within about 32 units
+  of the crater. A 124-unit column cut at its foot left its top in the air, so the columns are 72-84 high and the
+  bridge is of separate boards. A roof stays up whatever is cut under it. (2) An unlocked door flies to bits, or falls
+  out once half its frame is gone; a key door holds and its wall strips to the reinforced core (Extreme: it breaks).
+  (3) A drill never holes a door, it grinds and sparks. The boards say so where it matters. (4) A button protects the
+  wall round it, so the buttons have a stand of their own.
+- **Turned by half.** The yard is drawn with the start in the south and turned at the end (`turn()`): the sky's sun is
+  in the north-east, and the fronts he walks up to were all in shade. The rocks' seed is chosen: with some others qbsp
+  drops a sliver of the cliffs (bsp_holes.py found up to 465 hits of a million; this one has 0).
+- **Size.** 5748 faces (vrstart 68689, vrropesdemo 23678, vrtutorial 14088), 622 brushes (82 structural), 83 entities,
+  1.2 MB.
+- **Found, not fixed (engine).** A dark rectangle beside a hole in the container's south side: under r_lightmap 1 one
+  carved piece is flat dark where the wall was lit before. The same class as geomoddraw's "dark square". It isn't the
+  wall's thickness (5 and 10 units the same) nor the corner post over it (the wall ended at the post: the same). To see
+  it: `vr_scenario highlight_destruction`, `setpos 60 -480 38 0 270 0`, `vr_geomodx_test blastview`.
+- **Tests.** `Misc/quakevr/vrdestruct_test.sh <agent>`: 26/0 (each material's texture, material and inside, and that it
+  carves; both doors, also in Extreme; a torch, the flame, a lamp, the water; the settings back after).
+  On the merged tree: geomoddoors_test 22/0, relcheck passed; before the merge lightfixtures_test 11/0,
+  carvesupport_test 6/0, `vr_scenario validate` and `runall` fine for both scenarios. **geomodwater_test 13/1, the same
+  before and after the merge:** on its own map (vrgeomodwater) the player doesn't get into the water's crater (swim,
+  swimcheck) and foam is left at the old wall (meshcheck). This branch changes no engine code, so it is taken to be
+  origin/next's; a plain origin/next was not run beside it. The targeted baseline picks 0 cases for these files.
+- **Not measured: frame times** before and after heavy destruction, PC or Quest. The author was playing on the machine
+  the whole time. To do: `MAPS=vrdestruct bash Misc/quakevr/geomodsoak_test.sh <agent>` (200 rockets).
+- **Pictures**, before and after each area: `review/destructmap/` (13).
