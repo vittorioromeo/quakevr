@@ -1,14 +1,14 @@
-"""textweaks: the Quest's cost table. Per launch (…_<B|N0|NS|NA>.log): each view (QR AB <map>_<k>: three windows) the GPU
+"""textweaks: the Quest's cost table. Per launch (…_<X|N0|NS|NA>.log): each view (QR AB <map>_<k>: three windows) the GPU
 timer's frame average, the main thread's busy ms, the frames' spacing; each load (QR L <map>_<k>) from its `map` command to
-the loading panel's end, by the log's clock. Then per map the launches' means, medians, and each variant less B.
+the loading panel's end, by the log's clock. Then per map the launches' means, medians, and each variant less next.
 Usage: twq_table.py <logs...>"""
 import datetime
 import re
 import statistics as st
 import sys
 
-VARS = ["B", "N0", "NS", "NA"]
-TITLES = {"B": "next", "N0": "branch, none", "NS": "branch, 12 of 95", "NA": "branch, all 95"}
+VARS = ["E0", "EA", "EC", "LN"] if "/D_" in sys.argv[1].replace("\\", "/") else ["X", "N0", "NS", "NA"]
+TITLES = {"X": "next", "N0": "branch, none", "NS": "branch, 12 of 95", "NA": "branch, all 95", "E0": "none", "EA": "all 95", "EC": "all 95, colours", "LN": "new looks"}
 data = {v: {} for v in VARS}  # variant -> (map, what) -> [per launch value]
 order = []
 
@@ -69,7 +69,7 @@ for what, title in (("gpu", "GPU timer, ms a frame"), ("app", "VrApi App GPU, ms
                     ("period", "frame spacing, ms"), ("load1", "map load, first in the launch, ms"), ("load2", "map load, again, ms")):
     print("\n%s" % title)
     for m in ("e1m1", "vrstart"):
-        b = data["B"].get((m, what), [])
+        b = data[VARS[0]].get((m, what), [])
         for v in VARS:
             x = data[v].get((m, what), [])
             if x:

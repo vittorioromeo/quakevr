@@ -525,12 +525,6 @@ extern "C" int VR_WorldArraysBegin(void)
         }
         return 0;
     }
-    if (st.statFrame != r_framecount)
-    {
-        ZA_MEMCPY(st.lastMerged, st.merged, sizeof(st.merged));
-        ZA_MEMSET(st.merged, 0, sizeof(st.merged));
-        st.statFrame = r_framecount;
-    }
     bool built = false;
     if ((st.wanted || st.stale) && st.builtFrame != r_framecount && st.rebuilds <= kMaxRebuilds)
     {
@@ -604,6 +598,13 @@ extern "C" void VR_WorldArraysCount(int manyDraws, int callsInMany, int alone, i
 // not, 1 a call of many instances on a culled command, 2 on one past the brush models' copy, 3 not OpenGL ES's path
 extern "C" void VR_WorldArraysFlush(int why)
 {
+    // Flush runs even when arrays are off or the driver uses bindless textures.
+    if (st.statFrame != r_framecount)
+    {
+        ZA_MEMCPY(st.lastMerged, st.merged, sizeof(st.merged));
+        ZA_MEMSET(st.merged, 0, sizeof(st.merged));
+        st.statFrame = r_framecount;
+    }
     st.merged[4] += 1;
     st.merged[5] += why != 0 ? 1 : 0;
     st.merged[6] += why == 1 ? 1 : 0;

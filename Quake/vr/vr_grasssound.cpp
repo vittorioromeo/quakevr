@@ -809,6 +809,11 @@ void frame(const hands::State& s)
     othersFrame(dt, now);
 }
 
+int rustles(const bool hands)
+{
+    return st.counts.n[static_cast<int>(Kind::Rustle)][static_cast<int>(hands ? Source::Hand : Source::Player)];
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_grass_sound_test", test_f);

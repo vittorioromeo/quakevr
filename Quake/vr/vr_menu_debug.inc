@@ -579,6 +579,9 @@ za::Vector<Item> pageDebugGrass()
                   "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
                   "on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes and "
                   "uploads) and blasts."),
+        command("Grass: Print Bend Under Feet", "vr_grass_bend_info")
+            .help("vr_grass_bend_info: where the grass's bend map is against you and what it holds under your feet (its "
+                  "texel's age, push and crush), then the blade's angle there: a blade that does not bend says why."),
         command("Grass: Stream Test", "vr_grass_stream_test")
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
@@ -668,6 +671,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_walkaway [speed]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
                   "you walk straight away from it: the blade's angle against your distance, printed every frame till "
                   "past the bend map's fade (its crush holds to about 810 units, gone by about 1020)."),
+        command("Grass: Bodies Test", "vr_grass_bodies_test")
+            .help("vr_grass_bodies_test [map]: loads vrstart in a game you host and checks that what bends the grass besides "
+                  "you still does: a grunt standing on it, a crate resting on it and thrown, the grunt's ragdoll, a second "
+                  "grunt's gibs, and another player when the game has one. Its verdict in the console."),
         command("Grass: Slide Test", "vr_grass_slide_test")
             .help("vr_grass_slide_test [noslide]: flatscreen play on a grassy map: from the grass sample you run "
                   "along the longest grassy lane and slide; the bend map along your path is counted (crushed on its line "
@@ -786,9 +793,20 @@ za::Vector<Item> pageDebugMoss()
         command("Reload the Marks File", "vr_moss_marks_reload")
             .help("vr_moss_marks_reload: quakevr/ambient_moss.txt read again (edited by hand)."),
         infoLine(qvr::ambmoss::pageLine, 3),
+        command("Moss: Near You", "vr_moss_near")
+            .help("vr_moss_near [x y z] [radius]: the strands within 64 units of you: how many, burnt, cut, and the nearest."),
         command("Moss: Burn Here", "vr_moss_burn_here").help("vr_moss_burn_here [scale]: an explosion's burn 96 units ahead of you."),
         command("Moss: Bench", "vr_moss_bench 600")
             .help("vr_moss_bench [frames]: the moss's CPU and GPU time a frame over 600 frames, in the console."),
+        command("Burning Growth: Info", "vr_burnfx_info")
+            .help("vr_burnfx_info: the fires of burning grass, moss and webs heard and smoking now, how much burnt, the smoke "
+                  "and embers made, and what they cost."),
+        command("Burning Growth: Scene", "vr_burnfx_scene moss")
+            .help("vr_burnfx_scene <moss|web|grass> [away] [side] [shots]: the mock headset's held torch burns the best lit "
+                  "one near you, with a picture before, as it catches, as it burns and after."),
+        command("Burning Growth Test", "vr_burnfx_test")
+            .help("vr_burnfx_test [map] [x y z]: loads vrstart, takes a lit wall torch and holds it to moss, a cobweb and "
+                  "grass: each burns, is heard and smokes, and the fire dies."),
         command("Moss Test", "vr_moss_test")
             .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "

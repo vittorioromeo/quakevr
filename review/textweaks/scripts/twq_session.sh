@@ -22,7 +22,12 @@ $ADB shell input keyevent KEYCODE_WAKEUP
 case "$(fg)" in *VirtualDesktop*) $ADB shell input keyevent KEYCODE_HOME ;; esac
 inst() {
   $ADB shell am force-stop $P
-  echo "install $1: $($ADB install -r $W/$1.apk | tail -1)" >> $OUT
+  local r; r=$($ADB install -r $W/$1.apk 2>&1 | tail -1)
+  local q; q=$($ADB shell pm path $P | head -1 | sed 's/^package://' | tr -d '\r')
+  local on; on=$($ADB shell md5sum "$q" | cut -c1-32)
+  local want; want=$(md5sum $W/$1.apk | cut -c1-32)
+  echo "install $1: $r; on the headset $on" >> $OUT
+  [ "$on" = "$want" ] || { echo "STOP: $1 is not what is installed ($want)" >> $OUT; exit 6; }
 }
 [ -n "$apk" ] && [ "$apk" != "-" ] && inst $apk
 $ADB shell am broadcast -a com.oculus.vrpowermanager.prox_close > /dev/null 2>&1

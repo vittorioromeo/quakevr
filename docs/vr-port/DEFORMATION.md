@@ -634,7 +634,7 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
 - **Sending.** A remote client sends `vr_geomod_replica` after its "spawn"; the server then writes its records into
   that client's reliable message in order, up to 8 KB a frame while the message holds under 16 KB. A record is one
   `QVR_SVC_GEOMOD` Op message (about 60 bytes for a promote, 800 for a 24-facet cut). Pieces as they are go in Begin,
-  Pieces (about 1.2 KB each) and End messages. World pieces are not sent to it as entities (`VR_GeomodHiddenFrom` in
+  Boxes and Pieces (about 1.2 KB each) and End messages. World pieces are not sent to it as entities (`VR_GeomodHiddenFrom` in
   SV_WriteEntitiesToClient).
 - **Replay.** With no server here the carved world is the client's own map (`hull::carvedWorldModel`: geomod's
   promote, vr_hull's carved sweep and contents, the PVS openings, the brush light). While replaying, `brushes::create`

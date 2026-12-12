@@ -138,17 +138,35 @@ def verdicts(log):
 def read_dump(path):
     """A dump -> (boxes, [(id, group, [(texture, [bits...])...])])."""
     boxes, brushes = [], []
+    ids = set()
+    remaining = 0
+    expected_boxes = None
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             p = line.split()
+            if line.startswith("// vr_geomod_net dump:"):
+                expected_boxes = 2 * int(p[-1])  # min and max corners
+                continue
             if not p or p[0].startswith("//"):
                 continue
-            if p[0] == "box":
-                boxes.append(p[1:])
-            elif p[0] == "brush":
-                brushes.append((int(p[1]), int(p[3]), []))
-            elif brushes:
+            if remaining:
+                # Texture names can themselves be "box" or "brush".
+                if len(p) != len(FIELDS) + 1:
+                    raise ValueError("incomplete face on brush %d" % brushes[-1][0])
                 brushes[-1][2].append((p[0], p[1:]))
+                remaining -= 1
+            elif p[0] == "box" and len(p) == 4:
+                boxes.append(p[1:])
+            elif p[0] == "brush" and len(p) == 6:
+                key, group, remaining = map(int, p[1::2])
+                if key in ids or remaining < 0:
+                    raise ValueError("invalid or duplicate brush %d" % key)
+                ids.add(key)
+                brushes.append((key, group, []))
+            else:
+                raise ValueError("unexpected dump record: %s" % line.strip())
+    if remaining or expected_boxes != len(boxes):
+        raise ValueError("missing header, box corners or faces")
     return boxes, brushes
 
 
@@ -158,8 +176,11 @@ def bits_to_float(h):
 
 def compare_dumps(a, b):
     """-> (equal, a line saying where they part)."""
-    ba, pa = read_dump(a)
-    bb, pb = read_dump(b)
+    try:
+        ba, pa = read_dump(a)
+        bb, pb = read_dump(b)
+    except ValueError as exc:
+        return False, str(exc)
     if ba != bb:
         return False, "boxes differ (%d / %d)" % (len(ba), len(bb))
     differ, numbers, first, most = 0, 0, "", 0.0
@@ -188,7 +209,7 @@ def compare_dumps(a, b):
                     first = first or "brush id %d face %d %s: %.17g (%s) / %.17g (%s)" % (
                         ia, k, FIELDS[m], x, na[m], y, nb[m])
         differ += 1 if d else 0
-    same = differ == 0 and len(pa) == len(pb)
+    same = not only and differ == 0
     return same, "%d / %d brushes, %d differ, %d numbers (most by %.3g)%s" % (
         len(pa), len(pb), differ, numbers, most, "; first: " + first if first else "")
 
@@ -202,7 +223,7 @@ def compare(args):
     xa, xb = xplat_lines(args.a), xplat_lines(args.b)
     check(len(xa) == len(xb) and len(xa) >= 1, "both runs reached each map's hashes", "%d / %d" % (len(xa), len(xb)))
     for i, (fa, fb) in enumerate(zip(xa, xb)):
-        bad = [k for k in MUST if fa.get(k) != fb.get(k)]
+        bad = [k for k in ["label", *MUST] if not fa.get(k) or fa[k] != fb.get(k)]
         check(not bad, "map %d's hashes equal" % (i + 1),
               " ".join("%s=%s/%s" % (k, fa.get(k), fb.get(k)) for k in MUST))
         for k in REPORT:
@@ -212,7 +233,7 @@ def compare(args):
         by = {x.get("label"): x for x in xplat_lines(log)}
         live, loaded = by.get("e1m1", {}), by.get("e1m1_loaded", {})
         if loaded:
-            bad = [k for k in ROUNDTRIP if live.get(k) != loaded.get(k)]
+            bad = [k for k in ROUNDTRIP if not live.get(k) or live[k] != loaded.get(k)]
             check(not bad, "%s: e1m1 after a save's load as before it" % name,
                   " ".join("%s=%s/%s" % (k, live.get(k), loaded.get(k)) for k in ROUNDTRIP))
             print("  (reported) %s's load: water %s/%s, relight %s/%s" % (name, live.get("water"), loaded.get("water"),
@@ -242,9 +263,14 @@ def pc(args):
             print("dump: %s" % dst)
     for v in verdicts(out):
         print(v)
-    for x in xplat_lines(out):
+    rows = xplat_lines(out)
+    for x in rows:
         print("xplat: %s" % " ".join("%s=%s" % kv for kv in x.items()))
     print("log: %s" % out)
+    expected = [cmd.split()[-1] for cmd, _ in steps() if cmd.startswith("vr_geomod_net xplat ")]
+    if [row.get("label") for row in rows] != expected or any(not row.get(k) for row in rows for k in MUST):
+        print("Incomplete PC capture, expected hashes for " + ", ".join(expected))
+        return 1
     return 0
 
 

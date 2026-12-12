@@ -48,7 +48,7 @@ def view(m, k):
     return s
 
 
-for v, f in (("B", None), ("N0", "twq_none"), ("NS", "twq_some"), ("NA", "twq_all")):
+for v, f in (("X", None), ("N0", "twq_none"), ("NS", "twq_some"), ("NA", "twq_all")):
     s = "sv_autosave 0\nvr_dynres 0\nvr_render_scale 1\nvr_profile 1\nvr_dynres\nvr_render_scale\n"
     if f:
         s += "vr_textweaks_file %s.txt\nvr_textweaks_reload\n" % f

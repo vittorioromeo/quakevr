@@ -3045,6 +3045,22 @@ void updateFrameUbo()
                 {
                     continue;
                 }
+                // Only the server's entities and the map's static ones are bodies. An entity the client made to draw a
+                // part of one (your VR body's limbs and shoulder joins, armour shells, a ragdoll's skin, a bolt's
+                // segments) is not a body of its own: its owner bends the grass, or its limbs do (the bodies below).
+                // (grassvr, 2026-12-12: the shoulder joins' generated model has a made-up box, 128 units each way, so
+                // it was a walker 128 wide standing 94 units under your feet. Its full crush took every texel round
+                // you for its own height: neither your feet nor your hands bent a blade within 55 units of you, and a
+                // jump crushed the grass round you while that box rose to the floor. vr_grass_test's 6 "known" fails.)
+                if (!(e >= cl_entities && e < cl_entities + cl.num_entities) &&
+                    !(e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES))
+                {
+                    continue;
+                }
+                if (e > cl_entities && e <= cl_entities + cl.maxclients)
+                {
+                    continue; // (a player: his feet, in the players' pass below)
+                }
                 const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
                 // (its speed between its last two updates: the same all the way between them; from the lerped origin it
                 // grew from 0 after each update, turning the push 10 times a second)
@@ -3085,6 +3101,31 @@ void updateFrameUbo()
                     continue;
                 }
                 splatWalker(footPos, v, e->angles[YAW], halfW, gaitOf(e->model), rad, dur, crushReach, n);
+            }
+        }
+
+        // The other players (a splitscreen seat's, a client's): each one's feet as yours, by his entity in the last
+        // message. (grassvr: a player drawn as an avatar is not among the visible entities, only his client-made parts
+        // were: they bent the grass at their own heights, and his shoulder joins' box took the crush under him as
+        // under you. vr_grass_bodies_test's other player.)
+        {
+            const float msgDt     = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
+            const float playerRad = za::clamp(vr_grass_bend_player.value, 0.f, 256.f);
+            for (int p = 1; p <= cl.maxclients && p < cl.num_entities; ++p)
+            {
+                const entity_t& e = cl_entities[p];
+                if (p == cl.viewentity || e.msgtime != cl.mtime[0] || (!e.model && !mpavatar::of(p)))
+                {
+                    continue;
+                }
+                const glm::vec3 feet{e.origin[0], e.origin[1], e.origin[2] - 24.f};
+                if (!wanted(feet, za::max(playerRad, PLAYER_FOOTPRINT)))
+                {
+                    continue;
+                }
+                const glm::vec2 v{(e.msg_origins[0][0] - e.msg_origins[1][0]) / msgDt,
+                                  (e.msg_origins[0][1] - e.msg_origins[1][1]) / msgDt};
+                splatWalker(feet, v, e.angles[YAW], PLAYER_FOOTPRINT, Gait::Biped, playerRad, dur, crushReach, n);
             }
         }
 
@@ -3558,6 +3599,62 @@ void bladeSpine(const float       height,
     glm::vec2       rows[SEGS + 1];
     bladeSpine(height, glm::length(b.push), b.crushOn, b.crushBack, currentShape(), SEGS, rows);
     return za::atan2(rows[SEGS].x, rows[SEGS].y) * 57.29578f;
+}
+
+// vr_grass_bend_info (Debug > Grass; vr_grass_test prints it when a bend check fails): where the bend map is against
+// you, and each step from its texel under `at` to the blade's angle there, so a blade that does not bend says why.
+void bendInfoLines(const char* who, const glm::vec3& at)
+{
+    const GrassUbo&      u   = state.ubo;
+    const glm::vec2      mid = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
+    const bendmap::Texel t   = bendmap::read(at, u.map1.z);
+    const BladeBend      b   = interactiveBendAt(at, 16.f);
+    const SpineShape     s   = currentShape();
+    Con_Printf(
+        "%s: bend map centre %.0f %.0f (%.0f units from %.0f %.0f %.0f; it fades %.0f..%.0f), interact %.0f, "
+        "bend %.2f, crush angle %.1f deg, most bend %.1f deg, root share %.2f, %d shapes (%u still skipped)\n",
+        who,
+        mid.x,
+        mid.y,
+        glm::length(glm::vec2{at} - mid),
+        at.x,
+        at.y,
+        at.z,
+        u.map1.x,
+        u.map1.y,
+        u.params2.y,
+        u.params2.z,
+        s.crushAngle * 57.29578f,
+        s.mostBend * 57.29578f,
+        s.rootShare,
+        state.lastSplats,
+        bendmap::stats().skipped);
+    Con_Printf(
+        "%s: its texel there: age %.3f s, push %.2f %.2f, crush %.2f, bottom %.1f (the blade's root %.1f over it), "
+        "reach %.1f -> push %.2f rad, crush %.2f, the blade %.1f deg from upright\n",
+        who,
+        t.age,
+        t.push.x,
+        t.push.y,
+        t.crush,
+        t.bottomZ,
+        at.z - t.bottomZ,
+        t.reach,
+        glm::length(b.push),
+        b.crushOn,
+        bladeAngleAt(at, 16.f));
+    bendmap::printShapesOver(who, at);
+}
+
+void bendInfo_f()
+{
+    if (cls.signon != SIGNONS || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        Con_Printf("vr_grass_bend_info: no map\n");
+        return;
+    }
+    const entity_t& pe = cl_entities[cl.viewentity];
+    bendInfoLines("vr_grass_bend_info", glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f});
 }
 
 // vr_grass_trace: a blade's bend angle every frame while vr_grass_walk's walker passes it (the bend's smoothness).
@@ -4969,6 +5066,10 @@ void testPlaced()
                      map,
                      underFeet,
                      crushDegrees()));
+        if (nearBend <= 0.3f || underFeet <= crushDegrees() * TEST_FLAT_SHARE)
+        {
+            bendInfoLines("vr_grass_test: (why)", glm::vec3{feet.x, feet.y, nearRoot.z});
+        }
     }
     if (hasFar)
     {
@@ -6648,6 +6749,7 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
+    Cmd_AddCommand("vr_grass_bend_info", bendInfo_f); // the bend map against you, its texel under your feet
     Cmd_AddCommand("vr_grass_carve_check", carveCheck_f);
     Cmd_AddCommand("vr_grass_grout_mask", groutMask_f); // vr_grass_grout_mask [texture]: the grout masks as text rows
     Cmd_AddCommand("vr_grass_goto", goto_f);            // vr_grass_goto [land|water]
@@ -7013,6 +7115,16 @@ bool landSpot(glm::vec3& out)
         }
     }
     return best > 0.f;
+}
+
+float bladeLean(const glm::vec3& root)
+{
+    return bladeAngleAt(root, 16.f);
+}
+
+void bendInfoAt(const char* who, const glm::vec3& at)
+{
+    bendInfoLines(who, at);
 }
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)

@@ -268,7 +268,6 @@ The engine's aids (`Quake/vr/vr_mptest.cpp`):
   run after a build compiles the changed shaders, ~11 s once), the map's load ~1.2-1.7 s (most of it the progs'
   precached models: 323 alias models for e1m1, 1 s; vrtesthall's only 0.24 s faster, so a bespoke small map would save
   little and every scenario's places are e1m1's). Joined now ~2.7-3 s (B through a 150 ms proxy: ~4.5 s).
-  `QVR_MP_SLOWSTART=1` (or a comma list of `join,connect,startmap`) starts the scenarios as before, to compare.
   `SLOW_START_TESTS` (mp_harness.py: mp_lockstep_dm's connect, mp_geomod's connect and join) start as before: their
   play depends on the level's clock at their start (they failed fast, passed slow); make them wait on their
   conditions, then drop them.

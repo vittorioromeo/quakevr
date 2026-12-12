@@ -453,8 +453,8 @@ bool sweepStep(testkit::Tally& t, const char* name)
     const int        i     = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 0;
     const int        count = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 40;
     const double     step  = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 6.0;
-    const bool       busy  = geomod::staging() || blastcarve::pending() > 0;
-    if (!spots.empty() && sweep.done < count && !busy && qcvm->time >= sweep.next)
+    const auto       busy  = [] { return geomod::staging() || blastcarve::pending() > 0; };
+    if (!spots.empty() && sweep.done < count && !busy() && qcvm->time >= sweep.next)
     {
         const Spot&      s = spots[static_cast<za::SizeT>(i) % spots.size()];
         const glm::dvec3 up{0.0, 0.0, 1.0};
@@ -467,7 +467,7 @@ bool sweepStep(testkit::Tally& t, const char* name)
         ++sweep.done;
         sweep.next = qcvm->time + interval;
     }
-    if (!spots.empty() && (sweep.done < count || busy))
+    if (!spots.empty() && (sweep.done < count || busy()))
     {
         Cbuf_InsertText(va("wait\nvr_geomodx_test sweep %d %d %g\n", i, count, step));
         return false;

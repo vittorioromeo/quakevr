@@ -109,8 +109,6 @@ char             indicatorText[48]; // seat-shared: VR_VoiceNoteIndicator's
 // Silent microphones (a virtual device that is not streaming gives only zeros; notesilence). One note at a time.
 za::String noteDevice;          // seat-shared: the capture device actually opened ("a test tone" for the test source)
 bool       heardAny    = false; // seat-shared: any non-zero sample in the whole note
-bool       heardDevice = false; // seat-shared: ... from the device open now
-size_t     scanned     = 0;     // seat-shared: samples already looked at
 size_t     deviceStart = 0; // seat-shared: samples when the device now open was opened (its probe window starts here)
 bool autoSearch = false; // seat-shared: the default device was asked for: all-zero for ~1 s, the others are tried in order
 int searchNext = 0;      // seat-shared: the next device index to try
@@ -248,11 +246,11 @@ struct PendingFile
 za::Vector<PendingFile> pendingFiles;
 
 // The files written since: their messages (or their failures). wait: every one, written or not yet.
-void pollFiles(bool wait)
+void pollFiles(bool wait, const za::String* only = nullptr)
 {
     for (auto it = pendingFiles.begin(); it != pendingFiles.end();)
     {
-        if (!wait && !it->done.ready())
+        if ((only && it->path != *only) || (!wait && !it->done.ready()))
         {
             ++it;
             continue;
@@ -489,8 +487,8 @@ void voicenotesStart(bool fromButton)
     }
     viaTone = tone;
     samples.clear();
-    heardAny = heardDevice = silentWarn = false;
-    scanned = deviceStart = 0;
+    heardAny = silentWarn = false;
+    deviceStart           = 0;
     noteDevice            = tone ? za::String{"a test tone"} : name ? za::String{name} : defaultDeviceName();
     if (noteDevice.empty())
     {
@@ -530,6 +528,7 @@ void shotDone()
 
 void take()
 {
+    const auto first = samples.size();
     if (viaTone)
     {
         // One game frame of the tone a frame (fast mode: the frames' own time, not the clock's), amplitude 0.25.
@@ -552,24 +551,22 @@ void take()
     {
         return;
     }
-    for (; scanned < samples.size(); ++scanned)
+    if (heardAny)
     {
-        if (samples[scanned] != 0)
+        return;
+    }
+    for (auto i = first; i < samples.size(); ++i)
+    {
+        if (samples[i] != 0)
         {
-            heardAny = heardDevice = true;
-            scanned                = samples.size();
-            break;
+            heardAny   = true;
+            silentWarn = false;
+            return;
         }
     }
     const double seconds = static_cast<double>(samples.size()) / rate;
-    if (heardAny)
-    {
-        silentWarn = false; // (it came alive: the warning goes)
-        return;
-    }
     // The default device reads all zero: try the others in order, keep the first that is not (never a device he named).
-    if (autoSearch && device && !heardDevice &&
-        static_cast<double>(samples.size() - deviceStart) / rate >= silentProbeSeconds)
+    if (autoSearch && device && static_cast<double>(samples.size() - deviceStart) / rate >= silentProbeSeconds)
     {
         SDL_CloseAudioDevice(device);
         device                   = 0;
@@ -577,7 +574,7 @@ void take()
         const za::String current = noteDevice;
         const za::String def     = defaultDeviceName();
         SDL_AudioSpec    want{}, have{};
-        want.freq     = wantedRate;
+        want.freq     = rate; // Keep the WAV rate of the samples already captured. SDL converts each fallback.
         want.format   = AUDIO_S16SYS;
         want.channels = 1;
         want.samples  = 1024;
@@ -588,28 +585,25 @@ void take()
             {
                 continue;
             }
-            device = SDL_OpenAudioDevice(other, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+            device = SDL_OpenAudioDevice(other, 1, &want, &have, 0);
             if (device)
             {
                 Con_Printf("VR notes: microphone \"%s\" is silent; trying \"%s\"\n", noteDevice.cStr(), other);
                 noteDevice = other;
-                rate       = have.freq;
                 SDL_PauseAudioDevice(device, 0);
             }
         }
         if (!device) // (none left, or none opens: the default again, and no more searching)
         {
             autoSearch = false;
-            device     = SDL_OpenAudioDevice(nullptr, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+            device     = SDL_OpenAudioDevice(nullptr, 1, &want, &have, 0);
             if (device)
             {
-                rate = have.freq;
                 SDL_PauseAudioDevice(device, 0);
             }
             noteDevice = def.empty() ? za::String{"the default microphone"} : def;
             Con_Printf("VR notes: no microphone gives sound; back on \"%s\"\n", noteDevice.cStr());
         }
-        heardDevice = false;
         deviceStart = samples.size();
     }
     if (seconds >= silentWarnSeconds)
@@ -659,8 +653,9 @@ void stop()
     {
         // The note's .txt gets the device actually opened, and the silence if the whole note was zeros (the context was
         // written at the note's start on the pool: waited for, then appended to).
-        pollFiles(true);
-        FILE* f = fopen((baseName + ".txt").cStr(), "ab");
+        const za::String context = baseName + ".txt";
+        pollFiles(true, &context); // Other notes and screenshot encodes can still be in flight.
+        FILE* f = fopen(context.cStr(), "ab");
         if (f)
         {
             const za::String line = heardAny ? va("audio device: %s\n", noteDevice.cStr())

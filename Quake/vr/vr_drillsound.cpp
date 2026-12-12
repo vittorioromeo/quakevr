@@ -217,7 +217,7 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
     const bool running = drill && (flags & flagRunning);
     const bool chain   = running && (flags & flagChain);
     const bool bore    = chain && (flags & flagBore);
-    if (running && !v.wasRunning)
+    if (running && (!v.wasRunning || cl.time < v.runningSince))
     {
         v.runningSince = cl.time;
     }
@@ -226,7 +226,7 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
     const bool gate = running && (chain || cl.time - v.runningSince >= static_cast<double>(vr_drillsnd_start_delay.value));
     approach(v.motor, gate ? 1.f : 0.f, motorIn, motorOut, dt);
     approach(v.spin, chain ? 1.f : 0.f, vr_drillsnd_spinup.value, vr_drillsnd_spindown.value, dt);
-    if (bore && ve && cl.time - v.traced >= traceInterval)
+    if (bore && ve && (cl.time < v.traced || cl.time - v.traced >= traceInterval))
     {
         v.traced = cl.time;
         lookAtWall(v, *ve, flags);
