@@ -20,10 +20,10 @@ inline constexpr Tunable vr_upper_holster_crouch_roll{"vr_upper_holster_crouch_r
 inline constexpr Tunable vr_upper_holster_pitch{"vr_upper_holster_pitch", "40", tunableValue("40")};
 inline constexpr Tunable vr_upper_holster_yaw{"vr_upper_holster_yaw", "20", tunableValue("20")};
 inline constexpr Tunable vr_upper_holster_roll{"vr_upper_holster_roll", "-60", tunableValue("-60")};
-inline constexpr Tunable vr_unarmed_tell_mul_windup{"vr_unarmed_tell_mul_windup", "1", tunableValue("1")};
+inline constexpr Tunable vr_unarmed_tell_mul_windup{"vr_unarmed_tell_mul_windup", "2.35", tunableValue("2.35")};
 inline constexpr Tunable vr_unarmed_tell_mul_strike{"vr_unarmed_tell_mul_strike", "1", tunableValue("1")};
-inline constexpr Tunable vr_unarmed_tell_mul_follow{"vr_unarmed_tell_mul_follow", "1", tunableValue("1")};
-inline constexpr Tunable vr_unarmed_tell_mul_recover{"vr_unarmed_tell_mul_recover", "1", tunableValue("1")};
+inline constexpr Tunable vr_unarmed_tell_mul_follow{"vr_unarmed_tell_mul_follow", "1.15", tunableValue("1.15")};
+inline constexpr Tunable vr_unarmed_tell_mul_recover{"vr_unarmed_tell_mul_recover", "1.15", tunableValue("1.15")};
 #else
 extern Tunable tunables[3717]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_upscale_radius = tunables[34];
