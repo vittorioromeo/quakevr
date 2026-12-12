@@ -32,5 +32,10 @@ check $([ -n "$alone" ] && [ "$alone" -le $(( ${calls:-0} / 20 )) ] && echo 1 ||
 check $([ -n "$bound" ] && [ "$bound" -le 40 ] && echo 1 || echo 0) "calls on the bound path at most 40 (${bound:-?}; the cut faces' rock in the arrays)"
 check $([ "${offOn:-0}" -ge 1 ] && echo 1 || echo 0) "the second eye with the arrays off (vr_world_texarrays_report: off)"
 check $(python -c "import sys; d,m=float(sys.argv[1]),float(sys.argv[2]); print(1 if 0<=d<1 and 0<=m<0.005 else 0)" "${diff:--1}" "${moved:--1}") "the eye the same with the arrays as without (mean ${diff:-?}, moved ${moved:-?})"
+if grep -aq "^world arrays last frame: 0 draws of many, 0 calls in them" "$S/run.log"; then
+    check 1 "no stale merged draws after switching arrays off"
+else
+    check 0 "no stale merged draws after switching arrays off"
+fi
 verdict
 exit $fail
