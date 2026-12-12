@@ -53,6 +53,7 @@ Flat-screen: Walk to a stair step's edge and stop with your feet still on the st
 VR: Walk up and down a ramp and stand on it, looking down: your body stays under your head and the feet stand on the ramp or just over it, toes down, not a hand's width in the air. {tags:vr} {test:vrragtriggers}
 VR: Run, strafe and turn while grabbing from the hip holsters and the ammo pouch: they stay where your hands expect them; with no hand near, the holstered guns sit on your body (look down while running), and one glides a little to meet your hand as it comes close. VR Settings > Options - Player Appearance > Motion has Body Lean and Sway in VR (0.5) and Holsters and Pouches Follow the Sway (0.25) to tune it. {tags:vr,weapons} {test:vrstart}
 VR: In multiplayer another headset player's body leans and sways by his own Body Lean and Sway in VR setting, and shots hit the body you see. {tags:vr,multiplayer} {test:mp_body}
+VR: Sweep an empty hand slowly through tall grass several times: every sweep rustles, as loud as the sweep is fast (a slow sweep was sometimes silent when one frame read the hand as nearly still). {tags:vr} {test:vrstart}
 
 # Session: Flat-screen
 
