@@ -6016,3 +6016,49 @@ cut blades "hover and float above the destroyed geometry").
   one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
   held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
   lanterns: their hooks are func_detail_illusionary).
+
+## vrbody: a headset's body stays on its head over a stair step's edge (branch agent/vrbody, 2026-12-12)
+
+His VR note start_2026-12-12_17-11-15: standing between two stair steps "my IK body will go down a lot and my head will
+stay up ... my shoulders go much lower than they're supposed to be and it doesn't match the position of the camera".
+
+- **Cause (reproduced, mock headset, map start, his two spots 543 484 and 556 455):** the gait's terrain drop
+  (`updateGait`: the pelvis lowered to the floor under the box's middle or the lower foot, up to 0.55 of the leg) was
+  taken off the pelvis, spine and chest after the trunk was fitted to the head (`solveTorso`). Flat-screen play lowers
+  its view by the same drop (`VR_FlatViewDrop`, `terrainDropZ`); a headset's eye stays where the player's head is. Over
+  a 16-unit step's edge the head bone sat 15.5 units under the eye (17.99 against level ground's 2.49), the shoulders
+  13.4 lower (20.59 against 7.24).
+- **Fix:** one helper, `groundDrop` (vr_avatar.cpp), gives the trunk's ride down with the ground and a landing's dip:
+  a flat-screen body's only (`Subject::flat` for another's copy, so every client, seat and the hit shape laid on the
+  drawn body agree). A body hung from a headset keeps its trunk fitted to the head; the foot over the lower step hangs
+  at the upper step's height (a standing leg is straight: it has nothing left to reach down with). The landing dip is
+  off for headsets too (it was the same gap for a moment, up to 0.22 of the leg).
+- **Flat-screen sweep (first person, third person, crouched):** the view rides with the body, so no gap. Found and
+  fixed: stopped with the box's middle past a step's edge and both feet still on the step, the body squatted the
+  step's height (13.7 units, the view with it) with the feet pressed 4.6 units into the step. On level floors the feet
+  now hold the body: with both feet's ground found the pelvis goes down to the lower foot, not to the floor under the
+  middle (`feetHold`, `updateGait`). `Body::groundDrop` is the drop as posed; `posed.eyes` takes it (it took the next
+  frame's).
+- **Test:** `vr_body_stairs_test [verbose] [line x0 y0 x1 y1 topz]` (vr_avatar_stairstest.cpp; Debug > tests: Body on
+  Stairs Test; `bash Misc/quakevr/body_stairs_test.sh <agent> [verbose] ["vr flat flat3p flatcrouch"]`): the body stood
+  still every 4 units along three lines across start's stairs, facing along, across and back at each, 90 frames to
+  settle; against the same body on level ground: the eye over the head bone, over the shoulders, the wrists at the
+  hands, the arms' and the trunk's length, no foot sunk, no bob. `watch <frames>` measures the body as it is played (a
+  take's replay).
+
+  | map start, worst over the lines | before | after |
+  |---|---|---|
+  | headset: eye over the head bone (level ground 2.49) | 17.99 | 2.49 |
+  | headset: eye over the shoulders (level ground 7.24) | 20.59 | 7.24 |
+  | headset: wrist off its hand, arm's length (17.32) | 0.00, 17.32 | 0.00, 17.32 |
+  | headset: a foot hanging over its ground | 7.6 | 18.0 (the step's 16 + the floor offset's 2) |
+  | flat: a foot sunk into a step (settled) | 4.6 | 0.00 |
+  | flat: view drop, both feet on the upper step | -13.71 | 0 |
+
+  The mock's hands hang close to the body, so the arms reached them before and after (the wrists at the hands, the
+  arms their length); his "arms and hands in the wrong position" is the shoulders' 13 units.
+- **Left / to decide:** on a slope a headset's feet now hang over the ramp by what the box's middle stands over it
+  (the box's corner holds it up) instead of the body sinking off the head; lowering the headset's view with the body
+  (as flat-screen play does) would plant them, at the cost of the camera moving by itself. A foot over a deeper step
+  could look for the step's edge instead of hanging.
+

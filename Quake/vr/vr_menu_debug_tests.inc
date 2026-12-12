@@ -1009,6 +1009,12 @@ za::Vector<Item> pageDebugTests()
                   "running, stopping, strafing right and running a left circle: the body leans forward running, back "
                   "braking, right strafing right, into the curve, steadily, never standing still; the knees bend through "
                   "the stride; the view the same as with the motion off (vr_body_motion, Body > Motion). Verdict bodylean."),
+        command("Body on Stairs Test", "vr_body_stairs_test")
+            .help("vr_body_stairs_test [verbose] [line <x0> <y0> <x1> <y1> <top z>] (map start, flat or headset): the body "
+                  "stood still at spots along lines across stair steps, facing three ways at each: the head on the neck "
+                  "under the eye, the shoulders and the arms where the hands expect them, the trunk its own length, no "
+                  "foot sunk into a step, all as on level ground (a headset's trunk stays fitted to the head: the foot "
+                  "over the lower step hangs). `watch <frames>`: the body as it is played instead. Verdict bodystairs."),
         command("Legs Walk and Run Test", "vr_legs_test")
             .help("vr_legs_test [slopes] [stops] [strip] (map vrarena; slopes: vrtesthall): walking, running, strafing, "
                   "backwards, a circle, turning on the spot and stopping: the planted feet hold, the knees bend, the feet "
