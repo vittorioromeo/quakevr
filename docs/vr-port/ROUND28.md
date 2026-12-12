@@ -6667,3 +6667,89 @@ Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failin
 - **Tests.** New `vr_seat_gesture_test` (seat_gesture_test.sh: mixed 14/10 before, 24/0 after; flat 8/2 before, 10/0
   after; Debug menu), mp_test `mp_teleport_own` (7/2 with the host's setting judged, 9/0 after), flatprocreload_test's
   `shot_change` and `shot_changeheld`.
+
+## textweaks: the Texture Tweaks window: any map texture's look baked in, and all its marks in one place (branch agent/textweaks, 2026-12-12)
+
+His request (VR test hall notes, 2026-12-12): the carve insides' brightness, saturation, contrast and relief for any
+texture he looks at, baked in so that it is free; out of the grass menu; a picture of the texture; copy and paste;
+related textures shown together and changed as a family; an ImGui window like the armour and rig studios'.
+
+- **The window** (`vr_texstudio [open|close|toggle|test|<texture>]`, Debug > Texture Tweaks; vr_texstudio_window.cpp).
+  It shows the texture under the crosshair until one is picked from the list or clicked in the view (Lock). The right
+  mouse button held turns the view, W A S D walk. The list: this map's textures or every known one, search by name,
+  pictures, Only Changed. For the texture: its picture and its relief map, its family, Look (Brightness, Contrast,
+  Saturation, Relief), Destruction, Grass and Moss, each value with its Reset. Copy and Paste by group; Edit the Whole
+  Family sends every change to its relatives (only the value changed); Undo and Redo (Ctrl+Z, Ctrl+Y). Each change is
+  written as it ends. Flat screen only, as the other studios: it refuses in a headset session.
+- **Families** (textweaks::stemOf): Same Set leaves out what follows the last `_` with a number, or the last number
+  (city2_1, city2_2); Same Word everything from the first digit (city2_1, city4_7). `+0`/`+a`, `*` and `{` do not count.
+  An animation's frames are one look.
+- **How it is baked** (vr_textweaks.cpp; iw/gl_texmgr_tweaks.c). A texture made while Mod_LoadTextures loads a map
+  texture is tagged with that texture's number; its upload applies the number's look: the colours before the mipmaps,
+  the relief to the normal map's slopes and heights. No shader, call or uniform knows of it, and a texture without a
+  look takes the upload it always took. The same two places serve replacement images, vid_restart and the Quest's
+  OpenGL ES; the disk caches hold what comes before the bake, so none goes stale.
+  - Live: the changed texture alone is uploaded again into its own storage (same GL name and bindless handle), the bound
+    path's array layer copied after it, at most 6 ms of it a frame.
+  - Fullbright texels and glow images take the brightness and the saturation, not the contrast (its offset would make
+    black glow).
+  - What the game colours from a texture's texels follows (transformOf, paletteOf): grass, rubble, door pieces and the
+    debris's floor match once a look is saved and baked (`settledGeneration`), not while it is dragged; the light
+    of lava, slime and teleporters on the models as a tint where the light grid is read (ambient::glowLooks; the grid
+    and its disk cache keep the liquids' own colours). The rubble and door pieces are models made at the map's load and kept for the session:
+    `remakeCopies` lets go of a changed texture's, and the next use makes them again (before this a look changed in play
+    never reached them).
+- **The file**: quakevr/data/texture_tweaks.txt (`vr_textweaks_file`), one line a texture, only what is set; `vr_textweak`
+  sets one from the console, `vr_textweaks_reload` reads it again. The marks keep their files and formats.
+- **No size.** A wall's texture is laid out by the map (its panels, doors, buttons and trims meet the edges they were
+  drawn for); another size would shift them all. The window says so.
+- **Carve insides** are not map textures: their look stays the Carve Look tunables'. Where a crater shows the wall's own
+  texture inside, the Carve Look works on top of the baked look.
+- **Gone**: Debug > Grass > Texture Marks, its ten row cvars (vr_grass_mark_kind/band/low/density/height,
+  vr_geomod_tex_material/size/resist/debris/weight) and vr_grass_mark_reset (`vr_grass_mark <texture> auto`).
+  vr_geomod_tex_reset now takes the texture's name. In the headset the marks can be set from the console only.
+- **Two old bugs of one kind, fixed** (Mod_LoadTextures, gl_model.c): a map texture keeps the file and the offset it is
+  read again from (vid_restart, a live look), and either could be wrong.
+  - Relit maps: the file was `loadmodel->name` (maps/e1m1.bsp) while the bytes came from the relit copy
+    (relit/<game>/maps/e1m1.bsp) whose lumps lie elsewhere. The file is now VR_ModelFile's, the one really read.
+  - Quake 64 maps: their texture header is longer (miptex64_t), and the offset was counted with the ordinary one: every
+    texture was read again a few bytes early. The texels' address is now worked out once and used for the copy, the
+    end-of-lump check and the offset.
+  - The check: vr_textweaks_test reads every texture of the map again from its recorded file and offset and compares the
+    bytes with those loaded ("sources"): e1m1 (relit) 80 of 80 right; a Quake 64 copy of our vrcalibration map
+    (tw2_q64.py makes it) had 16 of 16 wrong before the fix and none after.
+- **Tests**: vr_textweaks_test (the maths, the file, the families, the sources above, a texture of the map baked and put
+  back with its texels read from the GPU); vr_textweaks_reach_test (on vrstart: a look set, changed and reset reaches the
+  grass blades, the rubble, a door piece and the debris colour, and reset gives back exactly what was made first);
+  vr_texstudio test (the window by a mock mouse and keys: the list, the sliders, Undo, a wall clicked in the view, the
+  right button's look, W A S D, the Hanging Moss row, his moss file unchanged); vr_grass_marks_test and
+  geomodtex_test.sh turned to set the marks by name. Pictures and scripts: review/textweaks/.
+- **Nothing tweaked, against next 53454444f0** (tw2_cmp.sh: two runs of each build, 960x540, fixed frames; flames,
+  particles and foam dots off, as they differ from run to run in one build too). e1m1 and e1m1 with replacement textures
+  (qrp), four turned flat views and the headset's: 0 pixels differ, but for one pixel off by 1 in one of e1m1's two pairs;
+  one such pixel differs between two runs of the same build too. vrstart: 12 to 127 pixels off by 1 or 2 and one distant
+  patch (under 10 x 10 pixels, off by up to 131); next against itself gives 10 to 119 pixels and the same patch. What
+  moves there was not looked into.
+- **Cost** (Quest: next 1bf5d22616 against the branch's 53c3dc3ac7; PC: 2c01ad8142 against 528c895346; none, 12 and all 95 textures of e1m1 and vrstart tweaked; medians, the
+  spread of the launches in brackets). Within noise: no frame cost, with or without tweaks.
+  - Quest 3, dynres off, render scale 1, 4 launches each, mirrored (X N0 NS NA NA NS N0 X, twice). GPU timer, ms a frame:
+    e1m1 next 9.54 [0.23], none 9.53 [0.84], 12 9.85 [0.48], all 9.80 [0.31]; vrstart 21.90 [0.04], 22.06 [0.76],
+    22.07 [0.26], 21.65 [0.50]. Main thread, ms: e1m1 5.96, 5.91, 5.93, 5.90; vrstart 8.77, 8.83, 8.81, 8.78. Map load
+    from the command to the first frame, ms: e1m1 3954, 3991, 3982, 4005; vrstart 2578, 2596, 2620, 2610.
+  - e1m1's +0.26 ms GPU with all tweaked was measured again, one build, 4 launches each: none 9.25 [0.56], all 9.45
+    [0.74], all but the relief 8.84 [0.50]; VrApi's own GPU time 8.75, 8.70, 8.30. Noise.
+  - PC, mock headset, ThinLTO, real time, 4 launches each: GPU e1m1 0.713 next, 0.721 none, 0.713, 0.724 all; vrstart
+    1.390, 1.387, 1.389, 1.384. Main thread: vrstart 1.635, 1.639, 1.640, 1.634; e1m1 0.752 against 0.811 (none), so
+    measured again with 8 launches each: 0.778 against 0.793 [0.744 to 1.265 in one build].
+- **Found by the Quest runs and fixed: a tweaked liquid made one map load take 36.9 s** (vrstart; 2.4 s on the PC). Its
+  glow colour was part of the light grid's cache key, so each new look built the grid again, and the shipped cache missed.
+  Now the tint above; a look never seen loads vrstart with 144 ms of light grid on the Quest. The reach test checks the
+  tint, the reset to exactly 1 and the unchanged key (slime and teleporters on e1m1).
+- The glow's tint came after those runs and after the image compare; only e1m1's second Quest run has it (a40bd3cb6b).
+- worldrelight_test gave 18/1 once in 7 runs (2719af1073 merged; the failed check's name was not kept). With next
+  bfe050b4ee merged, interleaved: the branch 12 x 21/0, clean next 12 x 21/0, every light and piece hash the same in all
+  24. Only the relight's frame times vary: up to 2 frames over 0.5 ms in both builds, and the check fails at 3. So
+  likely a busy machine, not proven.
+- In the targeted batch (before that merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
+  agrunt 71 failed (the known one).
+- Not this branch's: `vr_model_light_grid_test` fails "walls block it" on e1m5 and e2m1, on next too, same numbers.

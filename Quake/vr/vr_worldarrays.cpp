@@ -279,6 +279,17 @@ double bytesOf(const MapInfo& m, int layers)
     return texels * layers * 4.0; // (compressed formats less: a bound)
 }
 
+// A map's every level copied into `slot`'s layer `layer`
+void copyLayer(const Slot& slot, const GLuint texnum, const int layer)
+{
+    for (int l = 0; l < slot.info.levels; l++)
+    {
+        const int lw = (slot.info.w >> l) > 0 ? slot.info.w >> l : 1;
+        const int lh = (slot.info.h >> l) > 0 ? slot.info.h >> l : 1;
+        st.copyImage(texnum, GL_TEXTURE_2D, l, 0, 0, 0, slot.array, GL_TEXTURE_2D_ARRAY, l, 0, 0, layer, lw, lh, 1);
+    }
+}
+
 // Every world texture drawn by the array twins (not the sky, not the liquids), its maps as R_AddBModelCall picks them
 void build()
 {
@@ -407,12 +418,7 @@ void build()
             for (int layer = 0; layer < layers; layer++)
             {
                 gltexture_t* src = slot.shared ? slot.shared : st.entries[s.members[static_cast<za::SizeT>(layer)]].maps[k];
-                for (int l = 0; l < slot.info.levels; l++)
-                {
-                    const int lw = (slot.info.w >> l) > 0 ? slot.info.w >> l : 1;
-                    const int lh = (slot.info.h >> l) > 0 ? slot.info.h >> l : 1;
-                    st.copyImage(src->texnum, GL_TEXTURE_2D, l, 0, 0, 0, slot.array, GL_TEXTURE_2D_ARRAY, l, 0, 0, layer, lw, lh, 1);
-                }
+                copyLayer(slot, src->texnum, layer);
             }
             st.megabytes += bytesOf(slot.info, layers) / (1024.0 * 1024.0);
         }
@@ -483,6 +489,28 @@ extern "C" void VR_WorldArraysClear(void)
 {
     clearArrays();
     st.wanted = false;
+}
+
+// textweaks -- TexMgr_RebakeTweak: `glt`'s texels were changed in place (the same texture): its layers copied again.
+// One made new instead has another name: its calls find the arrays stale (VR_WorldArraysLookup).
+extern "C" void VR_WorldArraysTexture(const gltexture_t* glt)
+{
+    if (!st.copyImage)
+    {
+        return;
+    }
+    for (const auto& [t, e] : st.entries)
+    {
+        for (int k = 0; k < kSlots; k++)
+        {
+            if (e.maps[k] != glt || e.texnums[k] != glt->texnum)
+            {
+                continue;
+            }
+            const Slot& slot = st.sets[static_cast<za::SizeT>(e.set)].slots[k];
+            copyLayer(slot, glt->texnum, slot.shared ? 0 : e.layer);
+        }
+    }
 }
 
 // R_ResetBModelCalls (no call pending): the arrays made, or made again, when wanted; nonzero: in use (2: made just now)

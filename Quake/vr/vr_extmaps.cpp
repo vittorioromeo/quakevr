@@ -1157,7 +1157,9 @@ extern "C" void VR_ExtMapsAttach(texture_t* tx, qmodel_t* mod, int glows)
     byte* img   = tx->extspec ? nullptr : Image_LoadImage(file, &w, &h, &fmt);
     if (img)
     {
-        tx->extspec = TexMgr_LoadImage(mod, file, w, h, fmt, img, file, 0, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        const int tweak = TexMgr_SetTweakScope(0); // (textweaks: its numbers are no colours)
+        tx->extspec     = TexMgr_LoadImage(mod, file, w, h, fmt, img, file, 0, TEXPREF_MIPMAP | TEXPREF_BINDLESS);
+        TexMgr_SetTweakScope(tweak);
     }
     Hunk_FreeToLowMark(mark);
     // Quetoo's numbers: specularity times the specular map, hardness times Blinn's exponent (0: as default)

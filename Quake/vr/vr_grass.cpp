@@ -1,6 +1,7 @@
 // vr_grass.cpp -- procedural 3D Quake-style instanced grass & underwater kelp with real-time bending.
 
 #include "vr_grass.hpp"
+#include "vr_textweaks.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_geomod.hpp"
 #include "vr_portals.hpp"
@@ -54,7 +55,6 @@
 #include "sys.h"
 #include "world.h"
 
-#include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #include "vr_api_render.h"
@@ -119,10 +119,9 @@ constexpr float GROUT_BARE_CELL    = 56.f;
 constexpr float GROUT_BARE_CUT     = 0.5f;
 // vr_grass_grout_show (Debug > Grass: Grout Mask): a stub on every grout-line texel this near the player, lit magenta.
 constexpr float GROUT_SHOW_RADIUS = 160.f;
-// Debug > Grass > Texture Marks: how far the aim's ray reaches for a face (grassmarks).
-constexpr float AIM_REACH = 4096.f;
+
 // The tunables and cvars a build reads (buildShape): one changed, the grass is built again.
-constexpr za::SizeT SHAPE_COUNT = 17;
+constexpr za::SizeT SHAPE_COUNT = 18;
 // grassunder: a blade's room-over line starts this far over its root (along the floor's normal: off its own floor).
 constexpr float COVER_START = 1.f;
 
@@ -292,26 +291,6 @@ struct TextureKind
     GroutMask        mask{};
 };
 
-// The texture under your aim (Debug > Grass > Texture Marks): picked each frame with the menu closed, kept while it is
-// open (only once the page was shown: no trace a frame before).
-struct AimTarget
-{
-    char  name[32]{};
-    int   surf{-1};
-    float up{0.f}; // (its face's normal's z: a floor 1)
-    bool  valid{false};
-    bool  wanted{false}; // the page was shown (or the marks test runs)
-    int   frame{-1};     // (host_framecount of the last pick)
-    // what the page's rows (vr_grass_mark_*) showed for it: a row set differently is a change to its mark
-    float shownKind{-1.f}, shownBand{-1.f}, shownLow{0.f}, shownDensity{-1.f}, shownHeight{-1.f};
-    bool  bandSet{false}; // its mark has a band of its own (or the band row was changed)
-    bool  saved{true};    // the last change was written to the file
-    // vr_grass_marks_test: its own ray instead of the hand's or the crosshair's
-    bool      testRay{false};
-    glm::vec3 testFrom{0.f};
-    glm::vec3 testDir{0.f};
-};
-
 struct GrassState
 {
     int                        liveBuffers{0}; // GL buffers made minus deleted (vr_grass_test: the kept chunks')
@@ -342,7 +321,6 @@ struct GrassState
     const qmodel_t*               kindsModel{nullptr};
     za::U32                       groutBlades{0};
     za::U32                       groutSurfaces{0};
-    AimTarget                     aim;
     za::U32                       landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
     za::U32                       landBlades{0};
     za::U32                       coveredWhole{0}; // grassunder: the blades the whole map left out for want of room
@@ -564,6 +542,8 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
         // grassunder: the room over a blade
         za::clamp(vr_grass_cover.value, 0.f, 4.f),
         za::clamp(vr_grass_cover_lean.value, 0.f, 2.f),
+        // textweaks: the blades take the ground's colours (last: the build reads the others by their place)
+        static_cast<float>(textweaks::settledGeneration()),
     }};
 }
 
@@ -819,6 +799,10 @@ constexpr float GROUT_LEVELS[4] = {0.f, 0.5f, 1.f, 1.75f};
     outRgb.r             = static_cast<float>(rgba & 0xffu) * (1.f / 255.f);
     outRgb.g             = static_cast<float>((rgba >> 8) & 0xffu) * (1.f / 255.f);
     outRgb.b             = static_cast<float>((rgba >> 16) & 0xffu) * (1.f / 255.f);
+    if (textweaks::Transform look; textweaks::transformOf(tx, look)) // (the ground as it looks)
+    {
+        outRgb = textweaks::apply(look, outRgb);
+    }
     return true;
 }
 
@@ -3256,7 +3240,7 @@ void fillDlights(GrassUbo& ubo)
     ubo.params2.x = static_cast<float>(dlCount);
 }
 
-// ---- Debug > Grass > Texture Marks (grassmarks): the texture under your aim and its mark's rows --------------------
+// ---- The textures' marks (grassmarks; the Texture Tweaks window) --------------------------------------------------
 
 // This map's kind of the texture named `name` (state.kinds: the last build's), nullptr if no floor of it was seen.
 [[nodiscard]] const TextureKind* kindNamed(const char* name)
@@ -3283,143 +3267,10 @@ void fillDlights(GrassUbo& ubo)
     return n;
 }
 
-// The band a mark's kind uses when the mark sets none (as kindBand): Grass the whole surface, else the grout's.
-[[nodiscard]] float defaultBand(const Mark kind)
-{
-    return kind == Mark::Grass ? 1.f : za::clamp(vr_grass_grout_band.value, 0.f, 1.f);
-}
-
-[[nodiscard]] bool rowDiffers(const cvar_t& c, const float shown)
-{
-    return za::fabs(c.value - shown) > 1e-4f;
-}
-
-// The rows (vr_grass_mark_*) set to the aimed texture's mark, and remembered as shown.
-void aimRowsLoad()
-{
-    AimTarget&        a = state.aim;
-    const TextureMark m = findMark(a.name) ? *findMark(a.name) : TextureMark{};
-    a.bandSet           = m.band >= 0.f;
-    a.shownKind         = static_cast<float>(m.kind);
-    a.shownBand         = a.bandSet ? m.band : defaultBand(m.kind);
-    a.shownLow          = m.low;
-    a.shownDensity      = m.density;
-    a.shownHeight       = m.height;
-    Cvar_SetValueQuick(&vr_grass_mark_kind, a.shownKind);
-    Cvar_SetValueQuick(&vr_grass_mark_band, a.shownBand);
-    Cvar_SetValueQuick(&vr_grass_mark_low, a.shownLow);
-    Cvar_SetValueQuick(&vr_grass_mark_density, a.shownDensity);
-    Cvar_SetValueQuick(&vr_grass_mark_height, a.shownHeight);
-}
-
-// A row set differently from what it showed: the aimed texture's mark changed (written to the file at once; the
-// marks' generation bumped: the grass rebuilt this frame). A kind changed without a band of its own: the band row
-// shows the new kind's default.
-void aimRowsApply()
-{
-    AimTarget& a = state.aim;
-    if (!rowDiffers(vr_grass_mark_kind, a.shownKind) && !rowDiffers(vr_grass_mark_band, a.shownBand) &&
-        !rowDiffers(vr_grass_mark_low, a.shownLow) && !rowDiffers(vr_grass_mark_density, a.shownDensity) &&
-        !rowDiffers(vr_grass_mark_height, a.shownHeight))
-    {
-        return;
-    }
-    a.bandSet = a.bandSet || rowDiffers(vr_grass_mark_band, a.shownBand);
-    TextureMark m{};
-    m.kind    = static_cast<Mark>(za::clamp(static_cast<int>(vr_grass_mark_kind.value), 0, 3));
-    m.band    = a.bandSet ? za::clamp(vr_grass_mark_band.value, 0.f, 1.f) : -1.f;
-    m.low     = za::clamp(vr_grass_mark_low.value, 0.f, 1.f);
-    m.density = za::clamp(vr_grass_mark_density.value, 0.f, 8.f);
-    m.height  = za::clamp(vr_grass_mark_height.value, 0.1f, 4.f);
-    a.saved   = setMark(a.name, m);
-    Con_DPrintf("grass: %s marked %s%s\n", a.name, markKindName(m.kind), a.saved ? "" : " (NOT written)");
-    aimRowsLoad(); // (the values as kept: clamped, a plain Auto mark dropped)
-}
-
-// The ray: VR your main hand's aim (its laser), flat the view's centre (the crosshair); the marks test's own.
-[[nodiscard]] bool aimRay(glm::vec3& from, glm::vec3& dir)
-{
-    if (state.aim.testRay)
-    {
-        from = state.aim.testFrom;
-        dir  = state.aim.testDir;
-        return true;
-    }
-    if (vrActive())
-    {
-        const hands::State& s = hands::current();
-        if (!s.valid)
-        {
-            return false;
-        }
-        from = s.pos[HAND_MAIN];
-        dir  = hands::forward(s.aimRot[HAND_MAIN]);
-        return true;
-    }
-    vec3_t f, r, u;
-    AngleVectors(r_refdef.viewangles, f, r, u);
-    from = glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    dir  = glm::vec3{f[0], f[1], f[2]};
-    return true;
-}
-
-// Once a frame, once the page was shown: with the menu closed the world face under the aim is picked (kept while the
-// menu is open); a new texture's mark loads the rows, a row changed marks the texture.
-void aimPick()
-{
-    AimTarget& a = state.aim;
-    if (!a.wanted || a.frame == host_framecount || !cl.worldmodel)
-    {
-        return;
-    }
-    a.frame = host_framecount;
-    glm::vec3 from{0.f}, dir{0.f};
-    if ((key_dest == key_game || a.testRay) && aimRay(from, dir))
-    {
-        const msurface_t* s = physsound::surfaceOnSegment(cl.worldmodel, from, from + dir * AIM_REACH);
-        if (const texture_t* tx = s ? surfaceTexture(cl.worldmodel, s) : nullptr)
-        {
-            const char* name = tx->name;
-            const bool  same = a.valid && !q_strcasecmp(a.name, name);
-            q_strlcpy(a.name, name, sizeof(a.name));
-            a.surf  = static_cast<int>(s - cl.worldmodel->surfaces);
-            a.up    = surfaceOutwardNormal(s).z;
-            a.valid = true;
-            if (!same)
-            {
-                Con_DPrintf("grass: aiming at %s (face %d, up %.2f)\n", a.name, a.surf, a.up);
-                aimRowsLoad();
-                return;
-            }
-        }
-    }
-    if (a.valid)
-    {
-        aimRowsApply();
-    }
-}
-
-// vr_grass_mark_reset: the aimed texture's mark removed (Auto: the name rules and the grid score again).
-void markReset_f()
-{
-    if (!state.aim.valid)
-    {
-        Con_Printf("vr_grass_mark_reset: no texture aimed at (Debug > Grass > Texture Marks, the menu closed)\n");
-        return;
-    }
-    setMark(state.aim.name, TextureMark{});
-    aimRowsLoad();
-    Con_Printf("vr_grass_mark_reset: %s back to Auto\n", state.aim.name);
-}
-
-// vr_grass_marks_reload: the marks file read again (edited by hand); the aimed texture's rows with it.
+// vr_grass_marks_reload: the marks file read again (edited by hand).
 void marksReload_f()
 {
     reloadMarks();
-    if (state.aim.valid)
-    {
-        aimRowsLoad();
-    }
     Con_Printf("vr_grass_marks_reload: %d marks from %s\n", markCount(), marksName());
 }
 
@@ -3457,10 +3308,6 @@ void mark_f()
         m.height        = !q_strcasecmp(key, "height") ? za::clamp(v, 0.1f, 4.f) : m.height;
     }
     const bool ok = setMark(Cmd_Argv(1), m);
-    if (state.aim.valid && !q_strcasecmp(state.aim.name, Cmd_Argv(1)))
-    {
-        aimRowsLoad();
-    }
     Con_Printf("vr_grass_mark: %s %s%s\n", Cmd_Argv(1), markKindName(m.kind), ok ? "" : " (NOT written)");
 }
 
@@ -5567,21 +5414,17 @@ void test_f()
     testStartMap();
 }
 
-// ---- vr_grass_marks_test [verify] (grassmarks): Debug > Grass > Texture Marks' rows on start's grout floor ----------
-// The test's own marks file (grass_textures_test.txt, emptied first) and its own ray (straight down onto the floor amid
-// the most grout weeds: the hand's or crosshair's is the only part not run). Each step sets the page's rows
-// (vr_grass_mark_*) as the menu does and checks the rebuilt grass: Never (none), Grout density x2, height x2, Grass
-// (turf), a Grass band 0..0.3 and 0.31..1 (the two share the turf), the aim moved to another texture (its rows, no mark
-// written) and back, then Grout density 1.5 left in the file. `verify` (a fresh game: the restart) finds that mark
-// read at the map's start and removes it. Ends on "vr_grass_marks_test: N passed, M failed".
+// ---- vr_grass_marks_test [verify] (grassmarks): marks on start's grout floor (vr_grass_mark) -----------------------
+//
+// Its own marks file, emptied: the floor's texture set to Never, Grout (density x2, then height x2), Grass (turf), a Grass
+// band 0..0.3 and 0.31..1 (the two share the turf), then Grout density 1.5 left in the file. `verify` (a fresh game: the
+// restart) finds that mark read at the map's start and removes it. Ends on "vr_grass_marks_test: N passed, M failed".
 
 enum class MarksStep : za::U8
 {
     Off,
     Load,   // the map: waiting for its build
-    Pick,   // the ray set: waiting for the pick
-    Change, // a row set: waiting for the rebuild
-    Look,   // the ray moved: waiting a pick (no rebuild)
+    Change, // a mark set: waiting for the rebuild
 };
 
 struct MarksTest
@@ -5594,7 +5437,6 @@ struct MarksTest
     int            buildsBefore{0};
     testkit::Tally tally;
     char           tex[32]{};
-    glm::vec3      spot{0.f};
     za::U32        base{0}, grassAll{0}, bandLow{0};
     float          baseTallest{0.f};
     za::String     savedFile, savedGrass, savedGrout;
@@ -5637,31 +5479,33 @@ void marksFinish()
     Cvar_SetQuick(&vr_grass, marksTest.savedGrass.cStr());
     Cvar_SetQuick(&vr_grass_grout, marksTest.savedGrout.cStr());
     reloadMarks();
-    state.aim.testRay = false;
-    state.aim.valid   = false;
     state.keepCpuCopy = grassTest.kind != TestKind::None;
     marksTest.step    = MarksStep::Off;
 }
 
-// A row set as the menu sets it; the next step waits for the rebuild it causes.
-void marksSet(const char* rows)
+// The texture marked (vr_grass_mark's words after its name); the next step waits for the rebuild it causes.
+void marksSet(const char* mark)
 {
-    Cbuf_AddText(va("%s\n", rows));
+    Cbuf_AddText(va("vr_grass_mark %s %s\n", marksTest.tex, mark));
     marksTest.buildsBefore = state.builds;
     marksTest.step         = MarksStep::Change;
     marksTest.frames       = 0;
     marksTest.settled      = 0;
 }
 
-void marksLook(const glm::vec3& dir)
+void marksPicked(const char* texture)
 {
-    state.aim.testFrom = marksTest.spot + glm::vec3{0.f, 0.f, 32.f};
-    state.aim.testDir  = dir;
-    marksTest.step     = MarksStep::Look;
-    marksTest.frames   = 0;
+    q_strlcpy(marksTest.tex, texture, sizeof(marksTest.tex));
+    const TextureKind* k = kindNamed(texture);
+    marksCheck(k && k->kind == SurfaceKind::Grout && !k->marked, va("it is Auto grout: %s", k ? k->why : "no kind"));
+    marksTest.base        = bladesNamed(texture);
+    marksTest.baseTallest = tallestOnTex();
+    marksCheck(marksTest.base > 0, va("its weeds: %u, tallest %.1f", marksTest.base, marksTest.baseTallest));
+    marksTest.stage = 1;
+    marksSet("never");
 }
 
-// The map built: verify's checks, or the ray put down onto the grout floor.
+// The map built: verify's checks, or the grout floor's texture marked.
 void marksMapReady()
 {
     if (marksTest.verify)
@@ -5685,36 +5529,19 @@ void marksMapReady()
         marksFinish();
         return;
     }
-    marksTest.spot     = state.sampleGroutPos;
-    state.aim.testRay  = true;
-    state.aim.wanted   = true;
-    state.aim.testFrom = marksTest.spot + glm::vec3{0.f, 0.f, 32.f};
-    state.aim.testDir  = glm::vec3{0.f, 0.f, -1.f};
-    marksTest.step     = MarksStep::Pick;
-    marksTest.frames   = 0;
+    const glm::vec3 up{0.f, 0.f, 32.f};
+    const msurface_t* s = physsound::surfaceOnSegment(cl.worldmodel, state.sampleGroutPos + up, state.sampleGroutPos - up);
+    const texture_t* tx = s ? surfaceTexture(cl.worldmodel, s) : nullptr;
+    marksCheck(tx && surfaceOutwardNormal(s).z > 0.7f, va("the floor under the weeds: %s", tx ? tx->name : "none"));
+    if (!tx)
+    {
+        marksFinish();
+        return;
+    }
+    marksPicked(tx->name);
 }
 
-void marksPicked()
-{
-    const AimTarget& a = state.aim;
-    marksCheck(a.valid && a.up > 0.7f, va("the ray picks the floor's texture: %s (up %.2f)", a.name, a.up));
-    q_strlcpy(marksTest.tex, a.name, sizeof(marksTest.tex));
-    const TextureKind* k = kindNamed(a.name);
-    marksCheck(k && k->kind == SurfaceKind::Grout && !k->marked, va("it is Auto grout: %s", k ? k->why : "no kind"));
-    marksCheck(vr_grass_mark_kind.value == 0.f && za::fabs(vr_grass_mark_band.value - defaultBand(Mark::Auto)) < 1e-4f &&
-                   vr_grass_mark_density.value == 1.f,
-               va("the rows show its mark: kind %.0f band %.2f density %.2f",
-                  vr_grass_mark_kind.value,
-                  vr_grass_mark_band.value,
-                  vr_grass_mark_density.value));
-    marksTest.base        = bladesNamed(a.name);
-    marksTest.baseTallest = tallestOnTex();
-    marksCheck(marksTest.base > 0, va("its weeds: %u, tallest %.1f", marksTest.base, marksTest.baseTallest));
-    marksTest.stage = 1;
-    marksSet("vr_grass_mark_kind 3");
-}
-
-// A row's change rebuilt: the stage's checks, then the next stage's rows.
+// A mark's change rebuilt: the stage's checks, then the next stage's mark.
 void marksChanged()
 {
     const za::U32      n    = bladesNamed(marksTest.tex);
@@ -5729,13 +5556,13 @@ void marksChanged()
                        va("Never: %s grows nothing (%u blades), one mark in the file (%d)", tex, n, markCount()));
             marksCheck(k && k->marked && k->kind == SurfaceKind::None, va("its kind says why: %s", k ? k->why : "none"));
             marksTest.stage = 2;
-            marksSet("vr_grass_mark_kind 2; vr_grass_mark_density 2");
+            marksSet("grout density 2");
             return;
         case 2:
             marksCheck(n >= base * 1.6f && n <= base * 2.4f,
                        va("Grout density x2: %u weeds (x%.2f of %u)", n, static_cast<float>(n) / base, marksTest.base));
             marksTest.stage = 3;
-            marksSet("vr_grass_mark_density 1; vr_grass_mark_height 2");
+            marksSet("grout height 2");
             return;
         case 3:
         {
@@ -5750,25 +5577,22 @@ void marksChanged()
                           tallest,
                           marksTest.baseTallest));
             marksTest.stage = 4;
-            marksSet("vr_grass_mark_height 1; vr_grass_mark_kind 1");
+            marksSet("grass");
             return;
         }
         case 4:
             marksTest.grassAll = n;
-            marksCheck(k && k->kind == SurfaceKind::LandGrass && n > 0 && m && m->band < 0.f &&
-                           za::fabs(vr_grass_mark_band.value - 1.f) < 1e-4f,
-                       va("Grass: turf on it (%u blades), its band row shows Grass's whole surface (%.2f)",
-                          n,
-                          vr_grass_mark_band.value));
+            marksCheck(k && k->kind == SurfaceKind::LandGrass && n > 0 && m && m->band < 0.f,
+                       va("Grass: turf on it (%u blades), no band of its own", n));
             marksTest.stage = 5;
-            marksSet("vr_grass_mark_band 0.3");
+            marksSet("grass band 0.3");
             return;
         case 5:
             marksTest.bandLow = n;
             marksCheck(n > 0 && n < marksTest.grassAll && m && za::fabs(m->band - 0.3f) < 1e-3f,
                        va("Grass band 0..0.30: %u of its %u blades (the low texels)", n, marksTest.grassAll));
             marksTest.stage = 6;
-            marksSet("vr_grass_mark_band 1; vr_grass_mark_low 0.31");
+            marksSet("grass band 1 low 0.31");
             return;
         case 6:
         {
@@ -5780,8 +5604,8 @@ void marksChanged()
                           marksTest.bandLow,
                           marksTest.grassAll,
                           sum));
-            marksTest.stage = 7;
-            marksLook(glm::vec3{0.f, 0.f, 1.f}); // (up: the ceiling or the sky, another texture)
+            marksTest.stage = 9;
+            marksSet("grout density 1.5");
             return;
         }
         case 9:
@@ -5806,35 +5630,6 @@ void marksChanged()
             marksFinish();
             return;
     }
-}
-
-// The ray moved (no rebuild): its pick checked.
-void marksLooked()
-{
-    const AimTarget& a = state.aim;
-    if (marksTest.stage == 7)
-    {
-        const bool other = a.valid && q_strcasecmp(a.name, marksTest.tex);
-        marksCheck(other && vr_grass_mark_kind.value == 0.f && vr_grass_mark_density.value == 1.f &&
-                       vr_grass_mark_low.value == 0.f && markCount() == 1 && !findMark(a.name),
-                   va("aimed at %s: the rows show its own (Auto, low %.2f), nothing written for it (%d marks)",
-                      a.name,
-                      vr_grass_mark_low.value,
-                      markCount()));
-        marksTest.stage = 8;
-        marksLook(glm::vec3{0.f, 0.f, -1.f});
-        return;
-    }
-    // stage 8: back on the floor
-    marksCheck(!q_strcasecmp(a.name, marksTest.tex) && vr_grass_mark_kind.value == 1.f &&
-                   za::fabs(vr_grass_mark_low.value - 0.31f) < 1e-3f && za::fabs(vr_grass_mark_band.value - 1.f) < 1e-3f,
-               va("back on %s: the rows show its mark again (kind %.0f, band %.2f, low %.2f)",
-                  a.name,
-                  vr_grass_mark_kind.value,
-                  vr_grass_mark_band.value,
-                  vr_grass_mark_low.value));
-    marksTest.stage = 9;
-    marksSet("vr_grass_mark_reset; vr_grass_mark_kind 2; vr_grass_mark_density 1.5");
 }
 
 void marksTestFrame()
@@ -5863,23 +5658,11 @@ void marksTestFrame()
             }
             break;
         }
-        case MarksStep::Pick:
-            if (marksTest.frames >= 2) // (a drawn frame picks)
-            {
-                marksPicked();
-            }
-            break;
         case MarksStep::Change:
             marksTest.settled = state.builds > marksTest.buildsBefore ? marksTest.settled + 1 : 0;
             if (marksTest.settled >= 2)
             {
                 marksChanged();
-            }
-            break;
-        case MarksStep::Look:
-            if (marksTest.frames >= 2)
-            {
-                marksLooked();
             }
             break;
         case MarksStep::Off:
@@ -6984,8 +6767,7 @@ void init()
         Con_Printf("vr_grass_bend_verify: the next %d frames' bend map splats checked\n", za::max(frames, 1));
         bendmap::verify(frames);
     });
-    Cmd_AddCommand("vr_grass_mark", mark_f);            // vr_grass_mark <texture> <auto|grass|grout|never> [band b] ...
-    Cmd_AddCommand("vr_grass_mark_reset", markReset_f); // the aimed texture back to Auto
+    Cmd_AddCommand("vr_grass_mark", mark_f); // vr_grass_mark <texture> <auto|grass|grout|never> [band b] ...
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again
     Cmd_AddCommand("vr_grass_marks_test", marksTest_f);     // vr_grass_marks_test [verify]
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
@@ -7003,7 +6785,6 @@ void prepare()
 {
     init();
     reloadMarks(); // (a map's start: quakevr/grass_textures.txt read again, edited by hand or from another game)
-    state.aim.valid = false;
     if (vr_grass.value == 0.f)
     {
         releaseGpuBuffers();
@@ -7519,7 +7300,6 @@ void draw()
         return;
     }
 
-    aimPick(); // (Debug > Grass > Texture Marks: a mark changed rebuilds below, this frame)
     const float wantedDensity = za::clamp(vr_grass_density.value, 0.2f, 2.5f);
     if (state.builtModel != cl.worldmodel || state.builtWorldGen != worldGeneration() ||
         za::fabs(state.builtDensity - wantedDensity) > 0.01f || !sameShape(state.builtShape, buildShape()))
@@ -7710,48 +7490,10 @@ void draw()
     state.lastDrawMs         = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-void aimFrame()
+const char* statusLine(const char* texture, const int line)
 {
-    aimPick();
-}
-
-const char* aimedTexture()
-{
-    state.aim.wanted = true;
-    return state.aim.valid ? state.aim.name : nullptr;
-}
-
-void setAimTestRay(const bool on, const glm::vec3& from, const glm::vec3& dir)
-{
-    state.aim.testRay  = on;
-    state.aim.wanted   = true;
-    state.aim.testFrom = from;
-    state.aim.testDir  = dir;
-}
-
-const char* marksPageLine(const int line)
-{
-    AimTarget& a = state.aim;
-    a.wanted     = true;
+    const TextureKind* k = kindNamed(texture);
     if (line == 0)
-    {
-        if (!a.valid)
-        {
-            return vrActive() ? "Close the menu, point your hand at a floor or wall, reopen."
-                              : "Close the menu, aim the crosshair at a floor or wall, reopen.";
-        }
-        return va("Texture: %s%s",
-                  a.name,
-                  vr_grass.value == 0.f ? " (grass off)"
-                  : a.up < 0.7f         ? " (a wall: no grass)"
-                                        : "");
-    }
-    if (!a.valid)
-    {
-        return "";
-    }
-    const TextureKind* k = kindNamed(a.name);
-    if (line == 1)
     {
         if (!k)
         {
@@ -7780,24 +7522,50 @@ const char* marksPageLine(const int line)
         }
         return va("Now: %s (Auto, %s)", kind, why);
     }
-    if (line == 2)
+    if (!k || !k->mask.valid)
     {
-        if (!k || !k->mask.valid)
-        {
-            return va("%u blades. No mask.", bladesNamed(a.name));
-        }
-        return va("%u blades. Mask (%s): grid %.2f, %.1f%% lines",
-                  bladesNamed(a.name),
-                  k->mask.relief ? "relief" : "pixels",
-                  k->mask.score,
-                  k->mask.share * 100.f);
+        return va("%u blades. No mask.", bladesNamed(texture));
     }
-    return va("File: %s, %d marks%s", marksName(), markCount(), a.saved ? "" : " (NOT written)");
+    return va("%u blades. Mask (%s): grid %.2f, %.1f%% lines",
+              bladesNamed(texture),
+              k->mask.relief ? "relief" : "pixels",
+              k->mask.score,
+              k->mask.share * 100.f);
 }
 
 bool ready()
 {
     return vr_grass.value != 0.f && cl.worldmodel && state.builtModel == cl.worldmodel && state.liveBlades > 0;
+}
+
+void keepBlades(const bool keep)
+{
+    state.keepCpuCopy = keep;
+}
+
+int builds()
+{
+    return state.builds;
+}
+
+int bladeColour(const char* texture, glm::vec3& mean)
+{
+    glm::dvec3 sum{0.0};
+    int        n = 0;
+    for (za::SizeT i = 0; i < state.cpuInstances.size() && i < state.cpuSurfaces.size(); ++i)
+    {
+        const int        s  = state.cpuSurfaces[i];
+        const texture_t* tx = s >= 0 && s < cl.worldmodel->numsurfaces
+                                  ? surfaceTexture(cl.worldmodel, &cl.worldmodel->surfaces[s])
+                                  : nullptr;
+        if (tx && !q_strcasecmp(tx->name, texture))
+        {
+            sum += glm::dvec3{state.cpuInstances[i].floorSeed};
+            ++n;
+        }
+    }
+    mean = n ? glm::vec3{sum / static_cast<double>(n)} : glm::vec3{0.f};
+    return n;
 }
 
 bool landSample(glm::vec3& out)

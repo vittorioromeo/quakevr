@@ -153,6 +153,9 @@ void TexMgr_FreeTexture (gltexture_t *kill);
 void TexMgr_FreeTextures (unsigned int flags, unsigned int mask);
 void TexMgr_FreeTexturesForOwner (qmodel_t *owner);
 void TexMgr_NewGame (void);
+int TexMgr_SetTweakScope (int id); // QVR (textweaks; vr/iw/gl_texmgr_tweaks.c): the textures made from now on are map texture `id`'s (0: none's); the last
+int TexMgr_TweakOf (const gltexture_t *glt); // QVR (textweaks): ... whose one is
+void TexMgr_RebakeTweak (int id, qboolean colours, qboolean relief); // QVR (textweaks): ... uploaded again with its look, in place
 void TexMgr_Init (void);
 void TexMgr_ReadbackTest (int *passed, int *failed, int *skipped); // QVR: vr_gles_readback_test's part
 void TexMgr_DeleteTextureObjects (void);

@@ -103,9 +103,9 @@ vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Com
 vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
 vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
 vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_flat_reload|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
+vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
 vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
-|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
+vr_menu_bullettime|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
 vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
 vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options > Weapons and Bullet Time > Screen Tap
 vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
@@ -177,6 +177,8 @@ vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Pl
 vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
 vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
 vr_body_motion|0|Options - Player Appearance|Body Motion|Options > Player Appearance > Body Motion
+vr_body_motion_vr|0|Options - Player Appearance|Body Lean and Sway in VR|Options > Player Appearance > Body Lean and Sway in VR
+vr_body_holster_sway|0|Options - Player Appearance|Holsters and Pouches Follow the Sway|Options > Player Appearance > Holsters and Pouches Follow the Sway
 vr_ghost_hands|0|Options - Player Appearance|Ghost Hands|Options > Player Appearance > Ghost Hands
 vr_ghost_hands_which|0|Options - Player Appearance|Ghost Which Hands|Options > Player Appearance > Ghost Which Hands
 vr_ghost_hands_alpha|0|Options - Player Appearance|Ghost Opacity|Options > Player Appearance > Ghost Opacity
@@ -190,8 +192,8 @@ vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Opti
 vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
 |0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
-vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
-vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_hud_mode|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
+vr_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
@@ -246,8 +248,8 @@ vr_death_menu_delay|0|Saves and Autosaves|Death Menu After|Options > Saves and A
 sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respawn
 |0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
 @page|0|Options - Display and Graphics||Options > Display and Graphics
-gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
-contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
+vr_gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
+vr_contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
 vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
 host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
@@ -262,14 +264,14 @@ v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
 r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
-vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
+vr_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
 vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
 vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
 vr_dynres_min|0|Options - Display and Graphics|Dynamic Lowest Scale|Options > Display and Graphics > Dynamic Lowest Scale
 vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Options > Display and Graphics > Dynamic Lowest in Fights
 vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
-vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
-vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
+vr_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
+vr_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
 vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
 vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
@@ -278,11 +280,11 @@ vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display a
 vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
 vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
 vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
-vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
+vr_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
 vr_taa_sharpen|0|Options - Display and Graphics|TAA Sharpening|Options > Display and Graphics > TAA Sharpening
 gl_texture_anisotropy|0|Options - Display and Graphics|Anisotropic Filtering|Options > Display and Graphics > Anisotropic Filtering
-vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
-vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
+vr_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
+vr_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
 vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display and Graphics > Bump Mapping
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
@@ -719,6 +721,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Debug|Calibration Figure: Floor|Advanced Settings > Debug > Calibration Figure: Floor
 |2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
+|2|Debug|Texture Tweaks (Flat Screen)|Advanced Settings > Debug > Texture Tweaks (Flat Screen)
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
 vr_bodycal_seated|0|Seated Play|Position|Options > Height and Hand Calibration > Seated Play > Position
@@ -6335,6 +6338,7 @@ vr_grass_sound_max|2|Tunables|At Once|Advanced Settings > Debug > Tunables > At 
 vr_grass_sound_hand_vol|2|Tunables|Hands: Volume|Advanced Settings > Debug > Tunables > Hands: Volume
 vr_grass_sound_hand_speed|2|Tunables|Hands: Slowest|Advanced Settings > Debug > Tunables > Hands: Slowest
 vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > Tunables > Hands: Stride
+vr_grass_sound_slow_time|2|Tunables|Pace Time|Advanced Settings > Debug > Tunables > Pace Time
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
@@ -6478,6 +6482,10 @@ vr_moss_burn_blast|2|Tunables|Burn: Explosion Reach|Advanced Settings > Debug > 
 vr_moss_burn_flame|2|Tunables|Burn: Flame Reach|Advanced Settings > Debug > Tunables > Burn: Flame Reach
 vr_moss_budget|2|Tunables|Streaming Budget|Advanced Settings > Debug > Tunables > Streaming Budget
 vr_moss_chunk_max|2|Tunables|Most a Chunk|Advanced Settings > Debug > Tunables > Most a Chunk
+vr_burnfx_sound|2|Tunables|Fire Volume|Advanced Settings > Debug > Tunables > Fire Volume
+vr_burnfx_full|2|Tunables|Full Fire|Advanced Settings > Debug > Tunables > Full Fire
+vr_burnfx_smoke|2|Tunables|Smoke|Advanced Settings > Debug > Tunables > Smoke
+vr_burnfx_embers|2|Tunables|Embers|Advanced Settings > Debug > Tunables > Embers
 vr_spectator_third_probe|2|Tunables|Third Person: Wall Clearance|Advanced Settings > Debug > Tunables > Third Person: Wall Clearance
 vr_spectator_third_ease_out|2|Tunables|Third Person: Ease Out|Advanced Settings > Debug > Tunables > Third Person: Ease Out
 vr_spectator_third_pitch_follow|2|Tunables|Third Person: Pitch Follow|Advanced Settings > Debug > Tunables > Third Person: Pitch Follow
@@ -6781,6 +6789,8 @@ vr_debug_hand_offset|2|Debug - Views|Log Hand Offsets|Advanced Settings > Debug 
 |2|Debug - Views|Wall Torch Flame Trace|Advanced Settings > Debug > Views > Wall Torch Flame Trace
 |2|Debug - Views|Cell Cord Info|Advanced Settings > Debug > Views > Cell Cord Info
 |2|Debug - Views|Weapon Settings Inheritance|Advanced Settings > Debug > Views > Weapon Settings Inheritance
+|2|Debug - Views|Weapon Settings Check|Advanced Settings > Debug > Views > Weapon Settings Check
+|2|Debug - Views|Weapon Settings Edit Test|Advanced Settings > Debug > Views > Weapon Settings Edit Test
 |2|Debug - Views|Held Object Slots|Advanced Settings > Debug > Views > Held Object Slots
 |2|Debug - Views|Monster Values|Advanced Settings > Debug > Views > Monster Values
 |2|Debug - Views|Monster Group Values|Advanced Settings > Debug > Views > Monster Group Values
@@ -6798,7 +6808,10 @@ vr_parallax_debug|2|Debug - Views|Show Parallax Depth|Advanced Settings > Debug 
 r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views > Show Entity Boxes
 |2|Debug - Views|Reset This Page|Advanced Settings > Debug > Views > Reset This Page
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
+vr_grass_grout_show|2|Debug - Grass|Grout Mask|Advanced Settings > Debug > Grass > Grout Mask
+|2|Debug - Grass|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Test Texture Marks (start)
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
+|2|Debug - Grass|Grass: Print Bend Under Feet|Advanced Settings > Debug > Grass > Grass: Print Bend Under Feet
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
 |2|Debug - Grass|Grass: Print Hands|Advanced Settings > Debug > Grass > Grass: Print Hands
@@ -6825,6 +6838,7 @@ vr_grass_sound_debug|2|Debug - Grass|Grass: Print Sound Events|Advanced Settings
 |2|Debug - Grass|Grass: Lift Trace (Jump)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Jump)
 |2|Debug - Grass|Grass: Lift Trace (Crate)|Advanced Settings > Debug > Grass > Grass: Lift Trace (Crate)
 |2|Debug - Grass|Grass: Walk-Away Trace|Advanced Settings > Debug > Grass > Grass: Walk-Away Trace
+|2|Debug - Grass|Grass: Bodies Test|Advanced Settings > Debug > Grass > Grass: Bodies Test
 |2|Debug - Grass|Grass: Slide Test|Advanced Settings > Debug > Grass > Grass: Slide Test
 |2|Debug - Grass|Grass: Watch a Player's Slide|Advanced Settings > Debug > Grass > Grass: Watch a Player's Slide
 |2|Debug - Grass|Grass: GPU Probe|Advanced Settings > Debug > Grass > Grass: GPU Probe
@@ -7188,6 +7202,9 @@ vr_flat_prl_hold|2|Debug - Reports|Procedural Reload: Hold Real Reload at Key|Ad
 vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced Settings > Debug > Reports > Procedural Reload: Print Hand Path
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
+|2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
+|2|Debug - Reports|Texture Tweaks: Bake Test|Advanced Settings > Debug > Reports > Texture Tweaks: Bake Test
+|2|Debug - Reports|Texture Tweaks: Reach Test|Advanced Settings > Debug > Reports > Texture Tweaks: Reach Test
 |2|Debug - Reports|Death Studio|Advanced Settings > Debug > Reports > Death Studio
 |2|Debug - Reports|Reload Studio|Advanced Settings > Debug > Reports > Reload Studio
 vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
@@ -7373,6 +7390,7 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Splitscreen: Join Screen|Advanced Settings > Debug > Reports > Splitscreen: Join Screen
 vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Settings > Debug > Reports > Local Co-op: Flat-Screen Player
 |2|Debug - Reports|Local Co-op: Mixed Seats Test|Advanced Settings > Debug > Reports > Local Co-op: Mixed Seats Test
+|2|Debug - Reports|Local Co-op: Gestures Test|Advanced Settings > Debug > Reports > Local Co-op: Gestures Test
 |2|Debug - Reports|Splitscreen: Join a Seat (Pad 1)|Advanced Settings > Debug > Reports > Splitscreen: Join a Seat (Pad 1)
 |2|Debug - Reports|Splitscreen: Fill to 3 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 3 Players (Pretend Pads)
 |2|Debug - Reports|Splitscreen: Fill to 4 Players (Pretend Pads)|Advanced Settings > Debug > Reports > Splitscreen: Fill to 4 Players (Pretend Pads)
@@ -7915,6 +7933,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Body Lean and Stride Test|Advanced Settings > Debug > Tests > Body Lean and Stride Test
+|2|Debug - Tests|Body on Stairs Test|Advanced Settings > Debug > Tests > Body on Stairs Test
 |2|Debug - Tests|Legs Walk and Run Test|Advanced Settings > Debug > Tests > Legs Walk and Run Test
 |2|Debug - Tests|Legs Every Way Test|Advanced Settings > Debug > Tests > Legs Every Way Test
 |2|Debug - Tests|Legs Stopping Test|Advanced Settings > Debug > Tests > Legs Stopping Test
@@ -8352,7 +8371,12 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
 @page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
-|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
+|2|Pose Line-up|Grunt|Advanced Settings > Debug > Pose Line-up > Grunt
+|2|Pose Line-up|Enforcer|Advanced Settings > Debug > Pose Line-up > Enforcer
+|2|Pose Line-up|Knight|Advanced Settings > Debug > Pose Line-up > Knight
+|2|Pose Line-up|Death Knight|Advanced Settings > Debug > Pose Line-up > Death Knight
+|2|Pose Line-up|Death Guard|Advanced Settings > Debug > Pose Line-up > Death Guard
+|2|Pose Line-up|Crossbow Knight|Advanced Settings > Debug > Pose Line-up > Crossbow Knight
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button
@@ -11916,24 +11940,6 @@ vr_explosion_debris_light_radius|1|Explosion Debris|Glow Light Radius|Advanced S
 |2|Spawn Pickup Weapons|AD Death Guard's Sword|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Death Guard's Sword
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Hammer|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Hammer
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Mace|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Mace
-@page|2|Grass - Texture Marks||Advanced Settings > Debug > Grass > Texture Marks
-vr_grass_mark_kind|2|Grass - Texture Marks|Kind|Advanced Settings > Debug > Grass > Texture Marks > Kind
-vr_grass_mark_band|2|Grass - Texture Marks|Relief Band|Advanced Settings > Debug > Grass > Texture Marks > Relief Band
-vr_grass_mark_low|2|Grass - Texture Marks|Relief Band Floor (Grass)|Advanced Settings > Debug > Grass > Texture Marks > Relief Band Floor (Grass)
-vr_grass_mark_density|2|Grass - Texture Marks|Density|Advanced Settings > Debug > Grass > Texture Marks > Density
-vr_grass_mark_height|2|Grass - Texture Marks|Height|Advanced Settings > Debug > Grass > Texture Marks > Height
-vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug > Grass > Texture Marks > Grout Mask
-|2|Grass - Texture Marks|Back to Auto|Advanced Settings > Debug > Grass > Texture Marks > Back to Auto
-|2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
-|2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
-vr_geomod_tex_material|2|Grass - Texture Marks|Material|Advanced Settings > Debug > Grass > Texture Marks > Material
-vr_geomod_tex_size|2|Grass - Texture Marks|Crater Size|Advanced Settings > Debug > Grass > Texture Marks > Crater Size
-vr_geomod_tex_resist|2|Grass - Texture Marks|Resistance|Advanced Settings > Debug > Grass > Texture Marks > Resistance
-vr_geomod_tex_debris|2|Grass - Texture Marks|Rubble|Advanced Settings > Debug > Grass > Texture Marks > Rubble
-vr_geomod_tex_weight|2|Grass - Texture Marks|Door Weight|Advanced Settings > Debug > Grass > Texture Marks > Door Weight
-|2|Grass - Texture Marks|Destruction Back to Its Material's|Advanced Settings > Debug > Grass > Texture Marks > Destruction Back to Its Material's
-|2|Grass - Texture Marks|Reload the Destruction File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Destruction File
-|2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Ambient - Light Shafts||Advanced Settings > Debug > Ambient > Light Shafts
 |2|Ambient - Light Shafts|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sun Shaft
 |2|Ambient - Light Shafts|Go to a Torch|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Torch
@@ -11977,8 +11983,12 @@ vr_moss_show|2|Ambient - Moss|Moss: Tint by Kind|Advanced Settings > Debug > Amb
 |2|Ambient - Moss|Mark Aimed Texture: Never|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Never
 |2|Ambient - Moss|Mark Aimed Texture: Auto|Advanced Settings > Debug > Ambient > Moss > Mark Aimed Texture: Auto
 |2|Ambient - Moss|Reload the Marks File|Advanced Settings > Debug > Ambient > Moss > Reload the Marks File
+|2|Ambient - Moss|Moss: Near You|Advanced Settings > Debug > Ambient > Moss > Moss: Near You
 |2|Ambient - Moss|Moss: Burn Here|Advanced Settings > Debug > Ambient > Moss > Moss: Burn Here
 |2|Ambient - Moss|Moss: Bench|Advanced Settings > Debug > Ambient > Moss > Moss: Bench
+|2|Ambient - Moss|Burning Growth: Info|Advanced Settings > Debug > Ambient > Moss > Burning Growth: Info
+|2|Ambient - Moss|Burning Growth: Scene|Advanced Settings > Debug > Ambient > Moss > Burning Growth: Scene
+|2|Ambient - Moss|Burning Growth Test|Advanced Settings > Debug > Ambient > Moss > Burning Growth Test
 |2|Ambient - Moss|Moss Test|Advanced Settings > Debug > Ambient > Moss > Moss Test
 |2|Ambient - Moss|Saved Marks: Info|Advanced Settings > Debug > Ambient > Moss > Saved Marks: Info
 |2|Ambient - Moss|Saved Marks Test|Advanced Settings > Debug > Ambient > Moss > Saved Marks Test
