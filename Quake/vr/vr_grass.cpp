@@ -7341,6 +7341,12 @@ float bladeLean(const glm::vec3& root)
     return bladeAngleAt(root, 16.f);
 }
 
+glm::vec3 bendCentre()
+{
+    const GrassUbo& u = state.ubo;
+    return glm::vec3{(glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x, 0.f};
+}
+
 void bendInfoAt(const char* who, const glm::vec3& at)
 {
     bendInfoLines(who, at);
