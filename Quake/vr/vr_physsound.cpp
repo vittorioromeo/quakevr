@@ -46,6 +46,11 @@
 #include "cvars/vr_cvars_stealth.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_debris.hpp"
+#include "vr_blastkinds.hpp"
+#include "vr_geomoddoors.hpp"
+#include "q_sound.h"
+#include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "vr_mem.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
@@ -126,6 +131,10 @@ constexpr Set impactSets[materialCount][3] = {
     {{{"vr/squish_s1.wav", "vr/squish_s2.wav", "vr/squish_s3.wav", "vr/squish_s4.wav"}, 4},
      {{"vr/phys/flesh_m1.wav", "vr/squish1.wav", "vr/phys/flesh_m2.wav", "vr/squish2.wav", "zombie/z_miss.wav"}, 5},
      {{"vr/phys/flesh_h1.wav", "vr/squish3.wav", "vr/phys/flesh_h2.wav", "vr/squish4.wav", "zombie/z_miss.wav"}, 5}},
+    // Dirt (yardmaps): a clod of earth lands as the soft things do
+    {{{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
+     {{"vr/phys/soft_m1.wav", "vr/phys/soft_m2.wav", "vr/phys/soft_m3.wav", "vr/phys/soft_m4.wav"}, 4},
+     {{"vr/phys/soft_h1.wav", "vr/phys/soft_h2.wav", "vr/phys/soft_h3.wav", "vr/phys/soft_h4.wav"}, 4}},
 };
 constexpr Set scrapeSets[materialCount] = {
     {{}, 0},
@@ -135,6 +144,7 @@ constexpr Set scrapeSets[materialCount] = {
     {{"vr/phys/scrape_stone1.wav", "vr/phys/scrape_stone2.wav", "vr/phys/scrape_stone3.wav", "vr/phys/scrape_stone4.wav"}, 4},
     {{"vr/phys/scrape_soft1.wav", "vr/phys/scrape_soft2.wav", "vr/phys/scrape_soft3.wav", "vr/phys/scrape_soft4.wav"}, 4},
     {{"vr/phys/scrape_soft1.wav", "vr/phys/scrape_soft2.wav", "vr/phys/scrape_soft3.wav", "vr/phys/scrape_soft4.wav"}, 4},
+    {{"vr/phys/scrape_soft1.wav", "vr/phys/scrape_soft2.wav", "vr/phys/scrape_soft3.wav", "vr/phys/scrape_soft4.wav"}, 4}, // Dirt
 };
 enum class GrabKind : int { Wood, Metal, Stone, Count };
 constexpr Set grabSets[static_cast<int>(GrabKind::Count)] = {
@@ -156,7 +166,7 @@ constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
 // clang-format on
 
 // How loud each material's recordings play (their loudness is matched by weight in make_physics_sounds.py).
-constexpr float materialGain[materialCount] = {0.f, 1.f, 0.85f, 1.f, 1.f, 0.9f, 0.9f};
+constexpr float materialGain[materialCount] = {0.f, 1.f, 0.85f, 1.f, 1.f, 0.9f, 0.9f, 0.9f};
 
 // A set's recordings' precache indices (this server's; 0: not precached) and the one played last.
 struct Indices
@@ -222,6 +232,14 @@ struct PhyssoundState
     int               played{0}, skipped{0}; // the frame's impacts (vr_debug_physsound 2)
 };
 PhyssoundState state;
+
+// The client's own impacts (localImpact): each recording's sound (null: not found yet), and whose turn it is.
+struct LocalSounds
+{
+    sfx_t* impacts[materialCount][3][5]{};
+    int    turn{0};
+};
+LocalSounds localSounds; // seat-shared: the recordings are the one sound system's, whichever seat hears them
 
 // The frame's buffers (the main thread).
 struct PhysSoundScratch
@@ -494,11 +512,103 @@ const msurface_t* surfaceOnSegment(const qmodel_t* m, const glm::vec3& start, co
     return surfaceAlong(m, m->nodes + m->hulls[0].firstclipnode, start, end, 0);
 }
 
+Material materialOfTexture(const char* texture)
+{
+    switch (blastcarve::materialOf(texture))
+    {
+        case blastcarve::Material::Wood:
+            return Material::Wood;
+        case blastcarve::Material::Metal:
+            return Material::Metal;
+        case blastcarve::Material::Brick:
+            return Material::Brick;
+        case blastcarve::Material::Dirt:
+            return Material::Dirt;
+        case blastcarve::Material::Stone:
+        case blastcarve::Material::Rock:
+            return Material::Stone;
+        case blastcarve::Material::Unknown:
+        case blastcarve::Material::Count:
+            break;
+    }
+    switch (debris::materialOf(texture))
+    {
+        case debris::Material::Wood:
+            return Material::Wood;
+        case debris::Material::Metal:
+            return Material::Metal;
+        case debris::Material::Brick:
+            return Material::Brick;
+        case debris::Material::Natural:
+            return Material::Dirt;
+        default:
+            return Material::Stone;
+    }
+}
+
+const char* breakSound(Material material, const glm::vec3& at, float volume)
+{
+    const int m = static_cast<int>(material);
+    volume *= master() * materialGain[m];
+    if (material == Material::None || volume <= 0.f || !sv.active)
+    {
+        return "";
+    }
+    const char* name = "";
+    return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitter()) ? name : "";
+}
+
+void localPrecache()
+{
+    for (int m = 0; m < materialCount; m++)
+    {
+        for (int w = 0; w < 3; w++)
+        {
+            for (int i = 0; i < impactSets[m][w].count; i++)
+            {
+                localSounds.impacts[m][w][i] = S_PrecacheSound(impactSets[m][w].files[i]);
+            }
+        }
+    }
+}
+
+void localImpact(Material material, int weight, const glm::vec3& at, float volume, float pitch)
+{
+    const int  m   = static_cast<int>(material);
+    const int  w   = za::clamp(weight, 0, 2);
+    const Set& set = impactSets[m][w];
+    volume *= master() * materialGain[m];
+    if (set.count <= 0 || volume <= 0.f)
+    {
+        return;
+    }
+    const int k   = localSounds.turn++ % set.count;
+    sfx_t*&   sfx = localSounds.impacts[m][w][k];
+    if (!sfx)
+    {
+        sfx = S_PrecacheSound(set.files[k]); // (no localPrecache yet: a client that joined in the middle of a map)
+    }
+    if (sfx)
+    {
+        vec3_t org{at.x, at.y, at.z};
+        S_StartSoundPitch(0, 0, sfx, org, za::min(volume, 1.f), 1.5f, pitch);
+    }
+}
+
 Material materialOf(edict_t* ent, const qmodel_t* model)
 {
     if (!model)
     {
         return Material::None;
+    }
+    // A door blown off its hinges and its pieces (vr_geomoddoors.hpp) sound as what the door is made of. (yardmaps, his
+    // note vrdestruct_2026-12-12_20-58-26: a wooden door's "debris colliding is very kind of like glass": the pieces,
+    // alias models of no kind known here, fell through to the pickups' metal and played its light knocks; a whole
+    // door's body, a brush model, was a crate's wood whatever it was made of.)
+    char doorTexture[16];
+    if (geomoddoors::bodyTexture(ent, doorTexture))
+    {
+        return materialOfTexture(doorTexture);
     }
     const auto& info = modelmeta::get(model);
     if (model->type == mod_brush)
@@ -586,6 +696,8 @@ const char* materialName(Material m)
             return "soft";
         case Material::Flesh:
             return "flesh";
+        case Material::Dirt:
+            return "dirt";
         default:
             return "none";
     }

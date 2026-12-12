@@ -3120,6 +3120,12 @@ void VR_SysPrefsTest_Frame (); // (vr_sysprefs_test.cpp: 86's frames; C++ only, 
 void VR_HoldPointTest_Frame ();
 void VR_MpWpnHandsTest_Start (); // (vr_mpwpnhands_test.cpp: vr_systems_test 47)
 void VR_MpWpnHandsTest_Frame ();
+// (vr_spawnplace.cpp, spawnspread: a player arriving where another stands; C++ only, no table lines)
+float VR_SpawnPlace_Taken (game::Ent, glm::vec3, float); // a living player's box within the gap of the player's box there
+float VR_SpawnPlace_Beside (game::Ent, game::Ent); // a free place beside the spot, in vr_dm_beside_at
+game::Ent VR_SpawnPlace_Arrive (game::Ent, game::Ent); // the spot, or the marker of the free place beside it
+void VR_SpawnPlace_Tdeath (game::Ent); // the arrival's teledeath (not deathmatch: it spares players)
+float VR_SpawnPlace_Spares (game::Ent, game::Ent); // tdeath_touch: this teledeath spares this entity
 } // namespace qc
 namespace qct
 {
