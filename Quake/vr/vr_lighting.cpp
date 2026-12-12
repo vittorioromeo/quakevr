@@ -452,7 +452,7 @@ void collectWorld(const mnode_t* node, const glm::vec3& p, float radius)
 
 struct BrushCaster
 {
-    entity_t* e;
+    entity_t* e;            // (null: a carved world's group, in the world's own place: collectGroups)
     za::SizeT first, count; // in `indices`
 };
 za::Vector<BrushCaster> brushCasters;
@@ -608,6 +608,48 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
             brushCasters.pushBack({e, first, indices.size() - first});
         }
     }
+}
+
+// darksquare: the carved world's pieces near a map light (their groups' models, straight from the registry: an entity
+// may be out of the player's sight and not sent), for the light's cached world depth: the world there is drawn with the
+// boxes discarded, so without them the light shone through what is left of every wall a carve touched. Their stamp:
+// changes when what they draw does.
+void collectGroups(const glm::vec3& light, float radius)
+{
+    brushCasters.clear();
+    brushes::forEachGroupModel([&](qmodel_t* model)
+    {
+        if (!boxNear(geom::vec(model->mins), geom::vec(model->maxs), light, radius))
+        {
+            return;
+        }
+        const za::SizeT   first = indices.size();
+        const msurface_t* s     = model->surfaces + model->firstmodelsurface;
+        for (int k = 0; k < model->nummodelsurfaces; k++, s++)
+        {
+            if (boxNear(geom::vec(s->mins), geom::vec(s->maxs), light, radius))
+            {
+                addSurface(s);
+            }
+        }
+        if (indices.size() > first)
+        {
+            brushCasters.pushBack({nullptr, first, indices.size() - first});
+        }
+    });
+}
+
+[[nodiscard]] za::U32 groupsStamp(const glm::vec3& light, float radius)
+{
+    za::U32 stamp = 0;
+    brushes::forEachGroupModel([&](const qmodel_t* model)
+    {
+        if (boxNear(geom::vec(model->mins), geom::vec(model->maxs), light, radius))
+        {
+            stamp = stamp * 16777619u + brushes::groupDrawSerial(model);
+        }
+    });
+    return stamp;
 }
 
 // Models near the light: monsters, items, and (vr_shadow_self) the player's own body and hands: for map lights, and
@@ -1076,6 +1118,11 @@ void renderLight(DepthTarget&      target,
     {
         for (const BrushCaster& b : brushCasters)
         {
+            if (!b.e)
+            {
+                brushModels.pushBack(glm::mat4{1.f});
+                continue;
+            }
             float m[16];
             // As R_DrawBrushModels draws it: pitch inverted, then the networked scale and
             // offset (ammo and health boxes are drawn at a quarter of their size).
@@ -1472,6 +1519,7 @@ struct MapSlot
     int       light = -1; // index in modellight::mapLights()
     MapShade  shade[seat::maxSeats];
     bool      cached     = false; // world depth rendered in staticAtlas
+    za::U32   groups     = 0;     // ... with the carved world's pieces as they were (groupsStamp)
     bool      hasCasters = false;
     unsigned  faceMask   = 0x3fu; // the faces its moving casters were drawn in this frame (bit 0 +x .. bit 5 -z)
     glm::vec2 staticOrigin{0.f};
@@ -2709,14 +2757,22 @@ extern "C" void VR_RenderShadowMaps(void)
             }
             cells::noteRebuilt(slotsCarveCells, redrawn);
         }
-        // Map lights' world depth, once per light (the world does not move).
+        // Map lights' world depth, once per light (the world does not move), and again when a carved world's pieces
+        // near it did (darksquare).
         for (MapSlot& s : mapSlots)
         {
-            if (s.light < 0 || s.cached || s.light >= static_cast<int>(lights.size()))
+            if (s.light < 0 || s.light >= static_cast<int>(lights.size()))
             {
                 continue;
             }
-            const auto& l = lights[s.light];
+            const auto&   l      = lights[s.light];
+            const za::U32 groups = groupsStamp(l.pos, l.value / l.scale);
+            if (s.cached && s.groups == groups)
+            {
+                continue;
+            }
+            holesRedraws += s.cached ? 1 : 0;
+            s.groups = groups;
             GL_BindFramebufferFunc(GL_FRAMEBUFFER, staticAtlas.fbo);
             glScissor(static_cast<int>(s.staticOrigin.x),
                       static_cast<int>(s.staticOrigin.y),
@@ -2727,6 +2783,8 @@ extern "C" void VR_RenderShadowMaps(void)
             glClear(GL_DEPTH_BUFFER_BIT);
             indices.clear();
             collectWorld(cl.worldmodel->nodes, l.pos, l.value / l.scale);
+            const za::SizeT worldCount = indices.size();
+            collectGroups(l.pos, l.value / l.scale);
             // All six faces: the cache must not depend on where the viewer looks.
             mplane_t saved[4];
             ZA_MEMCPY(saved, frustum, sizeof(saved));
@@ -2741,8 +2799,8 @@ extern "C" void VR_RenderShadowMaps(void)
                         views,
                         cubeViews(s.staticOrigin, mapSlotSize, views),
                         mapSlotSize,
-                        indices.size(),
-                        false,
+                        worldCount,
+                        !brushCasters.empty(),
                         false);
             ZA_MEMCPY(frustum, saved, sizeof(saved));
             s.cached = true;

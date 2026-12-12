@@ -236,6 +236,7 @@ struct Group
     bool                   cmdDirty{false};
     int                    cmdFirst{-1}; // its run of the groups' commands (-1: none)
     int                    cmdCount{0};
+    za::U32                drawSerial{0}; // darksquare: changes each time they are written (groupDrawSerial)
     // geomoddraw: its parts' boxes as a tree (partNodes[0] the root; a leaf's parts partOrder[first, first + count)),
     // so a trace meets the parts its way only (clipBox), not each of a crater's hundreds
     struct PartNode
@@ -286,6 +287,7 @@ struct Registry
     za::Vector<UndoStep>             undo;           // oldest first, up to undoDepth
     bool                             undoing{false}; // (an undo's own edits not recorded)
     za::U32                          revisions{0};   // the models made (each its own revision)
+    za::U32                          groupDraws{0};  // the groups' commands written (each its group's drawSerial)
     bool sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
     bool uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
     int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
@@ -1141,6 +1143,7 @@ void writeGroupCommands(Group& g)
         return;
     }
     freeRun(g);
+    g.drawSerial = ++registry.groupDraws;
     if (n > 0)
     {
         R_RuntimeGroupCommands(first, cmds.data(), n);
@@ -2619,10 +2622,51 @@ void groups_f()
     }
 }
 
-// vr_brush_light <id>: its faces' lightmaps (luxels, their spacing, styles) and their first style's light (the least,
-// the mean and the most of a luxel's brightness, lightmap units: 128 full), flat or baked.
+// vr_brush_light check: compareWorld's counts over the carved world; <id>: its faces' lightmaps (luxels, their spacing,
+// styles) and their first style's light (the least, the mean and the most of a luxel's brightness, lightmap units: 128 full), flat or baked.
 void light_f()
 {
+    // darksquare: vr_brush_light check -- every carved world piece's faces on the world's own surfaces, lit as those are?
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "check"))
+    {
+        brushlight::sync();
+        brushlight::WorldDiff        d;
+        za::Vector<brushlight::Face> faces;
+        int                          pieces = 0;
+        forEachLive([&](Entry& e)
+        {
+            if (!geomod::isWorldPiece(e.brush.group) || !e.built || !e.lightReady ||
+                e.texels.light.size() != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight))
+            {
+                return;
+            }
+            pieces++;
+            litFaces(e, faces);
+            for (za::SizeT k = 0; k < faces.size() && k < e.maps.size(); k++)
+            {
+                brushlight::compareWorld(faces[k], e.maps[k], e.texels.light.data(), d);
+            }
+        });
+        Con_Printf(
+            "brush light check: %d pieces, %d faces on the world's surfaces, %d points, %d differ, %d visibly, worst "
+            "%.0f at %.0f %.0f %.0f (has %.0f %.0f %.0f, the world %.0f %.0f %.0f)\n",
+            pieces,
+            d.faces,
+            d.points,
+            d.differ,
+            d.visible,
+            d.worst,
+            d.at.x,
+            d.at.y,
+            d.at.z,
+            d.has.x,
+            d.has.y,
+            d.has.z,
+            d.want.x,
+            d.want.y,
+            d.want.z);
+        return;
+    }
     const int id = idArg(1);
     if (!id)
     {
@@ -4765,6 +4809,12 @@ void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f)
             f(g->model);
         }
     }
+}
+
+za::U32 groupDrawSerial(const qmodel_t* model)
+{
+    const Group* g = groupOf(model);
+    return g ? g->drawSerial : 0u;
 }
 
 bool inGroup(int id)
