@@ -1,0 +1,72 @@
+S3_1_B_sound.log:12-12 07:23:36.382   the worst: a mix 4.867 ms, a join's wait 2.267 ms; a mix's wait in the pool's queue 0.231 ms each, at most 8.956
+S3_1_B_sound.log:12-12 07:23:36.382 QR T vrstart_rocket 
+S3_1_B_sound.log:12-12 07:23:42.843   the worst: a mix 9.786 ms, a join's wait 0.728 ms; a mix's wait in the pool's queue 0.543 ms each, at most 6.284
+S3_1_B_sound.log:12-12 07:23:44.104   the worst: a mix 9.786 ms, a join's wait 0.728 ms; a mix's wait in the pool's queue 0.454 ms each, at most 6.284
+S3_1_B_sound.log:12-12 07:23:44.104 QR T vrstart_rocket2 
+S3_1_B_sound.log:12-12 07:23:44.178   the worst: a mix 4.836 ms, a join's wait 0.002 ms; a mix's wait in the pool's queue 0.025 ms each, at most 0.031
+S3_1_B_sound.log:12-12 07:23:48.662   the worst: a mix 4.836 ms, a join's wait 2.053 ms; a mix's wait in the pool's queue 0.265 ms each, at most 10.445
+S3_1_B_sound.log:12-12 07:23:48.662 QR T vrstart_grenade 
+S3_1_B_sound.log:12-12 07:23:56.744   the worst: a mix 19.461 ms, a join's wait 15.547 ms; a mix's wait in the pool's queue 0.489 ms each, at most 8.596
+S3_1_B_sound.log:12-12 07:24:00.728   the worst: a mix 19.461 ms, a join's wait 15.547 ms; a mix's wait in the pool's queue 0.374 ms each, at most 8.596
+S3_1_B_sound.log:12-12 07:24:00.728 QR T e1m1_rocket 
+S3_1_B_sound.log:12-12 07:24:01.611   the worst: a mix 2.600 ms, a join's wait 0.001 ms; a mix's wait in the pool's queue 0.134 ms each, at most 3.771
+S3_2_N_sound.log:12-12 07:24:18.194   the worst: a mix 5.395 ms, a join's wait 2.187 ms; a mix's wait in the pool's queue 0.228 ms each, at most 12.973
+S3_2_N_sound.log:12-12 07:24:18.194 QR T vrstart_rocket 
+S3_2_N_sound.log:12-12 07:24:23.800   the worst: a mix 8.694 ms, a join's wait 0.414 ms; a mix's wait in the pool's queue 0.613 ms each, at most 6.250
+S3_2_N_sound.log:12-12 07:24:25.059   the worst: a mix 8.694 ms, a join's wait 0.414 ms; a mix's wait in the pool's queue 0.502 ms each, at most 6.250
+S3_2_N_sound.log:12-12 07:24:25.059 QR T vrstart_rocket2 
+S3_2_N_sound.log:12-12 07:24:25.084   the worst: a mix 8.738 ms, a join's wait 0.002 ms; a mix's wait in the pool's queue 0.025 ms each, at most 0.025
+S3_2_N_sound.log:12-12 07:24:29.576   the worst: a mix 8.738 ms, a join's wait 5.147 ms; a mix's wait in the pool's queue 0.220 ms each, at most 6.760
+S3_2_N_sound.log:12-12 07:24:29.576 QR T vrstart_grenade 
+S3_2_N_sound.log:12-12 07:24:36.292   the worst: a mix 7.675 ms, a join's wait 4.060 ms; a mix's wait in the pool's queue 0.481 ms each, at most 12.245
+S3_2_N_sound.log:12-12 07:24:40.220   the worst: a mix 8.392 ms, a join's wait 5.352 ms; a mix's wait in the pool's queue 0.349 ms each, at most 12.245
+S3_2_N_sound.log:12-12 07:24:40.220 QR T e1m1_rocket 
+S3_2_N_sound.log:12-12 07:24:41.117   the worst: a mix 6.651 ms, a join's wait 1.144 ms; a mix's wait in the pool's queue 0.169 ms each, at most 5.224
+S3_3_B_sound.log:12-12 07:24:57.534   the worst: a mix 4.861 ms, a join's wait 3.005 ms; a mix's wait in the pool's queue 0.236 ms each, at most 7.803
+S3_3_B_sound.log:12-12 07:24:57.534 QR T vrstart_rocket 
+S3_3_B_sound.log:12-12 07:25:03.206   the worst: a mix 5.465 ms, a join's wait 2.793 ms; a mix's wait in the pool's queue 0.653 ms each, at most 5.717
+S3_3_B_sound.log:12-12 07:25:04.496   the worst: a mix 5.465 ms, a join's wait 2.793 ms; a mix's wait in the pool's queue 0.534 ms each, at most 5.717
+S3_3_B_sound.log:12-12 07:25:04.496 QR T vrstart_rocket2 
+S3_3_B_sound.log:12-12 07:25:04.522   the worst: a mix 3.307 ms, a join's wait 0.001 ms; a mix's wait in the pool's queue 0.024 ms each, at most 0.024
+S3_3_B_sound.log:12-12 07:25:09.088   the worst: a mix 7.167 ms, a join's wait 3.883 ms; a mix's wait in the pool's queue 0.284 ms each, at most 8.008
+S3_3_B_sound.log:12-12 07:25:09.088 QR T vrstart_grenade 
+S3_3_B_sound.log:12-12 07:25:15.831   the worst: a mix 21.228 ms, a join's wait 19.682 ms; a mix's wait in the pool's queue 0.486 ms each, at most 11.140
+S3_3_B_sound.log:12-12 07:25:19.791   the worst: a mix 21.228 ms, a join's wait 19.682 ms; a mix's wait in the pool's queue 0.355 ms each, at most 11.140
+S3_3_B_sound.log:12-12 07:25:19.791 QR T e1m1_rocket 
+S3_3_B_sound.log:12-12 07:25:20.871   the worst: a mix 2.581 ms, a join's wait 0.008 ms; a mix's wait in the pool's queue 0.064 ms each, at most 1.193
+S3_4_N_sound.log:12-12 07:25:36.906   the worst: a mix 7.202 ms, a join's wait 3.833 ms; a mix's wait in the pool's queue 0.222 ms each, at most 7.964
+S3_4_N_sound.log:12-12 07:25:36.906 QR T vrstart_rocket 
+S3_4_N_sound.log:12-12 07:25:42.897   the worst: a mix 15.139 ms, a join's wait 2.303 ms; a mix's wait in the pool's queue 0.616 ms each, at most 5.629
+S3_4_N_sound.log:12-12 07:25:44.154   the worst: a mix 15.139 ms, a join's wait 2.303 ms; a mix's wait in the pool's queue 0.511 ms each, at most 5.629
+S3_4_N_sound.log:12-12 07:25:44.154 QR T vrstart_rocket2 
+S3_4_N_sound.log:12-12 07:25:44.182   the worst: a mix 3.418 ms, a join's wait 0.002 ms; a mix's wait in the pool's queue 0.018 ms each, at most 0.018
+S3_4_N_sound.log:12-12 07:25:48.629   the worst: a mix 6.194 ms, a join's wait 5.332 ms; a mix's wait in the pool's queue 0.274 ms each, at most 7.146
+S3_4_N_sound.log:12-12 07:25:48.629 QR T vrstart_grenade 
+S3_4_N_sound.log:12-12 07:25:55.719   the worst: a mix 9.186 ms, a join's wait 6.802 ms; a mix's wait in the pool's queue 0.469 ms each, at most 12.017
+S3_4_N_sound.log:12-12 07:25:59.652   the worst: a mix 9.186 ms, a join's wait 6.802 ms; a mix's wait in the pool's queue 0.362 ms each, at most 12.017
+S3_4_N_sound.log:12-12 07:25:59.653 QR T e1m1_rocket 
+S3_4_N_sound.log:12-12 07:26:00.593   the worst: a mix 4.238 ms, a join's wait 0.002 ms; a mix's wait in the pool's queue 0.100 ms each, at most 3.476
+S3_5_B_sound.log:12-12 07:26:16.936   the worst: a mix 3.291 ms, a join's wait 2.247 ms; a mix's wait in the pool's queue 0.268 ms each, at most 9.326
+S3_5_B_sound.log:12-12 07:26:16.936 QR T vrstart_rocket 
+S3_5_B_sound.log:12-12 07:26:22.641   the worst: a mix 9.106 ms, a join's wait 1.327 ms; a mix's wait in the pool's queue 0.676 ms each, at most 6.892
+S3_5_B_sound.log:12-12 07:26:23.930   the worst: a mix 9.106 ms, a join's wait 1.327 ms; a mix's wait in the pool's queue 0.553 ms each, at most 6.892
+S3_5_B_sound.log:12-12 07:26:23.930 QR T vrstart_rocket2 
+S3_5_B_sound.log:12-12 07:26:24.168   the worst: a mix 6.357 ms, a join's wait 0.055 ms; a mix's wait in the pool's queue 0.268 ms each, at most 3.165
+S3_5_B_sound.log:12-12 07:26:28.609   the worst: a mix 6.357 ms, a join's wait 5.362 ms; a mix's wait in the pool's queue 0.267 ms each, at most 7.011
+S3_5_B_sound.log:12-12 07:26:28.609 QR T vrstart_grenade 
+S3_5_B_sound.log:12-12 07:26:35.515   the worst: a mix 12.867 ms, a join's wait 12.870 ms; a mix's wait in the pool's queue 0.445 ms each, at most 8.945
+S3_5_B_sound.log:12-12 07:26:39.475   the worst: a mix 12.867 ms, a join's wait 12.870 ms; a mix's wait in the pool's queue 0.346 ms each, at most 8.945
+S3_5_B_sound.log:12-12 07:26:39.475 QR T e1m1_rocket 
+S3_5_B_sound.log:12-12 07:26:40.394   the worst: a mix 5.847 ms, a join's wait 1.140 ms; a mix's wait in the pool's queue 0.089 ms each, at most 1.980
+S3_6_N_sound.log:12-12 07:26:56.581   the worst: a mix 4.706 ms, a join's wait 3.514 ms; a mix's wait in the pool's queue 0.239 ms each, at most 8.165
+S3_6_N_sound.log:12-12 07:26:56.581 QR T vrstart_rocket 
+S3_6_N_sound.log:12-12 07:27:02.150   the worst: a mix 7.571 ms, a join's wait 0.848 ms; a mix's wait in the pool's queue 0.592 ms each, at most 7.249
+S3_6_N_sound.log:12-12 07:27:03.408   the worst: a mix 7.571 ms, a join's wait 0.848 ms; a mix's wait in the pool's queue 0.484 ms each, at most 7.249
+S3_6_N_sound.log:12-12 07:27:03.408 QR T vrstart_rocket2 
+S3_6_N_sound.log:12-12 07:27:03.863   the worst: a mix 5.490 ms, a join's wait 0.003 ms; a mix's wait in the pool's queue 0.026 ms each, at most 0.035
+S3_6_N_sound.log:12-12 07:27:08.217   the worst: a mix 7.098 ms, a join's wait 5.614 ms; a mix's wait in the pool's queue 0.253 ms each, at most 7.118
+S3_6_N_sound.log:12-12 07:27:08.217 QR T vrstart_grenade 
+S3_6_N_sound.log:12-12 07:27:15.060   the worst: a mix 23.248 ms, a join's wait 19.163 ms; a mix's wait in the pool's queue 0.451 ms each, at most 7.897
+S3_6_N_sound.log:12-12 07:27:18.967   the worst: a mix 23.248 ms, a join's wait 19.163 ms; a mix's wait in the pool's queue 0.342 ms each, at most 7.897
+S3_6_N_sound.log:12-12 07:27:18.967 QR T e1m1_rocket 
+S3_6_N_sound.log:12-12 07:27:19.867   the worst: a mix 4.398 ms, a join's wait 0.002 ms; a mix's wait in the pool's queue 0.147 ms each, at most 4.169

@@ -1,0 +1,27 @@
+launch order: B R N R N B N B R R N B N B R; temperatures 31.0 33.0 33.0 35.0 36.0 36.0 36.0 37.0 37.0 39.0 39.0 38.0 40.0 40.0 39.0 C
+GPU timer, frame average ms (each launch's mean of 3 windows)
+view | B (origin/next) | R (reverted) | N (this branch) | medians B / R / N | N - R | B - R | B - N
+e1m1_start | 9.27 8.33 8.91 8.34 8.42 | 8.58 8.59 8.29 7.73 8.33 | 8.14 8.48 8.61 7.69 7.80 | 8.42 / 8.33 / 8.14 | -0.19 | +0.09 | +0.28
+e1m1_crater | 11.01 10.97 10.89 10.96 11.00 | 11.00 10.71 10.69 10.66 10.52 | 10.87 10.75 10.76 10.76 10.66 | 10.97 / 10.69 / 10.76 | +0.06 | +0.27 | +0.21
+vrstart_start | 21.89 20.70 20.68 21.58 21.57 | 19.99 20.81 20.74 20.58 19.63 | 20.94 20.85 20.86 20.69 20.63 | 21.57 / 20.58 / 20.85 | +0.27 | +0.99 | +0.72
+VrApi App GPU ms (median over the view's seconds)
+view | B (origin/next) | R (reverted) | N (this branch) | medians B / R / N | N - R | B - R | B - N
+e1m1_start | 8.73 7.96 8.43 7.92 7.95 | 8.19 8.16 7.98 7.49 7.97 | 7.82 8.09 8.16 7.59 7.56 | 7.96 / 7.98 / 7.82 | -0.16 | -0.02 | +0.14
+e1m1_crater | 10.56 10.32 10.31 10.27 10.33 | 10.29 9.97 10.01 9.86 9.95 | 10.10 9.92 10.03 10.02 9.80 | 10.32 / 9.97 / 10.02 | +0.05 | +0.35 | +0.30
+vrstart_start | 20.14 19.05 19.04 19.81 19.79 | 18.31 19.12 19.09 18.96 18.02 | 19.21 19.14 19.14 18.97 18.94 | 19.79 / 18.96 / 19.14 | +0.18 | +0.83 | +0.65
+fps (launch means): e1m1_start B 72.0 R 72.0 N 72.0; e1m1_crater B 72.0 R 72.0 N 72.0; vrstart_start B 45.6 R 47.7 N 46.7
+S2_1_B_texab.log: FPS=45/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=31.0C App=22.12ms GPU%=0.97 LD=0 DVFS=0 
+S2_2_R_texab.log: FPS=49/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=33.0C App=16.51ms GPU%=0.97 LD=0 DVFS=0 
+S2_3_N_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=33.0C App=19.18ms GPU%=0.97 LD=0 DVFS=0 
+S2_4_R_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=35.0C App=19.20ms GPU%=0.97 LD=0 DVFS=0 
+S2_5_N_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=35.0C App=19.14ms GPU%=0.97 LD=0 DVFS=0 
+S2_6_B_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=36.0C App=17.13ms GPU%=0.97 LD=0 DVFS=0 
+S2_7_N_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=36.0C App=17.23ms GPU%=0.97 LD=0 DVFS=0 
+S2_8_B_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=37.0C App=20.89ms GPU%=0.97 LD=0 DVFS=0 
+S2_9_R_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=37.0C App=19.09ms GPU%=0.97 LD=0 DVFS=0 
+S4_1_R_texab.log: FPS=48/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=39.0C App=17.05ms GPU%=0.97 LD=0 DVFS=0 
+S4_2_N_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=39.0C App=18.89ms GPU%=0.97 LD=0 DVFS=0 
+S4_3_B_texab.log: FPS=46/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=38.0C App=19.81ms GPU%=0.97 LD=0 DVFS=0 
+S4_4_N_texab.log: FPS=47/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=38.0C App=20.84ms GPU%=0.97 LD=0 DVFS=0 
+S4_5_B_texab.log: FPS=46/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=40.0C App=19.87ms GPU%=0.97 LD=0 DVFS=0 
+S4_6_R_texab.log: FPS=50/72 Fov=3 CPU4/GPU=6-8/5-7,2361/690MHz Temp=39.0C App=18.05ms GPU%=0.97 LD=0 DVFS=0 
