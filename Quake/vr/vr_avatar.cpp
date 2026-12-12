@@ -798,7 +798,7 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     // Flatscreen play: the chest takes a share of the look's pitch, half of it in the spine below (flatplay::chestPitch), and leans
     // into a gun sighted in both hands (flatsight::stanceLean: the head stays, the collapsed neck spans it).
     // crouchview: how far forward the crouch has folded this trunk (the chest's line off upright, in the body's
-    // facing), before the look's lean, the walk's motion and the body's turns below: flatCarry at the end goes by it.
+    // facing), before the look's lean, the walk's motion and the body's turns below: the carry at the end goes by it.
     const float crouchTip = glm::degrees(za::atan2(glm::dot(c.rot[0], b.fwd), glm::dot(c.rot[0], UP)));
     if (crouchPose && localFlat())
     {
