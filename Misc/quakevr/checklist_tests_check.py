@@ -8,8 +8,9 @@ pack or Arcane Dimensions map; an `mp coop|dm` line before any `bot passive|acti
 (one mode a scene). Every item line must have a tag (an untagged one fails: at least a minimal scene, the map, the spawn
 and what is given); lists the scene files no line uses (bench_* are the benchmarks').
 Also the format: no "(agent/", "Test:" / "Test scene:" outside the tag, no scratch/ qvr-agents paths or .sh names, no
-"[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...] and [0. ...]
-optional, then 1, 2, 3 with no gap or duplicate). Sessions (cltidy3): every numbered section under a "# Session:
+"[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...], [Start here...]
+(his latest voice notes' lines, VR and flat each under its "# Session:" line) and [0. ...] optional, then 1, 2, 3 with no
+gap or duplicate). Sessions (cltidy3): every numbered section under a "# Session:
 Flat-screen" or "# Session: VR" line; the Flat-screen session's lines start "Flat-screen:" or "Flat-screen or VR:", the VR
 session's never "Flat-screen:". Tags (archive/ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
 them; every item line has a "{tags:a,b}" just before its {test:} with at least one of them and none other.
@@ -165,16 +166,16 @@ def line_problems(line, known=None, need_tags=False):
 
 
 def check_sections(headers):
-    """Optional unnumbered "[New..." (the lines ships add, not yet sorted) and "[Failed..." first, an optional "[0. ..."
-    next, then "[1. ...", "[2. ..." with no gap, duplicate or reorder."""
+    """Optional unnumbered "[New..." (the lines ships add, not yet sorted), "[Failed..." and "[Start here..." first, an
+    optional "[0. ..." next, then "[1. ...", "[2. ..." with no gap, duplicate or reorder."""
     nums = []
     for h in headers:
         m = re.match(r"^\[(\d+)\.\s", h)
         if m:
             nums.append(int(m.group(1)))
         else:
-            check((h.startswith("[New") or h.startswith("[Failed")) and not nums,
-                  f"section '{h}': not numbered (only a leading [New...] or [Failed...] may be)")
+            check(h.startswith(("[New", "[Failed", "[Start here")) and not nums,
+                  f"section '{h}': not numbered (only a leading [New...], [Failed...] or [Start here...] may be)")
     first = 0 if nums and nums[0] == 0 else 1
     check(nums == list(range(first, first + len(nums))), f"sections out of order, duplicated or with a gap: {nums}")
 

@@ -1,0 +1,8 @@
+# web_burn_e1m2: burnfx (ROUND28): a cobweb to burn with a flare (as amb_webcut_e1m2's).
+title Burning a cobweb: e1m2's first hall, the flare gun in hand
+map e1m2
+god
+notarget
+give "Flare Gun" main
+cmd vr_amb_webs_goto
+hint A cobweb in front of you (noclip on: noclip 0 to walk). Fire a flare into it: its threads glow as the fire reaches them and it burns away, with a crackle and a little smoke.

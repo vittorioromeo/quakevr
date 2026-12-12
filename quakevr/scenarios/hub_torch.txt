@@ -1,0 +1,7 @@
+# hub_torch: burnfx (ROUND28): the torch by the lookout, moss and grass near it (his note vrstart_2026-12-12_17-02-43).
+title The hub: a wall torch to take, moss and grass to burn
+map vrstart
+start 1104 -575 100 270
+god
+notarget
+hint Take the lit torch off the wall and hold its flame in the moss hanging under the lookout behind it, then in the grass: crackling, a little smoke, and the moss glows and shrivels to black.

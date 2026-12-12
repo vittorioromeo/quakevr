@@ -1,0 +1,8 @@
+# hub_grass: grassvr (ROUND28): the hub's grass, a gun in one hand, the other empty.
+title The hub's grass: hands, feet and a jump
+map vrstart
+start 540 -490 110 200
+god
+notarget
+give "Shotgun" main
+hint Sweep the empty hand, then the gun, through the blades; stand, step off, jump; brush slowly and quickly: they part, lie flat under your feet, rise again and rustle. A second player can join with a controller's Start button.
