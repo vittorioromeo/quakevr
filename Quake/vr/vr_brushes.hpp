@@ -370,6 +370,9 @@ bool forEachPart(const qmodel_t* model, za::FunctionRef<void(const za::Vector<gl
 // ... the groups' models with something to draw (a remote client's replica draws them: vr_geomod_net.cpp), and
 // whether a brush is drawn through one (not by its own model).
 void forEachGroupModel(za::FunctionRef<void(qmodel_t* model)> f);
+// darksquare: changes each time what a group draws does (its pieces' commands written, after their vertices): a
+// cached picture of the carved world (the map lights' world depth, vr_lighting.cpp) drawn again then. 0: not a group's.
+[[nodiscard]] za::U32 groupDrawSerial(const qmodel_t* model);
 // ... changes in a batch make the groups again once, at its end (a crater's pieces shown in one frame, a save's load).
 struct GroupBatch
 {

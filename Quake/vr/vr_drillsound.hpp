@@ -35,6 +35,9 @@ void prepare();
 // Once a client frame, after the weapons are placed (vr_view.cpp, beside drill::viewFrame).
 void frame();
 
+// How hard the wall loads player entity `ent`'s drill in `hand` (0 free .. 1 pushed deep: the motor bogs down with it).
+[[nodiscard]] float loadOf(int ent, int hand);
+
 // The tests' look (vr_drill_test sound): the local `hand`'s drill's state now and the most since reset().
 struct Probe
 {

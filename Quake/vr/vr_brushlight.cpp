@@ -809,6 +809,7 @@ struct Job
     };
     za::Vector<CraterLuxel>       craterLuxels;
     za::Vector<const msurface_t*> worldOn;      // ... the world's surfaces in the face's plane (beginFace)
+    za::Vector<const msurface_t*> worldShown;   // ... those of them the face shows a part of (darksquare)
     za::Vector<za::U32>           nearSurfaces; // ... the world's surfaces near the face (beginFace's scratch)
     double                        ms{0.0};
     int                           luxels{0}, traces{0};
@@ -1040,6 +1041,50 @@ void faceFrame(Job& j, const Face& f)
     }
 }
 
+// Whether world surface `s` and face `f`, in one plane, share more than an edge (both convex: no edge of either has all
+// of the other past it).
+[[nodiscard]] bool facesMeet(const qmodel_t& w, const msurface_t& s, const Face& f)
+{
+    const auto vert = [&](int k)
+    {
+        const int    e = w.surfedges[s.firstedge + k];
+        const float* v = w.vertexes[e >= 0 ? w.edges[e].v[0] : w.edges[-e].v[1]].position;
+        return glm::dvec3{v[0], v[1], v[2]};
+    };
+    const auto corner = [&](int k) { return f.poly[static_cast<za::SizeT>(k)]; };
+    const auto parted = [&](const auto& a, int na, const auto& b, int nb)
+    {
+        glm::dvec3 middle{0.0};
+        for (int k = 0; k < na; k++)
+        {
+            middle += a(k) / static_cast<double>(na);
+        }
+        for (int k = 0; k < na; k++)
+        {
+            const glm::dvec3 from = a(k);
+            glm::dvec3       in   = glm::cross(f.normal, a((k + 1) % na) - from);
+            const double     len  = glm::length(in);
+            if (len < 1e-6)
+            {
+                continue;
+            }
+            in /= glm::dot(in, middle - from) < 0.0 ? -len : len;
+            double deepest = -1e30;
+            for (int i = 0; i < nb; i++)
+            {
+                deepest = za::max(deepest, glm::dot(in, b(i) - from));
+            }
+            if (deepest < 0.1)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const int n = static_cast<int>(f.poly.size());
+    return s.numedges >= 3 && n >= 3 && !parted(vert, s.numedges, corner, n) && !parted(corner, n, vert, s.numedges);
+}
+
 void beginFace(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -1047,6 +1092,7 @@ void beginFace(Job& j)
     const MapLights& m   = lights();
     // (a carved world's piece: the world's lit surfaces in this face's plane, whose compiled light it takes)
     j.worldOn.clear();
+    j.worldShown.clear();
     if (const qmodel_t* w = currentWorld(); w && j.worldPiece)
     {
         // (worldcells: the surfaces in the cells round the face's luxels -- its polygon grown by two luxels and the
@@ -1084,6 +1130,13 @@ void beginFace(Job& j)
             }
         }
         j.worldOnFaces += j.worldOn.empty() ? 0 : 1;
+        for (const msurface_t* s : j.worldOn)
+        {
+            if (facesMeet(*w, *s, f))
+            {
+                j.worldShown.pushBack(s);
+            }
+        }
     }
     za::U8 styles[4];
     int    numStyles = 0;
@@ -1120,14 +1173,19 @@ void beginFace(Job& j)
     j.luxel      = 0;
 }
 
+// A luxel's own place on the face's plane (its texture's grid), in its polygon or past an edge of it.
+[[nodiscard]] glm::dvec3 gridPoint(const Job& j, const Face& f, const Map& map, int i, int k)
+{
+    return j.toWorld * glm::dvec3{map.s0 + i * map.step - f.s.w, map.t0 + k * map.step - f.t.w, f.dist};
+}
+
 // The point a luxel lights: its place on the face's plane, kept inside its polygon (a luxel past an edge lit as the
 // edge is), a unit off the face; moved towards the face's middle while it is in solid (the world's or another
 // brush's: a small face's luxels lie on its edges, where a neighbour at a sharp corner covers them -- carvelight),
 // if the middle is open itself (a face wholly under a neighbour: left where it is, not lit).
 [[nodiscard]] glm::dvec3 luxelPoint(const Job& j, const Face& f, const Map& map, int i, int k)
 {
-    const glm::dvec3 rhs{map.s0 + i * map.step - f.s.w, map.t0 + k * map.step - f.t.w, f.dist};
-    glm::dvec3       p = j.toWorld * rhs;
+    glm::dvec3 p = gridPoint(j, f, map, i, k);
     for (int pass = 0; pass < 3; pass++)
     {
         for (const glm::dvec4& e : j.edges)
@@ -1182,6 +1240,23 @@ void beginFace(Job& j)
     return glm::dvec3{0.0};
 }
 
+// World surface `s`'s light direction at its luxel nearest p, as the world draws it (VR_FillSurfaceLux); 0: it has none
+// (no .lux: the shader guesses there, and must in a piece's face on it too).
+[[nodiscard]] unsigned worldLux(const msurface_t& s, const glm::dvec3& p)
+{
+    const int smax = (s.extents[0] >> 4) + 1, tmax = (s.extents[1] >> 4) + 1;
+    int       c[2];
+    for (int a = 0; a < 2; a++)
+    {
+        const float* v = s.texinfo->vecs[a];
+        c[a] = za::clamp(static_cast<int>(
+                             za::floor((p.x * v[0] + p.y * v[1] + p.z * v[2] + v[3] - s.texturemins[a]) / 16.0 + 0.5)),
+                         0,
+                         (a ? tmax : smax) - 1);
+    }
+    return VR_SurfaceLuxel(&s, c[1] * smax + c[0]);
+}
+
 void bakeLuxel(Job& j)
 {
     const Face&      f   = j.faces[static_cast<za::SizeT>(j.face)];
@@ -1194,21 +1269,61 @@ void bakeLuxel(Job& j)
     // (tested and read on the face: the luxel's point q is a unit off it, which the plane test's tolerance of a unit
     // took or not by rounding -- most of a crater's floor-top luxels were lit by the lights instead, ~20% brighter than
     // the floor round them, geomoddraw)
-    const glm::dvec3 onFace = q - f.normal;
-    for (const msurface_t* s : j.worldOn)
+    // darksquare: the surface holding that point, read at the luxel's own place (worldLuxel keeps it on the surface's
+    // lightmap). Read at the point itself, a luxel past the piece's edge had the edge's light instead of the world's luxel
+    // there, and the filter bent the light near every cut: faint patches as wide as a luxel all round an untouched wall.
+    const glm::dvec3  onFace = q - f.normal, own = gridPoint(j, f, map, i, k);
+    const msurface_t* world = nullptr;
+    // (a surface the face shows a part of, the one the point is on before one it is only beside: a neighbour it shows
+    // nothing of holds a point at the edge too, with other light in its luxel there)
+    const za::Vector<const msurface_t*>& on = j.worldShown.empty() ? j.worldOn : j.worldShown;
+    for (const double tol : {0.01, 0.5})
     {
-        if (!surfaceHolds(currentWorld(), s, onFace, 0.5))
+        for (za::SizeT n = 0; !world && n < on.size(); n++)
+        {
+            world = surfaceHolds(currentWorld(), on[n], onFace, tol) ? on[n] : nullptr;
+        }
+    }
+    const bool held = world != nullptr;
+    // (no surface holds it -- a part another brush covered, or a cut -- but the filter blends it into the light of a
+    // surface the face shows a part of, whose lightmap has that very luxel: that one, the nearest surface's. Lit here
+    // instead, it lay black or bright across the untouched part beside it.)
+    double nearest = 1e30;
+    for (za::SizeT n = 0; !held && n < j.worldShown.size(); n++)
+    {
+        const msurface_t* s = j.worldShown[n];
+        const double c0 = glm::dot(own, glm::dvec3{s->texinfo->vecs[0][0], s->texinfo->vecs[0][1], s->texinfo->vecs[0][2]}) +
+                          s->texinfo->vecs[0][3] - s->texturemins[0];
+        const double c1 = glm::dot(own, glm::dvec3{s->texinfo->vecs[1][0], s->texinfo->vecs[1][1], s->texinfo->vecs[1][2]}) +
+                          s->texinfo->vecs[1][3] - s->texturemins[1];
+        if (c0 < -0.1 || c0 > s->extents[0] + 0.1 || c1 < -0.1 || c1 > s->extents[1] + 0.1)
         {
             continue;
         }
+        const glm::dvec3 lo{s->mins[0], s->mins[1], s->mins[2]}, hi{s->maxs[0], s->maxs[1], s->maxs[2]};
+        const double     away = glm::length(own - glm::clamp(own, lo, hi));
+        if (away < nearest)
+        {
+            nearest = away;
+            world   = s;
+        }
+    }
+    if (world)
+    {
         for (int st = 0; st < map.numStyles; st++)
         {
             const int x = map.x + st * map.w + i, y = map.y + k;
             if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
             {
                 j.out.light[static_cast<za::SizeT>(y * rectWidth + x)] = brushlightPack(
-                    worldLuxel(*s, onFace, map.styles[st]));
+                    worldLuxel(*world, own, map.styles[st]));
             }
+        }
+        // darksquare: and where it comes from. Left straight on, the whole cell's bumps and their shade showed another
+        // light than the wall round it.
+        if (const int x = map.x + i, y = map.y + k; x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+        {
+            j.out.lux[static_cast<za::SizeT>(y * rectWidth + x)] = worldLux(*world, own);
         }
         j.lit[static_cast<za::SizeT>(j.luxel)] = 1;
         j.luxels++;
@@ -1299,7 +1414,11 @@ void bakeLuxel(Job& j)
     if (x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
     {
         unsigned luxel = straightOn;
-        if (glm::length(dir) > 1e-6)
+        if (!j.worldShown.empty() && !j.worldShown[0]->luxsamples)
+        {
+            luxel = 0u; // (the face's other luxels, the world's, have no direction: the filter can't mix the two)
+        }
+        else if (glm::length(dir) > 1e-6)
         {
             const glm::dvec3 d   = glm::normalize(dir);
             const auto       enc = [](double v)
@@ -1658,8 +1777,8 @@ void seed(const qmodel_t*         world,
             {
                 // (the luxel's point as the bake's luxelPoint places it, without its carved-world test: the hull may
                 // change while a layout runs on the pool)
-                const glm::dvec3 rhs{map.s0 + col * map.step - f.s.w, map.t0 + row * map.step - f.t.w, f.dist};
-                glm::dvec3       p = j.toWorld * rhs;
+                const glm::dvec3 own = gridPoint(j, f, map, col, row);
+                glm::dvec3       p   = own;
                 for (int pass = 0; pass < 3; pass++)
                 {
                     for (const glm::dvec4& e : j.edges)
@@ -1683,7 +1802,11 @@ void seed(const qmodel_t*         world,
                     // (on the world's own surface: its light, as the bake's worldOn gives it, unshaded)
                     for (int st = 0; st < map.numStyles; st++)
                     {
-                        light[st] = worldLuxel(*s, at, map.styles[st]);
+                        light[st] = worldLuxel(*s, own, map.styles[st]);
+                    }
+                    if (const int x = map.x + col, y = map.y + row; x >= 0 && x < rectWidth && y >= 0 && y < rectHeight)
+                    {
+                        out.lux[static_cast<za::SizeT>(y * rectWidth + x)] = worldLux(*s, own);
                     }
                     got   = true;
                     scale = 1.0;
@@ -1866,6 +1989,105 @@ bool surfaceHolds(const void* world, const void* surf, const glm::dvec3& p, doub
         }
     }
     return s.numedges >= 3;
+}
+
+void compareWorld(const Face& f, const Map& map, const unsigned* light, const unsigned* lux, WorldDiff& out)
+{
+    const qmodel_t* w = currentWorld();
+    if (!w || f.poly.empty())
+    {
+        return;
+    }
+    Job j;
+    faceFrame(j, f);
+    glm::dvec3 plo{1e30}, phi{-1e30};
+    for (const glm::dvec3& p : f.poly)
+    {
+        plo = glm::min(plo, p);
+        phi = glm::max(phi, p);
+    }
+    za::Vector<za::U32> items;
+    cells::listIn(worldSurfaces(), glm::vec3{plo - 1.0}, glm::vec3{phi + 1.0}, items);
+    const auto luxel = [&](int st, int i, int k)
+    {
+        const unsigned c = light[(map.y + k) * rectWidth + map.x + st * map.w + i];
+        return glm::dvec3{c & 0xffu, (c >> 8) & 0xffu, (c >> 16) & 0xffu};
+    };
+    // (the face's own axes: along its texture's s, and across it)
+    const glm::dvec3 sn = glm::dvec3{f.s} - f.normal * glm::dot(glm::dvec3{f.s}, f.normal);
+    const glm::dvec3 u = glm::normalize(sn), v = glm::cross(f.normal, u);
+    glm::dvec2       lo{1e30}, hi{-1e30};
+    for (const glm::dvec3& p : f.poly)
+    {
+        const glm::dvec2 c{glm::dot(p - j.centre, u), glm::dot(p - j.centre, v)};
+        lo = glm::min(lo, c);
+        hi = glm::max(hi, c);
+    }
+    bool       any = false;
+    const int  nu = static_cast<int>((hi.x - lo.x) / 4.0) + 1, nv = static_cast<int>((hi.y - lo.y) / 4.0) + 1;
+    const auto over = [](const glm::dvec3& a) { return za::max(a.x, za::max(a.y, a.z)); };
+    for (int c = 0; c < nu * nv; c++)
+    {
+        const glm::dvec3 p  = j.centre + u * (lo.x + 4.0 * (c % nu) + 1.0) + v * (lo.y + 4.0 * (c / nu) + 1.0);
+        bool             in = true;
+        for (const glm::dvec4& e : j.edges)
+        {
+            in = in && glm::dot(glm::dvec3{e}, p) - e.w > 0.1;
+        }
+        const msurface_t* on = nullptr;
+        for (za::SizeT n = 0; in && !on && n < items.size(); n++)
+        {
+            const msurface_t& s    = w->surfaces[w->firstmodelsurface + static_cast<int>(items[n])];
+            const double      side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+            if ((s.flags & (SURF_DRAWSKY | SURF_DRAWTURB)) || !s.samples || !s.texinfo ||
+                glm::dot(glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side, f.normal) < 0.999)
+            {
+                continue;
+            }
+            on = surfaceHolds(w, &s, p, 0.05) ? &s : nullptr;
+        }
+        if (!on)
+        {
+            continue;
+        }
+        any             = true;
+        const double x  = za::clamp((glm::dot(p, glm::dvec3{f.s}) + f.s.w - map.s0) / map.step, 0.0, map.w - 1.0);
+        const double y  = za::clamp((glm::dot(p, glm::dvec3{f.t}) + f.t.w - map.t0) / map.step, 0.0, map.h - 1.0);
+        const int    x0 = static_cast<int>(x), y0 = static_cast<int>(y);
+        const int    x1 = za::min(x0 + 1, map.w - 1), y1 = za::min(y0 + 1, map.h - 1);
+        double       most = 0.0;
+        for (int st = 0; st < map.numStyles; st++)
+        {
+            const glm::dvec3 has  = glm::mix(glm::mix(luxel(st, x0, y0), luxel(st, x1, y0), x - x0),
+                                             glm::mix(luxel(st, x0, y1), luxel(st, x1, y1), x - x0),
+                                             y - y0);
+            const glm::dvec3 want = worldLuxel(*on, p, map.styles[st]);
+            const double     d    = over(glm::abs(has - want));
+            most                  = za::max(most, d);
+            if (d > out.worst)
+            {
+                out.worst = d;
+                out.at    = p;
+                out.has   = has;
+                out.want  = want;
+                ZA_MEMCPY(out.styles, on->styles, sizeof(out.styles));
+            }
+        }
+        // (the luxel nearest, if the surface's lightmap has it)
+        const int        nx = static_cast<int>(x + 0.5), ny = static_cast<int>(y + 0.5);
+        const glm::dvec3 near = gridPoint(j, f, map, nx, ny);
+        const unsigned   la = lux[(map.y + ny) * rectWidth + map.x + nx], lb = worldLux(*on, near);
+        int              turn = 0;
+        for (int b = 0; b < 32; b += 8)
+        {
+            turn = za::max(turn, za::abs(static_cast<int>((la >> b) & 0xffu) - static_cast<int>((lb >> b) & 0xffu)));
+        }
+        out.turned += turn > 8 ? 1 : 0;
+        out.points++;
+        out.differ += most > 2.0 ? 1 : 0;
+        out.visible += most > 8.0 ? 1 : 0;
+    }
+    out.faces += any ? 1 : 0;
 }
 
 const cells::Index& worldSurfaces()

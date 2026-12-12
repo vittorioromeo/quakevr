@@ -1,0 +1,223 @@
+diff --git a/Quake/gl_shaders.c b/Quake/gl_shaders.c
+index 798bce0e2e..a1a29e9510 100644
+--- a/Quake/gl_shaders.c
++++ b/Quake/gl_shaders.c
+@@ -448,6 +448,7 @@ void GL_UseProgram (GLuint program)
+ 	if (program == gl_current_program)
+ 		return;
+ 	gl_current_program = program;
++	{ extern void VR_GbProgram (unsigned program, const char *name); VR_GbProgram (program, GL_ProgramName (program)); } // GBTMP
+ 	GL_UseProgramFunc (program);
+ }
+ 
+diff --git a/Quake/r_world.c b/Quake/r_world.c
+index 38e8bad1a6..7606e0c129 100644
+--- a/Quake/r_world.c
++++ b/Quake/r_world.c
+@@ -1054,6 +1054,7 @@ R_DrawBrushModels_Real
+ // QVR: seat-shared: the depth pre-pass's calls being added (vr_debug_group_draw; one GL context draws every seat)
+ static qboolean r_bmodel_prepass;
+ 
++void VR_GbSync (const char *what); // GBTMP
+ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass, qboolean translucent)
+ {
+ 	int i; // QVR: (j and baseinst: R_AddBModelPassCalls)
+@@ -1149,6 +1150,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
+ 	if (!totalinst)
+ 		return;
+ 
++	VR_GbSync ("brush: before state"); // GBTMP
+ 	VR_TracyBegin ("brush state and instances upload", 0); // QVR: (profiling builds; a first use's program link shows here)
+ 	if (pass <= BP_ALPHATEST || pass == BP_SHOWTRIS)
+ 		glEnable (GL_CLIP_DISTANCE1);
+@@ -1190,7 +1192,8 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
+ 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 2, buf, (GLintptr)ofs, sizeof(bmodel_instances[0]) * totalinst);
+ 	VR_GLProbeUpload ("world instances", buf, (size_t)ofs, bmodel_instances, sizeof(bmodel_instances[0]) * totalinst); // QVR: vr_gl_probe
+ 	VR_TracyEnd (); // QVR
+-	VR_GeomodBoxesBind (); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): their buffer on binding 11, uploaded when they change; the solid world's shader discards the world's own fragments inside them
++	VR_GbSync ("brush: state, instances"); // GBTMP
++	VR_GeomodBoxesBind (); VR_GbSync ("brush: boxes bind"); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): their buffer on binding 11, uploaded when they change; the solid world's shader discards the world's own fragments inside them
+ 
+ 	// QVR: the opaque world and brush models' depth first (the same draws, depth only), so that their costly shading
+ 	// (parallax, bumps, the lights' shadows) runs once a pixel, for the nearest surface only, not for the ones drawn
+@@ -1198,7 +1201,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
+ 	if (pass == BP_SOLID && !translucent)
+ 	{
+ 		VR_GPUZoneBegin ("depth prepass"); // QVR: a GL debug group (vr_gl_markers); profiling builds: a GPU zone with vr_tracy_gpu_detail
+-		const int  holes      = VR_GeomodBoxesCount (); // QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded
++		const int  holes      = VR_GeomodBoxesCount () + (COM_CheckParm ("-gbholes") ? 1 : 0); // GBTMP QVR: the carved world's boxes (vr/vr_geomod_draw.cpp): while any are, the pre-pass discards the world's own fragments in them too (world_depth_holes), else their depth keeps the crater occluded
+ 		GLuint       depthholes = holes > 0 ? glprogs.world_depth_holes : glprogs.world_depth;
+ 		GLuint       depthprog  = r_framedata.parallax2[3] > 0.f ? glprogs.world_depth_pdo : depthholes; // QVR: with pixel depth offset, as far as the parallax hits can be (vr_parallax_depth_write)
+ 		glColorMask (GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+@@ -1210,6 +1213,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
+ 		glColorMask (GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+ 		R_ResetBModelCalls (program);
+ 		VR_GPUZoneEnd ();
++		VR_GbSync ("brush: depth prepass"); // GBTMP
+ 	}
+ 
+ 	// QVR: the shading (profiling builds: a GPU zone with vr_tracy_gpu_detail): the opaque pass's holds the parallax,
+@@ -1230,6 +1234,7 @@ static void R_DrawBrushModels_Real (entity_t **ents, int count, brushpass_t pass
+ 		R_FlushBModelCalls ();
+ 	}
+ 	VR_TemporalMotionWrites (0); // QVR
++	VR_GbSync ("brush: shading"); // GBTMP
+ 	if (pass == BP_SOLID && !translucent)
+ 		R_WorldFragmentsEnd (true); // QVR
+ 	VR_GPUZoneEnd (); // QVR
+diff --git a/Quake/vr/vr_geomod.cpp b/Quake/vr/vr_geomod.cpp
+index bb9612888b..20a1c8ee3c 100644
+--- a/Quake/vr/vr_geomod.cpp
++++ b/Quake/vr/vr_geomod.cpp
+@@ -2506,8 +2506,27 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
+         return 0;
+     }
+     const glm::vec3 q{p[0], p[1], p[2]};
+-    int             c = 0;
+-    if (!hull::carvedContents(q, c))
++    int             c    = 0;
++    const double    gbT0 = Sys_DoubleTime(); // GBTMP
++    struct GbTmp
++    {
++        double t0, t1{0.0}, t2{0.0};
++        ~GbTmp()
++        {
++            const double t3 = Sys_DoubleTime();
++            if (t3 - t0 > 0.0005)
++            {
++                Con_Printf("GBTMP pointcontents %.3f ms: hull %.3f, brushes %.3f, water %.3f\n",
++                           (t3 - t0) * 1000.0,
++                           (t1 - t0) * 1000.0,
++                           (t2 - t1) * 1000.0,
++                           (t3 - t2) * 1000.0);
++            }
++        }
++    } gbTmp{gbT0};
++    const bool gbIn = hull::carvedContents(q, c);
++    gbTmp.t1 = gbTmp.t2 = Sys_DoubleTime();
++    if (!gbIn)
+     {
+         return 0;
+     }
+@@ -2536,6 +2555,7 @@ extern "C" int VR_GeomodPointContents(const float* p, int* contents)
+             c = CONTENTS_SOLID;
+         });
+     }
++    gbTmp.t2 = Sys_DoubleTime();
+     if (c <= CONTENTS_CURRENT_0 && c >= CONTENTS_CURRENT_DOWN)
+     {
+         c = CONTENTS_WATER;
+diff --git a/Quake/vr/vr_profile.cpp b/Quake/vr/vr_profile.cpp
+index 6f477aba00..2ada739565 100644
+--- a/Quake/vr/vr_profile.cpp
++++ b/Quake/vr/vr_profile.cpp
+@@ -1308,6 +1308,57 @@ double nowSeconds()
+     return static_cast<double>(za::Clock::nowNanoseconds()) / 1e9;
+ }
+ 
++// GBTMP
++int                     gbSyncOn = -1;
++za::Vector<const char*> gbNames;
++za::String              gbFirsts;
++za::Vector<bool>        gbSeen;
++void                    gbSync(const char* what, const char* name)
++{
++    if (gbSyncOn < 0)
++    {
++        gbSyncOn = COM_CheckParm("-gbglsync") ? 1 : 0;
++    }
++    if (!gbSyncOn)
++    {
++        return;
++    }
++    const za::I64 t0 = za::Clock::nowNanoseconds();
++    glGetError();
++    const za::String firsts = gbFirsts;
++    gbFirsts.clear();
++    const double ms = static_cast<double>(za::Clock::nowNanoseconds() - t0) / 1e6;
++    if (ms > 0.5)
++    {
++        Con_Printf("GBSYNC frame %d %s %s: %.3f ms; first uses:%s\n", r_framecount, what, name, ms, firsts.cStr());
++    }
++}
++
++void gbProgram(unsigned program, const char* name)
++{
++    if (gbSyncOn != 1 || !VR_OnMainThread())
++    {
++        return;
++    }
++    if (gbSeen.size() <= program)
++    {
++        gbSeen.resize(program + 64, false);
++    }
++    if (!gbSeen[program])
++    {
++        gbSeen[program] = true;
++        gbSync("before the first use of", name ? name : "?");
++        gbFirsts += " [";
++        gbFirsts += name ? name : "?";
++        gbFirsts += "]";
++    }
++}
++
++void gbSyncAt(const char* what)
++{
++    gbSync("at", what);
++}
++
+ void begin(const char* name, bool gpu)
+ {
+     VR_TracyBegin(name, gpu);
+@@ -1317,6 +1368,8 @@ void begin(const char* name, bool gpu)
+         // phases and their GPU queries are the main thread's.
+         return;
+     }
++    gbSync("before", name);
++    gbNames.pushBack(name);
+     glMarkerPush(name, gpu); // (each scope a level, so that end pops the group its begin pushed)
+     beginPhase(name, gpu);
+     if (!active)
+@@ -1398,6 +1451,11 @@ void end()
+     {
+         return; // (as begin)
+     }
++    if (!gbNames.empty())
++    {
++        gbSync("in", gbNames.back());
++        gbNames.popBack();
++    }
+     glMarkerPop();
+     endPhase();
+     endScope();
+@@ -1614,6 +1672,16 @@ void printPasses()
+ }
+ } // namespace
+ 
++extern "C" void VR_GbProgram(unsigned program, const char* name) // GBTMP
++{
++    qvr::profile::gbProgram(program, name);
++}
++
++extern "C" void VR_GbSync(const char* what) // GBTMP
++{
++    qvr::profile::gbSyncAt(what);
++}
++
+ extern "C" int vr_glpass_trace = 0;
+ 
+ extern "C" void VR_GLPassBind(unsigned fbo)
+diff --git a/Quake/vr/vr_profile.hpp b/Quake/vr/vr_profile.hpp
+index 45cbea58b3..ab990932c6 100644
+--- a/Quake/vr/vr_profile.hpp
++++ b/Quake/vr/vr_profile.hpp
+@@ -208,6 +208,9 @@ constexpr int frameHistorySize = 1024; // 7 s at 144 Hz
+ [[nodiscard]] bool   frameSample(int back, FrameSample& out);
+ [[nodiscard]] double nowSeconds();
+ 
++void gbSyncAt(const char* what); // GBTMP
++void gbProgram(unsigned program, const char* name);
++
+ class Scope
+ {
+ public:

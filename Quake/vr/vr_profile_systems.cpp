@@ -131,6 +131,7 @@ constexpr Def defs[] = {
     {"flashlight cord", Render, "flashlight cord|flashlight cord draw"},
     {"grapple rope", Render, "grapple rope|grapple rope upload|grapple rope draw"}, // vr_rope.cpp: its curve (made with the temp entities), its links bent on the GPU
     {"magholster chains", Render, "magnetic holsters|magnetic holsters tether sim|magnetic holsters build|magnetic holsters draw"}, // vr_magholster.cpp: the chains' simulation (the tether's world traces), their links built and drawn
+    {"grass", Render, "grass stream|grass carved|grass frame|grass bends|grass bends: entities|grass bends: bodies|grass bends: map (frameEnd)|grass burns|vr grass|vr grass shadow|vr grass contact"}, // vr_grass.cpp: its chunks streamed and checked against the carves, its bends, its draws
     {"mirror/spectator", Render, "mirror|spectator|window view"},
     {"render other", Render, "screen|3D|eye L|eye R|scene|scene setup|setup view|hidden area"},
     {"map loading", Misc, "map spawn|map load"},

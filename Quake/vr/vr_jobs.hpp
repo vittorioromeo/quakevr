@@ -385,6 +385,24 @@ void                setParallel(bool on) noexcept;
 // The pool now, in one line (vr_jobs_info, the stall line): tasks queued, parallelFor helpers posted and not yet run,
 // and what each busy worker runs (where its job was posted, or its parallelFor's site) and for how long. Returns `out`.
 const char* describeNow(char* out, za::SizeT size) noexcept;
+// Whether no task is queued or running on any pool and no parallelFor is under way on the game's: a look. True on the
+// main thread, it stays true until the main thread posts something itself as long as only the main thread and the
+// pools' own jobs post (an idle worker posts nothing): what fitCpus needs before it makes the pool again.
+[[nodiscard]] bool idleNow() noexcept;
+// The calling thread named and given its priority (Linux/Android: its nice value, kept as it is where the system
+// refuses; elsewhere nothing). A pool's thread is made with its maker's priority, which is whatever the system gave
+// the main thread by then (a Quest: -4 at the start, -16 once its session runs: the first pool's workers ran at -4,
+// one made again at -16), so each sets its own. Measured on the Quest 3 (ROUND28 "mixstall", pass 2):
+// - workerNice, the game pool's workers: below the main thread, so a burst of jobs (a blast's carve) never takes a
+//   core from the frame or from a lane the frame waits for (at -16 beside the mix's lane the join waited 3.2 ms
+//   again in a grenade's blast frames, at -4 0.01 ms; frame CPU 22.3 against 19.6 ms).
+// - waitedNice, a lane the main thread waits for every frame: the main thread's own once its session runs.
+inline constexpr int workerNice = -4;
+inline constexpr int waitedNice = -16;
+void                 adoptThread(const char* name, int nice) noexcept;
+// A pool of one thread for work the main thread waits for every frame (the sound's mix: vr_audio.cpp), which must not
+// queue behind a long burst of the game pool's jobs (a blast's carve): named `name` (a literal), at `nice`.
+[[nodiscard]] za::UniquePtr<Pool> makeLane(const char* name, int nice);
 // Called with a line when a split parallelFor's caller has run alone for over a second (no helper joined yet), and
 // again when that call ends; from the calling thread (any). Null: none (the engine's prints it: vr_jobs_engine.cpp).
 void setStallReport(void (*report)(const char* line)) noexcept;
@@ -411,9 +429,15 @@ template <typename F>
 }
 
 // The engine's side (vr_jobs_engine.cpp).
-void start();                // VR_Init: the game's pool made
-void registerCommands();     // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
-                             // vr_jobs_test
-void registerDiagCommands(); // vr_jobs_info, vr_jobs_sites, vr_jobs_bench, vr_jobs_test (vr_jobs_diag.cpp)
+void start();                 // VR_Init: the game's pool made
+void fitCpus(unsigned frame); // every frame (the main thread): the pool made again when the CPUs the game may run on
+                              // changed in number (a Quest's cpuset, set once its session runs)
+// fitCpus's look, with the workers the CPUs would have now (its own, every 64th frame; vr_jobs_test's with counts of
+// its choosing): true when it made the pool again. See fitCpus for when it does.
+bool              fitCpusLook(int usableWorkers);
+[[nodiscard]] int askedWorkerCount() noexcept; // the pool's size asked for by name (vr_jobs_threads), 0: the CPUs'
+void              registerCommands(); // vr_jobs_threads, vr_jobs_parallel; vr_jobs_info, vr_jobs_sites, vr_jobs_bench,
+                                      // vr_jobs_test
+void registerDiagCommands();          // vr_jobs_info, vr_jobs_sites, vr_jobs_bench, vr_jobs_test (vr_jobs_diag.cpp)
 
 } // namespace qvr::jobs

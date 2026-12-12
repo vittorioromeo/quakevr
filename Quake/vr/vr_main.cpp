@@ -188,6 +188,7 @@
 #include "vr_menu.hpp"
 #include "vr_checklist.hpp"
 #include "vr_scenario.hpp"
+#include "vr_updatepanel.hpp"
 #include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
@@ -2499,6 +2500,7 @@ int framesToShoot = 0;
 
 // The desktop window's presents and swap interval (VR_SkipSwap, VR_MirrorPresented, applySwapInterval: the main thread).
 inline constexpr int swapIntervalFlat = -1000; // applySwapInterval: vid_vsync's (VID_ApplyVSync), not VR's
+inline constexpr double mirrorUnfocusedHz = 4.0; // in VR the unfocused mirror's presents a second (vr_window_unfocused_rate 0)
 struct UnpacedSwap
 {
     double         lastPresent = 0.0;              // the last frame presented (Sys_DoubleTime)
@@ -2665,8 +2667,10 @@ extern "C" void VR_Init()
     adtank::init();                     // AD support: vr_adgun_hose_info (vr_adtank.cpp)
     Cmd_AddCommand("vr_adweapon_models", adweapons::info_f); // AD support: AD's upgraded weapons' VR models (vr_adweapons.cpp)
     Cmd_AddCommand("vr_wofs_dump", weapons::dump_f);         // the weapon settings in use, per slot (vr_weapons.cpp)
-    Cmd_AddCommand("vr_prop_dump", props::dump_f);           // the held objects' settings, per slot (vr_props.cpp)
-    Cmd_AddCommand("vr_prop_heads", props::heads_f); // the monster heads' prop slots and their weights (vr_props.cpp)
+    Cmd_AddCommand("vr_wofs_check", weapons::check_f); // no weapon with its own model inherits (vr_weapons_test.cpp)
+    Cmd_AddCommand("vr_wofs_test", weapons::test_f);   // every edit lands where its weapon reads it
+    Cmd_AddCommand("vr_prop_dump", props::dump_f);     // the held objects' settings, per slot (vr_props.cpp)
+    Cmd_AddCommand("vr_prop_heads", props::heads_f);   // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
     vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)
@@ -2766,6 +2770,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_update_highlights", updatepanel::command_f);
+    Cmd_AddCommand("vr_menu_highlights_test", updatepanel::test_f);
     Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);
@@ -3158,6 +3164,7 @@ extern "C" void VR_BeginFrame()
     {
         QVR_TRACY_SCOPE(zoneCountsAndTexts, "frame setup: counts and texts"); // (profiling builds only)
         // (each step zoned in profiling builds: "frame setup: counts and texts" was 0.18 ms a frame in a big AD map)
+        jobs::fitCpus(static_cast<unsigned>(host_framecount)); // (the pool sized for the CPUs the game has now)
         {
             QVR_TRACY_SCOPE(zoneSampleCounts, "texts: sample counts");
             sampleCounts(); // vr_memstats: the last frame's, before its texts are cleared
@@ -3459,6 +3466,11 @@ extern "C" int VR_DebugWindowUnfocused()
     return vr_debug_window_unfocused.value != 0.f ? 1 : 0;
 }
 
+extern "C" int VR_UnfocusedFullRate()
+{
+    return vr_window_unfocused_rate.value != 0.f ? 1 : 0;
+}
+
 // Android with VR running (the Quest's immersive app): the window is never shown, so no flat image is drawn into it
 // nor presented (its post-process pass and eglSwapBuffers: a swap the system doesn't show can wait on its buffer
 // queue, C4c); vr_android_window 1 keeps them (the flat-panel APK).
@@ -3479,8 +3491,9 @@ extern "C" int VR_SkipSwap()
     }
     // vr_mock_fast: a present waits for the display's refresh (vsync off or not: the compositor's pace in a window),
     // most of an unpaced frame. Present ten times a second: the window still shows the run.
-    // In VR with the window unfocused, the mirror's presents are thinned (vr_mirror_unfocused_hz): the driver's cap on
-    // a background window's frame rate must not hold the headset's frames.
+    // In VR with the window unfocused, the mirror's presents are thinned (mirrorUnfocusedHz): the driver's cap on a
+    // background window's frame rate must not hold the headset's frames. Not with vr_window_unfocused_rate 1 (for
+    // streaming it): then as focused.
     // In VR with the window focused, at most once each refresh of its display (vr_mirror_hz): a present the display
     // paces (a driver's forced vsync, the focused window's flip) never waits, as presents never outrun the monitor.
     UnpacedSwap& s = unpacedSwap;
@@ -3493,10 +3506,10 @@ extern "C" int VR_SkipSwap()
     {
         interval = 0.1;
     }
-    else if (headsetUp() && vr_mirror_unfocused_hz.value > 0.f && windowUnfocused())
+    else if (headsetUp() && VR_UnfocusedFullRate() == 0 && windowUnfocused())
     {
-        interval = 1.0 / vr_mirror_unfocused_hz.value;
-        s.capHz  = vr_mirror_unfocused_hz.value;
+        interval = 1.0 / mirrorUnfocusedHz;
+        s.capHz  = mirrorUnfocusedHz;
     }
     else if (headsetUp() && vr_mirror_hz.value != 0.f)
     {

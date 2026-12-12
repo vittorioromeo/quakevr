@@ -1,0 +1,51 @@
+Quest 3, pass 2. median/max over 3 launches of each launch's worst (ms); blocks: the first grenade and rocket
+on vrstart, the first grenade on e1m1, each on the map loaded fresh.
+S5, S6: the measurement build c26849c3b2 (P.apk). A: 2 workers at nice -4, the mix on the pool. B: 2 at -16,
+pool. C: 3 at -4, pool. D: 2 at -4, the mix on its lane (-16). E: 2 at -16, lane. F: 3 at -4, lane.
+H: the pool as fitCpus makes it (2 at -4), lane: what the final build does. thr*: the threads launch.
+
+== S5 (order thrD A B D E E D B A A B D E)
+median/max over the launches of each launch's worst; ms
+variant  block             n mix          join         sound        hole       period       frame CPU    underruns
+A        vrstart_grenade   3 5.91/6.55    5.70/5.91    5.83/6.06    449/470    27.83/32.46  22.13/22.59  0/0
+A        vrstart_rocket    3 3.27/4.06    2.34/2.55    2.39/2.60    199/236    26.82/29.22  11.91/14.12  0/0
+A        e1m1_grenade      3 2.35/3.16    2.24/2.35    2.51/3.35    123/137    19.15/20.43  11.27/11.63  0/0
+B        vrstart_grenade   3 5.78/5.87    3.46/3.84    3.60/3.99    462/516    27.12/33.78  24.94/27.63  0/0
+B        vrstart_rocket    3 2.91/4.28    2.63/4.29    2.69/4.43    216/234    28.19/28.28  11.87/12.62  0/0
+B        e1m1_grenade      3 2.52/3.38    2.20/2.30    2.44/2.63    124/135    18.35/20.38  10.52/11.81  0/0
+D        vrstart_grenade   3 3.81/7.21    0.01/0.06    0.79/0.85    437/463    25.85/27.06  19.58/21.41  0/0
+D        vrstart_rocket    3 2.65/3.10    0.01/0.01    0.39/0.45    218/221    24.05/26.16  11.81/12.40  0/0
+D        e1m1_grenade      3 2.35/2.38    0.01/0.02    2.72/4.20    136/148    20.30/21.25  10.17/11.31  0/0
+E        vrstart_grenade   3 4.35/5.80    3.23/5.80    3.37/5.92    473/479    27.04/31.44  22.32/22.76  0/0
+E        vrstart_rocket    3 2.67/3.21    0.00/0.03    0.34/0.38    208/220    23.80/26.11  11.77/12.71  0/0
+E        e1m1_grenade      3 2.51/2.65    0.03/2.17    1.69/2.34    121/122    17.52/19.82  10.27/12.20  0/0
+thrD     quiet             1 2.71/2.71    0.00/0.00    -            -          -            -            5/5
+thrD     blast             1 4.64/4.64    0.27/0.27    -            538/538    39.25/39.25  33.10/33.10  0/0
+
+== S6 (order F D H C C H D F F D H C thrH)
+median/max over the launches of each launch's worst; ms
+variant  block             n mix          join         sound        hole       period       frame CPU    underruns
+C        vrstart_grenade   3 5.86/7.11    3.93/5.59    4.15/5.72    410/410    31.26/32.02  23.20/24.86  0/0
+C        vrstart_rocket    3 6.01/10.34   1.33/2.39    2.23/2.53    211/224    24.60/26.16  11.45/11.54  0/0
+C        e1m1_grenade      3 3.86/4.79    1.52/1.66    1.86/2.49    118/120    19.58/19.95  10.63/11.30  0/0
+D        vrstart_grenade   3 5.35/6.11    0.01/0.03    0.73/0.75    444/507    29.24/29.26  21.09/22.92  0/0
+D        vrstart_rocket    3 3.19/4.27    0.01/0.02    0.33/0.38    220/240    23.93/29.00  13.60/13.89  0/0
+D        e1m1_grenade      3 2.24/2.44    0.04/0.06    2.17/2.52    134/135    18.62/19.83  10.37/10.46  0/0
+F        vrstart_grenade   3 5.78/5.92    0.02/0.06    0.60/1.07    427/444    29.50/34.90  20.51/25.52  0/0
+F        vrstart_rocket    3 4.35/4.44    0.02/0.03    0.49/0.50    222/227    27.14/30.30  11.55/14.43  0/0
+F        e1m1_grenade      3 2.52/2.54    0.01/0.04    2.12/3.44    104/149    17.66/23.14  10.24/11.37  0/0
+H        vrstart_grenade   3 4.20/5.51    0.01/0.01    0.71/0.74    408/472    29.02/29.86  13.85/21.96  0/0
+H        vrstart_rocket    3 2.67/3.19    0.01/0.03    0.35/0.37    210/216    26.63/27.56  11.74/12.30  0/0
+H        e1m1_grenade      3 2.74/3.05    0.01/0.04    2.56/2.58    122/135    17.89/22.98  10.28/10.43  0/0
+thrH     quiet             1 3.61/3.61    0.01/0.01    -            -          -            -            5/5
+thrH     blast             1 6.02/6.02    0.00/0.00    -            433/433    30.01/30.01  12.98/12.98  0/0
+
+== S7: R = the final build (R.apk), M = the base with the trace only (467114351b, M.apk); order R M M R R M
+median/max over the launches of each launch's worst; ms
+variant  block             n mix          join         sound        hole       period       frame CPU    underruns
+M        vrstart_grenade   3 10.38/13.02  5.45/6.12    6.29/7.17    428/449    28.48/30.97  22.49/25.81  0/0
+M        vrstart_rocket    3 4.81/9.01    0.03/1.71    1.93/2.01    204/222    28.38/28.53  11.74/13.63  0/0
+M        e1m1_grenade      3 5.18/5.68    0.07/1.60    2.56/2.64    106/118    19.07/19.43  10.13/11.31  0/0
+R        vrstart_grenade   3 4.27/6.27    0.00/0.01    0.98/1.05    484/536    28.93/31.36  20.84/24.81  0/0
+R        vrstart_rocket    3 2.71/3.18    0.02/0.05    0.42/0.42    233/240    25.91/28.81  11.54/12.90  0/0
+R        e1m1_grenade      3 2.14/2.23    0.01/0.02    1.59/2.12    121/122    18.77/20.59  9.95/10.08   0/0

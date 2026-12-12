@@ -28,8 +28,11 @@ static void S_MixStats_f (void)
 		Con_Printf ("  joined at %s:%d: %d (%d waited, %.4f ms each)\n", COM_SkipPath (s->file), s->line, s->joins,
 			s->waits, s->ms / s->joins);
 	}
+	if (snd_mixrecworst.ms > 0.0)
+		S_MixTracePrint ("longest", &snd_mixrecworst);
 	if (Cmd_Argc () > 1 && !q_strcasecmp (Cmd_Argv (1), "reset"))
 	{
+		memset (&snd_mixrecworst, 0, sizeof (snd_mixrecworst));
 		sndmixstats_t fresh = {false, 0, 0, 0.0, 0.0, 0, 0, -1, 0, 0, 0.0, 0.0, 0.0, 0.0, 0.0};
 		snd_mixstats = fresh;
 		memset (snd_joinsites, 0, sizeof (snd_joinsites));

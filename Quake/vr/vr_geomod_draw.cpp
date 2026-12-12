@@ -29,6 +29,9 @@ constexpr unsigned boxBinding = 11;
 unsigned           uploaded = 0; // seat-shared: the one world buffer's state (the boxes' version it holds; 0: none)
 gfx::StorageBuffer boxBuffer;    // seat-shared: the one world buffer (one GL context)
 
+const void* warmWorld = nullptr; // seat-shared: the world VR_GeomodHolesWarm last drew the holes' program early for
+int         warmFrame = -1;      // seat-shared: ... in this frame (r_framecount: every view of it)
+
 // geomodcap: the boxes' grid (QVR_WORLD_HOLES_DISCARD's): cells of cellSize units, hashed into `buckets` (a power of
 // two), each listing the boxes that meet a cell hashed to it.
 constexpr float       cellSize = 256.f;
@@ -153,6 +156,27 @@ extern "C" void VR_GeomodBoxesBind(void)
 extern "C" int VR_GeomodBoxesCount(void)
 {
     return qvr::geomod::boxCount();
+}
+
+// grassblast: the holes pre-pass's program (glprogs.world_depth_holes) drawn with before the first crater. A program's
+// first draw is finished by the PC's driver when it comes (11.7-12.4 ms for this one, every run: ROUND28,
+// "grassblast"), and the first crater's frame paid it: the main thread waited at the frame's next GL call that returns
+// a value, which was the grass's glGenBuffers. While the destructible world is on, the first frame a world is drawn
+// (the map's load, behind the loading screen; vr_geomod turned on in play: that frame) takes the holes' program with
+// no box in its buffer: nothing discarded, the same picture, the program's first use there.
+extern "C" int VR_GeomodHolesWarm(const void* world, int frame)
+{
+    using namespace qvr::geomod;
+    if (!enabled() || !world)
+    {
+        return 0;
+    }
+    if (warmWorld != world)
+    {
+        warmWorld = world;
+        warmFrame = frame;
+    }
+    return warmFrame == frame ? 1 : 0;
 }
 
 // ... a static brush entity drawn as the world's own faces are inside them (geomodents; vr_geomod.hpp).

@@ -46,6 +46,8 @@ extern "C"
     extern cvar_t snd_deferstarts;           // snd_dma.c
     extern cvar_t snd_precachenowait;        // snd_dma.c
     extern cvar_t snd_mixasync_lead;         // snd_dma.c
+    extern cvar_t snd_mixtrace;              // snd_dma.c
+    extern cvar_t snd_testclock;             // snd_dma.c
     const char*   M_Main_RowLabel(void);     // menu.c: the main menu's selected row (menu_vr pos)
     const char*   M_Main_ShownRow(int item); // menu.c: its row `item`'s label, NULL when not shown (vr_menu_quick_test)
     void          M_Main_RowsExtent(float* left, float* right); // menu.c: its rows' ends as last drawn (menu_vr pos)
@@ -1022,6 +1024,7 @@ extern int                     weaponOffsetsHotspot;
 extern int                     weaponOffsetsHotspotManual;
 extern int                     weaponOffsetsHotspotType;
 extern int                     weaponOffsetsInherit;
+extern unsigned                weaponOffsetsOwnership;
 extern int                     weaponOffsetsManual;
 extern int                     weaponOffsetsPreviewOwn;
 extern bool                    weaponOffsetsSightFocus;
@@ -1042,7 +1045,8 @@ inline constexpr int rowCvarsMax = 4; // (the most settings one row changes: Iro
 [[nodiscard]] bool rowChanged(const Item& item); // (one of them changed: the row's * mark, Reset This Page's)
 int                resetRow(const Item& item);   // (its changed settings back to their defaults: the count)
 void               listSlotChanges(za::Vector<Item>& list, za::Vector<const cvar_t*>& seen);
-void               slotPageReset(PageRef build);
+void wofsRowCvars(int slot, za::Vector<cvar_t*>& out); // (vr_wofs_test: the stand-ins its pages' rows edit)
+void slotPageReset(PageRef build);
 void pinSlotPages(int weaponSlot); // (menu_vr pageresettest: the weapon pages built for that slot; -1: the hands' again)
 [[nodiscard]] const char* weightReadout(int hand);
 // (the Retro Textures pages' template, below)

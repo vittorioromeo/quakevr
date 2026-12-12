@@ -17,6 +17,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "vr_avatar.hpp"
 #include "vr_drill.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_flatplay.hpp"
@@ -58,19 +59,17 @@ constexpr float boreLatch = 0.5f; // bitFree: seconds the bit stays let into the
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
-// The bit's steps as the model has them, back from the pilot's tip (x 69.4), in the model's units: measured from
-// progs/v_drill.mdl by Misc/quakevr/models_src/drill/drill_measure.py (--check holds this table to the model). The
-// pilot (its cone and its round shank), then the five steps narrowest first: each from its round face's front ring
-// (its bevel and the next one's groove ahead of it) back to the next step's. The bit's length and its widest radius
-// (a foe's grind, the walls' hold letting it in); the hole itself is a sphere (drill6).
+// The bit's radius along it as the model has it, back from its point (x 69.4), in the model's units: a spiral cone
+// (drillfeel), measured in slices from progs/v_drill.mdl by Misc/quakevr/models_src/drill/drill_measure.py (--check
+// holds this table to the model), each slice's widest. The bit's length and its widest radius (a foe's grind, the
+// walls' hold letting it in); the hole itself is a sphere (drill6).
 // clang-format off
 constexpr BitStep steps[] = {
-    {0.00f,  7.54f,  1.53f}, // the pilot: x 61.86 .. 69.4
-    {7.54f,  10.61f, 2.61f}, // x 58.79 .. 61.86
-    {10.61f, 14.24f, 3.46f}, // x 55.16 .. 58.79
-    {14.24f, 17.59f, 4.23f}, // x 51.81 .. 55.16
-    {17.59f, 21.49f, 5.03f}, // x 47.91 .. 51.81
-    {21.49f, 24.28f, 5.82f}, // x 45.12 .. 47.91 (the widest)
+    { 0.f,  5.f, 1.92f}, // the point: x 64.4 .. 69.4
+    { 5.f, 10.f, 3.17f},
+    {10.f, 15.f, 4.32f},
+    {15.f, 20.f, 5.27f},
+    {20.f, 25.f, 5.87f}, // x 44.4 .. 49.4 (the widest: into the chuck's sleeve)
 };
 // clang-format on
 constexpr int   stepCount   = static_cast<int>(sizeof(steps) / sizeof(steps[0]));
@@ -350,6 +349,57 @@ void serverFrame(bool ran)
     }
 }
 
+namespace
+{
+
+// drillfeel (vr_drill_test arms): flat play's arms this frame as drawn, whatever the main hand holds.
+void measureArms()
+{
+    constexpr float open = 0.05f; // units: a wrist off its arm's end by more is seen
+    if (counts.sweepAt < counts.sweepFrames)
+    {
+        counts.sweepAt++;
+        const float at   = static_cast<float>(counts.sweepAt) / static_cast<float>(counts.sweepFrames);
+        cl.viewangles[0] = glm::mix(counts.sweepFrom, counts.sweepTo, at);
+    }
+    if (counts.armSkip > 0)
+    {
+        counts.armSkip--;
+        return;
+    }
+    const bool on = twohand::helping(HAND_OFF);
+    counts.armFrames++;
+    counts.armOn = counts.armOn || on;
+    counts.armLost += counts.armOn && !on ? 1 : 0;
+    for (int h = 0; h < 2; h++)
+    {
+        const float stretch = avatar::armStretched(1 - h), gap = avatar::armWristGap(1 - h);
+        if (stretch > counts.armStretch[h])
+        {
+            counts.armStretch[h] = stretch;
+            counts.armPitch[h]   = cl.viewangles[0];
+        }
+        counts.armSum[h] += stretch;
+        counts.armGap[h] = za::max(counts.armGap[h], gap);
+        counts.armOpen[h] += gap > open ? 1 : 0;
+    }
+    const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
+    if (ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill))
+    {
+        const glm::vec3 a = view::modelPoint(*ve, modelBitRoot), b = view::modelPoint(*ve, modelBitTip);
+        const glm::vec3 p   = flatsight::crosshairHit(hands::current(), geom::vec(cl.viewangles));
+        const glm::vec3 way = glm::normalize(b - a);
+        const float     off = glm::length((p - a) - way * glm::dot(p - a, way));
+        counts.armAimOff    = za::max(counts.armAimOff, off);
+        counts.armAimSum += off;
+        const glm::vec3 eye = geom::vec(r_refdef.vieworg);
+        counts.armTip       = za::max(counts.armTip, glm::distance(b, eye));
+        counts.armPoint     = glm::distance(p, eye);
+    }
+}
+
+} // namespace
+
 void viewFrame()
 {
     QVR_PROFILE("drill fx");
@@ -357,6 +407,10 @@ void viewFrame()
     const double now        = cl.time;
     const float dt = debrisTime < 0.0 || now < debrisTime ? 0.f : static_cast<float>(za::clamp(now - debrisTime, 0.0, 0.1));
     debrisTime = now;
+    if (flatplay::active() && dt > 0.f)
+    {
+        measureArms();
+    }
     // Your hands' drills: their grinding's effects, their bits' heat and smoke (vr_drillfx.cpp).
     for (int h = 0; h < 2; h++)
     {

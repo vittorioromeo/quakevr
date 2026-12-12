@@ -7402,6 +7402,83 @@ def geomod(s):
     b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled behind the host")
     a.screenshot("geomod_host")
     b.screenshot("geomod_client")
+    geomod_grass(s, srv, a, b, eb)
+
+
+def grass_carve_check(inst):
+    """`vr_grass_carve_check` on `inst` -> its kept grass chunks' {chunks, blades, gone (left out of their buffers: their
+    floor carved away), differ (from a plain check of every blade's floor), all_kept (carve refreshes of every cell that
+    met kept chunks: the boxes set at once), back (blades shown again)}."""
+    since = inst.mark()
+    inst.cmd("vr_grass_carve_check")
+    _, line = inst.wait(r"vr_grass_carve_check: \d+ chunks", 20, since, "%s's grass check" % inst.name)
+    m = re.search(r"(\d+) chunks, (\d+) blades, (\d+) left out .*, (\d+) differ .*; (\d+) refreshes of every cell met "
+                  r"kept chunks, (\d+) blades shown again", line)
+    if not m:
+        raise StepFailed("vr_grass_carve_check's line not read: %s" % line.strip())
+    return dict(zip(("chunks", "blades", "gone", "differ", "all_kept", "back"), (int(g) for g in m.groups())))
+
+
+def geomod_grass(s, srv, a, b, eb):
+    """grassblast (2026-12-12): the grass's blades are checked against the carved world in place, from the blades every
+    kept chunk keeps (vr_grass.cpp carveRefresh). The host blasts e1m1's widest grassy floor with B beside it, then a
+    second crater over the first's edge with B's replay of it made wrong: his rollback sets his boxes at once, so
+    every cell is marked changed while his grass chunks stay kept (the refresh that checks every blade in a box
+    again, in place). After the fallback his blades left out are those a plain check of every blade leaves out, and
+    the host's."""
+    ok, line = geomod_verdict(s, a, "vr_geomodphys_test grass", "geomodphys_grass")
+    s.check("the host finds e1m1's grassy floor", ok, line)
+    at = None
+    for l in a.lines:
+        m = re.search(r"geomodphys: grass at \(([-\d.]+) ([-\d.]+) ([-\d.]+)\)", l)
+        if m:
+            at = tuple(float(m.group(i)) for i in (1, 2, 3))
+    if not s.check("the grassy floor's place is said", at is not None, "%s" % (at,)):
+        return
+    put_at(srv, b, eb, (at[0] - 160.0, at[1], at[2] + 40.0))
+    gb = {}
+    for _ in range(40):  # (a definite end: B's grass grown round his new place)
+        gb = grass_carve_check(b)
+        if gb["blades"] > 0:
+            break
+        time.sleep(0.25)
+    s.check("B's grass is grown round the grassy floor", gb.get("blades", 0) > 0, "%s" % gb)
+    ok, line = geomod_verdict(s, a, "vr_geomodphys_test grassblast2", "geomodphys_grassblast2")
+    s.check("the host blasts the grassy floor", ok, line)
+    want, got = geomod_synced(s, a, [b])
+    for _ in range(40):  # (a definite end: the crater's blades left out of B's buffers)
+        gb = grass_carve_check(b)
+        if gb["gone"] > 0:
+            break
+        time.sleep(0.25)
+    s.check("B's blades in the crater are left out (his replay's carve), as a plain check of every blade leaves them out",
+            gb["gone"] > 0 and gb["differ"] == 0 and got[0].get("hash") == want.get("hash"), "%s" % gb)
+    before = gb
+    b.cmd("vr_geomod_net mismatch")
+    since = b.mark()
+    ok, line = geomod_verdict(s, a, "vr_geomodphys_test grassblast2", "geomodphys_grassblast2")
+    s.check("the host blasts a second crater over the first's edge", ok, line)
+    _, ml = b.wait(r"geomodnet: record \d+ made otherwise here", 30, since, "B's forced mismatch on the grass")
+    _, al = b.wait(r"geomodnet: record \d+'s pieces taken as they are", 30, since, "B's fallback on the grass")
+    want, got = geomod_synced(s, a, [b])
+    s.check("B's replay of it is rolled back and its pieces taken as they are: his world pieces are the host's",
+            "the server's" in al and "NOT" not in al and got[0].get("hash") == want.get("hash"),
+            "%s / %s" % (ml.strip(), al.strip()))
+    ga = {}
+    for _ in range(40):  # (a definite end: the second crater's blades left out too)
+        gb = grass_carve_check(b)
+        ga = grass_carve_check(a)
+        if gb["gone"] > before["gone"] and ga["gone"] == gb["gone"]:
+            break
+        time.sleep(0.25)
+    s.note("B's grass before the rollback %s, after %s; the host's %s" % (before, gb, ga))
+    s.check("B's rollback checked his kept chunks' blades again in place (every cell changed, his chunks kept)",
+            gb["all_kept"] > before["all_kept"] and gb["chunks"] >= before["chunks"] > 0,
+            "%d refreshes of every cell met kept chunks (%d before)" % (gb["all_kept"], before["all_kept"]))
+    s.check("after it B's blades left out are those a plain check of every blade leaves out (the second crater's too)",
+            gb["differ"] == 0 and gb["gone"] > before["gone"], "%s" % gb)
+    s.check("B leaves out as many blades as the host, whose check agrees too",
+            ga["differ"] == 0 and ga["gone"] == gb["gone"], "host %s, B %s" % (ga, gb))
 
 
 def geomoddoors_seen(s, inst, model="*1"):

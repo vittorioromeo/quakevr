@@ -1,0 +1,135 @@
+exit=quit-on (the log matched 'gbsync: done')
+
+VR: game code built into the engine: Quake VR's, this build's
+GBSYNC frame 0 in swap: 73.860 ms; first uses:
+GBSYNC frame 0 in alias draw lists: 0.535 ms; first uses:
+GBSYNC frame 0 in swap: 0.584 ms; first uses:
+GBSYNC frame 0 in map spawn: 2.019 ms; first uses:
+GBSYNC frame 1 before the first use of ?: 3.309 ms; first uses:
+GBSYNC frame 0 before vr prewarm: 0.587 ms; first uses: [?]
+GBSYNC frame 0 in liquids: 0.796 ms; first uses:
+GBSYNC frame 0 in cords: 1.557 ms; first uses: [?]
+GBSYNC frame 0 in smooth rigs: 0.823 ms; first uses:
+GBSYNC frame 0 in world fonts: 0.514 ms; first uses:
+GBSYNC frame 0 in swap: 0.594 ms; first uses:
+GBSYNC frame 1 in permdecal table: 0.847 ms; first uses:
+GBSYNC frame 1 in map light world: 2.697 ms; first uses: [?]
+GBSYNC frame 1 before the first use of alias depth layered|MODE 0; POSEVERTTYPE 1; LAYERED 1: 0.615 ms; first uses: 
+[alias depth layered|MODE 0; POSEVERTTYPE 0; LAYERED 1]
+GBSYNC frame 1 before model ambient: 3.895 ms; first uses: [alias|OIT 0; MODE 0; ALPHATEST 0; POSEVERTTYPE 0]
+GBSYNC frame 1 before model ambient: 2.559 ms; first uses: [alias depth|MODE 0; POSEVERTTYPE 1]
+GBFIRST frame 1 world depth|OIT 0; DITHER 0; MODE 0
+GBSYNC frame 1 at brush: shading: 2.200 ms; first uses: [world|OIT 0; DITHER 0; MODE 0; NO_DECAL_RETRO 1]
+GBSYNC frame 1 in climbable ropes draw: 1.498 ms; first uses:
+GBSYNC frame 1 in water: 1.785 ms; first uses: [world|OIT 1; DITHER 0; MODE 2]
+GBSYNC frame 2 in alias: 0.764 ms; first uses:
+[startup +2.972s] summary: start-up 2967 ms; slowest: map load (map vrstart: vrstart) 2052 ms, first frame: configs, 
+autoexec 1092 ms, client: R_NewMap 855 ms, server: entities spawned 743 ms, video (window, GL context, the engine's 
+shaders) 534 ms, server: monsters' limbs and hulls (VR spawned) 248 ms; work: shaders compiled and linked 
+(GL_CreateShaders) 340 ms (1), programs from their binaries (the program cache) 302 ms (115), the program cache's pack 
+read 33 ms (1), VR programs compiled and linked (VR_PrecompilePrograms) 26 ms (1) | the map load's: hull: the wait 
+ended, after the brushes 798 ms (1), alias models (.mdl) loaded 558 ms (547), their skins (textures, normal maps) 203 
+ms (544), textures processed and uploaded (all) 192 ms (2173)
+GBSYNC frame 2 before bloodstreams: 2.014 ms; first uses:
+GBSYNC frame 3 in alias: 0.622 ms; first uses: [alias depth|MODE 0; POSEVERTTYPE 0]
+GBSYNC frame 19 at brush: shading: 2.293 ms; first uses: [world decal retro|OIT 0; DITHER 0; MODE 0]
+GBSYNC frame 22 in swap: 0.574 ms; first uses:
+GBSYNC frame 56 in swap: 0.553 ms; first uses:
+GBSYNC frame 61 in bloom: 1.007 ms; first uses:
+GBSYNC frame 90 in swap: 0.739 ms; first uses:
+GBSYNC frame 122 in swap: 0.549 ms; first uses:
+GBSYNC frame 156 in swap: 0.644 ms; first uses:
+GBSYNC frame 192 in swap: 1.030 ms; first uses:
+GBSYNC frame 228 in swap: 0.818 ms; first uses:
+GBSYNC frame 266 in swap: 0.620 ms; first uses:
+GBSYNC frame 302 in swap: 0.635 ms; first uses:
+GBSYNC frame 338 in swap: 0.621 ms; first uses:
+GBSYNC frame 374 in swap: 0.807 ms; first uses:
+GBSYNC frame 410 in swap: 0.598 ms; first uses:
+GB s2 geomod on begin 
+GBFIRST frame 439 world depth holes|OIT 0; DITHER 0; MODE 0
+GBSYNC frame 439 at brush: depth prepass: 3.642 ms; first uses: [world depth holes|OIT 0; DITHER 0; MODE 0]
+GBSYNC frame 440 in swap: 0.942 ms; first uses:
+GBSYNC frame 476 in swap: 0.672 ms; first uses:
+GB s2 geomod on end 
+GBSYNC frame 512 in swap: 0.681 ms; first uses:
+GBSYNC frame 548 in swap: 0.565 ms; first uses:
+GBSYNC frame 580 in swap: 0.780 ms; first uses:
+GBSYNC frame 612 in swap: 0.752 ms; first uses:
+GBSYNC frame 644 in swap: 0.785 ms; first uses:
+GB s2 vrstart r1 begin 
+GBSYNC frame 676 in swap: 0.600 ms; first uses:
+GBSYNC frame 688 in carve bake: 0.857 ms; first uses:
+GBSYNC frame 690 before carve lightmap: 0.542 ms; first uses:
+GBSYNC frame 700 in swap: 0.607 ms; first uses:
+GBSYNC frame 710 in vr frame setup: 1.421 ms; first uses:
+GBSYNC frame 724 in swap: 0.975 ms; first uses:
+GBSYNC frame 728 before bloodstreams: 1.100 ms; first uses:
+GBSYNC frame 772 before 3D: 1.846 ms; first uses:
+GBSYNC frame 784 in swap: 0.692 ms; first uses:
+GBSYNC frame 818 in swap: 0.710 ms; first uses:
+GBSYNC frame 846 in carve bake: 1.747 ms; first uses:
+GBSYNC frame 846 before commands: 0.532 ms; first uses:
+GBSYNC frame 850 in swap: 0.573 ms; first uses:
+GBSYNC frame 884 in swap: 0.718 ms; first uses:
+GBSYNC frame 918 in swap: 0.705 ms; first uses:
+GBSYNC frame 952 in swap: 0.556 ms; first uses:
+GBSYNC frame 955 in alias: 2.370 ms; first uses: [alias|OIT 1; MODE 0; ALPHATEST 0; POSEVERTTYPE 0]
+GBSYNC frame 984 in swap: 0.571 ms; first uses:
+GBSYNC frame 1018 in swap: 1.087 ms; first uses:
+GBSYNC frame 1052 in swap: 0.617 ms; first uses:
+GBSYNC frame 1086 in swap: 0.558 ms; first uses:
+GBSYNC frame 1119 in alias: 0.564 ms; first uses:
+GBSYNC frame 1120 in swap: 0.946 ms; first uses:
+GBSYNC frame 1154 in swap: 0.569 ms; first uses:
+GBSYNC frame 1190 in swap: 0.725 ms; first uses:
+GBSYNC frame 1226 in swap: 0.951 ms; first uses:
+GBSYNC frame 1262 in swap: 0.782 ms; first uses:
+GBSYNC frame 1298 in swap: 0.567 ms; first uses:
+GBSYNC frame 1332 in swap: 0.673 ms; first uses:
+GBSYNC frame 1364 in swap: 0.958 ms; first uses:
+GBSYNC frame 1396 in swap: 0.690 ms; first uses:
+GBSYNC frame 1428 in swap: 0.662 ms; first uses:
+GBSYNC frame 1460 in swap: 0.774 ms; first uses:
+GBSYNC frame 1498 in swap: 0.641 ms; first uses:
+GBSYNC frame 1534 in swap: 0.581 ms; first uses:
+GBSYNC frame 1570 in swap: 0.575 ms; first uses:
+GBSYNC frame 1606 in swap: 0.581 ms; first uses:
+GBSYNC frame 1642 in swap: 0.592 ms; first uses:
+GBSYNC frame 1680 in swap: 0.624 ms; first uses:
+GBSYNC frame 1716 in swap: 0.754 ms; first uses:
+GBSYNC frame 1752 in swap: 0.726 ms; first uses:
+GBSYNC frame 1790 in swap: 0.583 ms; first uses:
+GBSYNC frame 1826 in swap: 0.572 ms; first uses:
+GBSYNC frame 1864 in swap: 0.577 ms; first uses:
+GBSYNC frame 1900 in swap: 0.559 ms; first uses:
+GBSYNC frame 1936 in swap: 0.590 ms; first uses:
+GBSYNC frame 1972 in swap: 0.556 ms; first uses:
+GBSYNC frame 2010 in swap: 0.744 ms; first uses:
+GBSYNC frame 2048 in swap: 0.655 ms; first uses:
+GBSYNC frame 2084 in swap: 0.996 ms; first uses:
+GBSYNC frame 2122 in swap: 0.587 ms; first uses:
+GBSYNC frame 2158 in swap: 0.571 ms; first uses:
+GBSYNC frame 2192 in swap: 0.908 ms; first uses:
+GBSYNC frame 2224 in swap: 0.779 ms; first uses:
+GBSYNC frame 2235 before sky: 0.682 ms; first uses:
+GBSYNC frame 2256 in swap: 0.890 ms; first uses:
+GBSYNC frame 2290 in swap: 0.685 ms; first uses:
+GBSYNC frame 2322 in swap: 0.657 ms; first uses:
+GBSYNC frame 2358 in swap: 0.600 ms; first uses:
+GBSYNC frame 2394 in swap: 0.601 ms; first uses:
+GBSYNC frame 2428 in swap: 0.593 ms; first uses:
+GBSYNC frame 2464 in swap: 0.645 ms; first uses:
+GBSYNC frame 2494 in swap: 0.980 ms; first uses:
+GBSYNC frame 2530 in swap: 0.674 ms; first uses:
+GBSYNC frame 2561 in shadow alias draw: 1.644 ms; first uses:
+GBSYNC frame 2564 in swap: 0.606 ms; first uses:
+GBSYNC frame 2596 in swap: 0.772 ms; first uses:
+GBSYNC frame 2632 in swap: 0.659 ms; first uses:
+GBSYNC frame 2657 in resolve/warp: 0.580 ms; first uses:
+GBSYNC frame 2668 in swap: 0.655 ms; first uses:
+geomodx: perf r1 -- 1 blasts: 1 carved, 0 refused (queued 1, no surface 0, full 0), 1000 tries
+GB s2 vrstart r1 end 
+gbsync: done 
+
+

@@ -162,6 +162,10 @@ extern "C"
                                    // buffer on binding 11 (uploaded when they change), the solid world's shader
                                    // discarding the world's own fragments inside them
     int VR_GeomodBoxesCount(void); // ... how many there are (r_world.c: the pre-pass's program, while any are)
+    // ... 1 in the first frame a world is drawn while the destructible world is on (`world`: cl.worldmodel, `frame`:
+    // r_framecount): the pre-pass draws with the holes' program there, behind the loading screen, not first at the
+    // first crater (a program's first draw: ~12 ms of the PC's driver; grassblast)
+    int VR_GeomodHolesWarm(const void* world, int frame);
     // R_InitBModelInstance: a static brush entity whose faces give way inside the boxes as the world's own do
     // (geomodents: its brushes promoted there; retro.w 2, QVR_CF_WORLD_STATIC); 0 while there are none.
     int VR_GeomodCarvedBModel(const struct entity_s* e);
@@ -740,6 +744,7 @@ extern "C"
     void VR_FillSurfaceLux(struct msurface_s* surf,
                            unsigned*          lux_data,
                            int lightmap_width); // GL_BuildLightmaps: a lit face's light directions (deluxemaps)
+    unsigned VR_SurfaceLuxel(const struct msurface_s* surf, int i); // ... luxel i's (a carved piece's: vr_brushlight.cpp)
     void VR_ItemTextureClamp(
         struct qmodel_s* mod); // Mod_LoadBrushModel: an item box's faces' texture ranges (maps/b_*: parallax stops at their edges)
     void VR_PrecompilePrograms(

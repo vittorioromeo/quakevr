@@ -36,6 +36,7 @@
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 
+#include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -175,47 +176,27 @@ void posingSay(const za::String& text, double seconds = 4.0)
     Con_Printf("posing: %s\n", text.cStr());
 }
 
-// The slot a posed setting is written to: the weapon's own, or the one it inherits it from (the Weapon Offsets page
-// edits those too). Written there, the weapon's own copy (if it has one) goes back to its default so that it inherits
-// the pose: posed from either weapon, both hold it so.
+// A posed setting written where the weapon reads it (weapons::edit: its own value, or the one it shares with the weapon
+// it inherits it from; before weaponslots it went to the parent's slot whatever the weapon read, so the drill's posed
+// grips moved the chainsaw's and never its own), each stand-in's text before kept for the step's undo.
 void write(Step& step, int slot, Key key, float value)
 {
-    const auto remember = [&](cvar_t* var)
+    weapons::edit(slot,
+                  key,
+                  [&](cvar_t& var)
     {
-        for (const Change& c : step.changes)
+        if (!za::anyOf(step.changes.begin(), step.changes.end(), [&](const Change& c) { return c.var == &var; }))
         {
-            if (c.var == var)
-            {
-                return;
-            }
+            step.changes.pushBack({&var, var.string});
         }
-        step.changes.pushBack({var, var->string});
-    };
-    const int from   = weapons::inheritsFrom(slot);
-    const int target = from >= 0 && weapons::inherits(slot, key) ? from : slot;
-    cvar_t*   var    = weapons::cvar(target, key);
-    if (!var)
-    {
-        return;
-    }
-    remember(var);
-    Cvar_SetValueQuick(var, value);
-    if (target != slot)
-    {
-        cvar_t* own = weapons::cvar(slot, key);
-        if (own && ZA_STRCMP(own->string, own->default_string) != 0)
-        {
-            remember(own);
-            Cvar_SetQuick(own, own->default_string);
-        }
-    }
+        Cvar_SetValueQuick(&var, value);
+    });
 }
 
-// The slot whose settings are written (the source of an inherited weapon's).
+// The slot whose settings are written: the weapon's (each where it reads it: write()).
 [[nodiscard]] int writtenSlot()
 {
-    const int from = weapons::inheritsFrom(current.slot);
-    return from >= 0 ? from : current.slot;
+    return current.slot;
 }
 
 [[nodiscard]] int firstFreeHotspot(int slot)
@@ -657,6 +638,12 @@ void check_f()
 
 } // namespace
 
+void writeForTest(int slot, weapons::Key key, float value)
+{
+    Step step;
+    write(step, slot, key, value);
+}
+
 void init()
 {
     Cmd_AddCommand("vr_pose", pose_f);
@@ -787,7 +774,7 @@ bool start(int slot, qmodel_t* model, int weaponHand, Target target, int hotspot
     ZA_MEMSET(eaten, 0, sizeof(eaten));
 
     const int        from  = weapons::inheritsFrom(slot);
-    const za::String whose = from >= 0 ? " (the settings of " + slotName(from) + ", which it inherits)" : za::String{};
+    const za::String whose = from >= 0 ? " (the same model as " + slotName(from) + ": both change)" : za::String{};
     if (target == Target::Holster)
     {
         Con_Printf("Posing %s%s: %s. A/X sets it, B/Y undoes; the menu button sets it and leaves.\n",
@@ -967,7 +954,7 @@ void frame()
                               slotName(current.slot).cStr());
     if (from >= 0)
     {
-        text += " (sets " + slotName(from) + "'s)";
+        text += " (and " + slotName(from) + ", the same model)";
     }
     text += "\n" + targetLine() + "\n";
     if (current.target == Target::Holster)

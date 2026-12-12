@@ -14409,9 +14409,9 @@ QVR_TOGGLE(vr_debug_runtime_menu,
 QVR_TOGGLE(vr_debug_window_unfocused,
            "Act as if the Window Lost Focus",
            "vr_debug_window_unfocused 1: the game acts as if its desktop window had lost the focus to another "
-           "program's: the menus' warning in the top right corner; in VR the mirror presented only "
-           "vr_mirror_unfocused_hz times a second (the headset's frames never slowed); on a flat screen the "
-           "background sleep.")
+           "program's: the menus' warning in the top right corner, and the window's frame rate as Window Frame Rate When "
+           "Not Focused says: Reduced is 4 a second in VR (the headset's frames never slowed), a short sleep each "
+           "frame on a flat screen.")
 QVR_CYCLE_BYNAME(vr_debug_mirror_vsync,
                  "Act as if the Driver Forced V-Sync",
                  "vr_debug_mirror_vsync 60 (any Hz in the console): in VR the desktop window's presents wait as on a "
@@ -17046,9 +17046,19 @@ QVR_CYCLE_BYNAME(vr_mirror_hz,
                  "60 Hz monitor with the headset at 90 Hz: 45 fps in the window; a monitor as fast as the headset: "
                  "every frame). Every Headset Frame: smoother window on a slower monitor, for a 60 fps recording; if "
                  "the headset then stutters while the window has the focus, the GPU driver makes the window wait for "
-                 "the monitor (its V-Sync or G-SYNC setting): go back. Unfocused: vr_mirror_unfocused_hz.",
+                 "the monitor (its V-Sync or G-SYNC setting): go back. While another window has the focus: Window Frame "
+                 "Rate When Not Focused.",
                  {-1.f, "Up to the Monitor's"},
                  {0.f, "Every Headset Frame"})
+QVR_CYCLE_BYNAME(vr_window_unfocused_rate,
+                 "Window Frame Rate When Not Focused",
+                 "The game window's frame rate while another program's window has the focus. Reduced (the default): "
+                 "a few frames a second in VR, less work for the PC on a flat screen. Same as When Focused: for "
+                 "streaming or recording the window while you use another one (OBS, the chat). Some GPU drivers cap "
+                 "background windows (NVIDIA's Background Application Max Frame Rate) and can then slow the headset "
+                 "too: if the headset stutters, go back to Reduced.",
+                 {0.f, "Reduced"},
+                 {1.f, "Same as When Focused"})
 QVR_TOGGLE_BYNAME(vr_obs,
                   "OBS Recording Control",
                   "While a menu is open, the game looks for OBS Studio on this PC: when it finds it, a row above the "

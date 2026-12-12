@@ -490,6 +490,12 @@ za::Vector<Item> pageDebugViews()
         command("Weapon Settings Inheritance", "vr_wofs_dump")
             .help("vr_wofs_dump: in the console, the weapon slots that inherit another's settings, and from which; "
                   "vr_wofs_dump <slot> ... prints every value a slot uses (\"<-n\": slot n's)."),
+        command("Weapon Settings Check", "vr_wofs_check")
+            .help("vr_wofs_check: in the console, that only looks of one model share settings (a weapon with a model of "
+                  "its own has its own full set)."),
+        command("Weapon Settings Edit Test", "vr_wofs_test")
+            .help("vr_wofs_test: in the console, every weapon's every setting edited by each way (the pages' rows, the "
+                  "posing mode, a hotspot, the reset) and read back on that weapon; all put back."),
         command("Held Object Slots", "vr_prop_dump")
             .help("vr_prop_dump: in the console, the held-object slots holding a model and how many of each one's "
                   "settings differ from their defaults; vr_prop_dump <slot> ... (or all) prints every value and its "
@@ -1394,6 +1400,14 @@ za::Vector<Item> pageDebugProfiling()
             .help("snd_precachenowait: a precache of a sound already loaded (a monster spawned mid-game, the VR "
                   "effects' own sounds) only looks it up instead of making the frame wait for the pool's mix (4-8 ms "
                   "on the Quest in a fight). Off: every precache waits, as before. Sound Mix Stats counts them."),
+        slider("Trace Sound Mixes Over (ms)", snd_mixtrace, 0.f, 20.f, 1.f, "%.0f")
+            .help("snd_mixtrace: every sound mix and every wait for one of at least this many milliseconds printed to "
+                  "the console with what it was made of (the sound painted, the voices, who ran them, its thread's CPU "
+                  "time and preemptions, the pool's jobs). Sound Mix Stats lists the longest. 0: off."),
+        slider("Sound Clock From Frames (Hz)", snd_testclock, 0.f, 144.f, 72.f, "%.0f")
+            .help("snd_testclock: a test's clock for the sound mix, counted from the frames run instead of the sound "
+                  "device (72 with the test runs' fixed frames): the same script then paints the same samples in every "
+                  "run, so two builds' mixes can be compared sample for sample. 0, the default: the device's clock."),
         slider("New Spatial Voices a Paint", vr_snd_voice_starts, 0.f, 64.f, 1.f, "%.0f")
             .help("vr_snd_voice_starts: at most this many new spatial voices start in one paint (a frame's mix); a burst "
                   "over it (a crowd waking) starts over the next paints, none held more than two. 0: all at once."),
@@ -3213,6 +3227,10 @@ za::Vector<Item> pageDebugTools()
             .help("vr_menu_bindpanel_vr_test (headset): the main menu's bindings reminder shows the VR controllers' bound buttons; its Setup Bindings pressed with the laser opens Controller Bindings. Prints \"bindpanel_vr_test: N passed, M failed\"."),
         command("Laser Fingertip Test", "vr_laser_finger_test")
             .help("vr_laser_finger_test (headset, hands drawn): each laser leaves its index fingertip as if fully extended; the triggers squeezed, the finger curls and the origin stays put. Prints \"laser_finger_test: N passed, M failed\"."),
+        command("Update Highlights Test", "vr_menu_highlights_test")
+            .help("vr_menu_highlights_test: the main menu's Update highlights panel: its place, the keyboard, a gamepad, the mouse or the laser on it, its X, each card's test scene started (asked first over a game in progress). Starts test maps. Prints \"highlights: N passed, M failed\"."),
+        command("Show Update Highlights Again", "vr_update_highlights show")
+            .help("vr_update_highlights show: the main menu's Update highlights panel back after its X closed it (else it comes back when the game starts again)."),
         command("Menu Layout Test", "vr_menu_layout_test")
             .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")

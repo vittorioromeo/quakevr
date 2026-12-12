@@ -1,0 +1,42 @@
+exit=quit-on (the log matched 'gbgaps: done')
+
+VR: game code built into the engine: Quake VR's, this build's
+[startup +4.151s] summary: start-up 4142 ms; slowest: map load (map e1m2: e1m2) 3237 ms, first frame: configs, 
+autoexec 2329 ms, server: entities spawned 2040 ms, client: R_NewMap 871 ms, video (window, GL context, the engine's 
+shaders) 548 ms, VR_NewMap: model light grid 265 ms; work: shaders compiled and linked (GL_CreateShaders) 341 ms (1), 
+programs from their binaries (the program cache) 302 ms (115), the program cache's pack read 33 ms (1), VR programs 
+compiled and linked (VR_PrecompilePrograms) 26 ms (1) | the map load's: hull: the wait ended, after the brushes 2112 
+ms (1), alias models (.mdl) loaded 1646 ms (429), their skins (textures, normal maps) 974 ms (426), textures processed 
+and uploaded (all) 507 ms (1628)
+GBM e1m2 
+vr_grass_info: streamed: 26 chunks kept of 96 (2338 blades, 0.16 MB; most 46 chunks, 2976 blades, 0.20 MB), 68 grown, 
+42 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 1.758 ms, slowest chunk 2.751 ms
+GBM e1m7 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+GBM e2m1 
+vr_grass_info: streamed: 0 chunks kept of 8 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+GBM e3m1 
+vr_grass_info: streamed: 58 chunks kept of 75 (400 blades, 0.03 MB; most 58 chunks, 400 blades, 0.03 MB), 58 grown, 0 
+freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 0.546 ms, slowest chunk 0.719 ms
+GBM e4m1 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+GBM dm2 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.002 ms, slowest chunk 0.000 ms
+GBM dm4 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+GBM end 
+vr_grass_info: streamed: 25 chunks kept of 72 (3934 blades, 0.27 MB; most 25 chunks, 3934 blades, 0.27 MB), 25 grown, 
+0 freed; last frame 0 grown, 0 freed, 0 waiting, 0.002 ms; most a frame 0.002 ms, slowest chunk 1.813 ms
+GBM vrgeomodwater 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+GBM vrcalibration 
+vr_grass_info: streamed: 0 chunks kept of 0 (0 blades, 0.00 MB; most 0 chunks, 0 blades, 0.00 MB), 0 grown, 0 freed; 
+last frame 0 grown, 0 freed, 0 waiting, 0.001 ms; most a frame 0.001 ms, slowest chunk 0.000 ms
+
+

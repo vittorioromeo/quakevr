@@ -78,6 +78,7 @@
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
+#include "vr_platform.h"
 #include "vr_profile.hpp"
 #include "vr_units.hpp"
 
@@ -2074,11 +2075,14 @@ void init()
     makeInterpTable();
 }
 
+void stopMixLane(); // (below: the mix done and its own thread joined)
+
 void shutdown()
 {
     if (live)
     {
         stopGameWav();
+        stopMixLane();
         live->shadow.mixer.destroy();
         live->sim.destroy();
         live->mixer.destroy();
@@ -2509,6 +2513,58 @@ extern "C" int VR_SndOwns(const channel_t* ch)
     return live && (live->voiceOf[ch - snd_channels] >= 0 || live->deferred[ch - snd_channels] > 0) ? 1 : 0;
 }
 
+namespace
+{
+
+// snd_mixtrace (VR_SndMixNote): the mix under way's part in the voices, summed over its paints (the mixer's thread's),
+// and what its thread and the render's parallel loops had done as it began.
+struct MixTrace
+{
+    bool              on{false};
+    vrsndmixnote_t    note{};
+    plat::ThreadUsage usage{};
+    za::SizeT         srcCaller{0}, srcHelpers{0}, laneCaller{0}, laneHelpers{0};
+    za::U64           srcWait{0}, laneWait{0};
+};
+MixTrace mixTrace; // seat-shared: the mix's (one mix)
+
+} // namespace
+
+extern "C" void VR_SndMixNote(int end, vrsndmixnote_t* note)
+{
+    MixTrace&               t  = mixTrace;
+    const plat::ThreadUsage u  = plat::threadUsage();
+    const za::SizeT         sc = audioSources.chunksCaller.loadRelaxed(), sh = audioSources.chunksHelpers.loadRelaxed();
+    const za::SizeT         lc = audioLanes.chunksCaller.loadRelaxed(), lh = audioLanes.chunksHelpers.loadRelaxed();
+    const za::U64 sw = audioSources.waitNanoseconds.loadRelaxed(), lw = audioLanes.waitNanoseconds.loadRelaxed();
+    if (!end)
+    {
+        t.on   = true;
+        t.note = {};
+        (void)jobs::describeNow(t.note.pool, sizeof(t.note.pool));
+        t.usage       = u;
+        t.srcCaller   = sc;
+        t.srcHelpers  = sh;
+        t.laneCaller  = lc;
+        t.laneHelpers = lh;
+        t.srcWait     = sw;
+        t.laneWait    = lw;
+        return;
+    }
+    t.on               = false;
+    t.note.srcCaller   = static_cast<int>(sc - t.srcCaller);
+    t.note.srcHelpers  = static_cast<int>(sh - t.srcHelpers);
+    t.note.laneCaller  = static_cast<int>(lc - t.laneCaller);
+    t.note.laneHelpers = static_cast<int>(lh - t.laneHelpers);
+    t.note.srcWaitMs   = static_cast<double>(sw - t.srcWait) * 1e-6;
+    t.note.laneWaitMs  = static_cast<double>(lw - t.laneWait) * 1e-6;
+    t.note.cpuMs       = u.cpuSeconds < 0.0 ? -1.0 : (u.cpuSeconds - t.usage.cpuSeconds) * 1000.0;
+    t.note.preempted   = static_cast<int>(u.preempted - t.usage.preempted);
+    t.note.waited      = static_cast<int>(u.waited - t.usage.waited);
+    t.note.faults      = static_cast<int>(u.faults - t.usage.faults);
+    *note              = t.note;
+}
+
 extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
 {
     if (!live)
@@ -2563,8 +2619,10 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     {
         return;
     }
-    const int    time        = start + written;
-    const double selectStart = bench::now();
+    const int       time        = start + written;
+    const double    selectStart = bench::now();
+    const double    traceSelect = mixTrace.on ? Sys_DoubleTime() : 0.0; // (snd_mixtrace)
+    const long long madeBefore = L.startsMade, heldBefore = L.startsHeld;
     selectVoices(time);
 
     const Features f      = featuresFromCvars();
@@ -2588,7 +2646,18 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     const int    blocks      = (remain + frame - 1) / frame;
     const int    rendered    = blocks * frame;
     const double renderStart = bench::now();
+    const double traceRender = mixTrace.on ? Sys_DoubleTime() : 0.0; // (snd_mixtrace)
     renderVoices(L.mixer, blocks, L.listener, f, L.haveReverb ? &L.reverb : nullptr, L.mixL, L.mixR, L.revL, L.revR, L.antiAlias);
+    if (mixTrace.on)
+    {
+        vrsndmixnote_t& n = mixTrace.note;
+        n.selectMs += (traceRender - traceSelect) * 1000.0;
+        n.renderMs += (Sys_DoubleTime() - traceRender) * 1000.0;
+        n.voices = za::max(n.voices, used);
+        n.blocks += blocks;
+        n.started += static_cast<int>(L.startsMade - madeBefore);
+        n.held += static_cast<int>(L.startsHeld - heldBefore);
+    }
     if (bench::on)
     {
         const Mixer::Times mt = L.mixer.takeTimes();
@@ -2642,6 +2711,7 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
         L.carryR[i] = L.mixR[remain + i];
     }
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
+    mixTrace.note.spatialMs += mixTrace.on ? ms : 0.0;
     L.mixMs += (ms - L.mixMs) * 0.05;
     // (deepquest4, vr_snd_voice_starts_stats) the paints' cost
     L.paintCount++;
@@ -2667,17 +2737,33 @@ namespace
 // The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; archive/ROUND22.md, "Sound mix off the render path").
 jobs::Task mixTask;
 bool       mixPosted = false;
+// The mix's own thread (mixstall, 2026-12-12; docs/vr-port/ROUND28.md): on a Quest the pool has 2 workers, a blast's
+// carve keeps both busy for its 100-450 ms, and the mix posted to that pool waited 5-9 ms in its queue, until the
+// frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
+// posted and is done when the frame comes for it (the join's wait there: 0.01 ms). Its loops over the voices still
+// take the game pool's free workers. Made with the first mix, at the main thread's priority (jobs::waitedNice); one
+// thread asleep but for the mix on a PC. The samples mixed are the pool's (review/mixstall/results/pc_same.txt).
+za::UniquePtr<jobs::Pool> mixLane; // seat-shared: the mix's (one mix)
 
 } // namespace
 
+void qvr::audio::stopMixLane()
+{
+    VR_SndJobWait();
+    mixLane.reset();
+}
+
 extern "C" int VR_SndJobPost(void (*fn)(void*))
 {
-    jobs::Pool* p = jobs::pool();
-    if (!p || mixPosted)
+    if (!jobs::pool() || mixPosted)
     {
-        return 0;
+        return 0; // (no pool: no threads, the caller mixes itself)
     }
-    mixTask.post(*p, fn, nullptr);
+    if (!mixLane)
+    {
+        mixLane = jobs::makeLane("qvr mix", jobs::waitedNice);
+    }
+    mixTask.post(*mixLane, fn, nullptr);
     mixPosted = true;
     return 1;
 }

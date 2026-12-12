@@ -31,6 +31,8 @@
 #include "vr_api_content.h"
 #include "vr_api_phys.h"
 #include "vr_brushes.hpp"
+#include "vr_carveislands.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_brushes_internal.hpp" // (geomodsquares: Winding, clipWinding: a face's area shared with a world surface)
 #include "vr_carveperf.hpp"
 #include "vr_deform.hpp"
@@ -2433,7 +2435,9 @@ void restoreAfterLoad()
     const za::Vector<glm::dvec3> boxes = pendingBoxes;
     pendingBoxes.clear();
     setBoxes(boxes);
-    noteOwners();              // (geomodents: the saved pieces' entities)
+    noteOwners(); // (geomodents: the saved pieces' entities)
+    // (carvebits: what its carves left hanging in the air, before any client has the pieces)
+    (void)carveislands::dropLoaded(static_cast<double>(vr_geomod_island_max.value));
     geomodwater::settleNext(); // (its floods back as they were: worked out from the boxes and pieces, no rise)
     geomodnet::noteLoaded();   // (the remote clients get its pieces as they are: no carve of theirs made them)
 }

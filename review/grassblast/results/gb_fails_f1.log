@@ -1,0 +1,41 @@
+== B geomodphys
+geomodphys_grassblast: FAIL no chunk carved before the blast
+geomodphys: FAIL vr_geomodphys_test grassblast (geomodphys_grassblast: 2 passed, 1 failed)
+geomodphys: 20 passed, 1 failed
+== B geomod
+geomod_outside: FAIL an outer wall with bedrock behind it found
+geomod_light: FAIL the bedrock the outer wall's crater shows is lit
+geomod_light: FAIL ... and darker than the crater's sides
+geomod_light: FAIL the crater's sides lit, none black
+geomod: FAIL vr_geomod_test outside (geomod_outside: 0 passed, 1 failed)
+geomod: FAIL vr_geomod_test light (geomod_light: 3 passed, 3 failed)
+geomod: 12 passed, 2 failed
+== B vr_grass_test
+exit=quit-on (the log matched 'vr_grass_test: [0-9]+ passed, [0-9]+ failed')
+vr_grass_test: FAIL e1m3: the blade at the feet bends (0.00 rad, 42 shapes splatted)
+vr_grass_test: FAIL e1m3: the blade under your feet lies crushed (0.0 deg; Crush: Flatness 84)
+vr_grass_test: FAIL e1m3: grass on the blast's ring bends (0.00 at 6)
+vr_grass_test: FAIL e1m3: the blade at the feet bends (0.00 rad, 42 shapes splatted)
+vr_grass_test: FAIL e1m3: the blade under your feet lies crushed (0.0 deg; Crush: Flatness 84)
+vr_grass_test: FAIL e1m3: grass on the blast's ring bends (0.00 at 6)
+vr_grass_test: 89 passed, 6 failed
+== A geomodphys
+geomodphys: 21 passed, 0 failed
+== A geomod
+geomod_outside: FAIL an outer wall with bedrock behind it found
+geomod_light: FAIL the bedrock the outer wall's crater shows is lit
+geomod_light: FAIL ... and darker than the crater's sides
+geomod_light: FAIL the crater's sides lit, none black
+geomod: FAIL vr_geomod_test outside (geomod_outside: 0 passed, 1 failed)
+geomod: FAIL vr_geomod_test light (geomod_light: 3 passed, 3 failed)
+geomod: 12 passed, 2 failed
+== A vr_grass_test
+exit=quit-on (the log matched 'vr_grass_test: [0-9]+ passed, [0-9]+ failed')
+vr_grass_test: FAIL e1m3: the blade at the feet bends (0.00 rad, 42 shapes splatted)
+vr_grass_test: FAIL e1m3: the blade under your feet lies crushed (0.0 deg; Crush: Flatness 84)
+vr_grass_test: FAIL e1m3: grass on the blast's ring bends (0.00 at 6)
+vr_grass_test: FAIL e1m3: the blade at the feet bends (0.00 rad, 41 shapes splatted)
+vr_grass_test: FAIL e1m3: the blade under your feet lies crushed (0.0 deg; Crush: Flatness 84)
+vr_grass_test: FAIL e1m3: grass on the blast's ring bends (0.00 at 6)
+vr_grass_test: 89 passed, 6 failed
+GB FAILS DONE f1

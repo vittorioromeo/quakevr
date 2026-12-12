@@ -1,0 +1,6 @@
+# highlight_ropes: the main menu's Update highlights, "Physical ropes and chains" (Quake/vr/vr_updatepanel.cpp). The ropes
+# showcase (maps/vrropesdemo, Misc/quakevr/make_vrropesdemo_map.py) as a player meets it.
+title Update highlight: physical ropes and chains to climb, swing on and cut
+map vrropesdemo
+cvar vr_scenario_hint_time 15
+hint Grab the hanging chain and climb it. Further on, swing across the lava pit on a chain and let go at the far side; take the dagger and cut the ropes in your way.

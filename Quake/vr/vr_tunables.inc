@@ -61,7 +61,6 @@ QVR_TUNABLE(vr_foveated_inner, "0") // ... full-rate shading within this many de
 QVR_TUNABLE(vr_foveated_outer, "0") // ... 2x2 up to this many degrees, 4x4 beyond (0: the preset's: 60, 50, 40)
 QVR_TUNABLE(vr_shadow_precision, "1") // texels per unit of a light's radius, close by
 QVR_TUNABLE(vr_extmaps_green, "0") // ... their normal maps' green: 0 turned to ours where their heights (alpha) say it runs the other way (Quetoo's does), 1 as it is, 2 turned (next map)
-QVR_TUNABLE(vr_mirror_unfocused_hz, "4")
 
 // HUD and Menus > Doom on the Wrist Gadget
 QVR_TUNABLE(vr_touch_depth, "4") // ... or this far through it
@@ -268,41 +267,41 @@ QVR_TUNABLE(vr_brush_bedrock_shade, "0.6") // ... a carved world's bedrock (the 
 QVR_TUNABLE(vr_geomod_bedrock_texture, "") // ... its faces' texture: one of the map's own so named (empty, or the map has none: the built-in dark rock, vr_geomod_rock.cpp); read at each carve
 QVR_TUNABLE(vr_geomod_insides_force, "") // ... every wall's inside this one (metal wood stone brick concrete dirt rock, or a map texture's name; empty: the rules, quakevr/data/geomod_insides.txt); read at each map's load: a test aid (insidesgrunge's contact sheets)
 // World > Carve Look
-QVR_TUNABLE(vr_geomod_look_dirt_bright, "1") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_dirt_contrast, "1") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_dirt_sat, "1") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_dirt_relief, "1.5") // ... carvetex, the dirt inside (soil: what the ground's material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_dirt_scale, "1") // ... carvetex, the dirt inside (soil: what the ground's material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_dirt_bright, "0.75") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_dirt_contrast, "1.25") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_dirt_sat, "0.9") // ... carvetex, the dirt inside (soil: what the ground's material shows): its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_dirt_relief, "3.5") // ... carvetex, the dirt inside (soil: what the ground's material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_dirt_scale, "1.15") // ... carvetex, the dirt inside (soil: what the ground's material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_brick_bright, "1") // ... carvetex, the brick inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_brick_contrast, "1") // ... carvetex, the brick inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_brick_contrast, "1.15") // ... carvetex, the brick inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_brick_sat, "1") // ... carvetex, the brick inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_brick_relief, "1.75") // ... carvetex, the brick inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_brick_relief, "2") // ... carvetex, the brick inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_brick_scale, "0.5") // ... carvetex, the brick inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_concrete_bright, "0.65") // ... carvetex, the concrete inside (also what an unknown material shows): its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_concrete_contrast, "1") // ... carvetex, the concrete inside (also what an unknown material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_concrete_contrast, "1.25") // ... carvetex, the concrete inside (also what an unknown material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_concrete_sat, "1") // ... carvetex, the concrete inside (also what an unknown material shows): its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_concrete_relief, "1.75") // ... carvetex, the concrete inside (also what an unknown material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_concrete_scale, "1") // ... carvetex, the concrete inside (also what an unknown material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_stone_bright, "1") // ... carvetex, the stone inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_stone_contrast, "1") // ... carvetex, the stone inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_stone_sat, "1") // ... carvetex, the stone inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_stone_relief, "1") // ... carvetex, the stone inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_stone_scale, "1") // ... carvetex, the stone inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_metal_bright, "1") // ... carvetex, the metal inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_metal_contrast, "1") // ... carvetex, the metal inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_metal_sat, "1") // ... carvetex, the metal inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_metal_relief, "1") // ... carvetex, the metal inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_metal_scale, "1") // ... carvetex, the metal inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_wood_bright, "1") // ... carvetex, the wood inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_wood_contrast, "1") // ... carvetex, the wood inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_wood_sat, "1") // ... carvetex, the wood inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_wood_relief, "1") // ... carvetex, the wood inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_wood_scale, "1") // ... carvetex, the wood inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_rock_bright, "1") // ... carvetex, the bedrock's rock (also what a rock material shows): its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_rock_contrast, "1") // ... carvetex, the bedrock's rock (also what a rock material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_concrete_relief, "2.75") // ... carvetex, the concrete inside (also what an unknown material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_concrete_scale, "0.5") // ... carvetex, the concrete inside (also what an unknown material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_stone_bright, "0.8") // ... carvetex, the stone inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_stone_contrast, "1.25") // ... carvetex, the stone inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_stone_sat, "0.9") // ... carvetex, the stone inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_stone_relief, "4") // ... carvetex, the stone inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_stone_scale, "0.5") // ... carvetex, the stone inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_metal_bright, "0.75") // ... carvetex, the metal inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_metal_contrast, "1.1") // ... carvetex, the metal inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_metal_sat, "0.75") // ... carvetex, the metal inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_metal_relief, "2.5") // ... carvetex, the metal inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_metal_scale, "0.5") // ... carvetex, the metal inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_wood_bright, "0.5") // ... carvetex, the wood inside: its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_wood_contrast, "1.25") // ... carvetex, the wood inside: its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_wood_sat, "0.85") // ... carvetex, the wood inside: its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_wood_relief, "2.5") // ... carvetex, the wood inside: its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_wood_scale, "0.75") // ... carvetex, the wood inside: its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_rock_bright, "0.4") // ... carvetex, the bedrock's rock (also what a rock material shows): its colours times this (1: as made); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_rock_contrast, "1.25") // ... carvetex, the bedrock's rock (also what a rock material shows): its colours spread about its mean by this (1: as made; 0: flat); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 QVR_TUNABLE(vr_geomod_look_rock_sat, "1") // ... carvetex, the bedrock's rock (also what a rock material shows): its colours' saturation times this (1: as made; 0: grey); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_rock_relief, "1") // ... carvetex, the bedrock's rock (also what a rock material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
-QVR_TUNABLE(vr_geomod_look_rock_scale, "1") // ... carvetex, the bedrock's rock (also what a rock material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_rock_relief, "3") // ... carvetex, the bedrock's rock (also what a rock material shows): its bumps' strength and its parallax depth times this (1: the world's: vr_normalmap_strength, vr_parallax_depth); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
+QVR_TUNABLE(vr_geomod_look_rock_scale, "0.5") // ... carvetex, the bedrock's rock (also what a rock material shows): its size on the faces (1: a texel a unit, its 128 repeat every 128 units; 0.5: half as big); live (the world shader's call: vr_geomod_rock.cpp VR_GeomodCallLook)
 
 // Body > Body
 QVR_TUNABLE(vr_death_view_turn_speed, "30") // ... at most this fast (degrees a second)
@@ -1187,16 +1186,22 @@ QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within 
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this
 QVR_TUNABLE(vr_agrunt_tell_plant, "1") // 1: its feet planted (no step, its stand frame held) from the end of the wind-up's motion to the end of the strike
 QVR_TUNABLE(vr_agrunt_tell_step, "5") // units it steps in over the wind-up's motion (one short committed step; before: about 1 a tenth of a second all the wind-up and 3 in the strike)
-QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // the wind-up and hold times this on Easy
-QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // ... on Normal
-QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.9") // ... on Hard
-QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.78") // ... on Nightmare (quicker: a shorter tell)
+
+// Combat > Armed Grunts - Melee by Difficulty (meleeskill: vr_meleetell.cpp; every armed humanoid's melee, armed or not)
+QVR_TUNABLE(vr_agrunt_tell_skill_easy, "1.15") // on Easy: every armed humanoid's melee attack's wind-up and the pause before its strike times this
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_easy, "1.15") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_normal, "1") // on Normal: every armed humanoid's melee attack's wind-up and the pause before its strike times this (1: as tuned)
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_normal, "1") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_hard, "0.85") // on Hard: every armed humanoid's melee attack's wind-up and the pause before its strike times this
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_hard, "0.85") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_skill_nightmare, "0.7") // on Nightmare: every armed humanoid's melee attack's wind-up and the pause before its strike times this (quicker: a shorter tell)
+QVR_TUNABLE(vr_agrunt_tell_skill_recover_nightmare, "0.7") // ... its recovery, back to its guard
 
 // Combat > Armed Grunts - Unarmed Attacks (meleeunarmed: vr_meleetell.cpp; a humanoid's punches and its shove)
-QVR_TUNABLE(vr_unarmed_tell_mul_windup, "1") // every punch's and shove's wind-up times this (0.25..4; on top of the act's own times)
+QVR_TUNABLE(vr_unarmed_tell_mul_windup, "2.35") // every punch's and shove's wind-up times this (0.25..4; on top of the act's own times)
 QVR_TUNABLE(vr_unarmed_tell_mul_strike, "1") // ... a punch's strike to its blow, the shove's push (it lands at the push's end)
-QVR_TUNABLE(vr_unarmed_tell_mul_follow, "1") // ... a punch's follow-through (its blow to the strike's end), the shove's arms held out after it
-QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1") // ... the way back to its guard (a punch), to its stance (the shove)
+QVR_TUNABLE(vr_unarmed_tell_mul_follow, "1.15") // ... a punch's follow-through (its blow to the strike's end), the shove's arms held out after it
+QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1.15") // ... the way back to its guard (a punch), to its stance (the shove)
 
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
@@ -3980,11 +3985,11 @@ QVR_TUNABLE(vr_amb_shafts_steps, "32") // the sun volume's samples a pixel (4..6
 QVR_TUNABLE(vr_amb_shafts_clip, "1") // (questdefaults, his call 2026-12-07) 1: the sun volume's march only over the box of its lit cells, at the same spacing (rays missing it skipped, fewer samples for a shorter span); 0: its samples over the whole volume, as before (the A/B)
 QVR_TUNABLE(vr_amb_shafts_spot_anchor, "24") // a spot light's cone is only made when solid world lies within this many units of the light (its origin on or next to a surface, a lamp or a ceiling); 0: every spot light gets its cone (e1m5's nail traps have lights placed in mid-air)
 QVR_TUNABLE(vr_amb_motes_density, "1") // dust motes (vr_amb_motes.cpp): how many in each lit volume, times this
-QVR_TUNABLE(vr_amb_motes_size, "0.2") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
+QVR_TUNABLE(vr_amb_motes_size, "0.1") // units: a mote's half size (ash twice this); on screen whole pixels, at most vr_amb_motes_pixels
 QVR_TUNABLE(vr_amb_motes_pixels, "3") // pixels: the most a mote is across on screen (a square, as Quake's particles; ash about twice)
-QVR_TUNABLE(vr_amb_motes_bright, "0.35") // how brightly the motes catch the light
-QVR_TUNABLE(vr_amb_motes_speed, "1") // how fast they drift (with the grass's wind, Grass Wind)
-QVR_TUNABLE(vr_amb_motes_twinkle, "0.2") // 0..1: how much a mote glints as it turns (slowly)
+QVR_TUNABLE(vr_amb_motes_bright, "0.25") // how brightly the motes catch the light
+QVR_TUNABLE(vr_amb_motes_speed, "1.65") // how fast they drift (with the grass's wind, Grass Wind)
+QVR_TUNABLE(vr_amb_motes_twinkle, "1") // 0..1: how much a mote glints as it turns (slowly)
 QVR_TUNABLE(vr_amb_motes_flashlight, "1") // 1: dust motes in your torch's beam
 QVR_TUNABLE(vr_amb_motes_ash, "1") // 1: grey ash flakes near torches, flames, lava and after explosions
 QVR_TUNABLE(vr_amb_motes_ash_share, "0.45") // 0..1: of the motes near fire, this share is ash
@@ -4073,7 +4078,8 @@ QVR_TUNABLE(vr_drill_bore_radius, "18") // drill6: The round hole's radius, unit
 QVR_TUNABLE(vr_drill_bore_interval, "0.25") // drill6: Seconds at least between two of a bit's carves.
 QVR_TUNABLE(vr_drill_bore_move, "2") // drill6: Units the bit's tip must move from its last carve before it carves again (held still: no carve).
 QVR_TUNABLE(vr_drill_penetrate, "1") // drill6: The spinning bit goes into walls (the walls' hold ignores it; the housing and the hand are still held out). 0: held out of walls as any weapon.
-QVR_TUNABLE(vr_drill_spin_fps, "60") // drillgun: The bit's spin frames a second while the trigger runs it (12 frames a half turn).
+QVR_TUNABLE(vr_drill_spin_rate, "1440") // drillfeel: Degrees a second the spiral bit turns flat out (drawn at most 60 a frame).
+QVR_TUNABLE(vr_drill_spin_load, "0.5") // drillfeel: The share of that speed a wall pushed into hard takes off it (as the motor bogs down).
 QVR_TUNABLE(vr_drill_bore_shake, "1.6") // drillgun: The drill's shake in the hands times this while its bit grinds a wall.
 QVR_TUNABLE(vr_drill_debris, "5") // drillfx: Small chunks of the wall a second flung off the bit while it grinds pushed in hard (none off metal).
 QVR_TUNABLE(vr_drill_fx_sparks_metal, "80") // drillfx: Sparks a second off a metal wall the bit grinds, pushed in hard (bright, many).
@@ -4110,6 +4116,8 @@ QVR_TUNABLE(vr_drill_heat_soft, "0.5") // drillfx: ... wood and dirt this many t
 QVR_TUNABLE(vr_drill_flat_penetrate, "0.8") // drillflat: Flat play: this share of the drill (its hand to its tip) goes into walls while its bit spins (the bit at least; the hand stays out).
 QVR_TUNABLE(vr_drill_flat_turn, "20") // drillflat: Flat play: the drill turns at most this many degrees off the crosshair's ray to put its bit's line on what the crosshair is on (past it the hand moves across instead).
 QVR_TUNABLE(vr_drill_flat_push, "14") // drillflat: Flat play: units at most the drill is pushed out along its bit's line, its tip onto what the crosshair is on, while its trigger runs the bit (as far as its arm reaches).
+QVR_TUNABLE(vr_drill_flat_arm, "1.46") // drillfeel: Flat play: neither hand goes farther from its shoulder than this many times its arm's length for the drill (the wrist stands nearer: 1.46 stretches an arm 1.22 times at most, as the other two-handed weapons): past it the drill gives way, not the arm.
+QVR_TUNABLE(vr_drill_flat_lean, "30") // drillfeel: Flat play: the torso turns this many degrees more into the drill while its bit spins (on top of a long gun's stance turn), the other shoulder forward.
 QVR_TUNABLE(vr_drill_flat_back, "16") // drillflat: Flat play: units at most the drill comes back along its bit's line at a wall (it never tilts up; what is left of it goes in).
 QVR_TUNABLE(vr_drillsnd_volume, "1") // drillsound: The drill's motor and the bit's grind on a wall (the client's layers): their volume.
 QVR_TUNABLE(vr_drillsnd_motor, "0.9") // drillsound: The motor's loudness (its idle and flat-out loops).

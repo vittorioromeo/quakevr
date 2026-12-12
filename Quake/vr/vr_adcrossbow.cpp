@@ -21,6 +21,7 @@
 #include "gl_model.h"
 #include "vr_view.hpp"
 #include "vr_hands.hpp"
+#include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
 #include "vr_weapons.hpp"
 #include "vr_audio.hpp"
@@ -445,10 +446,12 @@ void prepare()
 } // namespace qvr::adcrossbow
 
 // The renderer's frame blending of a view entity drawn as two of its frames blended (ViewEntity::poseFrame: the AD
-// crossbow's string and limbs, vr_adcrossbow.cpp), after its own (R_SetupAliasFrame).
+// crossbow's string and limbs, vr_adcrossbow.cpp; the drill's bit, vr_drillspin.cpp, another player's too), after its
+// own (R_SetupAliasFrame).
 extern "C" void VR_AliasPoseOverride(const entity_t* e, const void* aliashdr, short* pose1, short* pose2, float* blend)
 {
     const qvr::view::ViewEntity* ve = qvr::view::find(e);
+    ve                              = ve ? ve : qvr::mpavatar::find(e);
     if (!ve || ve->poseFrame[0] < 0)
     {
         return;

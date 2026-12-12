@@ -1,0 +1,31 @@
+ACQUIRED by mixstall until 14:51 (foreground: com.oculus.vrshell, power: Asleep)
+before 1097 files, now 1097
+MD5 DIFFER: 24 lines
+saves: 39 before, 39 now
+SAVES MD5-IDENTICAL
+saves: 39 of before pulled again, 0 differ byte for byte; .sav files on the headset now: 39
+SAVES BYTE-IDENTICAL
+differing lines by folder:
+      2 < quakevr
+      2 < quakevr/logs/2026-12-12_07-29-39
+      2 < quakevr/logs/2026-12-12_07-30-45
+      2 < quakevr/logs/2026-12-12_07-31-52
+      2 < quakevr/logs/2026-12-12_07-32-58
+      2 < quakevr/logs/2026-12-12_07-34-05
+      2 > quakevr
+      2 > quakevr/logs/2026-12-12_14-35-59
+      2 > quakevr/logs/2026-12-12_14-36-39
+      2 > quakevr/logs/2026-12-12_14-37-18
+      2 > quakevr/logs/2026-12-12_14-37-59
+      2 > quakevr/logs/2026-12-12_14-38-41
+folders the sync made, now: 3/3 gone
+/data/app/~~b0RT9O9zFgj-ZX_FgitRdg==/com.vittorioromeo.quakevr-u-7XELqJNT-t4HsmBbVoMg==/base.apk: 1 file pulled, 0 skipped. 294.4 MB/s (40338107 bytes in 0.131s)
+4c7d22cdc30ea23212a224ea8b3c7a74 *
+4c7d22cdc30ea23212a224ea8b3c7a74 *
+data_20261212_140323 mine test_saves tree_cache_shipped_467114351bce 
+
+Broadcast completed: result=0
+RELEASED by mixstall (was mixstall since 14:41); what was in
+mWakefulness=Asleep
+    versionName=1.2.0-beta9
+QB FINAL DONE

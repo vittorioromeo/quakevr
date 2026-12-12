@@ -91,71 +91,95 @@ styles' current values, and flickering and switched lights share the steady one'
 calls it for each lit face: `lux_data`, lightmap_width texels a row, is laid out as the lightmaps.
 ========================
 */
-extern "C" void VR_FillSurfaceLux(msurface_t* surf, unsigned* lux_data, int lightmap_width)
+namespace
 {
-    lightmap_t* lm;
-    int         smax, tmax, size, i, map, nummaps;
-    vec3_t      n, r0, r1, c0, c1, c2, t, b;
-    float       det, len;
-    unsigned*   dst;
 
+struct LuxFrame
+{
+    vec3_t n, t, b;    // the shader's: the normal, the texture's s axis on the face, n x t
+    vec3_t c0, c1, c2; // ericw's (s, -t, n) turned back: the columns, over det
+    float  det;
+    int    size, nummaps;
+};
+
+// False: the surface has no directions (no .lux, unlit, a texture seen edge on).
+bool luxFrame(const msurface_t* surf, LuxFrame& f)
+{
+    vec3_t r0, r1;
     if (!surf->luxsamples || !surf->samples || surf->styles[0] == 255)
-        return;
+        return false;
 
-    smax = (surf->extents[0] >> 4) + 1;
-    tmax = (surf->extents[1] >> 4) + 1;
-    size = smax * tmax;
-    for (nummaps = 0; nummaps < MAXLIGHTMAPS && surf->styles[nummaps] != 255; nummaps++)
+    f.size = ((surf->extents[0] >> 4) + 1) * ((surf->extents[1] >> 4) + 1);
+    for (f.nummaps = 0; f.nummaps < MAXLIGHTMAPS && surf->styles[f.nummaps] != 255; f.nummaps++)
         ;
 
-    VectorCopy(surf->plane->normal, n);
+    VectorCopy(surf->plane->normal, f.n);
     if (surf->flags & SURF_PLANEBACK)
-        VectorScale(n, -1.f, n);
+        VectorScale(f.n, -1.f, f.n);
     // ericw's rows (r0 s, r1 -t, n): world direction = their inverse times the stored one (columns c0 c1 c2 / det)
     VectorCopy(surf->texinfo->vecs[0], r0);
     VectorScale(surf->texinfo->vecs[1], -1.f, r1);
     VectorNormalize(r0);
     VectorNormalize(r1);
-    CrossProduct(r1, n, c0);
-    CrossProduct(n, r0, c1);
-    CrossProduct(r0, r1, c2);
-    det = DotProduct(r0, c0);
-    if (ZA_MATH_FABSF(det) < 1e-4f)
-        return; // (a texture seen edge on: no frame)
+    CrossProduct(r1, f.n, f.c0);
+    CrossProduct(f.n, r0, f.c1);
+    CrossProduct(r0, r1, f.c2);
+    f.det = DotProduct(r0, f.c0);
+    if (ZA_MATH_FABSF(f.det) < 1e-4f)
+        return false; // (a texture seen edge on: no frame)
     // the frame out: t the texture's s axis on the face, b = n x t
-    VectorMA(r0, -DotProduct(r0, n), n, t);
-    if (VectorNormalize(t) < 1e-4f)
-        return;
-    CrossProduct(n, t, b);
+    VectorMA(r0, -DotProduct(r0, f.n), f.n, f.t);
+    if (VectorNormalize(f.t) < 1e-4f)
+        return false;
+    CrossProduct(f.n, f.t, f.b);
+    return true;
+}
 
-    lm  = &lightmaps[surf->lightmaptexturenum];
-    dst = lux_data + (lm->yofs + surf->light_t) * lightmap_width + lm->xofs + surf->light_s;
-    for (i = 0; i < size; i++)
+// The direction at luxel i (row-major), the surface's styles' added together.
+unsigned luxTexel(const msurface_t* surf, const LuxFrame& f, int i)
+{
+    vec3_t dir = {0.f, 0.f, 0.f};
+    for (int map = 0; map < f.nummaps; map++)
     {
-        vec3_t dir = {0.f, 0.f, 0.f}, out;
-        for (map = 0; map < nummaps; map++)
-        {
-            const byte* lux = surf->luxsamples + (map * size + i) * 3;
-            const byte* lit = surf->samples + (map * size + i) * 3;
-            float  x = lux[0] * (1.f / 128.f) - 1.f, y = lux[1] * (1.f / 128.f) - 1.f, z = lux[2] * (1.f / 128.f) - 1.f;
-            float  w = (lit[0] + lit[1] + lit[2]) / det;
-            vec3_t world;
-            VectorScale(c0, x, world);
-            VectorMA(world, y, c1, world);
-            VectorMA(world, z, c2, world);
-            len = VectorLength(world);
-            if (len > 1e-6f)
-                VectorMA(dir, w / len, world, dir);
-        }
-        if (VectorNormalize(dir) < 1e-6f)
-            VectorCopy(n, dir); // unlit: straight on
-        out[0]                                      = DotProduct(dir, t);
-        out[1]                                      = DotProduct(dir, b);
-        out[2]                                      = DotProduct(dir, n);
-        dst[(i / smax) * lightmap_width + i % smax] = (unsigned)Q_rint(out[0] * 127.5f + 127.5f) |
-                                                      ((unsigned)Q_rint(out[1] * 127.5f + 127.5f) << 8) |
-                                                      ((unsigned)Q_rint(out[2] * 127.5f + 127.5f) << 16) | 0xff000000u;
+        const byte* lux = surf->luxsamples + (map * f.size + i) * 3;
+        const byte* lit = surf->samples + (map * f.size + i) * 3;
+        const float x = lux[0] * (1.f / 128.f) - 1.f, y = lux[1] * (1.f / 128.f) - 1.f, z = lux[2] * (1.f / 128.f) - 1.f;
+        const float w = (lit[0] + lit[1] + lit[2]) / f.det;
+        vec3_t      world;
+        VectorScale(f.c0, x, world);
+        VectorMA(world, y, f.c1, world);
+        VectorMA(world, z, f.c2, world);
+        const float len = VectorLength(world);
+        if (len > 1e-6f)
+            VectorMA(dir, w / len, world, dir);
     }
+    if (VectorNormalize(dir) < 1e-6f)
+        VectorCopy(f.n, dir); // unlit: straight on
+    return (unsigned)Q_rint(DotProduct(dir, f.t) * 127.5f + 127.5f) |
+           ((unsigned)Q_rint(DotProduct(dir, f.b) * 127.5f + 127.5f) << 8) |
+           ((unsigned)Q_rint(DotProduct(dir, f.n) * 127.5f + 127.5f) << 16) | 0xff000000u;
+}
+
+} // namespace
+
+extern "C" void VR_FillSurfaceLux(msurface_t* surf, unsigned* lux_data, int lightmap_width)
+{
+    LuxFrame f;
+    if (!luxFrame(surf, f))
+        return;
+
+    const int         smax = (surf->extents[0] >> 4) + 1;
+    const lightmap_t* lm   = &lightmaps[surf->lightmaptexturenum];
+    unsigned*         dst  = lux_data + (lm->yofs + surf->light_t) * lightmap_width + lm->xofs + surf->light_s;
+    for (int i = 0; i < f.size; i++)
+        dst[(i / smax) * lightmap_width + i % smax] = luxTexel(surf, f, i);
+}
+
+// One luxel's (row-major) light direction as VR_FillSurfaceLux writes it; 0: the surface has none (the shader guesses).
+extern "C" unsigned VR_SurfaceLuxel(const msurface_t* surf, int i)
+{
+    LuxFrame f;
+    return luxFrame(surf, f) && i >= 0 && i < f.size ? luxTexel(surf, f, i) : 0u;
 }
 
 /*

@@ -92,11 +92,9 @@ constexpr int         wpnFlagSawChain   = 8;                      // QC QVR_WPNF
 constexpr glm::vec3 exhaustPoint{25.f, -9.f, 2.f};
 constexpr glm::vec3 exhaustOut{0.f, -1.f, 0.4f};
 // The drill's (progs/v_drill.mdl, Misc/quakevr/models_src/drill/README.md): its bent pipe's outlet on the rear block's
-// top, smoke going back and up; its spin frames (spin0..spin11: the bit a half turn in 15-degree steps) from frame 11.
+// top, smoke going back and up.
 constexpr glm::vec3 drillExhaustPoint{8.3f, -2.6f, 14.2f};
 constexpr glm::vec3 drillExhaustOut{-1.f, 0.f, 0.3f};
-constexpr int       drillSpinFirst   = 11;
-constexpr int       drillSpinFrames  = 12;
 constexpr int       wpnFlagDrill     = 1;     // QC QVR_WPNFLAG_USE_SECONDARY_AMMO on the chainsaw's id: the drill
 constexpr int       wpnFlagDrillBore = 16384; // vr_drill.cpp: its bit grinds a wall
 constexpr float     shakeDegPerMm    = 0.2f;  // the hand's turn as it shakes, degrees a mm of vr_chainsaw_shake
@@ -510,7 +508,9 @@ int dangleStep()
         hand = st.sawDrawn[HAND_MAIN] ? HAND_MAIN : st.sawDrawn[HAND_OFF] ? HAND_OFF : -1;
     }
     const view::ViewEntity* ve = hand >= 0 ? sawIn(hand) : nullptr;
-    if (!ve || (mode < 2.f && pulledOnce()))
+    // (the motor running, nothing to pull: the handle sits in its seat; drillfeel: started by its key, never by a pull,
+    // as flat play does, the dangling handle's frame kept the drill's bit from ever turning)
+    if (!ve || (flagsOf(hand) & wpnFlagSawRunning) || (mode < 2.f && pulledOnce()))
     {
         dangle.hand = -1;
         dangle.time = -1.0;
@@ -979,28 +979,6 @@ void setupView(const hands::State& s)
     {
         lines::line(st.seatWorld[sawHand], hole, 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 0.5f, 0.f, 1.f});
     }
-}
-
-bool spinFrame(int hand, int& frame)
-{
-    if (hand < 0 || hand > 1)
-    {
-        return false;
-    }
-    const view::ViewEntity* ve = sawIn(hand);
-    const int               f  = flagsOf(hand);
-    if (!ve || !isDrill(ve->ent.model) || !(f & wpnFlagDrill) || !(f & wpnFlagSawChain) || vr_drill_spin_fps.value <= 0.f)
-    {
-        return false;
-    }
-    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(ve->ent.model)));
-    if (!hdr || hdr->numframes < drillSpinFirst + drillSpinFrames)
-    {
-        return false;
-    }
-    const double steps = za::fmod(vr_gametime * static_cast<double>(vr_drill_spin_fps.value), 1e6);
-    frame              = drillSpinFirst + static_cast<int>(steps) % drillSpinFrames;
-    return true;
 }
 
 bool handleOff(int hand, int& frame)

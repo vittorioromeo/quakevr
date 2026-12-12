@@ -1,0 +1,33 @@
+exit=quit-on (the log matched 'gbgaps: done')
+
+VR: game code built into the engine: Quake VR's, this build's
+[startup +2.823s]   VR_NewMap: grass begin
+[startup +2.860s]   VR_NewMap: grass end (took 37.6 ms)
+[startup +3.737s] summary: start-up 3729 ms; slowest: map load (map vrstart: vrstart) 2697 ms, client: R_NewMap 1291 
+ms, first frame: configs, autoexec 1228 ms, server: entities spawned 886 ms, video (window, GL context, the engine's 
+shaders) 585 ms, server: monsters' limbs and hulls (VR spawned) 284 ms; work: shaders compiled and linked 
+(GL_CreateShaders) 364 ms (1), programs from their binaries (the program cache) 319 ms (115), the program cache's pack 
+read 38 ms (1), VR programs compiled and linked (VR_PrecompilePrograms) 29 ms (1) | the map load's: hull: the wait 
+ended, after the brushes 932 ms (1), alias models (.mdl) loaded 683 ms (577), their skins (textures, normal maps) 234 
+ms (574), their normal maps (authored files or made) 204 ms (434)
+vr_profile: hitch 173.1 ms (15.6 budgets), vrstart: grass 93.2, ui/hud/menu 34.2, render other 14.9, other 9.3, world 
+7.1
+  scopes: screen/3D/eye L/scene/vr opaque (text3d)/grass stream 88.2, screen/3D/eye L/scene/vr opaque (text3d) 25.4, 
+frame 9.4
+vr_profile: hitch 22.3 ms (2.0 budgets), vrstart: carved world 6.5, render other 3.5, grass 3.3, ui/hud/menu 1.6, 
+shadows dlight 1.1
+  scopes: vr frame setup/carve bake 6.4, screen/3D/eye L/scene/vr opaque (text3d)/vr grass/grass frame/grass bends 
+1.8, screen/3D/eye L/scene 1.6
+GBD r3 begin 
+  grass                  0.177    5.76   5.1%   0.081    0.85
+GBD dump 
+            vr grass             0.17   5.75   0.08   0.84     43
+              grass frame        0.16   5.74
+                grass bends      0.14   5.54
+                  grass bends: entities   0.03   0.23
+                  grass bends: map (frameEnd)   0.09   5.47
+                grass burns      0.02   0.21
+  top GPU: world+brush 0.53, amb sun volume 0.22, water 0.14, alias 0.09, setup view 0.08, vr grass 0.07
+GBD end 
+
+

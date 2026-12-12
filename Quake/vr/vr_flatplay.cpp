@@ -5646,8 +5646,11 @@ glm::vec3 bodyRide(const hands::State& s)
     // the aim, cl.viewangles). vr_flat_body_quake_bob 1: the old ride, the whole bob and the forward bob.
     const float quake = za::clamp(vr_flat_body_quake_bob.value, 0.f, 1.f);
     const float bob   = V_SeatView()->bob * (1.f - quake);
-    return (cam - glm::vec3{0.f, 0.f, bob} - (s.head + camShiftWorld(aim))) * rideShare() +
-           fwdBob(flycam::eyeAngles()) * quake;
+    // (drillfeel: nor the terrain's drop, terrainCameraDrop: the body's own pose already lowers its trunk by it
+    // (solveTorso). Ridden too, the body stood twice as low as the eye and the hands over uneven ground -- 12 units in
+    // a hole just drilled -- and the arms stretched up to the guns, past their reach: the hand off the wrist.)
+    const glm::vec3 posedEye = s.head + camShiftWorld(aim) + glm::vec3{0.f, 0.f, terrainCameraDrop()};
+    return (cam - glm::vec3{0.f, 0.f, bob} - posedEye) * rideShare() + fwdBob(flycam::eyeAngles()) * quake;
 }
 
 bool viewMove(const hands::State& s, glm::vec3& move, glm::vec3& turn)
@@ -7291,6 +7294,11 @@ glm::vec3 levelShoulderOf(const hands::State& s, int h)
 float armReach()
 {
     return armSpan();
+}
+
+float armLength()
+{
+    return armNatural();
 }
 
 glm::vec3 headLean(const glm::vec3& aim)

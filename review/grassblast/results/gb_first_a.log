@@ -1,0 +1,29 @@
+exit=quit-on (the log matched 'gbfirst: done')
+
+VR: game code built into the engine: Quake VR's, this build's
+GBTMP keepChunk 483.875 ms: to the check's end 0.132, the buffer 483.743
+[startup +3.919s] summary: start-up 3914 ms; slowest: map load (map vrstart: vrstart) 2946 ms, first frame: configs, 
+autoexec 1089 ms, client: R_NewMap 1020 ms, server: entities spawned 761 ms, video (window, GL context, the engine's 
+shaders) 562 ms, VR_NewMap: liquids 289 ms; work: shaders compiled and linked (GL_CreateShaders) 339 ms (1), programs 
+from their binaries (the program cache) 300 ms (115), the program cache's pack read 34 ms (1), VR programs compiled 
+and linked (VR_PrecompilePrograms) 26 ms (1) | the map load's: hull: the wait ended, after the brushes 811 ms (1), 
+alias models (.mdl) loaded 560 ms (577), liquids: the wave mesh 233 ms (1), their skins (textures, normal maps) 199 ms 
+(574)
+vr_grass_info: carve refresh 1 (frame 3): 0 of 0 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 ms); 0 
+checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.000 ms in all
+GB r1 begin 
+GBTMP keepChunk 12.040 ms: to the check's end 0.003, the buffer 12.037
+geomodx: perf r1 -- frame CPU worst 16.55 ms (before 2.10); 39 brushes, hash 2e0a6d095b8bdac7
+frame                    2.972  245.47 100.0%   1.732    8.02
+  grass                  0.158   12.34   5.3%   0.047    0.49
+vr_grass_info: carve refresh 2 (frame 309): 0 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.001 ms in all
+vr_grass_info: carve refresh 3 (frame 311): 1 of 77 chunks met; 1 grown again (11 blades, grow 0.091 ms, keep 12.072 
+ms); 0 checked (0 blades, 0.000 ms), 0 buffers written (0.000 ms); 12.223 ms in all
+vr_grass_info: carve refresh 4 (frame 314): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.071 ms in all
+vr_grass_info: carve refresh 5 (frame 319): 1 of 77 chunks met; 0 grown again (0 blades, grow 0.000 ms, keep 0.000 
+ms); 1 checked (11 blades, 0.000 ms), 0 buffers written (0.000 ms); 0.062 ms in all
+GB r1 end 
+
+

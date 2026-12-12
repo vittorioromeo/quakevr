@@ -16,7 +16,9 @@
     #include <signal.h>
     #include <spawn.h>
     #include <stdlib.h>
+    #include <sys/resource.h>
     #include <sys/socket.h>
+    #include <time.h>
     #include <sys/wait.h>
     #include <unistd.h>
     #include <stdio.h>
@@ -68,6 +70,26 @@ double processAgeSeconds()
 za::U64 threadCycles()
 {
     return 0u;
+}
+
+ThreadUsage threadUsage()
+{
+    ThreadUsage u;
+    timespec    ts{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts) == 0)
+    {
+        u.cpuSeconds = static_cast<double>(ts.tv_sec) + static_cast<double>(ts.tv_nsec) * 1e-9;
+    }
+    #ifdef RUSAGE_THREAD
+    rusage r{};
+    if (getrusage(RUSAGE_THREAD, &r) == 0)
+    {
+        u.preempted = r.ru_nivcsw;
+        u.waited    = r.ru_nvcsw;
+        u.faults    = r.ru_minflt + r.ru_majflt;
+    }
+    #endif
+    return u;
 }
 
 void comInitThread()

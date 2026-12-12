@@ -1,0 +1,42 @@
+the profile's grass row, max ms (CPU: stream + carved + frame + draws)
+  ab_1_A                      r1   2.65 r2   2.65 r3   0.78 g1   1.05 t1   0.28 x1   0.32
+  ab_2_B                      r1   0.39 r2   0.39 r3   1.60 g1   0.31 t1   0.39 x1   0.43
+  ab_3_B                      r1   0.39 r2   0.39 r3   0.77 g1   0.77 t1   0.47 x1   0.23
+  ab_4_A                      r1   0.45 r2   0.45 r3   1.04 g1   1.46 t1   0.37 x1   0.33
+  ab_e1m1_A                   r1   7.64 r2   7.64 r3   7.64 g1   7.64 t1   7.64 x1   1.03
+  ab_e1m1_B                   r1   8.31 r2   8.31 r3   8.31 g1   8.31 t1   8.31 x1   0.89
+the slowest carve refresh, ms
+  ab_1_A                      r1   2.52 r2   0.00 r3   0.48 g1   0.94 t1   0.56 x1   8.47
+  ab_2_B                      r1   0.01 r2   0.00 r3   0.01 g1   0.02 t1   0.07 x1   0.74
+  ab_3_B                      r1   0.01 r2   0.00 r3   0.01 g1   0.02 t1   0.07 x1   0.74
+  ab_4_A                      r1   0.32 r2   0.00 r3   0.48 g1   1.31 t1   1.00 x1   2.58
+  ab_e1m1_A                   r1   0.00 r2   0.00 r3   0.00 g1   0.00 t1   0.00 x1   0.63
+  ab_e1m1_B                   r1   0.00 r2   0.00 r3   0.00 g1   0.00 t1   0.00 x1   0.02
+the frame's max period, ms
+  ab_1_A                      r1  12.45 r2  12.45 r3  13.06 g1  11.04 t1   4.09 x1   5.26
+  ab_2_B                      r1  11.78 r2  11.78 r3  12.90 g1  12.28 t1   4.51 x1   6.48
+  ab_3_B                      r1   9.52 r2   9.52 r3   9.63 g1   9.80 t1   6.25 x1   4.32
+  ab_4_A                      r1  11.70 r2  11.70 r3  12.59 g1  13.06 t1   4.33 x1   6.04
+  ab_e1m1_A                   r1  42.18 r2  42.18 r3  42.18 g1  42.18 t1  42.18 x1  14.38
+  ab_e1m1_B                   r1  39.08 r2  39.08 r3  39.08 g1  39.08 t1  39.08 x1  14.74
+geomodx's frame CPU worst, ms
+  ab_1_A                      r1  12.03 r2   0.00 r3   6.54 g1  10.98 t1   4.03 x1   5.12
+  ab_2_B                      r1  11.72 r2   0.00 r3   6.52 g1   4.61 t1   4.46 x1   4.37
+  ab_3_B                      r1   9.46 r2   0.00 r3   5.97 g1   9.74 t1   4.02 x1   3.95
+  ab_4_A                      r1  11.53 r2   0.00 r3   6.27 g1  13.01 t1   4.27 x1   4.28
+  ab_e1m1_A                   r1   3.92 r2   1.97 r3   2.07 g1   2.85 t1   6.26 x1  14.32
+  ab_e1m1_B                   r1   3.75 r2   2.12 r3   1.97 g1   2.87 t1   5.25 x1  14.68
+the window's average frame, ms
+  ab_1_A                      r1   2.81 r2   2.74 r3   3.90 g1   2.90 t1   2.69 x1   2.83
+  ab_2_B                      r1   2.83 r2   2.75 r3   3.97 g1   3.06 t1   3.03 x1   3.28
+  ab_3_B                      r1   2.49 r2   2.44 r3   3.77 g1   2.94 t1   3.32 x1   2.78
+  ab_4_A                      r1   2.52 r2   2.47 r3   3.79 g1   2.93 t1   2.89 x1   3.10
+  ab_e1m1_A                   r1   1.61 r2   1.57 r3   1.54 g1   1.47 t1   1.57 x1   2.35
+  ab_e1m1_B                   r1   1.61 r2   1.57 r3   1.55 g1   1.51 t1   1.60 x1   2.27
+map load (s), idle window frame avg/max (ms), chunks, the carve check
+  ab_1_A                       load 1.044  idle ?  chunks 77/993  -
+  ab_2_B                       load 1.096  idle ?  chunks 77/993  77 chunks, 40029 blades, 367 left out (their floor carved away), 0 differ from a plain check of
+  ab_3_B                       load 1.132  idle ?  chunks 77/993  77 chunks, 40029 blades, 365 left out (their floor carved away), 0 differ from a plain check of
+  ab_4_A                       load 1.030  idle ?  chunks 77/993  -
+  ab_e1m1_A                    load 0.798  idle ?  chunks 12/61  -
+  ab_e1m1_B                    load 0.833  idle ?  chunks 12/61  12 chunks, 8327 blades, 0 left out (their floor carved away), 0 differ from a plain check of
