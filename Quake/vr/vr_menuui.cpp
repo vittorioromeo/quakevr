@@ -92,6 +92,7 @@
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
 #include "vr_menupaint.hpp"
+#include "vr_updatepanel.hpp"
 #include "vr_testkit.hpp"
 #include "vr_bindpanel.hpp"
 #include "vr_bindsetup.hpp"
@@ -3200,7 +3201,7 @@ bool pointTo(int hand)
     };
     light(bannerAt(m_mousex, m_mousey), tb().bannerHovered);
     light(renderdocAt(m_mousex, m_mousey), tb().renderdocHovered);
-    light(versionLinkAt(m_mousex, m_mousey), tb().linkHovered);
+    light(versionLinkAt(m_mousex, m_mousey) || updatepanel::buttonAt(m_mousex, m_mousey), tb().linkHovered);
     if (const int sb = specButtonAt(m_mousex, m_mousey); sb != previewPlace.hovered && menu::currentInstance() == 0)
     {
         if (sb >= 0)
@@ -3558,6 +3559,13 @@ void mockLaser_f()
             pointingHand = hand;
             return;
         }
+        if (float x, y; argc == 2 && updatepanel::spot(Cmd_Argv(1), x, y))
+        {
+            m            = {true, {x, y}};
+            m.menu       = target;
+            pointingHand = hand;
+            return;
+        }
         if (float x, y; argc == 2 && !q_strcasecmp(Cmd_Argv(1), "kofi"))
         {
             if (!versionLinkSpot(x, y))
@@ -3721,6 +3729,10 @@ void mockMouse_f()
     {
         spot = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2))};
         next = 3;
+    }
+    else if (Cmd_Argc() >= 2 && updatepanel::spot(Cmd_Argv(1), spot.x, spot.y))
+    {
+        next = 2;
     }
     else if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "kofi"))
     {
@@ -5053,7 +5065,7 @@ extern "C" float VR_MenuDrawContinueCard(float x, float yc, const char* title, c
 // a soft bar behind it, x0..x1 round yc (menu y), `half` true pixels each way, fading out at its edges (a glow).
 extern "C" void VR_MenuDrawBigHighlight(float x0, float x1, float yc, float half)
 {
-    if (menuui::toolbarFocused() || !styled())
+    if (menuui::toolbarFocused() || updatepanel::focused() || !styled())
     {
         return;
     }
@@ -5678,6 +5690,7 @@ extern "C" void VR_MenuDrawOverlay()
     }
 
     drawBindPanel(p, l);
+    updatepanel::draw(); // (the main menu's Update highlights)
     // The spectator camera's preview and its quick buttons: beside the reminder just drawn (on the first panel only).
     if (menuui::active() && menuui::inHeadset() && menu::currentInstance() == 0)
     {
@@ -5744,6 +5757,17 @@ extern "C" int VR_MenuKey(int key, int repeat)
     {
         tb().focused = -1;
         return 0;
+    }
+    // The main menu's Update highlights panel: a press on it, or its keys while it has the selection.
+    if (key == K_MOUSE1 && !repeat && updatepanel::press())
+    {
+        tb().focused = -1;
+        haptics::pulse(pointingHand, 0.02f, 0.3f, 200.f);
+        return 1;
+    }
+    if (!menuui::toolbarFocused() && updatepanel::key(key, repeat != 0))
+    {
+        return 1;
     }
 
     // A breadcrumb: its page (menulayout3, his item 18).
@@ -5957,7 +5981,7 @@ void qvr::menuui::openMenu(int state)
 extern "C" int VR_MenuMouseOnButtons(float x, float y)
 {
     return (menuui::toolbarShown() && (toolAt(x, y) >= 0 || crumbAt(crumbLayout(), x, y) >= 0)) ||
-           menuui::versionLinkAt(x, y);
+           updatepanel::at(x, y) || menuui::versionLinkAt(x, y);
 }
 
 extern "C" int VR_MenuReopen()

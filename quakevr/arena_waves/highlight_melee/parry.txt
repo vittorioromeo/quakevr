@@ -1,0 +1,13 @@
+arena_waves 1
+after loop
+wave pool=1
+  entry kind=grunt main=none off=none armour=none pieces=full infected=none count=2 delay=0 boss=0
+wave pool=1
+  entry kind=grunt main="Knight's Sword" off=none armour=none pieces=full infected=none count=1 delay=0 boss=0
+  entry kind=grunt main=Axe off=none armour=none pieces=full infected=none count=1 delay=0 boss=0
+wave pool=2
+  entry kind=grunt main=none off=none armour=none pieces=full infected=none count=2 delay=0 boss=0
+  entry kind=enforcer main="Knight's Sword" off=none armour=none pieces=full infected=none count=1 delay=4 boss=0
+wave pool=2
+  entry kind=knight main=none off=none armour=none pieces=full infected=none count=2 delay=0 boss=0
+  entry kind=grunt main=Axe off=none armour=none pieces=full infected=none count=1 delay=4 boss=0

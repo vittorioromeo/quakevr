@@ -103,9 +103,9 @@ vr_turn_speed|0|Options - Comfort, Teleport and Turning|Turn Speed|Options > Com
 vr_weapon_grip_mode|0|Options - Weapons and Bullet Time|Weapon Grip|Options > Weapons and Bullet Time > Weapon Grip
 vr_weapon_load_grace|0|Options - Weapons and Bullet Time|Grip Grace After Loading|Options > Weapons and Bullet Time > Grip Grace After Loading
 vr_2h_mode|0|Options - Weapons and Bullet Time|Two-Handed|Options > Weapons and Bullet Time > Two-Handed
-vr_flat_reload|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
+vr_reload_mode|0|Options - Weapons and Bullet Time|Reloading|Options > Weapons and Bullet Time > Reloading
 vr_selfshot|0|Options - Weapons and Bullet Time|Shoot Yourself|Options > Weapons and Bullet Time > Shoot Yourself
-|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
+vr_menu_bullettime|0|Options - Weapons and Bullet Time|Activation|Options > Weapons and Bullet Time > Activation
 vr_bullettime_meter_mode|0|Options - Weapons and Bullet Time|Meter Refill|Options > Weapons and Bullet Time > Meter Refill
 vr_bullettime_tap_gesture|0|Options - Weapons and Bullet Time|Screen Tap|Options > Weapons and Bullet Time > Screen Tap
 vr_bullettime_tap_blow_quiet|0|Options - Weapons and Bullet Time|Quiet After Blows|Options > Weapons and Bullet Time > Quiet After Blows
@@ -190,8 +190,8 @@ vr_ghost_hands_ignore_climb|0|Options - Player Appearance|No Ghost Climbing|Opti
 vr_ghost_hands_ignore_embed|0|Options - Player Appearance|No Ghost on Stuck Blades|Options > Player Appearance > No Ghost on Stuck Blades
 |0|Options - Player Appearance|Reset This Page|Options > Player Appearance > Reset This Page
 @page|0|Options - HUD, Haptics and Sound||Options > HUD, Haptics and Sound
-vr_flat_visor|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
-vr_menu_flat_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
+vr_hud_mode|0|Options - HUD, Haptics and Sound|HUD|Options > HUD, Haptics and Sound > HUD
+vr_crosshair|0|Options - HUD, Haptics and Sound|Crosshair|Options > HUD, Haptics and Sound > Crosshair
 vr_flat_visor_scale|0|Options - HUD, Haptics and Sound|Visor Panel Size|Options > HUD, Haptics and Sound > Visor Panel Size
 vr_menu_coop_markers|0|Options - HUD, Haptics and Sound|Player Markers|Options > HUD, Haptics and Sound > Player Markers
 vr_coop_markers_icons|0|Options - HUD, Haptics and Sound|Control Scheme Icons|Options > HUD, Haptics and Sound > Control Scheme Icons
@@ -246,11 +246,12 @@ vr_death_menu_delay|0|Saves and Autosaves|Death Menu After|Options > Saves and A
 sv_autoload|0|Saves and Autosaves|Respawn|Options > Saves and Autosaves > Respawn
 |0|Saves and Autosaves|Reset This Page|Options > Saves and Autosaves > Reset This Page
 @page|0|Options - Display and Graphics||Options > Display and Graphics
-gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
-contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
+vr_gamma|0|Options - Display and Graphics|Gamma|Options > Display and Graphics > Gamma
+vr_contrast|0|Options - Display and Graphics|Contrast|Options > Display and Graphics > Contrast
 |0|Options - Display and Graphics|Resolution and Display Mode|Options > Display and Graphics > Resolution and Display Mode
 vid_vsync|0|Options - Display and Graphics|V-Sync|Options > Display and Graphics > V-Sync
 host_maxfps|0|Options - Display and Graphics|Frame Rate Limit|Options > Display and Graphics > Frame Rate Limit
+vr_window_unfocused_rate|0|Options - Display and Graphics|Window Frame Rate When Not Focused|Options > Display and Graphics > Window Frame Rate When Not Focused
 fov|0|Options - Display and Graphics|Field Of View|Options > Display and Graphics > Field Of View
 vr_flat_reflex|0|Options - Display and Graphics|NVIDIA Reflex|Options > Display and Graphics > NVIDIA Reflex
 vr_flat_hdr|0|Options - Display and Graphics|HDR Output|Options > Display and Graphics > HDR Output
@@ -261,14 +262,14 @@ v_gunkick|0|Options - Display and Graphics|Recoil|Options > Display and Graphics
 vr_ambient_light|0|Options - Display and Graphics|Ambient Light|Options > Display and Graphics > Ambient Light
 vr_light_contrast|0|Options - Display and Graphics|Light Contrast|Options > Display and Graphics > Light Contrast
 r_dynamic|0|Options - Display and Graphics|Dynamic Lights|Options > Display and Graphics > Dynamic Lights
-vr_flat_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
+vr_render_scale|0|Options - Display and Graphics|Render Scale|Options > Display and Graphics > Render Scale
 vr_dynres|0|Options - Display and Graphics|Dynamic Resolution|Options > Display and Graphics > Dynamic Resolution
 vr_dynres_target|1|Options - Display and Graphics|Dynamic GPU Budget|Options > Display and Graphics > Dynamic GPU Budget
 vr_dynres_min|0|Options - Display and Graphics|Dynamic Lowest Scale|Options > Display and Graphics > Dynamic Lowest Scale
 vr_dynres_min_fight|1|Options - Display and Graphics|Dynamic Lowest in Fights|Options > Display and Graphics > Dynamic Lowest in Fights
 vr_dynres_max|1|Options - Display and Graphics|Dynamic Highest Scale|Options > Display and Graphics > Dynamic Highest Scale
-vr_flat_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
-vr_flat_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
+vr_upscale|0|Options - Display and Graphics|Upscaling|Options > Display and Graphics > Upscaling
+vr_upscale_sharpness|0|Options - Display and Graphics|Sharpening|Options > Display and Graphics > Sharpening
 vr_flat_dlss_mode|0|Options - Display and Graphics|DLSS Mode|Options > Display and Graphics > DLSS Mode
 vr_flat_dlss_fg|0|Options - Display and Graphics|Frame Generation|Options > Display and Graphics > Frame Generation
 vr_foveated|0|Options - Display and Graphics|Foveated Rendering|Options > Display and Graphics > Foveated Rendering
@@ -277,11 +278,11 @@ vr_fov_reduce|0|Options - Display and Graphics|FOV Reduction|Options > Display a
 vr_retro|0|Options - Display and Graphics|Retro Textures|Options > Display and Graphics > Retro Textures
 vr_retrolight|0|Options - Display and Graphics|Retro Lighting|Options > Display and Graphics > Retro Lighting
 vid_fsaa|0|Options - Display and Graphics|Antialiasing|Options > Display and Graphics > Antialiasing
-vr_flat_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
+vr_taa|0|Options - Display and Graphics|Temporal Antialiasing (TAA)|Options > Display and Graphics > Temporal Antialiasing (TAA)
 vr_taa_sharpen|0|Options - Display and Graphics|TAA Sharpening|Options > Display and Graphics > TAA Sharpening
 gl_texture_anisotropy|0|Options - Display and Graphics|Anisotropic Filtering|Options > Display and Graphics > Anisotropic Filtering
-vr_flat_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
-vr_flat_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
+vr_bloom|0|Options - Display and Graphics|Bloom|Options > Display and Graphics > Bloom
+vr_tonemap|0|Options - Display and Graphics|Tone Mapping|Options > Display and Graphics > Tone Mapping
 vr_normalmaps|0|Options - Display and Graphics|Bump Mapping|Options > Display and Graphics > Bump Mapping
 vr_pbr|0|Options - Display and Graphics|Generated Companion Maps|Options > Display and Graphics > Generated Companion Maps
 vr_pbr_strength|0|Options - Display and Graphics|Generated Relief Strength|Options > Display and Graphics > Generated Relief Strength
@@ -718,6 +719,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Debug|Calibration Figure: Floor|Advanced Settings > Debug > Calibration Figure: Floor
 |2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
+|2|Debug|Texture Tweaks (Flat Screen)|Advanced Settings > Debug > Texture Tweaks (Flat Screen)
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
 vr_bodycal_seated|0|Seated Play|Position|Options > Height and Hand Calibration > Seated Play > Position
@@ -814,6 +816,7 @@ vr_mirror_hide_hud_text|1|Recording|Hide Head Text on the Mirror|Advanced Settin
 vr_spectator_hide_hud_text|1|Recording|Hide Head Text on the Spectator Camera|Advanced Settings > Body and Display > Recording (Window View) > Hide Head Text on the Spectator Camera
 vr_recording_clean|1|Recording|Recording Mode (No Tips or Messages)|Advanced Settings > Body and Display > Recording (Window View) > Recording Mode (No Tips or Messages)
 vr_mirror_hz|1|Recording|Window Frame Rate|Advanced Settings > Body and Display > Recording (Window View) > Window Frame Rate
+vr_window_unfocused_rate|1|Recording|Window Frame Rate When Not Focused|Advanced Settings > Body and Display > Recording (Window View) > Window Frame Rate When Not Focused
 vr_obs|1|Recording|OBS Recording Control|Advanced Settings > Body and Display > Recording (Window View) > OBS Recording Control
 |1|Recording|Start or Stop Recording|Advanced Settings > Body and Display > Recording (Window View) > Start or Stop Recording
 |1|Recording|Connect to OBS Now|Advanced Settings > Body and Display > Recording (Window View) > Connect to OBS Now
@@ -2452,6 +2455,8 @@ vr_smoke_blow|1|Weapon Effects|Blow on the Smoke|Advanced Settings > Weapons > W
 vr_gunfx_impacts|1|Weapon Effects|Impacts by Material|Advanced Settings > Weapons > Weapon Effects > Impacts by Material
 vr_gunfx_ozone|1|Weapon Effects|Lightning Ozone Haze|Advanced Settings > Weapons > Weapon Effects > Lightning Ozone Haze
 vr_gunfx_enemies|1|Weapon Effects|Enemies' Gunfire Particles|Advanced Settings > Weapons > Weapon Effects > Enemies' Gunfire Particles
+vr_drill_fx|1|Weapon Effects|Drill Grinding Effects|Advanced Settings > Weapons > Weapon Effects > Drill Grinding Effects
+vr_drill_shake_flat|1|Weapon Effects|Drill View Shake (Flat)|Advanced Settings > Weapons > Weapon Effects > Drill View Shake (Flat)
 vr_tracers|1|Weapon Effects|Bullet Tracers|Advanced Settings > Weapons > Weapon Effects > Bullet Tracers
 vr_tracers_enemies|1|Weapon Effects|Enemies' Tracers|Advanced Settings > Weapons > Weapon Effects > Enemies' Tracers
 |1|Weapon Effects|Test the Held Weapon's Effects|Advanced Settings > Weapons > Weapon Effects > Test the Held Weapon's Effects
@@ -2940,7 +2945,6 @@ vr_foveated_inner|2|Tunables|Foveated Inner|Advanced Settings > Debug > Tunables
 vr_foveated_outer|2|Tunables|Foveated Outer|Advanced Settings > Debug > Tunables > Foveated Outer
 vr_shadow_precision|2|Tunables|Shadow Precision|Advanced Settings > Debug > Tunables > Shadow Precision
 vr_extmaps_green|2|Tunables|Extmaps Green|Advanced Settings > Debug > Tunables > Extmaps Green
-vr_mirror_unfocused_hz|2|Tunables|Mirror Unfocused Hz|Advanced Settings > Debug > Tunables > Mirror Unfocused Hz
 vr_touch_depth|2|Tunables|Touch Depth|Advanced Settings > Debug > Tunables > Touch Depth
 vr_touch_hover|2|Tunables|Touch Hover|Advanced Settings > Debug > Tunables > Touch Hover
 vr_touch_margin|2|Tunables|Touch Margin|Advanced Settings > Debug > Tunables > Touch Margin
@@ -3053,6 +3057,8 @@ vr_geomod_blast_ms|2|Tunables|Crater Build Budget|Advanced Settings > Debug > Tu
 vr_geomod_protect_across|2|Tunables|Protection Through Wall|Advanced Settings > Debug > Tunables > Protection Through Wall
 vr_geomod_rubble_life|2|Tunables|Rubble Life|Advanced Settings > Debug > Tunables > Rubble Life
 vr_geomod_rubble_max|2|Tunables|Rubble Max|Advanced Settings > Debug > Tunables > Rubble Max
+vr_geomod_island_max|2|Tunables|Hanging Piece Max Volume|Advanced Settings > Debug > Tunables > Hanging Piece Max Volume
+vr_geomod_island_small|2|Tunables|Hanging Piece Debris From|Advanced Settings > Debug > Tunables > Hanging Piece Debris From
 vr_geomod_door_damage|2|Tunables|Door Blow-Off Damage|Advanced Settings > Debug > Tunables > Door Blow-Off Damage
 vr_geomod_door_frame|2|Tunables|Door Frame Gone|Advanced Settings > Debug > Tunables > Door Frame Gone
 vr_geomod_lights|2|Tunables|Fixtures Put Lights Out|Advanced Settings > Debug > Tunables > Fixtures Put Lights Out
@@ -3076,6 +3082,7 @@ vr_brush_slots_start_carving|2|Tunables|Brush Slots Start (Carving)|Advanced Set
 vr_brush_bake_ms|2|Tunables|Brush Bake Ms|Advanced Settings > Debug > Tunables > Brush Bake Ms
 vr_brush_bake_workers|2|Tunables|Brush Bake Workers|Advanced Settings > Debug > Tunables > Brush Bake Workers
 vr_brush_upload_ms|2|Tunables|Brush Upload Ms|Advanced Settings > Debug > Tunables > Brush Upload Ms
+vr_brush_sync_ms|2|Tunables|Brush Sync Ms|Advanced Settings > Debug > Tunables > Brush Sync Ms
 vr_brush_luxel|2|Tunables|Brush Luxel|Advanced Settings > Debug > Tunables > Brush Luxel
 vr_brush_bake_fill|2|Tunables|Brush Bake Fill|Advanced Settings > Debug > Tunables > Brush Bake Fill
 vr_brush_bake_reach|2|Tunables|Brush Bake Reach|Advanced Settings > Debug > Tunables > Brush Bake Reach
@@ -3085,6 +3092,41 @@ vr_brush_bake_world_fade|2|Tunables|World Relight Fade|Advanced Settings > Debug
 vr_brush_bake_world_steps|2|Tunables|World Relight Steps|Advanced Settings > Debug > Tunables > World Relight Steps
 vr_brush_bake_world_uploads|2|Tunables|World Relight Uploads|Advanced Settings > Debug > Tunables > World Relight Uploads
 vr_brush_bedrock_shade|2|Tunables|Brush Bedrock Shade|Advanced Settings > Debug > Tunables > Brush Bedrock Shade
+vr_geomod_look_dirt_bright|2|Tunables|Carve Look Dirt Brightness|Advanced Settings > Debug > Tunables > Carve Look Dirt Brightness
+vr_geomod_look_dirt_contrast|2|Tunables|Carve Look Dirt Contrast|Advanced Settings > Debug > Tunables > Carve Look Dirt Contrast
+vr_geomod_look_dirt_sat|2|Tunables|Carve Look Dirt Saturation|Advanced Settings > Debug > Tunables > Carve Look Dirt Saturation
+vr_geomod_look_dirt_relief|2|Tunables|Carve Look Dirt Relief|Advanced Settings > Debug > Tunables > Carve Look Dirt Relief
+vr_geomod_look_dirt_scale|2|Tunables|Carve Look Dirt Size|Advanced Settings > Debug > Tunables > Carve Look Dirt Size
+vr_geomod_look_brick_bright|2|Tunables|Carve Look Brick Brightness|Advanced Settings > Debug > Tunables > Carve Look Brick Brightness
+vr_geomod_look_brick_contrast|2|Tunables|Carve Look Brick Contrast|Advanced Settings > Debug > Tunables > Carve Look Brick Contrast
+vr_geomod_look_brick_sat|2|Tunables|Carve Look Brick Saturation|Advanced Settings > Debug > Tunables > Carve Look Brick Saturation
+vr_geomod_look_brick_relief|2|Tunables|Carve Look Brick Relief|Advanced Settings > Debug > Tunables > Carve Look Brick Relief
+vr_geomod_look_brick_scale|2|Tunables|Carve Look Brick Size|Advanced Settings > Debug > Tunables > Carve Look Brick Size
+vr_geomod_look_concrete_bright|2|Tunables|Carve Look Concrete Brightness|Advanced Settings > Debug > Tunables > Carve Look Concrete Brightness
+vr_geomod_look_concrete_contrast|2|Tunables|Carve Look Concrete Contrast|Advanced Settings > Debug > Tunables > Carve Look Concrete Contrast
+vr_geomod_look_concrete_sat|2|Tunables|Carve Look Concrete Saturation|Advanced Settings > Debug > Tunables > Carve Look Concrete Saturation
+vr_geomod_look_concrete_relief|2|Tunables|Carve Look Concrete Relief|Advanced Settings > Debug > Tunables > Carve Look Concrete Relief
+vr_geomod_look_concrete_scale|2|Tunables|Carve Look Concrete Size|Advanced Settings > Debug > Tunables > Carve Look Concrete Size
+vr_geomod_look_stone_bright|2|Tunables|Carve Look Stone Brightness|Advanced Settings > Debug > Tunables > Carve Look Stone Brightness
+vr_geomod_look_stone_contrast|2|Tunables|Carve Look Stone Contrast|Advanced Settings > Debug > Tunables > Carve Look Stone Contrast
+vr_geomod_look_stone_sat|2|Tunables|Carve Look Stone Saturation|Advanced Settings > Debug > Tunables > Carve Look Stone Saturation
+vr_geomod_look_stone_relief|2|Tunables|Carve Look Stone Relief|Advanced Settings > Debug > Tunables > Carve Look Stone Relief
+vr_geomod_look_stone_scale|2|Tunables|Carve Look Stone Size|Advanced Settings > Debug > Tunables > Carve Look Stone Size
+vr_geomod_look_metal_bright|2|Tunables|Carve Look Metal Brightness|Advanced Settings > Debug > Tunables > Carve Look Metal Brightness
+vr_geomod_look_metal_contrast|2|Tunables|Carve Look Metal Contrast|Advanced Settings > Debug > Tunables > Carve Look Metal Contrast
+vr_geomod_look_metal_sat|2|Tunables|Carve Look Metal Saturation|Advanced Settings > Debug > Tunables > Carve Look Metal Saturation
+vr_geomod_look_metal_relief|2|Tunables|Carve Look Metal Relief|Advanced Settings > Debug > Tunables > Carve Look Metal Relief
+vr_geomod_look_metal_scale|2|Tunables|Carve Look Metal Size|Advanced Settings > Debug > Tunables > Carve Look Metal Size
+vr_geomod_look_wood_bright|2|Tunables|Carve Look Wood Brightness|Advanced Settings > Debug > Tunables > Carve Look Wood Brightness
+vr_geomod_look_wood_contrast|2|Tunables|Carve Look Wood Contrast|Advanced Settings > Debug > Tunables > Carve Look Wood Contrast
+vr_geomod_look_wood_sat|2|Tunables|Carve Look Wood Saturation|Advanced Settings > Debug > Tunables > Carve Look Wood Saturation
+vr_geomod_look_wood_relief|2|Tunables|Carve Look Wood Relief|Advanced Settings > Debug > Tunables > Carve Look Wood Relief
+vr_geomod_look_wood_scale|2|Tunables|Carve Look Wood Size|Advanced Settings > Debug > Tunables > Carve Look Wood Size
+vr_geomod_look_rock_bright|2|Tunables|Carve Look Bedrock Brightness|Advanced Settings > Debug > Tunables > Carve Look Bedrock Brightness
+vr_geomod_look_rock_contrast|2|Tunables|Carve Look Bedrock Contrast|Advanced Settings > Debug > Tunables > Carve Look Bedrock Contrast
+vr_geomod_look_rock_sat|2|Tunables|Carve Look Bedrock Saturation|Advanced Settings > Debug > Tunables > Carve Look Bedrock Saturation
+vr_geomod_look_rock_relief|2|Tunables|Carve Look Bedrock Relief|Advanced Settings > Debug > Tunables > Carve Look Bedrock Relief
+vr_geomod_look_rock_scale|2|Tunables|Carve Look Bedrock Size|Advanced Settings > Debug > Tunables > Carve Look Bedrock Size
 vr_death_view_turn_speed|2|Tunables|Immersive: Turn Speed|Advanced Settings > Debug > Tunables > Immersive: Turn Speed
 vr_death_view_smooth|2|Tunables|Immersive: Smoothing|Advanced Settings > Debug > Tunables > Immersive: Smoothing
 vr_death_view_fade|2|Tunables|Immersive: Fade|Advanced Settings > Debug > Tunables > Immersive: Fade
@@ -3836,6 +3878,11 @@ vr_agrunt_thrust_hit|2|Tunables|Blow Lands At|Advanced Settings > Debug > Tunabl
 vr_agrunt_thrust_step_draw|2|Tunables|Step While Drawing|Advanced Settings > Debug > Tunables > Step While Drawing
 vr_agrunt_thrust_step_drive|2|Tunables|Lunge Step|Advanced Settings > Debug > Tunables > Lunge Step
 vr_agrunt_thrust_keep|2|Tunables|Lunge Stops At|Advanced Settings > Debug > Tunables > Lunge Stops At
+vr_agrunt_tell_mul_windup|2|Tunables|Phase x: Wind-Up|Advanced Settings > Debug > Tunables > Phase x: Wind-Up
+vr_agrunt_tell_mul_hold|2|Tunables|Phase x: Wind-Up Hold|Advanced Settings > Debug > Tunables > Phase x: Wind-Up Hold
+vr_agrunt_tell_mul_strike|2|Tunables|Phase x: Strike|Advanced Settings > Debug > Tunables > Phase x: Strike
+vr_agrunt_tell_mul_follow|2|Tunables|Phase x: Follow-Through|Advanced Settings > Debug > Tunables > Phase x: Follow-Through
+vr_agrunt_tell_mul_recover|2|Tunables|Phase x: Recovery|Advanced Settings > Debug > Tunables > Phase x: Recovery
 vr_agrunt_tell_windup_sword|2|Tunables|Wind-Up: Sword|Advanced Settings > Debug > Tunables > Wind-Up: Sword
 vr_agrunt_tell_windup_axe|2|Tunables|Wind-Up: Axe|Advanced Settings > Debug > Tunables > Wind-Up: Axe
 vr_agrunt_tell_windup_hammer|2|Tunables|Wind-Up: Hammer|Advanced Settings > Debug > Tunables > Wind-Up: Hammer
@@ -3866,6 +3913,10 @@ vr_agrunt_tell_skill_easy|2|Tunables|Difficulty: Easy|Advanced Settings > Debug 
 vr_agrunt_tell_skill_normal|2|Tunables|Difficulty: Normal|Advanced Settings > Debug > Tunables > Difficulty: Normal
 vr_agrunt_tell_skill_hard|2|Tunables|Difficulty: Hard|Advanced Settings > Debug > Tunables > Difficulty: Hard
 vr_agrunt_tell_skill_nightmare|2|Tunables|Difficulty: Nightmare|Advanced Settings > Debug > Tunables > Difficulty: Nightmare
+vr_unarmed_tell_mul_windup|2|Tunables|Phase x: Wind-Up|Advanced Settings > Debug > Tunables > Phase x: Wind-Up
+vr_unarmed_tell_mul_strike|2|Tunables|Phase x: Strike|Advanced Settings > Debug > Tunables > Phase x: Strike
+vr_unarmed_tell_mul_follow|2|Tunables|Phase x: Follow-Through|Advanced Settings > Debug > Tunables > Phase x: Follow-Through
+vr_unarmed_tell_mul_recover|2|Tunables|Phase x: Recovery|Advanced Settings > Debug > Tunables > Phase x: Recovery
 vr_agrunt_parry_damage|2|Tunables|Parry: Damage Kept|Advanced Settings > Debug > Tunables > Parry: Damage Kept
 vr_agrunt_parry_cost|2|Tunables|Parry: Stamina Per Parry|Advanced Settings > Debug > Tunables > Parry: Stamina Per Parry
 vr_agrunt_parry_count|2|Tunables|Parry: Parries Before Disarm|Advanced Settings > Debug > Tunables > Parry: Parries Before Disarm
@@ -6481,7 +6532,42 @@ vr_drill_bore_move|2|Tunables|Carve After Moving|Advanced Settings > Debug > Tun
 vr_drill_penetrate|2|Tunables|Bit Goes Into Walls|Advanced Settings > Debug > Tunables > Bit Goes Into Walls
 vr_drill_spin_fps|2|Tunables|Spin Frames|Advanced Settings > Debug > Tunables > Spin Frames
 vr_drill_bore_shake|2|Tunables|Bore Shake|Advanced Settings > Debug > Tunables > Bore Shake
-vr_drill_debris|2|Tunables|Debris|Advanced Settings > Debug > Tunables > Debris
+vr_drill_debris|2|Tunables|FX: Chunks|Advanced Settings > Debug > Tunables > FX: Chunks
+vr_drill_fx_sparks_metal|2|Tunables|FX: Sparks (Metal)|Advanced Settings > Debug > Tunables > FX: Sparks (Metal)
+vr_drill_fx_sparks_stone|2|Tunables|FX: Sparks (Stone)|Advanced Settings > Debug > Tunables > FX: Sparks (Stone)
+vr_drill_fx_dust|2|Tunables|FX: Dust|Advanced Settings > Debug > Tunables > FX: Dust
+vr_drill_fx_chips|2|Tunables|FX: Chips|Advanced Settings > Debug > Tunables > FX: Chips
+vr_drill_fx_smoke|2|Tunables|FX: Smoke|Advanced Settings > Debug > Tunables > FX: Smoke
+vr_drill_fx_smoke_life|2|Tunables|FX: Smoke Linger|Advanced Settings > Debug > Tunables > FX: Smoke Linger
+vr_drill_fx_glow|2|Tunables|FX: Grinding Glow|Advanced Settings > Debug > Tunables > FX: Grinding Glow
+vr_drill_fx_burst|2|Tunables|FX: Carve Burst|Advanced Settings > Debug > Tunables > FX: Carve Burst
+vr_drill_fx_metal|2|Tunables|FX: Metal Strength|Advanced Settings > Debug > Tunables > FX: Metal Strength
+vr_drill_fx_stone|2|Tunables|FX: Stone Strength|Advanced Settings > Debug > Tunables > FX: Stone Strength
+vr_drill_fx_wood|2|Tunables|FX: Wood Strength|Advanced Settings > Debug > Tunables > FX: Wood Strength
+vr_drill_fx_dirt|2|Tunables|FX: Dirt Strength|Advanced Settings > Debug > Tunables > FX: Dirt Strength
+vr_drill_fx_press_depth|2|Tunables|FX: Full Press Depth|Advanced Settings > Debug > Tunables > FX: Full Press Depth
+vr_drill_fx_press_min|2|Tunables|FX: Touch Share|Advanced Settings > Debug > Tunables > FX: Touch Share
+vr_drill_fx_press_flat|2|Tunables|FX: Press, Flat|Advanced Settings > Debug > Tunables > FX: Press, Flat
+vr_drill_fx_cap|2|Tunables|FX: Particle Budget|Advanced Settings > Debug > Tunables > FX: Particle Budget
+vr_drill_fx_force|2|Tunables|FX: Force Material|Advanced Settings > Debug > Tunables > FX: Force Material
+vr_drill_shake_mm|2|Tunables|Shake: Grinding|Advanced Settings > Debug > Tunables > Shake: Grinding
+vr_drill_shake_hz|2|Tunables|Shake: Frequency|Advanced Settings > Debug > Tunables > Shake: Frequency
+vr_drill_shake_turn|2|Tunables|Shake: Turn|Advanced Settings > Debug > Tunables > Shake: Turn
+vr_drill_shake_wobble|2|Tunables|Shake: Wobble|Advanced Settings > Debug > Tunables > Shake: Wobble
+vr_drill_shake_in|2|Tunables|Shake: Ramp In|Advanced Settings > Debug > Tunables > Shake: Ramp In
+vr_drill_shake_out|2|Tunables|Shake: Ramp Out|Advanced Settings > Debug > Tunables > Shake: Ramp Out
+vr_drill_shake_2h|2|Tunables|Shake: Two-Handed|Advanced Settings > Debug > Tunables > Shake: Two-Handed
+vr_drill_shake_flat_deg|2|Tunables|Shake: Flat View|Advanced Settings > Debug > Tunables > Shake: Flat View
+vr_drill_haptic|2|Tunables|Buzz: Drill Hand|Advanced Settings > Debug > Tunables > Buzz: Drill Hand
+vr_drill_haptic_bar|2|Tunables|Buzz: Bar Hand|Advanced Settings > Debug > Tunables > Buzz: Bar Hand
+vr_drill_haptic_hz|2|Tunables|Buzz: Frequency|Advanced Settings > Debug > Tunables > Buzz: Frequency
+vr_drill_heat_time|2|Tunables|Heat: Time to Full|Advanced Settings > Debug > Tunables > Heat: Time to Full
+vr_drill_heat_metal|2|Tunables|Heat: Metal|Advanced Settings > Debug > Tunables > Heat: Metal
+vr_drill_heat_soft|2|Tunables|Heat: Wood and Dirt|Advanced Settings > Debug > Tunables > Heat: Wood and Dirt
+vr_drill_flat_penetrate|2|Tunables|Flat: Drill Goes In|Advanced Settings > Debug > Tunables > Flat: Drill Goes In
+vr_drill_flat_turn|2|Tunables|Flat: Turn to Crosshair|Advanced Settings > Debug > Tunables > Flat: Turn to Crosshair
+vr_drill_flat_push|2|Tunables|Flat: Push onto Crosshair|Advanced Settings > Debug > Tunables > Flat: Push onto Crosshair
+vr_drill_flat_back|2|Tunables|Flat: Back at a Wall|Advanced Settings > Debug > Tunables > Flat: Back at a Wall
 vr_drillsnd_volume|2|Tunables|Volume|Advanced Settings > Debug > Tunables > Volume
 vr_drillsnd_motor|2|Tunables|Motor|Advanced Settings > Debug > Tunables > Motor
 vr_drillsnd_grind|2|Tunables|Grind|Advanced Settings > Debug > Tunables > Grind
@@ -6706,6 +6792,8 @@ vr_parallax_debug|2|Debug - Views|Show Parallax Depth|Advanced Settings > Debug 
 r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views > Show Entity Boxes
 |2|Debug - Views|Reset This Page|Advanced Settings > Debug > Views > Reset This Page
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
+vr_grass_grout_show|2|Debug - Grass|Grout Mask|Advanced Settings > Debug > Grass > Grout Mask
+|2|Debug - Grass|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Test Texture Marks (start)
 |2|Debug - Grass|Grass: Info|Advanced Settings > Debug > Grass > Grass: Info
 |2|Debug - Grass|Grass: Stream Test|Advanced Settings > Debug > Grass > Grass: Stream Test
 |2|Debug - Grass|Grass: Hands Test|Advanced Settings > Debug > Grass > Grass: Hands Test
@@ -6961,6 +7049,8 @@ snd_mixasync|2|Debug - Profiling and Memory|Sound Mix on the Pool|Advanced Setti
 snd_mixasync_lead|2|Debug - Profiling and Memory|Sound Paint Left to the Pool|Advanced Settings > Debug > Profiling and Memory > Sound Paint Left to the Pool
 snd_deferstarts|2|Debug - Profiling and Memory|Sounds Started After the Mix|Advanced Settings > Debug > Profiling and Memory > Sounds Started After the Mix
 snd_precachenowait|2|Debug - Profiling and Memory|Loaded Sounds' Precaches Don't Wait|Advanced Settings > Debug > Profiling and Memory > Loaded Sounds' Precaches Don't Wait
+snd_mixtrace|2|Debug - Profiling and Memory|Trace Sound Mixes Over (ms)|Advanced Settings > Debug > Profiling and Memory > Trace Sound Mixes Over (ms)
+snd_testclock|2|Debug - Profiling and Memory|Sound Clock From Frames (Hz)|Advanced Settings > Debug > Profiling and Memory > Sound Clock From Frames (Hz)
 vr_snd_voice_starts|2|Debug - Profiling and Memory|New Spatial Voices a Paint|Advanced Settings > Debug > Profiling and Memory > New Spatial Voices a Paint
 |2|Debug - Profiling and Memory|Spatial Voice Start Stats|Advanced Settings > Debug > Profiling and Memory > Spatial Voice Start Stats
 |2|Debug - Profiling and Memory|Sound Mix Stats|Advanced Settings > Debug > Profiling and Memory > Sound Mix Stats
@@ -7094,6 +7184,8 @@ vr_flat_prl_hold|2|Debug - Reports|Procedural Reload: Hold Real Reload at Key|Ad
 vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced Settings > Debug > Reports > Procedural Reload: Print Hand Path
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
+|2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
+|2|Debug - Reports|Texture Tweaks: Bake Test|Advanced Settings > Debug > Reports > Texture Tweaks: Bake Test
 |2|Debug - Reports|Death Studio|Advanced Settings > Debug > Reports > Death Studio
 |2|Debug - Reports|Reload Studio|Advanced Settings > Debug > Reports > Reload Studio
 vr_imgui_idcheck|2|Debug - Reports|ImGui ID Check|Advanced Settings > Debug > Reports > ImGui ID Check
@@ -7291,6 +7383,7 @@ vr_coop_flatseat|2|Debug - Reports|Local Co-op: Flat-Screen Player|Advanced Sett
 |2|Debug - Reports|Splitscreen: Look Test|Advanced Settings > Debug > Reports > Splitscreen: Look Test
 |2|Debug - Reports|Splitscreen: Feet on the Floor|Advanced Settings > Debug > Reports > Splitscreen: Feet on the Floor
 |2|Debug - Reports|Flatscreen: Eye Height Test|Advanced Settings > Debug > Reports > Flatscreen: Eye Height Test
+|2|Debug - Reports|Flatscreen: Body Out Of The View Test|Advanced Settings > Debug > Reports > Flatscreen: Body Out Of The View Test
 |2|Debug - Reports|Splitscreen: Feet Test|Advanced Settings > Debug > Reports > Splitscreen: Feet Test
 |2|Debug - Reports|Network: Drawn Near Me|Advanced Settings > Debug > Reports > Network: Drawn Near Me
 |2|Debug - Reports|Network: Other Players' Gear|Advanced Settings > Debug > Reports > Network: Other Players' Gear
@@ -7490,6 +7583,8 @@ vr_maps_allow_local|2|Debug - Tools|Allow Local Map Hosts|Advanced Settings > De
 |2|Debug - Tools|Console Page Test|Advanced Settings > Debug > Tools > Console Page Test
 |2|Debug - Tools|VR Bindings Reminder Test|Advanced Settings > Debug > Tools > VR Bindings Reminder Test
 |2|Debug - Tools|Laser Fingertip Test|Advanced Settings > Debug > Tools > Laser Fingertip Test
+|2|Debug - Tools|Update Highlights Test|Advanced Settings > Debug > Tools > Update Highlights Test
+|2|Debug - Tools|Show Update Highlights Again|Advanced Settings > Debug > Tools > Show Update Highlights Again
 |2|Debug - Tools|Menu Layout Test|Advanced Settings > Debug > Tools > Menu Layout Test
 |2|Debug - Tools|Menu Stops Walking Test|Advanced Settings > Debug > Tools > Menu Stops Walking Test
 |2|Debug - Tools|Continue Rows Test|Advanced Settings > Debug > Tools > Continue Rows Test
@@ -7608,6 +7703,7 @@ vr_brush_bake|2|Debug - Tools|Bake the Brushes' Light|Advanced Settings > Debug 
 vr_brush_bake_world|2|Debug - Tools|Relight the World Round Craters|Advanced Settings > Debug > Tools > Relight the World Round Craters
 |2|Debug - Tools|World Relight Status|Advanced Settings > Debug > Tools > World Relight Status
 |2|Debug - Tools|Light Fixtures|Advanced Settings > Debug > Tools > Light Fixtures
+|2|Debug - Tools|Carved Supports|Advanced Settings > Debug > Tools > Carved Supports
 |2|Debug - Tools|Bake Every Brush Again|Advanced Settings > Debug > Tools > Bake Every Brush Again
 |2|Debug - Tools|Bake a Map Copy with Its Brushes|Advanced Settings > Debug > Tools > Bake a Map Copy with Its Brushes
 |2|Debug - Tools|The Lights the Bake Sees|Advanced Settings > Debug > Tools > The Lights the Bake Sees
@@ -7860,8 +7956,9 @@ vr_struggle_force|2|Debug - Tests|Every Downed One Struggles|Advanced Settings >
 |2|Debug - Tests|Nearest Body Contact|Advanced Settings > Debug > Tests > Nearest Body Contact
 |2|Debug - Tests|Closest Melee Approach|Advanced Settings > Debug > Tests > Closest Melee Approach
 |2|Debug - Tests|Clear Melee Approach Log|Advanced Settings > Debug > Tests > Clear Melee Approach Log
-|2|Debug - Tests|Melee Tell A/B: Side by Side|Advanced Settings > Debug > Tests > Melee Tell A/B: Side by Side
-|2|Debug - Tests|Melee Tell A/B: One After Another|Advanced Settings > Debug > Tests > Melee Tell A/B: One After Another
+|2|Debug - Tests|Armed Swings at the Air|Advanced Settings > Debug > Tests > Armed Swings at the Air
+|2|Debug - Tests|Unarmed Attacks at You|Advanced Settings > Debug > Tests > Unarmed Attacks at You
+|2|Debug - Tests|Unarmed Attacks: Phase Multipliers Test|Advanced Settings > Debug > Tests > Unarmed Attacks: Phase Multipliers Test
 |2|Debug - Tests|Trail Blade Tips|Advanced Settings > Debug > Tests > Trail Blade Tips
 |2|Debug - Tests|Stop Trailing Blade Tips|Advanced Settings > Debug > Tests > Stop Trailing Blade Tips
 |2|Debug - Tests|Log Armed Swings|Advanced Settings > Debug > Tests > Log Armed Swings
@@ -8253,7 +8350,12 @@ vr_ragtool_log|2|Ragdoll Tool|Log|Advanced Settings > Debug > Ragdoll Tool > Log
 |2|Ragdoll Tool|Status|Advanced Settings > Debug > Ragdoll Tool > Status
 |2|Ragdoll Tool|Reset This Page|Advanced Settings > Debug > Ragdoll Tool > Reset This Page
 @page|2|Pose Line-up||Advanced Settings > Debug > Pose Line-up
-|2|Pose Line-up|Load the Line-up (Grunt)|Advanced Settings > Debug > Pose Line-up > Load the Line-up (Grunt)
+|2|Pose Line-up|Grunt|Advanced Settings > Debug > Pose Line-up > Grunt
+|2|Pose Line-up|Enforcer|Advanced Settings > Debug > Pose Line-up > Enforcer
+|2|Pose Line-up|Knight|Advanced Settings > Debug > Pose Line-up > Knight
+|2|Pose Line-up|Death Knight|Advanced Settings > Debug > Pose Line-up > Death Knight
+|2|Pose Line-up|Death Guard|Advanced Settings > Debug > Pose Line-up > Death Guard
+|2|Pose Line-up|Crossbow Knight|Advanced Settings > Debug > Pose Line-up > Crossbow Knight
 @page|2|Animation Recorder||Advanced Settings > Debug > Animation Recorder
 |2|Animation Recorder|Start / Stop Recording|Advanced Settings > Debug > Animation Recorder > Start / Stop Recording
 vr_ar_armed|2|Animation Recorder|Arm Record Button|Advanced Settings > Debug > Animation Recorder > Arm Record Button
@@ -11817,24 +11919,6 @@ vr_explosion_debris_light_radius|1|Explosion Debris|Glow Light Radius|Advanced S
 |2|Spawn Pickup Weapons|AD Death Guard's Sword|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Death Guard's Sword
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Hammer|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Hammer
 |2|Spawn Pickup Weapons|AD Hunter Ogre's Mace|Advanced Settings > Debug > Cheats and Recording > Spawn Pickup Weapons > AD Hunter Ogre's Mace
-@page|2|Grass - Texture Marks||Advanced Settings > Debug > Grass > Texture Marks
-vr_grass_mark_kind|2|Grass - Texture Marks|Kind|Advanced Settings > Debug > Grass > Texture Marks > Kind
-vr_grass_mark_band|2|Grass - Texture Marks|Relief Band|Advanced Settings > Debug > Grass > Texture Marks > Relief Band
-vr_grass_mark_low|2|Grass - Texture Marks|Relief Band Floor (Grass)|Advanced Settings > Debug > Grass > Texture Marks > Relief Band Floor (Grass)
-vr_grass_mark_density|2|Grass - Texture Marks|Density|Advanced Settings > Debug > Grass > Texture Marks > Density
-vr_grass_mark_height|2|Grass - Texture Marks|Height|Advanced Settings > Debug > Grass > Texture Marks > Height
-vr_grass_grout_show|2|Grass - Texture Marks|Grout Mask|Advanced Settings > Debug > Grass > Texture Marks > Grout Mask
-|2|Grass - Texture Marks|Back to Auto|Advanced Settings > Debug > Grass > Texture Marks > Back to Auto
-|2|Grass - Texture Marks|Reload the Marks File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Marks File
-|2|Grass - Texture Marks|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Texture Marks > Test Texture Marks (start)
-vr_geomod_tex_material|2|Grass - Texture Marks|Material|Advanced Settings > Debug > Grass > Texture Marks > Material
-vr_geomod_tex_size|2|Grass - Texture Marks|Crater Size|Advanced Settings > Debug > Grass > Texture Marks > Crater Size
-vr_geomod_tex_resist|2|Grass - Texture Marks|Resistance|Advanced Settings > Debug > Grass > Texture Marks > Resistance
-vr_geomod_tex_debris|2|Grass - Texture Marks|Rubble|Advanced Settings > Debug > Grass > Texture Marks > Rubble
-vr_geomod_tex_weight|2|Grass - Texture Marks|Door Weight|Advanced Settings > Debug > Grass > Texture Marks > Door Weight
-|2|Grass - Texture Marks|Destruction Back to Its Material's|Advanced Settings > Debug > Grass > Texture Marks > Destruction Back to Its Material's
-|2|Grass - Texture Marks|Reload the Destruction File|Advanced Settings > Debug > Grass > Texture Marks > Reload the Destruction File
-|2|Grass - Texture Marks|Reset This Page|Advanced Settings > Debug > Grass > Texture Marks > Reset This Page
 @page|2|Ambient - Light Shafts||Advanced Settings > Debug > Ambient > Light Shafts
 |2|Ambient - Light Shafts|Go to a Sun Shaft|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Sun Shaft
 |2|Ambient - Light Shafts|Go to a Torch|Advanced Settings > Debug > Ambient > Light Shafts > Go to a Torch

@@ -36,6 +36,8 @@ namespace qvr::scenario
 bool start(const char* id, const char* hint = "");
 // Runs a scene given as text (the file's format) under `id`, which names no file: the pose line-up's (vr_poselineup.cpp).
 bool startText(const char* id, const char* text, const char* hint = "");
+// Whether scenario `id` could start here: its file without errors, its map installed (nothing printed or started).
+[[nodiscard]] bool available(const char* id);
 // The last one started, again from the start (Reset Test). False: none yet.
 bool reset();
 // The test ended: its settings put back, its hint hidden (you stay where you are).
