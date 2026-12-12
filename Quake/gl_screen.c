@@ -2404,6 +2404,7 @@ void SCR_UpdateScreen (void)
 		VR_WindowViewBegin (); // QVR: as the eyes' first (the shadow pass's set-ups shared)
 		VR_FlatRenderView (); // QVR: V_RenderView, with flat-screen play's TAA (vr/vr_temporal.cpp)
 		VR_WindowViewEnd (); // QVR
+		VR_FlatFeetSeatDrawn (0); // QVR (crouchview: its body as just posed, for vr_flat_bodyview_test)
 	}
 	else if (CL_SeatDesk () > 0) // QVR: mixedseats: the desk seat's view in the window, after the eyes
 		SCR_DrawDeskSeat ();

@@ -29,6 +29,8 @@ Flat-screen: Crouching into or inside a carved hole in the ground with a weapon 
 Flat-screen or VR: Drill or blast the wall (or post) right behind a wall torch: the torch comes off still burning and drops to the floor as a prop you can pick up, and the light it gave the wall goes out. {tags:weapons,flatscreen,vr} {test:vrstart,}
 Flat-screen or VR: Destroy the stones under the campfire flame (or a pedestal under a flame): the flame goes out with a puff of smoke and a hiss, its crackle stops, the place gets darker, and standing where it was no longer burns you. {tags:weapons,flatscreen,vr} {test:vrstart,}
 Flat-screen or VR: Quicksave after both and quickload: the torch is still where it fell, the flame is still out and silent. {tags:weapons,flatscreen,vr} {test:vrstart,}
+Flat-screen: Crouch (Left Ctrl), look straight up, then walk and strafe around: the view stays clear the whole time (before, your own torso blacked it out on and off with the walk's bob). {tags:flatscreen} {test:e1m1}
+Flat-screen: Holding a gun at the hip, look steeply up and crouch, then stand: the gun glides a little lower and back in the view while crouched and returns, with no jolt; at a level look the crouch is as before. {tags:flatscreen,weapons} {test:e1m1}
 
 # Session: Flat-screen
 

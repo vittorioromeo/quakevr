@@ -4943,6 +4943,107 @@ than what the crosshair is on) are still bored where the bit meets them; an idle
 into it by what `vr_drill_flat_back` cannot take back (it does not tilt: his ask); a loose piece of the wall in the
 hole is bored where the tip meets it (off the ray by the turn's sine).
 
+## carvelight: a crater's faces lit alike, none black beside a bright one (branch agent/carvelight, 2026-12-12)
+
+His flat test, item 7: "some triangles in the holes are much much darker than others" (drilled holes in e1m1's
+ground; `review/carvelight/his_report_1212.webp`). Also: crater insides whitish, too bright (start's spawn floor).
+
+- **Not stale light:** on his save `vr_brush_rebake check` changes 0 of 1148 brushes: the carves' own rebakes are a
+  full rebake's. The bake's model was the cause, in three places (vr_brushlight.cpp):
+  1. **The fill was one value a face, all or nothing.** A cut face's fill (`carvedFill`) tried the six axes from a
+     point off its middle and averaged the ones that saw the compiled world's open space: one seen = the whole face
+     as bright as the floor outside, none = black. In a drilled hole one face's middle sees straight up and the
+     next one's does not.
+  2. **It was added to the lights' own light**, though it is the floor's whole compiled light (the same lights):
+     a face that saw both was about twice as bright as the ground round the hole (the "whitish" insides: up to 150
+     of 255 where the ground has 70).
+  3. **Luxels under a neighbouring piece were baked black** (their point inside the other brush: every line from it
+     blocked) and the lightmap's filter drew the lit luxels beside them darkened; a small face's luxels all lie on
+     its edges, so a neighbour at a sharp corner blackened the whole face.
+- **Now** (one path, no setting):
+  - `craterFill`, a luxel's: along 26 ways (a cube's faces, edges, corners; those leaving the face or along it), the
+    point where the solid the map had ends within 256 units (the clip hull: `firstOpen`), the lit world surface there
+    (`firstLitSurface` over 2 units), if the luxel sees it through the carved world and the other brushes: its
+    compiled light there (every style at its average). The fill = those lights by each way's cosine to the face over
+    every way's, plus what the crater's own faces throw back into the rest of the face's view: half (`craterBounce`)
+    of the openings' mean light, by how open the place is (half its ways open: fully). A way that sees no opening
+    counts as dark: a face is as dark as its view of the openings is small, its neighbours nearly as dark. A rim
+    luxel just outside the map's solid: the light of the surface it left.
+  - Made at every other luxel each way (a quarter of them); the rest take the mean of those beside them when the
+    face's luxels are done (`fillFace`), where each luxel's first style is written: the fill **where the lights' own
+    light is less** (`max`, the other styles' average share taken off first), never their sum. A face in the open
+    (not in the map's solid) keeps the old fill (`residualFor`).
+  - A luxel's point in solid, the world's or another brush's (`inSolid`), is moved towards the face's middle if the
+    middle is open; one still in solid is not lit (no traces) and takes the mean of the lit luxels beside it, ring by
+    ring (`spreadFace`).
+  - `craterFill` returns between two ways when the bake is asked to stop (the luxel made again in the next slice): a
+    way's lines through a crowd of pieces take up to 0.1 ms, and the main thread's stop waited for the luxel.
+- **His save** (119 cut faces round his holes, a face's lit luxels): before 90% of the faces at 0 with a few at
+  110-150; after: 5% / median / 95% = 31 / 70 / 108, none under 12, none over 120. Shots (same viewpoints, before
+  left, after right): `review/carvelight/his_e1m1_holes_before_after.png`.
+- **Cost:** A B B A (PC ThinLTO, real time; A = carvefast6's final exe): sweep e1m1 main-thread carve work 243, 251 -> 223, 293 ms, carve p99 1.09, 1.25 -> 1.09, 1.35, worst 2.57, 2.57 -> 2.54, 12.4 (B's second run was disturbed:
+  9206 frames for 10134-11086, its worst frame the body step's 12.3 ms, which this does not touch), the stop's
+  wait 4.5, 5.6 -> 4.7, 7.3 ms a sweep (worst 0.18, 0.68 -> 0.23, 0.82), the bake's pool time 2596, 2632 -> 2565,
+  3100 ms; vrstart 267, 262 -> 251, 248 ms, p99 1.60, 1.60 -> 1.44, 1.47, worst 4.6, 2.5 -> 4.6, 5.5, pool bake
+  1001, 1024 -> 486, 489 ms (the luxels under a neighbour -- most of a carved world's: the faces between its
+  pieces -- no longer trace to the lights). On the way: the fill at every luxel with the render BSP walked 256
+  units a way took 2.2 times the sweep's pool time and a stop waited up to 6.9 ms for a luxel (hence every other
+  luxel, the clip hull's walk, the stop between ways, no moving of luxels on a buried face). Fixed frames, the
+  sweep's bakes counted: 10546 -> 10472 jobs, 292605 -> 132185 light traces.
+- **Test:** `vr_geomodx_test lighteven` (worldrelight_test.sh, after vrstart's sweep): each cut face that shows (a
+  point 2 off its middle open, in the map's solid; 1 off it in no other brush) against the ones within 48 units: at
+  most one in 25 under a quarter of their median or over 2.5 times it. vrstart 3 of 120 (before 5), e1m1's sweep 10
+  of 699 (before 34).
+- **Left:** the faces still dark among lit ones are in slits between pieces or under slivers (probed: every way
+  blocked by a brush within a few units). A deep hole's end is dark as a whole (no opening in view: only the map's
+  minimum light): by design; a floor for it would be a look to choose. `craterBounce` (0.5) and the reach (256) are
+  constants. The seed (the light shown until the bake lands) still weighs the six axes' surfaces a luxel; its test
+  (within 50% a face, 25% in all) passes.
+## crouchview: flat play, crouched and looking up, the torso over the whole view (branch agent/crouchview, 2026-12-12)
+
+His note (flatscreen feedback 2026-12-12, item 2): "Crouching and looking straight up sometimes results in the player's
+torso blocking the camera view completely, seems related to the torso bobbing up and down."
+
+- **What it was.** Two things together. (1) A look up turns the flat eye about a point in the neck and carries it with
+  the chest's lean (`flatplay::neckPivotShift`: 8.4 units back and 3.2 down at 85 degrees), both made for an upright
+  trunk. The crouch folds the trunk 67 degrees forward over the hips, so that eye stood inside the upper back, 1.4
+  units under its skin (crouched, still, 85 up: every ray of the view met the trunk's inside first). (2) A view entity
+  whose bounds hold the eye is drawn two-sided with the depth clamped (`VR_AliasNearEye`, vr_nearclip_held 2: made for
+  a gun pushed into the face), and the body is a view entity: with the eye in the trunk and inside those bounds, the
+  trunk's inside covered the view. The walk's bob (the camera's only: the body is posed off the eye without it,
+  flatbob) took the eye in and out: "sometimes". Measured before: the trunk over the view's middle in 91 of 144 frames
+  walking, 144 of 144 still; 6 of 12 screenshots through a walk dark (review/crouchview/before_crouch_walk_85up.png;
+  after: none, after_crouch_walk_85up.png).
+- **The pose.** `flatplay::lookUpCarry(lookAngles, trunkTip)`: the eye's own move for a look up, by how far the trunk
+  is tipped forward (all of it from `vr_flat_eye_pitched_body`, 30 degrees: the number that keeps the eye off a
+  swimming or lying trunk; there the eye stays, here the trunk goes). `solveTorso` measures the tip (the chest's line
+  off upright in the body's facing, before the look's lean and the walk's motion) and moves the posed pelvis, spine
+  and chest whole by it, last; his own body from his own eye only. The view is where it was. `crouchNeck` is the
+  level look's again: avatarikfix's shoulders 2.5 back and 2 down for a look up (3.9 and 1.2 short) are out; its
+  `pitchFade` of the crouched chest's lean stays.
+- **Tried first, not in:** fading the eye's move in the crouch (`lookUpShare` by the crouch's tip, as under water).
+  It cleared the eye too, but the hipfire gun hangs off the shoulders: through a crouch it stepped 2.15 units a frame
+  against the view at 85 up (flatadscrouch 28/8 at 10 up, 32/4 with the fade eased by the crouch's share).
+- **The render rule.** `VR_AliasNearEye` gives your own body (`VR_DRAW_BODY`) the depth clamp only, never both sides:
+  an eye that gets into the trunk in any pose sees past it, not its inside. Headset and flat (the rule is shared; no
+  headset pose was changed). Alone it already clears the view (the old pose, 12 of 12 shots clear).
+- **Test.** `vr_flat_bodyview_test [trace]` (vr_flatfeet.cpp; `Misc/quakevr/flat_bodyview_test.sh`; Debug > Tests,
+  "Flatscreen: Body Out Of The View Test"): on vrtesthall, each drawn frame (`VR_FlatFeetSeatDrawn`, now also the one
+  seat's pass in gl_screen.c) 21 x 13 rays through the view as drawn against the torso-and-leg triangles as posed
+  (`avatar::posedMesh`). Ten cases of 144 frames: crouched still, walking, strafing at 85 up; walking at 90, 60, 30
+  up; standing up and crouching in turn at 85 up; standing and running at 85 and 90 up; and crouched 70 down, where
+  the rays must find the trunk. Before 3 of 9; now 10/0: the trunk in 0 frames of every look up, the eye 2.0 to 3.1
+  units off the skin crouched, 2.9 through the crouch's ease, 0.7 to 1.3 standing at a run (0.25 asked: the near
+  plane's corners are 0.19). flatsweep: 44 failing rows -> 18, none new (the eye inside the mesh at -85 crouched:
+  gone; the gun in the torso crouched on the sights 4.47 -> 2.59).
+- **The gun.** A hipfire gun hangs off the shoulders, so crouched and looking steeply up it sits with the moved trunk
+  (at 85 up 1.9 further back and 1.2 lower than before), and through a crouch's ease it moves against the view 0.13,
+  0.15, 0.29, 0.63, 0.69 units a frame at 0, 10, 30, 60, 85 up (before 0.13, 0.13, 0.18, 0.31, 0.31; flatadscrouch,
+  which asks 0.25 at 0 and 10 up: 36/0).
+- **Left.** Standing at a run and looking 85-90 up the eye passes 0.7 units over the upper back at the bob's lowest
+  (never in the view; as before). A look up's bob is along the view (as a look down's was before flatfeel's
+  `vr_flat_bob_look_down`): not changed, he did not ask.
+
 ## carveislands: a carve takes the pieces it leaves hanging in the air with it (branch agent/carveislands, 2026-12-12)
 
 His flat test item 6: "Destroying geometry can sometimes leave tiny floating brushes, especially when drilling ...
