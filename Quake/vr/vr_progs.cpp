@@ -635,6 +635,7 @@ extern "C" void VR_OnProgsLoaded()
         b.Crush_Ragdoll           = findFunction("VR_Crush_Ragdoll");
         b.Flail_Hit               = findFunction("VR_Flail_Hit");
         b.Flail_Rattle            = findFunction("VR_Flail_Rattle");
+        b.FireSupportGone         = findFunction("VR_Fire_SupportGone");
         b.Monster_Fall            = findFunction("VR_Monster_Fall");
         b.Knockdown_MakeRoom      = findFunction("VR_Knockdown_MakeRoom");
         b.Stamina_Max             = findFunction("VR_Stamina_Max");
@@ -692,6 +693,7 @@ extern "C" void VR_OnProgsLoaded()
         b.musicTrack              = globalFloat("vr_music_track");
         b.mapContentSeed          = globalFloat("vr_map_content_seed");
         b.spawnLive               = globalFloat("vr_spawn_live");
+        b.fireSpots               = globalFloat("vr_fire_spots");
         b.arenaWave               = globalFloat("ar_wave");
         b.arenaWaveAt             = globalFloat("ar_wave_at");
         b.arenaPresetWaves        = globalFloat("ar_preset_n");
