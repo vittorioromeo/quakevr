@@ -7192,3 +7192,85 @@ wearer is lifted). Two hands: each on its own; the carry ends when the last is o
 - **Tests:** raggrab_test.py 13/0 (new: slip, yank, slipfar, drag); judo_test 16/0; ragimpact_test 38/2 (slam "10 head
   slams" and the corpse's "on its head, then its shin": both hold by the ordinary limb grab, which this does not touch;
   not compared with origin/next). relcheck passed.
+
+**s2, more enemies (zombie, mummy, mini boss, ogre done; fiend, dog, skull wizard NOT done).** groups.txt: Limb Grab on
+for `zombie` (weight 0.8, balance 0.45, recover 0.8, break free 1.5x), `mummy` (1.25, 0.7, 1.25, 1x), `miniboss` (3.5,
+0.98, 3.5, 0.4x), `ogre` (2.6, 0.95, 2.6, 0.6x). A member is taken only if it is an active class (vr_box3d_ragdoll.cpp
+`activeClasses`): by group that is monster_zombie, monster_zombiek, monster_mummy; monster_ogre, monster_ogre_marksman,
+monster_ogre_flak; monster_minotaur, monster_justice, monster_baron, monster_golem, monster_drole, monster_dprince. The
+others of those groups keep the standing hold: monster_szombie; monster_ogre_real, monster_ogre_rocket, monster_hogre,
+monster_hogremac, monster_hogreham, monster_freddie, monster_edie, the fishing ogres; monster_brute. With Limb Grab on
+the old lift, leg pull, throw and manhandle of these groups are the hold's physics (limbGrab runs before manhandle); the
+neck snap works on the held ragdoll as before.
+- **Tested** (raggrab_test, the knight case's firm pull, 0.7 m in 0.4 s at the belly): `zombie` taken, goes over, not
+  killed; `mummy` taken, stands; `ogre` taken, catches itself, recovers on release; `miniboss` (AD's justice knight, by
+  the pelvis) taken, stands, recovers. Their start comes from the same knockdown start as a grunt's (the pose it is
+  drawn in).
+- **Not checked, said plainly:** how they look in the headset (my screenshots from the mock's eyes showed nothing
+  usable: no pictures); zombies' own fall and rise after a hold and that only gibbing kills them (the neck snap's
+  `snapkills` is 1 for zombies in groups.txt, as before); saves and corpses for the new kinds; attacks while held (none
+  exists for any kind: a held stagger does not attack; it belongs with s4); a mini boss held by the pelvis is still led
+  as far as a grunt (27 units: the pelvis hold's known property, "the lead is not the measure"), and held by a thigh at
+  the knight case's height it lost its footing to that pull (a foot lifted). BACKLOG's "zombie arms torn off by a hard
+  yank": not added to BACKLOG.md by me.
+- **For the workers who take fiend, dog, skull wizard (sizes read from the code, nothing tried):** none is in
+  `activeClasses`, so `limbGrab` (vr_foegrab.cpp) stops at `box3d::ragdollCanStagger` (vr_box3d_knockdown.cpp
+  `activeLiving` -> `activeClassOf`). Listing a class there also turns on, game-wide, its active death
+  (vr_box3d_ragdoll.cpp `activeDeath`'s test near line 185, and 846/922 `di.crawler`), its active get-up
+  (vr_box3d_knockdown.cpp ~2181, `blendsUp`), the shove's stagger (every `ragdollstagger` caller) and
+  vr_box3d_api.cpp ~1800: either look at each, or add a grab-only flag to `ActiveClass` (vr_box3d_internal.hpp) read at
+  those about 5 sites. The limb chains come from bone names (vr_ragactive.cpp ~5240: `upperarm_`/`arm_` + `forearm_`/
+  `hand_`, `thigh_` + `shin_`, side by a `_l`/`_r` ending, `sideOf`).
+  - *Fiend, medium:* its rig (vr_ragdoll.cpp `demonSeeds`) has upperarm_l/r, forearm, thigh_l/r, shin: all four chains,
+    a two-legged stagger on its hind legs. Risk: the stagger's lean (its middle over its feet, vr_ragactive.cpp ~1700)
+    is tuned for upright bodies; hunched, it may read past its limit at rest.
+  - *Dog, large:* `dogSeeds` names thigh_bl/thigh_br, upperleg_fl/fr: no chain at all (`sideOf` wants `_l`/`_r`), and
+    the stagger steps with exactly two feet (limbs 2 and 3: `planted`, `stepLeg`, `sole`, `heldLegs`, the support
+    between them). It needs four stepping feet and front-leg chains.
+  - *Skull wizard, medium:* its AD rig (vr_ad_rigs.inc `adSkullwizSeeds`) has one leg bone (the robe): nothing to step
+    on; a legless stagger (carried by its pin, no steps, over by its torso's lean).
+  - No limp "down instead" stand-in (the coordinator's word: a tap-grab would down a fiend).
+
+**s3, hurt enemies are easier to control (done).** What existed: only the manhandle (`vr_foegrab_manhandle_stagger`
+1.5 s, `_health` 0.25: a hand taking a humanoid staggered that recently, or at a quarter of its health, knocks it down
+into the hand as a lifted one), and it never ran for a limb-grab group (limbGrab comes first): a limb grab did not read
+health or pain at all. Now `limbResist` (vr_foegrab.cpp): resistance = (1 - `vr_foegrab_control_hurt` 0.6 x health
+lost) x (1 - `vr_foegrab_control_pain` 0.5 x pain), pain 1 while its pain animation runs (.pain_finished) or from its
+last stagger (.vr_kd_shaken), fading over `vr_foegrab_control_pain_time` 0.75 s. `limbGroupOf` gives its group's
+Weight, Balance and Recover times it and its Break Free time divided by it, so the hold's strength, the stance's give,
+its footing (pin), the lean it goes over at, the let-go's speeds, the slip's lean and the break-free time all follow,
+for every limb-grab group. The strength, lean and break-free time are fixed as it is taken; give, footing and the
+leg yank follow its state each frame. Rows: Holding Enemies > "Hurt Enemies Resist Less" (Hurt: Easier to Control, In
+Pain: Easier to Control, Pain Lasts); cvars, server rules.
+- **A held leg's yank by weight** (new tunable `vr_foegrab_raggrab_yank` 0.25 m, was a constant for every kind): the
+  hand on a standing one's leg takes it off its feet once it has moved 0.25 m times the group's Weight as it is now
+  (0.6-6x): a grunt 25 cm as before, a healthy ogre 65 cm, a healthy mini boss 88 cm (past the slip's 80: it slips
+  first). This changes knights (40 cm) and death knights (55 cm) too.
+- **Table** (computed from groups.txt and the formulas, not measured in play): each cell = hold a hand (x its weight) /
+  lean it goes over at (degrees) / footing (share of its pin) / breaks free after (s) / leg yank (cm). Before s3 every
+  state had the healthy column's values; the kinds marked new had no limb grab.
+
+| enemy | healthy (x1.00) | half health (x0.70) | 20% health (x0.52) | in pain (x0.50) | 20% and in pain (x0.26) |
+|---|---|---|---|---|---|
+| grunt | 1.20 / 21 / 0.39 / 4.0 / 25 | 1.71 / 17 / 0.32 / 5.7 / 18 | 2.31 / 15 / 0.28 / 7.7 / 15 | 2.40 / 15 / 0.28 / 8.0 / 15 | 4.62 / 12 / 0.23 / 15.4 / 15 |
+| enforcer | 1.04 / 22 / 0.40 / 4.0 / 29 | 1.49 / 18 / 0.33 / 5.7 / 20 | 2.01 / 15 / 0.29 / 7.7 / 15 | 2.09 / 15 / 0.29 / 8.0 / 15 | 4.01 / 12 / 0.23 / 15.4 / 15 |
+| zombie (new) | 1.50 / 18 / 0.33 / 6.0 / 20 | 2.14 / 15 / 0.29 / 8.6 / 15 | 2.88 / 13 / 0.26 / 11.5 / 15 | 3.00 / 13 / 0.25 / 12.0 / 15 | 5.77 / 11 / 0.22 / 23.1 / 15 |
+| mummy (new) | 0.96 / 23 / 0.42 / 4.0 / 31 | 1.37 / 19 / 0.35 / 5.7 / 22 | 1.85 / 16 / 0.30 / 7.7 / 16 | 1.92 / 16 / 0.30 / 8.0 / 16 | 3.69 / 12 / 0.24 / 15.4 / 15 |
+| knight | 0.75 / 25 / 0.45 / 3.2 / 40 | 1.07 / 20 / 0.37 / 4.6 / 28 | 1.44 / 17 / 0.32 / 6.2 / 21 | 1.50 / 17 / 0.32 / 6.4 / 20 | 2.88 / 13 / 0.25 / 12.3 / 15 |
+| death knight | 0.55 / 27 / 0.49 / 2.4 / 55 | 0.78 / 22 / 0.40 / 3.4 / 38 | 1.05 / 18 / 0.34 / 4.6 / 29 | 1.09 / 18 / 0.33 / 4.8 / 28 | 2.10 / 13 / 0.26 / 9.2 / 15 |
+| elite knight | 0.50 / 28 / 0.51 / 2.0 / 60 | 0.71 / 22 / 0.41 / 2.9 / 42 | 0.96 / 19 / 0.35 / 3.8 / 31 | 1.00 / 18 / 0.34 / 4.0 / 30 | 1.92 / 14 / 0.26 / 7.7 / 16 |
+| ogre (new) | 0.46 / 28 / 0.51 / 2.4 / 65 | 0.66 / 22 / 0.41 / 3.4 / 45 | 0.89 / 19 / 0.35 / 4.6 / 34 | 0.92 / 18 / 0.34 / 4.8 / 32 | 1.78 / 14 / 0.26 / 9.2 / 17 |
+| mini boss (new) | 0.34 / 29 / 0.52 / 1.6 / 88 | 0.49 / 23 / 0.42 / 2.3 / 61 | 0.66 / 19 / 0.35 / 3.1 / 46 | 0.69 / 19 / 0.35 / 3.2 / 44 | 1.32 / 14 / 0.26 / 6.2 / 23 |
+
+- **Tests:** raggrab_test `hurt`: a knight at a fifth of its health (resistance 0.52) goes over to the pull a healthy
+  one stands (`knight`). Pain is in the formula and the grab's log line ("its resistance R of its group's (health lost
+  H, pain P)") but has no test case of its own.
+
+**s4, it shoves you off: NOT done** (nothing started; goes to a fresh worker). Where it would hook: carryStep's
+Carry::Limb branch (vr_foegrab.cpp; `hd.breakAt` is the break-free clock, `breakFree` + `breakFreeEffects` the push),
+the stagger's arm reach (`ragactive::Reach`, the struggle's pry), agpose `VR_AGK_SHOVE` for the keys.
+
+**Steady failures on origin/next, not this branch's:** `ragimpact_test.py <tree> slam stompwear`: "10 head slams: 8
+head strikes, health -1, headless 0, head worn 35.5" and "corpse (a ragdoll: True): 112 units on its head, then its
+shin: decaps, limb pops (1, 0)": 10/2 in 3 runs on origin/next b6f08094f4 and in 3 runs here, the same lines to the
+digit (fixed frames: not flaky).

@@ -281,11 +281,11 @@ group miniboss // Mini Bosses
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
-    raggrab "0"
-    raggrab_weight "1"
-    raggrab_balance "0.5"
-    raggrab_recover "1"
-    raggrab_free "1"
+    raggrab "1"
+    raggrab_weight "3.5"
+    raggrab_balance "0.98"
+    raggrab_recover "3.5"
+    raggrab_free "0.4"
 }
 
 group eliteknight // Elite Knights
@@ -365,11 +365,11 @@ group ogre // Ogres
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
-    raggrab "0"
-    raggrab_weight "1"
-    raggrab_balance "0.5"
-    raggrab_recover "1"
-    raggrab_free "1"
+    raggrab "1"
+    raggrab_weight "2.6"
+    raggrab_balance "0.95"
+    raggrab_recover "2.6"
+    raggrab_free "0.6"
 }
 
 group zombie // Zombies
@@ -407,11 +407,11 @@ group zombie // Zombies
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
-    raggrab "0"
-    raggrab_weight "1"
-    raggrab_balance "0.5"
-    raggrab_recover "1"
-    raggrab_free "1"
+    raggrab "1"
+    raggrab_weight "0.8"
+    raggrab_balance "0.45"
+    raggrab_recover "0.8"
+    raggrab_free "1.5"
 }
 
 group mummy // Mummies
@@ -449,10 +449,10 @@ group mummy // Mummies
     struggle_speed "1"
     struggle_arms "1"
     struggle_hurt "1"
-    raggrab "0"
-    raggrab_weight "1"
-    raggrab_balance "0.5"
-    raggrab_recover "1"
+    raggrab "1"
+    raggrab_weight "1.25"
+    raggrab_balance "0.7"
+    raggrab_recover "1.25"
     raggrab_free "1"
 }
 

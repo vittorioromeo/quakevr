@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "daba89f69862dca9")
+#pragma detect_mismatch("qvr_tunables_table", "a5673809b5769999")
 #endif
 
 namespace qvr
@@ -36,7 +36,7 @@ inline constexpr Tunable vr_chainsaw_drop_fuel_min{"vr_chainsaw_drop_fuel_min", 
 inline constexpr Tunable vr_chainsaw_drop_run{"vr_chainsaw_drop_run", "3", tunableValue("3")};
 inline constexpr Tunable vr_chainsaw_damage{"vr_chainsaw_damage", "120", tunableValue("120")};
 #else
-extern Tunable tunables[3738]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3739]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_chainsaw_smoke = tunables[1208];
 inline constexpr Tunable& vr_chainsaw_smoke_alpha = tunables[1209];
 inline constexpr Tunable& vr_chainsaw_shake = tunables[1210];
@@ -57,7 +57,7 @@ inline constexpr Tunable& vr_chainsaw_pull_distance = tunables[1283];
 inline constexpr Tunable& vr_chainsaw_pull_speed = tunables[1284];
 inline constexpr Tunable& vr_chainsaw_drop_fuel_min = tunables[1285];
 inline constexpr Tunable& vr_chainsaw_drop_run = tunables[1287];
-inline constexpr Tunable& vr_chainsaw_damage = tunables[1630];
+inline constexpr Tunable& vr_chainsaw_damage = tunables[1631];
 #endif
 
 } // namespace qvr

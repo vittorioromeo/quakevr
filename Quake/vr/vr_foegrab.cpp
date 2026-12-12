@@ -1220,14 +1220,49 @@ struct LimbGroup
 {
     float weight{1.f}, balance{0.5f}, recover{1.f}, free{1.f};
 };
+// How much of its group's resistance `m` has now, 0.05..1 (foelimbs s3; his wish 2026-12-12: "a fully healthy ogre will
+// be very hard to take control of, a low-health ogre grabbed during its pain animation should be much easier"): 1 less
+// vr_foegrab_control_hurt times the health it has lost, times 1 less vr_foegrab_control_pain times its pain: all of it
+// while its pain animation runs (the QC's .pain_finished) or within the stagger window's start (.vr_kd_shaken), fading
+// over vr_foegrab_control_pain_time after. `hurt` and `pain` out: the two shares (0..1).
+[[nodiscard]] float limbResist(edict_t* m, float* hurt = nullptr, float* pain = nullptr)
+{
+    const float full  = m->v.max_health > 0.f ? m->v.max_health : m->v.health;
+    const float lost  = full > 0.f ? 1.f - za::clamp(m->v.health / full, 0.f, 1.f) : 0.f;
+    const float fade  = za::max(vr_foegrab_control_pain_time.value, 0.f);
+    const float now   = static_cast<float>(qcvm->time);
+    const float until = za::max(fieldFloatOr(m, fields().pain_finished, -1e9f),
+                                fieldFloatOr(m, fields().vr_kd_shaken, -1e9f));
+    const float since = now - until; // (< 0: in its pain animation still)
+    const float aches = until <= 0.f   ? 0.f
+                        : since <= 0.f ? 1.f
+                        : fade > 0.f   ? za::clamp(1.f - since / fade, 0.f, 1.f)
+                                       : 0.f;
+    if (hurt)
+    {
+        *hurt = lost;
+    }
+    if (pain)
+    {
+        *pain = aches;
+    }
+    return za::max((1.f - za::clamp(vr_foegrab_control_hurt.value, 0.f, 0.95f) * lost) *
+                       (1.f - za::clamp(vr_foegrab_control_pain.value, 0.f, 0.95f) * aches),
+                   0.05f);
+}
+
+// (Its group's values as it is now: its Weight, Balance and Recover times its resistance (limbResist), its Break Free
+// time divided by it: the hold's strength, its stance's give, its footing, the lean it goes over at, the let-go's
+// speeds and its break-free time all follow.)
 [[nodiscard]] LimbGroup limbGroupOf(edict_t* m)
 {
-    const int g = mgroups::groupOf(m);
-    LimbGroup l;
-    l.weight  = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabWeight).value, 0.1f, 10.f);
-    l.balance = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabBalance).value, 0.f, 1.f);
-    l.recover = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabRecover).value, 0.1f, 10.f);
-    l.free    = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabFree).value, 0.f, 10.f);
+    const int   g = mgroups::groupOf(m);
+    const float r = limbResist(m);
+    LimbGroup   l;
+    l.weight  = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabWeight).value, 0.1f, 10.f) * r;
+    l.balance = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabBalance).value, 0.f, 1.f) * r;
+    l.recover = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabRecover).value, 0.1f, 10.f) * r;
+    l.free    = za::clamp(mgroups::setting(g, mgroups::Param::RagGrabFree).value, 0.f, 10.f) / r;
     return l;
 }
 
@@ -1280,6 +1315,9 @@ bool limbGrab(edict_t* player, Holder& hd, int h, edict_t* m)
             lg.balance,
             lg.weight,
             hd.breakAt - qcvm->time);
+        float       hurt = 0.f, pain = 0.f;
+        const float resist = limbResist(m, &hurt, &pain);
+        Con_Printf("foegrab: limb grab: its resistance %.2f of its group's (health lost %.2f, pain %.2f)\n", resist, hurt, pain);
     }
     return true;
 }
@@ -1518,7 +1556,11 @@ void carryStep(int c)
                 // Balance, not its Weight: its pin times its mass would cancel the give over it, a knight led as far as a grunt.)
                 const float give = za::max(vr_foegrab_raggrab_give.value, 0.f) / limbGroupOf(m).weight;
                 const float pin = za::clamp(vr_foegrab_raggrab_pin.value * (0.5f + limbGroupOf(m).balance), 0.05f, 1.f);
-                (void)box3d::ragdollLimbHeld(m, give, pin);
+                // (A leg's yank by its weight as it is now (foelimbs s3): a grunt's leg goes with the hand's 25 cm, a
+                // healthy ogre's needs 65, a mini boss's more than the hold stretches before it slips.)
+                const float yank = za::max(vr_foegrab_raggrab_yank.value, 0.05f) *
+                                   za::clamp(limbGroupOf(m).weight, 0.6f, 6.f);
+                (void)box3d::ragdollLimbHeld(m, give, pin, yank);
             }
             break;
         case Carry::Lifted:

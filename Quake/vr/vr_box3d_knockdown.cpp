@@ -1522,11 +1522,9 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
     return true;
 }
 
-// The hand holding a leg gone this far (m) from where it took it: off its feet (a torso held by both hands hangs from
-// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of).
-constexpr float limbYank = 0.25f;
-
-bool ragdollLimbHeld(edict_t* ent, float give, float pin)
+// (The hand holding a leg gone `yank` m from where it took it: off its feet. A torso held by both hands hangs from
+// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of.)
+bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank)
 {
     RagdollBodies* rp = limbGrabbed(ent);
     if (!rp)
@@ -1570,7 +1568,7 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
             g.holdFrom[hi] = at;
         }
         const glm::vec3 moved = at - g.holdFrom[hi];
-        g.yanked              = g.yanked || (onLeg && glm::length(moved) > limbYank);
+        g.yanked              = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));
     }
     // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of. Both hands on
     // its torso: let go of it all, it hangs from the hands.)

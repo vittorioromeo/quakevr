@@ -372,6 +372,10 @@ QVR_FIELD(vr_shock_len) // ... the shock's length (s): the convulsions fade over
 
 // The firing range's training dummy (QC vr_dummy.qc): 1 + its enemy (vr_dummy_type) while it stands, else 0.
 QVR_FIELD(vr_dummy_kind)
+// A limb grab's resistance (vr_foegrab.cpp limbResist; foelimbs s3): its pain animation's end (the QC's pain debounce) and
+// when it was last staggered (QC VR_Manhandle_Shaken).
+QVR_FIELD(pain_finished)
+QVR_FIELD(vr_kd_shaken)
 QVR_FIELD(vr_shaft_flee) // lift shafts: till then a monster walks out of one, its reasons set aside (vr_navshaft.cpp)
 
 // When the entity was made (ED_Alloc: VR_OnEdictAlloc, vr_cheats.cpp): the map's own and those placed as it loads
