@@ -170,6 +170,14 @@ of the main thread: wait worst 3-12 ms -> 0.3-0.4, vrstart's carve p99 -43%. 4b 
 place (the `body` step -47% on e1m1, carve p99 and worst -12%). The worst carve frame is now 2.8-2.9 ms on e1m1 (a
 merge commit and a body), 2.5-3.2 on vrstart (the relight's own main-thread step). 6, 1b and 8-14 left.
 
+**State after carvefast6 (2026-12-12; details under "carvefast6" at the end):** 6 done: a crater's cut and the merge of
+its pieces are one commit (3 a crater, were 4): sweep e1m1's main-thread carve work -31%, carve p99 -32%, the body
+step -48%, fewer pieces (506 for 551); the ids and the net record changed (net version 62). Of carvefast5's two leads:
+the body's "hand it the swap's pieces" measured and dropped unbuilt (the key match is 4 of a sweep's 240 ms; the new
+pieces' hulls are the body's cost), and vrstart's relight frame was the map's lights and fixtures read for the first
+time: now read at the map's start (worst carve frame 2.6-2.8 -> 2.0-2.2 ms). The worst carve frame on e1m1 is now the
+promote's last frame with the merge's gather (2.6-2.7 ms). 1b and 8-14 left; two new leads measured.
+
 ## Quest estimate (from the PC numbers; 4-5x the PC's main thread, ROUND28 drill6/questnight)
 
 Per sphere, main thread, carving a wall already carved: before ~40 ms on the PC -> **160-200 ms on the Quest**, over
@@ -456,3 +464,78 @@ group) in one frame; on vrstart the relight's main-thread step (2.5-3.2: `worldr
 Quest (fewer, slower cores, the same scheduler behaviour) likely whole dropped frames; they are now bounded at
 `vr_brush_sync_ms` (0.3 ms) a stop, at the price of the light or the hole a frame later now and then. The body's
 update: 1.9 -> 1.6 ms worst on the PC, **~6-8 ms on the Quest**, half the sum. Not measured on the headset.
+
+
+## carvefast6 (2026-12-12): item 6 done (one commit fewer); the body lead measured and dropped; vrstart's relight frame was a first-time read; 1b not reached
+
+Branch `agent/carvefast6`. Harness: `scratch/cf6/` (`prof.sh`, `ab.sh`, `lto_ab.sh`, `ab_lines.sh`, `tests.sh`,
+`oldsave.sh`: carvefast5's, plus the relight's worst parts printed in each run, `vr_brush_bake_world_info`;
+`diag*_edit.py`: the timers below, never committed). A B B A as before: PC, ThinLTO, exclusive, real time, both runs
+shown.
+
+| # | outcome |
+|---|---|
+| 6 | **Done (s1, 7346cba05b): a crater's cut and the merge of its pieces are one commit.** The pieces round the cut are gathered as a merge's while the pool solves the cut (`settleGather`, the frame after the cut's own gather: not in the merge's commit frame); once the cut is solved a second pool job puts the cut's pieces among them in place of their chunks, merges the list (`mergeSolve`, as before) and builds the model of each piece left (`settleSolve`); one swap then removes the chunks and the pieces merged away and makes the cut's pieces left and the grown ones (`settleSwap`, `settleCommit`). A piece the merge takes is never made; the group's model, its Box3D body, the cells and the light's marks run 3 times a crater, not 4. **What changed for others:** the ids (the cut's pieces take the lowest free ids after the merge, not before it) and the merge's order (the cut's pieces come after the pieces left, not by id): the same solid, other pieces -- fewer in the dense sweep (506 for 551), the same count elsewhere. The server records it as one geomod record (kind 5, `CutMerge`: a cut's parameters; `Recorder::cutMerge`) that a client replays with `blastcarve::cutMergeIn` (the same lists in the same order, the server's ids): `QVR_NET_VERSION` 62. The old kinds stay (a test's plain cut, the merge before the cut, a demo's). Saves hold pieces as they are: a save of before loads the same (below). |
+| B, the body | **Measured, dropped unbuilt.** carvefast5's lead was to hand `updateMoverBody` the swap's removed and made pieces and skip the key match. Timed after s1 (sweep e1m1, 85 updates, 21.4 ms): the old keys' table 1.0, the walk of the model's pieces and their match 3.2, **the new pieces' hulls 11.0** (`partHull`: `b3CreateHull` on the main thread), their shapes 3.4, the destroys 0.6, the mass 2.2. The worst update (303 kept, 155 made, 104 gone; 0.99 ms): hulls 0.69, shapes 0.18, table and match 0.08. So skipping the match saves at most 4 of a sweep's 240 ms and 0.08 ms of the worst update: not built. The body's cost is the hulls of the pieces it has not seen: made on the pool with the pieces' models is the lead (below). |
+| B, the relight | **Done another way (s2b, 7ed012fed5): vrstart's worst carve frame 2.6-2.8 -> 2.0-2.2 ms.** carvefast5 took that frame for the hand-over and `apply` of a crater's surfaces. Timed: the hand-over is 0.15-0.3 ms at its worst; the frame was the step before the gather -- 2.11 of 2.59 ms -- in the map's first carve: `brushlight::prepare` parsing the map's entities for its lights and `lightfixtures` finding every light-textured surface's fixture, both made at first use. A world that can be carved (`geomod::enabled`) now has both read in the relight's first frame, the map's start (`worldrelight` `frameBody`, `state.warmed`; `lightfixtures::prepare`). The same lists either way. **Tried first and taken out (s2, d3654a2c95, reverted):** the fixtures looked at again only in the cells that changed (their own `cells::Subscriber`): exact (100000 fixtures left alone worked out again in vrstart's sweep and 95000 in worldrelight_test: 0 wrong) but no gain -- the relight step 98.5, 103.4 -> 96.0, 94.6 ms a sweep, the worst frame the same: the scan of every fixture at each change is small. |
+| 1b | **Not reached** (the budget went on 6, the two leads' timing and the dropped s2). |
+
+**Item 6, A B B A** (A = origin/next 3b810f2bd1, B = s1):
+
+| sweep e1m1, 40 spheres | A | B | |
+|---|---|---|---|
+| main-thread carve work, sum | 322, 338 ms | 232, 226 ms | **-31%** (8.2 -> 5.7 ms a sphere) |
+| carve work in a frame: p99 | 1.60, 1.63 ms | 1.10, 1.10 ms | **-32%** |
+| carve work in a frame: worst | 2.63, 3.11 ms | 2.60, 2.70 ms | the same: no longer a merge commit 1.2-1.5 + a body 1.4-1.6 but the promote's last frame 1.5-1.8 + the merge's gather 0.9-1.1 |
+| ... merge (sum / worst frame) | 74.2 / 1.58, 76.0 / 1.54 | 49.1 / 1.13, 47.6 / 1.06 | -35% |
+| ... cut | 54.2 / 1.28, 55.8 / 1.34 | 41.2 / 1.04, 41.6 / 1.07 | -25% |
+| ... body | 37.7 / 1.41, 40.0 / 1.55 | 20.1 / 0.79, 20.3 / 0.85 | **-48% / -45%** |
+| frames with carve work; those frames' CPU worst | 2394, 2485; 10.8, 10.3 ms | 1917, 1895; 4.2, 4.3 ms | |
+| commits that remake a group (models merged ahead); bodies updated; shapes made | 95; 115; 6078 | 65; 85; 2590 | **4 -> 3 commits a crater** (the promote's show, the merge, the cut) |
+| pool: merge / bake | 1894, 1867 / 4024, 3890 ms | 1505, 1336 / 2902, 2896 ms | fewer pieces to bake again |
+| pieces at the end; hash | 551; 8b576f57 | 506; 53d18341 | the ids changed, the merge's order: fewer pieces |
+| the hole, server frames at most (the last crater's) | 11, 11 (10, 11) | 15, 13 (11, 12) | the merge's solve is before the hole now; a server frame is 1/72 s: one later as a rule, up to 4 (56 ms) |
+| ten rockets: sum; p99; worst | 38.8, 41.9; 0.54, 0.60; 1.95, 1.97 ms | 31.1, 31.2; 0.40, 0.37; 1.94, 1.95 ms | -23%; -32%; the same (the blast's plan); 219 pieces both, hole 74, 75 -> 69, 70 frames |
+| sweep vrstart: sum; p99; worst | 333, 359; 1.66, 1.73; 2.63, 3.17 ms | 285, 306; 1.64, 1.72; 2.55, 2.83 ms | -15%; the same; the same (the relight: s2b); 487 pieces both, hole 7, 8 -> 9, 9 |
+
+**The price of 6: the hole comes later.** A crater's steps run once a server frame (1/72 s). The cut was made the
+frame after its gather; now that frame gathers the pieces round the cut and starts their merge, and the hole comes
+when the merge is solved (15-20 ms of one pool thread in a wall carved to slivers, under 1 ms in a fresh wall): one
+server frame later in a fresh wall (vrstart 7, 8 -> 9, 9), one to four in a dense one (sweep e1m1 11 -> 13-15 at
+most: 14-56 ms on the PC; more on the Quest's slower cores, where that solve is 60-100 ms). The crater as a whole
+ends sooner (a swap fewer to stage: ten queued rockets' last hole after 69-70 frames, was 74-75), so the drill's
+next bore starts sooner. If the frame matters in a fresh wall: gather the pieces in the cut's own gather frame and
+solve both in one pool job when the merge before the cut gathered few pieces (the gather is then small); in a dense
+wall that gather is the 1 ms that was kept out of the merge's commit frame on purpose.
+
+**s2b, A B B A** (A = s1, B = s2b): sweep vrstart worst carve frame 2.84, 2.61 -> 2.20, 1.97 ms; the relight step
+(sum / worst) 106.4 / 2.84, 99.0 / 2.60 -> 94.4 / 1.59, 96.2 / 1.63; carve p99 1.78, 1.56 -> 1.50, 1.47; sum 304, 281
+-> 274, 287 (the same). Ten rockets on e1m1: the same (30.8, 31.2 -> 31.6, 29.8 ms; worst the blast's plan).
+
+**Same result.** s1: server and client the same in mp_geomod and mp_drill (every record replayed, 0 mismatches, the
+same hash; the forced mismatch still answered with the pieces as they are); a save made by origin/next (ten rockets
+on e1m1: 219 pieces, hash 459a5c34) loaded by s1: the same pieces and hash, ten more rockets carved on top (403
+pieces), saved and loaded again the same (`scratch/cf6/oldsave.sh`); geomodsave's saves mid-crater hold it whole;
+two PC runs of the xplat script equal (9 / 0). Against the xplat reference of before, e1m1's world hash differs as it
+must (315 pieces both, 84 at other ids): **the Quest's reference needs a new run** (not done: no headset here). The
+groups' models merged ahead and the bodies in place check the same (worldrelight_test: 0 differed, 0 wrong). s2b:
+the lists are made by the same code, only earlier.
+
+**What is left** (PC, ms; sweep e1m1 after s1, 240 a sweep):
+
+- **The merge's gather: 39.6 of the merge step's 50.7 ms, 0.9-1.1 ms of the worst frame.** `mergeGather` calls
+  `brushes::bounds` for each of ~245 candidates (their polygons built again), 80 times a sweep. A piece's bounds kept
+  as doubles with its model (they are made from the same polygons: `install`'s float ones already are, carvefast4)
+  would take most of it, and the cut's gather's too: about -16% of the sum and the worst frame to ~1.7.
+- **The promote's last frame (1.5-1.85):** `geomod::stage`'s whole-map scans and the show's group remake (item 9;
+  the model could be merged ahead as a swap's).
+- **The body's hulls (11 of the body's 21 ms, 0.7 of its worst 1.0):** built on the pool with the made pieces' models
+  and handed to `partHulls` at the commit.
+- **vrstart's relight step: ~95 ms of 280, worst 1.6** (after s2b; not split further: its gather is 0.5 ms for 5130
+  surfaces considered and 3402 queued, the rest of that frame is not timed yet).
+- The blast's plan (1.75, ten rockets' worst). Then 1b, 8-14 as before.
+
+**Quest estimate, updated.** A sphere into a carved wall: 5.7 ms of main-thread time on the PC (was 8.2) -> **23-28
+ms on the Quest, under 1 ms a frame** over its frames; 3 commit frames a crater instead of 4, each 1.0-1.1 ms on the
+PC (4-5 ms there), and a body update fewer. The map's first carve no longer reads the lights (a one-off 1 ms on the
+PC, 4-5 ms there, moved to the map's start). Not measured on the headset.

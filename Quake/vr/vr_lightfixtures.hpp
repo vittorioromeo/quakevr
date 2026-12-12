@@ -22,6 +22,9 @@ namespace qvr::lightfixtures
 
 // Forget the fixtures and the lights' state (a new world, a load): every light lit again at the next update.
 void reset();
+// carvefast6: the current world's fixtures found now if not yet (main thread; the relight's frame at a map's start: a
+// map of many lights took a millisecond or two of its first carve's frame). Nothing else changes: update decides.
+void prepare();
 // Main thread, the bake and the relight stopped (vr_worldrelight.cpp frame): the fixtures found if not yet, then (when
 // the carved world changed since the last) each light with fixtures switched off or on as they are now
 // (brushlight::setLightOff). The lights switched this call into `changed`; true if any.

@@ -4617,3 +4617,37 @@ The review (`CARVE_PERF_REVIEW.md`, "carvefast5") has the numbers and what is le
   39.5 ms a sweep, carve p99 1.81 -> 1.59, worst 3.3 -> 2.9. Same pieces' hash in every run; the hole a frame later
   at most.
 - **Items 6, 1b: not reached.**
+
+## carvefast6: a crater's cut and the merge of its pieces are one commit; a map's lights read at its start (branch agent/carvefast6, 2026-12-12)
+
+The review (`CARVE_PERF_REVIEW.md`, "carvefast6") has the numbers and what is left.
+
+- **A crater's steps** (vr_blastcarve.cpp `Step`): Stage, Promote, Merge, Cut, Rubble. The merge after the cut
+  (`Settle`) is gone: its work is the cut's. While the pool solves the cut (`deform::cutSolve`, no models built), the
+  frame after gathers the world pieces round it as a merge's (`settleGather`: the shape's bounds and 16 units); once
+  the cut is solved a second pool job (`settleSolve`) takes the chunks out of that list, puts the cut's pieces at its
+  end (chunk by chunk; a piece of no world's group or without a volume aside), merges the list (`mergeSolve`) and
+  builds each made piece's model (`brushes::prebuild`, parallelFor site "blast carve settled pieces' models"). The
+  swap (`settleSwap` into `CutWork::swap`): removes = the chunks, then the pieces merged away; made = the list's cut
+  and grown pieces in its order, then the pieces set aside. `settleCommit` makes it (`brushes::swapCommit`) under one
+  `geomodnet::Recorder`. A brush changed since the gather: gathered and solved again on the main thread, as before
+  (`Stats::redone`). Nothing breakable reached: no commit.
+- **Net:** geomod record kind 5 (`Kind::CutMerge`, a Cut's parameters), `Recorder::cutMerge`; a client replays it
+  with `blastcarve::cutMergeIn(shape, facets, made)` (gather, solve, settle, commit at once; the server's ids from
+  the record). `QVR_NET_VERSION` 62. Kinds 2 (a plain cut: `deform::carveWorld`) and 3 (the merge before the cut:
+  `mergeIn`) stay.
+- **Ids and pieces:** the cut's pieces left take the lowest free ids after the merge; the merge's order has the
+  cut's pieces after the others. The same solid as before, other pieces and ids (`vr_geomod_net hash` differs from
+  before: sweep e1m1 53d18341 / 506 pieces, ten rockets 9239b61b / 219, sweep vrstart 521c2024 / 487). A save of
+  before loads as it was saved.
+- **The hole** comes after the merge's solve now, a server frame (1/72 s) later as a rule: 9 frames after the
+  blast where it was 7-8 (vrstart), 13-15 at most where it was 11 (a wall carved to slivers); ten queued rockets'
+  last hole after 69-70 where it was 74-75 (a crater ends sooner).
+- **A map's lights at its start:** `worldrelight`'s frame, the first time for a world that can be carved
+  (`geomod::enabled`, `vr_brush_bake_world` on): `brushlight::prepare()` (the map's entities parsed for its lights)
+  and `lightfixtures::prepare()` (the fixtures found). They were made in the first carve's frame (2.1 ms on vrstart).
+- **A B B A** (PC ThinLTO): sweep e1m1 main-thread carve work 322, 338 -> 232, 226 ms, carve p99 1.60, 1.63 -> 1.10,
+  1.10, worst 2.6-3.1 -> 2.6-2.7 (now the promote's last frame and the merge's gather), body 38-40 -> 20 ms; ten
+  rockets 39-42 -> 31 ms; vrstart 333-359 -> 285-306 ms, its worst carve frame 2.6-2.8 -> 2.0-2.2 (the lights).
+- **Tried and not in:** the light fixtures looked at again only in changed cells (exact, no gain: reverted); handing
+  the body the swap's pieces (measured: the key match is 4 of 240 ms a sweep; not built). **Item 1b: not reached.**
