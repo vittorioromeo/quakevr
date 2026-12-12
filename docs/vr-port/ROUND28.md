@@ -6420,3 +6420,66 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
 - **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
   geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
   bedrock), the same two on origin/next.
+
+## grassflake: the hand test's real-time failures were the test's pacing; one real fault beside them, a hand's rustle lost to one slow-reading frame (branch agent/grassflake, 2026-12-12)
+
+The question: `vr_grass_hand_test e2m3 gate` in real time gave 15/0, 13/0, then 12/4. The test, or something he could
+see (late or missing bends, the map recentring, time going back)?
+
+- **Reproduced** on origin/next 3206b88e0e, unchanged: 4 green of 10 in real time. All six red runs failed the same two
+  checks, "a hand swept through the blades: pushed away from its line" (-0.22 one side, 0.00 the other) and "the blades
+  beside its line drawn bent" (31 and 0 degrees), and all six stood on the second spot tried (1012 1776 -264); the
+  four green ones on the first (1232 1776 -264). The same second spot at fixed frames: 13/0.
+- **A failing frame against a good one** (the test now records every frame of the sweep: `vr_grass_hand_test <map>
+  trace` prints them). Failing: the sweep began with the hand 66 units from its line's start (asked 989 1812 -254, the
+  hand at 1055 1802 -224), its 192 frames took 0.24 s (800 a second), the hand was up to 13 units across the line and 48
+  over it, and its way crossed the line (y 1812.9, 1815.2 at the middle, 1809.7): the blades read 3 units to one side
+  lay under the hand's own way and those on the other outside its reach. Good: the hand within 2.6 units of the line.
+  In both: the bend map's centre did not move (0.0 units; you 0.0), the clock never went back, and the map was written
+  round the hand one frame before each frame read (0.011 to 0.014 s old). So the grass, the map and the gates' views
+  were right; the hand was not where the test thought.
+- **Why (the test's own, all five from counting frames where real time has no fixed frame):**
+  1. Its waits were frames: "30 frames" is 0.42 s stepped, 0.04 to 0.18 s in real time. The gate's view was not yet
+     counted on the first spot, so it went on to the next, and the hand was sent to the sweep's start before the
+     server's setpos had moved you. The waits now run on a 72 Hz tick of the game's clock; a spot is left only after a
+     second without a view; the sweep starts when the hand is within 6 units of its start.
+  2. `vr_mock_look` turns the head in the tracking space; on e2m3 the play space is turned 180 degrees, so the head
+     faced away from the gate in the runs that skipped the first spot (asked 180, faced 0). The test now takes the play
+     space's yaw off, and looks again once it stands on the spot.
+  3. The mock's `vr_mock_hand_to` corrects from the hand's last known place, a frame or two old: at 300 to 800 frames a
+     second the hand went in bursts (13 to 2000 units/s for a 72 units/s sweep) and wandered 2.6 units either side.
+     The sweep now uses the mock's absolute placing (`vr_mock_hand_to_absolute`, set for the sweep and put back).
+  4. The sweep advanced one 72 Hz step a frame at most: on vrstart's uneven frames it took 1.28 s instead of 0.67 and
+     the wake had sprung back (push 0.04). It follows the clock now (six steps a frame at most).
+  5. The blades read beside the line were whichever texel 3 units off happened to be: the bend map's texels are 4
+     units, and on a spot off that grid (e1m3's, y -1262.7) one side's texel had its middle 4.7 units from the line, at
+     the edge of the hand's 5. Hidden until the hand kept to its line. The line now lies on a texel boundary. On e1m3
+     something solid also stops the hand 22 units short of the line's end: the blades beside the middle of the way it
+     really went are read, with a note.
+- **The one real fault: a hand's rustle could go missing.** `vr_grasssound.cpp` started a thing's stride again whenever
+  one frame's speed read under its slowest (a hand: 40 units/s). A frame's speed is the move between two poses over
+  that frame's time; the 72 units/s sweep read 15 to 390 units/s frame to frame in real time, and in 2 runs of 10 (then
+  4 of 5 with the steadier hand) the whole sweep made no sound. He could hear this as a slow sweep of a hand through
+  grass sometimes silent, mostly on a PC at uneven frame times. Now the speed is followed over 0.1 s
+  (`vr_grass_sound_slow_time`, a tunable; 0 = each frame's own reading) before it is held against the slowest speed,
+  and a rustle's loudness is from its stride's mean speed, not the last frame's reading. Two checks in
+  `vr_grass_sound_test`: a hand at 72 units/s read unevenly (14 and 101) rustles as one read evenly (3 and 3, the same
+  loudness); one at 30 units/s read unevenly (6 and 42) stays silent.
+- **The new check in the hand test**, for what he would see: "each frame of the sweep: the bend map written round the
+  hand the frame before, the clock never back, the bend map's centre still". Late = older than two frames and 30 ms,
+  read from the newest write within the hand's bend (the texel under the hand's very middle is as old as its leading
+  edge: 0.07 s at this speed, by design). Also printed each run: the sweep's frames and time, the hand's distance from
+  where it was asked, its speed frame to frame, the play space's yaw. The sweep's speed in the check's words was wrong
+  (108 units/s): it is 48 units in 2/3 s, 72.
+- **Not checked:** "two eyes a frame apart". The checks above are per frame (the map's writes, its centre, the clock),
+  not per eye, and nothing in the failing runs pointed at the eyes; a check of each eye's own uniforms was not written.
+  Whether the play space's turn on e2m3 is the same in every load was not followed further: with the look corrected it
+  no longer matters to the test. Seen on the way, not changed: with 4-unit texels and a 5-unit hand, the blades 3 to 5
+  units to one side of a hand's way bend or not by where the way lies on the texel grid (e1m3: 0.02 one side, 0.54 the
+  other, read at the nearest texel).
+- **Tests** (after merging origin/next 208ae4135d): in real time `vr_grass_hand_test e2m3 gate` 10 green of 10 (17/0
+  each) and `vr_grass_hand_test vrstart` 10 of 10 (16/0 each), the same in the two full rounds before the merge;
+  stepped e2m3 gate 17/0, vrstart 16/0, e1m3 14/0; `vr_grass_sound_test` 29/0, `vr_grass_test e1m3` 95/0,
+  `vr_grass_bodies_test` 9/0, `vr_grass_burn_test` 20/0, tunables_test 15/0 stages, relcheck passed.
+  `vr_grass_cut_test` 19/3, the three it failed on origin/next in grassvr's second round (not run again on the newest
+  origin/next).
