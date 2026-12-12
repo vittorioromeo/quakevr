@@ -336,9 +336,11 @@ the 'bedrock' to use a specific rocky darkened texture"; "If I stand inside carv
 - Remote multiplayer clients do not get the discard boxes (the world shows through the pieces there); every world
   piece is sent to them each frame (1400-byte datagrams fill: far entities dropped first by sv_netsort).
 - Lighting: the pieces are baked as runtime brushes (vr_brushlight.cpp). The bake's occlusion and contents read the
-  carved world (else every crater luxel sat in the compiled world's solid: black), and a face inside a crater gets
-  its fill from the world's light at the openings it sees (`carvedFill`, half at 256 units). e1m1: near face 55,
-  far face 48, crater sides 18 (darkest 10) -- dimmer inside, no black; a faint seam against the lightmap remains.
+  carved world (else every crater luxel sat in the compiled world's solid: black), and each luxel of a face inside a
+  crater gets its fill from the world's light at the openings it sees (`craterFill`: 26 ways, the lit surface where
+  the map's solid ends within 256 units, by each way's cosine to the face, plus half the openings' mean light thrown
+  back by the crater's own faces; taken where the lights' own light is less, never added to it). A luxel under a
+  neighbouring piece takes its lit neighbours' light (`spreadFace`). ROUND28.md "carvelight".
 - `vr_brush_max` (256) bounds the pieces a map holds; big or detailed carves spend it fast.
 - A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.
 
