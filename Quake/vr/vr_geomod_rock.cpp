@@ -1251,18 +1251,55 @@ int madeRockTextures(texture_t* out[builtinTextureMax])
 
 } // namespace qvr::geomod
 
+namespace qvr::geomod
+{
+namespace
+{
+
+static_assert(builtinTextureMax == QVR_GEOMOD_LOOKS, "the frame data's CarveLook has a row a built-in");
+
+// The built-in `i`'s tuned look as the world shader reads it (the frame data's CarveLook row): x its saturation, y
+// and z its colours' scale and offset (the contrast about its mean, then the brightness, as one multiply-add), w its
+// texture coordinates' scale (1 over its size). 1 1 0 1 (`plain`): as made (no rows, or not made yet).
+struct LookRow
+{
+    float v[4];
+    bool  plain;
+};
+
+[[nodiscard]] LookRow lookRow(const int i)
+{
+    const Rock& r = made[i];
+    const Look& l = looks[i];
+    if (!l.bright || r.storage.empty())
+    {
+        return {{1.f, 1.f, 0.f, 1.f}, true};
+    }
+    const float bright   = za::clamp(l.bright->value, 0.f, 8.f);
+    const float contrast = za::clamp(l.contrast->value, 0.f, 8.f);
+    LookRow     out{{za::clamp(l.sat->value, 0.f, 8.f),
+                     bright * contrast,
+                     bright * (1.f - contrast) * r.mean,
+                     1.f / za::clamp(l.scale->value, 0.125f, 8.f)},
+                    false};
+    out.plain = out.v[0] == 1.f && out.v[1] == 1.f && out.v[2] == 0.f && out.v[3] == 1.f;
+    return out;
+}
+
+} // namespace
+} // namespace qvr::geomod
+
 // carvetex -- R_BModelCallCache (r_world.c), once a texture a draw: a built-in's tuned look for the world shader's
-// call. `look`: x its saturation, y and z its colours' scale and offset (the contrast about its mean, then the
-// brightness, as one multiply-add), w its texture coordinates' scale (1 over its size); its relief on `extmat`'s
-// generated normal and height strengths (x, w). Any other texture: 1 1 0 1, `extmat` as it is.
-extern "C" void VR_GeomodCallLook(const texture_t* t, float look[4], float extmat[4])
+// call. Returns the call's flag bits naming its look's row in the frame data (QVR_CF_LOOK: 1 + the built-in's
+// index, from bit 8; 0 when its look is as made: the shader skips it); its relief goes on `extmat`'s generated
+// normal and height strengths (x, w). Any other texture: 0, `extmat` as it is. (questr29b: the look was a vec4 in
+// every call and a flat varying on every world vertex; now only a carved inside's fragments read it.)
+extern "C" unsigned VR_GeomodCallLook(const texture_t* t, float extmat[4])
 {
     using namespace qvr::geomod;
-    look[0] = look[1] = look[3] = 1.f;
-    look[2]                     = 0.f;
     if (!t)
     {
-        return;
+        return 0u;
     }
     for (int i = 0; i < builtinTextureMax; ++i)
     {
@@ -1272,15 +1309,24 @@ extern "C" void VR_GeomodCallLook(const texture_t* t, float look[4], float extma
         {
             continue;
         }
-        const float bright   = za::clamp(l.bright->value, 0.f, 8.f);
-        const float contrast = za::clamp(l.contrast->value, 0.f, 8.f);
-        const float relief   = za::clamp(l.relief->value, 0.f, 16.f);
-        look[0]              = za::clamp(l.sat->value, 0.f, 8.f);
-        look[1]              = bright * contrast;
-        look[2]              = bright * (1.f - contrast) * r.mean;
-        look[3]              = 1.f / za::clamp(l.scale->value, 0.125f, 8.f);
+        const float relief = za::clamp(l.relief->value, 0.f, 16.f);
         extmat[0] *= relief;
         extmat[3] *= relief;
-        return;
+        return lookRow(i).plain ? 0u : static_cast<unsigned>(i + 1) << 8;
+    }
+    return 0u;
+}
+
+// R_SetupView: every built-in's look for the frame data (CarveLook), read by the calls VR_GeomodCallLook flagged.
+extern "C" void VR_GeomodLooksFrame(float out[QVR_GEOMOD_LOOKS][4])
+{
+    using namespace qvr::geomod;
+    for (int i = 0; i < builtinTextureMax; ++i)
+    {
+        const LookRow row = lookRow(i);
+        out[i][0]         = row.v[0];
+        out[i][1]         = row.v[1];
+        out[i][2]         = row.v[2];
+        out[i][3]         = row.v[3];
     }
 }

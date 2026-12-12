@@ -17,6 +17,7 @@
 #include "vr_jobs.hpp"
 #include "vr_steamaudio.hpp"
 #include "vr_modelmetadata.hpp"
+#include "vr_profile.hpp"
 #include "vr_audiosim.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geom.hpp"
@@ -944,8 +945,10 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
         }
         if (partsBuilding.valid() && partsBuilding.ready())
         {
+            QVR_PROFILE("audio parts apply");
             applyParts(partsBuilding.get()); // (geomodaudio: the carved world's parts)
         }
+        QVR_PROFILE("audio instances apply");
         applyInstances();
     }
     if (!scene)
