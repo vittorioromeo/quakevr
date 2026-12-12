@@ -5,14 +5,15 @@
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include "common.h"
+#include "console.h"
 #include "bspfile.h"
 #include "gl_model.h"
+#include "sys.h"
 #include "strl_fn.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "vr_brushes.hpp"
-#include "vr_deform.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hull.hpp"
 #include "vr_carveislands.hpp"
@@ -22,21 +23,22 @@ namespace qvr::carveislands
 namespace
 {
 
-constexpr double borderSlack  = 0.05;  // a piece this near the box's border reaches it (the merge's touch)
-constexpr double facingDist   = 0.02;  // two faces on one plane (the merge's measure)
-constexpr double contactArea  = 0.01;  // their common part's least area (an edge or a corner shared: no hold)
-constexpr double probeOut     = 0.125; // the world's probe: this far out of an axial face
-constexpr double sliverVolume = 1.0; // an island under this (units cubed) goes even if nothing shows the carve made it
+constexpr double boundsSlack = 0.05;  // two pieces whose bounds are this near may touch (the merge's touch)
+constexpr double facingDist  = 0.02;  // two faces on one plane (the merge's measure)
+constexpr double contactArea = 0.01;  // their common part's least area (an edge or a corner shared: no hold)
+constexpr double probeOut    = 0.125; // the world's probe: this far out of an axial face
 // ... at the face's middle, and toward each corner and each side's middle at these shares of the way
 constexpr double probeShares[2] = {0.9, 0.5};
-
-// A node of the search: a piece as the cut leaves it, or (after the pieces) a part the cut took: a chunk's part
-// inside the shape.
-struct Node
-{
-    const brushes::Brush* brush{nullptr};
-    glm::dvec3            lo{0.0}, hi{0.0};
-};
+// A contact of this area (square units) carries whatever is on it. Less is a hair: it carries its share of the piece
+// (hairShare of the volume's two thirds power: a cube's, of a face's area), up to hairVolume; a bigger one any hair
+// carries (a lamp on its chain).
+constexpr double firmArea   = 1.0;
+constexpr double hairShare  = 0.05;
+constexpr double hairVolume = 1024.0;
+// An island is a remnant when the map as compiled had this many times its volume in one there, and what the map's
+// author hung there himself when not.
+constexpr double remnantOf  = 4.0;
+constexpr double asBuiltOut = 1.0 / 16.0; // (a compiled brush's neighbours: this far out of its faces)
 
 // A node's polygons (its faces with area), made at its first use.
 struct Shape
@@ -47,25 +49,12 @@ struct Shape
     za::Vector<int>        first; // per polygon: its first point; one more at the end
 };
 
-enum class Mark : za::U8
-{
-    Unseen,
-    Group,  // the group being followed
-    Held,   // (a group that reached something held: all of it seen so far)
-    Island, // (a group that ended without)
-};
-
 struct Solve
 {
     za::Vector<Piece>&     pieces;
     const World&           w;
-    za::Vector<Node>       nodes; // the pieces, then the parts taken
     za::Vector<Shape>      shapes;
-    za::Vector<Mark>       marks;   // (the pieces')
-    za::Vector<glm::dvec3> a, b;    // (a polygon being cut)
-    za::Vector<za::SizeT>  group;   // (the group being followed)
-    za::Vector<za::SizeT>  islands; // every island's pieces, an island after the other ...
-    za::Vector<za::SizeT>  ends;    // ... each one's end in it
+    za::Vector<glm::dvec3> a, b; // (a polygon being cut)
 };
 
 const Shape& shapeOf(Solve& s, za::SizeT i)
@@ -74,7 +63,7 @@ const Shape& shapeOf(Solve& s, za::SizeT i)
     if (!sh.made)
     {
         sh.made = true;
-        brushes::forEachPolygon(*s.nodes[i].brush,
+        brushes::forEachPolygon(*s.pieces[i].brush,
                                 [&sh](int face, const glm::dvec3* pts, int cnt)
         {
             sh.face.pushBack(face);
@@ -120,9 +109,9 @@ void clip(const za::Vector<glm::dvec3>& in, const glm::dvec3& n, double d, za::V
     }
 }
 
-// Whether nodes i and j hold each other: a face of each on one plane, facing, their common part with area. The lower
-// one's polygon cut by the other's planes, so that it is the same asked either way.
-[[nodiscard]] bool touch(Solve& s, za::SizeT i, za::SizeT j)
+// How much pieces i and j hold each other by: the common part's area of two faces, one of each, on one plane and facing
+// (0: none past contactArea). The lower one's polygon cut by the other's planes, so that it is the same asked either way.
+[[nodiscard]] double contact(Solve& s, za::SizeT i, za::SizeT j)
 {
     if (i > j)
     {
@@ -130,12 +119,12 @@ void clip(const za::Vector<glm::dvec3>& in, const glm::dvec3& n, double d, za::V
         i                 = j;
         j                 = t;
     }
-    const Node& na = s.nodes[i];
-    const Node& nb = s.nodes[j];
-    if (na.lo.x > nb.hi.x + borderSlack || nb.lo.x > na.hi.x + borderSlack || na.lo.y > nb.hi.y + borderSlack ||
-        nb.lo.y > na.hi.y + borderSlack || na.lo.z > nb.hi.z + borderSlack || nb.lo.z > na.hi.z + borderSlack)
+    const Piece& na = s.pieces[i];
+    const Piece& nb = s.pieces[j];
+    if (na.lo.x > nb.hi.x + boundsSlack || nb.lo.x > na.hi.x + boundsSlack || na.lo.y > nb.hi.y + boundsSlack ||
+        nb.lo.y > na.hi.y + boundsSlack || na.lo.z > nb.hi.z + boundsSlack || nb.lo.z > na.hi.z + boundsSlack)
     {
-        return false;
+        return 0.0;
     }
     const za::Vector<brushes::Face>& fa = na.brush->faces;
     const za::Vector<brushes::Face>& fb = nb.brush->faces;
@@ -167,17 +156,16 @@ void clip(const za::Vector<glm::dvec3>& in, const glm::dvec3& n, double d, za::V
                         s.a.swap(s.b);
                     }
                 }
-                if (s.a.size() >= 3 && areaOf(s.a.data(), s.a.size()) > contactArea)
+                if (const double area = s.a.size() >= 3 ? areaOf(s.a.data(), s.a.size()) : 0.0; area > contactArea)
                 {
-                    return true;
+                    return area;
                 }
                 break;
             }
         }
     }
-    return false;
+    return 0.0;
 }
-
 // Whether `p` is in the world not promoted: solid in the map as compiled and in no promoted box (every breakable or
 // bedrock brush in a box is its pieces there), or the sky's (never promoted).
 [[nodiscard]] bool worldAt(const World& w, const glm::dvec3& p)
@@ -204,12 +192,13 @@ void clip(const za::Vector<glm::dvec3>& in, const glm::dvec3& n, double d, za::V
     return true;
 }
 
-// Whether piece i is against the world not promoted: a promoted box's side is axial, so only its axial faces are
-// probed, just out of each.
-[[nodiscard]] bool heldByWorld(Solve& s, za::SizeT i)
+// How much piece i is held by the world not promoted: a promoted box's side is axial, so only its axial faces are
+// probed, just out of each (the areas of those against it).
+[[nodiscard]] double worldContact(Solve& s, za::SizeT i)
 {
+    double                           held  = 0.0;
     const Shape&                     sh    = shapeOf(s, i);
-    const za::Vector<brushes::Face>& faces = s.nodes[i].brush->faces;
+    const za::Vector<brushes::Face>& faces = s.pieces[i].brush->faces;
     for (za::SizeT k = 0; k < sh.face.size(); ++k)
     {
         const glm::dvec3& n = faces[static_cast<za::SizeT>(sh.face[k])].normal;
@@ -225,79 +214,26 @@ void clip(const za::Vector<glm::dvec3>& in, const glm::dvec3& n, double d, za::V
             mid += pts[p];
         }
         mid /= static_cast<double>(cnt);
-        const glm::dvec3 out = n * probeOut;
-        if (worldAt(s.w, mid + out))
-        {
-            return true;
-        }
-        for (int p = 0; p < cnt; ++p)
+        const glm::dvec3 out     = n * probeOut;
+        bool             against = worldAt(s.w, mid + out);
+        for (int p = 0; p < cnt && !against; ++p)
         {
             const glm::dvec3 corner = pts[p] - mid;
             const glm::dvec3 side   = (pts[p] + pts[p + 1 == cnt ? 0 : p + 1]) * 0.5 - mid;
             for (const double share : probeShares)
             {
-                if (worldAt(s.w, mid + corner * share + out) || worldAt(s.w, mid + side * share + out))
-                {
-                    return true;
-                }
+                against = against || worldAt(s.w, mid + corner * share + out) || worldAt(s.w, mid + side * share + out);
             }
         }
+        held += against ? areaOf(pts, static_cast<za::SizeT>(cnt)) : 0.0;
     }
-    return false;
+    return held;
 }
 
-// Whether piece i is held by what it is or where it lies: not the breakable world's, or at the box's border.
+// Whether piece i is held by what it is, not the breakable world's, or taken for held: not all its neighbours listed.
 [[nodiscard]] bool heldByPlace(const Solve& s, za::SizeT i)
 {
-    const Node& p = s.nodes[i];
-    return p.brush->group != geomod::worldGroup || p.lo.x <= s.w.lo.x + borderSlack ||
-           p.lo.y <= s.w.lo.y + borderSlack || p.lo.z <= s.w.lo.z + borderSlack || p.hi.x >= s.w.hi.x - borderSlack ||
-           p.hi.y >= s.w.hi.y - borderSlack || p.hi.z >= s.w.hi.z - borderSlack;
-}
-
-// The pieces `seed` (not seen yet) holds to, followed until one is held (all of them seen so far marked so) or to
-// their end: an island, kept.
-void follow(Solve& s, za::SizeT seed)
-{
-    const za::SizeT pieces = s.pieces.size();
-    s.group.clear();
-    s.group.pushBack(seed);
-    s.marks[seed] = Mark::Group;
-    bool held     = false;
-    for (za::SizeT head = 0; head < s.group.size() && !held; ++head)
-    {
-        const za::SizeT i = s.group[head];
-        held              = heldByPlace(s, i) || heldByWorld(s, i);
-        for (za::SizeT j = 0; j < pieces && !held; ++j)
-        {
-            // (an island's pieces touch nothing but each other: it was followed to its end)
-            if (s.marks[j] == Mark::Group || s.marks[j] == Mark::Island || !touch(s, i, j))
-            {
-                continue;
-            }
-            if (s.marks[j] == Mark::Held || heldByPlace(s, j))
-            {
-                held = true;
-            }
-            else
-            {
-                s.marks[j] = Mark::Group;
-                s.group.pushBack(j);
-            }
-        }
-    }
-    for (const za::SizeT i : s.group)
-    {
-        s.marks[i] = held ? Mark::Held : Mark::Island;
-    }
-    if (!held)
-    {
-        for (const za::SizeT i : s.group)
-        {
-            s.islands.pushBack(i);
-        }
-        s.ends.pushBack(s.islands.size());
-    }
+    return s.pieces[i].open || s.pieces[i].brush->group != geomod::worldGroup;
 }
 
 // Piece i's volume, middle and biggest face's texture, into it.
@@ -307,7 +243,11 @@ void measure(Solve& s, za::SizeT i)
     Piece&       p    = s.pieces[i];
     double       best = -1.0;
     p.volume          = 0.0;
-    p.centre          = (p.lo + p.hi) * 0.5;
+    p.centre          = glm::dvec3{0.0};
+    for (const glm::dvec3& q : sh.points)
+    {
+        p.centre += q / static_cast<double>(sh.points.size()); // (inside it: it is convex)
+    }
     for (za::SizeT k = 0; k < sh.face.size(); ++k)
     {
         const brushes::Face& f    = p.brush->faces[static_cast<za::SizeT>(sh.face[k])];
@@ -323,7 +263,7 @@ void measure(Solve& s, za::SizeT i)
     }
 }
 
-// Sets of nodes joined (each node's set's root).
+// Sets of pieces joined (each one's set's root).
 [[nodiscard]] za::SizeT rootOf(za::Vector<za::SizeT>& up, za::SizeT i)
 {
     while (up[i] != i)
@@ -333,9 +273,83 @@ void measure(Solve& s, za::SizeT i)
     }
     return i;
 }
-void join(za::Vector<za::SizeT>& up, za::SizeT i, za::SizeT j)
+
+// Whether `pieces` (an island of `volume`) are what the map's author hung there himself: the solid of the map as
+// compiled at them, followed through its brushes' faces, ends before it is remnantOf times theirs. What was held, or a
+// part of something bigger, is much more at its first brush or two. (Any thread: the compiled map's brushes, built.)
+[[nodiscard]] bool hungAsBuilt(const za::Vector<const Piece*>& pieces, double volume)
 {
-    up[rootOf(up, i)] = rootOf(up, j);
+    za::Vector<int> seen;
+    bool            held = false; // (against the sky, or at the map's outside)
+    const auto      see  = [&](int contents, int brush)
+    {
+        held = held || contents == CONTENTS_SKY;
+        for (const int k : seen)
+        {
+            if (k == brush)
+            {
+                return;
+            }
+        }
+        if (brush >= 0)
+        {
+            seen.pushBack(brush);
+        }
+    };
+    for (const Piece* p : pieces)
+    {
+        int       contents = CONTENTS_EMPTY;
+        const int brush    = hull::worldSolidAt(p->centre, contents);
+        see(contents, brush);
+    }
+    if (seen.empty())
+    {
+        return false;
+    }
+    glm::dvec3 mapLo{}, mapHi{};
+    hull::worldSolidBox(mapLo, mapHi);
+    double                 whole = 0.0;
+    za::Vector<glm::dvec3> out;
+    for (za::SizeT head = 0; head < seen.size() && !held && whole < volume * remnantOf; ++head)
+    {
+        int        contents = 0;
+        glm::dvec3 lo{}, hi{};
+        (void)hull::worldSolidBounds(seen[head], lo, hi);
+        const glm::dvec3 mid = (lo + hi) * 0.5;
+        held = lo.x <= mapLo.x + 1.0 || lo.y <= mapLo.y + 1.0 || lo.z <= mapLo.z + 1.0 || hi.x >= mapHi.x - 1.0 ||
+               hi.y >= mapHi.y - 1.0 || hi.z >= mapHi.z - 1.0;
+        (void)hull::worldSolid(seen[head],
+                               contents,
+                               lo,
+                               hi,
+                               [&](const glm::dvec3& n, double d, const glm::dvec3* pts, int cnt)
+        {
+            whole += areaOf(pts, static_cast<za::SizeT>(cnt)) * (d - glm::dot(n, mid)) / 3.0;
+            out.clear();
+            for (int k = 0; k < cnt; ++k)
+            {
+                out.pushBack(pts[k] + n * asBuiltOut);
+            }
+            hull::worldLeavesOn(out.data(),
+                                cnt,
+                                [&](int leaf, int brush, const glm::dvec3* part, int count)
+            {
+                if (areaOf(part, static_cast<za::SizeT>(count)) > contactArea)
+                {
+                    see(leaf, brush);
+                }
+            });
+        });
+    }
+    return !held && whole < volume * remnantOf;
+}
+
+// Whether contacts of `area` in all carry pieces of `volume`.
+[[nodiscard]] bool carries(double area, double volume)
+{
+    return area >= firmArea ||
+           (area > 0.0 &&
+            (volume > hairVolume || area * area * area >= hairShare * hairShare * hairShare * volume * volume));
 }
 
 } // namespace
@@ -343,8 +357,6 @@ void join(za::Vector<za::SizeT>& up, za::SizeT i, za::SizeT j)
 void snapshot(const glm::dvec3& lo, const glm::dvec3& hi, World& out)
 {
     out.model = hull::carvedWorldModel();
-    out.lo    = lo;
-    out.hi    = hi;
     out.boxes.clear();
     const za::Vector<glm::dvec3>& all = geomod::boxList();
     for (za::SizeT k = 0; k + 1 < all.size(); k += 2)
@@ -359,161 +371,259 @@ void snapshot(const glm::dvec3& lo, const glm::dvec3& hi, World& out)
     }
 }
 
-Found find(za::Vector<Piece>&                    pieces,
-           const za::Vector<brushes::Brush>&     chunks,
-           const za::Vector<deform::FacetPlane>& facets,
-           const za::Vector<int>&                chunkPairs,
-           const World&                          w,
-           double                                maxVolume)
+void contacts(za::Vector<Piece>& pieces, const World& w, za::Vector<Contact>& out)
+{
+    out.clear();
+    Solve s{pieces, w, {}, {}, {}};
+    s.shapes.resize(pieces.size());
+    for (za::SizeT i = 0; i < pieces.size(); ++i)
+    {
+        measure(s, i);
+        if (heldByPlace(s, i))
+        {
+            out.pushBack(Contact{static_cast<int>(i), -1, firmArea});
+        }
+        else if (const double area = worldContact(s, i); area > 0.0)
+        {
+            out.pushBack(Contact{static_cast<int>(i), -1, area});
+        }
+        for (za::SizeT j = i + 1; j < pieces.size(); ++j)
+        {
+            if (const double area = contact(s, i, j); area > 0.0)
+            {
+                out.pushBack(Contact{static_cast<int>(i), static_cast<int>(j), area});
+            }
+        }
+    }
+}
+
+Found find(za::Vector<Piece>& pieces, const World& w, double maxVolume)
 {
     Found found;
     if (!w.model || pieces.empty())
     {
         return found;
     }
-    Solve s{pieces, w, {}, {}, {}, {}, {}, {}, {}, {}};
-    for (const Piece& p : pieces)
-    {
-        s.nodes.pushBack(Node{p.brush, p.lo, p.hi});
-    }
+    Solve s{pieces, w, {}, {}, {}};
     s.shapes.resize(pieces.size());
-    s.marks.resize(pieces.size(), Mark::Unseen);
-    // What hangs in the air now, round the hole.
+    // What stands: from the pieces held by what they are or where they lie, through every firm contact. `rest`: the
+    // others, each with the area of its hairs to what stands (`hold`).
+    za::Vector<za::SizeT> stands, rest;
+    za::Vector<double>    hold(pieces.size(), 0.0);
     for (za::SizeT i = 0; i < pieces.size(); ++i)
     {
-        if (pieces[i].seed && s.marks[i] == Mark::Unseen)
+        (heldByPlace(s, i) ? stands : rest).pushBack(i);
+    }
+    za::SizeT  head   = 0;
+    const auto spread = [&]
+    {
+        for (; head < stands.size() && !rest.empty(); ++head)
         {
-            follow(s, i);
+            const za::SizeT i    = stands[head];
+            za::SizeT       kept = 0;
+            for (const za::SizeT j : rest)
+            {
+                const double area = contact(s, i, j);
+                if (area >= firmArea)
+                {
+                    stands.pushBack(j);
+                    continue;
+                }
+                hold[j] += area;
+                rest[kept++] = j;
+            }
+            rest.resize(kept);
+        }
+    };
+    spread();
+    // ... then from those against the world not promoted (each probed once, and only if nothing else holds it).
+    za::Vector<za::U8> probed(pieces.size(), 0);
+    for (za::SizeT k = 0; k < rest.size();)
+    {
+        const za::SizeT i = rest[k];
+        if (probed[i])
+        {
+            ++k;
+            continue;
+        }
+        probed[i]         = 1;
+        const double area = worldContact(s, i);
+        hold[i] += area;
+        if (area >= firmArea)
+        {
+            rest.erase(rest.begin() + k);
+            stands.pushBack(i);
+            spread();
+            k = 0;
         }
     }
-    if (s.ends.empty())
+    if (rest.empty())
     {
         return found; // (as a rule)
     }
-    // What made it so. The world before the cut is the pieces and the parts the cut took (each chunk's part inside the
-    // shape): an island goes if, through those parts, it held to something held -- or to an island too big to go.
-    za::Vector<brushes::Brush> parts;
-    za::Vector<za::SizeT>      partOf; // per chunk: its part's node (0: none)
-    parts.reserve(chunks.size());
-    for (const brushes::Brush& chunk : chunks)
+    // The rest in groups by their firm contacts: a group stands if its hairs carry it (and may then carry others).
+    const za::SizeT n = rest.size();
+    struct Hair
     {
-        partOf.pushBack(0);
-        if (chunk.group != geomod::worldGroup)
-        {
-            continue; // (left whole by the cut -- the bedrock, a core -- or no world's: nothing of it taken, or held)
-        }
-        partOf.back() = s.nodes.size();
-        brushes::Brush part;
-        part.faces = chunk.faces;
-        for (const deform::FacetPlane& f : facets)
-        {
-            brushes::Face face;
-            face.normal = f.n;
-            face.dist   = f.d;
-            part.faces.pushBack(face);
-        }
-        parts.pushBack(ZA_MOVE(part));
-        s.nodes.pushBack(Node{&parts.back(), glm::dvec3{1e30}, glm::dvec3{-1e30}});
-        s.shapes.pushBack(Shape{});
-        const Shape& sh = shapeOf(s, s.nodes.size() - 1);
-        Node&        n  = s.nodes.back();
-        for (const glm::dvec3& p : sh.points)
-        {
-            n.lo = glm::min(n.lo, p);
-            n.hi = glm::max(n.hi, p);
-        }
-    }
-    const za::SizeT       held = s.nodes.size(); // (the set of what is held)
+        za::SizeT x, y;
+        double    area;
+    };
+    za::Vector<Hair>      hairs; // (among them)
     za::Vector<za::SizeT> up;
-    for (za::SizeT i = 0; i <= held; ++i)
+    for (za::SizeT x = 0; x < n; ++x)
     {
-        up.pushBack(i);
+        measure(s, rest[x]);
+        up.pushBack(x);
     }
-    // A piece that is a part of a chunk was one with what the cut took of it (a chunk is convex): no contact to find,
-    // however thin the piece (a sliver's faces against the hole have next to no area).
-    const auto part = [&partOf](int chunk)
-    { return chunk >= 0 && static_cast<za::SizeT>(chunk) < partOf.size() ? partOf[static_cast<za::SizeT>(chunk)] : 0; };
-    for (za::SizeT j = 0; j < pieces.size(); ++j)
+    for (za::SizeT x = 0; x < n; ++x)
     {
-        if (const za::SizeT p = part(pieces[j].chunk); p != 0)
+        for (za::SizeT y = x + 1; y < n; ++y)
         {
-            if (s.marks[j] == Mark::Unseen)
+            const double area = contact(s, rest[x], rest[y]);
+            if (area >= firmArea)
             {
-                follow(s, j);
+                up[rootOf(up, y)] = rootOf(up, x);
             }
-            join(up, p, s.marks[j] == Mark::Held ? held : j);
+            else if (area > 0.0)
+            {
+                hairs.pushBack(Hair{x, y, area});
+            }
         }
     }
-    // (two chunks with a part each in one merged piece: one with each other through it)
-    for (za::SizeT k = 0; k + 1 < chunkPairs.size(); k += 2)
+    za::Vector<za::U8> standing(n, 0); // [a group's root]
+    za::Vector<double> areas, volumes; // [a group's root]: its hairs' to what stands, its volume
+    for (bool again = true; again;)
     {
-        if (part(chunkPairs[k]) != 0 && part(chunkPairs[k + 1]) != 0)
+        again = false;
+        areas.clear();
+        volumes.clear();
+        areas.resize(n, 0.0);
+        volumes.resize(n, 0.0);
+        for (za::SizeT x = 0; x < n; ++x)
         {
-            join(up, part(chunkPairs[k]), part(chunkPairs[k + 1]));
+            const za::SizeT r = rootOf(up, x);
+            areas[r] += hold[rest[x]];
+            volumes[r] += pieces[rest[x]].volume;
+        }
+        for (const Hair& h : hairs)
+        {
+            const za::SizeT x = rootOf(up, h.x), y = rootOf(up, h.y);
+            areas[x] += x != y && standing[y] ? h.area : 0.0;
+            areas[y] += x != y && standing[x] ? h.area : 0.0;
+        }
+        for (za::SizeT r = 0; r < n; ++r)
+        {
+            if (rootOf(up, r) == r && !standing[r] && carries(areas[r], volumes[r]))
+            {
+                standing[r] = 1;
+                again       = true;
+            }
         }
     }
-    for (za::SizeT i = pieces.size(); i < held; ++i)
+    // What is left hangs in the air: an island each, with all it holds to.
+    for (const Hair& h : hairs)
     {
-        for (za::SizeT j = 0; j < held; ++j)
+        const za::SizeT x = rootOf(up, h.x), y = rootOf(up, h.y);
+        if (!standing[x] && !standing[y])
         {
-            if (j == i || (j >= pieces.size() && j < i) || !touch(s, i, j))
-            {
-                continue;
-            }
-            if (j >= pieces.size())
-            {
-                join(up, i, j);
-                continue;
-            }
-            if (s.marks[j] == Mark::Unseen)
-            {
-                follow(s, j); // (a piece at the hole that the cut did not make)
-            }
-            join(up, i, s.marks[j] == Mark::Held ? held : j);
+            up[y] = x;
         }
     }
-    za::Vector<double> volumes;
-    za::SizeT          from = 0;
-    for (const za::SizeT end : s.ends)
+    za::Vector<const Piece*> island;
+    for (za::SizeT r = 0; r < n; ++r)
     {
+        if (rootOf(up, r) != r || standing[r])
+        {
+            continue;
+        }
+        island.clear();
         double volume = 0.0;
-        for (za::SizeT k = from; k < end; ++k)
+        for (za::SizeT x = 0; x < n; ++x)
         {
-            measure(s, s.islands[k]);
-            volume += pieces[s.islands[k]].volume;
-            join(up, s.islands[k], s.islands[from]);
+            if (rootOf(up, x) == r)
+            {
+                island.pushBack(&pieces[rest[x]]);
+                volume += pieces[rest[x]].volume;
+            }
         }
-        volumes.pushBack(volume);
-        if (volume > maxVolume)
-        {
-            join(up, s.islands[from], held);
-        }
-        from = end;
-    }
-    from = 0;
-    for (za::SizeT n = 0; n < s.ends.size(); ++n)
-    {
-        // (a sliver goes whatever held it: a flake whose hold was under contactArea reaches nothing through the parts)
-        const bool goes = volumes[n] <= maxVolume &&
-                          (volumes[n] < sliverVolume || rootOf(up, s.islands[from]) == rootOf(up, held));
-        found.notes.pushBack(
-            Found::Note{volumes[n], static_cast<int>(s.ends[n] - from), goes, pieces[s.islands[from]].centre});
+        const bool goes = volume <= maxVolume && !hungAsBuilt(island, volume);
+        found.notes.pushBack(Found::Note{volume, static_cast<int>(island.size()), goes, island[0]->centre});
         if (!goes)
         {
-            ++found.left; // (too big to go, or it hung in the air before the carve)
+            ++found.left; // (too big to go, or the map's author hung it there)
+            continue;
         }
-        else
+        for (za::SizeT x = 0; x < n; ++x)
         {
-            for (za::SizeT k = from; k < s.ends[n]; ++k)
+            if (rootOf(up, x) == r)
             {
-                pieces[s.islands[k]].island = static_cast<int>(found.volumes.size());
+                pieces[rest[x]].island = static_cast<int>(found.volumes.size());
                 ++found.pieces;
             }
-            found.volumes.pushBack(volumes[n]);
         }
-        from = s.ends[n];
+        found.volumes.pushBack(volume);
     }
     return found;
+}
+
+Found findAll(double maxVolume, za::Vector<int>& gone)
+{
+    za::Vector<Piece> pieces;
+    za::Vector<int>   ids;
+    brushes::forEach([&](const brushes::Brush& b)
+    {
+        Piece p;
+        if (geomod::isWorldPiece(b.group) && brushes::bounds(b, p.lo, p.hi))
+        {
+            ids.pushBack(b.id);
+            pieces.pushBack(p);
+        }
+    });
+    for (za::SizeT k = 0; k < pieces.size(); ++k)
+    {
+        pieces[k].brush = brushes::find(ids[k]);
+    }
+    World w;
+    snapshot(glm::dvec3{-1e6}, glm::dvec3{1e6}, w); // (every piece listed: none open)
+    Found found = find(pieces, w, maxVolume);
+    gone.clear();
+    for (za::SizeT k = 0; k < pieces.size(); ++k)
+    {
+        if (pieces[k].island >= 0)
+        {
+            gone.pushBack(ids[k]);
+        }
+    }
+    return found;
+}
+
+int dropLoaded(double maxVolume)
+{
+    if (maxVolume <= 0.0 || geomod::boxList().empty())
+    {
+        return 0;
+    }
+    za::Vector<int> gone;
+    const double    t0    = Sys_DoubleTime();
+    const Found     found = findAll(maxVolume, gone);
+    const double    ms    = (Sys_DoubleTime() - t0) * 1000.0;
+    if (!gone.empty())
+    {
+        const brushes::GroupBatch batch;
+        for (const int id : gone)
+        {
+            (void)brushes::remove(id);
+        }
+    }
+    Con_DPrintf(
+        "carveislands: the loaded game's carved pieces (%d left): %d hanging in the air taken (%d pieces), %d "
+        "stay; searched in %.1f ms\n",
+        brushes::count(),
+        static_cast<int>(found.volumes.size()),
+        found.pieces,
+        found.left,
+        ms);
+    return found.pieces;
 }
 
 } // namespace qvr::carveislands
