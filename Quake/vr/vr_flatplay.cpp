@@ -627,8 +627,8 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
 // bobbing up and down"): the crouch tips the trunk forward the same way, so the eye carried 8.4 units back and 3.2 down
 // by a look 85 up stood inside the upper back, 1.4 units under its skin, and the walk's bob took it in and out of the
 // body's bounds, where a view entity's inside was drawn (VR_AliasNearEye). vr_flat_bodyview_test.
-// `trunkPitch`: degrees the trunk it is asked for is pitched forward (his own, for his eye: ownTrunkPitch; solveTorso
-// gives the body's it poses).
+// `trunkPitch`: degrees the trunk it is asked for is pitched forward (solveTorso gives the body's it poses; his own,
+// for his eye: ownLook).
 [[nodiscard]] float lookUpShare(float pitch, float trunkPitch)
 {
     const float full = za::clamp(vr_flat_eye_pitched_body.value, 0.f, 90.f);
@@ -639,17 +639,25 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     return 1.f - za::clamp(trunkPitch / full, 0.f, 1.f);
 }
 
-// His own trunk's pitch forward, as last posed: the body's turn and the crouch's tip.
-[[nodiscard]] float ownTrunkPitch()
+// For his own eye: `of` (a look's ask of a trunk pitched `trunkPitch` degrees forward: lookUpShare, chestPitch) of his
+// own trunk as last posed. Its crouch's tip is not even in the crouch key's ease (30 degrees of it in the first third:
+// the pelvis comes down on the squat's floor and the rest of the drop folds the trunk, hipcrouch), and an eye that went
+// by the tip alone left a hipfire gun behind (0.33 units a frame against the view at a look 10 up, 0.13 before:
+// flatadscrouch_test). So, as the body his hands are posed against: between the trunk stood up (its swimming or lying
+// turn alone) and the trunk as the crouch has tipped it, by the crouch's own share.
+template <typename Ask>
+[[nodiscard]] float ownLook(float pitch, Ask&& of)
 {
-    return avatar::ownPitchAngle() + za::max(0.f, avatar::ownCrouchTip());
+    const float stood = of(pitch, avatar::ownPitchAngle());
+    const float low   = of(pitch, avatar::ownPitchAngle() + za::max(0.f, avatar::ownCrouchTip()));
+    return stood + (low - stood) * keyState().ratio;
 }
 
 // How far the chest's share of the look carries the neck, and the head on it, off where a level look has them: a turn about the
 // spine (vr_flat_eye_lean: how far under the neck it stands; flatplay::chestPitch, the chest's own turn, in solveTorso).
 [[nodiscard]] glm::vec3 chestCarry(const glm::vec3& viewAngles)
 {
-    const float lean = glm::radians(chestPitch(viewAngles.x, ownTrunkPitch()));
+    const float lean = glm::radians(ownLook(viewAngles.x, chestPitch));
     glm::vec3   levelFwd{}, right{}, levelUp{};
     hands::angleVectors({0.f, viewAngles.y, 0.f}, levelFwd, right, levelUp);
     const float lever = za::clamp(vr_flat_eye_lean.value, 0.f, eyeLeanMax);
@@ -666,7 +674,7 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     {
         return glm::vec3{0.f, 0.f, 0.f};
     }
-    return neckTurn(viewAngles) * lookUpShare(viewAngles.x, ownTrunkPitch()) + chestCarry(viewAngles);
+    return neckTurn(viewAngles) * ownLook(viewAngles.x, lookUpShare) + chestCarry(viewAngles);
 }
 
 // The eye's whole move in the world: the neck's turn, and the nudge along the axes of the view it is drawn with (the

@@ -4670,7 +4670,12 @@ torso blocking the camera view completely, seems related to the torso bobbing up
   take while the trunk is pitched forward, made on 2026-11-23 for the same thing under water -- counts the crouch's tip
   of the trunk too (`avatar::ownCrouchTip`: the chest's line off upright in the body's facing, as `solveTorso` last
   posed it, before the look's lean; kept in `BodyPitch`, so per seat). Gone at `vr_flat_eye_pitched_body` (30) degrees:
-  in a crouch a look up turns the eye about itself, and through the crouch's ease the shift goes with the tip.
+  in a crouch a look up turns the eye about itself. Through the crouch key's ease the eye goes between the stood
+  trunk's share and the tipped trunk's by the crouch's own share (`ownLook`, as hipcrouch's body for the hands): the
+  tip reaches 30 degrees in the ease's first third, and an eye that went by it alone left a hipfire gun 0.33 units a
+  frame behind the view at a look 10 up (flatadscrouch 28/8; 36/0 with the ease). `chestPitch(pitch, trunkPitch)`
+  takes the trunk it is asked for: `solveTorso` gives the posed body's own (another player's chest by his crouch, not
+  yours).
   avatarikfix's two attempts at this are out: `solveTorso`'s `pitchFade` (it also took a melee blow's chest lean) and
   `crouchNeck`'s shoulders moved 2.5 back and 2 down by a look up (it is as before 2026-12-07: forward fades with a
   look down only).

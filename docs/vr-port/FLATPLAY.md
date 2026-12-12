@@ -883,7 +883,10 @@ forward (swimming's tilt, lying down: `avatar::ownPitchAngle`; the crouch's tip 
 shoulders and saw them from below; his note 2026-12-12, crouchview: crouched and looking straight up, the eye carried
 8.4 units back and 3.2 down stood 1.4 units inside the upper back, and the walk's bob took it in and out of the
 body's bounds, where its inside was drawn over the whole view). So crouched, a look up turns the eye about itself and
-leaves the shoulders where they are (`flatplay::crouchNeck` moves them only for a look down); and your own body is
+leaves the shoulders where they are (`flatplay::crouchNeck` moves them only for a look down); through the crouch
+key's ease the eye goes between the stood trunk's shift and the tipped trunk's by the crouch's own share (`ownLook`:
+as the body the hands are posed against, so a hipfire gun stays with the view); the drawn chest's lean goes by the
+tip of the body posed (`chestPitch(pitch, trunkPitch)`, another player's by his own); and your own body is
 never drawn from inside (`VR_AliasNearEye`: the two-sided drawing is a held item's, not the body's).
 `vr_flat_bodyview_test` (`Misc/quakevr/flat_bodyview_test.sh`): the drawn view's rays against the posed trunk every
 drawn frame, looking up 30 to 90 degrees, crouched, standing and through the crouch's ease, still, walking and
