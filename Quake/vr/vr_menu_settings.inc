@@ -1245,6 +1245,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_body_shoulders),
         header("Motion"),
         row(opt::vr_body_motion),
+        row(opt::vr_body_motion_vr).vrOnly(),
+        row(opt::vr_body_holster_sway).vrOnly(),
         header("Ghost Hands"),
         row(opt::vr_ghost_hands).vrOnly(),
         row(opt::vr_ghost_hands_which).vrOnly(),

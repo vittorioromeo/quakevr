@@ -9,7 +9,7 @@
 //                       by their margin (the pieces lie in the box); no subscriber marked everywhere.
 // vr_cells_test took:   frames later: each subscriber took its cells, and rebuilt no more items than it looked at.
 // vr_cells_test hull:   after a second carve: the collision's carve kept carved brushes' parts, and its pieces equal
-//                       those made all again from nothing (the hash by brush).
+//                       those made all again from nothing (the hash by brush); hull::carvedReach as every box looked at.
 
 #include "q_types.h"
 #include <glm/common.hpp>
@@ -224,6 +224,36 @@ za::Vector<CarveSeen> atCarve; // seat-shared: the test's (one game)
     geomod::setBoxes(boxes); // (every brush met made again from nothing)
     const za::U64 again = hull::carvedPiecesHash();
     t.check(kept == again, name, "the pieces equal those made all again");
+    // carvedReach (its boxes in blocks) against every box, the boxes far more than a block: lines of every length.
+    za::Vector<glm::dvec3> many = boxes;
+    Lcg                    random;
+    const auto             spread = [&random](float r) { return (random.next() * 2.f - 1.f) * r; };
+    for (int i = 0; i < 700; ++i)
+    {
+        const glm::dvec3 c{spread(2000.f), spread(2000.f), spread(500.f)};
+        many.pushBack(c);
+        many.pushBack(c + glm::dvec3{spread(30.f) + 32.f, spread(30.f) + 32.f, spread(30.f) + 32.f});
+    }
+    geomod::setBoxes(many);
+    int differ = 0, met = 0;
+    for (int i = 0; i < 20000; ++i)
+    {
+        const float     len = i % 3 == 0 ? 16.f : i % 3 == 1 ? 128.f : 1024.f;
+        const glm::vec3 a{spread(2100.f), spread(2100.f), spread(600.f)};
+        const glm::vec3 b  = a + glm::vec3{spread(len), spread(len), spread(len)};
+        const glm::vec3 lo = glm::min(a, b), hi = glm::max(a, b);
+        bool            any = false;
+        for (za::SizeT k = 0; k + 1 < many.size() && !any; k += 2)
+        {
+            any = meets(lo, hi, glm::vec3{many[k]}, glm::vec3{many[k + 1]});
+        }
+        met += any ? 1 : 0;
+        differ += any != hull::carvedReach(lo, hi) ? 1 : 0;
+    }
+    geomod::setBoxes(boxes);
+    t.check(differ == 0 && met > 2000 && met < 18000,
+            name,
+            va("a line reaches a box as a look at every box says (%d of 20000 reach one, %d differ)", met, differ));
     Con_Printf("cells: hull: %d brushes' parts kept, hash %016llx, made again %016llx\n",
                reused,
                static_cast<unsigned long long>(kept),

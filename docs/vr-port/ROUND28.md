@@ -6057,10 +6057,63 @@ stay up ... my shoulders go much lower than they're supposed to be and it doesn'
 
   The mock's hands hang close to the body, so the arms reached them before and after (the wrists at the hands, the
   arms their length); his "arms and hands in the wrong position" is the shoulders' 13 units.
-- **Left / to decide:** on a slope a headset's feet now hang over the ramp by what the box's middle stands over it
-  (the box's corner holds it up) instead of the body sinking off the head; lowering the headset's view with the body
-  (as flat-screen play does) would plant them, at the cost of the camera moving by itself. A foot over a deeper step
-  could look for the step's edge instead of hanging.
+- **Ramps (headset; the coordinator's follow-up: s1 left the feet 8 units over a 30-degree ramp):** the view is not
+  lowered. On a slope only (`Gait::onSlope`: the floor under the box's middle tilted, eased; 0 on a step's level tread,
+  so stairs keep zero detachment) the trunk gives `headsetSlopeGive` 0.1 of the leg (2.76 units measured: the neck's
+  and the spine's slack, the head bone goes with the chest, the shoulders stay in the hands' reach); a headset body's
+  leg stretches up to `headsetLegReach` 0.1 of its length towards a foot's place past its reach (as a kick's leg
+  does; `solveLeg`), on slopes and over a lower step; and a standing foot still short of its ground points its toes
+  down to it (`headsetToeDown` 40 degrees at most, past 0.75 units of slack). Not done: feet placed up the slope.
+
+  | 30-degree ramp, vrragtriggers, headset: planted feet's ankles over the ramp, mean / worst units | next | s1 | after |
+  |---|---|---|---|
+  | walking up | 0.52 / -0.26 | 7.83 / 8.52 | 2.10 / 2.27 |
+  | walking down (the box hops down it: on the ground 32% of the frames) | 1.26 / 3.44 | 3.31 / 18.20 | 2.44 / 13.19 |
+  | standing (the test's stand_slope stage) | 1.11 / 2.91 | 1.11 / 2.91 | 0.87 / 2.91 |
+
+  `vr_terrainik_test`'s limit is 3.0 again for every body (s1 had raised a headset's to 10.5). 15 and 45 degrees: no
+  test map has them, not measured; the box's hover over the ramp under its middle is 16 tan: 4.3 and 16 units against
+  9.2 at 30, of which the give and the reach take about 5.3: nothing left at 15, about 10 left at 45 (the toes down
+  on top). Side pictures (the mock's spectator camera, `vr_terrainik_test shots`), next / s1 / after, up and down
+  the slope and the stairs: `review/vrbody/ramp30_next_s1_after.png`. Stairs after: a foot over the lower step hangs
+  15.2 units (s1: 18.0), the head and the shoulders as on level ground.
+- **Left / to decide:** walking down a ramp one planted foot in a few is still far over it (worst 13 units; next 3.4):
+  the box is in the air there. Lowering the headset's view with the body on slopes (as flat-screen play does) would
+  plant every foot, at the cost of the camera moving by itself. His replay csv could not be used as a walk replay
+  (`vr_motion_play` places the player for a melee take: he fell out of the map); the test's lines pass through his
+  two spots instead. The new numbers are `constexpr` beside their neighbours (legs.cpp, avatar.cpp), not tunables.
+
+### vrbody part 2: Body Lean and Sway in VR, Holsters and Pouches Follow the Sway
+
+His VR note vrstart_2026-12-12_16-58-15: the lean and sway "makes it hard for the player to consistently grab things
+from the ammo pouch and from the holsters ... massively reduced or disabled"; his decision: not off, and the others
+must see the body that is hit.
+
+- **Body Lean and Sway in VR** (`vr_body_motion_vr`, 0..1, default 0.5; VR Settings > Appearance, under Motion, VR only): the share of the
+  body's motion a body hung from a headset takes: the lean (with the speed, speeding up and braking, into a curve),
+  the hips' sway, bob and roll (`leanTrunk`'s new `motion`), and the walk's trunk turn, sway and bob (`gaitTrunk`).
+  `headsetMotion(flatBody)`: 1 for flat-screen bodies (first and third person, other flat players: unchanged). The
+  hips' sink for the planted leg's reach and the knees' walk stay whole (the walk's own).
+- **Holsters and Pouches Follow the Sway** (`vr_body_holster_sway`, 0..1, default 0.25; same place): the share of
+  that already reduced motion your holster and pouch spots move with: the `Follower` solves its trunk with that
+  share of the walk's motion (`solveTorso`'s `walkMotion` is now a share; `holsterFollow()`), so the spots the hands
+  grab and the gear drawn on them stay near the still body under the head. 1 flat-screen.
+- **How they travel (each player's own value):** `vr_body_motion_vr` is a new field of the avatar calibration
+  (`"sway"`, hundredths; `numCalFields` 87 with the holster share below, `calCommandVersion` 7) -> `Subject::motionVr`, read by `headsetMotion`
+  when another's body is posed. So every client and the listen server pose his body with his value, and the hit
+  shape (laid on the drawn skeleton: vr_playerhit) is the body they see. Chosen over a server rule because the
+  setting is about one player's own reach for his own holsters, and the calibration already carries every other
+  per-player body setting. The holster share travels the same way (`"hsway"`, `Subject::holsterSway`): another
+  client hangs his holstered guns on his trunk with his share (the skeleton's gear frames, `pose`), as his own
+  client's `Follower` does. That part has no moving two-client test: mp_holstersync's players stand still, and it is
+  15/1 on this branch and on origin/next alike (B's copy at A 8.5 cm off, limit 7: not from this branch). His
+  holster points already travel as his client has them (`view::netHolsters`: the server's `holsterpos`).
+- **The gap** (`vr_bodylean_test`, headset: a hip holster's spot as the gear is carried against the same spot on the
+  drawn hips, the worst over standing, turning, starting, running, braking, strafing and a circle): 3.00 units at the
+  defaults (0.5, 0.25); 5.18 units at full sway (1, 0.25); 0.37 at (1, 1): the gear on the drawn body (the gear's
+  solve is a frame ahead). The hands are on the controllers and the arms solve to them from the drawn shoulders: no
+  gap there. The test's leans a headset must reach scale with its share; its gap limit is 0.5 + 8 x sway x (1 -
+  follow) units.
 
 ## meleeskill: enemy melee's wind-up, pause and recovery by difficulty (branch agent/meleeskill, 2026-12-12)
 
@@ -6374,6 +6427,111 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
     and 0.83: under the noise. The step's worst frame 0.089 ms. Not measured on the Quest or in stereo.
   - *Pictures:* review/burnfx/strip_moss, strip_grass, strip_web (before, catching, mid-burn, after), held_view. Made by
     `vr_burnfx_scene <moss|web|grass>` (Debug menu); moss and grass with r_fullbright 1, the rest in the map's light.
+
+## revmp: the review of next, points 1, 5, 9, 12 (branch agent/revmp, 2026-12-12)
+
+- **Point 1, late joins to a much destroyed saved game: true, fixed.** A loaded save's pieces go to a client "as they
+  are", and the first message held every carved box, 48 bytes each. At 1,332 boxes it was longer than a whole reliable
+  message (64,000 bytes less 64), so it was never written, nor any record after it: the client had the map as compiled,
+  and every later crater was missing too. The game allows 4,096 boxes. They now go in messages of 25 (`Msg::Boxes`, vr_geomod_net.cpp),
+  paced by the same 8,000 bytes a frame as the pieces: 4,096 take 25 frames. `QVR_NET_VERSION` 65. Saves are unchanged.
+  - *Test:* `mp_geomodjoin`: the host's save with its list made up to 1,331, 1,332 and 4,090 boxes; a client connected
+    through the loads, one joining late, then a blast. 16/5 before (1,331 right, the others with 0 boxes, the blast never
+    had), 21/0 after. 4,090 and not 4,096: a new crater adds a box of its own.
+- **Point 5, destruction settings without an owner: true, fixed.** 31 settings on the menu's rule pages said no kind. Now
+  the host's rules (`QVR_RULE`): whether and how big explosions carve, the craters' roughness, doors off their hinges, the
+  12 explosion strengths, the 7 material settings, and where an enforcer wears his fuel tank (6: the server places it, and
+  it can be shot). Each player's own (`QVR_OWN`): the rubble and its amount, which each client throws itself from the
+  host's records, also when the host has his off. Only the server carves, so no crater was ever different; a joined player
+  saw his own values in the menu and could change them to no effect. Now he sees the host's, dimmed, and gets his own back
+  when he leaves.
+  - *Sent:* as the other rules, only what is off its default, in messages of 1,000 bytes at most: no new message, no
+    version change.
+  - *Test:* mp_rules 15/1 before (31 without a kind), 16/0 after, five destruction rules and the rubble added to its join,
+    live change and leaving.
+- **Point 9, every world trace looked at every carved box: true, fixed.** `hull::carvedReach` now keeps the boxes in the
+  order of a curve through the map and asks the bounds of 16 at a time (vr_hull.cpp `placeBoxes`). Median ns a call,
+  ABBA in one run, 100,000 lines each, the same answers (the test's own generator is in it, about 20 ns):
+
+  | boxes | lines of 32 units: before, after | 256 | 2048 |
+  |---|---|---|---|
+  | 45 | 43, 37 | 41, 37 | 37, 35 |
+  | 250 | 127, 48 | 111, 46 | 98, 53 |
+  | 1,000 | 469, 93 | 376, 79 | 217, 78 |
+  | 4,096 | 2,015, 228 | 1,108, 148 | 674, 143 |
+
+  Placing them, once a carve: 1 us at 45 boxes, 164 at 4,096. His saves have about 45 boxes and ask 300 times a frame
+  standing still, 5,000 in a busy one: nothing to feel there; at 4,096 the old way was 0.6 ms and 10 ms. The map's
+  existing index (vr_worldcells) was not used: it belongs to the main thread and the lights' bake asks from the pool.
+  Other programs were running on the PC. Not timed on the Quest.
+  - *Test:* vr_cells_test hull: 20,000 lines of three lengths against a look at every one of 700 boxes: none differ.
+- **Point 12, the carved sound world's allocations: partly true, left alone.** Timed over 80 rockets on e1m1 (163 builds),
+  in turns with its buffers kept and the joined mesh's room made first. Past the 100th build: the main thread's part 0.18
+  ms either way; the pool's joining of the meshes 1.08 ms against 0.38, in a build of 28 ms that is Steam Audio's own mesh
+  (26.8 and 27.5 ms). Nothing outside the noise on the whole, so no change. That 28 ms, all the carved cells' mesh made
+  again at each carve, is what a later pass could look at.
+- **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
+  geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
+  bedrock), the same two on origin/next.
+
+## vrbody s3: the holstered gear is drawn on the body, steady where a hand reaches (branch agent/vrbody, 2026-12-12)
+
+The coordinator's review of s2 (2227accb0e), from `review/vrbody/ramp30_next_s1_after.png`: the holstered shotgun hung
+in front of the hip. Which it was: the follow share, not the ramps' trunk give (`groundDrop` is in every trunk solve,
+the gear's too; standing still the steady spot is 0.00 units off the body's). s2 drew the gear at its steady spot
+always (the trunk with 0.25 of the motion), so walking, with the drawn hips moved by the motion's other share, the gun
+stood up to 3 units off them (5.2 at full sway). This supersedes the part 2 notes above where they say the gear is
+drawn off the hips and give that gap.
+
+- **Now** (`avatar::gearPoint`, vr_avatar.cpp): a headset body's gear point is on the body as drawn while no hand is
+  near; within 10 units of a drawn hand's palm it eases to its steady spot and is there from 5 (a holster's handle
+  zone is 3: `vr_holster_zone_handle_radius`). The drawn gear and the grabbed spot are the one point
+  (`Follower::operator()`: body::Carrier's holsters and pouches), so what is drawn is what is grabbed, and the spot a
+  hand reaches for holds still. The Follower solves both trunks for a headset (`now` the steady one, `onBody` the
+  drawn one).
+- **Other clients:** the same function with his share (`"hsway"` in his calibration) and his copy's drawn hands:
+  `Skeleton::pelvisSteady/chestSteady/gearHand` (pose) and vr_mpavatar.cpp where his holsters are placed. The hands are
+  the drawn hands' palms on both sides (`posed.palm`: a copy's state carries no hand positions).
+- **Grab proof** (`vr_bodylean_test`, the real carrier with a hand put at the hip holster's rest place, the place it
+  has with the body standing still under the head; success: the spot within the handle zone's 3 units of that hand;
+  starting, running, braking, strafing, a circle and their stops, 610 frames):
+
+  | | has it | spot from the rest place, mean / most |
+  |---|---|---|
+  | origin/next's motion (both sliders at 1 on this build: the same code path, no blend; not a build of next) | 328 of 610 (53.8%); running 38%, strafing 50%, on the circle 10% | 3.00 / 6.34 units |
+  | the defaults (0.5, 0.25) | 610 of 610 (100%) | 1.41 / 1.70 |
+  | sway 1, follow 0.25 | 610 of 610 (100%) | 1.56 / 2.10 |
+
+  (About 1.2 units of that is in every row at the stops too: the test's spot against the stance the feet stop in.)
+  With no hand near, the gear as drawn is 0.22 units off the drawn hips at the defaults (0.37 at 1 and 1: the gear's
+  solve is a frame ahead); the test fails over 1 unit, and at the defaults unless every frame's grab has it. The
+  mock's hands are never nearer than 18 units to the test's hip spot (its hands are by the chest holsters): the
+  pictures show the no-hand case at the hips. A real player's hanging hands may be within 10 units of his hip
+  holsters: his gear then stands part of the way to the steady spot (up to 3 units at the defaults) while he runs.
+  To judge in the headset; the two distances are `constexpr` in `gearPoint`.
+- **Moving two-client check** (`mp_test.py` `mp_holstersway`, new; `vr_mp_gearcheck <ent> 1` now also prints each
+  piece on the part that carries it, `mp_gearpart`): A and B in headsets, B at 1 and 1, B held in front of A; twice,
+  A's sliders at 1 and 1 (next's motion), then at 0.5 and 0.25: A steps and stops, stands, strafes left and right and
+  runs forth and back; B's copy of A's gear against A's own, on the carrying part. What it found on next's motion: A's
+  own hip gear is not rigid on his drawn hips: 2.0 to 7.7 cm from a copy's standing after a stop (by the stance the
+  feet stop in), 5.9 to 9.9 cm at most moving (five runs). At the defaults: 0.7 to 5.4 cm standing, 4.7 to 6.4 cm
+  moving. The check: at the defaults within 10 cm, that older span, standing and moving (a comparison with next's pass
+  flipped with the stance: left out). So the sliders add no gap between his gear and what the others see; where the
+  older one comes from (the own client's hip gear against its drawn pelvis after the legs' solve) was not looked into.
+- **A body without a calibration** (a bot, a player whose calibration has not arrived) keeps all of the motion and
+  its gear on the body: `Subject::motionVr` and `holsterSway` default to 1 (s2 had 0.5 and 0.25 there: bots swayed
+  by half).
+- **Pictures** (review/vrbody/): `ramp30_next_s1_after.png` (rows: next, s1, s2, now; slope and stairs: the gun on the
+  hip again), `lean_run_strafe_circle.png` (the defaults, running, strafing, on the circle), `menu_sway_rows.png` (the
+  two rows, VR Settings > Options - Player Appearance > Motion). The second row's help says what it now does.
+- **Failing the same on origin/next** (run there the same way, 1bf5d22616 and 5f1807efe6): `bodytrack_solve_test.sh`
+  0 of 240 frames (worst 3.45 units, the neck's top, frame 229: with both sliders at 1 too), `mp_debugviz` 8/1 (the
+  bot's disarm volumes 17.5 units off the weapon he draws), `mp_holstersync` 15/1 (B's copy at A 8.5 cm, limit 7).
+  `mp_bodysync` 28/2 or 29/1 (walljump, stomp: the leg's frame-by-frame bound; BACKLOG, not run on next).
+- **Run and passing:** the single-player holster and pouch scripts (swimpouch, pouchbody, pouch_slider, pouchcatch,
+  holsteritems, holsterammo, magchain_sway, flatholster), tests_for.py's others (vrarms, vrarms_migrate,
+  bodytrack_elbow, flat_feet, prone, lowceil, crawl), run_baseline's targeted cases (settings_page, judo, selfchecks,
+  xr_runtime, flash_grab), the body tests, relcheck, the menu path check.
 
 ## revtest: the review of 12 December, points 8, 10, 11, 13, 14, 15 (branch agent/revtest, 2026-12-12)
 
