@@ -16,8 +16,9 @@ expect_verdict "$out" "meleetell_selftest" "the helpers: the times, the phase mu
 expect_verdict "$out" "meleetell_keys" "the swing keys' file: shipped whole, read back the same"
 mkdir -p "$TREE/scratch"
 for mode in base scaled; do
-    tune=""
-    [ "$mode" = scaled ] && tune="tune vr_agrunt_tell_mul_windup 0.5; tune vr_agrunt_tell_mul_strike 2; "
+    # every multiplier set (the shipped defaults are tuned, not 1): base all 1, scaled wind-up 0.5 and strike 2
+    tune="tune vr_agrunt_tell_mul_windup 1; tune vr_agrunt_tell_mul_hold 1; tune vr_agrunt_tell_mul_strike 1; tune vr_agrunt_tell_mul_follow 1; tune vr_agrunt_tell_mul_recover 1; "
+    [ "$mode" = scaled ] && tune="tune vr_agrunt_tell_mul_windup 0.5; tune vr_agrunt_tell_mul_hold 1; tune vr_agrunt_tell_mul_strike 2; tune vr_agrunt_tell_mul_follow 1; tune vr_agrunt_tell_mul_recover 1; "
     bash $KIT/run.sh $AGENT -Timeout 300 -Script "${tune}vr_scenario meleeaudit_knight; wait90; vr_meleeaudit_log 1; wait864; vr_meleeaudit_log 0; wait5; tune_reset; toggleconsole; quit" \
         -Filter "^MA\||exit=|TIMEOUT|ENGINE" > "$TREE/scratch/meleetell_test_$mode.log" 2>&1
 done
