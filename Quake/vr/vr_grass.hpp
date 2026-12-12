@@ -80,6 +80,12 @@ void carveCheck(int& chunks, int& blades, int& gone, int& differ);
 // The middle of the map's widest flat grassy floor (vr_grass_sound_test); false: none.
 bool landSpot(glm::vec3& out);
 
+// A blade's lean from upright (degrees) as the shader draws it now at `root` (16 tall, no lean of its own): the bend
+// map's texel there through the frame's uniforms (vr_grass_hand_test: what is seen, not only what the map holds).
+[[nodiscard]] float bladeLean(const glm::vec3& root);
+// vr_grass_bend_info's lines for `at` (the bend map against it, its texel, the last frame's shapes over it).
+void bendInfoAt(const char* who, const glm::vec3& at);
+
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);
 

@@ -27,6 +27,11 @@ inline constexpr float stickHeadX = 1.2f;
 // much of it is left (0..1), if it is a lit taken torch. For VR_TorchLights, after VR_WallTorchFlames.
 [[nodiscard]] bool fire(int ent, glm::vec3& at, float& level);
 
+// ... and that flame's foot (on the stick's head) and tip this frame (vr_hotsources.cpp: what it burns). And whether
+// the temp entity `e` is the flame drawn on a taken torch (its stick is told by flame(): not one more fire).
+[[nodiscard]] bool flame(int ent, glm::vec3& foot, glm::vec3& tip);
+[[nodiscard]] bool isTakenFlame(const entity_t* e);
+
 // Client, as an alias model is drawn (VR_AliasPreTransform): a torch's flame's own scale this frame (flattened and
 // stretched back as it is swung), about its origin in its axes. False: not one of them.
 [[nodiscard]] bool stretch(const entity_t* e, glm::vec3& k);

@@ -5,6 +5,11 @@
 
 #include "../vr_tunable_type.hpp"
 
+// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
+#ifdef _MSC_VER
+#pragma detect_mismatch("qvr_tunables_table", "e39da8e78467aba0")
+#endif
+
 namespace qvr
 {
 
@@ -47,7 +52,7 @@ inline constexpr Tunable vr_walljump_dust_size{"vr_walljump_dust_size", "1", tun
 inline constexpr Tunable vr_walljump_dust_speed{"vr_walljump_dust_speed", "28", tunableValue("28")};
 inline constexpr Tunable vr_walljump_dust_life{"vr_walljump_dust_life", "0.7", tunableValue("0.7")};
 #else
-extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_walljump_window = tunables[3320];
 inline constexpr Tunable& vr_walljump_reach = tunables[3321];
 inline constexpr Tunable& vr_walljump_cooldown = tunables[3322];

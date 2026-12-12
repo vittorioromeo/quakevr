@@ -5,6 +5,11 @@
 
 #include "../vr_tunable_type.hpp"
 
+// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
+#ifdef _MSC_VER
+#pragma detect_mismatch("qvr_tunables_table", "e39da8e78467aba0")
+#endif
+
 namespace qvr
 {
 
@@ -32,7 +37,7 @@ inline constexpr Tunable vr_moss_burn_flame{"vr_moss_burn_flame", "28", tunableV
 inline constexpr Tunable vr_moss_budget{"vr_moss_budget", "1", tunableValue("1")};
 inline constexpr Tunable vr_moss_chunk_max{"vr_moss_chunk_max", "6000", tunableValue("6000")};
 #else
-extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_moss_density = tunables[3566];
 inline constexpr Tunable& vr_moss_length = tunables[3567];
 inline constexpr Tunable& vr_moss_distance = tunables[3568];

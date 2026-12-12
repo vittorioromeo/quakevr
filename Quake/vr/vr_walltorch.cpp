@@ -124,11 +124,13 @@ struct Taken
 {
     glm::vec3               wall{0.f}; // where it hung (its crackle is there): last seen on its wall, else its baseline
     bool                    wallKnown = false;
-    glm::vec3               head{0.f};       // the stick's head, last frame
-    glm::vec3               player{0.f};     // separates locomotion from motion of the holding hand
-    glm::vec3               vel{0.f};        // its velocity, eased
-    double                  time = -1.0;     // when the head was last placed (-1: not lit)
-    glm::vec3               fire{0.f};       // its light's place (the flame's middle)
+    glm::vec3               head{0.f};   // the stick's head, last frame
+    glm::vec3               player{0.f}; // separates locomotion from motion of the holding hand
+    glm::vec3               vel{0.f};    // its velocity, eased
+    double                  time = -1.0; // when the head was last placed (-1: not lit)
+    glm::vec3               fire{0.f};   // its light's place (in the flame, over its middle)
+    glm::vec3               foot{0.f};   // the flame's foot and its tip
+    glm::vec3               tip{0.f};
     float                   level     = 0.f; // its fire, 0..1
     unsigned                stamp     = 0;   // the frame it was last seen taken
     float                   light     = 0.f; // its light's brightness (its fire; more upside down)
@@ -852,6 +854,8 @@ extern "C" void VR_WallTorchFlames(void)
             f = flameOf(origin, axes, t.vel, flameSize, hung, stir);
         }
         t.fire  = f.foot + f.up * ((fireLight - fireBase) * f.s * f.k.z);
+        t.foot  = f.foot;
+        t.tip   = f.foot + f.up * f.height;
         t.light = t.level * glm::mix(1.f, za::max(0.f, vr_walltorch_inv_light.value), f.inv);
 
         // Smoke off its flame's top; held upside down, more, and burning drips falling off its head.
@@ -1051,6 +1055,34 @@ bool walltorch::fire(int ent, glm::vec3& at, float& level)
     at    = it->second.fire;
     level = it->second.light;
     return true;
+}
+
+bool walltorch::flame(int ent, glm::vec3& foot, glm::vec3& tip)
+{
+    const auto it = taken.find(ent);
+    if (it == taken.end() || it->second.stamp != frameStamp || it->second.time < 0.0 || it->second.level <= 0.f)
+    {
+        return false;
+    }
+    foot = it->second.foot;
+    tip  = it->second.tip;
+    return true;
+}
+
+bool walltorch::isTakenFlame(const entity_t* e)
+{
+    if (!fireModel || !e || e->model != fireModel)
+    {
+        return false;
+    }
+    for (const Anchor& a : anchors)
+    {
+        if (a.flame == e)
+        {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool walltorch::stretch(const entity_t* e, glm::vec3& k)

@@ -165,6 +165,8 @@ enum class Part
     PouchWobble, // vr_pouchitems.cpp: the rounds' wobble springs in the seat's own ammo pouch
     PlayerGore,  // vr_playergore.cpp: the seat's own player's wounds' spots and drips, his capsules this frame
     WoundsSeat,  // vr_wounds.cpp: the blood thrown onto the seat's own player this frame, the gibs flying round him
+    Drill,       // vr_drill.cpp: the hands' bore latches and the view effects clock
+    DrillFx,     // vr_drillfx.cpp: the hands' grinding, shake and buzz
     Count
 };
 

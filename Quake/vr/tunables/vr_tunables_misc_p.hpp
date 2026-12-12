@@ -5,6 +5,11 @@
 
 #include "../vr_tunable_type.hpp"
 
+// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
+#ifdef _MSC_VER
+#pragma detect_mismatch("qvr_tunables_table", "e39da8e78467aba0")
+#endif
+
 namespace qvr
 {
 
@@ -68,7 +73,7 @@ inline constexpr Tunable vr_promote_extreme_normal{"vr_promote_extreme_normal", 
 inline constexpr Tunable vr_promote_extreme_hard{"vr_promote_extreme_hard", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_promote_extreme_nightmare{"vr_promote_extreme_nightmare", "0.65", tunableValue("0.65")};
 #else
-extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[67];
 inline constexpr Tunable& vr_posestudio_reach = tunables[93];
 inline constexpr Tunable& vr_player_stepsize = tunables[118];
@@ -115,18 +120,18 @@ inline constexpr Tunable& vr_prone_back_clear_pitch = tunables[3299];
 inline constexpr Tunable& vr_prone_back_settle = tunables[3300];
 inline constexpr Tunable& vr_prone_back_hip_floor = tunables[3301];
 inline constexpr Tunable& vr_prone_back_neck = tunables[3302];
-inline constexpr Tunable& vr_promote_rare_easy = tunables[3699];
-inline constexpr Tunable& vr_promote_rare_normal = tunables[3700];
-inline constexpr Tunable& vr_promote_rare_hard = tunables[3701];
-inline constexpr Tunable& vr_promote_rare_nightmare = tunables[3702];
-inline constexpr Tunable& vr_promote_common_easy = tunables[3703];
-inline constexpr Tunable& vr_promote_common_normal = tunables[3704];
-inline constexpr Tunable& vr_promote_common_hard = tunables[3705];
-inline constexpr Tunable& vr_promote_common_nightmare = tunables[3706];
-inline constexpr Tunable& vr_promote_extreme_easy = tunables[3707];
-inline constexpr Tunable& vr_promote_extreme_normal = tunables[3708];
-inline constexpr Tunable& vr_promote_extreme_hard = tunables[3709];
-inline constexpr Tunable& vr_promote_extreme_nightmare = tunables[3710];
+inline constexpr Tunable& vr_promote_rare_easy = tunables[3703];
+inline constexpr Tunable& vr_promote_rare_normal = tunables[3704];
+inline constexpr Tunable& vr_promote_rare_hard = tunables[3705];
+inline constexpr Tunable& vr_promote_rare_nightmare = tunables[3706];
+inline constexpr Tunable& vr_promote_common_easy = tunables[3707];
+inline constexpr Tunable& vr_promote_common_normal = tunables[3708];
+inline constexpr Tunable& vr_promote_common_hard = tunables[3709];
+inline constexpr Tunable& vr_promote_common_nightmare = tunables[3710];
+inline constexpr Tunable& vr_promote_extreme_easy = tunables[3711];
+inline constexpr Tunable& vr_promote_extreme_normal = tunables[3712];
+inline constexpr Tunable& vr_promote_extreme_hard = tunables[3713];
+inline constexpr Tunable& vr_promote_extreme_nightmare = tunables[3714];
 #endif
 
 } // namespace qvr

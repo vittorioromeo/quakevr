@@ -29,6 +29,7 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_rubble.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
@@ -123,7 +124,17 @@ struct Grind
     float     workHeat{0.f};   // ... how fast it heated then (the push times the material's share)
 };
 
-Grind                grinds[maxGrinders];        // seat-shared: the drills seen in the one world (yours by hand)
+struct DrillHands
+{
+    Grind hands[2];
+};
+
+[[nodiscard]] DrillHands& local()
+{
+    return seat::part<DrillHands>(seat::current(), seat::Part::DrillFx);
+}
+
+Grind                remote[maxGrinders - 2];    // seat-shared: the remote players' drills by entity and hand
 float                budget    = 0.f;            // seat-shared: the particles' budget left (vr_drill_fx_cap)
 double               lastFrame = -1.0;           // seat-shared: the client time of the last endFrame
 Stats                counts;                     // seat-shared: the self-test's counts
@@ -482,8 +493,8 @@ int grind(const Grinder& g, bool grinding, float dt)
     {
         return 0;
     }
-    Grind&          s     = grinds[g.key];
     const bool      yours = g.key < 2;
+    Grind&          s     = yours ? local().hands[g.key] : remote[g.key - 2];
     const glm::vec3 root  = view::modelPoint(*g.ve, modelBitRoot);
     const glm::vec3 tip   = view::modelPoint(*g.ve, modelBitTip);
     const float     len   = glm::distance(root, tip);
@@ -499,6 +510,11 @@ int grind(const Grinder& g, bool grinding, float dt)
         if (yours)
         {
             gunfx::frictionHeat(g.hand, weapons::heldSlot(g.hand), add);
+            // The same drill on its owner's avatar in another local view (hotblade::otherBarrelOf).
+            if (seat::inPlay() > 1)
+            {
+                gunfx::otherFrictionHeat(cl.viewentity, g.hand, slot, add);
+            }
             counts.peakHeat = za::max(counts.peakHeat, heat);
         }
         else
@@ -612,17 +628,22 @@ int grind(const Grinder& g, bool grinding, float dt)
 
 void endFrame(float dt)
 {
-    if (cl.time < lastFrame - 1.0)
+    const bool first = seat::current().index == 0;
+    if (first && cl.time < lastFrame - 1.0)
     {
         clear(); // (a new map or a load: the clock went back; a client's clock steps back a little with the net)
     }
-    lastFrame       = cl.time;
-    const float cap = za::max(0.f, vr_drill_fx_cap.value);
-    budget          = za::min(budget + cap * dt, cap * 0.25f);
-    const float in = za::max(0.001f, vr_drill_shake_in.value), out = za::max(0.001f, vr_drill_shake_out.value);
-    for (int key = 0; key < maxGrinders; key++)
+    if (first)
     {
-        Grind& s = grinds[key];
+        lastFrame       = cl.time;
+        const float cap = za::max(0.f, vr_drill_fx_cap.value);
+        budget          = za::min(budget + cap * dt, cap * 0.25f);
+    }
+    const float in = za::max(0.001f, vr_drill_shake_in.value), out = za::max(0.001f, vr_drill_shake_out.value);
+    auto&       hands = local().hands;
+    for (int key = 0; key < (first ? maxGrinders : 2); key++)
+    {
+        Grind& s = key < 2 ? hands[key] : remote[key - 2];
         s.ramp   = s.grinding ? za::min(1.f, s.ramp + dt / in) : za::max(0.f, s.ramp - dt / out);
         if (key < 2 && fxOn())
         {
@@ -725,7 +746,7 @@ void handShake(int hand, float two, glm::vec3& pos, glm::vec3& angles)
     {
         return;
     }
-    const Grind& s  = grinds[hand];
+    const Grind& s  = local().hands[hand];
     const float  k  = s.ramp * s.strength;
     const float  mm = za::max(0.f, vr_drill_shake_mm.value) * k *
                       (1.f - za::clamp(two, 0.f, 1.f) * (1.f - za::clamp(vr_drill_shake_2h.value, 0.f, 1.f)));
@@ -746,6 +767,7 @@ void flatView(glm::vec3& angles)
     {
         return;
     }
+    const auto& grinds = local().hands;
     const float k   = za::min(za::max(grinds[0].ramp * grinds[0].strength, grinds[1].ramp * grinds[1].strength), 1.5f);
     const float deg = za::max(0.f, vr_drill_shake_flat_deg.value) * k;
     if (deg <= 0.f)
@@ -766,7 +788,11 @@ Stats& stats()
 
 void clear()
 {
-    for (Grind& g : grinds)
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        seat::part<DrillHands>(seat::at(i), seat::Part::DrillFx) = DrillHands{};
+    }
+    for (Grind& g : remote)
     {
         g = Grind{};
     }
