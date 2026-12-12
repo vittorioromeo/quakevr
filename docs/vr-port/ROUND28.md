@@ -4780,6 +4780,58 @@ The chainsaw and the bayonet thrust keep their own times (`vr_agrunt_thrust_*_t`
 
 **Left.** The gun's butt and the id monsters' melee have no phases to multiply (they are 10 Hz model frames). Giving
 them phases would mean new animations.
+
+## crouchfps: crouched in a carved hole with a gun, the wall search's steps stop at the first point in the wall (branch agent/crouchfps, 2026-12-12)
+
+His note (flatscreen, 2026-12-12): "Crouching and walking towards a carved hole or while inside a carved hole in the
+ground makes the FPS drop massively ... from over 250 to below 100. Only seems to happen with a weapon equipped."
+**Partly fixed: 40% of the frame's extra time is gone, the rest is named below.**
+
+- **Where the time went** (his quicksave, `vr_profile_detail 2`, then counters put in for the hunt and taken out):
+  all of it is `flatsight::apply`'s wall search (`wallSearch`: the weapon held out of the walls), in its world lines
+  (`handpose::lineTrace` -> `SV_Move`). Standing free a hand's search is three looks at the weapon's 26 points (155
+  lines). In a hole the gun stands in the hole's walls whatever the pose does, so the tilt's steps (`tiltNeedFor`: 10
+  degrees a step up to 85, then halvings) and the room's (`roomFor`: 2 units a step, and again for each halving of
+  the raise) all ran to their ends, and every step traced every point: 1,150 lines a hand a pose (tilt 550, room 545,
+  slide 35, back 35), he holds a gun in each hand, and walking the pose is made three times a frame with other reads
+  (the frame's start; the move's, whose eased tilt differs; the view's, after the server moved him): 2,300 lines a
+  frame standing in the hole, up to 7,100 walking. Each line near a carve costs 1.3 us (ThinLTO, 64 lines from his
+  eye in the hole: the carved world's sweep 0.33 where Quake's own hull check is 0.15, the crater's group
+  `VR_HullClipGroup` 0.60, the links and the rest 0.33). Not IK, not the body, not the piece count as such (588
+  pieces, 61 in the largest brush: the per-piece box test rejects all but 5%).
+- **The fix** (exact: the same poses, bit for bit): a step that only asks "still deeper than `tiltFrom`?" stops at
+  the first weapon point that is. `handpose::gunDepth` / `gunFloorDepth` take `stopPast` (default
+  `gunDepthWhole`: every point, as before); with it the point that was past it at the last such step is tried first
+  (`PoseSeat::deepLead`), and the depth returned is the deepest's whenever it is no deeper than `stopPast`. Used by
+  `slideFor`'s yaw steps, `tiltNeedFor`'s steps short of the last (the last one's depth is `tiltLeft`: whole) and
+  its halvings, and every step of `roomFor` (`gunDepthFloor` passes it on). A hand's search in his hole: 1,150 ->
+  400-440 lines (tilt 155, room 170-220). The same poses: `vr_flat_crouch_trace 320` through the repro (the drawn
+  gun's place a frame, crouching, walking in, in the hole) prints the same 646 lines with origin/next's exe and the
+  branch's (`scratch/cf_exact.sh`).
+- **A B B A** (PC ThinLTO, his quicksave, fixed 1/72 s frames run unpaced, other workers building: medians of 4,
+  ms a frame; `scratch/cf_ab.sh`): standing by the hole 4.30 -> 4.16 (232 -> 240 fps: the same); crouch-walking in
+  13.82 -> 8.15 (72 -> 123 fps); crouched in the hole, still 8.51 -> 5.13 (117 -> 195 fps); moving in it 14.74 ->
+  9.25 (68 -> 108 fps).
+- **Test:** `Misc/quakevr/crouchfps_test.sh` (e1m1, flatscreen: a pit carved at his feet with
+  `vr_test_carve_world cylinder 26 80`, a shotgun, crouched and walked in; the profiler's moves a frame, a count not
+  a time): 597 a frame in the pit where origin/next has 1,181 (the check: under 900), 183 standing free.
+- **Tried and not in:** each part of a crater's group tested by its own box before its planes
+  (`brushes::clipBox`'s leaves hold up to 4 parts): exact, no gain measured (0.60 -> 0.57 us in noise), reverted.
+- **What is left** (the frame in the hole is still 1 ms over standing, 5 ms moving), in the order I would take it:
+  1. the pose's three wall searches a frame while moving. The move's pose differs from the frame's start only by the
+     eased tilt (only `roomFor` / `raiseFor` read it: the slide, the way back and the tilt's search could be kept),
+     and the next frame's start reads what the last view read (kept across the frame when the server has not run);
+  2. the whole looks that are left (a clear look traces two lines a point: the line and the margin's level line; the
+     slide's first look, `gunBack`'s first round and the tilt's `before` are the same lines when nothing is drawn
+     yet: a memo of a search's lines would take 2 of 3 of a free hand's 155 too);
+  3. a line's cost near a carve: the crater's group (0.60 us: the parts tree's leaves, each part's planes its own
+     allocation) and the carved world's sweep (0.33 against 0.15).
+- **Suites** (crouchfps): crouchfps 5/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0,
+  flat_feet 16/0, drill 35/0, reload_magcollide 11/0, relcheck passed. Failing the same way on origin/next 3ac0833445
+  (the same lines and numbers, run the same way in this tree): flatwall 16/1 (tilted, the shots through the
+  crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
+  punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
+  52/2 (the sums before and after a switch).
 ## drillflat: flat play's drill on the crosshair; its bit heats as it bores (branch agent/drillflat, 2026-12-12)
 
 His flat notes of 2026-12-12, items 4 and 5.

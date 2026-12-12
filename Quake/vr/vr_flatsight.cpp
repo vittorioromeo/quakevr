@@ -534,7 +534,8 @@ constexpr float floorMarginMax = 6.f;  // vr_flat_prone_floor_margin's range (un
     return za::clamp(vr_flat_prone_floor_margin.value, 0.f, floorMarginMax);
 }
 
-// handpose::gunDepth, and lying down the floor's depth too (floorCounts).
+// handpose::gunDepth, and lying down the floor's depth too (floorCounts). `stopPast`: gunDepth's (a search's step that
+// only asks whether the weapon is deeper than it: the first point that is answers).
 [[nodiscard]] float gunDepthFloor(
     int              h,
     const glm::vec3& from,
@@ -542,10 +543,15 @@ constexpr float floorMarginMax = 6.f;  // vr_flat_prone_floor_margin's range (un
     const glm::vec3& rot,
     const glm::vec3& muzzle,
     float            margin,
-    float            handMargin)
+    float            handMargin,
+    float            stopPast = handpose::gunDepthWhole)
 {
-    const float wall = handpose::gunDepth(h, from, pos, rot, muzzle, margin, handMargin);
-    return floorCounts() ? za::max(wall, handpose::gunFloorDepth(h, from, pos, rot, muzzle, floorMargin())) : wall;
+    const float wall = handpose::gunDepth(h, from, pos, rot, muzzle, margin, handMargin, nullptr, stopPast);
+    if (wall > stopPast || !floorCounts())
+    {
+        return wall;
+    }
+    return za::max(wall, handpose::gunFloorDepth(h, from, pos, rot, muzzle, floorMargin(), nullptr, stopPast));
 }
 
 // The view's frame as a matrix: forward, right, up (a point in that frame times this is that point in the world).
@@ -1241,7 +1247,7 @@ void slideFor(const hands::State& s, int h, const glm::vec3& head, const glm::ve
     {
         const Turned t = turnedAt(s, h, at, flatTurn(deg * side));
         st().probes++;
-        return handpose::gunDepth(h, head, t.pos, t.rot, t.muzzle, margin, za::min(margin, wallHandRoom));
+        return handpose::gunDepth(h, head, t.pos, t.rot, t.muzzle, margin, za::min(margin, wallHandRoom), nullptr, tiltFrom);
     };
     float lo = 0.f, hi = most;
     bool  out = false;
@@ -1333,12 +1339,21 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     }
     st().tiltWanted[h] = true;
     st().tiltShare[h]  = sightFade;
-    const auto depthAt = [&](float deg)
+    // (`stopPast`: gunDepth's. A step still in the wall only says so; the depth left (tiltLeft) is a clear step's or
+    // the last one's, the whole weapon's.)
+    const auto depthAt = [&](float deg, float stopPast = handpose::gunDepthWhole)
     {
         const glm::mat3 r      = flat * tiltTurn(h, view, deg, sightFade);
         const glm::mat3 turned = r * hand;
         st().probes++;
-        return gunDepthFloor(h, s.head, at + pivot - r * pivot, hands::anglesFromVectors(turned[0], turned[2]), r * muzzle, margin, 0.f);
+        return gunDepthFloor(h,
+                             s.head,
+                             at + pivot - r * pivot,
+                             hands::anglesFromVectors(turned[0], turned[2]),
+                             r * muzzle,
+                             margin,
+                             0.f,
+                             stopPast);
     };
     // Fixed (vr_flat_wall_tilt_fixed): all of it, however little would clear.
     if (vr_flat_wall_tilt_fixed.value != 0.f)
@@ -1353,7 +1368,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     for (float a = tiltStep;; a += tiltStep)
     {
         const float t = za::min(a, most);
-        const float d = depthAt(t);
+        const float d = depthAt(t, t >= most ? handpose::gunDepthWhole : tiltFrom);
         left          = d;
         if (d <= tiltFrom)
         {
@@ -1370,7 +1385,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     for (int i = 0; out && i < tiltHalvings; i++)
     {
         const float mid = 0.5f * (lo + hi);
-        const float d   = depthAt(mid);
+        const float d   = depthAt(mid, tiltFrom);
         if (d <= tiltFrom)
         {
             hi   = mid;
@@ -1416,7 +1431,7 @@ void tiltNeedFor(const hands::State& s, int h, const glm::mat3& view, const glm:
     const auto depthAt = [&](float d)
     {
         st().probes++;
-        return gunDepthFloor(h, s.head, pos + way * d, rot, muzzle, margin, za::min(margin, wallHandRoom));
+        return gunDepthFloor(h, s.head, pos + way * d, rot, muzzle, margin, za::min(margin, wallHandRoom), tiltFrom);
     };
     float need = 0.f;
     if (depthAt(0.f) > tiltFrom)
