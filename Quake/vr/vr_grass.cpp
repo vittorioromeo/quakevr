@@ -2,6 +2,7 @@
 
 #include "vr_grass.hpp"
 #include "vr_carvedecor.hpp"
+#include "vr_geomod.hpp"
 #include "vr_portals.hpp"
 #include "vr_grassbend.hpp"
 #include "vr_grasshands.hpp"
@@ -1076,21 +1077,67 @@ struct GrowScratch
 // seat-shared: scratch.
 GrowScratch growScratch;
 
-// geomodphys (vr_carvedecor.hpp): a kept chunk a carved box meets keeps all its blades on the CPU, and its buffer only
-// those whose floor is still there (made again when the boxes or the brushes change: the crater's cut comes after its
-// box). seat-shared: the grass geometry's.
-struct CarvedChunk
+// geomodphys (vr_carvedecor.hpp): a kept chunk's buffer holds only the blades whose floor is still there (checked
+// again when the boxes or the brushes change: the crater's cut comes after its box).
+// grassblast: every kept chunk keeps all its blades on the CPU (72 bytes each: as much again as its buffer), so a
+// carve never grows a chunk again (it did at a chunk's first carve: the whole chunk, on the frame of the blast), and
+// which of them are left out (`gone`: empty while none is), so a carve checks only the blades in the cells that
+// changed. seat-shared: the grass geometry's.
+struct ChunkBlades
 {
     za::Vector<GrassInstance> all;
+    za::Vector<za::U8>        gone;         // per blade: left out of the buffer (empty: none)
+    za::U32                   goneCount{0}; // how many
 };
-ankerl::unordered_dense::map<ChunkKey, CarvedChunk, ChunkKeyHash> carvedChunks; // seat-shared: the geometry's
-cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f};  // seat-shared: as carvedChunks
-cells::Taken      carveTaken;                                                   // seat-shared: carveRefresh's scratch
-za::U64           carvedDropped = 0;                                            // seat-shared: blades left out
+ankerl::unordered_dense::map<ChunkKey, ChunkBlades, ChunkKeyHash> chunkBlades; // seat-shared: the geometry's
+cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: as chunkBlades
+cells::Taken      carveTaken;                                                  // seat-shared: carveRefresh's scratch
+za::U64           carvedDropped = 0;                                           // seat-shared: blades left out
+za::U64           carvedBack    = 0; // seat-shared: blades shown again (their floor back: an undo)
+// carveRefresh's calls with every cell changed (a replica's boxes set at once: a rollback) that met kept chunks.
+int carveAllKept = 0; // seat-shared: as carvedDropped
+
+// carveRefresh's scratch: the bounds of the carved boxes and of the changed cells on the chunk being checked.
+struct CarveScratch
+{
+    za::Vector<glm::vec3> boxes; // lo, hi, lo, hi...
+    za::Vector<glm::vec3> cells;
+};
+CarveScratch carveScratch; // seat-shared: scratch
+
+// grassblast: the chunks' buffers' names, made ahead: glGenBuffers returns a value, so the main thread waits there
+// for the driver's thread to finish what the frame queued before it (the first crater's frame: 12 ms of the world's
+// draw, counted as the grass's). A chunk streamed in takes a name made earlier.
+constexpr int      SPARE_BUFFERS = 64;
+za::Vector<GLuint> spareBuffers; // seat-shared: the one GL context's
+
+// grassblast: what carveRefresh's last calls did and cost (vr_grass_info's "carve refresh" lines, oldest first).
+struct CarveStat
+{
+    int     frame{0};   // host_framecount
+    bool    all{false}; // every cell changed (the boxes set at once), not a list of them
+    int     live{0};    // chunks kept
+    int     met{0};     // chunks a changed cell reached, with a box on them or blades left out
+    int     uploads{0}; // buffers written again (a blade's floor went or came back)
+    za::U32 blades{0};  // the met chunks' blades
+    za::U32 checked{0}; // of them in a changed cell and in a box: their floor looked up
+    double  checkMs{0.0};
+    double  uploadMs{0.0};
+    double  totalMs{0.0}; // the call (the rest: the chunks walked, the cells met)
+};
+constexpr int CARVE_STATS = 64;
+CarveStat     carveStats[CARVE_STATS]; // seat-shared: a ring
+int           carveStatCount = 0;      // seat-shared: calls so far
+int           carveStatShown = 0;      // seat-shared: of them printed (vr_grass_info prints the new ones)
 
 void releaseGpuBuffers()
 {
-    carvedChunks.clear();
+    chunkBlades.clear();
+    for (const GLuint b : spareBuffers)
+    {
+        GL_DeleteBuffer(b);
+    }
+    spareBuffers.clear();
     for (GrassChunk& c : state.chunks)
     {
         if (c.vbo)
@@ -1988,19 +2035,120 @@ void indexFaces(const qmodel_t* model, double& landArea)
     return carvedecor::boxesMeet(glm::vec3{r.x0 - 8.f, r.y0 - 8.f, -1e9f}, glm::vec3{r.x1 + 8.f, r.y1 + 8.f, 1e9f});
 }
 
-// ... `all`'s blades whose floor is still there (the solid 2 units under the root, into the floor) into `kept`.
-void dropCarved(const za::Vector<GrassInstance>& all, za::Vector<GrassInstance>& kept)
+// Whether `p` is in one of the boxes (lo, hi pairs).
+[[nodiscard]] bool inBounds(const za::Vector<glm::vec3>& boxes, const glm::vec3& p)
 {
-    kept.clear();
-    kept.reserve(all.size());
-    for (const GrassInstance& b : all)
+    for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
     {
-        if (!carvedecor::supportGone(glm::vec3{b.posHeight}, -glm::vec3{b.normYaw}))
+        const glm::vec3& lo = boxes[k];
+        const glm::vec3& hi = boxes[k + 1];
+        if (p.x >= lo.x && p.y >= lo.y && p.z >= lo.z && p.x <= hi.x && p.y <= hi.y && p.z <= hi.z)
         {
-            kept.pushBack(b);
+            return true;
         }
     }
-    carvedDropped += all.size() - kept.size();
+    return false;
+}
+
+// A chunk's blades checked against the carved world: `gone` set for each whose floor is no longer there (the solid 2
+// units under the root, into the floor: carvedecor::supportGone). Only a blade in a carved box can have lost it (a
+// carve changes nothing outside its box; the boxes' bounds grown by the check's reach), and with `taken` only the
+// blades in its cells are looked at (the others as they were). Whether any blade changed. `checked`: floors looked up.
+bool checkCarved(const ChunkKey& key, ChunkBlades& blades, const cells::Taken* taken, za::U32& checked)
+{
+    const ChunkRect r = rectOf(key);
+    const glm::vec3 rlo{r.x0 - 8.f, r.y0 - 8.f, -1e9f};
+    const glm::vec3 rhi{r.x1 + 8.f, r.y1 + 8.f, 1e9f};
+    carveScratch.boxes.clear();
+    for (int i = 0, n = geomod::boxCount(); i < n; ++i)
+    {
+        glm::vec3 lo, hi;
+        geomod::box(i, lo, hi);
+        if (lo.x <= rhi.x && hi.x >= rlo.x && lo.y <= rhi.y && hi.y >= rlo.y)
+        {
+            carveScratch.boxes.pushBack(lo - 4.f);
+            carveScratch.boxes.pushBack(hi + 4.f);
+        }
+    }
+    const bool every = !taken || taken->all;
+    carveScratch.cells.clear();
+    if (!every)
+    {
+        for (const za::U32 c : taken->cells)
+        {
+            glm::vec3 lo, hi;
+            cells::cellBounds(c, lo, hi);
+            if (lo.x <= rhi.x && hi.x >= rlo.x && lo.y <= rhi.y && hi.y >= rlo.y)
+            {
+                carveScratch.cells.pushBack(lo);
+                carveScratch.cells.pushBack(hi);
+            }
+        }
+    }
+    bool changed = false;
+    for (za::SizeT i = 0; i < blades.all.size(); ++i)
+    {
+        const GrassInstance& b = blades.all[i];
+        const glm::vec3      p{b.posHeight};
+        if (!every && !inBounds(carveScratch.cells, p))
+        {
+            continue;
+        }
+        bool gone = false;
+        if (inBounds(carveScratch.boxes, p))
+        {
+            ++checked;
+            gone = carvedecor::supportGone(p, -glm::vec3{b.normYaw});
+        }
+        const bool was = !blades.gone.empty() && blades.gone[i] != 0;
+        if (gone == was)
+        {
+            continue;
+        }
+        if (blades.gone.empty())
+        {
+            blades.gone.resize(blades.all.size(), 0);
+        }
+        blades.gone[i] = gone ? 1 : 0;
+        blades.goneCount += gone ? 1u : 0u;
+        blades.goneCount -= gone ? 0u : 1u;
+        carvedDropped += gone ? 1u : 0u;
+        carvedBack += gone ? 0u : 1u;
+        changed = true;
+    }
+    if (blades.goneCount == 0)
+    {
+        blades.gone.clear();
+    }
+    return changed;
+}
+
+// ... its blades that are not left out, into `shown` (the buffer's).
+void packShown(const ChunkBlades& blades, za::Vector<GrassInstance>& shown)
+{
+    shown.clear();
+    shown.reserve(blades.all.size() - blades.goneCount);
+    for (za::SizeT i = 0; i < blades.all.size(); ++i)
+    {
+        if (blades.gone.empty() || blades.gone[i] == 0)
+        {
+            shown.pushBack(blades.all[i]);
+        }
+    }
+}
+
+// A buffer's name for a chunk (made ahead, SPARE_BUFFERS at a time: spareBuffers).
+[[nodiscard]] GLuint takeBuffer()
+{
+    if (spareBuffers.empty())
+    {
+        spareBuffers.resize(SPARE_BUFFERS, 0);
+        GL_GenBuffersFunc(SPARE_BUFFERS, spareBuffers.data());
+    }
+    const GLuint b = spareBuffers.back();
+    spareBuffers.popBack();
+    ++state.liveBuffers;
+    return b;
 }
 
 // A kept chunk freed (its buffer deleted; the last one takes its place).
@@ -2014,7 +2162,7 @@ void freeChunk(const za::SizeT i)
     }
     state.liveBlades -= c.count;
     grassIndex.live.erase(ChunkKey{c.cx, c.cy});
-    carvedChunks.erase(ChunkKey{c.cx, c.cy});
+    chunkBlades.erase(ChunkKey{c.cx, c.cy});
     if (i + 1 != state.chunks.size())
     {
         state.chunks[i]                                                   = state.chunks.back();
@@ -2028,30 +2176,33 @@ void freeChunk(const za::SizeT i)
 // grown again).
 void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const double growMs)
 {
-    const double t0 = Sys_DoubleTime();
-    GrassChunk   c  = chunkFromBlades(key, blades);
-    growScratch.packed.clear();
-    growScratch.packed.reserve(c.count);
+    const double t0   = Sys_DoubleTime();
+    GrassChunk   c    = chunkFromBlades(key, blades);
+    ChunkBlades& kept = chunkBlades[key]; // (grassblast: all its blades stay here)
+    kept.all.clear();
+    kept.all.reserve(c.count);
     for (const BuiltBlade& b : blades)
     {
-        growScratch.packed.pushBack(b.inst);
+        kept.all.pushBack(b.inst);
     }
-    if (chunkCarved(key)) // (geomodphys: all kept here, the blades whose floor is gone left out of the buffer)
+    kept.gone.clear();
+    kept.goneCount                           = 0;
+    const za::Vector<GrassInstance>* shown   = &kept.all;
+    za::U32                          checked = 0;
+    if (chunkCarved(key) && checkCarved(key, kept, nullptr, checked))
     {
-        carvedChunks[key].all = growScratch.packed;
-        za::Vector<GrassInstance> kept;
-        dropCarved(growScratch.packed, kept);
-        growScratch.packed.swap(kept);
-        c.count = static_cast<za::U32>(growScratch.packed.size());
+        // (geomodphys: the blades whose floor is gone left out of the buffer)
+        packShown(kept, growScratch.packed);
+        shown   = &growScratch.packed;
+        c.count = static_cast<za::U32>(shown->size());
     }
     if (c.count > 0)
     {
-        GL_GenBuffersFunc(1, &c.vbo);
-        ++state.liveBuffers;
+        c.vbo = takeBuffer();
         GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
         GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                          static_cast<GLsizeiptr>(growScratch.packed.size() * sizeof(GrassInstance)),
-                          growScratch.packed.data(),
+                          static_cast<GLsizeiptr>(shown->size() * sizeof(GrassInstance)),
+                          shown->data(),
                           GL_STATIC_DRAW);
         GL_ObjectLabelFunc(GL_BUFFER, c.vbo, -1, "vr_grass chunk");
     }
@@ -2267,52 +2418,55 @@ void makeChunksAtOnce(const qmodel_t* model, const za::SizeT count)
     pieceScratch.blades.clear();
 }
 
-// geomodphys: the boxes or the brushes changed (carvedecor::changed): each kept chunk a box meets checked again, from
-// its blades kept here (its buffer made again when their count changed), or grown again once (a chunk no box met
-// when it grew: the same blades, all kept here now).
+// geomodphys: the boxes or the brushes changed (carvedecor::changed): each kept chunk they reach has its blades'
+// floors checked again and, if a blade's went (or came back: a box removed), its buffer written again.
 // worldcells: only the chunks the changed cells reach (vr_worldcells.hpp; was every chunk under any box).
-void carveRefresh(const qmodel_t* model)
+// grassblast: from the blades every chunk keeps (no chunk grown again, no buffer made: none of the frame's GL calls
+// here returns a value), and only the blades in the changed cells and in a box (was every blade of the chunk).
+void carveRefresh()
 {
     if (!cells::take(carveCells, carveTaken))
     {
         return;
     }
     QVR_PROFILE("grass carved");
-    za::Vector<ChunkKey>       regrow;
-    za::Vector<GrassInstance>& kept    = growScratch.packed;
-    int                        rebuilt = 0;
+    const double tStart              = Sys_DoubleTime();
+    CarveStat&   st                  = carveStats[carveStatCount++ % CARVE_STATS];
+    st                               = CarveStat{};
+    st.frame                         = host_framecount;
+    st.live                          = static_cast<int>(state.chunks.size());
+    st.all                           = carveTaken.all;
+    za::Vector<GrassInstance>& shown = growScratch.packed;
     for (GrassChunk& c : state.chunks)
     {
-        const ChunkKey key{c.cx, c.cy};
-        if (!chunkCarved(key))
-        {
-            carvedChunks.erase(key);
-            continue;
-        }
+        const ChunkKey  key{c.cx, c.cy};
         const ChunkRect r = rectOf(key);
         if (!carveTaken.meets(glm::vec3{r.x0 - 8.f, r.y0 - 8.f, -1e9f}, glm::vec3{r.x1 + 8.f, r.y1 + 8.f, 1e9f}))
         {
             continue; // (no change near it: its blades as they were)
         }
-        ++rebuilt;
-        const auto it = carvedChunks.find(key);
-        if (it == carvedChunks.end())
+        const auto it = chunkBlades.find(key);
+        if (it == chunkBlades.end() || it->second.all.empty() || (it->second.goneCount == 0 && !chunkCarved(key)))
         {
-            if (c.count > 0)
-            {
-                regrow.pushBack(key);
-            }
+            continue; // (no blades, or no box on it and none of its blades left out)
+        }
+        ChunkBlades& blades = it->second;
+        ++st.met;
+        st.blades += static_cast<za::U32>(blades.all.size());
+        const double tCheck  = Sys_DoubleTime();
+        const bool   changed = checkCarved(key, blades, &carveTaken, st.checked);
+        const double tUpload = Sys_DoubleTime();
+        st.checkMs += (tUpload - tCheck) * 1000.0;
+        if (!changed)
+        {
             continue;
         }
-        dropCarved(it->second.all, kept);
-        if (kept.size() == c.count)
-        {
-            continue;
-        }
-        state.liveBlades += static_cast<za::U32>(kept.size());
+        ++st.uploads;
+        packShown(blades, shown);
+        state.liveBlades += static_cast<za::U32>(shown.size());
         state.liveBlades -= c.count;
-        c.count = static_cast<za::U32>(kept.size());
-        if (kept.empty())
+        c.count = static_cast<za::U32>(shown.size());
+        if (shown.empty())
         {
             if (c.vbo)
             {
@@ -2320,29 +2474,24 @@ void carveRefresh(const qmodel_t* model)
                 c.vbo = 0;
                 --state.liveBuffers;
             }
-            continue;
         }
-        if (!c.vbo)
+        else
         {
-            GL_GenBuffersFunc(1, &c.vbo);
-            ++state.liveBuffers;
+            if (!c.vbo)
+            {
+                c.vbo = takeBuffer(); // (every blade was left out, some are back)
+            }
+            GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
+            GL_BufferDataFunc(GL_ARRAY_BUFFER,
+                              static_cast<GLsizeiptr>(shown.size() * sizeof(GrassInstance)),
+                              shown.data(),
+                              GL_STATIC_DRAW);
         }
-        GL_BindBuffer(GL_ARRAY_BUFFER, c.vbo);
-        GL_BufferDataFunc(GL_ARRAY_BUFFER,
-                          static_cast<GLsizeiptr>(kept.size() * sizeof(GrassInstance)),
-                          kept.data(),
-                          GL_STATIC_DRAW);
+        st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
     }
-    for (const ChunkKey& key : regrow)
-    {
-        const auto it = grassIndex.live.find(key);
-        if (it != grassIndex.live.end())
-        {
-            freeChunk(it->second);
-            makeChunk(model, key);
-        }
-    }
-    cells::noteRebuilt(carveCells, rebuilt);
+    st.totalMs = (Sys_DoubleTime() - tStart) * 1000.0;
+    carveAllKept += st.all && st.met > 0 ? 1 : 0;
+    cells::noteRebuilt(carveCells, st.met);
 }
 
 // Grass streamed round the view (grassstream): the chunks within Grass Distance (and a margin) grown, nearest first,
@@ -3329,6 +3478,26 @@ void info_f()
             s.lastMs,
             s.mostMs,
             s.mostChunkMs);
+    }
+    const int carveFrom = za::max(carveStatShown, carveStatCount - CARVE_STATS);
+    carveStatShown      = carveStatCount;
+    for (int i = carveFrom; i < carveStatCount; ++i)
+    {
+        const CarveStat& c = carveStats[i % CARVE_STATS];
+        Con_Printf(
+            "vr_grass_info: carve refresh %d (frame %d%s): %d of %d chunks met (%u blades, %u floors checked, "
+            "%.3f ms), %d buffers written (%.3f ms); %.3f ms in all\n",
+            i + 1,
+            c.frame,
+            c.all ? ", every cell" : "",
+            c.met,
+            c.live,
+            c.blades,
+            c.checked,
+            c.checkMs,
+            c.uploads,
+            c.uploadMs,
+            c.totalMs);
     }
     Con_Printf(
         "vr_grass_info: enabled=%d map=%s chunks=%zu instances=%u (underwater=%u) whole_map_bytes=%zu surfaces=%u "
@@ -6671,6 +6840,21 @@ void goto_f()
     // (inserted: run now, before the rest of a script; added, it ran after the script's end and never moved the view)
     Cbuf_InsertText(va("setpos %.1f %.1f %.1f\n", p.x, p.y, p.z + 25.f));
 }
+void carveCheck_f()
+{
+    int chunks = 0, blades = 0, gone = 0, differ = 0;
+    carveCheck(chunks, blades, gone, differ);
+    Con_Printf(
+        "vr_grass_carve_check: %d chunks, %d blades, %d left out (their floor carved away), %d differ from a "
+        "plain check of every blade; %d refreshes of every cell met kept chunks, %llu blades shown again\n",
+        chunks,
+        blades,
+        gone,
+        differ,
+        carveAllKept,
+        static_cast<unsigned long long>(carvedBack));
+}
+
 } // namespace
 
 void init()
@@ -6681,6 +6865,7 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
+    Cmd_AddCommand("vr_grass_carve_check", carveCheck_f);
     Cmd_AddCommand("vr_grass_grout_mask", groutMask_f); // vr_grass_grout_mask [texture]: the grout masks as text rows
     Cmd_AddCommand("vr_grass_goto", goto_f);            // vr_grass_goto [land|water]
     Cmd_AddCommand("vr_grass_test", test_f);            // vr_grass_test [grassy map] [map without grass]
@@ -6968,17 +7153,21 @@ void carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& sho
 {
     all   = 0;
     shown = 0;
-    for (const auto& [key, cc] : carvedChunks)
+    for (const auto& [key, cc] : chunkBlades)
     {
-        for (const GrassInstance& b : cc.all)
+        if (!chunkCarved(key))
         {
-            const float d = glm::distance(glm::vec3{b.posHeight}, p);
+            continue; // (grassblast: every kept chunk's blades are here; these are the chunks a box meets)
+        }
+        for (za::SizeT i = 0; i < cc.all.size(); ++i)
+        {
+            const float d = glm::distance(glm::vec3{cc.all[i].posHeight}, p);
             if (d < rMin || d > rMax)
             {
                 continue;
             }
             all++;
-            shown += carvedecor::supportGone(glm::vec3{b.posHeight}, -glm::vec3{b.normYaw}) ? 0 : 1;
+            shown += !cc.gone.empty() && cc.gone[i] != 0 ? 0 : 1; // (as its buffer holds them: vr_grass_carve_check)
         }
     }
 }
@@ -6986,6 +7175,38 @@ void carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& sho
 unsigned long long carvedDroppedBlades()
 {
     return carvedDropped;
+}
+
+unsigned long long carvedBackBlades()
+{
+    return carvedBack;
+}
+
+void carveCheck(int& chunks, int& blades, int& gone, int& differ)
+{
+    chunks = blades = gone = differ = 0;
+    for (const GrassChunk& c : state.chunks)
+    {
+        const auto it = chunkBlades.find(ChunkKey{c.cx, c.cy});
+        if (it == chunkBlades.end())
+        {
+            differ += static_cast<int>(c.count); // (a kept chunk without its blades)
+            continue;
+        }
+        const ChunkBlades& b    = it->second;
+        za::U32            left = 0;
+        for (za::SizeT i = 0; i < b.all.size(); ++i)
+        {
+            const bool plain = carvedecor::supportGone(glm::vec3{b.all[i].posHeight}, -glm::vec3{b.all[i].normYaw});
+            const bool kept  = !b.gone.empty() && b.gone[i] != 0;
+            left += kept ? 1u : 0u;
+            differ += plain != kept ? 1 : 0;
+        }
+        differ += left != b.goneCount || c.count != b.all.size() - left ? 1 : 0;
+        ++chunks;
+        blades += static_cast<int>(b.all.size());
+        gone += static_cast<int>(left);
+    }
 }
 
 bool landSpot(glm::vec3& out)
@@ -7193,7 +7414,7 @@ void draw()
         // (once a frame, round the first eye's view: a gate's view drawn first, round its camera's, seatviews)
         state.streamFrame = host_framecount;
         QVR_PROFILE("grass stream");
-        carveRefresh(cl.worldmodel); // (geomodphys: the blades whose floor a carve took, left out)
+        carveRefresh(); // (geomodphys: the blades whose floor a carve took, left out)
         streamChunks(cl.worldmodel, portals::cameraOrigin(), state.streamAll);
         state.streamAll = false;
     }
