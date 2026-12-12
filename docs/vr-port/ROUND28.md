@@ -6057,10 +6057,60 @@ stay up ... my shoulders go much lower than they're supposed to be and it doesn'
 
   The mock's hands hang close to the body, so the arms reached them before and after (the wrists at the hands, the
   arms their length); his "arms and hands in the wrong position" is the shoulders' 13 units.
-- **Left / to decide:** on a slope a headset's feet now hang over the ramp by what the box's middle stands over it
-  (the box's corner holds it up) instead of the body sinking off the head; lowering the headset's view with the body
-  (as flat-screen play does) would plant them, at the cost of the camera moving by itself. A foot over a deeper step
-  could look for the step's edge instead of hanging.
+- **Ramps (headset; the coordinator's follow-up: s1 left the feet 8 units over a 30-degree ramp):** the view is not
+  lowered. On a slope only (`Gait::onSlope`: the floor under the box's middle tilted, eased; 0 on a step's level tread,
+  so stairs keep zero detachment) the trunk gives `headsetSlopeGive` 0.1 of the leg (2.76 units measured: the neck's
+  and the spine's slack, the head bone goes with the chest, the shoulders stay in the hands' reach); a headset body's
+  leg stretches up to `headsetLegReach` 0.1 of its length towards a foot's place past its reach (as a kick's leg
+  does; `solveLeg`), on slopes and over a lower step; and a standing foot still short of its ground points its toes
+  down to it (`headsetToeDown` 40 degrees at most, past 0.75 units of slack). Not done: feet placed up the slope.
+
+  | 30-degree ramp, vrragtriggers, headset: planted feet's ankles over the ramp, mean / worst units | next | s1 | after |
+  |---|---|---|---|
+  | walking up | 0.52 / -0.26 | 7.83 / 8.52 | 2.10 / 2.27 |
+  | walking down (the box hops down it: on the ground 32% of the frames) | 1.26 / 3.44 | 3.31 / 18.20 | 2.44 / 13.19 |
+  | standing (the test's stand_slope stage) | 1.11 / 2.91 | 1.11 / 2.91 | 0.87 / 2.91 |
+
+  `vr_terrainik_test`'s limit is 3.0 again for every body (s1 had raised a headset's to 10.5). 15 and 45 degrees: no
+  test map has them, not measured; the box's hover over the ramp under its middle is 16 tan: 4.3 and 16 units against
+  9.2 at 30, of which the give and the reach take about 5.3: nothing left at 15, about 10 left at 45 (the toes down
+  on top). Side pictures (the mock's spectator camera, `vr_terrainik_test shots`), next / s1 / after, up and down
+  the slope and the stairs: `review/vrbody/ramp30_next_s1_after.png`. Stairs after: a foot over the lower step hangs
+  15.2 units (s1: 18.0), the head and the shoulders as on level ground.
+- **Left / to decide:** walking down a ramp one planted foot in a few is still far over it (worst 13 units; next 3.4):
+  the box is in the air there. Lowering the headset's view with the body on slopes (as flat-screen play does) would
+  plant every foot, at the cost of the camera moving by itself. His replay csv could not be used as a walk replay
+  (`vr_motion_play` places the player for a melee take: he fell out of the map); the test's lines pass through his
+  two spots instead. The new numbers are `constexpr` beside their neighbours (legs.cpp, avatar.cpp), not tunables.
+
+### vrbody part 2: Body Lean and Sway in VR, Holsters and Pouches Follow the Sway
+
+His VR note vrstart_2026-12-12_16-58-15: the lean and sway "makes it hard for the player to consistently grab things
+from the ammo pouch and from the holsters ... massively reduced or disabled"; his decision: not off, and the others
+must see the body that is hit.
+
+- **Body Lean and Sway in VR** (`vr_body_motion_vr`, 0..1, default 0.5; VR Settings > Appearance, under Motion, VR only): the share of the
+  body's motion a body hung from a headset takes: the lean (with the speed, speeding up and braking, into a curve),
+  the hips' sway, bob and roll (`leanTrunk`'s new `motion`), and the walk's trunk turn, sway and bob (`gaitTrunk`).
+  `headsetMotion(flatBody)`: 1 for flat-screen bodies (first and third person, other flat players: unchanged). The
+  hips' sink for the planted leg's reach and the knees' walk stay whole (the walk's own).
+- **Holsters and Pouches Follow the Sway** (`vr_body_holster_sway`, 0..1, default 0.25; same place): the share of
+  that already reduced motion your holster and pouch spots move with: the `Follower` solves its trunk with that
+  share of the walk's motion (`solveTorso`'s `walkMotion` is now a share; `holsterFollow()`), so the spots the hands
+  grab and the gear drawn on them stay near the still body under the head. 1 flat-screen.
+- **How they travel (each player's own value):** `vr_body_motion_vr` is a new field of the avatar calibration
+  (`"sway"`, hundredths; `numCalFields` 87 with the holster share below, `calCommandVersion` 7) -> `Subject::motionVr`, read by `headsetMotion`
+  when another's body is posed. So every client and the listen server pose his body with his value, and the hit
+  shape (laid on the drawn skeleton: vr_playerhit) is the body they see. Chosen over a server rule because the
+  setting is about one player's own reach for his own holsters, and the calibration already carries every other
+  per-player body setting. The holster share travels the same way (`"hsway"`, `Subject::holsterSway`): another client hangs his holstered guns on his trunk with his share (the skeleton's gear frames, `pose`), as his own client does (with all of the sway they stood 8.5 cm from his own: mp_holstersync 15/1). His holster points already travel as his client has
+  them (`view::netHolsters`: the server's `holsterpos`), and other clients hang his holstered guns on his drawn body.
+- **The gap** (`vr_bodylean_test`, headset: a hip holster's spot as the gear is carried against the same spot on the
+  drawn hips, the worst over standing, turning, starting, running, braking, strafing and a circle): 3.00 units at the
+  defaults (0.5, 0.25); 5.18 units at full sway (1, 0.25); 0.37 at (1, 1): the gear on the drawn body (the gear's
+  solve is a frame ahead). The hands are on the controllers and the arms solve to them from the drawn shoulders: no
+  gap there. The test's leans a headset must reach scale with its share; its gap limit is 0.5 + 8 x sway x (1 -
+  follow) units.
 
 ## meleeskill: enemy melee's wind-up, pause and recovery by difficulty (branch agent/meleeskill, 2026-12-12)
 
