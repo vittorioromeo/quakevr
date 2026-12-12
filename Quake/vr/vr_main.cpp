@@ -295,6 +295,7 @@
 #include "vr_magholster_test.hpp"
 #include "vr_handreach_test.hpp"
 #include "vr_amb_webs.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_amb_shafts.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_savefx.hpp"
@@ -2418,11 +2419,12 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
     {"auto pump", autopump::prepare},
-    {"AD crossbow", adcrossbow::prepare},        // AD support: its next bolt's sound
-    {"Widowmaker", adweapons::prepare},          // AD support: its barrels' motor
-    {"slide sound", slidesound::prepare},        // flat-screen play's slide scrape (vr_slidesound.cpp)
-    {"drill sounds", drillsound::prepare},       // the drill's motor and grind layers (vr_drillsound.cpp)
-    {"swim sounds", flatswim::prepare},          // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
+    {"AD crossbow", adcrossbow::prepare},  // AD support: its next bolt's sound
+    {"Widowmaker", adweapons::prepare},    // AD support: its barrels' motor
+    {"slide sound", slidesound::prepare},  // flat-screen play's slide scrape (vr_slidesound.cpp)
+    {"burning growth", burnfx::prepare},   // burning grass, moss and cobwebs: their crackle and whoosh (vr_burnfx.cpp)
+    {"drill sounds", drillsound::prepare}, // the drill's motor and grind layers (vr_drillsound.cpp)
+    {"swim sounds", flatswim::prepare},    // flat-screen swimming's stroke sounds (vr_flatswim.cpp)
     {"Crystal Lance hum", lancecharge::prepare}, // Dwell support: its charge's hum (vr_lancecharge.cpp)
     {"model light grid", ambient::prepareGrid},
     {"explosion debris", explosiondebris::prepare},
@@ -2861,6 +2863,7 @@ extern "C" void VR_Init()
     ambshafts::init();      // light shafts and dust motes (vr_amb_shafts.cpp, vr_amb_motes.cpp)
     dynres::init();         // vr_dynres_rules (the per-map rules: questdefaults)
     ambmoss::init();
+    burnfx::init(); // vr_burnfx_info, vr_burnfx_test (vr_burnfx.cpp)
     savefx::init(); // vr_savefx_info, vr_savefx_test (vr_savefx.cpp)
     client::init();
     server::init();
@@ -3864,6 +3867,8 @@ extern "C" void VR_HostFrameEnd()
     qvr::handreach::testFrame();      // vr_hand_reach_test's steps (vr_handreach_test.cpp)
     qvr::ambmoss::testFrame();        // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::savefx::testFrame();         // vr_savefx_test's steps (vr_savefx.cpp)
+    qvr::burnfx::frame();             // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
+    qvr::burnfx::testFrame();         // vr_burnfx_test's steps (vr_burnfx_test.cpp)
     qvr::mapinstall::poll();          // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
     qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
     qvr::proposedefaults::frame(); // vr_propose_defaults's review file, once the menu pages are built (a few frames)

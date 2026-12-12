@@ -41,6 +41,8 @@ struct Source
     float     grow{1.f};   // 1 .. GROW_MOST (a torch or flare lying still)
     Kind      kind{Kind::None};
     bool      moving{false}; // in flight: users take it every frame (a nail is gone the frame it lands)
+    bool standing{false};    // a flame that has never moved (a brazier, a torch on its wall): what it burns burnt long
+                             // before you saw it, so its burns are not heard (vr_burnfx.hpp)
 };
 
 // The kind of a model by its file's name (the part after the last '/': id's, MG1's owned/mg1/progs/..., AD's);

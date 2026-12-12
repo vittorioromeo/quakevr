@@ -39,6 +39,7 @@
 #include "vr_savefx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_hotsources.hpp"
 
 namespace qvr::grass::burnmap
@@ -311,6 +312,44 @@ void refreshSlot(const int sx, const int sy, const bool force)
     return vr_grass.value != 0.f && cl.worldmodel && burns.chunkTest;
 }
 
+// What a disc burnt: how much (cells' worth: a cell burnt half more is half) and its middle (burnfx: the fire heard).
+struct Caught
+{
+    float     cells{0.f};
+    glm::vec2 sum{0.f};
+    bool      any{false};
+};
+[[nodiscard]] Caught burnDisc(const glm::vec2& centre, float radius, float strength, bool fixed);
+
+// The burn told to the fire's sound and smoke (vr_burnfx.cpp), on the floor at `z`.
+void tell(const Caught& c, const float z)
+{
+    if (c.cells > 0.f)
+    {
+        burnfx::lit(glm::vec3{c.sum / c.cells, z + 3.f}, c.cells);
+    }
+}
+
+// A flame's circle on the floor under it (flame); `heard`: its burn told.
+[[nodiscard]] bool flameAt(const glm::vec3& bottom, const float radius, const bool heard)
+{
+    if (!wanted() || radius < 1.f || underLiquid(bottom))
+    {
+        return false;
+    }
+    float floorZ = 0.f;
+    if (!floorUnder(bottom, FLAME_REACH, floorZ))
+    {
+        return false;
+    }
+    const Caught c = burnDisc(glm::vec2{bottom.x, bottom.y}, radius, 1.f, false);
+    if (heard)
+    {
+        tell(c, floorZ);
+    }
+    return c.any;
+}
+
 // The hot things seen (vr_hotsources.cpp, the one query: flames, the flamethrower's, a taken torch alight, flares, lava
 // nails): each burns the floor under it when it is on it (a torch on a wall, a brazier's flame or a fireball in the
 // air: nothing). Those still every FLAME_TICK of cl.time (`tick`); those in flight every frame (a lava nail is on the
@@ -328,7 +367,8 @@ int burnHot(const za::Span<const hot::Source> hots, const bool tick)
         }
         const float rad = r * za::clamp(s.size / 8.f, 0.5f, 3.f) * s.grow;
         // (from its foot; a foot in the floor (a sprite's half under it, a flare lying there): from its middle)
-        if (flame(glm::vec3{s.at.x, s.at.y, s.bottom}, rad) || (s.at.z > s.bottom + 1.f && flame(s.at, rad)))
+        if (flameAt(glm::vec3{s.at.x, s.at.y, s.bottom}, rad, !s.standing) ||
+            (s.at.z > s.bottom + 1.f && flameAt(s.at, rad, !s.standing)))
         {
             ++burns.stats.flames;
             ++n;
@@ -466,17 +506,20 @@ void setChunkTest(const ChunkTest test)
     burns.chunkTest = test;
 }
 
-bool disc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+namespace
 {
+
+Caught burnDisc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+{
+    Caught caught;
     if (!burns.chunkTest || radius <= 0.f || strength <= 0.f)
     {
-        return false;
+        return caught;
     }
-    bool      burnt = false;
-    const int c0x   = static_cast<int>(za::floor((centre.x - radius) / CHUNK));
-    const int c1x   = static_cast<int>(za::floor((centre.x + radius) / CHUNK));
-    const int c0y   = static_cast<int>(za::floor((centre.y - radius) / CHUNK));
-    const int c1y   = static_cast<int>(za::floor((centre.y + radius) / CHUNK));
+    const int c0x = static_cast<int>(za::floor((centre.x - radius) / CHUNK));
+    const int c1x = static_cast<int>(za::floor((centre.x + radius) / CHUNK));
+    const int c0y = static_cast<int>(za::floor((centre.y - radius) / CHUNK));
+    const int c1y = static_cast<int>(za::floor((centre.y + radius) / CHUNK));
     for (int cy = c0y; cy <= c1y; ++cy)
     {
         for (int cx = c0x; cx <= c1x; ++cx)
@@ -518,16 +561,26 @@ bool disc(const glm::vec2& centre, const float radius, const float strength, con
                     za::U8&         cell = fixed ? chunk->fixed[i] : chunk->dyn[i];
                     if (b > cell)
                     {
+                        const float more = static_cast<float>(b - cell) * (1.f / 255.f);
+                        caught.cells += more;
+                        caught.sum += mid * more;
                         cell            = b;
                         chunk->hasFixed = chunk->hasFixed || fixed;
-                        burnt           = true;
+                        caught.any      = true;
                         markDirty(keyOf(cx, cy));
                     }
                 }
             }
         }
     }
-    return burnt;
+    return caught;
+}
+
+} // namespace
+
+bool disc(const glm::vec2& centre, const float radius, const float strength, const bool fixed)
+{
+    return burnDisc(centre, radius, strength, fixed).any;
 }
 
 bool blast(const glm::vec3& pos, const float scale)
@@ -550,23 +603,15 @@ bool blast(const glm::vec3& pos, const float scale)
         return false;
     }
     // (disc's own answer, not the dirty list's growth: a chunk already dirty this frame burnt more too; gemrev low)
-    const bool burnt = disc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
-    burns.stats.blasts += burnt ? 1u : 0u;
-    return burnt;
+    const Caught c = burnDisc(glm::vec2{pos.x, pos.y}, rr, 1.f, false);
+    tell(c, floorZ);
+    burns.stats.blasts += c.any ? 1u : 0u;
+    return c.any;
 }
 
 bool flame(const glm::vec3& bottom, const float radius)
 {
-    if (!wanted() || radius < 1.f || underLiquid(bottom))
-    {
-        return false;
-    }
-    float floorZ = 0.f;
-    if (!floorUnder(bottom, FLAME_REACH, floorZ))
-    {
-        return false;
-    }
-    return disc(glm::vec2{bottom.x, bottom.y}, radius, 1.f, false);
+    return flameAt(bottom, radius, true);
 }
 
 void frame(const glm::vec3& view, const double now)

@@ -57,6 +57,7 @@
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
+#include "vr_burnfx.hpp"
 
 #include <stddef.h>
 
@@ -66,6 +67,7 @@ namespace
 {
 
 constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
+constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
 constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
@@ -2283,13 +2285,20 @@ void tearsAndBurns(const glm::vec3& view)
             {
                 continue;
             }
-            const glm::vec3 p     = s.moving ? s.at : glm::vec3{s.at.x, s.at.y, s.bottom + 8.f};
-            const float     reach = s.moving ? s.size + 4.f : r * s.grow;
+            const float reach = s.moving ? s.size + 4.f : r * s.grow;
             for (Web& w : st.webs)
             {
+                // (the flame's nearest point to it, foot to tip)
+                const glm::vec3 p = s.moving
+                                        ? s.at
+                                        : glm::vec3{s.at.x, s.at.y, za::clamp(w.centre.z, s.bottom, za::max(s.bottom, s.top))};
                 if (w.burnT < 0.f && !w.carved && glm::length(w.centre - p) < reach + w.radius * 0.5f)
                 {
                     burn(w, p);
+                    if (!s.standing)
+                    {
+                        burnfx::lit(w.burnAt, w.radius * WEB_FIRE);
+                    }
                     if (cl.time - st.builtTime < 3.0)
                     {
                         w.gone = true; // (by a flame from the start, a torch's: never there, no glow)
@@ -3549,7 +3558,11 @@ void hit(const glm::vec3& pos, const float radius, const bool burnIt)
         }
         if (burnIt)
         {
-            burn(w, pos);
+            if (w.burnT < 0.f && !w.gone && !w.carved)
+            {
+                burn(w, pos);
+                burnfx::lit(w.burnAt, w.radius * WEB_FIRE);
+            }
         }
         else if (vr_amb_webs_tear.value != 0.f)
         {
@@ -3863,6 +3876,33 @@ void websNear(const glm::vec3& p, const float r, int& all, int& shown, glm::vec3
         all++;
         shown += w.carved ? 0 : 1;
     }
+}
+
+bool pickWeb(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& centre)
+{
+    float best = 1e30f;
+    for (const Web& w : st.webs)
+    {
+        const float d = glm::distance(w.centre, from);
+        if (d < best && !damaged(w) && !w.carved && ok(w.centre))
+        {
+            best   = d;
+            centre = w.centre;
+        }
+    }
+    return best < 1e30f;
+}
+
+bool webBurns(const glm::vec3& centre)
+{
+    for (const Web& w : st.webs)
+    {
+        if (glm::distance(w.centre, centre) < 0.01f)
+        {
+            return w.burnT >= 0.f;
+        }
+    }
+    return false;
 }
 
 za::U64 damageHash()
