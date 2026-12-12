@@ -6746,7 +6746,10 @@ related textures shown together and changed as a family; an ImGui window like th
   Now the tint above; a look never seen loads vrstart with 144 ms of light grid on the Quest. The reach test checks the
   tint, the reset to exactly 1 and the unchanged key (slime and teleporters on e1m1).
 - The glow's tint came after those runs and after the image compare; only e1m1's second Quest run has it (a40bd3cb6b).
-- Open: worldrelight_test gave 18/1 once and 19/0 six times on the final merge; the failed check's name was not kept.
-  In the targeted batch (before the last merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
+- worldrelight_test gave 18/1 once in 7 runs (2719af1073 merged; the failed check's name was not kept). With next
+  bfe050b4ee merged, interleaved: the branch 12 x 21/0, clean next 12 x 21/0, every light and piece hash the same in all
+  24. Only the relight's frame times vary: up to 2 frames over 0.5 ms in both builds, and the check fails at 3. So
+  likely a busy machine, not proven.
+- In the targeted batch (before that merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
   agrunt 71 failed (the known one).
 - Not this branch's: `vr_model_light_grid_test` fails "walls block it" on e1m5 and e2m1, on next too, same numbers.
