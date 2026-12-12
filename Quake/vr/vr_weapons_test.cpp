@@ -10,15 +10,19 @@
 //                  stand-in's own name: the console, the config, the promote tools; the menus' rows, built for the
 //                  slot; a whole hotspot; the page's reset): the edit reads back on that weapon, it wrote one value,
 //                  and no weapon outside its family (the looks of one mesh) changed. Every setting is put back.
+//   vr_wofs_test spot <n>  where the held weapon's hotspot n is drawn (Misc/quakevr/weaponpose_test.sh: the posing
+//                  mode end to end with the mock's hands).
 #include "vr_weapons.hpp"
 
 #include "cmd.h"
 #include "console.h"
 #include "gl_model.h"
 #include "vr_gunvariants.hpp"
+#include "vr_hands.hpp"
 #include "vr_menu_internal.hpp"
 #include "vr_posing.hpp"
 #include "vr_testkit.hpp"
+#include "vr_view.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -339,6 +343,24 @@ void check_f()
 
 void test_f()
 {
+    // vr_wofs_test spot <1..4> (weaponpose_test.sh): the main hand's weapon's hotspot as drawn, from that hand (world
+    // units; the same controller pose gives the same numbers: before and after a weapon switch or a restart).
+    if (Cmd_Argc() >= 3 && !ZA_STRCMP(Cmd_Argv(1), "spot"))
+    {
+        const int                 index = atoi(Cmd_Argv(2)) - 1;
+        const int                 slot  = heldSlot(HAND_MAIN);
+        const view::WeaponHotspot h     = view::weaponHotspot(HAND_MAIN, index);
+        const glm::vec3           d     = h.pos - hands::current().pos[HAND_MAIN];
+        Con_Printf("wofs_spot: slot %d (%s) hotspot %d type %d at %.3f %.3f %.3f from the hand\n",
+                   slot,
+                   slot >= 0 ? cvar(slot, Key::ID)->string : "none",
+                   index + 1,
+                   h.type,
+                   d.x,
+                   d.y,
+                   d.z);
+        return;
+    }
     Run run;
     for (const cvar_t& var : standIns())
     {
