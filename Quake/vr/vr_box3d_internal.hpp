@@ -400,6 +400,9 @@ struct RagdollBodies
     // When it was last thrown (a hand let go of it, a two-hand throw, ragdollfling; -1 never): the ragdoll triggers'
     // Thrown Body watches it strike living monsters for vr_kdtrig_thrown_window s after (callBodyHits).
     double thrownAt{-1.0};
+    // When a hand's hold last slipped off it (syncRagdollGrabs, a hold that `slips`; -1 never): a limb grab's release
+    // within slipRecent of it is a slip's (ragdollLimbRelease).
+    double slipAt{-1.0};
     // Its middle's fastest (units/s) since then: a strike counts at thrownKeep of it at least (callBodyHits; the floor
     // or a limb catching on the way slows it before it meets the monster).
     float thrownPeak{0.f};
@@ -974,6 +977,10 @@ struct World
         float force{-1.f};
         float hertz{0.f};
         float stuck{0.f};
+        // A hold that slips (foelimbs s1; ragdollHoldSoft's, not a pack's): let go of once the drawn hand is
+        // vr_foegrab_slip off the limb's held point for vr_foegrab_slip_time, at once at vr_foegrab_slip_far (farSince
+        // its clock; `stuck` is not read then).
+        bool slips{false};
         // Taken by its worn backpack (vr_box3d_wornpack.cpp): the hold's point on the pack's part (its body's, metres).
         bool   onPack{false};
         b3Vec3 packGrip{0.f, 0.f, 0.f};
