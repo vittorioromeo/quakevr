@@ -18,7 +18,7 @@ def say(ok, what):
     print("%s: %s %s" % (label, "PASS" if ok else "FAIL", what))
 
 
-need = 2 if sys.argv[4:5] == ["--floor"] else 4
+need = 2 if sys.argv[4:5] in (["--floor"], ["--same"]) else 4
 if len(shots) < need:
     say(False, "%d screenshots taken (found %d in %s)" % (need, len(shots), shots_dir))
     sys.exit(0)
@@ -106,6 +106,19 @@ if len(sys.argv) > 4 and sys.argv[4] == "--pairs":
         img = np.asarray(Image.open(p).convert("RGB")).astype(np.float32)
         half = img.shape[1] // 2
         judge_shape(os.path.basename(p), img[:, :half], img[:, half : 2 * half])
+    sys.exit(0)
+
+if len(sys.argv) > 8 and sys.argv[4] == "--same":
+    # darksquare: an untouched part of a wall beside a carve (--same x0 y0 x1 y1, shares of the frame), the last two shots
+    # under r_lightmap 1 from one place: as light as before the carve.
+    x0, y0, x1, y1 = (float(v) for v in sys.argv[5:9])
+    a, b = (left_eye(p) @ np.array([0.299, 0.587, 0.114], dtype=np.float32) for p in shots[-2:])
+    h, w = a.shape
+    box = (slice(int(h * y0), int(h * y1)), slice(int(w * x0), int(w * x1)))
+    ma, mb = float(a[box].mean()), float(b[box].mean())
+    ratio = mb / max(ma, 1.0)
+    say(0.95 <= ratio <= 1.05, "r_lightmap 1: the untouched wall beside the hole as light as it was (%.1f, after %.1f: x%.2f)"
+        % (ma, mb, ratio))
     sys.exit(0)
 
 if len(sys.argv) > 4 and sys.argv[4] == "--floor":

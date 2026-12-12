@@ -79,7 +79,8 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
   - When the atlas is full, everything is halved and repacked, as in DarkPlaces.
 - **Map lights' shadows of moving things** (`vr_shadow_maplights`, 2). The light entities near you (reaching near
   your eye, in your PVS, brightest there first, with hysteresis) each keep a slot with two depth maps:
-  - the **world's** depth, drawn once into `staticAtlas` and cached;
+  - the **world's** depth, drawn once into `staticAtlas` and cached (a carved world's pieces in it, drawn again after a
+    carve near the light: ROUND28 "darksquare");
   - the **moving things'** depth (monsters, items, and you: `vr_shadow_self`), drawn each frame, and only when
     something is near.
 

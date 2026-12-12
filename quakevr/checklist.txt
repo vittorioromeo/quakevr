@@ -31,6 +31,7 @@ Flat-screen or VR: in multiplayer or splitscreen, another player's drill bit spi
 Flat-screen or VR: Load your quicksave from 12-12 15:50 (vrstart, the big drilled hole): the thin yellowish sliver and the other bits that hung in the middle of the hole are gone as soon as it loads. {tags:flatscreen,vr,weapons} {test:vrstart}
 Flat-screen or VR: With the drill, dig a wide, ragged hole in a floor or a wall, from all sides: no small pieces stay hanging in the air. Ledges, planks and the bridge's boards still stay up. {tags:flatscreen,vr,weapons} {test:vrstart}
 Flat-screen or VR: Cut some grass (or shoot low through it) and then blow up the ground there: the cut blades fall into the new hole and lie on its floor, also the ones that were already lying on the grass. {tags:flatscreen,vr,weapons} {test:vrstart}
+Flat-screen or VR: Blast the steel container (and other walls) in the destruction yard: the wall beside the hole keeps the light it had, with no dark rectangle and no paler square round the hole. {tags:vr,flatscreen} {test:highlight_destruction}
 
 # Session: Flat-screen
 
