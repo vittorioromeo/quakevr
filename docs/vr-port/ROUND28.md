@@ -5660,3 +5660,52 @@ traces: `review/mixstall/`.
   app's log rotation differs. prox_close at each session's start, automation_disable at each end, the lock released,
   asleep in Home, the boundary untouched. Parked: `/data/local/tmp/mixstall_parked2`; PC: `F:/QVR-Work/mixstall`
   (P.apk, R.apk, backup2, data_backup2).
+
+## drillfeel: flat play's arms within their reach with the drill; its bit a real spiral (branch agent/drillfeel, 2026-12-12)
+
+His notes of 2026-12-12: the flat one (start_15-52-48: the arms stretch too much with the drill, "sometimes even so much
+that the hand is detached from the wrist") and the VR one (vrstart_15-54-33: the bit "looks like a bunch of stacked
+circles", he wants it to look "like it's spinning and drilling like an actual spiral drill bit").
+
+### The arms
+
+- **Measured** (`vr_drill_test arms`, `drill_test.sh arms`: the view swept 80 up to 80 down idle and boring, stood and
+  crouched; three walls bored, walked into; swept in the hole; strafed). Before: the off arm at x1.5 of its bones (the
+  most the solver stretches it) with the hand 3.7-7.4 units off the wrist on up to 190 of 200 frames; the main arm x1.27.
+- **Where it came from.** (1) drillflat's push slid the drill along its line to the crosshair's point by up to
+  vr_drill_flat_push, limited by the main arm only: the off hand on the bar, 29 model units ahead, was never asked.
+  (2) `flatplay::bodyRide` lowered the body by the terrain camera's drop, which the body's own pose had already taken: over
+  uneven ground or stood in a drilled hole the body sank up to 12.7 units under its hands, any gun's.
+- **The gun gives way** (vr_flatsight.cpp `DrillArms`, `drillHold`). Where the drill would be pushed to is taken to the
+  nearest place both arms reach (each a ball round its shoulder, `vr_drill_flat_arm` 1.46 of the bones' length: x1.22 drawn
+  at the most, as the other two-handed guns, 1.18-1.27), so the drill slides across rather than stop short;
+  `drillAimLast` then puts its line back on the crosshair's point. While it bores, the shoulders turn `vr_drill_flat_lean`
+  (30 degrees) further, the bar's arm forward, as a man leans into a drill: it gives back most of the reach the arms lost.
+  The turn fades from 25 to 60 degrees of looking down (the shoulder's gear came into the view).
+- **After:** no hand off its wrist in any frame, main arm x1.00, off arm x1.00-1.22, the bar's hand never lost; the
+  crosshair's point 0.1-0.4 units off the bit's line at walls (before 0.09-0.38); the bit's point reaches 43 units from the
+  eye looking level (47.7 before, on arms half as long again), the floor at his feet still bored. VR's poses are not touched.
+
+### The bit
+
+- **The model** (models_src/drill/build_drill.py): the five steps and the pilot are gone; a cone with two flutes cut into
+  it, winding right-handed to the point, the slant the same all along (so tighter as it narrows), the lands' cutting edges
+  ground bright, the flutes dark; smooth shaded along the spiral. 896 triangles (the old bit 666). Its point, its length,
+  its widest radius and everything behind the sleeve are where they were: reach, aim, sparks and the heat's glow the same.
+  `drill_measure.py --check` holds vr_drill.cpp's radius table to the new shape.
+- **It never turned in flat play:** the pull cord's hint (the T-handle dangling till a first pull) draws the gun in its
+  "pulled" frame, which came before the spin's; flat play starts the drill by its key, so the hint never ended. Now
+  the hint stops while the motor runs (the chainsaw's too: nothing to pull).
+- **The turning** (new vr_drillspin.cpp): an angle of its own, turned by the time passed, drawn as the two of 24 poses
+  (15 degrees apart, a whole turn) it lies between, blended; before, one of 12 poses was shown as it was, which popped
+  from frame to frame. `vr_drill_spin_rate` 1440 degrees a second (20 a frame at 72 Hz, 12 at 120; never over 60 in one, so its
+  lands, 180 apart, can't seem to stand or turn back); up and down with the motor's sound
+  (`vr_drillsnd_spinup`, `_spindown`), then a slow last part-turn to rest; half as fast against a hard push
+  (`vr_drill_spin_load`, the sound's load). Clockwise seen from behind: a right-handed spiral bites that way.
+- **Others' drills** turn the same here, from their weapons' flags (mpavatar; `VR_AliasPoseOverride` asks their copies
+  too); a splitscreen seat's drill turns once a frame however many seats see it. A lying drill shows the spiral, still.
+- **vr_drill_spin_fps is gone** (a tunable; the two above take its place).
+- **Tests:** `vr_drill_test spin` (its speed, the blend, the load's slowing, its rest) in drill_test.sh's vr, flat and
+  save; `remote` asks for another player's bit turning (mp_drill). drill_test.sh's flat bore was moved 8 degrees to the
+  right: the wall it found ends 2 units left of the bit, and the lean now swings the bit over that edge.
+- **Pictures:** review/drillfeel/ (arms_before_after.png, bit_before_after.png, bit_in_game.png).
