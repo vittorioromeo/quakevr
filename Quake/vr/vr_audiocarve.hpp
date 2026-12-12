@@ -43,10 +43,6 @@ public:
     // triangles, 6 ms on a PC, 9-20 ms on a Quest 3 in every first rocket or grenade). Not called (carving turned on
     // later, a saved game's boxes): the first carve's frame copies, as before.
     void prepare(const qmodel_t* world);
-    // The carved cells in the base's mesh (every change makes all of it again: more of the pool's time, a mesh less
-    // for each ray to test). vr_geomodaudio_test's A/B: off in the game.
-    bool oneMesh{false};
-
     struct Stats
     {
         int    cells{0};       // the grid's
@@ -85,11 +81,10 @@ private:
         za::Vector<glm::vec3>  piecePoints;
         za::Vector<PiecePoly>  piecePolys;
         float                  upm{1.f};
-        bool                   oneMesh{false};
     };
 
     static void make(void* user, za::Vector<Simulation::Part>& out);
-    // The base's regions: a cell's, their count, a region's part's key (the cells' are 1 + the cell's number).
+    // Base regions have negative keys. All carved cells share cellsKey.
     [[nodiscard]] int regionDim(int k) const
     {
         return (dims[k] + regionCells - 1) / regionCells;

@@ -47,6 +47,7 @@ VR: Brush a hand quickly through the blades, then walk through them: soft rustle
 Flat-screen or VR: Debug > Grass > "Grass: Print Bend Under Feet" prints in the console where the bend map is and why the blade under you bends or not. {tags:vr,flatscreen} {test:vrstart}
 Flat-screen or VR: With a second player (splitscreen or online) standing on grass: the blades under his feet lie flat in your view, and rise when he steps off (another player never crushed the grass). {tags:splitscreen,multiplayer} {test:vrstart}
 Flat-screen or VR: Debug > Grass > "Grass: Bodies Test" spawns a grunt and a crate on the grass, throws the crate, kills and gibs grunts, and prints that each one bends the grass under it. {tags:vr,flatscreen,enemies} {test:vrstart}
+Flat-screen or VR: join a friend's game with Destructible World on: in Advanced Settings > World, Explosion Strength and Materials show the host's values, dimmed; your own come back when you leave. Rubble stays yours to turn off. {tags:multiplayer} {test:e1m1}
 
 # Session: Flat-screen
 

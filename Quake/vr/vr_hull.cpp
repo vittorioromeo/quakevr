@@ -1776,10 +1776,11 @@ struct Carved
     Brushes               pieces;     // the carved brushes' pieces: their planes and brushes (emitBrush's)
     za::Vector<int>       pieceFirst; // [world brush]: its first piece in pieces.brushes; -1: not carved
     za::Vector<int>       pieceCount; // ... and how many (0: wholly inside the boxes)
-    za::Vector<glm::vec3> boxes;      // lo, hi pairs
+    za::Vector<glm::vec3> boxes;      // lo, hi pairs, near ones together (placeBoxes)
+    za::Vector<glm::vec3> blocks;     // lo, hi round each boxBlock of them in turn (carvedReach)
     auto                  members()
     {
-        return qvr::mem::list(clipnodes, firstBrush, numBrushes, worldCount, contents, pieces, pieceFirst, pieceCount, boxes);
+        return qvr::mem::list(clipnodes, firstBrush, numBrushes, worldCount, contents, pieces, pieceFirst, pieceCount, boxes, blocks);
     }
 };
 } // namespace detail
@@ -2336,6 +2337,57 @@ void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& bo
     });
 }
 
+// The carved boxes for carvedReach: in the order of a curve through the map's cells, so that those near each other are
+// in one block, and each block's bounds (a map holds up to geomod::maxBoxes, and every world trace asks).
+constexpr za::SizeT boxBlock = 16;
+
+[[nodiscard]] za::U32 curveKey(const glm::dvec3& p)
+{
+    za::U32 key = 0;
+    for (int a = 0; a < 3; ++a)
+    {
+        const za::U32 c = static_cast<za::U32>(za::clamp((p[a] + 32768.0) / 64.0, 0.0, 1023.0));
+        for (int bit = 0; bit < 10; ++bit)
+        {
+            key |= ((c >> bit) & 1u) << (bit * 3 + a);
+        }
+    }
+    return key;
+}
+
+void placeBoxes(const za::Vector<glm::dvec3>& boxes)
+{
+    struct Placed
+    {
+        za::U32   key;
+        za::SizeT at;
+    };
+    za::Vector<Placed> order;
+    order.reserve(boxes.size() / 2);
+    for (za::SizeT k = 0; k + 1 < boxes.size(); k += 2)
+    {
+        order.pushBack(Placed{curveKey((boxes[k] + boxes[k + 1]) * 0.5), k});
+    }
+    za::quickSort(order.begin(), order.end(), [](const Placed& x, const Placed& y) { return x.key < y.key; });
+    carved.boxes.clear();
+    carved.blocks.clear();
+    for (za::SizeT i = 0; i < order.size(); ++i)
+    {
+        const glm::vec3 lo{boxes[order[i].at]}, hi{boxes[order[i].at + 1]};
+        carved.boxes.pushBack(lo);
+        carved.boxes.pushBack(hi);
+        if (i % boxBlock == 0)
+        {
+            carved.blocks.pushBack(lo);
+            carved.blocks.pushBack(hi);
+            continue;
+        }
+        glm::vec3* b = &carved.blocks[carved.blocks.size() - 2];
+        b[0]         = glm::min(b[0], lo);
+        b[1]         = glm::max(b[1], hi);
+    }
+}
+
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes)
 {
     brushlight::sync(); // (the brush light's bake on the pool traces the carved world: stopped before it changes)
@@ -2346,13 +2398,10 @@ void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& box
     if (!b)
     {
         carved.boxes.clear(); // (nothing carved: a remote client's next map, its brushes not made yet)
+        carved.blocks.clear();
         return;
     }
-    carved.boxes.clear();
-    for (const glm::dvec3& v : boxes)
-    {
-        carved.boxes.pushBack(glm::vec3{v});
-    }
+    placeBoxes(boxes);
     CarvedPieces  here;
     CarvedPieces* made = &nextCarve.made; // (made on the pool: postCarved)
     if (!posted || nextCarve.brushes != brushes || nextCarve.boxes != boxes || made->first.size() != carved.numBrushes)
@@ -2474,13 +2523,21 @@ bool carvedReach(const glm::vec3& lo, const glm::vec3& hi)
     {
         return false;
     }
-    for (za::SizeT k = 0; k + 1 < carved.boxes.size(); k += 2)
+    const auto meets = [&lo, &hi](const glm::vec3* b)
+    { return lo.x <= b[1].x && lo.y <= b[1].y && lo.z <= b[1].z && hi.x >= b[0].x && hi.y >= b[0].y && hi.z >= b[0].z; };
+    for (za::SizeT k = 0; k + 1 < carved.blocks.size(); k += 2)
     {
-        const glm::vec3& blo = carved.boxes[k];
-        const glm::vec3& bhi = carved.boxes[k + 1];
-        if (lo.x <= bhi.x && lo.y <= bhi.y && lo.z <= bhi.z && hi.x >= blo.x && hi.y >= blo.y && hi.z >= blo.z)
+        if (!meets(&carved.blocks[k]))
         {
-            return true;
+            continue;
+        }
+        const za::SizeT end = za::min((k + 2) * boxBlock, carved.boxes.size());
+        for (za::SizeT i = k * boxBlock; i + 1 < end; i += 2)
+        {
+            if (meets(&carved.boxes[i]))
+            {
+                return true;
+            }
         }
     }
     return false;
