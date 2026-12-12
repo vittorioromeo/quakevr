@@ -4697,3 +4697,9 @@ ground makes the FPS drop massively ... from over 250 to below 100. Only seems t
      yet: a memo of a search's lines would take 2 of 3 of a free hand's 155 too);
   3. a line's cost near a carve: the crater's group (0.60 us: the parts tree's leaves, each part's planes its own
      allocation) and the carved world's sweep (0.33 against 0.15).
+- **Suites** (crouchfps): crouchfps 5/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0,
+  flat_feet 16/0, drill 35/0, reload_magcollide 11/0, relcheck passed. Failing the same way on origin/next 3ac0833445
+  (the same lines and numbers, run the same way in this tree): flatwall 16/1 (tilted, the shots through the
+  crosshair's point), flatads 12/1 (fov: his look kept), flatplay 29/2 (hands locked to the view; presses while a
+  punch runs), flatslide's flatslidelean 30/3 (flatmantle's gear on the hips and elbows on the ledge), flatreload
+  52/2 (the sums before and after a switch).
