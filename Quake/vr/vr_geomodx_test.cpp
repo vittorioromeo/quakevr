@@ -575,6 +575,14 @@ bool perfCheck(testkit::Tally& t)
                st.holeFrames,
                st.lastHoleFrames,
                st.redone);
+    // (questr29: the same on the wall clock, and the holes' means -- the commit's frame is drawn with the hole)
+    Con_Printf("geomodx: perf %s -- hole after %.1f ms at most (the last %.1f); %d holes, mean %.1f frames %.1f ms\n",
+               label,
+               st.holeMs,
+               st.lastHoleMs,
+               st.holes,
+               st.holes ? static_cast<double>(st.holeFramesSum) / st.holes : 0.0,
+               st.holes ? st.holeMsSum / st.holes : 0.0);
     // geomodquest3: every frame since the blasts (not only those with carve work): the worst frame period (the
     // headset's: a GPU-bound frame's wait in it) and how many took over two 72 Hz budgets (27.8 ms)
     {
