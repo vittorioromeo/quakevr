@@ -4699,8 +4699,13 @@ make the torch fall"; a pedestal destroyed "leaves the flame floating in midair"
 - **Runs (2026-12-12, mock):** carvesupport 6/0 (find 3/0, torch 6/0, flame 6/0, loaded 7/0); geomodsave 37/0; drill
   35/0; mapflameburn 16/0; mp_geomod, mp_drill 12/0, mp_geomodlights 12/0 (mp_suite: passed); relcheck passed.
   lightfixtures 10/1 once (`lightfixtures_check`, the one with the 0.5 ms a frame limit), 11/0 the run after.
-  **worldrelight 17/1, 17/1, 18/0, 18/0** on the same build: the failing check each time "the same pieces as the
-  sweep without" (the net hash of the sweep with the light's steps late against the sweep without: 505 and 492 pieces
-  in the two failing runs). Not settled whether this branch's: origin/next was not built beside it, and the try with
-  the module made inert did not build (so its two runs were the real build's: the two passes above). Open.
+- **worldrelight's "the same pieces as the sweep without" failed 2 runs of 4 with this branch** (origin/next: 6 of 6
+  clean), and it was the test's walls, not the carve: on a map with fewer than 34 walls (vrstart) `vr_geomodx_test`
+  finds its walls again at every step of a sweep (`findSpots`), looking from every live entity named `light*`,
+  `item_*`, `weapon_*` where it is that frame. The sweep bores the wall behind two wall torches; a torch now falls,
+  and a find some frames later looked from wherever it had fallen to: other walls (24 boxes and 647 pieces without the
+  late steps, 19 boxes and 492-503 with, against origin/next's 17 and 487, hash 521c2024), by how many frames a crater
+  took. Shown by switching the module's parts off one at a time: only the server's pass (the torch) moved the hash.
+  Fixed in the test: `findSpots` keeps the places it looks from as they were at the map's first find (`spotsFrom`).
+  Now 17 boxes, 487 pieces, 521c2024 with and without the late steps, as origin/next, the two torches fallen.
 - vr_flatsight.cpp gained its missing `Zancle/Math/Cos.hpp` (it compiled only by its unity group's order).

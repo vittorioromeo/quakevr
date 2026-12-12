@@ -84,12 +84,13 @@ struct Spot
 };
 
 // The test's own (kept across a map's load: det2 and the later phases read find's).
-za::Vector<Spot>   spots;                               // seat-shared: the self-test's (the server's walls)
-char               spotsMap[64]{};                      // seat-shared: ... the map they are on (another's: found again)
-unsigned long long detHash      = 0;                    // seat-shared: the self-test's
-int                detCount     = 0;                    // seat-shared: the self-test's
-int                thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
-glm::dvec3         nadeAt{0.0};                         // seat-shared: the self-test's
+za::Vector<Spot>       spots;            // seat-shared: the self-test's (the server's walls)
+char                   spotsMap[64]{};   // seat-shared: ... the map they are on (another's: found again)
+za::Vector<glm::dvec3> spotsFrom;        // seat-shared: ... the places they are looked for from (findSpots)
+unsigned long long     detHash      = 0; // seat-shared: the self-test's
+int                    detCount     = 0; // seat-shared: the self-test's
+int                    thrownBefore = 0, brushesBefore = 0; // seat-shared: the self-test's
+glm::dvec3             nadeAt{0.0};                         // seat-shared: the self-test's
 
 // geomodsave: the craters carved over their frames on a fresh map (savegold): one blast's [0], three's [1].
 struct SaveGold
@@ -117,34 +118,42 @@ constexpr int saveSpot  = 1; // the save phases' first wall (more: the next ones
 
 void findSpots(edict_t* player)
 {
+    const bool sameMap = !strcmp(spotsMap, sv.name);
     spots.clear();
     q_strlcpy(spotsMap, sv.name, sizeof(spotsMap));
-    za::Vector<glm::dvec3> from;
-    // (first where the player starts, not where he stands: a worn headset's tracking moves him, and the walls must be
-    // the same on every run and machine: xplat_hash_check.py)
-    const edict_t* start = nullptr;
-    for (int i = 1; i < qcvm->num_edicts && !start; ++i)
+    // Where the walls are looked for from: the map's starts, lights and items where they were at the map's first find,
+    // kept for the later ones (attachfall: a sweep on a map with few walls finds them again at every step, and a wall
+    // torch whose wall it bored falls: looked for from where the torch is that frame, the walls, and so the pieces,
+    // came out by how many frames a crater took).
+    if (!sameMap || spotsFrom.empty())
     {
-        const edict_t* e = EDICT_NUM(i);
-        start            = !e->free && !strcmp(PR_GetString(e->v.classname), "info_player_start") ? e : nullptr;
-    }
-    const edict_t* first = start ? start : player;
-    from.pushBack(glm::dvec3{first->v.origin[0], first->v.origin[1], first->v.origin[2]});
-    for (int i = 1; i < qcvm->num_edicts; ++i)
-    {
-        edict_t* e = EDICT_NUM(i);
-        if (e->free)
+        spotsFrom.clear();
+        // (first where the player starts, not where he stands: a worn headset's tracking moves him, and the walls must
+        // be the same on every run and machine: xplat_hash_check.py)
+        const edict_t* start = nullptr;
+        for (int i = 1; i < qcvm->num_edicts && !start; ++i)
         {
-            continue;
+            const edict_t* e = EDICT_NUM(i);
+            start            = !e->free && !strcmp(PR_GetString(e->v.classname), "info_player_start") ? e : nullptr;
         }
-        const char* k = PR_GetString(e->v.classname);
-        if (!strncmp(k, "light", 5) || !strncmp(k, "item_", 5) || !strncmp(k, "weapon_", 7) ||
-            !strncmp(k, "info_player", 11))
+        const edict_t* first = start ? start : player;
+        spotsFrom.pushBack(glm::dvec3{first->v.origin[0], first->v.origin[1], first->v.origin[2]});
+        for (int i = 1; i < qcvm->num_edicts; ++i)
         {
-            from.pushBack(glm::dvec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]});
+            edict_t* e = EDICT_NUM(i);
+            if (e->free)
+            {
+                continue;
+            }
+            const char* k = PR_GetString(e->v.classname);
+            if (!strncmp(k, "light", 5) || !strncmp(k, "item_", 5) || !strncmp(k, "weapon_", 7) ||
+                !strncmp(k, "info_player", 11))
+            {
+                spotsFrom.pushBack(glm::dvec3{e->v.origin[0], e->v.origin[1], e->v.origin[2]});
+            }
         }
     }
-    for (const glm::dvec3& o : from)
+    for (const glm::dvec3& o : spotsFrom)
     {
         bool         ok = false;
         const double F  = floorUnder(o, player, ok);
