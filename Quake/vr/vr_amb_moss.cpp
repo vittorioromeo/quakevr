@@ -1657,6 +1657,15 @@ void handsStep()
     }
 }
 
+// Whether `e` is a body: the server's entities and the map's static ones. One the client made to draw a part of one
+// (your VR body's limbs and shoulder joins, a ragdoll's skin) is not: the joins' generated model has a made-up box, 128
+// units each way (as vr_grass.cpp's walkers, grassvr).
+[[nodiscard]] bool isBody(const entity_t* e)
+{
+    return (e >= cl_entities && e < cl_entities + cl.num_entities) ||
+           (e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES);
+}
+
 void gatherPushers(const glm::vec3& camPos)
 {
     pusherCands.clear();
@@ -1673,7 +1682,7 @@ void gatherPushers(const glm::vec3& camPos)
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type == mod_brush || (hasPlayer && e == &cl_entities[cl.viewentity]))
+        if (!e || !e->model || e->model->type == mod_brush || !isBody(e) || (hasPlayer && e == &cl_entities[cl.viewentity]))
         {
             continue;
         }
@@ -2434,6 +2443,33 @@ void testPlaced()
     }
     // (the pushers gathered: you at least, with moss round you)
     check(state.stats.pushers > 0, va("pushers gathered by the moss (%u)", state.stats.pushers));
+    // ... and a thing the client made to draw a part of a body is none, the same one of the map's own is
+    if (cl_numvisedicts < MAX_VISEDICTS && cl.viewentity > 0)
+    {
+        const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        entity_t        made{};
+        made.model          = cl_entities[cl.viewentity].model;
+        made.origin[0]      = eye.x + 80.f;
+        made.origin[1]      = eye.y;
+        made.origin[2]      = eye.z;
+        entity_t&      slot = cl_static_entities[MAX_STATIC_ENTITIES - 1];
+        const entity_t kept = slot;
+        slot                = made;
+        const auto with     = [&eye](entity_t* e)
+        {
+            cl_visedicts[cl_numvisedicts] = e;
+            cl_numvisedicts += e ? 1 : 0;
+            gatherPushers(eye);
+            cl_numvisedicts -= e ? 1 : 0;
+            return static_cast<int>(pusherCands.size());
+        };
+        const int none     = with(nullptr);
+        const int client   = with(&made);
+        const int ofTheMap = with(&slot);
+        slot               = kept;
+        check(made.model && client == none && ofTheMap == none + 1,
+              va("a client-made part pushes no moss (%d pushers, %d with it), a map's entity does (%d)", none, client, ofTheMap));
+    }
     // Cut: a blade across it at its middle
     const glm::vec3 root{s->rootLen};
     const float     mid     = root.z - s->rootLen.w * 0.5f;
