@@ -3713,6 +3713,62 @@ void bladeSpine(const float       height,
     return za::atan2(rows[SEGS].x, rows[SEGS].y) * 57.29578f;
 }
 
+// vr_grass_bend_info (Debug > Grass; vr_grass_test prints it when a bend check fails): where the bend map is against
+// you, and each step from its texel under `at` to the blade's angle there, so a blade that does not bend says why.
+void bendInfoLines(const char* who, const glm::vec3& at)
+{
+    const GrassUbo&      u   = state.ubo;
+    const glm::vec2      mid = (glm::vec2{u.map0.z, u.map0.w} + 0.5f) * u.map0.x;
+    const bendmap::Texel t   = bendmap::read(at, u.map1.z);
+    const BladeBend      b   = interactiveBendAt(at, 16.f);
+    const SpineShape     s   = currentShape();
+    Con_Printf(
+        "%s: bend map centre %.0f %.0f (%.0f units from %.0f %.0f %.0f; it fades %.0f..%.0f), interact %.0f, "
+        "bend %.2f, crush angle %.1f deg, most bend %.1f deg, root share %.2f, %d shapes (%u still skipped)\n",
+        who,
+        mid.x,
+        mid.y,
+        glm::length(glm::vec2{at} - mid),
+        at.x,
+        at.y,
+        at.z,
+        u.map1.x,
+        u.map1.y,
+        u.params2.y,
+        u.params2.z,
+        s.crushAngle * 57.29578f,
+        s.mostBend * 57.29578f,
+        s.rootShare,
+        state.lastSplats,
+        bendmap::stats().skipped);
+    Con_Printf(
+        "%s: its texel there: age %.3f s, push %.2f %.2f, crush %.2f, bottom %.1f (the blade's root %.1f over it), "
+        "reach %.1f -> push %.2f rad, crush %.2f, the blade %.1f deg from upright\n",
+        who,
+        t.age,
+        t.push.x,
+        t.push.y,
+        t.crush,
+        t.bottomZ,
+        at.z - t.bottomZ,
+        t.reach,
+        glm::length(b.push),
+        b.crushOn,
+        bladeAngleAt(at, 16.f));
+    bendmap::printShapesOver(who, at);
+}
+
+void bendInfo_f()
+{
+    if (cls.signon != SIGNONS || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    {
+        Con_Printf("vr_grass_bend_info: no map\n");
+        return;
+    }
+    const entity_t& pe = cl_entities[cl.viewentity];
+    bendInfoLines("vr_grass_bend_info", glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2] - 24.f});
+}
+
 // vr_grass_trace: a blade's bend angle every frame while vr_grass_walk's walker passes it (the bend's smoothness).
 constexpr float TRACE_HEIGHT = 16.f; // the traced blade's height (no lean of its own)
 // vr_grass_test: the most a frame's move may stand out from both its neighbours' (degrees: its size less twice the
@@ -5122,6 +5178,10 @@ void testPlaced()
                      map,
                      underFeet,
                      crushDegrees()));
+        if (nearBend <= 0.3f || underFeet <= crushDegrees() * TEST_FLAT_SHARE)
+        {
+            bendInfoLines("vr_grass_test: (why)", glm::vec3{feet.x, feet.y, nearRoot.z});
+        }
     }
     if (hasFar)
     {
@@ -6865,6 +6925,7 @@ void init()
     }
     state.commandsRegistered = true;
     Cmd_AddCommand("vr_grass_info", info_f);
+    Cmd_AddCommand("vr_grass_bend_info", bendInfo_f); // the bend map against you, its texel under your feet
     Cmd_AddCommand("vr_grass_carve_check", carveCheck_f);
     Cmd_AddCommand("vr_grass_grout_mask", groutMask_f); // vr_grass_grout_mask [texture]: the grout masks as text rows
     Cmd_AddCommand("vr_grass_goto", goto_f);            // vr_grass_goto [land|water]
@@ -7232,6 +7293,16 @@ bool landSpot(glm::vec3& out)
         }
     }
     return best > 0.f;
+}
+
+float bladeLean(const glm::vec3& root)
+{
+    return bladeAngleAt(root, 16.f);
+}
+
+void bendInfoAt(const char* who, const glm::vec3& at)
+{
+    bendInfoLines(who, at);
 }
 
 void addImpulse(const glm::vec3& pos, float radius, float strength)

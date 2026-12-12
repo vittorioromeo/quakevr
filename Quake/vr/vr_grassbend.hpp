@@ -89,4 +89,7 @@ void verify(int frames);
 // The texel under `p` now (as the shader reads it: its age through the decay curve with `spring`), and its raw age.
 [[nodiscard]] Texel read(const glm::vec3& p, float spring);
 
+// The last frame's shapes whose boxes cover `p`, a console line each (vr_grass_bend_info).
+void printShapesOver(const char* who, const glm::vec3& p);
+
 } // namespace qvr::grass::bendmap

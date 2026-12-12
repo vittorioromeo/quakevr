@@ -7,6 +7,9 @@
 #include "vr_grass.hpp"
 #include "vr_geom.hpp"
 #include "vr_grassbend.hpp"
+#include "vr_grasssound.hpp"
+#include "vr_portals.hpp"
+#include "vr_progs.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_render.hpp"
@@ -33,9 +36,12 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
+#include "progs.h"
+#include "server.h"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -194,6 +200,8 @@ enum class TestStep : za::U8
     High,
     GunSet,
     Gun,
+    Jump,
+    Land,
     Shot,
 };
 
@@ -213,6 +221,14 @@ struct GrassHandTest
     glm::vec3      gunFar{0.f}; // the gun's far end (from the hand) as the drag ended
     glm::vec3      gunFarStart{0.f};
     glm::vec3      gunHand{0.f}; // the main hand as gunFar was taken
+    bool           gate{false};  // `gate`: the spot in front of a teleporter, its view in the eye's frame
+    glm::vec3      gateAt{0.f};
+    int            rustles{0};    // your hands' rustles as the sweep began
+    bool           inAir{false};  // the jump: off the ground once
+    int            downFrames{0}; // frames on the ground since (cl.onground comes and goes as you leave it)
+    int            gateViews{0};  // `gate`: the most views through gates in a frame while you stood there
+    float          jumpTop{0.f};  // the feet's most height over the floor
+    float          jumpLean{0.f}; // the most lean of the blades beside where you stood, in the air
 };
 
 // seat-shared: the test's state.
@@ -282,6 +298,79 @@ void handTo(const char* hand, const glm::vec3& p)
     return glm::length(h.heldA - at) > glm::length(h.heldB - at) ? h.heldA : h.heldB;
 }
 
+// The blade drawn at `p`'s floor: its lean from upright (degrees), as the shader bends it.
+[[nodiscard]] float leanAt(const glm::vec3& p)
+{
+    return grass::bladeLean(glm::vec3{p.x, p.y, floorAt(p)});
+}
+
+// Blades beside where you stand that neither your feet nor your hands' places reach (the jump's check).
+[[nodiscard]] glm::vec3 besideAt()
+{
+    return overTurf(glm::vec3{-30.f, -10.f, 0.f});
+}
+
+// `gate`: a grassy floor in front of one of the map's teleporters (turf under you and under the hands' places), the
+// nearest such to the map's widest grassy floor.
+[[nodiscard]] bool gateSpot(glm::vec3& spot, glm::vec3& gateAt)
+{
+    glm::vec3 land{0.f};
+    if (!grass::landSpot(land))
+    {
+        return false;
+    }
+    constexpr int      MOST = 32;
+    portals::LightGate gates[MOST];
+    const entity_t&    pe = cl_entities[cl.viewentity];
+    // (the gates facing the grassy floor, then those facing where you start)
+    int n = portals::lightGates(land + glm::vec3{0.f, 0.f, 32.f}, 16384.f, gates, MOST);
+    n += portals::lightGates(glm::vec3{pe.origin[0], pe.origin[1], pe.origin[2]}, 16384.f, gates + n, MOST - n);
+    float best = 1e30f;
+    for (int g = 0; g < n; ++g)
+    {
+        const glm::vec3 fwd = glm::normalize(
+            glm::vec3{gates[g].normal.x, gates[g].normal.y, 0.f} + glm::vec3{1e-6f, 0.f, 0.f});
+        const glm::vec3 side = glm::vec3{-fwd.y, fwd.x, 0.f};
+        for (float d = 112.f; d <= 400.f; d += 32.f)
+        {
+            for (float l = -96.f; l <= 96.f; l += 48.f)
+            {
+                const glm::vec3 p = gates[g].from + fwd * d + side * l;
+                float           z = 0.f, z1 = 0.f, z2 = 0.f;
+                if (!grass::turfBelow(p + glm::vec3{0.f, 0.f, 16.f}, 160.f, z) ||
+                    !grass::turfBelow(glm::vec3{p.x, p.y + 36.f, z + 8.f}, 32.f, z1) ||
+                    !grass::turfBelow(glm::vec3{p.x - 30.f, p.y - 10.f, z + 8.f}, 32.f, z2))
+                {
+                    continue;
+                }
+                const float far = glm::length(glm::vec3{p.x, p.y, z} - land) + d;
+                if (far < best)
+                {
+                    best   = far;
+                    spot   = glm::vec3{p.x, p.y, z};
+                    gateAt = gates[g].from;
+                }
+            }
+        }
+    }
+    return best < 1e30f;
+}
+
+// You thrown straight up as a jump throws you (270 units/s: 45 units up), walking (the test's setpos left noclip on,
+// where +jump only drifts up).
+void launchPlayer()
+{
+    progs::ServerVm vm;
+    edict_t*        pl = sv.active ? progs::localPlayer() : nullptr;
+    if (!pl)
+    {
+        return;
+    }
+    pl->v.movetype    = MOVETYPE_WALK;
+    pl->v.velocity[2] = 270.f;
+    pl->v.flags       = static_cast<float>(static_cast<int>(pl->v.flags) & ~FL_ONGROUND);
+}
+
 void checkSweep()
 {
     // Along the line it went (behind it, its wake: the hand's past), the blades on either side pushed away from it.
@@ -297,6 +386,16 @@ void checkSweep()
           va("its wake: the blades it passed %.2f s ago still bent (%.2f) and springing back", w.age, glm::length(w.push)));
     check(l.crush < 0.05f && r.crush < 0.05f,
           va("a hand moving in the blades crushes nothing (%.2f)", za::max(l.crush, r.crush)));
+    // (what is drawn: the shader's read of the map there, through the frame's uniforms)
+    const float leanL = grass::bladeLean(left), leanR = grass::bladeLean(right);
+    check(leanL > 5.f && leanR > 5.f,
+          va("the blades beside its line drawn bent (%.0f and %.0f degrees from upright)", leanL, leanR));
+    if (leanL <= 5.f || leanR <= 5.f)
+    {
+        grass::bendInfoAt("vr_grass_hand_test: (why)", left);
+    }
+    const int rustled = grasssound::rustles(true) - test.rustles;
+    check(rustled >= 1, va("the hand's sweep through the blades rustled (%d)", rustled));
     const glm::vec3      far{a.x, a.y + 14.f, test.floorZ};
     const bendmap::Texel f = texelAt(far);
     check(f.age < 0.f || glm::length(f.push) < 0.05f,
@@ -325,9 +424,29 @@ void testStep()
             {
                 return;
             }
+            if (test.gate)
+            {
+                const bool found = gateSpot(test.spot, test.gateAt);
+                check(found,
+                      va("a grassy floor in front of a teleporter (%.0f %.0f %.0f, its gate at %.0f %.0f %.0f)",
+                         test.spot.x,
+                         test.spot.y,
+                         test.spot.z,
+                         test.gateAt.x,
+                         test.gateAt.y,
+                         test.gateAt.z));
+                if (!found)
+                {
+                    finish();
+                    return;
+                }
+            }
             test.floorZ = test.spot.z;
             Cbuf_AddText(va("god\nsetpos %.1f %.1f %.1f\n", test.spot.x, test.spot.y, test.spot.z + testPlayerFeet + 1.f));
-            Cbuf_AddText("vr_mock_look 45 90\nvr_grass_map_show 1\n");
+            // (looking down at the hands' places; `gate`: at the teleporter, level)
+            const glm::vec3 to = test.gateAt - test.spot;
+            Cbuf_AddText(test.gate ? va("vr_mock_look 0 %.1f\nvr_grass_map_show 1\n", za::atan2(to.y, to.x) * 57.29578f)
+                                   : "vr_mock_look 45 90\nvr_grass_map_show 1\n");
             // (the shotgun in the main hand, gripped: a VR hand holds its weapon while its grip is held)
             Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nimpulse 154\n"); // (150 + WID_SHOTGUN: given)
             test.step   = TestStep::Place;
@@ -336,6 +455,7 @@ void testStep()
         }
         case TestStep::Place:
         {
+            test.gateViews     = za::max(test.gateViews, portals::viewCount(0));
             const entity_t* pe = ready ? &cl_entities[cl.viewentity] : nullptr; // (gemrev low: checked first)
             if (!pe || glm::length(glm::vec2{pe->origin[0] - test.spot.x, pe->origin[1] - test.spot.y}) > 4.f ||
                 !cl.onground || test.frames < 16)
@@ -350,6 +470,24 @@ void testStep()
             const bool under = grass::turfBelow(test.spot + glm::vec3{0.f, 36.f, 8.f}, 32.f, z);
             check(under, va("grass under the hands' places (its floor %.1f, the spot's %.1f)", z, test.floorZ));
             test.floorZ = z;
+            if (test.gate)
+            {
+                check(test.gateViews > 0,
+                      va("a teleporter's view in the eye's frame (%d views through gates, the map's gate sides %d)",
+                         test.gateViews,
+                         portals::mapGates()));
+            }
+            const float feetLean = leanAt(test.spot);
+            const float flat     = za::clamp(vr_grass_crush.value, 0.f, 88.f);
+            check(feetLean > flat * 0.5f,
+                  va("standing on the grass: the blade under your feet drawn crushed (%.0f degrees, Flatness %.0f)",
+                     feetLean,
+                     flat));
+            if (feetLean <= flat * 0.5f)
+            {
+                grass::bendInfoAt("vr_grass_hand_test: (why)", glm::vec3{test.spot.x, test.spot.y, floorAt(test.spot)});
+            }
+            test.rustles = grasssound::rustles(true);
             Cbuf_AddText("screenshot\n"); // (before: nothing bent by the hands)
             test.step   = TestStep::Sweep;
             test.frames = 0;
@@ -458,6 +596,50 @@ void testStep()
                        test.gunFar.y,
                        test.gunFar.z);
             Cbuf_AddText("screenshot\n"); // (after: the sweep's wake, the press, the gun's drag)
+            launchPlayer();
+            test.step   = TestStep::Jump;
+            test.frames = 0;
+            return;
+        }
+        case TestStep::Jump:
+        {
+            // In the air nothing of yours is on the grass: the blades beside where you stood stay up (your body's parts
+            // are not benders: one whose model's box reached far under you crushed them as you rose, grassvr).
+            const entity_t& pe = cl_entities[cl.viewentity];
+            const float     up = pe.origin[2] - testPlayerFeet - test.spot.z;
+            test.downFrames    = cl.onground && up < 4.f ? test.downFrames + 1 : 0;
+            if (up > 4.f)
+            {
+                test.inAir    = true;
+                test.jumpTop  = za::max(test.jumpTop, up);
+                test.jumpLean = za::max(test.jumpLean, leanAt(besideAt()));
+            }
+            if ((!test.inAir || test.downFrames < 6) && test.frames < 200)
+            {
+                return;
+            }
+            check(test.inAir && test.jumpTop > 24.f, va("a jump on the grass: %.0f units up", test.jumpTop));
+            check(test.jumpLean < 20.f,
+                  va("in the air: the blades 32 units from where you stood not crushed (%.0f degrees at most)",
+                     test.jumpLean));
+            if (test.jumpLean >= 20.f)
+            {
+                grass::bendInfoAt("vr_grass_hand_test: (why)", besideAt());
+            }
+            test.step   = TestStep::Land;
+            test.frames = 0;
+            return;
+        }
+        case TestStep::Land:
+        {
+            if (test.frames < testHoldFrames)
+            {
+                return;
+            }
+            const float feetLean = leanAt(test.spot);
+            const float flat     = za::clamp(vr_grass_crush.value, 0.f, 88.f);
+            check(feetLean > flat * 0.5f,
+                  va("landed: the blade under your feet drawn crushed again (%.0f degrees)", feetLean));
             test.step   = TestStep::Shot;
             test.frames = 0;
             return;
@@ -486,6 +668,7 @@ void test_f()
     }
     test      = GrassHandTest{};
     test.map  = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m3"};
+    test.gate = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "gate"); // vr_grass_hand_test <map> gate
     test.step = TestStep::Load;
     if (vr_grass.value == 0.f)
     {

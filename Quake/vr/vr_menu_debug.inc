@@ -568,6 +568,9 @@ za::Vector<Item> pageDebugGrass()
                   "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
                   "on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes and "
                   "uploads) and blasts."),
+        command("Grass: Print Bend Under Feet", "vr_grass_bend_info")
+            .help("vr_grass_bend_info: where the grass's bend map is against you and what it holds under your feet (its "
+                  "texel's age, push and crush), then the blade's angle there: a blade that does not bend says why."),
         command("Grass: Stream Test", "vr_grass_stream_test")
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
