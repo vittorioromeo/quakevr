@@ -43,20 +43,20 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    63 // (63: carveislands: a geomod record of kind 5 replayed takes the islands the cut leaves away with it
-       // (vr_carveislands.hpp: the same record, another result); 62: carvefast6: a crater's cut and the merge of its
-       // pieces one geomod record, kind 5; 61: quickslotrm:
-       // vr_holster_mode out of vr_prefs (Quick Slots removed); 60: mpjitter: QVR_SVC_EVENTS 70, the span of a
-       // datagram's one-shot events, read from one overtaken on the way; 59: flatpressmp: the button reach for every
-       // player -- the server's detection of a joining client's hand reach in QVR_SVC_FLATPRESS 68, and each player's
-       // reach held out in his move (VrMove's pressButton / pressHand, VR_FlatPressClaims), flatpress; 58: mpsync: each
-       // player's voice in his calibration, QVR_SVC_AVATARCAL's 85 fields, "vr_avatarcal 6"; his force grab in his
-       // avatar, the gear byte's avatarGearForceGrab; his slide in STAT_QVR_MOVESTATE; 57: every player's colour and
-       // its clothes flag in every game, and the team game's colours: "vr_hue <h> <s> <l> <clothes>",
-       // QVR_SVC_PLAYERCOLOURS 67, clothhue; 56: each player's Player Effects Saturation and Lightness: "vr_hue <h> <s>
-       // <l>", QVR_SVC_PLAYERPOS2 65's records, fxhsl; 55: each player's control scheme: the "vr_scheme" client
-       // command, a scheme byte in QVR_SVC_PLAYERPOS's records, nameicons; 54: each player's body action -- the kick,
-       // stomp, leg sweep, wall kick
+    64 // (64: carvebits: the islands a geomod record's replay takes found by another rule (a hair's hold, every piece
+       // at the cut; vr_carveislands.hpp); 63: carveislands: a geomod record of kind 5 replayed takes the islands the
+       // cut leaves away with it (vr_carveislands.hpp: the same record, another result); 62: carvefast6: a crater's cut
+       // and the merge of its pieces one geomod record, kind 5; 61: quickslotrm: vr_holster_mode out of vr_prefs (Quick
+       // Slots removed); 60: mpjitter: QVR_SVC_EVENTS 70, the span of a datagram's one-shot events, read from one
+       // overtaken on the way; 59: flatpressmp: the button reach for every player -- the server's detection of a
+       // joining client's hand reach in QVR_SVC_FLATPRESS 68, and each player's reach held out in his move (VrMove's
+       // pressButton / pressHand, VR_FlatPressClaims), flatpress; 58: mpsync: each player's voice in his calibration,
+       // QVR_SVC_AVATARCAL's 85 fields, "vr_avatarcal 6"; his force grab in his avatar, the gear byte's
+       // avatarGearForceGrab; his slide in STAT_QVR_MOVESTATE; 57: every player's colour and its clothes flag in every
+       // game, and the team game's colours: "vr_hue <h> <s> <l> <clothes>", QVR_SVC_PLAYERCOLOURS 67, clothhue; 56:
+       // each player's Player Effects Saturation and Lightness: "vr_hue <h> <s> <l>", QVR_SVC_PLAYERPOS2 65's records,
+       // fxhsl; 55: each player's control scheme: the "vr_scheme" client command, a scheme byte in QVR_SVC_PLAYERPOS's
+       // records, nameicons; 54: each player's body action -- the kick, stomp, leg sweep, wall kick
        // -- in his body pose, the move's and the avatar's: flatanimsync; 53: vr_pouch_grab_button a per-player
        // preference, vr_prefs's 36 values, pouchtrigger; 52: splitmenu2, each player's Player Effects Hue: the "vr_hue"
        // client command, a hue byte in QVR_SVC_PLAYERPOS's records; 51: 51: vr_player_plates a per-player preference,

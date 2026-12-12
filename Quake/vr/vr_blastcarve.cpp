@@ -59,6 +59,8 @@ constexpr double damageToR    = 1.0 / 3.0; // a rocket's 120 damage: a 40-unit c
 constexpr double reachShare   = 0.8;       // a surface this share of the radius away is near enough to crater
 constexpr int    sphereFacets = 18;        // sphere: the drill's round hole's facets (rounder: more pieces a carve)
 constexpr int    islandChunks = 12;        // carveislands: the most debris chunks a cut's islands throw
+constexpr double roundMargin  = 16.0;      // the world pieces round a cut listed for its merge: this far
+constexpr double shellMargin  = 32.0;      // carvebits: ... and this far past there, for its islands alone
 
 // carveislands: a piece of an island a cut took away (vr_carveislands.hpp), for its debris.
 struct IslandBit
@@ -76,7 +78,6 @@ struct MergeItem
     glm::dvec3     lo{0.0}, hi{0.0};
     bool           alive{true}, changed{false};
     bool           cutPiece{false}; // carvefast6: a piece of the cut under way (no brush yet: made grown or not)
-    int            chunk{-1};       // carveislands: ... the cut's chunk it is a part of (another's too: chunkPairs)
     // carvefast: its corners and volume (shapeOf), made at its first pair with a facing plane and kept until it grows
     bool                   shaped{false};
     double                 vol{0.0};
@@ -103,12 +104,12 @@ struct MergeWork
     int                           chunks{0};
     // carveislands: what the solve reads of the world beside the list and the islands' most volume (the gather's), the
     // pieces of the islands the cut takes away (their debris) and the counts (settleSolve's)
-    carveislands::World                   world;
-    double                                islandMax{0.0};
-    za::Vector<IslandBit>                 islandBits;
-    int                                   islands{0}, islandsLeft{0};
+    za::Vector<MergeItem> beyond; // carvebits: the world pieces past the list within shellMargin (never merged)
+    carveislands::World   world;
+    double                islandMax{0.0};
+    za::Vector<IslandBit> islandBits;
+    int                   islands{0}, islandsLeft{0};
     za::Vector<carveislands::Found::Note> islandNotes; // (every island found: `developer`'s lines at the commit)
-    za::Vector<int> chunkPairs; // (mergeSolve's: the cut's chunks, two by two, with a part each in one merged piece)
 };
 
 // A crater's steps, a frame each at most (geomodperf3: the heavy parts on the job pool, the frames going on; the
@@ -497,17 +498,8 @@ void mergeSolve(MergeWork& w)
             near[j].alive    = false;
             near[i].b.faces  = c.faces;
             near[i].changed  = true;
-            near[i].cutPiece = near[i].cutPiece || near[j].cutPiece; // (carveislands: grown from one: at the hole too)
-            if (near[i].chunk >= 0 && near[j].chunk >= 0 && near[i].chunk != near[j].chunk)
-            {
-                w.chunkPairs.pushBack(near[i].chunk);
-                w.chunkPairs.pushBack(near[j].chunk);
-            }
-            else if (near[i].chunk < 0)
-            {
-                near[i].chunk = near[j].chunk;
-            }
-            near[i].shaped = false; // (grown: its corners and volume made again when next needed)
+            near[i].cutPiece = near[i].cutPiece || near[j].cutPiece;
+            near[i].shaped   = false; // (grown: its corners and volume made again when next needed)
             (void)brushes::bounds(near[i].b, near[i].lo, near[i].hi);
             ++w.fewer;
             j = i; // (the grown one tried against the others again)
@@ -594,17 +586,44 @@ int mergeApply(MergeWork& w)
 // removes the chunks and the pieces merged away and makes the cut's pieces left, the grown ones, and the cut's pieces
 // that are no world's (settleSwap, settleCommit). A remote client makes it again from the cut's record (cutMergeIn:
 // the same lists in the same order, the server's ids).
+// carvebits: the world pieces within shellMargin of the list's box that are not in it: a crumb the cut leaves at the
+// box's edge is known to hang or not by its neighbours past there. Main thread: the brushes' index picks them, and they
+// are copied, no more (their bounds are the pool's: dropIslands).
+void shellGather(MergeWork& m)
+{
+    m.beyond.clear();
+    za::Vector<int> ids;
+    cells::listIn(cells::brushIndex(), glm::vec3{m.lo - shellMargin}, glm::vec3{m.hi + shellMargin}, ids);
+    za::SizeT k = 0; // (both lists are in the registry's order)
+    for (const int id : ids)
+    {
+        while (k < m.near.size() && m.near[k].b.id < id)
+        {
+            ++k;
+        }
+        const brushes::Brush* b = k < m.near.size() && m.near[k].b.id == id ? nullptr : brushes::find(id);
+        if (b && geomod::isWorldPiece(b->group))
+        {
+            MergeItem it;
+            it.b = *b;
+            m.beyond.pushBack(ZA_MOVE(it));
+        }
+    }
+}
+
 void settleGather(const deform::Carve& s, const deform::CutWork& c, MergeWork& m)
 {
     glm::dvec3 lo{}, hi{};
     deform::shapeBounds(s, lo, hi);
-    mergeGather(lo - 16.0, hi + 16.0, m);
+    mergeGather(lo - roundMargin, hi + roundMargin, m);
+    shellGather(m);
     m.outRemove.clear();
     m.outMade.clear();
     m.outBuilt.clear();
     m.chunks = 0;
     // (carveislands: the islands the cut leaves are looked for in this list, with the boxes and the size as they are now)
-    carveislands::snapshot(lo - 16.0, hi + 16.0, m.world);
+    constexpr double out = roundMargin + shellMargin;
+    carveislands::snapshot(lo - out, hi + out, m.world);
     m.islandMax = static_cast<double>(vr_geomod_island_max.value);
     // (a grown piece's faces are its two pieces': the cut's textures -- its chunks' and their insides' -- in this table too)
     for (const brushes::TextureTable::Item& it : c.textures.items)
@@ -616,7 +635,7 @@ void settleGather(const deform::Carve& s, const deform::CutWork& c, MergeWork& m
 // carveislands: the islands the cut leaves among the list's pieces (vr_carveislands.hpp: pieces hanging in the air)
 // taken out of it -- a piece that is a brush goes with the chunks, one of the cut's own is never made -- and kept for
 // their debris. Pure data (the pool's); the same on a remote client's replay.
-void dropIslands(const za::Vector<brushes::Brush>& chunks, const za::Vector<deform::FacetPlane>& facets, MergeWork& m)
+void dropIslands(MergeWork& m)
 {
     if (m.islandMax <= 0.0)
     {
@@ -624,31 +643,40 @@ void dropIslands(const za::Vector<brushes::Brush>& chunks, const za::Vector<defo
     }
     za::Vector<carveislands::Piece> pieces;
     za::Vector<za::SizeT>           of;
-    bool                            seeds = false;
+    const glm::dvec3                lo = m.lo - shellMargin + 0.05, hi = m.hi + shellMargin - 0.05;
+    const auto                      add = [&](const MergeItem& it)
+    {
+        carveislands::Piece p;
+        p.brush = &it.b;
+        p.lo    = it.lo;
+        p.hi    = it.hi;
+        // (a piece within the shell's box: all its neighbours are listed)
+        p.open = it.lo.x <= lo.x || it.lo.y <= lo.y || it.lo.z <= lo.z || it.hi.x >= hi.x || it.hi.y >= hi.y ||
+                 it.hi.z >= hi.z;
+        pieces.pushBack(p);
+    };
     for (za::SizeT i = 0; i < m.near.size(); ++i)
     {
-        const MergeItem& it = m.near[i];
-        if (it.alive)
+        if (m.near[i].alive)
         {
-            carveislands::Piece p;
-            p.brush = &it.b;
-            p.lo    = it.lo;
-            p.hi    = it.hi;
-            p.seed  = it.cutPiece;
-            p.chunk = it.chunk;
-            seeds   = seeds || it.cutPiece;
-            pieces.pushBack(p);
+            add(m.near[i]);
             of.pushBack(i);
         }
     }
-    if (!seeds)
+    for (za::SizeT i = 0; i < m.beyond.size(); ++i)
     {
-        return;
+        MergeItem& it = m.beyond[i];
+        if (brushes::bounds(it.b, it.lo, it.hi))
+        {
+            add(it);
+            of.pushBack(m.near.size() + i);
+        }
     }
-    carveislands::Found found = carveislands::find(pieces, chunks, facets, m.chunkPairs, m.world, m.islandMax);
-    m.islands                 = static_cast<int>(found.volumes.size());
-    m.islandsLeft             = found.left;
-    m.islandNotes             = ZA_MOVE(found.notes);
+    carveislands::Found found = carveislands::find(pieces, m.world, m.islandMax);
+    for (za::SizeT k = 0; k < pieces.size(); ++k)
+        m.islands = static_cast<int>(found.volumes.size());
+    m.islandsLeft = found.left;
+    m.islandNotes = ZA_MOVE(found.notes);
     for (za::SizeT k = 0; k < pieces.size(); ++k)
     {
         const carveislands::Piece& p = pieces[k];
@@ -662,7 +690,7 @@ void dropIslands(const za::Vector<brushes::Brush>& chunks, const za::Vector<defo
         bit.islandVolume = static_cast<float>(found.volumes[static_cast<za::SizeT>(p.island)]);
         q_strlcpy(bit.texture, p.texture, sizeof(bit.texture));
         m.islandBits.pushBack(bit);
-        MergeItem& it = m.near[of[k]];
+        MergeItem& it = of[k] < m.near.size() ? m.near[of[k]] : m.beyond[of[k] - m.near.size()];
         if (it.b.id)
         {
             m.outRemove.pushBack(it.b.id);
@@ -714,10 +742,10 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     m.islands     = 0;
     m.islandsLeft = 0;
     m.islandNotes.clear();
-    m.chunkPairs.clear();
     if (c.chunks.empty() || c.pieces.size() != c.chunks.size())
     {
         m.near.clear();
+        m.beyond.clear();
         return;
     }
     // The chunks leave the list (each is removed either way: contained, or cut) ...
@@ -764,7 +792,6 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
                 it.b        = p;
                 it.b.id     = 0;
                 it.cutPiece = true;
-                it.chunk    = static_cast<int>(k); // (carveislands: what it was one with)
                 m.near.pushBack(ZA_MOVE(it));
             }
             else
@@ -778,7 +805,7 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
     {
         m.outRemove.pushBack(id);
     }
-    dropIslands(c.chunks, facets, m);
+    dropIslands(m);
     for (MergeItem& it : m.near)
     {
         if (it.alive && (it.cutPiece || it.changed))
@@ -793,6 +820,7 @@ void settleSolve(const za::Vector<deform::FacetPlane>& facets, const deform::Cut
         m.outMade.pushBack(ZA_MOVE(p));
     }
     m.near.clear();
+    m.beyond.clear();
     // Each made piece's model (carvefast2: the pool's; the main thread's stage only takes it).
     m.outBuilt.resize(m.outMade.size());
     jobs::parallelFor(settleSite,
