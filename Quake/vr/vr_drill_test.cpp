@@ -916,8 +916,9 @@ QVR_DEBUG_CMD void test_f()
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         if (!strcmp(arg, "reset"))
         {
-            ds.flatFrames    = 0;
-            ds.flatOff       = 0.f;
+            ds.measureFlatAim = true;
+            ds.flatFrames     = 0;
+            ds.flatOff        = 0.f;
             ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
             t.check(true, name, "the measure reset");
         }

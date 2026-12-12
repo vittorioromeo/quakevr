@@ -685,7 +685,7 @@ void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>&
         }
         w.i32(op.sum);
         writeRubble(w, op.rubble);
-        out.pushBack(w.b);
+        out.pushBack(ZA_MOVE(w.b));
         return;
     }
     Writer w;
@@ -705,7 +705,7 @@ void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>&
     w.i16(static_cast<int>(op.made.size()));
     w.i32(op.sum);
     writeRubble(w, op.rubble);
-    out.pushBack(w.b);
+    out.pushBack(ZA_MOVE(w.b));
     za::SizeT k = 0;
     while (k < op.made.size())
     {
@@ -721,12 +721,12 @@ void encode(const Op& op, bool asIs, bool reply, za::Vector<za::Vector<za::U8>>&
             ++n;
         }
         p.b[countAt] = static_cast<za::U8>(n);
-        out.pushBack(p.b);
+        out.pushBack(ZA_MOVE(p.b));
     }
     Writer e;
     head(e, Msg::End);
     e.i32(op.seq);
-    out.pushBack(e.b);
+    out.pushBack(ZA_MOVE(e.b));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

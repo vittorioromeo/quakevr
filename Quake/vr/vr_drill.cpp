@@ -366,7 +366,7 @@ void viewFrame()
         {
             (void)drillfx::grind(drillfx::Grinder{ve, flags, h, 0, h}, (flags & flagBore) != 0, dt);
             // drillflat (vr_drill_test flataim): flat play's drill against the crosshair, its other hand on its bar.
-            if (flatplay::active() && dt > 0.f)
+            if (counts.measureFlatAim && flatplay::active() && dt > 0.f)
             {
                 const glm::vec3 a = view::modelPoint(*ve, modelBitRoot), b = view::modelPoint(*ve, modelBitTip);
                 const glm::vec3 p   = flatsight::crosshairHit(hands::current(), geom::vec(cl.viewangles));

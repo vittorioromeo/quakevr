@@ -73,6 +73,7 @@ struct Stats
     float flatOff{0.f};
     int   flatGripLost{0};
     bool  flatGripSeen{false};
+    bool  measureFlatAim{false}; // vr_drill_test flataim reset, until the map changes
 };
 [[nodiscard]] Stats& stats();
 // The game's: a drill's bit cut a thing (`hurt` its damage; it bled; it bound the bit).

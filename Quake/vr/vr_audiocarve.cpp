@@ -363,24 +363,6 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
             m.materials.pushBack(mat);
         }
     }
-    if (r.oneMesh && !out.empty())
-    {
-        Mesh&          o    = out[0].mesh; // (every region made again: the first takes the cells)
-        const IPLint32 base = static_cast<IPLint32>(o.vertices.size());
-        for (const IPLVector3& v : m.vertices)
-        {
-            o.vertices.pushBack(v);
-        }
-        for (const IPLTriangle& t : m.triangles)
-        {
-            o.triangles.pushBack(IPLTriangle{{t.indices[0] + base, t.indices[1] + base, t.indices[2] + base}});
-        }
-        for (const IPLint32 mat : m.materials)
-        {
-            o.materials.pushBack(mat);
-        }
-        m.clear();
-    }
     out.pushBack(ZA_MOVE(carvedCells));
 }
 
@@ -574,11 +556,6 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
         {
             req.cells.pushBack(static_cast<int>(c));
         }
-    }
-    req.oneMesh = oneMesh;
-    if (oneMesh)
-    {
-        req.regions.assign(regions, za::U8{1});
     }
     int remade = 0;
     for (const za::U8 g : req.regions)
