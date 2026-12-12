@@ -233,6 +233,9 @@ void worldSolidBox(glm::dvec3& lo, glm::dvec3& hi);
 // The carve: `brushes` (world solid brushes) taken away inside `boxes` (lo, hi pairs) -- each met as its pieces outside
 // them from now on, by the traces and contents below. Replaces the last call's; empty lists: nothing carved.
 void setCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
+// Nothing carved any more, without the world: what a reset calls (splitcrash: setCarved with empty lists makes the
+// world's brushes first, and the world going may be freed already).
+void clearCarved();
 // The next carve's pieces made on the job pool (geomodperf3: a crater's promote, over its frames): setCarved with the
 // same lists takes them (with others, or none posted, it makes its own there as before).
 void postCarved(const za::Vector<int>& brushes, const za::Vector<glm::dvec3>& boxes);
