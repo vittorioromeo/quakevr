@@ -17,7 +17,8 @@
 // others), in the cut's one commit. The carve made it so when, before the cut, it held to something held: the world
 // before the cut is the pieces and the parts the cut took (each chunk's part inside the shape), and through those
 // parts the island reaches a held piece, or an island too big to go. Something that hung in the air before the carve
-// (the map author's floating boards: vrstart's bridge planks) is left as it is, and so is an island past the size.
+// (the map author's floating boards: vrstart's bridge planks) is left as it is, and so is an island past the size; a
+// sliver (under a unit cubed) goes either way (a flake a cut left, held by less than a contact: no author's board).
 //
 // Pure data, any thread (the cut's pool job) from `World`, which the main thread takes at the gather. The same on a
 // server and on a remote client replaying the cut (the same list, the same boxes, the same map): no record of its own.

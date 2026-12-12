@@ -22,10 +22,11 @@ namespace qvr::carveislands
 namespace
 {
 
-constexpr double borderSlack = 0.05;  // a piece this near the box's border reaches it (the merge's touch)
-constexpr double facingDist  = 0.02;  // two faces on one plane (the merge's measure)
-constexpr double contactArea = 0.01;  // their common part's least area (an edge or a corner shared: no hold)
-constexpr double probeOut    = 0.125; // the world's probe: this far out of an axial face
+constexpr double borderSlack  = 0.05;  // a piece this near the box's border reaches it (the merge's touch)
+constexpr double facingDist   = 0.02;  // two faces on one plane (the merge's measure)
+constexpr double contactArea  = 0.01;  // their common part's least area (an edge or a corner shared: no hold)
+constexpr double probeOut     = 0.125; // the world's probe: this far out of an axial face
+constexpr double sliverVolume = 1.0; // an island under this (units cubed) goes even if nothing shows the carve made it
 // ... at the face's middle, and toward each corner and each side's middle at these shares of the way
 constexpr double probeShares[2] = {0.9, 0.5};
 
@@ -492,7 +493,9 @@ Found find(za::Vector<Piece>&                    pieces,
     from = 0;
     for (za::SizeT n = 0; n < s.ends.size(); ++n)
     {
-        const bool goes = volumes[n] <= maxVolume && rootOf(up, s.islands[from]) == rootOf(up, held);
+        // (a sliver goes whatever held it: a flake whose hold was under contactArea reaches nothing through the parts)
+        const bool goes = volumes[n] <= maxVolume &&
+                          (volumes[n] < sliverVolume || rootOf(up, s.islands[from]) == rootOf(up, held));
         found.notes.pushBack(
             Found::Note{volumes[n], static_cast<int>(s.ends[n] - from), goes, pieces[s.islands[from]].centre});
         if (!goes)
