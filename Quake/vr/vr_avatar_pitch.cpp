@@ -716,6 +716,11 @@ float ownPitchAngle()
     return detail::bodyPitch.angle;
 }
 
+float ownCrouchTip()
+{
+    return detail::bodyPitch.crouchTip;
+}
+
 float gearSwimUntilt()
 {
     using detail::bodyPitch;

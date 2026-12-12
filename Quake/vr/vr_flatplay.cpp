@@ -617,11 +617,16 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
             za::clamp(vr_flat_cam_up.value, -camOffMax, camOffMax)};
 }
 
-// The share of a look up (`pitch` < 0) the chest's lean and the neck's turn of the eye still take while his trunk is pitched
-// forward (the body's pitch, avatar::ownPitchAngle: swimming under water, lying down): none from vr_flat_eye_pitched_body
-// degrees on. His note 2026-11-23: looking up under water, the eye -- carried back by the neck's turn and the chest's
-// lean, both made for an upright trunk -- stood among his own shoulders, swung up behind it by the swimming tilt, and saw
-// them from below. A look down keeps both (they carry the eye forward, clear of the chest).
+// The share of a look up (`pitch` < 0) the chest's lean and the neck's turn of the eye still take while his trunk is
+// pitched forward (the body's pitch, avatar::ownPitchAngle: swimming under water, lying down; and the crouch's tip of
+// the trunk over the hips, avatar::ownCrouchTip): none from vr_flat_eye_pitched_body degrees on. His note 2026-11-23:
+// looking up under water, the eye -- carried back by the neck's turn and the chest's lean, both made for an upright
+// trunk -- stood among his own shoulders, swung up behind it by the swimming tilt, and saw them from below. A look down
+// keeps both (they carry the eye forward, clear of the chest). crouchview (his note 2026-12-12: "Crouching and looking
+// straight up sometimes results in the player's torso blocking the camera view completely, seems related to the torso
+// bobbing up and down"): the crouch tips the trunk forward the same way, so the eye carried 8.4 units back and 3.2 down
+// by a look 85 up stood inside the upper back, 1.4 units under its skin, and the walk's bob took it in and out of the
+// body's bounds, where a view entity's inside was drawn (VR_AliasNearEye). vr_flat_bodyview_test.
 [[nodiscard]] float lookUpShare(float pitch)
 {
     const float full = za::clamp(vr_flat_eye_pitched_body.value, 0.f, 90.f);
@@ -629,7 +634,7 @@ constexpr float eyeOffMax = 8.f; // vr_flat_eye_fwd / vr_flat_eye_up: the eye of
     {
         return 1.f;
     }
-    return 1.f - za::clamp(avatar::ownPitchAngle() / full, 0.f, 1.f);
+    return 1.f - za::clamp((avatar::ownPitchAngle() + za::max(0.f, avatar::ownCrouchTip())) / full, 0.f, 1.f);
 }
 
 // How far the chest's share of the look carries the neck, and the head on it, off where a level look has them: a turn about the
@@ -5591,13 +5596,11 @@ glm::vec3 crouchNeck(const glm::vec3& levelFwd, float pitch)
     {
         return glm::vec3{0.f};
     }
-    // (avatarikfix) Forward fades with BOTH looking down AND looking up (looking straight up pivots the 1P eye back
-    // and down, so keeping shoulder_fwd or not lowering the shoulders puts the 1P camera inside the crouched torso).
-    const float pitched = za::clamp(za::abs(pitch) / lookMost, 0.f, 1.f);
-    const float up      = za::clamp(-pitch / lookMost, 0.f, 1.f);
-    return levelFwd *
-               (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - pitched) - 2.5f * up) -
-           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax) + 2.f * up};
+    // (Forward fades with a look down: under that look the neck would come into the view. A look up leaves the
+    // crouched shoulders where they are: its eye stays over them, lookUpShare.)
+    const float down = za::clamp(pitch / lookMost, 0.f, 1.f);
+    return levelFwd * (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - down)) -
+           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax)};
 }
 
 bool onBody()

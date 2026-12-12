@@ -797,15 +797,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     };
     // Flatscreen play: the chest takes a share of the look's pitch, half of it in the spine below (flatplay::chestPitch), and leans
     // into a gun sighted in both hands (flatsight::stanceLean: the head stays, the collapsed neck spans it).
+    // crouchview: how far forward the crouch has tipped his own trunk (the chest's line, in the body's facing), before
+    // the look's lean below: a look up's eye and chest go by it (flatplay::lookUpShare, next frame's).
+    if (crouchPose && !posingOther())
+    {
+        bodyPitch.crouchTip = glm::degrees(za::atan2(glm::dot(c.rot[0], b.fwd), glm::dot(c.rot[0], UP)));
+    }
     if (crouchPose && localFlat())
     {
         // (Not in a slide: the leant-back trunk stays straight, its chest under the view: vr_flatmove.cpp.)
-        // (avatarikfix) While crouched and looking up, fade backward chest pitch so the chest doesn't straighten up
-        // into the 1P camera or shoulders.
-        const float     pitchFade      = s.headAngles.x < 0.f ? 1.f - w : 1.f;
-        const float     lean           = (flatplay::chestPitch(s.headAngles.x) * pitchFade +
-                                          (flatplay::onBody() ? flatsight::stanceLean() : 0.f)) *
-                                         (1.f - bodyPitch.sliding);
+        // (Crouched, a look up leans it back by what the crouch's tip leaves of it: flatplay::lookUpShare, the eye's too.)
+        const float lean = (flatplay::chestPitch(s.headAngles.x) + (flatplay::onBody() ? flatsight::stanceLean() : 0.f)) *
+                           (1.f - bodyPitch.sliding);
         const glm::vec3 chestFromSpine = c.pos - sp.pos;
         const glm::mat3 spineTurn      = bodyTurn(b, 0.5f * lean, 0.f, 0.f);
         sp.rot                         = spineTurn * sp.rot;

@@ -2340,6 +2340,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_flat_eye_test (Misc/quakevr/flat_eye_test.sh): standing still in a flat-screen game, the view and the "
                   "posed head at the body's own eye height over the box's feet, the lower foot "
                   "on the floor. \"flat_eye_test: N passed, M failed\"."),
+        command("Flatscreen: Body Out Of The View Test", "vr_flat_bodyview_test")
+            .help("vr_flat_bodyview_test [trace] (Misc/quakevr/flat_bodyview_test.sh): in a flat-screen game on vrtesthall, "
+                  "every drawn frame's view against your own trunk as posed for it: looking up (30 to 90 degrees), crouched "
+                  "and standing, still, walking and strafing, none of it is in the view and the eye stays clear of its "
+                  "skin; looking down it is seen. \"flat_bodyview_test: N passed, M failed\"."),
         command("Splitscreen: Feet Test", "vr_flat_feet_test; deathmatch 0; coop 1; maxplayers 4; map vrtesthall")
             .help("vr_flat_feet_test (Misc/quakevr/flat_feet_test.sh): a coop game on vrtesthall, flatscreen; a mock pad "
                   "joins seat 2: each seat's own feet and its copy of the other's, standing, crouched and walking within "
