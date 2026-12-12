@@ -11,6 +11,8 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
    into one reliable Begin record. At 1,332 boxes the coordinates alone consume 63,936 bytes, leaving
    no room for headers. The sender retries forever. Split the box list into ordered chunks, version the
    protocol and test joins at 1,331, 1,332 and 4,096 boxes with a subsequent live carve.
+   *Verdict (revmp): TRUE, fixed.* At 1,332 boxes a joining client got nothing at all, then or later (`mp_geomodjoin`,
+   red before). The boxes go in messages of 25; net version 65.
 2. **Teleport aim can leak between seats.** `vr_client.cpp:504,619` calls `teleport::update` for valid
    flat hands too. `vr_teleport.cpp:68–83,796–846` shares aim and release state. Bind the gesture to
    the initiating seat. Test a headset release while a second player turns, then swap seat order.

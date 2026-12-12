@@ -6375,6 +6375,17 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
   - *Pictures:* review/burnfx/strip_moss, strip_grass, strip_web (before, catching, mid-burn, after), held_view. Made by
     `vr_burnfx_scene <moss|web|grass>` (Debug menu); moss and grass with r_fullbright 1, the rest in the map's light.
 
+## revmp: the review of next, points 1, 5, 9, 12 (branch agent/revmp, 2026-12-12)
+
+- **Point 1, late joins to a much destroyed saved game: true, fixed.** A loaded save's pieces go to a client "as they
+  are", and the first message held every carved box, 48 bytes each. At 1,332 boxes it was longer than a whole reliable
+  message (64,000 bytes less 64), so it was never written, nor any record after it: the client had the map as compiled,
+  and every later crater was missing too. The game allows 4,096 boxes. They now go in messages of 25 (`Msg::Boxes`, vr_geomod_net.cpp),
+  paced by the same 8,000 bytes a frame as the pieces: 4,096 take 25 frames. `QVR_NET_VERSION` 65. Saves are unchanged.
+  - *Test:* `mp_geomodjoin`: the host's save with its list made up to 1,331, 1,332 and 4,090 boxes; a client connected
+    through the loads, one joining late, then a blast. 16/5 before (1,331 right, the others with 0 boxes, the blast never
+    had), 21/0 after. 4,090 and not 4,096: a new crater adds a box of its own.
+
 ## revseat: two players' teleports, drills and a waiting shot kept apart (branch agent/revseat, 2026-12-12)
 
 Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failing check), then fixed; all four were true.
@@ -6387,7 +6398,7 @@ Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failin
   joining a host with it off arrived at 200 units a second (his walk carried through), one on the bound button joining a
   host on Smooth + Teleport was refused in a jump. `vr_teleport_enabled` is now a per-player preference (QVR_PREF, in
   vr_prefs; the server asks `clientprefs::of`). `vr_teleport_range` is the host's rule (QVR_RULE): how far one can jump is
-  the game's, and the client then never aims further than the server takes. Net version 65.
+  the game's, and the client then never aims further than the server takes. Net version 66.
 - **Drill loops (4).** vr_drillsound.cpp kept two voices for "your hands", stepped by each seat's view in turn under that
   seat's entity: a drill put away beside another player's, or a player leaving, left its loops playing. One voice per
   player and hand now (`voices`), each with its own clock. A seat's view drives its own player's, and any other player's
