@@ -13,6 +13,7 @@
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec3.hpp>
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "common.h"
@@ -55,9 +56,9 @@ constexpr double thickLeast = 40.0; // the solid's least depth as compiled
 }
 
 // A bore carved now; false: not queued.
-[[nodiscard]] bool boreNow(const glm::dvec3& c, const glm::dvec3& n)
+[[nodiscard]] bool boreNow(const glm::dvec3& c, const glm::dvec3& n, double radius = boreRadius)
 {
-    if (blastcarve::bore(c, n, boreRadius) != blastcarve::Outcome::Queued)
+    if (blastcarve::bore(c, n, radius) != blastcarve::Outcome::Queued)
     {
         return false;
     }
@@ -167,20 +168,101 @@ void unit(const edict_t* player, testkit::Tally& t, const char* name)
     }
 }
 
+// sweep [radius=18 cols=6 rows=3 spacing=14 depth=6]: the drill swept over the surface at `top` (facing `n`, `u` and
+// `v` along it): cols x rows bores of `radius` (the drill's: vr_drill_bore_radius), `spacing` apart, their centres
+// `depth` under the surface, each carved at once. What the cuts took as islands, and the surface's points (a grid of 4
+// units, a unit under it) that were solid and are not, past every bore's own reach: `near` (taken as islands, or the
+// holes' rough edges), and `far`, past any island's reach (the cut's bounds and 16 units): none.
+void sweep(testkit::Tally& t, const char* name, const glm::dvec3& top, const glm::dvec3& n, const glm::dvec3& u, const glm::dvec3& v)
+{
+    const auto arg = [](int i, double def) { return Cmd_Argc() > i ? static_cast<double>(Q_atof(Cmd_Argv(i))) : def; };
+    const double           radius = arg(2, 18.0), spacing = arg(5, 14.0), depth = arg(6, 6.0);
+    const int              cols = static_cast<int>(arg(3, 6.0)), rows = static_cast<int>(arg(4, 3.0));
+    const double           w = cols * spacing * 0.5 + 96.0, h = rows * spacing * 0.5 + 96.0;
+    za::Vector<glm::dvec3> probes;
+    for (double a = -w; a <= w; a += 4.0)
+    {
+        for (double b = -h; b <= h; b += 4.0)
+        {
+            const glm::dvec3 p = top + u * a + v * b - n;
+            if (solidAt(p))
+            {
+                probes.pushBack(p);
+            }
+        }
+    }
+    blastcarve::resetStats();
+    const int              before = brushes::count();
+    za::Vector<glm::dvec3> centres;
+    for (int r = 0; r < rows; ++r)
+    {
+        for (int c = 0; c < cols; ++c)
+        {
+            // (each row from the other end, as a hand sweeps)
+            const double a = ((r & 1 ? cols - 1 - c : c) - (cols - 1) * 0.5) * spacing;
+            centres.pushBack(top + u * a + v * ((r - (rows - 1) * 0.5) * spacing) - n * depth);
+            if (!boreNow(centres.back(), n, radius))
+            {
+                t.check(false, name, "a bore queued");
+            }
+        }
+    }
+    const double own = radius * 1.2 + 2.0, reach = (radius * 1.2 + 16.0) * 1.75;
+    int          gone = 0, near = 0, far = 0;
+    for (const glm::dvec3& p : probes)
+    {
+        if (solidAt(p))
+        {
+            continue;
+        }
+        double least = 1e30;
+        for (const glm::dvec3& c : centres)
+        {
+            least = glm::min(least, glm::length(p - c));
+        }
+        ++gone;
+        near += least > own ? 1 : 0;
+        far += least > reach ? 1 : 0;
+    }
+    const blastcarve::Stats& st = blastcarve::stats();
+    Con_Printf(
+        "carveislands: sweep -- %d bores of %.0f carved; islands taken %d (%d pieces), left %d; %d brushes (%d "
+        "before); of %d solid points of the surface %d gone, %d past the bores' own reach, %d past an island's\n",
+        st.carved,
+        radius,
+        st.islands,
+        st.islandPieces,
+        st.islandsLeft,
+        brushes::count(),
+        before,
+        static_cast<int>(probes.size()),
+        gone,
+        near,
+        far);
+    t.check(st.carved == rows * cols && st.refused == 0, name, "every bore carved");
+    t.check(far == 0, name, "nothing past an island's reach is gone");
+}
+
 QVR_DEBUG_CMD void test_f()
 {
-    const char* which = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
-    const bool  taken = !strcmp(which, "taken");
-    const bool  left  = !strcmp(which, "left");
-    const bool  units = !strcmp(which, "unit");
-    if (!sv.active || (!taken && !left && !units))
+    const char* which  = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    const bool  taken  = !strcmp(which, "taken");
+    const bool  left   = !strcmp(which, "left");
+    const bool  units  = !strcmp(which, "unit");
+    const bool  sweeps = !strcmp(which, "sweep");
+    if (!sv.active || (!taken && !left && !units && !sweeps))
     {
-        Con_Printf("usage: vr_carveislands_test <taken|left|unit> (a local game; taken, left: the view on a thick wall)\n");
+        Con_Printf(
+            "usage: vr_carveislands_test <taken|left|unit|sweep [radius cols rows spacing depth]> (a local game; "
+            "taken, left: the view on a thick wall; sweep: on any wall or floor)\n");
         return;
     }
     const progs::ServerVm vm;
     edict_t*              player = progs::playerEdict();
-    const char*           name   = taken ? "carveislands_taken" : left ? "carveislands_left" : "carveislands_unit";
+    const char*           name   = taken   ? "carveislands_taken"
+                                   : left  ? "carveislands_left"
+                                   : units ? "carveislands_unit"
+                                           : "carveislands_sweep";
     testkit::Tally        t;
     if (!t.check(player != nullptr && geomod::enabled(), name, "a player, the destructible world on"))
     {
@@ -214,15 +296,21 @@ QVR_DEBUG_CMD void test_f()
                n.y,
                n.z,
                thick);
-    if (!t.check(hit.fraction < 1.f && !hit.startsolid && hit.ent == qcvm->edicts && thick >= thickLeast,
+    if (!t.check(hit.fraction < 1.f && !hit.startsolid && hit.ent == qcvm->edicts && (sweeps || thick >= thickLeast),
                  name,
-                 "the view on a thick wall of the world's"))
+                 sweeps ? "the view on a surface of the world's" : "the view on a thick wall of the world's"))
     {
         t.verdict(name);
         return;
     }
     const glm::dvec3 ref = glm::abs(n.z) < 0.9 ? glm::dvec3{0.0, 0.0, 1.0} : glm::dvec3{1.0, 0.0, 0.0};
     const glm::dvec3 u = glm::normalize(glm::cross(n, ref)), v = glm::cross(n, u);
+    if (sweeps)
+    {
+        sweep(t, name, top, n, u, v);
+        t.verdict(name);
+        return;
+    }
     const glm::dvec3 mid = top - n * ringDepth;
     blastcarve::resetStats();
     const int before = brushes::count();
