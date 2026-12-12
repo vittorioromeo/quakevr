@@ -53,6 +53,13 @@ VR: with a second player at the desk, hold a teleport aim while he plays on, the
 VR: join a game whose host has another Teleport setting than yours: yours is the one that counts for you (Smooth + Teleport lands you standing still, the bound button also works in a jump); how far a teleport reaches is the host's. {tags:vr,multiplayer} {test:mp_coop_passive}
 Flat-screen or VR: in splitscreen, both players run a drill and one puts his away, or leaves: only his drill falls silent, the other's sounds on steadily. {tags:splitscreen,weapons} {test:mp_coop_flatseat}
 Flat-screen: shoot during a reload and switch weapon straight away: the new weapon no longer fires by itself. {tags:flatscreen,weapons} {test:flat_proc_reload}
+Flat-screen: Debug > Texture Tweaks (or bind a key to vr_texstudio): look at a wall and its texture shows in the window; drag Brightness, Contrast, Saturation and Relief and the wall changes as you drag; Undo takes it back {tags:flatscreen} {test:e1m1}
+Flat-screen: Texture Tweaks: the right mouse button held looks round and W A S D walk with the window open; a click on a wall picks its texture and locks it {tags:flatscreen} {test:e1m1}
+Flat-screen: Texture Tweaks: tick Edit the Whole Family and drag Brightness: all the related textures shown under the picture change together; Same Word takes in more of them {tags:flatscreen} {test:e1m1}
+Flat-screen: Texture Tweaks: Copy one texture's settings, pick another from the list (search by name), Paste: it gets the ticked groups {tags:flatscreen} {test:e1m1}
+Flat-screen: Texture Tweaks > Destruction and Grass and Moss: what Debug > Grass > Texture Marks held (material, crater size, resistance, rubble, door weight, grass, grout, moss); that page is gone {tags:flatscreen} {test:e1m1}
+Flat-screen or VR: a look set in Texture Tweaks is still there after a restart, and in the headset {tags:vr,flatscreen} {test:e1m1}
+Flat-screen: Texture Tweaks: set a wall's texture to Brightness 0.5, close the window and blow a hole in that wall: the chunks that fly off are as dark as the wall {tags:flatscreen} {test:e1m1}
 
 # Session: Flat-screen
 
