@@ -6473,3 +6473,62 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
 - **Tests:** worldcells 4/0, geomodtrace 2/0, geomodents 7/0, geomodledge 5/0, geomodphys 25/0, geomodsave 37/0,
   geomodprotect 6/0, geomodnav 6/0, geomodflag 5/0, crouchfps 6/0. geomod_test 12/2 (`outside` and `light`, e1m1's
   bedrock), the same two on origin/next.
+
+## vrbody s3: the holstered gear is drawn on the body, steady where a hand reaches (branch agent/vrbody, 2026-12-12)
+
+The coordinator's review of s2 (2227accb0e), from `review/vrbody/ramp30_next_s1_after.png`: the holstered shotgun hung
+in front of the hip. Which it was: the follow share, not the ramps' trunk give (`groundDrop` is in every trunk solve,
+the gear's too; standing still the steady spot is 0.00 units off the body's). s2 drew the gear at its steady spot
+always (the trunk with 0.25 of the motion), so walking, with the drawn hips moved by the motion's other share, the gun
+stood up to 3 units off them (5.2 at full sway). This supersedes the part 2 notes above where they say the gear is
+drawn off the hips and give that gap.
+
+- **Now** (`avatar::gearPoint`, vr_avatar.cpp): a headset body's gear point is on the body as drawn while no hand is
+  near; within 10 units of a drawn hand's palm it eases to its steady spot and is there from 5 (a holster's handle
+  zone is 3: `vr_holster_zone_handle_radius`). The drawn gear and the grabbed spot are the one point
+  (`Follower::operator()`: body::Carrier's holsters and pouches), so what is drawn is what is grabbed, and the spot a
+  hand reaches for holds still. The Follower solves both trunks for a headset (`now` the steady one, `onBody` the
+  drawn one).
+- **Other clients:** the same function with his share (`"hsway"` in his calibration) and his copy's drawn hands:
+  `Skeleton::pelvisSteady/chestSteady/gearHand` (pose) and vr_mpavatar.cpp where his holsters are placed. The hands are
+  the drawn hands' palms on both sides (`posed.palm`: a copy's state carries no hand positions).
+- **Grab proof** (`vr_bodylean_test`, the real carrier with a hand put at the hip holster's rest place, the place it
+  has with the body standing still under the head; success: the spot within the handle zone's 3 units of that hand;
+  starting, running, braking, strafing, a circle and their stops, 610 frames):
+
+  | | has it | spot from the rest place, mean / most |
+  |---|---|---|
+  | origin/next's motion (both sliders at 1 on this build: the same code path, no blend; not a build of next) | 328 of 610 (53.8%); running 38%, strafing 50%, on the circle 10% | 3.00 / 6.34 units |
+  | the defaults (0.5, 0.25) | 610 of 610 (100%) | 1.41 / 1.70 |
+  | sway 1, follow 0.25 | 610 of 610 (100%) | 1.56 / 2.10 |
+
+  (About 1.2 units of that is in every row at the stops too: the test's spot against the stance the feet stop in.)
+  With no hand near, the gear as drawn is 0.22 units off the drawn hips at the defaults (0.37 at 1 and 1: the gear's
+  solve is a frame ahead); the test fails over 1 unit, and at the defaults unless every frame's grab has it. The
+  mock's hands are never nearer than 18 units to the test's hip spot (its hands are by the chest holsters): the
+  pictures show the no-hand case at the hips. A real player's hanging hands may be within 10 units of his hip
+  holsters: his gear then stands part of the way to the steady spot (up to 3 units at the defaults) while he runs.
+  To judge in the headset; the two distances are `constexpr` in `gearPoint`.
+- **Moving two-client check** (`mp_test.py` `mp_holstersway`, new; `vr_mp_gearcheck <ent> 1` now also prints each
+  piece on the part that carries it, `mp_gearpart`): A and B in headsets, B at 1 and 1, B held in front of A; twice,
+  A's sliders at 1 and 1 (next's motion), then at 0.5 and 0.25: A steps and stops, stands, strafes left and right and
+  runs forth and back; B's copy of A's gear against A's own, on the carrying part. What it found on next's motion: A's
+  own hip gear is not rigid on his drawn hips: 2.0 to 7.7 cm from a copy's standing after a stop (by the stance the
+  feet stop in), 5.9 to 9.9 cm at most moving (five runs). At the defaults: 0.7 to 5.4 cm standing, 4.7 to 6.4 cm
+  moving. The check: at the defaults within 10 cm, that older span, standing and moving (a comparison with next's pass
+  flipped with the stance: left out). So the sliders add no gap between his gear and what the others see; where the
+  older one comes from (the own client's hip gear against its drawn pelvis after the legs' solve) was not looked into.
+- **A body without a calibration** (a bot, a player whose calibration has not arrived) keeps all of the motion and
+  its gear on the body: `Subject::motionVr` and `holsterSway` default to 1 (s2 had 0.5 and 0.25 there: bots swayed
+  by half).
+- **Pictures** (review/vrbody/): `ramp30_next_s1_after.png` (rows: next, s1, s2, now; slope and stairs: the gun on the
+  hip again), `lean_run_strafe_circle.png` (the defaults, running, strafing, on the circle), `menu_sway_rows.png` (the
+  two rows, VR Settings > Options - Player Appearance > Motion). The second row's help says what it now does.
+- **Failing the same on origin/next** (run there the same way, 1bf5d22616 and 5f1807efe6): `bodytrack_solve_test.sh`
+  0 of 240 frames (worst 3.45 units, the neck's top, frame 229: with both sliders at 1 too), `mp_debugviz` 8/1 (the
+  bot's disarm volumes 17.5 units off the weapon he draws), `mp_holstersync` 15/1 (B's copy at A 8.5 cm, limit 7).
+  `mp_bodysync` 28/2 or 29/1 (walljump, stomp: the leg's frame-by-frame bound; BACKLOG, not run on next).
+- **Run and passing:** the single-player holster and pouch scripts (swimpouch, pouchbody, pouch_slider, pouchcatch,
+  holsteritems, holsterammo, magchain_sway, flatholster), tests_for.py's others (vrarms, vrarms_migrate,
+  bodytrack_elbow, flat_feet, prone, lowceil, crawl), run_baseline's targeted cases (settings_page, judo, selfchecks,
+  xr_runtime, flash_grab), the body tests, relcheck, the menu path check.
