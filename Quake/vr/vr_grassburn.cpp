@@ -28,6 +28,7 @@
 #include "sys.h"
 #include "world.h"
 
+#include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_grass.hpp"
 #ifndef QVR_RELEASE
@@ -53,6 +54,12 @@ constexpr float   FLAME_REACH = 16.f; // a flame's bottom at most this over the 
 constexpr float   REGROW_TICK = 0.5f; // seconds between regrowth's steps (cl.time)
 constexpr float   LAVA_STEP   = 8.f;  // units between the points burnt along a lava edge
 constexpr float   DEG         = 3.14159265f / 180.f;
+// drillburn s3 (his words 2026-12-12: "I like the burning effect applied to the moss when it burns. Could the same
+// effect be applied to the grass as well?"): a cell that catches is alight for BURN_TIME, as a moss strand: the
+// map's blue is its fire, 1 falling to 0, and the blades over it glow where the fire is, shrivelling and charring
+// behind it (gl_shaders.h grass). HOT_MOST cells at once; the rest burn at once, as before.
+constexpr float   BURN_TIME = 1.8f;
+constexpr za::U32 HOT_MOST  = 8192;
 
 static_assert((SLOTS & (SLOTS - 1)) == 0, "the burn map's window must be a power of two chunks across");
 
@@ -65,6 +72,7 @@ struct BurnChunk
     za::Array<za::U8, CHUNK_CELLS> dyn{};
     za::Array<za::U8, CHUNK_CELLS> fixed{};
     za::Array<za::U8, CHUNK_CELLS> cut{};
+    za::Array<za::U8, CHUNK_CELLS> heat{}; // alight: 255 as it catches to 0 (not saved)
     bool                           hasFixed{false};
 };
 
@@ -76,8 +84,17 @@ struct Slot
     bool    nonZero{false};
 };
 
+// A cell alight: its chunk, its cell, when it caught (cl.time).
+struct HotCell
+{
+    za::U64 key{0};
+    za::U32 cell{0};
+    double  at{0.0};
+};
+
 struct BurnState
 {
+    za::Vector<HotCell>                                   hot;
     za::Vector<BurnChunk>                                 chunks;
     ankerl::unordered_dense::map<za::U64, za::U32>        index; // key -> chunks
     za::Vector<za::U64>                                   dirty; // chunks changed since the last frame
@@ -94,7 +111,7 @@ struct BurnState
     float                                                 regrowCarry{0.f}; // (a step's fraction: regrow)
     float                                                 cutRegrowCarry{0.f};
     Stats                                                 stats;
-    za::Array<za::U8, CHUNK_CELLS * 2>                    upload{}; // a tile being sent (RG: burn, cut)
+    za::Array<za::U8, CHUNK_CELLS * 4>                    upload{}; // a tile being sent (RGBA: burn, cut, heat, 0)
 };
 
 // seat-shared: one burn map, the world's (splitscreen seats see the same burnt grass).
@@ -211,13 +228,11 @@ void ensureTexture()
         return;
     }
     za::Vector<za::U8> zeros;
-    zeros.resize(static_cast<za::SizeT>(TEX) * TEX * 2, za::U8{0});
+    zeros.resize(static_cast<za::SizeT>(TEX) * TEX * 4, za::U8{0});
     glGenTextures(1, &burns.tex);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0); // (as sendTile: unit 0 selected)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RG8, TEX, TEX, 0, GL_RG, GL_UNSIGNED_BYTE, zeros.data());
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, TEX, TEX, 0, GL_RGBA, GL_UNSIGNED_BYTE, zeros.data());
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -235,16 +250,16 @@ void sendTile(const int sx, const int sy, const BurnChunk* c)
 {
     for (za::SizeT i = 0; i < CHUNK_CELLS; ++i)
     {
-        burns.upload[i * 2]     = c ? cellValue(*c, i) : za::U8{0};
-        burns.upload[i * 2 + 1] = c ? c->cut[i] : za::U8{0};
+        burns.upload[i * 4]     = c ? cellValue(*c, i) : za::U8{0};
+        burns.upload[i * 4 + 1] = c ? c->cut[i] : za::U8{0};
+        burns.upload[i * 4 + 2] = c ? c->heat[i] : za::U8{0};
+        burns.upload[i * 4 + 3] = za::U8{0};
     }
     // (GL_BindNative skips a texture already bound there, unit and all: the null texture first selects unit 0, so the
     // upload never lands on another unit's texture: vr_grassbend.cpp's uploadRect)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, burns.tex);
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
-    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RG, GL_UNSIGNED_BYTE, burns.upload.data());
-    glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, sx * CELLS, sy * CELLS, CELLS, CELLS, GL_RGBA, GL_UNSIGNED_BYTE, burns.upload.data());
     ++burns.stats.uploads;
     ++burns.stats.uploadsTotal;
 }
@@ -563,7 +578,13 @@ Caught burnDisc(const glm::vec2& centre, const float radius, const float strengt
                         const float more = static_cast<float>(b - cell) * (1.f / 255.f);
                         caught.cells += more;
                         caught.sum += mid * more;
-                        cell            = b;
+                        cell = b;
+                        if (!fixed && chunk->heat[i] == 0 && vr_burnfx_glow.value > 0.f && burns.hot.size() < HOT_MOST)
+                        {
+                            chunk->heat[i] = 255;
+                            burns.hot.pushBack(HotCell{keyOf(cx, cy), static_cast<za::U32>(i), cl.time});
+                            ++burns.stats.hotTotal;
+                        }
                         chunk->hasFixed = chunk->hasFixed || fixed;
                         caught.any      = true;
                         markDirty(keyOf(cx, cy));
@@ -654,6 +675,30 @@ void frame(const glm::vec3& view, const double now)
         burns.nextCutRegrow = now + REGROW_TICK;
         regrow(cutRegrowSeconds, true, burns.cutRegrowCarry);
     }
+    // The cells alight: their fire falling (the map's blue), out after BURN_TIME.
+    za::SizeT lit = 0;
+    for (za::SizeT i = 0; i < burns.hot.size(); ++i)
+    {
+        const HotCell h    = burns.hot[i];
+        BurnChunk*    c    = find(h.key);
+        const float   age  = static_cast<float>(now - h.at);
+        const bool    over = !c || age < 0.f || age >= BURN_TIME;
+        if (c)
+        {
+            const auto v = over ? za::U8{0} : static_cast<za::U8>(za::max(1.f, (1.f - age / BURN_TIME) * 255.f));
+            if (c->heat[h.cell] != v)
+            {
+                c->heat[h.cell] = v;
+                markDirty(h.key);
+            }
+        }
+        if (!over)
+        {
+            burns.hot[lit++] = h;
+        }
+    }
+    burns.hot.resize(lit, HotCell{});
+    burns.stats.hotCells = static_cast<za::U32>(lit);
     if (!burns.dirty.empty())
     {
         countCells();
@@ -697,6 +742,7 @@ void clear()
     burns.chunks.clear();
     burns.index.clear();
     burns.dirty.clear();
+    burns.hot.clear();
     burns.lavaModel      = nullptr; // (scanned again)
     burns.lavaRadius     = -1.f;
     burns.nextFlame      = 0.0;
@@ -1012,8 +1058,17 @@ void check(const bool ok, const char* what)
     }
 }
 
+// seat-shared: the test's (one game). Burning Glow as it was: the test's burns are measured the frame after, so
+// they are made at once (the glow off), as before the blades took 1.8 s to burn down.
+float testGlowWas = 1.f; // seat-shared: the test's (one game): Burning Glow as it was
+
 void testTunables(const bool set)
 {
+    if (set)
+    {
+        testGlowWas = vr_burnfx_glow.value;
+    }
+    Cvar_SetValueQuick(&vr_burnfx_glow, set ? 0.f : testGlowWas);
 #ifndef QVR_RELEASE
     for (za::SizeT i = 0; i < TEST_TUNABLE_COUNT; ++i)
     {

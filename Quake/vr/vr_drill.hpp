@@ -59,6 +59,8 @@ struct Stats
     float damage{0.f};
     int   bled{0};         // ... that bled (fleshy)
     int   binds{0};        // ... that bound the bit in a tough foe
+    float carveHeld{0.f};  // drillburn: seconds the bit was held on its spot when its last carve was made
+    int   holdLost{0};     // ... times a spot's progress was lost (the bit moved off it)
     int   remoteBoring{0}; // client frames another player's drill was seen boring (multiplayer: his avatar's flags)
     int   remoteDebris{0}; // ... its debris thrown here (his copy drawn)
     // drillflat (vr_drill_test flataim): flat play's client frames with your drill held and

@@ -55,7 +55,8 @@ constexpr int   flagBore       = 16384; // QVR_WPNFLAG_DRILL_BORE: the bit grind
 constexpr int   flagMetal      = 32768; // QVR_WPNFLAG_DRILL_METAL: ... a metal one
 constexpr int   maxPlayers     = 64;    // the bores kept (players past it grind, never bore)
 constexpr float lineMostMetres = 4.f;   // a hand's muzzle never farther (vr_physics.cpp weaponLineMaxMetres)
-constexpr float boreLatch = 0.5f; // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
+constexpr float holdLatch = 0.25f; // seconds off the wall after which a spot's progress is lost (drillfx's the same)
+constexpr float boreLatch = 0.5f;  // bitFree: seconds the bit stays let into the walls after it last spun (a let-up)
 // The model's bit (models_src/drill/README.md): its axis at z -3, from the sleeve at x 40.4 to the tip at 69.4.
 constexpr glm::vec3 modelBitRoot{40.4f, 0.f, -3.f};
 constexpr glm::vec3 modelBitTip{69.4f, 0.f, -3.f};
@@ -86,6 +87,13 @@ struct Bore
     bool      hasLast{false};  // a carve made (its centre: `last`)
     glm::vec3 last{0.f};
     double    next{0.0}; // the server time the next carve may be made (vr_drill_bore_interval)
+    // drillburn s2 (his words: "it should make the same amount of holes with the same size", each only once the bit
+    // was held on its spot for the material's time): the place on the wall's face the bit's line meets, and how long
+    // it has been held there. Moving off it (vr_drill_hold_tolerance) or letting up starts over.
+    bool      hasSpot{false};
+    glm::vec3 spot{0.f};
+    float     held{0.f};    // seconds on `spot`
+    double    heldAt{-1e9}; // the server time it was last on it
 };
 Bore            bores[maxPlayers][2];     // seat-shared: the server's, per player and hand (0 main, 1 off)
 double          lastServerTime = 0.0;     // seat-shared: the server's clock (a new map or a load: the bores forgotten)
@@ -172,8 +180,28 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
         b.entry    = at;
         b.way      = dir;
     }
+    // The hold: the wall gives once the bit was held on this spot of its face for its material's time.
+    const float need = drillfx::holdSeconds(tex, (flags & flagMetal) != 0);
+    if (const float gap = static_cast<float>(qcvm->time - b.heldAt);
+        !b.hasSpot || gap < 0.f || gap > holdLatch ||
+        glm::distance(at, b.spot) > za::max(0.f, vr_drill_hold_tolerance.value))
+    {
+        counts.holdLost += b.hasSpot && gap >= 0.f && gap <= holdLatch && b.held > 0.1f ? 1 : 0;
+        b.hasSpot = true;
+        b.spot    = at;
+        b.held    = 0.f;
+    }
+    else
+    {
+        b.held += gap;
+    }
+    b.heldAt = qcvm->time;
     // The sphere's centre: the tip, where it is in the wall; else the wall's face it is pressed on (within reach).
-    const glm::vec3 centre = tip + dir * za::max(glm::dot(at - tip, dir), 0.f);
+    // (drillburn s2: held on its spot the bit may be pushed well into the wall before it gives; the sphere stays at the
+    // face, at most half its radius past it, so the hole always opens there -- a sphere round a tip deeper than its
+    // radius was a closed pocket, and flat play's hole 7 units off the crosshair)
+    const float     past   = za::clamp(glm::dot(tip - at, dir), 0.f, za::max(1.f, vr_drill_bore_radius.value) * 0.5f);
+    const glm::vec3 centre = at + dir * past;
     const double    now    = qcvm->time;
     if (now < b.next || (b.hasLast && glm::distance(centre, b.last) < za::max(0.f, vr_drill_bore_move.value)))
     {
@@ -183,6 +211,10 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     {
         return; // (a carve under way: the next one after it)
     }
+    if (b.held < need)
+    {
+        return; // (not held on its spot long enough yet: it grinds, the strain rising)
+    }
     geomod::prepare(); // (the map's classification on the pool before the first carve needs it)
     const float               radius = za::max(1.f, vr_drill_bore_radius.value);
     const blastcarve::Outcome o      = blastcarve::bore(glm::dvec3{centre}, glm::dvec3{normal}, radius);
@@ -191,8 +223,11 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     b.next = now + za::max(0.f, vr_drill_bore_interval.value);
     if (ok)
     {
-        b.hasLast = true;
-        b.last    = centre;
+        b.hasLast        = true;
+        b.last           = centre;
+        counts.carveHeld = b.held;
+        b.hasSpot        = false; // (the hole's bottom is a new spot: held again, at the same pace)
+        b.held           = 0.f;
         // (the crosshair's point at rest: on a new one, his fresh hole's bottom, the aim still eases, and how far it
         // has come by the next sphere is the carve's time on the pool: 0.1 to 1.7 units off at the floor, 3.1 once)
         if (counts.measureFlatAim && flatplay::active() && counts.flatSteady > flatRestFrames)

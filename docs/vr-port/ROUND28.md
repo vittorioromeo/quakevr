@@ -7029,3 +7029,55 @@ Host_ClearOtherSeats' client state reset.
   disconnect, a demo, the game folders mounted again, and quit. (On vrstart a player need only be in his slot: below.)
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
+
+## drillburn: the drill and chainsaw hurt other players; drilling takes holding; burning grass alight (branch agent/drillburn, 2026-12-13)
+
+His notes e1m1_22-50-35, vrfiringrange_23-21-56, vrstart_23-06-47 (2026-12-12).
+
+- **s1, the drill and the chainsaw against other players.** Proven: `VR_Chainsaw_Cut` (Quake/game/vr_chainsaw.cpp)
+  skipped every player unless deathmatch or teamplay, for the chainsaw as well as the drill (he believed the chainsaw
+  could: in co-op it could not either). Now every other player is cut in every mode, as a sword's blow meets him, and
+  `T_Damage` decides the hurt as for a gun and a sword: the team rules there (`teamplay` 1 "No Friendly Fire", capture
+  the flag's same team unless gamecfg's team-damage bits) spare a teammate; a spared one loses only what `T_Damage`
+  takes (his armour, as from a gun), no blood, no fire, no cut sound. The friendly-fire options found: `teamplay` 0/1/2
+  (the multiplayer menu) and gamecfg's two CTF bits; there is no VR one. Blood, the push (damage x 8 from the holder) and
+  the kill message are `T_Damage`'s and `ClientObituary`'s, the other weapons' ("player 2 was killed by player's Ogre's
+  Chainsaw"). The drill binds no player (its shove and bind were already monsters' and things' only); the holder is
+  never cut.
+  - *Test:* `drill_test.sh <agent> pvp` (splitscreen co-op, a second seat stood on the bit): seven modes (co-op, co-op
+    teamplay 1 and 2, deathmatch, deathmatch teamplay 1 own and other team, teamplay 2), each a gun (`T_Damage`), a
+    sword (`T_Damage_VRMelee`) and the held weapon's cut, for the drill then the chainsaw; the chainsaw's cut kills.
+- **s2, drilling takes holding.** The wall gives once the bit was held on one spot of its face for the material's time:
+  dirt 0.3 s, wood 0.4, stone (brick, rock, the unknown) 0.5, metal 0.8, times Weapons > Weapon Effects > **Drilling
+  Time** (`vr_drill_hold_time`, 0: at once as before; the four times: Tunables, `vr_drill_hold_*`). The spot is where the
+  bit's line meets the wall's face (server, `Bore::spot`, vr_drill.cpp): wandering more than `vr_drill_hold_tolerance`
+  (3 units) or letting up for 0.25 s starts over; the hole's bottom is a new spot, so pushing on bores at the same pace.
+  The same spheres, the same radius. Doors, lifts and the world with Destructible World off grind as before and never
+  give.
+  - *The carve stays at the face.* Held, the bit can be pushed its whole length in before the wall gives; a sphere
+    round a tip deeper than its radius was a closed pocket (flat play: one sphere in 3 s, 7 units off the crosshair).
+    The sphere's centre is now on the bit's line at most half its radius past the face.
+  - *The build-up* is each client's own (vr_drillfx.cpp `strainOf`): the time its drawn bit has bitten the same spot
+    over the material's time, 0..1, for your drill and the other players' copies (nothing new is sent). The sparks,
+    dust, chips, chunks, smoke, the shake, the buzz and flat play's view shake go from 0.3 to 1.4 of the usual
+    (`vr_drill_hold_fx_from`, `_to`); the motor bogs further and the grind's rate and level rise
+    (`vr_drillsnd_strain_bog`, `_pitch`). A client with another Drilling Time than the host builds up at its own rate.
+  - *Test:* `drill_test.sh <agent> hold`: as stone, moved 8 units aside after 0.35 s (progress lost, no hole), then the
+    hole 0.500 s after; as metal no hole at 0.55 s, the hole at 0.806; as dirt at 0.306; the effects 0.30..1.40x. The
+    other modes press 60 times (5 s) for their holes.
+  - **NOT DONE: the growing, turning parallax decal** (his experiment). Not started: no decal exists, nothing to
+    judge. The place and the progress it needs are there on every client (`drillfx` `Grind::holdAt`, `strain`).
+- **s3, burning.** Grass now burns as the moss does: a cell that catches is alight for 1.8 s (the burn map is RGBA8,
+  its blue the fire: 1 falling to 0, vr_grassburn.cpp `HotCell`, up to 8,192 at once); the blades over it glow orange
+  from the tip down, flickering each its own, and shorten, lean and char as the fire leaves them (gl_shaders.h grass).
+  Not saved (a load shows them burnt). Smoke: twice as many puffs, 1.6 times the size, alpha 0.6 (was 0.4), for grass,
+  moss and webs alike; none is made within 18 units of the eye, as before (scaling that with the size took the held
+  torch's smoke away: `vr_burnfx_test` caught it). Graphics > Ambient: **Burning Glow** (`vr_burnfx_glow`, grass and
+  moss; 0: no glow, grass burnt at once), **Burning Smoke** (`vr_burnfx_smoke`, was a tunable), **Burning Smoke Size**
+  (`vr_burnfx_smoke_size`).
+  - *Picture:* review/drillburn/strip_grass.png (before; 0.15, 0.6, 1.2 and 3 s after an explosion's burn; flat).
+  - *Cost:* a burning chunk's tile is sent again each frame while it is alight (32x32 texels, 4 KB); the shader adds
+    one more channel of the same fetch. `vr_burnfx_test`'s whole field passes its bounds. Not measured: the GPU with
+    LTO, stereo, the Quest 3.
+  - *Tests:* vr_burnfx_test 20/0 (and -glescompat 20/0), vr_grass_burn_test 20/0 (it turns the glow off: its burns
+    are measured the next frame), vr_moss_test 38/0, vr_amb_webs_test 36/0.

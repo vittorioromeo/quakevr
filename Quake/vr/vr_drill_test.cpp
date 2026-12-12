@@ -103,6 +103,7 @@ struct DrillTestState
     float     drawnPast{0.f};    // ... the farthest past the hole's bottom (that less the hole's depth then)
     float     drawnOver{0.f}; // ... the most of its axis in solid (40 model units back to the tip: a graze on the side)
     Stats     foeStats;       // the grinds' counts then
+    Stats     holdStats;      // hold: the counts at its reset
 };
 DrillTestState dts; // seat-shared: the test's state (one local game)
 
@@ -1338,6 +1339,54 @@ QVR_DEBUG_CMD void test_f()
             t.check(s.binds > dts.foeStats.binds, name, "it bound the bit");
         }
         dts.foe = 0;
+    }
+    else if (!strcmp(phase, "hold"))
+    {
+        // drillburn s2: the bit held on a spot. reset; none (no hole yet, the strain rising); shift (the player 8 units
+        // aside: the bit off its spot); lost (its progress was lost, no hole); gave <seconds> (the hole, held that long).
+        const char*     arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        drillfx::Stats& f   = drillfx::stats();
+        Con_Printf("drill_hold: %s: %d carves, held %.3f s at the last, %d lost; strain %.2f, effects %.2f..%.2fx\n",
+                   arg,
+                   s.carves - dts.holdStats.carves,
+                   s.carveHeld,
+                   s.holdLost - dts.holdStats.holdLost,
+                   f.peakStrain,
+                   f.gainLow,
+                   f.gainHigh);
+        if (!strcmp(arg, "reset"))
+        {
+            dts.holdStats = s;
+            f             = drillfx::Stats{};
+        }
+        else if (!strcmp(arg, "shift"))
+        {
+            glm::vec3 hand, tip;
+            if (t.check(serverBit(p, hand, tip), name, "the bit"))
+            {
+                const glm::vec3 side = glm::normalize(glm::cross(tip - hand, glm::vec3{0.f, 0.f, 1.f}));
+                placePlayer(p, geom::vec(p->v.origin) + side * 8.f, p->v.v_angle[1], p->v.v_angle[0]);
+            }
+        }
+        else if (!strcmp(arg, "none"))
+        {
+            t.check(s.carves == dts.holdStats.carves, name, "no hole yet");
+            t.check(f.peakStrain > 0.2f && f.peakStrain < 1.f, name, "the strain rising, not yet full");
+        }
+        else if (!strcmp(arg, "lost"))
+        {
+            t.check(s.carves == dts.holdStats.carves, name, "no hole: moved off the spot");
+            t.check(s.holdLost > dts.holdStats.holdLost, name, "the spot's progress lost");
+        }
+        else
+        {
+            const float need = Cmd_Argc() > 3 ? static_cast<float>(Q_atof(Cmd_Argv(3))) : 0.5f;
+            t.check(s.carves > dts.holdStats.carves, name, "the wall gave");
+            t.check(s.carveHeld >= need - 0.001f && s.carveHeld <= need + 0.3f, name, "held its material's time first");
+            // (the client's strain starts a frame or two after the server's hold: 0.88 at dirt's 0.3 s)
+            t.check(f.peakStrain > 0.8f, name, "the strain near full before it gave");
+            t.check(f.gainLow < 0.6f && f.gainHigh > 1.2f, name, "the effects built from few to many");
+        }
     }
     else if (!strcmp(phase, "pvp"))
     {

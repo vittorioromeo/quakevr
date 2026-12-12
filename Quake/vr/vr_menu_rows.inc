@@ -12381,6 +12381,34 @@ QVR_TOGGLE(vr_drill_fx,
            "The drill's bit grinding a wall throws sparks (metal: many, stone: a few), dust, chips and chunks of the "
            "wall and smoke, glows where it bites, and bursts dust as each piece of the hole goes; the drill shakes "
            "harder, the controllers buzz and the bit heats up, glowing (metal faster), cooling once it stops.")
+QVR_SLIDER(vr_burnfx_glow,
+           "Burning Glow",
+           0.f,
+           2.f,
+           0.1f,
+           "%.1fx",
+           ext(0.f, 4.f),
+           "Grass and moss on fire: how brightly the fire glows on the blades and strands as it takes them (they "
+           "shrivel and char behind it). 0: no glow, burnt grass turns black at once.")
+QVR_SLIDER(vr_burnfx_smoke, "Burning Smoke", 0.f, 4.f, 0.1f, "%.1fx", ext(0.f, 8.f), "How much smoke burning grass, moss and cobwebs give off. 0: none.")
+QVR_SLIDER(vr_burnfx_smoke_size,
+           "Burning Smoke Size",
+           0.5f,
+           3.f,
+           0.1f,
+           "%.1fx",
+           ext(0.2f, 6.f),
+           "How big each puff of that smoke is. No puff is made right at your eyes.")
+QVR_SLIDER(vr_drill_hold_time,
+           "Drilling Time",
+           0.f,
+           3.f,
+           0.1f,
+           "%.1fx",
+           ext(0.f, 10.f),
+           "How long the drill's bit must be held on one spot before the wall gives, times this: dirt 0.3 s, wood 0.4, "
+           "stone 0.5, metal 0.8. The sparks, debris, shake, buzz and the strain in its sound build until it does; "
+           "moving off the spot starts over. 0: holes at once.")
 QVR_TOGGLE(vr_drill_shake_flat,
            "Drill View Shake (Flat)",
            "Flat play: the view shakes a little while your drill grinds a wall (never in a headset).")
