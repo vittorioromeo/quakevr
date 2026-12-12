@@ -6103,8 +6103,11 @@ must see the body that is hit.
   when another's body is posed. So every client and the listen server pose his body with his value, and the hit
   shape (laid on the drawn skeleton: vr_playerhit) is the body they see. Chosen over a server rule because the
   setting is about one player's own reach for his own holsters, and the calibration already carries every other
-  per-player body setting. The holster share travels the same way (`"hsway"`, `Subject::holsterSway`): another client hangs his holstered guns on his trunk with his share (the skeleton's gear frames, `pose`), as his own client does (with all of the sway they stood 8.5 cm from his own: mp_holstersync 15/1). His holster points already travel as his client has
-  them (`view::netHolsters`: the server's `holsterpos`), and other clients hang his holstered guns on his drawn body.
+  per-player body setting. The holster share travels the same way (`"hsway"`, `Subject::holsterSway`): another
+  client hangs his holstered guns on his trunk with his share (the skeleton's gear frames, `pose`), as his own
+  client's `Follower` does. That part has no moving two-client test: mp_holstersync's players stand still, and it is
+  15/1 on this branch and on origin/next alike (B's copy at A 8.5 cm off, limit 7: not from this branch). His
+  holster points already travel as his client has them (`view::netHolsters`: the server's `holsterpos`).
 - **The gap** (`vr_bodylean_test`, headset: a hip holster's spot as the gear is carried against the same spot on the
   drawn hips, the worst over standing, turning, starting, running, braking, strafing and a circle): 3.00 units at the
   defaults (0.5, 0.25); 5.18 units at full sway (1, 0.25); 0.37 at (1, 1): the gear on the drawn body (the gear's

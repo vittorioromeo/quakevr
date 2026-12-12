@@ -292,7 +292,7 @@ void stFrame(const Body& b, const hands::State& s, const HandPose handPoses[2])
     if (st.watch > 0)
     {
         measure(b, s, handPoses, st.here);
-        st.watchLo = za::min(st.watchLo, s.head.z + b.groundDrop - b.bones[Head].pos.z);
+        st.watchLo = za::min(st.watchLo, s.head.z + (localFlat() ? b.groundDrop : 0.f) - b.bones[Head].pos.z);
         if (++st.frame >= st.watch)
         {
             printWorst("watched", st.here);
