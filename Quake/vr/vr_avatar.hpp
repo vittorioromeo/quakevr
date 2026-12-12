@@ -390,7 +390,8 @@ struct Subject
     glm::vec3     holdOut[2]{};
     int           player{0};     // his entity (a listen host's foothold traces pass his own box by)
     bool          seated{false}; // he plays seated (posed as his own seated body: no leg fit; B6b)
-    float motionVr{0.5f}; // his Body Lean and Sway in VR (vr_body_motion_vr: a headset body's share of the motion)
+    float motionVr{0.5f};     // his Body Lean and Sway in VR (vr_body_motion_vr: a headset body's share of the motion)
+    float holsterSway{0.25f}; // his Holsters and Pouches Follow the Sway (vr_body_holster_sway: his gear's share of it)
     const DollPose* doll{nullptr}; // his dead body: the trunk, head and legs the doll's, the arms to the hands
     // adspose: a flat-screen player's gun with a sight line as drawn here (world): its rear and front sights and the
     // hand holding it (HAND_OFF: the left). solveTorso puts his drawn eyes behind the rear sight while he is on it, the

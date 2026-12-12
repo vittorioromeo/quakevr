@@ -3295,8 +3295,17 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
         k.pelvis      = b.bones[Pelvis].pos;
         k.pelvisFrame = {b.bones[Pelvis].pos, b.bones[Pelvis].rot};
         k.chestFrame  = {b.bones[Chest].pos, b.bones[Chest].rot};
-        k.headFrame   = {b.bones[Head].pos, b.bones[Head].rot};
-        k.legs        = legs;
+        // (vrbody) Another headset player's gear hangs on these (vr_mpavatar.cpp solveBotGear): as on his own client,
+        // on his trunk with his Holsters and Pouches Follow the Sway share of the motion (his Follower's), not all
+        // of it (his guns stood 8.5 cm from where his own client has them: mp_holstersync).
+        if (posingOther() && !doll && !subject->flat && subject->holsterSway < 0.999f)
+        {
+            const Torso gear = torso(s, true, za::clamp(subject->holsterSway, 0.f, 1.f));
+            k.pelvisFrame    = gear.pelvis;
+            k.chestFrame     = gear.chest;
+        }
+        k.headFrame = {b.bones[Head].pos, b.bones[Head].rot};
+        k.legs      = legs;
         for (int side = 0; side < 2; side++)
         {
             const int clav   = side == 0 ? ClavicleL : ClavicleR;

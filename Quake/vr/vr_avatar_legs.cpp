@@ -2130,7 +2130,8 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         const float toeLen = glm::length(toe) * b.m2w;
         if (hang > 0.f && toeLen > 1e-3f)
         {
-            const float down = za::min(glm::radians(headsetToeDown), za::asin(za::min(1.f, hang / toeLen)));
+            const float down = za::min(glm::radians(headsetToeDown), za::asin(za::min(1.f, hang / toeLen))) *
+                               za::clamp((reachLong - 1.f) / headsetLegReach, 0.f, 1.f);
             f.rot            = glm::mat3_cast(glm::angleAxis(-down, glm::cross(surfFwd, surfUp))) * f.rot;
         }
     }

@@ -125,7 +125,9 @@ constexpr int calVoice = calHolsterEnd;
 // (vrbody) After his voice: his Body Lean and Sway in VR (vr_body_motion_vr, hundredths): his headset body's share of
 // the motion on every copy of it (avatar::Subject::motionVr), so the body the others see and hit is the one he has.
 constexpr int calSway = calVoice + 1;
-static_assert(calSway + 1 == numCalFields);
+// ... and his Holsters and Pouches Follow the Sway (vr_body_holster_sway, hundredths): his copy's gear hangs as his own.
+constexpr int calHolsterSway = calSway + 1;
+static_assert(calHolsterSway + 1 == numCalFields);
 void                     fillOwnHolsters(Calibration& c);
 [[nodiscard]] const int* holsterFieldsOf(int e, bool bot);
 void                     holstersFromCal(const int* v, body::StandingHolsters& out);
@@ -1857,6 +1859,7 @@ const CalField calFields[numCalFields] = {
     // (mpsync, his item 11: a voice change was only this client's, and played every player's pain with it) His voice.
     {"voice", &vr_voice, 1.f, 0, 1},
     {"sway", &vr_body_motion_vr, 100.f, 0, 100}, // hundredths (vrbody)
+    {"hsway", &vr_body_holster_sway, 100.f, 0, 100},
 };
 // "vr_avatarcal <version> <the fields>": another version's is ignored (5: holstersync; 6: mpsync's voice)
 constexpr int calCommandVersion = 7;
@@ -1919,6 +1922,7 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
         who.eyeHeight     = static_cast<float>(c->v[calHeight]) / 1000.f;
         who.armLength     = static_cast<float>(c->v[calArm]) / 1000.f;
         who.motionVr      = static_cast<float>(c->v[calSway]) / 100.f;
+        who.holsterSway   = static_cast<float>(c->v[calHolsterSway]) / 100.f;
         who.metresToUnits = units::perMetre * static_cast<float>(c->v[calScale]) / 1000.f;
         b.build           = c->v[calBuild];
         b.bare            = c->v[calBracers] == 0;
