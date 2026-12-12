@@ -8,6 +8,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "bspfile.h"
+#include "host.h"
 #include "q_sound.h"
 #include "render.h"
 #include "client.h"
@@ -21,6 +22,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace.hpp"
 #include "vr_view.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -74,12 +76,14 @@ struct Voice
     bool       wasRunning{false};
     double     runningSince{-1e9};
     double     traced{-1e9};
+    double     lastTime{-1.0}; // (cl.time as last driven)
+    int        frame{-1};      // (host_framecount as last driven)
 };
 
 struct DrillsoundState
 {
     sfx_t* sfx[LayerCount]{};
-    double lastTime{-1.0};
+    int    frame{-1}; // the last frame the drills were heard (frame)
     float  peakLevel[LayerCount]{};
     float  peakLoad{0.f};
     int    remoteFrames{0};
@@ -87,8 +91,7 @@ struct DrillsoundState
 };
 
 DrillsoundState st;                            // seat-shared: the layers' sounds and the tests' peaks (one mixer)
-Voice           own[2];                        // seat-shared: your hands' drills (the local view's hands)
-Voice           others[MAX_SCOREBOARD + 1][2]; // seat-shared: the other players' drills, by player and hand
+Voice           voices[MAX_SCOREBOARD + 1][2]; // seat-shared: every player's drills, by player and hand (one mixer)
 
 [[nodiscard]] int channelOf(int hand, int layer)
 {
@@ -211,8 +214,11 @@ void lookAtWall(Voice& v, const view::ViewEntity& ve, int flags)
 // Drill voice `v` (entity `ent`'s `hand`) this frame. `ve`: the drill as drawn (nullptr: none in that hand, or not a
 // drill); `flags` its weapon's flags; `on` false: silent. Yours plays from the hand in VR (vr_audio.cpp), another
 // player's at his drill.
-void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, bool on, float dt)
+void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, bool on)
 {
+    const float dt     = v.lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - v.lastTime), 0.f, 0.1f) : 0.f;
+    v.lastTime         = cl.time;
+    v.frame            = host_framecount;
     const bool drill   = on && ve && (flags & flagDrill);
     const bool running = drill && (flags & flagRunning);
     const bool chain   = running && (flags & flagChain);
@@ -269,9 +275,9 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
         want[Stone + m] = grindV * v.weight[m];
         rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog));
     }
-    const bool      mine = ent == cl.viewentity;
-    const glm::vec3 org  = ve ? geom::vec(ve->ent.origin) : geom::vec(cl_entities[ent].origin);
-    const float     attn = mine ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
+    const glm::vec3 org = ve ? geom::vec(ve->ent.origin) : geom::vec(cl_entities[ent].origin);
+    // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
+    const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
     for (int l = 0; l < LayerCount; l++)
     {
         v.level[l] = want[l];
@@ -293,41 +299,64 @@ void prepare()
     {
         st.sfx[l] = S_PrecacheSound(layerNames[l]);
     }
-    st.lastTime = -1.0;
 }
 
+// Each local player's view drives his own two drills, and any other player's (a remote one's, a bot's) that it draws
+// and no other view has driven this frame: a drill has one voice, stepped once a frame, however many views hear it.
 void frame()
 {
-    const float dt = st.lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - st.lastTime), 0.f, 0.1f) : 0.f;
-    st.lastTime    = cl.time;
-    const bool on  = vr_drill_sound_old.value == 0.f && cls.signon == SIGNONS && !cl.paused && cl.viewentity > 0;
+    if (st.frame != host_framecount)
+    {
+        // The frame's first view: a drill nobody drove last time (its player gone, out of sight) falls silent.
+        for (int p = 1; p <= MAX_SCOREBOARD; p++)
+        {
+            for (int h = 0; h < 2; h++)
+            {
+                if (Voice& v = voices[p][h]; v.frame >= 0 && v.frame != st.frame)
+                {
+                    for (int l = 0; l < LayerCount; l++)
+                    {
+                        stopLayer(v, p, h, l);
+                    }
+                    v = Voice{};
+                }
+            }
+        }
+        st.frame = host_framecount;
+    }
+    const bool on = vr_drill_sound_old.value == 0.f && cls.signon == SIGNONS && !cl.paused && cl.viewentity > 0;
+    if (cl.viewentity <= 0 || cl.viewentity > MAX_SCOREBOARD)
+    {
+        return;
+    }
     for (int h = 0; h < 2; h++)
     {
+        Voice&                  v     = voices[cl.viewentity][h];
         const view::ViewEntity* ve    = on ? view::heldWeapon(h) : nullptr;
         const bool              drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill);
         const int flags = cl.stats[h == HAND_MAIN ? protocol::STAT_QVR_WEAPONFLAGS : protocol::STAT_QVR_WEAPONFLAGS2];
-        drive(own[h], cl.viewentity, h, drawn ? ve : nullptr, flags, on, dt);
+        drive(v, cl.viewentity, h, drawn ? ve : nullptr, flags, on);
         for (int l = 0; l < LayerCount; l++)
         {
-            st.peakLevel[l] = za::max(st.peakLevel[l], own[h].level[l]);
+            st.peakLevel[l] = za::max(st.peakLevel[l], v.level[l]);
         }
-        st.peakLoad = za::max(st.peakLoad, own[h].load);
+        st.peakLoad = za::max(st.peakLoad, v.load);
     }
     // The other players' drills (multiplayer): their copies' drills and flags (his avatar's guns' looks), heard there.
-    for (int p = 1; p <= MAX_SCOREBOARD; p++)
+    for (int p = 1; on && p <= cl.maxclients && p <= MAX_SCOREBOARD; p++)
     {
-        const mpavatar::Avatar* av = on && p != cl.viewentity && p <= cl.maxclients ? mpavatar::of(p) : nullptr;
+        const mpavatar::Avatar* av = p != cl.viewentity && seat::localSeatOf(p) < 0 ? mpavatar::of(p) : nullptr;
         for (int h = 0; h < 2; h++)
         {
-            Voice& v = others[p][h];
+            Voice& v = voices[p][h];
             const view::ViewEntity* ve = av && av->valid && mpavatar::drawnNow(p) ? mpavatar::drawnWeapon(p, h) : nullptr;
             const bool drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) &&
                                av->look[h].has(VrGunLook::gunBit);
-            if (!drawn && !v.wasRunning && v.motor <= 0.f && v.contact <= 0.f && !v.ch[Idle] && !v.ch[Run])
+            if (!drawn || v.frame == host_framecount)
             {
-                continue; // (no drill there, nothing playing: nothing to do)
+                continue;
             }
-            drive(v, p, h, drawn ? ve : nullptr, drawn ? static_cast<int>(av->look[h].flags) : 0, on, dt);
+            drive(v, p, h, ve, static_cast<int>(av->look[h].flags), on);
             st.remoteFrames += v.level[Idle] + v.level[Run] > silent;
             st.remoteGrind += v.level[Stone] + v.level[Metal] + v.level[Wood] > silent;
         }
@@ -340,13 +369,13 @@ float loadOf(int ent, int hand)
     {
         return 0.f;
     }
-    return ent == cl.viewentity ? own[hand].load : others[ent][hand].load;
+    return voices[ent][hand].load;
 }
 
 Probe probe(int hand)
 {
     Probe        p;
-    const Voice& v = own[hand & 1];
+    const Voice& v = voices[za::clamp(cl.viewentity, 0, MAX_SCOREBOARD)][hand & 1];
     for (int l = 0; l < LayerCount; l++)
     {
         p.level[l]     = v.level[l];

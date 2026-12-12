@@ -449,6 +449,18 @@ def shot_checks():
         clip0, clip1 = int(end[-1].group(6)), int(rep[-1].group(3))
         check(clip1 == clip0 - 1, "%s: fired once (clip %d at the reload's end, %d after)" % (run, clip0, clip1))
 
+    # revseat: the gun changed while a tap's shot waits: the next gun (4 in its clip) doesn't fire it; the button still down:
+    # it fires, as holding fire over any switch does.
+    for run, clip in (("shot_change", 4), ("shot_changeheld", 3)):
+        L = lines(run)
+        gone = [l for l in L if "held shot dropped: its gun left the hand" in l]
+        rep = [m for m in map(SHOTS.match, L) if m]
+        goes = [m for m in map(GOES.match, L) if m]
+        check(not timed_out(run) and len(gone) == 1 and bool(rep) and int(rep[-1].group(3)) == clip and
+              (run != "shot_change" or not goes),
+              "%s: the waiting shot dropped with its gun (%d), the launcher's clip %s (%d wanted)" %
+              (run, len(gone), rep[-1].group(3) if rep else "-", clip))
+
 
 if MODE in ("muzzle", "all"):
     muzzle_checks()

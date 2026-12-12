@@ -6595,6 +6595,79 @@ drawn off the hips and give that gap.
   bodytrack_elbow, flat_feet, prone, lowceil, crawl), run_baseline's targeted cases (settings_page, judo, selfchecks,
   xr_runtime, flash_grab), the body tests, relcheck, the menu path check.
 
+## revtest: the review of 12 December, points 8, 10, 11, 13, 14, 15 (branch agent/revtest, 2026-12-12)
+
+The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); each point's verdict is in that file.
+
+- **8, the Rig Studio past entity 255 (fixed).** The studio kept each humanoid's last pose in a table of 256 by entity
+  number. It now watches its one subject (`mt::watch`, `noted`). `vr_rigstudio_test_swing 300` fills the numbers under 300
+  first: 11/0 with the subject at 301; with the old limit put back it times out. `vr_meleeaudit_trail` (a debug drawing)
+  still keeps 256.
+- **10, the Quest's unused draw entries (prepared only).** The array holds 24 entries a brush slot and the merged draws
+  read the first 8 at most: at 1024 slots 64 KB of 96 are never read. `<kit>/scratch/revtest_point10.patch` uploads up to
+  the highest vertex command of the merge. It builds and draws on the PC with `-nobindless` (the Quest's path), seen
+  from e1m1's start only. To do on the headset: frame and GPU times A,B,B,A on a carved map, both eyes and a portal view
+  compared; apply it only if the gain is outside the noise.
+- **11, the strike's peak speed sampled again and again (left alone).** 16 swordsmen on the player (vrtesthall, ThinLTO,
+  399 frames, the PC busy with other builds): 7 samplings a frame on average, 16 at most, 0.43 us each: 3.1 us a frame,
+  6.9 at most. A cache with its invalidation is not worth that.
+- **13, the flood suite (the tests fixed, 14/0).**
+  - *Swimming* was fine. The wall is metal, and since blasts go by the material one blast's crater has a radius of 40, not
+    72: he does not fit. The test blasts twice, as its slime part did.
+  - *The stale shore:* a sliver of the wall under a unit thick really stands between the pool and the crater, so its foam
+    is right. The test now asks the carved world whether rock is left there. With the floods left out of the shore's
+    search on purpose, it fails.
+  - The water wall is in no protection zone since geomodprotect2: a flood meeting a zone's core is no longer tested here.
+- **14, the cross-platform hash scenario (fixed).** `xplat_hash_check.py` gives each log's own verdict (`xplat_scenario`:
+  each phase of the script reached, none failed) beside the hashes', and fails without it. 14/0 on two PC runs, hashes
+  equal.
+  - vrstart has 12 walls: `vr_geomodx_test find 12`. The sweep looked for walls again at each sphere when there were under
+    34, and ended early when its own crater left none: all 20 spheres are bored now.
+  - The relight's blast took its light's lamp with it, or fell in a protection zone: `vr_worldrelight_test find` passes
+    such walls over.
+  - `worldrelight_test.sh` had the same short sweep (17 of 40, never checked). It now asserts the sweeps, and bores two
+    more walls: 456 crater faces compared, 2 far darker than those beside them. 21/0.
+  - The archived Quest log (`review/questr29/results/xplat_quest_reference.txt`) is of the old script: capture it again.
+- **15, the checks that failed now and then.**
+  - *The drill's aim at the floor* (3.13 against 3): the hole's second sphere was measured while the aim still eased onto
+    the hole's bottom. How far it had come depends on the carve's time on the pool: 0.06 to 1.7 units as the spheres are
+    spaced. The test measures the spheres bored with the crosshair's point at rest (half a second): 1.93 at the floor, 2.63
+    at the wall, the same in 3 runs free and 3 with every core busy. The limit stays 3. The 3.13 itself was not seen again.
+  - *The shutdown over 20 s:* not seen in 12 runs of co-op and the carved entities (6 free, 6 with 20 busy workers): every
+    quit under 0.15 s. Each stage of a quit is now printed as it ends, not all at the end, and the harness names the last
+    one when it has to kill a game. The timeout stays.
+
+
+## revseat: two players' teleports, drills and a waiting shot kept apart (branch agent/revseat, 2026-12-12)
+
+Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failing check), then fixed; all four were true.
+
+- **Teleport aim between seats (2).** vr_teleport.cpp's aim, button and stick state was one for the machine, and every
+  seat's move runs `teleport::update`. With the headset player and the desk player: player 1's let-go landed where player
+  2 aimed, and player 2's let-go teleported player 1. The state is now the seat's (`seat::Part::Teleport`, `Gesture`);
+  the tests' forced landings act for seat 1 only.
+- **Remote teleports (3).** The server judged everyone by the host's `vr_teleport_enabled`. A player on Smooth + Teleport
+  joining a host with it off arrived at 200 units a second (his walk carried through), one on the bound button joining a
+  host on Smooth + Teleport was refused in a jump. `vr_teleport_enabled` is now a per-player preference (QVR_PREF, in
+  vr_prefs; the server asks `clientprefs::of`). `vr_teleport_range` is the host's rule (QVR_RULE): how far one can jump is
+  the game's, and the client then never aims further than the server takes. Net version 66.
+- **Drill loops (4).** vr_drillsound.cpp kept two voices for "your hands", stepped by each seat's view in turn under that
+  seat's entity: a drill put away beside another player's, or a player leaving, left its loops playing. One voice per
+  player and hand now (`voices`), each with its own clock. A seat's view drives its own player's, and any other player's
+  it draws that no view has driven this frame; one nobody drove last frame falls silent. With another local player, your
+  drill is heard by him as another player's (`vr_drillsnd_attn`).
+- **`vr_drill_sound_old` stays.** He has used the drill since the recorded sounds shipped but said nothing about them, so
+  the old set is kept for his A/B. It is the host's rule now: a host and client on different settings played the loops
+  twice or not at all.
+- **A waiting shot after a gun change (6).** A tap of fire during a procedural reload waits up to 0.25 s for the gun to
+  come back to its pose (`HeldShot`). Switching weapon in that time fired the new gun (a grenade from the launcher). The
+  shot now remembers its gun and is dropped with it. With the button still down the new gun fires, as holding fire over
+  any switch does. The swap and drop keys were right already: they wait for the shot. Two guns of the same kind are not
+  told apart (the shot goes from the second).
+- **Tests.** New `vr_seat_gesture_test` (seat_gesture_test.sh: mixed 14/10 before, 24/0 after; flat 8/2 before, 10/0
+  after; Debug menu), mp_test `mp_teleport_own` (7/2 with the host's setting judged, 9/0 after), flatprocreload_test's
+  `shot_change` and `shot_changeheld`.
+
 ## textweaks: the Texture Tweaks window: any map texture's look baked in, and all its marks in one place (branch agent/textweaks, 2026-12-12)
 
 His request (VR test hall notes, 2026-12-12): the carve insides' brightness, saturation, contrast and relief for any

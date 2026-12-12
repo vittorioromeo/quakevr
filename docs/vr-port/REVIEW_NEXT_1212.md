@@ -16,13 +16,18 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 2. **Teleport aim can leak between seats.** `vr_client.cpp:504,619` calls `teleport::update` for valid
    flat hands too. `vr_teleport.cpp:68–83,796–846` shares aim and release state. Bind the gesture to
    the initiating seat. Test a headset release while a second player turns, then swap seat order.
+   **TRUE, fixed (revseat):** player 1's let-go landed on player 2's aim, player 2's let-go teleported player 1.
 3. **Remote teleport validation uses the host's personal settings.** Compare `vr_physics.cpp:1560–1576`
    with `vr_teleport.cpp:828` and `vr_cvars.inc:1578`. Agree on the host's range limit and send each
    player's locomotion mode. Check airborne refusal and arrival speed with mode 2 joining mode 0.
+   **TRUE, fixed (revseat):** mode 2 joining mode 0 arrived at 200 units a second, mode 1 joining mode 2 was refused in
+   a jump. The mode is now each player's own (sent), the range the host's rule.
 4. **Drill audio still shares local voices.** `vr_drillsound.cpp:90,301–330` advances the same two
    voices and clock per view. Key loops by player and hand, update once per game frame and test releasing
    one drill while another keeps running. Retire `vr_drill_sound_old` after confirming the recorded set.
    The host and client currently choose their layers independently, risking missing or doubled loops.
+   **TRUE, fixed (revseat):** a drill put away or its player gone left loops playing; one voice a player and hand now.
+   `vr_drill_sound_old` stays (he has not said the recorded set is good yet) but is the host's rule, so both sides agree.
 5. **Destruction settings have no multiplayer owner.** Startup warnings cover `vr_cvars.inc:2542–2600`.
    Classify gameplay settings for explosions, doors and materials as host rules, rubble visuals as local.
    Check the rule payload size, late joins and restoration of personal settings after disconnect.
@@ -35,11 +40,14 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 6. **A queued flat reload action may survive a swap.** `vr_flatprocreload.cpp:160,2398–2471` tracks
    the hand. Test a tap followed by a drop or swap during recovery. Cancel the queued action if the
    original item leaves the hand, preserving taps on the same item.
+   **TRUE, fixed (revseat):** only the queued shot; after a switch the next gun fired it. The swap and drop keys already
+   wait for it.
 7. **Predicted climbing may release early.** `vr_climb.cpp:3199` changes a push to a grip on hand
    closure. `vr_pmove.cpp:1673` checks height before replay. Test closing and lifting under latency.
    Share the transition if the server corrects the predicted pose.
 8. **Rig Studio loses pose data for high entity numbers.** `vr_meleetell.cpp:72,249–263` rejects
    indices 256 and above. Record the selected subject directly and test a crowded map.
+   *Verdict (revtest): TRUE, fixed: the studio's subject is watched by itself, whatever its number.*
 
 ## Performance candidates
 
@@ -52,9 +60,11 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 10. **Quest uploads unused draw entries.** `iw/r_world_arrays.c:307` uploads the group tail reserved
     in `r_brush.c:1022`. At 1,024 slots and eight commands per slot that is 64 KiB per flush.
     Bound uploads by the highest referenced vertex command and verify both eyes and portal views on Quest.
+    *Verdict (revtest): TRUE by the code; a patch is prepared, not applied (no headset time to measure it).*
 11. **Repeated melee pose evaluation.** `vr_meleetell.cpp:150–187,532` samples a curve 48 times
     per timing calculation. Profile a crowd, then cache the peak by pose revision if material.
     Invalidate on editing the keys, chamber or reach.
+    *Verdict (revtest): PARTLY: it is sampled again and again, but 16 swordsmen cost 3 us a frame (7 at most): left.*
 12. **Carved audio rebuilds allocate repeatedly.** `vr_audiocarve.cpp:343,440–640` replaces request
     buffers and concatenates all detached meshes. Measure allocations and worker time across a sustained
     sweep. Reuse scratch capacity only after the previous build completes and cap retention on map changes.
@@ -66,10 +76,14 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 13. **Flood suite fails on both builds.** `geomodwater_test.sh` scored 13/14. Check the e1m1 swim
     placement before diagnosing swimming, then isolate the stale slime shore separately
     (`vr_geomodwater_test.cpp:707–742,920`).
+    *Verdict (revtest): TRUE, both faults in the test, not in the game; fixed, 14/0.*
 14. **Matching hashes can describe incomplete scenarios.** The PC runs agreed on all four dumps.
     Both failed two relight assertions, vrstart wall discovery and the sweep. The archived Quest log
     reports 12 walls against a 34-wall assertion and 16 of 20 spheres. Use a map-specific fixture,
     require the intended sweep count and report scenario success separately from hash equality.
+    *Verdict (revtest): TRUE, fixed; the archived Quest log needs a new capture.*
 15. **Intermittent checks need isolation.** One floor aim run measured 3.13 units against a 3-unit
     limit. Repeats passed. Co-op and entity tests each saw one shutdown timeout under load. Repeat with
     fixed seeds and log the final pose and shutdown phase before changing tolerances or timeouts.
+    *Verdict (revtest): PARTLY: the aim's spread explained and measured at rest, its 3 units kept; the shutdown did not
+    come again in 12 runs, and its stage is logged now.*

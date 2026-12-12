@@ -914,6 +914,7 @@ extern "C" void CL_SeatFrame()
     localTestFrame();     // seatlocal
     toolsyncTestFrame();  // toolsync2
     mixedTestFrame();     // mixedseats
+    gestureTestFrame();   // revseat
     joinTestFrame();
     hotplugTestFrame(); // splitfix
 }

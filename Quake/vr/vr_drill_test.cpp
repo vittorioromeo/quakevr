@@ -966,7 +966,7 @@ QVR_DEBUG_CMD void test_f()
         // drillflat: flat play's drill on the crosshair. `flataim reset`: the measure from here; `flataim look
         // <pitch>`: the view pitched (down positive); `flataim [carved] [units]`: since the reset the crosshair's point
         // never stood more than `units` (1.5) off the drawn bit's line, the other hand never left the bar since it
-        // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray.
+        // took it; carved: a sphere bored, its centre within 2 x `units` of the crosshair's ray (that point at rest).
         Stats&      ds  = stats();
         const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
         if (!strcmp(arg, "reset"))
@@ -974,6 +974,7 @@ QVR_DEBUG_CMD void test_f()
             ds.measureFlatAim = true;
             ds.flatFrames     = 0;
             ds.flatOff        = 0.f;
+            ds.raySpheres     = 0;
             ds.flatOffSum[0] = ds.flatOffSum[1] = ds.flatOffSum[2] = 0.f;
             t.check(true, name, "the measure reset");
         }
@@ -1017,27 +1018,24 @@ QVR_DEBUG_CMD void test_f()
             const bool  carved = !strcmp(arg, "carved");
             const int   at     = carved ? 3 : 2;
             const float tol    = Cmd_Argc() > at ? static_cast<float>(Q_atof(Cmd_Argv(at))) : 1.5f;
-            glm::vec3   org, dir;
-            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, dir);
-            const glm::vec3 c{ds.lastCentre[0], ds.lastCentre[1], ds.lastCentre[2]};
-            const float     off = glm::length((c - org) - dir * glm::dot(c - org, dir));
             Con_Printf(
                 "drill_flataim: %d frames, the crosshair's point %.2f units off the bit's line (the mean); the bar's "
-                "hand %s, off it %d frames; %d spheres, the last one's centre %.2f off the crosshair's ray, %.1f "
-                "along it\n",
+                "hand %s, off it %d frames; %d spheres, %d with that point at rest, the last of those %.2f off the "
+                "crosshair's ray, %.1f along it\n",
                 ds.flatFrames,
                 ds.flatOff,
                 ds.flatGripSeen ? "took it" : "never on it",
                 ds.flatGripLost,
                 ds.carves,
-                off,
-                glm::dot(c - org, dir));
+                ds.raySpheres,
+                ds.rayOff,
+                ds.rayAlong);
             t.check(flatplay::active() && ds.flatFrames > 0, name, "flat play's drill seen");
             t.check(ds.flatOff <= tol, name, "the bit's line on what the crosshair is on");
             t.check(ds.flatGripSeen && ds.flatGripLost == 0, name, "the other hand never left the bar");
             if (carved)
             {
-                t.check(ds.carves > 0 && off <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
+                t.check(ds.raySpheres > 0 && ds.rayOff <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
             }
         }
     }

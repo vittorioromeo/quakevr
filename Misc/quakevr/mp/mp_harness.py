@@ -432,9 +432,15 @@ class Instance:
             try:
                 self.proc.wait(timeout)
             except subprocess.TimeoutExpired:
+                self.read()
+                # (vr_startup.cpp prints each stage as it is done; "total": past the last, the process itself never ended)
+                stages = [l.strip() for l in self.lines if l.startswith("quit: ")]
                 self.proc.kill()
                 self.proc.wait()
-                self.s.note("%s: did not quit within %d s: killed" % (self.name, timeout))
+                text = "%s: did not quit within %d s: killed; the quit's last stage done: %s" % (
+                    self.name, timeout, stages[-1] if stages else "none (the command not reached)")
+                self.s.note(text)
+                print("  note: " + text, flush=True)
                 return None
         self.read()
         return self.proc.returncode
