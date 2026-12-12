@@ -4,8 +4,8 @@
 //           every seat draws every player's wounds (its own body's, its copies of the others') and the grunt's
 //   armour  (his item 1) armoured grunts in front of both seats: one gibbed alive, one killed and its corpse gibbed, one
 //           killed and its head popped: no seat draws any of their plates after (none frozen where it died)
-//   rope    (his item 3) seat 1 climbs a rope (vrropes) while seat 2 watches: seat 2's copy of him rises smoothly, its
-//           steps a frame as even as the server's
+//   rope    (his item 3) seat 1 climbs a rope (vrropes) while seat 2 watches: seat 2's copy of him rises as his own
+//           body does, frame by frame (his pelvis sways with his hands: the copy is held to that, not the server's line)
 //   armfloat, armblast, armseat, armdebris (his item 1: the suit standing where an armoured grunt died; armseat the
 //           cause: each seat's pass drew the last seat's relinked plates), seatfire (each seat's +attack fires)
 //   flatlegs  (flatanimsync) seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of him moves the leg as his own
@@ -41,6 +41,7 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -74,6 +75,10 @@ enum class Mode
 constexpr int syncPad      = 0;    // the mock pad that joins seat 2
 constexpr int giveUpFrames = 1440; // a stage's give-up (20 s of game time): a FAIL "timed out"
 constexpr int ropeSamples  = 160;  // frames of the climb sampled (over two seconds)
+// units: a frame's rise of seat 2's copy of the climber and of the climber's own body are at most this far apart
+// (measured 0.18: the copy's eased move onto the server's holds and its coordinates' sixteenths; the copy stepping up
+// the rope, splitsync's fault, was over 1)
+constexpr float ropeStepApart = 0.3f;
 
 struct SyncTest
 {
@@ -281,6 +286,26 @@ void faceEachOther(const float ahead)
                     p->v.angles[1] + 180.f));
 }
 
+// Seat `s` looks at player `target`'s chest (three quarters up his box) from his own eyes. (seatsync: on e1m1 seat 2
+// stands 4 units lower than seat 1, 112 units off: seat 1's level look went 0.09 units over the top of his box, so the
+// crosshair was on the wall behind him and the shotgun's pellets, sent at what the crosshair is on, passed his ear.)
+void lookAtChest(const int s, const edict_t* target)
+{
+    const edict_t* p = playerOf(s);
+    if (!p || !target)
+    {
+        return;
+    }
+    const glm::vec3 eye{p->v.origin[0], p->v.origin[1], p->v.origin[2] + p->v.view_ofs[2]};
+    const glm::vec3 chest{target->v.origin[0],
+                          target->v.origin[1],
+                          target->v.origin[2] + glm::mix(target->v.mins[2], target->v.maxs[2], 0.75f)};
+    const glm::vec3 d = chest - eye;
+    const Scope     in(at(s));
+    cl.viewangles[PITCH] = -glm::degrees(za::atan2(d.z, glm::length(glm::vec2{d.x, d.y}))); // (Quake's: down is positive)
+    cl.viewangles[YAW] = glm::degrees(za::atan2(d.y, d.x));
+}
+
 // ---- woundmatch (splitfix3, his item 1) ------------------------------------------------------------------------------
 constexpr int   matchGrid    = 64;   // the masks compared on a grid this fine over the skin (their own sizes differ)
 constexpr int   matchTexel   = 24;   // a texel this red or charred (of 255) is wounded
@@ -378,6 +403,7 @@ void woundsStage()
                 return;
             }
             Cbuf_AddText("vr_flat_holsters 0; seat 1 impulse 154\n"); // (the shotguns into the hands: split21_test's way)
+            lookAtChest(0, playerOf(1)); // (seat 2 has stood on his floor since stage 2: aimed at, not looked level at)
             next();
             return;
         }
@@ -386,7 +412,7 @@ void woundsStage()
             {
                 return;
             }
-            // PvP (his item 10): seat 1 shoots seat 2 (a real shot: the pellets' wounds) ...
+            // PvP (his item 10): seat 1 shoots seat 2 (a real shot at his chest: the pellets' wounds) ...
             t.health = playerOf(1) ? playerOf(1)->v.health : 0.f;
             t.shells = playerOf(0) ? playerOf(0)->v.ammo_shells : 0.f;
             if (const edict_t* a = playerOf(0); a && playerOf(1))
@@ -892,19 +918,33 @@ void ropeStage()
                 static_cast<double>(ow),
                 static_cast<double>(cm),
                 static_cast<double>(cw));
-            if (cw > 0.5f)
+            // (seatsync) What is sampled is each body's pelvis, and a climber's own pelvis sways with his hands: the lower
+            // hand stretches to 14 units under his eyes and takes the trunk a unit down and back with it, then lets go and
+            // the trunk is back in two frames (every 16 frames here; 0.85 a frame over his mean, in his own body as he draws
+            // it). That is his pose, not the copy's lag: the copy is held to his own body's step, frame by frame.
+            float apart = 0.f;
+            for (int i = 1; i < ropeSamples; i++)
             {
-                Con_Printf("seat_sync_test: the copy's steps:");
+                apart = za::max(apart, za::abs((t.copyZ[i] - t.copyZ[i - 1]) - (t.ownZ[i] - t.ownZ[i - 1])));
+            }
+            if (apart > ropeStepApart)
+            {
+                Con_Printf("seat_sync_test: the steps (his own body's, the copy's):");
                 for (int i = 1; i < ropeSamples; i++)
                 {
-                    Con_Printf(" %.1f", static_cast<double>(t.copyZ[i] - t.copyZ[i - 1]));
+                    Con_Printf(" %.1f %.1f,",
+                               static_cast<double>(t.ownZ[i] - t.ownZ[i - 1]),
+                               static_cast<double>(t.copyZ[i] - t.copyZ[i - 1]));
                 }
                 Con_Printf("\n");
             }
             check(cm > 0.3f, va("seat 2's copy of seat 1 rises with him (%.2f a frame)", static_cast<double>(cm)));
-            check(cw <= za::max(0.5f, sw * 1.5f + 0.25f),
-                  va("seat 2's copy of seat 1 climbs smoothly: its most uneven step %.2f off its mean (the server's %.2f)",
+            check(apart <= ropeStepApart,
+                  va("seat 2's copy of seat 1 climbs as smoothly as his own body: a frame's step at most %.2f off his own's (its "
+                     "most uneven step %.2f off its mean, his own body's %.2f, the server's %.2f)",
+                     static_cast<double>(apart),
                      static_cast<double>(cw),
+                     static_cast<double>(ow),
                      static_cast<double>(sw)));
             finish();
             return;
