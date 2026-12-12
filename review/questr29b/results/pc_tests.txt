@@ -1,0 +1,9 @@
+geomodrender: 31 passed, 0 failed
+gles_render: FAIL both runs drew the eye (means 6.3, 6.1)
+gles_render: PASS ES compiled every program (0 shader errors)
+gles_render: PASS -glesnoext: on, every program compiled (0 shader errors)
+gles_render: FAIL -glesnoext: both drew (means 6.1, 6.1)
+gles_render: FAIL arrays: ES drew 125 calls as 19 draws (0 alone, 13 on the bound path; world arrays: 23 sets, 77 textures)
+gles_render: FAIL arrays: both drew (means 6.1, 6.1)
+gles_render: FAIL sub-image: both drew (means 7.4, 7.4)
+gles_render: 16 passed, 5 failed
