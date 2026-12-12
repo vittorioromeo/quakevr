@@ -1189,6 +1189,11 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		if (trace.startsolid && clip->passedict &&
 			VR_PropLetsOut (clip->passedict, touch, clip->start, clip->mins, clip->maxs, clip->end, propshape))
 			continue;
+		// QVR (spawnspread): two living players in each other (one arrived where no place beside the other was free)
+		// pass through each other until they are apart: their bodies' moves, never a shot; not in deathmatch
+		// (vr/vr_spawnspread.cpp)
+		if (trace.startsolid && clip->bodymove && clip->passedict && VR_TeammatesLetOut (clip->passedict, touch))
+			continue;
 		// QVR END
 		if (trace.allsolid || trace.startsolid ||
 		trace.fraction < clip->trace.fraction)

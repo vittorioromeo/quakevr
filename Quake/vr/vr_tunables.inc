@@ -227,6 +227,7 @@ QVR_TUNABLE(vr_geomod_blast_ms, "1") // a crater's brushes made at most this man
 QVR_TUNABLE(vr_geomod_protect_across, "24") // geomodprotect2: a protected door's, button's or gate's zone reaches this far through its wall (along it: vr_geomod_protect_radius), so a wall facing it across a room stays breakable
 QVR_TUNABLE(vr_geomod_rubble_life, "5") // rubble lies this many seconds, then fades out over one
 QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the oldest go first)
+QVR_TUNABLE(vr_geomod_rubble_sound, "0.5") // a crater's chunks land heard as what they are made of, this loud (0: silent)
 QVR_TUNABLE(vr_geomod_island_max, "32768") // carveislands: a carved piece left hanging in the air (touching nothing that stands) goes with the cut that made it so, up to this volume (units cubed: 32768 a block of 32; bigger ones are left; 0: none goes)
 QVR_TUNABLE(vr_geomod_island_small, "64") // ... one under this volume just goes; a bigger one falls as rubble chunks of its pieces' size and texture
 QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
@@ -1178,9 +1179,6 @@ QVR_TUNABLE(vr_agrunt_tell_reach_axe, "24") // units ... an axe's head
 QVR_TUNABLE(vr_agrunt_tell_reach_hammer, "44") // units ... a hammer's head
 QVR_TUNABLE(vr_agrunt_tell_chamber, "3") // units the chamber (the wind-up key) is drawn further back (x1.15 for the heavy ones)
 QVR_TUNABLE(vr_agrunt_tell_twist, "1.3") // the wind-up's torso twist times this (its shoulders turned to the chamber's side)
-QVR_TUNABLE(vr_agrunt_tell_guard_sword, "1") // share of a sword's natural guard (its point forward at your chest) over the old upright one
-QVR_TUNABLE(vr_agrunt_tell_guard_axe, "1") // ... an axe's (cocked at its shoulder)
-QVR_TUNABLE(vr_agrunt_tell_guard_hammer, "1") // ... a hammer's (up by its shoulder)
 QVR_TUNABLE(vr_agrunt_tell_stance_yaw, "16") // degrees its torso turns sideways near its enemy (its weapon's shoulder back)
 QVR_TUNABLE(vr_agrunt_tell_stance_near, "120") // units: the full stance within this of its enemy
 QVR_TUNABLE(vr_agrunt_tell_stance_far, "300") // units: no stance beyond this

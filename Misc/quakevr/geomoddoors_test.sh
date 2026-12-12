@@ -19,12 +19,12 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomoddoors_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
-vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;\
+vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;\
 $T rocketbitcheck;$T rebreak;vr_waitprint 1200 geomoddoors: debris gone;$T fade;$T sound;wait10;$T soundoff;wait10;\
 $T soundcheck;$T frame;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
-for p in before key blast rest block rocketbit rocketbitcheck rebreak fade sound soundoff soundcheck frame loaded; do
+for p in before key blast rest bitsound block rocketbit rocketbitcheck rebreak fade sound soundoff soundcheck frame loaded; do
 	expect_verdict "$log" "geomoddoors_$p" "vr_geomoddoors_test $p"
 done
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;toggleconsole;quit" \

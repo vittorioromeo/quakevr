@@ -3208,6 +3208,12 @@ Ent VR_CoopSpawnPoint (Ent self)
 	}
 	// lastspawn = first;
 	G->lastspawn = Ent (first);
+	// (spawnspread: not deathmatch: the first start, taken; PutClientInServer finds the place beside it for every
+	// spawn point there is, VR_SpawnPlace_Arrive. Deathmatch without its own starts: as it was, below.)
+	if (!G->deathmatch)
+	{
+		return Ent (first);
+	}
 	// s = first;
 	s = first;
 	// for(float j = 0; j < 64; j++)
@@ -3608,6 +3614,9 @@ void PutClientInServer ()
 	qc::DecodeLevelParms ();
 	// spot = SelectSpawnPoint ();
 	spot = qc::SelectSpawnPoint (game::self ()).ofs ();
+	// (spawnspread: not deathmatch, and a living player in it: a free place beside it, else the spot itself, where the
+	// arrival spares him and they pass through each other -- vr_spawnplace.cpp)
+	spot = qc::VR_SpawnPlace_Arrive (game::self (), Ent (spot)).ofs ();
 	// W_SetCurrentAmmo();
 	qc::W_SetCurrentAmmo (game::self ());
 	// self.attack_finished = time;
@@ -3736,7 +3745,8 @@ void PutClientInServer ()
 	// VR_Forcegrab_Reset(self);
 	qc::VR_Forcegrab_Reset (G->self);
 	// spawn_tdeath(self.origin, self);
-	qc::spawn_tdeath (E (G->self)->origin, G->self);
+	// (spawnspread: not deathmatch: the arrival's teledeath spares the other players -- vr_spawnplace.cpp)
+	qc::VR_SpawnPlace_Tdeath (game::self ());
 	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
