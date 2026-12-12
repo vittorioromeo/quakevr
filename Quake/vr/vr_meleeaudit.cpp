@@ -1,5 +1,6 @@
 // vr_meleeaudit.cpp -- the melee audit's logger (vr_meleeaudit.hpp): reads the armed humanoids' acts and drawn
-// weapons, writes "MA|" lines; changes nothing in the game.
+// weapons, writes "MA|" lines; changes nothing in the game. Its vr_unarmedtell_test ("meleeunarmed") times the
+// humanoids' punches and shoves against the unarmed attacks' phase multipliers, which it sets while it runs.
 
 #include "vr_meleeaudit.hpp"
 
@@ -8,7 +9,12 @@
 #include "quakedef.h"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
+#include "vr_meleetell.hpp"
 #include "vr_progs.hpp"
+#include "vr_testkit.hpp"
+#include "vr_tunables_api.hpp"
+#include "tunables/vr_tunables_misc_u.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_geom.hpp"
@@ -78,6 +84,276 @@ void shots_f()
     }
     return best - 16.f;
 }
+
+// ---- vr_unarmedtell_test (ROUND28 "meleeunarmed"): the unarmed attacks' phase multipliers in a running game ----
+// Scene unarmed_phases: a fist grunt at you (god), vr_agrunt_shove 2 so it shoves you too. Each punch and shove of a
+// humanoid, from its start:
+//  - probed: the game's own length of the act (QC VR_AGP_Length) with every multiplier at 1, then with each at 2
+//    alone. Each makes the act longer by its own phase, the four phases are the whole act, and the act's length at
+//    the stage's multipliers is each phase times its own;
+//  - watched: its blow (vr_ag_act_hit) lands at the stage's wind-up and strike, and the act ends at its length (its
+//    think's next tenth of a second).
+// Stage 0 runs the multipliers at 1, stage 1 Wind-Up 2, Strike 2, Follow-Through 0.5, Recovery 2 (the blow twice as
+// late). Each stage needs 3 punches and a shove. Ends `unarmedtell_test: N passed, M failed`.
+constexpr int         utPhases             = meleetell::NumUnarmedMuls;
+constexpr float       utStage[2][utPhases] = {{1.f, 1.f, 1.f, 1.f}, {2.f, 2.f, 0.5f, 2.f}};
+constexpr float       utPunch = 1.f, utShove = 4.f; // QC VR_AGP_PUNCH, VR_AGP_SHOVE
+constexpr int         utPunchesNeeded = 3, utShovesNeeded = 1;
+constexpr double      utStageTime = 90.0; // game seconds a stage may take
+constexpr int         utTracked   = 8;
+constexpr const char* utName      = "unarmedtell_test";
+
+struct UnarmedAct
+{
+    int   num    = 0;     // its humanoid's edict (0: a free slot)
+    float seenAt = -1.f;  // the last act of it looked at (its vr_ag_act_at)
+    bool  active = false; // that act is being watched
+    bool  shove  = false;
+    bool  blow   = false;    // its blow seen
+    float phase[utPhases]{}; // its phases' lengths with every multiplier at 1 (s)
+    float length = 0.f;      // its length at the stage's multipliers
+    float blowAt = 0.f;      // ... and its blow, from its start
+};
+struct UnarmedTest
+{
+    bool           on        = false;
+    int            stage     = 0;
+    double         stageEnds = 0.0;
+    int            punches = 0, shoves = 0; // this stage's, watched to their end
+    float          kept[utPhases]{};
+    UnarmedAct     acts[utTracked];
+    testkit::Tally t;
+};
+UnarmedTest ut; // seat-shared: one test of the server's humanoids
+
+[[nodiscard]] const Tunable& utTunable(int phase)
+{
+    const Tunable* t[utPhases] = {&vr_unarmed_tell_mul_windup,
+                                  &vr_unarmed_tell_mul_strike,
+                                  &vr_unarmed_tell_mul_follow,
+                                  &vr_unarmed_tell_mul_recover};
+    return *t[phase];
+}
+
+void utSet(const float m[utPhases]) // (a development build's live values)
+{
+    for (int p = 0; p < utPhases; p++)
+    {
+        tunableSet(tunableIndex(utTunable(p).name), va("%g", static_cast<double>(m[p])));
+    }
+}
+
+void utFinish()
+{
+    utSet(ut.kept);
+    ut.on = false;
+    ut.t.verdict(utName);
+}
+
+// The game's length of humanoid `e`'s act now (QC VR_AGP_Length), the multipliers `m`
+[[nodiscard]] float utLength(edict_t* e, func_t fn, const float m[utPhases])
+{
+    utSet(m);
+    pr_global_struct->time = static_cast<float>(qcvm->time);
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+    PR_ExecuteProgram(fn);
+    return G_FLOAT(OFS_RETURN);
+}
+
+void utProbe(edict_t* e, func_t fn, UnarmedAct& a, float kind)
+{
+    const float one[utPhases] = {1.f, 1.f, 1.f, 1.f};
+    const float base          = utLength(e, fn, one);
+    float       sum           = 0.f;
+    bool        each          = true;
+    for (int p = 0; p < utPhases; p++)
+    {
+        float m[utPhases] = {1.f, 1.f, 1.f, 1.f};
+        m[p]              = 2.f;
+        a.phase[p]        = utLength(e, fn, m) - base;
+        sum += a.phase[p];
+        each = each && a.phase[p] > 0.001f;
+    }
+    // (a punch's blow at 0.8 of its strike: the strike to it four times its follow-through)
+    const bool split = a.shove ||
+                       za::fabs(a.phase[meleetell::UnarmedStrike] - 4.f * a.phase[meleetell::UnarmedFollow]) < 1e-4f;
+    char       what[32];
+    q_snprintf(what, sizeof(what), a.shove ? "shove" : "punch (kind %g)", static_cast<double>(kind));
+    ut.t.check(each && split && za::fabs(sum - base) < 1e-4f,
+               utName,
+               va("a %s: each multiplier at 2 makes the act longer by its own phase, the four the whole act (%.3f + %.3f + "
+                  "%.3f + %.3f = %.3f s, the act %.3f s)",
+                  what,
+                  a.phase[0],
+                  a.phase[1],
+                  a.phase[2],
+                  a.phase[3],
+                  sum,
+                  base));
+    const float* m = utStage[ut.stage];
+    a.length       = utLength(e, fn, m);
+    a.blowAt       = m[0] * a.phase[0] + m[1] * a.phase[1];
+    float want     = 0.f;
+    for (int p = 0; p < utPhases; p++)
+    {
+        want += m[p] * a.phase[p];
+    }
+    ut.t.check(za::fabs(a.length - want) < 1e-4f,
+               utName,
+               va("stage %d, a %s: the act's length each phase times its multiplier (%.3f s, %.3f wanted)",
+                  ut.stage,
+                  what,
+                  a.length,
+                  want));
+    Con_Printf("%s: stage %d, a %s: phases %.3f %.3f %.3f %.3f s, the act %.3f s, its blow at %.3f s\n",
+               utName,
+               ut.stage,
+               what,
+               a.phase[0],
+               a.phase[1],
+               a.phase[2],
+               a.phase[3],
+               a.length,
+               a.blowAt);
+}
+
+void utFrame()
+{
+    if (!sv.active || cls.state != ca_connected)
+    {
+        ut.t.check(false, utName, "the game ended under the test");
+        utFinish();
+        return;
+    }
+    const progs::ServerVm      vm;
+    const progs::FieldOffsets& f  = progs::fields();
+    const func_t               fn = progs::findFunction("VR_AGP_Length");
+    if (!fn || f.vr_ag_act < 0 || f.vr_ag_act_at < 0 || f.vr_ag_act_hit < 0)
+    {
+        ut.t.check(false, utName, "no VR_AGP_Length or act fields in this game");
+        utFinish();
+        return;
+    }
+    const float now = static_cast<float>(qcvm->time);
+    for (int i = 2; i < qcvm->num_edicts; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e->free || e->v.health <= 0.f)
+        {
+            continue;
+        }
+        const float act = progs::fieldFloat(e, f.vr_ag_act);
+        const float at  = progs::fieldFloatOr(e, f.vr_ag_act_at, 0.f);
+        UnarmedAct* a   = nullptr;
+        for (UnarmedAct& s : ut.acts)
+        {
+            a = s.num == i ? &s : a;
+        }
+        const bool unarmed = act == utPunch || act == utShove;
+        if (a && a->active && (!unarmed || at != a->seenAt))
+        {
+            // The watched act over: at its length, or the tenth of a second of its think after it
+            a->active     = false;
+            const float s = now - a->seenAt;
+            const char* w = a->shove ? "shove" : "punch";
+            if (s < a->length - 0.05f)
+            {
+                Con_Printf("%s: a %s broken off %.3f s in (not counted)\n", utName, w, s);
+            }
+            else
+            {
+                ut.t.check(a->blow, utName, va("stage %d, a %s: its blow seen", ut.stage, w));
+                ut.t.check(s >= a->length - 0.002f && s <= a->length + 0.135f,
+                           utName,
+                           va("stage %d, a %s: over %.3f s after its start (its length %.3f s)", ut.stage, w, s, a->length));
+                (a->shove ? ut.shoves : ut.punches)++;
+            }
+        }
+        if (unarmed && now - at <= 0.03f && (!a || at != a->seenAt))
+        {
+            for (UnarmedAct& s : ut.acts)
+            {
+                a = !a && s.num == 0 ? &s : a;
+            }
+            if (!a)
+            {
+                continue; // (more humanoids than the test follows)
+            }
+            *a        = UnarmedAct{};
+            a->num    = i;
+            a->seenAt = at;
+            a->active = true;
+            a->shove  = act == utShove;
+            utProbe(e, fn, *a, progs::fieldFloatOr(e, f.vr_ag_act_kind, 0.f)); // (leaves the stage's multipliers set)
+        }
+        if (a && a->active && !a->blow && progs::fieldFloat(e, f.vr_ag_act_hit) != 0.f)
+        {
+            a->blow       = true;
+            const float s = now - a->seenAt;
+            ut.t.check(s >= a->blowAt - 0.002f && s <= a->blowAt + 0.04f,
+                       utName,
+                       va("stage %d, a %s: its blow %.3f s after its start (%.3f s by its wind-up and strike)",
+                          ut.stage,
+                          a->shove ? "shove" : "punch",
+                          s,
+                          a->blowAt));
+        }
+    }
+    const bool enough = ut.punches >= utPunchesNeeded && ut.shoves >= utShovesNeeded;
+    if (!enough && qcvm->time < ut.stageEnds)
+    {
+        return;
+    }
+    ut.t.check(enough,
+               utName,
+               va("stage %d: %d punches and %d shove watched to their end in %.0f s (%d, %d seen)",
+                  ut.stage,
+                  utPunchesNeeded,
+                  utShovesNeeded,
+                  utStageTime,
+                  ut.punches,
+                  ut.shoves));
+    if (!enough || ut.stage == 1)
+    {
+        utFinish();
+        return;
+    }
+    ut.stage   = 1;
+    ut.punches = ut.shoves = 0;
+    ut.stageEnds           = qcvm->time + utStageTime;
+    for (UnarmedAct& s : ut.acts)
+    {
+        s.active = false; // (begun at the first stage's multipliers: not watched on)
+    }
+    utSet(utStage[1]);
+}
+
+void unarmedTest_f()
+{
+    if (ut.on)
+    {
+        return;
+    }
+    if (!sv.active || tunableIndex(utTunable(0).name) < 0)
+    {
+        Con_Printf("%s: needs a running game and a development build (the tunables live)\n", utName);
+        testkit::Tally none;
+        none.check(false);
+        none.verdict(utName);
+        return;
+    }
+    ut    = UnarmedTest{};
+    ut.on = true;
+    for (int p = 0; p < utPhases; p++)
+    {
+        ut.kept[p] = utTunable(p).value;
+    }
+    {
+        const progs::ServerVm vm;
+        ut.stageEnds = qcvm->time + utStageTime;
+    }
+    utSet(utStage[0]);
+}
 } // namespace
 
 // vr_meleeaudit_trail 0|1: each armed humanoid's blade tip leaves a short trail (scene meleeswings: the arc's shape
@@ -96,6 +372,7 @@ void init()
     Cmd_AddCommand("vr_meleeaudit_trail", trail_f);
     Cmd_AddCommand("vr_meleeaudit_log", log_f);
     Cmd_AddCommand("vr_meleeaudit_shots", shots_f);
+    Cmd_AddCommand("vr_unarmedtell_test", unarmedTest_f);
 }
 
 bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand)
@@ -130,6 +407,10 @@ bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand)
 
 void frame()
 {
+    if (ut.on)
+    {
+        utFrame();
+    }
     if ((st.logMode == 0 && !st.trail) || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
     {
         return;
