@@ -2177,6 +2177,42 @@ void piecesVertices()
     }
 }
 
+// The webs the hot things burn: one in flight those it goes through, every frame; the others (every `tick`) those near
+// their flame, foot to tip.
+void burnHot(const za::Span<const hot::Source> hots, const bool tick)
+{
+    const float r = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
+    for (za::SizeT i = 0; i < hots.size() && r > 0.f; ++i)
+    {
+        const hot::Source& s = hots[i];
+        if (!tick && !s.moving)
+        {
+            continue;
+        }
+        const float reach = s.moving ? s.size + 4.f : r * s.grow;
+        for (Web& w : st.webs)
+        {
+            // (the flame's nearest point to it, foot to tip)
+            const glm::vec3 p = s.moving
+                                    ? s.at
+                                    : glm::vec3{s.at.x, s.at.y, za::clamp(w.centre.z, s.bottom, za::max(s.bottom, s.top))};
+            if (w.burnT < 0.f && !w.carved && glm::length(w.centre - p) < reach + w.radius * 0.5f)
+            {
+                burn(w, p);
+                if (!s.standing)
+                {
+                    burnfx::lit(w.burnAt, w.radius * WEB_FIRE);
+                }
+                if (cl.time - st.builtTime < 3.0)
+                {
+                    w.gone = true; // (by a flame from the start, a torch's: never there, no glow)
+                    --st.stats.burnt;
+                }
+            }
+        }
+    }
+}
+
 // Everything that moved this frame through the webs: you (your body, your head, your hands), what you see moving
 // (monsters, other players, shots, gibs); and the flames near them.
 void tearsAndBurns(const glm::vec3& view)
@@ -2275,39 +2311,7 @@ void tearsAndBurns(const glm::vec3& view)
     // (within their own size: the thing goes through)
     const bool tick = cl.time >= st.nextFlames || st.nextFlames - cl.time > 0.2; // (cl.time gone back: a load)
     st.nextFlames   = tick ? cl.time + 0.2 : st.nextFlames;
-    {
-        const float                       r    = za::clamp(vr_amb_webs_burn.value, 0.f, 2000.f) / 3.f;
-        const za::Span<const hot::Source> hots = hot::sources();
-        for (za::SizeT i = 0; i < hots.size() && r > 0.f; ++i)
-        {
-            const hot::Source& s = hots[i];
-            if (!tick && !s.moving)
-            {
-                continue;
-            }
-            const float reach = s.moving ? s.size + 4.f : r * s.grow;
-            for (Web& w : st.webs)
-            {
-                // (the flame's nearest point to it, foot to tip)
-                const glm::vec3 p = s.moving
-                                        ? s.at
-                                        : glm::vec3{s.at.x, s.at.y, za::clamp(w.centre.z, s.bottom, za::max(s.bottom, s.top))};
-                if (w.burnT < 0.f && !w.carved && glm::length(w.centre - p) < reach + w.radius * 0.5f)
-                {
-                    burn(w, p);
-                    if (!s.standing)
-                    {
-                        burnfx::lit(w.burnAt, w.radius * WEB_FIRE);
-                    }
-                    if (cl.time - st.builtTime < 3.0)
-                    {
-                        w.gone = true; // (by a flame from the start, a torch's: never there, no glow)
-                        --st.stats.burnt;
-                    }
-                }
-            }
-        }
-    }
+    burnHot(hot::sources(), tick);
 }
 
 // ---- the vertices ---------------------------------------------------------------------------------------------------
@@ -3438,6 +3442,29 @@ void testFrame()
             {
                 hit(st.webs[static_cast<za::SizeT>(test.burnWeb)].centre + glm::vec3{0.f, 0.f, -20.f}, 120.f, true);
                 check(st.webs[static_cast<za::SizeT>(test.burnWeb)].burnT >= 0.f, "an explosion sets a web near it on fire");
+            }
+            // ... and each hot thing at one's middle (vr_hotsources.cpp: the flamethrower's flame, a held torch's, a flare)
+            for (const char* model :
+                 {"progs/s_burst_flame.spr", "progs/vrtorch.mdl", "progs/vr_flare.mdl", "progs/spike.mdl"})
+            {
+                int pick = -1;
+                for (za::SizeT k = 0; k < st.webs.size() && pick < 0; ++k)
+                {
+                    const Web& w = st.webs[k];
+                    pick         = w.burnT < 0.f && !w.gone && !w.carved ? static_cast<int>(k) : -1;
+                }
+                if (pick < 0)
+                {
+                    check(false, va("a web to try %s at", model));
+                    continue;
+                }
+                const bool burns = hot::kindOf(model) != hot::Kind::None;
+                hot::testClear();
+                hot::testAdd(model, st.webs[static_cast<za::SizeT>(pick)].centre, 12);
+                burnHot(hot::gatherAt(cl.time), true);
+                hot::testClear();
+                check((st.webs[static_cast<za::SizeT>(pick)].burnT >= 0.f) == burns,
+                      va("%s (%s) at a web: %s", model, hot::kindName(hot::kindOf(model)), burns ? "on fire" : "nothing"));
             }
             testGo(Step::Burnt);
             return;

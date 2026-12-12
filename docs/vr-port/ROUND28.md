@@ -6016,3 +6016,27 @@ cut blades "hover and float above the destroyed geometry").
   one 40-piece timber of 12,500 units cubed in an early sweep); a save's load takes it up to the max volume. A thing
   held only by brushes with no solid floats as the map is compiled, so it stays when its post is shot away (vrstart's
   lanterns: their hooks are func_detail_illusionary).
+
+## burnfx: burning grass, moss and cobwebs seen and heard (2026-12-12)
+
+Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns grass; moss "doesn't seem to react" to one.
+
+- **The moss, what was found.** At his note's spot (the torch's path in the note's entities file, the moss at 213 -417)
+  the code before this did burn strands with a held torch: 18 within 60 units of it, the nearest fully. So the held torch
+  was in the hot query. What was missing was anything to notice: a strand went to a dark stub in one frame, in the dark,
+  with no sound and no smoke. His replay could not be used to prove it: the replayed hand does not take the wall torch.
+  One real gap was found too: only strands over the flame's tip burnt, so a torch held up beside a lip, the flame's foot
+  by the strands' roots, burnt nothing (`vr_moss_test`'s new case: 0.06 without the fix, 1.00 with it).
+- **Moss now** burns over 1.8 s: the fire climbs the strand, which glows, shortens and chars with it (`gl_shaders.h`
+  moss; no CPU cost). The whole flame burns what it touches, foot to tip (`burnHot`, FLAME_BODY).
+- **A taken torch is one fire**, its drawn flame's foot and tip (`walltorch::flame`); the flame drawn on it (a temporary
+  entity) is no longer a second source (`walltorch::isTakenFlame`). Cobwebs test the flame's nearest point to them.
+- **Sound, smoke, embers** (`vr_burnfx.cpp`): grass, moss and webs tell it what catches (`burnfx::lit`); at most two
+  fires are followed, each with one looping crackle that moves with its front, a little smoke and a few embers; a whoosh
+  when a lot catches at once. A map's own standing flames are not told. No smoke or embers with Particles off or past 900
+  units. Rows: Tunables > Graphics > Ambient > Burning Grass, Moss and Webs (sound 0.6, full fire 15 cells, smoke,
+  embers). Sounds synthesised (`make_burn_sounds.py`).
+- **Saved games and multiplayer:** as before: each client burns its own from the flames and explosions it sees, nothing is
+  sent; the burns are in the saved game (vr_savefx). The sound and smoke are each client's own, from the same burns.
+- **Test:** `vr_burnfx_test [map]` (Debug menu): takes a wall torch, holds it to moss, a web and grass, then a small
+  patch and a whole field. `vr_burnfx_info`, `vr_moss_near` for looking.

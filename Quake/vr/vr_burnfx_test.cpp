@@ -57,6 +57,7 @@ enum class Step : za::U8
     Hold,  // held there
     Cool,  // nothing more to burn there: the fire dies, silent
     Small, // a small patch told: near silent
+    Field, // a field burning at once (a flamethrower's): bounded, its cost
 };
 enum Thing : int
 {
@@ -476,8 +477,38 @@ void testFrame()
                 return;
             }
             check(t.peak > 0.f && t.peak < QUIET, va("a small patch is near silent (level %.2f of 1)", t.peak));
+            clear();
+            t.peak   = 0.f;
+            t.voices = 0;
+            go(Step::Field);
+            return;
+        case Step::Field:
+        {
+            // (forty burns a frame for a second, each a flamethrower's flame on fresh grass, over 400 units)
+            for (int i = 0; i < 40 && t.frames <= 72; ++i)
+            {
+                const float a = static_cast<float>(i + t.frames * 40) * 2.39996f;
+                const float d = 200.f * static_cast<float>(i) / 40.f;
+                lit(playerAt() + glm::vec3{za::cos(a) * d, za::sin(a) * d, -24.f}, 6.f);
+            }
+            t.peak   = za::max(t.peak, s.level);
+            t.voices = za::max(t.voices, s.voices);
+            if (t.frames < 80 || s.alight > 0)
+            {
+                return;
+            }
+            check(t.peak > 0.9f && t.voices <= FRONTS && s.puffs < 150 && s.embers < 200,
+                  va("a whole field burning: level %.2f, %d voices, %d puffs, %d embers, out after %.1f s, %.3f ms a frame "
+                     "at most",
+                     t.peak,
+                     t.voices,
+                     s.puffs,
+                     s.embers,
+                     static_cast<double>(t.frames - 72) / 72.0,
+                     s.mostMs));
             finish();
             return;
+        }
         default:
             return;
     }

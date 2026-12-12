@@ -733,8 +733,11 @@ bool applyBurn(MossInstance& s, const Burn& b)
     {
         return false;
     }
+    if (s.state.y < 0.15f)
+    {
+        s.state.z = b.time; // (one burning or burnt already goes on from there: its fire isn't begun again)
+    }
     s.state.y = v;
-    s.state.z = b.time;
     return true;
 }
 
@@ -1565,7 +1568,7 @@ int burnAt(const glm::vec3& pos, const float radius, const bool heard = true)
 // The hot things seen (vr_hotsources.cpp, the one query: flames, the flamethrower's, a taken torch alight, flares, lava
 // nails): a still one burns the strands it touches from its foot to its tip, and further over the tip (the heat rises),
 // every FLAME_TICK (`tick`); one in flight burns those it goes through, every frame. The strands burnt.
-// (burnfx: only those over the tip before: a torch raised into the moss, its flame among the strands, burnt nothing)
+// (burnfx: only those over the tip before: a torch's flame raised beside a lip, its foot by the roots, burnt nothing)
 int burnHot(const za::Span<const hot::Source> hots, const bool tick)
 {
     const float r = za::clamp(vr_moss_burn_flame.value, 0.f, 256.f);
@@ -2472,9 +2475,11 @@ void testPlaced()
             const char* model;
             int         frame;
             bool        burns;
+            bool        beside{false}; // its foot by the root, not under the tip (a torch held up beside a lip)
         };
         const HotCase         cases[] = {{"progs/s_burst_flame.spr", 0, true},
                                          {"progs/vrtorch.mdl", 12, true},
+                                         {"progs/vrtorch.mdl", 16, true, true},
                                          {"progs/vr_flare.mdl", 0, true},
                                          {"progs/lspike.mdl", 0, true},
                                          {"progs/spike.mdl", 0, false}};
@@ -2503,7 +2508,9 @@ void testPlaced()
             const glm::vec3 r0 = glm::vec3{pick->rootLen};
             used.pushBack(r0);
             hot::testClear();
-            hot::testAdd(c.model, r0 - glm::vec3{0.f, 0.f, pick->rootLen.w + 4.f}, c.frame);
+            hot::testAdd(c.model,
+                         c.beside ? r0 + glm::vec3{7.f, 0.f, 3.f} : r0 - glm::vec3{0.f, 0.f, pick->rootLen.w + 4.f},
+                         c.frame);
             (void)burnHot(hot::gatherAt(cl.time), true);
             float burnt = 0.f;
             for (const Chunk& ch : state.chunks)
@@ -2514,9 +2521,10 @@ void testPlaced()
                 }
             }
             check(c.burns ? burnt > 0.5f : burnt == 0.f,
-                  va("%s (%s) under a strand: %s (%.2f)",
+                  va("%s (%s) %s a strand: %s (%.2f)",
                      c.model,
                      hot::kindName(hot::kindOf(c.model)),
+                     c.beside ? "beside the root of" : "under",
                      c.burns ? "chars it" : "nothing",
                      burnt));
         }
