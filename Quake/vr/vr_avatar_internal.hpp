@@ -430,9 +430,6 @@ struct BodyPitch
     // (gearSwimUntilt). Its own spring, as sliding's.
     float gearUpright{0.f};
     float gearUprightRate{0.f};
-    // crouchview: degrees the crouch tips his own trunk forward, as solveTorso last posed it (the squat's lean over the
-    // hips and the crouched pose's own turn, before the flat look's chest lean; 0 standing): ownCrouchTip.
-    float crouchTip{0.f};
     // Swimming's inputs, as last seen (vr_body_pitch prints them).
     int      waterlevel{0};
     bool     onGround{false};

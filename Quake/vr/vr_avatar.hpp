@@ -439,9 +439,6 @@ glm::vec3 poseOther(int                 player,
 [[nodiscard]] bool ownPitch(float& angle, float& lying, float& sliding);
 // Your own body's pitch (degrees forward) as last eased, whether or not it is posed this frame yet (ownPitch asks that).
 [[nodiscard]] float ownPitchAngle();
-// crouchview: degrees the crouch tips your own body's trunk forward, as last posed (0 standing; a full flat crouch: its
-// squat's lean over the hips and vr_body_crouch_torso_pitch). Not in ownPitchAngle: that is the whole body's turn.
-[[nodiscard]] float ownCrouchTip();
 // (swimpouch, the player's note 2026-12-11: the ammo pouch out of reach while swimming) Degrees of your own body's
 // swimming tilt (vr_body_swim_tilt) the gear ignores now: the holsters and pouches stay where your real, upright belt
 // and chest are while the drawn trunk swims (body::Carrier gives it to its Follower). vr_gear_swim_upright 0,

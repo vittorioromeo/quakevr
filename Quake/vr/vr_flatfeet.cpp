@@ -844,12 +844,6 @@ void bodyViewJudge()
     // (the look down: its rays find the trunk, in most frames -- a step's bob takes its edge out of the lowest row)
     const bool ok = bodyView.sampled >= bodyViewFrames - 2 && bodyView.gapLeast >= bodyViewGap &&
                     (c.clear ? bodyView.covered == 0 : bodyView.covered * 2 > bodyView.sampled);
-    if (bodyView.trace)
-    {
-        Con_Printf("flatbodyview: %d ends, the crouch's tip %.1f deg\n",
-                   bodyView.kase,
-                   static_cast<double>(avatar::ownCrouchTip()));
-    }
     if (bodyView.tally.check(ok, "flat_bodyview_test", what))
     {
         Con_Printf("flat_bodyview_test: PASS %s\n", what);
