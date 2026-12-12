@@ -1268,11 +1268,16 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 
 		if (!numtex)
 			continue;
-		if (!isworld && VR_GroupDrawSkip (e, r_bmodel_prepass ? 1 : 2)) // QVR: vr_debug_group_draw
-			continue;
-
 		for (numinst = bmodel_portal_counts[i-1]; i < count && ents[i]->model == model && !ents[i]->frame == !frame && numinst + bmodel_portal_counts[i] <= MAX_BMODEL_INSTANCES; i++) // QVR: one frame a batch (a pressed button's alternate textures: docs/vr-port/archive/ROUND21.md)
 			numinst += (ents[i]->model->texofs[texend] - ents[i]->model->texofs[texbegin]) > 0 ? bmodel_portal_counts[i] : 0;
+
+		// QVR BEGIN: vr_debug_group_draw. The upload includes this batch even when the pass skips it (ES depth pre-pass).
+		if (!isworld && VR_GroupDrawSkip (e, r_bmodel_prepass ? 1 : 2))
+		{
+			baseinst += numinst;
+			continue;
+		}
+		// QVR END
 
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)
 		{
