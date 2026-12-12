@@ -68,7 +68,8 @@ constexpr Card cards[] = {
 };
 constexpr int cardCount = static_cast<int>(sizeof(cards) / sizeof(cards[0]));
 
-constexpr const char* buttonText = "TRY IT OUT";
+constexpr const char* buttonText    = "TRY IT OUT";
+constexpr char        scenePrefix[] = "highlight_"; // every highlight's scenario's name starts with it
 
 // The panel at its full size (menu pixels, up and down "true" ones: vr_menupaint.hpp); all of it scaled down together
 // where there is less room, to minScale at most (smaller: unreadable, left out).
@@ -351,12 +352,9 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
     {
         return true;
     }
-    for (const Card& c : cards)
+    if (!q_strncasecmp(scenario::current(), scenePrefix, static_cast<int>(sizeof(scenePrefix)) - 1))
     {
-        if (!ZA_STRCMP(scenario::current(), c.scenario))
-        {
-            return false;
-        }
+        return false; // (a scene a highlight's map starts itself too: the destruction yard's EXTREME)
     }
     return ZA_STRCMP(sv.name, "vrstart") != 0;
 }
@@ -787,6 +785,34 @@ void test_f()
         stage(va("writeconfig cfgtest_hl_%d\nvr_scenario %s\nwait\n", here, cards[test.card].scenario), "configin");
         return;
     }
+    // yard: from the hub, the first card (the destruction yard's: vr_geomod 0 before) pressed: the setting on while the
+    // hub still runs, the yard loaded in that same frame, so never switched on in play (a long frame on a Quest).
+    // yardquit: the game quit where it is.
+    if (!q_strcasecmp(at, "yard"))
+    {
+        test = {};
+        check(shown() && state.installed[0] && vr_geomod.value == 0.f, "the yard's card shown, vr_geomod 0");
+        test.waits = host_framecount;
+        Cbuf_InsertText("vr_menu_highlights_test yardloaded\n"); // (after the scene's `map`, which goes before it)
+        state.focus = 0;
+        Key_Event(K_ENTER, true);
+        Key_Event(K_ENTER, false);
+        check(vr_geomod.value == 1.f && !ZA_STRCMP(sv.name, "vrstart"), "vr_geomod 1 before the yard loads");
+        return;
+    }
+    if (!q_strcasecmp(at, "yardloaded"))
+    {
+        check(vr_geomod.value == 1.f && !ZA_STRCMP(sv.name, "vrdestruct") && host_framecount == test.waits,
+              va("the yard loaded with it on, %d frames later", host_framecount - test.waits));
+        test.tally.verdict("highlights_yard");
+        return;
+    }
+    if (!q_strcasecmp(at, "yardquit"))
+    {
+        Con_Printf("highlights: quitting in %s, scene %s, vr_geomod %g\n", sv.name, scenario::current(), vr_geomod.value);
+        Cbuf_AddText("quit\n");
+        return;
+    }
     if (!q_strcasecmp(at, "shown"))
     {
         if (!shown() && ++test.waits < 120)
@@ -983,7 +1009,8 @@ void test_f()
         finish();
         return;
     }
-    Con_Printf("vr_menu_highlights_test [quick | config]: the main menu's Update highlights panel (a verdict line)\n");
+    Con_Printf(
+        "vr_menu_highlights_test [quick | config | yard | yardquit]: the main menu's Update highlights panel (a verdict line)\n");
 }
 
 } // namespace qvr::updatepanel

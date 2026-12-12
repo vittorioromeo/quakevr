@@ -20,3 +20,6 @@ sky* never
 *moss* moss density 1.6 length 1.2
 *swamp* moss density 1.5 length 1.3
 *wood* both density 0.9
+qd_woodbeam never
+qd_woodplank never
+qd_woodshingle never

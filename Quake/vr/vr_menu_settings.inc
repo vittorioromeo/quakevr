@@ -1371,6 +1371,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
             .help("The window's resolution, fullscreen or windowed, refresh rate, vertical sync and FPS limit (Ironwail's Display screen)."),
         vsyncRow(),
         fpsLimitRow(),
+        row(opt::vr_window_unfocused_rate).bothModes(), // (Recording's too, by Window Frame Rate)
         classic("OPT_FOV").flatOnly().help("How wide the desktop screen's view is, in degrees across."),
         row(opt::vr_flat_reflex)
             .flatOnly()

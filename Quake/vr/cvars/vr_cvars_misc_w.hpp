@@ -14,6 +14,7 @@ extern cvar_t vr_window_level;
 extern cvar_t vr_window_zoom;
 extern cvar_t vr_window_hud_mirror;
 extern cvar_t vr_window_hud_spectator;
+extern cvar_t vr_window_unfocused_rate;
 extern cvar_t vr_world_scale;
 extern cvar_t vr_weight_stamina;
 extern cvar_t vr_weight_drop;

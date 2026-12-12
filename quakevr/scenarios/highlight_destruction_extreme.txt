@@ -1,0 +1,12 @@
+# highlight_destruction_extreme: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". destructmap (ROUND28 "destructmap"): the destruction yard with nothing protected (the Extreme setting), run by the yard's EXTREME button. The settings go back to the player's when he leaves the map.
+title The destruction yard, Extreme: locked doors break too
+map vrdestruct
+god
+notarget
+cvar vr_geomod 2
+cvar vr_geomod_explosions 1
+cvar vr_geomod_doors 1
+cvar vr_geomod_insides 1
+give "Rocket Launcher" main
+cmd give r 100
+hint Nothing is protected now: shoot the locked steel door and its wall. START OVER goes back to the normal yard.
