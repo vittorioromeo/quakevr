@@ -36,7 +36,8 @@ The live round is [../ROUND26.md](../ROUND26.md).
 [STEALTH_PLAN.md](STEALTH_PLAN.md), [RELOAD_PLAN.md](RELOAD_PLAN.md), [MG3_PLAN.md](MG3_PLAN.md) (what was built is in
 STEALTH.md, RELOAD.md, MG3.md), [MP_DESIGN.md](MP_DESIGN.md) (superseded by [../MP_PLAN.md](../MP_PLAN.md) where they differ),
 [QC_JIT.md](QC_JIT.md) (the JIT idea; the plan is [../QC_TO_CPP.md](../QC_TO_CPP.md), the guide [../QUAKEC_MIGRATION.md](../QUAKEC_MIGRATION.md)),
-[CHECKLIST_REORG.md](CHECKLIST_REORG.md) (the checklist reorganisation).
+[CHECKLIST_REORG.md](CHECKLIST_REORG.md) (the checklist reorganisation),
+[CHECKLIST_DROPPED_1212.md](CHECKLIST_DROPPED_1212.md) (what became of each line at the 2026-12-12 tidy).
 
 ## Other
 

@@ -1,0 +1,7 @@
+# mantle_room: vrmantle (ROUND28): the mantling test map, its blocks ahead (waist and chest high) and the pools behind.
+title The mantling room: blocks to climb, a gun in one hand
+map vrmantle
+god
+notarget
+give "Shotgun" main
+hint Push the gun down on top of a block and keep pushing: you go up and over. The empty hand has to grip the edge, unless Only With Weapons (Movement > Climbing) is off.

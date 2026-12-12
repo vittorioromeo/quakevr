@@ -50,7 +50,7 @@ struct ChecklistState
     za::Vector<int>                          sectionOpens;  // each section's open items, and its items
     za::Vector<int>                          sectionTotals;
     za::Vector<int> sectionDefaults; // each section's fold by default (1: nothing open when read)
-    ankerl::unordered_dense::set<za::String> collapsedNames; // the sections folded by hand (by name), those gone too
+    ankerl::unordered_dense::set<za::String> collapsedNames; // the sections folded by hand (by name)
     ankerl::unordered_dense::set<za::String> expandedNames;  // and unfolded by hand
     za::Vector<za::String>                   tagNames; // the tags: the "# Tags:" line's, then any other an item names
     za::Vector<za::U64>                      itemTags; // each item's tags (bit t: tagNames[t])
@@ -371,8 +371,8 @@ void writeFolds()
         Con_Printf("vr_checklist: couldn't write %s\n", path.cStr());
         return;
     }
-    // The tag filter (in the tags' order, then those no longer named), then the folds: in the list's order, then those
-    // no longer listed (as the ticks). The Session row's pick first.
+    // The Session row's pick, the tag filter (in the tags' order, then those no longer named), then the folds in the
+    // list's order (a section no longer listed: its fold is forgotten).
     if (sessionPick > 0)
     {
         fprintf(f, "%s%s\n", sessionPrefix, sessionKeys[sessionPick]);
@@ -416,20 +416,6 @@ void writeFolds()
             {
                 fprintf(f, "%s%s\n", expandedPrefix, s.cStr());
             }
-        }
-    }
-    for (const za::String& s : checklistState.collapsedNames)
-    {
-        if (!written.count(s))
-        {
-            fprintf(f, "%s%s\n", collapsedPrefix, s.cStr());
-        }
-    }
-    for (const za::String& s : checklistState.expandedNames)
-    {
-        if (!written.count(s))
-        {
-            fprintf(f, "%s%s\n", expandedPrefix, s.cStr());
         }
     }
     fclose(f);

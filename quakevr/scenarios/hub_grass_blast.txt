@@ -1,0 +1,10 @@
+# hub_grass_blast: carvebits (ROUND28): cut grass falling into a new hole.
+title The hub's grass: cut it, then blow up the ground
+map vrstart
+cvar vr_geomod 1
+start 540 -490 110 200
+god
+notarget
+give "Knight's Sword" main
+give "Grenade Launcher" off
+hint Cut the grass ahead with the sword, then fire a grenade at the ground there: the cut blades fall into the hole and lie on its floor.
