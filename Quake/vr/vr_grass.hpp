@@ -77,7 +77,9 @@ bool landSpot(glm::vec3& out);
 // map's texel there through the frame's uniforms (vr_grass_hand_test: what is seen, not only what the map holds).
 [[nodiscard]] float bladeLean(const glm::vec3& root);
 // vr_grass_bend_info's lines for `at` (the bend map against it, its texel, the last frame's shapes over it).
-void bendInfoAt(const char* who, const glm::vec3& at);
+// The bend map's centre as the frame's uniforms have it (vr_grass_hand_test: it stays with you).
+[[nodiscard]] glm::vec3 bendCentre(); // (z 0)
+void                    bendInfoAt(const char* who, const glm::vec3& at);
 
 // Spawns a radial blast/impact shockwave that whips nearby grass outward and springs back.
 void addImpulse(const glm::vec3& pos, float radius, float strength);

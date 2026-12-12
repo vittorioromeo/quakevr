@@ -18,6 +18,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_body.hpp"
+#include "cvars/vr_cvars_holster.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "tunables/vr_tunables_body.hpp"
 
@@ -76,6 +77,15 @@ struct Stats
     int    steps{0};                // ... and the feet's touchdowns
     float  last{0.f};
     double view[6]{};
+    // (vrbody) A hip holster's spot: as the gear is drawn with no hand near, off the same spot on the drawn hips
+    // (units, most); with a hand at its rest place (where it is with the body standing still under the head), how far
+    // the spot is from that hand: frames, those within the holster's handle zone, the sum, the most; and the mock's
+    // hands' nearest to it.
+    float  gearGap{0.f};
+    int    grabN{0}, grabOk{0};
+    double grabSum{0.0};
+    float  grabMost{0.f}, handNear{1e9f};
+    float steadyOff{0.f}, ownGap{0.f}; // the steady spot off the body's; the spot with the mock's own hands off the hips
 };
 
 struct LeanTest
@@ -85,6 +95,11 @@ struct LeanTest
     int            hostFrame{-1};
     unsigned       stepsSeen{0u}; // (legs2) footSteps' total last frame
     bool           off{false};
+    float          gearGap{0.f};        // (vrbody) the whole test's widest Stats::gearGap
+    int            grabN{0}, grabOk{0}; // ... and its grabs at the rest place (the moving phases)
+    double         grabSum{0.0};
+    float          grabMost{0.f}, handNear{1e9f}, steadyOff{0.f}, ownGap{0.f};
+    bool           shots{false};   // a screenshot running, strafing and on the circle
     char           snapTurn[32]{}; // vr_snap_turn as it was (a headset's turns: turnOn)
     char           turnCmd[96]{};  // turnOff's commands
     Stats          st;
@@ -224,6 +239,36 @@ void finish()
         ltCheck(s.absMax < 1e-4f, "%s: no lean with vr_body_motion 0 (most %.4f deg)", name, s.absMax);
         return;
     }
+    // (vrbody) A headset's body takes its share of the motion (Body Lean and Sway in VR): the leans it must reach, by it.
+    const float hm = headsetMotion(localFlat());
+    lt.gearGap     = za::max(lt.gearGap, s.gearGap);
+    if (!localFlat() && s.grabN > 0 && lt.phase == Still)
+    {
+        Con_Printf(
+            "bodylean: still: the steady spot %.2f units off the body's, the gear with the mock's own hands "
+            "%.2f off the drawn hips\n",
+            s.steadyOff,
+            s.ownGap);
+    }
+    if (!localFlat() && s.grabN > 0 && lt.phase >= Start)
+    {
+        lt.steadyOff = za::max(lt.steadyOff, s.steadyOff);
+        lt.ownGap    = za::max(lt.ownGap, s.ownGap);
+        Con_Printf(
+            "bodylean: grab %s: a hand at the hip holster's rest place has it in %d of %d frames (%.0f%%), the "
+            "spot %.2f units from it on average, %.2f at most\n",
+            name,
+            s.grabOk,
+            s.grabN,
+            100.0 * s.grabOk / s.grabN,
+            s.grabSum / s.grabN,
+            s.grabMost);
+        lt.grabN += s.grabN;
+        lt.grabOk += s.grabOk;
+        lt.grabSum += s.grabSum;
+        lt.grabMost = za::max(lt.grabMost, s.grabMost);
+    }
+    lt.handNear = za::min(lt.handNear, s.handNear);
     switch (lt.phase)
     {
         case Still:
@@ -239,10 +284,14 @@ void finish()
                     s.rollHi);
             break;
         case Start:
-            ltCheck(s.fwdMax > 4.f, "start: leans forward starting to run (most %.2f deg > 4)", s.fwdMax);
+            ltCheck(s.fwdMax > 4.f * hm, "start: leans forward starting to run (most %.2f deg > %.2f)", s.fwdMax, 4.f * hm);
             break;
         case Run:
-            ltCheck(fwd > 3.f && fwd < 16.f, "run: leans forward running (%.2f deg, 3..16)", fwd);
+            ltCheck(fwd > 3.f * hm && fwd < 16.f * hm,
+                    "run: leans forward running (%.2f deg, %.2f..%.2f)",
+                    fwd,
+                    3.f * hm,
+                    16.f * hm);
             ltCheck(za::abs(side) < 1.f, "run: not to a side running straight (%.2f deg)", side);
             ltCheck(fwdSd < 0.5f && sdSd < 0.5f, "run: steady (sd %.2f, %.2f deg < 0.5)", fwdSd, sdSd);
             // (a flat-screen body too since flatbob: posed off the eye without Quake's view bob, vr_flat_body_quake_bob 0)
@@ -262,18 +311,60 @@ void finish()
                     s.floorHi);
             break;
         case Stop:
-            ltCheck(s.fwdMin < -1.f, "stop: leans back braking (most %.2f deg back > 1)", -s.fwdMin);
+            ltCheck(s.fwdMin < -1.f * hm, "stop: leans back braking (most %.2f deg back > %.2f)", -s.fwdMin, hm);
             ltCheck(za::abs(s.last) < 0.5f, "stop: settles (%.2f deg at the end)", s.last);
             break;
         case Strafe:
-            ltCheck(fwd > 3.f, "strafe: leans the way it strafes, to the right (%.2f deg > 3)", fwd);
+            ltCheck(fwd > 3.f * hm, "strafe: leans the way it strafes, to the right (%.2f deg > %.2f)", fwd, 3.f * hm);
             break;
         case Circle:
-            ltCheck(side > 5.f, "circle: leans to the left, into the curve (%.2f deg > 5)", side);
+            ltCheck(side > 5.f * hm, "circle: leans to the left, into the curve (%.2f deg > %.2f)", side, 5.f * hm);
             ltCheck(sdSd < 0.6f, "circle: steady (sd %.2f deg < 0.6)", sdSd);
             break;
         case CircleStop:
             ltCheck(za::abs(s.last) < 0.3f, "settled: no lean after stopping (%.3f deg)", s.last);
+            if (!localFlat())
+            {
+                // (vrbody) The gear as drawn with no hand near, against the drawn hips over the whole test: on them
+                // (the gear's solve is a frame ahead of the drawn body's: under 1 unit), whatever the sliders.
+                const float follow  = holsterFollow();
+                const float gapMost = 1.f;
+                const float zone    = vr_holster_zone_handle_radius.value;
+                Con_Printf(
+                    "bodylean: grab moving: a hand at the hip holster's rest place has it in %d of %d frames "
+                    "(%.1f%%; the handle zone %.1f units), the spot %.2f units from it on average, %.2f at "
+                    "most; the mock's own hands no nearer than %.1f units, with them the gear %.2f units off the "
+                    "drawn hips at most (the steady spot %.2f)\n",
+                    lt.grabOk,
+                    lt.grabN,
+                    100.0 * lt.grabOk / za::max(1, lt.grabN),
+                    zone,
+                    lt.grabSum / za::max(1, lt.grabN),
+                    lt.grabMost,
+                    lt.handNear,
+                    lt.ownGap,
+                    lt.steadyOff);
+                if (hm * follow <= 0.13f)
+                {
+                    ltCheck(lt.grabOk == lt.grabN && lt.grabN > 0,
+                            "grab: starting, running, braking, strafing and on a circle a hand at the hip holster's "
+                            "rest place always has it (%d of %d frames, %.2f units off at most < %.1f)",
+                            lt.grabOk,
+                            lt.grabN,
+                            lt.grabMost,
+                            zone);
+                }
+                Con_Printf(
+                    "bodylean: gear gap %.2f units most (a hip holster's spot as drawn, no hand near, off the drawn hips; Body Lean and Sway "
+                    "in VR %.2f, Holsters and Pouches Follow the Sway %.2f)\n",
+                    lt.gearGap,
+                    hm,
+                    follow);
+                ltCheck(lt.gearGap < (gapMost),
+                        "gear: no hand near, the holsters are drawn on the hips (%.2f units off at most < %.1f)",
+                        lt.gearGap,
+                        gapMost);
+            }
             break;
         default:
             break;
@@ -306,7 +397,7 @@ void ltFrame(const Body& b, const hands::State& st)
         for (int i = 0; i < rounds; i++)
         {
             updateLean(copy, 1.f / 72.f);
-            leanTrunk(copy, copy.bones[Head].pos, 1.f);
+            leanTrunk(copy, copy.bones[Head].pos, 1.f, 1.f);
             feet += leanFeet(copy) + leanFeet(copy);
         }
         const double us = (Sys_DoubleTime() - t0) * 1e6 / rounds;
@@ -324,12 +415,42 @@ void ltFrame(const Body& b, const hands::State& st)
         s.steps += s.n > 1 ? static_cast<int>(now - lt.stepsSeen) : 0;
         lt.stepsSeen = now;
     }
-    s.fwdMax       = za::max(s.fwdMax, fwd);
-    s.fwdMin       = za::min(s.fwdMin, fwd);
-    s.sideMax      = za::max(s.sideMax, side);
-    s.sideMin      = za::min(s.sideMin, side);
-    s.absMax       = za::max(s.absMax, abs);
-    s.last         = abs;
+    s.fwdMax  = za::max(s.fwdMax, fwd);
+    s.fwdMin  = za::min(s.fwdMin, fwd);
+    s.sideMax = za::max(s.sideMax, side);
+    s.sideMin = za::min(s.sideMin, side);
+    s.absMax  = za::max(s.absMax, abs);
+    s.last    = abs;
+    if (!localFlat())
+    {
+        // (vrbody) A hip holster's spot (a hand's width to the left of the standing pelvis) as the gear is carried
+        // (Follower: holsterFollow's share of the motion) and as the drawn hips would carry it.
+        const Torso ref = torso(standing(st), false);
+        const glm::vec3 spot = ref.pelvis.pos + b.left * 6.f; // (its rest place: the body standing still under the head)
+        const Bone&     p     = b.bones[Pelvis];
+        const glm::vec3 drawn = p.pos + p.rot * (glm::transpose(ref.pelvis.rot) * (spot - ref.pelvis.pos));
+        const glm::vec3 far   = spot + glm::vec3{0.f, 0.f, 1000.f};
+        Follower        follow{st};
+        const glm::vec3 own = follow(Part::Pelvis, spot); // (as it is, the mock's own hands)
+        follow.setHands(far, far);                        // no hand near: what is drawn
+        s.gearGap = za::max(s.gearGap, glm::distance(follow(Part::Pelvis, spot), drawn));
+        s.ownGap  = za::max(s.ownGap, glm::distance(own, drawn));
+        follow.setHands(far, spot); // a hand at the rest place: where the spot is for it (the real carrier)
+        const float off = glm::distance(follow(Part::Pelvis, spot), spot);
+        s.steadyOff     = za::max(s.steadyOff,
+                                  glm::distance(follow.carried(Part::Pelvis, spot, true),
+                                                follow.carried(Part::Pelvis, spot, false)));
+        s.grabN++;
+        s.grabOk += off <= vr_holster_zone_handle_radius.value ? 1 : 0;
+        s.grabSum += off;
+        s.grabMost = za::max(s.grabMost, off);
+        s.handNear = za::min(s.handNear, za::min(glm::distance(st.pos[0], own), glm::distance(st.pos[1], own)));
+        if (lt.shots && (lt.phase == Run || lt.phase == Strafe || lt.phase == Circle) &&
+            lt.frame == steadyFrom[lt.phase] + 12)
+        {
+            Cbuf_AddText("screenshot\n");
+        }
+    }
     const float kl = kneeFlex(b, ThighL), kr = kneeFlex(b, ThighR);
     s.kneeSum += kl + kr;
     if (lt.frame >= steadyFrom[lt.phase])
@@ -394,7 +515,8 @@ void test_f()
 {
     lt = LeanTest{};
     q_strlcpy(lt.snapTurn, vr_snap_turn.string, sizeof(lt.snapTurn));
-    lt.off = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "off");
+    lt.off   = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "off");
+    lt.shots = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots");
     Cvar_SetValueQuick(&vr_body_motion, lt.off ? 0.f : 1.f);
     if (!cl.worldmodel || !q_strcasestr(cl.worldmodel->name, "vrarena"))
     {

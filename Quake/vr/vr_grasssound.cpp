@@ -100,11 +100,14 @@ struct Mover
     glm::vec3 last{0.f};
     bool      has{false};
     float     walked{0.f};
-    double    lastSound{-1e9};
-    double    lastCrush{-1e9};
-    float     vz{0.f};
-    double    msgTime{-1.0};
-    bool      onGround{true};
+    float     walkTime{0.f}; // s of the stride so far (its mean speed: the rustle's)
+    float     pace{0.f};     // its speed, followed over vr_grass_sound_slow_time (moved)
+
+    double lastSound{-1e9};
+    double lastCrush{-1e9};
+    float  vz{0.f};
+    double msgTime{-1.0};
+    bool   onGround{true};
 };
 
 struct Voice
@@ -319,25 +322,34 @@ void moved(Mover&           m,
     const bool  hand   = s == Source::Hand;
     const float slow   = hand ? vr_grass_sound_hand_speed.value : vr_grass_sound_min_speed.value;
     const float stride = za::max(hand ? vr_grass_sound_hand_stride.value : vr_grass_sound_stride.value, 1.f) * size;
-    if (!sourceOn(Kind::Rustle, s) || speed < za::max(slow, 1.f))
+    // Its pace, not one frame's reading, is held against the slowest speed: a frame's speed is the move between two
+    // poses over that frame's time, and in real time it reads far off the thing's own (grassflake: a hand swept at 72
+    // u/s read 15 to 390 u/s frame to frame; each frame under the slowest speed started the stride again, and the
+    // sweep made no sound at all). The pace follows the readings over vr_grass_sound_slow_time.
+    const float over = za::max(vr_grass_sound_slow_time.value, 0.f);
+    m.pace += (speed - m.pace) * (dt > 0.f ? dt / (over + dt) : 0.f);
+    if (!sourceOn(Kind::Rustle, s) || m.pace < za::max(slow, 1.f))
     {
-        m.walked = 0.f;
+        m.walked = m.walkTime = 0.f;
         return;
     }
     const float density = grass::densityAt(at, reach);
     if (density <= 0.f)
     {
-        m.walked = 0.f;
+        m.walked = m.walkTime = 0.f;
         return;
     }
     m.walked += speed * dt;
+    m.walkTime += dt;
     if (m.walked < stride || now - m.lastSound < vr_grass_sound_gap.value)
     {
         return;
     }
-    m.walked    = 0.f;
-    m.lastSound = now;
-    emit(Kind::Rustle, s, at, density, speed, hand ? handVolume(speed, density) : rustleVolume(speed, density));
+    // (the stride's mean speed, not the last frame's reading: the rustle's loudness is the move's)
+    const float mean = m.walked / za::max(m.walkTime, 1e-4f);
+    m.walked = m.walkTime = 0.f;
+    m.lastSound           = now;
+    emit(Kind::Rustle, s, at, density, mean, hand ? handVolume(mean, density) : rustleVolume(mean, density));
 }
 
 // Something coming down at `fall` units/s onto `at` (its bottom), of `weight`: a crush if it is grass and fast enough.
@@ -526,13 +538,15 @@ void finish()
 }
 
 // `frames` frames of a thing moving at `speed` (its own Mover, the test's clock): the rustles it made.
-[[nodiscard]] int simulate(const Source     s,
-                           const glm::vec3& at,
-                           const float      speed,
-                           const int        frames,
-                           const float      reach,
-                           const float      size,
-                           float*           loudest)
+[[nodiscard]] int simulate(
+    const Source     s,
+    const glm::vec3& at,
+    const float      speed,
+    const int        frames,
+    const float      reach,
+    const float      size,
+    float*           loudest,
+    const bool       uneven = false)
 {
     constexpr float dt = 1.f / 72.f;
     Mover           m;
@@ -541,7 +555,9 @@ void finish()
     st.counts.loudest[0][static_cast<int>(s)] = 0.f;
     for (int f = 0; f < frames; ++f)
     {
-        moved(m, s, at, speed, dt, reach, size, static_cast<double>(f) * dt);
+        // (`uneven`: the same move read 0.2 of its speed one frame in three and 1.4 the others, as a real-time
+        // frame reads it)
+        moved(m, s, at, uneven ? speed * (f % 3 == 0 ? 0.2f : 1.4f) : speed, dt, reach, size, static_cast<double>(f) * dt);
     }
     if (loudest)
     {
@@ -643,6 +659,18 @@ void testDecisions()
     }
     check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 10.f, 72, top, 1.f, nullptr) == 0,
           "a hand resting in the blades: silent");
+    // (grassflake) The same sweep read unevenly frame to frame, as real time reads it, sounds as the even one does.
+    float     evenVol = 0.f, unevenVol = 0.f;
+    const int even   = simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 72.f, 72, top, 1.f, &evenVol);
+    const int uneven = simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 72.f, 72, top, 1.f, &unevenVol, true);
+    check(even >= 2 && uneven >= even - 1 && uneven <= even + 1 && za::fabs(unevenVol - evenVol) < 0.25f * evenVol + 0.01f,
+          va("a hand at 72 u/s read unevenly frame to frame (14 and 101 u/s): %d rustles, vol %.3f (read evenly: %d, %.3f)",
+             uneven,
+             unevenVol,
+             even,
+             evenVol));
+    check(simulate(Source::Hand, g + glm::vec3{0.f, 0.f, 8.f}, 30.f, 144, top, 1.f, nullptr, true) == 0,
+          "a hand under the slowest speed (30 u/s, read unevenly: 6 and 42): silent");
 
     const int grunt = simulate(Source::Other, g, 100.f, 72, feetReach + 8.f, 1.f, nullptr);
     check(grunt >= 1, va("a grunt walking through grass (100 u/s): %d rustles", grunt));

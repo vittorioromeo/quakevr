@@ -177,6 +177,8 @@ vr_body_pauldron_style|0|Options - Player Appearance|Pauldron Style|Options > Pl
 vr_body_pauldron_size|0|Options - Player Appearance|Pauldron Size|Options > Player Appearance > Pauldron Size
 vr_body_shoulders|0|Options - Player Appearance|Shoulders|Options > Player Appearance > Shoulders
 vr_body_motion|0|Options - Player Appearance|Body Motion|Options > Player Appearance > Body Motion
+vr_body_motion_vr|0|Options - Player Appearance|Body Lean and Sway in VR|Options > Player Appearance > Body Lean and Sway in VR
+vr_body_holster_sway|0|Options - Player Appearance|Holsters and Pouches Follow the Sway|Options > Player Appearance > Holsters and Pouches Follow the Sway
 vr_ghost_hands|0|Options - Player Appearance|Ghost Hands|Options > Player Appearance > Ghost Hands
 vr_ghost_hands_which|0|Options - Player Appearance|Ghost Which Hands|Options > Player Appearance > Ghost Which Hands
 vr_ghost_hands_alpha|0|Options - Player Appearance|Ghost Opacity|Options > Player Appearance > Ghost Opacity
@@ -6336,6 +6338,7 @@ vr_grass_sound_max|2|Tunables|At Once|Advanced Settings > Debug > Tunables > At 
 vr_grass_sound_hand_vol|2|Tunables|Hands: Volume|Advanced Settings > Debug > Tunables > Hands: Volume
 vr_grass_sound_hand_speed|2|Tunables|Hands: Slowest|Advanced Settings > Debug > Tunables > Hands: Slowest
 vr_grass_sound_hand_stride|2|Tunables|Hands: Stride|Advanced Settings > Debug > Tunables > Hands: Stride
+vr_grass_sound_slow_time|2|Tunables|Pace Time|Advanced Settings > Debug > Tunables > Pace Time
 vr_grass_sound_crush_vol|2|Tunables|Crush: Volume|Advanced Settings > Debug > Tunables > Crush: Volume
 vr_grass_sound_crush_speed|2|Tunables|Crush: Slowest Fall|Advanced Settings > Debug > Tunables > Crush: Slowest Fall
 vr_grass_sound_lie_height|2|Tunables|Crush: Lying Height|Advanced Settings > Debug > Tunables > Crush: Lying Height
