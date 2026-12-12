@@ -165,6 +165,7 @@ struct MapState
     za::Array<za::U8, TILES * TILES> verifyDirty{};
     // the frame's shapes (resolve; kept: no allocation a frame) and the cells the splatted ones cover
     za::Vector<Shape>                shapes;
+    za::Vector<Shape>                lastShapes; // the last whole frame's (printShapesOver)
     za::Array<za::U8, CELLS * CELLS> cells{};
     bool                             inFrame{false}; // between frameBegin and frameEnd (else a shape splats at once)
 };
@@ -901,6 +902,10 @@ void resolve()
     {
         verifyCompare();
     }
+    if (map.inFrame)
+    {
+        map.shapes.swap(map.lastShapes); // (the frame's, kept for printShapesOver; both keep their storage)
+    }
     map.shapes.clear();
 }
 
@@ -1013,10 +1018,11 @@ void release()
         GL_DeleteNativeTexture(map.tex);
         map.tex = 0;
     }
-    map.texels  = za::Vector<Packed>{};
-    map.upload  = za::Vector<Packed>{};
-    map.shapes  = za::Vector<Shape>{};
-    map.inFrame = false;
+    map.texels     = za::Vector<Packed>{};
+    map.upload     = za::Vector<Packed>{};
+    map.shapes     = za::Vector<Shape>{};
+    map.lastShapes = za::Vector<Shape>{};
+    map.inFrame    = false;
     for (Band& band : map.bands)
     {
         band.frame    = {};
@@ -1075,6 +1081,57 @@ za::U32 bytes()
 {
     const za::U32 one = static_cast<za::U32>(SIZE * SIZE * sizeof(Packed));
     return (map.texels.empty() ? 0u : one) + (map.tex != 0 ? one : 0u);
+}
+
+void printShapesOver(const char* who, const glm::vec3& p)
+{
+    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
+    int       n  = 0;
+    for (const Shape& s : map.lastShapes)
+    {
+        if (s.ring || cx < s.box.x || cx > s.box.z || cy < s.box.y || cy > s.box.w)
+        {
+            continue;
+        }
+        const Circle& c = s.circle;
+        Con_Printf(
+            "%s: shape %d over it: bottom %.0f %.0f %.0f (%.0f away, %.1f under it), push %.2f within %.0f, crush "
+            "%.2f within %.0f%s\n",
+            who,
+            ++n,
+            c.bottom.x,
+            c.bottom.y,
+            c.bottom.z,
+            glm::length(glm::vec2{c.bottom} - glm::vec2{p}),
+            p.z - c.bottom.z,
+            c.push,
+            c.pushRadius,
+            c.crush,
+            c.footprint,
+            s.twin   ? " (a twin)"
+            : s.live ? ""
+                     : " (still: skipped)");
+    }
+    if (n == 0)
+    {
+        Con_Printf("%s: no shape of the last frame's %d over it\n", who, static_cast<int>(map.lastShapes.size()));
+    }
+}
+
+int shapesAt(const glm::vec3& p, const float zReach)
+{
+    const int cx = static_cast<int>(za::floor(p.x / TEXEL));
+    const int cy = static_cast<int>(za::floor(p.y / TEXEL));
+    int       n  = 0;
+    for (const Shape& s : map.lastShapes)
+    {
+        n += !s.ring && cx >= s.box.x && cx <= s.box.z && cy >= s.box.y && cy <= s.box.w &&
+                     za::fabs(s.circle.bottom.z - p.z) <= zReach
+                 ? 1
+                 : 0;
+    }
+    return n;
 }
 
 Texel read(const glm::vec3& p, const float spring)

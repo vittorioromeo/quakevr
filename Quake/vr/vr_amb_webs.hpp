@@ -92,4 +92,7 @@ int                   testDamage(const glm::vec3& at, int n);
 // shown) within r of p, the first's centre (vr_geomodphys_test).
 [[nodiscard]] za::U32 carvedWebsLeftOut();
 void                  websNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* first = nullptr);
+// vr_burnfx_test: the whole web nearest `from` whose middle `ok` takes (false: none), and whether the one there burns.
+[[nodiscard]] bool pickWeb(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& centre);
+[[nodiscard]] bool webBurns(const glm::vec3& centre);
 } // namespace qvr::ambwebs

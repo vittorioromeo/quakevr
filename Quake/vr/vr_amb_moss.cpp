@@ -13,6 +13,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
@@ -57,6 +58,7 @@
 #include "vr_weapons.hpp"
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
+#include "vr_burnfx.hpp"
 #include "vr_jobs.hpp"
 
 namespace qvr::ambmoss
@@ -70,10 +72,13 @@ constexpr float STREAM_MARGIN = 128.f;  // chunks grown this far past the draw d
 constexpr float STREAM_NOW    = 384.f;  // chunks this near the view grown at once, whatever the budget (a teleport)
 constexpr int   MOSS_PUSHERS  = 24;     // gl_shaders.h MOSS_MAX_PUSHERS
 constexpr int   MOSS_DLIGHTS  = 8;      // gl_shaders.h MOSS_MAX_DLIGHTS
+constexpr int   MAX_TRIED     = 64;     // burns remembered that reached no strand (a brazier with no moss near)
 constexpr int   MAX_BURNS     = 512;    // burns kept for the map (the oldest dropped)
 constexpr int   MAX_PIECES    = 48;     // cut pieces falling at once
 constexpr int   HAND_POINTS   = 10;
 constexpr float FLAME_TICK    = 0.1f; // seconds between the flames' burns
+constexpr float FLAME_BODY    = 0.6f; // a flame's reach to its sides, of that over its tip (vr_moss_burn_flame)
+constexpr float STRAND_FIRE   = 0.5f; // a burnt strand in burnt grass cells (vr_burnfx.hpp lit)
 constexpr float PIECE_LIE     = 5.f;  // seconds a fallen piece lies before it shrinks away
 
 // The levels (vr_moss 1..3): density, length, draw distance, ribbon segments.
@@ -250,6 +255,8 @@ struct State
     bool                                                                      marksLoaded{false};
     int                                                                       marksGen{0};
     za::Vector<Burn>                                                          burns;
+    Burn                                                                      tried[MAX_TRIED]{}; // (a ring)
+    int                                                                       triedNext{0};
     ankerl::unordered_dense::map<ChunkKey, KeptCuts, ChunkKeyHash>            cutsKept; // savefx
     double                                                                    nextFlame{0.0};
     Piece                                                                     pieces[MAX_PIECES];
@@ -556,7 +563,11 @@ void releaseAll()
     state.chunks.clear();
     state.live.clear();
     state.liveStrands = 0;
-    state.pieceCount  = 0;
+    for (Burn& b : state.tried)
+    {
+        b = Burn{};
+    }
+    state.pieceCount = 0;
 }
 
 void indexWorld(const qmodel_t* model)
@@ -722,8 +733,11 @@ bool applyBurn(MossInstance& s, const Burn& b)
     {
         return false;
     }
+    if (s.state.y < 0.15f)
+    {
+        s.state.z = b.time; // (one burning or burnt already goes on from there: its fire isn't begun again)
+    }
     s.state.y = v;
-    s.state.z = b.time;
     return true;
 }
 
@@ -1451,8 +1465,30 @@ int cutAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& vel)
     return cuts;
 }
 
-// A burn: the strands near it charred (kept for the map). The strands it burnt.
-int burnAt(const glm::vec3& pos, const float radius)
+// Whether a burn reaches a chunk with faces not grown now (out of reach of the view: it burns there once grown).
+[[nodiscard]] bool reachesUngrown(const glm::vec3& pos, const float radius)
+{
+    const int x0 = static_cast<int>(za::floor((pos.x - radius) / CHUNK));
+    const int x1 = static_cast<int>(za::floor((pos.x + radius) / CHUNK));
+    const int y0 = static_cast<int>(za::floor((pos.y - radius) / CHUNK));
+    const int y1 = static_cast<int>(za::floor((pos.y + radius) / CHUNK));
+    for (int cy = y0; cy <= y1; ++cy)
+    {
+        for (int cx = x0; cx <= x1; ++cx)
+        {
+            const ChunkKey k{cx, cy};
+            if (state.live.find(k) == state.live.end() && state.chunkFaces.find(k) != state.chunkFaces.end())
+            {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+// A burn: the strands near it charred (kept for the map). The strands it burnt. `heard`: they are told to the fire's
+// sound and smoke (vr_burnfx.cpp).
+int burnAt(const glm::vec3& pos, const float radius, const bool heard = true)
 {
     if (radius < 1.f || state.model != cl.worldmodel || vr_moss.value == 0.f)
     {
@@ -1465,14 +1501,17 @@ int burnAt(const glm::vec3& pos, const float radius)
             return 0; // (one already there covers it: a torch's flame seen again)
         }
     }
-    const float now = static_cast<float>(cl.time);
-    if (state.burns.size() >= static_cast<za::SizeT>(MAX_BURNS))
+    for (const Burn& b : state.tried)
     {
-        state.burns.erase(state.burns.data());
+        if (b.radius >= radius && b.pos == pos)
+        {
+            return 0; // (nothing there to burn: a still flame seen again)
+        }
     }
-    const Burn b{pos, radius, now};
-    state.burns.pushBack(b);
-    int burnt = 0;
+    const Burn b{pos, radius, static_cast<float>(cl.time)};
+    int        burnt  = 0;
+    float      caught = 0.f;
+    glm::vec3  sum{0.f};
     for (Chunk& c : state.chunks)
     {
         if (c.strands.empty() || pos.x + radius < c.mins.x || pos.x - radius > c.maxs.x || pos.y + radius < c.mins.y ||
@@ -1483,7 +1522,19 @@ int burnAt(const glm::vec3& pos, const float radius)
         int here = 0;
         for (MossInstance& s : c.strands)
         {
-            here += applyBurn(s, b) ? 1 : 0;
+            const float was = s.state.y;
+            if (!applyBurn(s, b))
+            {
+                continue;
+            }
+            ++here;
+            if (s.state.x > 0.f)
+            {
+                const float more = s.state.y - was;
+                const float len  = s.rootLen.w * s.state.x;
+                caught += more;
+                sum += glm::vec3{s.rootLen.x, s.rootLen.y, za::clamp(pos.z, s.rootLen.z - len, s.rootLen.z)} * more;
+            }
         }
         if (here > 0)
         {
@@ -1491,13 +1542,33 @@ int burnAt(const glm::vec3& pos, const float radius)
         }
         burnt += here;
     }
+    // (kept only if it burnt something, or would in a chunk not grown yet: a torch carried about burns ten times a
+    // second, and the oldest burns go past MAX_BURNS)
+    if (burnt > 0 || reachesUngrown(pos, radius))
+    {
+        if (state.burns.size() >= static_cast<za::SizeT>(MAX_BURNS))
+        {
+            state.burns.erase(state.burns.data());
+        }
+        state.burns.pushBack(b);
+    }
+    else
+    {
+        state.tried[state.triedNext] = b;
+        state.triedNext              = (state.triedNext + 1) % MAX_TRIED;
+    }
+    if (heard && caught > 0.f)
+    {
+        burnfx::lit(sum / caught, caught * STRAND_FIRE);
+    }
     state.stats.burnt += static_cast<za::U32>(burnt);
     return burnt;
 }
 
 // The hot things seen (vr_hotsources.cpp, the one query: flames, the flamethrower's, a taken torch alight, flares, lava
-// nails): a still one burns the strands over its tip (the heat rises), every FLAME_TICK (`tick`); one in flight burns
-// those it goes through, every frame. The strands burnt.
+// nails): a still one burns the strands it touches from its foot to its tip, and further over the tip (the heat rises),
+// every FLAME_TICK (`tick`); one in flight burns those it goes through, every frame. The strands burnt.
+// (burnfx: only those over the tip before: a torch's flame raised beside a lip, its foot by the roots, burnt nothing)
 int burnHot(const za::Span<const hot::Source> hots, const bool tick)
 {
     const float r = za::clamp(vr_moss_burn_flame.value, 0.f, 256.f);
@@ -1510,7 +1581,20 @@ int burnHot(const za::Span<const hot::Source> hots, const bool tick)
             continue;
         }
         const float rad = r * za::clamp(s.size / 8.f, 0.5f, 3.f) * s.grow;
-        n += s.moving ? burnAt(s.at, rad) : burnAt(glm::vec3{s.at.x, s.at.y, s.top + rad * 0.3f}, rad);
+        if (s.kind == hot::Kind::Nail || (s.moving && s.kind != hot::Kind::Torch))
+        {
+            n += burnAt(s.at, rad, !s.standing);
+            continue;
+        }
+        n += burnAt(glm::vec3{s.at.x, s.at.y, s.top + rad * 0.3f}, rad, !s.standing);
+        const float body  = rad * FLAME_BODY;
+        const float tall  = za::max(s.top - s.bottom, 0.f);
+        const int   steps = za::clamp(static_cast<int>(za::ceil(tall / body)), 1, 4);
+        for (int k = 0; k < steps; ++k)
+        {
+            const float z = s.bottom + tall * (static_cast<float>(k) + 0.5f) / static_cast<float>(steps);
+            n += burnAt(glm::vec3{s.at.x, s.at.y, z}, body, !s.standing);
+        }
     }
     return n;
 }
@@ -1573,6 +1657,15 @@ void handsStep()
     }
 }
 
+// Whether `e` is a body: the server's entities and the map's static ones. One the client made to draw a part of one
+// (your VR body's limbs and shoulder joins, a ragdoll's skin) is not: the joins' generated model has a made-up box, 128
+// units each way (as vr_grass.cpp's walkers, grassvr).
+[[nodiscard]] bool isBody(const entity_t* e)
+{
+    return (e >= cl_entities && e < cl_entities + cl.num_entities) ||
+           (e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES);
+}
+
 void gatherPushers(const glm::vec3& camPos)
 {
     pusherCands.clear();
@@ -1589,7 +1682,7 @@ void gatherPushers(const glm::vec3& camPos)
     for (int i = 0; i < cl_numvisedicts; ++i)
     {
         const entity_t* e = cl_visedicts[i];
-        if (!e || !e->model || e->model->type == mod_brush || (hasPlayer && e == &cl_entities[cl.viewentity]))
+        if (!e || !e->model || e->model->type == mod_brush || !isBody(e) || (hasPlayer && e == &cl_entities[cl.viewentity]))
         {
             continue;
         }
@@ -2025,6 +2118,58 @@ void burnHere_f()
     Con_Printf("vr_moss_burn_here: %d strands burnt\n", n);
 }
 
+// vr_moss_near [x y z] [radius]: the strands within `radius` (64) of a point (you): how many, burnt, cut, the nearest's line.
+void near_f()
+{
+    glm::vec3 p{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    if (Cmd_Argc() > 3)
+    {
+        p = glm::vec3{Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+    }
+    const float r   = Cmd_Argc() > 4 ? Q_atof(Cmd_Argv(4)) : 64.f;
+    int         all = 0, burnt = 0, cut = 0;
+    float       best = 1e30f, low = 0.f, share = 0.f;
+    glm::vec3   root{0.f};
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            const glm::vec3 q{s.rootLen};
+            const float     tip = q.z - s.rootLen.w * s.state.x;
+            const float     d   = glm::distance(p, glm::vec3{q.x, q.y, za::clamp(p.z, tip, q.z)});
+            if (d < r)
+            {
+                ++all;
+                burnt += s.state.y > 0.f ? 1 : 0;
+                cut += s.state.x < 1.f ? 1 : 0;
+            }
+            if (d < best)
+            {
+                best  = d;
+                root  = q;
+                low   = tip;
+                share = s.state.y;
+            }
+        }
+    }
+    Con_Printf(
+        "vr_moss_near: %.0f %.0f %.0f: %d strands within %.0f (%d burnt, %d cut); the nearest %.1f off, at %.0f %.0f, z "
+        "%.0f to %.0f, burnt %.2f\n",
+        p.x,
+        p.y,
+        p.z,
+        all,
+        r,
+        burnt,
+        cut,
+        best < 1e29f ? best : -1.f,
+        root.x,
+        root.y,
+        root.z,
+        low,
+        share);
+}
+
 // ---- vr_moss_bench: the moss's frame cost ----------------------------------------------------------------------
 
 struct Bench
@@ -2298,6 +2443,33 @@ void testPlaced()
     }
     // (the pushers gathered: you at least, with moss round you)
     check(state.stats.pushers > 0, va("pushers gathered by the moss (%u)", state.stats.pushers));
+    // ... and a thing the client made to draw a part of a body is none, the same one of the map's own is
+    if (cl_numvisedicts < MAX_VISEDICTS && cl.viewentity > 0)
+    {
+        const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        entity_t        made{};
+        made.model          = cl_entities[cl.viewentity].model;
+        made.origin[0]      = eye.x + 80.f;
+        made.origin[1]      = eye.y;
+        made.origin[2]      = eye.z;
+        entity_t&      slot = cl_static_entities[MAX_STATIC_ENTITIES - 1];
+        const entity_t kept = slot;
+        slot                = made;
+        const auto with     = [&eye](entity_t* e)
+        {
+            cl_visedicts[cl_numvisedicts] = e;
+            cl_numvisedicts += e ? 1 : 0;
+            gatherPushers(eye);
+            cl_numvisedicts -= e ? 1 : 0;
+            return static_cast<int>(pusherCands.size());
+        };
+        const int none     = with(nullptr);
+        const int client   = with(&made);
+        const int ofTheMap = with(&slot);
+        slot               = kept;
+        check(made.model && client == none && ofTheMap == none + 1,
+              va("a client-made part pushes no moss (%d pushers, %d with it), a map's entity does (%d)", none, client, ofTheMap));
+    }
     // Cut: a blade across it at its middle
     const glm::vec3 root{s->rootLen};
     const float     mid     = root.z - s->rootLen.w * 0.5f;
@@ -2339,9 +2511,11 @@ void testPlaced()
             const char* model;
             int         frame;
             bool        burns;
+            bool        beside{false}; // its foot by the root, not under the tip (a torch held up beside a lip)
         };
         const HotCase         cases[] = {{"progs/s_burst_flame.spr", 0, true},
                                          {"progs/vrtorch.mdl", 12, true},
+                                         {"progs/vrtorch.mdl", 16, true, true},
                                          {"progs/vr_flare.mdl", 0, true},
                                          {"progs/lspike.mdl", 0, true},
                                          {"progs/spike.mdl", 0, false}};
@@ -2370,7 +2544,9 @@ void testPlaced()
             const glm::vec3 r0 = glm::vec3{pick->rootLen};
             used.pushBack(r0);
             hot::testClear();
-            hot::testAdd(c.model, r0 - glm::vec3{0.f, 0.f, pick->rootLen.w + 4.f}, c.frame);
+            hot::testAdd(c.model,
+                         c.beside ? r0 + glm::vec3{7.f, 0.f, 3.f} : r0 - glm::vec3{0.f, 0.f, pick->rootLen.w + 4.f},
+                         c.frame);
             (void)burnHot(hot::gatherAt(cl.time), true);
             float burnt = 0.f;
             for (const Chunk& ch : state.chunks)
@@ -2381,9 +2557,10 @@ void testPlaced()
                 }
             }
             check(c.burns ? burnt > 0.5f : burnt == 0.f,
-                  va("%s (%s) under a strand: %s (%.2f)",
+                  va("%s (%s) %s a strand: %s (%.2f)",
                      c.model,
                      hot::kindName(hot::kindOf(c.model)),
+                     c.beside ? "beside the root of" : "under",
                      c.burns ? "chars it" : "nothing",
                      burnt));
         }
@@ -2505,6 +2682,7 @@ void init()
     Cmd_AddCommand("vr_moss_mark", mark_f);
     Cmd_AddCommand("vr_moss_marks_reload", [] { marksLoad(); });
     Cmd_AddCommand("vr_moss_burn_here", burnHere_f);
+    Cmd_AddCommand("vr_moss_near", near_f);
     Cmd_AddCommand("vr_moss_bench", bench_f);
     Cmd_AddCommand("vr_moss_test", test_f);
 }
@@ -2593,6 +2771,40 @@ void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* f
             shown += s.state.x > 0.f ? 1 : 0;
         }
     }
+}
+
+bool pickStrand(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& root, float& length)
+{
+    float best = 1e30f;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            const glm::vec3 r{s.rootLen};
+            const float     d = glm::distance(r, from);
+            if (d < best && s.state.y == 0.f && s.state.x > 0.9f && s.rootLen.w > 10.f &&
+                ok(r - glm::vec3{0.f, 0.f, s.rootLen.w * 0.5f}))
+            {
+                best   = d;
+                root   = r;
+                length = s.rootLen.w;
+            }
+        }
+    }
+    return best < 1e30f;
+}
+
+float strandBurn(const glm::vec3& root)
+{
+    float burnt = 0.f;
+    for (const Chunk& c : state.chunks)
+    {
+        for (const MossInstance& s : c.strands)
+        {
+            burnt = glm::distance(glm::vec3{s.rootLen}, root) < 0.01f ? za::max(burnt, s.state.y) : burnt;
+        }
+    }
+    return burnt;
 }
 
 // ---- savefx: the burns and cuts in a saved game ---------------------------------------------------------------------
