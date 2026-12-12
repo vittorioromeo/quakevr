@@ -619,7 +619,10 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
     if (leanLen > 0.01f)
     {
         // Down from where the player stands up straight (learnt: the calibrated height is only close to it).
-        const float leanDrop = za::max(0.f, s.standingHeight - s.headHeight) * detail::metresToUnits();
+        // (vrfeel: less what a look down takes off the eyes' height, as the standing height is learnt: vr_hands.cpp
+        // levelEyeHeight; a flat body's look pivots about the neck, nf and nu level)
+        const float lookDrop = (vr_body_eye_up.value * (1.f - nu.z) - vr_body_eye_forward.value * nf.z) * b.m2w;
+        const float leanDrop = za::max(0.f, (s.standingHeight - s.headHeight) * detail::metresToUnits() - lookDrop);
         const float h        = za::min(leanDrop, torsoLen);
         const float allowed  = za::sqrt(za::max(0.f, torsoLen * torsoLen - (torsoLen - h) * (torsoLen - h)));
         // Only as sure as it is a lean (vr_lean_detect): the body lagging the head as the player walks in the room

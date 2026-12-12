@@ -513,11 +513,16 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin);
 // into its animation), from there a shove's stagger along its motion (`push` a fresh shove's per m/s, at `balance`),
 // over `topple` it goes over. The speed out (m/s); 0 not staggering (fallen already), 1 recovers, 2 staggers on, 3
 // goes over.
+// A slip's (its last hold slipped off it this moment, box3d's own `slips` rule; foelimbs s1, his answer D): it recovers
+// (`quick` s on) and fights on whatever its speed, unless it leans past `slipLean` of a stagger's lean limit
+// (vr_ragdoll_active_stagger_lean): then it goes over along its lean; `slipped` out says which rule ran.
 struct LimbRelease
 {
-    float weak{1.f}, topple{2.5f}, quick{0.25f}, push{0.5f}, balance{0.5f};
+    float weak{1.f}, topple{2.5f}, quick{0.25f}, push{0.5f}, balance{0.5f}, slipLean{0.6f};
+    bool  slipped{false};           // out
+    float lean{0.f}, leanMost{0.f}; // out: a slip's lean and the most it recovers from (degrees)
 };
-int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed);
+int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,
 // `count` of them) slack a moment; its legs keep their tone `legsHold` s (ragactive::beginFall: a leg sweep's). False:
 // no ragdoll.

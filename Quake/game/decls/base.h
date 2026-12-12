@@ -343,7 +343,7 @@ void trigger_counter (game::Ent);
 void play_teleport (game::Ent);
 void spawn_tfog (glm::vec3);
 void tdeath_touch ();
-void spawn_tdeath (glm::vec3, game::Ent);
+game::Ent spawn_tdeath (glm::vec3, game::Ent);
 float VR_TeleportTakes (game::Ent, game::Ent);
 void teleport_touch ();
 void VR_Portal_Crossed (glm::vec3, float, float, float, float);

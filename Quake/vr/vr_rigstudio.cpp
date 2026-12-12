@@ -438,7 +438,8 @@ void removeSubject()
 void makeSubject()
 {
     st.spawnAt = -1.0;
-    removeSubject(); // (exactly one: a respawn asked twice before its spawn came)
+    removeSubject();  // (exactly one: a respawn asked twice before its spawn came)
+    (void)qolSweep(); // (rigposes: any stand-in an earlier studio or a save left in this map)
     const glm::vec3        at = st.stage + glm::vec3{0.f, 0.f, 25.f};
     const glm::vec3        angles{0.f, st.stageYaw, 0.f};
     const progs::ToolSpawn plain; // (monster_army the plain rigged grunt: the armed ones are monster_vr_*)
@@ -1729,7 +1730,7 @@ void posekey_f()
         }
         else if (!ZA_STRCMP(w, "class"))
         {
-            st.pdClass = agpose::isClass(v) ? v : st.pdClass;
+            st.pdClass = agpose::isClass(v) ? agpose::heldClass(v) : st.pdClass; // (an old Melee: Sword)
         }
         else if (!ZA_STRCMP(w, "pose"))
         {
@@ -4689,6 +4690,16 @@ void beforeLoad()
     qolBeforeLoad();
 }
 
+void beforeSave()
+{
+    qolBeforeSave();
+}
+
+void afterLoad()
+{
+    qolAfterLoad();
+}
+
 bool qcHold(int ent, int kind, int klass, glm::vec3& out)
 {
     if (st.open && ent != st.subject && qolHold(ent, kind, klass, out))
@@ -4751,6 +4762,7 @@ void serverFrame()
 {
     subjectTestTick();
     armourTestTick();
+    qolSweepTick(); // (a loaded save's stand-ins: gone, the studio open or not)
     if (!st.open || !inGame())
     {
         return;

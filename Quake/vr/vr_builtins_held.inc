@@ -751,7 +751,7 @@ void PF_weapondrawnpose()
         else
         {
             agpose::Key k;
-            const bool  has = agpose::get(arg, k);
+            const bool  has = agpose::engineKey(arg, k); // (the game's read: agposekey's)
             out             = what == 18 ? glm::vec3{has ? 1.f : 0.f, 0.f, 0.f} : k.v[what - 11];
         }
         for (int i = 0; i < 3; i++)
@@ -851,7 +851,8 @@ static void setGlobalVec(float* g, const glm::vec3& v)
 void PF_agposekey()
 {
     agpose::Key k;
-    const bool  has = agpose::get(static_cast<int>(G_FLOAT(OFS_PARM0)), k);
+    // (rigsplit: the key as the game adds it: a one-handed class's Ready without its guard, which the game lays itself)
+    const bool has = agpose::engineKey(static_cast<int>(G_FLOAT(OFS_PARM0)), k);
     if (has)
     {
         const Bindings& b = bindings();

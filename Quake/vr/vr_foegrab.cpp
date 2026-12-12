@@ -1331,13 +1331,22 @@ void limbRelease(edict_t* m, const char* why)
     p.quick           = za::max(vr_foegrab_raggrab_quick.value, 0.f);
     p.push            = za::max(vr_foegrab_raggrab_push.value, 0.f) / lg.weight;
     p.balance         = lg.balance;
+    p.slipLean        = za::clamp(vr_foegrab_slip_lean.value * (0.4f + lg.balance), 0.1f, 1.f);
     float     speed   = 0.f;
     const int outcome = box3d::ragdollLimbRelease(m, p, speed);
     if (debug() || vr_knockdown_debug.value != 0.f)
     {
         const ragactive::State* a = box3d::activeState(NUM_FOR_EDICT(m));
+        if (p.slipped)
+        {
+            Con_Printf("foegrab: limb grab slipped: %s (%d) leaning %.0f degrees (it catches itself under %.0f)\n",
+                       PR_GetString(m->v.classname),
+                       NUM_FOR_EDICT(m),
+                       p.lean,
+                       p.leanMost);
+        }
         Con_Printf("foegrab: limb grab over (%s): %s (%d) moving %.2f m/s at %.2f s into its stagger: %s\n",
-                   why,
+                   p.slipped ? "slipped" : why,
                    PR_GetString(m->v.classname),
                    NUM_FOR_EDICT(m),
                    speed,

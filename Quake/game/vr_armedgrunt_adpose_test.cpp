@@ -162,9 +162,9 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	{
 		first = 10.0f;
 		n = 4.0f;
-		// else if(cls == VR_AGK_MELEE || cls == VR_AGK_MELEE2) { first = VR_AGK_OVERHEAD; n = 4; }
+		// else if(cls == VR_AGK_MELEE2 || (cls >= VR_AGK_SWORD && cls <= VR_AGK_HAMMER)) { first = VR_AGK_OVERHEAD; n = 4; }
 	}
-	else if ((cls_ == 2.0f) || (cls_ == 3.0f))
+	else if ((cls_ == 3.0f) || ((cls_ >= 23.0f) && (cls_ <= 25.0f)))
 	{
 		first = 14.0f;
 		n = 4.0f;

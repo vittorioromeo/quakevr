@@ -24,11 +24,11 @@
 
 // The pose keys' weapon classes (agpose::Class). A single gun's class is its pose category (Gun the rifle, the others
 // from 17); 7..16 never a class (7 the shared Pickup key's code).
-#define VR_AGK_FISTS       0
-#define VR_AGK_GUN         1  // a rifle: one long gun
-#define VR_AGK_MELEE       2  // a one-handed melee weapon
-#define VR_AGK_MELEE2      3  // a two-handed one (the left hand on its second grip)
-#define VR_AGK_SAW         4  // a chainsaw
+#define VR_AGK_FISTS  0
+#define VR_AGK_GUN    1 // a rifle: one long gun
+#define VR_AGK_MELEE  2 // (one-handed melee before the split: the keys Sword, Axe and Hammer read where they have none)
+#define VR_AGK_MELEE2 3 // a two-handed one (the left hand on its second grip)
+#define VR_AGK_SAW    4 // a chainsaw
 #define VR_AGK_TWOMELEE    5  // a melee weapon in each hand
 #define VR_AGK_TWOGUNS     6  // a gun in each hand
 #define VR_AGK_SHARED      7  // (no class: the Pickup and Cast keys every class shares, agpose::sharedCode)
@@ -38,7 +38,11 @@
 #define VR_AGK_LASERCANNON 20
 #define VR_AGK_WIDOWMAKER  21 // (the last category)
 #define VR_AGK_POLE        22 // a pole weapon (the spear: its slot's Other Hand Anywhere 3), both hands on its shaft
-#define VR_AGK_NUM_CLASSES 23
+// One-handed melee by weapon (rigsplit: VR_AGK_SWORD + the readable swing's class, meleetell's)
+#define VR_AGK_SWORD       23 // a light blade in one hand: the swords, the crowbar, the daggers
+#define VR_AGK_AXE         24 // a heavy blade: the axes
+#define VR_AGK_HAMMER      25 // a heavy head: Mjolnir, AD's hammer and mace
+#define VR_AGK_NUM_CLASSES 26
 
 // The poses (agpose::Pose); a strike's keys are its phases (0 the wind-up, 1 the blow, 2 the follow-through), a
 // stance's phase 0 only.
