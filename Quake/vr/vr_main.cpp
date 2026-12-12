@@ -188,6 +188,7 @@
 #include "vr_menu.hpp"
 #include "vr_checklist.hpp"
 #include "vr_scenario.hpp"
+#include "vr_updatepanel.hpp"
 #include "vr_armrun.hpp"
 #include "vr_lightstyle.hpp"
 #include "vr_menuui.hpp"
@@ -2766,6 +2767,8 @@ extern "C" void VR_Init()
     Cmd_AddCommand("vr_menu_filter", menu::filter_f);
     Cmd_AddCommand("vr_menu_quick_test", menu::quickMenuTest_f);
     Cmd_AddCommand("vr_menu_layout_test", menuui::layoutTest_f);
+    Cmd_AddCommand("vr_update_highlights", updatepanel::command_f);
+    Cmd_AddCommand("vr_menu_highlights_test", updatepanel::test_f);
     Cmd_AddCommand("vr_console_zone_test", menuui::consoleZoneTest_f);
     Cmd_AddCommand("vr_menu_stop_test", menu::stopTest_f);
     Cmd_AddCommand("vr_tips_reset", tips::reset_f);

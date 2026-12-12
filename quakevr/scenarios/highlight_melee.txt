@@ -1,0 +1,13 @@
+# highlight_melee: the main menu's Update highlights, "New telegraphed melee attacks" (Quake/vr/vr_updatepanel.cpp): a sword
+# in hand in the arena, its waves from arena_waves/highlight_melee (assign.cfg: the preset "parry" at every skill): one
+# foe at a time, then two; fists first, then blades. No perks' cards between them.
+title Update highlight: telegraphed melee attacks to parry, a sword in hand
+map vrarena
+start 0 0 120 45
+health 100
+give "Knight's Sword" main
+cvar vr_arena 1
+cvar vr_arena_waves_dir arena_waves/highlight_melee
+cvar vr_arena_perks 0
+cvar vr_scenario_hint_time 15
+hint Watch each enemy draw its arm back, then block: hold your sword across the blow (flat screen: hold the right mouse button). A parried enemy staggers: strike then.

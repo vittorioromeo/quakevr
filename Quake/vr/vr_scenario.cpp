@@ -1646,6 +1646,12 @@ bool startText(const char* id, const char* text, const char* hint)
     return start(id, hint);
 }
 
+bool available(const char* id)
+{
+    Scenario s;
+    return read(id, s);
+}
+
 bool reset()
 {
     if (state.run.id.empty())
