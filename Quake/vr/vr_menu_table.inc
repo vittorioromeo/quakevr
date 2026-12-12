@@ -57,7 +57,6 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugGrass();
 [[nodiscard]] za::Vector<Item> pageDebugAmbientFx();
 [[nodiscard]] za::Vector<Item> pageDebugAmbient();
-[[nodiscard]] za::Vector<Item> pageGrassMarks();
 [[nodiscard]] za::Vector<Item> pageDebugWebs();
 [[nodiscard]] za::Vector<Item> pageDebugAmbShafts();
 [[nodiscard]] za::Vector<Item> pageDebugAmbMotes();
@@ -523,7 +522,6 @@ inline constexpr Page pages[] = {
     {"Ambient - Light Shafts", pageDebugAmbShafts, pageDebugAmbient, LevelDeveloper}, // (vr_amb_shafts.cpp)
     {"Ambient - Dust Motes", pageDebugAmbMotes, pageDebugAmbient, LevelDeveloper}, // (vr_amb_motes.cpp)
     {"Debug - Grass", pageDebugGrass, pageDebug, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp: the grass tools)
-    {"Grass - Texture Marks", pageGrassMarks, pageDebugGrass, LevelDeveloper}, // (vr_menu_debug.inc; vr_grass.cpp aimFrame, vr_grassmarks.cpp)
     {"Ambient - Moss", pageDebugMoss, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_moss.cpp)
     {"Ambient - Embers, Steam and Drips", pageDebugAmbientFx, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_fx.cpp: ambfx's tools)
     {"Ambient - Cobwebs and Flies", pageDebugWebs, pageDebugAmbient, LevelDeveloper}, // (vr_menu_debug.inc; vr_amb_webs.cpp, vr_amb_flies.cpp)

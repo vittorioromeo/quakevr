@@ -39,22 +39,37 @@ void Mod_ReloadAliasModel (qmodel_t *mod)
 
 /*
 ===================
-Mod_ReloadAliasModels -- QVR: vr_model_reload: every loaded alias model whose name `match` accepts, read again; the
-number read
+Mod_ForgetAliasModel -- QVR (textweaks): a loaded alias model's data let go: made again when it is next asked for by name
 ===================
 */
-int Mod_ReloadAliasModels (qboolean (*match) (const char *name, void *ctx), void *ctx)
+static void Mod_ForgetAliasModel (qmodel_t *mod)
 {
-	int		i, n = 0;
+	GLMesh_DeleteVertexBuffer (mod);
+	TexMgr_FreeTexturesForOwner (mod);
+	if (Cache_Check (&mod->cache))
+		Cache_Free (&mod->cache, true);
+	mod->needload = true;
+}
+
+/*
+===================
+Mod_ReloadAliasModels -- QVR: vr_model_reload: every loaded alias model whose name `match` accepts (1), read again; (2:
+only let go, Mod_ForgetAliasModel: one nothing of this map uses); the number of them
+===================
+*/
+int Mod_ReloadAliasModels (int (*match) (const char *name, void *ctx), void *ctx)
+{
+	int		i, how, n = 0;
 	qmodel_t	*mod;
 
 	for (i=0 , mod=mod_known ; i<mod_numknown ; i++, mod++)
 	{
-		if (mod->type == mod_alias && !mod->needload && match (mod->name, ctx))
-		{
+		how = mod->type == mod_alias && !mod->needload ? match (mod->name, ctx) : 0;
+		if (how == 1)
 			Mod_ReloadAliasModel (mod);
-			n++;
-		}
+		else if (how == 2)
+			Mod_ForgetAliasModel (mod);
+		n += how != 0;
 	}
 	return n;
 }

@@ -16,6 +16,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 
 #include <glm/vec3.hpp>
 

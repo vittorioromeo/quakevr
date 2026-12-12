@@ -49,6 +49,17 @@ void strandsNear(const glm::vec3& p, float r, int& all, int& shown, glm::vec3* f
 // Debug > Ambient > Moss: its status lines (0 the map's strands, 1 the frame's, 2 the texture aimed at, 3 the file).
 [[nodiscard]] const char* pageLine(int line);
 
+// A texture's own line of quakevr/ambient_moss.txt (a pattern's is not its own); none: Auto, x1.
+struct TextureMoss
+{
+    int   kind{0}; // 0 auto, 1 moss, 2 roots, 3 both, 4 never
+    float density{1.f}, length{1.f};
+};
+[[nodiscard]] TextureMoss mossOf(const char* texture);
+bool setMoss(const char* texture, const TextureMoss& m); // ... written (auto: removed); false: not written
+// A test's own marks file under quakevr/ read and written from now on (a literal: kept by its pointer); null: the game's.
+void useMarksFile(const char* file);
+
 } // namespace qvr::ambmoss
 
 namespace qvr::savefx

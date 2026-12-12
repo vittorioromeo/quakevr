@@ -130,7 +130,8 @@ extern "C"
     struct gltexture_s;
     void VR_WorldArraysNewMap(
         void); // GL_BuildBModelMarkBuffers: the world's textures in arrays (vr_worldarrays.cpp), made at the next batch
-    void VR_WorldArraysClear(void); // GL_DeleteBModelBuffers
+    void VR_WorldArraysClear(void);                            // GL_DeleteBModelBuffers
+    void VR_WorldArraysTexture(const struct gltexture_s* glt); // textweaks: its texels changed in place: copied again
     int  VR_WorldArraysBegin(
         void); // R_ResetBModelCalls: made (again) when wanted; nonzero: in use (the bound path, vr_world_texarrays)
     int  VR_WorldArraysLookup(const struct texture_s*   t,
@@ -686,6 +687,19 @@ extern "C"
     // inside's row in the frame data's CarveLook (QVR_CF_LOOK; 0: none), its relief strength on extmat's x and w.
     // Any other texture: 0, extmat as it is. VR_GeomodLooksFrame (R_SetupView): the rows -- x the saturation, y and
     // z the colour's scale and offset (its brightness and contrast), w the texture coordinates' scale.
+    // textweaks (vr_textweaks.cpp): a map texture's look, baked as it is uploaded (gl_texmgr.c).
+    int  VR_TexTweakId(const char* texture); // Mod_LoadTextures: its number (0: none left)
+    void VR_TexTweakColours(int            id,
+                            unsigned char* rgba,
+                            int            texels,
+                            unsigned       flags,
+                            const char*    name); // TexMgr_LoadImage32: its brightness, contrast, saturation
+    void VR_TexTweakReliefBake(int id, unsigned char* rgba, int texels, qboolean heights); // TexMgr_Upload32: a normal map's
+    float          VR_TexTweakRelief(int id); // its relief's strength (1: as made)
+    unsigned char* VR_TexTweakImage(const char*     file,
+                                    int*            width,
+                                    int*            height,
+                                    enum srcformat* fmt); // an image file on the hunk, decoded once while edited
 #define QVR_GEOMOD_LOOKS 8 // CarveLook's rows: one a built-in (vr_geomod.hpp builtinTextureMax)
     unsigned VR_GeomodCallLook(const struct texture_s* t, float extmat[4]);
     void     VR_GeomodLooksFrame(float out[QVR_GEOMOD_LOOKS][4]);

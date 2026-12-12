@@ -2,7 +2,6 @@
 
 #include "vr_grasssound.hpp"
 #include "q_types.h"
-#include "cvars/vr_cvars_grass.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_snd.hpp"
 #include "tunables/vr_tunables_footstep.hpp"

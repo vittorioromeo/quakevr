@@ -23,7 +23,6 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
-#include "vr_grass.hpp"
 #include "vr_geomodtex.hpp"
 
 #include <stdlib.h>
@@ -53,22 +52,10 @@ struct Table
 };
 Table table; // seat-shared: the textures' marks are the world's (one file, read by the carves)
 
-// Debug > Grass > Texture Marks' Destruction rows: the texture they show and the values they showed (a row set
-// otherwise is a change).
-constexpr int rowCount = 5;
-struct Rows
-{
-    bool  wanted{false}; // the page was shown
-    char  name[16]{};
-    float shown[rowCount]{};
-};
-Rows rows; // seat-shared: a Debug page's rows (the grass's aim is too)
-
 constexpr const char* fileHead =
     "// quakevr/data/geomod_textures.txt -- each texture's destruction marks (texmarksmat; Quake/vr/vr_geomodtex.hpp).\n"
-    "// Written by Debug > Grass > Texture Marks (the texture you aim at: its Destruction rows) and vr_geomod_tex; read at\n"
-    "// each map's load (and vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what\n"
-    "// is set:\n"
+    "// Written by the Texture Tweaks window (vr_texstudio) and vr_geomod_tex; read at each map's load (and\n"
+    "// vr_geomod_tex_reload). One line a texture (its animation's +0/-0 prefix left out), only what is set:\n"
     "//   <texture> [material <unknown|metal|stone|brick|rock|wood|dirt>] [size <x>] [resist <x>] [debris <x>] [weight <x>]\n"
     "// material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);\n"
     "// size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);\n"
@@ -228,22 +215,6 @@ void ensureLoaded()
     }
 }
 
-// The rows set to the texture's marks, and remembered as shown.
-void rowsLoad()
-{
-    const Marks m = marksOf(rows.name);
-    rows.shown[0] = static_cast<float>(m.material);
-    rows.shown[1] = m.size;
-    rows.shown[2] = m.resist;
-    rows.shown[3] = m.debris;
-    rows.shown[4] = m.weight;
-    Cvar_SetValueQuick(&vr_geomod_tex_material, rows.shown[0]);
-    Cvar_SetValueQuick(&vr_geomod_tex_size, rows.shown[1]);
-    Cvar_SetValueQuick(&vr_geomod_tex_resist, rows.shown[2]);
-    Cvar_SetValueQuick(&vr_geomod_tex_debris, rows.shown[3]);
-    Cvar_SetValueQuick(&vr_geomod_tex_weight, rows.shown[4]);
-}
-
 void print(const char* texture)
 {
     const Marks m = marksOf(texture);
@@ -287,7 +258,6 @@ void tex_f()
     {
         Con_Printf("vr_geomod_tex: %s NOT written\n", fileName());
     }
-    rows.name[0] = '\0'; // (the page's rows read it again)
     print(texture);
 }
 
@@ -298,18 +268,16 @@ void reload_f()
     Con_Printf("vr_geomod_tex_reload: %d textures from %s\n", count(), fileName());
 }
 
-// vr_geomod_tex_reset [texture]: the texture's (the aimed one's) marks removed.
+// vr_geomod_tex_reset <texture>: its marks removed.
 void reset_f()
 {
-    const char* texture = Cmd_Argc() > 1 ? Cmd_Argv(1) : grass::aimedTexture();
-    if (!texture)
+    if (Cmd_Argc() < 2)
     {
-        Con_Printf("vr_geomod_tex_reset: no texture aimed at (Debug > Grass > Texture Marks, the menu closed)\n");
+        Con_Printf("vr_geomod_tex_reset <texture>: its destruction marks removed\n");
         return;
     }
-    (void)set(texture, Marks{});
-    rows.name[0] = '\0';
-    Con_Printf("vr_geomod_tex_reset: %s back to its material's\n", baseName(texture));
+    (void)set(Cmd_Argv(1), Marks{});
+    Con_Printf("vr_geomod_tex_reset: %s back to its material's\n", baseName(Cmd_Argv(1)));
 }
 
 } // namespace
@@ -361,7 +329,6 @@ void load()
 {
     table.loaded = true;
     table.saved  = true;
-    rows.name[0] = '\0';
     table.count.storeRelease(0);
     char* data = reinterpret_cast<char*>(COM_LoadMallocFile(fileName(), nullptr));
     if (!data)
@@ -425,69 +392,11 @@ bool saved()
     return table.saved;
 }
 
-void rowsFrame()
+const char* statusLine(const char* texture, const int line)
 {
-    if (!rows.wanted)
-    {
-        return;
-    }
-    grass::aimFrame();
-    const char* aimed = grass::aimedTexture();
-    if (!aimed)
-    {
-        return;
-    }
-    ensureLoaded();
-    if (q_strcasecmp(rows.name, baseName(aimed)) != 0)
-    {
-        q_strlcpy(rows.name, baseName(aimed), sizeof(rows.name));
-        rowsLoad();
-        return;
-    }
-    const float now[rowCount] = {vr_geomod_tex_material.value,
-                                 vr_geomod_tex_size.value,
-                                 vr_geomod_tex_resist.value,
-                                 vr_geomod_tex_debris.value,
-                                 vr_geomod_tex_weight.value};
-    bool        changed       = false;
-    for (int i = 0; i < rowCount; ++i)
-    {
-        changed = changed || za::fabs(now[i] - rows.shown[i]) > 1e-4f;
-    }
-    if (!changed)
-    {
-        return;
-    }
-    Marks m;
-    m.material = static_cast<int>(za::round(now[0]));
-    m.size     = now[1];
-    m.resist   = now[2];
-    m.debris   = now[3];
-    m.weight   = now[4];
-    (void)set(rows.name, m);
-    Con_DPrintf("geomodtex: %s marked: material %d, size %.2f, resist %.2f, debris %.2f, weight %.2f%s\n",
-                rows.name,
-                m.material,
-                static_cast<double>(m.size),
-                static_cast<double>(m.resist),
-                static_cast<double>(m.debris),
-                static_cast<double>(m.weight),
-                table.saved ? "" : " (NOT written)");
-    rowsLoad(); // (the values as kept: clamped)
-}
-
-const char* pageLine(const int line)
-{
-    rows.wanted         = true;
-    const char* texture = grass::aimedTexture();
-    if (!texture)
-    {
-        return line == 0 ? "Aim at a wall to see how it breaks." : "";
-    }
     ensureLoaded();
     const Marks                m   = marksOf(texture);
     const blastcarve::Material mat = blastcarve::materialOf(texture);
-    // (the page's lines are narrow: about 40 characters)
     if (line == 0)
     {
         char why[32];
@@ -509,23 +418,19 @@ const char* pageLine(const int line)
                   static_cast<double>(m.size),
                   static_cast<double>(m.resist));
     }
-    if (line == 2)
-    {
-        const char* inside = geomod::insideTexture(texture);
-        const bool  own    = !inside || !q_strcasecmp(inside, texture);
-        return va("Inside %s, rubble x%.2f, door x%.2f",
-                  own ? "its own" : (!q_strncasecmp(inside, "qvrin", 5) ? inside + 5 : inside), // (a built-in's: its word)
-                  static_cast<double>(vr_geomod_rubble_amount.value * m.debris),
-                  static_cast<double>(geomoddoors::textureDensity(texture)));
-    }
-    return va("%s: %d textures%s", fileName(), count(), table.saved ? "" : " (NOT written)");
+    const char* inside = geomod::insideTexture(texture);
+    const bool  own    = !inside || !q_strcasecmp(inside, texture);
+    return va("Inside %s, rubble x%.2f, door x%.2f",
+              own ? "its own" : (!q_strncasecmp(inside, "qvrin", 5) ? inside + 5 : inside), // (a built-in's: its word)
+              static_cast<double>(vr_geomod_rubble_amount.value * m.debris),
+              static_cast<double>(geomoddoors::textureDensity(texture)));
 }
 
 void registerCommands()
 {
     Cmd_AddCommand("vr_geomod_tex", tex_f);           // a texture's destruction marks set (or printed)
     Cmd_AddCommand("vr_geomod_tex_reload", reload_f); // the file read again
-    Cmd_AddCommand("vr_geomod_tex_reset", reset_f);   // the aimed (or named) texture's marks removed
+    Cmd_AddCommand("vr_geomod_tex_reset", reset_f);   // a texture's marks removed
 }
 
 } // namespace qvr::geomodtex

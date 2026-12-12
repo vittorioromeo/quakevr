@@ -1139,7 +1139,7 @@ const char* insideTexture(const char* wall)
             return wall; // (an inside's own, the bedrock's, the core's: cut again, the same)
         }
     }
-    // texmarksmat: a texture marked with a material (Texture Marks) takes that material's inside, past the name rules.
+    // texmarksmat: a texture marked with a material (vr_geomodtex.hpp) takes that material's inside, past the name rules.
     const bool marked   = geomodtex::marksOf(wall).material >= 0;
     const int  material = static_cast<int>(blastcarve::materialOf(wall));
     for (const InsideRule& r : insideRules)

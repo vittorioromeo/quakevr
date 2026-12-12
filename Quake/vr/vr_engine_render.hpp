@@ -53,7 +53,7 @@ extern "C"
     extern gltexture_t* lux_texture;        // r_brush.c: the map's light directions (deluxemaps), or NULL
     byte* Image_LoadImage(const char* name, int* width, int* height, enum srcformat* fmt); // image.c (image.h hides it from C++)
     entity_t* CL_NewTempEntity(void); // cl_tent.c: a visedict for this frame (after CL_UpdateTEnts)
-    int Mod_ReloadAliasModels(qboolean (*match)(const char* name, void* ctx), void* ctx); // gl_model.c (vr_model_reload)
+    int  Mod_ReloadAliasModels(int (*match)(const char* name, void* ctx), void* ctx); // gl_model.c (vr_model_reload)
     void TexMgr_ReloadAlphaTested(void); // gl_texmgr.c: as vr_alpha_coverage changes
     int TexMgr_FileTextureHashes(void (*fn)(void* ctx, const char* name, unsigned hash),
                                  void* ctx); // gl_texmgr.c: the file-read textures, their texels hashed (vr_classic_roundtrip_test)

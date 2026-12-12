@@ -28,6 +28,7 @@ void spawn(const char* texture, const glm::vec3& at, const glm::vec3& normal, fl
 void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float size, za::U32 seed);
 // drillfx: `texture`'s average colour (0..1, the map's palette; worked out once a map): false, no such texture.
 bool colourOf(const char* texture, glm::vec3& out);
+void forgetColours(); // (textweaks: a look changed) ... worked out again when next asked for
 
 void frame();   // each frame (the view's effects): moved, settled, faded, added to the scene
 void prepare(); // a map's load: the last one's gone
@@ -41,6 +42,7 @@ void clear();   // every chunk gone now (Debug > Cheats' cleanups)
 [[nodiscard]] byte* derivedFile(const char* name, unsigned int* path_id);
 // Whether `name` is a rubble model's: made in memory, no file of it or of its skin anywhere (vr_modelload.cpp skips the
 // external skins' and authored normal maps' lookups for it: 3 ms of a crater's first rubble of a texture, geomodperf2).
-[[nodiscard]] bool isModel(const char* name);
+[[nodiscard]] bool        isModel(const char* name);
+[[nodiscard]] const char* textureOf(const char* name); // its texture's name; null: not one
 
 } // namespace qvr::rubble

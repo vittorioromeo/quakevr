@@ -31,16 +31,9 @@ void testFrame();
 // Draws visible grass chunks in the opaque scene pass (VR_DrawSceneOpaque).
 void draw();
 
-// Debug > Grass > Texture Marks (grassmarks): its status lines (0 the texture aimed at, 1 its kind now and why, 2 its
-// blades and mask, 3 the marks file). Showing them starts the aim's picking (each frame with the menu closed).
-[[nodiscard]] const char* marksPageLine(int line);
-// The page's aim (with the grass on or off): the face under it picked, once a frame (the view's effects; the grass's
-// draw too), once the page was shown.
-void aimFrame();
-// The texture aimed at (texmarksmat: the page's Destruction rows), nullptr none yet; asking starts the aim's picking.
-[[nodiscard]] const char* aimedTexture();
-// A test's own aim (from `from` along `dir`) instead of the hand's or the crosshair's; `on` false: back to those.
-void setAimTestRay(bool on, const glm::vec3& from, const glm::vec3& dir);
+// What grows on `texture` on this map, in words (the Texture Tweaks window's): 0 its kind now and why, 1 its blades and
+// mask.
+[[nodiscard]] const char* statusLine(const char* texture, int line);
 
 // How much grass grows under `p` (vr_grasssound.cpp): 0 none (a bare floor, grass Off, under water, `p` more than `above`
 // units over the grassy floor or under it, grout weeds), 1 a plain grassy floor, less on a sparse or banded one.
@@ -95,6 +88,11 @@ void addImpulse(const glm::vec3& pos, float radius, float strength);
 // whole map grown once), the next `draws` grass draws counted on the GPU and their samples kept once done.
 [[nodiscard]] bool ready();
 [[nodiscard]] bool landSample(glm::vec3& out);
+// For vr_textweaks_reach_test: the blades kept to be read from the next build on; the builds so far; and the mean
+// ground colour the blades on `texture` took, and how many they are.
+void               keepBlades(bool keep);
+[[nodiscard]] int  builds();
+[[nodiscard]] int  bladeColour(const char* texture, glm::vec3& mean);
 void               probeStart(int draws);
 [[nodiscard]] bool probeResult(unsigned long long& samples);
 

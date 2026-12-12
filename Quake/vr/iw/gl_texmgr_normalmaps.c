@@ -104,7 +104,11 @@ gltexture_t *TexMgr_ShareNormalMap (gltexture_t *base, const char *name, int kin
 	if (!base || !name)
 		return NULL;
 	q_snprintf (nmname, sizeof (nmname), "%s_vrnorm", name);
-	glt = TexMgr_FindTexture (base->owner, nmname);
+	// (textweaks: the one of them with the relief `base` wants: a texture's relief is in its normal map's texels)
+	for (glt = active_gltextures; glt; glt = glt->next)
+		if (glt->owner == base->owner && !strcmp (glt->name, nmname) &&
+			VR_TexTweakRelief (TexMgr_TweakOf (glt)) == VR_TexTweakRelief (TexMgr_TweakOf (base)))
+			break;
 	if (!glt || (normalmap_kind[glt - gltextures_base] & ~NORMALMAP_FLAT) != (byte) kind)
 		return NULL;
 	normalmap_of[base - gltextures_base] = glt;

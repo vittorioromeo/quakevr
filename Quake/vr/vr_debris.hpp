@@ -25,6 +25,8 @@
 #include "Zancle/Container/Vector.hpp"
 
 
+struct texture_s;
+
 namespace qvr::debris
 {
 
@@ -68,6 +70,11 @@ struct PlanKey
     void add(const char* s);
 };
 [[nodiscard]] const char* materialName(Material m);
+
+// `t`'s average colour as it looks (OKLab), which a piece's skin is picked by; kept for the map, or until a look
+// changes (textweaks: forgetColours).
+[[nodiscard]] glm::vec3 colourOf(const texture_s* t);
+void                    forgetColours();
 
 // What entities a piece (or a crate: vr_crates.cpp) keeps away from: their boxes, grown by a margin.
 struct Obstacle
