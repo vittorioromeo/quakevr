@@ -3061,6 +3061,18 @@ void updateFrameUbo()
                 {
                     continue;
                 }
+                // Only the server's entities and the map's static ones are bodies. An entity the client made to draw a
+                // part of one (your VR body's limbs and shoulder joins, armour shells, a ragdoll's skin, a bolt's
+                // segments) is not a body of its own: its owner bends the grass, or its limbs do (the bodies below).
+                // (grassvr, 2026-12-12: the shoulder joins' generated model has a made-up box, 128 units each way, so
+                // it was a walker 128 wide standing 94 units under your feet. Its full crush took every texel round
+                // you for its own height: neither your feet nor your hands bent a blade within 55 units of you, and a
+                // jump crushed the grass round you while that box rose to the floor. vr_grass_test's 6 "known" fails.)
+                if (!(e >= cl_entities && e < cl_entities + cl.num_entities) &&
+                    !(e >= cl_static_entities && e < cl_static_entities + MAX_STATIC_ENTITIES))
+                {
+                    continue;
+                }
                 const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
                 // (its speed between its last two updates: the same all the way between them; from the lerped origin it
                 // grew from 0 after each update, turning the push 10 times a second)
