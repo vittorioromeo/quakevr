@@ -3911,10 +3911,14 @@ vr_agrunt_tell_stance_near|2|Tunables|Stance: Full Within|Advanced Settings > De
 vr_agrunt_tell_stance_far|2|Tunables|Stance: None Beyond|Advanced Settings > Debug > Tunables > Stance: None Beyond
 vr_agrunt_tell_plant|2|Tunables|Plant the Feet|Advanced Settings > Debug > Tunables > Plant the Feet
 vr_agrunt_tell_step|2|Tunables|Step In|Advanced Settings > Debug > Tunables > Step In
-vr_agrunt_tell_skill_easy|2|Tunables|Difficulty: Easy|Advanced Settings > Debug > Tunables > Difficulty: Easy
-vr_agrunt_tell_skill_normal|2|Tunables|Difficulty: Normal|Advanced Settings > Debug > Tunables > Difficulty: Normal
-vr_agrunt_tell_skill_hard|2|Tunables|Difficulty: Hard|Advanced Settings > Debug > Tunables > Difficulty: Hard
-vr_agrunt_tell_skill_nightmare|2|Tunables|Difficulty: Nightmare|Advanced Settings > Debug > Tunables > Difficulty: Nightmare
+vr_agrunt_tell_skill_easy|2|Tunables|Easy: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Easy: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_easy|2|Tunables|Easy: Recovery|Advanced Settings > Debug > Tunables > Easy: Recovery
+vr_agrunt_tell_skill_normal|2|Tunables|Normal: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Normal: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_normal|2|Tunables|Normal: Recovery|Advanced Settings > Debug > Tunables > Normal: Recovery
+vr_agrunt_tell_skill_hard|2|Tunables|Hard: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Hard: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_hard|2|Tunables|Hard: Recovery|Advanced Settings > Debug > Tunables > Hard: Recovery
+vr_agrunt_tell_skill_nightmare|2|Tunables|Nightmare: Wind-Up and Pause|Advanced Settings > Debug > Tunables > Nightmare: Wind-Up and Pause
+vr_agrunt_tell_skill_recover_nightmare|2|Tunables|Nightmare: Recovery|Advanced Settings > Debug > Tunables > Nightmare: Recovery
 vr_unarmed_tell_mul_windup|2|Tunables|Phase x: Wind-Up|Advanced Settings > Debug > Tunables > Phase x: Wind-Up
 vr_unarmed_tell_mul_strike|2|Tunables|Phase x: Strike|Advanced Settings > Debug > Tunables > Phase x: Strike
 vr_unarmed_tell_mul_follow|2|Tunables|Phase x: Follow-Through|Advanced Settings > Debug > Tunables > Phase x: Follow-Through
@@ -7921,6 +7925,7 @@ vr_agrunt_dazzle_clear|2|Debug - Tests|Dazzle Shield: Weapons Out of Its Head|Ad
 |2|Debug - Tests|Crouched Lean Test|Advanced Settings > Debug > Tests > Crouched Lean Test
 |2|Debug - Tests|Third-Person Body Walk and Crawl Test|Advanced Settings > Debug > Tests > Third-Person Body Walk and Crawl Test
 |2|Debug - Tests|Body Lean and Stride Test|Advanced Settings > Debug > Tests > Body Lean and Stride Test
+|2|Debug - Tests|Body on Stairs Test|Advanced Settings > Debug > Tests > Body on Stairs Test
 |2|Debug - Tests|Legs Walk and Run Test|Advanced Settings > Debug > Tests > Legs Walk and Run Test
 |2|Debug - Tests|Legs Every Way Test|Advanced Settings > Debug > Tests > Legs Every Way Test
 |2|Debug - Tests|Legs Stopping Test|Advanced Settings > Debug > Tests > Legs Stopping Test

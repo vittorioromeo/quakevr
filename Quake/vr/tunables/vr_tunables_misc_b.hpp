@@ -52,7 +52,7 @@ inline constexpr Tunable vr_bot_navmesh_range{"vr_bot_navmesh_range", "1200", tu
 inline constexpr Tunable vr_bot_navmesh_memory{"vr_bot_navmesh_memory", "5", tunableValue("5")};
 inline constexpr Tunable vr_bot_navmesh_detour{"vr_bot_navmesh_detour", "1.5", tunableValue("1.5")};
 #else
-extern Tunable tunables[3726]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3730]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -89,12 +89,12 @@ inline constexpr Tunable& vr_button_weapon_reach = tunables[555];
 inline constexpr Tunable& vr_button_prop = tunables[556];
 inline constexpr Tunable& vr_button_prop_reach = tunables[557];
 inline constexpr Tunable& vr_button_throw_speed = tunables[558];
-inline constexpr Tunable& vr_bash_deflect_radius = tunables[1124];
-inline constexpr Tunable& vr_bash_damage = tunables[1431];
-inline constexpr Tunable& vr_bash_push = tunables[1432];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[3056];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3057];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3058];
+inline constexpr Tunable& vr_bash_deflect_radius = tunables[1128];
+inline constexpr Tunable& vr_bash_damage = tunables[1435];
+inline constexpr Tunable& vr_bash_push = tunables[1436];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[3060];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3061];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3062];
 #endif
 
 } // namespace qvr
