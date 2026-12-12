@@ -39,6 +39,8 @@
 #include "vr_brushes.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_geomod.hpp"
+#include "vr_lightfixtures.hpp"
+#include "tunables/vr_tunables_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
@@ -145,6 +147,21 @@ void notePieces()
     return worldtrace::serverLine(glm::vec3{a}, glm::vec3{b});
 }
 
+// Whether a blast at `p` makes a hole light `i` shines through: not in a protection zone (its core stays, the hole a
+// slit), and the light's lamp not in the wall there (it goes out with it).
+[[nodiscard]] bool lightsThrough(int i, const glm::dvec3& p)
+{
+    for (const geomod::ProtectZone& z : geomod::protectedZones())
+    {
+        if (glm::length(glm::clamp(p, z.lo, z.hi) - p) < 72.0)
+        {
+            return false;
+        }
+    }
+    glm::dvec3 lamp, out;
+    return vr_geomod_lights.value == 0.f || lightfixtures::fixtureOf(i, lamp, out) == 0 || glm::length(lamp - p) > 144.0;
+}
+
 void find(testkit::Tally& t)
 {
     kase = Case{};
@@ -169,7 +186,8 @@ void find(testkit::Tally& t)
             }
             const glm::dvec3 p{w.endpos[0], w.endpos[1], w.endpos[2]};
             const glm::dvec3 n{w.plane.normal[0], w.plane.normal[1], w.plane.normal[2]};
-            if (glm::dot(n, -d) < 0.7 || glm::length(p - o) < 48.0 || geomod::skyIn(p - 120.0, p + 120.0))
+            if (glm::dot(n, -d) < 0.7 || glm::length(p - o) < 48.0 || geomod::skyIn(p - 120.0, p + 120.0) ||
+                !lightsThrough(i, p))
             {
                 continue;
             }
