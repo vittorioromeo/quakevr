@@ -40,6 +40,13 @@ Flat-screen or VR: Hold a lava nailgun (or a multi-rocket launcher, plasma thund
 VR: Take a lit torch off the wall and hold its flame in the moss hanging under the porch or the deck: the strands glow, shrivel and turn black over about two seconds, with a soft crackle, a little smoke and a few embers. {tags:vr} {test:vrstart}
 Flat-screen or VR: Burn grass with a held torch: you hear it crackle where it burns and see a little smoke; a few blades are quiet, a big patch is louder. {tags:flatscreen,vr} {test:vrstart}
 Flat-screen or VR: Hold a lit torch to a cobweb, or throw a flare into it: it burns away with the same crackle and smoke. {tags:flatscreen,vr} {test:e1m2}
+VR: Sweep an empty hand, then a held weapon, through the grass by your feet: the blades part round it and spring back behind it (they did not move within about a metre and a half of you). {tags:vr} {test:vrstart}
+VR: Stand still on grass and look down: the blades under your feet lie flat; step off and they rise again. {tags:vr} {test:vrstart}
+VR: Jump on grass: nothing round you is crushed while you are in the air, no flicker (a ring of grass round you went flat at the top of the jump and sprang back). {tags:vr} {test:vrstart}
+VR: Brush a hand quickly through the blades, then walk through them: soft rustles each time. {tags:vr} {test:vrstart}
+Flat-screen or VR: Debug > Grass > "Grass: Print Bend Under Feet" prints in the console where the bend map is and why the blade under you bends or not. {tags:vr,flatscreen} {test:vrstart}
+Flat-screen or VR: With a second player (splitscreen or online) standing on grass: the blades under his feet lie flat in your view, and rise when he steps off (another player never crushed the grass). {tags:splitscreen,multiplayer} {test:vrstart}
+Flat-screen or VR: Debug > Grass > "Grass: Bodies Test" spawns a grunt and a crate on the grass, throws the crate, kills and gibs grunts, and prints that each one bends the grass under it. {tags:vr,flatscreen,enemies} {test:vrstart}
 
 # Session: Flat-screen
 

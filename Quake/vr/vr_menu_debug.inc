@@ -574,6 +574,9 @@ za::Vector<Item> pageDebugGrass()
                   "(blades, memory, the most so far, the streaming's ms), the whole map's blades and the textures it grew "
                   "on, what the last frame drew, its bend map (texels bent now, its memory, the last frame's shapes and "
                   "uploads) and blasts."),
+        command("Grass: Print Bend Under Feet", "vr_grass_bend_info")
+            .help("vr_grass_bend_info: where the grass's bend map is against you and what it holds under your feet (its "
+                  "texel's age, push and crush), then the blade's angle there: a blade that does not bend says why."),
         command("Grass: Stream Test", "vr_grass_stream_test")
             .help("vr_grass_stream_test [map] [speed]: loads vrstart and runs you straight across its grass at 640 u/s: "
                   "the grass round you must be there every frame, the streaming's time small, the chunks kept few, each "
@@ -663,6 +666,10 @@ za::Vector<Item> pageDebugGrass()
             .help("vr_grass_walkaway [speed]: stand on grass; a crate dropped 64 units ahead, once its crush holds, "
                   "you walk straight away from it: the blade's angle against your distance, printed every frame till "
                   "past the bend map's fade (its crush holds to about 810 units, gone by about 1020)."),
+        command("Grass: Bodies Test", "vr_grass_bodies_test")
+            .help("vr_grass_bodies_test [map]: loads vrstart in a game you host and checks that what bends the grass besides "
+                  "you still does: a grunt standing on it, a crate resting on it and thrown, the grunt's ragdoll, a second "
+                  "grunt's gibs, and another player when the game has one. Its verdict in the console."),
         command("Grass: Slide Test", "vr_grass_slide_test")
             .help("vr_grass_slide_test [noslide]: flatscreen play on a grassy map: from the grass sample you run "
                   "along the longest grassy lane and slide; the bend map along your path is counted (crushed on its line "
