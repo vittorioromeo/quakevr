@@ -6130,6 +6130,91 @@ on Normal); its landing and push pass. agrunt 21 (a flake) and 238 fail as befor
 vr_rigstudio_test_swing 10/0 (its Strike check took the tuned multiplier for 1: fixed); vr_menu_path_check 0 missing;
 relcheck passed.
 
+## weaponslots: an edit of a weapon lands where that weapon reads it; the drill and the multi-grenade launcher fully their own (branch agent/weaponslots, 2026-12-12)
+
+His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving it by the hand offsets "didn't seem to work".
+
+- **The fault, as his log and the old build show it:** the drill (slot 60) inherited the chainsaw (slot 20), with 16
+  values marked its own (`QVR_WEAPON_OWN`: Offset, both hotspots' points, hotspot 2's turn, the weight). Reads took the
+  drill's; every editing path wrote the parent: the Weapon Offsets rows and Hotspot at Hand (the page edited "the slot it
+  inherits from"), the posing mode (`write()` via `inherits()`). His session's lines are all `vr_wofs_*_21`: 160 changes
+  of `x_21` with nothing moving, hotspot 1 posed four times (its point never moved on the drill, its turn did: the turn
+  was not marked own), hotspot 2 posed once (nothing moved) then switched off. `vr_wofs_dump 60` of the old build:
+  `hs1_x "9.914"` (its own) beside `hs1_pitch ... <-20`. Not the flat-screen offsets.
+- **One rule (vr_weapons.hpp):** `weapons::editCvar(slot, key)` is the stand-in `slot` reads `key` from (`ownerSlot`);
+  `weapons::edit(slot, key, write)` / `setValue` write it (a value written as its own default gives way to the
+  parent's again and is then written there). Every path uses them: the Weapon Offsets and Weapon Weights rows (the page
+  is built for the held weapon's slot, no longer its parent's), Hotspot at Hand and Remove (`setHotspot`), the posing
+  mode, the sight alignment, Reset to Defaults (each value where it is read; the weapon is as shipped after it), Print
+  (says which lines are the shared weapon's), the weapon studio's writes, Changed Settings (a look's own changed values
+  are listed under it). The page rebuilds when a value goes to or from the shared ones (`weapons::ownership`).
+  CODE_STYLE.md, "Canonical helpers", has the row.
+- **Who inherits (vr_wofs_dump, meshes compared with scratch/ws_mdlcmp.py):**
+
+  | slot | model | parent | same mesh? | now |
+  |---|---|---|---|---|
+  | 11 | v_lava | 3 v_nail | yes (2263 v, same triangles: a skin) | inherits |
+  | 12 | v_lava2 | 4 v_nail2 | yes (skin) | inherits |
+  | 13 | v_multi | 5 v_rock | NO (787 v / 615 t against 812 / 620) | its own full block |
+  | 14 | v_multi2 | 6 v_rock2 | yes (skin) | inherits |
+  | 15 | v_light_plasma | 7 v_light | yes (skin) | inherits |
+  | 25 | MG3 v_hammer_glow | 24 MG3 v_hammer | yes (the pack's glowing twin) | inherits |
+  | 39 | v_nailpistol_lava | 36 v_nailpistol | yes (skin) | inherits |
+  | 60 | v_drill | 20 v_chainsaw | NO (3658 v against 279) | its own full block |
+
+  Slots 13 and 60 were seeded with what they resolved to (93 values written, `inherit` out): `vr_wofs_dump` before and
+  after is the same for all eight slots (3203 values; three numbers differ in the fifth decimal, the promote tool's
+  rounding). `QVR_WEAPON_OWN` is gone: an inheriting slot of weapons.txt owns what its block lists (`DataTable::listed`),
+  so the 73 listed lines of slots 11-15, 25, 39 that only gave way to the parent's were taken out (the file now says
+  what the game does, and `weapons_data.py promote` of a look's own line keeps it its own). A slot the player makes
+  inherit (Inherit From) still takes every value he has not changed.
+- **The pages say it:** an inheriting look's Weapon Offsets and Weapon Weights pages are headed "Same model as
+  v_nail.mdl: changes here change both"; the posing mode's lines likewise.
+- **Configs (vr_wofs_version 87, `takeOwnModels87`):** a chainsaw / grenade launcher value a config changed, which the
+  drill / multi-grenade launcher took then, is made theirs (they look as they did). His stray lines: a config holding
+  exactly his hotspot 1 pose under `_21` (six numbers) gets those and the session's other chainsaw lines (hotspot 1's
+  bias, overlap, sticky as Remove left them; hotspot 2 off and its pose) back to shipped; any other chainsaw change
+  stays. On a copy of his config (qvr-kit scratch/notes1212/ironwail_after_vr.cfg): the chainsaw's and the drill's 1064
+  values equal a clean start's.
+- **His hotspot 1 pose on the drill: NOT taken.** On the drill's model it is at 35.12 -2.95 15.51, 4.74 model units
+  (2.0 world units, 6.4 cm) off the handlebar's axis, ahead of the bar (`vr_drill_test measure`; the shipped one is
+  0.01 off, on the bar). Shot: `review/weaponslots/drill_hotspot1_shipped_vs_his.png` (shipped | his: the hand past the
+  bar). The drill keeps both shipped hotspots on; he poses them again in VR (it lands now). His six numbers, to try:
+  `vr_wofs_hs1_x_61 12.242126; vr_wofs_hs1_y_61 -6.795532; vr_wofs_hs1_z_61 -2.476658; vr_wofs_hs1_pitch_61 -29.800751;
+  vr_wofs_hs1_yaw_61 10.942871; vr_wofs_hs1_roll_61 86.210022`.
+- **Tests:** `Misc/quakevr/weaponslots_test.sh` (14 checks): `vr_wofs_check` (only looks of one mesh inherit; both
+  meshes the same size where installed; fails a weapon with its own model that is given `inherit`), `vr_wofs_test`
+  (60 weapons: 23621 numbers each by setValue, the posing mode's write and the stand-in's name, 14737 menu rows built
+  for each slot, 240 whole hotspots, 60 resets: read back on that weapon, one value written, nothing outside its
+  family moved, all put back), his config, another player's chainsaw changes, and the fault's own case made again
+  (the drill made to inherit with values of its own: every edit still lands). Both commands: Debug > Info.
+- **Left / to decide:** the lava nailgun's `hand_x` 1.150001 (his, before one model per gun) has given way to the
+  nailgun's 1.033334 since then; left so (a comment in its block). The pages' Inherit From row stays (a player can
+  still make any weapon share another's settings; edits then land where it reads). Not run end to end: the posing mode
+  with mock hands (its write is the tested path).
+
+## weaponslots, second pass: the posing mode end to end with the mock's hands (branch agent/weaponslots, 2026-12-12)
+
+- **`Misc/quakevr/weaponpose_test.sh <agent> [drill|plain|skin]`** (42 checks, vrstart): each weapon held in the main
+  hand: Pose This Weapon (`vr_pose weapon`, the main hand by the floating weapon, `vr_pose_confirm`), then Pose This
+  Hotspot (`vr_pose 1`, the other hand at a known place on it, confirmed). Out of the mode, the other hand holding it
+  by the hotspot, `vr_pose_check`: the hand is where it was posed relative to the drawn weapon (0.25 units, 3 degrees
+  allowed) and, for the weapon, in the world. Then another weapon taken and this one again (the check again, and the
+  hotspot drawn at the same place: `vr_wofs_test spot 1`); the chainsaw's 401 values as before the poses; the config
+  written and the game started again with it: the hotspot drawn at the posed place.
+- **Measured** (the hand from the pose, units): the drill 0.0002 (weapon) / 0.0002 (hotspot), in the world 0.07; the
+  super shotgun 0.0003 / 0.0001; the lava nailgun 0.0008 / 0.0044 (its posed grip is the nailgun's too, shared: its
+  page says so). All the same after the weapon switch and the restart.
+- **On the base's sources (origin/next 1bcdf0b0a0, built in this tree): the drill case fails**, as his session went:
+  the mode says "set v_chainsaw", the hand is 2.82 units from the pose after Pose This Weapon and 2.53 after Pose This
+  Hotspot, and the chainsaw's values changed (weaponpose: 6 passed, 8 failed; three of the eight are the new
+  `vr_wofs_test spot` the base lacks).
+- **Also run:** the weapon studio's test (`-flatscreenmode`, `vr_weaponstudio test`): 27/1 and wsched 8/0, the one
+  failure "none of them left ungrouped" (the keys `melee`, `heatable`, `ag_reload` have no studio page): the same on
+  the base's build. mp (tests_for.py's list and mp_drill): mp_netsafe 14/0, mp_avatarcal 10/0, mp_body 13/0, mp_pickup
+  10/0, mp_cosmetics 32/0, mp_drill 12/0; mp_rules 15/1 ("every setting on a rule page has its kind": 31 unset,
+  vr_movement_mode, vr_move_curve, ...): the same on the base's build.
+
 ## burnfx: burning grass, moss and cobwebs seen and heard (2026-12-12)
 
 Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns grass; moss "doesn't seem to react" to one.
@@ -6165,3 +6250,23 @@ Note vrstart_2026-12-12_17-02-43: no sound or smoke when a held torch burns gras
   sent; the burns are in the saved game (vr_savefx). The sound and smoke are each client's own, from the same burns.
 - **Test:** `vr_burnfx_test [map]` (Debug menu): takes a wall torch, holds it to moss, a web and grass, then a small
   patch and a whole field. `vr_burnfx_info`, `vr_moss_near` for looking.
+- **Second pass (after the review).**
+  - *The fire dies sooner:* a front starts to die 0.6 s after something last caught and is silent at 2.5 s (it was 7 to 11
+    s); the test fails past 3 s.
+  - *A burning cobweb could not be seen:* its glow was added to the torch's light, already white. Its threads now turn
+    orange as the fire reaches them, and it burns across in about 0.7 s (it was 0.4). A web catches within 14 units of a
+    taken torch's flame (and half its own size), not 40: webs near you burnt before the torch came near them. A flame
+    that has stood since the map began clears webs as far as before.
+  - *Smoke:* the big square blocks are the torch's own flame and smoke passing close to the eye (a picture taken with all
+    burning off has them). Both use the same sprite; ours are now 0.55 of a smouldering body's wisps, and none is made
+    within 18 units of the eye.
+  - *Levels* (the wavs: loop peak -4.6 dB, RMS -23.1; whoosh peak -6.8, RMS -21.6). RMS of the final mix, the music off,
+    each 40 units off: super shotgun -10.5, shotgun -12.3, the whoosh -26.6, the crackle at a whole field's level -30.0
+    (a small patch less), a wall torch's fire1.wav -34.9 (0.5, ATTN_STATIC). No map ambience played at the place measured
+    (e1m1's start), so it was not compared. The loop's seam steps 0.015 where its samples step 0.011 (median) to 0.136
+    (99%): no click.
+  - *The flamethrower over vrstart's grass* (flat, LTO, RTX 4090, five passes each interleaved, about 1200 told a pass;
+    three other workers' games were running): smoke, embers and sound on 2.63 ms of CPU a frame and 0.82 of GPU, off 2.71
+    and 0.83: under the noise. The step's worst frame 0.089 ms. Not measured on the Quest or in stereo.
+  - *Pictures:* review/burnfx/strip_moss, strip_grass, strip_web (before, catching, mid-burn, after), held_view. Made by
+    `vr_burnfx_scene <moss|web|grass>` (Debug menu); moss and grass with r_fullbright 1, the rest in the map's light.

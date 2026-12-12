@@ -66,9 +66,10 @@ namespace qvr::ambwebs
 namespace
 {
 
-constexpr float BURN_FRONT  = 160.f; // units/s a burn runs across a web
+constexpr float BURN_FRONT  = 110.f; // units/s a burn runs across a web
+constexpr float TORCH_REACH = 14.f;  // units: a web this near a taken torch's flame catches (and half its own size)
 constexpr float WEB_FIRE    = 0.35f; // a burning web in burnt grass cells, times its radius (vr_burnfx.hpp lit)
-constexpr float BURN_GLOW   = 0.3f;  // s a strand glows before it is gone
+constexpr float BURN_GLOW   = 0.45f; // s a strand glows before it is gone
 constexpr int   WEB_LIGHTS  = 16;    // dynamic lights a frame the webs read, at most
 constexpr int   VIEW_KEY    = 15;    // a view: its origin, its frustum's 4 normals
 constexpr float TEAR_FADE   = 0.12f; // s the hole takes to open
@@ -2189,7 +2190,10 @@ void burnHot(const za::Span<const hot::Source> hots, const bool tick)
         {
             continue;
         }
-        const float reach = s.moving ? s.size + 4.f : r * s.grow;
+        // (a held torch's: its flame at the web; a metre off it caught before)
+        const float reach = s.kind == hot::Kind::Torch && !s.standing ? TORCH_REACH * s.grow
+                            : s.moving                                ? s.size + 4.f
+                                                                      : r * s.grow;
         for (Web& w : st.webs)
         {
             // (the flame's nearest point to it, foot to tip)
@@ -2459,8 +2463,8 @@ void buildVertices(const glm::vec3& view)
                 // Sag, drift
                 p += down * (inner * w.radius * 0.1f);
                 p += w.n * (swayAmp * inner * za::sin(now * 0.9f + w.phase + (a - b) * 2.1f));
-                float     alpha = alpha0 * fade;
-                glm::vec3 glow{0.f};
+                float alpha   = alpha0 * fade;
+                float burning = 0.f; // 1 as the fire reaches a thread, 0 as it is gone
                 for (int ci = 0; ci < w.cutCount; ++ci)
                 {
                     const Cut&  c   = w.cuts[ci];
@@ -2508,14 +2512,15 @@ void buildVertices(const glm::vec3& view)
                     const float local = burnAge - glm::length(rest - w.burnAt) / BURN_FRONT;
                     if (local > 0.f)
                     {
-                        glow = glm::vec3{1.6f, 0.65f, 0.15f} * (1.f - smooth(0.f, BURN_GLOW, local)) * 1.5f;
+                        burning = 1.f - smooth(BURN_GLOW * 0.4f, BURN_GLOW, local);
                         alpha *= 1.f - smooth(BURN_GLOW * 0.5f, BURN_GLOW, local);
                         p += down * (za::min(local, BURN_GLOW) * 10.f * inner);
                     }
                 }
                 // (a floor under the light: dusty threads show a little against a dark corner, as the eye sees them)
-                glm::vec3 light = glm::max(baked + dynamicLight(rest, nearLights, nearCount), glm::vec3{LIGHT_FLOOR}) * bright +
-                                  glow;
+                glm::vec3 light = glm::max(baked + dynamicLight(rest, nearLights, nearCount), glm::vec3{LIGHT_FLOOR}) * bright;
+                // (its own orange in place of the light on it: added to a torch's light it was lost in white)
+                light = glm::mix(light, glm::vec3{2.f, 0.75f, 0.1f}, burning);
                 if (show)
                 {
                     light = w.tearT >= 0.f || burnAge >= 0.f ? glm::vec3{2.f, 0.2f, 0.2f} : glm::vec3{0.3f, 2.f, 0.3f};

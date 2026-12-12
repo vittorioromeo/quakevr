@@ -2669,8 +2669,10 @@ extern "C" void VR_Init()
     adtank::init();                     // AD support: vr_adgun_hose_info (vr_adtank.cpp)
     Cmd_AddCommand("vr_adweapon_models", adweapons::info_f); // AD support: AD's upgraded weapons' VR models (vr_adweapons.cpp)
     Cmd_AddCommand("vr_wofs_dump", weapons::dump_f);         // the weapon settings in use, per slot (vr_weapons.cpp)
-    Cmd_AddCommand("vr_prop_dump", props::dump_f);           // the held objects' settings, per slot (vr_props.cpp)
-    Cmd_AddCommand("vr_prop_heads", props::heads_f); // the monster heads' prop slots and their weights (vr_props.cpp)
+    Cmd_AddCommand("vr_wofs_check", weapons::check_f); // no weapon with its own model inherits (vr_weapons_test.cpp)
+    Cmd_AddCommand("vr_wofs_test", weapons::test_f);   // every edit lands where its weapon reads it
+    Cmd_AddCommand("vr_prop_dump", props::dump_f);     // the held objects' settings, per slot (vr_props.cpp)
+    Cmd_AddCommand("vr_prop_heads", props::heads_f);   // the monster heads' prop slots and their weights (vr_props.cpp)
     Cmd_AddCommand("vr_gloves_reload", render::glovesReload_f); // the gloves' painted leather read again (vr_render.cpp)
     VR_FileCacheRegisterCommands();
     vkeyboard::registerCommands(); // vr_keyboard_test, _reset, _info (vr_vkeyboard.cpp)

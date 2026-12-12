@@ -630,37 +630,6 @@ QVR_WEAPON_KEY(AgReload, "ag_reload")
 #endif
 
 
-#ifdef QVR_WEAPON_OWN
-// An inheriting slot's defaults that are its own (vr_weapons.cpp ownDefaults): QVR_WEAPON_OWN(slot, key) keeps that
-// slot's default of the key its own, never its parent's. Without it every default of an inheriting slot is a
-// placeholder that gives way to the parent's value (ROUND21: "own" is what differs from the default), as before.
-// None now: the Widowmaker's and the Plasma Gun's (slots 34, 35) went with their inheriting (round 22, adnoinherit:
-// no AD weapon inherits; every value of theirs is their own default).
-// sysweap: the variants' own ammo (weapons.txt `ammo`): the lava nailguns', the multi-rocket launchers', the plasma
-// thunderbolt's, the lava nail pistol's, never their parents' (vr_systems_test 58).
-QVR_WEAPON_OWN(11, Ammo)
-QVR_WEAPON_OWN(12, Ammo)
-QVR_WEAPON_OWN(13, Ammo)
-QVR_WEAPON_OWN(14, Ammo)
-QVR_WEAPON_OWN(15, Ammo)
-QVR_WEAPON_OWN(39, Ammo)
-// The drill (slot 60, inheriting the chainsaw's slot 20; drillgun, ROUND28 "drill"): its own fist on its rear D-handle,
-// its two grips on its handlebar (measured on its model: vr_drill_test measure) and its heavier weight, never the
-// chainsaw's (weapons.txt's slot 60 values were placeholders that gave way to slot 20's).
-QVR_WEAPON_OWN(60, OffsetX)
-QVR_WEAPON_OWN(60, OffsetY)
-QVR_WEAPON_OWN(60, OffsetZ)
-QVR_WEAPON_OWN(60, Hotspot1X)
-QVR_WEAPON_OWN(60, Hotspot1Y)
-QVR_WEAPON_OWN(60, Hotspot1Z)
-QVR_WEAPON_OWN(60, Hotspot2X)
-QVR_WEAPON_OWN(60, Hotspot2Y)
-QVR_WEAPON_OWN(60, Hotspot2Z)
-QVR_WEAPON_OWN(60, Hotspot2Pitch)
-QVR_WEAPON_OWN(60, Hotspot2Yaw)
-QVR_WEAPON_OWN(60, Hotspot2Roll)
-QVR_WEAPON_OWN(60, Mass)
-QVR_WEAPON_OWN(60, Balance)
-QVR_WEAPON_OWN(60, Span)
-QVR_WEAPON_OWN(60, Heft)
-#endif
+// (QVR_WEAPON_OWN, an inheriting slot's defaults marked its own, went 2026-12-12, weaponslots: an inheriting slot of
+// weapons.txt owns what its block lists, vr_weapons.cpp takesParents; the drill and the multi-grenade launcher,
+// models of their own, inherit nothing: vr_wofs_check.)

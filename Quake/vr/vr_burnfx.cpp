@@ -41,6 +41,8 @@ constexpr float JOIN         = 160.f;     // units: what catches this near a fro
 constexpr float COOL         = 1.5f;      // s: a front's heat falls to 1/e of itself
 constexpr float HEAT_MOST    = 60.f;      // (a blast's field: near out in about six seconds, not more)
 constexpr float OUT          = 0.4f;      // the heat under which a front is out
+constexpr float DYING        = 0.6f;      // s after something last caught that the fire starts to die down
+constexpr float LAST         = 2.5f;      // ... and is out (a moss strand burns 1.8 s, vr_amb_moss.cpp)
 constexpr float SILENT       = 0.02f;     // the level under which its sound stops
 constexpr float FADE_IN      = 0.12f;     // s: its sound up from nothing to full
 constexpr float FADE_OUT     = 0.5f;      // ... and down
@@ -51,12 +53,15 @@ constexpr float FX_FAR       = 900.f;     // units: no smoke or embers of a fire
 constexpr float PUFFS        = 7.f;       // smoke puffs a second of a front at its fullest
 constexpr float EMBERS       = 9.f;       // and embers
 constexpr float SMOKE_ALPHA  = 0.4f;
+constexpr float SMOKE_SIZE   = 0.55f; // (of a smouldering body's wisps, a quarter of a torch's: small, soft)
+constexpr float SMOKE_NEAR   = 18.f;  // units: no puff made this near the eye (one would fill the view)
 
 struct Front
 {
     glm::vec3  at{0.f};
     float      heat{0.f};
     float      caught{0.f}; // told since the last frame (the whoosh)
+    float      quiet{0.f};  // s since something last caught
     glm::vec3  spots[SPOTS]{};
     int        spotCount{0};
     int        spotNext{0};
@@ -80,10 +85,11 @@ struct State
 // seat-shared: one world's fires (the seats see and hear the same ones).
 State st;
 
-// A front's level (0..1) of its heat: a tuft's little, a field's all of it.
-[[nodiscard]] float levelOf(const float heat)
+// A front's level (0..1) of its heat: a tuft's little, a field's all of it; gone LAST seconds after the last flame.
+[[nodiscard]] float levelOf(const Front& f)
 {
-    return 1.f - za::exp(-heat / za::max(vr_burnfx_full.value, 1.f));
+    const float going = za::clamp((f.quiet - DYING) / (LAST - DYING), 0.f, 1.f);
+    return (1.f - za::exp(-f.heat / za::max(vr_burnfx_full.value, 1.f))) * (1.f - going) * (1.f - going);
 }
 
 [[nodiscard]] channel_t* playing(const Front& f, const int ent)
@@ -111,7 +117,7 @@ void sound(Front& f, const int i, const float dt)
 {
     const int   ent    = ENTITY - i;
     const float volume = za::clamp(vr_burnfx_sound.value, 0.f, 1.f);
-    const float want   = levelOf(f.heat);
+    const float want   = levelOf(f);
     f.loud += za::clamp(want - f.loud, -dt / FADE_OUT, dt / FADE_IN);
     if (volume <= 0.f || !st.loop || f.loud < SILENT)
     {
@@ -163,7 +169,7 @@ void particles(Front& f, const float dt)
     {
         return;
     }
-    const float level = levelOf(f.heat);
+    const float level = levelOf(f);
     const auto  spot  = [&f](const float spread)
     {
         const int k = za::min(static_cast<int>(vrand::xorshift01(st.rng) * static_cast<float>(f.spotCount)),
@@ -175,7 +181,12 @@ void particles(Front& f, const float dt)
     f.puffsOwed += dt * PUFFS * level * za::clamp(vr_burnfx_smoke.value, 0.f, 4.f);
     for (; f.puffsOwed >= 1.f; f.puffsOwed -= 1.f)
     {
-        particles::smoulderSmoke(spot(5.f), glm::vec3{0.f, 0.f, 1.f}, 1, SMOKE_ALPHA * (0.5f + 0.5f * level));
+        const glm::vec3 from = spot(5.f);
+        if (glm::distance(from, eye) < SMOKE_NEAR)
+        {
+            continue;
+        }
+        particles::smoulderSmoke(from, glm::vec3{0.f, 0.f, 1.f}, 1, SMOKE_ALPHA * (0.5f + 0.5f * level), SMOKE_SIZE);
         ++st.stats.puffs;
     }
     f.embersOwed += dt * EMBERS * level * za::clamp(vr_burnfx_embers.value, 0.f, 4.f);
@@ -281,6 +292,7 @@ void lit(const glm::vec3& at, const float amount)
     f.at   = f.at + (at - f.at) * share;
     f.heat = za::min(f.heat + amount, HEAT_MOST);
     f.caught += amount;
+    f.quiet             = 0.f;
     f.spots[f.spotNext] = at;
     f.spotNext          = (f.spotNext + 1) % SPOTS;
     f.spotCount         = za::min(f.spotCount + 1, SPOTS);
@@ -324,7 +336,8 @@ void frame()
         whoosh(f);
         sound(f, i, dt);
         particles(f, dt);
-        f.heat = f.heat > OUT ? f.heat * za::exp(-dt / COOL) : 0.f;
+        f.quiet += dt;
+        f.heat = f.heat > OUT && f.quiet < LAST ? f.heat * za::exp(-dt / COOL) : 0.f;
         st.any = st.any || f.heat > 0.f || f.ch || f.loud > 0.f;
     }
     st.stats.mostMs = za::max(st.stats.mostMs, (Sys_DoubleTime() - t0) * 1000.0);
@@ -338,7 +351,7 @@ Stats stats()
     {
         const Front& f = st.fronts[i];
         s.alight += f.heat > 0.f ? 1 : 0;
-        s.level = za::max(s.level, f.heat > 0.f ? levelOf(f.heat) : 0.f);
+        s.level = za::max(s.level, f.heat > 0.f ? levelOf(f) : 0.f);
         s.voices += playing(f, ENTITY - i) ? 1 : 0;
     }
     return s;

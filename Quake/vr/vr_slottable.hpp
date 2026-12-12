@@ -94,7 +94,8 @@ public:
         }
         for (const DataFileValue& o : own)
         {
-            value[o.slot * Keys + o.key] = o.value.cStr(); // (a key given twice: the last)
+            value[o.slot * Keys + o.key]   = o.value.cStr(); // (a key given twice: the last)
+            inBlock[o.slot * Keys + o.key] = true;
         }
         for (int slot = 0; slot < Slots; slot++)
         {
@@ -110,6 +111,12 @@ public:
     [[nodiscard]] const char* keyDefault(int key) const
     {
         return keyDefaults[key].cStr();
+    }
+
+    // Whether the data file's block of `slot` gives `key` (a value of the slot's own, not the `defaults` block's).
+    [[nodiscard]] bool listed(int slot, Key key) const
+    {
+        return inBlock[slot * Keys + static_cast<int>(key)];
     }
 
     // Slot `slot`'s value of key `key` named `name` (lower case), its default and value `value`; `changed` is called
@@ -195,6 +202,7 @@ private:
     za::Array<za::String, Slots * Keys>           texts;
     za::Array<za::String, Slots * Keys>           defaults;
     za::Array<za::String, Keys>                   keyDefaults;
+    za::Array<bool, Slots * Keys>                 inBlock{}; // listed()
     cvar_t*                                       cvars;
     ankerl::unordered_dense::map<za::String, int> byName;
 };

@@ -490,6 +490,12 @@ za::Vector<Item> pageDebugViews()
         command("Weapon Settings Inheritance", "vr_wofs_dump")
             .help("vr_wofs_dump: in the console, the weapon slots that inherit another's settings, and from which; "
                   "vr_wofs_dump <slot> ... prints every value a slot uses (\"<-n\": slot n's)."),
+        command("Weapon Settings Check", "vr_wofs_check")
+            .help("vr_wofs_check: in the console, that only looks of one model share settings (a weapon with a model of "
+                  "its own has its own full set)."),
+        command("Weapon Settings Edit Test", "vr_wofs_test")
+            .help("vr_wofs_test: in the console, every weapon's every setting edited by each way (the pages' rows, the "
+                  "posing mode, a hotspot, the reset) and read back on that weapon; all put back."),
         command("Held Object Slots", "vr_prop_dump")
             .help("vr_prop_dump: in the console, the held-object slots holding a model and how many of each one's "
                   "settings differ from their defaults; vr_prop_dump <slot> ... (or all) prints every value and its "
@@ -783,6 +789,9 @@ za::Vector<Item> pageDebugMoss()
         command("Burning Growth: Info", "vr_burnfx_info")
             .help("vr_burnfx_info: the fires of burning grass, moss and webs heard and smoking now, how much burnt, the smoke "
                   "and embers made, and what they cost."),
+        command("Burning Growth: Scene", "vr_burnfx_scene moss")
+            .help("vr_burnfx_scene <moss|web|grass> [away] [side] [shots]: the mock headset's held torch burns the best lit "
+                  "one near you, with a picture before, as it catches, as it burns and after."),
         command("Burning Growth Test", "vr_burnfx_test")
             .help("vr_burnfx_test [map] [x y z]: loads vrstart, takes a lit wall torch and holds it to moss, a cobweb and "
                   "grass: each burns, is heard and smokes, and the fire dies."),

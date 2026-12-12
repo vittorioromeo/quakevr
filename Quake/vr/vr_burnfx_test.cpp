@@ -5,11 +5,13 @@
 #include "vr_burnfx.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/String/String.hpp"
 
+#include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 
@@ -19,6 +21,7 @@
 #include "common.h"
 #include "console.h"
 #include "gl_model.h"
+#include "glquake.h"
 #include "render.h"
 
 #include "vr_amb_moss.hpp"
@@ -28,6 +31,9 @@
 #include "vr_held.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_testkit.hpp"
+#include "tunables/vr_tunables_grass.hpp"
+#include "tunables/vr_tunables_moss.hpp"
+#include "tunables/vr_tunables_amb.hpp"
 #include "vr_walltorch.hpp"
 
 namespace qvr::burnfx
@@ -87,6 +93,8 @@ struct Test
     int            voices{0}; // the most loops playing
     Stats          before;
     int            done{0};
+    float          lastTold{0.f}; // the amount told when something last caught, and frames since
+    int            since{0};
     int            looked{0}, noAhead{0}, noBody{0}, noWay{0}; // places looked at for a thing, and why not
 };
 // seat-shared: one test at a time, the local game's (it loads maps).
@@ -241,13 +249,14 @@ void finish()
 }
 
 // The torch made ahead of you and taken in the main hand (the mock headset's raised ahead; the flat screen's needs none).
-void takeTorch()
+void takeTorch(const int ahead = 48)
 {
     Cbuf_AddText("-grabright\nvr_mock_button main grip 0\n");
     waits(10);
     Cbuf_AddText(
         "vr_mock_hand main 0.1 1.25 -0.45 70 0 0\nvr_mock_hand off -0.25 0.85 -0.15 0 0 0\n"
-        "vr_physics_spawn light_torch_small_walltorch 48 0\n");
+        "vr_physics_spawn light_torch_small_walltorch ");
+    Cbuf_AddText(va("%d 0\n", ahead));
     waits(20);
     Cbuf_AddText("+grabright\nvr_mock_button main grip 1\nvr_test_walltorch_shot 24\n");
 }
@@ -322,10 +331,304 @@ void test_f()
     go(Step::Load);
 }
 
+// ---- the scenes (Debug menu; pictures and sound levels): a held torch burns one thing ahead of you, from its side -----
+
+enum class Act : za::U8
+{
+    Off,
+    Place, // you put before it, the view at its height
+    Take,  // the torch taken
+    Rest,  // held to its side: a shot
+    Touch, // brought to it: a shot as it has caught, a shot as it burns
+    After, // taken away: a shot
+};
+
+struct Scene
+{
+    Act       act{Act::Off};
+    int       thing{0};
+    int       frames{0};
+    int       still{0};
+    float     away{40.f}; // units from the eye to the thing
+    float     side{7.f};  // units to its right the flame is held at it
+    float     up{0.f};    // units the eye is over the thing (looking at it)
+    bool      shots{true};
+    float     kept[3]{}; // the flames' reaches (moss, webs, grass), 0 while the torch is taken
+    glm::vec3 eye{0.f};
+    glm::vec3 fwd{0.f};
+    glm::vec3 right{0.f};
+    glm::vec3 hand{0.2f, 1.3f, -0.45f}; // the mock hand, metres: right, up, back
+    float     best{-1.f};               // the brightest place found, its light
+    glm::vec3 bestAt{0.f};
+    float     bestLen{0.f};
+    float     bestYaw{0.f};
+};
+// seat-shared: one scene at a time, the local game's.
+Scene sc;
+
+[[nodiscard]] float lightAt(const glm::vec3& p)
+{
+    vec3_t       v{p.x, p.y, p.z};
+    lightcache_t cache{};
+    return static_cast<float>(R_LightPoint(v, 0.f, &cache));
+}
+
+[[nodiscard]] glm::vec3 dirOf(const float yaw)
+{
+    return glm::vec3{za::cos(glm::radians(yaw)), za::sin(glm::radians(yaw)), 0.f};
+}
+
+// The best way to look at a thing with its middle at `at`, if any; never true: every one is looked at.
+[[nodiscard]] bool consider(const glm::vec3& at)
+{
+    const float light = lightAt(at);
+    for (float yaw = 0.f; yaw < 360.f && light > sc.best; yaw += 45.f)
+    {
+        const glm::vec3 fwd   = dirOf(yaw);
+        const glm::vec3 right = dirOf(yaw - 90.f);
+        const glm::vec3 eye   = at - fwd * sc.away;
+        const glm::vec3 low{0.f, 0.f, sc.thing == Grass ? 0.f : -8.f};
+        if (clearWay(eye, at + low, 3.f) && clearWay(at + right * 32.f - fwd * 12.f + low, at + right * 6.f + low, 3.f) &&
+            clearWay(eye + right * 12.f + low * 2.f, at + right * 30.f + low * 2.f, 3.f) && openAir(eye + low * 7.f) &&
+            openAir(eye - fwd * 14.f))
+        {
+            sc.best    = light;
+            sc.bestAt  = at;
+            sc.bestYaw = yaw;
+            break;
+        }
+    }
+    return false;
+}
+
+void shot(const char* what)
+{
+    Con_Printf("vr_burnfx_scene: %s (%.2f burnt)\n", what, burnt(sc.thing));
+    if (sc.shots)
+    {
+        Cbuf_AddText("screenshot\n");
+    }
+}
+
+void act(const Act a)
+{
+    sc.act    = a;
+    sc.frames = 0;
+    sc.still  = 0;
+}
+
+// The mock hand moved so that the flame's foot comes to `want` (the torch tipped down to grass: the floor holds one
+// upright too high); how far it is off.
+float reachFor(const glm::vec3& want, const glm::vec3& foot)
+{
+    const glm::vec3 off = want - foot;
+    if (sc.frames % 6 == 0)
+    {
+        sc.hand += glm::vec3{glm::dot(off, sc.right), off.z, -glm::dot(off, sc.fwd)} * (0.7f / 38.f);
+        sc.hand = glm::clamp(sc.hand, glm::vec3{-1.5f, -0.4f, -2.2f}, glm::vec3{2.f, 2.6f, 0.3f});
+        Cbuf_AddText(va("vr_mock_hand main %.3f %.3f %.3f %d 0 0\n",
+                        sc.hand.x,
+                        sc.hand.y,
+                        sc.hand.z,
+                        sc.thing == Grass && sc.act == Act::Touch ? -10 : 70));
+        if (sc.frames % 72 == 0)
+        {
+            Con_DPrintf("vr_burnfx_scene: the flame %.1f %.1f %.1f off (right, up, ahead), the hand at %.2f %.2f %.2f m\n",
+                        -glm::dot(off, sc.right),
+                        -off.z,
+                        -glm::dot(off, sc.fwd),
+                        sc.hand.x,
+                        sc.hand.y,
+                        sc.hand.z);
+        }
+    }
+    return glm::length(off);
+}
+
+void scene_f()
+{
+    if (Cmd_Argc() < 2 || !cl.worldmodel || cl.viewentity <= 0)
+    {
+        Con_Printf(
+            "vr_burnfx_scene <moss|web|grass> [away 40] [side 7] [shots 1] [x y z yaw up]: a held torch burns one ahead of "
+            "you (the mock headset): pictures of it before, as it catches, as it burns, after\n");
+        return;
+    }
+    sc       = Scene{};
+    sc.thing = Cmd_Argv(1)[0] == 'm' ? Moss : Cmd_Argv(1)[0] == 'w' ? Web : Grass;
+    sc.away  = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : sc.away;
+    sc.side  = Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : sc.side;
+    sc.shots = Cmd_Argc() <= 4 || atof(Cmd_Argv(4)) != 0.0;
+    glm::vec3 root{0.f};
+    float     len = 0.f;
+    if (Cmd_Argc() > 8) // (the place and the heading given)
+    {
+        sc.bestAt  = glm::vec3{static_cast<float>(atof(Cmd_Argv(5))),
+                               static_cast<float>(atof(Cmd_Argv(6))),
+                               static_cast<float>(atof(Cmd_Argv(7)))};
+        sc.bestYaw = static_cast<float>(atof(Cmd_Argv(8)));
+        sc.best    = lightAt(sc.bestAt);
+        sc.up      = Cmd_Argc() > 9 ? static_cast<float>(atof(Cmd_Argv(9))) : 0.f;
+        if (sc.thing == Web)
+        {
+            (void)ambwebs::pickWeb(sc.bestAt, [](const glm::vec3&) { return true; }, sc.bestAt);
+        }
+        else if (sc.thing == Grass) // (the floor under it)
+        {
+            vec3_t from{sc.bestAt.x, sc.bestAt.y, sc.bestAt.z}, to{sc.bestAt.x, sc.bestAt.y, sc.bestAt.z - 400.f}, hit{};
+            TraceLine(from, to, hit);
+            sc.bestAt.z = hit[2] + 12.f;
+        }
+    }
+    else if (sc.thing == Moss)
+    {
+        (void)ambmoss::pickStrand(playerAt(), &consider, root, len);
+    }
+    else if (sc.thing == Web)
+    {
+        (void)ambwebs::pickWeb(playerAt(), &consider, root);
+    }
+    else if (grass::landSample(root))
+    {
+        (void)consider(root + glm::vec3{0.f, 0.f, 12.f});
+    }
+    if (sc.best < 0.f)
+    {
+        Con_Printf("vr_burnfx_scene: no %s with room round it near you\n", THING_NAMES[sc.thing]);
+        return;
+    }
+    t      = Test{};
+    t.root = sc.bestAt;
+    if (sc.thing == Moss)
+    {
+        // (the strand itself: the nearest to that middle)
+        (void)ambmoss::pickStrand(sc.bestAt, [](const glm::vec3&) { return true; }, t.root, t.len);
+    }
+    else if (sc.thing == Grass)
+    {
+        t.root.z -= 12.f;
+    }
+    sc.fwd   = dirOf(sc.bestYaw);
+    sc.right = dirOf(sc.bestYaw - 90.f);
+    sc.eye   = sc.bestAt - sc.fwd * sc.away + glm::vec3{0.f, 0.f, sc.up};
+    Con_Printf("vr_burnfx_scene: %s at %.0f %.0f %.0f, light %.0f, seen from %.0f %.0f %.0f yaw %.0f\n",
+               THING_NAMES[sc.thing],
+               sc.bestAt.x,
+               sc.bestAt.y,
+               sc.bestAt.z,
+               sc.best,
+               sc.eye.x,
+               sc.eye.y,
+               sc.eye.z,
+               sc.bestYaw);
+    // (the headset turns the view's pitch, not setpos)
+    Cbuf_AddText(va("god\nnotarget\nnoclip 1\nsetpos %.2f %.2f %.2f 0 %.1f 0\nvr_mock_look %.1f 0\n",
+                    sc.eye.x,
+                    sc.eye.y,
+                    sc.eye.z,
+                    sc.bestYaw,
+                    glm::degrees(za::atan2(sc.up, sc.away))));
+    act(Act::Place);
+}
+
+void sceneFrame()
+{
+    if (sc.act == Act::Off)
+    {
+        return;
+    }
+    if (++sc.frames > GIVE_UP)
+    {
+        Con_Printf("vr_burnfx_scene: gave up at step %d\n", static_cast<int>(sc.act));
+        act(Act::Off);
+        return;
+    }
+    glm::vec3  foot{0.f}, tip{0.f};
+    const bool have = heldFlame(foot, tip);
+    // (the flame's foot: a little under the thing's middle)
+    const glm::vec3 at = sc.bestAt - glm::vec3{0.f, 0.f, sc.thing == Web ? 12.f : sc.thing == Grass ? 6.f : 8.f};
+    // (within an arm's reach of the eye; under what hangs, over what grows)
+    const glm::vec3 rest = sc.thing == Grass ? at + sc.right * 28.f - sc.fwd * 8.f + glm::vec3{0.f, 0.f, 22.f}
+                                             : at + sc.right * 22.f - sc.fwd * 18.f - glm::vec3{0.f, 0.f, 26.f};
+    switch (sc.act)
+    {
+        case Act::Place:
+        {
+            const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+            if (sc.frames % 20 == 0 && glm::distance(view, sc.eye) > 1.f)
+            {
+                const glm::vec3 to = playerAt() + sc.eye - view;
+                Cbuf_AddText(va("setpos %.2f %.2f %.2f\n", to.x, to.y, to.z));
+                return;
+            }
+            if (sc.frames > 120)
+            {
+                sc.kept[0] = vr_moss_burn.value;
+                sc.kept[1] = vr_amb_webs_burn.value;
+                sc.kept[2] = vr_grass_burn_flame.value;
+                Cbuf_AddText("vr_moss_burn 0\nvr_amb_webs_burn 0\nvr_grass_burn_flame 0\n");
+                takeTorch(26);
+                act(Act::Take);
+            }
+            return;
+        }
+        case Act::Take:
+            sc.still = have ? sc.still + 1 : 0;
+            if (sc.still > 40)
+            {
+                act(Act::Rest);
+            }
+            return;
+        case Act::Rest:
+            if (have && reachFor(rest, foot) < 4.f && sc.frames > 72 * 3) // (its trail gone)
+            {
+                shot("before");
+                waits(2);
+                Cbuf_AddText(va("vr_moss_burn %g\nvr_amb_webs_burn %g\nvr_grass_burn_flame %g\n",
+                                static_cast<double>(sc.kept[0]),
+                                static_cast<double>(sc.kept[1]),
+                                static_cast<double>(sc.kept[2])));
+                act(Act::Touch);
+            }
+            return;
+        case Act::Touch:
+        {
+            const float off = have && sc.still == 0 ? reachFor(at + sc.right * sc.side, foot) : 0.f;
+            sc.still        = sc.still > 0 || burnt(sc.thing) > 0.3f ? sc.still + 1 : 0;
+            if (sc.still == (sc.thing == Web ? 8 : 14))
+            {
+                shot("catching");
+            }
+            if (sc.still == (sc.thing == Web ? 24 : 60)) // (a web is gone sooner)
+            {
+                shot("mid-burn");
+                act(Act::After);
+            }
+            (void)off;
+            return;
+        }
+        case Act::After:
+            if (have)
+            {
+                (void)reachFor(rest, foot);
+            }
+            if (sc.frames == 72 * 4)
+            {
+                shot("after");
+                Con_Printf("vr_burnfx_scene: done\n");
+                act(Act::Off);
+            }
+            return;
+        default:
+            return;
+    }
+}
+
 } // namespace
 
 void testInit()
 {
+    Cmd_AddCommand("vr_burnfx_scene", scene_f);
     Cmd_AddCommand(TEST, test_f); // vr_burnfx_test [map [x y z]]: the held torch at the moss near there, a web, grass
 }
 
@@ -333,6 +636,7 @@ void testFrame()
 {
     if (t.step == Step::Off)
     {
+        sceneFrame();
         return;
     }
     if (++t.frames > GIVE_UP)
@@ -349,8 +653,10 @@ void testFrame()
         return;
     }
     const Stats s = stats();
-    glm::vec3   fire{0.f}, tip{0.f};
-    const bool  have = heldFlame(fire, tip);
+    t.since       = s.told == t.lastTold ? t.since + 1 : 0;
+    t.lastTold    = s.told;
+    glm::vec3  fire{0.f}, tip{0.f};
+    const bool have = heldFlame(fire, tip);
     switch (t.step)
     {
         case Step::Load:
@@ -465,8 +771,9 @@ void testFrame()
             {
                 return;
             }
-            check(true,
-                  va("nothing more to burn, the fire dies and falls silent (%.1f s)", static_cast<double>(t.frames) / 72.0));
+            check(t.since < 72 * 3,
+                  va("the fire dies and falls silent %.1f s after the last thing caught",
+                     static_cast<double>(t.since) / 72.0));
             ++t.thing;
             nextThing();
             return;
