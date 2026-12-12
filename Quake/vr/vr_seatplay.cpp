@@ -913,6 +913,7 @@ extern "C" void CL_SeatFrame()
     syncTestFrame();      // splitsync
     localTestFrame();     // seatlocal
     mapsTestFrame();      // splitcrash
+    spreadTestFrame();    // spawnspread
     toolsyncTestFrame();  // toolsync2
     mixedTestFrame();     // mixedseats
     gestureTestFrame();   // revseat
