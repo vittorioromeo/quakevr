@@ -71,11 +71,11 @@ inline constexpr Tunable vr_agrunt_thrust_hit{"vr_agrunt_thrust_hit", "0.6", tun
 inline constexpr Tunable vr_agrunt_thrust_step_draw{"vr_agrunt_thrust_step_draw", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_agrunt_thrust_step_drive{"vr_agrunt_thrust_step_drive", "5", tunableValue("5")};
 inline constexpr Tunable vr_agrunt_thrust_keep{"vr_agrunt_thrust_keep", "34", tunableValue("34")};
-inline constexpr Tunable vr_agrunt_tell_mul_windup{"vr_agrunt_tell_mul_windup", "1", tunableValue("1")};
-inline constexpr Tunable vr_agrunt_tell_mul_hold{"vr_agrunt_tell_mul_hold", "1", tunableValue("1")};
-inline constexpr Tunable vr_agrunt_tell_mul_strike{"vr_agrunt_tell_mul_strike", "1", tunableValue("1")};
-inline constexpr Tunable vr_agrunt_tell_mul_follow{"vr_agrunt_tell_mul_follow", "1", tunableValue("1")};
-inline constexpr Tunable vr_agrunt_tell_mul_recover{"vr_agrunt_tell_mul_recover", "1", tunableValue("1")};
+inline constexpr Tunable vr_agrunt_tell_mul_windup{"vr_agrunt_tell_mul_windup", "0.4", tunableValue("0.4")};
+inline constexpr Tunable vr_agrunt_tell_mul_hold{"vr_agrunt_tell_mul_hold", "0.9", tunableValue("0.9")};
+inline constexpr Tunable vr_agrunt_tell_mul_strike{"vr_agrunt_tell_mul_strike", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_agrunt_tell_mul_follow{"vr_agrunt_tell_mul_follow", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_agrunt_tell_mul_recover{"vr_agrunt_tell_mul_recover", "0.9", tunableValue("0.9")};
 inline constexpr Tunable vr_agrunt_tell_windup_sword{"vr_agrunt_tell_windup_sword", "0.42", tunableValue("0.42")};
 inline constexpr Tunable vr_agrunt_tell_windup_axe{"vr_agrunt_tell_windup_axe", "0.48", tunableValue("0.48")};
 inline constexpr Tunable vr_agrunt_tell_windup_hammer{"vr_agrunt_tell_windup_hammer", "0.5", tunableValue("0.5")};

@@ -1118,11 +1118,11 @@ QVR_TUNABLE(vr_agrunt_thrust_step_drive, "5") // ... and while driving out (its 
 QVR_TUNABLE(vr_agrunt_thrust_keep, "34") // units (its middle to its target's, flat) its step stops at
 
 // Combat > Armed Grunts - Readable Swings (meleetell, meleeonly: vr_meleetell.cpp; the armed humanoids' only swing)
-QVR_TUNABLE(vr_agrunt_tell_mul_windup, "1") // every armed swing's wind-up motion (into its chamber) times this (0.25..4; on top of the per-class times)
-QVR_TUNABLE(vr_agrunt_tell_mul_hold, "1") // ... its wind-up hold (the pause at the chamber)
-QVR_TUNABLE(vr_agrunt_tell_mul_strike, "1") // ... its strike, from the chamber to the blow (the blow lands at its end)
-QVR_TUNABLE(vr_agrunt_tell_mul_follow, "1") // ... its follow-through, from the blow to the strike's end
-QVR_TUNABLE(vr_agrunt_tell_mul_recover, "1") // ... its recovery, back to its guard
+QVR_TUNABLE(vr_agrunt_tell_mul_windup, "0.4") // every armed swing's wind-up motion (into its chamber) times this (0.25..4; on top of the per-class times)
+QVR_TUNABLE(vr_agrunt_tell_mul_hold, "0.9") // ... its wind-up hold (the pause at the chamber)
+QVR_TUNABLE(vr_agrunt_tell_mul_strike, "0.75") // ... its strike, from the chamber to the blow (the blow lands at its end)
+QVR_TUNABLE(vr_agrunt_tell_mul_follow, "0.75") // ... its follow-through, from the blow to the strike's end
+QVR_TUNABLE(vr_agrunt_tell_mul_recover, "0.9") // ... its recovery, back to its guard
 QVR_TUNABLE(vr_agrunt_tell_windup_sword, "0.42") // s a sword's wind-up moves into its chamber (on its swing's side)
 QVR_TUNABLE(vr_agrunt_tell_windup_axe, "0.48") // s ... an axe's
 QVR_TUNABLE(vr_agrunt_tell_windup_hammer, "0.5") // s ... a hammer's or mace's
