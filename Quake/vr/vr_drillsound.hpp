@@ -32,13 +32,13 @@ inline constexpr int channelBase = 1020;
 
 // The map's load (vr_main.cpp's prepare list): the layers' sounds.
 void prepare();
-// Once a client frame, after the weapons are placed (vr_view.cpp, beside drill::viewFrame).
+// Once a local player's view a frame, after its weapons are placed (vr_view.cpp, beside drill::viewFrame).
 void frame();
 
 // How hard the wall loads player entity `ent`'s drill in `hand` (0 free .. 1 pushed deep: the motor bogs down with it).
 [[nodiscard]] float loadOf(int ent, int hand);
 
-// The tests' look (vr_drill_test sound): the local `hand`'s drill's state now and the most since reset().
+// The tests' look (vr_drill_test sound): the current seat's `hand`'s drill's state now and the most since reset().
 struct Probe
 {
     float level[LayerCount]{}; // each layer's volume now (0..1, before the volumes)

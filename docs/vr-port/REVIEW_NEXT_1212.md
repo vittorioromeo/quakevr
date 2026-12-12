@@ -16,13 +16,18 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 2. **Teleport aim can leak between seats.** `vr_client.cpp:504,619` calls `teleport::update` for valid
    flat hands too. `vr_teleport.cpp:68–83,796–846` shares aim and release state. Bind the gesture to
    the initiating seat. Test a headset release while a second player turns, then swap seat order.
+   **TRUE, fixed (revseat):** player 1's let-go landed on player 2's aim, player 2's let-go teleported player 1.
 3. **Remote teleport validation uses the host's personal settings.** Compare `vr_physics.cpp:1560–1576`
    with `vr_teleport.cpp:828` and `vr_cvars.inc:1578`. Agree on the host's range limit and send each
    player's locomotion mode. Check airborne refusal and arrival speed with mode 2 joining mode 0.
+   **TRUE, fixed (revseat):** mode 2 joining mode 0 arrived at 200 units a second, mode 1 joining mode 2 was refused in
+   a jump. The mode is now each player's own (sent), the range the host's rule.
 4. **Drill audio still shares local voices.** `vr_drillsound.cpp:90,301–330` advances the same two
    voices and clock per view. Key loops by player and hand, update once per game frame and test releasing
    one drill while another keeps running. Retire `vr_drill_sound_old` after confirming the recorded set.
    The host and client currently choose their layers independently, risking missing or doubled loops.
+   **TRUE, fixed (revseat):** a drill put away or its player gone left loops playing; one voice a player and hand now.
+   `vr_drill_sound_old` stays (he has not said the recorded set is good yet) but is the host's rule, so both sides agree.
 5. **Destruction settings have no multiplayer owner.** Startup warnings cover `vr_cvars.inc:2542–2600`.
    Classify gameplay settings for explosions, doors and materials as host rules, rubble visuals as local.
    Check the rule payload size, late joins and restoration of personal settings after disconnect.
@@ -35,6 +40,8 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 6. **A queued flat reload action may survive a swap.** `vr_flatprocreload.cpp:160,2398–2471` tracks
    the hand. Test a tap followed by a drop or swap during recovery. Cancel the queued action if the
    original item leaves the hand, preserving taps on the same item.
+   **TRUE, fixed (revseat):** only the queued shot; after a switch the next gun fired it. The swap and drop keys already
+   wait for it.
 7. **Predicted climbing may release early.** `vr_climb.cpp:3199` changes a push to a grip on hand
    closure. `vr_pmove.cpp:1673` checks height before replay. Test closing and lifting under latency.
    Share the transition if the server corrects the predicted pose.

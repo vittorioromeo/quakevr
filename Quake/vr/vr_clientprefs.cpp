@@ -99,6 +99,9 @@ constexpr const char* prefNames[] = {
     "vr_flat_mantle_time",
     "vr_flat_ladder",
     "vr_flat_rope",
+    // Teleport: off, the bound button's, Smooth + Teleport's rules (revseat: the host's were everyone's; vr_physics.cpp
+    // VR_ClientTeleport)
+    "vr_teleport_enabled",
     // the reverse grip (B3f: the server's choice for him at a grab, vr_heldpose.cpp reverseGrip)
     "vr_revgrip",
     // his link: the most the server sends him a second (B12, vr_netsnap.cpp)

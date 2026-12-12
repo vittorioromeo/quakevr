@@ -6636,3 +6636,34 @@ The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); ea
   - *The shutdown over 20 s:* not seen in 12 runs of co-op and the carved entities (6 free, 6 with 20 busy workers): every
     quit under 0.15 s. Each stage of a quit is now printed as it ends, not all at the end, and the harness names the last
     one when it has to kill a game. The timeout stays.
+
+
+## revseat: two players' teleports, drills and a waiting shot kept apart (branch agent/revseat, 2026-12-12)
+
+Points 2, 3, 4 and 6 of REVIEW_NEXT_1212.md. Each was reproduced first (a failing check), then fixed; all four were true.
+
+- **Teleport aim between seats (2).** vr_teleport.cpp's aim, button and stick state was one for the machine, and every
+  seat's move runs `teleport::update`. With the headset player and the desk player: player 1's let-go landed where player
+  2 aimed, and player 2's let-go teleported player 1. The state is now the seat's (`seat::Part::Teleport`, `Gesture`);
+  the tests' forced landings act for seat 1 only.
+- **Remote teleports (3).** The server judged everyone by the host's `vr_teleport_enabled`. A player on Smooth + Teleport
+  joining a host with it off arrived at 200 units a second (his walk carried through), one on the bound button joining a
+  host on Smooth + Teleport was refused in a jump. `vr_teleport_enabled` is now a per-player preference (QVR_PREF, in
+  vr_prefs; the server asks `clientprefs::of`). `vr_teleport_range` is the host's rule (QVR_RULE): how far one can jump is
+  the game's, and the client then never aims further than the server takes. Net version 66.
+- **Drill loops (4).** vr_drillsound.cpp kept two voices for "your hands", stepped by each seat's view in turn under that
+  seat's entity: a drill put away beside another player's, or a player leaving, left its loops playing. One voice per
+  player and hand now (`voices`), each with its own clock. A seat's view drives its own player's, and any other player's
+  it draws that no view has driven this frame; one nobody drove last frame falls silent. With another local player, your
+  drill is heard by him as another player's (`vr_drillsnd_attn`).
+- **`vr_drill_sound_old` stays.** He has used the drill since the recorded sounds shipped but said nothing about them, so
+  the old set is kept for his A/B. It is the host's rule now: a host and client on different settings played the loops
+  twice or not at all.
+- **A waiting shot after a gun change (6).** A tap of fire during a procedural reload waits up to 0.25 s for the gun to
+  come back to its pose (`HeldShot`). Switching weapon in that time fired the new gun (a grenade from the launcher). The
+  shot now remembers its gun and is dropped with it. With the button still down the new gun fires, as holding fire over
+  any switch does. The swap and drop keys were right already: they wait for the shot. Two guns of the same kind are not
+  told apart (the shot goes from the second).
+- **Tests.** New `vr_seat_gesture_test` (seat_gesture_test.sh: mixed 14/10 before, 24/0 after; flat 8/2 before, 10/0
+  after; Debug menu), mp_test `mp_teleport_own` (7/2 with the host's setting judged, 9/0 after), flatprocreload_test's
+  `shot_change` and `shot_changeheld`.

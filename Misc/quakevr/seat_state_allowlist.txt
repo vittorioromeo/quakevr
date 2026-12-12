@@ -3241,15 +3241,7 @@ Quake/vr/vr_takes.cpp|test
 Quake/vr/vr_takes.cpp|textVerts
 Quake/vr/vr_takes.cpp|ui
 Quake/vr/vr_takes.cpp|wasReady
-Quake/vr/vr_teleport.cpp|aimHand
 Quake/vr/vr_teleport.cpp|both
-Quake/vr/vr_teleport.cpp|held
-Quake/vr/vr_teleport.cpp|impact
-Quake/vr/vr_teleport.cpp|impactValid
-Quake/vr/vr_teleport.cpp|sent
-Quake/vr/vr_teleport.cpp|stickHand
-Quake/vr/vr_teleport.cpp|stickHeld
-Quake/vr/vr_teleport.cpp|wasHeld
 Quake/vr/vr_temporal.cpp|attachTally
 Quake/vr/vr_temporal.cpp|getFbAttachment
 Quake/vr/vr_temporal.cpp|temporalState

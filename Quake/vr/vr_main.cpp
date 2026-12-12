@@ -2942,6 +2942,7 @@ extern "C" void VR_Init()
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
     seat::registerLocalCommands();    // vr_seat_local_test (seatlocal: the seat matrix)
     seat::registerToolsyncCommands(); // vr_toolsync_split_test (toolsync2)
+    seat::registerGestureCommands();  // vr_seat_gesture_test (revseat: each seat's own teleport aim and drill loops)
     seat::registerMixedCommands();    // vr_seat_mixed_test (mixedseats: the headset's seat and the desk seat)
     seat::registerJoinCommands();     // menu_splitscreen (the join screen), vr_split_join_test
     Cmd_AddCommand("vr_body_crouch_report", body::crouchReport_f);

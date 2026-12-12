@@ -2328,6 +2328,10 @@ za::Vector<Item> pageDebugReports()
             .help("vr_seat_mixed_test: in the headset, in a local coop game (maxplayers 2): the flat-screen player joins, "
                   "walks by the desktop's W, turns by the mouse, takes a spare controller, and leaves; your seat stays "
                   "in the headset. Verdict to the console."),
+        command("Local Co-op: Gestures Test", "vr_seat_gesture_test")
+            .help("vr_seat_gesture_test: in a local coop game (maxplayers 2), in the headset (with the flat-screen "
+                  "player) or flat: each player's teleport aim lands him alone, where his own hand aims; a drill in each "
+                  "player's hand is heard steadily, one put away stops alone. Verdict to the console."),
         command("Splitscreen: Join a Seat (Pad 1)", "seat_join 0")
             .help("seat_join <pad>: that controller's player joins this local coop or deathmatch game (maxplayers 2 or "
                   "more) as the next free seat, in a server slot of its own. Seats 2-4 play headless until the per-seat "
