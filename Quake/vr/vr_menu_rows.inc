@@ -11872,8 +11872,9 @@ QVR_SLIDER(vr_body_holster_sway,
            0.05f,
            "%.2fx",
            noExt,
-           "In a headset, how much of the body's remaining lean and sway the holsters and the ammo pouch move with. "
-           "Lower keeps them where your hands expect them while you move; at 1 they stay exactly on the drawn body.")
+           "In a headset, how much of the body's remaining lean and sway a holster or the ammo pouch moves with while "
+           "your hand is near it. Lower keeps it where your hand expects it while you move. With no hand near, they "
+           "are drawn on the body.")
 QVR_CYCLE(vr_body_pauldron_style,
           "Pauldron Style",
           "Armour colour: green, yellow or red as the armour you wear (leather without).",

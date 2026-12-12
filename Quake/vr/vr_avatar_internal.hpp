@@ -325,8 +325,9 @@ void leanTrunk(Body& b, const glm::vec3& top, float share, float motion);
 // laid on it, sways as his own does).
 [[nodiscard]] float headsetMotion(bool flatBody);
 // vrbody: the share of a headset body's (already reduced) motion your holster and pouch spots move with
-// (vr_body_holster_sway: Follower); 1 flat-screen and for another's body (his gear hangs on his drawn body here; his
-// own spots travel as his client has them: view::netHolsters).
+// (vr_body_holster_sway: Follower) once a hand is near one (gearPoint: with none near, the gear is on the drawn
+// body); 1 flat-screen and for another's body (his copy's gear takes his own share: Skeleton::gearSteady; his own
+// spots travel as his client has them: view::netHolsters).
 [[nodiscard]] float holsterFollow();
 // flatfeel: the share of the trunk's sideways stride (leanTrunk's hip shift, gaitTrunk's sway) his own flat-screen body
 // keeps seen from his own eyes looking down (vr_body_motion_look_down); 1 otherwise.

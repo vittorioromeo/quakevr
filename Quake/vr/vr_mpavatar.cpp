@@ -1142,6 +1142,24 @@ void gearcheck_f()
                         static_cast<double>(y.at.z),
                         static_cast<double>(apart),
                         static_cast<double>(turn));
+                    // (vrbody) ... and in the frame of the part that carries it (the pelvis, the chest), where a piece
+                    // on the body keeps its place whatever the trunk's motion (mp_test.py holstersway: a moving copy).
+                    const auto inPart = [](const avatar::Skeleton& sk, int h, const glm::vec3& at)
+                    {
+                        const avatar::Frame& part = h == body::LeftHip || h == body::RightHip ? sk.pelvisFrame : sk.chestFrame;
+                        return glm::transpose(part.rot) * (at - part.pos) / za::max(sk.m2w, 1e-3f);
+                    };
+                    const glm::vec3 px = inPart(k, i, at(ve)), py = inPart(own, i, ownAt);
+                    Con_Printf("mp_gearpart: ent=%d holster=%d %s at=(%.3f %.3f %.3f) own=(%.3f %.3f %.3f)\n",
+                               e,
+                               i,
+                               &ve == &d.holster[i] ? "gun" : "sheath",
+                               static_cast<double>(px.x),
+                               static_cast<double>(px.y),
+                               static_cast<double>(px.z),
+                               static_cast<double>(py.x),
+                               static_cast<double>(py.y),
+                               static_cast<double>(py.z));
                 }
             };
             for (int i = 0; i < VrDrawnHolsters::count; i++)
@@ -1336,9 +1354,14 @@ bool solveBotGear(const Drawn& d, float yaw, bool bot, VrDrawnHolsters& hs, view
     const float             bodyYaw = trunkYaw(k, yaw);
     for (int h = 0; h < VrDrawnHolsters::count; h++)
     {
-        const bool                hip   = h == body::LeftHip || h == body::RightHip;
-        const avatar::Frame&      part  = hip ? k.pelvisFrame : k.chestFrame;
-        const glm::vec3           pos   = part.pos + part.rot * (ref.at[h] * k.m2w);
+        const bool           hip  = h == body::LeftHip || h == body::RightHip;
+        const avatar::Frame& part = hip ? k.pelvisFrame : k.chestFrame;
+        // (vrbody) ... and as one of his hands comes to it, at its steady spot, as on his own client.
+        const avatar::Frame& still = hip ? k.pelvisSteady : k.chestSteady;
+        const glm::vec3      onIt  = part.pos + part.rot * (ref.at[h] * k.m2w);
+        const glm::vec3 pos = k.gearSteady
+                                  ? avatar::gearPoint(onIt, still.pos + still.rot * (ref.at[h] * k.m2w), k.gearHand)
+                                  : onIt;
         const body::HolsterPlate& plate = ref.plate[h];
         view::GearDraw            gun;
         const int                 model = (hs.weapons & (1 << h)) ? hs.model[h] : 0;

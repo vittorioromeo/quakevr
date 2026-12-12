@@ -50,6 +50,12 @@ struct Torso
 // The spine's pose from the head alone (usable before the hands are placed). `crouchPose`: with the crouched pose's
 // offsets (vr_body_crouch_*) as deep as the body crouches; off for a reference pose (standing(), the calibration's).
 [[nodiscard]] Torso torso(const hands::State& s, bool crouchPose = true, float walkMotion = 1.f);
+
+// (vrbody) Where a headset body's gear point (a holster, a pouch) is: on the body as drawn (`onBody`) while no hand
+// is near, so nothing floats off the hips; at its steady spot (`steady`) once a hand is within headsetGearNear units
+// of it, eased between from headsetGearFar: the place a hand reaches for holds still, and what is drawn is what is
+// grabbed. The same on his own client (Follower) and on every other (Skeleton::gearSteady).
+[[nodiscard]] glm::vec3 gearPoint(const glm::vec3& onBody, const glm::vec3& steady, const glm::vec3 hand[2]);
 // Where each arm's shoulder joint stands from the head alone, before a hand lifts it (usable before the hands are placed: the
 // flatscreen pose stands the hands on these). out[side]: 0 the off hand's, 1 the main hand's, as Skeleton::shoulder.
 void restShoulders(const hands::State& s, glm::vec3 out[2]);
@@ -159,6 +165,18 @@ public:
 
     [[nodiscard]] glm::vec3 operator()(Part part, const glm::vec3& standingPoint) const;
 
+    // (vrbody) The two places operator() goes between for a headset's own gear (gearPoint): `steadySpot` the point on
+    // the trunk with the Holsters and Pouches Follow the Sway share of the motion (where a hand finds it), else on the
+    // trunk as drawn. Elsewhere (flat-screen play, another's body) both the one trunk.
+    [[nodiscard]] glm::vec3 carried(Part part, const glm::vec3& standingPoint, bool steadySpot) const;
+
+    // (tests) The hands gearPoint goes by, in place of the drawn ones.
+    void setHands(const glm::vec3& off, const glm::vec3& main)
+    {
+        hand[0] = off;
+        hand[1] = main;
+    }
+
     // The thigh of `side` (0 the body's left, 1 its right) as the legs were last posed (the full
     // body, vr_body_mode 3), carried by the pelvis as it is now. False without posed legs.
     [[nodiscard]] bool thigh(int side, ThighMotion& out) const;
@@ -180,6 +198,9 @@ public:
 private:
     Torso     now;
     Torso     ref;
+    Torso     onBody;    // (vrbody) a headset's trunk as drawn (`now`: its steady one), with `steady`
+    glm::vec3 hand[2]{}; // ... and its hands
+    bool      steady{false};
     glm::mat3 walk[2]{glm::mat3{1.f}, glm::mat3{1.f}};
     float     legsOff{0.f}; // (swimpouch) the legs' move left out of thigh (0 .. 1)
 };
@@ -351,7 +372,12 @@ struct Skeleton
     glm::vec3 headEye{0.f}; // the drawn head's eyes, seen from outside (the head bone turned: vr_body_eye_forward / _up)
     glm::vec3 pelvis{0.f};  // the pelvis as posed
     Frame pelvisFrame, chestFrame; // the pelvis's and the chest's bones as posed (Torso's: what carries the holsters)
-    Frame headFrame;               // the head bone as posed (the hit shape's head: vr_playerhit.cpp)
+    // (vrbody) Another headset player's copy: the same with his Holsters and Pouches Follow the Sway share of the
+    // motion and his hands (gearPoint: his gear here goes where his own client has it); `gearSteady` false: none.
+    Frame     pelvisSteady, chestSteady;
+    glm::vec3 gearHand[2]{};
+    bool      gearSteady{false};
+    Frame     headFrame; // the head bone as posed (the hit shape's head: vr_playerhit.cpp)
 };
 [[nodiscard]] bool skeleton(Skeleton& out);
 
@@ -390,8 +416,10 @@ struct Subject
     glm::vec3     holdOut[2]{};
     int           player{0};     // his entity (a listen host's foothold traces pass his own box by)
     bool          seated{false}; // he plays seated (posed as his own seated body: no leg fit; B6b)
-    float motionVr{0.5f};     // his Body Lean and Sway in VR (vr_body_motion_vr: a headset body's share of the motion)
-    float holsterSway{0.25f}; // his Holsters and Pouches Follow the Sway (vr_body_holster_sway: his gear's share of it)
+    // (vrbody) His Body Lean and Sway in VR and his Holsters and Pouches Follow the Sway, from his calibration
+    // (vr_body_motion_vr, vr_body_holster_sway). Without one (a bot): all of the motion, the gear on the body, as ever.
+    float           motionVr{1.f};
+    float           holsterSway{1.f};
     const DollPose* doll{nullptr}; // his dead body: the trunk, head and legs the doll's, the arms to the hands
     // adspose: a flat-screen player's gun with a sight line as drawn here (world): its rear and front sights and the
     // hand holding it (HAND_OFF: the left). solveTorso puts his drawn eyes behind the rear sight while he is on it, the
