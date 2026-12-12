@@ -39,6 +39,7 @@
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Acos.hpp"
+#include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Copysign.hpp"
@@ -488,6 +489,11 @@ constexpr float crackLevel = 3.f;  // the two sides' floors within this of each 
 constexpr float crackDepth = 1.5f; // the middle ray at least this under them, and under `floorZ`, to look
 // (bodysink) A foot's ground less than this under the box's on a level floor drops the pelvis none (updateGait).
 constexpr float flatStepIgnore = 2.f;
+// (vrbody) A headset body's reach for ground lower than its trunk can ride down to (solveLeg): its leg's stretch (a
+// share of its length), and the toes' point down (degrees) once a foot hangs more than the slack (units).
+constexpr float headsetLegReach = 0.1f;
+constexpr float headsetToeDown  = 40.f;
+constexpr float headsetToeSlack = 0.75f;
 
 [[nodiscard]] GroundHit sampleGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ = 0.40f, float floorZ = -1e9f)
 {
@@ -731,6 +737,9 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
     {
         gait.terrainDrop -= gait.terrainDrop * (1.f - za::exp(-8.f * dt));
     }
+    // (vrbody) On a slope, not a stair step's level tread: there groundDrop gives a headset's trunk a little.
+    gait.onSlope += ((ground && centerHit.valid && centerHit.normal.z <= 0.96f ? 1.f : 0.f) - gait.onSlope) *
+                    (1.f - za::exp(-8.f * dt));
     // (terrainik4) Store terrainShare so solveTorso, restShoulders, and VR_FlatViewDrop compute the exact same
     // clamped drop using the current frame's footFloorZ (immediately absorbing discrete stair snaps on frame 0).
     // (gemrev5: on a rope too, and the leg's fitted length, as solveTorso's)
@@ -1463,6 +1472,7 @@ void updateStance(const Body& b, const glm::vec3& stand, float dt)
         gait.legs          = 0.f;
         gait.legsBlend     = 0.f;
         gait.terrainDrop   = 0.f;
+        gait.onSlope       = 0.f;
         gait.landDip       = 0.f;
         gait.landDipTarget = 0.f;
         gait.landDipTimer  = 0.f;
@@ -1988,9 +1998,17 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     const bool sweeping = flatlegsweep::leg(side, t.pos, a, l, b.fwd, b.left, target, kneeDir, kickStretch);
     bool       kicking  = sweeping || flatkick::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
     // (walljump: a wall jump's foot out to the wall and pushing off it, flat and headset alike)
-    const bool wallKick  = !kicking && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
-    kicking              = kicking || wallKick;
-    const float legLong  = kicking ? 1.f : kneeLong; // (a kick's own stretch instead)
+    const bool wallKick = !kicking && walljump::leg(side, t.pos, a, l, target, kneeDir, kickStretch);
+    kicking             = kicking || wallKick;
+    // (vrbody) A body hung from a headset cannot ride down to lower ground (groundDrop: its trunk stays on the head):
+    // standing or walking over it (a slope under the box's middle, a lower step), its leg stretches up to
+    // headsetLegReach of its length towards a foot's place past its reach, as a kick's leg does.
+    float reachLong = 1.f;
+    if (!kicking && !posedFlat() && gait.ikGrounded && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f)
+    {
+        reachLong = za::clamp(glm::length(target - t.pos) / za::max((a + l) * kneeLong, 1e-3f), 1.f, 1.f + headsetLegReach);
+    }
+    const float legLong  = kicking ? 1.f : kneeLong * reachLong; // (a kick's own stretch instead)
     const float thighNow = a * kickStretch * legLong;
     const float shinNow  = l * kickStretch * legLong;
 
@@ -2101,6 +2119,20 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     {
         // legs: rolled heel to toe (toes up: about the foot's own left-right line, the toes towards surface up).
         f.rot = glm::mat3_cast(glm::angleAxis(glm::radians(gait.feet[side].pitch), glm::cross(surfFwd, surfUp))) * f.rot;
+    }
+    // (vrbody) A headset body's standing foot still short of its ground with the leg at its longest: the toes point
+    // down to it, as a foot reaching for lower ground does (up to headsetToeDown degrees; the toes touch what the ankle
+    // cannot).
+    if (!posedFlat() && alignW > 0.5f && gait.ikGrounded && gait.feet[side].groundValid &&
+        (!gaitLegs || gait.feet[side].planted))
+    {
+        const float hang   = f.pos.z - ankleH - gait.feet[side].groundZ - headsetToeSlack;
+        const float toeLen = glm::length(toe) * b.m2w;
+        if (hang > 0.f && toeLen > 1e-3f)
+        {
+            const float down = za::min(glm::radians(headsetToeDown), za::asin(za::min(1.f, hang / toeLen)));
+            f.rot            = glm::mat3_cast(glm::angleAxis(-down, glm::cross(surfFwd, surfUp))) * f.rot;
+        }
     }
     if (swim > 1e-3f)
     {

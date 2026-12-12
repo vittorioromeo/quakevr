@@ -198,6 +198,7 @@ struct Gait
     float landDipTimer{0.f};  // (terrainik) seconds remaining in landing dip absorption
     float landBlend{0.f};     // (terrainik) 1->0 smooth airborne-to-grounded ankle handoff
     float terrainDrop{0.f}; // (terrainik) smoothed pelvis height drop to meet the lower grounded foot (world units, <= 0)
+    float onSlope{0.f}; // (vrbody) on a slope (the floor under the box's middle tilted), eased 0 .. 1; 0 on a step's tread
     float terrainShare{1.f}; // (terrainik4) 0..1 share from lying/sliding/swim/climb/rope for unified torso & camera drop
     float     legWorld{0.f}; // (gemrev5) the leg's length solveTorso clamps the drop by (its legFit's), world units
     float     centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center

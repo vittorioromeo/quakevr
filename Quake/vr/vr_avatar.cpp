@@ -514,9 +514,14 @@ NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body pose
 // where the player's head is, so the trunk hung from it stays fitted to it (the head on the neck, the shoulders and
 // the arms where the hands expect them) and the foot over the lower step hangs as far as the leg goes. Every copy of
 // the body the same: its owner's, another client's, another seat's (Subject::flat).
+// On a slope (Gait::onSlope; never on a step's level tread) the headset's trunk gives headsetSlopeGive of the leg (2.5
+// units: the neck's and the spine's own slack, the shoulders still in the hands' reach), so the feet hang less over a
+// ramp the box's corner holds the body up from.
+constexpr float     headsetSlopeGive = 0.1f;
 [[nodiscard]] float groundDrop(float leg, float share, bool flatBody)
 {
-    return flatBody ? za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * share, -0.55f * leg, 0.28f * leg) : 0.f;
+    return flatBody ? za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * share, -0.55f * leg, 0.28f * leg)
+                    : za::clamp(detail::gait.terrainDrop * share * detail::gait.onSlope, -headsetSlopeGive * leg, 0.f);
 }
 
 // `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
@@ -3407,7 +3412,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
                  (posingOther()
                       ? glm::vec3{0.f}
                       : flatplay::eyeNudge(s.headAngles) +
-                            (localFlat() ? glm::vec3{0.f, 0.f, terrainDropZ()}
+                            (localFlat() ? glm::vec3{0.f, 0.f, b.groundDrop}
                                          : glm::vec3{0.f})); // (the flatscreen eye, nudged: its inside is hidden from there too)
     posed.m2w = b.m2w;
 

@@ -228,8 +228,8 @@ void finish()
         return;
     }
     // (vrbody) A headset's body takes its share of the motion (Body Lean and Sway in VR): the leans it must reach, by it.
-    const float m = headsetMotion(localFlat());
-    lt.gearGap    = za::max(lt.gearGap, s.gearGap);
+    const float hm = headsetMotion(localFlat());
+    lt.gearGap     = za::max(lt.gearGap, s.gearGap);
     switch (lt.phase)
     {
         case Still:
@@ -245,10 +245,14 @@ void finish()
                     s.rollHi);
             break;
         case Start:
-            ltCheck(s.fwdMax > 4.f * m, "start: leans forward starting to run (most %.2f deg > %.2f)", s.fwdMax, 4.f * m);
+            ltCheck(s.fwdMax > 4.f * hm, "start: leans forward starting to run (most %.2f deg > %.2f)", s.fwdMax, 4.f * hm);
             break;
         case Run:
-            ltCheck(fwd > 3.f * m && fwd < 16.f * m, "run: leans forward running (%.2f deg, %.2f..%.2f)", fwd, 3.f * m, 16.f * m);
+            ltCheck(fwd > 3.f * hm && fwd < 16.f * hm,
+                    "run: leans forward running (%.2f deg, %.2f..%.2f)",
+                    fwd,
+                    3.f * hm,
+                    16.f * hm);
             ltCheck(za::abs(side) < 1.f, "run: not to a side running straight (%.2f deg)", side);
             ltCheck(fwdSd < 0.5f && sdSd < 0.5f, "run: steady (sd %.2f, %.2f deg < 0.5)", fwdSd, sdSd);
             // (a flat-screen body too since flatbob: posed off the eye without Quake's view bob, vr_flat_body_quake_bob 0)
@@ -268,14 +272,14 @@ void finish()
                     s.floorHi);
             break;
         case Stop:
-            ltCheck(s.fwdMin < -1.f * m, "stop: leans back braking (most %.2f deg back > %.2f)", -s.fwdMin, m);
+            ltCheck(s.fwdMin < -1.f * hm, "stop: leans back braking (most %.2f deg back > %.2f)", -s.fwdMin, hm);
             ltCheck(za::abs(s.last) < 0.5f, "stop: settles (%.2f deg at the end)", s.last);
             break;
         case Strafe:
-            ltCheck(fwd > 3.f * m, "strafe: leans the way it strafes, to the right (%.2f deg > %.2f)", fwd, 3.f * m);
+            ltCheck(fwd > 3.f * hm, "strafe: leans the way it strafes, to the right (%.2f deg > %.2f)", fwd, 3.f * hm);
             break;
         case Circle:
-            ltCheck(side > 5.f * m, "circle: leans to the left, into the curve (%.2f deg > %.2f)", side, 5.f * m);
+            ltCheck(side > 5.f * hm, "circle: leans to the left, into the curve (%.2f deg > %.2f)", side, 5.f * hm);
             ltCheck(sdSd < 0.6f, "circle: steady (sd %.2f deg < 0.6)", sdSd);
             break;
         case CircleStop:
@@ -283,19 +287,21 @@ void finish()
             if (!localFlat())
             {
                 // (vrbody) The gear against the drawn hips over the whole test: all of the sway followed, on them (the
-                // gear's solve is a frame ahead of the drawn body's: 0.5); less of it, no further off than a hand's
-                // width (4 units, ~10 cm).
+                // gear's solve is a frame ahead of the drawn body's: 0.5); less of it, no further off than that share.
                 const float follow = holsterFollow();
+                // (the hips' whole motion at a run's start and on a circle: up to 7 units; the gear leaves the share it
+                // does not follow, and solves a frame ahead of the drawn body: 0.5)
+                const float gapMost = 0.5f + 8.f * hm * (1.f - follow);
                 Con_Printf(
                     "bodylean: gear gap %.2f units most (a hip holster's spot off the drawn hips; Body Lean and Sway "
                     "in VR %.2f, Holsters and Pouches Follow the Sway %.2f)\n",
                     lt.gearGap,
-                    m,
+                    hm,
                     follow);
-                ltCheck(lt.gearGap < (follow > 0.999f ? 0.5f : 4.f),
+                ltCheck(lt.gearGap < (gapMost),
                         "gear: the holsters' spots stay by the drawn hips (%.2f units off at most < %.1f)",
                         lt.gearGap,
-                        follow > 0.999f ? 0.5f : 4.f);
+                        gapMost);
             }
             break;
         default:
