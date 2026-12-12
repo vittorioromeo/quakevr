@@ -688,7 +688,10 @@ extern "C"
     // Any other texture: 0, extmat as it is. VR_GeomodLooksFrame (R_SetupView): the rows -- x the saturation, y and
     // z the colour's scale and offset (its brightness and contrast), w the texture coordinates' scale.
     // textweaks (vr_textweaks.cpp): a map texture's look, baked as it is uploaded (gl_texmgr.c).
-    int  VR_TexTweakId(const char* texture); // Mod_LoadTextures: its number (0: none left)
+    int VR_TexTweakId(const char* texture); // Mod_LoadTextures: its number (0: none left)
+    // maptex (vr_maptex.cpp): texture `name` of the map `model`, `width` x `height`, has no pixels in the file: `out`
+    // filled from the player's own Quake maps by name (1), or with a plain check (0).
+    int  VR_MapTexFill(const char* model, const char* name, int width, int height, unsigned char* out);
     void VR_TexTweakColours(int            id,
                             unsigned char* rgba,
                             int            texels,

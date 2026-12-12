@@ -177,7 +177,7 @@ button, water, the calibration spot `qvrc_pad`, and qbsp's clip, skip, trigger, 
 `id1/pak0.pak` (the palette itself is not committed; the WAD holds indices). `vrexample.bsp` embeds only these.
 A second one, `quakevr/wads/qvr_destruct.wad`, holds the destruction yard's 21 (brick, stone, concrete, steel, wood,
 rock, grass, earth, a lamp): drawn by `Misc/quakevr/make_vrdestruct_textures.py` from noise and shapes, none from a game,
-so `vrdestruct.bsp` (`Misc/quakevr/make_vrdestruct_map.py --compile`) is committed and shipped. Their names carry the
+so `vrdestruct.bsp` (`Misc/quakevr/make_vrdestruct_map.py --compile`) is committed and shipped. (Since 2026-12-13 the yard itself uses id's textures for all but its concrete and its wooden door, filled in by name: below.) Their names carry the
 material the destructible world reads off them (`*brick*`, `*stone*`, `*concrete*`, `*metal*`, `*wood*`, `*rock*`,
 `*dirt*`, `*grass*`): use them for a map that is to be broken.
 For your own maps you may add id's textures (a WAD of your own, as `C:\OHWorkspace\TrenchBroom\Q.wad`): then the
@@ -196,6 +196,16 @@ data never enters the repository. A map lists it in its worldspawn `wad` before 
 compiled `.bsp` then embeds id's textures: **the author's decision is that the hub maps may ship so** (vrstart:
 `Misc/quakevr/maps/vrstart_gen.py`). Keep that to the maps that need it. `--list` prints each texture, its size and
 the map it came from (find names there; TrenchBroom shows them once the WAD is built).
+
+**id's textures by name: a shipped map without id's pictures** (yardmaps, 2026-12-13). A map built with id's textures
+need not carry them: `python Misc/quakevr/maps/bsp_strip_textures.py <map.bsp>` zeroes the pixels of every texture that
+is not in our own WADs (`--keep <wad>`; default quakevr_dev.wad and qvr_destruct.wad) and leaves its name and size; the
+game fills each in at the map's load from the player's own Quake maps (Quake/vr/vr_maptex.cpp: the same name and size in
+any map it can load; not found: a plain check and one console line; `vr_maptex` counts them). The tool reports where a
+player will find each one: **use only textures of the shareware's pak0** (every install has them, the Quest's too; the
+report names any that is only in pak1 or a mission pack) and run the tool after each compile (it changes nothing else:
+the .lit, .lux and vis stay). `vrdestruct.bsp` ships so (its generator runs the tool); `Misc/quakevr/maptex_test.sh`.
+The hub maps and the tutorial still carry id's textures (they use pak1's and a mission pack's: BACKLOG.md section 8).
 
 The WAD path in the worldspawn is **relative to the game path**: TrenchBroom looks for it there (and beside the map);
 the compile profiles pass `-wadpath <game path>` to qbsp. It resolves through `Quake\quakevr` (the link to the
