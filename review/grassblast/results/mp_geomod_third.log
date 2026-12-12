@@ -1,0 +1,98 @@
+  PASS the harness refuses every setting or command that points a game off this machine: 6 of 6 refused
+  PASS and lets the loopback ones through
+  PASS a game the harness would start with vr_mp_room 1 and the default service is not started
+  fence: started (pid 42548, port 28755, dedicated)
+  PASS every harness game starts with -loopbackonly
+  PASS -loopbackonly refuses a room service at a non-loopback address: NET SAFETY: refused 169.254.0.1 (-loopbackonly: 127.0.0.0/8 only)
+  PASS -loopbackonly refuses a name without looking it up: NET SAFETY: refused qvr-netsafe.invalid (-loopbackonly: 127.0.0.0/8 only)
+  httpfence: started (pid 19160, port 28756, VR mock)
+  PASS a client's start-up map index reads its cache only (no HTTP fetch): map index: started (its cache only: https://www.quaddicted.com/api/v1/, cache C:\OHWorkspace\qvr-kit\bases\round25\qbase/cache/maps_index.txt)
+  PASS -loopbackonly refuses an asked-for map index fetch: NET SAFETY: refused the map index fetch from https://www.quaddicted.com/api/v1/ (-loopbackonly: 127.0.0.0/8 only)
+  PASS -loopbackonly refuses an asked-for Slipseer fetch: NET SAFETY: refused Slipseer's listing fetch (-loopbackonly: 127.0.0.0/8 only)
+  PASS -loopbackonly refuses an asked-for update check: NET SAFETY: refused the update check at https://github.com/vittorioromeo/quakevr/releases/latest/download/latest.json (-loopbackonly: 127.0.0.0/8 only)
+  PASS no HTTP transfer started (no curl error, nothing 'fetched now')
+  PASS every game kept to loopback (vr_mp_room/vr_mp_rendezvous, no NET SAFETY refusals)
+  PASS fence quits cleanly: exit 0
+  PASS httpfence quits cleanly: exit 0
+mp_time: mp_netsafe joined - play 2.0 quit 0.2 total 2.2
+mp_netsafe: 14 passed, 0 failed (logs: C:\OHWorkspace\qvr-agents\round25\scratch\mp\mp_netsafe_20261212_151655)
+  A: started (pid 37472, port 28752, VR mock)
+  B: through a proxy (lag 150 ms each way, jitter 0 ms, loss 0%)
+  B: started (pid 15060, port 28754, VR mock)
+  PASS A and B joined coop e1m1: A is entity 1, B 2
+  PASS each sees the other's player entity: A sees B at 432.0 -296.0 72.9; B sees A at 528.0 -296.0 72.1
+  PASS the host finds e1m1's walls to blast: geomodx_find: 1 passed, 0 failed
+  PASS the host's find (a cylinder through a wall): geomod_find: 1 passed, 0 failed
+  PASS the host's carve (a cylinder through a wall): geomod_carve: 18 passed, 0 failed
+  PASS a scripted blast carves a crater on the host: geomodx_det1: 2 passed, 0 failed
+  PASS the host fires a rocket and a grenade at the walls: geomodx_rocket: 2 passed, 0 failed
+  PASS the rocket and the grenade carved their craters: geomodx_rocketcheck: 7 passed, 0 failed
+  host {'side': 'server', 'pieces': '110', 'boxes': '4', 'hash': '7c86052b', 'records': '10'}; B {'side': 'replica', 'pieces': '110', 'boxes': '4', 'hash': '7c86052b', 'records': '10'}
+  PASS B's world pieces are the host's (every record replayed: the same hash, pieces and boxes): host {'side': 'server', 'pieces': '110', 'boxes': '4', 'hash': '7c86052b', 'records': '10'}, B {'side': 'replica', 'pieces': '110', 'boxes': '4', 'hash': '7c86052b', 'records': '10'}
+  server: A's slot {'slot': '0', 'replica': '0', 'records': '0/10', 'bytes': '0', 'pieces_sent': '756', 'pieces_held': '0'}, B's {'slot': '1', 'replica': '1', 'records': '10/10', 'bytes': '2662', 'pieces_sent': '0', 'pieces_held': '756'}
+  PASS the server sends B no world piece as an entity (he replays; the host's own client gets them): A {'slot': '0', 'replica': '0', 'records': '0/10', 'bytes': '0', 'pieces_sent': '756', 'pieces_held': '0'}, B {'slot': '1', 'replica': '1', 'records': '10/10', 'bytes': '2662', 'pieces_sent': '0', 'pieces_held': '756'}
+  PASS B replayed them all with no mismatch: {'records': '10', 'replayed': '10', 'mismatches': '0', 'answers': '0', 'loaded': '0', 'waiting': '0', 'held': '0', 'bytes': '2665', 'live': '1', 'rubble': '18'}
+  PASS B threw the craters' rubble from their records (his own client's): {'records': '10', 'replayed': '10', 'mismatches': '0', 'answers': '0', 'loaded': '0', 'waiting': '0', 'held': '0', 'bytes': '2665', 'live': '1', 'rubble': '18'}
+  PASS a big blast on the host: geomodx_big: 2 passed, 0 failed
+  PASS B's forced mismatch is said, and its pieces taken as they are match the server's checksum: geomodnet: record 10 made otherwise here (checksum 7bc541a8, the server's 219f1bf2; 19 pieces made, the server's 19): undone, its pieces asked for / geomodnet: record 10's pieces taken as they are (19 made, 0 removed): checksum 219f1bf2, the server's
+  PASS after the fallback B's world pieces are the host's: host {'side': 'server', 'pieces': '186', 'boxes': '5', 'hash': 'd0e427c9', 'records': '13'}, B {'side': 'replica', 'pieces': '186', 'boxes': '5', 'hash': 'd0e427c9', 'records': '13'}
+  C: started (pid 34548, port 28756, VR mock)
+  PASS late joiner C replays the history: his world pieces are the host's: host {'side': 'server', 'pieces': '186', 'boxes': '5', 'hash': 'd0e427c9', 'records': '13'}, C {'side': 'replica', 'pieces': '186', 'boxes': '5', 'hash': 'd0e427c9', 'records': '13'}
+  PASS C throws no rubble for the craters made before he joined (his history, then live): {'records': '13', 'replayed': '13', 'mismatches': '0', 'answers': '0', 'loaded': '0', 'waiting': '0', 'held': '0', 'bytes': '3853', 'live': '1', 'rubble': '0'}
+  B's prediction through the hole (the compiled world predicted): air_max=88.806 air_n=69 arms=0 box=0.0 contact_max=0.000 contact_n=0 corr_max=88.806 corr_mean=2.512 corr_n=112 crawl_n=0 depth_mean=24.8 err=10.450 err_max=21.661 exact_held=0 exact_max=19.193995 exact_miss=70 exact_n=42 flat_max=0.000 flat_n=18 frames=574 grapple=0 grapple_max=0.000 grapple_n=0 grapple_off_max=0.000 grapple_off_n=0 hang_n=0 hang_rise=0.00 hash_cl=a2ded949f4c0156b hash_sv=8d709a90106181e0 health=49 jump=270 land_moving=0 lift_max=0.000 lying=0 mantle_n=0 maxspeed=320.0 newest=1013 on=1 plain=1 pushed=0 ride_n=0 seq=988 slide_n=0 states=909 swim_max=0.000 swim_n=0 trans_max=0.000 trans_n=0 unpredicted=0 unwalked=0 vel_miss=70 view_drop_max=0.00 wclimb=4 wclimb_n=0 wj_n=0
+  PASS (red) predicting the compiled world, B's prediction snaps in the hole (a correction over 4.0 units): max 88.806 over 909 states, 258.8 along
+  B's prediction through the hole (the carved world predicted): air_max=0.091 air_n=34 arms=0 box=0.0 contact_max=0.000 contact_n=0 corr_max=0.091 corr_mean=0.003 corr_n=111 crawl_n=0 depth_mean=23.7 err=0.000 err_max=0.217 exact_held=0 exact_max=0.010742 exact_miss=6 exact_n=105 flat_max=0.000 flat_n=77 frames=555 grapple=0 grapple_max=0.000 grapple_n=0 grapple_off_max=0.000 grapple_off_n=0 hang_n=0 hang_rise=0.00 hash_cl=750149e88de516ce hash_sv=82a0c84c4e2b88b2 health=49 jump=270 land_moving=0 lift_max=0.000 lying=0 mantle_n=0 maxspeed=320.0 newest=1227 on=1 plain=1 pushed=0 ride_n=0 seq=1203 slide_n=0 states=1124 swim_max=0.000 swim_n=0 trans_max=0.000 trans_n=0 unpredicted=0 unwalked=0 vel_miss=6 view_drop_max=0.00 wclimb=4 wclimb_n=0 wj_n=0
+  PASS B walked through the hole to the far side: 259.1 along (wall 176.5 thick)
+  PASS B's prediction never snaps in the hole (corrections under 4.0 units): max 0.091, mean 0.003 over 1124 states (velocity off the server's 6 times; his health after 49)
+  B's aim through the hole, the compiled map (side 0, up 0): compiled=40.0 tele=34.0 xhair=40.0 hand=40.0 boxes=5
+  PASS (red) with his client's map as compiled, B's teleport aim through the hole stops at the wall: {'compiled': 40.0, 'tele': 34.0, 'xhair': 40.0, 'hand': 40.0, 'boxes': 5.0}
+  B's aim through the hole (side 0, up 0): compiled=40.0 tele=256.0 xhair=256.0 hand=256.0 boxes=5
+  PASS B's map as compiled has the wall where the hole is (the aim's start 40 before it): {'compiled': 40.0, 'tele': 256.0, 'xhair': 256.0, 'hand': 256.0, 'boxes': 5.0}
+  PASS B's teleport aim, crosshair and hand's line go through the hole (past 224 units): {'compiled': 40.0, 'tele': 256.0, 'xhair': 256.0, 'hand': 256.0, 'boxes': 5.0}
+  B's aim beside the hole (side 64, up 0): compiled=40.0 tele=34.0 xhair=40.0 hand=40.0 boxes=5
+  PASS a line beside the hole meets the wall in B's map as compiled: none of five
+  PASS beside the hole, B's crosshair and hand's line stop at the wall (its pieces): {'compiled': 40.0, 'tele': 34.0, 'xhair': 40.0, 'hand': 40.0, 'boxes': 5.0}
+  PASS beside the hole, B's teleport aim stops at the wall: {'compiled': 40.0, 'tele': 34.0, 'xhair': 40.0, 'hand': 40.0, 'boxes': 5.0}
+  PASS the host finds e1m1's grassy floor: geomodphys_grass: 1 passed, 0 failed
+  PASS the grassy floor's place is said: (192.0, 1452.0, -224.0)
+  PASS B's grass is grown round the grassy floor: {'chunks': 39, 'blades': 23328, 'gone': 0, 'differ': 0, 'all_kept': 1, 'back': 0}
+  PASS the host blasts the grassy floor: geomodphys_grassblast2: 1 passed, 0 failed
+  PASS B's blades in the crater are left out (his replay's carve), as a plain check of every blade leaves them out: {'chunks': 42, 'blades': 23441, 'gone': 401, 'differ': 0, 'all_kept': 1, 'back': 0}
+  PASS the host blasts a second crater over the first's edge: geomodphys_grassblast2: 1 passed, 0 failed
+  PASS B's replay of it is rolled back and its pieces taken as they are: his world pieces are the host's: geomodnet: record 15 made otherwise here (checksum b63bc326, the server's ec61997c; 6 pieces made, the server's 6): undone, its pieces asked for / geomodnet: record 15's pieces taken as they are (6 made, 0 removed): checksum ec61997c, the server's
+  B's grass before the rollback {'chunks': 42, 'blades': 23441, 'gone': 401, 'differ': 0, 'all_kept': 1, 'back': 0}, after {'chunks': 42, 'blades': 23441, 'gone': 552, 'differ': 0, 'all_kept': 3, 'back': 0}; the host's {'chunks': 42, 'blades': 23441, 'gone': 552, 'differ': 0, 'all_kept': 0, 'back': 0}
+  PASS B's rollback checked his kept chunks' blades again in place (every cell changed, his chunks kept): 3 refreshes of every cell met kept chunks (1 before)
+  PASS after it B's blades left out are those a plain check of every blade leaves out (the second crater's too): {'chunks': 42, 'blades': 23441, 'gone': 552, 'differ': 0, 'all_kept': 3, 'back': 0}
+  PASS B leaves out as many blades as the host, whose check agrees too: host {'chunks': 42, 'blades': 23441, 'gone': 552, 'differ': 0, 'all_kept': 0, 'back': 0}, B {'chunks': 42, 'blades': 23441, 'gone': 552, 'differ': 0, 'all_kept': 3, 'back': 0}
+  PASS every game kept to loopback (vr_mp_room/vr_mp_rendezvous, no NET SAFETY refusals)
+  PASS A quits cleanly: exit 0
+  PASS B quits cleanly: exit 0
+  PASS C quits cleanly: exit 0
+  proxy :28755 lag 150 ms jitter 0 ms loss 0.0%: up 1670 pkts 314415 B (11.8 KB/s, mean 188 B, largest 1208 B) dropped 0; down 1659 pkts 603423 B (22.6 KB/s, mean 363 B, largest 1380 B) dropped 0
+mp_bytes: mp_geomod up 12083 B/s (mean 188 B) down 23190 B/s (mean 363 B)
+mp_bytes: mp_geomod down by kind, B/s: snap_cd=240 snap_ent=7651 snap_av=2580 snap_pred=1947 snap_pose=2147 snap_hdr=372 avatar=651 ent=1706 cd=97 sound=36 tent=2 rest=3816 reliable=1944
+mp_time: mp_geomod joined 22.2 play 8.9 quit 0.9 total 32.1
+mp_geomod: 40 passed, 0 failed (logs: C:\OHWorkspace\qvr-agents\round25\scratch\mp\mp_geomod_20261212_151657)
+  A: started (pid 38416, port 28752, VR mock)
+  B: through a proxy (lag 0 ms each way, jitter 0 ms, loss 0%)
+  B: started (pid 37936, port 28754, VR mock)
+  PASS A and B joined coop e1m6: A is entity 1, B 2
+  PASS each sees the other's player entity: A sees B at -80.0 872.0 224.9; B sees A at -72.0 744.0 216.1
+  PASS the host carves e1m6's func_wall *55 (its own pieces, the probe through the hole): geomodents_carve: 8 passed, 0 failed
+  host {'side': 'server', 'pieces': '15', 'boxes': '1', 'hash': '7d1588fe', 'records': '2'}; B [{'side': 'replica', 'pieces': '15', 'boxes': '1', 'hash': '7d1588fe', 'records': '2'}]
+  PASS B's carved world is the host's (records and hash: the wall's pieces in their group): host {'side': 'server', 'pieces': '15', 'boxes': '1', 'hash': '7d1588fe', 'records': '2'}, B [{'side': 'replica', 'pieces': '15', 'boxes': '1', 'hash': '7d1588fe', 'records': '2'}]
+  PASS every game kept to loopback (vr_mp_room/vr_mp_rendezvous, no NET SAFETY refusals)
+  PASS A quits cleanly: exit 0
+  PASS B quits cleanly: exit 0
+  proxy :28755 lag 0 ms jitter 0 ms loss 0.0%: up 82 pkts 6473 B (3.1 KB/s, mean 78 B, largest 1208 B) dropped 0; down 61 pkts 36033 B (17.2 KB/s, mean 590 B, largest 1208 B) dropped 0
+mp_bytes: mp_geomodents up 3161 B/s (mean 78 B) down 17598 B/s (mean 590 B)
+mp_bytes: mp_geomodents down by kind, B/s: snap_cd=21 snap_ent=1404 snap_av=342 snap_pred=325 snap_hdr=28 avatar=325 ent=839 cd=39 sound=40 rest=1744 reliable=12493
+mp_time: mp_geomodents joined 4.1 play 0.1 quit 0.5 total 4.6
+mp_geomodents: 7 passed, 0 failed (logs: C:\OHWorkspace\qvr-agents\round25\scratch\mp\mp_geomodents_20261212_151729)
+mp_bytes: scenario, B's link up B/s (mean B), down B/s (mean B); down by kind B/s: pose ent av own hdr snd+te rest rel
+mp_bytes: mp_geomod            up  12083 ( 188)  down  23190 ( 363)    2147   9357   3231   2284   372    38  3816  1944
+mp_bytes: mp_geomodents        up   3161 (  78)  down  17598 ( 590)       0   2243    667    385    28    40  1744 12493
+mp_time: mp_netsafe joined - play 2.0 quit 0.2 total 2.2
+mp_time: mp_geomod joined 22.2 play 8.9 quit 0.9 total 32.1
+mp_time: mp_geomodents joined 4.1 play 0.1 quit 0.5 total 4.6
+mp_suite: passed

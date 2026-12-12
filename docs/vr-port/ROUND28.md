@@ -5383,8 +5383,10 @@ PC only (mock headset, ThinLTO). Scripts, the probes' patch and the logs: `revie
   pre-pass (11.9-12.3 ms) and names it: **the first draw with the program `world depth holes`**, which the pre-pass
   takes when the first box exists. With that program forced from the map's start the first crater's wait is gone.
   So: the grass did 0.2 ms of work; it was the frame's first call that had to wait for the driver.
-- **The 12 ms is the kit's shared-CPU runs' figure.** In exclusive runs the same wait is 0.3-2.5 ms at the first
-  crater (and 2.6-8.5 ms at the ten's), not 12: next's worst first-crater frame is ~12 ms there too, but spent in
+- **The 12 ms was measured in the kit's shared-CPU runs (5 of 5); the later exclusive runs measured less.** There
+  the same wait is 0.3-2.5 ms at the first crater (and 2.6-8.5 ms at the ten's), not 12. Why it is shorter is not
+  proven (the busy PC, or the GL driver's shader cache warm by then: see the correction below). Next's worst
+  first-crater frame is ~12 ms there too, but spent in
   `view entities/view effects` (5-9 ms a blast, every blast) and `carve bake` (6 ms), not in the grass.
 - **Fixed, the driver's part:** `VR_GeomodHolesWarm` (vr_geomod_draw.cpp; r_world.c's pre-pass): while vr_geomod is
   on, the first frame a world is drawn (the load's, behind the loading screen) draws the pre-pass with the holes'
@@ -5432,9 +5434,14 @@ PC only (mock headset, ThinLTO). Scripts, the probes' patch and the logs: `revie
     2); the first crater has no first use and no pre-pass wait; e1m1 loaded after it in the same session: none at its
     first crater either. vr_geomod 0 at the load and turned on in play: the first use is the frame it is turned on
     (3.1-3.6 ms waited there), none at the first crater.
-  - *The waits depend on how busy the PC is.* These probe runs had the PC to themselves: the first use of `world`
-    waited 2.6 ms (434-470 ms in the earlier runs, made while other workers' games and builds ran), `world decal retro`
-    2.2 ms (was 450-508), `world depth holes` 3.1-3.6 (was 11.7-12.4). So the figures above are the busy PC's.
+  - *The first-use waits were much shorter in these later probe runs; why is not proven* (corrected 2026-12-12: this
+    said "the waits depend on how busy the PC is", which nothing here shows). The first use of `world` waited 2.6 ms
+    (434-470 ms in the earlier runs), `world decal retro` 2.2 ms (was 450-508), `world depth holes` 3.1-3.6 (was
+    11.7-12.4). Two explanations fit, neither tested: (a) the earlier runs were made while other workers' games and
+    builds ran, these had the PC to themselves; (b) the GL driver's shader cache was warm by then: the same programs
+    had already been built in many earlier runs, so the driver had them on disk. Under (b) a player's first session
+    after an install or a driver update pays the long waits whatever else the PC does. Telling them apart needs the
+    driver's cache cleared (or a changed shader source) on a quiet PC: not done.
   - *A carve reset* (vrstart; a save from before the carves loaded after them, then a restart; `vr_grass_carve_check`
     each time): carved 159 left out, 0 differ; after the load 0 left out, 0 differ; a new crater 131, 0 differ; after
     the restart 0, 0; a new crater 124, 0 differ. Both resets rebuild the grass (the refresh after them walks 0
@@ -5447,3 +5454,24 @@ PC only (mock headset, ThinLTO). Scripts, the probes' patch and the logs: `revie
     max all in `vr grass / grass frame / grass bends / grass bends: map (frameEnd)` (5.47 of 5.76 ms in that run on the
     shared PC; `grass burns` 0.21; `grass stream` and `grass carved` too small to be listed): the blast's bend map,
     code this branch does not touch.
+- **grassblast, the blades given back in place: now run by tests (2026-12-12, third pass):**
+  - *Where it happens in the game.* A remote client's rollback (vr_geomod_net.cpp `replay`: the edit made, its
+    checksum compared, `undo`) is one call: no frame is drawn between the carve and its undo, so the grass never sees
+    the rolled-back carve and no blade comes back through it. What the rollback does do is set the replica's boxes at
+    once (`geomod::setBoxes`), which marks every cell changed while the grass chunks stay kept: the refresh then checks
+    every blade inside a box again, in place. Blades do come back in place when a floor piece comes back while its
+    chunk is kept: the brush tool's undo (`vr_brush_undo`) of a removed piece of the carved floor (the cells of that
+    brush changed). Loads and restarts rebuild the grass.
+  - *mp_geomod* (mp_test.py `geomod_grass`, at the scenario's end): the host blasts e1m1's grassy floor with remote B
+    beside it (B: 42 chunks kept, 23,441 blades, 401 left out, 0 differ), then a second crater over the first's edge
+    with B's replay of it forced wrong: rolled back, its pieces taken as they are. B's refreshes of every cell that
+    met kept chunks: 1 -> 3 (the count `vr_grass_carve_check` prints), his chunks all kept; after it 552 left out, 0
+    differ from a plain check of every blade, and the host's own check says the same 552, 0 differ. mp_geomod 40/0
+    (30/0 before the new rows, same branch), mp_geomodents 7/0.
+  - *geomodphys* (e1m3, new phases grassundo / grassundoback / grassundocheck after the grass crater): the piece of the
+    carved floor with the most blades on it removed: 97 -> 114 left out, 0 differ; the removal undone: 17 blades shown
+    again, 97 left out, 0 differ, the 31 chunks kept (no chunk grown again). geomodphys 24/0.
+  - (Undoing a whole blast with the brush tool does not put the floor back: a blast is more than the 64 edits the undo
+    keeps, so it ends in a half-undone carve with more floor missing, 97 -> 200 left out, 0 differ: the undo's depth, not the grass.)
+  - Not covered (read from the code, not measured): a remote client with its own vr_geomod off does not get the warm frame (`VR_GeomodHolesWarm` asks
+    this machine's switch), so its first crater from the host still pays the first use of `world depth holes`.

@@ -12,7 +12,10 @@
 //   light      -- the flashlight's shadow tiles drawn with the carved world's discard since the start (a light that
 //                 reaches a box: lighting::carvedShadowLights); viewfloor / viewwall place the player (screenshots).
 //   grass      -- (e1m3) the player over the widest grassy floor, a blast on it; grasscheck: the blades in the crater's
-//                 middle left out, those 100 units out all shown, some left out in all.
+//                 middle left out, those 100 units out all shown, some left out in all; grassundo, grassundoback,
+//                 grassundocheck: a piece of the carved floor removed (its blades left out) and the removal undone
+//                 (brushes::undo): the blades whose floor is back shown again in place; grassblast2 (mp_geomod,
+//                 e1m1, its walls carved before): a crater there, each call's 60 units on (over the last's edge).
 //   moss       -- a ceiling's moss strand near the player, the ceiling round its root carved (a sphere); mosscheck:
 //                 the strands at the root left out, those 200 units away as they were.
 //   webs       -- (e1m3, vr_amb_webs 3) a web near the player, the world round it carved (a sphere); webscheck: it is
@@ -64,6 +67,9 @@ struct State
     glm::dvec3 wallFace{0.0}, wallDir{1.0, 0.0, 0.0}; // the hole's middle on the near face, into the wall
     double     wallThick = 0.0;
     glm::dvec3 grassAt{0.0};                     // the grass crater's blast point
+    int        grassBlasts = 0;                  // grassblast2's craters so far
+    int        grassGone   = 0;                  // grassundo: the blades left out before it
+    int        grassBack   = 0;                  // ... and those shown again so far
     glm::dvec3 webAt{0.0};                       // the web whose surface went
     int        webFarAll = 0, webFarShown = 0;   // the webs 200..400 away before
     glm::dvec3 mossRoot{0.0};                    // the strand whose ceiling went
@@ -644,6 +650,70 @@ QVR_DEBUG_CMD void test_f()
         int chunks = 0, blades = 0, gone = 0, differ = 0;
         grass::carveCheck(chunks, blades, gone, differ);
         t.check(gone > 0 && differ == 0, name, "the blades left out are those a plain check of every blade leaves out");
+    }
+    else if (!strcmp(phase, "grassblast2"))
+    {
+        // (grassblast: mp_geomod's craters on the grass, the second over the first's edge with B's replay of it
+        // made wrong)
+        const glm::dvec3          at  = st.grassAt + glm::dvec3{60.0 * st.grassBlasts++, 0.0, 0.0};
+        const blastcarve::Outcome out = blastAt(at, up, 120.f);
+        t.check(out == blastcarve::Outcome::Queued, name, va("the grassy floor blasted (%s)", blastcarve::outcomeName(out)));
+        Con_Printf("geomodphys: grass crater %d at (%.0f %.0f %.0f)\n", st.grassBlasts, at.x, at.y, at.z);
+    }
+    else if (!strcmp(phase, "grassundo"))
+    {
+        // (grassblast: the brush tool on the carved floor: the piece of it with the most blades on it removed --
+        // their floor gone --, then (grassundoback) the removal undone: their floor back, their chunks kept)
+        int chunks = 0, blades = 0, differ = 0;
+        grass::carveCheck(chunks, blades, st.grassGone, differ);
+        int best = 0, bestShown = 0;
+        brushes::forEach([&](const brushes::Brush& b)
+        {
+            glm::dvec3 lo{}, hi{};
+            if (!geomod::isWorldPiece(b.group) || !brushes::bounds(b, lo, hi) || hi.x - lo.x < 48.0 || hi.y - lo.y < 48.0)
+            {
+                return;
+            }
+            int all = 0, shown = 0;
+            grass::carvedBlades(glm::vec3{(lo.x + hi.x) * 0.5, (lo.y + hi.y) * 0.5, hi.z}, 0.f, 20.f, all, shown);
+            if (shown > bestShown)
+            {
+                best      = b.id;
+                bestShown = shown;
+            }
+        });
+        t.check(best != 0,
+                name,
+                va("a piece of the carved floor with blades on it (piece %d, %d blades at its middle)", best, bestShown));
+        t.check(best != 0 && brushes::remove(best), name, "it is removed (the brush tool)");
+    }
+    else if (!strcmp(phase, "grassundoback"))
+    {
+        int chunks = 0, blades = 0, gone = 0, differ = 0;
+        grass::carveCheck(chunks, blades, gone, differ);
+        Con_Printf("geomodphys: grass with the piece removed -- %d left out (%d before it), %d differ\n",
+                   gone,
+                   st.grassGone,
+                   differ);
+        t.check(gone > st.grassGone && differ == 0, name, "the blades on the removed piece left out");
+        st.grassBack = static_cast<int>(grass::carvedBackBlades());
+        st.frames    = gone - st.grassGone; // (the blades that went with the piece)
+        t.check(brushes::undo(), name, "the removal undone (vr_brush_undo)");
+    }
+    else if (!strcmp(phase, "grassundocheck"))
+    {
+        int chunks = 0, blades = 0, gone = 0, differ = 0;
+        grass::carveCheck(chunks, blades, gone, differ);
+        const int back = static_cast<int>(grass::carvedBackBlades()) - st.grassBack;
+        Con_Printf("geomodphys: grass after the undo -- %d left out (%d before the removal), %d shown again, %d differ\n",
+                   gone,
+                   st.grassGone,
+                   back,
+                   differ);
+        t.check(back > 0 && back == st.frames && gone == st.grassGone,
+                name,
+                "the blades whose floor is back shown again, their chunks kept");
+        t.check(differ == 0, name, "the blades left out are those a plain check of every blade leaves out");
     }
     else if (!strcmp(phase, "viewgrass"))
     {

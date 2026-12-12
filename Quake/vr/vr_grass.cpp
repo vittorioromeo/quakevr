@@ -1093,6 +1093,9 @@ ankerl::unordered_dense::map<ChunkKey, ChunkBlades, ChunkKeyHash> chunkBlades; /
 cells::Subscriber carveCells{"grass", cells::KindBox | cells::KindBrush, 8.f}; // seat-shared: as chunkBlades
 cells::Taken      carveTaken;                                                  // seat-shared: carveRefresh's scratch
 za::U64           carvedDropped = 0;                                           // seat-shared: blades left out
+za::U64           carvedBack    = 0; // seat-shared: blades shown again (their floor back: an undo)
+// carveRefresh's calls with every cell changed (a replica's boxes set at once: a rollback) that met kept chunks.
+int carveAllKept = 0; // seat-shared: as carvedDropped
 
 // carveRefresh's scratch: the bounds of the carved boxes and of the changed cells on the chunk being checked.
 struct CarveScratch
@@ -1112,6 +1115,7 @@ za::Vector<GLuint> spareBuffers; // seat-shared: the one GL context's
 struct CarveStat
 {
     int     frame{0};   // host_framecount
+    bool    all{false}; // every cell changed (the boxes set at once), not a list of them
     int     live{0};    // chunks kept
     int     met{0};     // chunks a changed cell reached, with a box on them or blades left out
     int     uploads{0}; // buffers written again (a blade's floor went or came back)
@@ -2109,6 +2113,7 @@ bool checkCarved(const ChunkKey& key, ChunkBlades& blades, const cells::Taken* t
         blades.goneCount += gone ? 1u : 0u;
         blades.goneCount -= gone ? 0u : 1u;
         carvedDropped += gone ? 1u : 0u;
+        carvedBack += gone ? 0u : 1u;
         changed = true;
     }
     if (blades.goneCount == 0)
@@ -2430,6 +2435,7 @@ void carveRefresh()
     st                               = CarveStat{};
     st.frame                         = host_framecount;
     st.live                          = static_cast<int>(state.chunks.size());
+    st.all                           = carveTaken.all;
     za::Vector<GrassInstance>& shown = growScratch.packed;
     for (GrassChunk& c : state.chunks)
     {
@@ -2484,6 +2490,7 @@ void carveRefresh()
         st.uploadMs += (Sys_DoubleTime() - tUpload) * 1000.0;
     }
     st.totalMs = (Sys_DoubleTime() - tStart) * 1000.0;
+    carveAllKept += st.all && st.met > 0 ? 1 : 0;
     cells::noteRebuilt(carveCells, st.met);
 }
 
@@ -3478,10 +3485,11 @@ void info_f()
     {
         const CarveStat& c = carveStats[i % CARVE_STATS];
         Con_Printf(
-            "vr_grass_info: carve refresh %d (frame %d): %d of %d chunks met (%u blades, %u floors checked, "
+            "vr_grass_info: carve refresh %d (frame %d%s): %d of %d chunks met (%u blades, %u floors checked, "
             "%.3f ms), %d buffers written (%.3f ms); %.3f ms in all\n",
             i + 1,
             c.frame,
+            c.all ? ", every cell" : "",
             c.met,
             c.live,
             c.blades,
@@ -6838,11 +6846,13 @@ void carveCheck_f()
     carveCheck(chunks, blades, gone, differ);
     Con_Printf(
         "vr_grass_carve_check: %d chunks, %d blades, %d left out (their floor carved away), %d differ from a "
-        "plain check of every blade\n",
+        "plain check of every blade; %d refreshes of every cell met kept chunks, %llu blades shown again\n",
         chunks,
         blades,
         gone,
-        differ);
+        differ,
+        carveAllKept,
+        static_cast<unsigned long long>(carvedBack));
 }
 
 } // namespace
@@ -7165,6 +7175,11 @@ void carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& sho
 unsigned long long carvedDroppedBlades()
 {
     return carvedDropped;
+}
+
+unsigned long long carvedBackBlades()
+{
+    return carvedBack;
 }
 
 void carveCheck(int& chunks, int& blades, int& gone, int& differ)
