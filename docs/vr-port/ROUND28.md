@@ -5369,3 +5369,93 @@ dynres off, 72 Hz). Scripts, tables and shots: `review/questr29b/`.
   automation_disable at each session's end and once more at the end; the lock released; the headset asleep in Home;
   the boundary setting untouched. Parked: `/data/local/tmp/questr29b_parked` (`mine`, `test_saves`,
   `data_20261212_071121` with the 9 made folders, the tree's cache); PC: `F:/QVR-Work/questr29b` (the APKs, the backup).
+
+## mixstall: the grenade blast's sound stall on the Quest was the thread pool, 5 workers on 3 CPUs (branch agent/mixstall, 2026-12-12)
+
+Follow-up of questr29b's "grenade's second cause" (one pool mix of 21-23 ms, the frame's join at bgmusic.c:507 waiting
+13-19.8 ms). Quest 3, release-signed APKs over his, `-unattended -noconfigwrite`, 72 Hz, prox_close. Scripts, tables,
+traces: `review/mixstall/`.
+
+- **Measured first: `snd_mixtrace <ms>`** (new, Debug > Threads "Trace Sound Mixes Over"; 467114351b). Every mix
+  (S_Update_) and every join's wait of at least that long prints: the sound painted (samples, the lead, how far the
+  device moved since the mix before), its stages (lock, clock, paint, submit), the voices' part (choice, render,
+  voices x frames, started, held back), who ran the render's parallel loops (the mix's thread or helpers, its idle time
+  at their joins), **its thread's CPU time against its wall time, the times it was taken off its core, its page
+  faults** (`plat::threadUsage`: the thread's CPU clock and getrusage on Linux/Android; GetThreadTimes on Windows), what
+  the pool ran as it began; `snd_mixstats` lists the longest since its reset. 0: nothing measured.
+- **What the long mix is** (9 base launches, 27 blast blocks): 1.2-3.3 ms of CPU that lasts 5-13 ms, once 26.7 ms
+  (3.28 ms of CPU; the join waited 15.9), its worker taken off its core 1-7 times. Ruled out, with the numbers:
+  - catch-up after a long frame: every mix painted 1024 samples = 4 voice frames (two of 8, the device having moved
+    46 ms), the lead 75.5 ms at each; the device moves 23.2 ms a step, as on the PC;
+  - the voices: 2-9 of them; all 8 on the mix's own thread cost 3.3 ms of CPU; new voices 0-5 a mix (the longest
+    mixes had 0), their choice 0.00-0.01 ms;
+  - first-use costs: 0 page faults in every traced mix; lock, clock and submit 0.00 ms; no decode in the mix;
+  - the pool's queue: 0.0-5.2 ms before a worker took the mix (part of the wait, not of the mix).
+  - **Proven: the mix's thread is not running.** `vr_threads_info` over a blast: the game's threads may run on
+    **CPUs 3-5 only** (the headset's `immersive` cpuset), the pool has **5 workers at nice -4** beside the main thread
+    at nice -16. The game starts on all six CPUs ("5 workers (6 hardware threads)") and the headset moves it to three
+    once its session runs ("5 workers (3 hardware threads)"); audit_questcpu (12-06) still saw 2 workers. In a blast
+    the carve keeps all five busy beside the main thread: six threads on three cores, each worker off its core for
+    4-10 ms at a time, and the frame stood at the join for the one that held the mix.
+- **Fix: the pool follows the CPUs the game may run on** (`jobs::fitCpus`, vr_jobs_engine.cpp; 393799181a). Every 64th
+  frame's set-up: a pool sized by the CPUs (no `vr_jobs_threads`, no `+vr_jobs_threads`) is made again when their
+  number changed. On the Quest: "vr_jobs: 2 workers now, 5 before (the game may run on 3 CPUs)", the new workers at the
+  main thread's priority. Nothing changes on the PC (the count does not change there).
+- **Quest, the blast block's worst, ms: median / max over the launches.** B = base (the traced build, 9 launches:
+  3 alone, 3 + 3 interleaved); T = B with `vr_jobs_threads 2` typed (3, order M T T M M T); N = the fix (3) and
+  W = N with `snd_mixnowait 30` (3), order N W M M N W W N M. Underruns: 0 in every block of all 24 launches.
+
+  | block | measure | B | T | N | W |
+  |---|---|---|---|---|---|
+  | vrstart grenade | worst mix | 8.34 / 26.69 | 4.45 / 5.37 | 5.94 / 5.96 | 6.46 / 7.28 |
+  | | ... its CPU | 1.69 / 3.29 | 4.10 / 4.16 | 5.78 / 5.86 | 6.08 / 6.33 |
+  | | worst join's wait | 5.62 / 15.88 | 3.92 / 3.99 | 5.78 / 5.84 | 6.35 / 7.28 |
+  | | profile `sound` max | 5.84 / 16.02 | 4.07 / 4.16 | 5.93 / 6.01 | 0.65 / 0.66 |
+  | | frame period worst | 29.74 / 38.72 | | 26.62 / 28.97 | 27.22 / 27.80 |
+  | | frame CPU worst | 22.90 / 37.61 | | 22.14 / 23.44 | 20.01 / 23.07 |
+  | | hole after | 451 / 478 | | 423 / 442 | 474 / 476 |
+  | vrstart rocket | worst mix | 8.41 / 18.96 | 4.35 / 4.45 | 3.17 / 4.06 | 4.25 / 7.70 |
+  | | worst join's wait | 2.22 / 5.19 | 2.43 / 2.69 | 2.24 / 2.31 | 0.96 / 1.64 |
+  | | profile `sound` max | 2.26 / 5.39 | 2.48 / 2.86 | 2.37 / 2.44 | 4.10 / 5.74 |
+  | | frame period worst | 25.17 / 34.28 | | 24.92 / 25.62 | 25.95 / 35.20 |
+  | | frame CPU worst | 12.79 / 14.57 | | 12.23 / 12.28 | 11.70 / 11.79 |
+  | | hole after | 216 / 241 | | 222 / 226 | 231 / 234 |
+  | e1m1 grenade | worst mix | 5.85 / 10.75 | 2.18 / 2.46 | 2.37 / 2.62 | 2.29 / 3.03 |
+  | | worst join's wait | 0.55 / 7.53 | 2.04 / 2.06 | 2.05 / 2.24 | 0.01 / 0.03 |
+  | | profile `sound` max | 2.62 / 7.78 | 2.20 / 2.38 | 2.41 / 2.50 | 4.55 / 4.80 |
+  | | frame period worst | 20.45 / 28.27 | | 18.78 / 18.87 | 17.65 / 18.38 |
+  | | frame CPU worst | 10.49 / 17.11 | | 10.89 / 11.84 | 10.20 / 10.34 |
+  | | hole after | 121 / 141 | | 118 / 123 | 123 / 123 |
+
+  Reading: the stall is gone -- the worst join 15.9 -> 5.8 ms, the worst mix 26.7 -> 6.0 ms, a mix's wall time now
+  its CPU time (5.94 against 5.78), the worst frame's CPU 37.6 -> 23.4 ms, the worst frame period 38.7 -> 29.0 ms; the
+  hole is no later (the carve is not slower with 2 workers). **Not gained: the median.** With the two workers on the
+  carve the mix gets no helper and runs its whole 2.4-5.9 ms on its own thread while the frame waits: vrstart
+  grenade's median join 5.6 -> 5.8 ms, e1m1's 0.55 -> 2.05 ms (its max 7.5 -> 2.2). That wait is the mix's real
+  length now.
+- **`snd_mixnowait <ms>`, off by default (0), measured not a gain as built (W).** The frame's sound update
+  (BGM_Update, S_Update) leaves a mix a worker still runs for the next kick instead of waiting (`S_MixJoinFrame`; the
+  sounds started meanwhile stay queued; later than the limit it waits after all). On the Quest the `sound` row falls
+  to 0.65 ms on vrstart's grenade, but the wait moves: the torches' crackles read the channels every frame
+  (vr_walltorch.cpp:377: 10 waits of 2.3 ms in the block, the worst join 6.4-7.3 ms), and the update made late paints
+  on the main thread (rocket and e1m1: `sound` max 4.1-5.7 ms against 2.4). Kept off, with its test
+  (`vr_snd_nowait_test`: the mix made 20 ms long by `snd_mixtest_slow`; 12 checks) and its Debug > Threads row.
+- **Left open.** (1) The mix's own 2.4-5.9 ms in a blast frame: bound a mix to 2 voice frames while the lead allows
+  (it paints 4 at once, a device step), or the no-wait path finished (the VR code's per-frame channel reads --
+  torches, drill, slide, lance, motor -- skipping a frame instead of joining, and the late update's paint left to
+  the pool). (2) Whether 3 workers (one a core, the main thread sharing) carve sooner than 2 was not measured here;
+  audit_questcpu found 2 best before the carve existed. (3) The pool's first workers are made at nice -4 (the main
+  thread's then); only the remade ones get -16.
+- PC (vrstart grenade, `vr_jobs_threads 5`, sound on, real time, his game running beside: no timing claim): `sound`
+  avg / max 0.018 / 0.94 -> 0.010 / 0.86 ms, worst mix 0.99 -> 0.74 ms, 0 underruns; the pool is not remade there. The
+  mix's output: nothing in the paint changed (snd_mixnowait 0: the same joins and kicks), so no sample compare was run.
+- Tests (PC): vr_snd_nowait_test 12/0; geomodaudio_test.sh 16/0; vr_snd_mixcheck_test 4/0; vr_snd_hold_test 3/0;
+  vr_jobs_test 15/0; the targeted baseline 7 cases passed (agrunt batch, selfchecks, update_notice, xr_runtime 106/0);
+  relcheck passed. vr_snd_precache_test 5/1 as I ran it (no fight spawned: its own "32 channels wanted" precondition).
+  vr_menu_path_check not run to its end (rows added only, none renamed or moved).
+- **Headset, given back.** His APK (1.2.0-beta9) reinstalled over the top: md5 4c7d22cdc30ea23212a224ea8b3c7a74 before
+  and after. His data files put back (44 restored, 1220 new ones parked) and his shader cache (index 7b5c28b1). His 39
+  saves pulled again and compared byte for byte with the backup: 0 differ. The only files that differ are the app's
+  log rotation. prox_close at each session's start, automation_disable at each end; the lock released; asleep in
+  Home; the boundary untouched. Parked: `/data/local/tmp/mixstall_parked`; PC: `F:/QVR-Work/mixstall` (M.apk, N.apk,
+  the backup).

@@ -1,0 +1,7 @@
+== ms_pc_g2 / g2: 7 mixes traced (7 painted), longest 0.98 ms; joins traced 1, longest 0.82 ms; mixstats worst (0.991, 0.816), underruns None, profile sound avg/max (0.018, 0.94)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 1 of 7; with helpers 4 of 7
+     0.98 ms a pool worker    q  0.75 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   0.91 ms, 0 new | src 8+0 lanes 6+0 idle 0.00 | cpu   0.00 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 5 of 5 workers busy
+     0.81 ms main at its join q  3.53 | 1024 smp moved  23.2 lead  75.5 |  9 v x  4 fr =   0.74 ms, 0 new | src 9+0 lanes 6+0 idle 0.00 | cpu   0.00 pre 0 wait 0 flt 0 | pool: 26 tasks and 55 helpers queued, 1 of 64 gates, 5 of 5 workers bu
+     0.80 ms a pool worker    q  0.01 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   0.74 ms, 0 new | src 4+4 lanes 4+2 idle 0.08 | cpu   0.00 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 4 of 5 workers busy
+   longest (stats):   0.98 ms a pool worker    q  0.75 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   0.91 ms, 0 new | src 8+0 lanes 6+0 idle 0.00 | cpu   0.00 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 5 of 5 workers busy
+   join bgmusic.c:507 waited 0.82 ms
