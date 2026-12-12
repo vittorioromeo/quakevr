@@ -29,6 +29,7 @@
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"
 #include "vr_units.hpp"
 #include "render.h"
@@ -36,6 +37,7 @@
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Tan.hpp"
 
 namespace qvr::flatfeet
 {
@@ -49,7 +51,8 @@ struct MeshScratch
     za::Vector<glm::vec3>     verts;
     za::Vector<unsigned>      tris;
     za::Vector<unsigned char> parts;
-    za::Vector<unsigned char> body; // per vertex: on a torso-and-legs triangle
+    za::Vector<unsigned char> body;  // per vertex: on a torso-and-legs triangle
+    za::Vector<unsigned>      ahead; // vr_flat_bodyview_test: the torso-and-legs triangles ahead of the eye
 } mesh;
 
 // The floor under `p` (x, y): a trace down from `from` units over `top`.
@@ -618,6 +621,327 @@ void flatfeetTest_f()
     Con_Printf("flat_feet_test: started\n");
 }
 
+// ---- vr_flat_bodyview_test ----
+// crouchview (his note 2026-12-12: "Crouching and looking straight up sometimes results in the player's torso blocking
+// the camera view completely, seems related to the torso bobbing up and down"): how much of the drawn view his own
+// trunk covers. Each drawn frame, rays through the view as it was just drawn (r_refdef) against the body's torso-and-leg
+// triangles as posed for it (avatar::posedMesh, the eye views' skin: the neck and head collapsed): the share of the
+// view's rays that meet one, the share that meet its inside first (the eye stands in the trunk), and the view's middle.
+// Looking up, standing or crouched, still or walking over several steps each way, none may: the trunk is under and in
+// front of the eye, out of the view. The last case looks down at it: the rays do find the trunk where it is seen.
+
+constexpr int   bodyViewCols   = 21; // the view's rays, across and down
+constexpr int   bodyViewRows   = 13;
+constexpr int   bodyViewSettle = 60;   // frames before the samples: the crouch's ease (18), the bob's size, the gait's
+constexpr int   bodyViewFrames = 144;  // sampled: 2 s, half of it one way and half the other (4 steps and more each)
+constexpr float bodyViewNear   = 0.1f; // units ahead of the eye a triangle counts from (the flat view's near plane)
+// The body's triangles face out clockwise (rayTriangle's `back`: the side the view sees from outside the body).
+constexpr bool bodyViewBackIsInside = false;
+constexpr float bodyViewGap = 0.25f; // units the eye keeps from the trunk's skin at the least: past the near plane's corners (0.19 at fov 110)
+
+struct BodyViewCase
+{
+    const char* name;
+    bool        crouch;
+    float       pitch; // Quake's: negative looks up
+    int         move;  // 0 still, 1 back then forward, 2 right then left, 3 still, standing up and crouching in turn
+    bool        clear; // true: no trunk in the view; false: the trunk in it (the look down)
+};
+// clang-format off
+constexpr BodyViewCase bodyViewCases[] = {
+    {"crouched, still, 85 up",    true,  -85.f, 0, true},
+    {"crouched, walking, 85 up",  true,  -85.f, 1, true},
+    {"crouched, strafing, 85 up", true,  -85.f, 2, true},
+    {"crouched, walking, 90 up",  true,  -90.f, 1, true},
+    {"crouched, walking, 60 up",  true,  -60.f, 1, true},
+    {"crouched, walking, 30 up",  true,  -30.f, 1, true},
+    {"crouching in turn, 85 up",  true,  -85.f, 3, true},
+    {"standing, running, 85 up",  false, -85.f, 1, true},
+    {"standing, running, 90 up",  false, -90.f, 1, true},
+    {"crouched, walking, 70 down", true,  70.f,  1, false},
+};
+// clang-format on
+constexpr int bodyViewCaseCount = static_cast<int>(sizeof(bodyViewCases) / sizeof(bodyViewCases[0]));
+
+struct BodyViewTest
+{
+    int            kase{-1}; // -1: not running
+    int            frames{0};
+    bool           trace{false};    // each sampled frame printed
+    float          pitchUpWas{0.f}; // vr_flat_pitch_up before the test (the 90 cases open the look's window)
+    int            sampled{0};
+    int            covered{0};      // frames with any of the trunk in the view
+    int            centred{0};      // frames with the trunk over the view's middle
+    int            insideFrames{0}; // frames with the trunk's inside in the view
+    float          coverMost{0.f};  // the largest share of the view's rays on the trunk in a frame
+    float          insideMost{0.f}; // the largest share on its inside
+    float          gapLeast{1e9f};  // the eye's least distance to the trunk, units
+    testkit::Tally tally{};
+};
+BodyViewTest bodyView; // seat-shared: test harness, one at a time
+
+struct BodyViewRays
+{
+    float cover{0.f};  // the share of the view's rays that meet the trunk
+    float inside{0.f}; // the share that meet its inside first
+    float gap{1e9f};   // units from the eye to the nearest of the trunk's triangles
+    bool  centre{false};
+    bool  posed{false};
+};
+
+// Where the ray eye + dir * t meets the triangle a b c (t > least), and from which side: `back` true from behind its
+// counter-clockwise face.
+[[nodiscard]] bool rayTriangle(
+    const glm::vec3& eye,
+    const glm::vec3& dir,
+    const glm::vec3& a,
+    const glm::vec3& b,
+    const glm::vec3& c,
+    const float      least,
+    float&           t,
+    bool&            back)
+{
+    const glm::vec3 e1 = b - a, e2 = c - a;
+    const glm::vec3 p   = glm::cross(dir, e2);
+    const float     det = glm::dot(e1, p);
+    if (za::abs(det) < 1e-9f)
+    {
+        return false;
+    }
+    const float     inv = 1.f / det;
+    const glm::vec3 s   = eye - a;
+    const float     u   = glm::dot(s, p) * inv;
+    if (u < 0.f || u > 1.f)
+    {
+        return false;
+    }
+    const glm::vec3 q = glm::cross(s, e1);
+    const float     v = glm::dot(dir, q) * inv;
+    if (v < 0.f || u + v > 1.f)
+    {
+        return false;
+    }
+    t    = glm::dot(e2, q) * inv;
+    back = det < 0.f;
+    return t > least;
+}
+
+// The view as just drawn against the body as just posed for it.
+[[nodiscard]] BodyViewRays bodyViewRays()
+{
+    BodyViewRays out;
+    if (!avatar::posedMesh(mesh.verts, mesh.tris, mesh.parts))
+    {
+        return out;
+    }
+    out.posed = true;
+    const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+    glm::vec3       fwd{}, right{}, up{};
+    hands::angleVectors({r_refdef.viewangles[0], r_refdef.viewangles[1], r_refdef.viewangles[2]}, fwd, right, up);
+    constexpr float halfDeg = 3.14159265f / 360.f;
+    const float     tanX = za::tan(r_refdef.fov_x * halfDeg), tanY = za::tan(r_refdef.fov_y * halfDeg);
+    // The trunk's triangles with a corner ahead of the eye (the rest are behind the view), as indices into mesh.tris.
+    za::Vector<unsigned>& ahead = mesh.ahead;
+    ahead.clear();
+    for (size_t t = 0; t < mesh.parts.size(); t++)
+    {
+        if (mesh.parts[t] != 0)
+        {
+            continue;
+        }
+        out.gap = za::min(out.gap,
+                          glm::distance(eye,
+                                        geom::closestOnTriangle(eye,
+                                                                mesh.verts[mesh.tris[t * 3]],
+                                                                mesh.verts[mesh.tris[t * 3 + 1]],
+                                                                mesh.verts[mesh.tris[t * 3 + 2]])));
+        for (int c = 0; c < 3; c++)
+        {
+            if (glm::dot(mesh.verts[mesh.tris[t * 3 + c]] - eye, fwd) > bodyViewNear)
+            {
+                ahead.pushBack(static_cast<unsigned>(t));
+                break;
+            }
+        }
+    }
+    int hits = 0, insides = 0;
+    for (int row = 0; row < bodyViewRows; row++)
+    {
+        for (int col = 0; col < bodyViewCols; col++)
+        {
+            // (the cells' middles; an odd count each way: the middle cell's is the view's own middle)
+            const float     nx      = (2.f * (static_cast<float>(col) + 0.5f) / bodyViewCols) - 1.f;
+            const float     ny      = (2.f * (static_cast<float>(row) + 0.5f) / bodyViewRows) - 1.f;
+            const glm::vec3 dir     = fwd + right * (nx * tanX) + up * (ny * tanY); // (t is the depth along the view)
+            float           nearest = 1e9f;
+            bool            nearestBack = false;
+            for (const unsigned t : ahead)
+            {
+                float d    = 0.f;
+                bool  back = false;
+                if (rayTriangle(eye,
+                                dir,
+                                mesh.verts[mesh.tris[t * 3]],
+                                mesh.verts[mesh.tris[t * 3 + 1]],
+                                mesh.verts[mesh.tris[t * 3 + 2]],
+                                bodyViewNear,
+                                d,
+                                back) &&
+                    d < nearest)
+                {
+                    nearest     = d;
+                    nearestBack = back;
+                }
+            }
+            if (nearest < 1e8f)
+            {
+                hits++;
+                insides += nearestBack == bodyViewBackIsInside ? 1 : 0;
+                out.centre = out.centre || (row == bodyViewRows / 2 && col == bodyViewCols / 2);
+            }
+        }
+    }
+    constexpr float rays = static_cast<float>(bodyViewCols * bodyViewRows);
+    out.cover            = static_cast<float>(hits) / rays;
+    out.inside           = static_cast<float>(insides) / rays;
+    return out;
+}
+
+void bodyViewStart(const int k)
+{
+    bodyView.kase    = k;
+    bodyView.frames  = 0;
+    bodyView.sampled = bodyView.covered = bodyView.centred = bodyView.insideFrames = 0;
+    bodyView.coverMost = bodyView.insideMost = 0.f;
+    bodyView.gapLeast                        = 1e9f;
+    const BodyViewCase& c                    = bodyViewCases[k];
+    // (setpos turns noclip on, the noclip after it off: walking, the view's bob running)
+    Cbuf_AddText(va("-forward; -back; -moveright; -moveleft; setpos 0 300 25 %g 90 0; noclip; %sflatcrouch\n",
+                    static_cast<double>(c.pitch),
+                    c.crouch ? "+" : "-"));
+}
+
+void bodyViewEnd()
+{
+    Cbuf_AddText("-forward; -back; -moveright; -moveleft; -flatcrouch\n");
+    Cvar_SetValueQuick(&vr_flat_pitch_up, bodyView.pitchUpWas);
+    bodyView.kase = -1;
+    bodyView.tally.verdict("flat_bodyview_test");
+}
+
+void bodyViewJudge()
+{
+    const BodyViewCase& c = bodyViewCases[bodyView.kase];
+    // (short: the console wraps a long line)
+    const char* const what = va("%s: trunk in %d/%d frames (mid %d, inside %d), most %.1f%%, gap %.2f",
+                                c.name,
+                                bodyView.covered,
+                                bodyView.sampled,
+                                bodyView.centred,
+                                bodyView.insideFrames,
+                                static_cast<double>(bodyView.coverMost * 100.f),
+                                static_cast<double>(bodyView.gapLeast));
+    // (the look down: its rays find the trunk, in most frames -- a step's bob takes its edge out of the lowest row)
+    const bool ok = bodyView.sampled >= bodyViewFrames - 2 && bodyView.gapLeast >= bodyViewGap &&
+                    (c.clear ? bodyView.covered == 0 : bodyView.covered * 2 > bodyView.sampled);
+    if (bodyView.tally.check(ok, "flat_bodyview_test", what))
+    {
+        Con_Printf("flat_bodyview_test: PASS %s\n", what);
+    }
+}
+
+// The running test's step, each frame.
+void bodyViewFrame()
+{
+    if (!flatplay::active() || cls.state != ca_connected || cls.signon != SIGNONS)
+    {
+        bodyView.tally.check(false, "flat_bodyview_test", "in a flat-screen game");
+        bodyViewEnd();
+        return;
+    }
+    const BodyViewCase& c = bodyViewCases[bodyView.kase];
+    cl.viewangles[PITCH]  = c.pitch;
+    cl.viewangles[YAW]    = 90.f;
+    const int f           = bodyView.frames++;
+    // (back first: a wall stands ahead of the test's spot)
+    const char* const way[4][2] = {{"", ""}, {"+back", "-back; +forward"}, {"+moveright", "-moveright; +moveleft"}, {"", ""}};
+    if (f == 10 || f == bodyViewSettle + bodyViewFrames / 2)
+    {
+        Cbuf_AddText(va("%s\n", way[c.move][f == 10 ? 0 : 1]));
+    }
+    // (the crouch's ease is 18 frames: up and down three times over the samples, every share of it seen)
+    if (c.move == 3 && f >= bodyViewSettle && (f - bodyViewSettle) % 24 == 0)
+    {
+        Cbuf_AddText((f - bodyViewSettle) % 48 == 0 ? "-flatcrouch\n" : "+flatcrouch\n");
+    }
+    if (f >= bodyViewSettle + bodyViewFrames)
+    {
+        bodyViewJudge();
+        if (bodyView.kase + 1 < bodyViewCaseCount)
+        {
+            bodyViewStart(bodyView.kase + 1);
+        }
+        else
+        {
+            bodyViewEnd();
+        }
+    }
+}
+
+// A drawn frame of the running test: sampled past the case's settling.
+void bodyViewDrawn()
+{
+    if (bodyView.frames <= bodyViewSettle || bodyView.frames > bodyViewSettle + bodyViewFrames)
+    {
+        return;
+    }
+    const BodyViewRays r = bodyViewRays();
+    if (!r.posed)
+    {
+        return;
+    }
+    bodyView.sampled++;
+    bodyView.covered += r.cover > 0.f ? 1 : 0;
+    bodyView.centred += r.centre ? 1 : 0;
+    bodyView.insideFrames += r.inside > 0.f ? 1 : 0;
+    bodyView.coverMost  = za::max(bodyView.coverMost, r.cover);
+    bodyView.insideMost = za::max(bodyView.insideMost, r.inside);
+    bodyView.gapLeast   = za::min(bodyView.gapLeast, r.gap);
+    if (bodyView.trace)
+    {
+        // (the eye off the pose's head, the world's; and off the chest's bone, along its own up, side and forward)
+        const hands::State& st = hands::current();
+        const glm::vec3     eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        avatar::Skeleton    k;
+        const glm::vec3     chest = avatar::skeleton(k) ? (eye - k.chestFrame.pos) * k.chestFrame.rot : glm::vec3{0.f};
+        Con_Printf("flatbodyview: %d %d cover %.3f in %.3f gap %.2f head %.2f %.2f %.2f chest %.2f %.2f %.2f bob %.2f\n",
+                   bodyView.kase,
+                   bodyView.frames,
+                   static_cast<double>(r.cover),
+                   static_cast<double>(r.inside),
+                   static_cast<double>(r.gap),
+                   static_cast<double>(eye.x - st.head.x),
+                   static_cast<double>(eye.y - st.head.y),
+                   static_cast<double>(eye.z - st.head.z),
+                   static_cast<double>(chest.x),
+                   static_cast<double>(chest.y),
+                   static_cast<double>(chest.z),
+                   static_cast<double>(V_SeatView()->bob));
+    }
+}
+
+// vr_flat_bodyview_test [trace] (Misc/quakevr/flat_bodyview_test.sh; Debug > Tests): in a flat-screen game on
+// vrtesthall. Verdict "flat_bodyview_test: N passed, M failed".
+void bodyViewTest_f()
+{
+    bodyView            = BodyViewTest{};
+    bodyView.trace      = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "trace");
+    bodyView.pitchUpWas = vr_flat_pitch_up.value;
+    Cvar_SetValueQuick(&vr_flat_pitch_up, 90.f); // (the look's window open to straight up: the cases hold their own)
+    Con_Printf("flat_bodyview_test: started\n");
+    bodyViewStart(0);
+}
+
 } // namespace
 
 void seatDrawn(const int s)
@@ -625,6 +949,10 @@ void seatDrawn(const int s)
     if (test.step == Step::Cases && test.phase == 2 && s >= 0 && s < 2)
     {
         sample(s);
+    }
+    if (bodyView.kase >= 0 && s == 0)
+    {
+        bodyViewDrawn();
     }
 }
 
@@ -634,13 +962,18 @@ void testFrame()
     {
         testFrameOn();
     }
+    if (bodyView.kase >= 0)
+    {
+        bodyViewFrame();
+    }
 }
 
 void init()
 {
     Cmd_AddCommand("vr_feet_floor", feetFloor_f);
     Cmd_AddCommand("vr_flat_feet_test", flatfeetTest_f);
-    Cmd_AddCommand("vr_flat_eye_test", eyeTest_f); // (deskcam)
+    Cmd_AddCommand("vr_flat_eye_test", eyeTest_f);           // (deskcam)
+    Cmd_AddCommand("vr_flat_bodyview_test", bodyViewTest_f); // (crouchview)
 }
 
 } // namespace qvr::flatfeet

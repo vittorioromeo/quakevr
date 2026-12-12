@@ -5591,13 +5591,30 @@ glm::vec3 crouchNeck(const glm::vec3& levelFwd, float pitch)
     {
         return glm::vec3{0.f};
     }
-    // (avatarikfix) Forward fades with BOTH looking down AND looking up (looking straight up pivots the 1P eye back
-    // and down, so keeping shoulder_fwd or not lowering the shoulders puts the 1P camera inside the crouched torso).
-    const float pitched = za::clamp(za::abs(pitch) / lookMost, 0.f, 1.f);
-    const float up      = za::clamp(-pitch / lookMost, 0.f, 1.f);
-    return levelFwd *
-               (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - pitched) - 2.5f * up) -
-           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax) + 2.f * up};
+    // (Forward fades with a look down: under that look the neck would come into the view. A look up: lookUpCarry.)
+    const float down = za::clamp(pitch / lookMost, 0.f, 1.f);
+    return levelFwd * (za::clamp(vr_flat_crouch_shoulder_fwd.value, -poseTweakMax, poseTweakMax) * (1.f - down)) -
+           glm::vec3{0.f, 0.f, za::clamp(vr_flat_crouch_shoulder_down.value, -poseTweakMax, poseTweakMax)};
+}
+
+// crouchview (his note 2026-12-12: "Crouching and looking straight up sometimes results in the player's torso blocking
+// the camera view completely, seems related to the torso bobbing up and down"): a look up carries his eye back and down
+// off the level look's (neckPivotShift: the neck's turn and the chest's lean, 8.4 units back and 3.2 down at 85
+// degrees), a move made for an upright trunk. The crouched trunk is tipped 67 degrees forward over the hips, so that
+// eye stood in its upper back, 1.4 units under the skin, and the walk's bob (the view's alone: bodyRide) took it in and
+// out of the body's bounds, where a view entity's inside was drawn (VR_AliasNearEye). So a trunk tipped forward goes
+// with the eye, all the way from vr_flat_eye_pitched_body degrees of tip (the same number that keeps the eye off a
+// swimming or lying trunk, lookUpShare: there the eye stays; here it is the trunk that goes, so the gun and the hands
+// keep their place in the view through the crouch's ease): the eye over the shoulders as at a level look.
+// (avatarikfix moved the crouched shoulders 2.5 back and 2 down for it: 3.9 and 1.2 short.) vr_flat_bodyview_test.
+glm::vec3 lookUpCarry(const glm::vec3& lookAngles, float trunkTip)
+{
+    const float full = za::clamp(vr_flat_eye_pitched_body.value, 0.f, 90.f);
+    if (!active() || !bodyPose() || lookAngles.x >= 0.f || trunkTip <= 0.f)
+    {
+        return glm::vec3{0.f};
+    }
+    return neckPivotShift(lookAngles) * (full > 0.f ? za::min(trunkTip / full, 1.f) : 1.f);
 }
 
 bool onBody()

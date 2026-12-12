@@ -747,6 +747,9 @@ extern "C" int VR_ViewEntityGroup(const entity_t* e)
 // clamp) rather than cut away, which showed the world through a shouldered gun; 2 also both sides of it while the eye
 // is inside its bounds, so a gun pushed into the face blocks the view with its inside. In a headset and in flatscreen play.
 // `matrix` maps its vertices to the world (R_DrawAliasModel's, all of VR_AliasPreTransform's and VR_AliasPostTransform's in it).
+// crouchview: not your own body, never drawn from inside (the depth clamp only): wherever a pose let the eye into the
+// trunk, within the model's bounds, its inside filled the whole view (his note 2026-12-12: flat play, crouched and
+// looking straight up, on and off with the walk's bob). An eye in the trunk sees past it.
 extern "C" int VR_AliasNearEye(const entity_t* e, const float matrix[16], const void* aliashdr)
 {
     const int mode = static_cast<int>(vr_nearclip_held.value);
@@ -754,7 +757,7 @@ extern "C" int VR_AliasNearEye(const entity_t* e, const float matrix[16], const 
     {
         return 0;
     }
-    if (mode < 2)
+    if (mode < 2 || view::drawGroup(e) == VR_DRAW_BODY)
     {
         return 1;
     }
