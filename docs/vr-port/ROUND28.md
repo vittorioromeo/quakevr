@@ -6605,9 +6605,9 @@ The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); ea
   still keeps 256.
 - **10, the Quest's unused draw entries (prepared only).** The array holds 24 entries a brush slot and the merged draws
   read the first 8 at most: at 1024 slots 64 KB of 96 are never read. `<kit>/scratch/revtest_point10.patch` uploads up to
-  the highest vertex command of the merge. It builds and draws on the PC with `-nobindless` (the Quest's path), seen
-  from e1m1's start only. To do on the headset: frame and GPU times A,B,B,A on a carved map, both eyes and a portal view
-  compared; apply it only if the gain is outside the noise.
+  the highest vertex command of the merge. (Corrected by revquest: `-nobindless` on the PC
+  does not take the Quest's path, so this had not been drawn; `QVR_GLES_COMPAT=1` does.) Measured and applied since: see
+  revquest.
 - **11, the strike's peak speed sampled again and again (left alone).** 16 swordsmen on the player (vrtesthall, ThinLTO,
   399 frames, the PC busy with other builds): 7 samplings a frame on average, 16 at most, 0.43 us each: 3.1 us a frame,
   6.9 at most. A cache with its invalidation is not worth that.
@@ -6627,7 +6627,8 @@ The claims of REVIEW_NEXT_1212.md checked on the code as it was (340a0acba4); ea
     such walls over.
   - `worldrelight_test.sh` had the same short sweep (17 of 40, never checked). It now asserts the sweeps, and bores two
     more walls: 456 crater faces compared, 2 far darker than those beside them. 21/0.
-  - The archived Quest log (`review/questr29/results/xplat_quest_reference.txt`) is of the old script: capture it again.
+  - The archived Quest log (`review/questr29/results/xplat_quest_reference.txt`) was of the old script: captured again by
+    revquest.
 - **15, the checks that failed now and then.**
   - *The drill's aim at the floor* (3.13 against 3): the hole's second sphere was measured while the aim still eased onto
     the hole's bottom. How far it had come depends on the carve's time on the pool: 0.06 to 1.7 units as the spheres are
@@ -6753,3 +6754,47 @@ related textures shown together and changed as a family; an ImGui window like th
 - In the targeted batch (before that merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
   agrunt 71 failed (the known one).
 - Not this branch's: `vr_model_light_grid_test` fails "walls block it" on e1m5 and e2m1, on next too, same numbers.
+
+## revquest: the Quest's unused draw entries, measured and cut (branch agent/revquest, 2026-12-12)
+
+Point 10 of REVIEW_NEXT_1212.md. Merged brush draws (the Quest's path) uploaded their whole command array, with the
+reserve of 24 entries a brush slot; they now upload up to the highest command the merge used (`bmodel_cmd_top`,
+iw/r_world_arrays.c). Kept: the CPU gain is small but there in every launch, and the picture is the same.
+
+**Times.** Quest 3, 72 Hz, a release build with a temporary switch, fixed render scale, dynamic resolution off. 4 launches
+a scene, each 8 windows of 216 frames in the order A B B A A B B A; next -> patch, mean of the launches, and the gain's
+range over them. "Carved" is e1m1 after `vr_geomodx_test capfill 60` (some 1000 brushes, 2048 slots).
+
+| a frame | e1m1 | vrstart | carved |
+|---|---|---|---|
+| uploaded | 397.2 -> 1.7 KB | 394.9 -> 0.7 KB | 790.5 -> 66.1 KB |
+| the upload call | 45 -> 1.7 us | 34 -> 1.0 us | 62 -> 6.1 us |
+| world, CPU | 0.472 -> 0.422 ms (0.042 to 0.056) | 0.359 -> 0.318 (0.027 to 0.049) | 0.613 -> 0.543 (0.060 to 0.076) |
+| render, CPU | 3.09 -> 3.02 ms (0.04 to 0.09) | 5.24 -> 5.15 (-0.02 to 0.17) | 3.24 -> 3.13 (0.06 to 0.16) |
+| CPU busy | 6.30 -> 6.20 ms (0.03 to 0.14) | 8.63 -> 8.52 (-0.06 to 0.23) | 7.10 -> 6.94 (0.06 to 0.30) |
+| GPU | 8.45 -> 8.38 ms (-0.07 to 0.20) | 20.38 -> 20.31 (-0.01 to 0.18) | 12.03 -> 12.02 (-0.02 to 0.05) |
+
+- Windows of one arm in one launch differ by up to 0.02-0.05 ms (world), 0.15-0.24 (render), 0.35-0.48 (CPU busy) and
+  0.4-0.8 (GPU). The upload's own time is far outside that, and the world's is less in all 12 launches. Render and CPU
+  busy are less in 11 of 12, but by no more than that spread. The GPU and the frame rate show nothing.
+- e1m1 and the carved scene held 72 fps in both arms. vrstart ran at 47-49 in both: its GPU time is over the
+  13.9 ms budget at this fixed scale.
+
+**Pictures.** Both eyes at 1680 x 1760, the clock and the head held, the wrist gadget out of the way: e1m1's start, its
+door half open, vrstart, two carved walls, two views with a portal. 8 shots of each arm a view in an order without a
+period. Pixels whose values tell the arms apart: 0 to 4 of 2.96 million; random splits of the same 16 shots give up to
+20. The right eye of e1m1's start and of both carved walls is the same to the bit in all 16.
+
+- A first pass with 2 shots an arm, in the order A B A B, left 305 and 2124 pixels off by 1 or 2 in one portal view with
+  the patch, none with next in both arms. They were the floor lit by the wrist gadget's flickering screen: gone with the
+  gadget hidden and the longer series (0 pixels in that view).
+
+**Cross-platform hashes captured again** with the script as revtest left it: 14/0 on the Quest and on the PC, 11/0 between
+them, the four brush dumps equal to the bit (e1m1 290 pieces `9be8c1c8`, e1m6 15 `7d1588fe`, vrstart 86
+`7ed56163`). The relit light's hash
+differs between the machines, as before (reported only). In `review/questr29/results/xplat_*.txt`.
+
+**Seen on the way, not from this change:** `gles_render_test.sh` is 16/5 on this PC, the same 5 with next's code: four
+checks of a picture's mean under their limit of 8 (6.1-7.4), and a count of draws on the arrays' path.
+
+Scripts and tables: `review/revquest/` (`rq_instr.patch` is the measuring code, never committed as code).
