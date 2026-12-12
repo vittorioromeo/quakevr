@@ -2193,14 +2193,17 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
                 Mesh mesh;
                 appendBrushModel(cl.worldmodel, mesh, f.unitsPerMetre);
                 L.sim.buildScene(ZA_MOVE(mesh));
+                L.carved.prepare(cl.worldmodel); // (questr29b: the map's faces copied now, not in the first carve's frame)
             }
         }
         if (need)
         {
+            QVR_PROFILE("audio carved world");
             L.carved.frame(L.sim, cl.worldmodel, f.unitsPerMetre); // (geomodaudio: a carve's cells made again)
         }
         if (f.occlusion > 0.f || f.reverb > 0.f)
         {
+            QVR_PROFILE("audio brush models");
             const bench::Timed timed{bench::Brush};
             L.brushSeen = trackBrushEntities(L.sim, f.unitsPerMetre);
         }
@@ -2280,6 +2283,7 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
         ss.reverbStill = za::max(vr_snd_reverb_still.value, 0.f) / f.unitsPerMetre;
         ss.reverbStillTime = za::clamp(static_cast<double>(vr_snd_reverb_still_time.value), 0.05, 10.0);
         ss.second          = ss.reverb && (L.shadow.running || vr_timescale_wav.value != 0.f);
+        QVR_PROFILE("audio sim update");
         const bench::Timed timed{bench::SimUpdate};
         L.sim.update(coordinates(L.listener.pos, L.listener.fwd, L.listener.right, L.listener.up, f.unitsPerMetre),
                      L.sources.data(),

@@ -38,6 +38,11 @@ public:
     void frame(Simulation& sim, const qmodel_t* world, float unitsPerMetre);
     // A new map or units, or the scene dropped: the pending build waited for, everything forgotten.
     void reset(Simulation& sim);
+    // At a map's start, when its world can be carved (vr_geomod on): the map's faces copied for the cells' split
+    // (after reset). In the first carve's frame the copy was that frame's hitch (questr29b: vrstart's 147456
+    // triangles, 6 ms on a PC, 9-20 ms on a Quest 3 in every first rocket or grenade). Not called (carving turned on
+    // later, a saved game's boxes): the first carve's frame copies, as before.
+    void prepare(const qmodel_t* world);
     // The carved cells in the base's mesh (every change makes all of it again: more of the pool's time, a mesh less
     // for each ray to test). vr_geomodaudio_test's A/B: off in the game.
     bool oneMesh{false};
@@ -107,15 +112,18 @@ private:
     void                 cellBounds(int c, glm::dvec3& lo, glm::dvec3& hi) const;
     void                 cellRange(const glm::dvec3& lo, const glm::dvec3& hi, int (&a)[3], int (&b)[3]) const;
     void                 copyWorld(const qmodel_t* world);
+    void                 copyOnce(const qmodel_t* world);
+    void                 restart(Simulation& sim); // (reset, the map's copied faces kept)
 
     const qmodel_t* world{nullptr};
     float           upm{0.f};
     unsigned        epoch{0}; // the scene's (Simulation::epoch) the parts are for
     unsigned        geoVersion{0};
     za::U32         editSerial{0};
-    bool            started{false}; // the map's first carve seen (the world copied, the grid set)
+    bool            started{false};  // the map's first carve seen (the cells' state set, the split asked for)
+    const qmodel_t* copied{nullptr}; // the map whose faces and grid are below (prepare)
 
-    // The map's faces (Quake's units), copied at its first carve; cut into the cells by the first build.
+    // The map's faces (Quake's units), copied at its start (prepare); cut into the cells by the first build.
     za::Vector<glm::vec3>       facePoints;
     za::Vector<PiecePoly>       faces;
     za::Vector<za::Vector<Tri>> cellTris; // the map's triangles cut along the cells (a carved cell's)

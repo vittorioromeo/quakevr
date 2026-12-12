@@ -19,6 +19,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_polyclip.hpp"
+#include "vr_profile.hpp"
 
 namespace qvr::audio
 {
@@ -385,14 +386,39 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
 
 void CarvedWorld::reset(Simulation& sim)
 {
+    restart(sim);
+    copied = nullptr;
+    facePoints.clear();
+    faces.clear();
+}
+
+void CarvedWorld::prepare(const qmodel_t* model)
+{
+    if (geomod::enabled())
+    {
+        copyOnce(model);
+    }
+}
+
+void CarvedWorld::copyOnce(const qmodel_t* model)
+{
+    if (!model || model->type != mod_brush || copied == model)
+    {
+        return;
+    }
+    QVR_PROFILE("audio carve world copy");
+    copyWorld(model); // (no build reads the faces now: reset waited for it, and none starts before a carve)
+    copied = model;
+}
+
+void CarvedWorld::restart(Simulation& sim)
+{
     sim.waitParts();
     world      = nullptr;
     upm        = 0.f;
     geoVersion = 0;
     editSerial = 0;
     started    = false;
-    facePoints.clear();
-    faces.clear();
     cellTris.clear();
     cellMade.clear();
     wholeTris.clear();
@@ -412,7 +438,8 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     }
     if (model != world || unitsPerMetre != upm || sim.epoch() != epoch)
     {
-        reset(sim); // (another map, units, or scene: the map's own world in it again)
+        restart(sim); // (another map, units, or scene: the map's own world in it again; a new map's reset, the
+                      // listener's, has dropped the last one's faces)
         world = model;
         upm   = unitsPerMetre;
         epoch = sim.epoch();
@@ -436,7 +463,7 @@ void CarvedWorld::frame(Simulation& sim, const qmodel_t* model, float unitsPerMe
     if (!started)
     {
         started = true;
-        copyWorld(model);
+        copyOnce(model); // (copied at the map's start when carving was on then: nothing)
         const za::SizeT n = static_cast<za::SizeT>(dims[0] * dims[1] * dims[2]);
         detached.assign(n, za::U8{0});
         pieceHash.assign(n, za::U64{0});
