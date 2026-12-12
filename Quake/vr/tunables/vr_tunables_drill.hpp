@@ -49,11 +49,15 @@ inline constexpr Tunable vr_drill_shake_flat_deg{"vr_drill_shake_flat_deg", "0.3
 inline constexpr Tunable vr_drill_haptic{"vr_drill_haptic", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_drill_haptic_bar{"vr_drill_haptic_bar", "0.85", tunableValue("0.85")};
 inline constexpr Tunable vr_drill_haptic_hz{"vr_drill_haptic_hz", "110", tunableValue("110")};
-inline constexpr Tunable vr_drill_heat_time{"vr_drill_heat_time", "5", tunableValue("5")};
+inline constexpr Tunable vr_drill_heat_time{"vr_drill_heat_time", "2", tunableValue("2")};
 inline constexpr Tunable vr_drill_heat_metal{"vr_drill_heat_metal", "2.5", tunableValue("2.5")};
 inline constexpr Tunable vr_drill_heat_soft{"vr_drill_heat_soft", "0.5", tunableValue("0.5")};
+inline constexpr Tunable vr_drill_flat_penetrate{"vr_drill_flat_penetrate", "0.8", tunableValue("0.8")};
+inline constexpr Tunable vr_drill_flat_turn{"vr_drill_flat_turn", "20", tunableValue("20")};
+inline constexpr Tunable vr_drill_flat_push{"vr_drill_flat_push", "14", tunableValue("14")};
+inline constexpr Tunable vr_drill_flat_back{"vr_drill_flat_back", "16", tunableValue("16")};
 #else
-extern Tunable tunables[3711]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3715]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_drill_damage = tunables[3629];
 inline constexpr Tunable& vr_drill_push = tunables[3630];
 inline constexpr Tunable& vr_drill_bind_health = tunables[3631];
@@ -97,6 +101,10 @@ inline constexpr Tunable& vr_drill_haptic_hz = tunables[3668];
 inline constexpr Tunable& vr_drill_heat_time = tunables[3669];
 inline constexpr Tunable& vr_drill_heat_metal = tunables[3670];
 inline constexpr Tunable& vr_drill_heat_soft = tunables[3671];
+inline constexpr Tunable& vr_drill_flat_penetrate = tunables[3672];
+inline constexpr Tunable& vr_drill_flat_turn = tunables[3673];
+inline constexpr Tunable& vr_drill_flat_push = tunables[3674];
+inline constexpr Tunable& vr_drill_flat_back = tunables[3675];
 #endif
 
 } // namespace qvr
