@@ -4,9 +4,10 @@
 // point 1), their only swing: a wind-up into a chamber on the swing's side, a hold there, a strike whose blade tip is
 // capped in speed, a natural guard per weapon class, a sideways stance near its enemy, and its feet planted from the
 // wind-up to the end of the strike (one short step in while it winds up). Each phase's length times its global
-// multiplier (vr_agrunt_tell_mul_*: Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Both the engine's pose
-// (vr_builtins_agpose.inc) and the game's (vr_armedgrunt_pose.cpp, its fallback and the act's timing) call these, so
-// they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
+// multiplier (vr_agrunt_tell_mul_*: Wind-Up, Wind-Up Hold, Strike, Follow-Through, Recovery). Their unarmed attacks
+// (the punches, the shove) have their own phase multipliers here too (vr_unarmed_tell_mul_*, "meleeunarmed"). Both the
+// engine's pose (vr_builtins_agpose.inc) and the game's (vr_armedgrunt_pose.cpp, its fallback and the act's timing)
+// call these, so they stay one. Local frames: x forward, y left, z up (units, the humanoid's own).
 
 #include <glm/vec3.hpp>
 #include "Zancle/String/String.hpp"
@@ -112,6 +113,38 @@ void swingTimes(int wc, float kind, float& tw, float& ts, float& tr);
 // strikeTime.
 [[nodiscard]] float strikeFrac(float x);
 [[nodiscard]] float strikeTime(float progress);
+
+// ---- The unarmed attacks (ROUND28 "meleeunarmed"): a humanoid's punches (its fists) and its shove ----
+// Their phases' global multipliers (vr_unarmed_tell_mul_*, clamped as the swing's; 1 each: the attacks as tuned).
+// Neither has a hold before its strike, so there is no hold multiplier.
+enum UnarmedPhase : int
+{
+    UnarmedWindup,  // a punch's fist drawn back; the shove's arms drawn in
+    UnarmedStrike,  // a punch's strike to the blow; the shove's push (it lands at the push's end)
+    UnarmedFollow,  // a punch's blow to the strike's end; the shove's arms held out after the push
+    UnarmedRecover, // the way back to the guard (a punch), to the stance (the shove)
+    NumUnarmedMuls
+};
+[[nodiscard]] float unarmedMul(int phase);
+
+// A punch's blow: at this share of its strike's time before the multipliers, and its progress there (VR_AGP_Fists'
+// u >= 0.8; the Pose Keys' blow at place 1.8).
+inline constexpr float punchBlow = 0.8f;
+
+// A punch's times (VR_AGP_Times: `tw`, `ts`, `tr` come in as the punch's own), each phase by its multiplier: the
+// strike's part before the blow by Strike, after it by Follow-Through.
+void punchTimes(float& tw, float& ts, float& tr);
+// The shove's (its wind, its push, the hold after it `th`, its way back), each by its multiplier.
+void shoveTimes(float& tw, float& ts, float& th, float& tr);
+
+// A punch's strike, as strikeFrac and strikeTime are a swing's: its progress at share `x` of its time, and the
+// inverse (equal multipliers: the identity).
+[[nodiscard]] float punchFrac(float x);
+[[nodiscard]] float punchTime(float progress);
+
+// A puncher's step in each tenth of a second (VR_AGP_Frame) times this, `striking` or winding up: as far in all
+// whatever its phases' lengths.
+[[nodiscard]] float punchStride(bool striking);
 
 // The chamber (the wind-up key drawn further back from the strike's control point `c`), and its inverse: the wind-up
 // key whose chamber is `held`.

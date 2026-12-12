@@ -12,6 +12,7 @@
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
+#include "tunables/vr_tunables_misc_u.hpp"
 #include "vr_tunables_api.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -187,11 +188,38 @@ constexpr float blowShareValue = smoothInverse(blowEased);
                : least;
 }
 
-// The blow's share of the scaled strike's time
-[[nodiscard]] float blowTimeShare()
+// A strike whose blow lands at share `h` of its time before the multipliers, its part before the blow times `before`
+// and after it times `after`: the blow's share of the scaled time, the strike's length's scale, its progress (along
+// the unscaled strike) at share `x` of the scaled time, and the inverse. Equal multipliers: the identity, bit for bit.
+[[nodiscard]] float splitBlowShare(float h, float before, float after)
 {
-    const float a = blowShareValue * mul(PhaseStrike), b = (1.f - blowShareValue) * mul(PhaseFollow);
+    const float a = h * before, b = (1.f - h) * after;
     return a / (a + b);
+}
+
+[[nodiscard]] float splitScale(float h, float before, float after)
+{
+    return before == after ? before : h * before + (1.f - h) * after;
+}
+
+[[nodiscard]] float splitFrac(float x, float h, float before, float after)
+{
+    if (before == after)
+    {
+        return x;
+    }
+    const float a = splitBlowShare(h, before, after);
+    return x < a ? x * (h / a) : h + (x - a) * ((1.f - h) / (1.f - a));
+}
+
+[[nodiscard]] float splitTime(float progress, float h, float before, float after)
+{
+    if (before == after)
+    {
+        return progress;
+    }
+    const float a = splitBlowShare(h, before, after);
+    return progress < h ? progress * (a / h) : a + (progress - h) * ((1.f - a) / (1.f - h));
 }
 
 } // namespace
@@ -499,11 +527,9 @@ int weaponClass(bool heavy, float wid, float swordKind)
 
 void swingTimes(int wc, float kind, float& tw, float& ts, float& tr)
 {
-    tw               = (windup(wc) + hold(wc)) * skillScale();
-    const float base = strikeBase(wc, kind);
-    const float ms = mul(PhaseStrike), mf = mul(PhaseFollow);
+    tw = (windup(wc) + hold(wc)) * skillScale();
     // (equal multipliers: the strike scaled as one, exactly; else its two parts each by its own)
-    ts = ms == mf ? base * ms : base * (blowShareValue * ms + (1.f - blowShareValue) * mf);
+    ts = strikeBase(wc, kind) * splitScale(blowShareValue, mul(PhaseStrike), mul(PhaseFollow));
     tr = tr * mul(PhaseRecover);
 }
 
@@ -515,22 +541,52 @@ float windFrac(float s, float tw, int wc)
 
 float strikeFrac(float x)
 {
-    if (mul(PhaseStrike) == mul(PhaseFollow))
-    {
-        return x;
-    }
-    const float a = blowTimeShare(), h = blowShareValue;
-    return x < a ? x * (h / a) : h + (x - a) * ((1.f - h) / (1.f - a));
+    return splitFrac(x, blowShareValue, mul(PhaseStrike), mul(PhaseFollow));
 }
 
 float strikeTime(float progress)
 {
-    if (mul(PhaseStrike) == mul(PhaseFollow))
-    {
-        return progress;
-    }
-    const float a = blowTimeShare(), h = blowShareValue;
-    return progress < h ? progress * (a / h) : a + (progress - h) * ((1.f - a) / (1.f - h));
+    return splitTime(progress, blowShareValue, mul(PhaseStrike), mul(PhaseFollow));
+}
+
+float unarmedMul(int phase)
+{
+    const Tunable* t[NumUnarmedMuls] = {&vr_unarmed_tell_mul_windup,
+                                        &vr_unarmed_tell_mul_strike,
+                                        &vr_unarmed_tell_mul_follow,
+                                        &vr_unarmed_tell_mul_recover};
+    return za::clamp(t[za::clamp(phase, 0, NumUnarmedMuls - 1)]->value, mulLeast, mulMost);
+}
+
+void punchTimes(float& tw, float& ts, float& tr)
+{
+    tw = tw * unarmedMul(UnarmedWindup);
+    ts = ts * splitScale(punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow));
+    tr = tr * unarmedMul(UnarmedRecover);
+}
+
+void shoveTimes(float& tw, float& ts, float& th, float& tr)
+{
+    tw = tw * unarmedMul(UnarmedWindup);
+    ts = ts * unarmedMul(UnarmedStrike);
+    th = th * unarmedMul(UnarmedFollow);
+    tr = tr * unarmedMul(UnarmedRecover);
+}
+
+float punchFrac(float x)
+{
+    return splitFrac(x, punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow));
+}
+
+float punchTime(float progress)
+{
+    return splitTime(progress, punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow));
+}
+
+float punchStride(bool striking)
+{
+    return 1.f / (striking ? splitScale(punchBlow, unarmedMul(UnarmedStrike), unarmedMul(UnarmedFollow))
+                           : unarmedMul(UnarmedWindup));
 }
 
 glm::vec3 chamberOf(int wc, const glm::vec3& w, const glm::vec3& c)
@@ -639,9 +695,136 @@ struct Lengths
     return {{motion, tw - motion, blow, ts - blow, tr}};
 }
 
+// The unarmed attacks' four phases as the pose sees them (a cross's and the shove's own times in): the wind-up, the
+// strike to the blow (a punch's where its progress reaches punchBlow; the shove's whole push), what follows the blow
+// (a punch's strike's rest; the shove's arms held out), the recovery.
+struct UnarmedLengths
+{
+    float l[NumUnarmedMuls];
+};
+[[nodiscard]] UnarmedLengths punchLengths()
+{
+    float tw = 0.12f, ts = 0.11f, tr = 0.24f;
+    punchTimes(tw, ts, tr);
+    float lo = 0.f, hi = 1.f;
+    for (int i = 0; i < 40; i++)
+    {
+        const float m                        = (lo + hi) * 0.5f;
+        (punchFrac(m) < punchBlow ? lo : hi) = m;
+    }
+    return {{tw, hi * ts, ts - hi * ts, tr}};
+}
+[[nodiscard]] UnarmedLengths shoveLengths()
+{
+    float tw = 0.18f, ts = 0.12f, th = 0.1f, tr = 0.16f;
+    shoveTimes(tw, ts, th, tr);
+    return {{tw, ts, th, tr}};
+}
+
+// vr_meleetell_selftest's unarmed part (meleeunarmed): the multipliers at 1 leave a punch's and the shove's times and
+// progress exactly; each at 0.5 and 2 makes its own phase alone that much longer (2: twice as long); a punch's blow
+// lands where its strike's multiplier puts it; its step in as far in all; clamped to 0.25..4.
+void unarmedSelftest(Check& ck)
+{
+    const Tunable* muls[NumUnarmedMuls] = {&vr_unarmed_tell_mul_windup,
+                                           &vr_unarmed_tell_mul_strike,
+                                           &vr_unarmed_tell_mul_follow,
+                                           &vr_unarmed_tell_mul_recover};
+    float          was[NumUnarmedMuls];
+    for (int p = 0; p < NumUnarmedMuls; p++)
+    {
+        was[p] = muls[p]->value;
+        setTun(*muls[p], 1.f);
+    }
+    constexpr const char* names[NumUnarmedMuls] = {"wind-up", "strike", "follow-through", "recovery"};
+    {
+        float tw = 0.12f, ts = 0.11f, tr = 0.24f, sw = 0.18f, ss = 0.12f, sh = 0.1f, sr = 0.16f;
+        punchTimes(tw, ts, tr);
+        shoveTimes(sw, ss, sh, sr);
+        bool exact = tw == 0.12f && ts == 0.11f && tr == 0.24f && sw == 0.18f && ss == 0.12f && sh == 0.1f &&
+                     sr == 0.16f && punchStride(false) == 1.f && punchStride(true) == 1.f;
+        for (float x = 0.f; x <= 1.f; x += 0.0137f)
+        {
+            exact = exact && punchFrac(x) == x && punchTime(x) == x;
+        }
+        ck(exact, "unarmed x1: a punch's and the shove's times, progress and step in exactly as tuned");
+    }
+    const UnarmedLengths punchBase = punchLengths(), shoveBase = shoveLengths();
+    for (int p = 0; p < NumUnarmedMuls; p++)
+    {
+        for (const float m : {0.5f, 2.f})
+        {
+            setTun(*muls[p], m);
+            const UnarmedLengths punchGot = punchLengths(), shoveGot = shoveLengths();
+            setTun(*muls[p], 1.f);
+            bool ok = true;
+            for (int q = 0; q < NumUnarmedMuls; q++)
+            {
+                ok = ok && near(punchGot.l[q], punchBase.l[q] * (q == p ? m : 1.f), 2e-4f) &&
+                     near(shoveGot.l[q], shoveBase.l[q] * (q == p ? m : 1.f), 2e-4f);
+            }
+            ck(ok,
+               va("unarmed x%.1f %s: only its phase scaled (a punch's %.3f -> %.3f s, the shove's %.3f -> %.3f s)",
+                  m,
+                  names[p],
+                  punchBase.l[p],
+                  punchGot.l[p],
+                  shoveBase.l[p],
+                  shoveGot.l[p]));
+        }
+    }
+    {
+        setTun(vr_unarmed_tell_mul_windup, 2.f);
+        setTun(vr_unarmed_tell_mul_strike, 2.f);
+        setTun(vr_unarmed_tell_mul_follow, 0.5f);
+        float tw = 0.12f, ts = 0.11f, tr = 0.24f;
+        punchTimes(tw, ts, tr);
+        const float blowAt = tw + punchTime(punchBlow) * ts;
+        ck(near(blowAt, 2.f * (0.12f + punchBlow * 0.11f), 1e-4f) &&
+               near(tw + ts + tr - blowAt, 0.5f * 0.2f * 0.11f + 0.24f, 1e-4f),
+           va("wind-up x2, strike x2, follow-through x0.5: a cross's blow at %.3f s (%.3f unscaled), twice as late",
+              blowAt,
+              0.12f + punchBlow * 0.11f));
+        ck(punchFrac((blowAt - tw) / ts + 1e-4f) >= punchBlow && punchFrac((blowAt - tw) / ts - 1e-4f) < punchBlow,
+           "the punch's pose's blow there");
+        bool inv = true;
+        for (float x = 0.f; x <= 1.f; x += 0.05f)
+        {
+            inv = inv && za::fabs(punchFrac(punchTime(x)) - x) < 1e-5f;
+        }
+        ck(inv && punchFrac(0.f) == 0.f && za::fabs(punchFrac(1.f) - 1.f) < 1e-5f, "punchTime is punchFrac's inverse");
+        ck(near(punchStride(false), 0.5f) && near(punchStride(true) * (ts / 0.11f), 1.f),
+           "its step in a tenth of a second shorter as its phases are longer: as far in all");
+        setTun(vr_unarmed_tell_mul_strike, 10.f);
+        setTun(vr_unarmed_tell_mul_follow, 0.01f);
+        ck(unarmedMul(UnarmedStrike) == mulMost && unarmedMul(UnarmedFollow) == mulLeast, "unarmed: clamped to 0.25..4");
+    }
+    // (the armed swing's multipliers and the unarmed ones each their own)
+    {
+        for (int p = 0; p < NumUnarmedMuls; p++)
+        {
+            setTun(*muls[p], 2.f);
+        }
+        float tw = 0.f, ts = 0.f, tr = 0.3f;
+        swingTimes(0, 0.f, tw, ts, tr);
+        const float armed = tw + ts + tr;
+        for (int p = 0; p < NumUnarmedMuls; p++)
+        {
+            setTun(*muls[p], 1.f);
+        }
+        tr = 0.3f;
+        swingTimes(0, 0.f, tw, ts, tr);
+        ck(armed == tw + ts + tr, "the unarmed multipliers leave an armed swing alone");
+    }
+    for (int p = 0; p < NumUnarmedMuls; p++)
+    {
+        setTun(*muls[p], was[p]);
+    }
+}
+
 // vr_meleetell_selftest: the times, the phase multipliers (1: the tuned swing exactly; each at 0.5 and 2 its own phase
 // alone that much longer, the blow moved with it, clamped to 0.25..4), the hold, the chamber, the guards, the stance,
-// the step and the difficulty as tuned.
+// the step and the difficulty as tuned; then the unarmed attacks' (unarmedSelftest).
 void selftest_f()
 {
     Check          ck;
@@ -804,6 +987,7 @@ void selftest_f()
     {
         setTun(*muls[p], wasMul[p]);
     }
+    unarmedSelftest(ck);
     ck.t.verdict("meleetell_selftest");
 }
 
