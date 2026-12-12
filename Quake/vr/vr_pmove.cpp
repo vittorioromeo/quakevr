@@ -1367,7 +1367,8 @@ bool hangMantle(Body& b, Hang& h, const float (*rel)[3], float headZ, float dt, 
         // (The head's height over the top: under it, he can lean up and down over the ledge without mantling.)
         const float pulledDown = g.relAtGrabZ - rel[k][2];
         const float headAbove  = headZ + now.z - g.top;
-        if (pulledDown < (g.support ? mantlePullPush : mantlePull) || headAbove < h.mantleHeight - mantleFlushEase)
+        if (pulledDown < (g.support && b.waterLevel >= 1 ? mantlePullPush : mantlePull) ||
+            headAbove < h.mantleHeight - mantleFlushEase)
         {
             continue;
         }

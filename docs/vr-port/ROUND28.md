@@ -6873,9 +6873,10 @@ After the coordinator's list on 053c2d8d52. The first pass is the section "vrman
   Multiplayer (`mp_test.py predictclimb --part poolsweep`, B 150 ms behind each way): the 20 grips out, where his own
   view has him; the push out of 4 pools (the 32 edge is not judged there: one hand's push lifts him 14.6 units, the
   head 2.4 over the top, no mantle unless the take catches him high in his bob).
-- **A push's hold mantles after 3 units of push** (`pmove::mantlePullPush`; a grip's 8 stay): a swimmer at a low bank
-  has its top at his waist, the hand pushed down on it has little way left (as a remote client 5 to 7.6 units after
-  the take: he hung there, 3 pools of 5).
+- **In water a push's hold mantles after 3 units of push** (`pmove::mantlePullPush`, the feet in water; a grip's 8
+  and a push's on land stay): a swimmer at a low bank has its top at his waist, the hand pushed down on it has little
+  way left (as a remote client 5 to 7.6 units after the take: he hung there, 3 pools of 5; now 4 of 4 judged). On
+  land it stayed 8: at 3 a 0.3 m push on the chest-high block mantled him at once.
 - **Strokes** (`Misc/quakevr/climb/vrmantle_strokes.py`, pool 1, both hands palm down 0.7 m, the body sinking at
   42 units/s, no jump key): slow 0.8 m/s nothing, medium 1.5 m/s 19 units/s a hand (he stops sinking), fast 2.5 m/s
   115 a hand: -42 -> +71 in the stroke, +86 at its peak, 16 to 17 units of rise. The same numbers on origin/next and
@@ -6910,3 +6911,10 @@ After the coordinator's list on 053c2d8d52. The first pass is the section "vrman
 - **Multiplayer's water part** runs on map vrmantle (pool 1 in the full run): the old `--part waterclimb` put B at
   the start map's pool, which is not in the map the harness's games find as "start": he fell out of the world (the
   2026-12-10 runs in this tree too).
+- **Not this branch's, the same on clean origin/next 44ecc10c81:** `predictclimb`'s "B's body rose hanging ... 8
+  units at least" (6.88 there, 6.96 to 6.99 here: the hands take hold 2.4 over the hold, the 0.25 m pull lifts 7);
+  `climbhands_test` case 3 on vrropes ("smoothly: at most 5.50 units a frame (4.0)"); `flatswim_test` "lookup old
+  eye ... the measure sees the old fault".
+- **Older suites after the changes** (the default hold grip mode): vrmantle_test 36/0, climbmomentum 8/0,
+  flush_mantle 2/0, prop_climb 16 PASS, rope_climb 37/0 (six runs), slopes 8 PASS, ghost_climb 4/0, geomodledge 5/0,
+  swimpouch 3/0, worldui_panels 33/0, mp_climb 14/0.

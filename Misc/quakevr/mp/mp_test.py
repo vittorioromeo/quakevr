@@ -9687,7 +9687,7 @@ PUSHGRIP_SPOT = (48.0, -18.0, 24.0)  # map vrmantle: before its 48 block's south
 
 
 def pushgrip_play(gap, dur=0.25, back=False):
-    """An empty main hand, palm down, pushed down on the 48 block's top by 0.3 m at 1 m/s (a push's hold: the body
+    """An empty main hand, palm down, pushed down on the 48 block's top by 0.26 m (under a mantle's 8 units after the take) at 1 m/s (a push's hold: the body
     rises with it), held; at 1.8 s the hand closes on it (the grip pressed: a hold as any from now), `gap` seconds later
     it is lifted 0.5 m in `dur` s, 0.2 m over the top (over where a push's hold lets go), and held there; the grip let
     go 3 s after the lift. `back`: the walking stick held back from the lift on (a hold kept: he stays; a hold let go,
@@ -9695,8 +9695,8 @@ def pushgrip_play(gap, dur=0.25, back=False):
     hand = "main 0.15 %.3f -0.9 0 0 90"
     lift = 1.8 + gap
     return ["0.000 head 0 1.646 0", "0.000 off -0.30 1.0 -0.1 0 0 0", "0.000 main 0.15 1.2 -0.3 0 0 90",
-            "0.600 " + hand % 1.55, "1.000 " + hand % 1.55, "1.300 " + hand % 1.25, "%.3f " % lift + hand % 1.25,
-            "%.3f " % (lift + dur) + hand % 1.75, "%.3f " % (lift + 6.0) + hand % 1.75, "1.800 cmd +grabmain",
+            "0.600 " + hand % 1.55, "1.000 " + hand % 1.55, "1.300 " + hand % 1.29, "%.3f " % lift + hand % 1.29,
+            "%.3f " % (lift + dur) + hand % 1.79, "%.3f " % (lift + 6.0) + hand % 1.79, "1.800 cmd +grabmain",
             "%.3f cmd -grabmain" % (lift + 3.0)] + (["%.3f cmd vr_mock_stick off 0 -1" % lift] if back else [])
 
 

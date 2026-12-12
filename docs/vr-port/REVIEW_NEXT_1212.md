@@ -45,6 +45,11 @@ loopback processes. Quest comparisons used saved captures. No fresh headset, HDR
 7. **Predicted climbing may release early.** `vr_climb.cpp:3199` changes a push to a grip on hand
    closure. `vr_pmove.cpp:1673` checks height before replay. Test closing and lifting under latency.
    Share the transition if the server corrects the predicted pose.
+   *Verdict (vrmantle): TRUE, fixed.* Only an empty hand's push (Only With Weapons off), closed and then lifted over
+   the push's let-go height inside the round trip: the replay let go. With the body back on the floor that moved
+   nothing (corrections 0.000 to 0.033 units); with the stick held back his view walked off and snapped back, 13.617
+   units (`mp_test.py predictclimb --part pushgrip`, 150 ms each way). The flip is in each move now
+   (`pmove::HangGrip::closes`): 0.000, 18/0.
 8. **Rig Studio loses pose data for high entity numbers.** `vr_meleetell.cpp:72,249–263` rejects
    indices 256 and above. Record the selected subject directly and test a crowded map.
    *Verdict (revtest): TRUE, fixed: the studio's subject is watched by itself, whatever its number.*
