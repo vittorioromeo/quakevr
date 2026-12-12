@@ -1583,9 +1583,13 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
     return true;
 }
 
-int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed)
+// s: a limb grab let go of this soon after a hold slipped off it is that slip's (the same server frame's, or the next's)
+constexpr double slipRecent = 0.1;
+
+int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed)
 {
     speed             = 0.f;
+    p.slipped         = false;
     RagdollBodies* rp = limbGrabbed(ent);
     if (!rp)
     {
@@ -1615,6 +1619,23 @@ int ragdollLimbRelease(edict_t* ent, const LimbRelease& p, float& speed)
         a.pin.force = a.stagger.pinFree;
     }
     a.stagger.pinFree = -1.f;
+    if (r.slipAt >= 0.0 && qcvm->time - r.slipAt <= slipRecent)
+    {
+        // (Slipped out of the hands: it catches itself and fights on, unless it leans too far to: over along its lean,
+        // its own motion's if it has one.)
+        p.slipped = true;
+        p.lean    = a.stagger.lean;
+        const float limit = za::clamp(vr_ragdoll_active_stagger_lean.value, 5.f, 80.f) * za::clamp(p.slipLean, 0.1f, 1.f);
+        p.leanMost = limit;
+        if (a.stagger.lean <= limit)
+        {
+            a.stagger.recoverAt = static_cast<float>(qcvm->time - a.begun) + za::max(p.quick, 0.f);
+            return 1;
+        }
+        const glm::vec3 along = speed > 0.2f ? vel / speed : a.stagger.dir;
+        startFall(ent, r, glm::length(along) > 1e-3f ? along : glm::vec3{1.f, 0.f, 0.f}, 0u, 0.f, false);
+        return 3;
+    }
     if (speed < za::max(p.weak, 0.f))
     {
         // (Let go gently: back into its animation in a moment, however it stands: its stagger's hand-back blends it.)

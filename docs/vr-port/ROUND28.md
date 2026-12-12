@@ -7295,6 +7295,37 @@ lying still, unattended launches in the order ABBA ABBA: four a side. Tables, pi
   geomodledge 5/0, selfchecks 109/0, mp_geomod 40/0, mp_geomodjoin 21/0. No PC test makes the race happen on purpose: the
   Quest launches are the proof.
 
+## foelimbs: a held enemy slips out of a hand that is off the limb (branch agent/foelimbs, 2026-12-13)
+
+His notes vrtesthall_2026-12-12_23-43-01, _23-45-06, _23-45-53 ("metres away, my hand is still applying force to the
+grunt"). Parts s1-s4 of brief_foelimbs.md; each part's state is in its paragraph.
+
+**s1, a hold that slips (done).** Proven: a hand's hold on an enemy's ragdoll (`ragdollHoldSoft`: a limb grab, a
+thrown, lifted or leg-dragged one, its body) let go only with the limb 72 units (2.74 m) from the hand for half a
+second (`softStuck`). raggrab_test `slip` with the old distances (RAGGRAB_SLIP_OLD=1): a knight held by the belly, the
+stick held back: the hand still held it 287 cm off. Now each hand's hold slips by the gap between the drawn hand (the
+QC's hand position) and the point of the limb it holds (vr_box3d_ragparts.cpp syncRagdollGrabs, a grab that `slips`):
+past `vr_foegrab_slip` (30 cm) for `vr_foegrab_slip_time` (0.3 s), or at once past `vr_foegrab_slip_far` (80 cm).
+Cvars, server rules; rows: VR Settings > Gameplay > Holding Enemies > "Held Body Slips Beyond", "Slips At Once Beyond",
+"Slip Grace". Every Carry state's holds are soft holds, so all slip alike; a worn backpack's hold does not (pulled, its
+wearer is lifted). Two hands: each on its own; the carry ends when the last is off.
+- **Measured gaps** (the same test): a sharp yank of 0.5 m out and back in 0.2 s on a knight's belly: 5 cm (its body
+  leans after the hand); a grunt pulled over by a leg and dragged at a run with the stick: 37 cm for a moment as he
+  starts (under the grace), then 4-15 cm: it stays held (`drag`: 226 units). At the stick's speed the gap passes from
+  30 to 80 cm in under 0.1 s, so walking away from one that resists slips "at once": the grace matters for arm motion.
+- **Slipped off, standing** (his answer D; box3d `ragdollLimbRelease`, `RagdollBodies::slipAt`): it catches itself
+  (`vr_foegrab_raggrab_quick` s on, back in its animation, fighting on) whatever its speed, unless it leans past
+  `vr_foegrab_slip_lean` (tunable, 0.6) of a stagger's lean limit times 0.4 + its group's Balance (at most all; a
+  grunt 18 degrees, a knight 22): then it goes over along its motion (a full knockdown). Down already: nothing changes
+  but the hold. The log: "ragdoll: N part P slips out of hand H: X cm off it", "foegrab: limb grab slipped: ... leaning
+  L degrees (it catches itself under M)", "limb grab over (slipped)".
+- **His take as a case: not replayed.** The note's 30 s start with the grunt already down in both hands (he runs
+  370 units with it, the hands 10-25 units from its origin: the must-stay-held case), and a vr_motion_play of it
+  without that grunt drifts 55 units on the stick-driven path, so the grab can't be re-created; `drag` is that case
+  built by hand.
+- **Tests:** raggrab_test.py 13/0 (new: slip, yank, slipfar, drag); judo_test 16/0; ragimpact_test 38/2 (slam "10 head
+  slams" and the corpse's "on its head, then its shin": both hold by the ordinary limb grab, which this does not touch;
+  not compared with origin/next). relcheck passed.
 ## spawnspread: players arriving where another stands go beside him, side by side (branch agent/spawnspread, 2026-12-12)
 
 His words: "yes, fix it, everyone side by side." Found by splitcrash: three or four seats taken to vrstart by a
