@@ -6657,7 +6657,7 @@ related textures shown together and changed as a family; an ImGui window like th
   one such pixel differs between two runs of the same build too. vrstart: 12 to 127 pixels off by 1 or 2 and one distant
   patch (under 10 x 10 pixels, off by up to 131); next against itself gives 10 to 119 pixels and the same patch. What
   moves there was not looked into.
-- **Cost** (next 1bf5d22616 against the branch; none, 12 and all 95 textures of e1m1 and vrstart tweaked; medians, the
+- **Cost** (Quest: next 1bf5d22616 against the branch's 53c3dc3ac7; PC: 2c01ad8142 against 528c895346; none, 12 and all 95 textures of e1m1 and vrstart tweaked; medians, the
   spread of the launches in brackets). Within noise: no frame cost, with or without tweaks.
   - Quest 3, dynres off, render scale 1, 4 launches each, mirrored (X N0 NS NA NA NS N0 X, twice). GPU timer, ms a frame:
     e1m1 next 9.54 [0.23], none 9.53 [0.84], 12 9.85 [0.48], all 9.80 [0.31]; vrstart 21.90 [0.04], 22.06 [0.76],
@@ -6672,4 +6672,8 @@ related textures shown together and changed as a family; an ImGui window like th
   glow colour was part of the light grid's cache key, so each new look built the grid again, and the shipped cache missed.
   Now the tint above; a look never seen loads vrstart with 144 ms of light grid on the Quest. The reach test checks the
   tint, the reset to exactly 1 and the unchanged key (slime and teleporters on e1m1).
+- The glow's tint came after those runs and after the image compare; only e1m1's second Quest run has it (a40bd3cb6b).
+- Open: worldrelight_test gave 18/1 once and 19/0 six times on the final merge; the failed check's name was not kept.
+  In the targeted batch (before the last merge) xr_runtime failed 1 of 106 and agrunt 21 1 of 7, both clean alone;
+  agrunt 71 failed (the known one).
 - Not this branch's: `vr_model_light_grid_test` fails "walls block it" on e1m5 and e2m1, on next too, same numbers.
