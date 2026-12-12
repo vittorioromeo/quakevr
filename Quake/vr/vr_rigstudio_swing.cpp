@@ -875,12 +875,12 @@ void swingTestTick()
                 next();
             }
             break;
-        case 5: // the Strike multiplier at 2: the timeline's strike to the blow twice, the rest as they were
+        case 5: // the Strike multiplier at 2: the timeline's strike to the blow by it, the rest as they were
             if (s.timed && stw.waited > 20 && za::fabs(s.times[1] - stw.times[1]) > 1e-4f)
             {
                 const float h = mt::blowShare(), f1 = mt::strikeTime(h);
                 const float blow0 = stw.times[1] * h, blow1 = s.times[1] * f1;
-                t.check(za::fabs(blow1 - 2.f * blow0) < 2e-3f &&
+                t.check(za::fabs(blow1 - 2.f / stw.keptMul * blow0) < 2e-3f &&
                             za::fabs((s.times[1] - blow1) - (stw.times[1] - blow0)) < 2e-3f &&
                             za::fabs(s.times[0] - stw.times[0]) < 1e-4f && za::fabs(s.times[3] - stw.times[3]) < 1e-4f,
                         name,

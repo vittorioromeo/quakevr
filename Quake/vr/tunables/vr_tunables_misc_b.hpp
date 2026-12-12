@@ -56,7 +56,7 @@ inline constexpr Tunable vr_burnfx_full{"vr_burnfx_full", "15", tunableValue("15
 inline constexpr Tunable vr_burnfx_smoke{"vr_burnfx_smoke", "1", tunableValue("1")};
 inline constexpr Tunable vr_burnfx_embers{"vr_burnfx_embers", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3727]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_box3d_substeps = tunables[24];
 inline constexpr Tunable& vr_box3d_player_push = tunables[25];
 inline constexpr Tunable& vr_box3d_hand_push_speed = tunables[26];
@@ -93,16 +93,16 @@ inline constexpr Tunable& vr_button_weapon_reach = tunables[555];
 inline constexpr Tunable& vr_button_prop = tunables[556];
 inline constexpr Tunable& vr_button_prop_reach = tunables[557];
 inline constexpr Tunable& vr_button_throw_speed = tunables[558];
-inline constexpr Tunable& vr_bash_deflect_radius = tunables[1124];
-inline constexpr Tunable& vr_bash_damage = tunables[1431];
-inline constexpr Tunable& vr_bash_push = tunables[1432];
-inline constexpr Tunable& vr_bot_navmesh_range = tunables[3056];
-inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3057];
-inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3058];
-inline constexpr Tunable& vr_burnfx_sound = tunables[3584];
-inline constexpr Tunable& vr_burnfx_full = tunables[3585];
-inline constexpr Tunable& vr_burnfx_smoke = tunables[3586];
-inline constexpr Tunable& vr_burnfx_embers = tunables[3587];
+inline constexpr Tunable& vr_bash_deflect_radius = tunables[1128];
+inline constexpr Tunable& vr_bash_damage = tunables[1435];
+inline constexpr Tunable& vr_bash_push = tunables[1436];
+inline constexpr Tunable& vr_bot_navmesh_range = tunables[3060];
+inline constexpr Tunable& vr_bot_navmesh_memory = tunables[3061];
+inline constexpr Tunable& vr_bot_navmesh_detour = tunables[3062];
+inline constexpr Tunable& vr_burnfx_sound = tunables[3588];
+inline constexpr Tunable& vr_burnfx_full = tunables[3589];
+inline constexpr Tunable& vr_burnfx_smoke = tunables[3590];
+inline constexpr Tunable& vr_burnfx_embers = tunables[3591];
 #endif
 
 } // namespace qvr
