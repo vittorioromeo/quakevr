@@ -7145,15 +7145,19 @@ void carvedBlades(const glm::vec3& p, float rMin, float rMax, int& all, int& sho
     shown = 0;
     for (const auto& [key, cc] : chunkBlades)
     {
-        for (const GrassInstance& b : cc.all)
+        if (!chunkCarved(key))
         {
-            const float d = glm::distance(glm::vec3{b.posHeight}, p);
+            continue; // (grassblast: every kept chunk's blades are here; these are the chunks a box meets)
+        }
+        for (za::SizeT i = 0; i < cc.all.size(); ++i)
+        {
+            const float d = glm::distance(glm::vec3{cc.all[i].posHeight}, p);
             if (d < rMin || d > rMax)
             {
                 continue;
             }
             all++;
-            shown += carvedecor::supportGone(glm::vec3{b.posHeight}, -glm::vec3{b.normYaw}) ? 0 : 1;
+            shown += !cc.gone.empty() && cc.gone[i] != 0 ? 0 : 1; // (as its buffer holds them: vr_grass_carve_check)
         }
     }
 }
