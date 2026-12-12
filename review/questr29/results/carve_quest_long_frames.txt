@@ -1,0 +1,10 @@
+vrstart_rocket | 4 frames over 27.8 (0 mostly the runtime's wait) | sound x3, xr wait frame x1 | longest 44.0: sound 19.8, xr wait frame 5.1, light setup 3.2, box3d 3.2, models 2.3
+vrstart_grenade | 6 frames over 27.8 (0 mostly the runtime's wait) | sound x3, quakec x2, carved world x1 | longest 41.2: quakec 19.0, xr wait frame 5.6, light setup 5.1, models 2.5, carved world 1.9
+vrstart_triple | 13 frames over 27.8 (4 mostly the runtime's wait) | xr wait frame x7, light setup x5, sound x1 | longest 50.4: light setup 15.6, sound 9.2, carved world 6.4, xr wait frame 4.7, quakec 3.2
+e1m1_rocket | 1 frames over 27.8 (1 mostly the runtime's wait) | xr wait frame x1 | longest 28.3: xr wait frame 17.0, render other 1.4, models 1.2, box3d 1.1, quakec 1.0
+e1m1_grenade | 0 frames over 27.8 (0 mostly the runtime's wait) |  | longest 0.0: 
+e1m1_triple | 3 frames over 27.8 (0 mostly the runtime's wait) | xr wait frame x2, quakec x1 | longest 34.5: xr wait frame 6.1, box3d 4.8, light setup 4.2, quakec 4.0, particles 3.4
+e1m1_sweep | 10 frames over 27.8 (10 mostly the runtime's wait) | xr wait frame x10 | longest 31.9: xr wait frame 14.2, carved world 4.8, sound 1.8, box3d 1.8, quakec 1.4
+e1m1_sliverrocket | 8 frames over 27.8 (5 mostly the runtime's wait) | xr wait frame x7, carved world x1 | longest 38.5: xr wait frame 14.3, carved world 8.9, world 2.5, box3d 2.4, quakec 1.5
+vrstart_sweep | 11 frames over 27.8 (7 mostly the runtime's wait) | xr wait frame x8, sound x3 | longest 42.2: xr wait frame 23.1, carved world 4.4, models 2.8, world 1.8, sound 1.4
+vrstart_sliverrocket | 2 frames over 27.8 (2 mostly the runtime's wait) | xr wait frame x2 | longest 31.2: xr wait frame 20.7, models 1.9, world 1.2, ui/hud/menu 1.0, vr view setup 0.9

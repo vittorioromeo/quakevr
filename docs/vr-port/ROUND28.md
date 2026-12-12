@@ -5179,3 +5179,112 @@ this stage's two runs (s1 against s2, s1 + memo against s2; the memo alone again
   flatreload 52/2 (stage 1's five, the same lines), and geomod 12/2 (the outer wall with bedrock behind it not found,
   so its light unchecked) and geomodwater 13/1 (the swim phase's room in the crater), both run the same way on a
   build of next cc16eb64da's sources in this tree: the same lines fail.
+
+## questr29: round 29's carve on the Quest 3 -- the same pieces as the PC, what a hole waits for, carvetex's GPU cost (branch agent/questr29, 2026-12-12)
+
+His item 13 ("The Quest is yours"). Release APK of origin/next 6d9fa23f5e + this branch's test aids (7b220d64df),
+Quest 3 reporting worn (prox_close at each session's start, automation_disable at its end), 72 Hz, clocks 2361/690
+MHz, 25-39 C, his preset (dynres on) but for item 5. Scripts, cfgs' maker, parsers and every table as printed:
+`review/questr29/` (`scripts/qr29_*`, `results/*.txt`); the launches' logcats stay in the tree's scratch.
+
+**1. Cross-platform reference: equal.** `xplat_hash_check.py` now carves vrstart too (a scripted blast, then the
+drill's bore swept over a wall). PC (fixed frames) against PC (real time) 10/0; **PC against the Quest 11/0**: e1m1
+315 pieces `133807c4` (boxes 10 `68090acb`, flood 982 cells `dfcbdd33`), e1m1 after a save's load the same, e1m6 15
+pieces `7d1588fe`, vrstart 446 pieces `f1cfe6f3` (boxes 17 `a88b5fed`); the four brush dumps equal to the bit (0
+numbers differ). Reported only, as before: the relit light's hash differs on e1m1 and e1m6 (equal on vrstart), libm's
+sin/cos differ (why the shapes use the portable ones). The Quest's reference: `review/questr29/results/
+xplat_quest_reference.txt`. Inside the script, both machines alike: `worldrelight_check` 5/2 (lit through the hole,
+faded in) and on vrstart the test's `find` (fewer than 34 walls) -- not looked into.
+
+**2. Carve cost on the Quest** (3 vrstart + 2 e1m1 launches, each kind on the map loaded fresh; 3 + 2 sweep launches;
+`vr_geomod_perf sum`'s carve work on the main thread, the frame period over every frame from the blast to 30 idle
+frames; geomodquest3's column is its "now"):
+
+| case | carve p99 / worst ms a frame | frame period worst, median (max) | geomodquest3 | frames over 27.8 ms a launch | geomodquest3 |
+|---|---|---|---|---|---|
+| vrstart rocket | 3.3-4.6 / 7.7-8.6 | 40.6 (44.0) | 57.0 (57.6) | 2, 2, 1 | (unworn) |
+| vrstart grenade | 4.4-6.3 / 6.5-12.6 | 33.2 (41.2) | 34.9 (56.0) | 3, 3, 1 | 10, 3, 0 |
+| vrstart triple | 5.2-7.6 / 6.9-20.7 | 46.8 (50.4) | 195.5 (197.6) | 8, 7, 10 | 5, 12, 14 |
+| e1m1 rocket | 1.2 / 1.2 | 26.6 (28.3) | 31.7 (35.2) | 1, 0 | 1, 1 |
+| e1m1 grenade | 1.0 / 1.0 | 19.0 (20.6) | 21.7 (22.1) | 0, 0 | 0, 0 |
+| e1m1 triple | 2.1-3.9 / 2.1-3.9 | 34.2 (34.5) | 336.1 (542.4) | 2, 1 | 2, 10 |
+| e1m1 drill sweep (40 bores, ~14 s) | 6.0-6.9 / 8.5-9.2 | 30.4 (30.8) | -- | 10 in the 3 sweeps | -- |
+| ... a rocket into the swept wall | -- / 13.3-15.3 | 38.5 (46.0) | -- | 3, 4, 4 | -- |
+| vrstart drill sweep (17 bores) | 6.9 / 10.0-11.2 | 38.9 (44.1) | -- | 8, 8 | -- |
+
+  No compositor fence timeout in any launch (geomodquest3's stalls stay gone); no frame over 51 ms where the triples
+  had 195-540. What the frames over 27.8 ms are (`vr_profile`'s hitch lines, `results/carve_quest_long_frames.txt`):
+  on e1m1 the runtime's wait (GPU-bound, 28-39 ms: all 10 of the sweeps', 5 of 8 after the rocket into the swept
+  wall); on vrstart mostly the main thread: **`sound` 9-20 ms in the blast's frame in every rocket and grenade launch
+  there** (not on e1m1), `quakec` 11-19 ms (the grenade's), `light setup` 15-16 ms (the triple, 5 of its 13), the
+  triple's promote 9.5-12.6 ms once in two of three launches, and the rocket into a swept wall's cut 13-14 ms (its
+  pieces' `create` on the main thread). vrstart idles at 68-72 fps with the GPU at 13.2-14.2 ms and drops to 62-64
+  fps (GPU 15.1-15.7) once carved: it has no room. Worst carve step over all runs: bake 10.6 ms (vrstart grenade).
+
+**3. The hole's delay** (a blast queued to its cut's commit, drawn in that frame; new: `Stats::holeMs`, the perf
+test's "hole after N ms" line; the PC is this branch's build run the same way in real time):
+
+| case | Quest: server frames (ms) | PC: frames (ms) |
+|---|---|---|
+| e1m1 rocket, a fresh wall | 12, 13, 12 (158, 171, 160) | 8 (94) |
+| e1m1 grenade | 9, 9 (103, 120) | 7 (79) |
+| vrstart rocket | 16, 17, 16 (219, 239, 220) | 8 (96) |
+| vrstart grenade | 31, 33, 30 (410, 442, 401) | 9 (109) |
+| e1m1 drill sweep, the 40 bores' mean | 20.7, 20.7, 19.8 (274, 275, 263) | 9.0 (120) |
+| ... their longest | 34, 32, 29 (445, 418, 406) | 11 (148) |
+| e1m1 rocket into the swept wall (slivers) | 36, 36, 34 (491, 502, 460) | 10 (125) |
+| vrstart drill sweep, mean / longest | 16-17 (215-230) / 22-25 (295-343) | 7.6 (102) / 8 (111) |
+| three rockets at once, the last hole | vrstart 68-72 (932-975), e1m1 43-46 (560-597) | 23 (308), 32 (421) |
+
+  Item 6's extra server frame is 14 of these ms. What the Quest waits for is the pool: over a sweep **the merge's
+  solve is 34.9 ms a call (two a carve) against 12.6 on the PC**, the promote 3.6 against 1.2, the cut 4.2 against
+  0.5, with the bore before's bake (1.9 s over 1465 jobs a sweep) on the same workers. A slivered wall more than
+  doubles a fresh one (36 against 12 frames). The drill bores a sphere each 0.25 s at most and never while one is
+  under way: on the Quest it is the 263-275 ms a hole that sets its pace. Not changed here.
+
+**4. Smoke** (no crash, no abort, no low-memory kill in any of the 30 launches):
+- **A map's load, a carve, a save, another map, the load, a second save and load**: the carved world's hash the
+  same each time (`77f6051f`, 10 pieces), 71 fps.
+- **A melee fight** (`vr_scenario meleeaudit_knight`, 12 s, 878 audit lines): 71.5 fps, worst frame 22 ms.
+- **The drill**: given, held and drawn as the drill (5/0), its measures against the model (9/0); its sounds load.
+  **Its grind, sparks, heat and bore could not be driven unattended**: the test's mock hand is the PC's, the
+  controllers lie on the desk (the bit points at the floor) and `+attack` never ran the motor there (`motor 0.00`
+  with the bit lowered onto the floor). To check worn: the motor, the grind's sound, sparks, the hot bit.
+- **Kit: `quest_data_sync.py` never pushes a file whose folder the headset lacks** (44 tracked files in 9 folders:
+  `sound/vr/drill`, `sound/vr/grass`, `sound/vr/ambient`, `sound/vr/amb`, `xr_layers`, `permanent/quakevr`,
+  `poserec`, `anims/vrdcrossbow`, `scenarios/retired`): the first launches said "Couldn't load
+  sound/vr/drill/*.wav". Every Quest test since those folders were added ran without them. Pushed by hand for the
+  drill's launch (`qr29_newdirs.py`; a folder made by adb's shell is 770: chmod 777 or the game cannot read it) and
+  parked again. The installer's data has them.
+
+**5. carvetex's world shader on the Quest's GPU: measurable, +0.4 to +0.9 ms.** B = the branch, R = the same with
+the look's varying, its write and the fragment's branch taken out (`qr29_revert_tex.py`, not committed); APKs
+interleaved B,R,B,R,B,R, `vr_dynres 0`, render scale 1, three 3 s windows a view; the GPU timer's frame average (ms),
+each launch's mean:
+
+| view | B | R | B - R (medians) | VrApi App B - R |
+|---|---|---|---|---|
+| e1m1 start | 8.72, 9.31, 8.43 | 8.08, 7.98, 8.37 | +0.63 | +0.46 |
+| e1m1, a crater in view | 11.17, 11.32, 11.07 | 10.77, 10.80, 10.82 | +0.38 | +0.44 |
+| vrstart start | 21.98, 22.18, 22.05 | 21.13, 21.20, 20.02 | +0.92 | +0.89 |
+
+  B is slower in every pairing, the ranges apart in the last two views (a session warms up: R always ran after its
+  B, which works against R). About 4% of the world's GPU time for a look only carved insides use; vrstart is
+  GPU-bound already. **Which part costs (the flat vec3 varying or the per-fragment compare and branch) is not
+  known**: two `vr_gles_define` probes built into a third APK gave identical times (11.82 / 11.82 / 11.82), because
+  they never took effect -- set from a running console file the shaders are not made again (`GL_WorldLiteCheck`
+  returns while the command buffer runs), and given at the launch every program still came from the program cache
+  ("110 from the program cache, 0 compiled": the cache does not see the define). The probes were taken out again.
+  Next: the look packed into a flat varying the shader already has, or the call's look read in the fragment shader
+  by its call index, measured the same way (two APKs).
+
+**Changed in the code:** `blastcarve::Stats` holeMs / lastHoleMs and the holes' sums, printed by `vr_geomodx_test
+perfcheck`; the xplat script's vrstart part. Nothing a player sees.
+
+**Headset:** his APK back (md5 4c7d22cd, 1.2.0-beta9), data (44 files put back, 1176 new ones parked) and cache
+(7b5c28b1) back; **his 39 saves md5-identical to before** (every `*.sav` under the app's files pulled to the PC first;
+the launches rewrote his three e1m1 autosaves: put back from that backup, the test's copies parked); of the 1097
+save/config/text files listed, the only ones that differ are the app's own (its log rotation: five old log folders
+replaced by this night's; `qvr_openxr.txt`, `qvr_openxr_loader.txt`, written at every launch). automation_disable
+sent at each session's end and once more at the end; the lock released; the boundary setting untouched. Parked:
+`/data/local/tmp/questr29_parked` (`mine`, `test_saves`, `newdirs`, `data_20261212_060036`, the tree's cache).

@@ -1,0 +1,9 @@
+P 1 T38.0 scale ?: e1m1_base gpu 10.23/10.34/10.26/10.39 fps 72.0 app 9.35 busy 5.7; e1m1_math gpu 10.32/10.43/10.30/10.37 fps 72.0 app 9.36 busy 5.7; e1m1_nolook gpu 10.40/10.37/10.37/10.32 fps 72.0 app 9.39 busy 5.7; vrstart_base gpu 22.31/22.34/22.24/22.24 fps 43.8 app 20.50 busy 8.7; vrstart_math gpu 22.37/22.34/22.23/22.29 fps 43.7 app 20.49 busy 8.7; vrstart_nolook gpu 22.29/22.28/22.38/22.28 fps 43.6 app 20.51 busy 8.7
+probe.log 2 T39.0 scale ?: e1m1_base gpu 10.74/10.78/10.78/10.72 fps 72.0 app 9.77 busy 5.4; e1m1_math gpu 10.70/10.73/10.78/10.80 fps 72.0 app 9.77 busy 5.4; e1m1_nolook gpu 10.72/10.73/10.74/10.76 fps 72.0 app 9.79 busy 5.4; vrstart_base gpu 23.32/23.34/23.38/23.29 fps 42.0 app 21.38 busy 8.7; vrstart_math gpu 23.31/23.32/23.25/23.27 fps 41.9 app 21.34 busy 8.7; vrstart_nolook gpu 23.30/23.30/23.29/23.32 fps 42.0 app 21.38 busy 8.7
+view | P GPU timer (launches) mean; VrApi App | probe.log GPU timer (launches) mean; VrApi App
+e1m1_base | 10.31 = 10.31; 9.35 | 10.75 = 10.75; 9.77
+e1m1_math | 10.36 = 10.36; 9.36 | 10.75 = 10.75; 9.77
+e1m1_nolook | 10.37 = 10.37; 9.39 | 10.74 = 10.74; 9.79
+vrstart_base | 22.28 = 22.28; 20.50 | 23.33 = 23.33; 21.38
+vrstart_math | 22.31 = 22.31; 20.49 | 23.29 = 23.29; 21.34
+vrstart_nolook | 22.31 = 22.31; 20.51 | 23.30 = 23.30; 21.38

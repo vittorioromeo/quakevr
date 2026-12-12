@@ -1,0 +1,40 @@
+geomoddoors_before: 9 passed, 0 failed
+geomoddoors_blast: 12 passed, 0 failed
+geomodx_find: 1 passed, 0 failed
+geomod_find: 1 passed, 0 failed
+geomod_carve: 18 passed, 0 failed
+geomodx_det1: 2 passed, 0 failed
+worldrelight_find: 1 passed, 0 failed
+worldrelight_blast: 1 passed, 0 failed
+worldrelight_check: FAIL the surface behind the wall lit through the hole
+worldrelight_check: FAIL faded in (a value between the old and the new shown)
+worldrelight_check: 5 passed, 2 failed
+geomodwater_blast: 3 passed, 0 failed
+geomodwater_settle: 5 passed, 0 failed
+geomodprotect_on: 9 passed, 0 failed
+geomodnet_xplat: label=e1m1 pieces=315 world=133807c4 brushes=315 all=133807c4 boxes=10 boxhash=68090acb
+geomodnet_xplat: floods=1 cells=982 water=dfcbdd33
+geomodnet_xplat: relit=8 relight=a1fa4b6d492a5b80 relight_idle=1 doors=1 door_body=e2ba14a5
+geomodnet_xplat: libm=5d4bd2b0 portable=f8036ce6 libm_vs_portable=182
+geomodnet_dump: 315 brushes into /storage/emulated/0/Android/data/com.vittorioromeo.quakevr/files/quakevr/xplat_e1m1.txt
+geomodnet_xplat: label=e1m1_loaded pieces=315 world=133807c4 brushes=315 all=133807c4 boxes=10 boxhash=68090acb
+geomodnet_xplat: floods=1 cells=982 water=dfcbdd33
+geomodnet_xplat: relit=8 relight=a1fa4b6d492a5b80 relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=5d4bd2b0 portable=f8036ce6 libm_vs_portable=182
+geomodnet_dump: 315 brushes into /storage/emulated/0/Android/data/com.vittorioromeo.quakevr/files/quakevr/xplat_e1m1_loaded.txt
+geomodents_carve: 8 passed, 0 failed
+geomodnet_xplat: label=e1m6 pieces=15 world=7d1588fe brushes=15 all=7d1588fe boxes=1 boxhash=dfacb9ae
+geomodnet_xplat: floods=0 cells=0 water=00000000
+geomodnet_xplat: relit=1 relight=884624c354a8dcba relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=5d4bd2b0 portable=f8036ce6 libm_vs_portable=182
+geomodnet_dump: 15 brushes into /storage/emulated/0/Android/data/com.vittorioromeo.quakevr/files/quakevr/xplat_e1m6.txt
+geomodx_find: FAIL 34 walls 160 apart, no sky near
+geomodx_find: 0 passed, 1 failed
+geomodx_det1: 2 passed, 0 failed
+geomodx_sweep: FAIL every sphere of the sweep queued
+geomodx_sweep: 0 passed, 1 failed
+geomodnet_xplat: label=vrstart pieces=446 world=f1cfe6f3 brushes=446 all=f1cfe6f3 boxes=17 boxhash=a88b5fed
+geomodnet_xplat: floods=0 cells=0 water=00000000
+geomodnet_xplat: relit=685 relight=00aeb98357e37025 relight_idle=1 doors=0 door_body=811c9dc5
+geomodnet_xplat: libm=5d4bd2b0 portable=f8036ce6 libm_vs_portable=182
+geomodnet_dump: 446 brushes into /storage/emulated/0/Android/data/com.vittorioromeo.quakevr/files/quakevr/xplat_vrstart.txt
