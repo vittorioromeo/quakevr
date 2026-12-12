@@ -394,6 +394,8 @@ void crosshairRay(const hands::State& s, const glm::vec3& aim, glm::vec3& org, g
 // (vr_flatswap.cpp: its guard plays the same against the view at any pitch); shoulderOf otherwise.
 [[nodiscard]] glm::vec3 levelShoulderOf(const hands::State& s, int h);
 [[nodiscard]] float     armReach();
+// The arm as it is, unstretched: shoulder to wrist, straight (the bones alone; units).
+[[nodiscard]] float armLength();
 
 // The eye's nudge (vr_flat_cam_*) in the world at the view's angles `aim`: 0 0 0 at the defaults, and outside the mode.
 // The drawn body measures whether the view is inside its head from the eye it nudges (vr_avatar.cpp).
