@@ -104,7 +104,7 @@ struct AppPause
     double checkMs    = 0.0;   // ... and the pause it must show (vr_debug_app_pause's, armed after it)
 };
 AppPause appPause; // seat-shared: the process's one event pump and its loads
-// The quit (VR_TimeQuitBegin .. VR_TimeQuitEnd): its stages, printed at its end and kept for the next session's
+// The quit (VR_TimeQuitBegin .. VR_TimeQuitEnd): its stages, printed as each is done and kept for the next session's
 // vr_startup_times (quitPath: the previous session's, read at VR_TimeInit).
 Group      quit;
 za::String lastQuit; // the previous session's quit, as printed
@@ -399,6 +399,9 @@ extern "C" void VR_TimeQuitMark(const char* stage)
     if (quit.open)
     {
         mark(quit, stage, Sys_DoubleTime());
+        // (as it goes: the log of a quit that never ends shows the last stage done; never a redraw)
+        Con_SafePrintf("quit: %-40s %8.1f ms\n", stage, quit.marks.back().ms);
+        LOG_Flush();
 #ifdef __ANDROID__
         // (logcat as it goes: a quit that never ends, e.g. the activity's destroy, shows the last stage done)
         VR_AndroidLog(va("quit: %s done\n", stage));
@@ -406,8 +409,8 @@ extern "C" void VR_TimeQuitMark(const char* stage)
     }
 }
 
-// Host_Shutdown's end (the log still open): the quit's stages printed and kept for the next session (a temporary file
-// of this copy's own, then renamed: parallel test runs share the folder). Not after an error (its shutdown is not a quit).
+// Host_Shutdown's end (the log still open): the quit's total printed, its stages kept for the next session (a temporary
+// file of this copy's own, then renamed: parallel test runs share the folder). Not after an error (its shutdown is not a quit).
 extern "C" void VR_TimeQuitEnd(int error)
 {
     if (!quit.open)
@@ -421,7 +424,7 @@ extern "C" void VR_TimeQuitEnd(int error)
         text += va("  %-40s %8.1f ms\n", m.name.cStr(), m.ms);
     }
     text += va("  %-40s %8.1f ms\n", "total", (quit.last - quit.start) * 1000.0);
-    Con_Printf("%s", text.cStr());
+    Con_Printf("quit: %-40s %8.1f ms\n", "total", (quit.last - quit.start) * 1000.0);
     if (error)
     {
         return;

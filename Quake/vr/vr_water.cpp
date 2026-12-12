@@ -1855,7 +1855,7 @@ void checkFloods(const MeshBuild& b)
         {
             if (f.surf < 0 && f.normal[2] > 0.f && za::fabs(f.poly[0].z - s.z) < 0.5f && insideXY(f, past))
             {
-                st.staleShore++;
+                st.stale.pushBack({glm::vec3{(s.a + s.b) * 0.5f, s.z}, glm::vec3{past, s.z}});
                 break;
             }
         }

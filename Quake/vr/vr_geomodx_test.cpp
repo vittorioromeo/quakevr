@@ -472,7 +472,11 @@ bool sweepStep(testkit::Tally& t, const char* name)
         Cbuf_InsertText(va("wait\nvr_geomodx_test sweep %d %d %g\n", i, count, step));
         return false;
     }
-    Con_Printf("geomodx: sweep -- %d spheres bored, %d refused\n", sweep.done, sweep.refused);
+    Con_Printf("geomodx: sweep -- %d of %d spheres bored, %d refused (%d walls)\n",
+               sweep.done,
+               count,
+               sweep.refused,
+               static_cast<int>(spots.size()));
     t.check(sweep.done == count && sweep.refused == 0, name, "every sphere of the sweep queued");
     sweep = Sweep{};
     return true;
@@ -2001,7 +2005,7 @@ QVR_DEBUG_CMD void test_f()
     if (strcmp(phase, "find") && strcmp(phase, "plan") && strcmp(phase, "perfcheck") && strcmp(phase, "soakcheck") &&
         strcmp(phase, "ahead") && strcmp(phase, "late") && strcmp(phase, "body") && strcmp(phase, "settle") &&
         strcmp(phase, "startoff") && strcmp(phase, "blastview") && strcmp(phase, "inworld") &&
-        (spots.size() < 34 || strcmp(spotsMap, sv.name)))
+        (spots.empty() || strcmp(spotsMap, sv.name)))
     {
         findSpots(player); // (a phase run alone)
     }
@@ -2064,9 +2068,11 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "find"))
     {
+        // (`find <n>`: a map with fewer walls than e1m1's 34: vrstart's 12)
+        const int want = Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : 34;
         findSpots(player);
         Con_Printf("geomodx: %d walls to blast\n", static_cast<int>(spots.size()));
-        t.check(spots.size() >= 34, name, "34 walls 160 apart, no sky near");
+        t.check(static_cast<int>(spots.size()) >= want, name, va("%d walls 160 apart, no sky near", want));
     }
     else if (!strcmp(phase, "plan"))
     {

@@ -112,6 +112,8 @@ struct DrillSeat
     return blastcarve::materialOf(tex) == blastcarve::Material::Metal;
 }
 
+constexpr int flatRestFrames = 36; // (Stats: the crosshair's point at rest this many client frames, half a second)
+
 // One hand's running drill against the world (player `player`): its flags' bore bits (in `flags`), and a sphere
 // carved round its tip when it may (blastcarve::bore).
 void grind(edict_t* ent, int hand, Bore& b, int& flags)
@@ -189,13 +191,20 @@ void grind(edict_t* ent, int hand, Bore& b, int& flags)
     b.next = now + za::max(0.f, vr_drill_bore_interval.value);
     if (ok)
     {
-        b.hasLast            = true;
-        b.last               = centre;
-        counts.lastCentre[0] = centre.x;
-        counts.lastCentre[1] = centre.y;
-        counts.lastCentre[2] = centre.z;
-        counts.widest        = za::max(counts.widest, radius);
-        counts.deepest       = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
+        b.hasLast = true;
+        b.last    = centre;
+        // (the crosshair's point at rest: on a new one, his fresh hole's bottom, the aim still eases, and how far it
+        // has come by the next sphere is the carve's time on the pool: 0.1 to 1.7 units off at the floor, 3.1 once)
+        if (counts.measureFlatAim && flatplay::active() && counts.flatSteady > flatRestFrames)
+        {
+            glm::vec3 org, ray;
+            flatplay::crosshairRay(hands::current(), geom::vec(cl.viewangles), org, ray);
+            counts.rayAlong = glm::dot(centre - org, ray);
+            counts.rayOff   = glm::length((centre - org) - ray * counts.rayAlong);
+            counts.raySpheres++;
+        }
+        counts.widest  = za::max(counts.widest, radius);
+        counts.deepest = za::max(counts.deepest, glm::dot(centre - b.entry, b.way) + radius);
     }
     if (vr_debug_chainsaw.value)
     {
@@ -430,7 +439,7 @@ void viewFrame()
                 counts.flatPoint[0] = p.x;
                 counts.flatPoint[1] = p.y;
                 counts.flatPoint[2] = p.z;
-                if (counts.flatSteady > 36)
+                if (counts.flatSteady > flatRestFrames)
                 {
                     counts.flatFrames++;
                     const glm::vec3 off = (p - a) - way * glm::dot(p - a, way);
