@@ -15,6 +15,7 @@ Flat-screen or VR: With a second player, drill a few holes each, then type "chan
 Flat-screen: Rig Studio, Window > Problems: "Scan This Humanoid" scans only the subject's kind (every weapon class, pose and phase), with a progress bar and Stop; the rows of the other kinds from an earlier scan stay listed. {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
 Flat-screen: Rig Studio: the extra humanoids a scan or the Compare window stands beside the subject are gone when the scan ends or is stopped, when the Compare window closes, when the studio closes, and after a map change or a loaded save; any left in a map from before go when the studio opens. {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
 Flat-screen: Rig Studio, Problems: press Go on a strike's row after a Scan All: the subject stands paused on that key and the row's problem is still shown (before, a strike left playing or scrubbed made the row vanish). {tags:flatscreen,enemies,tools} {test:rigstudio_problems}
+VR: On the Quest, from the hub: TRY IT OUT on the highlights panel's destruction yard opens the yard (it crashed the game before). {tags:quest,vr,weapons} {test:highlight_destruction}
 
 # Session: VR
 

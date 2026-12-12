@@ -769,13 +769,14 @@ void resetServerWorld()
 }
 
 // The pool's jobs that read the world model (its pointer captured at their post), finished: the hull's brushes and
-// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds.
+// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds, geomod's classification.
 void joinWorldReaders()
 {
     qvr::brushlight::sync(); // (the brush light's bake on the pool: stopped)
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();
+    qvr::geomod::finishLoads();
 }
 
 } // namespace

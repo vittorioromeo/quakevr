@@ -105,6 +105,9 @@ void cancelStaged(bool removePieces = false);
 // Each server frame while explosions carve (vr_blastcarve.cpp): the map's classification of its brushes (bedrock, sky)
 // started on the pool if not made yet, so the map's first blast does not wait for it (0.8 s on vrstart).
 void prepare();
+// prepare's job finished (the server's world about to go: the job reads it). questfinal: a scenario set vr_geomod on in
+// the hub, whose classification was still running as the next map shut its server down.
+void finishLoads();
 
 // The destructible world's switch (vr_geomod, experimental, off by default; geomodflag): off, nothing carves anew (an
 // explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients -- the
