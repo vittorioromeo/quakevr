@@ -6095,3 +6095,22 @@ north wall over it (flat wording: the flat mantle), a tip, and a ninth world pan
 (page "Mantling", `pageTutorialMantling`: the four rows; flat: Mantle, its reach and height). The pool's panel
 (Swimming Style) gained Automatic Mantling, Only With Weapons and Only in Water under Jump Out of Water. The fence is
 beside the line, not across it: the playtest's path is as it was.
+
+**Clean old build against this one** (the coordinator's ask: his session's exe was a mixed build, so his own
+impressions may overstate it; `scratch/vrmantle_ab.sh`, the base commit 1bcdf0b0a0 built clean in this tree, the same
+plays, each build's defaults, hold grip mode).
+| | clean old build | this branch |
+|---|---|---|
+| sweep: walking arms / hands rested on the block / reach to the hip / weapon chops / punches (6 goes each) | 0 / 12 / 0 / 0 / 1 unwanted holds | 0 / 0 / 0 / 0 / 0 |
+| pool, an empty hand pushed down on the edge, no grip | lifted out by the script (2 launches) | nothing (Only With Weapons), stays in |
+| pool, the shotgun's hand pushed down on the edge | lifted out by the script (2 launches) | holds the edge, mantles out |
+| pool, an empty hand gripping the lip and pulling | holds, mantles out | the same |
+| pool, strokes down in the water at the edge, no grip | stays in | stays in |
+So the clean old build does take hold of a ledge the hands are lowered onto (both hands, every go), never pushes with
+a weapon on land (the pressed grip), and does launch out of water from a hand pushed down on the edge, armed or not. A
+weapon chop took no hold there only because armed hands never pushed. His complaints stand on a clean build.
+
+**The start map's pool** (single player, its west bank, top 104): the shotgun's hand pushed down on the bank holds and
+mantles out. An empty hand whose grip is pressed 13 units over the bank and pulled down 4 units short of its lip takes
+no hold there in single player; mp_test's `predict --part waterclimb` (the same play, a remote client's moves) pulls
+him out 6/0. Not explained: open.
