@@ -97,7 +97,15 @@ SlotListingTexts slotListingTexts;
 int  weaponWeightsHand     = 1; // 1 main hand, 0 off hand
 bool weaponWeightsStale    = true;
 bool weaponWeightsKeepHand = false; // Edit the Other Hand's Weapon: that hand, even empty
-int  weaponWeightsSlot     = -1;    // the slot edited (what the weapon in hand inherits from, or its own)
+int  weaponWeightsSlot     = -1;    // the weapon in the hand's slot (each row edits where it reads: weapons::editCvar)
+
+// An inheriting weapon's pages' line (Weapon Offsets, Weapon Weights): whose settings its edits change too.
+[[nodiscard]] za::String wofsSharedNote(int parent)
+{
+    const char* id   = weapons::cvar(parent, weapons::Key::ID)->string;
+    const char* base = strrchr(id, '/');
+    return za::String("Same model as ") + (base ? base + 1 : id) + ": changes here change both";
+}
 
 void weaponWeightsOtherHand()
 {
@@ -232,17 +240,17 @@ za::Vector<Item> pageWeaponWeights()
         action("Edit the Other Hand's Weapon", weaponWeightsOtherHand)
             .help("The page shows the weapon the hand held when it was opened: reopen it after changing weapons."),
     };
-    // A weapon inheriting another's settings (Weapon Offsets: Inherit From): the page edits those.
+    // A weapon inheriting another's settings (Weapon Offsets: Inherit From): each row edits the value where this weapon
+    // reads it (weapons::editCvar), and the page says whose that is.
     if (const int from = weapons::inheritsFrom(held); from >= 0)
     {
-        weaponWeightsSlot = from;
-        inheritTitle      = za::String("Settings of ") + weapons::cvar(from, Key::ID)->string + " (inherited)";
+        inheritTitle = wofsSharedNote(from);
         list.pushBack(header(inheritTitle.cStr()));
         list.pushBack(info([]() -> const char* { return "Weapon Offsets: Inherit From None to give it its own."; }));
     }
     const int  slot = weaponWeightsSlot;
     const auto s    = [&](const char* label, Key key, float min, float max, float step, const char* format)
-    { return slider(label, weapons::cvar(slot, key), min, max, step, format); };
+    { return slider(label, weapons::editCvar(slot, key), min, max, step, format); };
     list.pushBackMultiple(
         infoLine(weaponWeightsHandReadout, 0),
         header("Weight"),
@@ -259,36 +267,36 @@ za::Vector<Item> pageWeaponWeights()
             .help("Its length, for how sluggishly it turns (a long one slower to pitch and yaw)."),
         header("Spring (times the Aiming page's)"),
         springSlider("Stiffness",
-                     weapons::cvar(slot, Key::SpringStiffness),
+                     weapons::editCvar(slot, Key::SpringStiffness),
                      4.f,
                      "Times Aiming: Stiffness, for this weapon: higher follows your hand more firmly."),
         springSlider("Damping",
-                     weapons::cvar(slot, Key::SpringDamping),
+                     weapons::editCvar(slot, Key::SpringDamping),
                      3.f,
                      "Times Aiming: Damping, for this weapon: lower overshoots and wobbles, higher creeps in."),
         springSlider("Arm Strength",
-                     weapons::cvar(slot, Key::SpringStrength),
+                     weapons::editCvar(slot, Key::SpringStrength),
                      4.f,
                      "Times Aiming: Arm Strength, for this weapon: the most force and torque your arm gives it."),
         springSlider("Sag",
-                     weapons::cvar(slot, Key::SpringSag),
+                     weapons::editCvar(slot, Key::SpringSag),
                      4.f,
                      "Times Aiming: Sag, for this weapon: how much it droops under its weight."),
         springSlider("Swing",
-                     weapons::cvar(slot, Key::SpringSwing),
+                     weapons::editCvar(slot, Key::SpringSwing),
                      4.f,
                      "Times Aiming: Swing, for this weapon: how much a moving hand swings it about the grip."),
         springSlider("Roll Weight",
-                     weapons::cvar(slot, Key::SpringRoll),
+                     weapons::editCvar(slot, Key::SpringRoll),
                      4.f,
                      "Times Aiming: Roll Weight, for this weapon: how slowly it follows a roll of your wrist (palm up, palm "
                      "down), its weight about its barrel. 2: 41% slower."),
         springSlider("Two-Handed Help",
-                     weapons::cvar(slot, Key::SpringTwoHanded),
+                     weapons::editCvar(slot, Key::SpringTwoHanded),
                      4.f,
                      "Times Aiming: Two-Handed Help, for this weapon: how much steadier both hands hold it."),
         springSlider("Snap Back Beyond",
-                     weapons::cvar(slot, Key::SpringSnap),
+                     weapons::editCvar(slot, Key::SpringSnap),
                      4.f,
                      "Times Aiming: Snap Back Beyond, for this weapon: how far behind it may fall before it is put back in your "
                      "hand."),

@@ -2997,6 +2997,8 @@ void applyFolds(int page, za::Vector<Item>& list)
          (weaponOffsetsHotspotType >= 0 &&
           static_cast<int>(weapons::hotspot(weaponOffsetsSlot, editedHotspot()).type) != weaponOffsetsHotspotType) ||
          weapons::inheritsFrom(weaponOffsetsHeldSlot) != weaponOffsetsInherit ||
+         weapons::ownership(weaponOffsetsHeldSlot) !=
+             weaponOffsetsOwnership || // (a row's value went to or from the shared ones)
          (weaponOffsetsHolster >= 0 && static_cast<int>(editedHolster()) != weaponOffsetsHolster) ||
          (weaponOffsetsManual >= 0 &&
           (weapons::value(weaponOffsetsSlot, weapons::Key::FingerManual) >= 0.5f ? 1 : 0) != weaponOffsetsManual) ||
@@ -8895,7 +8897,7 @@ bool qvr::menu::holsterPreview(int& hand, int& kind)
     bool          on     = chosen && (chosen == &vr_weapon_holster || chosen == &vr_weapon_holster_preview);
     for (int f = 0; chosen && !on && f < weapons::holsteredFields; f++)
     {
-        on = chosen == weapons::cvar(weaponOffsetsSlot, weapons::holsteredKey(editedHolster(), f));
+        on = chosen == weapons::editCvar(weaponOffsetsSlot, weapons::holsteredKey(editedHolster(), f));
     }
     hand = weaponOffsetsHand;
     kind = weaponOffsetsHolster;

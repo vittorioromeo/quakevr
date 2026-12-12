@@ -608,6 +608,8 @@ void VR_AGP_Times (Ent g_)
 		G->vr_agp_th = 0.699999988f;
 		// vr_agp_tr = 0.3;
 		G->vr_agp_tr = 0.300000012f;
+		// (meleeskill: its revving up and its way back by the difficulty; the engine's agTimes too)
+		qvr::meleetell::skillTimes (G->vr_agp_tw, G->vr_agp_tr);
 		// else if(g.vr_ag_act == VR_AGP_THRUST)
 	}
 	else if (E (g_)->vr_ag_act == G->QVR_HS_RIGHT_HIP_HOLSTER_)
@@ -620,6 +622,8 @@ void VR_AGP_Times (Ent g_)
 		G->vr_agp_th = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_hold_t));
 		// vr_agp_tr = max(0.01, cvar_hget(cvarh_vr_agrunt_thrust_back_t));
 		G->vr_agp_tr = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_thrust_back_t));
+		// (meleeskill: its draw back and its way back to its aim by the difficulty)
+		qvr::meleetell::skillTimes (G->vr_agp_tw, G->vr_agp_tr);
 		// else if(g.vr_ag_act == VR_AGP_CAST)
 	}
 	else if (E (g_)->vr_ag_act == G->AID_LAVA_NAILS_)
@@ -7519,6 +7523,10 @@ void VR_AGP_Frame ()
 					ternary_77504 = G->cvarh_vr_agrunt_thrust_step_drive;
 				}
 				step = qbi::cvar_hget (ternary_77504) * sp;
+				if (s < G->vr_agp_tw)
+				{
+					step = step / qvr::meleetell::skillWindup (); // (as far in all whatever its draw's length)
+				}
 			}
 			if (E (G->self)->vr_ag_act == qk::VR_AGP_PUNCH)
 			{

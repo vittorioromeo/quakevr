@@ -244,7 +244,7 @@ void keyRow(const detail::Entry& e, const int slot)
     ImGui::TextUnformatted(textBuf);
     ImGui::SameLine(labelW);
 
-    const cvar_t* c = weapons::cvar(slot, e.key);
+    const cvar_t* c = weapons::editCvar(slot, e.key);
     if (!c)
     {
         ImGui::TextDisabled("this slot has no such key");
