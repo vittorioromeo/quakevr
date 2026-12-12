@@ -17,30 +17,20 @@
 [Start here: your last voice notes]
 ## In the headset: your two reminders
 VR: Yours to pose, the drill: hold it and open Advanced Settings > Weapons > Weapon Offsets (Held Weapon). Hand and Grip moves it in the hand; Two-Handed > Pose This Hotspot sets grips 1 and 2 with your other hand: each stays where you posed it, and the chainsaw doesn't change. {tags:vr,weapons} {test:drill_range}
-VR: Yours to pose, how enemies carry a sword: Advanced Settings > Combat > Armed Grunts > Grip Editor > Drag Mode (Grab and Place), walk up to the sword grunt, press Pose > until it says One-Handed Melee, Ready, turn the point up, let go, Done: they run with it up. Sword, axe and hammer share this pose, one for each enemy type; Advanced Settings > Debug > Tunables > Guard: Sword moves swords only. {tags:vr,enemies} {test:agrunt_grip_editor}
 ## In the headset: body, holsters and grass
-VR: Stand with one foot on a stair step and the other over the step below, look down and turn: the body stays under your head, shoulders, arms and hands where they belong. {tags:vr,body} {test:start_stairs}
 VR: Run, strafe and turn while grabbing from the hip holsters and the ammo pouch: they are where your hands expect them. To tune: Options > Player Appearance > Body Lean and Sway in VR, and Holsters and Pouches Follow the Sway. {tags:vr,body,weapons} {test:sway_holsters}
 VR: Sweep an empty hand, then the gun, through the grass: the blades part round it and spring back behind it. {tags:vr} {test:hub_grass}
 VR: Stand on grass, step off, then jump: the blades lie flat under your feet, rise when you leave, and nothing flickers round you in the air. {tags:vr} {test:hub_grass}
 VR: Brush a hand through the grass slowly and quickly, then walk through it: it rustles every time, louder the faster you go. {tags:vr,audio} {test:hub_grass}
 Flat-screen or VR: Take the torch off the wall, burn some grass and the moss hanging under the lookout: both crackle with a little smoke, a big patch louder; the moss glows, shrivels and turns black in about two seconds. {tags:vr,flatscreen,audio} {test:hub_torch}
-Flat-screen or VR: Fire a flare into the cobweb in front of you: its threads glow and it burns away with a crackle and a little smoke. {tags:vr,flatscreen,audio} {test:web_burn_e1m2}
 ## In the headset: climbing, water and melee
 VR: Push the gun down on top of the chest-high block and keep pushing: you go up and over. An empty hand does nothing until you grip the edge. {tags:vr} {test:mantle_room}
 VR: Turn off Advanced Settings > Movement > Climbing > Only With Weapons and push an empty palm down on the block: it holds. Then walk past, lean and swing your arms: nothing grabs by accident. Strictness (0.5 easy, 2 hard) sets how careful it is. {tags:vr} {test:mantle_room}
 VR: Swim to the pool's edge: it no longer throws you out. Grip the edge and pull, or push a weapon down on it, to climb out; a fast stroke down with both hands lifts you, close to the wall too. {tags:vr} {test:start_pool}
-VR: Tutorial, lesson 3: climb the striped fence, gripping its top and pulling down (or pushing a weapon down on it). The MANTLE board reads well from the path and the panel on the right has the mantling settings. {tags:vr} {test:tutorial_jumpyard}
-Flat-screen or VR: Fight the knight on Normal, Hard and Nightmare (type skill 1, 2 or 3 in the console, then press Test again): shorter wind-ups, pauses and recoveries each time, the strike itself as fast. To tune: Advanced Settings > Debug > Tunables > Hard: Wind-Up and Pause, and the rows beside it. {tags:vr,flatscreen,enemies} {test:meleeaudit_knight}
 
 # Session: Flat-screen
 
 ## At the desk
-Flat-screen: Open Advanced Settings > Debug > Texture Tweaks (Flat Screen), click a wall and drag Brightness, Contrast, Saturation and Relief: the wall changes as you drag, Undo takes it back, and the right mouse button held lets you look and walk. The look is still there after a restart, and in the headset. {tags:flatscreen,graphics,tools} {test:e1m1_fresh}
-Flat-screen: Texture Tweaks: with Edit the Whole Family ticked the related textures change together; Copy one texture's settings and Paste them on another: it gets the ticked groups. {tags:flatscreen,graphics,tools} {test:e1m1_fresh}
-Flat-screen: Texture Tweaks: make a wall dark (Brightness 0.5), close the window and rocket it: the chunks are as dark. The old Texture Marks page is in here too, under Destruction and Grass and Moss. {tags:flatscreen,graphics,tools} {test:geomodx}
-Flat-screen: Stop at the edge of a stair step, in first and third person: the body stands on the step, no squat, no dip of the view. {tags:flatscreen,body} {test:start_stairs}
-Flat-screen: Tutorial, lesson 3: jump at the striped fence and keep the jump key held: you pull yourself over. The MANTLE board reads well from the path. {tags:flatscreen} {test:tutorial_jumpyard}
 
 [1. Flat-screen: Setup and the main menu]
 ## The installer
@@ -70,7 +60,6 @@ Flat-screen or VR: Rocket walls that are separate pieces of the map: they break 
 ## Splitscreen and two games side by side
 Flat-screen or VR: Have a second player join at the start: he stands beside you, nobody blows up, and his body shades the floor at his own feet. {tags:multiplayer,splitscreen,vr,flatscreen} {test:coop_spawn}
 Flat-screen or VR: With a second player in the grass: the blades lie flat under his feet in your view and rise when he steps off. {tags:splitscreen,multiplayer,vr,flatscreen} {test:hub_grass}
-Flat-screen or VR: Both players run a drill: you see his bit spin, and when one puts his away or leaves, only his goes silent. {tags:splitscreen,multiplayer,weapons,vr,flatscreen} {test:mp_coop_flatseat}
 Flat-screen: Start mp_local.ps1 (two games side by side). Slide, then aim down the sights standing, crouched and sliding, and watch from the other window: he leans back with his legs out, his head is behind the sight, nothing crosses his face. {tags:flatscreen,multiplayer} {test:mp_coop_guns}
 Flat-screen or VR: In mp_local.ps1, spin the revolver and walk up to a wall button: the other player sees the gun turn and come home, and the hand reach and press. {tags:vr,flatscreen,weapons,multiplayer} {test:mp_coop_guns}
 ## Deathmatch, clothes and bots
