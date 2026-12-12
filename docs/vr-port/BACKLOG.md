@@ -372,3 +372,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
   commented out). (`readytime`, one for every client, is each player's `.vr_readytime` since 2026-11-19.)
 
 - Weapon attachments (attach1, 2026-11-26): the system and the bayonet are in; the next kinds (scopes, under-barrel grenade launcher / flamethrower, nailgun igniter, LG lenses and more) and the open points: docs/vr-port/ATTACHMENTS.md, "The system" and "Ideas"; archive/ROUND26.md "attach1".
+
+## 12. Review of next through 7a8bd41912
+
+See [the numbered review](REVIEW_NEXT_1212.md) for reproduction steps and recommendations. Start with the large-save join stall, local seat isolation and remote movement settings (1–5). Gameplay checks are 6–8, profiling candidates 9–12 and test gaps 13–15.

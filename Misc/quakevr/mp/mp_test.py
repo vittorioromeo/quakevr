@@ -288,20 +288,20 @@ def join(s, listen=False, flat="", lag=0.0, jitter=0.0, loss=0.0, level="e1m1", 
     else:
         srv = s.server(dedicated=True)
     srv.start()
-    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario;
-    # QVR_MP_SLOWSTART=1: once it is up, as before)
+    # (mpfast: the clients start up while the server loads its map, their connects once it is up: ~1 s a scenario)
     def clients():
         # (B always through a proxy: with no lag it only counts B's traffic)
         return (None if listen else s.client("A", flat="A" in flat).start(),
                 s.client("B", flat="B" in flat, lag_ms=lag, jitter_ms=jitter, loss=loss, proxy=True).start())
-    if not slowstart("join", s.test):
+    delayed = slowstart("join", s.test)
+    if not delayed:
         a_, b = clients()
     # (a listen host: maxplayers and listen before the map, its start-up map (vrstart, a server of 1) shut down first;
     # a dedicated server has its -dedicated 4 slots)
     srv.cmd("%s%scoop 1; deathmatch 0; skill 1; map %s; vr_mp_status" % (
         "disconnect; maxplayers 4; listen 1; " if listen else "", srv_first + "; " if srv_first else "", level))
     srv.wait(r"mp_server: map=%s" % level, 120, what="the server on %s" % level)
-    if slowstart("join", s.test):
+    if delayed:
         a_, b = clients()
     a = a_ or a
     if not listen and not a_second:
@@ -13332,8 +13332,7 @@ def syncaudit(s, flat):
 
 def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
     # (testspeed) the games start without the hub (mp_harness: -nostartmap; its clients select Quake's campaign as the
-    # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since). QVR_MP_STARTMAP=1 in the
-    # environment: the hub for every scenario.
+    # hub did: flatgreen3, mp_flow, mp_predict and mp_predictclimb need no hub since).
     # (mpopen) the scenario's block of ports free first: a game left over (or another run's) holding its server port made
     # the next scenarios' servers exit at start; the next free block then, said
     port, busy = free_base_port(args.port)

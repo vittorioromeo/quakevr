@@ -3013,7 +3013,7 @@ QVR_CVAR(vr_flat_upscale, "1", CVAR_ARCHIVE)           // ... the upscale (vr_up
 QVR_CVAR(vr_flat_upscale_sharpness, "0.5", CVAR_ARCHIVE) // ... its sharpening (FSR, NIS; DLSS: RCAS on its output), 0 none .. 1 most
 // NVIDIA Reflex in flat-screen play (vr_reflex.cpp, vr_d3dbridge.cpp; TEMPORAL.md 9a): 0 off, 1 on, 2 on + boost (the GPU's clocks kept up). On: the window presents through a D3D12 flip swapchain (to the session's end; vr_d3dbridge.cpp), NVAPI's sleep mode limits the frames (host_maxfps's interval) and its markers measure the latency (vr_reflex_stats). Not in VR.
 QVR_CVAR(vr_flat_reflex, "0", CVAR_ARCHIVE)
-// HDR output in flat-screen play (vr_flathdr.cpp; flathdr): 1 Auto (on while Windows HDR is on for the window's screen: the window presents scRGB through the D3D12 bridge's flip swapchain), 0 Off (the SDR present as before). Needs Tone Mapping (vr_flat_tonemap) and an NVIDIA card (the bridge); not with DLSS frame generation.
+// HDR output in flat-screen play (vr_flathdr.cpp; flathdr): 1 Auto (on while Windows HDR is on for the window's screen: the window presents scRGB through the D3D12 bridge's flip swapchain), 0 Off (the SDR present as before). Needs Tone Mapping (vr_flat_tonemap) and an NVIDIA card (the bridge). Compatible with DLSS frame generation.
 QVR_CVAR(vr_flat_hdr, "1", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_hdr_paperwhite, "200", CVAR_ARCHIVE)   // ... paper white in nits: the scene's 1.0 and the HUD, menus and console (scRGB 1.0 is 80 nits)
 QVR_CVAR(vr_flat_hdr_peak, "0", CVAR_ARCHIVE)           // ... the brightest the picture's shoulder rolls up to, in nits (0: the screen's own peak, from Windows)
