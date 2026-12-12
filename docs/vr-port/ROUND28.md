@@ -7029,3 +7029,187 @@ Host_ClearOtherSeats' client state reset.
   disconnect, a demo, the game folders mounted again, and quit. (On vrstart a player need only be in his slot: below.)
 - **Not fixed, seen here:** three or four seats taken to vrstart by a changelevel spawn in one frame, and two of three
   telefrag (the hub has one start, no coop ones; VR_CoopSpawnPoint finds the start free again). Joining one by one is fine.
+
+## rigposes, part s0: Scan This Humanoid, the scan's humanoids gone, the scan and Go judging alike (branch agent/rigposes, 2026-12-12)
+
+His words: 'a "scan this humanoid" button which scans one humanoid type with all poses'; 'the extra spawned humanoids for
+the "scan" never go away even if I restart vr_rigstudio'; 'sometimes some problems are detected in some keyframe-based
+animations but then once I press "Go" they disappear'. All in `vr_rigstudio_qol.cpp` (reference: RIGSTUDIO.md, "Scans
+and their humanoids").
+
+- **Scan This Humanoid** (Problems, beside Scan All / Scan This Class; `vr_rigstudio_qol scankind`): the subject's kind
+  alone (one humanoid of its kind beside it), every class it holds, every pose and phase. Rows of the other kinds stay
+  (only that kind's rows are dropped first). A scan shows a progress bar (kind, class, keys so far) and Stop; what was
+  measured stays listed.
+- **The humanoids go.** Why they stayed (read from the code; the old build was not run): a scan turned the Compare grid on and never off again (`q.grid`), and opening
+  the studio again while open reloaded the room with that flag still set, so the grid was spawned again in the new map.
+  Now: a scan puts the grid back as it was before it (`scanStop`), by every way out (done, Stop, the Compare box
+  unticked, the studio closed, a map change, a loaded save); closing the Compare window takes its grid away; a map
+  change or a load turns the grid off. **Saves:** the grid's humanoids could get into a save (and the subject always
+  does). `VR_RigStudioBeforeSave` (host_cmd.c, before the save's snapshot) removes the grid, which stands again on the
+  next frame; a scan begins its class again. **Strays:** `sweepStrays` removes every studio stand-in that is neither the
+  subject nor the grid's (a monster never hurt whose `vr_rs_aim` / `vr_rs_aimon` is set: the studio sets them every
+  frame, and they are saved), when the subject is staged and on the first frame after a loaded save (the studio open or
+  not: an old save's subject and grid go too).
+- **The scan and Go judge the same thing.** Reproduced with his archived keys (a copy of `ironwail_after_vr.cfg`'s
+  vr_agrunt_poses, _grips, _ik_stretch), `vr_rigstudio_qol gocheck`: every listed row of a Scan All opened as Go does,
+  the subject's flags against the scan's (the aim off target left out: only the subject is measured for it).
+
+  | | rows listed | same | vanished | changed |
+  |---|---|---|---|---|
+  | before | 242 | 147 | 60 | 35 |
+  | after | 205 | 204 | 1 | 0 |
+
+  The causes, and which side was right:
+  1. *The scan measured once, 24 frames in* (longer only while a second grip eased): arms still easing, and the run's
+     bob caught at any point of its swing. Artefacts of the scan. Now one rule for both (`judgeFeed`): the measure once
+     it stands still for 12 frames, else (the run's bob) the worst over 62 frames; the subject's live row uses it too.
+  2. *The grid's humanoids aimed at the subject's own aim target from the side* (46 to 184 units off): another pose
+     than Go's. Now each aims at its own target, moved as far as it stands from the subject.
+  3. *The Dazzle Shield was never held in a scan* (its rows were the stance's measure under the shield's name). Now
+     held as on the subject, with 96 frames for its rise, and as many for the next key (its fall).
+  4. *Go left a strike's timeline as it was* (playing, or scrubbed off the key): the subject showed another moment of
+     the act and the live measure cleared the row. Now Go parks the timeline on the row's key, and the subject's row is
+     not refreshed while its timeline plays or is off the key. Nothing found that shows only in motion: the scan holds
+     keys, it never plays them.
+  5. *A reach at its band's edge sits on the 0.5 threshold* and was listed or not by its last digit: a hair (0.01) past
+     a threshold is none.
+  Left: 1 row (Death Knight, Two Melee Weapons, Diagonal wind-up: listed "hand out of reach" by the scan, 0.00 on the
+  subject); not found why. The scan now lists 205 keys with problems where it listed 242 (big 97 -> 69).
+- **Tests:** `vr_rigstudio_test_grid` (new, Debug > Tests > Rig Studio: Scan and Compare Humanoids Gone Test) 13/0:
+  stand-ins counted after a scan's end, a stopped Scan This Humanoid, the Compare window closed, a save with the grid up
+  (loaded: only the old subject was in it, swept), a map change, the studio closed. rigstudio_qol 27/0,
+  rigstudio_autofix 17/0. POSE_PARITY.md: Scan This Humanoid is flat only (the VR Problems page's slots are full).
+- **Not done here, for the next worker** (the brief's s1, s2, s2b, s3; nothing of them is in the tree):
+  - *s1, what the code says.* A one-handed melee weapon's right hand is `agMelee` (vr_builtins_agpose.inc; its twin
+    VR_AGP_Melee in game/vr_armedgrunt_pose.cpp): the ready place is VR_AGP_READY blended to
+    `meleetell::guard(class)` by the three Guard sliders (1 by default; not in his config, so 1), and the Melee class's
+    Aim key is added after (`agkAdd`: place added, turn applied to the blade's frame), through the whole swing too. The
+    guard is not hidden as such: it is the Swing Keys window's "Guard" key (quakevr/data/meleetell_keys.txt, one per
+    sword / axe / hammer, every kind); the two are simply never shown as one pose. Two-handed melee and Two Melee use
+    the same guard by `agTellClass`, so they have the same layer; the off hand's ready place (VR_AGP_FREE_L) is one
+    constant, no layer. Weapons by class (`meleetell::weaponClass`): hammer = Mjolnir, AD's hammer and mace; axe = the
+    other heavy ones (axe, AD's phantom sword); sword = everything not heavy (swords, crowbar, daggers).
+  - *A design that keeps every drawn pose:* classes Sword 23, Axe 24, Hammer 25 (vr_agpose_shared.h), Melee 2 kept as
+    the key they fall back to when they have none of their own (as a gun category falls back to the Rifle: `rifleOf`,
+    `sourceCode`, `shippedOf`; unlike the categories the fallback must also hold for a kind that follows another's rows
+    and for an archived Melee key, or the knights' own Melee rows are lost). The guard folded into the Ready key at the
+    key's read (`agkAdd` and its twin): stored key = Melee key + (fitted guard place - VR_AGP_READY) and its turn
+    composed with the rotation from the READY frame to the guard's; the engine takes the guard back off, so the swing's
+    arcs stay where they are (tells, parries, the audit) and an unedited key is bit-equal (no conversion when the class
+    has no key of its own). Copying Ready from axe to hammer then gives the same visible pose. About 70 places name the
+    classes (20 files: both studios' class lists, weaponsFor, dazzleClass, the IK stretch rows, the class tests).
+  - *s3, the off-hand offsets:* his 119020 fix and the other large grip offsets are listed by
+    `C:/OHWorkspace/qvr-kit/scratch/poseodd.py`; none were touched here.
+
+## questfinal: everything of 2026-12-12 on the Quest 3 (branch agent/questfinal, 2026-12-12)
+
+Build A = f72d0626c0, build B = e9ef0c15cf (2026-12-12 16:32), his settings with dynamic resolution on, the headset
+lying still, unattended launches in the order ABBA ABBA: four a side. Tables, pictures, scripts: review/questfinal/.
+
+- **A crash found and fixed: the destruction yard opened from the hub** (the highlights panel's TRY IT OUT,
+  `vr_scenario highlight_destruction`) killed the game on the Quest, in 3 launches of 3 (A twice, B once with today's
+  scenario file on it). The scenario turns `vr_geomod` on while the hub is still running, so the hub's next server frame
+  puts its brush classification on the job pool (about 0.43 s there); the `map` command then shuts that server down, and
+  the job asked `world()` for the model, null by then (`texOf`, vr_geomod.cpp). `joinWorldReaders` (vr_progs.cpp) joined
+  the hull's, box3d's and the navmeshes' jobs and not this one. The race is geomodperf's (ee8c4f7b7f, 2026-12-10); the
+  yard (03ab023ab7, the same day as this) is what opened it to players from a big map. Now `geomod::finishLoads` is
+  joined there too, and the job reads the model it was posted for. The fixed build did the same step
+  7 times in three launches (the pictures', the soak's five laps, the last merged build's). Cost: opening the yard from the hub waits for that job, about 0.43 s within the load.
+- **Frame times: nothing is worse than B beyond the noise.** Medians of the launches, B -> A:
+
+| scene | fps | late frames % | CPU busy ms | GPU ms | eyes' scale |
+|---|---|---|---|---|---|
+| vrstart | 72.0 -> 72.0 | 0.5 -> 0.4 | 7.99 -> 7.99 | 13.23 -> 13.14 | 0.55 -> 0.55 |
+| e1m1 | 72.0 -> 72.0 | 0 -> 0 | 6.35 -> 6.37 | 8.54 -> 8.40 | 1.00 -> 1.00 |
+| ten melee foes | 70.0 -> 70.1 | 3.7 -> 2.7 | 9.23 -> 9.43 | 11.99 -> 11.97 | 0.62 -> 0.59 |
+| the yard, before | 72.0 -> 72.0 | 0 -> 0 | 7.42 -> 7.49 | 11.34 -> 11.15 | 0.95 -> 0.95 |
+| six rockets at the ground | 71.4 -> 71.5 | 1.8 -> 1.5 | 7.39 -> 7.55 | 8.90 -> 9.04 | 0.78 -> 0.76 |
+| six rockets at walls | 71.0 -> 71.2 | 3.0 -> 2.7 | 7.94 -> 7.85 | 8.69 -> 8.86 | 0.71 -> 0.70 |
+| grass walked through | 71.7 -> 72.0 | 2.4 -> 3.1 | 9.38 -> 9.31 | 7.54 -> 7.57 | 1.00 -> 1.00 |
+| grass burning | 72.0 -> 72.0 | 0.1 -> 0.1 | 7.40 -> 7.40 | 7.83 -> 7.87 | 1.00 -> 1.00 |
+| moss hanging | 70.5 -> 70.1 | 5.3 -> 5.4 | 8.10 -> 8.30 | 10.38 -> 10.27 | 0.65 -> 0.66 |
+| moss burning | 69.9 -> 69.9 | 7.7 -> 8.4 | 8.11 -> 8.18 | 10.57 -> 10.31 | 0.65 -> 0.65 |
+
+  Worst frames 16 to 28 ms, alike on both sides, nearly all the runtime's wait for the GPU. The CPU is 0.2 ms up in the
+  crowd and by the moss, the two sides' ranges overlapping: not told apart from noise by four launches. perf.txt's
+  "grass", "grasswalk" and "grassburn" rows are without 3D grass (off by default on the Quest, and so in his settings):
+  perf_burn_walls.txt has them with `vr_grass 1`.
+- **vrstart's 47-49 fps** (dynres off): with normal settings it holds 72, the same as B, and it has no room left: the
+  eyes are at 0.55, the smallest allowed, and the GPU still takes 13.1 of a frame's 13.9 ms. (Dynres off was not
+  measured again here.)
+- **The picture on GLES**, both eyes, beside the PC's: the drill's bit, the light round a hole in the container (its
+  lightmap too), the container with five holes, the bunker's hole, texture tweaks, the tutorial's fence and Mantling
+  panel, the highlights panel, moss and a cobweb burning, burnt grass: all right. Less moss and fewer webs than the PC
+  are the Quest's Low settings.
+- **14 minutes' soak** (the fixed build; 5 laps of 8 maps with rockets, fights, fires): no crash, no GL error, nothing new in the log.
+  (One GL error 0x502 follows `vr_eyeshot 3`, the panel's test shot, on both builds.)
+  - Memory: the game's textures and hunk are the same each lap; the app's total rose 2435 -> 2489 MB from lap 2 to lap 5,
+    all of it in the driver's graphics memory. Too short to say whether that stops.
+  - First use, over 20 ms: one, `box3d new prop` 101 ms in the crowd (lap 1 only). Every lap: spawning ten foes 44-58 ms of
+    quakec, a parry wave 17 ms, setting moss alight 35 ms (the test's command). The rest over 20 ms is map loads.
+  - **One map change of 40 froze for 3.2 s**, 3007 ms of it in the `map` command: that is the length at which
+    `Host_ShutdownServer` gives up sending its last messages (host.c, `> 3.0`), so most likely that wait. Not
+    reproduced, not changed.
+  - `sound/horde/nyom.wav` is asked for by the horde and not there (the log says so at each start of it).
+- **"The game data on the Quest is from 1.2.0-beta6"**: right about the stamp, wrong about the files. 4791 of the 4803 data files
+  were next's already; the developer's pushes had never written `data_version.txt`. With the stamp of the tree the
+  message is gone. Setup's Quest step always writes it (QuestFiles.cs, read and not run). The kit's quest_data_sync.py
+  now writes it after a push with no failure.
+- **Left on the headset:** this branch merged with next 79ee468fed, its data (all 4812 tracked files equal), running.
+- **Tests** (PC, the same merged tree): vrdestruct 26/0, geomodx 26/0, geomodsave 37/0, worldrelight 21/0, drill 47/0,
+  geomodledge 5/0, selfchecks 109/0, mp_geomod 40/0, mp_geomodjoin 21/0. No PC test makes the race happen on purpose: the
+  Quest launches are the proof.
+
+## spawnspread: players arriving where another stands go beside him, side by side (branch agent/spawnspread, 2026-12-12)
+
+His words: "yes, fix it, everyone side by side." Found by splitcrash: three or four seats taken to vrstart by a
+changelevel, and all but one dead on arrival.
+
+- **Reproduced** (3 seats, `changelevel vrstart`, developer prints in the spawn code): the hub has one
+  info_player_start, no coop ones. Seat 1 took it. Seat 2 found it taken and VR_DMSpotBeside's place 96 before it. Seat
+  3 found no place: that search tried 8 directions at 48, 96 and 144 units, each needing a straight clear path and no
+  player's middle within 64: at 48 every one is within 64 of the player in the start, the place at 96 before it was
+  seat 2's, the rest are the hub's walls. With no place VR_CoopSpawnPoint gave the start back, and the two players in it
+  telefragged each other (each one's teledeath kills the other). Two seats fit, so two arrived alive; joining one by one
+  is the same search, so a third joining late died the same way on any map with one start and little room.
+- **Fixed, where a player arrives** (Quake/game/vr_spawnplace.cpp; not in deathmatch): PutClientInServer asks
+  VR_SpawnPlace_Arrive about the spot SelectSpawnPoint gave, whatever gave it (a coop start, the only start, a
+  campaign's, a checkpoint, AD's, the horde's). A living player's box in it (what the arrival's teledeath would touch):
+  the first free place beside it, 48 apart, the spot's own row first (right, left, two right, two left, three), then the
+  rows before and behind, out to 144. Free: the player's box slides there from the spot in a straight line (over a
+  step's 18 if it must), the spot's eyes see its eyes, a floor under it no lower than a step under the spot's floor (he
+  is put on it), nothing solid in it (a monster, a box, a door), no living player's box within 8, feet, middle and eyes
+  in no liquid, and no trigger touching it that doesn't touch the spot too (teleporters, changelevels, items; a trigger
+  round the whole start room doesn't count). He faces as the spot does (the old marker, VR_BesideSpotTake).
+  VR_CoopSpawnPoint no longer looks for a place itself outside deathmatch (it gives the first start, taken).
+- **No free place** (a closet): he arrives in the spot. The arrival's teledeath spares players outside deathmatch
+  (classname teledeath_arrival: VR_SpawnPlace_Tdeath, tdeath_touch; it still kills a monster in the spot, as id's), and
+  two living players in each other pass through each other until they are apart (world.c SV_ClipToLinks, a trace of
+  one starting inside the other: VR_TeammatesLetOut, Quake/vr/vr_spawnspread.cpp). Nobody dies, nobody is stuck, and
+  once apart they meet as ever.
+- **Unchanged:** deathmatch (its starts, its own place beside a start when all are taken, telefrags), id's telefrag by
+  teleporters in every mode, single player, and a map with enough coop starts (each player on a start, as before:
+  e1m1 and start with four seats).
+- **Test:** `Misc/quakevr/spawn_spread_test.sh <agent> [1 2 3 4 desk]` (vr_spawn_spread_test,
+  Quake/vr/vr_spawnspread_test.cpp): the seats join one by one, then arrive together by changelevel on vrstart, start,
+  e1m1, vrdestruct, vrtutorial, vrtesthall and vrspawntest, then are killed and respawned on vrspawntest among hazards
+  (a crucified zombie, a pit, a pillar, water, a teleporter, a changelevel trigger: each in a place the search tries
+  first) and in a closet. Each time: alive, boxes apart (the closet: all in the start, each free to move through the
+  others), on the floor, stuck in nothing; on a one-start map in the start's sight, facing as it does, dry, in no
+  trigger of their own; on a map with coop starts each on a start; and the player in the start, moved at the nearest
+  other, meets him. `vrspawntest` is `Misc/quakevr/make_vrspawntest_map.py --compile` (its closet's fourth wall is a
+  func_wall: qbsp fills a closet sealed by world brushes as outside the map, in the player's hull too).
+  seat_maps_test requires living players on vrstart now.
+- **Remote players:** the same PutClientInServer; mp_test.py's mp_coop, mp_coopbots, mp_dedicated and mp_coopspawn run
+  it with a remote client and with bots.
+- **Not done:** a test of deathmatch staying the same beyond the existing ones (the deathmatch path is not touched: the
+  three hooks all return at once in deathmatch). In the World campaign a player put beside a start takes the world's
+  fog, not the start's own (the marker carries no fog keys).
+- **Tests run** (PC mock, merged with origin/next): spawn_spread_test 1, 2, 3, 4 seats and desk; seat_maps_test 1-4
+  and desk; coop_spawn_test; the seat_* scripts; mp_coop, mp_coopbots, mp_dedicated, mp_coopspawn; the release
+  compiles. seat_sync_test's wounds, woundmatch and rope parts fail (seat 1's shot at seat 2 is never fired: shells 17 ->
+  17; seat 2's copy of seat 1 on the rope steps unevenly): the base commit 79ee468fed fails them the same way, built and
+  run the same.
+- **Picture:** review/spawnspread/four_on_vrstart.png (four flat seats after `changelevel vrstart`; seat 4, the row's
+  far end, stepped out before the row and looks back at the other three).

@@ -61,6 +61,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_seat.hpp"
+#include "vr_server.hpp"
 #include "vr_trace.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -498,6 +499,141 @@ void sideDepths(edict_t* p, float (&out)[4], bool say = false)
                        tr.endpos[1],
                        tr.endpos[2]);
         }
+    }
+}
+
+// drillburn s1 ("Whatever the other weapons do"): the held chainsaw's or drill's cut of another player against a gun's
+// shot (T_Damage) and a sword's blow (T_Damage_VRMelee) of the same hand, in every mode. The other player is stood on the
+// bit; the game's rules set as each mode's (deathmatch, coop and teamplay are the game's globals; a team is .steam).
+struct PvpMode
+{
+    const char* name;
+    float       deathmatch, coop, teamplay;
+    bool        sameTeam, hurts;
+};
+// clang-format off
+constexpr PvpMode pvpModes[] = {
+    {"co-op (splitscreen, online)",              0.f, 1.f, 0.f, true,  true},
+    {"co-op, teamplay 1 (no friendly fire)",     0.f, 1.f, 1.f, true,  false},
+    {"co-op, teamplay 2 (friendly fire)",        0.f, 1.f, 2.f, true,  true},
+    {"deathmatch",                               1.f, 0.f, 0.f, false, true},
+    {"deathmatch, teamplay 1, his own team",     1.f, 0.f, 1.f, true,  false},
+    {"deathmatch, teamplay 1, the other team",   1.f, 0.f, 1.f, false, true},
+    {"deathmatch, teamplay 2, his own team",     1.f, 0.f, 2.f, true,  true},
+};
+// clang-format on
+
+[[nodiscard]] edict_t* otherPlayer(edict_t* p)
+{
+    for (int i = 1; i <= svs.maxclients; i++)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (e != p && !e->free && svs.clients[i - 1].active && e->v.health > 0.f)
+        {
+            return e;
+        }
+    }
+    return nullptr;
+}
+
+// One blow of `fn` (T_Damage, T_Damage_VRMelee: targ, inflictor, attacker, damage; VR_Chainsaw_Cut: the hand) by `p`.
+void pvpBlow(const func_t fn, edict_t* p, edict_t* other, const bool cut)
+{
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(p);
+    if (cut)
+    {
+        G_FLOAT(OFS_PARM0) = 1.f; // cVR_MainHand
+    }
+    else
+    {
+        G_INT(OFS_PARM0)   = EDICT_TO_PROG(other);
+        G_INT(OFS_PARM1)   = EDICT_TO_PROG(p);
+        G_INT(OFS_PARM2)   = EDICT_TO_PROG(p);
+        G_FLOAT(OFS_PARM3) = 10.f;
+    }
+    server::commandBroadcastBegin();
+    PR_ExecuteProgram(fn);
+    server::commandBroadcastEnd();
+}
+
+void pvp(testkit::Tally& t, const char* name, edict_t* p, const bool kill)
+{
+    const progs::ServerVm vm;
+    edict_t*              other  = otherPlayer(p);
+    const func_t          fns[3] = {progs::findFunction("T_Damage"),
+                                    progs::findFunction("T_Damage_VRMelee"),
+                                    progs::findFunction("VR_Chainsaw_Cut")};
+    const int             steam  = progs::fields().steam;
+    glm::vec3             hand, tip;
+    if (!t.check(other != nullptr, name, "another living player") || !t.check(serverBit(p, hand, tip), name, "the bit") ||
+        !t.check(fns[0] && fns[1] && fns[2] && steam >= 0, name, "the game's functions"))
+    {
+        return;
+    }
+    const bool      drill = static_cast<int>(progs::fieldFloat(p, progs::fields().weaponflags)) & 1;
+    const char*     what  = drill ? "drill" : "chainsaw";
+    const glm::vec3 dir   = glm::normalize(tip - hand);
+    // (the other player's box 6 units onto the tip, the bit at his chest's height)
+    glm::vec3 at            = tip + dir * (other->v.maxs[0] - 6.f);
+    at.z                    = tip.z - 8.f;
+    const int   flagsWas[2] = {static_cast<int>(p->v.flags), static_cast<int>(other->v.flags)};
+    const float was[3]      = {pr_global_struct->deathmatch, pr_global_struct->coop, pr_global_struct->teamplay};
+    const float teamWas[2]  = {progs::fieldFloat(p, steam), progs::fieldFloat(other, steam)};
+    VectorCopy(&at.x, other->v.origin);
+    other->v.velocity[0] = other->v.velocity[1] = other->v.velocity[2] = 0.f;
+    SV_LinkEdict(other, false);
+    p->v.flags            = static_cast<float>(flagsWas[0] & ~FL_GODMODE);
+    other->v.flags        = static_cast<float>(flagsWas[1] & ~FL_GODMODE);
+    const float ownHealth = p->v.health;
+    const Stats before    = stats();
+    for (const PvpMode& m : pvpModes)
+    {
+        pr_global_struct->deathmatch    = m.deathmatch;
+        pr_global_struct->coop          = m.coop;
+        pr_global_struct->teamplay      = m.teamplay;
+        progs::fieldFloat(p, steam)     = 1.f;
+        progs::fieldFloat(other, steam) = m.sameTeam ? 1.f : 2.f;
+        bool hurt[3];
+        for (int w = 0; w < 3; w++)
+        {
+            other->v.health     = 100.f;
+            other->v.armorvalue = 0.f;
+            pvpBlow(fns[w], p, other, w == 2);
+            hurt[w] = other->v.health < 100.f;
+        }
+        Con_Printf("drill_pvp: %s: a gun %s, a sword %s, the %s %s\n",
+                   m.name,
+                   hurt[0] ? "hurts" : "spares",
+                   hurt[1] ? "hurts" : "spares",
+                   what,
+                   hurt[2] ? "hurts" : "spares");
+        t.check(hurt[0] == m.hurts && hurt[1] == m.hurts, name, va("%s: the gun and the sword as the mode's rule", m.name));
+        t.check(hurt[2] == hurt[0] && hurt[2] == hurt[1], name, va("%s: the %s as the gun and the sword", m.name, what));
+    }
+    pr_global_struct->deathmatch    = was[0];
+    pr_global_struct->coop          = was[1];
+    pr_global_struct->teamplay      = was[2];
+    progs::fieldFloat(p, steam)     = teamWas[0];
+    progs::fieldFloat(other, steam) = teamWas[1];
+    const Stats& after              = stats();
+    t.check(p->v.health == ownHealth, name, "the holder's own body never cut");
+    if (drill)
+    {
+        t.check(after.grinds > before.grinds && after.bled > before.bled, name, "the drill's cuts of him bled");
+        t.check(after.binds == before.binds, name, "the drill binds no player");
+    }
+    other->v.health = kill ? 1.f : 100.f;
+    if (kill)
+    {
+        // (as the game is: co-op) the cut that kills him: dead, by the holder (the obituary is the other weapons')
+        pvpBlow(fns[2], p, other, true);
+        t.check(other->v.health <= 0.f && other->v.deadflag != 0.f, name, va("the %s kills him", what));
+    }
+    p->v.flags = static_cast<float>(flagsWas[0]);
+    if (!kill)
+    {
+        other->v.flags = static_cast<float>(flagsWas[1]);
     }
 }
 
@@ -1202,6 +1338,10 @@ QVR_DEBUG_CMD void test_f()
             t.check(s.binds > dts.foeStats.binds, name, "it bound the bit");
         }
         dts.foe = 0;
+    }
+    else if (!strcmp(phase, "pvp"))
+    {
+        pvp(t, name, p, Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "kill"));
     }
     else if (!strcmp(phase, "lying"))
     {
