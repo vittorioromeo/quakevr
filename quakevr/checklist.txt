@@ -32,6 +32,8 @@ Flat-screen or VR: Load your quicksave from 12-12 15:50 (vrstart, the big drille
 Flat-screen or VR: With the drill, dig a wide, ragged hole in a floor or a wall, from all sides: no small pieces stay hanging in the air. Ledges, planks and the bridge's boards still stay up. {tags:flatscreen,vr,weapons} {test:vrstart}
 Flat-screen or VR: Cut some grass (or shoot low through it) and then blow up the ground there: the cut blades fall into the new hole and lie on its floor, also the ones that were already lying on the grass. {tags:flatscreen,vr,weapons} {test:vrstart}
 Flat-screen or VR: Blast the steel container (and other walls) in the destruction yard: the wall beside the hole keeps the light it had, with no dark rectangle and no paler square round the hole. {tags:vr,flatscreen} {test:highlight_destruction}
+Flat-screen or VR: Enemy melee by difficulty: fight a knight and a fist grunt on Normal, Hard, then Nightmare: the wind-up, the pause before the strike and the recovery get shorter, the strike itself is as fast on each; Normal is as it was. Tune it in Debug > Tunables > Combat > Armed Grunts - Melee by Difficulty (Wind-Up and Pause, Recovery for each difficulty). {tags:vr,flatscreen,enemies} {test:meleeaudit_knight}
+VR: Reminder, yours to pose: grunts run with the sword pointed forward because of their Ready pose (the Run pose shows only with no enemy). Advanced Settings > Combat > Armed Grunts > Grip Editor > Drag Mode (Grab and Place), walk up to a grunt with a sword, press Pose > until the panel says Ready, grab the sword, turn its point up, let go, Done. This also raises the guard it stands in before a swing. {tags:vr,enemies} {test:meleeaudit_knight}
 
 # Session: Flat-screen
 

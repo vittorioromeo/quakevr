@@ -49,7 +49,7 @@ inline constexpr Tunable vr_knockdown_stir_legs{"vr_knockdown_stir_legs", "0.6",
 inline constexpr Tunable vr_knockdown_gun_self_weight{"vr_knockdown_gun_self_weight", "2", tunableValue("2")};
 inline constexpr Tunable vr_knockdown_stir_force{"vr_knockdown_stir_force", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3719]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3723]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_knockdown_ledge_backpedal = tunables[507];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_speed = tunables[508];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_least = tunables[509];
@@ -66,29 +66,29 @@ inline constexpr Tunable& vr_knockdown_ledge_backpedal_balance = tunables[519];
 inline constexpr Tunable& vr_knockdown_ledge_topple = tunables[520];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_reach = tunables[521];
 inline constexpr Tunable& vr_knockdown_ledge_backpedal_yaw = tunables[522];
-inline constexpr Tunable& vr_knockdown_damage = tunables[1347];
-inline constexpr Tunable& vr_knockdown_bash = tunables[1348];
-inline constexpr Tunable& vr_knockdown_stamina = tunables[1349];
-inline constexpr Tunable& vr_knockdown_surprise_angle = tunables[1350];
-inline constexpr Tunable& vr_knockdown_search = tunables[1382];
-inline constexpr Tunable& vr_knockdown_water_search = tunables[1383];
-inline constexpr Tunable& vr_knockdown_water_climb = tunables[1384];
-inline constexpr Tunable& vr_knockdown_water_giveup = tunables[1385];
-inline constexpr Tunable& vr_knockdown_ledge_drop = tunables[1395];
-inline constexpr Tunable& vr_knockdown_ledge_reach = tunables[1396];
-inline constexpr Tunable& vr_knockdown_ledge_margin = tunables[1397];
-inline constexpr Tunable& vr_knockdown_wiggle_pause = tunables[1398];
-inline constexpr Tunable& vr_knockdown_stir = tunables[1399];
-inline constexpr Tunable& vr_knockdown_stir_rate = tunables[1400];
-inline constexpr Tunable& vr_knockdown_stir_deg = tunables[1401];
-inline constexpr Tunable& vr_knockdown_stir_time = tunables[1402];
-inline constexpr Tunable& vr_knockdown_stir_pause = tunables[1403];
-inline constexpr Tunable& vr_knockdown_stir_joints = tunables[1404];
-inline constexpr Tunable& vr_knockdown_stir_head = tunables[1405];
-inline constexpr Tunable& vr_knockdown_stir_arms = tunables[1406];
-inline constexpr Tunable& vr_knockdown_stir_legs = tunables[1407];
-inline constexpr Tunable& vr_knockdown_gun_self_weight = tunables[1408];
-inline constexpr Tunable& vr_knockdown_stir_force = tunables[1409];
+inline constexpr Tunable& vr_knockdown_damage = tunables[1351];
+inline constexpr Tunable& vr_knockdown_bash = tunables[1352];
+inline constexpr Tunable& vr_knockdown_stamina = tunables[1353];
+inline constexpr Tunable& vr_knockdown_surprise_angle = tunables[1354];
+inline constexpr Tunable& vr_knockdown_search = tunables[1386];
+inline constexpr Tunable& vr_knockdown_water_search = tunables[1387];
+inline constexpr Tunable& vr_knockdown_water_climb = tunables[1388];
+inline constexpr Tunable& vr_knockdown_water_giveup = tunables[1389];
+inline constexpr Tunable& vr_knockdown_ledge_drop = tunables[1399];
+inline constexpr Tunable& vr_knockdown_ledge_reach = tunables[1400];
+inline constexpr Tunable& vr_knockdown_ledge_margin = tunables[1401];
+inline constexpr Tunable& vr_knockdown_wiggle_pause = tunables[1402];
+inline constexpr Tunable& vr_knockdown_stir = tunables[1403];
+inline constexpr Tunable& vr_knockdown_stir_rate = tunables[1404];
+inline constexpr Tunable& vr_knockdown_stir_deg = tunables[1405];
+inline constexpr Tunable& vr_knockdown_stir_time = tunables[1406];
+inline constexpr Tunable& vr_knockdown_stir_pause = tunables[1407];
+inline constexpr Tunable& vr_knockdown_stir_joints = tunables[1408];
+inline constexpr Tunable& vr_knockdown_stir_head = tunables[1409];
+inline constexpr Tunable& vr_knockdown_stir_arms = tunables[1410];
+inline constexpr Tunable& vr_knockdown_stir_legs = tunables[1411];
+inline constexpr Tunable& vr_knockdown_gun_self_weight = tunables[1412];
+inline constexpr Tunable& vr_knockdown_stir_force = tunables[1413];
 #endif
 
 } // namespace qvr
