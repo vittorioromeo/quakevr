@@ -638,6 +638,7 @@ void agTimes(edict_t* g) // VR_AGP_Times
         tw            = k == 0 ? 0.08f : k == 1 ? 0.12f : 0.14f;
         ts            = k == 0 ? 0.1f : k == 1 ? 0.11f : 0.13f;
         tr            = k == 0 ? 0.18f : 0.24f;
+        meleetell::punchTimes(tw, ts, tr); // (meleeunarmed: each phase by its multiplier, vr_unarmed_tell_mul_*)
     }
     else if (act == agSaw)
     {
@@ -658,6 +659,7 @@ void agTimes(edict_t* g) // VR_AGP_Times
         ts = 0.12f;
         th = 0.1f;
         tr = 0.16f;
+        meleetell::shoveTimes(tw, ts, th, tr); // (meleeunarmed: as a punch's)
     }
     else
     {
@@ -724,6 +726,15 @@ void agCallGE(func_t f, edict_t* g, edict_t* p)
     return sh + d * (0.8f * agArmOf(left) + 2.5f);
 }
 
+void agPunchBlow(edict_t* g, AgV fist, AgV way) // VR_AGP_PunchBlow: a punch's blow, its fist at `fist` moving along `way`
+{
+    AF(g, vr_ag_act_hit) = 1.f;
+    agBody(g);
+    const AgV fw = agToWorld(way);
+    agStrike(g, agWorld(), agOrigin(g) + agToWorld(fist) - agNormalize(fw) * 6.f, agNormalize(fw));
+    agBody(g);
+}
+
 void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
 {
     (void)handL;
@@ -768,20 +779,23 @@ void agFists(edict_t* g, AgV handL) // VR_AGP_Fists
         }
         else if (s < tw + ts)
         {
-            const float u  = (s - tw) / ts;
+            // (meleeunarmed: its strike to the blow and its follow-through each by its multiplier)
+            const float u  = meleetell::punchFrac((s - tw) / ts);
             const float pe = agSmooth(u);
             fist           = agBezier(wind, ctl, hit, pe);
-            if (AF(g, vr_ag_act_hit) == 0.f && u >= 0.8f)
+            if (AF(g, vr_ag_act_hit) == 0.f && u >= meleetell::punchBlow)
             {
-                AF(g, vr_ag_act_hit) = 1.f;
-                agBody(g);
-                const AgV fw = agToWorld(fist - wind);
-                agStrike(g, agWorld(), agOrigin(g) + agToWorld(fist) - agNormalize(fw) * 6.f, agNormalize(fw));
-                agBody(g);
+                agPunchBlow(g, fist, fist - wind);
             }
         }
         else
         {
+            // (meleeunarmed: a blow the strike's last frames stepped over -- its follow-through shorter than a frame --
+            // lands now from its full reach, never lost)
+            if (AF(g, vr_ag_act_hit) == 0.f)
+            {
+                agPunchBlow(g, hit, hit - wind);
+            }
             const float u2 = (s - AG(vr_agp_tw) - AG(vr_agp_ts)) / AG(vr_agp_tr);
             (void)tr;
             fist = agLerp(hit, guard, agSmooth(u2));
@@ -1393,6 +1407,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
         if (AF(g, vr_ag_act) == agSwing)
         {
             u = meleetell::strikeFrac(u); // (its strike and follow-through each by its multiplier)
+        }
+        else if (punch)
+        {
+            u = meleetell::punchFrac(u); // (meleeunarmed: a punch's)
         }
         if (!punch)
         {

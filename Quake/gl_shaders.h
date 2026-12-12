@@ -531,6 +531,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 "	vec4	detail; // QVR: the texture's detail (vr/vr_detail.cpp): s and t scales (s < 0: axes swapped), strength (0 none), layer\n"\
 "	vec4	extmat; // QVR: x/w generated normal/height multipliers; y/z external sheen/hardness\n"\
 "	vec4	retro; // QVR: retro textures (vr_retro.h): xy the texture's Quake size, z its set (0: the instance's)\n"\
+"	vec4	look; // QVR: carvetex (vr/vr_geomod_rock.cpp): x saturation, y colour scale, z colour offset, w uv scale\n"\
 /* QVR END */ \
 "};\n"\
 "const uint\n"\
@@ -762,7 +763,8 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 // QVR END
 "#endif\n"
 // QVR: was the polygon offset here (CF_USE_POLYGON_OFFSET; gl_zfix's push back instead, above)
-"	out_uv = in_uv.xy;\n"
+"	out_uv = in_uv.xy * call.look.w; // QVR: carvetex, a carved inside's size on the faces (1 any other texture)\n"
+"	out_look = call.look.xyz; // QVR: carvetex\n"
 "	out_lmuv = in_uv.zw * LightmapScale.xy;\n" // QVR (brushgrow): the texture made taller in place since the vertices
 "	out_grime = in_grime.xy; // QVR\n"
 "	out_grimepages = in_grime.zw; // QVR\n"
@@ -1114,6 +1116,10 @@ QVR_WORLD_FS_CARVE // QVR: the carved decals (vr/vr_decals.cpp): their craters m
 "		result = texture(Tex, QVR_WUV(uv));\n"
 "#endif\n"
 "	}\n" // QVR
+// QVR: carvetex -- a carved inside's tuned look (vr/vr_geomod_rock.cpp VR_GeomodCallLook): its saturation, then its
+// contrast about its mean and its brightness as one scale and offset; any other texture's call is 1 1 0 (skipped)
+"	if (in_look != vec3(1.0, 1.0, 0.0))\n"
+"		result.rgb = max(mix(vec3(dot(result.rgb, vec3(0.299, 0.587, 0.114))), result.rgb, in_look.x) * in_look.y + in_look.z, 0.0);\n"
 "#ifdef QVR_PROBE_WLOD\n" // QVR: vr_gles_define's probe (C4k): the level from main()'s derivatives, read by textureLod
 "	{\n"
 "#ifdef QVR_PROBE_WLODFRESH\n" // (the derivatives taken again here)

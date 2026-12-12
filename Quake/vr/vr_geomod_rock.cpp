@@ -6,7 +6,9 @@
 // world lays a texture (a texel a unit, Quake's default axes): its 128 repeat every 128 units, unstretched on a cut.
 // The reinforced core's (geomodprotect: coreName) is made the same way: concrete with rebar (concreteColour). So are
 // the walls' insides (geomodinsides: insideNames, by the wall's material through quakevr/data/geomod_insides.txt --
-// insideTexture, loadInsides): steel plates, timber, stone, brick, concrete (the *InsideColour functions).
+// insideTexture, loadInsides): steel plates, timber, stone, brick, concrete, soil (the *Inside functions). carvetex:
+// each built-in's look is tuned live by the world shader's call (looks, VR_GeomodCallLook: its brightness, contrast,
+// saturation, relief and size on the faces -- vr_geomod_look_<inside>_*), not by making its texture again.
 
 #include "q_types.h"
 #include "q_stdinc.h"
@@ -49,8 +51,9 @@ constexpr int rockCells = 4;   // blocks across it (Worley's grid)
 
 struct Rock
 {
-    za::Vector<za::U8> storage; // texture_t, then its texels (as Mod_LoadTextures lays them out: vr_ladders.cpp's)
-    za::Vector<za::U8> relief;  // its own normal map's texels, RGBA (makeRelief; none: made from its shading)
+    za::Vector<za::U8> storage;    // texture_t, then its texels (as Mod_LoadTextures lays them out: vr_ladders.cpp's)
+    za::Vector<za::U8> relief;     // its own normal map's texels, RGBA (makeRelief; none: made from its shading)
+    float              mean = 0.f; // its texels' mean luminance, 0..1 (carvetex: what its contrast turns about)
 };
 
 [[nodiscard]] za::U32 rockHash(int x, int y, za::U32 seed)
@@ -708,6 +711,73 @@ void concreteInside(int x, int y, double rgb[3], double& h)
     h = za::clamp(h, 0.0, 1.0);
 }
 
+// Dirt (carvetex, his words 2026-12-12: "looks more like rocks than dirt, and way too bright"): the soil under the
+// ground -- dark earth brown, a fine crumbly grain over broad swells, soft rounded clods (small warped Worley lumps,
+// each its own tone), damp darker patches, a few small pebbles in their sockets, pale root hairs, grit and pores. No
+// blocks and no cracks: nothing a rock has.
+void dirtInside(int x, int y, double rgb[3], double& h)
+{
+    const double u = (x + 0.5) / rockSize, v = (y + 0.5) / rockSize;
+    const double swell = rockFbm(u, v, 4, 16, 211u);
+    const double crumb = rockFbm(u, v, 16, 128, 213u);
+    const double wu = u + 0.05 * (rockFbm(u, v, 8, 32, 215u) - 0.5), wv = v + 0.05 * (rockFbm(u, v, 8, 32, 217u) - 0.5);
+    double       f1 = 0.0, f2 = 0.0;
+    za::U32      id = 0;
+    worley(wrap01(wu), wrap01(wv), f1, f2, id, 16, 219u, 221u);
+    const double clod   = 1.0 - smooth(0.0, 0.75, f1); // a lump's rounded top
+    const double tone   = 0.86 + 0.28 * rockRand(static_cast<int>(id), 0, 223u);
+    const double warm   = rockRand(static_cast<int>(id), 1, 245u); // (some clods redder: the palette's row 7)
+    const double val    = 38.0 * tone * (0.80 + 0.40 * crumb) * (0.85 + 0.30 * swell) * (0.80 + 0.28 * clod);
+    rgb[0]              = val * 1.18; // (a dark umber: the palette's row 10, its dark half)
+    rgb[1]              = val * (0.92 - 0.12 * warm);
+    rgb[2]              = val * (0.70 - 0.22 * warm);
+    h                   = 0.30 + 0.34 * swell + 0.26 * clod + 0.16 * (crumb - 0.5);
+    const double damp   = blotch(u, v, 225u, 0.50, 0.68);
+    const double wet[3] = {val * 0.66, val * 0.56, val * 0.44};
+    mixed(rgb, wet, 0.7 * damp);
+    // A pebble in some cells, standing out of its socket.
+    double  p1 = 0.0, p2 = 0.0;
+    za::U32 pid = 0;
+    worley(u, v, p1, p2, pid, 12, 227u, 229u);
+    const int    pc   = static_cast<int>(pid);
+    const double size = rockRand(pc, 2, 231u) < 0.14 ? 0.10 + 0.14 * rockRand(pc, 0, 233u) : 0.0;
+    if (p1 < size)
+    {
+        const double t = (0.8 + 0.5 * rockRand(pc, 3, 235u)) * (1.0 - 0.4 * p1 / size);
+        rgb[0]         = 70.0 * t;
+        rgb[1]         = 64.0 * t;
+        rgb[2]         = 56.0 * t;
+        h              = za::max(h, 0.6) + 0.3 * za::sqrt(1.0 - (p1 / size) * (p1 / size));
+    }
+    else
+    {
+        if (size > 0.0 && p1 < size + 0.05)
+        {
+            scaled(rgb, 0.8); // its socket
+            h -= 0.08;
+        }
+        // Root hairs: thin pale threads, in patches.
+        const double thread = ridged(valueNoise2(wrap01(u + 0.08 * (valueNoise(u, v, 8, 237u) - 0.5)), v, 6, 24, 239u));
+        if (thread > 0.975 && valueNoise(u, v, 4, 241u) > 0.55)
+        {
+            const double root[3] = {92.0, 74.0, 50.0};
+            mixed(rgb, root, 0.6);
+            h += 0.08;
+        }
+        const double sp = rockRand(x, y, 243u);
+        if (sp > 0.98)
+        {
+            scaled(rgb, 1.18); // a grain of sand
+        }
+        else if (sp < 0.04)
+        {
+            scaled(rgb, 0.72); // a pore
+            h -= 0.1;
+        }
+    }
+    h = za::clamp(h, 0.0, 1.0);
+}
+
 // The palette's nearest colour among its rows `rows` (no fullbright: every row below 14).
 [[nodiscard]] za::U8 nearestIndex(const double rgb[3], const int* rows, int count)
 {
@@ -785,6 +855,7 @@ void makeTexture(Rock& r, const Builtin& b)
     za::U8*            out = reinterpret_cast<za::U8*>(tx + 1);
     za::Vector<double> heights;
     heights.resize(b.texel ? rockSize * rockSize : 0);
+    double lum = 0.0;
     for (int y = 0; y < rockSize; ++y)
     {
         for (int x = 0; x < rockSize; ++x)
@@ -798,9 +869,13 @@ void makeTexture(Rock& r, const Builtin& b)
             {
                 b.colour(x, y, rgb);
             }
-            out[y * rockSize + x] = nearestIndex(rgb, b.rows, b.rowCount);
+            const za::U8 index    = nearestIndex(rgb, b.rows, b.rowCount);
+            out[y * rockSize + x] = index;
+            const unsigned c      = d_8to24table[index];
+            lum += 0.299 * (c & 0xff) + 0.587 * ((c >> 8) & 0xff) + 0.114 * ((c >> 16) & 0xff);
         }
     }
+    r.mean = static_cast<float>(lum / (255.0 * rockSize * rockSize));
     if (b.texel)
     {
         makeRelief(r, heights.data(), b.depth);
@@ -814,6 +889,7 @@ constexpr int woodRows[4]     = {1, 5, 7, 10};        // browns and tans
 constexpr int stoneRows[4]    = {0, 1, 10, 11};       // greys and grey-browns, grey-greens (damp)
 constexpr int brickRows[5]    = {0, 1, 6, 7, 10};     // brick reds and browns, the mortar's greys
 constexpr int cementRows[5]   = {0, 1, 5, 10, 11};    // greys and grey-browns, orange-browns (rust), grey-greens (damp)
+constexpr int dirtRows[2]     = {7, 10};              // umber and warm browns (the soil), grey-browns (the pebbles)
 
 // clang-format off
 constexpr Builtin builtins[builtinTextureMax] = {
@@ -824,6 +900,28 @@ constexpr Builtin builtins[builtinTextureMax] = {
     {insideNames[2], "qvrgeomod:instone",    nullptr,        stoneInside,    7.0, stoneRows,    4},
     {insideNames[3], "qvrgeomod:inbrick",    nullptr,        brickInside,    6.0, brickRows,    5},
     {insideNames[4], "qvrgeomod:inconcrete", nullptr,        concreteInside, 4.0, cementRows,   5},
+    {insideNames[5], "qvrgeomod:indirt",     nullptr,        dirtInside,     5.0, dirtRows,     2}, // (carvetex)
+};
+
+// carvetex: a built-in's look, tuned live (Debug > Tunables, "Carve Look"; none: as made). Read at each draw's call
+// (VR_GeomodCallLook), in the builtins' order.
+struct Look
+{
+    const Tunable* bright;   // its colours, times
+    const Tunable* contrast; // ... spread about its mean, times
+    const Tunable* sat;      // ... their saturation, times
+    const Tunable* relief;   // its bumps' strength and its parallax depth, times
+    const Tunable* scale;    // its size on the faces (1: a texel a unit)
+};
+constexpr Look looks[builtinTextureMax] = {
+    {&vr_geomod_look_rock_bright,     &vr_geomod_look_rock_contrast,     &vr_geomod_look_rock_sat,     &vr_geomod_look_rock_relief,     &vr_geomod_look_rock_scale},
+    {}, // (the reinforced core: as made)
+    {&vr_geomod_look_metal_bright,    &vr_geomod_look_metal_contrast,    &vr_geomod_look_metal_sat,    &vr_geomod_look_metal_relief,    &vr_geomod_look_metal_scale},
+    {&vr_geomod_look_wood_bright,     &vr_geomod_look_wood_contrast,     &vr_geomod_look_wood_sat,     &vr_geomod_look_wood_relief,     &vr_geomod_look_wood_scale},
+    {&vr_geomod_look_stone_bright,    &vr_geomod_look_stone_contrast,    &vr_geomod_look_stone_sat,    &vr_geomod_look_stone_relief,    &vr_geomod_look_stone_scale},
+    {&vr_geomod_look_brick_bright,    &vr_geomod_look_brick_contrast,    &vr_geomod_look_brick_sat,    &vr_geomod_look_brick_relief,    &vr_geomod_look_brick_scale},
+    {&vr_geomod_look_concrete_bright, &vr_geomod_look_concrete_contrast, &vr_geomod_look_concrete_sat, &vr_geomod_look_concrete_relief, &vr_geomod_look_concrete_scale},
+    {&vr_geomod_look_dirt_bright,     &vr_geomod_look_dirt_contrast,     &vr_geomod_look_dirt_sat,     &vr_geomod_look_dirt_relief,     &vr_geomod_look_dirt_scale},
 };
 // clang-format on
 Rock made[builtinTextureMax]; // seat-shared: the renderer's textures (one for every seat)
@@ -919,7 +1017,7 @@ struct InsideRule
 za::Vector<InsideRule> insideRules; // seat-shared: read at map load (prepareRock), read by the carves (any thread)
 
 constexpr const char* insidesPath              = "data/geomod_insides.txt";
-constexpr const char* insideWords[insideCount] = {"metal", "wood", "stone", "brick", "concrete"};
+constexpr const char* insideWords[insideCount] = {"metal", "wood", "stone", "brick", "concrete", "dirt"};
 
 // An inside's texture by its word in the file: one of insideWords, `rock` (the bedrock's), `wall` (the wall's own:
 // ""), or a texture of the map's by its name. False: none of these.
@@ -1013,7 +1111,7 @@ void loadInsides()
         if (!insideLook(com_token, r.look))
         {
             Con_Printf(
-                "\x02%s: \"%s\": not an inside (metal wood stone brick concrete rock wall) nor a texture of "
+                "\x02%s: \"%s\": not an inside (metal wood stone brick concrete dirt rock wall) nor a texture of "
                 "this map's\n",
                 insidesPath,
                 com_token);
@@ -1152,3 +1250,37 @@ int madeRockTextures(texture_t* out[builtinTextureMax])
 }
 
 } // namespace qvr::geomod
+
+// carvetex -- R_BModelCallCache (r_world.c), once a texture a draw: a built-in's tuned look for the world shader's
+// call. `look`: x its saturation, y and z its colours' scale and offset (the contrast about its mean, then the
+// brightness, as one multiply-add), w its texture coordinates' scale (1 over its size); its relief on `extmat`'s
+// generated normal and height strengths (x, w). Any other texture: 1 1 0 1, `extmat` as it is.
+extern "C" void VR_GeomodCallLook(const texture_t* t, float look[4], float extmat[4])
+{
+    using namespace qvr::geomod;
+    look[0] = look[1] = look[3] = 1.f;
+    look[2]                     = 0.f;
+    if (!t)
+    {
+        return;
+    }
+    for (int i = 0; i < builtinTextureMax; ++i)
+    {
+        const Rock& r = made[i];
+        const Look& l = looks[i];
+        if (!l.bright || r.storage.empty() || t != reinterpret_cast<const texture_t*>(r.storage.data()))
+        {
+            continue;
+        }
+        const float bright   = za::clamp(l.bright->value, 0.f, 8.f);
+        const float contrast = za::clamp(l.contrast->value, 0.f, 8.f);
+        const float relief   = za::clamp(l.relief->value, 0.f, 16.f);
+        look[0]              = za::clamp(l.sat->value, 0.f, 8.f);
+        look[1]              = bright * contrast;
+        look[2]              = bright * (1.f - contrast) * r.mean;
+        look[3]              = 1.f / za::clamp(l.scale->value, 0.125f, 8.f);
+        extmat[0] *= relief;
+        extmat[3] *= relief;
+        return;
+    }
+}

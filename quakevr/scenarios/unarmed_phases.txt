@@ -1,0 +1,8 @@
+# unarmed_phases: ROUND28 "meleeunarmed": a fist grunt at you, punching and shoving, for tuning the unarmed attacks' phases
+# (vr_unarmedtell_test times its punches and shoves against the multipliers)
+title Unarmed attacks: a fist grunt punching and shoving you
+map vrtesthall
+god
+cvar vr_agrunt_shove 2
+spawn "Armed Grunt: Fists" 140 0 0 180
+hint It walks up, punches and shoves you. Tune each phase's length in Debug > Tunables, Combat > Armed Grunts - Unarmed Attacks (Phase x: Wind-Up, Strike, Follow-Through, Recovery); slow it all with Enemy Melee Speed.
