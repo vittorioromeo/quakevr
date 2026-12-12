@@ -1,0 +1,23 @@
+--- jobs
+vr_jobs_test: 19 passed, 0 failed (427 ms)
+--- menupath
+exit=quit-on (the log matched 'menu paths: [0-9]+ found')
+menu paths: 2 found, 0 missing
+--- mixcheck
+vr_snd_mixcheck_test: 4 passed, 0 failed
+--- hold
+vr_snd_hold_test: 3 passed, 0 failed
+--- precache
+vr_snd_precache_test: 6 passed, 0 failed
+--- geomodaudio
+geomodaudio: 16 passed, 0 failed
+--- baseline
+suite    xr_runtime                   PASS       106    0     30 s  (lane 2)
+agrunt   agrunt_258                   PASS         4    0     15 s
+agrunt   agrunt_280                   PASS         4    0     15 s
+agrunt   agrunt_281                   PASS         1    0     15 s
+agrunt   agrunt_283                   PASS       313    0     15 s
+baseline: 6 cases in 1.5 min; C:\OHWorkspace\qvr-kit\scratch\refactor\runs\20261212-153237\results.tsv
+--- relcheck
+relcheck: passed (26s: release-check 19s/202 compiles; release-check-tests 7s/202 compiles; QVR_RELEASE, one game file a compile)
+MS2 TESTS DONE

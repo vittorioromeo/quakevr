@@ -1,0 +1,29 @@
+Success
+/data/app/~~zye2KUwRQsaNgRgrNp6qLA==/com.vittorioromeo.quakevr-Tz6fLoW9xRDOGA_Zoy4nqw==/base.apk: 1 file pulled, 0 skipped. 271.9 MB/s (40338107 bytes in 0.141s)
+4c7d22cdc30ea23212a224ea8b3c7a74 *F:/QVR-Work/mixstall/installed_after.apk
+4c7d22cdc30ea23212a224ea8b3c7a74 *F:/QVR-Work/mixstall/backup2/installed_before.apk
+restore: 44 put back, 0 failed, 1220 new files moved to /data/local/tmp/mixstall_parked2/data_20261212_151533
+cache: the tree's moved to /data/local/tmp/mixstall_parked2/tree_cache_shipped_c26849c3b2f6 (ok); his put back (ok): index 7b5c28b1, his
+verify (restored): 1264 planned: 0 as the tree's, 1264 as before the push; cache_shipped index 7b5c28b1 = his (tree f0440194, his 7b5c28b1, swapped)
+1
+before 1097 files, now 1097
+MD5 DIFFER: 30 lines
+< 1b7c02d9acf428798d12395f1dd66a53  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1.sav
+< 806ba48536ca84a7f26d6156d9d29bf7  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@2.sav
+< 878c2f26316140a7da04dccf06b8c828  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@3.sav
+> 0222fc0cc80088cf9c1a61ce445238e3  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1.sav
+> f1e19ee43465b681208b689e1c928d17  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@2.sav
+> 9d384882a0a788f19ea7d0ce94fe5a46  /sdcard/Android/data/com.vittorioromeo.quakevr/files/quakevr/autosave/e1m1@3.sav
+F:/QVR-Work/mixstall/backup2/saves/quakevr/autosave/e1m1.sav: 1 file pushed, 0 skipped. 27.8 MB/s (778588 bytes in 0.027s)
+restored quakevr/autosave/e1m1.sav
+F:/QVR-Work/mixstall/backup2/saves/quakevr/autosave/e1m1@2.sav: 1 file pushed, 0 skipped. 26.5 MB/s (724228 bytes in 0.026s)
+restored quakevr/autosave/e1m1@2.sav
+F:/QVR-Work/mixstall/backup2/saves/quakevr/autosave/e1m1@3.sav: 1 file pushed, 0 skipped. 23.1 MB/s (560276 bytes in 0.023s)
+restored quakevr/autosave/e1m1@3.sav
+before 1097 files, now 1097
+MD5 DIFFER: 24 lines
+left differing (not logs): 0
+saves differing: 0
+Broadcast completed: result=0
+RELEASED by mixstall (was mixstall since 15:51); what was installed before (APK + data files) restored unless told to leave next installed?
+RESTORE DONE

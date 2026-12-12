@@ -5433,23 +5433,18 @@ traces: `review/mixstall/`.
   carve the mix gets no helper and runs its whole 2.4-5.9 ms on its own thread while the frame waits: vrstart
   grenade's median join 5.6 -> 5.8 ms, e1m1's 0.55 -> 2.05 ms (its max 7.5 -> 2.2). That wait is the mix's real
   length now.
-- **`snd_mixnowait <ms>`, off by default (0), measured not a gain as built (W).** The frame's sound update
-  (BGM_Update, S_Update) leaves a mix a worker still runs for the next kick instead of waiting (`S_MixJoinFrame`; the
-  sounds started meanwhile stay queued; later than the limit it waits after all). On the Quest the `sound` row falls
-  to 0.65 ms on vrstart's grenade, but the wait moves: the torches' crackles read the channels every frame
-  (vr_walltorch.cpp:377: 10 waits of 2.3 ms in the block, the worst join 6.4-7.3 ms), and the update made late paints
-  on the main thread (rocket and e1m1: `sound` max 4.1-5.7 ms against 2.4). Kept off, with its test
-  (`vr_snd_nowait_test`: the mix made 20 ms long by `snd_mixtest_slow`; 12 checks) and its Debug > Threads row.
-- **Left open.** (1) The mix's own 2.4-5.9 ms in a blast frame: bound a mix to 2 voice frames while the lead allows
-  (it paints 4 at once, a device step), or the no-wait path finished (the VR code's per-frame channel reads --
-  torches, drill, slide, lance, motor -- skipping a frame instead of joining, and the late update's paint left to
-  the pool). (2) Whether 3 workers (one a core, the main thread sharing) carve sooner than 2 was not measured here;
-  audit_questcpu found 2 best before the carve existed. (3) The pool's first workers are made at nice -4 (the main
-  thread's then); only the remade ones get -16.
+- **Tried and rejected: `snd_mixnowait` (W), taken out in the second pass.** The frame's sound update left a mix a
+  worker still ran for the next kick instead of waiting. On the Quest the `sound` row fell to 0.65 ms on vrstart's
+  grenade, but the wait only moved: the torches' crackles read the channels every frame (vr_walltorch.cpp:377: 10
+  waits of 2.3 ms in the block, the worst join 6.4-7.3 ms), and the update made late painted on the main thread
+  (rocket and e1m1: `sound` max 4.1-5.7 ms against 2.4). No gain, so no switch: the cvar, its test and its menu row
+  are gone.
+- **Left open by this pass, closed by the second (below):** the mix's own 2.4-5.9 ms in a blast frame, 2 against 3
+  workers, the workers' two priorities.
 - PC (vrstart grenade, `vr_jobs_threads 5`, sound on, real time, his game running beside: no timing claim): `sound`
   avg / max 0.018 / 0.94 -> 0.010 / 0.86 ms, worst mix 0.99 -> 0.74 ms, 0 underruns; the pool is not remade there. The
-  mix's output: nothing in the paint changed (snd_mixnowait 0: the same joins and kicks), so no sample compare was run.
-- Tests (PC): vr_snd_nowait_test 12/0; geomodaudio_test.sh 16/0; vr_snd_mixcheck_test 4/0; vr_snd_hold_test 3/0;
+  mix's output: nothing in the paint changed in this pass, so no sample compare was run (the second pass has one).
+- Tests (PC, this pass): geomodaudio_test.sh 16/0; vr_snd_mixcheck_test 4/0; vr_snd_hold_test 3/0;
   vr_jobs_test 15/0; the targeted baseline 7 cases passed (agrunt batch, selfchecks, update_notice, xr_runtime 106/0);
   relcheck passed. vr_snd_precache_test 5/1 as I ran it (no fight spawned: its own "32 channels wanted" precondition).
   vr_menu_path_check not run to its end (rows added only, none renamed or moved).
@@ -5459,3 +5454,103 @@ traces: `review/mixstall/`.
   log rotation. prox_close at each session's start, automation_disable at each end; the lock released; asleep in
   Home; the boundary untouched. Parked: `/data/local/tmp/mixstall_parked`; PC: `F:/QVR-Work/mixstall` (M.apk, N.apk,
   the backup).
+
+### mixstall, second pass: the mix on its own thread -- the blast frame's join 2-6 ms -> 0.01 ms (2026-12-12)
+
+- **What the trace showed after the first pass.** With 2 workers both on the carve, the mix posted to the pool sat
+  5-9 ms in its queue (`q 8.36 ... 2 of 2 workers busy`) until the frame's join (BGM_Update) ran all of it on the main
+  thread, or a worker took it late: 3.3-5.9 ms of mixing (7-8 voices x 4-8 voice frames, no helper) inside the frame.
+- **The fix: the mix has its own thread** (`jobs::makeLane`, vr_jobs.cpp; `mixLane`, vr_audio.cpp VR_SndJobPost). It
+  starts the moment S_MixKick posts it, runs beside the screen update and is done when the frame comes for it. Same
+  job, same Task (a join still runs it on the main thread if it never started), same paint window, same deferral of
+  the sounds started meanwhile; its loops over the voices still take the pool's free workers. Named "qvr mix", at the
+  main thread's priority (nice -16 on the Quest: `jobs::waitedNice`); on a PC one more thread, asleep between mixes.
+- **`snd_mixnowait` is gone** with everything that served it (the cvar, `snd_mixtest_slow`, `S_MixJoinFrame`, the late
+  update, `Task::done`, `VR_SndJobDone`, `vr_snd_nowait_test`, the two Debug > Threads rows). `snd_mixtrace` stays (one
+  float compare a mix when off) and now also times the frame's own update and the deferred calls.
+- **Priorities, one rule for every pool thread** (`jobs::adoptThread`): each sets its own nice value when it starts
+  instead of taking its maker's (the main thread's: -4 at the start, -16 once the session runs -- the first workers
+  ran at -4, remade ones at -16). Workers -4 (`jobs::workerNice`), the mix's lane -16. vr_threads_info on the headset:
+  `qvr job 0/1` nice -4 (first-made and remade by fitCpus alike), `qvr mix` -16, the main thread -16.
+- **Count against priority, pool against lane** (S5, the measurement build with switches, since removed; 3 launches
+  each, interleaved; median / max of each launch's worst, ms; underruns 0 in every block):
+
+  | variant | vrstart grenade: join | hole | vrstart rocket: join | hole | e1m1 grenade: join | hole |
+  |---|---|---|---|---|---|---|
+  | 5 workers at -4, pool mix (the base; first pass, 9 launches) | 5.62 / 15.88 | 451 | 2.22 / 5.19 | 216 | 0.55 / 7.53 | 121 |
+  | A: 2 workers at -4, pool mix | 5.70 / 5.91 | 449 | 2.34 / 2.55 | 199 | 2.24 / 2.35 | 123 |
+  | B: 2 workers at -16, pool mix | 3.46 / 3.84 | 462 | 2.63 / 4.29 | 216 | 2.20 / 2.30 | 124 |
+  | C: 3 workers at -4, pool mix | 3.93 / 5.59 | 410 | 1.33 / 2.39 | 211 | 1.52 / 1.66 | 118 |
+  | D: 2 workers at -4, the lane (two sessions) | 0.01 / 0.06 | 437, 444 | 0.01 / 0.02 | 218, 220 | 0.01-0.04 / 0.06 | 136, 134 |
+  | E: 2 workers at -16, the lane | 3.23 / 5.80 | 473 | 0.00 / 0.03 | 208 | 0.03 / 2.17 | 121 |
+  | F: 3 workers at -4, the lane | 0.02 / 0.06 | 427 | 0.02 / 0.03 | 222 | 0.01 / 0.04 | 104 (max 149) |
+  | H: as fitCpus makes it (2 at -4), the lane | 0.01 / 0.01 | 408 | 0.01 / 0.03 | 210 | 0.01 / 0.04 | 122 |
+
+  Reading: **the count** removes the long tail (5 -> 2 workers at
+  the same -4: the worst join's max 15.9 -> 5.9 ms, the median unchanged); **the priority** alone does not fix the
+  join (2 workers at -16 against -4 with the pool's mix: 3.5 against 5.7 ms in one block, no better in the other
+  two, and 5.8 in the first pass's N); **the lane** does (0.01 ms), but only with the workers below it: at -16 beside
+  the lane the carve's workers took its core and the join waited again (E: 3.2 ms median, 5.8 max; frame CPU 22.3
+  against 19.6 ms). So -4 for the workers, on evidence, for both first-made and remade.
+- **2 against 3 workers** (D against F, the lane; C against A, the pool): the worst join the same (0.01-0.02 ms); the
+  worst mix longer with 3 (5.78 / 4.35 / 2.52 against 3.8-5.4 / 2.7-3.2 / 2.2-2.4 ms); the hole no sooner on vrstart
+  (427 against 437-444 ms, inside the spread between sessions; rocket 222 against 218-220), about 30 ms sooner on
+  e1m1's median (104 against 134-136) with one launch of three later (149); the worst frame period's max worse in
+  every block (34.9 / 30.3 / 23.1 against 29.3 / 29.0 / 19.8 ms). **2 kept** (the CPUs less one, no special case).
+- **The final build against the base** (S7: R = 08cd6d02e4, M = the base with the trace only; R M M R R M):
+
+  | block | measure | M: base | R: final |
+  |---|---|---|---|
+  | vrstart, first grenade | worst join | 5.45 / 6.12 | **0.00 / 0.01** |
+  | | worst mix | 10.38 / 13.02 | 4.27 / 6.27 |
+  | | `sound` max | 6.29 / 7.17 | 0.98 / 1.05 |
+  | | frame period worst | 28.48 / 30.97 | 28.93 / 31.36 |
+  | | frame CPU worst | 22.49 / 25.81 | 20.84 / 24.81 |
+  | | hole after | 428 / 449 | 484 / 536 |
+  | vrstart, first rocket | worst join | 0.03 / 1.71 | **0.02 / 0.05** |
+  | | worst mix | 4.81 / 9.01 | 2.71 / 3.18 |
+  | | `sound` max | 1.93 / 2.01 | 0.42 / 0.42 |
+  | | frame period worst | 28.38 / 28.53 | 25.91 / 28.81 |
+  | | frame CPU worst | 11.74 / 13.63 | 11.54 / 12.90 |
+  | | hole after | 204 / 222 | 233 / 240 |
+  | e1m1, first grenade | worst join | 0.07 / 1.60 | **0.01 / 0.02** |
+  | | worst mix | 5.18 / 5.68 | 2.14 / 2.23 |
+  | | `sound` max | 2.56 / 2.64 | 1.59 / 2.12 |
+  | | frame period worst | 19.07 / 19.43 | 18.77 / 20.59 |
+  | | frame CPU worst | 10.13 / 11.31 | 9.95 / 10.08 |
+  | | hole after | 106 / 118 | 121 / 122 |
+
+  Underruns 0 in every block of all 32 launches of this pass (from the app's start through the first map's load: 5,
+  in the base and in the final build alike). The worst join is under 0.1 ms in every launch of every
+  lane variant with the workers at -4 (D, F, H, R: 15 launches, 45 blocks; the target was 1.5 ms).
+  **The cost to know about: the hole.** In S7 it came 56 / 29 / 15 ms later than the base's (13-14%). Over the pass the
+  2-worker lane builds' medians were 408-484 / 210-233 / 121-136 ms against 428-451 / 204-216 / 106-121 for 5 workers,
+  so part of S7's gap is the spread between launches, and the rest is 2 workers carving where 5 did (the first
+  pass's N: 423 / 222 / 118) with the mix's thread ahead of them.
+  **Not explained: e1m1's `sound` max of 1.6 ms (2.1 at most).** It is not the join (0.01 ms) and not one update or one
+  batch of deferred calls of 2 ms or more (the trace printed none in the blast blocks).
+- **jobs::fitCpus, when it makes the pool again** (the comment above it, vr_jobs_engine.cpp, has the reasoning): never
+  a pool sized by name (vr_jobs_threads, the command line); only once the CPUs' count has differed from the pool's and
+  been the same in 3 looks in a row, 64 frames apart (a count that flickers or comes back makes nothing; at most one
+  remake in ~2.7 s); and only in a frame that finds every pool idle (`jobs::idleNow`: nothing queued, nothing running,
+  no parallelFor under way -- the carve, a load, the mix), looked for every frame from then on. Nothing is run early or
+  waited for. vr_jobs_test has 4 checks for it (19 in all): a flickering count makes no pool; with jobs running and
+  queued the pool is left, and made again once idle; a count that holds is followed once; a named size is left alone.
+  On the headset: "vr_jobs: 2 workers now, 5 before (the game may run on 3 CPUs)" once, a few seconds in.
+- **The same samples.** New test aid `snd_testclock <hz>` (Debug > Threads, "Sound Clock From Frames (Hz)"): the mix's
+  clock counted from the frames run, so a script paints the same samples in every run. ms_same.sh (e1m1; nine local
+  sounds and two spatial bursts at fixed frames, then a walk; 8 s of the final mix captured, the room's reverb off:
+  its simulation runs on its own clock and differs from run to run in one build). Two runs of one build part at the
+  first spatial burst (4.90 s) or at the walk (6.45 s); the pool's mix, the lane's and the final build's agree with
+  each other exactly as far as two runs of one build do, and the final build's first run is **identical to a pool
+  run over all 352,800 frames** (f1 = p2). review/mixstall/results/pc_same.txt.
+- **Tests (PC, final build):** vr_jobs_test 19/0; vr_menu_path_check maps/vrcalibration.map run to its end: "menu
+  paths: 2 found, 0 missing"; vr_snd_precache_test 6/0 with its precondition met (vrfiringrange, 48 grunts spawned
+  and woken after it starts); vr_snd_mixcheck_test 4/0; vr_snd_hold_test 3/0; geomodaudio_test.sh 16/0; the targeted
+  baseline 6 cases passed (xr_runtime 106/0, the agrunt batch); relcheck passed. PC blast (vrstart grenade, 5
+  workers, another game running beside: no timing claim): 0 underruns, the worst join's wait 0.17 ms.
+- **Headset, given back again.** His APK (1.2.0-beta9) reinstalled over the top, md5 4c7d22cdc30ea23212a224ea8b3c7a74
+  before and after; his data and shader cache put back; his 39 saves pulled again, 0 differ byte for byte; only the
+  app's log rotation differs. prox_close at each session's start, automation_disable at each end, the lock released,
+  asleep in Home, the boundary untouched. Parked: `/data/local/tmp/mixstall_parked2`; PC: `F:/QVR-Work/mixstall`
+  (P.apk, R.apk, backup2, data_backup2).

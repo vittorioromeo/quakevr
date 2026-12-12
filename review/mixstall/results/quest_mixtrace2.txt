@@ -1,0 +1,283 @@
+== S7_1_R / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 2.06 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.082, 0.002), underruns 0, profile sound avg/max (0.073, 0.26)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 24; with helpers 23 of 24
+     2.06 ms a pool worker    q  0.23 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.94 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.93 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     1.69 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.58 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.58 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.68 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.55 ms, 0 new | src 2+0 lanes 3+1 idle 0.26 | cpu   1.69 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   2.06 ms a pool worker    q  0.23 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.94 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.93 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+== S7_1_R / vrstart_grenade: 63 mixes traced (63 painted), longest 6.24 ms; joins traced 0, longest 0.00 ms; mixstats worst (6.266, 0.012), underruns 0, profile sound avg/max (0.065, 0.77)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 0 of 63; with helpers 18 of 63
+     6.24 ms a pool worker    q  0.04 | 2048 smp moved  46.4 lead  52.2 |  8 v x  8 fr =   6.03 ms, 1 new | src 8+0 lanes 6+0 idle 0.01 | cpu   6.13 pre 3 wait 0 flt 0 | pool: 4 tasks and 2 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+     4.29 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   4.17 ms, 0 new | src 8+0 lanes 6+0 idle 0.00 | cpu   3.71 pre 5 wait 0 flt 0 | pool: 1 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     3.55 ms a pool worker    q  0.03 | 2048 smp moved  46.4 lead  52.2 |  8 v x  8 fr =   3.34 ms, 5 new | src 4+4 lanes 3+3 idle 0.01 | cpu   3.48 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   6.24 ms a pool worker    q  0.04 | 2048 smp moved  46.4 lead  52.2 |  8 v x  8 fr =   6.03 ms, 1 new | src 8+0 lanes 6+0 idle 0.01 | cpu   6.13 pre 3 wait 0 flt 0 | pool: 4 tasks and 2 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+== S7_1_R / vrstart_rocket_idle: 24 mixes traced (24 painted), longest 1.76 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.781, 0.002), underruns 0, profile sound avg/max (0.085, 0.17)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3459.8]; on main 0 of 24; with helpers 24 of 24
+     1.76 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.65 ms, 0 new | src 1+1 lanes 1+3 idle 0.26 | cpu   1.59 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.64 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.52 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.45 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.59 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.47 ms, 0 new | src 1+1 lanes 2+2 idle 0.18 | cpu   1.46 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   1.76 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.65 ms, 0 new | src 1+1 lanes 1+3 idle 0.26 | cpu   1.59 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_1_R / vrstart_rocket: 98 mixes traced (98 painted), longest 3.16 ms; joins traced 0, longest 0.00 ms; mixstats worst (3.18, 0.053), underruns 0, profile sound avg/max (0.069, 0.41)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 98; with helpers 16 of 98
+     3.16 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   3.04 ms, 0 new | src 2+0 lanes 3+1 idle 1.51 | cpu   2.56 pre 0 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+     2.74 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.63 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.12 pre 4 wait 0 flt 0 | pool: 2 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+     2.71 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.60 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.28 pre 2 wait 0 flt 0 | pool: 3 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+   longest (stats):   3.16 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   3.04 ms, 0 new | src 2+0 lanes 3+1 idle 1.51 | cpu   2.56 pre 0 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+== S7_1_R / e1m1_grenade_idle: 28 mixes traced (25 painted), longest 0.20 ms; joins traced 0, longest 0.00 ms; mixstats worst (0.241, 0.001), underruns 0, profile sound avg/max (0.145, 0.24)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3552.7]; on main 0 of 25; with helpers 0 of 25
+     0.20 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.21 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.20 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.21 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.18 ms a pool worker    q  0.07 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.03 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.18 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   0.20 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.21 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_1_R / e1m1_grenade: 4 mixes traced (4 painted), longest 2.12 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.143, 0.021), underruns 0, profile sound avg/max (0.106, 2.12)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 4; with helpers 1 of 4
+     2.12 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   2.00 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   2.04 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     2.06 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.94 ms, 0 new | src 0+0 lanes 3+0 idle 0.00 | cpu   1.93 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     2.04 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.91 ms, 0 new | src 0+0 lanes 2+1 idle 0.41 | cpu   1.97 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+   longest (stats):   2.12 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   2.00 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   2.04 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_2_M_M / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 2.00 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.019, 0.002), underruns 0, profile sound avg/max (0.068, 0.24)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 4922.6]; on main 0 of 24; with helpers 24 of 24
+     2.00 ms a pool worker    q  0.03 | 1024 smp moved 4922.6 lead  75.5 |  2 v x  4 fr =   1.89 ms, 0 new | src 1+1 lanes 1+3 idle 0.13 | cpu   1.56 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.88 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.76 ms, 0 new | src 1+1 lanes 1+3 idle 0.13 | cpu   1.47 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.87 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.75 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.46 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   2.00 ms a pool worker    q  0.03 | 1024 smp moved 4922.6 lead  75.5 |  2 v x  4 fr =   1.89 ms, 0 new | src 1+1 lanes 1+3 idle 0.13 | cpu   1.56 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_2_M_M / vrstart_grenade: 45 mixes traced (45 painted), longest 10.35 ms; joins traced 7, longest 5.45 ms; mixstats worst (10.376, 5.45), underruns 0, profile sound avg/max (0.107, 5.58)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 4 of 45; with helpers 33 of 45
+    10.35 ms a pool worker    q  1.22 | 1024 smp moved  23.2 lead  75.5 |  5 v x  4 fr =  10.24 ms, 0 new | src 5+0 lanes 1+5 idle 0.27 | cpu   1.69 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 4 of 5 workers busy
+     9.79 ms a pool worker    q  0.27 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   9.64 ms, 0 new | src 8+0 lanes 3+3 idle 7.82 | cpu   2.03 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 5 workers busy
+     9.31 ms a pool worker    q  4.42 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   9.14 ms, 0 new | src 7+0 lanes 6+0 idle 0.00 | cpu   3.16 pre 7 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+   longest (stats):  10.35 ms a pool worker    q  1.22 | 1024 smp moved  23.2 lead  75.5 |  5 v x  4 fr =  10.24 ms, 0 new | src 5+0 lanes 1+5 idle 0.27 | cpu   1.69 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 4 of 5 workers busy
+   join bgmusic.c:507 waited 5.45 ms
+   join bgmusic.c:507 waited 3.43 ms
+   join bgmusic.c:507 waited 3.30 ms
+== S7_2_M_M / vrstart_rocket_idle: 24 mixes traced (24 painted), longest 1.93 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.952, 0.002), underruns 0, profile sound avg/max (0.074, 0.16)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3715.2]; on main 0 of 24; with helpers 23 of 24
+     1.93 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.81 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.92 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.58 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.47 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.21 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.47 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.36 ms, 0 new | src 1+1 lanes 1+3 idle 0.42 | cpu   1.43 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   1.93 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.81 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.92 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_2_M_M / vrstart_rocket: 49 mixes traced (49 painted), longest 4.79 ms; joins traced 0, longest 0.00 ms; mixstats worst (4.813, 0.004), underruns 0, profile sound avg/max (0.078, 2.01)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 0 of 49; with helpers 17 of 49
+     4.79 ms a pool worker    q  0.03 | 2048 smp moved  46.4 lead  52.2 |  3 v x  8 fr =   4.57 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   4.42 pre 5 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     3.93 ms a pool worker    q  0.14 | 2048 smp moved  46.4 lead  52.2 |  3 v x  8 fr =   3.72 ms, 1 new | src 3+0 lanes 4+1 idle 0.55 | cpu   3.86 pre 0 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 2 of 5 workers busy
+     3.19 ms a pool worker    q  1.43 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   3.06 ms, 0 new | src 3+0 lanes 1+4 idle 0.12 | cpu   1.30 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 4 of 5 workers busy
+   longest (stats):   4.79 ms a pool worker    q  0.03 | 2048 smp moved  46.4 lead  52.2 |  3 v x  8 fr =   4.57 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   4.42 pre 5 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+== S7_2_M_M / e1m1_grenade_idle: 28 mixes traced (24 painted), longest 0.31 ms; joins traced 0, longest 0.00 ms; mixstats worst (0.345, 0.001), underruns 0, profile sound avg/max (0.132, 0.29)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3506.2]; on main 0 of 24; with helpers 0 of 24
+     0.31 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.19 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.18 ms a pool worker    q  0.07 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.04 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.22 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.15 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.15 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   0.31 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.19 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_2_M_M / e1m1_grenade: 6 mixes traced (6 painted), longest 2.17 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.195, 0.004), underruns 0, profile sound avg/max (0.12, 1.88)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 6; with helpers 1 of 6
+     2.17 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.91 ms, 1 new | src 0+0 lanes 3+0 idle 0.02 | cpu   2.09 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     2.16 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   2.04 ms, 0 new | src 2+0 lanes 3+1 idle 0.56 | cpu   1.92 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     2.15 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   2.03 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   1.96 pre 3 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   2.17 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.91 ms, 1 new | src 0+0 lanes 3+0 idle 0.02 | cpu   2.09 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+== S7_3_M / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 1.92 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.943, 0.002), underruns 0, profile sound avg/max (0.068, 0.17)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 24; with helpers 24 of 24
+     1.92 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.79 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.39 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.75 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.63 ms, 0 new | src 1+1 lanes 3+1 idle 0.00 | cpu   1.42 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.65 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.53 ms, 0 new | src 1+1 lanes 1+3 idle 0.20 | cpu   1.26 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   1.92 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.79 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.39 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_3_M / vrstart_grenade: 33 mixes traced (33 painted), longest 12.99 ms; joins traced 5, longest 6.12 ms; mixstats worst (13.018, 6.121), underruns 0, profile sound avg/max (0.098, 6.29)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 3 of 33; with helpers 19 of 33
+    12.99 ms a pool worker    q  2.02 | 2048 smp moved  46.4 lead  52.2 |  7 v x  8 fr =  12.78 ms, 0 new | src 7+0 lanes 6+0 idle 0.00 | cpu   5.85 pre 2 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+    10.35 ms a pool worker    q  0.30 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =  10.23 ms, 0 new | src 6+1 lanes 1+5 idle 1.54 | cpu   1.46 pre 5 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+     6.09 ms main at its join q  8.91 | 2048 smp moved  46.4 lead  52.2 |  8 v x  8 fr =   5.67 ms, 0 new | src 8+0 lanes 6+0 idle 0.00 | cpu   6.00 pre 1 wait 0 flt 0 | pool: 5 tasks and 4 helpers queued, 1 of 64 gates, 5 of 5 workers busy
+   longest (stats):  12.99 ms a pool worker    q  2.02 | 2048 smp moved  46.4 lead  52.2 |  7 v x  8 fr =  12.78 ms, 0 new | src 7+0 lanes 6+0 idle 0.00 | cpu   5.85 pre 2 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+   join bgmusic.c:507 waited 6.12 ms
+   join bgmusic.c:507 waited 4.76 ms
+   join bgmusic.c:507 waited 2.92 ms
+== S7_3_M / vrstart_rocket_idle: 24 mixes traced (24 painted), longest 1.55 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.566, 0.002), underruns 0, profile sound avg/max (0.078, 0.18)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3668.8]; on main 0 of 24; with helpers 24 of 24
+     1.55 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.43 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.33 pre 3 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.52 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.41 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.15 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.45 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.33 ms, 0 new | src 1+1 lanes 3+1 idle 0.00 | cpu   1.40 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   1.55 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.43 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.33 pre 3 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_3_M / vrstart_rocket: 47 mixes traced (47 painted), longest 8.99 ms; joins traced 0, longest 0.00 ms; mixstats worst (9.011, 1.708), underruns 0, profile sound avg/max (0.072, 1.93)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 0 of 47; with helpers 24 of 47
+     8.99 ms a pool worker    q  1.07 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   8.87 ms, 0 new | src 3+0 lanes 1+4 idle 0.12 | cpu   1.35 pre 1 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     6.54 ms a pool worker    q  2.34 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   6.42 ms, 0 new | src 3+0 lanes 1+4 idle 0.14 | cpu   1.62 pre 8 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 5 workers busy
+     5.69 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   5.57 ms, 0 new | src 0+3 lanes 0+5 idle 5.54 | cpu   0.20 pre 6 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+   longest (stats):   8.99 ms a pool worker    q  1.07 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   8.87 ms, 0 new | src 3+0 lanes 1+4 idle 0.12 | cpu   1.35 pre 1 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+== S7_3_M / e1m1_grenade_idle: 25 mixes traced (24 painted), longest 0.39 ms; joins traced 0, longest 0.00 ms; mixstats worst (0.406, 0.001), underruns 0, profile sound avg/max (0.133, 0.24)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3552.7]; on main 0 of 24; with helpers 0 of 24
+     0.39 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.40 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.24 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.03 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.26 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.24 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.26 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   0.39 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.40 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_3_M / e1m1_grenade: 7 mixes traced (7 painted), longest 5.16 ms; joins traced 0, longest 0.00 ms; mixstats worst (5.178, 1.602), underruns 0, profile sound avg/max (0.125, 2.64)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 7; with helpers 4 of 7
+     5.16 ms a pool worker    q  1.36 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   5.03 ms, 0 new | src 0+0 lanes 2+1 idle 0.00 | cpu   1.77 pre 1 wait 0 flt 0 | pool: 0 tasks and 1 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+     3.96 ms a pool worker    q  0.86 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   3.85 ms, 0 new | src 0+0 lanes 1+2 idle 0.12 | cpu   1.16 pre 1 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     2.42 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   2.31 ms, 0 new | src 0+0 lanes 1+2 idle 0.12 | cpu   1.41 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   5.16 ms a pool worker    q  1.36 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   5.03 ms, 0 new | src 0+0 lanes 2+1 idle 0.00 | cpu   1.77 pre 1 wait 0 flt 0 | pool: 0 tasks and 1 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+== S7_4_R_R / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 1.63 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.651, 0.002), underruns 0, profile sound avg/max (0.076, 0.19)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 4667.2]; on main 0 of 24; with helpers 24 of 24
+     1.63 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.52 ms, 0 new | src 1+1 lanes 2+2 idle 0.40 | cpu   1.62 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.54 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.42 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.56 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.53 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.42 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.55 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   1.63 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.52 ms, 0 new | src 1+1 lanes 2+2 idle 0.40 | cpu   1.62 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_4_R_R / vrstart_grenade: 61 mixes traced (61 painted), longest 4.25 ms; joins traced 0, longest 0.00 ms; mixstats worst (4.272, 0.002), underruns 0, profile sound avg/max (0.066, 1.05)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 61; with helpers 21 of 61
+     4.25 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   4.13 ms, 1 new | src 5+3 lanes 5+1 idle 1.48 | cpu   3.77 pre 0 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     3.43 ms a pool worker    q  0.06 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   3.28 ms, 1 new | src 8+0 lanes 6+0 idle 0.00 | cpu   3.30 pre 2 wait 0 flt 0 | pool: 9 tasks and 6 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+     3.41 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   3.28 ms, 5 new | src 8+0 lanes 6+0 idle 0.00 | cpu   3.28 pre 1 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+   longest (stats):   4.25 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  8 v x  4 fr =   4.13 ms, 1 new | src 5+3 lanes 5+1 idle 1.48 | cpu   3.77 pre 0 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+== S7_4_R_R / vrstart_rocket_idle: 23 mixes traced (23 painted), longest 1.98 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.007, 0.002), underruns 0, profile sound avg/max (0.089, 0.21)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 23; with helpers 22 of 23
+     1.98 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.86 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.00 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.77 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.57 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.35 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.71 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.60 ms, 0 new | src 1+1 lanes 2+2 idle 0.07 | cpu   1.62 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   1.98 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.86 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.00 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_4_R_R / vrstart_rocket: 91 mixes traced (91 painted), longest 2.54 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.555, 0.016), underruns 0, profile sound avg/max (0.067, 0.42)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 91; with helpers 16 of 91
+     2.54 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.42 ms, 0 new | src 3+0 lanes 4+1 idle 0.49 | cpu   2.49 pre 1 wait 0 flt 0 | pool: 2 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+     2.49 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.37 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.44 pre 2 wait 0 flt 0 | pool: 3 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+     2.46 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.35 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.42 pre 1 wait 0 flt 0 | pool: 2 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+   longest (stats):   2.54 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.42 ms, 0 new | src 3+0 lanes 4+1 idle 0.49 | cpu   2.49 pre 1 wait 0 flt 0 | pool: 2 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+== S7_4_R_R / e1m1_grenade_idle: 24 mixes traced (24 painted), longest 0.24 ms; joins traced 0, longest 0.00 ms; mixstats worst (0.285, 0.002), underruns 0, profile sound avg/max (0.145, 0.28)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3599.1]; on main 0 of 24; with helpers 0 of 24
+     0.24 ms a pool worker    q  0.08 | 1024 smp moved 3599.1 lead  75.5 |  0 v x  4 fr =   0.07 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.26 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.17 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.04 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.15 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.16 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.17 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   0.24 ms a pool worker    q  0.08 | 1024 smp moved 3599.1 lead  75.5 |  0 v x  4 fr =   0.07 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.26 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_4_R_R / e1m1_grenade: 2 mixes traced (2 painted), longest 2.20 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.225, 0.007), underruns 0, profile sound avg/max (0.106, 1.19)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 2; with helpers 0 of 2
+     2.20 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   2.07 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.16 pre 1 wait 0 flt 0 | pool: 4 tasks and 1 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+     2.04 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.85 ms, 0 new | src 0+0 lanes 3+0 idle 0.01 | cpu   1.99 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+   longest (stats):   2.20 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   2.07 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.16 pre 1 wait 0 flt 0 | pool: 4 tasks and 1 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+== S7_5_R / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 1.91 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.936, 0.002), underruns 0, profile sound avg/max (0.076, 0.17)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 24; with helpers 23 of 24
+     1.91 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.80 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.91 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     1.71 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.59 ms, 0 new | src 1+1 lanes 2+2 idle 0.14 | cpu   1.41 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.62 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.50 ms, 0 new | src 1+1 lanes 1+3 idle 0.30 | cpu   1.59 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   1.91 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.80 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.91 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+== S7_5_R / vrstart_grenade: 69 mixes traced (69 painted), longest 3.65 ms; joins traced 0, longest 0.00 ms; mixstats worst (3.674, 0.004), underruns 0, profile sound avg/max (0.068, 0.98)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 69; with helpers 27 of 69
+     3.65 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   3.54 ms, 0 new | src 4+3 lanes 5+1 idle 1.22 | cpu   3.31 pre 3 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+     3.44 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   3.33 ms, 0 new | src 7+0 lanes 6+0 idle 0.00 | cpu   3.24 pre 3 wait 0 flt 0 | pool: 8 tasks and 2 helpers queued, 1 of 64 gates, 3 of 2 workers busy
+     3.37 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  6 v x  4 fr =   3.24 ms, 1 new | src 6+0 lanes 6+0 idle 0.00 | cpu   3.10 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+   longest (stats):   3.65 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   3.54 ms, 0 new | src 4+3 lanes 5+1 idle 1.22 | cpu   3.31 pre 3 wait 1 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+== S7_5_R / vrstart_rocket_idle: 25 mixes traced (24 painted), longest 1.62 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.648, 0.003), underruns 0, profile sound avg/max (0.099, 0.32)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3738.4]; on main 0 of 24; with helpers 24 of 24
+     1.62 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.49 ms, 0 new | src 1+1 lanes 1+3 idle 0.30 | cpu   1.47 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.59 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.48 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.42 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     1.54 ms a pool worker    q  0.05 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.40 ms, 0 new | src 1+1 lanes 2+2 idle 0.11 | cpu   1.56 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   1.62 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.49 ms, 0 new | src 1+1 lanes 1+3 idle 0.30 | cpu   1.47 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+== S7_5_R / vrstart_rocket: 86 mixes traced (86 painted), longest 2.68 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.705, 0.014), underruns 0, profile sound avg/max (0.071, 0.42)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 0 of 86; with helpers 16 of 86
+     2.68 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   2.56 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.60 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+     2.66 ms a pool worker    q  0.03 | 2048 smp moved  46.4 lead  52.2 |  3 v x  8 fr =   2.45 ms, 1 new | src 2+1 lanes 3+2 idle 0.00 | cpu   2.64 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     2.64 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.53 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.49 pre 3 wait 0 flt 0 | pool: 3 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+   longest (stats):   2.68 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   2.56 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   2.60 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 2 workers busy
+== S7_5_R / e1m1_grenade_idle: 24 mixes traced (24 painted), longest 0.23 ms; joins traced 1, longest 0.01 ms; mixstats worst (0.269, 0.012), underruns 0, profile sound avg/max (0.145, 0.3)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3552.7]; on main 0 of 24; with helpers 0 of 24
+     0.23 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.24 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.19 ms a pool worker    q  0.09 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.23 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+     0.19 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.20 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   longest (stats):   0.23 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.02 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.24 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 2 workers busy
+   join bgmusic.c:507 waited 0.01 ms
+== S7_5_R / e1m1_grenade: 1 mixes traced (1 painted), longest 2.02 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.04, 0.013), underruns 0, profile sound avg/max (0.107, 1.59)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 1; with helpers 0 of 1
+     2.02 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.89 ms, 1 new | src 0+0 lanes 3+0 idle 0.00 | cpu   2.03 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+   longest (stats):   2.02 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   1.89 ms, 1 new | src 0+0 lanes 3+0 idle 0.00 | cpu   2.03 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 2 workers busy
+== S7_6_M_M / vrstart_grenade_idle: 24 mixes traced (24 painted), longest 2.02 ms; joins traced 0, longest 0.00 ms; mixstats worst (2.035, 0.003), underruns 0, profile sound avg/max (0.067, 0.18)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 4783.3]; on main 0 of 24; with helpers 23 of 24
+     2.02 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.90 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.94 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     1.92 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.80 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.49 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.68 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.56 ms, 0 new | src 1+1 lanes 1+3 idle 0.12 | cpu   1.17 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   2.02 ms a pool worker    q  0.04 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.90 ms, 0 new | src 2+0 lanes 4+0 idle 0.00 | cpu   1.94 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+== S7_6_M_M / vrstart_grenade: 37 mixes traced (37 painted), longest 6.78 ms; joins traced 6, longest 4.10 ms; mixstats worst (6.799, 4.101), underruns 0, profile sound avg/max (0.103, 7.17)
+   painted mixes: frames median 4 max 8; device steps (ms) [23.2, 46.4]; on main 5 of 37; with helpers 21 of 37
+     6.78 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   6.65 ms, 0 new | src 7+0 lanes 1+5 idle 0.90 | cpu   1.71 pre 4 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     6.51 ms a pool worker    q  6.19 | 2048 smp moved  46.4 lead  52.2 |  9 v x  8 fr =   6.28 ms, 0 new | src 9+0 lanes 3+3 idle 1.07 | cpu   5.23 pre 1 wait 1 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+     5.46 ms a pool worker    q  2.11 | 1024 smp moved  23.2 lead  75.5 |  9 v x  4 fr =   5.33 ms, 0 new | src 9+0 lanes 4+2 idle 0.00 | cpu   2.56 pre 1 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 3 of 5 workers busy
+   longest (stats):   6.78 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  7 v x  4 fr =   6.65 ms, 0 new | src 7+0 lanes 1+5 idle 0.90 | cpu   1.71 pre 4 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+   join bgmusic.c:507 waited 4.10 ms
+   join bgmusic.c:507 waited 3.26 ms
+   join bgmusic.c:507 waited 3.23 ms
+== S7_6_M_M / vrstart_rocket_idle: 24 mixes traced (24 painted), longest 1.96 ms; joins traced 0, longest 0.00 ms; mixstats worst (1.991, 0.003), underruns 0, profile sound avg/max (0.084, 0.18)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3715.2]; on main 0 of 24; with helpers 24 of 24
+     1.96 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.84 ms, 0 new | src 1+1 lanes 1+3 idle 0.19 | cpu   1.49 pre 3 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.85 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.72 ms, 0 new | src 1+1 lanes 1+3 idle 0.19 | cpu   1.56 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     1.80 ms a pool worker    q  0.02 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.69 ms, 0 new | src 1+1 lanes 1+3 idle 0.23 | cpu   1.36 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   1.96 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  2 v x  4 fr =   1.84 ms, 0 new | src 1+1 lanes 1+3 idle 0.19 | cpu   1.49 pre 3 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_6_M_M / vrstart_rocket: 45 mixes traced (45 painted), longest 4.70 ms; joins traced 0, longest 0.00 ms; mixstats worst (4.727, 0.033), underruns 0, profile sound avg/max (0.064, 0.37)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 45; with helpers 19 of 45
+     4.70 ms a pool worker    q  4.29 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   4.58 ms, 0 new | src 3+0 lanes 1+4 idle 0.64 | cpu   1.36 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 5 workers busy
+     3.69 ms a pool worker    q  2.20 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   3.57 ms, 0 new | src 3+0 lanes 5+0 idle 0.00 | cpu   2.06 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 5 workers busy
+     2.77 ms a pool worker    q  0.01 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   2.65 ms, 1 new | src 3+0 lanes 4+1 idle 0.39 | cpu   1.99 pre 2 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 2 of 5 workers busy
+   longest (stats):   4.70 ms a pool worker    q  4.29 | 1024 smp moved  23.2 lead  75.5 |  3 v x  4 fr =   4.58 ms, 0 new | src 3+0 lanes 1+4 idle 0.64 | cpu   1.36 pre 2 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 3 of 5 workers busy
+== S7_6_M_M / e1m1_grenade_idle: 24 mixes traced (24 painted), longest 0.25 ms; joins traced 0, longest 0.00 ms; mixstats worst (0.336, 0.002), underruns 0, profile sound avg/max (0.131, 0.29)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2, 3529.4]; on main 0 of 24; with helpers 0 of 24
+     0.25 ms a pool worker    q  0.05 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.04 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.29 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.16 ms a pool worker    q  0.07 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.15 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+     0.14 ms a pool worker    q  0.03 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.01 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.14 pre 0 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+   longest (stats):   0.25 ms a pool worker    q  0.05 | 1024 smp moved  23.2 lead  75.5 |  0 v x  4 fr =   0.04 ms, 0 new | src 0+0 lanes 0+0 idle 0.00 | cpu   0.29 pre 1 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 1 of 5 workers busy
+== S7_6_M_M / e1m1_grenade: 7 mixes traced (7 painted), longest 5.66 ms; joins traced 0, longest 0.00 ms; mixstats worst (5.679, 0.065), underruns 0, profile sound avg/max (0.116, 2.56)
+   painted mixes: frames median 4 max 4; device steps (ms) [23.2]; on main 0 of 7; with helpers 5 of 7
+     5.66 ms a pool worker    q  0.35 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   5.55 ms, 0 new | src 0+0 lanes 2+1 idle 1.46 | cpu   1.48 pre 3 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 4 of 5 workers busy
+     4.44 ms a pool worker    q  0.01 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   4.33 ms, 0 new | src 0+0 lanes 2+1 idle 0.33 | cpu   1.32 pre 5 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 2 of 5 workers busy
+     2.93 ms a pool worker    q  1.20 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   2.73 ms, 0 new | src 0+0 lanes 1+2 idle 0.21 | cpu   1.13 pre 6 wait 0 flt 0 | pool: 0 tasks and 0 helpers queued, 0 of 64 gates, 4 of 5 workers busy
+   longest (stats):   5.66 ms a pool worker    q  0.35 | 1024 smp moved  23.2 lead  75.5 |  1 v x  4 fr =   5.55 ms, 0 new | src 0+0 lanes 2+1 idle 1.46 | cpu   1.48 pre 3 wait 0 flt 0 | pool: 0 tasks and 2 helpers queued, 1 of 64 gates, 4 of 5 workers busy
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.070 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.084 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.099 I/QuakeVR (15420): mixtrace update 0.06 ms: listener 0.05, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.112 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.126 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.140 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.155 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.167 I/QuakeVR (15420): mixtrace update 0.06 ms: listener 0.05, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.182 I/QuakeVR (15420): mixtrace update 0.10 ms: listener 0.09, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.196 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.210 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.223 I/QuakeVR (15420): mixtrace update 0.06 ms: listener 0.05, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.237 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.252 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.265 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.278 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.293 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.307 I/QuakeVR (15420): mixtrace update 0.07 ms: listener 0.06, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.320 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.334 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.349 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.362 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.377 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.390 I/QuakeVR (15420): mixtrace update 0.07 ms: listener 0.06, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.405 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.419 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.432 I/QuakeVR (15420): mixtrace update 0.07 ms: listener 0.06, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.445 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.460 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.03, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.474 I/QuakeVR (15420): mixtrace update 0.06 ms: listener 0.05, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.487 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.03, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.501 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.515 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.529 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.543 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.03, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.556 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.571 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.03, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.584 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.598 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:46:49.613 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.335 I/QuakeVR (15420): mixtrace update 0.06 ms: listener 0.05, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.348 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.361 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.377 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.389 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.405 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.418 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.432 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.445 I/QuakeVR (15420): mixtrace update 0.02 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.459 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.472 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.03, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.487 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.500 I/QuakeVR (15420): mixtrace update 0.08 ms: listener 0.07, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.514 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.528 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.543 I/QuakeVR (15420): mixtrace update 0.05 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.555 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.571 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.582 I/QuakeVR (15420): mixtrace update 0.04 ms: listener 0.04, 177 channels 0.01, paint 0.00
+C:/OHWorkspace/qvr-agents/docroll/scratc5:47:01.597 I/QuakeVR (15420): mixtrace update 0.03 ms: listener 0.02, 177 channels 0.00, paint 0.00

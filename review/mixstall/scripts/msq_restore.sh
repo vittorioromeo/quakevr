@@ -6,19 +6,19 @@ export MSYS_NO_PATHCONV=1
 ADB="C:/Users/vittorio/AppData/Local/QuakeVR-Installer/downloads/platform-tools/adb.exe"
 T=C:/OHWorkspace/qvr-agents/docroll
 W=F:/QVR-Work/mixstall
-B=$W/backup
+B=$W/backup2
 P=com.vittorioromeo.quakevr
 FILES=/sdcard/Android/data/com.vittorioromeo.quakevr/files
 DEV=$FILES/quakevr
-PARK=/data/local/tmp/mixstall_parked
+PARK=/data/local/tmp/mixstall_parked2
 bash C:/OHWorkspace/qvr-kit/scratch/quest_lock.sh acquire mixstall 40 > /dev/null
 $ADB shell am force-stop $P
 $ADB install -r -d $B/installed_before.apk | tail -1
 path=$($ADB shell pm path $P | head -1 | sed 's/^package://' | tr -d '\r')
 $ADB pull "$path" $W/installed_after.apk | tail -1
 md5sum $W/installed_after.apk $B/installed_before.apk
-python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py restore --tree $T --backup $W/data_backup --park $PARK 2>&1 | tail -3
-python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py verify --tree $T --backup $W/data_backup --park $PARK 2>&1 | tail -2
+python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py restore --tree $T --backup $W/data_backup2 --park $PARK 2>&1 | tail -3
+python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py verify --tree $T --backup $W/data_backup2 --park $PARK 2>&1 | tail -2
 $ADB shell "mkdir -p $PARK/mine $PARK/test_saves"
 $ADB shell "cd $DEV && for f in msq* xplat_*; do [ -e \"\$f\" ] && mv \"\$f\" $PARK/mine/; done; ls $PARK/mine | wc -l"
 bash $T/scratch/msq_backup.sh verify

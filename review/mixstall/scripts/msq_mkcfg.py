@@ -27,7 +27,7 @@ def idle(lab):
 
 
 def blast(lab, kind):
-    return (W(10) + "vr_geomod_perf reset\nsnd_mixstats reset\nsnd_mixtrace 3\necho QR T %s\n" % lab
+    return (W(10) + "vr_geomod_perf reset\nsnd_mixstats reset\nsnd_mixtrace 2\necho QR T %s\n" % lab
             + "vr_geomodx_test perf %s\nvr_geomodx_test perfcheck %s 100\nvr_geomod_perf sum %s\n" % (kind, lab, lab)
             + "echo QR E %s\nsnd_mixtrace 0\nvr_profile_report 8\nsnd_mixstats\nvr_snd_info\nvr_snd_voice_starts_stats\n" % lab)
 
@@ -50,6 +50,10 @@ open(os.path.join(S, "msq_threads.cfg"), "w", newline="\n").write(t)
 print("wrote msq_threads.cfg")
 
 for name, extra in VARIANTS.items():
+    if name.startswith("thr"):  # (pass 2) a variant's own threads scene: its console lines, then the threads scene
+        open(os.path.join(S, "msq_%s.cfg" % name), "w", newline="\n").write(extra + t)
+        print("wrote msq_%s.cfg (threads)" % name)
+        continue
     body = scene(extra)
     open(os.path.join(S, "msq_%s.cfg" % name), "w", newline="\n").write(body)
     print("wrote msq_%s.cfg" % name, body.count("\n"), "lines")

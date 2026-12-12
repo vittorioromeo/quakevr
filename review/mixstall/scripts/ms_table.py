@@ -85,6 +85,29 @@ def row(vals, fmt="%.2f"):
     return " ".join(fmt % x for x in v) + "  (median " + fmt % statistics.median(v) + ", max " + fmt % max(v) + ")"
 
 
+def mm(vals, fmt="%.2f"):
+    v = [x for x in vals if x is not None]
+    if not v:
+        return "-"
+    return (fmt + "/" + fmt) % (statistics.median(v), max(v))
+
+
+import os
+if os.environ.get("COMPACT"):
+    print("median/max over the launches of each launch's worst; ms")
+    print("%-8s %-16s %2s %-12s %-12s %-12s %-10s %-12s %-12s %s" % (
+        "variant", "block", "n", "mix", "join", "sound", "hole", "period", "frame CPU", "underruns"))
+    for variant in sorted(data):
+        for block, runs in data[variant].items():
+            if block.endswith("_idle"):
+                continue
+            print("%-8s %-16s %2d %-12s %-12s %-12s %-10s %-12s %-12s %s" % (
+                variant, block, len(runs), mm([r.get("mix") for r in runs]), mm([r.get("join") for r in runs]),
+                mm([r.get("sound") for r in runs]), mm([r.get("hole") for r in runs], "%.0f"),
+                mm([r.get("period") for r in runs]), mm([r.get("cpuworst") for r in runs]),
+                mm([r.get("under") for r in runs], "%d")))
+    sys.exit(0)
+
 for variant in sorted(data):
     print("=== variant %s" % variant)
     for block, runs in data[variant].items():

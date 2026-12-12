@@ -6,7 +6,7 @@ export MSYS_NO_PATHCONV=1
 ADB="C:/Users/vittorio/AppData/Local/QuakeVR-Installer/downloads/platform-tools/adb.exe"
 S=C:/OHWorkspace/qvr-agents/docroll/scratch
 W=F:/QVR-Work/mixstall
-B=$W/backup
+B=$W/backup2
 FILES=/sdcard/Android/data/com.vittorioromeo.quakevr/files
 bash C:/OHWorkspace/qvr-kit/scratch/quest_lock.sh acquire mixstall 10 | cut -c1-80
 $ADB shell am force-stop com.vittorioromeo.quakevr
@@ -24,7 +24,7 @@ echo "folders the sync made, now: $($ADB shell "ls -d $FILES/quakevr/sound/vr/dr
 path=$($ADB shell pm path com.vittorioromeo.quakevr | head -1 | sed 's/^package://' | tr -d '\r')
 $ADB pull "$path" $W/installed_final.apk | tail -1 | cut -c1-60
 md5sum $W/installed_final.apk $B/installed_before.apk | cut -c1-34
-$ADB shell "ls /data/local/tmp/mixstall_parked/" | tr -d '\r' | tr '\n' ' ' | cut -c1-400; echo
+$ADB shell "ls /data/local/tmp/mixstall_parked2/" | tr -d '\r' | tr '\n' ' ' | cut -c1-400; echo
 $ADB shell am broadcast -a com.oculus.vrpowermanager.automation_disable | tail -1
 bash C:/OHWorkspace/qvr-kit/scratch/quest_lock.sh release mixstall | cut -c1-60
 $ADB shell dumpsys activity activities | grep -a -m1 -E "topResumedActivity" | cut -c1-120

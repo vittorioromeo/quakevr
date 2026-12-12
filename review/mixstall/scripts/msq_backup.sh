@@ -5,7 +5,7 @@
 export MSYS_NO_PATHCONV=1
 ADB="C:/Users/vittorio/AppData/Local/QuakeVR-Installer/downloads/platform-tools/adb.exe"
 P=com.vittorioromeo.quakevr
-B=F:/QVR-Work/mixstall/backup
+B=F:/QVR-Work/mixstall/backup2
 FILES=/sdcard/Android/data/com.vittorioromeo.quakevr/files
 LIST="find $FILES -type f \\( -name '*.sav' -o -name '*.cfg' -o -name '*.addon' -o -name '*.txt' \\) -not -path '*/cache*' -not -path '*/profile/*' -not -name 'msq*' -not -name 'xplat_*' -exec md5sum {} + | sort -k2"
 if [ "$1" = "verify" ]; then

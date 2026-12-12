@@ -5,7 +5,7 @@ export MSYS_NO_PATHCONV=1
 ADB="C:/Users/vittorio/AppData/Local/QuakeVR-Installer/downloads/platform-tools/adb.exe"
 T=C:/OHWorkspace/qvr-agents/docroll
 W=F:/QVR-Work/mixstall
-SYNC="python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py --tree $T --backup $W/data_backup --park /data/local/tmp/mixstall_parked"
+SYNC="python C:/OHWorkspace/qvr-kit/scratch/quest_data_sync.py --tree $T --backup $W/data_backup2 --park /data/local/tmp/mixstall_parked2"
 f=$($ADB shell dumpsys activity activities | grep -a -m1 -E "topResumedActivity|ResumedActivity:" | tr -d '\r')
 p=$($ADB shell dumpsys power | grep -a -o -m1 "mWakefulness=[A-Za-z]*" | tr -d '\r')
 echo "before: $f / $p"
