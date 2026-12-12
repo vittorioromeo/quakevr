@@ -781,9 +781,20 @@ za::Vector<Item> pageDebugMoss()
         command("Reload the Marks File", "vr_moss_marks_reload")
             .help("vr_moss_marks_reload: quakevr/ambient_moss.txt read again (edited by hand)."),
         infoLine(qvr::ambmoss::pageLine, 3),
+        command("Moss: Near You", "vr_moss_near")
+            .help("vr_moss_near [x y z] [radius]: the strands within 64 units of you: how many, burnt, cut, and the nearest."),
         command("Moss: Burn Here", "vr_moss_burn_here").help("vr_moss_burn_here [scale]: an explosion's burn 96 units ahead of you."),
         command("Moss: Bench", "vr_moss_bench 600")
             .help("vr_moss_bench [frames]: the moss's CPU and GPU time a frame over 600 frames, in the console."),
+        command("Burning Growth: Info", "vr_burnfx_info")
+            .help("vr_burnfx_info: the fires of burning grass, moss and webs heard and smoking now, how much burnt, the smoke "
+                  "and embers made, and what they cost."),
+        command("Burning Growth: Scene", "vr_burnfx_scene moss")
+            .help("vr_burnfx_scene <moss|web|grass> [away] [side] [shots]: the mock headset's held torch burns the best lit "
+                  "one near you, with a picture before, as it catches, as it burns and after."),
+        command("Burning Growth Test", "vr_burnfx_test")
+            .help("vr_burnfx_test [map] [x y z]: loads vrstart, takes a lit wall torch and holds it to moss, a cobweb and "
+                  "grass: each burns, is heard and smokes, and the fire dies."),
         command("Moss Test", "vr_moss_test")
             .help("vr_moss_test [map] [map]: loads e1m3, e1m4 and e1m3 again: every strand under a face looking "
                   "down in open air, the same strands every time, drawn, cut, burnt; then Off frees it all. Its "
