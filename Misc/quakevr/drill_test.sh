@@ -1,5 +1,5 @@
 #!/bin/bash
-# drill_test.sh <agent> [vr|flat|save|aim ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
+# drill_test.sh <agent> [vr|flat|save|aim|arms ...] -- the drill (drillgun, ROUND28 "drill"; vr_drill_test, Quake/vr/vr_drill_test.cpp).
 # vr   (the mock headset, vrstart): the drill given and started (the cord's start), held as the drill and drawn as it
 #      (not the chainsaw), named Drill lying and in the holsters; the drawn drill measured against its model (the
 #      server's bore scale the drawn one's, the muzzle at the pilot's tip, the hotspots on the handlebar's top bar, the
@@ -19,6 +19,10 @@
 #      crosshair's point (idle; then walked into the wall with its trigger held: the hole's centre on the crosshair's
 #      ray, the bit heated and glowing, the other hand never off the bar); the view pitched 70 down (the floor at his
 #      feet bored on the crosshair) and 60 up. Shots: scratch/drill_aim.png (idle, boring the wall, the floor, up).
+# arms (drillfeel; -flatscreenmode, e1m1): the view swept from 80 up to 80 down over 3 s, the bit idle and boring, stood
+#      and crouched (the floor bored: stood in its hole); three walls bored from where he stands, then walked into; swept in
+#      the hole; strafed: neither arm drawn stretched past ARMS_MOST (main, other; what the other two-handed weapons take),
+#      no hand off its wrist, the other hand never off the bar. ARMS_WID, ARMS_FLAGS: another weapon's numbers.
 # Prints PASS/FAIL per check and "drill: N passed, M failed".
 AGENT=$1; shift; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -45,7 +49,7 @@ FXHOLD=""; for _ in $(seq 1 8); do FXHOLD="$FXHOLD;wait18;$T press -6"; done
 fxrun() { echo "vr_drill_fx_force $1;vr_geomod 0;+attack;wait20;$T approach;wait10;$T fxreset$FXHOLD;$T fx;-attack;wait108;$T fxcool;vr_drill_fx_force -1;vr_geomod 1"; }
 BORE="$LEVEL;$T face;wait30;$PIERCE;$(fxrun 1);$T approach;wait10;vr_debug_chainsaw 1;$T fxreset;+attack;wait45;$T sound spin$PRESS;$T press -4;wait10;-attack;wait30;vr_debug_chainsaw 0;$T bore;$T sound bore;$T fx carved"
 FLT="^drill_|ENGINE|TIMEOUT|composed|exit=|drill: done|geomodnet_hash${DRILL_FLT:+|$DRILL_FLT}"
-for mode in ${@:-vr flat save aim}; do
+for mode in ${@:-vr flat save aim arms}; do
 	LOG="$HERE/../../scratch/drill_$mode.log"
 	case $mode in
 	vr)
@@ -88,6 +92,23 @@ for mode in ${@:-vr flat save aim}; do
 			-Timeout 300 -Out "drill_aim.png" >"$LOG" 2>&1
 		grep -a -E "^drill_(flataim|fx|fxcool): [a-z0-9]" <"$LOG" | tr -d '\r' | grep -av "passed," | cut -c1-240
 		names="held face flataim fxreset fx fxcool"
+		;;
+	arms)
+		MOST="${ARMS_MOST:-1.1 1.25}"
+		sweep() { echo "$T flataim look -80;wait60;$T arms reset;$T arms sweep -80 80 216;wait220;$T arms $1 $MOST;$T flataim look 0;wait30"; }
+		bore() { echo "$T flataim stand $1;wait45;$T arms reset;+attack;wait200;$T arms wall$1 $MOST;-attack;wait60"; }
+		CROUCH="vr_mock_key ctrl down;wait60"; UP="vr_mock_key ctrl up;wait60"
+		S="${DRILL_PRE:-}sv_random_seed 7;vr_particle_seed 7;r_fullbright 1;vr_geomod 1;vr_geomod_protect 0;map e1m1;wait15"
+		S="$S;god;notarget;vr_test_give_wid ${ARMS_WID:-14};vr_test_give_flags ${ARMS_FLAGS:-1};impulse 149;wait15;impulse 230;wait60"
+		S="$S;$(sweep stand);$CROUCH;$(sweep crouch);$UP;+attack;wait30;$(sweep stand_bore);$CROUCH;$(sweep crouch_bore);$UP;-attack;wait60"
+		S="$S;$T face;wait30;$T face;wait20;$T flataim look 0 90;wait30;$(bore 80);$(bore 60);$(bore 40)"
+		S="$S;$T arms reset;+attack;+forward;wait300;$T arms walkin $MOST;-forward;wait60;$(sweep hole);$CROUCH;$(sweep hole_crouch);$UP"
+		S="$S;$T arms reset;+moveleft;$T arms sweep 0 40 72;wait80;-moveleft;+moveright;$T arms sweep 40 -40 144;wait150;-moveright;$T arms strafe $MOST;-attack"
+		S="$S;echo drill: done;toggleconsole;quit"
+		bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Clean -Script "$S" -QuitOn "drill: done" -Filter "$FLT" \
+			-Timeout 300 >"$LOG" 2>&1
+		grep -a -E "^drill_arms: [a-z0-9_]+: " <"$LOG" | tr -d '\r' | grep -av "passed,"
+		names="arms"
 		;;
 	esac
 	log=$(tr -d '\r' <"$LOG")

@@ -62,6 +62,7 @@
 #include "vr_view.hpp"
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
+#include "cvars/vr_cvars_body.hpp"
 #include "tunables/vr_tunables_drill.hpp"
 
 namespace qvr::drill
@@ -975,6 +976,63 @@ QVR_DEBUG_CMD void test_f()
                 t.check(ds.carves > 0 && off <= 2.f * tol, name, "the hole's centre on the crosshair's ray");
             }
         }
+    }
+    else if (!strcmp(phase, "arms"))
+    {
+        // drillfeel: flat play's arms as drawn, whatever weapon is held. `arms reset [skip]`: the measure from here
+        // (`skip` frames on); `arms sweep <from> <to> <frames>`: the view pitched so far each frame; `arms <label>
+        // [most] [off most]`: since the reset neither arm stretched past `most` (vr_body_arm_stretch; the other hand's
+        // `off most`), no wrist was drawn off its arm's end, and the other hand never left the grip.
+        Stats&      ds  = stats();
+        const char* arg = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+        const auto  num = [](int i, float other)
+        { return Cmd_Argc() > i ? static_cast<float>(Q_atof(Cmd_Argv(i))) : other; };
+        if (!strcmp(arg, "reset"))
+        {
+            ds.armFrames = ds.armLost = ds.armOpen[0] = ds.armOpen[1] = 0;
+            ds.armSkip                                                = static_cast<int>(num(3, 0.f));
+            ds.armOn                                                  = false;
+            ds.armAimOff = ds.armAimSum = ds.armTip = 0.f;
+            for (int h = 0; h < 2; h++)
+            {
+                ds.armStretch[h] = ds.armPitch[h] = ds.armSum[h] = ds.armGap[h] = 0.f;
+            }
+            return;
+        }
+        if (!strcmp(arg, "sweep"))
+        {
+            ds.sweepFrom   = num(3, 0.f);
+            ds.sweepTo     = num(4, 0.f);
+            ds.sweepFrames = static_cast<int>(num(5, 72.f));
+            ds.sweepAt     = 0;
+            return;
+        }
+        const float n    = static_cast<float>(za::max(1, ds.armFrames));
+        const float most = num(3, vr_body_arm_stretch.value), offMost = num(4, most);
+        Con_Printf("drill_arms: %s: %d frames: main x%.3f (mean %.3f, pitch %.0f) other x%.3f (mean %.3f, pitch %.0f)\n",
+                   arg,
+                   ds.armFrames,
+                   ds.armStretch[0],
+                   ds.armSum[0] / n,
+                   ds.armPitch[0],
+                   ds.armStretch[1],
+                   ds.armSum[1] / n,
+                   ds.armPitch[1]);
+        Con_Printf("drill_arms: %s: gap %.2f/%.2f open %d/%d; grip lost %d; aim off %.2f (mean %.2f); tip %.1f, point %.1f\n",
+                   arg,
+                   ds.armGap[0],
+                   ds.armGap[1],
+                   ds.armOpen[0],
+                   ds.armOpen[1],
+                   ds.armLost,
+                   ds.armAimOff,
+                   ds.armAimSum / n,
+                   ds.armTip,
+                   ds.armPoint);
+        t.check(ds.armFrames > 0, name, "the arms seen");
+        t.check(ds.armStretch[0] <= most && ds.armStretch[1] <= offMost, name, "neither arm past its reach");
+        t.check(ds.armOpen[0] == 0 && ds.armOpen[1] == 0, name, "no hand off its wrist");
+        t.check(ds.armOn && ds.armLost == 0, name, "the other hand never left the grip");
     }
     else if (!strcmp(phase, "pierced"))
     {
