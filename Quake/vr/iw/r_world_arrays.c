@@ -16,6 +16,7 @@ its barrier: no compute pass of its own between the draws (on a tiler each one m
 =============
 */
 typedef struct { int numgroups, numitems; GLuint capacity, idxbuf, grpbuf; size_t idxofs, grpofs; } bmodel_merge_t;
+static int bmodel_cmd_top; // seat-shared: the renderer's, remade by each merge: the last merge's highest vertex command + 1: CmdCall's entries a merged draw reads
 static bmodel_merge_t bmodel_merge; // R_MergeBModelCallsArrays' groups, for R_DrawBModelCallsArrays
 // geomodbatch: a merged call's indices when its command is a runtime brush's (known here: 0 for the others, whose
 // count is the cull's), and each group's runtime indices placed so far
@@ -67,6 +68,7 @@ static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean dispatch)
 		if (!bmodel_cmd_call || !bmodel_cmd_stamp)
 			Sys_Error ("R_DrawBModelCallsArrays: out of memory (%d commands)", bmodel_cmd_count);
 	}
+	bmodel_cmd_top = 0;
 	if (++bmodel_flush_stamp == 0)
 	{
 		memset (bmodel_cmd_stamp, 0, sizeof (bmodel_cmd_stamp[0]) * q_max (bmodel_cmd_count, 1));
@@ -113,6 +115,7 @@ static qboolean R_MergeBModelCallsArrays (qboolean depthonly, qboolean dispatch)
 				bmodel_cmd_call[vcmd] = (GLuint) i;
 			if (bmodel_call_exact[i]) // (a group's copy: its slot's command taken too, its piece's own call then alone)
 				bmodel_cmd_stamp[vcmd] = bmodel_flush_stamp;
+			bmodel_cmd_top = q_max (bmodel_cmd_top, vcmd + 1);
 			merged[i] = true;
 			groupcount[g]++;
 			groupbase[g] += (GLuint) cap; // (its capacity, for now)
@@ -304,8 +307,8 @@ static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthon
 
 	GL_UseProgram (twin);
 	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 5, gl_bmodel_vertcmd_buffer, 0, gl_bmodel_vbo_size / sizeof (glvert_t) * sizeof (GLuint));
-	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_cmd_call, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_count, 1), &buf, &ofs);
-	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, buf, (GLintptr)ofs, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_count, 1));
+	GL_Upload (GL_SHADER_STORAGE_BUFFER, bmodel_cmd_call, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_top, 1), &buf, &ofs); // (up to bmodel_cmd_top: the slots' and groups' reserve past it is 96 KB at 1024 slots, 0.04 ms a frame on the Quest)
+	GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 6, buf, (GLintptr)ofs, sizeof (bmodel_cmd_call[0]) * q_max (bmodel_cmd_top, 1));
 	for (g = 0; g < numgroups; g++)
 	{
 		if (twin2) // QVR: the group's program (C4v)
