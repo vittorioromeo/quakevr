@@ -505,6 +505,20 @@ struct NeckBend
 };
 NeckBend lastNeckBend; // seat-shared: a debug readout, the last local body posed (any seat's)
 
+// (terrainik6) The trunk's ride down with the ground under the body being posed, world units (<= 0 but for a landing's
+// rebound): the gait's terrainDrop (a slope under the box, a lower step under a foot: updateGait) and a landing's dip,
+// by `share`, within the leg's reach (`leg`: its length, world units).
+// vrbody (his VR note start_2026-12-12_17-11-15: over a stair step's edge "my IK body will go down a lot and my head
+// will stay up ... my shoulders go much lower than they're supposed to be and it doesn't match the position of the
+// camera"): only a flat-screen body's. Its view rides down with it (VR_FlatViewDrop, terrainDropZ); a headset's eye is
+// where the player's head is, so the trunk hung from it stays fitted to it (the head on the neck, the shoulders and
+// the arms where the hands expect them) and the foot over the lower step hangs as far as the leg goes. Every copy of
+// the body the same: its owner's, another client's, another seat's (Subject::flat).
+[[nodiscard]] float groundDrop(float leg, float share, bool flatBody)
+{
+    return flatBody ? za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * share, -0.55f * leg, 0.28f * leg) : 0.f;
+}
+
 // `walkMotion` false: without the walk's trunk motion (gaitTrunk, leanTrunk): Follower::walkTurn's reference.
 void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPose = true, bool walkMotion = true)
 {
@@ -884,9 +898,8 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         const float terrainShare = (1.f - lying) * unslid * (1.f - onRope) * (1.f - detail::water.swim) *
                                    (1.f - detail::climbing.weight) * (posedSeated() ? 0.f : 1.f);
         const float leg          = (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * b.legM2w;
-        const float bodyDrop     = za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * terrainShare,
-                                             -0.55f * leg,
-                                             0.28f * leg);
+        const float bodyDrop     = groundDrop(leg, terrainShare, flatBody);
+        b.groundDrop             = bodyDrop;
         if (za::abs(bodyDrop) > 1e-3f)
         {
             p.pos.z += bodyDrop;
@@ -2852,9 +2865,7 @@ float terrainDropZ()
                                ? detail::gait.legWorld
                                : (boneLength(ThighL, CalfL) + boneLength(CalfL, FootL)) * detail::metresToUnits() *
                                      units::bodyScale();
-    const float bodyDrop = za::clamp((detail::gait.terrainDrop + detail::gait.landDip) * detail::gait.terrainShare,
-                                     -0.55f * leg,
-                                     0.28f * leg);
+    const float bodyDrop = groundDrop(leg, detail::gait.terrainShare, localFlat());
     return za::abs(bodyDrop) > 1e-3f ? bodyDrop : 0.f;
 }
 
@@ -3244,6 +3255,7 @@ glm::vec3 pose(const hands::State& sIn, qmodel_t* model, const entity_t* ent, co
             legsTestFrame(b, s);
             leanTestFrame(b, s);
             plankTestFrame(b);
+            stairsTestFrame(b, s, handPoses);
         }
     }
 
