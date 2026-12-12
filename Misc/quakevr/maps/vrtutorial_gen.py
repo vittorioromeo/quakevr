@@ -1316,16 +1316,18 @@ def build_room2():
 # screens could be much less wide ... we only need the left half ... the screen would be much easier to see": was y0
 # 448, y1 960. The lessons' line stays at y 704, the board on the north wall ahead and to the left of the way in.)
 R3 = dict(x0=2256, y0=640, x1=3408, y1=896)
-R3_B1, R3_B2 = 2576, 2768     # the barriers' west faces
+R3_B1, R3_B2 = 2448, 2608     # the barriers' west faces
 R3_PLAT, R3_WALL = 2960, 3168  # the ladder block's west face, the jump wall's
 R3_PLAT_Z = 156                # its top (the author, 2026-10-08: the jump wall over it 12 lower, 100 high)
 # (vrmantle, his VR note 2026-12-12 17:25: "extra obstacles there that you need to be mantling over") A fence to mantle
-# over, across the court before the first barrier (the player walks into it: beside the lessons' line it was missed),
-# 32 deep, in three stretches (y0, y1, its top): chest high across the doorway's width and the lessons' line (too high
+# over, across the court (the player walks into it: beside the lessons' line it was missed). It stands after the two
+# barriers and before the ladder (yardmaps, his note 2026-12-12 22:43: "they would see the lesson 3 banner and the
+# small obstacle that they can jump over. And then after that it would be the mantle and then ... the rest of the room
+# with the ladder": it was before the first barrier, the lesson's own board and its jump behind it). 32 deep, in three stretches (y0, y1, its top): chest high across the doorway's width and the lessons' line (too high
 # to jump: gripped and pulled over, or the flat mantle), waist high beside it (a jump clears it: nobody is stuck here
-# with mantling off), over the head by the north wall. Its board on the north wall before it, its settings panel on
-# the south wall.
-R3_FENCE = dict(x0=2432, x1=2464, parts=((640, 768, 52), (768, 832, 36), (832, 896, 84)))
+# with mantling off), over the head by the north wall. Its board on the north wall beside it (after the lesson's own
+# board, which is the first thing seen from the door), its settings panel on the south wall before it.
+R3_FENCE = dict(x0=2784, x1=2816, parts=((640, 768, 52), (768, 832, 36), (832, 896, 84)))
 COURT = Style(TX["court_floor"], None, [(0, 16, TX["skirting"]), (16, 144, TX["panel4"]), (144, 160, TX["rail"]),
                                          (160, None, TX["court"])], sky=True)
 
@@ -1343,17 +1345,16 @@ def build_room3():
     f = R3_FENCE
     for y0, y1, top in f["parts"]:
         dbox(out, (f["x0"], y0, 0), (f["x1"], y1, top), TX["hazard"])
-    # (at eye height on the wall to his left as he comes in, 190 units from the lessons' line: as big as fits between
-    # the west wall's trim and the lesson's own board, 0.6 to that one's 0.7: at 0.5 its words were small from the
-    # path on a flat screen. Its words go by the shipped options: Automatic Mantling only with a weapon in the hand,
+    # (at eye height on the wall to his left as he lands past the second barrier, 190 units from the lessons' line: 0.6
+    # to the lesson's own board's 0.7: at 0.5 its words were small from the path on a flat screen. Its words go by the shipped options: Automatic Mantling only with a weapon in the hand,
     # and he has none yet here.)
     banner(N.join(["MANTLE: {btn:grip}grip the fence's top,", "pull down: up and over you go.",
                    "Holding a weapon? Push it down", "on the top and keep pushing."]),
-           2361, r["y1"] - 4, 112, 270, "0.6")
+           2726, r["y1"] - 4, 112, 270, "0.6")
     with late():   # (the map's other panels keep their numbers)
-        ent("func_vr_worldui", 2360, r["y0"] + 1, 64, angle=90, page=WORLDUI_MANTLE, clip="fit", width=WORLDUI_PANEL_WIDTH)
+        ent("func_vr_worldui", 2712, r["y0"] + 1, 64, angle=90, page=WORLDUI_MANTLE, clip="fit", width=WORLDUI_PANEL_WIDTH)
     tip("t2_mantle", "{btn:grip}Grip the fence's top with an empty" + N + "hand and pull down to climb over it.",
-        2400, 704, 56, 110)
+        2716, 704, 56, 76)   # (from the landing past the second barrier to the fence)
     # the ladder block (structural: its faces in the court's bands) and the jump wall's block, hazard stripes on their
     # lips (flush with the faces: hazard_lip)
     hazard_lip(out, (R3_PLAT, r["y0"], 0), (R3_WALL, r["y1"], R3_PLAT_Z), "-x")
@@ -1367,29 +1368,30 @@ def build_room3():
     # the exit, up top
     doorway("room3_exit", r["x1"], 640, r["x1"] + 16, 768, UP, out)
     # wall lamps round the court (the sun does the rest)
-    for x in (2448, 2688, 2880):
+    for x in (2448, 2592, 2880):       # (clear of the Mantling panel)
         wall_lamp(out, "-y", x, r["y0"], 120, 160)
-    for x, z in ((2280, 152), (2800, 120), (2880, 120)):     # (clear of the boards: the first over the MANTLE board)
+    for x, z in ((2320, 120), (2726, 152), (2880, 120)):     # (clear of the boards: the second over the MANTLE board)
         wall_lamp(out, "+y", x, r["y1"], z, 160)
     wall_lamp(out, "-y", 3352, r["y0"], UP + 100, 160)    # (between the windows: check_fixtures)
     wall_lamp(out, "+y", 3352, r["y1"], UP + 100, 160)
-    arrows([(2336, 704), (2400, 704), (2520, 704)], 0)
-    arrows([(2656, 704), (2720, 704)], 0)
+    arrows([(2336, 704), (2400, 704)], 0)
+    arrows([(2520, 704), (2568, 704)], 0)
+    arrows([(2680, 704), (2740, 704)], 0)
     arrows([(2864, 704), (2928, 704)], 0)
     arrows([(3040, 704), (3120, 704)], R3_PLAT_Z)
     arrows([(3248, 704), (3328, 704), (3400, 704)], UP)
     wall_arrow("-x", R3_PLAT, 768, 96, "up", 40)
     banner(N.join(["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press {btn:a}A (the right controller).",
                    "Or jump for real: you jump in the game.", "Jump the low barriers."]),
-           2560, r["y1"] - 4, 120, 270, "0.7")   # (jumping in the room: vr_roomscale_jump, on as shipped)
-    # (in view from the doorway, 30 degrees left; the boards 1.5 to 1.7 times as big as they were: the author,
+           2510, r["y1"] - 4, 120, 270, "0.7")   # (jumping in the room: vr_roomscale_jump, on as shipped)
+    # (the first thing in view from the doorway, 35 degrees left, the first barrier under it; the boards 1.5 to 1.7 times as big as they were: the author,
     # 2026-12-06, "very unreadable in flat screen")
     banner(N.join(["CLIMB: {btn:grip}grip a rung or a", "ledge with an empty hand and",
                    "pull yourself up, hand over hand.", "Pull up at the top to climb onto it."]),
            R3_PLAT - 4, 816, 112, 180, "0.42")
     banner(N.join(["TOO HIGH TO REACH?", "Jump, and grab the edge", "at the top of the jump."]),
            R3_WALL - 4, 800, R3_PLAT_Z + 120, 180, "0.45")
-    tip("t2_jump", "Press {btn:a}A, or jump for real, to jump." + N + "Jump over the yellow barriers.", 2520, 704, 56, 60)   # (past the fence)
+    tip("t2_jump", "Press {btn:a}A, or jump for real, to jump." + N + "Jump over the yellow barriers.", 2376, 704, 56, 60)   # (before the first barrier)
     tip("t2_climb", "{btn:grip}Grip a rung with an empty hand, pull" + N + "down; {btn:grip}grip the next one with the other.",
         R3_PLAT - 16, 704, 70, 150)
     tip("t2_catch", "Jump, reach up and {btn:grip}grip the edge" + N + "as you rise: then pull yourself up.",

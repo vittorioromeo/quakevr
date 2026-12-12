@@ -742,6 +742,11 @@ void tdeath_touch ()
 		// return;
 		return;
 	}
+	// (spawnspread: an arrival's, not in deathmatch: never another player -- vr_spawnplace.cpp)
+	if (qc::VR_SpawnPlace_Spares (game::self (), G->other) != 0.0f)
+	{
+		return;
+	}
 	// if(other.classname == "player")
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
@@ -770,7 +775,7 @@ void tdeath_touch ()
 }
 
 // triggers.qc:421
-void spawn_tdeath (glm::vec3 org, Ent death_owner)
+Ent spawn_tdeath (glm::vec3 org, Ent death_owner) // (spawnspread: returns it, for VR_SpawnPlace_Tdeath)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::spawn_tdeath);
@@ -802,6 +807,7 @@ void spawn_tdeath (glm::vec3 org, Ent death_owner)
 	// force_retouch = 2;        // make sure even still objects get hit
 	G->force_retouch = 2.0f;
 	// };
+	return Ent (death);
 }
 
 // triggers.qc:442

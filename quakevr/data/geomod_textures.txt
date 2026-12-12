@@ -5,6 +5,26 @@
 // material: what it breaks as instead of what its name reads as (its crater's size, its inside, a door's weight);
 // size: its craters' radius, times; resist: the damage a crater takes, times (a weak blast may carve nothing);
 // debris: its craters' rubble, times; weight: a blown-off door of it, times. Each on top of its material's.
+adoor01_2 material wood
+adoor02_2 material wood
+adoor03_2 material wood
+adoor03_3 material wood
+adoor03_4 material wood
+adoor03_5 material wood
+adoor03_6 material wood
+adoor09_1 material wood
+adoor09_2 material wood
+door01_2 material wood
+door02_1 material wood
+door02_2 material wood
+door02_7 material wood
+door03_2 material wood
+door03_3 material wood
+door03_4 material wood
+door03_5 material wood
+door04_1 material wood
+door04_2 material wood
+door05_2 material wood
 ecop1_1 material metal
 ecop1_6 material metal
 sfloor4_2 material metal

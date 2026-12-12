@@ -769,13 +769,14 @@ void resetServerWorld()
 }
 
 // The pool's jobs that read the world model (its pointer captured at their post), finished: the hull's brushes and
-// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds.
+// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds, geomod's classification.
 void joinWorldReaders()
 {
     qvr::brushlight::sync(); // (the brush light's bake on the pool: stopped)
     qvr::hull::finishLoads();
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();
+    qvr::geomod::finishLoads();
 }
 
 } // namespace
@@ -1589,10 +1590,16 @@ void rebindLoadedModels()
 
 } // namespace
 
+extern "C" void VR_RigStudioBeforeSave()
+{
+    qvr::rigstudio::beforeSave();
+}
+
 extern "C" void VR_OnLoadGame()
 {
     loadingSaveGame = false;
-    VR_EdictIndex_Reset(); // (the edicts parsed from the save)
+    qvr::rigstudio::afterLoad(); // (rigposes: a studio's stand-ins the save held, gone)
+    VR_EdictIndex_Reset();       // (the edicts parsed from the save)
 
     // parm17..parm72 were restored with the other globals and still hold the level-start
     // values (QC only rewrites them in SetNewParms/SetChangeParms), so they become the

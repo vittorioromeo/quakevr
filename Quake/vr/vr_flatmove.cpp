@@ -2954,7 +2954,7 @@ constexpr LadderCase ladderCases[] = {
     {"the tutorial ladder, down from its top", LadderKind::Down, 2982.f, 704.f, 180.f, 0.f, -1e9f, 0.f, 156.f, 2951.f},
     {"the tutorial ladder, down looking down", LadderKind::LookDown, 2933.f, 704.f, 24.f, 0.f, -1e9f, 0.f, 156.f, 2951.f},
     {"the tutorial ladder, jump pushes off", LadderKind::PushOff, 2933.f, 704.f, 24.f, 0.f, -1e9f, 0.f, 156.f, 2951.f},
-    {"a plain wall (the ladder block's face, its top 156)", LadderKind::None, 2942.f, 490.f, 24.f, 0.f, -1e9f},
+    {"a plain wall (the ladder block's face, its top 156)", LadderKind::None, 2942.f, 856.f, 24.f, 0.f, -1e9f},
     {"a single ledge 48 high", LadderKind::None, 1182.f, -848.f, -120.f, 0.f, -1e9f},
     {"a single ledge 96 high", LadderKind::None, 430.f, -768.f, -120.f, 0.f, -1e9f},
     {"the jump wall over the ladder's top (100 high)", LadderKind::None, 3150.f, 704.f, 180.f, 0.f, -1e9f},
