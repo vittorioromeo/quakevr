@@ -5120,3 +5120,62 @@ detected and destroyed or turned into physical debris, within reason -- it needs
 - **Tests on the last commit**: carveislands 4/0 (unit, left, taken, sweep), geomodsmall 18/0, geomodrender 31/0,
   geomodsave 37/0, geomodbatch 5/0, geomodx 26/0, worldrelight 19/0, drill vr flat save 35/0, mp_geomod 30/0,
   mp_drill 12/0, relcheck passed.
+## crouchfps s2: the wall search asks a line once, a crater's clip stops at a miss (branch agent/crouchfps, 2026-12-12)
+
+Stage 1 (above) cut the search's steps. This stage takes the two exact leads it left (2 and 3); lead 1 (three searches
+a frame while moving) is left alone on purpose, it changes the poses. Nothing here does: the 646 lines of
+`vr_flat_crouch_trace 320` through his save's repro are the same before and after each change (A against A 0, A
+against B 0).
+
+- **A search's lines are kept while it runs** (`handpose::LineMemo`, vr_handpose.cpp `lineTrace`; opened by
+  `flatsight::wallSearch`). The slide's look, the way back's first round and the tilt's look before it turns ask for
+  the weapon's depth where it stands, from the same head: the same 26 points' lines three times over, and the steps of
+  the tilt and the raise come back to places already asked. A line is its two ends bit for bit (1,024 slots by their
+  hash, a slot taken by the last line that hashed there); what it met the first time is what it meets again. The memo
+  lives for one hand's search and no longer, so nothing in the world moves under it. A free gun standing: 183 -> 88
+  moves a frame; in the test's pit 733 -> 641.
+- **A crater's group clip** (`brushes::clipConvex`, vr_brushes.cpp): a line near his hole met the boxes of a dozen of
+  the crater's 45 parts and read every plane of each, 250 planes a line, to find it met one or none. The planes are
+  now left as soon as the move is known to miss the part (it starts outside, and its way in is already past its way
+  out: the one only grows and the other only shrinks, so no later plane changes the answer), and a line (no box)
+  takes each plane's distance as it is instead of summing the box's share of it (0). `clipBox` looks its group up
+  once. The group clip 0.60 -> 0.24 us a line (ThinLTO, 64 lines from the eye in his hole, A,B,A,B). Every move at a
+  crater gets it, a player's box too.
+- **A carved brush's pieces** (`hull::clipCarved`, vr_hull.cpp): a line there walks some 31 pieces of the carved
+  brushes it passes and meets the box of almost none; that test is now in the walk itself, not a call a piece. The
+  world's clip 0.69 -> 0.64 us a line (same bench, a busy machine: 0.33 quiet in stage 1). Small, kept because it is
+  free; the sweep's 45 tree nodes a line (Quake 3's unit of slop, in doubles) are the rest of that cost and are what
+  the sweep is.
+
+Frame times, his save (`his_quick_1212.sav`, flat, ThinLTO, ABBAABBA, medians of 4, a quiet machine; the game's own
+cap is 250 fps = 4.0 ms):
+
+| phase | origin/next before s1 | s1 (next cc16eb64da) | s1 + line memo | s2 (all three) |
+|---|---|---|---|---|
+| standing beside the hole | 4.30 ms, 232 fps (*) | 4.01 ms, 249 fps | 4.02, 249 | 4.02 ms, 249 fps |
+| crouched, walking in | 13.82 ms, 72 fps (*) | 7.32 ms, 137 fps | 6.88, 145 | 5.90 ms, 169 fps |
+| crouched in the hole | 8.51 ms, 117 fps (*) | 4.33 ms, 231 fps | 4.28, 234 | 4.11 ms, 244 fps |
+| crouched, moving in it | 14.74 ms, 68 fps (*) | 7.88 ms, 127 fps | 7.40, 135 | 6.16 ms, 162 fps |
+
+(*) stage 1's own run, a busier machine (its s1 column there: 240 / 123 / 195 / 108 fps); the other three columns are
+this stage's two runs (s1 against s2, s1 + memo against s2; the memo alone against s1 on a busy machine: walking in
+9.12 -> 7.08 ms, in the hole 5.23 -> 4.70, moving 8.38 -> 7.87).
+
+- **Tried, not in**: the group's lookup moved wholly into `clipBox` (`VR_HullClipGroup` would then ask
+  `SV_HullForEntity` for every brush model, a Host_Error for one that is SOLID_BSP and not MOVETYPE_PUSH): not worth a
+  risk for a name compare. A tree over a carved brush's pieces: at most 0.03 us of a line's 1.1, not built.
+- **What is left**: lead 1. Moving, the hands are posed three times a frame and each pose that differs searches again
+  (the second differs from the first only by the eased tilt; the third by the view's own move). One search a frame
+  would take the moving frame from 6.2 ms to about 4.7 (the search's lines are 2.1 ms of it, two thirds of them the
+  second and third pose's), but the drawn pose would then be a frame's part behind the view, or the search's reads
+  would have to be proven not to depend on what differs: his call. Standing in the hole is at the cap's edge (244 of
+  250 fps).
+- **The test** (`Misc/quakevr/crouchfps_test.sh`) also holds the memo now: a free gun's frame stays under 120 moves
+  (88; 183 without the memo).
+- **Suites**: crouchfps 6/0, gun_wall PASS, flatadscrouch 36/0, flatxhair 37/0, flathands 85/0, flat_feet 16/0, drill
+  42/0, magcollide 11/0, geomodtrace 2/0, geomodphys 21/0, geomodents 7/0, geomoddoors 22/0, geomodledge 5/0,
+  geomodnav 6/0, geomodsmall 18/0, geomodsave 37/0, geomodvoid 9/0, vrslide 2/0, prone 32/0, crawl 18/0, lowceil
+  16/0, relcheck passed. Failing as on origin/next: flatwall 16/1, flatads 12/1, flatplay 30/1, flatslide 30/3,
+  flatreload 52/2 (stage 1's five, the same lines), and geomod 12/2 (the outer wall with bedrock behind it not found,
+  so its light unchecked) and geomodwater 13/1 (the swim phase's room in the crater), both run the same way on a
+  build of next cc16eb64da's sources in this tree: the same lines fail.

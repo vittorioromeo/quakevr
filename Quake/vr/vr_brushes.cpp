@@ -4524,6 +4524,10 @@ void clearTrace(const glm::vec3& end, trace_t& trace)
 }
 
 // clipBox's against one brush's planes (model space) and its bevels: hulls 1 and 2's before they were pushed out.
+// crouchfps: a line (no box: `mins` and `maxs` 0) takes each plane's distance as it is (the box's share of it is 0),
+// and the planes are left once the move is known to miss (outside at its start, and in past a plane only after it is
+// out past another: nothing a later plane says changes that). A line near a crater met a dozen of its parts' boxes
+// and read every plane of each, 250 a line, to find it met one or none.
 bool clipConvex(const za::Vector<glm::vec4>& planes,
                 const glm::vec3&             start,
                 const glm::vec3&             mins,
@@ -4532,18 +4536,23 @@ bool clipConvex(const za::Vector<glm::vec4>& planes,
                 trace_t&                     trace)
 {
     clearTrace(end, trace);
-    float enter = -1.f, leave = 1.f;
-    int   lead     = -1;
-    bool  startOut = false, getOut = false;
+    float      enter = -1.f, leave = 1.f;
+    int        lead     = -1;
+    bool       startOut = false, getOut = false;
+    const bool line = mins == glm::vec3{0.f} && maxs == glm::vec3{0.f};
     for (za::SizeT i = 0; i < planes.size(); i++)
     {
         const glm::vec3 n{planes[i]};
-        glm::vec3       ofs;
-        for (int k = 0; k < 3; k++)
+        float           dist = planes[i].w;
+        if (!line)
         {
-            ofs[k] = n[k] < 0.f ? maxs[k] : mins[k];
+            glm::vec3 ofs;
+            for (int k = 0; k < 3; k++)
+            {
+                ofs[k] = n[k] < 0.f ? maxs[k] : mins[k];
+            }
+            dist = planes[i].w - glm::dot(ofs, n);
         }
-        const float dist = planes[i].w - glm::dot(ofs, n);
         const float d1 = glm::dot(start, n) - dist, d2 = glm::dot(end, n) - dist;
         if (d2 > 0.f)
         {
@@ -4574,6 +4583,10 @@ bool clipConvex(const za::Vector<glm::vec4>& planes,
         {
             const float f = (d1 + distEpsilon) / (d1 - d2);
             leave         = za::min(leave, f);
+        }
+        if (startOut && enter >= leave)
+        {
+            return true; // (a miss: `enter` only grows from here and `leave` only shrinks)
         }
     }
     if (!startOut)
@@ -4616,12 +4629,13 @@ bool clipBox(const qmodel_t*  model,
              const glm::vec3& end,
              trace_t&         trace)
 {
-    if (!isRuntime(model))
+    const Group* const g = groupOf(model); // (a group's model is a runtime one: no second look at its name)
+    if (!g && !isRuntime(model))
     {
         return false;
     }
     clearTrace(end, trace);
-    if (const Group* g = groupOf(model)) // (geomodcap2: its pieces' each, the nearest hit kept)
+    if (g) // (geomodcap2: its pieces' each, the nearest hit kept)
     {
         // geomoddraw: only the parts whose box the swept box meets (the parts tree: a crater's hundreds of pieces
         // were each clipped by every trace near the cell)
