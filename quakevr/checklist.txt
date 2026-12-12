@@ -24,6 +24,10 @@ VR: On the Quest, fire grenades and rockets at the hub's walls and floor: the bl
 VR: On the Quest, play a fight with several blasts in a row (e1m1's first rooms): the game feels no slower than before, holes open as quickly as before, and sounds start on time. {tags:quest,vr} {test:e1m1}
 VR: Options > Display and Graphics > Window Frame Rate When Not Focused at Same as When Focused: click another window (OBS, a browser): the game's window stays as smooth as while focused and the headset doesn't stutter. Back at Reduced the window drops to about 4 frames a second. {tags:vr,recording} {test:e1m1}
 Flat-screen: the same setting at Same as When Focused: with another window focused the game keeps its full frame rate (its sound still stops, as before). {tags:flatscreen,recording} {test:e1m1}
+VR: the new Destruction Yard: take a drill or a launcher from the benches and break things. Brick, stone, concrete, steel, wood, rock and the ground should each show their own inside. {tags:vr,weapons} {test:highlight_destruction}
+Flat-screen: the Destruction Yard: shoot the wooden double door (it flies to bits) and the locked steel door (it holds, its wall strips to bars). The key is in the cave across the yard, behind the cracked rock. {tags:flatscreen,weapons} {test:highlight_destruction}
+Flat-screen or VR: in the Destruction Yard's chapel, blast the wall behind a torch, the pedestal under the flame, a column and the floor: the torch falls, the flame goes out, the column comes down, the floor opens on a cellar. {tags:vr,flatscreen} {test:highlight_destruction}
+Flat-screen or VR: press START OVER by the first path: the yard is whole again. EXTREME does the same, and then the locked door breaks too. {tags:vr,flatscreen} {test:highlight_destruction}
 
 # Session: Flat-screen
 
