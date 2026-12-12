@@ -216,7 +216,9 @@ struct GrassHandTest
     double     wakeLeft{-1.0}; // cl.time as the sweeping hand's bend last reached the wake's blades
     int        placedAt{0};   // Place: the frame you were first seen on the spot (setpos is the server's: frames later)
     int        walkAt{0};     // Place: the frame you were set walking (0: not yet)
-    bool       noWalk{false}; // walking, you are moved off this spot (a trigger there): the test stays in noclip
+    bool       noWalk{false}; // walking, you are moved off this spot: the test stays in noclip
+    float      gateRank{-1.f}; // gate mode: the rank of the spot tried (gateSpot)
+    int        gateTries{0};   // gate mode: spots given up for showing no view through their gate
     TestStep   step{TestStep::Off};
     za::String map;
     int        frames{0};
@@ -319,9 +321,12 @@ void handTo(const char* hand, const glm::vec3& p)
 
 // `gate`: a grassy floor in front of one of the map's teleporters (turf under you and under the hands' places), the
 // nearest such to the map's widest grassy floor.
-[[nodiscard]] bool gateSpot(glm::vec3& spot, glm::vec3& gateAt)
+// `rank` in and out: the choice's rank (nearest first), the next one past the rank given (-1: the first). The test
+// goes down them till one shows a view through its gate (a gate in an alcove is not seen from every floor by it).
+[[nodiscard]] bool gateSpot(glm::vec3& spot, glm::vec3& gateAt, float& rank)
 {
-    glm::vec3 land{0.f};
+    const float past = rank;
+    glm::vec3   land{0.f};
     if (!grass::landSpot(land))
     {
         return false;
@@ -338,9 +343,9 @@ void handTo(const char* hand, const glm::vec3& p)
         const glm::vec3 fwd = glm::normalize(
             glm::vec3{gates[g].normal.x, gates[g].normal.y, 0.f} + glm::vec3{1e-6f, 0.f, 0.f});
         const glm::vec3 side = glm::vec3{-fwd.y, fwd.x, 0.f};
-        for (float d = 112.f; d <= 560.f; d += 32.f)
+        for (float d = -560.f; d <= 560.f; d += 32.f) // (either side of it: which one it faces is the view's to say)
         {
-            for (float l = -192.f; l <= 192.f; l += 32.f)
+            for (float l = -192.f; l <= 192.f && za::fabs(d) >= 112.f; l += 32.f)
             {
                 const glm::vec3 p = gates[g].from + fwd * d + side * l;
                 float           z = 0.f;
@@ -372,8 +377,9 @@ void handTo(const char* hand, const glm::vec3& p)
                 {
                     continue;
                 }
-                const float far = glm::length(glm::vec3{p.x, p.y, z} - land) + d;
-                if (far < best)
+                // (near the gate and in front of it first)
+                const float far = za::fabs(d) + za::fabs(l) * 2.f + static_cast<float>(g) * 0.01f;
+                if (far < best && far > past)
                 {
                     best   = far;
                     spot   = glm::vec3{p.x, p.y, z};
@@ -382,6 +388,7 @@ void handTo(const char* hand, const glm::vec3& p)
             }
         }
     }
+    rank = best;
     return best < 1e30f;
 }
 
@@ -508,7 +515,7 @@ void testStep()
             }
             if (test.gate)
             {
-                const bool found = gateSpot(test.spot, test.gateAt);
+                const bool found = gateSpot(test.spot, test.gateAt, test.gateRank);
                 check(found,
                       va("a grassy floor in front of a teleporter (%.0f %.0f %.0f, its gate at %.0f %.0f %.0f)",
                          test.spot.x,
@@ -543,14 +550,17 @@ void testStep()
             if (test.frames == 2)
             {
                 handTo("off", sweepAt(0.f));
+                // (the main hand and its gun kept behind you meanwhile: resting by the sweep's line they
+                // pushed its blades their own way)
+                handTo("main", overTurf(glm::vec3{-30.f, -36.f, burnmap::cutSpan() + 40.f}));
             }
             if (onSpot && test.placedAt == 0)
             {
                 test.placedAt = test.frames;
             }
             // You really stand on the spot: walking, once the server's setpos has put you there (it left noclip on,
-            // hanging you a unit over the floor, touching nothing). A spot that moves a walking player off it (e1m3's
-            // sample lies in a trigger that carries you 330 units away) is stood on in noclip as before, its jump
+            // hanging you a unit over the floor, touching nothing). A spot that moves a walking player off it (on
+            // e1m3's sample something carries you 330 units away and 120 up) is stood on in noclip as before, its jump
             // not checked.
             if (onSpot && !test.noWalk && test.walkAt == 0 && test.frames >= test.placedAt + 2)
             {
@@ -570,9 +580,48 @@ void testStep()
                 Cbuf_AddText(va("setpos %.1f %.1f %.1f\n", test.spot.x, test.spot.y, test.spot.z + testPlayerFeet + 1.f));
                 return;
             }
+            // `gate`: no view through the gate from here in 30 frames of looking at it (it faces the other way, or is
+            // round a corner): the next spot by a gate, up to 24 of them.
+            if (test.gate && onSpot && test.gateViews == 0 && test.frames >= test.placedAt + 30 && test.gateTries < 24)
+            {
+                glm::vec3 spot{0.f}, gateAt{0.f};
+                if (gateSpot(spot, gateAt, test.gateRank))
+                {
+                    ++test.gateTries;
+                    test.spot     = spot;
+                    test.gateAt   = gateAt;
+                    test.floorZ   = spot.z;
+                    test.frames   = 2; // (the sweep's hand is sent to its new start below, next frame)
+                    test.placedAt = test.walkAt = 0;
+                    test.noWalk                 = false;
+                    const glm::vec3 to          = gateAt - spot;
+                    Cbuf_AddText(va("setpos %.1f %.1f %.1f\nvr_mock_look 0 %.1f\n",
+                                    spot.x,
+                                    spot.y,
+                                    spot.z + testPlayerFeet + 1.f,
+                                    za::atan2(to.y, to.x) * 57.29578f));
+                    handTo("off", sweepAt(0.f));
+                    // (the main hand and its gun kept behind you meanwhile: resting by the sweep's line they
+                    // pushed its blades their own way)
+                    handTo("main", overTurf(glm::vec3{-30.f, -36.f, burnmap::cutSpan() + 40.f}));
+                    return;
+                }
+                test.gateTries = 24; // (no more spots: the check below fails)
+            }
             if (!onSpot || !cl.onground || test.frames < test.placedAt + 40 || (test.walkAt == 0 && !test.noWalk))
             {
                 return;
+            }
+            if (test.gate)
+            {
+                Con_Printf("vr_grass_hand_test: (seen) the spot %.0f %.0f %.0f by the gate at %.0f %.0f %.0f, the %d. tried\n",
+                           test.spot.x,
+                           test.spot.y,
+                           test.spot.z,
+                           test.gateAt.x,
+                           test.gateAt.y,
+                           test.gateAt.z,
+                           test.gateTries + 1);
             }
             float      z     = 0.f;
             const bool under = grass::turfBelow(test.spot + glm::vec3{0.f, 36.f, 8.f}, 32.f, z);
@@ -702,12 +751,18 @@ void testStep()
             const glm::vec3      p{test.gunFar.x, test.gunFar.y, floorAt(test.gunFar)};
             const bendmap::Texel t   = texelAt(p);
             const float          off = glm::length(glm::vec2{test.gunFar} - glm::vec2{test.gunHand});
-            check(off > za::clamp(vr_grass_hand_radius.value, 0.f, 48.f) + 4.f && t.age >= 0.f && glm::length(t.push) > 0.1f,
-                  va("a held gun dragged through the grass: bent where its far end went, %.0f units from the hand (%.2f, "
-                     "%.1f over the floor)",
-                     off,
-                     t.age >= 0.f ? glm::length(t.push) : 0.f,
-                     test.gunFar.z - floorAt(test.gunFar)));
+            // (a gun the mock could only hold over the blades' tops drags through nothing)
+            if (handPlaced("a held gun dragged through the grass (its far end)",
+                           test.gunFar.z - floorAt(test.gunFar),
+                           -4.f,
+                           burnmap::cutSpan()))
+                check(off > za::clamp(vr_grass_hand_radius.value, 0.f, 48.f) + 4.f && t.age >= 0.f &&
+                          glm::length(t.push) > 0.1f,
+                      va("a held gun dragged through the grass: bent where its far end went, %.0f units from the hand (%.2f, "
+                         "%.1f over the floor)",
+                         off,
+                         t.age >= 0.f ? glm::length(t.push) : 0.f,
+                         test.gunFar.z - floorAt(test.gunFar)));
             Con_Printf("vr_grass_hand_test: (seen) the main hand %.0f %.0f %.0f, the gun's far end %.0f %.0f %.0f\n",
                        hand.x,
                        hand.y,
