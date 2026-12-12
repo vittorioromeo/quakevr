@@ -173,7 +173,7 @@ next map (the "Loading..." notice's, vr_loading.cpp; the menus) then see no worl
 whose slot was cleared (no nodes: "Mod_PointInLeaf: bad model"; archive/ROUND22.md, "The Loading... crash, root cause").
 =====================
 */
-void CL_ForgetModels (void)
+static void CL_ForgetSeatModels (void)
 {
 	int i;
 
@@ -187,6 +187,22 @@ void CL_ForgetModels (void)
 		for (i = 0; i < cl_max_edicts; i++)
 			cl_entities[i].model = NULL;
 	cl_numvisedicts = 0;
+}
+
+void CL_ForgetModels (void)
+{
+	int seat, was = CL_SeatIndex ();
+
+	CL_ForgetSeatModels ();
+	for (seat = 0; seat < CL_SeatCount (); seat++) // splitscreen: the other seats' clients had the same models
+	{
+		if (seat == was || !CL_SeatNetIfMade (seat))
+			continue;
+		CL_SeatSet (seat);
+		cls.signon = 0; // (not drawn before its next map; the seat lets go of the ended game in CL_SeatFrame)
+		CL_ForgetSeatModels ();
+	}
+	CL_SeatSet (was);
 	// QVR END
 }
 

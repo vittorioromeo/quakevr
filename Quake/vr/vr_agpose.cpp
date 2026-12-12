@@ -56,7 +56,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 72b1b2a8d4309d31: 769 keys, 71 IK stretch rows
+// pose_golden 6df507df1be669c3: 769 keys, 71 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -670,7 +670,7 @@ constexpr ShippedRow shipped[] = {
     // enforcer, a sprayer, Aim
     {119010, {14.39f, 6.06f, 6.85f, 3.1f, 2.3f, -1.8f, 3.56f, -2.37f, -2.49f, 0.f, 19.9f, 0.f, 0.45f, -0.7f, -0.55f, -0.83f, 0.1f, -0.55f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Run
-    {119020, {6.76f, 2.65f, -0.45f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f, 0.44f, 0.f, 0.f, 0.f, 25.87f, -1.55f, -4.f, -20.4f, 65.f, -30.8f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    {119020, {5.84f, -0.62f, -0.21f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.3f, 0.1f, 0.44f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Shove, wind-up
     {119200, {-12.14f, 8.37f, -2.61f, 0.f, 0.f, 80.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -5.f, 0.f, -12.65f, -12.12f, -3.11f, 0.f, 0.f, 0.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // enforcer, a sprayer, Shove, push

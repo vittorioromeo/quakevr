@@ -155,11 +155,13 @@ void Mod_Init (void)
 	Cmd_AddCommand ("mcache", Mod_Print);
 
 	//johnfitz -- create notexture miptex
-	r_notexture_mip = (texture_t *) Hunk_AllocName (sizeof(texture_t), "r_notexture_mip");
+	// QVR: with their 32 x 32 texels after them (black), as every map texture has: Quake VR's readers of a map's textures
+	// (rubble, debris, grass, webs...) read past the block's end (splitcrash: found by -memguard)
+	r_notexture_mip = (texture_t *) Hunk_AllocName (sizeof(texture_t) + 32 * 32, "r_notexture_mip");
 	strcpy (r_notexture_mip->name, "notexture");
 	r_notexture_mip->height = r_notexture_mip->width = 32;
 
-	r_notexture_mip2 = (texture_t *) Hunk_AllocName (sizeof(texture_t), "r_notexture_mip2");
+	r_notexture_mip2 = (texture_t *) Hunk_AllocName (sizeof(texture_t) + 32 * 32, "r_notexture_mip2"); // QVR: (its texels too)
 	strcpy (r_notexture_mip2->name, "notexture2");
 	r_notexture_mip2->height = r_notexture_mip2->width = 32;
 	//johnfitz
