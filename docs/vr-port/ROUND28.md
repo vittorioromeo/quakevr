@@ -8126,7 +8126,6 @@ game or campaign switch frees the models without `Host_ClearMemory`).
   job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
   disk cache's writes, the config save, motion takes, warm-up.
 The water's flood build was the only one with a pointer into the map and no join.
-
 ## torchrope t1: the lying torch's "dripping" was the burning grass's loop, its cracks rang like drops (branch agent/torchrope, 2026-12-13)
 
 His note vrstart_2026-12-12_23-05-26 (flat screen): a torch dropped on the ground "sounds more like water dripping",
@@ -8329,78 +8328,12 @@ decided and measured.
   4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few
      units out); a chest depth in the carry would need a measure the rigs do not give yet.
   5. The Edit menu's bone clipboard was renamed Copy / Paste Bones' Pose (two "Copy Pose" entries otherwise).
-<<<<<<< HEAD
-
-## watercrash w1: a level change while the water's mesh is made on the pool no longer frees the map under it (branch agent/watercrash, 2026-12-13)
-=======
->>>>>>> origin/next
 
 ## torchrope t2: the trunk's snap on a rope was the hips following the rope at once; eased (branch agent/torchrope, 2026-12-13)
 
 Seatsync's leftover: climbing a rope hand over hand, the drawn pelvis went down a unit and was back in two frames at
 each hand change (your own body and every copy of it).
 
-<<<<<<< HEAD
-**Fix (ownership, not timing).** `water::finishLoads()`: the build still on the pool is waited for (run on the
-calling thread if no worker has taken it) and dropped, and the mesh in use is left without a model (a map loaded
-again has the same model address: `ensureMesh` makes it again, `syncFloods` posts nothing for it meanwhile). Called
-from `joinWorldReaders` (vr_progs.cpp), beside the hull's, box3d's, the navmeshes' and geomod's: at
-`VR_OnClearMemory` (every map, changelevel, load, disconnect), `VR_OnShutdownServer` and `VR_OnModelsResetting` (a
-game or campaign switch frees the models without `Host_ClearMemory`).
-
-**Proof.**
-- Forced case: `vr_seat_maps_test` has a ninth way, "changelevel, the water's mesh being made": the test asks for a
-  build (`water::testForceFloodBuild`) whose job sleeps 300 ms before it reads the map, sees it on the pool, changes
-  level. Without the fix: ENGINE CRASH in `makeMesh` on the pool (`placeFaces`), the main thread in `SV_SpawnServer`
-  under `Host_Changelevel_f`: the same fault. With it: passes, and checks that exactly one build was waited for
-  (`water::floodBuildsJoined`).
-- Many loads: `SEAT_MAPS_WATER=50 bash Misc/quakevr/seat_maps_test.sh <tree> 2 3 4 desk` (`vr_seat_maps_test <seats>
-  water <n>`): n level changes, each the frame after a build was posted, its job held 0, 4, .. 28 ms. 200 changes,
-  608 passed, 0 failed; in 128 of the 200 the build was still on the pool as its map went (41, 15, 31, 41): each of
-  those read freed memory before.
-- seat_maps_test.sh (1 2 4 desk): 254 passed, 0 failed (225 before the new way's checks).
-
-**The other pool jobs** (every `jobs::async` holder that can outlive a frame, read for what it shares with the map):
-- grass, moss, sun shafts, texture levels (vr_grass*, vr_amb_moss, vr_amb_shafts, vr_texmips): `parallelFor` only,
-  which returns before its caller does; no job outlives the call.
-- joined before the hunk goes already: the hull's builds, box3d's world mesh, the navmeshes' tiles, geomod's
-  classification (`joinWorldReaders`); the brush light's bake (`brushlight::sync`, there too); geomod's staged crater
-  (`cancelStaged` in its ServerWorld reset); the craters' steps (blastcarve's reset: the queue's Futures wait); the
-  flood solve (geomodwater's reset: `state.done.get()`); the world relight and the ambient grid's relight
-  (`worldrelight::dropAll` at both resets: `sync`, `gridRelightDrop`); the brushes' light layouts (their resets) and
-  groups merged ahead (`aheadWait`); box3d's carve and hull jobs (data moved into the job; the world's destruction
-  waits). Read at their join points, not each traced to every free: seat_maps_test under QVR_MEMGUARD (a carve under
-  way at a change, among its ways) is the running check on them.
-- own copies, no pointer into the map: the models' occlusion bakes (vr_ao: vertices and triangles copied into the
-  job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
-  disk cache's writes, the config save, motion takes, warm-up.
-The water's flood build was the only one with a pointer into the map and no join.
-
-## watercrash w2: the chainsaw loops test (vr_v1116_test 1): both of its faults were the test's (branch agent/watercrash, 2026-12-13)
-
-`vr_v1116_test 1` (sawloops, vrtesthall; `sndloops_test.sh <tree> saw`) on next either stalled after `gibbed_running`
-or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neither is something he would hear.
-
-- **The stall: the player died.** The test's knight hunts the player with a running chainsaw and the test never made
-  him invulnerable. In about half the runs (3 of 5 here) the knight sawed him to death during the "killed" case
-  ("player was slashed by a Knight", t 11.5); the log's last line is two seconds on, where the death menu opens
-  (M_CheckDeathMenu; an open menu pauses a one-player game: read from the code, not traced), the test's waits
-  are on game time, so it never went on and never timed out (its own give-up is on game time too). The game was not
-  hung: the main thread's stack, read twice with cdb, was in the frame's rendering. Which case it stopped in depended
-  on when he died; it showed as "after gibbed_running". Fix: the test sets FL_GODMODE on the player as each knight
-  is spawned.
-- **9/1: the check was a quarter of a second early.** A grunt killed standing keeps its grip on its gun as it dies
-  (deathgun: 1.2 s here), then lets it go; a chainsaw let go running runs on `vr_chainsaw_drop_run` (3 s) from then
-  and stalls. In shoved_then_killed the kill is 0.5 s in, so the chainsaw was let go at 1.71 s and stalled at 4.74 s
-  (`vr/saw_stall.wav` at t 23.908 in the sound log; let go at 20.908); the test checked at a fixed 4.5 s
-  (drop_run + 1.5, written before the dying grip existed). A thrown running chainsaw whose owner died does not idle
-  for ever: it stalls 3 s after it leaves the hand, as a dropped one. Fix: the "after" check waits for a condition,
-  not a time: no grunt of the test with its chainsaw in hand and no entity with `vr_saw_prop_on` (given up 10 s on,
-  where a loop still playing fails the check as before).
-
-`sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
-The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
-=======
 - **Measured play** (`vr_ropetrunk_test [log]`, Debug > Tests "Flat Rope Trunk Test"; -flatscreenmode, map vrropes,
   seat_sync_test's rope): 160 frames of the climb, each part's height against the player's entity. Before: the pelvis
   sinks 1.1 units over 14 frames, then +0.56 and +0.55 in two frames, two frames after the lower hand's hold moves up
@@ -8429,4 +8362,28 @@ The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
 - Two files lacked an include their unity group had given them (`vr_climbdrawn.cpp`: vr_api_host.h; `vr_avatar_
   stairstest.cpp`: vr_hand.hpp); the new test file moved the groups. Added.
 - **Not done: t3** (bodytrack_solve's reference): out of budget; ROUND28 "vrfeel2 s3, s4" still stands.
->>>>>>> origin/next
+
+## watercrash w2: the chainsaw loops test (vr_v1116_test 1): both of its faults were the test's (branch agent/watercrash, 2026-12-13)
+
+`vr_v1116_test 1` (sawloops, vrtesthall; `sndloops_test.sh <tree> saw`) on next either stalled after `gibbed_running`
+or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neither is something he would hear.
+
+- **The stall: the player died.** The test's knight hunts the player with a running chainsaw and the test never made
+  him invulnerable. In about half the runs (3 of 5 here) the knight sawed him to death during the "killed" case
+  ("player was slashed by a Knight", t 11.5); the log's last line is two seconds on, where the death menu opens
+  (M_CheckDeathMenu; an open menu pauses a one-player game: read from the code, not traced), the test's waits
+  are on game time, so it never went on and never timed out (its own give-up is on game time too). The game was not
+  hung: the main thread's stack, read twice with cdb, was in the frame's rendering. Which case it stopped in depended
+  on when he died; it showed as "after gibbed_running". Fix: the test sets FL_GODMODE on the player as each knight
+  is spawned.
+- **9/1: the check was a quarter of a second early.** A grunt killed standing keeps its grip on its gun as it dies
+  (deathgun: 1.2 s here), then lets it go; a chainsaw let go running runs on `vr_chainsaw_drop_run` (3 s) from then
+  and stalls. In shoved_then_killed the kill is 0.5 s in, so the chainsaw was let go at 1.71 s and stalled at 4.74 s
+  (`vr/saw_stall.wav` at t 23.908 in the sound log; let go at 20.908); the test checked at a fixed 4.5 s
+  (drop_run + 1.5, written before the dying grip existed). A thrown running chainsaw whose owner died does not idle
+  for ever: it stalls 3 s after it leaves the hand, as a dropped one. Fix: the "after" check waits for a condition,
+  not a time: no grunt of the test with its chainsaw in hand and no entity with `vr_saw_prop_on` (given up 10 s on,
+  where a loop still playing fails the check as before).
+
+`sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
+The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
