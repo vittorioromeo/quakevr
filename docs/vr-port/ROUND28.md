@@ -11664,3 +11664,9 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Destructible World starts in Normal with progression protection. Confirmed vr_geomod 1 on a clean run and 5/5 explicit Off and switch checks.
 - Shot traces check propagated water heights up to the nearest stock crossing and verify live contents. No per-cell scan. All 1783 E1M1 probes and 738 river save probes crossed correctly. Actual shots made ripples in flat, split and mock VR and still worked on original water. Flood suite 21/21, multiplayer water 10/10.
 - Walking and prediction remove remaining inward velocity on a repeated contact between nearly parallel walkable planes. At the saved vrstart heading the player went from stopping after 48 units to running 605 or walking 384 in two seconds. terrain_walk_test.py 16/16 in flat and mock VR including walls, ledges, stairs and a ramp. Multiplayer prediction 31/31.
+
+## reliefguard, installer relief initialization
+
+- Setup, Make reliefs only and qvr-setup run PBRify in a private child of the same executable. The parent owns the textures and output files. Details identify the output folder, device, model, elapsed times and fallback reason.
+- Each backend gets 60 seconds to initialize both models and five minutes per texture. If DirectML hangs, crashes or fails, stop it and retry once on CPU. Cancel skips the retry. CPU failure ends the optional step with a warning and keeps completed work.
+- Installer SelfTest 69/69 including a simulated driver hang, cancellation and CPU timeout. Tested real DirectML and CPU on the CLI and the published single-file Windows worker. The original beta9 machine was unavailable.

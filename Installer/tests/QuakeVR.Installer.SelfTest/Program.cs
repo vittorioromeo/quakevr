@@ -10,6 +10,20 @@ using QuakeVR.Installer.Core.Reliefs;
 using QuakeVR.Installer.Core.Shortcuts;
 using QuakeVR.Installer.SelfTest;
 
+// Only this test executable impersonates a stalled graphics driver. CPU workers use real ONNX.
+if (args is [ReliefWorker.Switch, "DirectML"])
+{
+    using var writer = new BinaryWriter(Console.OpenStandardOutput());
+    writer.Write("normal");
+    writer.Flush();
+    Thread.Sleep(TimeSpan.FromSeconds(30));
+    return 1;
+}
+if (ReliefWorker.TryRun(args))
+{
+    return 0;
+}
+
 // The installer core's tests. Usage: SelfTest [scratch root] [name filter]. Every test works in its own new folder
 // under the scratch root (nothing is cleaned up: the folders are small) and never touches the real registry,
 // desktop or Start menu: the machine is a MemorySystemProbe, shortcuts go into test folders.
@@ -1664,6 +1678,53 @@ var tests = new List<(string Name, Action Body)>
         mask[4] = true;
         var filled = ReliefMaker.FillMasked([.. Enumerable.Repeat((byte)77, 36)], mask, 3, 3);
         True(filled.All(v => v == 77), "cutout colours filled from their neighbours");
+    }),
+    ("reliefs: stalled DirectML startup retries once on CPU and still predicts both maps", () =>
+    {
+        var messages = new List<string>();
+        using var session = new ReliefSession((line, _) => messages.Add(line), CancellationToken.None, TimeSpan.FromSeconds(3));
+        session.Start(false);
+        Eq("CPU", session.Device, "fallback device");
+        Eq(1, messages.Count(m => m.Contains("timed out")), "one timeout");
+        True(messages.Any(m => m.Contains("DirectML normal")) && messages.Any(m => m.Contains("CPU height")),
+            "the last GPU stage and the CPU retry are visible");
+        var (normal, height) = session.Predict(new byte[16 * 16 * 3], 16, 16);
+        Eq(768, normal.Length, "normal output");
+        Eq(768, height.Length, "height output");
+        True(normal.All(float.IsFinite) && height.All(float.IsFinite), "finite predictions");
+    }),
+    ("reliefs: cancelling model initialization skips the CPU retry", () =>
+    {
+        using var cancel = new CancellationTokenSource();
+        using var session = new ReliefSession((line, _) =>
+        {
+            if (line.Contains("DirectML normal"))
+            {
+                cancel.Cancel();
+            }
+        }, cancel.Token, TimeSpan.FromSeconds(5));
+        try
+        {
+            session.Start(false);
+            throw new Exception("expected cancellation");
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            Eq("DirectML", session.Device, "no CPU retry");
+        }
+    }),
+    ("reliefs: a CPU timeout stops instead of retrying", () =>
+    {
+        using var session = new ReliefSession((_, _) => { }, CancellationToken.None, TimeSpan.Zero);
+        try
+        {
+            session.Start(true);
+            throw new Exception("expected CPU timeout");
+        }
+        catch (ReliefWorkerException e)
+        {
+            True(e.InnerException is TimeoutException, "bounded CPU initialization");
+        }
     }),
     ("reliefs: a small texture set end to end on the CPU (made, skipped: stock, Quake VR's bundle, replaced; animation frames share; holes flat; again: kept; one missing: made; uninstall removes the folder)", () =>
     {
