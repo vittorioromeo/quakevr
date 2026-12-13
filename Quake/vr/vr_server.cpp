@@ -662,7 +662,7 @@ void broadcastMark(int at)
 struct SoundLoops
 {
     za::Vector<za::U16> mask; // per entity number: its channels playing a loop (a bit each, 0 .. SND_MAX_CHANNEL)
-    za::Vector<int> stopFrame; // per entity number: host_framecount of its last reliable stop (a loop again then: reliable)
+    za::Vector<int> stopFrame; // per entity number: host_framecount of its last silence (a sound after it then: reliable)
     za::Vector<signed char> isLoop;         // per sound number: -1 not read yet, 0, 1 (this map's)
     const qmodel_t*         world{nullptr}; // the map they are of (a new one: all forgotten)
     char                    map[64]{};
@@ -710,8 +710,33 @@ bool soundLoops_(int num)
     return known > 0;
 }
 
+// The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
+// as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
+int clientLoops(za::String& list)
+{
+    S_MixJoin();
+    int n = 0;
+    for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
+    {
+        const channel_t& ch = snd_channels[i];
+        if (!ch.sfx)
+        {
+            continue;
+        }
+        const sfxcache_t* const sc = S_LoadSound(ch.sfx);
+        if (sc && sc->loopstart >= 0)
+        {
+            n++;
+            list += va(" %d/%d:%s", ch.entnum, ch.entchannel, ch.sfx->name);
+        }
+    }
+    return n;
+}
+
 // vr_snd_loops: the loops playing, by the server's account. `vr_snd_loops check <label> [most] [least]`: PASS when
-// `least` (0) to `most` (0) play (tallied); `vr_snd_loops end <name>`: "<name>: N passed, M failed" (the tests' verdict).
+// `least` (0) to `most` (0) play (tallied); `vr_snd_loops end <name>`: "<name>: N passed, M failed" (the tests'
+// verdict). `vr_snd_loops client` and `vr_snd_loops clientcheck <label> [most] [least]`: the same of the loops this
+// client plays (its sound on: the tests' -Sound).
 void soundLoops_f()
 {
     if (!sv.active)
@@ -727,6 +752,27 @@ void soundLoops_f()
     {
         s.tally.verdict(Cmd_Argc() > 2 ? Cmd_Argv(2) : "sndloops");
         s.tally.reset();
+        return;
+    }
+    if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck"))
+    {
+        za::String heard;
+        const int  playing = clientLoops(heard);
+        if (!ZA_STRCMP(what, "client"))
+        {
+            Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());
+            return;
+        }
+        const int  most  = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : 0;
+        const int  least = Cmd_Argc() > 4 ? Q_atoi(Cmd_Argv(4)) : 0;
+        const bool ok    = s.tally.check(playing <= most && playing >= least);
+        Con_Printf("sndloops %s: %s: this client plays %d loops (%d .. %d)%s\n",
+                   Cmd_Argc() > 2 ? Cmd_Argv(2) : "",
+                   ok ? "PASS" : "FAIL",
+                   playing,
+                   least,
+                   most,
+                   heard.cStr());
         return;
     }
     int        n = 0;
@@ -760,50 +806,24 @@ void soundLoops_f()
     Con_Printf("vr_snd_loops: %d loops playing%s\n", n, list.cStr());
 }
 
-} // namespace
-
-// SV_StartSoundPitch, before its message: sound `num` started on entity `ent`'s `channel`. True when it must go with
-// the reliable messages: it ends a loop there (it is no loop itself), or it is a loop again after such an end this
-// frame (the reliable messages are read after the broadcast: it would be ended by the end before it).
-extern "C" int VR_SoundLoopNote(int ent, int channel, int num)
+// Entity `ed` silenced for every client, reliably (doorloop: the one way an entity's sounds are stopped). `all`: what
+// it plays on every channel svc_stopsound can name (0 .. 7 of an entity under 8192: a mover left inert, its loop and
+// its one-shots); else the loops the server started on it alone (ED_Free: nothing sent for an entity that plays none).
+// A loop on a channel svc_stopsound can't name (a hand's, an entity from 8192) is replaced by misc/null.wav. The
+// server's account of its loops is cleared, and a loop started on it later this frame follows the stop.
+void silence(edict_t* ed, bool all, const char* why)
 {
-    if (ent <= 0 || channel < 0 || channel > SND_MAX_CHANNEL || num <= 0 || num >= MAX_SOUNDS)
-    {
-        return 0;
-    }
-    soundLoopsFor();
-    SoundLoops& s = soundLoops;
-    if (static_cast<za::SizeT>(ent) >= s.mask.size())
-    {
-        return 0;
-    }
-    const auto bit = static_cast<za::U16>(1u << channel);
-    za::U16&   m   = s.mask[static_cast<za::SizeT>(ent)];
-    if (soundLoops_(num))
-    {
-        m = static_cast<za::U16>(m | bit);
-        return s.stopFrame[static_cast<za::SizeT>(ent)] == host_framecount ? 1 : 0;
-    }
-    if (!(m & bit))
-    {
-        return 0;
-    }
-    m                                        = static_cast<za::U16>(m & ~bit);
-    s.stopFrame[static_cast<za::SizeT>(ent)] = host_framecount;
-    return 1;
-}
-
-// ED_Free: the loops still playing on it stopped (misc/null.wav on each channel, reliably), whatever freed it.
-extern "C" void VR_SoundLoopsFreed(edict_t* ed)
-{
-    if (!sv.active || qcvm != &sv.qcvm)
-    {
-        return;
-    }
     soundLoopsFor();
     const int   ent = NUM_FOR_EDICT(ed);
     SoundLoops& s   = soundLoops;
-    if (ent <= 0 || static_cast<za::SizeT>(ent) >= s.mask.size() || !s.mask[static_cast<za::SizeT>(ent)])
+    if (ent <= 0 || static_cast<za::SizeT>(ent) >= s.mask.size())
+    {
+        return;
+    }
+    const auto    at   = static_cast<za::SizeT>(ent);
+    const za::U16 mask = s.mask[at];
+    const bool    stop = ent < 8192; // (svc_stopsound: the entity and channel in a short)
+    if (!mask && !(all && stop))
     {
         return;
     }
@@ -823,22 +843,75 @@ extern "C" void VR_SoundLoopsFreed(edict_t* ed)
     }
     for (int c = 0; c <= SND_MAX_CHANNEL; c++)
     {
-        if (!(s.mask[static_cast<za::SizeT>(ent)] & (1u << c)))
+        const bool loop = (mask & (1u << c)) != 0;
+        if (!loop && !all)
         {
             continue;
         }
-        if (null)
+        if (stop && c < 8)
+        {
+            if (sv.reliable_datagram.cursize + 3 <= sv.reliable_datagram.maxsize)
+            {
+                MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
+                MSG_WriteShort(&sv.reliable_datagram, (ent << 3) | c);
+            }
+        }
+        else if (loop && null)
         {
             SV_WriteSound(&sv.reliable_datagram, ent, c, null, 255, DEFAULT_SOUND_PACKET_ATTENUATION, origin, 1.f);
         }
-        else if (c < 8 && ent < 8192)
+        if (loop)
         {
-            MSG_WriteByte(&sv.reliable_datagram, svc_stopsound);
-            MSG_WriteShort(&sv.reliable_datagram, (ent << 3) | c);
+            VR_SoundLog(ent, c, why, 255, 0);
         }
-        VR_SoundLog(ent, c, "(its loop stopped: freed)", 255, 0);
     }
-    s.mask[static_cast<za::SizeT>(ent)] = 0;
+    s.mask[at]      = 0;
+    s.stopFrame[at] = host_framecount;
+}
+
+} // namespace
+
+// SV_StartSoundPitch, before its message: sound `num` started on entity `ent`'s `channel`. True when it must go with
+// the reliable messages: it is a loop, or it ends a loop there. Every start and end of a loop, and every stop
+// (silence), is in the one ordered stream, so no client can read a loop's start after its end: the broadcast's sounds
+// are dropped when it is full (a big fight's), a remote client's are kept for his send rate's beat (vr_net_sendhz)
+// while the reliable messages go at once, and the host reads a frame's broadcast before its reliable messages.
+extern "C" int VR_SoundLoopNote(int ent, int channel, int num)
+{
+    if (ent <= 0 || channel < 0 || channel > SND_MAX_CHANNEL || num <= 0 || num >= MAX_SOUNDS)
+    {
+        return 0;
+    }
+    soundLoopsFor();
+    SoundLoops& s = soundLoops;
+    if (static_cast<za::SizeT>(ent) >= s.mask.size())
+    {
+        return 0;
+    }
+    const auto bit = static_cast<za::U16>(1u << channel);
+    za::U16&   m   = s.mask[static_cast<za::SizeT>(ent)];
+    if (soundLoops_(num))
+    {
+        m = static_cast<za::U16>(m | bit);
+        return 1;
+    }
+    if (!(m & bit))
+    {
+        // (a one-shot on an entity silenced this frame: after the stop too, which, read later, would cut it)
+        return s.stopFrame[static_cast<za::SizeT>(ent)] == host_framecount ? 1 : 0;
+    }
+    m = static_cast<za::U16>(m & ~bit);
+    return 1;
+}
+
+// ED_Free: the loops still playing on it stopped, reliably, whatever freed it.
+extern "C" void VR_SoundLoopsFreed(edict_t* ed)
+{
+    if (!sv.active || qcvm != &sv.qcvm)
+    {
+        return;
+    }
+    silence(ed, false, "(its loop stopped: freed)");
 }
 
 // SV_ClearDatagram: the frame's broadcast starts empty (vr_debug_net: the last frame's numbers).
@@ -3431,6 +3504,14 @@ void dumpPlayer_f()
                fieldFloatOr(ent, f.button3, 0.f),
                ent->v.weapon,
                fieldFloatOr(ent, f.weapon2, 0.f));
+}
+
+void stopSounds(edict_t* ed)
+{
+    if (sv.active && qcvm == &sv.qcvm)
+    {
+        silence(ed, true, "(its loop stopped: silenced)");
+    }
 }
 
 void learnSoundLoops()

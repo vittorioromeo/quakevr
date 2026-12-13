@@ -7572,3 +7572,38 @@ test (Quake/vr/vr_seatsync.cpp); no game code changed.
 - **Tests:** seat_sync_test.sh, all eleven parts: 60 passed, 0 failed (was 54/6): wounds 8, woundmatch 11, zones 6, armour 10,
   rope 2, armfloat 4, armblast 4, armseat 1, armdebris 3, seatfire 2, flatlegs 9. Only the test's file changed, so the
   other seat suites and the release compiles are as they were (seat_play_test run as a smoke).
+
+## doorloop: a door broken while it moves never leaves its motor sound playing (branch agent/doorloop, 2026-12-13)
+His note: "destroying the wooden door in the destruction showcase map while it is opening makes the whirring motor
+noise keep playing indefinitely". The door's movement sound (doors/hydro1.wav, CHAN_VOICE) is a looping sample; the
+door coming off already sent svc_stopsound for it, reliably, and it still played on. Three causes, each fixed:
+- **The client (the mechanism proven by a test; the likeliest of what he heard, his own case not replayed):** `S_StopSound` (snd_dma.c) read channels 0 .. MAX_DYNAMIC_CHANNELS-1,
+  but the dynamic channels are NUM_AMBIENTS .. NUM_AMBIENTS+MAX_DYNAMIC_CHANNELS-1 (Quake's own slip): the last four
+  were never looked at. Channels are handed out never-used first, then least recently ended, so after about 128
+  sounds (a rocket in the yard, a door's 14 pieces) any sound lands on one of the four about once in 32. A loop
+  there could not be stopped: it played until the map changed. It now reads every dynamic channel and stops each
+  match. `vr_geomoddoors_test loopchannels` starts a loop on all 128 and stops each: 4 played on before, 0 now.
+- **Remote clients, by order:** a loop's start went in the unreliable broadcast and its stop in the reliable stream.
+  A remote client's broadcast is kept for his send rate's beat (vr_net_sendhz) while the reliable stream goes at once,
+  so a door used and broken in one server frame (a shut door runs its use as it comes off: its targets) could reach
+  him stop first, start after. Every loop's start is now reliable (`VR_SoundLoopNote`, vr_server.cpp), as its end
+  already was: starts, ends and stops share the one ordered stream on every client, the host, a listen server, a
+  dedicated one, a demo (it records that order). A one-shot on an entity silenced the same frame follows the stop too.
+- **The server's account:** the door's stop did not clear the server's list of playing loops (`vr_snd_loops` went on
+  saying 2 after the break). There is one way to silence an entity now, `qvr::server::stopSounds(edict)` (vr_server.cpp:
+  svc_stopsound on channels 0-7, misc/null.wav where that message can't name the channel or the entity, the account
+  cleared); `geomoddoors::leaveInert` and `ED_Free` (`VR_SoundLoopsFreed`: every freed mover, door, plat, train, button,
+  AD's and the expansions', whatever removed it) both go through it.
+- **Not a cause (checked):** nothing starts the sound again after the break (the leaves' think, touch, use and the
+  touch field are dead; the log shows no start); the break sound plays on entity 0; the spatial mixer's voices follow
+  the channels; a start deferred by the mix on the pool is made before a later stop (S_MixJoin runs the queue).
+- **Tests:** `Misc/quakevr/doorloop_test.sh` (new, -Sound): the yard's wooden door, 12 cases, a fresh map each: the
+  player walks up (the door opens by its touch field), or steps back and lets it shut; it is broken 0, 2, 9, 18, 27, 33
+  ticks into the opening and 0, 3, 12, 22, 30, 34 into the closing (its travel is 38), by a real rocket, a blast or
+  the command, at either leaf. Before each break the test checks that both leaves move that way and that this client
+  plays the loop on each; 40 and 190 ticks after: the door off, no loop and no sound of its leaves on the client's
+  channels, no loop in the server's account. `vr_snd_loops client` / `clientcheck` list and check the loops the
+  client really plays. The old sound/soundoff/soundcheck phases of geomoddoors_test never saw the client (they run
+  without sound, and a sound started from a console command is lost: the broadcast is cleared before the world runs).
+- **Left:** the yard's door opens once by itself 1.2 s after the map starts (something touches its field as the map
+  settles: likely the crate beside it); a late joiner hears no loop that started before he joined (as Quake).
