@@ -17031,11 +17031,14 @@ QVR_TOGGLE(vr_debug_walkmove,
 QVR_CYCLE(vr_debug_sound_log,
           "Log Sounds",
           "Prints each sound the server starts: its entity, channel, sample and volume, and a dropped one's reason "
-          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. For "
-          "a report of a weapon or a monster that makes no sound.",
+          "(not precached, a full datagram) (vr_debug_sound_log). Not Yours: monsters' and the world's only. Heard "
+          "Too: also each sound this game starts at your ears, its own included (grass, fires, footsteps), with its "
+          "place and loudness. For a report of a weapon or a monster that makes no sound, or of a sound that should "
+          "not be there.",
           {0.f, "Off"},
           {1.f, "All"},
-          {2.f, "Not Yours"})
+          {2.f, "Not Yours"},
+          {3.f, "Heard Too"})
 QVR_CYCLE(vr_debug_headvel,
           "Headbutt Lunge",
           "Forces your head's velocity along where it looks (vr_debug_headvel), so a headbutt happens without a lunge of "

@@ -853,7 +853,7 @@ extern "C" void VR_SoundLog(int ent, int channel, const char* sample, int volume
     }
     edict_t* const    e     = EDICT_NUM(ent);
     const char* const klass = e->free ? "" : PR_GetString(e->v.classname);
-    if (qvr::vr_debug_sound_log.value >= 2.f && (static_cast<int>(e->v.flags) & FL_CLIENT))
+    if (qvr::vr_debug_sound_log.value == 2.f && (static_cast<int>(e->v.flags) & FL_CLIENT))
     {
         return;
     }
