@@ -8075,3 +8075,54 @@ solve. Candidates since the reference (2026-10-30), all deliberate head and neck
 spread down the neck), c57d472ca0 (neckgap), a6c1398f2b (legs5), deb14f6b65 (bodylean), 11e1569ee6 (avatarikfix),
 b4708a6657 (giraffe neck). Which of them was not bisected (about 8 builds), so the reference is not refreshed.
 `scratch/vrfeel2_solve_diff.py` prints the per-joint differences.
+
+## watercrash w1: a level change while the water's mesh is made on the pool no longer frees the map under it (branch agent/watercrash, 2026-12-13)
+
+**The crash** (seat_maps_test, twice on 2026-12-12, at a level change): an access violation in `water::makeMesh`
+(`findLeaves`, vr_water.cpp) on a pool thread while the main thread was in `Hunk_FreeToLowMark` under
+`Host_ClearMemory` / `SV_SpawnServer` / `Host_Changelevel_f`. The stack was in the menuvis tree's
+`scratch/s0_seat_maps_test.log`.
+
+**Cause, proven.** The carved world's floods have the whole wave mesh made again on the job pool (geomodwater2:
+`water::syncFloods`, posted from the scene's making whenever the floods' generation changed, which every crater's
+flood solve does). The job reads the world model: its surfaces, planes, textures, leaves and marksurfaces, all on the
+map's hunk. Nothing waited for it when the map went: `dropFloodBuild` ran only from `freeMesh`, which `ensureMesh`
+calls at the next map's first scene, after the hunk was freed. So a level change within the build's few milliseconds
+(a frame or two after a crater's flood settled) freed the map under the job. Every level change frees the hunk on the
+main thread, so the fault needs no second seat; seat_maps_test met it because it changes level right after each carve
+and runs with QVR_MEMGUARD (a freed block unreadable), which turns the stale read into a crash every time it happens.
+
+**Fix (ownership, not timing).** `water::finishLoads()`: the build still on the pool is waited for (run on the
+calling thread if no worker has taken it) and dropped, and the mesh in use is left without a model (a map loaded
+again has the same model address: `ensureMesh` makes it again, `syncFloods` posts nothing for it meanwhile). Called
+from `joinWorldReaders` (vr_progs.cpp), beside the hull's, box3d's, the navmeshes' and geomod's: at
+`VR_OnClearMemory` (every map, changelevel, load, disconnect), `VR_OnShutdownServer` and `VR_OnModelsResetting` (a
+game or campaign switch frees the models without `Host_ClearMemory`).
+
+**Proof.**
+- Forced case: `vr_seat_maps_test` has a ninth way, "changelevel, the water's mesh being made": the test asks for a
+  build (`water::testForceFloodBuild`) whose job sleeps 300 ms before it reads the map, sees it on the pool, changes
+  level. Without the fix: ENGINE CRASH in `makeMesh` on the pool (`placeFaces`), the main thread in `SV_SpawnServer`
+  under `Host_Changelevel_f`: the same fault. With it: passes, and checks that exactly one build was waited for
+  (`water::floodBuildsJoined`).
+- Many loads: `SEAT_MAPS_WATER=50 bash Misc/quakevr/seat_maps_test.sh <tree> 2 3 4 desk` (`vr_seat_maps_test <seats>
+  water <n>`): n level changes, each the frame after a build was posted, its job held 0, 4, .. 28 ms. 200 changes,
+  608 passed, 0 failed; in 128 of the 200 the build was still on the pool as its map went (41, 15, 31, 41): each of
+  those read freed memory before.
+- seat_maps_test.sh (1 2 4 desk): 254 passed, 0 failed (225 before the new way's checks).
+
+**The other pool jobs** (every `jobs::async` holder that can outlive a frame, read for what it shares with the map):
+- grass, moss, sun shafts, texture levels (vr_grass*, vr_amb_moss, vr_amb_shafts, vr_texmips): `parallelFor` only,
+  which returns before its caller does; no job outlives the call.
+- joined before the hunk goes already: the hull's builds, box3d's world mesh, the navmeshes' tiles, geomod's
+  classification (`joinWorldReaders`); the brush light's bake (`brushlight::sync`, there too); geomod's staged crater
+  (`cancelStaged` in its ServerWorld reset); the craters' steps (blastcarve's reset: the queue's Futures wait); the
+  flood solve (geomodwater's reset: `state.done.get()`); the world relight and the ambient grid's relight
+  (`worldrelight::dropAll` at both resets: `sync`, `gridRelightDrop`); the brushes' light layouts (their resets) and
+  groups merged ahead (`aheadWait`); box3d's carve and hull jobs (data moved into the job; the world's destruction
+  waits). Read at their join points, not each traced to every free: seat_maps_test under QVR_MEMGUARD (a carve under
+  way at a change, among its ways) is the running check on them.
+- own copies, no pointer into the map: the models' occlusion bakes (vr_ao: vertices and triangles copied into the
+  job), the skins' normal maps (texels copied), the limb models, the sound scene's builds (the mesh moved in), the
+  disk cache's writes, the config save, motion takes, warm-up.
+The water's flood build was the only one with a pointer into the map and no join.
