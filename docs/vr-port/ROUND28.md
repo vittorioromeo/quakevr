@@ -8626,6 +8626,82 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
 
+## skylight: what a holed roof lets in, measured; the lights room in the yard (branch agent/skylight, 2026-12-13)
+
+His words: "Blowing open the ceiling of a room in the destruction showcase map doesn't let the light from the sky come
+in. Is that a limitation of the destruction relighting system, or is it something that could be added without
+introducing significant overhead or complexity?" and "an enclosed somewhat dark room with light-emitting textures ...
+with a banner outside encouraging people to destroy the lights".
+
+- **s1, measured first (vrdestruct, `scratch/sky_measure.sh`: rockets into the store's and the bunker's roof from
+  inside, the floor read with `vr_brush_bake_world_info x y z 0 0 1`).** The sun does come in: its patch lies where its
+  line, 50 degrees up, meets the floor, 140 units to the south-west of the hole in a room 170 high (store 43 -> 145,
+  bunker 66 -> 168 lightmap units; light.exe's value for it is +102). No bug there. Straight under the hole nothing
+  changed (15 -> 15): the sky's soft light, ericw's dome (`_sunlight2` 260, stronger than the sun's 230), was not
+  read at all. The brief's reading of the code was right.
+- **The dome, added as light.exe makes it** (`vr_brushlight.cpp`: `makeDome`, light/entities.cc's SetupSkyDome: 65
+  suns for -sunsamples 64, each 260/65, the same angle term; `_sunlight3` too, the same code from below). In
+  `carveDelta` each sun is one more sky line: seen now and not as compiled, its share added. Fixed ways, no randomness:
+  the same light on every client, seat and load. Maps without `_sunlight2`/`_sunlight3`: no dome, not one trace more.
+- **What it gives, and why it is off (`vr_brush_bake_sky_suns` 0).** A rocket's hole in a roof 170 over the floor
+  takes up one or two of the 65 suns from below: +2 to +5 units under one hole, +5 to +8 under four, +8 to +13 under
+  nine (a hole 220 across; blue most, the dome's colour). That is what a full light.exe rebake of the same hole would
+  give for the dome: the sky is a wide, weak light, and a hole shows a few percent of it. The cost for it:
+
+  | the store's roof, rockets from inside | pool ms after 1 / 4 / 9 | traces after 9 | surfaces changed after 9 |
+  |---|---|---|---|
+  | no dome (as before) | 20 / 121 / 292 | 233k | 134 |
+  | 17 suns (16) | 53 / 302 / 789 | 456k | 752 |
+  | 37 suns (32) | 65 / 396 / 1235 | 731k | 1036 |
+  | 65 suns (64) | 116 / 740 / 1776 | 942k | 855 |
+
+  One run each, the PC shared with other workers (not --exclusive, not ABBA: the factor is 3 to 6, far over the noise;
+  the trace counts are exact). The pool's milliseconds a frame and the main thread are as before (the relight's own
+  budget holds them); what grows is the time until a blast's relight is shown, by that factor, for every blast in a
+  map with `_sunlight2` (all of ours), the lamps' and the sun's light with it. Quest: not measured (no headset time);
+  by its usual 4-5x it would be 0.5 s and more a blast. So: the answer to his question is that the sky's soft light can
+  be added and is right, but not without significant overhead, and it shows little. It ships switched off; the sun's
+  patch works as before.
+  - Tunables (dev builds): `vr_brush_bake_sky_suns` (0 off; 64 = light.exe's 65 suns), `vr_brush_bake_sky_gain` (1 =
+    right; more is brighter than a rebake would be, to try what he expected to see). Both read when a map loads.
+  - How far from right without bounce: the sun's patch (102 units over a rocket's hole, about 3600 square units)
+    thrown back by the floor gives the rest of such a room 2 to 3 units, as little as the dome. A real room with a
+    skylight looks bright because the eye adapts; the lightmap's range has no room for that.
+  - Id maps have no sun keys: their open places are lit by lamps the mapper placed, the sky gives no light. A holed
+    ceiling under sky changes only what those lamps reach. A mild default sky for them would need a colour and a
+    direction per map and would light their yards unlike the rest of the map: not worth it.
+- **What made it as cheap as it is** (it began at 300k traces a blast): only the suns a face looks at whose lines can
+  cross a box within 320 units (`sweepMeets`, a box against the face's swept bounds), each with its own boxes; the
+  compiled line traced only as far as its last box, and a line stopped by a solid that is still there costs a point
+  test, not a trace of the carved world (`firstBlock`; the sun's line uses it too, the result the same:
+  worldrelight_test's hashes); the lines made at every fourth luxel first, the luxels between only where one of them
+  changed; under 2.5 units a luxel is left as compiled (no upload, no rebake of the brushes by it).
+- **What would make it shippable:** the dome as a second, later pass of the relight (the lamps and the sun first, as
+  now; the dome when the queue is empty, its part of a surface kept apart so a later blast doesn't flicker it), and a
+  decision on the gain. Not done: it is a change to the relight's queue (`vr_worldrelight.cpp`), a task of its own.
+- **s2, the lights room** (`make_vrdestruct_map.py`, `lightsroom()`; east of the main path, south of the stream, its
+  door to the path): concrete, 192 x 112 x 110 inside, a wooden door (it casts the compiler's shadow, so the room is
+  dark with it shut). Two ceiling panels (`qd_lightpanel`, warm) and two wall strips (`qd_lightstrip`, blue), both
+  drawn by `make_vrdestruct_textures.py` (ours), each with its own light that reaches only its part (260 wait 2, 200
+  wait 2.5); a weak light by the door that no lamp owns is left to see by. Each light is 12-14 units before its own
+  lamp and more than 64 from every other one's surface (a light belongs to every glowing surface it faces within 64:
+  two panels 76 apart shared their lights). The board by the door: "LIGHTS OUT / Break the lamps in here, and watch
+  the room go dark." No path to the door: a path's slanted sides cut two slivers out of the cliffs (`--check`: 5 hits
+  of a million; without it 0).
+  - Measured (the floor by each lamp, lit -> its lamp blasted): north strip 58 -> 30, east strip 53 -> 26, panel a
+    53 -> 13, panel b 50 -> 10; the strips out leaves the floor under a panel as it was (53 -> 53); all four out: 13
+    and 10 left. One rocket each. A drill: not tried.
+  - **A lamp's rubble no longer glows** (`vr_rubble.cpp`: a chunk's skin takes the texture's fullbright texels as the
+    nearest lit colour at half brightness; every map). **Still glowing: what is left in place of a half-blasted
+    lamp** (a corner of a strip or a panel: the carved pieces draw the world's texture with its glow mask). To do: a
+    twin of the texture without the mask for the pieces of a lamp whose light is out.
+  - The lights room's door goes with the rocket at the panel beside it (an unlocked door near a blast flies to bits).
+- **Tests.** vrdestruct_test 47/0 (was 26: the lights room 14, the roof 4 with the dome on, its "stone" spot moved
+  out of the new room); worldrelight_test 21/0; lightfixtures_test 11/0 (both before the map and rubble changes, on
+  the engine change). Not run: the geomod render and save suites, modellight, mp geomodlights, seat_play, highlights,
+  relcheck, and anything on the Quest.
+- **Pictures:** `review/skylight/lightsroom.png` (outside; lit; the strips out; all out). The roof holes' pictures
+  were not made: the dome's change is under what a picture shows.
 ## seatfails: ao_seat_test 41/2 and seat_mixed_test 109/1 were both the tests' (branch agent/seatfails, 2026-12-13)
 
 Two splitscreen suites failed on origin/next 3eafa38ba7. Neither is a fault of the game; both tests are fixed.
@@ -8861,6 +8937,39 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
 
+## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
+
+- **s1. The sky dome's code is out of the branch** (`vr_brush_bake_sky_suns`, `_gain`, `makeDome`, the nodes, its
+  tests): `vr_brushlight.cpp` and the tunables are origin/next's again. Its patch is kept in the kit
+  (`C:/OHWorkspace/qvr-kit/scratch/skydome_2360d465f9.patch`: the engine file, the two tunables, the test's part; it
+  applies to 2360d465f9's parent state of those files) and its measurements stay in "skylight" above. The sun line's
+  trace skip (`firstBlock`) went with it: no exact hash comparison of the relit world with and without it was made, so
+  by the brief's rule it is not kept; the sun's patch is next's code.
+- **What is left of a blasted lamp no longer glows** (every map). A runtime piece's face lying on a fixture surface
+  all of whose lights are out is drawn with the texture's unlit twin (`lightfixtures::unlitTwin`: the same texels
+  uploaded without the lighting mask, so the lightmap lights all of them; a pack's separate glow texture is left out).
+  The fixture rule decides it (`vr_lightfixtures.cpp`, `update`: a fixture is dark when every light it holds is out),
+  the pieces there are made again, textures only, when a fixture goes dark or comes back (`brushes::retexture`, the
+  Paint path: no new revision, hulls, ledges and light as they were), and pieces made later on the pool take the twin
+  from the job's texture table (`TextureTable::dark`, `Item::unlit`). A lamp only chipped, its light still on, keeps
+  its glow. Derived from the boxes and pieces, as the lights' state is: a load and a remote client do the same.
+  `vr_light_fixtures` prints "N fixtures dark, M faces of the pieces left drawn without glow".
+- **The lights room with all four lamps out: 26 and 30 on the floor under the panels (was 13 and 10), 19-24 by the
+  strips, 25-34 on the walls, 9-15 in the far corners.** Two causes, both in the map (`make_vrdestruct_map.py`):
+  the left-over light was one weak lamp in a corner; and the room's lights were compiled with the compiler's corner
+  shading (-dirt), which the relight does not know, so a lamp going out took more off the edges of the room than it
+  had put there (2-6 left along the walls with the first fill light tried). Now: one light no lamp owns at the
+  middle of the south wall (26, wait 0.06: it fades slowly over the whole room), and the room's five lights carry
+  `_dirt -1`, so what a lamp gave as compiled is what the relight takes away. The lamps are a little weaker for it
+  (panels 230, strips 170): lit, the floor reads 51-63 as before; each lamp's loss is 20-25 on its part.
+- **Tests (s1):** vrdestruct_test 48/0 (the dome's three checks out, four new: the left-over light 18..30, no fixture
+  dark and no face without glow while lit, one fixture dark after the first lamp, four dark and 10 faces without glow
+  after all four); lightfixtures 11/0 (modellight in it); worldrelight 21/0; geomodrender 34/0; geomodsave 37/0;
+  seat_play 63/0; highlights 33/0; mp_geomodlights 12/0 (mp_netsafe 14/0); menu paths 0 missing; relcheck passed;
+  geomod_test 12/2 and geomodsmall 17/1 (both as on next, the brief's known ones). **Not tested:** an external
+  texture pack's lamp (its glow as a texture of its own: the twin's other branch), a lamp texture with a texture
+  tweak, the remains seen on a remote client or after a load (the mp and save suites pass but check lights, not the
+  twin), the Quest. Picture: `review/skylight/lightsroom.png` (outside; lit; the strips out; all out).
 ### geoflood m2 (partly done): a flood is lit as the pool beside it
 
 The coordinator's review of m1's picture: the filled craters darker than the pool, a straight seam along the old rim.
