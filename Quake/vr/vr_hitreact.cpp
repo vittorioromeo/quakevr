@@ -17,6 +17,7 @@
 #include "vr_footsteps.hpp"
 #include "vr_playersteps.hpp"
 #include "vr_aggrip.hpp"
+#include "vr_agoffgrip.hpp"
 #include "vr_animsmooth.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
@@ -1490,6 +1491,11 @@ void parseArmPose()
         if (b & 16)
         {
             m.stretch = 1.f + static_cast<float>(MSG_ReadByte()) / 500.f; // (its kind and class's IK stretch)
+        }
+        if (b & 128)
+        {
+            m.gripNth = static_cast<unsigned char>(
+                MSG_ReadByte()); // (riggrip: its off hand's two-handed hotspot, not the first)
         }
     }
     m.t        = cl.mtime[0];
@@ -3049,6 +3055,7 @@ void registerCommands()
     Cmd_AddCommand("vr_adgrip_test", adGripTest_f);
     Cmd_AddCommand("vr_agarms_seat_test", seatTest_f);
     aggrip::registerCommands();
+    agoffgrip::registerCommands();
     agarms::registerCommands();
     agrigbase::registerCommands();
     aglegs::registerCommands();

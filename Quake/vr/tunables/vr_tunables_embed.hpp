@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "d1df13e38bbc8568")
+#pragma detect_mismatch("qvr_tunables_table", "a623e181afbb76fc")
 #endif
 
 namespace qvr
@@ -137,7 +137,7 @@ inline constexpr Tunable vr_embed_followthrough_time{"vr_embed_followthrough_tim
 inline constexpr Tunable vr_embed_handle_free{"vr_embed_handle_free", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_tether_far{"vr_embed_tether_far", "10", tunableValue("10")};
 #else
-extern Tunable tunables[3753]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3757]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_embed_sword_speed = tunables[2900];
 inline constexpr Tunable& vr_embed_sword_tip = tunables[2901];
 inline constexpr Tunable& vr_embed_sword_angle = tunables[2902];

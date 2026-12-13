@@ -1,0 +1,8 @@
+# geoflood: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
+title Destructible world: craters cut on from a pool all fill level with it
+map vrtesthall
+god
+cvar vr_geomod 1
+give "Rocket Launcher" main
+cmd impulse 9
+hint The pool is to your right (east). Fire at the floor by its rim, then more rockets outward, along the rim and down into the first crater: each crater that joins the pool fills level with it. One fired a few steps away stays dry until a later one joins it.

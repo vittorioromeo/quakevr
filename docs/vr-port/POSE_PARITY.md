@@ -239,6 +239,9 @@ Gap ceiling: 0
 | No Pieces | menu bar | VR | `No Pieces` the Subject page's No Pieces |
 | None | menu bar; Tools | VR | `None` the Subject page's < Left > (None first); Tools > Weights > None: a gap (weight painting) |
 | Normalize | Tools | VR | `Normalize` the Weights page's Normalize |
+| Off-Hand Grip | Pose Studio Data | n/a | flat only (riggrip): which of a weapon's two-handed hotspots the off hand holds, picked on the desk's Data window or by a click on the gun; the VR Pose Studio draws the picked one (the game does) and its Print lists the picks, but has no row to change it; a VR row is open work |
+| This pose only | Pose Studio Data | n/a | flat only (riggrip): which of a weapon's two-handed hotspots the off hand holds, picked on the desk's Data window or by a click on the gun; the VR Pose Studio draws the picked one (the game does) and its Print lists the picks, but has no row to change it; a VR row is open work |
+| Off-hand grip | Copy Pose | n/a | flat only (rigcopy): the Copy Pose window (Window > Copy Pose; Pose Studio Data > Copy Pose...): its tick box for the off-hand grip pick (riggrip) |
 | Off Hand | Pose Studio Data | VR | `Off Hand: ` the Keys page's Off Hand (Auto, On Gun, Free); its grip: Left Grip Place / Turn |
 | Offset | Properties | VR | `Offset X` the Bone page's (Properties) Offset X / Y / Z (the bone's pose) with - +; Grip: Move (the Bones page) |
 | Onion | Timeline | VR | `Onion Skin: ` the Compare page's Onion Skin (the strike's keys as skeletons, either side of the key shown) |

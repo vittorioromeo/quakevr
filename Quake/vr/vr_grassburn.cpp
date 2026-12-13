@@ -55,19 +55,17 @@ constexpr float   REGROW_TICK = 0.5f; // seconds between regrowth's steps (cl.ti
 constexpr float   LAVA_STEP   = 8.f;  // units between the points burnt along a lava edge
 constexpr float   DEG         = 3.14159265f / 180.f;
 // drillburn s3 (his words 2026-12-12: "I like the burning effect applied to the moss when it burns. Could the same
-// effect be applied to the grass as well?"): a cell that catches is alight for a while (vr_grass_burn_time), as a moss strand: the
-// map's blue is its fire, 1 falling to 0, and the blades over it glow where the fire is, shrivelling and charring
-// behind it (gl_shaders.h grass). HOT_MOST cells at once; the rest burn at once, as before.
-// grassfire (brief s2: "should read as a fire passing through"): a burnt circle's cells no longer catch together. The
-// fire's front leaves the circle's middle at vr_grass_burn_spread units a second, uneven (frontNoise: lobes some cells
+// effect be applied to the grass as well?"): a cell that catches is alight for a while (vr_grass_burn_time), as a moss
+// strand: the map's blue is its fire, 1 falling to 0, and the blades over it glow where the fire is, shrivelling and
+// charring behind it (gl_shaders.h grass). HOT_MOST cells at once; the rest burn at once, as before. grassfire (brief
+// s2: "should read as a fire passing through"): a burnt circle's cells no longer catch together. The fire's front
+// leaves the circle's middle at vr_grass_burn_spread units a second, uneven (vr_burnfx.cpp frontWait: lobes some cells
 // wide, and each cell a little its own), and a cell waits for it (HotCell::at is then ahead of the clock, its heat 255,
 // its blades as they were). Alight for vr_grass_burn_time; within it each blade has its own moment (the shader). The
 // burn itself (dyn: what is saved, counted and heard) is the whole circle's at once, as before. Nothing here is
 // random: the same explosion burns the same way on every machine.
-constexpr za::U32 HOT_MOST    = 8192;
-constexpr float   FRONT_LOBES = 0.22f; // seconds the front is ahead or behind, by lobe
-constexpr float   FRONT_CELL  = 0.07f; // ... and by cell
-constexpr float   WAIT_MOST   = 30.f;  // seconds a cell may wait for the front (more: the clock went back)
+constexpr za::U32 HOT_MOST  = 8192;
+constexpr float   WAIT_MOST = 30.f; // seconds a cell may wait for the front (more: the clock went back)
 
 static_assert((SLOTS & (SLOTS - 1)) == 0, "the burn map's window must be a power of two chunks across");
 
@@ -128,46 +126,6 @@ BurnState burns;
 [[nodiscard]] za::U64 keyOf(const int cx, const int cy)
 {
     return (static_cast<za::U64>(static_cast<za::U32>(cx)) << 32) | static_cast<za::U64>(static_cast<za::U32>(cy));
-}
-
-// A cell's own noise, -0.5..0.5 (the ragged edge of a burn: the same on every machine).
-[[nodiscard]] float cellNoise(const int gx, const int gy)
-{
-    const za::U32 h = hashU32(static_cast<za::U32>(gx) * 73856093u ^ static_cast<za::U32>(gy) * 19349663u ^ 0x6275726eu);
-    return static_cast<float>(h & 0xffffu) * (1.f / 65535.f) - 0.5f;
-}
-
-// The front's unevenness at a cell, in seconds (about -1..1 times FRONT_LOBES + FRONT_CELL): value noise 5 cells
-// wide (the lobes) plus the cell's own.
-[[nodiscard]] float frontNoise(const int gx, const int gy)
-{
-    constexpr int LOBE = 5;
-    const int     lx   = static_cast<int>(za::floor(static_cast<float>(gx) / static_cast<float>(LOBE)));
-    const int     ly   = static_cast<int>(za::floor(static_cast<float>(gy) / static_cast<float>(LOBE)));
-    const float   fx   = static_cast<float>(gx - lx * LOBE) / static_cast<float>(LOBE);
-    const float   fy   = static_cast<float>(gy - ly * LOBE) / static_cast<float>(LOBE);
-    const float   sx   = fx * fx * (3.f - 2.f * fx);
-    const float   sy   = fy * fy * (3.f - 2.f * fy);
-    constexpr int SALT = 7919;
-    const float   a    = cellNoise(lx + SALT, ly);
-    const float   b    = cellNoise(lx + 1 + SALT, ly);
-    const float   c    = cellNoise(lx + SALT, ly + 1);
-    const float   d    = cellNoise(lx + 1 + SALT, ly + 1);
-    const float   lobe = (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
-    return lobe * 2.f * FRONT_LOBES + cellNoise(gx - SALT, gy + SALT) * 2.f * FRONT_CELL;
-}
-
-// When the fire's front reaches a cell `d` units from its burn's middle (seconds from now, 0 or more).
-[[nodiscard]] float frontWait(const float d, const int gx, const int gy)
-{
-    const float speed = vr_grass_burn_spread.value;
-    if (speed <= 0.f)
-    {
-        return 0.f;
-    }
-    // (the unevenness grows in over the first cells: the middle catches at once)
-    const float t = d / speed;
-    return za::max(t + frontNoise(gx, gy) * za::min(t * 4.f, 1.f), 0.f);
 }
 
 [[nodiscard]] BurnChunk* find(const za::U64 key)
@@ -601,10 +559,10 @@ Caught burnDisc(const glm::vec2& centre, const float radius, const float strengt
                         continue;
                     }
                     // full over most of it, a ragged edge (each cell's own noise)
-                    const float v = za::clamp(((1.f - d / radius) * 3.f - 0.15f + cellNoise(gx, gy) * 0.7f) * strength,
+                    const float v = za::clamp(((1.f - d / radius) * 3.f - 0.15f + burnfx::cellNoise(gx, gy) * 0.7f) * strength,
                                               0.f,
                                               1.f);
-                    const auto  b = static_cast<za::U8>(v * 255.f + 0.5f);
+                    const auto b = static_cast<za::U8>(v * 255.f + 0.5f);
                     if (b == 0)
                     {
                         continue;
@@ -621,10 +579,10 @@ Caught burnDisc(const glm::vec2& centre, const float radius, const float strengt
                         caught.cells += more;
                         caught.sum += mid * more;
                         cell = b;
-                        if (!fixed && chunk->heat[i] == 0 && vr_burnfx_glow.value > 0.f && burns.hot.size() < HOT_MOST)
+                        if (!fixed && chunk->heat[i] == 0 && burnfx::fireShown() && burns.hot.size() < HOT_MOST)
                         {
                             chunk->heat[i]   = 255;
-                            const float wait = frontWait(d, gx, gy);
+                            const float wait = burnfx::frontWait(d, gx, gy);
                             if (counted)
                             {
                                 za::U64 v = (keyOf(gx, gy) * 0x9E3779B97F4A7C15ull) ^
@@ -728,7 +686,7 @@ void frame(const glm::vec3& view, const double now)
         regrow(cutRegrowSeconds, true, burns.cutRegrowCarry);
     }
     // The cells alight: waiting for the front (255), then their fire falling (the map's blue), out after the burn's time.
-    const float burnTime = za::clamp(vr_grass_burn_time.value, 0.2f, 20.f);
+    const float burnTime = burnfx::fireTime();
     za::U32     waiting  = 0;
     za::SizeT   lit      = 0;
     for (za::SizeT i = 0; i < burns.hot.size(); ++i)
@@ -1212,8 +1170,8 @@ void testFront()
     Cvar_SetValueQuick(&vr_burnfx_glow, 1.f);
     constexpr float SCALE  = 1.5f;
     const float     radius = za::clamp(vr_grass_burn_blast.value, 0.f, 512.f) * SCALE;
-    const float     speed  = vr_grass_burn_spread.value;
-    const float     life   = za::clamp(vr_grass_burn_time.value, 0.2f, 20.f);
+    const float     speed  = burnfx::fireSpeed();
+    const float     life   = burnfx::fireTime();
     const glm::vec3 f      = burnTest.feet;
     const glm::vec2 mid{f.x, f.y};
     const glm::vec3 boom = f + glm::vec3{0.f, 0.f, 8.f}; // (a rocket's on the floor)
@@ -1234,7 +1192,7 @@ void testFront()
     }
     check(burnt && a.cells > 20 && a.cells == cells,
           va("a blast's fire: every burnt cell alight (%u of %u)", a.cells, cells));
-    const float bound = speed > 0.f ? radius / speed + FRONT_LOBES + FRONT_CELL + 0.01f : 0.f;
+    const float bound = speed > 0.f ? radius / speed + burnfx::FRONT_LOBES + burnfx::FRONT_CELL + 0.01f : 0.f;
     check(speed <= 0.f || (a.least >= 0.f && a.least < 0.05f && a.inner < a.outer &&
                            a.outer - a.inner > 0.25f * radius / speed && a.most <= bound),
           va("the fire's front goes out from the middle (waits: least %.2f s, the inner third %.2f, the outer third %.2f, "

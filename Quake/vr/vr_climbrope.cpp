@@ -10616,6 +10616,23 @@ int cuts()
     return cutsDone;
 }
 
+bool hangStillNear(const glm::vec3& at, float within)
+{
+    bool any = false;
+    for (auto& kv : ropes)
+    {
+        const Rope&     r = kv.second;
+        const glm::vec3 d = r.p.empty() ? glm::vec3{0.f} : r.p[0] - at;
+        if (r.p.empty() || r.params.pinned || r.loose || r.rider.client >= 0 || d.x * d.x + d.y * d.y > within * within)
+        {
+            continue;
+        }
+        hangStill(kv.first);
+        any = true;
+    }
+    return any;
+}
+
 bool riding(int client, int& ent, glm::vec3& handVel)
 {
     for (const auto& kv : ropes)
