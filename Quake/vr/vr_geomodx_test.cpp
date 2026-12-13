@@ -58,6 +58,7 @@
 #include "vr_box3d.hpp"      // (carvefast5: body)
 #include "vr_carveperf.hpp"
 #include "vr_crosshair.hpp"
+#include "vr_deform.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
@@ -2122,6 +2123,15 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "rocket"))
     {
+        const auto block = brushes::box(glm::dvec3{-16.0}, glm::dvec3{16.0}, "wall");
+        bool       level = true;
+        for (const glm::dvec3 n : {glm::dvec3{0.6, 0, 0.8}, glm::dvec3{0, -0.6, -0.8}, glm::dvec3{1, 0, 0}})
+        {
+            const auto cut = deform::clipKeepInside(block, n, 0.0, geomod::insideNames[3]);
+            level          = level && !cut.faces.empty() && cut.faces.back().vAxis == glm::dvec3{0, 0, -1} &&
+                             cut.faces.back().vOffset == 0.0;
+        }
+        t.check(level, name, "brick courses share world height on the sides, roof and floor of a cut");
         blastcarve::resetStats();
         thrownBefore    = rubble::thrownCount();
         brushesBefore   = brushes::count();
@@ -2130,6 +2140,43 @@ QVR_DEBUG_CMD void test_f()
         t.check(rocket != nullptr && nade != nullptr, name, "a rocket and a grenade fired");
         if (rocket)
         {
+            // Stop the centre one unit short of the wall, then three. Both owners must
+            // hit in the first case and clear the second. A point clears both.
+            const auto clearance = [&](float distance)
+            {
+                glm::vec3 a{spots[0].hit + spots[0].normal * 16.0};
+                glm::vec3 b{spots[0].hit + spots[0].normal * static_cast<double>(distance)};
+                return SV_Move(&a.x, rocket->v.mins, rocket->v.maxs, &b.x, MOVE_MISSILE, rocket);
+            };
+            const auto checkSize = [&]
+            {
+                const trace_t nearWall = clearance(1.f), clear = clearance(3.f);
+                return !nearWall.startsolid && nearWall.fraction < 1.f && nearWall.ent == qcvm->edicts &&
+                       !clear.startsolid && clear.fraction == 1.f;
+            };
+            t.check(checkSize(), name, "player rocket hits at one unit of clearance and passes at three");
+            const auto owner = rocket->v.owner;
+            rocket->v.owner  = 0;
+            t.check(checkSize(), name, "non-player rocket uses the same clearance");
+            rocket->v.owner = owner;
+            // Two runtime solids, just like the lips of a carved opening. A line
+            // clears both slits, but the swept rocket needs four units of space.
+            const auto slit = [&](double halfGap, bool pass)
+            {
+                const glm::dvec3 mid = spots[0].hit + spots[0].normal * 24.0;
+                const int        top = brushes::create(
+                    brushes::box(mid + glm::dvec3{-4, -4, halfGap}, mid + glm::dvec3{4, 4, 12}, "base"));
+                const int bottom = brushes::create(
+                    brushes::box(mid + glm::dvec3{-4, -4, -12}, mid + glm::dvec3{4, 4, -halfGap}, "base"));
+                glm::vec3     a{mid + spots[0].normal * 12.0}, b{mid - spots[0].normal * 12.0};
+                const trace_t shot          = SV_Move(&a.x, rocket->v.mins, rocket->v.maxs, &b.x, MOVE_MISSILE, rocket);
+                const bool    openLine      = line(glm::dvec3{a}, glm::dvec3{b}, rocket).fraction == 1.f;
+                const bool    removedTop    = top && brushes::remove(top);
+                const bool    removedBottom = bottom && brushes::remove(bottom);
+                return removedTop && removedBottom && openLine && !shot.startsolid && (shot.fraction == 1.f) == pass;
+            };
+            t.check(slit(1.5, false), name, "rocket blocked by a three-unit opening");
+            t.check(slit(3.0, true), name, "rocket fits through a six-unit opening");
             place(rocket, spots[0].hit + spots[0].normal * 64.0, -spots[0].normal * 1000.0);
         }
         if (nade)

@@ -97,7 +97,8 @@ void moveSize(const edict_t* ent, float& width, float& height);
                            const float*   boxMins,
                            const float*   boxMaxs,
                            const float*   end,
-                           trace_t&       trace);
+                           trace_t&       trace,
+                           bool           rocket);
 
 // The client's lean recentring (worldtrace::playerBoxFits): the player's box, narrowed, from start to end in the
 // world: 1 if it gets there, 0 if not, -1 when narrowing is off (Quake's hull 1 is used).

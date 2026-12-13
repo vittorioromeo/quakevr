@@ -22,7 +22,7 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 	if (ent == qcvm->edicts && !clip->portalplane)
 	{
 		memset (&trace, 0, sizeof(trace_t));
-		if (VR_GeomodClipWorld (start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace))
+		if (VR_GeomodClipWorld (start, clip->bspbox ? clip->bspmins : mins, clip->bspbox ? clip->bspmaxs : maxs, end, &trace, clip->rocket))
 		{
 			if (trace.fraction < 1 || trace.startsolid)
 				trace.ent = ent;
@@ -39,7 +39,7 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 	if (clip->bspbox && ent->v.solid == SOLID_BSP)
 	{
 		memset (&trace, 0, sizeof(trace_t));
-		if (VR_HullClipBSP (ent, start, clip->bspmins, clip->bspmaxs, end, &trace))
+		if (VR_HullClipBSP (ent, start, clip->bspmins, clip->bspmaxs, end, &trace, clip->rocket))
 		{
 			if (trace.fraction < 1 || trace.startsolid)
 				trace.ent = ent;

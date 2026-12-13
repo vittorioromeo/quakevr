@@ -33,6 +33,7 @@
 #include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_hull.hpp"
+#include "vr_blastkinds.hpp"
 #include "vr_brushlight.hpp" // (geomodperf2: its bake stopped before the carved world changes)
 #include "vr_profile.h"
 #include "vr_hull_internal.hpp"
@@ -7074,9 +7075,15 @@ void gatedClip(const Brushes&   b,
     }
 }
 
-bool clipBSP(const edict_t* ent, const float* start, const float* boxMins, const float* boxMaxs, const float* end, trace_t& trace)
+bool clipBSP(const edict_t* ent,
+             const float*   start,
+             const float*   boxMins,
+             const float*   boxMaxs,
+             const float*   end,
+             trace_t&       trace,
+             bool           rocket)
 {
-    if (ent != sv.qcvm.edicts && vr_hull_brushmodels.value == 0.f)
+    if (!rocket && ent != sv.qcvm.edicts && vr_hull_brushmodels.value == 0.f)
     {
         return false; // brush models meet Quake's hull 1 (the setting off)
     }
@@ -7112,6 +7119,14 @@ bool clipBSP(const edict_t* ent, const float* start, const float* boxMins, const
     const glm::vec3 e = geom::vec(end) - origin;
     const glm::vec3 lo{boxMins[0], boxMins[1], boxMins[2]}, hi{boxMaxs[0], boxMaxs[1], boxMaxs[2]};
     ++vr_profcounts.hullchecks;
+    if (rocket)
+    {
+        // Sweep solid leaves directly. Building a new expanded tree on the first shot can stall a frame.
+        const SubModel& sm = built.subs[static_cast<za::SizeT>(sub)];
+        trace = boxTrace(built, model->hulls[0], sm.head, s, lo, hi, e, sm.base, nullptr, nullptr, nullptr, false).trace;
+        VectorAdd(trace.endpos, ent->v.origin, trace.endpos);
+        return true;
+    }
     const glm::vec3 centre = (lo + hi) * 0.5f;
     const Tree&     t      = treeFor(built, static_cast<za::SizeT>(sub), (hi - lo) * 0.5f, model->name);
     trace                  = treeTrace(t, t.heads[static_cast<za::SizeT>(sub)], s + centre, e + centre);
@@ -7752,14 +7767,37 @@ extern "C" int VR_HullOverDropoff(edict_t* ent, const float* origin, const float
     return drop;
 }
 
+extern "C" int VR_RocketMoveBox(edict_t* ent, const float* mins, const float* maxs, float* boxmins, float* boxmaxs)
+{
+    using namespace qvr::blastcarve;
+    if (!ent || static_cast<int>(ent->v.movetype) != MOVETYPE_FLYMISSILE)
+    {
+        return 0;
+    }
+    const Kind kind = kindOf(ent, false);
+    if (kind != Kind::Rocket && kind != Kind::EnemyRocket && kind != Kind::AdRocket)
+    {
+        return 0;
+    }
+    // BSP geometry only. Preserve larger mod bounds and the separate combat hit tests.
+    constexpr float radius = 2.f;
+    for (int i = 0; i < 3; i++)
+    {
+        boxmins[i] = za::min(mins[i], -radius);
+        boxmaxs[i] = za::max(maxs[i], radius);
+    }
+    return 1;
+}
+
 extern "C" int VR_HullClipBSP(edict_t*     ent,
                               const float* start,
                               const float* boxmins,
                               const float* boxmaxs,
                               const float* end,
-                              trace_t*     trace)
+                              trace_t*     trace,
+                              int          rocket)
 {
-    return qvr::hull::clipBSP(ent, start, boxmins, boxmaxs, end, *trace);
+    return qvr::hull::clipBSP(ent, start, boxmins, boxmaxs, end, *trace, rocket != 0);
 }
 
 extern "C" int VR_HullClipGroup(edict_t* ent, const float* start, const float* mins, const float* maxs, const float* end, trace_t* trace)
