@@ -7767,13 +7767,45 @@ a grunt's belly is a limb grab on the server ("held by client 2's main hand", 3.
 has both), his pull of 0.7 m takes it over, his open hand lets go; on a knight his hand 1.2 m off at once slips (115 cm,
 at once) and the knight recovers.
 
-**What its worker did not run, run here** (this branch's build): stagger_test 79 passed, 1 failed (`regrip`
-stagger_enforcer steady: its off hand 6.9 units off the grip, at most 4; "its run printed nothing" was a run cut off
-before the batch printed: it prints only at its end, 76 s); ragimpact_test 38/2 (the two known: slam, corpse);
-tunables_test 15/0; settings_page_test 23/0; judo_test 16/0; the seat suites (18 scripts): all passed but
-seat_maps_test 171/1 (case 2: a crash at e1m1's load in `water::makeMesh` on a pool thread, vr_water.cpp:1883, nothing
-of the limb grabs') and seat_sync_test 54/6 (seat 1's shot at seat 2 not fired, "shells 17 -> 17"; the copy's climb
-step). See the report for which of these origin/next has.
+**What its worker did not run, run here** (this branch with origin/next merged):
+- stagger_test 79 passed, 1 failed: `regrip` stagger_enforcer steady, its off hand 6.9 units off the grip (at most 4).
+  **origin/next's own**: the same line to the digit on origin/next 32e6f8ae60 built in this tree (`stagger_test.sh
+  regrip`: 5/1). "Its run printed nothing" was a run cut off: the batch prints only at its end (76 s to 5 min).
+- ragimpact_test 38/2 (the two known, slam and corpse: origin/next's, foelimbs' section); judo_test 16/0;
+  tunables_test 15/0; settings_page_test 23/0; relcheck passed.
+- The seat suites (18 scripts: seat_bind, _blood, _gesture, _local 206, _look, _maps, _menu, _menupad, _mixed, _opts,
+  _padlabels, _play, _render 371, _split21, _sync, _view, seatviews 207, flatseated): all passed with origin/next's
+  seatsync merged (seat_sync_test 60/0; 54/6 before it: next's own then). seat_maps_test crashed twice at a map's load
+  in `water::makeMesh` (vr_water.cpp:1882, a pool thread: placeFaces / findLeaves) on this branch at origin/next
+  ea559a9b2b and passed 225/0 on origin/next 32e6f8ae60: nothing here touches the water; the report says how it ran
+  after the last merge.
+- mp_test.py: `foehold` 14/0 (above); `ragsync` 10/1 and 9/2, a different turn check each run (a thrown sword's p95
+  3.5 degrees for 3.0; settled bytes), and 10/1 on origin/next 32e6f8ae60 the same way: its own, by the machine's load.
+- vr_ragdoll_list's debug line "no living enemy within 8.0 cm ... the nearest 3174999764433716275929774292992.0 cm":
+  a "none" printed as a number (cosmetic; not touched).
+
+**s1, "it shoves you off": NOT done** (nothing in the code; this worker's budget went to s0). Found for whoever takes
+it:
+- *Where the arms are driven:* vr_ragactive.cpp `staggerArms` sets a staggering one's two arm `Reach` goals each frame
+  (the wheeling; `g.tug`'s branch is the model: both hands to a point, no wheeling). A shove is one more branch: a
+  wind-up (hands drawn back before its chest, its torso's fade up), then a thrust with both goals on the holder's
+  chest, a point box3d hands in each frame (as `ragdollLimbHeld` hands in give, pin, yank, firm).
+- *Its times:* `meleetell::shoveTimes` (0.18 / 0.12 / 0.1 / 0.16 s scaled by the unarmed multipliers and the
+  difficulty's `skillWindup`: the same tell as the armed shove's, 0.42 s to the blow's 0.54 on Normal); the pose keys:
+  `agpose::keyAt(kind, klass, Pose::Shove, times, s)` gives the two hands' targets (RPos, LPos, its body's space) and
+  the torso's turn: read only.
+- *When:* carryStep's Carry::Limb branch (vr_foegrab.cpp), standing only (`limbGrabbed`, not `heldTorso`, the stagger
+  Going): a clock from the take, the time times `limbGroupOf(m).free` (the group's Break Free over its resistance:
+  longer for weak and hurt ones, as the break-free's) and the difficulty's scale; with the switch on it replaces
+  `hd.breakAt` for a standing one (a downed one keeps the timed break-free).
+- *Landing:* a hand (`limbEnd` of chain 0 or 1) within reach of the holder's body during the thrust: `breakFree(c, m)`
+  (its push and sound: `breakFreeEffects`, QC VR_FoeGrab_BreakFree; the usual shove's push is VR_EnemyShove_Push,
+  vr_enemyshove.cpp, with its haptics in VR_EnemyShove_Hit). Not within reach by the thrust's end: missed, the clock
+  starts again.
+- *Kinds without shove keys* (ogre, zombie, mummy, mini boss): the same two-hand thrust from `staggerArms` alone.
+- Tests to write: raggrab_test cases held still (shoved at its time, pushed, the hold broken), stepped aside with the
+  stick (missed, still held), down and lifted (none), the switch off (the old break-free), hurt (later).
+
 ## seatsync: seat_sync_test's two failing checks were the test's own (branch agent/seatsync, 2026-12-13)
 
 seat_sync_test failed 6 checks over wounds, woundmatch and rope on next (79ee468fed and after). Both causes are in the

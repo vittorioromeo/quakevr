@@ -3597,12 +3597,18 @@ def foehold(s):
         except StepFailed:
             line, slipped = "", False
         s.check("B's hand 1.2 m off the knight at once: it slips out of his hand", slipped, line.strip()[:120])
+        # (His answer D, as raggrab_test's slip: it catches itself unless it leans past its limit as it slips: then over.
+        # Which, by a degree, varies with the frame B's hand jumped in: 15 against 14 in 1 run of 3.)
         try:
-            srv.wait(r"monster_knight recovers from its stagger|stagger: %d recovered" % num, 30, since, "the knight recovers")
-            up = True
+            _, over = srv.wait(r"limb grab over \(slipped\): monster_knight \(%d\) .*: (it recovers|it goes over)" % num, 30, since,
+                               "the slipped knight's outcome")
+            text = " ".join(srv.lines[since:])
+            lean = re.search(r"limb grab slipped: monster_knight \(%d\) leaning (\d+) degrees \(it catches itself under (\d+)\)" % num, text)
+            up = bool(lean) and (("it recovers" in over) == (int(lean.group(1)) <= int(lean.group(2))))
         except StepFailed:
-            up = False
-        s.check("the knight slipped out of B's hand catches itself", up)
+            over, lean, up = "", None, False
+        s.check("the knight slipped out of B's hand catches itself, or goes over leaning past its limit", up,
+                "%s; leaning %s (catches itself under %s)" % (over.strip()[-14:], lean.group(1) if lean else "-", lean.group(2) if lean else "-"))
         b.cmd("vr_mock_button main grip 0")
     for inst, name in ((srv, "the host"), (b, "B")):
         bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
