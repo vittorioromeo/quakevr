@@ -39,6 +39,7 @@
 #include "vr_server.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_units.hpp"
 #include "vr_geomoddoors.hpp"
 
 namespace qvr::geomoddoors
@@ -80,7 +81,26 @@ struct Funcs
     func_t      subNull{0};
     func_t      secretUse{0}; // id1's func_door_secret (its classname is "door" too)
     func_t      secretTouch{0};
+    func_t      bitSetup{0}; // VR_DoorBit_Setup (vr_crates.cpp): a piece made a prop hands take, as a crate or a board
+    func_t      carryForget{0}; // VR_Carry_Forget: the hands holding a thing let go of it (it is going)
 };
+
+// A piece by how it is handled (kindFor). Solid: as a crate (SOLID_BBOX, vr_rigid 2: carried, dragged, pushed, stood
+// on; it breaks again). Light: as a crate's board or a brick (picked up, force grabbed, thrown; never in a player's
+// way; the oldest fade once more than vr_geomod_door_bits_light lie about). Rubble: seen only (it meets the level
+// alone and fades after vr_geomod_door_bit_fade).
+enum class BitKind : int
+{
+    Solid,
+    Light,
+    Rubble,
+};
+
+// The small crate's weight and side (quakevr/data/props.txt: progs/vr_crate1.mdl, mass 40; 32 units): a wooden piece
+// of its volume weighs the same.
+constexpr float crateMass = 40.f;
+constexpr float crateSide = 32.f;
+constexpr float unknownDensity = 1.25f; // a door of no known material (most of id's: "door02_1" and kin), wood's multiple
 
 struct Hurt
 {
@@ -104,6 +124,13 @@ struct WayOut
     glm::vec3 lo{0.f}, hi{0.f};
 };
 
+// A piece's cell's volume (units^3), by its model's name: worked out once (frac::info makes its region again).
+struct Volume
+{
+    char  name[MAX_QPATH]{};
+    float volume{0.f};
+};
+
 struct Warm
 {
     char name[MAX_QPATH]{};
@@ -123,8 +150,9 @@ struct State
     bool                watching{false};  // watch(): the bodies made since, said once all are at rest
     double              stillSince{-1.0}; // when the watched last all became still (-1: moving)
     za::Vector<int>     watched;
-    za::Vector<WayOut>  ways; // the bodies made in the last wayOutTime: their ways out (wayOut)
-    za::Vector<int>     bits; // the pieces standing (their entities; found again after a load: scanned)
+    za::Vector<WayOut>  ways;    // the bodies made in the last wayOutTime: their ways out (wayOut)
+    za::Vector<int>     bits;    // the pieces standing (their entities; found again after a load: scanned)
+    za::Vector<Volume>  volumes; // the pieces' volumes asked for so far (bitMass)
     bool                scanned{false};
     za::Vector<Pending> breaks;           // pieces to break again at the frame's end (master: the piece's entity)
     za::Vector<Warm>    warm;             // the pieces' models to make ahead (warmStep), the last first
@@ -144,8 +172,46 @@ const Funcs& funcs()
         f.subNull     = progs::findFunction("SUB_Null");
         f.secretUse   = progs::findFunction("fd_secret_use");
         f.secretTouch = progs::findFunction("secret_touch");
+        f.bitSetup    = progs::findFunction("VR_DoorBit_Setup");
+        f.carryForget = progs::findFunction("VR_Carry_Forget");
     }
     return f;
+}
+
+// Who carries `e` in a hand (QC .carry_player); null: nobody.
+[[nodiscard]] edict_t* carrier(edict_t* e)
+{
+    const int ofs = fields().carry_player;
+    const int p   = ofs >= 0 ? fieldInt(e, ofs) : 0;
+    return p ? PROG_TO_EDICT(p) : nullptr;
+}
+
+// Game function `fn` run on `e` (self) with one float parameter.
+void runOn(func_t fn, edict_t* e, float a)
+{
+    const int self = pr_global_struct->self, other = pr_global_struct->other;
+    pr_global_struct->time  = qcvm->time;
+    pr_global_struct->self  = EDICT_TO_PROG(e);
+    pr_global_struct->other = EDICT_TO_PROG(qcvm->edicts);
+    G_FLOAT(OFS_PARM0)      = a;
+    PR_ExecuteProgram(fn);
+    pr_global_struct->self  = self;
+    pr_global_struct->other = other;
+}
+
+// `e` going (broken again, faded): the hands holding it let go first (the game's VR_Carry_Forget), then it is freed.
+void freeBit(edict_t* e)
+{
+    if (carrier(e) && funcs().carryForget)
+    {
+        const int self         = pr_global_struct->self;
+        pr_global_struct->time = qcvm->time;
+        pr_global_struct->self = EDICT_TO_PROG(qcvm->edicts);
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(e);
+        PR_ExecuteProgram(funcs().carryForget);
+        pr_global_struct->self = self;
+    }
+    ED_Free(e);
 }
 
 // A new map or a loaded game: nothing carried over.
@@ -162,6 +228,7 @@ void syncMap()
         state.stats   = Stats{};
         state.ways.clear();
         state.bits.clear();
+        state.volumes.clear();
         state.breaks.clear();
         state.scanned = false;
         state.warm.clear();
@@ -476,9 +543,15 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     {
         return nullptr;
     }
-    // (debris: under the size, or the last break's: it breaks no more, so it goes)
-    const bool      cosmetic = inf.size < static_cast<float>(vr_geomod_door_bit_small.value) ||
-                               r.depth >= static_cast<int>(vr_geomod_door_levels.value);
+    // (rubble: too small to see in a hand, it goes; light: under the size, or the last break's: it breaks no more; a
+    // game without the pieces' set-up: solid as before, the rest rubble)
+    const func_t    setup    = funcs().bitSetup;
+    const BitKind   kind     = inf.size < static_cast<float>(vr_geomod_door_bit_rubble.value) ? BitKind::Rubble
+                               : inf.size < static_cast<float>(vr_geomod_door_bit_small.value) ||
+                                       r.depth >= static_cast<int>(vr_geomod_door_levels.value)
+                                   ? (setup ? BitKind::Light : BitKind::Rubble)
+                                   : BitKind::Solid;
+    const bool      cosmetic = kind == BitKind::Rubble;
     const glm::mat3 axes     = held::axesFromAngles(&parent.angles[0], false);
     edict_t*        b        = ED_Alloc();
     b->v.classname           = PR_SetEngineString(bitClass);
@@ -489,16 +562,21 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     geom::store(inf.lo - inf.centroid, b->v.mins);
     geom::store(inf.hi - inf.centroid, b->v.maxs);
     VectorSubtract(b->v.maxs, b->v.mins, b->v.size);
-    b->v.movetype = MOVETYPE_BOUNCE;
-    b->v.solid    = cosmetic ? SOLID_NOT : SOLID_BBOX;
-    b->v.flags    = 0.f;
-    b->v.ltime    = cosmetic ? static_cast<float>(qcvm->time + vr_geomod_door_bit_fade.value) : 0.f;
-    geom::store(velocity, b->v.velocity);
+    b->v.movetype         = MOVETYPE_BOUNCE;
+    b->v.solid            = cosmetic ? SOLID_NOT : SOLID_BBOX;
+    b->v.flags            = 0.f;
+    b->v.ltime            = cosmetic ? static_cast<float>(qcvm->time + vr_geomod_door_bit_fade.value) : 0.f;
     const FieldOffsets& f = fields();
     if (f.vr_rigid >= 0)
     {
         fieldFloat(b, f.vr_rigid) = cosmetic ? 1.f : 2.f; // (2: a solid prop, as an explosive box)
     }
+    if (!cosmetic && setup)
+    {
+        // A prop hands take: the crate's own set-up (solid), a crate's board's (light).
+        runOn(setup, b, kind == BitKind::Solid ? 1.f : 0.f);
+    }
+    geom::store(velocity, b->v.velocity);
     if (f.vr_spin >= 0)
     {
         setFieldVec(b, f.vr_spin, spin);
@@ -507,7 +585,8 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     state.bits.pushBack(NUM_FOR_EDICT(b));
     state.stats.bits++;
     state.stats.cosmetic += cosmetic ? 1 : 0;
-    if (!cosmetic)
+    state.stats.light += kind == BitKind::Light ? 1 : 0;
+    if (kind == BitKind::Solid)
     {
         warmChildren(r,
                      static_cast<int>(vr_geomod_door_rebreak_min.value),
@@ -643,15 +722,23 @@ void rebreak(const Pending& p)
             state.watched.pushBack(num);
         }
     }
-    ED_Free(e);
+    freeBit(e); // (in a hand: let go of first; its pieces fall from where it was held)
 }
 
-// The small pieces faded (alpha) over fadeTime once their time is up, then gone; the list kept to the live ones.
+// The small pieces faded (alpha) over fadeTime once their time is up, then gone; the list kept to the live ones. A
+// piece in a hand never fades (one taken as it fades is whole again). The light pieces stay, but once more than
+// vr_geomod_door_bits_light lie about the oldest not in a hand go the same way (the list is in the order made).
 void fadeBits()
 {
     const int alpha = fields().alpha;
     za::SizeT kept  = 0;
-    int       gone = 0, left = 0;
+    int       gone = 0, left = 0, light = 0;
+    for (const int num : state.bits)
+    {
+        edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
+        light += e && !e->free && e->v.ltime <= 0.f && bitLight(e) && !carrier(e) ? 1 : 0;
+    }
+    int over = light - za::max(static_cast<int>(vr_geomod_door_bits_light.value), 0);
     for (const int num : state.bits)
     {
         edict_t* e = num < qcvm->num_edicts ? EDICT_NUM(num) : nullptr;
@@ -659,12 +746,28 @@ void fadeBits()
         {
             continue;
         }
+        if (carrier(e))
+        {
+            if (e->v.ltime > 0.f)
+            {
+                e->v.ltime = 0.f;
+                if (alpha >= 0)
+                {
+                    progs::setFieldFloat(e, alpha, 0.f); // (0 is Quake's opaque)
+                }
+            }
+        }
+        else if (over > 0 && e->v.ltime <= 0.f && bitLight(e))
+        {
+            e->v.ltime = static_cast<float>(qcvm->time);
+            over--;
+        }
         if (e->v.ltime > 0.f && qcvm->time >= e->v.ltime)
         {
             const float a = 1.f - static_cast<float>(qcvm->time - e->v.ltime) / fadeTime;
             if (a <= 0.f)
             {
-                ED_Free(e);
+                freeBit(e);
                 state.stats.faded++;
                 gone++;
                 continue;
@@ -684,7 +787,7 @@ void fadeBits()
     }
 }
 
-// The density of a door's material (its main texture's: vr_blastkinds.hpp), vr_geomod_door_density's multiple.
+// The density of a door's material (its main texture's: vr_blastkinds.hpp), wood's multiple (bodyDensity's).
 [[nodiscard]] float materialDensity(blastcarve::Material m)
 {
     switch (m)
@@ -692,18 +795,18 @@ void fadeBits()
         case blastcarve::Material::Wood:
             return 1.f;
         case blastcarve::Material::Metal:
-            return 3.f; // (a metal door: a thick panel, not solid steel)
+            return 2.f; // (a metal door: a thick panel, not solid steel)
         case blastcarve::Material::Stone:
         case blastcarve::Material::Brick:
         case blastcarve::Material::Rock:
-            return 4.4f;
+            return 2.5f;
         case blastcarve::Material::Dirt:
-            return 3.f;
+            return 1.75f;
         case blastcarve::Material::Unknown:
         case blastcarve::Material::Count:
             break;
     }
-    return 1.5f; // (most of id's doors: "door02_1" and kin)
+    return unknownDensity; // (most of id's doors: "door02_1" and kin)
 }
 
 [[nodiscard]] glm::vec3 axis(int i)
@@ -1162,8 +1265,9 @@ void blast(edict_t* inflictor, const glm::vec3& origin, float damage)
         }
         edict_t*     e = EDICT_NUM(num);
         frac::Recipe r;
-        if (e->free || !isBit(e) || static_cast<int>(e->v.solid) != SOLID_BBOX || queuedBreak(num) ||
-            !frac::parse(PR_GetString(e->v.model), r) || r.depth >= static_cast<int>(vr_geomod_door_levels.value))
+        // (a solid one, lying or in a hand: a carried one is SOLID_NOT while held)
+        if (e->free || !isBit(e) || !bitSolid(e) || queuedBreak(num) || !frac::parse(PR_GetString(e->v.model), r) ||
+            r.depth >= static_cast<int>(vr_geomod_door_levels.value))
         {
             continue;
         }
@@ -1295,19 +1399,66 @@ bool isBit(const edict_t* ent)
     return ent && !strcmp(PR_GetString(ent->v.classname), bitClass);
 }
 
-bool bitCosmetic(const edict_t* ent)
+bool bitSolid(const edict_t* ent)
 {
-    return isBit(ent) && static_cast<int>(ent->v.solid) != SOLID_BBOX;
+    // (.carry_rigid 2: the game's mark of a solid carried prop, kept while a hand has it; a game without it: its box)
+    const int ofs = fields().carry_rigid;
+    return isBit(ent) && (static_cast<int>(ent->v.solid) == SOLID_BBOX ||
+                          (ofs >= 0 && fieldFloat(const_cast<edict_t*>(ent), ofs) >= 2.f));
 }
 
-float bitDensity(const edict_t* ent)
+bool bitLight(const edict_t* ent)
 {
-    frac::Recipe r;
-    char         tex[16];
-    const float  k = isBit(ent) && frac::parse(PR_GetString(ent->v.model), r) && frac::mainTextureOf(r.sub, tex)
-                         ? textureDensity(tex)
-                         : 1.5f;
-    return bodyDensity() * k;
+    // (set up for the hands, not a solid prop)
+    const int ofs = fields().handtouch;
+    return isBit(ent) && !bitSolid(ent) && ofs >= 0 && fieldInt(const_cast<edict_t*>(ent), ofs) != 0;
+}
+
+bool bitCosmetic(const edict_t* ent)
+{
+    return isBit(ent) && !bitSolid(ent) && !bitLight(ent);
+}
+
+float weight()
+{
+    return za::clamp(vr_geomod_door_weight.value, 0.05f, 20.f);
+}
+
+float bitMass(const edict_t* ent)
+{
+    if (!isBit(ent))
+    {
+        return 0.f;
+    }
+    const char* nm     = PR_GetString(ent->v.model);
+    float       volume = -1.f;
+    for (const Volume& v : state.volumes)
+    {
+        if (!strcmp(v.name, nm))
+        {
+            volume = v.volume;
+            break;
+        }
+    }
+    if (volume < 0.f)
+    {
+        frac::Recipe r;
+        frac::Info   inf;
+        Volume       v;
+        volume = frac::parse(nm, r) && frac::info(r, inf) ? inf.volume : 0.f;
+        q_strlcpy(v.name, nm, sizeof(v.name));
+        v.volume = volume;
+        state.volumes.pushBack(v);
+    }
+    char tex[16];
+    return volume / (crateSide * crateSide * crateSide) * crateMass *
+           (bodyTexture(ent, tex) ? textureDensity(tex) : unknownDensity) * weight();
+}
+
+float density(const edict_t* ent)
+{
+    char tex[16];
+    return bodyDensity() * (bodyTexture(ent, tex) ? textureDensity(tex) : unknownDensity);
 }
 
 bool bodyTexture(const edict_t* ent, char (&out)[16])
@@ -1354,7 +1505,8 @@ bool wayOut(int num, glm::vec3& lo, glm::vec3& hi)
 
 float bodyDensity()
 {
-    return za::max(static_cast<float>(vr_geomod_door_density.value), 1.f);
+    const float side = crateSide / units::metresToUnits(); // (m)
+    return crateMass / (side * side * side) * weight();
 }
 
 const Stats& stats()

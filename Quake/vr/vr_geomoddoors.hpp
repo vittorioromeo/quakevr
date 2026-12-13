@@ -108,17 +108,33 @@ void watch(bool on);
 // Whether `ent` is a door's body: a broken door's piece (isBit), or a whole one (AD's progs: no late precaches; a game
 // saved before the pieces): Box3D makes that of its brushes' convex pieces.
 [[nodiscard]] bool isBody(const edict_t* ent);
-// Its density (vr_geomod_door_density).
+// doorgrab: Door Debris Weight (vr_geomod_door_weight, 0.05x .. 20x), and a wooden door's density at it (kg/m^3): a
+// piece the size of the small crate (32 units a side) weighs what it does (40 kg, props.txt), so a piece weighs by its
+// volume, and a broken piece's pieces weigh together what it did.
+[[nodiscard]] float weight();
 [[nodiscard]] float bodyDensity();
-// geomoddoors2: a broken door's piece ("vr_door_bit", vr_geomoddoors_frac.hpp's model); a small one (cosmetic: not
-// solid, it meets the level alone in Box3D, fades); its density (bodyDensity times its door's material's: wood 1x,
-// unknown 1.5x, metal and dirt 3x, stone 4.4x); the door leaf it is of (its submodel; a whole body: its model index).
+// The density of the door's body or piece `ent` (Box3D's densityOf, so its mass everywhere: box3d::propMass):
+// bodyDensity times its door's material's (its main texture's: wood 1x, unknown 1.25x, dirt 1.75x, metal 2x, stone,
+// brick and rock 2.5x; times the texture's weight mark).
+[[nodiscard]] float density(const edict_t* ent);
+// The mass (kg) of piece `ent`: its cell's volume (the fracture's own, so a broken piece's pieces weigh together what
+// it did) in small crates, times its material's and Door Debris Weight. 0: no piece (Box3D's massSetting).
+[[nodiscard]] float bitMass(const edict_t* ent);
+// geomoddoors2: a broken door's piece ("vr_door_bit", vr_geomoddoors_frac.hpp's model). doorgrab: one of three kinds,
+// by its size (the cube root of its volume) as it is made. Solid (bitSolid; vr_geomod_door_bit_small or bigger, not
+// the last break's): a prop handled as a crate is in every way (the game's VR_DoorBit_Setup: the crate's own set-up),
+// breaking again. Light (bitLight; smaller, or the last break's): as a crate's board or a brick -- picked up, force
+// grabbed, thrown, never in a player's way; they stay, the oldest fading once more than vr_geomod_door_bits_light lie
+// about. Rubble (bitCosmetic; under vr_geomod_door_bit_rubble): seen only, meeting the level alone in Box3D, fading
+// after vr_geomod_door_bit_fade. A piece in a hand never fades, and breaks again in the hand (the hand lets go).
+// The door leaf it is of (its submodel; a whole body: its model index).
 // Box3D's rule: the bodies of one break from different leaves don't meet for wayOutTime (a double door's leaves are
 // made interlocked); a leaf's own pieces always do (they are cut from it: they touch, they don't overlap).
-[[nodiscard]] bool  isBit(const edict_t* ent);
-[[nodiscard]] bool  bitCosmetic(const edict_t* ent);
-[[nodiscard]] float bitDensity(const edict_t* ent);
-[[nodiscard]] int   leafOf(const edict_t* ent);
+[[nodiscard]] bool isBit(const edict_t* ent);
+[[nodiscard]] bool bitSolid(const edict_t* ent);
+[[nodiscard]] bool bitLight(const edict_t* ent);
+[[nodiscard]] bool bitCosmetic(const edict_t* ent);
+[[nodiscard]] int  leafOf(const edict_t* ent);
 // The main texture (its leaf's biggest face's) of the door `ent` is the body or a piece of; false: no door's body.
 [[nodiscard]] bool bodyTexture(const edict_t* ent, char (&out)[16]);
 // A door of `texture`'s density multiple (bitDensity's): its material's (as above) times its weight mark
@@ -141,7 +157,8 @@ struct Stats
     float     lastFrameGone{0.f}; // the last frame check's share (the last group checked)
     glm::vec3 lastThrow{0.f};     // the last body's velocity as made
     int       bits{0};            // pieces made (geomoddoors2) ...
-    int       cosmetic{0};        // ... of which small (not solid, fading)
+    int       cosmetic{0};        // ... of which rubble (not solid, fading)
+    int       light{0};           // ... of which light (picked up, thrown; doorgrab)
     int       lastPieces{0};      // the last leaf broken: its pieces
     int       rebroken{0};        // pieces broken again
     int       lastRebreak{0};     // ... the last one's pieces

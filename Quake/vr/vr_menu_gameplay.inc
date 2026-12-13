@@ -48,6 +48,7 @@
         row(opt::vr_geomod_rubble_amount).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_insides).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_doors).unavailableBecause(geomodOffWhy()),
+        row(opt::vr_geomod_door_weight).unavailableBecause(geomodOffWhy()),
         row(opt::vr_geomod_protect).unavailableBecause(geomodProtectNoWhy()),
         row(opt::vr_geomod_protect_radius).unavailableBecause(geomodProtectOffWhy()),
         row(opt::vr_geomod_protect_depth).unavailableBecause(geomodProtectOffWhy()),

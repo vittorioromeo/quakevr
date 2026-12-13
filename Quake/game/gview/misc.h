@@ -52,9 +52,7 @@ struct qgv_misc
 	float vr_have_fireball; // 3789
 	int _3790[76];
 	float vr_spawn_live; // 3866
-	int _3867[1647];
-	game::Fn SUB_Null; // 5514
-	int _5515[1];
+	int _3867[1649];
 	game::Fn SUB_Remove; // 5516
 	int _5517[892];
 	game::Fn barrel_explode; // 6409

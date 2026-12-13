@@ -425,6 +425,9 @@ float VR_HitNonFlesh (game::Ent, glm::vec3, glm::vec3, float);
 void VR_HitBloodSplash (game::Ent, glm::vec3, float);
 float VR_Crate_HidesFrom (game::Ent, game::Ent, glm::vec3);
 void VR_SolidProp_Impact (float);
+void VR_SolidProp_Setup (game::Ent); // (vr_crates.cpp, doorgrab; C++ only, no table line)
+void VR_LightProp_Setup (game::Ent); // (vr_crates.cpp, doorgrab; C++ only, no table line)
+void VR_DoorBit_Setup (game::Ent, float); // (vr_crates.cpp, doorgrab: the engine's vr_geomoddoors.cpp asks it)
 void VR_Crate_SlamFrame (game::Ent);
 void VR_Crate_SlamReleased (game::Ent, float);
 void VR_Crate_Impact (float);
@@ -3505,6 +3508,7 @@ void VR_HitNonFlesh ();
 void VR_HitBloodSplash ();
 void VR_Crate_HidesFrom ();
 void VR_SolidProp_Impact ();
+void VR_DoorBit_Setup ();
 void VR_Crate_SlamFrame ();
 void VR_Crate_SlamReleased ();
 void VR_Crate_Impact ();

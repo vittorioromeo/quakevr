@@ -7,8 +7,7 @@
 
 struct qgv_vr_debris
 {
-	int _0[30];
-	game::Ent world; // 30
+	int _0[31];
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
@@ -17,18 +16,9 @@ struct qgv_vr_debris
 	int _96[520];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	int _618[12];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[794];
+	int _618[812];
 	float cvarh_developer; // 1430
-	int _1431[4083];
-	game::Fn SUB_Null; // 5514
-	int _5515[3053];
+	int _1431[7137];
 	float vr_debris_done; // 8568
 	int _8569[3];
 	game::Fn VR_Debris_Impact; // 8572

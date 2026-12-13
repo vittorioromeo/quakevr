@@ -35,6 +35,9 @@
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/trigonometric.hpp>
+#include <glm/vec2.hpp>
+#include <math.h>
 #include "common.h"
 #include "mathlib.h"
 #include "cmd.h"
@@ -71,7 +74,11 @@ constexpr const char* counterName = "gmdoors_counter";
 // What the phases hand on to the later ones.
 struct Carry
 {
-    int       bit{0};       // block: the resting solid piece
+    int       bit{0};  // block: the resting solid piece
+    int       held{0}; // doorgrab: the piece taken or faced
+    float     heldMass{0.f};
+    char      heldModel[MAX_QPATH]{};
+    float     massSum{0.f}; // props: the pieces' masses at 1.00x
     glm::vec3 bitAt{0.f};   // ... where it lies
     int       rocket{0};    // rocketbit: the rocket
     int       debris{0};    // rebreak: the debris made
@@ -384,7 +391,7 @@ void blastPhase(testkit::Tally& t, const char* name, const Group& g, edict_t* pl
     bool solidProps = b0.solid == b0.count && b1.solid == b1.count;
     for (edict_t* e : b0.all)
     {
-        solidProps = solidProps && static_cast<int>(e->v.movetype) == MOVETYPE_BOUNCE &&
+        solidProps = solidProps && static_cast<int>(e->v.movetype) == MOVETYPE_TOSS &&
                      progs::fieldFloat(e, progs::fields().vr_rigid) == 2.f;
     }
     t.check(solidProps, name, "the pieces are solid rigid bodies (SOLID_BBOX, vr_rigid 2: Box3D's)");
@@ -493,14 +500,15 @@ void rebreakPhase(testkit::Tally& t, const char* name, edict_t* pl)
     {
         blastAt(middleOf(second), 150.f, pl);
         const Bits three = bitsOf(0, 3);
-        Con_Printf("geomoddoors: the last break: %d pieces, %d debris\n", three.count, three.cosmetic);
-        bool loose = three.count >= 3 && three.cosmetic == three.count;
+        Con_Printf("geomoddoors: the last break: %d pieces, %d rubble\n", three.count, three.cosmetic);
+        bool loose = three.count >= 3 && three.solid == 0;
         for (edict_t* e : three.all)
         {
-            loose = loose && static_cast<int>(e->v.solid) == SOLID_NOT &&
+            // (doorgrab: light pieces a hand takes, or rubble; none in a player's way)
+            loose = loose && (bitLight(e) || bitCosmetic(e)) && static_cast<int>(e->v.solid) != SOLID_BBOX &&
                     progs::fieldFloat(e, progs::fields().vr_rigid) == 1.f;
         }
-        t.check(loose, name, "the last break's pieces are debris (not solid, vr_rigid 1)");
+        t.check(loose, name, "the last break's pieces are light or rubble (not solid, vr_rigid 1)");
         carry.debris = three.count;
     }
 }
@@ -548,6 +556,340 @@ void framePhase(testkit::Tally& t, const char* name, const Group* f)
             "its sides too: it falls out (in pieces)");
 }
 
+// doorgrab -----------------------------------------------------------------------------------------------------------
+constexpr int   solidTouchable = 5;     // SOLID_NOT_BUT_TOUCHABLE (the game's)
+constexpr int   forceGrabbable = 32768; // FL_FORCEGRABBABLE
+constexpr float crateKg        = 40.f;  // the small crate's (props.txt), 32 units a side
+constexpr float crateUnits     = 32.f * 32.f * 32.f;
+
+[[nodiscard]] edict_t* holderOf(edict_t* e)
+{
+    const int ofs = progs::fields().carry_player;
+    const int p   = ofs >= 0 ? progs::fieldInt(e, ofs) : 0;
+    return p ? PROG_TO_EDICT(p) : nullptr;
+}
+
+// What piece `e` should weigh: its cell's volume (frac's) in small crates, times its door's material's and Door Debris
+// Weight (`times`).
+[[nodiscard]] float wantedMass(edict_t* e, float times)
+{
+    frac::Recipe r;
+    frac::Info   inf;
+    char         tex[16];
+    if (!frac::parse(PR_GetString(e->v.model), r) || !frac::info(r, inf))
+    {
+        return 0.f;
+    }
+    return inf.volume / crateUnits * crateKg * (bodyTexture(e, tex) ? textureDensity(tex) : 1.25f) * times;
+}
+
+// The game's VR_Carry_Start: `pl`'s main hand takes `e` (as its touch with the grip held does).
+void carryStart(edict_t* pl, edict_t* e)
+{
+    const func_t fn   = progs::findFunction("VR_Carry_Start");
+    const int    self = pr_global_struct->self;
+    if (!fn)
+    {
+        return;
+    }
+    pr_global_struct->time = qcvm->time;
+    pr_global_struct->self = EDICT_TO_PROG(pl);
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(pl);
+    G_FLOAT(OFS_PARM1)     = 1.f; // (the main hand)
+    G_INT(OFS_PARM2)       = EDICT_TO_PROG(e);
+    PR_ExecuteProgram(fn);
+    pr_global_struct->self = self;
+}
+
+// The pieces set up as props, weighing by their size and material: each solid one as a crate, each light one as a
+// crate's board; each one's mass its volume's in small crates (within 15%: its hull's against its cell's), Box3D's
+// body the same; all at `times` Door Debris Weight.
+void propsPhase(testkit::Tally& t, const char* name, float times)
+{
+    const Bits  b     = bitsOf(0);
+    const auto& f     = progs::fields();
+    bool        crate = b.solid > 0, board = true, close = b.count > 0, body = true;
+    float       sum = 0.f, want = 0.f, least = 1e9f, most = 0.f;
+    int         light = 0;
+    for (edict_t* e : b.all)
+    {
+        const float m = box3d::propMass(e), x = wantedMass(e, times), have = box3d::propBodyMass(NUM_FOR_EDICT(e));
+        sum += m;
+        want += x;
+        close = close && x > 0.f && m > x * 0.98f && m < x * 1.02f;
+        body  = body && (holderOf(e) || bitCosmetic(e) || (have > m * 0.98f && have < m * 1.02f));
+        if (bitSolid(e))
+        {
+            crate = crate && progs::fieldInt(e, f.handtouch) == static_cast<int>(progs::bindings().Carry_Handtouch) &&
+                    progs::fieldFloat(e, f.carry_rigid) == 2.f && progs::fieldInt(e, f.vr_impact) != 0 &&
+                    (holderOf(e) ||
+                     (progs::fieldFloat(e, f.vr_rigid) == 2.f && static_cast<int>(e->v.movetype) == MOVETYPE_TOSS));
+            least = za::min(least, m);
+            most  = za::max(most, m);
+        }
+        else if (bitLight(e))
+        {
+            light++;
+            board = board &&
+                    (holderOf(e) ||
+                     (static_cast<int>(e->v.solid) == solidTouchable && progs::fieldFloat(e, f.vr_rigid) == 1.f)) &&
+                    (static_cast<int>(e->v.flags) & forceGrabbable) != 0 &&
+                    progs::fieldInt(e, f.handtouch) == static_cast<int>(progs::bindings().Carry_Handtouch);
+        }
+    }
+    Con_Printf(
+        "geomoddoors: %d pieces (%d solid, %d light, %d rubble) weigh %.1f kg together (%.1f by their volume) "
+        "at %.2fx, the solid ones %.1f to %.1f kg\n",
+        b.count,
+        b.solid,
+        light,
+        b.cosmetic,
+        static_cast<double>(sum),
+        static_cast<double>(want),
+        static_cast<double>(weight()),
+        static_cast<double>(least),
+        static_cast<double>(most));
+    t.check(weight() == times, name, "Door Debris Weight as asked");
+    t.check(crate, name, "each solid piece set up as a crate (the carry's handtouch, vr_rigid 2, carry_rigid 2, its impact)");
+    t.check(board, name, "each light piece as a crate's board (touchable, force grabbable, vr_rigid 1)");
+    t.check(close, name, "each weighs its volume in small crates (40 kg) times its material's and the setting's (2%)");
+    t.check(body, name, "each lying piece's Box3D body weighs that now");
+    carry.massSum = sum / za::max(times, 1e-3f);
+}
+
+// The pieces cut from piece `parent` (their names its name and a step more).
+[[nodiscard]] float childrenMass(const char* parent, int& count)
+{
+    float           sum = 0.f;
+    const za::SizeT n   = strlen(parent);
+    count               = 0;
+    for (edict_t* e : bitsOf(0).all)
+    {
+        const char* nm = PR_GetString(e->v.model);
+        if (!strncmp(nm, parent, n) && nm[n] == '-')
+        {
+            sum += box3d::propMass(e);
+            count++;
+        }
+    }
+    return sum;
+}
+
+// A solid piece at rest (`heavy`: the heaviest, else the lightest), nobody's.
+[[nodiscard]] edict_t* restingSolid(bool heavy)
+{
+    edict_t* best = nullptr;
+    float    mass = 0.f;
+    for (edict_t* e : bitsOf(0).all)
+    {
+        const float m = box3d::propMass(e);
+        if (static_cast<int>(e->v.solid) == SOLID_BBOX && !holderOf(e) && glm::length(geom::vec(e->v.velocity)) < 4.f &&
+            (!best || (heavy ? m > mass : m < mass)))
+        {
+            best = e;
+            mass = m;
+        }
+    }
+    return best;
+}
+
+// The player put `away` units before piece `e`, looking at its middle (the flat grab's crosshair on it).
+bool faceBit(edict_t* e, edict_t* pl, float gap)
+{
+    const glm::vec3 mid = middleOf(e), half = (geom::vec(e->v.absmax) - geom::vec(e->v.absmin)) * 0.5f;
+    const float     z = e->v.absmin[2] + 27.f;
+    glm::vec3       best{0.f};
+    bool            found = false;
+    for (const glm::vec3 dir :
+         {glm::vec3{-1.f, 0.f, 0.f}, glm::vec3{1.f, 0.f, 0.f}, glm::vec3{0.f, -1.f, 0.f}, glm::vec3{0.f, 1.f, 0.f}})
+    {
+        const float     reach = (dir.x != 0.f ? half.x : half.y) + 16.f + gap;
+        const glm::vec3 at{mid.x + dir.x * reach, mid.y + dir.y * reach, z};
+        if (boxPasses(at + glm::vec3{0.f, 0.f, 2.f}, at, pl) && boxPasses(at + dir * 16.f, at, pl))
+        {
+            best  = at;
+            found = true;
+            break;
+        }
+    }
+    if (!found)
+    {
+        return false;
+    }
+    const glm::vec3 eye = best + glm::vec3{0.f, 0.f, 24.f}, to = mid - eye;
+    // (Quake's view angles: the pitch positive looking down)
+    vec3_t angles{-glm::degrees(atan2f(to.z, glm::length(glm::vec2{to.x, to.y}))), glm::degrees(atan2f(to.y, to.x)), 0.f};
+    geom::store(best, pl->v.origin);
+    VectorCopy(vec3_origin, pl->v.velocity);
+    VectorCopy(angles, pl->v.angles);
+    VectorCopy(angles, pl->v.v_angle);
+    pl->v.fixangle = 1.f;
+    SV_LinkEdict(pl, false);
+    Con_Printf("geomoddoors: the player at %.0f %.0f %.0f looking %.0f down, yaw %.0f, the piece's middle %.0f units off\n",
+               static_cast<double>(best.x),
+               static_cast<double>(best.y),
+               static_cast<double>(best.z),
+               static_cast<double>(angles[0]),
+               static_cast<double>(angles[1]),
+               static_cast<double>(glm::length(to)));
+    return true;
+}
+
+// vr_geomoddoors_test's doorgrab phases; false: not one of them.
+[[nodiscard]] bool grabPhase(testkit::Tally& t, const char* name, const char* phase, edict_t* pl)
+{
+    edict_t* held = carry.held > 0 && carry.held < qcvm->num_edicts ? EDICT_NUM(carry.held) : nullptr;
+    if (!strcmp(phase, "props"))
+    {
+        propsPhase(t, name, Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.f);
+    }
+    else if (!strcmp(phase, "hold") || !strcmp(phase, "holdlight"))
+    {
+        // (hold: the heaviest solid piece at rest; holdlight: a light piece, a last break's)
+        edict_t* e = nullptr;
+        if (!strcmp(phase, "hold"))
+        {
+            e = restingSolid(true);
+        }
+        else
+        {
+            for (edict_t* b : bitsOf(0).all)
+            {
+                e = !e && bitLight(b) && !holderOf(b) ? b : e;
+            }
+        }
+        t.check(e != nullptr, name, "a piece to take");
+        if (e)
+        {
+            carry.held     = NUM_FOR_EDICT(e);
+            carry.heldMass = box3d::propMass(e);
+            q_strlcpy(carry.heldModel, PR_GetString(e->v.model), sizeof(carry.heldModel));
+            (void)faceBit(e, pl, 4.f); // (the hand by it)
+            carryStart(pl, e);
+            Con_Printf("geomoddoors: the main hand takes a %s piece of %.1f kg\n",
+                       bitSolid(e) ? "solid" : "light",
+                       static_cast<double>(carry.heldMass));
+            t.check(holderOf(e) == pl && static_cast<int>(e->v.solid) == SOLID_NOT,
+                    name,
+                    "the hand has it (carried, not solid)");
+            t.check(bitSolid(e) == !strcmp(phase, "hold") && bitLight(e) == !strcmp(phase, "holdlight"),
+                    name,
+                    "still the kind it was (in the hand)");
+        }
+    }
+    else if (!strcmp(phase, "holding"))
+    {
+        const bool mine = held && !held->free && isBit(held) && holderOf(held) == pl;
+        t.check(mine, name, "the hand still has it");
+        if (mine)
+        {
+            const float away = glm::distance(geom::vec(held->v.origin), geom::vec(pl->v.origin));
+            Con_Printf("geomoddoors: the held piece %.0f units from the player, %.1f kg in the hand, alpha %g\n",
+                       static_cast<double>(away),
+                       static_cast<double>(box3d::propMass(held)),
+                       static_cast<double>(progs::fieldFloatOr(held, progs::fields().alpha, 0.f)));
+            t.check(away < 80.f, name, "it follows the hand");
+            t.check(glm::abs(box3d::propMass(held) - carry.heldMass) < carry.heldMass * 0.01f,
+                    name,
+                    "it weighs in the hand what it did lying");
+            t.check(held->v.ltime <= 0.f && progs::fieldFloatOr(held, progs::fields().alpha, 0.f) == 0.f,
+                    name,
+                    "it does not fade in the hand");
+        }
+    }
+    else if (!strcmp(phase, "holdbreak"))
+    {
+        const bool mine = held && !held->free && isBit(held) && holderOf(held) == pl;
+        t.check(mine, name, "the hand has a piece");
+        if (mine)
+        {
+            const int rebroken = stats().rebroken;
+            blastAt(middleOf(held) + glm::vec3{0.f, 0.f, 4.f}, 200.f, pl);
+            int         count = 0, others = 0;
+            const float sum = childrenMass(carry.heldModel, count);
+            progs::forEachEdict(1, [&](edict_t* e) { others += !e->free && holderOf(e) == pl ? 1 : 0; });
+            Con_Printf("geomoddoors: the held piece (%.1f kg) broken in %d weighing %.1f kg together; %d broken by the blast\n",
+                       static_cast<double>(carry.heldMass),
+                       count,
+                       static_cast<double>(sum),
+                       stats().rebroken - rebroken);
+            t.check(count >= 3 && count <= 4, name, "a blast breaks the piece in the hand (3 or 4 pieces)");
+            t.check(held->free || !isBit(held) || strcmp(PR_GetString(held->v.model), carry.heldModel) != 0,
+                    name,
+                    "it is gone");
+            t.check(others == 0, name, "the hand lets go (nothing carried)");
+            t.check(sum > carry.heldMass * 0.97f && sum < carry.heldMass * 1.03f,
+                    name,
+                    "its pieces weigh together what it did (3%)");
+        }
+    }
+    else if (!strcmp(phase, "face"))
+    {
+        const bool           heavy = Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "heavy");
+        const float          gap   = Cmd_Argc() > 3 ? static_cast<float>(atof(Cmd_Argv(3))) : 6.f;
+        edict_t*             e     = nullptr;
+        za::Vector<edict_t*> tried;
+        for (int i = 0; i < 16 && !e; i++)
+        {
+            edict_t* best = nullptr;
+            float    mass = 0.f;
+            for (edict_t* b : bitsOf(0).all)
+            {
+                bool seen = false;
+                for (const edict_t* x : tried)
+                {
+                    seen = seen || x == b;
+                }
+                const float m = box3d::propMass(b);
+                if (!seen && static_cast<int>(b->v.solid) == SOLID_BBOX && !holderOf(b) &&
+                    glm::length(geom::vec(b->v.velocity)) < 4.f && (!best || (heavy ? m > mass : m < mass)))
+                {
+                    best = b;
+                    mass = m;
+                }
+            }
+            if (!best)
+            {
+                break;
+            }
+            tried.pushBack(best);
+            e = faceBit(best, pl, gap) ? best : nullptr;
+        }
+        t.check(e != nullptr, name, "a solid piece at rest with room beside it");
+        if (e)
+        {
+            carry.held     = NUM_FOR_EDICT(e);
+            carry.heldMass = box3d::propMass(e);
+            carry.bitAt    = geom::vec(e->v.origin);
+            Con_Printf("geomoddoors: facing a solid piece of %.1f kg\n", static_cast<double>(carry.heldMass));
+        }
+    }
+    else if (!strcmp(phase, "moved"))
+    {
+        // moved <least> <held 0|1>: the faced piece `least` units or more from where it lay, in a hand or not
+        const float least = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 4.f;
+        const bool  hand  = Cmd_Argc() > 3 && atoi(Cmd_Argv(3)) != 0;
+        const bool  there = held && !held->free && isBit(held);
+        t.check(there, name, "the piece is there");
+        if (there)
+        {
+            const float moved = glm::distance(geom::vec(held->v.origin), carry.bitAt);
+            Con_Printf("geomoddoors: the %.1f kg piece moved %.0f units, %s\n",
+                       static_cast<double>(carry.heldMass),
+                       static_cast<double>(moved),
+                       holderOf(held) ? "in a hand" : "in no hand");
+            t.check(moved >= least, name, "it moved");
+            t.check((holderOf(held) == pl) == hand, name, hand ? "the player's hands have it" : "no hand has it");
+            carry.bitAt = geom::vec(held->v.origin);
+        }
+    }
+    else
+    {
+        return false;
+    }
+    return true;
+}
+
 QVR_DEBUG_CMD void test_f()
 {
     const char* phase = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
@@ -558,7 +900,8 @@ QVR_DEBUG_CMD void test_f()
     const bool anyMap = !strcmp(phase, "keyreal") || !strcmp(phase, "adbreak") || !strcmp(phase, "rest") ||
                         !strcmp(phase, "block") || !strcmp(phase, "rebreak") || !strcmp(phase, "fade") ||
                         !strcmp(phase, "count") || !strcmp(phase, "loaded") || !strcmp(phase, "bitsound") ||
-                        !strncmp(phase, "loop", 4);
+                        !strncmp(phase, "loop", 4) || !strcmp(phase, "props") || !strncmp(phase, "hold", 4) ||
+                        !strcmp(phase, "face") || !strcmp(phase, "moved");
     if (!sv.active || !progs::localPlayer() || (!anyMap && strcmp(sv.name, "e1m1") != 0))
     {
         Con_Printf(
@@ -575,7 +918,10 @@ QVR_DEBUG_CMD void test_f()
     za::Vector<Group>     gs;
     groups(gs);
     const Group* a = groupOf(gs, "*1");
-    if (!strcmp(phase, "before"))
+    if (grabPhase(t, name, phase, pl))
+    {
+    }
+    else if (!strcmp(phase, "before"))
     {
         int off = 0;
         for (const Group& g : gs)
@@ -661,7 +1007,7 @@ QVR_DEBUG_CMD void test_f()
                           ? 1
                           : 0;
             inMap += mid.z > carry.doorLo - 64.f && mid.z < carry.doorHi + 32.f ? 1 : 0;
-            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) ? 1 : 0;
+            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) || holderOf(e) ? 1 : 0; // (in a hand: the hold's)
         }
         Con_Printf("geomoddoors: %d pieces: %d at rest, %d near the floor, %d Box3D's\n", b.count, ground, inMap, props);
         t.check(b.count >= 12, name, "the pieces there");
@@ -722,9 +1068,17 @@ QVR_DEBUG_CMD void test_f()
     }
     else if (!strcmp(phase, "fade"))
     {
-        const Bits three = bitsOf(0, 3);
-        Con_Printf("geomoddoors: %d faded, %d of the last break left\n", stats().faded, three.count);
-        t.check(stats().faded >= carry.debris && carry.debris > 0 && three.count == 0, name, "the debris faded and gone");
+        // (doorgrab: the light pieces past vr_geomod_door_bits_light, here 0: all but the one in the hand)
+        const Bits three  = bitsOf(0, 3);
+        int        inHand = 0;
+        for (edict_t* e : three.all)
+        {
+            inHand += holderOf(e) ? 1 : 0;
+        }
+        Con_Printf("geomoddoors: %d faded, %d of the last break left (%d in a hand)\n", stats().faded, three.count, inHand);
+        t.check(stats().faded >= carry.debris - inHand && carry.debris > 0 && three.count == inHand,
+                name,
+                "the light pieces past the most kept faded and gone, but the one in the hand");
     }
     else if (!strcmp(phase, "sound"))
     {
@@ -865,10 +1219,16 @@ QVR_DEBUG_CMD void test_f()
         int        props = 0;
         for (edict_t* e : b.all)
         {
-            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) ? 1 : 0;
+            props += box3d::isBox3DProp(NUM_FOR_EDICT(e)) || holderOf(e) ? 1 : 0; // (in a hand: the hold's)
         }
         Con_Printf("geomoddoors: after the load %d pieces (%d before the save), %d Box3D's\n", b.count, carry.savedBits, props);
         t.check(b.count > 0 && b.count == carry.savedBits, name, "the pieces there as saved");
+        if (carry.held > 0)
+        {
+            // (doorgrab: saved with a piece in the hand)
+            edict_t* h = carry.held < qcvm->num_edicts ? EDICT_NUM(carry.held) : nullptr;
+            t.check(h && !h->free && isBit(h) && holderOf(h) == pl, name, "the piece in the hand still in it");
+        }
         t.check(props == b.count, name, "each Box3D's again");
         t.check(!groupOf(gs, carry.leaves[0]) && (!e1m1 || !groupOf(gs, "*38")), name, "no group of them stands");
     }

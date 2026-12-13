@@ -108,6 +108,9 @@ bool damp(edict_t* ent, const glm::vec3& relativeTo, float keep, float keepSpin,
 // A prop's mass (kg): the Mass set for its model (Held Object Offsets), else what Box3D makes it (its hull's volume
 // times its density: vr_box3d.cpp). 0 without Box3D's world (no local server) or a model. Also for a prop in a hand.
 [[nodiscard]] float propMass(edict_t* ent);
+// The mass (kg) of the Box3D body of prop `num` as it lies now (0: none, or in a hand): the self-tests' (a body made
+// again when its mass's setting moves).
+[[nodiscard]] float propBodyMass(int num);
 
 // (xhairmiss: the flat throw's aim, QC VR_FlatThrow_Aim through the builtin weaponmasscentre) Where the body Box3D makes
 // for alias model `model` thrown as a weapon has its centre of mass: its hull's centroid (the hull of its drawn corners as

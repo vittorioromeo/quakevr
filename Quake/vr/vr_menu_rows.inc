@@ -908,6 +908,16 @@ QVR_TOGGLE_BYNAME(vr_geomod_doors,
                   "A rocket or grenade going off by an unlocked door blows it off its hinges, and a door whose frame you "
                   "carve away falls out. Doors that need a key, and secret doors, stay (in Extreme they come off too). What "
                   "the door opens still opens.")
+QVR_SLIDER_BYNAME(vr_geomod_door_weight,
+                  "Door Debris Weight",
+                  0.25f,
+                  4.f,
+                  0.05f,
+                  "%.2fx",
+                  ext(0.05f, 20.f),
+                  "How heavy a broken door's pieces are. At 1.00x a wooden piece the size of a small crate "
+                  "weighs what the crate does, smaller pieces less, metal and stone doors more. You grab, drag, "
+                  "push and throw the pieces as you do crates; the pieces already lying about change at once.")
 QVR_TOGGLE_BYNAME(vr_geomod_protect,
                   "Protect Progression",
                   "Walls near key doors, secret doors, lifts and their shafts, trains, buttons and the episode gates "

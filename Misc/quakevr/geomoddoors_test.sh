@@ -19,14 +19,44 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomoddoors_test
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
-vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;\
-$T rocketbitcheck;$T rebreak;vr_waitprint 1200 geomoddoors: debris gone;$T fade;$T sound;wait10;$T soundoff;wait10;\
+vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
+$T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
++grabright;vr_mock_button main grip 1;wait5;$T hold;wait20;$T holding;$T holdbreak;wait10;\
+$T rebreak;$T holdlight;wait20;$T holding;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;\
+tune_reset vr_geomod_door_bits_light;$T props 1;$T sound;wait10;$T soundoff;wait10;\
 $T soundcheck;$T frame;save geomoddoors_t;wait5;map e1m1;wait15;load geomoddoors_t;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
-for p in before key blast rest bitsound block rocketbit rocketbitcheck rebreak fade sound soundoff soundcheck frame loaded; do
+for p in before key blast rest bitsound block rocketbit rocketbitcheck hold holdbreak rebreak holdlight fade sound soundoff soundcheck frame loaded; do
 	expect_verdict "$log" "geomoddoors_$p" "vr_geomoddoors_test $p"
 done
+# expect_all <output> <tag> <count> <what>: a phase run <count> times, each verdict without a failure.
+expect_all() {
+	local n bad
+	n=$(grep -acE "^$2: [0-9]+ passed, [0-9]+ failed" <<<"$1"); bad=$(grep -aE "^$2: [0-9]+ passed, [0-9]+ failed" <<<"$1" | grep -vc ", 0 failed")
+	check $([ "$n" = "$3" ] && [ "$bad" = "0" ] && echo 1 || echo 0) "$4 ($n of $3 verdicts, $bad with failures)"
+}
+# doorgrab: the pieces are props by size and material (props: at 1.00x, 2.00x live, 1.00x again, and after the breaks),
+# a hand holds one (hold, holding), it breaks in the hand (holdbreak), a light one never fades in the hand (holdlight,
+# holding, fade with vr_geomod_door_bits_light 0), held through the save (loaded).
+expect_all "$log" geomoddoors_props 4 "the pieces weigh by size, material and Door Debris Weight, live (props x4)"
+expect_all "$log" geomoddoors_holding 2 "a piece in the hand stays in it, never fading (holding x2)"
+# Flat: a solid piece pushed by walking into it (moved <least units> <in a carrying hand 0|1>), then the real keys: H
+# takes the piece under the crosshair (the game's own line: dragged by its surface with both hands, as a crate; it may
+# be the faced piece's neighbour), a held B throws it. Not checked: how far a drag pulls it (the dragged piece is not
+# the one the phase tracks).
+HD="vr_mock_key h down;wait3;vr_mock_key h up"
+log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Script "vr_geomod 1;map e1m1;wait15;god;notarget;developer 1;\
+vr_flat_grab_reach 1.25;vr_flat_grab_hold_down 0.18;vr_flat_grab_hold 0;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;\
+vr_waitprint 1200 geomoddoors: bodies at rest;$T face light 6;wait10;+forward;wait60;-forward;wait20;$T moved 4 0;\
+$T face light 4;wait10;$HD;wait20;+back;wait35;-back;wait10;\
+vr_mock_key b down;wait85;vr_mock_key b up;wait60;echo geomoddoors: flat done;toggleconsole;quit" \
+	-Filter "^geomoddoors|vr_waitprint|^flat (grab|throw)" -QuitOn "geomoddoors: flat done" -Timeout 300 2>&1 | tr -d '\r')
+echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint\|^flat (grab|throw): [a-z_ ]*vr_door_bit"
+expect_all "$log" geomoddoors_face 2 "flat: a solid piece faced (x2)"
+expect_all "$log" geomoddoors_moved 1 "flat: a piece pushed by walking into it"
+check $(grep -aq "^flat grab: drags vr_door_bit ([0-9]* kg) by its surface" <<<"$log" && echo 1 || echo 0) "flat: H drags a piece by its surface, as a crate"
+check $(grep -aq "^flat throw: vr_door_bit thrown" <<<"$log" && echo 1 || echo 0) "flat: a held B throws the piece"
 log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m2;wait15;god;notarget;$T keyreal;toggleconsole;quit" \
 	-Filter "^geomoddoors" -QuitOn "geomoddoors_keyreal: \d+ passed" -Timeout 120 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out"
@@ -34,11 +64,11 @@ expect_verdict "$log" "geomoddoors_keyreal" "vr_geomoddoors_test keyreal (e1m2)"
 # Arcane Dimensions (geomoddoors3): ad_sepulcher's double door *4/*5 (AD's func_door, the native game) as e1m1's.
 log=$(bash $KIT/run.sh $AGENT -Games '-game ad -game quakevr' -ExtraArgs '-nomapindex -noaddons' \
 	-Script "vr_geomod 1;map ad_sepulcher;wait15;god;notarget;vr_geomoddoors warm *4;vr_waitprint 900 geomoddoors: pieces' models ready;$T adbreak *4;vr_waitprint 1200 geomoddoors: bodies at rest;\
-$T rest;$T block;$T rebreak;vr_waitprint 1200 geomoddoors: debris gone;$T fade;$T count;save geomoddoors_ad;wait5;\
+$T rest;$T props 1;$T block;$T rebreak;tune vr_geomod_door_bits_light 0;vr_waitprint 1200 geomoddoors: debris gone;$T fade;tune_reset vr_geomod_door_bits_light;$T count;save geomoddoors_ad;wait5;\
 map ad_sepulcher;wait15;load geomoddoors_ad;wait30;$T loaded;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors_loaded: \d+ passed" -Timeout 400 2>&1 | tr -d '\r')
 echo "$log" | grep -a "^geomoddoors\|timed out\|vr_waitprint"
-for p in adbreak rest block rebreak fade count loaded; do
+for p in adbreak rest props block rebreak fade count loaded; do
 	expect_verdict "$log" "geomoddoors_$p" "AD ad_sepulcher: vr_geomoddoors_test $p"
 done
 verdict

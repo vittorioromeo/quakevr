@@ -8387,3 +8387,51 @@ or ended 9/1 (`shoved_then_killed_after`: a thrown chainsaw still idling). Neith
 
 `sndloops_test.sh <tree> saw`: 10 passed, 0 failed, four runs of four (before: three stalls and two 9/1 in five).
 The saw part now runs by default (`sndloops_test.sh <tree>` is `weapons saw`).
+
+## doorgrab: a broken door's pieces are props -- taken, dragged, pushed, thrown; weight by size, material and a setting (branch agent/doorgrab, 2026-12-13)
+
+His words: "The player should be able to grab/push/pull destroyed door debris like any other physics prop (e.g.
+crates), make each debris heavy like a crate but add a weight multiplier so I can tweak it. As debris get smaller,
+their weight should also be adjusted." NOT FINISHED: see "Open" below.
+
+- **One set-up, three kinds** (`vr_geomoddoors.cpp` spawnBit, by the piece's size = cube root of its cell's volume):
+  - *Solid* (size >= `vr_geomod_door_bit_small` 12, not the last break's): the game's `VR_DoorBit_Setup(self, 1)` ->
+    `VR_SolidProp_Setup`, the crate's and the explosive box's own set-up now shared (handtouch, `VR_Carry_Setup`,
+    MOVETYPE_TOSS, SOLID_BBOX, vr_rigid 2, carry_solid, carry_rigid 2) + `vr_impact = VR_SolidProp_Impact` (thrown
+    damage by weight, as a crate). So every rule that asks "a carry thing" (`VR_Grab_CanTake`, the flat grab's drag, the
+    two-hand carry, kicks, `box3d::propMass`) takes it with no class name added anywhere.
+  - *Light* (smaller, or the last break's; was fading debris nobody could touch): `VR_LightProp_Setup`, the crate
+    board's and the rocks' set-up now shared (SOLID_NOT_BUT_TOUCHABLE, FL_FORCEGRABBABLE | FL_EASYHANDTOUCH,
+    `VR_Carry_Setup`, vr_rigid 1) + `forcegrabbable_touch`: picked up, force grabbed, thrown, never in the player's way.
+    They stay; once more than `vr_geomod_door_bits_light` (48) lie about the oldest not in a hand fade.
+  - *Rubble* (size < `vr_geomod_door_bit_rubble` 5 units, about 13 cm): as before, level-only, fading after
+    `vr_geomod_door_bit_fade` (4 s).
+  - A piece in a hand never fades (taken mid-fade it is whole again); a blast breaks a held solid piece too (the game's
+    `VR_Carry_Forget` first: the hand lets go, the pieces fall from where it was held). `bitSolid` is `.carry_rigid 2`
+    (kept while held: a carried thing is SOLID_NOT), not the entity's box.
+- **Weight**: `geomoddoors::bitMass` = the piece's cell volume (the fracture's own, memoised by model name) in small
+  crates (32 units a side, 40 kg: props.txt's vr_crate1) x material x Door Debris Weight. Box3D reads it in
+  `massSetting` (the one Mass path: `propMass`, the hand's weight, kicks, throws all get it). Materials, wood's
+  multiple: wood 1, unknown (id's door02_1...) 1.25, dirt 1.75, metal 2, stone/brick/rock 2.5 (were 1/1.5/3/3/4.4 on a
+  500 kg/m^3 base, 6.7x a crate's 74.5 kg/m^3). A break's pieces weigh together exactly what the piece did (measured:
+  269.9 kg -> 4 pieces, 269.9 kg). e1m1's first door is metal: each 48x64x128 leaf is 12 crates' volume = 960 kg, its 6-8
+  first pieces 27-270 kg, the next break's a third of that; a wooden door's are half.
+- **Setting**: `vr_geomod_door_weight` ("Door Debris Weight", 1.00x, 0.25-4, typed 0.05-20; World page, under Doors
+  Can Be Blown Off; QVR_RULE: the host's). Live: it is in Box3D's shape inputs, so the lying pieces' bodies are made
+  again at once (test: every body's mass doubles at 2.00x and halves back). `vr_geomod_door_density` is gone (folded:
+  the base is the crate's density, the multiplier is the setting). The whole-leaf fallback body (`vr_door_body`) weighs
+  by the same density (`geomoddoors::density`), but is NOT set up for the hands.
+- **Test** (`Misc/quakevr/geomoddoors_test.sh`, new phases in vr_geomoddoors_test.cpp): props (x4: set-up, mass by
+  volume/material/setting within 2%, Box3D body mass, at 1x, 2x live, 1x, after the breaks), hold / holding / holdbreak
+  (VR mock, the game's VR_Carry_Start), holdlight + fade with `tune vr_geomod_door_bits_light 0` (all light pieces go
+  but the held one), loaded (saved with a piece in the hand), and a flat run with the real keys (push by walking, H, B).
+- **Open** (out of budget, 2026-12-13):
+  - VR: a heavy solid piece (270 kg) taken by `VR_Carry_Start` with the player beside it is let go within 20 frames
+    ("holding" fails: cause not found -- the carry's own lost rule for a thing the hand cannot move, or the test's
+    placement); the light piece stayed in the hand but the test's "follows the hand" failed because the phase did not
+    move the player to it. Neither was looked into. Nobody has taken a piece with a real or mock hand's touch yet.
+  - Flat: H dragged a 47 kg piece by its surface with both hands and a held B threw it (the game's own lines); pushed
+    13 units by walking into it. Not measured: how far backing away drags it; the throw landed 7 units away (by weight).
+  - Not done: the whole leaf for the hands, grapple and force-grab runs, a second player's grab and mp_test, splitscreen,
+    a piece jammed in a doorway or under a lift, the wood/metal/stone test scene (vrdestruct has a wooden and a metal
+    door; the map is yardmaps'), pictures, the yard-full cost run, the crate/prop suites after the shared set-up.
