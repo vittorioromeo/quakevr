@@ -2122,6 +2122,65 @@ int contents(const float* p, int c)
     return q.z < riseHeight(r, realtime) ? state.sources[hit->source].contents : c;
 }
 
+bool surfaceCrossing(const glm::dvec3& from, const glm::dvec3& delta, double& fraction)
+{
+    if (state.cells.empty() || delta.z == 0.0 || state.world != sv.worldmodel)
+    {
+        return false;
+    }
+    // Reject a shot clear of every flooded cell (including the neighbours contents() can reach).
+    const glm::dvec3 end = from + delta * fraction;
+    for (int i = 0; i < 3; ++i)
+    {
+        if (za::max(from[i], end[i]) < state.lo[i] - cell || za::min(from[i], end[i]) > state.hi[i] + cell)
+        {
+            return false;
+        }
+    }
+
+    bool       found = false;
+    const auto test  = [&](double level)
+    {
+        // On the plane is dry, as in contents(). A long trace can end in air or rock past the water.
+        if ((from.z >= level) == (from.z + delta.z >= level))
+        {
+            return;
+        }
+        const double t = (level - from.z) / delta.z;
+        if (t > fraction)
+        {
+            return;
+        }
+        const glm::dvec3 p = from + delta * t;
+        if (p.x < state.lo.x - cell || p.x > state.hi.x + cell || p.y < state.lo.y - cell || p.y > state.hi.y + cell)
+        {
+            return;
+        }
+        // Only a carved crossing: a flooded crater, or the lid opened over an existing pool. Validate
+        // both sides against the live world so neither a roof nor the wall beside it makes a splash.
+        const glm::dvec3 dz{0.0, 0.0, below};
+        if ((compiledAt(state.world, p - dz) == CONTENTS_SOLID || compiledAt(state.world, p + dz) == CONTENTS_SOLID) &&
+            worldtrace::isLiquid(worldtrace::contents(glm::vec3{p - dz})) &&
+            worldtrace::contents(glm::vec3{p + dz}) == CONTENTS_EMPTY)
+        {
+            fraction = t;
+            found    = true;
+        }
+    };
+
+    // Sources are shared by all craters at the same level. Rises are appended in time order and
+    // settle after the same interval. Never visit the accumulated cells, polygons or settled rises.
+    for (const Source& source : state.sources)
+    {
+        test(source.level);
+    }
+    for (za::SizeT i = state.rises.size(); i > 0 && !state.rises[i - 1].settled; --i)
+    {
+        test(riseHeight(state.rises[i - 1], realtime));
+    }
+    return found;
+}
+
 void settleNext()
 {
     state.settle = true;

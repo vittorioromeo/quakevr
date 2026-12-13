@@ -34,6 +34,7 @@
 #include "vr_pmove.hpp"
 #include "vr_held.hpp"
 #include "vr_hull.hpp"
+#include "vr_geomod_water.hpp"
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_move.hpp"
@@ -594,7 +595,7 @@ struct LiquidWalk
     glm::dvec3    from, delta;
     int           last{0}; // the contents of the leaf before (0: none yet)
     bool          found{false};
-    double        at{0.0}; // the crossing, as a fraction of the segment
+    double        at{1.0}; // the crossing, as a fraction of the segment
 };
 
 void walkLeaves(LiquidWalk& w, int num, double f1, double f2)
@@ -657,6 +658,10 @@ bool liquidEntry(const glm::vec3& from, const glm::vec3& to, glm::vec3& at)
     // this for every pellet of every shot (weapons.qc VR_WaterShotSplash).
     LiquidWalk w{&sv.worldmodel->hulls[0], glm::dvec3{from}, glm::dvec3{d}};
     walkLeaves(w, w.hull->firstclipnode, 0.0, 1.0);
+    if (geomodwater::surfaceCrossing(w.from, w.delta, w.at))
+    {
+        w.found = true;
+    }
     if (w.found)
     {
         at = from + d * static_cast<float>(w.at);
