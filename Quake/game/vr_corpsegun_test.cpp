@@ -841,6 +841,19 @@ void VR_AGCG_Frame ()
 		cg.retries++;
 		cg.frames = kHandOver - 1;
 	}
+	else if (atRest && !touching && !onGun && cg.retries < kRetries)
+	{
+		// (small1213b: a limb's aim reached and no limb there: it moved from under the aim while the hand came down
+		// (seed 1, case 3: the raised limb fell 2.3 units in the reach's last nine frames, nothing of the hand on it:
+		// no contact on the hand's bodies, its fist 3.4 units off). A player puts his hand on the limb where it is:
+		// the aim found anew and the reach again, as the loose gun's cases do. The verdict's rule is unchanged.)
+		Con_Printf ("corpsegrip: grip %d: no limb at the aim at frame %d (the hand's point %.1f u off the nearest): the limb moved, reaching again\n",
+		            step,
+		            cg.frames,
+		            qvr::box3d::ragdollGap (num, E (p)->handpos));
+		cg.retries++;
+		cg.frames = kHandOver - 1;
+	}
 	else if (atRest && PressFist (p, step, onGun, cg.gun, cg.frames))
 	{
 	}
@@ -913,6 +926,23 @@ void VR_AGCG_Frame ()
 				            h.z,
 				            h.x - cg.out.x,
 				            h.y - cg.out.y);
+				// (small1213b: the hand's point and the closed fist against the limb: a fist resting on a limb its
+				// point is beyond the reach of is a limb touched and not taken)
+				float fistGap = 1e30f, lowest = 1e30f;
+				if (PoseFist (p))
+					for (const glm::vec4& s : fistSpheres)
+					{
+						const float d = qvr::box3d::ragdollGap (num, glm::vec3 (s));
+						if (d >= 0.0f)
+							fistGap = fminf (fistGap, d - s.w);
+						lowest = fminf (lowest, s.z - s.w);
+					}
+				Con_Printf ("corpsegrip: grip %d: the hand's point %.1f u off the limb, its fist %.1f u (%d spheres, the lowest at z %.1f)\n",
+				            step,
+				            qvr::box3d::ragdollGap (num, h),
+				            fistGap,
+				            (int)fistSpheres.size (),
+				            lowest);
 			}
 		}
 	}

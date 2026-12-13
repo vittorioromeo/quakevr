@@ -2539,6 +2539,13 @@ bool ragdollReach(int num, const glm::vec3& at)
     return part >= 0 && distance <= za::max(vr_ragdoll_grab_reach.value, 0.f);
 }
 
+float ragdollGap(int num, const glm::vec3& at)
+{
+    const RagdollBodies* r        = ragdollOf(num);
+    float                distance = 0.f;
+    return r && nearestPart(*r, at, distance) >= 0 ? distance : -1.f;
+}
+
 bool ragdollWeaponHold(int num, int rides, int part, const glm::vec3& grip)
 {
     const RagdollBodies* r = ragdollOf(num);
