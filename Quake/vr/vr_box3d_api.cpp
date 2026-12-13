@@ -1030,6 +1030,16 @@ float propBodyMass(int num)
     return s.kind == Kind::Prop && !B3_IS_NULL(s.body) && b3Body_IsValid(s.body) ? b3Body_GetMass(s.body) : 0.f;
 }
 
+bool propAwake(int num)
+{
+    if (!world || num <= 0 || num >= static_cast<int>(world->slots.size()))
+    {
+        return false;
+    }
+    const Slot& s = world->slots[num];
+    return s.kind == Kind::Prop && !B3_IS_NULL(s.body) && b3Body_IsValid(s.body) && b3Body_IsAwake(s.body);
+}
+
 namespace
 {
 // weaponMassCentre's last model (and the world it was asked in: a new map's models may be others at the same addresses).

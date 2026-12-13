@@ -26,6 +26,7 @@
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
+#include "vr_box3d.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors_frac.hpp"
@@ -1626,6 +1627,36 @@ QVR_DEBUG_CMD void doors_f()
                s.fell,
                s.fired,
                s.bodies);
+    // doorgrab5: the pieces lying about, and those whose Box3D body is awake (settled, they sleep: what they cost)
+    int            bits = 0, awake = 0;
+    const edict_t* pl = progs::localPlayer();
+    progs::forEachEdict(svs.maxclients + 1,
+                        [&](edict_t* e)
+    {
+        if (e->free || strcmp(PR_GetString(e->v.classname), bitClass) != 0)
+        {
+            return;
+        }
+        bits++;
+        if (!box3d::propAwake(NUM_FOR_EDICT(e)))
+        {
+            return;
+        }
+        if (awake++ < 8)
+        {
+            Con_Printf("geomoddoors: piece %d awake: %s, %.1f kg, %.2f units/s, at %.0f %.0f %.0f, %.0f units from the player%s\n",
+                       NUM_FOR_EDICT(e),
+                       bitSolid(e) ? "solid" : "light",
+                       static_cast<double>(bitMass(e)),
+                       static_cast<double>(glm::length(geom::vec(e->v.velocity))),
+                       static_cast<double>(e->v.origin[0]),
+                       static_cast<double>(e->v.origin[1]),
+                       static_cast<double>(e->v.origin[2]),
+                       static_cast<double>(pl ? glm::distance(geom::vec(e->v.origin), geom::vec(pl->v.origin)) : 0.f),
+                       (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0 ? ", on the ground" : "");
+        }
+    });
+    Con_Printf("geomoddoors: %d pieces, %d pieces awake\n", bits, awake);
 }
 
 // vr_geomod_doors_cl <model>: this client's entities drawing brush model <model> ("*5") in the last message: where

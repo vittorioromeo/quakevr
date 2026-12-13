@@ -18,7 +18,7 @@
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomoddoors_test
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
+log=$(bash $KIT/run.sh $AGENT -Script "nomonsters 1;vr_geomod 1;map e1m1;wait15;god;notarget;$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T key;$T blast;\
 vr_waitprint 1200 geomoddoors: bodies at rest;$T rest;$T props 1;vr_geomod_door_weight 2;wait5;$T props 2;vr_geomod_door_weight 1;wait5;$T props 1;\
 $T bitsound metal;$T block;$T rocketbit;vr_waitprint 300 geomoddoors: blast at;$T rocketbitcheck;\
 vr_mock_hand_to_absolute 1;$T face heavy 4;wait10;$T reach main 4;wait2;+grabright;vr_mock_button main grip 1;wait12;$T took 1 the-heaviest-by-touch;$T hold;wait20;$T holding;\
@@ -59,7 +59,7 @@ touch() { # <what to face> <label>
 	printf '%s' "$T face $1 4;wait10;$T reach main 4;wait2;$GM;wait12;$T took 1 $2-1h;wait20;$T took 1 $2-1h-kept;$GMU;wait40;$T took 0 $2-1h-letgo;$PARK;wait20;"
 	printf '%s' "$T face $1 4;wait10;$T reach both 4;wait2;$GM;wait12;$T took 1 $2-2h-main;$GO;wait15;$T took 2 $2-2h;$GMU;$GOU;wait40;$T took 0 $2-2h-letgo;$PARK;wait20;"
 }
-log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
+log=$(bash $KIT/run.sh $AGENT -Script "nomonsters 1;vr_geomod 1;map e1m1;wait15;god;notarget;vr_mock_hand_to_absolute 1;vr_test_spawn 107;vr_test_spawn_dist 80;impulse 241;wait60;\
 $(touch crate crate)$T before;vr_geomoddoors warm *1;vr_waitprint 900 geomoddoors: pieces' models ready;$T blast;vr_waitprint 1200 geomoddoors: bodies at rest;\
 $(touch light middle)$(touch heavy biggest)$T rebreak;vr_waitprint 1200 geomoddoors: bodies at rest;$(touch bit small)$T through;wait5;vr_mock_stick off 0 1;wait300;vr_mock_stick off 0 0;wait5;$T through check;echo geomoddoors: touch done;toggleconsole;quit" \
 	-Filter "^geomoddoors|vr_waitprint" -QuitOn "geomoddoors: touch done" -Timeout 400 2>&1 | tr -d '\r')

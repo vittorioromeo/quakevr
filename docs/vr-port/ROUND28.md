@@ -10061,3 +10061,76 @@ Follows "doorgrab3" above (its "Not clean" list). Part A of the brief; part B NO
   door or lift; drag and drop sounds by material; the cost ABBA (48 light plus a dozen big pieces); a picture; the
   measure of how often a natural reach misses a light piece at `vr_carry_grab_bias` 0. `mp_geomoddoors_ad` was not
   run (it takes the same `geomoddoors_door`, without `a_at`: the host's viewpoint there is as before).
+
+## doorgrab5: what a broken door's pieces cost, measured; why they "woke"; the edge cases NOT done (branch agent/doorgrab, 2026-12-13)
+
+Follows "doorgrab4" above. The brief's step 1 (cost) and the coordinator's three questions on it; steps 2 to 8 NOT
+done (the end). Code changed: `box3d::propAwake`, and `vr_geomoddoors` (the list) now ends with the pieces lying about
+and those whose Box3D body is awake (up to 8 named: weight, speed, place, distance to the player);
+`geomoddoors_test.sh`'s VR runs have `nomonsters 1` (below). Scripts (the tree's scratch/, not committed): dg5_cost.sh
+(A/B launches), dg5_where.sh (light pieces on and off in one process), dg5_awake.sh (do they sleep), dg5_*rows.py.
+
+- **Scene**: e1m1, the player before the first double door (metal) looking at it, the mock headset (stereo), real-time
+  frames, ThinLTO, the kit's exclusive slot, pcprof.lock held. The door blown (`vr_geomoddoors_test blast`: 14 solid
+  pieces), four `rebreak` (21 to 26 solid pieces and the 48 light ones the branch keeps; origin/next fades its light
+  ones after 4 s), at rest, 6 s more, then the profile's report over 3 s. "Five doors' worth" = e1m1's other three
+  doors that come off blown too (6 leaves in all; they are not in view from the first door).
+- **A/B launches, ONE a side** (A = origin/next 8b8aa1a219, B = 5a913267cc; the exclusive slot took over 9 minutes
+  to come for the third launch, the queue was stopped): settled, A 22 pieces, B 21 solid + 48 light: server +0.13 ms,
+  models CPU +0.14, the whole frame 1.23 ms (A) against 3.49 (B). Read with the next point: the frame's 2.3 ms were
+  the mock frame's slow state (ROUND28 "burncost": two states held for minutes), and the server's +0.13 held a wake
+  episode (below). Rows' noise between launches about 0.05 ms (B's clean map read +0.05 server with nothing broken).
+- **The same in one process, twice** (`dg5_where.sh`, launches w2 and w3, B's exe alone: the 48 light pieces lying,
+  faded by `tune vr_geomod_door_bits_light 0`, still faded, broken again: with, without, without, with; ms a frame,
+  "with" less "without"):
+
+  | row | w2 with / without | w3 with / without | 48 light pieces cost |
+  |---|---|---|---|
+  | frame, CPU | 1.636, 1.658 / 1.376, 1.408 | 1.456, 1.538 / 1.254, 1.258 | +0.24 to +0.26 |
+  | frame, GPU | 1.070, 1.065 / 0.968, 0.965 | 1.050, 1.141 / 0.969, 0.992 | +0.10 to +0.12 |
+  | server | 0.116, 0.083 / 0.067, 0.069 | 0.073, 0.089 / 0.060, 0.059 | +0.013 to +0.016 asleep, +0.05 in a wake episode |
+  | box3d | 0.044, 0.012 / 0.011, 0.011 | 0.013, 0.026 / 0.010, 0.010 | +0.002 asleep, +0.03 awake |
+  | game code | 0.043, 0.042 / 0.033, 0.034 | 0.036, 0.037 / 0.029, 0.029 | +0.007 to +0.009 |
+  | render, CPU | 0.940, 1.004 / 0.783, 0.794 | 0.853, 0.883 / 0.679, 0.679 | +0.18 to +0.19 |
+  | models, CPU | 0.304, 0.278 / 0.195, 0.198 | 0.255, 0.238 / 0.142, 0.149 | +0.10 |
+  | map lights' shadows, light setup | | | +0.015 to +0.023 each |
+  | models, GPU | 0.163, 0.135 / 0.124, 0.125 | 0.150, 0.165 / 0.106, 0.124 | +0.03 to +0.04 |
+  | draw calls a frame | 692, 651 / 466, 467 | 654, 634 / 447, 457 | +192 to +205 (4.2 a piece) |
+
+  - *The 3.5 ms was the state, not the branch*: both launches of B sat in the fast state; without its light pieces
+    (26 solid ones lying) B's frame is 1.25 to 1.41 ms, A's with 22 pieces 1.21 to 1.23. The light pieces themselves
+    cost +0.24 ms CPU and +0.10 GPU a frame, the same in both launches.
+  - *Server*: asleep, 48 light pieces cost +0.013 to +0.016 ms (under the 0.05 asked). No game function thinks per
+    piece: the tick's profiler (`vr_svtickprof`, a fixed-frame run of the plain build, own ms a tick, with less
+    without) has no row of the pieces; what grows is per entity: the client's message +0.017, Quake's toss step for
+    48 more entities +0.012 (0.37 us each), `find` +0.013 and `findportalcone` +0.013 (more edicts to walk), the
+    frame's end +0.009, traces +0.007.
+  - *Draw*: +0.18 to +0.19 ms CPU, +192 to +205 draw calls for 48 pieces: each piece is its own brush model, drawn
+    once an eye and into the map lights' shadow maps. NOT under the 0.05 asked: that needs the settled pieces drawn as
+    one mesh (below).
+- **"Eleven more bodies awake", and pieces awake in some windows (w2: 48 awake, 96 contacts in one "with" window, 13
+  and none in the other): e1m1's monsters, not the pieces.** `dg5_awake.sh`: the heap at rest, then 20 windows of a
+  second each with `vr_geomoddoors`'s new list. With the map's monsters: every piece asleep, then 59 to 61 of 71
+  awake at once in 6 of the 20 seconds (pieces 150 to 430 units from the player, at 0 to 0.14 units/s: woken, not
+  moving), "437 vr_door_bit and 464 vr_door_bit touch, at 82 and 0 u/s" in between. With `nomonsters 1`: asleep from
+  the first second to the last, 6 bodies awake in all (the player's). The test's blast is the player's: the grunts
+  beyond the door are hurt by it and come for him whatever `notarget` says, through the heap, shoving the pieces
+  (a quarter of origin/next's weight now) and waking the pile they touch. So: nothing jitters for ever; a pile sleeps
+  within about a second of resting (the pieces' sleep threshold is the small props'). Not measured: the same on A.
+- **The "bodies at rest" flake (1 run in 5, doorgrab4)**: most likely the same grunts kicking a piece while the test
+  waits for every piece to be still (not caught in the act: no failing run was reproduced). `geomoddoors_test.sh`'s
+  two VR runs now start with `nomonsters 1` (no phase of them needs a monster).
+- **NOT done**:
+  - *The draw cost* (the coordinator's target: under 0.05 ms draw CPU over A; it is +0.19). What it takes: the
+    settled light pieces of one door merged into one mesh in world space on the client (one draw an eye and a shadow
+    map instead of 48), a piece leaving the mesh when it wakes or a hand takes it, the same on a remote client; or the
+    pieces' models sharing one vertex buffer so the brush pass batches them. Not started. Cheaper levers, his call
+    (they change the look): light pieces out of the map lights' shadow maps (about a third of the draws), a lower
+    `vr_geomod_door_bits_light` (48 now).
+  - *The other six A/B launches* (medians of four a side): the in-process runs answer the question they were for.
+  - *Steps 2 to 8 of the brief*: the give-way rule's abuse cases (a piece another player drags with H is still
+    passed by a player let by; on a pile the pass window lets him through the pieces beside the one under his feet;
+    a wedged piece is still pushed by unstickProps: all three read in the code, none changed, none tested), a piece
+    under a closing door or lift, the second seat, force grab and grapple, the sounds by material beyond `bitsound`,
+    the second hand's miss, the natural reach's miss rate, the picture. A draft of the test for them
+    (scratch/dg5_doorgrab_edges_test.sh) names phases that do not exist yet (letby, inmap, under, seat2).

@@ -112,6 +112,10 @@ bool damp(edict_t* ent, const glm::vec3& relativeTo, float keep, float keepSpin,
 // again when its mass's setting moves).
 [[nodiscard]] float propBodyMass(int num);
 
+// Whether the Box3D body of prop `num` is awake now (doorgrab5: a door's settled pieces must sleep; `vr_geomoddoors`
+// lists the ones that do not).
+[[nodiscard]] bool propAwake(int num);
+
 // (xhairmiss: the flat throw's aim, QC VR_FlatThrow_Aim through the builtin weaponmasscentre) Where the body Box3D makes
 // for alias model `model` thrown as a weapon has its centre of mass: its hull's centroid (the hull of its drawn corners as
 // a held weapon is drawn, held::modelVertices; a thrown weapon's body is that hull: vr_box3d_props.cpp addPropShapes), in
