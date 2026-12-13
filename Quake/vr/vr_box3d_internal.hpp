@@ -1814,9 +1814,10 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // The part a stuck blade's capsule is on whose way in is nearest `wound` (units) within `within` units; -1 if none
 // (a hand taking a blade holds the part it is in, as it meets the level).
 [[nodiscard]] int bladePartAt(const RagdollBodies& r, const glm::vec3& wound, float within);
-// Whether ragdoll `r`'s gun shape (catGun) meets its own part `part` (selfMeets): its torso, head, legs and upper arms,
-// never a hand or a forearm (the hands on it), with vr_knockdown_gun_collide on.
-[[nodiscard]] bool gunMeets(const RagdollBodies& r, int part);
+// Whether ragdoll `r`'s gun shape (catGun) on its part `gunPart` meets its own part `part` (selfMeets): its torso,
+// head, legs and upper arms, never a hand or a forearm (the hands on it), nor the upper arm of the arm that holds it
+// while that wrist is welded, with vr_knockdown_gun_collide on.
+[[nodiscard]] bool gunMeets(const RagdollBodies& r, int part, int gunPart);
 // Whether shape `shape` is one of ragdoll `r`'s gun shapes pressed into the level (gunbody easeGunMass: a contact
 // point 0.5 units deep, until it leaves the level): its own body's contacts on it yield then (selfTouches).
 [[nodiscard]] bool gunPressed(const RagdollBodies& r, b3ShapeId shape);
@@ -1824,6 +1825,9 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // but the hands and forearms) for a living one holding it, unless it has gun shapes (an armed humanoid's hidden gun).
 [[nodiscard]] bool looseMeets(const RagdollBodies& r, int part);
 [[nodiscard]] bool hasGuns(const RagdollBodies& r);
+// vr_ragdoll_list 1: each of ragdoll `r`'s gun shapes: the part it is on, its wrist's weld, and what presses on it
+// now (its own parts by name, anything else as "not its own": each one's push this step and how deep).
+void describeGuns(const RagdollBodies& r);
 // Its main weapon's gun shape's hand part (-1 none) and, a two-handed one (no left weapon; view::secondGrip's point, a
 // Grip hotspot or a front handle), where its second grip is by that shape now (world, metres): the stagger's off hand
 // letting go and regripping (ragactive Context::secondGrip). False: none.

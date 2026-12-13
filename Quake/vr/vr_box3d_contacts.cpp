@@ -128,7 +128,7 @@ constexpr float gunCore = 0.35f;
                gunB = (b3Shape_GetFilter(b).categoryBits & catGun) != 0;
     if (gunA || gunB)
     {
-        return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa) && shapeGap(a, b, gunCore) > selfApart;
+        return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) && shapeGap(a, b, gunCore) > selfApart;
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;

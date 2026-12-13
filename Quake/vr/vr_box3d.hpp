@@ -573,6 +573,9 @@ struct LimbShove
     bool      byArm{false};
     float     yaw{0.f}, pitch{0.f};
     float     weight{1.f}, strength{1.5f};
+    // (foeshove5) Its whole body with the push, in shares of its pelvis's height over its feet: `lunge` along the push
+    // (negative: drawn back, the wind-up's; positive: thrown in, the push's), `sink` down (it coils).
+    float lunge{0.f}, sink{0.f};
 };
 bool ragdollLimbShove(edict_t* ent, const LimbShove& s);
 // A two-hand throw's fall (after ragdollTopple): its arms bracing, its torso curling, the parts nearest `palms` (units,

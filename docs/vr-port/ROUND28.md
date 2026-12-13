@@ -11261,3 +11261,174 @@ mesh) NOT begun: where it would go is at the end.
     is lit now was not read), so "the same look" has to be shown by pixels; the remake's cost when a piece leaves;
     a remote client (it sees only that a piece stopped moving). No test needed the 48: the suites' breaks leave 12
     light pieces at most; doorgrab5's measuring scripts (scratch/dg5_*.sh, not committed) must set it.
+## foeshove6: a held enemy's shove shows; an armed grunt's elbow was pulled apart by its own gun (branch agent/foeshove2, 2026-12-13)
+
+brief_foeshove6.md: what foeshove3-5 left: a held grunt's wind-up and push "barely show", and its held elbow reads
+2.97 units apart. The shove's time (4.0 s held for a grunt, the tell 0.53 s, the push lands 0.65 s in), its push
+(16 units, slid 14.7) and the hold's rules are unchanged.
+
+**Measured first** (scratch/foeshove5_edit_tell.py applied as prepared; scratch/foeshove6_strip.py: one shove-off,
+`vr_knockdown_debug 3`'s `shovepose` line each frame; units and degrees over the wind-up and push):
+
+| | its body along the push | its torso's pitch | its pushing hand from its shoulder |
+|---|---|---|---|
+| armed grunt, before (`vr_foegrab_shove_body 0`) | -0.6 .. 1.1 | -9 .. -4 (5 degrees) | 2.5 .. 5.6 |
+| armed knight, before (reads well) | -1.9 .. 1.4 | -24 .. 27 (51 degrees) | -14.9 .. 10.2 |
+| armed grunt, as prepared (x1: 14 degrees, 0.25 of its height) | -4.1 .. 2.5 | -19 .. 9 | -0.1 .. 6.5 |
+| armed grunt, now | -9.4 .. 0.1 | -33 .. 16 (49 degrees) | 3.9 .. 7.6 |
+| enforcer, now | -8.0 .. 2.1 | -47 .. -6 | 4.7 .. 8.9 |
+| plain grunt (its own arms), now | -2.9 .. 1.1 | -54 .. 12 | -3.8 .. 17.5 |
+| ogre (its own arms), now | -6.4 .. 2.8 | -39 .. 29 | -22.1 .. 26.3 |
+| armed knight, now | -6.8 .. 1.1 | -39 .. 28 | -15.2 .. 14.4 |
+
+A grunt's hands do not move with its keys at all (its two guns: the left one in the player's grip, the right one's
+48 unit box against its chest: "wanted" 0.9, -6.5, 4.9 ahead of the shoulder, was 3.1, 5.8, 6.0): its tell has to be
+its body's, which is what the player holding it looks at.
+
+**What changed** (vr_foegrab.cpp shoveOffPose, box3d LimbShove::lunge and sink, ragactive Stagger::shoveOffset):
+- For every kind, keys or not, the shove moves the whole body, times the tunable `vr_foegrab_shove_body` (1; 0: as
+  before): its pelvis's pin drawn back 0.32 of its pelvis's height and let down 0.15, its torso pitched 18 degrees
+  away, quick at first and there by 0.45 of the wind-up; set until 0.7 of it; then thrown in (0.42 of its height, 20
+  degrees in) through the push. As prepared (drawn back by 0.7 of the wind-up, thrown in with the arms' push) the
+  body was 0.15 to 0.25 s behind what it was asked: 2.4 of 7.6 units back and 4 of 15 degrees 0.25 s in, and still
+  bent back as the push landed.
+- Shoving, it plants itself: its pin and its upright turn three times as firm with the shove's weight (ragactive
+  `shoveOffFirm`, staggerShoveFirm: drivePin, staggerKeepUpright). The pin eased for the hold was the lag.
+- The arm whose gun the hand holds does not push (Stagger::holdOn: a held loose piece counts as the forearm or hand
+  it is welded to; foeshove3's rule read the held part only, and the grip was on the grunt's gun, never its forearm):
+  pulling its hand in for the wind-up with the gun fast in the grip, it pulled its body towards the holder.
+- Now, an armed grunt held by its gun (the `shovepose` rows): 0.25 s in 3.2 units back and 9 degrees further back;
+  0.42 to 0.5 s in 9.4 units back and 24 degrees further back, crouched, its free gun up; coming in from 0.5 s; 0.72 s
+  in leaning 9 to 14 degrees towards the player it has pushed. Each of the six kinds above: "lands 0.65 s in", "the
+  player slid 14.7 units", recovered, no slip, no wind-up called off.
+
+**The strip** (review/foeshove/grunt_tell.jpg, 148 KB; scratch/foeshove6_strip.py, foeshove6_compose.py): an armed
+grunt, the same hold, `vr_foegrab_shove_body` 0 against 1: from the side and from the player's eye (the eye's place
+looking down 30 degrees at what the hand holds: the mock's own view looks level and shows only its helmet), each at
+0.1 s before the wind-up, 0.25 and 0.5 s into it, 0.62 (the push) and 0.72 (landed). Looked at: before, the five
+pictures of either row are the same picture. Now, from the eye: 0.25 s in it has leant away and its right gun tilts
+up, a small change; 0.5 s in it is reared back, its head thrown back, the gun pointing up: unmistakable; at the push
+it comes forward again; landed, it stands off, facing him. From the side: little at 0.25 s; at 0.5 s crouched and
+leaning back about 25 degrees; landed, leaning into the push. Said plainly: the clear picture comes 0.3 to 0.5 s into
+the 0.65 s, which leaves 0.15 to 0.35 s to answer it; the first 0.25 s show only to someone watching for it. Not
+tried on a headset. The other kinds (scratch/foeshove6_cmp_kinds.jpg, not committed) were run and their numbers read
+(above); their pictures looked at once at thumbnail size (below).
+
+**The held elbow, 2.97 units apart: the cause, and fixed.** Not the shove and not the hold's pull:
+- It is there before any wind-up (2.9 held still, 2.9 at the thrust), the same with `vr_foegrab_raggrab_hold`
+  halved, and with the hand on its chest instead (1.2 to 2.1): any stagger of an armed grunt, held or not. A plain
+  grunt and an enforcer: 0.1 to 0.2.
+- The hand was never on its forearm: the grip is on its rig's hidden gun piece (`weapon`, welded to its left forearm).
+- `vr_ragdoll_list 1` now lists each gun's joints and contacts (describeGuns) and each part's joint gap and force.
+  The grunt's left gun is a 49 unit box on its hand, weighing twice its weight while its own body pushes on it (7.8 kg
+  on a 2.4 kg forearm), its wrist welded (gunbody258). The weld carried about 1950 N m, the forearm's two ends 7400
+  to 7900 N against each other (wrist 1.1 to 2.4 units apart, elbow 2.9). With `vr_knockdown_gun_weld 0` the elbow is
+  0.14 to 0.16.
+- What the weld worked against did not show at first, because the box is remade in its drawn hand nearly every
+  frame (0.3 to 1.9 units off: the drawn hand is fitted over parts that are apart) and a new shape's contacts start
+  with no push to report. With the remaking held off for one run: "hand_l: pressed by upperarm_l: 36.7 N s this
+  step, 0.66 units deep". The gun's box was in the upper arm of the very arm that holds it. With the wrist welded
+  the gun turns with the forearm and only the elbow's bend decides whether it is in that upper arm: the contact had
+  nothing to push but the joints.
+- The fix (vr_box3d_gunbody.cpp gunMeets, contacts.cpp selfMeets): a gun's box does not meet the arm that holds it
+  while its wrist is welded (its torso, head, legs and other arm as before). Now: elbow 0.17 to 0.20 held by the gun,
+  0.04 to 0.06 held by the chest, 0.15 to 0.22 at the thrust.
+- Tried and taken out: the weld's point made soft (its wrist's own joint holding the point): no change, the torque
+  was the load.
+
+**Open, said plainly.**
+- A grunt's arms still show nothing of the push (its guns hold them); its body does the telling.
+- The other kinds lean further than the grunt with the same numbers (an enforcer's torso to -47 degrees): none fell
+  in the runs here; `vr_foegrab_shove_body` is the one number.
+- `review/foeshove/big_tmp.png` (554 KB, foeshove s0's) and `held_kinds.png` (1 MB) are over the pictures' limit: not
+  this part's; left.
+
+**After the first test run (681d72734c), two changes.**
+- raggrab_test `shove`, the mini boss: "lands False": by 0.32 of ITS height, its pin 2 body weights and three times
+  as firm, it drew itself 56 cm off the hand, slipped out of it ("slips past 30 cm for 0.30 s") and its shove was
+  called off ("let go of"). The draw-back is now 20 cm at most for every kind (ragactive `shoveOffBackMost`; a
+  grunt's is 19.5: its numbers above are the same after it). `shove`: 11 passed, 0 failed.
+- The other kinds' pictures, looked at (scratch/foeshove6_cmp_kinds.jpg): a plain grunt and an ogre lean away, coil
+  and push, clearly; the enforcer leans away and back in, its head out of the camera's frame; the armed knight, whose
+  keys already sweep its torso 29 degrees, went down nearly onto its heels in the wind-up ("lands ... leaning 42 of
+  25 degrees"). A kind whose keys turn its torso gets less of the body's motion (vr_foegrab.cpp `shoveBodyKeyed`:
+  0.6 less at 30 degrees or more of yaw at the push): the armed knight now 4.4 units back (6.8), leaning 34 of 25 as
+  it lands, recovered; it still goes low in its wind-up (its pelvis at least 71% of its height), not compared with
+  foeshove3's picture one by one.
+
+**Tests, each line as printed** (scratch/foeshove6_tests.sh). Known and not this part's: stagger_enforcer steady
+(6.9 units, origin/next's), agrunt 203 (79/2) and 264, origin/next's by "foeshove5 s1" above (not run on origin/next
+again here). Not run: ragimpact, the whole agrunt group, the targeted baseline, mp foehold, seat suites, tunables_test,
+settings_page, a headset.
+
+On 681d72734c (before the two changes above and the merge):
+```
+head 681d72734c, tracked changes 0
+raggrab: FAIL miniboss held still, at the defaults: shoves you off after 1.61 s held (the tell 0.65 s, its own arms: no armed kind), lands False, pushed 0 units, you slid 0.0, fell False, back in its animation True, no hand holds 
+raggrab: 82 passed, 1 failed
+-- raggrab done
+judo: 16 passed, 0 failed
+-- judo done
+  FAIL stagger_enforcer steady: its off hand let go as it staggered and landed back on the grip once steady (6.9 units off it, at most 4)
+stagger_test: 79 passed, 1 failed
+-- stagger done
+near you, the waist at the origin: armjitter_test: FAIL the tip's change of step a frame, most, over 0.90
+near you, the waist at the origin: armjitter_test: 1 passed, 6 failed
+armjitter: PASS near you, the waist at the origin fail the same bound (armjitter_test: 1 passed, 6 failed)
+armjitter: 4 passed, 0 failed
+-- armjitter done
+mp foeshove run 1: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 2: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 3: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 4: mp_foeshove: 12 passed, 0 failed (logs: 
+-- mpfoeshove done
+exit=quit-on (the log matched '^unarmedtell_test: [0-9]+ passed')
+unarmedtell_test: 54 passed, 0 failed
+meleetell: PASS a fist grunt's punches and shoves, the unarmed multipliers at 1 and scaled (unarmedtell_test: 54 passed, 0 failed)
+meleetell: 4 passed, 0 failed
+-- meleetell done
+agrunt_203 FAIL 79 2
+agrunt_21 PASS 7 0
+agrunt_74 PASS 1 0
+agrunt_258 PASS 4 0
+agrunt_264 FAIL 8 1
+-- agrunt done
+relcheck: passed (43s: release-check 32s/181 compiles; release-check-tests 11s/181 compiles; QVR_RELEASE, one game file a compile)
+-- relcheck done
+TESTSDONE
+```
+On the merged build (origin/next 02c9221e24):
+```
+head eeb60583cd, tracked changes 0
+raggrab: 83 passed, 0 failed
+-- raggrab done
+judo: 16 passed, 0 failed
+-- judo done
+  FAIL stagger_enforcer steady: its off hand let go as it staggered and landed back on the grip once steady (6.9 units off it, at most 4)
+stagger_test: 79 passed, 1 failed
+-- stagger done
+near you, the waist at the origin: armjitter_test: FAIL the tip's change of step a frame, most, over 0.90
+near you, the waist at the origin: armjitter_test: 1 passed, 6 failed
+armjitter: PASS near you, the waist at the origin fail the same bound (armjitter_test: 1 passed, 6 failed)
+armjitter: 4 passed, 0 failed
+-- armjitter done
+mp foeshove run 1: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 2: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 3: mp_foeshove: 12 passed, 0 failed (logs: 
+mp foeshove run 4: mp_foeshove: 12 passed, 0 failed (logs: 
+-- mpfoeshove done
+exit=quit-on (the log matched '^unarmedtell_test: [0-9]+ passed')
+unarmedtell_test: 46 passed, 0 failed
+meleetell: PASS a fist grunt's punches and shoves, the unarmed multipliers at 1 and scaled (unarmedtell_test: 46 passed, 0 failed)
+meleetell: 4 passed, 0 failed
+-- meleetell done
+agrunt_203 FAIL 79 2
+agrunt_21 PASS 7 0
+agrunt_74 PASS 1 0
+agrunt_258 PASS 4 0
+agrunt_264 FAIL 8 1
+-- agrunt done
+relcheck: passed (22s: release-check 15s/56 compiles; release-check-tests 7s/56 compiles; QVR_RELEASE, one game file a compile)
+-- relcheck done
+TESTSDONE
+```

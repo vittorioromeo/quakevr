@@ -1481,6 +1481,7 @@ struct ShoveOff
     bool      mirror{false};      // the keys move its right hand only (its off hand on its gun): its left as its right
     bool      landed{false};
     glm::vec3 at{0.f}; // where the holder was last (units)
+    float body{1.f};   // its share of the tell's body motion (shoveBodyKeyed: less the further its keys turn its torso)
 };
 constexpr int maxShoveOffs = MAX_SCOREBOARD;
 ShoveOff      shoveOffs[maxShoveOffs]; // seat-shared: the server's (the enemies shoving their holders off)
@@ -1518,6 +1519,25 @@ int           numShoveOffs = 0;        // seat-shared: the server's (shoveOffs)
 // towards the holder, z up) and its torso's pitch (degrees) at the wind-up's end, the push's and the hold's.
 constexpr glm::vec3 ownArmsWind{-0.3f, 0.f, -0.08f}, ownArmsPush{0.62f, 0.f, 0.12f}, ownArmsHold{0.2f, 0.f, 0.05f};
 constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
+// (foeshove5) The tell's body, for every kind, keys or not, times vr_foegrab_shove_body: at the wind-up's end, the
+// push's and the hold's: its torso's pitch added (degrees: it leans away, then in), its whole body along the push and
+// down (shares of its pelvis's height: drawn back and coiled, then thrown in; box3d LimbShove::lunge, sink). Drawn
+// back over the first shoveBodySet of the wind-up, set there (planted) until shoveBodyIn of it, then thrown in through
+// the push. An armed grunt's keys, its hands about its gun, hardly moved its body, and its pushing arm is behind it
+// from the side: held by its gun its wind-up and thrust did not show (review/foeshove/grunt_tell.jpg: before, now).
+// clang-format off
+constexpr float shoveBodyPitch[3]{-18.f, 20.f, 6.f};
+constexpr float shoveBodyLunge[3]{-0.32f, 0.42f, 0.15f};
+constexpr float shoveBodySink[3] {0.15f, 0.f, 0.f};
+// clang-format on
+constexpr float shoveBodyPitchMost = 32.f;
+constexpr float shoveBodySet       = 0.45f;
+constexpr float shoveBodyIn        = 0.7f;
+// (A kind whose keys turn its torso shoveBodyKeyedYaw degrees or more at the push gets shoveBodyKeyed less of it: an
+// armed knight's keys sweep its torso 29 degrees and read by themselves; with all of the body's motion on top it
+// went down on its heels in the wind-up, leaning 42 of its 25 degrees as the push landed.)
+constexpr float shoveBodyKeyed    = 0.6f;
+constexpr float shoveBodyKeyedYaw = 30.f;
 
 // Its hands and torso `s` seconds into its shove (box3d's LimbShove but for `at`).
 [[nodiscard]] box3d::LimbShove shoveOffPose(const ShoveOff& o, float s)
@@ -1529,28 +1549,40 @@ constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
     const float end = o.t[3] > 1e-3f ? za::clamp((s - back) / o.t[3], 0.f, 1.f) : (s >= back ? 1.f : 0.f);
     out.weight      = in * in * (3.f - 2.f * in) * (1.f - end * end * (3.f - 2.f * end));
     out.strength    = s >= o.t[0] ? 2.f : 1.2f;
+    const auto ease = [](float x)
+    {
+        const float u = za::clamp(x, 0.f, 1.f);
+        return u * u * (3.f - 2.f * u);
+    };
+    const float u0 = o.t[0] > 1e-3f ? ease(s / o.t[0]) : 1.f;
+    const float u1 = o.t[1] > 1e-3f ? ease((s - o.t[0]) / o.t[1]) : (s >= o.t[0] ? 1.f : 0.f);
+    const float u2 = o.t[2] > 1e-3f ? ease((s - o.t[0] - o.t[1]) / o.t[2]) : (s >= o.t[0] + o.t[1] ? 1.f : 0.f);
+    // (foeshove5: the tell's body. Drawn back quick at first, settling: what shows early leaves the time to answer
+    // it. Thrown in from shoveBodyIn of the wind-up on, through the push: a body is some 0.15 s behind what it is
+    // asked (measured), and begun with the arms' push it was still bent back as the push landed.)
+    const float xb   = o.t[0] > 1e-3f ? za::clamp(s / (shoveBodySet * o.t[0]), 0.f, 1.f) : 1.f;
+    const float ub   = xb * (2.f - xb);
+    const float from = shoveBodyIn * o.t[0], len = o.t[0] - from + o.t[1];
+    const float ui   = len > 1e-3f ? ease((s - from) / len) : (s >= o.t[0] ? 1.f : 0.f);
+    const float body = za::clamp(vr_foegrab_shove_body.value, 0.f, 2.f) * o.body;
+    const auto path = [&](const float (&k)[3]) { return body * (k[0] * ub + (k[1] - k[0]) * ui + (k[2] - k[1]) * u2); };
+    out.lunge       = path(shoveBodyLunge);
+    out.sink        = path(shoveBodySink);
     if (o.kind >= 0)
     {
         const agpose::Key k = agpose::keyAt(o.kind, o.klass, agpose::Shove, shoveOffTimes(o), s);
         out.hand[0]         = k.v[agpose::RPos];
         out.hand[1]         = o.mirror ? k.v[agpose::RPos] * glm::vec3{1.f, -1.f, 1.f} : k.v[agpose::LPos];
         out.yaw             = k.v[agpose::Torso].x;
-        out.pitch           = k.v[agpose::Torso].y;
+        out.pitch = za::clamp(k.v[agpose::Torso].y + path(shoveBodyPitch), -shoveBodyPitchMost, shoveBodyPitchMost);
         return out;
     }
-    const auto ease = [](float x)
-    {
-        const float u = za::clamp(x, 0.f, 1.f);
-        return u * u * (3.f - 2.f * u);
-    };
-    const float     u0 = o.t[0] > 1e-3f ? ease(s / o.t[0]) : 1.f;
-    const float     u1 = o.t[1] > 1e-3f ? ease((s - o.t[0]) / o.t[1]) : (s >= o.t[0] ? 1.f : 0.f);
-    const float     u2 = o.t[2] > 1e-3f ? ease((s - o.t[0] - o.t[1]) / o.t[2]) : (s >= o.t[0] + o.t[1] ? 1.f : 0.f);
-    const glm::vec3 d  = ownArmsWind * u0 + (ownArmsPush - ownArmsWind) * u1 + (ownArmsHold - ownArmsPush) * u2;
-    out.byArm          = true;
-    out.hand[0]        = d;
-    out.hand[1]        = d;
+    const glm::vec3 d = ownArmsWind * u0 + (ownArmsPush - ownArmsWind) * u1 + (ownArmsHold - ownArmsPush) * u2;
+    out.byArm         = true;
+    out.hand[0]       = d;
+    out.hand[1]       = d;
     out.pitch = ownArmsPitch[0] * u0 + (ownArmsPitch[1] - ownArmsPitch[0]) * u1 + (ownArmsPitch[2] - ownArmsPitch[1]) * u2;
+    out.pitch = za::clamp(out.pitch + path(shoveBodyPitch), -shoveBodyPitchMost, shoveBodyPitchMost);
     return out;
 }
 
@@ -1651,6 +1683,7 @@ void shoveOffCheck(int c, edict_t* m)
             o.kind   = keys / 100;
             o.klass  = keys % 100;
             o.mirror = r && !l;
+            o.body   = 1.f - shoveBodyKeyed * za::clamp(za::abs(k.v[agpose::Torso].x) / shoveBodyKeyedYaw, 0.f, 1.f);
         }
     }
     shoveOffs[numShoveOffs++] = o;

@@ -754,6 +754,91 @@ bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at)
     return true;
 }
 
+void describeGuns(const RagdollBodies& r)
+{
+    const auto partOf = [&r](b3BodyId body)
+    {
+        for (int q = 0; q < r.count; q++)
+        {
+            if (B3_ID_EQUALS(r.body[static_cast<za::SizeT>(q)], body))
+            {
+                return q;
+            }
+        }
+        return -1;
+    };
+    const auto nameOf = [&r](int part) { return part >= 0 ? r.rig->bones[part].name : "not its own"; };
+    for (int side = 0; side < 2; side++)
+    {
+        const za::SizeT i = static_cast<za::SizeT>(side);
+        if (!gunOn(r, side) || B3_IS_NULL(r.gun[i]))
+        {
+            continue;
+        }
+        const int gun = r.gunPart[i];
+        Con_Printf("  gun %d on its %s: weighs %.2f of its weight, its wrist %s\n",
+                   side,
+                   nameOf(gun),
+                   r.gunShare[i],
+                   wristWelded(r, side) ? "welded" : "free");
+        // (Its gun's part, the hand welded to it or the forearm it is welded to: every joint on each (what holds it
+        // to what, how far apart, with what force and torque) and every contact that pushes it.)
+        const int other = r.gunWeldBone[i][0] >= 0 && r.gunWeldBone[i][0] != gun
+                              ? r.gunWeldBone[i][0]
+                              : r.rig->bones[gun].parent;
+        for (const int part : {gun, other})
+        {
+            if (part < 0 || part >= r.count || partCut(r, part))
+            {
+                continue;
+            }
+            const b3BodyId                          body = r.body[static_cast<za::SizeT>(part)];
+            za::Array<b3JointId, ragdoll::maxBones> joints{};
+            const int n = b3Body_GetJoints(body, joints.data(), static_cast<int>(joints.size()));
+            for (int k = 0; k < n; k++)
+            {
+                const b3JointId   j  = joints[static_cast<za::SizeT>(k)];
+                const b3BodyId    ja = b3Joint_GetBodyA(j), jb = b3Joint_GetBodyB(j);
+                const b3JointType type = b3Joint_GetType(j);
+                Con_Printf("    %s: %s to its %s: %.2f units apart, %.0f N, %.1f N m\n",
+                           nameOf(part),
+                           type == b3_weldJoint        ? "welded"
+                           : type == b3_sphericalJoint ? "a ball joint"
+                           : type == b3_revoluteJoint  ? "a hinge"
+                                                       : "another joint",
+                           nameOf(partOf(B3_ID_EQUALS(ja, body) ? jb : ja)),
+                           b3Joint_GetLinearSeparation(j) * world->m2u,
+                           glm::length(glmv(b3Joint_GetConstraintForce(j))),
+                           glm::length(glmv(b3Joint_GetConstraintTorque(j))));
+            }
+            za::Array<b3ContactData, 16> contacts{};
+            const int                    m = b3Body_GetContactData(body, contacts.data(), 16);
+            for (int k = 0; k < m; k++)
+            {
+                const b3ContactData& c  = contacts[static_cast<za::SizeT>(k)];
+                const b3BodyId       ba = b3Shape_GetBody(c.shapeIdA), bb = b3Shape_GetBody(c.shapeIdB);
+                float                push = 0.f, deep = 0.f;
+                for (int f = 0; f < c.manifoldCount; f++)
+                {
+                    for (int q = 0; q < c.manifolds[f].pointCount; q++)
+                    {
+                        push += c.manifolds[f].points[q].totalNormalImpulse;
+                        deep = za::max(deep, -c.manifolds[f].points[q].separation);
+                    }
+                }
+                if (push > 0.f)
+                {
+                    Con_Printf("    %s: pressed by %s: %.2f N s this step, %.2f units deep\n",
+                               nameOf(part),
+                               nameOf(partOf(B3_ID_EQUALS(ba, body) ? bb : ba)),
+                               push,
+                               deep * world->m2u);
+                }
+            }
+        }
+    }
+}
+
 bool gunPressed(const RagdollBodies& r, b3ShapeId shape)
 {
     for (za::SizeT i = 0; i < 2; i++)
@@ -766,9 +851,33 @@ bool gunPressed(const RagdollBodies& r, b3ShapeId shape)
     return false;
 }
 
-bool gunMeets(const RagdollBodies& r, int part)
+bool gunMeets(const RagdollBodies& r, int part, int gunPart)
 {
-    return vr_knockdown_gun_collide.value != 0.f && weaponMeetsPart(r, part);
+    if (vr_knockdown_gun_collide.value == 0.f || !weaponMeetsPart(r, part))
+    {
+        return false;
+    }
+    // (foeshove6) Not the arm that holds it while its wrist is welded: the gun turns with that forearm then, and only
+    // the elbow's bend decides whether its box is in the upper arm above it: nothing the contact can push but the
+    // joints themselves. An armed grunt's left gun (a 49 unit box on its hand, 0.7 units into its own left upper arm
+    // through a stagger, the box remade in its drawn hand every frame) pulled its elbow 2.9 units apart and its wrist
+    // 1.2 for as long as it staggered, held or not (vr_ragdoll_list 1: "pressed by upperarm_l").
+    for (int side = 0; side < 2; side++)
+    {
+        if (r.gunPart[static_cast<za::SizeT>(side)] != gunPart || !gunOn(r, side) || !wristWelded(r, side))
+        {
+            continue;
+        }
+        for (int b = r.rig->bones[gunPart].parent; b >= 0 && ragdoll::boneRegion(r.rig->bones[b]) == VR_REGION_ARM;
+             b     = r.rig->bones[b].parent)
+        {
+            if (b == part)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 bool looseMeets(const RagdollBodies& r, int part)

@@ -239,6 +239,7 @@ void ragdollList_f()
         }
         if (Cmd_Argc() > 1)
         {
+            describeGuns(r);
             for (int b = 0; b < r.count; b++)
             {
                 if (partCut(r, b))
@@ -249,7 +250,10 @@ void ragdollList_f()
                 const b3BodyId  body = r.body[static_cast<za::SizeT>(b)];
                 const glm::vec3 c    = world->toU(b3Body_GetWorldCenter(body));
                 const glm::vec3 v    = world->toU(b3Body_GetLinearVelocity(body));
-                Con_Printf("  %2d %-11s %5.2f kg at %7.1f %7.1f %7.1f, %5.1f u/s%s\n",
+                // (Its joint to its parent: how far its two ends are apart, and the force it holds with.)
+                const b3JointId j     = r.joints[static_cast<za::SizeT>(b)];
+                const bool      joint = b > 0 && B3_IS_NON_NULL(j) && b3Joint_IsValid(j);
+                Con_Printf("  %2d %-11s %5.2f kg at %7.1f %7.1f %7.1f, %5.1f u/s, joint %.2f apart (%.0f N)%s\n",
                            b,
                            r.rig->bones[b].name,
                            b3Body_GetMass(body),
@@ -257,6 +261,8 @@ void ragdollList_f()
                            c.y,
                            c.z,
                            glm::length(v),
+                           joint ? za::abs(b3Joint_GetLinearSeparation(j)) * world->m2u : 0.f,
+                           joint ? glm::length(glmv(b3Joint_GetConstraintForce(j))) : 0.f,
                            b3Body_IsAwake(body) ? "" : " (asleep)");
             }
         }
