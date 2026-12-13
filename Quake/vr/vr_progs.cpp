@@ -67,6 +67,7 @@
 #include "vr_slide.hpp"
 #include "vr_srvrandom.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_water.hpp" // (watercrash: its floods' mesh build, a world reader on the pool)
 #include "vr_permanent.hpp"
 #include "vr_savefx.hpp"
 #include "vr_flashlight.hpp"
@@ -770,7 +771,8 @@ void resetServerWorld()
 }
 
 // The pool's jobs that read the world model (its pointer captured at their post), finished: the hull's brushes and
-// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds, geomod's classification.
+// trees (the load's and those compiled in play), box3d's world mesh, the navmeshes' tile builds, geomod's
+// classification, the water's mesh made again for the carved world's floods.
 void joinWorldReaders()
 {
     qvr::brushlight::sync(); // (the brush light's bake on the pool: stopped)
@@ -778,6 +780,7 @@ void joinWorldReaders()
     qvr::box3d::finishLoads();
     qvr::nav::finishLoads();
     qvr::geomod::finishLoads();
+    qvr::water::finishLoads(); // (watercrash: its faces and leaves read on the pool as a level change freed them)
 }
 
 } // namespace

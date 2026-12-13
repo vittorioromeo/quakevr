@@ -5,15 +5,20 @@
 // vr_seat_maps_test <seats 1-4> [desk]: run right before `map e1m1` in a local coop game (maxplayers 4); seats 2-4 join
 // by mock pads (desk: seat 2 is the flat seat beside the headset, vr_coop_flatseat). Before each change every seat
 // bores a hole in a wall it sees (the drill's carve); then
-//   changelevel to another map; changelevel with the last crater still being made; map (the same one); restart, typed
-//   by the last seat; a save (the coop autosave's name: the one splitscreen keeps) and its load; disconnect, some
-//   frames in the menu, map; a demo played and stopped, map; the game folders mounted again (a campaign switch's way),
-//   map;
+//   changelevel to another map; changelevel with the last crater still being made; changelevel with the water's mesh
+//   being made on the pool (watercrash: its job held asleep past the change, so the map is freed under it unless the
+//   change waits for it); map (the same one); restart, typed by the last seat; a save (the coop autosave's name: the
+//   one splitscreen keeps) and its load; disconnect, some frames in the menu, map; a demo played and stopped, map; the
+//   game folders mounted again (a campaign switch's way), map;
 // and after it: every seat signed on in the map asked for, its player in a slot and alive, nothing carved
 // (a loaded game: as many boxes as it was saved with), no seat's client on another world than the server's in any
 // frame. Verdict "seat_maps_test: N passed, M failed", then it quits the game with the seats in and the world carved.
 // Misc/quakevr/seat_maps_test.sh runs it with every freed block unreadable (QVR_MEMGUARD): a read of the old world by
 // any reset is a crash there, not a matter of luck.
+//
+// vr_seat_maps_test <seats 1-4> [desk] water <n>: (watercrash) n level changes, nothing carved, each made as the
+// water's mesh was posted to the pool the frame before, its job asleep 0-28 ms first (4 ms more each time: the map
+// freed at every point of the build, or after it).
 
 #include "vr_api_fs.h"
 #include "q_types.h"
@@ -34,6 +39,7 @@
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace.hpp"
+#include "vr_water.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -54,11 +60,13 @@ constexpr int         giveUpFrames = 2880; // a stage's give-up (40 s of game ti
 constexpr int         settleFrames = 36;   // frames every seat plays a map before the next carve
 constexpr int         betweenMaps  = 36;   // frames in the menu, or of the demo, before the next map
 constexpr double      boreRadius   = 12.0;
+constexpr int         waterHoldMs  = 300; // the water's mesh's job asleep this long: past the level change
 
 enum class Way
 {
     Changelevel,
-    ChangelevelBusy, // the last crater under way
+    ChangelevelBusy,  // the last crater under way
+    ChangelevelWater, // the water's mesh being made on the pool (watercrash)
     MapSame,
     Restart,
     SaveLoad,
@@ -78,6 +86,7 @@ struct WayInfo
 constexpr WayInfo ways[] = {
     {"changelevel", "changelevel vrstart\n", "vrstart", nullptr},
     {"changelevel, a crater under way", "changelevel e1m1\n", "e1m1", nullptr},
+    {"changelevel, the water's mesh being made", "changelevel e1m1\n", "e1m1", nullptr},
     {"map", "map e1m1\n", "e1m1", nullptr},
     {"restart", "restart\n", "e1m1", nullptr},
     {"save and load", "save autosave/coop~seatmaps; load autosave/coop~seatmaps\n", "e1m1", nullptr},
@@ -98,19 +107,24 @@ enum class Stage
 struct MapsTest
 {
     testkit::Tally tally;
-    Stage          stage     = Stage::Off;
-    int            seats     = 2;
-    bool           desk      = false;
-    int            frames    = 0;
-    int            settled   = 0; // frames with every seat signed on
-    int            joined    = 1; // seats whose join was asked
-    int            way       = -1;
-    int            carver    = 0;
-    bool           boring    = false; // the carver's hole asked
-    int            boxes     = 0;     // the carve's boxes before the change
-    int            staleWays = 0;     // frames a seat's client had another world than the server's
-    int            staleSeat = -1;
-} mapsTest; // seat-shared: a test's own state
+    Stage          stage       = Stage::Off;
+    int            seats       = 2;
+    bool           desk        = false;
+    int            frames      = 0;
+    int            settled     = 0; // frames with every seat signed on
+    int            joined      = 1; // seats whose join was asked
+    int            way         = -1;
+    int            carver      = 0;
+    bool           boring      = false; // the carver's hole asked
+    int            boxes       = 0;     // the carve's boxes before the change
+    int            staleWays   = 0;     // frames a seat's client had another world than the server's
+    int            staleSeat   = -1;
+    int            waterLoads  = 0;     // `water <n>`: that many changes as the water's mesh is made, nothing else
+    int            waterDone   = 0;     // ... of them made
+    int            waterJoined = 0;     // water::floodBuildsJoined() before the change
+    int            waterMet    = 0;     // `water <n>`: builds still on the pool as their map went
+    bool           waterAsked  = false; // a build asked for (waterBuilding)
+} mapsTest;                             // seat-shared: a test's own state
 
 bool check(const bool ok, const char* what)
 {
@@ -221,6 +235,19 @@ void judge()
     }
     check(!ZA_STRCMP(sv.name, w.map) && live == t.seats,
           va("%d seats, %s: %d of them play %s (in %s)", t.seats, w.name, live, w.map, sv.name));
+    if (static_cast<Way>(t.way) == Way::ChangelevelWater)
+    {
+        const int joined = water::floodBuildsJoined() - t.waterJoined;
+        if (t.waterLoads > 0)
+        {
+            mapsTest.waterMet += joined;
+        }
+        else
+        {
+            check(joined == 1,
+                  va("%d seats, %s: its build waited for before its map went (%d waited for)", t.seats, w.name, joined));
+        }
+    }
     const int want = static_cast<Way>(t.way) == Way::SaveLoad ? t.boxes : 0;
     check(geomod::boxCount() == want,
           va("%d seats, %s: %d carved boxes of %d before (wanted %d)", t.seats, w.name, geomod::boxCount(), t.boxes, want));
@@ -240,7 +267,11 @@ void change()
     t.boxes          = geomod::boxCount();
     t.staleWays      = 0;
     t.staleSeat      = -1;
-    check(t.boxes > 0, va("%d seats, before %s: the world carved (%d boxes)", t.seats, w.name, t.boxes));
+    t.waterJoined    = water::floodBuildsJoined();
+    if (t.waterLoads == 0)
+    {
+        check(t.boxes > 0, va("%d seats, before %s: the world carved (%d boxes)", t.seats, w.name, t.boxes));
+    }
     Con_Printf("%s: %s\n", testName, w.name);
     if (static_cast<Way>(t.way) == Way::Restart)
     {
@@ -294,9 +325,58 @@ void playStage()
     go(Stage::Carve);
 }
 
+// Whether the build of the water's mesh this asked for (its job asleep `holdMs` first) was posted by the last scene (a
+// crater's own build is let finish first), and with `busy` is still on the pool (else asked again).
+[[nodiscard]] bool waterBuilding(const int holdMs, const bool busy)
+{
+    MapsTest& t = mapsTest;
+    if (t.waterAsked && !water::floodBuildAsked())
+    {
+        t.waterAsked = false;
+        if (!busy || water::floodBuildBusy())
+        {
+            return true;
+        }
+    }
+    if (!t.waterAsked)
+    {
+        water::testForceFloodBuild(holdMs);
+        t.waterAsked = true;
+    }
+    return false;
+}
+
+// `water <n>`: the next change as the water's mesh is made, or the verdict after the last.
+void waterStage()
+{
+    MapsTest& t = mapsTest;
+    if (t.waterDone >= t.waterLoads)
+    {
+        check(true,
+              va("%d seats: %d level changes as the water's mesh was made (%d of its builds still on the pool then)",
+                 t.seats,
+                 t.waterDone,
+                 t.waterMet));
+        finish();
+        return;
+    }
+    if (!waterBuilding(4 * (t.waterDone % 8), false))
+    {
+        return;
+    }
+    t.waterDone++;
+    t.way = static_cast<int>(Way::ChangelevelWater) - 1;
+    change();
+}
+
 void carveStage()
 {
     MapsTest& t = mapsTest;
+    if (t.waterLoads > 0)
+    {
+        waterStage();
+        return;
+    }
     if (!t.boring)
     {
         if (t.carver >= t.seats)
@@ -305,6 +385,10 @@ void carveStage()
             {
                 check(geomod::boxCount() > 0, va("%d seats, before quit: the world carved", t.seats));
                 finish();
+                return;
+            }
+            if (static_cast<Way>(t.way + 1) == Way::ChangelevelWater && !waterBuilding(waterHoldMs, true))
+            {
                 return;
             }
             change();
@@ -374,6 +458,10 @@ void mapsTest_f()
     mapsTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 1, maxSeats);
     mapsTest.desk  = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "desk");
     mapsTest.seats = mapsTest.desk ? 2 : mapsTest.seats;
+    if (Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(Cmd_Argc() - 2), "water"))
+    {
+        mapsTest.waterLoads = za::clamp(Q_atoi(Cmd_Argv(Cmd_Argc() - 1)), 1, 1000);
+    }
     go(Stage::Play);
     Con_Printf("%s: %d seats%s started (it runs once the map is up)\n",
                testName,
