@@ -11034,3 +11034,72 @@ relcheck: passed (22s: release-check 15s/56 compiles; release-check-tests 7s/56 
 -- relcheck done
 TESTSDONE
 ```
+
+## foerigs: the fiend held by a limb; the skull wizard and the dog designed (branch agent/foerigs, 2026-12-13)
+
+brief_foerigs.md. His words (brief_foelimbs s2): "Try it", also on by default: dog (light), ogre, "demon (very heavy,
+breaks free fast)"; the skull wizard light, a robe without legs. One enemy at a time, each shippable alone: the fiend
+is done; the skull wizard and the dog are NOT done, their designs are at the end of this section.
+
+**The fiend (done).** A hand that takes a fiend standing on the ground by an arm, a leg, its chest or its head now
+holds it there as an active ragdoll (Monster Groups > Fiends > Limb Grab on: groups.txt `demon`: raggrab 1, weight 3,
+balance 0.95, recover 3, break free 0.3), as a grunt or an ogre. Before, its group's Limb Grab was off and it was not
+an active class: the hand had the old standing hold.
+
+- **A grab-only class** (`ActiveClass::grabOnly`, vr_box3d_internal.hpp; the table in vr_box3d_ragdoll.cpp). Listing a
+  class in `activeClasses` turned on its active death, its active get-up, a shove's stagger and the reactions of a
+  downed one, game-wide. A grab-only class is driven alive only in the stagger a limb grab begins:
+  `activeClassOf` never gives one (every site that asked it is as before: `activeDeath`, the death's crawl, a cut
+  limb's death, the downed one's ledge and step reactions, `activeKind` of the tools); `limbClassOf` gives it;
+  `activeLiving` (vr_box3d_knockdown.cpp) says yes for one only as a hand takes it (`ragdollLimbTaking`, set by
+  vr_foegrab.cpp `limbGrab` round the QC's VR_FoeGrab_RagGrab) and on the ragdoll whose stagger that grab began
+  (`RagdollBodies::limbAlive`: its balance, a pull's restagger, its fall's bracing arms). `ragdollCanLimbGrab` is the
+  grab's own test (ragdollCanStagger's kinds and the grab-only ones). Its get-up after it went over in the hand is the
+  blended one, as after any knockdown of its (`ragdollGetUp`); killed in the hand its corpse is limp, held on by that
+  hand, as before. A loaded game's stagger (the QC begins it again) is let begin for it (`ragdollStaggered`'s 3).
+- **Not in the air:** a fiend in its leap (not FL_ONGROUND) is not taken so: the standing hold, as before. Not
+  tested (no way found to script a leap under the mock's hand).
+- **The stagger's lean for a hunched body, checked: it was wrong, fixed.** The lean is its middle over its feet's
+  middle. A fiend at rest stands with its middle far ahead of its hind feet: held still it read "leaning 27 of 28
+  degrees" (measured, the first probe), one degree from going over, and "too steep" for a shove at 36. A class's
+  `hunch` (ActiveClass, degrees; ragactive `StaggerInfo::hunch`, `staggerBase`): its stance's own offset, along its
+  pelvis's facing, is taken out of the lean. The fiend's 27: held still it now reads 4 to 8 of 28. Upright kinds: 0,
+  their lean as it was.
+- **What it does while held, said plainly:** nothing of its own AI runs (it is a knocked-down monster's ragdoll that
+  keeps its feet: no leap, no claw, no bite, no damage to you through the hold). What it does is break free, fast,
+  and with a sign: **a thrash** (`ActiveClass::thrashes`, vr_foegrab.cpp `shoveOffPose`, `thrashYaw` 34 degrees,
+  `thrashTurns` 3). Healthy, 1.2 s after the take (the hold's time, 4 s, times its Break Free 0.3; an ogre 2.4, a
+  grunt 4) its wind-up begins: for 0.53 s its whole body is shaken from side to side (three half-turns, eased in)
+  while it is drawn back and coiled as foeshove6's tell; then both claws are thrown at you (its own arms' push; the
+  arm your hand holds does not push) and the push lands 0.65 s after the first motion: your hands lose it, you slide
+  back 0.5 m (14.7 units), no damage, your view never turns, and it catches itself and fights on. The existing
+  rules hold: let go or yank it hard during the wind-up and nothing lands; down, it never thrashes.
+- **Numbers against the ogre and the grunt** (the mock's hand; raggrab_test's lines):
+
+| | grunt (light) | ogre (heavy) | fiend |
+|---|---|---|---|
+| a hand's hold, of its weight | 1.20 | 0.46 | 0.40 (1422 N of 3556 N; 140 kg) |
+| breaks free after, healthy / half health / 20% / in pain / both | 4.0 / 5.7 / 7.7 / 8.0 / 15.4 s | 2.4 / 3.4 / 4.6 / 4.8 / 9.2 | 1.2 / 1.7 / 2.3 / 2.4 / 4.6 |
+| the firm pull (0.7 m in 0.4 s), healthy | over | led 7 units, stands | led 3.3 units, stands |
+| the same at 20% health | over | (not run) | over (resistance 0.52), up again by the blended get-up |
+| goes over leaning | 21 degrees | 28 | 28 (its hunch taken out) |
+| a held leg comes off the floor after | 25 cm | 65 | 75 (past the slip's 80 nearly: it slips first) |
+| start pose from the animation's, rms / most | (grabragdoll) | 1.13 | 0.54 / 1.78 units |
+| joints apart, held and led aside, most | | 0.15 | 0.20 units |
+| parts (Box3D bodies) while held | 14 | 13 | 16 |
+
+  Its weight is past the firm stance's 2.2, so its footing is 4.8 times stiffer than a grunt's (foeshove s0's rule):
+  it stands where it is.
+- **Cost per held enemy:** not timed (the PC ran other workers' builds and tests throughout). By count: a held
+  fiend is one ragdoll of 16 bodies and 15 joints, an ogre 13, a grunt 14, driven by the same stagger: nothing new
+  per frame but the hunch's two points; no entity, no network field (QVR_NET_VERSION untouched).
+- **The look** (`review/foerigs/fiend_strip.jpg`, 219 KB; scratch/foerigs_strip.py: held by its left upper arm, from
+  the side and from the player's eye looking down 40 degrees; rows: its thrash from the side, from the eye, the pull
+  and let-go). Looked at: held, it stays hunched on its hind legs, claws down. The thrash from the side: 0.2 s in its
+  body has turned and risen a little; 0.4 s in it is turned the other way with a claw lifted; at the push it rears,
+  both claws forward at the player's legs; landed, the player has slid back and it stands off. From the eye, looking
+  down on its back: the turn one way then the other shows as its shoulders swinging under you, clearer at 0.4 s than
+  at 0.2; the push shows its claws coming up. Said plainly: the eye pictures are so close over its back that they
+  show less than the side ones; the first 0.2 s show little, as the grunt's tell (foeshove6); the pull barely moves
+  it (the "pulled" picture is nearly the "held" one: that is its weight). Not seen in a headset.
+- **vr_ragdoll_list** prints a ragdoll's `drive:` (none, or the active mode): what the test reads.

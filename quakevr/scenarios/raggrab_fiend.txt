@@ -1,0 +1,9 @@
+# raggrab_fiend: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Grab a fiend by a limb: it is an active ragdoll held there, and thrashes free.
+title Fiends to grab by an arm, a leg or the chest (they fight back), with a grunt and an ogre to compare
+map vrtesthall
+god
+spawn "Fiend" 110 40
+spawn "Fiend" 200 -60
+spawn "Grunt" 150 110
+spawn "Ogre" 260 90
+hint Let a fiend come to you and grab its arm or its chest: it stays in your hand, on its hind legs, neither leaping nor clawing. It is very heavy: a pull barely moves it. After about a second it shakes its body from side to side, then throws both claws at you: your hands lose it and you slide back half a metre (no damage). Hurt it first (a few shots) and it is lighter and holds longer; nearly dead, a firm pull takes it over. Compare the grunt (light, 4 s) and the ogre (heavy, 2.4 s).
