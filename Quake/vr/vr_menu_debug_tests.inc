@@ -1218,6 +1218,12 @@ za::Vector<Item> pageDebugTests()
                   "wrist turned out of the torso at once, the hands between two animation frames): the hands and "
                   "blades of running enemies shake. Not kept: the next line or a restart puts the new ways back."),
         command("Running Enemies: Arms as Shipped", "vr_armjitter_old 0"),
+        command("Enemy Swings: Path as Before", "vr_swingpath_old 1")
+            .help("vr_swingpath_old 1: an enemy's sword or axe between two posed keys as it was (the keys' numbers "
+                  "mixed on the swing: a curved, wobbling path) for a comparison. Not kept: back to the straight way "
+                  "with the row below or a restart. ROUND28 swings."),
+        command("Enemy Swings: Path as Shipped", "vr_swingpath_old 0")
+            .help("vr_swingpath_old 0: between two posed keys the weapon turns the shortest way in one plane."),
         command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
             .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
                   "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "

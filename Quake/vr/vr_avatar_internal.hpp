@@ -517,6 +517,11 @@ void initGaitTest();
 // vr_legs_test (vr_avatar_legstest.cpp; legs): the walk and run cycle's planted feet, steps, knees and roll.
 void legsTestFrame(const Body& b, const hands::State& s);
 void initLegsTest();
+// The tests' mock head looking `pitch` degrees down as a real head goes (vr_legs_test's look-down walk,
+// vr_body_crouch_test's look at the pouch): the eyes swung about the neck's top (vr_body_eye_forward ahead of it,
+// vr_body_eye_up over it, the body's scale), not turned in place as vr_mock_look turns them (that is the neck's top
+// swung up and back about the eyes: the whole trunk moved). x: metres the eyes go up (0 or less), y: metres forward.
+[[nodiscard]] glm::vec2 lookAboutNeck(float pitch);
 // bodylean: vr_bodylean_test's frame (vr_avatar_leantest.cpp), from pose() on the local body; its command.
 void leanTestFrame(const Body& b, const hands::State& s);
 void initLeanTest();

@@ -3,6 +3,7 @@
 // humanoids' punches and shoves against the unarmed attacks' phase multipliers, which it sets while it runs.
 
 #include "vr_meleeaudit.hpp"
+#include "vr_agpose.hpp"
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -543,6 +544,17 @@ void init()
             agarms::setOldWays(Q_atoi(Cmd_Argv(1)));
         }
         Con_Printf("vr_armjitter_old %d\n", agarms::oldWays());
+    });
+    // vr_swingpath_old 0|1: a swing's weapon between its keys as it was (the keys' numbers mixed on the swing: the
+    // path left the plane of the two posed poses) for a before and after (ROUND28 "swings"). Not kept.
+    Cmd_AddCommand("vr_swingpath_old",
+                   []()
+    {
+        if (Cmd_Argc() >= 2)
+        {
+            agpose::setSwingOld(Q_atoi(Cmd_Argv(1)) != 0);
+        }
+        Con_Printf("vr_swingpath_old %d\n", agpose::swingOld() ? 1 : 0);
     });
 }
 

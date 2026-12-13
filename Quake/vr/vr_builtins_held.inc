@@ -264,6 +264,7 @@ static void weaponModelMuzzle(edict_t* e, float* r)
     }
 }
 
+bool agSwingDryTime(float& s); // (vr_builtins_agpose.inc: true in a swing's dry run, `s` its time into the act)
 // riggrip (vr_agoffgrip.hpp): the off hand's two-handed hotspot of the humanoid whose keys are being added, decided
 // by the first key added (QC VR_AGK_Keys begins with weapondrawnpose 28, which clears it): every key's grip offset is
 // then that hotspot's, and agposesend tells the clients which. agGripSubject (vr_builtins_agpose.inc): humanoid `g`
@@ -751,6 +752,10 @@ void PF_weapondrawnpose()
         {
             // (`hand` -1: the Rig Studio's strike timeline on `player`: x a play's speed, y its time, z 1 while it drives it)
             out = rigstudio::strikeQuery(NUM_FOR_EDICT(player));
+            if (out.z != 0.f)
+            {
+                (void)agSwingDryTime(out.y); // (a swing's dry run at a key's time: that time, not the playhead's)
+            }
         }
         else if (what == 19)
         {
@@ -1055,6 +1060,7 @@ void agpsLocalDir(const float* w, const Bindings& b) // (VR_AGP_WriteDir(VR_AGP_
 }
 
 bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretch, bool body); // (vr_builtins_agpose.inc)
+bool agSwingSend(edict_t* g, edict_t* p); // (vr_builtins_agpose.inc: a swing's weapon on its straight way; a dry run)
 
 // float(entity g, entity p, entity pL, float fl, float bytes, vector gx, vector gy, vector gz) agposesend: armed humanoid
 // `g`'s pose this server frame (QVR_SVC_ARMPOSE) to MSG_BROADCAST, the bytes QC VR_AGP_Pose's ~50 Write calls made, from
@@ -1065,6 +1071,11 @@ void PF_agposesend()
 {
     const Bindings& b   = bindings();
     G_FLOAT(OFS_RETURN) = 0.f;
+    if (agSwingSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1)))
+    {
+        G_FLOAT(OFS_RETURN) = 1.f; // (a dry run: QuakeC writes nothing either)
+        return;
+    }
     if (vr_agposesend.value == 0.f)
     {
         return;

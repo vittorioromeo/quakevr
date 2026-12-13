@@ -3629,6 +3629,17 @@ bool otherClimb(int player, float& weight)
     return true;
 }
 
+bool ownClimb(float& weight)
+{
+    // (outside poseOther the globals are your own body's motion, as ownGait's)
+    if (!posed.ent)
+    {
+        return false;
+    }
+    weight = climbing.weight;
+    return true;
+}
+
 bool otherShoulder(int player, int side, Shoulder& out)
 {
     if (player < 1 || player >= otherKeys || side < 0 || side > 1 || othersNow()[player].frame != host_framecount ||
