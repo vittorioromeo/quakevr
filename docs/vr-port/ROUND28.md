@@ -8450,3 +8450,5 @@ His in-between keys (his_poses_1213.cfg, 226 entries): the grunt (kind 0), class
 split), pose 16 (the swing after Diagonal): 4 (phases 3-6); the enforcer (kind 1), class Melee, pose 16: 3 (phases
 3-5). His overhead (pose 14) has only its three named keys. Which become unnecessary is not known until the blend
 changes; none was removed.
+
+Update, after merging origin/next 02c6eace86 (same day): agrunt 280 passes again (the targeted run: only the known 78 and 84 fail), which fits the settle-dependence above: s1's change did not break corpsegrip's logic, it moved where that corpse lies. The armjitter test's numbers after the merge: wrist 0.056-0.063 rms, tip 0.087-0.093; the old ways 0.124-0.127 and 0.138-0.142 (the bounds were set per point for it).
