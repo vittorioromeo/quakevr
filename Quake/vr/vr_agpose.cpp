@@ -2831,6 +2831,81 @@ bool hasOwnKey(int c)
     return archived(c) || shippedOf(c, k);
 }
 
+bool tuned(int c)
+{
+    c = editTarget(c);
+    if (!validCode(c))
+    {
+        return false;
+    }
+    agposeParse();
+    Key mine, row;
+    if (!archivedKey(c, mine))
+    {
+        return false;
+    }
+    if (!shippedRow(c, row))
+    {
+        return true;
+    }
+    for (int p = 0; p < NumParts; p++)
+    {
+        const glm::vec3 d = mine.v[p] - row.v[p];
+        if (glm::dot(d, d) > 1e-6f)
+        {
+            return true;
+        }
+    }
+    return false; // (his key has shipped since: the row is the same)
+}
+
+bool shippedOwn(int c)
+{
+    c = editTarget(c);
+    if (!validCode(c))
+    {
+        return false;
+    }
+    agposeParse();
+    Key k;
+    return shippedRow(c, k);
+}
+
+Key fitted(const Key& k, int c, int from, int to)
+{
+    Key r = k;
+    if (from >= 0 && from < numKinds && to >= 0 && to < numKinds && from != to)
+    {
+        fitKey(r, c, from, to);
+    }
+    return r;
+}
+
+Key mirrored(const Key& k)
+{
+    const auto place = [](const glm::vec3& v) { return glm::vec3{v.x, -v.y, v.z}; };  // (a place, a way)
+    const auto turn  = [](const glm::vec3& v) { return glm::vec3{-v.x, v.y, -v.z}; }; // (a rotation vector)
+    Key        r     = k;
+    r.v[RPos]        = place(k.v[LPos]);
+    r.v[LPos]        = place(k.v[RPos]);
+    r.v[RTurn]       = turn(k.v[LTurn]);
+    r.v[LTurn]       = turn(k.v[RTurn]);
+    r.v[ElbowR]      = place(k.v[ElbowL]);
+    r.v[ElbowL]      = place(k.v[ElbowR]);
+    r.v[Torso]       = glm::vec3{-k.v[Torso].x, k.v[Torso].y, -k.v[Torso].z}; // (yaw, pitch, roll)
+    return r;
+}
+
+glm::quat turnRotation(const glm::vec3& turn)
+{
+    return turnQuat(turn);
+}
+
+glm::vec3 turnOf(const glm::quat& rotation)
+{
+    return turnVec(rotation);
+}
+
 Key shippedValue(int c)
 {
     Key k;
