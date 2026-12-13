@@ -8937,6 +8937,89 @@ mp case covers; the fix is in the lists every side builds the same way); lava; t
 pictures only (`C:/OHWorkspace/qvr-kit/scratch/flood1213/geoflood_hall_before_after.png`, `geoflood_e1m1_slime_after.png`),
 no pixel test; no "before" picture for e1m1.
 
+## rigsolve: the off hand's key never ahead of the hand; a far-off grip offset named, with its Reset (branch agent/rigsolve, 2026-12-13)
+
+brief_rigposes2.md "rigsolve" (s3 of brief_rigposes.md). His words: enforcer, Sprayer, Run: "left hand out of reach",
+"no matter how hard I try the enforcer IK doesn't allow me to position it in the place that I want"; later "the
+off-hand offsets had very weird values, now it works" (119020: Left Grip Place 25.87 -1.55 -4, Turn -20.4 65 -30.8).
+
+- **How such values arise (reproduced, `vr_rigstudio_test_solve`).** A drag of the off hand's grip handle (Pose Keys,
+  "left hand: grip offset"; `posestudio::poseDrag`, PGripL) moved the key by the handle's move from where the hand was
+  DRAWN. A hand held back by its arm's reach (slid back along the gun, `agarms` `slid`) stays put, the handle snaps
+  back to it, and the key keeps the whole drag: three drags of 2 units against the reach took the key from 14 to 20
+  forward, the hand unmoved (slid 3.95 -> 9.95). Far enough and the hand lets go of the gun, its handle is gone, and
+  the Problems row says "out of reach" or "lets go (by design)": the trap he was in. The weapon's own drag never had
+  this (it moves the key from its target, not from where it was drawn). The other suspects were looked at and are not
+  it: Auto-Fix moves a grip back by its measured slide (towards reach, at most 6 rounds, put back when too big); Copy
+  Pose copies the two parts as they are; the fallbacks (`shippedOf`, `fitKey`) and old text (parts missing read as
+  zero) add nothing. Typed values in Pose Studio Data are his own.
+- **The fix.** A drag of the off hand begins with the key that puts its goal on the hand as drawn, and ends there
+  (`vr_posestudio.cpp` `gripAsDrawn`, `offTrack`, `offSettle`; `agarms::Placed::grip2Goal`, the grip frame asked before
+  the slide): what the reach held back is taken off the key and a line says so ("held N back by its arm's reach: its
+  grip offset kept where the hand is (Data: IK Stretch gives the arm more)"). A drag that would make the hand let go
+  keeps the last key it held with. The free off hand's place (Left Place) likewise, by its reach. Both studios (the VR
+  grab goes through the same code). Auto-Fix's own moves are unchanged (`deskBegin(..., asDrawn false)`). A hand in
+  reach: nothing changes (a drag of 2 back moves the key 2.00 back).
+- **Problems: the cause named.** New issue "off-hand offset far off" (`IssueFar`): the keys' grip offset as laid is
+  longer than `vr_rigqol_far_grip` (5.5 u) and the off hand is off its grip or out of reach. It replaces the left
+  hand's "hand out of reach" and the "lets go (by design)" row; always big. The row ends ": Reset" and has a **Reset**
+  button when the key's own offset is the far one (zeroes Left Grip Place and Turn, one undo step; `resetFarGrip`),
+  else "(its stance's key: Carry's or Aim's)". By the place alone: his keys hold with grip turns of 115 to 160
+  degrees, so a large turn proves nothing. Not Auto-Fix's (the hand has let go). The VR Problems page shows the same
+  text (`keyProblems`); it has no Reset.
+- **Use grip N.** A row whose off hand is slid back, off its grip or out of reach while another two-handed hotspot of
+  its weapon is within 0.9 of its arm (as it may stretch) from the shoulder gets **Use grip N**: Go, then the pick for
+  that humanoid and weapon (riggrip's `gripPick`, one undo step). `useGripFor`.
+- **Pose Studio Data.** A part far off is marked under its field, amber, with a **Reset** of that part alone: Left Grip
+  Place over 5.5 u, Left Grip Turn over 100 degrees (`vr_rigqol_far_turn`), Right / Left Place over 30 u
+  (`vr_rigqol_far_place`); `farPartAt`.
+- **VR Problems page: Scan This Humanoid** (the third button; Stop is the fifth, the scan's progress and the rows'
+  count sit in the pager's middle). POSE_PARITY.md updated.
+- **The suspects listed, not changed** (his keys; `poseodd.py`): the enforcer's shared Pickup (Grip Place 14.9), Laser
+  Cannon Aim (9.5), Launcher Carry (10.9) and Aim (8.9), grunt Sprayer Run (5.8); and, not in his list, the
+  enforcer's Launcher keys of pose 20 (three phases: 16.3, 25.9 with a turn of 125, 11.6; the Bayonet Thrust, going
+  by the scan's row names). Of these the scan lists as "far off"
+  only where the hand is also off its grip: Enforcer Shoulder Launcher Aim and its three Bayonet Thrust keys (8.9),
+  Death Knight Laser Cannon Shove wind-up (11.8 as laid). The others hold: the Data window marks them, nothing more.
+- **Scan All, his keys of today** (a copy of his ironwail.cfg's vr_agrunt_poses / _grips / _ik_stretch / _offgrips on
+  this build; 1208 keys measured): 236 keys with problems (big 89: stances 6, strikes 39, rare 44; small 91;
+  cosmetic 56), 76 let go. By cause (a key with two counts twice): reach 175, in the body 36, wrist 22, off its grip
+  26, off-hand offset far off 5. On his keys of 2026-12-12 (ironwail_after_vr.cfg, before his own fix): 243, far off
+  6, the enforcer's Sprayer Run among them ("off-hand offset far off 19.3 u"). Not comparable with s0's 205: the
+  shipped keys and the three one-handed classes changed since; the same scan was NOT run on origin/next, so no
+  before/after by group for this branch beyond the far-off rows (which were reach or let-go rows before).
+- **gocheck on his keys of today:** 236 rows, 232 same, 3 vanished, 1 changed. (1) Death Knight, Two Melee Weapons,
+  Diagonal wind-up: the scan says reach 0.6 u (cosmetic; the threshold is 0.5), the subject 0.00. NOT found why; not
+  looked into beyond that number (a guess, untested: which hand swings differs between the scan's humanoid and the
+  subject). (2) Death Knight Laser Cannon Shove: the scan's far-off row is none on the subject: new with this
+  branch, since a let go was never compared before; the hold has a slack (held a little further than taken), so the
+  verdict depends on the pose it came from. (3) AD Crossbow Knight Fists Run: 0.34 on the subject, over 0.5 in the
+  scan (the run's bob). Changed: Death Knight Sword Overhead (reach in both, a wrist too on the subject). Whether (3)
+  and the changed row are on origin/next too was not checked.
+- **agpose_split** (`vr_agrunt_pose_split_test`) failed 35/14 on next: confirmed, the test's premise. It asked that
+  Sword, Axe and Hammer have no key of their own; 6341bae26d shipped his Sword and Axe rows (grunt, enforcer, knight;
+  the death knight follows the grunt's). Now: a code with no key of its own reads the Melee key bit for bit (key,
+  times, blends); a code with a row is drawn as its row says (`get` gives the row's floats, the game's key is the row
+  with the guard off at Ready); the codes owning a key are exactly those with a row, counted from the shipped table
+  and the archive, not asked of `hasOwnKey`; the edits hold for a class with or without a shipped key (kept as it
+  reads archives nothing; Reset is the key it had; an old Melee Run key moves the classes with no Run key of their
+  own and no other). 49/0, 18 keys of a class's own.
+- **Tests.** `vr_rigstudio_test_solve` (new; Debug > Tests > Rig Studio: Off-Hand Offset Far Off Test; scene
+  `rigstudio_offhand_far`, which shows the far offset by a preview: nothing of his is archived) 7/0. rigstudio_autofix
+  17/0, rigstudio_qol 27/0, rigstudio_grip 8/0, rigstudio posekeys 14/0, offmodes 20/0, rigstudio_grid 13/0,
+  posestudio pages3 26/0 (one new check: the VR Scan This Humanoid button starts a scan of the subject's kind and Stop
+  stops it; a whole VR scan of one kind was not run), agpose_split 49/0.
+- **Open / his call.**
+  1. No limit was loosened and no "loosen for this pose" click was built: the studio now says the reach holds the hand
+     and keeps the key there; the IK Stretch (per humanoid and class) is the existing way to give the arm more.
+  2. The free off hand is taken back only by its reach, not by the body's push.
+  3. The far-off thresholds are tunables (Debug sliders), 5.5 u from his keys: every suspect he named is over it, his
+     tuned grips are under 5.
+  4. Use grip N is offered by distance alone (0.9 of the arm), not by a trial solve; tested on the shotgun grunt only.
+  5. No pictures were made (nothing in review/rigposes/ from this branch).
+  6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
+     hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
+
 ## skylight2: the lights room made ready, the dome code out; a hole's soft light tried (branch agent/skylight, 2026-12-13)
 
 - **s1. The sky dome's code is out of the branch** (`vr_brush_bake_sky_suns`, `_gain`, `makeDome`, the nodes, its
@@ -9280,6 +9363,72 @@ first-frame fix:
 - `agrunt   agrunt_231                   PASS       247    0    108 s  (lane 0)`
 Not run: melee_phase and melee_arc (no verdict from this task's runner), the parry suites on their own, the mp tests
 (mp_meleearcs, mp_held), relcheck, a real headset, the full agrunt suite (the targeted set only).
+## rigsolve2: a Problems row stays when Go opens it; the rows grouped by cause (branch agent/rigsolve, 2026-12-13)
+
+brief_rigsolve2.md. Step 1 (clear s1 for shipping) and step 2 (rows that vanish or change on Go) done but for the rows
+named below; step 3 is the grouping and the Fix button's score, no cause fixed; step 4 (Use grip N on three weapons, a
+whole VR Scan This Humanoid) was NOT done. All on a copy of his keys (`qvr-kit/scratch/his_poses_1213.cfg`, read only).
+
+- **Why a row was none on Go: four causes, each reproduced with `vr_rigstudio_qol scandump` then `gocheck`** (the
+  dump now prints the subject too where the verdicts differ: `rigqol gokey`, with `key+` / `key-` lines for the IK
+  stretch used, its most, the one asked for, the second grip's try, held, taken anew, the verdict's frames).
+  1. *Death Knight, Laser Cannon, Shove wind-up (new with s1).* The second grip is let go a little further than it is
+     taken (agarms' slack), so which pose the key was shown after decided whether the hand held. The studio's
+     humanoids now hold a key as a hand arriving with no grip would: a grip held by the slack alone
+     (`agarms::Placed::grip2Fresh` false) is let go once per hold (`agarms::secondLetGoSlack`, `dropSlackHolds`; never
+     under a drag), then stands as it settles. A drag of the off hand that ends in the slack band keeps the last key
+     that holds anew (`offTrack`). The game is unchanged.
+  2. *Death Knight, Two Melee Weapons, Diagonal wind-up (0.6 u in the scan, none on the subject) and Sword Overhead (a
+     wrist too on the subject).* The IK stretch was still on its way: the subject had been on a Dazzle Shield key, whose
+     extra stretch falls with the shield over a second (asked 1.354 against the key's own 1.05), and was judged with
+     arms longer than its own. No verdict begins while the stretch asked for or the arm's ease to it moves
+     (`judgeFeed`), and the subject is given the shield's rise and fall (96 frames, as a scan gives them:
+     `settleUntil`).
+  3. *Run rows (AD Crossbow Knight Fists Run and others, a different one each run).* A run's bob moves the hands, but
+     its reach is none for most of a bob: twelve quiet frames were "standing still, no problem" or not by where in the
+     bob the verdict began. "Standing still" now asks the hands themselves to stand (`judgeHandStill`); a moving pose
+     gets the worst of a whole bob, on both sides.
+  4. *A grip taken and let go by the bob (Knight, Chainsaw, Run).* The scan judged those frames, the subject began
+     again at each. Frames with the second grip under way are no part of a verdict, for both (`gripUnderWay`; a scan
+     stops skipping after 400 frames so it is never stuck).
+- **gocheck on his keys.** Before (this branch at bd28d8c4e5): 236 rows, 232 same, 3 vanished, 1 changed. After
+  (with origin/next 5950b077b0 merged): 241 rows, 238 same, 2 vanished, 1 changed, 0 never held. The five more rows
+  are Run keys now judged over a whole bob. Still different, NOT fixed:
+  - Enforcer, Chainsaw, Shove wind-up (in the body in the scan, none on the subject) and AD Crossbow Knight, Chainsaw,
+    Run (a wrist too in the scan): the second grip has two stable states here. Whether the off hand's try passes its
+    wrist limit depends on the arm's last solve (bend 98 held, 107 free, the limit between): held it stays held, free
+    it stays free. Not the slack; the game has it too. A fix belongs in agarms (the try solved from a neutral arm) and
+    changes drawn poses: not done.
+  - AD Crossbow Knight, Fists, Run: 0.67 u in the scan, 0.14 to 0.34 on the subject, both over a whole bob, no grip
+    involved, the elbows' poles differ (47.5 / 6.1 against 51.3 / 2.4 degrees). The pose itself differs between the
+    scan's humanoid and the subject; NOT found why.
+- **The rows by cause** (the scan's dump, `scratch/rigsolve2_causes.py`; counted per humanoid and class a key is drawn
+  on, so more than the rows): weapon hand kept out of the torso 70 (AD Crossbow Knight 67: its reach equals what the
+  torso's clearing took, 0.7 to 1.3 u, on nearly every key: small and cosmetic rows, hidden by default; the row calls it
+  "hand out of reach", which it is not: the arm is long enough); off hand past its arm at the IK stretch's most 72;
+  weapon hand past its arm at the stretch's most 50; reach with the stretch unused 26 (the AD kinds 4 and 5 only: not
+  looked into); weapon hand in the body 37, off hand 5; off hand slid back along the gun 37; wrist 24; only at a moment
+  of a moving pose 4. Rows listed: big 88 to 93, small 89, cosmetic 59, let go 61 to 79.
+- **What the Fix button does for the big rows** (`fixbig` as a preview, nothing kept): of 87 keys 69 fixed (most in
+  one round), 3 better, 8 need hand work (Knight Chainsaw Saw Thrust wind-up; Knight and Death Knight Two Melee Weapons
+  Pickup; Death Knight Sprayer Bayonet Thrust follow-through; Death Knight Spear Cast; AD Crossbow Knight Laser Cannon,
+  Spear and Axe Shove wind-up), 7 had nothing to fix on the subject (Enforcer Rifle Aim, Chainsaw Shove wind-up,
+  Shoulder Launcher Carry and Run, Laser Cannon Bayonet Thrust extension and follow-through; Death Knight Sprayer
+  Bayonet Thrust extension: far-off or two-state rows). The six big rows it has no Fix for are the far-off ones (Reset).
+- **Suggested next:** the row's text by the reach's cause ("kept out of the torso", "arm at its IK stretch's most:
+  raise it or Fix", "its shoulder's limit"), with the AD Crossbow Knight's torso clearing looked at (one cause, 67
+  measures); the second grip's try from a neutral arm; the AD kinds' reach with no stretch used; step 4.
+- **Tests** (after the merge): rigstudio solve 7/0, autofix 17/0, grip 8/0, grid 13/0, copy 24/0, classes 90/0,
+  posekeys 14/0, offmodes 20/0, offhand 5/0, strikekeys 22/0, dazzle 38/0, aim 4/0, align 58/0, typing 11/0, subjects
+  14/0; posestudio pages 30/0, pages2 33/0, pages3 26/0; agpose_split 49/0; handframe 37/0; adunshare 20/0;
+  meleetell_test.sh 4/0 (selftest 153/0, keys 7/0, the knight's swings 7/0, unarmedtell 46/0); menu paths 0 missing;
+  relcheck passed. rigstudio_qol 26/1 as first run (the live row asked for 48 frames after an edit; a verdict now waits
+  for the hands to stand: the test waits longer). Failing, whether on origin/next too is in the report: rigstudio
+  swing 2/2, stretch 4/2, strike 17/1 (the shove's length, as agrunt 84), agrunt 203 (79/2). Known: agarmor_5,
+  ragdoll_ragtest. No test named aghold exists (the holds are in the agrunt cases, handframe and adunshare).
+  **Not tested:** the VR Pose Studio by hand or a whole VR scan; the Quest; multiplayer; his own config beyond the pose
+  cvars; a drag ending in the slack band (no test drives one).
+
 ## burncost: what burning and unlit moss and cobwebs cost, measured; the untested cases tested (branch agent/burncost, 2026-12-13)
 
 The brief: numbers for burnfire's change (96ff86a234: moss and cobwebs burn with the grass's fire) on the PC's mock

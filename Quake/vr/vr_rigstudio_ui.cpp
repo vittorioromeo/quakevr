@@ -1778,6 +1778,38 @@ void poseDataWindow()
             {
                 changed = dazzleKeyUi(code, k);
             }
+            // (rigsolve: a part far off, more than any arm reaches or any grip is moved, marked under its field with
+            // a Reset of that part alone)
+            const auto farMark = [&](int p)
+            {
+                const float at  = farPartAt(p);
+                const float len = glm::length(k.v[p]);
+                if (at <= 0.f || len <= at)
+                {
+                    return;
+                }
+                ImGui::TextColored(ImVec4{1.f, 0.75f, 0.3f, 1.f},
+                                   "   %s is far off (%.1f %s; usual: under %.0f)",
+                                   parts[p],
+                                   static_cast<double>(len),
+                                   p == agpose::GripTurn ? "deg" : "u",
+                                   static_cast<double>(at));
+                ImGui::SameLine();
+                ImGui::PushID(p);
+                if (ImGui::SmallButton("Reset##far"))
+                {
+                    pushPoseUndo(code);
+                    k.v[p]  = glm::vec3{0.f};
+                    changed = true;
+                }
+                if (ImGui::IsItemHovered())
+                {
+                    ImGui::SetTooltip(
+                        "Zero this part alone (one undo step). A value this large usually came from dragging "
+                        "a hand against its arm's reach.");
+                }
+                ImGui::PopID();
+            };
             for (int p = 0; p < agpose::numOldParts && !dazzle; p++)
             {
                 changed |= ImGui::DragFloat3(parts[p],
@@ -1787,6 +1819,7 @@ void poseDataWindow()
                 {
                     pushPoseUndo(code);
                 }
+                farMark(p);
             }
             if (agpose::isGunCategory(st.pdClass) && !dazzle)
             {
@@ -1879,6 +1912,7 @@ void poseDataWindow()
                     {
                         pushPoseUndo(code);
                     }
+                    farMark(p);
                 }
                 helpMarker(
                     "The off hand's grip on the gun (its second grip, a cup) moved (units) and turned (a rotation "
