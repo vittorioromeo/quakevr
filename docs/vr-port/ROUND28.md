@@ -9685,7 +9685,7 @@ steps 4 and 5 not done except the scene.
   the headset; `vr_carry_grab_bias` is the knob.
 - **Scene**: `vr_scenario doorgrab` (the destruction yard, before the store's wooden double door, a rocket launcher).
   The map is drawn turned 180 degrees from make_vrdestruct_map.py's numbers (the door *3/*4 is at 392 272).
-- **Suites on the branch**: geomoddoors_test 36/0; vrdestruct 48/0; crate_grip 10/0; twohand_regrip 7/0;
+- **Suites on the branch**: geomoddoors_test 36/0 before the merge of next (05054d2ce6), 35/1 after it (the flat run faced the 9 kg piece, not an 18 kg one: H took it into the main hand instead of dragging it with both, and the held B printed no "flat throw"; whether B throws a piece carried in one hand was not looked into); vrdestruct 48/0; crate_grip 10/0; twohand_regrip 7/0;
   held_over_props PASS; seat_play 63/0; settings_page 23/0. **Not clean**:
   - doorloop 5/2: its five blast cases stop the sounds of 3 doors where the test expects the double door's 2 (now
     printed: "the break stopped the sounds of 3 entities"): by the numbers the yard's lights-room door (skylight-s1, on
