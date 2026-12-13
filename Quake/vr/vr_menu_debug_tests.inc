@@ -1204,6 +1204,24 @@ za::Vector<Item> pageDebugTests()
                   "humanoid: its act and swing kind, when it began, its blade's hand and tip, the gap to you. "
                   "Misc/quakevr/meleeaudit/swings.py makes the timing table from them."),
         command("Stop Logging Armed Swings", "vr_meleeaudit_log 0;vr_meleeaudit_shots 0"),
+        command("Scene: Armed Enemies Running at You", "vr_armjitter_old 0;vr_scenario armjitter_run")
+            .help("A sword grunt, a knight and an axe grunt run at you from far off (you take no damage): watch their "
+                  "hands and blades while they run (ROUND28 meleesmooth). Scene armjitter_kinds has a death knight, "
+                  "an enforcer, a grunt and AD's death guard."),
+        command("Running Enemies: Arms as Before", "vr_armjitter_old 31")
+            .help("vr_armjitter_old 31: the arms' old ways for a comparison (the elbow from its samples alone, the "
+                  "wrist turned out of the torso at once, the hands between two animation frames): the hands and "
+                  "blades of running enemies shake. Not kept: the next line or a restart puts the new ways back."),
+        command("Running Enemies: Arms as Shipped", "vr_armjitter_old 0"),
+        command("Running Enemies: Measure the Shake", "vr_agarms_lod 0;vr_armjitter_test 3.5")
+            .help("vr_armjitter_test 3.5 in that scene, every arm solved every frame: the change of step a frame of "
+                  "each right wrist and weapon tip in its enemy's own space while it runs, bounded. The console "
+                  "ends with armjitter_test: N passed, M failed. Set Arms' Level of Detail back on afterwards."),
+        command("Log Running Enemies' Arms", "vr_armjitter_log 1")
+            .help("vr_armjitter_log 1: each drawn frame an MJ| console line per armed humanoid: its chest, hand goal, "
+                  "weapon, wrist and elbow in its own space. Misc/quakevr/meleeaudit/armjitter.py makes the "
+                  "numbers and the plots from them."),
+        command("Stop Logging Running Enemies' Arms", "vr_armjitter_log 0"),
         row(opt::vr_embed_keepblade), // meleedisarm's A/B (Misc/quakevr/meleedisarm_test.py; ROUND28 "meleedisarm")
         command("Scene: Slash a Knight (Sword)", "developer 1;vr_debug_axestick 1;vr_scenario meleeaudit_slash_sword_knight")
             .help("meleedisarm's A/B: a passive knight ahead, the Knight's Sword in hand, the blade's hold logged (embedhold: lines). "

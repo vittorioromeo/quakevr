@@ -8943,3 +8943,195 @@ off-hand offsets had very weird values, now it works" (119020: Left Grip Place 2
   5. No pictures were made (nothing in review/rigposes/ from this branch).
   6. Suggested next: the Death Knight Diagonal row (compare the scan humanoid's and the subject's swing hand), and a
      hold verdict without the slack for the scan, so that far-off and let-go rows are the same on Go.
+
+## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
+
+His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
+as if the hand/arm movement was quantized ... grunts, knights". Part m1 of the brief; m2 (swings bending between keys)
+is not in this section.
+
+**How it was measured.** `vr_armjitter_log 1` writes an `MJ|` line per armed humanoid per drawn frame from where its
+arms are placed (relinkSkinnedEnd): the animation's chest anchor, the chest joint, the weapon's goal, the weapon as
+placed (grip, a point 30 units along it), the right wrist and elbow, the left wrist, all in the humanoid's own space,
+with its drawn origin and yaw, the two poses and the blend drawn, its pose message's time and what held the hand off
+its goal. `Misc/quakevr/meleeaudit/armjitter.py` turns the lines into each point's change of step a frame (the second
+difference, as units at 72 Hz) in its own space and in the world, split by what happened that frame (an animation
+frame began, a pose message arrived, neither), and draws the plots. Scenes `armjitter_run` (sword grunt, knight, axe
+grunt) and `armjitter_kinds` (death knight, enforcer, a grunt as the game arms it, AD's death guard), all running at
+the player from 780-900 units.
+
+**What it was: four causes, in the order of their size (72 fps, own space, before).**
+
+| cause | where | size before |
+|---|---|---|
+| The wrist's turn out of the torso (vr_agarms_arm_clear) taken and dropped at once: the upper arm's skin crosses into the torso between two frames while the arms swing | solveArm / solveArmTurnOut | the knight's hand and sword 0.7-1.1 units in one frame, several times a second; the kinds scene's worst hand 3 units, its tip 13 |
+| The elbow's place picked from 36 samples round its circle and their parabola: where a cost has a corner (the body, a joint limit) the pick moved up to 6 degrees from one frame to the next | solveArmOnce | 0.5-0.7 units of elbow; it fed the turn above and the wrist's limit, so the weapon too |
+| The hands rode the animation's chest vertex between the lerp's two poses, a straight line, while the body is drawn along r_lerpmodels 3's spline | placeArmPose | a change of speed ten times a second: 0.15 rms (grunt) to 0.41 rms, 0.77 most (knight) at each animation frame |
+| The pose message's hand places were coordinates: eighths of a unit | VR_AGP_WriteVec / parseArmPose | a step every frame: 0.085 rms on every armed humanoid, running or not |
+
+Not causes: the jump ease (it did not trigger while running), the pose messages' lerp, the dequantised vertices, the
+entity's yaw. Far off, the arms' level of detail (vr_agarms_lod) solves every third frame or so and carries the last
+solve by the chest between: steps of 0.3 units at 500+ units, under a pixel; left as it is (the runs below set it off
+so every frame is solved as it is near the player). In the world the hands, like the whole body, still change speed
+ten times a second with the monster's own steps (the origin moves in tenths of a second: 0.4-0.6 rms, 2.3 most): that
+is Quake's movement, the same for the body and the legs, and not touched here.
+
+**What changed.**
+- The elbow: after the best of the 36 samples, five steps of a golden-section search between its neighbours and the
+  parabola through the last three (`elbowRefine`). Five more cost evaluations a solve.
+- The turn out of the torso: its axis and place along the arm from every inner vertex within 0.5 units of the deepest,
+  weighed by how near (the deepest alone changed from frame to frame); and the turn changes at most 0.5 radians a
+  second (`clearRate`), in and out, kept per arm (Ent::clearTurn, clearAxis). The hand eases out of the torso over a
+  tenth of a second or two instead of jumping; the skin may be a few tenths of a unit in the torso meanwhile.
+- The anchor is read as the body is drawn (animsmooth::drawnPoints: the spline, the swing, the rebuild), so the hands
+  ride the drawn chest; with another r_lerpmodels it is the two poses' blend as before.
+- The pose message's two hand places are shorts of sixty-fourths of a unit (the same size as a coordinate), in both
+  writers (the game's VR_AGP_PoseQC and the engine's agposesend) and the reader. QVR_NET_VERSION 67: a client and a
+  host must both have it. A demo recorded before it shows armed humanoids' hands eight times too far from the chest.
+- Nothing is filtered: no hand lags its goal, the swings' timing and the weapon's place for hits are the solve's as
+  before (the drawn weapon is what hits).
+
+**Numbers** (own space, change of step a frame in units at 72 Hz, rms / 99 of 100 / most; "before" is
+`vr_armjitter_old 15`, which puts the first three causes back but not the message's eighths, so the true before was a
+little worse: the first run of this task, with them, had the sword grunt's wrist at 0.104 and the knight's at 0.32):
+
+| scene, frames a second | wrist before | wrist after | tip after |
+|---|---|---|---|
+| armjitter_run, 72 | 0.170 / 0.75 / 1.00 | 0.066 / 0.20 / 0.31 | 0.105 / 0.45 / 0.52 |
+| armjitter_kinds, 72 | 0.259 / 1.00 / 2.99 | 0.067 / 0.20 / 0.42 | 0.099 / 0.30 / 0.99 |
+| armjitter_run, 90 | 0.233 / 1.15 / 1.40 | 0.084 / 0.30 / 0.36 | 0.111 / 0.40 / 0.48 |
+| armjitter_run, 250 | 0.651 / 2.30 / 8.81 | 0.138 / 0.45 / 2.31 | (knight 0.236, grunts 0.08-0.17) |
+
+Per humanoid at 72: sword grunt wrist 0.080 -> 0.049 (most 0.34 -> 0.17), knight 0.253 -> 0.091 (most 1.00 -> 0.19),
+axe grunt 0.089 -> 0.052. At 250 frames a second a step reads 12 times larger in these units; the knight still takes
+steps of about 0.2 units there on some frames between two server ticks (before: 0.75): not found yet.
+Plots: `review/meleesmooth/armjitter_72.png` (before above, after below; each curve's step a frame under it).
+
+**Test.** `Misc/quakevr/armjitter_test.sh` (`vr_armjitter_test 3.5` in armjitter_run, vr_agarms_lod 0): the wrist's
+change of step a frame at most 0.10 rms and 0.40 for 99 of 100 frames, the tip's 0.13 and 0.60, neither over 0.9;
+then the same with
+`vr_armjitter_old 15`, which must fail. Debug > Tests has the scene, the before/after switch (a command, not kept),
+the measure and the log.
+
+**Not measured:** turning and stairs on their own, a remote client (the message change is covered by the mp tests
+only), flat against the headset mock (the arms' placing is the same code for both). No clip or frame strip: the plots
+and the numbers only.
+
+**Left.** The axe grunt's tip keeps 0.12 rms beside a wrist at 0.05: its weapon's turn, not its place (not found).
+The knight at 250 frames a second (above). `vr_armjitter_old` is a comparison's aid and can go once he has seen the
+difference.
+
+**agrunt 280 (corpsegrip) fails with this change: 3 passed, 1 failed** ("the grip on a limb beyond its dead hand's
+gun: nothing taken ... not on a limb"), the same every run (sv_random_seed 1). It passes with the old elbow alone
+(`vr_armjitter_old 1`) and with the old anchor alone (`4`), and fails with the old turn-out alone (`2`, `8`): the
+grunt dies in a pose a few tenths of a unit different, its ragdoll comes to rest elsewhere and the test's aim misses
+the limb (the test's own comment: "now and then the corpse settles off the aim before the grip"). Not looked into
+further: the test's aim wants to follow the limb where it lies, or the case judged as the settle-dependent one it is.
+
+**Cost.** Five more cost evaluations a solve on top of 36, one more solve on the frames a turn out is eased back.
+A B B A (vr_agarms_cost, 16 armed death knights standing, every arm solved every frame, 9600 solves a run; the PC
+was busy with other runs, so rough): the old ways 112.4 and 105.7 us a solve, as shipped 128.6 and 114.5: about 9 us or 8-10% more a solve.
+
+## meleesmooth m2 (swings that bend between keys): not done; what was read, and a design (2026-12-13)
+
+Nothing of m2 is in the code. Read, not measured:
+- A strike's keys are blended in the game: VR_AGK_Blend asks agpose::actBlend for the two keys either side of the
+  act's time and the share f, and VR_AGK_Add sums each key's parts times its weight (1 - f, f): places and turns alike,
+  part by part. The engine's pose (vr_builtins_agpose.inc, the `vr_agk_on` block) then adds the summed place to the
+  hand's target, turns the weapon's forward and up by the summed rotation vector, and adds the summed torso turn; all
+  of it on top of the base swing at this time (the swing's own Bezier of the hand and nlerp of the blade, by the
+  act's progress).
+- So drawn(t) = base(t) + mix(key A, key B, f). At a key it is base(t_key) + key: as posed. Between two keys it is
+  [the mix of the two posed poses] + [base(t) - mix(base(t_A), base(t_B))]: the base swing's own bend shows through
+  whatever the keys say, the place goes along a chord while the turn is a mix of two rotation vectors (not the turn
+  from one pose to the other), and f's speed breaks at each key (actBlend maps the act's progress, eased per phase,
+  linearly inside each pair of keys). That is why keys posed in one vertical plane still give a curved path and why
+  in-between keys were needed. The shares of the four (turns' blend, places' blend, the base underneath, the arm
+  solve) were not measured.
+- The Rig Studio's agpose::keyAt (vr_agpose.cpp) blends the keys' numbers the same linear way for its scrubbing and
+  key tests (vr_rigstudio_strike.cpp); its swing trail reads the drawn blade (meleeaudit::blade), so it follows the
+  game by itself.
+
+Design to try (one, by the brief's candidate): at an act, make the two finished poses, base(t_A) + key A and
+base(t_B) + key B (the hand's place on the chest, the weapon's turn, the torso's turn, the poles), and blend those:
+the weapon's turn by slerp (one axis: its tip sweeps a plane), the hand about the shoulder (its direction by slerp,
+its distance by lerp: agarms' blendAbout does this for the off hand), the share f through a monotone spline over the
+keys' (time, progress) pairs so the speed has no break at a key. It needs the swing's base target callable at another
+time with no side effects (it reads time - vr_ag_act_at; the blow and its sounds must not fire twice): the swing's
+"target at s" split out of the pose as a pure function, in both pose paths (the engine's agpose and the game's
+VR_AGP_PoseQC), and keyAt given the same blend. To measure first: log the tip over his overhead and flat swings
+(vr_armjitter_log already writes the placed weapon and its tip in the humanoid's own space each frame, with the act
+flag) and fit the plane between each pair of keys.
+
+His in-between keys (his_poses_1213.cfg, 226 entries): the grunt (kind 0), class Melee (2: one hand, before the
+split), pose 16 (the swing after Diagonal): 4 (phases 3-6); the enforcer (kind 1), class Melee, pose 16: 3 (phases
+3-5). His overhead (pose 14) has only its three named keys. Which become unnecessary is not known until the blend
+changes; none was removed.
+
+Update, after merging origin/next 02c6eace86 (same day): agrunt 280 passes again (the targeted run: only the known 78 and 84 fail), which fits the settle-dependence above: s1's change did not break corpsegrip's logic, it moved where that corpse lies. The armjitter test's numbers after the merge: wrist 0.056-0.063 rms, tip 0.087-0.093; the old ways 0.124-0.127 and 0.138-0.142 (the bounds were set per point for it).
+
+## meleesmooth2 s1: the shake near you was the pose's turn about a waist a step behind; the turn limit settled (branch agent/meleesmooth, 2026-12-13)
+
+**The question on m1's plot** (`review/meleesmooth/armjitter_72.png`: in the "new" rows enemy 79's tip, and 67's, come
+in from far off over 0.4-0.5 s; the "old" rows show neither): it is not the 0.5 rad/s limit on the wrist's turn out of
+the torso. The two halves of that plot were other moments of the run: the new rows begin as the enemies start to run
+(stand to run, the pose's own change), the old rows later. Shown by the same deterministic play logged in both versions
+from the spawn (`sv_random_seed 1`, scene armjitter_run: stand, run in, the player backs off for 3 s, they run on near
+him, the axe grunt swings; 1028 drawn frames a humanoid, the server's play the same on every frame):
+`review/meleesmooth/turnlimit_sameplay.png`. With the limit and with the turn at once (`vr_armjitter_old 8`) the two
+curves are one: in that whole play the turn out of the torso is never taken (0 on every frame, all three), and the start
+from standing at 3.7 s is alike in both. In scene armjitter_kinds the turn is taken on 16 frames of the death knight
+(most 0.70 units of wrist with the limit, 1.21 at once on 10 frames) and 4 of AD's death guard: there the limit did hold
+a hand up to half a unit behind for a few frames.
+
+**The limit changed all the same**, since by its design a turn of 15 degrees took half a second to come or go at a
+change of pose: the turn now changes at most 0.5 rad/s plus what the hand's goal itself turned about the shoulder since
+the last solve (agarms solveArm, Ent::clearDir), and at once on a first solve or after a quarter of a second without
+one. A pose that changes (a swing, a parry, a stagger, a start) is followed at its own speed; only the flicker of a pose
+that holds still or moves slowly is taken out. Kinds scene after: the death knight's turn as at once (1.21 on 10
+frames), the death guard's flicker limited (0.24 against 0.37).
+
+**What that play showed instead: the shake near the player, far larger than anything m1 measured.** m1's test and plots
+measured the first seconds of the run, far off. Within 300 units of their enemy, melee carriers turn their torso into a
+sideways stance (meleetell, `vr_agrunt_tell_stance_*`: up to 16 degrees, plus the Ready key's torso turn), and the
+game's pose turns the hands about the waist with it (VR_AGP_TurnPose, the engine's agTurnPose). The hands' places are
+made where the body is *drawn* (the anchor vertex as the client lerps it: a stepping monster is drawn up to a step and a
+turn behind its origin and angles), but the waist they were turned about was at the origin itself. So the turn's share
+of that lag went into the hands, back and forth with every step: 1.2-1.9 units sideways ten times a second on a grunt
+running near the player, 2.6-3.1 on a knight turning on the spot, and more in a strike, whose torso turn is larger,
+whenever the enemy steps or turns during it. This is very likely the "quantized" hands of his note.
+
+**Fix, at the root, in both writers** (the game's VR_AGP_TorsoNow / VR_AGP_TurnPose and the engine's agTorsoNow /
+agTurnPose): `hitmodel::drawnPlace` gives where and how turned the server's lerp draws an entity;
+`meleetell::turnShift` makes from it how far a point riding the anchor is from the same point on the body as drawn
+(origin lag and yaw lag); the waist is moved by each hand's share of it (the hand's anchor weight: a hand placed on the
+body itself has no lag in it), the shoulders by all of it. The stance's distance is taken from where the body is drawn
+too (`meleetell::drawnLag`: it turned in as a stair, a third of a unit a step). Nothing is filtered.
+
+**Numbers** (change of step a frame, units at 72 Hz, the humanoid's own space; armjitter_run, near the player, 2.5 s,
+316 frames): wrist rms 0.807, 99 of 100 under 2.80, most 3.10 before; 0.053, 0.15, 0.15 after. Tip 0.751 / 2.85 / 3.11
+before; 0.056 / 0.20 / 0.16 after. Far off as m1 left it (wrist 0.054, tip 0.079).
+
+**Test.** `Misc/quakevr/armjitter_test.sh` now measures twice: far off as before (the old ways, `vr_armjitter_old 31`,
+must fail) and near the player (the player backs off as they arrive; `vr_armjitter_old 16`, the waist at the origin,
+must fail the same bound: it does, 6 of 7 checks). `vr_armjitter_old`'s bit 16 is that before; Debug > Tests > "Running
+Enemies: Arms as Before" sets all five.
+
+**Seen in passing, not touched (m2's ground):** the axe grunt's three chained swings in that play have one frame where
+the weapon tip's step changes by 43 units: as a new act begins the weapon turns about 100 degrees in one frame while the hand stays (t 15.23 in that play; 26 units at the first act's start); its tip path over the three acts is
+35 units off one plane at the worst, the same before and after this change (it stands while it swings).
+
+**m2 (swings that bend between keys): not started in this pass.** The design of the section above stands.
+
+**m1's tests for shipping** (commit d5c26cc991, before the last merge; low-impact runs, his game was running): agrunt
+all 247 cases: 239 pass; the known 71, 78, 84, 276 fail; 54 and 258 failed in the batch and pass alone; 264 (ragspring)
+fails as on origin/next (the note above, "fail the same way on origin/next 3ac0833445"); 67 (grabtable: 141 of 164
+weapons taken, wants 90 of 100) fails, also with every switchable change of this branch off (`vr_armjitter_old 31`: 130
+of 160), not compared on origin/next. agrunt 280 (corpsegrip) 4/0. agarmor 1 passes, 5 fails (known). rigstudio_aim,
+_align, _offmodes, _posekeys, _subjects, _typing pass; empty_melee, melee_phase, parryinterrupt, animsmooth, arena_1,
+limb_wear, selfchecks pass. meleetell 4/0 (153 + 7 + 7 + 99), vrmelee 30/0, armjitter 4/0 (again after merging
+origin/next 96ff86a234). Multiplayer: mp_meleearcs 9/0, mp_held 15/0, mp_armed 19/0; mp_melee 29/1 ("B's sword on A:
+the swing lands on him empty-handed: damage None") and mp_blade 12/2 (a parry and a swing at 30 ms jitter: "damage
+None"): two players' own swords, code this branch does not touch; run once, while other runs were going, not compared
+on origin/next. Not run: stairs on their own, flat beside the headset mock (the runner has no flat switch; the fix is in
+the server's pose, the same for both), relcheck and a pose parity test under those names (not found in the groups).

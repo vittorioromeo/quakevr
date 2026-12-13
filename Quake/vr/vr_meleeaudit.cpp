@@ -7,6 +7,7 @@
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 #include "quakedef.h"
+#include "vr_agarms.hpp"
 #include "vr_held.hpp"
 #include "vr_hitreact.hpp"
 #include "vr_meleetell.hpp"
@@ -16,6 +17,7 @@
 #include "tunables/vr_tunables_misc_u.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "vr_geom.hpp"
 
@@ -34,6 +36,162 @@ struct State
     int       shotCount = 0;
 };
 State st; // seat-shared: a debug log of the server's armed humanoids (one game, one log), not a seat's view
+
+// ---- The arms' motion (meleesmooth): vr_armjitter_log, vr_armjitter_test ----
+constexpr int   ajEnts = 16;
+constexpr int   ajBins = 64;    // the histogram's bins (0.05 units each: to 3.2)
+constexpr float ajBin  = 0.05f; // units at 72 Hz
+// The test's bounds, the wrist's and the tip's (the tip carries the weapon's turn too): the change of step a frame,
+constexpr float ajRmsMost[2] = {0.10f, 0.13f}; // ... rms (after: 0.06-0.08, 0.09-0.11; the old ways 0.12-0.17, 0.14-0.16),
+constexpr float ajP99Most[2] = {0.40f, 0.60f}; // ... 99 of 100 frames under this (after 0.20-0.25, 0.40-0.45; old 0.50-0.75),
+constexpr float       ajMaxMost = 0.9f;        // ... none over this (units at 72 Hz, the humanoid's own space)
+constexpr const char* ajName    = "armjitter_test";
+
+struct ArmTrack
+{
+    int       ent{0};
+    int       n{0};       // samples in a row (drawn on consecutive frames, moving, not striking)
+    int       frame{-1};  // host_framecount of the last
+    double    t[2]{};     // the last two samples' times
+    glm::vec3 wrist[2]{}; // ... its wrist and tip then (model space)
+    glm::vec3 tip[2]{};
+    glm::vec3 origin{0.f};
+};
+
+struct ArmJitter
+{
+    bool     log{false};
+    bool     test{false};
+    double   testEnds{0.0};
+    ArmTrack track[ajEnts];
+    int      n{0};
+    double   sum2[2]{};         // the wrist's, the tip's squared second differences
+    float    most[2]{};         // ... the most
+    int      hist[2][ajBins]{}; // ... their counts by size
+};
+ArmJitter aj; // seat-shared: a debug measure of the humanoids as the first seat drew them
+
+void armLog_f()
+{
+    if (Cmd_Argc() >= 2)
+    {
+        aj.log = Q_atoi(Cmd_Argv(1)) != 0;
+    }
+    Con_Printf("vr_armjitter_log %d\n", aj.log ? 1 : 0);
+}
+
+void armTest_f()
+{
+    const bool keep = aj.log;
+    aj              = ArmJitter{};
+    aj.log          = keep;
+    aj.test         = true;
+    aj.testEnds     = cl.time + (Cmd_Argc() >= 2 ? Q_atof(Cmd_Argv(1)) : 6.0);
+}
+
+[[nodiscard]] float ajShare(int which, float share)
+{
+    int total = 0;
+    for (int i = 0; i < ajBins; i++)
+    {
+        total += aj.hist[which][i];
+    }
+    int seen = 0;
+    for (int i = 0; i < ajBins; i++)
+    {
+        seen += aj.hist[which][i];
+        if (static_cast<float>(seen) >= share * static_cast<float>(total))
+        {
+            return static_cast<float>(i + 1) * ajBin;
+        }
+    }
+    return static_cast<float>(ajBins) * ajBin;
+}
+
+void armTestEnd()
+{
+    aj.test = false;
+    testkit::Tally tally;
+    const char*    names[2] = {"wrist", "tip"};
+    tally.check(aj.n >= 100, ajName, "fewer than 100 frames of a moving armed humanoid measured");
+    for (int w = 0; w < 2; w++)
+    {
+        const float rms = aj.n > 0 ? static_cast<float>(za::sqrt(aj.sum2[w] / static_cast<double>(aj.n))) : 0.f;
+        const float p99 = ajShare(w, 0.99f);
+        Con_Printf("armjitter: %s: %d frames, change of step a frame rms %.3f, p50 %.2f, p99 %.2f, most %.2f (units at 72 Hz)\n",
+                   names[w],
+                   aj.n,
+                   static_cast<double>(rms),
+                   static_cast<double>(ajShare(w, 0.5f)),
+                   static_cast<double>(p99),
+                   static_cast<double>(aj.most[w]));
+        tally.check(rms <= ajRmsMost[w],
+                    ajName,
+                    va("the %s's change of step a frame, rms, over %.2f", names[w], static_cast<double>(ajRmsMost[w])));
+        tally.check(p99 <= ajP99Most[w],
+                    ajName,
+                    va("the %s's change of step a frame, 99 of 100, over %.2f", names[w], static_cast<double>(ajP99Most[w])));
+        tally.check(aj.most[w] <= ajMaxMost,
+                    ajName,
+                    va("the %s's change of step a frame, most, over %.2f", names[w], static_cast<double>(ajMaxMost)));
+    }
+    tally.verdict(ajName);
+}
+
+void armMeasure(const ArmsDrawn& a)
+{
+    ArmTrack* tr = nullptr;
+    for (ArmTrack& x : aj.track)
+    {
+        if (x.ent == a.ent)
+        {
+            tr = &x;
+            break;
+        }
+        if (!tr && x.ent == 0)
+        {
+            tr = &x;
+        }
+    }
+    if (!tr)
+    {
+        return;
+    }
+    const bool   next = tr->ent == a.ent && tr->frame == host_framecount - 1 && cl.time > tr->t[1];
+    const double dt   = next ? cl.time - tr->t[1] : 0.0;
+    const bool moving = next && glm::length(a.origin - tr->origin) > static_cast<float>(dt) * 40.f; // (units a second)
+    if (!next || !moving || a.striking)
+    {
+        tr->n = 0;
+    }
+    if (tr->n >= 2)
+    {
+        // (the second difference at uneven steps, as units at 72 Hz: the acceleration times a 72 Hz frame squared)
+        const double    dt0 = tr->t[1] - tr->t[0];
+        const float     k   = static_cast<float>((1.0 / 72.0) * (1.0 / 72.0) / (0.5 * (dt + dt0)));
+        const float     f1 = static_cast<float>(dt), f0 = static_cast<float>(dt0);
+        const glm::vec3 d[2] = {((a.wrist - tr->wrist[1]) / f1 - (tr->wrist[1] - tr->wrist[0]) / f0) * k,
+                                ((a.tip - tr->tip[1]) / f1 - (tr->tip[1] - tr->tip[0]) / f0) * k};
+        aj.n++;
+        for (int w = 0; w < 2; w++)
+        {
+            const float l = glm::length(d[w]);
+            aj.sum2[w] += static_cast<double>(l) * static_cast<double>(l);
+            aj.most[w] = za::max(aj.most[w], l);
+            aj.hist[w][za::clamp(static_cast<int>(l / ajBin), 0, ajBins - 1)]++;
+        }
+    }
+    tr->ent      = a.ent;
+    tr->frame    = host_framecount;
+    tr->t[0]     = tr->t[1];
+    tr->wrist[0] = tr->wrist[1];
+    tr->tip[0]   = tr->tip[1];
+    tr->t[1]     = cl.time;
+    tr->wrist[1] = a.wrist;
+    tr->tip[1]   = a.tip;
+    tr->origin   = a.origin;
+    tr->n++;
+}
 
 void log_f()
 {
@@ -373,6 +531,85 @@ void init()
     Cmd_AddCommand("vr_meleeaudit_log", log_f);
     Cmd_AddCommand("vr_meleeaudit_shots", shots_f);
     Cmd_AddCommand("vr_unarmedtell_test", unarmedTest_f);
+    Cmd_AddCommand("vr_armjitter_log", armLog_f);
+    Cmd_AddCommand("vr_armjitter_test", armTest_f);
+    // vr_armjitter_old <bits>: the old ways for a before and after (agarms::setOldWays: 1 the elbow, 2 the turn out,
+    // 4 the anchor, 8 the turn out's rate, 16 the waist at its origin; 31 all; 0 as shipped). Not kept: a comparison's aid.
+    Cmd_AddCommand("vr_armjitter_old",
+                   []()
+    {
+        if (Cmd_Argc() >= 2)
+        {
+            agarms::setOldWays(Q_atoi(Cmd_Argv(1)));
+        }
+        Con_Printf("vr_armjitter_old %d\n", agarms::oldWays());
+    });
+}
+
+bool wantsArms()
+{
+    return aj.log || aj.test;
+}
+
+void arms(const ArmsDrawn& drawn)
+{
+    ArmsDrawn a = drawn;
+    if (sv.active && a.ent > 0 && a.ent < sv.qcvm.num_edicts)
+    {
+        // (in an act, by the game's own word where this is its server: a strike's keys move the arms on purpose)
+        const progs::ServerVm      vm;
+        const progs::FieldOffsets& f = progs::fields();
+        a.striking                   = f.vr_ag_act >= 0 && progs::fieldFloat(EDICT_NUM(a.ent), f.vr_ag_act) != 0.f;
+    }
+    if (aj.test)
+    {
+        armMeasure(a);
+    }
+    if (!aj.log)
+    {
+        return;
+    }
+    // (one line, made whole: the console's log takes a line a print)
+    char             line[640];
+    int              at       = q_snprintf(line,
+                                           sizeof(line),
+                                           "MJ|%.5f|%d|%d|%d|%d|%d|%.4f|%d|%.5f|%.5f|%.3f %.3f %.3f %.3f %.3f",
+                                           cl.time,
+                                           host_framecount,
+                                           a.ent,
+                                           a.frame,
+                                           a.pose1,
+                                           a.pose2,
+                                           static_cast<double>(a.blend),
+                                           a.striking ? 1 : 0,
+                                           a.msgTime,
+                                           a.msgPrev,
+                                           static_cast<double>(a.origin.x),
+                                           static_cast<double>(a.origin.y),
+                                           static_cast<double>(a.origin.z),
+                                           static_cast<double>(a.yawDeg),
+                                           static_cast<double>(a.scale));
+    const glm::vec3* points[] = {&a.anchor, &a.chest, &a.target, &a.grip, &a.tip, &a.wrist, &a.elbow, &a.wristL};
+    for (const glm::vec3* v : points)
+    {
+        at += q_snprintf(line + at,
+                         sizeof(line) - static_cast<size_t>(at),
+                         "|%.3f %.3f %.3f",
+                         static_cast<double>(v->x),
+                         static_cast<double>(v->y),
+                         static_cast<double>(v->z));
+    }
+    q_snprintf(line + at,
+               sizeof(line) - static_cast<size_t>(at),
+               "|%.2f %.2f %.2f %.2f %.1f %g %g",
+               static_cast<double>(a.why[0]),
+               static_cast<double>(a.why[1]),
+               static_cast<double>(a.why[2]),
+               static_cast<double>(a.why[3]),
+               static_cast<double>(a.why[4]),
+               static_cast<double>(a.why[5]),
+               static_cast<double>(a.why[6]));
+    Con_Printf("%s\n", line);
 }
 
 bool blade(int edictNum, glm::vec3& hilt, glm::vec3& tip, glm::vec3* hand)
@@ -410,6 +647,10 @@ void frame()
     if (ut.on)
     {
         utFrame();
+    }
+    if (aj.test && cl.time >= aj.testEnds)
+    {
+        armTestEnd();
     }
     if ((st.logMode == 0 && !st.trail) || !sv.active || cls.state != ca_connected || sv.qcvm.num_edicts < 2)
     {
