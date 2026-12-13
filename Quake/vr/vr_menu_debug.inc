@@ -2074,6 +2074,11 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_water [boxes]: the craters flooded from a liquid they broke into (floods, cells, surface "
                   "polygons and models, rising, the main thread's and the pool's milliseconds, spills, the cells' hash: the same on a "
                   "remote client); boxes: each carved box, whether a liquid meets it, its carved cells next to one."),
+        command("Carved World Floods' Cost", "vr_geomod_water cost")
+            .help("vr_geomod_water cost [clear]: what each crater's flood cost since the map began (or the last clear), a "
+                  "row a carve in milliseconds: on the main thread its lists, its result, the rising surface's models, "
+                  "the wave mesh's surfaces taken and its buffers swapped (and the most of these in one frame); on the "
+                  "job pool the floods' working out and the wave mesh made again."),
         command("World Cells Report", "vr_cells_dump")
             .help("vr_cells_dump: the world's cells (their size and count), the runtime brushes and carved boxes they "
                   "hold, and each module told of the carve's changes (grass, moss, webs, map light shadows): the cells "

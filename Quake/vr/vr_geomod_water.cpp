@@ -217,6 +217,21 @@ struct State
 };
 State state; // seat-shared: the carved world's floods (one world: the server's, or a remote client's replica)
 
+// (floodtime) The floods' cost a carve (costAdd; `vr_geomod_water cost`).
+struct CarveCost
+{
+    double ms[static_cast<int>(CostStep::Count)] = {};
+    double frameWorst = 0.0, frameSum = 0.0; // the main thread's most in one frame; the frame's so far
+    int    frame = -1, meshBuilds = 0, cells = 0, polys = 0;
+};
+constexpr za::SizeT   costKept = 256;
+za::Vector<CarveCost> costLog; // seat-shared: a debug readout (the first costKept carves' rows since `cost clear`)
+
+[[nodiscard]] constexpr bool costOnMain(const CostStep s)
+{
+    return s != CostStep::Job && s != CostStep::MeshBuild;
+}
+
 void dropModels()
 {
     for (const za::UniquePtr<FloodModel>& m : state.models)
@@ -1466,6 +1481,7 @@ void gather(const qmodel_t* world, int boxCount)
     state.done             = jobs::async([raw] { solve(*raw); });
     state.postedAt         = Sys_DoubleTime();
     state.gatherMs         = (Sys_DoubleTime() - t0) * 1000.0;
+    costAdd(CostStep::Gather, state.gatherMs);
 }
 
 // The job's floods made the world's (main thread): its new cells rise (their rise: their source's lowest cell to its
@@ -1583,6 +1599,8 @@ void apply(Job& j)
     state.st.ms       = state.gatherMs + (Sys_DoubleTime() - t0) * 1000.0;
     state.st.gatherMs = state.gatherMs;
     state.meshGen++;
+    costAdd(CostStep::Apply, state.st.ms - state.gatherMs);
+    costAdd(CostStep::Job, j.ms);
 }
 
 // The floods worked out again when the carved world changed (not while a promote is under way: its pieces hidden), on
@@ -1975,7 +1993,9 @@ void addToScene()
     }
     if (stale)
     {
+        const double t0 = Sys_DoubleTime();
         makeModels();
+        costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
     }
     const double now = realtime;
     for (const za::UniquePtr<FloodModel>& m : state.models)
@@ -2133,6 +2153,32 @@ bool isFloodModel(const qmodel_t* m)
         }
     }
     return false;
+}
+
+void costAdd(const CostStep step, const double ms)
+{
+    if (costLog.empty() || (step == CostStep::Gather && costLog.size() < costKept))
+    {
+        costLog.emplaceBack();
+    }
+    CarveCost& c = costLog.back();
+    c.ms[static_cast<int>(step)] += ms;
+    c.meshBuilds += step == CostStep::MeshBuild ? 1 : 0;
+    if (costOnMain(step))
+    {
+        if (c.frame != host_framecount)
+        {
+            c.frame    = host_framecount;
+            c.frameSum = 0.0;
+        }
+        c.frameSum += ms;
+        c.frameWorst = za::max(c.frameWorst, c.frameSum);
+    }
+    if (step == CostStep::Apply)
+    {
+        c.cells = static_cast<int>(state.cells.size());
+        c.polys = static_cast<int>(state.surfaces.size());
+    }
 }
 
 Stats stats()
@@ -2370,8 +2416,62 @@ void at()
         state.cells.find(keyOf(c.x, c.y, c.z)) != state.cells.end() ? 1 : 0);
 }
 
+// `vr_geomod_water cost [clear]`: a row a carve (ms), then the most over them.
+void cost()
+{
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "clear"))
+    {
+        costLog.clear();
+        return;
+    }
+    double worstMain = 0.0, worstFrame = 0.0, worstJob = 0.0, worstMesh = 0.0;
+    int    n = 0;
+    for (const CarveCost& c : costLog)
+    {
+        double main = 0.0;
+        for (int s = 0; s < static_cast<int>(CostStep::Count); ++s)
+        {
+            main += costOnMain(static_cast<CostStep>(s)) ? c.ms[s] : 0.0;
+        }
+        const auto at = [&c](const CostStep s) { return c.ms[static_cast<int>(s)]; };
+        Con_Printf(
+            "geomodwater_cost: carve %d main %.4f frame %.4f gather %.4f apply %.4f models %.4f take %.4f "
+            "swap %.4f job %.3f mesh %.3f builds %d cells %d polys %d\n",
+            ++n,
+            main,
+            c.frameWorst,
+            at(CostStep::Gather),
+            at(CostStep::Apply),
+            at(CostStep::Models),
+            at(CostStep::MeshTake),
+            at(CostStep::MeshSwap),
+            at(CostStep::Job),
+            at(CostStep::MeshBuild),
+            c.meshBuilds,
+            c.cells,
+            c.polys);
+        worstMain  = za::max(worstMain, main);
+        worstFrame = za::max(worstFrame, c.frameWorst);
+        worstJob   = za::max(worstJob, at(CostStep::Job));
+        worstMesh  = za::max(worstMesh, at(CostStep::MeshBuild));
+    }
+    Con_Printf(
+        "geomodwater_cost: %d carves; the most a carve: main thread %.3f ms (%.3f in one frame), the pool: "
+        "the floods %.2f ms, the wave mesh %.2f ms\n",
+        n,
+        worstMain,
+        worstFrame,
+        worstJob,
+        worstMesh);
+}
+
 QVR_DEBUG_CMD void water_f()
 {
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "cost"))
+    {
+        cost();
+        return;
+    }
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "slice"))
     {
         slice();

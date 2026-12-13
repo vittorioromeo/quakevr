@@ -2297,6 +2297,8 @@ void syncFloods()
         if (mesh.built && mesh.vbo && fb->b.m == mesh.model && cl.worldmodel == mesh.model)
         {
             putFloodBuild(*fb);
+            geomodwater::costAdd(geomodwater::CostStep::MeshBuild, mesh.floodStats.buildMs);
+            geomodwater::costAdd(geomodwater::CostStep::MeshSwap, mesh.floodStats.swapMs);
         }
     }
     if (!mesh.built || !mesh.vbo || !cl.worldmodel || cl.worldmodel != mesh.model || !meshWanted() ||
@@ -2312,7 +2314,9 @@ void syncFloods()
     raw->b.out           = &raw->out;
     raw->b.cell          = mesh.cell;
     raw->out.cell        = mesh.cell;
+    const double t0      = Sys_DoubleTime();
     takeFloods(raw->b, raw->out);
+    geomodwater::costAdd(geomodwater::CostStep::MeshTake, (Sys_DoubleTime() - t0) * 1000.0);
     // (the job reads the world model: finishLoads waits for it before the model goes)
     raw->done = jobs::async([raw, delayMs]
     {
