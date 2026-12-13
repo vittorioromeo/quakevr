@@ -285,10 +285,11 @@ constexpr za::SizeT undoDepth = 64;
 struct Registry
 {
     za::Vector<za::UniquePtr<Entry>> entries;
-    za::Vector<UndoStep>             undo;           // oldest first, up to undoDepth
-    bool                             undoing{false}; // (an undo's own edits not recorded)
-    za::U32                          revisions{0};   // the models made (each its own revision)
-    za::U32                          groupDraws{0};  // the groups' commands written (each its group's drawSerial)
+    za::Vector<UndoStep>             undo;              // oldest first, up to undoDepth
+    bool                             undoing{false};    // (an undo's own edits not recorded)
+    za::U32                          revisions{0};      // the models made (each its own revision)
+    za::U32                          worldRevisions{0}; // skylight3: ... those of the world's pieces and their groups
+    za::U32                          groupDraws{0};     // the groups' commands written (each its group's drawSerial)
     bool sweep{false};      // a world began: its brush entities without a brush removed (a saved game's), once
     bool uploadAll{false};  // the map's buffers made again (R_NewMap): every slot written again
     int  lastSpawned{0};    // vr_brush_spawn's last thing (vr_brush_ent last)
@@ -814,6 +815,7 @@ void rebuild(Entry& e, bool empty, bool texturesOnly = false)
     if (!texturesOnly)
     {
         e.revision = ++registry.revisions;
+        registry.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
         if (e.brush.id > 0 && e.brush.id <= static_cast<int>(registry.entries.size()) &&
             registry.entries[static_cast<za::SizeT>(e.brush.id - 1)].get() == &e)
         {
@@ -1455,6 +1457,7 @@ void remakeGroup(int k)
     g.retired  = ZA_MOVE(g.built);
     g.built    = ZA_MOVE(built);
     g.revision = ++registry.revisions;
+    registry.worldRevisions++;
     if (sv.active)
     {
         placeGroupEntity(g, k);
@@ -3417,6 +3420,11 @@ za::U32 editSerial()
     return registry.revisions;
 }
 
+za::U32 worldPieceSerial()
+{
+    return registry.worldRevisions;
+}
+
 void show(int id)
 {
     Entry* e = entryOf(id);
@@ -3522,7 +3530,8 @@ int install(za::UniquePtr<Entry> ep)
     e.staged                                         = false;
     e.hidden                                         = false;
     e.revision                                       = ++registry.revisions;
-    e.uploaded                                       = written ? e.revision : 0;
+    registry.worldRevisions += geomod::isWorldPiece(e.brush.group) ? 1u : 0u;
+    e.uploaded = written ? e.revision : 0;
     e.lightSerial++;
     placeInCells(id, e.built.get());
     if (!e.built->surfaces.empty())
@@ -4997,7 +5006,7 @@ void facesIn(const glm::vec3&                                                   
     }
 }
 
-bool blocks(const glm::vec3& a, const glm::vec3& b, int except)
+bool blocks(const glm::vec3& a, const glm::vec3& b, int except, bool worldPieces)
 {
     // (worldcells: the brushes in the cells the segment's box meets, not every brush; any thread, the bake's: the
     // index changes only after brushlight::sync)
@@ -5012,7 +5021,8 @@ bool blocks(const glm::vec3& a, const glm::vec3& b, int except)
             return;
         }
         const Entry* ep = registry.entries[static_cast<za::SizeT>(id - 1)].get();
-        if (!ep || !ep->built || ep->built->surfaces.empty() || ep->brush.id == except)
+        if (!ep || !ep->built || ep->built->surfaces.empty() || ep->brush.id == except ||
+            (worldPieces && !geomod::isWorldPiece(ep->brush.group)))
         {
             return;
         }

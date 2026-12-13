@@ -22,6 +22,7 @@
 #include "vr_brushes.hpp"
 #include "vr_jobs.hpp"
 #include "vr_lightfixtures.hpp"
+#include "vr_skyholes.hpp"
 #include "vr_mem.hpp"
 #include "vr_worldcells.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -59,20 +60,22 @@ struct Relit
     za::Vector<unsigned> from, to;        // the fade: what it showed, what it shows at the end (empty: none)
     double               start{0.0};      // ... begun (realtime)
     int                  step{-1};        // ... its last step uploaded
+    int                  steps{1};        // ... of this many (skylight3: by how far its light changes)
     bool                 compiled{false}; // its samples the compiled ones again: dropped at the fade's end
 };
 
 // A job: a few surfaces, nearest first, each its delta (made on the pool, a slice a frame).
 struct Batch
 {
-    za::Vector<int>               faces; // world surface items (brushlight::worldSurfaces)
-    za::Vector<za::U32>           serials;
-    za::Vector<za::Vector<float>> deltas;
-    int                           next{0}, row{0}; // the surface under way, its next row
-    bool                          finished{false};
-    bool                          off{false}; // vr_brush_bake_world 0: every surface back to compiled
-    double                        ms{0.0};
-    int                           traces{0};
+    za::Vector<int>                  faces; // world surface items (brushlight::worldSurfaces)
+    za::Vector<za::U32>              serials;
+    za::Vector<za::Vector<float>>    deltas;
+    za::Vector<brushlight::SkySight> sights;          // skylight3: what each surface's luxels see of the holes' lights
+    int                              next{0}, row{0}; // the surface under way, its next row
+    bool                             finished{false};
+    bool                             off{false}; // vr_brush_bake_world 0: every surface back to compiled
+    double                           ms{0.0};
+    int                              traces{0};
 };
 
 struct Queued
@@ -85,17 +88,21 @@ struct Queued
 struct State
 {
     const qmodel_t*                            world{nullptr};
-    ankerl::unordered_dense::map<int, Relit>   relit;  // by surface item
-    ankerl::unordered_dense::map<int, za::U32> want;   // a surface's latest request
-    za::Vector<Queued>                         queue;  // nearest first
-    za::Vector<Queued>                         merged; // (gather's: the queue made again, geomodperf4)
-    za::U32                                    serial{0};
-    za::Vector<za::UniquePtr<Batch>>           batches;
-    za::Vector<jobs::Future<void>>             running;
-    za::Atomic<int>                            stop{0};
-    za::Atomic<int>                            nextBatch{0}; // the next job a worker takes (work)
+    ankerl::unordered_dense::map<int, Relit>   relit; // by surface item
+    ankerl::unordered_dense::map<int, za::U32> want;  // a surface's latest request
+    // skylight3: by surface item, what its luxels saw of the holes' lights at its last relight (the slices read it;
+    // written at the hand-over, the slices stopped)
+    ankerl::unordered_dense::map<int, brushlight::SkySight> sight;
+    za::Vector<Queued>                                      queue;  // nearest first
+    za::Vector<Queued>                                      merged; // (gather's: the queue made again, geomodperf4)
+    za::U32                                                 serial{0};
+    za::Vector<za::UniquePtr<Batch>>                        batches;
+    za::Vector<jobs::Future<void>>                          running;
+    za::Atomic<int>                                         stop{0};
+    za::Atomic<int>                                         nextBatch{0}; // the next job a worker takes (work)
     za::Atomic<int> late{0}, early{0}; // the worker shares begun at the next frame's stop, and before it (work: info)
     za::Vector<glm::dvec3> boxes;      // the carve's boxes, as the slices read them
+    za::U32                pieces{0};  // skylight3: ... and the world pieces' count (brushlight::SkySight::pieces)
     za::Vector<za::U8>     mark;       // per surface item (gather's scratch)
     za::Vector<za::U8>     samples;
     za::Vector<unsigned>   texels;
@@ -150,6 +157,7 @@ void dropAll()
 {
     sync();
     state.relit.clear();
+    state.sight.clear();
     state.want.clear();
     state.queue.clear();
     state.batches.clear();
@@ -159,6 +167,7 @@ void dropAll()
     state.world  = nullptr;
     state.warmed = false;
     lightfixtures::reset(); // (the lights as their fixtures say again, every one out relit: the samples are made anew)
+    skyholes::reset();
     ambient::gridRelightDrop();
 }
 // (a new world: its lightmap and samples made anew from the map; nothing of the old one touched)
@@ -188,9 +197,13 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
     {
         return;
     }
-    const za::Vector<glm::dvec3>&         boxes = geomod::boxList();
-    const za::Vector<lightfixtures::Off>& out   = lightfixtures::offLights();
-    if (boxes.empty() && state.relit.empty() && out.empty())
+    const za::Vector<glm::dvec3>& boxes = geomod::boxList();
+    // skylight: ... and in reach of a hole's soft light (vr_skyholes.hpp), or of where one was till now
+    // (skylight3: only the surfaces it can reach: in its reach and facing it)
+    const za::Vector<lightfixtures::Off>& out  = lightfixtures::offLights();
+    const za::Vector<lightfixtures::Off>& sky  = skyholes::lights();
+    const za::Vector<lightfixtures::Off>& gone = skyholes::vacated();
+    if (boxes.empty() && state.relit.empty() && out.empty() && sky.empty() && gone.empty())
     {
         return;
     }
@@ -215,22 +228,45 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
         {
             return;
         }
-        const glm::dvec3 c    = (glm::dvec3{s->mins[0], s->mins[1], s->mins[2]} +
-                                 glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]}) *
-                                0.5;
-        const glm::dvec3 e    = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
-                                 glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
-                                0.5;
-        double           d    = za::max(boxDistance(c, boxes) - glm::length(e), 0.0);
-        bool             near = d <= reach;
-        for (const lightfixtures::Off& o : out)
+        const glm::dvec3 c       = (glm::dvec3{s->mins[0], s->mins[1], s->mins[2]} +
+                                    glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]}) *
+                                   0.5;
+        const glm::dvec3 e       = (glm::dvec3{s->maxs[0], s->maxs[1], s->maxs[2]} -
+                                    glm::dvec3{s->mins[0], s->mins[1], s->mins[2]}) *
+                                   0.5;
+        double           d       = za::max(boxDistance(c, boxes) - glm::length(e), 0.0);
+        bool             near    = d <= reach;
+        const auto       reached = [&](const lightfixtures::Off& o, bool facing)
         {
             const double dl = za::max(glm::length(c - o.origin) - glm::length(e), 0.0);
-            if (dl <= o.reach)
+            if (dl > o.reach)
             {
-                d    = near ? za::min(d, dl) : dl;
-                near = true;
+                return;
             }
+            if (facing && s->plane)
+            {
+                const glm::dvec3 n{s->plane->normal[0], s->plane->normal[1], s->plane->normal[2]};
+                const double     side = (glm::dot(n, o.origin) - static_cast<double>(s->plane->dist)) *
+                                        ((s->flags & SURF_PLANEBACK) ? -1.0 : 1.0);
+                if (side <= 0.0)
+                {
+                    return; // (behind it: none of its light)
+                }
+            }
+            d    = near ? za::min(d, dl) : dl;
+            near = true;
+        };
+        for (const lightfixtures::Off& o : out)
+        {
+            reached(o, false);
+        }
+        for (const lightfixtures::Off& o : sky)
+        {
+            reached(o, true);
+        }
+        for (const lightfixtures::Off& o : gone)
+        {
+            reached(o, true);
         }
         if (!had && (!on || !near))
         {
@@ -247,6 +283,10 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
             cells::forEachIn(idx, glm::vec3{boxes[i] - reach}, glm::vec3{boxes[i + 1] + reach}, consider);
         }
         for (const lightfixtures::Off& o : out)
+        {
+            cells::forEachIn(idx, glm::vec3{o.origin - o.reach}, glm::vec3{o.origin + o.reach}, consider);
+        }
+        for (const lightfixtures::Off& o : sky)
         {
             cells::forEachIn(idx, glm::vec3{o.origin - o.reach}, glm::vec3{o.origin + o.reach}, consider);
         }
@@ -285,6 +325,10 @@ void gather(const cells::Taken& taken, bool on, const za::Vector<int>& switched)
         {
             cells::forEachIn(idx, glm::vec3{l.origin - l.reach}, glm::vec3{l.origin + l.reach}, consider);
         }
+    }
+    for (const lightfixtures::Off& o : skyholes::vacated())
+    {
+        cells::forEachIn(idx, glm::vec3{o.origin - o.reach}, glm::vec3{o.origin + o.reach}, consider);
     }
     if (state.queue.size() != before)
     {
@@ -336,9 +380,20 @@ void slice(Batch& b, double until, int minimum)
     const auto abort = [] { return state.stop.loadRelaxed() == stopNow; };
     while (b.next < static_cast<int>(b.faces.size()))
     {
-        const za::SizeT   k = static_cast<za::SizeT>(b.next);
-        const msurface_t* s = surfaceIn(state.world, b.faces[k]); // (on the pool: the world of the frame's start)
-        if (b.off || !s || brushlight::carveDelta(s, state.boxes, b.deltas[k], b.row, b.traces, stop, abort))
+        const za::SizeT   k    = static_cast<za::SizeT>(b.next);
+        const msurface_t* s    = surfaceIn(state.world, b.faces[k]); // (on the pool: the world of the frame's start)
+        const auto        seen = state.sight.find(b.faces[k]);
+        b.sights[k].pieces     = state.pieces;
+        if (b.off || !s ||
+            brushlight::carveDelta(s,
+                                   state.boxes,
+                                   b.deltas[k],
+                                   b.row,
+                                   b.traces,
+                                   stop,
+                                   abort,
+                                   seen != state.sight.end() ? &seen->second : nullptr,
+                                   &b.sights[k]))
         {
             b.next++;
             b.row = 0;
@@ -431,12 +486,15 @@ void apply(int item, const za::Vector<float>& delta)
         }
         state.samples[i] = static_cast<za::U8>(za::clamp(v + 0.5f, 0.f, 255.f));
     }
-    bool same = true;
-    for (za::SizeT i = 0; i < n && same; i++)
+    // skylight3: how far the light changes (lightmap units): its fade takes a step for every few of them, so a change
+    // too small to see in steps is one upload, not nine (a hole's light changes hundreds of surfaces by a little)
+    int most = 0;
+    for (za::SizeT i = 0; i < n; i++)
     {
-        same = state.samples[i] == s->samples[i];
+        most = za::max(most, za::abs(static_cast<int>(state.samples[i]) - static_cast<int>(s->samples[i])));
     }
-    r.compiled = !any;
+    const bool same = most == 0;
+    r.compiled      = !any;
     if (same && r.to.empty())
     {
         if (r.compiled)
@@ -449,6 +507,7 @@ void apply(int item, const za::Vector<float>& delta)
     {
         s->samples[i] = state.samples[i];
     }
+    const bool fading = !r.to.empty();
     // (carvefast3: the brushes whose bake read this surface's light are baked again: brushes::frame)
     if (static_cast<za::SizeT>(item) >= state.changedAt.size())
     {
@@ -472,8 +531,11 @@ void apply(int item, const za::Vector<float>& delta)
         r.to.clear();
         return;
     }
-    r.start = realtime;
-    r.step  = -1;
+    const int unit = za::max(static_cast<int>(vr_brush_bake_world_step_light.value), 1);
+    const int left = fading ? za::max(r.steps - za::max(r.step, 0), 0) : 0; // (a fade under way: what was left of it)
+    r.steps        = za::max(za::max((most + unit - 1) / unit, left), 1);
+    r.start        = realtime;
+    r.step         = 0; // (step 0 is what it shows already: not uploaded again)
 }
 
 // The fades a frame: each surface's rectangle at its step (from -> to, byte by byte), at most `cap` uploads.
@@ -491,8 +553,9 @@ void fades()
             continue;
         }
         fading++;
-        const double t    = fade > 0.0 ? za::clamp((realtime - r.start) / fade, 0.0, 1.0) : 1.0;
-        const int    step = static_cast<int>(t * steps);
+        const int    count = za::clamp(r.steps, 1, steps); // (skylight3: its own count of steps; one: at once)
+        const double t     = fade > 0.0 && count > 1 ? za::clamp((realtime - r.start) / fade, 0.0, 1.0) : 1.0;
+        const int    step  = static_cast<int>(t * count);
         if (step == r.step || cap <= 0)
         {
             continue;
@@ -500,7 +563,7 @@ void fades()
         cap--;
         r.step = step;
         state.stats.uploads++;
-        if (step >= steps)
+        if (step >= count)
         {
             R_WorldLightmapWrite(r.rect, r.to.data());
             r.from.clear();
@@ -515,7 +578,7 @@ void fades()
             }
             continue;
         }
-        const unsigned a = static_cast<unsigned>(step * 256 / steps);
+        const unsigned a = static_cast<unsigned>(step * 256 / count);
         state.texels.resize(r.to.size());
         brushlight::blendTexels(r.from.data(), r.to.data(), r.to.size(), a, state.texels.data());
         R_WorldLightmapWrite(r.rect, state.texels.data());
@@ -661,6 +724,7 @@ void frameBody()
     {
         brushlight::prepare();
         (void)lightfixtures::update(state.switched);
+        (void)skyholes::update(state.switched); // skylight: a roof holed: its soft light's slot among the switched
     }
     if (changed || turned || !state.switched.empty())
     {
@@ -693,8 +757,36 @@ void frameBody()
         state.stats.traces += b.traces;
         for (za::SizeT k = 0; k < b.faces.size(); k++)
         {
-            const auto it = state.want.find(b.faces[k]);
-            if (it == state.want.end() || it->second != b.serials[k])
+            const auto it   = state.want.find(b.faces[k]);
+            const bool live = it != state.want.end() && it->second == b.serials[k];
+            // skylight3: what its luxels saw of the holes' lights kept for its next relight (none lit there: none).
+            // Also when the surface was asked for again meanwhile and this light of it is dropped: what the lines met
+            // holds (a carve's frames ask for a surface two or three times: each traced them all from nothing).
+            bool    sees  = false;
+            za::U32 stamp = 0;
+            for (const brushlight::SkySight::Light& l : b.sights[k].lights)
+            {
+                sees  = sees || l.used;
+                stamp = l.used ? za::max(stamp, l.boxes) : stamp;
+            }
+            if (sees && !b.off)
+            {
+                bool       newer = true;
+                const auto seen  = state.sight.find(b.faces[k]);
+                for (int o = 0; !live && seen != state.sight.end() && o < brushlight::skyLightSlots; o++)
+                {
+                    newer = newer && !(seen->second.lights[o].used && seen->second.lights[o].boxes > stamp);
+                }
+                if (newer)
+                {
+                    state.sight[b.faces[k]] = ZA_MOVE(b.sights[k]);
+                }
+            }
+            else if (live && !state.sight.empty())
+            {
+                state.sight.erase(b.faces[k]);
+            }
+            if (!live)
             {
                 continue;
             }
@@ -732,6 +824,7 @@ void frameBody()
             break;
         }
         b->deltas.resize(b->faces.size());
+        b->sights.resize(b->faces.size());
         state.batches.pushBack(ZA_MOVE(b));
     }
     state.queue.erase(state.queue.begin(), state.queue.begin() + static_cast<za::PtrDiffT>(taken));
@@ -739,7 +832,13 @@ void frameBody()
     {
         brushlight::prepare(); // (the map's lights read here: the slices read them)
         (void)brushlight::worldSurfaces();
+        // (skylight3: the list made again -- a rollback: what the luxels saw of the holes' lights holds no more)
+        if (geomod::boxList().size() < state.boxes.size())
+        {
+            state.sight.clear();
+        }
         state.boxes     = geomod::boxList();
+        state.pieces    = brushes::worldPieceSerial();
         const double ms = za::max(static_cast<double>(vr_brush_bake_ms.value), 0.1);
         state.nextBatch.storeRelaxed(0);
         for (int k = 0; k < workers; k++)

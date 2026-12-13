@@ -9070,6 +9070,58 @@ shadowed edge luxels there (its lightmap is the map's; whether the carve's relig
 into). Pictures for slime and lava, in stereo and on gles; many craters on a remote, a late joiner and a second seat;
 lava once; the picture of a joined flood dropping to a lip opened later; relcheck. Tested after the change:
 `geomodwater_test.sh` 19/0 (meshcheck with it); nothing else rerun.
+- **s2. A hole to the sky lights the room: a prototype, measured; over the cost target** (`vr_skyholes.cpp`, new;
+  small edits in `vr_brushlight.cpp`, `vr_worldrelight.cpp`, `vr_lightfixtures.cpp`). One soft light a hole:
+  - *Found from the carved boxes alone.* Over each box's footprint, every 24 units, the way straight up from just
+    under the box is an open column if it starts in the compiled world's open space, met a solid as compiled and
+    meets the sky now (`brushlight::skyOpened`). Columns side by side are one hole; holes whose middles are within
+    128 units share a light; the widest four are kept (six slots). A column found open is not tried again. Nothing
+    sent or saved: every client, seat and load finds the same holes from the same boxes (a loose piece hanging in a
+    column at the moment of the search is the one thing that could differ: not tested).
+  - *The light:* at the hole's column nearest its middle, 2 units under the roof; its value the open floor's light
+    (0.75 of `_sunlight2` in its colour, plus 0.25 of `_sunlight` in the sun's: the patch's bounce) times the open
+    area over pi d squared, i.e. what a patch of sky that size gives, times `vr_skyhole_gain` (3); never over half
+    the open floor's light (`vr_skyhole_cap`), faded to nothing at 384 units (`vr_skyhole_reach`); the angle term
+    full, so the ceiling it sits in gets nothing. It lives in the map's light list (six slots after the map's own,
+    unused until a roof is holed; no fixture owns them), so the world's relight adds it where its line is clear, the
+    crater pieces' bake and the models' light use it, and `vr_worldrelight_test same` holds with it.
+  - *What it gives* (lightmap units on the floor under the hole; the yard's shade is about 100, its sun 200):
+    the store 14 -> 20 with one rocket, 44-51 with five; the lights room, lit, 65 -> 78 with one, and with five (its
+    lamps gone with the roof) 40 without the hole's light, 78-91 with it, bluish; the bunker 130 -> 131 with one (a
+    rocket opens one column of its thicker roof), 143 with five: its own lamps drown it. The chapel has no roof.
+    Sheet: `review/skylight/skyholes_sheet.jpg` (store, bunker, lights room; each one rocket then five; left without,
+    right with; last: e1m1).
+  - *Id's maps:* none by default (no sun or sky keys). `vr_skyhole_default 200` gives their sky a value, but the one
+    spot tried in e1m1 (the first hall's ceiling, 480 48) opened nothing: over id's rooms is the void, not sky, so a
+    holed ceiling there has no sky to show. The sheet's last picture is that hall, unchanged. No place in an id map
+    where a carve opens a room to its sky was looked for.
+  - **Cost, the store's roof, 1 / 5 / 9 rockets** (A B B A, the hole's light off = the relight as on next, the same
+    build; the shared PC with seven other games running at the start, the usual exe: the `--exclusive` runs never
+    got their turn in 15 minutes and this tree has no ThinLTO build, so no exclusive numbers):
+
+    | | pool ms | traces | uploads | main thread's worst frame |
+    |---|---|---|---|---|
+    | off (A, A) | 27.9, 27.6 / 197, 206 / 345, 358 | 16.4k / 139k / 233k | 70 / 727 / 1186 | 0.38, 0.37 / 0.42, 0.39 / 0.63, 0.45 ms |
+    | on (B, B) | 35.8, 35.0 / 271, 266 / 466, 467 | 23.0k / 200k / 333k | 870 / 4930 / 7578 | 0.43, 0.53 / 0.79, 0.74 / 1.12, 1.18 ms |
+    | more | +28% / +33% / +33% | +41% / +44% / +43% | x12 / x7 / x6 | +0.1 / +0.35 / +0.6 ms |
+
+    **The target was under 15%; it is about twice that.** The search itself is small (0.05-0.2 ms on the main
+    thread when the carved world changes; 90 columns tried after nine rockets). What costs is that every rocket
+    that widens the hole changes the light, and then every surface in its reach is relit again with all of its
+    lights and uploaded through its fade (the uploads: six to twelve times as many surfaces change). Time to shown
+    was not measured on its own: it follows the pool's time (the pool's share of a frame is fixed). Quest: not
+    measured.
+  - *What would bring it under the target (not done):* the light changed only at coarse steps of the hole's area
+    (it changes at every rocket now); a shorter reach (256: about a third of the volume); or the hole's light kept
+    as a layer of its own on a surface, so a change relights that layer alone and not the lamps' and the sun's
+    lines with it. The last is the right one and is a change to the relight's samples, a task of its own.
+  - *Does it look false?* In the lights room it reads as daylight filling a dark room, which is what he asked
+    for. It is a point light, so things in the room throw sharp shadows away from the hole and a wide hole lights
+    as one point at its middle; a hole in a wall to the yard gives nothing (only the way straight up is tried); a
+    crater in open ground gives nothing (its column starts in the ground). The gain of 3 is a choice: 1 is what a
+    rebake would give (a few units, as the dome measured above).
+  - Tunables (Debug, dev builds; release builds freeze them at these): `vr_skyhole_gain` 3 (0: off), `_cap` 0.5,
+    `_reach` 384, `_bounce` 0.25, `_merge` 128, `_max` 4, `_default` 0. `vr_light_fixtures` lists the holes.
 ## meleesmooth s1: running enemies' hands and blades no longer shake (branch agent/meleesmooth, 2026-12-13)
 
 His note of 2026-12-13: "enemies wielding melee weapons running at the player had their hands/arms jitter quite a bit,
@@ -9650,6 +9702,90 @@ cause it: the moves carry the poses' clock and the move buffer keeps them.
 **Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
 back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
 
+## skylight3: the hole's soft light made cheap; the same on a remote and after a load (branch agent/skylight, 2026-12-13)
+
+The light a roof holed to the sky throws into the room (skylight2 above: `vr_skyholes.cpp`) cost +28..33% of the
+relight's pool time, six to twelve times the uploads and up to +0.6 ms on the main thread's worst frame. Why, measured
+(`vr_light_fixtures` now counts the lines asked about): every relight of every surface in its reach traced every
+luxel's line to it again, the light moved a column or two with every rocket (so nothing could be kept), its strength
+changed with every rocket (so every surface it lights changed, each through a nine-upload fade), it lit the walls over
+the roof through its own hole, and every change of the carved world tried every column of every box again.
+
+- **What a luxel sees of the light is kept from one relight of its surface to the next** (`brushlight::SkySight`,
+  held by `vr_worldrelight.cpp` per surface, handed to `carveDelta` as `had`/`made`; written at the hand-over, the
+  slices stopped). A line clear as compiled is clear for good. One blocked by the compiled world outside every box
+  keeps a witness point: blocked until a box made later takes that point. One whose first solid lies in a box is
+  asked through the carved world and its pieces, and asked so again only when the world's pieces change
+  (`brushes::worldPieceSerial`: the models made of world pieces and their groups, not every loose brush's). Kept also
+  when the surface was asked for again meanwhile and that pass's light is dropped. Dropped when the list of boxes
+  shrinks (a rollback). Tried and thrown out, both because two runs of the same nine rockets ended in different
+  lightmap hashes: keeping "open through a carve" for good, and keeping a piece's hit as a witness (a carve's pieces
+  are in the way only once built, and a piece left without support goes with no box of its own).
+- **The settled world only.** The search for open columns and the light's lines ask about the compiled world, the
+  carved one and its own pieces (`brushes::blocks(..., worldPieces)`), never a loose or built brush: a chunk flying
+  through a column or a line no longer decides anything, on any client. (A loose brush on the floor therefore throws
+  no shadow in the hole's light; it never did in a lamp's.)
+- **Its place stays.** The light stands at the hole's open column nearest the middle of the hole's first box (the
+  first of the list over one of its columns), 2 units under the roof, and moves only when the hole's middle is over
+  96 units from it (then to the column nearest that middle on a 96-unit lattice). Worked out from the list of boxes
+  and the open columns alone, nothing remembered: the same whatever the frames the boxes came in.
+- **Its strength in steps of the open area** (`vr_skyhole_step` 1.5: the nearest power of 1.5 columns; products only),
+  so a rocket that widens the hole a little leaves the light, and every surface it lights, as it is.
+- **Its end from its strength** (`vr_skyhole_least` 2): nothing where it would add under one lightmap unit, eased out
+  from two (`lightValue`); the store's hole ends at 277 units after one rocket, 340 after nine (the reach, 384,
+  still shapes the fade). The relight queues only the surfaces in that and facing it.
+- **Nothing level with the light or over it** (`compiledShare`): it stands for the sky coming down. It lit the walls
+  over the roof through its own hole, each line a trace through the carve.
+- **The search** tries the columns of the boxes the last carve added and those of the older boxes under them (all
+  of them only while there are at most four boxes): 29-32 columns a change after nine rockets (was 90), 0.06-0.11 ms
+  (was 0.15-0.26, growing with every box of the map); nothing at all when no column is new.
+- **Fades by the size of the change** (every relit surface, lamps too: `vr_brush_bake_world_step_light` 4): a step
+  for every four lightmap units, a change under that shown at once, and step 0 (what is shown already) no longer
+  uploaded. One fade a surface as before: the hole's light and the lamps' are one delta, so one fade.
+- **Off** (`vr_skyhole_gain 0`) and a map without sky keys: no search, no slot lit, no line asked; the relight's
+  hashes with it off are next's (155de3ed.., 008f38a3.., 04fea609.. after 1, 5, 9 rockets, as measured on 84f9c50d).
+
+**Cost, the store's roof, 1 / 5 / 9 rockets** (`scratch/sky3_abba.sh`: off, on, on, off; ThinLTO exe, the timing lock
+held; the PC shared with 3-5 other workers' games in every window, so the milliseconds are comparisons within a
+window; traces, uploads and hashes are exact. No `--exclusive` run: the machine was never free.)
+
+| | pool ms (medians) | traces | uploads | main thread's worst frame |
+|---|---|---|---|---|
+| before (84f9c50d), off, 2 runs | 26.9 / 202 / 353 | 16.3k / 138k / 231k | 70 / 727 / 1186 | - |
+| before, on, 2 runs | 33.4 / 264 / 453 (+24% / +30% / +28%) | 23.0k / 202k / 336k (+41% / +45% / +45%) | 870 / 4935 / 7583 | - |
+| now, off, 4 runs | 29.9 / 221 / 382 | 16.4k / 139k / 237k | 32 / 494 / 863 | 0.50 / 0.59 / 1.21 ms |
+| now, on, 4 runs | 29.9 / 214 / 366 (-0% / -3% / -4%: inside the noise) | 22.1k / 151k / 250k (+35% / +9% / +6%) | 533 / 2150 / 2783 | 0.42 / 0.59 / 0.59 ms |
+
+  An earlier window of the same build (2 runs each): pool +2% / +9% / +13%, the worst frame +0.02 / +0.09 / +0.19 ms.
+  So: under the 15% target in both windows; the main thread's addition at or under 0.2 ms, not told from the noise
+  in the second. The first rocket's +35% traces are the 4519 lines asked once (compiled-hull lines, the cheap kind);
+  after nine rockets 6.8k lines were asked for the first time and 23k again through the carve (those whose first
+  solid is in a box: ceiling fittings beside the hole, wall tops inside the blasts' boxes). Uploads with the light
+  on are a third of what they were; with it off 27-54% fewer than before (the fades' steps).
+  **Not measured:** time to shown on its own, the Quest 3, an exclusive window.
+
+**Looks, compared** (lightmap units, the floor: before -> now). Under the hole 20 -> 20 after one rocket, 44 46 51 ->
+44 46 51 after five, 43 45 50 -> 44 46 51 after nine; 540 220: 32 -> 33, 51 -> 49, 54 -> 52; the sun's patch (494
+174): 130 -> 130, 138 -> 137, 145 -> 141. The differences are the area's steps (nine rockets: 27072 square units
+open, 20736 used) and the eased end.
+- *The store's dark corner* (660 340: 52 46 35 as compiled) gets nothing from the hole, before and now: not a matter
+  of gain. The light stands 2 units under the roof, and what hangs from the ceiling beside the hole is in its line
+  to that corner. Standing lower (16-24 units under the roof), or the two or three lights below, would fill it;
+  not changed here (it changes the look he approved).
+- *Two or three lights over a wide hole:* not done. With the sights kept an extra light costs its lines once, so it
+  would be cheap to light; what is open is a split that stays put as the hole grows and is the same on every client.
+
+**The same on a remote and after a load.** `vr_light_fixtures` prints the lights' sign (places, values, ends, whatever
+their slots). `mp_geomodskyhole` (new, `mp_test.py`): a listen host holes the store's roof with four rockets; the
+remote has the same count and sign and the floor under the hole lit as the host's (141 from 38, both).
+`vrdestruct_test.sh`: the holed roof saved and loaded: the same sign, the floor within 2 units. Two runs of the nine
+rockets end in the same hashes (e867a092.., e95d4dc7.., e5ce4077..).
+- *Left open:* a piece that falls for want of support and opens a column outside the last carve's boxes is found
+  after a load (every column tried) but not live until a carve there; with at most four boxes every column is tried.
+
+**Tests:** vrdestruct 54/0 (two new: the load); lightfixtures 11/0; worldrelight 21/0; geomodrender 34/0; geomodsave
+37/0; seat_play 63/0; tunables 39/0, 20/0, 3/0, 15/0; mp_geomodlights 12/0, mp_geomodskyhole 13/0 (mp_netsafe 14/0).
+Tunables (Debug, dev builds): `vr_skyhole_step` 1.5, `vr_skyhole_least` 2, `vr_brush_bake_world_step_light` 4.
 
 ## mantlegear: a flat mantle's planted elbows back on the ledge; which merges broke vr_flatmantle_test (branch agent/mantlegear, 2026-12-13)
 - **The failure** (`flatslide_test.sh` 30/3 on 470febccbe, every run): `vr_flatmantle_test` first person 37/6, third
