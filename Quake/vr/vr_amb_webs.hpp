@@ -28,6 +28,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include <glm/vec3.hpp>
+#include "vr_burnfx.hpp"
 
 namespace qvr::ambwebs
 {
@@ -98,4 +99,8 @@ void                  websNear(const glm::vec3& p, float r, int& all, int& shown
 // vr_burnfx_test: the whole web nearest `from` whose middle `ok` takes (false: none), and whether the one there burns.
 [[nodiscard]] bool pickWeb(const glm::vec3& from, bool (*ok)(const glm::vec3& at), glm::vec3& centre);
 [[nodiscard]] bool webBurns(const glm::vec3& centre);
+// burncost: seat `seat`'s view's last draw (vr_burnfx.hpp SeatDraw); every whole web within `radius` of `view` set on
+// fire where it is nearest it (the count).
+[[nodiscard]] burnfx::SeatDraw seatDraw(int seat);
+int                            burnNear(const glm::vec3& view, float radius);
 } // namespace qvr::ambwebs

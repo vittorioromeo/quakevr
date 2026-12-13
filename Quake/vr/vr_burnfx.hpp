@@ -40,6 +40,16 @@ inline constexpr float WEB_UNEVEN = 0.11f; // seconds a web's front is uneven by
 [[nodiscard]] float cellNoise(int gx, int gy);
 // Whether a fire is shown at all (Graphics > Ambient > Burning Glow over 0; at 0 what burns is burnt at once).
 [[nodiscard]] bool fireShown();
+
+// burncost (vr_burnfx_seats_test): what a splitscreen seat's view last drew of the moss or of the webs, and by which
+// clock: both seats must see the same fire (ambmoss::seatDraw, ambwebs::seatDraw).
+struct SeatDraw
+{
+    int   frame{-1};  // host_framecount of that draw
+    float clock{0.f}; // the fire's clock then (cl.time)
+    int   drawn{0};   // the strands drawn (the webs: their vertices)
+    int   alight{0};  // moss: the strands alight on the map (the views share them); webs: the vertices alight
+};
 // The fire's light, times (the Burning Glow setting, 0..4): the shaders' `glow`.
 [[nodiscard]] float fireGlow();
 // Units a second the fire's front spreads from where it was lit (vr_grass_burn_spread; 0: everything at once).

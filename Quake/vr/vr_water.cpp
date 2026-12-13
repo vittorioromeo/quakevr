@@ -52,6 +52,7 @@
 
 #include "Zancle/Algorithm/Count.hpp"
 #include "Zancle/Algorithm/Fill.hpp"
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -583,7 +584,13 @@ GLuint sceneDistances(bool translucent)
 // surface's (the swells are in LiquidWaves' normal): the faces only move on screen and in depth.
 
 constexpr float kPinDistance = 32.f;
-constexpr float kFadeEnd     = 1024.f; // gl_shaders.h, LiquidDisplace
+// (geoflood m2) A flood's light: its template face's lightmap this far inside that face's bounds (a luxel and a half
+// at Quake's 16 units: past the wall's shadow at the pool's edge).
+constexpr float floodLightInset = 24.f;
+// ... a flood's polygon is cut along the lines the pool's lit faces within this of it end at, by so many lines at most
+constexpr float     kFloodCutReach = 192.f;
+constexpr za::SizeT kFloodCuts     = 16;
+constexpr float     kFadeEnd       = 1024.f; // gl_shaders.h, LiquidDisplace
 constexpr float kMaxSwell = 64.f; // the most the swells rise or sink (vr_water_geo_amplitude up to 24, lava 1.3 times), and the ripples (kMaxRipple)
 constexpr za::SizeT kMaxCells = 2u << 20; // grid cells in a map at most (the cell grows past it)
 
@@ -611,6 +618,16 @@ struct MeshFace
     bool     flood    = false; // (geomodwater2) a flood's surface (vr_geomod_water.cpp), not the map's own face
 };
 
+// (geoflood m2) A vertex of a flood's top face as floodLightCheck reads it: where it is, the luxel of its template's
+// lightmap it reads (in that surface's own luxels), the flood face it is of.
+struct FloodLightVert
+{
+    float pos[3];
+    float luxel[2];
+    float ref[2]; // (face -1: a vertex of the pool's own on a rim whose wall is gone) where the pool's light is taken
+    int   surf, face;
+};
+
 
 struct Mesh
 {
@@ -631,10 +648,11 @@ struct Mesh
     unsigned                 generation = 0; // made anew each build
     // (geomodwater2) the floods' surfaces it holds: their working out's generation and epoch, the rises held (a flag
     // a rise), the checks made with them
-    za::U32          floodGen = 0, floodEpoch = 0;
-    bool             floodsTaken = false;
-    za::Vector<char> floodRises;
-    FloodMeshStats   floodStats;
+    za::U32                    floodGen = 0, floodEpoch = 0;
+    bool                       floodsTaken = false;
+    za::Vector<char>           floodRises;
+    FloodMeshStats             floodStats;
+    za::Vector<FloodLightVert> floodLight; // (floodLightCheck's)
 };
 Mesh mesh;
 
@@ -1053,6 +1071,17 @@ struct Segment
     glm::vec2 a, b;
 };
 
+// (geoflood m2) A piece of a map's level face's edge that no other face of the MAP's continues past (the pool's rim as
+// compiled; `gone`: a flood's face continues past it now, the wall there carved away). The lightmap's luxels along it
+// are that wall's shadow (half in the rock): a flood's vertices, and the pool's own beside a gone piece, read the
+// lightmap `depth` units in from it (floodLightInset, half the face's width if it is narrower): lightPoint.
+struct LightRim
+{
+    glm::vec2 a, b, in; // its ends; the unit normal into its face
+    float     depth;
+    bool      gone;
+};
+
 // A rim's piece with its group (buildMesh's pins).
 struct GroupSegment
 {
@@ -1085,8 +1114,9 @@ struct MeshBuild
     za::Vector<za::Vector<int>>       groups;                // the level faces in groups: a kind, a side, a height
     za::Vector<za::Array<int, 3>>     groupKeys;
     double                            area{0.};
-    za::Vector<za::Vector<Segment>>   rims;     // each group's rim
-    za::Vector<za::Vector<Segment>>   faceRims; // the same, by the face whose edge it is on
+    za::Vector<za::Vector<Segment>>   rims;      // each group's rim
+    za::Vector<za::Vector<Segment>>   faceRims;  // the same, by the face whose edge it is on
+    za::Vector<za::Vector<LightRim>>  lightRims; // (geoflood m2) the map's faces' compiled rims, by face
     za::Vector<GroupSegment>          allRims;
     XYBuckets                         rimBuckets;
     za::Vector<int>                   order; // the faces, by texture
@@ -1237,9 +1267,11 @@ void leavesIn(const mnode_t* node, const vec3_t lo, const vec3_t hi, const qmode
 // from the leaves round it (it is in the compiled solid: no leaf of its own).
 void gatherFloods(MeshBuild& b)
 {
-    qmodel_t*            m          = b.m;
-    za::Vector<SrcFace>& faces      = b.faces;
-    const za::SizeT      worldFaces = faces.size();
+    qmodel_t*             m          = b.m;
+    za::Vector<SrcFace>&  faces      = b.faces;
+    const za::SizeT       worldFaces = faces.size();
+    za::Vector<Poly>      pieces, cut;
+    za::Vector<glm::vec2> cutAt; // (an axis, a coordinate)
     for (const geomodwater::MeshFace& mf : b.floods)
     {
         if (mf.poly.size() < 3)
@@ -1260,13 +1292,76 @@ void gatherFloods(MeshBuild& b)
             continue;
         }
         const int type = static_cast<int>(m->textures[texnum]->type);
-        for (int side = 0; side < 2; side++)
+        // (geoflood m2) Cut along the lines the pool's lit faces near it end at: a piece then lies off one face of the
+        // pool, its template, and two pieces off two faces meet on the line those faces share -- both read the pool's
+        // light at the same point there (uncut, a flood across such a line took one face's lightmap held at its
+        // corner: a step of light against the next flood, a tenth of the hall's light). A liquid with no lightmap
+        // (id's maps) is never cut.
+        pieces.clear();
+        pieces.emplaceBack();
+        glm::vec2 plo{1e30f}, phi{-1e30f};
+        for (const glm::vec3& p : mf.poly)
         {
+            pieces[0].pushBack(p);
+            plo = glm::min(plo, glm::vec2(p));
+            phi = glm::max(phi, glm::vec2(p));
+        }
+        cutAt.clear();
+        for (za::SizeT i = 0; i < worldFaces && cutAt.size() < kFloodCuts; i++)
+        {
+            const SrcFace& w = faces[i];
+            if (!w.level || w.texnum != texnum || za::fabs(w.poly[0].z - mf.poly[0].z) > 0.5f ||
+                w.mins[0] > phi.x + kFloodCutReach || w.maxs[0] < plo.x - kFloodCutReach ||
+                w.mins[1] > phi.y + kFloodCutReach || w.maxs[1] < plo.y - kFloodCutReach)
+            {
+                continue;
+            }
+            const msurface_t& ws = m->surfaces[w.surf];
+            if (!ws.samples || (ws.flags & SURF_DRAWTILED))
+            {
+                continue;
+            }
+            for (int a = 0; a < 2; a++)
+            {
+                for (const float at : {w.mins[a], w.maxs[a]})
+                {
+                    const glm::vec2 line{static_cast<float>(a), at};
+                    if (at <= plo[a] + 0.5f || at >= phi[a] - 0.5f ||
+                        za::find(cutAt.begin(), cutAt.end(), line) != cutAt.end())
+                    {
+                        continue;
+                    }
+                    cutAt.pushBack(line);
+                    cut.clear();
+                    for (const Poly& p : pieces)
+                    {
+                        Poly back, front;
+                        splitPoly(p, a, at, back, front);
+                        if (back.size() >= 3)
+                        {
+                            cut.pushBack(ZA_MOVE(back));
+                        }
+                        if (front.size() >= 3)
+                        {
+                            cut.pushBack(ZA_MOVE(front));
+                        }
+                    }
+                    za::genericSwap(pieces, cut);
+                }
+            }
+        }
+        bool noTemplate = false;
+        for (za::SizeT pi = 0; pi < pieces.size() * 2 && !noTemplate; pi++)
+        {
+            const int       side  = static_cast<int>(pi & 1);
+            const Poly&     piece = pieces[pi / 2];
             SrcFace         f;
-            const za::SizeT n = mf.poly.size();
+            const za::SizeT n = piece.size();
+            glm::vec2       centre{0.f};
             for (za::SizeT k = 0; k < n; k++)
             {
-                f.poly.pushBack(mf.poly[side == 0 ? k : n - 1 - k]);
+                f.poly.pushBack(piece[side == 0 ? k : n - 1 - k]);
+                centre += glm::vec2(piece[k]) / static_cast<float>(n);
             }
             const float z = f.poly[0].z;
             f.surf        = -1;
@@ -1300,8 +1395,10 @@ void gatherFloods(MeshBuild& b)
                 {
                     continue;
                 }
-                const float dx    = za::max(w.mins[0] - f.maxs[0], 0.f, f.mins[0] - w.maxs[0]);
-                const float dy    = za::max(w.mins[1] - f.maxs[1], 0.f, f.mins[1] - w.maxs[1]);
+                // (m2: from the piece's middle, not its bounds: a piece touching two faces is off the one its
+                // middle is nearest)
+                const float dx    = za::max(w.mins[0] - centre.x, 0.f, centre.x - w.maxs[0]);
+                const float dy    = za::max(w.mins[1] - centre.y, 0.f, centre.y - w.maxs[1]);
                 const bool  same  = w.group >= 0 && b.groupKeys[static_cast<za::SizeT>(w.group)] == key;
                 const float score = (same ? 0.f : 1e7f) + ((w.normal[2] > 0.f) == (side == 0) ? 0.f : 1e6f) + dx * dx +
                                     dy * dy;
@@ -1314,7 +1411,8 @@ void gatherFloods(MeshBuild& b)
             if (f.tmpl < 0)
             {
                 b.noTmpl++;
-                break; // (no face of its texture in the world: not drawn as its liquid)
+                noTemplate = true; // (no face of its texture in the world: not drawn as its liquid)
+                continue;
             }
             const SrcFace& t = faces[static_cast<za::SizeT>(f.tmpl)];
             f.verts          = t.verts;
@@ -1355,6 +1453,8 @@ void findRims(MeshBuild& b)
     za::Vector<za::Vector<Segment>>& faceRims = b.faceRims;
     rims.resize(b.groups.size());
     faceRims.resize(faces.size());
+    za::Vector<za::Vector<LightRim>>& lightRims = b.lightRims;
+    lightRims.resize(faces.size());
     XYBuckets faceBuckets; // the level faces (insideXY's slack included)
     faceBuckets.build(static_cast<int>(faces.size()),
                       [&](int i, glm::vec2& lo, glm::vec2& hi)
@@ -1390,24 +1490,52 @@ void findRims(MeshBuild& b)
                 const glm::vec2 out = glm::vec2((b - a).y, -(b - a).x) / len * f.winding; // right of a->b: out of a CCW face
                 const int samples  = za::max(1, static_cast<int>(za::ceil(len / 2.f)));
                 int       runStart = -1;
+                // (geoflood m2) the light rims' runs: 1 the map's rim still, 2 a flood past it now (0: the map's
+                // own face goes on); the face's width in from this edge
+                int   lightStart = 0, lightState = 0;
+                float width = 0.f;
+                for (za::SizeT q = 0; q < n; q++)
+                {
+                    width = za::max(width, glm::dot(glm::vec2(f.poly[q]) - a, -out));
+                }
                 for (int k = 0; k <= samples; k++)
                 {
-                    bool open = false;
+                    bool open  = false;
+                    int  light = 0;
                     if (k < samples)
                     {
-                        const glm::vec2 p = a + (b - a) * ((k + 0.5f) / samples) + out * 0.5f;
-                        open              = true;
+                        const glm::vec2 p     = a + (b - a) * ((k + 0.5f) / samples) + out * 0.5f;
+                        bool            world = false, flood = false;
                         faceBuckets.at(p,
                                        [&](int other)
                         {
                             const SrcFace& o = faces[static_cast<za::SizeT>(other)];
                             if (other != static_cast<int>(fi) && o.group == f.group && insideXY(o, p))
                             {
-                                open = false;
-                                return false;
+                                if (o.surf >= 0)
+                                {
+                                    world = true;
+                                    return false;
+                                }
+                                flood = true;
                             }
                             return true;
                         });
+                        open  = !world && !flood;
+                        light = f.surf < 0 || world ? 0 : flood ? 2 : 1;
+                    }
+                    if (light != lightState)
+                    {
+                        if (lightState != 0)
+                        {
+                            lightRims[fi].pushBack({a + (b - a) * (static_cast<float>(lightStart) / samples),
+                                                    a + (b - a) * (static_cast<float>(k) / samples),
+                                                    -out,
+                                                    width, // (its depth: below, once the face's rims are known)
+                                                    lightState == 2});
+                        }
+                        lightStart = k;
+                        lightState = light;
                     }
                     if (open && runStart < 0)
                     {
@@ -1420,6 +1548,18 @@ void findRims(MeshBuild& b)
                         runStart = -1;
                     }
                 }
+            }
+            // (geoflood m2) a light rim's depth: the inset, the face's width if it is narrower (its far edge's
+            // luxels, where the pool goes on: a step's strip of the hall's pool, 24 wide), half of it if the far edge
+            // is a rim too (a trough: its middle)
+            for (LightRim& r : lightRims[fi])
+            {
+                bool facing = false;
+                for (const LightRim& o : lightRims[fi])
+                {
+                    facing = facing || glm::dot(o.in, r.in) < -0.9f;
+                }
+                r.depth = za::min(floodLightInset, facing ? r.depth * 0.5f : r.depth);
             }
         }
     });
@@ -1482,6 +1622,41 @@ float pinAt(const MeshBuild& b, int group, const glm::vec3& p)
     return 1.f + d; // the shaders' pin: smoothstep(1, 1 + kPinDistance); the foam's distance to the shore
 }
 
+// (geoflood m2) Where a point of a map's level face (or a flood's, brought to its template's bounds) reads that face's
+// lightmap: `depth` in from each of the face's light rims it lies along. `own`: a vertex of the pool's own, moved only
+// if it lies along a rim whose wall is gone (elsewhere a standing wall's shadow stays as compiled) -- and then, as a
+// flood's, in from every rim it lies along: a flood's vertex and the pool's at one place read the same point.
+glm::vec3 lightPoint(const za::Vector<LightRim>& rims, glm::vec3 p, bool own)
+{
+    // how far short of the rim's depth p is (0 or less: not along it, or far enough in)
+    const auto shortOf = [](const LightRim& r, const glm::vec3& q)
+    {
+        const glm::vec2 ab = r.b - r.a, d = glm::vec2(q) - r.a;
+        const float     len = glm::length(ab);
+        if (len < 0.01f)
+        {
+            return 0.f;
+        }
+        const float along = glm::dot(d, ab) / len;
+        return along >= -0.01f && along <= len + 0.01f ? r.depth - glm::dot(d, r.in) : 0.f;
+    };
+    bool move = !own;
+    for (za::SizeT i = 0; !move && i < rims.size(); i++)
+    {
+        move = rims[i].gone && shortOf(rims[i], p) > 0.f;
+    }
+    for (za::SizeT i = 0; move && i < rims.size(); i++)
+    {
+        const float by = shortOf(rims[i], p);
+        if (by > 0.f)
+        {
+            p.x += rims[i].in.x * by;
+            p.y += rims[i].in.y * by;
+        }
+    }
+    return p;
+}
+
 // The faces, by texture: their vertices, their triangles (cut, or the polygon's fan) and their fans.
 // Each face's vertices (shared within the face only) and triangles made on the pool, numbered from 0.
 void makeFaces(MeshBuild& b)
@@ -1513,6 +1688,25 @@ void makeFaces(MeshBuild& b)
             FaceMade&      fm = made[k];
             const Affine   affine(f.tmpl >= 0 ? faces[static_cast<za::SizeT>(f.tmpl)] : f);
             index.clear();
+            // (geoflood m2) the pool's own face beside a wall that is gone: its lightmap's bounds, for its vertices
+            // along that rim (lightPoint)
+            bool  ownGone  = false;
+            float ownLo[2] = {1e30f, 1e30f}, ownHi[2] = {-1e30f, -1e30f};
+            if (f.tmpl < 0 && f.level)
+            {
+                for (const LightRim& r : b.lightRims[static_cast<za::SizeT>(order[k])])
+                {
+                    ownGone = ownGone || r.gone;
+                }
+                for (za::SizeT q = 0; ownGone && q < f.poly.size(); q++)
+                {
+                    for (int a = 0; a < 2; a++)
+                    {
+                        ownLo[a] = za::min(ownLo[a], f.verts[q].st[2 + a]);
+                        ownHi[a] = za::max(ownHi[a], f.verts[q].st[2 + a]);
+                    }
+                }
+            }
             const auto vertex = [&](const glm::vec3& p)
             {
                 const za::U64 key = (static_cast<za::U64>(za::llround(p.x * 16.f) & 0x1fffff) << 42) |
@@ -1527,10 +1721,38 @@ void makeFaces(MeshBuild& b)
                 fm.verts.pushBack(affine.at(p, !f.level ? 0.f : f.submerged ? -1.f : pinAt(b, f.group, p)));
                 if (f.tmpl >= 0)
                 {
-                    // (a flood's: its template's lightmap held at that face's edge, not read past its block)
+                    // (a flood's: its template's lightmap, not read past its block. geoflood m2: read floodLightInset
+                    // inside that face's bounds, not at its edge: the pool's last luxels along its wall are the
+                    // wall's shadow (half in the rock), and a flood lit by them was a darker water than the pool
+                    // beside it, with a straight seam at the old rim -- the same with the water opaque, so no
+                    // matter of what shows through.)
+                    // (m2, second pass: in from the template's compiled RIMS only, not from an edge another face
+                    // of the pool continues past -- two floods off two faces of one pool read the same point at the
+                    // edge those share, no step of light between them)
+                    const SrcFace& t = faces[static_cast<za::SizeT>(f.tmpl)];
+                    glm::vec3      q = p;
                     for (int a = 0; a < 2; a++)
                     {
-                        fm.verts.back().st[2 + a] = za::clamp(fm.verts.back().st[2 + a], f.lmLo[a], f.lmHi[a]);
+                        q[a] = za::clamp(p[a], t.mins[a], t.maxs[a]);
+                    }
+                    const auto lit = affine.at(lightPoint(b.lightRims[static_cast<za::SizeT>(f.tmpl)], q, false), 0.f);
+                    for (int a = 0; a < 2; a++)
+                    {
+                        fm.verts.back().st[2 + a] = za::clamp(lit.st[2 + a], f.lmLo[a], f.lmHi[a]);
+                    }
+                }
+                else if (ownGone)
+                {
+                    // (the thin dark line left along the old rim: the pool's own edge luxels, shadowed by a wall
+                    // that is gone)
+                    const glm::vec3 q = lightPoint(b.lightRims[static_cast<za::SizeT>(order[k])], p, true);
+                    if (q != p)
+                    {
+                        const auto lit = affine.at(q, 0.f);
+                        for (int a = 0; a < 2; a++)
+                        {
+                            fm.verts.back().st[2 + a] = za::clamp(lit.st[2 + a], ownLo[a], ownHi[a]);
+                        }
                     }
                 }
                 index.emplace(key, v);
@@ -1814,6 +2036,44 @@ void takeFloods(MeshBuild& b, Mesh& out)
 // (geomodwater2) The floods' checks (floodMeshStats): their faces' texture coordinates their template's texinfo's
 // (a liquid's: the plane's dot product over 128, no offset: r_brush.c), the shore on them, and the map's shore with a
 // flood face just past it (a wall that is gone: stale).
+// (geoflood m2, floodLightCheck) A map's face's lightmap coordinates as its own luxels: both run straight along the
+// texture's axes, fitted to the face's vertices.
+struct LuxelMap
+{
+    float scale[2] = {0.f, 0.f}, lmBase[2] = {0.f, 0.f}, luxBase[2] = {0.f, 0.f};
+
+    LuxelMap(const SrcFace& t, const msurface_t& ts)
+    {
+        const mtexinfo_t* ti = ts.texinfo;
+        for (int a = 0; a < 2; a++)
+        {
+            const auto luxelOf = [&](const glm::vec3& p)
+            {
+                return (p.x * ti->vecs[a][0] + p.y * ti->vecs[a][1] + p.z * ti->vecs[a][2] + ti->vecs[a][3] -
+                        static_cast<float>(ts.texturemins[a])) /
+                       16.f;
+            };
+            lmBase[a]  = t.verts[0].st[2 + a];
+            luxBase[a] = luxelOf(t.poly[0]);
+            float most = 0.5f;
+            for (za::SizeT q = 1; q < t.poly.size(); q++)
+            {
+                const float dl = luxelOf(t.poly[q]) - luxBase[a], ds = t.verts[q].st[2 + a] - lmBase[a];
+                if (za::fabs(dl) > most && za::fabs(ds) > 1e-9f)
+                {
+                    most     = za::fabs(dl);
+                    scale[a] = dl / ds;
+                }
+            }
+        }
+    }
+
+    [[nodiscard]] float at(int a, float st) const
+    {
+        return luxBase[a] + (st - lmBase[a]) * scale[a];
+    }
+};
+
 void checkFloods(const MeshBuild& b)
 {
     Mesh&           dst = *b.out;
@@ -1821,17 +2081,51 @@ void checkFloods(const MeshBuild& b)
     st                  = FloodMeshStats{};
     st.noTex            = b.noTex;
     st.noTmpl           = b.noTmpl;
+    dst.floodLight.clear();
     for (za::SizeT k = 0; k < b.order.size(); k++)
     {
         const SrcFace& f = b.faces[static_cast<za::SizeT>(b.order[k])];
+        if (f.surf >= 0 && f.level && f.normal[2] > 0.f)
+        {
+            // (geoflood m2, floodLightCheck) the pool's own vertices on a rim whose wall is gone: what they read,
+            // and where the pool's light beside them is taken (32 in; a narrow face: its middle)
+            const LuxelMap map(f, b.m->surfaces[f.surf]);
+            for (const LightRim& r : b.lightRims[static_cast<za::SizeT>(b.order[k])])
+            {
+                const glm::vec2 ab  = r.b - r.a;
+                const float     len = glm::length(ab);
+                for (za::SizeT q = 0; r.gone && len > 0.01f && q < b.made[k].verts.size(); q++)
+                {
+                    const MeshVert& v     = b.made[k].verts[q];
+                    const glm::vec2 d     = glm::vec2{v.pos[0], v.pos[1]} - r.a;
+                    const float     along = glm::dot(d, ab) / len;
+                    if (along >= 0.f && along <= len && glm::dot(d, r.in) < 1.f)
+                    {
+                        dst.floodLight.pushBack(
+                            {{v.pos[0], v.pos[1], v.pos[2]},
+                             {map.at(0, v.st[2]), map.at(1, v.st[3])},
+                             {v.pos[0] + r.in.x * r.depth, v.pos[1] + r.in.y * r.depth},
+                             f.surf,
+                             -1});
+                    }
+                }
+            }
+        }
         if (f.surf >= 0 || f.tmpl < 0)
         {
             continue;
         }
         st.faces++;
-        const mtexinfo_t* ti = b.m->surfaces[b.faces[static_cast<za::SizeT>(f.tmpl)].surf].texinfo;
+        const SrcFace&    t  = b.faces[static_cast<za::SizeT>(f.tmpl)];
+        const mtexinfo_t* ti = b.m->surfaces[t.surf].texinfo;
+        const LuxelMap    map(t, b.m->surfaces[t.surf]);
         for (const MeshVert& v : b.made[k].verts)
         {
+            if (f.normal[2] > 0.f)
+            {
+                dst.floodLight.pushBack(
+                    {{v.pos[0], v.pos[1], v.pos[2]}, {map.at(0, v.st[2]), map.at(1, v.st[3])}, {0.f, 0.f}, t.surf, st.faces});
+            }
             st.verts++;
             for (int a = 0; a < 2; a++)
             {
@@ -1979,6 +2273,7 @@ void putFloodBuild(FloodBuild& fb)
     mesh.floodsTaken = true;
     mesh.floodRises  = ZA_MOVE(o.floodRises);
     mesh.floodStats  = o.floodStats;
+    mesh.floodLight  = ZA_MOVE(o.floodLight);
     mesh.framecount  = -1; // (this frame's views pick their faces again)
     mesh.generation++;
     gridPins               = ZA_MOVE(fb.pins); // (made on the pool)
@@ -2072,6 +2367,213 @@ FloodMeshStats floodMeshStats()
     FloodMeshStats s = mesh.floodStats;
     s.current        = mesh.built && mesh.floodsTaken && mesh.floodGen == geomodwater::meshGeneration();
     return s;
+}
+
+FloodLightCheck floodLightCheck()
+{
+    FloodLightCheck c;
+    const qmodel_t* m = mesh.model;
+    if (!mesh.built || !m || cl.worldmodel != m)
+    {
+        return c;
+    }
+    const auto lit = [](const msurface_t& s) { return s.samples && !(s.flags & SURF_DRAWTILED) && s.styles[0] != 255; };
+    // a surface's light at a luxel of its lightmap (between four, as it is drawn; its first style, the colours' mean)
+    const auto lightAt = [](const msurface_t& s, float ls, float lt)
+    {
+        const int smax = (s.extents[0] >> 4) + 1, tmax = (s.extents[1] >> 4) + 1;
+        ls             = za::clamp(ls, 0.f, static_cast<float>(smax - 1));
+        lt             = za::clamp(lt, 0.f, static_cast<float>(tmax - 1));
+        const int   s0 = static_cast<int>(ls), t0 = static_cast<int>(lt);
+        const int   s1 = za::min(s0 + 1, smax - 1), t1 = za::min(t0 + 1, tmax - 1);
+        const float fs = ls - static_cast<float>(s0), ft = lt - static_cast<float>(t0);
+        const auto  at = [&](int x, int y)
+        {
+            const byte* p = s.samples + (y * smax + x) * 3;
+            return static_cast<float>(p[0] + p[1] + p[2]) / 3.f;
+        };
+        return (at(s0, t0) * (1.f - fs) + at(s1, t0) * fs) * (1.f - ft) + (at(s0, t1) * (1.f - fs) + at(s1, t1) * fs) * ft;
+    };
+    const auto lightAtPoint = [&](const msurface_t& s, const glm::vec2& p, float z)
+    {
+        float l[2];
+        for (int a = 0; a < 2; a++)
+        {
+            const float* v = s.texinfo->vecs[a];
+            l[a]           = (p.x * v[0] + p.y * v[1] + z * v[2] + v[3] - static_cast<float>(s.texturemins[a])) / 16.f;
+        }
+        return lightAt(s, l[0], l[1]);
+    };
+    // the map's own level liquid faces with a lightmap
+    struct Pool
+    {
+        const msurface_t*     s = nullptr;
+        za::Vector<glm::vec2> poly;
+        float                 z = 0.f;
+    };
+    za::Vector<Pool> pools;
+    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces; i++)
+    {
+        const msurface_t& s = m->surfaces[i];
+        if (!(s.flags & SURF_DRAWTURB) || s.numedges < 3 || !lit(s) || za::fabs(s.plane->normal[2]) < 0.99f)
+        {
+            continue;
+        }
+        Pool p;
+        p.s = &s;
+        for (int k = 0; k < s.numedges; k++)
+        {
+            const int    e = m->surfedges[s.firstedge + k];
+            const float* v = m->vertexes[e >= 0 ? m->edges[e].v[0] : m->edges[-e].v[1]].position;
+            p.poly.pushBack(glm::vec2{v[0], v[1]});
+            p.z = v[2];
+        }
+        pools.pushBack(ZA_MOVE(p));
+    }
+    const auto holds = [](const Pool& p, const glm::vec2& q)
+    {
+        bool pos = false, neg = false;
+        for (za::SizeT k = 0; k < p.poly.size(); k++)
+        {
+            const float x = cross2(p.poly[(k + 1) % p.poly.size()] - p.poly[k], q - p.poly[k]);
+            pos           = pos || x > 0.01f;
+            neg           = neg || x < -0.01f;
+        }
+        return !(pos && neg);
+    };
+    struct Seen
+    {
+        float light;
+        int   face;
+    };
+    ankerl::unordered_dense::map<za::U64, Seen> seen;
+    double                                      ratioSum = 0.0, lineSum = 0.0;
+    c.ratioMin = c.lineMin = c.lightMin = c.rawMin = 1e30f;
+    for (const FloodLightVert& v : mesh.floodLight)
+    {
+        const msurface_t& ts = m->surfaces[v.surf];
+        if (v.face < 0)
+        {
+            // (the pool's own vertex on a rim whose wall is gone: what it reads over the pool's light beside it; and
+            // the lightmap's own luxel there, the shadow it no longer reads)
+            if (lit(ts))
+            {
+                const float ref  = za::max(lightAtPoint(ts, glm::vec2{v.ref[0], v.ref[1]}, v.pos[2]), 1.f);
+                const float line = lightAt(ts, v.luxel[0], v.luxel[1]) / ref;
+                lineSum += static_cast<double>(line);
+                if (line < c.lineMin)
+                {
+                    c.lineMin      = line;
+                    c.lineMinAt[0] = v.pos[0];
+                    c.lineMinAt[1] = v.pos[1];
+                }
+                c.rawMin = za::min(c.rawMin, lightAtPoint(ts, glm::vec2{v.pos[0], v.pos[1]}, v.pos[2]) / ref);
+                c.linePoints++;
+            }
+            continue;
+        }
+        c.verts++;
+        if (!lit(ts))
+        {
+            c.unlit++;
+            continue;
+        }
+        const float light = lightAt(ts, v.luxel[0], v.luxel[1]);
+        c.lightMin        = za::min(c.lightMin, light);
+        c.lightMax        = za::max(c.lightMax, light);
+        const za::U64 key = (static_cast<za::U64>(za::llround(v.pos[0] * 16.f) & 0x1fffff) << 42) |
+                            (static_cast<za::U64>(za::llround(v.pos[1] * 16.f) & 0x1fffff) << 21) |
+                            static_cast<za::U64>(za::llround(v.pos[2] * 16.f) & 0x1fffff);
+        const auto    it  = seen.find(key);
+        if (it == seen.end())
+        {
+            seen.emplace(key, Seen{light, v.face});
+        }
+        else if (it->second.face != v.face)
+        {
+            if (za::fabs(it->second.light - light) > c.seamMax)
+            {
+                c.seamMax   = za::fabs(it->second.light - light);
+                c.seamAt[0] = v.pos[0];
+                c.seamAt[1] = v.pos[1];
+            }
+        }
+        // the pool's rim nearest to it
+        const glm::vec2 q{v.pos[0], v.pos[1]};
+        float           best = 1e30f;
+        glm::vec2       rim{};
+        const Pool*     rimPool = nullptr;
+        for (const Pool& p : pools)
+        {
+            if (za::fabs(p.z - v.pos[2]) > 0.5f || p.s->texinfo->texnum != ts.texinfo->texnum)
+            {
+                continue;
+            }
+            if (holds(p, q))
+            {
+                best = 0.f;
+                break;
+            }
+            for (za::SizeT k = 0; k < p.poly.size(); k++)
+            {
+                const glm::vec2 a = p.poly[k], ab = p.poly[(k + 1) % p.poly.size()] - a;
+                const float     len2 = glm::dot(ab, ab);
+                const glm::vec2 on   = a + ab * (len2 > 0.f ? za::clamp(glm::dot(q - a, ab) / len2, 0.f, 1.f) : 0.f);
+                const float     d    = glm::length(q - on);
+                if (d < best)
+                {
+                    best    = d;
+                    rim     = on;
+                    rimPool = &p;
+                }
+            }
+        }
+        if (!rimPool || best < 0.05f)
+        {
+            continue; // (no pool of its liquid at its height, or it is on the pool's own face)
+        }
+        const glm::vec2 in  = (rim - q) / best;
+        float           ref = -1.f;
+        for (const float depth : {floodLightInset, 16.f, 8.f, 1.f})
+        {
+            const glm::vec2 at = rim + in * depth;
+            for (const Pool& p : pools)
+            {
+                if (za::fabs(p.z - v.pos[2]) <= 0.5f && p.s->texinfo->texnum == ts.texinfo->texnum && holds(p, at))
+                {
+                    ref = lightAtPoint(*p.s, at, p.z);
+                    break;
+                }
+            }
+            if (ref >= 0.f)
+            {
+                c.narrow += depth < floodLightInset ? 1 : 0;
+                break;
+            }
+        }
+        if (ref < 0.f)
+        {
+            continue;
+        }
+        c.compared++;
+        const float ratio = light / za::max(ref, 1.f);
+        ratioSum += static_cast<double>(ratio);
+        c.ratioMin = za::min(c.ratioMin, ratio);
+        if (ratio > c.ratioMax)
+        {
+            c.ratioMax      = ratio;
+            c.ratioMaxAt[0] = v.pos[0];
+            c.ratioMaxAt[1] = v.pos[1];
+        }
+        c.dark += ratio < 0.85f && ref - light > 12.f ? 1 : 0;
+    }
+    c.ratioMean = c.compared > 0 ? static_cast<float>(ratioSum / c.compared) : 0.f;
+    c.lineMean  = c.linePoints > 0 ? static_cast<float>(lineSum / c.linePoints) : 0.f;
+    c.ratioMin  = c.compared > 0 ? c.ratioMin : 0.f;
+    c.lightMin  = c.lightMax > 0.f ? c.lightMin : 0.f;
+    c.lineMin   = c.linePoints > 0 ? c.lineMin : 0.f;
+    c.rawMin    = c.linePoints > 0 ? c.rawMin : 0.f;
+    return c;
 }
 
 namespace

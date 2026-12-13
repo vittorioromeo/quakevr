@@ -2452,6 +2452,7 @@ extern "C" void VR_DrawSceneOpaque()
     grass::draw();            // procedural 3D grass & underwater kelp (vr_grass.cpp)
     {
         QVR_TRACY_SCOPE(zoneMoss, "vr moss frame"); // (profiling builds, perf2: its stream and update too)
+        QVR_PROFILE("moss frame");                  // (burncost: the profile's "moss" row: its stream, burns and draws)
         ambmoss::draw(); // hanging moss and roots under ledges and ceilings (vr_amb_moss.cpp)
     }
     permanent::drawCheck(); // vr_toolgun_permanent_loadtest: the permanent entities in this frame (vr_permanent.cpp)

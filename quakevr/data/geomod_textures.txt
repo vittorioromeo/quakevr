@@ -32,3 +32,5 @@ edoor01_1 material metal
 sfloor4_2 material metal
 uwall1_2 material stone
 wiz1_4 material stone
+qd_lightpanel material metal
+qd_lightstrip material metal
