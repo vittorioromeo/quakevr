@@ -13,8 +13,13 @@
 // - seat 2's occluders take in the grunt, seat 1's don't.
 // Then seat 2 leaves and (not desk) seat 1 stands on seat 2's spot, looking the same way: its occluders (the world's:
 // not its own body's, no player's) are the ones seat 2 had there, the same view in single player.
-// Each step waits on its condition (every seat in play drawn so many times); a give-up after stepFrames frames fails.
-// Verdict "ao_seat_test: N passed, M failed".
+// Each step waits on its condition (every seat in play standing on the floor, then drawn so many times); a give-up
+// after stepFrames frames fails.
+// (seatfails, 2026-12-13) The players stand on the map's floor: setpos turns noclip on and leaves a player hanging
+// where it put him, and the spots are 16 units over the floor. Since the bodies' feet find the ground under them
+// (terrainik, 9caf94c0c4) a hanging player's copy reached down to the real floor, 16 units under his box's: the "stands
+// on his own floor" checks failed (lowest shape -0.9, his floor 16.0) on a body drawn right. "noclip 0" after each
+// setpos lets him down, and his box's floor is the map's. Verdict "ao_seat_test: N passed, M failed".
 
 #include "q_types.h"
 #include "cvar_type.h"
@@ -67,6 +72,8 @@ constexpr float       gruntAt[2] = {616.f, 72.f};
 constexpr const char* nearSpot   = "480 48 40 0 0 0";
 constexpr const char* farSpot    = "-272 2928 -40 0 0 0";
 constexpr const char* besideSpot = "480 112 40 0 0 0"; // (aoseat2) seat 1 beside seat 2, both facing the grunt
+// (seatfails) after a setpos: both seats let down onto the floor (setpos's noclip off)
+constexpr const char* onTheFloor = "seat 1 noclip 0\nseat 2 noclip 0\n";
 
 enum class Step
 {
@@ -118,8 +125,33 @@ void go(const Step s)
     }
 }
 
+// Seat s's player as the server has him: walking (not setpos's noclip), on the ground.
+[[nodiscard]] bool standing(const int s)
+{
+    const clientseat_t* n = CL_SeatNetIfMade(s);
+    const int           p = n ? n->cstate.viewentity : 0;
+    if (!sv.active || p <= 0 || p > svs.maxclients)
+    {
+        return false;
+    }
+    const edict_t* e = svs.clients[p - 1].edict;
+    return e && static_cast<int>(e->v.movetype) == MOVETYPE_WALK && (static_cast<int>(e->v.flags) & FL_ONGROUND) != 0;
+}
+
+// Every seat in play has stood on the floor for its last `n` draws (the draws count anew while one is still let down).
 [[nodiscard]] bool drawn(const int n)
 {
+    for (int s = 0; s < seat::maxSeats; s++)
+    {
+        if (seat::plays(s) && !standing(s))
+        {
+            for (int i = 0; i < seat::maxSeats; i++)
+            {
+                test.drawnAt[i] = V_SeatViewOf(i)->drawnframes;
+            }
+            return false;
+        }
+    }
     for (int s = 0; s < seat::maxSeats; s++)
     {
         if (seat::plays(s) && V_SeatViewOf(s)->drawnframes - test.drawnAt[s] < n)
@@ -514,6 +546,7 @@ void testFrame()
             }
             Cbuf_AddText("seat 1 notarget\nseat 2 notarget\n");
             Cbuf_AddText(va("seat 1 setpos %s\nseat 2 setpos %s\n", farSpot, nearSpot));
+            Cbuf_AddText(onTheFloor);
             go(Step::Placed);
             return;
         case Step::Placed:
@@ -524,6 +557,7 @@ void testFrame()
             if (t.phase == 1) // (vr_ao_hash and vr_ao_show ran with both seats in play)
             {
                 Cbuf_AddText(va("seat 1 setpos %s\n", besideSpot));
+                Cbuf_AddText(onTheFloor);
                 go(Step::Together);
                 return;
             }
@@ -555,7 +589,7 @@ void testFrame()
                 t.tally.verdict("ao_seat_test");
                 return;
             }
-            Cbuf_AddText(va("seat 1 setpos %s\n", nearSpot));
+            Cbuf_AddText(va("seat 1 setpos %s\nseat 1 noclip 0\n", nearSpot));
             go(Step::Single);
             return;
         }
