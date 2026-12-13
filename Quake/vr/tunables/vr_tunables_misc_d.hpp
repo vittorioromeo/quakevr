@@ -76,7 +76,7 @@ inline constexpr Tunable vr_dw_lance_hit_smoke{"vr_dw_lance_hit_smoke", "6", tun
 inline constexpr Tunable vr_dw_lance_embed_length{"vr_dw_lance_embed_length", "5", tunableValue("5")};
 inline constexpr Tunable vr_dw_lance_embed_tip{"vr_dw_lance_embed_tip", "15", tunableValue("15")};
 inline constexpr Tunable vr_dw_lance_embed_speed{"vr_dw_lance_embed_speed", "0", tunableValue("0")};
-inline constexpr Tunable vr_dw_lance_shake_charge{"vr_dw_lance_shake_charge", "0.05", tunableValue("0.05")};
+inline constexpr Tunable vr_dw_lance_shake_charge{"vr_dw_lance_shake_charge", "0.08", tunableValue("0.08")};
 inline constexpr Tunable vr_dw_lance_shake_fire{"vr_dw_lance_shake_fire", "0.3", tunableValue("0.3")};
 inline constexpr Tunable vr_dw_lance_shake_time{"vr_dw_lance_shake_time", "0.35", tunableValue("0.35")};
 inline constexpr Tunable vr_dw_lance_haptic_charge{"vr_dw_lance_haptic_charge", "0.15", tunableValue("0.15")};
