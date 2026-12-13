@@ -11549,3 +11549,7 @@ Follows "small1213b" above. One commit each.
 
 Scripts (scratch/): `small1213c_mp.sh` (mp_test.py N times), `small1213c_fps.sh` and `small1213c_first.sh` (blade with
 the attacker's game held up on purpose), `small1213c_swinglog.py` (a server log's melee lines).
+
+## patchnotes: PATCH_NOTES_1.2.md brought up to origin/next f2d6328e29 (branch agent/patchnotes, 2026-12-13)
+
+Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, vr_cvars.inc, menu_paths.txt or the sections above: limb grabs, the firm pull and the shove-off (VR); Automatic Mantling, Climbing Momentum, out of water by the hands, swim gear, Slashes Never Lodge, the teleport ghost; readable enemy swings, their difficulty scaling, straight swings, steady running hands; the drill; burning grass, moss and cobwebs; flat HDR output; Window Frame Rate When Not Focused; the Update highlights panel, Melee Practice, Run Setup (Promote Humanoids, Destruction), the hut panels; Rig Studio and Texture Tweaks for modders; the Experimental section rewritten for the destructible world (craters, drill pits, door debris and Door Debris Weight, floods, sky light and broken lamps, the lights room, protection, Extreme, the Destruction Yard). Network version 56 -> 67. Left out: performance numbers of the carve work (no single player-facing number with its machine), the Quest and the destructible world, limb grabs on a flat screen (not confirmed), tests and tools.
