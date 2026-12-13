@@ -11478,3 +11478,37 @@ relcheck: passed (22s: release-check 15s/56 compiles; release-check-tests 7s/56 
 -- relcheck done
 TESTSDONE
 ```
+
+## small1213c: the knight that walked off under notarget, and the blows "lost" between two players (branch agent/small1213c, 2026-12-13)
+
+Follows "small1213b" above. One commit each.
+
+1. **mp foehold, "B's grip on a knight's belly is a limb grab on the server": the test's fault, twice; the game holds
+   notarget.** With `vr_stealth_debug 1` on the host (12 knights, 2 grips lost):
+   - **Why Alert:** in the scan tick it is spawned in (0.2-0.3 s) the knight sees the grunt the test has just killed 70
+     units before it ("alert (kind 15, power 0.80) at -222 -157 11": STL_A_BODY, `VR_Stealth_LookAbout`), 5 of 12, or
+     hears what the corpse lets fall ("kind 2, power 1.14-1.28": a prop's thud, `VR_Stealth_PropNoise`), 2 of 12 (one
+     had both), turns and walks there: 13-18 units by the grip, B in its way ("walk over: 63 to go"). The earlier try
+     with `vr_stealth_noise 0` alone left the body.
+   - **Does stealth ignore notarget: no.** Every path that notices a player asks it: the sight meter (`FindTarget`),
+     a touch and a grab (`VR_Stealth_Spot`), his own steps, blows and shots (`VR_Stealth_Noise`), his lamp's beam, an
+     ally seen fighting him, an ambusher's ear. A body or a dropped thing is not a player: the monster goes to look and
+     comes back. A lost run without a blow shows it whole: Alert, walk, "idle again" 5 s on, no enemy, health 75.
+   - **Why Hostile to B:** B's own hand struck it. The test put the hand on the belly in one frame; where the enemy
+     stood in its way the server read a blow ("melee event: slap, hand 1, slap (hook) with the open hand, 16.3 m/s,
+     monster_knight", then "hostile" in the same tick), 2 knights of 7: once on a knight that had walked under the hand
+     (a lost grip: `knight_run`, enemy player 2, as small1213b read in 3 of 6), once on one standing where it was put
+     (taken, but in pain and at 0.37 of its balance: "leaning 14 (it catches itself under 14): it goes over", the
+     failure seen once in 12 before). A struck monster turns on who struck it whatever his notarget says: `T_Damage`,
+     Quake's rule.
+   - **Fixed in the test** (`foehold`, `foehold_take`): the host has `vr_stealth_corpses 0; vr_stealth_noise 0` (the
+     knight stays where it stands) and `vr_stealth_debug 1`; B's hand is put 12 units short of the belly on his side
+     and glides the rest in 0.3 s (1 m/s: a reach; the whole way glided in 0.2 s, 4.4 m/s, was a slap in 3 of 5); a
+     lost grip's notes list the stealth's lines and B's blows. The slip's line (`limbRelease`) gives the lean and its
+     limit to two decimals and both tests (`foehold`, raggrab_test `slip`) compare those: whole degrees could not tell
+     14.4 from 14.0. No check changed.
+   - Runs: 20 of 20 at 14 passed, 0 failed (0 alerts, 0 blows on the host in all; the PC busy with other workers'
+     builds, not the load small1213b lost 14 of 28 under); before: 14/0, 14/0, 13/1, 14/0 and, waiting 1.4 s instead of
+     0.6, 11/1, 14/0, 14/0. raggrab_test `slip`, `slipfar`: 2 passed, 0 failed.
+   - **For him to decide:** whether monsters should also leave bodies and dropped things alone while every player has
+     notarget on (a mapper flying about). Left as it is: it changes what the cheat means and no player is targeted.

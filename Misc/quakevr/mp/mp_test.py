@@ -3686,7 +3686,7 @@ def foehold_take(s, srv, b, eb, cls, ahead, label):
     belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
     was not taken by a limb (then the run's notes say where the server had it at each step, small1213b: it is the
     enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
-    since = srv.mark()
+    since = spawned = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
     _, line = srv.wait(r"vr_physics_spawn: \d+ %s at" % cls, 20, since, "%s spawned (%s)" % (cls, label))
     m = re.search(r"vr_physics_spawn: (\d+) \S+ at (-?\d+) (-?\d+) (-?\d+)", line)
@@ -3699,11 +3699,21 @@ def foehold_take(s, srv, b, eb, cls, ahead, label):
     srv.cmd("vr_mp_after 0.6 foehold_stand_%s" % label)  # (it lands and stands; B's place is the server's)
     srv.wait(r"mp_after: .* foehold_stand_%s" % label, 60, mark, "%s stands (%s)" % (cls, label))
     where.append("0.6 s on: " + foehold_where(srv, num, label + "_stood"))
-    b.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % belly)
+    # (small1213c: the hand reaches: put 12 units short of the belly, on B's side of the enemy's box, then 0.3 s over
+    # those 12 units (1 m/s). Put on the belly in one frame it was a blow in 2 runs of 7 ("melee event: slap ... with
+    # the open hand, 16.3 m/s"; glided all its way in 0.2 s, 4.4 m/s, in 3 of 5), and a struck monster turns on who
+    # struck it, notarget or not (Quake's rule): Hostile to B, in pain, half its balance.)
+    reach = srv.mark()
+    b.cmd("vr_mock_hand off -0.35 0.5 -0.3 0 0 0; vr_mock_hand_to main %.1f %.1f %.1f" % (belly[0], belly[1] - 12.0, belly[2]))
     mark = srv.mark()
-    srv.cmd("vr_mp_after 0.3 foehold_hand_%s" % label)
+    srv.cmd("vr_mp_after 0.15 foehold_near_%s" % label)
+    srv.wait(r"mp_after: .* foehold_near_%s" % label, 60, mark, "B's hand before it (%s)" % label)
+    b.cmd("vr_mock_hand_glide 0.3; vr_mock_hand_to main %.1f %.1f %.1f" % belly)
+    mark = srv.mark()
+    srv.cmd("vr_mp_after 0.45 foehold_hand_%s" % label)
     srv.wait(r"mp_after: .* foehold_hand_%s" % label, 60, mark, "B's hand on it (%s)" % label)
-    where.append("B's hand there 0.3 s: " + foehold_where(srv, num, label + "_hand"))
+    b.cmd("vr_mock_hand_glide 0")
+    where.append("B's hand there: " + foehold_where(srv, num, label + "_hand"))
     since = srv.mark()
     b.cmd("vr_mock_button main grip 1")
     try:
@@ -3713,7 +3723,13 @@ def foehold_take(s, srv, b, eb, cls, ahead, label):
         s.note("lost grip (%s %d, spawned at %.0f %.0f %.0f, the hand asked to %.1f %.1f %.1f): %s" % (
             cls, num, mx, my, mz, belly[0], belly[1], belly[2], " || ".join(where)))
         s.note("lost grip (%s): the server: %s" % (label, " | ".join(l.strip()[:200] for l in srv.lines[since:] if l.startswith("foegrab:"))[:600]))
+        # (what moved it: the stealth's own lines (vr_stealth_debug) and any blow of B's since it was spawned)
+        s.note("lost grip (%s): its stealth and B's blows: %s" % (label, " | ".join(
+            l.strip()[:160] for l in srv.lines[spawned:] if (l.startswith("stealth:") and cls in l) or l.startswith("melee event:"))[:900]))
         return None
+    struck = [l.strip()[:120] for l in srv.lines[reach:] if l.startswith("melee event:")]
+    if struck:
+        s.note("B's reach struck it (%s): %s" % (label, " | ".join(struck)[:300]))
     return num, belly, since
 
 
@@ -3816,13 +3832,14 @@ def foehold(s):
     either side."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
-    # (small1213b, OPEN: "B's grip on a knight's belly" lost in 14 runs of 28 under load. B's hand is where it was asked
-    # to be on the server; the knight is not: the stealth's Alert walks it off (goalentity stl_marker, knight_walk, yaw
-    # 292-315, towards where the grunt was killed: 9-15 units in the 0.6 s it is given to stand, 20 by the grip), and
-    # it often ends Hostile to B (enemy: player 2) though both players have notarget ON. vr_stealth_noise 0 on the host
-    # did not stop it (5 lost of 12), so it is not a noise it hears; what draws it is not found. foehold_take's notes
-    # give the knight's place at each step of a lost grip.)
-    a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8; tune vr_foegrab_raggrab_free 10")
+    # (small1213b and c: "B's grip on a knight's belly" was lost in 14 runs of 28 under load: the knight had walked off
+    # B's hand. With vr_stealth_debug on the host: in the tick it is spawned it sees the dead grunt's body 70 units
+    # before it ("alert (kind 15, power 0.80)", STL_A_BODY) or hears what the corpse let fall ("kind 2", a prop's
+    # thud), 6 knights of 12, and walks there: 13-18 units by the grip. That is the game's rule and notarget does not
+    # enter it: no player is noticed (a lost run: Alert, "walk over", "idle again", no enemy). Where it ended Hostile to
+    # B, B's own hand had struck it on its way (foehold_take's reach). So the scene keeps the knight where it stands:
+    # no body noticed, no noise heard, on the host. foehold_take's notes name any alert or blow in a lost grip.)
+    a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_stealth_debug 1; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8; tune vr_foegrab_raggrab_free 10")
     b.cmd("god; notarget")
     client = eb  # (vr_ragdoll_list's "client N": his entity's number)
     got = foehold_take(s, srv, b, eb, "monster_army", 160, "grunt")
@@ -3870,13 +3887,14 @@ def foehold(s):
             line, slipped = "", False
         s.check("B's hand 1.2 m off the knight at once: it slips out of his hand", slipped, line.strip()[:120])
         # (His answer D, as raggrab_test's slip: it catches itself unless it leans past its limit as it slips: then over.
-        # Which, by a degree, varies with the frame B's hand jumped in: 15 against 14 in 1 run of 3.)
+        # Which, by a degree, varies with the frame B's hand jumped in: 15 against 14 in 1 run of 3. small1213c: the
+        # game's line gives both to two decimals: whole degrees read "leaning 14 (under 14): it goes over" as wrong.)
         try:
             _, over = srv.wait(r"limb grab over \(slipped\): monster_knight \(%d\) .*: (it recovers|it goes over)" % num, 30, since,
                                "the slipped knight's outcome")
             text = " ".join(srv.lines[since:])
-            lean = re.search(r"limb grab slipped: monster_knight \(%d\) leaning (\d+) degrees \(it catches itself under (\d+)\)" % num, text)
-            up = bool(lean) and (("it recovers" in over) == (int(lean.group(1)) <= int(lean.group(2))))
+            lean = re.search(r"limb grab slipped: monster_knight \(%d\) leaning ([\d.]+) degrees \(it catches itself under ([\d.]+)\)" % num, text)
+            up = bool(lean) and (("it recovers" in over) == (float(lean.group(1)) <= float(lean.group(2))))
         except StepFailed:
             over, lean, up = "", None, False
         s.check("the knight slipped out of B's hand catches itself, or goes over leaning past its limit", up,
