@@ -7,7 +7,8 @@
 #    switched on in play); the yard's own START OVER and EXTREME buttons pressed; his settings back after leaving it, and
 #    after quitting inside it;
 #  - a new start of the game shows the panel again, and vr_menu_highlights_test: on a flat screen, then in the headset
-#    (the mock).
+#    (the mock); under the cards the "also" list and FULL PATCH NOTES: its fixed address asked for (printed: a test run
+#    never opens a browser), the box with the address without one; with less room the list, then the button left out.
 # The quit's own config is read from a lane's game folder (QVR_LANE=1: run.ps1 leaves it as the game wrote it).
 # Prints "highlights: N passed, M failed".
 AGENT=${1:-questi}
@@ -65,10 +66,16 @@ done
 for mode in flat vr; do
   log=$HERE/scratch/highlights_$mode.log
   args=$([ $mode = flat ] && echo "-ExtraArgs -flatscreenmode" || echo "")
-  bash $KIT/run.sh $AGENT $args -Script "wait5;vr_menu_highlights_test" -Filter '^highlights|^arena preset' \
+  bash $KIT/run.sh $AGENT $args -Script "wait5;vr_menu_highlights_test" -Filter '^highlights|^arena preset|^menu link' \
     -QuitOn '^highlights: [0-9]+ passed' -Timeout 300 > "$log" 2>&1
   grep -a "^highlights: FAIL" "$log" | sed "s/^/  $mode: /"
   expect_verdict "$(cat "$log")" highlights "$mode: vr_menu_highlights_test"
+  # Under the cards: the list and the patch notes' button; its page asked for by its fixed address, no browser opened.
+  check $(grep -qa "holds the cards, the list and the patch notes' button" "$log" && echo 1 || echo 0) "$mode: the list and the patch notes' button under the cards"
+  asked=$(grep -ac "^menu link: opening https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_[0-9.]*\.md " "$log")
+  real=$(grep -a "^menu link: opening" "$log" | grep -vc "(dry run")
+  check $([ "$asked" = 4 ] && [ "$real" = 0 ] && echo 1 || echo 0) "$mode: FULL PATCH NOTES asks for the patch notes' page ($asked times), never a real browser ($real)"
+  check $(grep -qa "PASS less room under it: the list left out first" "$log" && echo 1 || echo 0) "$mode: with less room the list goes first, then the button, then the panel"
   check $(grep -qa "PASS shown on the main menu by itself" "$log" && echo 1 || echo 0) "$mode: closed in the run before, shown again"
   check $(grep -qa "$cards of [0-9]* cards" "$log" && echo 1 || echo 0) "$mode: $cards cards (those whose scene is installed)"
   check $(grep -qa "arena preset: .* 0 entries skipped\|arena preset: [0-9]* waves, [0-9]* foes$" "$log" && ! grep -qa "unknown" "$log" && echo 1 || echo 0) "$mode: the melee waves' foes all known ($(grep -a "arena preset: [0-9]* waves" "$log" | tail -1 | tr -d '\r'))"
