@@ -2801,8 +2801,36 @@ bool tuned(int c)
         return false;
     }
     agposeParse();
+    Key mine, row;
+    if (!archivedKey(c, mine))
+    {
+        return false;
+    }
+    if (!shippedRow(c, row))
+    {
+        return true;
+    }
+    for (int p = 0; p < NumParts; p++)
+    {
+        const glm::vec3 d = mine.v[p] - row.v[p];
+        if (glm::dot(d, d) > 1e-6f)
+        {
+            return true;
+        }
+    }
+    return false; // (his key has shipped since: the row is the same)
+}
+
+bool shippedOwn(int c)
+{
+    c = editTarget(c);
+    if (!validCode(c))
+    {
+        return false;
+    }
+    agposeParse();
     Key k;
-    return archived(c) || shippedRow(c, k);
+    return shippedRow(c, k);
 }
 
 Key fitted(const Key& k, int c, int from, int to)

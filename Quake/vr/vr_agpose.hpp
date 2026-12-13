@@ -437,10 +437,14 @@ void guardUnfold(int code, Key& k);
 // Whether one-handed class code `code` has a key of its own (an archived key, a shipped row of its kind's chain);
 // false: it reads the Melee key.
 [[nodiscard]] bool hasOwnKey(int code);
-// Whether key `code` is one he made (rigcopy: the Copy Pose window marks them and keeps them unless asked): an
-// archived key, or a shipped row of that very code; not one read from elsewhere (another kind's rows fitted, a gun
-// category's rifle key, the Melee key under Sword, Axe and Hammer) and not a key with nothing set.
+// Whether key `code` is one he changed in his config and that has not shipped yet (rigcopy: the Copy Pose window
+// marks them amber and keeps them unless asked): an archived key that is not the shipped row of that very code. A
+// shipped key is not his to keep: every row would be, and a copy would skip nearly every target.
 [[nodiscard]] bool tuned(int code);
+// Whether key `code` has a shipped row of that very code (not one read from elsewhere: another kind's rows fitted, a
+// gun category's rifle key, the Melee key under Sword, Axe and Hammer). The Copy Pose window marks them quietly: a
+// copy replaces them (one undo step brings them back).
+[[nodiscard]] bool shippedOwn(int code);
 // Key `k` of code `code`, made for kind `from`, by the old fit of kind `to` (Copy to the other kind's: its places
 // scaled by the kinds' fit, the rest as it is): the Copy Pose window's start for a copy between humanoids and the
 // measure it is held against.

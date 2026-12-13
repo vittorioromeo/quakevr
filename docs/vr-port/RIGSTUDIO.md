@@ -698,9 +698,11 @@ Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes a
 - **To**: a grid, a row per humanoid and a column per weapon class (built from `agpose::classOrder`: a new class is a new
   column). A cell is empty where the humanoid holds no weapon of the class, `-` where the class has no such pose. **All
   one-handed melee** ticks Sword, Axe and Hammer of the From humanoid, **This class on every humanoid** the From class's
-  column. A cell in **amber** holds keys you tuned (`agpose::tuned`: a key in your config, or a shipped key of that very
-  code; not one read from another kind's rows, a rifle's or the old One-Handed Melee's): they are **kept** unless
-  **Replace the keys I tuned** is ticked (the box counts them).
+  column. A cell in **amber** holds keys you tuned (`agpose::tuned`: a key changed in your config and not shipped yet):
+  they are **kept** unless **Replace the keys I tuned** is ticked (the box counts them). A small **dot** in a cell's
+  corner: the target has a shipped pose of its own (`agpose::shippedOwn`: a row of that very code, not one read from
+  another kind's rows, a rifle's or the old One-Handed Melee's); a copy **replaces** it, and Undo brings it back.
+  Beside Apply the window says what it will do before it does it: "Changes 14 keys, keeps 2 you tuned".
 - **On the same humanoid** the numbers are copied as they are (Sword, Axe and Hammer's Ready is the whole drawn pose,
   rigsplit, so it is the same hand and blade). **Between humanoids** the copy is **Fitted by eye** (or Same numbers): the
   source and the targets stand beside the subject (`qolStandIns`, the Compare grid's row), each key is held on them,
@@ -713,7 +715,11 @@ Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes a
   the Dazzle Shield are copied as numbers (their places are the floor's and the shield's, not the shoulders').
 - **Preview**: the copy is laid on and the source ("from:") and up to seven targets stand side by side, held in the key
   copied (arrows: the other keys; Next humanoids: more than seven); a table lists per target the keys copied, kept, and
-  how far the drawn weapon (degrees) and hand (units) are off the source's. **Apply** keeps it as **one undo step**
+  how far the drawn weapon (degrees) and hand (units) are off the source's. While they stand the view shows the whole
+  row from the front, in the part of the screen the window and the side panels leave free (`copyFrameRow`; framed
+  once per row, again if the window is moved and you have not looked about since); your view is put back when they
+  go (Apply, Discard). The window opens at the left, 640 wide: every class column and the preview's rows in sight on
+  a 1080 lines screen. **Apply** keeps it as **one undo step**
   (keys and IK stretch); **Discard**, closing the window or the studio, a map change put everything back. Apply without
   a preview runs the copy and keeps it.
 - **Ctrl+C / Ctrl+V** with the Pose Keys tool: the key on screen copied; pasted on the key on screen (one undo step):

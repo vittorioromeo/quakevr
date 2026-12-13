@@ -35,6 +35,8 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -96,6 +98,7 @@ struct CopyItem
     bool  eye{false};     // held on stand-ins and measured
     bool  correct{false}; // ... and set by what is measured (else measured only)
     bool  tuned{false};
+    bool  shipped{false}; // (a shipped pose of its own, not in his config: replaced)
     int   status{ItemWaiting};
     int   rounds{0};
     bool  final{false}, measured{false};
@@ -111,7 +114,7 @@ struct CopyItem
 struct CopyCell
 {
     int   kind{0}, klass{0};
-    int   keys{0}, kept{0}, numbers{0};
+    int   keys{0}, kept{0}, numbers{0}, shipped{0};
     float angle{0.f}, reach{0.f};
     bool  measured{false};
 };
@@ -119,7 +122,7 @@ struct CopyCell
 struct CopyCellInfo
 {
     bool holds{false}; // the kind holds a weapon of the class
-    int  keys{0}, tuned{0};
+    int  keys{0}, tuned{0}, shipped{0};
 };
 
 struct CopyStats
@@ -135,6 +138,7 @@ struct CopyTest
     za::String     poses0, stretch0;
     int            base{0}, undoWas{0};
     float          eyeAngle{0.f}, eyeReach{0.f};
+    Camera         cam{}; // his view before the copy by eye
     za::String     before;
 };
 
@@ -178,7 +182,14 @@ struct CopyState : CopyChoice
     za::Vector<int>      keys; // the batch's keys (pose * 10 + phase)
     za::String           before, beforeStretch;
     int                  shownFirst{0}, shownKey{0}; // the preview: the first cell standing, the key held
-    char                 report[256]{};
+    // The view while stand-ins are up: the whole row framed beside the window (copyFrameRow); his camera kept to put
+    // back when they go.
+    Camera camWas{}, camSet{};
+    bool   camSaved{false};
+    int    camN{-1};
+    float  camLo{0.f}, camHi{1.f}; // the free part of the screen's width it was framed for
+    float  winX{0.f}, winW{0.f};   // the window's place on the display (0 wide: not drawn)
+    char   report[256]{};
     // Ctrl+C
     bool        haveClip{false};
     int         clipCode{-1};
@@ -341,7 +352,7 @@ void copyRefreshInfo()
 {
     unsigned sig = static_cast<unsigned>(
         agpose::code(cpy.kind, cpy.klass, cpy.pose, cpy.phase) * 64 + cpy.what * 2 + (cpy.mirror ? 1 : 0));
-    sig = sig * 32u + cpy.parts;
+    sig = (sig * 32u + cpy.parts) * 4u + static_cast<unsigned>(cpy.state);
     for (const char* s = copyPosesText(); *s; s++)
     {
         sig = sig * 31u + static_cast<unsigned char>(*s);
@@ -367,10 +378,57 @@ void copyRefreshInfo()
             {
                 const int dst = copyTargetOf(src[i], k, c, cpy.what, cpy.mirror);
                 ci.keys += dst >= 0 ? 1 : 0;
-                ci.tuned += dst >= 0 && agpose::tuned(dst) ? 1 : 0;
+                if (dst < 0)
+                {
+                    continue;
+                }
+                // (a preview up or a copy running has laid its keys: what the key was when the copy started counts)
+                bool mine = agpose::tuned(dst), row = !mine && agpose::shippedOwn(dst);
+                for (za::SizeT j = 0; cpy.state != 0 && j < cpy.items.size(); j++)
+                {
+                    if (cpy.items[j].dst == dst)
+                    {
+                        mine = cpy.items[j].tuned;
+                        row  = cpy.items[j].shipped;
+                        break;
+                    }
+                }
+                ci.tuned += mine ? 1 : 0;
+                ci.shipped += row ? 1 : 0;
             }
         }
     }
+}
+
+// What Apply would do with the cells ticked now: the keys it changes, the keys of his it keeps (Replace not ticked),
+// the shipped poses of their own among the changed ones.
+struct CopyCount
+{
+    int ticked{0}, keys{0}, tuned{0}, changes{0}, keeps{0}, shipped{0};
+};
+
+[[nodiscard]] CopyCount copyCount()
+{
+    copyRefreshInfo();
+    CopyCount n;
+    for (int k = 0; k < agpose::numKinds; k++)
+    {
+        for (const int c : agpose::classOrder)
+        {
+            const CopyCellInfo& ci = cpy.info[k][c];
+            if (!cpy.to[k][c] || !ci.holds || ci.keys == 0)
+            {
+                continue;
+            }
+            n.ticked++;
+            n.keys += ci.keys;
+            n.tuned += ci.tuned;
+            n.shipped += ci.shipped;
+        }
+    }
+    n.keeps   = cpy.replace ? 0 : n.tuned;
+    n.changes = n.keys - n.keeps;
+    return n;
 }
 
 // ---- By eye: what is drawn on the source carried to the target's body ----
@@ -514,6 +572,77 @@ struct CopyEye
 void copyStandInsOff()
 {
     qolStandIns(nullptr, 0, false);
+    if (cpy.camSaved)
+    {
+        st.cam = cpy.camWas; // (his view back as it was before the stand-ins)
+    }
+    cpy.camSaved = false;
+    cpy.camN     = -1;
+}
+
+// The view on the row of the subject and its `n` stand-ins, all of them in sight from the front, in the part of the
+// screen the windows leave free (this window, the panels at the sides where they are by default). Once per row: he
+// can look about after. His camera is put back when the stand-ins go (copyStandInsOff).
+void copyFrameRow(int n)
+{
+    constexpr float sidePanel = 290.f, body = 60.f, tall = 110.f;
+    const View&     v  = st.view;
+    float           lo = 0.f, hi = 1.f;
+    if (v.w > 1000.f)
+    {
+        float left = sidePanel, right = v.w - sidePanel;
+        if (cpy.winW > 0.f)
+        {
+            const float a = cpy.winX - v.x, b = cpy.winX + cpy.winW - v.x;
+            if (a + b < v.w)
+            {
+                left = za::max(left, b);
+            }
+            else
+            {
+                right = za::min(right, a);
+            }
+        }
+        if (right - left > v.w * 0.3f)
+        {
+            lo = left / v.w;
+            hi = right / v.w;
+        }
+    }
+    // (framed once per row; again when the window moved, if the view is still the one set here: he has not looked
+    // about since)
+    const bool mine  = cpy.camSaved && glm::length(st.cam.focus - cpy.camSet.focus) < 0.01f &&
+                       za::abs(st.cam.dist - cpy.camSet.dist) < 0.01f && za::abs(st.cam.yaw - cpy.camSet.yaw) < 0.01f &&
+                       za::abs(st.cam.pitch - cpy.camSet.pitch) < 0.01f;
+    const bool moved = za::abs(lo - cpy.camLo) > 0.01f || za::abs(hi - cpy.camHi) > 0.01f;
+    if (n == cpy.camN && !(mine && moved))
+    {
+        return;
+    }
+    if (!cpy.camSaved)
+    {
+        cpy.camWas   = st.cam;
+        cpy.camSaved = true;
+    }
+    cpy.camN           = n;
+    cpy.camLo          = lo;
+    cpy.camHi          = hi;
+    const float     tx = v.tanX > 0.05f ? v.tanX : 1.f, ty = v.tanY > 0.05f ? v.tanY : 0.75f;
+    const float     sy = st.stageYaw * 0.0174532925f;
+    const glm::vec3 stageRight{za::sin(sy), -za::cos(sy), 0.f};
+    // (the stand-ins alternate: the first on the subject's right, the next on its left ...)
+    const float gap = qolStandInGap();
+    const int   nr = (n + 1) / 2, nl = n / 2;
+    const float span = gap * static_cast<float>(n) + body;
+    const float dist = za::max(za::max(span / (2.f * tx * (hi - lo) * 0.92f), tall / (2.f * ty * 0.62f)), 60.f);
+    const glm::vec3 centre = st.stage + stageRight * (gap * static_cast<float>(nr - nl) * 0.5f) + glm::vec3{0.f, 0.f, 30.f};
+    // (from the front the subject's right is the screen's left; the row's middle at the free part's middle)
+    st.cam.yaw   = st.stageYaw + 180.f;
+    st.cam.pitch = 6.f;
+    st.cam.dist  = dist;
+    st.cam.look  = false;
+    st.cam.focus = centre + stageRight * (((lo + hi) * 0.5f - 0.5f) * 2.f * dist * tx);
+    cpy.camSet   = st.cam;
 }
 
 // The stand-ins: the source, then the cells from `first` on (`eyeOnly`: of the measured ones).
@@ -529,6 +658,7 @@ void copyStandInsFor(int first, bool eyeOnly)
         list[n++]         = StandIn{c.kind, c.klass};
     }
     qolStandIns(list, n, true);
+    copyFrameRow(n);
 }
 
 // The stand-in of cell `cell` in the batch standing (-1 none).
@@ -547,12 +677,12 @@ void copyStandInsFor(int first, bool eyeOnly)
 
 void copySumUp()
 {
-    int   copied = 0, kept = 0, numbers = 0;
+    int   copied = 0, kept = 0, numbers = 0, shipped = 0;
     float angle = 0.f, reach = 0.f;
     bool  measured = false;
     for (CopyCell& c : cpy.cells)
     {
-        c.keys = c.kept = c.numbers = 0;
+        c.keys = c.kept = c.numbers = c.shipped = 0;
         c.angle = c.reach = 0.f;
         c.measured        = false;
     }
@@ -567,6 +697,8 @@ void copySumUp()
         }
         c.keys++;
         copied++;
+        c.shipped += it.shipped ? 1 : 0;
+        shipped += it.shipped ? 1 : 0;
         c.numbers += it.status == ItemNumbers ? 1 : 0;
         numbers += it.status == ItemNumbers ? 1 : 0;
         if (it.measured)
@@ -587,14 +719,35 @@ void copySumUp()
                    static_cast<double>(angle),
                    static_cast<double>(reach));
     }
+    // (only what happened is said: the shipped poses replaced, the keys of his kept, the keys not held)
+    char overShipped[64]{}, keptText[96]{}, byNumbers[48]{};
+    if (shipped > 0)
+    {
+        q_snprintf(overShipped, sizeof(overShipped), ", %d over a shipped pose of its own", shipped);
+    }
+    if (kept > 0)
+    {
+        q_snprintf(keptText,
+                   sizeof(keptText),
+                   ", %d you tuned kept%s",
+                   kept,
+                   copied == 0 ? " (tick Replace the keys I tuned to overwrite them)" : "");
+    }
+    if (numbers > 0)
+    {
+        q_snprintf(byNumbers, sizeof(byNumbers), ", %d by numbers (not held)", numbers);
+    }
+    const int cells = static_cast<int>(cpy.cells.size());
     q_snprintf(cpy.report,
                sizeof(cpy.report),
-               "%d keys copied to %d humanoid and class cells, %d of yours kept%s, %d by numbers (not held)%s",
+               "%d %s changed on %d humanoid and class %s%s%s%s%s",
                copied,
-               static_cast<int>(cpy.cells.size()),
-               kept,
-               copied == 0 && kept > 0 ? " (tick Replace the keys I tuned to overwrite them)" : "",
-               numbers,
+               copied == 1 ? "key" : "keys",
+               cells,
+               cells == 1 ? "cell" : "cells",
+               overShipped,
+               keptText,
+               byNumbers,
                tail);
 }
 
@@ -749,6 +902,7 @@ bool copyJobStart(bool applyWhenDone, bool measureAll)
                 it.dst     = dst;
                 it.cell    = cell;
                 it.tuned   = agpose::tuned(dst);
+                it.shipped = !it.tuned && agpose::shippedOwn(dst);
                 it.eye     = copyByEye(s, dst, cpy.parts, cpy.how, measureAll);
                 it.correct = it.eye && cpy.how == HowEye;
                 if (it.tuned && !cpy.replace)
@@ -1246,7 +1400,9 @@ void copyWindowBody()
         "beside the subject, and the target's key is set so its weapon points as the source's and its hand sits at "
         "the same place from its own shoulders, by its own shoulder width and arm length; a first draft to adjust. "
         "Pickup and the Dazzle Shield are always copied as numbers. Preview shows the result on the targets standing "
-        "side by side; Apply keeps it (one undo step), Discard puts everything back. With the Pose Keys tool, Ctrl+C "
+        "side by side; Apply keeps it (one undo step), Discard puts everything back. A key you changed in your config "
+        "and that has not shipped yet (an amber cell) is kept unless Replace the keys I tuned is ticked; a shipped "
+        "pose (a dot in the cell) is replaced. With the Pose Keys tool, Ctrl+C "
         "copies the key on screen and Ctrl+V pastes it on the key on screen.");
     ImGui::BeginDisabled(cpy.follow || busy);
     const int nk = copyKindCount();
@@ -1356,7 +1512,6 @@ void copyWindowBody()
     {
         copyClearTo();
     }
-    int ticked = 0, tuned = 0, keys = 0;
     if (ImGui::BeginTable("##to",
                           1 + agpose::numClassOrder,
                           ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_BordersInnerH |
@@ -1400,25 +1555,37 @@ void copyWindowBody()
                 {
                     ImGui::PopStyleColor();
                 }
-                ImGui::SetItemTooltip("%s, %s: %d keys%s",
+                else if (ci.shipped > 0)
+                {
+                    // (the quiet mark: a small dot in the box's corner)
+                    const ImVec2 at = ImGui::GetItemRectMax();
+                    ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2{at.x - 3.f, at.y - 3.f},
+                                                                2.f,
+                                                                ImGui::GetColorU32(ImGuiCol_TextDisabled));
+                }
+                ImGui::SetItemTooltip("%s, %s: %d keys%s%s",
                                       agpose::kindTitle(k),
                                       agpose::classTitle(c),
                                       ci.keys,
-                                      ci.tuned > 0 ? va(", %d of them yours (kept unless Replace is ticked)", ci.tuned) : "");
+                                      ci.tuned > 0
+                                          ? va(", %d you tuned in your config (kept unless Replace is ticked)", ci.tuned)
+                                          : "",
+                                      ci.shipped > 0 ? va(", %d with a shipped pose of their own (replaced; Undo brings "
+                                                          "them back)",
+                                                          ci.shipped)
+                                                     : "");
                 ImGui::PopID();
-                if (cpy.to[k][c])
-                {
-                    ticked++;
-                    keys += ci.keys;
-                    tuned += ci.tuned;
-                }
             }
         }
         ImGui::EndTable();
     }
-    ImGui::TextDisabled("Amber: a pose you tuned yourself.");
-    ImGui::Checkbox(va("Replace the keys I tuned (%d of %d)###replace", tuned, keys), &cpy.replace);
-    ImGui::SetItemTooltip("Off: a key you tuned yourself (in your config, or a shipped key of its own) is kept as it is.");
+    const CopyCount count  = copyCount();
+    const int       ticked = count.ticked;
+    ImGui::TextDisabled("Amber: tuned in your config, kept. Dot: a shipped pose of its own, replaced.");
+    ImGui::Checkbox(va("Replace the keys I tuned (%d of %d)###replace", count.tuned, count.keys), &cpy.replace);
+    ImGui::SetItemTooltip(
+        "Off: a key you changed in your config (not shipped yet) is kept as it is. Shipped poses are "
+        "replaced either way; one Undo step brings everything back.");
     ImGui::TextUnformatted("Between humanoids:");
     ImGui::SameLine();
     ImGui::RadioButton("Fitted by eye", &cpy.how, HowEye);
@@ -1462,6 +1629,19 @@ void copyWindowBody()
             {
                 copyJobApply(false);
             }
+        }
+        ImGui::SameLine();
+        if (ticked == 0)
+        {
+            ImGui::TextDisabled("Tick where to copy to.");
+        }
+        else if (count.keeps > 0)
+        {
+            ImGui::Text("Changes %d %s, keeps %d you tuned", count.changes, count.changes == 1 ? "key" : "keys", count.keeps);
+        }
+        else
+        {
+            ImGui::Text("Changes %d %s", count.changes, count.changes == 1 ? "key" : "keys");
         }
     }
     if (cpy.state == 2)
@@ -1651,17 +1831,69 @@ void copyTestTick()
             copyCheck("Ready to all one-handed melee",
                       copySameKey(value(sword), value(axe)),
                       "every one-handed class the grunt holds is the Axe's");
-            // 3. a key he tuned is kept unless Replace is ticked
+            // 3. a key in his config (the Sword's, just written) is kept unless Replace is ticked; a target with only
+            // a shipped pose of its own is replaced; the line beside Apply says so before; one undo restores both
             moved(axe, glm::vec3{-2.f, 0.f, 1.f}, glm::vec3{0.f});
             const Key swordMine = value(sword);
             copyTestSetup(0, Axe, Aim, WhatPose, arms, false);
+            cpy.how = HowNumbers;
+            copyRefreshInfo();
+            int rowKind = -1, rowClass = -1, row = -1;
+            for (int k = 0; k < copyKindCount() && row < 0; k++)
+            {
+                for (const int c : classOrder)
+                {
+                    const int d = copyTargetOf(axe, k, c, WhatPose, false);
+                    if (d >= 0 && d != editTarget(sword) && cpy.info[k][c].holds && shippedOwn(d) && !tuned(d) &&
+                        !copySameKey(value(d), value(axe)))
+                    {
+                        rowKind  = k;
+                        rowClass = c;
+                        row      = d;
+                        break;
+                    }
+                }
+            }
+            const Key rowWas = row >= 0 ? value(row) : Key{};
             cpy.to[0][Sword] = true;
+            if (row >= 0)
+            {
+                cpy.to[rowKind][rowClass] = true;
+            }
+            const CopyCount n3    = copyCount();
+            const int       undo3 = static_cast<int>(st.undo.size());
+            copyCheck("the count before Apply",
+                      row >= 0 && n3.changes == 1 && n3.keeps == 1 && n3.shipped == 1,
+                      va("changes %d keys, keeps %d he tuned (%d over a shipped pose: %s, %s)",
+                         n3.changes,
+                         n3.keeps,
+                         n3.shipped,
+                         row >= 0 ? kindTitle(rowKind) : "none",
+                         row >= 0 ? classTitle(rowClass) : "none"));
             (void)copyJobStart(true, false);
-            copyCheck("a tuned key kept",
-                      tuned(sword) && copySameKey(value(sword), swordMine, 0.0001f) && cpy.cells.size() == 1 &&
-                          cpy.cells[0].kept == 1,
+            int kept3 = 0, changed3 = 0, shipped3 = 0;
+            for (const CopyCell& c : cpy.cells)
+            {
+                kept3 += c.kept;
+                changed3 += c.keys;
+                shipped3 += c.shipped;
+            }
+            copyCheck("a config key kept",
+                      tuned(sword) && copySameKey(value(sword), swordMine, 0.0001f) && kept3 == 1,
                       "the Sword's own Ready as it was, counted kept");
-            cpy.replace = true;
+            copyCheck("a shipped pose replaced",
+                      row >= 0 && !copySameKey(value(row), rowWas, 0.0001f) && changed3 == 1 && shipped3 == 1 &&
+                          (rowKind != 0 || copySameKey(value(row), value(axe))) &&
+                          static_cast<int>(st.undo.size()) == undo3 + 1,
+                      "the target with only a shipped pose has the copy, Replace not ticked, one undo step");
+            undo();
+            copyCheck("undo restores both",
+                      row >= 0 && copySameKey(value(row), rowWas, 0.0001f) && !tuned(row) && shippedOwn(row) &&
+                          copySameKey(value(sword), swordMine, 0.0001f) && tuned(sword),
+                      "the shipped pose back and not in his config, the Sword's key his");
+            copyTestSetup(0, Axe, Aim, WhatPose, arms, false);
+            cpy.to[0][Sword] = true;
+            cpy.replace      = true;
             (void)copyJobStart(true, false);
             copyCheck("Replace overwrites it", copySameKey(value(sword), value(axe)), "the Sword's Ready is the Axe's");
             // 4. only the torso
@@ -1727,6 +1959,7 @@ void copyTestTick()
             copyCheck("Ctrl+C, Ctrl+V", pasted && copySameKey(value(axe), copied), "the key on screen is the one copied");
             // 8. between humanoids, by eye: the grunt's rifle aimed, to the enforcer, the knight and the death knight
             t.before = za::String{copyPosesText()};
+            t.cam    = st.cam;
             copyTestSetup(0, Gun, Aim, WhatPose, arms, true);
             copyPickEveryKind();
             const bool began = copyJobStart(false, false);
@@ -1763,7 +1996,39 @@ void copyTestTick()
             copyCheck("the preview's humanoids stand beside the subject",
                       qolStandInCount() > t.base,
                       va("%d stand-ins (%d before)", qolStandInCount(), t.base));
+            // (the row framed: every stand-in on the screen, clear of its edges)
+            int   seen = 0, standing = 0;
+            float leftmost = 1.f, rightmost = 0.f;
+            for (int i = 0; i < standInMost; i++)
+            {
+                const posestudio::Note* sn = qolStandInNote(i);
+                if (!sn)
+                {
+                    continue;
+                }
+                standing++;
+                glm::vec2 at{0.f};
+                if (st.view.project(sn->space.origin, at) && st.view.w > 1.f)
+                {
+                    const float x = (at.x - st.view.x) / st.view.w;
+                    leftmost      = za::min(leftmost, x);
+                    rightmost     = za::max(rightmost, x);
+                    seen += x > 0.03f && x < 0.97f ? 1 : 0;
+                }
+            }
+            copyCheck("the whole row in view",
+                      cpy.camSaved && standing >= 2 && seen == standing,
+                      va("%d of %d stand-ins on screen, from %.2f to %.2f of its width",
+                         seen,
+                         standing,
+                         static_cast<double>(leftmost),
+                         static_cast<double>(rightmost)));
             copyJobApply(false);
+            copyCheck("his view back after Discard",
+                      !cpy.camSaved && glm::length(st.cam.focus - t.cam.focus) < 0.01f &&
+                          za::abs(st.cam.dist - t.cam.dist) < 0.01f && za::abs(st.cam.yaw - t.cam.yaw) < 0.01f &&
+                          za::abs(st.cam.pitch - t.cam.pitch) < 0.01f,
+                      va("the camera %.0f units off its focus, as before", static_cast<double>(st.cam.dist)));
             copyCheck("Discard puts every key back",
                       !ZA_STRCMP(copyPosesText(), t.before.cStr()),
                       "vr_agrunt_poses as before the preview");
@@ -2040,12 +2305,23 @@ void copyWindow()
         copyFromScreen();
     }
     copyRefreshInfo();
-    ImGui::SetNextWindowSize(ImVec2{560.f, 520.f}, ImGuiCond_FirstUseEver);
+    // (at the left, over the Tools: clear of the subject and of the stand-ins beside it; every class column and the
+    // preview's rows in sight on a 1080 lines screen)
+    ImGui::SetNextWindowPos(ImVec2{6.f, 26.f}, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowSize(ImVec2{640.f, za::min(ImGui::GetIO().DisplaySize.y - 60.f, 800.f)}, ImGuiCond_FirstUseEver);
+    ImGui::SetNextWindowBgAlpha(1.f); // (over the other panels: its rows read without theirs showing through)
+    cpy.winW = 0.f;
     if (ImGui::Begin("Copy Pose", &cpy.show))
     {
+        cpy.winX = ImGui::GetWindowPos().x;
+        cpy.winW = ImGui::GetWindowSize().x;
         copyWindowBody();
     }
     ImGui::End();
+    if (cpy.camSaved)
+    {
+        copyFrameRow(cpy.camN); // (the window moved, or drawn for the first time since: the row beside it)
+    }
 }
 
 bool copyKeys()

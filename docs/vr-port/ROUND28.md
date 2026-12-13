@@ -7739,10 +7739,23 @@ decided and measured.
   torso, strike times, IK stretch; mirrored for Fists, Two Guns, Two Melee), Preview (the source and the targets side
   by side as the Compare grid stands them, held in the key copied, a table of what is left off), Apply = one undo step
   (`pushSetUndo`), Discard. Ctrl+C / Ctrl+V on the key on screen (Pose Keys tool).
-- **His keys are never overwritten unasked.** `agpose::tuned(code)`: an archived key or a shipped row of that very code
-  (not one read from another kind's rows, a rifle's, the old Melee's). Such cells are amber; their keys are kept and
-  counted ("N of yours kept") unless Replace the keys I tuned is ticked. Nothing is written before Apply (or a paste);
-  a preview's keys are put back by Discard, closing the window or the studio, a map change (`copyClose`).
+- **His keys are never overwritten unasked; "his" = his config only** (the coordinator's call after the first
+  report: with every shipped row counted as his, his own example, the Ready pose to all one-handed melee, skipped
+  nearly every target). `agpose::tuned(code)`: a key archived in `vr_agrunt_poses` that is not the shipped row of that
+  very code (changed in his config, not shipped yet). Such cells are amber; their keys are kept and counted unless
+  Replace the keys I tuned is ticked. A shipped row of the target's own (`agpose::shippedOwn`) gets a small dot in the
+  cell's corner and is replaced on Apply (the one undo step brings it back). Beside Apply the window says it before:
+  "Changes 14 keys, keeps 2 you tuned" (`copyCount`, the same count the job makes). While a preview is up the cells
+  show what the keys were when it started (the preview's own keys are in the cvar then, and would all read as his).
+  Nothing is written before Apply (or a paste); a preview's keys are put back by Discard, closing the window or the
+  studio, a map change (`copyClose`).
+- **The row in view.** The stand-ins stand 46 units apart beside the subject; from the studio's usual view only the
+  nearest two were on screen, one of them behind the window. While they stand the camera frames the whole row from the
+  front in the free part of the screen (`copyFrameRow`: right of the window, left of the side panels), their labels
+  are kept to their place in the row on a dark backing, and his view is put back when they go. The window opens at
+  the left, 640 x 800, opaque: all 15 class columns, the Preview / Apply row, the preview's text and table in sight.
+  Pictures at 1920x1080: `scratch/rigcopy_full_same.png` (Axe Ready to the Sword, the grunt) and
+  `scratch/rigcopy_full_kinds.png` (the rifle's Aim to the five other humanoids).
 - **Same humanoid: the numbers.** Sword / Axe / Hammer Ready is the whole pose since rigsplit, so example 1 and 2 are
   the same drawn hand and blade. (The grunt holds no hammer in one hand: his column has no Hammer cell; the knights do.)
 - **Between humanoids: by eye, measured on the humanoids themselves** (`copyEyeMeasure`). The key is a change laid on
@@ -7767,32 +7780,41 @@ decided and measured.
 
   | class | keys | by eye: weapon angle mean (most) | hand mean (most) | old fit: weapon angle mean (most) | hand mean (most) |
   |---|---|---|---|---|---|
-  | Rifle | 270 | 0.28 (24.5) deg | 0.58 (5.5) units | 11.64 (87.5) deg | 5.65 (16.8) units |
-  | Sword | 655 | 0.48 (27.8) deg | 0.41 (7.5) units | 0.66 (20.6) deg | 3.86 (14.3) units |
-  | Fists | 540 | - | 0.62 (5.8) units | - | 2.73 (9.3) units |
+  | Rifle | 270 | 0.29 (15.4) deg | 0.58 (5.5) units | 11.64 (87.5) deg | 5.65 (17.7) units |
+  | Sword | 655 | 0.48 (21.8) deg | 0.40 (7.5) units | 0.66 (20.6) deg | 3.86 (14.3) units |
+  | Fists | 540 | - | 0.62 (5.6) units | - | 2.74 (9.3) units |
+  | all | 1465 | 0.27 (21.8) deg | 0.51 (7.5) units | 2.44 (87.5) deg | 3.78 (17.7) units |
+
+  (One run of `vr_rigstudio_copy measure 1 23 0` on the final code, after the turn fix below and the review's changes:
+  `scratch/rigcopy_measure2.log`. The first report's table was from before the turn fix: its "most" angles were 24.5
+  and 27.8 degrees.)
 
   The test's one key (the grunt's rifle aimed, to the five others): by eye the weapon within 0.06 degrees, the hand 0.06
   to 1.3 units (the death knight 4.8: his chest is where the grunt's hand would be); the old fit 0.8 to 7.1 degrees and
-  7.1 to 11.5 units. The few keys far off by eye (the "most" column) were a wrist at its limit: the turn was fed by
-  the drawn weapon and wound up; it is now fed by the goal's own turn (the table is from before that change; the run
-  after it is `scratch/rigcopy_ship.log`, `rigcopy measure:` lines, if it had ended when this was written). A first
+  7.1 to 11.5 units. The keys farthest off by eye (the "most" column) are a wrist at its limit: the turn was fed by
+  the drawn weapon and wound up (24 to 28 degrees then); it is now fed by the goal's own turn, which leaves what the
+  wrist cannot do (15 and 22 degrees at most, on a mean of 0.3 and 0.5). A first
   `measure` of three classes never ended: a key that never stands still (the run's bob) was put back to its best key
   again and again; that step now happens once.
 - **The old Copy to the other kind** (`agpose::copyKind`, the VR Pose Studio's button) is untouched: whole kind, the
   old fit. `agpose::fitted` exposes that fit (the by-eye copy's start, the measure's baseline).
-- **Tests:** `vr_rigstudio_test_copy` 19/0 (Debug > Tests > Rig Studio: Copy Pose Test): Ready from Axe to Sword on the grunt (he
-  holds no hammer in one hand), one undo step, undone; to all one-handed melee; a tuned key kept, Replace overwrites it;
+- **Tests:** `vr_rigstudio_test_copy` 24/0 (Debug > Tests > Rig Studio: Copy Pose Test): Ready from Axe to Sword on the grunt (he
+  holds no hammer in one hand), one undo step, undone; to all one-handed melee; one copy to a target with a config key
+  (the Sword's: kept) and one with only a shipped pose (replaced, Replace not ticked), the count beside Apply before
+  (changes 1, keeps 1), one undo restoring both; Replace overwrites the config key; the row of a preview all on
+  screen, his view back after Discard;
   only the torso; a strike with its in-between key; mirrored fists; Ctrl+C / Ctrl+V; the rifle's Aim to five humanoids by
   eye, measured, against the old fit; Discard = the text as before; Apply one undo step; no stand-in left. Your keys
   are put back at its end. Also on the tree merged with origin/next 32e6f8ae60: rigstudio_qol 27/0, rigstudio_grid 13/0,
   rigstudio_autofix 17/0, rigstudio_classes 90/0; the pose parity source check (the build). The window as it stands
-  with a preview: `scratch/rigcopy_window.png` (a small low-impact window: its lower rows are off screen there).
+  with a preview: the two 1920x1080 pictures named above (the game's window resized by `vid_unlock; vid_width 1920;
+  vid_height 1080; vid_restart` at the start of the run's script; `scratch/rigcopy_shot2.sh`).
   run_baseline --targeted: see the report (its first call failed on the tree's path; run again by name).
 - **Open / his call.**
   1. No VR Pose Studio page (POSE_PARITY.md n/a rows, "open work"); the VR button Copy to the other kind still uses
      the old fit.
-  2. A shipped key of its own code counts as "tuned" (AD's knights' rows were written from the knight's by unsharead2,
-     never posed by him, but cannot be told apart): their cells are amber; Replace is one tick.
+  2. (Settled: config only, see above.) A key of his that has shipped and that he then leaves alone is no longer
+     "his": a copy replaces it like any shipped pose (the dot, the count beside Apply, one undo step).
   3. Mirrored copies the numbers swapped; on a class whose procedural pose is not symmetric (the fists' guard leads
      with one hand) it is a draft, not a mirror image.
   4. The death knight's chest stands where a slimmer humanoid's hand is (the hand ends where his body allows, a few

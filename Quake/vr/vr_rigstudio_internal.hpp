@@ -557,6 +557,7 @@ void                 qolStandInHold(int pose, int phase);
 [[nodiscard]] bool                    qolStandInSpawned(int i); // (false: its kind holds no weapon of that class)
 [[nodiscard]] bool                    qolBusy();                // a scan, Auto-Fix or a Go check under way
 [[nodiscard]] int                     qolStandInCount();        // the studio's stand-ins in the map (the tests' count)
+[[nodiscard]] float                   qolStandInGap();          // units between the stand-ins of the row
 // vr_rigstudio_copy.cpp: the Copy Pose window (rigcopy; RIGSTUDIO.md "Copy Pose")
 void copyWindow();
 void copyMenuItem(); // Window menu

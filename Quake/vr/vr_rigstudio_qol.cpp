@@ -4644,6 +4644,11 @@ bool qolBusy()
     return q.scanning || q.fix.i >= 0 || q.fix.ready || q.go.i >= 0;
 }
 
+float qolStandInGap()
+{
+    return gridGap;
+}
+
 int qolStandInCount()
 {
     int strays = 0;
@@ -4840,16 +4845,45 @@ void qolDraw(ImDrawList* dl)
             }
             char text[200];
             describe(r, text, sizeof(text));
+            // (rigcopy: the Copy Pose row seen whole, from afar: each label kept to its humanoid's place in the row)
+            glm::vec2 next;
+            const bool room = q.gridList &&
+                              project(g.note.space.origin + glm::vec3{0.f, 0.f, 40.f} +
+                                          glm::vec3{za::sin(st.stageYaw * deg), -za::cos(st.stageYaw * deg), 0.f} * gridGap,
+                                      next);
+            if (room)
+            {
+                dl->PushClipRect(ImVec2{s.x - 34.f, s.y - 1.f},
+                                 ImVec2{s.x - 30.f + za::max(za::abs(next.x - s.x) - 8.f, 40.f), s.y + 30.f},
+                                 true);
+                // (a dark backing: the row stands before the map's walls and signs)
+                dl->AddRectFilled(ImVec2{s.x - 34.f, s.y - 1.f},
+                                  ImVec2{s.x + 2000.f, s.y + (r.flags ? 29.f : 15.f)},
+                                  col(glm::vec4{0.f, 0.f, 0.f, 0.6f}));
+            }
+            // (the row's labels short: what differs along the row; the humanoid when every class is the same, the
+            // class when it is one humanoid's row)
+            bool oneKind = true, oneClass = true;
+            for (int j = 1; q.gridList && j < q.listN; j++)
+            {
+                oneKind  = oneKind && q.list[j].kind == q.list[0].kind;
+                oneClass = oneClass && q.list[j].klass == q.list[0].klass;
+            }
+            const char* const from = i == 0 && q.listHold ? "from: " : "";
             dl->AddText(ImVec2{s.x - 30.f, s.y},
                         col(glm::vec4{1.f, 1.f, 1.f, 0.9f}),
-                        q.gridList ? va("%s%s, %s",
-                                        i == 0 && q.listHold ? "from: " : "",
-                                        toolgun::armed::kindName(g.tkind),
-                                        agpose::classTitle(q.list[i].klass))
-                                   : toolgun::armed::kindName(g.tkind));
+                        !q.gridList ? toolgun::armed::kindName(g.tkind)
+                        : oneClass  ? va("%s%s", from, toolgun::armed::kindName(g.tkind))
+                        : oneKind
+                            ? va("%s%s", from, agpose::classTitle(q.list[i].klass))
+                            : va("%s%s, %s", from, toolgun::armed::kindName(g.tkind), agpose::classTitle(q.list[i].klass)));
             if (r.flags)
             {
                 dl->AddText(ImVec2{s.x - 30.f, s.y + 14.f}, col(glm::vec4{1.f, 0.5f, 0.3f, 1.f}), text);
+            }
+            if (room)
+            {
+                dl->PopClipRect();
             }
         }
     }
