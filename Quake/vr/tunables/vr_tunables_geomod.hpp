@@ -24,7 +24,7 @@ inline constexpr Tunable vr_geomod_rubble_max{"vr_geomod_rubble_max", "96", tuna
 inline constexpr Tunable vr_geomod_rubble_sound{"vr_geomod_rubble_sound", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_geomod_island_max{"vr_geomod_island_max", "32768", tunableValue("32768")};
 inline constexpr Tunable vr_geomod_island_small{"vr_geomod_island_small", "64", tunableValue("64")};
-inline constexpr Tunable vr_geomod_door_damage{"vr_geomod_door_damage", "50", tunableValue("50")};
+inline constexpr Tunable vr_geomod_door_damage{"vr_geomod_door_damage", "160", tunableValue("160")};
 inline constexpr Tunable vr_geomod_door_frame{"vr_geomod_door_frame", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_geomod_lights{"vr_geomod_lights", "1", tunableValue("1")};
 inline constexpr Tunable vr_geomod_lights_reach{"vr_geomod_lights_reach", "64", tunableValue("64")};

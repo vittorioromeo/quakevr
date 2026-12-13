@@ -236,7 +236,7 @@ QVR_TUNABLE(vr_geomod_rubble_max, "96") // ... the most chunks at once (the olde
 QVR_TUNABLE(vr_geomod_rubble_sound, "0.5") // a crater's chunks land heard as what they are made of, this loud (0: silent)
 QVR_TUNABLE(vr_geomod_island_max, "32768") // carveislands: a carved piece left hanging in the air (touching nothing that stands) goes with the cut that made it so, up to this volume (units cubed: 32768 a block of 32; bigger ones are left; 0: none goes)
 QVR_TUNABLE(vr_geomod_island_small, "64") // ... one under this volume just goes; a bigger one falls as rubble chunks of its pieces' size and texture
-QVR_TUNABLE(vr_geomod_door_damage, "50") // an unlocked door comes off its hinges at this much blast damage (Quake's radius damage at its nearest point, summed) for a 64x64 face, times the square root of its face's area over that (0.5x to 2x)
+QVR_TUNABLE(vr_geomod_door_damage, "160") // blast damage to break a 64x64 door panel, summed at its nearest point. Scales by the square root of relative area (0.85x to 1.25x). At 160, two direct rockets break it
 QVR_TUNABLE(vr_geomod_door_frame, "0.5") // ... or falls out once this share of its frame (the world solid beside its sides and over its top) is carved away
 QVR_TUNABLE(vr_geomod_lights, "1") // geomodlights: blasting away a light fixture (a world surface with a light texture, or an ericw "_surface" light's) switches its lights off, the room round it relit darker (vr_lightfixtures.cpp; 0: lights never go out)
 QVR_TUNABLE(vr_geomod_lights_reach, "64") // ... a light entity belongs to the light-textured surfaces it faces within this many units (at load)
@@ -2693,7 +2693,7 @@ QVR_TUNABLE(vr_flat_throw_release_pitch, "-30") // the hand's pitch against the 
 QVR_TUNABLE(vr_flat_grab_reach, "0.7") // m: how far Grab / Pull reaches props, crates, ragdolls and gibs, level from the eyes and up (an arm, 0.65 m, past the body box's 0.6 m half width; down to the floor at your feet). Was 100 units (3.8 m)
 QVR_TUNABLE(vr_flat_grab_catch_window, "0.1") // s: after an H press, a live grenade in flight (an ogre's) coming within vr_flat_grab_catch_reach is caught by a free hand; flat play never catches one otherwise (his words 2026-11-26; 0.05..1)
 QVR_TUNABLE(vr_flat_grab_catch_reach, "0.3") // m: how near the body (the line from its middle to the eyes) a grenade's path passes to be caught in H's window (0.3..3)
-QVR_TUNABLE(vr_flat_grab_drag_mass, "15") // kg: props this heavy or heavier (crates, barrels, explosive boxes) are dragged by their surface, the hands on them as on a ragdoll; lighter ones (bricks, rocks, ammo and health boxes, gibs) go in the hand as a force grab's
+QVR_TUNABLE(vr_flat_grab_drag_mass, "15") // kg: solid door pieces and props this heavy or heavier (crates, barrels, explosive boxes) are dragged by their surface, the hands on them as on a ragdoll; lighter ones (bricks, rocks, ammo and health boxes, gibs) go in the hand as a force grab's
 QVR_TUNABLE(vr_flat_grab_drag_force, "4000") // N: the most each hand dragging a big prop pulls it with, level (vr_ragdoll_grab_force's: it keeps up with a run; a 40 kg crate weighs some 1000 N in Quake's gravity)
 QVR_TUNABLE(vr_flat_grab_drag_lift, "0.2") // times its weight: the most each hand dragging a big prop lifts it (both: 0.4, under the half that tips a box up: it slides along, its near side lighter)
 QVR_TUNABLE(vr_flat_grab_drag_hertz, "4") // Hz: the spring pulling a dragged prop's held point to the hand (higher: stiffer)

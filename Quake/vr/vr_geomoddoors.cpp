@@ -312,14 +312,14 @@ void syncMap()
 }
 
 // The blast damage a piece comes off at: vr_geomod_door_damage for a 64x64 face, times the square root of its face's
-// area over that (0.5x .. 2x: a 128x128 door takes twice as much).
+// area over that. Keep even the smallest above one rocket (120), the biggest below two, allowing for splash falloff.
 [[nodiscard]] float threshold(const edict_t* e)
 {
     float d[3] = {e->v.size[0], e->v.size[1], e->v.size[2]};
     // (the two biggest sides: its face)
     const float small = za::min(d[0], za::min(d[1], d[2]));
     const float area  = (d[0] * d[1] * d[2]) / za::max(small, 1.f);
-    return static_cast<float>(vr_geomod_door_damage.value) * za::clamp(za::sqrt(area / 4096.f), 0.5f, 2.f);
+    return static_cast<float>(vr_geomod_door_damage.value) * za::clamp(za::sqrt(area / 4096.f), 0.85f, 1.25f);
 }
 
 [[nodiscard]] bool inGroup(const Group& g, const edict_t* e)
