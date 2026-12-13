@@ -2078,7 +2078,9 @@ za::Vector<Item> pageDebugReports()
             .help("vr_geomod_water cost [clear]: what each crater's flood cost since the map began (or the last clear), a "
                   "row a carve in milliseconds: on the main thread its lists, its result, the rising surface's models, "
                   "the wave mesh's surfaces taken and its buffers swapped (and the most of these in one frame); on the "
-                  "job pool the floods' working out and the wave mesh made again."),
+                  "job pool the floods' working out and the wave mesh made again; then its frames' periods: all from its first "
+                  "step to its last and those with a step, the late ones (a missed refresh) counted. vr_geomod_water "
+                  "off|on: no floods at all, a cost run's control (console only, not saved)."),
         command("World Cells Report", "vr_cells_dump")
             .help("vr_cells_dump: the world's cells (their size and count), the runtime brushes and carved boxes they "
                   "hold, and each module told of the carve's changes (grass, moss, webs, map light shadows): the cells "
