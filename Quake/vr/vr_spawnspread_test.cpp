@@ -290,7 +290,7 @@ void judge(const char* how, const bool closet, const bool meets)
         }
         const trace_t here  = moved(p, org, MOVE_NORMAL);
         const trace_t under = moved(p, org - glm::vec3{0.f, 0.f, 4.f}, MOVE_NOMONSTERS);
-        if (!here.startsolid && !under.startsolid && under.fraction < 1.f)
+        if (!here.startsolid && !under.startsolid && under.fraction < 1.f && under.plane.normal[2] > 0.7f)
         {
             stood++;
         }
