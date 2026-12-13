@@ -8,12 +8,15 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "cvar.h"
+#include "console.h"
+#include "../vr/vr_box3d.hpp"
 #include "../vr/vr_tunables_api.hpp"
 
 #ifdef QVR_TESTS
 
 namespace
 {
+float buried, longest, handPeak, gunPeak;
 namespace g
 {
 constexpr int vr_agrf_hist = 40933;
@@ -10939,6 +10942,8 @@ void VR_AGRF_Frame ()
 		qc::VR_AGRF_Clear (420.0f);
 		// vr_agrf_t0 = time;
 		G->vr_agrf_t0 = G->time;
+		buried = longest = 0.f;
+		handPeak = gunPeak = -1.f;
 		// vr_agrf_down = 0;
 		G->vr_agrf_down = 0.0f;
 		// vr_agt_step = 1;
@@ -11066,6 +11071,15 @@ void VR_AGRF_Frame ()
 	// if(lying)
 	if (lying != 0.0f)
 	{
+		if (qc::VR_AGRF_Gun (qc::VR_AGRF_C_ ()) == 2.f)
+		{
+			float hand = 0.f, gun = 0.f;
+			qvr::box3d::ragdollGripDepth (NUM_FOR_EDICT (Ent (g_).ed ()), hand, gun);
+			handPeak = qbi::max_ (handPeak, hand);
+			gunPeak = qbi::max_ (gunPeak, gun);
+			buried = hand > 1.f || gun > 1.f ? buried + G->frametime : 0.f;
+			longest = qbi::max_ (longest, buried);
+		}
 		// vr_agrf_down = 1;
 		G->vr_agrf_down = 1.0f;
 		// if(fires)
@@ -11160,6 +11174,16 @@ void VR_AGRF_Frame ()
 		}
 	}
 	ok = t0 && QF (ternary_77519);
+	if (qc::VR_AGRF_Gun (qc::VR_AGRF_C_ ()) == 2.f)
+	{
+		Con_Printf ("ragfire depth pose %.0f: hand %.2f gun %.2f units, >1 for %.3f s (max 0.25)\n",
+		            pose,
+		            handPeak,
+		            gunPeak,
+		            longest);
+		if (handPeak < 0.f || gunPeak < 0.f || longest > 0.25f)
+			ok = 0.f;
+	}
 	// float fb = VR_AGRF_BINS * VR_AGRF_FACE;
 	fb = 420.0f;
 	// string angs = sprintf("gun angle median %.0f, p90 %.0f deg, face %.0f / %.0f", VR_AGRF_Quantile(0, 0.5),

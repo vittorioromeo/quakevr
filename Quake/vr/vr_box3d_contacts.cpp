@@ -230,17 +230,20 @@ constexpr float gunCore = 0.35f;
     {
         return false;
     }
-    // Let the stock rest against the shoulder while the wrist turns. Keep the forward half
-    // of the box solid: yielding the whole shape let the muzzle swing through the chest.
+    // Only a long gun has room to shoulder its stock. On a compact gun the rear
+    // half is the grip, so yielding there lets the palm fold into the pelvis.
     if (gun && r.active.on && r.active.aim.on)
     {
-        const b3ShapeId gunShape = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
-        const za::SizeT i        = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
-        const b3Vec3    local    = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
-        const b3Vec3    box      = b3InvTransformPoint(r.gunLocal[i], local);
-        if (box.x < 0.f)
+        const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
+        const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
+        constexpr float compactLength = 16.f; // full collision box length in game units
+        if (2.f * r.gunHalf[i].x * world->m2u > compactLength)
         {
-            return false;
+            const b3Vec3 local = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
+            if (b3InvTransformPoint(r.gunLocal[i], local).x < 0.f)
+            {
+                return false;
+            }
         }
     }
     // (corpsegun: pressed into the level its body yields to it, not the level: the light gun pinched between a torso

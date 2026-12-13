@@ -433,6 +433,8 @@ drifts a degree a second as it settles. Plots: qvr-kit/review/ragfirespring/ (be
 
 A live player holding a limb takes priority over the previous enemy while the grip lasts. The ragdoll turns its free joints toward the holder and tucks its arm at close range. On the floor it can pivot when the target is beyond its feet as well as over its head. A missed window gets another aim check after 50 ms held or 100 ms down. The weapon still sets the interval between shots.
 
-The front half of the gun can slide against the body during aim. The stock can settle against the shoulder. Before firing, the server checks the muzzle, the line back to the grip against major body parts, and the outgoing center ray after aim error against live body shapes. This uses physics hulls and does not guarantee mesh separation or test each pellet.
+During aim, weapons with a collision box up to 16 units long retain contact along their full length. Longer guns keep the front half solid and allow the stock to settle against the shoulder. Before firing, the server checks the muzzle, the line back to the grip against major body parts, and the outgoing center ray after aim error against live body shapes. This uses physics hulls and does not guarantee mesh separation or test each pellet.
 
 Try vr_scenario ragclear and pull the grunt over by a leg. Run raggrab_test.py with the fight case for the held-fire toggle, test 258 for owner clearance and tests 248 and 264 for grounded aim and tracking.
+
+Test 237 also checks the nail-pistol grunt after a shove. It measures the centre of the skinned hand vertices and the fitted weapon box against the torso and pelvis at each physics pose. It fails if either centre stays over one unit inside for more than 250 ms or a case yields no samples. Use vr_scenario raghand for a manual check.

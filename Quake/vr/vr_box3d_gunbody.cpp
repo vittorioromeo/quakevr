@@ -1400,6 +1400,61 @@ bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, con
     return false;
 }
 
+#ifndef QVR_NO_TESTS
+namespace
+{
+za::Vector<glm::vec3> gripTestSkin; // seat-shared: scratch for a server test, overwritten on every sample.
+}
+// Centre penetration, in game units. A stock brushing a shoulder should not count.
+void ragdollGripDepth(int num, float& hand, float& gun)
+{
+    hand = gun             = -1.f;
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !gunOn(*r, 0))
+    {
+        return;
+    }
+    const za::Vector<int>*       verts = nullptr;
+    const za::Vector<glm::vec3>* rest  = nullptr;
+    rigpose::Rigid               frame;
+    auto&                        skin = gripTestSkin;
+    b3Transform                  fit;
+    edict_t*                     ent = EDICT_NUM(num);
+    if (!qvr::agarms::handSkin(modelOf(ent), 0, verts, rest, frame) || !verts || !verts->size() ||
+        !ragdoll::skinnedVertices(num, skin) || !fittedBox(*r, ent, 0, fit))
+    {
+        return;
+    }
+    glm::vec3 sum{};
+    for (int v : *verts)
+    {
+        if (v < 0 || static_cast<za::SizeT>(v) >= skin.size())
+        {
+            return;
+        }
+        sum += skin[static_cast<za::SizeT>(v)];
+    }
+    hand = gun       = 0.f;
+    const b3Pos palm = world->toM(sum / static_cast<float>(verts->size()));
+    const b3Pos grip = b3Body_GetWorldPoint(r->body[static_cast<za::SizeT>(r->gunPart[0])], fit.p);
+    for (int b = 0; b < r->count; ++b)
+    {
+        if (ragdoll::boneRegion(r->rig->bones[b]) != VR_REGION_BODY || partCut(*r, b))
+        {
+            continue;
+        }
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
+        const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+        for (int i = 0; i < n; ++i)
+        {
+            const b3ShapeId shape = shapes[static_cast<za::SizeT>(i)];
+            hand                  = za::max(hand, world->m2u * pointDepth(shape, palm));
+            gun                   = za::max(gun, world->m2u * pointDepth(shape, grip));
+        }
+    }
+}
+#endif
+
 float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)
 {
     guns                   = 0;
