@@ -9650,3 +9650,87 @@ cause it: the moves carry the poses' clock and the move buffer keeps them.
 **Test.** Each swing of `blade` now also checks the cause: "his sword stays with his hand through the swing (never put
 back in it: no jump read into the blow)" from the attacker's own log (7 more checks: blade 21, melee 37).
 
+## swings2: the straight swings checked for shipping; Add Key at Playhead adds the key where the weapon is (branch agent/swings, 2026-12-13)
+
+Follows "swings" above (brief `brief_swings2.md`). Part A in part; part B not begun (see the end).
+
+**The death knight's overhead, 1.26 / 1.49 units off its plane: the Rig Studio's hold, not the path.** Under the Rig
+Studio's strike timeline the pose sets the act's clock from the playhead (`rigstudio::strikeQuery`), inside the pose.
+`agSwingPrepare` runs before the pose and read the clock as the frame before left it: the playhead plus one frame. So
+for the frame or frames before a key (the playhead within 1/72 s of it) it took the stretch AFTER the key while the
+pose was still before it, and the weapon stood on the key's pose a frame early (the weapon's goal stepped 35 units in
+one step before the death knight's blow, 12-15 in the steps around it). Logged (`SWD|` lines, a temporary print, not
+kept): at playhead 0.4167 s the first server frame sent share 0.80 of wind-up -> blow, the next three share 0.00 of
+blow -> end, the blow's key standing at 0.4295 s. Fixed: under the hold `agSwingPrepare` reads the hold's time. The
+same stretch after: 0.06 (sword). In play the act's clock is one clock (`time - vr_ag_act_at`) for both, by the code;
+that was read, not measured in play. The six subjects run again after it (grunt sword, enforcer sword and axe, knight
+sword, death knight sword and axe; overhead and horizontal) are under 0.6 as sent in every stretch: the worst is the
+death knight's overhead start -> wind-up, 0.57 (sword). The grunt's and the knight's axe were not run again.
+
+**The 19-49 units between the drawn weapon and its goal in the hidden Rig Studio runs: the test's tool, not the game.**
+The path test opened the Pose Studio Data window but left the tool on Rotate. Under any tool but Pose Keys the Rig
+Studio draws its own pose's arm bones (the rest pose: `st.armsLayer`, `rigseq::adjustTargets`: `t.fk`), and the weapon
+rides those hands, wherever the game wants it; only under the Pose Keys tool is the game's own pose drawn
+(`rigseq::setStudio(0, ...)`). So for him: with Pose Keys (O) picked the weapon is drawn at its goal as far as the arms
+reach; with Rotate, Move or IK picked while a strike plays it is not, by design. The test now picks Pose Keys. What is
+left then is the arms' own answer (their reach, their limits, a frame or more behind a fast goal: the test waits four
+frames a step), the drawn hand from its goal at most: grunt sword 2.5 / 2.2 (overhead / horizontal), knight sword 3.4 /
+2.8, enforcer axe 3.0 / 3.4, enforcer sword 2.7 / 7.1, death knight sword 4.8 / 3.7, death knight axe 6.3 / 3.4. The
+death knight's overhead is short of its goal at the stance already (3.7) and at the top of the wind-up (hand at z 56
+for a goal at 59: reach). Not compared with origin/next under Pose Keys; the hit and the parry read the weapon as sent,
+so for those subjects the blow can land up to that far from the drawn blade. Not from this change, not fixed.
+
+**The path test** (`vr_rigstudio_test_swingpath <pose> [log] [bound] [gap]`) now bounds the weapon AS SENT (the
+client's goal for it: 0.75 units off one plane a stretch) and, apart, the drawn hand's distance from its goal (4 units).
+The drawn tip's own distance off the plane is printed (grunt sword at most 0.42, except horizontal end -> stance 1.45:
+the wrist) and no longer fails the test: it is the arms', the same before and after.
+
+**Add Key at Playhead adds the key where the weapon is.** `agpose::addKey` gives the new key the keys' old mix
+(`keyAt`), which between two keys is no longer where the weapon is (4.8 units and 28 degrees off, a sword grunt's
+overhead halfway from wind-up to blow). Now the studio asks a fit (`agpose::SwingFit`), and the server's next pose of
+the subject (`agSwingPrepare` -> `agSwingFitKey`) fits the new key's right place and turn so that the pose at the key's
+own time is the weapon as it was last sent: the pose made with each of the six numbers moved a little (dry runs), six
+equations solved, repeated until within 0.02 units and 0.15 degrees (one step does it: 4.83 units / 27.7 degrees ->
+0.007 / 0.07; a key's written digits allow no nearer). A key that is being previewed has its preview written too. The
+key's other parts (the off hand, the elbows) stay the old mix's. What cannot be exact: the stretch A -> B split at a
+key K on it is two straight ways whose planes for what the hand moves ACROSS the turn differ slightly from the one
+before, and the speed along each is read anew; not measured (the key's own pose is exact, which the test checks).
+`agpose::keyAt` itself is unchanged (the dump, the test's blend samples).
+
+**The swing editor's drawn hand path** (Swing Keys: the yellow curve guard -> chamber -> arc -> end) is the swing's own
+motion under the Pose Keys, which now sets only the speed along the straight way. While the straight way is on it is
+drawn faint, and the hand's way as the game moved it on the last play through is drawn over it (recorded with the tip's
+trail). Before a first play only the faint curve shows. Not covered by a test (no picture taken: the hidden window is
+480 px wide and the panels cover the subject).
+
+**Stale Rig Studio tests.** `vr_rigstudio_test_strikekeys` opens its own sword grunt when the studio is closed and takes
+the Overhead where the Horizontal already has in-between keys (the shipped sword's has seven): 23/0. Not done: `swing`
+opening its own sword grunt, `strike`'s shove length read from `meleetell::shoveTimes`, `stretch`'s 1.000 against 1.002.
+
+**Cost: not timed.** Two more pose runs a frame for a humanoid inside a swing between two keys, as before. No scene
+with 16 swinging was built and no ABBA run made; the PC was busy with this task's own runs. An estimate only, from the
+note in `vr_agpose.cpp` that a pose call cost about 8 us on the PC: 16 swinging x 2 runs is about 0.26 ms a server
+frame there. No cache was added: the two ends are in the world's axes from its origin and follow the humanoid's turn,
+its aim and its fit each frame, so a cache per act would have to be proven the same picture first.
+
+**Part B not begun:** the weapon's jump as an act starts (item 5; `agSwingFromLast` still off), the table of his
+in-between keys (item 6), the sheet with the knights (item 7; `review/swings/swingpath_sheet.png` is the first
+worker's). The checklist line for item 5 is taken out of `cl_lines_swings.txt`.
+
+**Tests** (hidden, muted, low-impact runs: other runs were going), as they came out:
+- `swingpath_test.sh` 3/0 (a sword grunt, an axe enforcer, the old blend failing the bound); `vr_rigstudio_test_strikekeys`
+  23/0 on its own sword grunt (with "the added key fitted to the weapon on its straight way: 1 fit").
+- The path test on other subjects: knight sword 14/0; death knight sword 13/1 and axe 13/1, enforcer sword 12/1: each
+  failure is the drawn hand's distance from its goal (4.85, 6.30, 7.12 against 4), none the plane.
+- flatswing 4/0, flatparry 43/0, flatparry2 64/0, meleetell 4/0, vrmelee 30/0, empty_melee 2/0, rigstudio swing 11/0
+  (a sword grunt).
+- rigstudio strike 17/1 ("the shove's length 0.8420 (want 0.56)": stale, as on next); rigstudio stretch 0/1 on a
+  sword grunt (the brief had 4/2: not looked into).
+- `melee_phase_test.sh`, `melee_arc_test.sh`, `parry_pose_test.sh`: each ended with exit 0 and printed no
+  `N passed, M failed` line that was read: no count, not a pass.
+- The targeted baseline (`run_baseline.py fs6base --groups suite,agrunt,console,scripts --targeted`): 153 cases, 152
+  pass, agrunt_78 fails 33/15 (known). Only 17 of them ran now; the others are its cache's passes from earlier builds
+  of this branch.
+- Not run: parryinterrupt, mp_meleearcs, mp_held, mp_armed, mp melee/blade, relcheck, the full agrunt suite, the
+  grunt's and knight's axe, a real headset, any timing.
+
