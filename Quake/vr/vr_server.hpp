@@ -73,6 +73,12 @@ void avatarCounts(int& sent, int& skipped, long long& bytes);
 // Every sound precached so far read for a loop (its cue point) now, while the map loads (VR_OnSpawnServerSpawned), not at
 // its first play in the game (a whole file read from disk there). A sound precached later still reads at its first play.
 void learnSoundLoops();
+// Entity `ed` silenced on every client, reliably (the server's VM current): what it plays on each channel stopped
+// (svc_stopsound; a loop on a hand's channel or on an entity from 8192 replaced by misc/null.wav), the server's account
+// of its loops cleared. For an entity left standing but inert (a door off its hinges: vr_geomoddoors.cpp); a freed one
+// has its loops stopped by ED_Free (VR_SoundLoopsFreed). Every loop's start and end is reliable too
+// (VR_SoundLoopNote), so no client reads a start after this stop.
+void stopSounds(struct edict_s* ed);
 
 // Head angles of `player`'s latest move, as a vec3_t (nullptr without one).
 [[nodiscard]] float* clientHeadAngles(struct edict_s* player);

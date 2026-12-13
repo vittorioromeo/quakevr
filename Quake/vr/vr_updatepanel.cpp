@@ -68,6 +68,24 @@ constexpr Card cards[] = {
 };
 constexpr int cardCount = static_cast<int>(sizeof(cards) / sizeof(cards[0]));
 
+// What else this version added, under the cards: a line each, a row of the panel at most (alsoColumns: checked below).
+constexpr const char* also[] = {
+    "Multiplayer: online, splitscreen, VR+flat",
+    "Armoured beasts and elite enemies",
+    "Weapon attachments: bayonets and daggers",
+    "Grass, moss, cobwebs, light shafts, dust",
+    "Flatscreen: animated reloads, HDR, DLSS",
+    "Dwell and Quoth support",
+    "Grab and drag enemies by any limb",
+};
+constexpr int alsoCount = static_cast<int>(sizeof(also) / sizeof(also[0]));
+
+// The version's patch notes, the page the button under the list opens: this fixed address of the project's own, never
+// one from a file or a server (menuui::openLink).
+constexpr const char* notesUrl  = "https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md";
+constexpr const char* notesText = "FULL PATCH NOTES";
+constexpr const char* alsoTitle = "ALSO IN THIS UPDATE";
+
 constexpr const char* buttonText    = "TRY IT OUT";
 constexpr char        scenePrefix[] = "highlight_"; // every highlight's scenario's name starts with it
 
@@ -89,8 +107,44 @@ constexpr float textSize   = 7.f;
 constexpr float textStep   = 9.f;
 constexpr float buttonWide = 86.f;
 constexpr float buttonTall = 16.f;
+// Under the cards, quieter than them: a small heading with a rule to the panel's edge, the list's lines each with a
+// square bullet, then the patch notes' button as wide as the cards.
+constexpr float  alsoGap       = 3.f; // more than cardGap under the last card
+constexpr float  alsoHeadSize  = 6.f;
+constexpr float  alsoHeadRow   = 8.f; // the heading's row
+constexpr float  alsoHeadGap   = 4.f; // under it
+constexpr float  alsoSize      = 5.5f;
+constexpr float  alsoStep      = 8.f;
+constexpr float  alsoIndent    = 3.f;  // the heading and the bullets from the cards' left edge (the title's)
+constexpr float  alsoTextIn    = 10.f; // the lines' text from it
+constexpr float  alsoAlpha     = 0.8f; // the lines' white
+constexpr float  notesGap      = 7.f;  // between the list and the button
+constexpr float  notesTall     = 16.f;
+constexpr double notesFeedback = 3.0; // seconds the button says where the page opened (the version box's link's)
+constexpr double notesRepeat   = 1.5; // seconds a second press does nothing (a double click, both triggers)
 
-constexpr int closePart = cardCount; // the panel's buttons: a card's (0..), the X
+constexpr int                alsoColumns = static_cast<int>((panelWidth - 2.f * panelPad - alsoTextIn) / alsoSize);
+[[nodiscard]] constexpr bool alsoFits()
+{
+    for (const char* line : also)
+    {
+        int length = 0;
+        while (line[length])
+        {
+            length++;
+        }
+        if (length > alsoColumns)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+static_assert(alsoFits(), "a line of `also` is longer than a row of the panel: shorten it");
+
+constexpr int closePart = cardCount;     // the panel's buttons: a card's (0..), the X, the patch notes'
+constexpr int notesPart = cardCount + 1; // (the last of the keys' order)
+constexpr int partCount = cardCount + 2;
 constexpr int noPart    = -1;
 constexpr int maxLines  = 5;
 
@@ -120,9 +174,11 @@ struct Layout
     const char* leftOut{"no main menu drawn yet"}; // why it was not drawn (nullptr: drawn)
     float       scale{1.f};
     Box         panel;
-    Box         card[cardCount]; // a card left out: an empty box
-    Box         button[closePart + 1];
+    Box         card[cardCount];   // a card left out: an empty box
+    Box         button[partCount]; // (the patch notes' too, where the panel is too tall with it)
     Lines       lines[cardCount];
+    bool        list{false};                   // the "also" list drawn (the first left out for room)
+    float       alsoTop{0.f}, alsoBottom{0.f}; // its heading's row's top, its last line's bottom (menu y)
 };
 
 struct State
@@ -132,6 +188,10 @@ struct State
     int    focus{noPart}; // the keys' button
     int    pending{0};    // the card the question is about (M_Confirm's action takes no argument)
     bool   installed[cardCount]{};
+    double notesPressed{-100.0}; // when the patch notes' button was pressed (realtime)
+    bool   notesShown{false};    // its page opened then (the button says where)
+    int    notesOpened{0};       // the times it asked for the page
+    float  squeeze{0.f}; // test aid: the room's bottom this much higher (true pixels; vr_update_highlights squeeze)
     Layout layout;
 };
 State state; // seat-shared: the one main menu's (no panel with several seats' menus)
@@ -195,21 +255,25 @@ State state; // seat-shared: the one main menu's (no panel with several seats' m
         return out;
     }
 
-    const int columns = static_cast<int>((panelWidth - 2.f * (panelPad + cardPad)) / textSize);
-    float     tall    = header - cardGap + panelPad;
+    const int columns   = static_cast<int>((panelWidth - 2.f * (panelPad + cardPad)) / textSize);
+    float     cardsTall = header - cardGap + panelPad;
     for (int i = 0; i < cardCount; i++)
     {
         if (state.installed[i])
         {
             out.lines[i] = wrap(cards[i].text, columns);
-            tall += cardGap + cardHeight(out.lines[i]);
+            cardsTall += cardGap + cardHeight(out.lines[i]);
         }
     }
-    if (tall < header + panelPad)
+    if (cardsTall < header + panelPad)
     {
         out.leftOut = "no highlight's scene installed";
         return out;
     }
+    // Under the cards the list and the patch notes' button; with less room the button alone, then the cards alone.
+    constexpr float listTall = alsoGap + alsoHeadRow + alsoHeadGap + alsoStep * static_cast<float>(alsoCount) -
+                               (alsoStep - alsoSize) + notesGap;
+    const float     talls[]{cardsTall + cardGap + listTall + notesTall, cardsTall + cardGap + notesTall, cardsTall};
 
     // The room: right of the rows, left of the logo, under the status box, over the zoom buttons.
     const menupaint::Painter p;
@@ -224,42 +288,56 @@ State state; // seat-shared: the one main menu's (no panel with several seats' m
     {
         right = x0 - clearance;
     }
-    bottom = za::fmin(bottom, menuui::zoomButtonsTop() - clearance / p.k);
+    bottom = za::fmin(bottom, menuui::zoomButtonsTop() - clearance / p.k) - state.squeeze / p.k;
     float rows, cardRight, cardTop, cardBottom;
     M_Main_PanelRoom(&rows, &cardRight, &cardTop, &cardBottom);
     left            = za::fmax(left, rows + clearance);
     top             = za::fmax(top, menuui::statusBottom(right) + clearance / p.k);
     const float mid = (glcanvas.top + glcanvas.bottom) * 0.5f;
 
-    const auto fit = [&](float from, float to, float over, float under)
+    // The panel `tall` in a part of the room: the scale it takes there.
+    const auto fit = [&](float tall, float from, float to, float over, float under)
     { return za::fmin(1.f, za::fmin((to - from) / panelWidth, (under - over) * p.k / tall)); };
     // Continue's card may reach further right than the rows: the panel under it, or over it, or right of it, where it
     // is the largest (the first of those equal).
-    float scale = -1.f;
-    if (cardRight + clearance <= left)
+    const float under = za::fmax(top, cardBottom + clearance / p.k), over = za::fmin(bottom, cardTop - clearance / p.k);
+    const float beside = cardRight + clearance;
+    const bool  clear  = cardRight + clearance <= left; // (of the card where it is)
+    float       scale = -1.f, tall = 0.f;
+    int         parts = 0; // (talls': 0 all of it, 1 no list, 2 the cards alone)
+    for (; parts < 3; parts++)
     {
-        scale = fit(left, right, top, bottom);
-    }
-    else
-    {
-        const float under   = za::fmax(top, cardBottom + clearance / p.k),
-                    over    = za::fmin(bottom, cardTop - clearance / p.k);
-        const float beside  = cardRight + clearance;
-        const float sUnder  = fit(left, right, under, bottom);
-        const float sOver   = fit(left, right, top, over);
-        const float sBeside = fit(beside, right, top, bottom);
-        scale               = za::fmax(sUnder, za::fmax(sOver, sBeside));
-        if (scale == sUnder)
+        tall = talls[parts];
+        if (clear)
         {
-            top = under;
-        }
-        else if (scale == sBeside)
-        {
-            left = beside;
+            scale = fit(tall, left, right, top, bottom);
         }
         else
         {
-            bottom = over;
+            const float sUnder  = fit(tall, left, right, under, bottom);
+            const float sOver   = fit(tall, left, right, top, over);
+            const float sBeside = fit(tall, beside, right, top, bottom);
+            scale               = za::fmax(sUnder, za::fmax(sOver, sBeside));
+            if (scale < minScale)
+            {
+                continue;
+            }
+            if (scale == sUnder)
+            {
+                top = under;
+            }
+            else if (scale == sBeside)
+            {
+                left = beside;
+            }
+            else
+            {
+                bottom = over;
+            }
+        }
+        if (scale >= minScale)
+        {
+            break;
         }
     }
     if (scale < minScale)
@@ -295,6 +373,17 @@ State state; // seat-shared: the one main menu's (no panel with several seats' m
                          c.y1 - cardPad * v};
         y             = c.y1 + cardGap * v;
     }
+    if (parts <= 1)
+    {
+        if (parts == 0)
+        {
+            out.list    = true;
+            out.alsoTop = y + alsoGap * v;
+            y += listTall * v;
+            out.alsoBottom = y - notesGap * v;
+        }
+        out.button[notesPart] = {out.panel.x0 + panelPad * s, out.panel.x1 - panelPad * s, y, y + notesTall * v};
+    }
     return out;
 }
 
@@ -318,7 +407,7 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
 // The button under the mouse or the laser, else the keys'.
 [[nodiscard]] int partAt(float x, float y)
 {
-    for (int i = 0; i <= closePart; i++)
+    for (int i = 0; i < partCount; i++)
     {
         if (state.layout.button[i].has(x, y))
         {
@@ -338,6 +427,15 @@ void drawBox(const menupaint::Painter& p, const Box& b, float radius, const glm:
         length++;
     }
     return za::String{va("Update highlights (%.*s)", length, version)};
+}
+
+// What the panel as last drawn holds (vr_update_highlights, the test).
+[[nodiscard]] const char* partsShown()
+{
+    const Box& notes = state.layout.button[notesPart];
+    return state.layout.list     ? "the cards, the list and the patch notes' button"
+           : notes.x1 > notes.x0 ? "the cards and the patch notes' button (no room for the list)"
+                                 : "the cards alone (no room for the list or the patch notes' button)";
 }
 
 // Whether starting a scene would lose something: any game under way (a campaign's, the arena, the tutorial, a game
@@ -369,8 +467,56 @@ void startPending()
     }
 }
 
+// The patch notes' address in rows of a question's box (38 across), broken after a '/'.
+[[nodiscard]] za::String notesAddressRows()
+{
+    constexpr int across = 38;
+    za::String    out;
+    const int     size = static_cast<int>(ZA_STRLEN(notesUrl));
+    for (int from = 0; from < size;)
+    {
+        int length = size - from;
+        if (length > across)
+        {
+            length = across;
+            while (length > 1 && notesUrl[from + length - 1] != '/')
+            {
+                length--;
+            }
+        }
+        out += va("%.*s\n", length, notesUrl + from);
+        from += length;
+    }
+    return out;
+}
+
+// The patch notes' page asked for: the button says where it opened for a while (the headset's player does not see
+// the desktop); no browser: a box with the address, and a button to try again.
+void openNotes()
+{
+    state.notesPressed = realtime;
+    state.notesShown   = menuui::openLink(notesUrl, state.notesOpened);
+    if (!state.notesShown)
+    {
+        M_Confirm(va("The browser could not be opened.\nThe full patch notes are at:\n\n%s", notesAddressRows().cStr()),
+                  "Try Again",
+                  "Close",
+                  0.f,
+                  openNotes);
+    }
+}
+
 void activate(int part)
 {
+    if (part == notesPart)
+    {
+        if (realtime - state.notesPressed >= notesRepeat) // (else taken: the page is opening already)
+        {
+            menuui::uiSound(menuui::UiSound::Select);
+            openNotes();
+        }
+        return;
+    }
     menuui::uiSound(menuui::UiSound::Select);
     if (part == closePart)
     {
@@ -462,6 +608,48 @@ void draw()
                  length,
                  lit(i));
     }
+
+    if (l.list)
+    {
+        const float x0 = l.panel.x0 + (panelPad + alsoIndent) * s, x1 = l.panel.x1 - panelPad * s;
+        float       y      = l.alsoTop + alsoHeadRow * 0.5f * v;
+        const int   length = static_cast<int>(ZA_STRLEN(alsoTitle));
+        drawText(x0, y, alsoHeadSize * s, alsoTitle, length, false);
+        p.band(x0 + (alsoHeadSize * static_cast<float>(length) + 4.f) * s,
+               x1,
+               y,
+               -0.5f * s,
+               0.5f * s,
+               glm::vec4{glm::vec3{colors::boxBorder}, 0.6f});
+        y += (alsoHeadRow * 0.5f + alsoHeadGap + alsoSize * 0.5f) * v;
+        for (int i = 0; i < alsoCount; i++, y += alsoStep * v)
+        {
+            p.rect(x0 + 1.f * s, x0 + 3.5f * s, y, 1.25f * s, glm::vec4{glm::vec3{colors::fill}, 0.75f});
+            menupaint::pushFaded(alsoAlpha);
+            drawText(l.panel.x0 + (panelPad + alsoTextIn) * s,
+                     y,
+                     alsoSize * s,
+                     also[i],
+                     static_cast<int>(ZA_STRLEN(also[i])),
+                     true);
+            GL_PopCanvasColor();
+        }
+    }
+    if (const Box& b = l.button[notesPart]; b.x1 > b.x0)
+    {
+        // (For a while once pressed: where the page opened.)
+        const char* text   = state.notesShown && realtime - state.notesPressed < notesFeedback
+                                 ? menuui::linkOpenedText()
+                                 : notesText;
+        const int   length = static_cast<int>(ZA_STRLEN(text));
+        menuui::paintButton(b.x0, b.x1, (b.y0 + b.y1) * 0.5f, notesTall * 0.5f * s, lit(notesPart));
+        drawText((b.x0 + b.x1 - textSize * s * static_cast<float>(length)) * 0.5f,
+                 (b.y0 + b.y1) * 0.5f,
+                 textSize * s,
+                 text,
+                 length,
+                 lit(notesPart) || text != notesText);
+    }
 }
 
 bool at(float x, float y)
@@ -498,18 +686,25 @@ void unfocus()
     state.focus = noPart;
 }
 
-// The keys' order: the X, then the cards' buttons down the panel.
+// The keys' order: the X, then the cards' buttons down the panel, then the patch notes'.
 [[nodiscard]] static int partBeside(int part, int dir)
 {
-    for (int at = (part == closePart ? -1 : part) + dir; at >= -1 && at < cardCount; at += dir)
+    // (Down the panel: -1 the X, a card's number, cardCount the patch notes' button.)
+    for (int at = (part == closePart   ? -1
+                   : part == notesPart ? cardCount
+                                       : part) +
+                  dir;
+         at >= -1 && at <= cardCount;
+         at += dir)
     {
         if (at == -1)
         {
             return closePart;
         }
-        if (state.layout.button[at].x1 > state.layout.button[at].x0)
+        const int next = at == cardCount ? notesPart : at;
+        if (state.layout.button[next].x1 > state.layout.button[next].x0)
         {
-            return at;
+            return next;
         }
     }
     return part; // (its end)
@@ -565,9 +760,10 @@ bool spot(const char* name, float& x, float& y)
         return false;
     }
     const char* which = name + 9;
-    const Box&  b     = !q_strcasecmp(which, "x")      ? state.layout.button[closePart]
-                        : !q_strcasecmp(which, "text") ? state.layout.panel
-                                                       : state.layout.button[CLAMP(0, Q_atoi(which), cardCount - 1)];
+    const Box&  b     = !q_strcasecmp(which, "x")       ? state.layout.button[closePart]
+                        : !q_strcasecmp(which, "notes") ? state.layout.button[notesPart]
+                        : !q_strcasecmp(which, "text")  ? state.layout.panel
+                                                        : state.layout.button[CLAMP(0, Q_atoi(which), cardCount - 1)];
     x                 = (b.x0 + b.x1) * 0.5f;
     y                 = (b.y0 + b.y1) * 0.5f;
     if (!q_strcasecmp(which, "text"))
@@ -591,19 +787,25 @@ void command_f()
         Con_Printf("highlights: %s\n", state.closed ? "closed" : "shown on the main menu");
         return;
     }
+    if (!q_strcasecmp(what, "squeeze")) // (tests: less room under it, in true pixels)
+    {
+        state.squeeze = Cmd_Argc() >= 3 ? Q_atof(Cmd_Argv(2)) : 0.f;
+        return;
+    }
     const Layout& l = state.layout;
     if (!shown())
     {
         Con_Printf("highlights: not shown (%s)\n", l.leftOut ? l.leftOut : "another page");
         return;
     }
-    Con_Printf("highlights: shown, scale %.2f, x %.1f..%.1f, y %.1f..%.1f, focus %d\n",
+    Con_Printf("highlights: shown, scale %.2f, x %.1f..%.1f, y %.1f..%.1f, focus %d, %s\n",
                l.scale,
                l.panel.x0,
                l.panel.x1,
                l.panel.y0,
                l.panel.y1,
-               state.focus);
+               state.focus,
+               partsShown());
 }
 
 // ---- vr_menu_highlights_test
@@ -619,6 +821,12 @@ struct Test
     int            card{0};      // the card tried, the next after it
     char           row[40]{};    // the menu's selected row before the panel was used
     float          hintTime{0.f};
+    float          dryrun{0.f};   // vr_menu_link_dryrun before the test
+    int            squeeze{0};    // the sweep's: true pixels off the room
+    int            held{0};       // what the panel held at the step before (0 all, 1 no list, 2 the cards, 3 nothing)
+    int            first{0};      // and with all of the room
+    int            lostAt[4]{};   // the squeeze each was first seen at
+    bool           sweepOk{true}; // never more again with less room, nothing over anything, the scale within its range
 };
 Test test; // seat-shared: a console test's, from one console
 
@@ -642,6 +850,60 @@ void stage(const char* commands, const char* next)
 {
     Cbuf_AddText(commands);
     Cbuf_AddText(va("vr_menu_highlights_test %s\n", next));
+}
+
+// What stands under the cards as drawn: the list's rows and the patch notes' button inside the panel, one under the
+// other, nothing over anything; `quiet`: only the answer (the squeeze's sweep).
+bool underCardsOk(bool quiet)
+{
+    const Layout& l     = state.layout;
+    const Box&    notes = l.button[notesPart];
+    const float   right = l.panel.x1 - panelPad * l.scale;
+    float         end   = l.panel.y0; // the last card's bottom
+    for (const Box& c : l.card)
+    {
+        end = c.x1 > c.x0 ? za::fmax(end, c.y1) : end;
+    }
+    bool ok = true;
+    if (l.list)
+    {
+        bool rows = notes.x1 > notes.x0 && l.alsoTop > end && l.alsoBottom > l.alsoTop && l.alsoBottom < notes.y0;
+        rows = rows &&
+               l.panel.x0 + (panelPad + alsoIndent + alsoHeadSize * static_cast<float>(ZA_STRLEN(alsoTitle))) * l.scale <=
+                   right;
+        for (const char* line : also)
+        {
+            rows = rows &&
+                   l.panel.x0 + (panelPad + alsoTextIn + alsoSize * static_cast<float>(ZA_STRLEN(line))) * l.scale <= right;
+        }
+        ok = rows;
+        if (!quiet)
+        {
+            check(rows,
+                  va("the list under the cards: its heading and %d lines a row each, over the button (y %.1f..%.1f)",
+                     alsoCount,
+                     l.alsoTop,
+                     l.alsoBottom));
+        }
+    }
+    if (notes.x1 > notes.x0)
+    {
+        bool button = notes.x0 > l.panel.x0 && notes.x1 < l.panel.x1 && notes.y0 > end && notes.y1 < l.panel.y1;
+        const char* const says[]{notesText, "Opened on your desktop", "Opened in your browser"};
+        for (const char* text : says)
+        {
+            button = button && textSize * l.scale * static_cast<float>(ZA_STRLEN(text)) < notes.x1 - notes.x0;
+        }
+        ok = ok && button;
+        if (!quiet)
+        {
+            check(button,
+                  va("the patch notes' button under the cards, inside the panel, wide enough for what it says (y %.1f..%.1f)",
+                     notes.y0,
+                     notes.y1));
+        }
+    }
+    return ok;
 }
 
 // The panel as drawn against everything round it.
@@ -694,6 +956,8 @@ void checkPlace()
                   c.x0 + (cardPad + titleSize * static_cast<float>(ZA_STRLEN(cards[i].title))) * l.scale <= c.x1);
     }
     check(inside, "every card, its title, its lines and its button inside the panel");
+    Con_Printf("highlights: holds %s\n", partsShown());
+    (void)underCardsOk(false);
 }
 
 [[nodiscard]] int cardsShown()
@@ -718,7 +982,8 @@ void checkPlace()
 
 void finish()
 {
-    state.closed = false;
+    state.closed  = false;
+    state.squeeze = 0.f;
     test.tally.verdict("highlights");
 }
 
@@ -738,8 +1003,10 @@ void tryNext()
 
 // Shown by itself on the main menu, its place, nothing of the menu's taken (the selected row, a click on the panel);
 // left out on other pages; the keyboard, a gamepad, the mouse or the laser; the X, the menu closed and opened again;
-// each card's button: its scene starts, at once from the hub or nothing, asked about over a game (Cancel keeps it); the
-// settings the scenes changed put back. (A new start of the game shows it again: highlights_test.sh's second run.)
+// the list and the patch notes' button under the cards (its address asked for, the box without a browser; left out in
+// turn with less room); each card's button: its scene starts, at once from the hub or nothing, asked about over a game
+// (Cancel keeps it); the settings the scenes changed put back. (A new start of the game shows it again:
+// highlights_test.sh's second run.)
 void test_f()
 {
     const char* at = Cmd_Argc() >= 2 ? Cmd_Argv(1) : "";
@@ -865,12 +1132,116 @@ void test_f()
             Key_Event(K_UPARROW, true);
             Key_Event(K_UPARROW, false);
         }
-        check(last != closePart && nextCard(last + 1) == cardCount && state.focus == closePart,
-              va("Down to the last card (%d), up to the X", last));
+        const bool notes = state.layout.button[notesPart].x1 > state.layout.button[notesPart].x0;
+        check((notes ? last == notesPart : last != closePart && nextCard(last + 1) == cardCount) && state.focus == closePart,
+              va("Down to the last button (%d%s), up to the X", last, notes ? ", the patch notes'" : ", a card's"));
         Key_Event(K_BBUTTON, true);
         Key_Event(K_BBUTTON, false);
         check(!focused() && m_state == m_main && key_dest == key_menu, "B gives the selection back, the menu stays");
-        stage("menu_options\nwait\nwait\nwait\n", "options");
+        if (!notes)
+        {
+            Con_Printf("highlights: no patch notes' button in this room: its presses not tried\n");
+            stage("wait\n", "squeeze");
+            return;
+        }
+        state.notesPressed = -100.0;
+        state.notesOpened  = 0;
+        stage(pressSpot("highlightnotes"), "notes");
+        return;
+    }
+    // The patch notes' button: the mouse or the laser, the keyboard, a gamepad; its address asked for, never a browser
+    // in a test (menuui::openLink keeps it); no browser: the box with the address.
+    if (!q_strcasecmp(at, "notes"))
+    {
+        check(state.notesOpened == 1 && state.notesShown && !ZA_STRCMP(menuui::lastLink(), notesUrl) &&
+                  !q_strncasecmp(notesUrl, "https://github.com/vittorioromeo/quakevr/", 41),
+              va("FULL PATCH NOTES pressed: its page asked for once (%d: %s)", state.notesOpened, menuui::lastLink()));
+        check(shown() && m_state == m_main && key_dest == key_menu && realtime - state.notesPressed < notesFeedback,
+              va("the menu stays, the button says \"%s\"", menuui::linkOpenedText()));
+        state.focus = notesPart;
+        Key_Event(K_ENTER, true);
+        Key_Event(K_ENTER, false);
+        check(state.notesOpened == 1, "a second press at once opens nothing more");
+        state.notesPressed = -100.0;
+        Key_Event(K_ENTER, true);
+        Key_Event(K_ENTER, false);
+        state.notesPressed = -100.0;
+        Key_Event(K_ABUTTON, true);
+        Key_Event(K_ABUTTON, false);
+        check(state.notesOpened == 3 && m_state == m_main, "Enter and a gamepad's A open it too");
+        const za::String rows = notesAddressRows();
+        za::String       joined;
+        bool             narrow = true;
+        int              length = 0;
+        for (const char* c = rows.cStr(); *c; c++)
+        {
+            if (*c == '\n')
+            {
+                length = 0;
+                continue;
+            }
+            joined += *c;
+            narrow = narrow && ++length <= 38;
+        }
+        test.dryrun = vr_menu_link_dryrun.value;
+        Cvar_SetValueQuick(&vr_menu_link_dryrun, 2.f);
+        state.notesPressed = -100.0;
+        Key_Event(K_ENTER, true);
+        Key_Event(K_ENTER, false);
+        Cvar_SetValueQuick(&vr_menu_link_dryrun, test.dryrun);
+        check(m_state == m_confirm && !state.notesShown && narrow && !ZA_STRCMP(joined.cStr(), notesUrl),
+              "no browser: a box says the whole address, in rows it has room for");
+        Key_Event(K_ESCAPE, true);
+        Key_Event(K_ESCAPE, false);
+        stage("wait\nwait\nwait\n", "notesclosed");
+        return;
+    }
+    if (!q_strcasecmp(at, "notesclosed"))
+    {
+        check(m_state == m_main && shown() && state.notesOpened == 4, "Close: the main menu and the panel as before");
+        state.notesPressed = -100.0; // (the button's own words again)
+        stage("wait\n", "squeeze");
+        return;
+    }
+    // Less and less room under the panel (vr_update_highlights squeeze): the list goes first, then the patch notes'
+    // button, then the panel; never more again, never anything over anything, never under the least scale.
+    if (!q_strcasecmp(at, "squeeze"))
+    {
+        const Layout& l     = state.layout;
+        const Box&    notes = l.button[notesPart];
+        const int     held  = l.leftOut ? 3 : l.list ? 0 : notes.x1 > notes.x0 ? 1 : 2;
+        test.sweepOk        = test.sweepOk && held >= test.held &&
+                              (held == 3 || (l.scale >= minScale && l.scale <= 1.f && underCardsOk(true) &&
+                                             l.panel.y1 <= menuui::zoomButtonsTop()));
+        if (test.squeeze == 0)
+        {
+            test.first = held; // (what this window has room for)
+        }
+        for (int i = test.held + 1; i <= held; i++)
+        {
+            test.lostAt[i] = test.squeeze;
+        }
+        test.held = held;
+        if (held < 3 && test.squeeze < 1000)
+        {
+            test.squeeze += 4;
+            state.squeeze = static_cast<float>(test.squeeze);
+            stage("wait\nwait\n", "squeeze");
+            return;
+        }
+        state.squeeze = 0.f;
+        bool inTurn   = held == 3;
+        for (int i = test.first + 1; i <= 3; i++)
+        {
+            inTurn = inTurn && test.lostAt[i] > (i > test.first + 1 ? test.lostAt[i - 1] : 0);
+        }
+        check(test.sweepOk && inTurn,
+              va("less room under it: the list left out first (%d px less), then the button (%d), then the panel (%d); "
+                 "nothing over anything meanwhile",
+                 test.lostAt[1],
+                 test.lostAt[2],
+                 test.lostAt[3]));
+        stage("wait\nwait\nmenu_options\nwait\nwait\nwait\n", "options");
         return;
     }
     if (!q_strcasecmp(at, "options") || !q_strcasecmp(at, "loads") || !q_strcasecmp(at, "maps"))
@@ -910,7 +1281,7 @@ void test_f()
         check(shown(), "shown again by vr_update_highlights show");
         Key_Event(K_RIGHTARROW, true);
         Key_Event(K_RIGHTARROW, false);
-        for (int i = 0; i < cardCount; i++)
+        for (int i = 0; i < cardCount + 1; i++)
         {
             Key_Event(K_UPARROW, true);
             Key_Event(K_UPARROW, false);
@@ -1015,7 +1386,8 @@ void test_f()
 
 } // namespace qvr::updatepanel
 
-// menu_main.c: Right on a row of the main menu with nothing to open: the panel's card beside it (its middle: menu y).
+// menu_main.c: Right on a row of the main menu with nothing to open: the panel's button beside it (the row's middle:
+// menu y), a card's or the patch notes'.
 extern "C" int VR_UpdatePanelFocus(float y)
 {
     using namespace qvr::updatepanel;
@@ -1024,11 +1396,12 @@ extern "C" int VR_UpdatePanelFocus(float y)
         return 0;
     }
     float nearest = 1e9f;
-    for (int i = 0; i < cardCount; i++)
+    for (int i = 0; i < partCount; i++)
     {
-        const Box&  c    = state.layout.card[i];
-        const float away = za::fabs((c.y0 + c.y1) * 0.5f - y);
-        if (c.x1 > c.x0 && away < nearest)
+        // (A card's whole box for its button, the patch notes' button for itself; never the X.)
+        const Box&  c    = i < cardCount ? state.layout.card[i] : state.layout.button[i];
+        const float away = c.has(c.x0, y) ? 0.f : za::fmin(za::fabs(c.y0 - y), za::fabs(c.y1 - y));
+        if (i != closePart && c.x1 > c.x0 && away < nearest)
         {
             nearest     = away;
             state.focus = i;

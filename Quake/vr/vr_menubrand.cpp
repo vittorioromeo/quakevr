@@ -383,15 +383,7 @@ void versionShown(char* out, za::SizeT size)
     }
 }
 
-// The canvas's colour (the menus' fade), its alpha times `alpha`, for what is drawn next.
-void pushFaded(float alpha)
-{
-    const za::U32 c = glcanvas.colorstack[glcanvas.colorstacktop];
-    GL_PushCanvasColor(static_cast<float>(c & 0xff) / 255.f,
-                       static_cast<float>((c >> 8) & 0xff) / 255.f,
-                       static_cast<float>((c >> 16) & 0xff) / 255.f,
-                       static_cast<float>((c >> 24) & 0xff) / 255.f * alpha);
-}
+using qvr::menupaint::pushFaded;
 
 // `text` from x on the row whose middle is ym (menu y), `size` across, in the menus' tan (turned red with them), or
 // white.
@@ -410,7 +402,7 @@ float drawSmall(float x, float ym, float size, const char* text, bool white = fa
 {
     if (realtime - versionLabel.pressed < linkFeedback)
     {
-        return qvr::vrActive() ? "Opened on your desktop" : "Opened in your browser";
+        return qvr::menuui::linkOpenedText();
     }
     return linkText;
 }
@@ -574,20 +566,44 @@ struct NoticeBox
     return noticeShown() && x >= n.x0 && x <= n.x1 && y >= n.y0 && y <= n.y1;
 }
 
-// The page in the desktop's browser (SDL_OpenURL), or only its address printed: vr_menu_link_dryrun, and the kit's test
-// runs (QVR_TEST_HIDDEN), never open a browser.
-void openLink(const char* url, int& opened)
-{
-    opened++;
-    const bool dry = qvr::vr_menu_link_dryrun.value || getenv("QVR_TEST_HIDDEN");
-    Con_Printf("menu link: opening %s (%d)%s\n", url, opened, dry ? " (dry run: no browser)" : "");
-    if (!dry && SDL_OpenURL(url) != 0)
-    {
-        Con_Printf("menu link: the browser could not be opened (%s)\n", SDL_GetError());
-    }
-}
+// The address openLink was last given (tests read it: no browser in their runs).
+char lastLinkAsked[256]{}; // seat-shared: the one desktop's browser, whichever seat's menu asked
 
 } // namespace
+
+bool qvr::menuui::openLink(const char* url, int& opened)
+{
+    opened++;
+    q_strlcpy(lastLinkAsked, url, sizeof(lastLinkAsked));
+    const bool dry  = qvr::vr_menu_link_dryrun.value || getenv("QVR_TEST_HIDDEN");
+    const bool fail = qvr::vr_menu_link_dryrun.value == 2.f; // (tests: as if there were no browser)
+    Con_Printf("menu link: opening %s (%d)%s\n",
+               url,
+               opened,
+               fail  ? " (dry run: fails)"
+               : dry ? " (dry run: no browser)"
+                     : "");
+    if (fail || (!dry && SDL_OpenURL(url) != 0))
+    {
+        Con_Printf("menu link: the browser could not be opened (%s)\n", fail ? "vr_menu_link_dryrun 2" : SDL_GetError());
+        return false;
+    }
+    return true;
+}
+
+const char* qvr::menuui::lastLink()
+{
+    return lastLinkAsked;
+}
+
+const char* qvr::menuui::linkOpenedText()
+{
+#ifdef __ANDROID__
+    return "Opened in your browser"; // (a Quest's own, over the game: the player sees it)
+#else
+    return qvr::vrActive() ? "Opened on your desktop" : "Opened in your browser";
+#endif
+}
 
 bool qvr::menuui::versionLabelClearance(float& x, float& y)
 {
@@ -754,7 +770,7 @@ void drawUpdateNotice(const VersionBox& b)
     // press, where the page opened.
     if (realtime - n.pressed < linkFeedback)
     {
-        const char* text = qvr::vrActive() ? "Opened on your desktop" : "Opened in your browser";
+        const char* text = qvr::menuui::linkOpenedText();
         drawSmall(nb.textRight - size * static_cast<float>(ZA_STRLEN(text)), nb.yc, size, text, true);
         return;
     }

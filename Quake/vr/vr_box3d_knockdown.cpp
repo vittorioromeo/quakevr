@@ -467,6 +467,38 @@ namespace
     }
     return false;
 }
+// flatgrabhands (his note 2026-11-30: "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1"): a living
+// monster's ragdoll handed back (handBack: a knight held down past vr_knockdown's longest, risen in the hands; a stagger
+// recovered) lets go of the hands holding it (destroyBody: their grabs), but the players' hand slots (QC vr_carry.qc: the
+// thing and its kind, VR_HOLD_RAGDOLL) still held it until the next W_Frame's VR_Ragdoll_HandFrame let go; the
+// PlayerPreThink before it checked the slot (VR_Hand_Check) and found the monster no ragdoll (VR_HOLD_PROP): the mismatch
+// line, every time, both hands, in VR as in flat play. Now the slot lets go with the grab, as VR_Hand_Release writes it (the
+// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab / Pull's hand bits) follows the empty slot.
+void releaseHandSlots(edict_t* ent)
+{
+    const FieldOffsets& f    = fields();
+    const int           prog = EDICT_TO_PROG(ent);
+    const int           slots[2][2]{{f.mainhand_held, f.vr_hold_kind_main}, {f.offhand_held, f.vr_hold_kind_off}};
+    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    {
+        edict_t* player = EDICT_NUM(i);
+        if (player->free)
+        {
+            continue;
+        }
+        for (const auto& s : slots)
+        {
+            if (s[0] >= 0 && fieldInt(player, s[0]) == prog)
+            {
+                fieldInt(player, s[0]) = 0;
+                if (s[1] >= 0)
+                {
+                    fieldFloat(player, s[1]) = 0.f;
+                }
+            }
+        }
+    }
+}
 } // namespace box3d::detail
 
 namespace qvr::box3d
@@ -679,39 +711,6 @@ float launchSpin(RagdollBodies& r, const glm::vec3& dir, float speed, float flai
         b3Body_SetAwake(body, true);
     }
     return glm::length(w);
-}
-
-// flatgrabhands (his note 2026-11-30: "handslot: mismatch: off hand holds monster_knight, kind 2, its kind 1"): a living
-// monster's ragdoll handed back (handBack: a knight held down past vr_knockdown's longest, risen in the hands; a stagger
-// recovered) lets go of the hands holding it (destroyBody: their grabs), but the players' hand slots (QC vr_carry.qc: the
-// thing and its kind, VR_HOLD_RAGDOLL) still held it until the next W_Frame's VR_Ragdoll_HandFrame let go; the
-// PlayerPreThink before it checked the slot (VR_Hand_Check) and found the monster no ragdoll (VR_HOLD_PROP): the mismatch
-// line, every time, both hands, in VR as in flat play. Now the slot lets go with the grab, as VR_Hand_Release writes it (the
-// thing world, its kind VR_HOLD_NONE); the hold's other state (flat Grab / Pull's hand bits) follows the empty slot.
-void releaseHandSlots(edict_t* ent)
-{
-    const FieldOffsets& f    = fields();
-    const int           prog = EDICT_TO_PROG(ent);
-    const int           slots[2][2]{{f.mainhand_held, f.vr_hold_kind_main}, {f.offhand_held, f.vr_hold_kind_off}};
-    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
-    {
-        edict_t* player = EDICT_NUM(i);
-        if (player->free)
-        {
-            continue;
-        }
-        for (const auto& s : slots)
-        {
-            if (s[0] >= 0 && fieldInt(player, s[0]) == prog)
-            {
-                fieldInt(player, s[0]) = 0;
-                if (s[1] >= 0)
-                {
-                    fieldFloat(player, s[1]) = 0.f;
-                }
-            }
-        }
-    }
 }
 
 // `ent`'s ragdoll `r` handed back to the animated monster (a get-up, a stagger recovered, a rise done): its last pose
@@ -1522,11 +1521,13 @@ bool ragdollLimbGrab(edict_t* ent, float force, float hertz, float lean)
     return true;
 }
 
-// The hand holding a leg gone this far (m) from where it took it: off its feet (a torso held by both hands hangs from
-// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of).
-constexpr float limbYank = 0.25f;
+// A firm stance's limits (ragdollLimbHeld's `firm`): the most, and its pin's rate at most (Hz; the hands' is 16).
+constexpr float limbFirmMost     = 36.f;
+constexpr float limbPinHertzMost = 30.f;
 
-bool ragdollLimbHeld(edict_t* ent, float give, float pin)
+// (The hand holding a leg gone `yank` m from where it took it: off its feet. A torso held by both hands hangs from
+// them, its pin let go: lifted, it stays in its stagger, its muscles bearing its weight, and goes as it is let go of.)
+bool ragdollLimbHeld(edict_t* ent, float give, float pin, float yank, float firm)
 {
     RagdollBodies* rp = limbGrabbed(ent);
     if (!rp)
@@ -1537,6 +1538,7 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
     g.heldUntil           = qcvm->time + 0.2; // (a frame or two's slack: renewed each frame it is held)
     g.ledGive             = za::max(g.ledGive, za::max(give, 0.f));
     g.heldLegs            = 0;
+    g.heldFirm            = za::clamp(firm, 1.f, limbFirmMost);
     const int num         = NUM_FOR_EDICT(ent);
     int       torso       = 0; // hands on its pelvis, spine or chest
     for (const World::RagdollGrab& h : world->ragdollGrabs)
@@ -1570,7 +1572,7 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
             g.holdFrom[hi] = at;
         }
         const glm::vec3 moved = at - g.holdFrom[hi];
-        g.yanked              = g.yanked || (onLeg && glm::length(moved) > limbYank);
+        g.yanked              = g.yanked || (onLeg && glm::length(moved) > za::max(yank, 0.05f));
     }
     // (Its pin eased while held: a yank overpowers its stance, a pull leads it; back as it is let go of. Both hands on
     // its torso: let go of it all, it hangs from the hands.)
@@ -1580,6 +1582,9 @@ bool ragdollLimbHeld(edict_t* ent, float give, float pin)
         rp->active.pin.force = torso >= 2 ? 0.f : g.pinFree * za::clamp(pin, 0.05f, 1.f);
     }
     g.heldTorso = torso >= 2;
+    // (Its pin's spring by how firm it stands: a spring's stiffness goes with its rate squared.)
+    g.pinHertzFree       = g.pinHertzFree < 0.f ? rp->active.pin.hertz : g.pinHertzFree;
+    rp->active.pin.hertz = za::min(g.pinHertzFree * za::sqrt(g.heldFirm), limbPinHertzMost);
     return true;
 }
 
@@ -1619,6 +1624,12 @@ int ragdollLimbRelease(edict_t* ent, LimbRelease& p, float& speed)
         a.pin.force = a.stagger.pinFree;
     }
     a.stagger.pinFree = -1.f;
+    if (a.stagger.pinHertzFree > 0.f)
+    {
+        a.pin.hertz = a.stagger.pinHertzFree;
+    }
+    a.stagger.pinHertzFree = -1.f;
+    a.stagger.heldFirm     = 1.f;
     if (r.slipAt >= 0.0 && qcvm->time - r.slipAt <= slipRecent)
     {
         // (Slipped out of the hands: it catches itself and fights on, unless it leans too far to: over along its lean,
